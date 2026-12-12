@@ -1,0 +1,11 @@
+# Netlify erkennt Next.js und nutzt den OpenNext-Adapter automatisch.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Bei per API angelegten Projekten wird der Runtime nicht automatisch aktiviert.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
