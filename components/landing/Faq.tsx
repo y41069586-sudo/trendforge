@@ -14,14 +14,14 @@ import { cn } from "@/lib/utils";
 export function Faq({ items }: { items: FaqItem[] }) {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <RevealGroup as="ul" className="mx-auto flex max-w-3xl flex-col" stagger={0.06}>
+    <RevealGroup as="ul" className="flex flex-col border-t border-line" stagger={0.06}>
       {items.map((item, i) => {
         const isOpen = open === i;
         return (
           <RevealItem as="li" key={item.q} className="border-b border-line">
             <h3>
               <button
-                className="group flex w-full items-center justify-between gap-6 py-6 text-left"
+                className="group flex w-full items-center justify-between gap-6 py-6 text-left outline-none focus-visible:text-accent"
                 onClick={() => setOpen(isOpen ? null : i)}
                 aria-expanded={isOpen}
                 aria-controls={`faq-${i}`}
@@ -29,8 +29,8 @@ export function Faq({ items }: { items: FaqItem[] }) {
                 <span className={cn("text-[17px] font-medium tracking-[-0.02em] transition-colors", isOpen ? "text-fg" : "text-fg/80 group-hover:text-fg")}>
                   {item.q}
                 </span>
-                <span className="relative grid size-7 shrink-0 place-items-center rounded-full border border-line-strong">
-                  <span className="absolute h-px w-3 bg-fg" />
+                <span className={cn("relative grid size-8 shrink-0 place-items-center rounded-full border transition-colors duration-300", isOpen ? "border-accent/40 bg-accent/10" : "border-line-strong group-hover:border-white/25")}>
+                  <span className={cn("absolute h-px w-3 transition-colors", isOpen ? "bg-accent" : "bg-fg")} />
                   <span className={cn("absolute h-3 w-px bg-fg transition-transform duration-300 ease-[var(--ease-out-expo)]", isOpen && "scale-y-0")} />
                 </span>
               </button>

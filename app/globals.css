@@ -185,3 +185,425 @@ html.lenis body {
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Grain overlay (static)                                              */
+/* ------------------------------------------------------------------ */
+.grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero scene                                                          */
+/* ------------------------------------------------------------------ */
+.hero-scene {
+  --horizon: 660px;
+  --skyline: 500px;
+  height: calc(var(--horizon) + 300px);
+  overflow: hidden;
+}
+@media (max-width: 639px) {
+  .hero-scene {
+    --horizon: 700px;
+    --skyline: 480px;
+  }
+}
+
+.hero-aurora {
+  position: absolute;
+  inset: 0;
+}
+.hero-aurora > span {
+  position: absolute;
+  left: 50%;
+  border-radius: 9999px;
+  filter: blur(110px);
+  will-change: transform;
+}
+.hero-aurora__a {
+  top: -22rem;
+  width: 64rem;
+  height: 34rem;
+  margin-left: -32rem;
+  background: radial-gradient(closest-side, rgb(166 255 77 / 0.22), transparent);
+  animation: aurora-a 18s ease-in-out infinite alternate;
+}
+.hero-aurora__b {
+  top: -10rem;
+  width: 36rem;
+  height: 26rem;
+  margin-left: 4rem;
+  background: radial-gradient(closest-side, rgb(61 242 201 / 0.16), transparent);
+  animation: aurora-b 22s ease-in-out infinite alternate;
+}
+@keyframes aurora-a {
+  to {
+    transform: translate3d(-6rem, 3rem, 0) scale(1.12);
+  }
+}
+@keyframes aurora-b {
+  to {
+    transform: translate3d(-18rem, 4rem, 0) scale(0.9);
+  }
+}
+
+/* Floor */
+.hero-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  bottom: 0;
+  overflow: hidden;
+  perspective: 320px;
+  perspective-origin: 50% 0;
+}
+.hero-floor__plane {
+  position: absolute;
+  top: 0;
+  left: -60%;
+  right: -60%;
+  height: 300px;
+  transform: rotateX(72deg);
+  transform-origin: 50% 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 70%, transparent 100%);
+}
+.hero-floor__grid {
+  position: absolute;
+  inset: -40px 0 0 0;
+  background-image:
+    linear-gradient(to right, rgb(166 255 77 / 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(166 255 77 / 0.22) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center top;
+  animation: floor-move 1.8s linear infinite;
+}
+@keyframes floor-move {
+  to {
+    transform: translate3d(0, 40px, 0);
+  }
+}
+
+/* Skyline (bars, reflection, trend line, embers) */
+.hero-skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--horizon);
+  will-change: transform;
+}
+.hero-skyline__bars,
+.hero-trend {
+  position: absolute;
+  left: -1%;
+  right: -1%;
+  bottom: 0;
+  height: var(--skyline);
+}
+.hero-skyline__bars {
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, rgb(0 0 0 / 0.55) 100%);
+}
+.hero-skyline__reflection {
+  position: absolute;
+  left: -1%;
+  right: -1%;
+  top: 100%;
+  height: var(--skyline);
+  opacity: 0.5;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 22%);
+}
+
+.hero-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(3px, 0.45vw, 7px);
+  height: 100%;
+}
+.hero-bars[data-reflection] {
+  align-items: flex-start;
+}
+.hero-bar {
+  position: relative;
+  flex: 1 1 0;
+  height: calc(var(--h) * 100%);
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(to top, rgb(166 255 77 / 0.01) 0%, rgb(166 255 77 / 0.05) 55%, rgb(166 255 77 / 0.11) 100%);
+  box-shadow: inset 0 1px 0 rgb(214 255 158 / 0.32);
+  transform-origin: bottom;
+  animation: bar-rise 1.4s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i) * 16ms + 0.2s);
+  overflow: hidden;
+}
+.hero-bar[data-ghost] {
+  background: linear-gradient(to top, transparent, rgb(166 255 77 / 0.05));
+  box-shadow: inset 0 0 0 1px rgb(166 255 77 / 0.1);
+}
+.hero-bars[data-reflection] .hero-bar {
+  border-radius: 0 0 4px 4px;
+  transform-origin: top;
+  box-shadow: none;
+  background: linear-gradient(to bottom, rgb(166 255 77 / 0.1), transparent 60%);
+}
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+.hero-bar__wave {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, transparent 10%, rgb(214 255 158 / 0.32));
+  opacity: 0;
+  animation: bar-wave 8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 40ms + 2.6s);
+}
+@keyframes bar-wave {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  14% {
+    opacity: 0;
+  }
+}
+@media (max-width: 639px) {
+  .hero-bar:nth-child(even) {
+    display: none;
+  }
+}
+
+/* Trend line */
+.hero-trend__wipe {
+  position: absolute;
+  inset: -24px 0;
+  overflow: hidden;
+  animation: wipe-outer 1.8s var(--ease-out-expo) 1s both;
+}
+.hero-trend__inner {
+  position: absolute;
+  inset: 24px 0;
+  animation: wipe-inner 1.8s var(--ease-out-expo) 1s both;
+}
+@keyframes wipe-outer {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+@keyframes wipe-inner {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+.hero-trend__glow {
+  filter: blur(6px);
+}
+.hero-trend__end {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: fade-in 0.6s ease-out 2.5s both;
+}
+.hero-trend__dot,
+.hero-trend__ping {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+}
+.hero-trend__dot {
+  background: #e9ffcc;
+  box-shadow:
+    0 0 0 3px rgb(6 7 8),
+    0 0 18px 6px rgb(166 255 77 / 0.55);
+}
+.hero-trend__ping {
+  background: rgb(166 255 77 / 0.5);
+  animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) 3s infinite;
+}
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+.hero-trend__label {
+  position: absolute;
+  right: 18px;
+  top: -40px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgb(166 255 77 / 0.3);
+  background: rgb(10 14 8 / 0.75);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+  line-height: 1;
+}
+.hero-trend__label-k {
+  color: var(--color-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero-trend__label-v {
+  color: var(--color-accent);
+  font-weight: 600;
+  font-size: 13px;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Embers */
+.hero-embers {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+}
+.hero-ember {
+  position: absolute;
+  bottom: 0;
+  border-radius: 9999px;
+  background: #d6ff9e;
+  box-shadow: 0 0 8px 2px rgb(166 255 77 / 0.6);
+  opacity: 0;
+  animation: ember var(--dur) linear var(--delay) infinite;
+}
+@keyframes ember {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(var(--drift), var(--rise), 0);
+    opacity: 0;
+  }
+}
+
+/* Horizon, calm zone, vignette */
+.hero-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(166 255 77 / 0.55) 30%, rgb(214 255 158 / 0.9) 50%, rgb(166 255 77 / 0.55) 70%, transparent);
+}
+.hero-horizon::after {
+  content: "";
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: -60px;
+  height: 120px;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgb(166 255 77 / 0.14), transparent 70%);
+}
+.hero-calm {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 36% 15% at 50% calc(var(--horizon) - 150px), rgb(6 7 8 / 0.82), transparent 100%),
+    radial-gradient(ellipse 42% 14% at 50% calc(var(--horizon) - 345px), rgb(6 7 8 / 0.55), transparent 100%);
+}
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, transparent 70%, var(--color-bg) 100%),
+    radial-gradient(ellipse 75% 85% at 50% 40%, transparent 55%, rgb(6 7 8 / 0.9) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-aurora > span,
+  .hero-floor__grid,
+  .hero-bar,
+  .hero-bar__wave,
+  .hero-trend__wipe,
+  .hero-trend__inner,
+  .hero-trend__end,
+  .hero-trend__ping,
+  .hero-ember {
+    animation: none;
+  }
+  .hero-ember {
+    display: none;
+  }
+}
+
+/* Isometric blueprint grid for clip placeholders */
+.iso-grid {
+  background-image:
+    repeating-linear-gradient(30deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(150deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 28px);
+}
+
+/* Rotating conic border for the highlighted plan (transform only) */
+.border-beam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260%;
+  aspect-ratio: 1;
+  margin: -130% 0 0 -130%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgb(166 255 77 / 0.9) 50deg, rgb(61 242 201 / 0.6) 90deg, transparent 140deg, transparent 220deg, rgb(166 255 77 / 0.35) 300deg, transparent 360deg);
+  animation: beam-spin 7s linear infinite;
+}
+@keyframes beam-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .border-beam {
+    animation: none;
+  }
+}
+
+.footer-wordmark {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0.015) 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (max-width: 639px) {
+  .hero-trend__label {
+    display: none;
+  }
+}
+
+/* Trend ticker marquee (transform only) */
+.ticker-track {
+  animation: ticker 48s linear infinite;
+}
+@keyframes ticker {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}

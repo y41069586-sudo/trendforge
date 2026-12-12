@@ -10,7 +10,8 @@ export const formatCompact = (n: number) => compact.format(n);
 
 export function formatPercent(ratio: number, digits = 0) {
   const v = ratio * 100;
-  return `${v >= 0 ? "+" : ""}${v.toFixed(digits).replace(".", ",")} %`;
+  // Narrow no-break space before % (DIN 5008), typographic minus.
+  return `${v >= 0 ? "+" : "\u2212"}${Math.abs(v).toFixed(digits).replace(".", ",")}\u202F%`;
 }
 
 export function formatEuro(n: number) {

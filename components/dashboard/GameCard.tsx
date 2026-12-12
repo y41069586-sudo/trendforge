@@ -1,73 +1,76 @@
+import { ActionPill } from "@/components/ui/ActionPill";
 import { AreaChart } from "@/components/ui/AreaChart";
-import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
-import { GlowCard } from "@/components/ui/GlowCard";
-import type { RecommendationAction, UserGameOverview, UserGameStatus } from "@/lib/types";
+import type { UserGameOverview, UserGameStatus } from "@/lib/types";
 import { cn, formatDate, formatNumber, formatPercent } from "@/lib/utils";
 
-const STATUS: Record<UserGameStatus, { label: string; tone: "accent" | "warn" | "neutral" }> = {
-  live: { label: "Live", tone: "accent" },
-  paused: { label: "Pausiert", tone: "warn" },
-  draft: { label: "Entwurf", tone: "neutral" },
+const STATUS: Record<UserGameStatus, { label: string; dot: string; text: string }> = {
+  live: { label: "Live", dot: "bg-accent", text: "text-accent" },
+  paused: { label: "Pausiert", dot: "bg-warn", text: "text-warn" },
+  draft: { label: "Entwurf", dot: "bg-subtle", text: "text-muted" },
 };
 
-const ACTION: Record<RecommendationAction, { label: string; text: string; tone: "accent" | "info" | "danger"; box: string }> = {
-  update: { label: "update", text: "Updaten", tone: "accent", box: "border-accent/20 bg-accent/[0.05]" },
-  keep: { label: "keep", text: "Behalten", tone: "info", box: "border-info/20 bg-info/[0.05]" },
-  kill: { label: "kill", text: "Einstellen", tone: "danger", box: "border-danger/20 bg-danger/[0.05]" },
-};
+function Metric({ label, value, tone }: { label: string; value: string; tone?: "up" | "down" }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-[11.5px] text-subtle">{label}</p>
+      <p className={cn("mt-0.5 truncate text-lg font-semibold tracking-[-0.02em]", tone === "up" ? "text-accent" : tone === "down" ? "text-danger" : "text-fg")}>{value}</p>
+    </div>
+  );
+}
 
 export function GameCard({ item }: { item: UserGameOverview }) {
   const values = item.snapshots.map((s) => s.playing);
-  const first = values[0];
   const last = values[values.length - 1];
-  const change = first ? last / first - 1 : 0;
+  const weekAgo = values[Math.max(0, values.length - 8)];
+  const change7 = weekAgo ? last / weekAgo - 1 : 0;
+  const visits = item.snapshots[item.snapshots.length - 1].visits;
   const rec = item.recommendation;
-  const action = rec ? ACTION[rec.action] : null;
   const status = STATUS[item.status];
-  const chartTone = change < -0.2 ? "danger" : "accent";
+  const chartTone = rec?.action === "kill" ? "danger" : rec?.action === "keep" ? "info" : "accent";
 
   return (
-    <GlowCard as="article" className="flex flex-col">
-      <div className="flex flex-wrap items-start justify-between gap-3 p-5 pb-0 sm:p-6 sm:pb-0">
-        <div>
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white/[0.015] transition-colors hover:border-line-strong">
+      <div className="flex items-start justify-between gap-4 p-5 sm:p-6">
+        <div className="min-w-0">
           <div className="flex items-center gap-2.5">
-            <h2 className="text-lg font-semibold tracking-[-0.02em] text-fg">{item.generation.theme}</h2>
-            <Badge tone={status.tone}>{status.label}</Badge>
+            <h2 className="truncate text-lg font-semibold tracking-[-0.025em] text-fg">{item.generation.theme}</h2>
+            <span className={cn("inline-flex items-center gap-1.5 text-[12px] font-medium", status.text)}>
+              <span className={cn("size-1.5 rounded-full", status.dot)} />
+              {status.label}
+            </span>
           </div>
-          <p className="mt-1 text-xs text-muted">
-            {item.mechanic_tag} · veröffentlicht {item.game.published_at ? formatDate(item.game.published_at) : "–"} · Place {item.game.place_id}
+          <p className="mt-1 truncate text-[12px] text-muted">
+            {item.mechanic_tag} · seit {item.game.published_at ? formatDate(item.game.published_at) : "–"} · Place {item.game.place_id}
           </p>
         </div>
-        <div className="flex gap-6 text-right">
-          <div>
-            <p className="text-xs text-subtle">CCU</p>
-            <p className="font-mono text-xl font-semibold text-fg tabular-nums">{formatNumber(last)}</p>
-          </div>
-          <div>
-            <p className="text-xs text-subtle">14 Tage</p>
-            <p className={cn("font-mono text-xl font-semibold tabular-nums", change >= 0 ? "text-accent" : "text-danger")}>{formatPercent(change)}</p>
-          </div>
-        </div>
+        {rec && <ActionPill action={rec.action} />}
       </div>
 
-      <div className="px-2 pt-6 sm:px-3">
-        <AreaChart values={values} labels={item.snapshots.map((s) => formatDate(s.taken_at))} height={140} tone={chartTone} />
+      <div className="grid grid-cols-3 gap-4 border-y border-line bg-white/[0.015] px-5 py-4 sm:px-6">
+        <Metric label="CCU jetzt" value={formatNumber(last)} />
+        <Metric label="7 Tage" value={formatPercent(change7)} tone={change7 >= 0 ? "up" : "down"} />
+        <Metric label="Besuche gesamt" value={formatNumber(visits)} />
       </div>
 
-      {rec && action && (
-        <div className={cn("m-5 mt-4 flex flex-col gap-3 rounded-xl border p-4 sm:m-6 sm:mt-4", action.box)}>
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-medium text-fg">Empfehlung · Woche ab {formatDate(rec.week_start)}</p>
-            <Badge tone={action.tone}>
-              {action.label} · {action.text}
-            </Badge>
-          </div>
-          <p className="text-[13.5px] leading-relaxed text-muted">{rec.reasoning}</p>
-          <ul className="flex flex-col gap-1.5 text-[13.5px] text-fg/85">
+      <div className="px-4 pt-5 pb-2 sm:px-5">
+        <AreaChart
+          values={values}
+          labels={item.snapshots.map((s) => formatDate(s.taken_at))}
+          height={150}
+          tone={chartTone}
+          title={`CCU ${item.generation.theme}, letzte 14 Tage`}
+        />
+      </div>
+
+      {rec && (
+        <div className="mt-auto flex flex-col gap-3 border-t border-line p-5 sm:p-6">
+          <p className="text-[12px] font-medium tracking-[0.04em] text-subtle uppercase">Empfehlung · Woche ab {formatDate(rec.week_start)}</p>
+          <p className="text-[13.5px] leading-relaxed text-fg/80">{rec.reasoning}</p>
+          <ul className="flex flex-col gap-1.5 text-[13.5px] text-fg/90">
             {rec.suggested_changes.map((c) => (
-              <li key={c} className="flex gap-2">
-                <span className={cn(rec.action === "kill" ? "text-danger" : "text-accent")}>→</span>
+              <li key={c} className="flex gap-2.5">
+                <span className={cn("mt-[7px] size-1 shrink-0 rounded-full", rec.action === "kill" ? "bg-danger" : rec.action === "keep" ? "bg-info" : "bg-accent")} />
                 {c}
               </li>
             ))}
@@ -75,12 +78,12 @@ export function GameCard({ item }: { item: UserGameOverview }) {
           {rec.action === "update" && (
             <div className="pt-1">
               <ButtonLink href={`/dashboard/generate?theme=${encodeURIComponent(item.generation.theme)}`} size="sm">
-                Update generieren
+                Update generieren <span aria-hidden>→</span>
               </ButtonLink>
             </div>
           )}
         </div>
       )}
-    </GlowCard>
+    </article>
   );
 }

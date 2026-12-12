@@ -10,7 +10,7 @@ export default function BillingPage() {
   return (
     <>
       <PageHeader title="Abo" sub="Plan, Nutzung und Upgrade. Bezahlung über Stripe folgt in Phase 8." />
-      <BillingView subscription={mockSubscription} plans={plans} activeGames={userGames.filter((g) => g.status === "live").length} />
+      <BillingView subscription={mockSubscription} plans={plans} activeGames={userGames.filter((g) => g.status === "live").length} generations={userGames.length} />
     </>
   );
 }

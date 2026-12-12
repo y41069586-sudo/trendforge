@@ -37,14 +37,27 @@ function Icon({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Sidebar() {
+export function Sidebar({
+  planName,
+  activeGames,
+  gameLimit,
+  mobileActions,
+}: {
+  planName: string;
+  activeGames: number;
+  gameLimit: number | null;
+  /** Rendered on the right of the mobile top bar (user menu etc.). */
+  mobileActions?: React.ReactNode;
+}) {
   const pathname = usePathname();
+  const usage = gameLimit ? Math.min(1, activeGames / gameLimit) : 0;
   return (
     <>
       {/* Desktop */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-bg-raised/50 px-3 py-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-[#08090b]/80 px-3 py-5 backdrop-blur-xl lg:flex">
         <Logo href="/" className="px-3" />
-        <nav className="mt-8 flex flex-col gap-1">
+        <p className="mt-9 mb-2 px-3 text-[11px] font-medium tracking-[0.14em] text-subtle uppercase">Workspace</p>
+        <nav className="flex flex-col gap-1">
           {NAV.map((item) => {
             const active = pathname.startsWith(item.href);
             return (
@@ -68,22 +81,36 @@ export function Sidebar() {
             );
           })}
         </nav>
-        <div className="mt-auto rounded-xl border border-line bg-white/[0.02] p-3">
-          <p className="text-xs text-muted">Roblox-Verbindung</p>
-          <p className="mt-1 flex items-center gap-2 text-sm text-fg">
-            <span className="size-1.5 rounded-full bg-subtle" />
-            Nicht verbunden
-          </p>
-          <p className="mt-1 text-[11.5px] text-subtle">OAuth folgt in Phase 6</p>
+        <div className="mt-auto flex flex-col gap-3">
+          <div className="rounded-xl border border-line bg-white/[0.02] p-3.5">
+            <div className="flex items-center justify-between text-[12px]">
+              <span className="text-muted">Plan {planName}</span>
+              <span className="text-fg tabular-nums">
+                {activeGames} / {gameLimit ?? "–"}
+              </span>
+            </div>
+            <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-accent/10">
+              <div className="h-full w-full origin-left rounded-full bg-accent" style={{ transform: `scaleX(${usage})` }} />
+            </div>
+            <p className="mt-2 text-[11.5px] text-subtle">Aktive Spiele</p>
+          </div>
+          <div className="rounded-xl border border-line bg-white/[0.02] p-3.5">
+            <p className="flex items-center gap-2 text-[13px] text-fg">
+              <span className="size-1.5 rounded-full bg-subtle" />
+              Roblox nicht verbunden
+            </p>
+            <p className="mt-1 text-[11.5px] text-subtle">OAuth-Verbindung folgt in Phase 6</p>
+          </div>
         </div>
       </aside>
 
       {/* Mobile */}
       <nav className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-xl lg:hidden">
-        <div className="flex h-14 items-center px-4">
+        <div className="flex h-14 items-center gap-3 px-4">
           <Logo href="/" />
+          <span className="ml-auto flex items-center gap-2">{mobileActions}</span>
         </div>
-        <ul className="flex gap-1 overflow-x-auto px-3 pb-2">
+        <ul className="flex justify-between gap-1 overflow-x-auto px-2 pb-2 sm:justify-start">
           {NAV.map((item) => {
             const active = pathname.startsWith(item.href);
             return (
@@ -91,11 +118,13 @@ export function Sidebar() {
                 <Link
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors",
+                    "flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors max-[420px]:px-2.5",
                     active ? "bg-white/[0.08] text-fg" : "text-muted",
                   )}
                 >
-                  <Icon>{item.icon}</Icon>
+                  <span className="max-[420px]:hidden">
+                    <Icon>{item.icon}</Icon>
+                  </span>
                   {item.label}
                 </Link>
               </li>

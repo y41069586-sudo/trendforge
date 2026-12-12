@@ -7,41 +7,49 @@ import { cn } from "@/lib/utils";
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
- * Pipeline steps that appear one after another and tick off.
- * `done` = number of finished steps; the step at index `done` shows a spinner
- * while `running` is true.
+ * Vertical pipeline with a connector that fills as steps finish.
+ * `done` = number of finished steps; the step at index `done` spins while
+ * `running`. Pending steps stay visible but dimmed.
  */
 export function PipelineSteps({
   steps,
   done,
   running,
+  details,
   className,
-  revealAll = false,
 }: {
   steps: PipelineStepDef[];
   done: number;
   running: boolean;
+  /** Optional second line per step id. */
+  details?: Record<string, string>;
   className?: string;
-  /** Show not-yet-started steps dimmed instead of hiding them. */
-  revealAll?: boolean;
 }) {
+  const progress = steps.length > 1 ? Math.min(1, done / (steps.length - 1)) : 0;
   return (
-    <ol className={cn("flex flex-col gap-2", className)}>
+    <ol className={cn("relative flex flex-col gap-4", className)}>
+      {/* Connector (scaleY only) */}
+      <span aria-hidden className="absolute top-3 bottom-3 left-[13px] w-px bg-line-strong" />
+      <m.span
+        aria-hidden
+        className="absolute top-3 bottom-3 left-[13px] w-px origin-top bg-gradient-to-b from-accent to-accent-2"
+        initial={false}
+        animate={{ scaleY: progress }}
+        transition={{ duration: 0.6, ease: EASE }}
+      />
       {steps.map((step, i) => {
         const isDone = i < done;
         const isActive = running && i === done;
-        const visible = revealAll || isDone || isActive;
         return (
-          <m.li
-            key={step.id}
-            initial={false}
-            animate={{ opacity: visible ? (isDone || isActive ? 1 : 0.35) : 0, y: visible ? 0 : 8 }}
-            transition={{ duration: 0.45, ease: EASE }}
-            className="flex items-center gap-3"
-          >
-            <span className="relative grid size-6 shrink-0 place-items-center">
-              <span className={cn("absolute inset-0 rounded-full border transition-colors duration-300", isDone ? "border-accent/50 bg-accent/15" : "border-line-strong")} />
-              <AnimatePresence initial={false}>
+          <li key={step.id} className="relative flex items-start gap-3.5">
+            <span className="relative mt-px grid size-[27px] shrink-0 place-items-center rounded-full bg-bg-raised">
+              <span
+                className={cn(
+                  "absolute inset-0 rounded-full border transition-[border-color,background-color] duration-300",
+                  isDone ? "border-accent/60 bg-accent/15" : isActive ? "border-accent/40" : "border-line-strong",
+                )}
+              />
+              <AnimatePresence initial={false} mode="popLayout">
                 {isDone ? (
                   <m.svg
                     key="check"
@@ -56,24 +64,30 @@ export function PipelineSteps({
                 ) : isActive ? (
                   <m.span
                     key="spin"
-                    className="relative size-3.5 rounded-full border-2 border-accent/25 border-t-accent"
+                    className="relative size-3.5 rounded-full border-2 border-accent/20 border-t-accent"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1, rotate: 360 }}
                     exit={{ opacity: 0 }}
                     transition={{ rotate: { duration: 0.8, repeat: Infinity, ease: "linear" }, opacity: { duration: 0.2 } }}
                   />
-                ) : null}
+                ) : (
+                  <m.span key="num" className="relative text-[11px] text-subtle tabular-nums" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                    {i + 1}
+                  </m.span>
+                )}
               </AnimatePresence>
             </span>
-            <span className={cn("text-sm tracking-[-0.01em] transition-colors duration-300 sm:text-[15px]", isDone ? "text-fg" : "text-muted")}>
-              {step.label}
-            </span>
-            {i < steps.length - 1 && (
-              <span aria-hidden className="hidden text-subtle sm:inline">
-                →
+            <span className="flex min-w-0 flex-col pt-[3px]">
+              <span className={cn("text-[14px] leading-tight tracking-[-0.01em] transition-colors duration-300", isDone || isActive ? "text-fg" : "text-subtle")}>
+                {step.label}
               </span>
-            )}
-          </m.li>
+              {details?.[step.id] && (
+                <span className={cn("mt-1 truncate text-[11.5px] transition-colors duration-300", isDone ? "text-muted" : "text-subtle/70")}>
+                  {details[step.id]}
+                </span>
+              )}
+            </span>
+          </li>
         );
       })}
     </ol>
