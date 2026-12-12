@@ -1,0 +1,158 @@
+# Trendforge – Build-Spec für Claude Code
+
+Leg diese Datei als `CLAUDE.md` ins leere Repo und sag Claude Code: **„Lies CLAUDE.md und bau Phase 1. Frag mich, bevor du zur nächsten Phase gehst.“**
+
+@AGENTS.md
+
+## Produkt
+SaaS für Roblox-Entwickler (18+). Erkennt steigende Spielmechaniken in den Roblox-Charts, generiert per Claude eine spielbare Variante mit eigenem Theme, veröffentlicht sie per Roblox OAuth direkt ins Spiel des Nutzers und trackt danach die Spielerzahlen (CCU) mit einer wöchentlichen Empfehlung: updaten oder einstellen.
+
+Preise: Solo €49/Monat (1 aktives Spiel), Studio €149/Monat (5 Spiele). Founding Dev €99/Jahr als Vorverkauf.
+
+## Stack
+- Next.js (App Router, TypeScript, Tailwind), Hosting auf Netlify
+- Supabase: Auth (E-Mail + Google), Postgres, RLS auf allen Tabellen
+- Stripe: Checkout, Kundenportal, Webhook → `subscriptions`
+- Anthropic API (Claude) für Mechanik-Analyse und Code-Generierung
+- Netlify Scheduled Functions für Cronjobs
+- Resend für E-Mails (Wochenreport)
+
+## Datenmodell (Supabase)
+- `profiles` (id = auth.users.id, display_name, created_at)
+- `subscriptions` (user_id, stripe_customer_id, stripe_subscription_id, plan, status, current_period_end)
+- `trend_games` (universe_id PK, name, description, genre, creator, first_seen_at)
+- `trend_snapshots` (universe_id, taken_at, playing, visits, favorites, sort_name, rank)
+- `mechanics` (id, universe_id, mechanic_tag, core_loop, monetization, analyzed_at) – Ergebnis der Claude-Analyse
+- `generations` (id, user_id, mechanic_id, theme, status, spec_json, rbxlx_path, error, created_at)
+- `roblox_connections` (user_id, roblox_user_id, access_token_enc, refresh_token_enc, expires_at, scopes) – Tokens verschlüsselt (AES-GCM, Key in Env)
+- `user_games` (id, user_id, universe_id, place_id, generation_id, published_at)
+- `game_snapshots` (user_game_id, taken_at, playing, visits)
+- `recommendations` (user_game_id, week_start, action [update|kill|keep], reasoning, suggested_changes)
+
+RLS: Nutzer sehen nur eigene Zeilen. `trend_*` und `mechanics` lesbar für alle mit aktivem Abo, schreibbar nur per Service Role.
+
+## Phasen
+Reihenfolge: zuerst Frontend und Video (Phase 1–2), danach das komplette Backend (Phase 3–8).
+
+### Phase 1 – Frontend: Landingpage + Dashboard-UI (nur Frontend, noch kein Backend)
+Next.js-Projekt aufsetzen (App Router, TypeScript, Tailwind, Framer Motion, Lenis). Alles in dieser Phase läuft mit Mock-Daten aus `lib/mock/`, damit das Backend später nur noch angeschlossen werden muss.
+
+**Teil A – Landingpage (Premium, Fokus auf Animation)**
+Qualitätsniveau wie vercel.com, aber **nur als Referenz für Anspruch und Feeling, kein Nachbau**: eigene Farben, eigenes Logo, eigene Texte, eigene Layouts.
+
+**Look**
+- Dark Mode, fast schwarzer Hintergrund, feines Grid- oder Dot-Pattern, weiche Gradient-Glows in einer eigenen Akzentfarbe (z. B. Neon-Grün oder Violett, nicht Vercel-Schwarz-Weiß kopieren)
+- Klare Sans-Serif (z. B. Inter oder Geist), große Headlines mit engem Tracking, viel Weißraum
+- Dünne Borders, Glass-Cards, Hover-Glow auf Karten und Buttons
+
+**Animation (das Wichtigste)**
+- Framer Motion für alle UI-Animationen, Lenis für Smooth Scrolling
+- Scroll-Reveals (Fade + leichtes Hochgleiten, gestaffelt), keine ruckeligen oder übertriebenen Effekte
+- Nur `transform` und `opacity` animieren, 60 fps, `prefers-reduced-motion` respektieren
+- Lighthouse Performance ≥ 90 trotz Animationen
+
+**Hero: „Prompt → Spiel“**
+Im Hero läuft das in Phase 2 gerenderte Launch-Video (16:9, stumm, autoplay, Loop, mit Poster-Frame). Bis das Video fertig ist, und danach als Fallback für langsame Verbindungen und `prefers-reduced-motion`, läuft diese Code-Animation:
+1. Ein Eingabefeld tippt sich selbst: „Tycoon wie der Trend auf Platz 3, aber im Weltraum“ (Cursor blinkt, Tippgeräusch optional aus)
+2. Animierter Enter-Druck, das Feld pulsiert
+3. Pipeline-Schritte erscheinen nacheinander mit Häkchen: „Trend analysiert → Mechanik erkannt → Skripte generiert → In Roblox veröffentlicht“, mit Timer-Zähler (z. B. 8:42)
+4. Das Feld morpht smooth in ein Roblox-Fenster, in dem ein echter Gameplay-Clip des generierten Spiels läuft (MP4/WebM-Loop, stumm, autoplay, mit Poster-Frame). Bis es den echten Clip gibt, steht dort ein klar erkennbarer Platzhalter.
+5. Darunter steigt live ein CCU-Zähler hoch
+- Die Animation läuft in Schleife und startet neu, wenn sie wieder ins Bild scrollt.
+
+**Videos**
+- Gameplay-Clips: echte Aufnahmen aus Roblox Studio von generierten Spielen (keine KI-Fake-Videos, das wäre irreführend)
+- Optional ein kurzes Erklärvideo weiter unten: Bildschirmaufnahme des Dashboards plus ElevenLabs-Voiceover und Untertitel
+- HeyGen nur, wenn ein sprechender Avatar gewünscht ist. Für die Hero-Animation ist es das falsche Tool, die baut man im Code.
+
+**Sektionen**
+1. Hero mit Prompt-Animation, Headline („Die KI baut das Spiel auf Platz 1 nach – in Minuten“), CTA „Founding Dev werden“
+2. Live-Trend-Ticker: aktuelle Aufsteiger aus der Datenbank, horizontal laufend
+3. „So funktioniert's“: 3 Schritte mit Scroll-Animation (Trend erkennen → Spiel generieren → wöchentlich optimieren)
+4. Showcase: Grid mit generierten Spielen, Hover spielt den Clip ab
+5. Dashboard-Preview: Screenshot oder Live-Mock mit animierten Charts
+6. Preise (Solo, Studio, Founding Dev) mit hervorgehobener Empfehlung
+7. FAQ (Accordion mit smoother Höhenanimation)
+8. Warteliste und Footer
+- Checkbox „Ich bin 18 oder älter“ ist bei Warteliste und Checkout Pflicht.
+- Trend-Ticker, Showcase und Preise kommen in dieser Phase aus Mock-Daten. Showcase-Karten ohne echte Clips zeigen einen neutralen Platzhalter, keine erfundenen Spiele.
+
+**Teil B – Dashboard-UI mit Mock-Daten**
+Gleicher Look wie die Landingpage, gleiche Animationsqualität.
+- Login- und Signup-Screens (nur UI)
+- **Trends:** Liste der Aufsteiger mit Sparkline-Charts, Mechanik-Tag und Button „Spiel daraus bauen“
+- **Generieren:** Eingabefeld für Theme, Auswahl der Mechanik, Live-Fortschritt der Pipeline-Schritte (dieselbe Animation wie im Hero)
+- **Meine Spiele:** Karten mit CCU-Chart, Status und Wochenempfehlung (update/kill/keep)
+- **Abo:** Plan-Übersicht und Upgrade-Buttons (noch ohne Stripe)
+- Saubere Datentypen in `lib/types.ts`, die später 1:1 vom Backend befüllt werden
+
+### Phase 2 – Launch-Video mit Remotion
+Ziel: ein Video, das nicht nach Code aussieht, sondern wie ein professionell geschnittener Launch-Clip. Remotion-Projekt im Ordner `/video`. Jede Variante wird per Props gesteuert, damit täglich neue TikToks gerendert werden können.
+
+**Szenen (ca. 15–20 s)**
+1. **Typing (0–4 s):** Nachbau der echten Trendforge-UI. Die Kamera zoomt weich auf das Eingabefeld (Zoom 1 → 1,6 mit `spring()`, leichte Drift). Ein realistischer Mauszeiger gleitet auf einer Bezier-Kurve hinein. Der Prompt tippt sich mit leicht unregelmäßigem Rhythmus, dazu dezente Tastatur-Sounds.
+2. **Enter (4–5 s):** Der Cursor fährt zum Button, Klick mit Ripple und kurzem Scale-Down. Kamera-Push nach vorn, Whoosh-Sound.
+3. **Loading (5–9 s):** Die Kamera zoomt raus auf das Dashboard. Die Pipeline-Schritte haken sich nacheinander ab, Timer zählt bis 8:42. Kamerawechsel zwischen den Schritten mit Motion Blur (`@remotion/motion-blur`).
+4. **Spawn (9–16 s):** Schneller Zoom durch den Bildschirm (Scale + Blur + Flash-Frame) direkt in echtes Roblox-Gameplay. Kamera-Flug über die Map, Spieler laufen rein, oben steigt der CCU-Zähler.
+5. **End Card (16–18 s):** Logo, Claim „Vom Trend zum Spiel in Minuten“, URL.
+
+**Technik**
+- Kamera als eigene Komponente (Scale, Translate, Rotation per `interpolate` und `spring`), alle UI-Ebenen darin, damit Zooms wie echte Kamerafahrten wirken
+- Cursor als SVG mit Schatten, Bewegung über Easing-Kurven, nie linear
+- Übergänge mit `@remotion/transitions` und Motion Blur, Sounddesign mit Whooshes, Klicks, Riser und kurzem Musikbett
+- Voiceover optional per ElevenLabs-API (Skript als Prop), Untertitel mit Wort-Timing groß und mittig
+- Ausgabe in 9:16 (TikTok, Reels, Shorts) und 16:9 (Landingpage) aus derselben Komposition
+- Rendern lokal per `npx remotion render`, später automatisiert
+
+**Props pro Variante**
+`prompt`, `gameTitle`, `gameplayClip` (Pfad zur MP4), `ccuStart`, `ccuEnd`, `timerEnd`, `voiceoverScript`, `format` (9:16 oder 16:9)
+
+**Gameplay-Material**
+- Nur echte Aufnahmen von Spielen, die Trendforge wirklich generiert hat (Roblox Studio Playtest, aufgenommen mit OBS in 60 fps). Kein Fake-Gameplay und keine fremden oder eigenen Spiele als KI-Ergebnis ausgeben.
+- Der CCU-Zähler im Video zeigt echte Zahlen oder wird klar als Beispiel gekennzeichnet.
+
+**Solange es noch kein generiertes Spiel gibt:** Szene 4 mit einem klar als Platzhalter erkennbaren Clip bauen (z. B. Schriftzug „Gameplay folgt“). Den echten Clip tauscht man später nur über die Prop `gameplayClip` aus.
+
+**Lizenz:** Remotion ist für Einzelpersonen und kleine Teams kostenlos, ab einer bestimmten Firmengröße braucht es eine Company License. Vor dem Start aktuelle Bedingungen prüfen.
+
+### Phase 3 – Backend-Gerüst
+Supabase-Client (Server + Browser), echtes Login/Logout, Migrationen als SQL-Dateien unter `supabase/migrations` nach dem Datenmodell oben, `.env.example`. Dashboard von Mock-Daten auf Supabase umstellen, wo es schon Daten gibt.
+
+### Phase 4 – Trend-Scanner
+- Cron alle 3 Stunden: Top-Listen holen (Trending / Up-and-Coming) und für jede universeId Live-Daten (playing, visits) speichern.
+- Endpunkte zuerst prüfen und in `lib/roblox/endpoints.ts` kapseln. Kandidaten: `games.roblox.com/v1/games?universeIds=` für Live-Daten. Die Chart-Sorts kommen aus der Explore-API, die nicht offiziell dokumentiert ist, deshalb mit Fallback und Logging bauen.
+- Aufsteiger-Score: CCU-Wachstum über 24 h und 72 h, gewichtet nach Rank-Sprung.
+- Für neue Aufsteiger: Claude analysiert Name, Beschreibung und Genre und liefert `mechanic_tag`, `core_loop` und `monetization` als JSON.
+
+### Phase 5 – Generator
+- Start nur mit einem Genre: **Tycoon** (Basis: Erfahrung aus Keyboard Empire).
+- Claude bekommt Mechanik + Theme und gibt ein striktes JSON zurück: einen Instanz-Baum (Workspace, ServerScriptService, ReplicatedStorage, StarterGui …) mit Scripts, ModuleScripts, LocalScripts und einfachen Parts.
+- Eigener TypeScript-Serializer: JSON-Baum → `.rbxlx` (XML). Zusätzlich Rojo-Projekt als ZIP-Download.
+- Validierung: Luau-Syntax grob prüfen (z. B. mit `luau-analyze` im Build-Job, falls verfügbar). Bei Fehlern einmal Auto-Repair über Claude.
+- Regeln im Prompt: nur Mechanik übernehmen, nie Namen, Assets oder Code des Originals. Kein DataStore-Missbrauch, keine externen HTTP-Calls im Spiel.
+
+### Phase 6 – Roblox OAuth + Veröffentlichen
+- Roblox OAuth 2.0 App im Creator Dashboard registrieren (Scopes: openid, profile, universe-places:write sowie die nötigen Lese-Scopes).
+- Flow: Connect → Callback → Tokens verschlüsselt speichern → Refresh automatisch.
+- Nutzer wählt Universe und Place → Upload der `.rbxlx` über die Open Cloud Place Publishing API (`POST /universes/v1/{universeId}/places/{placeId}/versions?versionType=Published`). Endpunkt und Scopes gegen die aktuelle Open-Cloud-Doku prüfen.
+
+### Phase 7 – Tracker + Empfehlungen
+- Cron täglich: CCU und Visits aller `user_games` speichern.
+- Cron montags: Claude bekommt den Verlauf der letzten 7–14 Tage und erzeugt eine Empfehlung (update/kill/keep) mit konkreten Änderungsvorschlägen. Versand per Resend.
+- Button „Update generieren“ erzeugt aus dem Vorschlag eine neue Version.
+
+### Phase 8 – Stripe
+- Checkout für Solo, Studio und Founding Dev, Webhook, Kundenportal. Feature-Gates nach Plan (Anzahl aktiver Spiele, Generierungen pro Monat).
+
+## Regeln
+- Nur Erwachsene (18+) als Kunden, keine Spielerdaten speichern.
+- Kosten pro Generierung loggen (Tokens) und im Admin-Bereich anzeigen.
+- Alle Secrets nur in Env-Variablen, nie im Client.
+- Jede Phase mit lauffähigem `npm run build` abschließen.
+
+## Projektstand (gepflegt von Claude Code)
+- **Phase 1 erledigt.** Struktur und Medien-Hooks: siehe `README.md`.
+- Mock-Daten liegen in `lib/mock/`, Typen in `lib/types.ts` (snake_case = Spaltennamen). Mock-Inhalte sind im UI mit „Demodaten“/„Beispielwert“/„Platzhalter“ markiert; diese Labels entfernen, sobald echte Daten angeschlossen sind.
+- Next.js 16 mit `cacheComponents` + `partialPrefetching`: Client-Komponenten mit `useSearchParams` brauchen eine `<Suspense>`-Grenze.
+- Reduced Motion immer über `usePrefersReducedMotion()` (`lib/hooks`) abfragen, nicht über Framers `useReducedMotion` (Hydration-Mismatch).
+- Offen beim Owner: Umfang von „Founding Dev“ (aktive Spiele, Generierungen) in `lib/mock/plans.ts`; Impressum/Datenschutz/AGB-Links im Footer.
