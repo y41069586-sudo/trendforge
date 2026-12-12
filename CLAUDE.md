@@ -152,7 +152,8 @@ Supabase-Client (Server + Browser), echtes Login/Logout, Migrationen als SQL-Dat
 
 ## Projektstand (gepflegt von Claude Code)
 - **Phase 1 erledigt.** Struktur und Medien-Hooks: siehe `README.md`.
+- **Phase 2 erledigt.** Remotion-Projekt in `video/` mit eigenem `package.json`, Doku in `video/README.md`. Ist von Next-tsconfig und ESLint ausgeschlossen. Sounds werden synthetisiert (`video/scripts/generate-sfx.mjs`), nicht eingecheckt. Gameplay-Szene zeigt bis zu einem echten Clip einen Platzhalter; das Video ist deshalb noch nicht im Hero eingebunden.
 - Mock-Daten liegen in `lib/mock/`, Typen in `lib/types.ts` (snake_case = Spaltennamen). Mock-Inhalte sind im UI mit „Demodaten“/„Beispielwert“/„Platzhalter“ markiert; diese Labels entfernen, sobald echte Daten angeschlossen sind.
 - Next.js 16 mit `cacheComponents` + `partialPrefetching`: Client-Komponenten mit `useSearchParams` brauchen eine `<Suspense>`-Grenze.
 - Reduced Motion immer über `usePrefersReducedMotion()` (`lib/hooks`) abfragen, nicht über Framers `useReducedMotion` (Hydration-Mismatch).
-- Offen beim Owner: Umfang von „Founding Dev“ (aktive Spiele, Generierungen) in `lib/mock/plans.ts`; Impressum/Datenschutz/AGB-Links im Footer.
+- Offen beim Owner: URL für die End Card (`url`-Prop, aktuell leer); Remotion-Lizenz für automatisiertes Rendern klären; Umfang von „Founding Dev“ (aktive Spiele, Generierungen) in `lib/mock/plans.ts`; Impressum/Datenschutz/AGB-Links im Footer.

@@ -4,7 +4,9 @@ SaaS für Roblox-Entwickler (18+): erkennt steigende Mechaniken in den Roblox-Ch
 
 Die vollständige Build-Spec steht in [`CLAUDE.md`](./CLAUDE.md).
 
-## Stand: Phase 1 (Frontend mit Mock-Daten)
+## Stand: Phase 1 (Frontend mit Mock-Daten) + Phase 2 (Launch-Video)
+
+Das Remotion-Projekt für das Launch-Video liegt in [`video/`](./video/README.md) (eigenes `package.json`).
 
 ```bash
 npm install

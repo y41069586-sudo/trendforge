@@ -1,0 +1,84 @@
+# Trendforge Launch-Video (Remotion)
+
+18-Sekunden-Launch-Clip, gesteuert über Props. Dieselbe Komposition rendert 16:9 (Landingpage) und 9:16 (TikTok, Reels, Shorts).
+
+```bash
+cd video
+npm install            # erzeugt dabei auch die Sounds (public/sfx)
+npm run studio         # Remotion Studio zum Ansehen/Anpassen
+npm run render:all     # out/launch-16x9.mp4 + out/launch-9x16.mp4
+```
+
+## Szenen (30 fps)
+
+| Zeit | Szene | Was passiert |
+| --- | --- | --- |
+| 0–4 s | Typing | Nachbau der „Generieren“-Seite, Kamera fährt per `spring()` auf das Eingabefeld (Zoom 1 → 1,6 mit leichter Handkamera-Drift), Mauszeiger gleitet auf einer Bezier-Kurve rein, Prompt tippt sich unregelmäßig, Tastengeräusche |
+| 4–5 s | Enter | Cursor zum Button, Klick mit Ripple und Scale-Down, Kamera-Push, Whoosh |
+| 5–9 s | Loading | Zoom raus aufs Dashboard, Pipeline hakt sich ab, Timer bis `timerEnd`, schnelle Kameraschnitte zwischen den Schritten mit Motion Blur, Riser |
+| 9–16 s | Spawn | Zoom durch den Bildschirm (Scale + Blur + Flash-Frame) ins Gameplay, langsamer Kameraflug, CCU-Zähler oben |
+| 16–18 s | End Card | Logo, Claim, URL (Fade über `@remotion/transitions`) |
+
+Zeiten zentral in `src/timeline.ts`, Kamera-Keyframes in `src/scenes/UiScene.tsx`. Für 9:16 hat jeder Keyframe einen eigenen Zoom (`zv`), damit das Hochformat gefüllt ist.
+
+## Props pro Variante
+
+Schema in `src/schema.ts` (Zod, in Remotion Studio editierbar). Beispiele in `variants/`.
+
+| Prop | Bedeutung |
+| --- | --- |
+| `prompt` | Text, der in Szene 1 getippt wird |
+| `gameTitle` | Name des Spiels (Gameplay-HUD) |
+| `gameplayClip` | Pfad relativ zu `public/` (z. B. `clips/space-tycoon.mp4`) oder https-URL. Leer = klar markierter Platzhalter „Gameplay folgt“ |
+| `ccuStart`, `ccuEnd` | CCU-Zähler in Szene 4 |
+| `ccuIsExample` | `true` = Label „Beispielwert“. Nur bei echten Zahlen auf `false` setzen |
+| `timerEnd` | Endwert des Pipeline-Timers, `"m:ss"` |
+| `voiceoverScript` | Sprechertext. Leer = kein Voiceover, keine Untertitel |
+| `voiceoverAudio`, `voiceoverCaptions` | Werden von `npm run voiceover` gesetzt |
+| `format` | `"16:9"` oder `"9:16"` |
+| `claim`, `url` | End Card. `url` leer = ausgeblendet |
+
+```bash
+npm run render:variant -- variants/space-tycoon.json              # beide Formate
+npm run render:variant -- variants/space-tycoon.json --format=9:16
+```
+
+## Gameplay-Clip
+
+Nur echte Aufnahmen von Spielen, die Trendforge wirklich generiert hat (Roblox Studio Playtest, OBS, 60 fps). MP4 nach `public/clips/` legen und `gameplayClip` setzen. Der Clip wird stumm, bildfüllend (`cover`) und mit leichtem Kameraflug gezeigt; mindestens ~7 s Länge.
+
+## Voiceover (optional, ElevenLabs)
+
+```bash
+ELEVENLABS_API_KEY=… ELEVENLABS_VOICE_ID=… npm run voiceover -- variants/space-tycoon-voiceover.json
+```
+
+Erzeugt `public/voiceover/<variante>.mp3` und Wort-Timings (`.json`) aus dem Character-Alignment des Endpunkts `text-to-speech/{voice}/with-timestamps` und trägt beides in die Variante ein. Untertitel erscheinen groß und mittig mit Hervorhebung des gesprochenen Worts. Ohne generierte Timings werden die Untertitel gleichmäßig über das Video verteilt (für Vorschau ohne Audio). Das Skript ist gegen die API-Doku geschrieben, aber noch nicht mit einem echten Key gelaufen.
+
+Das Musikbett wird bei Voiceover automatisch leiser.
+
+## Sounds
+
+Alle Sounds (Tasten, Klick, Whoosh, Riser, Impact, Check-Ton, Musikbett) werden von `scripts/generate-sfx.mjs` synthetisiert, keine fremden Samples, keine Lizenzfragen. Sie liegen nicht im Git und entstehen bei `npm install` bzw. `npm run sfx`.
+
+## Video auf die Landingpage bringen
+
+Erst sinnvoll, wenn `gameplayClip` eine echte Aufnahme ist:
+
+```bash
+npm run render:16x9 && npm run publish:web
+```
+
+Kopiert Video + Poster nach `../public/video/`. Danach `heroVideo` und `heroPoster` in `../lib/config.ts` setzen.
+
+## Rendern ohne Internet
+
+Remotion lädt beim ersten Rendern eine Chrome Headless Shell. Wo das nicht geht, eine vorhandene angeben:
+
+```bash
+REMOTION_BROWSER_EXECUTABLE=/pfad/zu/chrome-headless-shell npm run render:all
+```
+
+## Lizenz
+
+Remotion ist frei für Einzelpersonen und Firmen mit bis zu 3 Mitarbeitern (Stand der Lizenzseite am 12.12.2026). Darüber braucht es eine Company License. Ob automatisiertes Massen-Rendern (tägliche TikToks per Skript) unter „Remotion for Automators“ fällt, ist auf der Lizenzseite nicht eindeutig: vor der Automatisierung bei Remotion klären. Die Schrift Geist liegt unter der SIL Open Font License bei (`public/fonts`).
