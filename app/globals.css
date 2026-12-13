@@ -395,8 +395,8 @@ html.lenis body {
   box-shadow: none;
   background: linear-gradient(to bottom, rgb(166 255 77 / 0.1), transparent 60%);
 }
-/* The headline script holds the chart (data-hold) and starts it once the
-   headline stands (data-built). Without JS it plays on load. */
+/* The headline script holds the chart (data-hold) until the headline build
+   starts (data-built), so both rise together. Without JS it plays on load. */
 .hero-scene[data-hold]:not([data-built]) :is(.hero-bar, .hero-trend__wipe, .hero-trend__inner, .hero-trend__end, .hero-trend__ping) {
   animation-play-state: paused;
 }
@@ -682,29 +682,6 @@ html.lenis body {
   position: absolute;
   display: block;
   opacity: 0;
-}
-/* Roblox-Studio-style selection box around the line being built */
-.hero-sel {
-  position: absolute;
-  display: block;
-  opacity: 0;
-}
-.hero-sel__e {
-  position: absolute;
-  display: block;
-  background: #2aa8ff;
-  box-shadow: 0 0 10px rgb(42 168 255 / 0.55);
-}
-.hero-sel__v {
-  transform-origin: bottom;
-}
-.hero-sel__h {
-  position: absolute;
-  display: block;
-  width: 7px;
-  height: 7px;
-  background: #0b1a26;
-  border: 1.5px solid #2aa8ff;
 }
 @keyframes hw-fallback {
   to {

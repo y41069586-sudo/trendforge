@@ -1,6 +1,6 @@
 /**
- * Assembles the hero headline from small blocks, layer by layer, then hands
- * over to the hero chart (bars rise only once the headline stands).
+ * Assembles the hero headline from small blocks, layer by layer, while the
+ * hero chart rises with it.
  *
  * Runs as an INLINE SCRIPT while the HTML is parsed (see HeroHeadline), so
  * it does not wait for React to hydrate. On client-side navigations the same
@@ -21,11 +21,9 @@
  *   Each visual line is laid bottom row first, with a slight left → right
  *   lag, so the text grows upwards in clean layers;
  * - blocks with an open top get a stud, like Roblox bricks;
- * - each line is framed by a Roblox-Studio-style selection box whose top
- *   edge rises with the build;
  * - once a word's top layer is down, the crisp text fades in over it;
- * - the hero scene is held (data-hold) and released (data-built) when the
- *   headline stands, which starts the chart.
+ * - the hero scene is held (data-hold) until the first blocks drop, so the
+ *   chart rises together with the headline (data-built).
  */
 export function buildHeadline(h: HTMLElement) {
   if (!h || h.dataset.build) return;
@@ -62,9 +60,10 @@ export function buildHeadline(h: HTMLElement) {
     return;
   }
 
-  // Hold the chart until the headline stands (safety release after 4 s).
+  // Hold the chart until the build starts, so both start together
+  // (safety release after 2 s).
   if (scene) scene.dataset.hold = "";
-  setTimeout(release, 4000);
+  setTimeout(release, 2000);
 
   const cs = getComputedStyle(h);
   const family = cs.fontFamily;
@@ -368,159 +367,11 @@ export function buildHeadline(h: HTMLElement) {
         );
       });
 
-      // Studio-style selection box per line: edges and handles, top edge
-      // rising with the build. Transform/opacity only.
-      type Span = {
-        top: number;
-        bot: number;
-        l: number;
-        r: number;
-        t0: number;
-        t1: number;
-      };
-      const spans: Span[] = lines.map(() => ({
-        top: Infinity,
-        bot: -Infinity,
-        l: Infinity,
-        r: -Infinity,
-        t0: Infinity,
-        t1: 0,
-      }));
-      list.forEach((s, i) => {
-        const S = spans[wb[s.w].line];
-        const cell = cells[i];
-        S.top = Math.min(S.top, cell.y0);
-        S.bot = Math.max(S.bot, cell.y0 + cellH);
-        S.l = Math.min(S.l, cell.x0);
-        S.r = Math.max(S.r, cell.x0 + cell.cw);
-        S.t0 = Math.min(S.t0, s.t);
-        S.t1 = Math.max(S.t1, s.t + LAY);
-      });
-      const gap = Math.max(3, c * 0.4);
-      const hs = fs < 56 ? 5 : 7; // handle size
-      for (const S of spans) {
-        if (!isFinite(S.top)) continue;
-        const x = S.l - gap - pad;
-        const y = S.top - gap - pad;
-        const bw = S.r - S.l + gap * 2;
-        const bh = S.bot - S.top + gap * 2;
-        const box = document.createElement("span");
-        box.className = "hero-sel";
-        box.style.cssText =
-          "left:" +
-          x.toFixed(1) +
-          "px;top:" +
-          y.toFixed(1) +
-          "px;width:" +
-          bw.toFixed(1) +
-          "px;height:" +
-          bh.toFixed(1) +
-          "px";
-        const part = (cls: string, css: string) => {
-          const e = document.createElement("span");
-          e.className = cls;
-          e.style.cssText = css;
-          box.appendChild(e);
-          return e;
-        };
-        const fadeIn = Math.max(0, S.t0 - 60);
-        const grow = S.t1 - S.t0;
-        const hold = 260;
-        const total = 120 + grow + hold + 320;
-        const o = (ms: number) => Math.min(1, Math.max(0, ms / total));
-        const ease = "cubic-bezier(.3,0,.2,1)";
-        const rise = (from: string, to: string): Keyframe[] => [
-          { offset: 0, transform: from },
-          { offset: o(120), transform: from, easing: ease },
-          { offset: o(120 + grow), transform: to },
-          { offset: 1, transform: to },
-        ];
-        // Edges
-        part("hero-sel__e", "left:0;right:0;bottom:0;height:1px");
-        const top = part("hero-sel__e", "left:0;right:0;bottom:0;height:1px");
-        const left = part(
-          "hero-sel__e hero-sel__v",
-          "left:0;bottom:0;width:1px;height:100%",
-        );
-        const right = part(
-          "hero-sel__e hero-sel__v",
-          "right:0;bottom:0;width:1px;height:100%",
-        );
-        // Handles
-        part(
-          "hero-sel__h",
-          "width:" +
-            hs +
-            "px;height:" +
-            hs +
-            "px;left:" +
-            -hs / 2 +
-            "px;bottom:" +
-            -hs / 2 +
-            "px",
-        );
-        part(
-          "hero-sel__h",
-          "width:" +
-            hs +
-            "px;height:" +
-            hs +
-            "px;right:" +
-            -hs / 2 +
-            "px;bottom:" +
-            -hs / 2 +
-            "px",
-        );
-        const hl = part(
-          "hero-sel__h",
-          "left:" + -hs / 2 + "px;bottom:" + -hs / 2 + "px",
-        );
-        const hr2 = part(
-          "hero-sel__h",
-          "right:" + -hs / 2 + "px;bottom:" + -hs / 2 + "px",
-        );
-        const timing = {
-          duration: total,
-          delay: fadeIn,
-          fill: "both" as FillMode,
-        };
-        for (const [e, up] of [
-          [top, bh - 1],
-          [hl, bh],
-          [hr2, bh],
-        ] as Array<[HTMLElement, number]>)
-          anims.push(
-            e.animate(
-              rise(
-                "translate3d(0,0,0)",
-                "translate3d(0," + (-up).toFixed(1) + "px,0)",
-              ),
-              timing,
-            ),
-          );
-        for (const e of [left, right])
-          anims.push(e.animate(rise("scaleY(0)", "scaleY(1)"), timing));
-        anims.push(
-          box.animate(
-            [
-              { offset: 0, opacity: 0 },
-              { offset: o(120), opacity: 1 },
-              { offset: o(120 + grow + hold), opacity: 1 },
-              { offset: 1, opacity: 0 },
-            ],
-            timing,
-          ),
-        );
-        frag.appendChild(box);
-      }
-
       // 6) Crisp text per word once its top layer is down.
       let end = 0;
-      let last = 0;
       for (const w of wb) {
         const fill = w.el.querySelector(".hw-fill") as HTMLElement | null;
         const at = w.done + 40;
-        last = Math.max(last, at);
         end = Math.max(end, at + 320);
         if (fill)
           anims.push(
@@ -535,8 +386,8 @@ export function buildHeadline(h: HTMLElement) {
 
       layer!.appendChild(frag);
 
-      // 7) The chart starts as the last word settles.
-      setTimeout(release, Math.max(0, last - 120));
+      // 7) The chart rises together with the headline.
+      release();
 
       // 8) Clean up once everything has played (visuals are already final).
       setTimeout(() => {
