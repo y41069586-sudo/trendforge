@@ -79,9 +79,22 @@ export function buildHeadline(h: HTMLElement) {
           .catch(() => undefined)
       : Promise.resolve();
   const timeout = new Promise((r) => setTimeout(r, 1500));
+  // Let the hero backdrop image paint before the sampling work blocks the
+  // main thread (otherwise it becomes a late LCP).
+  const bg = section
+    ? (section.querySelector("img[data-hero-bg]") as HTMLImageElement | null)
+    : null;
+  const bgReady = new Promise<void>((r) => {
+    if (!bg || bg.complete) return r();
+    bg.addEventListener("load", () => r(), { once: true });
+    bg.addEventListener("error", () => r(), { once: true });
+    setTimeout(r, 900);
+  });
+  const frame = () => new Promise((r) => requestAnimationFrame(r));
 
-  Promise.race([fontReady, timeout])
-    .then(() => new Promise((r) => requestAnimationFrame(r)))
+  Promise.race([Promise.all([fontReady, bgReady]), timeout])
+    .then(frame)
+    .then(frame)
     .then(start)
     .catch(finish);
 

@@ -21,10 +21,11 @@ export function Hero() {
   return (
     <section className="relative isolate overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-20">
       {/* Backdrop: blocky world, faded into the page on the left and bottom */}
-      <div aria-hidden className="absolute inset-0 -z-10">
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[52rem] sm:h-[60rem]">
         <Image
           src={heroWorld}
           alt=""
+          data-hero-bg
           priority
           fetchPriority="high"
           placeholder="blur"
@@ -34,7 +35,7 @@ export function Hero() {
         />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(10_11_13/0.95)_0%,rgb(10_11_13/0.82)_26%,rgb(10_11_13/0.35)_50%,transparent_68%)] max-lg:bg-[linear-gradient(180deg,rgb(10_11_13/0.45)_0%,rgb(10_11_13/0.8)_50%,#0a0b0d_100%)]" />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#0a0b0d]/80 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-[#0a0b0d] via-[#0a0b0d]/80 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[22rem] bg-gradient-to-t from-[#0a0b0d] via-[#0a0b0d]/80 to-transparent" />
       </div>
 
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">

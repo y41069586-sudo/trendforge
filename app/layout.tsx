@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import { GeistMonoLazy as GeistMono } from "@/lib/fonts";
 import { Providers } from "@/components/providers/Providers";
 import "./globals.css";
 
