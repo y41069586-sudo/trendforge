@@ -1,3 +1,4 @@
+import { BlockPile, type P3 } from "@/components/blocks/iso";
 import { IconCheck } from "@/components/ui/icons";
 import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { plans } from "@/lib/mock/plans";
@@ -8,6 +9,16 @@ import { SectionHeading } from "./SectionHeading";
 function Check({ strong }: { strong?: boolean }) {
   return <IconCheck className={cn("mt-[3px]", strong ? "text-accent" : "text-subtle")} />;
 }
+
+/** Shop-style plan icon: one brick per active game (Studio: 5). */
+const PILES: Record<string, { cubes: P3[]; color: string }> = {
+  solo: { cubes: [[0, 0, 0]], color: "#9aa3b2" },
+  founding: { cubes: [[0, 0, 0]], color: "#a6ff4d" },
+  studio: {
+    cubes: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0.5, 0.5, 1]],
+    color: "#6ca8ff",
+  },
+};
 
 export function Pricing() {
   return (
@@ -21,16 +32,21 @@ export function Pricing() {
           {plans.map((p) => (
             <RevealItem key={p.id} className={cn(p.highlighted && "lg:-my-5")}>
               <div
-                className={cn("card-game relative flex h-full flex-col !rounded-[24px] p-7 sm:p-8", p.highlighted && "card-game-accent")}
+                className={cn("card-game relative flex h-full flex-col !rounded-[20px] p-7 sm:p-8", p.highlighted && "card-game-accent")}
               >
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-display text-[19px] font-bold text-fg">{p.name}</h3>
-                    {p.badge && <span className="rounded-full bg-accent px-3 py-1 text-[12px] font-bold text-[#0a0f04] shadow-[0_6px_20px_-6px_rgb(166_255_77/0.7)]">{p.badge}</span>}
+                  {p.badge && (
+                    <span className="btn-mini absolute -top-3.5 right-6 rotate-[4deg] px-3.5 py-1.5 text-[13px]">{p.badge}</span>
+                  )}
+                  <div className="flex items-end gap-4">
+                    {PILES[p.id] && (
+                      <BlockPile cubes={PILES[p.id].cubes} color={PILES[p.id].color} size={p.id === "studio" ? 64 : 40} className="shrink-0" />
+                    )}
+                    <h3 className="text-display text-[22px] font-black text-fg">{p.name}</h3>
                   </div>
                   <p className="mt-2 min-h-[3rem] text-[14px] leading-relaxed text-muted">{p.tagline}</p>
 
                   <p className="mt-6 flex items-baseline gap-2">
-                    <span className="text-display text-[3.4rem] leading-none font-bold text-fg">{formatEuro(p.price_eur)}</span>
+                    <span className="text-display text-[3.4rem] leading-none font-black tracking-[-0.045em] text-fg">{formatEuro(p.price_eur)}</span>
                     <span className="text-sm text-muted">/ {p.interval === "month" ? "Monat" : "Jahr"}</span>
                   </p>
                   <p className="mt-2 text-[13px] text-subtle">{p.interval === "year" ? "Einmal jährlich, Vorverkauf" : "Monatlich kündbar"}</p>

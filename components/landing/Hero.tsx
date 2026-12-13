@@ -41,15 +41,23 @@ export function Hero() {
       <div className="hero-out relative mx-auto w-full max-w-6xl px-5 sm:px-8">
         <div className="max-w-[54rem]">
           <p
-            className="rise-in pill-glass mb-6 inline-flex items-center gap-2.5 py-1.5 pr-4 pl-3 text-[13px] text-fg-2"
+            className="rise-in tile-dark mb-7 inline-flex items-center gap-3 py-1.5 pr-4 pl-1.5 text-[13.5px] text-fg-2"
             style={{ "--d": "0.05s" } as React.CSSProperties}
           >
-            <span className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
-              <span className="relative size-2 rounded-full bg-accent" />
+            {/* Live counter, like a game HUD */}
+            <span className="btn-mini grid size-7 place-items-center !rounded-[8px]">
+              {/* Blocky player */}
+              <svg viewBox="0 0 12 14" className="size-3.5" fill="#0a1404" aria-hidden>
+                <rect x="3.5" y="0" width="5" height="5" rx="0.8" />
+                <rect x="2.5" y="6" width="7" height="4.5" rx="0.6" />
+                <rect x="0" y="6" width="2" height="4.5" rx="0.6" />
+                <rect x="10" y="6" width="2" height="4.5" rx="0.6" />
+                <rect x="2.5" y="11" width="3.2" height="3" rx="0.6" />
+                <rect x="6.3" y="11" width="3.2" height="3" rx="0.6" />
+              </svg>
             </span>
             <span>
-              <span className="font-semibold text-fg tabular-nums">
+              <span className="text-display text-[15px] font-black text-fg tabular-nums">
                 {compact(players)}
               </span>{" "}
               Spieler in den Top-Trends

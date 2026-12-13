@@ -30,7 +30,7 @@ const OUT: Record<
     why: "Dein Spiel wächst. Jetzt nachlegen, solange der Trend heiß ist.",
     push: (s) =>
       `${s.game}: Updaten. ${s.delta} Spieler diese Woche, dein Update-Vorschlag liegt bereit.`,
-    text: "text-accent",
+    text: "text-accent text-toy",
     bar: "bg-accent",
     wallpaper:
       "radial-gradient(120% 70% at 15% 105%, #7be23a 0%, #2f7a17 30%, transparent 62%), radial-gradient(90% 60% at 100% 75%, #1d5c2a 0%, transparent 60%), radial-gradient(110% 60% at 70% -5%, #24402a 0%, transparent 60%), linear-gradient(180deg, #08130b 0%, #0c2410 55%, #164d14 100%)",
@@ -40,7 +40,7 @@ const OUT: Record<
     why: "Läuft stabil. Kein Grund, jetzt Zeit reinzustecken.",
     push: (s) =>
       `${s.game}: Behalten. ${s.players} Spieler, kaum Veränderung. Diese Woche musst du nichts tun.`,
-    text: "text-info",
+    text: "text-info text-toy-info",
     bar: "bg-info",
     wallpaper:
       "radial-gradient(120% 70% at 85% 105%, #4f8dff 0%, #1d3f8a 32%, transparent 62%), radial-gradient(90% 60% at 0% 70%, #1b2f63 0%, transparent 60%), radial-gradient(110% 60% at 30% -5%, #1c2740 0%, transparent 60%), linear-gradient(180deg, #070b16 0%, #0b1730 55%, #13306b 100%)",
@@ -50,7 +50,7 @@ const OUT: Record<
     why: "Der Trend ist vorbei. Deine Zeit ist im nächsten Spiel besser aufgehoben.",
     push: (s) =>
       `${s.game}: Einstellen. ${s.delta} Spieler. Der Trend ist vorbei, such dir den nächsten.`,
-    text: "text-[#e4e7eb]",
+    text: "text-[#e4e7eb] text-toy-grey",
     bar: "bg-[#c9cdd3]",
     wallpaper:
       "radial-gradient(120% 70% at 50% 108%, #8a8f98 0%, #3b3f46 30%, transparent 62%), radial-gradient(100% 60% at 0% 30%, #24272c 0%, transparent 60%), linear-gradient(180deg, #0b0c0e 0%, #17191c 55%, #2c2f34 100%)",
@@ -102,11 +102,11 @@ export function VerdictSimulator({
         {/* The phone: sticky while the answers scroll by */}
         <div
           className={cn(
-            "sticky top-[68px] z-10 -mx-5 bg-[linear-gradient(180deg,var(--color-bg)_0%,var(--color-bg)_84%,transparent)] px-5 pt-3 pb-8 sm:top-[76px] sm:-mx-8 sm:px-8",
-            "lg:static lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:bg-none lg:p-0",
+            "sticky top-[68px] z-10 -mx-5 [backface-visibility:hidden] [transform:translateZ(0)] bg-[linear-gradient(180deg,transparent_0px,var(--color-bg)_14px,var(--color-bg)_84%,transparent)] px-5 pt-3 pb-8 sm:top-[76px] sm:-mx-8 sm:px-8",
+            "lg:static lg:[transform:none] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:bg-none lg:p-0",
           )}
         >
-          <div className="[--s:0.62] sm:[--s:0.7] lg:sticky lg:top-[calc(50svh-308px)] lg:[--s:1]">
+          <div className="[--s:0.62] sm:[--s:0.7] lg:sticky lg:top-[calc(50svh-308px)] lg:[--s:1] lg:[backface-visibility:hidden] lg:[transform:translateZ(0)]">
             <div
               className="relative mx-auto"
               style={{
@@ -116,7 +116,10 @@ export function VerdictSimulator({
             >
               <div
                 className="absolute top-0 left-0 origin-top-left"
-                style={{ transform: "scale(var(--s))" }}
+                style={{
+                  transform: "scale(var(--s))",
+                  willChange: "transform",
+                }}
               >
                 <PhoneLockScreen
                   active={s.id}
@@ -167,7 +170,7 @@ export function VerdictSimulator({
                 <p
                   aria-hidden
                   className={cn(
-                    "text-display text-[48px] leading-none font-extrabold tracking-[-0.04em] transition-colors duration-500 sm:text-[72px]",
+                    "text-display text-[48px] leading-none font-black tracking-[-0.045em] transition-colors duration-500 sm:text-[76px]",
                     on ? c.text : "text-white/[0.14]",
                   )}
                 >

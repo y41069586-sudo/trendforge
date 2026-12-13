@@ -3,7 +3,6 @@ import { FaqSection } from "@/components/landing/FaqSection";
 import { Footer } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
-import { Manifesto } from "@/components/landing/Manifesto";
 import { Nav } from "@/components/landing/Nav";
 import { Pricing } from "@/components/landing/Pricing";
 import { TrendTicker } from "@/components/landing/TrendTicker";
@@ -20,16 +19,21 @@ export default function LandingPage() {
   return (
     <>
       <Nav />
-      <main className="relative isolate overflow-x-clip">
+      <main className="relative isolate">
         <div aria-hidden className="page-world" />
-        <Hero />
-        <Suspense><TrendTicker risers={trendRisers} /></Suspense>
-        <Suspense><Manifesto /></Suspense>
-        <Suspense><HowItWorks /></Suspense>
+        {/* No overflow clip around the report: a clipping ancestor makes the
+            sticky phone shake on iOS Safari. */}
+        <div className="overflow-x-clip">
+          <Hero />
+          <Suspense><TrendTicker risers={trendRisers} /></Suspense>
+          <Suspense><HowItWorks /></Suspense>
+        </div>
         <Suspense><DashboardPreview /></Suspense>
-        <Suspense><Pricing /></Suspense>
-        <Suspense><FaqSection /></Suspense>
-        <Suspense><Waitlist /></Suspense>
+        <div className="overflow-x-clip">
+          <Suspense><Pricing /></Suspense>
+          <Suspense><FaqSection /></Suspense>
+          <Suspense><Waitlist /></Suspense>
+        </div>
       </main>
       <Suspense><Footer /></Suspense>
     </>

@@ -4,14 +4,16 @@ import { cn } from "@/lib/utils";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
+// Game buttons: chunky blocks with a hard bottom edge that sink when pressed
+// (.btn-game / .btn-game-dark in globals.css).
 const base =
-  "group relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold tracking-[-0.01em] transition-[transform,opacity,box-shadow,background-color] duration-200 ease-[var(--ease-out-expo)] active:translate-y-px disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "group relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[14px] font-display font-extrabold tracking-[-0.02em] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-[#0a0f04] shadow-[inset_0_-3px_0_rgb(0_0_0/0.18),inset_0_1px_0_rgb(255_255_255/0.55),0_10px_32px_-10px_rgb(166_255_77/0.7)] hover:-translate-y-0.5 hover:bg-[#b4ff66] hover:shadow-[inset_0_-3px_0_rgb(0_0_0/0.18),inset_0_1px_0_rgb(255_255_255/0.55),0_14px_40px_-8px_rgb(166_255_77/0.8)]",
-  secondary: "border border-white/12 bg-white/[0.06] text-fg backdrop-blur-md shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.09]",
-  ghost: "text-muted hover:text-fg",
-  danger: "border border-danger/30 bg-danger/10 text-danger shadow-[inset_0_-3px_0_rgb(0_0_0/0.3)] hover:-translate-y-0.5",
+  primary: "btn-game bg-[linear-gradient(180deg,#b9ff70,#9cf242)] text-[#0a1404] hover:bg-[linear-gradient(180deg,#c4ff82,#a6ff4d)]",
+  secondary: "btn-game-dark border-[1.5px] border-white/12 bg-[linear-gradient(180deg,#22272e,#191d23)] text-fg hover:border-white/25",
+  ghost: "font-semibold text-muted transition-colors hover:text-fg",
+  danger: "btn-game-dark border-[1.5px] border-danger/30 bg-danger/10 text-danger",
 };
 
 const sizes: Record<Size, string> = {

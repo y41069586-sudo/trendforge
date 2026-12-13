@@ -28,12 +28,12 @@ export function TrendTicker({ risers }: { risers: TrendRiser[] }) {
               <li
                 key={`${r.game.universe_id}-${i}`}
                 aria-hidden={i >= base.length}
-                className="pill-glass flex shrink-0 items-center gap-3 py-1.5 pr-5 pl-1.5"
+                className="tile-dark mb-1 flex shrink-0 items-center gap-3 py-1.5 pr-5 pl-1.5"
               >
                 <GameIcon src={r.game.icon_url} name={r.game.name} size={44} eager={i < 4} />
                 <span className="flex min-w-0 flex-col">
                   <span className="flex items-center gap-2">
-                    <span className="text-[12px] font-bold text-accent tabular-nums">#{r.rank_now}</span>
+                    <span className="btn-mini !rounded-[6px] px-1.5 py-px text-[12px] tabular-nums">#{r.rank_now}</span>
                     <span className="max-w-[13rem] truncate text-sm font-medium text-fg" title={r.game.name}>
                       {displayName(r.game.name)}
                     </span>
@@ -44,7 +44,7 @@ export function TrendTicker({ risers }: { risers: TrendRiser[] }) {
                   </span>
                 </span>
                 <span className="ml-1 flex flex-col items-end border-l border-line pl-3">
-                  <span className="text-[13px] font-semibold text-fg tabular-nums">{formatNumber(s.playing)}</span>
+                  <span className="text-display text-[14px] font-black text-fg tabular-nums">{formatNumber(s.playing)}</span>
                   <span className="text-[12px] text-subtle">spielen gerade</span>
                 </span>
               </li>

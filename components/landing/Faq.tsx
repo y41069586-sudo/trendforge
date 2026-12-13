@@ -26,12 +26,12 @@ export function Faq({ items }: { items: FaqItem[] }) {
                 aria-expanded={isOpen}
                 aria-controls={`faq-${i}`}
               >
-                <span className={cn("text-[17px] font-medium tracking-[-0.02em] transition-colors", isOpen ? "text-fg" : "text-fg-2 group-hover:text-fg")}>
+                <span className={cn("text-[17px] font-semibold tracking-[-0.02em] transition-colors", isOpen ? "text-fg" : "text-fg-2 group-hover:text-fg")}>
                   {item.q}
                 </span>
-                <span className={cn("relative grid size-8 shrink-0 place-items-center rounded-full border transition-colors duration-300", isOpen ? "border-accent/50 bg-accent/12" : "border-white/15 group-hover:border-white/30")}>
-                  <span className={cn("absolute h-px w-3 transition-colors", isOpen ? "bg-accent" : "bg-fg")} />
-                  <span className={cn("absolute h-3 w-px bg-fg transition-transform duration-300 ease-[var(--ease-out-expo)]", isOpen && "scale-y-0")} />
+                <span className={cn("relative grid size-9 shrink-0 place-items-center", isOpen ? "btn-mini" : "tile-dark !rounded-[10px] group-hover:border-white/25")}>
+                  <span className={cn("absolute h-[3px] w-3.5 rounded-[1px]", isOpen ? "bg-[#0a1404]" : "bg-fg")} />
+                  <span className={cn("absolute h-3.5 w-[3px] rounded-[1px] bg-fg transition-transform duration-300 ease-[var(--ease-out-expo)]", isOpen && "scale-y-0")} />
                 </span>
               </button>
             </h3>

@@ -93,7 +93,7 @@ export function HowItWorks() {
             <RevealItem as="li" className="flex">
               <div className="card-game card-game-hover flex w-full flex-col overflow-hidden">
                 <InView className="relative flex h-52 flex-col justify-center gap-3 overflow-hidden bg-[radial-gradient(80%_80%_at_50%_100%,rgb(166_255_77/0.12),transparent_70%)] px-5">
-                  <div className="flex items-center gap-2 rounded-full border border-white/12 bg-black/50 py-1.5 pr-1.5 pl-4">
+                  <div className="tile-dark flex items-center gap-2 py-1.5 pr-1.5 pl-4">
                     <span className="min-w-0 flex-1 truncate text-[13px] text-fg">
                       <span className="iv-type inline-block">
                         Tycoon wie Platz 3, aber im Weltraum
@@ -101,7 +101,7 @@ export function HowItWorks() {
                     </span>
                     <span
                       style={{ "--d": "1.25s" } as React.CSSProperties}
-                      className="iv-press shrink-0 rounded-full bg-accent px-3 py-1 text-[12px] font-bold text-[#0a0f04]"
+                      className="iv-press btn-mini shrink-0 px-3 py-1 text-[12.5px]"
                     >
                       Bauen
                     </span>
@@ -121,7 +121,7 @@ export function HowItWorks() {
                               "--d": `${1.75 + i * 0.45}s`,
                             } as React.CSSProperties
                           }
-                          className="iv-pop grid size-5 place-items-center rounded-full bg-accent/15 text-accent"
+                          className="iv-pop grid size-5 place-items-center rounded-[6px] bg-accent text-[#0a1404] shadow-[0_2px_0_#3f8a12]"
                         >
                           <IconCheck className="size-3" />
                         </span>
@@ -145,19 +145,19 @@ export function HowItWorks() {
                   {/* The three possible verdicts, one of them chosen */}
                   <span
                     style={{ "--d": "0.1s" } as React.CSSProperties}
-                    className="iv-rise rounded-full border border-white/10 px-5 py-1.5 text-[14px] font-semibold text-muted"
+                    className="iv-rise tile-dark text-display px-5 py-1.5 text-[14px] font-bold text-muted"
                   >
                     Einstellen
                   </span>
                   <span
                     style={{ "--d": "0.3s" } as React.CSSProperties}
-                    className="iv-rise rounded-full border border-white/10 px-5 py-1.5 text-[14px] font-semibold text-muted"
+                    className="iv-rise tile-dark text-display px-5 py-1.5 text-[14px] font-bold text-muted"
                   >
                     Behalten
                   </span>
                   <span
                     style={{ "--d": "0.85s" } as React.CSSProperties}
-                    className="iv-pop inline-flex items-center gap-2 rounded-full bg-accent px-6 py-2 text-[15px] font-bold text-[#0a0f04] shadow-[0_0_32px_-6px_rgb(166_255_77/0.8)]"
+                    className="iv-pop btn-mini inline-flex items-center gap-2 px-6 py-2 text-[15px] shadow-[inset_0_1.5px_0_rgb(255_255_255/0.55),0_4px_0_#3f8a12,0_14px_32px_-8px_rgb(166_255_77/0.7)]"
                   >
                     <IconCheck className="size-3.5" />
                     Updaten
@@ -205,10 +205,10 @@ function StepText({
   return (
     <div className="flex flex-1 flex-col gap-2 border-t border-white/[0.06] p-5 sm:p-6">
       <div className="flex items-center gap-3">
-        <span className="text-display grid size-8 place-items-center rounded-full bg-accent text-[14px] font-bold text-[#0a0f04] shadow-[0_6px_20px_-6px_rgb(166_255_77/0.7)]">
+        <span className="brick mt-1 h-7 w-9 text-[15px]">
           {n}
         </span>
-        <h3 className="text-display text-[20px] font-bold text-fg">{title}</h3>
+        <h3 className="text-display text-[20px] font-extrabold text-fg">{title}</h3>
       </div>
       <p className="text-[15px] leading-relaxed text-fg-2">{text}</p>
     </div>

@@ -80,7 +80,7 @@ export function Waitlist() {
                   initial={{ scale: 0.4 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 400, damping: 18 }}
-                  className="grid size-12 place-items-center rounded-[5px] bg-accent/15 text-accent"
+                  className="btn-mini grid size-12 place-items-center !rounded-[12px]"
                 >
                   <svg viewBox="0 0 16 16" className="size-5" aria-hidden>
                     <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -103,7 +103,7 @@ export function Waitlist() {
                     placeholder="du@studio.dev"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-12 rounded-full border border-line-strong bg-black/30 px-5 text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60"
+                    className="h-12 rounded-[12px] border-[1.5px] border-line-strong bg-black/40 px-5 shadow-[inset_0_3px_0_rgb(0_0_0/0.35)] text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60"
                   />
                 </div>
                 <fieldset className="flex flex-col gap-2">
@@ -116,8 +116,8 @@ export function Waitlist() {
                         onClick={() => setPlan(p.id)}
                         aria-pressed={plan === p.id}
                         className={cn(
-                          "whitespace-nowrap rounded-full border px-1.5 py-2.5 text-[13px] font-medium transition-colors",
-                          plan === p.id ? "border-accent/60 bg-accent/15 text-fg shadow-[0_0_24px_-8px_rgb(166_255_77/0.6)]" : "border-white/12 text-muted hover:text-fg",
+                          "text-display whitespace-nowrap rounded-[12px] px-1.5 py-2.5 text-[13.5px] font-extrabold",
+                          plan === p.id ? "btn-game bg-[linear-gradient(180deg,#b9ff70,#9cf242)] text-[#0a1404]" : "btn-game-dark border-[1.5px] border-white/12 bg-[linear-gradient(180deg,#20252c,#171a20)] text-muted hover:text-fg",
                         )}
                       >
                         {p.id === "founding" ? <><span className="sm:hidden">Founding</span><span className="max-sm:hidden">{p.name}</span></> : p.name}

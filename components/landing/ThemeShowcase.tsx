@@ -36,11 +36,11 @@ export function ThemeShowcase() {
         <span className="pill-glass absolute top-3 right-3 px-2.5 py-1 text-[12px] text-fg-2">Illustration</span>
 
         {/* The prompt that would produce it */}
-        <div className="absolute inset-x-3 bottom-3 mx-auto flex max-w-xl items-center gap-2 rounded-full border border-white/15 bg-black/70 py-1.5 pr-1.5 pl-5 backdrop-blur-md sm:bottom-6">
+        <div className="tile-dark absolute inset-x-3 bottom-3 mx-auto flex max-w-xl items-center gap-2 !bg-[rgb(14_16_20/0.88)] py-1.5 pr-1.5 pl-5 sm:bottom-6">
           <span key={theme.id} className="rise-in min-w-0 flex-1 truncate text-[14px] text-fg sm:text-[15px]">
             {theme.prompt}
           </span>
-          <span className="shrink-0 rounded-full bg-accent px-4 py-1.5 text-[13px] font-bold text-[#0a0f04] shadow-[0_0_24px_-6px_rgb(166_255_77/0.7)]">Bauen</span>
+          <span className="btn-mini shrink-0 px-4 py-1.5 text-[13.5px]">Bauen</span>
         </div>
       </div>
 
@@ -53,10 +53,10 @@ export function ThemeShowcase() {
             aria-selected={i === active}
             onClick={() => setActive(i)}
             className={cn(
-              "h-11 rounded-full border text-[14px] font-semibold transition-[color,background-color,border-color,box-shadow] duration-200",
+              "text-display h-12 rounded-[12px] text-[15px] font-extrabold",
               i === active
-                ? "border-accent/50 bg-accent/12 text-fg shadow-[0_0_24px_-8px_rgb(166_255_77/0.6)]"
-                : "border-white/10 text-muted hover:border-white/20 hover:text-fg",
+                ? "btn-game bg-[linear-gradient(180deg,#b9ff70,#9cf242)] text-[#0a1404]"
+                : "btn-game-dark border-[1.5px] border-white/10 bg-[linear-gradient(180deg,#20252c,#171a20)] text-muted hover:text-fg",
             )}
           >
             {t.label}

@@ -6,10 +6,11 @@ The visual system for trendforge.app. Owner decisions are binding and marked **(
 
 A premium gaming tool for the Roblox creator economy. **Gaming-Look across the whole page (Owner, Dec. 2026)**, based on the owner's hero mockup: large rendered block worlds, glass navigation with icons, strong lime with glow, a bold rounded display font, game cards with images and badges. Every section uses the same few building blocks so the page reads as one piece, not as separate widgets.
 
-- **Black background stays (Owner).** `--color-bg #0a0b0d`. One continuous backdrop for the whole landing: `.page-world` (static lime/teal light pools + a faint grid), never a new background per section.
+- **Black background stays (Owner).** `--color-bg #0a0b0d`. One continuous backdrop for the whole landing: `.page-world` (static lime/teal light pools + a studded baseplate), never a new background per section.
 - **Renders:** the hero world (`public/hero-world.jpg`) and the art slots in `lib/config.ts` (`art`). Prompts for new renders: `docs/bild-prompts.md`. Every render shown as "dein Spiel" is labelled "Illustration". No Roblox logo, no real game's assets.
 - **Rejected by the owner, never bring back:** mascots or builder figures, sparks/squash effects, the blue Roblox Studio selection frame, a white background, empty "coming soon" slot grids.
 - The Dec. 2026 Gaming-Look **replaces** the earlier rules "no pills", "no glows" and "no accented words in headlines".
+- **Roblox-Vibe (Owner, Dec. 2026: "krassen Roblox-Vibe"):** the UI talks like the UI of a Roblox game, not like a SaaS. Panels with a hard bottom edge, chunky buttons that sink when pressed, a studded baseplate behind the page, brick step numbers, shop-style pricing, toy-block lettering on the lime phrase. Built from the generic language of building games (studs, bricks, game UI): no Roblox logo, no Builder Sans, nothing that looks like an official Roblox product.
 
 ## Color
 
@@ -31,7 +32,8 @@ Lines: white at 6 % (hairline), 9–12 % (cards, controls), 14 % (strong).
 
 ## Type
 
-- **Display: Montserrat 600–800** (`text-display`, `--font-display`) for all headings, card titles, prices and big numbers. Tracking -0.035em.
+- **Display: Montserrat 600–900** (`text-display`, `--font-display`) for all headings, card titles, prices, buttons and big numbers. Section headings and the hero are **900 (black)**, the classic heavy game-UI weight. Tracking -0.035em to -0.045em.
+- **Toy lettering:** the lime phrase in every `h1`–`h3` automatically gets a solid extruded edge (`:is(h1,h2,h3) .text-accent` in `globals.css`). Elsewhere: `.text-toy`, `.text-toy-info`, `.text-toy-grey` (the big verdict words). Static `text-shadow` only.
 - **Body: Geist Sans.** **Geist Mono only for real code** (dashboard generator).
 - Scale: 13 / 15 / 17 / 22 / 28 / display (h2 2.2–3.1rem, h1 up to 4.4rem). Nothing below 12px.
 - Section headings: max two lines, one phrase in `text-accent` (`<span className="text-accent">`). No gradient text.
@@ -40,11 +42,15 @@ Lines: white at 6 % (hairline), 9–12 % (cards, controls), 14 % (strong).
 
 ## Shape and depth
 
-- **One card for everything:** `.card-game` (radius 20px, white/9 border, soft top-lit gradient, inset highlight, drop shadow). Variants: `.card-game-hover` (lift 3px + lime border/glow on hover, put it on an inner div if the outer one is a framer `RevealItem`) and `.card-game-accent` (the one highlighted card per section). Radius overrides: 16px small cards, 18px FAQ rows, 24–28px big panels.
-- **Pills:** buttons, nav, tags, badges, ticker items are `rounded-full`. Glass pill = `.pill-glass`.
-- Buttons (`components/ui/Button`): primary lime pill with a lime glow shadow, secondary glass pill. Big CTA `size="lg"` (52px).
-- Glows only as `box-shadow` or static gradients, never `filter: blur()`/`drop-shadow` on anything animated.
-- Images inside cards are fine (game thumbnails, renders); avoid a full bordered card inside another card.
+Everything is a solid block with a **hard bottom edge** (box-shadow `0 Npx 0 <darker>`), like in-game UI. No floating glass.
+
+- **Panel:** `.card-game` (radius 16px, 1.5px border, slate gradient, inset top light, 6px black edge). `.card-game-hover` lifts 4px and the edge grows to 10px. `.card-game-accent` = lime rim and dark-green edge (one per section). Radius overrides: 18–20px for big panels, never pills.
+- **Buttons** (`components/ui/Button`): `.btn-game` (lime face, 5px green edge, lifts on hover, sinks to 1px when pressed) and `.btn-game-dark` (slate face, black edge). Radius 14px, Montserrat extrabold. Toggles and tabs use the same two classes (selected = lime).
+- **Static minis inside visuals:** `.btn-mini` (small lime key, 3px edge: "Bauen", rank tags, badges, the open FAQ toggle) and `.tile-dark` (small slate tile, 3px edge: prompt bars, ticker items, HUD counter).
+- **Bricks:** `.brick` = lime 1×2 brick with two studs (step numbers). Isometric blocks from `components/blocks/iso.tsx` (`BlockPile` for the plan icons: one brick per active game). Brick colours (grey, blue, lime) are decoration only.
+- **Inputs:** sunken (inset dark top shadow), 12px radius. Checkbox = chunky 20px square.
+- `.pill-glass` is now a 12px tile (small labels like "Illustration"). `rounded-full` only for glows, chart dots, the phone and spinners.
+- Glows only as `box-shadow` or static gradients, never `filter: blur()`/`drop-shadow`/`backdrop-filter` on anything animated, sticky or inside the ticker.
 
 ## Layout
 
@@ -55,7 +61,7 @@ Lines: white at 6 % (hairline), 9–12 % (cards, controls), 14 % (strong).
 ## Motion
 
 - **Scroll reveals stay (Owner):** sections fade and rise slightly on enter (`Reveal`). ≤ 0.6s, one per block.
-- Card hover: translate + border + shadow, 200–300ms.
+- Card hover: translate + border + edge, 250ms. Buttons: lift 2px on hover, sink 4px on press (60ms).
 - transform/opacity only, exponential ease-out, `usePrefersReducedMotion()` everywhere.
 
 ## Data UI

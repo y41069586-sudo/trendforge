@@ -116,3 +116,27 @@ export function BrickIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** A small pile of studded unit cubes (painter-sorted), e.g. plan icons. */
+export function BlockPile({ cubes, color, size = 72, className }: { cubes: P3[]; color: string; size?: number; className?: string }) {
+  const S = 26;
+  const f = facesFrom(color);
+  const sorted = [...cubes].sort((a, b) => a[2] - b[2] || a[0] + a[1] - (b[0] + b[1]));
+  const pts = cubes.flatMap(([x, y, z]) =>
+    [[x, y + 1, z], [x + 1, y, z], [x + 1, y + 1, z], [x, y, z + 1.15], [x + 1, y, z + 1.15], [x, y + 1, z + 1.15]].map((p) => iso(p as P3, S)),
+  );
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const vb = [Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) - Math.min(...xs) + 2, Math.max(...ys) - Math.min(...ys) + 2];
+  return (
+    <svg viewBox={vb.map((v) => v.toFixed(2)).join(" ")} width={size} height={(size * vb[3]) / vb[2]} className={cn("overflow-visible", className)} aria-hidden>
+      {sorted.map(([x, y, z]) => (
+        <g key={`${x}-${y}-${z}`}>
+          <IsoBox x={x} y={y} z={z} w={1} d={1} h={1} s={S} faces={f} />
+          <IsoStuds x={x} y={y} z={z + 1} w={1} d={1} n={2} m={2} s={S} top={f.top} side={f.right} />
+          <polyline points={isoPts([[x, y + 1, z + 1], [x, y, z + 1], [x + 1, y, z + 1]], S)} fill="none" stroke="rgb(255 255 255 / 0.35)" strokeWidth="1" />
+        </g>
+      ))}
+    </svg>
+  );
+}

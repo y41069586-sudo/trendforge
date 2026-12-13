@@ -63,7 +63,7 @@ function StatusIcons() {
 
 function RoundButton({ children }: { children: React.ReactNode }) {
   return (
-    <span className="grid size-[44px] place-items-center rounded-full bg-black/30 text-white backdrop-blur-md">
+    <span className="grid size-[44px] place-items-center rounded-full bg-[rgb(20_22_26/0.55)] text-white">
       {children}
     </span>
   );
@@ -152,9 +152,9 @@ export function PhoneLockScreen({
             {/* Notification stack, bottom like a real lock screen */}
             <div className="absolute inset-x-[10px] bottom-[96px]">
               <div key={notification.key} className="notif-in relative">
-                <span className="absolute inset-x-[20px] top-full h-[13px] rounded-b-[14px] bg-[rgb(64_66_72/0.38)]" />
-                <span className="absolute inset-x-[10px] top-full h-[7px] rounded-b-[16px] bg-[rgb(64_66_72/0.55)]" />
-                <div className="relative flex gap-[10px] rounded-[20px] bg-[rgb(58_60_66/0.62)] px-[12px] py-[11px] backdrop-blur-xl backdrop-saturate-150">
+                <span className="absolute inset-x-[20px] top-full h-[13px] rounded-b-[14px] bg-[rgb(50_52_58/0.55)]" />
+                <span className="absolute inset-x-[10px] top-full h-[7px] rounded-b-[16px] bg-[rgb(50_52_58/0.75)]" />
+                <div className="relative flex gap-[10px] rounded-[20px] bg-[rgb(46_48_54/0.86)] px-[12px] py-[11px] shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.08)]">
                   <span className="grid size-[38px] shrink-0 place-items-center rounded-[9px] bg-[linear-gradient(160deg,#1a1f24,#0b0d10)] shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.12)]">
                     <LogoMark className="size-[26px]" />
                   </span>

@@ -6,7 +6,7 @@ import { Providers } from "@/components/providers/Providers";
 import "./globals.css";
 
 /** Display face for headlines and big numbers (Gaming-Look, Owner-Mockup). */
-const display = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", display: "swap", weight: ["600", "700", "800"] });
+const display = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", display: "swap", weight: ["600", "700", "800", "900"] });
 
 export const metadata: Metadata = {
   title: {

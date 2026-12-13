@@ -78,46 +78,170 @@ html.lenis body {
 @layer components {
   /* ---- Gaming-Look (Owner-Mockup, Dez. 2026) ---- */
 
-  /* Glass game card: the one surface every section uses. */
+  /* Game panel: the one surface every section uses. Like an in-game UI
+     panel: slate face, crisp border, top light and a hard bottom edge so it
+     reads as a solid block, not as floating glass. */
   .card-game {
     position: relative;
-    border-radius: 20px;
-    border: 1px solid rgb(255 255 255 / 0.09);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.018));
+    border-radius: 16px;
+    border: 1.5px solid rgb(255 255 255 / 0.1);
+    background: linear-gradient(180deg, #181c22 0%, #12151a 100%);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.07),
-      0 24px 60px -32px rgb(0 0 0 / 0.9);
+      inset 0 1.5px 0 rgb(255 255 255 / 0.07),
+      0 6px 0 #050608,
+      0 26px 50px -24px rgb(0 0 0 / 0.95);
   }
   .card-game-hover {
     transition:
-      border-color 300ms var(--ease-out-expo),
-      box-shadow 300ms var(--ease-out-expo),
-      transform 300ms var(--ease-out-expo);
+      border-color 250ms var(--ease-out-expo),
+      box-shadow 250ms var(--ease-out-expo),
+      transform 250ms var(--ease-out-expo);
   }
   .card-game-hover:hover {
-    border-color: rgb(166 255 77 / 0.4);
-    transform: translateY(-3px);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.08),
-      0 0 0 1px rgb(166 255 77 / 0.12),
-      0 24px 60px -24px rgb(166 255 77 / 0.28);
-  }
-  /* Highlighted card (recommendation, "your game"). */
-  .card-game-accent {
     border-color: rgb(166 255 77 / 0.45);
-    background:
-      radial-gradient(120% 70% at 50% 0%, rgb(166 255 77 / 0.12), transparent 60%),
-      linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.018));
+    transform: translateY(-4px);
     box-shadow:
-      inset 0 1px 0 rgb(166 255 77 / 0.25),
-      0 0 0 1px rgb(166 255 77 / 0.1),
-      0 30px 80px -30px rgb(166 255 77 / 0.35);
+      inset 0 1.5px 0 rgb(255 255 255 / 0.08),
+      0 10px 0 #050608,
+      0 30px 60px -24px rgb(166 255 77 / 0.25);
   }
+  /* Highlighted panel (recommendation, "your game"): lime rim and edge. */
+  .card-game-accent {
+    border-color: rgb(166 255 77 / 0.6);
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgb(166 255 77 / 0.13), transparent 60%),
+      linear-gradient(180deg, #181f17 0%, #121610 100%);
+    box-shadow:
+      inset 0 1.5px 0 rgb(166 255 77 / 0.3),
+      0 6px 0 #2c5c0f,
+      0 34px 80px -30px rgb(166 255 77 / 0.4);
+  }
+  .card-game-accent.card-game-hover:hover {
+    box-shadow:
+      inset 0 1.5px 0 rgb(166 255 77 / 0.3),
+      0 10px 0 #2c5c0f,
+      0 36px 80px -26px rgb(166 255 77 / 0.5);
+  }
+
+  /* Game button: chunky block with a hard edge that sinks when pressed. */
+  .btn-game {
+    --edge: 5px;
+    --edge-color: #3f8a12;
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.55),
+      inset 0 -2px 0 rgb(0 0 0 / 0.12),
+      0 var(--edge) 0 var(--edge-color),
+      0 calc(var(--edge) + 10px) 26px -8px rgb(166 255 77 / 0.45);
+    transition:
+      transform 120ms ease-out,
+      box-shadow 120ms ease-out,
+      background-color 160ms ease-out;
+  }
+  .btn-game:hover {
+    transform: translateY(-2px);
+    --edge: 7px;
+  }
+  .btn-game:active {
+    transform: translateY(4px);
+    --edge: 1px;
+    transition-duration: 60ms;
+  }
+  .btn-game-dark {
+    --edge: 5px;
+    --edge-color: #050608;
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 0.1),
+      0 var(--edge) 0 var(--edge-color);
+    transition:
+      transform 120ms ease-out,
+      box-shadow 120ms ease-out,
+      border-color 160ms ease-out;
+  }
+  .btn-game-dark:hover {
+    transform: translateY(-2px);
+    --edge: 7px;
+  }
+  .btn-game-dark:active {
+    transform: translateY(4px);
+    --edge: 1px;
+    transition-duration: 60ms;
+  }
+
+  /* Toy-block lettering: lime words get a solid extruded edge, like a game
+     title. Only on the accent phrase of headings. */
+  :is(h1, h2, h3) .text-accent,
+  .text-toy {
+    text-shadow:
+      0 0.045em 0 #4f9e1c,
+      0 0.09em 0 #2c5c0f,
+      0 0.16em 0.12em rgb(0 0 0 / 0.45);
+  }
+  .text-toy-info {
+    text-shadow:
+      0 0.045em 0 #3a70d0,
+      0 0.09em 0 #1d3f8a,
+      0 0.16em 0.12em rgb(0 0 0 / 0.45);
+  }
+  .text-toy-grey {
+    text-shadow:
+      0 0.045em 0 #8a8f98,
+      0 0.09em 0 #4a4e55,
+      0 0.16em 0.12em rgb(0 0 0 / 0.45);
+  }
+
+  /* Static mini versions of the game button / dark tile (inside visuals). */
+  .btn-mini {
+    border-radius: 10px;
+    background: linear-gradient(180deg, #b9ff70, #9cf242);
+    color: #0a1404;
+    font-family: var(--font-display);
+    font-weight: 800;
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 0.55),
+      0 3px 0 #3f8a12;
+  }
+  .tile-dark {
+    border-radius: 12px;
+    border: 1.5px solid rgb(255 255 255 / 0.1);
+    background: linear-gradient(180deg, #20252c, #171a20);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 3px 0 #050608;
+  }
+
+  /* A 1×2 brick with studs: step numbers, small markers. */
+  .brick {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #b8ff6a, #95ec3c);
+    color: #0b1404;
+    font-family: var(--font-display);
+    font-weight: 900;
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 0.6),
+      0 4px 0 #3f8a12;
+  }
+  .brick::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 64%;
+    height: 5px;
+    transform: translateX(-50%);
+    background:
+      radial-gradient(closest-side, #a6ff4d 88%, transparent) left / 40% 100% no-repeat,
+      radial-gradient(closest-side, #a6ff4d 88%, transparent) right / 40% 100% no-repeat;
+    border-radius: 3px 3px 0 0;
+  }
+
   /* Small glass pill (chips, badges, nav). */
   /* No backdrop-filter: dozens of these sit in the moving ticker, and a
      blurred backdrop is re-rendered on every frame (janky on iPad). */
   .pill-glass {
-    border-radius: 9999px;
+    border-radius: 12px;
     border: 1px solid rgb(255 255 255 / 0.1);
     background: rgb(16 19 23 / 0.86);
   }
@@ -145,10 +269,14 @@ html.lenis body {
     content: "";
     position: absolute;
     inset: 900px 0 0;
+    /* Baseplate: a field of studs (top light + shadow), like the ground
+       plate of a building game. Static. */
     background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.028) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.028) 1px, transparent 1px);
-    background-size: 64px 64px;
+      radial-gradient(circle at 50% 44%, rgb(255 255 255 / 0.045) 0 6px, transparent 6.5px),
+      radial-gradient(circle at 50% 54%, rgb(0 0 0 / 0.42) 0 6px, transparent 6.5px),
+      linear-gradient(to right, rgb(255 255 255 / 0.018) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.018) 1px, transparent 1px);
+    background-size: 36px 36px;
     mask-image: linear-gradient(180deg, transparent, #000 400px, #000 calc(100% - 400px), transparent);
   }
 
@@ -709,12 +837,6 @@ html.lenis body {
 }
 
 /* ---------- Wow pass: scroll-linked motion (transform/opacity only) ---------- */
-
-/* Manifesto: each word lights up as --p (0..1, set from scroll) passes it. */
-.manifesto { --p: 1; }
-.manifesto > span {
-  opacity: clamp(0.13, calc((var(--p) * (var(--n) + 4) - var(--i)) / 3), 1);
-}
 
 /* In-view micro animations in the step cards (InView sets data-inview). */
 @media (prefers-reduced-motion: no-preference) {
