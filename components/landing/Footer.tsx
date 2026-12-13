@@ -5,7 +5,7 @@ const COLS = [
     t: "Produkt",
     links: [
       ["So funktioniert's", "#so-gehts"],
-      ["Mechanik-Labor", "#labor"],
+      ["Live-Demo", "#labor"],
       ["Preise", "#preise"],
       ["Dashboard", "/dashboard"],
     ],

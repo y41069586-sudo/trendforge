@@ -4,8 +4,9 @@ import { Grain } from "@/components/ui/Grain";
 
 /**
  * Hero backdrop: a perspective grid floor with a skyline of rising trend bars,
- * their reflection, a trend line that ends in a glowing "Platz 1" marker,
- * a light wave running across the bars and rising embers.
+ * their reflection and a trend line that ends in the "Platz 1" marker.
+ * Kept deliberately quiet: the bars fade out towards the centre so nothing
+ * competes with the headline being built.
  *
  * Server component, pure CSS animations (transform + opacity only),
  * deterministic data so server and client markup match.
@@ -25,22 +26,10 @@ function buildBars() {
   });
 }
 
-function buildEmbers() {
-  const rnd = mulberry32(7);
-  return Array.from({ length: 22 }, () => ({
-    x: 4 + rnd() * 92,
-    size: 3 + rnd() * 3.5,
-    dur: 7 + rnd() * 9,
-    delay: -rnd() * 16,
-    drift: (rnd() - 0.5) * 60,
-    rise: 260 + rnd() * 260,
-  }));
-}
 
 const BARS = buildBars();
 /** The trend line ends here; bars after it are a dimmed projection. */
 const END = N - 5;
-const EMBERS = buildEmbers();
 
 /** Smooth path through the bar tops in a 0..1000 × 0..1000 box. */
 function trendPath() {
@@ -69,9 +58,7 @@ function Bars({ reflection = false }: { reflection?: boolean }) {
   return (
     <div className="hero-bars" data-reflection={reflection || undefined}>
       {BARS.map((h, i) => (
-        <span key={i} className="hero-bar" data-ghost={i > END || undefined} style={{ "--h": h, "--i": i } as React.CSSProperties}>
-          {!reflection && <span className="hero-bar__wave" />}
-        </span>
+        <span key={i} className="hero-bar" data-ghost={i > END || undefined} style={{ "--h": h, "--i": i } as React.CSSProperties} />
       ))}
     </div>
   );
@@ -110,8 +97,8 @@ export function HeroScene() {
                 <defs>
                   <linearGradient id="hero-trend-stroke" x1="0" x2="1" y1="0" y2="0">
                     <stop offset="0" stopColor="#a6ff4d" stopOpacity="0" />
-                    <stop offset="0.25" stopColor="#a6ff4d" stopOpacity="0.28" />
-                    <stop offset="0.7" stopColor="#a6ff4d" stopOpacity="0.22" />
+                    <stop offset="0.25" stopColor="#a6ff4d" stopOpacity="0.14" />
+                    <stop offset="0.7" stopColor="#a6ff4d" stopOpacity="0.16" />
                     <stop offset="1" stopColor="#d6ff9e" stopOpacity="1" />
                   </linearGradient>
                 </defs>
@@ -132,26 +119,6 @@ export function HeroScene() {
           </div>
         </div>
 
-        {/* Embers rising from the horizon */}
-        <div className="hero-embers">
-          {EMBERS.map((e, i) => (
-            <span
-              key={i}
-              className="hero-ember"
-              style={
-                {
-                  left: `${e.x}%`,
-                  width: e.size,
-                  height: e.size,
-                  "--dur": `${e.dur}s`,
-                  "--delay": `${e.delay}s`,
-                  "--drift": `${e.drift}px`,
-                  "--rise": `${-e.rise}px`,
-                } as React.CSSProperties
-              }
-            />
-          ))}
-        </div>
       </HeroParallax>
 
       {/* Horizon line + glow */}
