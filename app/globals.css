@@ -690,25 +690,20 @@ html.lenis body {
   }
 }
 
-/* Wochenbericht: progress of the auto-playing answer + incoming notification (transform/opacity only). */
-@keyframes verdict-progress-y {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
-.verdict-progress-y {
-  animation: verdict-progress-y linear both;
-}
-.verdict-progress-paused {
-  animation-play-state: paused;
+/* Wochenbericht phone: titanium frame + incoming lock-screen notification (transform/opacity only). */
+.phone-metal {
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0.22), transparent 6%, transparent 94%, rgb(255 255 255 / 0.18)),
+    linear-gradient(160deg, #8d9096 0%, #3a3d42 18%, #6f7379 38%, #2e3135 62%, #7c8086 84%, #45484d 100%);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.25), inset 0 0 0 1.5px rgb(0 0 0 / 0.35);
 }
 @keyframes notif-in {
-  from { opacity: 0; transform: translateY(-18px) scale(0.96); }
+  from { opacity: 0; transform: translateY(24px) scale(0.94); }
   to { opacity: 1; transform: none; }
 }
 .notif-in {
-  animation: notif-in 0.6s var(--ease-out-expo) both;
+  animation: notif-in 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .verdict-progress-y { animation: none; transform: scaleY(1); }
   .notif-in { animation: none; }
 }
