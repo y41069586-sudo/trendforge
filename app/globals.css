@@ -694,3 +694,21 @@ html.lenis body {
     animation: none !important;
   }
 }
+
+/* Mechanik-Labor: active generator step (opacity only) */
+.lab-tick {
+  animation: lab-tick 0.7s ease-in-out infinite alternate;
+}
+@keyframes lab-tick {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-tick {
+    animation: none;
+  }
+}

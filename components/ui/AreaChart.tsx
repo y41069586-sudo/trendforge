@@ -35,6 +35,7 @@ export function AreaChart({
   title,
   axes = true,
   endLabel = true,
+  pin,
   className,
 }: {
   values: number[];
@@ -48,6 +49,8 @@ export function AreaChart({
   title?: string;
   axes?: boolean;
   endLabel?: boolean;
+  /** Annotation at one point, e.g. the turning point a recommendation cites. */
+  pin?: { index: number; label: string };
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -91,6 +94,9 @@ export function AreaChart({
   const last = values.length - 1;
   const endP = pct(last);
   const hp = hover !== null ? pct(hover) : null;
+  const pinI = pin ? Math.max(0, Math.min(last, pin.index)) : null;
+  const pp = pinI !== null ? pct(pinI) : null;
+  const pinBelow = pp ? pp.y < 34 : false;
 
   const left = axes ? Y_GUTTER : 0;
   const bottom = axes && labels ? X_BAND : 0;
@@ -180,6 +186,39 @@ export function AreaChart({
             </span>
           )}
         </m.div>
+
+        {/* Annotation pin */}
+        {pin && pp && (
+          <m.div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: inView && hover === null ? 1 : 0 }}
+            transition={{ duration: 0.4, delay: hover === null && inView ? 1.25 : 0 }}
+          >
+            <span
+              className="absolute bottom-0 w-px border-l border-dashed border-white/30"
+              style={{ left: `${pp.x}%`, top: `${pp.y}%` }}
+            />
+            <span
+              className="absolute size-[9px] -translate-x-1/2 -translate-y-1/2 rounded-[2px] border-2 border-bg-raised bg-fg"
+              style={{ left: `${pp.x}%`, top: `${pp.y}%` }}
+            />
+            <span
+              className={cn(
+                "absolute max-w-[220px] rounded-[5px] border border-line-strong bg-[#101317]/95 px-2 py-1 text-[11.5px] leading-snug font-medium text-fg shadow-[0_10px_30px_-12px_rgb(0_0_0/0.9)]",
+                pp.x > 60 ? "-translate-x-full" : pp.x > 25 ? "-translate-x-1/2" : "",
+              )}
+              style={{
+                left: `${pp.x > 60 ? `calc(${pp.x}% + 8px)` : pp.x > 25 ? `${pp.x}%` : `calc(${pp.x}% - 8px)`}`,
+                top: pinBelow ? `calc(${pp.y}% + 12px)` : undefined,
+                bottom: pinBelow ? undefined : `calc(${100 - pp.y}% + 12px)`,
+              }}
+            >
+              {pin.label}
+            </span>
+          </m.div>
+        )}
 
         {/* Crosshair + tooltip */}
         {hp && hover !== null && (
