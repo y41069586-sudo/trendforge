@@ -12,7 +12,7 @@ const tones: Record<Tone, string> = {
 
 export function Badge({ tone = "neutral", className, children }: { tone?: Tone; className?: string; children: React.ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium tracking-[-0.005em]", tones[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-0.5 text-[11.5px] font-medium tracking-[-0.005em]", tones[tone], className)}>
       {children}
     </span>
   );
@@ -22,7 +22,7 @@ export function Badge({ tone = "neutral", className, children }: { tone?: Tone; 
 export function DemoBadge({ className, label = "Demodaten" }: { className?: string; label?: string }) {
   return (
     <Badge tone="warn" className={className}>
-      <span className="size-1.5 rounded-full bg-warn" />
+      <span className="size-1.5 rounded-[1.5px] bg-warn" />
       {label}
     </Badge>
   );
@@ -33,8 +33,8 @@ export function LiveDataBadge({ takenAt, className, compact = false }: { takenAt
   return (
     <Badge tone="accent" className={className}>
       <span className="relative flex size-1.5">
-        <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
-        <span className="relative size-1.5 rounded-full bg-accent" />
+        <span className="absolute inset-0 animate-ping rounded-[1.5px] bg-accent opacity-60 motion-reduce:animate-none" />
+        <span className="relative size-1.5 rounded-[1.5px] bg-accent" />
       </span>
       {compact ? "Echte Roblox-Daten" : <>Echte Roblox-Daten · Stand {formatStand(takenAt)}</>}
     </Badge>

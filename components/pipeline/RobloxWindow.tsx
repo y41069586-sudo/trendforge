@@ -40,7 +40,7 @@ export function RobloxWindow({
           <span className="size-[7px] rotate-[14deg] rounded-[1px] bg-[#0b0e12]" />
         </span>
         <span className="truncate text-[12.5px] font-medium text-fg/90">{title}</span>
-        {!clipSrc && <span className="rounded-full border border-warn/30 bg-warn/10 px-1.5 py-px text-[10px] font-medium text-warn">Platzhalter</span>}
+        {!clipSrc && <span className="rounded-[5px] border border-warn/30 bg-warn/10 px-1.5 py-px text-[10px] font-medium text-warn">Platzhalter</span>}
         <span className="ml-auto flex items-center gap-3.5 text-subtle" aria-hidden>
           <span className="h-px w-2.5 bg-current" />
           <span className="size-2.5 rounded-[2px] border border-current" />
@@ -89,8 +89,8 @@ export function ClipPlaceholder({
         Illustration
       </span>
       <div className="absolute inset-x-0 bottom-0 flex justify-center p-3">
-        <div className={cn("flex items-center gap-2.5 rounded-full border border-white/15 bg-black/65 py-1.5 pr-3.5 pl-1.5 backdrop-blur-md", compact && "py-1 pr-3 pl-1")}>
-          <span className={cn("grid place-items-center rounded-full bg-white/10 text-fg", compact ? "size-6" : "size-7")}>
+        <div className={cn("flex items-center gap-2.5 rounded-[6px] border border-white/15 bg-black/65 py-1.5 pr-3.5 pl-1.5 backdrop-blur-md", compact && "py-1 pr-3 pl-1")}>
+          <span className={cn("grid place-items-center rounded-[5px] bg-white/10 text-fg", compact ? "size-6" : "size-7")}>
             <svg viewBox="0 0 24 24" className={compact ? "size-3" : "size-3.5"} fill="currentColor" aria-hidden>
               <path d="M8.5 6.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L9.7 6.1a.8.8 0 0 0-1.2.7Z" />
             </svg>

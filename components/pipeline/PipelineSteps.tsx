@@ -42,10 +42,10 @@ export function PipelineSteps({
         const isActive = running && i === done;
         return (
           <li key={step.id} className="relative flex items-start gap-3.5">
-            <span className="relative mt-px grid size-[27px] shrink-0 place-items-center rounded-full bg-bg-raised">
+            <span className="relative mt-px grid size-[27px] shrink-0 place-items-center rounded-[5px] bg-bg-raised">
               <span
                 className={cn(
-                  "absolute inset-0 rounded-full border transition-[border-color,background-color] duration-300",
+                  "absolute inset-0 rounded-[5px] border transition-[border-color,background-color] duration-300",
                   isDone ? "border-accent/60 bg-accent/15" : isActive ? "border-accent/40" : "border-line-strong",
                 )}
               />

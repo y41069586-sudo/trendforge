@@ -45,7 +45,7 @@ export function CheckoutDialog({ plan, onClose }: { plan: PlanDefinition | null;
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="glass relative w-full max-w-md rounded-2xl bg-bg-raised/95 p-6"
+            className="glass relative w-full max-w-md rounded-[10px] bg-bg-raised/95 p-6"
           >
             <h2 id="checkout-title" className="text-lg font-semibold tracking-[-0.02em] text-fg">
               Zu {plan.name} wechseln
@@ -55,7 +55,7 @@ export function CheckoutDialog({ plan, onClose }: { plan: PlanDefinition | null;
             </p>
             {state === "done" ? (
               <div className="mt-6 flex flex-col gap-4">
-                <p className="rounded-xl border border-warn/25 bg-warn/[0.06] p-4 text-sm text-fg/90">
+                <p className="rounded-lg border border-warn/25 bg-warn/[0.06] p-4 text-sm text-fg/90">
                   Demo: Hier öffnet sich später der Stripe-Checkout (Phase 8). Es wurde nichts berechnet.
                 </p>
                 <Button onClick={onClose}>Schließen</Button>

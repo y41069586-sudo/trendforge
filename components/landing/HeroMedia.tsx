@@ -25,7 +25,7 @@ export function HeroMedia() {
 
   if (useVideo) {
     return (
-      <div className="glass overflow-hidden rounded-[22px]">
+      <div className="glass overflow-hidden rounded-[12px]">
         <video
           className="aspect-video w-full"
           src={media.heroVideo!}

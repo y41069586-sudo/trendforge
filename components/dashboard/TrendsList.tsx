@@ -74,7 +74,7 @@ export function TrendsList({ lists, takenAt }: { lists: Record<TrendSortId, Tren
     <div className="flex flex-col gap-6">
       {/* Chart list switch */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex gap-1 rounded-xl border border-line bg-white/[0.02] p-1" role="tablist" aria-label="Roblox-Chart">
+        <div className="flex gap-1 rounded-lg border border-line bg-white/[0.02] p-1" role="tablist" aria-label="Roblox-Chart">
           {LISTS.map((l) => (
             <button
               key={l.k}
@@ -112,16 +112,16 @@ export function TrendsList({ lists, takenAt }: { lists: Record<TrendSortId, Tren
 
       {/* Filter row: one row above everything it scopes */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-white/[0.02] p-1 [scrollbar-width:none]" role="tablist" aria-label="Genre-Filter">
+        <div className="flex max-w-full gap-1 overflow-x-auto rounded-[5px] border border-line bg-white/[0.02] p-1 [scrollbar-width:none]" role="tablist" aria-label="Genre-Filter">
           {genres.map((g) => (
             <button
               key={g}
               role="tab"
               aria-selected={activeGenre === g}
               onClick={() => setGenre(g)}
-              className={cn("relative shrink-0 rounded-full px-3.5 py-1.5 text-[13px] whitespace-nowrap transition-colors", activeGenre === g ? "text-fg" : "text-muted hover:text-fg")}
+              className={cn("relative shrink-0 rounded-[5px] px-3.5 py-1.5 text-[13px] whitespace-nowrap transition-colors", activeGenre === g ? "text-fg" : "text-muted hover:text-fg")}
             >
-              {activeGenre === g && <m.span layoutId="genre-pill" className="absolute inset-0 rounded-full bg-white/[0.08] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+              {activeGenre === g && <m.span layoutId="genre-pill" className="absolute inset-0 rounded-[5px] bg-white/[0.08] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
               <span className="relative">{g}</span>
             </button>
           ))}
@@ -131,7 +131,7 @@ export function TrendsList({ lists, takenAt }: { lists: Record<TrendSortId, Tren
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
-            className="h-9 rounded-full border border-line-strong bg-bg-raised px-3 text-[13px] text-fg outline-none focus-visible:border-accent/60"
+            className="h-9 rounded-[5px] border border-line-strong bg-bg-raised px-3 text-[13px] text-fg outline-none focus-visible:border-accent/60"
           >
             {SORTS.map((s) => (
               <option key={s.k} value={s.k}>
@@ -142,7 +142,7 @@ export function TrendsList({ lists, takenAt }: { lists: Record<TrendSortId, Tren
         </label>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-white/[0.015]">
+      <div className="overflow-hidden rounded-[10px] border border-line bg-white/[0.015]">
         <div className={cn("hidden items-center gap-4 border-b border-line bg-white/[0.02] px-5 py-3 text-[11.5px] font-medium tracking-[0.02em] text-subtle lg:grid", COLS)}>
           <span>Platz</span>
           <span>Spiel</span>
@@ -199,8 +199,8 @@ export function TrendsList({ lists, takenAt }: { lists: Record<TrendSortId, Tren
 
                     {/* Players now: value + bar relative to the largest game in view */}
                     <div className="hidden items-center gap-3 lg:flex">
-                      <span className="h-2 flex-1 overflow-hidden rounded-full bg-accent/10">
-                        <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.max(2, (s.playing / maxPlaying) * 100)}%` }} />
+                      <span className="h-2 flex-1 overflow-hidden rounded-[1.5px] bg-accent/10">
+                        <span className="block h-full rounded-[1.5px] bg-accent" style={{ width: `${Math.max(2, (s.playing / maxPlaying) * 100)}%` }} />
                       </span>
                       <span className="w-16 text-right text-sm font-medium text-fg tabular-nums">{formatNumber(s.playing)}</span>
                     </div>
@@ -287,13 +287,13 @@ export function TrendsList({ lists, takenAt }: { lists: Record<TrendSortId, Tren
                             </div>
                             {page && (
                               <div className="flex flex-wrap gap-2 pt-1">
-                                <a href={page} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-[12.5px] text-fg transition-colors hover:border-accent/50">
+                                <a href={page} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-[5px] border border-line-strong px-3 py-1.5 text-[12.5px] text-fg transition-colors hover:border-accent/50">
                                   Auf Roblox ansehen
                                   <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
                                     <path d="M4 2h6v6M10 2 3 9" strokeLinecap="round" />
                                   </svg>
                                 </a>
-                                {r.game.has_preview_video && <span className="inline-flex items-center rounded-full border border-line px-3 py-1.5 text-[12px] text-muted">Trailer auf der Spielseite</span>}
+                                {r.game.has_preview_video && <span className="inline-flex items-center rounded-[5px] border border-line px-3 py-1.5 text-[12px] text-muted">Trailer auf der Spielseite</span>}
                               </div>
                             )}
                           </dl>

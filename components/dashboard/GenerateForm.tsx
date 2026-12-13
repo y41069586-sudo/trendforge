@@ -30,7 +30,7 @@ function Step({ n, title, hint, children, last }: { n: number; title: string; hi
   return (
     <section className="relative grid grid-cols-[28px_minmax(0,1fr)] gap-x-4">
       <div className="flex flex-col items-center">
-        <span className="grid size-7 place-items-center rounded-full border border-line-strong bg-white/[0.03] text-[12px] font-medium tabular-nums text-fg">{n}</span>
+        <span className="grid size-7 place-items-center rounded-[5px] border border-line-strong bg-white/[0.03] text-[12px] font-medium tabular-nums text-fg">{n}</span>
         {!last && <span aria-hidden className="mt-2 w-px flex-1 bg-gradient-to-b from-line-strong to-transparent" />}
       </div>
       <div className={cn("min-w-0", !last && "pb-9")}>
@@ -69,7 +69,7 @@ export function GenerateForm({ mechanics, sources }: { mechanics: Mechanic[]; so
 
   return (
     <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:items-start">
-      <form onSubmit={start} className="rounded-2xl border border-line bg-white/[0.015] p-5 sm:p-7">
+      <form onSubmit={start} className="rounded-[10px] border border-line bg-white/[0.015] p-5 sm:p-7">
         <Step n={1} title="Mechanik wählen" hint="Aus den aktuellen Aufsteigern. Übernommen wird nur der Spielablauf.">
           <fieldset>
             <legend className="sr-only">Mechanik</legend>
@@ -81,7 +81,7 @@ export function GenerateForm({ mechanics, sources }: { mechanics: Mechanic[]; so
                   <label
                     key={x.id}
                     className={cn(
-                      "group relative flex cursor-pointer flex-col gap-2 rounded-xl border p-3.5 transition-[border-color,background-color] duration-200",
+                      "group relative flex cursor-pointer flex-col gap-2 rounded-lg border p-3.5 transition-[border-color,background-color] duration-200",
                       "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
                       active ? "border-accent/50 bg-accent/[0.05] shadow-[inset_0_0_0_1px_rgb(166_255_77/0.12)]" : "border-line hover:border-line-strong hover:bg-white/[0.02]",
                     )}
@@ -92,7 +92,7 @@ export function GenerateForm({ mechanics, sources }: { mechanics: Mechanic[]; so
                       <span
                         aria-hidden
                         className={cn(
-                          "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border transition-colors",
+                          "mt-0.5 grid size-4 shrink-0 place-items-center rounded-[5px] border transition-colors",
                           active ? "border-accent bg-accent text-bg" : "border-line-strong",
                         )}
                       >
@@ -133,7 +133,7 @@ export function GenerateForm({ mechanics, sources }: { mechanics: Mechanic[]; so
               placeholder="z. B. Weltraum-Station"
               maxLength={60}
               autoComplete="off"
-              className="h-12 w-full rounded-xl border border-line-strong bg-black/40 pr-14 pl-4 text-[15px] text-fg outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-accent/60 focus:shadow-[0_0_0_4px_rgb(166_255_77/0.08)]"
+              className="h-12 w-full rounded-lg border border-line-strong bg-black/40 pr-14 pl-4 text-[15px] text-fg outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-accent/60 focus:shadow-[0_0_0_4px_rgb(166_255_77/0.08)]"
             />
             <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-[11px] tabular-nums text-subtle">{theme.length}/60</span>
           </div>
@@ -145,7 +145,7 @@ export function GenerateForm({ mechanics, sources }: { mechanics: Mechanic[]; so
                 onClick={() => setTheme(t)}
                 aria-pressed={theme === t}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-[12px] transition-colors",
+                  "rounded-[5px] border px-3 py-1 text-[12px] transition-colors",
                   theme === t ? "border-accent/50 bg-accent/10 text-accent" : "border-line text-muted hover:border-line-strong hover:text-fg",
                 )}
               >
@@ -156,7 +156,7 @@ export function GenerateForm({ mechanics, sources }: { mechanics: Mechanic[]; so
         </Step>
 
         <Step n={3} title="Prüfen und starten" last>
-          <div className="overflow-hidden rounded-xl border border-line bg-black/40">
+          <div className="overflow-hidden rounded-lg border border-line bg-black/40">
             <div className="flex items-center justify-between border-b border-line px-4 py-2 text-[11px] text-subtle">
               <span>Prompt an den Generator</span>
               <span className="hidden sm:inline">Tycoon-Basis · Luau</span>
@@ -199,8 +199,8 @@ export function GenerateForm({ mechanics, sources }: { mechanics: Mechanic[]; so
               <Panel
                 title="trendforge / Pipeline"
                 meta={
-                  <span className="flex items-center gap-1.5 rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">
-                    <span className="size-1.5 rounded-full bg-subtle" />
+                  <span className="flex items-center gap-1.5 rounded-[5px] border border-line px-2 py-0.5 text-[11px] text-muted">
+                    <span className="size-1.5 rounded-[1.5px] bg-subtle" />
                     Bereit
                   </span>
                 }
@@ -211,7 +211,7 @@ export function GenerateForm({ mechanics, sources }: { mechanics: Mechanic[]; so
                   <p className="text-[11px] font-medium tracking-[0.14em] text-subtle uppercase">Ablauf</p>
                   <PipelineSteps steps={PIPELINE_STEPS} done={0} running={false} className="mt-4 opacity-70" />
                 </div>
-                <div className="relative flex flex-col justify-between gap-6 rounded-xl border border-line bg-black/30 p-4">
+                <div className="relative flex flex-col justify-between gap-6 rounded-lg border border-line bg-black/30 p-4">
                   <div>
                     <p className="text-[11px] text-subtle">Mechanik</p>
                     <p className="mt-1 text-[13px] font-medium leading-snug text-fg">{mechanic?.mechanic_tag ?? "–"}</p>
@@ -239,7 +239,7 @@ export function GenerateForm({ mechanics, sources }: { mechanics: Mechanic[]; so
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4, ease: EASE }}
-              className="flex flex-col gap-3 rounded-2xl border border-accent/25 bg-accent/[0.04] p-5 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 rounded-[10px] border border-accent/25 bg-accent/[0.04] p-5 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
                 <p className="text-sm font-medium text-fg">Fertig (Demo-Durchlauf)</p>

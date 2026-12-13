@@ -21,9 +21,9 @@ function Meter({ label, used, limit }: { label: string; used: number; limit: num
       </div>
       <div className="flex gap-1" role="meter" aria-label={label} aria-valuenow={used} aria-valuemin={0} aria-valuemax={limit ?? undefined}>
         {limit ? (
-          Array.from({ length: limit }, (_, i) => <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < used ? "bg-accent" : "bg-white/[0.07]")} />)
+          Array.from({ length: limit }, (_, i) => <span key={i} className={cn("h-1.5 flex-1 rounded-[1.5px]", i < used ? "bg-accent" : "bg-white/[0.07]")} />)
         ) : (
-          <span className="h-1.5 flex-1 rounded-full bg-white/[0.07]" style={{ opacity: ratio ? 1 : 0.6 }} />
+          <span className="h-1.5 flex-1 rounded-[1.5px] bg-white/[0.07]" style={{ opacity: ratio ? 1 : 0.6 }} />
         )}
       </div>
     </div>
@@ -32,7 +32,7 @@ function Meter({ label, used, limit }: { label: string; used: number; limit: num
 
 function Check() {
   return (
-    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-accent/12 text-accent">
+    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-[5px] bg-accent/12 text-accent">
       <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
         <path d="m2.5 6.2 2.3 2.3 4.7-5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -58,7 +58,7 @@ export function BillingView({
 
   return (
     <div className="flex flex-col gap-10">
-      <div className="relative overflow-hidden rounded-2xl border border-line-strong bg-[#0a0c0f]">
+      <div className="relative overflow-hidden rounded-[10px] border border-line-strong bg-[#0a0c0f]">
         <div aria-hidden className="pointer-events-none absolute -top-32 -left-24 h-72 w-96 rounded-full bg-accent/[0.07] blur-[90px]" />
         <div className="relative grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-5 p-6 sm:p-7">
@@ -107,16 +107,16 @@ export function BillingView({
             const isCurrent = p.id === current.id;
             return (
               <RevealItem key={p.id}>
-                <div className={cn("relative h-full overflow-hidden rounded-[18px]", p.highlighted ? "p-px" : "border border-line")}>
+                <div className={cn("relative h-full overflow-hidden rounded-[12px]", p.highlighted ? "p-px" : "border border-line")}>
                   {p.highlighted && (
                     <>
                       <span aria-hidden className="border-beam" />
-                      <span aria-hidden className="absolute inset-px rounded-[17px] bg-[#0b0e09]" />
+                      <span aria-hidden className="absolute inset-px rounded-[11px] bg-[#0b0e09]" />
                     </>
                   )}
                   <div
                     className={cn(
-                      "relative flex h-full flex-col gap-6 rounded-[17px] p-6",
+                      "relative flex h-full flex-col gap-6 rounded-[11px] p-6",
                       p.highlighted ? "bg-[radial-gradient(120%_60%_at_50%_0%,rgb(166_255_77/0.1),transparent_60%)]" : "bg-white/[0.015]",
                       isCurrent && "bg-white/[0.03]",
                     )}

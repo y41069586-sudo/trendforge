@@ -57,7 +57,7 @@ export function HowSteps({ steps, visuals }: { steps: HowStep[]; visuals: React.
                   <ul className={cn("mt-4 flex flex-col gap-2 text-[13.5px] transition-colors duration-300", on ? "text-fg/80" : "text-muted")}>
                     {s.points.map((p) => (
                       <li key={p} className="flex items-center gap-2.5">
-                        <span className="size-1 rounded-full bg-accent" />
+                        <span className="size-1 rounded-[1.5px] bg-accent" />
                         {p}
                       </li>
                     ))}

@@ -38,7 +38,7 @@ export function Waitlist() {
 
   return (
     <section id="warteliste" className="relative px-5 py-16 sm:px-8 sm:py-24">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-line-strong bg-[#07090a]">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[14px] border border-line-strong bg-[#07090a]">
         {/* Forge floor + glow */}
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ "--horizon": "80%" } as React.CSSProperties}>
           <div className="absolute top-[-30%] left-1/2 h-[36rem] w-[56rem] -translate-x-1/2 rounded-full bg-accent/[0.12] blur-[120px]" />
@@ -61,7 +61,7 @@ export function Waitlist() {
             <ul className="mt-8 flex flex-col gap-3 text-[14.5px] text-fg/85">
               {[`Founding Dev: ${formatEuro(getPlan("founding")?.price_eur ?? 0)} im ersten Jahr`, "Solo und Studio monatlich kündbar", "Nur für Entwickler ab 18 Jahren"].map((t) => (
                 <li key={t} className="flex items-center gap-3">
-                  <span className="grid size-[18px] place-items-center rounded-full bg-accent/15 text-accent">
+                  <span className="grid size-[18px] place-items-center rounded-[5px] bg-accent/15 text-accent">
                     <svg viewBox="0 0 16 16" className="size-2.5" aria-hidden>
                       <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
                     </svg>
@@ -72,7 +72,7 @@ export function Waitlist() {
             </ul>
           </div>
 
-        <div className="rounded-2xl border border-line-strong bg-[#0b0d10]/80 p-6 text-left shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:p-7">
+        <div className="rounded-[10px] border border-line-strong bg-[#0b0d10]/80 p-6 text-left shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:p-7">
           <AnimatePresence mode="wait" initial={false}>
             {state === "done" ? (
               <m.div
@@ -86,7 +86,7 @@ export function Waitlist() {
                   initial={{ scale: 0.4 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 400, damping: 18 }}
-                  className="grid size-12 place-items-center rounded-full bg-accent/15 text-accent"
+                  className="grid size-12 place-items-center rounded-[5px] bg-accent/15 text-accent"
                 >
                   <svg viewBox="0 0 16 16" className="size-5" aria-hidden>
                     <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -109,7 +109,7 @@ export function Waitlist() {
                     placeholder="du@studio.dev"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-11 rounded-xl border border-line-strong bg-black/30 px-4 text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60"
+                    className="h-11 rounded-lg border border-line-strong bg-black/30 px-4 text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60"
                   />
                 </div>
                 <fieldset className="flex flex-col gap-2">
@@ -122,7 +122,7 @@ export function Waitlist() {
                         onClick={() => setPlan(p.id)}
                         aria-pressed={plan === p.id}
                         className={cn(
-                          "rounded-xl border px-2 py-2.5 text-[13px] transition-colors",
+                          "rounded-lg border px-2 py-2.5 text-[13px] transition-colors",
                           plan === p.id ? "border-accent/50 bg-accent/10 text-fg" : "border-line-strong text-muted hover:text-fg",
                         )}
                       >

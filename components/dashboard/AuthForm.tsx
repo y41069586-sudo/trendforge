@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { mockSignIn } from "@/lib/mock/api";
 
 const input =
-  "h-11 w-full rounded-xl border border-line-strong bg-black/30 px-4 text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60";
+  "h-11 w-full rounded-lg border border-line-strong bg-black/30 px-4 text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60";
 
 function GoogleIcon() {
   return (
@@ -46,7 +46,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className="glass rounded-2xl bg-[#0a0c0f]/85 p-7 shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)] backdrop-blur-xl"
+      className="glass rounded-[10px] bg-[#0a0c0f]/85 p-7 shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)] backdrop-blur-xl"
     >
       <h1 className="text-2xl font-semibold tracking-[-0.035em] text-fg">{isSignup ? "Konto erstellen" : "Willkommen zurück"}</h1>
       <p className="mt-1.5 text-sm text-muted">{isSignup ? "Starte mit deinem ersten Trend." : "Melde dich bei Trendforge an."}</p>

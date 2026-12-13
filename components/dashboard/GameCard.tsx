@@ -30,13 +30,13 @@ export function GameCard({ item }: { item: UserGameOverview }) {
   const chartTone = rec?.action === "kill" ? "danger" : rec?.action === "keep" ? "info" : "accent";
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white/[0.015] transition-colors hover:border-line-strong">
+    <article className="flex h-full flex-col overflow-hidden rounded-[10px] border border-line bg-white/[0.015] transition-colors hover:border-line-strong">
       <div className="flex items-start justify-between gap-4 p-5 sm:p-6">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5">
             <h2 className="truncate text-lg font-semibold tracking-[-0.025em] text-fg">{item.generation.theme}</h2>
             <span className={cn("inline-flex items-center gap-1.5 text-[12px] font-medium", status.text)}>
-              <span className={cn("size-1.5 rounded-full", status.dot)} />
+              <span className={cn("size-1.5 rounded-[1.5px]", status.dot)} />
               {status.label}
             </span>
           </div>
@@ -70,7 +70,7 @@ export function GameCard({ item }: { item: UserGameOverview }) {
           <ul className="flex flex-col gap-1.5 text-[13.5px] text-fg/90">
             {rec.suggested_changes.map((c) => (
               <li key={c} className="flex gap-2.5">
-                <span className={cn("mt-[7px] size-1 shrink-0 rounded-full", rec.action === "kill" ? "bg-danger" : rec.action === "keep" ? "bg-info" : "bg-accent")} />
+                <span className={cn("mt-[7px] size-1 shrink-0 rounded-[1.5px]", rec.action === "kill" ? "bg-danger" : rec.action === "keep" ? "bg-info" : "bg-accent")} />
                 {c}
               </li>
             ))}

@@ -25,7 +25,7 @@ export function ScanVisual() {
       <div className="flex flex-col gap-5 p-5 sm:p-6">
         {/* Focus game: official page image + analysed mechanic */}
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
+          <div className="relative aspect-video overflow-hidden rounded-lg border border-white/10 bg-white/[0.03]">
             {focus.game.thumbnail_urls[0] && <Image src={focus.game.thumbnail_urls[0]} alt={`Vorschaubild von ${focus.game.name}`} fill unoptimized sizes="(min-width: 1024px) 280px, 90vw" className="object-cover" />}
             <span className="absolute top-2 left-2 rounded-md bg-accent px-1.5 py-0.5 text-[12px] font-semibold text-bg tabular-nums">#{focus.rank_now}</span>
           </div>
@@ -65,8 +65,8 @@ export function ScanVisual() {
                   <span className="truncate text-[12.5px] text-fg" title={r.game.name}>
                     {displayName(r.game.name)}
                   </span>
-                  <span className="h-2 overflow-hidden rounded-full bg-accent/10">
-                    <span className={cn("block h-full origin-left rounded-full", isFocus ? "bg-accent" : "bg-accent/55")} style={{ width: `${Math.max(3, (v / max) * 100)}%` }} />
+                  <span className="h-2 overflow-hidden rounded-[1.5px] bg-accent/10">
+                    <span className={cn("block h-full origin-left rounded-[1.5px]", isFocus ? "bg-accent" : "bg-accent/55")} style={{ width: `${Math.max(3, (v / max) * 100)}%` }} />
                   </span>
                   <span className="text-right text-[12px] text-fg tabular-nums">{formatNumber(v)}</span>
                 </li>
@@ -202,17 +202,17 @@ export function ReportVisual() {
             );
           })}
         </ul>
-        <div className="rounded-xl border border-accent/20 bg-accent/[0.04] p-4">
+        <div className="rounded-lg border border-accent/20 bg-accent/[0.04] p-4">
           <p className="text-[12px] font-medium text-accent">Vorschlag für {lead.generation.theme}</p>
           <ul className="mt-2.5 flex flex-col gap-1.5 text-[13px] text-fg/85">
             {lead.recommendation?.suggested_changes.map((c) => (
               <li key={c} className="flex gap-2.5">
-                <span className="mt-[7px] size-1 shrink-0 rounded-full bg-accent" />
+                <span className="mt-[7px] size-1 shrink-0 rounded-[1.5px] bg-accent" />
                 {c}
               </li>
             ))}
           </ul>
-          <span className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[12.5px] font-medium text-[#0a0f04]">
+          <span className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-[5px] bg-accent px-3.5 text-[12.5px] font-medium text-[#0a0f04]">
             Update generieren <span aria-hidden>→</span>
           </span>
         </div>

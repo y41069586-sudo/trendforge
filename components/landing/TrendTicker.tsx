@@ -28,7 +28,7 @@ export function TrendTicker({ risers }: { risers: TrendRiser[] }) {
               <li
                 key={`${r.game.universe_id}-${i}`}
                 aria-hidden={i >= base.length}
-                className="glass flex shrink-0 items-center gap-3 rounded-2xl py-2 pr-4 pl-2"
+                className="glass flex shrink-0 items-center gap-3 rounded-[10px] py-2 pr-4 pl-2"
               >
                 <GameIcon src={r.game.icon_url} name={r.game.name} size={44} eager={i < 4} />
                 <span className="flex min-w-0 flex-col">

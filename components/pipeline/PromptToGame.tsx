@@ -233,13 +233,13 @@ export function PromptToGame({
 
   return (
     <div ref={rootRef} className={cn("relative", className)}>
-      <div className="relative overflow-hidden rounded-[20px] border border-line-strong bg-[#090b0e]/90 shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(255_255_255/0.02)_inset] backdrop-blur-xl">
+      <div className="relative overflow-hidden rounded-[12px] border border-line-strong bg-[#090b0e]/90 shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(255_255_255/0.02)_inset] backdrop-blur-xl">
         {/* Window chrome */}
         <div className="flex h-11 items-center gap-3 border-b border-line bg-white/[0.02] px-4">
           <span className="flex gap-1.5" aria-hidden>
-            <span className="size-2.5 rounded-full bg-white/10" />
-            <span className="size-2.5 rounded-full bg-white/10" />
-            <span className="size-2.5 rounded-full bg-white/10" />
+            <span className="size-2.5 rounded-[1.5px] bg-white/10" />
+            <span className="size-2.5 rounded-[1.5px] bg-white/10" />
+            <span className="size-2.5 rounded-[1.5px] bg-white/10" />
           </span>
           <span className="hidden text-[12.5px] text-muted sm:inline">
             trendforge <span className="text-subtle">/</span> <span className="text-fg/90">Generieren</span>
@@ -247,11 +247,11 @@ export function PromptToGame({
           <span className="ml-auto flex items-center gap-2">
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors duration-300",
+                "inline-flex items-center gap-1.5 rounded-[5px] border px-2 py-0.5 text-[11px] font-medium transition-colors duration-300",
                 isLive ? "border-accent/30 bg-accent/10 text-accent" : building || pressed ? "border-accent-2/25 bg-accent-2/10 text-accent-2" : "border-line-strong text-muted",
               )}
             >
-              <span className={cn("size-1.5 rounded-full", isLive ? "bg-accent" : building || pressed ? "bg-accent-2" : "bg-subtle")} />
+              <span className={cn("size-1.5 rounded-[1.5px]", isLive ? "bg-accent" : building || pressed ? "bg-accent-2" : "bg-subtle")} />
               {statusLabel}
             </span>
             {exampleLabel && <DemoBadge label="Beispiel" className="hidden sm:inline-flex" />}
@@ -279,7 +279,7 @@ export function PromptToGame({
                   className="flex h-full flex-col"
                 >
                   <p className="mb-3 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
-                    <span className="size-1.5 rounded-full bg-accent" />
+                    <span className="size-1.5 rounded-[1.5px] bg-accent" />
                     Roblox Up-and-Coming · echte Daten
                   </p>
                   <ul className="grid min-h-0 flex-1 content-center gap-2.5 sm:grid-cols-3 sm:content-stretch sm:gap-3">
@@ -290,7 +290,7 @@ export function PromptToGame({
                         <li
                           key={r.game.universe_id}
                           className={cn(
-                            "relative flex items-center gap-3 overflow-hidden rounded-xl border p-3 transition-[border-color,background-color,box-shadow] duration-500 sm:flex-col sm:items-stretch sm:gap-0 sm:p-4",
+                            "relative flex items-center gap-3 overflow-hidden rounded-lg border p-3 transition-[border-color,background-color,box-shadow] duration-500 sm:flex-col sm:items-stretch sm:gap-0 sm:p-4",
                             hot ? "border-accent/50 bg-accent/[0.06] shadow-[0_0_40px_-8px_rgb(166_255_77/0.35)]" : "border-line bg-white/[0.02]",
                           )}
                         >
@@ -333,7 +333,7 @@ export function PromptToGame({
                   className="grid h-full gap-3 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] sm:gap-4"
                 >
                   {/* Steps + timer */}
-                  <div className="flex flex-col rounded-xl border border-line bg-white/[0.02] p-4 sm:p-5">
+                  <div className="flex flex-col rounded-lg border border-line bg-white/[0.02] p-4 sm:p-5">
                     <div className="mb-4 flex items-end justify-between">
                       <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">Pipeline</span>
                       <span className="flex items-baseline gap-1.5">
@@ -347,7 +347,7 @@ export function PromptToGame({
                   </div>
 
                   {/* Build log */}
-                  <div className="hidden min-h-0 flex-col overflow-hidden rounded-xl border border-line bg-black/40 sm:flex">
+                  <div className="hidden min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-black/40 sm:flex">
                     <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
                       <span className="font-mono text-[11px] text-muted">build.log</span>
                       <span className="ml-auto font-mono text-[10.5px] text-subtle">{Math.min(stepsDone * 2, 8)}/8</span>
@@ -451,7 +451,7 @@ export function PromptToGame({
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: 1.1 }}
-                    className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-black/60 px-2.5 py-1 text-[11px] text-fg backdrop-blur"
+                    className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-[5px] border border-accent/25 bg-black/60 px-2.5 py-1 text-[11px] text-fg backdrop-blur"
                   >
                     <svg viewBox="0 0 16 16" className="size-3 text-accent" aria-hidden>
                       <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
@@ -467,15 +467,15 @@ export function PromptToGame({
         {/* Status bar: live CCU underneath the window */}
         <div className="flex h-14 items-center gap-3 border-t border-line bg-white/[0.015] px-4 sm:px-5" aria-live="polite">
           <span className="relative flex size-2">
-            {isLive && <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />}
-            <span className={cn("relative size-2 rounded-full transition-colors", isLive ? "bg-accent" : "bg-subtle")} />
+            {isLive && <span className="absolute inset-0 animate-ping rounded-[1.5px] bg-accent opacity-60 motion-reduce:animate-none" />}
+            <span className={cn("relative size-2 rounded-[1.5px] transition-colors", isLive ? "bg-accent" : "bg-subtle")} />
           </span>
           <span className="text-[13px] text-muted">Spieler online</span>
           <span ref={ccuRef} className="text-xl font-semibold tracking-tight text-fg tabular-nums">
             0
           </span>
           <span className="text-[13px] text-muted">CCU</span>
-          {exampleLabel && <span className="rounded-full border border-warn/30 bg-warn/10 px-2 py-0.5 text-[11px] text-warn">Beispielwert</span>}
+          {exampleLabel && <span className="rounded-[5px] border border-warn/30 bg-warn/10 px-2 py-0.5 text-[11px] text-warn">Beispielwert</span>}
           <span className="ml-auto hidden text-[12px] text-subtle sm:inline">{isLive ? gameTitle : "Noch nicht veröffentlicht"}</span>
         </div>
       </div>

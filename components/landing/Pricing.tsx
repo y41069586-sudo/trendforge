@@ -6,7 +6,7 @@ import { SectionHeading } from "./SectionHeading";
 
 function Check({ strong }: { strong?: boolean }) {
   return (
-    <span className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full", strong ? "bg-accent/15 text-accent" : "bg-white/[0.06] text-fg/70")}>
+    <span className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-[5px]", strong ? "bg-accent/15 text-accent" : "bg-white/[0.06] text-fg/70")}>
       <svg viewBox="0 0 16 16" className="size-2.5" aria-hidden>
         <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -27,23 +27,23 @@ export function Pricing() {
         <RevealGroup className="grid items-stretch gap-5 lg:grid-cols-3" stagger={0.1}>
           {plans.map((p) => (
             <RevealItem key={p.id} className={cn(p.highlighted && "lg:-my-5")}>
-              <div className={cn("relative h-full overflow-hidden rounded-[20px]", p.highlighted ? "p-px" : "border border-line")}>
+              <div className={cn("relative h-full overflow-hidden rounded-[12px]", p.highlighted ? "p-px" : "border border-line")}>
                 {p.highlighted && (
                   <>
                     {/* Rotating border beam (transform only) */}
                     <span aria-hidden className="border-beam" />
-                    <span aria-hidden className="absolute inset-px rounded-[19px] bg-[#0b0e09]" />
+                    <span aria-hidden className="absolute inset-px rounded-[11px] bg-[#0b0e09]" />
                   </>
                 )}
                 <div
                   className={cn(
-                    "relative flex h-full flex-col rounded-[19px] p-7 sm:p-8",
+                    "relative flex h-full flex-col rounded-[11px] p-7 sm:p-8",
                     p.highlighted ? "bg-[radial-gradient(120%_60%_at_50%_0%,rgb(166_255_77/0.12),transparent_60%)]" : "bg-white/[0.015]",
                   )}
                 >
                   <div className="flex items-center justify-between">
                     <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-fg">{p.name}</h3>
-                    {p.badge && <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11.5px] font-semibold text-[#0a0f04]">{p.badge}</span>}
+                    {p.badge && <span className="rounded-[5px] bg-accent px-2.5 py-0.5 text-[11.5px] font-semibold text-[#0a0f04]">{p.badge}</span>}
                   </div>
                   <p className="mt-2 min-h-[3rem] text-[14px] leading-relaxed text-muted">{p.tagline}</p>
 

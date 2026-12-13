@@ -33,7 +33,7 @@ export function GlowCard({
     <Tag
       ref={ref as React.Ref<never>}
       onPointerMove={onPointerMove}
-      className={cn("glow-card glass rounded-2xl", className)}
+      className={cn("glow-card glass rounded-[10px]", className)}
       {...props}
     >
       <span aria-hidden className="glow-card__glow" />

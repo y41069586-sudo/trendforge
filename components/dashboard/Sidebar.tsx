@@ -82,21 +82,21 @@ export function Sidebar({
           })}
         </nav>
         <div className="mt-auto flex flex-col gap-3">
-          <div className="rounded-xl border border-line bg-white/[0.02] p-3.5">
+          <div className="rounded-lg border border-line bg-white/[0.02] p-3.5">
             <div className="flex items-center justify-between text-[12px]">
               <span className="text-muted">Plan {planName}</span>
               <span className="text-fg tabular-nums">
                 {activeGames} / {gameLimit ?? "–"}
               </span>
             </div>
-            <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-accent/10">
-              <div className="h-full w-full origin-left rounded-full bg-accent" style={{ transform: `scaleX(${usage})` }} />
+            <div className="mt-2.5 h-1.5 overflow-hidden rounded-[1.5px] bg-accent/10">
+              <div className="h-full w-full origin-left rounded-[1.5px] bg-accent" style={{ transform: `scaleX(${usage})` }} />
             </div>
             <p className="mt-2 text-[11.5px] text-subtle">Aktive Spiele</p>
           </div>
-          <div className="rounded-xl border border-line bg-white/[0.02] p-3.5">
+          <div className="rounded-lg border border-line bg-white/[0.02] p-3.5">
             <p className="flex items-center gap-2 text-[13px] text-fg">
-              <span className="size-1.5 rounded-full bg-subtle" />
+              <span className="size-1.5 rounded-[1.5px] bg-subtle" />
               Roblox nicht verbunden
             </p>
             <p className="mt-1 text-[11.5px] text-subtle">OAuth-Verbindung folgt in Phase 6</p>
@@ -118,7 +118,7 @@ export function Sidebar({
                 <Link
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors max-[420px]:px-2.5",
+                    "flex items-center gap-2 rounded-[5px] px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors max-[420px]:px-2.5",
                     active ? "bg-white/[0.08] text-fg" : "text-muted",
                   )}
                 >

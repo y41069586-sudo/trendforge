@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 const LINKS = [
   { href: "#so-gehts", label: "So funktioniert's" },
-  { href: "#showcase", label: "Showcase" },
+  { href: "#labor", label: "Labor" },
   { href: "#dashboard", label: "Dashboard" },
   { href: "#preise", label: "Preise" },
   { href: "#faq", label: "FAQ" },
@@ -40,7 +40,7 @@ export function Nav() {
         <ul className="hidden items-center gap-1 md:flex">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:text-fg">
+              <a href={l.href} className="rounded-[5px] px-3 py-1.5 text-sm text-muted transition-colors hover:text-fg">
                 {l.label}
               </a>
             </li>
@@ -55,7 +55,7 @@ export function Nav() {
           </ButtonLink>
         </div>
         <button
-          className="grid size-10 place-items-center rounded-full text-fg md:hidden"
+          className="grid size-10 place-items-center rounded-[5px] text-fg md:hidden"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-label="Menü"

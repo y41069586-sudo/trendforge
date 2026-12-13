@@ -36,7 +36,7 @@ export function StatTile({
 }) {
   const up = (delta ?? 0) >= 0;
   return (
-    <div className={cn("relative flex flex-col gap-3 overflow-hidden rounded-xl border border-line bg-white/[0.02] p-4", className)}>
+    <div className={cn("relative flex flex-col gap-3 overflow-hidden rounded-lg border border-line bg-white/[0.02] p-4", className)}>
       <div className="flex h-[22px] items-start justify-between gap-3">
         <p className="min-w-0 text-[12px] leading-snug text-muted">{label}</p>
         {trend && trend.length > 1 && <Sparkline id={`st-${id}`} values={trend} width={56} height={22} tone={trendTone} surface={surface} className="hidden min-[400px]:block" />}

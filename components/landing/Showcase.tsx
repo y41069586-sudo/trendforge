@@ -1,32 +1,52 @@
-import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
-import { showcase } from "@/lib/mock/showcase";
-import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/ui/Reveal";
+import { latest, TRENDS_TAKEN_AT, trendRisers } from "@/lib/data/trends";
+import { displayName } from "@/lib/roblox/format";
+import { MechanicLab, type LabMechanic } from "./MechanicLab";
 import { SectionHeading } from "./SectionHeading";
-import { ShowcaseCard } from "./ShowcaseCard";
+
+/** Real tycoon mechanics from the Up-and-Coming chart (the generator starts with Tycoon). */
+const LAB_IDS = [10776692342, 10776505075, 10775691788, 10772162465];
+
+function labItems(): LabMechanic[] {
+  const out: LabMechanic[] = [];
+  for (const id of LAB_IDS) {
+    const r = trendRisers.find((x) => x.game.universe_id === id);
+    if (!r?.mechanic) continue;
+    out.push({
+      id: r.mechanic.id,
+      name: displayName(r.game.name),
+      icon_url: r.game.icon_url,
+      rank: r.rank_now ?? 0,
+      playing: latest(r).playing,
+      tag: r.mechanic.mechanic_tag,
+      monetization: r.mechanic.monetization,
+      loop: r.mechanic.core_loop.split("→").map((s) => s.trim()).filter(Boolean).slice(0, 6),
+    });
+  }
+  return out;
+}
 
 export function Showcase() {
+  const items = labItems();
   return (
-    <section id="showcase" className="relative py-24 sm:py-32">
+    <section id="labor" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
           align="left"
-          eyebrow="Showcase"
-          title="Generiert mit Trendforge"
-          sub="Hier laufen bald echte Spiele, die Trendforge generiert und veröffentlicht hat, mit ungeschnittenen Aufnahmen aus Roblox Studio. Keine Renderings, kein KI-Video."
-          aside={
-            <a href="#warteliste" className="group inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-fg">
-              Auf die Warteliste
-              <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
-            </a>
+          eyebrow="Mechanik-Labor"
+          title={
+            <>
+              Echte Mechanik. Dein Theme.
+              <br className="hidden sm:block" /> Dein Spiel.
+            </>
           }
+          sub="Wähl eine Mechanik, die gerade in den Roblox-Charts steigt, und ein Theme. So sieht der Bauplan aus, aus dem Trendforge dein Tycoon generiert."
         />
-        <RevealGroup className="grid auto-rows-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {showcase.map((item, i) => (
-            <RevealItem key={item.id} className={cn(i === 0 && "sm:col-span-2 lg:row-span-2")}>
-              <ShowcaseCard item={item} index={i} featured={i === 0} />
-            </RevealItem>
-          ))}
-        </RevealGroup>
+
+        <Reveal>
+          <MechanicLab items={items} takenAt={TRENDS_TAKEN_AT} />
+        </Reveal>
+
       </div>
     </section>
   );

@@ -28,7 +28,7 @@ function buildEmbers() {
   const rnd = mulberry32(7);
   return Array.from({ length: 22 }, () => ({
     x: 4 + rnd() * 92,
-    size: 1.5 + rnd() * 2,
+    size: 3 + rnd() * 3.5,
     dur: 7 + rnd() * 9,
     delay: -rnd() * 16,
     drift: (rnd() - 0.5) * 60,

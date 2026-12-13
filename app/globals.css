@@ -274,9 +274,11 @@ html.lenis body {
 .hero-floor__grid {
   position: absolute;
   inset: -40px 0 0 0;
+  /* Baseplate: tile grid with a stud in every tile */
   background-image:
-    linear-gradient(to right, rgb(166 255 77 / 0.28) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(166 255 77 / 0.22) 1px, transparent 1px);
+    radial-gradient(circle at 50% 50%, rgb(166 255 77 / 0.26) 0 7px, rgb(166 255 77 / 0.08) 7px 9px, transparent 9.5px),
+    linear-gradient(to right, rgb(166 255 77 / 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(166 255 77 / 0.16) 1px, transparent 1px);
   background-size: 40px 40px;
   background-position: center top;
   animation: floor-move 1.8s linear infinite;
@@ -330,20 +332,41 @@ html.lenis body {
   position: relative;
   flex: 1 1 0;
   height: calc(var(--h) * 100%);
-  border-radius: 4px 4px 0 0;
-  background: linear-gradient(to top, rgb(166 255 77 / 0.01) 0%, rgb(166 255 77 / 0.05) 55%, rgb(166 255 77 / 0.11) 100%);
-  box-shadow: inset 0 1px 0 rgb(214 255 158 / 0.32);
+  /* Stacked bricks: seams every 16px from the ground up */
+  background:
+    repeating-linear-gradient(to top, transparent 0 15px, rgb(4 6 3 / 0.7) 15px 16px),
+    linear-gradient(to top, rgb(166 255 77 / 0.02) 0%, rgb(166 255 77 / 0.075) 55%, rgb(166 255 77 / 0.16) 100%);
+  box-shadow:
+    inset 0 2px 0 rgb(214 255 158 / 0.42),
+    inset 1px 0 0 rgb(214 255 158 / 0.07),
+    inset -1px 0 0 rgb(0 0 0 / 0.35);
   transform-origin: bottom;
   animation: bar-rise 1.4s var(--ease-out-expo) both;
   animation-delay: calc(var(--i) * 16ms + 0.2s);
-  overflow: hidden;
+}
+/* Two studs on top of every brick column */
+.hero-bar::before {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: -4px;
+  height: 4px;
+  background: linear-gradient(to right, rgb(214 255 158 / 0.5) 0 36%, transparent 36% 64%, rgb(214 255 158 / 0.5) 64% 100%);
+}
+.hero-bar[data-ghost]::before {
+  opacity: 0.35;
+}
+.hero-bars[data-reflection] .hero-bar::before {
+  display: none;
 }
 .hero-bar[data-ghost] {
-  background: linear-gradient(to top, transparent, rgb(166 255 77 / 0.05));
+  background:
+    repeating-linear-gradient(to top, transparent 0 15px, rgb(4 6 3 / 0.6) 15px 16px),
+    linear-gradient(to top, transparent, rgb(166 255 77 / 0.05));
   box-shadow: inset 0 0 0 1px rgb(166 255 77 / 0.1);
 }
 .hero-bars[data-reflection] .hero-bar {
-  border-radius: 0 0 4px 4px;
   transform-origin: top;
   box-shadow: none;
   background: linear-gradient(to bottom, rgb(166 255 77 / 0.1), transparent 60%);
@@ -417,7 +440,7 @@ html.lenis body {
   top: -6px;
   width: 12px;
   height: 12px;
-  border-radius: 9999px;
+  border-radius: 2px;
 }
 .hero-trend__dot {
   background: #e9ffcc;
@@ -438,19 +461,31 @@ html.lenis body {
 }
 .hero-trend__label {
   position: absolute;
-  right: 18px;
-  top: -40px;
+  right: 22px;
+  top: -46px;
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
   white-space: nowrap;
-  padding: 5px 10px;
-  border-radius: 9999px;
-  border: 1px solid rgb(166 255 77 / 0.3);
-  background: rgb(10 14 8 / 0.75);
-  backdrop-filter: blur(8px);
+  padding: 6px 10px 7px;
+  border-radius: 4px;
+  border: 1px solid rgb(166 255 77 / 0.35);
+  background: rgb(10 14 8 / 0.85);
+  box-shadow:
+    inset 0 -3px 0 rgb(0 0 0 / 0.45),
+    0 0 28px -6px rgb(166 255 77 / 0.5);
+  font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1;
+}
+/* Floating stud cubes beside the headline */
+.cube-float {
+  animation: cube-float var(--dur) ease-in-out var(--delay) infinite;
+}
+@keyframes cube-float {
+  50% {
+    transform: translate3d(0, -16px, 0);
+  }
 }
 .hero-trend__label-k {
   color: var(--color-muted);
@@ -479,7 +514,7 @@ html.lenis body {
 .hero-ember {
   position: absolute;
   bottom: 0;
-  border-radius: 9999px;
+  border-radius: 1px;
   background: #d6ff9e;
   box-shadow: 0 0 8px 2px rgb(166 255 77 / 0.6);
   opacity: 0;
@@ -497,7 +532,7 @@ html.lenis body {
     opacity: 0.5;
   }
   100% {
-    transform: translate3d(var(--drift), var(--rise), 0);
+    transform: translate3d(var(--drift), var(--rise), 0) rotate(240deg);
     opacity: 0;
   }
 }
@@ -544,6 +579,7 @@ html.lenis body {
   .hero-trend__inner,
   .hero-trend__end,
   .hero-trend__ping,
+  .cube-float,
   .hero-ember {
     animation: none;
   }
@@ -652,6 +688,73 @@ html.lenis body {
   .block-ore,
   .block-bob,
   .block-pulse {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Headline that gets built by the block builder                       */
+/* ------------------------------------------------------------------ */
+.hero-h1 {
+  --u: 0.19em;
+}
+.hw {
+  white-space: nowrap;
+  transform-origin: 50% 100%;
+}
+.hw-base {
+  color: rgb(255 255 255 / 0.04);
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.24);
+}
+.hw[data-accent] .hw-base {
+  -webkit-text-stroke-color: rgb(166 255 77 / 0.5);
+}
+.hw-fill {
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 90ms linear;
+}
+.hw[data-hit] .hw-fill {
+  opacity: 1;
+}
+/* No JS yet after 2.6 s: show the finished headline anyway */
+.hero-h1:not([data-ready]) .hw-fill {
+  animation: hw-fallback 0.5s ease-out 2.6s forwards;
+}
+@keyframes hw-fallback {
+  to {
+    opacity: 1;
+  }
+}
+.hero-builder__body {
+  transform-origin: calc(var(--u) * 2.4) calc(var(--u) * 6.1);
+}
+.hero-builder[data-idle] .hero-builder__body {
+  animation: builder-idle 2.4s ease-in-out infinite;
+}
+@keyframes builder-idle {
+  50% {
+    transform: scale(1, 1.025);
+  }
+}
+.hero-spark {
+  position: absolute;
+  display: block;
+  border-radius: 1px;
+  box-shadow: 0 0 10px rgb(166 255 77 / 0.55);
+}
+.hero-shock {
+  position: absolute;
+  display: block;
+  border: 2px solid rgb(214 255 158 / 0.85);
+  border-radius: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hw-fill {
+    opacity: 1;
+    animation: none !important;
+  }
+  .hero-builder[data-idle] .hero-builder__body {
     animation: none;
   }
 }

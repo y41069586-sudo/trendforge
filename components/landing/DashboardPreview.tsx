@@ -39,13 +39,13 @@ export function DashboardPreview() {
         />
 
         <TiltOnScroll>
-          <div className="overflow-hidden rounded-[22px] border border-line-strong bg-[#08090b] shadow-[0_60px_160px_-40px_rgb(0_0_0/0.95),0_0_0_1px_rgb(255_255_255/0.02)_inset]">
+          <div className="overflow-hidden rounded-[12px] border border-line-strong bg-[#08090b] shadow-[0_60px_160px_-40px_rgb(0_0_0/0.95),0_0_0_1px_rgb(255_255_255/0.02)_inset]">
             {/* Window chrome */}
             <div className="flex h-11 items-center gap-3 border-b border-line bg-white/[0.02] px-4">
               <span className="flex gap-1.5" aria-hidden>
-                <span className="size-2.5 rounded-full bg-white/10" />
-                <span className="size-2.5 rounded-full bg-white/10" />
-                <span className="size-2.5 rounded-full bg-white/10" />
+                <span className="size-2.5 rounded-[1.5px] bg-white/10" />
+                <span className="size-2.5 rounded-[1.5px] bg-white/10" />
+                <span className="size-2.5 rounded-[1.5px] bg-white/10" />
               </span>
               <span className="text-[12.5px] text-muted">
                 trendforge <span className="text-subtle">/</span> <span className="text-fg/90">Meine Spiele</span>
@@ -84,7 +84,7 @@ export function DashboardPreview() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-                  <div className="rounded-xl border border-line bg-white/[0.02] p-4 sm:p-5">
+                  <div className="rounded-lg border border-line bg-white/[0.02] p-4 sm:p-5">
                     <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                       <div>
                         <p className="text-[13.5px] font-medium text-fg">{game.generation.theme}</p>
@@ -98,7 +98,7 @@ export function DashboardPreview() {
                     <AreaChart values={values} labels={labels} height={170} title={`CCU ${game.generation.theme}, letzte 14 Tage`} />
                   </div>
 
-                  <div className="flex flex-col gap-3 rounded-xl border border-line bg-white/[0.02] p-4 sm:p-5">
+                  <div className="flex flex-col gap-3 rounded-lg border border-line bg-white/[0.02] p-4 sm:p-5">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[13.5px] font-medium text-fg">Empfehlung dieser Woche</p>
                       <ActionPill action="update" size="sm" />
@@ -107,7 +107,7 @@ export function DashboardPreview() {
                     <ul className="mt-auto flex flex-col gap-2 border-t border-line pt-3 text-[12.5px] text-fg/85">
                       {game.recommendation?.suggested_changes.slice(0, 2).map((c) => (
                         <li key={c} className="flex gap-2.5">
-                          <span className="mt-[6px] size-1 shrink-0 rounded-full bg-accent" />
+                          <span className="mt-[6px] size-1 shrink-0 rounded-[1.5px] bg-accent" />
                           {c}
                         </li>
                       ))}
@@ -117,7 +117,7 @@ export function DashboardPreview() {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {trendRisers.slice(0, 3).map((r) => (
-                    <div key={r.game.universe_id} className="flex items-center gap-3 rounded-xl border border-line bg-white/[0.02] px-3.5 py-3">
+                    <div key={r.game.universe_id} className="flex items-center gap-3 rounded-lg border border-line bg-white/[0.02] px-3.5 py-3">
                       <GameIcon src={r.game.icon_url} name={r.game.name} size={36} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[12.5px] text-fg" title={r.game.name}>

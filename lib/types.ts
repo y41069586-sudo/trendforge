@@ -215,14 +215,6 @@ export interface PlanDefinition {
 }
 
 /** Showcase entry: only real, Trendforge-generated games with real clips. */
-export interface ShowcaseItem {
-  id: string;
-  title: string | null;
-  genre: string;
-  clip_src: string | null;
-  poster_src: string | null;
-}
-
 export interface FaqItem {
   q: string;
   a: string;

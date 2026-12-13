@@ -1,4 +1,6 @@
+import { BrickIcon } from "@/components/blocks/iso";
 import { ButtonLink } from "@/components/ui/Button";
+import { HeroCubes } from "./HeroCubes";
 import { HeroHeadline } from "./HeroHeadline";
 import { HeroMedia } from "./HeroMedia";
 import { HeroScene } from "./HeroScene";
@@ -7,21 +9,19 @@ export function Hero() {
   return (
     <section className="relative overflow-hidden pt-32 pb-24 sm:pt-40 sm:pb-32">
       <HeroScene />
+      <HeroCubes />
 
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex flex-col items-center text-center">
-          <div className="rise-in" style={{ "--d": "0s" } as React.CSSProperties}>
-            <a
-              href="#preise"
-              className="group inline-flex items-center gap-2 rounded-full border border-accent/20 bg-[#0b0f08]/70 py-1 pr-3 pl-1 text-[13px] text-fg/80 backdrop-blur-md transition-colors hover:border-accent/40 hover:text-fg"
-            >
-              <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-[#0a0f04]">Neu</span>
-              Founding-Dev-Vorverkauf läuft
-              <span aria-hidden className="text-accent transition-transform duration-300 group-hover:translate-x-0.5">
-                →
-              </span>
-            </a>
-          </div>
+          <p
+            className="rise-in flex items-center gap-2.5 font-mono text-[11.5px] tracking-[0.16em] text-muted uppercase"
+            style={{ "--d": "0s" } as React.CSSProperties}
+          >
+            <BrickIcon className="text-accent" />
+            Für Roblox-Entwickler
+            <span aria-hidden className="h-3 w-px bg-line-strong" />
+            <span className="text-subtle">ab 18</span>
+          </p>
 
           <HeroHeadline />
 
@@ -33,7 +33,7 @@ export function Hero() {
           </div>
 
           <div className="rise-in mt-10 flex flex-col items-center gap-3 sm:flex-row" style={{ "--d": "0.4s" } as React.CSSProperties}>
-            <ButtonLink href="#preise" size="lg" className="shadow-[0_0_0_1px_rgb(166_255_77/0.4),0_12px_40px_-8px_rgb(166_255_77/0.55)]">
+            <ButtonLink href="#preise" size="lg" className="shadow-[inset_0_-3px_0_rgb(0_0_0/0.24),inset_0_1px_0_rgb(255_255_255/0.5),0_12px_40px_-8px_rgb(166_255_77/0.55)]">
               Founding Dev werden
               <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5">
                 →
@@ -43,10 +43,6 @@ export function Hero() {
               Dashboard ansehen
             </ButtonLink>
           </div>
-          <p className="rise-in mt-5 flex items-center gap-2 text-xs text-subtle" style={{ "--d": "0.5s" } as React.CSSProperties}>
-            <span className="inline-grid size-4 place-items-center rounded-full border border-line-strong text-[9px] font-semibold text-muted">18</span>
-            Nur für Entwickler ab 18 Jahren
-          </p>
         </div>
 
         <div className="rise-in relative mx-auto mt-20 max-w-5xl sm:mt-24" style={{ "--d": "0.6s", "--rise": "40px" } as React.CSSProperties}>
