@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
+import { Montserrat } from "next/font/google";
 import { GeistMonoLazy as GeistMono } from "@/lib/fonts";
 import { Providers } from "@/components/providers/Providers";
 import "./globals.css";
+
+/** Display face for headlines and big numbers (Gaming-Look, Owner-Mockup). */
+const display = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", display: "swap", weight: ["600", "700", "800"] });
 
 export const metadata: Metadata = {
   title: {
@@ -20,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="de" className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}>
+    <html lang="de" className={`${GeistSans.variable} ${GeistMono.variable} ${display.variable} antialiased`}>
       <body className="min-h-dvh bg-bg text-fg">
         <Providers>{children}</Providers>
       </body>

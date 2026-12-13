@@ -10,7 +10,9 @@ import { onPlanSelected } from "@/lib/plan-select";
 import type { PlanId } from "@/lib/types";
 import { cn, formatEuro } from "@/lib/utils";
 import { IconCheck } from "@/components/ui/icons";
-import { Grain } from "@/components/ui/Grain";
+import Image from "next/image";
+import { art } from "@/lib/config";
+import heroWorld from "@/public/hero-world.jpg";
 
 export function Waitlist() {
   const [email, setEmail] = useState("");
@@ -40,22 +42,17 @@ export function Waitlist() {
 
   return (
     <section id="warteliste" className="relative px-5 py-16 sm:px-8 sm:py-24">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[14px] border border-line-strong bg-[#07090a]">
-        {/* Forge floor + glow */}
-        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ "--horizon": "80%" } as React.CSSProperties}>
-          <div className="hero-floor">
-            <div className="hero-floor__plane">
-              <div className="hero-floor__grid" />
-            </div>
-          </div>
-          <div className="hero-horizon" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_70%_at_50%_40%,transparent_40%,#07090a_100%)]" />
-          <Grain id="grain-waitlist" />
+      <div className="card-game card-game-accent relative mx-auto max-w-6xl overflow-hidden !rounded-[28px]">
+        {/* Closing scene: the same blocky world as the hero, so the page ends where it began */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <Image src={art.finale ?? heroWorld} alt="" fill sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover object-[70%_60%]" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(8_10_12/0.95)_0%,rgb(8_10_12/0.85)_40%,rgb(8_10_12/0.55)_70%,rgb(8_10_12/0.4)_100%)] max-lg:bg-[rgb(8_10_12/0.82)]" />
+          <div className="absolute -bottom-32 -left-32 h-[28rem] w-[40rem] bg-[radial-gradient(closest-side,rgb(166_255_77/0.16),transparent)]" />
         </div>
 
         <div className="relative grid gap-12 p-7 sm:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16 lg:p-16">
           <div className="flex flex-col justify-center">
-            <h2 className="text-4xl text-fg font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[3.5rem]">Sei beim Start dabei</h2>
+            <h2 className="text-display text-[2.5rem] leading-[1.04] font-bold text-fg text-balance sm:text-[3.6rem]">Sei beim <span className="text-accent">Start</span> dabei</h2>
             <p className="mt-5 max-w-md text-base leading-relaxed text-muted sm:text-[17px]">
               Trag dich ein. Wir melden uns, sobald dein Zugang bereit ist.
             </p>
@@ -69,7 +66,7 @@ export function Waitlist() {
             </ul>
           </div>
 
-        <div className="rounded-[10px] border border-line-strong bg-[#101317] p-6 text-left sm:p-7">
+        <div className="rounded-[22px] border border-white/12 bg-[#0d1013]/85 p-6 text-left shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:p-7">
           <AnimatePresence mode="wait" initial={false}>
             {state === "done" ? (
               <m.div
@@ -106,7 +103,7 @@ export function Waitlist() {
                     placeholder="du@studio.dev"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-11 rounded-[6px] border border-line-strong bg-black/30 px-4 text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60"
+                    className="h-12 rounded-full border border-line-strong bg-black/30 px-5 text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60"
                   />
                 </div>
                 <fieldset className="flex flex-col gap-2">
@@ -119,11 +116,11 @@ export function Waitlist() {
                         onClick={() => setPlan(p.id)}
                         aria-pressed={plan === p.id}
                         className={cn(
-                          "rounded-[6px] border px-2 py-2.5 text-[13px] transition-colors",
-                          plan === p.id ? "border-accent/50 bg-accent/10 text-fg" : "border-line-strong text-muted hover:text-fg",
+                          "whitespace-nowrap rounded-full border px-1.5 py-2.5 text-[13px] font-medium transition-colors",
+                          plan === p.id ? "border-accent/60 bg-accent/15 text-fg shadow-[0_0_24px_-8px_rgb(166_255_77/0.6)]" : "border-white/12 text-muted hover:text-fg",
                         )}
                       >
-                        {p.name}
+                        {p.id === "founding" ? <><span className="sm:hidden">Founding</span><span className="max-sm:hidden">{p.name}</span></> : p.name}
                       </button>
                     ))}
                   </div>

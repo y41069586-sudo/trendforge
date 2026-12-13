@@ -5,19 +5,19 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "group relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-medium tracking-[-0.01em] transition-[transform,opacity] duration-200 ease-[var(--ease-out-expo)] active:translate-y-px disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "group relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold tracking-[-0.01em] transition-[transform,opacity,box-shadow,background-color] duration-200 ease-[var(--ease-out-expo)] active:translate-y-px disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-[#0a0f04] shadow-[inset_0_-3px_0_rgb(0_0_0/0.24),inset_0_1px_0_rgb(255_255_255/0.5)] hover:-translate-y-0.5",
-  secondary: "border border-line-strong bg-[#14171c] text-fg shadow-[inset_0_-3px_0_rgb(0_0_0/0.4),inset_0_1px_0_rgb(255_255_255/0.08)] hover:-translate-y-0.5",
+  primary: "bg-accent text-[#0a0f04] shadow-[inset_0_-3px_0_rgb(0_0_0/0.18),inset_0_1px_0_rgb(255_255_255/0.55),0_10px_32px_-10px_rgb(166_255_77/0.7)] hover:-translate-y-0.5 hover:bg-[#b4ff66] hover:shadow-[inset_0_-3px_0_rgb(0_0_0/0.18),inset_0_1px_0_rgb(255_255_255/0.55),0_14px_40px_-8px_rgb(166_255_77/0.8)]",
+  secondary: "border border-white/12 bg-white/[0.06] text-fg backdrop-blur-md shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.09]",
   ghost: "text-muted hover:text-fg",
   danger: "border border-danger/30 bg-danger/10 text-danger shadow-[inset_0_-3px_0_rgb(0_0_0/0.3)] hover:-translate-y-0.5",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3.5 text-[13px]",
+  sm: "h-9 px-4 text-[13px]",
   md: "h-10 px-5 text-sm",
-  lg: "h-12 px-7 text-[15px]",
+  lg: "h-[52px] px-7 text-[15px]",
 };
 
 interface CommonProps {

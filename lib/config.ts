@@ -23,3 +23,18 @@ export const HERO_EXAMPLE = {
   ccuStart: 0,
   ccuEnd: 1284,
 };
+
+/**
+ * Art slots for the Gaming-Look (renders supplied by the owner, prompts in
+ * docs/bild-prompts.md). Drop the file into public/art/ and set the path.
+ * While null, the UI shows the block illustration instead. Always labelled
+ * "Illustration": these are never gameplay of a generated game.
+ */
+export const art = {
+  /** "Dein Spiel" in the space theme, 16:9. e.g. "/art/theme-space.jpg" */
+  themeSpace: null as string | null,
+  themeOcean: null as string | null,
+  themeJungle: null as string | null,
+  /** Wide closing scene behind the waitlist, 21:9. */
+  finale: null as string | null,
+};

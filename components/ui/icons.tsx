@@ -58,3 +58,52 @@ export const IconLoop = ({ className }: P) => (
 export const IconArrow = ({ down = false, className }: P & { down?: boolean }) => (
   <Svg className={className}>{down ? <path d="M8 3v10M4 9l4 4 4-4" /> : <path d="M3 8h10M9 4l4 4-4 4" />}</Svg>
 );
+
+export const IconHome = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5Z" />
+  </Svg>
+);
+export const IconPlay = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M5 3.5v9l7.5-4.5Z" fill="currentColor" />
+  </Svg>
+);
+export const IconChart = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M3 13V8M6.5 13V4M10 13V6.5M13.5 13V2.5" />
+  </Svg>
+);
+export const IconTag = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M2.5 8.2V3a.5.5 0 0 1 .5-.5h5.2l5.3 5.3a.7.7 0 0 1 0 1l-4.7 4.7a.7.7 0 0 1-1 0Z" />
+    <circle cx="5.5" cy="5.5" r="1" />
+  </Svg>
+);
+export const IconHelp = ({ className }: P) => (
+  <Svg className={className}>
+    <circle cx="8" cy="8" r="5.5" />
+    <path d="M6.4 6.3a1.7 1.7 0 0 1 3.2.7c0 1.2-1.6 1.4-1.6 2.5M8 11.3v.2" />
+  </Svg>
+);
+export const IconFlame = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M8 14a4 4 0 0 0 4-4c0-2.8-2.5-4-2.5-7C7 4.5 6.5 6.5 6.5 7.5 5.5 7 5.2 6 5.3 5.2 4.6 6 4 7.4 4 10a4 4 0 0 0 4 4Z" />
+  </Svg>
+);
+export const IconUsers = ({ className }: P) => (
+  <Svg className={className}>
+    <circle cx="6" cy="5.5" r="2.2" />
+    <path d="M2 13c.4-2.2 2-3.4 4-3.4s3.6 1.2 4 3.4M10.5 3.6a2.2 2.2 0 0 1 0 4M11.8 9.8c1.2.4 2 1.6 2.2 3.2" />
+  </Svg>
+);
+export const IconThumb = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M5 7v6.5H3a.5.5 0 0 1-.5-.5V7.5A.5.5 0 0 1 3 7Zm0 0 2.5-4.5c1 0 1.7.8 1.5 1.8L8.6 6.5h3.6a1.2 1.2 0 0 1 1.2 1.4l-.8 4.5a1.3 1.3 0 0 1-1.3 1.1H5" />
+  </Svg>
+);
+export const IconSparkle = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M8 2.5v3M8 10.5v3M2.5 8h3M10.5 8h3M4.2 4.2l1.6 1.6M10.2 10.2l1.6 1.6M11.8 4.2l-1.6 1.6M5.8 10.2l-1.6 1.6" />
+  </Svg>
+);

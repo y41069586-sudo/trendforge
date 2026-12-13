@@ -64,7 +64,7 @@ export function DashboardPreview() {
     <section id="dashboard" className="relative overflow-hidden py-24 sm:py-32">
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
-          title="Jeden Montag ein klares Urteil pro Spiel"
+          title={<>Jeden Montag ein <span className="text-accent">klares Urteil</span> pro Spiel</>}
           sub="Updaten, behalten oder einstellen – mit Begründung aus 14 Tagen CCU und Besuchen. Klick dich durch die Beispiel-Spiele."
         />
         <Reveal>

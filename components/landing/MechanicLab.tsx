@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { IsoCube } from "@/components/blocks/iso";
 import { BlockScene, type BlockSceneTheme } from "@/components/pipeline/BlockScene";
-import { IconArrow, IconCheck, IconExternal } from "@/components/ui/icons";
+import { IconArrow, IconCheck, IconExternal, IconSparkle, IconTrend } from "@/components/ui/icons";
+import { art } from "@/lib/config";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import { cn, formatNumber } from "@/lib/utils";
 
@@ -37,6 +38,7 @@ const THEMES: Array<{ id: BlockSceneTheme; label: string; color: string; place: 
 ];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const ART: Record<BlockSceneTheme, string | null> = { space: art.themeSpace, ocean: art.themeOcean, jungle: art.themeJungle };
 
 /** "Fang-Tycoon mit Gehege" → "Tycoon" */
 const genreWord = (tag: string) => tag.split(" mit ")[0].split("-").pop() ?? "Tycoon";
@@ -63,9 +65,12 @@ export function MechanicLab({ items }: { items: LabMechanic[] }) {
     <div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-6">
         {/* Vorher: the real game */}
-        <figure className="flex flex-col rounded-[14px] border border-line bg-[#0e1013] p-4 sm:p-5">
-          <figcaption className="mb-3 text-[13px] text-muted">Gerade in den Charts</figcaption>
-          <div className="relative aspect-video overflow-hidden rounded-[10px] bg-white/[0.03]">
+        <figure className="card-game flex flex-col p-4 sm:p-5">
+          <figcaption className="mb-3 inline-flex items-center gap-2 text-[13px] font-semibold text-fg-2">
+            <IconTrend className="size-4 text-accent" />
+            Gerade in den Charts
+          </figcaption>
+          <div className="relative aspect-video overflow-hidden rounded-[14px] bg-white/[0.03]">
             {mech.thumb_url && (
               <Image
                 src={mech.thumb_url}
@@ -79,7 +84,7 @@ export function MechanicLab({ items }: { items: LabMechanic[] }) {
           </div>
           <div className="mt-4 flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="truncate text-[18px] font-semibold tracking-[-0.02em] text-fg">{mech.name}</p>
+              <p className="text-display truncate text-[20px] font-bold text-fg">{mech.name}</p>
               <p className="mt-1 text-[14px] text-muted">
                 <span className="text-fg-2 tabular-nums">{formatNumber(mech.playing)}</span> spielen gerade, {rankLine}
               </p>
@@ -95,7 +100,7 @@ export function MechanicLab({ items }: { items: LabMechanic[] }) {
             </a>
           </div>
 
-          <div className="mt-5 border-t border-line pt-4">
+          <div className="mt-5 border-t border-white/[0.07] pt-4">
             <p className="text-[13px] text-muted">Die Spielidee, die übernommen wird</p>
             <ol className="mt-2 flex flex-col gap-1.5 text-[14px] text-fg-2">
               {idea.map((step, i) => (
@@ -110,16 +115,19 @@ export function MechanicLab({ items }: { items: LabMechanic[] }) {
 
         {/* The bridge */}
         <div aria-hidden className="flex items-center justify-center lg:w-12">
-          <span className="grid size-10 place-items-center rounded-[10px] border border-line-strong bg-[#14171c] text-fg-2">
+          <span className="grid size-12 place-items-center rounded-full bg-accent text-[#0a0f04] shadow-[0_8px_30px_-8px_rgb(166_255_77/0.8)]">
             <IconArrow className="hidden lg:block" />
             <IconArrow down className="lg:hidden" />
           </span>
         </div>
 
         {/* Nachher: your game */}
-        <figure className="flex flex-col rounded-[14px] border border-accent/30 bg-[#0e110c] p-4 shadow-[inset_0_1px_0_rgb(166_255_77/0.15)] sm:p-5">
-          <figcaption className="mb-3 text-[13px] text-muted">Dein Spiel</figcaption>
-          <div className="relative aspect-video overflow-hidden rounded-[10px] bg-[#070a0d]">
+        <figure className="card-game card-game-accent flex flex-col p-4 sm:p-5">
+          <figcaption className="mb-3 inline-flex items-center gap-2 text-[13px] font-semibold text-accent">
+            <IconSparkle className="size-4" />
+            Dein Spiel
+          </figcaption>
+          <div className="relative aspect-video overflow-hidden rounded-[14px] bg-[#070a0d]">
             <AnimatePresence mode="popLayout" initial={false}>
               <m.div
                 key={theme.id}
@@ -129,20 +137,24 @@ export function MechanicLab({ items }: { items: LabMechanic[] }) {
                 exit={reduce ? undefined : { opacity: 0 }}
                 transition={{ duration: 0.5, ease: EASE }}
               >
-                <BlockScene theme={theme.id} className="size-full" />
+                {ART[theme.id] ? (
+                  <Image src={ART[theme.id]!} alt="" fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
+                ) : (
+                  <BlockScene theme={theme.id} className="size-full" />
+                )}
               </m.div>
             </AnimatePresence>
-            <span className="absolute bottom-2 left-2 rounded-[6px] bg-black/60 px-2 py-0.5 text-[12px] text-fg-2">Illustration</span>
+            <span className="pill-glass absolute bottom-2.5 left-2.5 px-2.5 py-0.5 text-[12px] text-fg-2">Illustration</span>
           </div>
           <div className="mt-4 min-w-0">
-            <p className="truncate text-[18px] font-semibold tracking-[-0.02em] text-fg">{title}</p>
+            <p className="text-display truncate text-[20px] font-bold text-fg">{title}</p>
             <p className="mt-1 flex items-center gap-1.5 text-[14px] text-muted">
               <IconCheck className="text-accent" />
               Bereit zum Veröffentlichen
             </p>
           </div>
 
-          <div className="mt-5 border-t border-line pt-4">
+          <div className="mt-5 border-t border-white/[0.07] pt-4">
             <p id="lab-theme" className="text-[13px] text-muted">
               Wähl dein Theme
             </p>
@@ -157,8 +169,8 @@ export function MechanicLab({ items }: { items: LabMechanic[] }) {
                     aria-checked={active}
                     onClick={() => setThemeId(t.id)}
                     className={cn(
-                      "group flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-[10px] border px-2 py-2 text-center text-[13px] transition-colors sm:flex-row sm:gap-2 sm:px-2.5 sm:text-left sm:text-[14px]",
-                      active ? "border-white/20 bg-white/[0.05] text-fg" : "border-line text-muted hover:text-fg",
+                      "group flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-[16px] border px-2 py-2 text-center text-[13px] font-medium transition-colors sm:flex-row sm:gap-2 sm:rounded-full sm:px-3 sm:text-left sm:text-[14px]",
+                      active ? "border-accent/50 bg-accent/12 text-fg shadow-[0_0_24px_-8px_rgb(166_255_77/0.6)]" : "border-white/10 text-muted hover:border-white/20 hover:text-fg",
                     )}
                   >
                     <IsoCube
@@ -185,7 +197,7 @@ export function MechanicLab({ items }: { items: LabMechanic[] }) {
         </p>
         <Link
           href={href}
-          className="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] bg-accent px-5 text-[15px] font-semibold text-[#0a0f04] shadow-[inset_0_-3px_0_rgb(0_0_0/0.24),inset_0_1px_0_rgb(255_255_255/0.5)] transition-colors duration-200 hover:bg-[#b4ff66]"
+          className="inline-flex shrink-0 items-center justify-center rounded-full bg-accent px-6 h-[52px] text-[15px] font-semibold text-[#0a0f04] shadow-[inset_0_-3px_0_rgb(0_0_0/0.18),inset_0_1px_0_rgb(255_255_255/0.55),0_10px_32px_-10px_rgb(166_255_77/0.7)] transition-colors duration-200 hover:bg-[#b4ff66]"
         >
           So ein Spiel bauen
         </Link>

@@ -75,7 +75,7 @@ function VerdictScale({ action }: { action: RecommendationAction }) {
             </span>
             <span
               className={cn(
-                "grid h-10 place-items-center rounded-[6px] text-[13px] font-semibold",
+                "grid h-10 place-items-center rounded-full text-[13px] font-semibold",
                 on ? cn(BLOCK[a], "text-[#0a0c0f] shadow-[inset_0_-3px_0_rgb(0_0_0/0.22)]") : "bg-[#1c2025] text-muted shadow-[inset_0_-3px_0_rgb(0_0_0/0.3)]",
               )}
             >
@@ -99,13 +99,13 @@ export function WeeklyReport({ games, week, kw }: { games: ReportGame[]; week: s
 
   return (
     <div>
-      <div className="overflow-hidden rounded-[14px] border border-line bg-[#0e1013] shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_40px_120px_-50px_rgb(0_0_0/0.9)]">
+      <div className="card-game overflow-hidden !rounded-[24px] shadow-[inset_0_1px_0_rgb(255_255_255/0.07),0_0_0_1px_rgb(166_255_77/0.06),0_40px_120px_-40px_rgb(166_255_77/0.18)]">
         {/* Mail header */}
         <header className="px-5 pt-5 pb-6 sm:px-8 sm:pt-7">
           <p className="text-[13px] text-muted">
             <span className="font-medium text-fg-2">Trendforge</span> an dich, Montag, {week}, 09:00 Uhr
           </p>
-          <h3 className="mt-2 max-w-3xl text-[22px] font-semibold leading-snug tracking-[-0.025em] text-fg text-balance sm:text-[26px]">
+          <h3 className="text-display mt-2 max-w-3xl text-[22px] leading-snug font-bold text-fg text-balance sm:text-[26px]">
             KW {kw}: {subject}.
           </h3>
         </header>
@@ -131,7 +131,7 @@ export function WeeklyReport({ games, week, kw }: { games: ReportGame[]; week: s
               >
                 <span className={cn("truncate text-[15px] font-medium", active ? "text-fg" : "text-fg-2")}>{x.theme}</span>
                 <span className={cn("text-[14px] font-medium", TEXT[x.action])}>{VERDICT_LABEL[x.action]}</span>
-                <Sparkline id={`wr-${x.id}`} values={x.values} width={84} height={18} tone={TONE[x.action]} surface={active ? "#15171a" : "#0e1013"} className="hidden sm:block" />
+                <Sparkline id={`wr-${x.id}`} values={x.values} width={84} height={18} tone={TONE[x.action]} surface={active ? "#191c20" : "#121417"} className="hidden sm:block" />
                 <span className="col-span-2 text-[13px] text-muted tabular-nums sm:col-span-1 sm:text-right">
                   <span className="text-fg-2">{formatNumber(xs.last)}</span> spielen, {formatPercent(xs.ccuDelta)}
                 </span>
@@ -154,7 +154,7 @@ export function WeeklyReport({ games, week, kw }: { games: ReportGame[]; week: s
               {/* Evidence */}
               <div className="min-w-0 px-5 py-6 sm:px-8 sm:py-7">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <p className="text-[17px] font-semibold tracking-[-0.02em] text-fg">
+                  <p className="text-display text-[18px] font-bold text-fg">
                     {g.theme} <span className="font-normal text-muted">{g.tag}</span>
                   </p>
                   <p className="flex items-center gap-1.5 text-[13px] text-muted tabular-nums">
@@ -199,10 +199,10 @@ export function WeeklyReport({ games, week, kw }: { games: ReportGame[]; week: s
                   <Link
                     href={CTA[g.action].href}
                     className={cn(
-                      "inline-flex h-10 items-center rounded-[10px] px-4 text-[14px] font-semibold transition-colors duration-200",
+                      "inline-flex h-11 items-center rounded-full px-5 text-[14px] font-semibold transition-[background-color,box-shadow] duration-200",
                       g.action === "keep"
-                        ? "border border-white/10 bg-white/[0.05] text-fg shadow-[inset_0_-3px_0_rgb(0_0_0/0.35)] hover:bg-white/[0.08]"
-                        : "bg-accent text-[#0a0f04] shadow-[inset_0_-3px_0_rgb(0_0_0/0.24),inset_0_1px_0_rgb(255_255_255/0.5)] hover:bg-[#b4ff66]",
+                        ? "border border-white/12 bg-white/[0.06] text-fg hover:bg-white/[0.09]"
+                        : "bg-accent text-[#0a0f04] shadow-[inset_0_-3px_0_rgb(0_0_0/0.18),inset_0_1px_0_rgb(255_255_255/0.55),0_10px_32px_-10px_rgb(166_255_77/0.7)] hover:bg-[#b4ff66]",
                     )}
                   >
                     {CTA[g.action].label}

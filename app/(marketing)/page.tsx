@@ -19,7 +19,8 @@ export default function LandingPage() {
   return (
     <>
       <Nav />
-      <main className="overflow-x-clip">
+      <main className="relative isolate overflow-x-clip">
+        <div aria-hidden className="page-world" />
         <Hero />
         <Suspense><TrendTicker risers={trendRisers} /></Suspense>
         <Suspense><HowItWorks /></Suspense>

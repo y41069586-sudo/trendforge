@@ -1,4 +1,5 @@
 import { GameIcon } from "@/components/ui/GameIcon";
+import { IconTrend } from "@/components/ui/icons";
 import { latest, likeRatio, TRENDS_TAKEN_AT } from "@/lib/data/trends";
 import { displayName, genreLabel } from "@/lib/roblox/format";
 import type { TrendRiser } from "@/lib/types";
@@ -13,9 +14,9 @@ export function TrendTicker({ risers }: { risers: TrendRiser[] }) {
   const items = [...base, ...base]; // duplicated for a seamless loop
 
   return (
-    <section aria-label="Aktuelle Aufsteiger auf Roblox" className="relative border-y border-line bg-bg-raised/60 py-5">
+    <section aria-label="Aktuelle Aufsteiger auf Roblox" className="relative py-6">
       <div className="mx-auto mb-3.5 flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-5 sm:px-8">
-        <span className="text-[13px] font-medium text-fg-2">Gerade im Aufstieg auf Roblox</span>
+        <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-fg"><IconTrend className="text-accent" />Gerade im Aufstieg auf Roblox</span>
         <span className="text-[13px] text-subtle sm:ml-auto">Echte Daten, Stand {formatStand(TRENDS_TAKEN_AT)}</span>
       </div>
       <div className="relative overflow-hidden motion-reduce:overflow-x-auto" style={{ maskImage: "linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)" }}>
@@ -27,12 +28,12 @@ export function TrendTicker({ risers }: { risers: TrendRiser[] }) {
               <li
                 key={`${r.game.universe_id}-${i}`}
                 aria-hidden={i >= base.length}
-                className="flex shrink-0 items-center gap-3 rounded-[10px] border border-line bg-[#0e1013] py-2 pr-4 pl-2"
+                className="pill-glass flex shrink-0 items-center gap-3 py-1.5 pr-5 pl-1.5"
               >
                 <GameIcon src={r.game.icon_url} name={r.game.name} size={44} eager={i < 4} />
                 <span className="flex min-w-0 flex-col">
                   <span className="flex items-center gap-2">
-                    <span className="text-[12px] font-medium text-muted tabular-nums">#{r.rank_now}</span>
+                    <span className="text-[12px] font-bold text-accent tabular-nums">#{r.rank_now}</span>
                     <span className="max-w-[13rem] truncate text-sm font-medium text-fg" title={r.game.name}>
                       {displayName(r.game.name)}
                     </span>
