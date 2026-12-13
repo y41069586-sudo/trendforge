@@ -68,11 +68,23 @@ export function Builder({ armRef, bodyRef, className }: { armRef?: Ref<SVGGEleme
       <g ref={bodyRef} style={{ transformBox: "view-box", transformOrigin: `${-minX}px ${-minY}px` }}>
         {/* Ground shadow */}
         <ellipse cx="0.4" cy="0.05" rx="1.6" ry="0.22" fill="rgb(0 0 0 / 0.45)" />
-        {/* Left arm (behind the torso) */}
-        <Box x0={-2} x1={-1} z0={2.05} z1={3.95} c={SKIN} rx={0.08} />
-        {/* Legs */}
-        <Box x0={-1} x1={-0.02} z0={0} z1={2} c={PANTS} />
-        <Box x0={0.02} x1={1} z0={0} z1={2} c={PANTS} />
+        {/* Left arm (behind the torso), pivots at the shoulder */}
+        <g transform="translate(-1.5 -3.85)">
+          <g data-arm-l="" suppressHydrationWarning>
+            <Box x0={-0.5} x1={0.5} z0={-1.8} z1={0.1} c={SKIN} rx={0.08} />
+          </g>
+        </g>
+        {/* Legs, pivot at the hips */}
+        <g transform="translate(-0.51 -2)">
+          <g data-leg="l" suppressHydrationWarning>
+            <Box x0={-0.49} x1={0.49} z0={-2} z1={0} c={PANTS} />
+          </g>
+        </g>
+        <g transform="translate(0.51 -2)">
+          <g data-leg="r" suppressHydrationWarning>
+            <Box x0={-0.49} x1={0.49} z0={-2} z1={0} c={PANTS} />
+          </g>
+        </g>
         {/* Torso + belt */}
         <Box x0={-1} x1={1} z0={2} z1={4} c={SHIRT} />
         <rect x={-1} y={-2.32} width={2} height={0.22} fill="#4a3a22" />
@@ -89,7 +101,7 @@ export function Builder({ armRef, bodyRef, className }: { armRef?: Ref<SVGGEleme
 
         {/* Hammer arm: pivots at the shoulder */}
         <g transform={`translate(${PIVOT.x} ${PIVOT.y})`}>
-          <g ref={armRef} style={{ transform: `rotate(${-BUILDER.IDLE}deg)` }}>
+          <g data-arm="" ref={armRef} style={{ transform: `rotate(${-BUILDER.IDLE}deg)` }} suppressHydrationWarning>
             {/* Handle + head (head perpendicular to the handle) */}
             <Box x0={-0.11} x1={0.11} z0={-4.05} z1={-1.7} c={WOOD} d={0.3} y0={0.35} />
             <Box x0={-0.72} x1={0.72} z0={-4.42} z1={-3.68} c={STEEL} d={0.9} y0={0.05} rx={0.05} />

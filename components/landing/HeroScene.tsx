@@ -1,5 +1,6 @@
 import { mulberry32 } from "@/lib/utils";
 import { HeroParallax } from "./HeroParallax";
+import { Grain } from "@/components/ui/Grain";
 
 /**
  * Hero backdrop: a perspective grid floor with a skyline of rising trend bars,
@@ -159,7 +160,7 @@ export function HeroScene() {
       {/* Calm zone behind the copy and vignette at the edges */}
       <div className="hero-calm" />
       <div className="hero-vignette" />
-      <div className="grain absolute inset-0" />
+      <Grain id="grain-hero" />
     </div>
   );
 }

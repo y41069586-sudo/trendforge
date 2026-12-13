@@ -9,6 +9,7 @@ import { getPlan, plans } from "@/lib/mock/plans";
 import { onPlanSelected } from "@/lib/plan-select";
 import type { PlanId } from "@/lib/types";
 import { cn, formatEuro } from "@/lib/utils";
+import { Grain } from "@/components/ui/Grain";
 
 export function Waitlist() {
   const [email, setEmail] = useState("");
@@ -49,7 +50,7 @@ export function Waitlist() {
           </div>
           <div className="hero-horizon" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_70%_at_50%_40%,transparent_40%,#07090a_100%)]" />
-          <div className="grain absolute inset-0" />
+          <Grain id="grain-waitlist" />
         </div>
 
         <div className="relative grid gap-12 p-7 sm:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16 lg:p-16">
