@@ -3,14 +3,14 @@
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
-import { IconChart, IconHelp, IconHome, IconPlay, IconTag } from "@/components/ui/icons";
+import { IconChart, IconHelp, IconHome, IconSparkle, IconTag } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
   { href: "#top", label: "Start", Icon: IconHome },
   { href: "#so-gehts", label: "So geht's", Icon: IconChart },
-  { href: "#labor", label: "Live-Demo", Icon: IconPlay },
+  { href: "#themes", label: "Themes", Icon: IconSparkle },
   { href: "#preise", label: "Preise", Icon: IconTag },
   { href: "#faq", label: "FAQ", Icon: IconHelp },
 ];

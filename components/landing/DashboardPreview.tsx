@@ -1,75 +1,96 @@
-import { Reveal } from "@/components/ui/Reveal";
-import { MOCK_NOW, userGames } from "@/lib/mock/games";
+import Image from "next/image";
+import { BlockScene, type BlockSceneTheme } from "@/components/pipeline/BlockScene";
+import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
+import { Sparkline } from "@/components/ui/Sparkline";
+import { art } from "@/lib/config";
+import { userGames } from "@/lib/mock/games";
 import type { RecommendationAction } from "@/lib/types";
-import { formatDate, formatNumber, formatPercent } from "@/lib/utils";
+import { cn, formatNumber, formatPercent } from "@/lib/utils";
 import { SectionHeading } from "./SectionHeading";
-import { type ReportGame, WeeklyReport } from "./WeeklyReport";
 
-const DAY = 86_400_000;
-
-/** ISO 8601 week number of a YYYY-MM-DD date. */
-function isoWeek(date: string) {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 3 - ((d.getUTCDay() + 6) % 7)); // Thursday of that week
-  const jan1 = Date.UTC(d.getUTCFullYear(), 0, 1);
-  return Math.ceil(((d.getTime() - jan1) / DAY + 1) / 7);
-}
-
-/** Turning point the recommendation refers to, computed from the curve. */
-function pinFor(action: RecommendationAction, v: number[]) {
-  const n = v.length;
-  const peak = v.reduce((best, x, i) => (x > v[best] ? i : best), 0);
-  if (action === "update") {
-    const i = n - 10;
-    return { index: i, label: `${formatPercent(v[n - 1] / v[i] - 1)} in 9 Tagen` };
-  }
-  if (action === "kill") return { index: peak, label: `Hoch ${formatNumber(v[peak])}, seitdem ${formatPercent(v[n - 1] / v[peak] - 1)}` };
-  return { index: peak, label: `Hoch ${formatNumber(v[peak])}, danach seitwärts` };
-}
-
-/** Example lesson for the kill card (mock, like the rest of the report). */
-const LEARNED: Record<string, string> = {
-  "ug-3": "Zeitdruck-Obbys verlieren ohne neue Level nach etwa einer Woche ihre Spieler.",
+const VERDICT: Record<RecommendationAction, { label: string; pill: string; text: string; tone: "accent" | "info" | "muted" }> = {
+  update: { label: "Updaten", pill: "bg-accent text-[#0a0f04] shadow-[0_0_24px_-6px_rgb(166_255_77/0.7)]", text: "text-accent", tone: "accent" },
+  keep: { label: "Behalten", pill: "bg-info text-[#04101f]", text: "text-info", tone: "info" },
+  /** Kill is neutral, not alarm red: a freed slot is a good outcome. */
+  kill: { label: "Einstellen", pill: "bg-[#c9cdd3] text-[#111316]", text: "text-[#c9cdd3]", tone: "muted" },
 };
 
+/** One short sentence per example game; the full reasoning lives in the dashboard. */
+const SHORT: Record<string, string> = {
+  "ug-1": "Wächst seit 9 Tagen. Ein neues Stockwerk hält die Spieler länger.",
+  "ug-2": "Stabil, aber ohne Trend. Nächste Woche neu bewerten.",
+  "ug-3": "Kaum noch Spieler. Den Platz für einen neuen Trend nutzen.",
+};
+
+const ART: { theme: BlockSceneTheme; src: string | null }[] = [
+  { theme: "space", src: art.themeSpace },
+  { theme: "ocean", src: art.themeOcean },
+  { theme: "jungle", src: art.themeJungle },
+];
+
 /**
- * The Monday report: one verdict per game on a fixed scale, with the
- * evidence. Example games (mock data, labelled as such).
+ * The Monday report, reduced to what it decides: one word per game.
+ * Example games (mock data) with illustrations, labelled as such.
  */
 export function DashboardPreview() {
-  const games: ReportGame[] = userGames
-    .filter((g) => g.recommendation)
-    .map((g) => {
-      const values = g.snapshots.map((s) => s.playing);
-      const action = g.recommendation!.action;
-      return {
-        id: g.game.id,
-        theme: g.generation.theme,
-        tag: g.mechanic_tag,
-        values,
-        visits: g.snapshots.map((s) => s.visits),
-        labels: g.snapshots.map((s) => formatDate(s.taken_at)),
-        days_live: g.game.published_at ? Math.max(1, Math.round((MOCK_NOW - Date.parse(g.game.published_at)) / DAY)) : 0,
-        action,
-        reasoning: g.recommendation!.reasoning,
-        changes: g.recommendation!.suggested_changes,
-        pin: pinFor(action, values),
-        learned: LEARNED[g.game.id],
-      };
-    });
-  const weekStart = userGames[0].recommendation?.week_start ?? userGames[0].snapshots[0].taken_at.slice(0, 10);
-  const week = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${weekStart}T00:00:00Z`));
+  const games = userGames.filter((g) => g.recommendation).slice(0, 3);
 
   return (
-    <section id="dashboard" className="relative overflow-hidden py-24 sm:py-32">
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+    <section id="dashboard" className="relative py-24 sm:py-32">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
-          title={<>Jeden Montag ein <span className="text-accent">klares Urteil</span> pro Spiel</>}
-          sub="Updaten, behalten oder einstellen – mit Begründung aus 14 Tagen CCU und Besuchen. Klick dich durch die Beispiel-Spiele."
+          title={
+            <>
+              Jeden Montag ein <span className="text-accent">klares Urteil</span>
+            </>
+          }
+          sub="Trendforge schaut sich die Spielerzahlen deiner Spiele an und sagt dir in einem Wort, was zu tun ist."
         />
-        <Reveal>
-          <WeeklyReport games={games} week={week} kw={isoWeek(weekStart)} />
-        </Reveal>
+        <RevealGroup as="ul" className="grid gap-5 md:grid-cols-3" stagger={0.1}>
+          {games.map((g, i) => {
+            const values = g.snapshots.map((s) => s.playing);
+            const n = values.length;
+            const last = values[n - 1];
+            const prev = values[Math.max(0, n - 8)];
+            const delta = prev ? last / prev - 1 : 0;
+            const v = VERDICT[g.recommendation!.action];
+            const a = ART[i % ART.length];
+            return (
+              <RevealItem as="li" key={g.game.id} className="flex">
+                <div className="card-game card-game-hover flex w-full flex-col overflow-hidden">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[#070a0d]">
+                    {a.src ? (
+                      <Image src={a.src} alt="" fill sizes="(min-width: 768px) 360px, 100vw" className="object-cover" />
+                    ) : (
+                      <BlockScene theme={a.theme} className="size-full" />
+                    )}
+                    <span className={cn("absolute top-3 left-3 rounded-full px-3.5 py-1.5 text-[13px] font-bold", v.pill)}>{v.label}</span>
+                  </div>
+                  <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
+                    <div>
+                      <h3 className="text-display text-[20px] font-bold text-fg">{g.generation.theme}</h3>
+                      <p className="mt-0.5 text-[14px] text-muted">{g.mechanic_tag}</p>
+                    </div>
+                    <div className="flex items-end justify-between gap-4">
+                      <p className="flex flex-col">
+                        <span className="flex items-baseline gap-2.5">
+                          <span className="text-display text-[28px] leading-none font-bold text-fg tabular-nums">{formatNumber(last)}</span>
+                          <span className={cn("text-[15px] font-semibold tabular-nums", v.text)}>{formatPercent(delta)}<span className="sr-only"> zur Vorwoche</span></span>
+                        </span>
+                        <span className="mt-1.5 text-[13px] text-muted">Spieler gerade</span>
+                      </p>
+                      <Sparkline id={`report-${g.game.id}`} values={values} tone={v.tone} width={110} height={40} surface="#121417" className="h-10 w-[110px] shrink-0" />
+                    </div>
+                    <p className="text-[15px] leading-relaxed text-fg-2">{SHORT[g.game.id] ?? g.recommendation!.reasoning}</p>
+                  </div>
+                </div>
+              </RevealItem>
+            );
+          })}
+        </RevealGroup>
+        <p className="mt-6 text-center text-[13px] text-subtle">
+          <span className="text-warn">Beispiel</span> mit drei erfundenen Spielen, Bilder sind Illustrationen.
+        </p>
       </div>
     </section>
   );

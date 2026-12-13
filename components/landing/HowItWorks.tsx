@@ -1,57 +1,23 @@
 import Image from "next/image";
-import { BlockScene } from "@/components/pipeline/BlockScene";
-import { IconTrend } from "@/components/ui/icons";
+import { IconCheck, IconTrend } from "@/components/ui/icons";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { Sparkline } from "@/components/ui/Sparkline";
-import { art } from "@/lib/config";
 import { formatNumber } from "@/lib/utils";
-import { latest, likeRatio, TRENDS_TAKEN_AT, trendingRisers, trendRisers } from "@/lib/data/trends";
-import { displayName } from "@/lib/roblox/format";
-import { MechanicLab, type LabMechanic } from "./MechanicLab";
+import { latest, trendingRisers } from "@/lib/data/trends";
 import { SectionHeading } from "./SectionHeading";
+import { ThemeShowcase } from "./ThemeShowcase";
 
-/** Real tycoon mechanics from the Up-and-Coming chart (the generator starts with Tycoon). */
-const LAB_IDS = [10776692342, 10776505075, 10775691788, 10772162465];
-const DAY = 86_400_000;
-
-function labItems(): LabMechanic[] {
-  const out: LabMechanic[] = [];
-  for (const id of LAB_IDS) {
-    const r = trendRisers.find((x) => x.game.universe_id === id);
-    if (!r?.mechanic) continue;
-    const s = latest(r);
-    const trending = trendingRisers.find((x) => x.game.universe_id === id);
-    const created = r.game.roblox_created_at ? Date.parse(r.game.roblox_created_at) : null;
-    out.push({
-      id: r.mechanic.id,
-      name: displayName(r.game.name),
-      icon_url: r.game.icon_url,
-      thumb_url: r.game.thumbnail_urls[0] ?? null,
-      place_url: `https://www.roblox.com/games/${r.game.root_place_id}`,
-      creator: r.game.creator,
-      rank: r.rank_now ?? 0,
-      rank_trending: trending?.rank_now ?? null,
-      age_days: created ? Math.max(1, Math.round((Date.parse(TRENDS_TAKEN_AT) - created) / DAY)) : null,
-      like_ratio: likeRatio(s),
-      playing: s.playing,
-      tag: r.mechanic.mechanic_tag,
-      monetization: r.mechanic.monetization,
-      loop: r.mechanic.core_loop.split("→").map((x) => x.trim()).filter(Boolean).slice(0, 6),
-    });
-  }
-  return out;
-}
+const PIPELINE = ["Trend analysiert", "Skripte generiert", "In Roblox veröffentlicht"];
 
 const EXAMPLE_CCU = [22, 25, 24, 31, 38, 36, 52, 61, 74, 88, 104, 131, 168, 211];
 
 /**
- * "So funktioniert's": three image-led step cards, then the hands-on demo.
- * Everything uses the shared glass card so the sections read as one piece.
+ * "So funktioniert's": three image-led step cards, then one sentence turned
+ * into a themed game (illustrations). Shared glass card everywhere.
  */
 export function HowItWorks() {
-  const items = labItems();
   const fan = trendingRisers.filter((r) => r.game.thumbnail_urls[0]).slice(0, 3);
-  const first = items[0];
+  const center = fan[1] ?? fan[0];
 
   return (
     <>
@@ -79,10 +45,10 @@ export function HowItWorks() {
                     <Image src={r.game.thumbnail_urls[0]} alt="" fill unoptimized sizes="240px" className="object-cover" />
                   </div>
                 ))}
-                {first && (
+                {center && (
                   <span className="pill-glass absolute bottom-4 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-semibold whitespace-nowrap text-accent">
                     <IconTrend className="size-3.5" />
-                    {formatNumber(first.playing)} spielen gerade
+                    {formatNumber(latest(center).playing)} spielen gerade
                   </span>
                 )}
               </div>
@@ -93,17 +59,21 @@ export function HowItWorks() {
             {/* 2: Spiel generieren */}
             <RevealItem as="li" className="flex">
               <div className="card-game card-game-hover flex w-full flex-col overflow-hidden">
-              <div className="relative h-52 overflow-hidden bg-[#070a0d]">
-                {art.themeSpace ? (
-                  <Image src={art.themeSpace} alt="" fill sizes="400px" className="object-cover" />
-                ) : (
-                  <BlockScene theme="space" className="size-full scale-110" />
-                )}
-                <span className="pill-glass absolute top-3 right-3 px-2.5 py-1 text-[12px] text-muted">Illustration</span>
-                <div className="absolute inset-x-4 bottom-4 flex items-center gap-2 rounded-full border border-white/12 bg-black/70 py-1.5 pr-1.5 pl-4 backdrop-blur-md">
+              <div className="relative flex h-52 flex-col justify-center gap-3 overflow-hidden bg-[radial-gradient(80%_80%_at_50%_100%,rgb(166_255_77/0.12),transparent_70%)] px-5">
+                <div className="flex items-center gap-2 rounded-full border border-white/12 bg-black/50 py-1.5 pr-1.5 pl-4">
                   <span className="min-w-0 flex-1 truncate text-[13px] text-fg">Tycoon wie Platz 3, aber im Weltraum</span>
                   <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-[12px] font-bold text-[#0a0f04]">Bauen</span>
                 </div>
+                <ul className="flex flex-col gap-2 pl-1">
+                  {PIPELINE.map((step) => (
+                    <li key={step} className="flex items-center gap-2.5 text-[13.5px] text-fg-2">
+                      <span className="grid size-5 place-items-center rounded-full bg-accent/15 text-accent">
+                        <IconCheck className="size-3" />
+                      </span>
+                      {step}
+                    </li>
+                  ))}
+                </ul>
               </div>
               <StepText n={2} title="Spiel generieren" text="Ein Satz reicht: Trendforge baut die Mechanik mit deinem Theme und veröffentlicht sie in dein Universe." />
               </div>
@@ -127,18 +97,18 @@ export function HowItWorks() {
         </div>
       </section>
 
-      <section id="labor" className="relative scroll-mt-20 py-20 sm:py-28">
+      <section id="themes" className="relative scroll-mt-20 py-20 sm:py-28">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHeading
             title={
               <>
-                Probier&apos;s aus: <span className="text-accent">dein Spiel</span> aus dem Trend von heute
+                Ein Satz. <span className="text-accent">Dein Theme.</span>
               </>
             }
-            sub="Links ein echtes Spiel aus den Charts, rechts deine Version. Wähl ein Theme und sieh zu."
+            sub="Du sagst, wie dein Spiel aussehen soll. Die Mechanik aus dem Trend bleibt, die Welt wird deine."
           />
           <Reveal>
-            <MechanicLab items={items} />
+            <ThemeShowcase />
           </Reveal>
         </div>
       </section>

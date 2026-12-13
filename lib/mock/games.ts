@@ -99,7 +99,7 @@ export const userGames: UserGameOverview[] = [
       generation_id: "gen-3",
       published_at: "2026-11-20T09:00:00.000Z",
     },
-    generation: { id: "gen-3", theme: "Wüsten-Ruinen", status: "done", created_at: "2026-11-20T08:49:00.000Z" },
+    generation: { id: "gen-3", theme: "Dschungel-Tempel", status: "done", created_at: "2026-11-20T08:49:00.000Z" },
     mechanic_tag: "Zeitdruck-Obby",
     status: "paused",
     snapshots: series("ug-3", 23, 90, (t) => Math.max(0.05, 1 - 0.92 * Math.pow(t, 0.8))),
