@@ -11,8 +11,8 @@ const CHOICE: Record<Scenario["id"], string> = {
 };
 
 /**
- * After the launch: the Monday verdict as one big answer with the player curve
- * underneath. Plays by itself. Example numbers (mock games).
+ * After the launch: the Monday verdict as a phone notification next to the
+ * three possible answers, which light up by themselves. Example numbers.
  */
 export function DashboardPreview() {
   const scenarios: Scenario[] = (["update", "keep", "kill"] as const).flatMap((id) => {
@@ -27,18 +27,24 @@ export function DashboardPreview() {
   return (
     <section id="dashboard" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <SectionHeading
-          title={
-            <>
-              Jeden Montag eine <span className="text-accent">klare Ansage</span>
-            </>
-          }
-          sub="Nach dem Launch musst du nicht raten, ob sich dein Spiel noch lohnt. Je nachdem, wie deine Woche lief, sagt dir Trendforge genau eins: updaten, behalten oder einstellen."
-        />
         <Reveal>
-          <VerdictSimulator scenarios={scenarios} />
+          <VerdictSimulator
+            scenarios={scenarios}
+            intro={
+              <SectionHeading
+                align="left"
+                className="mb-0"
+                title={
+                  <>
+                    Jeden Montag eine <span className="text-accent">klare Ansage</span>
+                  </>
+                }
+                sub="Nach dem Launch musst du nicht raten, ob sich dein Spiel noch lohnt. Trendforge schaut sich deine Woche an und sagt dir genau eins."
+              />
+            }
+          />
         </Reveal>
-        <p className="mt-5 text-center text-[13px] text-subtle">
+        <p className="mt-10 text-[13px] text-subtle max-lg:text-center">
           <span className="text-warn">Beispiel</span>: Zahlen von erfundenen Spielen.
         </p>
       </div>

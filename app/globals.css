@@ -690,17 +690,25 @@ html.lenis body {
   }
 }
 
-/* Wochenbericht: progress of the auto-playing example week (transform only). */
-@keyframes verdict-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+/* Wochenbericht: progress of the auto-playing answer + incoming notification (transform/opacity only). */
+@keyframes verdict-progress-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
 }
-.verdict-progress-run {
-  animation: verdict-progress linear both;
+.verdict-progress-y {
+  animation: verdict-progress-y linear both;
 }
 .verdict-progress-paused {
   animation-play-state: paused;
 }
+@keyframes notif-in {
+  from { opacity: 0; transform: translateY(-18px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.notif-in {
+  animation: notif-in 0.6s var(--ease-out-expo) both;
+}
 @media (prefers-reduced-motion: reduce) {
-  .verdict-progress-run { animation: none; transform: scaleX(1); }
+  .verdict-progress-y { animation: none; transform: scaleY(1); }
+  .notif-in { animation: none; }
 }
