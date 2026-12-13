@@ -51,7 +51,6 @@ export function HowItWorks() {
         <SectionHeading
           align="left"
           className="mb-12"
-          eyebrow="So funktioniert's"
           title={
             <>
               Vom Chart-Aufsteiger zum <br className="hidden sm:block" />

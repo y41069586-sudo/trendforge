@@ -12,7 +12,7 @@ const tones: Record<Tone, string> = {
 
 export function Badge({ tone = "neutral", className, children }: { tone?: Tone; className?: string; children: React.ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-0.5 text-[11.5px] font-medium tracking-[-0.005em]", tones[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-0.5 text-[12px] font-medium tracking-[-0.005em]", tones[tone], className)}>
       {children}
     </span>
   );
@@ -36,7 +36,7 @@ export function LiveDataBadge({ takenAt, className, compact = false }: { takenAt
         <span className="absolute inset-0 animate-ping rounded-[1.5px] bg-accent opacity-60 motion-reduce:animate-none" />
         <span className="relative size-1.5 rounded-[1.5px] bg-accent" />
       </span>
-      {compact ? "Echte Roblox-Daten" : <>Echte Roblox-Daten · Stand {formatStand(takenAt)}</>}
+      {compact ? "Echte Roblox-Daten" : <>Echte Roblox-Daten, Stand {formatStand(takenAt)}</>}
     </Badge>
   );
 }

@@ -40,7 +40,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-10 text-sm sm:grid-cols-3 sm:gap-16">
           {COLS.map((c) => (
             <div key={c.t} className="flex flex-col gap-3">
-              <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-subtle">{c.t}</p>
+              <p className="text-[13px] font-medium text-fg-2">{c.t}</p>
               {c.links.map(([l, h]) => (
                 <a key={l} href={h} className="text-muted transition-colors hover:text-fg">
                   {l}
@@ -51,15 +51,8 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Oversized wordmark */}
-      <div aria-hidden className="pointer-events-none relative mx-auto max-w-6xl px-5 select-none sm:px-8">
-        <p className="footer-wordmark translate-y-[18%] text-center text-[22vw] leading-[0.8] font-semibold tracking-[-0.075em] lg:text-[15.5rem]">
-          trendforge
-        </p>
-      </div>
-
       <div className="relative border-t border-line bg-bg">
-        <p className="mx-auto max-w-6xl px-5 py-6 text-xs leading-relaxed text-subtle sm:px-8">
+        <p className="mx-auto max-w-6xl px-5 py-6 text-[13px] leading-relaxed text-subtle sm:px-8">
           © 2026 Trendforge. Trendforge ist ein unabhängiges Werkzeug und steht in keiner Verbindung zur Roblox Corporation. Roblox ist
           eine Marke der Roblox Corporation.
         </p>

@@ -71,7 +71,7 @@ export function PipelineSteps({
                     transition={{ rotate: { duration: 0.8, repeat: Infinity, ease: "linear" }, opacity: { duration: 0.2 } }}
                   />
                 ) : (
-                  <m.span key="num" className="relative text-[11px] text-subtle tabular-nums" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                  <m.span key="num" className="relative text-[12px] text-subtle tabular-nums" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                     {i + 1}
                   </m.span>
                 )}
@@ -82,7 +82,7 @@ export function PipelineSteps({
                 {step.label}
               </span>
               {details?.[step.id] && (
-                <span className={cn("mt-1 truncate text-[11.5px] transition-colors duration-300", isDone ? "text-muted" : "text-subtle/70")}>
+                <span className={cn("mt-1 truncate text-[12px] transition-colors duration-300", isDone ? "text-muted" : "text-subtle/70")}>
                   {details[step.id]}
                 </span>
               )}

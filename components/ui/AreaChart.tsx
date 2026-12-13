@@ -113,7 +113,7 @@ export function AreaChart({
           {ticks.map((t) => (
             <span
               key={t}
-              className="absolute right-0 -translate-y-1/2 text-[10.5px] text-subtle tabular-nums"
+              className="absolute right-0 -translate-y-1/2 text-[12px] text-subtle tabular-nums"
               style={{ top: `${100 - (t / top) * 100}%` }}
             >
               {fmtTick(t)}
@@ -206,7 +206,7 @@ export function AreaChart({
             />
             <span
               className={cn(
-                "absolute max-w-[220px] rounded-[5px] border border-line-strong bg-[#101317]/95 px-2 py-1 text-[11.5px] leading-snug font-medium text-fg shadow-[0_10px_30px_-12px_rgb(0_0_0/0.9)]",
+                "absolute max-w-[220px] rounded-[5px] border border-line-strong bg-[#101317]/95 px-2 py-1 text-[12px] leading-snug font-medium text-fg shadow-[0_10px_30px_-12px_rgb(0_0_0/0.9)]",
                 pp.x > 60 ? "-translate-x-full" : pp.x > 25 ? "-translate-x-1/2" : "",
               )}
               style={{
@@ -237,7 +237,7 @@ export function AreaChart({
                 <span className="text-sm font-semibold text-fg tabular-nums">{formatNumber(values[hover])}</span>
                 <span className="text-xs text-muted">{unit}</span>
               </p>
-              {labels?.[hover] && <p className="mt-0.5 text-[11px] text-subtle">{labels[hover]}</p>}
+              {labels?.[hover] && <p className="mt-0.5 text-[12px] text-subtle">{labels[hover]}</p>}
             </div>
           </div>
         )}
@@ -250,7 +250,7 @@ export function AreaChart({
             <span
               key={i}
               className={cn(
-                "absolute bottom-0 text-[10.5px] whitespace-nowrap text-subtle tabular-nums",
+                "absolute bottom-0 text-[12px] whitespace-nowrap text-subtle tabular-nums",
                 k === 0 ? "translate-x-0" : k === xLabelIdx.length - 1 ? "-translate-x-full" : "-translate-x-1/2",
               )}
               style={{ left: `${(i / Math.max(1, values.length - 1)) * 100}%` }}

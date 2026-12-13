@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-13T13:14:07.876Z",
+        "reason": "Spec in CLAUDE.md names Inter or Geist; Geist is the incumbent brand font"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "components/landing/TrendTicker.tsx"
+        ],
+        "createdAt": "2026-12-13T13:14:07.883Z",
+        "reason": "Spec in CLAUDE.md requires a horizontally running trend ticker"
+      },
+      {
+        "rule": "blinking-cursor",
+        "value": "*",
+        "files": [
+          "components/pipeline/PromptToGame.tsx"
+        ],
+        "createdAt": "2026-12-13T13:14:07.889Z",
+        "reason": "Spec in CLAUDE.md requires the self-typing prompt with blinking cursor"
+      }
+    ]
+  }
+}

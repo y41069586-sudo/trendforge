@@ -40,7 +40,7 @@ export function RobloxWindow({
           <span className="size-[7px] rotate-[14deg] rounded-[1px] bg-[#0b0e12]" />
         </span>
         <span className="truncate text-[12.5px] font-medium text-fg/90">{title}</span>
-        {!clipSrc && <span className="rounded-[5px] border border-warn/30 bg-warn/10 px-1.5 py-px text-[10px] font-medium text-warn">Platzhalter</span>}
+        {!clipSrc && <span className="rounded-[5px] border border-warn/30 bg-warn/10 px-1.5 py-px text-[12px] font-medium text-warn">Platzhalter</span>}
         <span className="ml-auto flex items-center gap-3.5 text-subtle" aria-hidden>
           <span className="h-px w-2.5 bg-current" />
           <span className="size-2.5 rounded-[2px] border border-current" />
@@ -85,7 +85,7 @@ export function ClipPlaceholder({
       {/* Block illustration, never presented as gameplay */}
       <BlockScene theme={theme} className="absolute inset-0" />
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_85%_85%_at_50%_45%,transparent_55%,rgb(5_7_10/0.85)_100%)]" />
-      <span className="absolute top-2.5 left-2.5 rounded-md border border-white/15 bg-black/55 px-1.5 py-0.5 text-[10.5px] font-medium tracking-[0.06em] text-fg/80 uppercase backdrop-blur-md">
+      <span className="absolute top-2.5 left-2.5 rounded-md border border-white/15 bg-black/55 px-1.5 py-0.5 text-[12px] font-medium text-fg/85 backdrop-blur-md">
         Illustration
       </span>
       <div className="absolute inset-x-0 bottom-0 flex justify-center p-3">
@@ -97,7 +97,7 @@ export function ClipPlaceholder({
           </span>
           <span className="flex flex-col leading-tight">
             <span className={cn("font-medium text-fg", compact ? "text-[12px]" : "text-[13px]")}>{label}</span>
-            {!compact && <span className="text-[11px] text-muted">Platzhalter bis zur echten Studio-Aufnahme</span>}
+            {!compact && <span className="text-[12px] text-muted">Platzhalter bis zur echten Studio-Aufnahme</span>}
           </span>
         </div>
       </div>

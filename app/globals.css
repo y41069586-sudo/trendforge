@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
 /*
- * Trendforge design tokens.
- * Accent: "Forge Lime" with a mint secondary for gradients.
+ * Trendforge design tokens. Rules: DESIGN.md.
+ * Lime means something (growth, update, progress, the one primary action).
  */
 @theme {
   --color-bg: #0a0b0d;
   --color-bg-raised: #101317;
   --color-fg: #eceef1;
-  --color-muted: #8b9099;
-  --color-subtle: #787e88;
-  --color-line: rgb(255 255 255 / 0.08);
+  --color-fg-2: #c3c7cd;
+  --color-muted: #9ca1a9;
+  --color-subtle: #7f848d;
+  --color-line: rgb(255 255 255 / 0.07);
   --color-line-strong: rgb(255 255 255 / 0.14);
   --color-accent: #a6ff4d;
   --color-accent-2: #3df2c9;
@@ -34,6 +35,12 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+p,
+li,
+figcaption {
+  text-wrap: pretty;
 }
 
 ::selection {
@@ -75,46 +82,12 @@ html.lenis body {
     -webkit-backdrop-filter: blur(14px);
   }
 
-  .text-gradient {
-    background: linear-gradient(180deg, #fff 30%, rgb(255 255 255 / 0.55));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
 
   .text-accent-gradient {
     background: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-  }
-
-  /*
-   * Pointer-following glow. The glow element is moved with transform only
-   * (CSS vars set by <GlowCard/>), and faded with opacity.
-   */
-  .glow-card {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-  }
-  .glow-card > .glow-card__glow {
-    pointer-events: none;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 360px;
-    height: 360px;
-    margin: -180px 0 0 -180px;
-    border-radius: 9999px;
-    background: radial-gradient(circle, rgb(166 255 77 / 0.16), transparent 65%);
-    transform: translate3d(var(--mx, 50%), var(--my, 50%), 0);
-    opacity: 0;
-    transition: opacity 300ms var(--ease-out-expo);
-    z-index: -1;
-  }
-  .glow-card:hover > .glow-card__glow {
-    opacity: 1;
   }
 
   /* Placeholder stripes for clips that don't exist yet */
@@ -140,9 +113,6 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   .caret {
     animation: none;
-  }
-  .glow-card > .glow-card__glow {
-    transition: none;
   }
 }
 
@@ -237,37 +207,17 @@ html.lenis body {
   margin-left: -41rem;
   background: radial-gradient(
     closest-side,
-    rgb(166 255 77 / 0.2),
-    rgb(166 255 77 / 0.15) 25%,
-    rgb(166 255 77 / 0.08) 50%,
-    rgb(166 255 77 / 0.025) 75%,
+    rgb(166 255 77 / 0.1),
+    rgb(166 255 77 / 0.075) 25%,
+    rgb(166 255 77 / 0.04) 50%,
+    rgb(166 255 77 / 0.012) 75%,
     transparent
   );
   animation: aurora-a 18s ease-in-out infinite alternate;
 }
-.hero-aurora__b {
-  top: -17rem;
-  width: 54rem;
-  height: 40rem;
-  margin-left: -5rem;
-  background: radial-gradient(
-    closest-side,
-    rgb(61 242 201 / 0.14),
-    rgb(61 242 201 / 0.1) 25%,
-    rgb(61 242 201 / 0.05) 50%,
-    rgb(61 242 201 / 0.015) 75%,
-    transparent
-  );
-  animation: aurora-b 22s ease-in-out infinite alternate;
-}
 @keyframes aurora-a {
   to {
     transform: translate3d(-6rem, 3rem, 0) scale(1.12);
-  }
-}
-@keyframes aurora-b {
-  to {
-    transform: translate3d(-18rem, 4rem, 0) scale(0.9);
   }
 }
 
@@ -454,8 +404,7 @@ html.lenis body {
 .hero-trend__dot {
   background: #e9ffcc;
   box-shadow:
-    0 0 0 3px rgb(10 11 13),
-    0 0 18px 6px rgb(166 255 77 / 0.55);
+    0 0 0 3px rgb(10 11 13);
 }
 .hero-trend__ping {
   background: rgb(166 255 77 / 0.5);
@@ -467,35 +416,6 @@ html.lenis body {
     transform: scale(3.2);
     opacity: 0;
   }
-}
-.hero-trend__label {
-  position: absolute;
-  right: 22px;
-  top: -46px;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  white-space: nowrap;
-  padding: 6px 10px 7px;
-  border-radius: 4px;
-  border: 1px solid rgb(166 255 77 / 0.35);
-  background: rgb(10 14 8 / 0.85);
-  box-shadow:
-    inset 0 -3px 0 rgb(0 0 0 / 0.45),
-    0 0 28px -6px rgb(166 255 77 / 0.5);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1;
-}
-.hero-trend__label-k {
-  color: var(--color-muted);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.hero-trend__label-v {
-  color: var(--color-accent);
-  font-weight: 600;
-  font-size: 13px;
 }
 @keyframes fade-in {
   from {
@@ -554,40 +474,6 @@ html.lenis body {
   background-image:
     repeating-linear-gradient(30deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 28px),
     repeating-linear-gradient(150deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 28px);
-}
-
-/* Rotating conic border for the highlighted plan (transform only) */
-.border-beam {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 260%;
-  aspect-ratio: 1;
-  margin: -130% 0 0 -130%;
-  background: conic-gradient(from 0deg, transparent 0deg, rgb(166 255 77 / 0.9) 50deg, rgb(61 242 201 / 0.6) 90deg, transparent 140deg, transparent 220deg, rgb(166 255 77 / 0.35) 300deg, transparent 360deg);
-  animation: beam-spin 7s linear infinite;
-}
-@keyframes beam-spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .border-beam {
-    animation: none;
-  }
-}
-
-.footer-wordmark {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0.015) 75%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-@media (max-width: 639px) {
-  .hero-trend__label {
-    display: none;
-  }
 }
 
 /* Trend ticker marquee (transform only) */

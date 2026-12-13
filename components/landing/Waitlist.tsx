@@ -9,6 +9,7 @@ import { getPlan, plans } from "@/lib/mock/plans";
 import { onPlanSelected } from "@/lib/plan-select";
 import type { PlanId } from "@/lib/types";
 import { cn, formatEuro } from "@/lib/utils";
+import { IconCheck } from "@/components/ui/icons";
 import { Grain } from "@/components/ui/Grain";
 
 export function Waitlist() {
@@ -42,7 +43,6 @@ export function Waitlist() {
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[14px] border border-line-strong bg-[#07090a]">
         {/* Forge floor + glow */}
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ "--horizon": "80%" } as React.CSSProperties}>
-          <div className="absolute top-[-30%] left-1/2 h-[36rem] w-[56rem] -translate-x-1/2 rounded-full bg-accent/[0.12] blur-[120px]" />
           <div className="hero-floor">
             <div className="hero-floor__plane">
               <div className="hero-floor__grid" />
@@ -55,25 +55,21 @@ export function Waitlist() {
 
         <div className="relative grid gap-12 p-7 sm:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16 lg:p-16">
           <div className="flex flex-col justify-center">
-            <h2 className="text-gradient text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[3.5rem]">Sei beim Start dabei</h2>
+            <h2 className="text-4xl text-fg font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[3.5rem]">Sei beim Start dabei</h2>
             <p className="mt-5 max-w-md text-base leading-relaxed text-muted sm:text-[17px]">
               Trag dich ein. Wir melden uns, sobald dein Zugang bereit ist.
             </p>
-            <ul className="mt-8 flex flex-col gap-3 text-[14.5px] text-fg/85">
+            <ul className="mt-8 flex flex-col gap-3 text-[14.5px] text-fg-2">
               {[`Founding Dev: ${formatEuro(getPlan("founding")?.price_eur ?? 0)} im ersten Jahr`, "Solo und Studio monatlich kündbar", "Nur für Entwickler ab 18 Jahren"].map((t) => (
                 <li key={t} className="flex items-center gap-3">
-                  <span className="grid size-[18px] place-items-center rounded-[5px] bg-accent/15 text-accent">
-                    <svg viewBox="0 0 16 16" className="size-2.5" aria-hidden>
-                      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-                    </svg>
-                  </span>
+                  <IconCheck className="text-accent" />
                   {t}
                 </li>
               ))}
             </ul>
           </div>
 
-        <div className="rounded-[10px] border border-line-strong bg-[#101317]/80 p-6 text-left shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:p-7">
+        <div className="rounded-[10px] border border-line-strong bg-[#101317] p-6 text-left sm:p-7">
           <AnimatePresence mode="wait" initial={false}>
             {state === "done" ? (
               <m.div
@@ -110,7 +106,7 @@ export function Waitlist() {
                     placeholder="du@studio.dev"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-11 rounded-lg border border-line-strong bg-black/30 px-4 text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60"
+                    className="h-11 rounded-[6px] border border-line-strong bg-black/30 px-4 text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60"
                   />
                 </div>
                 <fieldset className="flex flex-col gap-2">
@@ -123,7 +119,7 @@ export function Waitlist() {
                         onClick={() => setPlan(p.id)}
                         aria-pressed={plan === p.id}
                         className={cn(
-                          "rounded-lg border px-2 py-2.5 text-[13px] transition-colors",
+                          "rounded-[6px] border px-2 py-2.5 text-[13px] transition-colors",
                           plan === p.id ? "border-accent/50 bg-accent/10 text-fg" : "border-line-strong text-muted hover:text-fg",
                         )}
                       >

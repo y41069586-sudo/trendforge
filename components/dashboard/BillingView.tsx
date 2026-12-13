@@ -107,17 +107,10 @@ export function BillingView({
             const isCurrent = p.id === current.id;
             return (
               <RevealItem key={p.id}>
-                <div className={cn("relative h-full overflow-hidden rounded-[12px]", p.highlighted ? "p-px" : "border border-line")}>
-                  {p.highlighted && (
-                    <>
-                      <span aria-hidden className="border-beam" />
-                      <span aria-hidden className="absolute inset-px rounded-[11px] bg-[#0b0e09]" />
-                    </>
-                  )}
                   <div
                     className={cn(
-                      "relative flex h-full flex-col gap-6 rounded-[11px] p-6",
-                      p.highlighted ? "bg-[radial-gradient(120%_60%_at_50%_0%,rgb(166_255_77/0.1),transparent_60%)]" : "bg-white/[0.015]",
+                      "relative flex h-full flex-col gap-6 rounded-[14px] border p-6",
+                      p.highlighted ? "border-accent/35 bg-[#0e110c] shadow-[inset_0_1px_0_rgb(166_255_77/0.18)]" : "border-line bg-[#0e1013]",
                       isCurrent && "bg-white/[0.03]",
                     )}
                   >
@@ -144,7 +137,6 @@ export function BillingView({
                       ))}
                     </ul>
                   </div>
-                </div>
               </RevealItem>
             );
           })}

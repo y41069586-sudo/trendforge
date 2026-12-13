@@ -247,7 +247,7 @@ export function PromptToGame({
           <span className="ml-auto flex items-center gap-2">
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-[5px] border px-2 py-0.5 text-[11px] font-medium transition-colors duration-300",
+                "inline-flex items-center gap-1.5 rounded-[5px] border px-2 py-0.5 text-[12px] font-medium transition-colors duration-300",
                 isLive ? "border-accent/30 bg-accent/10 text-accent" : building || pressed ? "border-accent-2/25 bg-accent-2/10 text-accent-2" : "border-line-strong text-muted",
               )}
             >
@@ -278,9 +278,8 @@ export function PromptToGame({
                   transition={{ duration: 0.45, ease: EASE }}
                   className="flex h-full flex-col"
                 >
-                  <p className="mb-3 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
-                    <span className="size-1.5 rounded-[1.5px] bg-accent" />
-                    Roblox Up-and-Coming · echte Daten
+                  <p className="mb-3 text-[13px] text-muted">
+                    Gerade im Aufstieg auf Roblox, echte Daten
                   </p>
                   <ul className="grid min-h-0 flex-1 content-center gap-2.5 sm:grid-cols-3 sm:content-stretch sm:gap-3">
                     {cards.map((r) => {
@@ -291,7 +290,7 @@ export function PromptToGame({
                           key={r.game.universe_id}
                           className={cn(
                             "relative flex items-center gap-3 overflow-hidden rounded-lg border p-3 transition-[border-color,background-color,box-shadow] duration-500 sm:flex-col sm:items-stretch sm:gap-0 sm:p-4",
-                            hot ? "border-accent/50 bg-accent/[0.06] shadow-[0_0_40px_-8px_rgb(166_255_77/0.35)]" : "border-line bg-white/[0.02]",
+                            hot ? "border-accent/45 bg-accent/[0.05]" : "border-line bg-white/[0.02]",
                           )}
                         >
                           {/* The game's own page image (Roblox CDN) */}
@@ -312,11 +311,11 @@ export function PromptToGame({
                             <p className="truncate text-[13.5px] font-medium text-fg" title={r.game.name}>
                               {displayName(r.game.name)}
                             </p>
-                            <p className="truncate text-[11.5px] text-muted">{r.mechanic?.mechanic_tag ?? genreLabel(r.game.genre)}</p>
+                            <p className="truncate text-[12px] text-muted">{r.mechanic?.mechanic_tag ?? genreLabel(r.game.genre)}</p>
                           </div>
                           <div className="flex flex-col items-end sm:mt-2 sm:flex-row sm:items-baseline sm:justify-between">
                             <span className="text-[13px] font-semibold text-fg tabular-nums">{formatNumber(ccu)}</span>
-                            <span className="text-[11px] text-subtle">spielen<span className="hidden sm:inline"> gerade</span></span>
+                            <span className="text-[12px] text-subtle">spielen<span className="hidden sm:inline"> gerade</span></span>
                           </div>
                         </li>
                       );
@@ -335,12 +334,12 @@ export function PromptToGame({
                   {/* Steps + timer */}
                   <div className="flex flex-col rounded-lg border border-line bg-white/[0.02] p-4 sm:p-5">
                     <div className="mb-4 flex items-end justify-between">
-                      <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">Pipeline</span>
+                      <span className="text-[13px] font-medium text-fg-2">Pipeline</span>
                       <span className="flex items-baseline gap-1.5">
                         <span ref={timerRef} className="text-2xl font-semibold tracking-tight text-fg tabular-nums">
                           0:00
                         </span>
-                        <span className="text-[11px] text-subtle">min</span>
+                        <span className="text-[12px] text-subtle">min</span>
                       </span>
                     </div>
                     <PipelineSteps steps={PIPELINE_STEPS} done={stepsDone} running={building} details={STEP_DETAILS} />
@@ -349,10 +348,10 @@ export function PromptToGame({
                   {/* Build log */}
                   <div className="hidden min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-black/40 sm:flex">
                     <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
-                      <span className="font-mono text-[11px] text-muted">build.log</span>
-                      <span className="ml-auto font-mono text-[10.5px] text-subtle">{Math.min(stepsDone * 2, 8)}/8</span>
+                      <span className="font-mono text-[12px] text-muted">build.log</span>
+                      <span className="ml-auto font-mono text-[12px] text-subtle">{Math.min(stepsDone * 2, 8)}/8</span>
                     </div>
-                    <ol className="flex flex-col gap-1.5 p-4 font-mono text-[11.5px] leading-relaxed">
+                    <ol className="flex flex-col gap-1.5 p-4 font-mono text-[12px] leading-relaxed">
                       {log.slice(0, Math.min(PIPELINE_STEPS.length, stepsDone + (building ? 1 : 0))).flatMap((pair, s) =>
                         pair.map((l, j) => {
                           const pending = s === stepsDone; // lines of the running step
@@ -406,10 +405,9 @@ export function PromptToGame({
               transition={{ duration: isLive ? 0.15 : 0.4 }}
               className="absolute inset-0 flex items-center gap-3 px-4 sm:px-5"
             >
-              <svg viewBox="0 0 20 20" className="size-4 shrink-0 text-accent" fill="currentColor" aria-hidden>
-                <path d="M10 1.5c.7 4 1.9 5.2 6 6-4.1.8-5.3 2-6 6-.7-4-1.9-5.2-6-6 4.1-.8 5.3-2 6-6Z" />
-              </svg>
-              <p className="min-w-0 flex-1 truncate text-[13.5px] tracking-[-0.01em] text-fg sm:text-[15.5px]" aria-label={prompt}>
+              <p className="min-w-0 flex-1 truncate text-[13.5px] tracking-[-0.01em] text-fg sm:text-[15.5px]">
+                <span className="sr-only">{prompt}</span>
+                <span aria-hidden>
                 {typed === 0 && phase !== "typing" ? (
                   <span className="text-subtle">Beschreibe dein Spiel …</span>
                 ) : (
@@ -418,6 +416,7 @@ export function PromptToGame({
                     {(phase === "typing" || phase === "idle") && <span className="caret ml-px inline-block h-[1.1em] w-[2px] translate-y-[0.2em] bg-accent" />}
                   </>
                 )}
+                </span>
               </p>
               <m.span
                 animate={pressed ? { scale: [1, 0.86, 1] } : { scale: 1 }}
@@ -451,7 +450,7 @@ export function PromptToGame({
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: 1.1 }}
-                    className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-[5px] border border-accent/25 bg-black/60 px-2.5 py-1 text-[11px] text-fg backdrop-blur"
+                    className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-[5px] border border-accent/25 bg-black/60 px-2.5 py-1 text-[12px] text-fg backdrop-blur"
                   >
                     <svg viewBox="0 0 16 16" className="size-3 text-accent" aria-hidden>
                       <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
@@ -475,7 +474,7 @@ export function PromptToGame({
             0
           </span>
           <span className="text-[13px] text-muted">CCU</span>
-          {exampleLabel && <span className="rounded-[5px] border border-warn/30 bg-warn/10 px-2 py-0.5 text-[11px] text-warn">Beispielwert</span>}
+          {exampleLabel && <span className="rounded-[5px] border border-warn/30 bg-warn/10 px-2 py-0.5 text-[12px] text-warn">Beispielwert</span>}
           <span className="ml-auto hidden text-[12px] text-subtle sm:inline">{isLive ? gameTitle : "Noch nicht veröffentlicht"}</span>
         </div>
       </div>

@@ -70,7 +70,6 @@ export function HeroScene() {
       {/* Aurora above the headline */}
       <div className="hero-aurora">
         <span className="hero-aurora__a" />
-        <span className="hero-aurora__b" />
       </div>
 
       {/* Floor: perspective grid moving towards the viewer */}
@@ -112,10 +111,6 @@ export function HeroScene() {
           <div className="hero-trend__end" style={{ left: `${TREND.end[0] / 10}%`, top: `${TREND.end[1] / 10}%` }}>
             <span className="hero-trend__ping" />
             <span className="hero-trend__dot" />
-            <span className="hero-trend__label">
-              <span className="hero-trend__label-k">Platz</span>
-              <span className="hero-trend__label-v">1</span>
-            </span>
           </div>
         </div>
 

@@ -26,7 +26,7 @@ export function ActionPill({ action, className, size = "md" }: { action: Recomme
     <span
       className={cn(
         "inline-flex shrink-0 items-center gap-1 rounded-[5px] border font-medium",
-        size === "sm" ? "px-2 py-px text-[11px]" : "px-2.5 py-0.5 text-[12px]",
+        size === "sm" ? "px-2 py-px text-[12px]" : "px-2.5 py-0.5 text-[12px]",
         meta.className,
         className,
       )}

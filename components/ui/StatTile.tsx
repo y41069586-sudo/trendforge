@@ -48,9 +48,9 @@ export function StatTile({
           ) : (
             <AnimatedNumber to={value} className="block text-[26px] font-semibold leading-none tracking-[-0.03em] text-fg" />
           )}
-          {hint && <p className="mt-2 truncate text-[11.5px] text-subtle">{hint}</p>}
+          {hint && <p className="mt-2 truncate text-[12px] text-subtle">{hint}</p>}
           {delta !== undefined && (
-            <p className="mt-2 flex items-center gap-1.5 text-[11.5px]">
+            <p className="mt-2 flex items-center gap-1.5 text-[12px]">
               <span className={cn("inline-flex items-center gap-0.5 font-medium tabular-nums", up ? "text-accent" : "text-danger")}>
                 <svg viewBox="0 0 10 10" className={cn("size-2", !up && "rotate-180")} aria-hidden>
                   <path d="M5 1.5 9 8H1Z" fill="currentColor" />

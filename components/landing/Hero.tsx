@@ -13,18 +13,15 @@ export function Hero() {
           <HeroHeadline />
 
           <div className="rise-in mt-6 max-w-[38rem]" style={{ "--d": "0.3s" } as React.CSSProperties}>
-            <p className="text-[17px] leading-relaxed text-fg/70 text-pretty sm:text-lg">
+            <p className="text-[17px] leading-relaxed text-fg-2 text-pretty sm:text-lg">
               Trendforge findet steigende Mechaniken in den Roblox-Charts, baut daraus ein Spiel mit deinem Theme und veröffentlicht
               es in dein Universe. Jede Woche sagt es dir: updaten oder einstellen.
             </p>
           </div>
 
           <div className="rise-in mt-8 flex flex-col items-center gap-3 sm:flex-row" style={{ "--d": "0.4s" } as React.CSSProperties}>
-            <ButtonLink href="#preise" size="lg" className="shadow-[inset_0_-3px_0_rgb(0_0_0/0.24),inset_0_1px_0_rgb(255_255_255/0.5),0_12px_40px_-8px_rgb(166_255_77/0.55)]">
+            <ButtonLink href="#preise" size="lg">
               Founding Dev werden
-              <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5">
-                →
-              </span>
             </ButtonLink>
             <ButtonLink href="/dashboard" variant="secondary" size="lg">
               Dashboard ansehen
@@ -33,8 +30,6 @@ export function Hero() {
         </div>
 
         <div className="rise-in relative mx-auto mt-14 max-w-5xl sm:mt-16" style={{ "--d": "0.6s", "--rise": "40px" } as React.CSSProperties}>
-          {/* Light pooling under the window */}
-          <div aria-hidden className="absolute -inset-x-16 -top-16 bottom-1/2 -z-10 rounded-full bg-accent/[0.08] blur-3xl" />
           <HeroMedia />
         </div>
       </div>
