@@ -1,5 +1,6 @@
 import { Reveal } from "@/components/ui/Reveal";
 import { latest, likeRatio, TRENDS_TAKEN_AT, trendingRisers, trendRisers } from "@/lib/data/trends";
+import { PromptDemo } from "./PromptDemo";
 import { displayName } from "@/lib/roblox/format";
 import { MechanicLab, type LabMechanic } from "./MechanicLab";
 import { SectionHeading } from "./SectionHeading";
@@ -36,36 +37,37 @@ function labItems(): LabMechanic[] {
   return out;
 }
 
-const dateLong = (iso: string) =>
-  new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", timeZone: "Europe/Berlin" }).format(new Date(iso));
-
 /**
- * "So funktioniert's": no step cards. The three steps are the state rail of
- * one working demo (Mechanik-Labor) fed with real chart data.
+ * "So funktioniert's" in two calm beats: what happens (a chart game becomes
+ * your game) and how you start it (one sentence).
  */
 export function HowItWorks() {
   const items = labItems();
   return (
-    <section id="so-gehts" className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <SectionHeading
-          align="left"
-          className="mb-12"
-          title={
-            <>
-              Vom Chart-Aufsteiger zum <br className="hidden sm:block" />
-              eigenen Tycoon, bevor der Trend kippt
-            </>
-          }
-          sub={`${items.length} echte Tycoon-Mechaniken aus den Roblox-Charts vom ${dateLong(TRENDS_TAKEN_AT)}. Wähl eine und dein Theme – Trendforge macht daraus einen Bauplan.`}
-        />
+    <>
+      <section id="so-gehts" className="relative scroll-mt-16 py-24 sm:py-32">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <SectionHeading
+            className="mb-12"
+            title="Was in den Charts abgeht, wird dein Spiel"
+            sub="Trendforge nimmt die Spielidee eines Aufsteigers und baut daraus dein eigenes Spiel. Das Theme wählst du."
+          />
+          <div id="labor" className="scroll-mt-24">
+            <Reveal>
+              <MechanicLab items={items} />
+            </Reveal>
+          </div>
+        </div>
+      </section>
 
-        <div id="labor" className="scroll-mt-24">
+      <section aria-labelledby="ein-satz" className="relative pb-24 sm:pb-32">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <SectionHeading className="mb-10" title={<span id="ein-satz">Ein Satz reicht</span>} sub="Du beschreibst dein Spiel. Trendforge erledigt den Rest, bis es in deinem Universe live ist." />
           <Reveal>
-            <MechanicLab items={items} takenAt={TRENDS_TAKEN_AT} />
+            <PromptDemo />
           </Reveal>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

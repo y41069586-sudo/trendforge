@@ -53,3 +53,8 @@ export const IconLoop = ({ className }: P) => (
     <path d="M4.5 6.5A4 4 0 0 1 12 7M11.5 9.5A4 4 0 0 1 4 9M12 4.5V7H9.5M4 11.5V9h2.5" />
   </Svg>
 );
+
+/** Plain arrow pointing right (or down with `down`). */
+export const IconArrow = ({ down = false, className }: P & { down?: boolean }) => (
+  <Svg className={className}>{down ? <path d="M8 3v10M4 9l4 4 4-4" /> : <path d="M3 8h10M9 4l4 4-4 4" />}</Svg>
+);

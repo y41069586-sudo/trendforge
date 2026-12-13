@@ -9,8 +9,9 @@ import { HeadlineBuildScript } from "./HeadlineBuildScript";
  * reduced motion it is finished at once.
  */
 const LINES: Array<Array<{ w: string; accent?: boolean }>> = [
-  [{ w: "Die" }, { w: "KI" }, { w: "baut" }, { w: "den" }, { w: "Roblox-Hit" }],
-  [{ w: "auf" }, { w: "Platz 1", accent: true }, { w: "nach –" }, { w: "in Minuten" }],
+  [{ w: "Die" }, { w: "KI" }, { w: "baut" }, { w: "den" }],
+  [{ w: "Roblox-Hit" }, { w: "auf" }, { w: "Platz 1", accent: true }],
+  [{ w: "nach –" }, { w: "in Minuten" }],
 ];
 const ID = "hero-title";
 
@@ -19,10 +20,10 @@ export function HeroHeadline() {
     <h1
       id={ID}
       suppressHydrationWarning
-      className="hero-h1 relative max-w-5xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.055em] text-balance sm:text-6xl lg:text-[4.75rem]"
+      className="hero-h1 relative text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.05em] sm:text-6xl lg:text-[4.5rem]"
     >
       {LINES.map((line, li) => (
-        <span key={li} className="flex flex-wrap justify-center gap-x-[0.24em]">
+        <span key={li} className="flex flex-wrap gap-x-[0.24em]">
           {line.map(({ w, accent }) => (
             <span key={w} data-accent={accent || undefined} suppressHydrationWarning className="hw relative inline-block pb-[0.08em]">
               <span className="hw-base">{w}</span>
