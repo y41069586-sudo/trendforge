@@ -17,10 +17,10 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative isolate flex min-h-[100svh] items-center overflow-hidden pt-28 pb-20 sm:pt-32"
+      className="relative isolate flex min-h-[100svh] items-start overflow-hidden pt-[max(7rem,calc(50svh-17rem))] pb-20"
     >
       {/* Backdrop: blocky world, faded into the page on the left and bottom */}
-      <div aria-hidden className="hero-zoom absolute inset-0 -z-10">
+      <div aria-hidden className="hero-zoom absolute inset-x-0 top-0 -z-10 h-[100svh]">
         <Image
           src={heroWorld}
           alt=""
