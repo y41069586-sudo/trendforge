@@ -79,23 +79,14 @@ export function HowItWorks() {
             {/* 3: Wöchentlich optimieren */}
             <RevealItem as="li" className="flex">
               <div className="card-game card-game-hover flex w-full flex-col overflow-hidden">
-              <div className="relative flex h-52 flex-col justify-center overflow-hidden bg-[radial-gradient(80%_80%_at_50%_100%,rgb(166_255_77/0.12),transparent_70%)] px-5">
-                {/* A Monday notification, with an older one peeking out behind it */}
-                <div aria-hidden className="mx-3 h-3 rounded-t-[14px] border border-b-0 border-white/8 bg-white/[0.03]" />
-                <div className="rounded-[16px] border border-white/12 bg-[#15181c] p-3.5 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.9)]">
-                  <div className="flex items-center gap-2 text-[12px] text-muted">
-                    <span className="grid size-5 place-items-center rounded-[6px] bg-accent/15 text-accent">
-                      <IconTrend className="size-3" />
-                    </span>
-                    <span className="font-semibold text-fg-2">Trendforge</span>
-                    <span className="ml-auto">Montag, 09:00</span>
-                  </div>
-                  <p className="mt-2 text-[14px] font-semibold text-fg">
-                    Weltraum-Station: <span className="text-accent">updaten</span>
-                  </p>
-                  <p className="mt-0.5 text-[13px] text-muted">249 Spieler, +118 % zur Vorwoche</p>
-                </div>
-                <span className="mt-2.5 text-center text-[12px] text-subtle">Beispiel</span>
+              <div className="relative flex h-52 flex-col items-center justify-center gap-2.5 overflow-hidden bg-[radial-gradient(80%_80%_at_50%_100%,rgb(166_255_77/0.12),transparent_70%)] px-5">
+                {/* The three possible verdicts, one of them chosen */}
+                <span className="rounded-full border border-white/10 px-5 py-1.5 text-[14px] font-semibold text-muted">Einstellen</span>
+                <span className="rounded-full border border-white/10 px-5 py-1.5 text-[14px] font-semibold text-muted">Behalten</span>
+                <span className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-2 text-[15px] font-bold text-[#0a0f04] shadow-[0_0_32px_-6px_rgb(166_255_77/0.8)]">
+                  <IconCheck className="size-3.5" />
+                  Updaten
+                </span>
               </div>
               <StepText n={3} title="Wöchentlich optimieren" text="Jeden Montag sagt dir Trendforge, ob du dein Spiel updaten, behalten oder einstellen solltest." />
               </div>
