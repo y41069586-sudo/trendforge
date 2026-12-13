@@ -20,6 +20,9 @@
  * - blocks are grouped into short row segments (cells of one atlas image).
  *   Each visual line is laid bottom row first, with a slight left → right
  *   lag, so the text grows upwards in clean layers;
+ * - blocks with an open top get a stud, like Roblox bricks;
+ * - each line is framed by a Roblox-Studio-style selection box whose top
+ *   edge rises with the build;
  * - once a word's top layer is down, the crisp text fades in over it;
  * - the hero scene is held (data-hold) and released (data-built) when the
  *   headline stands, which starts the chart.
@@ -185,7 +188,7 @@ export function buildHeadline(h: HTMLElement) {
         if (n >= 3) on[gy * cols + gx] = 1;
       }
     const KX = 6;
-    type Block = { gx: number; col: string };
+    type Block = { gx: number; col: string; stud: boolean };
     type Seg = {
       w: number;
       gy: number;
@@ -217,7 +220,10 @@ export function buildHeadline(h: HTMLElement) {
         const w = wb[wi];
         let col: string;
         if (w.accent) {
-          const k = Math.max(0, Math.min(1, (cx - w.l) / Math.max(1, w.r - w.l)));
+          const k = Math.max(
+            0,
+            Math.min(1, (cx - w.l) / Math.max(1, w.r - w.l)),
+          );
           col =
             "rgb(" +
             Math.round(166 - 105 * k) +
@@ -227,16 +233,20 @@ export function buildHeadline(h: HTMLElement) {
             Math.round(77 + 124 * k) +
             ")";
         } else {
-          const f = Math.max(0, Math.min(1, (cy - w.t) / Math.max(1, w.b - w.t)));
+          const f = Math.max(
+            0,
+            Math.min(1, (cy - w.t) / Math.max(1, w.b - w.t)),
+          );
           const v = Math.round(250 - 85 * Math.max(0, f - 0.25));
           col = "rgb(" + v + "," + v + "," + v + ")";
         }
         const key = wi + ":" + gy + ":" + Math.floor(gx / KX);
         let s = segs[key];
-        if (!s) s = segs[key] = { w: wi, gy, gx0: gx, gx1: gx, blocks: [], t: 0 };
+        if (!s)
+          s = segs[key] = { w: wi, gy, gx0: gx, gx1: gx, blocks: [], t: 0 };
         s.gx0 = Math.min(s.gx0, gx);
         s.gx1 = Math.max(s.gx1, gx);
-        s.blocks.push({ gx, col });
+        s.blocks.push({ gx, col, stud: gy === 0 || !on[(gy - 1) * cols + gx] });
       }
 
     // 4) Timing: bottom layer first, a slight left → right lag per layer.
@@ -260,6 +270,8 @@ export function buildHeadline(h: HTMLElement) {
     // 5) Draw every segment once into an atlas (one image for all of them),
     //    encoded off the main thread.
     const ATLAS_W = 1024;
+    const studH = Math.max(2, c * 0.26);
+    const cellH = c + studH;
     type Cell = { ax: number; ay: number; x0: number; y0: number; cw: number };
     const cells: Cell[] = [];
     let ax = 0;
@@ -268,12 +280,12 @@ export function buildHeadline(h: HTMLElement) {
       const cw = (s.gx1 - s.gx0 + 1) * c;
       if (ax + cw > ATLAS_W) {
         ax = 0;
-        ay += c + 2;
+        ay += cellH + 2;
       }
-      cells.push({ ax, ay, x0: s.gx0 * c, y0: s.gy * c, cw });
+      cells.push({ ax, ay, x0: s.gx0 * c, y0: s.gy * c - studH, cw });
       ax += cw + 2;
     }
-    const atlasH = Math.ceil(ay + c + 1);
+    const atlasH = Math.ceil(ay + cellH + 1);
     const atlas = document.createElement("canvas");
     atlas.width = Math.ceil(ATLAS_W * dpr);
     atlas.height = Math.ceil(atlasH * dpr);
@@ -284,14 +296,18 @@ export function buildHeadline(h: HTMLElement) {
       const cell = cells[i];
       for (const b of s.blocks) {
         const x = cell.ax + b.gx * c - cell.x0;
-        const y = cell.ay;
-        // Flat block with a hairline seam and a faint top light.
+        const y = cell.ay + studH;
+        // Flat block with a hairline seam, a faint top light and, where
+        // nothing sits on top, a stud.
         g.globalAlpha = 0.92;
         g.fillStyle = b.col;
         g.fillRect(x + 0.5, y + 0.5, c - 1, c - 1);
+        if (b.stud) g.fillRect(x + c * 0.27, y - studH + 0.5, c * 0.46, studH);
         g.globalAlpha = 1;
         g.fillStyle = "rgba(255,255,255,0.28)";
         g.fillRect(x + 0.5, y + 0.5, c - 1, 1);
+        g.fillStyle = "rgba(0,0,0,0.22)";
+        g.fillRect(x + 0.5, y + c - 1.5, c - 1, 1);
       }
     });
     atlas.toBlob((blob) => {
@@ -319,7 +335,7 @@ export function buildHeadline(h: HTMLElement) {
           "px;width:" +
           cell.cw +
           "px;height:" +
-          c +
+          cellH.toFixed(1) +
           "px;background:" +
           bg +
           ";background-size:" +
@@ -351,6 +367,152 @@ export function buildHeadline(h: HTMLElement) {
           ),
         );
       });
+
+      // Studio-style selection box per line: edges and handles, top edge
+      // rising with the build. Transform/opacity only.
+      type Span = {
+        top: number;
+        bot: number;
+        l: number;
+        r: number;
+        t0: number;
+        t1: number;
+      };
+      const spans: Span[] = lines.map(() => ({
+        top: Infinity,
+        bot: -Infinity,
+        l: Infinity,
+        r: -Infinity,
+        t0: Infinity,
+        t1: 0,
+      }));
+      list.forEach((s, i) => {
+        const S = spans[wb[s.w].line];
+        const cell = cells[i];
+        S.top = Math.min(S.top, cell.y0);
+        S.bot = Math.max(S.bot, cell.y0 + cellH);
+        S.l = Math.min(S.l, cell.x0);
+        S.r = Math.max(S.r, cell.x0 + cell.cw);
+        S.t0 = Math.min(S.t0, s.t);
+        S.t1 = Math.max(S.t1, s.t + LAY);
+      });
+      const gap = Math.max(3, c * 0.4);
+      const hs = fs < 56 ? 5 : 7; // handle size
+      for (const S of spans) {
+        if (!isFinite(S.top)) continue;
+        const x = S.l - gap - pad;
+        const y = S.top - gap - pad;
+        const bw = S.r - S.l + gap * 2;
+        const bh = S.bot - S.top + gap * 2;
+        const box = document.createElement("span");
+        box.className = "hero-sel";
+        box.style.cssText =
+          "left:" +
+          x.toFixed(1) +
+          "px;top:" +
+          y.toFixed(1) +
+          "px;width:" +
+          bw.toFixed(1) +
+          "px;height:" +
+          bh.toFixed(1) +
+          "px";
+        const part = (cls: string, css: string) => {
+          const e = document.createElement("span");
+          e.className = cls;
+          e.style.cssText = css;
+          box.appendChild(e);
+          return e;
+        };
+        const fadeIn = Math.max(0, S.t0 - 60);
+        const grow = S.t1 - S.t0;
+        const hold = 260;
+        const total = 120 + grow + hold + 320;
+        const o = (ms: number) => Math.min(1, Math.max(0, ms / total));
+        const ease = "cubic-bezier(.3,0,.2,1)";
+        const rise = (from: string, to: string): Keyframe[] => [
+          { offset: 0, transform: from },
+          { offset: o(120), transform: from, easing: ease },
+          { offset: o(120 + grow), transform: to },
+          { offset: 1, transform: to },
+        ];
+        // Edges
+        part("hero-sel__e", "left:0;right:0;bottom:0;height:1px");
+        const top = part("hero-sel__e", "left:0;right:0;bottom:0;height:1px");
+        const left = part(
+          "hero-sel__e hero-sel__v",
+          "left:0;bottom:0;width:1px;height:100%",
+        );
+        const right = part(
+          "hero-sel__e hero-sel__v",
+          "right:0;bottom:0;width:1px;height:100%",
+        );
+        // Handles
+        part(
+          "hero-sel__h",
+          "width:" +
+            hs +
+            "px;height:" +
+            hs +
+            "px;left:" +
+            -hs / 2 +
+            "px;bottom:" +
+            -hs / 2 +
+            "px",
+        );
+        part(
+          "hero-sel__h",
+          "width:" +
+            hs +
+            "px;height:" +
+            hs +
+            "px;right:" +
+            -hs / 2 +
+            "px;bottom:" +
+            -hs / 2 +
+            "px",
+        );
+        const hl = part(
+          "hero-sel__h",
+          "left:" + -hs / 2 + "px;bottom:" + -hs / 2 + "px",
+        );
+        const hr2 = part(
+          "hero-sel__h",
+          "right:" + -hs / 2 + "px;bottom:" + -hs / 2 + "px",
+        );
+        const timing = {
+          duration: total,
+          delay: fadeIn,
+          fill: "both" as FillMode,
+        };
+        for (const [e, up] of [
+          [top, bh - 1],
+          [hl, bh],
+          [hr2, bh],
+        ] as Array<[HTMLElement, number]>)
+          anims.push(
+            e.animate(
+              rise(
+                "translate3d(0,0,0)",
+                "translate3d(0," + (-up).toFixed(1) + "px,0)",
+              ),
+              timing,
+            ),
+          );
+        for (const e of [left, right])
+          anims.push(e.animate(rise("scaleY(0)", "scaleY(1)"), timing));
+        anims.push(
+          box.animate(
+            [
+              { offset: 0, opacity: 0 },
+              { offset: o(120), opacity: 1 },
+              { offset: o(120 + grow + hold), opacity: 1 },
+              { offset: 1, opacity: 0 },
+            ],
+            timing,
+          ),
+        );
+        frag.appendChild(box);
+      }
 
       // 6) Crisp text per word once its top layer is down.
       let end = 0;

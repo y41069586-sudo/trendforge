@@ -683,6 +683,29 @@ html.lenis body {
   display: block;
   opacity: 0;
 }
+/* Roblox-Studio-style selection box around the line being built */
+.hero-sel {
+  position: absolute;
+  display: block;
+  opacity: 0;
+}
+.hero-sel__e {
+  position: absolute;
+  display: block;
+  background: #2aa8ff;
+  box-shadow: 0 0 10px rgb(42 168 255 / 0.55);
+}
+.hero-sel__v {
+  transform-origin: bottom;
+}
+.hero-sel__h {
+  position: absolute;
+  display: block;
+  width: 7px;
+  height: 7px;
+  background: #0b1a26;
+  border: 1.5px solid #2aa8ff;
+}
 @keyframes hw-fallback {
   to {
     opacity: 1;
