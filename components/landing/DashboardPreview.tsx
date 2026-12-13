@@ -11,8 +11,8 @@ const CHOICE: Record<Scenario["id"], string> = {
 };
 
 /**
- * After the launch, explained by trying it: how the week went → what
- * Trendforge checks → the Monday verdict. Example numbers (mock games).
+ * After the launch: the Monday verdict as one big answer with the player curve
+ * underneath. Plays by itself. Example numbers (mock games).
  */
 export function DashboardPreview() {
   const scenarios: Scenario[] = (["update", "keep", "kill"] as const).flatMap((id) => {
@@ -21,7 +21,7 @@ export function DashboardPreview() {
     const values = g.snapshots.map((s) => s.playing);
     const n = values.length;
     const prev = values[Math.max(0, n - 8)];
-    return [{ id, choice: CHOICE[id], players: formatNumber(values[n - 1]), delta: formatPercent(prev ? values[n - 1] / prev - 1 : 0), values }];
+    return [{ id, choice: CHOICE[id], game: g.generation.theme, players: formatNumber(values[n - 1]), delta: formatPercent(prev ? values[n - 1] / prev - 1 : 0), values }];
   });
 
   return (
@@ -33,7 +33,7 @@ export function DashboardPreview() {
               Jeden Montag eine <span className="text-accent">klare Ansage</span>
             </>
           }
-          sub="Nach dem Launch musst du nicht raten, ob sich dein Spiel noch lohnt. Wähl aus, wie deine Woche lief, und sieh, was Trendforge dir sagt."
+          sub="Nach dem Launch musst du nicht raten, ob sich dein Spiel noch lohnt. Je nachdem, wie deine Woche lief, sagt dir Trendforge genau eins: updaten, behalten oder einstellen."
         />
         <Reveal>
           <VerdictSimulator scenarios={scenarios} />

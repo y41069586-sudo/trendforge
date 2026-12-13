@@ -1,139 +1,196 @@
 "use client";
 
-import { useState } from "react";
-import { IconArrow, IconCheck } from "@/components/ui/icons";
-import { Sparkline } from "@/components/ui/Sparkline";
+import { useEffect, useRef, useState } from "react";
+import { IconTrend } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 export interface Scenario {
   id: "update" | "keep" | "kill";
-  /** The choice, from the developer's side. */
+  /** How the week went, from the developer's side. */
   choice: string;
+  game: string;
   players: string;
   delta: string;
   values: number[];
 }
 
-const OUT: Record<Scenario["id"], { word: string; why: string; action: string; tone: "accent" | "info" | "muted"; text: string; button: string }> = {
+const OUT: Record<Scenario["id"], { word: string; why: string; action: string; text: string; stroke: string; fill: string; button: string }> = {
   update: {
     word: "Updaten",
-    why: "Dein Spiel läuft. Jetzt nachlegen, solange der Trend heiß ist.",
+    why: "Dein Spiel wächst. Jetzt nachlegen, solange der Trend heiß ist.",
     action: "Update bauen",
-    tone: "accent",
     text: "text-accent",
+    stroke: "#a6ff4d",
+    fill: "rgb(166 255 77)",
     button: "bg-accent text-[#0a0f04] shadow-[0_10px_32px_-10px_rgb(166_255_77/0.7)]",
   },
   keep: {
     word: "Behalten",
     why: "Läuft stabil. Kein Grund, jetzt Zeit reinzustecken.",
     action: "Nächsten Montag wieder",
-    tone: "info",
     text: "text-info",
+    stroke: "#6ca8ff",
+    fill: "rgb(108 168 255)",
     button: "border border-info/40 bg-info/10 text-info",
   },
   kill: {
     word: "Einstellen",
     why: "Der Trend ist vorbei. Deine Zeit ist im nächsten Spiel besser aufgehoben.",
     action: "Neuen Trend suchen",
-    tone: "muted",
-    text: "text-[#c9cdd3]",
+    text: "text-[#d3d7dd]",
+    stroke: "#c9cdd3",
+    fill: "rgb(201 205 211)",
     button: "border border-white/20 bg-white/[0.06] text-fg",
   },
 };
 
-const CHECKS = ["Spielerzahl", "Spielzeit pro Besuch", "Der Trend in den Charts"];
+const W = 1000;
+const H = 220;
+const END = 0.97;
+
+/** Smooth path (Catmull-Rom → cubic Béziers) through the values, bottom-anchored. */
+function paths(values: number[]) {
+  const max = Math.max(...values) * 1.15;
+  // The last point sits at 97 % so the "today" dot is never clipped by the card edge.
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * W * END, H - (v / max) * H] as const);
+  let d = `M${pts[0][0]},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  const end = pts[pts.length - 1];
+  return { line: d, area: `${d} L${W},${end[1].toFixed(1)} L${W},${H} L0,${H} Z`, endY: (end[1] / H) * 100 };
+}
+
+const STEP_MS = 4800;
 
 /**
- * Cause and effect: pick how the week went, see what Trendforge checks and
- * which verdict (and next step) you get on Monday. Example numbers.
+ * The Monday verdict as one big answer (like a readiness score): a huge word,
+ * one sentence, one action, and the player curve as the stage underneath.
+ * Plays by itself through the three kinds of week while in view (no clicking
+ * needed); hover or focus pauses it. Example numbers.
  */
 export function VerdictSimulator({ scenarios }: { scenarios: Scenario[] }) {
   const [active, setActive] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const s = scenarios[active];
   const o = OUT[s.id];
 
+  // Only run while on screen; start from "Updaten" each time it scrolls in.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        setRunning(e.isIntersecting);
+        if (!e.isIntersecting) setActive(0);
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!running || paused) return;
+    const t = setTimeout(() => setActive((i) => (i + 1) % scenarios.length), STEP_MS);
+    return () => clearTimeout(t);
+  }, [running, paused, active, scenarios.length]);
+
   return (
-    <div className="card-game !rounded-[24px] p-2.5 sm:p-3">
-      <div className="grid gap-2.5 sm:gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,0.8fr)_auto_minmax(0,1fr)]">
-        {/* 1: your week */}
-        <section className="rounded-[18px] bg-white/[0.03] p-5 sm:p-6" aria-labelledby="sim-week">
-          <p id="sim-week" className="text-[13px] font-semibold text-muted">
-            <span className="text-fg">1</span>&ensp;Deine Woche
-          </p>
-          <div role="radiogroup" aria-label="Wie lief deine Woche?" className="mt-4 flex flex-col gap-2">
-            {scenarios.map((x, i) => (
-              <button
-                key={x.id}
-                type="button"
-                role="radio"
-                aria-checked={i === active}
-                onClick={() => setActive(i)}
-                className={cn(
-                  "flex h-11 items-center gap-3 rounded-full border px-4 text-left text-[14.5px] font-semibold transition-[color,background-color,border-color,box-shadow] duration-200",
-                  i === active ? "border-accent/50 bg-accent/12 text-fg shadow-[0_0_24px_-8px_rgb(166_255_77/0.6)]" : "border-white/10 text-muted hover:border-white/20 hover:text-fg",
-                )}
-              >
-                <span className={cn("grid size-4 place-items-center rounded-full border", i === active ? "border-accent bg-accent" : "border-white/25")}>
-                  {i === active && <span className="size-1.5 rounded-full bg-[#0a0f04]" />}
-                </span>
-                {x.choice}
-              </button>
-            ))}
-          </div>
-          <div key={s.id} className="rise-in mt-5">
-            <p className="flex items-baseline gap-2">
-              <span className="text-display text-[26px] leading-none font-bold text-fg tabular-nums">{s.players}</span>
-              <span className="text-[13px] text-muted">Spieler</span>
-              <span className={cn("text-[14px] font-semibold tabular-nums", o.text)}>{s.delta}</span>
+    <div
+      ref={root}
+      className="mx-auto max-w-5xl"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div
+        className="card-game relative overflow-hidden !rounded-[24px]"
+      >
+        {/* Header: who sends it, for which game */}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 pt-6 sm:px-10 sm:pt-8">
+          <div className="flex items-center gap-3">
+            <span className="grid size-9 place-items-center rounded-[11px] bg-accent/15 text-accent">
+              <IconTrend className="size-[18px]" />
+            </span>
+            <p className="text-[14px] leading-tight">
+              <span className="block font-semibold text-fg">Trendforge</span>
+              <span className="text-muted">Montag, 09:00</span>
             </p>
-            <Sparkline id={`sim-${s.id}`} values={s.values} tone={o.tone} width={300} height={64} surface="#15181b" className="mt-3 h-16 w-full" />
           </div>
-        </section>
-
-        <Connector />
-
-        {/* 2: what Trendforge checks */}
-        <section className="flex flex-col rounded-[18px] bg-white/[0.03] p-5 sm:p-6" aria-labelledby="sim-check">
-          <p id="sim-check" className="text-[13px] font-semibold text-muted">
-            <span className="text-fg">2</span>&ensp;Trendforge prüft
+          <p key={s.id} className="rise-in text-[14px] text-fg-2 sm:text-right">
+            <span className="font-semibold text-fg">{s.game}</span>
+            <span className="block text-muted tabular-nums">
+              {s.players} Spieler, <span className={o.text}>{s.delta}</span>
+              <span className="sr-only"> zur Vorwoche</span>
+            </span>
           </p>
-          <ul className="mt-4 flex flex-1 flex-col justify-center gap-3">
-            {CHECKS.map((c) => (
-              <li key={c} className="flex items-center gap-2.5 text-[14.5px] text-fg-2">
-                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-white/[0.08] text-fg">
-                  <IconCheck className="size-3" />
-                </span>
-                {c}
-              </li>
-            ))}
-          </ul>
-        </section>
+        </div>
 
-        <Connector />
+        {/* The answer */}
+        <div key={s.id} className="rise-in px-6 pt-8 sm:px-10 sm:pt-10">
+          <p className={cn("text-display text-[60px] leading-[0.95] font-extrabold tracking-[-0.045em] sm:text-[104px]", o.text)}>{o.word}</p>
+          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-fg-2 sm:text-[18px]">{o.why}</p>
+          <span className={cn("mt-6 inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold", o.button)}>{o.action}</span>
+        </div>
 
-        {/* 3: the Monday verdict */}
-        <section className="flex flex-col rounded-[18px] border border-white/10 bg-[#15181b] p-5 sm:p-6" aria-labelledby="sim-out" aria-live="polite">
-          <p id="sim-out" className="text-[13px] font-semibold text-muted">
-            <span className="text-fg">3</span>&ensp;Deine Ansage am Montag
-          </p>
-          <div key={s.id} className="rise-in flex flex-1 flex-col">
-            <p className={cn("text-display mt-4 text-[40px] leading-none font-bold sm:text-[46px]", o.text)}>{o.word}</p>
-            <p className="mt-3 text-[15.5px] leading-relaxed text-fg-2">{o.why}</p>
-            <span className={cn("mt-6 inline-flex h-11 items-center self-start rounded-full px-5 text-[14px] font-semibold lg:mt-auto", o.button)}>{o.action}</span>
-          </div>
-        </section>
+        {/* Stage: the last 14 days, full-bleed; all three stacked and cross-faded */}
+        <div aria-hidden className="relative mt-8 h-36 sm:mt-4 sm:h-48">
+          {scenarios.map((x, i) => {
+            const p = paths(x.values);
+            const c = OUT[x.id];
+            return (
+              <div key={x.id} className={cn("absolute inset-0 transition-opacity duration-500 ease-out", i === active ? "opacity-100" : "opacity-0")}>
+                <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full">
+                  <defs>
+                    <linearGradient id={`verdict-fill-${x.id}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={c.fill} stopOpacity="0.22" />
+                      <stop offset="100%" stopColor={c.fill} stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d={p.area} fill={`url(#verdict-fill-${x.id})`} />
+                  <path d={p.line} fill="none" stroke={c.stroke} strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+                </svg>
+                <span
+                  className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#111316]"
+                  style={{ left: `${END * 100}%`, top: `${p.endY}%`, background: c.stroke, boxShadow: `0 0 18px ${c.stroke}` }}
+                />
+              </div>
+            );
+          })}
+        </div>
       </div>
-    </div>
-  );
-}
 
-/** Arrow between the stages: right on desktop, down on mobile. */
-function Connector() {
-  return (
-    <div aria-hidden className="flex items-center justify-center">
-      <span className="grid size-9 place-items-center rounded-full bg-accent text-[#0a0f04] shadow-[0_0_24px_-6px_rgb(166_255_77/0.7)]">
-        <IconArrow className="size-4 max-lg:rotate-90" />
-      </span>
+      {/* Which week is shown: fills up while it plays, then moves on */}
+      <ol aria-label="Drei Beispielwochen" className="mt-5 grid grid-cols-3 gap-3 sm:gap-5">
+        {scenarios.map((x, i) => (
+          <li key={x.id} aria-current={i === active ? "step" : undefined}>
+            <span className="block h-[3px] overflow-hidden rounded-full bg-white/10">
+              <span
+                key={i === active ? `${active}-on` : `${i}-off`}
+                className={cn(
+                  "verdict-progress block h-full origin-left rounded-full",
+                  i < active ? "scale-x-100 bg-white/35" : i === active ? "bg-fg" : "scale-x-0",
+                  i === active && running && "verdict-progress-run",
+                  i === active && !running && "scale-x-0",
+                  paused && "verdict-progress-paused",
+                )}
+                style={i === active ? { animationDuration: `${STEP_MS}ms` } : undefined}
+              />
+            </span>
+            <span className={cn("mt-2.5 block text-[13px] font-medium transition-colors duration-300 sm:text-[14.5px]", i === active ? "text-fg" : "text-subtle")}>
+              {x.choice}
+            </span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

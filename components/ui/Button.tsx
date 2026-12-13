@@ -49,8 +49,17 @@ export function ButtonLink({
   href,
   ...props
 }: CommonProps & { href: string } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+  const cls = cn(base, "isolate", variants[variant], sizes[size], className);
+  // In-page anchors stay plain links: Next's <Link> jumps to the hash
+  // instantly, which skips Lenis and CSS smooth scrolling.
+  if (href.startsWith("#"))
+    return (
+      <a href={href} className={cls} {...props}>
+        {children}
+      </a>
+    );
   return (
-    <Link href={href} className={cn(base, "isolate", variants[variant], sizes[size], className)} {...props}>
+    <Link href={href} className={cls} {...props}>
       {children}
     </Link>
   );

@@ -21,19 +21,26 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("#top");
 
+  // "Scrolled" only flips at the top, so React bails out on all other frames.
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 12);
-      let current = "#top";
-      for (const l of LINKS.slice(1)) {
-        const el = document.querySelector(l.href);
-        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.4) current = l.href;
-      }
-      setActive(current);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Active link: watch a thin band at 40 % of the viewport instead of
+  // measuring every section on every scroll frame.
+  useEffect(() => {
+    const sections = LINKS.map((l) => document.querySelector<HTMLElement>(l.href)).filter((el): el is HTMLElement => el !== null);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(`#${e.target.id}`);
+      },
+      { rootMargin: "-40% 0px -59% 0px" },
+    );
+    sections.forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, []);
 
   return (
@@ -42,13 +49,13 @@ export function Nav() {
         className={cn(
           "relative mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full pr-2 pl-4 transition-[background-color,border-color,box-shadow] duration-300 sm:pl-5",
           scrolled || open
-            ? "border border-white/10 bg-[#0d1013]/80 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl"
+            ? "border border-white/10 bg-[#0d1013]/80 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.8)] backdrop-blur-md"
             : "border border-transparent",
         )}
       >
         <Logo />
 
-        <ul className="pill-glass hidden items-center gap-0.5 p-1 lg:flex">
+        <ul className="hidden items-center gap-0.5 rounded-full border border-white/10 bg-[#101317]/80 p-1 lg:flex">
           {LINKS.map(({ href, label, Icon }) => {
             const on = active === href;
             return (
@@ -98,7 +105,7 @@ export function Nav() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25 }}
-            className="relative mx-auto mt-2 max-w-6xl rounded-[22px] border border-white/10 bg-[#0d1013]/95 p-3 backdrop-blur-xl lg:hidden"
+            className="relative mx-auto mt-2 max-w-6xl rounded-[22px] border border-white/10 bg-[#0d1013]/97 p-3 lg:hidden"
           >
             <ul className="flex flex-col">
               {LINKS.map(({ href, label, Icon }) => (

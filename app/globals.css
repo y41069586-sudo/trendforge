@@ -49,7 +49,21 @@ figcaption {
   color: #fff;
 }
 
-/* Lenis */
+/* Anchor jumps land below the floating nav. Touch devices scroll natively
+   (no Lenis there), so they get the browser's own smooth scrolling. */
+html {
+  scroll-padding-top: 88px;
+}
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Lenis (mouse/trackpad only) */
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
 html.lenis,
 html.lenis body {
   height: auto;
@@ -100,12 +114,12 @@ html.lenis body {
       0 30px 80px -30px rgb(166 255 77 / 0.35);
   }
   /* Small glass pill (chips, badges, nav). */
+  /* No backdrop-filter: dozens of these sit in the moving ticker, and a
+     blurred backdrop is re-rendered on every frame (janky on iPad). */
   .pill-glass {
     border-radius: 9999px;
     border: 1px solid rgb(255 255 255 / 0.1);
-    background: rgb(16 19 23 / 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgb(16 19 23 / 0.86);
   }
   .text-display {
     font-family: var(--font-display);
@@ -674,4 +688,19 @@ html.lenis body {
   .lab-tick {
     animation: none;
   }
+}
+
+/* Wochenbericht: progress of the auto-playing example week (transform only). */
+@keyframes verdict-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.verdict-progress-run {
+  animation: verdict-progress linear both;
+}
+.verdict-progress-paused {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .verdict-progress-run { animation: none; transform: scaleX(1); }
 }
