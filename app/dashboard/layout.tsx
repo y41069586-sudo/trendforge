@@ -31,7 +31,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
         <header className="sticky top-0 z-30 hidden h-16 items-center justify-end gap-3 border-b border-line bg-bg/70 px-8 backdrop-blur-xl lg:flex">
           <span className="mr-auto inline-flex items-center gap-2 rounded-full border border-warn/20 bg-warn/[0.06] px-3 py-1 text-[12px] text-warn/90">
             <span className="size-1.5 rounded-full bg-warn" />
-            Demo-Modus · Beispieldaten, noch ohne Backend
+            Demo-Modus · Trends echt, eigene Spiele noch Beispiel
           </span>
           <UserMenu name={mockProfile.display_name ?? "Dev"} plan={getPlan(mockSubscription.plan)?.name ?? "–"} />
         </header>

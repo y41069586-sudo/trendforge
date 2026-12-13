@@ -8,7 +8,7 @@ import { Pricing } from "@/components/landing/Pricing";
 import { Showcase } from "@/components/landing/Showcase";
 import { TrendTicker } from "@/components/landing/TrendTicker";
 import { Waitlist } from "@/components/landing/Waitlist";
-import { trendRisers } from "@/lib/mock/trends";
+import { trendRisers } from "@/lib/data/trends";
 import { Suspense } from "react";
 
 /*

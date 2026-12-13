@@ -39,10 +39,10 @@ export function ShowcaseCard({ item, index, featured = false }: { item: Showcase
           />
         ) : (
           <div className="absolute inset-0 transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.02]">
-            <ClipPlaceholder compact={!featured} label={featured ? "Erstes Spiel folgt" : "Clip folgt"} />
+            <ClipPlaceholder compact={!featured} theme={(["space", "ocean", "jungle"] as const)[index % 3]} label={featured ? "Erstes Spiel folgt" : "Clip folgt"} />
           </div>
         )}
-        <span className="absolute top-3 left-3 rounded-full border border-white/10 bg-black/50 px-2 py-0.5 font-mono text-[10.5px] text-muted backdrop-blur">
+        <span className="absolute top-2.5 right-2.5 rounded-full border border-white/10 bg-black/55 px-2 py-0.5 font-mono text-[10.5px] text-muted backdrop-blur">
           Slot {slot}
         </span>
       </div>

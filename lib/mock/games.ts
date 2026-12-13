@@ -4,7 +4,9 @@
  */
 import type { GameSnapshot, Profile, Subscription, UserGameOverview } from "@/lib/types";
 import { mulberry32 } from "@/lib/utils";
-import { MOCK_NOW } from "./trends";
+
+/** Fixed reference time so server and client render identical mock data. */
+export const MOCK_NOW = Date.parse("2026-12-12T09:00:00.000Z");
 
 const DAY = 86_400_000;
 export const MOCK_USER_ID = "00000000-0000-4000-8000-000000000001";

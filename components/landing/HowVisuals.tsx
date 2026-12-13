@@ -1,55 +1,79 @@
-import { AreaChart } from "@/components/ui/AreaChart";
 import { ActionPill } from "@/components/ui/ActionPill";
 import { DemoBadge } from "@/components/ui/Badge";
 import { Panel } from "@/components/ui/Panel";
 import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { Sparkline } from "@/components/ui/Sparkline";
 import { userGames } from "@/lib/mock/games";
-import { trendRisers } from "@/lib/mock/trends";
-import { cn, formatNumber, formatPercent } from "@/lib/utils";
+import Image from "next/image";
+import { LiveDataBadge } from "@/components/ui/Badge";
+import { GameIcon } from "@/components/ui/GameIcon";
+import { latest, TRENDS_TAKEN_AT, trendRisers } from "@/lib/data/trends";
+import { displayName, genreLabel } from "@/lib/roblox/format";
+import { cn, formatNumber, formatPercent, formatStand } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
 /* 1 · Trend erkennen                                                  */
 /* ------------------------------------------------------------------ */
 export function ScanVisual() {
-  const top = trendRisers[0];
-  const values = top.snapshots.map((s) => s.playing);
-  const labels = top.snapshots.map((_, i) => (i === top.snapshots.length - 1 ? "jetzt" : `vor ${(top.snapshots.length - 1 - i) * 3} h`));
-  const rows = trendRisers.slice(0, 4);
-  const maxScore = Math.max(...rows.map((r) => r.score));
+  // The #3 riser is the one the hero prompt refers to.
+  const focus = trendRisers.find((r) => r.rank_now === 3 && r.mechanic) ?? trendRisers.find((r) => r.mechanic) ?? trendRisers[0];
+  const rows = trendRisers.slice(0, 6);
+  const max = Math.max(...rows.map((r) => latest(r).playing));
 
   return (
-    <Panel title="Trend-Scanner" meta={<DemoBadge />}>
+    <Panel title="Trend-Scanner · Roblox Up-and-Coming" meta={<LiveDataBadge takenAt={TRENDS_TAKEN_AT} compact />}>
       <div className="flex flex-col gap-5 p-5 sm:p-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[12px] text-muted">Top-Aufsteiger · 72 h</p>
-            <p className="mt-1 text-lg font-semibold tracking-[-0.02em] text-fg">{top.game.name}</p>
+        {/* Focus game: official page image + analysed mechanic */}
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
+            {focus.game.thumbnail_urls[0] && <Image src={focus.game.thumbnail_urls[0]} alt={`Vorschaubild von ${focus.game.name}`} fill unoptimized sizes="(min-width: 1024px) 280px, 90vw" className="object-cover" />}
+            <span className="absolute top-2 left-2 rounded-md bg-accent px-1.5 py-0.5 text-[12px] font-semibold text-bg tabular-nums">#{focus.rank_now}</span>
           </div>
-          <div className="text-right">
-            <p className="text-2xl font-semibold tracking-tight text-accent">{formatPercent(top.growth_72h)}</p>
-            <p className="text-[11.5px] text-subtle">CCU-Wachstum</p>
+          <div className="flex min-w-0 flex-col gap-2">
+            <div className="flex items-center gap-2.5">
+              <GameIcon src={focus.game.icon_url} name={focus.game.name} size={32} />
+              <div className="min-w-0">
+                <p className="truncate text-[15px] font-semibold tracking-[-0.02em] text-fg">{displayName(focus.game.name)}</p>
+                <p className="truncate text-[11.5px] text-muted">
+                  {genreLabel(focus.game.genre)} · {formatNumber(latest(focus).playing)} spielen gerade
+                </p>
+              </div>
+            </div>
+            {focus.mechanic && (
+              <>
+                <span className="mt-1 w-fit rounded-md border border-accent/30 bg-accent/[0.07] px-2 py-0.5 text-[12px] font-medium text-accent">{focus.mechanic.mechanic_tag}</span>
+                <p className="line-clamp-3 text-[12.5px] leading-relaxed text-muted">{focus.mechanic.core_loop}</p>
+              </>
+            )}
           </div>
         </div>
-        <AreaChart values={values} labels={labels} height={130} title={`CCU ${top.game.name}, letzte 72 Stunden`} />
-        <ul className="flex flex-col">
-          {rows.map((r, i) => (
-            <li key={r.game.universe_id} className={cn("grid grid-cols-[2.5rem_minmax(0,1fr)_6rem] items-center gap-3 border-t border-line py-2.5 sm:grid-cols-[2.5rem_minmax(0,1fr)_9rem]", i === 0 && "")}>
-              <span className="text-sm font-semibold text-fg tabular-nums">#{r.rank_now}</span>
-              <span className="min-w-0">
-                <span className="block truncate text-[13px] text-fg">{r.game.name}</span>
-                <span className="block truncate text-[11.5px] text-muted">{r.mechanic?.mechanic_tag}</span>
-              </span>
-              <span className="flex items-center gap-2.5">
-                {/* Score meter: fill = accent, track = lighter step of the same hue */}
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-accent/10">
-                  <span className="block h-full rounded-full bg-accent" style={{ width: `${(r.score / maxScore) * 100}%` }} />
-                </span>
-                <span className="w-8 text-right text-[12px] text-muted tabular-nums">{r.score}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+
+        {/* Bar chart: players right now, top 6 of the chart */}
+        <figure>
+          <figcaption className="mb-3 flex items-baseline justify-between text-[12px] text-muted">
+            <span>Spielen gerade · Top 6</span>
+            <span className="text-subtle">Stand {formatStand(TRENDS_TAKEN_AT)}</span>
+          </figcaption>
+          <ul className="flex flex-col gap-2">
+            {rows.map((r) => {
+              const v = latest(r).playing;
+              const isFocus = r.game.universe_id === focus.game.universe_id;
+              return (
+                <li key={r.game.universe_id} className="grid grid-cols-[1.75rem_1.5rem_minmax(0,7.5rem)_minmax(0,1fr)_4.25rem] items-center gap-2.5 sm:grid-cols-[1.75rem_1.5rem_minmax(0,9rem)_minmax(0,1fr)_4.5rem]">
+                  <span className={cn("text-[12px] font-semibold tabular-nums", isFocus ? "text-accent" : "text-muted")}>#{r.rank_now}</span>
+                  <GameIcon src={r.game.icon_url} name={r.game.name} size={24} />
+                  <span className="truncate text-[12.5px] text-fg" title={r.game.name}>
+                    {displayName(r.game.name)}
+                  </span>
+                  <span className="h-2 overflow-hidden rounded-full bg-accent/10">
+                    <span className={cn("block h-full origin-left rounded-full", isFocus ? "bg-accent" : "bg-accent/55")} style={{ width: `${Math.max(3, (v / max) * 100)}%` }} />
+                  </span>
+                  <span className="text-right text-[12px] text-fg tabular-nums">{formatNumber(v)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </figure>
       </div>
     </Panel>
   );

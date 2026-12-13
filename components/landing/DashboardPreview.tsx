@@ -2,10 +2,11 @@ import { ActionPill } from "@/components/ui/ActionPill";
 import { AreaChart } from "@/components/ui/AreaChart";
 import { DemoBadge } from "@/components/ui/Badge";
 import { LogoMark } from "@/components/ui/Logo";
-import { Sparkline } from "@/components/ui/Sparkline";
 import { StatTile } from "@/components/ui/StatTile";
 import { userGames } from "@/lib/mock/games";
-import { trendRisers } from "@/lib/mock/trends";
+import { GameIcon } from "@/components/ui/GameIcon";
+import { latest, trendRisers } from "@/lib/data/trends";
+import { displayName, genreLabel } from "@/lib/roblox/format";
 import { cn, formatDate, formatNumber, formatPercent } from "@/lib/utils";
 import { SectionHeading } from "./SectionHeading";
 import { TiltOnScroll } from "./TiltOnScroll";
@@ -79,7 +80,7 @@ export function DashboardPreview() {
                   <StatTile id="dp-ccu" label="CCU jetzt · alle Spiele" value={sumSeries[sumSeries.length - 1]} delta={sumSeries[sumSeries.length - 1] / sumSeries[sumSeries.length - 8] - 1} deltaLabel="vs. 7 Tage" trend={sumSeries} surface="#0c0e10" />
                   <StatTile id="dp-visits" label="Besuche · Weltraum-Station" value={visits[visits.length - 1]} trend={visits} surface="#0c0e10" />
                   <StatTile id="dp-live" label="Aktive Spiele" value={userGames.filter((g) => g.status === "live").length} />
-                  <StatTile id="dp-risers" label="Aufsteiger heute" value={trendRisers.length} />
+                  <StatTile id="dp-risers" label="Roblox-Aufsteiger (echt)" value={trendRisers.length} hint="Up-and-Coming, live" />
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
@@ -116,13 +117,18 @@ export function DashboardPreview() {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {trendRisers.slice(0, 3).map((r) => (
-                    <div key={r.game.universe_id} className="flex items-center gap-3 rounded-xl border border-line bg-white/[0.02] px-4 py-3">
-                      <span className="text-[13px] font-semibold text-fg tabular-nums">#{r.rank_now}</span>
+                    <div key={r.game.universe_id} className="flex items-center gap-3 rounded-xl border border-line bg-white/[0.02] px-3.5 py-3">
+                      <GameIcon src={r.game.icon_url} name={r.game.name} size={36} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[12.5px] text-fg">{r.mechanic?.mechanic_tag}</p>
-                        <p className="text-[11.5px] text-accent tabular-nums">{formatPercent(r.growth_72h)}</p>
+                        <p className="truncate text-[12.5px] text-fg" title={r.game.name}>
+                          <span className="font-semibold text-accent tabular-nums">#{r.rank_now}</span> {displayName(r.game.name)}
+                        </p>
+                        <p className="truncate text-[11.5px] text-muted">{r.mechanic?.mechanic_tag ?? genreLabel(r.game.genre)}</p>
                       </div>
-                      <Sparkline id={`dp-${r.game.universe_id}`} values={r.snapshots.map((s) => s.playing)} width={64} height={26} surface="#0c0e10" />
+                      <span className="text-right">
+                        <span className="block text-[12.5px] font-medium text-fg tabular-nums">{formatNumber(latest(r).playing)}</span>
+                        <span className="block text-[10.5px] text-subtle">spielen</span>
+                      </span>
                     </div>
                   ))}
                 </div>

@@ -1,62 +1,113 @@
 "use client";
 
 import { AnimatePresence, m } from "framer-motion";
+import Image from "next/image";
 import { useMemo, useState } from "react";
-import { AreaChart } from "@/components/ui/AreaChart";
-import { ButtonLink } from "@/components/ui/Button";
-import { Sparkline } from "@/components/ui/Sparkline";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { GameIcon } from "@/components/ui/GameIcon";
 import { StatTile } from "@/components/ui/StatTile";
-import type { TrendRiser } from "@/lib/types";
-import { cn, formatNumber, formatPercent } from "@/lib/utils";
+import { displayName, genreLabel } from "@/lib/roblox/format";
+import type { TrendRiser, TrendSnapshot, TrendSortId } from "@/lib/types";
+import { cn, formatDate, formatMonthYear, formatNumber, formatShort } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-type SortKey = "score" | "growth_24h" | "growth_72h" | "ccu";
+type SortKey = "rank" | "playing" | "visits" | "likes";
 const SORTS: Array<{ k: SortKey; l: string }> = [
-  { k: "score", l: "Score" },
-  { k: "growth_24h", l: "Wachstum 24 h" },
-  { k: "growth_72h", l: "Wachstum 72 h" },
-  { k: "ccu", l: "CCU" },
+  { k: "rank", l: "Chart-Platz" },
+  { k: "playing", l: "Spielen gerade" },
+  { k: "visits", l: "Besuche" },
+  { k: "likes", l: "Likes" },
+];
+const LISTS: Array<{ k: TrendSortId; l: string; hint: string }> = [
+  { k: "up-and-coming", l: "Up-and-Coming", hint: "Neue Spiele mit schnell steigender Spielerzahl" },
+  { k: "top-trending", l: "Top Trending", hint: "Was gerade insgesamt am stärksten wächst" },
 ];
 
-const ccuOf = (r: TrendRiser) => r.snapshots[r.snapshots.length - 1].playing;
+const last = (r: TrendRiser) => r.snapshots[r.snapshots.length - 1];
+const likes = (s: TrendSnapshot) => {
+  const up = s.up_votes ?? 0;
+  const down = s.down_votes ?? 0;
+  return up + down > 0 ? up / (up + down) : null;
+};
+const gamePage = (r: TrendRiser) => (r.game.root_place_id ? `https://www.roblox.com/games/${r.game.root_place_id}` : null);
 
-export function TrendsList({ risers }: { risers: TrendRiser[] }) {
-  const genres = useMemo(() => ["Alle", ...Array.from(new Set(risers.map((r) => r.game.genre ?? "Sonstige")))], [risers]);
+const COLS = "lg:grid-cols-[56px_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.1fr)_84px_64px_auto]";
+
+export function TrendsList({ lists, takenAt }: { lists: Record<TrendSortId, TrendRiser[]>; takenAt: string }) {
+  const [listId, setListId] = useState<TrendSortId>("up-and-coming");
+  const risers = lists[listId];
+  const genres = useMemo(() => {
+    const count = new Map<string, number>();
+    risers.forEach((r) => count.set(genreLabel(r.game.genre), (count.get(genreLabel(r.game.genre)) ?? 0) + 1));
+    return ["Alle", ...[...count.entries()].sort((a, b) => b[1] - a[1]).map(([g]) => g)];
+  }, [risers]);
   const [genre, setGenre] = useState("Alle");
-  const [sort, setSort] = useState<SortKey>("score");
+  const [sort, setSort] = useState<SortKey>("rank");
   const [openId, setOpenId] = useState<number | null>(null);
+  const activeGenre = genres.includes(genre) ? genre : "Alle";
 
   const list = useMemo(() => {
-    const f = genre === "Alle" ? risers : risers.filter((r) => r.game.genre === genre);
-    const val = (r: TrendRiser) => (sort === "ccu" ? ccuOf(r) : r[sort]);
+    const f = activeGenre === "Alle" ? risers : risers.filter((r) => genreLabel(r.game.genre) === activeGenre);
+    const val = (r: TrendRiser) => {
+      const s = last(r);
+      if (sort === "rank") return -(r.rank_now ?? 999);
+      if (sort === "playing") return s.playing;
+      if (sort === "visits") return s.visits;
+      return likes(s) ?? 0;
+    };
     return [...f].sort((a, b) => val(b) - val(a));
-  }, [risers, genre, sort]);
-  const maxScore = Math.max(...risers.map((r) => r.score));
+  }, [risers, activeGenre, sort]);
+  const maxPlaying = Math.max(1, ...list.map((r) => last(r).playing));
 
-  // KPIs follow the active filter.
+  // KPIs follow list + filter.
   const kpi = useMemo(() => {
-    const avg72 = list.reduce((a, r) => a + r.growth_72h, 0) / Math.max(1, list.length);
-    const jumps = list.map((r) => ({ r, j: (r.rank_72h_ago ?? 0) - (r.rank_now ?? 0) })).sort((a, b) => b.j - a.j);
-    const byGenre = new Map<string, number>();
-    risers.forEach((r) => byGenre.set(r.game.genre ?? "Sonstige", (byGenre.get(r.game.genre ?? "Sonstige") ?? 0) + 1));
-    const topGenre = [...byGenre.entries()].sort((a, b) => b[1] - a[1])[0];
-    return { avg72, jump: jumps[0], topGenre };
-  }, [list, risers]);
+    const playing = list.reduce((a, r) => a + last(r).playing, 0);
+    const biggest = [...list].sort((a, b) => last(b).playing - last(a).playing)[0];
+    const ratios = list.map((r) => likes(last(r))).filter((x): x is number => x !== null);
+    const avgLikes = ratios.length ? ratios.reduce((a, b) => a + b, 0) / ratios.length : null;
+    const analyzed = list.filter((r) => r.mechanic).length;
+    return { playing, biggest, avgLikes, analyzed };
+  }, [list]);
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Chart list switch */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex gap-1 rounded-xl border border-line bg-white/[0.02] p-1" role="tablist" aria-label="Roblox-Chart">
+          {LISTS.map((l) => (
+            <button
+              key={l.k}
+              role="tab"
+              aria-selected={listId === l.k}
+              onClick={() => {
+                setListId(l.k);
+                setOpenId(null);
+              }}
+              className={cn("relative flex-1 rounded-lg px-4 py-2 text-left transition-colors sm:flex-none", listId === l.k ? "text-fg" : "text-muted hover:text-fg")}
+            >
+              {listId === l.k && <m.span layoutId="list-pill" className="absolute inset-0 rounded-lg bg-white/[0.07] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+              <span className="relative block text-[13.5px] font-medium">{l.l}</span>
+              <span className="relative hidden text-[11.5px] text-muted md:block">{l.hint}</span>
+            </button>
+          ))}
+        </div>
+        <p className="text-[12px] text-muted">
+          Quelle: öffentliche Roblox-Charts · {lists[listId].length} Spiele · Stand {formatDate(takenAt)}
+        </p>
+      </div>
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile id="k-count" label="Aufsteiger im Filter" value={list.length} hint={`von ${risers.length} beobachteten Spielen`} />
-        <StatTile id="k-avg" label="Ø CCU-Wachstum · 72 h" value={0} valueText={formatPercent(kpi.avg72)} hint="über alle Spiele im Filter" />
+        <StatTile id="k-playing" label="Spielen gerade · im Filter" value={kpi.playing} hint={`${list.length} Spiele`} />
         <StatTile
-          id="k-jump"
-          label="Größter Rang-Sprung"
+          id="k-big"
+          label="Größtes Spiel im Filter"
           value={0}
-          valueText={kpi.jump ? `▲ ${kpi.jump.j}` : "–"}
-          hint={kpi.jump ? `${kpi.jump.r.game.name} · jetzt #${kpi.jump.r.rank_now}` : undefined}
+          valueText={kpi.biggest ? formatShort(last(kpi.biggest).playing) : "–"}
+          hint={kpi.biggest ? displayName(kpi.biggest.game.name) : undefined}
         />
-        <StatTile id="k-genre" label="Häufigstes Genre" value={0} valueText={kpi.topGenre?.[0] ?? "–"} hint={`${kpi.topGenre?.[1] ?? 0} Aufsteiger`} />
+        <StatTile id="k-likes" label="Ø Like-Quote" value={0} valueText={kpi.avgLikes === null ? "–" : `${Math.round(kpi.avgLikes * 100)} %`} hint="Daumen hoch / alle Stimmen" />
+        <StatTile id="k-analyzed" label="Mechanik analysiert" value={0} valueText={`${kpi.analyzed} / ${list.length}`} hint="bereit für den Generator" />
       </div>
 
       {/* Filter row: one row above everything it scopes */}
@@ -66,13 +117,11 @@ export function TrendsList({ risers }: { risers: TrendRiser[] }) {
             <button
               key={g}
               role="tab"
-              aria-selected={genre === g}
+              aria-selected={activeGenre === g}
               onClick={() => setGenre(g)}
-              className={cn("relative shrink-0 rounded-full px-3.5 py-1.5 text-[13px] whitespace-nowrap transition-colors", genre === g ? "text-fg" : "text-muted hover:text-fg")}
+              className={cn("relative shrink-0 rounded-full px-3.5 py-1.5 text-[13px] whitespace-nowrap transition-colors", activeGenre === g ? "text-fg" : "text-muted hover:text-fg")}
             >
-              {genre === g && (
-                <m.span layoutId="genre-pill" className="absolute inset-0 rounded-full bg-white/[0.08] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />
-              )}
+              {activeGenre === g && <m.span layoutId="genre-pill" className="absolute inset-0 rounded-full bg-white/[0.08] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
               <span className="relative">{g}</span>
             </button>
           ))}
@@ -94,123 +143,159 @@ export function TrendsList({ risers }: { risers: TrendRiser[] }) {
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-line bg-white/[0.015]">
-        <div className="hidden grid-cols-[64px_minmax(0,1.15fr)_minmax(0,1.1fr)_132px_76px_88px_120px_auto] items-center gap-4 border-b border-line bg-white/[0.02] px-5 py-3 text-[11.5px] font-medium tracking-[0.02em] text-subtle lg:grid">
-          <span>Rang</span>
+        <div className={cn("hidden items-center gap-4 border-b border-line bg-white/[0.02] px-5 py-3 text-[11.5px] font-medium tracking-[0.02em] text-subtle lg:grid", COLS)}>
+          <span>Platz</span>
           <span>Spiel</span>
           <span>Mechanik</span>
-          <span>CCU · 72 h</span>
-          <span className="text-right">24 h</span>
-          <span className="text-right">CCU</span>
-          <span>Score</span>
+          <span>Spielen gerade</span>
+          <span className="text-right">Besuche</span>
+          <span className="text-right">Likes</span>
           <span className="w-[150px]" />
         </div>
         <m.ul layout initial={false}>
           <AnimatePresence initial={false} mode="popLayout">
             {list.map((r, i) => {
-              const last = r.snapshots[r.snapshots.length - 1];
-              const jump = (r.rank_72h_ago ?? 0) - (r.rank_now ?? 0);
+              const s = last(r);
+              const like = likes(s);
               const isOpen = openId === r.game.universe_id;
+              const page = gamePage(r);
               return (
                 <m.li
-                  key={r.game.universe_id}
+                  key={`${listId}-${r.game.universe_id}`}
                   layout
                   initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE, delay: i * 0.035 } }}
+                  animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE, delay: Math.min(i, 12) * 0.03 } }}
                   exit={{ opacity: 0, transition: { duration: 0.15 } }}
                   className={cn("border-b border-line transition-colors last:border-b-0", isOpen && "bg-white/[0.02]")}
                 >
-                  <div className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-5 py-4 lg:grid-cols-[64px_minmax(0,1.15fr)_minmax(0,1.1fr)_132px_76px_88px_120px_auto]">
-                    <div className="flex flex-col">
-                      <span className="text-lg font-semibold tracking-tight text-fg tabular-nums">#{r.rank_now}</span>
-                      {jump > 0 && (
-                        <span className="inline-flex items-center gap-0.5 text-[11px] text-accent tabular-nums">
-                          <svg viewBox="0 0 10 10" className="size-2" aria-hidden>
-                            <path d="M5 1.5 9 8H1Z" fill="currentColor" />
+                  <div className={cn("grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 sm:px-5 lg:gap-x-4", COLS)}>
+                    <span className="text-[17px] font-semibold tracking-tight text-fg tabular-nums">#{r.rank_now}</span>
+
+                    <button className="group flex min-w-0 items-center gap-3 text-left" onClick={() => setOpenId(isOpen ? null : r.game.universe_id)} aria-expanded={isOpen}>
+                      <GameIcon src={r.game.icon_url} name={r.game.name} size={44} eager={i < 6} className="transition-transform duration-300 group-hover:scale-105" />
+                      <span className="min-w-0">
+                        <span className="flex items-center gap-2 text-[14.5px] font-medium text-fg" title={r.game.name}>
+                          <span className="truncate">{displayName(r.game.name)}</span>
+                          <svg viewBox="0 0 16 16" className={cn("size-3 shrink-0 text-subtle transition-transform duration-300", isOpen && "rotate-180")} aria-hidden>
+                            <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
-                          {jump}
                         </span>
+                        <span className="block truncate text-xs text-muted">
+                          {genreLabel(r.game.genre)}
+                          {r.game.subgenre && ` · ${r.game.subgenre}`} · {r.game.creator}
+                        </span>
+                      </span>
+                    </button>
+
+                    <div className="hidden min-w-0 lg:block">
+                      {r.mechanic ? (
+                        <span title={r.mechanic.mechanic_tag} className="inline-block max-w-full truncate rounded-md border border-accent/25 bg-accent/[0.06] px-2 py-1 text-[12px] text-fg/90">
+                          {r.mechanic.mechanic_tag}
+                        </span>
+                      ) : (
+                        <span className="text-[12px] text-subtle">Analyse ausstehend</span>
                       )}
                     </div>
-                    <button className="group min-w-0 text-left" onClick={() => setOpenId(isOpen ? null : r.game.universe_id)} aria-expanded={isOpen}>
-                      <p className="flex items-center gap-2 truncate text-[15px] font-medium text-fg">
-                        {r.game.name}
-                        <svg viewBox="0 0 16 16" className={cn("size-3 shrink-0 text-subtle transition-transform duration-300", isOpen && "rotate-180")} aria-hidden>
-                          <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </p>
-                      <p className="truncate text-xs text-muted">
-                        {r.game.genre} · {r.game.creator}
-                      </p>
-                    </button>
-                    <div className="hidden min-w-0 lg:block">
-                      <span title={r.mechanic?.mechanic_tag} className="inline-block max-w-full truncate rounded-md border border-line-strong bg-white/[0.03] px-2 py-1 text-[12px] text-fg/85">
-                        {r.mechanic?.mechanic_tag}
+
+                    {/* Players now: value + bar relative to the largest game in view */}
+                    <div className="hidden items-center gap-3 lg:flex">
+                      <span className="h-2 flex-1 overflow-hidden rounded-full bg-accent/10">
+                        <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.max(2, (s.playing / maxPlaying) * 100)}%` }} />
                       </span>
+                      <span className="w-16 text-right text-sm font-medium text-fg tabular-nums">{formatNumber(s.playing)}</span>
                     </div>
-                    <div className="hidden lg:block">
-                      <Sparkline id={`tr-${r.game.universe_id}`} values={r.snapshots.map((s) => s.playing)} width={124} height={32} surface="#0b0d10" />
-                    </div>
-                    <span className="hidden text-right text-sm font-medium text-accent tabular-nums lg:block">{formatPercent(r.growth_24h)}</span>
-                    <span className="hidden text-right text-sm text-fg tabular-nums lg:block">{formatNumber(last.playing)}</span>
-                    <span className="hidden items-center gap-2 lg:flex">
-                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-accent/10">
-                        <span className="block h-full rounded-full bg-accent" style={{ width: `${(r.score / maxScore) * 100}%` }} />
-                      </span>
-                      <span className="w-8 text-right text-[12px] text-muted tabular-nums">{r.score}</span>
+                    <span className="hidden text-right text-sm text-muted tabular-nums lg:block">{formatShort(s.visits)}</span>
+                    <span className="hidden text-right text-sm text-muted tabular-nums lg:block">{like === null ? "–" : `${Math.round(like * 100)} %`}</span>
+
+                    <span className="flex flex-col items-end lg:hidden">
+                      <span className="text-sm font-semibold text-fg tabular-nums">{formatNumber(s.playing)}</span>
+                      <span className="text-[10.5px] text-subtle">spielen</span>
                     </span>
-                    <div className="col-span-3 flex items-center justify-between gap-3 lg:col-span-1">
-                      <span className="flex min-w-0 items-center gap-3 lg:hidden">
-                        <span title={r.mechanic?.mechanic_tag} className="truncate rounded-md border border-line-strong px-2 py-0.5 text-[12px] text-fg/85">{r.mechanic?.mechanic_tag}</span>
-                        <span className="text-xs font-medium text-accent tabular-nums">{formatPercent(r.growth_24h)}</span>
+
+                    <div className="col-span-3 flex items-center justify-between gap-3 lg:col-span-1 lg:justify-end">
+                      <span className="min-w-0 truncate text-[12px] lg:hidden">
+                        {r.mechanic ? <span className="rounded-md border border-accent/25 bg-accent/[0.06] px-2 py-0.5 text-fg/90">{r.mechanic.mechanic_tag}</span> : <span className="text-subtle">Analyse ausstehend</span>}
                       </span>
-                      <ButtonLink href={`/dashboard/generate?mechanic=${r.mechanic?.id}`} size="sm" variant="secondary" className="shrink-0 lg:w-[150px]">
-                        <span className="sm:hidden">Bauen</span>
-                        <span className="hidden sm:inline">Spiel daraus bauen</span>
-                      </ButtonLink>
+                      {r.mechanic ? (
+                        <ButtonLink href={`/dashboard/generate?mechanic=${r.mechanic.id}`} size="sm" variant="secondary" className="shrink-0 lg:w-[150px]">
+                          <span className="sm:hidden">Bauen</span>
+                          <span className="hidden sm:inline">Spiel daraus bauen</span>
+                        </ButtonLink>
+                      ) : (
+                        <Button size="sm" variant="ghost" disabled className="shrink-0 lg:w-[150px]">
+                          Noch nicht analysiert
+                        </Button>
+                      )}
                     </div>
                   </div>
+
                   <AnimatePresence initial={false}>
-                    {isOpen && r.mechanic && (
-                      <m.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.35, ease: EASE }}
-                        className="overflow-hidden"
-                      >
-                        <div className="grid gap-6 px-5 pb-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:pl-[100px]">
-                          <div className="rounded-xl border border-line bg-black/20 p-4">
-                            <p className="mb-2 text-[12px] text-muted">CCU · letzte 72 Stunden</p>
-                            <AreaChart
-                              values={r.snapshots.map((s) => s.playing)}
-                              labels={r.snapshots.map((_, k) => (k === r.snapshots.length - 1 ? "jetzt" : `vor ${(r.snapshots.length - 1 - k) * 3} h`))}
-                              height={130}
-                              title={`CCU ${r.game.name}`}
-                            />
-                          </div>
+                    {isOpen && (
+                      <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
+                        <div className="grid gap-6 px-4 pb-6 sm:px-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pl-[76px]">
+                          {/* Official page images, as published by the game's creator */}
+                          <figure className="min-w-0">
+                            {r.game.thumbnail_urls.length > 0 ? (
+                              <div className="grid grid-cols-3 gap-2">
+                                {r.game.thumbnail_urls.slice(0, 3).map((src, k) => (
+                                  <div key={src} className={cn("relative overflow-hidden rounded-lg border border-line bg-white/[0.03]", k === 0 ? "col-span-3 aspect-video" : "aspect-video")}>
+                                    <Image src={src} alt={`Vorschaubild ${k + 1} von ${r.game.name}`} fill unoptimized sizes="(min-width: 1024px) 40vw, 90vw" className="object-cover" />
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <div className="studs aspect-video rounded-lg border border-line" />
+                            )}
+                            <figcaption className="mt-2 text-[11px] text-subtle">Bilder: Roblox-Spielseite von {r.game.creator}. Nur zur Einordnung, wird nicht übernommen.</figcaption>
+                          </figure>
+
                           <dl className="grid content-start gap-4 text-sm">
-                            <div>
-                              <dt className="text-[11.5px] font-medium tracking-[0.04em] text-subtle uppercase">Core Loop</dt>
-                              <dd className="mt-1.5 leading-relaxed text-fg/85">{r.mechanic.core_loop}</dd>
-                            </div>
-                            <div>
-                              <dt className="text-[11.5px] font-medium tracking-[0.04em] text-subtle uppercase">Monetarisierung</dt>
-                              <dd className="mt-1.5 leading-relaxed text-fg/85">{r.mechanic.monetization}</dd>
-                            </div>
+                            {r.mechanic ? (
+                              <>
+                                <div>
+                                  <dt className="text-[11.5px] font-medium tracking-[0.04em] text-muted uppercase">Mechanik</dt>
+                                  <dd className="mt-1.5 font-medium text-fg">{r.mechanic.mechanic_tag}</dd>
+                                </div>
+                                <div>
+                                  <dt className="text-[11.5px] font-medium tracking-[0.04em] text-muted uppercase">Core Loop</dt>
+                                  <dd className="mt-1.5 leading-relaxed text-fg/85">{r.mechanic.core_loop}</dd>
+                                </div>
+                                <div>
+                                  <dt className="text-[11.5px] font-medium tracking-[0.04em] text-muted uppercase">Monetarisierung</dt>
+                                  <dd className="mt-1.5 leading-relaxed text-fg/85">{r.mechanic.monetization}</dd>
+                                </div>
+                              </>
+                            ) : (
+                              <div>
+                                <dt className="text-[11.5px] font-medium tracking-[0.04em] text-muted uppercase">Beschreibung (Original)</dt>
+                                <dd className="mt-1.5 line-clamp-6 leading-relaxed whitespace-pre-line text-fg/80">{r.game.description ?? "Keine Beschreibung."}</dd>
+                              </div>
+                            )}
                             <div className="grid grid-cols-3 gap-3 border-t border-line pt-4">
                               <div>
-                                <dt className="text-[11.5px] text-subtle">72 h</dt>
-                                <dd className="mt-0.5 font-medium text-accent tabular-nums">{formatPercent(r.growth_72h)}</dd>
+                                <dt className="text-[11.5px] text-muted">Favoriten</dt>
+                                <dd className="mt-0.5 text-fg tabular-nums">{formatShort(s.favorites)}</dd>
                               </div>
                               <div>
-                                <dt className="text-[11.5px] text-subtle">Besuche</dt>
-                                <dd className="mt-0.5 text-fg tabular-nums">{formatNumber(last.visits)}</dd>
+                                <dt className="text-[11.5px] text-muted">Besuche</dt>
+                                <dd className="mt-0.5 text-fg tabular-nums">{formatShort(s.visits)}</dd>
                               </div>
                               <div>
-                                <dt className="text-[11.5px] text-subtle">Rang vor 72 h</dt>
-                                <dd className="mt-0.5 text-fg tabular-nums">#{r.rank_72h_ago}</dd>
+                                <dt className="text-[11.5px] text-muted">Erstellt</dt>
+                                <dd className="mt-0.5 text-fg tabular-nums">{r.game.roblox_created_at ? formatMonthYear(r.game.roblox_created_at) : "–"}</dd>
                               </div>
                             </div>
+                            {page && (
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                <a href={page} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-[12.5px] text-fg transition-colors hover:border-accent/50">
+                                  Auf Roblox ansehen
+                                  <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+                                    <path d="M4 2h6v6M10 2 3 9" strokeLinecap="round" />
+                                  </svg>
+                                </a>
+                                {r.game.has_preview_video && <span className="inline-flex items-center rounded-full border border-line px-3 py-1.5 text-[12px] text-muted">Trailer auf der Spielseite</span>}
+                              </div>
+                            )}
                           </dl>
                         </div>
                       </m.div>

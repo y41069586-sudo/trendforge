@@ -39,3 +39,23 @@ export function mulberry32(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** "13. Dez., 07:14 Uhr" in German time (fixed zone so SSR and client agree). */
+export function formatStand(iso: string) {
+  const d = new Date(iso);
+  const day = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "short", timeZone: "Europe/Berlin" }).format(d);
+  const time = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }).format(d);
+  return `${day}, ${time} Uhr`;
+}
+
+/** Compact German number: 1,2 Mio., 45,8 Mrd., 12.345 */
+export function formatShort(n: number) {
+  if (n >= 1e9) return `${(n / 1e9).toFixed(1).replace(".", ",")} Mrd.`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1).replace(".", ",")} Mio.`;
+  return formatNumber(n);
+}
+
+/** "Nov. 2026" */
+export function formatMonthYear(iso: string) {
+  return new Intl.DateTimeFormat("de-DE", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { BlockScene, type BlockSceneTheme } from "./BlockScene";
 import { cn } from "@/lib/utils";
 
 /**
@@ -70,31 +71,34 @@ export function RobloxWindow({
 }
 
 /** Neutral, clearly labelled stand-in for a real gameplay recording. */
-export function ClipPlaceholder({ compact = false, label = "Gameplay-Clip folgt" }: { compact?: boolean; label?: string }) {
+export function ClipPlaceholder({
+  compact = false,
+  label = "Gameplay-Clip folgt",
+  theme = "space",
+}: {
+  compact?: boolean;
+  label?: string;
+  theme?: BlockSceneTheme;
+}) {
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#090c0f]">
-      <div aria-hidden className="iso-grid absolute inset-0 opacity-70" />
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,rgb(166_255_77/0.07),transparent_70%)]" />
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_50%,transparent_40%,#090c0f_100%)]" />
-      {/* Corner marks like a camera viewfinder */}
-      <span aria-hidden className="absolute top-3 left-3 size-4 border-t border-l border-white/20" />
-      <span aria-hidden className="absolute top-3 right-3 size-4 border-t border-r border-white/20" />
-      <span aria-hidden className="absolute bottom-3 left-3 size-4 border-b border-l border-white/20" />
-      <span aria-hidden className="absolute right-3 bottom-3 size-4 border-r border-b border-white/20" />
-
-      <div className="absolute inset-0 grid place-items-center p-4">
-        <div className="flex flex-col items-center gap-2.5 text-center">
-          <span className={cn("grid place-items-center rounded-full border border-white/15 bg-white/[0.04] text-fg/80 backdrop-blur", compact ? "size-10" : "size-12")}>
-            <svg viewBox="0 0 24 24" className={compact ? "size-4" : "size-5"} fill="currentColor" aria-hidden>
+    <div className="absolute inset-0 overflow-hidden bg-[#05070c]">
+      {/* Block illustration, never presented as gameplay */}
+      <BlockScene theme={theme} className="absolute inset-0" />
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_85%_85%_at_50%_45%,transparent_55%,rgb(5_7_10/0.85)_100%)]" />
+      <span className="absolute top-2.5 left-2.5 rounded-md border border-white/15 bg-black/55 px-1.5 py-0.5 text-[10.5px] font-medium tracking-[0.06em] text-fg/80 uppercase backdrop-blur-md">
+        Illustration
+      </span>
+      <div className="absolute inset-x-0 bottom-0 flex justify-center p-3">
+        <div className={cn("flex items-center gap-2.5 rounded-full border border-white/15 bg-black/65 py-1.5 pr-3.5 pl-1.5 backdrop-blur-md", compact && "py-1 pr-3 pl-1")}>
+          <span className={cn("grid place-items-center rounded-full bg-white/10 text-fg", compact ? "size-6" : "size-7")}>
+            <svg viewBox="0 0 24 24" className={compact ? "size-3" : "size-3.5"} fill="currentColor" aria-hidden>
               <path d="M8.5 6.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L9.7 6.1a.8.8 0 0 0-1.2.7Z" />
             </svg>
           </span>
-          <p className={cn("font-medium tracking-[-0.01em] text-fg", compact ? "text-[13px]" : "text-sm")}>{label}</p>
-          {!compact && (
-            <p className="max-w-[17rem] text-[11.5px] leading-snug text-muted">
-              Platzhalter. Hier läuft später eine echte Roblox-Studio-Aufnahme des generierten Spiels.
-            </p>
-          )}
+          <span className="flex flex-col leading-tight">
+            <span className={cn("font-medium text-fg", compact ? "text-[12px]" : "text-[13px]")}>{label}</span>
+            {!compact && <span className="text-[11px] text-muted">Platzhalter bis zur echten Studio-Aufnahme</span>}
+          </span>
         </div>
       </div>
     </div>

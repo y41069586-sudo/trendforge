@@ -61,13 +61,25 @@ export interface Subscription {
   current_period_end: Timestamp;
 }
 
-/** `trend_games` */
+/** Roblox chart lists the scanner reads (Explore API sort ids). */
+export type TrendSortId = "up-and-coming" | "top-trending";
+
+/** `trend_games` (public game data only) */
 export interface TrendGame {
   universe_id: number; // PK
+  root_place_id: number | null;
   name: string;
   description: string | null;
   genre: string | null;
+  subgenre: string | null;
   creator: string | null;
+  /** Roblox CDN URLs from the thumbnails API (the game's own icon / page images). */
+  icon_url: string | null;
+  thumbnail_urls: string[];
+  /** Game page has a preview video. We only link to it. */
+  has_preview_video: boolean;
+  /** When the game was created on Roblox. */
+  roblox_created_at: Timestamp | null;
   first_seen_at: Timestamp;
 }
 
@@ -78,7 +90,9 @@ export interface TrendSnapshot {
   playing: number;
   visits: number;
   favorites: number;
-  sort_name: string; // e.g. "trending", "up-and-coming"
+  up_votes: number | null;
+  down_votes: number | null;
+  sort_name: string; // e.g. "top-trending", "up-and-coming"
   rank: number | null;
 }
 
@@ -157,13 +171,18 @@ export interface Recommendation {
 export interface TrendRiser {
   game: TrendGame;
   mechanic: Mechanic | null;
-  /** Chronological, oldest first. */
+  /** Chart list this entry belongs to. */
+  sort: TrendSortId;
+  /** Chronological, oldest first, at least one entry. */
   snapshots: TrendSnapshot[];
-  /** Riser score: CCU growth over 24h/72h weighted by rank jump. */
-  score: number;
-  /** Relative CCU growth, 0.42 = +42 % */
-  growth_24h: number;
-  growth_72h: number;
+  /**
+   * Riser score: CCU growth over 24h/72h weighted by rank jump.
+   * null until the scanner has 24 h of history (Phase 4).
+   */
+  score: number | null;
+  /** Relative CCU growth, 0.42 = +42 %. null without enough history. */
+  growth_24h: number | null;
+  growth_72h: number | null;
   rank_now: number | null;
   rank_72h_ago: number | null;
 }

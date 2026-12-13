@@ -4,10 +4,11 @@ import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import { animate, AnimatePresence, m, useInView, type AnimationPlaybackControls } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DemoBadge } from "@/components/ui/Badge";
-import { Sparkline } from "@/components/ui/Sparkline";
 import { PIPELINE_STEPS } from "@/lib/mock/pipeline";
-import { trendRisers } from "@/lib/mock/trends";
-import { cn, formatNumber, formatPercent, formatTimer } from "@/lib/utils";
+import { trendRisers } from "@/lib/data/trends";
+import { displayName, genreLabel } from "@/lib/roblox/format";
+import Image from "next/image";
+import { cn, formatNumber, formatTimer } from "@/lib/utils";
 import { PipelineSteps } from "./PipelineSteps";
 import { RobloxWindow } from "./RobloxWindow";
 
@@ -279,9 +280,9 @@ export function PromptToGame({
                 >
                   <p className="mb-3 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
                     <span className="size-1.5 rounded-full bg-accent" />
-                    Aufsteiger · letzte 72 h
+                    Roblox Up-and-Coming · echte Daten
                   </p>
-                  <ul className="grid min-h-0 flex-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
+                  <ul className="grid min-h-0 flex-1 content-center gap-2.5 sm:grid-cols-3 sm:content-stretch sm:gap-3">
                     {cards.map((r) => {
                       const hot = highlightRank === r.rank_now;
                       const ccu = r.snapshots[r.snapshots.length - 1].playing;
@@ -293,30 +294,29 @@ export function PromptToGame({
                             hot ? "border-accent/50 bg-accent/[0.06] shadow-[0_0_40px_-8px_rgb(166_255_77/0.35)]" : "border-line bg-white/[0.02]",
                           )}
                         >
-                          <div className="flex items-baseline gap-2 sm:justify-between">
-                            <span className={cn("text-xl font-semibold tracking-tight tabular-nums transition-colors sm:text-2xl", hot ? "text-accent" : "text-fg")}>
+                          {/* The game's own page image (Roblox CDN) */}
+                          <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] sm:w-auto">
+                            {r.game.thumbnail_urls[0] && (
+                              <Image src={r.game.thumbnail_urls[0]} alt={`Vorschaubild von ${r.game.name}`} fill unoptimized sizes="(min-width: 640px) 240px, 112px" className="object-cover" />
+                            )}
+                            <span
+                              className={cn(
+                                "absolute top-2 left-2 rounded-md px-1.5 py-0.5 text-[12px] font-semibold tabular-nums backdrop-blur-md transition-colors",
+                                hot ? "bg-accent text-bg" : "bg-black/60 text-fg",
+                              )}
+                            >
                               #{r.rank_now}
                             </span>
-                            {r.rank_72h_ago !== null && (
-                              <span className="hidden text-[11px] text-accent tabular-nums sm:inline">▲ {r.rank_72h_ago - r.rank_now!} Plätze</span>
-                            )}
                           </div>
-                          <div className="min-w-0 flex-1 sm:mt-2 sm:flex-none">
-                            <p className="truncate text-[13.5px] font-medium text-fg">{r.game.name}</p>
-                            <p className="truncate text-[11.5px] text-muted">{r.mechanic?.mechanic_tag}</p>
+                          <div className="min-w-0 flex-1 sm:mt-3 sm:flex-none">
+                            <p className="truncate text-[13.5px] font-medium text-fg" title={r.game.name}>
+                              {displayName(r.game.name)}
+                            </p>
+                            <p className="truncate text-[11.5px] text-muted">{r.mechanic?.mechanic_tag ?? genreLabel(r.game.genre)}</p>
                           </div>
-                          <Sparkline
-                            id={`ptg-${r.game.universe_id}`}
-                            values={r.snapshots.map((s) => s.playing)}
-                            width={180}
-                            height={56}
-                            surface="#0c0f12"
-                            className="hidden h-auto w-full sm:mt-auto sm:block"
-                          />
-                          <Sparkline id={`ptg-m-${r.game.universe_id}`} values={r.snapshots.map((s) => s.playing)} width={64} height={26} surface="#0c0f12" className="sm:hidden" />
-                          <div className="flex flex-col items-end sm:mt-3 sm:flex-row sm:items-baseline sm:justify-between">
-                            <span className="text-[13px] font-medium text-accent tabular-nums">{formatPercent(r.growth_72h)}</span>
-                            <span className="text-[11px] text-subtle tabular-nums">{formatNumber(ccu)} CCU</span>
+                          <div className="flex flex-col items-end sm:mt-2 sm:flex-row sm:items-baseline sm:justify-between">
+                            <span className="text-[13px] font-semibold text-fg tabular-nums">{formatNumber(ccu)}</span>
+                            <span className="text-[11px] text-subtle">spielen<span className="hidden sm:inline"> gerade</span></span>
                           </div>
                         </li>
                       );

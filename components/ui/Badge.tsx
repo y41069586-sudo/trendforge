@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn, formatStand } from "@/lib/utils";
 
 type Tone = "neutral" | "accent" | "info" | "danger" | "warn";
 
@@ -24,6 +24,19 @@ export function DemoBadge({ className, label = "Demodaten" }: { className?: stri
     <Badge tone="warn" className={className}>
       <span className="size-1.5 rounded-full bg-warn" />
       {label}
+    </Badge>
+  );
+}
+
+/** Marks content that comes from the real Roblox snapshot. */
+export function LiveDataBadge({ takenAt, className, compact = false }: { takenAt: string; className?: string; compact?: boolean }) {
+  return (
+    <Badge tone="accent" className={className}>
+      <span className="relative flex size-1.5">
+        <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
+        <span className="relative size-1.5 rounded-full bg-accent" />
+      </span>
+      {compact ? "Echte Roblox-Daten" : <>Echte Roblox-Daten · Stand {formatStand(takenAt)}</>}
     </Badge>
   );
 }

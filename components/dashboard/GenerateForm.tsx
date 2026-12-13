@@ -11,15 +11,18 @@ import { DemoBadge } from "@/components/ui/Badge";
 import { Panel } from "@/components/ui/Panel";
 import { PIPELINE_STEPS } from "@/lib/mock/pipeline";
 import type { Mechanic } from "@/lib/types";
-import { cn, formatPercent } from "@/lib/utils";
+import { GameIcon } from "@/components/ui/GameIcon";
+import { cn, formatNumber } from "@/lib/utils";
 
 const THEMES = ["Weltraum", "Unterwasser", "Dschungel-Tempel", "Cyberpunk-Stadt", "Süßigkeiten-Fabrik"];
 const EASE = [0.16, 1, 0.3, 1] as const;
 
+/** The real Roblox game a mechanic was analyzed from. */
 export interface MechanicSource {
   name: string;
   genre: string;
-  growth_72h: number;
+  icon_url: string | null;
+  playing: number;
   rank_now: number | null;
 }
 
@@ -103,9 +106,12 @@ export function GenerateForm({ mechanics, sources }: { mechanics: Mechanic[]; so
                     <span className="line-clamp-2 text-[12px] leading-relaxed text-muted">{x.core_loop}</span>
                     {src && (
                       <span className={cn("mt-auto flex items-center gap-2 pt-1 text-[11.5px]", active ? "text-muted" : "text-subtle")}>
-                        <span className="truncate">{src.genre}</span>
-                        {src.rank_now && <span className="tabular-nums">· #{src.rank_now}</span>}
-                        <span className="ml-auto font-medium tabular-nums text-accent">{formatPercent(src.growth_72h, 0)}</span>
+                        <GameIcon src={src.icon_url} name={src.name} size={20} />
+                        <span className="truncate" title={src.name}>
+                          aus {src.name}
+                        </span>
+                        {src.rank_now && <span className="shrink-0 tabular-nums">· #{src.rank_now}</span>}
+                        <span className="ml-auto shrink-0 font-medium tabular-nums text-fg/80">{formatNumber(src.playing)}</span>
                       </span>
                     )}
                   </label>

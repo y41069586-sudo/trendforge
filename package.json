@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "snapshot:roblox": "node scripts/roblox-snapshot.mts"
   },
   "dependencies": {
     "framer-motion": "^15.0.2",
