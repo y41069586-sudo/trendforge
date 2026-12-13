@@ -3,6 +3,7 @@ import { FaqSection } from "@/components/landing/FaqSection";
 import { Footer } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
+import { Manifesto } from "@/components/landing/Manifesto";
 import { Nav } from "@/components/landing/Nav";
 import { Pricing } from "@/components/landing/Pricing";
 import { TrendTicker } from "@/components/landing/TrendTicker";
@@ -23,6 +24,7 @@ export default function LandingPage() {
         <div aria-hidden className="page-world" />
         <Hero />
         <Suspense><TrendTicker risers={trendRisers} /></Suspense>
+        <Suspense><Manifesto /></Suspense>
         <Suspense><HowItWorks /></Suspense>
         <Suspense><DashboardPreview /></Suspense>
         <Suspense><Pricing /></Suspense>

@@ -3,7 +3,13 @@
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
-import { IconChart, IconHelp, IconHome, IconSparkle, IconTag } from "@/components/ui/icons";
+import {
+  IconChart,
+  IconHelp,
+  IconHome,
+  IconSparkle,
+  IconTag,
+} from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 
@@ -32,10 +38,13 @@ export function Nav() {
   // Active link: watch a thin band at 40 % of the viewport instead of
   // measuring every section on every scroll frame.
   useEffect(() => {
-    const sections = LINKS.map((l) => document.querySelector<HTMLElement>(l.href)).filter((el): el is HTMLElement => el !== null);
+    const sections = LINKS.map((l) =>
+      document.querySelector<HTMLElement>(l.href),
+    ).filter((el): el is HTMLElement => el !== null);
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(`#${e.target.id}`);
+        for (const e of entries)
+          if (e.isIntersecting) setActive(`#${e.target.id}`);
       },
       { rootMargin: "-40% 0px -59% 0px" },
     );
@@ -53,6 +62,11 @@ export function Nav() {
             : "border border-transparent",
         )}
       >
+        {/* Reading progress (CSS scroll timeline; hidden where unsupported) */}
+        <span
+          aria-hidden
+          className="scroll-progress pointer-events-none absolute inset-x-8 -bottom-px h-px rounded-full bg-[linear-gradient(90deg,transparent,var(--color-accent)_20%,var(--color-accent)_80%,transparent)]"
+        />
         <Logo />
 
         <ul className="hidden items-center gap-0.5 rounded-full border border-white/10 bg-[#101317]/80 p-1 lg:flex">
@@ -65,7 +79,9 @@ export function Nav() {
                   aria-current={on ? "true" : undefined}
                   className={cn(
                     "flex items-center gap-2 rounded-full px-3.5 py-2 text-[13.5px] font-medium transition-colors",
-                    on ? "bg-accent/15 text-accent shadow-[inset_0_0_0_1px_rgb(166_255_77/0.3)]" : "text-fg-2 hover:text-fg",
+                    on
+                      ? "bg-accent/15 text-accent shadow-[inset_0_0_0_1px_rgb(166_255_77/0.3)]"
+                      : "text-fg-2 hover:text-fg",
                   )}
                 >
                   <Icon className="size-[15px]" />
@@ -92,8 +108,18 @@ export function Nav() {
           aria-label="Menü"
         >
           <span className="relative block h-3 w-5">
-            <span className={cn("absolute inset-x-0 top-0 h-px bg-current transition-transform duration-300", open && "translate-y-1.5 rotate-45")} />
-            <span className={cn("absolute inset-x-0 bottom-0 h-px bg-current transition-transform duration-300", open && "-translate-y-1.5 -rotate-45")} />
+            <span
+              className={cn(
+                "absolute inset-x-0 top-0 h-px bg-current transition-transform duration-300",
+                open && "translate-y-1.5 rotate-45",
+              )}
+            />
+            <span
+              className={cn(
+                "absolute inset-x-0 bottom-0 h-px bg-current transition-transform duration-300",
+                open && "-translate-y-1.5 -rotate-45",
+              )}
+            />
           </span>
         </button>
       </nav>
@@ -122,10 +148,20 @@ export function Nav() {
               ))}
             </ul>
             <div className="mt-2 flex gap-2">
-              <ButtonLink href="/login" variant="secondary" size="md" className="flex-1">
+              <ButtonLink
+                href="/login"
+                variant="secondary"
+                size="md"
+                className="flex-1"
+              >
                 Anmelden
               </ButtonLink>
-              <ButtonLink href="#preise" size="md" className="flex-1" onClick={() => setOpen(false)}>
+              <ButtonLink
+                href="#preise"
+                size="md"
+                className="flex-1"
+                onClick={() => setOpen(false)}
+              >
                 Founding Dev werden
               </ButtonLink>
             </div>
