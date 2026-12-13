@@ -45,8 +45,8 @@ export function Waitlist() {
       <div className="card-game card-game-accent relative mx-auto max-w-6xl overflow-hidden !rounded-[28px]">
         {/* Closing scene: the same blocky world as the hero, so the page ends where it began */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <Image src={art.finale ?? heroWorld} alt="" fill sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover object-[70%_60%]" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(8_10_12/0.95)_0%,rgb(8_10_12/0.85)_40%,rgb(8_10_12/0.55)_70%,rgb(8_10_12/0.4)_100%)] max-lg:bg-[rgb(8_10_12/0.82)]" />
+          <Image src={art.finale ?? heroWorld} alt="" fill sizes="(min-width: 1152px) 1152px, 100vw" className={cn("object-cover", art.finale ? "object-[60%_40%]" : "object-[70%_60%]")} />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(8_10_12/0.9)_0%,rgb(8_10_12/0.6)_35%,rgb(8_10_12/0.15)_65%,rgb(8_10_12/0.05)_100%)] max-lg:bg-[linear-gradient(180deg,rgb(8_10_12/0.78)_0%,rgb(8_10_12/0.6)_50%,rgb(8_10_12/0.35)_100%)]" />
           <div className="absolute -bottom-32 -left-32 h-[28rem] w-[40rem] bg-[radial-gradient(closest-side,rgb(166_255_77/0.16),transparent)]" />
         </div>
 

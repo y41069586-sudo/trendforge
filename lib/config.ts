@@ -32,9 +32,9 @@ export const HERO_EXAMPLE = {
  */
 export const art = {
   /** "Dein Spiel" in the space theme, 16:9. e.g. "/art/theme-space.jpg" */
-  themeSpace: null as string | null,
-  themeOcean: null as string | null,
-  themeJungle: null as string | null,
+  themeSpace: "/art/theme-space.jpg" as string | null,
+  themeOcean: "/art/theme-ocean.jpg" as string | null,
+  themeJungle: "/art/theme-jungle.jpg" as string | null,
   /** Wide closing scene behind the waitlist, 21:9. */
-  finale: null as string | null,
+  finale: "/art/finale.jpg" as string | null,
 };
