@@ -35,10 +35,11 @@ export function HeroHeadline() {
         </span>
       ))}
       <span aria-hidden className="pointer-events-none absolute inset-0 block">
-        <canvas suppressHydrationWarning className="hero-build-canvas absolute block" />
+        {/* Filled by headlineBuild.ts; React never touches its children. */}
+        <span suppressHydrationWarning className="hero-bricks absolute inset-0 block" dangerouslySetInnerHTML={{ __html: "" }} />
         <span suppressHydrationWarning className="hero-builder absolute top-0 left-0 block opacity-0">
           <span className="hero-builder__body block">
-            <Builder className="block drop-shadow-[0_10px_18px_rgb(0_0_0/0.6)]" />
+            <Builder />
           </span>
         </span>
       </span>

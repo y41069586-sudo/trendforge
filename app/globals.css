@@ -218,23 +218,38 @@ html.lenis body {
   position: absolute;
   left: 50%;
   border-radius: 9999px;
-  filter: blur(110px);
+  /* Soft falloff baked into the gradient: an animated filter: blur() on
+     elements this big re-blurs every frame and drops phones to ~10 fps. */
   will-change: transform;
 }
 .hero-aurora__a {
-  top: -22rem;
-  width: 64rem;
-  height: 34rem;
-  margin-left: -32rem;
-  background: radial-gradient(closest-side, rgb(166 255 77 / 0.22), transparent);
+  top: -29rem;
+  width: 82rem;
+  height: 48rem;
+  margin-left: -41rem;
+  background: radial-gradient(
+    closest-side,
+    rgb(166 255 77 / 0.2),
+    rgb(166 255 77 / 0.15) 25%,
+    rgb(166 255 77 / 0.08) 50%,
+    rgb(166 255 77 / 0.025) 75%,
+    transparent
+  );
   animation: aurora-a 18s ease-in-out infinite alternate;
 }
 .hero-aurora__b {
-  top: -10rem;
-  width: 36rem;
-  height: 26rem;
-  margin-left: 4rem;
-  background: radial-gradient(closest-side, rgb(61 242 201 / 0.16), transparent);
+  top: -17rem;
+  width: 54rem;
+  height: 40rem;
+  margin-left: -5rem;
+  background: radial-gradient(
+    closest-side,
+    rgb(61 242 201 / 0.14),
+    rgb(61 242 201 / 0.1) 25%,
+    rgb(61 242 201 / 0.05) 50%,
+    rgb(61 242 201 / 0.015) 75%,
+    transparent
+  );
   animation: aurora-b 22s ease-in-out infinite alternate;
 }
 @keyframes aurora-a {
@@ -711,7 +726,6 @@ html.lenis body {
 .hw-fill {
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 220ms ease-out;
 }
 .hw[data-hit] .hw-fill {
   opacity: 1;
@@ -720,8 +734,10 @@ html.lenis body {
 .hero-h1:not([data-build]) .hw-fill {
   animation: hw-fallback 0.5s ease-out 3s forwards;
 }
-.hero-build-canvas {
-  transition: opacity 200ms ease-out;
+.hero-brick {
+  position: absolute;
+  display: block;
+  opacity: 0;
 }
 @keyframes hw-fallback {
   to {
@@ -742,14 +758,9 @@ html.lenis body {
 .hero-spark {
   position: absolute;
   display: block;
+  opacity: 0;
   border-radius: 1px;
   box-shadow: 0 0 10px rgb(166 255 77 / 0.55);
-}
-.hero-shock {
-  position: absolute;
-  display: block;
-  border: 2px solid rgb(214 255 158 / 0.85);
-  border-radius: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
   .hw-fill {

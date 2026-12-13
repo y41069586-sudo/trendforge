@@ -4,10 +4,9 @@
  *
  * Units: 1 unit = --u px. Origin (0,0) is between the feet; z goes up
  * (screen y = -z). Depth is drawn obliquely up-right so the right side and
- * top faces are visible. The hammer arm is a separate group pivoting at the
- * shoulder, so callers can rotate it (`armRef`).
+ * top faces are visible. Limbs are separate layers (data-arm, data-arm-l,
+ * data-leg) that rotate around their joints.
  */
-import type { Ref } from "react";
 
 const DX = 0.42;
 const DY = -0.28;
@@ -53,38 +52,59 @@ const HAT: Faces = { front: "#ffc83d", side: "#c8920f", top: "#ffe17f" };
 const STEEL: Faces = { front: "#a3aebd", side: "#6c7685", top: "#d3dae3" };
 const WOOD: Faces = { front: "#9a6538", side: "#6d4524", top: "#b88156" };
 
-/** Shoulder pivot of the hammer arm (screen units). */
+/** Pivots (screen units): hammer shoulder, left shoulder, hips. */
 const PIVOT = { x: 1.5, y: -3.85 };
+const PIVOT_L = { x: -1.5, y: -3.85 };
+const HIP_L = { x: -0.51, y: -2 };
+const HIP_R = { x: 0.51, y: -2 };
 
-export function Builder({ armRef, bodyRef, className }: { armRef?: Ref<SVGGElement>; bodyRef?: Ref<SVGGElement>; className?: string }) {
+type Pivot = { x: number; y: number };
+
+/**
+ * One layer of the figure. Every moving limb is its own <svg> element so the
+ * browser can rotate it on the compositor (CSS transform on an HTML-level
+ * box) instead of repainting SVG every frame.
+ */
+function Layer({ pivot, data, rotate, children }: { pivot?: Pivot; data?: Record<string, string>; rotate?: number; children: React.ReactNode }) {
   const { minX, minY, width, height } = BUILDER;
   return (
     <svg
       viewBox={`${minX} ${minY} ${width} ${height}`}
-      className={className}
-      style={{ width: `calc(var(--u) * ${width})`, height: `calc(var(--u) * ${height})`, overflow: "visible" }}
       aria-hidden
+      suppressHydrationWarning
+      className="absolute top-0 left-0 block"
+      style={{
+        width: `calc(var(--u) * ${width})`,
+        height: `calc(var(--u) * ${height})`,
+        overflow: "visible",
+        transformOrigin: pivot ? `calc(var(--u) * ${pivot.x - minX}) calc(var(--u) * ${pivot.y - minY})` : undefined,
+        transform: rotate !== undefined ? `rotate(${rotate}deg)` : undefined,
+      }}
+      {...data}
     >
-      <g ref={bodyRef} style={{ transformBox: "view-box", transformOrigin: `${-minX}px ${-minY}px` }}>
-        {/* Ground shadow */}
+      {pivot ? <g transform={`translate(${pivot.x} ${pivot.y})`}>{children}</g> : children}
+    </svg>
+  );
+}
+
+export function Builder({ className }: { className?: string }) {
+  const { width, height } = BUILDER;
+  return (
+    <span className={`relative block ${className ?? ""}`} style={{ width: `calc(var(--u) * ${width})`, height: `calc(var(--u) * ${height})` }}>
+      {/* Ground shadow + left arm (behind the torso) */}
+      <Layer>
         <ellipse cx="0.4" cy="0.05" rx="1.6" ry="0.22" fill="rgb(0 0 0 / 0.45)" />
-        {/* Left arm (behind the torso), pivots at the shoulder */}
-        <g transform="translate(-1.5 -3.85)">
-          <g data-arm-l="" suppressHydrationWarning>
-            <Box x0={-0.5} x1={0.5} z0={-1.8} z1={0.1} c={SKIN} rx={0.08} />
-          </g>
-        </g>
-        {/* Legs, pivot at the hips */}
-        <g transform="translate(-0.51 -2)">
-          <g data-leg="l" suppressHydrationWarning>
-            <Box x0={-0.49} x1={0.49} z0={-2} z1={0} c={PANTS} />
-          </g>
-        </g>
-        <g transform="translate(0.51 -2)">
-          <g data-leg="r" suppressHydrationWarning>
-            <Box x0={-0.49} x1={0.49} z0={-2} z1={0} c={PANTS} />
-          </g>
-        </g>
+      </Layer>
+      <Layer pivot={PIVOT_L} data={{ "data-arm-l": "" }}>
+        <Box x0={-0.5} x1={0.5} z0={-1.8} z1={0.1} c={SKIN} rx={0.08} />
+      </Layer>
+      <Layer pivot={HIP_L} data={{ "data-leg": "l" }}>
+        <Box x0={-0.49} x1={0.49} z0={-2} z1={0} c={PANTS} />
+      </Layer>
+      <Layer pivot={HIP_R} data={{ "data-leg": "r" }}>
+        <Box x0={-0.49} x1={0.49} z0={-2} z1={0} c={PANTS} />
+      </Layer>
+      <Layer>
         {/* Torso + belt */}
         <Box x0={-1} x1={1} z0={2} z1={4} c={SHIRT} />
         <rect x={-1} y={-2.32} width={2} height={0.22} fill="#4a3a22" />
@@ -98,19 +118,14 @@ export function Builder({ armRef, bodyRef, className }: { armRef?: Ref<SVGGEleme
         <Box x0={-0.82} x1={0.82} z0={5.05} z1={5.2} y0={-0.15} d={1.3} c={HAT} />
         <Box x0={-0.58} x1={0.58} z0={5.2} z1={5.62} c={HAT} rx={0.16} />
         <rect x={-0.07} y={-5.62} width={0.14} height={0.42} fill="#c8920f" />
-
-        {/* Hammer arm: pivots at the shoulder */}
-        <g transform={`translate(${PIVOT.x} ${PIVOT.y})`}>
-          <g data-arm="" ref={armRef} style={{ transform: `rotate(${-BUILDER.IDLE}deg)` }} suppressHydrationWarning>
-            {/* Handle + head (head perpendicular to the handle) */}
-            <Box x0={-0.11} x1={0.11} z0={-4.05} z1={-1.7} c={WOOD} d={0.3} y0={0.35} />
-            <Box x0={-0.72} x1={0.72} z0={-4.42} z1={-3.68} c={STEEL} d={0.9} y0={0.05} rx={0.05} />
-            {/* Arm */}
-            <Box x0={-0.5} x1={0.5} z0={-2.05} z1={0.15} c={SKIN} rx={0.08} />
-            <rect x={-0.5} y={-0.15} width={1} height={0.5} fill={SHIRT.front} />
-          </g>
-        </g>
-      </g>
-    </svg>
+      </Layer>
+      {/* Hammer arm: handle, head (perpendicular to the handle), arm, sleeve */}
+      <Layer pivot={PIVOT} data={{ "data-arm": "" }} rotate={-BUILDER.IDLE}>
+        <Box x0={-0.11} x1={0.11} z0={-4.05} z1={-1.7} c={WOOD} d={0.3} y0={0.35} />
+        <Box x0={-0.72} x1={0.72} z0={-4.42} z1={-3.68} c={STEEL} d={0.9} y0={0.05} rx={0.05} />
+        <Box x0={-0.5} x1={0.5} z0={-2.05} z1={0.15} c={SKIN} rx={0.08} />
+        <rect x={-0.5} y={-0.15} width={1} height={0.5} fill={SHIRT.front} />
+      </Layer>
+    </span>
   );
 }
