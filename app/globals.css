@@ -365,8 +365,8 @@ html.lenis body {
     inset 1px 0 0 rgb(214 255 158 / 0.07),
     inset -1px 0 0 rgb(0 0 0 / 0.35);
   transform-origin: bottom;
-  animation: bar-rise 1.4s var(--ease-out-expo) both;
-  animation-delay: calc(var(--i) * 16ms + 0.2s);
+  animation: bar-rise 1.2s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i) * 14ms);
 }
 /* Two studs on top of every brick column */
 .hero-bar::before {
@@ -395,6 +395,11 @@ html.lenis body {
   box-shadow: none;
   background: linear-gradient(to bottom, rgb(166 255 77 / 0.1), transparent 60%);
 }
+/* The headline script holds the chart (data-hold) and starts it once the
+   headline stands (data-built). Without JS it plays on load. */
+.hero-scene[data-hold]:not([data-built]) :is(.hero-bar, .hero-trend__wipe, .hero-trend__inner, .hero-trend__end, .hero-trend__ping) {
+  animation-play-state: paused;
+}
 @keyframes bar-rise {
   from {
     transform: scaleY(0);
@@ -411,12 +416,12 @@ html.lenis body {
   position: absolute;
   inset: -24px 0;
   overflow: hidden;
-  animation: wipe-outer 1.8s var(--ease-out-expo) 1s both;
+  animation: wipe-outer 1.8s var(--ease-out-expo) 0.45s both;
 }
 .hero-trend__inner {
   position: absolute;
   inset: 24px 0;
-  animation: wipe-inner 1.8s var(--ease-out-expo) 1s both;
+  animation: wipe-inner 1.8s var(--ease-out-expo) 0.45s both;
 }
 @keyframes wipe-outer {
   from {
@@ -435,7 +440,7 @@ html.lenis body {
   position: absolute;
   width: 0;
   height: 0;
-  animation: fade-in 0.6s ease-out 2.5s both;
+  animation: fade-in 0.6s ease-out 1.8s both;
 }
 .hero-trend__dot,
 .hero-trend__ping {
@@ -454,7 +459,7 @@ html.lenis body {
 }
 .hero-trend__ping {
   background: rgb(166 255 77 / 0.5);
-  animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) 3s infinite;
+  animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) 2.3s infinite;
 }
 @keyframes ping {
   75%,
@@ -649,11 +654,8 @@ html.lenis body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Headline that gets built by the block builder                       */
+/* Headline that is assembled from blocks, layer by layer               */
 /* ------------------------------------------------------------------ */
-.hero-h1 {
-  --u: 0.19em;
-}
 .hw {
   white-space: nowrap;
   transform-origin: 50% 100%;
@@ -686,30 +688,9 @@ html.lenis body {
     opacity: 1;
   }
 }
-.hero-builder__body {
-  transform-origin: calc(var(--u) * 2.4) calc(var(--u) * 6.1);
-}
-.hero-builder[data-idle] .hero-builder__body {
-  animation: builder-idle 2.4s ease-in-out infinite;
-}
-@keyframes builder-idle {
-  50% {
-    transform: scale(1, 1.025);
-  }
-}
-.hero-spark {
-  position: absolute;
-  display: block;
-  opacity: 0;
-  border-radius: 1px;
-  box-shadow: 0 0 10px rgb(166 255 77 / 0.55);
-}
 @media (prefers-reduced-motion: reduce) {
   .hw-fill {
     opacity: 1;
     animation: none !important;
-  }
-  .hero-builder[data-idle] .hero-builder__body {
-    animation: none;
   }
 }

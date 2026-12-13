@@ -1,5 +1,6 @@
 /**
- * Builds the hero headline brick by brick, left to right.
+ * Assembles the hero headline from small blocks, layer by layer, then hands
+ * over to the hero chart (bars rise only once the headline stands).
  *
  * Runs as an INLINE SCRIPT while the HTML is parsed (see HeroHeadline), so
  * it does not wait for React to hydrate. On client-side navigations the same
@@ -15,110 +16,54 @@
  *
  * How it works:
  * - every glyph is drawn to an offscreen canvas at its real position (Range
- *   rects) and the ink is sampled into a grid of bricks;
- * - bricks are grouped into small chunks (cells of one atlas image) that drop
- *   into place at a build front sweeping each visual line left → right,
- *   bottom rows first;
- * - the builder walks with the front along a precomputed path, its limbs
- *   (separate layers) swing and the hammer strikes; sparks fly on every
- *   strike;
- * - once a word's bricks have landed, the crisp text fades in over them.
+ *   rects) and the ink is sampled into a grid of blocks;
+ * - blocks are grouped into short row segments (cells of one atlas image).
+ *   Each visual line is laid bottom row first, with a slight left → right
+ *   lag, so the text grows upwards in clean layers;
+ * - once a word's top layer is down, the crisp text fades in over it;
+ * - the hero scene is held (data-hold) and released (data-built) when the
+ *   headline stands, which starts the chart.
  */
 export function buildHeadline(h: HTMLElement) {
   if (!h || h.dataset.build) return;
   h.dataset.build = "1";
 
-  // Keep in sync with components/blocks/Builder.tsx
-  const MIN_X = -2.4;
-  const MIN_Y = -6.1;
-  const REACH = 3.2;
-  const RAISED = 205;
-  const STRIKE = 25;
-  const IDLE = 32;
-  const U_PER_EM = 0.21;
-  const FEET_EM = 0.13;
-
   const words = Array.prototype.slice.call(
     h.querySelectorAll(".hw"),
   ) as HTMLElement[];
   const layer = h.querySelector(".hero-bricks") as HTMLElement | null;
-  const actor = h.querySelector(".hero-builder") as HTMLElement | null;
-  const arm = h.querySelector("[data-arm]") as SVGSVGElement | null;
-  const armL = h.querySelector("[data-arm-l]") as SVGSVGElement | null;
-  const legL = h.querySelector('[data-leg="l"]') as SVGSVGElement | null;
-  const legR = h.querySelector('[data-leg="r"]') as SVGSVGElement | null;
-  const rot = (d: number) => "rotate(" + -d + "deg)";
+  const section = h.closest("section");
+  const scene = section
+    ? (section.querySelector(".hero-scene") as HTMLElement | null)
+    : null;
 
-  const cs = getComputedStyle(h);
-  let fs = parseFloat(cs.fontSize);
-  let u = fs * U_PER_EM;
-
-  /** Rest spot: on top of the last word of the first visual line (h coords). */
-  const restPoint = () => {
-    const hr = h.getBoundingClientRect();
-    let top = Infinity;
-    for (const w of words) top = Math.min(top, w.getBoundingClientRect().top);
-    let last: DOMRect | null = null;
-    for (const w of words) {
-      const r = w.getBoundingClientRect();
-      if (Math.abs(r.top - top) < 4) last = r;
-    }
-    return {
-      x: (last ? last.right : hr.right) - hr.left - 1.6 * u,
-      y: top - hr.top + FEET_EM * fs,
-    };
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    if (scene) scene.dataset.built = "";
   };
-  const tf = (x: number, y: number) =>
-    "translate3d(" +
-    (x + MIN_X * u).toFixed(1) +
-    "px," +
-    (y + MIN_Y * u).toFixed(1) +
-    "px,0)";
-  const place = (x: number, y: number) => {
-    if (actor) actor.style.transform = tf(x, y);
-  };
-  const idle = () => {
-    if (arm) arm.style.transform = rot(IDLE);
-    if (armL) armL.style.transform = "rotate(0deg)";
-    if (legL) legL.style.transform = "rotate(0deg)";
-    if (legR) legR.style.transform = "rotate(0deg)";
-    if (actor) {
-      actor.style.opacity = "1";
-      actor.dataset.idle = "";
-    }
-  };
-  let settled = false;
   const finish = () => {
     for (const w of words) w.dataset.hit = "";
-    const r = restPoint();
-    place(r.x, r.y);
-    idle();
     if (layer) layer.textContent = "";
-    settled = true;
+    release();
   };
-  // Keep the builder in place when the layout changes afterwards.
-  if (typeof ResizeObserver !== "undefined") {
-    new ResizeObserver(() => {
-      fs = parseFloat(getComputedStyle(h).fontSize);
-      u = fs * U_PER_EM;
-      if (settled) {
-        const r = restPoint();
-        place(r.x, r.y);
-      }
-    }).observe(h);
-  }
 
   if (
     !layer ||
-    !actor ||
     !words.length ||
-    !actor.animate ||
+    !layer.animate ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
     finish();
     return;
   }
 
+  // Hold the chart until the headline stands (safety release after 4 s).
+  if (scene) scene.dataset.hold = "";
+  setTimeout(release, 4000);
+
+  const cs = getComputedStyle(h);
   const family = cs.fontFamily;
   const weight = cs.fontWeight;
   // Load only the primary face; a failing fallback face must not stop the build.
@@ -126,7 +71,7 @@ export function buildHeadline(h: HTMLElement) {
   const fontReady =
     document.fonts && document.fonts.load
       ? document.fonts
-          .load(weight + " " + fs + "px " + primary)
+          .load(weight + " " + parseFloat(cs.fontSize) + "px " + primary)
           .catch(() => undefined)
       : Promise.resolve();
   const timeout = new Promise((r) => setTimeout(r, 1500));
@@ -137,8 +82,7 @@ export function buildHeadline(h: HTMLElement) {
     .catch(finish);
 
   function start() {
-    fs = parseFloat(getComputedStyle(h).fontSize);
-    u = fs * U_PER_EM;
+    const fs = parseFloat(getComputedStyle(h).fontSize);
     const hr = h.getBoundingClientRect();
     const pad = Math.ceil(fs * 0.3);
     const W = Math.ceil(hr.width + pad * 2);
@@ -168,7 +112,6 @@ export function buildHeadline(h: HTMLElement) {
       accent: boolean;
       line: number;
       done: number;
-      bricks: number;
     };
     const wb: WordBox[] = [];
     for (const w of words) {
@@ -184,7 +127,6 @@ export function buildHeadline(h: HTMLElement) {
         accent: w.dataset.accent !== undefined,
         line: 0,
         done: 0,
-        bricks: 0,
       });
       if (!node || !node.textContent) continue;
       const text = node.textContent;
@@ -202,42 +144,25 @@ export function buildHeadline(h: HTMLElement) {
     for (const w of wb)
       if (!tops.some((t) => Math.abs(t - w.t) < 4)) tops.push(w.t);
     tops.sort((a, b) => a - b);
-    type Line = { l: number; r: number; t: number; start: number; end: number };
-    const lines: Line[] = tops.map((t) => ({
+    type Line = { l: number; r: number; b: number; start: number };
+    const lines: Line[] = tops.map(() => ({
       l: Infinity,
       r: -Infinity,
-      t,
+      b: -Infinity,
       start: 0,
-      end: 0,
     }));
     for (const w of wb) {
       w.line = tops.findIndex((t) => Math.abs(t - w.t) < 4);
       const L = lines[w.line];
       L.l = Math.min(L.l, w.l);
       L.r = Math.max(L.r, w.r);
+      L.b = Math.max(L.b, w.b);
     }
+    const LINE_GAP = 170; // each line starts a little after the one above
+    lines.forEach((L, i) => (L.start = 80 + i * LINE_GAP));
 
-    // 3) Timeline: drop-in, then each line left → right, hops in between.
-    const DROP = 320;
-    const HOP = 300;
-    const FALL = 230;
-    const HAMMER = 230;
-    let totalW = 0;
-    for (const L of lines) totalW += L.r - L.l;
-    const speed = totalW / 1800; // px per ms → about 2 s overall
-    let t = DROP;
-    for (let i = 0; i < lines.length; i++) {
-      lines[i].start = t;
-      lines[i].end = t + (lines[i].r - lines[i].l) / speed;
-      t = lines[i].end + (i < lines.length - 1 ? HOP : 0);
-    }
-    const buildEnd = t;
-    const SETTLE = 160; // wait for the last bricks before jumping off
-    const workEnd = buildEnd + SETTLE;
-    const pathEnd = workEnd + 420;
-
-    // 4) Sample the ink into bricks, grouped into chunks (KX × KY bricks).
-    const c = Math.max(4, Math.round(fs / 9.5));
+    // 3) Sample the ink into blocks, grouped into row segments of KX blocks.
+    const c = Math.max(4, Math.round(fs / 11));
     const img = octx.getImageData(0, 0, W, H).data;
     const ink = (x: number, y: number) => {
       const xi = Math.min(W - 1, Math.max(0, Math.round(x)));
@@ -259,19 +184,17 @@ export function buildHeadline(h: HTMLElement) {
         if (ink(x + c * 0.8, y + c * 0.8)) n++;
         if (n >= 3) on[gy * cols + gx] = 1;
       }
-    const KX = 4;
-    const KY = 3;
-    type Brick = { gx: number; gy: number; col: string; stud: boolean };
-    type Chunk = {
+    const KX = 6;
+    type Block = { gx: number; col: string };
+    type Seg = {
       w: number;
+      gy: number;
       gx0: number;
-      gy0: number;
       gx1: number;
-      gy1: number;
-      bricks: Brick[];
+      blocks: Block[];
       t: number;
     };
-    const chunks: Record<string, Chunk> = {};
+    const segs: Record<string, Seg> = {};
     for (let gy = 0; gy < rows; gy++)
       for (let gx = 0; gx < cols; gx++) {
         if (!on[gy * cols + gx]) continue;
@@ -292,13 +215,9 @@ export function buildHeadline(h: HTMLElement) {
         }
         if (wi < 0) continue;
         const w = wb[wi];
-        const f = Math.max(0, Math.min(1, (cy - w.t) / Math.max(1, w.b - w.t)));
         let col: string;
         if (w.accent) {
-          const k = Math.max(
-            0,
-            Math.min(1, (cx - w.l) / Math.max(1, w.r - w.l)),
-          );
+          const k = Math.max(0, Math.min(1, (cx - w.l) / Math.max(1, w.r - w.l)));
           col =
             "rgb(" +
             Math.round(166 - 105 * k) +
@@ -308,106 +227,71 @@ export function buildHeadline(h: HTMLElement) {
             Math.round(77 + 124 * k) +
             ")";
         } else {
-          const v = Math.round(255 - 95 * Math.max(0, f - 0.25));
+          const f = Math.max(0, Math.min(1, (cy - w.t) / Math.max(1, w.b - w.t)));
+          const v = Math.round(250 - 85 * Math.max(0, f - 0.25));
           col = "rgb(" + v + "," + v + "," + v + ")";
         }
-        // Chunks are aligned to the word's bottom so rows land bottom-up.
-        const rowB = Math.floor((w.b - (gy * c + c)) / c);
-        const key =
-          wi + ":" + Math.floor(gx / KX) + ":" + Math.floor(rowB / KY);
-        let ch = chunks[key];
-        if (!ch)
-          ch = chunks[key] = {
-            w: wi,
-            gx0: gx,
-            gy0: gy,
-            gx1: gx,
-            gy1: gy,
-            bricks: [],
-            t: 0,
-          };
-        ch.gx0 = Math.min(ch.gx0, gx);
-        ch.gx1 = Math.max(ch.gx1, gx);
-        ch.gy0 = Math.min(ch.gy0, gy);
-        ch.gy1 = Math.max(ch.gy1, gy);
-        ch.bricks.push({
-          gx,
-          gy,
-          col,
-          stud: gy === 0 || !on[(gy - 1) * cols + gx],
-        });
-        w.bricks++;
+        const key = wi + ":" + gy + ":" + Math.floor(gx / KX);
+        let s = segs[key];
+        if (!s) s = segs[key] = { w: wi, gy, gx0: gx, gx1: gx, blocks: [], t: 0 };
+        s.gx0 = Math.min(s.gx0, gx);
+        s.gx1 = Math.max(s.gx1, gx);
+        s.blocks.push({ gx, col });
       }
-    const list: Chunk[] = [];
-    for (const k in chunks) {
-      const ch = chunks[k];
-      const w = wb[ch.w];
-      const L = lines[w.line];
-      const cx = ((ch.gx0 + ch.gx1 + 1) * c) / 2;
-      const rowFromBottom = Math.max(0, (w.b - (ch.gy1 + 1) * c) / c);
-      // Slightly ahead of the hammer, lower rows first, a little jitter.
-      ch.t = Math.max(
-        0,
-        L.start +
-          (cx - L.l) / speed -
-          150 +
-          rowFromBottom * 16 +
-          Math.random() * 35,
-      );
-      w.done = Math.max(w.done, ch.t + FALL);
-      list.push(ch);
-    }
-    for (const w of wb) if (!w.bricks) w.done = lines[w.line].end;
 
-    // 5) Draw every chunk once into an atlas (one image for all chunks),
-    //    encoded off the main thread. Chunks are plain elements showing
-    //    their cell of the atlas as background.
-    const studH = c * 0.22;
+    // 4) Timing: bottom layer first, a slight left → right lag per layer.
+    const ROW_MS = 46;
+    const SWEEP = 420; // lag across the full line width
+    const LAY = 260; // one segment settling into place
+    const list: Seg[] = [];
+    for (const k in segs) {
+      const s = segs[k];
+      const w = wb[s.w];
+      const L = lines[w.line];
+      const rowFromBottom = Math.max(0, (L.b - (s.gy + 1) * c) / c);
+      const cx = ((s.gx0 + s.gx1 + 1) * c) / 2;
+      const across = (cx - L.l) / Math.max(1, L.r - L.l);
+      s.t = L.start + rowFromBottom * ROW_MS + across * SWEEP;
+      w.done = Math.max(w.done, s.t + LAY);
+      list.push(s);
+    }
+    for (const w of wb) if (!w.done) w.done = lines[w.line].start + 300;
+
+    // 5) Draw every segment once into an atlas (one image for all of them),
+    //    encoded off the main thread.
     const ATLAS_W = 1024;
-    type Cell = {
-      ax: number;
-      ay: number;
-      x0: number;
-      y0: number;
-      cw: number;
-      chh: number;
-    };
+    type Cell = { ax: number; ay: number; x0: number; y0: number; cw: number };
     const cells: Cell[] = [];
     let ax = 0;
     let ay = 0;
-    let rowH = 0;
-    for (const ch of list) {
-      const cw = (ch.gx1 - ch.gx0 + 1) * c;
-      const chh = (ch.gy1 - ch.gy0 + 1) * c + studH;
+    for (const s of list) {
+      const cw = (s.gx1 - s.gx0 + 1) * c;
       if (ax + cw > ATLAS_W) {
         ax = 0;
-        ay += rowH + 2;
-        rowH = 0;
+        ay += c + 2;
       }
-      cells.push({ ax, ay, x0: ch.gx0 * c, y0: ch.gy0 * c - studH, cw, chh });
+      cells.push({ ax, ay, x0: s.gx0 * c, y0: s.gy * c, cw });
       ax += cw + 2;
-      rowH = Math.max(rowH, chh);
     }
-    const atlasH = Math.ceil(ay + rowH + 1);
+    const atlasH = Math.ceil(ay + c + 1);
     const atlas = document.createElement("canvas");
     atlas.width = Math.ceil(ATLAS_W * dpr);
     atlas.height = Math.ceil(atlasH * dpr);
     const g = atlas.getContext("2d");
     if (!g || !atlas.toBlob || !window.URL) return finish();
     g.scale(dpr, dpr);
-    list.forEach((ch, i) => {
+    list.forEach((s, i) => {
       const cell = cells[i];
-      for (const b of ch.bricks) {
+      for (const b of s.blocks) {
         const x = cell.ax + b.gx * c - cell.x0;
-        const y = cell.ay + b.gy * c - cell.y0;
+        const y = cell.ay;
+        // Flat block with a hairline seam and a faint top light.
+        g.globalAlpha = 0.92;
         g.fillStyle = b.col;
         g.fillRect(x + 0.5, y + 0.5, c - 1, c - 1);
-        if (b.stud && c >= 6)
-          g.fillRect(x + c * 0.28, y - studH + 0.5, c * 0.44, studH);
-        g.fillStyle = "rgba(255,255,255,0.45)";
+        g.globalAlpha = 1;
+        g.fillStyle = "rgba(255,255,255,0.28)";
         g.fillRect(x + 0.5, y + 0.5, c - 1, 1);
-        g.fillStyle = "rgba(0,0,0,0.32)";
-        g.fillRect(x + 0.5, y + c - 1.5, c - 1, 1);
       }
     });
     atlas.toBlob((blob) => {
@@ -418,13 +302,12 @@ export function buildHeadline(h: HTMLElement) {
     function run(url: string) {
       const anims: Animation[] = [];
       const frag = document.createDocumentFragment();
-      const drop = fs * 0.6;
       const bg = 'url("' + url + '") no-repeat';
       const bgSize = ATLAS_W + "px " + atlasH + "px";
+      const lift = (-c * 1.4).toFixed(1);
 
-      // Brick chunks, animated on the compositor.
-      list.forEach((ch, i) => {
-        const w = wb[ch.w];
+      list.forEach((s, i) => {
+        const w = wb[s.w];
         const cell = cells[i];
         const el = document.createElement("span");
         el.className = "hero-brick";
@@ -436,7 +319,7 @@ export function buildHeadline(h: HTMLElement) {
           "px;width:" +
           cell.cw +
           "px;height:" +
-          cell.chh.toFixed(1) +
+          c +
           "px;background:" +
           bg +
           ";background-size:" +
@@ -447,225 +330,51 @@ export function buildHeadline(h: HTMLElement) {
           -cell.ay +
           "px";
         frag.appendChild(el);
-        const fadeAt = w.done + 60;
-        const dur = fadeAt + 240 - ch.t;
+        // Lay the segment, hold until the word's crisp text is in, fade out.
+        const fadeAt = w.done + 40;
+        const dur = fadeAt + 280 - s.t;
         const o = (ms: number) => Math.min(1, Math.max(0, ms / dur));
-        const kf: Keyframe[] = [
-          {
-            offset: 0,
-            transform: "translate3d(0," + -drop + "px,0)",
-            opacity: 0,
-            easing: "cubic-bezier(.55,0,.95,.6)",
-          },
-          { offset: o(FALL * 0.35), opacity: 1 },
-          {
-            offset: o(FALL),
-            transform: "translate3d(0,0,0)",
-            easing: "ease-out",
-          },
-        ];
-        if (fadeAt - ch.t > FALL + 130) {
-          kf.push({
-            offset: o(FALL + 60),
-            transform: "translate3d(0," + (-c * 0.35).toFixed(1) + "px,0)",
-            easing: "ease-in",
-          });
-          kf.push({ offset: o(FALL + 120), transform: "translate3d(0,0,0)" });
-        }
-        kf.push({ offset: o(fadeAt - ch.t), opacity: 1 });
-        kf.push({ offset: 1, opacity: 0, transform: "translate3d(0,0,0)" });
-        kf.sort((a, b) => (a.offset as number) - (b.offset as number));
         anims.push(
-          el.animate(kf, { duration: dur, delay: ch.t, fill: "none" }),
+          el.animate(
+            [
+              {
+                offset: 0,
+                transform: "translate3d(0," + lift + "px,0)",
+                opacity: 0,
+                easing: "cubic-bezier(.16,1,.3,1)",
+              },
+              { offset: o(LAY), transform: "translate3d(0,0,0)", opacity: 1 },
+              { offset: o(fadeAt - s.t), opacity: 1 },
+              { offset: 1, transform: "translate3d(0,0,0)", opacity: 0 },
+            ],
+            { duration: dur, delay: s.t, fill: "none" },
+          ),
         );
       });
 
-      // 6) Builder path (sampled), limbs and sparks.
-      const feet = (L: Line) => L.t + FEET_EM * fs;
-      const xAt = (front: number) => front - REACH * u;
-      const last = lines[lines.length - 1];
-      const rest0 = restPoint();
-      const rest = { x: rest0.x + pad, y: rest0.y + pad };
-      const posAt = (tt: number) => {
-        if (tt < DROP) {
-          const p = tt / DROP;
-          return {
-            x: xAt(lines[0].l),
-            y: feet(lines[0]) - fs * 2.6 * (1 - p * p),
-          };
-        }
-        if (tt < buildEnd) {
-          let i = 0;
-          while (i < lines.length - 1 && tt >= lines[i + 1].start) i++;
-          const L = lines[i];
-          if (tt <= L.end)
-            return {
-              x: xAt(L.l + (tt - L.start) * speed),
-              y: feet(L),
-              line: i,
-            };
-          const N = lines[i + 1];
-          const p = (tt - L.end) / HOP;
-          const x1 = xAt(L.r);
-          const x2 = xAt(N.l);
-          return {
-            x: x1 + (x2 - x1) * p,
-            y: feet(L) + (feet(N) - feet(L)) * p - fs * 0.8 * 4 * p * (1 - p),
-          };
-        }
-        if (tt < workEnd) return { x: xAt(last.r), y: feet(last) };
-        const p = Math.min(1, (tt - workEnd) / 420);
-        const e = 1 - Math.pow(1 - p, 2);
-        const x1 = xAt(last.r);
-        return {
-          x: x1 + (rest.x - x1) * e,
-          y:
-            feet(last) + (rest.y - feet(last)) * e - fs * 0.9 * 4 * e * (1 - e),
-        };
-      };
-      const path: Keyframe[] = [];
-      for (let tt = 0; ; tt += 16) {
-        const q = posAt(Math.min(tt, pathEnd));
-        path.push({
-          offset: Math.min(1, tt / pathEnd),
-          transform: tf(q.x - pad, q.y - pad),
-        });
-        if (tt >= pathEnd) break;
-      }
-      place(rest.x - pad, rest.y - pad);
-      actor!.style.opacity = "1";
-      anims.push(actor!.animate(path, { duration: pathEnd, easing: "linear" }));
-
-      // Hammer: raised during the drop, strikes until work ends, then idle pose.
-      const cycles = Math.max(1, Math.floor((workEnd - DROP) / HAMMER));
-      const hammerEnd = DROP + cycles * HAMMER;
-      const armKf: Keyframe[] = [{ offset: 0, transform: rot(RAISED) }];
-      for (let n = 0; n < cycles; n++) {
-        const t0 = DROP + n * HAMMER;
-        armKf.push({
-          offset: t0 / pathEnd,
-          transform: rot(RAISED),
-          easing: "cubic-bezier(.7,0,1,.55)",
-        });
-        armKf.push({
-          offset: (t0 + HAMMER * 0.42) / pathEnd,
-          transform: rot(STRIKE),
-          easing: "cubic-bezier(.2,.7,.3,1)",
-        });
-      }
-      armKf.push({
-        offset: hammerEnd / pathEnd,
-        transform: rot(RAISED),
-        easing: "ease-out",
-      });
-      armKf.push({
-        offset: Math.min(1, (hammerEnd + 240) / pathEnd),
-        transform: rot(IDLE),
-      });
-      if ((armKf[armKf.length - 1].offset as number) < 1)
-        armKf.push({ offset: 1, transform: rot(IDLE) });
-      if (arm) anims.push(arm.animate(armKf, { duration: pathEnd }));
-
-      const swing = (el: SVGSVGElement | null, deg: number) => {
-        if (!el) return;
-        const kf: Keyframe[] = [{ offset: 0, transform: "rotate(0deg)" }];
-        let s = 1;
-        for (let tt = DROP; tt < hammerEnd; tt += HAMMER) {
-          kf.push({
-            offset: tt / pathEnd,
-            transform: "rotate(" + deg * s + "deg)",
-            easing: "ease-in-out",
-          });
-          s = -s;
-        }
-        kf.push({ offset: hammerEnd / pathEnd, transform: "rotate(0deg)" });
-        kf.push({ offset: 1, transform: "rotate(0deg)" });
-        anims.push(el.animate(kf, { duration: pathEnd }));
-      };
-      swing(legL, 22);
-      swing(legR, -22);
-      swing(armL, -16);
-
-      // Sparks on every strike while walking a line.
-      for (let n = 0; n < cycles; n++) {
-        const ts = DROP + n * HAMMER + HAMMER * 0.42;
-        const li = lines.findIndex((L) => ts >= L.start && ts <= L.end);
-        if (li < 0) continue;
-        const L = lines[li];
-        const front = L.l + (ts - L.start) * speed;
-        const fy = feet(L);
-        let acc = false;
-        for (const w of wb)
-          if (w.accent && w.line === li && front >= w.l && front <= w.r)
-            acc = true;
-        const palette = acc
-          ? ["#a6ff4d", "#d6ff9e", "#3df2c9"]
-          : ["#ffffff", "#d6ff9e", "#a6ff4d", "#ffc83d"];
-        for (let i = 0; i < 7; i++) {
-          const ang = -Math.PI * (0.1 + Math.random() * 0.8);
-          const sp = fs * (0.006 + Math.random() * 0.01);
-          const vx = Math.cos(ang) * sp;
-          const vy = Math.sin(ang) * sp;
-          const a = 0.0001 * fs;
-          const life = 380 + Math.random() * 240;
-          const s = 2 + Math.random() * 3.5;
-          const el = document.createElement("span");
-          el.className = "hero-spark";
-          el.style.width = el.style.height = s.toFixed(1) + "px";
-          el.style.left = (front - pad - s / 2).toFixed(1) + "px";
-          el.style.top = (fy - pad - s / 2).toFixed(1) + "px";
-          el.style.background = palette[i % palette.length];
-          const kf: Keyframe[] = [];
-          for (let k = 0; k <= 5; k++) {
-            const tk = (life * k) / 5;
-            kf.push({
-              offset: k / 5,
-              transform:
-                "translate3d(" +
-                (vx * tk).toFixed(1) +
-                "px," +
-                (vy * tk + 0.5 * a * tk * tk).toFixed(1) +
-                "px,0)",
-              opacity: 1 - k / 5,
-            });
-          }
-          frag.appendChild(el);
-          anims.push(el.animate(kf, { duration: life, delay: ts }));
-        }
-      }
-
-      // 7) Crisp text per word once its bricks have landed.
-      let end = pathEnd;
+      // 6) Crisp text per word once its top layer is down.
+      let end = 0;
+      let last = 0;
       for (const w of wb) {
         const fill = w.el.querySelector(".hw-fill") as HTMLElement | null;
-        const at = w.done + 60;
-        end = Math.max(end, at + 260);
+        const at = w.done + 40;
+        last = Math.max(last, at);
+        end = Math.max(end, at + 320);
         if (fill)
           anims.push(
             fill.animate([{ opacity: 0 }, { opacity: 1 }], {
-              duration: 220,
+              duration: 300,
               delay: at,
               easing: "ease-out",
               fill: "forwards",
             }),
           );
-        anims.push(
-          w.el.animate(
-            [
-              { transform: "scale(1,1)" },
-              { transform: "scale(1.035,0.94)", offset: 0.35 },
-              { transform: "scale(1,1)" },
-            ],
-            {
-              duration: 260,
-              delay: at,
-              easing: "ease-out",
-            },
-          ),
-        );
       }
 
       layer!.appendChild(frag);
+
+      // 7) The chart starts as the last word settles.
+      setTimeout(release, Math.max(0, last - 120));
 
       // 8) Clean up once everything has played (visuals are already final).
       setTimeout(() => {
@@ -673,10 +382,6 @@ export function buildHeadline(h: HTMLElement) {
         for (const a of anims) a.cancel();
         layer!.textContent = "";
         URL.revokeObjectURL(url);
-        const r = restPoint();
-        place(r.x, r.y);
-        idle();
-        settled = true;
       }, end + 120);
     }
   }

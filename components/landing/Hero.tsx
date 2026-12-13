@@ -1,4 +1,3 @@
-import { BrickIcon } from "@/components/blocks/iso";
 import { ButtonLink } from "@/components/ui/Button";
 import { HeroHeadline } from "./HeroHeadline";
 import { HeroMedia } from "./HeroMedia";
@@ -6,21 +5,11 @@ import { HeroScene } from "./HeroScene";
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden pt-28 pb-20 sm:pt-32 sm:pb-28">
+    <section className="relative overflow-hidden pt-24 pb-20 sm:pt-40 sm:pb-28">
       <HeroScene />
 
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex flex-col items-center text-center">
-          <p
-            className="rise-in flex items-center gap-2.5 font-mono text-[11.5px] tracking-[0.16em] text-muted uppercase"
-            style={{ "--d": "0s" } as React.CSSProperties}
-          >
-            <BrickIcon className="text-accent" />
-            Für Roblox-Entwickler
-            <span aria-hidden className="h-3 w-px bg-line-strong" />
-            <span className="text-subtle">ab 18</span>
-          </p>
-
           <HeroHeadline />
 
           <div className="rise-in mt-6 max-w-[38rem]" style={{ "--d": "0.3s" } as React.CSSProperties}>
