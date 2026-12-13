@@ -26,7 +26,7 @@ export function HeroHeadline() {
           {line.map(({ w, accent }) => (
             <span key={w} data-accent={accent || undefined} suppressHydrationWarning className="hw relative inline-block pb-[0.08em]">
               <span className="hw-base">{w}</span>
-              <span aria-hidden className={cn("hw-fill absolute top-0 left-0", accent ? "text-accent-gradient" : "text-gradient")}>
+              <span aria-hidden className={cn("hw-fill absolute top-0 left-0", accent ? "text-accent" : "text-fg")}>
                 {w}
               </span>
             </span>

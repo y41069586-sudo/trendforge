@@ -145,7 +145,7 @@ export function MechanicLab({ items, takenAt }: { items: LabMechanic[]; takenAt:
   const href = `/dashboard/generate?mechanic=${encodeURIComponent(mech.id)}&theme=${encodeURIComponent(theme.label)}`;
 
   return (
-    <div ref={rootRef} className="overflow-hidden rounded-[12px] border border-line-strong bg-[#08090b] shadow-[0_50px_140px_-40px_rgb(0_0_0/0.9)]">
+    <div ref={rootRef} className="overflow-hidden rounded-[12px] border border-line-strong bg-[#0d0f12] shadow-[0_50px_140px_-40px_rgb(0_0_0/0.9)]">
       <div className="grid lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
         {/* Controls */}
         <div className="flex flex-col gap-8 border-b border-line p-5 sm:p-7 lg:border-r lg:border-b-0">
@@ -264,7 +264,7 @@ export function MechanicLab({ items, takenAt }: { items: LabMechanic[]; takenAt:
                 <BlockScene theme={theme.id} />
               </m.div>
             </AnimatePresence>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#08090b] to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0d0f12] to-transparent" />
 
             {/* Pipeline overlay while the blueprint is being made */}
             <AnimatePresence>
@@ -277,7 +277,7 @@ export function MechanicLab({ items, takenAt }: { items: LabMechanic[]; takenAt:
                   transition={{ duration: 0.35, ease: EASE }}
                   className="absolute inset-0 grid place-items-center p-5"
                 >
-                  <div className="w-full max-w-[340px] rounded-[10px] border border-line-strong bg-[#0a0c0f]/95 p-5 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9),inset_0_-3px_0_rgb(0_0_0/0.4)]">
+                  <div className="w-full max-w-[340px] rounded-[10px] border border-line-strong bg-[#0f1215]/95 p-5 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9),inset_0_-3px_0_rgb(0_0_0/0.4)]">
                     <p className="mb-4 flex items-center justify-between font-mono text-[10.5px] tracking-[0.12em] text-subtle uppercase">
                       <span>Pipeline</span>
                       <span>Demo · beschleunigt</span>
@@ -291,7 +291,7 @@ export function MechanicLab({ items, takenAt }: { items: LabMechanic[]; takenAt:
 
           <m.div initial={false} animate={{ opacity: ready ? 1 : 0.3 }} transition={{ duration: 0.4 }} className="grid gap-px bg-line sm:grid-cols-2">
             {/* Core loop + monetisation from the real analysis */}
-            <div className="flex flex-col gap-5 bg-[#08090b] p-5 sm:p-6">
+            <div className="flex flex-col gap-5 bg-[#0d0f12] p-5 sm:p-6">
               <div>
                 <p className="mb-3 font-mono text-[11px] tracking-[0.14em] text-subtle uppercase">Core Loop · von Claude analysiert</p>
                 <ol key={mech.id + String(ready)} className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
@@ -321,7 +321,7 @@ export function MechanicLab({ items, takenAt }: { items: LabMechanic[]; takenAt:
             </div>
 
             {/* What gets generated */}
-            <div className="bg-[#08090b] p-5 sm:p-6">
+            <div className="bg-[#0d0f12] p-5 sm:p-6">
               <p className="mb-3 font-mono text-[11px] tracking-[0.14em] text-subtle uppercase">Wird generiert</p>
               <ul className="flex flex-col gap-1.5 font-mono text-[12px]">
                 {tree.map(([svc, path, kind], i) => (

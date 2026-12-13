@@ -54,7 +54,7 @@ export function Sparkline({
   height = 36,
   tone = "accent",
   endDot = true,
-  surface = "#0b0d10",
+  surface = "#101317",
   className,
   id,
 }: {

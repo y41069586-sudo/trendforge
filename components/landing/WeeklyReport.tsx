@@ -44,7 +44,7 @@ export function WeeklyReport({ games, week }: { games: ReportGame[]; week: strin
   const d7 = change7(g.values);
 
   return (
-    <div className="overflow-hidden rounded-[12px] border border-line-strong bg-[#08090b] shadow-[0_60px_160px_-40px_rgb(0_0_0/0.95)]">
+    <div className="overflow-hidden rounded-[12px] border border-line-strong bg-[#0d0f12] shadow-[0_60px_160px_-40px_rgb(0_0_0/0.95)]">
       {/* Report header */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-4 sm:px-6">
         <p className="text-[14px] font-medium text-fg">Wochenreport</p>
@@ -75,7 +75,7 @@ export function WeeklyReport({ games, week }: { games: ReportGame[]; week: strin
               </span>
               <span className="flex items-end justify-between gap-3">
                 <span className="truncate text-[12px] text-muted">{x.tag}</span>
-                <Sparkline id={`wr-${x.id}`} values={x.values} width={84} height={26} tone={TONE[x.action]} surface="#0c0d0f" />
+                <Sparkline id={`wr-${x.id}`} values={x.values} width={84} height={26} tone={TONE[x.action]} surface="#111316" />
               </span>
             </button>
           );

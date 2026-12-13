@@ -46,7 +46,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className="glass rounded-[10px] bg-[#0a0c0f]/85 p-7 shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)] backdrop-blur-xl"
+      className="glass rounded-[10px] bg-[#0f1215]/85 p-7 shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)] backdrop-blur-xl"
     >
       <h1 className="text-2xl font-semibold tracking-[-0.035em] text-fg">{isSignup ? "Konto erstellen" : "Willkommen zurück"}</h1>
       <p className="mt-1.5 text-sm text-muted">{isSignup ? "Starte mit deinem ersten Trend." : "Melde dich bei Trendforge an."}</p>

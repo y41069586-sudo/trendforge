@@ -17,7 +17,7 @@ export function StatTile({
   trendTone = "accent",
   id,
   className,
-  surface = "#0b0d10",
+  surface = "#101317",
 }: {
   label: string;
   value: number;

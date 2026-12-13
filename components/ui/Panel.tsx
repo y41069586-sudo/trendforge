@@ -17,7 +17,7 @@ export function Panel({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[10px] border border-line-strong bg-[#0a0c0f] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.04)]",
+        "relative overflow-hidden rounded-[10px] border border-line-strong bg-[#0f1215] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.04)]",
         className,
       )}
     >

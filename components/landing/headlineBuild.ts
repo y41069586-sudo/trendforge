@@ -29,6 +29,8 @@ export function buildHeadline(h: HTMLElement) {
   if (!h || h.dataset.build) return;
   h.dataset.build = "1";
 
+  const INK = "#eceef1"; // --color-fg
+  const ACCENT = "#a6ff4d"; // --color-accent
   const words = Array.prototype.slice.call(
     h.querySelectorAll(".hw"),
   ) as HTMLElement[];
@@ -217,28 +219,8 @@ export function buildHeadline(h: HTMLElement) {
         }
         if (wi < 0) continue;
         const w = wb[wi];
-        let col: string;
-        if (w.accent) {
-          const k = Math.max(
-            0,
-            Math.min(1, (cx - w.l) / Math.max(1, w.r - w.l)),
-          );
-          col =
-            "rgb(" +
-            Math.round(166 - 105 * k) +
-            "," +
-            Math.round(255 - 13 * k) +
-            "," +
-            Math.round(77 + 124 * k) +
-            ")";
-        } else {
-          const f = Math.max(
-            0,
-            Math.min(1, (cy - w.t) / Math.max(1, w.b - w.t)),
-          );
-          const v = Math.round(250 - 85 * Math.max(0, f - 0.25));
-          col = "rgb(" + v + "," + v + "," + v + ")";
-        }
+        // Solid colours, matching the finished text (no gradients).
+        const col = w.accent ? ACCENT : INK;
         const key = wi + ":" + gy + ":" + Math.floor(gx / KX);
         let s = segs[key];
         if (!s)

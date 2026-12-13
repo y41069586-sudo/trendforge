@@ -5,8 +5,8 @@
  * Accent: "Forge Lime" with a mint secondary for gradients.
  */
 @theme {
-  --color-bg: #060708;
-  --color-bg-raised: #0b0d10;
+  --color-bg: #0a0b0d;
+  --color-bg-raised: #101317;
   --color-fg: #eceef1;
   --color-muted: #8b9099;
   --color-subtle: #787e88;
@@ -454,7 +454,7 @@ html.lenis body {
 .hero-trend__dot {
   background: #e9ffcc;
   box-shadow:
-    0 0 0 3px rgb(6 7 8),
+    0 0 0 3px rgb(10 11 13),
     0 0 18px 6px rgb(166 255 77 / 0.55);
 }
 .hero-trend__ping {
@@ -526,15 +526,15 @@ html.lenis body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 36% 15% at 50% calc(var(--horizon) - 150px), rgb(6 7 8 / 0.82), transparent 100%),
-    radial-gradient(ellipse 42% 14% at 50% calc(var(--horizon) - 345px), rgb(6 7 8 / 0.55), transparent 100%);
+    radial-gradient(ellipse 36% 15% at 50% calc(var(--horizon) - 150px), rgb(10 11 13 / 0.82), transparent 100%),
+    radial-gradient(ellipse 42% 14% at 50% calc(var(--horizon) - 345px), rgb(10 11 13 / 0.55), transparent 100%);
 }
 .hero-vignette {
   position: absolute;
   inset: 0;
   background:
     linear-gradient(to bottom, transparent 70%, var(--color-bg) 100%),
-    radial-gradient(ellipse 75% 85% at 50% 40%, transparent 55%, rgb(6 7 8 / 0.9) 100%);
+    radial-gradient(ellipse 75% 85% at 50% 40%, transparent 55%, rgb(10 11 13 / 0.9) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

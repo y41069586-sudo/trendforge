@@ -73,7 +73,7 @@ export function Waitlist() {
             </ul>
           </div>
 
-        <div className="rounded-[10px] border border-line-strong bg-[#0b0d10]/80 p-6 text-left shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:p-7">
+        <div className="rounded-[10px] border border-line-strong bg-[#101317]/80 p-6 text-left shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:p-7">
           <AnimatePresence mode="wait" initial={false}>
             {state === "done" ? (
               <m.div

@@ -54,7 +54,7 @@ export function Sidebar({
   return (
     <>
       {/* Desktop */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-[#08090b]/80 px-3 py-5 backdrop-blur-xl lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-[#0d0f12]/80 px-3 py-5 backdrop-blur-xl lg:flex">
         <Logo href="/" className="px-3" />
         <p className="mt-9 mb-2 px-3 text-[11px] font-medium tracking-[0.14em] text-subtle uppercase">Workspace</p>
         <nav className="flex flex-col gap-1">

@@ -58,7 +58,7 @@ export function BillingView({
 
   return (
     <div className="flex flex-col gap-10">
-      <div className="relative overflow-hidden rounded-[10px] border border-line-strong bg-[#0a0c0f]">
+      <div className="relative overflow-hidden rounded-[10px] border border-line-strong bg-[#0f1215]">
         <div aria-hidden className="pointer-events-none absolute -top-32 -left-24 h-72 w-96 rounded-full bg-accent/[0.07] blur-[90px]" />
         <div className="relative grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-5 p-6 sm:p-7">
