@@ -1,0 +1,105 @@
+/**
+ * GameSpec: the one document every agent works on. The designer fills
+ * `meta` and `design`, the architect picks `systems` and their config,
+ * the programmer adds `custom` modules, and the build turns the result
+ * into a Roblox place. Genre-agnostic on purpose: a horror game with
+ * cutscenes and a tycoon differ only in which systems they use.
+ */
+import { z } from "zod";
+
+/** Library systems are addressed as `<category>/<name>`, e.g. `horror/jumpscare`. */
+export const SystemId = z
+  .string()
+  .regex(/^[a-z]+\/[a-z0-9-]+$/, "Format: kategorie/name (klein, Bindestriche)");
+
+/** Luau identifier for generated modules. */
+const Identifier = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, "Luau-Bezeichner");
+
+export const SystemUse = z.object({
+  id: SystemId,
+  config: z.record(z.string(), z.unknown()).default({}),
+});
+
+const Robux = z.number().int().min(1).max(100_000);
+
+export const GamePass = z.object({
+  key: Identifier,
+  name: z.string().min(1).max(50),
+  description: z.string().max(1000),
+  priceRobux: Robux,
+  /** What owning the pass does, in words a system understands (e.g. `cash_multiplier:2`). */
+  grants: z.string().min(1),
+});
+
+export const DevProduct = z.object({
+  key: Identifier,
+  name: z.string().min(1).max(50),
+  description: z.string().max(1000),
+  priceRobux: Robux,
+  /** What one purchase does (e.g. `cash:5000`, `revive`). */
+  grants: z.string().min(1),
+});
+
+export const CustomModule = z.object({
+  name: Identifier,
+  side: z.enum(["server", "client", "shared"]),
+  /** One sentence: why the library could not do this. Reviewed before promotion. */
+  purpose: z.string().min(1),
+  source: z.string().min(1),
+});
+
+export const GameSpec = z.object({
+  version: z.literal(1),
+  meta: z.object({
+    title: z.string().min(1).max(50),
+    pitch: z.string().min(1).max(300),
+    genres: z.array(z.string().min(1)).min(1),
+    theme: z.string().min(1),
+    source: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("prompt"), prompt: z.string().min(1) }),
+      z.object({
+        kind: z.literal("trend"),
+        universeId: z.number().int().positive(),
+        mechanic: z.string().min(1),
+      }),
+    ]),
+  }),
+  design: z.object({
+    coreLoop: z.string().min(1),
+    progression: z.array(z.string().min(1)).default([]),
+    storyBeats: z.array(z.string().min(1)).default([]),
+    sessionMinutes: z.number().positive().max(240),
+  }),
+  systems: z.array(SystemUse).min(1),
+  monetization: z
+    .object({
+      gamePasses: z.array(GamePass).default([]),
+      products: z.array(DevProduct).default([]),
+    })
+    .default({ gamePasses: [], products: [] }),
+  custom: z.array(CustomModule).default([]),
+});
+
+export type GameSpec = z.infer<typeof GameSpec>;
+export type SystemUse = z.infer<typeof SystemUse>;
+
+export function parseSpec(input: unknown): GameSpec {
+  const result = GameSpec.safeParse(input);
+  if (!result.success) {
+    throw new SpecError(z.prettifyError(result.error));
+  }
+  const keys = [
+    ...result.data.monetization.gamePasses.map((p) => p.key),
+    ...result.data.monetization.products.map((p) => p.key),
+  ];
+  const dupe = keys.find((k, i) => keys.indexOf(k) !== i);
+  if (dupe) throw new SpecError(`Monetarisierungs-Key doppelt: ${dupe}`);
+  const names = result.data.custom.map((c) => c.name);
+  const dupeName = names.find((n, i) => names.indexOf(n) !== i);
+  if (dupeName) throw new SpecError(`Custom-Modul doppelt: ${dupeName}`);
+  return result.data;
+}
+
+export class SpecError extends Error {
+  override name = "SpecError";
+}

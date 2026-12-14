@@ -1,0 +1,19 @@
+{
+  "name": "trendforge-engine",
+  "version": "0.1.0",
+  "description": "Trendforge Engine: Prompt → Spiel-Spec → Roblox-Place (Phase 5)",
+  "scripts": {
+    "build-game": "node src/cli.ts build",
+    "check": "tsc --noEmit -p .",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}

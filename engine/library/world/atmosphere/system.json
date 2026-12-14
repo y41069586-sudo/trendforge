@@ -1,0 +1,33 @@
+{
+  "id": "world/atmosphere",
+  "title": "Atmosphäre und Licht",
+  "summary": "Setzt Tageszeit, Licht, Nebel, Farbstimmung und Himmel der ganzen Welt über ein Preset. Für jedes Spiel sinnvoll; für Horror mit preset=horror (dunkel, dichter Nebel, entsättigt). Andere Systeme können die Stimmung zur Laufzeit wechseln (z. B. Cutscene oder Kapitel) über ctx.systems[\"world/atmosphere\"]:Apply(presetName).",
+  "genres": ["any"],
+  "config": {
+    "preset": {
+      "type": "enum",
+      "values": ["day", "dusk", "night", "horror", "space", "underwater"],
+      "default": "day",
+      "description": "Grundstimmung der Welt"
+    },
+    "brightness": {
+      "type": "number",
+      "min": 0.2,
+      "max": 2,
+      "default": 1,
+      "description": "Faktor auf die Helligkeit des Presets"
+    },
+    "fog": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "description": "Nebeldichte: 0 klar, 1 sehr dicht (Faktor auf das Preset)"
+    },
+    "tint": {
+      "type": "color",
+      "default": "#ffffff",
+      "description": "Farbstich der ganzen Szene (weiß = keiner)"
+    }
+  }
+}

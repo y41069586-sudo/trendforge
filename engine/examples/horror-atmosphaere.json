@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Verlassene Station",
+    "pitch": "Testspiel der Engine: dunkle Horror-Stimmung, noch ohne Gegner und Story.",
+    "genres": ["horror"],
+    "theme": "verlassene Raumstation",
+    "source": { "kind": "prompt", "prompt": "Horror auf einer verlassenen Raumstation" }
+  },
+  "design": {
+    "coreLoop": "Erkunden, Hinweise finden, überleben",
+    "sessionMinutes": 15
+  },
+  "systems": [
+    { "id": "world/atmosphere", "config": { "preset": "horror", "fog": 0.7, "tint": "#c8d4ff" } }
+  ]
+}

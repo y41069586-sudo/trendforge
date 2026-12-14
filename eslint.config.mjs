@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Remotion project has its own package + tsconfig
     "video/**",
+    "engine/**",
   ]),
 ]);
 

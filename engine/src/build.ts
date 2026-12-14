@@ -1,0 +1,131 @@
+/**
+ * GameSpec → Rojo project → Roblox place file.
+ *
+ *   out/<slug>/
+ *     default.project.json
+ *     src/shared/   → ReplicatedStorage.Trendforge   (Boot, Config, Systems/<cat>/<name>)
+ *     src/server/   → ServerScriptService.Trendforge (Boot script, Systems/…)
+ *     src/client/   → StarterPlayerScripts.Trendforge (Boot script, Systems/…)
+ *     game.rbxlx    the place, built by `rojo build`
+ *
+ * Custom modules from the spec become systems `custom/<name>` and load
+ * after the library systems.
+ */
+import { execFileSync } from "node:child_process";
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { loadLibrary, resolveConfig, resolveOrder, type LibrarySystem } from "./library.ts";
+import type { GameSpec } from "./spec.ts";
+
+const RUNTIME_DIR = new URL("../runtime/", import.meta.url).pathname;
+
+export type BuildResult = {
+  projectDir: string;
+  placeFile: string;
+  order: string[];
+};
+
+export function slugify(title: string): string {
+  const slug = title
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return slug || "spiel";
+}
+
+/** Writes the Rojo project for a spec. Pure file output, no external tools. */
+export function writeProject(spec: GameSpec, projectDir: string, library = loadLibrary()): BuildResult {
+  const order = resolveOrder(
+    spec.systems.map((s) => s.id),
+    library,
+  );
+
+  const requested = new Map(spec.systems.map((s) => [s.id, s.config]));
+  const configs: Record<string, Record<string, unknown>> = {};
+  for (const id of order) {
+    const system = library.get(id) as LibrarySystem;
+    configs[id] = resolveConfig(system.config, requested.get(id) ?? {}, id);
+  }
+
+  rmSync(projectDir, { recursive: true, force: true });
+  const src = join(projectDir, "src");
+  for (const side of ["shared", "server", "client"]) mkdirSync(join(src, side, "Systems"), { recursive: true });
+
+  copyFileSync(join(RUNTIME_DIR, "Boot.luau"), join(src, "shared", "Boot.luau"));
+  copyFileSync(join(RUNTIME_DIR, "Boot.server.luau"), join(src, "server", "Boot.server.luau"));
+  copyFileSync(join(RUNTIME_DIR, "Boot.client.luau"), join(src, "client", "Boot.client.luau"));
+
+  for (const id of order) {
+    const system = library.get(id) as LibrarySystem;
+    const [category, name] = id.split("/");
+    for (const side of ["shared", "server", "client"] as const) {
+      if (!system.sides[side]) continue;
+      const dir = join(src, side, "Systems", category);
+      mkdirSync(dir, { recursive: true });
+      copyFileSync(join(system.dir, `${side}.luau`), join(dir, `${name}.luau`));
+    }
+  }
+
+  const fullOrder = [...order];
+  for (const custom of spec.custom) {
+    const id = `custom/${custom.name}`;
+    const dir = join(src, custom.side, "Systems", "custom");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${custom.name}.luau`), custom.source);
+    fullOrder.push(id);
+  }
+
+  const config = {
+    meta: {
+      title: spec.meta.title,
+      pitch: spec.meta.pitch,
+      genres: spec.meta.genres,
+      theme: spec.meta.theme,
+    },
+    monetization: spec.monetization,
+    order: fullOrder,
+    systems: configs,
+  };
+  writeFileSync(join(src, "shared", "Config.json"), JSON.stringify(config, null, 2));
+
+  const project = {
+    name: slugify(spec.meta.title),
+    tree: {
+      $className: "DataModel",
+      ReplicatedStorage: { Trendforge: { $path: "src/shared" } },
+      ServerScriptService: { Trendforge: { $path: "src/server" } },
+      StarterPlayer: { StarterPlayerScripts: { Trendforge: { $path: "src/client" } } },
+      Workspace: {
+        Baseplate: {
+          $className: "Part",
+          $properties: {
+            Anchored: true,
+            Locked: true,
+            Size: [512, 16, 512],
+            Position: [0, -8, 0],
+            Material: "Concrete",
+            Color: [0.35, 0.36, 0.38],
+          },
+        },
+        SpawnLocation: {
+          $className: "SpawnLocation",
+          $properties: { Anchored: true, Size: [8, 1, 8], Position: [0, 0.5, 0], Duration: 0 },
+        },
+      },
+    },
+  };
+  writeFileSync(join(projectDir, "default.project.json"), JSON.stringify(project, null, 2));
+
+  return { projectDir, placeFile: join(projectDir, "game.rbxlx"), order: fullOrder };
+}
+
+/** Builds the place file with Rojo. Throws with Rojo's output on failure. */
+export function rojoBuild(result: BuildResult): void {
+  execFileSync("rojo", ["build", "default.project.json", "-o", "game.rbxlx"], {
+    cwd: result.projectDir,
+    stdio: "pipe",
+  });
+}
