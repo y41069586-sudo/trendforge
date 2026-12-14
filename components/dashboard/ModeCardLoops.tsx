@@ -27,7 +27,7 @@ const SHOWN = 3;
 export function TrendCarousel({ items }: { items: CarouselTrend[] }) {
   const still = usePrefersReducedMotion();
   const box = useRef<HTMLDivElement>(null);
-  const inView = useInView(box, { amount: 0.4 });
+  const inView = useInView(box);
   const [i, setI] = useState(0);
   const [smooth, setSmooth] = useState(true);
   const rows = [...items, ...items.slice(0, SHOWN)];
@@ -37,7 +37,7 @@ export function TrendCarousel({ items }: { items: CarouselTrend[] }) {
     const t = setInterval(() => {
       setSmooth(true);
       setI((v) => v + 1);
-    }, 1400);
+    }, 1500);
     return () => clearInterval(t);
   }, [still, inView, items.length]);
 
@@ -56,7 +56,7 @@ export function TrendCarousel({ items }: { items: CarouselTrend[] }) {
     >
       <ul
         onTransitionEnd={onEnd}
-        className={cn("flex flex-col will-change-transform", smooth ? "transition-transform duration-500 ease-[var(--ease-out-expo)]" : "transition-none")}
+        className={cn("flex flex-col will-change-transform", smooth ? "transition-transform duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)]" : "transition-none")}
         style={{ gap: GAP, transform: `translate3d(0, ${-i * STEP}px, 0)` }}
       >
         {rows.map((r, k) => {
@@ -66,14 +66,14 @@ export function TrendCarousel({ items }: { items: CarouselTrend[] }) {
               key={`${r.id}-${k}`}
               className={cn(
                 "tile-dark relative flex shrink-0 items-center gap-3 p-2 pr-3.5",
-                smooth ? "transition-[opacity,transform] duration-500 ease-[var(--ease-out-expo)]" : "transition-none",
+                smooth ? "transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)]" : "transition-none",
               )}
               style={{ height: ROW, opacity: focus ? 1 : 0.45, transform: focus ? "scale(1)" : "scale(0.95)" }}
             >
               {/* Lime frame on the row in focus (fades, no border animation) */}
               <span
                 aria-hidden
-                className={cn("pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-accent/70", smooth ? "transition-opacity duration-500" : "transition-none")}
+                className={cn("pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-accent/70", smooth ? "transition-opacity duration-[900ms]" : "transition-none")}
                 style={{ opacity: focus ? 1 : 0 }}
               />
               <GameIcon src={r.icon} name={r.name} size={42} eager={k < SHOWN + 1} />
@@ -108,7 +108,7 @@ type Phase = "type" | "press" | "build" | "done" | "delete";
 export function IdeaLoop() {
   const still = usePrefersReducedMotion();
   const box = useRef<HTMLDivElement>(null);
-  const inView = useInView(box, { amount: 0.4 });
+  const inView = useInView(box);
   const [k, setK] = useState(0);
   const [n, setN] = useState(0);
   const [phase, setPhase] = useState<Phase>("type");
