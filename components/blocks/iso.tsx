@@ -118,7 +118,20 @@ export function BrickIcon({ className }: { className?: string }) {
 }
 
 /** A small pile of studded unit cubes (painter-sorted), e.g. plan icons. */
-export function BlockPile({ cubes, color, size = 72, className }: { cubes: P3[]; color: string; size?: number; className?: string }) {
+export function BlockPile({
+  cubes,
+  color,
+  size = 72,
+  maxHeight,
+  className,
+}: {
+  cubes: P3[];
+  color: string;
+  size?: number;
+  /** Shrinks tall piles so they never grow above this height in px. */
+  maxHeight?: number;
+  className?: string;
+}) {
   const S = 26;
   const f = facesFrom(color);
   const sorted = [...cubes].sort((a, b) => a[2] - b[2] || a[0] + a[1] - (b[0] + b[1]));
@@ -128,8 +141,9 @@ export function BlockPile({ cubes, color, size = 72, className }: { cubes: P3[];
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
   const vb = [Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) - Math.min(...xs) + 2, Math.max(...ys) - Math.min(...ys) + 2];
+  const w = maxHeight ? Math.min(size, (maxHeight * vb[2]) / vb[3]) : size;
   return (
-    <svg viewBox={vb.map((v) => v.toFixed(2)).join(" ")} width={size} height={(size * vb[3]) / vb[2]} className={cn("overflow-visible", className)} aria-hidden>
+    <svg viewBox={vb.map((v) => v.toFixed(2)).join(" ")} width={w} height={(w * vb[3]) / vb[2]} className={cn("overflow-visible", className)} aria-hidden>
       {sorted.map(([x, y, z]) => (
         <g key={`${x}-${y}-${z}`}>
           <IsoBox x={x} y={y} z={z} w={1} d={1} h={1} s={S} faces={f} />

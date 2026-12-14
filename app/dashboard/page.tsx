@@ -35,7 +35,7 @@ export default function DashboardHome() {
             href="/dashboard/trends"
             icon={<IconFlame className="size-5" />}
             title="Trend nachbauen"
-            text="Nimm die Mechanik eines Spiels, das gerade auf Roblox steigt, und gib ihr deine eigene Welt."
+            text="Nimm die Idee eines Spiels, das gerade auf Roblox steigt. Risebrick baut daraus ein eigenes Spiel, ohne etwas zu kopieren."
             cta="Trend wählen"
           >
             <ul className="flex w-full max-w-[380px] flex-col gap-2.5">

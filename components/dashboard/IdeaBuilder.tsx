@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BlockPile, type P3 } from "@/components/blocks/iso";
 import { BuildPanel, type BuildRun } from "@/components/dashboard/BuildPanel";
 import { gameArt } from "@/components/dashboard/verdict";
+import { TypingField } from "@/components/dashboard/TypingField";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,7 @@ const STEPS = ["Idee verstanden", "Bausteine gewählt", "Skripte geschrieben und
 const EXAMPLES = [
   "Horror im alten Krankenhaus mit Story und Cutscenes",
   "Pizza-Tycoon auf dem Mars mit Lieferdrohnen",
+  "Zombie-Überleben in einer Kleinstadt, nachts wird es schwerer",
   "Obby durch einen Vulkan, der langsam ausbricht",
   "Flugzeug-Rennen über schwebende Inseln",
   "Arena-Kampf mit Klassen und Fähigkeiten",
@@ -20,7 +22,7 @@ const EXAMPLES = [
 /** Genres as tiny block builds (decoration only; the engine is never taught genres one by one). */
 const GENRES: Array<{ name: string; color: string; cubes: P3[] }> = [
   { name: "Automatisch", color: "#a6ff4d", cubes: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]] },
-  { name: "Horror", color: "#8a919c", cubes: [[0, 0, 0], [0, 0, 1], [1, 1, 0]] },
+  { name: "Horror", color: "#8a919c", cubes: [[0, 0, 0], [1, 0, 0], [0, 0, 1], [1, 1, 0]] },
   { name: "Tycoon", color: "#ffc24d", cubes: [[0, 0, 0], [1, 0, 0], [2, 0, 0], [1, 0, 1], [2, 0, 1], [2, 0, 2]] },
   { name: "Obby", color: "#ff7a85", cubes: [[0, 0, 0], [2, 0, 1], [4, 0, 2]] },
   { name: "Fahrzeuge", color: "#6ca8ff", cubes: [[0, 0, 0], [1, 0, 0], [2, 0, 0], [1, 0, 1]] },
@@ -32,6 +34,7 @@ export function IdeaBuilder() {
   const [idea, setIdea] = useState("");
   const [genre, setGenre] = useState("Automatisch");
   const [run, setRun] = useState<BuildRun | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const ok = idea.trim().length >= 8;
   const art = gameArt(idea);
 
@@ -46,6 +49,9 @@ export function IdeaBuilder() {
       title = (title + " " + w).trim();
     }
     setRun({ id: Date.now(), title: title || "Dein Spiel" });
+    // Stacked layout: bring the build into view.
+    if (!window.matchMedia("(min-width: 1280px)").matches)
+      requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
   return (
@@ -55,34 +61,8 @@ export function IdeaBuilder() {
           <label htmlFor="idea" className="text-display mb-3 block text-[1.2rem] font-black text-fg">
             Deine Idee
           </label>
-          <div className="relative">
-            <textarea
-              id="idea"
-              value={idea}
-              onChange={(e) => setIdea(e.target.value)}
-              placeholder="Beschreib dein Spiel in einem Satz. Was macht man, wo spielt es, was ist der Twist?"
-              rows={4}
-              maxLength={280}
-              className="input-game block min-h-[148px] w-full resize-none px-5 py-4 text-[16px] leading-relaxed"
-            />
-            <span className="pointer-events-none absolute right-4 bottom-3 text-[12.5px] text-subtle tabular-nums">{idea.length}/280</span>
-          </div>
-          <p className="mt-4 mb-2.5 text-[13.5px] text-muted">Keine Idee? Nimm eine davon:</p>
-          <div className="flex flex-wrap gap-2">
-            {EXAMPLES.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setIdea(t)}
-                className={cn(
-                  "rounded-[10px] border px-3 py-1.5 text-left text-[13.5px] transition-colors",
-                  idea === t ? "border-accent/60 bg-accent/10 text-fg" : "border-white/10 text-fg-2 hover:border-white/25 hover:text-fg",
-                )}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
+          <TypingField paused={run !== null} id="idea" value={idea} onChange={setIdea} examples={EXAMPLES} focusHint="Was macht man, wo spielt es, was ist der Twist?" />
+          <p className="mt-2.5 text-[13.5px] text-muted">Ein Satz reicht. Je genauer, desto näher kommt das Spiel an deine Idee.</p>
         </section>
 
         <section>
@@ -106,7 +86,7 @@ export function IdeaBuilder() {
                   >
                     <input type="radio" name="genre" checked={active} onChange={() => setGenre(g.name)} className="sr-only" />
                     <span className="flex h-12 items-end justify-center transition-transform duration-300 group-hover:-translate-y-0.5">
-                      <BlockPile cubes={g.cubes} color={g.color} size={g.cubes.some((c) => c[0] > 2) ? 56 : 42} />
+                      <BlockPile cubes={g.cubes} color={g.color} size={56} maxHeight={46} />
                     </span>
                     <span className={cn("text-display text-[13px] font-bold", active ? "text-fg" : "text-fg-2")}>{g.name}</span>
                   </label>
@@ -124,7 +104,7 @@ export function IdeaBuilder() {
         </div>
       </form>
 
-      <div className="xl:sticky xl:top-6">
+      <div ref={panel} className="scroll-mt-20 xl:sticky xl:top-6">
         <BuildPanel
           key={run?.id ?? "idle"}
           run={run}

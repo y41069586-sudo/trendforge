@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Trend nachbauen" };
 export default function TrendsPage() {
   return (
     <>
-      <BuildSteps steps={["Trend wählen", "Deine Welt", "Bauen"]} current={0} className="mb-7" />
+      <BuildSteps steps={["Trend wählen", "Bauen"]} current={0} className="mb-7" />
       <PageHeader
         title={
           <>
