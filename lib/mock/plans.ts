@@ -1,5 +1,5 @@
 /**
- * MOCK DATA – Phase 1. Prices from CLAUDE.md (all monthly, yearly = 12 × monthly − 16 %);
+ * MOCK DATA – Phase 1. Prices from CLAUDE.md (all monthly; yearly = fixed round price, at least 16 % off);
  * Stripe price IDs follow in Phase 8.
  * TODO(owner): confirm what Founding Dev includes (active games, generations/month).
  */
@@ -12,6 +12,7 @@ export const plans: PlanDefinition[] = [
     id: "solo",
     name: "Solo",
     price_eur: 49,
+    price_yearly_eur: 492,
     interval: "month",
     active_games: 1,
     tagline: "Für Solo-Devs, die einen Trend sauber ausspielen.",
@@ -23,6 +24,7 @@ export const plans: PlanDefinition[] = [
     id: "founding",
     name: "Founding Dev",
     price_eur: 99,
+    price_yearly_eur: 996,
     interval: "month",
     active_games: null,
     tagline: "Vorverkauf: früh dabei sein, bevor es offiziell losgeht.",
@@ -34,6 +36,7 @@ export const plans: PlanDefinition[] = [
     id: "studio",
     name: "Studio",
     price_eur: 149,
+    price_yearly_eur: 1500,
     interval: "month",
     active_games: 5,
     tagline: "Für Teams, die mehrere Trends parallel testen.",
@@ -43,17 +46,27 @@ export const plans: PlanDefinition[] = [
   },
 ];
 
-/** Yearly billing: 12 months minus this discount (Owner, Dec. 2026: 16 %). */
-export const YEARLY_DISCOUNT = 0.16;
-
 const cents = (n: number) => Math.round(n * 100) / 100;
 
-/** Price for a whole year when billed yearly, e.g. Solo 49 € → 499,80 €. */
-export const yearlyPrice = (monthly: number) =>
-  cents(monthly * 12 * (1 - YEARLY_DISCOUNT));
+/**
+ * Price for a whole year when billed yearly. Fixed and divisible by 12, so the
+ * per-month price is round too (Owner, Dec. 2026): 41 / 83 / 125 € a month.
+ */
+export const yearlyPrice = (p: PlanDefinition) => p.price_yearly_eur;
 
-/** What the yearly plan costs per month, e.g. Solo → 41,65 €. */
-export const yearlyPerMonth = (monthly: number) =>
-  cents(yearlyPrice(monthly) / 12);
+/** What the yearly plan costs per month, e.g. Solo 492 € → 41 €. */
+export const yearlyPerMonth = (p: PlanDefinition) => cents(p.price_yearly_eur / 12);
+
+/** Saving of the yearly plan against 12 monthly payments, in euros. */
+export const yearlySaving = (p: PlanDefinition) =>
+  cents(p.price_eur * 12 - p.price_yearly_eur);
+
+/**
+ * The discount the site advertises: the SMALLEST real discount of all plans,
+ * rounded down, so "−16 %" is true for every plan (UWG: no inflated claims).
+ */
+export const YEARLY_DISCOUNT_PERCENT = Math.floor(
+  Math.min(...plans.map((p) => (1 - p.price_yearly_eur / (p.price_eur * 12)) * 100)),
+);
 
 export const getPlan = (id: string) => plans.find((p) => p.id === id) ?? null;

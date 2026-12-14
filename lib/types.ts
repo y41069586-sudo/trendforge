@@ -204,7 +204,10 @@ export interface UserGameOverview {
 export interface PlanDefinition {
   id: PlanId;
   name: string;
+  /** Monthly price */
   price_eur: number;
+  /** Price for a year when billed yearly (round, at least 16 % below 12 × monthly) */
+  price_yearly_eur: number;
   interval: "month" | "year";
   /** Max. concurrently active games, null = not decided yet */
   active_games: number | null;

@@ -7,10 +7,11 @@ import { IconCheck } from "@/components/ui/icons";
 import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import {
-  YEARLY_DISCOUNT,
+  YEARLY_DISCOUNT_PERCENT,
   plans,
   yearlyPerMonth,
   yearlyPrice,
+  yearlySaving,
 } from "@/lib/mock/plans";
 import { cn, formatEuro } from "@/lib/utils";
 import { PlanCta } from "./PlanCta";
@@ -31,7 +32,7 @@ const PILES: Record<string, { cubes: P3[]; color: string }> = {
   },
 };
 
-const percent = `${Math.round(YEARLY_DISCOUNT * 100)} %`;
+const percent = `${YEARLY_DISCOUNT_PERCENT} %`;
 
 /** Two-way switch with a sliding lime key, like a toggle in a game menu. */
 function BillingSwitch({
@@ -133,9 +134,9 @@ export function PricingPlans() {
 
       <RevealGroup className="grid items-stretch gap-5 lg:grid-cols-3" stagger={0.1}>
         {plans.map((p) => {
-          const perMonth = yearly ? yearlyPerMonth(p.price_eur) : p.price_eur;
-          const perYear = yearlyPrice(p.price_eur);
-          const saved = Math.round((p.price_eur * 12 - perYear) * 100) / 100;
+          // Big: the price per month (round in both modes, Owner).
+          const perMonth = yearly ? yearlyPerMonth(p) : p.price_eur;
+          const saved = yearlySaving(p);
           return (
             <RevealItem key={p.id} className={cn(p.highlighted && "lg:-my-5")}>
               <div
@@ -172,7 +173,7 @@ export function PricingPlans() {
                   {yearly ? (
                     <>
                       <span className="block">
-                        {formatEuro(perYear)} jährlich statt{" "}
+                        {formatEuro(yearlyPrice(p))} jährlich statt{" "}
                         <s>{formatEuro(p.price_eur * 12)}</s>
                       </span>
                       <span className="mt-0.5 block font-semibold text-accent">
