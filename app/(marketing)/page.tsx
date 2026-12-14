@@ -8,6 +8,7 @@ import { Nav } from "@/components/landing/Nav";
 import { Pricing } from "@/components/landing/Pricing";
 import { TrendTicker } from "@/components/landing/TrendTicker";
 import { Waitlist } from "@/components/landing/Waitlist";
+import { WaitlistDock } from "@/components/landing/WaitlistDock";
 import { trendRisers } from "@/lib/data/trends";
 import { Suspense } from "react";
 
@@ -38,6 +39,7 @@ export default function LandingPage() {
         </div>
       </main>
       <Suspense><Footer /></Suspense>
+      <WaitlistDock />
     </>
   );
 }

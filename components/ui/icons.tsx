@@ -107,3 +107,9 @@ export const IconSparkle = ({ className }: P) => (
     <path d="M8 2.5v3M8 10.5v3M2.5 8h3M10.5 8h3M4.2 4.2l1.6 1.6M10.2 10.2l1.6 1.6M11.8 4.2l-1.6 1.6M5.8 10.2l-1.6 1.6" />
   </Svg>
 );
+
+export const IconClose = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" />
+  </Svg>
+);

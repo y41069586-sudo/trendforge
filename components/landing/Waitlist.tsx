@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { joinWaitlist } from "@/lib/mock/api";
 import { getPlan, plans } from "@/lib/mock/plans";
 import { onPlanSelected } from "@/lib/plan-select";
+import { markJoined, useJoined } from "@/lib/waitlist-ui";
 import type { PlanId } from "@/lib/types";
 import { cn, formatEuro } from "@/lib/utils";
 import { IconCheck } from "@/components/ui/icons";
@@ -18,10 +19,12 @@ export function Waitlist() {
   const [email, setEmail] = useState("");
   const [plan, setPlan] = useState<PlanId>("founding");
   const [adult, setAdult] = useState(false);
-  const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => onPlanSelected(setPlan), []);
+  // Joined here, in the hero or in the floating dock: one shared state.
+  const joined = useJoined();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -33,7 +36,7 @@ export function Waitlist() {
     setState("loading");
     try {
       await joinWaitlist({ email, plan, isAdult: adult });
-      setState("done");
+      markJoined();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Etwas ist schiefgelaufen.");
       setState("error");
@@ -68,7 +71,7 @@ export function Waitlist() {
 
         <div className="rounded-[22px] border border-white/12 bg-[#0d1013]/85 p-6 text-left shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:p-7">
           <AnimatePresence mode="wait" initial={false}>
-            {state === "done" ? (
+            {joined ? (
               <m.div
                 key="done"
                 initial={{ opacity: 0, y: 10 }}
@@ -128,7 +131,7 @@ export function Waitlist() {
                 <AgeCheckbox id="wl-age" checked={adult} onChange={setAdult} />
                 {error && <p className="text-sm text-danger">{error}</p>}
                 <Button type="submit" size="lg" disabled={state === "loading" || !email.includes("@")}>
-                  {state === "loading" ? "Wird eingetragen …" : "Auf die Warteliste"}
+                  {state === "loading" ? "Wird eingetragen …" : "Warteliste beitreten"}
                 </Button>
               </m.form>
             )}

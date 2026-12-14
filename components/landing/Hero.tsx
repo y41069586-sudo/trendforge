@@ -1,9 +1,10 @@
 import Image from "next/image";
-import { ButtonLink } from "@/components/ui/Button";
-import { IconPlay } from "@/components/ui/icons";
 import { latest, trendingRisers } from "@/lib/data/trends";
+import { getPlan } from "@/lib/mock/plans";
+import { formatEuro } from "@/lib/utils";
 import heroWorld from "@/public/hero-world.jpg";
 import { HeroHeadline } from "./HeroHeadline";
+import { WaitlistQuick } from "./WaitlistQuick";
 
 const compact = (n: number) =>
   new Intl.NumberFormat("de-DE", {
@@ -76,16 +77,20 @@ export function Hero() {
           </p>
 
           <div
-            className="rise-in mt-8 flex flex-col gap-3 sm:flex-row"
+            data-waitlist-hero
+            className="rise-in mt-8 max-w-[34rem]"
             style={{ "--d": "0.4s" } as React.CSSProperties}
           >
-            <ButtonLink href="#preise" size="lg">
-              <IconPlay className="size-3.5" />
-              Founding Dev werden
-            </ButtonLink>
-            <ButtonLink href="#so-gehts" variant="secondary" size="lg">
-              So funktioniert&apos;s
-            </ButtonLink>
+            <WaitlistQuick id="hero" />
+            <p className="mt-4 text-[13.5px] text-muted">
+              Kostenlos eintragen. Founding Dev: {formatEuro(getPlan("founding")?.price_eur ?? 0)} im ersten Jahr.{" "}
+              <a
+                href="#so-gehts"
+                className="font-semibold text-fg-2 underline decoration-white/25 underline-offset-4 transition-colors hover:text-fg"
+              >
+                So funktioniert&apos;s
+              </a>
+            </p>
           </div>
         </div>
       </div>

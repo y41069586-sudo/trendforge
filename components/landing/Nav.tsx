@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
+import { openWaitlist } from "@/lib/waitlist-ui";
 
 const LINKS = [
   { href: "#top", label: "Start", Icon: IconHome },
@@ -96,8 +97,15 @@ export function Nav() {
           <ButtonLink href="/login" variant="ghost" size="sm">
             Anmelden
           </ButtonLink>
-          <ButtonLink href="#preise" size="sm">
-            Founding Dev werden
+          <ButtonLink
+            href="#warteliste"
+            size="sm"
+            onClick={(e) => {
+              e.preventDefault();
+              openWaitlist();
+            }}
+          >
+            Warteliste beitreten
           </ButtonLink>
         </div>
 
@@ -157,12 +165,16 @@ export function Nav() {
                 Anmelden
               </ButtonLink>
               <ButtonLink
-                href="#preise"
+                href="#warteliste"
                 size="md"
                 className="flex-1"
-                onClick={() => setOpen(false)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setOpen(false);
+                  openWaitlist();
+                }}
               >
-                Founding Dev werden
+                Warteliste beitreten
               </ButtonLink>
             </div>
           </m.div>
