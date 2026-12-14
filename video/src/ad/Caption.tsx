@@ -57,8 +57,9 @@ export const MAIN_CHUNKS: Chunk[] = [
 ];
 
 export const HOOK_CHUNKS: Chunk[] = [
-  { from: 0, to: 3 },
-  { from: 4, to: 6, marks: { 4: "lime", 5: "lime", 6: "lime" } },
+  // "You want to make money with Roblox" is the picture itself, no caption.
+  { from: 0, to: 3, hidden: true },
+  { from: 4, to: 6, hidden: true },
   { from: 7, to: 8, marks: { 8: "red" } },
   { from: 9, to: 11, marks: { 11: "red" } },
   { from: 12, to: 13, marks: { 12: "lime", 13: "lime" } },

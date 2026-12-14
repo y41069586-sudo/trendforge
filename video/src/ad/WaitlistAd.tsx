@@ -88,13 +88,23 @@ function StepHeader({ t, at, n, title }: { t: number; at: number; n: number; tit
 
 /* ================================================================ hook */
 
+/** One word that pops in at its spoken time. */
+function PopWord({ t, at, children, style }: { t: number; at: number; children: React.ReactNode; style?: React.CSSProperties }) {
+  if (t < at) return <span style={{ ...style, opacity: 0 }}>{children}</span>;
+  const p = sp(t, at, { damping: 13, stiffness: 320 });
+  return <span style={{ display: "inline-block", ...style, transform: `scale(${lerp(1.7, 1, p)})`, opacity: Math.min(1, p * 2.5) }}>{children}</span>;
+}
+
 /** 0–5.45 (hook voiceover) "You want to make money with Roblox… but nobody plays your games? Here's why." */
 function SceneHook({ t }: { t: number }) {
   const BUT = 2.4;
-  // Opening: frame 0 is empty, the window pops in and its bricks drop onto the plate.
-  const enter = sp(t, 0, { damping: 16, stiffness: 240 });
-  const press = t < 0.56 ? 0 : t < 0.63 ? ez(t, 0.56, 0.63) : 1 - ez(t, 0.63, 0.9) * 0.8;
-  const live = t >= 0.8 && t < BUT;
+  // Part 1 (0–2.4): the line itself, word by word. Part 2: the dream ends, the empty game appears.
+  const textOut = ez(t, 2.16, 2.36, (x) => x * x);
+  const money = sp(t, 0.8, { damping: 11, stiffness: 260 });
+  const brick = sp(t, 1.36, { damping: 12, stiffness: 300 });
+  const [mx, my] = shake(t, 0.8, 14);
+  const [bx, by] = shake(t, 1.36, 10);
+  const enter = sp(t, 2.34, { damping: 16, stiffness: 240 });
   const sad = ez(t, BUT, BUT + 0.35);
   const zero = sp(t, 2.72, { damping: 15, stiffness: 320 });
   const out = ez(t, 4.72, 5.45, (x) => x * x * x);
@@ -106,64 +116,107 @@ function SceneHook({ t }: { t: number }) {
   plate.push({ x: 2, y: 3, z: 0.3, h: 1, c: "#a6ff4d" }, { x: 3, y: 3, z: 0.3, h: 1, c: "#a6ff4d" }, { x: 3, y: 1, z: 0.3, h: 1, c: "#5a4632" }, { x: 3, y: 1, z: 1.3, h: 1, c: "#a6ff4d" });
   plate.sort((a, b) => a.x + a.y - (b.x + b.y) || a.z - b.z);
   const dots = Math.floor(t * 4) % 3;
+  const lead: React.CSSProperties = { fontFamily: DISPLAY, fontWeight: 900, fontSize: 104, letterSpacing: "-0.03em", color: C.fg, margin: "0 0.13em" };
   return (
-    <AbsoluteFill style={{ transform: `scale(${lerp(1, 2.6, out)})`, transformOrigin: "540px 760px", opacity: 1 - ez(t, 5.1, 5.45) }}>
-      <div style={abs(140, 280, { width: 800, transform: `translate3d(${sx}px, ${sy}px, 0) scale(${lerp(1.15, 1, enter)})`, opacity: Math.min(1, enter * 2.5) })}>
-        <Panel accent={live} style={{ padding: 30 }}>
-          <div style={{ height: 380, borderRadius: 18, background: "#0b0d10", border: "2px solid rgba(255,255,255,0.06)", overflow: "hidden", filter: `grayscale(${sad}) brightness(${lerp(1, 0.6, sad)})` }}>
-            <svg width={736} height={380} viewBox="-368 -262 736 380">
-              {plate.map((b, i) => {
-                const f = facesFrom(b.c);
-                // Bricks (not the baseplate) fall in one after another before "Publish".
-                const k = b.z > 0 ? plate.filter((o, j) => o.z > 0 && j < i).length : -1;
-                const drop = k < 0 ? 1 : ez(t, 0.1 + k * 0.05, 0.3 + k * 0.05, (x) => 1 - Math.pow(1 - x, 3));
-                return (
-                  <g key={i} transform={`translate(0 ${-220 * (1 - drop)})`} opacity={k < 0 || t >= 0.1 + k * 0.05 ? 1 : 0}>
-                    <IsoBox x={b.x - 2} y={b.y - 2} z={b.z} w={1} d={1} h={b.h} s={S} faces={f} />
-                    <IsoStuds x={b.x - 2} y={b.y - 2} z={b.z + b.h} s={S} faces={f} />
-                  </g>
-                );
-              })}
-            </svg>
+    <AbsoluteFill>
+      {/* Part 1: "You want to make MONEY with [Roblox]" */}
+      {t < 2.36 && (
+        <AbsoluteFill style={{ transform: `translate3d(0, ${-260 * textOut}px, 0) scale(${lerp(1, 0.7, textOut)})`, transformOrigin: "540px 910px", opacity: 1 - textOut }}>
+          <div style={abs(0, 520, { width: 1080, display: "flex", justifyContent: "center" })}>
+            <PopWord t={t} at={0.16} style={lead}>You</PopWord>
+            <PopWord t={t} at={0.32} style={lead}>want</PopWord>
+            <PopWord t={t} at={0.44} style={lead}>to</PopWord>
+            <PopWord t={t} at={0.56} style={lead}>make</PopWord>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "26px 6px 24px" }}>
-            <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 60, letterSpacing: "-0.03em", color: C.fg }}>My game</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-              <span style={{ fontFamily: BODY, fontWeight: 600, fontSize: 38, color: C.muted }}>Playing</span>
-              {t < 2.72 ? (
-                <div style={{ display: "flex", gap: 10, width: 90 }}>
-                  {[0, 1, 2].map((k) => (
-                    <div key={k} style={{ width: 18, height: 18, borderRadius: 4, background: k === dots ? C.fg : "#3a414c" }} />
-                  ))}
+          {/* Lime bricks burst out behind "money" */}
+          {t >= 0.8 &&
+            Array.from({ length: 16 }, (_, i) => {
+              const p = ez(t, 0.8 + i * 0.02, 1.9 + i * 0.03, (x) => 1 - Math.pow(1 - x, 2));
+              const ang = (i / 16) * Math.PI * 2 + rand(i + 5) * 0.4;
+              const v = 520 + rand(i + 3) * 380;
+              const x = 504 + Math.cos(ang) * v * p;
+              const y = 790 + Math.sin(ang) * v * p * 0.8 + 500 * p * p;
+              return (
+                <div key={i} style={abs(x, y, { opacity: 1 - p, transform: `rotate(${p * 420 * (rand(i) - 0.5)}deg) scale(${lerp(0.6, 1.1, rand(i + 9))})` })}>
+                  <Brick w={72} h={40} studs={2} radius={6} edge={6} tone={i % 4 === 0 ? "white" : "lime"} />
                 </div>
-              ) : (
-                <div style={{ width: 90, fontFamily: DISPLAY, fontWeight: 900, fontSize: 128, lineHeight: 1, color: C.danger, textShadow: "0 0.05em 0 #c22a3b, 0 0.1em 0 #6d1220", transform: `scale(${lerp(2.4, 1, zero)})` }}>0</div>
-              )}
+              );
+            })}
+          {t >= 0.8 && (
+            <div
+              style={abs(0, 650, {
+                width: 1080,
+                textAlign: "center",
+                fontFamily: DISPLAY,
+                fontWeight: 900,
+                fontSize: 250,
+                lineHeight: 1,
+                letterSpacing: "-0.04em",
+                color: C.accent,
+                textShadow: `0 0.04em 0 ${TONES.lime.edge}, 0 0.08em 0 #1d4a06`,
+                transform: `translate3d(${mx}px, ${my}px, 0) scale(${lerp(2.2, 1, money)}) rotate(${lerp(-10, -3, money)}deg)`,
+                opacity: Math.min(1, money * 3),
+              })}
+            >
+              money
             </div>
+          )}
+          <div style={abs(0, 970, { width: 1080, display: "flex", justifyContent: "center" })}>
+            <PopWord t={t} at={1.12} style={{ ...lead, fontSize: 76, color: C.muted }}>with</PopWord>
           </div>
-          <GameButton label={t < 0.63 ? "Publish" : "Published"} tone={t < BUT ? "lime" : "slate"} w={740} h={130} fontSize={60} press={press} glow={live ? 0.8 : 0} />
-        </Panel>
-      </div>
-      {/* Money dream: bricks burst out of the button */}
-      {t >= 0.8 &&
-        t < 2.6 &&
-        Array.from({ length: 14 }, (_, i) => {
-          const p = ez(t, 0.8 + i * 0.05, 2.0 + i * 0.05, (x) => x);
-          const ang = -Math.PI / 2 + (rand(i + 11) - 0.5) * 1.6;
-          const v = 900 + rand(i + 3) * 500;
-          const x = 520 + Math.cos(ang) * v * p;
-          const y = 1050 + Math.sin(ang) * v * p + 1400 * p * p;
-          return (
-            <div key={i} style={abs(x, y, { opacity: p > 0 ? 1 - p : 0, transform: `rotate(${p * 540 * (rand(i) - 0.5)}deg)` })}>
-              <Brick w={72} h={40} studs={2} radius={6} edge={6} />
+          {/* "Roblox" as a heavy toy brick that drops in (plain word, not the logo) */}
+          {t >= 1.26 && (
+            <div style={abs(200, 1130, { transform: `translate3d(${bx}px, ${lerp(-520, 0, brick) + by}px, 0) rotate(${lerp(6, 0, brick)}deg)`, opacity: Math.min(1, brick * 4) })}>
+              <Brick w={680} h={220} tone="white" studs={5} radius={22} edge={22}>
+                <span style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 168, letterSpacing: "-0.04em", lineHeight: 1, color: "#0b0d10" }}>Roblox</span>
+              </Brick>
             </div>
-          );
-        })}
-      {/* Nobody: a lone grey block rolls past */}
-      {t >= 2.9 && (
-        <div style={abs(lerp(1120, -140, ez(t, 2.9, 4.4, (x) => x)), 1150 - Math.abs(Math.sin((t - 2.9) * 7)) * 30, { transform: `rotate(${-(t - 2.9) * 420}deg)` })}>
-          <div style={{ width: 70, height: 70, borderRadius: 10, background: "linear-gradient(180deg, #6b7380, #4a5059)", boxShadow: "inset 0 2px 0 rgba(255,255,255,0.25)" }} />
-        </div>
+          )}
+        </AbsoluteFill>
+      )}
+      {/* Part 2: "…but nobody plays your games?" */}
+      {t >= 2.34 && (
+        <AbsoluteFill style={{ transform: `scale(${lerp(1, 2.6, out)})`, transformOrigin: "540px 760px", opacity: 1 - ez(t, 5.1, 5.45) }}>
+          <div style={abs(140, 280, { width: 800, transform: `translate3d(${sx}px, ${sy}px, 0) scale(${lerp(1.25, 1, enter)})`, opacity: Math.min(1, enter * 2.5) })}>
+            <Panel style={{ padding: 30 }}>
+              <div style={{ height: 380, borderRadius: 18, background: "#0b0d10", border: "2px solid rgba(255,255,255,0.06)", overflow: "hidden", filter: `grayscale(${sad}) brightness(${lerp(1, 0.6, sad)})` }}>
+                <svg width={736} height={380} viewBox="-368 -262 736 380">
+                  {plate.map((b, i) => {
+                    const f = facesFrom(b.c);
+                    return (
+                      <g key={i}>
+                        <IsoBox x={b.x - 2} y={b.y - 2} z={b.z} w={1} d={1} h={b.h} s={S} faces={f} />
+                        <IsoStuds x={b.x - 2} y={b.y - 2} z={b.z + b.h} s={S} faces={f} />
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "26px 6px 24px" }}>
+                <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 60, letterSpacing: "-0.03em", color: C.fg }}>My game</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+                  <span style={{ fontFamily: BODY, fontWeight: 600, fontSize: 38, color: C.muted }}>Playing</span>
+                  {t < 2.72 ? (
+                    <div style={{ display: "flex", gap: 10, width: 90 }}>
+                      {[0, 1, 2].map((k) => (
+                        <div key={k} style={{ width: 18, height: 18, borderRadius: 4, background: k === dots ? C.fg : "#3a414c" }} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div style={{ width: 90, fontFamily: DISPLAY, fontWeight: 900, fontSize: 128, lineHeight: 1, color: C.danger, textShadow: "0 0.05em 0 #c22a3b, 0 0.1em 0 #6d1220", transform: `scale(${lerp(2.4, 1, zero)})` }}>0</div>
+                  )}
+                </div>
+              </div>
+              <GameButton label="Published" tone="slate" w={740} h={130} fontSize={60} />
+            </Panel>
+          </div>
+          {/* Nobody: a lone grey block rolls past */}
+          {t >= 2.9 && (
+            <div style={abs(lerp(1120, -140, ez(t, 2.9, 4.4, (x) => x)), 1150 - Math.abs(Math.sin((t - 2.9) * 7)) * 30, { transform: `rotate(${-(t - 2.9) * 420}deg)` })}>
+              <div style={{ width: 70, height: 70, borderRadius: 10, background: "linear-gradient(180deg, #6b7380, #4a5059)", boxShadow: "inset 0 2px 0 rgba(255,255,255,0.25)" }} />
+            </div>
+          )}
+        </AbsoluteFill>
       )}
     </AbsoluteFill>
   );
@@ -952,10 +1005,11 @@ function SceneCta({ t, url }: { t: number; url: string }) {
 
 /** Hook sounds, in hook time. */
 const HOOK_SFX: Array<{ at: number; file: string; volume: number }> = [
-  { at: 0.56, file: "click", volume: 0.7 },
-  { at: 0.82, file: "tick", volume: 0.3 },
-  { at: 0.98, file: "tick", volume: 0.3 },
-  { at: 1.14, file: "tick", volume: 0.3 },
+  ...[0.16, 0.32, 0.44, 0.56].map((at) => ({ at, file: "tick", volume: 0.28 })),
+  { at: 0.8, file: "impact", volume: 0.4 },
+  { at: 1.12, file: "tick", volume: 0.28 },
+  { at: 1.4, file: "click", volume: 0.8 },
+  { at: 2.16, file: "whoosh", volume: 0.35 },
   { at: 2.72, file: "impact", volume: 0.45 },
   { at: 4.62, file: "whoosh-long", volume: 0.45 },
 ];
