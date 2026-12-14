@@ -54,6 +54,7 @@ export const MAIN_CHUNKS: Chunk[] = [
   { from: 100, to: 103 },
   { from: 104, to: 107, marks: { 107: "lime" } },
   { from: 108, to: 112, hidden: true },
+  { from: 113, to: 122, hidden: true },
 ];
 
 export const HOOK_CHUNKS: Chunk[] = [

@@ -1,5 +1,5 @@
 /**
- * TikTok waitlist ad (1080×1920, 60 fps, ~47 s). Every scene is cut to the
+ * TikTok waitlist ad (1080×1920, 60 fps, ~55 s). Every scene is cut to the
  * voiceover's sentence timings (words.ts); captions pop word by word.
  * Visuals are illustrations (blocks, figures, example charts), never fake
  * gameplay or real game data.
@@ -38,7 +38,7 @@ import {
 
 /** Length of the hook line (s); the main voiceover and all scenes after it start here. */
 export const HOOK_LEN = 5.45;
-export const AD_DURATION = Math.ceil((47 + HOOK_LEN) * AD_FPS);
+export const AD_DURATION = Math.ceil((49.8 + HOOK_LEN) * AD_FPS);
 
 export type WaitlistAdProps = {
   /** Waitlist URL shown under the CTA. Empty = only "Link in bio". */
@@ -946,13 +946,13 @@ function SceneYou({ t }: { t: number }) {
   );
 }
 
-/** 42.96–47 "Join the waitlist at risebrick.com." */
+/** 42.96–49.8 "Join the waitlist at risebrick.com. Or just comment \"tool\" and I'll send you the link." */
 function SceneCta({ t, url }: { t: number; url: string }) {
-  const PRESS = 43.44;
+  const PRESS = 43.32;
   const logo = sp(t, 43.0, { damping: 16 });
   const btn = sp(t, 43.02, { damping: 12, stiffness: 260 });
   const press = t < PRESS ? 0 : t < PRESS + 0.08 ? ez(t, PRESS, PRESS + 0.08) : 1 - ez(t, PRESS + 0.08, PRESS + 0.35);
-  const LINK = 44.36;
+  const LINK = 44.2;
   const link = sp(t, LINK, { damping: 11, stiffness: 260 });
   const glow = t >= PRESS ? 0.6 + 0.4 * Math.sin((t - PRESS) * Math.PI * 1.6) : 0;
   const ripple = ez(t, PRESS + 0.05, PRESS + 0.55);
@@ -993,11 +993,54 @@ function SceneCta({ t, url }: { t: number; url: string }) {
       >
         risebrick.com
       </div>
-      <div style={abs(0, url ? 1210 : 1230, { width: 1080, textAlign: "center", fontFamily: BODY, fontWeight: 600, fontSize: 40, color: C.muted, opacity: ez(t, 44.8, 45.3) })}>
+      <CommentBox t={t} />
+      <div style={abs(0, url ? 1600 : 1640, { width: 1080, textAlign: "center", fontFamily: BODY, fontWeight: 600, fontSize: 40, color: C.muted, opacity: ez(t, 44.8, 45.3) })}>
         {url ? <div style={{ fontFamily: BODY, fontWeight: 700, color: C.fg, fontSize: 52, marginBottom: 16 }}>{url}</div> : null}
         Link in bio. For Roblox developers, 18+
       </div>
     </AbsoluteFill>
+  );
+}
+
+/** 45.8–48.8 "Or just comment "tool" and I'll send you the link." A comment field types "tool" and sends it. */
+function CommentBox({ t }: { t: number }) {
+  const IN = 45.8;
+  const TYPE = 46.68;
+  const SEND = 47.5;
+  if (t < IN - 0.05) return null;
+  const head = sp(t, IN, { damping: 14, stiffness: 260 });
+  const bar = sp(t, IN + 0.12, { damping: 14, stiffness: 240 });
+  const typed = "tool".slice(0, t < TYPE ? 0 : Math.min(4, 1 + Math.floor((t - TYPE) / 0.09)));
+  const press = t < SEND ? 0 : t < SEND + 0.07 ? ez(t, SEND, SEND + 0.07) : 1 - ez(t, SEND + 0.07, SEND + 0.3);
+  const sent = t >= SEND + 0.07;
+  const done = sp(t, SEND + 0.07, { damping: 12, stiffness: 300 });
+  const caret = !sent && Math.floor(t * 2.5) % 2 === 0;
+  return (
+    <>
+      <div style={abs(0, 1196, { width: 1080, textAlign: "center", fontFamily: DISPLAY, fontWeight: 900, fontSize: 64, letterSpacing: "-0.03em", color: C.fg, opacity: Math.min(1, head * 2), transform: `translate3d(0, ${lerp(40, 0, head)}px, 0)` })}>
+        Or just comment
+      </div>
+      <div style={abs(90, 1310, { width: 900, opacity: Math.min(1, bar * 2), transform: `translate3d(0, ${lerp(60, 0, bar)}px, 0) scale(${lerp(0.9, 1, bar)})` })}>
+        <Panel accent={sent} style={{ height: 150, borderRadius: 26, display: "flex", alignItems: "center", gap: 28, padding: "0 26px" }}>
+          <div style={{ width: 84, height: 84, borderRadius: 16, background: "linear-gradient(180deg, #3a414c, #2a3038)", boxShadow: "inset 0 2px 0 rgba(255,255,255,0.12)", flexShrink: 0, display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden" }}>
+            <div style={{ width: 34, height: 34, borderRadius: 7, background: "#8a919c", marginBottom: 8 }} />
+          </div>
+          <div style={{ flex: 1, display: "flex", alignItems: "center", fontFamily: typed ? DISPLAY : BODY, fontWeight: typed ? 900 : 600, fontSize: typed ? 72 : 46, letterSpacing: typed ? "-0.03em" : 0, color: typed ? C.accent : C.muted }}>
+            {typed || "Add a comment"}
+            {caret && <span style={{ display: "inline-block", width: 6, height: 70, marginLeft: 6, background: C.fg }} />}
+          </div>
+          <div style={{ width: 104, height: 104, borderRadius: 18, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: typed ? `linear-gradient(180deg, ${TONES.lime.top}, ${TONES.lime.bottom})` : "#2a3038", boxShadow: typed ? `inset 0 -${lerp(8, 3, press)}px 0 ${TONES.lime.edge}` : "none", transform: `translate3d(0, ${press * 5}px, 0)` }}>
+            {sent ? (
+              <div style={{ transform: `scale(${lerp(0.3, 1, done)})` }}>
+                <Check size={58} />
+              </div>
+            ) : (
+              <ArrowUp size={44} color={typed ? "#0b1404" : "#5a626e"} />
+            )}
+          </div>
+        </Panel>
+      </div>
+    </>
   );
 }
 
@@ -1016,6 +1059,10 @@ const HOOK_SFX: Array<{ at: number; file: string; volume: number }> = [
 
 /** Main sounds, in main time (shifted by HOOK_LEN when played). */
 const SFX: Array<{ at: number; file: string; volume: number }> = [
+  // End: comment field types "tool" and sends it
+  { at: 45.72, file: "whoosh", volume: 0.3 },
+  ...[46.68, 46.77, 46.86, 46.95].map((at) => ({ at, file: "key-" + (1 + Math.round(at * 100) % 4), volume: 0.35 })),
+  { at: 47.5, file: "click", volume: 0.7 },
   ...[3.0, 6.2, 7.95, 13.04, 18.52, 19.72, 24.5, 30.22, 37.12, 42.96].map((at) => ({ at: at - 0.08, file: "whoosh", volume: 0.32 })),
   { at: 0.35, file: "tick", volume: 0.2 },
   { at: 0.7, file: "tick", volume: 0.2 },
@@ -1040,8 +1087,8 @@ const SFX: Array<{ at: number; file: string; volume: number }> = [
   { at: 35.76, file: "click", volume: 0.65 },
   { at: 36.4, file: "click", volume: 0.65 },
   { at: 42.24, file: "impact", volume: 0.7 },
-  { at: 43.44, file: "click", volume: 0.75 },
-  { at: 44.36, file: "tick", volume: 0.45 },
+  { at: 43.32, file: "click", volume: 0.75 },
+  { at: 44.2, file: "tick", volume: 0.45 },
 ];
 
 /* ================================================================ root */
@@ -1090,7 +1137,7 @@ export function WaitlistAd({ url }: WaitlistAdProps) {
       <Scene t={t} a={37.12} b={42.96} shakeAt={[[42.24, 24]]}>
         <SceneYou t={t} />
       </Scene>
-      <Scene t={t} a={42.96} b={48}>
+      <Scene t={t} a={42.96} b={49.8}>
         <SceneCta t={t} url={url} />
       </Scene>
 
@@ -1098,7 +1145,7 @@ export function WaitlistAd({ url }: WaitlistAdProps) {
 
       <Audio src={staticFile("voiceover/hook-take2.mp3")} volume={1} />
       <Sequence from={Math.round(HOOK_LEN * AD_FPS)} layout="none">
-        <Audio src={staticFile("voiceover/waitlist-risebrick.mp3")} volume={1} />
+        <Audio src={staticFile("voiceover/waitlist-risebrick-cta.mp3")} volume={1} />
       </Sequence>
       <Audio src={staticFile("sfx/ad-beat.wav")} volume={0.3} />
       {[...HOOK_SFX, ...SFX.map((s) => ({ ...s, at: s.at + HOOK_LEN }))].map((s, i) => (

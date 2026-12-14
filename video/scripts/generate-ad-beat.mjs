@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 const SR = 44100;
 /** Length of the hook line; the main voiceover starts here. */
 const HOOK = 5.45;
-const LEN = 47.2 + HOOK;
+const LEN = 50 + HOOK;
 const N = Math.ceil(LEN * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);

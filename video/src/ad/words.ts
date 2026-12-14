@@ -1,7 +1,8 @@
 /**
  * Word timings of the voiceover (ElevenLabs, Liberty X), seconds. Main take 1,
  * with the brand line (15.92–18.2) and the closing line (43.0–45.64) re-recorded
- * for Risebrick and spliced in: public/voiceover/waitlist-risebrick.mp3.
+ * for Risebrick and spliced in: public/voiceover/waitlist-risebrick-cta.mp3
+ * (closing line from rb-cta-a.mp3, placed at 42.84 s in the pause before "Join").
  */
 export const WORDS: { text: string; start: number; end: number }[] = [
   { text: "Roblox", start: 0.08, end: 0.56 },
@@ -113,10 +114,20 @@ export const WORDS: { text: string; start: number; end: number }[] = [
   { text: "be", start: 42, end: 42.16 },
   { text: "you?", start: 42.24, end: 42.88 },
   { text: "Join", start: 43.0, end: 43.16 },
-  { text: "the", start: 43.24, end: 43.32 },
-  { text: "waitlist", start: 43.44, end: 43.88 },
-  { text: "at", start: 44.04, end: 44.2 },
-  { text: "risebrick.com.", start: 44.36, end: 45.64 },
+  { text: "the", start: 43.2, end: 43.24 },
+  { text: "waitlist", start: 43.32, end: 43.8 },
+  { text: "at", start: 43.88, end: 44.04 },
+  { text: "risebrick.com.", start: 44.2, end: 45.27 },
+  { text: "Or", start: 45.8, end: 45.88 },
+  { text: "just", start: 45.96, end: 46.12 },
+  { text: "comment", start: 46.2, end: 46.52 },
+  { text: "\"tool\"...", start: 46.68, end: 47.4 },
+  { text: "and", start: 47.44, end: 47.48 },
+  { text: "I'll", start: 47.52, end: 47.64 },
+  { text: "send", start: 47.72, end: 47.88 },
+  { text: "you", start: 47.92, end: 47.96 },
+  { text: "the", start: 48.04, end: 48.12 },
+  { text: "link.", start: 48.28, end: 48.76 },
 ];
 
 /** Hook line (ElevenLabs, same voice, hook take 2), seconds from 0. The main voiceover starts after it. */

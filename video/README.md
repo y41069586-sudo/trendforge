@@ -84,7 +84,7 @@ REMOTION_BROWSER_EXECUTABLE=/pfad/zu/chrome-headless-shell npm run render:all
 Englischer Werbeclip für die Warteliste: schwarz/lime, Roblox-Look (Bausteine, Noppen, Spielknöpfe), Untertitel Wort für Wort im Takt der Stimme.
 
 - Code: `src/ad/` (`WaitlistAd.tsx` Szenen, `kit.tsx` Bausteine, `Caption.tsx` Untertitel, `words.ts` Wort-Timings der Stimme).
-- Stimme: ElevenLabs-Bibliotheksstimme „Liberty X – Transatlantic Global Narration“ (`eleven_v4`), Datei `public/voiceover/waitlist-risebrick.mp3` (nicht eingecheckt, bezahlte API-Ausgabe): Take 1 plus neu gesprochene Sätze „…building Risebrick.“ und „Join the waitlist at risebrick.com.“ (`rb-take1.mp3`, per ffmpeg an 15,76 s und 42,94 s eingesetzt). Neue Stimme = neue Wort-Timings (Whisper) in `words.ts`.
+- Stimme: ElevenLabs-Bibliotheksstimme „Liberty X – Transatlantic Global Narration“ (`eleven_v4`), Datei `public/voiceover/waitlist-risebrick-cta.mp3` (nicht eingecheckt, bezahlte API-Ausgabe): Take 1 plus neu gesprochener Satz „…building Risebrick.“ (`rb-take1.mp3`, per ffmpeg an 15,76 s eingesetzt) und neuer Schluss „Join the waitlist at risebrick.com. Or just comment tool and I'll send you the link.“ (`rb-cta-a.mp3`, ab 42,84 s in der Pause vor „Join“ angesetzt; früher wurde mitten im „J“ geschnitten, das knackte). Neue Stimme = neue Wort-Timings (Whisper) in `words.ts`.
 - Musik: selbst synthetisiert (`scripts/generate-ad-beat.mjs` → `public/sfx/ad-beat.wav`), Drop auf „Risebrick“ (17,28 s).
 - Alle Grafiken sind Illustrationen; Diagramme sind als „Example“ markiert, kein Fake-Gameplay.
 - Rendern: `npm run render:ad` (URL unter dem CTA: `--props '{"url":"trendforge.gg"}'`). Danach Lautheit für TikTok angleichen:
