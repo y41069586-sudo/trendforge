@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { IdeaLoop, TrendCarousel, type CarouselTrend } from "@/components/dashboard/ModeCardLoops";
 import { gameArt, VERDICT } from "@/components/dashboard/verdict";
-import { GameIcon } from "@/components/ui/GameIcon";
-import { IconArrow, IconClock, IconFlame, IconPencil, IconUsers } from "@/components/ui/icons";
+import { IconArrow, IconClock, IconFlame, IconPencil } from "@/components/ui/icons";
 import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { Sparkline } from "@/components/ui/Sparkline";
 import { latest, trendRisers } from "@/lib/data/trends";
@@ -13,10 +13,11 @@ import { formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Start" };
 
-const IDEAS = ["Horror", "Tycoon", "Obby", "Flugzeuge", "Kampf"];
-
 export default function DashboardHome() {
-  const top = trendRisers.filter((r) => r.mechanic).slice(0, 3);
+  const carousel: CarouselTrend[] = trendRisers
+    .filter((r) => r.mechanic)
+    .slice(0, 8)
+    .map((r) => ({ id: String(r.game.universe_id), icon: r.game.icon_url, name: displayName(r.game.name), tag: r.mechanic!.mechanic_tag, playing: latest(r).playing }));
   const first = (mockProfile.display_name ?? "").split(" ")[0];
 
   return (
@@ -38,25 +39,7 @@ export default function DashboardHome() {
             text="Nimm die Idee eines Spiels, das gerade auf Roblox steigt. Risebrick baut daraus ein eigenes Spiel, ohne etwas zu kopieren."
             cta="Trend wählen"
           >
-            <ul className="flex w-full max-w-[380px] flex-col gap-2.5">
-              {top.map((r, i) => (
-                <li
-                  key={r.game.universe_id}
-                  className="tile-dark flex items-center gap-3 p-2 pr-3.5 transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:translate-x-1"
-                  style={{ transitionDelay: `${i * 40}ms`, opacity: 1 - i * 0.22 }}
-                >
-                  <GameIcon src={r.game.icon_url} name={r.game.name} size={40} eager />
-                  <span className="min-w-0 flex-1">
-                    <span className="text-display block truncate text-[14px] font-bold text-fg">{r.mechanic!.mechanic_tag}</span>
-                    <span className="block truncate text-[12.5px] text-subtle">aus {displayName(r.game.name)}</span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent tabular-nums">
-                    <IconUsers className="size-3.5" />
-                    {formatNumber(latest(r).playing)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <TrendCarousel items={carousel} />
           </ModeCard>
         </RevealItem>
         <RevealItem className="h-full">
@@ -67,29 +50,7 @@ export default function DashboardHome() {
             text="Beschreib dein Spiel in einem Satz. Jedes Genre geht, von Horror mit Story bis Flugzeug."
             cta="Idee beschreiben"
           >
-            <div className="flex w-full max-w-[380px] flex-col items-center gap-4">
-              <div className="tile-dark flex w-full items-center gap-2 py-2 pr-2 pl-4">
-                <span className="min-w-0 flex-1 truncate text-[14px] text-fg">
-                  Horror-Story im Krankenhaus mit Cutscenes
-                  <span aria-hidden className="ml-0.5 inline-block h-4 w-[2px] translate-y-[3px] bg-accent motion-safe:animate-pulse" />
-                </span>
-                <span className="btn-mini shrink-0 px-3 py-1.5 text-[12.5px] transition-transform duration-150 group-hover:translate-y-[2px]">Bauen</span>
-              </div>
-              <ul className="flex flex-wrap justify-center gap-1.5">
-                {IDEAS.map((g, i) => (
-                  <li
-                    key={g}
-                    className={
-                      i === 0
-                        ? "rounded-[9px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[13px] text-fg"
-                        : "rounded-[9px] border border-white/10 px-2.5 py-1 text-[13px] text-muted"
-                    }
-                  >
-                    {g}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <IdeaLoop />
           </ModeCard>
         </RevealItem>
       </RevealGroup>
