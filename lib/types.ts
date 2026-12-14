@@ -1,5 +1,5 @@
 /**
- * Trendforge domain types.
+ * Risebrick domain types.
  *
  * Table types mirror the Supabase data model in CLAUDE.md column-for-column
  * (snake_case, ISO-8601 strings for timestamps) so the backend in Phase 3+
@@ -214,7 +214,7 @@ export interface PlanDefinition {
   badge: string | null;
 }
 
-/** Showcase entry: only real, Trendforge-generated games with real clips. */
+/** Showcase entry: only real, Risebrick-generated games with real clips. */
 export interface FaqItem {
   q: string;
   a: string;

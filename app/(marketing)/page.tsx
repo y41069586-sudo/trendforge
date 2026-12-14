@@ -1,4 +1,5 @@
 import { DashboardPreview } from "@/components/landing/DashboardPreview";
+import { GameModesSection } from "@/components/landing/GameModesSection";
 import { FaqSection } from "@/components/landing/FaqSection";
 import { Footer } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
@@ -27,6 +28,7 @@ export default function LandingPage() {
           <Hero />
           <Suspense><TrendTicker risers={trendRisers} /></Suspense>
           <Suspense><HowItWorks /></Suspense>
+          <Suspense><GameModesSection /></Suspense>
         </div>
         <Suspense><DashboardPreview /></Suspense>
         <div className="overflow-x-clip">

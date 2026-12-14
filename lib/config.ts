@@ -9,7 +9,7 @@ export const media = {
   heroVideo: null as string | null,
   /** Poster frame for the hero video, e.g. "/video/launch-16x9.jpg" */
   heroPoster: null as string | null,
-  /** Real Roblox Studio recording of a Trendforge-generated game (MP4/WebM loop). */
+  /** Real Roblox Studio recording of a Risebrick-generated game (MP4/WebM loop). */
   heroGameplayClip: null as string | null,
   heroGameplayPoster: null as string | null,
 };

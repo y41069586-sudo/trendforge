@@ -8,7 +8,7 @@ import { SectionHeading } from "./SectionHeading";
 const STEPS = [
   {
     title: "Jeden Tag gemessen",
-    text: "Trendforge schaut jeden Tag, wie viele Leute dein Spiel spielen.",
+    text: "Risebrick schaut jeden Tag, wie viele Leute dein Spiel spielen.",
   },
   {
     title: "Montag, 9 Uhr",
@@ -128,7 +128,7 @@ export function DashboardPreview() {
                 wallpapers={[{ key: "update", background: WALLPAPER }]}
                 notification={{
                   key: "update",
-                  title: "Trendforge",
+                  title: "Risebrick",
                   body: `${game}: Updaten. ${delta} Spieler diese Woche, dein Update-Vorschlag liegt bereit.`,
                 }}
               />

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Trendforge design tokens. Rules: DESIGN.md.
+ * Risebrick design tokens. Rules: DESIGN.md.
  * Lime means something (growth, update, progress, the one primary action).
  */
 @theme {
@@ -932,3 +932,4 @@ html.lenis body {
   [data-iv]:not([data-inview]) .notif-in { animation: none; opacity: 0; }
   [data-inview] .notif-in { animation-delay: 0.45s; }
 }
+

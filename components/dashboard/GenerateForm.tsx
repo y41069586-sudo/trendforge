@@ -197,7 +197,7 @@ export function GenerateForm({ mechanics, sources }: { mechanics: Mechanic[]; so
           ) : (
             <m.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
               <Panel
-                title="trendforge / Pipeline"
+                title="risebrick / Pipeline"
                 meta={
                   <span className="flex items-center gap-1.5 rounded-[5px] border border-line px-2 py-0.5 text-[11px] text-muted">
                     <span className="size-1.5 rounded-[1.5px] bg-subtle" />

@@ -34,7 +34,7 @@ export function HowItWorks() {
                 <span className="text-accent">3 Schritten</span>
               </>
             }
-            sub="Du suchst keine Ideen mehr. Trendforge zeigt dir, was gerade abgeht, baut dein Spiel und sagt dir jede Woche, wie es weitergeht."
+            sub="Du suchst keine Ideen mehr. Risebrick zeigt dir, was gerade abgeht, baut dein Spiel und sagt dir jede Woche, wie es weitergeht."
           />
           <RevealGroup
             as="ol"
@@ -84,7 +84,7 @@ export function HowItWorks() {
                 <StepText
                   n={1}
                   title="Trend erkennen"
-                  text="Trendforge scannt die Roblox-Charts und zeigt dir, welche Spielidee gerade steigt."
+                  text="Risebrick scannt die Roblox-Charts und zeigt dir, welche Spielidee gerade steigt."
                 />
               </div>
             </RevealItem>
@@ -133,7 +133,7 @@ export function HowItWorks() {
                 <StepText
                   n={2}
                   title="Spiel generieren"
-                  text="Ein Satz reicht: Trendforge baut die Mechanik mit deinem Theme und veröffentlicht sie in dein Universe."
+                  text="Ein Satz reicht: Risebrick baut die Mechanik mit deinem Theme und veröffentlicht sie in dein Universe."
                 />
               </div>
             </RevealItem>
@@ -166,7 +166,7 @@ export function HowItWorks() {
                 <StepText
                   n={3}
                   title="Wöchentlich optimieren"
-                  text="Jeden Montag sagt dir Trendforge, ob du dein Spiel updaten, behalten oder einstellen solltest."
+                  text="Jeden Montag sagt dir Risebrick, ob du dein Spiel updaten, behalten oder einstellen solltest."
                 />
               </div>
             </RevealItem>

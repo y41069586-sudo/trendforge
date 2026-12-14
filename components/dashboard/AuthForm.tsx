@@ -32,7 +32,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (isSignup && !adult) {
-      setError("Trendforge ist nur für Entwickler ab 18 Jahren.");
+      setError("Risebrick ist nur für Entwickler ab 18 Jahren.");
       return;
     }
     setError(null);
@@ -49,7 +49,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       className="glass rounded-[10px] bg-[#0f1215]/85 p-7 shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)] backdrop-blur-xl"
     >
       <h1 className="text-2xl font-semibold tracking-[-0.035em] text-fg">{isSignup ? "Konto erstellen" : "Willkommen zurück"}</h1>
-      <p className="mt-1.5 text-sm text-muted">{isSignup ? "Starte mit deinem ersten Trend." : "Melde dich bei Trendforge an."}</p>
+      <p className="mt-1.5 text-sm text-muted">{isSignup ? "Starte mit deinem ersten Trend." : "Melde dich bei Risebrick an."}</p>
 
       <Button variant="secondary" className="mt-6 w-full" type="button" onClick={() => router.push("/dashboard/trends")}>
         <GoogleIcon />

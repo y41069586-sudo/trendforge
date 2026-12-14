@@ -2,8 +2,8 @@ import type { FaqItem } from "@/lib/types";
 
 export const faq: FaqItem[] = [
   {
-    q: "Was genau macht Trendforge?",
-    a: "Trendforge beobachtet die Roblox-Charts, erkennt Spiele mit stark steigenden Spielerzahlen und analysiert deren Kernmechanik. Daraus generiert es mit deinem eigenen Theme ein spielbares Spiel, veröffentlicht es per Roblox OAuth in dein Universe und gibt dir jede Woche eine Empfehlung: updaten, behalten oder einstellen.",
+    q: "Was genau macht Risebrick?",
+    a: "Risebrick beobachtet die Roblox-Charts, erkennt Spiele mit stark steigenden Spielerzahlen und analysiert deren Kernmechanik. Daraus generiert es mit deinem eigenen Theme ein spielbares Spiel, veröffentlicht es per Roblox OAuth in dein Universe und gibt dir jede Woche eine Empfehlung: updaten, behalten oder einstellen.",
   },
   {
     q: "Ist das nicht einfach ein Klon?",
@@ -18,11 +18,11 @@ export const faq: FaqItem[] = [
     a: "Das Spiel wird in dein eigenes Roblox-Universe veröffentlicht und läuft unter deinem Account. Du kannst den Code jederzeit als Rojo-Projekt herunterladen und selbst weiterentwickeln.",
   },
   {
-    q: "Welche Daten speichert Trendforge?",
+    q: "Welche Daten speichert Risebrick?",
     a: "Nur aggregierte Zahlen wie gleichzeitige Spieler (CCU) und Besuche. Wir speichern keine Daten über einzelne Spieler. Deine Roblox-Zugangstokens werden verschlüsselt gespeichert.",
   },
   {
-    q: "Wer kann Trendforge nutzen?",
-    a: "Trendforge richtet sich ausschließlich an Entwickler ab 18 Jahren. Bei Anmeldung, Warteliste und Bezahlung bestätigst du, dass du volljährig bist.",
+    q: "Wer kann Risebrick nutzen?",
+    a: "Risebrick richtet sich ausschließlich an Entwickler ab 18 Jahren. Bei Anmeldung, Warteliste und Bezahlung bestätigst du, dass du volljährig bist.",
   },
 ];

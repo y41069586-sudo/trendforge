@@ -70,7 +70,7 @@ export function Hero() {
             className="rise-in mt-6 max-w-[34rem] text-[17px] leading-relaxed text-fg-2 sm:text-lg"
             style={{ "--d": "0.3s" } as React.CSSProperties}
           >
-            Trendforge findet steigende Spielideen in den Roblox-Charts, baut
+            Risebrick findet steigende Spielideen in den Roblox-Charts, baut
             daraus ein Spiel mit deinem Theme und veröffentlicht es in dein
             Universe. Jede Woche sagt es dir: updaten oder einstellen.
           </p>

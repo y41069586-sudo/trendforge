@@ -242,7 +242,7 @@ export function PromptToGame({
             <span className="size-2.5 rounded-[1.5px] bg-white/10" />
           </span>
           <span className="hidden text-[12.5px] text-muted sm:inline">
-            trendforge <span className="text-subtle">/</span> <span className="text-fg/90">Generieren</span>
+            risebrick <span className="text-subtle">/</span> <span className="text-fg/90">Generieren</span>
           </span>
           <span className="ml-auto flex items-center gap-2">
             <span

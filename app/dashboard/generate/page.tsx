@@ -22,7 +22,7 @@ export default function GeneratePage() {
   }
   return (
     <>
-      <PageHeader title="Generieren" badge={<LiveDataBadge takenAt={TRENDS_TAKEN_AT} compact />} sub="Mechanik aus den aktuellen Roblox-Charts wählen, eigenes Theme festlegen. Trendforge baut und veröffentlicht das Spiel (Generator ab Phase 5)." />
+      <PageHeader title="Generieren" badge={<LiveDataBadge takenAt={TRENDS_TAKEN_AT} compact />} sub="Mechanik aus den aktuellen Roblox-Charts wählen, eigenes Theme festlegen. Risebrick baut und veröffentlicht das Spiel (Generator ab Phase 5)." />
       <Suspense fallback={<div className="glass h-[520px] rounded-[10px]" />}>
         <GenerateForm mechanics={mechanics} sources={sources} />
       </Suspense>

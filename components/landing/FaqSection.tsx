@@ -9,7 +9,7 @@ export function FaqSection() {
         <Reveal className="flex flex-col gap-5 lg:sticky lg:top-32 lg:self-start">
           <h2 className="text-display text-[2.2rem] leading-[1.06] font-bold text-fg sm:text-[3.1rem]">Häufige <span className="text-accent">Fragen</span></h2>
           <p className="max-w-sm text-base leading-relaxed text-muted">
-            Was Trendforge macht, was es nicht macht und wem das generierte Spiel gehört.
+            Was Risebrick macht, was es nicht macht und wem das generierte Spiel gehört.
           </p>
         </Reveal>
         <Faq items={faq} />

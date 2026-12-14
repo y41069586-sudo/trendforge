@@ -9,12 +9,13 @@ import "./globals.css";
 const display = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", display: "swap", weight: ["600", "700", "800", "900"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://risebrick.com"),
   title: {
-    default: "Trendforge – Vom Trend zum Spiel in Minuten",
-    template: "%s · Trendforge",
+    default: "Risebrick – Vom Trend zum Spiel in Minuten",
+    template: "%s · Risebrick",
   },
   description:
-    "Trendforge erkennt steigende Mechaniken in den Roblox-Charts, generiert daraus ein spielbares Spiel mit deinem Theme und veröffentlicht es direkt in dein Universe. Für Entwickler ab 18.",
+    "Risebrick erkennt steigende Mechaniken in den Roblox-Charts, generiert daraus ein spielbares Spiel mit deinem Theme und veröffentlicht es direkt in dein Universe. Für Entwickler ab 18.",
 };
 
 export const viewport: Viewport = {
