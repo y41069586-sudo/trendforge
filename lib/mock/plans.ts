@@ -1,5 +1,5 @@
 /**
- * MOCK DATA – Phase 1. Prices from CLAUDE.md (all monthly, yearly = 12 × monthly − 15 %);
+ * MOCK DATA – Phase 1. Prices from CLAUDE.md (all monthly, yearly = 12 × monthly − 16 %);
  * Stripe price IDs follow in Phase 8.
  * TODO(owner): confirm what Founding Dev includes (active games, generations/month).
  */
@@ -43,8 +43,8 @@ export const plans: PlanDefinition[] = [
   },
 ];
 
-/** Yearly billing: 12 months minus this discount (Owner, Dec. 2026: 15 %). */
-export const YEARLY_DISCOUNT = 0.15;
+/** Yearly billing: 12 months minus this discount (Owner, Dec. 2026: 16 %). */
+export const YEARLY_DISCOUNT = 0.16;
 
 const cents = (n: number) => Math.round(n * 100) / 100;
 
