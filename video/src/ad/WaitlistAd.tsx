@@ -36,7 +36,9 @@ import {
   type Faces,
 } from "./kit";
 
-export const AD_DURATION = 47 * AD_FPS;
+/** Length of the hook line (s); the main voiceover and all scenes after it start here. */
+export const HOOK_LEN = 5.45;
+export const AD_DURATION = Math.ceil((47 + HOOK_LEN) * AD_FPS);
 
 export type WaitlistAdProps = {
   /** Waitlist URL shown under the CTA. Empty = only "Link in bio". */
@@ -81,6 +83,85 @@ function StepHeader({ t, at, n, title }: { t: number; at: number; n: number; tit
       </Brick>
       <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 66, letterSpacing: "-0.03em", color: C.fg }}>{title}</div>
     </div>
+  );
+}
+
+/* ================================================================ hook */
+
+/** 0–5.45 (hook voiceover) "You want to make money with Roblox… but nobody plays your games? Here's why." */
+function SceneHook({ t }: { t: number }) {
+  const BUT = 2.4;
+  const enter = sp(t, -0.12, { damping: 18, stiffness: 260 });
+  const press = t < 0.56 ? 0 : t < 0.63 ? ez(t, 0.56, 0.63) : 1 - ez(t, 0.63, 0.9) * 0.8;
+  const live = t >= 0.8 && t < BUT;
+  const sad = ez(t, BUT, BUT + 0.35);
+  const zero = sp(t, 2.72, { damping: 15, stiffness: 320 });
+  const out = ez(t, 4.72, 5.45, (x) => x * x * x);
+  const [sx, sy] = shake(t, 2.72, 16);
+  const S = 58;
+  const plate: Array<{ x: number; y: number; z: number; h: number; c: string }> = [];
+  for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) plate.push({ x, y, z: 0, h: 0.3, c: (x + y) % 2 ? "#2a3038" : "#232830" });
+  plate.push({ x: 1, y: 1, z: 0.3, h: 1, c: "#eceef1" }, { x: 1, y: 1, z: 1.3, h: 1, c: "#eceef1" }, { x: 1, y: 1, z: 2.3, h: 1, c: "#ffc24d" });
+  plate.push({ x: 2, y: 3, z: 0.3, h: 1, c: "#a6ff4d" }, { x: 3, y: 3, z: 0.3, h: 1, c: "#a6ff4d" }, { x: 3, y: 1, z: 0.3, h: 1, c: "#5a4632" }, { x: 3, y: 1, z: 1.3, h: 1, c: "#a6ff4d" });
+  plate.sort((a, b) => a.x + a.y - (b.x + b.y) || a.z - b.z);
+  const dots = Math.floor(t * 4) % 3;
+  return (
+    <AbsoluteFill style={{ transform: `scale(${lerp(1, 2.6, out)})`, transformOrigin: "540px 760px", opacity: 1 - ez(t, 5.1, 5.45) }}>
+      <div style={abs(140, 280, { width: 800, transform: `translate3d(${sx}px, ${sy}px, 0) scale(${lerp(1.15, 1, enter)})`, opacity: Math.min(1, enter * 2.5) })}>
+        <Panel accent={live} style={{ padding: 30 }}>
+          <div style={{ height: 380, borderRadius: 18, background: "#0b0d10", border: "2px solid rgba(255,255,255,0.06)", overflow: "hidden", filter: `grayscale(${sad}) brightness(${lerp(1, 0.6, sad)})` }}>
+            <svg width={736} height={380} viewBox="-368 -262 736 380">
+              {plate.map((b, i) => {
+                const f = facesFrom(b.c);
+                return (
+                  <g key={i}>
+                    <IsoBox x={b.x - 2} y={b.y - 2} z={b.z} w={1} d={1} h={b.h} s={S} faces={f} />
+                    <IsoStuds x={b.x - 2} y={b.y - 2} z={b.z + b.h} s={S} faces={f} />
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "26px 6px 24px" }}>
+            <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 60, letterSpacing: "-0.03em", color: C.fg }}>My game</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+              <span style={{ fontFamily: BODY, fontWeight: 600, fontSize: 38, color: C.muted }}>Playing</span>
+              {t < 2.72 ? (
+                <div style={{ display: "flex", gap: 10, width: 90 }}>
+                  {[0, 1, 2].map((k) => (
+                    <div key={k} style={{ width: 18, height: 18, borderRadius: 4, background: k === dots ? C.fg : "#3a414c" }} />
+                  ))}
+                </div>
+              ) : (
+                <div style={{ width: 90, fontFamily: DISPLAY, fontWeight: 900, fontSize: 128, lineHeight: 1, color: C.danger, textShadow: "0 0.05em 0 #c22a3b, 0 0.1em 0 #6d1220", transform: `scale(${lerp(2.4, 1, zero)})` }}>0</div>
+              )}
+            </div>
+          </div>
+          <GameButton label={t < 0.63 ? "Publish" : "Published"} tone={t < BUT ? "lime" : "slate"} w={740} h={130} fontSize={60} press={press} glow={live ? 0.8 : 0} />
+        </Panel>
+      </div>
+      {/* Money dream: bricks burst out of the button */}
+      {t >= 0.8 &&
+        t < 2.6 &&
+        Array.from({ length: 14 }, (_, i) => {
+          const p = ez(t, 0.8 + i * 0.05, 2.0 + i * 0.05, (x) => x);
+          const ang = -Math.PI / 2 + (rand(i + 11) - 0.5) * 1.6;
+          const v = 900 + rand(i + 3) * 500;
+          const x = 520 + Math.cos(ang) * v * p;
+          const y = 1050 + Math.sin(ang) * v * p + 1400 * p * p;
+          return (
+            <div key={i} style={abs(x, y, { opacity: p > 0 ? 1 - p : 0, transform: `rotate(${p * 540 * (rand(i) - 0.5)}deg)` })}>
+              <Brick w={72} h={40} studs={2} radius={6} edge={6} />
+            </div>
+          );
+        })}
+      {/* Nobody: a lone grey block rolls past */}
+      {t >= 2.9 && (
+        <div style={abs(lerp(1120, -140, ez(t, 2.9, 4.4, (x) => x)), 1150 - Math.abs(Math.sin((t - 2.9) * 7)) * 30, { transform: `rotate(${-(t - 2.9) * 420}deg)` })}>
+          <div style={{ width: 70, height: 70, borderRadius: 10, background: "linear-gradient(180deg, #6b7380, #4a5059)", boxShadow: "inset 0 2px 0 rgba(255,255,255,0.25)" }} />
+        </div>
+      )}
+    </AbsoluteFill>
   );
 }
 
@@ -864,6 +945,17 @@ function SceneCta({ t, url }: { t: number; url: string }) {
 
 /* ================================================================ sound */
 
+/** Hook sounds, in hook time. */
+const HOOK_SFX: Array<{ at: number; file: string; volume: number }> = [
+  { at: 0.56, file: "click", volume: 0.7 },
+  { at: 0.82, file: "tick", volume: 0.3 },
+  { at: 0.98, file: "tick", volume: 0.3 },
+  { at: 1.14, file: "tick", volume: 0.3 },
+  { at: 2.72, file: "impact", volume: 0.45 },
+  { at: 4.62, file: "whoosh-long", volume: 0.45 },
+];
+
+/** Main sounds, in main time (shifted by HOOK_LEN when played). */
 const SFX: Array<{ at: number; file: string; volume: number }> = [
   ...[3.0, 6.2, 7.95, 13.04, 18.52, 19.72, 24.5, 30.22, 37.12, 42.96].map((at) => ({ at: at - 0.08, file: "whoosh", volume: 0.32 })),
   { at: 0.35, file: "tick", volume: 0.2 },
@@ -897,13 +989,16 @@ const SFX: Array<{ at: number; file: string; volume: number }> = [
 
 export function WaitlistAd({ url }: WaitlistAdProps) {
   const frame = useCurrentFrame();
-  const t = frame / AD_FPS;
+  const raw = frame / AD_FPS;
+  /** Main time: 0 = start of the main voiceover, right after the hook. */
+  const t = raw - HOOK_LEN;
   const glowY = t < 13.04 ? 800 : t < 15.92 ? 900 : t < 18.52 ? 760 : t < 37.12 ? 780 : t < 42.96 ? 520 : 760;
   const glow = t >= 37.12 && t < 42.96 ? lerp(0.8, 1.6, ez(t, 40.3, 42.3)) : 1;
   return (
     <AbsoluteFill style={{ background: C.bg, overflow: "hidden" }}>
-      <Backdrop t={t} glow={glow} glowY={glowY} />
-      <Scene t={t} a={-0.2} b={3.0}>
+      <Backdrop t={raw} glow={t < 0 ? 1 : glow} glowY={t < 0 ? 700 : glowY} />
+      {t < 0 && <SceneHook t={raw} />}
+      <Scene t={t} a={0} b={3.0}>
         <SceneMillions t={t} />
       </Scene>
       <Scene t={t} a={3.0} b={6.2}>
@@ -940,11 +1035,14 @@ export function WaitlistAd({ url }: WaitlistAdProps) {
         <SceneCta t={t} url={url} />
       </Scene>
 
-      <Caption t={t} />
+      {t < 0 ? <Caption t={raw} hook /> : <Caption t={t} />}
 
-      <Audio src={staticFile("voiceover/waitlist-take1.mp3")} volume={1} />
+      <Audio src={staticFile("voiceover/hook-take2.mp3")} volume={1} />
+      <Sequence from={Math.round(HOOK_LEN * AD_FPS)} layout="none">
+        <Audio src={staticFile("voiceover/waitlist-take1.mp3")} volume={1} />
+      </Sequence>
       <Audio src={staticFile("sfx/ad-beat.wav")} volume={0.3} />
-      {SFX.map((s, i) => (
+      {[...HOOK_SFX, ...SFX.map((s) => ({ ...s, at: s.at + HOOK_LEN }))].map((s, i) => (
         <Sequence key={i} from={Math.round(s.at * AD_FPS)} durationInFrames={Math.round(2.4 * AD_FPS)} layout="none">
           <Audio src={staticFile(`sfx/${s.file}.wav`)} volume={s.volume} />
         </Sequence>

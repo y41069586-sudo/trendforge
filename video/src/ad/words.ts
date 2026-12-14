@@ -115,3 +115,21 @@ export const WORDS: { text: string; start: number; end: number }[] = [
   { text: "in", start: 44.4, end: 44.48 },
   { text: "bio.", start: 44.68, end: 45.28 },
 ];
+
+/** Hook line (ElevenLabs, same voice, hook take 2), seconds from 0. The main voiceover starts after it. */
+export const HOOK_WORDS: { text: string; start: number; end: number }[] = [
+  { text: "You", start: 0.16, end: 0.24 },
+  { text: "want", start: 0.32, end: 0.4 },
+  { text: "to", start: 0.44, end: 0.48 },
+  { text: "make", start: 0.56, end: 0.72 },
+  { text: "money", start: 0.8, end: 1.04 },
+  { text: "with", start: 1.12, end: 1.2 },
+  { text: "Roblox...", start: 1.36, end: 2.13 },
+  { text: "but", start: 2.4, end: 2.56 },
+  { text: "nobody", start: 2.72, end: 3.04 },
+  { text: "plays", start: 3.12, end: 3.36 },
+  { text: "your", start: 3.44, end: 3.52 },
+  { text: "games?", start: 3.6, end: 4.12 },
+  { text: "Here's", start: 4.72, end: 4.96 },
+  { text: "why.", start: 5.04, end: 5.41 },
+];

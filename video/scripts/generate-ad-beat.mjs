@@ -1,8 +1,10 @@
 /**
  * Synthesises the music bed for the TikTok waitlist ad (public/sfx/ad-beat.wav).
  * Dark minimal trap, 140 BPM half-time, A minor. Sections follow the
- * voiceover: hook, drop-out on "one mistake", riser into the drop on
- * "Trendforge" (17.28 s), breakdown before "will it be you?", second drop.
+ * voiceover: hook line (groove, deflates on "but", silent beat, hit on
+ * "Here's why"), then the main voiceover from HOOK s on: drop-out on "one
+ * mistake", riser into the drop on "Trendforge", breakdown before "will it
+ * be you?", second drop. Times below the hook are main-voiceover times.
  * Pure Node, no dependencies. Run: node scripts/generate-ad-beat.mjs
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -10,7 +12,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SR = 44100;
-const LEN = 47.2;
+/** Length of the hook line; the main voiceover starts here. */
+const HOOK = 5.45;
+const LEN = 47.2 + HOOK;
 const N = Math.ceil(LEN * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
@@ -18,8 +22,8 @@ const R = new Float32Array(N);
 const BPM = 140;
 const BEAT = 60 / BPM;
 const BAR = BEAT * 4;
-const DROP = 17.28;
-const DROP2 = 42.24;
+const DROP = 17.28 + HOOK;
+const DROP2 = 42.24 + HOOK;
 const ORIGIN = DROP - Math.ceil(DROP / BAR) * BAR; // bar grid lands on the drop
 
 // Deterministic noise
@@ -37,8 +41,21 @@ const add = (i, v, pan = 0) => {
 };
 
 /** Section gains per instrument at time t. */
-function mix(t) {
-  const full = (t >= DROP && t < 37.1) || (t >= DROP2 && t < 46.0);
+function mix(tt) {
+  if (tt < HOOK) {
+    const groove = tt < 2.4;
+    const deflate = tt >= 2.4 && tt < 4.15;
+    return {
+      kick: groove ? 0.8 : 0,
+      clap: groove ? 0.6 : 0,
+      hat: groove ? 0.6 : deflate ? 0.25 : 0,
+      sub: groove ? 0.7 : deflate ? 0.4 : 0,
+      pad: groove ? 0.8 : deflate ? 0.7 : tt >= 4.72 ? 0.8 : 0,
+      pluck: 0,
+    };
+  }
+  const t = tt - HOOK;
+  const full = (t >= 17.28 && t < 37.1) || (t >= 42.24 && t < 46.0);
   const intro = t < 6.2;
   const build = t >= 7.95 && t < 15.85;
   const breakdown = t >= 37.1 && t < 42.0;
@@ -208,14 +225,17 @@ for (let b = firstBar; b <= lastBar; b++) {
   }
 }
 
+// Hook: hit on "Here's why"
+kick(4.72, 1);
+sub(4.72, 41.2, 0.9, 0.9);
 // One heavy sub on "one mistake" (6.72) during the drop-out
-sub(6.72, 41.2, 1.2, 0.9);
+sub(HOOK + 6.72, 41.2, 1.2, 0.9);
 // Snare roll + riser into the drop
-riser(15.9, 17.2);
+riser(HOOK + 15.9, HOOK + 17.2);
 {
-  let t = 15.9;
-  while (t < 17.15) {
-    const p = (t - 15.9) / 1.25;
+  let t = HOOK + 15.9;
+  while (t < HOOK + 17.15) {
+    const p = (t - HOOK - 15.9) / 1.25;
     clap(t, 0.15 + 0.35 * p, 0.05);
     t += p < 0.4 ? BEAT / 2 : p < 0.75 ? BEAT / 4 : BEAT / 8;
   }
@@ -223,12 +243,12 @@ riser(15.9, 17.2);
 // Drops: big 808 + kick
 kick(DROP, 1);
 sub(DROP, 55, BAR, 1);
-riser(41.0, 42.0);
+riser(HOOK + 41.0, HOOK + 42.0);
 kick(DROP2, 1);
 sub(DROP2, 55, BAR, 1);
 // End hit
-kick(46.0, 1);
-sub(46.0, 55, 1.15, 1);
+kick(HOOK + 46.0, 1);
+sub(HOOK + 46.0, 55, 1.15, 1);
 
 // Normalise and write 16-bit stereo WAV
 let peak = 0;
@@ -255,4 +275,4 @@ for (let i = 0; i < N; i++) {
 const out = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "sfx", "ad-beat.wav");
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, buf);
-console.log(`ad-beat.wav written (${LEN}s, drop at ${DROP}s)`);
+console.log(`ad-beat.wav written (${LEN}s, drop at ${DROP.toFixed(2)}s)`);

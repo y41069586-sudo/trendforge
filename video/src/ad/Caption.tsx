@@ -3,11 +3,11 @@
  * timestamp (from words.ts). Key words get the lime toy edge, bad news red.
  */
 import { DISPLAY, lerp, sp } from "./kit";
-import { WORDS } from "./words";
+import { HOOK_WORDS, WORDS as MAIN_WORDS } from "./words";
 
 type Mark = "lime" | "red" | "grey";
 
-interface Chunk {
+export interface Chunk {
   /** Inclusive word index range in WORDS. */
   from: number;
   to: number;
@@ -16,7 +16,7 @@ interface Chunk {
   hidden?: boolean;
 }
 
-const CHUNKS: Chunk[] = [
+export const MAIN_CHUNKS: Chunk[] = [
   { from: 0, to: 2 },
   { from: 3, to: 6, marks: { 4: "lime" } },
   { from: 7, to: 9 },
@@ -56,6 +56,16 @@ const CHUNKS: Chunk[] = [
   { from: 108, to: 113, hidden: true },
 ];
 
+export const HOOK_CHUNKS: Chunk[] = [
+  { from: 0, to: 3 },
+  { from: 4, to: 6, marks: { 4: "lime", 5: "lime", 6: "lime" } },
+  { from: 7, to: 8, marks: { 8: "red" } },
+  { from: 9, to: 11, marks: { 11: "red" } },
+  { from: 12, to: 13, marks: { 12: "lime", 13: "lime" } },
+];
+
+type Word = { text: string; start: number; end: number };
+
 const SHADOW: Record<Mark | "fg", string> = {
   fg: "0 0.06em 0 rgba(0,0,0,0.55), 0 0.1em 0.18em rgba(0,0,0,0.55)",
   lime: "0 0.045em 0 #4f9e1c, 0 0.09em 0 #2c5c0f, 0 0.16em 0.12em rgba(0,0,0,0.5)",
@@ -64,7 +74,9 @@ const SHADOW: Record<Mark | "fg", string> = {
 };
 const COLOR: Record<Mark | "fg", string> = { fg: "#f4f6f8", lime: "#a6ff4d", red: "#ff5c6c", grey: "#c9ced6" };
 
-export function Caption({ t, y = 1330 }: { t: number; y?: number }) {
+export function Caption({ t, y = 1330, hook = false }: { t: number; y?: number; hook?: boolean }) {
+  const WORDS: Word[] = hook ? HOOK_WORDS : MAIN_WORDS;
+  const CHUNKS = hook ? HOOK_CHUNKS : MAIN_CHUNKS;
   const idx = CHUNKS.findIndex((c, i) => {
     const start = WORDS[c.from].start - 0.06;
     const next = CHUNKS[i + 1];
