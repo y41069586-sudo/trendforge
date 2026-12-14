@@ -21,6 +21,7 @@ type FieldDef =
   | { type: "boolean"; default?: boolean; description: string }
   | { type: "enum"; values: string[]; default?: string; description: string }
   | { type: "color"; default?: string; description: string }
+  | { type: "vector3"; default?: [number, number, number]; description: string }
   | { type: "list"; items: FieldDef; maxItems?: number; default?: unknown[]; description: string }
   | { type: "object"; fields: Record<string, FieldDef>; description: string };
 
@@ -49,6 +50,11 @@ const FieldDef: z.ZodType<FieldDef> = z.lazy(() =>
     z.object({
       type: z.literal("color"),
       default: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+      description: z.string(),
+    }),
+    z.object({
+      type: z.literal("vector3"),
+      default: z.tuple([z.number(), z.number(), z.number()]).optional(),
       description: z.string(),
     }),
     z.object({
@@ -161,6 +167,11 @@ function resolveField(def: FieldDef, value: unknown, path: string): unknown {
     case "color":
       if (typeof value !== "string" || !/^#[0-9a-fA-F]{6}$/.test(value)) {
         throw new ConfigError(`${path}: Farbe als #rrggbb`);
+      }
+      return value;
+    case "vector3":
+      if (!Array.isArray(value) || value.length !== 3 || !value.every((n) => typeof n === "number" && Number.isFinite(n))) {
+        throw new ConfigError(`${path}: Vektor als [x, y, z] erwartet`);
       }
       return value;
     case "list": {

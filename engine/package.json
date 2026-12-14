@@ -5,7 +5,10 @@
   "scripts": {
     "build-game": "node src/cli.ts build",
     "check": "tsc --noEmit -p .",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\"",
+    "check-library": "node src/cli.ts check-library",
+    "test:luau": "lune run scripts/test-luau.luau",
+    "lint:luau": "selene library runtime scripts"
   },
   "dependencies": {
     "zod": "^4.6.7"

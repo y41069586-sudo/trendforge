@@ -1,0 +1,78 @@
+local Signal = require("./shared")
+
+return function(t)
+	t.test("Fire ruft alle Listener mit Argumenten", function()
+		local s = Signal.new()
+		local got = {}
+		s:Connect(function(a, b)
+			table.insert(got, a + b)
+		end)
+		s:Connect(function(a)
+			table.insert(got, a)
+		end)
+		s:Fire(2, 3)
+		task.wait()
+		table.sort(got)
+		t.expect(got).toEqual({ 2, 5 })
+	end)
+
+	t.test("Disconnect und Once", function()
+		local s = Signal.new()
+		local count, once = 0, 0
+		local c = s:Connect(function()
+			count += 1
+		end)
+		s:Once(function()
+			once += 1
+		end)
+		s:Fire()
+		s:Fire()
+		c:Disconnect()
+		s:Fire()
+		task.wait()
+		t.expect(count).toBe(2)
+		t.expect(once).toBe(1)
+		t.expect(c.Connected).toBe(false)
+		t.expect(s:ListenerCount()).toBe(0)
+	end)
+
+	t.test("ein fehlerhafter Listener stoppt die anderen nicht", function()
+		local s = Signal.new()
+		local reached = false
+		s:Connect(function()
+			error("kaputt")
+		end)
+		s:Connect(function()
+			reached = true
+		end)
+		s:Fire()
+		task.wait()
+		t.expect(reached).toBe(true)
+	end)
+
+	t.test("Wait liefert die Werte des nächsten Fire", function()
+		local s = Signal.new()
+		task.delay(0, function()
+			s:Fire("los", 7)
+		end)
+		local a, b = s:Wait()
+		t.expect(a).toBe("los")
+		t.expect(b).toBe(7)
+	end)
+
+	t.test("während Fire verbundene Listener laufen erst beim nächsten Fire", function()
+		local s = Signal.new()
+		local late = 0
+		s:Once(function()
+			s:Connect(function()
+				late += 1
+			end)
+		end)
+		s:Fire()
+		task.wait()
+		t.expect(late).toBe(0)
+		s:Fire()
+		task.wait()
+		t.expect(late).toBe(1)
+	end)
+end

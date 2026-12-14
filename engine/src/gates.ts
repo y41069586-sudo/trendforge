@@ -3,7 +3,10 @@
  * Each gate returns findings the repair agent can read; nothing here
  * silently "fixes" code.
  *
- * Today: Selene lint (Roblox standard library) and Rojo build.
+ * Game gates: Selene lint (Roblox standard library), Rojo build, and a
+ * structure check of the built place with Lune (scripts/inspect-place.luau).
+ * Library gates: Selene lint (warnings count) and the Luau tests of every
+ * building block, run with Lune (scripts/test-luau.luau).
  * Next: Luau type check, economy simulation, headless tests via the
  * Open Cloud Luau Execution API, playtest farm with screenshots.
  */
@@ -43,8 +46,70 @@ export function rojoGate(result: BuildResult): GateResult {
   }
 }
 
+/** Reads the built place with Lune and checks it against the runtime contract. */
+export function placeGate(result: BuildResult): GateResult {
+  const run = spawnSync(
+    "lune",
+    ["run", "scripts/inspect-place.luau", result.placeFile, result.order.join(",")],
+    { cwd: ENGINE_DIR, encoding: "utf8" },
+  );
+  if (run.error) return { gate: "place", ok: false, findings: [`lune nicht startbar: ${run.error.message}`] };
+  const line = run.stdout.split("\n").find((l) => l.startsWith("TRENDFORGE_PLACE "));
+  if (!line) return { gate: "place", ok: false, findings: [(run.stderr || run.stdout).trim().slice(-2000)] };
+  const parsed = JSON.parse(line.slice("TRENDFORGE_PLACE ".length)) as { ok: boolean; findings: string[] | object };
+  return { gate: "place", ok: parsed.ok, findings: Array.isArray(parsed.findings) ? parsed.findings : [] };
+}
+
 export function runGates(result: BuildResult): GateResult[] {
   const results = [seleneGate(result.projectDir)];
-  results.push(rojoGate(result));
+  const rojo = rojoGate(result);
+  results.push(rojo);
+  if (rojo.ok) results.push(placeGate(result));
   return results;
+}
+
+/** Lint for the hand-written library: warnings fail too, the agents copy this code. */
+export function libraryLintGate(): GateResult {
+  const run = spawnSync("selene", ["--display-style", "quiet", "library", "runtime", "scripts"], {
+    cwd: ENGINE_DIR,
+    encoding: "utf8",
+  });
+  if (run.error) return { gate: "selene (Bibliothek)", ok: false, findings: [`selene nicht startbar: ${run.error.message}`] };
+  const findings = `${run.stdout}${run.stderr}`
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => /: (warning|error)\[/.test(l) || /^ERROR/.test(l));
+  return { gate: "selene (Bibliothek)", ok: run.status === 0, findings };
+}
+
+type LuauResults = {
+  passed: number;
+  failed: number;
+  failures: { system: string; test: string; error: string }[] | Record<string, never>;
+};
+
+/** Runs every library test.luau with Lune and reads the machine-readable summary. */
+export function libraryTestGate(filter?: string): GateResult & { passed: number } {
+  const args = ["run", "scripts/test-luau.luau", ...(filter ? [filter] : [])];
+  const run = spawnSync("lune", args, { cwd: ENGINE_DIR, encoding: "utf8" });
+  if (run.error) {
+    return { gate: "luau-tests", ok: false, passed: 0, findings: [`lune nicht startbar: ${run.error.message}`] };
+  }
+  const line = run.stdout.split("\n").find((l) => l.startsWith("TRENDFORGE_RESULTS "));
+  if (!line) {
+    return {
+      gate: "luau-tests",
+      ok: false,
+      passed: 0,
+      findings: [`keine Ergebnisse von Lune: ${(run.stderr || run.stdout).trim().slice(-2000)}`],
+    };
+  }
+  const results = JSON.parse(line.slice("TRENDFORGE_RESULTS ".length)) as LuauResults;
+  const failures = Array.isArray(results.failures) ? results.failures : [];
+  return {
+    gate: "luau-tests",
+    ok: results.failed === 0 && run.status === 0,
+    passed: results.passed,
+    findings: failures.map((f) => `${f.system} · ${f.test}: ${f.error}`),
+  };
 }

@@ -16,30 +16,44 @@ Prompt/Trend → agents (designer, architect, programmer, level builder, tester)
 
 ## Status
 
+The engine is built to **learn on its own**, not to be taught each genre (see Phase 5 in `CLAUDE.md`):
+- hand-built, genre-neutral building blocks,
+- a loop of build → run → check → repair,
+- a skill library that fills itself,
+- a night shift,
+- a test catalogue.
+
 | Part | Status |
 |---|---|
 | GameSpec schema (genre-agnostic, monetization, custom modules) | done |
-| Library format + config check + dependency order | done |
+| Library format + config check (incl. `vector3`) + dependency order | done |
 | Runtime boot (Init/Start per system, errors per system visible) | done |
 | Rojo build → `game.rbxlx` | done |
-| Gates: Selene lint (Roblox standard library), Rojo build | done |
-| Library v1: `world/atmosphere` | done |
-| Library v1: horror (enemies, jumpscares, flashlight), story (dialogue, quests, cutscenes), tycoon, flight/obby, monetization, saving, UI | open (5.2) |
-| Agent loop with the Anthropic API, cost log | open (5.1) |
-| Luau type check, economy simulation, Luau Execution API tests | open |
-| Playtest farm (Studio + MCP, screenshots) | open (5.3) |
+| Game gates: Selene, Rojo, place structure (Lune reads the place) | done |
+| Library gates: Selene without warnings + Luau tests with Lune | done |
+| Building blocks: `core/signal`, `core/state`, `camera/sequence`, `world/atmosphere` | done (16 Luau tests) |
+| Building blocks: networking, saving, economy, inventory, spawner, conveyor belts, vehicle physics, NPC agent, combat, abilities, sound, UI, monetization, leaderboard | open (5.1) |
+| Agent loop with the Anthropic API, API reference, cost log | open (5.2) |
+| Self-filling skill library + test catalogue | open (5.3) |
+| Luau Execution API tests, playtest farm | open (5.4) |
+| Night shift | open (5.5) |
+
+Examples:
+- `examples/horror-intro.json`: horror with an intro cutscene (camera moves, subtitles, a jumpscare event), chapter flow, dark atmosphere, and a glue module (`custom/IntroScare`) that turns the cutscene event into a camera shake.
+- `examples/horror-atmosphaere.json`: atmosphere only.
 
 ## Commands
 
 ```bash
 cd engine
 npm install
-npm run build-game -- examples/horror-atmosphaere.json   # → out/<slug>/game.rbxlx
-npm test
-npm run check                                            # TypeScript
+npm run build-game -- examples/horror-intro.json   # → out/<slug>/game.rbxlx (+ gates)
+npm run check-library                              # building blocks: lint + Luau tests
+npm test                                           # TypeScript tests
+npm run check                                      # TypeScript types
 ```
 
-You need `rojo` (7.x) and `selene` (0.33+) on your PATH: `cargo install rojo selene --locked`. On Windows or Mac you can use Rokit/Aftman instead.
+You need `rojo` (7.x), `selene` (0.33+) and `lune` (0.11+) on your PATH: `cargo install rojo selene lune --locked`. On Windows or Mac you can use Rokit/Aftman instead.
 
 You can open `out/<slug>/game.rbxlx` directly in Roblox Studio. You can also run `rojo serve` in `out/<slug>/` and connect with the Rojo plugin.
 
@@ -53,10 +67,13 @@ library/<category>/<name>/
   shared.luau   optional (both sides receive it as ctx.shared[id])
 ```
 
+- `shared.luau` stays **free of dependencies** (pure Luau + `task`), so `test.luau` can test it unchanged in Lune.
+  - Roblox services (`game`, `Workspace`, remotes) are used only in `server.luau`/`client.luau`.
+  - Tests: `test.luau` returns `function(t)` with `t.test(name, fn)` and `t.expect(v).toBe/.toEqual/.toBeCloseTo/.toBeNil/.toBeTruthy/.toThrow`.
 - Each side returns a table with `Init(self, config, ctx)` and `Start(self)`.
   - `config` is checked and filled with defaults.
   - `ctx.systems[id]` gives access to other systems on the same side, e.g. `ctx.systems["world/atmosphere"]:Apply("horror")`.
-- Config field types: `number`, `integer`, `string`, `boolean`, `enum`, `color` (`#rrggbb`), `list`, `object`. Use `min`/`max`/`default` to set limits the agents cannot break.
+- Config field types: `number`, `integer`, `string`, `boolean`, `enum`, `color` (`#rrggbb`), `vector3` (`[x, y, z]`), `list`, `object`. Use `min`/`max`/`default` to set limits the agents cannot break.
 - Use `--!strict` and tabs. Never make HTTP calls in the game. Never write to the DataStore yourself, use the save system.
 
 ## Selene and `roblox.yml`

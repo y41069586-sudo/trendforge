@@ -28,7 +28,7 @@ test("spec rejects bad system ids and duplicate monetization keys", () => {
 
 test("library manifests load and match their folders", () => {
   const library = loadLibrary();
-  assert.ok(library.has("world/atmosphere"));
+  for (const id of ["world/atmosphere", "core/signal", "core/state", "camera/sequence"]) assert.ok(library.has(id), id);
   for (const system of library.values()) assert.ok(system.summary.length > 20, `${system.id}: summary`);
 });
 
@@ -43,6 +43,14 @@ test("config is checked against the manifest and defaults are filled", () => {
   assert.throws(() => resolveConfig(config, { preset: "scary" }, "x"), ConfigError);
   assert.throws(() => resolveConfig(config, { fog: 3 }, "x"), /höchstens 1/);
   assert.throws(() => resolveConfig(config, { glow: true }, "x"), /unbekanntes Feld/);
+});
+
+test("vector3 fields need exactly three numbers", () => {
+  const { config } = loadLibrary().get("camera/sequence") as LibrarySystem;
+  const point = (position: unknown) => ({ points: [{ name: "A", position, lookAt: [0, 0, 0] }] });
+  assert.doesNotThrow(() => resolveConfig(config, point([1, 2, 3]), "x"));
+  assert.throws(() => resolveConfig(config, point([1, 2]), "x"), /\[x, y, z\]/);
+  assert.throws(() => resolveConfig(config, point([1, 2, "3"]), "x"), /\[x, y, z\]/);
 });
 
 test("dependencies load first, unknown ids and cycles fail", () => {

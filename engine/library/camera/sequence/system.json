@@ -1,0 +1,181 @@
+{
+  "id": "camera/sequence",
+  "title": "Cutscenes und Kamera",
+  "summary": "Cutscenes aus Kamera-Einstellungen: jede Einstellung fährt von einem Kamera-Punkt zu einem anderen (Parts im Ordner Workspace.Trendforge.Cameras, deren CFrame die Kamera-Pose ist; entweder vom Level-Bau gesetzt oder über config.points aus Position + Blickziel erzeugt), mit Easing und Sichtfeld. Dazu Untertitel und benannte Ereignisse zu festen Zeiten, Kinobalken, Überspringen-Knopf, Spielersteuerung währenddessen gesperrt. Server: ctx.systems[\"camera/sequence\"]:PlayFor(player oder \"all\", name). Client: :Play(name) (wartet bis Ende), :Shake(stärke, sekunden) für Jumpscares/Explosionen, :OnCue(fn(name)) für Ereignisse (z. B. Tür knallt genau bei 2,5 s). Für Story-Intros, Boss-Auftritte, Jumpscares, Kapitelwechsel.",
+  "genres": [
+    "any"
+  ],
+  "config": {
+    "skipText": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Skip",
+      "description": "Beschriftung des Überspringen-Knopfs"
+    },
+    "playOnJoin": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Cutscene, die jeder Spieler beim Betreten einmal sieht (z. B. Story-Intro), leer = keine"
+    },
+    "points": {
+      "type": "list",
+      "maxItems": 100,
+      "default": [],
+      "description": "Kamera-Punkte, die der Server beim Start anlegt (unsichtbar, ohne Kollision)",
+      "items": {
+        "type": "object",
+        "description": "Ein Kamera-Punkt",
+        "fields": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Name, auf den Einstellungen verweisen"
+          },
+          "position": {
+            "type": "vector3",
+            "description": "Kamera-Position in Studs"
+          },
+          "lookAt": {
+            "type": "vector3",
+            "description": "Punkt, auf den die Kamera schaut"
+          }
+        }
+      }
+    },
+    "cutscenes": {
+      "type": "list",
+      "maxItems": 30,
+      "default": [],
+      "description": "Alle Cutscenes des Spiels",
+      "items": {
+        "type": "object",
+        "description": "Eine Cutscene",
+        "fields": {
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name zum Abspielen"
+          },
+          "skippable": {
+            "type": "boolean",
+            "default": true,
+            "description": "Darf übersprungen werden"
+          },
+          "letterbox": {
+            "type": "boolean",
+            "default": true,
+            "description": "Kinobalken oben und unten"
+          },
+          "shots": {
+            "type": "list",
+            "maxItems": 30,
+            "description": "Kamera-Einstellungen in Reihenfolge",
+            "items": {
+              "type": "object",
+              "description": "Eine Einstellung",
+              "fields": {
+                "from": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "description": "Kamera-Punkt (Part-Name) am Anfang"
+                },
+                "to": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "description": "Kamera-Punkt am Ende (gleich wie from = stehende Kamera)"
+                },
+                "duration": {
+                  "type": "number",
+                  "min": 0.1,
+                  "max": 60,
+                  "description": "Sekunden"
+                },
+                "easing": {
+                  "type": "enum",
+                  "values": [
+                    "linear",
+                    "inSine",
+                    "outSine",
+                    "inOutSine",
+                    "inQuad",
+                    "outQuad",
+                    "inOutQuad",
+                    "inCubic",
+                    "outCubic",
+                    "inOutCubic",
+                    "outBack",
+                    "inExpo",
+                    "outExpo"
+                  ],
+                  "default": "inOutSine",
+                  "description": "Bewegungskurve"
+                },
+                "fov": {
+                  "type": "number",
+                  "min": 10,
+                  "max": 120,
+                  "default": 70,
+                  "description": "Sichtfeld am Ende der Einstellung"
+                }
+              }
+            }
+          },
+          "subtitles": {
+            "type": "list",
+            "maxItems": 60,
+            "default": [],
+            "description": "Untertitel",
+            "items": {
+              "type": "object",
+              "description": "Ein Untertitel",
+              "fields": {
+                "at": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 600,
+                  "description": "Sekunde ab Start"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "description": "Text"
+                },
+                "duration": {
+                  "type": "number",
+                  "min": 0.5,
+                  "max": 20,
+                  "default": 3,
+                  "description": "Anzeigedauer"
+                }
+              }
+            }
+          },
+          "events": {
+            "type": "list",
+            "maxItems": 60,
+            "default": [],
+            "description": "Benannte Ereignisse für andere Bausteine (Sound, Licht, Gegner)",
+            "items": {
+              "type": "object",
+              "description": "Ein Ereignis",
+              "fields": {
+                "at": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 600,
+                  "description": "Sekunde ab Start"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "Name, z. B. DoorSlam"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

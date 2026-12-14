@@ -1,0 +1,7 @@
+{
+  "id": "core/signal",
+  "title": "Signale",
+  "summary": "Ereignisse zwischen Bausteinen auf derselben Seite (Server oder Client): Signal.new(), :Connect(fn) gibt eine Verbindung mit :Disconnect() zurück, :Once(fn), :Fire(...), :Wait(), :DisconnectAll(). Fehler in einem Listener stoppen die anderen nicht. Jeder Baustein, der etwas meldet (Runde startet, Spieler gefunden, Kauf), nutzt das. Zugriff: ctx.shared[\"core/signal\"].",
+  "genres": ["any"],
+  "config": {}
+}

@@ -1,0 +1,32 @@
+{
+  "id": "core/state",
+  "title": "Zustandsmaschine",
+  "summary": "Zustände mit Ein-/Austritt, Zeitlimit und Folgezustand: Runden (Lobby → Spiel → Ergebnis), Kapitel einer Story, Phasen eines Bosses, Verhalten eines Gegners (Patrouille → Jagd → Suche). StateMachine.new({ initial, states = { Name = { duration?, next?, enter?, exit?, allow? } } }); :Start(), :Go(name, ...), :Update(dt), :TimeLeft(), :OnChanged(fn(new, old, ...)). Rein logisch, kein Roblox-Dienst; der Server-Teil ruft Update automatisch für die Runden-Maschine aus der Config auf und spiegelt den Zustand als Attribute (RoundState, RoundTimeLeft) an ReplicatedStorage.Trendforge, damit UI und andere Bausteine ihn lesen können. Zugriff: ctx.shared[\"core/state\"] und ctx.systems[\"core/state\"].rounds.",
+  "genres": ["any"],
+  "config": {
+    "rounds": {
+      "type": "object",
+      "description": "Optionale Runden-/Kapitel-Maschine des Spiels, die der Server automatisch betreibt",
+      "fields": {
+        "enabled": { "type": "boolean", "default": false, "description": "Runden-Maschine aktiv" },
+        "initial": { "type": "string", "maxLength": 40, "default": "Lobby", "description": "Startzustand" },
+        "states": {
+          "type": "list",
+          "maxItems": 20,
+          "default": [],
+          "description": "Zustände in Reihenfolge",
+          "items": {
+            "type": "object",
+            "description": "Ein Zustand",
+            "fields": {
+              "name": { "type": "string", "maxLength": 40, "description": "Name, z. B. Lobby, Kapitel1" },
+              "duration": { "type": "number", "min": 0, "max": 7200, "default": 0, "description": "Sekunden bis zum Folgezustand, 0 = unbegrenzt" },
+              "next": { "type": "string", "maxLength": 40, "default": "", "description": "Folgezustand nach Ablauf, leer = keiner" },
+              "minPlayers": { "type": "integer", "min": 0, "max": 100, "default": 0, "description": "Zeit läuft erst ab dieser Spielerzahl" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

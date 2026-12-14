@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Station Null",
+    "pitch": "Engine-Beispiel: Horror mit Intro-Cutscene, Untertiteln, Kapitel-Ablauf und dunkler Atmosphäre. Noch ohne Gegner und Map.",
+    "genres": [
+      "horror",
+      "story"
+    ],
+    "theme": "verlassene Raumstation",
+    "source": {
+      "kind": "prompt",
+      "prompt": "Horror auf einer verlassenen Raumstation mit Story-Intro"
+    }
+  },
+  "design": {
+    "coreLoop": "Erkunden, Hinweise finden, dem Wesen ausweichen, Kapitel abschließen",
+    "progression": [
+      "Kapitel 1: Notstrom einschalten"
+    ],
+    "storyBeats": [
+      "Funkspruch bricht ab",
+      "Etwas bewegt sich in den Lüftungsschächten"
+    ],
+    "sessionMinutes": 15
+  },
+  "systems": [
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "horror",
+        "fog": 0.7,
+        "tint": "#c8d4ff"
+      }
+    },
+    {
+      "id": "core/state",
+      "config": {
+        "rounds": {
+          "enabled": true,
+          "initial": "Lobby",
+          "states": [
+            {
+              "name": "Lobby",
+              "duration": 15,
+              "next": "Kapitel1",
+              "minPlayers": 1
+            },
+            {
+              "name": "Kapitel1",
+              "duration": 600,
+              "next": "Ende"
+            },
+            {
+              "name": "Ende",
+              "duration": 10,
+              "next": "Lobby"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "camera/sequence",
+      "config": {
+        "playOnJoin": "Intro",
+        "points": [
+          {
+            "name": "IntroWeit",
+            "position": [
+              40,
+              22,
+              40
+            ],
+            "lookAt": [
+              0,
+              5,
+              0
+            ]
+          },
+          {
+            "name": "IntroNah",
+            "position": [
+              10,
+              6,
+              10
+            ],
+            "lookAt": [
+              0,
+              4,
+              0
+            ]
+          },
+          {
+            "name": "IntroSchreck",
+            "position": [
+              3,
+              5,
+              -6
+            ],
+            "lookAt": [
+              0,
+              5,
+              0
+            ]
+          }
+        ],
+        "cutscenes": [
+          {
+            "name": "Intro",
+            "shots": [
+              {
+                "from": "IntroWeit",
+                "to": "IntroNah",
+                "duration": 4,
+                "easing": "inOutSine",
+                "fov": 60
+              },
+              {
+                "from": "IntroNah",
+                "to": "IntroSchreck",
+                "duration": 1.5,
+                "easing": "outExpo",
+                "fov": 40
+              }
+            ],
+            "subtitles": [
+              {
+                "at": 0.5,
+                "text": "Die Station antwortet seit drei Tagen nicht mehr.",
+                "duration": 2.5
+              },
+              {
+                "at": 3.2,
+                "text": "Irgendwas ist noch hier.",
+                "duration": 2
+              }
+            ],
+            "events": [
+              {
+                "at": 5.2,
+                "name": "Jumpscare"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "custom": [
+    {
+      "name": "IntroScare",
+      "side": "client",
+      "purpose": "Verbindet das Cutscene-Ereignis Jumpscare mit einem Kamera-Ruck; Beispiel für Agenten-Kleber zwischen Bausteinen.",
+      "source": "--!strict\nlocal System = {}\n\nfunction System:Init(_config: any, ctx: any)\n\tlocal camera = ctx.systems[\"camera/sequence\"]\n\tcamera:OnCue(function(name: string)\n\t\tif name == \"Jumpscare\" then\n\t\t\tcamera:Shake(1.4, 0.6)\n\t\tend\n\tend)\nend\n\nreturn System\n"
+    }
+  ]
+}
