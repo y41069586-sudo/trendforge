@@ -91,7 +91,8 @@ function StepHeader({ t, at, n, title }: { t: number; at: number; n: number; tit
 /** 0–5.45 (hook voiceover) "You want to make money with Roblox… but nobody plays your games? Here's why." */
 function SceneHook({ t }: { t: number }) {
   const BUT = 2.4;
-  const enter = sp(t, -0.12, { damping: 18, stiffness: 260 });
+  // Opening: frame 0 is empty, the window pops in and its bricks drop onto the plate.
+  const enter = sp(t, 0, { damping: 16, stiffness: 240 });
   const press = t < 0.56 ? 0 : t < 0.63 ? ez(t, 0.56, 0.63) : 1 - ez(t, 0.63, 0.9) * 0.8;
   const live = t >= 0.8 && t < BUT;
   const sad = ez(t, BUT, BUT + 0.35);
@@ -113,8 +114,11 @@ function SceneHook({ t }: { t: number }) {
             <svg width={736} height={380} viewBox="-368 -262 736 380">
               {plate.map((b, i) => {
                 const f = facesFrom(b.c);
+                // Bricks (not the baseplate) fall in one after another before "Publish".
+                const k = b.z > 0 ? plate.filter((o, j) => o.z > 0 && j < i).length : -1;
+                const drop = k < 0 ? 1 : ez(t, 0.1 + k * 0.05, 0.3 + k * 0.05, (x) => 1 - Math.pow(1 - x, 3));
                 return (
-                  <g key={i}>
+                  <g key={i} transform={`translate(0 ${-220 * (1 - drop)})`} opacity={k < 0 || t >= 0.1 + k * 0.05 ? 1 : 0}>
                     <IsoBox x={b.x - 2} y={b.y - 2} z={b.z} w={1} d={1} h={b.h} s={S} faces={f} />
                     <IsoStuds x={b.x - 2} y={b.y - 2} z={b.z + b.h} s={S} faces={f} />
                   </g>
@@ -548,14 +552,14 @@ function SceneLogo({ t }: { t: number }) {
               textAlign: "center",
               fontFamily: DISPLAY,
               fontWeight: 900,
-              fontSize: 140,
+              fontSize: 112,
               letterSpacing: "-0.045em",
               color: C.fg,
               opacity: Math.min(1, word * 2),
               transform: `translate3d(0, ${lerp(50, 0, word)}px, 0)`,
             })}
           >
-            risebrick
+            risebrick.com
           </div>
         </>
       )}
