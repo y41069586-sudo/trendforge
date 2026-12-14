@@ -10,8 +10,8 @@ const CHOICE: Record<Scenario["id"], string> = {
 };
 
 /**
- * After the launch: the Monday verdict as a lock-screen notification. The
- * phone stays while the three answers scroll past. Example numbers.
+ * After the launch: the Monday verdict as a lock-screen notification on a
+ * pinned stage that switches while you scroll. Example numbers.
  */
 export function DashboardPreview() {
   const scenarios: Scenario[] = (["update", "keep", "kill"] as const).flatMap(
@@ -35,29 +35,32 @@ export function DashboardPreview() {
   );
 
   return (
-    <section id="dashboard" className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <VerdictSimulator
-          scenarios={scenarios}
-          intro={
-            <SectionHeading
-              align="left"
-              className="mb-0"
-              title={
-                <>
-                  Jeden Montag eine{" "}
-                  <span className="text-accent">klare Ansage</span>
-                </>
-              }
-              sub="Nach dem Launch musst du nicht raten, ob sich dein Spiel noch lohnt. Trendforge schaut sich deine Woche an und sagt dir genau eins."
-            />
-          }
-        />
-        <p className="mt-6 text-[13px] text-subtle max-lg:text-center">
-          <span className="text-warn">Beispiel</span>: Zahlen von erfundenen
-          Spielen.
-        </p>
-      </div>
+    <section
+      id="dashboard"
+      className="relative pt-24 pb-16 sm:pt-32 lg:pt-10 lg:pb-24"
+    >
+      <VerdictSimulator
+        scenarios={scenarios}
+        heading={
+          <SectionHeading
+            align="left"
+            className="mb-0 max-lg:mb-2"
+            title={
+              <>
+                Jeden Montag eine{" "}
+                <span className="text-accent">klare Ansage</span>
+              </>
+            }
+            sub="Nach dem Launch musst du nicht raten, ob sich dein Spiel noch lohnt. Trendforge schaut sich deine Woche an und sagt dir genau eins."
+          />
+        }
+        note={
+          <p>
+            <span className="text-warn">Beispiel</span>: Zahlen von erfundenen
+            Spielen.
+          </p>
+        }
+      />
     </section>
   );
 }
