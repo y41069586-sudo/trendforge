@@ -506,7 +506,7 @@ function SceneEarly({ t }: { t: number }) {
   );
 }
 
-/** 15.92–18.52 "That's why we're building Trendforge." */
+/** 15.92–18.52 "That's why we're building Risebrick." */
 function SceneLogo({ t }: { t: number }) {
   const DROP = 17.28;
   const cell = 88;
@@ -546,16 +546,16 @@ function SceneLogo({ t }: { t: number }) {
             style={abs(0, 1010, {
               width: 1080,
               textAlign: "center",
-              fontFamily: BODY,
-              fontWeight: 700,
-              fontSize: 132,
+              fontFamily: DISPLAY,
+              fontWeight: 900,
+              fontSize: 140,
               letterSpacing: "-0.045em",
               color: C.fg,
               opacity: Math.min(1, word * 2),
               transform: `translate3d(0, ${lerp(50, 0, word)}px, 0)`,
             })}
           >
-            trendforge
+            risebrick
           </div>
         </>
       )}
@@ -785,7 +785,7 @@ function SceneMonday({ t }: { t: number }) {
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontFamily: BODY, fontWeight: 600, fontSize: 36, color: C.muted }}>
-                  <span>Trendforge</span>
+                  <span>Risebrick</span>
                   <span>Monday, 9:00</span>
                 </div>
                 <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 46, color: C.fg, letterSpacing: "-0.02em", marginTop: 6, opacity: Math.min(1, call * 2) }}>
@@ -889,20 +889,21 @@ function SceneYou({ t }: { t: number }) {
   );
 }
 
-/** 42.96–47 "Join the waitlist. Link in bio." */
+/** 42.96–47 "Join the waitlist at risebrick.com." */
 function SceneCta({ t, url }: { t: number; url: string }) {
-  const PRESS = 43.32;
+  const PRESS = 43.44;
   const logo = sp(t, 43.0, { damping: 16 });
   const btn = sp(t, 43.02, { damping: 12, stiffness: 260 });
   const press = t < PRESS ? 0 : t < PRESS + 0.08 ? ez(t, PRESS, PRESS + 0.08) : 1 - ez(t, PRESS + 0.08, PRESS + 0.35);
-  const link = sp(t, 44.2, { damping: 11, stiffness: 260 });
+  const LINK = 44.36;
+  const link = sp(t, LINK, { damping: 11, stiffness: 260 });
   const glow = t >= PRESS ? 0.6 + 0.4 * Math.sin((t - PRESS) * Math.PI * 1.6) : 0;
   const ripple = ez(t, PRESS + 0.05, PRESS + 0.55);
   return (
     <AbsoluteFill>
       <div style={abs(0, 400, { width: 1080, display: "flex", justifyContent: "center", alignItems: "center", gap: 26, opacity: Math.min(1, logo * 2), transform: `translate3d(0, ${lerp(-40, 0, logo)}px, 0)` })}>
         <LogoMark size={110} />
-        <span style={{ fontFamily: BODY, fontWeight: 700, fontSize: 92, letterSpacing: "-0.045em", color: C.fg }}>trendforge</span>
+        <span style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 96, letterSpacing: "-0.045em", color: C.fg }}>risebrick</span>
       </div>
       {t >= PRESS && (
         <div
@@ -925,19 +926,19 @@ function SceneCta({ t, url }: { t: number; url: string }) {
           textAlign: "center",
           fontFamily: DISPLAY,
           fontWeight: 900,
-          fontSize: 128,
+          fontSize: 104,
           letterSpacing: "-0.035em",
           color: C.accent,
           textShadow: "0 0.045em 0 #4f9e1c, 0 0.09em 0 #2c5c0f, 0 0.16em 0.12em rgba(0,0,0,0.5)",
-          opacity: t >= 44.2 ? 1 : 0,
+          opacity: t >= LINK ? 1 : 0,
           transform: `translate3d(0, ${lerp(60, 0, link)}px, 0) scale(${lerp(0.7, 1, link)})`,
         })}
       >
-        Link in bio
+        risebrick.com
       </div>
-      <div style={abs(0, url ? 1210 : 1230, { width: 1080, textAlign: "center", fontFamily: BODY, fontWeight: 600, fontSize: 40, color: C.muted, opacity: ez(t, 44.5, 45.0) })}>
+      <div style={abs(0, url ? 1210 : 1230, { width: 1080, textAlign: "center", fontFamily: BODY, fontWeight: 600, fontSize: 40, color: C.muted, opacity: ez(t, 44.8, 45.3) })}>
         {url ? <div style={{ fontFamily: BODY, fontWeight: 700, color: C.fg, fontSize: 52, marginBottom: 16 }}>{url}</div> : null}
-        For Roblox developers, 18+
+        Link in bio. For Roblox developers, 18+
       </div>
     </AbsoluteFill>
   );
@@ -981,8 +982,8 @@ const SFX: Array<{ at: number; file: string; volume: number }> = [
   { at: 35.76, file: "click", volume: 0.65 },
   { at: 36.4, file: "click", volume: 0.65 },
   { at: 42.24, file: "impact", volume: 0.7 },
-  { at: 43.32, file: "click", volume: 0.75 },
-  { at: 44.2, file: "tick", volume: 0.45 },
+  { at: 43.44, file: "click", volume: 0.75 },
+  { at: 44.36, file: "tick", volume: 0.45 },
 ];
 
 /* ================================================================ root */
@@ -1039,7 +1040,7 @@ export function WaitlistAd({ url }: WaitlistAdProps) {
 
       <Audio src={staticFile("voiceover/hook-take2.mp3")} volume={1} />
       <Sequence from={Math.round(HOOK_LEN * AD_FPS)} layout="none">
-        <Audio src={staticFile("voiceover/waitlist-take1.mp3")} volume={1} />
+        <Audio src={staticFile("voiceover/waitlist-risebrick.mp3")} volume={1} />
       </Sequence>
       <Audio src={staticFile("sfx/ad-beat.wav")} volume={0.3} />
       {[...HOOK_SFX, ...SFX.map((s) => ({ ...s, at: s.at + HOOK_LEN }))].map((s, i) => (

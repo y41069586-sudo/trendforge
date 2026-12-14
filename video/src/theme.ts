@@ -1,4 +1,4 @@
-/** Same tokens as the Trendforge web app (app/globals.css). */
+/** Same tokens as the Risebrick web app (app/globals.css). */
 export const C = {
   bg: "#060708",
   bgRaised: "#0b0d10",

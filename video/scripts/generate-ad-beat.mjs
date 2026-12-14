@@ -3,7 +3,7 @@
  * Dark minimal trap, 140 BPM half-time, A minor. Sections follow the
  * voiceover: hook line (groove, deflates on "but", silent beat, hit on
  * "Here's why"), then the main voiceover from HOOK s on: drop-out on "one
- * mistake", riser into the drop on "Trendforge", breakdown before "will it
+ * mistake", riser into the drop on "Risebrick", breakdown before "will it
  * be you?", second drop. Times below the hook are main-voiceover times.
  * Pure Node, no dependencies. Run: node scripts/generate-ad-beat.mjs
  */

@@ -1,4 +1,8 @@
-/** Word timings of the voiceover (ElevenLabs, Liberty X, take 1), seconds. */
+/**
+ * Word timings of the voiceover (ElevenLabs, Liberty X), seconds. Main take 1,
+ * with the brand line (15.92–18.2) and the closing line (43.0–45.64) re-recorded
+ * for Risebrick and spliced in: public/voiceover/waitlist-risebrick.mp3.
+ */
 export const WORDS: { text: string; start: number; end: number }[] = [
   { text: "Roblox", start: 0.08, end: 0.56 },
   { text: "games", start: 0.64, end: 0.88 },
@@ -44,11 +48,11 @@ export const WORDS: { text: string; start: number; end: number }[] = [
   { text: "the", start: 14.48, end: 14.56 },
   { text: "trend", start: 14.6, end: 14.88 },
   { text: "first.", start: 14.96, end: 15.84 },
-  { text: "That's", start: 15.96, end: 16.16 },
-  { text: "why", start: 16.32, end: 16.48 },
-  { text: "we're", start: 16.56, end: 16.72 },
-  { text: "building", start: 16.8, end: 17.12 },
-  { text: "Trendforge.", start: 17.28, end: 18.48 },
+  { text: "That's", start: 15.92, end: 16.16 },
+  { text: "why", start: 16.28, end: 16.4 },
+  { text: "we're", start: 16.56, end: 16.8 },
+  { text: "building", start: 17.0, end: 17.2 },
+  { text: "Risebrick.", start: 17.28, end: 18.2 },
   { text: "Three", start: 18.56, end: 18.64 },
   { text: "steps.", start: 18.8, end: 19.68 },
   { text: "One.", start: 19.76, end: 20.32 },
@@ -108,12 +112,11 @@ export const WORDS: { text: string; start: number; end: number }[] = [
   { text: "it", start: 41.88, end: 41.92 },
   { text: "be", start: 42, end: 42.16 },
   { text: "you?", start: 42.24, end: 42.88 },
-  { text: "Join", start: 43, end: 43.12 },
-  { text: "the", start: 43.16, end: 43.2 },
-  { text: "waitlist.", start: 43.32, end: 44.08 },
-  { text: "Link", start: 44.2, end: 44.32 },
-  { text: "in", start: 44.4, end: 44.48 },
-  { text: "bio.", start: 44.68, end: 45.28 },
+  { text: "Join", start: 43.0, end: 43.16 },
+  { text: "the", start: 43.24, end: 43.32 },
+  { text: "waitlist", start: 43.44, end: 43.88 },
+  { text: "at", start: 44.04, end: 44.2 },
+  { text: "risebrick.com.", start: 44.36, end: 45.64 },
 ];
 
 /** Hook line (ElevenLabs, same voice, hook take 2), seconds from 0. The main voiceover starts after it. */
