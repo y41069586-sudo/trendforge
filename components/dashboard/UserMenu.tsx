@@ -25,31 +25,31 @@ export function UserMenu({ name, plan }: { name: string; plan: string }) {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex items-center gap-2.5 rounded-[5px] border border-line py-1 pr-3 pl-1 text-sm transition-colors hover:border-line-strong"
+        aria-haspopup="menu"
+        className="tile-dark flex items-center gap-2.5 py-1.5 pr-3.5 pl-1.5 text-sm transition-colors hover:border-white/20"
       >
-        <span className="grid size-7 place-items-center rounded-[5px] bg-gradient-to-br from-accent to-accent-2 text-xs font-semibold text-[#0a0f04]">
-          {name.slice(0, 1)}
-        </span>
-        <span className="hidden text-fg sm:inline">{name}</span>
+        <span className="brick size-7 text-[13px]">{name.slice(0, 1)}</span>
+        <span className="hidden font-medium text-fg sm:inline">{name}</span>
       </button>
       <AnimatePresence>
         {open && (
           <m.div
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.18 }}
-            className="glass absolute right-0 z-50 mt-2 w-56 origin-top-right rounded-lg bg-bg-raised/95 p-1.5 text-sm"
+            role="menu"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16 }}
+            className="card-game absolute right-0 z-50 mt-3 w-60 p-1.5 text-sm"
           >
-            <div className="px-3 py-2">
-              <p className="text-fg">{name}</p>
-              <p className="text-xs text-muted">Plan: {plan}</p>
+            <div className="px-3 py-2.5">
+              <p className="text-display font-extrabold text-fg">{name}</p>
+              <p className="text-[13px] text-muted">Plan {plan}</p>
             </div>
-            <div className="my-1 h-px bg-line" />
-            <Link href="/dashboard/billing" className="block rounded-lg px-3 py-2 text-muted hover:bg-white/[0.05] hover:text-fg" onClick={() => setOpen(false)}>
+            <div className="my-1 h-px bg-white/[0.07]" />
+            <Link role="menuitem" href="/dashboard/billing" className="block rounded-[10px] px-3 py-2 text-fg-2 hover:bg-white/[0.06] hover:text-fg" onClick={() => setOpen(false)}>
               Abo verwalten
             </Link>
-            <Link href="/" className="block rounded-lg px-3 py-2 text-muted hover:bg-white/[0.05] hover:text-fg">
+            <Link role="menuitem" href="/" className="block rounded-[10px] px-3 py-2 text-fg-2 hover:bg-white/[0.06] hover:text-fg">
               Abmelden
             </Link>
           </m.div>

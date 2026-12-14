@@ -1,39 +1,43 @@
 "use client";
 
-import { m } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { IconCard, IconFlame, IconGamepad, IconHome, IconPencil, IconPlug } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 
-const NAV = [
+type Item = { href: string; label: string; short: string; icon: React.ReactNode; match: (p: string) => boolean };
+
+const START: Item = { href: "/dashboard", label: "Start", short: "Start", icon: <IconHome className="size-[18px]" />, match: (p) => p === "/dashboard" };
+const BUILD: Item[] = [
   {
     href: "/dashboard/trends",
-    label: "Trends",
-    icon: <path d="M3 14.5 7.5 10l3 3L17 6.5M12.5 6.5H17V11" />,
+    label: "Trend nachbauen",
+    short: "Trend",
+    icon: <IconFlame className="size-[18px]" />,
+    match: (p) => p.startsWith("/dashboard/trends") || p.startsWith("/dashboard/generate"),
   },
-  {
-    href: "/dashboard/generate",
-    label: "Generieren",
-    icon: <path d="M10 2.5c.7 3.7 1.8 4.8 5.5 5.5-3.7.7-4.8 1.8-5.5 5.5-.7-3.7-1.8-4.8-5.5-5.5 3.7-.7 4.8-1.8 5.5-5.5ZM15.5 13.5l.6 2 2 .6-2 .6-.6 2-.6-2-2-.6 2-.6.6-2Z" />,
-  },
-  {
-    href: "/dashboard/games",
-    label: "Meine Spiele",
-    icon: <path d="M6.5 7.5v3M5 9h3M12.5 8.5h.01M14.5 10.5h.01M4.5 5h11a2.5 2.5 0 0 1 2.5 2.5v4a3 3 0 0 1-5.4 1.8l-.4-.6H7.8l-.4.6A3 3 0 0 1 2 11.5v-4A2.5 2.5 0 0 1 4.5 5Z" />,
-  },
-  {
-    href: "/dashboard/billing",
-    label: "Abo",
-    icon: <path d="M2.5 7.5h15M4.5 4.5h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM5.5 12.5h3" />,
-  },
+  { href: "/dashboard/idea", label: "Eigene Idee", short: "Idee", icon: <IconPencil className="size-[18px]" />, match: (p) => p.startsWith("/dashboard/idea") },
+];
+const MORE: Item[] = [
+  { href: "/dashboard/games", label: "Meine Spiele", short: "Spiele", icon: <IconGamepad className="size-[18px]" />, match: (p) => p.startsWith("/dashboard/games") },
+  { href: "/dashboard/billing", label: "Abo", short: "Abo", icon: <IconCard className="size-[18px]" />, match: (p) => p.startsWith("/dashboard/billing") },
 ];
 
-function Icon({ children }: { children: React.ReactNode }) {
+/** Sidebar row. Active = lime game key (the "selected" state of the design system). */
+function NavLink({ item, active }: { item: Item; active: boolean }) {
   return (
-    <svg viewBox="0 0 20 20" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      {children}
-    </svg>
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "text-display flex h-11 items-center gap-3 rounded-[12px] px-3.5 text-[14.5px] font-bold transition-[background-color,color,transform] duration-200",
+        active ? "btn-mini text-[#0a1404]" : "text-muted hover:bg-white/[0.05] hover:text-fg",
+      )}
+    >
+      {item.icon}
+      {item.label}
+    </Link>
   );
 }
 
@@ -50,82 +54,80 @@ export function Sidebar({
   mobileActions?: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const usage = gameLimit ? Math.min(1, activeGames / gameLimit) : 0;
+  const slots = gameLimit ?? activeGames;
   return (
     <>
       {/* Desktop */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-[#0d0f12]/80 px-3 py-5 backdrop-blur-xl lg:flex">
-        <Logo href="/" className="px-3" />
-        <p className="mt-9 mb-2 px-3 text-[11px] font-medium tracking-[0.14em] text-subtle uppercase">Workspace</p>
-        <nav className="flex flex-col gap-1">
-          {NAV.map((item) => {
-            const active = pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn("relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors", active ? "text-fg" : "text-muted hover:text-fg")}
-              >
-                {active && (
-                  <m.span
-                    layoutId="sidebar-active"
-                    className="absolute inset-0 rounded-lg border border-line bg-white/[0.06]"
-                    transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                  />
-                )}
-                <span className={cn("relative", active && "text-accent")}>
-                  <Icon>{item.icon}</Icon>
-                </span>
-                <span className="relative">{item.label}</span>
-              </Link>
-            );
-          })}
+      <aside className="sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col border-r border-white/[0.07] bg-[#0c0e11] px-4 py-6 lg:flex">
+        <Logo href="/" className="px-2.5" />
+
+        <nav aria-label="Dashboard" className="mt-9 flex flex-col gap-1.5">
+          <NavLink item={START} active={START.match(pathname)} />
+          <p className="mt-5 mb-1 px-3.5 text-[13px] text-subtle">Bauen</p>
+          {BUILD.map((item) => (
+            <NavLink key={item.href} item={item} active={item.match(pathname)} />
+          ))}
+          <p className="mt-5 mb-1 px-3.5 text-[13px] text-subtle">Verwalten</p>
+          {MORE.map((item) => (
+            <NavLink key={item.href} item={item} active={item.match(pathname)} />
+          ))}
         </nav>
+
         <div className="mt-auto flex flex-col gap-3">
-          <div className="rounded-lg border border-line bg-white/[0.02] p-3.5">
-            <div className="flex items-center justify-between text-[12px]">
-              <span className="text-muted">Plan {planName}</span>
-              <span className="text-fg tabular-nums">
-                {activeGames} / {gameLimit ?? "–"}
+          {/* Plan: one brick slot per active game */}
+          <Link href="/dashboard/billing" className="tile-dark block p-4 transition-colors hover:border-white/20">
+            <div className="flex items-baseline justify-between">
+              <span className="text-display text-[14px] font-extrabold text-fg">Plan {planName}</span>
+              <span className="text-[13px] text-muted tabular-nums">
+                {activeGames} von {gameLimit ?? "∞"}
               </span>
             </div>
-            <div className="mt-2.5 h-1.5 overflow-hidden rounded-[1.5px] bg-accent/10">
-              <div className="h-full w-full origin-left rounded-[1.5px] bg-accent" style={{ transform: `scaleX(${usage})` }} />
+            <div className="mt-3 flex gap-1.5" aria-hidden>
+              {Array.from({ length: Math.min(slots, 10) }, (_, i) => (
+                <span
+                  key={i}
+                  className={cn(
+                    "h-3.5 flex-1 rounded-[3px]",
+                    i < activeGames ? "bg-[linear-gradient(180deg,#b8ff6a,#95ec3c)] shadow-[0_2px_0_#3f8a12]" : "bg-white/[0.07] shadow-[0_2px_0_#050608]",
+                  )}
+                />
+              ))}
             </div>
-            <p className="mt-2 text-[11.5px] text-subtle">Aktive Spiele</p>
-          </div>
-          <div className="rounded-lg border border-line bg-white/[0.02] p-3.5">
-            <p className="flex items-center gap-2 text-[13px] text-fg">
-              <span className="size-1.5 rounded-[1.5px] bg-subtle" />
-              Roblox nicht verbunden
-            </p>
-            <p className="mt-1 text-[11.5px] text-subtle">OAuth-Verbindung folgt in Phase 6</p>
+            <p className="mt-2.5 text-[12.5px] text-subtle">Spiele aktiv</p>
+          </Link>
+          <div className="tile-dark flex items-center gap-3 p-4">
+            <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white/[0.06] text-muted">
+              <IconPlug />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[13.5px] font-medium text-fg">Roblox nicht verbunden</span>
+              <span className="block text-[12.5px] text-subtle">Kommt mit dem Start</span>
+            </span>
           </div>
         </div>
       </aside>
 
-      {/* Mobile */}
-      <nav className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-xl lg:hidden">
-        <div className="flex h-14 items-center gap-3 px-4">
-          <Logo href="/" />
-          <span className="ml-auto flex items-center gap-2">{mobileActions}</span>
-        </div>
-        <ul className="flex justify-between gap-1 overflow-x-auto px-2 pb-2 sm:justify-start">
-          {NAV.map((item) => {
-            const active = pathname.startsWith(item.href);
+      {/* Mobile: top bar + bottom tab bar */}
+      <div className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-white/[0.07] bg-[#0c0e11] px-4 lg:hidden">
+        <Logo href="/" />
+        <span className="ml-auto flex items-center gap-2">{mobileActions}</span>
+      </div>
+      <nav aria-label="Dashboard" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-[#0c0e11] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
+        <ul className="grid grid-cols-5 gap-1">
+          {[START, ...BUILD, ...MORE].map((item) => {
+            const active = item.match(pathname);
             return (
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2 rounded-[5px] px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors max-[420px]:px-2.5",
-                    active ? "bg-white/[0.08] text-fg" : "text-muted",
+                    "flex flex-col items-center gap-1 rounded-[10px] py-1.5 text-[11.5px] font-semibold transition-colors",
+                    active ? "text-accent" : "text-muted",
                   )}
                 >
-                  <span className="max-[420px]:hidden">
-                    <Icon>{item.icon}</Icon>
-                  </span>
-                  {item.label}
+                  <span className={cn("grid h-7 w-11 place-items-center rounded-[9px]", active && "btn-mini text-[#0a1404]")}>{item.icon}</span>
+                  {item.short}
                 </Link>
               </li>
             );

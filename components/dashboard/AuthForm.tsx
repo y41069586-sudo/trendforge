@@ -8,8 +8,7 @@ import { AgeCheckbox } from "@/components/ui/AgeCheckbox";
 import { Button } from "@/components/ui/Button";
 import { mockSignIn } from "@/lib/mock/api";
 
-const input =
-  "h-11 w-full rounded-lg border border-line-strong bg-black/30 px-4 text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60";
+const input = "input-game h-12 w-full px-4 text-[15px]";
 
 function GoogleIcon() {
   return (
@@ -38,20 +37,30 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setError(null);
     setLoading(true);
     await mockSignIn();
-    router.push("/dashboard/trends");
+    router.push("/dashboard");
   }
 
   return (
     <m.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className="glass rounded-[10px] bg-[#0f1215]/85 p-7 shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)] backdrop-blur-xl"
+      className="card-game !rounded-[22px] p-7 sm:p-8"
     >
-      <h1 className="text-2xl font-semibold tracking-[-0.035em] text-fg">{isSignup ? "Konto erstellen" : "Willkommen zurück"}</h1>
-      <p className="mt-1.5 text-sm text-muted">{isSignup ? "Starte mit deinem ersten Trend." : "Melde dich bei Risebrick an."}</p>
+      <h1 className="text-display text-[1.9rem] leading-tight font-black text-fg">
+        {isSignup ? (
+          <>
+            Konto <span className="text-accent">erstellen</span>
+          </>
+        ) : (
+          <>
+            Willkommen <span className="text-accent">zurück</span>
+          </>
+        )}
+      </h1>
+      <p className="mt-1.5 text-[15px] text-muted">{isSignup ? "Dein erstes Spiel ist einen Satz entfernt." : "Melde dich bei Risebrick an."}</p>
 
-      <Button variant="secondary" className="mt-6 w-full" type="button" onClick={() => router.push("/dashboard/trends")}>
+      <Button variant="secondary" size="lg" className="mt-7 w-full" type="button" onClick={() => router.push("/dashboard")}>
         <GoogleIcon />
         Mit Google fortfahren
       </Button>
@@ -64,14 +73,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="email" className="text-sm text-muted">
+          <label htmlFor="email" className="text-[14px] font-medium text-fg-2">
             E-Mail
           </label>
           <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} placeholder="du@studio.dev" />
         </div>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <label htmlFor="password" className="text-sm text-muted">
+            <label htmlFor="password" className="text-[14px] font-medium text-fg-2">
               Passwort
             </label>
             {!isSignup && (
@@ -101,11 +110,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
       <p className="mt-6 text-center text-sm text-muted">
         {isSignup ? "Schon ein Konto? " : "Noch kein Konto? "}
-        <Link href={isSignup ? "/login" : "/signup"} className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent">
+        <Link href={isSignup ? "/login" : "/signup"} className="font-semibold text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent">
           {isSignup ? "Anmelden" : "Registrieren"}
         </Link>
       </p>
-      <p className="mt-4 text-center text-[11.5px] text-subtle">Demo: Login ist in Phase 1 nur UI.</p>
+      <p className="mt-4 text-center text-[12.5px] text-subtle">Demo: Anmelden speichert noch nichts.</p>
     </m.div>
   );
 }

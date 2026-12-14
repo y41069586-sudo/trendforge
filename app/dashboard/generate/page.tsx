@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { GenerateForm, type MechanicSource } from "@/components/dashboard/GenerateForm";
+import { BuildSteps } from "@/components/dashboard/BuildSteps";
 import { PageHeader } from "@/components/dashboard/PageHeader";
-import { LiveDataBadge } from "@/components/ui/Badge";
-import { mechanics, TRENDS_TAKEN_AT, trendRisers } from "@/lib/data/trends";
+import { TrendBuilder, type MechanicSource } from "@/components/dashboard/TrendBuilder";
+import { mechanics, trendRisers } from "@/lib/data/trends";
 import { displayName, genreLabel } from "@/lib/roblox/format";
 
-export const metadata: Metadata = { title: "Generieren" };
+export const metadata: Metadata = { title: "Trend nachbauen" };
 
 export default function GeneratePage() {
   const sources: Record<string, MechanicSource> = {};
@@ -22,9 +22,17 @@ export default function GeneratePage() {
   }
   return (
     <>
-      <PageHeader title="Generieren" badge={<LiveDataBadge takenAt={TRENDS_TAKEN_AT} compact />} sub="Mechanik aus den aktuellen Roblox-Charts wählen, eigenes Theme festlegen. Risebrick baut und veröffentlicht das Spiel (Generator ab Phase 5)." />
-      <Suspense fallback={<div className="glass h-[520px] rounded-[10px]" />}>
-        <GenerateForm mechanics={mechanics} sources={sources} />
+      <BuildSteps steps={["Trend wählen", "Deine Welt", "Bauen"]} current={1} className="mb-7" />
+      <PageHeader
+        title={
+          <>
+            Gib dem Trend <span className="text-accent">deine Welt</span>
+          </>
+        }
+        sub="Die Mechanik bleibt, alles andere wird deins: Welt, Look und Name."
+      />
+      <Suspense fallback={<div className="card-game h-[560px] rounded-[20px]" />}>
+        <TrendBuilder mechanics={mechanics} sources={sources} />
       </Suspense>
     </>
   );

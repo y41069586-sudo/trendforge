@@ -113,3 +113,29 @@ export const IconClose = ({ className }: P) => (
     <path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" />
   </Svg>
 );
+export const IconGamepad = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M4.5 4.5h7a3 3 0 0 1 3 3v1.8a2.4 2.4 0 0 1-4.3 1.5L9.6 10H6.4l-.6.8A2.4 2.4 0 0 1 1.5 9.3V7.5a3 3 0 0 1 3-3ZM5 6.5v2M4 7.5h2M10.5 7h.01M11.8 8.3h.01" />
+  </Svg>
+);
+export const IconCard = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M2 6h12M3.5 3.5h9A1.5 1.5 0 0 1 14 5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11V5a1.5 1.5 0 0 1 1.5-1.5ZM4.5 9.5h2.5" />
+  </Svg>
+);
+export const IconPlug = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M6 2v3M10 2v3M4.5 5h7v2.5a3.5 3.5 0 0 1-7 0ZM8 11v3" />
+  </Svg>
+);
+export const IconPencil = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M10.5 2.8 13.2 5.5 5.7 13H3v-2.7ZM9 4.3l2.7 2.7" />
+  </Svg>
+);
+export const IconClock = ({ className }: P) => (
+  <Svg className={className}>
+    <circle cx="8" cy="8" r="5.5" />
+    <path d="M8 5v3.2l2 1.3" />
+  </Svg>
+);

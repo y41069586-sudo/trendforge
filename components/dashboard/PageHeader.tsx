@@ -1,16 +1,13 @@
-import { DemoBadge } from "@/components/ui/Badge";
-
-export function PageHeader({ title, sub, actions, badge }: { title: string; sub?: string; actions?: React.ReactNode; badge?: React.ReactNode }) {
+/** Page title in the display face; one phrase can be wrapped in `.text-accent`. */
+export function PageHeader({ title, sub, actions, badge }: { title: React.ReactNode; sub?: React.ReactNode; actions?: React.ReactNode; badge?: React.ReactNode }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-semibold tracking-[-0.04em] text-fg">{title}</h1>
-          {badge ?? <DemoBadge />}
-        </div>
-        {sub && <p className="mt-2 max-w-2xl text-[15px] text-muted">{sub}</p>}
+    <div className="mb-9 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        {badge && <div className="mb-3">{badge}</div>}
+        <h1 className="text-display text-[2rem] leading-[1.08] font-black text-fg sm:text-[2.6rem]">{title}</h1>
+        {sub && <p className="mt-3 max-w-[38rem] text-[15.5px] leading-relaxed text-fg-2">{sub}</p>}
       </div>
-      {actions}
+      {actions && <div className="shrink-0">{actions}</div>}
     </div>
   );
 }

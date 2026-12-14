@@ -1,24 +1,34 @@
-import { ActionPill } from "@/components/ui/ActionPill";
+import Image from "next/image";
+import { BlockScene } from "@/components/pipeline/BlockScene";
 import { AreaChart } from "@/components/ui/AreaChart";
 import { ButtonLink } from "@/components/ui/Button";
+import { IconClock, IconRefresh } from "@/components/ui/icons";
 import type { UserGameOverview, UserGameStatus } from "@/lib/types";
 import { cn, formatDate, formatNumber, formatPercent } from "@/lib/utils";
+import { gameArt, VERDICT } from "./verdict";
 
-const STATUS: Record<UserGameStatus, { label: string; dot: string; text: string }> = {
-  live: { label: "Live", dot: "bg-accent", text: "text-accent" },
-  paused: { label: "Pausiert", dot: "bg-warn", text: "text-warn" },
-  draft: { label: "Entwurf", dot: "bg-subtle", text: "text-muted" },
+const STATUS: Record<UserGameStatus, { label: string; dot: string }> = {
+  live: { label: "Live", dot: "bg-accent" },
+  paused: { label: "Pausiert", dot: "bg-warn" },
+  draft: { label: "Entwurf", dot: "bg-subtle" },
 };
 
-function Metric({ label, value, tone }: { label: string; value: string; tone?: "up" | "down" }) {
+const NEXT: Record<"update" | "keep" | "kill", string> = {
+  update: "Nächster Schritt",
+  keep: "Diese Woche",
+  kill: "Nächster Schritt",
+};
+
+function Figure({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11.5px] text-subtle">{label}</p>
-      <p className={cn("mt-0.5 truncate text-lg font-semibold tracking-[-0.02em]", tone === "up" ? "text-accent" : tone === "down" ? "text-danger" : "text-fg")}>{value}</p>
+      <dt className="text-[12.5px] text-subtle">{label}</dt>
+      <dd className={cn("text-display mt-0.5 truncate text-[1.45rem] leading-tight font-black text-fg tabular-nums", className)}>{value}</dd>
     </div>
   );
 }
 
+/** One game: numbers and 14-day chart on the left, this Monday's verdict on the right. */
 export function GameCard({ item }: { item: UserGameOverview }) {
   const values = item.snapshots.map((s) => s.playing);
   const last = values[values.length - 1];
@@ -26,63 +36,84 @@ export function GameCard({ item }: { item: UserGameOverview }) {
   const change7 = weekAgo ? last / weekAgo - 1 : 0;
   const visits = item.snapshots[item.snapshots.length - 1].visits;
   const rec = item.recommendation;
+  const v = rec ? VERDICT[rec.action] : null;
   const status = STATUS[item.status];
-  const chartTone = rec?.action === "kill" ? "danger" : rec?.action === "keep" ? "info" : "accent";
+  const a = gameArt(item.generation.theme);
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-[10px] border border-line bg-white/[0.015] transition-colors hover:border-line-strong">
-      <div className="flex items-start justify-between gap-4 p-5 sm:p-6">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2.5">
-            <h2 className="truncate text-lg font-semibold tracking-[-0.025em] text-fg">{item.generation.theme}</h2>
-            <span className={cn("inline-flex items-center gap-1.5 text-[12px] font-medium", status.text)}>
-              <span className={cn("size-1.5 rounded-[1.5px]", status.dot)} />
-              {status.label}
-            </span>
+    <article className="card-game grid overflow-hidden rounded-[20px] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div className="flex min-w-0 flex-col gap-6 p-5 sm:p-7">
+        <header className="flex items-center gap-4">
+          <span className="relative block aspect-[4/3] w-[68px] shrink-0 sm:w-[84px] overflow-hidden rounded-[12px] border border-white/10 bg-white/[0.04]">
+            {a.src ? <Image src={a.src} alt="" fill sizes="84px" className="object-cover" /> : <BlockScene theme={a.scene} className="h-full w-full" />}
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h2 className="text-display text-[1.2rem] leading-tight font-black text-fg sm:truncate sm:text-[1.35rem]">{item.generation.theme}</h2>
+              <span className="flex items-center gap-1.5 text-[13px] font-semibold text-fg-2">
+                <span className={cn("size-2 rounded-[2px]", status.dot)} />
+                {status.label}
+              </span>
+            </div>
+            <p className="mt-0.5 truncate text-[14px] text-muted">{item.mechanic_tag}</p>
+            {item.game.published_at && <p className="mt-0.5 text-[13px] text-subtle">Veröffentlicht am {formatDate(item.game.published_at)}</p>}
           </div>
-          <p className="mt-1 truncate text-[12px] text-muted">
-            {item.mechanic_tag} · seit {item.game.published_at ? formatDate(item.game.published_at) : "–"} · Place {item.game.place_id}
-          </p>
+        </header>
+
+        <dl className="grid grid-cols-3 gap-4">
+          <Figure label="Spielen gerade" value={formatNumber(last)} />
+          <Figure label="Seit 7 Tagen" value={formatPercent(change7)} className={change7 >= 0 ? "text-accent" : "text-fg-2"} />
+          <Figure label="Besuche" value={formatNumber(visits)} />
+        </dl>
+
+        <div className="-mx-1">
+          <AreaChart
+            values={values}
+            labels={item.snapshots.map((s) => formatDate(s.taken_at))}
+            height={150}
+            tone={v?.tone ?? "muted"}
+            title={`Spieler in ${item.generation.theme}, letzte 14 Tage`}
+          />
         </div>
-        {rec && <ActionPill action={rec.action} />}
       </div>
 
-      <div className="grid grid-cols-3 gap-4 border-y border-line bg-white/[0.015] px-5 py-4 sm:px-6">
-        <Metric label="CCU jetzt" value={formatNumber(last)} />
-        <Metric label="7 Tage" value={formatPercent(change7)} tone={change7 >= 0 ? "up" : "down"} />
-        <Metric label="Besuche gesamt" value={formatNumber(visits)} />
-      </div>
-
-      <div className="px-4 pt-5 pb-2 sm:px-5">
-        <AreaChart
-          values={values}
-          labels={item.snapshots.map((s) => formatDate(s.taken_at))}
-          height={150}
-          tone={chartTone}
-          title={`CCU ${item.generation.theme}, letzte 14 Tage`}
-        />
-      </div>
-
-      {rec && (
-        <div className="mt-auto flex flex-col gap-3 border-t border-line p-5 sm:p-6">
-          <p className="text-[12px] font-medium tracking-[0.04em] text-subtle uppercase">Empfehlung · Woche ab {formatDate(rec.week_start)}</p>
-          <p className="text-[13.5px] leading-relaxed text-fg/80">{rec.reasoning}</p>
-          <ul className="flex flex-col gap-1.5 text-[13.5px] text-fg/90">
-            {rec.suggested_changes.map((c) => (
-              <li key={c} className="flex gap-2.5">
-                <span className={cn("mt-[7px] size-1 shrink-0 rounded-[1.5px]", rec.action === "kill" ? "bg-danger" : rec.action === "keep" ? "bg-info" : "bg-accent")} />
-                {c}
-              </li>
-            ))}
-          </ul>
+      {rec && v && (
+        <section aria-label="Ansage für diese Woche" className="flex flex-col gap-5 border-t border-white/[0.07] bg-black/25 p-5 sm:p-7 lg:border-t-0 lg:border-l">
+          <div>
+            <p className="flex items-center gap-1.5 text-[13px] text-muted">
+              <IconClock className="size-3.5" />
+              Ansage vom Montag, {formatDate(rec.week_start)}
+            </p>
+            <p className={cn("text-display mt-2 text-[2.6rem] leading-none font-black", v.toy)}>{v.label}</p>
+          </div>
+          <p className="text-[15px] leading-relaxed text-fg-2">{rec.reasoning}</p>
+          <div>
+            <h3 className="text-display text-[14px] font-extrabold text-fg">{NEXT[rec.action]}</h3>
+            <ul className="mt-2.5 flex flex-col gap-2 text-[14.5px] text-fg-2">
+              {rec.suggested_changes.map((c) => (
+                <li key={c} className="flex gap-3">
+                  <span aria-hidden className={cn("mt-[7px] size-2 shrink-0 rounded-[2px]", rec.action === "update" ? "bg-accent" : rec.action === "keep" ? "bg-info" : "bg-[#a9aeb6]")} />
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </div>
           {rec.action === "update" && (
-            <div className="pt-1">
-              <ButtonLink href={`/dashboard/generate?theme=${encodeURIComponent(item.generation.theme)}`} size="sm">
-                Update generieren <span aria-hidden>→</span>
+            <div className="mt-auto pt-1">
+              <ButtonLink href="/dashboard/idea">
+                <IconRefresh className="size-4" />
+                Update bauen
               </ButtonLink>
             </div>
           )}
-        </div>
+          {rec.action === "kill" && (
+            <div className="mt-auto pt-1">
+              <ButtonLink href="/dashboard/trends" variant="secondary">
+                Neuen Trend wählen
+              </ButtonLink>
+            </div>
+          )}
+        </section>
       )}
     </article>
   );

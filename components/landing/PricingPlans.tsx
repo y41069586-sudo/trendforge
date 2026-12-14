@@ -16,14 +16,14 @@ import {
 import { cn, formatEuro } from "@/lib/utils";
 import { PlanCta } from "./PlanCta";
 
-type Billing = "month" | "year";
+export type Billing = "month" | "year";
 
 function Check({ strong }: { strong?: boolean }) {
   return <IconCheck className={cn("mt-[3px]", strong ? "text-accent" : "text-subtle")} />;
 }
 
 /** Shop-style plan icon: one brick per active game (Studio: 5). */
-const PILES: Record<string, { cubes: P3[]; color: string }> = {
+export const PILES: Record<string, { cubes: P3[]; color: string }> = {
   solo: { cubes: [[0, 0, 0]], color: "#9aa3b2" },
   founding: { cubes: [[0, 0, 0]], color: "#a6ff4d" },
   studio: {
@@ -35,7 +35,7 @@ const PILES: Record<string, { cubes: P3[]; color: string }> = {
 const percent = `${YEARLY_DISCOUNT_PERCENT} %`;
 
 /** Two-way switch with a sliding lime key, like a toggle in a game menu. */
-function BillingSwitch({
+export function BillingSwitch({
   value,
   onChange,
 }: {

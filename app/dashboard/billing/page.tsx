@@ -9,7 +9,14 @@ export const metadata: Metadata = { title: "Abo" };
 export default function BillingPage() {
   return (
     <>
-      <PageHeader title="Abo" sub="Plan, Nutzung und Upgrade. Bezahlung über Stripe folgt in Phase 8." />
+      <PageHeader
+        title={
+          <>
+            Dein <span className="text-accent">Abo</span>
+          </>
+        }
+        sub="Plan, freie Plätze für Spiele und Wechsel. Bezahlt wird erst zum Start."
+      />
       <BillingView subscription={mockSubscription} plans={plans} activeGames={userGames.filter((g) => g.status === "live").length} generations={userGames.length} />
     </>
   );

@@ -1,21 +1,14 @@
 import { Logo } from "@/components/ui/Logo";
-import { Grain } from "@/components/ui/Grain";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative grid min-h-dvh place-items-center overflow-hidden px-5 py-16">
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ "--horizon": "80%" } as React.CSSProperties}>
-        <div className="absolute left-1/2 top-[-14rem] h-[30rem] w-[46rem] -translate-x-1/2 rounded-full bg-accent/[0.12] blur-[120px]" />
-        <div className="hero-floor">
-          <div className="hero-floor__plane">
-            <div className="hero-floor__grid" />
-          </div>
-        </div>
-        <div className="hero-horizon" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_45%,rgb(5_6_8/0.85)_30%,transparent_100%)]" />
-        <Grain id="grain-auth" />
+    <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-[#08090b] px-5 py-16">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="dash-plate absolute inset-0" style={{ maskImage: "radial-gradient(42rem 32rem at 50% 35%, #000, transparent 75%)" }} />
+        <div className="absolute inset-0 bg-[radial-gradient(55%_45%_at_50%_0%,rgb(166_255_77/0.10),rgb(166_255_77/0.03)_45%,transparent_75%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_55%,transparent_40%,#08090b_100%)]" />
       </div>
-      <div className="relative w-full max-w-[400px]">
+      <div className="relative w-full max-w-[420px]">
         <div className="mb-8 flex justify-center">
           <Logo />
         </div>

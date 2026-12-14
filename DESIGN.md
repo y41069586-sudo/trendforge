@@ -48,6 +48,7 @@ Everything is a solid block with a **hard bottom edge** (box-shadow `0 Npx 0 <da
 - **Buttons** (`components/ui/Button`): `.btn-game` (lime face, 5px green edge, lifts on hover, sinks to 1px when pressed) and `.btn-game-dark` (slate face, black edge). Radius 14px, Montserrat extrabold. Toggles and tabs use the same two classes (selected = lime).
 - **Static minis inside visuals:** `.btn-mini` (small lime key, 3px edge: "Bauen", rank tags, badges, the open FAQ toggle) and `.tile-dark` (small slate tile, 3px edge: prompt bars, ticker items, HUD counter).
 - **Bricks:** `.brick` = lime 1×2 brick with two studs (step numbers). Isometric blocks from `components/blocks/iso.tsx` (`BlockPile` for the plan icons: one brick per active game). Brick colours (grey, blue, lime) are decoration only.
+- **Inputs and app surfaces:** `.input-game` = sunken field (12px radius, inset top shadow, lime focus ring) for every text input and textarea in the dashboard and auth. `.dash-plate` = faint stud baseplate behind dashboard and auth pages. Verdicts always come from `components/dashboard/verdict.ts` (Einstellen stays grey).
 - **Inputs:** sunken (inset dark top shadow), 12px radius. Checkbox = chunky 20px square.
 - `.pill-glass` is now a 12px tile (small labels like "Illustration"). `rounded-full` only for glows, chart dots, the phone and spinners.
 - Glows only as `box-shadow` or static gradients, never `filter: blur()`/`drop-shadow`/`backdrop-filter` on anything animated, sticky or inside the ticker.

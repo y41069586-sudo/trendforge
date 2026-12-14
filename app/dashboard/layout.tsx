@@ -7,35 +7,30 @@ import { getPlan } from "@/lib/mock/plans";
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
+  const plan = getPlan(mockSubscription.plan);
+  const name = mockProfile.display_name ?? "Dev";
   return (
     <div className="relative flex min-h-dvh flex-col lg:flex-row">
+      {/* One static backdrop: a lime light pool and a faint studded baseplate. */}
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
-        <div className="bg-dots absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_80%_60%_at_60%_0%,#000,transparent_70%)]" />
-        <div className="absolute right-[-10rem] top-[-12rem] h-[30rem] w-[40rem] rounded-full bg-accent/[0.06] blur-[120px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(52rem_30rem_at_78%_-6rem,rgb(166_255_77/0.075),transparent_70%),radial-gradient(40rem_26rem_at_10%_110%,rgb(61_242_201/0.04),transparent_70%)]" />
+        <div className="dash-plate absolute inset-0" />
       </div>
       <Sidebar
-        planName={getPlan(mockSubscription.plan)?.name ?? "–"}
+        planName={plan?.name ?? "–"}
         activeGames={userGames.filter((g) => g.status === "live").length}
-        gameLimit={getPlan(mockSubscription.plan)?.active_games ?? null}
-        mobileActions={
-          <>
-            <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-warn/20 bg-warn/[0.06] px-2.5 py-0.5 text-[11.5px] text-warn/90">
-              <span className="size-1.5 rounded-[1.5px] bg-warn" />
-              Demo
-            </span>
-            <UserMenu name={mockProfile.display_name ?? "Dev"} plan={getPlan(mockSubscription.plan)?.name ?? "–"} />
-          </>
-        }
+        gameLimit={plan?.active_games ?? null}
+        mobileActions={<UserMenu name={name} plan={plan?.name ?? "–"} />}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 hidden h-16 items-center justify-end gap-3 border-b border-line bg-bg/70 px-8 backdrop-blur-xl lg:flex">
-          <span className="mr-auto inline-flex items-center gap-2 rounded-[5px] border border-warn/20 bg-warn/[0.06] px-3 py-1 text-[12px] text-warn/90">
-            <span className="size-1.5 rounded-[1.5px] bg-warn" />
-            Demo-Modus · Trends echt, eigene Spiele noch Beispiel
-          </span>
-          <UserMenu name={mockProfile.display_name ?? "Dev"} plan={getPlan(mockSubscription.plan)?.name ?? "–"} />
+        <header className="hidden h-[72px] items-center justify-between gap-3 px-10 lg:flex">
+          <p className="flex items-center gap-2 text-[13px] text-muted">
+            <span className="size-2 rounded-[2px] bg-warn" aria-hidden />
+            Demo-Modus: Trends sind echt, deine Spiele sind Beispiele.
+          </p>
+          <UserMenu name={name} plan={plan?.name ?? "–"} />
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 sm:py-10">{children}</main>
+        <main className="mx-auto w-full max-w-[1180px] flex-1 px-5 pt-7 pb-32 sm:px-8 lg:px-10 lg:pt-4 lg:pb-16">{children}</main>
       </div>
     </div>
   );
