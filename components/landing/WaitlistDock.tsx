@@ -6,8 +6,6 @@ import { BrickIcon } from "@/components/blocks/iso";
 import { Button } from "@/components/ui/Button";
 import { IconClose } from "@/components/ui/icons";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
-import { getPlan } from "@/lib/mock/plans";
-import { formatEuro } from "@/lib/utils";
 import { onJoined, onWaitlistOpen, useJoined } from "@/lib/waitlist-ui";
 import { WaitlistQuick } from "./WaitlistQuick";
 
@@ -91,7 +89,6 @@ export function WaitlistDock() {
 
   const show =
     (!joined || linger) && (expanded || (!heroInView && !endInView && !dismissed));
-  const price = formatEuro(getPlan("founding")?.price_eur ?? 0);
 
   return (
     <AnimatePresence>
@@ -115,7 +112,7 @@ export function WaitlistDock() {
                       Sei beim <span className="text-accent">Start</span> dabei
                     </p>
                     <p className="mt-1 text-[13.5px] text-muted">
-                      Founding Dev: {price} im ersten Jahr. Nur ab 18.
+                      Kostenlos und unverbindlich. Nur ab 18.
                     </p>
                   </div>
                   <button
@@ -137,7 +134,7 @@ export function WaitlistDock() {
                     Risebrick startet bald.
                   </span>{" "}
                   <span className="max-sm:hidden">
-                    Founding Dev: {price} im ersten Jahr.
+                    Trag dich kostenlos ein.
                   </span>
                 </p>
                 <Button

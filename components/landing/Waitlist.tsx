@@ -5,11 +5,11 @@ import { useEffect, useState } from "react";
 import { AgeCheckbox } from "@/components/ui/AgeCheckbox";
 import { Button } from "@/components/ui/Button";
 import { joinWaitlist } from "@/lib/mock/api";
-import { getPlan, plans } from "@/lib/mock/plans";
+import { YEARLY_DISCOUNT, plans } from "@/lib/mock/plans";
 import { onPlanSelected } from "@/lib/plan-select";
 import { markJoined, useJoined } from "@/lib/waitlist-ui";
 import type { PlanId } from "@/lib/types";
-import { cn, formatEuro } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { IconCheck } from "@/components/ui/icons";
 import Image from "next/image";
 import { art } from "@/lib/config";
@@ -60,7 +60,7 @@ export function Waitlist() {
               Trag dich ein. Wir melden uns, sobald dein Zugang bereit ist.
             </p>
             <ul className="mt-8 flex flex-col gap-3 text-[14.5px] text-fg-2">
-              {[`Founding Dev: ${formatEuro(getPlan("founding")?.price_eur ?? 0)} im ersten Jahr`, "Solo und Studio monatlich kündbar", "Nur für Entwickler ab 18 Jahren"].map((t) => (
+              {["Kostenlos und unverbindlich", `Jährlich zahlen und ${Math.round(YEARLY_DISCOUNT * 100)} % sparen`, "Nur für Entwickler ab 18 Jahren"].map((t) => (
                 <li key={t} className="flex items-center gap-3">
                   <IconCheck className="text-accent" />
                   {t}

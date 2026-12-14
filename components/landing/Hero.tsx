@@ -1,7 +1,5 @@
 import Image from "next/image";
 import { latest, trendingRisers } from "@/lib/data/trends";
-import { getPlan } from "@/lib/mock/plans";
-import { formatEuro } from "@/lib/utils";
 import heroWorld from "@/public/hero-world.jpg";
 import { HeroHeadline } from "./HeroHeadline";
 import { WaitlistQuick } from "./WaitlistQuick";
@@ -83,7 +81,7 @@ export function Hero() {
           >
             <WaitlistQuick id="hero" />
             <p className="mt-4 text-[13.5px] text-muted">
-              Kostenlos eintragen. Founding Dev: {formatEuro(getPlan("founding")?.price_eur ?? 0)} im ersten Jahr.{" "}
+              Kostenlos und unverbindlich eintragen.{" "}
               <a
                 href="#so-gehts"
                 className="font-semibold text-fg-2 underline decoration-white/25 underline-offset-4 transition-colors hover:text-fg"

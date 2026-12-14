@@ -14,8 +14,10 @@ export function formatPercent(ratio: number, digits = 0) {
   return `${v >= 0 ? "+" : "\u2212"}${Math.abs(v).toFixed(digits).replace(".", ",")}\u202F%`;
 }
 
+/** "49 €", or with cents when there are any: "41,65 €". */
 export function formatEuro(n: number) {
-  return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+  const digits = Number.isInteger(n) ? 0 : 2;
+  return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
 }
 
 /** Seconds → "m:ss" */

@@ -1,5 +1,6 @@
 /**
- * MOCK DATA – Phase 1. Prices from CLAUDE.md; Stripe price IDs follow in Phase 8.
+ * MOCK DATA – Phase 1. Prices from CLAUDE.md (all monthly, yearly = 12 × monthly − 15 %);
+ * Stripe price IDs follow in Phase 8.
  * TODO(owner): confirm what Founding Dev includes (active games, generations/month).
  */
 import type { PlanDefinition } from "@/lib/types";
@@ -22,10 +23,10 @@ export const plans: PlanDefinition[] = [
     id: "founding",
     name: "Founding Dev",
     price_eur: 99,
-    interval: "year",
+    interval: "month",
     active_games: null,
-    tagline: "Vorverkauf: früh dabei sein, jährlich abgerechnet.",
-    features: ["Vorverkaufspreis für das erste Jahr", ...CORE],
+    tagline: "Vorverkauf: früh dabei sein, bevor es offiziell losgeht.",
+    features: ["Früher Zugang zum Start", ...CORE],
     highlighted: true,
     badge: "Empfehlung",
   },
@@ -41,5 +42,18 @@ export const plans: PlanDefinition[] = [
     badge: null,
   },
 ];
+
+/** Yearly billing: 12 months minus this discount (Owner, Dec. 2026: 15 %). */
+export const YEARLY_DISCOUNT = 0.15;
+
+const cents = (n: number) => Math.round(n * 100) / 100;
+
+/** Price for a whole year when billed yearly, e.g. Solo 49 € → 499,80 €. */
+export const yearlyPrice = (monthly: number) =>
+  cents(monthly * 12 * (1 - YEARLY_DISCOUNT));
+
+/** What the yearly plan costs per month, e.g. Solo → 41,65 €. */
+export const yearlyPerMonth = (monthly: number) =>
+  cents(yearlyPrice(monthly) / 12);
 
 export const getPlan = (id: string) => plans.find((p) => p.id === id) ?? null;

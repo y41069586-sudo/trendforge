@@ -7,7 +7,7 @@ Leg diese Datei als `CLAUDE.md` ins leere Repo und sag Claude Code: **„Lies CL
 ## Produkt
 SaaS für Roblox-Entwickler (18+). Erkennt steigende Spielmechaniken in den Roblox-Charts und baut per Claude daraus (oder aus einem freien Prompt) ein komplettes, spielbares Spiel in jedem Genre (Tycoon, Horror mit Cutscenes und Story, Obby, Fahrzeuge, Kampf …) mit eigenem Theme, veröffentlicht sie per Roblox OAuth direkt ins Spiel des Nutzers und trackt danach die Spielerzahlen (CCU) mit einer wöchentlichen Empfehlung: updaten oder einstellen.
 
-Preise: Solo €49/Monat (1 aktives Spiel), Studio €149/Monat (5 Spiele). Founding Dev €99/Jahr als Vorverkauf.
+Preise (Owner, 14.12.2026): alle monatlich – Solo €49 (1 aktives Spiel), Founding Dev €99 (Vorverkauf), Studio €149 (5 Spiele). Jährlich = 12 Monate mit 15 % Rabatt (Solo €499,80, Founding €1.009,80, Studio €1.519,80), auf der Preisseite per Umschalter, jährlich vorausgewählt.
 
 ## Stack
 - Next.js (App Router, TypeScript, Tailwind), Hosting auf Netlify
