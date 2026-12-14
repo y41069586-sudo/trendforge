@@ -79,6 +79,18 @@ Remotion lädt beim ersten Rendern eine Chrome Headless Shell. Wo das nicht geht
 REMOTION_BROWSER_EXECUTABLE=/pfad/zu/chrome-headless-shell npm run render:all
 ```
 
+## TikTok-Waitlist-Ad (`WaitlistAd`, 1080×1920, 60 fps, 47 s)
+
+Englischer Werbeclip für die Warteliste: schwarz/lime, Roblox-Look (Bausteine, Noppen, Spielknöpfe), Untertitel Wort für Wort im Takt der Stimme.
+
+- Code: `src/ad/` (`WaitlistAd.tsx` Szenen, `kit.tsx` Bausteine, `Caption.tsx` Untertitel, `words.ts` Wort-Timings der Stimme).
+- Stimme: ElevenLabs-Bibliotheksstimme „Liberty X – Transatlantic Global Narration“ (`eleven_v4`), Datei `public/voiceover/waitlist-take1.mp3` (nicht eingecheckt, bezahlte API-Ausgabe). Neue Stimme = neue Wort-Timings (Whisper) in `words.ts`.
+- Musik: selbst synthetisiert (`scripts/generate-ad-beat.mjs` → `public/sfx/ad-beat.wav`), Drop auf „Trendforge“ (17,28 s).
+- Alle Grafiken sind Illustrationen; Diagramme sind als „Example“ markiert, kein Fake-Gameplay.
+- Rendern: `npm run render:ad` (URL unter dem CTA: `--props '{"url":"trendforge.gg"}'`). Danach Lautheit für TikTok angleichen:
+  `ffmpeg -i out/waitlist-ad.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k out/waitlist-ad-tiktok.mp4`
+- Standbilder zum Prüfen: `node scripts/ad-stills.mjs <ordner> 1.5 12.6 …` (Sekunden).
+
 ## Lizenz
 
 Remotion ist frei für Einzelpersonen und Firmen mit bis zu 3 Mitarbeitern (Stand der Lizenzseite am 12.12.2026). Darüber braucht es eine Company License. Ob automatisiertes Massen-Rendern (tägliche TikToks per Skript) unter „Remotion for Automators“ fällt, ist auf der Lizenzseite nicht eindeutig: vor der Automatisierung bei Remotion klären. Die Schrift Geist liegt unter der SIL Open Font License bei (`public/fonts`).

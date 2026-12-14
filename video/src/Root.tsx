@@ -1,5 +1,7 @@
 import { Composition, type CalculateMetadataFunction } from "remotion";
 import { loadFonts } from "./fonts";
+import { AD_DURATION, WaitlistAd } from "./ad/WaitlistAd";
+import { AD_FPS } from "./ad/kit";
 import { Launch } from "./Launch";
 import { defaultLaunchProps, launchSchema, type LaunchProps } from "./schema";
 import { DURATION, FPS } from "./timeline";
@@ -33,6 +35,8 @@ export function RemotionRoot() {
       {/* Convenience presets */}
       <Composition id="Launch-16x9" {...common} {...SIZES["16:9"]} defaultProps={{ ...defaultLaunchProps, format: "16:9" }} />
       <Composition id="Launch-9x16" {...common} {...SIZES["9:16"]} defaultProps={{ ...defaultLaunchProps, format: "9:16" }} />
+      {/* TikTok waitlist ad, 60 fps. --props '{"url":"…"}' shows the waitlist URL under the CTA */}
+      <Composition id="WaitlistAd" component={WaitlistAd} durationInFrames={AD_DURATION} fps={AD_FPS} width={1080} height={1920} defaultProps={{ url: "" }} />
     </>
   );
 }
