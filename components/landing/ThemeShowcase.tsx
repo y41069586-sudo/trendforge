@@ -1,13 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BlockScene,
   type BlockSceneTheme,
 } from "@/components/pipeline/BlockScene";
 import { art } from "@/lib/config";
-import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
 
 const THEMES: {
@@ -58,44 +57,87 @@ interface Tile {
  * place, bottom row first. The renders are illustrations, labelled so.
  */
 export function ThemeShowcase() {
-  const reduced = usePrefersReducedMotion();
   const [active, setActive] = useState(0);
   /** The theme fully shown underneath; differs from `active` while building. */
   const [shown, setShown] = useState(0);
   const [build, setBuild] = useState<{ tiles: Tile[]; url: string } | null>(
     null,
   );
-  /** False until the first switch: the first world is simply there. */
+  /** False until the first build: the prompt only types from then on. */
   const [started, setStarted] = useState(false);
+  const activeRef = useRef(0);
+  /** First world is hidden after mount and built when the card scrolls in. */
+  const armed = useRef(false);
+  const firstSeen = useRef(false);
   const [visible, setVisible] = useState(false);
   const [hold, setHold] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const imgs = useRef<(HTMLImageElement | null)[]>([]);
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), {
-      threshold: 0.35,
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const go = (i: number) => {
-    if (i === active) return;
-    setActive(i);
+  /** Builds world i from blocks (waits for its image if needed). */
+  const startBuild = useCallback((i: number) => {
     setStarted(true);
     const img = imgs.current[i];
     const el = box.current;
-    // No render, no motion, or the image is not there yet: plain switch.
-    if (reduced || !img || !el || !img.naturalWidth) {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // No render or no motion: plain switch.
+    if (still || !img || !el) {
       setBuild(null);
       setShown(i);
       return;
     }
-    setBuild({ tiles: buildTiles(el, img), url: img.currentSrc || img.src });
+    const run = () => {
+      if (activeRef.current !== i) return;
+      if (!img.naturalWidth) {
+        setBuild(null);
+        setShown(i);
+        return;
+      }
+      setBuild({ tiles: buildTiles(el, img), url: img.currentSrc || img.src });
+    };
+    if (img.complete && img.naturalWidth) run();
+    else {
+      img.addEventListener("load", run, { once: true });
+      img.addEventListener("error", run, { once: true });
+    }
+  }, []);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        setVisible(e.isIntersecting);
+        if (!firstSeen.current) {
+          firstSeen.current = true;
+          // Below the fold on load: hide the first world, build it on entry.
+          if (
+            !e.isIntersecting &&
+            !matchMedia("(prefers-reduced-motion: reduce)").matches
+          ) {
+            armed.current = true;
+            setShown(-1);
+          }
+          return;
+        }
+        if (e.isIntersecting && armed.current) {
+          armed.current = false;
+          startBuild(activeRef.current);
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [startBuild]);
+
+  const go = (i: number) => {
+    if (i === active) return;
+    armed.current = false;
+    activeRef.current = i;
+    setActive(i);
+    startBuild(i);
   };
 
   const lastTile = useMemo(() => {

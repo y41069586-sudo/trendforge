@@ -894,7 +894,7 @@ html.lenis body {
   to { transform: scaleX(1); }
 }
 
-/* ---------- Theme showcase + Monday verdict (transform/opacity only) ---------- */
+/* ---------- Theme showcase (transform/opacity only) ---------- */
 
 /* The next world is built from blocks that drop into place, bottom row first. */
 @keyframes block-drop {
@@ -922,13 +922,13 @@ html.lenis body {
 .type-in { animation: iv-type 0.8s steps(36, end) both; }
 .press-in { animation: iv-press 0.35s ease-out 0.8s both; }
 
-/* Monday verdict: the answer drops in like a brick. */
-@keyframes verdict-in {
-  from { opacity: 0; transform: translate3d(0, -0.3em, 0); }
-  to { opacity: 1; transform: none; }
-}
-.verdict-in { animation: verdict-in 0.55s var(--ease-out-expo) var(--d, 0s) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .block-tile, .theme-timer, .type-in, .press-in, .verdict-in { animation: none; }
+  .block-tile, .theme-timer, .type-in, .press-in { animation: none; }
+}
+
+/* Monday message: the notification arrives once the phone is in view. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-iv]:not([data-inview]) .notif-in { animation: none; opacity: 0; }
+  [data-inview] .notif-in { animation-delay: 0.45s; }
 }
