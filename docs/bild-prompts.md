@@ -61,3 +61,38 @@ A wide panoramic view over a huge blocky voxel world at night, many small tycoon
 - Pro Prompt 4 Varianten erzeugen und die mit der ruhigsten linken Bildhälfte nehmen.
 - Wenn das Modell Schrift ins Bild malt: „no text“ an den Anfang ziehen oder mit Inpainting entfernen.
 - Alle vier Bilder mit demselben Seed oder derselben Style-Referenz (z. B. Midjourney `--sref` mit dem Hero-Bild) erzeugen, dann passen sie zusammen.
+
+## 5. Logo Risebrick (App-Icon, Social-Profil, Hero-Variante)
+
+Ziel: Man sieht sofort „Bau-Spiel aus Blöcken“ (Roblox-Welt) und „Risebrick“, ohne Roblox-Marke. Erlaubt sind generische Bauklotz-Formen und die Wörter „for Roblox developers“ als beschreibender Text auf der Website. **Nicht erlaubt:** Roblox-Logo, das gekippte Quadrat („Tilt“), das „O“-Quadrat, die Roblox-Schrift, Roblox-Rot, die Wörter „Roblox“, „Blox“ oder „Robux“ im Logo selbst. Sonst sieht es nach offizieller Partnerschaft aus (Roblox-Markenrichtlinien).
+
+Grundform = das Zeichen auf der Website (`components/ui/Logo.tsx`): ein flacher 1×3-Baustein, dessen drei Noppen von links nach rechts höher werden wie Balken eines Charts.
+
+**A. Bildmarke als 3D-Icon (1:1, `--ar 1:1`)**
+
+```
+App icon for a game-dev tool called "Risebrick": a single chunky toy building brick, 1 by 3 studs, glossy lime green (#A6FF4D) plastic with soft bevels, the three studs on top rise from left to right like the bars of a growth chart, the tallest stud on the right slightly glowing, centered on a near-black rounded-square background (#0A0B0D), subtle rim light, soft shadow under the brick, blocky voxel game aesthetic, premium 3D render, octane, clean, minimal, high detail, no text
+```
+
+**B. Logo mit Schriftzug (Querformat, `--ar 3:1`, am besten Ideogram oder GPT-Image, die Schrift sauber setzen)**
+
+```
+Horizontal logo lockup on a near-black background: on the left a small chunky lime-green toy building brick (1 by 3 studs) whose three studs rise left to right like chart bars; on the right the word "risebrick" in a heavy, rounded geometric sans-serif, all lowercase, white, tight letter spacing, with a subtle blocky 3D extrusion in dark green underneath like a toy brick edge, playful but premium game-studio branding, flat vector style, crisp edges, centered, plenty of empty space around, only the single word "risebrick", no other text
+```
+
+**C. Hero-Variante (16:9, `--ar 16:9`, für Social-Banner)**
+
+```
+The word "risebrick" built from chunky lime-green and white toy building bricks with studs, standing on a dark studded baseplate, a few loose bricks falling into place from above, behind it a faint rising bar chart made of stacked blocks, night scene, soft lime glow from below, cinematic lighting, blocky voxel game world style, premium game key art, only the single word "risebrick", no other text
+```
+
+Negativ-Prompt für alle drei:
+
+```
+roblox logo, roblox, blox, robux, tilted square, red, lego logo, minecraft, letters other than risebrick, watermark, signature, misspelled text, extra words, cartoon mascot, character, blurry
+```
+
+Hinweise:
+- Schrift aus Bildmodellen ist oft leicht falsch. Für die Website den echten Schriftzug als Text bzw. SVG verwenden, das Render nur für Icon und Banner.
+- Keine LEGO-Anmutung übertreiben (Noppen mit Schriftzug, LEGO-Rot/Gelb): auch das ist eine geschützte Marke.
+- Der Roblox-Bezug entsteht über den Text daneben („KI-Spiele für Roblox-Entwickler“), das ist als beschreibende Nennung zulässig.

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { IconCheck, IconTrend } from "@/components/ui/icons";
 import { InView } from "@/components/ui/InView";
-import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
+import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { formatNumber } from "@/lib/utils";
 import { latest, trendingRisers } from "@/lib/data/trends";
 import { SectionHeading } from "./SectionHeading";
@@ -184,9 +184,9 @@ export function HowItWorks() {
             }
             sub="Du sagst, wie dein Spiel aussehen soll. Die Mechanik aus dem Trend bleibt, die Welt wird deine."
           />
-          <Reveal>
-            <ThemeShowcase />
-          </Reveal>
+          {/* No Reveal fade here: the world builds itself from blocks on
+              entry, and a fade on top would hide the start of the build. */}
+          <ThemeShowcase />
         </div>
       </section>
     </>

@@ -126,7 +126,9 @@ export function ThemeShowcase() {
           startBuild(activeRef.current);
         }
       },
-      { threshold: 0.35 },
+      // Start as soon as the card's top edge is well inside the screen,
+      // not when a third of the (tall) card is visible: that was too late.
+      { threshold: 0, rootMargin: "0px 0px -18% 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
