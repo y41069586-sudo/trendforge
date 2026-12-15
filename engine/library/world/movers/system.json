@@ -1,0 +1,18 @@
+{
+  "id": "world/movers",
+  "title": "Motion",
+  "summary": "Server :Belt(anchoredPart,velocity) for conveyors. :Platform(anchoredPart,goalCFrame,seconds) for a repeating elevator or horizontal platform. :Stop(part) cancels both. One update for active platforms.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [],
+  "config": {
+    "maxSpeed": {
+      "type": "number",
+      "min": 1,
+      "max": 120,
+      "default": 30,
+      "description": "Maximum studs per second"
+    }
+  }
+}
