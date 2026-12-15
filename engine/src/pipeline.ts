@@ -240,6 +240,7 @@ export async function generate(
       throw Error("Usage exceeded reservation");
     return obj;
   }
+  let pending: string[] = [];
   let status = "failed",
     place: string | undefined,
     mode = "offline";
@@ -252,6 +253,7 @@ export async function generate(
     const source = trend
       ? { kind: "trend", universeId: trend, mechanic: mechanic(trend) }
       : { kind: "prompt", prompt };
+    save("request.json", req);
     let draft: unknown = await local("reference", () =>
       trend ? undefined : example(prompt),
     );
@@ -343,6 +345,30 @@ export async function generate(
         );
         simulation = await local("simulation", () => simulate(spec!));
         gates.push(simulation.gate);
+        pending = [
+          ...simulation.pending,
+          "Roblox server",
+          "Studio playthrough and screenshots",
+          "originality review",
+        ];
+        const configured = (id: string) =>
+          spec!.systems.find((s) => s.id === id)?.config.entries;
+        for (const [kind, offers] of [
+          ["passes", spec.monetization.gamePasses],
+          ["products", spec.monetization.products],
+        ] as const) {
+          const entries = configured("monetization/" + kind);
+          for (const row of offers)
+            if (
+              !Array.isArray(entries) ||
+              !entries.some((e) => e.key === row.key)
+            )
+              pending.push("Unmapped " + kind + " key " + row.key);
+        }
+        if (
+          spec.systems.some((s) => s.id === "fx/jumpscare")
+        )
+          pending.push("Scare audio and visual verification");
         for (const g of gates.filter((g) => !g.ok))
           for (const line of g.findings.length ? g.findings : ["No result"])
             issues.push(finding(g.gate, line));
@@ -396,6 +422,7 @@ export async function generate(
     studio: "ungesehen",
     server: "pending",
     publishable: false,
+    pending,
     history,
     gates,
     issues,

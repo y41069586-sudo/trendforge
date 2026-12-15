@@ -2,6 +2,8 @@ import { mkdirSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { anthropic } from "./llm.ts";
+import { parseSpec } from "./spec.ts";
 import { generate, example } from "./pipeline.ts";
 import { resolveOrder, loadLibrary } from "./library.ts";
 const folder = fileURLToPath(new URL("../benchmark/", import.meta.url));
@@ -53,6 +55,33 @@ export function catalog() {
   return rows;
 }
 async function run() {
+  const paid = process.argv.includes("--paid");
+  const model = paid ? anthropic() : undefined;
+  const budget = paid
+    ? z.coerce
+        .number()
+        .positive()
+        .max(1000)
+        .parse(process.env.RISEBRICK_BENCHMARK_USD)
+    : 0;
+  const perBuild = paid
+    ? z.coerce
+        .number()
+        .positive()
+        .max(1000)
+        .parse(process.env.RISEBRICK_JOB_USD)
+    : 0;
+  const tokens = paid
+    ? z.coerce
+        .number()
+        .int()
+        .positive()
+        .max(2000000)
+        .parse(process.env.RISEBRICK_BENCHMARK_TOKENS)
+    : 0;
+  let spent = 0,
+    used = 0,
+    unconfirmed = 0;
   const results = join(folder, "results");
   mkdirSync(results, { recursive: true });
   const rows: {
@@ -63,10 +92,31 @@ async function run() {
     usd: number;
   }[] = [];
   for (const test of catalog()) {
-    const source = example(test.prompt);
-    const report = source
-      ? (await generate({ prompt: test.prompt })).report
-      : undefined;
+    let source = example(test.prompt);
+    const eligible =
+      paid && unconfirmed === 0 && spent < budget && used < tokens;
+    const run =
+      source || eligible
+        ? await generate(
+            {
+              prompt: test.prompt,
+              budgetUsd: eligible ? Math.min(perBuild, budget - spent) : 0,
+              maxTokens: eligible ? Math.min(200000, tokens - used) : 0,
+            },
+            { model: eligible ? model : undefined },
+          )
+        : undefined;
+    const report = run?.report;
+    if (run) {
+      const cost = run.report.cost;
+      spent += cost.usd;
+      used += cost.inputTokens + cost.outputTokens;
+      unconfirmed += cost.unconfirmedUsd;
+      if (run.report.status === "local-pass")
+        source = parseSpec(
+          JSON.parse(readFileSync(join(run.dir, "spec.json"), "utf8")),
+        );
+    }
     const systems = source
       ? resolveOrder(
           source.systems.map((s) => s.id),
@@ -115,10 +165,43 @@ async function run() {
       usd: group.reduce((n, r) => n + r.usd, 0),
     };
   });
+  const byMetric = Object.fromEntries(
+    [...new Set(rows.flatMap((r) => r.checks.map((c) => c.metric)))].map(
+      (metric) => {
+        const checks = rows
+          .flatMap((r) => r.checks)
+          .filter((c) => c.metric === metric);
+        const passed = checks.filter((c) => c.result === "pass").length,
+          measured = checks.filter((c) => c.result !== "pending").length;
+        return [
+          metric,
+          {
+            passed,
+            measured,
+            total: checks.length,
+            rate: measured ? passed / measured : null,
+          },
+        ];
+      },
+    ),
+  );
   const date = new Date().toISOString();
   writeFileSync(
     join(results, date.replaceAll(":", "-") + ".json"),
-    JSON.stringify({ date, mode: "offline", table, rows }, null, 2),
+    JSON.stringify(
+      {
+        date,
+        mode: paid ? "budgeted" : "offline",
+        spent,
+        used,
+        unconfirmed,
+        byMetric,
+        table,
+        rows,
+      },
+      null,
+      2,
+    ),
   );
   console.table(table);
   if (
