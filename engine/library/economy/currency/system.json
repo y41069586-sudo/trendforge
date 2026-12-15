@@ -1,0 +1,27 @@
+{
+  "id": "economy/currency",
+  "title": "Bounded balances",
+  "summary": "Server :Balance(p,key), :Earn(p,key,amount), :Multiply(p,key,factor) and :Buy(p,key,price,grantDraft) return false on failed mutation. Grant must mutate only the supplied profile and return true. Coins attribute mirrors Coins. Integer amounts only.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/save"
+  ],
+  "config": {
+    "cap": {
+      "type": "integer",
+      "min": 100,
+      "max": 1000000000,
+      "default": 10000000,
+      "description": "Maximum balance"
+    },
+    "maxFactor": {
+      "type": "number",
+      "min": 1,
+      "max": 100,
+      "default": 10,
+      "description": "Multiplier ceiling"
+    }
+  }
+}
