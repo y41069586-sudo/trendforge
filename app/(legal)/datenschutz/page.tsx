@@ -59,7 +59,7 @@ export default function DatenschutzPage() {
         <p>
           Für Versand und Liste nutzen wir <strong>Resend</strong> (USA) als Auftragsverarbeiter. Die Mails werden über
           Server in der EU (Irland) verschickt. Resend speichert zum Versand außerdem Protokolle (Empfänger, Zeitpunkt,
-          Zustellstatus) für begrenzte Zeit. Auch Mails, die du uns schreibst (etwa an kontakt@ oder support@risebrick.com),
+          Zustellstatus) für begrenzte Zeit. Auch Mails, die du uns schreibst (etwa an contact@ oder support@risebrick.com),
           empfangen wir über Resend. Wir nutzen sie nur, um dir zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO), und
           löschen sie, wenn die Sache erledigt ist und keine Aufbewahrungspflicht besteht. Mehr dazu in der{" "}
           <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noreferrer">

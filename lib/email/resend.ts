@@ -1,7 +1,7 @@
 /**
  * Minimal Resend REST client for the server (route handlers only).
  * Key and IDs come from env: RESEND_API_KEY, RESEND_WAITLIST_SEGMENT_ID,
- * WAITLIST_FROM (default "Risebrick <hallo@risebrick.com>").
+ * WAITLIST_FROM (default "Risebrick <hello@risebrick.com>").
  */
 const API = "https://api.resend.com";
 
@@ -27,9 +27,9 @@ async function call(path: string, init: { method: string; body?: unknown; idempo
 }
 
 export async function sendEmail(mail: { to: string; subject: string; html: string; text: string; idempotencyKey?: string }) {
-  const from = process.env.WAITLIST_FROM || "Risebrick <hallo@risebrick.com>";
-  // Replies land in the Resend inbox kontakt@ (hallo@ has no inbox).
-  const replyTo = process.env.WAITLIST_REPLY_TO || "kontakt@risebrick.com";
+  const from = process.env.WAITLIST_FROM || "Risebrick <hello@risebrick.com>";
+  // Replies land in the Resend inbox contact@.
+  const replyTo = process.env.WAITLIST_REPLY_TO || "contact@risebrick.com";
   const r = await call("/emails", {
     method: "POST",
     idempotencyKey: mail.idempotencyKey,

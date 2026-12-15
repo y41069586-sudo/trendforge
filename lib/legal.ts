@@ -12,7 +12,7 @@ export const legal = {
   zipCity: "94081 Fürstenzell" as string | null,
   country: "Deutschland",
   /** Must be a mailbox that is actually read. */
-  email: "kontakt@risebrick.com" as string | null,
+  email: "contact@risebrick.com" as string | null,
   /** Optional; the e-mail address already counts as the fast contact. */
   phone: null as string | null,
   /** USt-IdNr., if there is one. */
