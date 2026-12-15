@@ -28,10 +28,12 @@ async function call(path: string, init: { method: string; body?: unknown; idempo
 
 export async function sendEmail(mail: { to: string; subject: string; html: string; text: string; idempotencyKey?: string }) {
   const from = process.env.WAITLIST_FROM || "Risebrick <hallo@risebrick.com>";
+  // Replies land in the Resend inbox kontakt@ (hallo@ has no inbox).
+  const replyTo = process.env.WAITLIST_REPLY_TO || "kontakt@risebrick.com";
   const r = await call("/emails", {
     method: "POST",
     idempotencyKey: mail.idempotencyKey,
-    body: { from, to: [mail.to], subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: "type", value: "waitlist_confirm" }] },
+    body: { from, reply_to: replyTo, to: [mail.to], subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: "type", value: "waitlist_confirm" }] },
   });
   if (!r.ok) throw new Error(`Resend /emails ${r.status}: ${JSON.stringify(r.data)}`);
   return r.data;

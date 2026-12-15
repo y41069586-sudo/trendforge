@@ -5,14 +5,14 @@
  */
 export const legal = {
   /** Full name, or company name with legal form (e.g. "Max Muster UG (haftungsbeschränkt)"). */
-  name: null as string | null,
+  name: "Doaa Attia" as string | null,
   /** Only for companies: who represents it (e.g. "Geschäftsführer: Max Muster"). */
   representative: null as string | null,
-  street: null as string | null,
-  zipCity: null as string | null,
+  street: "Wilhelm-Diess-Weg 3a" as string | null,
+  zipCity: "94081 Fürstenzell" as string | null,
   country: "Deutschland",
   /** Must be a mailbox that is actually read. */
-  email: null as string | null,
+  email: "kontakt@risebrick.com" as string | null,
   /** Optional; the e-mail address already counts as the fast contact. */
   phone: null as string | null,
   /** USt-IdNr., if there is one. */

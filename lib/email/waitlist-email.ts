@@ -102,7 +102,7 @@ export function waitlistConfirmEmail({ confirmUrl, siteUrl }: { confirmUrl: stri
 
       <!-- Footer -->
       <tr><td style="padding:26px 24px 0;" align="center">
-        <p style="margin:0;${body};font-size:12.5px;line-height:20px;color:${MUTED};">Du bekommst diese Mail, weil sich jemand mit dieser Adresse auf <a href="${siteUrl}" style="color:${FG2};">risebrick.com</a> für die Warteliste eingetragen hat. Warst du das nicht? Dann ignorier die Mail einfach. Ohne Klick wird nichts gespeichert.</p>
+        <p style="margin:0;${body};font-size:12.5px;line-height:20px;color:${MUTED};">Du bekommst diese Mail, weil sich jemand mit dieser Adresse auf <a href="${siteUrl}" style="color:${FG2};">risebrick.com</a> für die Warteliste eingetragen hat. Warst du das nicht? Dann ignorier die Mail einfach. Ohne Klick wird nichts gespeichert. Fragen? Antworte einfach auf diese Mail.</p>
         <p style="margin:12px 0 0;${body};font-size:12.5px;line-height:20px;color:#5d636b;">Risebrick ist für Roblox-Entwickler ab 18. Kein offizielles Produkt von Roblox.</p>
       </td></tr>
 
@@ -122,7 +122,7 @@ ${confirmUrl}
 So geht es weiter
 ${STEPS.map(([t, x], i) => `${i + 1}. ${t}: ${x}`).join("\n")}
 
-Du bekommst diese Mail, weil sich jemand mit dieser Adresse auf risebrick.com für die Warteliste eingetragen hat. Warst du das nicht? Dann ignorier die Mail einfach. Ohne Klick wird nichts gespeichert.
+Du bekommst diese Mail, weil sich jemand mit dieser Adresse auf risebrick.com für die Warteliste eingetragen hat. Warst du das nicht? Dann ignorier die Mail einfach. Ohne Klick wird nichts gespeichert. Fragen? Antworte einfach auf diese Mail.
 Risebrick ist für Roblox-Entwickler ab 18. Kein offizielles Produkt von Roblox.`;
 
   return { subject, html, text };
