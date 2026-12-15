@@ -147,11 +147,11 @@ interface Shot {
   fov: number;
 }
 const SHOT = {
-  med: { pos: [0, 4.45, 11.5], look: [0, 4.2, 0], fov: 44 },
-  close: { pos: [0, 5.55, 6.8], look: [0, 5.0, 0], fov: 42 },
-  crowd: { pos: [-1.2, 3.2, -1.7], look: [-4.2, 2.7, -9], fov: 48 },
-  wide: { pos: [0, 5.8, 19], look: [0, 4.8, -4], fov: 46 },
-  med2: { pos: [-1.8, 4.3, 11], look: [0, 4.3, 0], fov: 44 },
+  med: { pos: [0, 5.9, 12.5], look: [0, 5.0, 0], fov: 42 },
+  close: { pos: [0, 6.1, 7.4], look: [0, 5.15, 0], fov: 40 },
+  crowd: { pos: [-0.9, 5.4, -2.0], look: [-5.0, 2.4, -15], fov: 50 },
+  wide: { pos: [0, 6.6, 20], look: [0, 5.0, -4], fov: 46 },
+  med2: { pos: [-2.2, 5.9, 12], look: [0, 5.0, 0], fov: 42 },
 } satisfies Record<string, Shot>;
 
 /** [time, shot]: hard cuts like the reference, each shot slowly pushes in. */
@@ -618,24 +618,24 @@ function TrendPlatform({ t, m, faceMat, space }: { t: number; m: Mats; faceMat: 
   const disc = useMemo(() => new THREE.CylinderGeometry(4.2, 4.2, 0.5, 48), []);
   const edge = useMemo(() => new THREE.CylinderGeometry(4.35, 4.35, 0.3, 48), []);
   const grow = (i: number) => ez(t, CUT_CROWD + 0.15 + i * 0.22, CUT_CROWD + 1.0 + i * 0.22);
-  const heights = [1.2, 2.2, 3.4, 5];
+  const heights = [1.6, 3.0, 4.6, 6.6];
   const crowd: [number, number, number][] = [
     [-3.1, 1.2, 0.9],
     [-2.2, 2.9, 0.4],
-    [0.2, 3.4, 0],
+    [-0.2, 3.5, 0],
     [2.4, 2.7, -0.5],
     [3.2, 0.8, -1.1],
     [-3.4, -1.6, 1.6],
     [3.3, -1.8, -1.6],
   ];
   return (
-    <group position={[-4.2, 0, -9]}>
+    <group position={[-5, 0, -15]}>
       <mesh geometry={edge} material={m.platformEdge} position={[0, 0.15, 0]} receiveShadow visible={space < 0.5} />
       <mesh geometry={disc} material={space > 0.5 ? m.rockDark : m.platform} position={[0, 0.45, 0]} castShadow receiveShadow />
       {heights.map((h, i) => {
         const hh = Math.max(0.05, h * lerp(0.08, 1, grow(i)));
         return (
-          <mesh key={i} geometry={UNIT} material={m.lime} position={[-1.5 + i * 1.0, 0.7 + hh / 2, -0.4]} scale={[0.9, hh, 0.9]} castShadow receiveShadow />
+          <mesh key={i} geometry={UNIT} material={m.lime} position={[-1.6 + i * 1.05, 0.7 + hh / 2, -1.6]} scale={[0.9, hh, 0.9]} castShadow receiveShadow />
         );
       })}
       {crowd.map(([x, z, ry], i) => (
@@ -719,10 +719,10 @@ function Floor({ space }: { space: number }) {
 function Desk({ m }: { m: Mats }) {
   const geo = useMemo(
     () => ({
-      lid: rb(2.5, 1.45, 0.1, 0.05),
-      base: rb(2.5, 0.12, 1.6, 0.05),
-      top: rb(7.5, 0.45, 2.8, 0.12),
-      block: rb(7.3, 2.6, 2.6, 0.1),
+      lid: rb(2.3, 1.05, 0.09, 0.05),
+      base: rb(2.3, 0.1, 1.4, 0.05),
+      top: rb(7.5, 0.4, 2.8, 0.12),
+      block: rb(7.3, 2.2, 2.6, 0.1),
       logo: rb(0.56, 0.3, 0.04, 0.04),
       stud: new THREE.CylinderGeometry(0.08, 0.08, 0.06, 16),
     }),
@@ -730,14 +730,14 @@ function Desk({ m }: { m: Mats }) {
   );
   return (
     <group position={[0, 0, 2.25]}>
-      <mesh geometry={geo.block} material={m.deskEdge} position={[0, 1.3, 0]} castShadow receiveShadow />
-      <mesh geometry={geo.top} material={m.desk} position={[0, 2.8, 0]} castShadow receiveShadow />
-      <mesh geometry={geo.base} material={m.laptopDark} position={[0, 3.09, -0.3]} castShadow receiveShadow />
-      <group position={[0, 3.12, 0.5]} rotation={[0.24, 0, 0]}>
-        <mesh geometry={geo.lid} material={m.laptop} position={[0, 0.72, 0]} castShadow receiveShadow />
-        <mesh geometry={geo.logo} material={m.lime} position={[0, 0.78, 0.07]} />
-        {[-0.14, 0.14].map((x) => (
-          <mesh key={x} geometry={geo.stud} material={m.lime} position={[x, 0.96, 0.07]} rotation={[Math.PI / 2, 0, 0]} />
+      <mesh geometry={geo.block} material={m.deskEdge} position={[0, 1.1, 0]} castShadow receiveShadow />
+      <mesh geometry={geo.top} material={m.desk} position={[0, 2.4, 0]} castShadow receiveShadow />
+      <mesh geometry={geo.base} material={m.laptopDark} position={[0, 2.65, -0.3]} castShadow receiveShadow />
+      <group position={[0, 2.68, 0.4]} rotation={[0.28, 0, 0]}>
+        <mesh geometry={geo.lid} material={m.laptop} position={[0, 0.52, 0]} castShadow receiveShadow />
+        <mesh geometry={geo.logo} material={m.lime} position={[0, 0.5, 0.065]} scale={0.8} />
+        {[-0.11, 0.11].map((x) => (
+          <mesh key={x} geometry={geo.stud} material={m.lime} position={[x, 0.64, 0.065]} rotation={[Math.PI / 2, 0, 0]} scale={0.8} />
         ))}
       </group>
     </group>

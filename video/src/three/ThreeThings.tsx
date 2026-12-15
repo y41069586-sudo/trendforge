@@ -304,10 +304,10 @@ function ChapterOne({ t }: { t: number }) {
       <div
         style={{
           position: "absolute",
-          left: 150,
-          top: 232,
-          width: 780,
-          padding: 26,
+          left: 264,
+          top: 226,
+          width: 552,
+          padding: 20,
           ...CARD,
           opacity: Math.min(1, card * 2) * (1 - out),
           filter: `blur(${out * 10}px)`,
@@ -315,16 +315,16 @@ function ChapterOne({ t }: { t: number }) {
         }}
       >
         <div style={{ position: "relative" }}>
-          <Img src={staticFile("rec/aes-thumb.jpg")} style={{ display: "block", width: 724, height: 408, objectFit: "cover", borderRadius: 18 }} />
+          <Img src={staticFile("rec/aes-thumb.jpg")} style={{ display: "block", width: 508, height: 286, objectFit: "cover", borderRadius: 16 }} />
           <Brackets p={br} />
         </div>
-        <div style={{ marginTop: 18, fontFamily: ROUND, fontWeight: 900, fontSize: 42, color: INK }}>Advanced Engine Simulator</div>
-        <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 10, fontFamily: ROUND, fontWeight: 800, fontSize: 30, color: "rgba(255,255,255,0.7)" }}>
-          <ThumbUp /> 95% Rating
+        <div style={{ marginTop: 14, fontFamily: ROUND, fontWeight: 900, fontSize: 34, color: INK }}>Advanced Engine Simulator</div>
+        <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 8, fontFamily: ROUND, fontWeight: 800, fontSize: 26, color: "rgba(255,255,255,0.7)" }}>
+          <ThumbUp size={26} /> 95% Rating
         </div>
       </div>
       <div style={{ opacity: 1 - out }}>
-        <TagRow top={895}>
+        <TagRow top={668}>
           <Tag t={t} at={T_17}>
             17 DAYS OLD
           </Tag>
@@ -334,7 +334,7 @@ function ChapterOne({ t }: { t: number }) {
             </Tag>
           </div>
         </TagRow>
-        <TagRow top={990}>
+        <TagRow top={752}>
           <div
             style={{
               fontFamily: MONO_FONT,
@@ -431,10 +431,10 @@ const INS_B = T_RB - 0.05;
 const INS_RATE = (BUILD_SRC_TO - BUILD_SRC_FROM) / (INS_B - 0.35 - INS_A);
 const INS_END = INS_A + (BUILD_SRC_TO - BUILD_SRC_FROM) / INS_RATE;
 /** Source crop of the build stage in the 1080×1920 recording (x 40..1040). */
-const CROP = { y: 448, h: 820 };
+const CROP = { y: 448, h: 760 };
 
 function BuildInsert({ t }: { t: number }) {
-  const w = 700;
+  const w = 560;
   const k = w / 1000;
   const style: React.CSSProperties = { position: "absolute", left: -40 * k, top: -CROP.y * k, width: 1080 * k, height: 1920 * k };
   return (
@@ -458,8 +458,8 @@ function ChapterThree({ t }: { t: number }) {
           <div
             style={{
               position: "absolute",
-              left: 172,
-              top: 226,
+              left: 242,
+              top: 220,
               padding: 18,
               ...CARD,
               opacity: Math.min(1, card * 2) * (1 - out),
@@ -472,21 +472,17 @@ function ChapterThree({ t }: { t: number }) {
                 <div key={c} style={{ width: 16, height: 16, borderRadius: 99, background: c, opacity: 0.85 }} />
               ))}
               <div style={{ marginLeft: 14, fontFamily: MONO_FONT, fontSize: 20, color: "rgba(255,255,255,0.55)", letterSpacing: "0.04em" }}>risebrick.com/dashboard</div>
+              <div style={{ marginLeft: "auto", padding: "5px 12px", borderRadius: 99, background: LIME, color: LIME_INK, fontFamily: MONO_FONT, fontWeight: 700, fontSize: 17, letterSpacing: "0.12em" }}>DEMO, SPED UP</div>
             </div>
             <BuildInsert t={t} />
           </div>
           <div style={{ opacity: 1 - out }}>
-            <TagRow top={905}>
+            <TagRow top={742}>
               <Tag t={t} at={T_WAIT - 0.05}>
                 TRENDS DON'T WAIT
               </Tag>
               <Tag t={t} at={T_SHIP}>
                 SHIP FIRST
-              </Tag>
-            </TagRow>
-            <TagRow top={1000}>
-              <Tag t={t} at={INS_A + 0.4} dark size={22}>
-                DEMO, SPED UP
               </Tag>
             </TagRow>
           </div>
