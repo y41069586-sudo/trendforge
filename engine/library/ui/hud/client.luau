@@ -38,7 +38,8 @@ function S:Start()
 	local objective = label(gui, 0.1)
 	local root = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge")
 	while gui.Parent do
-		local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		local character = player.Character
+		local h = character and character:FindFirstChildOfClass("Humanoid")
 		bar.Text = S.rules.line({
 			HP = h and h.Health,
 			Stamina = player:GetAttribute("Stamina"),
@@ -46,8 +47,8 @@ function S:Start()
 			Coins = player:GetAttribute("Coins"),
 		})
 		bar.Visible = bar.Text ~= ""
-		local hint = root:GetAttribute("Hint") or ""
-		objective.Text = (root:GetAttribute("Objective") or "") .. (if hint == "" then "" else "\n" .. hint)
+		local hint = tostring(root:GetAttribute("Hint") or "")
+		objective.Text = tostring(root:GetAttribute("Objective") or "") .. (if hint == "" then "" else "\n" .. hint)
 		objective.Visible = objective.Text ~= ""
 		task.wait(S.cfg.refresh)
 	end

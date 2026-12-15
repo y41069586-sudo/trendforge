@@ -21,12 +21,13 @@ end
 function S:Register(entrance: BasePart, inside: BasePart, camera: BasePart)
 	assert((inside.Position - entrance.Position).Magnitude < S.range, "exit too far")
 	local spot: any = {}
-	S.zones:Prompt(entrance, "Hide / Exit", function(p)
+	S.zones:Prompt(entrance, "Hide / Exit", function(p: Player)
 		if state[p] == spot then
 			S:Expose(p)
 			return
 		end
-		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		local character = p.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
 		if not root or not root:IsA("BasePart") or root.Anchored or not S.rules.enter(state, p, spot) then
 			return
 		end

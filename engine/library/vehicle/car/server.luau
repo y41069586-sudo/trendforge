@@ -5,11 +5,12 @@ function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["vehicle/car"]
 	local axis = { kind = "number", min = -1, max = 1 }
-	ctx.systems["core/net"]:Bind("drive", { gas = axis, turn = axis, pitch = axis }, function(p, d)
-		local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+	ctx.systems["core/net"]:Bind("drive", { gas = axis, turn = axis, pitch = axis }, function(p: Player, d)
+		local character = p.Character
+		local h = character and character:FindFirstChildOfClass("Humanoid")
 		local seat = h and h.SeatPart
-		local car = seat and vehicles[seat]
-		if not car or not seat or seat.Occupant ~= h then
+		local car = seat and seat:IsA("Seat") and vehicles[seat]
+		if not car or not seat or not seat:IsA("Seat") or seat.Occupant ~= h then
 			return false
 		end
 		car.row = { driver = h, at = os.clock(), input = d }
@@ -39,16 +40,23 @@ function S:Drive(seat: Seat, step: any)
 	vehicles[seat] = { step = step, force = force, align = align, yaw = yaw }
 end
 function S:Register(seat: Seat)
-	S:Drive(seat, function(v, input, dt)
-		local forward = CFrame.Angles(0, v.yaw, 0).LookVector
-		local velocity = seat.AssemblyLinearVelocity
-		local speed = velocity:Dot(forward)
-		local accel, turn = S.rules.drive(speed, input.gas, input.turn, S.cfg)
-		v.yaw += turn * dt
-		v.align.CFrame = CFrame.Angles(0, v.yaw, 0)
-		local side = Vector3.new(velocity.X, 0, velocity.Z) - forward * speed
-		v.force.Force = seat.AssemblyMass * (forward * accel - side * 6)
-	end)
+	S:Drive(
+		seat,
+		function(
+			v: { yaw: number, align: AlignOrientation, force: VectorForce },
+			input: { turn: number, gas: number, pitch: number },
+			dt: number
+		)
+			local forward = CFrame.Angles(0, v.yaw, 0).LookVector
+			local velocity = seat.AssemblyLinearVelocity
+			local speed = velocity:Dot(forward)
+			local accel, turn = S.rules.drive(speed, input.gas, input.turn, S.cfg)
+			v.yaw += turn * dt
+			v.align.CFrame = CFrame.Angles(0, v.yaw, 0)
+			local side = Vector3.new(velocity.X, 0, velocity.Z) - forward * speed
+			v.force.Force = seat.AssemblyMass * (forward * accel - side * 6)
+		end
+	)
 end
 function S:Start()
 	while true do

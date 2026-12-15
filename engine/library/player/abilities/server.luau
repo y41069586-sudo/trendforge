@@ -3,7 +3,7 @@ local Players = game:GetService("Players")
 local S = {} :: any
 local states: { [Player]: any } = {}
 local boosts: { [Player]: number } = {}
-local function resolve(p: Player)
+local function resolve(p: Player): any
 	local c = p.Character
 	local h = c and c:FindFirstChildOfClass("Humanoid")
 	local r = c and c:FindFirstChild("HumanoidRootPart")

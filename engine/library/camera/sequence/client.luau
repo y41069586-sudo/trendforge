@@ -140,7 +140,7 @@ function System:Play(name: string): boolean
 		poses[i] = { from = from.CFrame, to = to.CFrame }
 	end
 
-	local cues = {}
+	local cues: { { at: number, kind: string, name: string?, text: string?, duration: number? } } = {}
 	for _, subtitle in cutscene.subtitles do
 		table.insert(cues, { at = subtitle.at, kind = "subtitle", text = subtitle.text, duration = subtitle.duration })
 	end
@@ -166,46 +166,57 @@ function System:Play(name: string): boolean
 	local skipped = false
 	local connections: { RBXScriptConnection } = {}
 	if skip then
-		table.insert(connections, skip.Activated:Connect(function()
-			skipped = true
-		end))
-		table.insert(connections, UserInputService.InputBegan:Connect(function(input, processed)
-			if not processed and (input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.ButtonB) then
+		table.insert(
+			connections,
+			skip.Activated:Connect(function()
 				skipped = true
-			end
-		end))
+			end)
+		)
+		table.insert(
+			connections,
+			UserInputService.InputBegan:Connect(function(input, processed)
+				if
+					not processed and (input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.ButtonB)
+				then
+					skipped = true
+				end
+			end)
+		)
 	end
 
 	local t = 0
 	local lastT = -1
 	local subtitleUntil = 0
-	table.insert(connections, RunService.RenderStepped:Connect(function(dt: number)
-		t += dt
-		local sample = timeline:Sample(t)
-		local pose = poses[sample.shot]
-		local shot = cutscene.shots[sample.shot]
-		local shotStartFov = if sample.shot == 1 then startFov else cutscene.shots[sample.shot - 1].fov
-		camera.CFrame = pose.from:Lerp(pose.to, sample.alpha)
-		camera.FieldOfView = shotStartFov + (shot.fov - shotStartFov) * sample.alpha
+	table.insert(
+		connections,
+		RunService.RenderStepped:Connect(function(dt: number)
+			t += dt
+			local sample = timeline:Sample(t)
+			local pose = poses[sample.shot]
+			local shot = cutscene.shots[sample.shot]
+			local shotStartFov = if sample.shot == 1 then startFov else cutscene.shots[sample.shot - 1].fov
+			camera.CFrame = pose.from:Lerp(pose.to, sample.alpha)
+			camera.FieldOfView = shotStartFov + (shot.fov - shotStartFov) * sample.alpha
 
-		for _, cue in timeline:CuesBetween(lastT, t) do
-			if cue.kind == "subtitle" then
-				subtitleLabel.Text = cue.text or ""
-				subtitleLabel.Visible = true
-				subtitleUntil = t + (cue.duration or 3)
-			elseif cue.name then
-				fireCue(cue.name)
+			for _, cue in timeline:CuesBetween(lastT, t) do
+				if cue.kind == "subtitle" then
+					subtitleLabel.Text = cue.text or ""
+					subtitleLabel.Visible = true
+					subtitleUntil = t + (cue.duration or 3)
+				elseif cue.name then
+					fireCue(cue.name)
+				end
 			end
-		end
-		lastT = t
-		if subtitleLabel.Visible and t >= subtitleUntil then
-			subtitleLabel.Visible = false
-		end
+			lastT = t
+			if subtitleLabel.Visible and t >= subtitleUntil then
+				subtitleLabel.Visible = false
+			end
 
-		if sample.done or skipped then
-			finished:Fire()
-		end
-	end))
+			if sample.done or skipped then
+				finished:Fire()
+			end
+		end)
+	)
 
 	finished.Event:Wait()
 	for _, connection in connections do

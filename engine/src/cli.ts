@@ -12,7 +12,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { slugify, writeProject } from "./build.ts";
-import { libraryLintGate, libraryTestGate, runGates, type GateResult } from "./gates.ts";
+import { libraryLintGate, libraryTestGate, runGates, typeGate, type GateResult } from "./gates.ts";
 import { parseSpec } from "./spec.ts";
 
 const ENGINE_DIR = new URL("../", import.meta.url).pathname;
@@ -31,7 +31,7 @@ function main(argv: string[]): number {
   const [command, specPath, ...rest] = argv;
   if (command === "check-library") {
     const tests = libraryTestGate(specPath);
-    const ok = report([libraryLintGate(), tests]);
+    const ok = report([libraryLintGate(), ...(process.env.RISEBRICK_TYPES ? [typeGate(ENGINE_DIR, "library", "runtime")] : []), tests]);
     console.log(`${tests.passed} Luau-Tests bestanden`);
     return ok ? 0 : 1;
   }

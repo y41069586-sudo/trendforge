@@ -1,7 +1,7 @@
 --!strict
 local S = {} :: any
 local factors: { [Player]: any } = {}
-function S:Balance(p: Player, key: string)
+function S:Balance(p: Player, key: string): number?
 	local d = S.save:Get(p)
 	if not d then
 		return nil

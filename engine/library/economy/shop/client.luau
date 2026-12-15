@@ -6,7 +6,8 @@ function S:Init(cfg: any, ctx: any)
 end
 function S:Open()
 	local systems = S.ctx.systems
-	local labels, actions = {}, {}
+	local labels: { string } = {}
+	local actions: { () -> () } = {}
 	for i, row in S.offers do
 		table.insert(labels, row.label .. " — " .. row.price .. " Coins")
 		table.insert(actions, function()

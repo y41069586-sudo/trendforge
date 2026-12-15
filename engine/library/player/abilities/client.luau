@@ -10,21 +10,21 @@ end
 function S:Start()
 	for i, v in
 		{
-			{ "Light", Enum.KeyCode.F, Enum.KeyCode.ButtonY },
-			{ "Sprint", Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3 },
-			{ "Crouch", Enum.KeyCode.C, Enum.KeyCode.ButtonB },
-			{ "Dash", Enum.KeyCode.Q, Enum.KeyCode.ButtonR1 },
-			{ "Jump", Enum.KeyCode.Space, Enum.KeyCode.ButtonA },
+			{ key = "Light", pc = Enum.KeyCode.F, pad = Enum.KeyCode.ButtonY },
+			{ key = "Sprint", pc = Enum.KeyCode.LeftShift, pad = Enum.KeyCode.ButtonL3 },
+			{ key = "Crouch", pc = Enum.KeyCode.C, pad = Enum.KeyCode.ButtonB },
+			{ key = "Dash", pc = Enum.KeyCode.Q, pad = Enum.KeyCode.ButtonR1 },
+			{ key = "Jump", pc = Enum.KeyCode.Space, pad = Enum.KeyCode.ButtonA },
 		}
 	do
-		local name = "Risebrick" .. v[1]
+		local name = "Risebrick" .. v.key
 		actions:BindAction(name, function(_, state)
 			if state == Enum.UserInputState.Begin then
-				S:Toggle(v[1])
+				S:Toggle(v.key)
 			end
 			return Enum.ContextActionResult.Pass
-		end, true, v[2], v[3])
-		actions:SetTitle(name, v[1])
+		end, true, v.pc, v.pad)
+		actions:SetTitle(name, v.key)
 		actions:SetPosition(name, UDim2.fromOffset(-80 * ((i - 1) % 3), -85 * math.ceil(i / 3)))
 	end
 end

@@ -24,10 +24,11 @@ function S:Init(cfg: any, ctx: any)
 end
 function S:Start()
 	while true do
-		if board then
+		local label = board
+		if label then
 			local rows = S.save:Ranks(S.cfg.rows)
 			if rows then
-				board.Text = S.rules.lines(rows)
+				label.Text = S.rules.lines(rows)
 			end
 		end
 		task.wait(S.cfg.interval)

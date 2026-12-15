@@ -33,10 +33,9 @@ local function find(folder: Instance, id: string): ModuleScript?
 end
 
 local function call(id: string, phase: string, fn: () -> ())
-	local ok, err = xpcall(fn, debug.traceback)
-	if not ok then
-		warn(`[Trendforge] {id} {phase} fehlgeschlagen: {err}`)
-	end
+	xpcall(fn, function(err)
+		warn(`[Trendforge] {id} {phase} fehlgeschlagen: {debug.traceback(tostring(err))}`)
+	end)
 end
 
 function Boot.run(side: "server" | "client", systemsFolder: Instance)
@@ -67,18 +66,20 @@ function Boot.run(side: "server" | "client", systemsFolder: Instance)
 	end
 
 	for _, id in started do
-		local system = ctx.systems[id]
-		if system.Init then
+		local system: {Init: ((any, any, Context) -> ())?, Start: ((any) -> ())?} = ctx.systems[id]
+		local init = system.Init
+		if init then
 			call(id, "Init", function()
-				system:Init(Config.systems[id] or {}, ctx)
+				init(system, Config.systems[id] or {}, ctx)
 			end)
 		end
 	end
 	for _, id in started do
-		local system = ctx.systems[id]
-		if system.Start then
+		local system: {Init: ((any, any, Context) -> ())?, Start: ((any) -> ())?} = ctx.systems[id]
+		local start = system.Start
+		if start then
 			task.spawn(call, id, "Start", function()
-				system:Start()
+				start(system)
 			end)
 		end
 	end

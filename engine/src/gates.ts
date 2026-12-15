@@ -60,8 +60,19 @@ export function placeGate(result: BuildResult): GateResult {
   return { gate: "place", ok: parsed.ok, findings: Array.isArray(parsed.findings) ? parsed.findings : [] };
 }
 
+/** Offline analysis with a local copy of luau-lsp's Roblox definitions. */
+export function typeGate(dir: string, ...paths: string[]): GateResult {
+  const types = process.env.RISEBRICK_TYPES;
+  if (!types) return {gate: "luau-lsp", ok: false, findings: ["RISEBRICK_TYPES fehlt"]};
+  const run = spawnSync("luau-lsp", ["analyze", "--platform", "roblox", "--definitions",
+    "@roblox=" + types, "--ignore", "**/test.luau", ...paths], {cwd: dir, encoding: "utf8"});
+  const findings = (run.error?.message ?? run.stdout + run.stderr).split("\n").filter(l => l && !l.startsWith("[INFO]"));
+  return {gate: "luau-lsp", ok: run.status === 0 && findings.length === 0, findings};
+}
+
 export function runGates(result: BuildResult): GateResult[] {
   const results = [seleneGate(result.projectDir)];
+  if (process.env.RISEBRICK_TYPES) results.push(typeGate(result.projectDir, "src"));
   const rojo = rojoGate(result);
   results.push(rojo);
   if (rojo.ok) results.push(placeGate(result));
@@ -79,7 +90,7 @@ export function libraryLintGate(): GateResult {
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => /: (warning|error)\[/.test(l) || /^ERROR/.test(l));
-  return { gate: "selene (Bibliothek)", ok: run.status === 0, findings };
+  return { gate: "selene (Bibliothek)", ok: run.status === 0 && !findings.length, findings };
 }
 
 type LuauResults = {

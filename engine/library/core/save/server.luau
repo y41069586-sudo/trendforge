@@ -162,7 +162,7 @@ function System:Best(p: Player, score: number): boolean
 	end
 	local ok = pcall(function()
 		scores():UpdateAsync("u:" .. p.UserId, function(previous)
-			return math.max(previous or 0, score)
+			return math.max(previous or 0, score), nil, nil
 		end)
 	end)
 	return ok
