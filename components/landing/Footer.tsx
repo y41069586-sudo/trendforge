@@ -15,7 +15,6 @@ const COLS = [
     links: [
       ["FAQ", "#faq"],
       ["Warteliste", "#warteliste"],
-      ["Anmelden", "/login"],
     ],
   },
   {

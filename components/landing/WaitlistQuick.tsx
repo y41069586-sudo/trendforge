@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AgeCheckbox } from "@/components/ui/AgeCheckbox";
+import { Honeypot } from "@/components/landing/Honeypot";
 import { Button } from "@/components/ui/Button";
 import { IconCheck } from "@/components/ui/icons";
-import { joinWaitlist } from "@/lib/mock/api";
-import { markJoined, useJoined } from "@/lib/waitlist-ui";
+import { joinWaitlist, markJoined, useJoined } from "@/lib/waitlist-ui";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,6 +26,7 @@ export function WaitlistQuick({
   const [adult, setAdult] = useState(false);
   const [state, setState] = useState<"idle" | "loading">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [website, setWebsite] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const joined = useJoined();
 
@@ -47,7 +48,7 @@ export function WaitlistQuick({
     setError(null);
     setState("loading");
     try {
-      await joinWaitlist({ email, plan: "founding", isAdult: adult });
+      await joinWaitlist({ email, plan: "founding", adult, website });
       markJoined();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Etwas ist schiefgelaufen.");
@@ -65,9 +66,9 @@ export function WaitlistQuick({
           <IconCheck className="size-4" />
         </span>
         <span>
-          Du stehst auf der Liste.{" "}
+          Fast geschafft.{" "}
           <span className="text-muted">
-            Demo-Modus: noch wird nichts gespeichert.
+            Check dein Postfach und bestätige deinen Platz.
           </span>
         </span>
       </div>
@@ -94,6 +95,7 @@ export function WaitlistQuick({
           {state === "loading" ? "Wird eingetragen …" : "Warteliste beitreten"}
         </Button>
       </div>
+      <Honeypot id={`${id}-website`} value={website} onChange={setWebsite} />
       <AgeCheckbox id={`${id}-age`} checked={adult} onChange={setAdult} />
       {error && (
         <p role="alert" className="text-sm text-danger">

@@ -4,10 +4,10 @@ import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
 import { AgeCheckbox } from "@/components/ui/AgeCheckbox";
 import { Button } from "@/components/ui/Button";
-import { joinWaitlist } from "@/lib/mock/api";
 import { YEARLY_DISCOUNT_PERCENT, plans } from "@/lib/mock/plans";
 import { onPlanSelected } from "@/lib/plan-select";
-import { markJoined, useJoined } from "@/lib/waitlist-ui";
+import { joinWaitlist, markJoined, useJoined } from "@/lib/waitlist-ui";
+import { Honeypot } from "@/components/landing/Honeypot";
 import type { PlanId } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { IconCheck } from "@/components/ui/icons";
@@ -19,6 +19,7 @@ export function Waitlist() {
   const [email, setEmail] = useState("");
   const [plan, setPlan] = useState<PlanId>("founding");
   const [adult, setAdult] = useState(false);
+  const [website, setWebsite] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -35,7 +36,7 @@ export function Waitlist() {
     setError(null);
     setState("loading");
     try {
-      await joinWaitlist({ email, plan, isAdult: adult });
+      await joinWaitlist({ email, plan, adult, website });
       markJoined();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Etwas ist schiefgelaufen.");
@@ -89,8 +90,8 @@ export function Waitlist() {
                     <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                   </svg>
                 </m.span>
-                <p className="text-lg font-medium text-fg">Du stehst auf der Liste.</p>
-                <p className="text-sm text-muted">Demo-Modus: In dieser Version wird noch nichts gespeichert.</p>
+                <p className="text-lg font-medium text-fg">Fast geschafft.</p>
+                <p className="max-w-xs text-sm text-muted">Wir haben dir eine Mail geschickt. Klick auf den Link darin, dann ist dein Platz sicher.</p>
               </m.div>
             ) : (
               <m.form key="form" onSubmit={submit} exit={{ opacity: 0, y: -10 }} className="flex flex-col gap-5" noValidate>
@@ -128,6 +129,7 @@ export function Waitlist() {
                     ))}
                   </div>
                 </fieldset>
+                <Honeypot id="wl-website" value={website} onChange={setWebsite} />
                 <AgeCheckbox id="wl-age" checked={adult} onChange={setAdult} />
                 {error && <p className="text-sm text-danger">{error}</p>}
                 <Button type="submit" size="lg" disabled={state === "loading" || !email.includes("@")}>

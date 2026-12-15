@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import type { PlanId } from "@/lib/types";
 
 /**
  * Tiny client-side bus for the waitlist: every form on the page (hero,
@@ -41,4 +42,20 @@ export function onJoined(cb: () => void) {
 /** "Already on the list" for this tab, safe for SSR (false on the server). */
 export function useJoined() {
   return useSyncExternalStore(onJoined, hasJoined, () => false);
+}
+
+/**
+ * Sends the double opt-in mail (`app/api/waitlist`). Nothing is stored until
+ * the address is confirmed via the link in that mail.
+ */
+export async function joinWaitlist(input: { email: string; plan: PlanId; adult: boolean; website?: string }) {
+  const res = await fetch("/api/waitlist", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) {
+    const data = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(data?.error ?? "Etwas ist schiefgelaufen. Versuch es gleich nochmal.");
+  }
 }

@@ -94,9 +94,7 @@ export function Nav() {
         </ul>
 
         <div className="hidden items-center gap-1.5 lg:flex">
-          <ButtonLink href="/login" variant="ghost" size="sm">
-            Anmelden
-          </ButtonLink>
+          {/* "Anmelden" is hidden until real accounts exist (Owner, 14.12.2026). */}
           <ButtonLink
             href="#warteliste"
             size="sm"
@@ -156,14 +154,6 @@ export function Nav() {
               ))}
             </ul>
             <div className="mt-2 flex gap-2">
-              <ButtonLink
-                href="/login"
-                variant="secondary"
-                size="md"
-                className="flex-1"
-              >
-                Anmelden
-              </ButtonLink>
               <ButtonLink
                 href="#warteliste"
                 size="md"
