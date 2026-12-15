@@ -1,7 +1,7 @@
 {
   "id": "player/abilities",
   "title": "Movement and light",
-  "summary": "Server :Get(player) reads sprint, crouch, stamina, light, battery. :Boost(player,multiplier) for a better flashlight. Attributes Stamina and Battery are percentages. Client actions Sprint, Crouch, Light, Dash and Jump via ContextActionService or :Toggle(name). Jump triggers a single airborne boost. Dash uses facing direction.",
+  "summary": "Server :Get(player) reads sprint, crouch, stamina, light, battery, moving. :Boost(player,multiplier) for a better flashlight. Attributes Stamina and Battery are percentages, Light and Crouching are booleans. Client: hold Shift to sprint (stamina drains only while moving), C crouches and lowers the camera, F toggles a flashlight that follows the camera, Q dashes, Space in the air boosts once. :Toggle(name) sends Sprint, Walk, Crouch, Light, Dash or Jump.",
   "genres": [
     "any"
   ],

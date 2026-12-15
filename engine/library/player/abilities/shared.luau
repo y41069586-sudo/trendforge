@@ -6,9 +6,12 @@ end
 function M.action(s: any, key: string, t: number, ground: boolean, cooldown: number): boolean
 	if key == "Light" and s.battery > 0 then
 		s.light = not s.light
-	elseif key == "Sprint" and s.stamina > 0 then
-		s.sprint = not s.sprint
+	elseif key == "Sprint" and s.stamina > 0 and not s.sprint then
+		-- Hold to sprint: "Sprint" on press, "Walk" on release.
+		s.sprint = true
 		s.crouch = false
+	elseif key == "Walk" and s.sprint then
+		s.sprint = false
 	elseif key == "Crouch" then
 		s.crouch = not s.crouch
 		s.sprint = false
@@ -22,11 +25,13 @@ function M.action(s: any, key: string, t: number, ground: boolean, cooldown: num
 	end
 	return true
 end
-function M.tick(s: any, dt: number, ground: boolean)
+-- moving: the character actually walks; standing still on Shift costs nothing.
+function M.tick(s: any, dt: number, ground: boolean, moving: boolean?)
 	if ground then
 		s.jumped = false
 	end
-	s.stamina = math.clamp(s.stamina + (if s.sprint then -15 else 9) * dt, 0, 100)
+	local drain = s.sprint and moving ~= false
+	s.stamina = math.clamp(s.stamina + (if drain then -15 elseif s.sprint then 0 else 9) * dt, 0, 100)
 	if s.stamina == 0 then
 		s.sprint = false
 	end
@@ -36,5 +41,9 @@ function M.tick(s: any, dt: number, ground: boolean)
 	if s.battery == 0 then
 		s.light = false
 	end
+end
+-- True when sprinting makes noise an NPC can hear.
+function M.loud(s: any, moving: boolean): boolean
+	return s.sprint and moving
 end
 return M

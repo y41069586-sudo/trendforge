@@ -1,7 +1,7 @@
 {
   "id": "meta/leaderboard",
   "title": "Top scores",
-  "summary": "Server :Board(part) displays anonymized top scores. :Submit(player,integerScore) saves a personal best through core/save. Uses a separate ordered index. Do not submit every frame.",
+  "summary": "Server :Board(part) displays the top scores with Roblox names (looked up live, cached, never saved; showNames false keeps it anonymous). :Submit(player,integerScore) saves a personal best through core/save. Uses a separate ordered index. Do not submit every frame.",
   "genres": [
     "any"
   ],
@@ -22,6 +22,11 @@
       "max": 900,
       "default": 120,
       "description": "Refresh seconds"
+    },
+    "showNames": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show Roblox names on the board"
     }
   }
 }

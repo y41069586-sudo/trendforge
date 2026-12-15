@@ -1,7 +1,7 @@
 {
   "id": "world/lighting-zones",
   "title": "Local lighting",
-  "summary": "Server :Register(id,marker,brightness,radius) adds a shadow-casting lamp. :Power(id,on), :Flicker(id,seconds). Set daySeconds above zero to cycle sun. Use latitude for sun angle. Renderer quality is configured in Studio.",
+  "summary": "Server :Register(id,marker,brightness,radius) adds a shadow-casting lamp. :Power(id,on), :Flicker(id,seconds), :Lit(position) for AI sight. Set daySeconds above zero to cycle sun. Use latitude for sun angle. Renderer quality is configured in Studio.",
   "genres": [
     "any"
   ],

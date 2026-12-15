@@ -16,6 +16,7 @@ local function resolve(p: Player): any
 		s.root = r
 		s.h = h
 		s.lamp = Instance.new("SpotLight")
+		s.lamp.Name = "RisebrickLamp"
 		s.lamp.Enabled = false
 		s.lamp.Angle = 55
 		s.lamp.Brightness = 3
@@ -68,12 +69,14 @@ function S:Start()
 			if not s then
 				continue
 			end
-			S.rules.tick(s, dt, s.h.FloorMaterial ~= Enum.Material.Air)
+			s.moving = s.h.MoveDirection.Magnitude > 0.1
+			S.rules.tick(s, dt, s.h.FloorMaterial ~= Enum.Material.Air, s.moving)
 			s.h.WalkSpeed = if s.sprint then S.cfg.speed elseif s.crouch then 8 else 16
 			s.lamp.Enabled = s.light
 			p:SetAttribute("Battery", math.floor(100 * s.battery / s.max))
 			p:SetAttribute("Stamina", math.floor(s.stamina))
 			p:SetAttribute("Crouching", s.crouch)
+			p:SetAttribute("Light", s.light)
 		end
 	end
 end

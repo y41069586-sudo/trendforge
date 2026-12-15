@@ -1,7 +1,7 @@
 {
   "id": "vehicle/aircraft",
   "title": "Lift and landing",
-  "summary": "Server :Register(seat) on a welded unanchored plane facing down its local -Z axis. Uses vehicle/car controls, Up for thrust, Down for braking, R/F for pitch. State attribute Flight on seat. Landed(seat,safe) signal. Provide a clear runway and level spawn.",
+  "summary": "Server :Register(seat) on a welded unanchored plane facing down its local -Z axis. Uses vehicle/car controls: W/Up for thrust, S/Down for braking, A/D to turn and bank, R/F for pitch. The ground probe ignores the plane's own parts and pilot. State attribute Flight on seat. Landed(seat,safe) signal. Provide a clear runway and level spawn.",
   "genres": [
     "any"
   ],

@@ -1,7 +1,7 @@
 {
   "id": "vehicle/car",
   "title": "Seat controller and car",
-  "summary": "Server :Register(seat) on a welded unanchored chassis drives using world VectorForce and AlignOrientation. :Drive(seat,step) provides the same seat authority and controls to other vehicle systems. Arrows/D-pad and touch for acceleration and steering, R/F or shoulder buttons for pitch. Server owns the assembly.",
+  "summary": "Server :Register(seat) on a welded unanchored chassis drives using world VectorForce and AlignOrientation. :Drive(seat,step) provides the same seat authority and controls to other vehicle systems. WASD/arrows/D-pad and touch for acceleration and steering, sent the moment input changes, R/F or shoulder buttons for pitch. Server owns the assembly.",
   "genres": [
     "any"
   ],

@@ -15,8 +15,11 @@ local function update(a: any)
 	local pos = a.root.Position
 	local closest, dist, seen = nil, math.huge, nil
 	local group = Players:GetPlayers()
+	local t = os.clock()
+	local chased = if a.mode == "chase" then a.target else nil
+	local lamps = S.systems["world/lighting-zones"]
 	for _, p in group do
-		if not S.health:Alive(p) or S.hiding:Hidden(p) then
+		if not S.health:Alive(p) then
 			continue
 		end
 		local c = p.Character
@@ -26,23 +29,37 @@ local function update(a: any)
 		end
 		local d = root.Position - pos
 		local n = d.Magnitude
+		if S.hiding:Hidden(p) then
+			local hunt = S.rules.hunt(a, p, p == chased, n, t, S.cfg)
+			if hunt == "track" then
+				a.noise = root.Position
+			elseif hunt == "expose" then
+				S.hiding:Expose(p)
+				S.health:Damage(p, S.cfg.damage)
+				a.hit = t + 2
+			end
+			continue
+		end
 		local flags = S.abilities:Get(p)
-		if flags and flags.sprint and n < 28 then
+		if flags and S.abilityRules.loud(flags, flags.moving == true) and n < 28 then
 			a.noise = root.Position
 		end
 		if n >= dist or n > S.cfg.range * 1.4 then
 			continue
 		end
-		local ray = workspace:Raycast(pos, d)
+		-- Ignore the agent's own body so its arms and head never block sight.
+		a.ray.FilterDescendantsInstances = { a.model }
+		local ray = workspace:Raycast(pos, d, a.ray)
 		local clear = not ray or ray.Instance:IsDescendantOf(c)
 		local dot = if n < 1 then 1 else a.root.CFrame.LookVector:Dot(d.Unit)
-		if S.rules.sees(n, dot, clear, flags and flags.light, S.cfg.range) then
+		local lit = (flags and flags.light) or (lamps ~= nil and lamps:Lit(root.Position))
+		if S.rules.sees(n, dot, clear, lit == true, S.cfg.range, flags and flags.crouch) then
 			closest, dist, seen = p, n, root.Position
 		end
 	end
-	local t = os.clock()
 	local previous = a.target
 	local mode = S.rules.step(a, closest, seen, a.noise, t, S.cfg)
+	a.mode = mode
 	a.noise = nil
 	if mode == "warning" then
 		if previous ~= closest then
@@ -87,7 +104,9 @@ function S:Register(model: Model, route: { Vector3 }, escape: Vector3)
 	if root:CanSetNetworkOwnership() then
 		root:SetNetworkOwner(nil)
 	end
-	local a = { root = root, h = h, route = route, index = 1, hit = 0 }
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local a = { model = model, root = root, h = h, route = route, index = 1, hit = 0, ray = params }
 	agents[model] = a
 	S.count += 1
 	task.spawn(function()
@@ -107,5 +126,8 @@ function S:Init(cfg: any, ctx: any)
 	S.health = ctx.systems["player/health"]
 	S.hiding = ctx.systems["world/hiding"]
 	S.abilities = ctx.systems["player/abilities"]
+	S.abilityRules = ctx.shared["player/abilities"]
+	-- Optional: lamps from world/lighting-zones make targets visible from afar.
+	S.systems = ctx.systems
 end
 return S

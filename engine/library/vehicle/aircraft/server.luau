@@ -7,6 +7,9 @@ function S:Init(cfg: any, ctx: any)
 	S.Landed = ctx.shared["core/signal"].new()
 end
 function S:Register(seat: Seat)
+	-- The ground probe must not hit the plane's own wheels, wings or pilot.
+	local probe = RaycastParams.new()
+	probe.FilterType = Enum.RaycastFilterType.Exclude
 	local airborne = false
 	local previousY = 0
 	S.drive:Drive(
@@ -18,7 +21,16 @@ function S:Register(seat: Seat)
 		)
 			local velocity = seat.AssemblyLinearVelocity
 			local speed = math.max(0, seat.CFrame.LookVector:Dot(velocity))
-			local ground = workspace:Raycast(seat.Position - Vector3.new(0, 2, 0), Vector3.new(0, -2, 0)) ~= nil
+			local ignore: { Instance } = {}
+			for _, part in seat:GetConnectedParts(true) do
+				table.insert(ignore, part)
+			end
+			local pilot = seat.Occupant
+			if pilot and pilot.Parent then
+				table.insert(ignore, pilot.Parent)
+			end
+			probe.FilterDescendantsInstances = ignore
+			local ground = workspace:Raycast(seat.Position, Vector3.new(0, -4, 0), probe) ~= nil
 			local lift, thrust = S.rules.forces(speed, input.gas, input.pitch, ground, S.cfg)
 			local phase = S.rules.phase(speed, ground, velocity.Y, S.cfg)
 			if ground and airborne then

@@ -1,7 +1,7 @@
 {
   "id": "ui/menu",
   "title": "Menu and choice panels",
-  "summary": "Client :Show(title,labels,callback(index)) shows paginated actions, :Close(), :Home(). M, ButtonSelect or touch opens menu. Started signal on Play. Connects dialogue and shop if present. Settings toggle HUD.",
+  "summary": "Client shows a full-screen title card on join (meta title, pitch, Play) unless startScreen is false; Play fires Started and releases a join cutscene. :Show(title,labels,callback(index)) shows paginated actions, :Close(), :Home(), :Title(). M, ButtonSelect or touch opens the menu. Connects dialogue and shop if present. Settings toggle HUD.",
   "genres": [
     "any"
   ],
@@ -15,6 +15,11 @@
       "max": 4,
       "default": 3,
       "description": "Choices per page"
+    },
+    "startScreen": {
+      "type": "boolean",
+      "default": true,
+      "description": "Title card with Play on join"
     }
   }
 }

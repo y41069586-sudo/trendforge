@@ -1,7 +1,7 @@
 {
   "id": "npc/agent",
   "title": "Patrol and pursuit",
-  "summary": "Server :Register(model, patrolPositions, escapePosition) requires Humanoid, HumanoidRootPart and navigable fallback. :Noise(position,range) for doors or screams. Sprint is audible, flashlight extends sight. Warning(player,seconds) before contact. Verify escape paths in map gate.",
+  "summary": "Server :Register(model, patrolPositions, escapePosition) requires Humanoid, HumanoidRootPart and navigable fallback. :Noise(position,range) for doors or screams. Sprinting while moving is audible, crouching shrinks sight distance, a flashlight or a lit lamp from world/lighting-zones extends it. Sight ignores the agent's own model. Hiding mid-chase is not safe: the agent searches the spot and pulls the player out. Warning(player,seconds) before contact. Verify escape paths in map gate.",
   "genres": [
     "any"
   ],

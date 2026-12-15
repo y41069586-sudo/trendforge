@@ -10,7 +10,7 @@ function S:Register(id: string, marker: BasePart, brightness: number, radius: nu
 	light.Range = math.clamp(radius, 1, 60)
 	light.Shadows = true
 	light.Parent = marker
-	lights[id] = { lamp = light, on = true, stop = 0 }
+	lights[id] = { lamp = light, marker = marker, on = true, stop = 0 }
 	count += 1
 end
 function S:Power(id: string, on: boolean)
@@ -18,6 +18,14 @@ function S:Power(id: string, on: boolean)
 end
 function S:Flicker(id: string, seconds: number)
 	lights[id].stop = os.clock() + math.clamp(seconds, 0, 30)
+end
+function S:Lit(pos: Vector3): boolean
+	local lamps = {}
+	for _, v in lights do
+		local distance = (v.marker.Position - pos).Magnitude
+		table.insert(lamps, { enabled = v.lamp.Enabled, distance = distance, radius = v.lamp.Range })
+	end
+	return S.rules.lit(lamps)
 end
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg

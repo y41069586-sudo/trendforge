@@ -1,7 +1,7 @@
 {
   "id": "player/combat",
-  "title": "Arena tag",
-  "summary": "Server :Enable(player,teamName) opts into fantasy arena rounds. :Disable(player) on exit. Client :Tag(targetUserId,ranged) requests a short or long magical tag. Server checks teams, alive status, range, line of sight, facing and cooldown. Hit(attacker,target).",
+  "title": "Combat",
+  "summary": "Server-authoritative hits on players and NPCs. Server :Target(model,team?) registers an NPC with a Humanoid as a target (team defaults to npc), :Enable(player,teamName) opts a player into PvP, :Disable(player). Client binds Attack (mouse, R2, touch) and Cast (R, L2) unless controls is false; :Swing(ranged) asks the server, which picks the nearest enemy in front with line of sight, checks range and cooldown. :Tag(targetUserId,ranged) is kept for PvP. Hit(attacker,victim). No attack animations yet.",
   "genres": [
     "any"
   ],
@@ -37,6 +37,16 @@
       "max": 50,
       "default": 10,
       "description": "Points per hit"
+    },
+    "controls": {
+      "type": "boolean",
+      "default": true,
+      "description": "Bind default attack keys"
+    },
+    "ranged": {
+      "type": "boolean",
+      "default": true,
+      "description": "Allow a ranged cast"
     }
   }
 }

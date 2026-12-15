@@ -268,6 +268,11 @@ end
 function System:Start()
 	local remote = ReplicatedStorage:WaitForChild("Trendforge"):WaitForChild("CutsceneRemote") :: RemoteEvent
 	remote.OnClientEvent:Connect(function(name: string)
+		-- ui/menu sets RisebrickTitle while its title card is up; wait for Play.
+		local me = Players.LocalPlayer
+		while me:GetAttribute("RisebrickTitle") == true do
+			me:GetAttributeChangedSignal("RisebrickTitle"):Wait()
+		end
 		System:Play(name)
 	end)
 
