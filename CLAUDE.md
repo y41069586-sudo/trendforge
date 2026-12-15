@@ -173,6 +173,7 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • M5 wartet auf Owner** – Open-Cloud-Adapter für Testversionen und Luau-Logikcheck, drei Protokolltests grün. Kein Serverlauf, keine Veröffentlichung, kein Kauf.
 - **Phase 5 • M4 lokal** – BM25-Kandidaten, Wiederverwendung mit Testmodell belegt, 60 Fälle in zwölf Kategorien. Offline drei Referenz-Bauten und vier von 180 Kriterien belegt. Rest offen. Keine API-Kosten.
 - **Phase 5 • M3 lokal** – Prompt-CLI, Modelladapter, Reparaturgrenzen, Kostenlog und Simulation. Krankenhaus als Referenz erneut gebaut, Reparatur mit Testmodell geprüft. 16 TS-Tests, 57 Luau-Tests, fünf Beispiele und Website grün. Keine bezahlte Generierung oder Freigabe.
 - **Phase 5 • M2 lokal** – GameSpec v2, Krankenhaus The Ninth Pulse, Manifest mit eigener Geometrie, Raumgraph und Prüfung der exportierten Wege. 10 TS-Tests, fünf Beispiel-Builds und Website grün. Audio- und Bildfreigaben, echte Shop-IDs und Studio-Prüfung stehen aus. Keine API-Kosten.
