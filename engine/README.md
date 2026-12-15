@@ -34,7 +34,7 @@ The engine is built to **learn on its own**, not to be taught each genre (see Ph
 | M1 • 34 systems from HANDOFF §4 | 57 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
 | M1 • example builds | Both horror examples, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
 | M2 • v2 spec and modular level | Hospital with eight rooms passes graph, key, spawn and exported clearance tests. Sound markers exist. Playback and Studio navigation await owner validation. |
-| Agent loop with the Anthropic API, API reference, cost log | open (5.2) |
+| M3 • prompt CLI, limited repairs, local references and costs | Offline example replay and injected repair model tested. Paid generation unverified. |
 | Self-filling skill library + test catalogue | open (5.3) |
 | Luau Execution API tests, playtest farm | open (5.4) |
 | Night shift | open (5.5) |
@@ -96,3 +96,17 @@ To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `
 Only reviewed entries in `assets/manifest.json` may be referenced by key. Cot is original local geometry. To enable spatial audio, add a verified sound with numeric Roblox ID, source, permission, preview, tags and size, list its key in the spec assets and set room.ambience. Supply reviewed Mask (image) and Scream (sound) entries for the two full scare effects. Until then the scenario uses a camera jolt, flicker and story text. No external images, sound or animation IDs are bundled.
 
 For Studio, open the generated place. Try F for light, Shift for sprint, C for crouch and M for the menu. Take the card in Records, open the ICU door from Recovery, then reach the lift. Test late join, hiding, a teammate revival and the finale. Shop declarations have no live IDs. Only map keys to existing IDs in an isolated test experience after checking entitlement delivery. Do not sell the revive product until debit and recovery are proven. All examples are unseen.
+
+## Prompt runs
+
+Set RISEBRICK_TYPES as above. RISEBRICK_API_DUMP optionally points to the official Studio API-Dump.json for inherited method lookup. The bundled roblox.yml fallback covers classes, events and properties. The small reference index in src/reference.ts lists the sources and dates.
+
+```bash
+npm run engine -- "$(node -p "require('./examples/hospital.json').meta.source.prompt")"
+```
+
+Exact example prompts replay their own specs offline. They exercise the build pipeline and do not demonstrate novel generation. Other prompts require a model. Trend mode requires both `--trend <universeId>` and `--twist "<original change>"`. The source supplies only a core loop. Similarity and manual review remain mandatory before release. Publication is disabled.
+
+After explicit owner approval only, set ANTHROPIC_API_KEY, RISEBRICK_MODEL, RISEBRICK_PAID=approved and conservative per-million-token price ceilings RISEBRICK_INPUT_USD and RISEBRICK_OUTPUT_USD in the environment. The CLI also needs `--paid --budget-usd <amount>`. Default spend is zero. Limits include `--max-tokens 200000 --max-hours 4 --repairs 2`. The timer is checked at local stage boundaries and interrupts model requests. An uncertain request retains its reservation and stops the build. No paid integration has been run.
+
+Each run writes out/&lt;id&gt;/cost.json, calls.jsonl, report.json and, on a successful build, project/game.rbxlx. A local pass covers library logic, static checks, place inspection and applicable simulations. Unknown metrics remain pending. Generated modules still need review and runtime testing. Never execute arbitrary generated tests on the worker host.

@@ -126,7 +126,7 @@ export function resolveConfig(
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const key of Object.keys(input)) {
-    if (!(key in fields)) throw new ConfigError(`${path}.${key}: unbekanntes Feld`);
+    if (!Object.hasOwn(fields,key)) throw new ConfigError(`${path}.${key}: unbekanntes Feld`);
   }
   for (const [key, def] of Object.entries(fields)) {
     const value = resolveField(def, input[key], `${path}.${key}`);
@@ -139,7 +139,7 @@ function resolveField(def: FieldDef, value: unknown, path: string): unknown {
   if (value === undefined) {
     if (def.type === "object") return resolveConfig(def.fields, {}, path);
     if (def.default === undefined) throw new ConfigError(`${path}: fehlt (kein Standardwert)`);
-    return structuredClone(def.default);
+    value = structuredClone(def.default);
   }
   switch (def.type) {
     case "number":
