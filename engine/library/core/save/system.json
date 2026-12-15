@@ -1,0 +1,34 @@
+{
+  "id": "core/save",
+  "title": "Profile leases",
+  "summary": "Server only. Register :Migrate(fromVersion, pureFunction) in Init. Wait for Ready(player) or check :Get(player) for a detached profile. :Update(player, pureMutator) edits a copy and queues autosave. :Commit(player, pureMutator) persists before returning true. Return false to cancel. Never yield in mutators. Handle false (busy, closing or unavailable), Lost(player) on lease loss. Store only game state.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/signal"
+  ],
+  "config": {
+    "version": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 1,
+      "description": "Profile schema"
+    },
+    "interval": {
+      "type": "number",
+      "min": 30,
+      "max": 120,
+      "default": 60,
+      "description": "Autosave seconds"
+    },
+    "retries": {
+      "type": "integer",
+      "min": 1,
+      "max": 5,
+      "default": 3,
+      "description": "Attempts per write"
+    }
+  }
+}

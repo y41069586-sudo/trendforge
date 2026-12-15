@@ -1,0 +1,155 @@
+--!strict
+local Players = game:GetService("Players")
+local System = {} :: any
+local store: GlobalDataStore
+local profiles: { [Player]: any } = {}
+local migrations: { [number]: any } = {}
+local cfg: any
+local rules: any
+local closing = false
+
+local function persist(p: Player, s: any, mode: string, data: any): any
+	for attempt = 1, cfg.retries do
+		local ok, row = pcall(function()
+			return store:UpdateAsync("u:" .. p.UserId, function(old)
+				if mode == "load" then
+					if s.leaving then
+						return nil
+					end
+					return rules.claim(old, s.owner, os.time(), cfg.interval * 3, cfg.version, migrations)
+				end
+				return rules.write(old, s.owner, os.time(), cfg.interval * 3, data, mode == "release")
+			end)
+		end)
+		if ok then
+			return row
+		end
+		if attempt < cfg.retries then
+			task.wait(2 ^ (attempt - 1))
+		end
+	end
+	return nil
+end
+
+local function active(p: Player): any
+	local s = profiles[p]
+	return if s and not s.leaving and s.row and s.row.untilTime > os.time() then s else nil
+end
+
+function System:Migrate(v: number, fn: any)
+	assert(not migrations[v], "duplicate migration")
+	migrations[v] = fn
+end
+
+function System:Get(p: Player): any
+	local s = active(p)
+	return if s then rules.copy(s.row.data) else nil
+end
+
+local function update(p: Player, fn: any, flush: boolean): boolean
+	local s = active(p)
+	if not s or s.busy then
+		return false
+	end
+	s.busy = true
+	local ok, data = pcall(function()
+		local draft = rules.copy(s.row.data)
+		if fn(draft) == false then
+			return nil
+		end
+		return rules.copy(draft)
+	end)
+	if not ok or not data then
+		s.busy = false
+		return false
+	end
+	if flush then
+		-- An uncertain write invalidates the session. Never overwrite a possibly committed receipt.
+		s.row = persist(p, s, "save", data)
+	else
+		s.row.data = data
+	end
+	s.busy = false
+	if not s.row then
+		System.Lost:Fire(p)
+	end
+	return s.row ~= nil
+end
+
+function System:Commit(p: Player, fn: any): boolean
+	return update(p, fn, true)
+end
+
+function System:Update(p: Player, fn: any): boolean
+	return update(p, fn, false)
+end
+
+local function join(p: Player)
+	if profiles[p] or closing or p.Parent ~= Players then
+		return
+	end
+	local s: any = { busy = true, owner = game:GetService("HttpService"):GenerateGUID(false) }
+	profiles[p] = s
+	s.row = persist(p, s, "load", nil)
+	s.busy = false
+	if s.leaving then
+		return
+	end
+	if not s.row then
+		System.Lost:Fire(p)
+		return
+	end
+	System.Ready:Fire(p)
+	while active(p) == s do
+		task.wait(cfg.interval)
+		while s.busy and active(p) == s do
+			task.wait(0.2)
+		end
+		if active(p) == s then
+			System:Commit(p, function()
+				return true
+			end)
+		end
+	end
+end
+
+local function leave(p: Player)
+	local s = profiles[p]
+	if not s or s.leaving then
+		return
+	end
+	s.leaving = true
+	while s.busy do
+		task.wait(0.1)
+	end
+	if s.row and not persist(p, s, "release", s.row.data) then
+		warn("[core/save] release unconfirmed")
+	end
+	profiles[p] = nil
+end
+
+function System:Init(config: any, ctx: any)
+	cfg = config
+	rules = ctx.shared["core/save"]
+	System.Ready = ctx.shared["core/signal"].new()
+	System.Lost = ctx.shared["core/signal"].new()
+	store = game:GetService("DataStoreService"):GetDataStore("RisebrickProfiles")
+end
+
+function System:Start()
+	Players.PlayerAdded:Connect(join)
+	Players.PlayerRemoving:Connect(leave)
+	game:BindToClose(function()
+		closing = true
+		for p in profiles do
+			task.spawn(leave, p)
+		end
+		while next(profiles) do
+			task.wait(0.1)
+		end
+	end)
+	for _, p in Players:GetPlayers() do
+		task.spawn(join, p)
+	end
+end
+return System
