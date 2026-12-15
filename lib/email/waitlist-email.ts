@@ -2,7 +2,7 @@
  * Double opt-in mail for the waitlist.
  *
  * Kept deliberately plain so Gmail files it as a system mail (Primary), not
- * as Promotions: small icon + wordmark instead of a banner, one short paragraph, one
+ * as Promotions: only the R mark instead of a banner, one short paragraph, one
  * button plus the same link as text, no marketing copy, no extra links.
  * The banner (public/email/banner.png) is for later newsletters.
  * Table layout with inline styles so it renders the same in Gmail, Apple Mail
@@ -45,11 +45,8 @@ export function waitlistConfirmEmail({ confirmUrl, siteUrl }: { confirmUrl: stri
       <tr><td bgcolor="${CARD}" style="background:${CARD};border:1px solid ${LINE};border-radius:18px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           <tr><td class="px" style="padding:36px 40px 0;">
-            <!-- Icon brings its own dark tile (Gmail never inverts images); the word is live text, so it flips with dark/light. -->
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-              <td valign="middle" style="padding:0 10px 0 0;"><img src="${siteUrl}/email/icon.png" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;border-radius:9px;"></td>
-              <td valign="middle" style="${font};font-weight:900;font-size:20px;line-height:24px;letter-spacing:-0.5px;color:${FG};">risebrick</td>
-            </tr></table>
+            <!-- Just the R mark: it brings its own dark tile, and Gmail never inverts images. -->
+            <img src="${siteUrl}/email/icon.png" width="48" height="48" alt="Risebrick" style="display:block;width:48px;height:48px;border:0;border-radius:12px;">
           </td></tr>
 
           <tr><td class="px" style="padding:28px 40px 0;">
