@@ -3,16 +3,23 @@ import { waitlistNotifyEmail } from "@/lib/email/notify-email";
 import { addToWaitlist, sendEmail } from "@/lib/email/resend";
 import { readConfirmToken } from "@/lib/email/token";
 
+/**
+ * Relative Location with its own query: Netlify copies the request's query
+ * onto a redirect that has none, which would put the token (with the e-mail)
+ * into the result page's URL and browser history.
+ */
+const go = (path: string) => new Response(null, { status: 303, headers: { Location: path, "Cache-Control": "no-store" } });
+
 /** Click from the double opt-in mail: add the contact, tell the owner, then show the result page. */
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const data = readConfirmToken(url.searchParams.get("t") ?? "");
-  if (!data) return Response.redirect(new URL("/warteliste/abgelaufen", url), 303);
+  if (!data) return go("/warteliste/abgelaufen?grund=link");
   try {
     await addToWaitlist(data.email);
   } catch (err) {
     console.error("[waitlist] confirm failed", err);
-    return Response.redirect(new URL("/warteliste/abgelaufen?fehler=1", url), 303);
+    return go("/warteliste/abgelaufen?grund=fehler");
   }
 
   // Owner heads-up (WAITLIST_NOTIFY_TO). Never blocks the signup; the key stops
@@ -27,5 +34,5 @@ export async function GET(request: Request) {
       console.error("[waitlist] owner notice failed", err);
     }
   }
-  return Response.redirect(new URL("/warteliste/bestaetigt", url), 303);
+  return go("/warteliste/bestaetigt?ok=1");
 }
