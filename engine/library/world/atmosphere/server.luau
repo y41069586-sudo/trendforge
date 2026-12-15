@@ -23,34 +23,88 @@ type Preset = {
 
 local PRESETS: { [string]: Preset } = {
 	day = {
-		clockTime = 14, brightness = 3, ambient = Color3.fromRGB(70, 70, 80), outdoorAmbient = Color3.fromRGB(128, 128, 140),
-		density = 0.3, haze = 0.5, glare = 0.2, atmosphereColor = Color3.fromRGB(199, 214, 230), decay = Color3.fromRGB(106, 122, 140),
-		saturation = 0.05, contrast = 0.05, exposure = 0,
+		clockTime = 14,
+		brightness = 3,
+		ambient = Color3.fromRGB(70, 70, 80),
+		outdoorAmbient = Color3.fromRGB(128, 128, 140),
+		density = 0.3,
+		haze = 0.5,
+		glare = 0.2,
+		atmosphereColor = Color3.fromRGB(199, 214, 230),
+		decay = Color3.fromRGB(106, 122, 140),
+		saturation = 0.05,
+		contrast = 0.05,
+		exposure = 0,
 	},
 	dusk = {
-		clockTime = 17.8, brightness = 2, ambient = Color3.fromRGB(80, 60, 70), outdoorAmbient = Color3.fromRGB(150, 110, 100),
-		density = 0.38, haze = 1.6, glare = 0.6, atmosphereColor = Color3.fromRGB(255, 180, 140), decay = Color3.fromRGB(120, 70, 90),
-		saturation = 0.1, contrast = 0.08, exposure = 0,
+		clockTime = 17.8,
+		brightness = 2,
+		ambient = Color3.fromRGB(80, 60, 70),
+		outdoorAmbient = Color3.fromRGB(150, 110, 100),
+		density = 0.38,
+		haze = 1.6,
+		glare = 0.6,
+		atmosphereColor = Color3.fromRGB(255, 180, 140),
+		decay = Color3.fromRGB(120, 70, 90),
+		saturation = 0.1,
+		contrast = 0.08,
+		exposure = 0,
 	},
 	night = {
-		clockTime = 0, brightness = 0.6, ambient = Color3.fromRGB(25, 30, 45), outdoorAmbient = Color3.fromRGB(45, 55, 80),
-		density = 0.4, haze = 0.8, glare = 0, atmosphereColor = Color3.fromRGB(60, 75, 110), decay = Color3.fromRGB(20, 25, 40),
-		saturation = -0.1, contrast = 0.1, exposure = -0.2,
+		clockTime = 0,
+		brightness = 0.6,
+		ambient = Color3.fromRGB(25, 30, 45),
+		outdoorAmbient = Color3.fromRGB(45, 55, 80),
+		density = 0.4,
+		haze = 0.8,
+		glare = 0,
+		atmosphereColor = Color3.fromRGB(60, 75, 110),
+		decay = Color3.fromRGB(20, 25, 40),
+		saturation = -0.1,
+		contrast = 0.1,
+		exposure = -0.2,
 	},
 	horror = {
-		clockTime = 0.5, brightness = 0.15, ambient = Color3.fromRGB(8, 8, 10), outdoorAmbient = Color3.fromRGB(18, 18, 22),
-		density = 0.62, haze = 2.4, glare = 0, atmosphereColor = Color3.fromRGB(40, 42, 46), decay = Color3.fromRGB(10, 10, 12),
-		saturation = -0.45, contrast = 0.25, exposure = -0.5,
+		clockTime = 0.5,
+		brightness = 0.15,
+		ambient = Color3.fromRGB(8, 8, 10),
+		outdoorAmbient = Color3.fromRGB(18, 18, 22),
+		density = 0.62,
+		haze = 2.4,
+		glare = 0,
+		atmosphereColor = Color3.fromRGB(40, 42, 46),
+		decay = Color3.fromRGB(10, 10, 12),
+		saturation = -0.45,
+		contrast = 0.25,
+		exposure = -0.5,
 	},
 	space = {
-		clockTime = 0, brightness = 1.2, ambient = Color3.fromRGB(40, 35, 70), outdoorAmbient = Color3.fromRGB(70, 60, 120),
-		density = 0.05, haze = 0, glare = 0, atmosphereColor = Color3.fromRGB(90, 70, 160), decay = Color3.fromRGB(30, 20, 70),
-		saturation = 0.15, contrast = 0.12, exposure = 0,
+		clockTime = 0,
+		brightness = 1.2,
+		ambient = Color3.fromRGB(40, 35, 70),
+		outdoorAmbient = Color3.fromRGB(70, 60, 120),
+		density = 0.05,
+		haze = 0,
+		glare = 0,
+		atmosphereColor = Color3.fromRGB(90, 70, 160),
+		decay = Color3.fromRGB(30, 20, 70),
+		saturation = 0.15,
+		contrast = 0.12,
+		exposure = 0,
 	},
 	underwater = {
-		clockTime = 12, brightness = 1.4, ambient = Color3.fromRGB(20, 60, 80), outdoorAmbient = Color3.fromRGB(40, 110, 140),
-		density = 0.55, haze = 2, glare = 0, atmosphereColor = Color3.fromRGB(40, 140, 170), decay = Color3.fromRGB(10, 60, 90),
-		saturation = 0.1, contrast = 0.05, exposure = -0.1,
+		clockTime = 12,
+		brightness = 1.4,
+		ambient = Color3.fromRGB(20, 60, 80),
+		outdoorAmbient = Color3.fromRGB(40, 110, 140),
+		density = 0.55,
+		haze = 2,
+		glare = 0,
+		atmosphereColor = Color3.fromRGB(40, 140, 170),
+		decay = Color3.fromRGB(10, 60, 90),
+		saturation = 0.1,
+		contrast = 0.05,
+		exposure = -0.1,
 	},
 }
 
@@ -88,8 +142,7 @@ function System:Apply(presetName: string)
 	Lighting.GlobalShadows = true
 
 	local atmosphere = ensure("Atmosphere", "TrendforgeAtmosphere") :: Atmosphere
-	atmosphere.Density = math.clamp(preset.density * (fog / 0.5), 0, 1)
-	atmosphere.Haze = math.clamp(preset.haze * (fog / 0.5), 0, 10)
+	atmosphere.Density, atmosphere.Haze = System.rules.fog(preset.density, preset.haze, fog)
 	atmosphere.Glare = preset.glare
 	atmosphere.Color = preset.atmosphereColor
 	atmosphere.Decay = preset.decay
@@ -102,6 +155,7 @@ end
 
 function System:Init(cfg: { [string]: any }, _ctx: any)
 	config = cfg
+	System.rules = _ctx.shared["world/atmosphere"]
 end
 
 function System:Start()
