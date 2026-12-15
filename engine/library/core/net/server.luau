@@ -36,7 +36,12 @@ function Bus:Init(cfg: any, ctx: any)
 		end
 		local binding = type(topic) == "string" and #topic <= 64 and bindings[topic]
 		local accepted = false
-		if binding and select("#", ...) == 0 and rules.valid(binding.schema, data) then
+		if
+			binding
+			and rules.allowed(p:GetAttribute("PartyState"), topic)
+			and select("#", ...) == 0
+			and rules.valid(binding.schema, data)
+		then
 			local ok, result = pcall(binding.handle, p, data)
 			if not ok then
 				warn("[core/net] handler failed: " .. topic)

@@ -2,6 +2,13 @@
 local M = require("./shared")
 
 return function(t: any)
+	t.test("spectators can sync but cannot act", function()
+		t.expect(M.allowed("spectating", "party")).toBe(true)
+		t.expect(M.allowed("down", "drive")).toBe(false)
+		t.expect(M.allowed("spectating", "unlock")).toBe(false)
+		t.expect(M.allowed("alive", "drive")).toBe(true)
+		t.expect(M.allowed(nil, "ability")).toBe(true)
+	end)
 	t.test("closed schemas reject missing and unbounded values", function()
 		local s = { n = { kind = "integer", min = 1, max = 4 } }
 		assert(M.valid(s, { n = 4 }), "network invariant")

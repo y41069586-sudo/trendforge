@@ -46,4 +46,7 @@ function M.accept(state: any, cfg: any, now: number, serial: any): boolean
 	return true
 end
 
+function M.allowed(state: any, topic: string): boolean
+	return not state or state == "alive" or topic == "party"
+end
 return M

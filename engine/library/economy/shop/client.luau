@@ -21,7 +21,9 @@ function S:Open()
 		for _, row in rows do
 			table.insert(labels, row.name .. " (Robux)")
 			table.insert(actions, function()
-				system:Prompt(row.key)
+				if not system:Prompt(row.key) then
+					systems["ui/menu"]:Show("Unavailable in this test", {}, function() end)
+				end
 			end)
 		end
 	end

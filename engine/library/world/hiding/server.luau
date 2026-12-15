@@ -21,7 +21,7 @@ end
 function S:Register(entrance: BasePart, inside: BasePart, camera: BasePart)
 	assert((inside.Position - entrance.Position).Magnitude < S.range, "exit too far")
 	local spot: any = {}
-	S.zones:Prompt(entrance, "Hide / Exit", function(p: Player)
+	local prompt = S.zones:Prompt(entrance, "Hide / Exit", function(p: Player)
 		if state[p] == spot then
 			S:Expose(p)
 			return
@@ -40,6 +40,7 @@ function S:Register(entrance: BasePart, inside: BasePart, camera: BasePart)
 		end)
 		S.net:Send(p, "hiding", camera.CFrame)
 	end, S.range, 0)
+	prompt.RequiresLineOfSight = false
 end
 function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["world/hiding"]

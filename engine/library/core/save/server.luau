@@ -1,6 +1,8 @@
 --!strict
 local Players = game:GetService("Players")
 local System = {} :: any
+-- Local, unpublished files use transient data. A published store failure never falls back to this mode.
+local preview = game.GameId == 0 and game:GetService("RunService"):IsStudio()
 local store: GlobalDataStore
 local profiles: { [Player]: any } = {}
 local migrations: { [number]: any } = {}
@@ -9,6 +11,12 @@ local rules: any
 local closing = false
 
 local function persist(p: Player, s: any, mode: string, data: any): any
+	if preview then
+		if mode == "load" then
+			return rules.claim(nil, s.owner, os.time(), cfg.interval * 3, cfg.version, migrations)
+		end
+		return rules.write(s.row, s.owner, os.time(), cfg.interval * 3, data, mode == "release")
+	end
 	for attempt = 1, cfg.retries do
 		local ok, row = pcall(function()
 			return store:UpdateAsync("u:" .. p.UserId, function(old)
@@ -77,7 +85,7 @@ local function update(p: Player, fn: any, flush: boolean): boolean
 end
 
 function System:Commit(p: Player, fn: any): boolean
-	return update(p, fn, true)
+	return not preview and update(p, fn, true)
 end
 
 function System:Update(p: Player, fn: any): boolean
@@ -106,9 +114,9 @@ local function join(p: Player)
 			task.wait(0.2)
 		end
 		if active(p) == s then
-			System:Commit(p, function()
+			update(p, function()
 				return true
-			end)
+			end, true)
 		end
 	end
 end
@@ -133,7 +141,9 @@ function System:Init(config: any, ctx: any)
 	rules = ctx.shared["core/save"]
 	System.Ready = ctx.shared["core/signal"].new()
 	System.Lost = ctx.shared["core/signal"].new()
-	store = game:GetService("DataStoreService"):GetDataStore("RisebrickProfiles")
+	if not preview then
+		store = game:GetService("DataStoreService"):GetDataStore("RisebrickProfiles")
+	end
 end
 
 function System:Start()
@@ -157,7 +167,7 @@ local function scores()
 end
 
 function System:Best(p: Player, score: number): boolean
-	if not active(p) or score < 0 or score % 1 ~= 0 or score > 9007199254740991 then
+	if preview or not active(p) or score < 0 or score % 1 ~= 0 or score > 9007199254740991 then
 		return false
 	end
 	local ok = pcall(function()
@@ -168,7 +178,10 @@ function System:Best(p: Player, score: number): boolean
 	return ok
 end
 
-function System:Ranks(count: number)
+function System:Ranks(count: number): {any}?
+	if preview then
+		return nil
+	end
 	local ok, rows = pcall(function()
 		return scores():GetSortedAsync(false, count):GetCurrentPage()
 	end)

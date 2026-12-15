@@ -23,6 +23,7 @@ function S:Try(p: Player, id: string, code: string): boolean
 		return false
 	end
 	d.part.CanCollide = false
+	d.part.CanQuery = false
 	d.part.Transparency = 1
 	d.prompt.Enabled = false
 	S.Opened:Fire(id, p)
@@ -33,6 +34,7 @@ function S:Register(id: string, part: BasePart, lock: any)
 	local d: any = table.clone(lock)
 	d.part = part
 	d.alpha = part.Transparency
+	d.query = part.CanQuery
 	d.prompt = S.zones:Prompt(part, "Open", function(p)
 		S:Try(p, id, "")
 	end, S.range, 0)
@@ -41,6 +43,7 @@ end
 function S:Close(id: string)
 	local d = doors[id]
 	d.open = false
+	d.part.CanQuery = d.query
 	d.part.CanCollide = true
 	d.part.Transparency = d.alpha
 	d.prompt.Enabled = true

@@ -10,6 +10,7 @@ local function sync()
 end
 function S:Set(p: Player, state: string)
 	if party.set(tostring(p.UserId), state) then
+		p:SetAttribute("PartyState", party.snapshot().members[tostring(p.UserId)])
 		sync()
 	end
 end

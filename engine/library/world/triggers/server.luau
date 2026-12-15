@@ -3,6 +3,10 @@ local Players = game:GetService("Players")
 local S = {} :: any
 local zones: { [string]: any } = {}
 local function position(p: Player): Vector3?
+	local status = p:GetAttribute("PartyState")
+	if status and status ~= "alive" then
+		return nil
+	end
 	local char = p.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local h = char and char:FindFirstChildOfClass("Humanoid")
