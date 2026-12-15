@@ -13,7 +13,7 @@ export const VERDICT: Record<RecommendationAction, { label: string; text: string
 /** Cover art for the example games (renders, labelled "Illustration"). */
 export function gameArt(theme: string): { src: string | null; scene: BlockSceneTheme } {
   if (/weltraum|space/i.test(theme)) return { src: art.themeSpace, scene: "space" };
-  if (/unterwasser|ocean|meer/i.test(theme)) return { src: art.themeOcean, scene: "ocean" };
+  if (/unter ?wasser|ozean|ocean|meer/i.test(theme)) return { src: art.themeOcean, scene: "ocean" };
   if (/dschungel|jungle/i.test(theme)) return { src: art.themeJungle, scene: "jungle" };
   return { src: null, scene: "space" };
 }
