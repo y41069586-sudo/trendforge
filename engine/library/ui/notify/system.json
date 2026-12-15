@@ -1,0 +1,27 @@
+{
+  "id": "ui/notify",
+  "title": "Messages",
+  "summary": "Server :Send(player or 'all',text,style) or client :Show(text,style). Styles chapter, toast, subtitle. Use only authored text. Bounded queue drops oldest waiting message.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/net"
+  ],
+  "config": {
+    "seconds": {
+      "type": "number",
+      "min": 1,
+      "max": 15,
+      "default": 3,
+      "description": "Display time"
+    },
+    "capacity": {
+      "type": "integer",
+      "min": 1,
+      "max": 12,
+      "default": 4,
+      "description": "Queue limit"
+    }
+  }
+}
