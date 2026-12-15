@@ -21,7 +21,7 @@ export function GameModesSection() {
         <SectionHeading
           title={
             <>
-              Trend nachbauen oder{" "}
+              Aus einem Trend bauen oder{" "}
               <span className="text-accent">eigene Idee</span>
             </>
           }
@@ -32,8 +32,8 @@ export function GameModesSection() {
             {/* Left: viral trend */}
             <Side
               icon={<IconFlame className="size-5" />}
-              title="Viralen Trend nachbauen"
-              text="Nimm die Mechanik eines Spiels, das gerade steigt. Name, Bilder und Code des Originals bleiben draußen."
+              title="Aus einem Trend bauen"
+              text="Nimm die Mechanik eines Spiels, das gerade steigt, und gib ihr deinen Dreh. Name, Bilder und Code des Originals bleiben draußen."
             >
               {top && (
                 <div className="flex w-full max-w-[340px] flex-col items-center gap-3">

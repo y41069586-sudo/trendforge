@@ -8,7 +8,7 @@ import { TypingField } from "@/components/dashboard/TypingField";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
-const STEPS = ["Idee verstanden", "Bausteine gewählt", "Skripte geschrieben und getestet", "Spiel angeschaut und geprüft"];
+const STEPS = ["Idee verstanden", "Bausteine gewählt", "Skripte geschrieben und getestet", "Icon und Thumbnails aus Screenshots", "Spiel angeschaut und geprüft"];
 
 const EXAMPLES = [
   "Horror im alten Krankenhaus mit Story und Cutscenes",

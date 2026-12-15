@@ -21,7 +21,7 @@ export interface BuildRun {
 }
 
 /**
- * The right-hand build panel shared by "Trend nachbauen" and "Eigene Idee".
+ * The right-hand build panel shared by "Aus Trend bauen" and "Eigene Idee".
  * Idle: preview of the chosen world. Running: the world is revealed from the
  * bottom up while the steps tick off. Done: ready to publish.
  * Demo only: nothing is generated yet; all of it is labelled as such.

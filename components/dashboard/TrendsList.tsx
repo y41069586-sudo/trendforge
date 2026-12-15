@@ -106,7 +106,7 @@ export function TrendsList({ lists }: { lists: Record<TrendSortId, TrendRiser[]>
                 </svg>
               )}
             </span>
-            Nur bereit zum Nachbauen
+            Nur baubare Trends
           </label>
           <label className="sr-only" htmlFor="trend-sort">
             Sortieren nach
@@ -194,7 +194,7 @@ export function TrendsList({ lists }: { lists: Record<TrendSortId, TrendRiser[]>
                       <span className="min-w-0 truncate text-[13.5px] text-fg-2 md:hidden">{r.mechanic ? r.mechanic.mechanic_tag : <span className="text-subtle">Wird noch analysiert</span>}</span>
                       {r.mechanic ? (
                         <ButtonLink href={`/dashboard/generate?mechanic=${r.mechanic.id}`} size="sm" variant="secondary" className="shrink-0 hover:!border-accent/60 hover:!text-accent md:w-[140px]">
-                          Nachbauen
+                          Daraus bauen
                         </ButtonLink>
                       ) : (
                         <span className="hidden w-[140px] md:block" />

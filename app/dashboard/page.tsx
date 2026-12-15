@@ -35,8 +35,8 @@ export default function DashboardHome() {
           <ModeCard
             href="/dashboard/trends"
             icon={<IconFlame className="size-5" />}
-            title="Trend nachbauen"
-            text="Nimm die Idee eines Spiels, das gerade auf Roblox steigt. Risebrick baut daraus ein eigenes Spiel, ohne etwas zu kopieren."
+            title="Aus einem Trend bauen"
+            text="Nimm die Mechanik eines Spiels, das gerade auf Roblox steigt, und gib ihr deinen Dreh. Risebrick baut daraus ein eigenes Spiel, kopiert wird nichts."
             cta="Trend wählen"
           >
             <TrendCarousel items={carousel} />

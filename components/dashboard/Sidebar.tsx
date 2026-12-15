@@ -12,7 +12,7 @@ const START: Item = { href: "/dashboard", label: "Start", short: "Start", icon: 
 const BUILD: Item[] = [
   {
     href: "/dashboard/trends",
-    label: "Trend nachbauen",
+    label: "Aus Trend bauen",
     short: "Trend",
     icon: <IconFlame className="size-[18px]" />,
     match: (p) => p.startsWith("/dashboard/trends") || p.startsWith("/dashboard/generate"),

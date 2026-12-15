@@ -5,21 +5,21 @@ import { TrendsList } from "@/components/dashboard/TrendsList";
 import { TRENDS_TAKEN_AT, trendingRisers, trendRisers } from "@/lib/data/trends";
 import { formatStand } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Trend nachbauen" };
+export const metadata: Metadata = { title: "Aus Trend bauen" };
 
 export default function TrendsPage() {
   return (
     <>
-      <BuildSteps steps={["Trend wählen", "Änderungen", "Nachbauen"]} current={0} className="mb-7" />
+      <BuildSteps steps={["Trend wählen", "Dein Dreh", "Bauen"]} current={0} className="mb-7" />
       <PageHeader
         title={
           <>
-            Welchen Trend baust du <span className="text-accent">nach</span>?
+            Welcher Trend wird <span className="text-accent">dein Spiel</span>?
           </>
         }
         sub={
           <>
-            Diese Spiele steigen gerade auf Roblox. Du übernimmst nur die Mechanik, nie Name, Bilder oder Code. Echte Roblox-Daten, Stand {formatStand(TRENDS_TAKEN_AT)}.
+            Diese Spiele steigen gerade auf Roblox. Du übernimmst nur die Mechanik und gibst ihr deinen eigenen Dreh. Name, Bilder und Code des Originals bleiben draußen. Echte Roblox-Daten, Stand {formatStand(TRENDS_TAKEN_AT)}.
           </>
         }
       />

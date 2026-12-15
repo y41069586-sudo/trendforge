@@ -4,7 +4,7 @@ import { TrendBuilder, type MechanicSource } from "@/components/dashboard/TrendB
 import { mechanics, trendRisers } from "@/lib/data/trends";
 import { displayName, genreLabel } from "@/lib/roblox/format";
 
-export const metadata: Metadata = { title: "Trend nachbauen" };
+export const metadata: Metadata = { title: "Aus Trend bauen" };
 
 export default function GeneratePage() {
   const sources: Record<string, MechanicSource> = {};
