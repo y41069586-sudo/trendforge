@@ -1,10 +1,10 @@
 # Risebrick Engine (Phase 5)
 
-The engine turns a prompt or a trend into a complete Roblox game, in any genre. It works the same for horror with cutscenes and a story as for a tycoon or a flight game. The rules are in `CLAUDE.md`, Phase 5. This README covers the code.
+The engine builds Roblox places from validated specs. General generation and publishable game quality are still under evaluation. The rules are in `CLAUDE.md`, Phase 5. This README covers the code.
 
 ## Idea
 
-The engine does not generate everything from scratch. It combines **tested systems** from a library and checks the result with **gates**:
+The engine combines reusable systems from a library. The target workflow includes local checks, server tests and Studio review.
 
 ```
 Prompt/Trend → agents (designer, architect, programmer, level builder, tester)
@@ -16,7 +16,7 @@ Prompt/Trend → agents (designer, architect, programmer, level builder, tester)
 
 ## Status
 
-The engine is built to **learn on its own**, not to be taught each genre (see Phase 5 in `CLAUDE.md`):
+The design in Phase 5 of `CLAUDE.md` uses five shared components.
 - hand-built, genre-neutral building blocks,
 - a loop of build → run → check → repair,
 - a skill library that fills itself,
@@ -31,8 +31,8 @@ The engine is built to **learn on its own**, not to be taught each genre (see Ph
 | Rojo build → `game.rbxlx` | done |
 | Game gates: Selene, Rojo, place structure (Lune reads the place) | done |
 | Library gates: Selene without warnings + Luau tests with Lune | done |
-| M1 • 34 systems from HANDOFF §4 | 57 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
-| M1 • example builds | Both horror examples, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
+| M1 • 34 systems from HANDOFF §4 | 59 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
+| M1 • example builds | Three horror examples including The Ninth Pulse, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
 | M2 • v2 spec and modular level | Hospital with eight rooms passes graph, key, spawn and exported clearance tests. Sound markers exist. Playback and Studio navigation await owner validation. |
 | M3 • prompt CLI, limited repairs, local references and costs | Offline example replay and injected repair model tested. Paid generation unverified. |
 | M4 • BM25 and benchmark | Local candidate reuse tested, 60 prompts across 12 categories. Four of 180 checks measured offline. |
@@ -72,7 +72,8 @@ library/<category>/<name>/
   system.json   id, title, summary (for the agents), genres, dependsOn, config fields
   server.luau   optional
   client.luau   optional
-  shared.luau   optional (both sides receive it as ctx.shared[id])
+  shared.luau   pure logic (both sides receive it as ctx.shared[id])
+  test.luau     Lune tests for shared logic
 ```
 
 - `shared.luau` stays **free of dependencies** (pure Luau + `task`), so `test.luau` can test it unchanged in Lune.
@@ -90,11 +91,17 @@ Selene normally downloads the Roblox API from GitHub. That does not always work,
 
 To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `selene generate-roblox-std` with internet access.
 
+## Local acceptance • 2026-12-15
+
+All 26 Node tests and 59 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+
+The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
+
 ## Modular levels
 
 `npm run build-game -- examples/hospital.json` produces **The Ninth Pulse**. Spec v1 migrates to v2 in memory. Each tile spans 32 studs. Connect neighboring cells explicitly. Lock keys must be reachable before opening their door. A supplied patrol starts away from spawn. Lune checks room floors, markers, spawn and the clearance of each dock in the exported place. These checks cover straight connections in axis-aligned modules. Actual NPC routing needs Studio.
 
-Only reviewed entries in `assets/manifest.json` may be referenced by key. Cot is original local geometry. To enable spatial audio, add a verified sound with numeric Roblox ID, source, permission, preview, tags and size, list its key in the spec assets and set room.ambience. Supply reviewed Mask (image) and Scream (sound) entries for the two full scare effects. Until then the scenario uses a camera jolt, flicker and story text. No external images, sound or animation IDs are bundled.
+Run `npm run sound-design` to synthesize WardAir.wav and Scream.wav in out/audio for review. Both manifest entries stay unverified until rights, moderation, upload and playback have been confirmed. Replace the local IDs with verified asset IDs before enabling them. Only reviewed entries in `assets/manifest.json` may be referenced by key. Cot is original local geometry. To enable spatial audio, add a verified sound with numeric Roblox ID, source, permission, preview, tags and size, list its key in the spec assets and set room.ambience. Supply reviewed Mask (image) and Scream (sound) entries for the two full scare effects. Until then the scenario uses a camera jolt, flicker and story text. No external images, sound or animation IDs are bundled.
 
 For Studio, open the generated place. Try F for light, Shift for sprint, C for crouch and M for the menu. Take the card in Records, open the ICU door from Recovery, then reach the lift. Test late join, hiding, a teammate revival and the finale. Shop declarations have no live IDs. Only map keys to existing IDs in an isolated test experience after checking entitlement delivery. Do not sell the revive product until debit and recovery are proven. All examples are unseen.
 
@@ -116,7 +123,7 @@ Each run writes out/&lt;id&gt;/cost.json, calls.jsonl, report.json and, on a suc
 
 A passing local run with custom code and acceptance criteria saves a **candidate** in the ignored skills directory. Each includes the source modules, spec, tests, build origin, date, limits and prior failed findings. BM25 finds related descriptions. Exact replay checks the stored digest and repeats the gates. The injected-model regression saves one repair and 165 simulated tokens on the second run. It measures identical input only. No candidate becomes a library module automatically.
 
-Run `npm run benchmark` weekly to append a dated offline report in benchmark/results. The baseline uses three reference builds. 57 cases require new designs. Pending checks are excluded from passes. No recurring schedule or model spend was enabled.
+Run `npm run benchmark` weekly to append a dated offline report in benchmark/results. The baseline uses three reference builds. 57 cases require new designs. Pending checks are excluded from passes. No recurring schedule or model spend was enabled. A budgeted run also requires explicit owner approval, the model environment above, RISEBRICK_JOB_USD per build, RISEBRICK_BENCHMARK_USD and RISEBRICK_BENCHMARK_TOKENS for the batch, then `npm run benchmark -- --paid`. Unconfirmed spend stops new model calls.
 
 ## Server checks • waiting for owner
 
