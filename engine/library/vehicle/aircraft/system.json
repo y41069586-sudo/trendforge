@@ -1,0 +1,34 @@
+{
+  "id": "vehicle/aircraft",
+  "title": "Lift and landing",
+  "summary": "Server :Register(seat) on a welded unanchored plane facing down its local -Z axis. Uses vehicle/car controls, Up for thrust, Down for braking, R/F for pitch. State attribute Flight on seat. Landed(seat,safe) signal. Provide a clear runway and level spawn.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "vehicle/car"
+  ],
+  "config": {
+    "takeoff": {
+      "type": "number",
+      "min": 18,
+      "max": 100,
+      "default": 45,
+      "description": "Rotation speed"
+    },
+    "speed": {
+      "type": "number",
+      "min": 60,
+      "max": 200,
+      "default": 105,
+      "description": "Cruise speed"
+    },
+    "safeSink": {
+      "type": "number",
+      "min": 3,
+      "max": 30,
+      "default": 15,
+      "description": "Safe touchdown sink speed"
+    }
+  }
+}
