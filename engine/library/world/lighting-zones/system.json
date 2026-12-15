@@ -1,0 +1,41 @@
+{
+  "id": "world/lighting-zones",
+  "title": "Local lighting",
+  "summary": "Server :Register(id,marker,brightness,radius) adds a shadow-casting lamp. :Power(id,on), :Flicker(id,seconds). Set daySeconds above zero to cycle sun. Use latitude for sun angle. Renderer quality is configured in Studio.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "world/atmosphere"
+  ],
+  "config": {
+    "daySeconds": {
+      "type": "number",
+      "min": 0,
+      "max": 86400,
+      "default": 0,
+      "description": "Seconds per day, zero keeps preset"
+    },
+    "latitude": {
+      "type": "number",
+      "min": -90,
+      "max": 90,
+      "default": 35,
+      "description": "Sun latitude"
+    },
+    "startHour": {
+      "type": "number",
+      "min": 0,
+      "max": 24,
+      "default": 6,
+      "description": "Cycle origin"
+    },
+    "maxLights": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 24,
+      "description": "Lamp budget"
+    }
+  }
+}
