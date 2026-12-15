@@ -1,0 +1,43 @@
+{
+  "id": "monetization/passes",
+  "title": "Pass entitlements",
+  "summary": "Map GameSpec pass keys to existing pass IDs with entries. Server :Owns(player,key), Granted(player,key) after ownership query or completed purchase. Client :Prompt(key). Listen during Init and apply benefits idempotently.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/signal"
+  ],
+  "config": {
+    "entries": {
+      "type": "list",
+      "maxItems": 64,
+      "default": [],
+      "description": "Existing Roblox IDs mapped to declared monetization keys",
+      "items": {
+        "type": "object",
+        "description": "One association",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "GameSpec key"
+          },
+          "id": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991,
+            "description": "Roblox ID"
+          }
+        }
+      }
+    },
+    "attempts": {
+      "type": "integer",
+      "min": 1,
+      "max": 5,
+      "default": 3,
+      "description": "Lookup attempts"
+    }
+  }
+}
