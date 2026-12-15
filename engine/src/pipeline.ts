@@ -343,7 +343,9 @@ export async function generate(
             libraryTestGate(),
           ])),
         );
-        simulation = await local("simulation", () => simulate(spec!));
+        simulation = await local("simulation", () =>
+          simulate(spec!, gates.find((g) => g.gate === "rules")?.evidence),
+        );
         gates.push(simulation.gate);
         pending = [
           ...simulation.pending,
@@ -365,9 +367,7 @@ export async function generate(
             )
               pending.push("Unmapped " + kind + " key " + row.key);
         }
-        if (
-          spec.systems.some((s) => s.id === "fx/jumpscare")
-        )
+        if (spec.systems.some((s) => s.id === "fx/jumpscare"))
           pending.push("Scare audio and visual verification");
         for (const g of gates.filter((g) => !g.ok))
           for (const line of g.findings.length ? g.findings : ["No result"])

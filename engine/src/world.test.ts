@@ -33,3 +33,30 @@ test("reject overlap, duplicate docks, isolation, bad references, unsafe spawn a
 test("local sound previews cannot be referenced as approved Roblox assets", () => {
   assert.throws(() => validateWorld(world, ["WardAir"]), /Unapproved/);
 });
+test(
+  "rule gate rejects planes with a rotation speed above top speed",
+  { skip: !process.env.RISEBRICK_TYPES },
+  async () => {
+    const { writeProject } = await import("./build.ts");
+    const { rulesGate } = await import("./gates.ts");
+    const { parseSpec } = await import("./spec.ts");
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const temp = fs.mkdtempSync(
+      path.join((await import("node:os")).tmpdir(), "rules-"),
+    );
+    const spec = parseSpec(
+      JSON.parse(
+        fs.readFileSync(
+          new URL("../examples/flight.json", import.meta.url),
+          "utf8",
+        ),
+      ),
+    );
+    const plane = spec.systems.find((s) => s.id === "vehicle/aircraft")!;
+    plane.config = { speed: 60, takeoff: 100 };
+    const result = rulesGate(writeProject(spec, temp));
+    assert.equal(result.ok, false);
+    assert.match(result.findings.join(" "), /takeoff impossible/);
+  },
+);

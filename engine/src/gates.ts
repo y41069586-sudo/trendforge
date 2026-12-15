@@ -16,7 +16,12 @@ import { copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { rojoBuild, type BuildResult } from "./build.ts";
 
-export type GateResult = { gate: string; ok: boolean; findings: string[] };
+export type GateResult = {
+  evidence?: Record<string, number | number[]>;
+  gate: string;
+  ok: boolean;
+  findings: string[];
+};
 
 const ENGINE_DIR = fileURLToPath(new URL("../", import.meta.url));
 
@@ -126,6 +131,36 @@ export function typeGate(dir: string, ...paths: string[]): GateResult {
   };
 }
 
+export function rulesGate(result: BuildResult): GateResult {
+  const run = spawnSync(
+    "lune",
+    [
+      "run",
+      "scripts/simulate.luau",
+      join(result.projectDir, "src/shared/Config.json"),
+    ],
+    { cwd: ENGINE_DIR, encoding: "utf8", timeout: 15000 },
+  );
+  const line = run.stdout
+    ?.split("\n")
+    .find((l) => l.startsWith("RISEBRICK_SIM "));
+  if (run.status !== 0 || !line)
+    return {
+      gate: "rules",
+      ok: false,
+      findings: [
+        run.error?.message ||
+          (run.stderr || run.stdout || "No simulation output").slice(0, 800),
+      ],
+    };
+  return {
+    gate: "rules",
+    ok: true,
+    findings: [],
+    evidence: JSON.parse(line.slice(14)),
+  };
+}
+
 export function runGates(result: BuildResult): GateResult[] {
   const results = [seleneGate(result.projectDir)];
   if (process.env.RISEBRICK_TYPES)
@@ -133,6 +168,7 @@ export function runGates(result: BuildResult): GateResult[] {
   const rojo = rojoGate(result);
   results.push(rojo);
   if (rojo.ok) results.push(placeGate(result));
+  if (results.every((g) => g.ok)) results.push(rulesGate(result));
   return results;
 }
 

@@ -1,8 +1,10 @@
 import type { GameSpec } from "./spec.ts";
 import type { GateResult } from "./gates.ts";
-import { resolveConfig, loadLibrary } from "./library.ts";
 
-export function simulate(spec: GameSpec) {
+export function simulate(
+  spec: GameSpec,
+  evidence: Record<string, number | number[]> = {},
+) {
   const findings: string[] = [];
   const w = spec.world;
   const metrics: Record<string, number> = {
@@ -46,36 +48,8 @@ export function simulate(spec: GameSpec) {
       }
     }
   }
-  const plot = spec.systems.find((s) => s.id === "economy/tycoon");
-  if (plot) {
-    const lib = loadLibrary();
-    const config = (id: string) =>
-      resolveConfig(
-        lib.get(id)!.config,
-        spec.systems.find((s) => s.id === id)?.config ?? {},
-        id,
-      ) as Record<string, number>;
-    const { base, interval, levels } = config(plot.id);
-    const { cap } = config("economy/currency");
-    let balance = 0,
-      level = 1,
-      rebirths = 0;
-    for (let t = interval; t <= 3600; t += interval) {
-      balance = Math.min(cap, balance + base * level * (rebirths + 1));
-      const price = base * 5 * 2 ** (level - 1);
-      if (balance >= price) {
-        metrics.firstUpgradeSeconds ??= t;
-        balance -= price;
-        if (level === levels) {
-          level = 1;
-          rebirths++;
-        } else level++;
-      }
-    }
-    metrics.rebirthsPerHour = rebirths;
-    if (base * 5 * 2 ** (levels - 1) > cap)
-      findings.push("Upgrade exceeds currency cap");
-  }
+  for (const [k, v] of Object.entries(evidence))
+    if (typeof v === "number") metrics[k] = v;
   const pending: string[] = [];
   for (const test of spec.tests) {
     const { metric, op, value } = test;
