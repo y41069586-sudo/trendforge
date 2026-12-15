@@ -152,4 +152,27 @@ function System:Start()
 		task.spawn(join, p)
 	end
 end
+local function scores()
+	return game:GetService("DataStoreService"):GetOrderedDataStore("RisebrickBest")
+end
+
+function System:Best(p: Player, score: number): boolean
+	if not active(p) or score < 0 or score % 1 ~= 0 or score > 9007199254740991 then
+		return false
+	end
+	local ok = pcall(function()
+		scores():UpdateAsync("u:" .. p.UserId, function(previous)
+			return math.max(previous or 0, score)
+		end)
+	end)
+	return ok
+end
+
+function System:Ranks(count: number)
+	local ok, rows = pcall(function()
+		return scores():GetSortedAsync(false, count):GetCurrentPage()
+	end)
+	return if ok then rows else nil
+end
+
 return System
