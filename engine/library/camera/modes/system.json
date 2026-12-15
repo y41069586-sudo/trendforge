@@ -1,0 +1,18 @@
+{
+  "id": "camera/modes",
+  "title": "View modes",
+  "summary": "Client :Set(mode,poseOrSeat) supports first, shoulder, overhead, fixed (CFrame), vehicle (seat), default. Call :Set('default') to release. Pauses scripted motion during camera/sequence playback.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [],
+  "config": {
+    "distance": {
+      "type": "number",
+      "min": 4,
+      "max": 70,
+      "default": 20,
+      "description": "Chase or top-down distance"
+    }
+  }
+}
