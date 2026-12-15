@@ -22,16 +22,24 @@ const ENGINE_DIR = new URL("../", import.meta.url).pathname;
 export function seleneGate(projectDir: string): GateResult {
   // roblox.yml is generated from Roblox's own API dump (see engine/README.md),
   // so the lint runs offline and on every machine with the same rules.
-  for (const file of ["selene.toml", "roblox.yml"]) copyFileSync(join(ENGINE_DIR, file), join(projectDir, file));
+  for (const file of ["selene.toml", "roblox.yml"])
+    copyFileSync(join(ENGINE_DIR, file), join(projectDir, file));
   const run = spawnSync("selene", ["--display-style", "quiet", "src"], {
     cwd: projectDir,
     encoding: "utf8",
   });
-  if (run.error) return { gate: "selene", ok: false, findings: [`selene nicht startbar: ${run.error.message}`] };
+  if (run.error)
+    return {
+      gate: "selene",
+      ok: false,
+      findings: [`selene nicht startbar: ${run.error.message}`],
+    };
   const lines = `${run.stdout}${run.stderr}`
     .split("\n")
     .map((l) => l.trim())
-    .filter((l) => l && !/^Results:|^\d+ (errors|warnings|parse errors)$/.test(l));
+    .filter(
+      (l) => l && !/^Results:|^\d+ (errors|warnings|parse errors)$/.test(l),
+    );
   // Warnings are findings too, but only errors block the build.
   return { gate: "selene", ok: run.status === 0, findings: lines };
 }
@@ -42,7 +50,11 @@ export function rojoGate(result: BuildResult): GateResult {
     return { gate: "rojo", ok: true, findings: [] };
   } catch (error) {
     const e = error as { stderr?: Buffer; message: string };
-    return { gate: "rojo", ok: false, findings: [e.stderr?.toString().trim() || e.message] };
+    return {
+      gate: "rojo",
+      ok: false,
+      findings: [e.stderr?.toString().trim() || e.message],
+    };
   }
 }
 
@@ -50,29 +62,73 @@ export function rojoGate(result: BuildResult): GateResult {
 export function placeGate(result: BuildResult): GateResult {
   const run = spawnSync(
     "lune",
-    ["run", "scripts/inspect-place.luau", result.placeFile, result.order.join(",")],
+    [
+      "run",
+      "scripts/inspect-place.luau",
+      result.placeFile,
+      result.order.join(","),
+    ],
     { cwd: ENGINE_DIR, encoding: "utf8" },
   );
-  if (run.error) return { gate: "place", ok: false, findings: [`lune nicht startbar: ${run.error.message}`] };
-  const line = run.stdout.split("\n").find((l) => l.startsWith("TRENDFORGE_PLACE "));
-  if (!line) return { gate: "place", ok: false, findings: [(run.stderr || run.stdout).trim().slice(-2000)] };
-  const parsed = JSON.parse(line.slice("TRENDFORGE_PLACE ".length)) as { ok: boolean; findings: string[] | object };
-  return { gate: "place", ok: parsed.ok, findings: Array.isArray(parsed.findings) ? parsed.findings : [] };
+  if (run.error)
+    return {
+      gate: "place",
+      ok: false,
+      findings: [`lune nicht startbar: ${run.error.message}`],
+    };
+  const line = run.stdout
+    .split("\n")
+    .find((l) => l.startsWith("TRENDFORGE_PLACE "));
+  if (!line)
+    return {
+      gate: "place",
+      ok: false,
+      findings: [(run.stderr || run.stdout).trim().slice(-2000)],
+    };
+  const parsed = JSON.parse(line.slice("TRENDFORGE_PLACE ".length)) as {
+    ok: boolean;
+    findings: string[] | object;
+  };
+  return {
+    gate: "place",
+    ok: parsed.ok,
+    findings: Array.isArray(parsed.findings) ? parsed.findings : [],
+  };
 }
 
 /** Offline analysis with a local copy of luau-lsp's Roblox definitions. */
 export function typeGate(dir: string, ...paths: string[]): GateResult {
   const types = process.env.RISEBRICK_TYPES;
-  if (!types) return {gate: "luau-lsp", ok: false, findings: ["RISEBRICK_TYPES fehlt"]};
-  const run = spawnSync("luau-lsp", ["analyze", "--platform", "roblox", "--definitions",
-    "@roblox=" + types, "--ignore", "**/test.luau", ...paths], {cwd: dir, encoding: "utf8"});
-  const findings = (run.error?.message ?? run.stdout + run.stderr).split("\n").filter(l => l && !l.startsWith("[INFO]"));
-  return {gate: "luau-lsp", ok: run.status === 0 && findings.length === 0, findings};
+  if (!types)
+    return { gate: "luau-lsp", ok: false, findings: ["RISEBRICK_TYPES fehlt"] };
+  const run = spawnSync(
+    "luau-lsp",
+    [
+      "analyze",
+      "--platform",
+      "roblox",
+      "--definitions",
+      "@roblox=" + types,
+      "--ignore",
+      "**/test.luau",
+      ...paths,
+    ],
+    { cwd: dir, encoding: "utf8" },
+  );
+  const findings = (run.error?.message ?? run.stdout + run.stderr)
+    .split("\n")
+    .filter((l) => l && !l.startsWith("[INFO]"));
+  return {
+    gate: "luau-lsp",
+    ok: run.status === 0 && findings.length === 0,
+    findings,
+  };
 }
 
 export function runGates(result: BuildResult): GateResult[] {
   const results = [seleneGate(result.projectDir)];
-  if (process.env.RISEBRICK_TYPES) results.push(typeGate(result.projectDir, "src"));
+  if (process.env.RISEBRICK_TYPES)
+    results.push(typeGate(result.projectDir, "src"));
   const rojo = rojoGate(result);
   results.push(rojo);
   if (rojo.ok) results.push(placeGate(result));
@@ -81,41 +137,69 @@ export function runGates(result: BuildResult): GateResult[] {
 
 /** Lint for the hand-written library: warnings fail too, the agents copy this code. */
 export function libraryLintGate(): GateResult {
-  const run = spawnSync("selene", ["--display-style", "quiet", "library", "runtime", "scripts"], {
-    cwd: ENGINE_DIR,
-    encoding: "utf8",
-  });
-  if (run.error) return { gate: "selene (Bibliothek)", ok: false, findings: [`selene nicht startbar: ${run.error.message}`] };
+  const run = spawnSync(
+    "selene",
+    ["--display-style", "quiet", "library", "runtime", "scripts"],
+    {
+      cwd: ENGINE_DIR,
+      encoding: "utf8",
+    },
+  );
+  if (run.error)
+    return {
+      gate: "selene (Bibliothek)",
+      ok: false,
+      findings: [`selene nicht startbar: ${run.error.message}`],
+    };
   const findings = `${run.stdout}${run.stderr}`
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => /: (warning|error)\[/.test(l) || /^ERROR/.test(l));
-  return { gate: "selene (Bibliothek)", ok: run.status === 0 && !findings.length, findings };
+  return {
+    gate: "selene (Bibliothek)",
+    ok: run.status === 0 && !findings.length,
+    findings,
+  };
 }
 
 type LuauResults = {
   passed: number;
   failed: number;
-  failures: { system: string; test: string; error: string }[] | Record<string, never>;
+  failures:
+    | { system: string; test: string; error: string }[]
+    | Record<string, never>;
 };
 
 /** Runs every library test.luau with Lune and reads the machine-readable summary. */
-export function libraryTestGate(filter?: string): GateResult & { passed: number } {
+export function libraryTestGate(
+  filter?: string,
+): GateResult & { passed: number } {
   const args = ["run", "scripts/test-luau.luau", ...(filter ? [filter] : [])];
   const run = spawnSync("lune", args, { cwd: ENGINE_DIR, encoding: "utf8" });
   if (run.error) {
-    return { gate: "luau-tests", ok: false, passed: 0, findings: [`lune nicht startbar: ${run.error.message}`] };
+    return {
+      gate: "luau-tests",
+      ok: false,
+      passed: 0,
+      findings: [`lune nicht startbar: ${run.error.message}`],
+    };
   }
-  const line = run.stdout.split("\n").find((l) => l.startsWith("TRENDFORGE_RESULTS "));
+  const line = run.stdout
+    .split("\n")
+    .find((l) => l.startsWith("TRENDFORGE_RESULTS "));
   if (!line) {
     return {
       gate: "luau-tests",
       ok: false,
       passed: 0,
-      findings: [`keine Ergebnisse von Lune: ${(run.stderr || run.stdout).trim().slice(-2000)}`],
+      findings: [
+        `keine Ergebnisse von Lune: ${(run.stderr || run.stdout).trim().slice(-2000)}`,
+      ],
     };
   }
-  const results = JSON.parse(line.slice("TRENDFORGE_RESULTS ".length)) as LuauResults;
+  const results = JSON.parse(
+    line.slice("TRENDFORGE_RESULTS ".length),
+  ) as LuauResults;
   const failures = Array.isArray(results.failures) ? results.failures : [];
   return {
     gate: "luau-tests",

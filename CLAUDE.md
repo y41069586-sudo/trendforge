@@ -173,6 +173,7 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • M2 lokal** – GameSpec v2, Krankenhaus The Ninth Pulse, Manifest mit eigener Geometrie, Raumgraph und Prüfung der exportierten Wege. 10 TS-Tests, fünf Beispiel-Builds und Website grün. Audio- und Bildfreigaben, echte Shop-IDs und Studio-Prüfung stehen aus. Keine API-Kosten.
 - **Phase 5 • M1 lokal** – 34 Bausteine im Katalog, 57 Luau- und 8 TS-Tests grün. Selene, luau-lsp, Rojo und Lune prüfen Horror-, Tycoon- und Flugzeug-Beispiele. Website-Build grün. Alle Places ungesehen, Koop, Persistenz, Käufe und Physik warten auf echte Roblox-Tests. Keine kostenpflichtigen Aufrufe.
 - **Phase 1 erledigt.** Struktur und Medien-Hooks: siehe `README.md`.
 - **Phase 2 erledigt.** Remotion-Projekt in `video/` mit eigenem `package.json`, Doku in `video/README.md`. Ist von Next-tsconfig und ESLint ausgeschlossen. Sounds werden synthetisiert (`video/scripts/generate-sfx.mjs`), nicht eingecheckt. Gameplay-Szene zeigt bis zu einem echten Clip einen Platzhalter; das Video ist deshalb noch nicht im Hero eingebunden.

@@ -33,6 +33,7 @@ The engine is built to **learn on its own**, not to be taught each genre (see Ph
 | Library gates: Selene without warnings + Luau tests with Lune | done |
 | M1 • 34 systems from HANDOFF §4 | 57 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
 | M1 • example builds | Both horror examples, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
+| M2 • v2 spec and modular level | Hospital with eight rooms passes graph, key, spawn and exported clearance tests. Sound markers exist. Playback and Studio navigation await owner validation. |
 | Agent loop with the Anthropic API, API reference, cost log | open (5.2) |
 | Self-filling skill library + test catalogue | open (5.3) |
 | Luau Execution API tests, playtest farm | open (5.4) |
@@ -87,3 +88,11 @@ library/<category>/<name>/
 Selene normally downloads the Roblox API from GitHub. That does not always work, so the engine includes `roblox.yml`. It was generated from Roblox's own API dump (`https://setup.rbxcdn.com/<versionQTStudio>-API-Dump.json`).
 
 To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `selene generate-roblox-std` with internet access.
+
+## Modular levels
+
+`npm run build-game -- examples/hospital.json` produces **The Ninth Pulse**. Spec v1 migrates to v2 in memory. Each tile spans 32 studs. Connect neighboring cells explicitly. Lock keys must be reachable before opening their door. A supplied patrol starts away from spawn. Lune checks room floors, markers, spawn and the clearance of each dock in the exported place. These checks cover straight connections in axis-aligned modules. Actual NPC routing needs Studio.
+
+Only reviewed entries in `assets/manifest.json` may be referenced by key. Cot is original local geometry. To enable spatial audio, add a verified sound with numeric Roblox ID, source, permission, preview, tags and size, list its key in the spec assets and set room.ambience. Supply reviewed Mask (image) and Scream (sound) entries for the two full scare effects. Until then the scenario uses a camera jolt, flicker and story text. No external images, sound or animation IDs are bundled.
+
+For Studio, open the generated place. Try F for light, Shift for sprint, C for crouch and M for the menu. Take the card in Records, open the ICU door from Recovery, then reach the lift. Test late join, hiding, a teammate revival and the finale. Shop declarations have no live IDs. Only map keys to existing IDs in an isolated test experience after checking entitlement delivery. Do not sell the revive product until debit and recovery are proven. All examples are unseen.

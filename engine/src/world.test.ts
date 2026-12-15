@@ -1,0 +1,32 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { World, validateWorld, workspaceFor } from "./world.ts";
+const world = World.parse({
+  spawn: "A",
+  rooms: [
+    { id: "A", x: 0, z: 0, kind: "room", pickup: "Card", light: 1 },
+    { id: "B", x: 1, z: 0, kind: "hall", light: 2, hide: true },
+  ],
+  links: [{ from: "A", to: "B", lock: "Card" }],
+});
+test("key precedes lock and both sides of the dock have openings", () => {
+  const { Map: map } = workspaceFor(world, []);
+  assert.ok(Object.hasOwn(map.A as object, "EastDoor"));
+  assert.ok(Object.hasOwn(map.B as object, "WestLintel"));
+  const broken = structuredClone(world);
+  delete broken.rooms[0].pickup;
+  broken.rooms[1].pickup = "Card";
+  assert.throws(() => validateWorld(broken, []), /Unreachable/);
+});
+test("reject overlap, duplicate docks, isolation, bad references, unsafe spawn and unapproved assets", () => {
+  for (const change of [
+    { links: [] },
+    { links: [...world.links, ...world.links] },
+    { patrol: ["A"] },
+    { rooms: [world.rooms[0], { ...world.rooms[1], x: 0 }] },
+    { spawn: "C" },
+    { links: [{ from: "A", to: "X" }] },
+  ])
+    assert.throws(() => validateWorld({ ...world, ...change }, []));
+  assert.throws(() => validateWorld(world, ["Unknown"]), /Unapproved/);
+});

@@ -22,7 +22,7 @@ local function create(key: string, parent: BasePart?): Sound?
 	count += 1
 	return sound
 end
-function S:Layer(slot: string, key: string?)
+function S:Layer(slot: string, key: string?, parent: BasePart?)
 	if loops[slot] then
 		loops[slot]:Destroy()
 		loops[slot] = nil
@@ -31,7 +31,7 @@ function S:Layer(slot: string, key: string?)
 	if not key then
 		return
 	end
-	local sound = create(key, nil)
+	local sound = create(key, parent)
 	if sound then
 		loops[slot] = sound
 		sound.Looped = true

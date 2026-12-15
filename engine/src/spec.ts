@@ -5,15 +5,21 @@
  * into a Roblox place. Genre-agnostic on purpose: a horror game with
  * cutscenes and a tycoon differ only in which systems they use.
  */
+import { assetsFor, validateWorld, World } from "./world.ts";
 import { z } from "zod";
 
 /** Library systems are addressed as `<category>/<name>`, e.g. `horror/jumpscare`. */
 export const SystemId = z
   .string()
-  .regex(/^[a-z]+\/[a-z0-9-]+$/, "Format: kategorie/name (klein, Bindestriche)");
+  .regex(
+    /^[a-z]+\/[a-z0-9-]+$/,
+    "Format: kategorie/name (klein, Bindestriche)",
+  );
 
 /** Luau identifier for generated modules. */
-const Identifier = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, "Luau-Bezeichner");
+const Identifier = z
+  .string()
+  .regex(/^[A-Za-z_][A-Za-z0-9_]*$/, "Luau-Bezeichner");
 
 export const SystemUse = z.object({
   id: SystemId,
@@ -49,7 +55,41 @@ export const CustomModule = z.object({
 });
 
 export const GameSpec = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
+  world: World.optional(),
+  assets: z.array(Identifier).default([]),
+  multiplayer: z
+    .object({
+      min: z.int().min(1).max(50),
+      max: z.int().min(1).max(50),
+      cutscenes: z.enum(["team", "individual"]),
+      progress: z.enum(["team", "individual"]),
+      death: z.enum(["revive", "checkpoint", "spectate"]),
+    })
+    .optional(),
+  story: z
+    .array(
+      z.object({
+        chapter: z.string().min(1),
+        key: Identifier,
+        text: z.string().min(1),
+        hint: z.string(),
+        room: Identifier,
+        trigger: z.enum(["pickup", "enter", "door"]),
+        scene: Identifier.optional(),
+        dialogue: z.array(z.string()).default([]),
+      }),
+    )
+    .default([]),
+  tests: z
+    .array(
+      z.object({
+        metric: Identifier,
+        op: z.enum(["eq", "lte", "gte"]),
+        value: z.number(),
+      }),
+    )
+    .default([]),
   meta: z.object({
     title: z.string().min(1).max(50),
     pitch: z.string().min(1).max(300),
@@ -84,6 +124,13 @@ export type GameSpec = z.infer<typeof GameSpec>;
 export type SystemUse = z.infer<typeof SystemUse>;
 
 export function parseSpec(input: unknown): GameSpec {
+  if (
+    input &&
+    typeof input === "object" &&
+    "version" in input &&
+    input.version === 1
+  )
+    input = { ...input, version: 2 };
   const result = GameSpec.safeParse(input);
   if (!result.success) {
     throw new SpecError(z.prettifyError(result.error));
@@ -97,6 +144,35 @@ export function parseSpec(input: unknown): GameSpec {
   const names = result.data.custom.map((c) => c.name);
   const dupeName = names.find((n, i) => names.indexOf(n) !== i);
   if (dupeName) throw new SpecError(`Custom-Modul doppelt: ${dupeName}`);
+  const { world, assets, multiplayer, story, systems, custom } = result.data;
+  if (new Set(systems.map((s) => s.id)).size !== systems.length)
+    throw new SpecError("Duplicate system");
+  if (multiplayer && multiplayer.min > multiplayer.max)
+    throw new SpecError("Invalid party size");
+  if (world) validateWorld(world, assets);
+  else assetsFor(assets);
+  if (new Set(story.map((s) => s.key)).size !== story.length)
+    throw new SpecError("Duplicate objective");
+  for (const step of story) {
+    const room = world?.rooms.find((r) => r.id === step.room);
+    if (
+      !room ||
+      (step.trigger === "pickup" && !room.pickup) ||
+      (step.trigger === "door" &&
+        !world?.links.some((l) => l.from === step.room && l.lock))
+    )
+      throw new SpecError("Missing story trigger " + step.key);
+  }
+  for (const mod of custom) {
+    if (
+      /DataStoreService|GetDataStore|GetOrderedDataStore|HttpService|rbxassetid:|https?:|require\s*\(\s*\d/i.test(
+        mod.source,
+      )
+    )
+      throw new SpecError(
+        "Custom code must use approved library systems and assets",
+      );
+  }
   return result.data;
 }
 

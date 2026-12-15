@@ -9,6 +9,10 @@
 ]]
 
 export type Context = {
+	assets: { [string]: any },
+	world: any,
+	multiplayer: any,
+	story: { any },
 	side: "server" | "client",
 	meta: { [string]: any },
 	monetization: { [string]: any },
@@ -45,6 +49,10 @@ function Boot.run(side: "server" | "client", systemsFolder: Instance)
 
 	local ctx: Context = {
 		side = side,
+		assets = Config.assets,
+		world = Config.world,
+		multiplayer = Config.multiplayer,
+		story = Config.story,
 		meta = Config.meta,
 		monetization = Config.monetization,
 		systems = {},
@@ -66,7 +74,7 @@ function Boot.run(side: "server" | "client", systemsFolder: Instance)
 	end
 
 	for _, id in started do
-		local system: {Init: ((any, any, Context) -> ())?, Start: ((any) -> ())?} = ctx.systems[id]
+		local system: { Init: ((any, any, Context) -> ())?, Start: ((any) -> ())? } = ctx.systems[id]
 		local init = system.Init
 		if init then
 			call(id, "Init", function()
@@ -75,7 +83,7 @@ function Boot.run(side: "server" | "client", systemsFolder: Instance)
 		end
 	end
 	for _, id in started do
-		local system: {Init: ((any, any, Context) -> ())?, Start: ((any) -> ())?} = ctx.systems[id]
+		local system: { Init: ((any, any, Context) -> ())?, Start: ((any) -> ())? } = ctx.systems[id]
 		local start = system.Start
 		if start then
 			task.spawn(call, id, "Start", function()

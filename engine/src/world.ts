@@ -1,0 +1,276 @@
+import { readFileSync } from "node:fs";
+import { z } from "zod";
+
+const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
+const grid = z.int().min(-32).max(32);
+const vec = z.tuple([z.number(), z.number(), z.number()]);
+const asset = z.object({
+  key,
+  id: z.union([z.int().positive(), z.string().regex(/^local:[a-z0-9-]+$/)]),
+  type: z.enum(["model", "sound", "animation", "image"]),
+  tags: z.array(z.string()).min(1),
+  source: z.string().min(1),
+  license: z.string().min(1),
+  verified: z.boolean(),
+  preview: z.string().min(1),
+  size: vec,
+  parts: z
+    .array(z.object({ name: key, offset: vec, size: vec, color: vec }))
+    .optional(),
+});
+export function assetsFor(keys: string[]) {
+  const all = z
+    .array(asset)
+    .parse(
+      JSON.parse(
+        readFileSync(
+          new URL("../assets/manifest.json", import.meta.url),
+          "utf8",
+        ),
+      ),
+    );
+  if (new Set(all.map((a) => a.key)).size !== all.length)
+    throw Error("Duplicate asset key");
+  return Object.fromEntries(
+    keys.map((k) => {
+      const row = all.find((a) => a.key === k);
+      if (
+        !row?.verified ||
+        (row.type !== "model" && typeof row.id !== "number")
+      )
+        throw Error("Unapproved asset: " + k);
+      return [k, row] as const;
+    }),
+  );
+}
+
+export const World = z.object({
+  spawn: key,
+  patrol: z.array(key).default([]),
+  rooms: z
+    .array(
+      z.object({
+        id: key,
+        x: grid,
+        z: grid,
+        kind: z.enum(["room", "hall", "yard"]),
+        light: z.number().min(0).max(10),
+        ambience: key.optional(),
+        prop: key.optional(),
+        hide: z.boolean().default(false),
+        pickup: key.optional(),
+      }),
+    )
+    .min(1)
+    .max(64),
+  links: z
+    .array(z.object({ from: key, to: key, lock: key.optional() }))
+    .max(128),
+});
+export type World = z.infer<typeof World>;
+type Room = World["rooms"][number];
+const span = 32;
+const at = (r: Room) => [r.x * span, r.z * span];
+
+export function validateWorld(w: World, keys: string[]) {
+  const rooms = new Map(w.rooms.map((r) => [r.id, r]));
+  const assets = assetsFor(keys);
+  if (
+    rooms.size !== w.rooms.length ||
+    new Set(w.rooms.map((r) => [r.x, r.z].join())).size !== rooms.size
+  )
+    throw Error("Room overlap or duplicate name");
+  const spawn = rooms.get(w.spawn);
+  if (!spawn) throw Error("Missing spawn");
+  for (const r of w.rooms) {
+    if (
+      r.prop &&
+      (assets[r.prop]?.type !== "model" || !assets[r.prop].parts?.length)
+    )
+      throw Error("Missing model " + r.prop);
+    if (r.ambience && assets[r.ambience]?.type !== "sound")
+      throw Error("Missing sound " + r.ambience);
+  }
+  const edges = new Set<string>();
+  for (const { from, to } of w.links) {
+    const a = rooms.get(from),
+      b = rooms.get(to),
+      id = [from, to].sort().join("/");
+    if (
+      !a ||
+      !b ||
+      Math.abs(a.x - b.x) + Math.abs(a.z - b.z) !== 1 ||
+      edges.has(id)
+    )
+      throw Error("Invalid dock " + id);
+    edges.add(id);
+  }
+  // Unlocking is monotone. Each new reachable room can supply a missing key.
+  const seen = new Set([w.spawn]);
+  let n = 0;
+  while (seen.size > n) {
+    n = seen.size;
+    const held = new Set([...seen].map((id) => rooms.get(id)?.pickup));
+    for (const { from, to, lock } of w.links) {
+      if (lock && !held.has(lock)) continue;
+      if (seen.has(from)) seen.add(to);
+      if (seen.has(to)) seen.add(from);
+    }
+  }
+  if (seen.size !== rooms.size)
+    throw Error("Unreachable rooms or key behind lock");
+  for (const id of w.patrol) {
+    if (!rooms.has(id) || id === w.spawn) throw Error("Unsafe patrol");
+  }
+  if (
+    w.patrol.length &&
+    (!w.rooms.some((r) => r.hide) ||
+      !w.links.some((l) => l.from === w.patrol[0] || l.to === w.patrol[0]))
+  )
+    throw Error("Missing escape route");
+  return assets;
+}
+
+type Node = Record<string, unknown>;
+export function workspaceFor(w: World, keys: string[]) {
+  const catalog = validateWorld(w, keys);
+  const map: Node = { $className: "Folder" };
+  const grey = [0.35, 0.42, 0.43],
+    trim = [0.11, 0.27, 0.26],
+    warm = [0.94, 0.64, 0.22];
+  for (const r of w.rooms) {
+    const [x, z] = at(r);
+    const model: Node = { $className: "Model" };
+    map[r.id] = model;
+    function box(
+      name: string,
+      pos: number[],
+      size: number[],
+      color = grey,
+      material = "Concrete",
+      marker = false,
+    ) {
+      model[name] = {
+        $className: "Part",
+        $properties: {
+          Anchored: true,
+          Size: size,
+          CFrame: [x + pos[0], pos[1], z + pos[2], 1, 0, 0, 0, 1, 0, 0, 0, 1],
+          Color: color,
+          Material: material,
+          ...(marker
+            ? {
+                CanCollide: false,
+                CanQuery: false,
+                CanTouch: false,
+                Transparency: 1,
+                CastShadow: false,
+              }
+            : {}),
+        },
+      };
+    }
+    box("Floor", [0, -0.5, 0], [32, 1, 32], [0.2, 0.24, 0.25]);
+    if (r.kind !== "yard") box("Ceiling", [0, 12.5, 0], [32, 1, 32]);
+    box("Lamp", [0, 11.4, 0], [5, 0.2, 1], warm, "Neon");
+    box("Zone", [0, 5, 0], [31, 10, 31], grey, "Concrete", true);
+    for (const [name, dx, y, dz] of [
+      ["Audio", 0, 8, 0],
+      ["Camera", 6, 7, 10],
+      ["Waypoint", 0, 3, 0],
+    ] as const)
+      box(name, [dx, y, dz], [1, 1, 1], grey, "Concrete", true);
+    if (r.hide) {
+      box("Locker", [-11, 4, 10], [5, 8, 4], trim, "Metal");
+      box("Latch", [-10, 4, 7.9], [0.3, 1, 0.3], warm, "Metal");
+      box("Inside", [-11, 3, 10], [1, 1, 1], grey, "Concrete", true);
+      box("Peek", [-11, 5, 7.5], [1, 1, 1], grey, "Concrete", true);
+    }
+    if (r.pickup) {
+      box("Stand", [-10, 1.5, -9], [4, 3, 3], trim, "Metal");
+      box("Card", [-10, 3.2, -9], [1.7, 0.3, 1], warm, "Neon");
+    }
+    if (r.prop)
+      for (const p of catalog[r.prop].parts!) {
+        const [a, b, c] = p.offset;
+        if (
+          Math.abs(a) + p.size[0] / 2 > 4 ||
+          Math.abs(c) + p.size[2] / 2 > 5 ||
+          b - p.size[1] / 2 < 0 ||
+          b + p.size[1] / 2 > 10
+        )
+          throw Error("Prop outside reserved area");
+        box("Prop" + p.name, [10 + a, b, -7 + c], p.size, p.color, "Metal");
+      }
+    for (const [dir, dx, dz] of [
+      ["East", 1, 0],
+      ["West", -1, 0],
+      ["South", 0, 1],
+      ["North", 0, -1],
+    ] as const) {
+      const neighbor = w.rooms.find(
+        (b) => b.x === r.x + dx && b.z === r.z + dz,
+      );
+      const link =
+        neighbor &&
+        w.links.find(
+          (l) =>
+            (l.from === r.id && l.to === neighbor.id) ||
+            (l.to === r.id && l.from === neighbor.id),
+        );
+      const depth = r.kind === "hall" ? 8 : 15.5;
+      const side = (
+        n: string,
+        offset: number,
+        width: number,
+        h: number,
+        y: number,
+        d: number,
+        color: number[],
+      ) =>
+        box(
+          dir + n,
+          [dx ? dx * d : offset, y, dz ? dz * d : offset],
+          dx ? [1, h, width] : [width, h, 1],
+          color,
+        );
+      const wall = (n: string, o: number, width: number) => {
+        side(n, o, width, 12, 6, 15.5, grey);
+        side(n + "Band", o, width, 0.6, 4, 15.4, trim);
+      };
+      if (link) {
+        wall("Left", -10, 12);
+        wall("Right", 10, 12);
+        side("Lintel", 0, 8, 3, 10.5, 15.5, trim);
+        if (link.lock && link.from === r.id)
+          side("Door", 0, 8, 9, 4.5, 15.5, trim);
+      } else {
+        wall("Wall", 0, 32);
+        if (
+          depth < 15 &&
+          !r.hide &&
+          !r.prop &&
+          !r.pickup &&
+          !dx &&
+          r.id !== w.spawn
+        )
+          side("Partition", 0, 28, 12, 6, depth, trim);
+      }
+    }
+  }
+  const [x, z] = at(w.rooms.find((r) => r.id === w.spawn)!);
+  return {
+    Map: map,
+    SpawnLocation: {
+      $className: "SpawnLocation",
+      $properties: {
+        Anchored: true,
+        Size: [8, 1, 8],
+        CFrame: [x, -0.5, z, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+        Duration: 0,
+        Transparency: 1,
+        CanCollide: false,
+      },
+    },
+  };
+}
