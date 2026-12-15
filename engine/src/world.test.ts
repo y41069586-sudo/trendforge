@@ -30,3 +30,6 @@ test("reject overlap, duplicate docks, isolation, bad references, unsafe spawn a
     assert.throws(() => validateWorld({ ...world, ...change }, []));
   assert.throws(() => validateWorld(world, ["Unknown"]), /Unapproved/);
 });
+test("local sound previews cannot be referenced as approved Roblox assets", () => {
+  assert.throws(() => validateWorld(world, ["WardAir"]), /Unapproved/);
+});

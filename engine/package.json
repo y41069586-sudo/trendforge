@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Trendforge Engine: Prompt → Spiel-Spec → Roblox-Place (Phase 5)",
   "scripts": {
+    "sound-design": "node scripts/sound-design.ts",
     "worker": "node src/worker.ts",
     "night": "node src/night.ts",
     "studio": "node src/studio.ts",
