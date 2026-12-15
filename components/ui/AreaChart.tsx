@@ -1,9 +1,10 @@
 "use client";
 
+import { useLanguage } from "@/lib/use-language";
 import { m, useInView } from "framer-motion";
 import { useId, useMemo, useRef, useState } from "react";
 import { smoothPath, TONE_COLOR, type ChartTone } from "./Sparkline";
-import { cn, formatNumber } from "@/lib/utils";
+import { cn, formatNumber as formatNumberByLanguage } from "@/lib/utils";
 
 const VB_W = 1000;
 const Y_GUTTER = 44;
@@ -53,6 +54,9 @@ export function AreaChart({
   pin?: { index: number; label: string };
   className?: string;
 }) {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const formatNumber = formatNumberByLanguage[locale];
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.35 });
   const uid = useId().replace(/:/g, "");
@@ -132,7 +136,7 @@ export function AreaChart({
         onBlur={() => setHover(null)}
         tabIndex={0}
         role="img"
-        aria-label={`${title ?? unit}: ${formatNumber(values[0])} bis ${formatNumber(values[last])} ${unit}`}
+        aria-label={(de ? `${title ?? unit}: ${formatNumber(values[0])} bis ${formatNumber(values[last])} ${unit}` : `${title ?? unit}: ${formatNumber(values[0])} to ${formatNumber(values[last])} ${unit}`)}
       >
         <svg viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
           <defs>
@@ -266,7 +270,7 @@ export function AreaChart({
         <caption>{title ?? unit}</caption>
         <thead>
           <tr>
-            <th scope="col">Zeitpunkt</th>
+            <th scope="col">{de ? "Zeitpunkt" : "Time"}</th>
             <th scope="col">{unit}</th>
           </tr>
         </thead>

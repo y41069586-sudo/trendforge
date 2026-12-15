@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/use-language";
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
 import { BlockPile } from "@/components/blocks/iso";
@@ -10,9 +11,12 @@ import { IconClose } from "@/components/ui/icons";
 import { startCheckout } from "@/lib/mock/api";
 import { yearlyPrice } from "@/lib/mock/plans";
 import type { PlanDefinition } from "@/lib/types";
-import { formatEuro } from "@/lib/utils";
+import { formatEuro as formatEuroByLanguage } from "@/lib/utils";
 
 export function CheckoutDialog({ plan, billing = "month", onClose }: { plan: PlanDefinition | null; billing?: Billing; onClose: () => void }) {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const formatEuro = formatEuroByLanguage[locale];
   const [adult, setAdult] = useState(false);
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
 
@@ -31,7 +35,7 @@ export function CheckoutDialog({ plan, billing = "month", onClose }: { plan: Pla
   }
 
   const pile = plan ? PILES[plan.id] : null;
-  const price = plan ? (billing === "year" ? `${formatEuro(yearlyPrice(plan))} im Jahr` : `${formatEuro(plan.price_eur)} im Monat`) : "";
+  const price = plan ? (billing === "year" ? (de ? `${formatEuro(yearlyPrice(plan))} im Jahr` : `${formatEuro(yearlyPrice(plan))} per year`) : (de ? `${formatEuro(plan.price_eur)} im Monat` : `${formatEuro(plan.price_eur)} per month`)) : "";
 
   return (
     <AnimatePresence
@@ -42,7 +46,7 @@ export function CheckoutDialog({ plan, billing = "month", onClose }: { plan: Pla
     >
       {plan && (
         <m.div className="fixed inset-0 z-[100] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} data-lenis-prevent>
-          <button aria-label="Schließen" className="absolute inset-0 bg-black/80" onClick={onClose} />
+          <button aria-label={de ? "Schließen" : "Close"} className="absolute inset-0 bg-black/80" onClick={onClose} />
           <m.div
             role="dialog"
             aria-modal="true"
@@ -53,7 +57,7 @@ export function CheckoutDialog({ plan, billing = "month", onClose }: { plan: Pla
             transition={{ type: "spring", stiffness: 420, damping: 32 }}
             className="card-game relative w-full max-w-md !rounded-[20px] p-7"
           >
-            <button type="button" onClick={onClose} aria-label="Schließen" className="absolute top-4 right-4 grid size-9 place-items-center rounded-[10px] text-muted transition-colors hover:bg-white/[0.06] hover:text-fg">
+            <button type="button" onClick={onClose} aria-label={de ? "Schließen" : "Close"} className="absolute top-4 right-4 grid size-9 place-items-center rounded-[10px] text-muted transition-colors hover:bg-white/[0.06] hover:text-fg">
               <IconClose className="size-4" />
             </button>
             <div className="flex items-end gap-4">
@@ -67,18 +71,18 @@ export function CheckoutDialog({ plan, billing = "month", onClose }: { plan: Pla
             </div>
             {state === "done" ? (
               <div className="mt-7 flex flex-col gap-5">
-                <p className="tile-dark p-4 text-[14px] leading-relaxed text-fg-2">Demo: Hier öffnet sich später die Zahlung über Stripe. Es wurde nichts berechnet.</p>
-                <Button onClick={onClose}>Schließen</Button>
+                <p className="tile-dark p-4 text-[14px] leading-relaxed text-fg-2">{de ? "Demo: Hier öffnet sich später die Zahlung über Stripe. Es wurde nichts berechnet." : "Demo. Stripe checkout will open here in the future. You have not been charged."}</p>
+                <Button onClick={onClose}>{de ? "Schließen" : "Close"}</Button>
               </div>
             ) : (
               <div className="mt-7 flex flex-col gap-6">
                 <AgeCheckbox id="checkout-age" checked={adult} onChange={setAdult} />
                 <div className="flex justify-end gap-2">
                   <Button variant="ghost" onClick={onClose}>
-                    Abbrechen
+                    {de ? "Abbrechen" : "Cancel"}
                   </Button>
                   <Button onClick={confirm} disabled={!adult || state === "loading"}>
-                    {state === "loading" ? "Weiterleiten …" : "Weiter zur Zahlung"}
+                    {state === "loading" ? (de ? "Weiterleiten …" : "Redirecting …") : (de ? "Weiter zur Zahlung" : "Continue to payment")}
                   </Button>
                 </div>
               </div>

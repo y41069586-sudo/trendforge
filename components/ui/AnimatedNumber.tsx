@@ -1,9 +1,10 @@
 "use client";
 
+import { useLanguage } from "@/lib/use-language";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import { animate, useInView } from "framer-motion";
 import { useEffect, useRef } from "react";
-import { formatNumber } from "@/lib/utils";
+import { formatNumber as formatNumberByLanguage } from "@/lib/utils";
 
 /**
  * Counts from `from` to `to` once visible. Writes textContent directly so
@@ -13,7 +14,7 @@ export function AnimatedNumber({
   to,
   from = 0,
   duration = 1.6,
-  format = formatNumber,
+  format: override,
   className,
   play,
 }: {
@@ -25,6 +26,9 @@ export function AnimatedNumber({
   /** Control externally; defaults to "when in view". */
   play?: boolean;
 }) {
+  const locale = useLanguage();
+  const formatNumber = formatNumberByLanguage[locale];
+  const format = override ?? formatNumber;
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
   const reduce = usePrefersReducedMotion();

@@ -8,7 +8,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
  * Plain and short: it is read on a phone between other mails.
  */
 export function waitlistNotifyEmail({ email, plan, at }: { email: string; plan: PlanId; at: Date }) {
-  const planName = plans.find((p) => p.id === plan)?.name ?? plan;
+  const planName = plans.de.find((p) => p.id === plan)?.name ?? plan;
   const when = at.toLocaleString("de-DE", { timeZone: "Europe/Berlin", dateStyle: "medium", timeStyle: "short" });
   const subject = `Neu auf der Warteliste: ${email}`;
   const text = `${email} hat sich auf der Risebrick-Warteliste bestätigt.\n\nInteresse: ${planName}\nZeit: ${when} Uhr\n\nAntworten geht direkt an die Person. Alle Einträge: Resend > Audience > Segment "Risebrick Warteliste".`;

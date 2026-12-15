@@ -1,5 +1,7 @@
 "use client";
 
+import { localized } from "@/lib/language";
+import { useLanguage } from "@/lib/use-language";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -10,31 +12,31 @@ import { buildTiles, lastTile as findLast, type Tile } from "@/components/blocks
 import { art } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
-const THEMES: {
+const THEMESByLanguage = localized((de): {
   id: BlockSceneTheme;
   label: string;
   prompt: string;
   src: string | null;
-}[] = [
+}[] => ([
   {
     id: "space",
-    label: "Weltraum",
-    prompt: "Tycoon wie Platz 3, aber im Weltraum",
+    label: (de ? "Weltraum" : "Space"),
+    prompt: (de ? "Tycoon wie Platz 3, aber im Weltraum" : "A tycoon like the #3 trend, but in space"),
     src: art.themeSpace,
   },
   {
     id: "ocean",
-    label: "Unterwasser",
-    prompt: "Tycoon wie Platz 3, aber unter Wasser",
+    label: (de ? "Unterwasser" : "Underwater"),
+    prompt: (de ? "Tycoon wie Platz 3, aber unter Wasser" : "A tycoon like the #3 trend, but underwater"),
     src: art.themeOcean,
   },
   {
     id: "jungle",
-    label: "Dschungel",
-    prompt: "Tycoon wie Platz 3, aber im Dschungel",
+    label: (de ? "Dschungel" : "Jungle"),
+    prompt: (de ? "Tycoon wie Platz 3, aber im Dschungel" : "A tycoon like the #3 trend, but in the jungle"),
     src: art.themeJungle,
   },
-];
+]));
 
 /** Seconds per theme (build included) before the next one is built. */
 const DWELL = 8;
@@ -52,6 +54,9 @@ const dropDelay = (r: number, c: number, rows: number) =>
  * place, bottom row first. The renders are illustrations, labelled so.
  */
 export function ThemeShowcase() {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const THEMES = THEMESByLanguage[locale];
   const [active, setActive] = useState(0);
   /** The theme fully shown underneath; differs from `active` while building. */
   const [shown, setShown] = useState(0);
@@ -242,7 +247,7 @@ export function ThemeShowcase() {
               started && "press-in",
             )}
           >
-            Bauen
+            {de ? "Bauen" : "Build"}
           </span>
         </div>
       </div>

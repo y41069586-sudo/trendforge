@@ -1,5 +1,7 @@
 "use client";
 
+import { localized } from "@/lib/language";
+import { useLanguage } from "@/lib/use-language";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconCard, IconFlame, IconGamepad, IconHome, IconPencil, IconPlug } from "@/components/ui/icons";
@@ -8,21 +10,21 @@ import { cn } from "@/lib/utils";
 
 type Item = { href: string; label: string; short: string; icon: React.ReactNode; match: (p: string) => boolean };
 
-const START: Item = { href: "/dashboard", label: "Start", short: "Start", icon: <IconHome className="size-[18px]" />, match: (p) => p === "/dashboard" };
-const BUILD: Item[] = [
+const STARTByLanguage = localized((de): Item => ({ href: (de ? "/de/dashboard" : "/en/dashboard"), label: (de ? "Start" : "Home"), short: (de ? "Start" : "Home"), icon: <IconHome className="size-[18px]" />, match: (p) => p === (de ? "/de/dashboard" : "/en/dashboard") }));
+const BUILDByLanguage = localized((de): Item[] => ([
   {
-    href: "/dashboard/trends",
-    label: "Aus Trend bauen",
+    href: (de ? "/de/dashboard/trends" : "/en/dashboard/trends"),
+    label: (de ? "Aus Trend bauen" : "Build from a trend"),
     short: "Trend",
     icon: <IconFlame className="size-[18px]" />,
-    match: (p) => p.startsWith("/dashboard/trends") || p.startsWith("/dashboard/generate"),
+    match: (p) => p.startsWith((de ? "/de/dashboard/trends" : "/en/dashboard/trends")) || p.startsWith((de ? "/de/dashboard/generate" : "/en/dashboard/generate")),
   },
-  { href: "/dashboard/idea", label: "Eigene Idee", short: "Idee", icon: <IconPencil className="size-[18px]" />, match: (p) => p.startsWith("/dashboard/idea") },
-];
-const MORE: Item[] = [
-  { href: "/dashboard/games", label: "Meine Spiele", short: "Spiele", icon: <IconGamepad className="size-[18px]" />, match: (p) => p.startsWith("/dashboard/games") },
-  { href: "/dashboard/billing", label: "Abo", short: "Abo", icon: <IconCard className="size-[18px]" />, match: (p) => p.startsWith("/dashboard/billing") },
-];
+  { href: (de ? "/de/dashboard/idea" : "/en/dashboard/idea"), label: (de ? "Eigene Idee" : "Your own idea"), short: (de ? "Idee" : "Idea"), icon: <IconPencil className="size-[18px]" />, match: (p) => p.startsWith((de ? "/de/dashboard/idea" : "/en/dashboard/idea")) },
+]));
+const MOREByLanguage = localized((de): Item[] => ([
+  { href: (de ? "/de/dashboard/games" : "/en/dashboard/games"), label: (de ? "Meine Spiele" : "My games"), short: (de ? "Spiele" : "Games"), icon: <IconGamepad className="size-[18px]" />, match: (p) => p.startsWith((de ? "/de/dashboard/games" : "/en/dashboard/games")) },
+  { href: (de ? "/de/dashboard/billing" : "/en/dashboard/billing"), label: (de ? "Abo" : "Subscription"), short: (de ? "Abo" : "Plan"), icon: <IconCard className="size-[18px]" />, match: (p) => p.startsWith((de ? "/de/dashboard/billing" : "/en/dashboard/billing")) },
+]));
 
 /** Sidebar row. Active = lime game key (the "selected" state of the design system). */
 function NavLink({ item, active }: { item: Item; active: boolean }) {
@@ -53,21 +55,26 @@ export function Sidebar({
   /** Rendered on the right of the mobile top bar (user menu etc.). */
   mobileActions?: React.ReactNode;
 }) {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const START = STARTByLanguage[locale];
+  const BUILD = BUILDByLanguage[locale];
+  const MORE = MOREByLanguage[locale];
   const pathname = usePathname();
   const slots = gameLimit ?? activeGames;
   return (
     <>
       {/* Desktop */}
       <aside className="sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col border-r border-white/[0.07] bg-[#0c0e11] px-4 py-6 lg:flex">
-        <Logo href="/" className="px-2.5" />
+        <Logo href={de ? "/de" : "/en"} className="px-2.5" />
 
         <nav aria-label="Dashboard" className="mt-9 flex flex-col gap-1.5">
           <NavLink item={START} active={START.match(pathname)} />
-          <p className="mt-5 mb-1 px-3.5 text-[13px] text-subtle">Bauen</p>
+          <p className="mt-5 mb-1 px-3.5 text-[13px] text-subtle">{de ? "Bauen" : "Build"}</p>
           {BUILD.map((item) => (
             <NavLink key={item.href} item={item} active={item.match(pathname)} />
           ))}
-          <p className="mt-5 mb-1 px-3.5 text-[13px] text-subtle">Verwalten</p>
+          <p className="mt-5 mb-1 px-3.5 text-[13px] text-subtle">{de ? "Verwalten" : "Manage"}</p>
           {MORE.map((item) => (
             <NavLink key={item.href} item={item} active={item.match(pathname)} />
           ))}
@@ -75,11 +82,11 @@ export function Sidebar({
 
         <div className="mt-auto flex flex-col gap-3">
           {/* Plan: one brick slot per active game */}
-          <Link href="/dashboard/billing" className="tile-dark block p-4 transition-colors hover:border-white/20">
+          <Link href={de ? "/de/dashboard/billing" : "/en/dashboard/billing"} className="tile-dark block p-4 transition-colors hover:border-white/20">
             <div className="flex items-baseline justify-between">
               <span className="text-display text-[14px] font-extrabold text-fg">Plan {planName}</span>
               <span className="text-[13px] text-muted tabular-nums">
-                {activeGames} von {gameLimit ?? "∞"}
+                {activeGames} {de ? "von" : "of"} {gameLimit ?? "∞"}
               </span>
             </div>
             <div className="mt-3 flex gap-1.5" aria-hidden>
@@ -93,15 +100,15 @@ export function Sidebar({
                 />
               ))}
             </div>
-            <p className="mt-2.5 text-[12.5px] text-subtle">Spiele aktiv</p>
+            <p className="mt-2.5 text-[12.5px] text-subtle">{de ? "Spiele aktiv" : "games active"}</p>
           </Link>
           <div className="tile-dark flex items-center gap-3 p-4">
             <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white/[0.06] text-muted">
               <IconPlug />
             </span>
             <span className="min-w-0">
-              <span className="block text-[13.5px] font-medium text-fg">Roblox nicht verbunden</span>
-              <span className="block text-[12.5px] text-subtle">Kommt mit dem Start</span>
+              <span className="block text-[13.5px] font-medium text-fg">{de ? "Roblox nicht verbunden" : "Roblox disconnected"}</span>
+              <span className="block text-[12.5px] text-subtle">{de ? "Kommt mit dem Start" : "Available at launch"}</span>
             </span>
           </div>
         </div>
@@ -109,7 +116,7 @@ export function Sidebar({
 
       {/* Mobile: top bar + bottom tab bar */}
       <div className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-white/[0.07] bg-[#0c0e11] px-4 lg:hidden">
-        <Logo href="/" />
+        <Logo href={de ? "/de" : "/en"} />
         <span className="ml-auto flex items-center gap-2">{mobileActions}</span>
       </div>
       <nav aria-label="Dashboard" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-[#0c0e11] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">

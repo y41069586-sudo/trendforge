@@ -1,0 +1,72 @@
+{
+  "10776692342": {
+    "mechanic_tag": "Animal capture tycoon",
+    "core_loop": "Catch animals from a distance → place them in enclosures → earn passive income → buy better gear → train your range → unlock zones with rarer animals",
+    "monetization": "Typical passes boost income and range. Rare gear is another option."
+  },
+  "10775691788": {
+    "mechanic_tag": "Pet throwing tycoon",
+    "core_loop": "Time a throw → hatch a pet when it lands → earn cash from pets in enclosures → train strength → throw farther → unlock arenas",
+    "monetization": "The description mentions community codes and luck bonuses. Luck and cash passes are common."
+  },
+  "10772162465": {
+    "mechanic_tag": "Pet evolution tycoon",
+    "core_loop": "Collect food or steal it from other players → feed and evolve pets → earn cash → upgrade your base and treadmill → train speed",
+    "monetization": "Typical options include speed and income passes and evolution boosts."
+  },
+  "10777966915": {
+    "mechanic_tag": "Heist tycoon with offline earnings",
+    "core_loop": "Take eggs from guards → race back to base → hatch pets → earn cash every second, even offline → buy speed → unlock zones → rebirth",
+    "monetization": "Speed and luck passes and rare eggs are common."
+  },
+  "10774649708": {
+    "mechanic_tag": "Egg growth tycoon",
+    "core_loop": "Chop trees → carry fruit home while avoiding theft → feed the egg → train strength → unlock zones",
+    "monetization": "The description mentions an event shop and limited mounts. Cosmetics and boosts are common."
+  },
+  "10774538332": {
+    "mechanic_tag": "Cleanup incremental",
+    "core_loop": "Clean trash and dirt from a pool → earn coins → upgrade tools → unlock larger pools and maps → find hidden items",
+    "monetization": "Tool and coin multiplier passes are common."
+  },
+  "10776973448": {
+    "mechanic_tag": "Destruction incremental with bosses",
+    "core_loop": "Destroy pixels for coins → upgrade gear and abilities → defeat bosses as a team → reach the next world",
+    "monetization": "Ability passes and coin boosts are common."
+  },
+  "10774945867": {
+    "mechanic_tag": "Room filling incremental",
+    "core_loop": "Spread water → fill a room → collect rewards → upgrade from a cup to a water sprayer → unlock rooms",
+    "monetization": "The description mentions gems from codes. Gem packs and tool passes are common."
+  },
+  "10777472158": {
+    "mechanic_tag": "Terraforming incremental",
+    "core_loop": "Spread soil → water the land → grow greenery → earn money → upgrade tools, vehicles and helper robots → cover more ground per minute",
+    "monetization": "Passes for helper robots and vehicles are common."
+  },
+  "10776505075": {
+    "mechanic_tag": "Facility upgrade tycoon",
+    "core_loop": "Install and wire parts → earn money while the system runs → manage heat and power → expand from a garage to a warehouse → climb the leaderboard",
+    "monetization": "Component packs and cash multipliers are common."
+  },
+  "10776816185": {
+    "mechanic_tag": "Co-op road trip with loot",
+    "core_loop": "Drive as a team → refuel and upgrade → loot locations → sell loot → improve gear → fend off enemies → reach the destination",
+    "monetization": "Classes, equipment and vehicle skins are common."
+  },
+  "10779609311": {
+    "mechanic_tag": "Engine tuning simulator",
+    "core_loop": "Assemble an engine → test performance → swap and tune parts → improve your score → unlock new engines",
+    "monetization": "Premium parts and engines are common."
+  },
+  "10776720353": {
+    "mechanic_tag": "Co-op horror obby",
+    "core_loop": "Cross narrow paths → evade or distract monsters → earn coins → upgrade tools and equipment → reach the next section",
+    "monetization": "Distraction items and revives are common."
+  },
+  "10768372261": {
+    "mechanic_tag": "Roleplay job simulator",
+    "core_loop": "Take assignments → make decisions → pursue and arrest suspects → rank up → unlock vehicles and equipment",
+    "monetization": "The description mentions free private servers. Vehicle and equipment passes are common."
+  }
+}

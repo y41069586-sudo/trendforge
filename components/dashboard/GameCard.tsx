@@ -1,23 +1,25 @@
+import { localized } from "@/lib/language";
+import { getLanguage } from "@/lib/server-language";
 import Image from "next/image";
 import { BlockScene } from "@/components/pipeline/BlockScene";
 import { AreaChart } from "@/components/ui/AreaChart";
 import { ButtonLink } from "@/components/ui/Button";
 import { IconClock, IconRefresh } from "@/components/ui/icons";
 import type { UserGameOverview, UserGameStatus } from "@/lib/types";
-import { cn, formatDate, formatNumber, formatPercent } from "@/lib/utils";
-import { gameArt, VERDICT } from "./verdict";
+import { cn, formatDate as formatDateByLanguage, formatNumber as formatNumberByLanguage, formatPercent as formatPercentByLanguage } from "@/lib/utils";
+import { gameArt, VERDICT as VERDICTByLanguage } from "./verdict";
 
-const STATUS: Record<UserGameStatus, { label: string; dot: string }> = {
+const STATUSByLanguage = localized((de): Record<UserGameStatus, { label: string; dot: string }> => ({
   live: { label: "Live", dot: "bg-accent" },
-  paused: { label: "Pausiert", dot: "bg-warn" },
-  draft: { label: "Entwurf", dot: "bg-subtle" },
-};
+  paused: { label: (de ? "Pausiert" : "Paused"), dot: "bg-warn" },
+  draft: { label: (de ? "Entwurf" : "Draft"), dot: "bg-subtle" },
+}));
 
-const NEXT: Record<"update" | "keep" | "kill", string> = {
-  update: "Nächster Schritt",
-  keep: "Diese Woche",
-  kill: "Nächster Schritt",
-};
+const NEXTByLanguage = localized((de): Record<"update" | "keep" | "kill", string> => ({
+  update: (de ? "Nächster Schritt" : "Next step"),
+  keep: (de ? "Diese Woche" : "This week"),
+  kill: (de ? "Nächster Schritt" : "Next step"),
+}));
 
 function Figure({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
@@ -29,7 +31,15 @@ function Figure({ label, value, className }: { label: string; value: string; cla
 }
 
 /** One game: numbers and 14-day chart on the left, this Monday's verdict on the right. */
-export function GameCard({ item }: { item: UserGameOverview }) {
+export async function GameCard({ item }: { item: UserGameOverview }) {
+  const locale = await getLanguage();
+  const de = locale === "de";
+  const STATUS = STATUSByLanguage[locale];
+  const NEXT = NEXTByLanguage[locale];
+  const VERDICT = VERDICTByLanguage[locale];
+  const formatNumber = formatNumberByLanguage[locale];
+  const formatDate = formatDateByLanguage[locale];
+  const formatPercent = formatPercentByLanguage[locale];
   const values = item.snapshots.map((s) => s.playing);
   const last = values[values.length - 1];
   const weekAgo = values[Math.max(0, values.length - 8)];
@@ -56,14 +66,14 @@ export function GameCard({ item }: { item: UserGameOverview }) {
               </span>
             </div>
             <p className="mt-0.5 truncate text-[14px] text-muted">{item.mechanic_tag}</p>
-            {item.game.published_at && <p className="mt-0.5 text-[13px] text-subtle">Veröffentlicht am {formatDate(item.game.published_at)}</p>}
+            {item.game.published_at && <p className="mt-0.5 text-[13px] text-subtle">{de ? "Veröffentlicht am" : "Published on"} {formatDate(item.game.published_at)}</p>}
           </div>
         </header>
 
         <dl className="grid grid-cols-3 gap-4">
-          <Figure label="Spielen gerade" value={formatNumber(last)} />
-          <Figure label="Seit 7 Tagen" value={formatPercent(change7)} className={change7 >= 0 ? "text-accent" : "text-fg-2"} />
-          <Figure label="Besuche" value={formatNumber(visits)} />
+          <Figure label={de ? "Spielen gerade" : "Playing now"} value={formatNumber(last)} />
+          <Figure label={de ? "Seit 7 Tagen" : "Last 7 days"} value={formatPercent(change7)} className={change7 >= 0 ? "text-accent" : "text-fg-2"} />
+          <Figure label={de ? "Besuche" : "Visits"} value={formatNumber(visits)} />
         </dl>
 
         <div className="-mx-1">
@@ -72,17 +82,17 @@ export function GameCard({ item }: { item: UserGameOverview }) {
             labels={item.snapshots.map((s) => formatDate(s.taken_at))}
             height={150}
             tone={v?.tone ?? "muted"}
-            title={`Spieler in ${item.generation.theme}, letzte 14 Tage`}
+            title={(de ? `Spieler in ${item.generation.theme}, letzte 14 Tage` : `Players in ${item.generation.theme}, last 14 days`)}
           />
         </div>
       </div>
 
       {rec && v && (
-        <section aria-label="Ansage für diese Woche" className="flex flex-col gap-5 border-t border-white/[0.07] bg-black/25 p-5 sm:p-7 lg:border-t-0 lg:border-l">
+        <section aria-label={de ? "Ansage für diese Woche" : "This week’s recommendation"} className="flex flex-col gap-5 border-t border-white/[0.07] bg-black/25 p-5 sm:p-7 lg:border-t-0 lg:border-l">
           <div>
             <p className="flex items-center gap-1.5 text-[13px] text-muted">
               <IconClock className="size-3.5" />
-              Ansage vom Montag, {formatDate(rec.week_start)}
+              {de ? "Ansage vom Montag," : "Monday’s recommendation,"} {formatDate(rec.week_start)}
             </p>
             <p className={cn("text-display mt-2 text-[2.6rem] leading-none font-black", v.toy)}>{v.label}</p>
           </div>
@@ -100,16 +110,16 @@ export function GameCard({ item }: { item: UserGameOverview }) {
           </div>
           {rec.action === "update" && (
             <div className="mt-auto pt-1">
-              <ButtonLink href="/dashboard/idea">
+              <ButtonLink href={de ? "/de/dashboard/idea" : "/en/dashboard/idea"}>
                 <IconRefresh className="size-4" />
-                Update bauen
+                {de ? "Update bauen" : "Build update"}
               </ButtonLink>
             </div>
           )}
           {rec.action === "kill" && (
             <div className="mt-auto pt-1">
-              <ButtonLink href="/dashboard/trends" variant="secondary">
-                Neuen Trend wählen
+              <ButtonLink href={de ? "/de/dashboard/trends" : "/en/dashboard/trends"} variant="secondary">
+                {de ? "Neuen Trend wählen" : "Choose a new trend"}
               </ButtonLink>
             </div>
           )}

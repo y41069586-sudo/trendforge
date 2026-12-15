@@ -1,10 +1,13 @@
 "use client";
 
+import { useLanguage } from "@/lib/use-language";
 import { AnimatePresence, m } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 export function UserMenu({ name, plan }: { name: string; plan: string }) {
+  const locale = useLanguage();
+  const de = locale === "de";
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -46,11 +49,11 @@ export function UserMenu({ name, plan }: { name: string; plan: string }) {
               <p className="text-[13px] text-muted">Plan {plan}</p>
             </div>
             <div className="my-1 h-px bg-white/[0.07]" />
-            <Link role="menuitem" href="/dashboard/billing" className="block rounded-[10px] px-3 py-2 text-fg-2 hover:bg-white/[0.06] hover:text-fg" onClick={() => setOpen(false)}>
-              Abo verwalten
+            <Link role="menuitem" href={de ? "/de/dashboard/billing" : "/en/dashboard/billing"} className="block rounded-[10px] px-3 py-2 text-fg-2 hover:bg-white/[0.06] hover:text-fg" onClick={() => setOpen(false)}>
+              {de ? "Abo verwalten" : "Manage subscription"}
             </Link>
-            <Link role="menuitem" href="/" className="block rounded-[10px] px-3 py-2 text-fg-2 hover:bg-white/[0.06] hover:text-fg">
-              Abmelden
+            <Link role="menuitem" href={de ? "/de" : "/en"} className="block rounded-[10px] px-3 py-2 text-fg-2 hover:bg-white/[0.06] hover:text-fg">
+              {de ? "Abmelden" : "Log out"}
             </Link>
           </m.div>
         )}

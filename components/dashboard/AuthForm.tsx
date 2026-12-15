@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/use-language";
 import { m } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,6 +21,8 @@ function GoogleIcon() {
 
 /** Login/Signup UI. Phase 3 wires this to Supabase Auth. */
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+  const locale = useLanguage();
+  const de = locale === "de";
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,13 +34,13 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (isSignup && !adult) {
-      setError("Risebrick ist nur für Entwickler ab 18 Jahren.");
+      setError((de ? "Risebrick ist nur für Entwickler ab 18 Jahren." : "Risebrick is for developers aged 18 and up."));
       return;
     }
     setError(null);
     setLoading(true);
     await mockSignIn();
-    router.push("/dashboard");
+    router.push((de ? "/de/dashboard" : "/en/dashboard"));
   }
 
   return (
@@ -50,42 +53,42 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       <h1 className="text-display text-[1.9rem] leading-tight font-black text-fg">
         {isSignup ? (
           <>
-            Konto <span className="text-accent">erstellen</span>
+            {de ? "Konto" : "Create"} <span className="text-accent">{de ? "erstellen" : "account"}</span>
           </>
         ) : (
           <>
-            Willkommen <span className="text-accent">zurück</span>
+            {de ? "Willkommen" : "Welcome"} <span className="text-accent">{de ? "zurück" : "back"}</span>
           </>
         )}
       </h1>
-      <p className="mt-1.5 text-[15px] text-muted">{isSignup ? "Dein erstes Spiel ist einen Satz entfernt." : "Melde dich bei Risebrick an."}</p>
+      <p className="mt-1.5 text-[15px] text-muted">{isSignup ? (de ? "Dein erstes Spiel ist einen Satz entfernt." : "Your first game is one sentence away.") : (de ? "Melde dich bei Risebrick an." : "Log in to Risebrick.")}</p>
 
-      <Button variant="secondary" size="lg" className="mt-7 w-full" type="button" onClick={() => router.push("/dashboard")}>
+      <Button variant="secondary" size="lg" className="mt-7 w-full" type="button" onClick={() => router.push((de ? "/de/dashboard" : "/en/dashboard"))}>
         <GoogleIcon />
-        Mit Google fortfahren
+        {de ? "Mit Google fortfahren" : "Continue with Google"}
       </Button>
 
       <div className="my-6 flex items-center gap-3 text-xs text-subtle">
         <span className="h-px flex-1 bg-line" />
-        oder
+        {de ? "oder" : "or"}
         <span className="h-px flex-1 bg-line" />
       </div>
 
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="email" className="text-[14px] font-medium text-fg-2">
-            E-Mail
+            {de ? "E-Mail" : "Email"}
           </label>
-          <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} placeholder="du@studio.dev" />
+          <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} placeholder={de ? "du@studio.dev" : "you@studio.dev"} />
         </div>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
             <label htmlFor="password" className="text-[14px] font-medium text-fg-2">
-              Passwort
+              {de ? "Passwort" : "Password"}
             </label>
             {!isSignup && (
               <a href="#" className="text-xs text-subtle hover:text-muted">
-                Vergessen?
+                {de ? "Vergessen?" : "Forgot password?"}
               </a>
             )}
           </div>
@@ -98,23 +101,23 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={input}
-            placeholder="Mindestens 8 Zeichen"
+            placeholder={de ? "Mindestens 8 Zeichen" : "At least 8 characters"}
           />
         </div>
         {isSignup && <AgeCheckbox id="signup-age" checked={adult} onChange={setAdult} />}
         {error && <p className="text-sm text-danger">{error}</p>}
         <Button type="submit" size="lg" className="mt-1" disabled={loading}>
-          {loading ? "Einen Moment …" : isSignup ? "Konto erstellen" : "Anmelden"}
+          {loading ? (de ? "Einen Moment …" : "Just a moment …") : isSignup ? (de ? "Konto erstellen" : "Create account") : (de ? "Anmelden" : "Log in")}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted">
-        {isSignup ? "Schon ein Konto? " : "Noch kein Konto? "}
-        <Link href={isSignup ? "/login" : "/signup"} className="font-semibold text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent">
-          {isSignup ? "Anmelden" : "Registrieren"}
+        {isSignup ? (de ? "Schon ein Konto?" : "Already have an account?") : (de ? "Noch kein Konto?" : "Don’t have an account yet?")}
+        <Link href={isSignup ? (de ? "/de/login" : "/en/login") : (de ? "/de/signup" : "/en/signup")} className="font-semibold text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent">
+          {isSignup ? (de ? "Anmelden" : "Log in") : (de ? "Registrieren" : "Sign up")}
         </Link>
       </p>
-      <p className="mt-4 text-center text-[12.5px] text-subtle">Demo: Anmelden speichert noch nichts.</p>
+      <p className="mt-4 text-center text-[12.5px] text-subtle">{de ? "Demo: Anmelden speichert noch nichts." : "Demo. Login details are not saved."}</p>
     </m.div>
   );
 }

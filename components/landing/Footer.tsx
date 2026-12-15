@@ -1,41 +1,46 @@
+import { localized } from "@/lib/language";
+import { getLanguage } from "@/lib/server-language";
 import { Logo } from "@/components/ui/Logo";
 
-const COLS = [
+const COLSByLanguage = localized((de) => ([
   {
-    t: "Produkt",
+    t: (de ? "Produkt" : "Product"),
     links: [
-      ["So funktioniert's", "#so-gehts"],
+      [(de ? "So funktioniert's" : "How it works"), "#so-gehts"],
       ["Themes", "#themes"],
-      ["Preise", "#preise"],
-      ["Dashboard", "/dashboard"],
+      [(de ? "Preise" : "Pricing"), "#preise"],
+      ["Dashboard", (de ? "/de/dashboard" : "/en/dashboard")],
     ],
   },
   {
-    t: "Hilfe",
+    t: (de ? "Hilfe" : "Help"),
     links: [
       ["FAQ", "#faq"],
-      ["Warteliste", "#warteliste"],
+      [(de ? "Warteliste" : "Waitlist"), "#warteliste"],
     ],
   },
   {
-    t: "Rechtliches",
+    t: (de ? "Rechtliches" : "Legal"),
     // AGB follow with Stripe (Phase 8), when there is something to buy.
     links: [
-      ["Impressum", "/impressum"],
-      ["Datenschutz", "/datenschutz"],
+      [(de ? "Impressum" : "Legal notice"), (de ? "/de/impressum" : "/en/impressum")],
+      [(de ? "Datenschutz" : "Privacy policy"), (de ? "/de/datenschutz" : "/en/datenschutz")],
     ],
   },
-];
+]));
 
 /** `home` = "/" on pages other than the landing, so the section anchors still work. */
-export function Footer({ home = "" }: { home?: string }) {
+export async function Footer({ home = "" }: { home?: string }) {
+  const locale = await getLanguage();
+  const de = locale === "de";
+  const COLS = COLSByLanguage[locale];
   return (
     <footer className="relative overflow-hidden border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col gap-12 px-5 pt-16 pb-10 sm:px-8 md:flex-row md:justify-between">
         <div className="flex max-w-xs flex-col gap-4">
           <Logo />
           <p className="text-sm leading-relaxed text-muted">
-            Vom Trend zum Spiel in Minuten. Für Roblox-Entwickler ab 18.
+            {de ? "Vom Trend zum Spiel in Minuten. Für Roblox-Entwickler ab 18." : "From trend to game in minutes. For Roblox developers aged 18 and up."}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-10 text-sm sm:grid-cols-3 sm:gap-16">
@@ -66,9 +71,7 @@ export function Footer({ home = "" }: { home?: string }) {
 
       <div className="relative border-t border-line bg-bg">
         <p className="mx-auto max-w-6xl px-5 py-6 text-[13px] leading-relaxed text-subtle sm:px-8">
-          © 2026 Risebrick. Risebrick ist ein unabhängiges Werkzeug und steht
-          in keiner Verbindung zur Roblox Corporation. Roblox ist eine Marke der
-          Roblox Corporation.
+          {de ? "© 2026 Risebrick. Risebrick ist ein unabhängiges Werkzeug und steht in keiner Verbindung zur Roblox Corporation. Roblox ist eine Marke der Roblox Corporation." : "© 2026 Risebrick. Risebrick is an independent tool and is not affiliated with Roblox Corporation. Roblox is a trademark of Roblox Corporation."}
         </p>
       </div>
     </footer>

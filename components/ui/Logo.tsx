@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/lib/use-language";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -31,9 +34,11 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ href = "/", className }: { href?: string; className?: string }) {
+export function Logo({ href: target, className }: { href?: string; className?: string }) {
+  const locale = useLanguage();
+  const de = locale === "de";
   return (
-    <Link href={href} className={cn("group inline-flex items-center gap-2.5", className)} aria-label="Risebrick Startseite">
+    <Link href={target ?? (de ? "/de" : "/en")} className={cn("group inline-flex items-center gap-2.5", className)} aria-label={de ? "Risebrick Startseite" : "Risebrick home"}>
       <LogoMark className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-0.5" />
       <span className="text-display text-[18px] font-black tracking-[-0.04em] text-fg">risebrick</span>
     </Link>

@@ -1,3 +1,4 @@
+import { localized } from "@/lib/language";
 /**
  * MOCK DATA – Phase 1. Prices from CLAUDE.md (all monthly; yearly = fixed round price, at least 16 % off);
  * Stripe price IDs follow in Phase 8.
@@ -5,9 +6,9 @@
  */
 import type { PlanDefinition } from "@/lib/types";
 
-const CORE = ["Trend-Scanner mit Mechanik-Analyse", "Spiel-Generierung mit eigenem Theme", "Veröffentlichen per Roblox OAuth", "Wöchentliche Empfehlung per E-Mail"];
+const CORE = localized((de) => ([(de ? "Trend-Scanner mit Mechanik-Analyse" : "Trend scanner with mechanic analysis"), (de ? "Spiel-Generierung mit eigenem Theme" : "Game generation with your own theme"), (de ? "Veröffentlichen per Roblox OAuth" : "Publish via Roblox OAuth"), (de ? "Wöchentliche Empfehlung per E-Mail" : "Weekly email recommendation")]));
 
-export const plans: PlanDefinition[] = [
+export const plans = localized((de): PlanDefinition[] => ([
   {
     id: "solo",
     name: "Solo",
@@ -15,8 +16,8 @@ export const plans: PlanDefinition[] = [
     price_yearly_eur: 492,
     interval: "month",
     active_games: 1,
-    tagline: "Für Solo-Devs, die einen Trend sauber ausspielen.",
-    features: ["1 aktives Spiel", ...CORE],
+    tagline: (de ? "Für Solo-Devs, die einen Trend sauber ausspielen." : "For solo developers focusing on a single trend."),
+    features: [(de ? "1 aktives Spiel" : "1 active game"), ...CORE[de ? "de" : "en"]],
     highlighted: false,
     badge: null,
   },
@@ -27,10 +28,10 @@ export const plans: PlanDefinition[] = [
     price_yearly_eur: 996,
     interval: "month",
     active_games: null,
-    tagline: "Vorverkauf: früh dabei sein, bevor es offiziell losgeht.",
-    features: ["Früher Zugang zum Start", ...CORE],
+    tagline: (de ? "Vorverkauf: früh dabei sein, bevor es offiziell losgeht." : "Get early access before the official launch."),
+    features: [(de ? "Früher Zugang zum Start" : "Early access at launch"), ...CORE[de ? "de" : "en"]],
     highlighted: true,
-    badge: "Empfehlung",
+    badge: (de ? "Empfehlung" : "Recommended"),
   },
   {
     id: "studio",
@@ -39,12 +40,12 @@ export const plans: PlanDefinition[] = [
     price_yearly_eur: 1500,
     interval: "month",
     active_games: 5,
-    tagline: "Für Teams, die mehrere Trends parallel testen.",
-    features: ["5 aktive Spiele", ...CORE],
+    tagline: (de ? "Für Teams, die mehrere Trends parallel testen." : "For teams testing several trends at once."),
+    features: [(de ? "5 aktive Spiele" : "5 active games"), ...CORE[de ? "de" : "en"]],
     highlighted: false,
     badge: null,
   },
-];
+]));
 
 const cents = (n: number) => Math.round(n * 100) / 100;
 
@@ -66,7 +67,7 @@ export const yearlySaving = (p: PlanDefinition) =>
  * rounded down, so "−16 %" is true for every plan (UWG: no inflated claims).
  */
 export const YEARLY_DISCOUNT_PERCENT = Math.floor(
-  Math.min(...plans.map((p) => (1 - p.price_yearly_eur / (p.price_eur * 12)) * 100)),
+  Math.min(...plans.en.map((p) => (1 - p.price_yearly_eur / (p.price_eur * 12)) * 100)),
 );
 
-export const getPlan = (id: string) => plans.find((p) => p.id === id) ?? null;
+export const getPlan = (id: string) => plans.en.find((p) => p.id === id) ?? null;

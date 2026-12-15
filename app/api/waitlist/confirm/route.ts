@@ -13,13 +13,14 @@ const go = (path: string) => new Response(null, { status: 303, headers: { Locati
 /** Click from the double opt-in mail: add the contact, tell the owner, then show the result page. */
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  const prefix = url.searchParams.get("lang") === "de" ? "/de" : "/en";
   const data = readConfirmToken(url.searchParams.get("t") ?? "");
-  if (!data) return go("/warteliste/abgelaufen?grund=link");
+  if (!data) return go(prefix + "/warteliste/abgelaufen?grund=link");
   try {
     await addToWaitlist(data.email);
   } catch (err) {
     console.error("[waitlist] confirm failed", err);
-    return go("/warteliste/abgelaufen?grund=fehler");
+    return go(prefix + "/warteliste/abgelaufen?grund=fehler");
   }
 
   // Owner heads-up (WAITLIST_NOTIFY_TO). Never blocks the signup; the key stops
@@ -34,5 +35,5 @@ export async function GET(request: Request) {
       console.error("[waitlist] owner notice failed", err);
     }
   }
-  return go("/warteliste/bestaetigt?ok=1");
+  return go(prefix + "/warteliste/bestaetigt?ok=1");
 }

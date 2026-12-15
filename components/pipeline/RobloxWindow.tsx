@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/use-language";
 import { useEffect, useRef } from "react";
 import { BlockScene, type BlockSceneTheme } from "./BlockScene";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,8 @@ export function RobloxWindow({
   children?: React.ReactNode;
   className?: string;
 }) {
+  const locale = useLanguage();
+  const de = locale === "de";
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -40,7 +43,7 @@ export function RobloxWindow({
           <span className="size-[7px] rotate-[14deg] rounded-[1px] bg-[#0b0e12]" />
         </span>
         <span className="truncate text-[12.5px] font-medium text-fg/90">{title}</span>
-        {!clipSrc && <span className="rounded-[5px] border border-warn/30 bg-warn/10 px-1.5 py-px text-[12px] font-medium text-warn">Platzhalter</span>}
+        {!clipSrc && <span className="rounded-[5px] border border-warn/30 bg-warn/10 px-1.5 py-px text-[12px] font-medium text-warn">{de ? "Platzhalter" : "Placeholder"}</span>}
         <span className="ml-auto flex items-center gap-3.5 text-subtle" aria-hidden>
           <span className="h-px w-2.5 bg-current" />
           <span className="size-2.5 rounded-[2px] border border-current" />
@@ -73,13 +76,15 @@ export function RobloxWindow({
 /** Neutral, clearly labelled stand-in for a real gameplay recording. */
 export function ClipPlaceholder({
   compact = false,
-  label = "Gameplay-Clip folgt",
+  label,
   theme = "space",
 }: {
   compact?: boolean;
   label?: string;
   theme?: BlockSceneTheme;
 }) {
+  const locale = useLanguage();
+  const de = locale === "de";
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#05070c]">
       {/* Block illustration, never presented as gameplay */}
@@ -96,8 +101,8 @@ export function ClipPlaceholder({
             </svg>
           </span>
           <span className="flex flex-col leading-tight">
-            <span className={cn("font-medium text-fg", compact ? "text-[12px]" : "text-[13px]")}>{label}</span>
-            {!compact && <span className="text-[12px] text-muted">Platzhalter bis zur echten Studio-Aufnahme</span>}
+            <span className={cn("font-medium text-fg", compact ? "text-[12px]" : "text-[13px]")}>{label ?? (de ? "Gameplay-Clip folgt" : "Gameplay coming soon")}</span>
+            {!compact && <span className="text-[12px] text-muted">{de ? "Platzhalter bis zur echten Studio-Aufnahme" : "Placeholder until a real Studio recording is available"}</span>}
           </span>
         </div>
       </div>

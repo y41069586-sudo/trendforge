@@ -1,23 +1,30 @@
+import { localized } from "@/lib/language";
+import { getLanguage } from "@/lib/server-language";
 import Image from "next/image";
 import { IconCheck, IconTrend } from "@/components/ui/icons";
 import { InView } from "@/components/ui/InView";
 import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
-import { formatNumber } from "@/lib/utils";
-import { latest, trendingRisers } from "@/lib/data/trends";
+import { formatNumber as formatNumberByLanguage } from "@/lib/utils";
+import { latest, trendingRisers as trendingRisersByLanguage } from "@/lib/data/trends";
 import { SectionHeading } from "./SectionHeading";
 import { ThemeShowcase } from "./ThemeShowcase";
 
-const PIPELINE = [
-  "Trend analysiert",
-  "Skripte generiert",
-  "In Roblox veröffentlicht",
-];
+const PIPELINEByLanguage = localized((de) => ([
+  (de ? "Trend analysiert" : "Trend analyzed"),
+  (de ? "Skripte generiert" : "Scripts generated"),
+  (de ? "In Roblox veröffentlicht" : "Published to Roblox"),
+]));
 
 /**
  * "So funktioniert's": three image-led step cards, then one sentence turned
  * into a themed game (illustrations). Shared glass card everywhere.
  */
-export function HowItWorks() {
+export async function HowItWorks() {
+  const locale = await getLanguage();
+  const de = locale === "de";
+  const PIPELINE = PIPELINEByLanguage[locale];
+  const trendingRisers = trendingRisersByLanguage[locale];
+  const formatNumber = formatNumberByLanguage[locale];
   const fan = trendingRisers
     .filter((r) => r.game.thumbnail_urls[0])
     .slice(0, 3);
@@ -30,11 +37,11 @@ export function HowItWorks() {
           <SectionHeading
             title={
               <>
-                Vom Trend zum eigenen Spiel in{" "}
-                <span className="text-accent">3 Schritten</span>
+                {de ? "Vom Trend zum eigenen Spiel in" : "From trend to your own game in"}{" "}
+                <span className="text-accent">{de ? "3 Schritten" : "3 steps"}</span>
               </>
             }
-            sub="Du suchst keine Ideen mehr. Risebrick zeigt dir, was gerade abgeht, baut dein Spiel und sagt dir jede Woche, wie es weitergeht."
+            sub={de ? "Du suchst keine Ideen mehr. Risebrick zeigt dir, was gerade abgeht, baut dein Spiel und sagt dir jede Woche, wie es weitergeht." : "Skip the brainstorming. Risebrick shows you what’s trending, builds your game and recommends what to do next every week."}
           />
           <RevealGroup
             as="ol"
@@ -77,14 +84,14 @@ export function HowItWorks() {
                       className="iv-pop pill-glass absolute bottom-4 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-semibold whitespace-nowrap text-accent"
                     >
                       <IconTrend className="size-3.5" />
-                      {formatNumber(latest(center).playing)} spielen gerade
+                      {formatNumber(latest(center).playing)} {de ? "spielen gerade" : "playing now"}
                     </span>
                   )}
                 </InView>
                 <StepText
                   n={1}
-                  title="Trend erkennen"
-                  text="Risebrick scannt die Roblox-Charts und zeigt dir, welche Spielidee gerade steigt."
+                  title={de ? "Trend erkennen" : "Spot a trend"}
+                  text={de ? "Risebrick scannt die Roblox-Charts und zeigt dir, welche Spielidee gerade steigt." : "Risebrick scans the Roblox charts to find game ideas that are taking off."}
                 />
               </div>
             </RevealItem>
@@ -96,14 +103,14 @@ export function HowItWorks() {
                   <div className="tile-dark flex items-center gap-2 py-1.5 pr-1.5 pl-4">
                     <span className="min-w-0 flex-1 truncate text-[13px] text-fg">
                       <span className="iv-type inline-block">
-                        Tycoon wie Platz 3, aber im Weltraum
+                        {de ? "Tycoon wie Platz 3, aber im Weltraum" : "A tycoon like the #3 trend, but in space"}
                       </span>
                     </span>
                     <span
                       style={{ "--d": "1.25s" } as React.CSSProperties}
                       className="iv-press btn-mini shrink-0 px-3 py-1 text-[12.5px]"
                     >
-                      Bauen
+                      {de ? "Bauen" : "Build"}
                     </span>
                   </div>
                   <ul className="flex flex-col gap-2 pl-1">
@@ -132,8 +139,8 @@ export function HowItWorks() {
                 </InView>
                 <StepText
                   n={2}
-                  title="Spiel generieren"
-                  text="Ein Satz reicht: Risebrick baut die Mechanik mit deinem Theme und veröffentlicht sie in dein Universe."
+                  title={de ? "Spiel generieren" : "Generate a game"}
+                  text={de ? "Ein Satz reicht: Risebrick baut die Mechanik mit deinem Theme und veröffentlicht sie in dein Universe." : "One sentence is enough. Risebrick builds the mechanic around your theme and publishes the game to your universe."}
                 />
               </div>
             </RevealItem>
@@ -147,26 +154,26 @@ export function HowItWorks() {
                     style={{ "--d": "0.1s" } as React.CSSProperties}
                     className="iv-rise tile-dark text-display px-5 py-1.5 text-[14px] font-bold text-muted"
                   >
-                    Einstellen
+                    {de ? "Einstellen" : "Retire"}
                   </span>
                   <span
                     style={{ "--d": "0.3s" } as React.CSSProperties}
                     className="iv-rise tile-dark text-display px-5 py-1.5 text-[14px] font-bold text-muted"
                   >
-                    Behalten
+                    {de ? "Behalten" : "Keep"}
                   </span>
                   <span
                     style={{ "--d": "0.85s" } as React.CSSProperties}
                     className="iv-pop btn-mini inline-flex items-center gap-2 px-6 py-2 text-[15px] shadow-[inset_0_1.5px_0_rgb(255_255_255/0.55),0_4px_0_#3f8a12,0_14px_32px_-8px_rgb(166_255_77/0.7)]"
                   >
                     <IconCheck className="size-3.5" />
-                    Updaten
+                    {de ? "Updaten" : "Update"}
                   </span>
                 </InView>
                 <StepText
                   n={3}
-                  title="Wöchentlich optimieren"
-                  text="Jeden Montag sagt dir Risebrick, ob du dein Spiel updaten, behalten oder einstellen solltest."
+                  title={de ? "Wöchentlich optimieren" : "Improve every week"}
+                  text={de ? "Jeden Montag sagt dir Risebrick, ob du dein Spiel updaten, behalten oder einstellen solltest." : "Every Monday, Risebrick recommends whether to update, keep or retire your game."}
                 />
               </div>
             </RevealItem>
@@ -179,10 +186,10 @@ export function HowItWorks() {
           <SectionHeading
             title={
               <>
-                Ein Satz. <span className="text-accent">Dein Theme.</span>
+                {de ? "Ein Satz." : "One sentence."} <span className="text-accent">{de ? "Dein Theme." : "Your theme."}</span>
               </>
             }
-            sub="Du sagst, wie dein Spiel aussehen soll. Die Mechanik aus dem Trend bleibt, die Welt wird deine."
+            sub={de ? "Du sagst, wie dein Spiel aussehen soll. Die Mechanik aus dem Trend bleibt, die Welt wird deine." : "Describe how you want your game to look. Keep the trending mechanic and make the world your own."}
           />
           {/* No Reveal fade here: the world builds itself from blocks on
               entry, and a fade on top would hide the start of the build. */}

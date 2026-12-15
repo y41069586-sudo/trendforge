@@ -1,18 +1,25 @@
+import { localized } from "@/lib/language";
+import { getLanguage } from "@/lib/server-language";
 import Image from "next/image";
 import { IconCheck, IconFlame, IconSparkle, IconUsers } from "@/components/ui/icons";
 import { InView } from "@/components/ui/InView";
 import { Reveal } from "@/components/ui/Reveal";
-import { latest, trendRisers } from "@/lib/data/trends";
-import { formatNumber } from "@/lib/utils";
+import { latest, trendRisers as trendRisersByLanguage } from "@/lib/data/trends";
+import { formatNumber as formatNumberByLanguage } from "@/lib/utils";
 import { SectionHeading } from "./SectionHeading";
 
-const GENRES = ["Horror", "Tycoon", "Obby", "Flugzeuge"];
+const GENRESByLanguage = localized((de) => (["Horror", "Tycoon", "Obby", (de ? "Flugzeuge" : "Planes")]));
 
 /**
  * Two ways in, side by side: rebuild a rising chart game's mechanic, or
  * start from your own sentence. One panel, one sentence per side.
  */
-export function GameModesSection() {
+export async function GameModesSection() {
+  const locale = await getLanguage();
+  const de = locale === "de";
+  const GENRES = GENRESByLanguage[locale];
+  const trendRisers = trendRisersByLanguage[locale];
+  const formatNumber = formatNumberByLanguage[locale];
   const top = trendRisers.find((r) => r.mechanic && r.game.icon_url);
 
   return (
@@ -21,19 +28,19 @@ export function GameModesSection() {
         <SectionHeading
           title={
             <>
-              Aus einem Trend bauen oder{" "}
-              <span className="text-accent">eigene Idee</span>
+              {de ? "Aus einem Trend bauen oder" : "Build from a trend or"}{" "}
+              <span className="text-accent">{de ? "eigene Idee" : "your own idea"}</span>
             </>
           }
-          sub="Du entscheidest, wie du startest. Den Rest baut Risebrick."
+          sub={de ? "Du entscheidest, wie du startest. Den Rest baut Risebrick." : "You choose how to start. Risebrick builds the rest."}
         />
         <Reveal>
           <div className="card-game relative grid overflow-hidden rounded-[20px] md:grid-cols-2">
             {/* Left: viral trend */}
             <Side
               icon={<IconFlame className="size-5" />}
-              title="Aus einem Trend bauen"
-              text="Nimm die Mechanik eines Spiels, das gerade steigt, und gib ihr deinen Dreh. Name, Bilder und Code des Originals bleiben draußen."
+              title={de ? "Aus einem Trend bauen" : "Build from a trend"}
+              text={de ? "Nimm die Mechanik eines Spiels, das gerade steigt, und gib ihr deinen Dreh. Name, Bilder und Code des Originals bleiben draußen." : "Take the mechanic from a rising game and give it your own twist. The original name, images and code stay out."}
             >
               {top && (
                 <div className="flex w-full max-w-[340px] flex-col items-center gap-3">
@@ -57,7 +64,7 @@ export function GameModesSection() {
                         <span className="tabular-nums">
                           {formatNumber(latest(top).playing)}
                         </span>
-                        spielen gerade
+                        {de ? "spielen gerade" : "playing now"}
                       </span>
                     </span>
                   </div>
@@ -66,7 +73,7 @@ export function GameModesSection() {
                     className="iv-pop btn-mini inline-flex items-center gap-2 px-4 py-1.5 text-[13.5px]"
                   >
                     <IconCheck className="size-3.5" />
-                    Mechanik übernommen
+                    {de ? "Mechanik übernommen" : "Mechanic selected"}
                   </span>
                 </div>
               )}
@@ -77,28 +84,28 @@ export function GameModesSection() {
               aria-hidden
               className="tile-dark text-display absolute top-1/2 left-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 px-3.5 py-1.5 text-[14px] font-extrabold text-fg md:block"
             >
-              oder
+              {de ? "oder" : "or"}
             </span>
 
             {/* Right: own idea */}
             <Side
               className="border-t border-white/[0.07] md:border-t-0 md:border-l"
               icon={<IconSparkle className="size-5" />}
-              title="Eigene Idee"
-              text="Beschreib dein Spiel in einem Satz. Horror mit Story, Tycoon, Obby oder Flugzeuge: jedes Genre geht."
+              title={de ? "Eigene Idee" : "Your own idea"}
+              text={de ? "Beschreib dein Spiel in einem Satz. Horror mit Story, Tycoon, Obby oder Flugzeuge: jedes Genre geht." : "Describe your game in one sentence. Story-driven horror, tycoons, obbies, planes — any genre works."}
             >
               <div className="flex w-full max-w-[340px] flex-col items-center gap-3">
                 <div className="tile-dark flex w-full items-center gap-2 py-1.5 pr-1.5 pl-4">
                   <span className="min-w-0 flex-1 truncate text-[13.5px] text-fg">
                     <span className="iv-type inline-block">
-                      Horror-Story mit Cutscenes
+                      {de ? "Horror-Story mit Cutscenes" : "Horror story with cutscenes"}
                     </span>
                   </span>
                   <span
                     style={{ "--d": "1.25s" } as React.CSSProperties}
                     className="iv-press btn-mini shrink-0 px-3 py-1 text-[12.5px]"
                   >
-                    Bauen
+                    {de ? "Bauen" : "Build"}
                   </span>
                 </div>
                 <ul className="flex flex-wrap justify-center gap-1.5">

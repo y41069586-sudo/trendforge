@@ -1,23 +1,29 @@
+import { getLanguage } from "@/lib/server-language";
 import { GameIcon } from "@/components/ui/GameIcon";
 import { IconTrend } from "@/components/ui/icons";
 import { latest, likeRatio, TRENDS_TAKEN_AT } from "@/lib/data/trends";
-import { displayName, genreLabel } from "@/lib/roblox/format";
+import { displayName, genreLabel as genreLabelByLanguage } from "@/lib/roblox/format";
 import type { TrendRiser } from "@/lib/types";
-import { formatNumber, formatStand } from "@/lib/utils";
+import { formatNumber as formatNumberByLanguage, formatStand as formatStandByLanguage } from "@/lib/utils";
 
 /**
  * Horizontally running ticker of the real Roblox "Up-and-Coming" chart.
  * Server-rendered, CSS marquee (transform only).
  */
-export function TrendTicker({ risers }: { risers: TrendRiser[] }) {
+export async function TrendTicker({ risers }: { risers: TrendRiser[] }) {
+  const locale = await getLanguage();
+  const de = locale === "de";
+  const formatNumber = formatNumberByLanguage[locale];
+  const formatStand = formatStandByLanguage[locale];
+  const genreLabel = genreLabelByLanguage[locale];
   const base = risers.slice(0, 16);
   const items = [...base, ...base]; // duplicated for a seamless loop
 
   return (
-    <section aria-label="Aktuelle Aufsteiger auf Roblox" className="relative py-6">
+    <section aria-label={de ? "Aktuelle Aufsteiger auf Roblox" : "Rising games on Roblox"} className="relative py-6">
       <div className="mx-auto mb-3.5 flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-5 sm:px-8">
-        <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-fg"><IconTrend className="text-accent" />Gerade im Aufstieg auf Roblox</span>
-        <span className="text-[13px] text-subtle sm:ml-auto">Echte Daten, Stand {formatStand(TRENDS_TAKEN_AT)}</span>
+        <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-fg"><IconTrend className="text-accent" />{de ? "Gerade im Aufstieg auf Roblox" : "Trending on Roblox"}</span>
+        <span className="text-[13px] text-subtle sm:ml-auto">{de ? "Echte Daten, Stand" : "Real data as of"} {formatStand(TRENDS_TAKEN_AT)}</span>
       </div>
       <div className="relative overflow-hidden motion-reduce:overflow-x-auto" style={{ maskImage: "linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)" }}>
         <ul className="ticker-track flex w-max gap-3">
@@ -45,7 +51,7 @@ export function TrendTicker({ risers }: { risers: TrendRiser[] }) {
                 </span>
                 <span className="ml-1 flex flex-col items-end border-l border-line pl-3">
                   <span className="text-display text-[14px] font-black text-fg tabular-nums">{formatNumber(s.playing)}</span>
-                  <span className="text-[12px] text-subtle">spielen gerade</span>
+                  <span className="text-[12px] text-subtle">{de ? "spielen gerade" : "playing now"}</span>
                 </span>
               </li>
             );

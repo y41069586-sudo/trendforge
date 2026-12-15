@@ -48,7 +48,7 @@ export function useJoined() {
  * Sends the double opt-in mail (`app/api/waitlist`). Nothing is stored until
  * the address is confirmed via the link in that mail.
  */
-export async function joinWaitlist(input: { email: string; plan: PlanId; adult: boolean; website?: string }) {
+export async function joinWaitlist(input: { locale: "de" | "en"; email: string; plan: PlanId; adult: boolean; website?: string }) {
   const res = await fetch("/api/waitlist", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -56,6 +56,6 @@ export async function joinWaitlist(input: { email: string; plan: PlanId; adult: 
   });
   if (!res.ok) {
     const data = (await res.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(data?.error ?? "Etwas ist schiefgelaufen. Versuch es gleich nochmal.");
+    throw new Error(data?.error ?? (input.locale === "de" ? "Etwas ist schiefgelaufen. Versuch es gleich nochmal." : "Something went wrong. Please try again."));
   }
 }

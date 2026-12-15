@@ -1,5 +1,7 @@
 "use client";
 
+import { localized } from "@/lib/language";
+import { useLanguage } from "@/lib/use-language";
 import { AnimatePresence, m } from "framer-motion";
 import { useState } from "react";
 import { BlockPile, type P3 } from "@/components/blocks/iso";
@@ -8,12 +10,12 @@ import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import {
   YEARLY_DISCOUNT_PERCENT,
-  plans,
+  plans as plansByLanguage,
   yearlyPerMonth,
   yearlyPrice,
   yearlySaving,
 } from "@/lib/mock/plans";
-import { cn, formatEuro } from "@/lib/utils";
+import { cn, formatEuro as formatEuroByLanguage } from "@/lib/utils";
 import { PlanCta } from "./PlanCta";
 
 export type Billing = "month" | "year";
@@ -32,7 +34,7 @@ export const PILES: Record<string, { cubes: P3[]; color: string }> = {
   },
 };
 
-const percent = `${YEARLY_DISCOUNT_PERCENT} %`;
+const percentByLanguage = localized((de) => ((de ? `${YEARLY_DISCOUNT_PERCENT} %` : `${YEARLY_DISCOUNT_PERCENT}%`)));
 
 /** Two-way switch with a sliding lime key, like a toggle in a game menu. */
 export function BillingSwitch({
@@ -42,14 +44,17 @@ export function BillingSwitch({
   value: Billing;
   onChange: (v: Billing) => void;
 }) {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const percent = percentByLanguage[locale];
   const options: { id: Billing; label: string }[] = [
-    { id: "month", label: "Monatlich" },
-    { id: "year", label: "Jährlich" },
+    { id: "month", label: (de ? "Monatlich" : "Monthly") },
+    { id: "year", label: (de ? "Jährlich" : "Yearly") },
   ];
   return (
     <div
       role="radiogroup"
-      aria-label="Abrechnung"
+      aria-label={de ? "Abrechnung" : "Billing"}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") onChange("month");
         if (e.key === "ArrowRight") onChange("year");
@@ -99,6 +104,8 @@ export function BillingSwitch({
 
 /** Price that slides when the billing switch changes. */
 function Price({ value, still }: { value: number; still: boolean }) {
+  const locale = useLanguage();
+  const formatEuro = formatEuroByLanguage[locale];
   return (
     <span className="relative inline-flex overflow-hidden py-1">
       <AnimatePresence mode="popLayout" initial={false}>
@@ -118,6 +125,11 @@ function Price({ value, still }: { value: number; still: boolean }) {
 }
 
 export function PricingPlans() {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const percent = percentByLanguage[locale];
+  const plans = plansByLanguage[locale];
+  const formatEuro = formatEuroByLanguage[locale];
   // Yearly is preselected (Owner).
   const [billing, setBilling] = useState<Billing>("year");
   const still = usePrefersReducedMotion();
@@ -128,7 +140,7 @@ export function PricingPlans() {
       <div className="mb-14 flex flex-col items-center gap-3">
         <BillingSwitch value={billing} onChange={setBilling} />
         <p className="text-[13.5px] text-muted">
-          Jährlich zahlen und {percent} sparen.
+          {de ? "Jährlich zahlen und" : "Pay yearly and save"} {percent}{de ? " sparen." : "."}
         </p>
       </div>
 
@@ -167,21 +179,21 @@ export function PricingPlans() {
 
                 <p className="mt-6 flex flex-wrap items-baseline gap-x-2">
                   <Price value={perMonth} still={still} />
-                  <span className="text-sm text-muted">/ Monat</span>
+                  <span className="text-sm text-muted">{de ? "/ Monat" : "/ month"}</span>
                 </p>
                 <p className="mt-2 min-h-[2.5rem] text-[13px] leading-snug text-subtle">
                   {yearly ? (
                     <>
                       <span className="block">
-                        {formatEuro(yearlyPrice(p))} jährlich statt{" "}
+                        {formatEuro(yearlyPrice(p))} {de ? "jährlich statt" : "per year instead of"}{" "}
                         <s>{formatEuro(p.price_eur * 12)}</s>
                       </span>
                       <span className="mt-0.5 block font-semibold text-accent">
-                        Du sparst {formatEuro(saved)}
+                        {de ? "Du sparst" : "You save"} {formatEuro(saved)}
                       </span>
                     </>
                   ) : (
-                    "Monatlich kündbar."
+                    (de ? "Monatlich kündbar." : "Cancel anytime.")
                   )}
                 </p>
 
@@ -189,7 +201,7 @@ export function PricingPlans() {
                   <PlanCta
                     plan={p.id}
                     highlighted={p.highlighted}
-                    label={p.id === "founding" ? "Founding Dev werden" : `${p.name} wählen`}
+                    label={p.id === "founding" ? (de ? "Founding Dev werden" : "Become a Founding Dev") : (de ? `${p.name} wählen` : `Choose ${p.name}`)}
                   />
                 </div>
 

@@ -20,12 +20,19 @@ const MUTED = "#8b9199";
 const font = "font-family:Montserrat,'Arial Black','Helvetica Neue',Arial,sans-serif";
 const body = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
-export function waitlistConfirmEmail({ confirmUrl, siteUrl }: { confirmUrl: string; siteUrl: string }) {
-  const subject = "Bestätige deine E-Mail-Adresse";
-  const preheader = "Ein Klick, dann stehst du auf der Risebrick-Warteliste.";
+export function waitlistConfirmEmail({ confirmUrl, siteUrl, de }: { de: boolean; confirmUrl: string; siteUrl: string }) {
+  const subject = de ? "Bestätige deine E-Mail-Adresse" : "Confirm your email address";
+  const preheader = de ? "Ein Klick, dann stehst du auf der Risebrick-Warteliste." : "One click to join the Risebrick waitlist.";
+  const intro = de
+    ? "Hey, du hast dich gerade für die Risebrick-Warteliste eingetragen. Bestätige bitte, dass die Adresse dir gehört."
+    : "You just signed up for the Risebrick waitlist. Please confirm that this email address belongs to you.";
+  const expiry = de ? "Der Link gilt 7 Tage." : "This link is valid for 7 days.";
+  const footer = de
+    ? "Warst du das nicht? Dann ignorier die Mail einfach, ohne Klick wird nichts gespeichert. Fragen? Antworte einfach auf diese Mail."
+    : "Didn’t sign up? Ignore this email. We won’t save your address unless you confirm. Questions? Just reply to this email.";
 
   const html = `<!DOCTYPE html>
-<html lang="de" xmlns="http://www.w3.org/1999/xhtml">
+<html lang="${de ? "de" : "en"}" xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -53,26 +60,26 @@ export function waitlistConfirmEmail({ confirmUrl, siteUrl }: { confirmUrl: stri
           </td></tr>
 
           <tr><td class="px" style="padding:28px 40px 0;">
-            <h1 style="margin:0;${font};font-weight:900;font-size:24px;line-height:30px;color:${FG};">Bestätige deine <span style="white-space:nowrap;">E-Mail-Adresse</span></h1>
-            <p style="margin:14px 0 0;${body};font-size:15px;line-height:24px;color:${FG2};">Hey, du hast dich gerade für die Risebrick-Warteliste eingetragen. Klick kurz auf den Knopf, damit wir wissen, dass die Adresse dir gehört.</p>
+            <h1 style="margin:0;${font};font-weight:900;font-size:24px;line-height:30px;color:${FG};">${subject}</h1>
+            <p style="margin:14px 0 0;${body};font-size:15px;line-height:24px;color:${FG2};">${intro}</p>
           </td></tr>
 
           <tr><td class="px" style="padding:26px 40px 0;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
               <td bgcolor="${LIME}" style="border-radius:12px;border-bottom:4px solid #3f8a12;">
-                <a href="${confirmUrl}" target="_blank" style="display:inline-block;padding:14px 28px;${font};font-weight:900;font-size:15px;line-height:20px;color:#0a1404;text-decoration:none;border-radius:12px;">E-Mail bestätigen</a>
+                <a href="${confirmUrl}" target="_blank" style="display:inline-block;padding:14px 28px;${font};font-weight:900;font-size:15px;line-height:20px;color:#0a1404;text-decoration:none;border-radius:12px;">${de ? "E-Mail bestätigen" : "Confirm email"}</a>
               </td>
             </tr></table>
           </td></tr>
 
           <tr><td class="px" style="padding:22px 40px 36px;">
-            <p style="margin:0;${body};font-size:13px;line-height:20px;color:${MUTED};">Der Link gilt 7 Tage. Geht der Knopf nicht, kopier diesen Link in deinen Browser:<br><a href="${confirmUrl}" style="color:${LIME};word-break:break-all;">${confirmUrl}</a></p>
+            <p style="margin:0;${body};font-size:13px;line-height:20px;color:${MUTED};">${expiry} ${de ? "Geht der Knopf nicht, kopier diesen Link in deinen Browser:" : "If the button doesn’t work, paste this link into your browser."}<br><a href="${confirmUrl}" style="color:${LIME};word-break:break-all;">${confirmUrl}</a></p>
           </td></tr>
         </table>
       </td></tr>
 
       <tr><td style="padding:22px 24px 0;" align="center">
-        <p style="margin:0;${body};font-size:12.5px;line-height:20px;color:${MUTED};">Warst du das nicht? Dann ignorier die Mail einfach, ohne Klick wird nichts gespeichert. Fragen? Antworte einfach auf diese Mail.</p>
+        <p style="margin:0;${body};font-size:12.5px;line-height:20px;color:${MUTED};">${footer}</p>
       </td></tr>
 
     </table>
@@ -81,15 +88,7 @@ export function waitlistConfirmEmail({ confirmUrl, siteUrl }: { confirmUrl: stri
 </body>
 </html>`;
 
-  const text = `Bestätige deine E-Mail-Adresse
-
-Hey, du hast dich gerade für die Risebrick-Warteliste eingetragen. Klick kurz auf den Link, damit wir wissen, dass die Adresse dir gehört:
-
-${confirmUrl}
-
-Der Link gilt 7 Tage.
-
-Warst du das nicht? Dann ignorier die Mail einfach, ohne Klick wird nichts gespeichert. Fragen? Antworte einfach auf diese Mail.`;
+  const text = [subject, intro, confirmUrl, expiry, footer].join("\n\n");
 
   return { subject, html, text };
 }
