@@ -1,0 +1,28 @@
+{
+  "id": "world/doors",
+  "title": "Locks and switches",
+  "summary": "Server :Register(id,part,{key?,code?,lever?}) adds an open prompt. :Give(player,key) and :Lever(part,name) unlock conditions. For codes keep the code server-side and submit via net Request('unlock',{id,code}) while nearby. :Close(id). Opened(id,player). Locks require all configured conditions.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "world/triggers",
+    "core/net"
+  ],
+  "config": {
+    "range": {
+      "type": "number",
+      "min": 3,
+      "max": 16,
+      "default": 9,
+      "description": "Interaction distance"
+    },
+    "cooldown": {
+      "type": "number",
+      "min": 0.2,
+      "max": 10,
+      "default": 1,
+      "description": "Minimum seconds between attempts"
+    }
+  }
+}
