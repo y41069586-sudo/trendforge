@@ -1,0 +1,42 @@
+{
+  "id": "fx/jumpscare",
+  "title": "Bounded scare",
+  "summary": "Server :Play(player,imageKey,screamKey) needs ctx.assets verified image and sound keys. Client displays one image with a single dim flash, a scream and shake. Per-player cooldown and cap. Missing assets return false.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/net",
+    "camera/sequence"
+  ],
+  "config": {
+    "cooldown": {
+      "type": "number",
+      "min": 5,
+      "max": 600,
+      "default": 45,
+      "description": "Seconds between effects"
+    },
+    "limit": {
+      "type": "integer",
+      "min": 1,
+      "max": 6,
+      "default": 2,
+      "description": "Effects per session"
+    },
+    "duration": {
+      "type": "number",
+      "min": 0.15,
+      "max": 2,
+      "default": 0.65,
+      "description": "Effect seconds"
+    },
+    "shake": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0.6,
+      "description": "Shake amplitude"
+    }
+  }
+}
