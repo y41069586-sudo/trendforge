@@ -1,0 +1,24 @@
+{
+  "id": "arena-05",
+  "prompt": "Contest the middle ring of a shifting observatory.",
+  "tags": [
+    "arena"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "player/combat"
+    },
+    {
+      "metric": "roundsCompleted",
+      "op": "gte",
+      "value": 2
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

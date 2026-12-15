@@ -1,0 +1,24 @@
+{
+  "id": "horror-01",
+  "prompt": "Koop-Horror für 1–4 Spieler in einem verlassenen Krankenhaus: Intro-Cutscene mit Story, dunkle Flure, Taschenlampe mit Batterie, ein Monster, das hört und sieht und jagt, Verstecken in Schränken, Schlüssel und Türen, drei Kapitel mit Zielen, zwei Jumpscares mit Schrei und Kamerawackeln, Wiederbeleben durch Mitspieler, Finale-Cutscene, Shop mit Game Pass „Bessere Taschenlampe“ und Developer Product „Wiederbeleben“.",
+  "tags": [
+    "horror"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "npc/agent"
+    },
+    {
+      "metric": "warningSeconds",
+      "op": "gte",
+      "value": 1
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

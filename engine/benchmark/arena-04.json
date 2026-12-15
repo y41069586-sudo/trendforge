@@ -1,0 +1,24 @@
+{
+  "id": "arena-04",
+  "prompt": "Defend a team beacon with timed shield pulses.",
+  "tags": [
+    "arena"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "player/combat"
+    },
+    {
+      "metric": "roundsCompleted",
+      "op": "gte",
+      "value": 2
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

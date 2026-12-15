@@ -1,0 +1,24 @@
+{
+  "id": "simulator-03",
+  "prompt": "Sort lunar parcels into spinning bins.",
+  "tags": [
+    "simulator"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "economy/currency"
+    },
+    {
+      "metric": "firstRewardSeconds",
+      "op": "lte",
+      "value": 60
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "obby-01",
+  "prompt": "Cross a chain of rising wind chimes with three checkpoints.",
+  "tags": [
+    "obby"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "world/movers"
+    },
+    {
+      "metric": "checkpointRespawns",
+      "op": "gte",
+      "value": 3
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

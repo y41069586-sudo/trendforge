@@ -1,0 +1,24 @@
+{
+  "id": "flight-04",
+  "prompt": "Guide a mail plane between coastal airfields.",
+  "tags": [
+    "flight"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "vehicle/aircraft"
+    },
+    {
+      "metric": "safeLandings",
+      "op": "gte",
+      "value": 1
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

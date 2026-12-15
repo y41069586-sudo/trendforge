@@ -1,0 +1,24 @@
+{
+  "id": "survival-03",
+  "prompt": "Escort a convoy through three minutes of hail.",
+  "tags": [
+    "survival"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "player/health"
+    },
+    {
+      "metric": "survivalSeconds",
+      "op": "gte",
+      "value": 180
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

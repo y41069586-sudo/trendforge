@@ -106,3 +106,44 @@ test(
     assert.equal(report.studio, "ungesehen");
   },
 );
+test(
+  "BM25 finds earlier work and exact reuse avoids another repair",
+  { skip: !process.env.RISEBRICK_TYPES },
+  async () => {
+    const { rank, searchSkills } = await import("./skills.ts");
+    assert.equal(
+      rank("flight landing", ["indoor party", "flight and landing"])[0].index,
+      1,
+    );
+    const localBase = mkdtempSync(join(tmpdir(), "reuse-"));
+    const request = {
+      prompt: "Restore the signal in an isolated ward",
+      budgetUsd: 1,
+    };
+    const rows = [
+      { meta: ward.meta, design: ward.design },
+      { systems: ward.systems, story: ward.story, tests: ward.tests },
+      { world: ward.world, assets: ward.assets },
+      { systems: [{ id: "fake/missing" }] },
+      ward,
+    ];
+    const first = await generate(request, {
+      model: mock(rows),
+      base: localBase,
+    });
+    const hits = searchSkills(join(localBase, "skills"), "isolated ward");
+    assert.equal(hits[0].build, first.report.id);
+    const second = await generate(request, { base: localBase });
+    assert.equal(second.report.mode, "skill-replay");
+    assert.equal(second.report.status, "local-pass");
+    assert.ok(second.report.cost.inputTokens < first.report.cost.inputTokens);
+    assert.ok(second.report.cost.repairs < first.report.cost.repairs);
+  },
+);
+test("benchmark has five distinct cases per category", async () => {
+  const { catalog } = await import("./benchmark.ts");
+  const rows = catalog();
+  assert.equal(rows.length, 60);
+  for (const tag of new Set(rows.map((r) => r.tags[0])))
+    assert.equal(rows.filter((r) => r.tags[0] === tag).length, 5);
+});

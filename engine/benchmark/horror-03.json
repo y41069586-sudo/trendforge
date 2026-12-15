@@ -1,0 +1,24 @@
+{
+  "id": "horror-03",
+  "prompt": "Two divers use hand signals to avoid an echo in a flooded observatory.",
+  "tags": [
+    "horror"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "npc/agent"
+    },
+    {
+      "metric": "warningSeconds",
+      "op": "gte",
+      "value": 1
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

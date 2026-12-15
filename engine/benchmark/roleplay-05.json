@@ -1,0 +1,24 @@
+{
+  "id": "roleplay-05",
+  "prompt": "Reunite two families as the island postmaster.",
+  "tags": [
+    "roleplay"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "npc/dialogue"
+    },
+    {
+      "metric": "branchesCompleted",
+      "op": "gte",
+      "value": 2
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

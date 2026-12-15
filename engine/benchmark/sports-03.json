@@ -1,0 +1,24 @@
+{
+  "id": "sports-03",
+  "prompt": "Score points in a rotating gravity volleyball court.",
+  "tags": [
+    "sports"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "core/party"
+    },
+    {
+      "metric": "teamScores",
+      "op": "gte",
+      "value": 2
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

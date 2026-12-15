@@ -1,0 +1,24 @@
+{
+  "id": "sports-04",
+  "prompt": "Stage a relay race on narrow ice tracks.",
+  "tags": [
+    "sports"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "core/party"
+    },
+    {
+      "metric": "teamScores",
+      "op": "gte",
+      "value": 2
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

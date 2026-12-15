@@ -1,0 +1,24 @@
+{
+  "id": "simulator-02",
+  "prompt": "Build trails by mapping the forest floor with friends.",
+  "tags": [
+    "simulator"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "economy/currency"
+    },
+    {
+      "metric": "firstRewardSeconds",
+      "op": "lte",
+      "value": 60
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

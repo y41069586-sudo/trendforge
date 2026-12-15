@@ -1,0 +1,24 @@
+{
+  "id": "horror-04",
+  "prompt": "A stranger follows the last tram through three blackouts.",
+  "tags": [
+    "horror"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "npc/agent"
+    },
+    {
+      "metric": "warningSeconds",
+      "op": "gte",
+      "value": 1
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

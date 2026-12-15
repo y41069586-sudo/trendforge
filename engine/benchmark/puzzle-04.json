@@ -1,0 +1,24 @@
+{
+  "id": "puzzle-04",
+  "prompt": "Pair footprints to unlock two doors of a winter lodge.",
+  "tags": [
+    "puzzle"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "world/doors"
+    },
+    {
+      "metric": "locksOpened",
+      "op": "gte",
+      "value": 2
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

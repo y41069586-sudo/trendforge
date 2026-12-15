@@ -1,0 +1,24 @@
+{
+  "id": "mixed-05",
+  "prompt": "Deliver letters by air and solve a missing person mystery.",
+  "tags": [
+    "mixed"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "story/objectives"
+    },
+    {
+      "metric": "chapters",
+      "op": "gte",
+      "value": 2
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

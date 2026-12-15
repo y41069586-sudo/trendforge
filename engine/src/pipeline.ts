@@ -19,6 +19,7 @@ import {
   typeGate,
   type GateResult,
 } from "./gates.ts";
+import { remember, searchSkills, reuse } from "./skills.ts";
 import { simulate } from "./simulation.ts";
 import { loadLibrary } from "./library.ts";
 import { lookupApi, searchLibrary, searchDocs } from "./reference.ts";
@@ -113,6 +114,7 @@ export async function generate(
   const start = Date.now(),
     deadline = start + req.maxHours * 3600000;
   const id = slugify(req.prompt).slice(0, 42) + "-" + randomUUID();
+  const skills = join(options.base ?? root, "skills");
   const dir = join(options.base ?? join(root, "out"), id);
   mkdirSync(dir, { recursive: true });
   const save = (file: string, obj: unknown) =>
@@ -246,6 +248,10 @@ export async function generate(
     let draft: unknown = await local("reference", () =>
       trend ? undefined : example(prompt),
     );
+    if (!draft && !trend) {
+      draft = reuse(skills, prompt);
+      if (draft) mode = "skill-replay";
+    }
     if (!draft) {
       mode = "model";
       const design = await ask("designer", {
@@ -261,6 +267,9 @@ export async function generate(
         design,
         systems: [...library.values()].map((s) => s.id),
         matches: searchLibrary(prompt),
+        skills: searchSkills(skills, prompt)
+          .slice(0, 3)
+          .map(({ description, limits }) => ({ description, limits })),
         schema: z.toJSONSchema(
           GameSpec.pick({
             systems: true,
@@ -331,6 +340,7 @@ export async function generate(
           for (const line of g.findings.length ? g.findings : ["No result"])
             issues.push(finding(g.gate, line));
         if (!issues.length) {
+          if (!trend) remember(skills, id, prompt, spec, history);
           status = "local-pass";
           place = build.placeFile;
           break;

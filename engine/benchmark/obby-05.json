@@ -1,0 +1,24 @@
+{
+  "id": "obby-05",
+  "prompt": "Descend into a canyon along moving gondolas.",
+  "tags": [
+    "obby"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "world/movers"
+    },
+    {
+      "metric": "checkpointRespawns",
+      "op": "gte",
+      "value": 3
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

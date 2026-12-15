@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Trendforge Engine: Prompt → Spiel-Spec → Roblox-Place (Phase 5)",
   "scripts": {
+    "benchmark": "node src/benchmark.ts",
     "engine": "node src/generate.ts",
     "build-game": "node src/cli.ts build",
     "check": "tsc --noEmit -p .",

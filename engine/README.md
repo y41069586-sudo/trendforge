@@ -35,7 +35,7 @@ The engine is built to **learn on its own**, not to be taught each genre (see Ph
 | M1 • example builds | Both horror examples, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
 | M2 • v2 spec and modular level | Hospital with eight rooms passes graph, key, spawn and exported clearance tests. Sound markers exist. Playback and Studio navigation await owner validation. |
 | M3 • prompt CLI, limited repairs, local references and costs | Offline example replay and injected repair model tested. Paid generation unverified. |
-| Self-filling skill library + test catalogue | open (5.3) |
+| M4 • BM25 and benchmark | Local candidate reuse tested, 60 prompts across 12 categories. Four of 180 checks measured offline. |
 | Luau Execution API tests, playtest farm | open (5.4) |
 | Night shift | open (5.5) |
 
@@ -110,3 +110,9 @@ Exact example prompts replay their own specs offline. They exercise the build pi
 After explicit owner approval only, set ANTHROPIC_API_KEY, RISEBRICK_MODEL, RISEBRICK_PAID=approved and conservative per-million-token price ceilings RISEBRICK_INPUT_USD and RISEBRICK_OUTPUT_USD in the environment. The CLI also needs `--paid --budget-usd <amount>`. Default spend is zero. Limits include `--max-tokens 200000 --max-hours 4 --repairs 2`. The timer is checked at local stage boundaries and interrupts model requests. An uncertain request retains its reservation and stops the build. No paid integration has been run.
 
 Each run writes out/&lt;id&gt;/cost.json, calls.jsonl, report.json and, on a successful build, project/game.rbxlx. A local pass covers library logic, static checks, place inspection and applicable simulations. Unknown metrics remain pending. Generated modules still need review and runtime testing. Never execute arbitrary generated tests on the worker host.
+
+## Skills and benchmarks
+
+A passing local run with custom code and acceptance criteria saves a **candidate** in the ignored skills directory. Each includes the source modules, spec, tests, build origin, date, limits and prior failed findings. BM25 finds related descriptions. Exact replay checks the stored digest and repeats the gates. The injected-model regression saves one repair and 165 simulated tokens on the second run. It measures identical input only. No candidate becomes a library module automatically.
+
+Run `npm run benchmark` weekly to append a dated offline report in benchmark/results. The baseline uses three reference builds. 57 cases require new designs. Pending checks are excluded from passes. No recurring schedule or model spend was enabled.

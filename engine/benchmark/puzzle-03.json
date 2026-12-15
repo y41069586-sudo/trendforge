@@ -1,0 +1,24 @@
+{
+  "id": "puzzle-03",
+  "prompt": "Route colored light between locked classrooms.",
+  "tags": [
+    "puzzle"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "world/doors"
+    },
+    {
+      "metric": "locksOpened",
+      "op": "gte",
+      "value": 2
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}
