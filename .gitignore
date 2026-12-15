@@ -46,3 +46,6 @@ next-env.d.ts
 
 # Netlify deploy uploads
 deploy-*.zip
+
+# rendered videos handed to the owner (not source)
+/risebrick-*.mp4
