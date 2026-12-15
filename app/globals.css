@@ -297,6 +297,15 @@ html.lenis body {
     border-color: rgb(166 255 77 / 0.6);
     box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.35), 0 0 0 4px rgb(166 255 77 / 0.1);
   }
+  /* Composer: the field holds its own action bar; focus lights the whole box. */
+  .composer:focus-within {
+    border-color: rgb(166 255 77 / 0.6);
+    box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.35), 0 0 0 4px rgb(166 255 77 / 0.1);
+  }
+  .composer-invalid,
+  .composer-invalid:focus-within {
+    border-color: rgb(255 92 108 / 0.55);
+  }
 
   /* Dashboard backdrop: the landing's baseplate, fainter and fading out
      towards the bottom so data stays calm. Static. */
@@ -937,6 +946,24 @@ html.lenis body {
     inset 0 -2px 0 rgb(0 0 0 / 0.3);
   animation: block-drop 0.5s var(--ease-out-expo) var(--d, 0s) both;
 }
+/* Build stage (dashboard): the world fades in when the theme changes, the
+   checks of "Wird neu" tick one after another, the done badge pops. */
+@keyframes stage-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+.stage-in { animation: stage-in 0.7s var(--ease-out-expo) both; }
+@keyframes stage-settle {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.015); }
+  100% { transform: scale(1); }
+}
+.stage-settle { animation: stage-settle 0.6s var(--ease-out-expo) both; }
+@keyframes tick-in {
+  from { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+  to { opacity: 1; transform: none; }
+}
+.tick-in { animation: tick-in 0.4s var(--ease-out-expo) var(--d, 0s) both; }
 /* Loading bar in the active theme tab; its end advances to the next theme. */
 @keyframes theme-timer {
   from { transform: scaleX(0); }
@@ -952,7 +979,7 @@ html.lenis body {
 
 
 @media (prefers-reduced-motion: reduce) {
-  .block-tile, .theme-timer, .type-in, .press-in { animation: none; }
+  .block-tile, .theme-timer, .type-in, .press-in, .stage-in, .stage-settle, .tick-in { animation: none; }
 }
 
 /* Monday message: the notification arrives once the phone is in view. */

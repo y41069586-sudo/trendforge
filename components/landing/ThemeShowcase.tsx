@@ -6,6 +6,7 @@ import {
   BlockScene,
   type BlockSceneTheme,
 } from "@/components/pipeline/BlockScene";
+import { buildTiles, lastTile as findLast, type Tile } from "@/components/blocks/tiles";
 import { art } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
@@ -40,15 +41,9 @@ const DWELL = 8;
 /** The blocks start falling once the prompt is typed and "Bauen" is pressed. */
 const BUILD_START = 0.95;
 
-interface Tile {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  d: number;
-  bgSize: string;
-  bgPos: string;
-}
+/** Bottom row first, left to right, with a little jitter. */
+const dropDelay = (r: number, c: number, rows: number) =>
+  BUILD_START + (rows - 1 - r) * 0.075 + c * 0.022 + ((r * 7 + c * 13) % 5) * 0.012;
 
 /**
  * One sentence, one world. The themes switch on their own (a loading bar in
@@ -94,7 +89,7 @@ export function ThemeShowcase() {
         setShown(i);
         return;
       }
-      setBuild({ tiles: buildTiles(el, img), url: img.currentSrc || img.src });
+      setBuild({ tiles: buildTiles(el, img, dropDelay), url: img.currentSrc || img.src });
     };
     if (img.complete && img.naturalWidth) run();
     else {
@@ -142,14 +137,7 @@ export function ThemeShowcase() {
     startBuild(i);
   };
 
-  const lastTile = useMemo(() => {
-    if (!build) return -1;
-    let k = 0;
-    build.tiles.forEach((t, i) => {
-      if (t.d > build.tiles[k].d) k = i;
-    });
-    return k;
-  }, [build]);
+  const lastTile = useMemo(() => (build ? findLast(build.tiles) : -1), [build]);
 
   const theme = THEMES[active];
   const building = build !== null && shown !== active;
@@ -301,39 +289,4 @@ export function ThemeShowcase() {
       </div>
     </div>
   );
-}
-
-/** Cuts the box into blocks, each showing its piece of the cover-fitted image. */
-function buildTiles(el: HTMLElement, img: HTMLImageElement): Tile[] {
-  const { width: cw, height: ch } = el.getBoundingClientRect();
-  const cols = cw >= 640 ? 12 : 8;
-  const rows = Math.max(4, Math.round((ch / cw) * cols));
-  const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
-  const dw = img.naturalWidth * s;
-  const dh = img.naturalHeight * s;
-  const ox = (cw - dw) / 2;
-  const oy = (ch - dh) / 2;
-  const tw = cw / cols;
-  const th = ch / rows;
-  const out: Tile[] = [];
-  for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++) {
-      const x = c * tw;
-      const y = r * th;
-      out.push({
-        x,
-        y,
-        // Half a pixel of overlap hides seams between neighbours.
-        w: tw + 0.5,
-        h: th + 0.5,
-        d:
-          BUILD_START +
-          (rows - 1 - r) * 0.075 +
-          c * 0.022 +
-          ((r * 7 + c * 13) % 5) * 0.012,
-        bgSize: `${dw}px ${dh}px`,
-        bgPos: `${ox - x}px ${oy - y}px`,
-      });
-    }
-  return out;
 }

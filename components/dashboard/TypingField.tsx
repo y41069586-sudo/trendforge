@@ -59,6 +59,8 @@ export function TypingField({
   maxLength = 280,
   rows = 4,
   paused = false,
+  bar,
+  invalid = false,
   className,
 }: {
   id: string;
@@ -71,6 +73,9 @@ export function TypingField({
   rows?: number;
   /** Stop the examples, e.g. while a build runs. */
   paused?: boolean;
+  /** Action bar inside the field, under the text (composer style). */
+  bar?: React.ReactNode;
+  invalid?: boolean;
   className?: string;
 }) {
   const [focused, setFocused] = useState(false);
@@ -79,27 +84,33 @@ export function TypingField({
   const typed = useTypedExample(examples, showExamples);
 
   return (
-    <div className={cn("relative", className)}>
-      <textarea
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        placeholder={showExamples ? "" : focusHint}
-        rows={rows}
-        maxLength={maxLength}
-        className="input-game block min-h-[148px] w-full resize-none px-5 py-4 text-[16px] leading-relaxed"
-      />
-      {showExamples && (
-        <span aria-hidden className="pointer-events-none absolute inset-x-5 top-4 text-[16px] leading-relaxed text-subtle">
-          {typed}
-          <span className="ml-px inline-block h-[1.1em] w-[2px] translate-y-[3px] bg-accent motion-safe:animate-pulse" />
+    <div className={cn("input-game composer relative", invalid && "composer-invalid", className)}>
+      <div className="relative">
+        <textarea
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          placeholder={showExamples ? "" : focusHint}
+          rows={rows}
+          maxLength={maxLength}
+          aria-invalid={invalid || undefined}
+          className="block min-h-[112px] w-full resize-none bg-transparent px-5 pt-4 pb-2 text-[17px] leading-relaxed text-fg outline-none placeholder:text-subtle"
+        />
+        {showExamples && (
+          <span aria-hidden className="pointer-events-none absolute inset-x-5 top-4 text-[17px] leading-relaxed text-subtle">
+            {typed}
+            <span className="ml-px inline-block h-[1.1em] w-[2px] translate-y-[3px] bg-accent motion-safe:animate-pulse" />
+          </span>
+        )}
+      </div>
+      <div className="flex items-center gap-3 px-3 pb-3 pl-5">
+        <span className="mr-auto text-[12.5px] text-subtle tabular-nums">
+          {value.length}/{maxLength}
         </span>
-      )}
-      <span className="pointer-events-none absolute right-4 bottom-3 text-[12.5px] text-subtle tabular-nums">
-        {value.length}/{maxLength}
-      </span>
+        {bar}
+      </div>
     </div>
   );
 }

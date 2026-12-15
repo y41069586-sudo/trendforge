@@ -3,6 +3,7 @@
 import { AnimatePresence, m } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { buildTiles, type Tile } from "@/components/blocks/tiles";
 import { BlockScene, type BlockSceneTheme } from "@/components/pipeline/BlockScene";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { IconCheck } from "@/components/ui/icons";
@@ -14,16 +15,22 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const DEMO_MS = 6400;
 const EXAMPLE_SECONDS = 8 * 60 + 42;
 const BRICKS = 12;
+/** Blocks drop between these two moments of the run (seconds). */
+const DROP_FROM = 0.25;
+const DROP_SPAN = 5.2;
 
 export interface BuildRun {
   id: number;
   title: string;
 }
 
+type Preview = { src: string | null; scene: BlockSceneTheme };
+
 /**
- * The right-hand build panel shared by "Aus Trend bauen" and "Eigene Idee".
- * Idle: preview of the chosen world. Running: the world is revealed from the
- * bottom up while the steps tick off. Done: ready to publish.
+ * The build stage shared by "Aus Trend bauen" and "Eigene Idee".
+ * Idle: the world you are describing, dimmed; it changes as you type.
+ * Running: the world drops in block by block, bottom row first, while the
+ * steps tick off. Done: ready to publish.
  * Demo only: nothing is generated yet; all of it is labelled as such.
  */
 export function BuildPanel({
@@ -37,22 +44,25 @@ export function BuildPanel({
   run: BuildRun | null;
   steps: string[];
   summary: Array<[string, string | null]>;
-  preview: { src: string | null; scene: BlockSceneTheme };
+  preview: Preview;
   idleHint: string;
   onReset: () => void;
 }) {
   const reduced = usePrefersReducedMotion();
   const [progress, setProgress] = useState(0);
-  const runRef = useRef<number | null>(null);
+  // The panel is re-mounted per run, so this holds the world the run started with.
+  const [locked] = useState(preview);
+  const view = run ? locked : preview;
+  const stage = useRef<HTMLDivElement>(null);
+  const img = useRef<HTMLImageElement>(null);
+  const [tiles, setTiles] = useState<{ list: Tile[]; url: string } | null>(null);
 
   useEffect(() => {
     if (!run) return;
-    runRef.current = run.id;
     const start = performance.now();
     const total = reduced ? 600 : DEMO_MS;
     let raf = 0;
     const tick = (now: number) => {
-      if (runRef.current !== run.id) return;
       const p = Math.min(1, (now - start) / total);
       setProgress(p);
       if (p < 1) raf = requestAnimationFrame(tick);
@@ -61,48 +71,158 @@ export function BuildPanel({
     return () => cancelAnimationFrame(raf);
   }, [run, reduced]);
 
+  // Cut the world into blocks once its image is there.
+  useEffect(() => {
+    if (!run || reduced || !view.src) return;
+    const el = stage.current;
+    const im = img.current;
+    if (!el || !im) return;
+    const cut = () => {
+      if (!im.naturalWidth) return;
+      setTiles({
+        list: buildTiles(el, im, (r, c, rows, cols) => DROP_FROM + ((rows - 1 - r + (c / cols) * 0.9) / rows) * DROP_SPAN + ((r * 7 + c * 13) % 5) * 0.02),
+        url: im.currentSrc || im.src,
+      });
+    };
+    if (im.complete) cut();
+    else im.addEventListener("load", cut, { once: true });
+    return () => im.removeEventListener("load", cut);
+  }, [run, reduced, view.src]);
+
   const p = run ? progress : 0;
   const state: "idle" | "running" | "done" = !run ? "idle" : p >= 1 ? "done" : "running";
   const active = Math.min(steps.length - 1, Math.floor(p * steps.length));
+  const curtain = state === "running" && !reduced && !view.src;
 
   return (
-    <div className="card-game overflow-hidden rounded-[20px]">
-      {/* Preview of the world */}
-      <div className="relative aspect-[16/10] overflow-hidden border-b border-white/[0.07] bg-[#0b0d10]">
-        <div className={cn("absolute inset-0 transition-opacity duration-500", state === "idle" ? "opacity-45" : "opacity-100")}>
-          {preview.src ? (
-            <Image key={preview.src} src={preview.src} alt="" fill sizes="(min-width: 1280px) 520px, 100vw" className="object-cover" />
-          ) : (
-            <BlockScene theme={preview.scene} className="absolute inset-0 h-full w-full" />
+    <div
+      className={cn(
+        "card-game overflow-hidden !rounded-[22px] p-2.5 transition-[border-color,box-shadow] duration-500 sm:p-3",
+        state !== "idle" && "card-game-accent",
+      )}
+    >
+      {/* The stage */}
+      <div ref={stage} className={cn("relative aspect-[16/10] overflow-hidden rounded-[16px] bg-[#070a0d]", state === "done" && "stage-settle")}>
+        <div
+          className={cn(
+            "absolute inset-0",
+            // Fades only while idle: at the end the blocks hand over to the full image without a dip.
+            state === "idle" && "transition-opacity duration-500",
+            state === "idle" ? "opacity-40" : state === "running" && tiles ? "opacity-0" : "opacity-100",
           )}
+        >
+          {/* Keyed: a new world zooms in softly while you type */}
+          <div key={view.src ?? view.scene} className="stage-in absolute inset-0">
+            {view.src ? (
+              <Image ref={img} src={view.src} alt="" fill sizes="(min-width: 1280px) 640px, 100vw" className="object-cover" />
+            ) : (
+              <BlockScene theme={view.scene} className="absolute inset-0 h-full w-full" />
+            )}
+          </div>
         </div>
-        {/* Curtain: lifts from the bottom as the world gets built */}
-        {state === "running" && (
-          <div
-            aria-hidden
-            className="studs absolute inset-0 origin-top bg-[#0c0e12]"
-            style={{ transform: `scaleY(${1 - p})` }}
-          >
-            <div className="absolute inset-x-0 bottom-0 h-[3px] bg-accent shadow-[0_0_24px_4px_rgb(166_255_77/0.5)]" />
+
+        {/* Running: the world drops in block by block (same file, already cached) */}
+        {state === "running" && tiles && (
+          <div aria-hidden className="studs absolute inset-0">
+            {tiles.list.map((t, k) => (
+              <span
+                key={k}
+                className="block-tile"
+                style={
+                  {
+                    left: t.x,
+                    top: t.y,
+                    width: t.w,
+                    height: t.h,
+                    backgroundImage: `url("${tiles.url}")`,
+                    backgroundSize: t.bgSize,
+                    backgroundPosition: t.bgPos,
+                    "--d": `${t.d}s`,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
           </div>
         )}
-        <span className="pill-glass absolute top-3 left-3 px-2.5 py-1 text-[12.5px] text-fg-2">Illustration</span>
-        <AnimatePresence>
+
+        {/* No render for this world: a curtain lifts from the bottom instead */}
+        {curtain && (
+          <div aria-hidden className="studs absolute inset-0 origin-top bg-[#0c0e12]" style={{ transform: `scaleY(${1 - p})` }}>
+            <div className="absolute inset-x-0 bottom-0 h-[3px] bg-accent" />
+          </div>
+        )}
+
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/75 to-transparent" />
+        <span className="pill-glass absolute top-3 right-3 px-2.5 py-1 text-[12px] text-fg-2">Illustration</span>
+
+        {state !== "idle" && (
+          <span className="tile-dark absolute top-3 left-3 !bg-[rgb(14_16_20/0.88)] px-3 py-1.5">
+            <span className="sr-only">Bauzeit </span>
+            <span className="text-display text-[15px] font-black text-fg tabular-nums">{formatTimer(p * EXAMPLE_SECONDS)}</span>
+          </span>
+        )}
+
+        <AnimatePresence mode="wait">
           {state === "idle" && (
             <m.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="tile-dark absolute inset-x-6 bottom-6 mx-auto max-w-[320px] px-4 py-2.5 text-center text-[14px] text-fg-2"
+              key="idle"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.35, ease: EASE }}
+              className="tile-dark absolute inset-x-4 bottom-4 mx-auto max-w-[340px] !bg-[rgb(14_16_20/0.9)] px-4 py-2.5 text-center text-[14px] text-fg-2"
             >
               {idleHint}
             </m.p>
           )}
+          {state === "running" && (
+            <m.div
+              key="run"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              transition={{ duration: 0.4, ease: EASE }}
+              className="tile-dark absolute inset-x-3 bottom-3 !bg-[rgb(14_16_20/0.92)] px-4 pt-3 pb-3.5 sm:inset-x-4 sm:bottom-4"
+            >
+              <div className="flex items-center gap-3">
+                <span className="size-2 shrink-0 rounded-[2px] bg-accent motion-safe:animate-pulse" aria-hidden />
+                <span className="relative h-5 min-w-0 flex-1 overflow-hidden">
+                  <AnimatePresence initial={false}>
+                    <m.span
+                      key={active}
+                      initial={{ y: 18, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -18, opacity: 0 }}
+                      transition={{ duration: 0.35, ease: EASE }}
+                      className="absolute inset-0 truncate text-[14px] font-semibold text-fg"
+                    >
+                      {steps[active]}
+                    </m.span>
+                  </AnimatePresence>
+                </span>
+                <span className="shrink-0 text-[13px] text-muted tabular-nums">
+                  {active + 1} von {steps.length}
+                </span>
+              </div>
+              <div className="mt-2.5 flex gap-1" aria-hidden>
+                {Array.from({ length: BRICKS }, (_, i) => (
+                  <span
+                    key={i}
+                    className={cn(
+                      "h-2.5 flex-1 rounded-[2px] transition-[background-color,box-shadow] duration-200",
+                      p * BRICKS > i + 0.02 ? "bg-[linear-gradient(180deg,#b8ff6a,#95ec3c)] shadow-[0_2px_0_#3f8a12]" : "bg-white/[0.08] shadow-[0_2px_0_#050608]",
+                    )}
+                  />
+                ))}
+              </div>
+            </m.div>
+          )}
           {state === "done" && (
             <m.span
-              initial={{ opacity: 0, y: 10, scale: 0.9 }}
+              key="done"
+              initial={{ opacity: 0, y: 10, scale: 0.85 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.45, ease: EASE }}
+              transition={{ duration: 0.5, ease: EASE }}
               className="btn-mini absolute bottom-4 left-4 inline-flex items-center gap-2 px-3.5 py-2 text-[14px]"
             >
               <IconCheck className="size-4" />
@@ -112,47 +232,23 @@ export function BuildPanel({
         </AnimatePresence>
       </div>
 
-      <div className="p-6 sm:p-7">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-[13px] text-muted">{state === "idle" ? "Dein Spiel" : state === "running" ? "Wird gebaut" : "Bereit zum Veröffentlichen"}</p>
-            <p className="text-display mt-0.5 truncate text-[22px] font-black text-fg">{run?.title ?? "Noch ohne Namen"}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-[13px] text-muted">Bauzeit</p>
-            <p className="text-display mt-0.5 text-[22px] font-black text-fg tabular-nums">{formatTimer(p * EXAMPLE_SECONDS)}</p>
-          </div>
-        </div>
+      <div className="px-3.5 pt-5 pb-3 sm:px-4">
+        <p className="text-[13px] text-muted">{state === "idle" ? "Dein Spiel" : state === "running" ? "Wird gebaut" : "Bereit zum Veröffentlichen"}</p>
+        <p className="text-display mt-0.5 truncate text-[23px] font-black text-fg">{run?.title ?? "Noch ohne Namen"}</p>
 
-        {/* Brick progress */}
-        <div className="mt-5 flex gap-1.5" aria-hidden>
-          {Array.from({ length: BRICKS }, (_, i) => {
-            const on = p * BRICKS > i + 0.02;
-            return (
-              <span
-                key={i}
-                className={cn(
-                  "h-4 flex-1 rounded-[3px] transition-[background-color,box-shadow] duration-200",
-                  on ? "bg-[linear-gradient(180deg,#b8ff6a,#95ec3c)] shadow-[0_3px_0_#3f8a12]" : "bg-white/[0.07] shadow-[0_3px_0_#050608]",
-                )}
-              />
-            );
-          })}
-        </div>
-
-        <ol className="mt-6 grid gap-2.5" aria-live="polite">
+        <ol className="mt-5 grid gap-2 sm:grid-cols-2 sm:gap-x-5" aria-live="polite">
           {steps.map((s, i) => {
             const done = state === "done" || (state === "running" && i < active);
             const now = state === "running" && i === active;
             return (
-              <li key={s} className={cn("flex items-center gap-3 text-[14.5px] transition-colors", done ? "text-fg" : now ? "text-fg" : "text-subtle")}>
+              <li key={s} className={cn("flex items-center gap-2.5 text-[14px] transition-colors duration-300", done || now ? "text-fg" : "text-subtle")}>
                 <span
                   className={cn(
-                    "grid size-6 shrink-0 place-items-center rounded-[7px] transition-colors",
+                    "grid size-[22px] shrink-0 place-items-center rounded-[6px] transition-colors duration-300",
                     done ? "btn-mini" : now ? "border-2 border-accent/70" : "border-2 border-white/10",
                   )}
                 >
-                  {done ? <IconCheck className="size-3.5" /> : now ? <span className="size-2 rounded-[2px] bg-accent motion-safe:animate-pulse" /> : null}
+                  {done ? <IconCheck className="tick-in size-3" /> : now ? <span className="size-1.5 rounded-[1px] bg-accent" /> : null}
                 </span>
                 {s}
               </li>
@@ -160,7 +256,7 @@ export function BuildPanel({
           })}
         </ol>
 
-        <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-5">
+        <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-4">
           {summary.map(([label, value]) => (
             <div key={label} className="min-w-0">
               <dt className="text-[13px] text-muted">{label}</dt>
@@ -173,8 +269,8 @@ export function BuildPanel({
 
         <AnimatePresence initial={false}>
           {state === "done" && (
-            <m.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.4, ease: EASE }} className="overflow-hidden">
-              <div className="flex flex-wrap items-center gap-3 pt-6">
+            <m.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: EASE }}>
+              <div className="flex flex-wrap items-center gap-3 pt-5">
                 <Button disabled title="Kommt, sobald Roblox verbunden ist">
                   Veröffentlichen
                 </Button>
@@ -189,9 +285,7 @@ export function BuildPanel({
           )}
         </AnimatePresence>
 
-        <p className="mt-5 text-[13px] leading-relaxed text-subtle">
-          Demo: beschleunigt, es wird noch nichts gebaut oder veröffentlicht. Die Bauzeit ist ein Beispielwert.
-        </p>
+        <p className="mt-4 text-[12.5px] leading-relaxed text-subtle">Demo: beschleunigt, es wird noch nichts gebaut oder veröffentlicht. Die Bauzeit ist ein Beispielwert.</p>
       </div>
     </div>
   );

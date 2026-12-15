@@ -55,29 +55,45 @@ export function IdeaBuilder() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] xl:items-start">
-      <form onSubmit={start} className="flex flex-col gap-8">
+    <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] xl:items-start">
+      <form onSubmit={start} className="flex min-w-0 flex-col gap-8">
         <section>
-          <label htmlFor="idea" className="text-display mb-3 block text-[1.2rem] font-black text-fg">
+          <label htmlFor="idea" className="text-display block text-[1.45rem] leading-tight font-black text-fg">
             Deine Idee
           </label>
-          <TypingField paused={run !== null} id="idea" value={idea} onChange={setIdea} examples={EXAMPLES} focusHint="Was macht man, wo spielt es, was ist der Twist?" />
-          <p className="mt-2.5 text-[13.5px] text-muted">Ein Satz reicht. Je genauer, desto näher kommt das Spiel an deine Idee.</p>
+          <p className="mt-1.5 mb-3.5 text-[14.5px] leading-relaxed text-muted">Was macht man, wo spielt es, was ist besonders. Je genauer, desto näher kommt das Spiel an deine Idee.</p>
+          <TypingField
+            paused={run !== null}
+            id="idea"
+            value={idea}
+            onChange={setIdea}
+            examples={EXAMPLES}
+            focusHint="Was macht man, wo spielt es, was ist der Twist?"
+            rows={3}
+            bar={
+              <Button type="submit" disabled={!ok} className="min-w-[136px]">
+                {run ? "Neu bauen" : "Spiel bauen"}
+              </Button>
+            }
+          />
+          <p className="mt-2.5 text-[13.5px] text-subtle">{ok ? "Veröffentlicht wird erst, wenn du es freigibst." : "Ein Satz mit ein paar Wörtern reicht."}</p>
         </section>
 
         <section>
-          <h2 className="text-display mb-1 text-[1.2rem] font-black text-fg">Genre</h2>
-          <p className="mb-3 text-[13.5px] text-muted">Optional. Automatisch erkennt es aus deinem Satz.</p>
+          <div className="mb-3.5 flex items-baseline justify-between gap-4">
+            <h2 className="text-display text-[1.1rem] font-black text-fg">Genre</h2>
+            <p className="text-[13.5px] text-muted">Optional, sonst erkennt es Risebrick</p>
+          </div>
           <fieldset>
             <legend className="sr-only">Genre</legend>
-            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-7 xl:grid-cols-4 2xl:grid-cols-7">
+            <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-7 xl:grid-cols-4 2xl:grid-cols-7">
               {GENRES.map((g) => {
                 const active = genre === g.name;
                 return (
                   <label
                     key={g.name}
                     className={cn(
-                      "group flex cursor-pointer flex-col items-center gap-2 rounded-[14px] border-2 px-2 pt-4 pb-3 transition-[border-color,transform,box-shadow,background-color] duration-200",
+                      "group flex cursor-pointer flex-col items-center gap-1.5 rounded-[14px] border-2 px-1.5 pt-3.5 pb-2.5 transition-[border-color,transform,box-shadow,background-color] duration-200",
                       "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
                       active
                         ? "-translate-y-1 border-accent bg-accent/[0.07] shadow-[0_5px_0_#2c5c0f]"
@@ -85,23 +101,16 @@ export function IdeaBuilder() {
                     )}
                   >
                     <input type="radio" name="genre" checked={active} onChange={() => setGenre(g.name)} className="sr-only" />
-                    <span className="flex h-12 items-end justify-center transition-transform duration-300 group-hover:-translate-y-0.5">
-                      <BlockPile cubes={g.cubes} color={g.color} size={56} maxHeight={46} />
+                    <span className="flex h-11 items-end justify-center transition-transform duration-300 group-hover:-translate-y-0.5">
+                      <BlockPile cubes={g.cubes} color={g.color} size={50} maxHeight={42} />
                     </span>
-                    <span className={cn("text-display text-[13px] font-bold", active ? "text-fg" : "text-fg-2")}>{g.name}</span>
+                    <span className={cn("text-display text-[12.5px] font-bold", active ? "text-fg" : "text-fg-2")}>{g.name}</span>
                   </label>
                 );
               })}
             </div>
           </fieldset>
         </section>
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button type="submit" size="lg" disabled={!ok} className="sm:min-w-[240px]">
-            {run ? "Neu bauen" : "Spiel bauen"}
-          </Button>
-          <p className="text-[13.5px] text-subtle">{ok ? "Veröffentlicht wird erst, wenn du es freigibst." : "Ein Satz mit ein paar Wörtern reicht."}</p>
-        </div>
       </form>
 
       <div ref={panel} className="scroll-mt-20 xl:sticky xl:top-6">
@@ -110,7 +119,7 @@ export function IdeaBuilder() {
           run={run}
           steps={STEPS}
           preview={art}
-          idleHint="Schreib deine Idee und drück auf Spiel bauen."
+          idleHint={ok ? "Drück auf Spiel bauen." : "Schreib deine Idee."}
           summary={[
             ["Genre", genre === "Automatisch" ? "erkennt Risebrick" : genre],
             ["Idee", ok ? idea.trim() : null],
