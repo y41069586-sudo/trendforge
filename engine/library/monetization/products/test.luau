@@ -1,0 +1,25 @@
+--!strict
+local M = require("./shared")
+
+return function(t: any)
+	t.test("replayed receipt after spending does not restore a credit", function()
+		local d = {}
+		t.expect(M.credit(d, "1", "revive")).toBe(true)
+		t.expect(M.credit(d, "1", "revive")).toBe(false)
+		t.expect(M.spend(d, "revive")).toBe(true)
+		t.expect(M.credit(d, "1", "revive")).toBe(false)
+		t.expect(M.spend(d, "revive")).toBe(false)
+		t.expect(function()
+			M.credit(d, "1", "other")
+		end).toThrow("conflict")
+	end)
+	t.test("reconciliation after unknown commit result", function()
+		local Save = require("../../core/save/shared")
+		local s = Save.claim(nil, "a", 0, 10, 1, {})
+		M.credit(s.data, "2", "revive")
+		local stored = Save.write(s, "a", 1, 10, s.data, false)
+		local reconnect = Save.claim(stored, "b", 12, 10, 1, {})
+		M.credit(reconnect.data, "2", "revive")
+		t.expect(reconnect.data.credits.revive).toBe(1)
+	end)
+end

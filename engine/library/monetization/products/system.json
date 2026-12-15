@@ -1,0 +1,36 @@
+{
+  "id": "monetization/products",
+  "title": "Durable product credits",
+  "summary": "Configure entries from declared products. Client :Prompt(key). Server ProcessReceipt credits profile.credits[key] once per PurchaseId, atomically with profile.receipts. Credited(player,key) only on first confirmed grant. :Spend(player,key) persists one debit. Always read remaining balance on Ready. Handle false by retrying later.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/save"
+  ],
+  "config": {
+    "entries": {
+      "type": "list",
+      "maxItems": 64,
+      "default": [],
+      "description": "Existing Roblox IDs mapped to declared monetization keys",
+      "items": {
+        "type": "object",
+        "description": "One association",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "GameSpec key"
+          },
+          "id": {
+            "type": "integer",
+            "min": 1,
+            "max": 9007199254740991,
+            "description": "Roblox ID"
+          }
+        }
+      }
+    }
+  }
+}
