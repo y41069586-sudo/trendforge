@@ -1,4 +1,4 @@
-# Trendforge Engine (Phase 5)
+# Risebrick Engine (Phase 5)
 
 The engine turns a prompt or a trend into a complete Roblox game, in any genre. It works the same for horror with cutscenes and a story as for a tycoon or a flight game. The rules are in `CLAUDE.md`, Phase 5. This README covers the code.
 
@@ -31,8 +31,8 @@ The engine is built to **learn on its own**, not to be taught each genre (see Ph
 | Rojo build → `game.rbxlx` | done |
 | Game gates: Selene, Rojo, place structure (Lune reads the place) | done |
 | Library gates: Selene without warnings + Luau tests with Lune | done |
-| Building blocks: `core/signal`, `core/state`, `camera/sequence`, `world/atmosphere` | done (16 Luau tests) |
-| Building blocks: networking, saving, economy, inventory, spawner, conveyor belts, vehicle physics, NPC agent, combat, abilities, sound, UI, monetization, leaderboard | open (5.1) |
+| M1 • 34 systems from HANDOFF §4 | 57 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
+| M1 • example builds | Both horror examples, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
 | Agent loop with the Anthropic API, API reference, cost log | open (5.2) |
 | Self-filling skill library + test catalogue | open (5.3) |
 | Luau Execution API tests, playtest farm | open (5.4) |
@@ -42,7 +42,13 @@ Examples:
 - `examples/horror-intro.json`: horror with an intro cutscene (camera moves, subtitles, a jumpscare event), chapter flow, dark atmosphere, and a glue module (`custom/IntroScare`) that turns the cutscene event into a camera shake.
 - `examples/horror-atmosphaere.json`: atmosphere only.
 
+- `examples/tycoon.json` uses production plots, conveyor belts and pooled crystals. Persistence needs a separate published test experience with Studio API access.
+- `examples/flight.json` uses a seat with server-controlled forces. Arrow keys drive, R and F control pitch. Check landing and network ownership in Studio.
+
 ## Commands
+
+Use Rojo 7.7.1, Selene 0.33, Lune 0.11.2, Node 22.18+ and luau-lsp. For the additional offline type gate, download [Roblox type definitions](https://github.com/JohnnyMorganz/luau-lsp/blob/main/scripts/globalTypes.d.luau) and set `RISEBRICK_TYPES` to the absolute file path. Without it, legacy commands skip the type gate. This checks runtime scripts and building blocks, excluding the Lune test harness. The signatures are supplementary to the Roblox API dump.
+
 
 ```bash
 cd engine
