@@ -173,6 +173,7 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • M7 lokal** – Job-API auf Loopback, persistente Warteschlange und Abbruch getestet. Fünf Chart-Aufträge im Nachtlauf mit 0 USD vorgemerkt. Kein VPS, kein Zeitplan, keine Dashboard-Änderung.
 - **Phase 5 • M6 wartet auf Owner** – Studio-MCP-Treiber für Tool-Erkennung und lokale Screenshots. Planvalidierung geprüft. Keine echten Clients, Screenshots oder Vision-Bewertung.
 - **Phase 5 • M5 wartet auf Owner** – Open-Cloud-Adapter für Testversionen und Luau-Logikcheck, drei Protokolltests grün. Kein Serverlauf, keine Veröffentlichung, kein Kauf.
 - **Phase 5 • M4 lokal** – BM25-Kandidaten, Wiederverwendung mit Testmodell belegt, 60 Fälle in zwölf Kategorien. Offline drei Referenz-Bauten und vier von 180 Kriterien belegt. Rest offen. Keine API-Kosten.

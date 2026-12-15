@@ -38,7 +38,7 @@ The engine is built to **learn on its own**, not to be taught each genre (see Ph
 | M4 • BM25 and benchmark | Local candidate reuse tested, 60 prompts across 12 categories. Four of 180 checks measured offline. |
 | M5 • Open Cloud | Script, adapter and three mock protocol tests. Waiting for owner and real server. |
 | M6 • Studio | MCP discovery and capture driver with local plan tests. Studio and image review await owner. |
-| Night shift | open (5.5) |
+| M7 • worker and night shift | Local queue, API, cancellation, per-build limits and zero-budget night tested. No paid schedule or hosted deployment. |
 
 Examples:
 - `examples/horror-intro.json`: horror with an intro cutscene (camera moves, subtitles, a jumpscare event), chapter flow, dark atmosphere, and a glue module (`custom/IntroScare`) that turns the cutscene event into a camera shake.
@@ -136,3 +136,11 @@ Use the [built-in Studio MCP server](https://create.roblox.com/docs/studio/mcp) 
 2. Start a test with 1, 2 and 4 players in separate runs. Use Studio's multiplayer test controls and confirm that all clients belong to the same server. Use the actual IDs and argument names from discovery. No assumed tool parameters are sent.
 3. Create a local JSON plan in out/ with players and an ordered steps array. Each step has name, args including studio_id, optional waitMs before the action and a checkpoint for each screen_capture. Include character_navigation per client, user_keyboard_input or user_mouse_input for interactions, get_console_output and captures named intro, card, locker, door, chase, down, revive and finale. If using start_stop_play, provide a matching stop action at the top level. See src/studio.test.ts for the plan structure.
 4. Run `npm run studio -- out/plan.json`. Inspect out/studio/&lt;id&gt; locally. Check late join, departures, revive, duplicate test purchase delivery, objective order, sub-0.5-second scene skew, phone layout, lighting and readability. The capture driver cannot certify these. No external vision upload is enabled. Keep the report ungesehen until real playthrough and image review. Choose thumbnails only from approved captures.
+
+## Local worker and night shift
+
+Set RISEBRICK_JOB_TOKEN to a private random value of at least 24 characters. Run `npm run worker` on the owner machine. Keep port 8787 on loopback. A single worker owns out/jobs. It persists requests locally, resumes queued work at startup and marks interrupted jobs instead of charging for a retry. The local queue contains creator prompts. Use a private working directory and never put secrets or player information in prompts.
+
+Send Authorization with the Bearer token. POST /jobs accepts JSON with prompt, optional trend and twist, budgetUsd, maxHours, maxTokens and repairs. GET /jobs/&lt;id&gt; returns status, stage, estimated progress, costs, logs, build ID and screenshot list. DELETE cancels an active or queued job. Screenshots require separate Studio testing and are not linked automatically. An interrupted paid request may incur costs. Reconcile with the provider before retrying. The worker cap RISEBRICK_JOB_USD defaults to zero. A nonzero request also needs model authorization and price ceilings.
+
+`npm run night` creates one UTC-dated report per day in out/nights, using chart-derived mechanics and outstanding retries. Zero spend prepares a queue only. After separate permission for paid nights, configure RISEBRICK_NIGHT_USD, RISEBRICK_NIGHT_TOKENS and RISEBRICK_JOB_USD, then run `npm run night -- --paid` from the worker directory. The UTC date lock also applies to dry runs. No scheduler, server provisioning, Supabase or dashboard integration is active.

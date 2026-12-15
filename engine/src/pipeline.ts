@@ -103,6 +103,12 @@ type Event = {
 export type Options = {
   model?: Model;
   base?: string;
+  onCost?: (cost: {
+    usd: number;
+    inputTokens: number;
+    outputTokens: number;
+    unconfirmedUsd: number;
+  }) => void;
   onStage?: (stage: string) => void;
 };
 export async function generate(
@@ -143,6 +149,7 @@ export async function generate(
     usd += event.usd;
     appendFileSync(join(dir, "calls.jsonl"), JSON.stringify(event) + "\n");
     save("cost.json", costs());
+    options.onCost?.(costs());
   };
   const remaining = () => {
     const left = deadline - Date.now();
