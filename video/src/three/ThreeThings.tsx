@@ -91,9 +91,9 @@ function Kicker({ t }: { t: number }) {
   const p = i === 0 ? ez(t, 0.1, 0.5) : ez(t, at, at + 0.35);
   const shown = Math.ceil(text.length * Math.min(1, p * 1.4));
   return (
-    <div style={{ position: "absolute", left: 58, top: 78, display: "flex", alignItems: "center", gap: 16 }}>
-      <div style={{ width: 16, height: 16, borderRadius: 99, background: LIME, boxShadow: "0 0 0 6px rgba(166,255,77,0.18)" }} />
-      <div style={{ fontFamily: MONO_FONT, fontWeight: 600, fontSize: 25, letterSpacing: "0.26em", color: "rgba(255,255,255,0.92)", textShadow: "0 2px 10px rgba(0,0,0,0.45)" }}>
+    <div style={{ position: "absolute", left: 52, top: 66, display: "flex", alignItems: "center", gap: 13 }}>
+      <div style={{ width: 13, height: 13, borderRadius: 99, background: LIME, boxShadow: "0 0 0 5px rgba(166,255,77,0.18)" }} />
+      <div style={{ fontFamily: MONO_FONT, fontWeight: 600, fontSize: 20, letterSpacing: "0.26em", color: "rgba(255,255,255,0.92)", textShadow: "0 2px 10px rgba(0,0,0,0.45)" }}>
         {text.slice(0, shown)}
       </div>
     </div>
@@ -116,12 +116,12 @@ function ChapterBar({ t }: { t: number }) {
     <div
       style={{
         position: "absolute",
-        left: 50,
-        top: 134,
+        left: 46,
+        top: 104,
         display: "flex",
         alignItems: "center",
         gap: 6,
-        padding: 8,
+        padding: 6,
         borderRadius: 99,
         background: "rgba(14,16,34,0.82)",
         border: "2px solid rgba(255,255,255,0.07)",
@@ -139,8 +139,8 @@ function ChapterBar({ t }: { t: number }) {
             style={{
               display: "flex",
               alignItems: "center",
-              height: 58,
-              padding: "0 20px",
+              height: 44,
+              padding: "0 16px",
               borderRadius: 99,
               background: `rgba(166,255,77,${active})`,
               boxShadow: done > 0 ? `inset 0 0 0 2px rgba(166,255,77,${done})` : undefined,
@@ -150,7 +150,7 @@ function ChapterBar({ t }: { t: number }) {
               style={{
                 fontFamily: MONO_FONT,
                 fontWeight: 700,
-                fontSize: 25,
+                fontSize: 20,
                 letterSpacing: "0.06em",
                 color: active > 0.5 ? LIME_INK : done > 0.5 ? LIME : "rgba(255,255,255,0.5)",
               }}
@@ -162,11 +162,11 @@ function ChapterBar({ t }: { t: number }) {
                 display: "inline-block",
                 overflow: "hidden",
                 whiteSpace: "nowrap",
-                maxWidth: active * 150,
-                marginLeft: active * 12,
+                maxWidth: active * 120,
+                marginLeft: active * 10,
                 fontFamily: ROUND,
                 fontWeight: 900,
-                fontSize: 30,
+                fontSize: 24,
                 color: LIME_INK,
                 opacity: active,
               }}
@@ -184,7 +184,7 @@ function ChapterBar({ t }: { t: number }) {
 
 type Seg = [string, boolean?];
 
-function Headline({ t, a, b, lines, top = 300, size = 124 }: { t: number; a: number; b: number; lines: Seg[][]; top?: number; size?: number }) {
+function Headline({ t, a, b, lines, top = 250, size = 86 }: { t: number; a: number; b: number; lines: Seg[][]; top?: number; size?: number }) {
   if (t < a || t > b) return null;
   const r = reveal(t, a, b);
   return (
@@ -227,14 +227,14 @@ function HookTitle({ t }: { t: number }) {
   const s3 = t >= T_3 - 0.03 ? 1 + 0.22 * Math.sin(Math.min(1, bump) * Math.PI) : 1;
   const l2 = reveal(t, 0.42, out, 0.4, 0.2);
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 236, textAlign: "center", fontFamily: ROUND, fontWeight: 900, textShadow: SOFT }}>
-      <div style={{ fontSize: 196, lineHeight: 1, letterSpacing: "-0.03em", color: INK, ...r.style, transform: `translate3d(0, ${(1 - r.p) * 30}px, 0) scale(${lerp(1.08, 1, r.p)})` }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 196, textAlign: "center", fontFamily: ROUND, fontWeight: 900, textShadow: SOFT }}>
+      <div style={{ fontSize: 158, lineHeight: 1, letterSpacing: "-0.03em", color: INK, ...r.style, transform: `translate3d(0, ${(1 - r.p) * 30}px, 0) scale(${lerp(1.08, 1, r.p)})` }}>
         <span style={{ display: "inline-block", color: LIME, transform: `scale(${s3})` }}>3</span> things
       </div>
-      <div style={{ fontSize: 72, lineHeight: 1.08, marginTop: 6, color: INK, ...l2.style, transform: `translate3d(0, ${(1 - l2.p) * 20}px, 0)` }}>
+      <div style={{ fontSize: 54, lineHeight: 1.1, marginTop: 4, color: INK, ...l2.style, transform: `translate3d(0, ${(1 - l2.p) * 20}px, 0)` }}>
         before your next
         <br />
-        <span style={{ color: LIME, fontSize: 92 }}>Roblox game</span>
+        <span style={{ color: LIME, fontSize: 70 }}>Roblox game</span>
       </div>
     </div>
   );
@@ -242,14 +242,14 @@ function HookTitle({ t }: { t: number }) {
 
 /* -------------------------------------------------------------------- tags */
 
-function Tag({ t, at, children, dark = false, size = 30 }: { t: number; at: number; children: React.ReactNode; dark?: boolean; size?: number }) {
+function Tag({ t, at, children, dark = false, size = 23 }: { t: number; at: number; children: React.ReactNode; dark?: boolean; size?: number }) {
   const p = popIn(t, at);
   const base: React.CSSProperties = {
     fontFamily: MONO_FONT,
     fontWeight: 700,
     fontSize: size,
     letterSpacing: "0.12em",
-    padding: "16px 26px",
+    padding: "12px 20px",
     borderRadius: 99,
     whiteSpace: "nowrap",
     color: dark ? INK : LIME_INK,
@@ -262,7 +262,7 @@ function Tag({ t, at, children, dark = false, size = 30 }: { t: number; at: numb
 }
 
 function TagRow({ top, children }: { top: number; children: React.ReactNode }) {
-  return <div style={{ position: "absolute", left: 40, right: 40, top, display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>{children}</div>;
+  return <div style={{ position: "absolute", left: 40, right: 40, top, display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>{children}</div>;
 }
 
 /* --------------------------------------------------------------- chapter 1 */
@@ -277,15 +277,15 @@ function ThumbUp({ size = 30, color = "rgba(255,255,255,0.7)" }: { size?: number
 
 /** Corner brackets that snap onto a highlighted tile. */
 function Brackets({ p }: { p: number }) {
-  const off = lerp(40, -10, p);
-  const L = 46;
+  const off = lerp(30, -8, p);
+  const L = 34;
   const s: React.CSSProperties = { position: "absolute", width: L, height: L, borderColor: LIME, borderStyle: "solid", borderWidth: 0, opacity: Math.min(1, p * 2) };
   return (
     <>
-      <div style={{ ...s, left: -off, top: -off, borderLeftWidth: 7, borderTopWidth: 7, borderTopLeftRadius: 16 }} />
-      <div style={{ ...s, right: -off, top: -off, borderRightWidth: 7, borderTopWidth: 7, borderTopRightRadius: 16 }} />
-      <div style={{ ...s, left: -off, bottom: -off, borderLeftWidth: 7, borderBottomWidth: 7, borderBottomLeftRadius: 16 }} />
-      <div style={{ ...s, right: -off, bottom: -off, borderRightWidth: 7, borderBottomWidth: 7, borderBottomRightRadius: 16 }} />
+      <div style={{ ...s, left: -off, top: -off, borderLeftWidth: 5, borderTopWidth: 5, borderTopLeftRadius: 16 }} />
+      <div style={{ ...s, right: -off, top: -off, borderRightWidth: 5, borderTopWidth: 5, borderTopRightRadius: 16 }} />
+      <div style={{ ...s, left: -off, bottom: -off, borderLeftWidth: 5, borderBottomWidth: 5, borderBottomLeftRadius: 16 }} />
+      <div style={{ ...s, right: -off, bottom: -off, borderRightWidth: 5, borderBottomWidth: 5, borderBottomRightRadius: 16 }} />
     </>
   );
 }
@@ -304,27 +304,36 @@ function ChapterOne({ t }: { t: number }) {
       <div
         style={{
           position: "absolute",
-          left: 264,
-          top: 226,
-          width: 552,
-          padding: 20,
+          left: 150,
+          top: 196,
+          width: 780,
+          padding: 18,
+          display: "flex",
+          alignItems: "center",
+          gap: 22,
           ...CARD,
           opacity: Math.min(1, card * 2) * (1 - out),
           filter: `blur(${out * 10}px)`,
           transform: `translate3d(0, ${(1 - card) * 60}px, 0) scale(${lerp(0.9, 1, card)})`,
         }}
       >
-        <div style={{ position: "relative" }}>
-          <Img src={staticFile("rec/aes-thumb.jpg")} style={{ display: "block", width: 508, height: 286, objectFit: "cover", borderRadius: 16 }} />
+        <div style={{ position: "relative", flex: "none" }}>
+          <Img src={staticFile("rec/aes-thumb.jpg")} style={{ display: "block", width: 300, height: 169, objectFit: "cover", borderRadius: 14 }} />
           <Brackets p={br} />
         </div>
-        <div style={{ marginTop: 14, fontFamily: ROUND, fontWeight: 900, fontSize: 34, color: INK }}>Advanced Engine Simulator</div>
-        <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 8, fontFamily: ROUND, fontWeight: 800, fontSize: 26, color: "rgba(255,255,255,0.7)" }}>
-          <ThumbUp size={26} /> 95% Rating
+        <div>
+          <div style={{ fontFamily: ROUND, fontWeight: 900, fontSize: 36, lineHeight: 1.08, color: INK }}>
+            Advanced Engine
+            <br />
+            Simulator
+          </div>
+          <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8, fontFamily: ROUND, fontWeight: 800, fontSize: 24, color: "rgba(255,255,255,0.7)" }}>
+            <ThumbUp size={24} /> 95% Rating
+          </div>
         </div>
       </div>
       <div style={{ opacity: 1 - out }}>
-        <TagRow top={668}>
+        <TagRow top={430}>
           <Tag t={t} at={T_17}>
             17 DAYS OLD
           </Tag>
@@ -334,12 +343,12 @@ function ChapterOne({ t }: { t: number }) {
             </Tag>
           </div>
         </TagRow>
-        <TagRow top={752}>
+        <TagRow top={504}>
           <div
             style={{
               fontFamily: MONO_FONT,
               fontWeight: 600,
-              fontSize: 22,
+              fontSize: 18,
               letterSpacing: "0.18em",
               color: "rgba(255,255,255,0.8)",
               textShadow: "0 2px 8px rgba(0,0,0,0.6)",
@@ -370,20 +379,20 @@ function TwistCard({ t }: { t: number }) {
     <div
       style={{
         position: "absolute",
-        left: 110,
-        right: 110,
-        top: 470,
-        padding: "26px 32px",
+        left: 170,
+        right: 170,
+        top: 370,
+        padding: "20px 26px",
         ...CARD,
         opacity: Math.min(1, card * 2) * (1 - out),
         filter: `blur(${out * 10}px)`,
         transform: `translate3d(0, ${(1 - card) * 50}px, 0) scale(${lerp(0.9, 1, card)})`,
       }}
     >
-      <div style={{ fontFamily: MONO_FONT, fontWeight: 700, fontSize: 22, letterSpacing: "0.2em", color: LIME }}>YOUR TWIST</div>
-      <div style={{ marginTop: 10, fontFamily: ROUND, fontWeight: 900, fontSize: 46, color: INK, whiteSpace: "nowrap" }}>
+      <div style={{ fontFamily: MONO_FONT, fontWeight: 700, fontSize: 18, letterSpacing: "0.2em", color: LIME }}>YOUR TWIST</div>
+      <div style={{ marginTop: 8, fontFamily: ROUND, fontWeight: 900, fontSize: 38, color: INK, whiteSpace: "nowrap" }}>
         {TWIST.slice(0, n)}
-        <span style={{ display: "inline-block", width: 5, height: 46, marginLeft: 4, background: LIME, verticalAlign: "-6px", opacity: caret ? 1 : 0 }} />
+        <span style={{ display: "inline-block", width: 4, height: 38, marginLeft: 4, background: LIME, verticalAlign: "-6px", opacity: caret ? 1 : 0 }} />
       </div>
     </div>
   );
@@ -392,19 +401,19 @@ function TwistCard({ t }: { t: number }) {
 function ChapterTwo({ t }: { t: number }) {
   return (
     <>
-      <Headline t={t} a={T_TWO + 0.05} b={T_CHANGE - 0.04} lines={[[["Your own "], ["twist", true]]]} top={300} />
+      <Headline t={t} a={T_TWO + 0.05} b={T_CHANGE - 0.04} lines={[[["Your own "], ["twist", true]]]} top={230} />
       <TwistCard t={t} />
       {t >= T_KEEP && t < T_CHANGE && (
-        <TagRow top={640}>
+        <TagRow top={360}>
           <Tag t={t} at={T_KEEP + 0.05} dark>
             KEEP: THE MECHANIC
           </Tag>
         </TagRow>
       )}
-      <Headline t={t} a={T_CHANGE} b={T_THREE - 0.05} lines={[[["Change the "], ["rest", true]]]} top={270} />
+      <Headline t={t} a={T_CHANGE} b={T_THREE - 0.05} lines={[[["Change the "], ["rest", true]]]} top={230} />
       {t >= T_CHANGE && t < T_THREE - 0.05 && (
         <div style={{ opacity: 1 - ez(t, T_THREE - 0.27, T_THREE - 0.05) }}>
-          <TagRow top={440}>
+          <TagRow top={350}>
             <Tag t={t} at={T_WORLD}>
               NEW WORLD
             </Tag>
@@ -434,7 +443,7 @@ const INS_END = INS_A + (BUILD_SRC_TO - BUILD_SRC_FROM) / INS_RATE;
 const CROP = { y: 448, h: 760 };
 
 function BuildInsert({ t }: { t: number }) {
-  const w = 560;
+  const w = 480;
   const k = w / 1000;
   const style: React.CSSProperties = { position: "absolute", left: -40 * k, top: -CROP.y * k, width: 1080 * k, height: 1920 * k };
   return (
@@ -452,14 +461,14 @@ function ChapterThree({ t }: { t: number }) {
   const out = ez(t, INS_B - 0.2, INS_B);
   return (
     <>
-      <Headline t={t} a={T_FAST - 0.25} b={CUT_MED3 - 0.03} lines={[[["Be "], ["fast", true]]]} top={300} size={150} />
+      <Headline t={t} a={T_FAST - 0.25} b={CUT_MED3 - 0.03} lines={[[["Be "], ["fast", true]]]} top={220} size={120} />
       {t >= INS_A - 0.05 && t < INS_B && (
         <>
           <div
             style={{
               position: "absolute",
-              left: 242,
-              top: 220,
+              left: 282,
+              top: 196,
               padding: 18,
               ...CARD,
               opacity: Math.min(1, card * 2) * (1 - out),
@@ -471,13 +480,13 @@ function ChapterThree({ t }: { t: number }) {
               {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
                 <div key={c} style={{ width: 16, height: 16, borderRadius: 99, background: c, opacity: 0.85 }} />
               ))}
-              <div style={{ marginLeft: 14, fontFamily: MONO_FONT, fontSize: 20, color: "rgba(255,255,255,0.55)", letterSpacing: "0.04em" }}>risebrick.com/dashboard</div>
-              <div style={{ marginLeft: "auto", padding: "5px 12px", borderRadius: 99, background: LIME, color: LIME_INK, fontFamily: MONO_FONT, fontWeight: 700, fontSize: 17, letterSpacing: "0.12em" }}>DEMO, SPED UP</div>
+              <div style={{ marginLeft: 14, fontFamily: MONO_FONT, fontSize: 16, color: "rgba(255,255,255,0.55)", letterSpacing: "0.04em" }}>risebrick.com/dashboard</div>
+              <div style={{ marginLeft: "auto", padding: "5px 12px", borderRadius: 99, background: LIME, color: LIME_INK, fontFamily: MONO_FONT, fontWeight: 700, fontSize: 14, letterSpacing: "0.12em" }}>DEMO, SPED UP</div>
             </div>
             <BuildInsert t={t} />
           </div>
           <div style={{ opacity: 1 - out }}>
-            <TagRow top={742}>
+            <TagRow top={640}>
               <Tag t={t} at={T_WAIT - 0.05}>
                 TRENDS DON'T WAIT
               </Tag>
@@ -505,8 +514,8 @@ function RecapCard({ t, i }: { t: number; i: number }) {
   if (t < r.at) return null;
   const fly = sp(t, r.at, { damping: 15, stiffness: 170 });
   const shrink = sp(t, r.done, { damping: 17, stiffness: 190 });
-  const big = { x: 160, y: 300, w: 760 };
-  const small = { x: 54 + i * 332, y: 236, w: 308 };
+  const big = { x: 230, y: 250, w: 620 };
+  const small = { x: 84 + i * 312, y: 184, w: 288 };
   const w = lerp(big.w, small.w, shrink);
   const x = lerp(big.x, small.x, shrink);
   const y = lerp(big.y, small.y, shrink) + (1 - fly) * 900;
@@ -545,8 +554,8 @@ function RecapCard({ t, i }: { t: number; i: number }) {
             position: "absolute",
             left: lerp(18, 10, shrink),
             top: lerp(18, 10, shrink),
-            width: lerp(70, 44, shrink),
-            height: lerp(70, 44, shrink),
+            width: lerp(58, 40, shrink),
+            height: lerp(58, 40, shrink),
             borderRadius: 99,
             background: LIME,
             color: LIME_INK,
@@ -555,7 +564,7 @@ function RecapCard({ t, i }: { t: number; i: number }) {
             justifyContent: "center",
             fontFamily: MONO_FONT,
             fontWeight: 800,
-            fontSize: lerp(30, 20, shrink),
+            fontSize: lerp(26, 18, shrink),
           }}
         >
           0{i + 1}
@@ -567,7 +576,7 @@ function RecapCard({ t, i }: { t: number; i: number }) {
           textAlign: "center",
           fontFamily: ROUND,
           fontWeight: 900,
-          fontSize: lerp(60, 27, shrink),
+          fontSize: lerp(46, 24, shrink),
           lineHeight: 1.05,
           color: INK,
           textShadow: SOFT,
@@ -606,7 +615,7 @@ function Ending({ t }: { t: number }) {
           position: "absolute",
           left: 0,
           right: 0,
-          top: 240,
+          top: 196,
           textAlign: "center",
           fontFamily: ROUND,
           fontWeight: 900,
@@ -617,8 +626,8 @@ function Ending({ t }: { t: number }) {
           transform: `translate3d(0, ${(1 - r.p) * 30}px, 0) scale(${lerp(1.08, 1, r.p)})`,
         }}
       >
-        <div style={{ fontSize: 132, color: INK }}>Join the</div>
-        <div style={{ fontSize: 172, color: LIME }}>waitlist</div>
+        <div style={{ fontSize: 100, color: INK }}>Join the</div>
+        <div style={{ fontSize: 132, color: LIME }}>waitlist</div>
       </div>
       {t >= T_URL - 0.05 && (
         <div
@@ -626,16 +635,16 @@ function Ending({ t }: { t: number }) {
             position: "absolute",
             left: 0,
             right: 0,
-            top: 580,
+            top: 462,
             display: "flex",
             justifyContent: "center",
             transform: `translate3d(${sx}px, ${sy + (1 - url) * 30}px, 0) scale(${lerp(0.6, 1, url)})`,
             opacity: Math.min(1, url * 2),
           }}
         >
-          <div style={{ ...CARD, display: "flex", alignItems: "center", gap: 18, padding: "18px 36px 18px 22px", borderRadius: 99 }}>
-            <LogoMark size={64} />
-            <span style={{ fontFamily: ROUND, fontWeight: 900, fontSize: 62, color: INK }}>risebrick.com</span>
+          <div style={{ ...CARD, display: "flex", alignItems: "center", gap: 14, padding: "14px 30px 14px 18px", borderRadius: 99 }}>
+            <LogoMark size={50} />
+            <span style={{ fontFamily: ROUND, fontWeight: 900, fontSize: 48, color: INK }}>risebrick.com</span>
           </div>
         </div>
       )}
@@ -644,11 +653,11 @@ function Ending({ t }: { t: number }) {
           position: "absolute",
           left: 0,
           right: 0,
-          top: 718,
+          top: 572,
           textAlign: "center",
           fontFamily: MONO_FONT,
           fontWeight: 600,
-          fontSize: 23,
+          fontSize: 19,
           letterSpacing: "0.16em",
           color: "rgba(255,255,255,0.88)",
           textShadow: "0 2px 10px rgba(0,0,0,0.6)",
@@ -699,10 +708,10 @@ export function ThreeThings() {
         <Stage3D t={t} />
       </AbsoluteFill>
       {/* soft top shade so the white type always reads */}
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.12) 22%, rgba(0,0,0,0) 40%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.16) 0%, rgba(0,0,0,0.05) 14%, rgba(0,0,0,0) 26%)" }} />
 
       <HookTitle t={t} />
-      <Headline t={t} a={T_ONE + 0.05} b={CUT_MED1 - 0.03} lines={[[["Already"]], [["rising", true]]]} top={260} size={138} />
+      <Headline t={t} a={T_ONE + 0.05} b={CUT_MED1 - 0.03} lines={[[["Already "], ["rising", true]]]} top={210} size={96} />
       <ChapterOne t={t} />
       <ChapterTwo t={t} />
       <ChapterThree t={t} />

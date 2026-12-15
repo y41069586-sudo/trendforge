@@ -147,27 +147,34 @@ interface Shot {
   fov: number;
 }
 const SHOT = {
-  med: { pos: [0, 5.9, 12.5], look: [0, 5.0, 0], fov: 42 },
-  close: { pos: [0, 6.1, 7.4], look: [0, 5.15, 0], fov: 40 },
+  med: { pos: [0, 6.3, 15.5], look: [0, 5.0, 0], fov: 38 },
+  close: { pos: [0, 6.2, 9.2], look: [0, 5.2, 0], fov: 38 },
   crowd: { pos: [-0.9, 5.4, -2.0], look: [-5.0, 2.4, -15], fov: 50 },
-  wide: { pos: [0, 6.6, 20], look: [0, 5.0, -4], fov: 46 },
-  med2: { pos: [-2.2, 5.9, 12], look: [0, 5.0, 0], fov: 42 },
+  rocket: { pos: [0.9, 5.2, -2.0], look: [5.5, 3.0, -15], fov: 50 },
+  launch: { pos: [1.2, 2.6, -3.0], look: [5.5, 5.5, -15], fov: 58 },
+  wide: { pos: [0, 6.8, 21], look: [0, 5.0, -4], fov: 44 },
+  med2: { pos: [-2.6, 6.2, 14.5], look: [0, 5.0, 0], fov: 38 },
 } satisfies Record<string, Shot>;
 
 /** [time, shot]: hard cuts like the reference, each shot slowly pushes in. */
 const CAMERA: [number, Shot][] = [
   [0, SHOT.med],
-  [T_ONE, SHOT.close],
+  [2.0, SHOT.close],
+  [T_ONE, SHOT.med2],
   [CUT_CROWD, SHOT.crowd],
   [CUT_MED1, SHOT.med],
-  [T_TWO, SHOT.close],
+  [T_18K - 0.04, SHOT.close],
+  [T_TWO, SHOT.rocket],
   [T_KEEP, SHOT.med],
   [T_CHANGE, SHOT.wide],
   [T_THREE, SHOT.close],
+  [T_FAST - 0.1, SHOT.launch],
   [CUT_MED3, SHOT.med],
   [T_RB, SHOT.med2],
   [T_JOIN, SHOT.close],
 ];
+
+const PUNCH = [T_3, T_17, T_18K, T_FAST, T_URL];
 
 function Camera({ t }: { t: number }) {
   const { camera } = useThree();
@@ -183,7 +190,9 @@ function Camera({ t }: { t: number }) {
     camera.position.set(lx + (px - lx) * push + dx, ly + (py - ly) * push + dy, lz + (pz - lz) * push);
     camera.lookAt(lx + dx * 0.4, ly, lz);
     const cam = camera as THREE.PerspectiveCamera;
-    cam.fov = s.fov;
+    // zoom punch on stressed words: quick in, slow out
+    const punch = PUNCH.reduce((a, p) => a + (t >= p - 0.02 ? ez(t, p - 0.02, p + 0.08) * (1 - ez(t, p + 0.12, p + 0.7)) : 0), 0);
+    cam.fov = s.fov * (1 - 0.09 * Math.min(1, punch));
     cam.updateProjectionMatrix();
   }, [camera, t]);
   return null;
@@ -311,7 +320,7 @@ function useMaterials() {
       laptopDark: m("#1c2027", 0.4),
       platform: m("#4fc25a", 0.6),
       platformEdge: m("#3a9a46", 0.6),
-      cloud: m("#ffffff", 0.9, { emissive: new THREE.Color("#ffffff"), emissiveIntensity: 0.35 }),
+      cloud: m("#ffffff", 1, { emissive: new THREE.Color("#e8f2ff"), emissiveIntensity: 0.62 }),
       crystal: m("#a6ff4d", 0.25, { emissive: new THREE.Color("#7fff2a"), emissiveIntensity: 0.9, transparent: true, opacity: 0.92 }),
       rock: m("#4a4560", 0.85),
       rockDark: m("#34304a", 0.85),
@@ -566,8 +575,8 @@ function Sky({ space }: { space: number }) {
       }),
     [],
   );
-  mat.uniforms.top.value.set("#1f63e0").lerp(new THREE.Color("#0b0820"), space);
-  mat.uniforms.bottom.value.set("#bfe0ff").lerp(new THREE.Color("#3a2470"), space);
+  mat.uniforms.top.value.set("#1677f2").lerp(new THREE.Color("#0b0820"), space);
+  mat.uniforms.bottom.value.set("#cdeeff").lerp(new THREE.Color("#3a2470"), space);
   return (
     <mesh material={mat}>
       <sphereGeometry args={[300, 32, 16]} />
@@ -597,18 +606,24 @@ function Stars({ space }: { space: number }) {
   );
 }
 
-function Cloud({ x, y, z, s, t, m }: { x: number; y: number; z: number; s: number; t: number; m: Mats }) {
-  const parts: [number, number, number, number, number, number][] = [
-    [0, 0, 0, 9, 2.4, 4],
-    [3.5, 1.0, 0.3, 6, 2.6, 3.6],
-    [-3.8, 0.6, -0.2, 5.4, 2.2, 3.4],
-    [0.8, 2.0, 0, 4.6, 2.2, 3],
+const PUFF = new THREE.SphereGeometry(1, 28, 18);
+/** Soft cumulus cloud: overlapping spheres with a flattened base. */
+function Cloud({ x, y, z, s, t, m, seed = 0 }: { x: number; y: number; z: number; s: number; t: number; m: Mats; seed?: number }) {
+  const parts: [number, number, number, number][] = [
+    [0, 0.6, 0, 3.4],
+    [3.6, 0.2, 0.4, 2.7],
+    [-3.7, 0.1, -0.2, 2.6],
+    [1.6, 2.2, 0, 2.6],
+    [-1.6, 1.8, 0.3, 2.3],
+    [6.4, -0.4, 0, 1.8],
+    [-6.2, -0.5, 0.2, 1.7],
   ];
   return (
-    <group position={[x + t * 0.3, y, z]} scale={s}>
-      {parts.map(([px, py, pz, w, h, d], i) => (
-        <mesh key={i} geometry={UNIT} material={m.cloud} position={[px, py, pz]} scale={[w, h, d]} />
+    <group position={[x + t * 0.35, y, z]} scale={[s, s * 0.82, s]} rotation={[0, seed, 0]}>
+      {parts.map(([px, py, pz, r], i) => (
+        <mesh key={i} geometry={PUFF} material={m.cloud} position={[px, py, pz]} scale={[r, r * 0.86, r]} />
       ))}
+      <mesh geometry={PUFF} material={m.cloud} position={[0, -0.6, 0]} scale={[8, 1.2, 3]} />
     </group>
   );
 }
@@ -686,6 +701,89 @@ function SpaceProps({ t, m }: { t: number; m: Mats }) {
         );
       })}
     </>
+  );
+}
+
+/** Second platform: a block rocket builds itself on "Your own twist" and launches on "fast". */
+function RocketPlatform({ t, m, space }: { t: number; m: Mats; space: number }) {
+  const g = useMemo(
+    () => ({
+      disc: new THREE.CylinderGeometry(4.0, 4.0, 0.5, 48),
+      edge: new THREE.CylinderGeometry(4.15, 4.15, 0.3, 48),
+      engine: rb(1.4, 0.6, 1.4, 0.1),
+      bodyLow: rb(1.7, 1.8, 1.7, 0.16),
+      band: rb(1.78, 0.32, 1.78, 0.1),
+      bodyUp: rb(1.5, 1.6, 1.5, 0.16),
+      nose: rb(1.05, 0.8, 1.05, 0.2),
+      stud: new THREE.CylinderGeometry(0.26, 0.26, 0.22, 20),
+      window: new THREE.CylinderGeometry(0.38, 0.38, 0.1, 28),
+      fin: rb(0.28, 1.3, 0.95, 0.06),
+      flame: new THREE.ConeGeometry(0.62, 2.2, 20),
+      puff: new THREE.SphereGeometry(1, 18, 12),
+    }),
+    [],
+  );
+  const white = useMemo(() => new THREE.MeshStandardMaterial({ color: "#f4f6fb", roughness: 0.45 }), []);
+  const glass = useMemo(() => new THREE.MeshStandardMaterial({ color: "#7fd3ff", roughness: 0.15, emissive: new THREE.Color("#2a7fb8"), emissiveIntensity: 0.4 }), []);
+  const flameMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#c8ff7a", transparent: true, opacity: 0.9 }), []);
+  const smoke = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, transparent: true }), []);
+
+  // build: parts drop in one after another
+  const B0 = T_TWO + 0.12;
+  const drop = (k: number) => {
+    const at = B0 + k * 0.16;
+    if (t < at) return null;
+    return lerp(7, 0, Math.min(1.04, spr(t, at, { damping: 12, stiffness: 220 })));
+  };
+  // launch
+  const L = T_FAST - 0.12;
+  const lt = Math.max(0, t - L);
+  const rise = t >= L ? 0.5 * 34 * lt * lt + 2.5 * lt : 0;
+  const rumble = t >= L - 0.35 && t < L + 0.2 ? Math.sin(t * 90) * 0.05 : 0;
+  const flame = t >= L - 0.3 ? 0.75 + 0.25 * Math.sin(t * 60) : 0;
+  const parts: [THREE.BufferGeometry, THREE.Material, [number, number, number], [number, number, number]?][] = [
+    [g.engine, m.laptopDark, [0, 1.0, 0]],
+    [g.bodyLow, white, [0, 2.2, 0]],
+    [g.band, m.lime, [0, 3.2, 0]],
+    [g.bodyUp, white, [0, 4.15, 0]],
+    [g.nose, m.lime, [0, 5.35, 0]],
+  ];
+  const plat = space > 0.5 ? m.rockDark : m.platform;
+  return (
+    <group position={[5.5, 0, -15]}>
+      <mesh geometry={g.edge} material={m.platformEdge} position={[0, 0.15, 0]} receiveShadow visible={space < 0.5} />
+      <mesh geometry={g.disc} material={plat} position={[0, 0.45, 0]} castShadow receiveShadow />
+      <group position={[rumble, rise, 0]}>
+        {parts.map(([geo, mat, pos], k) => {
+          const d = drop(k);
+          if (d === null) return null;
+          return <mesh key={k} geometry={geo} material={mat} position={[pos[0], pos[1] + d, pos[2]]} castShadow receiveShadow />;
+        })}
+        {drop(5) !== null && (
+          <>
+            <mesh geometry={g.stud} material={m.lime} position={[0, 5.86 + (drop(5) ?? 0), 0]} castShadow />
+            <mesh geometry={g.window} material={glass} position={[0, 4.25 + (drop(5) ?? 0), 0.76]} rotation={[Math.PI / 2, 0, 0]} />
+          </>
+        )}
+        {[0, 1, 2, 3].map((k) => {
+          const d = drop(6 + (k % 2));
+          if (d === null) return null;
+          const a = (k * Math.PI) / 2 + Math.PI / 4;
+          return <mesh key={k} geometry={g.fin} material={m.lime} position={[Math.sin(a) * 1.0, 1.45 + d, Math.cos(a) * 1.0]} rotation={[0, a, 0]} castShadow />;
+        })}
+        {flame > 0 && <mesh geometry={g.flame} material={flameMat} position={[0, -0.2, 0]} rotation={[Math.PI, 0, 0]} scale={[flame, flame * (1 + lt * 2), flame]} />}
+      </group>
+      {t >= L - 0.2 &&
+        Array.from({ length: 10 }, (_, k) => {
+          const a = (k / 10) * Math.PI * 2;
+          const age = Math.max(0, t - (L - 0.2) - k * 0.03);
+          const r = 1.2 + age * 5;
+          const sz = 0.6 + age * 1.6;
+          return (
+            <mesh key={k} geometry={g.puff} material={smoke} position={[Math.cos(a) * r, 0.9 + age * 0.6, Math.sin(a) * r]} scale={sz} visible={age < 2.5} />
+          );
+        })}
+    </group>
   );
 }
 
@@ -787,7 +885,8 @@ function Scene({ t }: { t: number }) {
       <Avatar t={t} m={m} />
       <Desk m={m} />
       <TrendPlatform t={t} m={m} faceMat={faceMat} space={space} />
-      <group position={[7.5, 0, -14]} rotation={[0, -0.5, 0]}>
+      <RocketPlatform t={t} m={m} space={space} />
+      <group position={[13, 0, -24]} rotation={[0, -0.5, 0]}>
         {[0, 1, 2].map((i) => (
           <group key={i} scale={0.7}>
             <Npc t={t} i={i + 4} x={i * 2.6 - 2.6} z={i % 2} ry={-0.3} faceMat={faceMat} />
@@ -796,15 +895,16 @@ function Scene({ t }: { t: number }) {
       </group>
       {(
         [
-          [-26, 30, -95, 1.6],
-          [20, 36, -120, 2],
-          [0, 44, -150, 2.4],
-          [-48, 26, -125, 1.8],
-          [14, 18, -70, 1.1],
+          [-24, 17, -80, 1.9],
+          [22, 21, -105, 2.4],
+          [2, 30, -140, 2.8],
+          [-52, 22, -120, 2.4],
+          [48, 14, -95, 2.0],
+          [-10, 11, -60, 1.2],
         ] as const
       ).map(([x, y, z, s], i) => (
         <group key={i} visible={space < 0.98}>
-          <Cloud x={x} y={y + space * 40} z={z} s={s} t={t} m={m} />
+          <Cloud x={x} y={y + space * 40} z={z} s={s} t={t} m={m} seed={i * 1.3} />
         </group>
       ))}
       <SpaceProps t={t} m={m} />
