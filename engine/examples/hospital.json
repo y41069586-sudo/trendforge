@@ -1,0 +1,400 @@
+{
+  "version": 2,
+  "meta": {
+    "title": "The Ninth Pulse",
+    "pitch": "An old hospital still registers one patient. Why does their chart have your name?",
+    "genres": [
+      "mystery",
+      "horror",
+      "co-op"
+    ],
+    "theme": "abandoned hospital",
+    "source": {
+      "kind": "prompt",
+      "prompt": "Koop-Horror für 1–4 Spieler in einem verlassenen Krankenhaus: Intro-Cutscene mit Story, dunkle Flure, Taschenlampe mit Batterie, ein Monster, das hört und sieht und jagt, Verstecken in Schränken, Schlüssel und Türen, drei Kapitel mit Zielen, zwei Jumpscares mit Schrei und Kamerawackeln, Wiederbeleben durch Mitspieler, Finale-Cutscene, Shop mit Game Pass „Bessere Taschenlampe“ und Developer Product „Wiederbeleben“."
+    }
+  },
+  "design": {
+    "coreLoop": "Search the wards, share access cards and draw the orderly away from the evacuation lift.",
+    "progression": [
+      "Find the card",
+      "Open isolation",
+      "Reach the lift"
+    ],
+    "sessionMinutes": 10
+  },
+  "assets": [
+    "Cot"
+  ],
+  "multiplayer": {
+    "min": 1,
+    "max": 4,
+    "cutscenes": "team",
+    "progress": "team",
+    "death": "revive"
+  },
+  "world": {
+    "spawn": "Lobby",
+    "rooms": [
+      {
+        "id": "Lobby",
+        "x": 0,
+        "z": 0,
+        "kind": "room",
+        "light": 2
+      },
+      {
+        "id": "West",
+        "x": 1,
+        "z": 0,
+        "kind": "hall",
+        "light": 0.6
+      },
+      {
+        "id": "Records",
+        "x": 2,
+        "z": 0,
+        "kind": "room",
+        "light": 1,
+        "pickup": "Ward",
+        "hide": true
+      },
+      {
+        "id": "Recovery",
+        "x": 2,
+        "z": -1,
+        "kind": "room",
+        "light": 0.9,
+        "prop": "Cot",
+        "hide": true
+      },
+      {
+        "id": "Theatre",
+        "x": 1,
+        "z": -1,
+        "kind": "room",
+        "light": 1.2,
+        "prop": "Cot",
+        "hide": true
+      },
+      {
+        "id": "ICU",
+        "x": 3,
+        "z": -1,
+        "kind": "room",
+        "light": 1.4,
+        "prop": "Cot",
+        "hide": true
+      },
+      {
+        "id": "East",
+        "x": 4,
+        "z": -1,
+        "kind": "hall",
+        "light": 0.5
+      },
+      {
+        "id": "Lift",
+        "x": 5,
+        "z": -1,
+        "kind": "room",
+        "light": 3
+      }
+    ],
+    "links": [
+      {
+        "from": "Lobby",
+        "to": "West"
+      },
+      {
+        "from": "West",
+        "to": "Records"
+      },
+      {
+        "from": "Records",
+        "to": "Recovery"
+      },
+      {
+        "from": "Recovery",
+        "to": "Theatre"
+      },
+      {
+        "from": "Theatre",
+        "to": "West"
+      },
+      {
+        "from": "ICU",
+        "to": "East"
+      },
+      {
+        "from": "East",
+        "to": "Lift"
+      },
+      {
+        "to": "ICU",
+        "lock": "Ward",
+        "from": "Recovery"
+      }
+    ],
+    "patrol": [
+      "Theatre",
+      "Recovery",
+      "Records",
+      "West"
+    ]
+  },
+  "story": [
+    {
+      "key": "Card",
+      "chapter": "I · Admission",
+      "room": "Records",
+      "trigger": "pickup",
+      "text": "Take the card in Records",
+      "hint": "Follow the amber lamps east to the desk."
+    },
+    {
+      "key": "Unlock",
+      "chapter": "II · Quarantine",
+      "room": "Recovery",
+      "trigger": "door",
+      "text": "Unlock intensive care",
+      "hint": "Turn left out of Records, then right at the bed."
+    },
+    {
+      "key": "Escape",
+      "chapter": "III · Discharge",
+      "room": "Lift",
+      "trigger": "enter",
+      "text": "Get to the evacuation lift",
+      "hint": "Follow the east corridor past intensive care.",
+      "scene": "Finale"
+    }
+  ],
+  "tests": [
+    {
+      "metric": "rooms",
+      "op": "gte",
+      "value": 8
+    },
+    {
+      "metric": "chapters",
+      "op": "eq",
+      "value": 3
+    },
+    {
+      "metric": "playersTested",
+      "op": "gte",
+      "value": 4
+    },
+    {
+      "metric": "scaresWithSound",
+      "op": "gte",
+      "value": 2
+    }
+  ],
+  "monetization": {
+    "gamePasses": [
+      {
+        "key": "Lamp",
+        "name": "Better flashlight",
+        "description": "Double battery capacity.",
+        "priceRobux": 49,
+        "grants": "battery:2"
+      }
+    ],
+    "products": [
+      {
+        "key": "Revive",
+        "name": "Revive",
+        "description": "One revive credit.",
+        "priceRobux": 15,
+        "grants": "revive"
+      }
+    ]
+  },
+  "systems": [
+    {
+      "id": "core/party",
+      "config": {
+        "capacity": 4
+      }
+    },
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "horror",
+        "fog": 0.38
+      }
+    },
+    {
+      "id": "world/lighting-zones",
+      "config": {}
+    },
+    {
+      "id": "world/doors",
+      "config": {}
+    },
+    {
+      "id": "world/hiding",
+      "config": {}
+    },
+    {
+      "id": "player/abilities",
+      "config": {}
+    },
+    {
+      "id": "player/health",
+      "config": {}
+    },
+    {
+      "id": "npc/agent",
+      "config": {}
+    },
+    {
+      "id": "camera/sequence",
+      "config": {
+        "points": [
+          {
+            "name": "IntroWide",
+            "position": [
+              -10,
+              6,
+              3
+            ],
+            "lookAt": [
+              10,
+              3,
+              0
+            ]
+          },
+          {
+            "name": "IntroClose",
+            "position": [
+              -4,
+              6,
+              3
+            ],
+            "lookAt": [
+              10,
+              3,
+              0
+            ]
+          },
+          {
+            "name": "FinaleWide",
+            "position": [
+              150,
+              6,
+              -29
+            ],
+            "lookAt": [
+              170,
+              3,
+              -32
+            ]
+          },
+          {
+            "name": "FinaleClose",
+            "position": [
+              156,
+              6,
+              -29
+            ],
+            "lookAt": [
+              170,
+              3,
+              -32
+            ]
+          }
+        ],
+        "cutscenes": [
+          {
+            "name": "Intro",
+            "shots": [
+              {
+                "duration": 5,
+                "from": "IntroWide",
+                "to": "IntroClose"
+              }
+            ],
+            "subtitles": [
+              {
+                "at": 0.3,
+                "duration": 4,
+                "text": "The hospital closed in 1986. Your admission is dated tomorrow."
+              }
+            ]
+          },
+          {
+            "name": "Finale",
+            "shots": [
+              {
+                "duration": 5,
+                "from": "FinaleWide",
+                "to": "FinaleClose"
+              }
+            ],
+            "subtitles": [
+              {
+                "at": 0.3,
+                "duration": 4,
+                "text": "The doors close. A ninth pulse joins the eight on the monitor."
+              }
+            ]
+          }
+        ],
+        "playOnJoin": "Intro"
+      }
+    },
+    {
+      "id": "audio/sound",
+      "config": {}
+    },
+    {
+      "id": "fx/jumpscare",
+      "config": {}
+    },
+    {
+      "id": "story/objectives",
+      "config": {}
+    },
+    {
+      "id": "ui/hud",
+      "config": {}
+    },
+    {
+      "id": "ui/menu",
+      "config": {}
+    },
+    {
+      "id": "ui/notify",
+      "config": {}
+    },
+    {
+      "id": "monetization/passes",
+      "config": {}
+    },
+    {
+      "id": "monetization/products",
+      "config": {}
+    },
+    {
+      "id": "economy/shop",
+      "config": {}
+    }
+  ],
+  "custom": [
+    {
+      "name": "Wardserver",
+      "side": "server",
+      "purpose": "Wire ward signals and team progression to the room graph.",
+      "source": "--!strict\nlocal S = {} :: any\nlocal Players = game:GetService(\"Players\")\nlocal function porter(pos: Vector3)\n\tlocal model = Instance.new(\"Model\")\n\tmodel.Name = \"Orderly\"\n\tlocal root = Instance.new(\"Part\")\n\troot.Name = \"HumanoidRootPart\"\n\troot.Size = Vector3.new(2, 4, 2)\n\troot.Color = Color3.fromRGB(28, 36, 39)\n\troot.Position = pos\n\troot.Parent = model\n\tlocal function attach(name: string, offset: Vector3, size: Vector3, color: Color3)\n\t\tlocal p = Instance.new(\"Part\")\n\t\tp.Name = name\n\t\tp.Size = size\n\t\tp.Color = color\n\t\tp.Massless = true\n\t\tp.CanCollide = false\n\t\tp.Position = pos + offset\n\t\tp.Parent = model\n\t\tlocal weld = Instance.new(\"WeldConstraint\")\n\t\tweld.Part0 = root\n\t\tweld.Part1 = p\n\t\tweld.Parent = p\n\t\treturn p\n\tend\n\tattach(\"Head\", Vector3.new(0, 2.7, -0.4), Vector3.new(1.7, 1.5, 1.5), Color3.fromRGB(165, 156, 135))\n\tattach(\"Visor\", Vector3.new(0, 2.9, -1.2), Vector3.new(1.5, 0.28, 0.2), Color3.fromRGB(255, 172, 60)).Material =\n\t\tEnum.Material.Neon\n\tfor _, side in { -1, 1 } do\n\t\tattach(\"Sleeve\", Vector3.new(side * 1.35, -0.45, 0), Vector3.new(0.65, 4.7, 1), root.Color)\n\tend\n\tlocal h = Instance.new(\"Humanoid\")\n\th.RequiresNeck = false\n\th.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None\n\th.HipHeight = 1\n\th.Parent = model\n\tmodel.Parent = workspace\n\treturn model\nend\nfunction S:Init(_cfg: any, ctx: any)\n\tS.ctx = ctx\n\tlocal sys = ctx.systems\n\tsys[\"monetization/passes\"].Granted:Connect(function(p: Player, key: string)\n\t\tif key == \"Lamp\" then\n\t\t\tsys[\"player/abilities\"]:Boost(p, 2)\n\t\tend\n\tend)\nend\nfunction S:Start()\n\tlocal ctx = S.ctx\n\tlocal sys = ctx.systems\n\tlocal map: any = workspace:WaitForChild(\"Map\")\n\tlocal trigger = sys[\"world/triggers\"]\n\tlocal agent = sys[\"npc/agent\"]\n\tlocal health = sys[\"player/health\"]\n\tlocal doors = sys[\"world/doors\"]\n\tlocal lighting = sys[\"world/lighting-zones\"]\n\tlocal goals = sys[\"story/objectives\"]\n\tlocal held: { [string]: boolean } = {}\n\tlocal function join(p: Player)\n\t\tfor key in held do\n\t\t\tdoors:Give(p, key)\n\t\tend\n\t\thealth:Checkpoint(p, map[ctx.world.spawn].Waypoint.CFrame)\n\tend\n\tPlayers.PlayerAdded:Connect(join)\n\tfor _, p in Players:GetPlayers() do\n\t\tjoin(p)\n\tend\n\tfor _, r in ctx.world.rooms do\n\t\tlocal m = map[r.id]\n\t\tlighting:Register(r.id, m.Lamp, r.light, 24)\n\t\ttrigger:Watch(r.id, m.Zone, \"repeat\")\n\t\tif r.hide then\n\t\t\tsys[\"world/hiding\"]:Register(m.Latch, m.Inside, m.Peek)\n\t\tend\n\t\tif r.pickup then\n\t\t\ttrigger:Prompt(m.Card, \"Take access card\", function(p: Player)\n\t\t\t\tif not health:Alive(p) or held[r.pickup] or not goals:Record(\"Card\") then\n\t\t\t\t\treturn\n\t\t\t\tend\n\t\t\t\theld[r.pickup] = true\n\t\t\t\tfor _, other in Players:GetPlayers() do\n\t\t\t\t\tdoors:Give(other, r.pickup)\n\t\t\t\tend\n\t\t\t\tm.Card:Destroy()\n\t\t\tend, 7, 0.3)\n\t\tend\n\tend\n\tfor _, link in ctx.world.links do\n\t\tif link.lock then\n\t\t\tfor _, part in map[link.from]:GetChildren() do\n\t\t\t\tif string.match(part.Name, \"Door$\") then\n\t\t\t\t\tdoors:Register(link.lock, part, { key = link.lock })\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\tlocal monster: Model? = nil\n\tdoors.Opened:Connect(function(_, p: Player)\n\t\tif goals:Record(\"Unlock\") then\n\t\t\tlocal c = p.Character\n\t\t\tif c then\n\t\t\t\tagent:Noise(c:GetPivot().Position, 64)\n\t\t\tend\n\t\tend\n\tend)\n\tlocal visited: { [string]: boolean } = {}\n\ttrigger.Entered:Connect(function(id: string, p: Player)\n\t\tif not health:Alive(p) then\n\t\t\treturn\n\t\tend\n\t\tif (id == \"Records\" or id == \"ICU\") and not visited[id] then\n\t\t\tvisited[id] = true\n\t\t\tlighting:Flicker(id, 2)\n\t\t\tfor _, other in Players:GetPlayers() do\n\t\t\t\tif not sys[\"fx/jumpscare\"]:Play(other, \"Mask\", \"Scream\") then\n\t\t\t\t\tsys[\"core/net\"]:Send(other, \"wardShock\", id)\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\t\tif id == \"Lift\" and goals:Record(\"Escape\") then\n\t\t\tif monster then\n\t\t\t\tmonster:Destroy()\n\t\t\tend\n\t\t\tsys[\"camera/sequence\"]:PlayFor(\"all\", \"Finale\")\n\t\tend\n\tend)\n\tgoals:Begin(ctx.story)\n\tlocal route: { Vector3 } = {}\n\tfor _, id in ctx.world.patrol do\n\t\ttable.insert(route, map[id].Waypoint.Position)\n\tend\n\tmonster = porter(route[1])\n\tagent.Warning:Connect(function(p: Player)\n\t\tsys[\"ui/notify\"]:Send(p, \"The orderly heard you. Break line of sight.\", \"toast\")\n\tend)\n\tagent:Register(monster, route, map[ctx.world.spawn].Waypoint.Position)\nend\nreturn S\n"
+    },
+    {
+      "name": "Wardclient",
+      "side": "client",
+      "purpose": "Wire ward signals and team progression to the room graph.",
+      "source": "--!strict\nlocal S = {}\nfunction S:Init(_cfg: any, ctx: any)\n\tlocal systems = ctx.systems\n\tlocal map: any = workspace:WaitForChild(\"Map\")\n\tfor _, room in ctx.world.rooms do\n\t\tif room.ambience then\n\t\t\tlocal speaker = map[room.id].Audio\n\t\t\tsystems[\"audio/sound\"]:Layer(room.id, room.ambience, speaker)\n\t\tend\n\tend\n\tctx.systems[\"core/net\"].Message:Connect(function(topic: string, id: string)\n\t\tif topic == \"wardShock\" then\n\t\t\tsystems[\"camera/sequence\"]:Shake(0.6, 0.5)\n\t\t\tsystems[\"ui/notify\"]:Show(\n\t\t\t\tif id == \"Records\" then \"The files bear your signature.\" else \"Your pulse is on the monitor.\",\n\t\t\t\t\"subtitle\"\n\t\t\t)\n\t\tend\n\tend)\nend\nreturn S\n"
+    }
+  ]
+}
