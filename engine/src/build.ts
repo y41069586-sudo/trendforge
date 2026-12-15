@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 /**
  * GameSpec → Rojo project → Roblox place file.
  *
@@ -30,7 +31,7 @@ import {
 } from "./library.ts";
 import type { GameSpec } from "./spec.ts";
 
-const RUNTIME_DIR = new URL("../runtime/", import.meta.url).pathname;
+const RUNTIME_DIR = fileURLToPath(new URL("../runtime/", import.meta.url));
 
 export type BuildResult = {
   projectDir: string;

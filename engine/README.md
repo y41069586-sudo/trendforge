@@ -37,7 +37,7 @@ The engine is built to **learn on its own**, not to be taught each genre (see Ph
 | M3 • prompt CLI, limited repairs, local references and costs | Offline example replay and injected repair model tested. Paid generation unverified. |
 | M4 • BM25 and benchmark | Local candidate reuse tested, 60 prompts across 12 categories. Four of 180 checks measured offline. |
 | M5 • Open Cloud | Script, adapter and three mock protocol tests. Waiting for owner and real server. |
-| M6 • Studio | Waiting for owner. |
+| M6 • Studio | MCP discovery and capture driver with local plan tests. Studio and image review await owner. |
 | Night shift | open (5.5) |
 
 Examples:
@@ -127,3 +127,12 @@ Reviewed the [official OpenAPI document](https://github.com/Roblox/creator-docs/
 3. The version-specific task checks hospital markers and a synthetic receipt across lease changes. It fails on missing output, errors and warnings. This does not prove MarketplaceService delivery or actual DataStore persistence. Test those separately with repeat delivery before enabling purchases. Raw remote logs are discarded.
 
 The current spec lists OAuth creation scopes game-pass:write and developer-product:write. No product creation is implemented or attempted. The asset guide lists animation uploads in rbxm/rbxmx. Ownership and playback rights in another creator's experience, Cube licensing and the final fear questionnaire remain unverified. Keep these out of release automation.
+
+## Studio checks • waiting for owner
+
+Use the [built-in Studio MCP server](https://create.roblox.com/docs/studio/mcp) on the owner's Windows or Mac test machine. Reviewed 2026-12-15. The manual documents play control, multiple Studio instances, navigation, keyboard/mouse actions, viewport captures and console output. A single command to launch multiple clients in one session remains unverified.
+
+1. Open a private test copy and enable Studio MCP. Run `npm run studio` to print the installed tool schemas and available Studio IDs. Use only synthetic test accounts without personal data.
+2. Start a test with 1, 2 and 4 players in separate runs. Use Studio's multiplayer test controls and confirm that all clients belong to the same server. Use the actual IDs and argument names from discovery. No assumed tool parameters are sent.
+3. Create a local JSON plan in out/ with players and an ordered steps array. Each step has name, args including studio_id, optional waitMs before the action and a checkpoint for each screen_capture. Include character_navigation per client, user_keyboard_input or user_mouse_input for interactions, get_console_output and captures named intro, card, locker, door, chase, down, revive and finale. If using start_stop_play, provide a matching stop action at the top level. See src/studio.test.ts for the plan structure.
+4. Run `npm run studio -- out/plan.json`. Inspect out/studio/&lt;id&gt; locally. Check late join, departures, revive, duplicate test purchase delivery, objective order, sub-0.5-second scene skew, phone layout, lighting and readability. The capture driver cannot certify these. No external vision upload is enabled. Keep the report ungesehen until real playthrough and image review. Choose thumbnails only from approved captures.

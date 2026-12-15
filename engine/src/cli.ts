@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 /**
  * Engine command line.
  *
@@ -21,7 +22,7 @@ import {
 } from "./gates.ts";
 import { parseSpec } from "./spec.ts";
 
-const ENGINE_DIR = new URL("../", import.meta.url).pathname;
+const ENGINE_DIR = fileURLToPath(new URL("../", import.meta.url));
 
 function report(gates: GateResult[]): boolean {
   let ok = true;

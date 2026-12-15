@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 /**
  * Quality gates a generated game must pass before it may leave the engine.
  * Each gate returns findings the repair agent can read; nothing here
@@ -17,7 +18,7 @@ import { rojoBuild, type BuildResult } from "./build.ts";
 
 export type GateResult = { gate: string; ok: boolean; findings: string[] };
 
-const ENGINE_DIR = new URL("../", import.meta.url).pathname;
+const ENGINE_DIR = fileURLToPath(new URL("../", import.meta.url));
 
 export function seleneGate(projectDir: string): GateResult {
   // roblox.yml is generated from Roblox's own API dump (see engine/README.md),

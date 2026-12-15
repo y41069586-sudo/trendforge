@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 /**
  * The system library: tested Luau gameplay systems the agents combine.
  *
@@ -88,7 +89,7 @@ export type LibrarySystem = SystemManifest & {
   sides: { server: boolean; client: boolean; shared: boolean };
 };
 
-export const LIBRARY_DIR = new URL("../library/", import.meta.url).pathname;
+export const LIBRARY_DIR = fileURLToPath(new URL("../library/", import.meta.url));
 
 export function loadLibrary(root = LIBRARY_DIR): Map<string, LibrarySystem> {
   const systems = new Map<string, LibrarySystem>();
