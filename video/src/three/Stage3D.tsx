@@ -777,10 +777,10 @@ function RocketPlatform({ t, m, space }: { t: number; m: Mats; space: number }) 
         Array.from({ length: 10 }, (_, k) => {
           const a = (k / 10) * Math.PI * 2;
           const age = Math.max(0, t - (L - 0.2) - k * 0.03);
-          const r = 1.2 + age * 5;
-          const sz = 0.6 + age * 1.6;
+          const r = 1.0 + age * 3.2;
+          const sz = 0.5 + age * 0.9;
           return (
-            <mesh key={k} geometry={g.puff} material={smoke} position={[Math.cos(a) * r, 0.9 + age * 0.6, Math.sin(a) * r]} scale={sz} visible={age < 2.5} />
+            <mesh key={k} geometry={g.puff} material={smoke} position={[Math.cos(a) * r, 0.9 + age * 0.6, Math.sin(a) * r]} scale={sz} visible={age < 1.3 && t < CUT_MED3} />
           );
         })}
     </group>

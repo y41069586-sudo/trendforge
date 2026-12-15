@@ -404,7 +404,7 @@ function ChapterTwo({ t }: { t: number }) {
       <Headline t={t} a={T_TWO + 0.05} b={T_CHANGE - 0.04} lines={[[["Your own "], ["twist", true]]]} top={230} />
       <TwistCard t={t} />
       {t >= T_KEEP && t < T_CHANGE && (
-        <TagRow top={360}>
+        <TagRow top={520}>
           <Tag t={t} at={T_KEEP + 0.05} dark>
             KEEP: THE MECHANIC
           </Tag>
