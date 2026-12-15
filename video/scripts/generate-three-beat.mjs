@@ -20,9 +20,9 @@ const BPM = 140;
 const BEAT = 60 / BPM;
 const BAR = BEAT * 4;
 /** Chapter starts: "One", "Two", "Three", "Risebrick". */
-const CHAPTERS = [3.714, 11.643, 18.536, 23.143];
+const CHAPTERS = [8.48, 12.28, 18.16, 21.52];
 const DROP = CHAPTERS[0];
-const CTA = 27.357; // "Join"
+const CTA = 27.28; // "Join"
 const ORIGIN = DROP - Math.ceil(DROP / BAR) * BAR; // bar grid lands on "One"
 
 // Deterministic noise
@@ -45,12 +45,12 @@ function mix(t) {
   const tail = t >= CTA;
   const hook = t < DROP - 0.55;
   return {
-    kick: brk || tail ? 0 : hook ? 0.7 : 1,
-    clap: brk || tail ? 0 : hook ? 0.5 : 1,
-    hat: brk ? 0.3 : tail ? 0.35 : hook ? 0.6 : 0.9,
-    sub: brk || tail ? 0 : hook ? 0.6 : 0.9,
+    kick: brk || tail ? 0 : hook ? 0.85 : 1,
+    clap: brk || tail ? 0 : hook ? 0.7 : 1,
+    hat: brk ? 0.3 : tail ? 0.35 : hook ? 0.75 : 0.9,
+    sub: brk || tail ? 0 : hook ? 0.8 : 0.9,
     pad: 0.8,
-    pluck: brk || tail || hook ? 0 : 0.8,
+    pluck: brk || tail ? 0 : hook ? 0.45 : 0.8,
   };
 }
 
@@ -210,9 +210,10 @@ for (let b = firstBar; b <= lastBar; b++) {
   }
 }
 
-// Hit on "3"
-kick(0.571, 1);
-sub(0.571, 55, 1.0, 0.9);
+// Hits on "17 days" and "18,000"
+kick(1.6, 1);
+sub(1.6, 55, 1.0, 0.9);
+kick(3.32, 0.9);
 // Snare roll + small riser into each chapter, hit on the downbeat
 for (const c of CHAPTERS) {
   riser(c - 0.6, c - 0.03);
@@ -228,8 +229,8 @@ for (const c of CHAPTERS) {
 // Hit on "Join the waitlist", one more on "risebrick.com"
 kick(CTA, 1);
 sub(CTA, 55, 1.0, 1);
-kick(28.357, 0.9);
-sub(28.357, 41.2, 1.4, 0.9);
+kick(28.48, 0.9);
+sub(28.48, 41.2, 1.4, 0.9);
 
 // Normalise and write 16-bit stereo WAV
 let peak = 0;

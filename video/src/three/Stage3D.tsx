@@ -19,17 +19,19 @@ import { Easing, interpolate, spring } from "remotion";
 import MOUTH from "./mouth.json";
 import {
   CUT_CROWD,
-  CUT_MED1,
   CUT_MED3,
   FPS,
   T_17,
   T_18K,
-  T_3,
   T_AI,
   T_CHANGE,
   T_CLIMB,
   T_FAST,
   T_ITEMS,
+  T_NEXT,
+  T_NOW,
+  T_PEAKS,
+  T_RISING,
   T_JOIN,
   T_KEEP,
   T_NAME,
@@ -38,7 +40,6 @@ import {
   T_SHIP,
   T_THREE,
   T_TREND,
-  T_TWIST,
   T_TWO,
   T_URL,
   T_WORLD,
@@ -61,10 +62,14 @@ const spr = (t: number, at: number, cfg: { damping?: number; stiffness?: number;
 
 const mouthAt = (t: number) => {
   const i = Math.max(0, Math.min(MOUTH.length - 1, Math.round(t * FPS)));
-  const a = MOUTH[Math.max(0, i - 1)];
-  const b = MOUTH[i];
-  const c = MOUTH[Math.min(MOUTH.length - 1, i + 1)];
-  return (a + 2 * b + c) / 4;
+  let sum = 0;
+  let wsum = 0;
+  for (let k = -3; k <= 3; k++) {
+    const wgt = 4 - Math.abs(k);
+    sum += MOUTH[Math.max(0, Math.min(MOUTH.length - 1, i + k))] * wgt;
+    wsum += wgt;
+  }
+  return sum / wsum;
 };
 
 /** Drop-in at the start: falls from the sky, lands at LAND s. */
@@ -103,24 +108,25 @@ const P = {
 const POSES: [number, Pose][] = [
   [0, P.fall],
   [LAND, P.talk],
-  [T_3 - 0.05, P.present],
-  [2.3, P.talk],
+  [T_17 - 0.08, P.count],
+  [T_18K - 0.08, P.present],
+  [T_NOW, P.talk],
+  [T_NEXT, P.pointCam],
+  [T_NEXT + 1.0, P.talk],
   [T_ONE - 0.08, P.raise],
   [CUT_CROWD, P.talk],
-  [CUT_MED1, P.type],
-  [T_18K - 0.1, P.count],
-  [10.2, P.talk],
+  [T_PEAKS - 0.1, P.count],
   [T_TWO - 0.08, P.raise],
-  [T_TWIST - 0.05, P.present],
-  [T_KEEP - 0.08, P.keep],
+  [T_KEEP + 0.2, P.keep],
   [T_CHANGE - 0.1, P.sweep],
   [T_WORLD - 0.05, P.count],
+  [T_ITEMS + 0.5, P.talk],
   [T_THREE - 0.08, P.raise],
   [T_FAST - 0.1, P.punch],
   [CUT_MED3, P.type],
-  [T_SHIP - 0.1, P.climb],
   [T_RB - 0.08, P.present],
   [T_TREND, P.count],
+  [T_AI, P.present],
   [T_JOIN - 0.1, P.pointCam],
   [T_URL - 0.05, P.cheer],
 ];
@@ -130,14 +136,14 @@ function poseAt(t: number): Pose {
   while (i + 1 < POSES.length && t >= POSES[i + 1][0]) i++;
   const [at, to] = POSES[i];
   const from = i > 0 ? POSES[i - 1][1] : to;
-  const p = ezio(t, at, at + 0.3);
+  const p = ezio(t, at, at + 0.42);
   const keys = ["lSx", "lSz", "lE", "rSx", "rSz", "rE", "yaw", "hY", "hZ", "type"] as const;
   const out = {} as Pose;
   keys.forEach((k) => (out[k] = lerp(from[k] ?? 0, to[k] ?? 0, p)));
   return out;
 }
 
-const NODS = [T_3, T_ONE, T_17, T_18K, T_TWO, T_KEEP, T_WORLD, T_NAME, T_ITEMS, T_THREE, T_FAST, T_CLIMB, T_TREND, T_YOU, T_AI, T_URL];
+const NODS = [T_17, T_18K, T_NEXT + 1.0, T_ONE, T_RISING, T_TWO, T_CHANGE, T_WORLD, T_NAME, T_ITEMS, T_THREE, T_FAST, T_CLIMB, T_TREND, T_YOU, T_AI, T_URL];
 
 /* ----------------------------------------------------------------- camera */
 
@@ -159,22 +165,21 @@ const SHOT = {
 /** [time, shot]: hard cuts like the reference, each shot slowly pushes in. */
 const CAMERA: [number, Shot][] = [
   [0, SHOT.med],
-  [2.0, SHOT.close],
-  [T_ONE, SHOT.med2],
-  [CUT_CROWD, SHOT.crowd],
-  [CUT_MED1, SHOT.med],
   [T_18K - 0.04, SHOT.close],
+  [T_NEXT, SHOT.med2],
+  [T_ONE, SHOT.close],
+  [CUT_CROWD, SHOT.crowd],
   [T_TWO, SHOT.rocket],
-  [T_KEEP, SHOT.med],
   [T_CHANGE, SHOT.wide],
+  [T_WORLD, SHOT.med],
   [T_THREE, SHOT.close],
-  [T_FAST - 0.1, SHOT.launch],
+  [T_SHIP - 0.05, SHOT.launch],
   [CUT_MED3, SHOT.med],
   [T_RB, SHOT.med2],
   [T_JOIN, SHOT.close],
 ];
 
-const PUNCH = [T_3, T_17, T_18K, T_FAST, T_URL];
+const PUNCH = [T_17, T_18K, T_FAST, T_URL];
 
 function Camera({ t }: { t: number }) {
   const { camera } = useThree();
@@ -183,8 +188,8 @@ function Camera({ t }: { t: number }) {
     while (i + 1 < CAMERA.length && t >= CAMERA[i + 1][0]) i++;
     const [at, s] = CAMERA[i];
     const push = 1 - 0.07 * ez(t, at, at + 5, INOUT);
-    const dx = Math.sin(t * 0.7) * 0.05 + Math.sin(t * 1.9) * 0.015;
-    const dy = Math.cos(t * 0.9) * 0.035;
+    const dx = Math.sin(t * 0.5) * 0.02;
+    const dy = Math.cos(t * 0.6) * 0.012;
     const [px, py, pz] = s.pos;
     const [lx, ly, lz] = s.look;
     camera.position.set(lx + (px - lx) * push + dx, ly + (py - ly) * push + dy, lz + (pz - lz) * push);
@@ -456,7 +461,7 @@ function Avatar({ t, m }: { t: number; m: Mats }) {
           [1.52, p.rSx, p.rSz, rE, 1],
         ] as const
       ).map(([x, sx, sz, e, k]) => {
-        const tap = (p.type ?? 0) * 0.09 * Math.max(0, Math.sin(t * 15 + k * Math.PI));
+        const tap = (p.type ?? 0) * 0.03 * Math.sin(t * 9 + k * Math.PI);
         return (
           <group key={x} position={[x, 4.02, 0]} rotation={[sx + tap, 0, sz]}>
             <mesh geometry={geo.upperArm} material={m.hoodie} position={[0, -0.46, 0]} castShadow receiveShadow />
@@ -536,8 +541,8 @@ function Npc({ t, i, x, z, ry, faceMat }: { t: number; i: number; x: number; z: 
     [look],
   );
   const ph = i * 1.7;
-  const cheer = 0.5 + 0.5 * Math.sin(t * 6 + ph);
-  const bounce = Math.max(0, Math.sin(t * 6 + ph)) * 0.35;
+  const cheer = 0.5 + 0.5 * Math.sin(t * 4.2 + ph);
+  const bounce = (0.5 + 0.5 * Math.sin(t * 4.2 + ph)) * 0.22;
   return (
     <group position={[x, bounce, z]} rotation={[0, ry, 0]}>
       {[-0.5, 0.5].map((lx) => (
@@ -874,7 +879,8 @@ function Scene({ t }: { t: number }) {
         shadow-camera-bottom={-12}
         shadow-camera-near={1}
         shadow-camera-far={70}
-        shadow-bias={-0.0004}
+        shadow-bias={-0.0002}
+        shadow-normalBias={0.03}
       />
       <directionalLight
         position={[-6, 8, -10]}
@@ -913,12 +919,16 @@ function Scene({ t }: { t: number }) {
   );
 }
 
+/** Supersampling: the scene renders at DPR× and the browser downsamples (clean edges). */
+const DPR = 2;
+
 export function Stage3D({ t }: { t: number }) {
   return (
     <ThreeCanvas
       width={W}
       height={H}
-      shadows
+      shadows="soft"
+      dpr={DPR}
       flat
       gl={{ antialias: true, preserveDrawingBuffer: true }}
       camera={{ position: [0, 5, 14], fov: 44, near: 0.1, far: 1000 }}

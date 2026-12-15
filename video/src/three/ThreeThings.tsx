@@ -24,30 +24,31 @@ import { AD_FPS, ez, lerp, MONO_FONT, shake, sp } from "../ad/kit";
 import { Stage3D } from "./Stage3D";
 import {
   CUT_CROWD,
-  CUT_MED1,
   CUT_MED3,
   END,
   T_17,
   T_18K,
-  T_3,
   T_AI,
+  T_ALL,
   T_CHANGE,
   T_FAST,
   T_ITEMS,
   T_JOIN,
   T_KEEP,
   T_NAME,
+  T_NEXT,
   T_ONE,
   T_RB,
-  T_SHIP,
   T_THREE,
+  T_TREND,
+  T_TRENDS,
   T_TWIST,
   T_TWO,
   T_URL,
-  T_WAIT,
   T_WORLD,
   T_YOU,
 } from "./timing";
+import { WORDS } from "./words";
 
 export const THREE_FPS = AD_FPS;
 export const THREE_DURATION = 30 * THREE_FPS;
@@ -57,7 +58,9 @@ const ROUND = "Nunito, ui-rounded, sans-serif";
 const INK = "#ffffff";
 const LIME = C.accent;
 const LIME_INK = "#0b1404";
-const SOFT = "0 4px 0 rgba(0,0,0,0.16), 0 8px 26px rgba(0,0,0,0.42)";
+const SOFT = "0 5px 0 rgba(0,0,0,0.2), 0 10px 28px rgba(0,0,0,0.45)";
+/** Lime words get a darker toy edge (like the site's headlines), so they read on bright sky. */
+const SOFT_LIME = "0 5px 0 #3f7d12, 0 10px 28px rgba(0,0,0,0.5)";
 const CARD: React.CSSProperties = {
   background: "rgba(10,12,20,0.86)",
   border: "2px solid rgba(255,255,255,0.08)",
@@ -77,10 +80,11 @@ const popIn = (t: number, at: number) => sp(t, at - 0.04, { damping: 12, stiffne
 
 const KICKERS: [number, string][] = [
   [0, "RISEBRICK · ROBLOX DEV"],
-  [T_ONE, "THING 01 · A RISING MECHANIC"],
-  [T_TWO, "THING 02 · YOUR OWN TWIST"],
-  [T_THREE, "THING 03 · SPEED"],
-  [T_RB, "3 THINGS · RECAP"],
+  [T_NEXT, "HOW TO BUILD THE NEXT ONE"],
+  [T_ONE, "STEP 01 · FIND THE TREND"],
+  [T_TWO, "STEP 02 · ADD YOUR TWIST"],
+  [T_THREE, "STEP 03 · SHIP FAST"],
+  [T_RB, "RISEBRICK DOES ALL 3"],
   [T_JOIN, "RISEBRICK · EARLY ACCESS"],
 ];
 
@@ -208,7 +212,7 @@ function Headline({ t, a, b, lines, top = 250, size = 86 }: { t: number; a: numb
       {lines.map((l, i) => (
         <div key={i}>
           {l.map(([s, acc], k) => (
-            <span key={k} style={{ color: acc ? LIME : INK }}>
+            <span key={k} style={{ color: acc ? LIME : INK, textShadow: acc ? SOFT_LIME : SOFT }}>
               {s}
             </span>
           ))}
@@ -218,23 +222,28 @@ function Headline({ t, a, b, lines, top = 250, size = 86 }: { t: number; a: numb
   );
 }
 
-/** The hook title: "3 things / before your next / Roblox game". */
-function HookTitle({ t }: { t: number }) {
-  const out = T_ONE - 0.05;
-  if (t > out) return null;
-  const r = reveal(t, 0.08, out, 0.4, 0.2);
-  const bump = sp(t, T_3 - 0.03, { damping: 8, stiffness: 300 });
-  const s3 = t >= T_3 - 0.03 ? 1 + 0.22 * Math.sin(Math.min(1, bump) * Math.PI) : 1;
-  const l2 = reveal(t, 0.42, out, 0.4, 0.2);
+/** "Here's how you build / the next one" */
+function NextOne({ t }: { t: number }) {
+  const a = T_NEXT - 0.02;
+  const b = T_ONE - 0.05;
+  if (t < a || t > b) return null;
+  const r = reveal(t, a, b, 0.4, 0.2);
+  const l2 = reveal(t, WORDS[20].start - 0.05, b, 0.35, 0.2);
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 196, textAlign: "center", fontFamily: ROUND, fontWeight: 900, textShadow: SOFT }}>
-      <div style={{ fontSize: 158, lineHeight: 1, letterSpacing: "-0.03em", color: INK, ...r.style, transform: `translate3d(0, ${(1 - r.p) * 30}px, 0) scale(${lerp(1.08, 1, r.p)})` }}>
-        <span style={{ display: "inline-block", color: LIME, transform: `scale(${s3})` }}>3</span> things
-      </div>
-      <div style={{ fontSize: 54, lineHeight: 1.1, marginTop: 4, color: INK, ...l2.style, transform: `translate3d(0, ${(1 - l2.p) * 20}px, 0)` }}>
-        before your next
-        <br />
-        <span style={{ color: LIME, fontSize: 70 }}>Roblox game</span>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 200, textAlign: "center", fontFamily: ROUND, fontWeight: 900, textShadow: SOFT }}>
+      <div style={{ fontSize: 60, lineHeight: 1.1, color: INK, ...r.style, transform: `translate3d(0, ${(1 - r.p) * 24}px, 0)` }}>Here's how you build</div>
+      <div
+        style={{
+          fontSize: 128,
+          lineHeight: 1,
+          letterSpacing: "-0.03em",
+          color: LIME,
+          textShadow: SOFT_LIME,
+          ...l2.style,
+          transform: `translate3d(0, ${(1 - l2.p) * 30}px, 0) scale(${lerp(1.12, 1, l2.p)})`,
+        }}
+      >
+        the next one
       </div>
     </div>
   );
@@ -290,9 +299,10 @@ function Brackets({ p }: { p: number }) {
   );
 }
 
-function ChapterOne({ t }: { t: number }) {
-  const a = CUT_MED1;
-  const b = T_TWO - 0.05;
+/** Hook: a real rising game, its age and live players (Roblox public data). */
+function HookCard({ t }: { t: number }) {
+  const a = 0.12;
+  const b = T_NEXT - 0.05;
   if (t < a - 0.1 || t > b) return null;
   const card = sp(t, a, { damping: 15, stiffness: 190 });
   const out = ez(t, b - 0.22, b);
@@ -339,7 +349,7 @@ function ChapterOne({ t }: { t: number }) {
           </Tag>
           <div style={{ transform: `translate3d(${sx}px, ${sy}px, 0)` }}>
             <Tag t={t} at={T_18K}>
-              {count.toLocaleString("en-US")} PLAYING
+              {count.toLocaleString("en-US")} PLAYING NOW
             </Tag>
           </div>
         </TagRow>
@@ -352,7 +362,7 @@ function ChapterOne({ t }: { t: number }) {
               letterSpacing: "0.18em",
               color: "rgba(255,255,255,0.8)",
               textShadow: "0 2px 8px rgba(0,0,0,0.6)",
-              opacity: ez(t, T_18K + 0.3, T_18K + 0.7),
+              opacity: ez(t, T_18K + 0.6, T_18K + 1.0),
             }}
           >
             ROBLOX DATA · DEC 15, 2026
@@ -368,12 +378,12 @@ function ChapterOne({ t }: { t: number }) {
 const TWIST = "In space, with 4-player co-op";
 
 function TwistCard({ t }: { t: number }) {
-  const a = T_TWIST - 0.1;
-  const b = T_CHANGE - 0.05;
+  const a = T_TWIST;
+  const b = T_THREE - 0.05;
   if (t < a || t > b) return null;
   const card = sp(t, a, { damping: 15, stiffness: 200 });
-  const out = ez(t, b - 0.2, b);
-  const n = Math.floor(TWIST.length * ez(t, a + 0.15, a + 1.0, (x) => x));
+  const out = ez(t, b - 0.22, b);
+  const n = Math.floor(TWIST.length * ez(t, a + 0.15, a + 1.1, (x) => x));
   const caret = Math.floor(t * 3) % 2 === 0 || n < TWIST.length;
   return (
     <div
@@ -381,7 +391,7 @@ function TwistCard({ t }: { t: number }) {
         position: "absolute",
         left: 170,
         right: 170,
-        top: 370,
+        top: 360,
         padding: "20px 26px",
         ...CARD,
         opacity: Math.min(1, card * 2) * (1 - out),
@@ -401,19 +411,21 @@ function TwistCard({ t }: { t: number }) {
 function ChapterTwo({ t }: { t: number }) {
   return (
     <>
-      <Headline t={t} a={T_TWO + 0.05} b={T_CHANGE - 0.04} lines={[[["Your own "], ["twist", true]]]} top={230} />
-      <TwistCard t={t} />
+      <Headline t={t} a={T_TWO + 0.05} b={T_CHANGE - 0.04} lines={[[["Keep the"]], [["mechanic", true]]]} top={210} size={96} />
       {t >= T_KEEP && t < T_CHANGE && (
-        <TagRow top={520}>
-          <Tag t={t} at={T_KEEP + 0.05} dark>
-            KEEP: THE MECHANIC
-          </Tag>
-        </TagRow>
+        <div style={{ opacity: 1 - ez(t, T_CHANGE - 0.24, T_CHANGE - 0.04) }}>
+          <TagRow top={440}>
+            <Tag t={t} at={WORDS[35].start} dark>
+              SAME CORE LOOP
+            </Tag>
+          </TagRow>
+        </div>
       )}
       <Headline t={t} a={T_CHANGE} b={T_THREE - 0.05} lines={[[["Change the "], ["rest", true]]]} top={230} />
-      {t >= T_CHANGE && t < T_THREE - 0.05 && (
+      <TwistCard t={t} />
+      {t >= T_WORLD - 0.1 && t < T_THREE - 0.05 && (
         <div style={{ opacity: 1 - ez(t, T_THREE - 0.27, T_THREE - 0.05) }}>
-          <TagRow top={350}>
+          <TagRow top={510}>
             <Tag t={t} at={T_WORLD}>
               NEW WORLD
             </Tag>
@@ -433,7 +445,7 @@ function ChapterTwo({ t }: { t: number }) {
 /* --------------------------------------------------------------- chapter 3 */
 
 /** Build insert: the site's builder, cropped to the build stage, sped up. */
-const BUILD_SRC_FROM = 4.1;
+const BUILD_SRC_FROM = 6.2;
 const BUILD_SRC_TO = 10.35;
 const INS_A = CUT_MED3 + 0.02;
 const INS_B = T_RB - 0.05;
@@ -461,7 +473,7 @@ function ChapterThree({ t }: { t: number }) {
   const out = ez(t, INS_B - 0.2, INS_B);
   return (
     <>
-      <Headline t={t} a={T_FAST - 0.25} b={CUT_MED3 - 0.03} lines={[[["Be "], ["fast", true]]]} top={220} size={120} />
+      <Headline t={t} a={T_THREE + 0.05} b={CUT_MED3 - 0.03} lines={[[["Ship "], ["fast", true]]]} top={210} size={124} />
       {t >= INS_A - 0.05 && t < INS_B && (
         <>
           <div
@@ -487,11 +499,8 @@ function ChapterThree({ t }: { t: number }) {
           </div>
           <div style={{ opacity: 1 - out }}>
             <TagRow top={640}>
-              <Tag t={t} at={T_WAIT - 0.05}>
+              <Tag t={t} at={T_TRENDS}>
                 TRENDS DON'T WAIT
-              </Tag>
-              <Tag t={t} at={T_SHIP}>
-                SHIP FIRST
               </Tag>
             </TagRow>
           </div>
@@ -504,7 +513,7 @@ function ChapterThree({ t }: { t: number }) {
 /* ------------------------------------------------------------------- recap */
 
 const RECAP: { at: number; done: number; label: string; img: string; cropY: number; cropH: number }[] = [
-  { at: T_RB + 0.05, done: T_YOU - 0.05, label: "Finds the trend", img: "rec/trends-hold.jpg", cropY: 640, cropH: 520 },
+  { at: T_TREND - 0.3, done: T_YOU - 0.05, label: "Spots the trend", img: "rec/trends-hold.jpg", cropY: 640, cropH: 520 },
   { at: T_YOU - 0.05, done: T_AI - 0.08, label: "You add the twist", img: "rec/world-space.jpg", cropY: 620, cropH: 640 },
   { at: T_AI - 0.08, done: T_AI + 0.95, label: "AI builds the game", img: "rec/build-done.jpg", cropY: 450, cropH: 700 },
 ];
@@ -589,8 +598,34 @@ function RecapCard({ t, i }: { t: number; i: number }) {
   );
 }
 
+/** "Risebrick does all 3" with the logo, before the cards fly in. */
+function AllThree({ t }: { t: number }) {
+  const a = T_RB - 0.02;
+  const b = T_TREND - 0.32;
+  if (t < a || t > b) return null;
+  const r = reveal(t, a, b, 0.4, 0.2);
+  const three = sp(t, T_ALL + 0.1, { damping: 9, stiffness: 260 });
+  const logo = sp(t, a + 0.05, { damping: 12, stiffness: 220 });
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 196, textAlign: "center", fontFamily: ROUND, fontWeight: 900, textShadow: SOFT, ...r.style }}>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 18, transform: `translate3d(0, ${(1 - r.p) * 24}px, 0)` }}>
+        <div style={{ transform: `scale(${lerp(0.4, 1, logo)}) rotate(${(1 - logo) * -20}deg)` }}>
+          <LogoMark size={86} />
+        </div>
+        <span style={{ fontSize: 92, color: INK, letterSpacing: "-0.02em" }}>Risebrick</span>
+      </div>
+      <div style={{ marginTop: 4, fontSize: 70, color: INK }}>
+        does all{" "}
+        <span style={{ display: "inline-block", fontSize: 128, color: LIME, textShadow: SOFT_LIME, transform: `scale(${t >= T_ALL ? lerp(1.5, 1, Math.min(1, three)) : 0})`, verticalAlign: "-0.12em" }}>
+          3
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function Recap({ t }: { t: number }) {
-  if (t < T_RB || t > T_JOIN) return null;
+  if (t < T_TREND - 0.35 || t > T_JOIN) return null;
   return (
     <>
       {RECAP.map((_, i) => (
@@ -673,26 +708,29 @@ function Ending({ t }: { t: number }) {
 /* -------------------------------------------------------------------- main */
 
 const SFX: { at: number; file: string; volume: number }[] = [
+  { at: 0.12, file: "whoosh", volume: 0.35 },
   { at: 0.4, file: "impact", volume: 0.45 },
-  { at: T_3 - 0.02, file: "click", volume: 0.4 },
-  { at: T_ONE - 0.1, file: "whoosh", volume: 0.4 },
-  { at: CUT_CROWD, file: "whoosh-long", volume: 0.25 },
-  { at: CUT_MED1, file: "whoosh", volume: 0.35 },
   { at: T_17 - 0.03, file: "click", volume: 0.45 },
   { at: T_18K - 0.03, file: "click", volume: 0.45 },
+  { at: T_NEXT - 0.08, file: "whoosh", volume: 0.4 },
+  { at: WORDS[20].start - 0.05, file: "impact", volume: 0.25 },
+  { at: T_ONE - 0.1, file: "whoosh", volume: 0.4 },
+  { at: CUT_CROWD, file: "whoosh-long", volume: 0.25 },
+  { at: WORDS[29].start - 0.03, file: "click", volume: 0.45 },
   { at: T_TWO - 0.1, file: "whoosh", volume: 0.4 },
-  { at: T_TWIST - 0.08, file: "whoosh", volume: 0.3 },
-  { at: T_KEEP + 0.02, file: "click", volume: 0.4 },
+  { at: WORDS[35].start - 0.03, file: "click", volume: 0.4 },
   { at: T_CHANGE, file: "whoosh-long", volume: 0.4 },
+  { at: T_TWIST, file: "whoosh", volume: 0.3 },
   { at: T_WORLD - 0.03, file: "click", volume: 0.45 },
   { at: T_NAME - 0.03, file: "click", volume: 0.45 },
   { at: T_ITEMS - 0.03, file: "click", volume: 0.45 },
   { at: T_THREE - 0.1, file: "whoosh", volume: 0.4 },
-  { at: T_FAST - 0.25, file: "impact", volume: 0.3 },
+  { at: T_FAST - 0.15, file: "impact", volume: 0.35 },
   { at: INS_A, file: "whoosh", volume: 0.35 },
-  { at: T_WAIT - 0.08, file: "click", volume: 0.45 },
-  { at: T_SHIP - 0.03, file: "click", volume: 0.45 },
-  { at: T_RB, file: "whoosh-long", volume: 0.4 },
+  { at: T_TRENDS - 0.03, file: "click", volume: 0.45 },
+  { at: T_RB - 0.08, file: "whoosh-long", volume: 0.4 },
+  { at: T_ALL + 0.08, file: "impact", volume: 0.3 },
+  { at: T_TREND - 0.32, file: "whoosh", volume: 0.35 },
   { at: T_YOU - 0.05, file: "whoosh", volume: 0.35 },
   { at: T_AI - 0.08, file: "whoosh", volume: 0.35 },
   { at: T_JOIN - 0.1, file: "whoosh", volume: 0.4 },
@@ -710,17 +748,27 @@ export function ThreeThings() {
       {/* soft top shade so the white type always reads */}
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.16) 0%, rgba(0,0,0,0.05) 14%, rgba(0,0,0,0) 26%)" }} />
 
-      <HookTitle t={t} />
-      <Headline t={t} a={T_ONE + 0.05} b={CUT_MED1 - 0.03} lines={[[["Already "], ["rising", true]]]} top={210} size={96} />
-      <ChapterOne t={t} />
+      <HookCard t={t} />
+      <NextOne t={t} />
+      <Headline t={t} a={T_ONE + 0.05} b={T_TWO - 0.05} lines={[[["Find what's"]], [["rising", true]]]} top={210} size={104} />
+      {t >= WORDS[29].start - 0.1 && t < T_TWO - 0.05 && (
+        <div style={{ opacity: 1 - ez(t, T_TWO - 0.27, T_TWO - 0.05) }}>
+          <TagRow top={450}>
+            <Tag t={t} at={WORDS[29].start}>
+              BEFORE IT PEAKS
+            </Tag>
+          </TagRow>
+        </div>
+      )}
       <ChapterTwo t={t} />
       <ChapterThree t={t} />
+      <AllThree t={t} />
       <Recap t={t} />
       <Ending t={t} />
       <Kicker t={t} />
       <ChapterBar t={t} />
 
-      <Audio src={staticFile("voiceover/three-things-1.mp3")} volume={1} />
+      <Audio src={staticFile("voiceover/three-things-2.mp3")} volume={1} />
       <Audio src={staticFile("sfx/three-beat.wav")} volume={0.24} />
       {SFX.map((s, i) => (
         <Sequence key={i} from={f(s.at)} durationInFrames={f(2.4)} layout="none">
