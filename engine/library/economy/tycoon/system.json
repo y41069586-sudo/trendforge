@@ -30,6 +30,13 @@
       "max": 15,
       "default": 6,
       "description": "Rebirth threshold"
+    },
+    "bonusLevels": {
+      "type": "integer",
+      "min": 1,
+      "max": 50,
+      "default": 12,
+      "description": "Rebirths granting a permanent bonus. Each adds 25% of base output and 20% of upgrade cost."
     }
   }
 }
