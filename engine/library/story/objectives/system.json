@@ -1,0 +1,20 @@
+{
+  "id": "story/objectives",
+  "title": "Shared objectives",
+  "summary": "Server :Begin(steps) with ordered {chapter,text,key,count,hint} rows. :Record(key) advances only current goal and shared party counter. Changed(index,completed) drives cutscenes. HUD reads Objective and Hint attributes on ReplicatedStorage.Trendforge.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/party"
+  ],
+  "config": {
+    "hintDelay": {
+      "type": "number",
+      "min": 1,
+      "max": 600,
+      "default": 60,
+      "description": "Seconds until a hint"
+    }
+  }
+}
