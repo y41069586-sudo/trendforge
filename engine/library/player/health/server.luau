@@ -20,13 +20,27 @@ function S:Alive(p: Player): boolean
 end
 function S:Revive(p: Player): boolean
 	local d = down[p]
-	if not d or d.h.Health <= 0 then
+	if not d or d.redeeming or d.h.Health <= 0 then
 		return false
 	end
 	clear(p)
 	d.h.Health = d.h.MaxHealth * S.cfg.fraction
 	S.party:Set(p, "alive")
 	return true
+end
+-- Serialize a paid redemption against the helper and timeout paths. Never debit while alive.
+function S:Redeem(p: Player, spend: () -> boolean): boolean
+	local d = down[p]
+	if not d or d.redeeming or d.h.Health <= 0 then
+		return false
+	end
+	d.redeeming = true
+	local ok, paid = pcall(spend)
+	d.redeeming = false
+	if not ok or not paid or down[p] ~= d then
+		return false
+	end
+	return S:Revive(p)
 end
 function S:Damage(p: Player, amount: number)
 	if not S:Alive(p) then
@@ -55,7 +69,11 @@ function S:Damage(p: Player, amount: number)
 		end
 	end, 8, 2)
 	S.party:Set(p, "down")
+	S.Downed:Fire(p)
 	task.delay(S.cfg.timeout, function()
+		while down[p] == d and d.redeeming do
+			task.wait(0.1)
+		end
 		if down[p] == d then
 			if points[p] then
 				root.CFrame = points[p]
@@ -65,6 +83,7 @@ function S:Damage(p: Player, amount: number)
 	end)
 end
 function S:Init(cfg: any, ctx: any)
+	S.Downed = ctx.shared["core/signal"].new()
 	S.party = ctx.systems["core/party"]
 	S.hiding = ctx.systems["world/hiding"]
 	S.zones = ctx.systems["world/triggers"]

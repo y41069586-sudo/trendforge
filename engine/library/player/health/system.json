@@ -1,7 +1,7 @@
 {
   "id": "player/health",
   "title": "Co-op recovery",
-  "summary": "Server :Damage(player,amount) downs at 1 HP with teammate prompt. :Revive(player) for server-authorized recovery. :Checkpoint(player,spawnCFrame). :Alive(player) consults party. Spectators follow teammates during timeout, then return to checkpoint. Normal Roblox deaths use automatic respawn.",
+  "summary": "Server :Damage(player,amount) downs at 1 HP with teammate prompt. :Revive(player) for server-authorized recovery. :Checkpoint(player,spawnCFrame). :Alive(player) consults party. Spectators follow teammates during timeout, then return to checkpoint. Normal Roblox deaths use automatic respawn. Downed(player) fires when a player falls. :Redeem(player, spend) reserves the current fall during a server credit debit. Verify recovery after disconnect before sale.",
   "genres": [
     "any"
   ],
