@@ -1,0 +1,727 @@
+/**
+ * "3 things before you build your next Roblox game": TikTok, 9:16, 60 fps,
+ * exactly 30 s. Format of a Roblox-dev explainer: the host (our own 3D avatar,
+ * Stage3D.tsx) talks behind a desk in a block world, hard cuts between medium,
+ * close and cutaway shots. On top a small kicker with a dot, a chapter bar,
+ * two or three words per beat as the headline (one word in lime), dark cards
+ * with real data, mono tag pills that pop in sequence, website inserts, a
+ * recap where the three cards fly to the centre and line up, and the
+ * waitlist ending.
+ *
+ * Timing follows ./words.ts (voiceover word timings). Recordings in
+ * public/rec were made with Playwright from the production build; the beat
+ * comes from scripts/generate-three-beat.mjs.
+ *
+ * Honesty: game numbers are Roblox's public data as of Dec 15, 2026; the build
+ * is the site's demo and labelled "Demo, sped up".
+ */
+import { Audio, Video } from "@remotion/media";
+import type React from "react";
+import { AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { LogoMark } from "../components/Logo";
+import { C } from "../theme";
+import { AD_FPS, ez, lerp, MONO_FONT, shake, sp } from "../ad/kit";
+import { Stage3D } from "./Stage3D";
+import {
+  CUT_CROWD,
+  CUT_MED1,
+  CUT_MED3,
+  END,
+  T_17,
+  T_18K,
+  T_3,
+  T_AI,
+  T_CHANGE,
+  T_FAST,
+  T_ITEMS,
+  T_JOIN,
+  T_KEEP,
+  T_NAME,
+  T_ONE,
+  T_RB,
+  T_SHIP,
+  T_THREE,
+  T_TWIST,
+  T_TWO,
+  T_URL,
+  T_WAIT,
+  T_WORLD,
+  T_YOU,
+} from "./timing";
+
+export const THREE_FPS = AD_FPS;
+export const THREE_DURATION = 30 * THREE_FPS;
+
+const f = (s: number) => Math.round(s * THREE_FPS);
+const ROUND = "Nunito, ui-rounded, sans-serif";
+const INK = "#ffffff";
+const LIME = C.accent;
+const LIME_INK = "#0b1404";
+const SOFT = "0 4px 0 rgba(0,0,0,0.16), 0 8px 26px rgba(0,0,0,0.42)";
+const CARD: React.CSSProperties = {
+  background: "rgba(10,12,20,0.86)",
+  border: "2px solid rgba(255,255,255,0.08)",
+  borderRadius: 30,
+  boxShadow: "0 24px 60px -18px rgba(0,0,0,0.6)",
+};
+
+/** Fade + blur in at `a`, out at `b`. */
+function reveal(t: number, a: number, b: number, inDur = 0.42, outDur = 0.22) {
+  const i = ez(t, a, a + inDur);
+  const o = ez(t, b - outDur, b);
+  return { p: i, o, style: { opacity: i * (1 - o), filter: `blur(${(1 - i) * 18 + o * 12}px)` } };
+}
+const popIn = (t: number, at: number) => sp(t, at - 0.04, { damping: 12, stiffness: 280 });
+
+/* ------------------------------------------------------------------ kicker */
+
+const KICKERS: [number, string][] = [
+  [0, "RISEBRICK · ROBLOX DEV"],
+  [T_ONE, "THING 01 · A RISING MECHANIC"],
+  [T_TWO, "THING 02 · YOUR OWN TWIST"],
+  [T_THREE, "THING 03 · SPEED"],
+  [T_RB, "3 THINGS · RECAP"],
+  [T_JOIN, "RISEBRICK · EARLY ACCESS"],
+];
+
+function Kicker({ t }: { t: number }) {
+  let i = 0;
+  while (i + 1 < KICKERS.length && t >= KICKERS[i + 1][0]) i++;
+  const [at, text] = KICKERS[i];
+  const p = i === 0 ? ez(t, 0.1, 0.5) : ez(t, at, at + 0.35);
+  const shown = Math.ceil(text.length * Math.min(1, p * 1.4));
+  return (
+    <div style={{ position: "absolute", left: 58, top: 78, display: "flex", alignItems: "center", gap: 16 }}>
+      <div style={{ width: 16, height: 16, borderRadius: 99, background: LIME, boxShadow: "0 0 0 6px rgba(166,255,77,0.18)" }} />
+      <div style={{ fontFamily: MONO_FONT, fontWeight: 600, fontSize: 25, letterSpacing: "0.26em", color: "rgba(255,255,255,0.92)", textShadow: "0 2px 10px rgba(0,0,0,0.45)" }}>
+        {text.slice(0, shown)}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------- chapter bar */
+
+const CH: { at: number; label: string }[] = [
+  { at: T_ONE, label: "Trend" },
+  { at: T_TWO, label: "Twist" },
+  { at: T_THREE, label: "Speed" },
+];
+
+function ChapterBar({ t }: { t: number }) {
+  const show = ez(t, 0.25, 0.7) * (1 - ez(t, T_JOIN - 0.2, T_JOIN));
+  if (show <= 0) return null;
+  const recap = t >= T_RB;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 50,
+        top: 134,
+        display: "flex",
+        alignItems: "center",
+        gap: 6,
+        padding: 8,
+        borderRadius: 99,
+        background: "rgba(14,16,34,0.82)",
+        border: "2px solid rgba(255,255,255,0.07)",
+        opacity: show,
+        transform: `translate3d(0, ${(1 - show) * -14}px, 0)`,
+      }}
+    >
+      {CH.map((c, i) => {
+        const next = CH[i + 1]?.at ?? T_RB;
+        const active = !recap && t >= c.at && t < next ? ez(t, c.at, c.at + 0.35) * (1 - ez(t, next - 0.15, next)) : 0;
+        const done = recap ? ez(t, T_RB + i * 0.12, T_RB + i * 0.12 + 0.3) : 0;
+        return (
+          <div
+            key={c.label}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              height: 58,
+              padding: "0 20px",
+              borderRadius: 99,
+              background: `rgba(166,255,77,${active})`,
+              boxShadow: done > 0 ? `inset 0 0 0 2px rgba(166,255,77,${done})` : undefined,
+            }}
+          >
+            <span
+              style={{
+                fontFamily: MONO_FONT,
+                fontWeight: 700,
+                fontSize: 25,
+                letterSpacing: "0.06em",
+                color: active > 0.5 ? LIME_INK : done > 0.5 ? LIME : "rgba(255,255,255,0.5)",
+              }}
+            >
+              0{i + 1}
+            </span>
+            <span
+              style={{
+                display: "inline-block",
+                overflow: "hidden",
+                whiteSpace: "nowrap",
+                maxWidth: active * 150,
+                marginLeft: active * 12,
+                fontFamily: ROUND,
+                fontWeight: 900,
+                fontSize: 30,
+                color: LIME_INK,
+                opacity: active,
+              }}
+            >
+              {c.label}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------- headlines */
+
+type Seg = [string, boolean?];
+
+function Headline({ t, a, b, lines, top = 300, size = 124 }: { t: number; a: number; b: number; lines: Seg[][]; top?: number; size?: number }) {
+  if (t < a || t > b) return null;
+  const r = reveal(t, a, b);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 40,
+        right: 40,
+        top,
+        textAlign: "center",
+        fontFamily: ROUND,
+        fontWeight: 900,
+        fontSize: size,
+        lineHeight: 1.02,
+        letterSpacing: "-0.02em",
+        textShadow: SOFT,
+        ...r.style,
+        transform: `translate3d(0, ${(1 - r.p) * 26}px, 0) scale(${lerp(1.06, 1, r.p)})`,
+      }}
+    >
+      {lines.map((l, i) => (
+        <div key={i}>
+          {l.map(([s, acc], k) => (
+            <span key={k} style={{ color: acc ? LIME : INK }}>
+              {s}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The hook title: "3 things / before your next / Roblox game". */
+function HookTitle({ t }: { t: number }) {
+  const out = T_ONE - 0.05;
+  if (t > out) return null;
+  const r = reveal(t, 0.08, out, 0.4, 0.2);
+  const bump = sp(t, T_3 - 0.03, { damping: 8, stiffness: 300 });
+  const s3 = t >= T_3 - 0.03 ? 1 + 0.22 * Math.sin(Math.min(1, bump) * Math.PI) : 1;
+  const l2 = reveal(t, 0.42, out, 0.4, 0.2);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 236, textAlign: "center", fontFamily: ROUND, fontWeight: 900, textShadow: SOFT }}>
+      <div style={{ fontSize: 196, lineHeight: 1, letterSpacing: "-0.03em", color: INK, ...r.style, transform: `translate3d(0, ${(1 - r.p) * 30}px, 0) scale(${lerp(1.08, 1, r.p)})` }}>
+        <span style={{ display: "inline-block", color: LIME, transform: `scale(${s3})` }}>3</span> things
+      </div>
+      <div style={{ fontSize: 72, lineHeight: 1.08, marginTop: 6, color: INK, ...l2.style, transform: `translate3d(0, ${(1 - l2.p) * 20}px, 0)` }}>
+        before your next
+        <br />
+        <span style={{ color: LIME, fontSize: 92 }}>Roblox game</span>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------- tags */
+
+function Tag({ t, at, children, dark = false, size = 30 }: { t: number; at: number; children: React.ReactNode; dark?: boolean; size?: number }) {
+  const p = popIn(t, at);
+  const base: React.CSSProperties = {
+    fontFamily: MONO_FONT,
+    fontWeight: 700,
+    fontSize: size,
+    letterSpacing: "0.12em",
+    padding: "16px 26px",
+    borderRadius: 99,
+    whiteSpace: "nowrap",
+    color: dark ? INK : LIME_INK,
+    background: dark ? "rgba(10,12,20,0.86)" : LIME,
+    border: dark ? "2px solid rgba(255,255,255,0.1)" : "2px solid transparent",
+    boxShadow: "0 10px 30px -8px rgba(0,0,0,0.55)",
+  };
+  if (t < at - 0.04) return <div style={{ ...base, visibility: "hidden" }}>{children}</div>;
+  return <div style={{ ...base, opacity: Math.min(1, p * 2), transform: `translate3d(0, ${(1 - p) * 24}px, 0) scale(${lerp(0.6, 1, p)})` }}>{children}</div>;
+}
+
+function TagRow({ top, children }: { top: number; children: React.ReactNode }) {
+  return <div style={{ position: "absolute", left: 40, right: 40, top, display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>{children}</div>;
+}
+
+/* --------------------------------------------------------------- chapter 1 */
+
+function ThumbUp({ size = 30, color = "rgba(255,255,255,0.7)" }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+      <path d="M2 10h4v11H2zM8 21h9.2a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 18.6 10H14l.8-4.2A2 2 0 0 0 12.9 3.4L8 10v11z" />
+    </svg>
+  );
+}
+
+/** Corner brackets that snap onto a highlighted tile. */
+function Brackets({ p }: { p: number }) {
+  const off = lerp(40, -10, p);
+  const L = 46;
+  const s: React.CSSProperties = { position: "absolute", width: L, height: L, borderColor: LIME, borderStyle: "solid", borderWidth: 0, opacity: Math.min(1, p * 2) };
+  return (
+    <>
+      <div style={{ ...s, left: -off, top: -off, borderLeftWidth: 7, borderTopWidth: 7, borderTopLeftRadius: 16 }} />
+      <div style={{ ...s, right: -off, top: -off, borderRightWidth: 7, borderTopWidth: 7, borderTopRightRadius: 16 }} />
+      <div style={{ ...s, left: -off, bottom: -off, borderLeftWidth: 7, borderBottomWidth: 7, borderBottomLeftRadius: 16 }} />
+      <div style={{ ...s, right: -off, bottom: -off, borderRightWidth: 7, borderBottomWidth: 7, borderBottomRightRadius: 16 }} />
+    </>
+  );
+}
+
+function ChapterOne({ t }: { t: number }) {
+  const a = CUT_MED1;
+  const b = T_TWO - 0.05;
+  if (t < a - 0.1 || t > b) return null;
+  const card = sp(t, a, { damping: 15, stiffness: 190 });
+  const out = ez(t, b - 0.22, b);
+  const br = sp(t, T_17 - 0.02, { damping: 13, stiffness: 240 });
+  const count = Math.round(18110 * ez(t, T_18K - 0.02, T_18K + 0.85));
+  const [sx, sy] = shake(t, T_18K, 6, 0.25);
+  return (
+    <>
+      <div
+        style={{
+          position: "absolute",
+          left: 150,
+          top: 232,
+          width: 780,
+          padding: 26,
+          ...CARD,
+          opacity: Math.min(1, card * 2) * (1 - out),
+          filter: `blur(${out * 10}px)`,
+          transform: `translate3d(0, ${(1 - card) * 60}px, 0) scale(${lerp(0.9, 1, card)})`,
+        }}
+      >
+        <div style={{ position: "relative" }}>
+          <Img src={staticFile("rec/aes-thumb.jpg")} style={{ display: "block", width: 724, height: 408, objectFit: "cover", borderRadius: 18 }} />
+          <Brackets p={br} />
+        </div>
+        <div style={{ marginTop: 18, fontFamily: ROUND, fontWeight: 900, fontSize: 42, color: INK }}>Advanced Engine Simulator</div>
+        <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 10, fontFamily: ROUND, fontWeight: 800, fontSize: 30, color: "rgba(255,255,255,0.7)" }}>
+          <ThumbUp /> 95% Rating
+        </div>
+      </div>
+      <div style={{ opacity: 1 - out }}>
+        <TagRow top={895}>
+          <Tag t={t} at={T_17}>
+            17 DAYS OLD
+          </Tag>
+          <div style={{ transform: `translate3d(${sx}px, ${sy}px, 0)` }}>
+            <Tag t={t} at={T_18K}>
+              {count.toLocaleString("en-US")} PLAYING
+            </Tag>
+          </div>
+        </TagRow>
+        <TagRow top={990}>
+          <div
+            style={{
+              fontFamily: MONO_FONT,
+              fontWeight: 600,
+              fontSize: 22,
+              letterSpacing: "0.18em",
+              color: "rgba(255,255,255,0.8)",
+              textShadow: "0 2px 8px rgba(0,0,0,0.6)",
+              opacity: ez(t, T_18K + 0.3, T_18K + 0.7),
+            }}
+          >
+            ROBLOX DATA · DEC 15, 2026
+          </div>
+        </TagRow>
+      </div>
+    </>
+  );
+}
+
+/* --------------------------------------------------------------- chapter 2 */
+
+const TWIST = "In space, with 4-player co-op";
+
+function TwistCard({ t }: { t: number }) {
+  const a = T_TWIST - 0.1;
+  const b = T_CHANGE - 0.05;
+  if (t < a || t > b) return null;
+  const card = sp(t, a, { damping: 15, stiffness: 200 });
+  const out = ez(t, b - 0.2, b);
+  const n = Math.floor(TWIST.length * ez(t, a + 0.15, a + 1.0, (x) => x));
+  const caret = Math.floor(t * 3) % 2 === 0 || n < TWIST.length;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 110,
+        right: 110,
+        top: 470,
+        padding: "26px 32px",
+        ...CARD,
+        opacity: Math.min(1, card * 2) * (1 - out),
+        filter: `blur(${out * 10}px)`,
+        transform: `translate3d(0, ${(1 - card) * 50}px, 0) scale(${lerp(0.9, 1, card)})`,
+      }}
+    >
+      <div style={{ fontFamily: MONO_FONT, fontWeight: 700, fontSize: 22, letterSpacing: "0.2em", color: LIME }}>YOUR TWIST</div>
+      <div style={{ marginTop: 10, fontFamily: ROUND, fontWeight: 900, fontSize: 46, color: INK, whiteSpace: "nowrap" }}>
+        {TWIST.slice(0, n)}
+        <span style={{ display: "inline-block", width: 5, height: 46, marginLeft: 4, background: LIME, verticalAlign: "-6px", opacity: caret ? 1 : 0 }} />
+      </div>
+    </div>
+  );
+}
+
+function ChapterTwo({ t }: { t: number }) {
+  return (
+    <>
+      <Headline t={t} a={T_TWO + 0.05} b={T_CHANGE - 0.04} lines={[[["Your own "], ["twist", true]]]} top={300} />
+      <TwistCard t={t} />
+      {t >= T_KEEP && t < T_CHANGE && (
+        <TagRow top={640}>
+          <Tag t={t} at={T_KEEP + 0.05} dark>
+            KEEP: THE MECHANIC
+          </Tag>
+        </TagRow>
+      )}
+      <Headline t={t} a={T_CHANGE} b={T_THREE - 0.05} lines={[[["Change the "], ["rest", true]]]} top={270} />
+      {t >= T_CHANGE && t < T_THREE - 0.05 && (
+        <div style={{ opacity: 1 - ez(t, T_THREE - 0.27, T_THREE - 0.05) }}>
+          <TagRow top={440}>
+            <Tag t={t} at={T_WORLD}>
+              NEW WORLD
+            </Tag>
+            <Tag t={t} at={T_NAME}>
+              NEW NAME
+            </Tag>
+            <Tag t={t} at={T_ITEMS}>
+              NEW ITEMS
+            </Tag>
+          </TagRow>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* --------------------------------------------------------------- chapter 3 */
+
+/** Build insert: the site's builder, cropped to the build stage, sped up. */
+const BUILD_SRC_FROM = 4.1;
+const BUILD_SRC_TO = 10.35;
+const INS_A = CUT_MED3 + 0.02;
+const INS_B = T_RB - 0.05;
+const INS_RATE = (BUILD_SRC_TO - BUILD_SRC_FROM) / (INS_B - 0.35 - INS_A);
+const INS_END = INS_A + (BUILD_SRC_TO - BUILD_SRC_FROM) / INS_RATE;
+/** Source crop of the build stage in the 1080×1920 recording (x 40..1040). */
+const CROP = { y: 448, h: 820 };
+
+function BuildInsert({ t }: { t: number }) {
+  const w = 700;
+  const k = w / 1000;
+  const style: React.CSSProperties = { position: "absolute", left: -40 * k, top: -CROP.y * k, width: 1080 * k, height: 1920 * k };
+  return (
+    <div style={{ position: "relative", width: w, height: CROP.h * k, overflow: "hidden", borderRadius: 18, background: "#0d0f12" }}>
+      <Sequence from={f(INS_A)} durationInFrames={f(INS_END - INS_A + 0.05)} layout="none">
+        <Video src={staticFile("rec/build.mp4")} muted trimBefore={f(BUILD_SRC_FROM)} playbackRate={INS_RATE} style={style} />
+      </Sequence>
+      {t >= INS_END && <Img src={staticFile("rec/build-done.jpg")} style={style} />}
+    </div>
+  );
+}
+
+function ChapterThree({ t }: { t: number }) {
+  const card = sp(t, INS_A, { damping: 15, stiffness: 190 });
+  const out = ez(t, INS_B - 0.2, INS_B);
+  return (
+    <>
+      <Headline t={t} a={T_FAST - 0.25} b={CUT_MED3 - 0.03} lines={[[["Be "], ["fast", true]]]} top={300} size={150} />
+      {t >= INS_A - 0.05 && t < INS_B && (
+        <>
+          <div
+            style={{
+              position: "absolute",
+              left: 172,
+              top: 226,
+              padding: 18,
+              ...CARD,
+              opacity: Math.min(1, card * 2) * (1 - out),
+              filter: `blur(${out * 10}px)`,
+              transform: `translate3d(0, ${(1 - card) * 60}px, 0) scale(${lerp(0.9, 1, card)})`,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 6px 14px" }}>
+              {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+                <div key={c} style={{ width: 16, height: 16, borderRadius: 99, background: c, opacity: 0.85 }} />
+              ))}
+              <div style={{ marginLeft: 14, fontFamily: MONO_FONT, fontSize: 20, color: "rgba(255,255,255,0.55)", letterSpacing: "0.04em" }}>risebrick.com/dashboard</div>
+            </div>
+            <BuildInsert t={t} />
+          </div>
+          <div style={{ opacity: 1 - out }}>
+            <TagRow top={905}>
+              <Tag t={t} at={T_WAIT - 0.05}>
+                TRENDS DON'T WAIT
+              </Tag>
+              <Tag t={t} at={T_SHIP}>
+                SHIP FIRST
+              </Tag>
+            </TagRow>
+            <TagRow top={1000}>
+              <Tag t={t} at={INS_A + 0.4} dark size={22}>
+                DEMO, SPED UP
+              </Tag>
+            </TagRow>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------- recap */
+
+const RECAP: { at: number; done: number; label: string; img: string; cropY: number; cropH: number }[] = [
+  { at: T_RB + 0.05, done: T_YOU - 0.05, label: "Finds the trend", img: "rec/trends-hold.jpg", cropY: 640, cropH: 520 },
+  { at: T_YOU - 0.05, done: T_AI - 0.08, label: "You add the twist", img: "rec/world-space.jpg", cropY: 620, cropH: 640 },
+  { at: T_AI - 0.08, done: T_AI + 0.95, label: "AI builds the game", img: "rec/build-done.jpg", cropY: 450, cropH: 700 },
+];
+
+function RecapCard({ t, i }: { t: number; i: number }) {
+  const r = RECAP[i];
+  if (t < r.at) return null;
+  const fly = sp(t, r.at, { damping: 15, stiffness: 170 });
+  const shrink = sp(t, r.done, { damping: 17, stiffness: 190 });
+  const big = { x: 160, y: 300, w: 760 };
+  const small = { x: 54 + i * 332, y: 236, w: 308 };
+  const w = lerp(big.w, small.w, shrink);
+  const x = lerp(big.x, small.x, shrink);
+  const y = lerp(big.y, small.y, shrink) + (1 - fly) * 900;
+  const h = w * 0.6;
+  const out = ez(t, T_JOIN - 0.25, T_JOIN);
+  // scale the 1080×1920 source so the crop height fills the card, centred horizontally
+  const sc = h / r.cropH;
+  const sw = 1080 * sc;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        width: w,
+        opacity: Math.min(1, fly * 2) * (1 - out),
+        filter: `blur(${out * 10}px)`,
+        transform: `rotate(${(1 - fly) * (i % 2 ? 8 : -8)}deg)`,
+      }}
+    >
+      <div
+        style={{
+          position: "relative",
+          width: w,
+          height: h,
+          overflow: "hidden",
+          borderRadius: lerp(28, 16, shrink),
+          border: `${lerp(5, 3, shrink)}px solid rgba(255,255,255,0.92)`,
+          boxShadow: "0 24px 60px -16px rgba(0,0,0,0.65)",
+          background: "#0d0f12",
+        }}
+      >
+        <Img src={staticFile(r.img)} style={{ position: "absolute", left: -(sw - w) / 2, top: -r.cropY * sc, width: sw, height: 1920 * sc }} />
+        <div
+          style={{
+            position: "absolute",
+            left: lerp(18, 10, shrink),
+            top: lerp(18, 10, shrink),
+            width: lerp(70, 44, shrink),
+            height: lerp(70, 44, shrink),
+            borderRadius: 99,
+            background: LIME,
+            color: LIME_INK,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontFamily: MONO_FONT,
+            fontWeight: 800,
+            fontSize: lerp(30, 20, shrink),
+          }}
+        >
+          0{i + 1}
+        </div>
+      </div>
+      <div
+        style={{
+          marginTop: lerp(18, 10, shrink),
+          textAlign: "center",
+          fontFamily: ROUND,
+          fontWeight: 900,
+          fontSize: lerp(60, 27, shrink),
+          lineHeight: 1.05,
+          color: INK,
+          textShadow: SOFT,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {r.label}
+      </div>
+    </div>
+  );
+}
+
+function Recap({ t }: { t: number }) {
+  if (t < T_RB || t > T_JOIN) return null;
+  return (
+    <>
+      {RECAP.map((_, i) => (
+        <RecapCard key={i} t={t} i={i} />
+      ))}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ ending */
+
+function Ending({ t }: { t: number }) {
+  if (t < T_JOIN - 0.05) return null;
+  const r = reveal(t, T_JOIN - 0.02, END + 1, 0.45);
+  const url = popIn(t, T_URL);
+  const [sx, sy] = shake(t, T_URL, 8, 0.3);
+  const small = ez(t, T_URL + 0.35, T_URL + 0.75);
+  return (
+    <>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 240,
+          textAlign: "center",
+          fontFamily: ROUND,
+          fontWeight: 900,
+          lineHeight: 0.98,
+          letterSpacing: "-0.02em",
+          textShadow: SOFT,
+          ...r.style,
+          transform: `translate3d(0, ${(1 - r.p) * 30}px, 0) scale(${lerp(1.08, 1, r.p)})`,
+        }}
+      >
+        <div style={{ fontSize: 132, color: INK }}>Join the</div>
+        <div style={{ fontSize: 172, color: LIME }}>waitlist</div>
+      </div>
+      {t >= T_URL - 0.05 && (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: 580,
+            display: "flex",
+            justifyContent: "center",
+            transform: `translate3d(${sx}px, ${sy + (1 - url) * 30}px, 0) scale(${lerp(0.6, 1, url)})`,
+            opacity: Math.min(1, url * 2),
+          }}
+        >
+          <div style={{ ...CARD, display: "flex", alignItems: "center", gap: 18, padding: "18px 36px 18px 22px", borderRadius: 99 }}>
+            <LogoMark size={64} />
+            <span style={{ fontFamily: ROUND, fontWeight: 900, fontSize: 62, color: INK }}>risebrick.com</span>
+          </div>
+        </div>
+      )}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 718,
+          textAlign: "center",
+          fontFamily: MONO_FONT,
+          fontWeight: 600,
+          fontSize: 23,
+          letterSpacing: "0.16em",
+          color: "rgba(255,255,255,0.88)",
+          textShadow: "0 2px 10px rgba(0,0,0,0.6)",
+          opacity: small,
+        }}
+      >
+        FREE TO JOIN · FOR CREATORS 18+
+      </div>
+    </>
+  );
+}
+
+/* -------------------------------------------------------------------- main */
+
+const SFX: { at: number; file: string; volume: number }[] = [
+  { at: 0.4, file: "impact", volume: 0.45 },
+  { at: T_3 - 0.02, file: "click", volume: 0.4 },
+  { at: T_ONE - 0.1, file: "whoosh", volume: 0.4 },
+  { at: CUT_CROWD, file: "whoosh-long", volume: 0.25 },
+  { at: CUT_MED1, file: "whoosh", volume: 0.35 },
+  { at: T_17 - 0.03, file: "click", volume: 0.45 },
+  { at: T_18K - 0.03, file: "click", volume: 0.45 },
+  { at: T_TWO - 0.1, file: "whoosh", volume: 0.4 },
+  { at: T_TWIST - 0.08, file: "whoosh", volume: 0.3 },
+  { at: T_KEEP + 0.02, file: "click", volume: 0.4 },
+  { at: T_CHANGE, file: "whoosh-long", volume: 0.4 },
+  { at: T_WORLD - 0.03, file: "click", volume: 0.45 },
+  { at: T_NAME - 0.03, file: "click", volume: 0.45 },
+  { at: T_ITEMS - 0.03, file: "click", volume: 0.45 },
+  { at: T_THREE - 0.1, file: "whoosh", volume: 0.4 },
+  { at: T_FAST - 0.25, file: "impact", volume: 0.3 },
+  { at: INS_A, file: "whoosh", volume: 0.35 },
+  { at: T_WAIT - 0.08, file: "click", volume: 0.45 },
+  { at: T_SHIP - 0.03, file: "click", volume: 0.45 },
+  { at: T_RB, file: "whoosh-long", volume: 0.4 },
+  { at: T_YOU - 0.05, file: "whoosh", volume: 0.35 },
+  { at: T_AI - 0.08, file: "whoosh", volume: 0.35 },
+  { at: T_JOIN - 0.1, file: "whoosh", volume: 0.4 },
+  { at: T_URL - 0.03, file: "impact", volume: 0.35 },
+];
+
+export function ThreeThings() {
+  const frame = useCurrentFrame();
+  const t = frame / THREE_FPS;
+  return (
+    <AbsoluteFill style={{ background: "#060708", overflow: "hidden" }}>
+      <AbsoluteFill>
+        <Stage3D t={t} />
+      </AbsoluteFill>
+      {/* soft top shade so the white type always reads */}
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.12) 22%, rgba(0,0,0,0) 40%)" }} />
+
+      <HookTitle t={t} />
+      <Headline t={t} a={T_ONE + 0.05} b={CUT_MED1 - 0.03} lines={[[["Already"]], [["rising", true]]]} top={260} size={138} />
+      <ChapterOne t={t} />
+      <ChapterTwo t={t} />
+      <ChapterThree t={t} />
+      <Recap t={t} />
+      <Ending t={t} />
+      <Kicker t={t} />
+      <ChapterBar t={t} />
+
+      <Audio src={staticFile("voiceover/three-things-1.mp3")} volume={1} />
+      <Audio src={staticFile("sfx/three-beat.wav")} volume={0.24} />
+      {SFX.map((s, i) => (
+        <Sequence key={i} from={f(s.at)} durationInFrames={f(2.4)} layout="none">
+          <Audio src={staticFile(`sfx/${s.file}.wav`)} volume={s.volume} />
+        </Sequence>
+      ))}
+    </AbsoluteFill>
+  );
+}
