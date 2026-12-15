@@ -1,0 +1,27 @@
+{
+  "id": "core/net",
+  "title": "Request bus",
+  "summary": "Server :Bind(topic, schema, handle) once in Init. Schema maps required keys to {kind=\"number\"|\"integer\",min,max}, {kind=\"string\",max}, or {kind=\"boolean\"}. Handler(player,data) must authorize the action and return true to accept. Client :Request(topic,data) returns serial; Answer:Connect(function(serial,ok) ... end). Invalid envelopes and floods are dropped. Server :Send(player or \"all\",topic,data), client Message:Connect(function(topic,data) ... end).",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/signal"
+  ],
+  "config": {
+    "rate": {
+      "type": "number",
+      "min": 1,
+      "max": 60,
+      "default": 12,
+      "description": "Requests per second per player"
+    },
+    "burst": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 20,
+      "description": "Maximum saved requests"
+    }
+  }
+}
