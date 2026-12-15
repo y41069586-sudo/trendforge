@@ -26,14 +26,23 @@ async function call(path: string, init: { method: string; body?: unknown; idempo
   return { ok: res.ok, status: res.status, data };
 }
 
-export async function sendEmail(mail: { to: string; subject: string; html: string; text: string; idempotencyKey?: string }) {
+export async function sendEmail(mail: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  idempotencyKey?: string;
+  /** Resend tag "type", for filtering in the dashboard. */
+  type?: string;
+  replyTo?: string;
+}) {
   const from = process.env.WAITLIST_FROM || "Risebrick <hello@risebrick.com>";
   // Replies land in the Resend inbox contact@.
-  const replyTo = process.env.WAITLIST_REPLY_TO || "contact@risebrick.com";
+  const replyTo = mail.replyTo || process.env.WAITLIST_REPLY_TO || "contact@risebrick.com";
   const r = await call("/emails", {
     method: "POST",
     idempotencyKey: mail.idempotencyKey,
-    body: { from, reply_to: replyTo, to: [mail.to], subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: "type", value: "waitlist_confirm" }] },
+    body: { from, reply_to: replyTo, to: [mail.to], subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: "type", value: mail.type ?? "waitlist_confirm" }] },
   });
   if (!r.ok) throw new Error(`Resend /emails ${r.status}: ${JSON.stringify(r.data)}`);
   return r.data;

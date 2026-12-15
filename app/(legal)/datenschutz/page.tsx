@@ -61,7 +61,9 @@ export default function DatenschutzPage() {
           Server in der EU (Irland) verschickt. Resend speichert zum Versand außerdem Protokolle (Empfänger, Zeitpunkt,
           Zustellstatus) für begrenzte Zeit. Auch Mails, die du uns schreibst (etwa an contact@ oder support@risebrick.com),
           empfangen wir über Resend. Wir nutzen sie nur, um dir zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO), und
-          löschen sie, wenn die Sache erledigt ist und keine Aufbewahrungspflicht besteht. Mehr dazu in der{" "}
+          löschen sie, wenn die Sache erledigt ist und keine Aufbewahrungspflicht besteht. Nach jeder Bestätigung
+          bekommen wir außerdem eine kurze Benachrichtigung mit deiner Adresse in unser eigenes Postfach bei Google
+          (Gmail). Mehr dazu in der{" "}
           <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noreferrer">
             Datenschutzerklärung von Resend
           </a>
@@ -84,7 +86,7 @@ export default function DatenschutzPage() {
 
       <Section title="Übermittlung in die USA">
         <p>
-          Netlify, Resend und Roblox sitzen in den USA. Übermittlungen dorthin stützen sich auf das EU-US Data Privacy
+          Netlify, Resend, Roblox und Google sitzen in den USA. Übermittlungen dorthin stützen sich auf das EU-US Data Privacy
           Framework, soweit der Anbieter dort zertifiziert ist, und sonst auf die Standardvertragsklauseln der
           EU-Kommission (Art. 45 und 46 DSGVO).
         </p>
