@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/lib/use-language";
 /**
  * Isometric block illustration of a tycoon plot (baseplate with studs,
  * dropper, conveyor with moving ore, collector, upgrade pads, blocky
@@ -50,6 +53,8 @@ const PALETTES = {
 export type BlockSceneTheme = keyof typeof PALETTES;
 
 export function BlockScene({ theme = "space", className }: { theme?: BlockSceneTheme; className?: string }) {
+  const locale = useLanguage();
+  const de = locale === "de";
   const p = PALETTES[theme];
   const id = `bs-${theme}`;
   const W = 12;
@@ -78,7 +83,7 @@ export function BlockScene({ theme = "space", className }: { theme?: BlockSceneT
   );
 
   return (
-    <svg viewBox={vb.join(" ")} preserveAspectRatio="xMidYMid meet" className={cn("h-full w-full", className)} role="img" aria-label="Illustration eines Tycoon-Grundstücks aus Blöcken">
+    <svg viewBox={vb.join(" ")} preserveAspectRatio="xMidYMid meet" className={cn("h-full w-full", className)} role="img" aria-label={de ? "Illustration eines Tycoon-Grundstücks aus Blöcken" : "Illustration of a tycoon plot built from blocks"}>
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={p.sky[0]} />

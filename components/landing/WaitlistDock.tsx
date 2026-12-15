@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/use-language";
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
 import { BrickIcon } from "@/components/blocks/iso";
@@ -16,6 +17,8 @@ import { WaitlistQuick } from "./WaitlistQuick";
  * from anywhere.
  */
 export function WaitlistDock() {
+  const locale = useLanguage();
+  const de = locale === "de";
   const [heroInView, setHeroInView] = useState(true);
   const [endInView, setEndInView] = useState(false);
   const joined = useJoined();
@@ -96,7 +99,7 @@ export function WaitlistDock() {
         <m.div
           key="dock"
           role="region"
-          aria-label="Warteliste"
+          aria-label={de ? "Warteliste" : "Waitlist"}
           initial={still ? { opacity: 0 } : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={still ? { opacity: 0 } : { opacity: 0, y: 24 }}
@@ -109,16 +112,16 @@ export function WaitlistDock() {
                 <div className="mb-4 flex items-start justify-between gap-4 pr-1">
                   <div>
                     <p className="text-display text-[19px] font-black tracking-[-0.03em] text-fg">
-                      Sei beim <span className="text-accent">Start</span> dabei
+                      {de ? "Sei beim" : "Join us at"} <span className="text-accent">{de ? "Start" : "launch"}</span>{de && " dabei"}
                     </p>
                     <p className="mt-1 text-[13.5px] text-muted">
-                      Kostenlos und unverbindlich. Nur ab 18.
+                      {de ? "Kostenlos und unverbindlich. Nur ab 18." : "Free to join. Ages 18 and up."}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setExpanded(false)}
-                    aria-label="Schließen"
+                    aria-label={de ? "Schließen" : "Close"}
                     className="grid size-9 shrink-0 place-items-center rounded-[10px] text-muted transition-colors hover:bg-white/5 hover:text-fg"
                   >
                     <IconClose className="size-4" />
@@ -131,10 +134,10 @@ export function WaitlistDock() {
                 <BrickIcon className="hidden h-[18px] w-7 shrink-0 text-accent sm:block" />
                 <p className="min-w-0 flex-1 text-[14px] leading-snug text-fg-2">
                   <span className="text-display font-extrabold text-fg">
-                    Risebrick startet bald.
+                    {de ? "Risebrick startet bald." : "Risebrick is launching soon."}
                   </span>{" "}
                   <span className="max-sm:hidden">
-                    Trag dich kostenlos ein.
+                    {de ? "Trag dich kostenlos ein." : "Join for free."}
                   </span>
                 </p>
                 <Button
@@ -142,12 +145,12 @@ export function WaitlistDock() {
                   onClick={() => setExpanded(true)}
                   className="shrink-0"
                 >
-                  Warteliste beitreten
+                  {de ? "Warteliste beitreten" : "Join Waitlist"}
                 </Button>
                 <button
                   type="button"
                   onClick={() => setDismissed(true)}
-                  aria-label="Ausblenden"
+                  aria-label={de ? "Ausblenden" : "Dismiss"}
                   className="grid size-9 shrink-0 place-items-center rounded-[10px] text-subtle transition-colors hover:bg-white/5 hover:text-fg"
                 >
                   <IconClose className="size-4" />

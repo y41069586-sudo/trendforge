@@ -1,16 +1,20 @@
+import { getLanguage } from "@/lib/server-language";
 import Image from "next/image";
-import { latest, trendingRisers } from "@/lib/data/trends";
+import { latest, trendingRisers as trendingRisersByLanguage } from "@/lib/data/trends";
 import heroWorld from "@/public/hero-world.jpg";
 import { HeroHeadline } from "./HeroHeadline";
 import { WaitlistQuick } from "./WaitlistQuick";
 
-const compact = (n: number) =>
-  new Intl.NumberFormat("de-DE", {
+const compact = (n: number, de: boolean) =>
+  new Intl.NumberFormat((de ? "de-DE" : "en-US"), {
     notation: "compact",
     maximumFractionDigits: 1,
   }).format(n);
 
-export function Hero() {
+export async function Hero() {
+  const locale = await getLanguage();
+  const de = locale === "de";
+  const trendingRisers = trendingRisersByLanguage[locale];
   const players = trendingRisers.reduce((sum, r) => sum + latest(r).playing, 0);
 
   return (
@@ -57,9 +61,9 @@ export function Hero() {
             </span>
             <span>
               <span className="text-display text-[15px] font-black text-fg tabular-nums">
-                {compact(players)}
+                {compact(players, de)}
               </span>{" "}
-              Spieler in den Top-Trends
+              {de ? "Spieler in den Top-Trends" : "players in top trending games"}
             </span>
           </p>
 
@@ -69,9 +73,7 @@ export function Hero() {
             className="rise-in mt-6 max-w-[34rem] text-[17px] leading-relaxed text-fg-2 sm:text-lg"
             style={{ "--d": "0.3s" } as React.CSSProperties}
           >
-            Risebrick findet steigende Spielideen in den Roblox-Charts, baut
-            daraus ein Spiel mit deinem Theme und veröffentlicht es in dein
-            Universe. Jede Woche sagt es dir: updaten oder einstellen.
+            {de ? "Risebrick findet steigende Spielideen in den Roblox-Charts, baut daraus ein Spiel mit deinem Theme und veröffentlicht es in dein Universe. Jede Woche sagt es dir: updaten oder einstellen." : "Risebrick spots rising ideas on the Roblox charts, builds a game around your theme and publishes it to your universe. Every week, it tells you whether to update or retire your game."}
           </p>
 
           <div
@@ -81,12 +83,12 @@ export function Hero() {
           >
             <WaitlistQuick id="hero" />
             <p className="mt-4 text-[13.5px] text-muted">
-              Kostenlos und unverbindlich eintragen.{" "}
+              {de ? "Kostenlos und unverbindlich eintragen." : "Free to join. No commitment."}{" "}
               <a
                 href="#so-gehts"
                 className="font-semibold text-fg-2 underline decoration-white/25 underline-offset-4 transition-colors hover:text-fg"
               >
-                So funktioniert&apos;s
+                {de ? "So funktioniert's" : "How it works"}
               </a>
             </p>
           </div>

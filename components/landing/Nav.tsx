@@ -1,5 +1,7 @@
 "use client";
 
+import { localized } from "@/lib/language";
+import { useLanguage } from "@/lib/use-language";
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
@@ -14,16 +16,46 @@ import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 import { openWaitlist } from "@/lib/waitlist-ui";
 
-const LINKS = [
-  { href: "#top", label: "Start", Icon: IconHome },
-  { href: "#so-gehts", label: "So geht's", Icon: IconChart },
+function LanguagePicker() {
+  const locale = useLanguage();
+  const label = locale === "de" ? "Sprache ändern" : "Change language";
+  return (
+    <label title={label} className="relative grid size-11 shrink-0 place-items-center rounded-xl text-fg-2 transition-colors hover:bg-white/10 hover:text-accent focus-within:ring-2 focus-within:ring-accent">
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+        <circle cx="12" cy="12" r="9.5" />
+        <ellipse cx="12" cy="12" rx="4" ry="9.5" />
+        <path d="M2.5 12h19" />
+      </svg>
+      <select
+        aria-label={label}
+        value={locale}
+        onChange={(event) => {
+          const url = new URL(window.location.href);
+          url.pathname = "/" + event.target.value;
+          window.location.assign(url);
+        }}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+      >
+        <option value="en" lang="en">English</option>
+        <option value="de" lang="de">Deutsch</option>
+      </select>
+    </label>
+  );
+}
+
+const LINKSByLanguage = localized((de) => ([
+  { href: "#top", label: (de ? "Start" : "Home"), Icon: IconHome },
+  { href: "#so-gehts", label: (de ? "So geht's" : "How it works"), Icon: IconChart },
   { href: "#themes", label: "Themes", Icon: IconSparkle },
-  { href: "#preise", label: "Preise", Icon: IconTag },
+  { href: "#preise", label: (de ? "Preise" : "Pricing"), Icon: IconTag },
   { href: "#faq", label: "FAQ", Icon: IconHelp },
-];
+]));
 
 /** Floating glass nav (Gaming-Look): logo left, pill of links centre, CTA right. */
 export function Nav() {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const LINKS = LINKSByLanguage[locale];
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("#top");
@@ -51,7 +83,7 @@ export function Nav() {
     );
     sections.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [LINKS]);
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
@@ -93,17 +125,19 @@ export function Nav() {
           })}
         </ul>
 
-        <div className="hidden items-center gap-1.5 lg:flex">
+        <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
+          <LanguagePicker />
           {/* "Anmelden" is hidden until real accounts exist (Owner, 14.12.2026). */}
           <ButtonLink
             href="#warteliste"
             size="sm"
+            className="max-lg:hidden"
             onClick={(e) => {
               e.preventDefault();
               openWaitlist();
             }}
           >
-            Warteliste beitreten
+            {de ? "Warteliste beitreten" : "Join Waitlist"}
           </ButtonLink>
         </div>
 
@@ -111,7 +145,7 @@ export function Nav() {
           className="grid size-10 place-items-center rounded-[10px] text-fg lg:hidden"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          aria-label="Menü"
+          aria-label={de ? "Menü" : "Menu"}
         >
           <span className="relative block h-3 w-5">
             <span
@@ -164,7 +198,7 @@ export function Nav() {
                   openWaitlist();
                 }}
               >
-                Warteliste beitreten
+                {de ? "Warteliste beitreten" : "Join Waitlist"}
               </ButtonLink>
             </div>
           </m.div>

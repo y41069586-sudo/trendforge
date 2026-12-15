@@ -1,3 +1,5 @@
+import { localized } from "@/lib/language";
+import english from "./roblox-mechanics.en.json";
 /**
  * Real Roblox chart data from `roblox-snapshot.json` (built by
  * `npm run snapshot:roblox`) plus the mechanic analysis in
@@ -45,7 +47,7 @@ export const SORT_LABEL: Record<TrendSortId, string> = {
   "top-trending": "Top Trending",
 };
 
-export const mechanics: Mechanic[] = analysis.items
+export const mechanics = localized((de): Mechanic[] => analysis.items
   .filter((a) => RAW[a.universe_id])
   .map((a) => ({
     id: `mech-${a.universe_id}`,
@@ -53,8 +55,9 @@ export const mechanics: Mechanic[] = analysis.items
     mechanic_tag: a.mechanic_tag,
     core_loop: a.core_loop,
     monetization: a.monetization,
+    ...(!de && english[String(a.universe_id) as keyof typeof english]),
     analyzed_at: analysis.analyzed_at,
-  }));
+  })));
 
 function toGame(g: RawGame): TrendGame {
   return {
@@ -92,14 +95,14 @@ function toSnapshot(
 }
 
 /** Games of one Roblox chart, in chart order. */
-export function getRisers(sort: TrendSortId): TrendRiser[] {
+export function getRisers(sort: TrendSortId, de: boolean): TrendRiser[] {
   const out: TrendRiser[] = [];
   (SORTS[sort] ?? []).forEach((id, i) => {
     const g = RAW[id];
     if (!g) return;
     out.push({
       game: toGame(g),
-      mechanic: mechanics.find((m) => m.universe_id === g.universe_id) ?? null,
+      mechanic: mechanics[de ? "de" : "en"].find((m) => m.universe_id === g.universe_id) ?? null,
       sort,
       snapshots: [toSnapshot(g, sort, i + 1)],
       score: null,
@@ -113,8 +116,8 @@ export function getRisers(sort: TrendSortId): TrendRiser[] {
 }
 
 /** Default list: Roblox "Up-and-Coming". */
-export const trendRisers = getRisers("up-and-coming");
-export const trendingRisers = getRisers("top-trending");
+export const trendRisers = localized(de => getRisers("up-and-coming", de));
+export const trendingRisers = localized(de => getRisers("top-trending", de));
 
 export const latest = (r: TrendRiser) => r.snapshots[r.snapshots.length - 1];
 

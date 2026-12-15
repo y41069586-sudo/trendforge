@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/use-language";
 import { useEffect, useState } from "react";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
@@ -78,6 +79,8 @@ export function TypingField({
   invalid?: boolean;
   className?: string;
 }) {
+  const locale = useLanguage();
+  const de = locale === "de";
   const [focused, setFocused] = useState(false);
   const empty = value.length === 0;
   const showExamples = empty && !focused && !paused;
@@ -107,7 +110,7 @@ export function TypingField({
       </div>
       <div className="flex items-center gap-3 px-3 pb-3 pl-5">
         <span className="mr-auto text-[12.5px] text-subtle tabular-nums">
-          {value.length}/{maxLength}
+          {value.length}{de ? "/de" : "/en"}{maxLength}
         </span>
         {bar}
       </div>

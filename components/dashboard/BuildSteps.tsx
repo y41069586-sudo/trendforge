@@ -1,9 +1,14 @@
+"use client";
+
+import { useLanguage } from "@/lib/use-language";
 import { cn } from "@/lib/utils";
 
 /** "1 Trend wählen  2 Deine Welt  3 Bauen": where you are in the flow. */
 export function BuildSteps({ steps, current, className }: { steps: string[]; current: number; className?: string }) {
+  const locale = useLanguage();
+  const de = locale === "de";
   return (
-    <ol className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)} aria-label="Ablauf">
+    <ol className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)} aria-label={de ? "Ablauf" : "Progress"}>
       {steps.map((s, i) => {
         const done = i < current;
         const now = i === current;

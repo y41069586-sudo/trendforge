@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/use-language";
 import { AnimatePresence, m } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -48,6 +49,8 @@ export function BuildPanel({
   idleHint: string;
   onReset: () => void;
 }) {
+  const locale = useLanguage();
+  const de = locale === "de";
   const reduced = usePrefersReducedMotion();
   const [progress, setProgress] = useState(0);
   // The panel is re-mounted per run, so this holds the world the run started with.
@@ -157,7 +160,7 @@ export function BuildPanel({
 
         {state !== "idle" && (
           <span className="tile-dark absolute top-3 left-3 !bg-[rgb(14_16_20/0.88)] px-3 py-1.5">
-            <span className="sr-only">Bauzeit </span>
+            <span className="sr-only">{de ? "Bauzeit" : "Build time"} </span>
             <span className="text-display text-[15px] font-black text-fg tabular-nums">{formatTimer(p * EXAMPLE_SECONDS)}</span>
           </span>
         )}
@@ -201,7 +204,7 @@ export function BuildPanel({
                   </AnimatePresence>
                 </span>
                 <span className="shrink-0 text-[13px] text-muted tabular-nums">
-                  {active + 1} von {steps.length}
+                  {active + 1} {de ? "von" : "of"} {steps.length}
                 </span>
               </div>
               <div className="mt-2.5 flex gap-1" aria-hidden>
@@ -226,15 +229,15 @@ export function BuildPanel({
               className="btn-mini absolute bottom-4 left-4 inline-flex items-center gap-2 px-3.5 py-2 text-[14px]"
             >
               <IconCheck className="size-4" />
-              Fertig gebaut
+              {de ? "Fertig gebaut" : "Build complete"}
             </m.span>
           )}
         </AnimatePresence>
       </div>
 
       <div className="px-3.5 pt-5 pb-3 sm:px-4">
-        <p className="text-[13px] text-muted">{state === "idle" ? "Dein Spiel" : state === "running" ? "Wird gebaut" : "Bereit zum Veröffentlichen"}</p>
-        <p className="text-display mt-0.5 truncate text-[23px] font-black text-fg">{run?.title ?? "Noch ohne Namen"}</p>
+        <p className="text-[13px] text-muted">{state === "idle" ? (de ? "Dein Spiel" : "Your game") : state === "running" ? (de ? "Wird gebaut" : "Building") : (de ? "Bereit zum Veröffentlichen" : "Ready to publish")}</p>
+        <p className="text-display mt-0.5 truncate text-[23px] font-black text-fg">{run?.title ?? (de ? "Noch ohne Namen" : "Untitled")}</p>
 
         <ol className="mt-5 grid gap-2 sm:grid-cols-2 sm:gap-x-5" aria-live="polite">
           {steps.map((s, i) => {
@@ -261,7 +264,7 @@ export function BuildPanel({
             <div key={label} className="min-w-0">
               <dt className="text-[13px] text-muted">{label}</dt>
               <dd className={cn("mt-0.5 truncate text-[14.5px] font-medium", value ? "text-fg" : "text-subtle")} title={value ?? undefined}>
-                {value ?? "noch offen"}
+                {value ?? (de ? "noch offen" : "pending")}
               </dd>
             </div>
           ))}
@@ -271,21 +274,21 @@ export function BuildPanel({
           {state === "done" && (
             <m.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: EASE }}>
               <div className="flex flex-wrap items-center gap-3 pt-5">
-                <Button disabled title="Kommt, sobald Roblox verbunden ist">
-                  Veröffentlichen
+                <Button disabled title={de ? "Kommt, sobald Roblox verbunden ist" : "Available once Roblox is connected"}>
+                  {de ? "Veröffentlichen" : "Publish"}
                 </Button>
-                <ButtonLink href="/dashboard/games" variant="secondary">
-                  Meine Spiele
+                <ButtonLink href={de ? "/de/dashboard/games" : "/en/dashboard/games"} variant="secondary">
+                  {de ? "Meine Spiele" : "My games"}
                 </ButtonLink>
                 <Button variant="ghost" onClick={onReset}>
-                  Nochmal
+                  {de ? "Nochmal" : "Try again"}
                 </Button>
               </div>
             </m.div>
           )}
         </AnimatePresence>
 
-        <p className="mt-4 text-[12.5px] leading-relaxed text-subtle">Demo: beschleunigt, es wird noch nichts gebaut oder veröffentlicht. Die Bauzeit ist ein Beispielwert.</p>
+        <p className="mt-4 text-[12.5px] leading-relaxed text-subtle">{de ? "Demo: beschleunigt, es wird noch nichts gebaut oder veröffentlicht. Die Bauzeit ist ein Beispielwert." : "Accelerated demo. Nothing is built or published yet. Build time is illustrative."}</p>
       </div>
     </div>
   );

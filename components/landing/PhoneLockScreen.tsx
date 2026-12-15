@@ -1,3 +1,4 @@
+import { getLanguage } from "@/lib/server-language";
 import { LogoMark } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +70,7 @@ function RoundButton({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function PhoneLockScreen({
+export async function PhoneLockScreen({
   wallpapers,
   active,
   notification,
@@ -82,6 +83,8 @@ export function PhoneLockScreen({
   date: string;
   time: string;
 }) {
+  const locale = await getLanguage();
+  const de = locale === "de";
   return (
     <div
       aria-hidden
@@ -164,7 +167,7 @@ export function PhoneLockScreen({
                         {notification.title}
                       </span>
                       <span className="shrink-0 text-[12.5px] text-white/55">
-                        jetzt
+                        {de ? "jetzt" : "now"}
                       </span>
                     </p>
                     <p className="mt-[1px] text-[14px] leading-[1.28] text-white/95">

@@ -1,10 +1,11 @@
 "use client";
 
+import { useLanguage } from "@/lib/use-language";
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
 import { AgeCheckbox } from "@/components/ui/AgeCheckbox";
 import { Button } from "@/components/ui/Button";
-import { YEARLY_DISCOUNT_PERCENT, plans } from "@/lib/mock/plans";
+import { YEARLY_DISCOUNT_PERCENT, plans as plansByLanguage } from "@/lib/mock/plans";
 import { onPlanSelected } from "@/lib/plan-select";
 import { joinWaitlist, markJoined, useJoined } from "@/lib/waitlist-ui";
 import { Honeypot } from "@/components/landing/Honeypot";
@@ -16,6 +17,9 @@ import { art } from "@/lib/config";
 import heroWorld from "@/public/hero-world.jpg";
 
 export function Waitlist() {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const plans = plansByLanguage[locale];
   const [email, setEmail] = useState("");
   const [plan, setPlan] = useState<PlanId>("founding");
   const [adult, setAdult] = useState(false);
@@ -30,16 +34,16 @@ export function Waitlist() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!adult) {
-      setError("Bitte bestätige, dass du 18 oder älter bist.");
+      setError((de ? "Bitte bestätige, dass du 18 oder älter bist." : "Please confirm you’re 18 or older."));
       return;
     }
     setError(null);
     setState("loading");
     try {
-      await joinWaitlist({ email, plan, adult, website });
+      await joinWaitlist({ locale, email, plan, adult, website });
       markJoined();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Etwas ist schiefgelaufen.");
+      setError(err instanceof Error ? err.message : (de ? "Etwas ist schiefgelaufen." : "Something went wrong."));
       setState("error");
     }
   }
@@ -56,12 +60,12 @@ export function Waitlist() {
 
         <div className="relative grid gap-12 p-7 sm:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16 lg:p-16">
           <div className="flex flex-col justify-center">
-            <h2 className="text-display text-[2.5rem] leading-[1.04] font-bold text-fg text-balance sm:text-[3.6rem]">Sei beim <span className="text-accent">Start</span> dabei</h2>
+            <h2 className="text-display text-[2.5rem] leading-[1.04] font-bold text-fg text-balance sm:text-[3.6rem]">{de ? "Sei beim" : "Join us at"} <span className="text-accent">{de ? "Start" : "launch"}</span>{de && " dabei"}</h2>
             <p className="mt-5 max-w-md text-base leading-relaxed text-muted sm:text-[17px]">
-              Trag dich ein. Wir melden uns, sobald dein Zugang bereit ist.
+              {de ? "Trag dich ein. Wir melden uns, sobald dein Zugang bereit ist." : "Sign up and we’ll let you know when your access is ready."}
             </p>
             <ul className="mt-8 flex flex-col gap-3 text-[14.5px] text-fg-2">
-              {["Kostenlos und unverbindlich", `Jährlich zahlen und ${YEARLY_DISCOUNT_PERCENT} % sparen`, "Nur für Entwickler ab 18 Jahren"].map((t) => (
+              {[(de ? "Kostenlos und unverbindlich" : "Free to join. No commitment."), (de ? `Jährlich zahlen und ${YEARLY_DISCOUNT_PERCENT} % sparen` : `Pay yearly and save ${YEARLY_DISCOUNT_PERCENT}%`), (de ? "Nur für Entwickler ab 18 Jahren" : "For developers aged 18 and up")].map((t) => (
                 <li key={t} className="flex items-center gap-3">
                   <IconCheck className="text-accent" />
                   {t}
@@ -90,28 +94,28 @@ export function Waitlist() {
                     <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                   </svg>
                 </m.span>
-                <p className="text-lg font-medium text-fg">Fast geschafft.</p>
-                <p className="max-w-xs text-sm text-muted">Wir haben dir eine Mail geschickt. Klick auf den Link darin, dann ist dein Platz sicher.</p>
+                <p className="text-lg font-medium text-fg">{de ? "Fast geschafft." : "Almost there."}</p>
+                <p className="max-w-xs text-sm text-muted">{de ? "Wir haben dir eine Mail geschickt. Klick auf den Link darin, dann ist dein Platz sicher." : "We sent you an email. Click the link to secure your spot."}</p>
               </m.div>
             ) : (
               <m.form key="form" onSubmit={submit} exit={{ opacity: 0, y: -10 }} className="flex flex-col gap-5" noValidate>
                 <div className="flex flex-col gap-2">
                   <label htmlFor="wl-email" className="text-sm text-muted">
-                    E-Mail
+                    {de ? "E-Mail" : "Email"}
                   </label>
                   <input
                     id="wl-email"
                     type="email"
                     required
                     autoComplete="email"
-                    placeholder="du@studio.dev"
+                    placeholder={de ? "du@studio.dev" : "you@studio.dev"}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="h-12 rounded-[12px] border-[1.5px] border-line-strong bg-black/40 px-5 shadow-[inset_0_3px_0_rgb(0_0_0/0.35)] text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60"
                   />
                 </div>
                 <fieldset className="flex flex-col gap-2">
-                  <legend className="mb-2 text-sm text-muted">Interesse an</legend>
+                  <legend className="mb-2 text-sm text-muted">{de ? "Interesse an" : "Interested in"}</legend>
                   <div className="grid grid-cols-3 gap-2">
                     {plans.map((p) => (
                       <button
@@ -133,7 +137,7 @@ export function Waitlist() {
                 <AgeCheckbox id="wl-age" checked={adult} onChange={setAdult} />
                 {error && <p className="text-sm text-danger">{error}</p>}
                 <Button type="submit" size="lg" disabled={state === "loading" || !email.includes("@")}>
-                  {state === "loading" ? "Wird eingetragen …" : "Warteliste beitreten"}
+                  {state === "loading" ? (de ? "Wird eingetragen …" : "Joining …") : (de ? "Warteliste beitreten" : "Join Waitlist")}
                 </Button>
               </m.form>
             )}

@@ -1,11 +1,13 @@
 "use client";
 
+import { localized } from "@/lib/language";
+import { useLanguage } from "@/lib/use-language";
 import { useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { GameIcon } from "@/components/ui/GameIcon";
 import { IconCheck, IconUsers } from "@/components/ui/icons";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
-import { cn, formatNumber } from "@/lib/utils";
+import { cn, formatNumber as formatNumberByLanguage } from "@/lib/utils";
 
 /* Both loops only animate transform and opacity (compositor, 60 fps),
    pause off screen and stand still with reduced motion. */
@@ -25,6 +27,9 @@ const SHOWN = 3;
 
 /** Trend rows that move up one place at a time; the middle one is in focus. */
 export function TrendCarousel({ items }: { items: CarouselTrend[] }) {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const formatNumber = formatNumberByLanguage[locale];
   const still = usePrefersReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   const inView = useInView(box);
@@ -79,7 +84,7 @@ export function TrendCarousel({ items }: { items: CarouselTrend[] }) {
               <GameIcon src={r.icon} name={r.name} size={42} eager={k < SHOWN + 1} />
               <span className="min-w-0 flex-1">
                 <span className="text-display block truncate text-[14px] font-bold text-fg">{r.tag}</span>
-                <span className="block truncate text-[12.5px] text-subtle">aus {r.name}</span>
+                <span className="block truncate text-[12.5px] text-subtle">{de ? "aus" : "from"} {r.name}</span>
               </span>
               <span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent tabular-nums">
                 <IconUsers className="size-3.5" />
@@ -93,19 +98,23 @@ export function TrendCarousel({ items }: { items: CarouselTrend[] }) {
   );
 }
 
-const IDEAS = [
-  { text: "Horror im Krankenhaus mit Cutscenes", genre: "Horror" },
-  { text: "Pizza-Tycoon auf dem Mars", genre: "Tycoon" },
-  { text: "Obby durch einen Vulkan", genre: "Obby" },
-  { text: "Flugzeug-Rennen über Inseln", genre: "Flugzeuge" },
-  { text: "Arena-Kampf mit Klassen", genre: "Kampf" },
-];
-const GENRES = ["Horror", "Tycoon", "Obby", "Flugzeuge", "Kampf"];
+const IDEASByLanguage = localized((de) => ([
+  { text: (de ? "Horror im Krankenhaus mit Cutscenes" : "Hospital horror with cutscenes"), genre: "Horror" },
+  { text: (de ? "Pizza-Tycoon auf dem Mars" : "Pizza tycoon on Mars"), genre: "Tycoon" },
+  { text: (de ? "Obby durch einen Vulkan" : "Obby through a volcano"), genre: "Obby" },
+  { text: (de ? "Flugzeug-Rennen über Inseln" : "Plane races over islands"), genre: (de ? "Flugzeuge" : "Planes") },
+  { text: (de ? "Arena-Kampf mit Klassen" : "Class-based arena combat"), genre: (de ? "Kampf" : "Combat") },
+]));
+const GENRESByLanguage = localized((de) => (["Horror", "Tycoon", "Obby", (de ? "Flugzeuge" : "Planes"), (de ? "Kampf" : "Combat")]));
 
 type Phase = "type" | "press" | "build" | "done" | "delete";
 
 /** An idea types itself, "Bauen" is pressed, it builds, then it clears for the next one. */
 export function IdeaLoop() {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const IDEAS = IDEASByLanguage[locale];
+  const GENRES = GENRESByLanguage[locale];
   const still = usePrefersReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   const inView = useInView(box);
@@ -148,7 +157,7 @@ export function IdeaLoop() {
           className="btn-mini shrink-0 px-3 py-1.5 text-[12.5px] transition-transform duration-150"
           style={{ transform: phase === "press" ? "translateY(3px)" : "translateY(0)" }}
         >
-          Bauen
+          {de ? "Bauen" : "Build"}
         </span>
       </div>
 

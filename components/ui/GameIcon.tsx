@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/lib/use-language";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -6,6 +9,8 @@ import { cn } from "@/lib/utils";
  * Falls back to a neutral stud tile when the game has no icon.
  */
 export function GameIcon({ src, name, size = 40, className, eager = false }: { src: string | null; name: string; size?: number; className?: string; eager?: boolean }) {
+  const locale = useLanguage();
+  const de = locale === "de";
   const radius = Math.round(size * 0.22);
   if (!src) {
     return (
@@ -19,7 +24,7 @@ export function GameIcon({ src, name, size = 40, className, eager = false }: { s
   return (
     <Image
       src={src}
-      alt={`Icon von ${name}`}
+      alt={(de ? `Icon von ${name}` : `Icon for ${name}`)}
       width={size}
       height={size}
       unoptimized

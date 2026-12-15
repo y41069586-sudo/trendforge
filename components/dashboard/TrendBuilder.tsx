@@ -1,5 +1,7 @@
 "use client";
 
+import { localized } from "@/lib/language";
+import { useLanguage } from "@/lib/use-language";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
@@ -12,7 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { GameIcon } from "@/components/ui/GameIcon";
 import { IconCheck, IconSparkle, IconUsers } from "@/components/ui/icons";
 import type { Mechanic } from "@/lib/types";
-import { cn, formatNumber } from "@/lib/utils";
+import { cn, formatNumber as formatNumberByLanguage } from "@/lib/utils";
 
 /** The real Roblox game a mechanic was analyzed from. */
 export interface MechanicSource {
@@ -23,36 +25,36 @@ export interface MechanicSource {
   rank_now: number | null;
 }
 
-const STEPS = [
-  "Mechanik übernommen",
-  "Eigene Welt und Items gebaut",
-  "Skripte geschrieben und getestet",
-  "Ähnlichkeits-Check: keine Kopie",
-  "Icon und Thumbnails aus Screenshots",
-  "Spiel angeschaut und geprüft",
-];
+const STEPSByLanguage = localized((de) => ([
+  (de ? "Mechanik übernommen" : "Mechanic selected"),
+  (de ? "Eigene Welt und Items gebaut" : "Custom world and items built"),
+  (de ? "Skripte geschrieben und getestet" : "Scripts written and tested"),
+  (de ? "Ähnlichkeits-Check: keine Kopie" : "Similarity check passed"),
+  (de ? "Icon und Thumbnails aus Screenshots" : "Icon and thumbnails from screenshots"),
+  (de ? "Spiel angeschaut und geprüft" : "Game reviewed and tested"),
+]));
 
 /** Examples that type themselves into the empty field. */
-const EXAMPLES = ["Im Weltraum statt auf der Erde", "Mit Koop für vier Spieler", "Düsterer, mit einer kleinen Story", "Mit Rennen gegen die Zeit"];
+const EXAMPLESByLanguage = localized((de) => ([(de ? "Im Weltraum statt auf der Erde" : "In space instead of on Earth"), (de ? "Mit Koop für vier Spieler" : "With four-player co-op"), (de ? "Düsterer, mit einer kleinen Story" : "Darker, with a short story"), (de ? "Mit Rennen gegen die Zeit" : "With a race against time")]));
 
 /** Full twists Risebrick proposes on request ("Vorschlag"). Each one changes world and play. */
-const PROPOSALS = [
-  "Auf einer Raumstation, mit Koop für vier Spieler",
-  "In einer Stadt unter Wasser, jede Runde steigt das Wasser",
-  "In einem Tempel im Dschungel, düsterer und mit kleiner Story",
-  "Im Weltraum, mit Rennen gegen die Zeit",
-  "Unter Wasser, mit einem Boss am Ende jeder Zone",
-  "Im Dschungel, zwei Teams treten gegeneinander an",
-];
+const PROPOSALSByLanguage = localized((de) => ([
+  (de ? "Auf einer Raumstation, mit Koop für vier Spieler" : "On a space station with four-player co-op"),
+  (de ? "In einer Stadt unter Wasser, jede Runde steigt das Wasser" : "In an underwater city where the water rises each round"),
+  (de ? "In einem Tempel im Dschungel, düsterer und mit kleiner Story" : "In a jungle temple with a darker story"),
+  (de ? "Im Weltraum, mit Rennen gegen die Zeit" : "In space, racing against time"),
+  (de ? "Unter Wasser, mit einem Boss am Ende jeder Zone" : "Underwater, with a boss at the end of each zone"),
+  (de ? "Im Dschungel, zwei Teams treten gegeneinander an" : "In the jungle, with two competing teams"),
+]));
 
 /** What differs from the original, whatever the twist is. */
-const ALWAYS_NEW = [
+const ALWAYS_NEWByLanguage = localized((de) => ([
   ["Name"],
-  ["Welt und Map"],
-  ["Items, Preise und Menüs"],
-  ["Code, komplett neu geschrieben"],
-  ["Icon und Thumbnails aus Screenshots deines Spiels"],
-] as const;
+  [(de ? "Welt und Map" : "World and map")],
+  [(de ? "Items, Preise und Menüs" : "Items, prices and menus")],
+  [(de ? "Code, komplett neu geschrieben" : "Code written from scratch")],
+  [(de ? "Icon und Thumbnails aus Screenshots deines Spiels" : "Icon and thumbnails from screenshots of your game")],
+] as const));
 
 /** Short name of the game type, e.g. "Fang-Tycoon mit Gehege" → "Fang-Tycoon". */
 const kindOf = (tag: string) => tag.split(/ mit | im | auf /)[0];
@@ -61,24 +63,32 @@ const kindOf = (tag: string) => tag.split(/ mit | im | auf /)[0];
 const seedOf = (id: string) => [...id].reduce((a, c) => a + c.charCodeAt(0), 0);
 
 /** Worlds that have cover art; used for the working title. */
-const WORLD_NAMES: Array<[RegExp, string]> = [
-  [/weltraum|raumstation|space/i, "Weltraum"],
-  [/unter ?wasser|ozean|meer/i, "Unterwasser"],
-  [/dschungel|jungle/i, "Dschungel"],
-];
+const WORLD_NAMESByLanguage = localized((de): Array<[RegExp, string]> => ([
+  [/weltraum|raumstation|space/i, (de ? "Weltraum" : "Space")],
+  [/under ?water|unter ?wasser|ozean|meer/i, (de ? "Unterwasser" : "Underwater")],
+  [/dschungel|jungle/i, (de ? "Dschungel" : "Jungle")],
+]));
 
 export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; sources: Record<string, MechanicSource> }) {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const STEPS = STEPSByLanguage[locale];
+  const EXAMPLES = EXAMPLESByLanguage[locale];
+  const PROPOSALS = PROPOSALSByLanguage[locale];
+  const ALWAYS_NEW = ALWAYS_NEWByLanguage[locale];
+  const WORLD_NAMES = WORLD_NAMESByLanguage[locale];
+  const formatNumber = formatNumberByLanguage[locale];
   const params = useSearchParams();
   const mechanic = mechanics.find((x) => x.id === params.get("mechanic")) ?? mechanics[0];
   const src = mechanic ? sources[mechanic.id] : undefined;
-  const kind = mechanic ? kindOf(mechanic.mechanic_tag) : "Spiel";
+  const kind = mechanic ? kindOf(mechanic.mechanic_tag) : (de ? "Spiel" : "Game");
   const [twist, setTwist] = useState("");
   const [proposal, setProposal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [run, setRun] = useState<BuildRun | null>(null);
   const panel = useRef<HTMLDivElement>(null);
 
-  if (!mechanic) return <p className="text-muted">Gerade ist kein analysierter Trend verfügbar.</p>;
+  if (!mechanic) return <p className="text-muted">{de ? "Gerade ist kein analysierter Trend verfügbar." : "No analyzed trends are available right now."}</p>;
 
   const twistText = twist.trim();
   const name = src?.name ?? mechanic.mechanic_tag;
@@ -91,7 +101,7 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
 
   function start(e: React.FormEvent) {
     e.preventDefault();
-    if (twistText.length < 4) return setError("Schreib kurz deinen Dreh oder hol dir einen Vorschlag.");
+    if (twistText.length < 4) return setError((de ? "Schreib kurz deinen Dreh oder hol dir einen Vorschlag." : "Describe your twist or try a suggestion."));
     setError(null);
     // Working title: a known world, else the twist's setting, else the game type.
     const world = WORLD_NAMES.find(([re]) => re.test(twistText))?.[1];
@@ -104,14 +114,14 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
 
   return (
     <>
-      <BuildSteps steps={["Trend wählen", "Dein Dreh", "Bauen"]} current={run ? 2 : 1} className="mb-7" />
+      <BuildSteps steps={[(de ? "Trend wählen" : "Choose a trend"), (de ? "Dein Dreh" : "Your twist"), (de ? "Bauen" : "Build")]} current={run ? 2 : 1} className="mb-7" />
       <PageHeader
         title={
           <>
-            {kind} mit <span className="text-accent">deinem Dreh</span>
+            {kind} {de ? "mit" : "with"} <span className="text-accent">{de ? "deinem Dreh" : "your twist"}</span>
           </>
         }
-        sub="Die Mechanik, die gerade steigt, übernimmst du. Alles andere wird neu und deins."
+        sub={de ? "Die Mechanik, die gerade steigt, übernimmst du. Alles andere wird neu und deins." : "Keep the trending mechanic. Everything else is new and yours."}
       />
 
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] xl:items-start">
@@ -120,29 +130,29 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
           <div className="tile-dark flex items-center gap-3.5 !rounded-[16px] p-3 pr-4">
             <GameIcon src={src?.icon_url ?? null} name={name} size={48} eager />
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] text-muted">Vorbild auf Roblox</p>
+              <p className="text-[13px] text-muted">{de ? "Vorbild auf Roblox" : "Inspiration on Roblox"}</p>
               <p className="text-display truncate text-[17px] font-black text-fg">{name}</p>
             </div>
             {src && (
               <p className="hidden shrink-0 items-center gap-1.5 text-[14px] font-semibold text-accent tabular-nums sm:flex">
                 <IconUsers className="size-3.5" />
-                {formatNumber(src.playing)} spielen gerade
+                {formatNumber(src.playing)} {de ? "spielen gerade" : "playing now"}
               </p>
             )}
             <Link
-              href="/dashboard/trends"
+              href={de ? "/de/dashboard/trends" : "/en/dashboard/trends"}
               className="btn-game-dark shrink-0 rounded-[10px] border-[1.5px] border-white/10 bg-[linear-gradient(180deg,#22272e,#191d23)] px-3 py-1.5 text-[13.5px] font-semibold text-fg-2 hover:text-fg"
             >
-              Wechseln
+              {de ? "Wechseln" : "Change"}
             </Link>
           </div>
 
           {/* The twist: required, the one thing you decide */}
           <section>
             <label htmlFor="twist" className="text-display block text-[1.45rem] leading-tight font-black text-fg">
-              Was ist dein Dreh?
+              {de ? "Was ist dein Dreh?" : "What’s your twist?"}
             </label>
-            <p className="mt-1.5 mb-3.5 text-[14.5px] leading-relaxed text-muted">Ein Satz: wo es spielt und was anders läuft.</p>
+            <p className="mt-1.5 mb-3.5 text-[14.5px] leading-relaxed text-muted">{de ? "Ein Satz: wo es spielt und was anders läuft." : "One sentence about the setting and what makes it different."}</p>
             <TypingField
               paused={run !== null}
               id="twist"
@@ -153,7 +163,7 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
                 if (error) setError(null);
               }}
               examples={EXAMPLES}
-              focusHint="Wo spielt es, was läuft anders?"
+              focusHint={de ? "Wo spielt es, was läuft anders?" : "Where does it take place? What’s different?"}
               rows={2}
               bar={
                 <>
@@ -163,41 +173,41 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
                     className="btn-game-dark inline-flex h-10 items-center gap-2 rounded-[10px] border-[1.5px] border-white/10 bg-[linear-gradient(180deg,#22272e,#191d23)] px-3.5 text-[14px] font-semibold text-fg"
                   >
                     <IconSparkle className="size-4 text-accent" />
-                    {proposal === 0 ? "Vorschlag" : "Noch einer"}
+                    {proposal === 0 ? (de ? "Vorschlag" : "Suggestion") : (de ? "Noch einer" : "Another one")}
                   </button>
                   <Button type="submit" className="min-w-[112px]">
-                    {run ? "Neu bauen" : "Bauen"}
+                    {run ? (de ? "Neu bauen" : "Rebuild") : (de ? "Bauen" : "Build")}
                   </Button>
                 </>
               }
             />
             <p role={error ? "alert" : undefined} className={cn("mt-2.5 text-[13.5px]", error ? "font-semibold text-danger" : "text-subtle")}>
-              {error ?? "Veröffentlicht wird erst, wenn du es freigibst."}
+              {error ?? (de ? "Veröffentlicht wird erst, wenn du es freigibst." : "Nothing goes live until you approve it.")}
             </p>
           </section>
 
           {/* What stays, what is new */}
           <section className="card-game grid overflow-hidden !rounded-[18px] sm:grid-cols-2">
             <div className="p-5 sm:p-6">
-              <h2 className="text-display text-[15px] font-extrabold text-fg">Bleibt: die Mechanik</h2>
+              <h2 className="text-display text-[15px] font-extrabold text-fg">{de ? "Bleibt: die Mechanik" : "What stays the same"}</h2>
               <dl className="mt-3.5 grid gap-3.5 text-[14px] leading-relaxed">
                 <div>
-                  <dt className="font-semibold text-fg-2">So spielt es sich</dt>
+                  <dt className="font-semibold text-fg-2">{de ? "So spielt es sich" : "How it plays"}</dt>
                   <dd className="mt-0.5 text-muted">{mechanic.core_loop}</dd>
                 </div>
                 <div>
-                  <dt className="font-semibold text-fg-2">So verdient es Geld</dt>
+                  <dt className="font-semibold text-fg-2">{de ? "So verdient es Geld" : "How it makes money"}</dt>
                   <dd className="mt-0.5 text-muted">{mechanic.monetization}</dd>
                 </div>
               </dl>
             </div>
             <div className="border-t border-white/[0.07] bg-white/[0.015] p-5 sm:border-t-0 sm:border-l sm:p-6">
               <h2 className="text-display text-[15px] font-extrabold text-fg">
-                Wird <span className="text-accent">neu</span>
+                {de ? "Wird" : "Built"} <span className="text-accent">{de ? "neu" : "from scratch"}</span>
               </h2>
               <ul className="mt-3.5 grid gap-2.5 text-[14px]">
                 <Row done={twistText.length >= 4} delay={0}>
-                  {twistText.length >= 4 ? <span className="line-clamp-2 text-fg">{twistText}</span> : <span className="text-subtle">Dein Dreh</span>}
+                  {twistText.length >= 4 ? <span className="line-clamp-2 text-fg">{twistText}</span> : <span className="text-subtle">{de ? "Dein Dreh" : "Your twist"}</span>}
                 </Row>
                 {ALWAYS_NEW.map(([label], i) => (
                   <Row key={label} delay={0.12 + i * 0.08}>
@@ -207,7 +217,7 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
               </ul>
             </div>
             <p className="border-t border-white/[0.07] px-5 py-3.5 text-[13px] leading-relaxed text-muted sm:col-span-2 sm:px-6">
-              Vor dem Veröffentlichen prüft Risebrick, ob Titel, Bilder oder Aufbau dem Vorbild zu ähnlich sind, und bessert nach.
+              {de ? "Vor dem Veröffentlichen prüft Risebrick, ob Titel, Bilder oder Aufbau dem Vorbild zu ähnlich sind, und bessert nach." : "Before publishing, Risebrick checks the title, images and layout for similarities to the original and revises them if needed."}
             </p>
           </section>
         </form>
@@ -218,10 +228,10 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
             run={run}
             steps={STEPS}
             preview={gameArt(twistText)}
-            idleHint={twistText ? "Drück auf Bauen." : "Schreib deinen Dreh."}
+            idleHint={twistText ? (de ? "Drück auf Bauen." : "Press Build.") : (de ? "Schreib deinen Dreh." : "Describe your twist.")}
             summary={[
-              ["Mechanik", mechanic.mechanic_tag],
-              ["Dein Dreh", twistText || null],
+              [(de ? "Mechanik" : "Mechanic"), mechanic.mechanic_tag],
+              [(de ? "Dein Dreh" : "Your twist"), twistText || null],
             ]}
             onReset={() => setRun(null)}
           />

@@ -1,14 +1,16 @@
 "use client";
 
+import { localized } from "@/lib/language";
+import { useLanguage } from "@/lib/use-language";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import { animate, AnimatePresence, m, useInView, type AnimationPlaybackControls } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DemoBadge } from "@/components/ui/Badge";
-import { PIPELINE_STEPS } from "@/lib/mock/pipeline";
+import { PIPELINE_STEPS as PIPELINE_STEPSByLanguage } from "@/lib/mock/pipeline";
 import { trendRisers } from "@/lib/data/trends";
-import { displayName, genreLabel } from "@/lib/roblox/format";
+import { displayName, genreLabel as genreLabelByLanguage } from "@/lib/roblox/format";
 import Image from "next/image";
-import { cn, formatNumber, formatTimer } from "@/lib/utils";
+import { cn, formatNumber as formatNumberByLanguage, formatTimer } from "@/lib/utils";
 import { PipelineSteps } from "./PipelineSteps";
 import { RobloxWindow } from "./RobloxWindow";
 
@@ -55,33 +57,33 @@ function sleep(ms: number, signal: AbortSignal) {
 }
 
 /** Two build-log lines per pipeline step. */
-function buildLog(mechanicTag: string) {
+function buildLog(mechanicTag: string, de: boolean) {
   return [
     [
-      { k: "ok", t: "trend_snapshots: 72 h Verlauf geladen" },
-      { k: "ok", t: "Aufsteiger-Score berechnet" },
+      { k: "ok", t: (de ? "trend_snapshots: 72 h Verlauf geladen" : "trend_snapshots: 72h history loaded") },
+      { k: "ok", t: (de ? "Aufsteiger-Score berechnet" : "Trend score calculated") },
     ],
     [
       { k: "ok", t: `mechanic_tag: ${mechanicTag}` },
-      { k: "ok", t: "core_loop + monetization extrahiert" },
+      { k: "ok", t: (de ? "core_loop + monetization extrahiert" : "core_loop + monetization extracted") },
     ],
     [
       { k: "add", t: "ServerScriptService/TycoonService.server.lua" },
       { k: "add", t: "ReplicatedStorage/Modules/Dropper.lua" },
     ],
     [
-      { k: "ok", t: "luau-analyze: 0 Fehler" },
-      { k: "up", t: "Place-Version veröffentlicht" },
+      { k: "ok", t: (de ? "luau-analyze: 0 Fehler" : "luau-analyze: 0 errors") },
+      { k: "up", t: (de ? "Place-Version veröffentlicht" : "Place version published") },
     ],
   ] as const;
 }
 
-const STEP_DETAILS: Record<string, string> = {
-  trend: "CCU-Wachstum 24 h / 72 h",
-  mechanic: "Core Loop + Monetarisierung",
-  scripts: "Skripte, Module, Map",
+const STEP_DETAILSByLanguage = localized((de): Record<string, string> => ({
+  trend: (de ? "CCU-Wachstum 24 h / 72 h" : "24h / 72h CCU growth"),
+  mechanic: (de ? "Core Loop + Monetarisierung" : "Core loop + monetization"),
+  scripts: (de ? "Skripte, Module, Map" : "Scripts, modules, map"),
   publish: "Open Cloud Place Publishing",
-};
+}));
 
 /**
  * "Prompt → Spiel" as a complete app window:
@@ -92,7 +94,7 @@ const STEP_DETAILS: Record<string, string> = {
  */
 export function PromptToGame({
   prompt,
-  gameTitle = "Dein generiertes Spiel",
+  gameTitle: title,
   clipSrc = null,
   posterSrc = null,
   timerEndSeconds = 522,
@@ -101,10 +103,18 @@ export function PromptToGame({
   trigger = "inView",
   skipTyping = false,
   exampleLabel = true,
-  mechanicTag = "Dropper-Tycoon",
+  mechanicTag: tag,
   onComplete,
   className,
 }: PromptToGameProps) {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const STEP_DETAILS = STEP_DETAILSByLanguage[locale];
+  const PIPELINE_STEPS = PIPELINE_STEPSByLanguage[locale];
+  const formatNumber = formatNumberByLanguage[locale];
+  const genreLabel = genreLabelByLanguage[locale];
+  const gameTitle = title ?? (de ? "Dein generiertes Spiel" : "Your generated game");
+  const mechanicTag = tag ?? (de ? "Dropper-Tycoon" : "Dropper Tycoon");
   const rootRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<HTMLSpanElement>(null);
   const ccuRef = useRef<HTMLSpanElement>(null);
@@ -126,13 +136,13 @@ export function PromptToGame({
   const typed = reduce ? prompt.length : typedState;
   const stepsDone = reduce ? PIPELINE_STEPS.length : stepsState;
 
-  const log = useMemo(() => buildLog(mechanicTag), [mechanicTag]);
+  const log = useMemo(() => buildLog(mechanicTag, de), [mechanicTag, de]);
   const cards = useMemo(
-    () => [...trendRisers].filter((r) => r.rank_now !== null).sort((a, b) => a.rank_now! - b.rank_now!).slice(0, 3),
-    [],
+    () => [...trendRisers[locale]].filter((r) => r.rank_now !== null).sort((a, b) => a.rank_now! - b.rank_now!).slice(0, 3),
+    [locale],
   );
   // "… auf Platz 3 …" in the prompt lights up the #3 card once it is typed.
-  const rankMatch = /Platz (\d+)/.exec(prompt);
+  const rankMatch = /(?:Platz |#)(\d+)/.exec(prompt);
   const highlightRank = rankMatch && typed >= rankMatch.index + rankMatch[0].length ? Number(rankMatch[1]) : null;
 
   const stopAnims = useCallback(() => {
@@ -141,7 +151,7 @@ export function PromptToGame({
   }, []);
 
   const setTimerText = (s: number) => timerRef.current && (timerRef.current.textContent = formatTimer(s));
-  const setCcuText = (n: number) => ccuRef.current && (ccuRef.current.textContent = formatNumber(n));
+  const setCcuText = useCallback((n: number) => ccuRef.current && (ccuRef.current.textContent = formatNumber(n)), [formatNumber]);
 
   useEffect(() => {
     if (!reduce) return;
@@ -149,7 +159,7 @@ export function PromptToGame({
     setTimerText(timerEndSeconds);
     setCcuText(ccuEnd);
     onCompleteRef.current?.();
-  }, [reduce, timerEndSeconds, ccuEnd, stopAnims]);
+  }, [reduce, timerEndSeconds, ccuEnd, stopAnims, setCcuText]);
 
   useEffect(() => {
     if (reduce) return;
@@ -222,14 +232,14 @@ export function PromptToGame({
       ctrl.abort();
       stopAnims();
     };
-  }, [shouldRun, reduce, prompt, skipTyping, loop, timerEndSeconds, ccuEnd, stopAnims]);
+  }, [shouldRun, reduce, prompt, skipTyping, loop, timerEndSeconds, ccuEnd, stopAnims, setCcuText, PIPELINE_STEPS.length]);
 
   const isLive = phase === "live";
   const building = phase === "pipeline";
   const pressed = phase === "submit";
   const hidden = phase === "reset";
   const showContext = !skipTyping && (phase === "idle" || phase === "typing" || phase === "submit" || phase === "reset");
-  const statusLabel = isLive ? "Live" : building ? "Baut …" : pressed ? "Startet …" : "Bereit";
+  const statusLabel = isLive ? "Live" : building ? (de ? "Baut …" : "Building …") : pressed ? (de ? "Startet …" : "Starting …") : (de ? "Bereit" : "Ready");
 
   return (
     <div ref={rootRef} className={cn("relative", className)}>
@@ -242,7 +252,7 @@ export function PromptToGame({
             <span className="size-2.5 rounded-[1.5px] bg-white/10" />
           </span>
           <span className="hidden text-[12.5px] text-muted sm:inline">
-            risebrick <span className="text-subtle">/</span> <span className="text-fg/90">Generieren</span>
+            risebrick <span className="text-subtle">{de ? "/de" : "/en"}</span> <span className="text-fg/90">{de ? "Generieren" : "Generate"}</span>
           </span>
           <span className="ml-auto flex items-center gap-2">
             <span
@@ -254,7 +264,7 @@ export function PromptToGame({
               <span className={cn("size-1.5 rounded-[1.5px]", isLive ? "bg-accent" : building || pressed ? "bg-accent-2" : "bg-subtle")} />
               {statusLabel}
             </span>
-            {exampleLabel && <DemoBadge label="Beispiel" className="hidden sm:inline-flex" />}
+            {exampleLabel && <DemoBadge label={de ? "Beispiel" : "Example"} className="hidden sm:inline-flex" />}
           </span>
         </div>
 
@@ -279,7 +289,7 @@ export function PromptToGame({
                   className="flex h-full flex-col"
                 >
                   <p className="mb-3 text-[13px] text-muted">
-                    Gerade im Aufstieg auf Roblox, echte Daten
+                    {de ? "Gerade im Aufstieg auf Roblox, echte Daten" : "Rising on Roblox, real data"}
                   </p>
                   <ul className="grid min-h-0 flex-1 content-center gap-2.5 sm:grid-cols-3 sm:content-stretch sm:gap-3">
                     {cards.map((r) => {
@@ -296,7 +306,7 @@ export function PromptToGame({
                           {/* The game's own page image (Roblox CDN) */}
                           <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] sm:w-auto">
                             {r.game.thumbnail_urls[0] && (
-                              <Image src={r.game.thumbnail_urls[0]} alt={`Vorschaubild von ${r.game.name}`} fill unoptimized sizes="(min-width: 640px) 240px, 112px" className="object-cover" />
+                              <Image src={r.game.thumbnail_urls[0]} alt={(de ? `Vorschaubild von ${r.game.name}` : `Thumbnail for ${r.game.name}`)} fill unoptimized sizes="(min-width: 640px) 240px, 112px" className="object-cover" />
                             )}
                             <span
                               className={cn(
@@ -315,7 +325,7 @@ export function PromptToGame({
                           </div>
                           <div className="flex flex-col items-end sm:mt-2 sm:flex-row sm:items-baseline sm:justify-between">
                             <span className="text-[13px] font-semibold text-fg tabular-nums">{formatNumber(ccu)}</span>
-                            <span className="text-[12px] text-subtle">spielen<span className="hidden sm:inline"> gerade</span></span>
+                            <span className="text-[12px] text-subtle">{de ? "spielen" : "playing"}<span className="hidden sm:inline"> {de ? "gerade" : "now"}</span></span>
                           </div>
                         </li>
                       );
@@ -409,7 +419,7 @@ export function PromptToGame({
                 <span className="sr-only">{prompt}</span>
                 <span aria-hidden>
                 {typed === 0 && phase !== "typing" ? (
-                  <span className="text-subtle">Beschreibe dein Spiel …</span>
+                  <span className="text-subtle">{de ? "Beschreibe dein Spiel …" : "Describe your game …"}</span>
                 ) : (
                   <>
                     {prompt.slice(0, typed)}
@@ -426,7 +436,7 @@ export function PromptToGame({
                   pressed || building ? "bg-accent text-[#0a0f04]" : "border border-line-strong bg-white/[0.04] text-muted",
                 )}
               >
-                <span className="hidden sm:inline">Bauen</span>
+                <span className="hidden sm:inline">{de ? "Bauen" : "Build"}</span>
                 <span aria-hidden>↵</span>
               </m.span>
             </m.div>
@@ -455,7 +465,7 @@ export function PromptToGame({
                     <svg viewBox="0 0 16 16" className="size-3 text-accent" aria-hidden>
                       <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
                     </svg>
-                    Veröffentlicht in <span className="tabular-nums">{formatTimer(timerEndSeconds)}</span>
+                    {de ? "Veröffentlicht in" : "Published in"} <span className="tabular-nums">{formatTimer(timerEndSeconds)}</span>
                   </m.span>
                 </RobloxWindow>
               )}
@@ -469,13 +479,13 @@ export function PromptToGame({
             {isLive && <span className="absolute inset-0 animate-ping rounded-[1.5px] bg-accent opacity-60 motion-reduce:animate-none" />}
             <span className={cn("relative size-2 rounded-[1.5px] transition-colors", isLive ? "bg-accent" : "bg-subtle")} />
           </span>
-          <span className="text-[13px] text-muted">Spieler online</span>
+          <span className="text-[13px] text-muted">{de ? "Spieler online" : "Players online"}</span>
           <span ref={ccuRef} className="text-xl font-semibold tracking-tight text-fg tabular-nums">
             0
           </span>
           <span className="text-[13px] text-muted">CCU</span>
-          {exampleLabel && <span className="rounded-[5px] border border-warn/30 bg-warn/10 px-2 py-0.5 text-[12px] text-warn">Beispielwert</span>}
-          <span className="ml-auto hidden text-[12px] text-subtle sm:inline">{isLive ? gameTitle : "Noch nicht veröffentlicht"}</span>
+          {exampleLabel && <span className="rounded-[5px] border border-warn/30 bg-warn/10 px-2 py-0.5 text-[12px] text-warn">{de ? "Beispielwert" : "Example value"}</span>}
+          <span className="ml-auto hidden text-[12px] text-subtle sm:inline">{isLive ? gameTitle : (de ? "Noch nicht veröffentlicht" : "Not published yet")}</span>
         </div>
       </div>
     </div>

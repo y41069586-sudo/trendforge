@@ -1,3 +1,5 @@
+import { localized } from "@/lib/language";
+import { getLanguage } from "@/lib/server-language";
 import { cn } from "@/lib/utils";
 import { HeadlineBuildScript } from "./HeadlineBuildScript";
 
@@ -8,14 +10,20 @@ import { HeadlineBuildScript } from "./HeadlineBuildScript";
  * its bricks have landed. Without JS it fills in via CSS after 3 s; with
  * reduced motion it is finished at once.
  */
-const LINES: Array<Array<{ w: string; accent?: boolean }>> = [
+const LINESByLanguage = localized((de): Array<Array<{ w: string; accent?: boolean }>> => (!de ? [
+  [{ w: "AI" }, { w: "builds" }, { w: "your" }],
+  [{ w: "take" }, { w: "on" }, { w: "Roblox’s" }],
+  [{ w: "#1 hit", accent: true }, { w: "in minutes" }],
+] : [
   [{ w: "Die" }, { w: "KI" }, { w: "baut" }, { w: "den" }],
   [{ w: "Roblox-Hit" }, { w: "auf" }, { w: "Platz 1", accent: true }],
   [{ w: "nach –" }, { w: "in Minuten" }],
-];
+]));
 const ID = "hero-title";
 
-export function HeroHeadline() {
+export async function HeroHeadline() {
+  const locale = await getLanguage();
+  const LINES = LINESByLanguage[locale];
   return (
     <h1
       id={ID}

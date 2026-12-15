@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/lib/use-language";
 import { cn } from "@/lib/utils";
 
 /** Mandatory "18+" confirmation (waitlist, signup, checkout). */
@@ -12,6 +15,8 @@ export function AgeCheckbox({
   className?: string;
   id?: string;
 }) {
+  const locale = useLanguage();
+  const de = locale === "de";
   return (
     <label htmlFor={id} className={cn("flex cursor-pointer items-start gap-3 text-sm text-muted", className)}>
       <span className="relative mt-0.5 inline-flex">
@@ -28,7 +33,7 @@ export function AgeCheckbox({
         </svg>
       </span>
       <span>
-        Ich bin 18 oder älter. <span className="text-subtle">(Pflicht)</span>
+        {de ? "Ich bin 18 oder älter." : "I am 18 or older."} <span className="text-subtle">{de ? "(Pflicht)" : "(required)"}</span>
       </span>
     </label>
   );

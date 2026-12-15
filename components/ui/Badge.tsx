@@ -1,4 +1,7 @@
-import { cn, formatStand } from "@/lib/utils";
+"use client";
+
+import { useLanguage } from "@/lib/use-language";
+import { cn, formatStand as formatStandByLanguage } from "@/lib/utils";
 
 type Tone = "neutral" | "accent" | "info" | "danger" | "warn";
 
@@ -19,24 +22,29 @@ export function Badge({ tone = "neutral", className, children }: { tone?: Tone; 
 }
 
 /** Marks numbers/content that come from mock data. */
-export function DemoBadge({ className, label = "Demodaten" }: { className?: string; label?: string }) {
+export function DemoBadge({ className, label }: { className?: string; label?: string }) {
+  const locale = useLanguage();
+  const de = locale === "de";
   return (
     <Badge tone="warn" className={className}>
       <span className="size-1.5 rounded-[1.5px] bg-warn" />
-      {label}
+      {label ?? (de ? "Demodaten" : "Demo data")}
     </Badge>
   );
 }
 
 /** Marks content that comes from the real Roblox snapshot. */
 export function LiveDataBadge({ takenAt, className, compact = false }: { takenAt: string; className?: string; compact?: boolean }) {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const formatStand = formatStandByLanguage[locale];
   return (
     <Badge tone="accent" className={className}>
       <span className="relative flex size-1.5">
         <span className="absolute inset-0 animate-ping rounded-[1.5px] bg-accent opacity-60 motion-reduce:animate-none" />
         <span className="relative size-1.5 rounded-[1.5px] bg-accent" />
       </span>
-      {compact ? "Echte Roblox-Daten" : <>Echte Roblox-Daten, Stand {formatStand(takenAt)}</>}
+      {compact ? (de ? "Echte Roblox-Daten" : "Real Roblox data") : <>{de ? "Echte Roblox-Daten, Stand" : "Roblox data as of"} {formatStand(takenAt)}</>}
     </Badge>
   );
 }

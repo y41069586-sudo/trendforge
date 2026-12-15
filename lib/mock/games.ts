@@ -1,3 +1,4 @@
+import { localized } from "@/lib/language";
 /**
  * MOCK DATA – Phase 1 only.
  * Replaced by `user_games`, `game_snapshots`, `recommendations` in Phase 3/7.
@@ -42,7 +43,7 @@ function series(id: string, seed: number, start: number, shape: (t: number) => n
   });
 }
 
-export const userGames: UserGameOverview[] = [
+export const userGames = localized((de): UserGameOverview[] => ([
   {
     game: {
       id: "ug-1",
@@ -52,8 +53,8 @@ export const userGames: UserGameOverview[] = [
       generation_id: "gen-1",
       published_at: "2026-11-28T15:00:00.000Z",
     },
-    generation: { id: "gen-1", theme: "Weltraum-Station", status: "done", created_at: "2026-11-28T14:51:00.000Z" },
-    mechanic_tag: "Dropper-Tycoon",
+    generation: { id: "gen-1", theme: (de ? "Weltraum-Station" : "Space Station"), status: "done", created_at: "2026-11-28T14:51:00.000Z" },
+    mechanic_tag: (de ? "Dropper-Tycoon" : "Dropper Tycoon"),
     status: "live",
     snapshots: series("ug-1", 7, 40, (t) => 1 + 5.2 * Math.pow(t, 1.4)),
     recommendation: {
@@ -61,11 +62,11 @@ export const userGames: UserGameOverview[] = [
       week_start: "2026-12-07",
       action: "update",
       reasoning:
-        "CCU wächst seit 9 Tagen stabil, aber die Sitzungen werden nach dem zweiten Stockwerk kürzer. Ein neues Ziel nach dem Upgrade-Plateau hält Spieler länger.",
+        (de ? "CCU wächst seit 9 Tagen stabil, aber die Sitzungen werden nach dem zweiten Stockwerk kürzer. Ein neues Ziel nach dem Upgrade-Plateau hält Spieler länger." : "CCU has grown steadily for nine days, but sessions get shorter after the second floor. Give players another goal once they run out of upgrades."),
       suggested_changes: [
-        "Drittes Stockwerk mit Asteroiden-Dropper ergänzen",
-        "Rebirth ab 1 Mio. Credits mit 1,5× Multiplikator",
-        "Tägliche Belohnung beim Login",
+        (de ? "Drittes Stockwerk mit Asteroiden-Dropper ergänzen" : "Add a third floor with an asteroid dropper"),
+        (de ? "Rebirth ab 1 Mio. Credits mit 1,5× Multiplikator" : "Unlock rebirth at 1 million credits with a 1.5× multiplier"),
+        (de ? "Tägliche Belohnung beim Login" : "Daily login reward"),
       ],
     },
   },
@@ -78,16 +79,16 @@ export const userGames: UserGameOverview[] = [
       generation_id: "gen-2",
       published_at: "2026-12-02T11:20:00.000Z",
     },
-    generation: { id: "gen-2", theme: "Unterwasser-Labor", status: "done", created_at: "2026-12-02T11:12:00.000Z" },
-    mechanic_tag: "Merge-Simulator",
+    generation: { id: "gen-2", theme: (de ? "Unterwasser-Labor" : "Underwater Lab"), status: "done", created_at: "2026-12-02T11:12:00.000Z" },
+    mechanic_tag: (de ? "Merge-Simulator" : "Merge Simulator"),
     status: "live",
     snapshots: series("ug-2", 11, 120, (t) => 1 + 0.25 * Math.sin(t * 6) + 0.1 * t),
     recommendation: {
       user_game_id: "ug-2",
       week_start: "2026-12-07",
       action: "keep",
-      reasoning: "Stabile Spielerzahl ohne klaren Trend. Erst mehr Daten sammeln, bevor ein Update Aufwand bekommt.",
-      suggested_changes: ["Keine Änderung – nächste Woche neu bewerten"],
+      reasoning: (de ? "Stabile Spielerzahl ohne klaren Trend. Erst mehr Daten sammeln, bevor ein Update Aufwand bekommt." : "Player numbers are steady with no clear trend. Gather more data before investing in an update."),
+      suggested_changes: [(de ? "Keine Änderung – nächste Woche neu bewerten" : "No changes. Review again next week.")],
     },
   },
   {
@@ -99,8 +100,8 @@ export const userGames: UserGameOverview[] = [
       generation_id: "gen-3",
       published_at: "2026-11-20T09:00:00.000Z",
     },
-    generation: { id: "gen-3", theme: "Dschungel-Tempel", status: "done", created_at: "2026-11-20T08:49:00.000Z" },
-    mechanic_tag: "Zeitdruck-Obby",
+    generation: { id: "gen-3", theme: (de ? "Dschungel-Tempel" : "Jungle Temple"), status: "done", created_at: "2026-11-20T08:49:00.000Z" },
+    mechanic_tag: (de ? "Zeitdruck-Obby" : "Timed Obby"),
     status: "paused",
     snapshots: series("ug-3", 23, 90, (t) => Math.max(0.05, 1 - 0.92 * Math.pow(t, 0.8))),
     recommendation: {
@@ -108,8 +109,8 @@ export const userGames: UserGameOverview[] = [
       week_start: "2026-12-07",
       action: "kill",
       reasoning:
-        "CCU ist in 14 Tagen um über 90 % gefallen, der zugrunde liegende Trend ist ebenfalls abgeflacht. Den Slot lieber für eine neue Mechanik nutzen.",
-      suggested_changes: ["Spiel einstellen und Slot freigeben", "Neue Generierung aus aktuellem Top-Aufsteiger starten"],
+        (de ? "CCU ist in 14 Tagen um über 90 % gefallen, der zugrunde liegende Trend ist ebenfalls abgeflacht. Den Slot lieber für eine neue Mechanik nutzen." : "CCU dropped over 90% in 14 days and the trend has tapered off. Use the slot for a new mechanic."),
+      suggested_changes: [(de ? "Spiel einstellen und Slot freigeben" : "Retire the game and free up the slot"), (de ? "Neue Generierung aus aktuellem Top-Aufsteiger starten" : "Start a new build from the fastest-rising trend")],
     },
   },
-];
+]));

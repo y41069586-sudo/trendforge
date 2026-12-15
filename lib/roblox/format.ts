@@ -1,3 +1,4 @@
+import { localized } from "@/lib/language";
 /**
  * Roblox game names carry update tags and emoji ("[UPD] Build an AI",
  * "Clean a Pool!💦"). For tight UI we show a cleaned name; the full name
@@ -28,7 +29,8 @@ const GENRE_DE: Record<string, string> = {
   Puzzle: "Puzzle",
 };
 
-export function genreLabel(genre: string | null): string {
+export const genreLabel = localized(de => (genre: string | null): string => {
+  if (!de) return genre ?? "Other";
   if (!genre) return "Sonstige";
   return GENRE_DE[genre] ?? genre;
-}
+});

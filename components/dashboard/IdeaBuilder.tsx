@@ -1,5 +1,7 @@
 "use client";
 
+import { localized } from "@/lib/language";
+import { useLanguage } from "@/lib/use-language";
 import { useRef, useState } from "react";
 import { BlockPile, type P3 } from "@/components/blocks/iso";
 import { BuildPanel, type BuildRun } from "@/components/dashboard/BuildPanel";
@@ -8,31 +10,36 @@ import { TypingField } from "@/components/dashboard/TypingField";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
-const STEPS = ["Idee verstanden", "Bausteine gewählt", "Skripte geschrieben und getestet", "Icon und Thumbnails aus Screenshots", "Spiel angeschaut und geprüft"];
+const STEPSByLanguage = localized((de) => ([(de ? "Idee verstanden" : "Idea understood"), (de ? "Bausteine gewählt" : "Building blocks selected"), (de ? "Skripte geschrieben und getestet" : "Scripts written and tested"), (de ? "Icon und Thumbnails aus Screenshots" : "Icon and thumbnails from screenshots"), (de ? "Spiel angeschaut und geprüft" : "Game reviewed and tested")]));
 
-const EXAMPLES = [
-  "Horror im alten Krankenhaus mit Story und Cutscenes",
-  "Pizza-Tycoon auf dem Mars mit Lieferdrohnen",
-  "Zombie-Überleben in einer Kleinstadt, nachts wird es schwerer",
-  "Obby durch einen Vulkan, der langsam ausbricht",
-  "Flugzeug-Rennen über schwebende Inseln",
-  "Arena-Kampf mit Klassen und Fähigkeiten",
-];
+const EXAMPLESByLanguage = localized((de) => ([
+  (de ? "Horror im alten Krankenhaus mit Story und Cutscenes" : "Horror in an old hospital with a story and cutscenes"),
+  (de ? "Pizza-Tycoon auf dem Mars mit Lieferdrohnen" : "Pizza tycoon on Mars with delivery drones"),
+  (de ? "Zombie-Überleben in einer Kleinstadt, nachts wird es schwerer" : "Small-town zombie survival that gets harder at night"),
+  (de ? "Obby durch einen Vulkan, der langsam ausbricht" : "An obby through a slowly erupting volcano"),
+  (de ? "Flugzeug-Rennen über schwebende Inseln" : "Plane racing over floating islands"),
+  (de ? "Arena-Kampf mit Klassen und Fähigkeiten" : "Arena combat with classes and abilities"),
+]));
 
 /** Genres as tiny block builds (decoration only; the engine is never taught genres one by one). */
-const GENRES: Array<{ name: string; color: string; cubes: P3[] }> = [
-  { name: "Automatisch", color: "#a6ff4d", cubes: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]] },
+const GENRESByLanguage = localized((de): Array<{ name: string; color: string; cubes: P3[] }> => ([
+  { name: (de ? "Automatisch" : "Automatic"), color: "#a6ff4d", cubes: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]] },
   { name: "Horror", color: "#8a919c", cubes: [[0, 0, 0], [1, 0, 0], [0, 0, 1], [1, 1, 0]] },
   { name: "Tycoon", color: "#ffc24d", cubes: [[0, 0, 0], [1, 0, 0], [2, 0, 0], [1, 0, 1], [2, 0, 1], [2, 0, 2]] },
   { name: "Obby", color: "#ff7a85", cubes: [[0, 0, 0], [2, 0, 1], [4, 0, 2]] },
-  { name: "Fahrzeuge", color: "#6ca8ff", cubes: [[0, 0, 0], [1, 0, 0], [2, 0, 0], [1, 0, 1]] },
-  { name: "Kampf", color: "#ff5c6c", cubes: [[0, 0, 0], [0, 0, 1], [2, 0, 0], [2, 0, 1]] },
+  { name: (de ? "Fahrzeuge" : "Vehicles"), color: "#6ca8ff", cubes: [[0, 0, 0], [1, 0, 0], [2, 0, 0], [1, 0, 1]] },
+  { name: (de ? "Kampf" : "Combat"), color: "#ff5c6c", cubes: [[0, 0, 0], [0, 0, 1], [2, 0, 0], [2, 0, 1]] },
   { name: "Simulator", color: "#3df2c9", cubes: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1]] },
-];
+]));
 
 export function IdeaBuilder() {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const STEPS = STEPSByLanguage[locale];
+  const EXAMPLES = EXAMPLESByLanguage[locale];
+  const GENRES = GENRESByLanguage[locale];
   const [idea, setIdea] = useState("");
-  const [genre, setGenre] = useState("Automatisch");
+  const [genre, setGenre] = useState((de ? "Automatisch" : "Automatic"));
   const [run, setRun] = useState<BuildRun | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const ok = idea.trim().length >= 8;
@@ -48,7 +55,7 @@ export function IdeaBuilder() {
       if ((title + " " + w).trim().length > 30) break;
       title = (title + " " + w).trim();
     }
-    setRun({ id: Date.now(), title: title || "Dein Spiel" });
+    setRun({ id: Date.now(), title: title || (de ? "Dein Spiel" : "Your game") });
     // Stacked layout: bring the build into view.
     if (!window.matchMedia("(min-width: 1280px)").matches)
       requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -59,30 +66,30 @@ export function IdeaBuilder() {
       <form onSubmit={start} className="flex min-w-0 flex-col gap-8">
         <section>
           <label htmlFor="idea" className="text-display block text-[1.45rem] leading-tight font-black text-fg">
-            Deine Idee
+            {de ? "Deine Idee" : "Your idea"}
           </label>
-          <p className="mt-1.5 mb-3.5 text-[14.5px] leading-relaxed text-muted">Was macht man, wo spielt es, was ist besonders. Je genauer, desto näher kommt das Spiel an deine Idee.</p>
+          <p className="mt-1.5 mb-3.5 text-[14.5px] leading-relaxed text-muted">{de ? "Was macht man, wo spielt es, was ist besonders. Je genauer, desto näher kommt das Spiel an deine Idee." : "Describe what players do, the setting and what makes it special. The more detail you give, the closer the game will be to your idea."}</p>
           <TypingField
             paused={run !== null}
             id="idea"
             value={idea}
             onChange={setIdea}
             examples={EXAMPLES}
-            focusHint="Was macht man, wo spielt es, was ist der Twist?"
+            focusHint={de ? "Was macht man, wo spielt es, was ist der Twist?" : "What do players do? Where? What’s the twist?"}
             rows={3}
             bar={
               <Button type="submit" disabled={!ok} className="min-w-[136px]">
-                {run ? "Neu bauen" : "Spiel bauen"}
+                {run ? (de ? "Neu bauen" : "Rebuild") : (de ? "Spiel bauen" : "Build game")}
               </Button>
             }
           />
-          <p className="mt-2.5 text-[13.5px] text-subtle">{ok ? "Veröffentlicht wird erst, wenn du es freigibst." : "Ein Satz mit ein paar Wörtern reicht."}</p>
+          <p className="mt-2.5 text-[13.5px] text-subtle">{ok ? (de ? "Veröffentlicht wird erst, wenn du es freigibst." : "Nothing goes live until you approve it.") : (de ? "Ein Satz mit ein paar Wörtern reicht." : "One short sentence is enough.")}</p>
         </section>
 
         <section>
           <div className="mb-3.5 flex items-baseline justify-between gap-4">
             <h2 className="text-display text-[1.1rem] font-black text-fg">Genre</h2>
-            <p className="text-[13.5px] text-muted">Optional, sonst erkennt es Risebrick</p>
+            <p className="text-[13.5px] text-muted">{de ? "Optional, sonst erkennt es Risebrick" : "Optional. Risebrick can detect it for you."}</p>
           </div>
           <fieldset>
             <legend className="sr-only">Genre</legend>
@@ -119,10 +126,10 @@ export function IdeaBuilder() {
           run={run}
           steps={STEPS}
           preview={art}
-          idleHint={ok ? "Drück auf Spiel bauen." : "Schreib deine Idee."}
+          idleHint={ok ? (de ? "Drück auf Spiel bauen." : "Press Build game.") : (de ? "Schreib deine Idee." : "Describe your idea.")}
           summary={[
-            ["Genre", genre === "Automatisch" ? "erkennt Risebrick" : genre],
-            ["Idee", ok ? idea.trim() : null],
+            ["Genre", genre === (de ? "Automatisch" : "Automatic") ? (de ? "erkennt Risebrick" : "detected by Risebrick") : genre],
+            [(de ? "Idee" : "Idea"), ok ? idea.trim() : null],
           ]}
           onReset={() => setRun(null)}
         />
