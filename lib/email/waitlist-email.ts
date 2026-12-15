@@ -2,7 +2,7 @@
  * Double opt-in mail for the waitlist.
  *
  * Kept deliberately plain so Gmail files it as a system mail (Primary), not
- * as Promotions: small logo instead of a banner, one short paragraph, one
+ * as Promotions: small icon + wordmark instead of a banner, one short paragraph, one
  * button plus the same link as text, no marketing copy, no extra links.
  * The banner (public/email/banner.png) is for later newsletters.
  * Table layout with inline styles so it renders the same in Gmail, Apple Mail
@@ -45,12 +45,16 @@ export function waitlistConfirmEmail({ confirmUrl, siteUrl }: { confirmUrl: stri
       <tr><td bgcolor="${CARD}" style="background:${CARD};border:1px solid ${LINE};border-radius:18px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           <tr><td class="px" style="padding:36px 40px 0;">
-            <img src="${siteUrl}/email/logo.png" width="120" height="35" alt="Risebrick" style="display:block;width:120px;height:auto;border:0;">
+            <!-- Icon brings its own dark tile (Gmail never inverts images); the word is live text, so it flips with dark/light. -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+              <td valign="middle" style="padding:0 10px 0 0;"><img src="${siteUrl}/email/icon.png" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;border-radius:9px;"></td>
+              <td valign="middle" style="${font};font-weight:900;font-size:20px;line-height:24px;letter-spacing:-0.5px;color:${FG};">risebrick</td>
+            </tr></table>
           </td></tr>
 
           <tr><td class="px" style="padding:28px 40px 0;">
-            <h1 style="margin:0;${font};font-weight:900;font-size:24px;line-height:30px;color:${FG};">Bestätige deine E&#8209;Mail&#8209;Adresse</h1>
-            <p style="margin:14px 0 0;${body};font-size:15px;line-height:24px;color:${FG2};">Hey, du hast dich gerade auf risebrick.com für die Warteliste eingetragen. Klick kurz auf den Knopf, damit wir wissen, dass die Adresse dir gehört.</p>
+            <h1 style="margin:0;${font};font-weight:900;font-size:24px;line-height:30px;color:${FG};">Bestätige deine <span style="white-space:nowrap;">E-Mail-Adresse</span></h1>
+            <p style="margin:14px 0 0;${body};font-size:15px;line-height:24px;color:${FG2};">Hey, du hast dich gerade für die Risebrick-Warteliste eingetragen. Klick kurz auf den Knopf, damit wir wissen, dass die Adresse dir gehört.</p>
           </td></tr>
 
           <tr><td class="px" style="padding:26px 40px 0;">
@@ -79,7 +83,7 @@ export function waitlistConfirmEmail({ confirmUrl, siteUrl }: { confirmUrl: stri
 
   const text = `Bestätige deine E-Mail-Adresse
 
-Hey, du hast dich gerade auf risebrick.com für die Warteliste eingetragen. Klick kurz auf den Link, damit wir wissen, dass die Adresse dir gehört:
+Hey, du hast dich gerade für die Risebrick-Warteliste eingetragen. Klick kurz auf den Link, damit wir wissen, dass die Adresse dir gehört:
 
 ${confirmUrl}
 
