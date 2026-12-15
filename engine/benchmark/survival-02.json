@@ -1,0 +1,24 @@
+{
+  "id": "survival-02",
+  "prompt": "Share oxygen in a cracked lunar greenhouse.",
+  "tags": [
+    "survival"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "player/health"
+    },
+    {
+      "metric": "survivalSeconds",
+      "op": "gte",
+      "value": 180
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

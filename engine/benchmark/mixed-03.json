@@ -1,0 +1,24 @@
+{
+  "id": "mixed-03",
+  "prompt": "Rebuild a pier before a cooperative regatta.",
+  "tags": [
+    "mixed"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "story/objectives"
+    },
+    {
+      "metric": "chapters",
+      "op": "gte",
+      "value": 2
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

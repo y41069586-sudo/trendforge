@@ -1,0 +1,24 @@
+{
+  "id": "racing-03",
+  "prompt": "Win a two-lap electric cart race in a flower market.",
+  "tags": [
+    "racing"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "vehicle/car"
+    },
+    {
+      "metric": "lapsCompleted",
+      "op": "gte",
+      "value": 2
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

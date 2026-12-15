@@ -63,5 +63,104 @@ for id in string.gmatch(orderArg, "[^,]+") do
 	end
 end
 
+expectClass({ "Workspace", "SpawnLocation" }, "SpawnLocation")
+for _, item in game:GetDescendants() do
+	if item:IsA("LuaSourceContainer") and not string.find(item.Source, "%S") then
+		table.insert(findings, "Empty script " .. item.Name)
+	end
+end
+
+-- Inspect the exported geometry, independently of the Rojo tree.
+local configPath = string.gsub(path, "game%.rbxlx$", "src/shared/Config.json")
+local w = serde.decode("json", fs.readFile(configPath)).world
+if w then
+	local map = game.Workspace:FindFirstChild("Map")
+	local centers = {}
+	local function problem(message: string)
+		if not table.find(findings, message) then
+			table.insert(findings, message)
+		end
+	end
+	for _, r in w.rooms do
+		local m = map and map:FindFirstChild(r.id)
+		if not m or not m:FindFirstChild("Floor") then
+			problem("Missing room " .. r.id)
+			continue
+		end
+		local floor = m.Floor
+		local c = floor.CFrame.Position
+		if
+			not floor.Anchored
+			or not floor.CanCollide
+			or c.X ~= r.x * 32
+			or c.Z ~= r.z * 32
+			or c.Y ~= -0.5
+			or floor.Size.X ~= 32
+			or floor.Size.Z ~= 32
+			or floor.Size.Y ~= 1
+		then
+			problem("Floor mismatch " .. r.id)
+		end
+		centers[r.id] = c
+		for _, name in { "Lamp", "Audio", "Camera", "Zone", "Waypoint" } do
+			expectClass({ "Workspace", "Map", r.id, name }, "Part")
+		end
+		if r.hide then
+			for _, name in { "Locker", "Inside", "Peek", "Latch" } do
+				expectClass({ "Workspace", "Map", r.id, name }, "Part")
+			end
+		end
+		if r.pickup then
+			expectClass({ "Workspace", "Map", r.id, "Card" }, "Part")
+		end
+	end
+	local spawn = game.Workspace:FindFirstChild("SpawnLocation")
+	if not spawn or centers[w.spawn] ~= spawn.CFrame.Position then
+		problem("Spawn is off the floor")
+	end
+	-- Agent clearance at two-stud radius, six studs tall. Doors can retract.
+	local function clear(id: string, x: number, z: number, door: string?)
+		for _, p in map[id]:GetChildren() do
+			if not p:IsA("BasePart") or not p.CanCollide or p.Name == door then
+				continue
+			end
+			local c, s = p.CFrame.Position, p.Size
+			if
+				c.Y + s.Y / 2 > 0
+				and c.Y - s.Y / 2 < 6
+				and math.abs(c.X - x) < s.X / 2 + 2
+				and math.abs(c.Z - z) < s.Z / 2 + 2
+			then
+				problem("Blocked " .. id .. "/" .. p.Name)
+				return
+			end
+		end
+	end
+	if centers[w.spawn] then
+		clear(w.spawn, centers[w.spawn].X, centers[w.spawn].Z, nil)
+	end
+	for _, l in w.links do
+		local a, b = centers[l.from], centers[l.to]
+		if not a or not b then
+			continue
+		end
+		local d = b - a
+		if d.Magnitude ~= 32 then
+			problem("Disconnected " .. l.from .. " " .. l.to)
+		end
+		local door = nil
+		if l.lock then
+			door = (if d.X > 0 then "East" elseif d.X < 0 then "West" elseif d.Z > 0 then "South" else "North")
+				.. "Door"
+			expectClass({ "Workspace", "Map", l.from, door }, "Part")
+		end
+		for i = 0, 32 do
+			local p = a + d * (i / 32)
+			clear(l.from, p.X, p.Z, door)
+			clear(l.to, p.X, p.Z, nil)
+		end
+	end
+end
+
 print("TRENDFORGE_PLACE " .. serde.encode("json", { ok = #findings == 0, findings = findings }))
 process.exit(if #findings == 0 then 0 else 1)

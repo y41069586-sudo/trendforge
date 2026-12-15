@@ -1,0 +1,24 @@
+{
+  "id": "tycoon-02",
+  "prompt": "Rebuild a paper mill using river power and share new presses.",
+  "tags": [
+    "tycoon"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "economy/tycoon"
+    },
+    {
+      "metric": "firstUpgradeSeconds",
+      "op": "lte",
+      "value": 120
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

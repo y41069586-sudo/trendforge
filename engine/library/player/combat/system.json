@@ -1,0 +1,42 @@
+{
+  "id": "player/combat",
+  "title": "Arena tag",
+  "summary": "Server :Enable(player,teamName) opts into fantasy arena rounds. :Disable(player) on exit. Client :Tag(targetUserId,ranged) requests a short or long magical tag. Server checks teams, alive status, range, line of sight, facing and cooldown. Hit(attacker,target).",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "player/health",
+    "core/net"
+  ],
+  "config": {
+    "cooldown": {
+      "type": "number",
+      "min": 0.3,
+      "max": 10,
+      "default": 1,
+      "description": "Minimum interval"
+    },
+    "reach": {
+      "type": "number",
+      "min": 2,
+      "max": 12,
+      "default": 6,
+      "description": "Touch distance"
+    },
+    "distance": {
+      "type": "number",
+      "min": 12,
+      "max": 80,
+      "default": 40,
+      "description": "Magic range"
+    },
+    "power": {
+      "type": "number",
+      "min": 1,
+      "max": 50,
+      "default": 10,
+      "description": "Points per hit"
+    }
+  }
+}

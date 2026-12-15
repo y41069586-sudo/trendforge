@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 /**
  * Engine command line.
  *
@@ -12,10 +13,16 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { slugify, writeProject } from "./build.ts";
-import { libraryLintGate, libraryTestGate, runGates, type GateResult } from "./gates.ts";
+import {
+  libraryLintGate,
+  libraryTestGate,
+  runGates,
+  typeGate,
+  type GateResult,
+} from "./gates.ts";
 import { parseSpec } from "./spec.ts";
 
-const ENGINE_DIR = new URL("../", import.meta.url).pathname;
+const ENGINE_DIR = fileURLToPath(new URL("../", import.meta.url));
 
 function report(gates: GateResult[]): boolean {
   let ok = true;
@@ -31,18 +38,28 @@ function main(argv: string[]): number {
   const [command, specPath, ...rest] = argv;
   if (command === "check-library") {
     const tests = libraryTestGate(specPath);
-    const ok = report([libraryLintGate(), tests]);
+    const ok = report([
+      libraryLintGate(),
+      ...(process.env.RISEBRICK_TYPES
+        ? [typeGate(ENGINE_DIR, "library", "runtime")]
+        : []),
+      tests,
+    ]);
     console.log(`${tests.passed} Luau-Tests bestanden`);
     return ok ? 0 : 1;
   }
   if (command !== "build" || !specPath) {
-    console.error("Aufruf: node src/cli.ts build <spec.json> [--out <ordner>] | check-library [filter]");
+    console.error(
+      "Aufruf: node src/cli.ts build <spec.json> [--out <ordner>] | check-library [filter]",
+    );
     return 2;
   }
   const spec = parseSpec(JSON.parse(readFileSync(resolve(specPath), "utf8")));
   const outFlag = rest.indexOf("--out");
   const outDir =
-    outFlag >= 0 && rest[outFlag + 1] ? resolve(rest[outFlag + 1]) : join(ENGINE_DIR, "out", slugify(spec.meta.title));
+    outFlag >= 0 && rest[outFlag + 1]
+      ? resolve(rest[outFlag + 1])
+      : join(ENGINE_DIR, "out", slugify(spec.meta.title));
 
   const result = writeProject(spec, outDir);
   console.log(`Spiel: ${spec.meta.title}`);

@@ -1,0 +1,20 @@
+{
+  "id": "ui/menu",
+  "title": "Menu and choice panels",
+  "summary": "Client :Show(title,labels,callback(index)) shows paginated actions, :Close(), :Home(). M, ButtonSelect or touch opens menu. Started signal on Play. Connects dialogue and shop if present. Settings toggle HUD.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/signal"
+  ],
+  "config": {
+    "pageSize": {
+      "type": "integer",
+      "min": 2,
+      "max": 4,
+      "default": 3,
+      "description": "Choices per page"
+    }
+  }
+}

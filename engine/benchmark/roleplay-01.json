@@ -1,0 +1,24 @@
+{
+  "id": "roleplay-01",
+  "prompt": "Negotiate two different outcomes as a harbor pilot.",
+  "tags": [
+    "roleplay"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "npc/dialogue"
+    },
+    {
+      "metric": "branchesCompleted",
+      "op": "gte",
+      "value": 2
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

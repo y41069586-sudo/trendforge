@@ -1,0 +1,27 @@
+{
+  "id": "meta/leaderboard",
+  "title": "Top scores",
+  "summary": "Server :Board(part) displays anonymized top scores. :Submit(player,integerScore) saves a personal best through core/save. Uses a separate ordered index. Do not submit every frame.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/save"
+  ],
+  "config": {
+    "rows": {
+      "type": "integer",
+      "min": 1,
+      "max": 10,
+      "default": 5,
+      "description": "Displayed ranks"
+    },
+    "interval": {
+      "type": "number",
+      "min": 60,
+      "max": 900,
+      "default": 120,
+      "description": "Refresh seconds"
+    }
+  }
+}

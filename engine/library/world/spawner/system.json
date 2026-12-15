@@ -1,0 +1,27 @@
+{
+  "id": "world/spawner",
+  "title": "Bounded pools",
+  "summary": "Server :Register(key,templatePartOrModel,resetFunction) then :Spawn(key,cframe) returns a clone or nil at capacity. :Recycle(obj,respawnSeconds?) removes and optionally respawns. Reset callback must reset state and remove old bindings before reuse. Spawned(object,key).",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/signal"
+  ],
+  "config": {
+    "limit": {
+      "type": "integer",
+      "min": 1,
+      "max": 300,
+      "default": 40,
+      "description": "Total simultaneous objects"
+    },
+    "pool": {
+      "type": "integer",
+      "min": 0,
+      "max": 40,
+      "default": 5,
+      "description": "Spare instances per type"
+    }
+  }
+}

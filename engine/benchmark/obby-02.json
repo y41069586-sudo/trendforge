@@ -1,0 +1,24 @@
+{
+  "id": "obby-02",
+  "prompt": "Climb an orchard as its branches rotate.",
+  "tags": [
+    "obby"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "world/movers"
+    },
+    {
+      "metric": "checkpointRespawns",
+      "op": "gte",
+      "value": 3
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

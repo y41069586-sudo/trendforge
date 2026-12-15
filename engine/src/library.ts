@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 /**
  * The system library: tested Luau gameplay systems the agents combine.
  *
@@ -88,7 +89,7 @@ export type LibrarySystem = SystemManifest & {
   sides: { server: boolean; client: boolean; shared: boolean };
 };
 
-export const LIBRARY_DIR = new URL("../library/", import.meta.url).pathname;
+export const LIBRARY_DIR = fileURLToPath(new URL("../library/", import.meta.url));
 
 export function loadLibrary(root = LIBRARY_DIR): Map<string, LibrarySystem> {
   const systems = new Map<string, LibrarySystem>();
@@ -126,7 +127,7 @@ export function resolveConfig(
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const key of Object.keys(input)) {
-    if (!(key in fields)) throw new ConfigError(`${path}.${key}: unbekanntes Feld`);
+    if (!Object.hasOwn(fields,key)) throw new ConfigError(`${path}.${key}: unbekanntes Feld`);
   }
   for (const [key, def] of Object.entries(fields)) {
     const value = resolveField(def, input[key], `${path}.${key}`);
@@ -139,7 +140,7 @@ function resolveField(def: FieldDef, value: unknown, path: string): unknown {
   if (value === undefined) {
     if (def.type === "object") return resolveConfig(def.fields, {}, path);
     if (def.default === undefined) throw new ConfigError(`${path}: fehlt (kein Standardwert)`);
-    return structuredClone(def.default);
+    value = structuredClone(def.default);
   }
   switch (def.type) {
     case "number":

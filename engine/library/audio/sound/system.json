@@ -1,0 +1,32 @@
+{
+  "id": "audio/sound",
+  "title": "Sound mixer",
+  "summary": "Client :Play(assetKey,optionalPart,duck) for one-shot or positional sound. :Layer(slot,keyOrNil) controls ambient loops. :Music(keyOrNil) switches the music layer for calm, tension or chase. Only manifest sounds accepted.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [],
+  "config": {
+    "volume": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "description": "Master gain"
+    },
+    "duck": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.25,
+      "description": "Loop gain while a priority sound plays"
+    },
+    "voices": {
+      "type": "integer",
+      "min": 1,
+      "max": 32,
+      "default": 12,
+      "description": "Maximum simultaneous sounds"
+    }
+  }
+}

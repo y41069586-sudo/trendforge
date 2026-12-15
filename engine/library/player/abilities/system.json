@@ -1,0 +1,34 @@
+{
+  "id": "player/abilities",
+  "title": "Movement and light",
+  "summary": "Server :Get(player) reads sprint, crouch, stamina, light, battery. :Boost(player,multiplier) for a better flashlight. Attributes Stamina and Battery are percentages. Client actions Sprint, Crouch, Light, Dash and Jump via ContextActionService or :Toggle(name). Jump triggers a single airborne boost. Dash uses facing direction.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/net"
+  ],
+  "config": {
+    "capacity": {
+      "type": "number",
+      "min": 5,
+      "max": 900,
+      "default": 90,
+      "description": "Battery seconds"
+    },
+    "speed": {
+      "type": "number",
+      "min": 16,
+      "max": 32,
+      "default": 23,
+      "description": "Sprint speed"
+    },
+    "dashCooldown": {
+      "type": "number",
+      "min": 1,
+      "max": 15,
+      "default": 3,
+      "description": "Dash cooldown seconds"
+    }
+  }
+}

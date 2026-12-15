@@ -1,0 +1,27 @@
+{
+  "id": "player/inventory",
+  "title": "Persistent item stacks",
+  "summary": "Server :Give(player,item,n), :Equip(player,item), :Use(player,item) return success. Register :OnUse(item,mutator) acting on draft profile, no side effects. One stack per distinct item. Server Get via core/save profile.items and profile.equipped.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/save"
+  ],
+  "config": {
+    "slots": {
+      "type": "integer",
+      "min": 1,
+      "max": 60,
+      "default": 8,
+      "description": "Distinct stacks"
+    },
+    "stack": {
+      "type": "integer",
+      "min": 1,
+      "max": 999,
+      "default": 20,
+      "description": "Stack limit"
+    }
+  }
+}

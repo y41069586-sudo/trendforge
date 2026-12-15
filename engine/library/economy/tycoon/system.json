@@ -1,0 +1,42 @@
+{
+  "id": "economy/tycoon",
+  "title": "Production plots",
+  "summary": "Server :Plot(claimPart,upgradePart,rebirthPart,outletPart) binds ownership and purchase prompts. Each production tick credits Coins to the owner and emits Dropped(player,outlet,amount) for visual drops. Level and rebirth persist. Rebirth resets level for permanent income bonus.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "economy/currency",
+    "world/triggers"
+  ],
+  "config": {
+    "interval": {
+      "type": "number",
+      "min": 1,
+      "max": 60,
+      "default": 3,
+      "description": "Production seconds"
+    },
+    "base": {
+      "type": "integer",
+      "min": 1,
+      "max": 1000,
+      "default": 5,
+      "description": "Base payout"
+    },
+    "levels": {
+      "type": "integer",
+      "min": 2,
+      "max": 15,
+      "default": 6,
+      "description": "Rebirth threshold"
+    },
+    "bonusLevels": {
+      "type": "integer",
+      "min": 1,
+      "max": 50,
+      "default": 12,
+      "description": "Rebirths granting a permanent bonus. Each adds 25% of base output and 20% of upgrade cost."
+    }
+  }
+}

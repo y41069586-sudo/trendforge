@@ -1,0 +1,24 @@
+{
+  "id": "simulator-05",
+  "prompt": "Train rescue dogs to find lost luggage in a terminal.",
+  "tags": [
+    "simulator"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "economy/currency"
+    },
+    {
+      "metric": "firstRewardSeconds",
+      "op": "lte",
+      "value": 60
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

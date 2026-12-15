@@ -9,7 +9,20 @@
 	No Roblox types: the client turns shot + alpha into a camera CFrame.
 ]]
 
-export type Easing = "linear" | "inSine" | "outSine" | "inOutSine" | "inQuad" | "outQuad" | "inOutQuad" | "inCubic" | "outCubic" | "inOutCubic" | "outBack" | "inExpo" | "outExpo"
+export type Easing =
+	"linear"
+	| "inSine"
+	| "outSine"
+	| "inOutSine"
+	| "inQuad"
+	| "outQuad"
+	| "inOutQuad"
+	| "inCubic"
+	| "outCubic"
+	| "inOutCubic"
+	| "outBack"
+	| "inExpo"
+	| "outExpo"
 
 export type Shot = { duration: number, easing: Easing? }
 export type Cue = { at: number, kind: "subtitle" | "event", text: string?, name: string?, duration: number? }
@@ -87,7 +100,7 @@ function Timeline.new(shots: { Shot }, cues: { Cue }?): Timeline
 		length += shot.duration
 	end
 	local sorted = table.clone(cues or {})
-	table.sort(sorted, function(a, b)
+	table.sort(sorted, function(a: Cue, b: Cue)
 		return a.at < b.at
 	end)
 	return setmetatable({ shots = shots, cues = sorted, starts = starts, length = length }, Timeline)

@@ -1,0 +1,20 @@
+{
+  "id": "npc/dialogue",
+  "title": "Branching dialogue",
+  "summary": "Server :Begin(player,nodes,start) with nodes[id]={text,choices={{label,requires?,flag?,next?}}}. Decisions set per-player flags, :Flag(player,key), Chosen(player,flag). Client receives Line(text,labels), :Choose(index). Final choice omits next. Use ui/menu for buttons.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/net"
+  ],
+  "config": {
+    "timeout": {
+      "type": "number",
+      "min": 5,
+      "max": 300,
+      "default": 90,
+      "description": "Maximum time per choice"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "economy/shop",
+  "title": "Catalog",
+  "summary": "Set offers with key,label,price,kind item or upgrade. Server deducts Coins and grants using inventory rules or sets upgrades[key]. Server Purchased(player,key) for effects. Client :Open() delegates to ui/menu. Optional pass and product prompts use their own systems.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "economy/currency",
+    "player/inventory",
+    "ui/menu",
+    "core/net"
+  ],
+  "config": {
+    "offers": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Catalog",
+      "items": {
+        "type": "object",
+        "description": "Entry",
+        "fields": {
+          "key": {
+            "description": "key",
+            "type": "string",
+            "maxLength": 40
+          },
+          "label": {
+            "description": "label",
+            "type": "string",
+            "maxLength": 40
+          },
+          "price": {
+            "description": "price",
+            "type": "integer",
+            "min": 1,
+            "max": 1000000
+          },
+          "kind": {
+            "description": "kind",
+            "type": "enum",
+            "values": [
+              "item",
+              "upgrade"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

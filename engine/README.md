@@ -1,10 +1,10 @@
-# Trendforge Engine (Phase 5)
+# Risebrick Engine (Phase 5)
 
-The engine turns a prompt or a trend into a complete Roblox game, in any genre. It works the same for horror with cutscenes and a story as for a tycoon or a flight game. The rules are in `CLAUDE.md`, Phase 5. This README covers the code.
+The engine builds Roblox places from validated specs. General generation and publishable game quality are still under evaluation. The rules are in `CLAUDE.md`, Phase 5. This README covers the code.
 
 ## Idea
 
-The engine does not generate everything from scratch. It combines **tested systems** from a library and checks the result with **gates**:
+The engine combines reusable systems from a library. The target workflow includes local checks, server tests and Studio review.
 
 ```
 Prompt/Trend → agents (designer, architect, programmer, level builder, tester)
@@ -16,7 +16,7 @@ Prompt/Trend → agents (designer, architect, programmer, level builder, tester)
 
 ## Status
 
-The engine is built to **learn on its own**, not to be taught each genre (see Phase 5 in `CLAUDE.md`):
+The design in Phase 5 of `CLAUDE.md` uses five shared components.
 - hand-built, genre-neutral building blocks,
 - a loop of build → run → check → repair,
 - a skill library that fills itself,
@@ -31,18 +31,26 @@ The engine is built to **learn on its own**, not to be taught each genre (see Ph
 | Rojo build → `game.rbxlx` | done |
 | Game gates: Selene, Rojo, place structure (Lune reads the place) | done |
 | Library gates: Selene without warnings + Luau tests with Lune | done |
-| Building blocks: `core/signal`, `core/state`, `camera/sequence`, `world/atmosphere` | done (16 Luau tests) |
-| Building blocks: networking, saving, economy, inventory, spawner, conveyor belts, vehicle physics, NPC agent, combat, abilities, sound, UI, monetization, leaderboard | open (5.1) |
-| Agent loop with the Anthropic API, API reference, cost log | open (5.2) |
-| Self-filling skill library + test catalogue | open (5.3) |
-| Luau Execution API tests, playtest farm | open (5.4) |
-| Night shift | open (5.5) |
+| M1 • 34 systems from HANDOFF §4 | 59 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
+| M1 • example builds | Three horror examples including The Ninth Pulse, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
+| M2 • v2 spec and modular level | Hospital with eight rooms passes graph, key, spawn and exported clearance tests. Sound markers exist. Playback and Studio navigation await owner validation. |
+| M3 • prompt CLI, limited repairs, local references and costs | Offline example replay and injected repair model tested. Paid generation unverified. |
+| M4 • BM25 and benchmark | Local candidate reuse tested, 60 prompts across 12 categories. Four of 180 checks measured offline. |
+| M5 • Open Cloud | Script, adapter and three mock protocol tests. Waiting for owner and real server. |
+| M6 • Studio | MCP discovery and capture driver with local plan tests. Studio and image review await owner. |
+| M7 • worker and night shift | Local queue, API, cancellation, per-build limits and zero-budget night tested. No paid schedule or hosted deployment. |
 
 Examples:
 - `examples/horror-intro.json`: horror with an intro cutscene (camera moves, subtitles, a jumpscare event), chapter flow, dark atmosphere, and a glue module (`custom/IntroScare`) that turns the cutscene event into a camera shake.
 - `examples/horror-atmosphaere.json`: atmosphere only.
 
+- `examples/tycoon.json` uses production plots, conveyor belts and pooled crystals. Persistence needs a separate published test experience with Studio API access.
+- `examples/flight.json` uses a seat with server-controlled forces. Arrow keys drive, R and F control pitch. Check landing and network ownership in Studio.
+
 ## Commands
+
+Use Rojo 7.7.1, Selene 0.33, Lune 0.11.2, Node 22.18+ and luau-lsp. For the additional offline type gate, download [Roblox type definitions](https://github.com/JohnnyMorganz/luau-lsp/blob/main/scripts/globalTypes.d.luau) and set `RISEBRICK_TYPES` to the absolute file path. Without it, legacy commands skip the type gate. This checks runtime scripts and building blocks, excluding the Lune test harness. The signatures are supplementary to the Roblox API dump.
+
 
 ```bash
 cd engine
@@ -64,7 +72,8 @@ library/<category>/<name>/
   system.json   id, title, summary (for the agents), genres, dependsOn, config fields
   server.luau   optional
   client.luau   optional
-  shared.luau   optional (both sides receive it as ctx.shared[id])
+  shared.luau   pure logic (both sides receive it as ctx.shared[id])
+  test.luau     Lune tests for shared logic
 ```
 
 - `shared.luau` stays **free of dependencies** (pure Luau + `task`), so `test.luau` can test it unchanged in Lune.
@@ -81,3 +90,64 @@ library/<category>/<name>/
 Selene normally downloads the Roblox API from GitHub. That does not always work, so the engine includes `roblox.yml`. It was generated from Roblox's own API dump (`https://setup.rbxcdn.com/<versionQTStudio>-API-Dump.json`).
 
 To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `selene generate-roblox-std` with internet access.
+
+## Local acceptance • 2026-12-15
+
+All 26 Node tests and 59 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+
+The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
+
+## Modular levels
+
+`npm run build-game -- examples/hospital.json` produces **The Ninth Pulse**. Spec v1 migrates to v2 in memory. Each tile spans 32 studs. Connect neighboring cells explicitly. Lock keys must be reachable before opening their door. A supplied patrol starts away from spawn. Lune checks room floors, markers, spawn and the clearance of each dock in the exported place. These checks cover straight connections in axis-aligned modules. Actual NPC routing needs Studio.
+
+Run `npm run sound-design` to synthesize WardAir.wav and Scream.wav in out/audio for review. Both manifest entries stay unverified until rights, moderation, upload and playback have been confirmed. Replace the local IDs with verified asset IDs before enabling them. Only reviewed entries in `assets/manifest.json` may be referenced by key. Cot is original local geometry. To enable spatial audio, add a verified sound with numeric Roblox ID, source, permission, preview, tags and size, list its key in the spec assets and set room.ambience. Supply reviewed Mask (image) and Scream (sound) entries for the two full scare effects. Until then the scenario uses a camera jolt, flicker and story text. No external images, sound or animation IDs are bundled.
+
+For Studio, open the generated place. Try F for light, Shift for sprint, C for crouch and M for the menu. Take the card in Records, open the ICU door from Recovery, then reach the lift. Test late join, hiding, a teammate revival and the finale. Shop declarations have no live IDs. Only map keys to existing IDs in an isolated test experience after checking entitlement delivery. Do not sell the revive product until debit and recovery are proven. All examples are unseen.
+
+## Prompt runs
+
+Set RISEBRICK_TYPES as above. RISEBRICK_API_DUMP optionally points to the official Studio API-Dump.json for inherited method lookup. The bundled roblox.yml fallback covers classes, events and properties. The small reference index in src/reference.ts lists the sources and dates.
+
+```bash
+npm run engine -- "$(node -p "require('./examples/hospital.json').meta.source.prompt")"
+```
+
+Exact example prompts replay their own specs offline. They exercise the build pipeline and do not demonstrate novel generation. Other prompts require a model. Trend mode requires both `--trend <universeId>` and `--twist "<original change>"`. The source supplies only a core loop. Similarity and manual review remain mandatory before release. Publication is disabled.
+
+After explicit owner approval only, set ANTHROPIC_API_KEY, RISEBRICK_MODEL, RISEBRICK_PAID=approved and conservative per-million-token price ceilings RISEBRICK_INPUT_USD and RISEBRICK_OUTPUT_USD in the environment. The CLI also needs `--paid --budget-usd <amount>`. Default spend is zero. Limits include `--max-tokens 200000 --max-hours 4 --repairs 2`. The timer is checked at local stage boundaries and interrupts model requests. An uncertain request retains its reservation and stops the build. No paid integration has been run.
+
+Each run writes out/&lt;id&gt;/cost.json, calls.jsonl, report.json and, on a successful build, project/game.rbxlx. A local pass covers library logic, static checks, place inspection and applicable simulations. Unknown metrics remain pending. Generated modules still need review and runtime testing. Never execute arbitrary generated tests on the worker host.
+
+## Skills and benchmarks
+
+A passing local run with custom code and acceptance criteria saves a **candidate** in the ignored skills directory. Each includes the source modules, spec, tests, build origin, date, limits and prior failed findings. BM25 finds related descriptions. Exact replay checks the stored digest and repeats the gates. The injected-model regression saves one repair and 165 simulated tokens on the second run. It measures identical input only. No candidate becomes a library module automatically.
+
+Run `npm run benchmark` weekly to append a dated offline report in benchmark/results. The baseline uses three reference builds. 57 cases require new designs. Pending checks are excluded from passes. No recurring schedule or model spend was enabled. A budgeted run also requires explicit owner approval, the model environment above, RISEBRICK_JOB_USD per build, RISEBRICK_BENCHMARK_USD and RISEBRICK_BENCHMARK_TOKENS for the batch, then `npm run benchmark -- --paid`. Unconfirmed spend stops new model calls.
+
+## Server checks • waiting for owner
+
+Reviewed the [official OpenAPI document](https://github.com/Roblox/creator-docs/blob/main/content/en-us/reference/cloud/openapi.json), [asset guide](https://create.roblox.com/docs/cloud/guides/usage-assets) and [place guide](https://create.roblox.com/docs/cloud/guides/usage-place-publishing) on 2026-12-15. Recheck price and availability with Roblox before authorizing a run. The documented execution default is five minutes. Pricing, a hard maximum and persistence isolation are unverified.
+
+1. Use a disposable, access-restricted test experience. Set ROBLOX_TEST_UNIVERSE, ROBLOX_TEST_PLACE and ROBLOX_API_KEY in the owner environment. Grant universe.place.luau-execution-session:write for that universe. Read queries also support the read scope. Task creation, polling and logs are limited to 5, 200 and 45 requests per minute respectively per key owner and IP. Serialize runs.
+2. After owner authorization set RISEBRICK_TEST_CLOUD=approved and ROBLOX_TEST_VERSION to the existing test version. Run `npm run server-check`. Alternatively leave version empty, grant universe-places:write for the test experience and run `npm run server-check -- --save-test-version out/the-ninth-pulse/game.rbxlx`. This saves an unpublished asset version via PATCH and polls its operation. No publish permission is needed.
+3. The version-specific task checks hospital markers and a synthetic receipt across lease changes. It fails on missing output, errors and warnings. This does not prove MarketplaceService delivery or actual DataStore persistence. Test those separately with repeat delivery before enabling purchases. Raw remote logs are discarded.
+
+The current spec lists OAuth creation scopes game-pass:write and developer-product:write. No product creation is implemented or attempted. The asset guide lists animation uploads in rbxm/rbxmx. Ownership and playback rights in another creator's experience, Cube licensing and the final fear questionnaire remain unverified. Keep these out of release automation.
+
+## Studio checks • waiting for owner
+
+Use the [built-in Studio MCP server](https://create.roblox.com/docs/studio/mcp) on the owner's Windows or Mac test machine. Reviewed 2026-12-15. The manual documents play control, multiple Studio instances, navigation, keyboard/mouse actions, viewport captures and console output. A single command to launch multiple clients in one session remains unverified.
+
+1. Open a private test copy and enable Studio MCP. Run `npm run studio` to print the installed tool schemas and available Studio IDs. Use only synthetic test accounts without personal data.
+2. Start a test with 1, 2 and 4 players in separate runs. Use Studio's multiplayer test controls and confirm that all clients belong to the same server. Use the actual IDs and argument names from discovery. No assumed tool parameters are sent.
+3. Create a local JSON plan in out/ with players and an ordered steps array. Each step has name, args including studio_id, optional waitMs before the action and a checkpoint for each screen_capture. Include character_navigation per client, user_keyboard_input or user_mouse_input for interactions, get_console_output and captures named intro, card, locker, door, chase, down, revive and finale. If using start_stop_play, provide a matching stop action at the top level. See src/studio.test.ts for the plan structure.
+4. Run `npm run studio -- out/plan.json`. Inspect out/studio/&lt;id&gt; locally. Check late join, departures, revive, duplicate test purchase delivery, objective order, sub-0.5-second scene skew, phone layout, lighting and readability. The capture driver cannot certify these. No external vision upload is enabled. Keep the report ungesehen until real playthrough and image review. Choose thumbnails only from approved captures.
+
+## Local worker and night shift
+
+Set RISEBRICK_JOB_TOKEN to a private random value of at least 24 characters. Run `npm run worker` on the owner machine. Keep port 8787 on loopback. A single worker owns out/jobs. It persists requests locally, resumes queued work at startup and marks interrupted jobs instead of charging for a retry. The local queue contains creator prompts. Use a private working directory and never put secrets or player information in prompts.
+
+Send Authorization with the Bearer token. POST /jobs accepts JSON with prompt, optional trend and twist, budgetUsd, maxHours, maxTokens and repairs. GET /jobs/&lt;id&gt; returns status, stage, estimated progress, costs, logs, build ID and screenshot list. DELETE cancels an active or queued job. Screenshots require separate Studio testing and are not linked automatically. An interrupted paid request may incur costs. Reconcile with the provider before retrying. The worker cap RISEBRICK_JOB_USD defaults to zero. A nonzero request also needs model authorization and price ceilings.
+
+`npm run night` creates one UTC-dated report per day in out/nights, using chart-derived mechanics and outstanding retries. Zero spend prepares a queue only. After separate permission for paid nights, configure RISEBRICK_NIGHT_USD, RISEBRICK_NIGHT_TOKENS and RISEBRICK_JOB_USD, then run `npm run night -- --paid` from the worker directory. The UTC date lock also applies to dry runs. No scheduler, server provisioning, Supabase or dashboard integration is active.

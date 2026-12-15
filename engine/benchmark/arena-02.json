@@ -1,0 +1,24 @@
+{
+  "id": "arena-02",
+  "prompt": "Tag opponents with a touch to reverse the floor colors.",
+  "tags": [
+    "arena"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "player/combat"
+    },
+    {
+      "metric": "roundsCompleted",
+      "op": "gte",
+      "value": 2
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

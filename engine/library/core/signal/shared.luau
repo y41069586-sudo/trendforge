@@ -31,10 +31,9 @@ local function report(err: any)
 end
 
 local function run(fn: (...any) -> (), ...: any)
-	local ok, err = xpcall(fn, debug.traceback, ...)
-	if not ok then
-		report(err)
-	end
+	xpcall(fn, function(err)
+		report(debug.traceback(tostring(err)))
+	end, ...)
 end
 
 function Signal.new<T...>(): Signal<T...>
@@ -96,7 +95,7 @@ function Signal:DisconnectAll()
 	end
 end
 
-function Signal:ListenerCount(): number
+function Signal.ListenerCount(self: { _listeners: { Listener } }): number
 	return #self._listeners
 end
 

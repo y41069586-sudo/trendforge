@@ -1,0 +1,20 @@
+{
+  "id": "core/party",
+  "title": "Team state",
+  "summary": "Server :Set(player,\"alive\"|\"down\"|\"spectating\"), :Advance(key,count), :Snapshot(). Client :Snapshot() and Changed(snapshot) include shared progress and member states keyed by string UserId. Initial sync retries automatically. Late arrivals above capacity spectate.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/net"
+  ],
+  "config": {
+    "capacity": {
+      "type": "integer",
+      "min": 1,
+      "max": 50,
+      "default": 4,
+      "description": "Active participants"
+    }
+  }
+}

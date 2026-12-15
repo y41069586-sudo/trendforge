@@ -1,0 +1,24 @@
+{
+  "id": "survival-01",
+  "prompt": "Keep a mountain camp warm for three minutes.",
+  "tags": [
+    "survival"
+  ],
+  "criteria": [
+    {
+      "metric": "system",
+      "op": "includes",
+      "value": "player/health"
+    },
+    {
+      "metric": "survivalSeconds",
+      "op": "gte",
+      "value": 180
+    },
+    {
+      "metric": "readableHUD",
+      "op": "eq",
+      "value": 1
+    }
+  ]
+}

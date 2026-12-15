@@ -172,6 +172,16 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 - Jede Phase mit lauffähigem `npm run build` abschließen.
 
 ## Projektstand (gepflegt von Claude Code)
+
+- **Aktueller Prüfstand Phase 5, 15.12.2026** – Auf `codex/risebrick-engine` ab Übergabe `277883c` sind 26 TypeScript-Tests, 59 Luau-Tests, 34 Bausteine, fünf lokale Place-Builds und der Website-Build grün. Die Luau-Regeln wurden für 1, 2 und 4 simulierte Gruppenmitglieder sowie Tycoon-Fortschritt und Flugstart ausgeführt. Alle Spiele ungesehen. Eigene WAV-Vorschauen ohne Upload. M3–M7 bleiben teilweise offen, siehe `engine/README.md`. Keine bezahlten Aufrufe, keine Produktionsfreigabe.
+
+- **Phase 5 • M7 lokal** – Job-API auf Loopback, persistente Warteschlange und Abbruch getestet. Fünf Chart-Aufträge im Nachtlauf mit 0 USD vorgemerkt. Kein VPS, kein Zeitplan, keine Dashboard-Änderung.
+- **Phase 5 • M6 wartet auf Owner** – Studio-MCP-Treiber für Tool-Erkennung und lokale Screenshots. Planvalidierung geprüft. Keine echten Clients, Screenshots oder Vision-Bewertung.
+- **Phase 5 • M5 wartet auf Owner** – Open-Cloud-Adapter für Testversionen und Luau-Logikcheck, drei Protokolltests grün. Kein Serverlauf, keine Veröffentlichung, kein Kauf.
+- **Phase 5 • M4 lokal** – BM25-Kandidaten, Wiederverwendung mit Testmodell belegt, 60 Fälle in zwölf Kategorien. Offline drei Referenz-Bauten und vier von 180 Kriterien belegt. Rest offen. Keine API-Kosten.
+- **Phase 5 • M3 lokal** – Prompt-CLI, Modelladapter, Reparaturgrenzen, Kostenlog und Simulation. Krankenhaus als Referenz erneut gebaut, Reparatur mit Testmodell geprüft. 16 TS-Tests, 57 Luau-Tests, fünf Beispiele und Website grün. Keine bezahlte Generierung oder Freigabe.
+- **Phase 5 • M2 lokal** – GameSpec v2, Krankenhaus The Ninth Pulse, Manifest mit eigener Geometrie, Raumgraph und Prüfung der exportierten Wege. 10 TS-Tests, fünf Beispiel-Builds und Website grün. Audio- und Bildfreigaben, echte Shop-IDs und Studio-Prüfung stehen aus. Keine API-Kosten.
+- **Phase 5 • M1 lokal** – 34 Bausteine im Katalog, 57 Luau- und 8 TS-Tests grün. Selene, luau-lsp, Rojo und Lune prüfen Horror-, Tycoon- und Flugzeug-Beispiele. Website-Build grün. Alle Places ungesehen, Koop, Persistenz, Käufe und Physik warten auf echte Roblox-Tests. Keine kostenpflichtigen Aufrufe.
 - **Phase 1 erledigt.** Struktur und Medien-Hooks: siehe `README.md`.
 - **Phase 2 erledigt.** Remotion-Projekt in `video/` mit eigenem `package.json`, Doku in `video/README.md`. Ist von Next-tsconfig und ESLint ausgeschlossen. Sounds werden synthetisiert (`video/scripts/generate-sfx.mjs`), nicht eingecheckt. Gameplay-Szene zeigt bis zu einem echten Clip einen Platzhalter; das Video ist deshalb noch nicht im Hero eingebunden.
 - **Videos:** Der Owner hat die Remotion-Videos verworfen; Videos entstehen auf anderem Weg (nicht per Claude). `video/` bleibt als Referenz liegen. Auf der Website stehen klar markierte Platzhalter (Hero-Spielfenster); echte Clips nur über `lib/config.ts` (`media`) einhängen.
