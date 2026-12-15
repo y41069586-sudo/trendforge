@@ -1,0 +1,57 @@
+{
+  "id": "npc/agent",
+  "title": "Patrol and pursuit",
+  "summary": "Server :Register(model, patrolPositions, escapePosition) requires Humanoid, HumanoidRootPart and navigable fallback. :Noise(position,range) for doors or screams. Sprint is audible, flashlight extends sight. Warning(player,seconds) before contact. Verify escape paths in map gate.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "player/health",
+    "player/abilities",
+    "world/hiding"
+  ],
+  "config": {
+    "range": {
+      "type": "number",
+      "min": 10,
+      "max": 120,
+      "default": 42,
+      "description": "Sight range"
+    },
+    "notice": {
+      "type": "number",
+      "min": 1,
+      "max": 6,
+      "default": 2,
+      "description": "Reaction window seconds"
+    },
+    "memory": {
+      "type": "number",
+      "min": 1,
+      "max": 20,
+      "default": 5,
+      "description": "Search seconds"
+    },
+    "interval": {
+      "type": "number",
+      "min": 0.2,
+      "max": 2,
+      "default": 0.5,
+      "description": "Replan seconds"
+    },
+    "damage": {
+      "type": "number",
+      "min": 1,
+      "max": 100,
+      "default": 35,
+      "description": "Contact damage"
+    },
+    "limit": {
+      "type": "integer",
+      "min": 1,
+      "max": 10,
+      "default": 3,
+      "description": "NPC budget"
+    }
+  }
+}
