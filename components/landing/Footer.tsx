@@ -19,16 +19,16 @@ const COLS = [
   },
   {
     t: "Rechtliches",
-    // TODO(owner): Impressum, Datenschutz und AGB vor dem Livegang verlinken
+    // AGB follow with Stripe (Phase 8), when there is something to buy.
     links: [
-      ["Impressum", "#"],
-      ["Datenschutz", "#"],
-      ["AGB", "#"],
+      ["Impressum", "/impressum"],
+      ["Datenschutz", "/datenschutz"],
     ],
   },
 ];
 
-export function Footer() {
+/** `home` = "/" on pages other than the landing, so the section anchors still work. */
+export function Footer({ home = "" }: { home?: string }) {
   return (
     <footer className="relative overflow-hidden border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col gap-12 px-5 pt-16 pb-10 sm:px-8 md:flex-row md:justify-between">
@@ -45,7 +45,7 @@ export function Footer() {
               {c.links.map(([l, h]) => (
                 <a
                   key={l}
-                  href={h}
+                  href={h.startsWith("#") ? home + h : h}
                   className="text-muted transition-colors hover:text-fg"
                 >
                   {l}
