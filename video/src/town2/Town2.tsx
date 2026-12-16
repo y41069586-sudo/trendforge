@@ -383,7 +383,7 @@ function Sound() {
       ))}
       {BREAKS.map((b, i) => (
         <Sequence key={`b${i}`} from={f(b.start)} durationInFrames={f(b.dur)} layout="none">
-          <Audio src={staticFile(b.file)} volume={0.95} />
+          <Audio src={staticFile(b.file)} volume={0.62} />
         </Sequence>
       ))}
       <Bed />

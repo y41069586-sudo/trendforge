@@ -1512,7 +1512,7 @@ export const SHOTS: Shot[] = [
   // In this town… — the whole town from the air, mountain behind
   { at: 0, pos: [120, 175, 360], look: [0, 40, -140], fov: 50, pos2: [70, 165, 320], push: 0.03 },
   // …the music — the speaker totem from low
-  { at: 1.38, pos: [6, 2.2, 15], look: [0, 12, 0], fov: 62, push: 0.12, f: 5, focus: CONE_F },
+  { at: 1.38, pos: [2.4, 1.8, 9.0], look: [0, 13, 0], fov: 62, push: 0.12, f: 5, focus: CONE_F },
   // never stops. — straight down on the dancing crowd
   { at: 2.15, pos: [0, 95, 14], look: [0, 0, 0], fov: 46, push: 0.1 },
   // break 1: drone dive over the plaza
@@ -1526,7 +1526,7 @@ export const SHOTS: Shot[] = [
   // monster. — the sleeping face, snoring
   { at: T_MONSTER, pos: add(FACE, [14, 60, 250]), look: add(FACE, [0, -6, 0]), fov: 44, push: 0.14 },
   // And if the music stops… — speaker cone, close
-  { at: T_STOPS - 0.36, pos: [2.5, 6, 13], look: CONE_F, fov: 46, push: 0.1, f: 4, focus: CONE_F },
+  { at: T_STOPS - 0.36, pos: [1.4, 5.8, 9.3], look: CONE_F, fov: 56, push: 0.1, f: 4, focus: CONE_F },
   // he wakes up — push into the eyes
   { at: T_WAKES - 0.14, pos: add(EYE_L, [-6, 20, 120]), look: EYE_L, fov: 38, pos2: add(EYE_L, [-3, 12, 72]) },
   // Every speaker plays the same song — speakers lining the street
@@ -1575,7 +1575,7 @@ export const SHOTS: Shot[] = [
   { at: T_EYES + 0.85, pos: [HS[0] + 1, 5.4, HS[2] + 7.5], look: [HS[0] - 1, 6.5, HS[2] - 8], fov: 56, f: 4, dark: true },
   // Everyone ran.
   { at: T_RAN - 0.04, pos: [45, 115, 150], look: [0, 0, 0], fov: 56, dark: true },
-  { at: T_RAN + 0.62, pos: [HS[0] + 4, 3.2, 70], look: [HS[0], 4, 30], fov: 50, dark: true },
+  { at: T_RAN + 0.62, pos: [3, 12, 78], look: [2, 2, 36], fov: 50, dark: true },
   // I didn't. — the hero alone in the empty plaza
   { at: T_DIDNT - 0.04, pos: [HS[0] + 16, 60, HS[2] + 52], look: HS, fov: 40, push: 0.1, dark: true },
   // I hummed the song…
@@ -1597,7 +1597,7 @@ export const SHOTS: Shot[] = [
   { at: 50.12, pos: [HS[0] + 3, 1.6, HS[2] + 15], look: [HS[0] + 4, 40, -100], fov: 62, f: 5, focus: HH },
   // break 4: both dancing
   { at: B(3, -0.4), pos: [70, 55, 250], look: [6, 55, -80], fov: 48 },
-  { at: B(3, 1), pos: [GP[0] - 10, 14, GP[2] + 98], look: [GP[0], 20, GP[2]], fov: 54 },
+  { at: B(3, 1), pos: [GP[0] - 30, 8, GP[2] + 150], look: [GP[0], 42, GP[2]], fov: 58 },
   { at: B(3, 3), pos: [-130, 150, 130], look: [5, 35, -60], fov: 50, pos2: [-70, 150, 170] },
   // He was never sleeping.
   { at: T_NEVER - 0.05, pos: add(GH, [-10, -22, 190]), look: add(GH, [0, -6, 10]), fov: 36, push: 0.06 },
