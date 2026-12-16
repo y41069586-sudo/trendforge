@@ -740,27 +740,28 @@ const HS = HERO_SPOT;
 // Cameras stay inside the free ring around the stage (r < 8) or above the crowd (y > 8).
 export const SHOTS: Shot[] = [
   // In this town, if the giant…
-  { at: 0, pos: [-4, 10, 17], look: [0, 14, -12], fov: 58, pos2: [-3, 8.5, 12.5], push: 0.04 },
+  // wide: the whole giant in the town, crowd small at its feet, slow push in
+  { at: 0, pos: [-7, 6.5, 31], look: [0, 12, -8], fov: 50, pos2: [-4, 7.5, 23], push: 0.03 },
   // …points at you
-  { at: T_POINTS - 0.06, pos: [1.6, 3.4, 1.2], look: [0.3, 18, -9], fov: 58, push: 0.14 },
+  { at: T_POINTS - 0.06, pos: [-2.2, 3.5, 6], look: [0.3, 10.5, -8], fov: 72, push: 0.12 },
   // you dance.
-  { at: T_DANCE1 - 0.12, pos: [1.2, 4.2, 2.6], look: [0, 3.6, STAGE.z], fov: 60, push: 0.06 },
+  { at: T_DANCE1 - 0.12, pos: [-1.8, 4.6, 7], look: [0, 7, STAGE.z], fov: 66, push: 0.06 },
   // It shows you the moves once.
-  { at: T_SHOWS - 0.04, pos: [7, 11, 10], look: [0, 13, -16], fov: 60, pos2: [-6, 11, 10] },
+  { at: T_SHOWS - 0.04, pos: [9, 7, 23], look: [0, 12, -8], fov: 54, pos2: [-8, 7.5, 23] },
   // Miss one step…
-  { at: T_MISS - 0.04, pos: [2.4, 2.0, 2.2], look: [0, 2.4, STAGE.z], fov: 54, push: 0.1 },
+  { at: T_MISS - 0.04, pos: [-2.8, 2.6, 6], look: [0, 6.5, STAGE.z], fov: 66, push: 0.1 },
   // and it eats you.
   { at: T_EATS - 0.14, pos: [0, 15, 10], look: [0, 19.5, -7], fov: 54, push: 0.16 },
   // The mayor missed one step.
-  { at: T_MAYOR - 0.1, pos: [4, 4.4, 2.3], look: [0, 3.6, STAGE.z], fov: 58, pos2: [-3, 4.4, 2.6] },
-  { at: T_MAYOR_STEP - 0.06, pos: [1.5, 3, 2.4], look: [0, 2.8, STAGE.z], fov: 58, push: 0.08 },
+  { at: T_MAYOR - 0.1, pos: [-4.5, 4.6, 7], look: [0, 7.5, STAGE.z], fov: 66, pos2: [0.5, 4.6, 7.4] },
+  { at: T_MAYOR_STEP - 0.06, pos: [-2, 3.4, 6.5], look: [0, 6.5, STAGE.z], fov: 66, push: 0.08 },
   { at: GRAB1, pos: [13, 12, 3], look: [0, 13, -8], fov: 62, pos2: [11, 15, 2] },
   // Gulp.
   { at: T_GULP1 - 0.28, pos: [4, 17, 10], look: FACE, fov: 52, push: 0.1 },
   { at: T_GULP1 + 0.42, pos: [0, 4, -11], look: [0, 2.5, 3], fov: 50, push: 0.05 },
   // The baker added a spin.
-  { at: T_BAKER - 0.1, pos: [-4, 4.4, 2.3], look: [0, 3.6, STAGE.z], fov: 58, pos2: [3, 4.4, 2.6] },
-  { at: T_SPIN - 0.06, pos: [0, 4, 2.5], look: [0, 3.4, STAGE.z], fov: 58, push: 0.1 },
+  { at: T_BAKER - 0.1, pos: [-4.5, 4.6, 7], look: [0, 7.5, STAGE.z], fov: 66, pos2: [3.5, 4.6, 7.4] },
+  { at: T_SPIN - 0.06, pos: [-1.2, 4.2, 7], look: [0, 6.8, STAGE.z], fov: 66, push: 0.1 },
   { at: GRAB2, pos: [-13, 12, 3], look: [0, 13, -8], fov: 62, pos2: [-11, 15, 2] },
   // Gulp. (freezes into the break)
   { at: T_GULP2 - 0.28, pos: [-4, 17, 10], look: FACE, fov: 52, push: 0.06 },
@@ -772,16 +773,18 @@ export const SHOTS: Shot[] = [
   { at: T_YELL - 0.05, pos: [HS[0] - 3, 5, HS[2] - 6.5], look: [HS[0] + 1, 4.2, HS[2] + 6], fov: 58, push: 0.06 },
   { at: T_COPY - 0.06, pos: [HS[0] - 4.5, 5.6, HS[2] - 6.5], look: [HS[0] + 1.5, 4.2, HS[2] + 2], fov: 56, push: 0.08 },
   // I didn't. I danced my own dance.
-  { at: T_DIDNT - 0.05, pos: [0.4, 5.4, -11.5], look: [0, 4.8, STAGE.z], fov: 56, push: 0.06 },
-  { at: T_OWN - 0.05, pos: [-2.5, 3.4, 3], look: [0, 12, -12], fov: 62, pos2: [2.5, 3.8, 2.6] },
+  { at: T_DIDNT - 0.05, pos: [0.4, 7.5, -8.8], look: [0, 4.6, STAGE.z], fov: 54, push: 0.06 },
+  { at: T_OWN - 0.05, pos: [-3, 3.4, 9], look: [0, 10, -10], fov: 70, pos2: [3, 4, 8.5] },
   // The giant froze…
   { at: FREEZE, pos: [0, 17, 10], look: [0, FACE_Y - 3.5, -7], fov: 46, push: 0.22 },
+  // …wide: the frozen giant over the tiny hero, until the drop
+  { at: FREEZE + 1.15, pos: [5, 5, 27], look: [0, 12, -8], fov: 50, push: 0.05 },
   // then it started copying me.
-  { at: DROP - 0.04, pos: [0, 10, 15], look: [0, 13, -10], fov: 64, pos2: [0, 9, 11] },
+  { at: DROP - 0.04, pos: [0, 7, 30], look: [0, 12, -9], fov: 52, pos2: [0, 7.5, 24] },
   // Now it eats anyone who can't do my dance.
-  { at: T_NOW - 0.06, pos: [-14, 16, 14], look: [0, 6, -6], fov: 60, pos2: [-8, 18, 16] },
+  { at: T_NOW - 0.06, pos: [-17, 11, 23], look: [0, 11.5, -8], fov: 56, pos2: [-11, 13, 25] },
   // Sorry, town.
-  { at: T_SORRY - 0.08, pos: [0, 5.6, -10.5], look: [0, 5.2, STAGE.z], fov: 46, push: 0.05 },
+  { at: T_SORRY - 0.08, pos: [0, 7.2, -8.8], look: [0, 4.9, STAGE.z], fov: 46, push: 0.05 },
   // dance out
   { at: T_LAST + 0.1, pos: [15, 7, 26], look: [0, 9, -8], fov: 52, pos2: [10, 19, 32] },
 ];
@@ -814,38 +817,53 @@ export interface DebugCam {
   fov: number;
 }
 
+/** Where the camera is at story time `t` (`raw` = clock time, for the break). */
+export function camState(t: number, raw: number): { pos: V3; look: V3; fov: number } {
+  let i = 0;
+  while (i + 1 < SHOTS.length && t >= SHOTS[i + 1].at) i++;
+  const s = SHOTS[i];
+  const end = SHOTS[i + 1]?.at ?? s.at + 4;
+  const p = ezio(t, s.at, end);
+  const pos = s.pos2 ? s.pos.map((v, k) => lerp(v, s.pos2![k], p)) : [...s.pos];
+  const look = s.look2 ? s.look.map((v, k) => lerp(v, s.look2![k], p)) : [...s.look];
+  const push = 1 - (s.push ?? 0.05) * ez(t, s.at, end + 0.6, INOUT);
+  // during the break the camera drifts slowly in, the scene stays frozen
+  const brk = raw >= T_BREAK && raw < BREAK_END ? 0.06 * ez(raw, T_BREAK, BREAK_END, INOUT) : 0;
+  const [sx, sy] = raw >= T_BREAK && raw < BREAK_END ? [0, 0] : shake(t);
+  const dx = Math.sin(t * 0.5) * 0.03 + sx;
+  const dy = Math.cos(t * 0.6) * 0.02 + sy;
+  const k = push - brk;
+  const punch = PUNCH.reduce((a, q) => a + (t >= q - 0.02 ? ez(t, q - 0.02, q + 0.07) * (1 - ez(t, q + 0.1, q + 0.6)) : 0), 0);
+  const bp = beatAt(t);
+  const beatPunch = t >= DROP ? 0.022 * Math.exp(-(bp - Math.floor(bp)) * 7) : 0;
+  return {
+    pos: [look[0] + (pos[0] - look[0]) * k + dx, look[1] + (pos[1] - look[1]) * k + dy, look[2] + (pos[2] - look[2]) * k],
+    look: [look[0] + dx * 0.3, look[1] + dy * 0.3, look[2]],
+    fov: s.fov * (1 - 0.08 * Math.min(1, punch) - beatPunch),
+  };
+}
+
+/** Crowd members standing right in front of the lens (they would fill the frame). */
+export function blocksLens(f: Folk, c: { pos: V3; look: V3 }) {
+  if (c.pos[1] > 8.5) return false;
+  const vx = c.look[0] - c.pos[0];
+  const vz = c.look[2] - c.pos[2];
+  const len = Math.hypot(vx, vz) || 1;
+  const ux = f.x - c.pos[0];
+  const uz = f.z - c.pos[2];
+  const along = (ux * vx + uz * vz) / len;
+  const side = Math.abs(ux * vz - uz * vx) / len;
+  return Math.hypot(ux, uz) < 2.4 || (along > -0.8 && along < 7 && side < 1.7 + along * 0.45);
+}
+
 function Camera({ t, raw, debug }: { t: number; raw: number; debug?: DebugCam }) {
   const { camera } = useThree();
   useLayoutEffect(() => {
-    if (debug) {
-      camera.position.set(...debug.pos);
-      camera.lookAt(...debug.look);
-      (camera as THREE.PerspectiveCamera).fov = debug.fov;
-      (camera as THREE.PerspectiveCamera).updateProjectionMatrix();
-      return;
-    }
-    let i = 0;
-    while (i + 1 < SHOTS.length && t >= SHOTS[i + 1].at) i++;
-    const s = SHOTS[i];
-    const end = SHOTS[i + 1]?.at ?? s.at + 4;
-    const p = ezio(t, s.at, end);
-    const pos = s.pos2 ? s.pos.map((v, k) => lerp(v, s.pos2![k], p)) : [...s.pos];
-    const look = s.look2 ? s.look.map((v, k) => lerp(v, s.look2![k], p)) : [...s.look];
-    const push = 1 - (s.push ?? 0.05) * ez(t, s.at, end + 0.6, INOUT);
-    // during the break the camera drifts slowly in, the scene stays frozen
-    const brk = raw >= T_BREAK && raw < BREAK_END ? 0.06 * ez(raw, T_BREAK, BREAK_END, INOUT) : 0;
-    const [sx, sy] = raw >= T_BREAK && raw < BREAK_END ? [0, 0] : shake(t);
-    const dx = Math.sin(t * 0.5) * 0.03 + sx;
-    const dy = Math.cos(t * 0.6) * 0.02 + sy;
-    const k = push - brk;
-    camera.position.set(look[0] + (pos[0] - look[0]) * k + dx, look[1] + (pos[1] - look[1]) * k + dy, look[2] + (pos[2] - look[2]) * k);
-    camera.lookAt(look[0] + dx * 0.3, look[1] + dy * 0.3, look[2]);
-    const cam = camera as THREE.PerspectiveCamera;
-    const punch = PUNCH.reduce((a, q) => a + (t >= q - 0.02 ? ez(t, q - 0.02, q + 0.07) * (1 - ez(t, q + 0.1, q + 0.6)) : 0), 0);
-    const bp = beatAt(t);
-    const beatPunch = t >= DROP ? 0.022 * Math.exp(-(bp - Math.floor(bp)) * 7) : 0;
-    cam.fov = s.fov * (1 - 0.08 * Math.min(1, punch) - beatPunch);
-    cam.updateProjectionMatrix();
+    const c = debug ?? camState(t, raw);
+    camera.position.set(...c.pos);
+    camera.lookAt(...c.look);
+    (camera as THREE.PerspectiveCamera).fov = c.fov;
+    (camera as THREE.PerspectiveCamera).updateProjectionMatrix();
   }, [camera, t, raw, debug]);
   return null;
 }
@@ -967,7 +985,7 @@ export function Scene({ t, raw, debug, beam }: { t: number; raw: number; debug?:
         <GiantFigure rig={giant} gm={gm} palmRef={palmRef} />
       </group>
       {FOLK.map((f, i) => (
-        <group key={i} position={[f.x, 0, f.z]} rotation={[0, folkYaw(t, f) + (rand(f.seed + 7) - 0.5) * 0.15, 0]}>
+        !blocksLens(f, debug ?? camState(t, raw)) && <group key={i} position={[f.x, 0, f.z]} rotation={[0, folkYaw(t, f) + (rand(f.seed + 7) - 0.5) * 0.15, 0]}>
           <NpcFigure rig={folkRig(t, f)} mats={npcMats[f.look]} faceMat={scared ? scaredFace : npcFace} hair={f.hair} />
         </group>
       ))}
