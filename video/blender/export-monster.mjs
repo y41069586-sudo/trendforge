@@ -52,6 +52,6 @@ for (let f = 0; f < frames; f++) {
 }
 await new Promise((r) => stream.end(r));
 const fin = await page.evaluate(() => window.finish());
-writeFileSync(join(out, "assets.json"), JSON.stringify({ frames, fps: 60, profile: STAGE, ...fin }));
+writeFileSync(join(out, "assets.json"), JSON.stringify({ frames, fps: Number(process.env.FPS || 60), profile: STAGE, ...fin }));
 console.log("done", frames, "frames,", fin.images.length, "images");
 await browser.close();

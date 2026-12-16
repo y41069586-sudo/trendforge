@@ -152,6 +152,19 @@ def material(mid, img, icol):
             links.new(tr.outputs[0], out.inputs["Surface"])
             m.surface_render_method = "BLENDED"
             m.use_transparency_overlap = False
+        elif d["side"] == 1:
+            # inverted-hull outline (three.js BackSide): only back faces draw, flat ink
+            geo = nodes.new("ShaderNodeNewGeometry")
+            tr = nodes.new("ShaderNodeBsdfTransparent")
+            ink = nodes.new("ShaderNodeEmission")
+            ink.inputs["Color"].default_value = (*base, 1)
+            ink.inputs["Strength"].default_value = 1.0
+            mx = nodes.new("ShaderNodeMixShader")
+            links.new(geo.outputs["Backfacing"], mx.inputs[0])
+            links.new(tr.outputs[0], mx.inputs[1])
+            links.new(ink.outputs[0], mx.inputs[2])
+            links.new(mx.outputs[0], out.inputs["Surface"])
+            m.use_backface_culling = False
         else:
             links.new(em.outputs[0], out.inputs["Surface"])
     elif d["transparent"] and d["opacity"] < 1:
@@ -433,6 +446,16 @@ fc.keyframe_points.add(len(fr))
 fc.keyframe_points.foreach_set("co", np.stack([fr, lens.astype(np.float32)], 1).ravel())
 fc.keyframe_points.foreach_set("interpolation", np.zeros(len(fr), dtype=np.int32))
 fc.update()
+# depth of field, when the stage exports focus distance and f-stop
+if ct.shape[1] >= 10 and np.any(ct[:, 8] > 0):
+    cam_data.dof.use_dof = True
+    for path, col in [("dof.focus_distance", 8), ("dof.aperture_fstop", 9)]:
+        vals = np.where(ct[:, col] > 0, ct[:, col], 1000.0 if col == 8 else 16.0).astype(np.float32)
+        fc = dact.fcurve_ensure_for_datablock(cam_data, path)
+        fc.keyframe_points.add(len(fr))
+        fc.keyframe_points.foreach_set("co", np.stack([fr, vals], 1).ravel())
+        fc.keyframe_points.foreach_set("interpolation", np.zeros(len(fr), dtype=np.int32))
+        fc.update()
 
 # ------------------------------------------------- city backdrop + clouds
 # Blender-only set dressing (three.js coordinates under the root): tall

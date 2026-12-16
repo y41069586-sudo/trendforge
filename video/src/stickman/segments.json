@@ -1,0 +1,118 @@
+{
+ "end": 44.6,
+ "tempo": 1.1,
+ "segments": [
+  {
+   "id": "s_lava",
+   "v": "stick",
+   "from": 0.04,
+   "to": 1.7,
+   "at": 0.06
+  },
+  {
+   "id": "b_because",
+   "v": "brick",
+   "from": 0.04,
+   "to": 1.82,
+   "at": 1.58
+  },
+  {
+   "id": "b_stop",
+   "v": "brick",
+   "from": 2.02,
+   "to": 5.24,
+   "at": 3.95
+  },
+  {
+   "id": "s_bro",
+   "v": "stick",
+   "from": 2.14,
+   "to": 6.52,
+   "at": 7.0
+  },
+  {
+   "id": "b_four",
+   "v": "brick",
+   "from": 5.46,
+   "to": 7.96,
+   "at": 10.95
+  },
+  {
+   "id": "b_step1",
+   "v": "brick",
+   "from": 8.12,
+   "to": 10.66,
+   "at": 13.4
+  },
+  {
+   "id": "s_prompt",
+   "v": "stick",
+   "from": 7.36,
+   "to": 11.72,
+   "at": 15.85
+  },
+  {
+   "id": "b_trend",
+   "v": "brick",
+   "from": 10.72,
+   "to": 13.38,
+   "at": 19.9
+  },
+  {
+   "id": "s_wait",
+   "v": "stick",
+   "from": 11.97,
+   "to": 14.28,
+   "at": 22.5
+  },
+  {
+   "id": "b_nope",
+   "v": "brick",
+   "from": 13.4,
+   "to": 17.88,
+   "at": 24.65
+  },
+  {
+   "id": "b_step3",
+   "v": "brick",
+   "from": 17.96,
+   "to": 19.96,
+   "at": 28.85
+  },
+  {
+   "id": "s_noway",
+   "v": "stick",
+   "from": 14.52,
+   "to": 16.76,
+   "at": 31.45
+  },
+  {
+   "id": "b_yep",
+   "v": "brick",
+   "from": 20.0,
+   "to": 22.66,
+   "at": 33.55
+  },
+  {
+   "id": "s_ohno",
+   "v": "stick",
+   "from": 17.0,
+   "to": 17.95,
+   "at": 36.2
+  },
+  {
+   "id": "b_cta",
+   "v": "brick",
+   "from": 22.68,
+   "to": 26.67,
+   "at": 37.2
+  },
+  {
+   "id": "s_part2",
+   "v": "stick",
+   "from": 18.27,
+   "to": 21.76,
+   "at": 40.95
+  }
+ ]
+}
