@@ -197,7 +197,7 @@ window.collect = (frame: number) => {
   const cq = new THREE.Quaternion();
   c.getWorldPosition(cp);
   c.getWorldQuaternion(cq);
-  return { frame, created, changed, gone, cam: [cp.x, cp.y, cp.z, cq.x, cq.y, cq.z, cq.w, c.fov, c.userData.focus ?? 0, c.userData.fstop ?? 0] };
+  return { frame, created, changed, gone, cam: [cp.x, cp.y, cp.z, cq.x, cq.y, cq.z, cq.w, c.fov, c.userData.focus ?? 0, c.userData.fstop ?? 0, c.userData.exposure ?? 99] };
 };
 const goneSet = new Set<string>();
 

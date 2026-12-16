@@ -159,8 +159,14 @@ def material(mid, img, icol):
             ink = nodes.new("ShaderNodeEmission")
             ink.inputs["Color"].default_value = (*base, 1)
             ink.inputs["Strength"].default_value = 1.0
+            # camera rays only: otherwise the hull shadows everything inside it
+            lp = nodes.new("ShaderNodeLightPath")
+            mul = nodes.new("ShaderNodeMath")
+            mul.operation = "MULTIPLY"
+            links.new(geo.outputs["Backfacing"], mul.inputs[0])
+            links.new(lp.outputs["Is Camera Ray"], mul.inputs[1])
             mx = nodes.new("ShaderNodeMixShader")
-            links.new(geo.outputs["Backfacing"], mx.inputs[0])
+            links.new(mul.outputs[0], mx.inputs[0])
             links.new(tr.outputs[0], mx.inputs[1])
             links.new(ink.outputs[0], mx.inputs[2])
             links.new(mx.outputs[0], out.inputs["Surface"])
@@ -446,6 +452,8 @@ fc.keyframe_points.add(len(fr))
 fc.keyframe_points.foreach_set("co", np.stack([fr, lens.astype(np.float32)], 1).ravel())
 fc.keyframe_points.foreach_set("interpolation", np.zeros(len(fr), dtype=np.int32))
 fc.update()
+# per-shot exposure, when the stage exports one (99 = keep the profile's)
+EXPOSURE_TRACK = ct[:, 10] if ct.shape[1] >= 11 and np.any(ct[:, 10] < 50) else None
 # depth of field, when the stage exports focus distance and f-stop
 if ct.shape[1] >= 10 and np.any(ct[:, 8] > 0):
     cam_data.dof.use_dof = True
@@ -606,5 +614,16 @@ else:
 sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGB"
 
+if EXPOSURE_TRACK is not None:
+    base_exp = sc.view_settings.exposure
+    vals = np.where(EXPOSURE_TRACK < 50, EXPOSURE_TRACK, base_exp).astype(np.float32)
+    sc.animation_data_create()
+    sact = sc.animation_data.action or bpy.data.actions.new("scene")
+    sc.animation_data.action = sact
+    fc = sact.fcurve_ensure_for_datablock(sc, "view_settings.exposure")
+    fc.keyframe_points.add(len(fr))
+    fc.keyframe_points.foreach_set("co", np.stack([fr, vals], 1).ravel())
+    fc.keyframe_points.foreach_set("interpolation", np.zeros(len(fr), dtype=np.int32))
+    fc.update()
 bpy.ops.wm.save_as_mainfile(filepath=SAVE)
 print("saved", SAVE)

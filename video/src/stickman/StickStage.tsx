@@ -113,8 +113,8 @@ const PATH: Plat[] = Array.from({ length: 18 }, (_, i) => {
 const OUTW: V3 = [Math.sin(START_A), 0, Math.cos(START_A)];
 const TANG: V3 = [Math.cos(START_A), 0, -Math.sin(START_A)];
 const at = (o: number, tg: number, y = START.y): V3 => [START.x + OUTW[0] * o + TANG[0] * tg, y, START.z + OUTW[2] * o + TANG[2] * tg];
-const STICK_W = at(1.6, 1.25);
-const BRICK_W = at(1.6, -1.35);
+const STICK_W = at(1.6, 1.0);
+const BRICK_W = at(1.6, -1.1);
 const scl = (v: V3, k: number): V3 => [v[0] * k, v[1] * k, v[2] * k];
 const TOWER = { r: 6, top: 26.5 };
 const wx = (p: V3): V3 => [p[0] + WORLD.x, p[1], p[2]];
@@ -323,11 +323,11 @@ export function camState(t: number): Cam {
     if (t < line("b_because").start - 0.04) {
       // low side tracking shot, close, the lava right below them
       const out = Math.atan2(mid[0], mid[2]);
-      const pos: V3 = [mid[0] + Math.sin(out + 0.5) * 7, mid[1] + 3.2, mid[2] + Math.cos(out + 0.5) * 7];
+      const pos: V3 = [mid[0] + Math.sin(out + 0.6) * 7.5, mid[1] + 4.6, mid[2] + Math.cos(out + 0.6) * 7.5];
       return { pos: add(wx(pos), hand), look: wx([mid[0], mid[1] + 1.0, mid[2]]), fov: snap(t, 0.02, 58, 46), focus: 7.6, fstop: 2.8 };
     }
     // close on Brick, hand-held
-    const pos = add(add(b, scl(perp, -4.2)), add(scl(dir, 1.6), [0, 1.5, 0]));
+    const pos = add(add(b, scl(perp, 3.4)), add(scl(dir, 3.0), [0, 1.5, 0]));
     return { pos: add(wx(pos), hand), look: wx([b[0], b[1] + 0.9, b[2]]), fov: 42, focus: 4.5, fstop: 2.2 };
   }
   if (t < T_ROOM) {
@@ -339,27 +339,27 @@ export function camState(t: number): Cam {
     const c: Cam = { pos: [-1.3, 4.6, -6.6], look: [-1.3, 4.3, 3.0], fov: 52 };
     return { ...c, pos: add(add(c.pos, shakeAt(t, T_CRASH, 0.22)), shakeAt(t, T_LAND, 0.16)) };
   }
-  if (t < T_HAND - 0.08) return seq(t, T_LAND + 0.3, T_HAND, { pos: [-3.6, 4.75, -5.3], look: [-0.95, 3.85, 1.0], fov: 48 }, { pos: [-3.3, 4.7, -4.8], look: [-0.95, 3.85, 1.0], fov: 46 });
+  if (t < T_HAND - 0.08) return seq(t, T_LAND + 0.3, T_HAND, { pos: [-2.3, 5.0, -6.7], look: [-0.8, 3.8, 1.0], fov: 52 }, { pos: [-2.2, 4.95, -6.3], look: [-0.8, 3.8, 1.0], fov: 50 });
   if (t < line("s_bro").start - 0.08) {
     // punch in on Stick at "HAND?"
-    const c: Cam = { pos: [0.35, 4.6, -3.6], look: LOOK_LOW, fov: snap(t, T_HAND - 0.08, 50, 38) };
+    const c: Cam = { pos: [3.4, 4.7, -3.6], look: LOOK_LOW, fov: snap(t, T_HAND - 0.08, 48, 39) };
     return { ...c, pos: add(c.pos, shakeAt(t, T_HAND - 0.06, 0.08)) };
   }
-  if (t < T_FOUR_P - 0.08) return seq(t, line("s_bro").start - 0.08, T_FOUR_P, { pos: [0.95, 4.55, -3.5], look: LOOK_LOW, fov: 40 }, { pos: [0.85, 4.5, -3.3], look: LOOK_LOW, fov: 38 });
+  if (t < T_FOUR_P - 0.08) return seq(t, line("s_bro").start - 0.08, T_FOUR_P, { pos: [3.0, 4.6, -3.9], look: LOOK_LOW, fov: 41 }, { pos: [2.8, 4.55, -3.6], look: LOOK_LOW, fov: 40 });
   if (t < T_FOUR - 0.06) {
     // slow sad zoom on "four players"
-    return seq(t, T_FOUR_P - 0.08, T_FOUR - 0.06, { pos: [0.6, 4.45, -3.2], look: LOOK_STICK, fov: 38 }, { pos: [0.45, 4.4, -2.9], look: LOOK_STICK, fov: 29 }, (x) => x);
+    return seq(t, T_FOUR_P - 0.08, T_FOUR - 0.06, { pos: [2.6, 4.5, -3.4], look: LOOK_STICK, fov: 40 }, { pos: [2.2, 4.45, -2.9], look: LOOK_STICK, fov: 31 }, (x) => x);
   }
   if (t < T_GIVE - 0.08) {
     // whip to Brick: "FOUR?!"
     const c: Cam = { pos: [-1.0, 4.1, -4.4], look: BRICK_FACE, fov: snap(t, T_FOUR - 0.06, 48, 38) };
     return { ...c, pos: add(c.pos, shakeAt(t, T_FOUR - 0.04, 0.12)) };
   }
-  if (t < T_DIVE) return seq(t, T_GIVE - 0.08, T_DIVE, { pos: [-3.5, 4.2, -5.4], look: [-0.95, 3.8, 1.0], fov: 46 }, { pos: [-3.2, 4.15, -4.9], look: [-0.95, 3.8, 1.0], fov: 44 });
+  if (t < T_DIVE) return seq(t, T_GIVE - 0.08, T_DIVE, { pos: [-2.3, 4.6, -6.6], look: [-0.8, 3.75, 1.0], fov: 52 }, { pos: [-2.2, 4.55, -6.1], look: [-0.8, 3.75, 1.0], fov: 50 });
   if (t < T_LOUNGE || (t >= T_STEP3 && t < T_WORLD)) {
     if (t >= T_STEP3) {
       // front, from behind the laptop: finger hovers over Build
-      return seq(t, T_STEP3, T_UI2, { pos: [0.9, 4.7, -3.9], look: [0.05, 3.5, 1.3], fov: 44 }, { pos: [0.7, 4.55, -3.3], look: [0.05, 3.45, 1.3], fov: 40 });
+      return seq(t, T_STEP3, T_UI2, { pos: [3.2, 4.8, -3.6], look: [0.05, 3.35, 1.2], fov: 46 }, { pos: [2.7, 4.6, -3.0], look: [0.05, 3.3, 1.2], fov: 42 });
     }
     // dive: around his right side, over the keyboard into the screen
     const k = ez(t, T_DIVE, T_UI + 0.1, INOUT);
@@ -382,7 +382,7 @@ export function camState(t: number): Cam {
       return { pos: [L + 0.1, 2.5, 6.2], look, fov: snap(t, T_NOPE - 0.05, 44, 36) };
     }
     // zoom out: both on the couch, the trend wall behind them
-    return seq(t, T_MECH - 0.1, T_STEP3, { pos: [L + 0.3, 3.0, 7.0], look: [L, 3.6, 0], fov: 40 }, { pos: [L + 0.4, 3.8, 11.5], look: [L, 4.4, 0], fov: 50 });
+    return seq(t, T_MECH - 0.1, T_STEP3, { pos: [L + 0.1, 3.6, 10.5], look: [L, 3.0, 0], fov: 50 }, { pos: [L + 0.2, 4.1, 13], look: [L, 3.5, 0], fov: 52 });
   }
   /* ---- world (camera on the outward side, the tower behind them) */
   const faceW = add(STICK_W, [0, FACE_Y * S_WORLD - 0.1, 0]);
@@ -396,9 +396,9 @@ export function camState(t: number): Cam {
   }
   if (tau < T_OHNO - 0.05) {
     const mid = add(mix3(STICK_W, BRICK_W, 0.5), [0, 1.55, 0]);
-    const c = seq(tau, T_YEP, T_OHNO, { pos: add(mid, add(scl(OUTW, 7.2), [0, 0.8, 0])), look: mid, fov: 40 }, { pos: add(mid, add(scl(OUTW, 6.2), add(scl(TANG, 0.4), [0, 0.6, 0]))), look: mid, fov: 38 });
+    const c = seq(tau, T_YEP, T_OHNO, { pos: add(mid, add(scl(OUTW, 9.4), [0, 1.0, 0])), look: mid, fov: 42 }, { pos: add(mid, add(scl(OUTW, 8.4), add(scl(TANG, 0.4), [0, 0.8, 0]))), look: mid, fov: 40 });
     const rumble = tau > T_RUMBLE ? 0.06 : 0;
-    return { pos: wx(add(c.pos, [Math.sin(tau * 50) * rumble, Math.cos(tau * 47) * rumble, 0])), look: wx(c.look), fov: c.fov, focus: 6.6, fstop: 2.8 };
+    return { pos: wx(add(c.pos, [Math.sin(tau * 50) * rumble, Math.cos(tau * 47) * rumble, 0])), look: wx(c.look), fov: c.fov, focus: 8.8, fstop: 2.8 };
   }
   if (tau < T_RUN) {
     // "...oh no": close on Stick, rising up, tilting down to the lava
@@ -419,7 +419,7 @@ export function camState(t: number): Cam {
   // top of the tower: safe, talking to the camera, slow orbit; lava below
   const k = ez(tau, T_TOP, T_TOP + 0.8);
   const a = 0.1 - (tau - T_TOP) * 0.05;
-  const look = wx([-0.1, TOWER.top + 1.6, 2.1]);
+  const look = wx([-0.1, TOWER.top + 2.7, 2.1]);
   const pos = wx([Math.sin(a) * 8, TOWER.top + 2.7, 2.1 + Math.cos(a) * 8]);
   const shot: Cam = { pos, look, fov: 40, focus: 8, fstop: 2.8 };
   if (k < 1) {
@@ -438,8 +438,13 @@ function Camera({ t }: { t: number }) {
     (camera as THREE.PerspectiveCamera).fov = c.fov;
     (camera as THREE.PerspectiveCamera).updateProjectionMatrix();
     const dist = Math.hypot(c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]);
-    camera.userData.focus = c.focus ?? dist;
-    camera.userData.fstop = c.fstop ?? (t >= T_LOUNGE && t < T_STEP3 ? 2.4 : 2.8);
+    // the set is giant scale (Stick is ~5 units tall): focus on the front of the
+    // face and stop down, so only the background goes soft, as in the reference
+    const world = t < T_FREEZE || t >= T_WORLD;
+    const lounge = t >= T_LOUNGE && t < T_STEP3;
+    camera.userData.focus = Math.max(0.5, (c.focus ?? dist) - (world ? 0.5 : 0.85));
+    camera.userData.fstop = (c.fstop ?? (lounge ? 2.4 : 2.8)) * 2.6;
+    camera.userData.exposure = world ? -1.95 : lounge ? -1.9 : -0.75;
   }, [camera, t]);
   return null;
 }
@@ -838,7 +843,6 @@ function Room({ t }: { t: number }) {
           </group>
         </group>
       </group>
-      <pointLight position={[0.15, DESK_Y + 1.0, 0.5]} intensity={3} distance={3} decay={2} color="#d8ffc0" />
       <pointLight position={[-3, 9, -4]} intensity={36} distance={30} decay={2} color="#fff1dc" />
       <pointLight position={[3, 7.5, 5]} intensity={20} distance={22} decay={2} color="#ffd6a8" />
       <pointLight position={[WINDOW.x, WINDOW.y, WINDOW.z - 1.2]} intensity={14} distance={12} decay={2} color="#cfe8ff" />
@@ -962,7 +966,7 @@ function useWorldMats() {
       leaf: m("#3fbf58", 0.7),
       leafDark: m("#2f9a48", 0.7),
       plats: ["#2f7bff", "#ffc928", "#e8473a", "#b45cff", "#36c25a", "#ff8a1f"].map((c) => m(c, 0.35)),
-      tower: m("#d3d6e0", 0.6),
+      tower: m("#b4b9c9", 0.6),
       towerStripe: m("#8a2cf0", 0.5),
       gold: m("#ffcc33", 0.25, { metalness: 0.6, emissive: new THREE.Color("#7a4a00"), emissiveIntensity: 0.4 }),
       lime: m("#a6ff4d", 0.4, { emissive: new THREE.Color("#6fe01a"), emissiveIntensity: 1.4 }),
@@ -1045,6 +1049,7 @@ function World({ t, cm }: { t: number; cm: ReturnType<typeof useCharMats> }) {
         <mesh geometry={UNIT} material={wm.flag} scale={[9, 0.5, 0.5]} castShadow />
       </group>
       {/* tower */}
+      <mesh geometry={UNIT} material={wm.grass} position={[0, TOWER.top - 0.12, 0]} scale={[TOWER.r * 2 - 8 * 0.5 + 0.1, 0.3, TOWER.r * 2 - 8 * 0.5 + 0.1]} receiveShadow />
       <mesh geometry={UNIT} material={wm.rockDark} position={[0, -2, 0]} scale={[16, 6, 16]} castShadow receiveShadow />
       {Array.from({ length: 9 }, (_, i) => (
         <mesh key={i} geometry={UNIT} material={i % 2 ? wm.towerStripe : wm.tower} position={[0, 1 + i * 3, 0]} scale={[TOWER.r * 2 - i * 0.5, 3, TOWER.r * 2 - i * 0.5]} castShadow receiveShadow />
@@ -1059,7 +1064,7 @@ function World({ t, cm }: { t: number; cm: ReturnType<typeof useCharMats> }) {
           <mesh geometry={UNIT} material={wm.lime} position={[2.3, 4.3, 0]} scale={[1.8, 1, 0.1]} />
         </group>
       ))}
-      <Island x={34} y={2} z={-20} w={14} d={12} wm={wm} trees={[[-3, -2, 1], [3, 2, 0.9], [2, -3, 0.8]]} />
+      <Island x={38} y={2} z={8} w={14} d={12} wm={wm} trees={[[-3, -2, 1], [3, 2, 0.9], [2, -3, 0.8]]} />
       <Island x={-38} y={1} z={-30} w={18} d={14} wm={wm} trees={[[-4, -3, 1.1], [4, 2, 1], [0, 4, 0.8], [5, -4, 0.9]]} />
       <Island x={40} y={1.5} z={30} w={12} d={12} wm={wm} trees={[[-2, -2, 1], [3, 3, 0.9]]} />
       <Island x={-6} y={2.5} z={-46} w={20} d={12} wm={wm} trees={[[-6, -2, 1.1], [-1, 3, 1], [5, -3, 0.9], [7, 3, 1]]} />

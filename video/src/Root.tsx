@@ -10,6 +10,7 @@ import { HowTo3D } from "./howto/HowToStage";
 import { HowTo } from "./howto/HowTo";
 import { DURATION as HOWTO_DURATION, FPS as HOWTO_FPS } from "./howto/timing";
 import { SHEET, Stick3D, StickSheet } from "./stickman/StickStage";
+import { STICKMAN_DURATION, STICKMAN_FPS, Stickman } from "./stickman/Stickman";
 import { DURATION as STICK_DURATION, FPS as STICK_FPS } from "./stickman/timing";
 import { T_DIDNT } from "./monster/timing";
 import { Launch } from "./Launch";
@@ -53,6 +54,8 @@ export function RemotionRoot() {
       <Composition id="DanceTower" component={DanceTower} durationInFrames={DANCE_DURATION} fps={DANCE_FPS} width={1080} height={1920} />
       <Composition id="HowTo" component={HowTo} durationInFrames={HOWTO_DURATION} fps={HOWTO_FPS} width={1080} height={1920} />
       <Composition id="HowToBlender" component={HowTo} durationInFrames={HOWTO_DURATION} fps={HOWTO_FPS} width={1080} height={1920} defaultProps={{ plates: true }} />
+      <Composition id="Stickman" component={Stickman} durationInFrames={STICKMAN_DURATION} fps={STICKMAN_FPS} width={1080} height={1920} />
+      <Composition id="StickmanBlender" component={Stickman} durationInFrames={STICKMAN_DURATION} fps={STICKMAN_FPS} width={1080} height={1920} defaultProps={{ plates: true }} />
       <Composition id="StickSheet" component={StickSheet} durationInFrames={SHEET.length} fps={STICK_FPS} width={1080} height={1920} />
       <Composition id="Stick3D" component={Stick3D} durationInFrames={STICK_DURATION} fps={STICK_FPS} width={1080} height={1920} />
       <Composition id="HowTo3D" component={HowTo3D} durationInFrames={HOWTO_DURATION} fps={HOWTO_FPS} width={1080} height={1920} />
