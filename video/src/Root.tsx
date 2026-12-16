@@ -6,6 +6,8 @@ import { THREE_DURATION, THREE_FPS, ThreeThings } from "./three/ThreeThings";
 import { DANCE_DURATION, DANCE_FPS, DanceTower } from "./dance/DanceTower";
 import { MONSTER_DURATION, MONSTER_FPS, MonsterAvatar, MonsterTown } from "./monster/MonsterTown";
 import { FREEZE } from "./monster/MonsterStage";
+import { HowTo3D } from "./howto/HowToStage";
+import { DURATION as HOWTO_DURATION, FPS as HOWTO_FPS } from "./howto/timing";
 import { T_DIDNT } from "./monster/timing";
 import { Launch } from "./Launch";
 import { defaultLaunchProps, launchSchema, type LaunchProps } from "./schema";
@@ -46,6 +48,7 @@ export function RemotionRoot() {
       <Composition id="ThreeThings" component={ThreeThings} durationInFrames={THREE_DURATION} fps={THREE_FPS} width={1080} height={1920} />
       {/* TikTok "In this town" story with the trend dance, ~36 s */}
       <Composition id="DanceTower" component={DanceTower} durationInFrames={DANCE_DURATION} fps={DANCE_FPS} width={1080} height={1920} />
+      <Composition id="HowTo3D" component={HowTo3D} durationInFrames={HOWTO_DURATION} fps={HOWTO_FPS} width={1080} height={1920} />
       <Composition id="MonsterTown" component={MonsterTown} durationInFrames={MONSTER_DURATION} fps={MONSTER_FPS} width={1080} height={1920} />
       {/* Blender render as background plate (video/README.md, "Blender") */}
       <Composition id="MonsterTownBlender" component={MonsterTown} durationInFrames={MONSTER_DURATION} fps={MONSTER_FPS} width={1080} height={1920} defaultProps={{ plate: "blender/monster-plate.mp4" }} />

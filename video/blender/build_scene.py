@@ -1,10 +1,10 @@
 """
-Builds the MonsterTown scene in Blender from blender/out (written by
-export-monster.mjs): every mesh, material and texture of the Three.js scene,
-its per-frame transforms and visibility, and the camera. Lighting, sky and
-render settings are Blender's own.
+Builds a scene in Blender from an export-monster.mjs folder (blender/out for
+MonsterTown, blender/out-howto for the how-to video): every mesh, material
+and texture of the Three.js scene, its per-frame transforms and visibility,
+point lights and the camera. Sun, sky and render settings are Blender's own.
 
-  blender -b --python blender/build_scene.py -- [--save out/monster.blend]
+  blender -b --python blender/build_scene.py -- [--out out-howto] [--save x.blend]
 """
 
 import base64
@@ -18,11 +18,12 @@ import numpy as np
 from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "out")
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-SAVE = argv[argv.index("--save") + 1] if "--save" in argv else os.path.join(OUT, "monster.blend")
-
+OUT = os.path.join(HERE, argv[argv.index("--out") + 1] if "--out" in argv else "out")
 assets = json.load(open(os.path.join(OUT, "assets.json")))
+PROFILE = assets.get("profile", "monster")
+SAVE = argv[argv.index("--save") + 1] if "--save" in argv else os.path.join(OUT, f"{PROFILE}.blend")
+
 FRAMES = assets["frames"]
 FPS = assets["fps"]
 
@@ -38,7 +39,7 @@ def dec(s, dt):
 
 # Own palette for Blender's daylight: the giant gets deeper, more saturated
 # purples so it reads against the sky (Three.js colours were tuned for dusk).
-REMAP = {
+REMAP_MONSTER = {
     "#2a2050": "#1e0630",  # body
     "#3b3168": "#2c0a40",  # skin
     "#120d22": "#0d0414",  # brow / dark
@@ -46,7 +47,8 @@ REMAP = {
     "#343850": "#b8322f",  # stage top: red carpet
     "#2a2d3c": "#3a2a24",  # stage side
 }
-FUR_TINT = (0.75, 0.25, 0.62)  # multiplies the fur's instance colours
+REMAP = REMAP_MONSTER if PROFILE == "monster" else {}
+FUR_TINT = (0.75, 0.25, 0.62) if PROFILE == "monster" else (1, 1, 1)  # multiplies the fur's instance colours
 
 
 def srgb(hexstr):
@@ -102,6 +104,13 @@ def material(mid, img, icol):
         tex = nodes.new("ShaderNodeTexImage")
         tex.image = images[img]
         tex.interpolation = "Linear"
+        rep = d.get("repeat", [1, 1])
+        if rep != [1, 1]:
+            uvn = nodes.new("ShaderNodeTexCoord")
+            mp = nodes.new("ShaderNodeMapping")
+            mp.inputs["Scale"].default_value = (rep[0], rep[1], 1)
+            links.new(uvn.outputs["UV"], mp.inputs["Vector"])
+            links.new(mp.outputs["Vector"], tex.inputs["Vector"])
         if color_socket is None and d["color"].lower() == "#ffffff":
             color_socket = tex.outputs["Color"]
         else:
@@ -120,12 +129,23 @@ def material(mid, img, icol):
         bsdf.inputs["Base Color"].default_value = (*base, 1)
     if d["emissiveIntensity"] > 0 and d["emissive"] != "#000000":
         bsdf.inputs["Emission Color"].default_value = (*srgb(d["emissive"]), 1)
-        bsdf.inputs["Emission Strength"].default_value = d["emissiveIntensity"]
+        bsdf.inputs["Emission Strength"].default_value = d["emissiveIntensity"] * (1 if PROFILE == "monster" else 1.3)
+        if d.get("emissiveMap") and img >= 0:
+            em_mul = nodes.new("ShaderNodeMix")
+            em_mul.data_type = "RGBA"
+            em_mul.blend_type = "MULTIPLY"
+            em_mul.inputs["Factor"].default_value = 1
+            em_mul.inputs[6].default_value = (*srgb(d["emissive"]), 1)
+            links.new(tex.outputs["Color"], em_mul.inputs[7])
+            links.new(em_mul.outputs[2], bsdf.inputs["Emission Color"])
+            bsdf.inputs["Specular IOR Level"].default_value = 0.0  # lava: no sky sheen at grazing angles
     if d["type"] == "MeshBasicMaterial":
         # unlit: plain emission (the stage beam is additive and faint)
         em = nodes.new("ShaderNodeEmission")
         em.inputs["Color"].default_value = (*base, 1)
-        em.inputs["Strength"].default_value = 1.0
+        em.inputs["Strength"].default_value = 1.0 if PROFILE == "monster" else 1.6
+        if color_socket is not None:
+            links.new(color_socket, em.inputs["Color"])  # e.g. the laptop screen
         if d["additive"]:
             # the stage light cone reads as a grey wedge under EEVEE: drop it
             tr = nodes.new("ShaderNodeBsdfTransparent")
@@ -213,6 +233,8 @@ def build_mesh(gid, inst=None, inst_col=None, count=0):
     return me
 
 
+POINT_GAIN = float(os.environ.get("POINT_GAIN", "60"))
+
 # ---------------------------------------------------------------- read frames
 
 nodes = {}  # uuid -> info
@@ -256,7 +278,14 @@ for uid in order:
     built = {}
     for vi, (mid, img) in enumerate(vars_):
         data = None
-        if c["kind"] in ("mesh", "instanced"):
+        if c["kind"] == "point":
+            L = c["light"]
+            data = bpy.data.lights.new(f"pt{len(objs)}", "POINT")
+            data.color = srgb(L["color"])
+            # three.js candela -> Blender watts (as the glTF importer does), with a gain
+            data.energy = L["intensity"] * 4 * math.pi / 683 * POINT_GAIN
+            data.shadow_soft_size = 0.6
+        elif c["kind"] in ("mesh", "instanced"):
             if c["kind"] == "instanced":
                 inst = dec(c["instances"], np.float32).astype(np.float64)
                 icol = dec(c.get("instanceColor"), np.float32)
@@ -267,7 +296,7 @@ for uid in order:
         o = bpy.data.objects.new(f"n{len(objs)}_{vi}", data)
         sc.collection.objects.link(o)
         o.rotation_mode = "QUATERNION"
-        if data is not None:
+        if data is not None and c["kind"] != "point":
             has_icol = c["kind"] == "instanced" and c.get("instanceColor")
             mids = c["mats"]
             if mid is not None:
@@ -413,6 +442,7 @@ import bmesh
 import random
 
 random.seed(7)
+CITY = PROFILE == "monster"
 
 
 def flat_mat(name, hexc, rough=0.8, emit=0.0):
@@ -465,14 +495,14 @@ def box_mesh(name, w, h, d):
     return me
 
 
-walls = ["#efe4cf", "#d98a5f", "#c9b79a", "#f4efe6", "#9fb4c8", "#e3c08d", "#7fa9a3", "#d6d0c4"]
+walls = [] if not CITY else ["#efe4cf", "#d98a5f", "#c9b79a", "#f4efe6", "#9fb4c8", "#e3c08d", "#7fa9a3", "#d6d0c4"]
 bmats = [building_mat(w) for w in walls]
 roof = flat_mat("roof", "#5b5550")
 city = bpy.data.objects.new("city", None)
 sc.collection.objects.link(city)
 city.parent = root
 k = 0
-for ring, (r0, r1, hmin, hmax, n) in enumerate([(52, 68, 18, 40, 34), (74, 96, 30, 70, 40), (105, 135, 45, 95, 44)]):
+for ring, (r0, r1, hmin, hmax, n) in enumerate([] if not CITY else [(52, 68, 18, 40, 34), (74, 96, 30, 70, 40), (105, 135, 45, 95, 44)]):
     for i in range(n):
         a = (i + random.random() * 0.6) / n * 2 * math.pi
         r = random.uniform(r0, r1)
@@ -493,7 +523,7 @@ for ring, (r0, r1, hmin, hmax, n) in enumerate([(52, 68, 18, 40, 34), (74, 96, 3
         k += 1
 
 cloud_m = flat_mat("cloud", "#ffffff", 1.0, 0.35)
-for c in range(16):
+for c in range(16 if CITY else 0):
     a = random.uniform(0, 2 * math.pi)
     r = random.uniform(150, 230)
     cx, cz, cy = math.sin(a) * r, -5 + math.cos(a) * r, random.uniform(55, 110)
@@ -516,13 +546,13 @@ world.use_nodes = True
 wn = world.node_tree
 sky = wn.nodes.new("ShaderNodeTexSky")
 sky.sky_type = "MULTIPLE_SCATTERING"
-sky.sun_elevation = math.radians(32)
+sky.sun_elevation = math.radians(32 if CITY else 38)
 sky.sun_rotation = math.radians(200)
 wn.links.new(sky.outputs[0], wn.nodes["Background"].inputs[0])
 wn.nodes["Background"].inputs[1].default_value = 0.22
 
 sun_d = bpy.data.lights.new("sun", "SUN")
-sun_d.energy = 2.4
+sun_d.energy = 2.4 if CITY else 1.7
 sun_d.angle = math.radians(2.5)
 sun_d.color = (1.0, 0.96, 0.9)
 sun = bpy.data.objects.new("sun", sun_d)
@@ -541,9 +571,15 @@ sc.render.resolution_y = 1920
 sc.render.fps = FPS
 sc.frame_start = 1
 sc.frame_end = FRAMES
-sc.view_settings.view_transform = "AgX"
-sc.view_settings.look = "AgX - Punchy"
-sc.view_settings.exposure = -0.35
+if CITY:
+    sc.view_settings.view_transform = "AgX"
+    sc.view_settings.look = "AgX - Punchy"
+    sc.view_settings.exposure = -0.35
+else:
+    # toy colours and lava stay saturated (AgX / PBR Neutral bleach them to pastel)
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.look = "None"
+    sc.view_settings.exposure = -0.75
 sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGB"
 

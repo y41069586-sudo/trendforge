@@ -1,7 +1,9 @@
 /**
- * Steps the MonsterTown scene frame by frame in headless Chromium and writes
- * blender/out/scene.json (meshes, materials, images, per-frame transforms and
- * camera) for blender/build_scene.py.  Run: node blender/export-monster.mjs
+ * Steps a scene frame by frame in headless Chromium and writes
+ * blender/<out>/frames.jsonl + assets.json (meshes, materials, images, lights,
+ * per-frame transforms and camera) for blender/build_scene.py.
+ *   node blender/export-monster.mjs              MonsterTown -> blender/out
+ *   STAGE=howto node blender/export-monster.mjs  how-to video -> blender/out-howto
  */
 import { build } from "esbuild";
 import { createRequire } from "node:module";
@@ -13,7 +15,8 @@ import { fileURLToPath } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const here = dirname(fileURLToPath(import.meta.url));
-const out = join(here, "out");
+const STAGE = process.env.STAGE || "monster";
+const out = join(here, STAGE === "monster" ? "out" : `out-${STAGE}`);
 mkdirSync(out, { recursive: true });
 const limit = process.argv[2] ? Number(process.argv[2]) : Infinity;
 
@@ -25,6 +28,7 @@ await build({
   jsx: "automatic",
   define: { "process.env.NODE_ENV": '"production"', ...(process.env.DANCE_BEAT ? { __DANCE_BEAT__: process.env.DANCE_BEAT } : {}) },
   loader: { ".ttf": "dataurl", ".woff2": "dataurl", ".png": "dataurl" },
+  alias: { "@stage": join(here, `stage-${STAGE}.tsx`) },
   logLevel: "error",
 });
 writeFileSync(join(out, "index.html"), '<!doctype html><html><body style="margin:0"><div id="root"></div><script src="entry.js"></script></body></html>');
@@ -48,6 +52,6 @@ for (let f = 0; f < frames; f++) {
 }
 await new Promise((r) => stream.end(r));
 const fin = await page.evaluate(() => window.finish());
-writeFileSync(join(out, "assets.json"), JSON.stringify({ frames, fps: 60, ...fin }));
+writeFileSync(join(out, "assets.json"), JSON.stringify({ frames, fps: 60, profile: STAGE, ...fin }));
 console.log("done", frames, "frames,", fin.images.length, "images");
 await browser.close();

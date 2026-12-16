@@ -1,12 +1,12 @@
 /**
- * Browser entry for the Blender export: mounts the MonsterTown scene with
- * react-three-fiber (no rendering) so scripts/export-monster.mjs can step it
- * frame by frame and read every object's transform, mesh and material.
+ * Browser entry for the Blender export: mounts a scene (MonsterTown or the
+ * how-to video, chosen by export-monster.mjs through the "@stage" alias) with
+ * react-three-fiber (no rendering) so the exporter can step it frame by frame
+ * and read every object's transform, mesh, material and light.
  */
 import { createRoot, extend, flushSync, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { Scene, sceneTime } from "../src/monster/MonsterStage";
-import { END, FPS } from "../src/monster/timing";
+import { FRAMES, FrameScene } from "@stage";
 
 declare global {
   interface Window {
@@ -41,13 +41,13 @@ const show = (f: number) =>
   flushSync(() =>
     root.render(
       <>
-        <Scene t={sceneTime(f / FPS)} raw={f / FPS} />
+        <FrameScene f={f} />
         <Grab />
       </>,
     ),
   );
 
-window.__frames = Math.round(END * FPS);
+window.__frames = FRAMES;
 window.setFrame = show;
 
 /* ------------------------------------------------------------- collector */
@@ -114,6 +114,8 @@ function matRecord(m: THREE.Material) {
     additive: m.blending === THREE.AdditiveBlending,
     side: m.side,
     flat: !!(s as THREE.MeshStandardMaterial).flatShading,
+    repeat: s.map ? [s.map.repeat.x, s.map.repeat.y] : [1, 1],
+    emissiveMap: !!(s as THREE.MeshStandardMaterial).emissiveMap,
   };
 }
 
@@ -138,12 +140,15 @@ window.collect = (frame: number) => {
   const present = new Set<string>();
   scene.traverse((o) => {
     if (o === scene) return;
-    if ((o as THREE.Light).isLight || (o as THREE.Points).isPoints) return;
+    if ((o as THREE.Points).isPoints) return;
+    const light = o as THREE.PointLight & THREE.DirectionalLight;
+    if (light.isLight && !light.isPointLight) return; // ambient/hemi/directional: Blender has its own sun and sky
     const mesh = o as THREE.Mesh;
     if (mesh.isMesh && (mesh.material as THREE.Material).type === "ShaderMaterial") return; // sky dome
     present.add(o.uuid);
     if (!seen.has(o.uuid)) {
-      const rec: Record<string, unknown> = { id: o.uuid, parent: o.parent && o.parent !== scene ? o.parent.uuid : null, kind: mesh.isMesh ? ((o as THREE.InstancedMesh).isInstancedMesh ? "instanced" : "mesh") : "group", cast: o.castShadow };
+      const rec: Record<string, unknown> = { id: o.uuid, parent: o.parent && o.parent !== scene ? o.parent.uuid : null, kind: light.isPointLight ? "point" : mesh.isMesh ? ((o as THREE.InstancedMesh).isInstancedMesh ? "instanced" : "mesh") : "group", cast: o.castShadow };
+      if (light.isPointLight) rec.light = { color: "#" + light.color.getHexString(), intensity: light.intensity, distance: light.distance };
       if (mesh.isMesh) {
         const g = mesh.geometry;
         if (!geos.has(g.uuid)) geos.set(g.uuid, geoRecord(g));

@@ -7,3 +7,4 @@ public/voiceover/*
 !public/voiceover/.gitkeep
 # third-party trend sounds (not ours to commit)
 public/music
+blender/out-*
