@@ -653,7 +653,7 @@ function heroState(t: number): { rig: Rig; pos: V3; yaw: number; grin: number; b
 
 /* -------------------------------------------------------------------- props */
 
-function TopHat({ m }: { m: { black: THREE.Material; red: THREE.Material } }) {
+export function TopHat({ m }: { m: { black: THREE.Material; red: THREE.Material } }) {
   return (
     <group>
       <mesh geometry={UNIT} material={m.black} position={[0, 1.42, 0]} scale={[1.75, 0.12, 1.75]} castShadow />
@@ -663,7 +663,7 @@ function TopHat({ m }: { m: { black: THREE.Material; red: THREE.Material } }) {
   );
 }
 
-function ChefHat({ m }: { m: { white: THREE.Material } }) {
+export function ChefHat({ m }: { m: { white: THREE.Material } }) {
   return (
     <group>
       <mesh geometry={UNIT} material={m.white} position={[0, 1.5, 0]} scale={[1.3, 0.38, 1.3]} castShadow />
@@ -673,7 +673,7 @@ function ChefHat({ m }: { m: { white: THREE.Material } }) {
   );
 }
 
-function useProps() {
+export function useProps() {
   return useMemo(() => {
     const std = (c: string, r = 0.7, e?: string, ei = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, emissive: e ? new THREE.Color(e) : undefined, emissiveIntensity: ei });
     const mayor: NpcMats = { shirt: std("#2b3566"), pants: std("#1c2140"), skin: std("#f1c79e", 0.5), hair: std("#d9d9d9"), shoe: std("#15161b") };

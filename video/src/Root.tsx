@@ -4,6 +4,7 @@ import { AD_DURATION, WaitlistAd } from "./ad/WaitlistAd";
 import { AD_FPS } from "./ad/kit";
 import { THREE_DURATION, THREE_FPS, ThreeThings } from "./three/ThreeThings";
 import { DANCE_DURATION, DANCE_FPS, DanceTower } from "./dance/DanceTower";
+import { TOWN2_DURATION, TOWN2_FPS, Town2Preview } from "./town2/Town2Preview";
 import { MONSTER_DURATION, MONSTER_FPS, MonsterAvatar, MonsterTown } from "./monster/MonsterTown";
 import { FREEZE } from "./monster/MonsterStage";
 import { HowTo3D } from "./howto/HowToStage";
@@ -59,6 +60,7 @@ export function RemotionRoot() {
       <Composition id="StickSheet" component={StickSheet} durationInFrames={SHEET.length} fps={STICK_FPS} width={1080} height={1920} />
       <Composition id="Stick3D" component={Stick3D} durationInFrames={STICK_DURATION} fps={STICK_FPS} width={1080} height={1920} />
       <Composition id="HowTo3D" component={HowTo3D} durationInFrames={HOWTO_DURATION} fps={HOWTO_FPS} width={1080} height={1920} />
+      <Composition id="Town2-3D" component={Town2Preview} durationInFrames={TOWN2_DURATION} fps={TOWN2_FPS} width={1080} height={1920} />
       <Composition id="MonsterTown" component={MonsterTown} durationInFrames={MONSTER_DURATION} fps={MONSTER_FPS} width={1080} height={1920} />
       {/* Blender render as background plate (video/README.md, "Blender") */}
       <Composition id="MonsterTownBlender" component={MonsterTown} durationInFrames={MONSTER_DURATION} fps={MONSTER_FPS} width={1080} height={1920} defaultProps={{ plate: "blender/monster-plate.mp4" }} />

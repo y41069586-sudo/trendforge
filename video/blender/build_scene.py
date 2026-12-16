@@ -428,7 +428,7 @@ cam_data = bpy.data.cameras.new("cam")
 cam_data.sensor_fit = "VERTICAL"
 cam_data.sensor_height = 36
 cam_data.clip_start = 0.1
-cam_data.clip_end = 1000
+cam_data.clip_end = 12000 if PROFILE == "town2" else 1000
 cam = bpy.data.objects.new("cam", cam_data)
 sc.collection.objects.link(cam)
 cam.parent = root
@@ -581,14 +581,30 @@ sky.sun_elevation = math.radians(32 if CITY else 38)
 sky.sun_rotation = math.radians(200)
 wn.links.new(sky.outputs[0], wn.nodes["Background"].inputs[0])
 wn.nodes["Background"].inputs[1].default_value = 0.22
+if PROFILE == "town2":
+    # bright saturated toy sky: a gradient on the view direction (Blender Z up), not a physical sky
+    tc = wn.nodes.new("ShaderNodeTexCoord")
+    sep = wn.nodes.new("ShaderNodeSeparateXYZ")
+    ramp = wn.nodes.new("ShaderNodeValToRGB")
+    wn.links.new(tc.outputs["Generated"], sep.inputs[0])
+    wn.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
+    els = ramp.color_ramp.elements
+    els[0].position = 0.0
+    els[0].color = (*srgb("#cfeaff"), 1)
+    els[1].position = 0.55
+    els[1].color = (*srgb("#1d63e0"), 1)
+    mid = els.new(0.12)
+    mid.color = (*srgb("#8cc7ff"), 1)
+    wn.links.new(ramp.outputs["Color"], wn.nodes["Background"].inputs[0])
+    wn.nodes["Background"].inputs[1].default_value = 1.0
 
 sun_d = bpy.data.lights.new("sun", "SUN")
-sun_d.energy = 2.4 if CITY else 1.7
+sun_d.energy = 2.4 if CITY else 4.2 if PROFILE == "town2" else 1.7
 sun_d.angle = math.radians(2.5)
 sun_d.color = (1.0, 0.96, 0.9)
 sun = bpy.data.objects.new("sun", sun_d)
 sc.collection.objects.link(sun)
-sun.rotation_euler = (math.radians(58), 0, math.radians(200))
+sun.rotation_euler = (math.radians(40), 0, math.radians(205)) if PROFILE == "town2" else (math.radians(58), 0, math.radians(200))
 
 sc.render.engine = "BLENDER_EEVEE"
 sc.eevee.taa_render_samples = 2
