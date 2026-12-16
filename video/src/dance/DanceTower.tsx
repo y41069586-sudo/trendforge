@@ -58,6 +58,8 @@ interface Chunk {
   from: number;
   to: number;
   marks?: Record<number, Mark>;
+  /** Caption centre in px when the default line would sit on the board. */
+  top?: number;
 }
 
 const CHUNKS: Chunk[] = [
@@ -82,7 +84,7 @@ const CHUNKS: Chunk[] = [
   { from: 55, to: 55, marks: { 55: "lime" } },
   { from: 56, to: 58 },
   { from: 59, to: 60 },
-  { from: 61, to: 61, marks: { 61: "lime" } },
+  { from: 61, to: 61, top: 1690 },
   { from: 62, to: 65 },
   { from: 66, to: 68, marks: { 68: "lime" } },
 ];
@@ -118,7 +120,7 @@ function Captions({ t }: { t: number }) {
         position: "absolute",
         left: 60,
         right: 60,
-        top: 1180,
+        top: chunk.top ?? 1180,
         transform: "translateY(-50%)",
         display: "flex",
         flexWrap: "wrap",
