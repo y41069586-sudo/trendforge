@@ -5,14 +5,14 @@
   "description": "Trendforge launch video (Remotion). Variants are driven by props.",
   "scripts": {
     "studio": "remotion studio",
-    "sfx": "node scripts/generate-sfx.mjs && node scripts/generate-ad-beat.mjs && node scripts/generate-three-beat.mjs",
+    "sfx": "node scripts/generate-sfx.mjs && node scripts/generate-ad-beat.mjs && node scripts/generate-three-beat.mjs && node scripts/generate-dance-beat.mjs",
     "render:16x9": "remotion render Launch-16x9 out/launch-16x9.mp4",
     "render:9x16": "remotion render Launch-9x16 out/launch-9x16.mp4",
     "render:all": "npm run render:16x9 && npm run render:9x16",
     "render:variant": "node scripts/render-variant.mjs",
     "voiceover": "node scripts/voiceover.mjs",
     "typecheck": "tsc --noEmit",
-    "postinstall": "node scripts/generate-sfx.mjs && node scripts/generate-ad-beat.mjs && node scripts/generate-three-beat.mjs",
+    "postinstall": "node scripts/generate-sfx.mjs && node scripts/generate-ad-beat.mjs && node scripts/generate-three-beat.mjs && node scripts/generate-dance-beat.mjs",
     "publish:web": "node scripts/publish-web.mjs",
     "render:ad": "remotion render WaitlistAd out/waitlist-ad.mp4"
   },

@@ -3,6 +3,7 @@ import { loadFonts } from "./fonts";
 import { AD_DURATION, WaitlistAd } from "./ad/WaitlistAd";
 import { AD_FPS } from "./ad/kit";
 import { THREE_DURATION, THREE_FPS, ThreeThings } from "./three/ThreeThings";
+import { DANCE_DURATION, DANCE_FPS, DanceTower } from "./dance/DanceTower";
 import { Launch } from "./Launch";
 import { defaultLaunchProps, launchSchema, type LaunchProps } from "./schema";
 import { DURATION, FPS } from "./timeline";
@@ -40,6 +41,8 @@ export function RemotionRoot() {
       <Composition id="WaitlistAd" component={WaitlistAd} durationInFrames={AD_DURATION} fps={AD_FPS} width={1080} height={1920} defaultProps={{ url: "" }} />
       {/* TikTok "3 things before you build your next Roblox game", 30 s */}
       <Composition id="ThreeThings" component={ThreeThings} durationInFrames={THREE_DURATION} fps={THREE_FPS} width={1080} height={1920} />
+      {/* TikTok "In this town" story with the trend dance, ~36 s */}
+      <Composition id="DanceTower" component={DanceTower} durationInFrames={DANCE_DURATION} fps={DANCE_FPS} width={1080} height={1920} />
     </>
   );
 }

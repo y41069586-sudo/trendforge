@@ -51,7 +51,7 @@ const H = 1920;
 
 /* ---------------------------------------------------------------- helpers */
 
-const clampOpts = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+export const clampOpts = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const INOUT = Easing.bezier(0.65, 0, 0.35, 1);
 const OUT = Easing.bezier(0.16, 1, 0.3, 1);
 const ez = (t: number, a: number, b: number, fn = OUT) => interpolate(t, [a, b], [0, 1], { ...clampOpts, easing: fn });
@@ -205,7 +205,7 @@ function Camera({ t }: { t: number }) {
 
 /* --------------------------------------------------------------- textures */
 
-function canvasTexture(size: number, draw: (g: CanvasRenderingContext2D, s: number) => void, repeat?: number) {
+export function canvasTexture(size: number, draw: (g: CanvasRenderingContext2D, s: number) => void, repeat?: number) {
   const c = document.createElement("canvas");
   c.width = size;
   c.height = size;
@@ -222,7 +222,7 @@ function canvasTexture(size: number, draw: (g: CanvasRenderingContext2D, s: numb
 }
 
 /** Baseplate tile: rounded-square stud outline with a soft bevel. */
-function tileTexture(repeat: number) {
+export function tileTexture(repeat: number) {
   return canvasTexture(
     128,
     (g, s) => {
@@ -245,7 +245,7 @@ function tileTexture(repeat: number) {
   );
 }
 
-function drawFace(g: CanvasRenderingContext2D, s: number, open: number, blink: number, brow: number) {
+export function drawFace(g: CanvasRenderingContext2D, s: number, open: number, blink: number, brow: number) {
   g.clearRect(0, 0, s, s);
   const k = s / 256;
   g.save();
@@ -301,7 +301,7 @@ function drawFace(g: CanvasRenderingContext2D, s: number, open: number, blink: n
 
 /* -------------------------------------------------------------- materials */
 
-function useMaterials() {
+export function useMaterials() {
   return useMemo(() => {
     const m = (color: string, rough = 0.55, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
       new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...extra });
@@ -334,15 +334,15 @@ function useMaterials() {
     };
   }, []);
 }
-type Mats = ReturnType<typeof useMaterials>;
+export type Mats = ReturnType<typeof useMaterials>;
 
-const rb = (w: number, h: number, d: number, r = 0.08) =>
+export const rb = (w: number, h: number, d: number, r = 0.08) =>
   new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001));
-const UNIT = rb(1, 1, 1, 0.06);
+export const UNIT = rb(1, 1, 1, 0.06);
 
 /* ---------------------------------------------------------------- avatar */
 
-function useAvatarGeo() {
+export function useAvatarGeo() {
   return useMemo(
     () => ({
       head: rb(1.28, 1.24, 1.24, 0.3),
@@ -511,7 +511,7 @@ function Avatar({ t, m }: { t: number; m: Mats }) {
 
 /* ----------------------------------------------------- crowd (block NPCs) */
 
-const NPC_LOOKS: { shirt: string; pants: string; skin: string; hair?: string }[] = [
+export const NPC_LOOKS: { shirt: string; pants: string; skin: string; hair?: string }[] = [
   { shirt: "#ff6b5e", pants: "#2f3d56", skin: "#f2c38f", hair: "#2b1a10" },
   { shirt: "#ffd23f", pants: "#3a7d44", skin: "#e0a872" },
   { shirt: "#7c5cff", pants: "#22252b", skin: "#f6d3a8", hair: "#e9c46a" },
@@ -613,7 +613,7 @@ function Stars({ space }: { space: number }) {
 
 const PUFF = new THREE.SphereGeometry(1, 28, 18);
 /** Soft cumulus cloud: overlapping spheres with a flattened base. */
-function Cloud({ x, y, z, s, t, m, seed = 0 }: { x: number; y: number; z: number; s: number; t: number; m: Mats; seed?: number }) {
+export function Cloud({ x, y, z, s, t, m, seed = 0 }: { x: number; y: number; z: number; s: number; t: number; m: Mats; seed?: number }) {
   const parts: [number, number, number, number][] = [
     [0, 0.6, 0, 3.4],
     [3.6, 0.2, 0.4, 2.7],
@@ -819,7 +819,7 @@ function Floor({ space }: { space: number }) {
 }
 
 /** White desk block with a graphite laptop (lid faces the camera, lime brick on the back). */
-function Desk({ m }: { m: Mats }) {
+export function Desk({ m }: { m: Mats }) {
   const geo = useMemo(
     () => ({
       lid: rb(2.3, 1.05, 0.09, 0.05),
