@@ -23,7 +23,7 @@ await build({
   outfile: join(out, "entry.js"),
   format: "iife",
   jsx: "automatic",
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: { "process.env.NODE_ENV": '"production"', ...(process.env.DANCE_BEAT ? { __DANCE_BEAT__: process.env.DANCE_BEAT } : {}) },
   loader: { ".ttf": "dataurl", ".woff2": "dataurl", ".png": "dataurl" },
   logLevel: "error",
 });

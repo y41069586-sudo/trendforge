@@ -5,7 +5,7 @@
  * One phrase = 16 beats; `s` is seconds since the hero starts (DANCE_FROM).
  */
 import { REST, bounce, crossPose, mirror, mixRig, smooth, withKnees, type Arm, type Rig } from "../dance/DanceStage";
-import { BEAT } from "./timing";
+import { DANCE_BEAT } from "./timing";
 
 /** Seconds from DANCE_FROM to the first downbeat (ORIGIN in MonsterStage). */
 const PHASE = 0.33;
@@ -64,7 +64,7 @@ const PARTS: [number, (bp: number) => Rig][] = [
 ];
 
 export function generationDance(s: number): Rig {
-  const bp = (s - PHASE) / BEAT;
+  const bp = (s - PHASE) / DANCE_BEAT;
   const inPhrase = ((bp % 16) + 16) % 16;
   let i = PARTS.length - 1;
   while (i > 0 && inPhrase < PARTS[i][0]) i--;

@@ -154,6 +154,14 @@ export const END = T_LAST + 2.6;
  * grid of the trend song: phase 0.33, beat 0.3852).
  */
 export const BEAT = 0.3852;
+/**
+ * Clock of the dance from DANCE_FROM on. Default: our own bed (BEAT). The
+ * Blender export can set it to the trend song's tempo (TREND_BEAT, ~150 BPM)
+ * so the plate fits the sound picked in the TikTok app.
+ */
+declare const __DANCE_BEAT__: number | undefined;
+export const TREND_BEAT = 0.4005;
+export const DANCE_BEAT: number = typeof __DANCE_BEAT__ === "number" ? __DANCE_BEAT__ : BEAT;
 export const BEAT0 = 0.0;
 /** Hero dance clock: starts on "I danced my own dance". */
 export const DANCE_FROM = T_OWN - 0.2;

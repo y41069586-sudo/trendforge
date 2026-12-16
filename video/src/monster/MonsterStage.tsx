@@ -45,6 +45,7 @@ import {
 } from "../dance/DanceStage";
 import {
   BEAT,
+  DANCE_BEAT,
   BREAK_END,
   DANCE_FROM,
   T_BAKER,
@@ -88,6 +89,8 @@ export const HERO_SPOT: V3 = [3.6, 0, 3.4];
 /** Music grid (own bed): beats on the hero dance's grid. */
 export const ORIGIN = DANCE_FROM + 0.33;
 export const beatAt = (t: number) => (t - ORIGIN) / BEAT;
+/** Beat count on the dance clock (from DROP on the giant dances to it). */
+const danceBeatAt = (t: number) => (t - ORIGIN) / DANCE_BEAT;
 /** Music drops on "started" (on the grid), the freeze cuts on the grid too. */
 export const DROP = ORIGIN + Math.round((T_COPYING + 0.24 - ORIGIN) / BEAT) * BEAT;
 export const FREEZE = ORIGIN + Math.round((T_FROZE - ORIGIN) / BEAT) * BEAT;
@@ -801,8 +804,8 @@ function shake(t: number) {
   if ((t < T_POINTS - 0.15 || (t >= T_SHOWS && t < T_MISS)) && t >= tk && t < tk + 0.25) amp += 0.12 * (1 - (t - tk) / 0.25);
   // the copied dance shakes the ground on the beat
   if (t >= DROP) {
-    const kb = Math.floor(bp);
-    const tb = ORIGIN + kb * BEAT;
+    const kb = Math.floor(danceBeatAt(t));
+    const tb = ORIGIN + kb * DANCE_BEAT;
     if (t - tb < 0.18) amp += 0.05 * (1 - (t - tb) / 0.18);
   }
   return [Math.sin(t * 61) * amp, Math.cos(t * 47) * amp * 0.7] as const;
@@ -834,7 +837,7 @@ export function camState(t: number, raw: number): { pos: V3; look: V3; fov: numb
   const dy = Math.cos(t * 0.6) * 0.02 + sy;
   const k = push - brk;
   const punch = PUNCH.reduce((a, q) => a + (t >= q - 0.02 ? ez(t, q - 0.02, q + 0.07) * (1 - ez(t, q + 0.1, q + 0.6)) : 0), 0);
-  const bp = beatAt(t);
+  const bp = danceBeatAt(t);
   const beatPunch = t >= DROP ? 0.022 * Math.exp(-(bp - Math.floor(bp)) * 7) : 0;
   return {
     pos: [look[0] + (pos[0] - look[0]) * k + dx, look[1] + (pos[1] - look[1]) * k + dy, look[2] + (pos[2] - look[2]) * k],
