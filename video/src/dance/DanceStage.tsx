@@ -53,15 +53,15 @@ const H = 1920;
 
 /* ---------------------------------------------------------------- helpers */
 
-const INOUT = Easing.bezier(0.65, 0, 0.35, 1);
-const OUT = Easing.bezier(0.16, 1, 0.3, 1);
-const ez = (t: number, a: number, b: number, fn = OUT) => interpolate(t, [a, b], [0, 1], { ...clampOpts, easing: fn });
-const ezio = (t: number, a: number, b: number) => ez(t, a, b, INOUT);
-const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
-const spr = (t: number, at: number, cfg: { damping?: number; stiffness?: number; mass?: number } = {}) =>
+export const INOUT = Easing.bezier(0.65, 0, 0.35, 1);
+export const OUT = Easing.bezier(0.16, 1, 0.3, 1);
+export const ez = (t: number, a: number, b: number, fn = OUT) => interpolate(t, [a, b], [0, 1], { ...clampOpts, easing: fn });
+export const ezio = (t: number, a: number, b: number) => ez(t, a, b, INOUT);
+export const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
+export const spr = (t: number, at: number, cfg: { damping?: number; stiffness?: number; mass?: number } = {}) =>
   t < at ? 0 : spring({ frame: (t - at) * FPS, fps: FPS, config: { damping: 14, stiffness: 160, mass: 1, ...cfg } });
-const smooth = (x: number) => x * x * (3 - 2 * x);
-const rand = (seed: number) => {
+export const smooth = (x: number) => x * x * (3 - 2 * x);
+export const rand = (seed: number) => {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
@@ -79,7 +79,7 @@ export const envAt = (t: number): Env => (t < T_MONDAY1 || t >= SPACE_TO ? "dusk
 
 /* ---------------------------------------------------------------- the rig */
 
-interface Arm {
+export interface Arm {
   sx: number; // shoulder pitch (- = forward/up)
   out: number; // shoulder roll away from the body
   tw: number; // upper-arm twist: + turns the elbow bend toward the body's centre
@@ -104,8 +104,8 @@ export interface Rig {
   bob: number;
 }
 
-const ARM0: Arm = { sx: 0.02, out: 0.07, tw: 0, e: -0.12 };
-const REST: Rig = { l: ARM0, r: ARM0, lHip: 0, rHip: 0, lKnee: 0, rKnee: 0, lean: 0, tilt: 0, twist: 0, hX: 0, hY: 0, hZ: 0, bob: 0 };
+export const ARM0: Arm = { sx: 0.02, out: 0.07, tw: 0, e: -0.12 };
+export const REST: Rig = { l: ARM0, r: ARM0, lHip: 0, rHip: 0, lKnee: 0, rKnee: 0, lean: 0, tilt: 0, twist: 0, hX: 0, hY: 0, hZ: 0, bob: 0 };
 
 const mixArm = (a: Arm, b: Arm, p: number): Arm => ({
   sx: lerp(a.sx, b.sx, p),
@@ -116,22 +116,22 @@ const mixArm = (a: Arm, b: Arm, p: number): Arm => ({
   fx: lerp(a.fx ?? 0, b.fx ?? 0, p),
   fz: lerp(a.fz ?? 0, b.fz ?? 0, p),
 });
-function mixRig(a: Rig, b: Rig, p: number): Rig {
+export function mixRig(a: Rig, b: Rig, p: number): Rig {
   if (p <= 0) return a;
   if (p >= 1) return b;
   const o = { ...a, l: mixArm(a.l, b.l, p), r: mixArm(a.r, b.r, p) };
   (["lHip", "rHip", "lKnee", "rKnee", "lean", "tilt", "twist", "hX", "hY", "hZ", "bob"] as const).forEach((k) => (o[k] = lerp(a[k], b[k], p)));
   return o;
 }
-const mirror = (r: Rig): Rig => ({ ...r, l: r.r, r: r.l, lHip: r.rHip, rHip: r.lHip, lKnee: r.rKnee, rKnee: r.lKnee, tilt: -r.tilt, twist: -r.twist, hY: -r.hY, hZ: -r.hZ });
-const withKnees = (r: Rig, k: number): Rig => ({ ...r, lHip: r.lHip - k, rHip: r.rHip - k, lKnee: r.lKnee + 2 * k, rKnee: r.rKnee + 2 * k, lean: r.lean + k * 0.35 });
+export const mirror = (r: Rig): Rig => ({ ...r, l: r.r, r: r.l, lHip: r.rHip, rHip: r.lHip, lKnee: r.rKnee, rKnee: r.lKnee, tilt: -r.tilt, twist: -r.twist, hY: -r.hY, hZ: -r.hZ });
+export const withKnees = (r: Rig, k: number): Rig => ({ ...r, lHip: r.lHip - k, rHip: r.rHip - k, lKnee: r.lKnee + 2 * k, rKnee: r.rKnee + 2 * k, lean: r.lean + k * 0.35 });
 
 /** Knee bounce: lowest on the beat, smooth in between. */
-const bounce = (bp: number, amt = 0.26) => amt * (0.5 + 0.5 * Math.cos(2 * Math.PI * (bp - Math.floor(bp))));
+export const bounce = (bp: number, amt = 0.26) => amt * (0.5 + 0.5 * Math.cos(2 * Math.PI * (bp - Math.floor(bp))));
 
 /* --- trend dance (song time s) --- */
 
-function walkPose(bp: number): Rig {
+export function walkPose(bp: number): Rig {
   const ph = Math.PI * bp; // one step per beat
   const sw = Math.sin(ph);
   const lift = (x: number) => Math.max(0, x) * 0.7;
@@ -151,7 +151,7 @@ function walkPose(bp: number): Rig {
   };
 }
 
-function rollPose(bp: number, b0: number): Rig {
+export function rollPose(bp: number, b0: number): Rig {
   const om = 2 * Math.PI * bp;
   const k = Math.floor(bp - b0);
   const f = bp - b0 - k;
@@ -165,7 +165,7 @@ function rollPose(bp: number, b0: number): Rig {
   return withKnees(p, bounce(bp, 0.18));
 }
 
-function wavePose(bp: number, b0: number): Rig {
+export function wavePose(bp: number, b0: number): Rig {
   const k = Math.floor((bp - b0) / 2);
   const f = (bp - b0) / 2 - k;
   const wave = Math.sin(2 * Math.PI * (bp - b0) * 2) * 0.28;
@@ -183,7 +183,7 @@ function wavePose(bp: number, b0: number): Rig {
   return withKnees(mixRig(prev, cur, smooth(Math.min(1, f / 0.22))), bounce(bp, 0.2));
 }
 
-function crossPose(bp: number): Rig {
+export function crossPose(bp: number): Rig {
   const pose = (k: number): Rig => {
     const high = Math.floor(k / 4) % 2 === 1 ? 1 : 0;
     const x: Rig = {
@@ -207,7 +207,7 @@ function crossPose(bp: number): Rig {
   return withKnees(pushed, bounce(bp, 0.3));
 }
 
-const DANCE = { walk: 1.85, roll: 3.45, wave: 5.35 };
+export const DANCE = { walk: 1.85, roll: 3.45, wave: 5.35 };
 
 export function trendDance(s: number): Rig {
   const bp = songBeat(s);
@@ -222,7 +222,7 @@ export function trendDance(s: number): Rig {
 
 /* --- story poses --- */
 
-function idlePose(t: number, seed: number): Rig {
+export function idlePose(t: number, seed: number): Rig {
   const b = Math.sin(t * 1.6 + seed * 3);
   return { ...REST, l: { ...ARM0, sx: 0.03 * b, out: 0.09 }, r: { ...ARM0, sx: -0.03 * b, out: 0.09 }, tilt: 0.02 * b, hY: 0.12 * Math.sin(t * 0.7 + seed * 5), hZ: 0.03 * b };
 }
@@ -237,8 +237,8 @@ function roofPose(t: number, seed: number): Rig {
 }
 
 const HOLD_SIGN: Rig = { ...REST, r: { sx: -2.95, out: 0.14, tw: 0, e: -0.06 }, l: { ...ARM0, out: 0.12 }, hX: -0.12, tilt: -0.03 };
-const SLUMP: Rig = { ...REST, l: { ...ARM0, out: 0.03, sx: 0.1 }, r: { ...ARM0, out: 0.03, sx: 0.1 }, hX: 0.3, lean: 0.1 };
-const CHEER: Rig = { ...REST, l: { sx: -2.9, out: 0.45, tw: 0, e: -0.25 }, r: { sx: -2.9, out: 0.45, tw: 0, e: -0.25 }, hX: -0.15 };
+export const SLUMP: Rig = { ...REST, l: { ...ARM0, out: 0.03, sx: 0.1 }, r: { ...ARM0, out: 0.03, sx: 0.1 }, hX: 0.3, lean: 0.1 };
+export const CHEER: Rig = { ...REST, l: { sx: -2.9, out: 0.45, tw: 0, e: -0.25 }, r: { sx: -2.9, out: 0.45, tw: 0, e: -0.25 }, hX: -0.15 };
 
 /* ----------------------------------------------------------------- crowd */
 
@@ -320,12 +320,12 @@ const LEO_THIGH = 0.9;
 const LEO_SHIN = 1.32;
 
 /** Body drop so the stance foot stays on the floor. */
-function legDrop(r: Rig, a: number, b: number) {
+export function legDrop(r: Rig, a: number, b: number) {
   const d = (h: number, n: number) => a + b - (a * Math.cos(h) + b * Math.cos(h + n));
   return Math.min(d(r.lHip, r.lKnee), d(r.rHip, r.rKnee));
 }
 
-function ArmJoint({
+export function ArmJoint({
   side,
   arm,
   x,
@@ -354,7 +354,7 @@ function ArmJoint({
   );
 }
 
-interface NpcMats {
+export interface NpcMats {
   shirt: THREE.Material;
   pants: THREE.Material;
   skin: THREE.Material;
@@ -362,7 +362,7 @@ interface NpcMats {
   shoe: THREE.Material;
 }
 
-function useNpcMats() {
+export function useNpcMats() {
   return useMemo(
     () =>
       NPC_LOOKS.map((l) => ({
@@ -376,7 +376,7 @@ function useNpcMats() {
   );
 }
 
-function NpcFigure({ rig, mats, faceMat, hair }: { rig: Rig; mats: NpcMats; faceMat: THREE.Material; hair: number }) {
+export function NpcFigure({ rig, mats, faceMat, hair, hat, body }: { rig: Rig; mats: NpcMats; faceMat: THREE.Material; hair: number; hat?: React.ReactNode; body?: React.ReactNode }) {
   const hipY = 2 - legDrop(rig, NPC_THIGH, NPC_SHIN) + rig.bob;
   return (
     <group>
@@ -396,6 +396,7 @@ function NpcFigure({ rig, mats, faceMat, hair }: { rig: Rig; mats: NpcMats; face
       ))}
       <group position={[0, hipY, 0]} rotation={[rig.lean, rig.twist, rig.tilt]}>
         <mesh geometry={UNIT} material={mats.shirt} position={[0, 1, 0]} scale={[2, 2, 1]} castShadow receiveShadow />
+        {body}
         {(
           [
             [-1, rig.l],
@@ -436,6 +437,7 @@ function NpcFigure({ rig, mats, faceMat, hair }: { rig: Rig; mats: NpcMats; face
               <mesh geometry={UNIT} material={mats.shirt} position={[0, 1.15, 0.72]} scale={[1.2, 0.12, 0.55]} castShadow />
             </>
           )}
+          {hat}
         </group>
       </group>
     </group>
@@ -443,7 +445,7 @@ function NpcFigure({ rig, mats, faceMat, hair }: { rig: Rig; mats: NpcMats; face
 }
 
 /** Leo: the hoodie avatar (geometry from Stage3D), on the dance rig. */
-function LeoFigure({ rig, m, faceMat }: { rig: Rig; m: Mats; faceMat: THREE.Material }) {
+export function LeoFigure({ rig, m, faceMat }: { rig: Rig; m: Mats; faceMat: THREE.Material }) {
   const geo = useAvatarGeo();
   const hipY = 2.22 - legDrop(rig, LEO_THIGH, LEO_SHIN) + rig.bob;
   return (
@@ -955,7 +957,7 @@ function Tower({ t, m }: { t: number; m: Mats }) {
 
 /* ----------------------------------------------------------------- town */
 
-function useTownMats() {
+export function useTownMats() {
   return useMemo(() => {
     const windows = canvasTexture(128, (g, s) => {
       g.fillStyle = "#000000";
@@ -979,7 +981,7 @@ function useTownMats() {
     };
   }, []);
 }
-type TownMats = ReturnType<typeof useTownMats>;
+export type TownMats = ReturnType<typeof useTownMats>;
 
 const HOUSES: { x: number; z: number; w: number; h: number; d: number; c: number; ry: number }[] = [
   { x: -24, z: -6, w: 9, h: 9, d: 8, c: 0, ry: 0.15 },
@@ -1007,7 +1009,7 @@ const LAMPS: [number, number][] = [
   [12, -16],
 ];
 
-function Town({ tm, env }: { tm: TownMats; env: Env }) {
+export function Town({ tm, env }: { tm: TownMats; env: Env }) {
   const night = env === "dusk" ? 1 : 0;
   tm.walls.forEach((w) => (w.emissiveIntensity = 0.85 * night));
   tm.bulb.emissiveIntensity = 1.6 * night;
@@ -1200,13 +1202,13 @@ function SpaceWorld({ t, m }: { t: number; m: Mats }) {
 
 /* ------------------------------------------------------------------- sky */
 
-const SKY: Record<Env, { top: string; bottom: string; fog: string; hemiTop: string; hemiBottom: string; sun: string; sunI: number; floor: string }> = {
+export const SKY: Record<Env, { top: string; bottom: string; fog: string; hemiTop: string; hemiBottom: string; sun: string; sunI: number; floor: string }> = {
   day: { top: "#1677f2", bottom: "#cdeeff", fog: "#bfe0ff", hemiTop: "#e3f0ff", hemiBottom: "#7c86c8", sun: "#fff4e0", sunI: 2.2, floor: "#b7bdc9" },
   dusk: { top: "#24124f", bottom: "#ff9a6b", fog: "#9a5a82", hemiTop: "#ffcfb0", hemiBottom: "#3c2a66", sun: "#ffb07a", sunI: 2.0, floor: "#9a93ad" },
   space: { top: "#0b0820", bottom: "#3a2470", fog: "#2c1c5a", hemiTop: "#a99cff", hemiBottom: "#3a2f5c", sun: "#c9d0ff", sunI: 1.9, floor: "#2e2948" },
 };
 
-function Sky({ env }: { env: Env }) {
+export function Sky({ env }: { env: Env }) {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -1229,7 +1231,7 @@ function Sky({ env }: { env: Env }) {
   );
 }
 
-function Stars({ on }: { on: boolean }) {
+export function Stars({ on }: { on: boolean }) {
   const geo = useMemo(() => {
     const g = new THREE.BufferGeometry();
     const pts: number[] = [];
@@ -1249,7 +1251,7 @@ function Stars({ on }: { on: boolean }) {
   );
 }
 
-function Floor({ env }: { env: Env }) {
+export function Floor({ env }: { env: Env }) {
   const tex = useMemo(() => tileTexture(160), []);
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: tex, roughness: 0.78 }), [tex]);
   mat.color.set(SKY[env].floor);
