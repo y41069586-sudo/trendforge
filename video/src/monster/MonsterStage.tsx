@@ -111,14 +111,14 @@ const UPPER = 2.0;
 const LOWER = 2.25; // elbow to palm centre
 const NECK: V3 = [0, 3.85, 0.85];
 
-interface GRig extends Rig {
+export interface GRig extends Rig {
   jaw: number; // 0 closed, 1 wide open
   lid: number; // 0 open eye, 1 squint
   look: number; // pupil x
   point: number; // 0 claws, 1 index finger out (right hand)
 }
 
-const G_IDLE = (t: number): GRig => {
+export const G_IDLE = (t: number): GRig => {
   const b = Math.sin(t * 1.3);
   return {
     ...REST,
@@ -136,13 +136,13 @@ const G_IDLE = (t: number): GRig => {
   };
 };
 
-const gmix = (a: GRig, b: GRig, p: number): GRig => {
+export const gmix = (a: GRig, b: GRig, p: number): GRig => {
   const r = mixRig(a, b, p) as GRig;
   return { ...r, jaw: lerp(a.jaw, b.jaw, p), lid: lerp(a.lid, b.lid, p), look: lerp(a.look, b.look, p), point: lerp(a.point, b.point, p) };
 };
 
 /** The giant's own move: heavy knee lift, arms swing up and clap overhead, stomp. Two beats per side. */
-function stompClap(bp: number): Rig {
+export function stompClap(bp: number): Rig {
   const k = Math.floor(bp / 2);
   const f = bp / 2 - k;
   const side = k % 2 === 0 ? 1 : -1;
@@ -166,7 +166,7 @@ function stompClap(bp: number): Rig {
   return side > 0 ? base : mirror(base);
 }
 
-const asG = (r: Rig, extra: Partial<GRig> = {}): GRig => ({ jaw: 0.15, lid: 0.1, look: 0, point: 0, ...r, ...extra });
+export const asG = (r: Rig, extra: Partial<GRig> = {}): GRig => ({ jaw: 0.15, lid: 0.1, look: 0, point: 0, ...r, ...extra });
 
 const clamp1 = (x: number) => Math.max(-1, Math.min(1, x));
 /** Two-bone arm IK in torso space (no twist, no roll): yaw toward the target, pitch, elbow bend. */
@@ -285,7 +285,7 @@ export function giantRig(t: number): GRig {
 
 /* ------------------------------------------------------------ giant mesh */
 
-function useGiantMats() {
+export function useGiantMats() {
   return useMemo(() => {
     const std = (c: string, r = 0.75, e?: string, ei = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, emissive: e ? new THREE.Color(e) : undefined, emissiveIntensity: ei });
     return {
@@ -304,12 +304,12 @@ function useGiantMats() {
     };
   }, []);
 }
-type GMats = ReturnType<typeof useGiantMats>;
+export type GMats = ReturnType<typeof useGiantMats>;
 
 const FUR_COLORS = ["#2b2152", "#35296a", "#1e173c", "#45367f", "#2f2560"];
 
 /** Shaggy fur: cone shards hanging off the faces of a box (part-local space). */
-function Fur({ size, at, n, seed, mat, len = 1, flat = false }: { size: V3; at: V3; n: number; seed: number; mat: THREE.Material; len?: number; flat?: boolean }) {
+function Fur({ size, at, n, seed, mat, len = 1, flat = false, colors = FUR_COLORS }: { size: V3; at: V3; n: number; seed: number; mat: THREE.Material; len?: number; flat?: boolean; colors?: string[] }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const geo = useMemo(() => {
     const g = new THREE.ConeGeometry(0.5, 1, 5);
@@ -362,11 +362,11 @@ function Fur({ size, at, n, seed, mat, len = 1, flat = false }: { size: V3; at: 
       o.scale.set(rad, L, rad);
       o.updateMatrix();
       mesh.setMatrixAt(i, o.matrix);
-      mesh.setColorAt(i, col.set(FUR_COLORS[Math.floor(rand(i * 41 + seed) * FUR_COLORS.length)]));
+      mesh.setColorAt(i, col.set(colors[Math.floor(rand(i * 41 + seed) * colors.length)]));
     }
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  }, [size, at, n, seed, len, flat]);
+  }, [size, at, n, seed, len, flat, colors]);
   return <instancedMesh ref={ref} args={[geo, mat, n]} castShadow frustumCulled={false} />;
 }
 
@@ -409,7 +409,8 @@ const CRYSTALS: [number, number, number, number, number][] = [
   [2.3, 3.55, -0.2, 0.42, -0.6],
 ];
 
-function GiantFigure({ rig, gm, palmRef }: { rig: GRig; gm: GMats; palmRef: React.RefObject<THREE.Group | null> }) {
+/** `eyes`: 1 (the cyclops of The Giant) or 2. `fur`: palette of the fur shards. */
+export function GiantFigure({ rig, gm, palmRef, eyes = 1, fur }: { rig: GRig; gm: GMats; palmRef: React.RefObject<THREE.Group | null>; eyes?: 1 | 2; fur?: string[] }) {
   const hipY = HIP0 - legDrop(rig, THIGH, SHIN) + rig.bob;
   const lidH = Math.max(0.05, 0.12 + 0.55 * rig.lid);
   const eyeScale = rig.lid < 0 ? 1 - rig.lid * 0.35 : 1;
@@ -423,10 +424,10 @@ function GiantFigure({ rig, gm, palmRef }: { rig: GRig; gm: GMats; palmRef: Reac
       ).map(([x, h, k, sd]) => (
         <group key={x} position={[x, hipY, 0]} rotation={[h, 0, 0]}>
           <mesh geometry={UNIT} material={gm.body} position={[0, -THIGH / 2, 0]} scale={[1.3, THIGH + 0.2, 1.3]} castShadow />
-          <Fur size={[1.3, THIGH, 1.3]} at={[0, -THIGH / 2, 0]} n={70} seed={sd} mat={gm.fur} len={0.9} />
+          <Fur size={[1.3, THIGH, 1.3]} at={[0, -THIGH / 2, 0]} n={70} seed={sd} mat={gm.fur} colors={fur} len={0.9} />
           <group position={[0, -THIGH, 0]} rotation={[k, 0, 0]}>
             <mesh geometry={UNIT} material={gm.body} position={[0, -SHIN / 2, 0]} scale={[1.2, SHIN, 1.2]} castShadow />
-            <Fur size={[1.2, SHIN * 0.9, 1.2]} at={[0, -SHIN * 0.42, 0]} n={55} seed={sd + 10} mat={gm.fur} len={0.75} />
+            <Fur size={[1.2, SHIN * 0.9, 1.2]} at={[0, -SHIN * 0.42, 0]} n={55} seed={sd + 10} mat={gm.fur} colors={fur} len={0.75} />
             <mesh geometry={UNIT} material={gm.skin} position={[0, -SHIN - 0.18, 0.3]} scale={[1.5, 0.42, 2.0]} castShadow />
             <group position={[0, -SHIN - 0.2, 1.3]} rotation={[-Math.PI / 2 - 0.35, 0, 0]}>
               <Claws y={0} mat={gm.claw} />
@@ -438,9 +439,9 @@ function GiantFigure({ rig, gm, palmRef }: { rig: GRig; gm: GMats; palmRef: Reac
         <mesh geometry={UNIT} material={gm.body} position={[0, 0.8, 0]} scale={[3.0, 1.7, 2.2]} castShadow />
         <mesh geometry={UNIT} material={gm.body} position={[0, 2.6, 0.1]} scale={[4.0, 2.4, 2.7]} castShadow />
         <mesh geometry={UNIT} material={gm.body} position={[0, 3.55, -0.1]} scale={[4.7, 0.9, 2.3]} castShadow />
-        <Fur size={[3.0, 1.6, 2.2]} at={[0, 0.8, 0]} n={150} seed={20} mat={gm.fur} len={1.0} />
-        <Fur size={[4.0, 2.3, 2.7]} at={[0, 2.6, 0.1]} n={260} seed={21} mat={gm.fur} len={1.15} />
-        <Fur size={[4.7, 0.8, 2.3]} at={[0, 3.55, -0.1]} n={150} seed={22} mat={gm.fur} len={1.05} />
+        <Fur size={[3.0, 1.6, 2.2]} at={[0, 0.8, 0]} n={150} seed={20} mat={gm.fur} colors={fur} len={1.0} />
+        <Fur size={[4.0, 2.3, 2.7]} at={[0, 2.6, 0.1]} n={260} seed={21} mat={gm.fur} colors={fur} len={1.15} />
+        <Fur size={[4.7, 0.8, 2.3]} at={[0, 3.55, -0.1]} n={150} seed={22} mat={gm.fur} colors={fur} len={1.05} />
         {CRYSTALS.map(([x, y, z, s, rz], i) => (
           <mesh key={i} material={gm.crystal} position={[x, y, z]} rotation={[-0.35, i * 0.7, rz]} scale={[s * 0.7, s * 1.6, s * 0.7]} castShadow>
             <octahedronGeometry args={[0.6, 0]} />
@@ -457,10 +458,10 @@ function GiantFigure({ rig, gm, palmRef }: { rig: GRig; gm: GMats; palmRef: Reac
             <group key={side} position={[side * SH_X - side * (arm.fx ?? 0), SH_Y, arm.fz ?? 0]} rotation={[arm.sx, -side * (arm.sy ?? 0), side * arm.out, "YXZ"]}>
               <group rotation={[0, -side * arm.tw, 0]}>
                 <mesh geometry={UNIT} material={gm.body} position={[0, -UPPER / 2, 0]} scale={[1.25, UPPER + 0.2, 1.25]} castShadow />
-                <Fur size={[1.25, UPPER, 1.25]} at={[0, -UPPER / 2, 0]} n={80} seed={sd} mat={gm.fur} len={0.95} />
+                <Fur size={[1.25, UPPER, 1.25]} at={[0, -UPPER / 2, 0]} n={80} seed={sd} mat={gm.fur} colors={fur} len={0.95} />
                 <group position={[0, -UPPER, 0]} rotation={[arm.e, 0, 0]}>
                   <mesh geometry={UNIT} material={gm.body} position={[0, -0.95, 0]} scale={[1.15, 1.95, 1.15]} castShadow />
-                  <Fur size={[1.15, 1.7, 1.15]} at={[0, -0.85, 0]} n={70} seed={sd + 1} mat={gm.fur} len={0.85} />
+                  <Fur size={[1.15, 1.7, 1.15]} at={[0, -0.85, 0]} n={70} seed={sd + 1} mat={gm.fur} colors={fur} len={0.85} />
                   <group ref={side === 1 ? palmRef : undefined} position={[0, -LOWER, 0]}>
                     <mesh geometry={UNIT} material={gm.skin} position={[0, 0, 0]} scale={[1.45, 0.95, 1.05]} castShadow />
                     <Claws y={-0.48} mat={gm.claw} curl={pointing > 0.5 ? 0.9 : 0} />
@@ -481,22 +482,29 @@ function GiantFigure({ rig, gm, palmRef }: { rig: GRig; gm: GMats; palmRef: Reac
         <group position={NECK} rotation={[rig.hX, rig.hY, rig.hZ]}>
           {/* skull */}
           <mesh geometry={UNIT} material={gm.skin} position={[0, 0.95, 0.6]} scale={[2.9, 1.8, 2.5]} castShadow />
-          <Fur size={[2.9, 0.9, 2.5]} at={[0, 1.5, 0.45]} n={120} seed={50} mat={gm.fur} len={0.9} />
+          <Fur size={[2.9, 0.9, 2.5]} at={[0, 1.5, 0.45]} n={120} seed={50} mat={gm.fur} colors={fur} len={0.9} />
           <mesh geometry={UNIT} material={gm.dark} position={[0, 1.58, 1.72]} rotation={[0.25 + rig.lid * 0.25, 0, 0]} scale={[3.1, 0.45, 0.7]} castShadow />
-          {/* eye */}
-          <mesh geometry={UNIT} material={gm.dark} position={[0, 1.0, 1.82]} scale={[1.7, 1.15, 0.1]} />
-          <group position={[0, 1.0, 1.86]} scale={[eyeScale, eyeScale, 1]}>
-            <mesh geometry={UNIT} material={gm.sclera} scale={[1.45, 0.92, 0.12]} />
-            <mesh geometry={UNIT} material={gm.iris} position={[rig.look * 0.4, -0.02, 0.07]} scale={[0.62, 0.62, 0.05]} />
-            <mesh geometry={UNIT} material={gm.pupil} position={[rig.look * 0.4, -0.02, 0.1]} scale={[0.15, 0.5 - 0.25 * Math.max(0, rig.lid), 0.03]} />
-          </group>
-          <mesh geometry={UNIT} material={gm.skin} position={[0, 1.47 - lidH / 2, 1.94]} scale={[1.6, lidH, 0.14]} />
+          {/* eye(s) */}
+          {(eyes === 1 ? [0] : [-0.78, 0.78]).map((ex) => {
+            const w = eyes === 1 ? 1 : 0.6;
+            return (
+              <group key={ex}>
+                <mesh geometry={UNIT} material={gm.dark} position={[ex, 1.0, 1.82]} scale={[1.7 * w, 1.15, 0.1]} />
+                <group position={[ex, 1.0, 1.86]} scale={[eyeScale, eyeScale, 1]}>
+                  <mesh geometry={UNIT} material={gm.sclera} scale={[1.45 * w, 0.92, 0.12]} />
+                  <mesh geometry={UNIT} material={gm.iris} position={[rig.look * 0.4 * w, -0.02, 0.07]} scale={[0.62 * w, 0.62, 0.05]} />
+                  <mesh geometry={UNIT} material={gm.pupil} position={[rig.look * 0.4 * w, -0.02, 0.1]} scale={[0.15, 0.5 - 0.25 * Math.max(0, rig.lid), 0.03]} />
+                </group>
+                <mesh geometry={UNIT} material={gm.skin} position={[ex, 1.47 - lidH / 2, 1.94]} scale={[1.6 * w, lidH, 0.14]} />
+              </group>
+            );
+          })}
           {/* mouth */}
           <mesh geometry={UNIT} material={gm.mouth} position={[0, 0.0, 0.75]} scale={[2.55, 0.8, 2.0]} />
           <Teeth n={8} y={0.1} z={1.78} w={2.5} up={false} mat={gm.tooth} />
           <group position={[0, 0.12, -0.45]} rotation={[rig.jaw * 0.85, 0, 0]}>
             <mesh geometry={UNIT} material={gm.skin} position={[0, -0.38, 1.05]} scale={[2.75, 0.65, 2.55]} castShadow />
-            <Fur size={[2.6, 0.3, 2.3]} at={[0, -0.6, 1.0]} n={60} seed={51} mat={gm.fur} len={0.8} flat />
+            <Fur size={[2.6, 0.3, 2.3]} at={[0, -0.6, 1.0]} n={60} seed={51} mat={gm.fur} colors={fur} len={0.8} flat />
             <mesh geometry={UNIT} material={gm.tongue} position={[0, -0.02, 1.0]} scale={[1.6, 0.18, 1.5]} />
             <Teeth n={7} y={-0.06} z={2.18} w={2.4} up mat={gm.tooth} />
           </group>
