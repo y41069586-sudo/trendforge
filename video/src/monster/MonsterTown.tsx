@@ -319,11 +319,11 @@ const SFX: { at: number; file: string; volume: number }[] = [
   { at: T_LAST + 0.05, file: "whoosh-long", volume: 0.3 },
 ];
 
-function Sound() {
+function Sound({ music }: { music: boolean }) {
   return (
     <>
       <Audio src={staticFile("voiceover/monster.mp3")} volume={1} />
-      <Audio src={staticFile("sfx/monster-beat.wav")} volume={0.32} />
+      {music && <Audio src={staticFile("sfx/monster-beat.wav")} volume={0.32} />}
       <Audio src={staticFile("sfx/monster-fx.wav")} volume={0.7} />
       {SFX.map((s, i) => (
         <Sequence key={i} from={f(s.at)} durationInFrames={f(2.4)} layout="none">
@@ -339,8 +339,10 @@ function Sound() {
 /**
  * `plate`: a pre-rendered background video (the Blender render of the same
  * scene, `public/` path). Without it the three.js scene renders live.
+ * `music: false` leaves out our beat (voice and effects only), for a sound
+ * added in the TikTok app.
  */
-export function MonsterTown({ cam, plate }: { cam?: DebugCam; plate?: string }) {
+export function MonsterTown({ cam, plate, music = true }: { cam?: DebugCam; plate?: string; music?: boolean }) {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const brk = t >= T_BREAK - 0.02 && t < BREAK_END ? Math.min(ez(t, T_BREAK - 0.02, T_BREAK + 0.18), 1 - ez(t, BREAK_END - 0.25, BREAK_END)) : 0;
@@ -353,7 +355,7 @@ export function MonsterTown({ cam, plate }: { cam?: DebugCam; plate?: string }) 
       <QuickBreak t={t} />
       <Captions t={t} />
       <Flashes t={t} />
-      <Sound />
+      <Sound music={music} />
     </AbsoluteFill>
   );
 }

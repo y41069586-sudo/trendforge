@@ -15,6 +15,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { generationDance } from "./generationDance";
 import { UNIT, NPC_LOOKS, canvasTexture, drawFace, useMaterials } from "../three/Stage3D";
 import {
   ARM0,
@@ -35,7 +36,6 @@ import {
   mixRig,
   rand,
   smooth,
-  trendDance,
   useNpcMats,
   useTownMats,
   withKnees,
@@ -277,7 +277,7 @@ export function giantRig(t: number): GRig {
   }
   // copies the hero's dance, then dances it with the town
   const s = t - DANCE_FROM;
-  return gmix({ ...idle, lid: -0.25, jaw: 0.6 }, asG(withKnees(trendDance(s), 0.05), { jaw: 0.35, lid: 0.05 }), ezio(t, DROP - 0.12, DROP + 0.08));
+  return gmix({ ...idle, lid: -0.25, jaw: 0.6 }, asG(withKnees(generationDance(s), 0.05), { jaw: 0.35, lid: 0.05 }), ezio(t, DROP - 0.12, DROP + 0.08));
 }
 
 /* ------------------------------------------------------------ giant mesh */
@@ -563,7 +563,7 @@ function folkRig(t: number, f: Folk): Rig {
   if (t >= T_NOW - 0.2) {
     const s = t - DANCE_FROM + (rand(f.seed + 3) - 0.5) * 0.06;
     const panic = Math.sin(t * 23 + f.seed) * 0.03;
-    return mixRig(base, { ...trendDance(s), hX: trendDance(s).hX + panic }, ezio(t, T_NOW - 0.2, T_NOW + 0.05 + (f.seed % 5) * 0.03));
+    return mixRig(base, { ...generationDance(s), hX: generationDance(s).hX + panic }, ezio(t, T_NOW - 0.2, T_NOW + 0.05 + (f.seed % 5) * 0.03));
   }
   if (t >= T_YELL && t < T_DIDNT + 0.3) {
     const y = { ...YELL, bob: 0.12 * Math.max(0, Math.sin((t - T_YELL) * 9 + f.seed)), hY: 0 };
@@ -632,7 +632,7 @@ function heroState(t: number): { rig: Rig; pos: V3; yaw: number; grin: number; b
   }
   if (t < DANCE_FROM) return { rig: mixRig(base, SMUG, ezio(t, T_DIDNT - 0.05, T_DIDNT + 0.25)), pos, yaw: yawGiant, grin: 0.4, brow: 0.3, open: 0 };
   const s = t - DANCE_FROM;
-  const d = mixRig(SMUG, trendDance(s), ezio(t, DANCE_FROM, DANCE_FROM + 0.2));
+  const d = mixRig(SMUG, generationDance(s), ezio(t, DANCE_FROM, DANCE_FROM + 0.2));
   if (t >= T_SORRY - 0.1 && t < T_LAST + 0.15) {
     const shrug = mixRig(d, SHRUG, ezio(t, T_SORRY - 0.1, T_SORRY + 0.15) * (1 - ezio(t, T_LAST - 0.15, T_LAST + 0.15)));
     return { rig: shrug, pos, yaw: yawGiant, grin: 0.5, brow: 0.6, open: 0.2 };
