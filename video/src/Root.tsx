@@ -47,6 +47,8 @@ export function RemotionRoot() {
       {/* TikTok "In this town" story with the trend dance, ~36 s */}
       <Composition id="DanceTower" component={DanceTower} durationInFrames={DANCE_DURATION} fps={DANCE_FPS} width={1080} height={1920} />
       <Composition id="MonsterTown" component={MonsterTown} durationInFrames={MONSTER_DURATION} fps={MONSTER_FPS} width={1080} height={1920} />
+      {/* Blender render as background plate (video/README.md, "Blender") */}
+      <Composition id="MonsterTownBlender" component={MonsterTown} durationInFrames={MONSTER_DURATION} fps={MONSTER_FPS} width={1080} height={1920} defaultProps={{ plate: "blender/monster-plate.mp4" }} />
       <Composition
         id="MonsterAvatarGiant"
         component={MonsterAvatar}

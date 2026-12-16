@@ -10,7 +10,7 @@
  * (scripts/generate-monster-beat.mjs).
  */
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { LogoMark } from "../components/Logo";
 import { MONO_FONT, ez, lerp, sp } from "../ad/kit";
 import { DROP, MonsterStage, type DebugCam } from "./MonsterStage";
@@ -336,14 +336,18 @@ function Sound() {
 
 /* ------------------------------------------------------------------- main */
 
-export function MonsterTown({ cam }: { cam?: DebugCam }) {
+/**
+ * `plate`: a pre-rendered background video (the Blender render of the same
+ * scene, `public/` path). Without it the three.js scene renders live.
+ */
+export function MonsterTown({ cam, plate }: { cam?: DebugCam; plate?: string }) {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const brk = t >= T_BREAK - 0.02 && t < BREAK_END ? Math.min(ez(t, T_BREAK - 0.02, T_BREAK + 0.18), 1 - ez(t, BREAK_END - 0.25, BREAK_END)) : 0;
   return (
     <AbsoluteFill style={{ background: "#060708", overflow: "hidden" }}>
       <AbsoluteFill style={{ filter: brk > 0 ? `saturate(${lerp(1, 0.2, brk)}) brightness(${lerp(1, 0.5, brk)})` : undefined }}>
-        <MonsterStage t={t} debug={cam} />
+        {plate ? <OffthreadVideo src={staticFile(plate)} muted /> : <MonsterStage t={t} debug={cam} />}
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 70% at 50% 48%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.34) 100%)" }} />
       <QuickBreak t={t} />

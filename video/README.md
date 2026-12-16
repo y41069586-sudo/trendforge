@@ -91,6 +91,17 @@ Englischer Werbeclip für die Warteliste: schwarz/lime, Roblox-Look (Bausteine, 
   `ffmpeg -i out/waitlist-ad.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k out/waitlist-ad-tiktok.mp4`
 - Standbilder zum Prüfen: `node scripts/ad-stills.mjs <ordner> 1.5 12.6 …` (Sekunden).
 
+## Blender-Version von MonsterTown (`MonsterTownBlender`)
+
+Dieselbe Szene wie `MonsterTown`, aber in Blender (EEVEE) gerendert: Remotion legt nur noch Untertitel, Pause-Karte, Blitze und Ton darüber.
+
+1. Animation exportieren: `node blender/export-monster.mjs` (Chromium spielt die three.js-Szene Bild für Bild ab, schreibt `blender/out/frames.jsonl` + `assets.json`; ca. 1 min).
+2. Szene bauen: `blender -b --python blender/build_scene.py` → `blender/out/monster.blend` (Farben, Stadt-Hintergrund und Wolken kommen erst hier dazu).
+3. Rendern: `blender -b blender/out/monster.blend -a` (1080×1920, 60 fps; ohne GPU ca. 6 s pro Bild bei 1 Sample, also ca. 4 h). Mit `use_overwrite = False` lässt sich ein abgebrochener Lauf fortsetzen (vorher leere Platzhalter-Dateien löschen).
+4. Bilder zu `public/blender/monster-plate.mp4` kodieren (`ffmpeg -framerate 60 -i f_%04d.png -c:v libx264 -crf 14 -pix_fmt yuv420p`) und `MonsterTownBlender` rendern.
+
+`blender/out/` und `public/blender/` sind nicht eingecheckt.
+
 ## Lizenz
 
 Remotion ist frei für Einzelpersonen und Firmen mit bis zu 3 Mitarbeitern (Stand der Lizenzseite am 12.12.2026). Darüber braucht es eine Company License. Ob automatisiertes Massen-Rendern (tägliche TikToks per Skript) unter „Remotion for Automators“ fällt, ist auf der Lizenzseite nicht eindeutig: vor der Automatisierung bei Remotion klären. Die Schrift Geist liegt unter der SIL Open Font License bei (`public/fonts`).

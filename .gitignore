@@ -51,3 +51,5 @@ deploy-*.zip
 /risebrick-*.mp4
 /risebrick-*.png
 /vergleich-*.png
+/video/blender/out/
+/video/public/blender/

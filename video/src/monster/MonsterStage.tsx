@@ -869,7 +869,7 @@ function useFace(open: number, blink: number, brow: number) {
   return f.mat;
 }
 
-function Scene({ t, raw, debug, beam }: { t: number; raw: number; debug?: DebugCam; beam?: boolean }) {
+export function Scene({ t, raw, debug, beam }: { t: number; raw: number; debug?: DebugCam; beam?: boolean }) {
   const m = useMaterials();
   const npcMats = useNpcMats();
   const tm = useTownMats();
