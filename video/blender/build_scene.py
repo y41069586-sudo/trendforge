@@ -278,7 +278,21 @@ with open(os.path.join(OUT, "frames.jsonl")) as fh:
             gone_at[uid] = f
         cam_track.append(r["cam"])
 
-print("nodes", len(nodes), "frames", len(cam_track))
+# Inline three.js materials get a new id whenever React re-creates them, so the
+# same look shows up under many ids (the town had 41 834 ids for 121 looks).
+# Map every id to the first id with identical settings; otherwise each id
+# becomes its own material and object variant.
+_canon_by_key = {}
+CANON = {}
+for _mid, _d in assets["mats"].items():
+    CANON[_mid] = _canon_by_key.setdefault(json.dumps(_d, sort_keys=True), _mid)
+for _c in nodes.values():
+    if "mats" in _c:
+        _c["mats"] = [CANON.get(m, m) for m in _c["mats"]]
+for _uid, _ev in events.items():
+    events[_uid] = [(f, st, CANON.get(m, m), img) for f, st, m, img in _ev]
+
+print("nodes", len(nodes), "frames", len(cam_track), "materials", len(assets["mats"]), "->", len(_canon_by_key))
 
 # ---------------------------------------------------------------- objects
 
