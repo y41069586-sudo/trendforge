@@ -682,7 +682,7 @@ function useProps() {
   }, []);
 }
 
-function Stage({ pm }: { pm: ReturnType<typeof useProps> }) {
+function Stage({ pm, beam = true }: { pm: ReturnType<typeof useProps>; beam?: boolean }) {
   return (
     <group position={[STAGE.x, 0, STAGE.z]}>
       <mesh material={pm.stage} position={[0, STAGE.h / 2, 0]} castShadow receiveShadow>
@@ -694,9 +694,11 @@ function Stage({ pm }: { pm: ReturnType<typeof useProps> }) {
       <mesh material={pm.ring} position={[0, STAGE.h + 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[STAGE.r - 0.32, STAGE.r - 0.08, 48]} />
       </mesh>
-      <mesh material={pm.beam} position={[0, 9, 0]}>
-        <cylinderGeometry args={[0.6, STAGE.r - 0.2, 18, 32, 1, true]} />
-      </mesh>
+      {beam && (
+        <mesh material={pm.beam} position={[0, 9, 0]}>
+          <cylinderGeometry args={[0.6, STAGE.r - 0.2, 18, 32, 1, true]} />
+        </mesh>
+      )}
     </group>
   );
 }
@@ -867,7 +869,7 @@ function useFace(open: number, blink: number, brow: number) {
   return f.mat;
 }
 
-function Scene({ t, raw, debug }: { t: number; raw: number; debug?: DebugCam }) {
+function Scene({ t, raw, debug, beam }: { t: number; raw: number; debug?: DebugCam; beam?: boolean }) {
   const m = useMaterials();
   const npcMats = useNpcMats();
   const tm = useTownMats();
@@ -960,7 +962,7 @@ function Scene({ t, raw, debug }: { t: number; raw: number; debug?: DebugCam }) 
       <pointLight position={[STAGE.x, 7, STAGE.z + 1]} intensity={60} distance={18} decay={2} color="#fff1c4" />
       <Floor env="dusk" />
       <Town tm={tm} env="dusk" />
-      <Stage pm={pm} />
+      <Stage pm={pm} beam={beam} />
       <group position={G} scale={S}>
         <GiantFigure rig={giant} gm={gm} palmRef={palmRef} />
       </group>
@@ -988,19 +990,19 @@ function Scene({ t, raw, debug }: { t: number; raw: number; debug?: DebugCam }) 
 
 const DPR = 2;
 
-export function MonsterStage({ t, debug }: { t: number; debug?: DebugCam }) {
+export function MonsterStage({ t, debug, width = W, height = H, beam = true }: { t: number; debug?: DebugCam; width?: number; height?: number; beam?: boolean }) {
   const st = sceneTime(t);
   return (
     <ThreeCanvas
-      width={W}
-      height={H}
+      width={width}
+      height={height}
       shadows="soft"
       dpr={DPR}
       flat
       gl={{ antialias: true, preserveDrawingBuffer: true }}
       camera={{ position: [0, 5, 20], fov: 44, near: 0.1, far: 1000 }}
     >
-      <Scene t={st} raw={t} debug={debug} />
+      <Scene t={st} raw={t} debug={debug} beam={beam} />
     </ThreeCanvas>
   );
 }

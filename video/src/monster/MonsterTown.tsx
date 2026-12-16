@@ -354,3 +354,16 @@ export function MonsterTown({ cam }: { cam?: DebugCam }) {
   );
 }
 
+
+/**
+ * Profile picture for the channel: one frame of the same scene, square,
+ * without captions. `at` is the story second, `cam` the framing.
+ */
+export function MonsterAvatar({ at, cam }: { at: number; cam: DebugCam }) {
+  return (
+    <AbsoluteFill style={{ background: "#060708", overflow: "hidden" }}>
+      <MonsterStage t={at} debug={cam} width={1080} height={1080} beam={false} />
+      <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.3) 100%)" }} />
+    </AbsoluteFill>
+  );
+}

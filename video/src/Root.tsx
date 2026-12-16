@@ -4,7 +4,9 @@ import { AD_DURATION, WaitlistAd } from "./ad/WaitlistAd";
 import { AD_FPS } from "./ad/kit";
 import { THREE_DURATION, THREE_FPS, ThreeThings } from "./three/ThreeThings";
 import { DANCE_DURATION, DANCE_FPS, DanceTower } from "./dance/DanceTower";
-import { MONSTER_DURATION, MONSTER_FPS, MonsterTown } from "./monster/MonsterTown";
+import { MONSTER_DURATION, MONSTER_FPS, MonsterAvatar, MonsterTown } from "./monster/MonsterTown";
+import { FREEZE } from "./monster/MonsterStage";
+import { T_DIDNT } from "./monster/timing";
 import { Launch } from "./Launch";
 import { defaultLaunchProps, launchSchema, type LaunchProps } from "./schema";
 import { DURATION, FPS } from "./timeline";
@@ -45,6 +47,24 @@ export function RemotionRoot() {
       {/* TikTok "In this town" story with the trend dance, ~36 s */}
       <Composition id="DanceTower" component={DanceTower} durationInFrames={DANCE_DURATION} fps={DANCE_FPS} width={1080} height={1920} />
       <Composition id="MonsterTown" component={MonsterTown} durationInFrames={MONSTER_DURATION} fps={MONSTER_FPS} width={1080} height={1920} />
+      <Composition
+        id="MonsterAvatarGiant"
+        component={MonsterAvatar}
+        durationInFrames={1}
+        fps={MONSTER_FPS}
+        width={1080}
+        height={1080}
+        defaultProps={{ at: FREEZE + 0.25, cam: { pos: [3, 16, 9] as [number, number, number], look: [0, 18, -7] as [number, number, number], fov: 46 } }}
+      />
+      <Composition
+        id="MonsterAvatarHero"
+        component={MonsterAvatar}
+        durationInFrames={1}
+        fps={MONSTER_FPS}
+        width={1080}
+        height={1080}
+        defaultProps={{ at: T_DIDNT + 0.6, cam: { pos: [0.6, 6.0, -10] as [number, number, number], look: [0, 5.7, -5] as [number, number, number], fov: 40 } }}
+      />
     </>
   );
 }
