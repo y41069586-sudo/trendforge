@@ -49,3 +49,4 @@ deploy-*.zip
 
 # rendered videos handed to the owner (not source)
 /risebrick-*.mp4
+/risebrick-*.png
