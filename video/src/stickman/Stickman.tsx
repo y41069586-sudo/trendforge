@@ -574,8 +574,8 @@ function UIScene({ t }: { t: number }) {
                 <span style={{ fontFamily: ROUND, fontWeight: 900, fontSize: 40, color: "#fff", letterSpacing: "-0.02em" }}>risebrick</span>
               </div>
               <div style={{ position: "absolute", right: 50, top: 136, padding: "10px 22px", borderRadius: 14, background: "rgba(255,255,255,0.08)", fontFamily: BODY, fontWeight: 600, fontSize: 24, color: "rgba(255,255,255,0.8)" }}>Launching soon</div>
-              <div style={{ position: "absolute", left: 50, right: 50, top: 222, fontFamily: ROUND, fontWeight: 900, fontSize: 76, lineHeight: 1.02, letterSpacing: "-0.03em", color: "#fff" }}>
-                What do you want to <span style={{ color: LIME }}>build?</span>
+              <div style={{ position: "absolute", left: 50, right: 50, top: 232, fontFamily: ROUND, fontWeight: 900, fontSize: 66, lineHeight: 1.02, letterSpacing: "-0.03em", color: "#fff", whiteSpace: "nowrap" }}>
+                What will you <span style={{ color: LIME }}>build?</span>
               </div>
             </div>
           )}
