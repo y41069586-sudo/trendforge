@@ -8,7 +8,7 @@
  * Every UI here is a stylised illustration, marked as such; no Roblox logo.
  */
 import type React from "react";
-import { AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { LogoMark } from "../components/Logo";
 import { BG, BLUE, Burst, Check, FPS, GREY, IN, INK, INOUT, LIME, LIME_INK, Pointer, Pop, Ring, SANS, WavyGrid, caret, ez, f, lerp, sp, type, typed } from "../short/kit";
 import WORDS from "./words.json";
@@ -26,7 +26,7 @@ const idx = (w: string, n = 1) => {
   for (let i = 0; i < W.length; i++) if (norm(W[i].w) === norm(w) && ++k === n) return i;
   throw new Error(`cue ${w} #${n}`);
 };
-const at = (w: string, n = 1) => W[idx(w, n)].s;
+const at = (w: string, n = 1) => W[idx(w, n)].s - 0.06;
 const endOf = (w: string, n = 1) => W[idx(w, n)].e;
 const RED = "#ff3b4e";
 const LAVA = "#ff6a2b";
@@ -78,22 +78,24 @@ function Illustration({ x = 806, y = 1112 }: { x?: number; y?: number }) {
   return <div style={{ position: "absolute", left: x, top: y, padding: "6px 14px", borderRadius: 9, background: "rgba(11,12,14,0.55)", color: "#e8eaee", fontFamily: SANS, fontSize: 24, fontWeight: 600, zIndex: 40 }}>Illustration</div>;
 }
 
-/** glide a pointer along stops [time, x, y, click?] */
+/** glide a pointer along stops [time, x, y, click?] on soft arcs */
 function Cursor({ t, path }: { t: number; path: [number, number, number, boolean?][] }) {
   if (t < path[0][0] - 0.3) return null;
   let x = path[0][1];
   let y = path[0][2];
-  let press = 0;
   for (let i = 1; i < path.length; i++) {
-    const [ta, , , ] = path[i - 1];
-    const [tb, xb, yb, click] = path[i];
-    const k = ez(t, ta + 0.05, tb - 0.05, INOUT);
-    x = lerp(x, xb, k);
-    y = lerp(y, yb, k);
-    if (click && t > tb - 0.06 && t < tb + 0.16) press = 1 - Math.abs(t - tb - 0.05) / 0.11;
+    const [ta, xa, ya] = path[i - 1];
+    const [tb, xb, yb] = path[i];
+    if (t <= ta) break;
+    const k = ez(t, ta, Math.max(ta + 0.05, tb - 0.04), INOUT);
+    const arc = Math.sin(Math.PI * k) * Math.min(60, Math.hypot(xb - xa, yb - ya) * 0.12);
+    x = lerp(xa, xb, k);
+    y = lerp(ya, yb, k) - arc;
   }
-  const o = ez(t, path[0][0] - 0.3, path[0][0]);
-  return <Pointer x={x} y={y} press={Math.max(0, press)} opacity={o} />;
+  let press = 0;
+  for (const [tb, , , click] of path) if (click) press = Math.max(press, Math.exp(-(((t - tb) / 0.07) ** 2)));
+  const o = ez(t, path[0][0] - 0.3, path[0][0]) * (1 - ez(t, path[path.length - 1][0] + 0.3, path[path.length - 1][0] + 0.6));
+  return <Pointer x={x} y={y} press={press} opacity={o} />;
 }
 
 /* ---------------------------------------------------------- top bar */
@@ -220,36 +222,47 @@ function LikeSave({ t }: { t: number }) {
 }
 
 function Hook({ t }: { t: number }) {
-  const lines: [string, number][][] = [
-    [["HOW", 0], ["TO", 0.08]],
-    [["BUILD", at("build")], ["A", at("a")]],
-    [["ROBLOX", at("Roblox")], ["GAME", at("game")]],
-  ];
-  const ai = pop(t, at("AI"), 220);
+  const rise = (a: number) => ez(t, a, a + 0.38, Easing.bezier(0.2, 0.9, 0.2, 1));
+  const word = (w: string, a: number, size: number, color = INK) => {
+    const k = rise(a);
+    return (
+      <span key={w + a} style={{ display: "inline-block", overflow: "hidden", verticalAlign: "bottom", padding: `0 ${size * 0.05}px`, margin: `${-size * 0.05}px ${size * 0.2}px ${-size * 0.05}px 0` }}>
+        <span style={{ display: "inline-block", ...type(size, color), letterSpacing: "-0.06em", transform: `translate3d(0, ${(1 - k) * 105}%, 0) rotate(${(1 - k) * 6}deg)` }}>{w}</span>
+      </span>
+    );
+  };
+  const mark = ez(t, at("AI") - 0.05, at("AI") + 0.3, Easing.bezier(0.7, 0, 0.2, 1));
+  const win = sp(t, 0.15, { damping: 15, stiffness: 120 });
   const nocode = pop(t, at("Dont"), 260);
-  const shake = t > at("Bro") && t < at("Dont") ? Math.sin(t * 60) * 4 * (1 - ez(t, at("Bro"), at("Bro") + 0.4)) : 0;
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 270, transform: `translateX(${shake}px)` }}>
-      <div style={{ paddingRight: 200, paddingLeft: 30 }}>
-      {lines.map((ln, j) => (
-        <div key={j} style={{ ...type(128), textAlign: "center", lineHeight: 0.98, letterSpacing: "-0.06em" }}>
-          {ln.map(([w, s]) => (
-            <Pop key={w} t={t} at={s} style={{ margin: "0 0.12em" }}>{w}</Pop>
-          ))}
+    <>
+      {/* studio window with the obby building itself, flying up in perspective */}
+      <div style={{ position: "absolute", left: 110, top: 820, width: 860, height: 640, perspective: 1400, opacity: Math.min(1, win * 1.6) }}>
+        <div style={{ width: "100%", height: "100%", transform: `rotateX(${lerp(40, 14, win)}deg) rotateZ(${lerp(-8, -3, win)}deg) translateY(${(1 - win) * 400}px)`, transformOrigin: "50% 100%" }}>
+          <Win title="Roblox Studio" x={0} y={0} w={860} h={640}>
+            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(#7cc4ff, #cfeaff)" }} />
+            <div style={{ position: "absolute", left: -110, top: -820 - 70 }}>
+              <Tower t={t} from={0.35} colors={["#59b7ff", "#ffcf3f", "#a66bff", "#2fd16b"]} x0={540} y0={1300} scale={0.62} />
+            </div>
+          </Win>
         </div>
-      ))}
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}>
-        <div style={{ ...type(150, LIME_INK), background: LIME, borderRadius: 26, padding: "4px 40px 22px", boxShadow: "inset 0 -14px 0 #5fae1f, 0 24px 50px rgba(90,170,30,0.35)", transform: `scale(${lerp(0.2, 1, ai)}) rotate(${lerp(-14, -3, ai)}deg)`, opacity: Math.min(1, ai * 3) }}>WITH AI</div>
       </div>
+      <div style={{ position: "absolute", left: 70, right: 220, top: 250 }}>
+        <div style={{ whiteSpace: "nowrap" }}>{word("HOW", -0.2, 88)}{word("TO", -0.12, 88)}{word("BUILD", at("build"), 88)}{word("A", at("a"), 88)}</div>
+        <div style={{ marginTop: 4 }}>{word("ROBLOX", at("Roblox"), 150)}</div>
+        <div>{word("GAMES", at("game"), 150)}</div>
+        <div style={{ position: "relative", display: "inline-block", marginTop: 18, padding: "0 26px 14px" }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 18, bottom: 0, background: LIME, borderRadius: 18, transformOrigin: "0 50%", transform: `scaleX(${mark}) skewX(-8deg)`, boxShadow: "inset 0 -10px 0 #5fae1f" }} />
+          <div style={{ position: "relative" }}>{word("WITH", at("with"), 132, LIME_INK)}{word("AI", at("AI"), 132, LIME_INK)}</div>
+        </div>
       </div>
       <LikeSave t={t} />
-      {/* no code stamp */}
       {t > at("Dont") - 0.1 && (
-        <div style={{ position: "absolute", left: 60, top: 520, transform: `scale(${lerp(2.4, 1, nocode)}) rotate(-10deg)`, opacity: Math.min(1, nocode * 2.5), border: `8px solid ${RED}`, borderRadius: 18, padding: "6px 22px", ...type(64, RED), letterSpacing: "-0.02em", background: "rgba(255,255,255,0.85)" }}>
+        <div style={{ position: "absolute", left: 640, top: 760, transform: `scale(${lerp(2.4, 1, nocode)}) rotate(-8deg)`, opacity: Math.min(1, nocode * 2.5), border: `8px solid ${RED}`, borderRadius: 18, padding: "6px 22px", ...type(64, RED), letterSpacing: "-0.02em", background: "rgba(255,255,255,0.92)", zIndex: 20 }}>
           NO CODE
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -430,40 +443,81 @@ const CODE = [
   "timerLabel.Text = format(t)",
 ];
 
-/** isometric tower obby: blocks drop in, stage by stage */
-function Tower({ t, from, colors, lavaFix }: { t: number; from: number; colors: string[]; lavaFix?: number }) {
-  const blocks: { x: number; y: number; z: number; c: string; lava?: boolean }[] = [];
-  for (let s = 0; s < 12; s++) {
-    const ang = s * 0.9;
-    const x = Math.round(Math.cos(ang) * 2);
-    const y = Math.round(Math.sin(ang) * 2);
-    blocks.push({ x, y, z: s, c: colors[s % colors.length], lava: s % 3 === 2 });
-  }
-  const S = 54;
-  const iso = (x: number, y: number, z: number) => [540 + (x - y) * S, 1000 + (x + y) * S * 0.5 - z * S * 0.95];
+/** one isometric box: top, left and right faces, optional studs */
+function IsoBox({ x, y, w, d, h, c, studs = 0, glow = 0 }: { x: number; y: number; w: number; d: number; h: number; c: string; studs?: number; glow?: number }) {
+  // (x, y) = screen position of the top face's front corner
+  const hw = w / 2;
+  const hd = d / 2;
+  const top = `${x},${y} ${x + hw},${y - hw * 0.5} ${x + hw - hd},${y - hw * 0.5 - hd * 0.5} ${x - hd},${y - hd * 0.5}`;
+  const left = `${x - hd},${y - hd * 0.5} ${x},${y} ${x},${y + h} ${x - hd},${y + h - hd * 0.5}`;
+  const right = `${x},${y} ${x + hw},${y - hw * 0.5} ${x + hw},${y - hw * 0.5 + h} ${x},${y + h}`;
+  const cx = x + (hw - hd) / 2;
+  const cy = y - (hw * 0.5 + hd * 0.5) / 2;
   return (
-    <>
-      {/* core pillar */}
-      <div style={{ position: "absolute", left: 540 - 40, top: 1000 - 12 * S * 0.95 - 20, width: 80, height: 12 * S * 0.95 + 40, background: "linear-gradient(90deg, #c7ccd6, #e9ecf1)", borderRadius: 10, opacity: ez(t, from, from + 0.3), transformOrigin: "50% 100%", transform: `scaleY(${ez(t, from, from + 0.9)})` }} />
-      {blocks.map((b, i) => {
-        const k = sp(t, from + 0.15 + i * 0.12, { damping: 14, stiffness: 220 });
-        if (k <= 0.001) return null;
-        const [px, py] = iso(b.x, b.y, b.z);
-        const col = b.lava ? LAVA : b.c;
-        const glow = b.lava ? 0.6 + Math.sin(t * 9 + i) * 0.4 : 0;
+    <g>
+      <polygon points={left} fill={c} style={{ filter: "brightness(0.72)" }} />
+      <polygon points={right} fill={c} style={{ filter: "brightness(0.86)" }} />
+      <polygon points={top} fill={c} />
+      {glow > 0 && <polygon points={top} fill="#ffe14d" opacity={glow} />}
+      {Array.from({ length: studs }, (_, i) => {
+        const ox = (i % 2 ? 1 : -1) * w * 0.14;
+        const oy = (i < 2 ? -1 : 1) * d * 0.07;
         return (
-          <div key={i} style={{ position: "absolute", left: px - S, top: py - S * 0.5 - (1 - Math.min(1, k)) * 500, width: S * 2, height: S * 1.3, opacity: Math.min(1, k * 3) }}>
-            <svg width={S * 2} height={S * 1.3} viewBox="0 0 108 70" style={{ overflow: "visible" }}>
-              <path d="M54 0 L108 27 L54 54 L0 27 Z" fill={col} />
-              <path d="M0 27 L54 54 L54 70 L0 43 Z" fill={col} style={{ filter: "brightness(0.78)" }} />
-              <path d="M108 27 L54 54 L54 70 L108 43 Z" fill={col} style={{ filter: "brightness(0.62)" }} />
-              {b.lava && <path d="M54 0 L108 27 L54 54 L0 27 Z" fill="#ffd23d" opacity={glow * 0.5 * (1 - (lavaFix ?? 0)) + 0.1} />}
-              {b.lava && <rect x={30} y={18} width={48} height={8} rx={4} fill="#fff4" transform={`rotate(${(t * 220 + i * 40) % 360} 54 27)`} />}
-            </svg>
-          </div>
+          <g key={i}>
+            <ellipse cx={cx + ox} cy={cy + oy + 3} rx={w * 0.09} ry={w * 0.045} fill={c} style={{ filter: "brightness(0.75)" }} />
+            <ellipse cx={cx + ox} cy={cy + oy} rx={w * 0.09} ry={w * 0.045} fill={c} style={{ filter: "brightness(1.12)" }} />
+          </g>
         );
       })}
-    </>
+    </g>
+  );
+}
+
+/** isometric tower obby: baseplate, white core, twelve platforms spiral up, lava ones glow and carry a spinning bar */
+function Tower({ t, from, colors, lavaFix = 0, x0 = 540, y0 = 1030, scale = 1 }: { t: number; from: number; colors: string[]; lavaFix?: number; x0?: number; y0?: number; scale?: number }) {
+  const N = 12;
+  const R = 120;
+  const STEP = 46;
+  const base = sp(t, from, { damping: 16, stiffness: 180 });
+  const core = ez(t, from + 0.1, from + 0.1 + N * 0.11, INOUT);
+  const plats = Array.from({ length: N }, (_, i) => {
+    const ang = i * 0.95 - 0.6;
+    const px = Math.cos(ang) * R;
+    const py = Math.sin(ang) * R * 0.5 - i * STEP;
+    return { i, ang, px, py, behind: Math.sin(ang) < 0, lava: i % 3 === 2, k: sp(t, from + 0.2 + i * 0.11, { damping: 13, stiffness: 230 }) };
+  });
+  const plat = (p: (typeof plats)[number]) => {
+    if (p.k <= 0.001) return null;
+    const drop = (1 - Math.min(1, p.k)) * -260;
+    const col = p.lava ? "#ff6a2b" : colors[p.i % colors.length];
+    const glow = p.lava ? (0.25 + 0.2 * Math.sin(t * 7 + p.i)) * (1 - lavaFix) : 0;
+    const a = t * 2.4 + p.i;
+    return (
+      <g key={p.i} opacity={Math.min(1, p.k * 3)} transform={`translate(${p.px} ${p.py + drop})`}>
+        <IsoBox x={0} y={0} w={110} d={110} h={26} c={col} studs={p.lava ? 0 : 4} glow={glow} />
+        {p.lava && (
+          <line x1={Math.cos(a) * 48} y1={-34 + Math.sin(a) * 24} x2={-Math.cos(a) * 48} y2={-34 - Math.sin(a) * 24} stroke="#d1252f" strokeWidth={9} strokeLinecap="round" />
+        )}
+      </g>
+    );
+  };
+  return (
+    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
+      <g transform={`translate(${x0} ${y0}) scale(${scale})`}>
+        <g opacity={Math.min(1, base * 2)} transform={`scale(${lerp(0.6, 1, base)})`}>
+          <IsoBox x={0} y={90} w={420} d={420} h={34} c="#56b84a" />
+          {Array.from({ length: 7 }, (_, i) => (
+            <line key={i} x1={-105 + i * 30} y1={90 - 52.5 - i * 15 + 105} x2={105 + i * 30 - 210 + 210} y2={90 - 105 - i * 15 + 52.5} stroke="#ffffff" strokeOpacity={0.12} strokeWidth={2} />
+          ))}
+        </g>
+        {plats.filter((p) => p.behind).map(plat)}
+        <g transform={`translate(0 ${70})`}>
+          <rect x={-34} y={-N * STEP * core - 10} width={68} height={N * STEP * core + 10} rx={10} fill="#e9ecf1" />
+          <rect x={0} y={-N * STEP * core - 10} width={34} height={N * STEP * core + 10} fill="#cfd4dc" />
+        </g>
+        {plats.filter((p) => !p.behind).map(plat)}
+      </g>
+    </svg>
   );
 }
 
@@ -757,33 +811,24 @@ function Mascot({ t }: { t: number }) {
   const cx = lerp(prev.cx, cur.cx, u);
   const foot = lerp(prev.foot, cur.foot, u);
   const w = h * PRESETS.aspect;
-  const fr = Math.min(1842, Math.max(1, Math.floor(t * 30) + 1));
+  const fr = Math.min(3684, Math.max(1, Math.round(t * 60) + 1));
   // in the hook and the product part he stands lower so the title stays clear
   const drop = LAYOUT[k][1] === "hero" ? 140 : 0;
-  const SEAM = 1084 / 30; // frames after this come from the re-cut take (anim3)
-  const cut = t > SEAM ? 1 + 0.08 * Math.exp(-(t - SEAM) * 9) : 1;
-  return <Img src={staticFile(`mascot/guide/m_${String(fr).padStart(4, "0")}.png`)} style={{ position: "absolute", left: cx - PRESETS.bodyX * w, top: foot - PRESETS.hemY * h + drop, width: w, height: h, zIndex: 55, transform: `scale(${cut})`, transformOrigin: "50% 100%" }} />;
+  return <Img src={staticFile(`mascot/guide60/m_${String(fr).padStart(4, "0")}.png`)} style={{ position: "absolute", left: cx - PRESETS.bodyX * w, top: foot - PRESETS.hemY * h + drop, width: w, height: h, zIndex: 55 }} />;
 }
 
 /* ---------------------------------------------------------- camera + sound */
 
 function camera(t: number) {
-  const punches = [...STEPS, 1084 / 30, at("AI"), at("Dont"), at("Baseplate"), at("Green"), at("builds"), at("errors"), at("fixes"), at("game", 3), at("Risebrick"), at("Not"), at("tool"), T_CTA];
+  const punches = [...STEPS, at("AI"), at("Dont"), at("Green"), at("builds"), at("fixes"), at("game", 3), at("Risebrick"), T_CTA];
   let s = 1;
-  let x = 0;
-  let y = 0;
   for (const p of punches) {
-    if (t < p) continue;
-    s += 0.04 * Math.exp(-(t - p) * 7) * Math.min(1, (t - p) * 30);
-    if (t < p + 0.3) {
-      const k = 1 - (t - p) / 0.3;
-      x += Math.sin((t - p) * 140) * 10 * k * k;
-      y += Math.cos((t - p) * 170) * 7 * k * k;
-    }
+    if (t < p - 0.1) continue;
+    const k = t - p + 0.1;
+    s += 0.028 * (k / 0.12) * Math.exp(1 - k / 0.12) * (k < 1.2 ? 1 : 0);
   }
-  // slow push-in during long steps
-  s += 0.015 * Math.sin(t * 0.6);
-  return { s, x, y };
+  s += 0.012 * Math.sin(t * 0.5);
+  return { s, x: 0, y: 0 };
 }
 
 function Sound() {

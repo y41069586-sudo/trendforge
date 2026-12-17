@@ -1,152 +1,19 @@
 {
- "layout": [
-  [
-   null,
-   "hero"
-  ],
-  [
-   [
-    "Step",
-    1
-   ],
-   "corner"
-  ]
- ],
+ "layout": [[null, "hero"], [["Step", 1], "corner"]],
  "gestures": [
-  [
-   null,
-   "open"
-  ],
-  [
-   "Save",
-   "pointViewer"
-  ],
-  [
-   "this",
-   "shrug"
-  ],
-  [
-   "describe",
-   "open"
-  ],
-  [
-   "one",
-   "count1"
-  ],
-  [
-   "two",
-   "count2"
-  ],
-  [
-   "three",
-   "count3"
-  ],
-  [
-   "connected",
-   "cheer"
-  ],
-  [
-   "obby",
-   "open"
-  ],
-  [
-   [
-    "game",
-    2
-   ],
-   "cheer"
-  ],
-  [
-   "errors",
-   "shrug"
-  ],
-  [
-   "Just",
-   "pointViewer"
-  ],
-  [
-   "script",
-   "cheer"
-  ],
-  [
-   "six",
-   "open"
-  ],
-  [
-   [
-    "Play",
-    2
-   ],
-   "cheer"
-  ],
-  [
-   "By",
-   "pointViewer"
-  ],
-  [
-   "tool",
-   "cheer"
-  ],
-  [
-   "waitlist",
-   "pointViewer"
-  ],
-  [
-   [
-    "Comment",
-    2
-   ],
-   "pointViewer"
-  ],
-  [
-   {
-    "end": -0.7
-   },
-   "wave"
-  ]
+  [null, "open"], ["Save", "pointViewer"], ["this", "shrug"], ["Dont", "no"], ["describe", "open"],
+  ["one", "count1"], ["free", "open"], ["Baseplate", "pointViewer"],
+  ["two", "count2"], ["computer", "open"],
+  ["three", "count3"], ["Assistant", "open"], ["Green", "cheer"],
+  ["exactly", "pointViewer"], ["obby", "open"], [["game", 2], "cheer"],
+  ["By", "pointViewer"], ["Risebrick", "open"], ["Not", "no"], ["tool", "pointViewer"], ["waitlist", "cheer"],
+  ["five", "open"], ["errors", "shrug"], [["Just", 2], "pointViewer"], ["script", "cheer"],
+  ["six", "open"], ["leaderboard", "open"], [["Play", 2], "cheer"],
+  [["Comment", 2], "pointViewer"], [{"end": -0.7}, "wave"]
  ],
  "faces": [
-  [
-   null,
-   "talk"
-  ],
-  [
-   "this",
-   "happy"
-  ],
-  [
-   "Dont",
-   "talk"
-  ],
-  [
-   "connected",
-   "wow"
-  ],
-  [
-   "four",
-   "talk"
-  ],
-  [
-   "errors",
-   "happy"
-  ],
-  [
-   "Just",
-   "talk"
-  ],
-  [
-   "script",
-   "wow"
-  ],
-  [
-   "six",
-   "talk"
-  ],
-  [
-   {
-    "end": -0.6
-   },
-   "happy"
-  ]
+  [null, "talk"], ["this", "happy"], ["Dont", "talk"], ["free", "wow"], ["two", "talk"], ["Green", "wow"],
+  ["four", "talk"], ["Risebrick", "happy"], ["Not", "talk"], ["errors", "happy"], [["Just", 2], "talk"],
+  ["script", "wow"], ["six", "talk"], [["game", 3], "wow"], [["Comment", 2], "talk"], [{"end": -0.6}, "happy"]
  ]
 }
