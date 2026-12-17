@@ -28,11 +28,10 @@ export async function GameModesSection() {
         <SectionHeading
           title={
             <>
-              {de ? "Aus einem Trend bauen oder" : "Build from a trend or"}{" "}
-              <span className="text-accent">{de ? "eigene Idee" : "your own idea"}</span>
+              {de ? "Starte mit einem Trend oder mit deiner Idee" : "Start from a trend or from your own idea"}
             </>
           }
-          sub={de ? "Du entscheidest, wie du startest. Den Rest baut Risebrick." : "You choose how to start. Risebrick builds the rest."}
+          sub={de ? "Beide Wege enden im selben Bau: Skripte, Map, Shop und Veröffentlichung." : "Both paths end in the same build: scripts, map, shop and publishing."}
         />
         <Reveal>
           <div className="card-game relative grid overflow-hidden rounded-[20px] md:grid-cols-2">
@@ -92,7 +91,7 @@ export async function GameModesSection() {
               className="border-t border-white/[0.07] md:border-t-0 md:border-l"
               icon={<IconSparkle className="size-5" />}
               title={de ? "Eigene Idee" : "Your own idea"}
-              text={de ? "Beschreib dein Spiel in einem Satz. Horror mit Story, Tycoon, Obby oder Flugzeuge: jedes Genre geht." : "Describe your game in one sentence. Story-driven horror, tycoons, obbies, planes — any genre works."}
+              text={de ? "Beschreib dein Spiel in einem Satz. Horror mit Story, Tycoon, Obby oder Flugzeuge: jedes Genre geht." : "Describe your game in one sentence. Story horror, tycoons, obbies or planes: any genre works."}
             >
               <div className="flex w-full max-w-[340px] flex-col items-center gap-3">
                 <div className="tile-dark flex w-full items-center gap-2 py-1.5 pr-1.5 pl-4">
@@ -147,18 +146,11 @@ function Side({
 }) {
   return (
     <div className={`flex flex-col ${className ?? ""}`}>
-      <InView className="flex h-48 items-center justify-center bg-[radial-gradient(70%_80%_at_50%_100%,rgb(166_255_77/0.1),transparent_70%)] px-6 sm:h-52">
+      <InView className="flex h-48 items-center justify-center px-6 sm:h-52">
         {children}
       </InView>
       <div className="flex flex-col gap-2.5 px-6 pt-2 pb-7 sm:px-8 sm:pb-8">
-        <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-[10px] bg-white/[0.06] text-accent">
-            {icon}
-          </span>
-          <h3 className="text-display text-[21px] font-extrabold text-fg">
-            {title}
-          </h3>
-        </div>
+        <h3 className="text-display text-[21px] font-extrabold text-fg">{title}</h3>
         <p className="max-w-[440px] text-[15px] leading-relaxed text-fg-2">
           {text}
         </p>

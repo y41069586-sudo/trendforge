@@ -131,7 +131,7 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
             <GameIcon src={src?.icon_url ?? null} name={name} size={48} eager />
             <div className="min-w-0 flex-1">
               <p className="text-[13px] text-muted">{de ? "Vorbild auf Roblox" : "Inspiration on Roblox"}</p>
-              <p className="text-display truncate text-[17px] font-black text-fg">{name}</p>
+              <p className="text-display truncate text-[17px] font-extrabold text-fg">{name}</p>
             </div>
             {src && (
               <p className="hidden shrink-0 items-center gap-1.5 text-[14px] font-semibold text-accent tabular-nums sm:flex">
@@ -149,7 +149,7 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
 
           {/* The twist: required, the one thing you decide */}
           <section>
-            <label htmlFor="twist" className="text-display block text-[1.45rem] leading-tight font-black text-fg">
+            <label htmlFor="twist" className="text-display block text-[1.45rem] leading-tight font-extrabold text-fg">
               {de ? "Was ist dein Dreh?" : "What’s your twist?"}
             </label>
             <p className="mt-1.5 mb-3.5 text-[14.5px] leading-relaxed text-muted">{de ? "Ein Satz: wo es spielt und was anders läuft." : "One sentence about the setting and what makes it different."}</p>

@@ -50,17 +50,16 @@ export function Waitlist() {
 
   return (
     <section id="warteliste" className="relative px-5 py-16 sm:px-8 sm:py-24">
-      <div className="card-game card-game-accent relative mx-auto max-w-6xl overflow-hidden !rounded-[28px]">
+      <div className="card-game relative mx-auto max-w-6xl overflow-hidden !rounded-[28px]">
         {/* Closing scene: the same blocky world as the hero, so the page ends where it began */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <Image src={art.finale ?? heroWorld} alt="" fill sizes="(min-width: 1152px) 1152px, 100vw" className={cn("object-cover", art.finale ? "object-[60%_40%]" : "object-[70%_60%]")} />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(8_10_12/0.9)_0%,rgb(8_10_12/0.6)_35%,rgb(8_10_12/0.15)_65%,rgb(8_10_12/0.05)_100%)] max-lg:bg-[linear-gradient(180deg,rgb(8_10_12/0.78)_0%,rgb(8_10_12/0.6)_50%,rgb(8_10_12/0.35)_100%)]" />
-          <div className="absolute -bottom-32 -left-32 h-[28rem] w-[40rem] bg-[radial-gradient(closest-side,rgb(166_255_77/0.16),transparent)]" />
         </div>
 
         <div className="relative grid gap-12 p-7 sm:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16 lg:p-16">
           <div className="flex flex-col justify-center">
-            <h2 className="text-display text-[2.5rem] leading-[1.04] font-bold text-fg text-balance sm:text-[3.6rem]">{de ? "Sei beim" : "Join us at"} <span className="text-accent">{de ? "Start" : "launch"}</span>{de && " dabei"}</h2>
+            <h2 className="text-display text-[2.5rem] leading-[1.04] font-bold text-fg text-balance sm:text-[3.6rem]">{de ? "Trag dich vor dem Start ein" : "Get on the list before launch"}</h2>
             <p className="mt-5 max-w-md text-base leading-relaxed text-muted sm:text-[17px]">
               {de ? "Trag dich ein. Wir melden uns, sobald dein Zugang bereit ist." : "Sign up and we’ll let you know when your access is ready."}
             </p>
@@ -74,7 +73,7 @@ export function Waitlist() {
             </ul>
           </div>
 
-        <div className="rounded-[22px] border border-white/12 bg-[#0d1013]/85 p-6 text-left shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:p-7">
+        <div className="rounded-[22px] border border-white/12 bg-[#0d1013] p-6 text-left sm:p-7">
           <AnimatePresence mode="wait" initial={false}>
             {joined ? (
               <m.div
@@ -137,7 +136,7 @@ export function Waitlist() {
                 <AgeCheckbox id="wl-age" checked={adult} onChange={setAdult} />
                 {error && <p className="text-sm text-danger">{error}</p>}
                 <Button type="submit" size="lg" disabled={state === "loading" || !email.includes("@")}>
-                  {state === "loading" ? (de ? "Wird eingetragen …" : "Joining …") : (de ? "Warteliste beitreten" : "Join Waitlist")}
+                  {state === "loading" ? (de ? "Wird eingetragen …" : "Joining …") : (de ? "Warteliste beitreten" : "Join the waitlist")}
                 </Button>
               </m.form>
             )}

@@ -63,7 +63,7 @@ export function CheckoutDialog({ plan, billing = "month", onClose }: { plan: Pla
             <div className="flex items-end gap-4">
               {pile && <BlockPile cubes={pile.cubes} color={pile.color} size={plan.id === "studio" ? 56 : 36} className="shrink-0" />}
               <div>
-                <h2 id="checkout-title" className="text-display text-[1.5rem] leading-tight font-black text-fg">
+                <h2 id="checkout-title" className="text-display text-[1.5rem] leading-tight font-extrabold text-fg">
                   {plan.name}
                 </h2>
                 <p className="text-[14px] text-muted">{price}</p>

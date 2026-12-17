@@ -161,7 +161,7 @@ export function BuildPanel({
         {state !== "idle" && (
           <span className="tile-dark absolute top-3 left-3 !bg-[rgb(14_16_20/0.88)] px-3 py-1.5">
             <span className="sr-only">{de ? "Bauzeit" : "Build time"} </span>
-            <span className="text-display text-[15px] font-black text-fg tabular-nums">{formatTimer(p * EXAMPLE_SECONDS)}</span>
+            <span className="text-display text-[15px] font-extrabold text-fg tabular-nums">{formatTimer(p * EXAMPLE_SECONDS)}</span>
           </span>
         )}
 
@@ -237,7 +237,7 @@ export function BuildPanel({
 
       <div className="px-3.5 pt-5 pb-3 sm:px-4">
         <p className="text-[13px] text-muted">{state === "idle" ? (de ? "Dein Spiel" : "Your game") : state === "running" ? (de ? "Wird gebaut" : "Building") : (de ? "Bereit zum Veröffentlichen" : "Ready to publish")}</p>
-        <p className="text-display mt-0.5 truncate text-[23px] font-black text-fg">{run?.title ?? (de ? "Noch ohne Namen" : "Untitled")}</p>
+        <p className="text-display mt-0.5 truncate text-[23px] font-extrabold text-fg">{run?.title ?? (de ? "Noch ohne Namen" : "Untitled")}</p>
 
         <ol className="mt-5 grid gap-2 sm:grid-cols-2 sm:gap-x-5" aria-live="polite">
           {steps.map((s, i) => {

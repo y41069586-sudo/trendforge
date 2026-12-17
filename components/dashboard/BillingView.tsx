@@ -63,7 +63,7 @@ export function BillingView({
             {pile && <BlockPile cubes={pile.cubes} color={pile.color} size={current.id === "studio" ? 72 : 48} className="shrink-0" />}
             <div>
               <p className="text-[14px] text-muted">{de ? "Dein Plan" : "Your plan"}</p>
-              <h2 className="text-display text-[2.4rem] leading-none font-black text-fg">{current.name}</h2>
+              <h2 className="text-display text-[2.4rem] leading-none font-extrabold text-fg">{current.name}</h2>
             </div>
           </div>
           <p className="text-[15px] leading-relaxed text-fg-2">
@@ -92,7 +92,7 @@ export function BillingView({
           <dl className="grid grid-cols-2 gap-4">
             <div>
               <dt className="text-[13px] text-subtle">{de ? "Spiele gebaut" : "Games built"}</dt>
-              <dd className="text-display mt-0.5 text-[1.6rem] font-black text-fg tabular-nums">{generations}</dd>
+              <dd className="text-display mt-0.5 text-[1.6rem] font-extrabold text-fg tabular-nums">{generations}</dd>
             </div>
             <div>
               <dt className="text-[13px] text-subtle">{de ? "Zahlungsmethode" : "Payment method"}</dt>
@@ -106,7 +106,7 @@ export function BillingView({
       <section>
         <div className="mb-8 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-display text-[1.6rem] font-black text-fg">
+            <h2 className="text-display text-[1.6rem] font-extrabold text-fg">
               {de ? "Plan" : "Switch"} <span className="text-accent">{de ? "wechseln" : "plans"}</span>
             </h2>
             <p className="mt-1 text-[14px] text-muted">{de ? "Jährlich zahlen und" : "Pay yearly and save"} {YEARLY_DISCOUNT_PERCENT}{de ? " % sparen. Nur für Entwickler ab 18." : "%. For developers aged 18 and up."}</p>
@@ -129,11 +129,11 @@ export function BillingView({
                   )}
                   <div className="flex h-14 items-end gap-4">
                     {pp && <BlockPile cubes={pp.cubes} color={pp.color} size={p.id === "studio" ? 56 : 36} className="shrink-0" />}
-                    <h3 className="text-display text-[20px] font-black text-fg">{p.name}</h3>
+                    <h3 className="text-display text-[20px] font-extrabold text-fg">{p.name}</h3>
                   </div>
                   <p className="mt-2 min-h-[3rem] text-[14px] leading-relaxed text-muted">{p.tagline}</p>
                   <p className="mt-5 flex items-baseline gap-2">
-                    <span className="text-display text-[2.4rem] leading-none font-black tracking-[-0.045em] text-fg tabular-nums">
+                    <span className="text-display text-[2.4rem] leading-none font-extrabold tracking-[-0.045em] text-fg tabular-nums">
                       {formatEuro(yearly ? yearlyPerMonth(p) : p.price_eur)}
                     </span>
                     <span className="text-sm text-muted">{de ? "/ Monat" : "/ month"}</span>

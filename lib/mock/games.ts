@@ -88,7 +88,7 @@ export const userGames = localized((de): UserGameOverview[] => ([
       week_start: "2026-12-07",
       action: "keep",
       reasoning: (de ? "Stabile Spielerzahl ohne klaren Trend. Erst mehr Daten sammeln, bevor ein Update Aufwand bekommt." : "Player numbers are steady with no clear trend. Gather more data before investing in an update."),
-      suggested_changes: [(de ? "Keine Änderung – nächste Woche neu bewerten" : "No changes. Review again next week.")],
+      suggested_changes: [(de ? "Keine Änderung. Nächste Woche neu bewerten." : "No changes. Review again next week.")],
     },
   },
   {

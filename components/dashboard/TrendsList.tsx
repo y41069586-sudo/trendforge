@@ -162,7 +162,7 @@ export function TrendsList({ lists }: { lists: Record<TrendSortId, TrendRiser[]>
                   className={cn("border-b border-white/[0.06] last:border-b-0", isOpen && "bg-white/[0.025]")}
                 >
                   <div className={cn("grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 sm:px-5 md:gap-x-4", COLS)}>
-                    <span className={cn("text-display text-[19px] font-black tabular-nums", rank <= 3 ? "text-toy text-accent" : "text-fg-2")}>{rank}</span>
+                    <span className={cn("text-display text-[19px] font-extrabold tabular-nums", rank <= 3 ? "text-toy text-accent" : "text-fg-2")}>{rank}</span>
 
                     <button className="group flex min-w-0 items-center gap-3 text-left" onClick={() => setOpenId(isOpen ? null : r.game.universe_id)} aria-expanded={isOpen}>
                       <GameIcon src={r.game.icon_url} name={r.game.name} size={48} eager={i < 6} className="transition-transform duration-300 group-hover:-translate-y-0.5" />

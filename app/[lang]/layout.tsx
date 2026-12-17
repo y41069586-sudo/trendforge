@@ -1,13 +1,12 @@
 import { getLanguage } from "@/lib/server-language";
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import { Montserrat } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { GeistMonoLazy as GeistMono } from "@/lib/fonts";
 import { Providers } from "@/components/providers/Providers";
 import "../globals.css";
 
-/** Display face for headlines and big numbers (Gaming-Look, Owner-Mockup). */
-const display = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", display: "swap", weight: ["600", "700", "800", "900"] });
+/** One family for everything: Archivo at normal width for text, expanded (font-stretch) for headlines and numbers. */
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap", axes: ["wdth"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLanguage();
@@ -31,7 +30,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await getLanguage();
   return (
-    <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable} ${display.variable} antialiased`}>
+    <html lang={locale} className={`${archivo.variable} ${GeistMono.variable} antialiased`}>
       <body className="min-h-dvh bg-bg text-fg">
         <Providers>{children}</Providers>
       </body>

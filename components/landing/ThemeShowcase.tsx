@@ -155,7 +155,7 @@ export function ThemeShowcase() {
       onPointerLeave={() => setHold(false)}
       onFocus={() => setHold(true)}
       onBlur={() => setHold(false)}
-      className="card-game card-game-accent mx-auto max-w-5xl overflow-hidden !rounded-[24px] p-2.5 sm:p-3"
+      className="card-game mx-auto max-w-5xl overflow-hidden !rounded-[24px] p-2.5 sm:p-3"
     >
       <div
         ref={box}
@@ -267,7 +267,7 @@ export function ThemeShowcase() {
               aria-selected={on}
               onClick={() => go(i)}
               className={cn(
-                "text-display relative h-12 overflow-hidden rounded-[12px] text-[15px] font-extrabold",
+                "text-display relative h-12 overflow-hidden rounded-[12px] px-1 text-[13px] font-extrabold sm:text-[15px]",
                 on
                   ? "btn-game bg-[linear-gradient(180deg,#b9ff70,#9cf242)] text-[#0a1404]"
                   : "btn-game-dark border-[1.5px] border-white/10 bg-[linear-gradient(180deg,#20252c,#171a20)] text-muted hover:text-fg",

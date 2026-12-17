@@ -50,7 +50,7 @@ export async function TrendTicker({ risers }: { risers: TrendRiser[] }) {
                   </span>
                 </span>
                 <span className="ml-1 flex flex-col items-end border-l border-line pl-3">
-                  <span className="text-display text-[14px] font-black text-fg tabular-nums">{formatNumber(s.playing)}</span>
+                  <span className="text-display text-[14px] font-extrabold text-fg tabular-nums">{formatNumber(s.playing)}</span>
                   <span className="text-[12px] text-subtle">{de ? "spielen gerade" : "playing now"}</span>
                 </span>
               </li>

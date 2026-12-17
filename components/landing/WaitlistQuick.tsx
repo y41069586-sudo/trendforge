@@ -95,7 +95,7 @@ export function WaitlistQuick({
           className="h-[52px] w-full min-w-0 rounded-[14px] sm:flex-1 border-[1.5px] border-line-strong bg-black/50 px-5 text-[15px] text-fg shadow-[inset_0_3px_0_rgb(0_0_0/0.35)] outline-none transition-colors placeholder:text-subtle focus:border-accent/60"
         />
         <Button type="submit" size="lg" disabled={state === "loading"}>
-          {state === "loading" ? (de ? "Wird eingetragen …" : "Joining …") : (de ? "Warteliste beitreten" : "Join Waitlist")}
+          {state === "loading" ? (de ? "Wird eingetragen …" : "Joining …") : (de ? "Warteliste beitreten" : "Join the waitlist")}
         </Button>
       </div>
       <Honeypot id={`${id}-website`} value={website} onChange={setWebsite} />

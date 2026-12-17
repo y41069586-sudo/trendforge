@@ -13,7 +13,7 @@ const STEPSByLanguage = localized((de) => ([
     text: (de ? "Risebrick schaut jeden Tag, wie viele Leute dein Spiel spielen." : "Risebrick checks how many people play your game every day."),
   },
   {
-    title: (de ? "Montag, 9 Uhr" : "Monday, 9 AM"),
+    title: (de ? "Mit dem Trend verglichen" : "Compared with the trend"),
     text: (de ? "Deine Woche wird mit dem Trend verglichen: wächst dein Spiel, hält es sich oder geht es runter?" : "Risebrick compares your week with the trend to see if your game is growing, holding steady or declining."),
   },
   {
@@ -70,8 +70,7 @@ export async function DashboardPreview() {
             className="mb-10"
             title={
               <>
-                {de ? "Jeden Montag eine" : "Every Monday, one"}{" "}
-                <span className="text-accent">{de ? "klare Ansage" : "clear recommendation"}</span>
+                {de ? "Jeden Montag um 9: updaten, behalten oder einstellen" : "Every Monday at 9: update, keep or retire"}
               </>
             }
             sub={de ? "Nach dem Launch musst du nicht raten, ob sich dein Spiel noch lohnt." : "After launch, you’ll know whether your game is worth more of your time."}
@@ -81,7 +80,7 @@ export async function DashboardPreview() {
             <ol className="flex flex-col gap-7">
               {STEPS.map((step, i) => (
                 <li key={step.title} className="flex gap-4">
-                  <span className="brick mt-1.5 h-7 w-9 shrink-0 text-[15px]">
+                  <span className="text-display w-5 shrink-0 text-[19px] font-extrabold text-subtle tabular-nums">
                     {i + 1}
                   </span>
                   <div>
@@ -117,10 +116,6 @@ export async function DashboardPreview() {
 
         {/* The message itself: one notification on a lock screen */}
         <figure className="relative mx-auto">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -inset-x-36 -inset-y-20 bg-[radial-gradient(closest-side,rgb(166_255_77/0.18),rgb(166_255_77/0.05)_55%,transparent)]"
-          />
           <InView
             amount={0.5}
             className="relative h-[calc(616px*var(--s))] w-[calc(300px*var(--s))] [--s:0.72] sm:[--s:0.8] lg:[--s:0.9]"

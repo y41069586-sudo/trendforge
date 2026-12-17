@@ -21,7 +21,7 @@ export default async function BillingPage() {
       <PageHeader
         title={
           <>
-            {de ? "Dein" : "Your"} <span className="text-accent">{de ? "Abo" : "Subscription"}</span>
+            {de ? "Dein" : "Your"} {de ? "Abo" : "Subscription"}
           </>
         }
         sub={de ? "Plan, freie Plätze für Spiele und Wechsel. Bezahlt wird erst zum Start." : "Check your plan, see how many game slots you have left or switch plans. You won’t pay until launch."}

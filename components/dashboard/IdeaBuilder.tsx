@@ -65,7 +65,7 @@ export function IdeaBuilder() {
     <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] xl:items-start">
       <form onSubmit={start} className="flex min-w-0 flex-col gap-8">
         <section>
-          <label htmlFor="idea" className="text-display block text-[1.45rem] leading-tight font-black text-fg">
+          <label htmlFor="idea" className="text-display block text-[1.45rem] leading-tight font-extrabold text-fg">
             {de ? "Deine Idee" : "Your idea"}
           </label>
           <p className="mt-1.5 mb-3.5 text-[14.5px] leading-relaxed text-muted">{de ? "Was macht man, wo spielt es, was ist besonders. Je genauer, desto näher kommt das Spiel an deine Idee." : "Describe what players do, the setting and what makes it special. The more detail you give, the closer the game will be to your idea."}</p>
@@ -88,7 +88,7 @@ export function IdeaBuilder() {
 
         <section>
           <div className="mb-3.5 flex items-baseline justify-between gap-4">
-            <h2 className="text-display text-[1.1rem] font-black text-fg">Genre</h2>
+            <h2 className="text-display text-[1.1rem] font-extrabold text-fg">Genre</h2>
             <p className="text-[13.5px] text-muted">{de ? "Optional, sonst erkennt es Risebrick" : "Optional. Risebrick can detect it for you."}</p>
           </div>
           <fieldset>
