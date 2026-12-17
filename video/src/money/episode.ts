@@ -66,6 +66,8 @@ export type EpisodeSpec = {
   cases: CaseSpec[];
   pattern: { at: Cue; captions: Chunk[]; ride: Cue };
   product: { at: Cue; captions: Chunk[]; rows: ProductRow[]; build: Cue };
+  /** "Comment <keyword> and I'll send you the link": between product and question */
+  cta?: { at: Cue; keyword: Cue; send: Cue; captions: Chunk[]; link: string };
   outro: { at: Cue; lines: Chunk[] };
 };
 

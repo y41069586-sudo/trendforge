@@ -1,7 +1,9 @@
 /**
  * Episode 1: Grow a Garden, Steal a Brainrot, Jailbreak.
  * Voice: ElevenLabs Todd (eleven_v4), one take, sped up 6 % with ffmpeg
- * atempo (public/voiceover/money-ep1.mp3, timings in ep1-words.json).
+ * atempo (public/voiceover/money-ep1.mp3, timings in ep1-words.json). The
+ * "Comment tool" line is a second take of the same voice, cut in after
+ * "version." (the take's "So..." was dropped).
  *
  * Sources (checked 2026-12-17):
  * - Grow a Garden: built by a 16-year-old in a few days, broke Roblox's player
@@ -24,8 +26,8 @@ export const EP1: EpisodeSpec = {
   words: WORDS as Word[],
   beat: "sfx/money-ep1-beat.wav",
   vo: 0.08,
-  end: 30.1,
-  display: { sixteenyearold: "16-year-old" },
+  end: 31.2,
+  display: { sixteenyearold: "16-year-old", tool: "“tool”" },
   hook: {
     lines: [
       { from: "Roblox", to: "paid" },
@@ -99,10 +101,19 @@ export const EP1: EpisodeSpec = {
     ],
     build: "builds",
   },
+  cta: {
+    at: "Comment",
+    keyword: "tool",
+    send: "send",
+    captions: [
+      { from: "Comment", to: "tool", accent: ["tool"] },
+      { from: ["and", 2], to: "link", accent: ["link"] },
+    ],
+    link: "risebrick.com",
+  },
   outro: {
-    at: "So",
+    at: "which",
     lines: [
-      { from: "So", to: "So" },
       { from: "which", to: "should" },
       { from: "I", to: "down" },
       { from: "next", to: "next", accent: ["next"] },

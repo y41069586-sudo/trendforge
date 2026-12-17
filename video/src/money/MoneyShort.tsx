@@ -10,7 +10,7 @@
 import type React from "react";
 import { AbsoluteFill, Audio, Easing, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { LogoMark } from "../components/Logo";
-import { BG, BLUE, Burst, FPS, GREY, IN, INK, INOUT, LIME, Pointer, Pop, Ring, SANS, SERIF, Scene, Tag, WavyGrid, ez, f, lerp, sp, type } from "../short/kit";
+import { BG, BLUE, Burst, FPS, GREY, IN, INK, INOUT, LIME, Pointer, Pop, Ring, SANS, SERIF, Scene, Tag, WavyGrid, caret, ez, f, lerp, sp, type, typed } from "../short/kit";
 import { type CaseSpec, type Chunk, type Cue, type EpisodeSpec, cueIndex, norm } from "./episode";
 import { EPISODES } from "./ep1";
 
@@ -39,7 +39,7 @@ function timeline(ep: EpisodeSpec): T {
   const i = (c: Cue) => cueIndex(ep.words, c);
   const at = (c: Cue) => W[i(c)];
   const endOf = (c: Cue) => WE[i(c)];
-  const cuts = [...ep.cases.map((c) => at(c.at)), at(ep.pattern.at), at(ep.product.at), at(ep.outro.at)].map((x) => x - 0.1);
+  const cuts = [...ep.cases.map((c) => at(c.at)), at(ep.pattern.at), at(ep.product.at), ...(ep.cta ? [at(ep.cta.at)] : []), at(ep.outro.at)].map((x) => x - 0.1);
   return { ep, i, at, endOf, W, WE, cuts };
 }
 
@@ -369,6 +369,90 @@ function Product({ t, tl, a, b }: { t: number; tl: T; a: number; b: number }) {
   );
 }
 
+/* ----------------------------------------------- 4b. comment for the link */
+
+function Avatar({ size, children, bg = "#dfe2e7" }: { size: number; children?: React.ReactNode; bg?: string }) {
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: size, height: size, borderRadius: size / 2, background: bg, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      {children ?? (
+        <svg width={size} height={size} viewBox="0 0 40 40">
+          <circle cx="20" cy="15" r="7" fill="#b3b8c0" />
+          <path d="M6 38 C8 27 32 27 34 38 Z" fill="#b3b8c0" />
+        </svg>
+      )}
+    </div>
+  );
+}
+
+/** A comment field: the keyword is typed and sent, the creator replies with the link. */
+function CommentCta({ t, tl, a, b }: { t: number; tl: T; a: number; b: number }) {
+  const cta = tl.ep.cta!;
+  const word = shown(tl.ep, tl.ep.words[tl.i(cta.keyword)].w).replace(/[^\p{L}\p{N}]/gu, "");
+  const tType = tl.at(cta.keyword) + 0.02;
+  const tSent = tl.endOf(cta.keyword) - 0.02;
+  const tReply = tl.at(cta.send) - 0.05;
+  const C = { x: 90, y: 640, w: 900, h: 700 };
+  const card = sp(t, a, { damping: 16, stiffness: 190 });
+  const sent = t >= tSent;
+  const press = t >= tSent - 0.06 && t < tSent + 0.1 ? 1 : 0;
+  const posted = sp(t, tSent, { damping: 14, stiffness: 230 });
+  const reply = sp(t, tReply, { damping: 13, stiffness: 200 });
+  const chip = sp(t, tReply + 0.22, { damping: 9, stiffness: 240 });
+  const text = sent ? "" : typed(word, t, tType, tType + 0.4);
+  return (
+    <Scene t={t} a={a} b={b}>
+      <div style={{ position: "absolute", left: C.x, top: C.y, width: C.w, height: C.h, borderRadius: 44, background: "#ffffff", boxShadow: "0 50px 110px rgba(20,30,70,0.2)", border: "2px solid #eceef1", opacity: Math.min(1, card * 1.5), transform: `translate3d(0, ${(1 - Math.min(1, card)) * 160}px, 0)` }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 34, textAlign: "center", fontFamily: SANS, fontSize: 32, fontWeight: 700, color: "#8b9098" }}>Comments</div>
+        {/* your comment */}
+        {sent && (
+          <div style={{ position: "absolute", left: 44, top: 120, width: 800, height: 110, opacity: Math.min(1, posted * 2), transform: `translate3d(0, ${(1 - Math.min(1, posted)) * 110}px, 0)` }}>
+            <Avatar size={88} />
+            <div style={{ position: "absolute", left: 112, top: 2, fontFamily: SANS, fontSize: 28, fontWeight: 650, color: "#8b9098" }}>You</div>
+            <div style={{ position: "absolute", left: 112, top: 38, ...type(54) }}>{word}</div>
+          </div>
+        )}
+        {/* the reply with the link */}
+        {t >= tReply && (
+          <div style={{ position: "absolute", left: 130, top: 270, width: 730, height: 260, opacity: Math.min(1, reply * 2), transform: `translate3d(0, ${(1 - Math.min(1, reply)) * 90}px, 0) scale(${lerp(0.92, 1, Math.min(1, reply))})`, transformOrigin: "0 0" }}>
+            <Avatar size={88} bg={INK}>
+              <LogoMark size={60} />
+            </Avatar>
+            <div style={{ position: "absolute", left: 112, top: 2, display: "flex", alignItems: "center", gap: 12, fontFamily: SANS, fontSize: 28, fontWeight: 700, color: INK }}>
+              risebrick
+              <span style={{ padding: "4px 12px", borderRadius: 8, background: "#eef1f5", fontSize: 22, fontWeight: 650, color: "#5b6068" }}>Creator</span>
+            </div>
+            <div style={{ position: "absolute", left: 112, top: 44, fontFamily: SANS, fontSize: 40, fontWeight: 650, letterSpacing: "-0.03em", color: INK }}>Here's your link:</div>
+            <div style={{ position: "absolute", left: 112, top: 112, padding: "20px 32px", borderRadius: 24, background: LIME, display: "flex", alignItems: "center", gap: 18, fontFamily: SANS, fontSize: 50, fontWeight: 800, letterSpacing: "-0.04em", color: "#0b1404", boxShadow: "inset 0 -7px 0 #3f8a12, 0 18px 34px rgba(60,120,20,0.25)", opacity: Math.min(1, chip * 2), transform: `scale(${lerp(0.5, 1, chip)})`, transformOrigin: "0 50%" }}>
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#0b1404" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2" />
+                <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" />
+              </svg>
+              {cta.link}
+            </div>
+          </div>
+        )}
+        {/* the field */}
+        <div style={{ position: "absolute", left: 30, right: 30, bottom: 30, height: 116, borderRadius: 58, background: "#f2f3f5", border: `3px solid ${t >= tType && !sent ? BLUE : "#e6e8eb"}` }}>
+          <div style={{ position: "absolute", left: 40, top: 0, bottom: 0, display: "flex", alignItems: "center", fontFamily: SANS, fontSize: 48, fontWeight: 700, letterSpacing: "-0.03em", color: text ? INK : "#a3a8b0" }}>
+            {text || (t < tType || sent ? "Add comment..." : "")}
+            {t >= tType && !sent && <span style={{ display: "inline-block", width: 4, height: 54, marginLeft: 4, background: BLUE, opacity: caret(t) ? 1 : 0 }} />}
+          </div>
+          <div style={{ position: "absolute", right: 14, top: 14, width: 88, height: 88, borderRadius: 44, background: text || press ? BLUE : "#cfd3d9", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${press ? 0.86 : 1})` }}>
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 19V5" />
+              <path d="M5 12l7-7 7 7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <Ring t={t} at={tSent} x={C.x + C.w - 74} y={C.y + C.h - 88} color={BLUE} size={200} />
+      <Ring t={t} at={tReply + 0.22} x={C.x + 130 + 112 + 220} y={C.y + 270 + 160} color={LIME} size={300} />
+      <Burst t={t} at={tReply + 0.25} x={C.x + 460} y={C.y + 430} n={22} z={45} />
+      <Captions t={t} tl={tl} chunks={cta.captions} y={250} size={110} until={b} />
+    </Scene>
+  );
+}
+
 /* -------------------------------------------------- 5. the question */
 
 function Outro({ t, tl, a }: { t: number; tl: T; a: number }) {
@@ -376,13 +460,14 @@ function Outro({ t, tl, a }: { t: number; tl: T; a: number }) {
   const end = ep.end;
   const loop = ez(t, end - 0.35, end, Easing.bezier(0.6, 0, 0.9, 0.4));
   const slots = [...ep.cases.map((c) => hd(c.thumbs[0])), null];
-  const tQ = tl.at(ep.outro.lines[1].from);
+  const tQ = tl.at(ep.outro.lines[0].from);
+  const nL = ep.outro.lines.length;
   const typing = Math.floor(t * 5) % 3;
   return (
     <Scene t={t} a={a} b={end} last>
       <div style={{ position: "absolute", left: 50, right: 50, top: 170, opacity: 1 - loop }}>
         {ep.outro.lines.map((c, k) => (
-          <Line key={k} t={t} tl={tl} chunk={c} size={[80, 104, 104, 190][k] ?? 104} style={{ marginTop: k ? 8 : 0, color: k === 0 ? GREY : undefined, lineHeight: k === 3 ? 0.9 : undefined }} />
+          <Line key={k} t={t} tl={tl} chunk={c} size={k === nL - 1 ? 190 : 104} style={{ marginTop: k ? 8 : 0, lineHeight: k === nL - 1 ? 0.9 : undefined }} />
         ))}
       </div>
       {slots.map((src, k) => {
@@ -421,7 +506,8 @@ function camera(t: number, tl: T) {
     ...ep.cases.flatMap((c) => [tl.at(c.stat.at), ...(c.stamp ? [tl.at(c.stamp.at)] : [])]),
     tl.at(ep.pattern.ride),
     tl.at(ep.product.build),
-    tl.at(ep.outro.lines[2].to),
+    ...(ep.cta ? [tl.at(ep.cta.keyword), tl.at(ep.cta.send)] : []),
+    tl.at(ep.outro.lines[ep.outro.lines.length - 2].to),
   ];
   let s = 1;
   let x = 0;
@@ -454,6 +540,14 @@ function Sound({ tl }: { tl: T }) {
     { at: tl.at(ep.pattern.ride), file: "whoosh-long", volume: 0.35 },
     { at: tl.at(ep.product.build) - 0.12, file: "click", volume: 0.7 },
     { at: tl.at(ep.product.build) + 0.15, file: "whoosh", volume: 0.35 },
+    ...(ep.cta
+      ? [
+          ...Array.from({ length: 4 }, (_, k) => ({ at: tl.at(ep.cta!.keyword) + 0.05 + k * 0.1, file: `key-${k + 1}`, volume: 0.4 })),
+          { at: tl.endOf(ep.cta.keyword) - 0.06, file: "click", volume: 0.6 },
+          { at: tl.at(ep.cta.send) - 0.08, file: "whoosh", volume: 0.3 },
+          { at: tl.at(ep.cta.send) + 0.17, file: "impact", volume: 0.35 },
+        ]
+      : []),
     { at: ep.end - 0.4, file: "whoosh-long", volume: 0.35 },
   ];
   return (
@@ -482,7 +576,8 @@ export function MoneyShort({ episode = "ep1" }: { episode?: string }) {
   const nCases = ep.cases.length;
   const tPattern = tl.cuts[nCases];
   const tProduct = tl.cuts[nCases + 1];
-  const tOutro = tl.cuts[nCases + 2];
+  const tCta = ep.cta ? tl.cuts[nCases + 2] : null;
+  const tOutro = tl.cuts[nCases + (ep.cta ? 3 : 2)];
   return (
     <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>
       <WavyGrid t={t} />
@@ -492,7 +587,8 @@ export function MoneyShort({ episode = "ep1" }: { episode?: string }) {
           <Case key={c.universeId} t={t} tl={tl} c={c} n={k + 1} a={tl.cuts[k]} b={tl.cuts[k + 1]} />
         ))}
         <Pattern t={t} tl={tl} a={tPattern} b={tProduct} />
-        <Product t={t} tl={tl} a={tProduct} b={tOutro} />
+        <Product t={t} tl={tl} a={tProduct} b={tCta ?? tOutro} />
+        {tCta !== null && <CommentCta t={t} tl={tl} a={tCta} b={tOutro} />}
         <Outro t={t} tl={tl} a={tOutro} />
       </AbsoluteFill>
       <Sound tl={tl} />
