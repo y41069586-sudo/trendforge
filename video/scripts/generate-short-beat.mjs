@@ -5,24 +5,41 @@
  * frame. Times follow src/short/timing.ts (voice offset included): hits on the
  * hook numbers, a short break before "The trick?", riser into "Hit Build",
  * calm end card. Pure Node. Run: node scripts/generate-short-beat.mjs
+ *
+ * Other videos pass a cue file (times in video seconds, voice offset
+ * included): node scripts/generate-short-beat.mjs src/money/ep1-beat.json
+ * { out, len, drop, build, end, hits: [[t, amp]], ticks: [t], success: t, bells: [t] }
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SR = 44100;
-const LEN = 30;
+const VO = 0.08;
+const CUES = process.argv[2]
+  ? JSON.parse(readFileSync(process.argv[2], "utf8"))
+  : {
+      out: "short-beat.wav",
+      len: 30,
+      drop: 11.44 + VO, // "The trick?"
+      build: 19.92 + VO, // "Build."
+      end: 26.56 + VO, // "Join the waitlist"
+      hits: [[1.44 + VO, 1], [3.76 + VO, 1.1], [6.8 + VO, 0.9], [8.04 + VO, 0.8]], // "eighty-one", "five weeks", "space", "whole game"
+      ticks: [21.36 + VO, 22.36 + VO, 23.28 + VO], // "scripts", "map", "game"
+      success: 25.36 + VO, // "Roblox account"
+      bells: [27.52 + VO],
+    };
+const LEN = CUES.len;
 const N = Math.ceil(LEN * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
 
-const VO = 0.08;
 const BPM = 120;
 const BEAT = 60 / BPM;
 const BAR = BEAT * 4;
-const TRICK = 11.44 + VO; // "The trick?"
-const BUILD = 19.92 + VO; // "Build."
-const END = 26.56 + VO; // "Join the waitlist"
+const TRICK = CUES.drop;
+const BUILD = CUES.build;
+const END = CUES.end;
 const ORIGIN = TRICK - Math.ceil(TRICK / BAR) * BAR; // bar grid lands on "The trick?"
 
 let seed = 424242;
@@ -215,13 +232,8 @@ for (let b = firstBar; b <= lastBar; b++) {
   }
 }
 
-// Hook hits: "eighty-one", "five weeks", "space", "whole game"
-for (const [at, a] of [
-  [1.44 + VO, 1],
-  [3.76 + VO, 1.1],
-  [6.8 + VO, 0.9],
-  [8.04 + VO, 0.8],
-]) {
+// Hook hits
+for (const [at, a] of CUES.hits) {
   kick(at, a);
   sub(at, n2f(29), 0.8, a);
 }
@@ -233,17 +245,17 @@ sub(TRICK, n2f(29), 1.0, 1);
 riser(BUILD - 0.9, BUILD - 0.02, 1);
 kick(BUILD, 1.2);
 sub(BUILD, n2f(29), 1.2, 1.1);
-// "scripts", "map", "game"
-for (const at of [21.36, 22.36, 23.28]) kick(at + VO, 0.6);
-// "Roblox account" success
-kick(25.36 + VO, 0.9);
-bell(25.4 + VO, n2f(84), 0.6);
+for (const at of CUES.ticks) kick(at, 0.6);
+if (CUES.success != null) {
+  kick(CUES.success, 0.9);
+  bell(CUES.success + 0.04, n2f(84), 0.6);
+}
 // End card
 kick(END, 1);
 sub(END, n2f(29), 1.6, 0.9);
 bell(END, n2f(77), 1);
 bell(END + 0.02, n2f(84), 0.5);
-bell(27.52 + VO, n2f(81), 0.7);
+for (const at of CUES.bells) bell(at, n2f(81), 0.7);
 
 let peak = 0;
 for (let i = 0; i < N; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
@@ -266,7 +278,7 @@ for (let i = 0; i < N; i++) {
   buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, L[i] * gain * fade)) * 32767), 44 + i * 4);
   buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, R[i] * gain * fade)) * 32767), 46 + i * 4);
 }
-const out = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "sfx", "short-beat.wav");
+const out = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "sfx", CUES.out);
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, buf);
-console.log(`short-beat.wav written (${LEN}s, trick at ${TRICK.toFixed(2)}s)`);
+console.log(`${CUES.out} written (${LEN}s, drop at ${TRICK.toFixed(2)}s)`);
