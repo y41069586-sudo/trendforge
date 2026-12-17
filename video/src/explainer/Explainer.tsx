@@ -385,9 +385,6 @@ function Coverflow({ t }: { t: number }) {
   return (
     <SceneBox t={t} a={a} b={b} bg="#07080a" z={4}>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 50% at 50% 45%, #1a2233 0%, #07080a 75%)" }} />
-      <div style={{ position: "absolute", left: 80, top: 64, opacity: ez(t, a + 0.2, a + 0.7) }}>
-        <Label color="#6f7681">Climbing Roblox right now · Dec 17, 2026</Label>
-      </div>
       <div style={{ position: "absolute", inset: 0, perspective: 1800 }}>
         {FLOW.map((g, i) => {
           const d = i - cpos;
