@@ -1,3 +1,4 @@
+import { timeout } from "./deadline.ts";
 import { fileURLToPath } from "node:url";
 /**
  * Quality gates a generated game must pass before it may leave the engine.
@@ -32,6 +33,7 @@ export function seleneGate(projectDir: string): GateResult {
     copyFileSync(join(ENGINE_DIR, file), join(projectDir, file));
   const run = spawnSync("selene", ["--display-style", "quiet", "src"], {
     cwd: projectDir,
+    timeout: timeout(),
     encoding: "utf8",
   });
   if (run.error)
@@ -74,7 +76,7 @@ export function placeGate(result: BuildResult): GateResult {
       result.placeFile,
       result.order.join(","),
     ],
-    { cwd: ENGINE_DIR, encoding: "utf8" },
+    { cwd: ENGINE_DIR, timeout: timeout(), encoding: "utf8" },
   );
   if (run.error)
     return {
@@ -119,7 +121,7 @@ export function typeGate(dir: string, ...paths: string[]): GateResult {
       "**/test.luau",
       ...paths,
     ],
-    { cwd: dir, encoding: "utf8" },
+    { cwd: dir, timeout: timeout(), encoding: "utf8" },
   );
   const findings = (run.error?.message ?? run.stdout + run.stderr)
     .split("\n")
@@ -139,7 +141,7 @@ export function rulesGate(result: BuildResult): GateResult {
       "scripts/simulate.luau",
       join(result.projectDir, "src/shared/Config.json"),
     ],
-    { cwd: ENGINE_DIR, encoding: "utf8", timeout: 15000 },
+    { cwd: ENGINE_DIR, encoding: "utf8", timeout: timeout(15000) },
   );
   const line = run.stdout
     ?.split("\n")
@@ -179,6 +181,7 @@ export function libraryLintGate(): GateResult {
     ["--display-style", "quiet", "library", "runtime", "scripts"],
     {
       cwd: ENGINE_DIR,
+      timeout: timeout(),
       encoding: "utf8",
     },
   );
@@ -212,7 +215,11 @@ export function libraryTestGate(
   filter?: string,
 ): GateResult & { passed: number } {
   const args = ["run", "scripts/test-luau.luau", ...(filter ? [filter] : [])];
-  const run = spawnSync("lune", args, { cwd: ENGINE_DIR, encoding: "utf8" });
+  const run = spawnSync("lune", args, {
+    cwd: ENGINE_DIR,
+    timeout: timeout(),
+    encoding: "utf8",
+  });
   if (run.error) {
     return {
       gate: "luau-tests",

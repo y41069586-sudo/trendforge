@@ -1,3 +1,4 @@
+import { timeout } from "./deadline.ts";
 import { fileURLToPath } from "node:url";
 /**
  * GameSpec → Rojo project → Roblox place file.
@@ -184,6 +185,7 @@ export function writeProject(
 export function rojoBuild(result: BuildResult): void {
   execFileSync("rojo", ["build", "default.project.json", "-o", "game.rbxlx"], {
     cwd: result.projectDir,
+    timeout: timeout(),
     stdio: "pipe",
   });
 }
