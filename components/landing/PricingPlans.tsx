@@ -88,7 +88,7 @@ export function BillingSwitch({
             {o.id === "year" && (
               <span
                 className={cn(
-                  "rounded-[6px] px-1.5 py-0.5 text-[12px] font-extrabold transition-colors duration-300",
+                  "rounded-[6px] px-1.5 py-0.5 text-[12px] font-black transition-colors duration-300",
                   on ? "bg-[#0a1404] text-accent" : "bg-accent/15 text-accent",
                 )}
               >
@@ -115,7 +115,7 @@ function Price({ value, still }: { value: number; still: boolean }) {
           animate={{ opacity: 1, y: 0 }}
           exit={still ? { opacity: 0 } : { opacity: 0, y: -18 }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="text-display block text-[2.9rem] leading-none font-extrabold tracking-[-0.045em] text-fg tabular-nums"
+          className="text-display block text-[2.9rem] leading-none font-black tracking-[-0.045em] text-fg tabular-nums"
         >
           {formatEuro(value)}
         </m.span>
@@ -158,7 +158,7 @@ export function PricingPlans() {
                 )}
               >
                 {p.badge && (
-                  <span className="btn-mini absolute -top-3.5 right-6 px-3.5 py-1.5 text-[13px]">
+                  <span className="btn-mini absolute -top-3.5 right-6 rotate-[4deg] px-3.5 py-1.5 text-[13px]">
                     {p.badge}
                   </span>
                 )}
@@ -171,7 +171,7 @@ export function PricingPlans() {
                       className="shrink-0"
                     />
                   )}
-                  <h3 className="text-display text-[22px] font-extrabold text-fg">{p.name}</h3>
+                  <h3 className="text-display text-[22px] font-black text-fg">{p.name}</h3>
                 </div>
                 <p className="mt-2 min-h-[3rem] text-[14px] leading-relaxed text-muted">
                   {p.tagline}

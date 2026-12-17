@@ -5,6 +5,13 @@ import { useLanguage } from "@/lib/use-language";
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
+import {
+  IconChart,
+  IconHelp,
+  IconHome,
+  IconSparkle,
+  IconTag,
+} from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 import { openWaitlist } from "@/lib/waitlist-ui";
@@ -37,14 +44,14 @@ function LanguagePicker() {
 }
 
 const LINKSByLanguage = localized((de) => ([
-  { href: "#top", label: (de ? "Start" : "Home") },
-  { href: "#so-gehts", label: (de ? "So geht's" : "How it works") },
-  { href: "#themes", label: "Themes" },
-  { href: "#preise", label: (de ? "Preise" : "Pricing") },
-  { href: "#faq", label: "FAQ" },
+  { href: "#top", label: (de ? "Start" : "Home"), Icon: IconHome },
+  { href: "#so-gehts", label: (de ? "So geht's" : "How it works"), Icon: IconChart },
+  { href: "#themes", label: "Themes", Icon: IconSparkle },
+  { href: "#preise", label: (de ? "Preise" : "Pricing"), Icon: IconTag },
+  { href: "#faq", label: "FAQ", Icon: IconHelp },
 ]));
 
-/** Nav: logo left, plain text links with an underline for the active section, CTA right. */
+/** Floating glass nav (Gaming-Look): logo left, pill of links centre, CTA right. */
 export function Nav() {
   const locale = useLanguage();
   const de = locale === "de";
@@ -95,8 +102,8 @@ export function Nav() {
         />
         <Logo />
 
-        <ul className="hidden items-center gap-7 lg:flex">
-          {LINKS.filter((l) => l.href !== "#top").map(({ href, label }) => {
+        <ul className="hidden items-center gap-1 rounded-[13px] border-[1.5px] border-white/10 bg-[#0c0e12]/90 p-1 shadow-[inset_0_2px_0_rgb(0_0_0/0.35)] lg:flex">
+          {LINKS.map(({ href, label, Icon }) => {
             const on = active === href;
             return (
               <li key={href}>
@@ -104,18 +111,14 @@ export function Nav() {
                   href={href}
                   aria-current={on ? "true" : undefined}
                   className={cn(
-                    "relative block py-2 text-[14.5px] font-medium transition-colors",
-                    on ? "text-fg" : "text-muted hover:text-fg",
+                    "flex items-center gap-2 rounded-[9px] px-3.5 py-2 text-[13.5px] font-semibold transition-colors",
+                    on
+                      ? "bg-[linear-gradient(180deg,#2a3038,#20252c)] text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_2px_0_#050608] [&>svg]:text-accent"
+                      : "text-fg-2 hover:text-fg",
                   )}
                 >
+                  <Icon className="size-[15px]" />
                   {label}
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "absolute inset-x-0 -bottom-0.5 h-[2px] origin-left bg-accent transition-transform duration-300",
-                      on ? "scale-x-100" : "scale-x-0",
-                    )}
-                  />
                 </a>
               </li>
             );
@@ -134,7 +137,7 @@ export function Nav() {
               openWaitlist();
             }}
           >
-            {de ? "Warteliste beitreten" : "Join the waitlist"}
+            {de ? "Warteliste beitreten" : "Join Waitlist"}
           </ButtonLink>
         </div>
 
@@ -171,13 +174,14 @@ export function Nav() {
             className="relative mx-auto mt-2 max-w-6xl rounded-[22px] border border-white/10 bg-[#0d1013]/97 p-3 lg:hidden"
           >
             <ul className="flex flex-col">
-              {LINKS.map(({ href, label }) => (
+              {LINKS.map(({ href, label, Icon }) => (
                 <li key={href}>
                   <a
                     href={href}
                     onClick={() => setOpen(false)}
                     className="flex items-center gap-3 rounded-[14px] px-3 py-3 text-[15px] text-fg-2 hover:bg-white/5 hover:text-fg"
                   >
+                    <Icon className="text-accent" />
                     {label}
                   </a>
                 </li>
@@ -194,7 +198,7 @@ export function Nav() {
                   openWaitlist();
                 }}
               >
-                {de ? "Warteliste beitreten" : "Join the waitlist"}
+                {de ? "Warteliste beitreten" : "Join Waitlist"}
               </ButtonLink>
             </div>
           </m.div>

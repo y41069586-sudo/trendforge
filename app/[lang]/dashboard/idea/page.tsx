@@ -19,7 +19,7 @@ export default async function IdeaPage() {
       <PageHeader
         title={
           <>
-            {de ? "Ein Satz reicht für" : "One sentence is all it takes to build"} {de ? "dein Spiel" : "your game"}
+            {de ? "Ein Satz reicht für" : "One sentence is all it takes to build"} <span className="text-accent">{de ? "dein Spiel" : "your game"}</span>
           </>
         }
         sub={de ? "Horror mit Story, Tycoon, Obby, Flugzeuge oder etwas ganz Neues. Risebrick baut es, testet es und zeigt es dir, bevor es live geht." : "Story-driven horror, a tycoon, an obby, planes or something entirely new. Risebrick builds it, tests it and shows it to you before it goes live."}

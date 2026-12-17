@@ -50,7 +50,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       className="card-game !rounded-[22px] p-7 sm:p-8"
     >
-      <h1 className="text-display text-[1.9rem] leading-tight font-extrabold text-fg">
+      <h1 className="text-display text-[1.9rem] leading-tight font-black text-fg">
         {isSignup ? (
           <>
             {de ? "Konto" : "Create"} <span className="text-accent">{de ? "erstellen" : "account"}</span>

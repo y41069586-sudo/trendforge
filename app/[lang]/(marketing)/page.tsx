@@ -26,12 +26,16 @@ export default async function LandingPage() {
       <Nav />
       <main className="relative isolate">
         <div aria-hidden className="page-world" />
+        {/* No overflow clip around the report: a clipping ancestor makes the
+            sticky phone shake on iOS Safari. */}
         <div className="overflow-x-clip">
           <Hero />
           <Suspense><TrendTicker risers={trendRisers} /></Suspense>
           <Suspense><HowItWorks /></Suspense>
           <Suspense><GameModesSection /></Suspense>
-          <Suspense><DashboardPreview /></Suspense>
+        </div>
+        <Suspense><DashboardPreview /></Suspense>
+        <div className="overflow-x-clip">
           <Suspense><Pricing /></Suspense>
           <Suspense><FaqSection /></Suspense>
           <Suspense><Waitlist /></Suspense>

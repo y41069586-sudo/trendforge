@@ -111,8 +111,8 @@ export function WaitlistDock() {
               <div className="relative p-2 sm:p-3">
                 <div className="mb-4 flex items-start justify-between gap-4 pr-1">
                   <div>
-                    <p className="text-display text-[19px] font-extrabold tracking-[-0.03em] text-fg">
-                      {de ? "Trag dich vor dem Start ein" : "Get on the list before launch"}
+                    <p className="text-display text-[19px] font-black tracking-[-0.03em] text-fg">
+                      {de ? "Sei beim" : "Join us at"} <span className="text-accent">{de ? "Start" : "launch"}</span>{de && " dabei"}
                     </p>
                     <p className="mt-1 text-[13.5px] text-muted">
                       {de ? "Kostenlos und unverbindlich. Nur ab 18." : "Free to join. Ages 18 and up."}
@@ -145,7 +145,7 @@ export function WaitlistDock() {
                   onClick={() => setExpanded(true)}
                   className="shrink-0"
                 >
-                  {de ? "Warteliste beitreten" : "Join the waitlist"}
+                  {de ? "Warteliste beitreten" : "Join Waitlist"}
                 </Button>
                 <button
                   type="button"

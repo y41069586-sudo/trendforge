@@ -35,8 +35,8 @@ export default async function DashboardHome() {
     <>
       <div className="mb-10">
         <p className="text-[15px] text-muted">Hey {first || (de ? "du" : "there")}</p>
-        <h1 className="text-display mt-1 text-[2.2rem] leading-[1.05] font-extrabold text-fg sm:text-[3rem]">
-          {de ? "Was baust du" : "What are you building"} {de ? "heute" : "today"}?
+        <h1 className="text-display mt-1 text-[2.2rem] leading-[1.05] font-black text-fg sm:text-[3rem]">
+          {de ? "Was baust du" : "What are you building"} <span className="text-accent">{de ? "heute" : "today"}</span>?
         </h1>
       </div>
 
@@ -70,7 +70,7 @@ export default async function DashboardHome() {
       <section className="mt-14">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-display text-[1.45rem] font-extrabold text-fg">{de ? "Deine Spiele" : "Your games"}</h2>
+            <h2 className="text-display text-[1.45rem] font-black text-fg">{de ? "Deine Spiele" : "Your games"}</h2>
             <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-muted">
               <IconClock className="size-3.5" />
               {de ? "Nächste Ansage am Montag um 9 Uhr" : "Next recommendation on Monday at 9 AM"}
@@ -123,7 +123,7 @@ function ModeCard({ href, icon, title, text, cta, children }: { href: string; ic
       <div className="flex flex-1 flex-col gap-3 border-t border-white/[0.06] px-6 pt-6 pb-7 sm:px-8">
         <div className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-[11px] bg-white/[0.06] text-accent">{icon}</span>
-          <h2 className="text-display text-[23px] font-extrabold text-fg">{title}</h2>
+          <h2 className="text-display text-[23px] font-black text-fg">{title}</h2>
         </div>
         <p className="max-w-[420px] text-[15px] leading-relaxed text-fg-2">{text}</p>
         <span className="btn-game text-display mt-auto inline-flex h-11 w-fit items-center gap-2 rounded-[13px] bg-[linear-gradient(180deg,#b9ff70,#9cf242)] px-5 text-[14px] font-extrabold text-[#0a1404]">

@@ -24,7 +24,7 @@ export default async function TrendsPage() {
       <PageHeader
         title={
           <>
-            {de ? "Welcher Trend wird" : "Which trend will become"} {de ? "dein Spiel" : "your game"}?
+            {de ? "Welcher Trend wird" : "Which trend will become"} <span className="text-accent">{de ? "dein Spiel" : "your game"}</span>?
           </>
         }
         sub={

@@ -40,7 +40,7 @@ export function Logo({ href: target, className }: { href?: string; className?: s
   return (
     <Link href={target ?? (de ? "/de" : "/en")} className={cn("group inline-flex items-center gap-2.5", className)} aria-label={de ? "Risebrick Startseite" : "Risebrick home"}>
       <LogoMark className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-0.5" />
-      <span className="text-display text-[18px] font-extrabold tracking-[-0.04em] text-fg">risebrick</span>
+      <span className="text-display text-[18px] font-black tracking-[-0.04em] text-fg">risebrick</span>
     </Link>
   );
 }

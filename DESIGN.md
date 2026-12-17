@@ -1,18 +1,16 @@
 # Design
 
-The visual system for risebrick.com. Owner decisions are binding and marked **(Owner)**. Everything else is our own rule, written so the generic AI/template look does not creep back in. Research behind it: `reports/Premium UI statt Vibe Coding.md` and the "KI-Look" pass of 17.12.2026 (below).
-
-## Why the page looked AI-made (Owner, 17.12.2026: "jeder sagt, es sieht aus wie KI")
-
-No single detail gives it away. The tell is a stack of defaults: a lime word in every heading, glow on every button and card, centered heading + subline in every section, a pill badge above the hero headline, icons in every nav link and above every card title, three identical cards, a dot pattern behind everything, a giant faded wordmark in the footer, Title Case buttons, em dashes, Geist/Montserrat. The 17.12. pass removed all of these. **Do not bring any of them back.** Before adding UI, check it against this list (sources: utsubo.com "Built with AI" signals, pixelslop slop catalogue, Laith0003 anti-slop ban list, Kosta Canatselis "Spot the slop", 21st.dev).
+The visual system for trendforge.app. Owner decisions are binding and marked **(Owner)**. Everything else is our own rule, written so the generic AI/template look does not creep back in. Research behind it: `reports/Premium UI statt Vibe Coding.md`.
 
 ## World
 
-A tool for adult Roblox developers, built from the language of building games (bricks, studs, game UI) without imitating Roblox. Calm surfaces, one strong accent, real data.
+A premium gaming tool for the Roblox creator economy. **Gaming-Look across the whole page (Owner, Dec. 2026)**, based on the owner's hero mockup: large rendered block worlds, glass navigation with icons, strong lime with glow, a bold rounded display font, game cards with images and badges. Every section uses the same few building blocks so the page reads as one piece, not as separate widgets.
 
-- **Black background stays (Owner).** `--color-bg #0a0b0d`, plain. No light pools, no dot/stud pattern behind the landing (`.page-world` is now empty).
-- **Renders:** the hero world (`public/hero-world.jpg`) and the art slots in `lib/config.ts` (`art`). Each render appears once per page and is labelled "Illustration". No Roblox logo, no real game's assets.
-- **Rejected by the owner, never bring back:** mascots or builder figures on the site, sparks/squash effects, the blue Roblox Studio selection frame, a white background, empty "coming soon" slot grids, the pinned Manifesto section, sticky scroll stages in the Monday section.
+- **Black background stays (Owner).** `--color-bg #0a0b0d`. One continuous backdrop for the whole landing: `.page-world` (static lime/teal light pools + a studded baseplate), never a new background per section.
+- **Renders:** the hero world (`public/hero-world.jpg`) and the art slots in `lib/config.ts` (`art`). Prompts for new renders: `docs/bild-prompts.md`. Every render shown as "dein Spiel" is labelled "Illustration". No Roblox logo, no real game's assets.
+- **Rejected by the owner, never bring back:** mascots or builder figures, sparks/squash effects, the blue Roblox Studio selection frame, a white background, empty "coming soon" slot grids.
+- The Dec. 2026 Gaming-Look **replaces** the earlier rules "no pills", "no glows" and "no accented words in headlines".
+- **Roblox-Vibe (Owner, Dec. 2026: "krassen Roblox-Vibe"):** the UI talks like the UI of a Roblox game, not like a SaaS. Panels with a hard bottom edge, chunky buttons that sink when pressed, a studded baseplate behind the page, brick step numbers, shop-style pricing, toy-block lettering on the lime phrase. Built from the generic language of building games (studs, bricks, game UI): no Roblox logo, no Builder Sans, nothing that looks like an official Roblox product.
 
 ## Color
 
@@ -23,54 +21,58 @@ A tool for adult Roblox developers, built from the language of building games (b
 | `fg` | #eceef1 | headings, key values (16.9:1) |
 | `fg-2` | #c3c7cd | body text (11.6:1) |
 | `muted` | #9ca1a9 | secondary text (7.6:1) |
-| `subtle` | #7f848d | tertiary, captions, step numbers (5.2:1 on bg) |
-| `accent` | #a6ff4d | primary action, growth, "Updaten", active nav underline, selection |
-| `info` | #6ca8ff | "Behalten" only |
+| `subtle` | #7f848d | tertiary, captions only (5.2:1 on bg, ≥4.7:1 on panels) |
+| `accent` | #a6ff4d | primary action, growth, "Updaten", active nav/selection, one accent phrase per section heading |
+| `info` | #6ca8ff | "Behalten" in charts only |
 | `warn` | #ffc24d | example/demo data markers only |
 
-**Lime rule:** lime means "do this" or "this grows". Allowed: primary buttons, the one accent phrase in the hero headline, selected states, the recommended plan's rim, growth numbers. **Not** in section headings, not as glow, not as background light, not for decoration.
+Lines: white at 6 % (hairline), 9–12 % (cards, controls), 14 % (strong).
+
+**Lime rule:** lime is the brand energy. Allowed: primary buttons (with glow), the accent phrase in each section heading, active/selected states, the highlighted card (`card-game-accent`), growth numbers and badges. Not for body text, not for plain icons in neutral places.
 
 ## Type
 
-- **One family: Archivo** (`next/font/google`, variable with `wdth`). Body at normal width. Headlines, prices, buttons and big numbers use `text-display` = Archivo **expanded** (`font-stretch: 118%`), weight 800, tracking -0.025em.
-- Geist Mono only for real code (dashboard generator).
+- **Display: Montserrat 600–900** (`text-display`, `--font-display`) for all headings, card titles, prices, buttons and big numbers. Section headings and the hero are **900 (black)**, the classic heavy game-UI weight. Tracking -0.035em to -0.045em.
+- **Toy lettering:** the lime phrase in every `h1`–`h3` automatically gets a solid extruded edge (`:is(h1,h2,h3) .text-accent` in `globals.css`). Elsewhere: `.text-toy`, `.text-toy-info`, `.text-toy-grey` (the big verdict words). Static `text-shadow` only.
+- **Body: Geist Sans.** **Geist Mono only for real code** (dashboard generator).
 - Scale: 13 / 15 / 17 / 22 / 28 / display (h2 2.2–3.1rem, h1 up to 4.4rem). Nothing below 12px.
-- **Headings:** sentence case, white, max two lines, a concrete sentence only Risebrick could say ("Every Monday at 9: update, keep or retire"), no lime word, no gradient text, no extruded "toy" shadow. The hero keeps its single lime phrase.
-- Buttons and labels in sentence case ("Join the waitlist", not "Join Waitlist"). No em dashes in copy. No ALL-CAPS labels, no " · " meta strings, no Unicode glyphs as icons.
-- Numbers: `tabular-nums`; a number on the page names its date or source ("On December 15, 2.1M people were playing …").
+- Section headings: max two lines, one phrase in `text-accent` (`<span className="text-accent">`). No gradient text.
+- Numbers: `tabular-nums` in every data context.
+- No ALL-CAPS labels, no " · " meta strings. Unicode glyphs are not icons; use `components/ui/icons.tsx`.
 
 ## Shape and depth
 
-Solid blocks with a hard bottom edge, like in-game UI, but no glow.
+Everything is a solid block with a **hard bottom edge** (box-shadow `0 Npx 0 <darker>`), like in-game UI. No floating glass.
 
-- **Panel:** `.card-game` (radius 16px, 1.5px border, slate gradient, 6px black edge). Hover lifts 3px, border to 20 % white. `.card-game-accent` (lime rim, green edge, no glow) only for the recommended plan.
-- **Buttons:** `.btn-game` (lime face, green edge, sinks when pressed, no outer glow) and `.btn-game-dark`.
-- **Minis inside visuals:** `.btn-mini`, `.tile-dark`. Step numbers are plain `subtle` numerals next to the title, not lime bricks.
-- `BlockPile` stays on pricing because it means something (one brick per active game).
-- Glass (`backdrop-filter`) nowhere on the landing.
+- **Panel:** `.card-game` (radius 16px, 1.5px border, slate gradient, inset top light, 6px black edge). `.card-game-hover` lifts 4px and the edge grows to 10px. `.card-game-accent` = lime rim and dark-green edge (one per section). Radius overrides: 18–20px for big panels, never pills.
+- **Buttons** (`components/ui/Button`): `.btn-game` (lime face, 5px green edge, lifts on hover, sinks to 1px when pressed) and `.btn-game-dark` (slate face, black edge). Radius 14px, Montserrat extrabold. Toggles and tabs use the same two classes (selected = lime).
+- **Static minis inside visuals:** `.btn-mini` (small lime key, 3px edge: "Bauen", rank tags, badges, the open FAQ toggle) and `.tile-dark` (small slate tile, 3px edge: prompt bars, ticker items, HUD counter).
+- **Bricks:** `.brick` = lime 1×2 brick with two studs (step numbers). Isometric blocks from `components/blocks/iso.tsx` (`BlockPile` for the plan icons: one brick per active game). Brick colours (grey, blue, lime) are decoration only.
+- **Inputs and app surfaces:** `.input-game` = sunken field (12px radius, inset top shadow, lime focus ring) for every text input and textarea in the dashboard and auth. `.dash-plate` = faint stud baseplate behind dashboard and auth pages. Verdicts always come from `components/dashboard/verdict.ts` (Einstellen stays grey).
+- **Inputs:** sunken (inset dark top shadow), 12px radius. Checkbox = chunky 20px square.
+- `.pill-glass` is now a 12px tile (small labels like "Illustration"). `rounded-full` only for glows, chart dots, the phone and spinners.
+- Glows only as `box-shadow` or static gradients, never `filter: blur()`/`drop-shadow`/`backdrop-filter` on anything animated, sticky or inside the ticker.
 
 ## Layout
 
-- Everything left-aligned, including section intros (`SectionHeading` defaults to `align="left"`).
-- Vary the grid by content: the three steps are 7 + 5 columns (one big card, two stacked), not three equal cards.
-- Nav: logo, plain text links (no icons, no pill container, no "Home" link), active section = 2px lime underline, one CTA.
-- Hero: no badge or eyebrow above the headline.
-- Footer: brand block + link columns + legal line. No giant wordmark.
-- Never put an icon tile above or before every card title.
+- Hero, step cards and lab are left-aligned; section intros are centered.
+- One focus element per section (the biggest, brightest thing).
+- Labels are short sentences in sentence case, `muted`, 13–14px, often with a small icon.
 
 ## Motion
 
 - **Scroll reveals stay (Owner):** sections fade and rise slightly on enter (`Reveal`). ≤ 0.6s, one per block.
-- Card hover: translate + border, 250ms. Buttons: lift 2px, sink 4px on press (60ms).
+- Card hover: translate + border + edge, 250ms. Buttons: lift 2px on hover, sink 4px on press (60ms).
 - transform/opacity only, exponential ease-out, `usePrefersReducedMotion()` everywhere.
 
 ## Data UI
 
 - Charts follow the dataviz skill: thin lines, recessive axes, hover tooltip, table for screen readers.
-- Status is a word (Updaten / Behalten / Einstellen) in its color. "Einstellen" is neutral grey.
-- Example data is labelled once per component as a plain caption, not as a badge.
+- Sparklines inline or as the visual of a step card, always with a caption when the data is an example.
+- Status is a word (Updaten / Behalten / Einstellen) in its color. "Einstellen" is neutral grey, never alarm red.
+- Example data is labelled once per component, as a plain caption ("Beispiel mit drei erfundenen Spielen"), not as a badge.
 
 ## Checks
 
-- Design detector: `.claude/skills/impeccable/scripts/impeccable detect http://localhost:3100/` (in the cloud container: `IMPECCABLE_BROWSER=scripts/chromium-no-sandbox.sh`).
-- Waived on purpose: `marquee` for the trend ticker and `blinking-cursor` for the prompt animation (both required by the spec).
+- Design detector: `.claude/skills/impeccable/scripts/impeccable detect http://localhost:3100/` (in the cloud container: `IMPECCABLE_BROWSER=scripts/chromium-no-sandbox.sh`). The project hook runs it on every UI edit.
+- Waived on purpose: `overused-font` for Geist/Montserrat (brand), `marquee` for the trend ticker and `blinking-cursor` for the hero prompt animation (both required by the spec).

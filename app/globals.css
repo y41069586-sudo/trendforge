@@ -19,9 +19,9 @@
   --color-info: #6ca8ff;
   --color-warn: #ffc24d;
 
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-display: var(--font-archivo), ui-sans-serif, sans-serif;
+  --font-display: var(--font-montserrat), var(--font-geist-sans), ui-sans-serif, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -98,27 +98,29 @@ html.lenis body {
       transform 250ms var(--ease-out-expo);
   }
   .card-game-hover:hover {
-    border-color: rgb(255 255 255 / 0.2);
-    transform: translateY(-3px);
+    border-color: rgb(166 255 77 / 0.45);
+    transform: translateY(-4px);
     box-shadow:
       inset 0 1.5px 0 rgb(255 255 255 / 0.08),
-      0 9px 0 #050608,
-      0 26px 50px -24px rgb(0 0 0 / 0.95);
+      0 10px 0 #050608,
+      0 30px 60px -24px rgb(166 255 77 / 0.25);
   }
   /* Highlighted panel (recommendation, "your game"): lime rim and edge. */
   .card-game-accent {
-    border-color: rgb(166 255 77 / 0.55);
-    background: linear-gradient(180deg, #171c15 0%, #121510 100%);
+    border-color: rgb(166 255 77 / 0.6);
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgb(166 255 77 / 0.13), transparent 60%),
+      linear-gradient(180deg, #181f17 0%, #121610 100%);
     box-shadow:
-      inset 0 1.5px 0 rgb(166 255 77 / 0.22),
+      inset 0 1.5px 0 rgb(166 255 77 / 0.3),
       0 6px 0 #2c5c0f,
-      0 26px 50px -24px rgb(0 0 0 / 0.95);
+      0 34px 80px -30px rgb(166 255 77 / 0.4);
   }
   .card-game-accent.card-game-hover:hover {
     box-shadow:
-      inset 0 1.5px 0 rgb(166 255 77 / 0.22),
-      0 9px 0 #2c5c0f,
-      0 26px 50px -24px rgb(0 0 0 / 0.95);
+      inset 0 1.5px 0 rgb(166 255 77 / 0.3),
+      0 10px 0 #2c5c0f,
+      0 36px 80px -26px rgb(166 255 77 / 0.5);
   }
 
   /* Game button: chunky block with a hard edge that sinks when pressed. */
@@ -128,7 +130,8 @@ html.lenis body {
     box-shadow:
       inset 0 2px 0 rgb(255 255 255 / 0.55),
       inset 0 -2px 0 rgb(0 0 0 / 0.12),
-      0 var(--edge) 0 var(--edge-color);
+      0 var(--edge) 0 var(--edge-color),
+      0 calc(var(--edge) + 10px) 26px -8px rgb(166 255 77 / 0.45);
     transition:
       transform 120ms ease-out,
       box-shadow 120ms ease-out,
@@ -166,6 +169,7 @@ html.lenis body {
 
   /* Toy-block lettering: lime words get a solid extruded edge, like a game
      title. Only on the accent phrase of headings. */
+  :is(h1, h2, h3) .text-accent,
   .text-toy {
     text-shadow:
       0 0.045em 0 #4f9e1c,
@@ -243,8 +247,7 @@ html.lenis body {
   }
   .text-display {
     font-family: var(--font-display);
-    font-stretch: 118%;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.035em;
   }
 
   /* One continuous world behind the whole landing page: soft lime and teal
@@ -255,7 +258,12 @@ html.lenis body {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: none;
+    background:
+      radial-gradient(48rem 32rem at 12% 1700px, rgb(166 255 77 / 0.075), transparent 70%),
+      radial-gradient(42rem 30rem at 92% 2700px, rgb(61 242 201 / 0.06), transparent 70%),
+      radial-gradient(50rem 34rem at 10% 3900px, rgb(166 255 77 / 0.06), transparent 70%),
+      radial-gradient(46rem 32rem at 90% 5100px, rgb(166 255 77 / 0.07), transparent 70%),
+      radial-gradient(60rem 36rem at 50% 6400px, rgb(61 242 201 / 0.05), transparent 70%);
   }
   .page-world::before {
     content: "";
@@ -263,7 +271,11 @@ html.lenis body {
     inset: 900px 0 0;
     /* Baseplate: a field of studs (top light + shadow), like the ground
        plate of a building game. Static. */
-    display: none;
+    background-image:
+      radial-gradient(circle at 50% 44%, rgb(255 255 255 / 0.045) 0 6px, transparent 6.5px),
+      radial-gradient(circle at 50% 54%, rgb(0 0 0 / 0.42) 0 6px, transparent 6.5px),
+      linear-gradient(to right, rgb(255 255 255 / 0.018) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.018) 1px, transparent 1px);
     background-size: 36px 36px;
     mask-image: linear-gradient(180deg, transparent, #000 400px, #000 calc(100% - 400px), transparent);
   }

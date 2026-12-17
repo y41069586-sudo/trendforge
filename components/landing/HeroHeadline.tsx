@@ -28,7 +28,7 @@ export async function HeroHeadline() {
     <h1
       id={ID}
       suppressHydrationWarning
-      className="hero-h1 text-display relative text-[2.5rem] leading-[1.04] font-extrabold sm:text-[3.6rem] lg:text-[4.4rem]"
+      className="hero-h1 text-display relative text-[2.5rem] leading-[1.04] font-black sm:text-[3.6rem] lg:text-[4.4rem]"
     >
       {LINES.map((line, li) => (
         <span key={li} className="flex flex-wrap gap-x-[0.24em]">

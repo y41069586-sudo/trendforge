@@ -9,7 +9,7 @@ export async function Pricing() {
     <section id="preise" className="relative py-24 sm:py-32">
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
-          title={de ? "Du zahlst nach Anzahl deiner Spiele" : "You pay by how many games you run"}
+          title={<>{de ? "Ein Abo," : "One plan,"} <span className="text-accent">{de ? "dein Spiel live" : "your game live"}</span></>}
           sub={de ? "Monatlich kündbar oder jährlich günstiger. Als Founding Dev bist du vor dem offiziellen Start dabei." : "Cancel monthly or save with annual billing. Founding Devs get access before the official launch."}
         />
         <PricingPlans />

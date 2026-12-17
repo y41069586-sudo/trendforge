@@ -17,7 +17,7 @@ export function BuildSteps({ steps, current, className }: { steps: string[]; cur
             <span className={cn("flex items-center gap-2.5 text-[14px] font-semibold", now ? "text-fg" : done ? "text-fg-2" : "text-subtle")}>
               <span
                 className={cn(
-                  "text-display grid h-7 min-w-7 place-items-center rounded-[7px] px-1.5 text-[13px] font-extrabold",
+                  "text-display grid h-7 min-w-7 place-items-center rounded-[7px] px-1.5 text-[13px] font-black",
                   now || done ? "btn-mini" : "border-2 border-white/12 text-subtle",
                 )}
               >

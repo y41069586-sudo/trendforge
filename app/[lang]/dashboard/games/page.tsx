@@ -23,7 +23,7 @@ export default async function GamesPage() {
       <PageHeader
         title={
           <>
-            {de ? "Deine" : "Your"} {de ? "Spiele" : "games"}
+            {de ? "Deine" : "Your"} <span className="text-accent">{de ? "Spiele" : "games"}</span>
           </>
         }
         sub={(de ? `${live} live, ${userGames.length - live} pausiert. Jeden Tag gemessen, jeden Montag um 9 Uhr eine klare Ansage. Gespeichert werden nur Gesamtzahlen, keine Spielerdaten.` : `${live} live, ${userGames.length - live} paused. We track performance daily and send a recommendation every Monday at 9 AM. We only store totals, never individual player data.`)}

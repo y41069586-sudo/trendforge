@@ -25,7 +25,7 @@ function Figure({ label, value, className }: { label: string; value: string; cla
   return (
     <div className="min-w-0">
       <dt className="text-[12.5px] text-subtle">{label}</dt>
-      <dd className={cn("text-display mt-0.5 truncate text-[1.45rem] leading-tight font-extrabold text-fg tabular-nums", className)}>{value}</dd>
+      <dd className={cn("text-display mt-0.5 truncate text-[1.45rem] leading-tight font-black text-fg tabular-nums", className)}>{value}</dd>
     </div>
   );
 }
@@ -59,7 +59,7 @@ export async function GameCard({ item }: { item: UserGameOverview }) {
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h2 className="text-display text-[1.2rem] leading-tight font-extrabold text-fg sm:truncate sm:text-[1.35rem]">{item.generation.theme}</h2>
+              <h2 className="text-display text-[1.2rem] leading-tight font-black text-fg sm:truncate sm:text-[1.35rem]">{item.generation.theme}</h2>
               <span className="flex items-center gap-1.5 text-[13px] font-semibold text-fg-2">
                 <span className={cn("size-2 rounded-[2px]", status.dot)} />
                 {status.label}
@@ -94,7 +94,7 @@ export async function GameCard({ item }: { item: UserGameOverview }) {
               <IconClock className="size-3.5" />
               {de ? "Ansage vom Montag," : "Monday’s recommendation,"} {formatDate(rec.week_start)}
             </p>
-            <p className={cn("text-display mt-2 text-[2.6rem] leading-none font-extrabold", v.toy)}>{v.label}</p>
+            <p className={cn("text-display mt-2 text-[2.6rem] leading-none font-black", v.toy)}>{v.label}</p>
           </div>
           <p className="text-[15px] leading-relaxed text-fg-2">{rec.reasoning}</p>
           <div>
