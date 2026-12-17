@@ -3,7 +3,8 @@ import { createInterface } from "node:readline";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
-import { randomUUID } from "node:crypto";
+import sharp from "sharp";
+import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { z } from "zod";
 
@@ -43,9 +44,108 @@ export const plan = z.object({
   steps: z.array(action).min(2).max(200),
   stop: action.optional(),
 });
+// Use only argument names advertised by this Studio installation.
+export function draftPlan(players: number, tools: Tool[]) {
+  if (![1, 2, 4].includes(players)) throw Error("Expected 1, 2 or 4 clients");
+  function step(
+    name: string,
+    index: number,
+    goal: string,
+    checkpoint?: string,
+  ) {
+    const schema = tools.find((t) => t.name === name)?.inputSchema;
+    if (!schema) throw Error("Unavailable tool " + name);
+    const args = Object.fromEntries(
+      (schema.required ?? []).map((k) => [k, "REPLACE_" + k]),
+    );
+    args.studio_id = "REPLACE_client_" + index;
+    return { name, args, goal, checkpoint, waitMs: 500 };
+  }
+  const steps = [];
+  for (let i = 1; i <= players; i++)
+    steps.push(step("user_mouse_input", i, "Click Play on client " + i));
+  const targets = [
+    "Lobby",
+    "Records/Card",
+    "Records/Latch",
+    "Recovery/EastDoor",
+    "Theatre",
+    "Theatre",
+    "Theatre",
+    "Lift",
+  ];
+  for (const [i, checkpoint] of checkpoints.entries()) {
+    if (i > 0) {
+      const actor = checkpoint === "revive" ? players : 1;
+      for (let client = 1; client <= (i === 1 ? players : 1); client++) {
+        steps.push(
+          step(
+            "character_navigation",
+            i === 1 ? client : actor,
+            "Navigate near Map/" + targets[i],
+          ),
+        );
+      }
+      if (["card", "locker", "door", "revive"].includes(checkpoint))
+        steps.push(
+          step(
+            "user_keyboard_input",
+            actor,
+            "Interact using the active prompt. Verify " + checkpoint,
+          ),
+        );
+    }
+    steps.push(step("screen_capture", 1, "Capture " + checkpoint, checkpoint));
+  }
+  for (let i = 1; i <= players; i++)
+    steps.push(step("get_console_output", i, "Check warnings and errors"));
+  return { players, steps };
+}
+
+export async function inspectFrame(bytes: Buffer) {
+  if (bytes.length > 25000000) throw Error("Oversized capture");
+  const frame = sharp(bytes, { limitInputPixels: 18000000 });
+  const { format, width, height } = await frame.metadata();
+  if (!["png", "jpeg"].includes(format))
+    throw Error("Expected Studio PNG or JPEG");
+  const pixels = await frame
+    .resize(160, 90, { fit: "fill" })
+    .greyscale()
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+  const levels = Uint8Array.from(pixels).sort();
+  const low = levels[Math.floor(levels.length * 0.05)],
+    high = levels[Math.floor(levels.length * 0.95)];
+  return {
+    width,
+    height,
+    format,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    low,
+    high,
+    review:
+      high < 48 || low > 210 || high - low < 32 || width < 640 || height < 360,
+  };
+}
+export function consoleSummary(log: string) {
+  const messages = log.split("\n").filter((x) => x.trim());
+  const warnings = messages.filter((x) =>
+    /error|warn|failed|fehlgeschlagen/i.test(x),
+  );
+  // Persist diagnostics without chat, account identifiers or arbitrary console text.
+  return {
+    lines: messages.length,
+    flagged: warnings.length,
+    review: !messages.length || warnings.length > 0,
+  };
+}
+
 export function validatePlan(data: unknown, tools: Tool[]) {
   const run = plan.parse(data);
   const check = (step: z.infer<typeof action>) => {
+    if (JSON.stringify(step.args).includes("REPLACE_"))
+      throw Error("Complete the Studio plan before running");
     const schema = tools.find((t) => t.name === step.name)?.inputSchema;
     if (!schema) throw Error("Unavailable tool " + step.name);
     for (const arg of schema.required ?? [])
@@ -173,10 +273,29 @@ async function capture(file?: string) {
       );
       return;
     }
+    if (file === "--prepare") {
+      const draft = draftPlan(Number(process.argv[3]), tools);
+      mkdirSync("out", { recursive: true });
+      const path = join(
+        "out",
+        "studio-plan-" + draft.players + "-" + randomUUID() + ".json",
+      );
+      writeFileSync(path, JSON.stringify(draft, null, 2), { flag: "wx" });
+      console.log(path);
+      return;
+    }
     const run = validatePlan(JSON.parse(readFileSync(file, "utf8")), tools);
     const dir = join("out", "studio", randomUUID());
     mkdirSync(dir, { recursive: true });
     const images: string[] = [];
+    const frames = [];
+    const diagnostics = [];
+    const clients = new Set<string>();
+    const sessions = new Set(
+      run.steps
+        .filter((s) => s.name === "character_navigation")
+        .map((s) => String(s.args.studio_id)),
+    );
     let consoleReview = false;
     try {
       for (const step of run.steps) {
@@ -205,13 +324,24 @@ async function capture(file?: string) {
             "-" +
             step.checkpoint +
             (img.mimeType === "image/png" ? ".png" : ".jpg");
-          writeFileSync(join(dir, filename), Buffer.from(img.data, "base64"));
+          const bytes = Buffer.from(img.data, "base64");
+          const stats = await inspectFrame(bytes);
+          if (img.mimeType !== "image/" + stats.format)
+            throw Error("Incorrect screenshot type");
+          frames.push({ filename, ...stats });
+          writeFileSync(join(dir, filename), bytes);
           images.push(filename);
         }
         if (step.name === "get_console_output") {
           const log = res.content.map((b) => b.text ?? "").join("\n");
-          if (!log || /error|warn|failed|fehlgeschlagen/i.test(log))
-            consoleReview = true;
+          const summary = consoleSummary(log);
+          const id = String(step.args.studio_id);
+          clients.add(id);
+          diagnostics.push({
+            client: [...sessions].indexOf(id) + 1,
+            ...summary,
+          });
+          consoleReview ||= summary.review;
         }
       }
     } finally {
@@ -220,7 +350,14 @@ async function capture(file?: string) {
     const evidence = {
       requestedPlayers: run.players,
       images,
-      consoleReview,
+      diagnostics,
+      consoleReview:
+        consoleReview || [...sessions].some((id) => !clients.has(id)),
+      frames,
+      imageReview:
+        frames.some((f) => f.review) ||
+        new Set(frames.map((f) => f.sha256)).size !== frames.length,
+      vision: "pending",
       status: "ungesehen",
       needs: [
         "confirm participants",

@@ -1,3 +1,4 @@
+import { timeout } from "./deadline.ts";
 import { fileURLToPath } from "node:url";
 /**
  * GameSpec → Rojo project → Roblox place file.
@@ -103,6 +104,16 @@ export function writeProject(
     }
   }
 
+  writeFileSync(
+    join(projectDir, "custom-tests.json"),
+    JSON.stringify(
+      spec.custom.map(({ name, side, checks }) => ({
+        name,
+        side,
+        checks: checks ?? [],
+      })),
+    ),
+  );
   const fullOrder = [...order];
   for (const custom of spec.custom) {
     const id = `custom/${custom.name}`;
@@ -184,6 +195,7 @@ export function writeProject(
 export function rojoBuild(result: BuildResult): void {
   execFileSync("rojo", ["build", "default.project.json", "-o", "game.rbxlx"], {
     cwd: result.projectDir,
+    timeout: timeout(),
     stdio: "pipe",
   });
 }

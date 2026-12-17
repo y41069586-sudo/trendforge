@@ -123,19 +123,29 @@ export async function serverCheck(
           "/logs?view=STRUCTURED" +
           (token ? "&pageToken=" + encodeURIComponent(token) : ""),
       );
-      for (const chunk of logs.luauExecutionSessionTaskLogs ?? []) {
-        if (!Array.isArray(chunk.structuredMessages))
-          throw Error("Missing structured log");
-        for (const row of chunk.structuredMessages)
-          if (!["INFO", "OUTPUT"].includes(row.messageType))
-            throw Error("Server warning or error");
-      }
-      token = logs.nextPageToken ?? "";
+      const pageData = z
+        .object({
+          luauExecutionSessionTaskLogs: z
+            .array(
+              z.object({
+                structuredMessages: z.array(
+                  z.object({ messageType: z.enum(["INFO", "OUTPUT"]) }),
+                ),
+              }),
+            )
+            .optional(),
+          nextPageToken: z.string().nullish(),
+        })
+        .safeParse(logs);
+      if (!pageData.success)
+        throw Error("Server warning, error or malformed log page");
+      token = pageData.data.nextPageToken ?? "";
       if (!token)
         return {
           version,
           serverLogic: "passed",
-          receipt: "synthetic ledger only",
+          receipt: "synthetic handler and ledger only",
+          livePurchaseVerified: false,
           studio: "ungesehen",
         };
     }

@@ -1,3 +1,4 @@
+import { timeout } from "./deadline.ts";
 import { fileURLToPath } from "node:url";
 /**
  * Quality gates a generated game must pass before it may leave the engine.
@@ -32,6 +33,7 @@ export function seleneGate(projectDir: string): GateResult {
     copyFileSync(join(ENGINE_DIR, file), join(projectDir, file));
   const run = spawnSync("selene", ["--display-style", "quiet", "src"], {
     cwd: projectDir,
+    timeout: timeout(),
     encoding: "utf8",
   });
   if (run.error)
@@ -74,7 +76,7 @@ export function placeGate(result: BuildResult): GateResult {
       result.placeFile,
       result.order.join(","),
     ],
-    { cwd: ENGINE_DIR, encoding: "utf8" },
+    { cwd: ENGINE_DIR, timeout: timeout(), encoding: "utf8" },
   );
   if (run.error)
     return {
@@ -119,7 +121,7 @@ export function typeGate(dir: string, ...paths: string[]): GateResult {
       "**/test.luau",
       ...paths,
     ],
-    { cwd: dir, encoding: "utf8" },
+    { cwd: dir, timeout: timeout(), encoding: "utf8" },
   );
   const findings = (run.error?.message ?? run.stdout + run.stderr)
     .split("\n")
@@ -139,7 +141,7 @@ export function rulesGate(result: BuildResult): GateResult {
       "scripts/simulate.luau",
       join(result.projectDir, "src/shared/Config.json"),
     ],
-    { cwd: ENGINE_DIR, encoding: "utf8", timeout: 15000 },
+    { cwd: ENGINE_DIR, encoding: "utf8", timeout: timeout(15000) },
   );
   const line = run.stdout
     ?.split("\n")
@@ -161,6 +163,50 @@ export function rulesGate(result: BuildResult): GateResult {
   };
 }
 
+export function customGate(result: BuildResult): GateResult {
+  const cmd = ["lune", "run", "scripts/custom.luau", result.projectDir];
+  const linux = process.platform === "linux";
+  const run = spawnSync(
+    linux ? "prlimit" : "lune",
+    linux ? ["--as=805306368", "--cpu=4", "--", ...cmd] : cmd.slice(1),
+    {
+      cwd: ENGINE_DIR,
+      encoding: "utf8",
+      timeout: timeout(5000),
+      killSignal: "SIGKILL",
+      maxBuffer: 65536,
+      env: {
+        PATH: process.env.PATH,
+        TOKIO_WORKER_THREADS: "2",
+        ...(process.platform === "win32"
+          ? { SystemRoot: process.env.SystemRoot }
+          : {}),
+      },
+    },
+  );
+  const prefix = "RISEBRICK_CUSTOM ";
+  const line = run.stdout?.split("\n").find((l) => l.startsWith(prefix));
+  if (run.status !== 0 || !line)
+    return {
+      gate: "custom",
+      ok: false,
+      findings: [
+        run.error?.message ||
+          (
+            run.stderr ||
+            run.stdout ||
+            "Custom runtime failed or exceeded its limits"
+          ).slice(0, 1200),
+      ],
+    };
+  return {
+    gate: "custom",
+    ok: true,
+    findings: [],
+    evidence: JSON.parse(line.slice(prefix.length)),
+  };
+}
+
 export function runGates(result: BuildResult): GateResult[] {
   const results = [seleneGate(result.projectDir)];
   if (process.env.RISEBRICK_TYPES)
@@ -168,6 +214,7 @@ export function runGates(result: BuildResult): GateResult[] {
   const rojo = rojoGate(result);
   results.push(rojo);
   if (rojo.ok) results.push(placeGate(result));
+  if (results.every((g) => g.ok)) results.push(customGate(result));
   if (results.every((g) => g.ok)) results.push(rulesGate(result));
   return results;
 }
@@ -179,6 +226,7 @@ export function libraryLintGate(): GateResult {
     ["--display-style", "quiet", "library", "runtime", "scripts"],
     {
       cwd: ENGINE_DIR,
+      timeout: timeout(),
       encoding: "utf8",
     },
   );
@@ -212,7 +260,11 @@ export function libraryTestGate(
   filter?: string,
 ): GateResult & { passed: number } {
   const args = ["run", "scripts/test-luau.luau", ...(filter ? [filter] : [])];
-  const run = spawnSync("lune", args, { cwd: ENGINE_DIR, encoding: "utf8" });
+  const run = spawnSync("lune", args, {
+    cwd: ENGINE_DIR,
+    timeout: timeout(),
+    encoding: "utf8",
+  });
   if (run.error) {
     return {
       gate: "luau-tests",

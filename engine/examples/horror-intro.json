@@ -152,7 +152,10 @@
       "name": "IntroScare",
       "side": "client",
       "purpose": "Verbindet das Cutscene-Ereignis Jumpscare mit einem Kamera-Ruck; Beispiel für Agenten-Kleber zwischen Bausteinen.",
-      "source": "--!strict\nlocal System = {}\n\nfunction System:Init(_config: any, ctx: any)\n\tlocal camera = ctx.systems[\"camera/sequence\"]\n\tcamera:OnCue(function(name: string)\n\t\tif name == \"Jumpscare\" then\n\t\t\tcamera:Shake(1.4, 0.6)\n\t\tend\n\tend)\nend\n\nreturn System\n"
+      "source": "--!strict\nlocal System = {}\n\nfunction System:Init(_config: any, ctx: any)\n\tlocal camera = ctx.systems[\"camera/sequence\"]\n\tcamera:OnCue(function(name: string)\n\t\tif name == \"Jumpscare\" then\n\t\t\tcamera:Shake(1.4, 0.6)\n\t\tend\n\tend)\nend\n\nreturn System\n",
+      "checks": [
+        { "kind": "count", "system": "camera/sequence", "method": "OnCue", "expected": 1 }
+      ]
     }
   ]
 }

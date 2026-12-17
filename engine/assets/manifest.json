@@ -63,5 +63,101 @@
     "verified": false,
     "preview": "out/audio/Scream.wav",
     "size": [0, 0, 0]
+  },
+  {
+    "key": "Monitor",
+    "type": "model",
+    "id": "local:monitor-v1",
+    "tags": ["ward", "medical", "equipment"],
+    "source": "Risebrick procedural Parts",
+    "license": "Original project geometry, no third-party content",
+    "verified": true,
+    "preview": "monitor.svg",
+    "size": [4, 6.05, 2],
+    "parts": [
+      {
+        "name": "Base",
+        "offset": [0, 0.16, 0],
+        "size": [3, 0.32, 2],
+        "color": [0.25, 0.32, 0.34]
+      },
+      {
+        "name": "Stem",
+        "offset": [0, 1.9, 0],
+        "size": [0.38, 3.2, 0.38],
+        "color": [0.25, 0.32, 0.34]
+      },
+      {
+        "name": "Case",
+        "offset": [0, 4.7, 0],
+        "size": [4, 2.7, 1],
+        "color": [0.52, 0.6, 0.58]
+      },
+      {
+        "name": "Glass",
+        "offset": [0, 4.9, 0.53],
+        "size": [3.6, 1.9, 0.06],
+        "color": [0.06, 0.14, 0.16]
+      },
+      {
+        "name": "Status",
+        "offset": [1.5, 3.62, 0.55],
+        "size": [0.29, 0.21, 0.1],
+        "color": [1, 0.71, 0.32]
+      },
+      {
+        "name": "Pulse0",
+        "offset": [-1.26, 4.9, 0.58],
+        "size": [0.39, 0.08, 0.04],
+        "color": [0.38, 0.87, 0.73]
+      },
+      {
+        "name": "Pulse1",
+        "offset": [-0.84, 4.9, 0.58],
+        "size": [0.39, 0.08, 0.04],
+        "color": [0.38, 0.87, 0.73]
+      },
+      {
+        "name": "Pulse2",
+        "offset": [-0.42, 4.9, 0.58],
+        "size": [0.39, 0.29, 0.04],
+        "color": [0.38, 0.87, 0.73]
+      },
+      {
+        "name": "Pulse3",
+        "offset": [0.0, 4.9, 0.58],
+        "size": [0.39, 0.8, 0.04],
+        "color": [0.38, 0.87, 0.73]
+      },
+      {
+        "name": "Pulse4",
+        "offset": [0.42, 4.9, 0.58],
+        "size": [0.39, 0.36, 0.04],
+        "color": [0.38, 0.87, 0.73]
+      },
+      {
+        "name": "Pulse5",
+        "offset": [0.84, 4.9, 0.58],
+        "size": [0.39, 0.08, 0.04],
+        "color": [0.38, 0.87, 0.73]
+      },
+      {
+        "name": "Pulse6",
+        "offset": [1.26, 4.9, 0.58],
+        "size": [0.39, 0.08, 0.04],
+        "color": [0.38, 0.87, 0.73]
+      }
+    ]
+  },
+  {
+    "key": "Mask",
+    "type": "image",
+    "id": "local:mask-v1",
+    "tags": ["scare", "visor"],
+    "source": "Risebrick assets/mask.svg",
+    "license": "Original project vector artwork",
+    "verified": false,
+    "preview": "mask.svg",
+    "size": [1600, 900, 0]
   }
 ]

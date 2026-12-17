@@ -173,6 +173,18 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • 17.12.2026 • P6 Offline-Messung** – 60 Prompts, zwölf Genres, 3/60 Referenzfälle mit Testmodell gebaut, 4/180 Kriterien bestanden, 176 offen. Identische Eingaben im getrennten zweiten Lauf per BM25 und Prüfsumme wiedergefunden, gleiche Specs und Simulationen, 30 → 0 Testmodell-Anfragen. Kein Nachweis für neue Prompts. 37 Node- und 68 Luau-Tests, fünf Beispiele und Website grün. Kosten 0 USD, alle Spiele ungesehen. P7 wartet auf Freigabe.
+
+- **Phase 5 • 17.12.2026 • P5 lokal** – Eigener Monitor im Krankenhaus, prozedurale Armbewegung, Maskenmotiv und zwei Klangvorschauen. Freigabe und Wiedergabe von Bild und Audio in Roblox offen. 36 Node-Tests, 68 Luau-Tests. Kein Upload, 0 USD, ungesehen.
+
+- **Phase 5 • 17.12.2026 • P4 vorbereitet** – Studio-Plan aus installierten Werkzeugschemata, acht Aufnahmepunkte, lokale Helligkeits- und Kontrastprüfung, Konsolenstatistik. 35 Node-Tests, 68 Luau-Tests, fünf Beispiele und Website grün. 0 USD. Wartet auf Windows/Mac, echte Clients, Sichtprüfung und OBS-Clip. Ungesehen.
+
+- **Phase 5 • 17.12.2026 • P3 vorbereitet** – Aktuelle OpenAPI-Definitionen und Speicherweg geprüft. ProcessReceipt verwendet dieselbe Entscheidungslogik wie der Test mit doppelter Zustellung und Sitzungswechsel. 33 Node-Tests, 68 Luau-Tests, fünf Beispiele und Website grün. Kein Serverlauf, keine Veröffentlichung oder Käufe, 0 USD. Wartet auf Testspiel, Schlüssel und Freigabe.
+
+- **Phase 5 • 17.12.2026 • P2 lokal** – Lune führt Custom-Module mit beschränkter Umgebung und simulierten Diensten aus. Fehler im Batterie-Test erkannt und in einer Runde durch die Programmiererrolle repariert. Story-Reihenfolge, Fluchtwege und vier Stunden Tycoon geprüft. 33 Node-Tests, 67 Luau-Tests, fünf Beispiele und Website grün. 0 USD, kein Roblox-Lauf, ungesehen.
+
+- **Phase 5 • 17.12.2026 • P1 offline** – Messages mit sieben Werkzeugen, fünf Rollen, Reparatur pro Rolle und Kostenprotokoll. Krankenhaus und Tycoon mit festen Testantworten lokal grün, 30 Node- und 67 Luau-Tests, fünf Place-Builds. 0 USD, kein echter Modellaufruf. Alle Spiele ungesehen.
+
 - **Aktueller Prüfstand Phase 5, 15.12.2026 (abends)** – Branches `codex/risebrick-engine` und `codex/risebrick-languages` in `claude/pensive-thompson-xc1jj1` zusammengeführt. Baustein-Fehler behoben: Türen schwingen/gleiten per Tween und teilen Schlüssel im Team (`teamKeys`), NPC-Sicht ignoriert das eigene Modell, sieht Spieler in Lampenlicht (`world/lighting-zones:Lit`), Ducken verkürzt die Sicht, Sprint ist nur in Bewegung hörbar, Verstecken mitten in der Jagd schützt nicht mehr. Sprint per Halten, Taschenlampe folgt der Kamera, Ducken senkt die Kamera. Startbildschirm beim Join (`ui/menu.startScreen`, Join-Cutscene wartet auf „Play“). Kampf trifft auch NPCs (`player/combat:Target`, Server wählt das Ziel, Steuerung gebunden; noch ohne Animationen). Fahrzeug-Eingaben sofort statt alle 0,15 s, WASD, Flugzeug-Bodenprüfung ignoriert eigene Teile. Bestenliste mit Roblox-Namen (live, nicht gespeichert). Stand: 26 TS-Tests, 67 Luau-Tests, luau-lsp mit Roblox-Typen, fünf Place-Builds und Website-Build grün. Weiter offen (P0): echte Agenten-Schleife mit Werkzeugen, Ausführen des generierten Codes, Assets/Sound/Animationen, Studio-Lauf und Sichtprüfung. Alle Spiele ungesehen, keine bezahlten Aufrufe.
 
 - **Phase 5 • M7 lokal** – Job-API auf Loopback, persistente Warteschlange und Abbruch getestet. Fünf Chart-Aufträge im Nachtlauf mit 0 USD vorgemerkt. Kein VPS, kein Zeitplan, keine Dashboard-Änderung.

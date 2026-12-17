@@ -60,3 +60,12 @@ test(
     assert.match(result.findings.join(" "), /takeoff impossible/);
   },
 );
+test("hospital monitor exports real geometry while the scare image stays local", () => {
+  const marked = World.parse({
+    ...world,
+    rooms: [{ ...world.rooms[0], prop: "Monitor" }, world.rooms[1]],
+  });
+  const map = workspaceFor(marked, ["Monitor"]).Map;
+  assert.ok(Object.hasOwn(map.A as object, "PropGlass"));
+  assert.throws(() => validateWorld(marked, ["Monitor", "Mask"]), /Unapproved/);
+});

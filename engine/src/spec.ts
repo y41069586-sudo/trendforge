@@ -46,12 +46,28 @@ export const DevProduct = z.object({
   grants: z.string().min(1),
 });
 
+const scalar = z.union([z.number(), z.string().max(512), z.boolean()]);
+const CustomCheck = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("call"),
+    method: Identifier,
+    args: z.array(scalar).max(16),
+    expected: scalar,
+  }),
+  z.object({
+    kind: z.literal("count"),
+    system: SystemId,
+    method: Identifier,
+    expected: z.int().positive(),
+  }),
+]);
 export const CustomModule = z.object({
   name: Identifier,
   side: z.enum(["server", "client", "shared"]),
   /** One sentence: why the library could not do this. Reviewed before promotion. */
   purpose: z.string().min(1),
-  source: z.string().min(1),
+  source: z.string().min(1).max(96000),
+  checks: z.array(CustomCheck).max(32).optional(),
 });
 
 export const GameSpec = z.object({

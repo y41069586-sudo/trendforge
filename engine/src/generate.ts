@@ -1,5 +1,6 @@
 import { parseArgs } from "node:util";
-import { generate } from "./pipeline.ts";
+import { fixture } from "./fixture.ts";
+import { generate, example } from "./pipeline.ts";
 import { anthropic } from "./llm.ts";
 const { values: v, positionals } = parseArgs({
   allowPositionals: true,
@@ -10,10 +11,15 @@ const { values: v, positionals } = parseArgs({
     "max-hours": { type: "string" },
     "max-tokens": { type: "string" },
     repairs: { type: "string" },
+    "test-model": { type: "boolean" },
     paid: { type: "boolean" },
   },
 });
 if (positionals.length !== 1) throw Error('npm run engine -- "<prompt>"');
+if (v["test-model"] && (v.paid || v.trend))
+  throw Error("Test model only supports offline reference prompts");
+const reference = v["test-model"] ? example(positionals[0]) : undefined;
+if (v["test-model"] && !reference) throw Error("Unknown fixture");
 const { dir, report } = await generate(
   {
     prompt: positionals[0],
@@ -24,9 +30,16 @@ const { dir, report } = await generate(
     maxTokens: Number(v["max-tokens"] ?? 200000),
     repairs: Number(v.repairs ?? 2),
   },
-  { model: v.paid ? anthropic() : undefined },
+  { model: v.paid ? anthropic() : reference ? fixture(reference) : undefined },
 );
-console.log(report.status, report.studio, dir, report.cost.usd, "USD");
+console.log(
+  report.mode,
+  report.status,
+  report.studio,
+  dir,
+  report.cost.usd,
+  "USD",
+);
 if (report.status !== "local-pass") {
   console.error(report.issues[0]?.text);
   process.exitCode = 1;
