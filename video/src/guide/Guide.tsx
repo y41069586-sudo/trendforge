@@ -605,31 +605,48 @@ function Step6({ t }: { t: number }) {
   );
 }
 
-/** The Risebrick mark (R of studded bricks beside a rising arrow), built block by block from `from`. */
+/** The Risebrick mark (owner's logo, 1080 grid): rising arrow of green blocks beside an R of studded bricks, built block by block from `from`. */
 function RLogo({ t, from, size }: { t: number; from: number; size: number }) {
   const bg = sp(t, from, { damping: 13, stiffness: 220 });
   if (bg <= 0.001) return null;
-  const shaft = Array.from({ length: 7 }, (_, i) => ({ y: 112 - i * 10, at: from + 0.12 + i * 0.05 }));
-  const head = sp(t, from + 0.5, { damping: 9, stiffness: 300 });
-  // R bricks: [x, y, w]
-  const bricks: [number, number, number][] = [[70, 46, 30], [92, 58, 16], [70, 70, 30], [80, 82, 18], [88, 94, 18], [94, 106, 20]];
+  const shaft = [790, 707, 624, 541, 458];
+  const head = sp(t, from + 0.42, { damping: 9, stiffness: 300 });
+  const bricks: [number, number, number, number[]][] = [[502, 458, 206, [513, 585, 657]], [646, 541, 134, [729]], [502, 624, 206, [513, 585]], [574, 707, 134, []], [646, 790, 134, [729]]];
   return (
-    <svg width={size} height={size} viewBox="0 0 144 144" style={{ overflow: "visible", transform: `scale(${lerp(0.3, 1, bg)}) rotate(${lerp(-20, 0, Math.min(1, bg))}deg)`, filter: "drop-shadow(0 30px 40px rgba(15,20,40,0.3))" }}>
-      <rect x="4" y="4" width="136" height="136" rx="30" fill="#141518" />
-      <rect x="4" y="4" width="136" height="136" rx="30" fill="none" stroke="#2a2c31" strokeWidth="3" />
-      {shaft.map((g, i) => {
-        const k = sp(t, g.at, { damping: 12, stiffness: 260 });
-        return <rect key={i} x="44" y={g.y + (1 - Math.min(1, k)) * 30} width="24" height="8" rx="2" fill={LIME} opacity={Math.min(1, k * 3)} />;
-      })}
-      <path d="M56 12 L80 40 L32 40 Z" fill={LIME} transform={`translate(0 ${(1 - Math.min(1, head)) * 40}) scale(1)`} opacity={Math.min(1, head * 3)} />
-      {bricks.map(([x, y, w], i) => {
-        const k = sp(t, from + 0.55 + i * 0.07, { damping: 11, stiffness: 260 });
-        const dy = (1 - Math.min(1, k)) * -60;
+    <svg width={size} height={size} viewBox="0 0 1080 1080" style={{ overflow: "visible", transform: `scale(${lerp(0.3, 1, bg)}) rotate(${lerp(-20, 0, Math.min(1, bg))}deg)`, filter: "drop-shadow(0 30px 40px rgba(15,20,40,0.3))" }}>
+      <defs>
+        <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c4ff78" /><stop offset="1" stopColor="#8fe03c" /></linearGradient>
+        <linearGradient id="rw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dcdfe5" /></linearGradient>
+      </defs>
+      <rect x="0" y="0" width="1080" height="1080" rx="230" fill="#0b0c10" />
+      {shaft.map((y, i) => {
+        const k = sp(t, from + 0.1 + i * 0.05, { damping: 12, stiffness: 260 });
         return (
-          <g key={i} opacity={Math.min(1, k * 3)} transform={`translate(0 ${dy})`}>
-            <rect x={x} y={y} width={w} height="10" rx="2" fill="#e9ebef" />
-            <rect x={x} y={y + 7} width={w} height="3" rx="1" fill="#b9bdc5" />
-            {Array.from({ length: Math.max(1, Math.round(w / 10)) }, (_, j) => <rect key={j} x={x + 3 + j * 10} y={y - 3} width="6" height="3.5" rx="1" fill="#e9ebef" />)}
+          <g key={y} opacity={Math.min(1, k * 3)} transform={`translate(0 ${(1 - Math.min(1, k)) * 160})`}>
+            <rect x="358" y={y} width="134" height="80" rx="16" fill="#478f16" />
+            <rect x="358" y={y} width="134" height="68" rx="16" fill="url(#rg)" />
+            <rect x="368" y={y + 6} width="114" height="6" rx="3" fill="#e4ffc2" opacity="0.6" />
+          </g>
+        );
+      })}
+      <g opacity={Math.min(1, head * 3)} transform={`translate(0 ${(1 - Math.min(1, head)) * 260})`}>
+        <rect x="358" y="380" width="134" height="76" rx="16" fill="#478f16" />
+        <rect x="358" y="380" width="134" height="64" rx="16" fill="url(#rg)" />
+        <path d="M425 222 Q425 200 440 216 L555 356 Q568 378 540 388 L310 388 Q282 378 295 356 L410 216 Q425 200 425 222 Z" fill="#478f16" />
+        <path d="M425 210 Q425 196 438 208 L553 350 Q566 370 540 372 L310 372 Q284 370 297 350 L412 208 Q425 196 425 210 Z" fill="url(#rg)" />
+      </g>
+      {bricks.map(([x, y, w, studs], i) => {
+        const k = sp(t, from + 0.55 + i * 0.08, { damping: 11, stiffness: 260 });
+        return (
+          <g key={i} opacity={Math.min(1, k * 3)} transform={`translate(0 ${(1 - Math.min(1, k)) * -220})`}>
+            {studs.map((sx) => (
+              <g key={sx}>
+                <rect x={sx} y={y - 22} width="40" height="24" rx="6" fill="#8a909a" />
+                <rect x={sx} y={y - 22} width="40" height="16" rx="6" fill="#ffffff" />
+              </g>
+            ))}
+            <rect x={x} y={y} width={w} height="82" rx="16" fill="#8a909a" />
+            <rect x={x} y={y} width={w} height="70" rx="16" fill="url(#rw)" />
           </g>
         );
       })}
