@@ -780,7 +780,7 @@ function Cta({ t }: { t: number }) {
 const PRESET = PRESETS.presets as Record<string, { cx: number; foot: number; h: number }>;
 const LAYOUT: [number, string][] = [[0, "hero"], [STEPS[0] - 0.15, "corner"], [T_CTA - 0.15, "hero"]];
 
-function Mascot({ t }: { t: number }) {
+function Mascot({ t, join = false }: { t: number; join?: boolean }) {
   const k = LAYOUT.reduce((last, l, j) => (t >= l[0] ? j : last), 0);
   const cur = PRESET[LAYOUT[k][1]];
   const prev = PRESET[LAYOUT[Math.max(0, k - 1)][1]];
@@ -792,7 +792,10 @@ function Mascot({ t }: { t: number }) {
   const fr = Math.min(3684, Math.max(1, Math.round(t * 60) + 1));
   // in the hook and the product part he stands lower so the title stays clear
   const drop = LAYOUT[k][1] === "hero" ? 140 : 0;
-  return <Img src={staticFile(`mascot/guide60/m_${String(fr).padStart(4, "0")}.png`)} style={{ position: "absolute", left: cx - PRESETS.bodyX * w, top: foot - PRESETS.hemY * h + drop, width: w, height: h, zIndex: 55 }} />;
+  // "join": he drops in from the sky like a player spawning, lands with a squash
+  const fall = join ? Math.min(1, (t / 0.32) ** 2) : 1; // gravity, no overshoot into the floor
+  const land = join && t > 0.3 ? Math.exp(-(t - 0.32) / 0.08) * Math.cos((t - 0.32) * 28) : 0;
+  return <Img src={staticFile(`mascot/guide60/m_${String(fr).padStart(4, "0")}.png`)} style={{ position: "absolute", left: cx - PRESETS.bodyX * w, top: foot - PRESETS.hemY * h + drop, width: w, height: h, zIndex: 55, transformOrigin: "50% 100%", transform: `translate3d(0, ${(1 - fall) * -1700}px, 0) scale(${1 + land * 0.08}, ${1 - land * 0.1})` }} />;
 }
 
 /* ---------------------------------------------------------- camera + sound */
@@ -864,7 +867,7 @@ function Sound() {
 
 /* ---------------------------------------------------------- main */
 
-export function Guide({ hideMascot = false, hideProgress = false, bare = false }: { hideMascot?: boolean; hideProgress?: boolean; bare?: boolean }) {
+export function Guide({ hideMascot = false, hideProgress = false, bare = false, join = false }: { hideMascot?: boolean; hideProgress?: boolean; bare?: boolean; join?: boolean }) {
   const t = useCurrentFrame() / FPS;
   const cam = camera(t);
   const corner = t >= STEPS[0] - 0.15 && t < T_CTA - 0.15;
@@ -879,7 +882,7 @@ export function Guide({ hideMascot = false, hideProgress = false, bare = false }
           </Stage>
         ))}
         {STEPS.map((s, i) => <StepSlam key={i} t={t} n={i + 1} a={s} />)}
-        {!hideMascot && !bare && <Mascot t={t} />}
+        {!hideMascot && !bare && <Mascot t={t} join={join} />}
         {!bare && <Captions t={t} mascotCorner={corner} />}
         <Skeptic t={t} from="Bro" y={940} />
         <Skeptic t={t} from="Wait" y={760} />
