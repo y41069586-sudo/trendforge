@@ -198,7 +198,7 @@ function Carousel({ t, y, ids, dir = 1, from = 0.25, offset = 0 }: { t: number; 
   const x0 = -(((t * 150 + offset) % L) + L) % L;
   const row = [...ids, ...ids, ...ids];
   return (
-    <div style={{ position: "absolute", left: 0, top: y, width: 1080, height: H + 40, overflow: "hidden", opacity: Math.min(1, inK * 1.5) }}>
+    <div style={{ position: "absolute", left: -120, top: y, width: 1320, height: H + 40, overflow: "hidden", opacity: Math.min(1, inK * 1.5), transform: `rotate(${dir > 0 ? -4 : -4}deg)` }}>
       <div style={{ position: "absolute", left: 0, top: 10, display: "flex", gap: GAP, transform: `translate3d(${dir > 0 ? x0 : -L - x0 + (1 - inK) * 300}px, ${(1 - inK) * 120}px, 0)` }}>
         {row.map((id, i) => (
           <div key={i} style={{ width: W, height: H, flex: "none", borderRadius: 14, overflow: "hidden", boxShadow: "0 18px 40px rgba(15,20,40,0.22)", border: "4px solid #fff" }}>
@@ -224,10 +224,9 @@ function Hook({ t }: { t: number }) {
   const nocode = pop(t, at("Dont"), 260);
   return (
     <>
-      <div style={{ position: "absolute", left: 70, top: 895, ...type(30, GREY), letterSpacing: "-0.01em", opacity: ez(t, 0.5, 0.9, INOUT) }}>Trending on Roblox right now</div>
       <Carousel t={t} y={940} ids={THUMBS_A} from={0.3} />
       <Carousel t={t} y={1220} ids={THUMBS_B} dir={-1} from={0.45} offset={230} />
-      <div style={{ position: "absolute", left: 70, right: 220, top: 250 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 230, textAlign: "center" }}>
         <div style={{ whiteSpace: "nowrap" }}>{word("How", -0.2, 104)}{word("to", -0.12, 104)}{word("build", at("build"), 104)}</div>
         <div style={{ marginTop: 4 }}>{word("Roblox", at("Roblox"), 150)}</div>
         <div>{word("games", at("game"), 150)}</div>
