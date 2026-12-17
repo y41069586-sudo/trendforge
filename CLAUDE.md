@@ -173,6 +173,8 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • 17.12.2026 • P6 Offline-Messung** – 60 Prompts, zwölf Genres, 3/60 Referenzfälle mit Testmodell gebaut, 4/180 Kriterien bestanden, 176 offen. Identische Eingaben im getrennten zweiten Lauf per BM25 und Prüfsumme wiedergefunden, gleiche Specs und Simulationen, 30 → 0 Testmodell-Anfragen. Kein Nachweis für neue Prompts. 37 Node- und 68 Luau-Tests, fünf Beispiele und Website grün. Kosten 0 USD, alle Spiele ungesehen. P7 wartet auf Freigabe.
+
 - **Phase 5 • 17.12.2026 • P5 lokal** – Eigener Monitor im Krankenhaus, prozedurale Armbewegung, Maskenmotiv und zwei Klangvorschauen. Freigabe und Wiedergabe von Bild und Audio in Roblox offen. 36 Node-Tests, 68 Luau-Tests. Kein Upload, 0 USD, ungesehen.
 
 - **Phase 5 • 17.12.2026 • P4 vorbereitet** – Studio-Plan aus installierten Werkzeugschemata, acht Aufnahmepunkte, lokale Helligkeits- und Kontrastprüfung, Konsolenstatistik. 35 Node-Tests, 68 Luau-Tests, fünf Beispiele und Website grün. 0 USD. Wartet auf Windows/Mac, echte Clients, Sichtprüfung und OBS-Clip. Ungesehen.

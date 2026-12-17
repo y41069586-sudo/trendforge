@@ -105,11 +105,13 @@ type Event = {
   result: string;
   attempt?: number;
   cacheWrite?: number;
+  requestBytes?: number;
   cacheRead?: number;
 };
 export type Options = {
   model?: Model;
   signal?: AbortSignal;
+  replayOnly?: boolean;
   base?: string;
   onCost?: (cost: {
     usd: number;
@@ -283,6 +285,7 @@ export async function generate(
           input,
           output,
           usd: cost,
+          requestBytes: Buffer.byteLength(text),
         };
         if (
           ![input, output].every((n) => Number.isSafeInteger(n) && n >= 0) ||
@@ -345,12 +348,16 @@ export async function generate(
       : { kind: "prompt", prompt };
     save("request.json", req);
     let draft: unknown = await local("reference", () =>
-      trend || model?.protocol ? undefined : example(prompt),
+      trend || model?.protocol || options.replayOnly
+        ? undefined
+        : example(prompt),
     );
     if (!draft && !trend && !model?.protocol) {
       draft = reuse(skills, prompt);
       if (draft) mode = "skill-replay";
     }
+    if (!draft && options.replayOnly)
+      throw Error("No matching verified skill digest");
     if (!draft) {
       mode = model?.fixture ? "test-model" : "model";
       const design = await ask("designer", {
@@ -587,6 +594,10 @@ export async function generate(
   save("generation.json", {
     id: id.slice(-36),
     mechanic_id: req.trend ?? null,
+    theme:
+      status === "local-pass"
+        ? JSON.parse(readFileSync(join(dir, "spec.json"), "utf8")).meta.theme
+        : null,
     status,
     spec_json:
       status === "local-pass"

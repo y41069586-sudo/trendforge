@@ -1,4 +1,11 @@
-import { mkdirSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { fixture } from "./fixture.ts";
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+  readdirSync,
+} from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
@@ -54,8 +61,56 @@ export function catalog() {
     throw Error("Invalid benchmark coverage");
   return rows;
 }
+type Run = Awaited<ReturnType<typeof generate>>;
+function usage(run: Run) {
+  const { cost, status, mode } = run.report;
+  return {
+    mode,
+    status,
+    build: run.report.id,
+    input: cost.inputTokens,
+    output: cost.outputTokens,
+    requests: cost.calls.filter((c) => c.requestBytes !== undefined).length,
+    requestBytes: cost.calls.reduce((sum, c) => sum + (c.requestBytes ?? 0), 0),
+    repairs: cost.repairs,
+    ms: cost.durationMs,
+    usd: cost.usd,
+  };
+}
+export function compare(first: Run, second: Run) {
+  const a = usage(first),
+    b = usage(second);
+  const sameSpec =
+    a.status === "local-pass" &&
+    b.status === "local-pass" &&
+    readFileSync(join(first.dir, "spec.json"), "utf8") ===
+      readFileSync(join(second.dir, "spec.json"), "utf8");
+  const sameEvidence =
+    JSON.stringify(first.report.simulation) ===
+    JSON.stringify(second.report.simulation);
+  return {
+    first: a,
+    second: b,
+    sameSpec,
+    sameEvidence,
+    proven:
+      sameSpec &&
+      sameEvidence &&
+      b.mode === "skill-replay" &&
+      b.requests === 0 &&
+      a.requests > 0 &&
+      a.input + a.output > b.input + b.output,
+  };
+}
+
 async function run() {
   const paid = process.argv.includes("--paid");
+  const repeat = process.argv.includes("--compare-reuse");
+  const localModel = repeat && !paid;
+  const out = join(folder, "../out");
+  mkdirSync(out, { recursive: true });
+  const base = repeat ? mkdtempSync(join(out, "benchmark-")) : undefined;
+  const comparisons: Record<string, ReturnType<typeof compare>> = {};
   const model = paid ? anthropic() : undefined;
   const budget = paid
     ? z.coerce
@@ -101,13 +156,35 @@ async function run() {
             {
               prompt: test.prompt,
               budgetUsd: eligible ? Math.min(perBuild, budget - spent) : 0,
-              maxTokens: eligible ? Math.min(200000, tokens - used) : 0,
+              maxTokens: eligible
+                ? Math.min(200000, tokens - used)
+                : localModel
+                  ? 200000
+                  : 0,
             },
-            { model: eligible ? model : undefined },
+            {
+              base,
+              model: eligible
+                ? model
+                : localModel && source
+                  ? fixture(source)
+                  : undefined,
+            },
           )
         : undefined;
     const report = run?.report;
     if (run) {
+      if (
+        repeat &&
+        run.report.status === "local-pass" &&
+        run.report.mode !== "offline"
+      ) {
+        const replay = await generate(
+          { prompt: test.prompt, maxTokens: 0, budgetUsd: 0 },
+          { base, replayOnly: true },
+        );
+        comparisons[test.id] = compare(run, replay);
+      }
       const cost = run.report.cost;
       spent += cost.usd;
       used += cost.inputTokens + cost.outputTokens;
@@ -191,7 +268,10 @@ async function run() {
     JSON.stringify(
       {
         date,
-        mode: paid ? "budgeted" : "offline",
+        mode: paid ? "budgeted" : localModel ? "test-model" : "offline",
+        budgetUsd: budget,
+        tokenUsage: localModel ? "synthetic" : "reported",
+        comparisons: repeat ? comparisons : undefined,
         spent,
         used,
         unconfirmed,
@@ -204,6 +284,17 @@ async function run() {
     ),
   );
   console.table(table);
+  console.table(byMetric);
+  if (repeat) {
+    const pairs = Object.values(comparisons);
+    console.log(
+      "Reuse proven",
+      pairs.filter((p) => p.proven).length,
+      "of",
+      pairs.length,
+    );
+    if (!pairs.length || pairs.some((p) => !p.proven)) process.exitCode = 1;
+  }
   if (
     rows.some(
       (r) => r.local === "failed" || r.checks.some((c) => c.result === "fail"),

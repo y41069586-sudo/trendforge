@@ -35,7 +35,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | M1 • example builds | Three horror examples including The Ninth Pulse, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
 | M2 • v2 spec and modular level | Hospital with eight rooms passes graph, key, spawn and exported clearance tests. Original monitor and procedural arm motion. Audio, scare image and Studio navigation await owner validation. |
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Custom lifecycle and generated checks run in Lune with mocks. Paid generation unverified. |
-| M4 • BM25 and benchmark | Local candidate reuse tested, 60 prompts across 12 categories. Four of 180 checks measured offline. |
+| M4 • BM25 and benchmark | 3 of 60 prompts rebuilt twice. 4 of 180 criteria passed, 176 pending. No live token measurements. |
 | M5 • Open Cloud | Shared receipt handler, isolated ledger and three mock protocol tests. Waiting for owner and real server. |
 | M6 • Studio | MCP discovery, route drafts and local contrast checks tested. Studio and image review await owner. |
 | M7 • worker and night shift | Local queue, API, cancellation, per-build limits and zero-budget night tested. No paid schedule or hosted deployment. |
@@ -91,9 +91,9 @@ Selene normally downloads the Roblox API from GitHub. That does not always work,
 
 To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `selene generate-roblox-std` with internet access.
 
-## Local acceptance • 2026-12-15
+## Local acceptance • 2026-12-17
 
-All 26 Node tests and 67 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 37 Node tests and 68 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
@@ -130,6 +130,8 @@ The custom gate reads the actual exported Luau files. It compiles text, disables
 A passing local run with custom code and acceptance criteria saves a **candidate** in the ignored skills directory. Each includes the source modules, spec, tests, build origin, date, limits and prior failed findings. BM25 finds related descriptions. Exact replay checks the stored digest and repeats the gates. The injected-model regression saves one repair and 165 simulated tokens on the second run. It measures identical input only. No candidate becomes a library module automatically.
 
 Run `npm run benchmark` weekly to append a dated offline report in benchmark/results. The baseline uses three reference builds. 57 cases require new designs. Pending checks are excluded from passes. No recurring schedule or model spend was enabled. A budgeted run also requires explicit owner approval, the model environment above, RISEBRICK_JOB_USD per build, RISEBRICK_BENCHMARK_USD and RISEBRICK_BENCHMARK_TOKENS for the batch, then `npm run benchmark -- --paid`. Unconfirmed spend stops new model calls.
+
+Run `npm run benchmark -- --compare-reuse` for two builds per available reference in a fresh directory. The first uses fixed test responses. The second requires an exact skill match and matching digest, with no example fallback. It reruns the gates, compares spec bytes and simulation outcomes, and counts model requests and serialized request bytes. On 2026-12-17 all three pairs matched. Requests fell from 30 to zero. The 1,800 first-pass tokens are synthetic. No API cost reduction or transfer to new prompts is proven. Without a paid model 57 cases remain unbuilt. See benchmark/results/2026-12-17T15-15-45.513Z.json for per-genre and criterion results.
 
 ## Server checks • waiting for owner
 

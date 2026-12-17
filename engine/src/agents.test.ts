@@ -219,3 +219,9 @@ test("no escape through the approaching monster and no chapter regression", asyn
   assert.match(findings, /No escape/);
   assert.match(findings, /Chapter revisited/);
 });
+test("an empty replay directory cannot silently fall back to an example", async () => {
+  const run = await generate({ prompt }, { base: temp(), replayOnly: true });
+  assert.equal(run.report.status, "failed");
+  assert.match(run.report.issues[0].text, /No matching verified skill/);
+  assert.equal(run.report.cost.usd, 0);
+});

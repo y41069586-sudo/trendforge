@@ -16,6 +16,9 @@
     "coreLoop": "Accelerate, rotate, circle the field and land gently.",
     "sessionMinutes": 10
   },
+  "tests": [
+    { "metric": "simulatedRotationSeconds", "op": "lte", "value": 30 }
+  ],
   "systems": [
     {
       "id": "world/atmosphere"
