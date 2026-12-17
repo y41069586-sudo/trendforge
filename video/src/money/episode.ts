@@ -70,10 +70,21 @@ export type EpisodeSpec = {
   cta?: { at: Cue; keyword: Cue; send: Cue; captions: Chunk[]; link: string };
   outro: { at: Cue; lines: Chunk[] };
   /** rendered mascot (mascot/README): frames in public/<dir>/m_0001.png…, placed per layout preset from the cue on */
-  mascot?: { dir: string; fps: number; frames: number; layout: [Cue | null, MascotPreset][] };
+  mascot?: {
+    dir: string;
+    fps: number;
+    frames: number;
+    layout: [Cue | null, MascotPreset][];
+    /** index fingertip per frame (fractions of the render, y down) and when to draw a line from it to a point on screen */
+    pointer?: MascotPointer;
+  };
 };
 
 export type MascotPreset = "hero" | "corner";
+export type MascotPointer = {
+  tips: Record<"L" | "R", number[][]>;
+  beams: { from: number; to: number; side: "L" | "R"; at: number[] }[];
+};
 
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 

@@ -11,7 +11,8 @@ import type React from "react";
 import { AbsoluteFill, Audio, Easing, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { LogoMark } from "../components/Logo";
 import { BG, BLUE, Burst, FPS, GREY, IN, INK, INOUT, LIME, Pointer, Pop, Ring, SANS, SERIF, Scene, Tag, WavyGrid, caret, ez, f, lerp, sp, type, typed } from "../short/kit";
-import { type CaseSpec, type Chunk, type Cue, type EpisodeSpec, type MascotPreset, cueIndex, norm } from "./episode";
+import { type CaseSpec, type Chunk, type Cue, type EpisodeSpec, type MascotPointer, type MascotPreset, cueIndex, norm } from "./episode";
+import PRESETS from "./mascot-presets.json";
 import { EPISODES } from "./ep1";
 
 export const MONEY_FPS = FPS;
@@ -501,14 +502,8 @@ function Outro({ t, tl, a }: { t: number; tl: T; a: number }) {
 
 const ep_cap = (tl: T) => (tl.ep.mascot ? 800 : 860);
 
-/** where the character stands: body centre x, foot line, image height (image is 4:5) */
-const PRESET: Record<MascotPreset, { cx: number; foot: number; h: number }> = {
-  hero: { cx: 540, foot: 1960, h: 1350 },
-  corner: { cx: 230, foot: 1990, h: 1100 },
-};
-/** body centre and hoodie hem inside the rendered frame (fractions) */
-const BODY_X = 0.47;
-const HEM_Y = 0.8;
+/** where the character stands (shared with the Blender side: mascot/gen_anim.py) */
+const PRESET = PRESETS.presets as Record<MascotPreset, { cx: number; foot: number; h: number }>;
 
 function Mascot({ t, tl }: { t: number; tl: T }) {
   const m = tl.ep.mascot;
@@ -521,13 +516,54 @@ function Mascot({ t, tl }: { t: number; tl: T }) {
   const h = lerp(prev.h, cur.h, u);
   const cx = lerp(prev.cx, cur.cx, u);
   const foot = lerp(prev.foot, cur.foot, u);
-  const w = h * 0.8;
+  const w = h * PRESETS.aspect;
+  const left = cx - PRESETS.bodyX * w;
+  const top = foot - PRESETS.hemY * h;
   const fr = Math.min(m.frames, Math.max(1, Math.floor(t * m.fps) + 1));
   return (
-    <Img
-      src={staticFile(`${m.dir}/m_${String(fr).padStart(4, "0")}.png`)}
-      style={{ position: "absolute", left: cx - BODY_X * w, top: foot - HEM_Y * h, width: w, height: h, zIndex: 55, pointerEvents: "none" }}
-    />
+    <>
+      {m.pointer?.beams.map((b, i) => (
+        <Beam key={i} t={t} b={b} tips={m.pointer!.tips[b.side]} fps={m.fps} place={(p) => [left + p[0] * w, top + p[1] * h]} />
+      ))}
+      <Img
+        src={staticFile(`${m.dir}/m_${String(fr).padStart(4, "0")}.png`)}
+        style={{ position: "absolute", left, top, width: w, height: h, zIndex: 55, pointerEvents: "none" }}
+      />
+    </>
+  );
+}
+
+/** dashed line from the index fingertip to what he points at, plus a ring on the target */
+function Beam({ t, b, tips, fps, place }: { t: number; b: MascotPointer["beams"][number]; tips: number[][]; fps: number; place: (p: number[]) => number[] }) {
+  if (t < b.from - 0.05 || t > b.to + 0.4) return null;
+  // the frame shown is floor(t * fps); blend towards the next one so the line moves at 60 fps
+  const x = Math.min(tips.length - 1, Math.max(0, t * fps));
+  const i = Math.floor(x);
+  const j = Math.min(tips.length - 1, i + 1);
+  const tip = place([lerp(tips[i][0], tips[j][0], x - i), lerp(tips[i][1], tips[j][1], x - i)]);
+  const [tx, ty] = b.at;
+  const dx = tx - tip[0];
+  const dy = ty - tip[1];
+  const len = Math.hypot(dx, dy);
+  const ux = dx / len;
+  const uy = dy / len;
+  const a = [tip[0] + ux * 26, tip[1] + uy * 26];
+  const grow = ez(t, b.from, b.from + 0.28, INOUT);
+  const gone = ez(t, b.to, b.to + 0.25);
+  const reach = Math.max(0, len - 26 - 58) * grow;
+  const e = [a[0] + ux * reach, a[1] + uy * reach];
+  const ring = sp(t, b.from + 0.2, { damping: 12, stiffness: 200 });
+  const op = 1 - gone;
+  const flow = -(t - b.from) * 90;
+  const line = `M ${a[0]} ${a[1]} L ${e[0]} ${e[1]}`;
+  return (
+    <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, zIndex: 54, pointerEvents: "none", opacity: op }}>
+      <path d={line} stroke={INK} strokeWidth={13} strokeLinecap="round" strokeDasharray="2 26" strokeDashoffset={flow} fill="none" />
+      <path d={line} stroke={LIME} strokeWidth={7} strokeLinecap="round" strokeDasharray="2 26" strokeDashoffset={flow} fill="none" />
+      <circle cx={tx} cy={ty} r={lerp(20, 52, ring)} fill="none" stroke={INK} strokeWidth={9} opacity={Math.min(1, ring * 1.4)} />
+      <circle cx={tx} cy={ty} r={lerp(20, 52, ring)} fill="none" stroke={LIME} strokeWidth={5} opacity={Math.min(1, ring * 1.4)} />
+      <circle cx={tx} cy={ty} r={lerp(52, 92, ez(t, b.from + 0.2, b.from + 0.8))} fill="none" stroke={LIME} strokeWidth={4} opacity={(1 - ez(t, b.from + 0.2, b.from + 0.8)) * 0.9} />
+    </svg>
   );
 }
 

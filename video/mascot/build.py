@@ -281,24 +281,35 @@ for i, (a, b, c, w) in enumerate(locks):
 FING = {}
 
 
+ROLES = ("index", "middle", "ring", "pinky")
+# segment lengths and radius per finger (index longest after middle, pinky shortest)
+FDIM = {"index": ((0.2, 0.15, 0.12), 0.07), "middle": ((0.22, 0.16, 0.13), 0.072), "ring": ((0.2, 0.15, 0.12), 0.068), "pinky": ((0.16, 0.12, 0.1), 0.06)}
+
+
 def hand(side, wrist):
-    """palm + 4 fingers + thumb; finger pivots are named f_<side>_<k>_<joint>"""
-    sx = -1 if side == "L" else 1
+    """palm + 4 fingers (3 joints each) + thumb (2 joints), anatomically placed:
+    the palm faces the camera side (-Y) when the arm hangs, so the thumb sits on
+    the outer side, then index, middle, ring, pinky towards the body.
+    pivots: f_<side>_<role>_<j>, thumb_<side>_<j>; tip_<side> marks the index tip."""
+    lat = -1 if side == "L" else 1  # outer side of this arm in X
     palm = empty(f"palm_{side}", (0, 0, -0.06), wrist)
-    rbox(f"palmbox_{side}", (0.62, 0.34, 0.6), (0, 0, -0.3), M["skin"], palm, bevel=0.15, seg=5)
-    for k in range(4):
-        x = (-0.21 + k * 0.14) * 1.0
-        base = empty(f"f_{side}_{k}_0", (x, 0, -0.58), palm)
-        L1, L2 = (0.26, 0.22) if k in (1, 2) else (0.23, 0.19)
-        if k == 3:
-            L1, L2 = 0.2, 0.16
-        capsule(f"fp_{side}_{k}_0", 0.068, L1, M["skin"], base).rotation_euler = (math.pi, 0, 0)
-        mid = empty(f"f_{side}_{k}_1", (0, 0, -L1 + 0.06), base)
-        capsule(f"fp_{side}_{k}_1", 0.064, L2, M["skin"], mid).rotation_euler = (math.pi, 0, 0)
-        FING[(side, k)] = (base, mid)
-    th = empty(f"thumb_{side}", (sx * 0.0 + (-0.3 if side == 'L' else 0.3) * -1, -0.1, -0.3), palm)
-    th.rotation_euler = (0, sx * -0.9, 0)
-    capsule(f"tp_{side}_0", 0.075, 0.3, M["skin"], th).rotation_euler = (math.pi, 0, 0)
+    rbox(f"palmbox_{side}", (0.6, 0.3, 0.56), (0, 0.01, -0.29), M["skin"], palm, bevel=0.14, seg=5)
+    for n, role in enumerate(ROLES):
+        lens, r = FDIM[role]
+        x = lat * (0.205 - n * 0.137)
+        z0 = -0.55 + (0.02 if role in ("index", "ring") else 0.04 if role == "middle" else -0.03)
+        par = palm
+        loc = (x, 0, z0)
+        for j, L in enumerate(lens):
+            piv = empty(f"f_{side}_{role}_{j}", loc, par)
+            capsule(f"fp_{side}_{role}_{j}", r * (1 - 0.08 * j), L + 0.04, M["skin"], piv).rotation_euler = (math.pi, 0, 0)
+            par, loc = piv, (0, 0, -L)
+        if role == "index":
+            empty(f"tip_{side}", (0, 0, -lens[-1] - 0.02), par)
+    t0 = empty(f"thumb_{side}_0", (lat * 0.27, -0.07, -0.18), palm)
+    capsule(f"tp_{side}_0", 0.08, 0.2, M["skin"], t0).rotation_euler = (math.pi, 0, 0)
+    t1 = empty(f"thumb_{side}_1", (0, 0, -0.17), t0)
+    capsule(f"tp_{side}_1", 0.074, 0.17, M["skin"], t1).rotation_euler = (math.pi, 0, 0)
     return palm
 
 

@@ -1,6 +1,7 @@
 """Face texture for the mascot: eyes, blush, mouth on a transparent 1024² canvas.
 face(open, smile, eyes, blink) -> PIL image. open 0..1 = mouth opening,
-eyes 'happy' (closed arcs) or 'open', blink 0..1, look (dx, dy) for pupils."""
+eyes 'happy' (closed arcs) or 'open', blink 0..1, look (dx, dy) for pupils,
+wide -1..1 mouth shape (round .. spread)."""
 from PIL import Image, ImageDraw, ImageFilter
 import math
 
@@ -12,7 +13,7 @@ TEETH = (252, 250, 246, 255)
 BLUSH = (255, 128, 140, 120)
 
 
-def face(open_=0.0, smile=1.0, eyes="open", blink=0.0, look=(0.0, 0.0), brow=None, ss=2):
+def face(open_=0.0, smile=1.0, eyes="open", blink=0.0, look=(0.0, 0.0), brow=None, wide=0.0, ss=2):
     S = N * ss
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -53,8 +54,9 @@ def face(open_=0.0, smile=1.0, eyes="open", blink=0.0, look=(0.0, 0.0), brow=Non
 
     # mouth: a D shape, flat top (teeth) and round bottom; open_ scales depth
     cx, top = 512, 640
-    halfw = 150 + 40 * smile - 30 * (1 - open_)
-    depth = 26 + 210 * open_
+    # wide > 0: spread lips ("ee", "s"); wide < 0: round, narrow ("oo", "o")
+    halfw = (150 + 40 * smile - 30 * (1 - open_)) * (1 + 0.17 * wide)
+    depth = (26 + 210 * open_) * (1 - 0.1 * wide)
     if open_ < 0.06:
         # closed smile line
         d.arc([(cx - halfw) * k, (top - 90) * k, (cx + halfw) * k, (top + 60 + 40 * smile) * k], 20, 160, fill=INK, width=int(22 * k))

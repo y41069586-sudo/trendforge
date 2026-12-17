@@ -1,0 +1,9 @@
+{
+  "presets": {
+    "hero": { "cx": 540, "foot": 1960, "h": 1350 },
+    "corner": { "cx": 230, "foot": 1990, "h": 1100 }
+  },
+  "bodyX": 0.47,
+  "hemY": 0.8,
+  "aspect": 0.8
+}
