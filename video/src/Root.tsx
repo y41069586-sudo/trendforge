@@ -72,6 +72,7 @@ export function RemotionRoot() {
       <Composition id="RisebrickExplainer" component={Explainer} durationInFrames={EXPLAINER_DURATION} fps={EXPLAINER_FPS} width={1920} height={1080} />
       <Composition id="RisebrickShort" component={Short} durationInFrames={SHORT_DURATION} fps={SHORT_FPS} width={1080} height={1920} />
       <Composition id="RobloxAiGuide" component={Guide} durationInFrames={GUIDE_DURATION} fps={GUIDE_FPS} width={1080} height={1920} />
+      <Composition id="RobloxAiGuidePreview" component={Guide} durationInFrames={GUIDE_DURATION} fps={GUIDE_FPS} width={1080} height={1920} defaultProps={{ hideMascot: true }} />
       <Composition id="MoneyEp1" component={MoneyShort} durationInFrames={moneyDuration("ep1")} fps={MONEY_FPS} width={1080} height={1920} defaultProps={{ episode: "ep1" }} />
       <Composition id="MonsterTown" component={MonsterTown} durationInFrames={MONSTER_DURATION} fps={MONSTER_FPS} width={1080} height={1920} />
       {/* Blender render as background plate (video/README.md, "Blender") */}

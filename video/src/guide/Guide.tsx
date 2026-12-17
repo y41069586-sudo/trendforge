@@ -605,9 +605,42 @@ function Step6({ t }: { t: number }) {
   );
 }
 
+/** The Risebrick mark (R of studded bricks beside a rising arrow), built block by block from `from`. */
+function RLogo({ t, from, size }: { t: number; from: number; size: number }) {
+  const bg = sp(t, from, { damping: 13, stiffness: 220 });
+  if (bg <= 0.001) return null;
+  const shaft = Array.from({ length: 7 }, (_, i) => ({ y: 112 - i * 10, at: from + 0.12 + i * 0.05 }));
+  const head = sp(t, from + 0.5, { damping: 9, stiffness: 300 });
+  // R bricks: [x, y, w]
+  const bricks: [number, number, number][] = [[70, 46, 30], [92, 58, 16], [70, 70, 30], [80, 82, 18], [88, 94, 18], [94, 106, 20]];
+  return (
+    <svg width={size} height={size} viewBox="0 0 144 144" style={{ overflow: "visible", transform: `scale(${lerp(0.3, 1, bg)}) rotate(${lerp(-20, 0, Math.min(1, bg))}deg)`, filter: "drop-shadow(0 30px 40px rgba(15,20,40,0.3))" }}>
+      <rect x="4" y="4" width="136" height="136" rx="30" fill="#141518" />
+      <rect x="4" y="4" width="136" height="136" rx="30" fill="none" stroke="#2a2c31" strokeWidth="3" />
+      {shaft.map((g, i) => {
+        const k = sp(t, g.at, { damping: 12, stiffness: 260 });
+        return <rect key={i} x="44" y={g.y + (1 - Math.min(1, k)) * 30} width="24" height="8" rx="2" fill={LIME} opacity={Math.min(1, k * 3)} />;
+      })}
+      <path d="M56 12 L80 40 L32 40 Z" fill={LIME} transform={`translate(0 ${(1 - Math.min(1, head)) * 40}) scale(1)`} opacity={Math.min(1, head * 3)} />
+      {bricks.map(([x, y, w], i) => {
+        const k = sp(t, from + 0.55 + i * 0.07, { damping: 11, stiffness: 260 });
+        const dy = (1 - Math.min(1, k)) * -60;
+        return (
+          <g key={i} opacity={Math.min(1, k * 3)} transform={`translate(0 ${dy})`}>
+            <rect x={x} y={y} width={w} height="10" rx="2" fill="#e9ebef" />
+            <rect x={x} y={y + 7} width={w} height="3" rx="1" fill="#b9bdc5" />
+            {Array.from({ length: Math.max(1, Math.round(w / 10)) }, (_, j) => <rect key={j} x={x + 3 + j * 10} y={y - 3} width="6" height="3.5" rx="1" fill="#e9ebef" />)}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 function ToolCta({ t }: { t: number }) {
   const a = T_TOOL;
-  const card = pop(t, at("Risebrick") - 0.05, 210);
+  const mcp = pop(t, at("MCP", 3), 300);
+  const plus = pop(t, at("Claude", 4) + 0.25, 260);
   const plug = ez(t, at("Claude", 4) - 0.1, at("Claude", 4) + 0.35, INOUT);
   const soon = pop(t, at("Not"), 300);
   const box = pop(t, at("Comment", 1) - 0.1, 240);
@@ -618,31 +651,35 @@ function ToolCta({ t }: { t: number }) {
   void a;
   return (
     <>
-      {/* Risebrick MCP plugs into Claude */}
-      <div style={{ position: "absolute", left: 70, right: 70, top: 320, height: 300, transform: `scale(${lerp(0.6, 1, card)})`, opacity: Math.min(1, card * 2) }}>
-        <div style={{ position: "absolute", left: 0, top: 40, width: 400, padding: "26px 28px", borderRadius: 30, background: "#fff", boxShadow: "0 40px 90px rgba(15,20,40,0.2), inset 0 0 0 3px #e7e9ee", display: "flex", alignItems: "center", gap: 18, transform: `translateX(${lerp(-40, 70, plug)}px)` }}>
-          <LogoMark size={70} />
-          <div>
-            <div style={{ ...type(46), letterSpacing: "-0.04em" }}>risebrick</div>
-            <div style={{ fontFamily: SANS, fontSize: 28, fontWeight: 700, color: GREY }}>MCP</div>
+      {/* Claude + Risebrick */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 300, height: 380 }}>
+        <div style={{ position: "absolute", left: lerp(540 - 170, 650, plug), top: 20, transform: `scale(${lerp(1.15, 1, plug)})` }}>
+          <RLogo t={t} from={at("Risebrick") - 0.1} size={340} />
+        </div>
+        {plug > 0.01 && (
+          <div style={{ position: "absolute", left: lerp(-360, 90, plug), top: 20, width: 340, height: 340, borderRadius: 80, background: "#f2efe8", boxShadow: "0 40px 90px rgba(15,20,40,0.22), inset 0 -16px 0 #e1dccf", display: "flex", alignItems: "center", justifyContent: "center", transform: `rotate(${lerp(-25, 0, plug)}deg)` }}>
+            <svg width={210} height={210} viewBox="0 0 100 100" style={{ transform: `rotate(${t * 40}deg)` }}>{Array.from({ length: 10 }, (_, i) => <rect key={i} x="46" y="8" width="8" height="40" rx="4" fill="#d9774e" transform={`rotate(${i * 36} 50 50)`} />)}</svg>
           </div>
-        </div>
-        <div style={{ position: "absolute", right: 0, top: 40, width: 400, padding: "26px 28px", borderRadius: 30, background: "#f2efe8", boxShadow: "0 40px 90px rgba(15,20,40,0.2), inset 0 -10px 0 #e1dccf", display: "flex", alignItems: "center", gap: 18, transform: `translateX(${lerp(40, -70, plug)}px)` }}>
-          <svg width={70} height={70} viewBox="0 0 100 100">{Array.from({ length: 10 }, (_, i) => <rect key={i} x="46" y="8" width="8" height="40" rx="4" fill="#d9774e" transform={`rotate(${i * 36} 50 50)`} />)}</svg>
-          <div style={{ ...type(46), letterSpacing: "-0.04em" }}>Claude</div>
-        </div>
-        {/* plug */}
-        <div style={{ position: "absolute", left: 470 - 70 + plug * 0, top: 100, width: 140, height: 26, borderRadius: 13, background: plug > 0.95 ? LIME : "#c9cdd4", opacity: ez(t, at("Claude", 4) - 0.1, at("Claude", 4)) }} />
+        )}
+        {plus > 0.01 && (
+          <div style={{ position: "absolute", left: 540 - 70, top: 120, width: 140, height: 140, borderRadius: 34, background: LIME, boxShadow: "inset 0 -10px 0 #5fae1f, 0 20px 40px rgba(60,120,20,0.3)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${lerp(0, 1, plus)}) rotate(${lerp(-180, 0, Math.min(1, plus))}deg)`, zIndex: 3 }}>
+            <svg width={80} height={80} viewBox="0 0 24 24"><path d="M12 4 V20 M4 12 H20" stroke={LIME_INK} strokeWidth="4" strokeLinecap="round" /></svg>
+          </div>
+        )}
+        {mcp > 0.01 && (
+          <div style={{ position: "absolute", left: lerp(540 + 90, 650 + 230, plug), top: -10, transform: `scale(${lerp(0, 1, mcp)}) rotate(8deg)`, padding: "8px 20px 12px", borderRadius: 14, background: INK, boxShadow: "inset 0 -6px 0 #000", ...type(44, LIME), letterSpacing: "-0.02em", zIndex: 4 }}>MCP</div>
+        )}
         {soon > 0.01 && (
-          <div style={{ position: "absolute", left: 0, right: 0, top: 230, display: "flex", justifyContent: "center" }}>
-            <div style={{ transform: `scale(${lerp(2.2, 1, soon)}) rotate(-4deg)`, opacity: Math.min(1, soon * 2.5), border: `7px solid ${RED}`, borderRadius: 16, padding: "4px 22px", ...type(54, RED), letterSpacing: "-0.02em", background: "rgba(255,255,255,0.9)" }}>NOT OUT YET</div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 380, display: "flex", justifyContent: "center", zIndex: 5 }}>
+            <div style={{ transform: `scale(${lerp(2.2, 1, soon)}) rotate(-4deg)`, opacity: Math.min(1, soon * 2.5), border: `7px solid ${RED}`, borderRadius: 16, padding: "4px 22px", ...type(54, RED), letterSpacing: "-0.02em", background: "rgba(255,255,255,0.92)" }}>NOT OUT YET</div>
           </div>
         )}
       </div>
-      <Burst t={t} at={at("Claude", 4) + 0.25} x={540} y={430} n={18} />
+      <Burst t={t} at={at("Claude", 4) + 0.3} x={540} y={490} n={26} />
+      <Ring t={t} at={at("Claude", 4) + 0.3} x={540} y={490} color={LIME} size={320} />
       {/* comment box */}
       {box > 0.01 && (
-        <div style={{ position: "absolute", left: 70, right: 70, top: 660, borderRadius: 30, background: "#fff", boxShadow: "0 40px 90px rgba(15,20,40,0.18), inset 0 0 0 3px #e7e9ee", padding: "24px 30px", transform: `translateY(${(1 - box) * 120}px)`, opacity: Math.min(1, box * 2) }}>
+        <div style={{ position: "absolute", left: 70, right: 70, top: 810, borderRadius: 30, background: "#fff", boxShadow: "0 40px 90px rgba(15,20,40,0.18), inset 0 0 0 3px #e7e9ee", padding: "24px 30px", transform: `translateY(${(1 - box) * 120}px)`, opacity: Math.min(1, box * 2) }}>
           {posted > 0.01 && (
             <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 18, transform: `scale(${lerp(0.6, 1, posted)})`, transformOrigin: "0 50%" }}>
               <div style={{ width: 64, height: 64, borderRadius: 32, background: "#dfe2e7" }} />
@@ -661,7 +698,7 @@ function ToolCta({ t }: { t: number }) {
         </div>
       )}
       {dm > 0.01 && (
-        <div style={{ position: "absolute", left: 70, right: 70, top: 980, display: "flex", alignItems: "center", gap: 22, padding: "22px 28px", borderRadius: 30, background: INK, boxShadow: "0 40px 90px rgba(15,20,40,0.35)", transform: `translateY(${(1 - dm) * -120}px) scale(${lerp(0.8, 1, dm)})`, opacity: Math.min(1, dm * 2), zIndex: 60 }}>
+        <div style={{ position: "absolute", left: 70, right: 70, top: 1075, display: "flex", alignItems: "center", gap: 22, padding: "22px 28px", borderRadius: 30, background: INK, boxShadow: "0 40px 90px rgba(15,20,40,0.35)", transform: `translateY(${(1 - dm) * -120}px) scale(${lerp(0.8, 1, dm)})`, opacity: Math.min(1, dm * 2), zIndex: 60 }}>
           <div style={{ width: 84, height: 84, borderRadius: 22, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}><LogoMark size={58} /></div>
           <div style={{ flex: 1 }}>
             <div style={{ fontFamily: SANS, fontSize: 28, fontWeight: 700, color: "#9aa0a8" }}>New message</div>
@@ -669,7 +706,7 @@ function ToolCta({ t }: { t: number }) {
           </div>
         </div>
       )}
-      <Ring t={t} at={endOf("tool") + 0.1} x={190} y={720} color={LIME} />
+      <Ring t={t} at={endOf("tool") + 0.1} x={190} y={870} color={LIME} />
     </>
   );
 }
@@ -774,6 +811,8 @@ function Sound() {
     ...key(at("tool") - 0.05, at("tool") + 0.3),
     { at: endOf("tool") + 0.05, file: "click", volume: 0.6 },
     { at: at("Risebrick"), file: "whoosh", volume: 0.35 },
+    ...Array.from({ length: 6 }, (_, i) => ({ at: at("Risebrick") + 0.45 + i * 0.07, file: "tick", volume: 0.3 })),
+    { at: at("MCP", 3), file: "click", volume: 0.5 },
     { at: at("Claude", 4) + 0.25, file: "impact", volume: 0.4 },
     { at: at("Not"), file: "impact", volume: 0.4 },
     { at: at("waitlist") - 0.05, file: "click", volume: 0.5 },
@@ -794,7 +833,7 @@ function Sound() {
 
 /* ---------------------------------------------------------- main */
 
-export function Guide() {
+export function Guide({ hideMascot = false }: { hideMascot?: boolean }) {
   const t = useCurrentFrame() / FPS;
   const cam = camera(t);
   const corner = t >= STEPS[0] - 0.15 && t < T_CTA - 0.15;
@@ -809,7 +848,7 @@ export function Guide() {
           </Stage>
         ))}
         {STEPS.map((s, i) => <StepSlam key={i} t={t} n={i + 1} a={s} />)}
-        <Mascot t={t} />
+        {!hideMascot && <Mascot t={t} />}
         <Captions t={t} mascotCorner={corner} />
         <Skeptic t={t} from="Bro" y={940} />
         <Skeptic t={t} from="Wait" y={760} />
