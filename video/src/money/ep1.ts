@@ -13,10 +13,9 @@
  * - Jailbreak: creator paid four years of Duke tuition (> $300,000) within a
  *   couple of months (CNBC, 2019-09-23).
  */
-import type { MascotPointer, EpisodeSpec, Word } from "./episode";
+import type { EpisodeSpec, Word } from "./episode";
 import WORDS from "./ep1-words.json";
 import MASCOT from "./ep1-mascot.json";
-import POINTER from "./ep1-mascot-pointer.json";
 
 const GAG = 7436755782;
 const SAB = 7709344486;
@@ -123,6 +122,6 @@ export const EP1: EpisodeSpec = {
   },
 };
 
-EP1.mascot = { dir: "mascot/ep1", fps: 30, frames: 936, layout: MASCOT.layout as NonNullable<EpisodeSpec["mascot"]>["layout"], pointer: POINTER as MascotPointer };
+EP1.mascot = { dir: "mascot/ep1", fps: 30, frames: 936, layout: MASCOT.layout as NonNullable<EpisodeSpec["mascot"]>["layout"] };
 
 export const EPISODES: Record<string, EpisodeSpec> = { ep1: EP1 };
