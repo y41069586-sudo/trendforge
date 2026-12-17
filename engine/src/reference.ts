@@ -86,7 +86,7 @@ export function searchDocs(query: string) {
     .map(([topic, path, summary]) => ({
       topic,
       summary,
-      checked: "2026-12-15",
+      checked: "2026-12-17",
       source:
         "https://github.com/Roblox/creator-docs/blob/main/content/en-us/" +
         path,

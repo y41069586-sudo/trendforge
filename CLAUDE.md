@@ -173,6 +173,8 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • 17.12.2026 • P3 vorbereitet** – Aktuelle OpenAPI-Definitionen und Speicherweg geprüft. ProcessReceipt verwendet dieselbe Entscheidungslogik wie der Test mit doppelter Zustellung und Sitzungswechsel. 33 Node-Tests, 68 Luau-Tests, fünf Beispiele und Website grün. Kein Serverlauf, keine Veröffentlichung oder Käufe, 0 USD. Wartet auf Testspiel, Schlüssel und Freigabe.
+
 - **Phase 5 • 17.12.2026 • P2 lokal** – Lune führt Custom-Module mit beschränkter Umgebung und simulierten Diensten aus. Fehler im Batterie-Test erkannt und in einer Runde durch die Programmiererrolle repariert. Story-Reihenfolge, Fluchtwege und vier Stunden Tycoon geprüft. 33 Node-Tests, 67 Luau-Tests, fünf Beispiele und Website grün. 0 USD, kein Roblox-Lauf, ungesehen.
 
 - **Phase 5 • 17.12.2026 • P1 offline** – Messages mit sieben Werkzeugen, fünf Rollen, Reparatur pro Rolle und Kostenprotokoll. Krankenhaus und Tycoon mit festen Testantworten lokal grün, 30 Node- und 67 Luau-Tests, fünf Place-Builds. 0 USD, kein echter Modellaufruf. Alle Spiele ungesehen.

@@ -18,4 +18,26 @@ function M.spend(data: any, key: string): boolean
 	data.credits[key] -= 1
 	return true
 end
+-- Keep the same decision path for MarketplaceService and isolated receipt tests.
+function M.receiptHandler(ids: any, player: any, commit: any, notify: any, pending: any, granted: any)
+	return function(info: any)
+		local p = player(info.PlayerId)
+		local key = ids[info.ProductId]
+		if not p or not key then
+			return pending
+		end
+		local fresh = false
+		local ok = commit(p, function(data: any)
+			fresh = M.credit(data, tostring(info.PurchaseId), key)
+			return true
+		end)
+		if not ok then
+			return pending
+		end
+		if fresh then
+			notify(p, key)
+		end
+		return granted
+	end
+end
 return M

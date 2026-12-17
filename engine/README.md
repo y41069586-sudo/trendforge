@@ -31,12 +31,12 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | Rojo build → `game.rbxlx` | done |
 | Game gates: Selene, Rojo, place structure (Lune reads the place) | done |
 | Library gates: Selene without warnings + Luau tests with Lune | done |
-| M1 • 34 systems from HANDOFF §4 | 67 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
+| M1 • 34 systems from HANDOFF §4 | 68 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
 | M1 • example builds | Three horror examples including The Ninth Pulse, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
 | M2 • v2 spec and modular level | Hospital with eight rooms passes graph, key, spawn and exported clearance tests. Sound markers exist. Playback and Studio navigation await owner validation. |
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Custom lifecycle and generated checks run in Lune with mocks. Paid generation unverified. |
 | M4 • BM25 and benchmark | Local candidate reuse tested, 60 prompts across 12 categories. Four of 180 checks measured offline. |
-| M5 • Open Cloud | Script, adapter and three mock protocol tests. Waiting for owner and real server. |
+| M5 • Open Cloud | Shared receipt handler, isolated ledger and three mock protocol tests. Waiting for owner and real server. |
 | M6 • Studio | MCP discovery and capture driver with local plan tests. Studio and image review await owner. |
 | M7 • worker and night shift | Local queue, API, cancellation, per-build limits and zero-budget night tested. No paid schedule or hosted deployment. |
 
@@ -133,11 +133,11 @@ Run `npm run benchmark` weekly to append a dated offline report in benchmark/res
 
 ## Server checks • waiting for owner
 
-Reviewed the [official OpenAPI document](https://github.com/Roblox/creator-docs/blob/main/content/en-us/reference/cloud/openapi.json), [asset guide](https://create.roblox.com/docs/cloud/guides/usage-assets) and [place guide](https://create.roblox.com/docs/cloud/guides/usage-place-publishing) on 2026-12-15. Recheck price and availability with Roblox before authorizing a run. The documented execution default is five minutes. Pricing, a hard maximum and persistence isolation are unverified.
+Reviewed the [official OpenAPI document](https://github.com/Roblox/creator-docs/blob/main/content/en-us/reference/cloud/openapi.json), [asset guide](https://create.roblox.com/docs/cloud/guides/usage-assets) and [place guide](https://create.roblox.com/docs/cloud/guides/usage-place-publishing) on 2026-12-17. Recheck price and availability with Roblox before authorizing a run. The documented execution default is five minutes. Pricing, a hard maximum and persistence isolation are unverified.
 
 1. Use a disposable, access-restricted test experience. Set ROBLOX_TEST_UNIVERSE, ROBLOX_TEST_PLACE and ROBLOX_API_KEY in the owner environment. Grant universe.place.luau-execution-session:write for that universe. Read queries also support the read scope. Task creation, polling and logs are limited to 5, 200 and 45 requests per minute respectively per key owner and IP. Serialize runs.
 2. After owner authorization set RISEBRICK_TEST_CLOUD=approved and ROBLOX_TEST_VERSION to the existing test version. Run `npm run server-check`. Alternatively leave version empty, grant universe-places:write for the test experience and run `npm run server-check -- --save-test-version out/the-ninth-pulse/game.rbxlx`. This saves an unpublished asset version via PATCH and polls its operation. No publish permission is needed.
-3. The version-specific task checks hospital markers and a synthetic receipt across lease changes. It fails on missing output, errors and warnings. This does not prove MarketplaceService delivery or actual DataStore persistence. Test those separately with repeat delivery before enabling purchases. Raw remote logs are discarded.
+3. The version-specific task checks hospital markers and the production receipt handler with synthetic inputs across lease changes. It fails on missing output, errors and warnings. This does not prove MarketplaceService delivery or actual DataStore persistence. Test those separately with repeat delivery before enabling purchases. Raw remote logs are discarded.
 
 The current spec lists OAuth creation scopes game-pass:write and developer-product:write. No product creation is implemented or attempted. The asset guide lists animation uploads in rbxm/rbxmx. Ownership and playback rights in another creator's experience, Cube licensing and the final fear questionnaire remain unverified. Keep these out of release automation.
 

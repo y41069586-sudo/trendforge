@@ -18,25 +18,12 @@ function S:Init(cfg: any, ctx: any)
 		keys[entry.key] = nil
 		ids[entry.id] = entry.key
 	end
-	game:GetService("MarketplaceService").ProcessReceipt = function(info)
-		local p = game:GetService("Players"):GetPlayerByUserId(info.PlayerId)
-		local key = ids[info.ProductId]
-		local pending = Enum.ProductPurchaseDecision.NotProcessedYet
-		if not p or not key then
-			return pending
-		end
-		local fresh = false
-		local ok = S.save:Commit(p, function(data)
-			fresh = S.rules.credit(data, tostring(info.PurchaseId), key)
-			return true
-		end)
-		if not ok then
-			return pending
-		end
-		if fresh then
-			S.Credited:Fire(p, key)
-		end
-		return Enum.ProductPurchaseDecision.PurchaseGranted
-	end
+	game:GetService("MarketplaceService").ProcessReceipt = S.rules.receiptHandler(ids, function(userId: number)
+		return game:GetService("Players"):GetPlayerByUserId(userId)
+	end, function(p: Player, update: any)
+		return S.save:Commit(p, update)
+	end, function(p: Player, key: string)
+		S.Credited:Fire(p, key)
+	end, Enum.ProductPurchaseDecision.NotProcessedYet, Enum.ProductPurchaseDecision.PurchaseGranted)
 end
 return S
