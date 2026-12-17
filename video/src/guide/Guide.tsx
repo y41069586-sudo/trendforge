@@ -639,7 +639,6 @@ function RLogo({ t, from, size }: { t: number; from: number; size: number }) {
 
 function ToolCta({ t }: { t: number }) {
   const a = T_TOOL;
-  const mcp = pop(t, at("MCP", 3), 300);
   const plus = pop(t, at("Claude", 4) + 0.25, 260);
   const plug = ez(t, at("Claude", 4) - 0.1, at("Claude", 4) + 0.35, INOUT);
   const soon = pop(t, at("Not"), 300);
@@ -665,9 +664,6 @@ function ToolCta({ t }: { t: number }) {
           <div style={{ position: "absolute", left: 540 - 70, top: 120, width: 140, height: 140, borderRadius: 34, background: LIME, boxShadow: "inset 0 -10px 0 #5fae1f, 0 20px 40px rgba(60,120,20,0.3)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${lerp(0, 1, plus)}) rotate(${lerp(-180, 0, Math.min(1, plus))}deg)`, zIndex: 3 }}>
             <svg width={80} height={80} viewBox="0 0 24 24"><path d="M12 4 V20 M4 12 H20" stroke={LIME_INK} strokeWidth="4" strokeLinecap="round" /></svg>
           </div>
-        )}
-        {mcp > 0.01 && (
-          <div style={{ position: "absolute", left: lerp(540 + 90, 650 + 230, plug), top: -10, transform: `scale(${lerp(0, 1, mcp)}) rotate(8deg)`, padding: "8px 20px 12px", borderRadius: 14, background: INK, boxShadow: "inset 0 -6px 0 #000", ...type(44, LIME), letterSpacing: "-0.02em", zIndex: 4 }}>MCP</div>
         )}
         {soon > 0.01 && (
           <div style={{ position: "absolute", left: 0, right: 0, top: 380, display: "flex", justifyContent: "center", zIndex: 5 }}>
@@ -812,7 +808,6 @@ function Sound() {
     { at: endOf("tool") + 0.05, file: "click", volume: 0.6 },
     { at: at("Risebrick"), file: "whoosh", volume: 0.35 },
     ...Array.from({ length: 6 }, (_, i) => ({ at: at("Risebrick") + 0.45 + i * 0.07, file: "tick", volume: 0.3 })),
-    { at: at("MCP", 3), file: "click", volume: 0.5 },
     { at: at("Claude", 4) + 0.25, file: "impact", volume: 0.4 },
     { at: at("Not"), file: "impact", volume: 0.4 },
     { at: at("waitlist") - 0.05, file: "click", volume: 0.5 },
