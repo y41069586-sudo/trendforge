@@ -186,6 +186,39 @@ function Skeptic({ t, from, y }: { t: number; from: string; y: number }) {
 
 /* ---------------------------------------------------------- scenes */
 
+/** like + save buttons that get tapped while he says "Save this" */
+function LikeSave({ t }: { t: number }) {
+  const tLike = at("Save") - 0.05;
+  const tSave = at("this") + 0.05;
+  const show = pop(t, at("AI") + 0.15, 240);
+  if (show <= 0.01) return null;
+  const btn = (x: number, y: number, tap: number, on: boolean, icon: React.ReactNode, label: string) => {
+    const k = t > tap ? sp(t, tap, { damping: 8, stiffness: 320 }) : 0;
+    const squash = t > tap - 0.06 && t < tap + 0.05 ? 0.82 : lerp(1.35, 1, Math.min(1, k));
+    return (
+      <div style={{ position: "absolute", left: x - 85, top: y - 85, width: 170, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, transform: `scale(${lerp(0, 1, show) * (t > tap - 0.06 ? squash : 1)})` }}>
+        <div style={{ width: 150, height: 150, borderRadius: 75, background: "#fff", boxShadow: "0 24px 50px rgba(15,20,40,0.22), inset 0 -8px 0 #e3e6eb", display: "flex", alignItems: "center", justifyContent: "center" }}>{icon}</div>
+        <div style={{ ...type(36, on ? INK : GREY), letterSpacing: "-0.02em" }}>{label}</div>
+      </div>
+    );
+  };
+  const liked = t > tLike;
+  const saved = t > tSave;
+  const heart = <svg width={86} height={80} viewBox="0 0 24 22"><path d="M12 21 C5 15.5 1.5 12 1.5 7.5 A5 5 0 0 1 12 5 A5 5 0 0 1 22.5 7.5 C22.5 12 19 15.5 12 21 Z" fill={liked ? "#ff2d55" : "#fff"} stroke={liked ? "#ff2d55" : INK} strokeWidth="1.8" strokeLinejoin="round" /></svg>;
+  const mark = <svg width={70} height={84} viewBox="0 0 20 24"><path d="M2 2 H18 V22 L10 16.5 L2 22 Z" fill={saved ? "#ffcf3f" : "#fff"} stroke={saved ? "#e0a800" : INK} strokeWidth="1.8" strokeLinejoin="round" /></svg>;
+  return (
+    <>
+      {btn(920, 470, tLike, liked, heart, liked ? "Liked" : "Like")}
+      {btn(920, 700, tSave, saved, mark, saved ? "Saved" : "Save")}
+      <Cursor t={t} path={[[at("AI") - 0.25, 1010, 900], [tLike, 930, 480, true], [tSave, 930, 710, true], [tSave + 0.5, 1000, 820]]} />
+      <Ring t={t} at={tLike} x={920} y={470} color="#ff2d55" size={260} />
+      <Ring t={t} at={tSave} x={920} y={700} color="#ffcf3f" size={260} />
+      <Burst t={t} at={tLike} x={920} y={470} n={16} />
+      <Burst t={t} at={tSave} x={920} y={700} n={16} />
+    </>
+  );
+}
+
 function Hook({ t }: { t: number }) {
   const lines: [string, number][][] = [
     [["HOW", 0], ["TO", 0.08]],
@@ -193,29 +226,23 @@ function Hook({ t }: { t: number }) {
     [["ROBLOX", at("Roblox")], ["GAME", at("game")]],
   ];
   const ai = pop(t, at("AI"), 220);
-  const save = pop(t, at("Save"), 240);
   const nocode = pop(t, at("Dont"), 260);
   const shake = t > at("Bro") && t < at("Dont") ? Math.sin(t * 60) * 4 * (1 - ez(t, at("Bro"), at("Bro") + 0.4)) : 0;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 270, transform: `translateX(${shake}px)` }}>
+      <div style={{ paddingRight: 200, paddingLeft: 30 }}>
       {lines.map((ln, j) => (
-        <div key={j} style={{ ...type(150), textAlign: "center", lineHeight: 0.98, letterSpacing: "-0.06em" }}>
+        <div key={j} style={{ ...type(128), textAlign: "center", lineHeight: 0.98, letterSpacing: "-0.06em" }}>
           {ln.map(([w, s]) => (
             <Pop key={w} t={t} at={s} style={{ margin: "0 0.12em" }}>{w}</Pop>
           ))}
         </div>
       ))}
       <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}>
-        <div style={{ ...type(170, LIME_INK), background: LIME, borderRadius: 26, padding: "4px 40px 22px", boxShadow: "inset 0 -14px 0 #5fae1f, 0 24px 50px rgba(90,170,30,0.35)", transform: `scale(${lerp(0.2, 1, ai)}) rotate(${lerp(-14, -3, ai)}deg)`, opacity: Math.min(1, ai * 3) }}>WITH AI</div>
+        <div style={{ ...type(150, LIME_INK), background: LIME, borderRadius: 26, padding: "4px 40px 22px", boxShadow: "inset 0 -14px 0 #5fae1f, 0 24px 50px rgba(90,170,30,0.35)", transform: `scale(${lerp(0.2, 1, ai)}) rotate(${lerp(-14, -3, ai)}deg)`, opacity: Math.min(1, ai * 3) }}>WITH AI</div>
       </div>
-      {/* save badge */}
-      <div style={{ position: "absolute", right: 70, top: 470, transform: `scale(${lerp(0, 1, save)}) rotate(${lerp(40, 10, save)}deg)`, opacity: Math.min(1, save * 3), display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-        <svg width={120} height={140} viewBox="0 0 24 28">
-          <path d="M3 2 H21 V26 L12 19.5 L3 26 Z" fill="#ffcf3f" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
-        </svg>
-        <div style={{ ...type(40), letterSpacing: "-0.02em" }}>SAVE THIS</div>
       </div>
-      <Ring t={t} at={at("Save")} x={950} y={540} color="#ffcf3f" size={300} />
+      <LikeSave t={t} />
       {/* no code stamp */}
       {t > at("Dont") - 0.1 && (
         <div style={{ position: "absolute", left: 60, top: 520, transform: `scale(${lerp(2.4, 1, nocode)}) rotate(-10deg)`, opacity: Math.min(1, nocode * 2.5), border: `8px solid ${RED}`, borderRadius: 18, padding: "6px 22px", ...type(64, RED), letterSpacing: "-0.02em", background: "rgba(255,255,255,0.85)" }}>
@@ -684,7 +711,10 @@ function Sound() {
   const fx = [
     { at: 0, file: "whoosh", volume: 0.4 },
     { at: at("AI") - 0.03, file: "impact", volume: 0.5 },
-    { at: at("Save"), file: "click", volume: 0.5 },
+    { at: at("Save") - 0.05, file: "click", volume: 0.7 },
+    { at: at("Save") - 0.03, file: "impact", volume: 0.3 },
+    { at: at("this") + 0.05, file: "click", volume: 0.7 },
+    { at: at("this") + 0.07, file: "impact", volume: 0.3 },
     { at: at("Bro") - 0.1, file: "whoosh", volume: 0.3 },
     { at: at("Dont"), file: "impact", volume: 0.42 },
     ...STEPS.flatMap((s) => [{ at: s - 0.08, file: "whoosh", volume: 0.45 }, { at: s, file: "impact", volume: 0.3 }]),
@@ -748,7 +778,7 @@ export function Guide() {
         {STEPS.map((s, i) => <StepSlam key={i} t={t} n={i + 1} a={s} />)}
         <Mascot t={t} />
         <Captions t={t} mascotCorner={corner} />
-        <Skeptic t={t} from="Bro" y={760} />
+        <Skeptic t={t} from="Bro" y={940} />
         <Skeptic t={t} from="Wait" y={760} />
       </AbsoluteFill>
       <Progress t={t} />
