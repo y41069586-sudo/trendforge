@@ -188,36 +188,25 @@ function Skeptic({ t, from, y }: { t: number; from: string; y: number }) {
 
 /* ---------------------------------------------------------- scenes */
 
-/** like + save buttons that get tapped while he says "Save this" */
-function LikeSave({ t }: { t: number }) {
-  const tLike = at("Save") - 0.05;
-  const tSave = at("this") + 0.05;
-  const show = pop(t, at("AI") + 0.15, 240);
-  if (show <= 0.01) return null;
-  const btn = (x: number, y: number, tap: number, on: boolean, icon: React.ReactNode, label: string) => {
-    const k = t > tap ? sp(t, tap, { damping: 8, stiffness: 320 }) : 0;
-    const squash = t > tap - 0.06 && t < tap + 0.05 ? 0.82 : lerp(1.35, 1, Math.min(1, k));
-    return (
-      <div style={{ position: "absolute", left: x - 85, top: y - 85, width: 170, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, transform: `scale(${lerp(0, 1, show) * (t > tap - 0.06 ? squash : 1)})` }}>
-        <div style={{ width: 150, height: 150, borderRadius: 75, background: "#fff", boxShadow: "0 24px 50px rgba(15,20,40,0.22), inset 0 -8px 0 #e3e6eb", display: "flex", alignItems: "center", justifyContent: "center" }}>{icon}</div>
-        <div style={{ ...type(36, on ? INK : GREY), letterSpacing: "-0.02em" }}>{label}</div>
-      </div>
-    );
-  };
-  const liked = t > tLike;
-  const saved = t > tSave;
-  const heart = <svg width={86} height={80} viewBox="0 0 24 22"><path d="M12 21 C5 15.5 1.5 12 1.5 7.5 A5 5 0 0 1 12 5 A5 5 0 0 1 22.5 7.5 C22.5 12 19 15.5 12 21 Z" fill={liked ? "#ff2d55" : "#fff"} stroke={liked ? "#ff2d55" : INK} strokeWidth="1.8" strokeLinejoin="round" /></svg>;
-  const mark = <svg width={70} height={84} viewBox="0 0 20 24"><path d="M2 2 H18 V22 L10 16.5 L2 22 Z" fill={saved ? "#ffcf3f" : "#fff"} stroke={saved ? "#e0a800" : INK} strokeWidth="1.8" strokeLinejoin="round" /></svg>;
+const THUMBS_A = ["10768372261_t0", "10775691788_t0", "10776692342_t0", "10776816185_t0", "245662005_t0", "7436755782_t0", "7709344486_t0"];
+const THUMBS_B = ["10774764208_t0", "10776505075_t0", "10776720353_t0", "10778312932_t0", "245662005_t1", "7436755782_t3", "7709344486_t3", "10775691788_t2"];
+
+/** endless strip of real trending Roblox game thumbnails (reference only, not AI-made) */
+function Carousel({ t, y, ids, dir = 1, from = 0.25, offset = 0 }: { t: number; y: number; ids: string[]; dir?: 1 | -1; from?: number; offset?: number }) {
+  const W = 440, H = 248, GAP = 28, L = ids.length * (W + GAP);
+  const inK = sp(t, from, { damping: 18, stiffness: 90 });
+  const x0 = -(((t * 150 + offset) % L) + L) % L;
+  const row = [...ids, ...ids, ...ids];
   return (
-    <>
-      {btn(920, 470, tLike, liked, heart, liked ? "Liked" : "Like")}
-      {btn(920, 700, tSave, saved, mark, saved ? "Saved" : "Save")}
-      <Cursor t={t} path={[[at("AI") - 0.25, 1010, 900], [tLike, 930, 480, true], [tSave, 930, 710, true], [tSave + 0.5, 1000, 820]]} />
-      <Ring t={t} at={tLike} x={920} y={470} color="#ff2d55" size={260} />
-      <Ring t={t} at={tSave} x={920} y={700} color="#ffcf3f" size={260} />
-      <Burst t={t} at={tLike} x={920} y={470} n={16} />
-      <Burst t={t} at={tSave} x={920} y={700} n={16} />
-    </>
+    <div style={{ position: "absolute", left: 0, top: y, width: 1080, height: H + 40, overflow: "hidden", opacity: Math.min(1, inK * 1.5) }}>
+      <div style={{ position: "absolute", left: 0, top: 10, display: "flex", gap: GAP, transform: `translate3d(${dir > 0 ? x0 : -L - x0 + (1 - inK) * 300}px, ${(1 - inK) * 120}px, 0)` }}>
+        {row.map((id, i) => (
+          <div key={i} style={{ width: W, height: H, flex: "none", borderRadius: 14, overflow: "hidden", boxShadow: "0 18px 40px rgba(15,20,40,0.22)", border: "4px solid #fff" }}>
+            <Img src={staticFile(`roblox/hd/${id}.jpg`)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -232,33 +221,23 @@ function Hook({ t }: { t: number }) {
     );
   };
   const mark = ez(t, at("AI") - 0.05, at("AI") + 0.3, Easing.bezier(0.7, 0, 0.2, 1));
-  const win = sp(t, 0.15, { damping: 15, stiffness: 120 });
   const nocode = pop(t, at("Dont"), 260);
   return (
     <>
-      {/* studio window with the obby building itself, flying up in perspective */}
-      <div style={{ position: "absolute", left: 110, top: 820, width: 860, height: 640, perspective: 1400, opacity: Math.min(1, win * 1.6) }}>
-        <div style={{ width: "100%", height: "100%", transform: `rotateX(${lerp(40, 14, win)}deg) rotateZ(${lerp(-8, -3, win)}deg) translateY(${(1 - win) * 400}px)`, transformOrigin: "50% 100%" }}>
-          <Win title="Roblox Studio" x={0} y={0} w={860} h={640}>
-            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(#7cc4ff, #cfeaff)" }} />
-            <div style={{ position: "absolute", left: -110, top: -820 - 70 }}>
-              <Tower t={t} from={0.35} colors={["#59b7ff", "#ffcf3f", "#a66bff", "#2fd16b"]} x0={540} y0={1300} scale={0.62} />
-            </div>
-          </Win>
-        </div>
-      </div>
+      <div style={{ position: "absolute", left: 70, top: 895, ...type(30, GREY), letterSpacing: "-0.01em", opacity: ez(t, 0.5, 0.9, INOUT) }}>Trending on Roblox right now</div>
+      <Carousel t={t} y={940} ids={THUMBS_A} from={0.3} />
+      <Carousel t={t} y={1220} ids={THUMBS_B} dir={-1} from={0.45} offset={230} />
       <div style={{ position: "absolute", left: 70, right: 220, top: 250 }}>
-        <div style={{ whiteSpace: "nowrap" }}>{word("HOW", -0.2, 88)}{word("TO", -0.12, 88)}{word("BUILD", at("build"), 88)}{word("A", at("a"), 88)}</div>
-        <div style={{ marginTop: 4 }}>{word("ROBLOX", at("Roblox"), 150)}</div>
-        <div>{word("GAMES", at("game"), 150)}</div>
+        <div style={{ whiteSpace: "nowrap" }}>{word("How", -0.2, 104)}{word("to", -0.12, 104)}{word("build", at("build"), 104)}</div>
+        <div style={{ marginTop: 4 }}>{word("Roblox", at("Roblox"), 150)}</div>
+        <div>{word("games", at("game"), 150)}</div>
         <div style={{ position: "relative", display: "inline-block", marginTop: 18, padding: "0 26px 14px" }}>
           <div style={{ position: "absolute", left: 0, right: 0, top: 18, bottom: 0, background: LIME, borderRadius: 18, transformOrigin: "0 50%", transform: `scaleX(${mark}) skewX(-8deg)`, boxShadow: "inset 0 -10px 0 #5fae1f" }} />
-          <div style={{ position: "relative" }}>{word("WITH", at("with"), 132, LIME_INK)}{word("AI", at("AI"), 132, LIME_INK)}</div>
+          <div style={{ position: "relative" }}>{word("with", at("with"), 132, LIME_INK)}{word("AI", at("AI"), 132, LIME_INK)}</div>
         </div>
       </div>
-      <LikeSave t={t} />
       {t > at("Dont") - 0.1 && (
-        <div style={{ position: "absolute", left: 640, top: 760, transform: `scale(${lerp(2.4, 1, nocode)}) rotate(-8deg)`, opacity: Math.min(1, nocode * 2.5), border: `8px solid ${RED}`, borderRadius: 18, padding: "6px 22px", ...type(64, RED), letterSpacing: "-0.02em", background: "rgba(255,255,255,0.92)", zIndex: 20 }}>
+        <div style={{ position: "absolute", left: 560, top: 980, transform: `scale(${lerp(2.4, 1, nocode)}) rotate(-8deg)`, opacity: Math.min(1, nocode * 2.5), border: `8px solid ${RED}`, borderRadius: 18, padding: "6px 22px", ...type(64, RED), letterSpacing: "-0.02em", background: "rgba(255,255,255,0.92)", zIndex: 20 }}>
           NO CODE
         </div>
       )}
@@ -836,10 +815,6 @@ function Sound() {
   const fx = [
     { at: 0, file: "whoosh", volume: 0.4 },
     { at: at("AI") - 0.03, file: "impact", volume: 0.5 },
-    { at: at("Save") - 0.05, file: "click", volume: 0.7 },
-    { at: at("Save") - 0.03, file: "impact", volume: 0.3 },
-    { at: at("this") + 0.05, file: "click", volume: 0.7 },
-    { at: at("this") + 0.07, file: "impact", volume: 0.3 },
     { at: at("Bro") - 0.1, file: "whoosh", volume: 0.3 },
     { at: at("Dont"), file: "impact", volume: 0.42 },
     ...STEPS.flatMap((s) => [{ at: s - 0.08, file: "whoosh", volume: 0.45 }, { at: s, file: "impact", volume: 0.3 }]),
