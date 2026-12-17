@@ -1,7 +1,7 @@
 /**
  * "How to build a Roblox game with AI" — standalone 9:16 how-to (format of a
  * viral tutorial: title hook, skeptic voice, six numbered steps, bug + fix,
- * product mention, comment prompt). Own wording; Studio steps follow the
+ * "comment tool" mid-video, comment prompt). Own wording; Studio steps follow the
  * official Roblox Studio MCP docs (create.roblox.com/docs/studio/mcp, Dec 2026).
  * Voices: ElevenLabs James (narrator) + Liam (skeptic), eleven_v4, cut and
  * sped up 7 % (public/voiceover/guide.mp3, timings in words.json).
@@ -35,9 +35,9 @@ const PANEL = "#2e3138";
 
 /* step starts */
 const STEPS = [at("Step", 1), at("Step", 2), at("Step", 3), at("Step", 4), at("Step", 5), at("Step", 6)];
-const T_PRODUCT = at("Want", 2);
-const T_CTA = at("Comment");
-const CUTS = [0, ...STEPS, T_PRODUCT, T_CTA, GUIDE_END + 1];
+const T_TOOL = at("By");
+const T_CTA = at("Comment", 2);
+const CUTS = [0, STEPS[0], STEPS[1], STEPS[2], STEPS[3], T_TOOL, STEPS[4], STEPS[5], T_CTA, GUIDE_END + 1];
 
 /* ---------------------------------------------------------- helpers */
 
@@ -99,9 +99,9 @@ function Cursor({ t, path }: { t: number; path: [number, number, number, boolean
 /* ---------------------------------------------------------- top bar */
 
 function Progress({ t }: { t: number }) {
-  if (t < STEPS[0] - 0.3 || t > T_PRODUCT + 0.3) return null;
+  if (t < STEPS[0] - 0.3 || t > T_CTA + 0.3) return null;
   const cur = STEPS.reduce((k, s, i) => (t >= s - 0.05 ? i : k), 0);
-  const o = ez(t, STEPS[0] - 0.3, STEPS[0]) * (1 - ez(t, T_PRODUCT - 0.1, T_PRODUCT + 0.2));
+  const o = ez(t, STEPS[0] - 0.3, STEPS[0]) * (1 - ez(t, T_CTA - 0.1, T_CTA + 0.2));
   return (
     <div style={{ position: "absolute", top: 172, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 14, opacity: o, zIndex: 80 }}>
       {STEPS.map((s, i) => {
@@ -120,7 +120,7 @@ function Progress({ t }: { t: number }) {
 
 /* ---------------------------------------------------------- captions */
 
-const KEY = new Set(["ai", "free", "baseplate", "claude", "assistant", "mcp", "green", "connected", "obby", "lava", "test", "bug", "fixes", "leaderboard", "risebrick", "bio", "next", "save", "trending", "play", "errors", "scripts"]);
+const KEY = new Set(["ai", "free", "baseplate", "claude", "assistant", "mcp", "green", "connected", "obby", "lava", "test", "bug", "fixes", "leaderboard", "tool", "link", "next", "save", "play", "errors", "scripts"]);
 
 function Captions({ t, mascotCorner }: { t: number; mascotCorner: boolean }) {
   // groups of up to 3 words that break on punctuation; skeptic words are shown in the bubble instead
@@ -536,7 +536,7 @@ function Step6({ t }: { t: number }) {
   ];
   const cur = chips.reduce((k, c, i) => (t >= c[1] ? i : k), 0);
   const tPlay = at("Play", 2);
-  const tGame = at("game", 3);
+  const tGame = at("game", 4);
   const lb = pop(t, at("leaderboard"));
   const pressed = t > tPlay - 0.05 && t < tPlay + 0.15;
   const music = t > at("Music") ? 1 : 0;
@@ -578,40 +578,43 @@ function Step6({ t }: { t: number }) {
   );
 }
 
-function Product({ t }: { t: number }) {
-  const a = T_PRODUCT;
-  const card = pop(t, a + 0.05, 200);
-  const line = ez(t, at("trending") - 0.2, at("Roblox", 3) + 0.3, INOUT);
-  const brand = pop(t, at("Risebrick"), 220);
-  const wl = pop(t, at("Waitlists"), 260);
-  const pts = [[0, 210], [90, 200], [180, 205], [270, 170], [360, 150], [450, 95], [540, 40], [620, 10]];
-  const d = pts.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join(" ");
+function ToolCta({ t }: { t: number }) {
+  const a = T_TOOL;
+  const sheet = pop(t, a + 0.05, 200);
+  const typedText = typed("tool", t, at("tool") - 0.05, at("tool") + 0.3);
+  const sent = t > endOf("tool") + 0.05;
+  const posted = pop(t, endOf("tool") + 0.1, 260);
+  const dm = pop(t, at("send"), 220);
   return (
     <>
-      <div style={{ position: "absolute", left: 80, right: 80, top: 300, borderRadius: 34, background: "#fff", boxShadow: "0 50px 110px rgba(15,20,40,0.22), inset 0 0 0 3px #e7e9ee", padding: "34px 40px", transform: `scale(${lerp(0.6, 1, card)}) rotate(${lerp(-6, 0, card)}deg)`, opacity: Math.min(1, card * 2) }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16, transform: `scale(${lerp(0.8, 1, brand)})`, transformOrigin: "0 50%" }}>
-            <LogoMark size={64} />
-            <span style={{ ...type(60), letterSpacing: "-0.05em" }}>risebrick</span>
+      <div style={{ position: "absolute", left: 70, right: 70, top: 330, borderRadius: 34, background: "#fff", boxShadow: "0 50px 110px rgba(15,20,40,0.22), inset 0 0 0 3px #e7e9ee", padding: "30px 36px", transform: `scale(${lerp(0.6, 1, sheet)}) translateY(${(1 - sheet) * 120}px)`, opacity: Math.min(1, sheet * 2) }}>
+        <div style={{ fontFamily: SANS, fontSize: 32, fontWeight: 700, color: GREY, marginBottom: 20 }}>Comments</div>
+        {posted > 0.01 && (
+          <div style={{ display: "flex", alignItems: "center", gap: 20, marginBottom: 24, transform: `scale(${lerp(0.6, 1, posted)})`, transformOrigin: "0 50%", opacity: Math.min(1, posted * 2) }}>
+            <div style={{ width: 76, height: 76, borderRadius: 38, background: "#dfe2e7" }} />
+            <div style={{ ...type(64), letterSpacing: "-0.03em" }}>tool</div>
           </div>
-          <div style={{ padding: "8px 18px", borderRadius: 12, background: "#eef0f4", fontFamily: SANS, fontSize: 26, fontWeight: 700, color: "#5a606a" }}>In development</div>
-        </div>
-        <div style={{ fontFamily: SANS, fontSize: 32, fontWeight: 650, color: GREY, margin: "22px 0 6px" }}>Rising on Roblox (example)</div>
-        <svg width={760} height={240} viewBox="-20 -20 680 250">
-          <path d={d} stroke={LIME} strokeWidth={14} fill="none" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${line} 1`} />
-          <path d={d} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${line} 1`} />
-        </svg>
-        <div style={{ display: "flex", alignItems: "center", gap: 18, ...type(46), letterSpacing: "-0.03em", opacity: ez(t, at("Thats", 2) - 0.1, at("Thats", 2) + 0.2) }}>
-          Trend <span style={{ color: GREY }}>to</span> <span style={{ background: LIME, color: LIME_INK, padding: "2px 16px 8px", borderRadius: 12 }}>full game</span>
+        )}
+        <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "22px 26px", borderRadius: 24, background: "#f1f2f5" }}>
+          <div style={{ ...type(52, sent || !typedText ? "#a7acb4" : INK), fontWeight: 650, letterSpacing: "-0.02em", flex: 1 }}>
+            {sent ? "Add comment…" : typedText || "Add comment…"}
+            {!sent && typedText && caret(t) && <span style={{ color: BLUE }}>|</span>}
+          </div>
+          <div style={{ width: 76, height: 76, borderRadius: 22, background: typedText && !sent ? "#ff2d55" : "#d5d8de", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <svg width={40} height={40} viewBox="0 0 24 24"><path d="M12 19 V5 M5 12 L12 5 L19 12" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </div>
         </div>
       </div>
-      {wl > 0.01 && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 860, display: "flex", justifyContent: "center", transform: `scale(${lerp(0.3, 1, wl)}) rotate(-3deg)`, opacity: Math.min(1, wl * 2) }}>
-          <div style={{ padding: "18px 40px 26px", borderRadius: 22, background: INK, boxShadow: "inset 0 -10px 0 #000", ...type(56, "#fff"), letterSpacing: "-0.02em" }}>
-            Waitlist <span style={{ color: LIME }}>link in bio</span>
+      {dm > 0.01 && (
+        <div style={{ position: "absolute", left: 70, right: 70, top: 840, display: "flex", alignItems: "center", gap: 22, padding: "24px 28px", borderRadius: 30, background: INK, boxShadow: "0 40px 90px rgba(15,20,40,0.35)", transform: `translateY(${(1 - dm) * -160}px) scale(${lerp(0.8, 1, dm)})`, opacity: Math.min(1, dm * 2) }}>
+          <div style={{ width: 92, height: 92, borderRadius: 24, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}><LogoMark size={64} /></div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: SANS, fontSize: 30, fontWeight: 700, color: "#9aa0a8" }}>New message</div>
+            <div style={{ ...type(46, "#fff"), letterSpacing: "-0.02em", marginTop: 6 }}>Here's the <span style={{ color: LIME }}>link</span></div>
           </div>
         </div>
       )}
+      <Ring t={t} at={endOf("tool") + 0.1} x={200} y={470} color={LIME} />
     </>
   );
 }
@@ -638,7 +641,7 @@ function Cta({ t }: { t: number }) {
 /* ---------------------------------------------------------- mascot */
 
 const PRESET = PRESETS.presets as Record<string, { cx: number; foot: number; h: number }>;
-const LAYOUT: [number, string][] = [[0, "hero"], [STEPS[0] - 0.15, "corner"], [T_PRODUCT - 0.15, "hero"]];
+const LAYOUT: [number, string][] = [[0, "hero"], [STEPS[0] - 0.15, "corner"], [T_CTA - 0.15, "hero"]];
 
 function Mascot({ t }: { t: number }) {
   const k = LAYOUT.reduce((last, l, j) => (t >= l[0] ? j : last), 0);
@@ -658,7 +661,7 @@ function Mascot({ t }: { t: number }) {
 /* ---------------------------------------------------------- camera + sound */
 
 function camera(t: number) {
-  const punches = [...STEPS, at("AI"), at("Dont"), at("Baseplate"), at("Green"), at("builds"), at("errors"), at("fixes"), at("game", 3), at("Risebrick"), T_CTA];
+  const punches = [...STEPS, at("AI"), at("Dont"), at("Baseplate"), at("Green"), at("builds"), at("errors"), at("fixes"), at("game", 4), at("tool"), at("send"), T_CTA];
   let s = 1;
   let x = 0;
   let y = 0;
@@ -706,10 +709,11 @@ function Sound() {
     { at: at("colors"), file: "click", volume: 0.4 },
     { at: at("leaderboard"), file: "click", volume: 0.4 },
     { at: at("Play", 2), file: "click", volume: 0.7 },
-    { at: at("game", 3), file: "impact", volume: 0.5 },
-    { at: T_PRODUCT - 0.08, file: "whoosh-long", volume: 0.35 },
-    { at: at("Risebrick"), file: "impact", volume: 0.35 },
-    { at: at("Waitlists"), file: "click", volume: 0.5 },
+    { at: at("game", 4), file: "impact", volume: 0.5 },
+    { at: T_TOOL - 0.08, file: "whoosh", volume: 0.4 },
+    ...key(at("tool") - 0.05, at("tool") + 0.3),
+    { at: endOf("tool") + 0.05, file: "click", volume: 0.6 },
+    { at: at("send") - 0.05, file: "impact", volume: 0.35 },
     { at: T_CTA - 0.08, file: "whoosh", volume: 0.4 },
     { at: GUIDE_END - 0.4, file: "whoosh-long", volume: 0.3 },
   ];
@@ -730,8 +734,8 @@ function Sound() {
 export function Guide() {
   const t = useCurrentFrame() / FPS;
   const cam = camera(t);
-  const corner = t >= STEPS[0] - 0.15 && t < T_PRODUCT - 0.15;
-  const scenes = [Hook, Step1, Step2, Step3, Step4, Step5, Step6, Product, Cta];
+  const corner = t >= STEPS[0] - 0.15 && t < T_CTA - 0.15;
+  const scenes = [Hook, Step1, Step2, Step3, Step4, ToolCta, Step5, Step6, Cta];
   return (
     <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>
       <WavyGrid t={t} />
