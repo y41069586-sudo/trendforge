@@ -37,7 +37,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Custom lifecycle and generated checks run in Lune with mocks. Paid generation unverified. |
 | M4 • BM25 and benchmark | Local candidate reuse tested, 60 prompts across 12 categories. Four of 180 checks measured offline. |
 | M5 • Open Cloud | Shared receipt handler, isolated ledger and three mock protocol tests. Waiting for owner and real server. |
-| M6 • Studio | MCP discovery and capture driver with local plan tests. Studio and image review await owner. |
+| M6 • Studio | MCP discovery, route drafts and local contrast checks tested. Studio and image review await owner. |
 | M7 • worker and night shift | Local queue, API, cancellation, per-build limits and zero-budget night tested. No paid schedule or hosted deployment. |
 
 Examples:
@@ -143,12 +143,14 @@ The current spec lists OAuth creation scopes game-pass:write and developer-produ
 
 ## Studio checks • waiting for owner
 
-Use the [built-in Studio MCP server](https://create.roblox.com/docs/studio/mcp) on the owner's Windows or Mac test machine. Reviewed 2026-12-15. The manual documents play control, multiple Studio instances, navigation, keyboard/mouse actions, viewport captures and console output. A single command to launch multiple clients in one session remains unverified.
+Use the [built-in Studio MCP server](https://create.roblox.com/docs/studio/mcp) on the owner's Windows or Mac test machine. Reviewed 2026-12-17. The manual documents play control, multiple Studio instances, navigation, keyboard/mouse actions, viewport captures and console output. A single command to launch multiple clients in one session remains unverified.
 
-1. Open a private test copy and enable Studio MCP. Run `npm run studio` to print the installed tool schemas and available Studio IDs. Use only synthetic test accounts without personal data.
-2. Start a test with 1, 2 and 4 players in separate runs. Use Studio's multiplayer test controls and confirm that all clients belong to the same server. Use the actual IDs and argument names from discovery. No assumed tool parameters are sent.
-3. Create a local JSON plan in out/ with players and an ordered steps array. Each step has name, args including studio_id, optional waitMs before the action and a checkpoint for each screen_capture. Include character_navigation per client, user_keyboard_input or user_mouse_input for interactions, get_console_output and captures named intro, card, locker, door, chase, down, revive and finale. If using start_stop_play, provide a matching stop action at the top level. See src/studio.test.ts for the plan structure.
-4. Run `npm run studio -- out/plan.json`. Inspect out/studio/&lt;id&gt; locally. Check late join, departures, revive, duplicate test purchase delivery, objective order, sub-0.5-second scene skew, phone layout, lighting and readability. The capture driver cannot certify these. No external vision upload is enabled. Keep the report ungesehen until real playthrough and image review. Choose thumbnails only from approved captures.
+1. On Windows or macOS install current Roblox Studio and Node 24. In a terminal open the repository's engine folder and run `npm ci`. Open the locally built game.rbxlx through Studio's File menu. Use private test accounts. Do not publish or enable production data.
+2. Open **Assistant → … → Manage MCP Servers → Enable Studio as MCP server**. Under [Server & Clients](https://create.roblox.com/docs/studio/testing-modes#multi-client-simulation), select one client and press F7. Repeat with two and four clients, stopping each session first. Confirm the clients share a server. Studio's play button starts the test, the in-game Play button starts the story.
+3. Run `npm run studio` to print the connected Studio IDs and available tools. Run `npm run studio -- --prepare 1` for a new plan file. Substitute 2 or 4 for later sessions. This command only reads tool definitions. If client instances are missing, stop and check the MCP connection in each window.
+4. Open the printed JSON file. For each step, the goal describes the action. Replace each REPLACE_client_N with the matching client ID in quotes. Fill the other REPLACE_ values using the named tool's inputSchema from step 3. Include required nested fields and targets such as the Play button or the Records card. Adjust waitMs to the actual prompt and scene durations. Keep the 8 capture labels. A solo run cannot prove a teammate revival. Record what actually happened and keep that check pending. If unsure, share only the tool schemas for help. No keys are needed.
+5. In the terminal run `npm run studio -- out/your-plan.json` with the printed name. The driver sends the configured input and navigation actions. It rejects unresolved markers. Review the PNG or JPEG files and evidence.json in the printed directory. Compare each checkpoint for legible UI, layout, lighting and action. Check console warnings in Studio. The local report counts flagged lines without storing raw chat or account data. It flags extreme brightness, low contrast and identical frames. It does not infer a vision verdict. Confirm late joins, departures, revival, purchase retries, goal order, mobile layout and scene timing separately.
+6. For the real clip, open OBS Studio, add Window Capture for the play window, hide identifying information, and record a short sequence from card pickup to the chase. Stop recording and replay it to check framing and audio. Keep the original local. No upload or publication is authorized.
 
 ## Local worker and night shift
 

@@ -18,6 +18,7 @@
     "lint:luau": "selene library runtime scripts"
   },
   "dependencies": {
+    "sharp": "0.35.6",
     "zod": "^4.6.7"
   },
   "private": true,
