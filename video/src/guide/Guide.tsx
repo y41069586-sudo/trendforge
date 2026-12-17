@@ -17,7 +17,7 @@ import PRESETS from "../money/mascot-presets.json";
 type Word = { w: string; s: number; e: number; sp?: string };
 const W = WORDS as Word[];
 export const GUIDE_FPS = FPS;
-export const GUIDE_END = 59.3;
+export const GUIDE_END = 61.4;
 export const GUIDE_DURATION = Math.round(GUIDE_END * FPS);
 const MONO = "'Geist Mono', ui-monospace, monospace";
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -120,7 +120,7 @@ function Progress({ t }: { t: number }) {
 
 /* ---------------------------------------------------------- captions */
 
-const KEY = new Set(["ai", "free", "baseplate", "claude", "assistant", "mcp", "green", "connected", "obby", "lava", "test", "bug", "fixes", "leaderboard", "tool", "link", "next", "save", "play", "errors", "scripts"]);
+const KEY = new Set(["ai", "free", "baseplate", "claude", "assistant", "mcp", "green", "connected", "obby", "lava", "test", "bug", "fixes", "leaderboard", "tool", "waitlist", "risebrick", "next", "save", "play", "errors", "scripts"]);
 
 function Captions({ t, mascotCorner }: { t: number; mascotCorner: boolean }) {
   // groups of up to 3 words that break on punctuation; skeptic words are shown in the bubble instead
@@ -563,7 +563,7 @@ function Step6({ t }: { t: number }) {
   ];
   const cur = chips.reduce((k, c, i) => (t >= c[1] ? i : k), 0);
   const tPlay = at("Play", 2);
-  const tGame = at("game", 4);
+  const tGame = at("game", 3);
   const lb = pop(t, at("leaderboard"));
   const pressed = t > tPlay - 0.05 && t < tPlay + 0.15;
   const music = t > at("Music") ? 1 : 0;
@@ -607,41 +607,69 @@ function Step6({ t }: { t: number }) {
 
 function ToolCta({ t }: { t: number }) {
   const a = T_TOOL;
-  const sheet = pop(t, a + 0.05, 200);
+  const card = pop(t, at("Risebrick") - 0.05, 210);
+  const plug = ez(t, at("Claude", 4) - 0.1, at("Claude", 4) + 0.35, INOUT);
+  const soon = pop(t, at("Not"), 300);
+  const box = pop(t, at("Comment", 1) - 0.1, 240);
   const typedText = typed("tool", t, at("tool") - 0.05, at("tool") + 0.3);
   const sent = t > endOf("tool") + 0.05;
   const posted = pop(t, endOf("tool") + 0.1, 260);
-  const dm = pop(t, at("send"), 220);
+  const dm = pop(t, at("waitlist"), 220);
+  void a;
   return (
     <>
-      <div style={{ position: "absolute", left: 70, right: 70, top: 330, borderRadius: 34, background: "#fff", boxShadow: "0 50px 110px rgba(15,20,40,0.22), inset 0 0 0 3px #e7e9ee", padding: "30px 36px", transform: `scale(${lerp(0.6, 1, sheet)}) translateY(${(1 - sheet) * 120}px)`, opacity: Math.min(1, sheet * 2) }}>
-        <div style={{ fontFamily: SANS, fontSize: 32, fontWeight: 700, color: GREY, marginBottom: 20 }}>Comments</div>
-        {posted > 0.01 && (
-          <div style={{ display: "flex", alignItems: "center", gap: 20, marginBottom: 24, transform: `scale(${lerp(0.6, 1, posted)})`, transformOrigin: "0 50%", opacity: Math.min(1, posted * 2) }}>
-            <div style={{ width: 76, height: 76, borderRadius: 38, background: "#dfe2e7" }} />
-            <div style={{ ...type(64), letterSpacing: "-0.03em" }}>tool</div>
-          </div>
-        )}
-        <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "22px 26px", borderRadius: 24, background: "#f1f2f5" }}>
-          <div style={{ ...type(52, sent || !typedText ? "#a7acb4" : INK), fontWeight: 650, letterSpacing: "-0.02em", flex: 1 }}>
-            {sent ? "Add comment…" : typedText || "Add comment…"}
-            {!sent && typedText && caret(t) && <span style={{ color: BLUE }}>|</span>}
-          </div>
-          <div style={{ width: 76, height: 76, borderRadius: 22, background: typedText && !sent ? "#ff2d55" : "#d5d8de", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <svg width={40} height={40} viewBox="0 0 24 24"><path d="M12 19 V5 M5 12 L12 5 L19 12" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      {/* Risebrick MCP plugs into Claude */}
+      <div style={{ position: "absolute", left: 70, right: 70, top: 320, height: 300, transform: `scale(${lerp(0.6, 1, card)})`, opacity: Math.min(1, card * 2) }}>
+        <div style={{ position: "absolute", left: 0, top: 40, width: 400, padding: "26px 28px", borderRadius: 30, background: "#fff", boxShadow: "0 40px 90px rgba(15,20,40,0.2), inset 0 0 0 3px #e7e9ee", display: "flex", alignItems: "center", gap: 18, transform: `translateX(${lerp(-40, 70, plug)}px)` }}>
+          <LogoMark size={70} />
+          <div>
+            <div style={{ ...type(46), letterSpacing: "-0.04em" }}>risebrick</div>
+            <div style={{ fontFamily: SANS, fontSize: 28, fontWeight: 700, color: GREY }}>MCP</div>
           </div>
         </div>
+        <div style={{ position: "absolute", right: 0, top: 40, width: 400, padding: "26px 28px", borderRadius: 30, background: "#f2efe8", boxShadow: "0 40px 90px rgba(15,20,40,0.2), inset 0 -10px 0 #e1dccf", display: "flex", alignItems: "center", gap: 18, transform: `translateX(${lerp(40, -70, plug)}px)` }}>
+          <svg width={70} height={70} viewBox="0 0 100 100">{Array.from({ length: 10 }, (_, i) => <rect key={i} x="46" y="8" width="8" height="40" rx="4" fill="#d9774e" transform={`rotate(${i * 36} 50 50)`} />)}</svg>
+          <div style={{ ...type(46), letterSpacing: "-0.04em" }}>Claude</div>
+        </div>
+        {/* plug */}
+        <div style={{ position: "absolute", left: 470 - 70 + plug * 0, top: 100, width: 140, height: 26, borderRadius: 13, background: plug > 0.95 ? LIME : "#c9cdd4", opacity: ez(t, at("Claude", 4) - 0.1, at("Claude", 4)) }} />
+        {soon > 0.01 && (
+          <div style={{ position: "absolute", left: 0, right: 0, top: 230, display: "flex", justifyContent: "center" }}>
+            <div style={{ transform: `scale(${lerp(2.2, 1, soon)}) rotate(-4deg)`, opacity: Math.min(1, soon * 2.5), border: `7px solid ${RED}`, borderRadius: 16, padding: "4px 22px", ...type(54, RED), letterSpacing: "-0.02em", background: "rgba(255,255,255,0.9)" }}>NOT OUT YET</div>
+          </div>
+        )}
       </div>
-      {dm > 0.01 && (
-        <div style={{ position: "absolute", left: 70, right: 70, top: 840, display: "flex", alignItems: "center", gap: 22, padding: "24px 28px", borderRadius: 30, background: INK, boxShadow: "0 40px 90px rgba(15,20,40,0.35)", transform: `translateY(${(1 - dm) * -160}px) scale(${lerp(0.8, 1, dm)})`, opacity: Math.min(1, dm * 2) }}>
-          <div style={{ width: 92, height: 92, borderRadius: 24, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}><LogoMark size={64} /></div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontFamily: SANS, fontSize: 30, fontWeight: 700, color: "#9aa0a8" }}>New message</div>
-            <div style={{ ...type(46, "#fff"), letterSpacing: "-0.02em", marginTop: 6 }}>Here's the <span style={{ color: LIME }}>link</span></div>
+      <Burst t={t} at={at("Claude", 4) + 0.25} x={540} y={430} n={18} />
+      {/* comment box */}
+      {box > 0.01 && (
+        <div style={{ position: "absolute", left: 70, right: 70, top: 660, borderRadius: 30, background: "#fff", boxShadow: "0 40px 90px rgba(15,20,40,0.18), inset 0 0 0 3px #e7e9ee", padding: "24px 30px", transform: `translateY(${(1 - box) * 120}px)`, opacity: Math.min(1, box * 2) }}>
+          {posted > 0.01 && (
+            <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 18, transform: `scale(${lerp(0.6, 1, posted)})`, transformOrigin: "0 50%" }}>
+              <div style={{ width: 64, height: 64, borderRadius: 32, background: "#dfe2e7" }} />
+              <div style={{ ...type(56), letterSpacing: "-0.03em" }}>tool</div>
+            </div>
+          )}
+          <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "18px 24px", borderRadius: 22, background: "#f1f2f5" }}>
+            <div style={{ ...type(46, sent || !typedText ? "#a7acb4" : INK), fontWeight: 650, letterSpacing: "-0.02em", flex: 1 }}>
+              {sent ? "Add comment…" : typedText || "Add comment…"}
+              {!sent && typedText && caret(t) && <span style={{ color: BLUE }}>|</span>}
+            </div>
+            <div style={{ width: 68, height: 68, borderRadius: 20, background: typedText && !sent ? "#ff2d55" : "#d5d8de", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <svg width={36} height={36} viewBox="0 0 24 24"><path d="M12 19 V5 M5 12 L12 5 L19 12" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </div>
           </div>
         </div>
       )}
-      <Ring t={t} at={endOf("tool") + 0.1} x={200} y={470} color={LIME} />
+      {dm > 0.01 && (
+        <div style={{ position: "absolute", left: 70, right: 70, top: 980, display: "flex", alignItems: "center", gap: 22, padding: "22px 28px", borderRadius: 30, background: INK, boxShadow: "0 40px 90px rgba(15,20,40,0.35)", transform: `translateY(${(1 - dm) * -120}px) scale(${lerp(0.8, 1, dm)})`, opacity: Math.min(1, dm * 2), zIndex: 60 }}>
+          <div style={{ width: 84, height: 84, borderRadius: 22, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}><LogoMark size={58} /></div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: SANS, fontSize: 28, fontWeight: 700, color: "#9aa0a8" }}>New message</div>
+            <div style={{ ...type(44, "#fff"), letterSpacing: "-0.02em", marginTop: 4 }}>Your <span style={{ color: LIME }}>waitlist</span> link</div>
+          </div>
+        </div>
+      )}
+      <Ring t={t} at={endOf("tool") + 0.1} x={190} y={720} color={LIME} />
     </>
   );
 }
@@ -679,16 +707,18 @@ function Mascot({ t }: { t: number }) {
   const cx = lerp(prev.cx, cur.cx, u);
   const foot = lerp(prev.foot, cur.foot, u);
   const w = h * PRESETS.aspect;
-  const fr = Math.min(1779, Math.max(1, Math.floor(t * 30) + 1));
+  const fr = Math.min(1842, Math.max(1, Math.floor(t * 30) + 1));
   // in the hook and the product part he stands lower so the title stays clear
   const drop = LAYOUT[k][1] === "hero" ? 140 : 0;
-  return <Img src={staticFile(`mascot/guide/m_${String(fr).padStart(4, "0")}.png`)} style={{ position: "absolute", left: cx - PRESETS.bodyX * w, top: foot - PRESETS.hemY * h + drop, width: w, height: h, zIndex: 55 }} />;
+  const SEAM = 1084 / 30; // frames after this come from the re-cut take (anim3)
+  const cut = t > SEAM ? 1 + 0.08 * Math.exp(-(t - SEAM) * 9) : 1;
+  return <Img src={staticFile(`mascot/guide/m_${String(fr).padStart(4, "0")}.png`)} style={{ position: "absolute", left: cx - PRESETS.bodyX * w, top: foot - PRESETS.hemY * h + drop, width: w, height: h, zIndex: 55, transform: `scale(${cut})`, transformOrigin: "50% 100%" }} />;
 }
 
 /* ---------------------------------------------------------- camera + sound */
 
 function camera(t: number) {
-  const punches = [...STEPS, at("AI"), at("Dont"), at("Baseplate"), at("Green"), at("builds"), at("errors"), at("fixes"), at("game", 4), at("tool"), at("send"), T_CTA];
+  const punches = [...STEPS, at("AI"), at("Dont"), at("Baseplate"), at("Green"), at("builds"), at("errors"), at("fixes"), at("game", 3), at("Risebrick"), at("Not"), at("tool"), T_CTA];
   let s = 1;
   let x = 0;
   let y = 0;
@@ -739,11 +769,14 @@ function Sound() {
     { at: at("colors"), file: "click", volume: 0.4 },
     { at: at("leaderboard"), file: "click", volume: 0.4 },
     { at: at("Play", 2), file: "click", volume: 0.7 },
-    { at: at("game", 4), file: "impact", volume: 0.5 },
+    { at: at("game", 3), file: "impact", volume: 0.5 },
     { at: T_TOOL - 0.08, file: "whoosh", volume: 0.4 },
     ...key(at("tool") - 0.05, at("tool") + 0.3),
     { at: endOf("tool") + 0.05, file: "click", volume: 0.6 },
-    { at: at("send") - 0.05, file: "impact", volume: 0.35 },
+    { at: at("Risebrick"), file: "whoosh", volume: 0.35 },
+    { at: at("Claude", 4) + 0.25, file: "impact", volume: 0.4 },
+    { at: at("Not"), file: "impact", volume: 0.4 },
+    { at: at("waitlist") - 0.05, file: "click", volume: 0.5 },
     { at: T_CTA - 0.08, file: "whoosh", volume: 0.4 },
     { at: GUIDE_END - 0.4, file: "whoosh-long", volume: 0.3 },
   ];
