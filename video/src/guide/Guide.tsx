@@ -718,7 +718,7 @@ function Mascot({ t }: { t: number }) {
 /* ---------------------------------------------------------- camera + sound */
 
 function camera(t: number) {
-  const punches = [...STEPS, at("AI"), at("Dont"), at("Baseplate"), at("Green"), at("builds"), at("errors"), at("fixes"), at("game", 3), at("Risebrick"), at("Not"), at("tool"), T_CTA];
+  const punches = [...STEPS, 1084 / 30, at("AI"), at("Dont"), at("Baseplate"), at("Green"), at("builds"), at("errors"), at("fixes"), at("game", 3), at("Risebrick"), at("Not"), at("tool"), T_CTA];
   let s = 1;
   let x = 0;
   let y = 0;
