@@ -1,0 +1,12 @@
+{
+  "layout": [[null, "hero"], [["Step", 1], "corner"], ["Want", "hero"]],
+  "gestures": [
+    [null, "open"], ["Save", "pointViewer"], ["this", "shrug"], ["describe", "open"],
+    ["one", "count1"], ["two", "count2"], ["three", "count3"], ["connected", "cheer"],
+    ["obby", "open"], [["game", 2], "cheer"], ["errors", "shrug"], ["Just", "pointViewer"],
+    ["script", "cheer"], ["six", "open"], [["Play", 2], "cheer"], ["Want", "pointViewer"],
+    ["Risebrick", "open"], ["bio", "pointViewer"], ["Comment", "pointViewer"], [{"end": -0.7}, "wave"]
+  ],
+  "faces": [[null, "talk"], ["this", "happy"], ["Dont", "talk"], ["connected", "wow"], ["four", "talk"],
+    ["errors", "happy"], ["Just", "talk"], ["script", "wow"], ["six", "talk"], [{"end": -0.6}, "happy"]]
+}

@@ -1,4 +1,5 @@
 import { Composition, type CalculateMetadataFunction } from "remotion";
+import { Guide, GUIDE_DURATION, GUIDE_FPS } from "./guide/Guide";
 import { loadFonts } from "./fonts";
 import { AD_DURATION, WaitlistAd } from "./ad/WaitlistAd";
 import { AD_FPS } from "./ad/kit";
@@ -70,6 +71,7 @@ export function RemotionRoot() {
       {/* 16:9 explainer, render with --scale=2 for 4K */}
       <Composition id="RisebrickExplainer" component={Explainer} durationInFrames={EXPLAINER_DURATION} fps={EXPLAINER_FPS} width={1920} height={1080} />
       <Composition id="RisebrickShort" component={Short} durationInFrames={SHORT_DURATION} fps={SHORT_FPS} width={1080} height={1920} />
+      <Composition id="RobloxAiGuide" component={Guide} durationInFrames={GUIDE_DURATION} fps={GUIDE_FPS} width={1080} height={1920} />
       <Composition id="MoneyEp1" component={MoneyShort} durationInFrames={moneyDuration("ep1")} fps={MONEY_FPS} width={1080} height={1920} defaultProps={{ episode: "ep1" }} />
       <Composition id="MonsterTown" component={MonsterTown} durationInFrames={MONSTER_DURATION} fps={MONSTER_FPS} width={1080} height={1920} />
       {/* Blender render as background plate (video/README.md, "Blender") */}
