@@ -506,7 +506,7 @@ function Step4({ t }: { t: number }) {
 function Step5({ t }: { t: number }) {
   const tPlay = at("Play", 1);
   const tErr = at("errors");
-  const tTell = at("Just");
+  const tTell = at("Just", 2);
   const tFix = at("fixes");
   const fixed = ez(t, tFix, tFix + 0.3);
   const play = pop(t, STEPS[4] + 0.1, 240);
@@ -813,7 +813,7 @@ function Sound() {
     ...Array.from({ length: 12 }, (_, i) => ({ at: at("builds") + 0.15 + i * 0.12, file: "tick", volume: 0.22 })),
     { at: at("Play", 1), file: "click", volume: 0.7 },
     { at: at("errors"), file: "impact", volume: 0.4 },
-    ...key(at("Just"), at("Just") + 0.9),
+    ...key(at("Just", 2), at("Just", 2) + 0.9),
     { at: at("fixes"), file: "impact", volume: 0.45 },
     { at: at("Music"), file: "click", volume: 0.4 },
     { at: at("colors"), file: "click", volume: 0.4 },
