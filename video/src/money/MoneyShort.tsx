@@ -11,7 +11,7 @@ import type React from "react";
 import { AbsoluteFill, Audio, Easing, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { LogoMark } from "../components/Logo";
 import { BG, BLUE, Burst, FPS, GREY, IN, INK, INOUT, LIME, Pointer, Pop, Ring, SANS, SERIF, Scene, Tag, WavyGrid, caret, ez, f, lerp, sp, type, typed } from "../short/kit";
-import { type CaseSpec, type Chunk, type Cue, type EpisodeSpec, cueIndex, norm } from "./episode";
+import { type CaseSpec, type Chunk, type Cue, type EpisodeSpec, type MascotPreset, cueIndex, norm } from "./episode";
 import { EPISODES } from "./ep1";
 
 export const MONEY_FPS = FPS;
@@ -166,7 +166,7 @@ function Hook({ t, tl }: { t: number; tl: T }) {
           <Line t={t} tl={tl} chunk={c} size={sizes[k]} early={k < 2 ? 0.28 : 0.04} style={k === 3 ? { color: GREY } : undefined} />
         </div>
       ))}
-      <div style={{ position: "absolute", left: 0, top: 800, width: 1080, height: 700, perspective: 1600 }}>
+      <div style={{ position: "absolute", left: 0, top: ep.mascot ? 700 : 800, width: 1080, height: 700, perspective: 1600 }}>
         {ep.hook.cards.map((k, j) => {
           const o = j - 1;
           const lift = j === 1 ? 1 : 0;
@@ -238,16 +238,16 @@ function Case({ t, tl, c, n, a, b }: { t: number; tl: T; c: CaseSpec; n: number;
           </div>
         )}
       </div>
-      <Captions t={t} tl={tl} chunks={c.captions} y={860} until={b} />
+      <Captions t={t} tl={tl} chunks={c.captions} y={ep_cap(tl)} until={b} />
       {t >= tStat - 0.05 && (
-        <div style={{ position: "absolute", left: 40, right: 40, top: 1150, opacity: statIn, zIndex: 60 }}>
+        <div style={{ position: "absolute", left: 40, right: 40, top: tl.ep.mascot ? 1030 : 1150, opacity: statIn, zIndex: 60 }}>
           <Counter t={t} from={tStat} value={c.stat.value} prefix={c.stat.prefix} suffix={c.stat.suffix} size={c.stat.value > 1e9 ? 128 : 150} color={c.stat.money ? MONEY : INK} />
           <div style={{ marginTop: 14, textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 46, letterSpacing: "-0.03em", color: "#3a3e45" }}>{c.stat.label}</div>
           <div style={{ marginTop: 12, textAlign: "center", fontFamily: SANS, fontWeight: 550, fontSize: 28, color: "#9aa0a8" }}>Source: {c.stat.source}</div>
         </div>
       )}
       {c.stat.money && <Bills t={t} from={tStat - 0.05} n={16} seed={n * 5} until={b} />}
-      <Ring t={t} at={tStat} x={540} y={1240} color={c.stat.money ? MONEY : BLUE} size={600} />
+      <Ring t={t} at={tStat} x={540} y={tl.ep.mascot ? 1120 : 1240} color={c.stat.money ? MONEY : BLUE} size={600} />
     </Scene>
   );
 }
@@ -473,7 +473,7 @@ function Outro({ t, tl, a }: { t: number; tl: T; a: number }) {
       {slots.map((src, k) => {
         const p = sp(t, a + 0.1 + k * 0.07, { damping: 13, stiffness: 200 });
         const cx = k % 2 === 0 ? 300 : 780;
-        const cy = k < 2 ? 960 : 1230;
+        const cy = (k < 2 ? 960 : 1230) - (ep.mascot ? 120 : 0);
         const x = lerp(cx, 540, loop);
         const y = lerp(cy, 1100, loop);
         const s = lerp(1, 0.55, loop);
@@ -486,14 +486,48 @@ function Outro({ t, tl, a }: { t: number; tl: T; a: number }) {
           </div>
         );
       })}
-      {/* comment bubble */}
-      <div style={{ position: "absolute", left: 540 - 140, top: 1395, width: 280, height: 110, borderRadius: 55, background: INK, display: "flex", alignItems: "center", justifyContent: "center", gap: 20, opacity: ez(t, tQ + 0.2, tQ + 0.45) * (1 - loop), transform: `scale(${lerp(0.6, 1, sp(t, tQ + 0.2, { damping: 11, stiffness: 220 }))})` }}>
+      {/* comment bubble (the mascot asks instead when there is one) */}
+      {!ep.mascot && <div style={{ position: "absolute", left: 540 - 140, top: 1395, width: 280, height: 110, borderRadius: 55, background: INK, display: "flex", alignItems: "center", justifyContent: "center", gap: 20, opacity: ez(t, tQ + 0.2, tQ + 0.45) * (1 - loop), transform: `scale(${lerp(0.6, 1, sp(t, tQ + 0.2, { damping: 11, stiffness: 220 }))})` }}>
         {[0, 1, 2].map((d) => (
           <div key={d} style={{ width: 22, height: 22, borderRadius: 11, background: d === typing ? LIME : "#5b6068", transform: `translateY(${d === typing ? -6 : 0}px)` }} />
         ))}
         <div style={{ position: "absolute", left: 60, bottom: -18, width: 0, height: 0, borderLeft: "18px solid transparent", borderRight: "18px solid transparent", borderTop: `22px solid ${INK}` }} />
-      </div>
+      </div>}
     </Scene>
+  );
+}
+
+/* ------------------------------------------------------------ mascot */
+
+const ep_cap = (tl: T) => (tl.ep.mascot ? 800 : 860);
+
+/** where the character stands: body centre x, foot line, image height (image is 4:5) */
+const PRESET: Record<MascotPreset, { cx: number; foot: number; h: number }> = {
+  hero: { cx: 540, foot: 1960, h: 1350 },
+  corner: { cx: 230, foot: 1990, h: 1100 },
+};
+/** body centre and hoodie hem inside the rendered frame (fractions) */
+const BODY_X = 0.47;
+const HEM_Y = 0.8;
+
+function Mascot({ t, tl }: { t: number; tl: T }) {
+  const m = tl.ep.mascot;
+  if (!m) return null;
+  const lay = m.layout.map(([c, p]) => ({ at: c === null ? 0 : tl.at(c) - 0.15, p: PRESET[p] }));
+  const k = lay.reduce((last, l, j) => (t >= l.at ? j : last), 0);
+  const cur = lay[k].p;
+  const prev = lay[Math.max(0, k - 1)].p;
+  const u = k === 0 ? 1 : sp(t, lay[k].at, { damping: 16, stiffness: 120 });
+  const h = lerp(prev.h, cur.h, u);
+  const cx = lerp(prev.cx, cur.cx, u);
+  const foot = lerp(prev.foot, cur.foot, u);
+  const w = h * 0.8;
+  const fr = Math.min(m.frames, Math.max(1, Math.floor(t * m.fps) + 1));
+  return (
+    <Img
+      src={staticFile(`${m.dir}/m_${String(fr).padStart(4, "0")}.png`)}
+      style={{ position: "absolute", left: cx - BODY_X * w, top: foot - HEM_Y * h, width: w, height: h, zIndex: 55, pointerEvents: "none" }}
+    />
   );
 }
 
@@ -590,6 +624,7 @@ export function MoneyShort({ episode = "ep1" }: { episode?: string }) {
         <Product t={t} tl={tl} a={tProduct} b={tCta ?? tOutro} />
         {tCta !== null && <CommentCta t={t} tl={tl} a={tCta} b={tOutro} />}
         <Outro t={t} tl={tl} a={tOutro} />
+        <Mascot t={t} tl={tl} />
       </AbsoluteFill>
       <Sound tl={tl} />
     </AbsoluteFill>

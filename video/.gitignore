@@ -12,3 +12,4 @@ blender/out-*
 public/roblox
 # copied from ../public/art (concept renders, tracked there)
 public/explainer
+public/mascot

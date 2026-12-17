@@ -102,6 +102,16 @@ Dieselbe Szene wie `MonsterTown`, aber in Blender (EEVEE) gerendert: Remotion le
 
 `blender/out/` und `public/blender/` sind nicht eingecheckt.
 
+## Money-Serie mit Maskottchen (`MoneyEp1`, 1080×1920, 60 fps)
+
+Eine Folge = Stimme (ElevenLabs) + Wort-Timings + `src/money/epN.ts` + Beat-Cues (`epN-beat.json`) + Maskottchen-Cues (`epN-mascot.json`: Layout groß/Ecke, Gesten, Gesichter, jeweils ab einem gesprochenen Wort).
+
+Maskottchen (eigene Geometrie, keine Roblox-Assets), Skripte in `mascot/`:
+1. `blender -b -P mascot/build.py -- <dir>/mascot.blend`: Figur, Rig mit Ellbogen, Licht, Kamera (960×1200, Alpha).
+2. `python3 mascot/gen_anim.py --words … --voice … --cues … --vo 0.08 --end <s> --fps 30 --out <dir>`: Mund aus der Lautstärke der Stimme, Blinzeln, Nicken, Gesten über Federn (Schulter führt, Ellbogen und Hand folgen weicher); schreibt `anim.json` und ein Gesicht pro Bild.
+3. `blender -b <dir>/mascot.blend -P mascot/anim.py -- <dir> <frames-out> 1 <n> 100 12`: Render (CPU, ca. 3 s pro Bild).
+4. Bilder nach `public/mascot/epN/m_0001.png …` (nicht eingecheckt); `MoneyShort` setzt sie pro Szene groß oder in die Ecke.
+
 ## Lizenz
 
 Remotion ist frei für Einzelpersonen und Firmen mit bis zu 3 Mitarbeitern (Stand der Lizenzseite am 12.12.2026). Darüber braucht es eine Company License. Ob automatisiertes Massen-Rendern (tägliche TikToks per Skript) unter „Remotion for Automators“ fällt, ist auf der Lizenzseite nicht eindeutig: vor der Automatisierung bei Remotion klären. Die Schrift Geist liegt unter der SIL Open Font License bei (`public/fonts`).

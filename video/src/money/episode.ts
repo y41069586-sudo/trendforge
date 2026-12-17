@@ -69,7 +69,11 @@ export type EpisodeSpec = {
   /** "Comment <keyword> and I'll send you the link": between product and question */
   cta?: { at: Cue; keyword: Cue; send: Cue; captions: Chunk[]; link: string };
   outro: { at: Cue; lines: Chunk[] };
+  /** rendered mascot (mascot/README): frames in public/<dir>/m_0001.png…, placed per layout preset from the cue on */
+  mascot?: { dir: string; fps: number; frames: number; layout: [Cue | null, MascotPreset][] };
 };
+
+export type MascotPreset = "hero" | "corner";
 
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 

@@ -1,0 +1,39 @@
+{
+  "layout": [
+    [null, "hero"],
+    ["A", "corner"],
+    ["which", "hero"]
+  ],
+  "gestures": [
+    [null, "pointUp"],
+    ["millions", "cheer"],
+    ["Here's", "pointViewer"],
+    ["A", "count1"],
+    ["It", "pointUpRight"],
+    ["record", "cheer"],
+    ["Steal", "count2"],
+    ["estimated", "pointUpRight"],
+    ["Jailbreak", "count3"],
+    ["college", "pointUpRight"],
+    [["in", 3], "open"],
+    ["None", "no"],
+    ["They", "pointUpRight"],
+    ["Risebrick", "pointUpRight"],
+    ["builds", "cheer"],
+    ["Comment", "pointUpRight"],
+    ["link", "pointViewer"],
+    ["which", "shrug"],
+    ["next", "pointViewer"],
+    [{ "end": -0.9 }, "wave"]
+  ],
+  "faces": [
+    [null, "happy"],
+    ["Roblox", "talk"],
+    ["millions", "wow"],
+    ["Here's", "talk"],
+    ["record", "wow"],
+    ["None", "talk"],
+    ["link", "talk"],
+    [{ "end": -0.6 }, "happy"]
+  ]
+}
