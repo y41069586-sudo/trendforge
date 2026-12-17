@@ -124,11 +124,12 @@ function Progress({ t }: { t: number }) {
 
 const KEY = new Set(["ai", "free", "baseplate", "claude", "assistant", "mcp", "green", "connected", "obby", "lava", "test", "bug", "fixes", "leaderboard", "tool", "waitlist", "risebrick", "next", "save", "play", "errors", "scripts"]);
 
-function Captions({ t, mascotCorner }: { t: number; mascotCorner: boolean }) {
+export function Captions({ t, mascotCorner, words = W, start = at("Bro") - 0.1 }: { t: number; mascotCorner: boolean; words?: typeof W; start?: number }) {
+  const W_ = words;
   // groups of up to 3 words that break on punctuation; skeptic words are shown in the bubble instead
   const groups: number[][] = [];
   let g: number[] = [];
-  W.forEach((w, i) => {
+  W_.forEach((w, i) => {
     if (w.sp) return;
     g.push(i);
     if (/[.,:?!]$/.test(w.w) || g.length >= 3) {
@@ -137,19 +138,19 @@ function Captions({ t, mascotCorner }: { t: number; mascotCorner: boolean }) {
     }
   });
   if (g.length) groups.push(g);
-  const k = groups.findIndex((gr, j) => t >= W[gr[0]].s - 0.05 && (j + 1 >= groups.length || t < W[groups[j + 1][0]].s - 0.05) && t < W[gr[gr.length - 1]].e + 0.45);
-  if (k < 0 || t < at("Bro") - 0.1 || W.some((w) => w.sp && t >= w.s - 0.1 && t < w.e + 0.1)) return null;
+  const k = groups.findIndex((gr, j) => t >= W_[gr[0]].s - 0.05 && (j + 1 >= groups.length || t < W_[groups[j + 1][0]].s - 0.05) && t < W_[gr[gr.length - 1]].e + 0.45);
+  if (k < 0 || t < start || W_.some((w) => w.sp && t >= w.s - 0.1 && t < w.e + 0.1)) return null;
   const gr = groups[k];
   const left = mascotCorner ? 400 : 70;
   const top = mascotCorner ? 1230 : 1160;
   return (
     <div style={{ position: "absolute", left, right: 110, top, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 34px", zIndex: 75 }}>
       {gr.map((i) => {
-        const key = KEY.has(norm(W[i].w));
-        const p = pop(t, W[i].s, 320);
+        const key = KEY.has(norm(W_[i].w));
+        const p = pop(t, W_[i].s, 320);
         return (
           <span key={i} style={{ ...type(key ? 104 : 92), display: "inline-block", textTransform: "uppercase", letterSpacing: "-0.04em", color: key ? LIME_INK : INK, background: key ? LIME : undefined, padding: key ? "4px 16px 10px" : undefined, borderRadius: 14, boxShadow: key ? "inset 0 -8px 0 #5fae1f" : undefined, WebkitTextStroke: key ? undefined : "0px", textShadow: key ? undefined : "0 4px 0 rgba(255,255,255,0.9)", transform: `translate3d(0, ${(1 - Math.min(1, p)) * 50}px, 0) scale(${lerp(0.4, 1, p)}) rotate(${key ? -2 : 0}deg)`, opacity: Math.min(1, p * 3) }}>
-            {W[i].w.replace(/[.,:?!]$/, "")}
+            {W_[i].w.replace(/[.,:?!]$/, "")}
           </span>
         );
       })}
@@ -780,22 +781,23 @@ function Cta({ t }: { t: number }) {
 const PRESET = PRESETS.presets as Record<string, { cx: number; foot: number; h: number }>;
 const LAYOUT: [number, string][] = [[0, "hero"], [STEPS[0] - 0.15, "corner"], [T_CTA - 0.15, "hero"]];
 
-function Mascot({ t, join = false }: { t: number; join?: boolean }) {
-  const k = LAYOUT.reduce((last, l, j) => (t >= l[0] ? j : last), 0);
-  const cur = PRESET[LAYOUT[k][1]];
-  const prev = PRESET[LAYOUT[Math.max(0, k - 1)][1]];
-  const u = k === 0 ? 1 : sp(t, LAYOUT[k][0], { damping: 16, stiffness: 120 });
+export function Mascot({ t, join = false, layout = LAYOUT, dir = "guide60", max = 3684 }: { t: number; join?: boolean; layout?: [number, string][]; dir?: string; max?: number }) {
+  const LAYOUT_ = layout;
+  const k = LAYOUT_.reduce((last, l, j) => (t >= l[0] ? j : last), 0);
+  const cur = PRESET[LAYOUT_[k][1]];
+  const prev = PRESET[LAYOUT_[Math.max(0, k - 1)][1]];
+  const u = k === 0 ? 1 : sp(t, LAYOUT_[k][0], { damping: 16, stiffness: 120 });
   const h = lerp(prev.h, cur.h, u);
   const cx = lerp(prev.cx, cur.cx, u);
   const foot = lerp(prev.foot, cur.foot, u);
   const w = h * PRESETS.aspect;
-  const fr = Math.min(3684, Math.max(1, Math.round(t * 60) + 1));
+  const fr = Math.min(max, Math.max(1, Math.round(t * 60) + 1));
   // in the hook and the product part he stands lower so the title stays clear
-  const drop = LAYOUT[k][1] === "hero" ? 140 : 0;
+  const drop = LAYOUT_[k][1] === "hero" ? 140 : 0;
   // "join": he drops in from the sky like a player spawning, lands with a squash
   const fall = join ? Math.min(1, (t / 0.32) ** 2) : 1; // gravity, no overshoot into the floor
   const land = join && t > 0.3 ? Math.exp(-(t - 0.32) / 0.08) * Math.cos((t - 0.32) * 28) : 0;
-  return <Img src={staticFile(`mascot/guide60/m_${String(fr).padStart(4, "0")}.png`)} style={{ position: "absolute", left: cx - PRESETS.bodyX * w, top: foot - PRESETS.hemY * h + drop, width: w, height: h, zIndex: 55, transformOrigin: "50% 100%", transform: `translate3d(0, ${(1 - fall) * -1700}px, 0) scale(${1 + land * 0.08}, ${1 - land * 0.1})` }} />;
+  return <Img src={staticFile(`mascot/${dir}/m_${String(fr).padStart(4, "0")}.png`)} style={{ position: "absolute", left: cx - PRESETS.bodyX * w, top: foot - PRESETS.hemY * h + drop, width: w, height: h, zIndex: 55, transformOrigin: "50% 100%", transform: `translate3d(0, ${(1 - fall) * -1700}px, 0) scale(${1 + land * 0.08}, ${1 - land * 0.1})` }} />;
 }
 
 /* ---------------------------------------------------------- camera + sound */
@@ -867,8 +869,8 @@ function Sound() {
 
 /* ---------------------------------------------------------- main */
 
-export function Guide({ hideMascot = false, hideProgress = false, bare = false, join = false }: { hideMascot?: boolean; hideProgress?: boolean; bare?: boolean; join?: boolean }) {
-  const t = useCurrentFrame() / FPS;
+export function Guide({ hideMascot = false, hideProgress = false, bare = false, join = false, tAt }: { hideMascot?: boolean; hideProgress?: boolean; bare?: boolean; join?: boolean; tAt?: number }) {
+  const t = tAt ?? useCurrentFrame() / FPS;
   const cam = camera(t);
   const corner = t >= STEPS[0] - 0.15 && t < T_CTA - 0.15;
   const scenes = [Hook, Step1, Step2, Step3, Step4, ToolCta, Step5, Step6, Cta];
@@ -881,11 +883,11 @@ export function Guide({ hideMascot = false, hideProgress = false, bare = false, 
             <S t={t} />
           </Stage>
         ))}
-        {STEPS.map((s, i) => <StepSlam key={i} t={t} n={i + 1} a={s} />)}
+        {!hideProgress && STEPS.map((s, i) => <StepSlam key={i} t={t} n={i + 1} a={s} />)}
         {!hideMascot && !bare && <Mascot t={t} join={join} />}
         {!bare && <Captions t={t} mascotCorner={corner} />}
-        <Skeptic t={t} from="Bro" y={940} />
-        <Skeptic t={t} from="Wait" y={760} />
+        {!bare && <Skeptic t={t} from="Bro" y={940} />}
+        {!bare && <Skeptic t={t} from="Wait" y={760} />}
       </AbsoluteFill>
       {!hideProgress && <Progress t={t} />}
       {!bare && <Sound />}
