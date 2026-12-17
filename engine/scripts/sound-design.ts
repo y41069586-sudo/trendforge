@@ -72,3 +72,9 @@ render("Scream", 1.3, 0.45, (t) => {
     envelope
   );
 });
+// Bundle local review material only. No asset upload or remote IDs.
+const { default: sharp } = await import("sharp");
+await sharp("assets/mask.svg")
+  .resize(1600, 900)
+  .png()
+  .toFile(join(dir, "Mask.png"));

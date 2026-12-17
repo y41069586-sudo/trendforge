@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+ <defs>
+  <radialGradient id="halo"><stop stop-color="#44645f"/><stop offset="1" stop-color="#03080b" stop-opacity="0"/></radialGradient>
+  <linearGradient id="steel" x2=".95" y2=".23"><stop stop-color="#172424"/><stop offset=".56" stop-color="#c5b995"/><stop offset=".74" stop-color="#677d76"/><stop offset="1" stop-color="#10242a"/></linearGradient>
+  <filter id="light"><feGaussianBlur stdDeviation="16"/></filter>
+ </defs>
+ <ellipse cx="800" cy="455" rx="750" ry="540" fill="url(#halo)"/>
+ <g transform="rotate(-7 800 440)">
+  <path fill="url(#steel)" d="M498 150Q540-42 820-28Q1120-22 1115 230L1071 597 909 863 703 863 529 596Z"/>
+  <path fill="#070e11" d="M502 221L1114 187 1094 374 984 411 930 750 677 750 618 394 518 364Z"/>
+  <path id="visor" fill="#ff9124" d="M542 259L793 319 1079 237 1062 296 793 357 550 307Z"/>
+  <use href="#visor" filter="url(#light)"/>
+  <path fill="#333f3c" stroke="#a9a282" stroke-width="7" d="M582 519L799 412 1038 513 917 808 706 813Z"/>
+  <path fill="#080f11" d="M657 548L801 459 970 538 889 774 731 774Z"/>
+  <path fill="none" stroke="#4c5753" stroke-width="18" d="M687 565L941 565M704 613L922 613M716 664L904 664M732 716L887 716"/>
+  <path fill="none" stroke="#36433e" stroke-width="6" d="M897 25L845 117 894 149 861 193M831 144L845 117M1068 403L1028 468"/>
+ </g>
+</svg>

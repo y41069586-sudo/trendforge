@@ -58,6 +58,16 @@ export function searchLibrary(query: string) {
 }
 const docs = [
   [
+    "animation creator ownership group",
+    "animation/editor.md",
+    "For a group-owned experience, choose the group as animation Creator. Upload ownership follows creationContext.",
+  ],
+  [
+    "studio clients simulation",
+    "studio/testing-modes.md",
+    "Server & Clients supports up to eight simulated clients. Press F7 to start.",
+  ],
+  [
     "luau execution task",
     "reference/cloud/openapi.json",
     "Version-specific Luau execution session tasks expose state, output and structured logs. Default timeout is five minutes.",

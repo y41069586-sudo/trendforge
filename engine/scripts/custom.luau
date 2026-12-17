@@ -42,6 +42,11 @@ local services = { Players = {
 		return {}
 	end,
 } }
+services.TweenService = {
+	Create = function()
+		return { Play = function() end, Cancel = function() end }
+	end,
+}
 local function environment(side)
 	local env: any = {
 		assert = assert,
@@ -74,9 +79,14 @@ local function environment(side)
 		env.Color3 = roblox.Color3
 		env.CFrame = roblox.CFrame
 		env.Enum = roblox.Enum
+		env.TweenInfo = {
+			new = function()
+				return {}
+			end,
+		}
 		env.Instance = {
 			new = function(name)
-				return { ClassName = name, CFrame = roblox.CFrame.new() }
+				return { ClassName = name, Destroying = signal(), CFrame = roblox.CFrame.new() }
 			end,
 		}
 	end

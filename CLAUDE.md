@@ -173,6 +173,8 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • 17.12.2026 • P5 lokal** – Eigener Monitor im Krankenhaus, prozedurale Armbewegung, Maskenmotiv und zwei Klangvorschauen. Freigabe und Wiedergabe von Bild und Audio in Roblox offen. 36 Node-Tests, 68 Luau-Tests. Kein Upload, 0 USD, ungesehen.
+
 - **Phase 5 • 17.12.2026 • P4 vorbereitet** – Studio-Plan aus installierten Werkzeugschemata, acht Aufnahmepunkte, lokale Helligkeits- und Kontrastprüfung, Konsolenstatistik. 35 Node-Tests, 68 Luau-Tests, fünf Beispiele und Website grün. 0 USD. Wartet auf Windows/Mac, echte Clients, Sichtprüfung und OBS-Clip. Ungesehen.
 
 - **Phase 5 • 17.12.2026 • P3 vorbereitet** – Aktuelle OpenAPI-Definitionen und Speicherweg geprüft. ProcessReceipt verwendet dieselbe Entscheidungslogik wie der Test mit doppelter Zustellung und Sitzungswechsel. 33 Node-Tests, 68 Luau-Tests, fünf Beispiele und Website grün. Kein Serverlauf, keine Veröffentlichung oder Käufe, 0 USD. Wartet auf Testspiel, Schlüssel und Freigabe.
