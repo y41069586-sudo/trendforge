@@ -4,8 +4,7 @@ import { Guide } from "./Guide";
 
 /** 30 s cut of the guide: conflict first, then like + save, then the fastest path to a working game */
 const SEG: [number, number][] = [
-  [2.85, 4.8], // Bro, you can't even code.
-  [4.8, 6.5], // Don't need to. I just describe it.
+  [0, 2.06], // How to build a Roblox game with AI. (over the finished build, see Hook)
   [2.1, 2.88], // Save this.
   [14.75, 16.42], // In Studio, open Assistant,
   [18.8, 20.75], // turn on Enable Studio as MCP server.
@@ -17,7 +16,27 @@ const SEG: [number, number][] = [
 ];
 const STARTS = SEG.reduce<number[]>((a, [s, e], i) => [...a, a[i] + (e - s)], [0]);
 export const SHORT_DURATION = Math.round(STARTS[SEG.length] * FPS);
-const T_SAVE = STARTS[2];
+const T_SAVE = STARTS[1];
+const HOOK_SRC = 56.2; // finished, colored tower (step six)
+
+/** first 2 s: payoff first. The finished build lands while the title slams in word by word */
+function Hook() {
+  const t = useCurrentFrame() / FPS;
+  const words: [string, number, boolean][] = [["How", 0, false], ["to", 0.24, false], ["build", 0.41, false], ["Roblox", 0.88, true], ["games", 1.3, true], ["with", 1.59, false], ["AI", 1.89, true]];
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ transform: `scale(${1.32 + t * 0.06}) translateY(60px)`, transformOrigin: "50% 40%" }}><Sequence from={-Math.round(HOOK_SRC * FPS)}><Guide bare hideProgress /></Sequence></AbsoluteFill>
+      <Audio src={staticFile("voiceover/guide.mp3")} endAt={Math.round(2.06 * FPS)} />
+      <AbsoluteFill style={{ background: "linear-gradient(rgba(255,255,255,0) 52%, rgba(255,255,255,0.96) 70%)" }} />
+      <div style={{ position: "absolute", left: 40, right: 40, top: 1330, display: "grid", justifyItems: "center", rowGap: 6 }}>
+        {[[0, 3], [3, 5], [5, 7]].map(([i0, i1]) => <div key={i0} style={{ display: "flex", gap: 28 }}>{words.slice(i0, i1).map(([w, a, key]) => {
+          const p = t < a - 0.04 ? 0 : sp(t, a - 0.04, { damping: 10, stiffness: 380 });
+          return <span key={w} style={{ ...type(key ? 124 : 108, INK), letterSpacing: "-0.05em", display: "inline-block", background: key ? LIME : undefined, padding: key ? "0 22px 8px" : undefined, borderRadius: 20, boxShadow: key ? "inset 0 -12px 0 #5fae1f" : undefined, transform: `scale(${lerp(1.4, 1, Math.min(1, p))}) rotate(${key ? -3 : 0}deg)`, opacity: Math.min(1, p * 4) }}>{w}</span>;
+        })}</div>)}
+      </div>
+    </AbsoluteFill>
+  );
+}
 
 function Cut({ first, children }: { first: boolean; children: React.ReactNode }) {
   const lf = useCurrentFrame();
@@ -69,9 +88,11 @@ export function GuideShort() {
       {SEG.map(([s, e], i) => (
         <Sequence key={i} from={Math.round(STARTS[i] * FPS)} durationInFrames={Math.round((e - s) * FPS)}>
           <Cut first={i === 0}>
-            <Sequence from={-Math.round(s * FPS)}>
-              <Guide hideProgress />
-            </Sequence>
+            {i === 0 ? <Hook /> : (
+              <Sequence from={-Math.round(s * FPS)}>
+                <Guide hideProgress />
+              </Sequence>
+            )}
           </Cut>
         </Sequence>
       ))}

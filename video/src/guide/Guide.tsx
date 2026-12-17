@@ -864,7 +864,7 @@ function Sound() {
 
 /* ---------------------------------------------------------- main */
 
-export function Guide({ hideMascot = false, hideProgress = false }: { hideMascot?: boolean; hideProgress?: boolean }) {
+export function Guide({ hideMascot = false, hideProgress = false, bare = false }: { hideMascot?: boolean; hideProgress?: boolean; bare?: boolean }) {
   const t = useCurrentFrame() / FPS;
   const cam = camera(t);
   const corner = t >= STEPS[0] - 0.15 && t < T_CTA - 0.15;
@@ -879,13 +879,13 @@ export function Guide({ hideMascot = false, hideProgress = false }: { hideMascot
           </Stage>
         ))}
         {STEPS.map((s, i) => <StepSlam key={i} t={t} n={i + 1} a={s} />)}
-        {!hideMascot && <Mascot t={t} />}
-        <Captions t={t} mascotCorner={corner} />
+        {!hideMascot && !bare && <Mascot t={t} />}
+        {!bare && <Captions t={t} mascotCorner={corner} />}
         <Skeptic t={t} from="Bro" y={940} />
         <Skeptic t={t} from="Wait" y={760} />
       </AbsoluteFill>
       {!hideProgress && <Progress t={t} />}
-      <Sound />
+      {!bare && <Sound />}
     </AbsoluteFill>
   );
 }
