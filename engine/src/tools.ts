@@ -6,7 +6,13 @@ import { searchSkills } from "./skills.ts";
 import { loadLibrary } from "./library.ts";
 import { parseSpec } from "./spec.ts";
 import { writeProject } from "./build.ts";
-import { runGates, typeGate, seleneGate, rulesGate } from "./gates.ts";
+import {
+  customGate,
+  runGates,
+  typeGate,
+  seleneGate,
+  rulesGate,
+} from "./gates.ts";
 import { simulate } from "./simulation.ts";
 
 const word = z.string().regex(/^[A-Za-z_][A-Za-z_0-9]{0,80}$/);
@@ -39,7 +45,16 @@ const definitions = {
     z.strictObject({
       path,
       stages: z
-        .array(z.enum(["validation", "selene", "types", "simulation", "all"]))
+        .array(
+          z.enum([
+            "validation",
+            "selene",
+            "types",
+            "custom",
+            "simulation",
+            "all",
+          ]),
+        )
         .min(1)
         .max(5),
     }),
@@ -113,6 +128,7 @@ export function workspace(dir: string, skills: string) {
           (all && !process.env.RISEBRICK_TYPES)
         )
           gates.push(typeGate(build.projectDir, "src"));
+        if (!all && stages.includes("custom")) gates.push(customGate(build));
         if (all || stages.includes("simulation")) {
           const rules = all
             ? gates.find((g) => g.gate === "rules")

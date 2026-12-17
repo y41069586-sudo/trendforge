@@ -104,6 +104,16 @@ export function writeProject(
     }
   }
 
+  writeFileSync(
+    join(projectDir, "custom-tests.json"),
+    JSON.stringify(
+      spec.custom.map(({ name, side, checks }) => ({
+        name,
+        side,
+        checks: checks ?? [],
+      })),
+    ),
+  );
   const fullOrder = [...order];
   for (const custom of spec.custom) {
     const id = `custom/${custom.name}`;

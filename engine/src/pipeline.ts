@@ -76,7 +76,7 @@ export type Finding = {
   suggestion: string;
 };
 function finding(rule: string, line: string): Finding {
-  const loc = line.match(/^(.+?\.luau)[:(](\d+)/);
+  const loc = line.match(/([\w/.-]+\.luau)[:(](\d+)/);
   return {
     file: loc?.[1] ?? "spec.json",
     line: loc ? Number(loc[2]) : null,
@@ -87,6 +87,7 @@ function finding(rule: string, line: string): Finding {
         {
           selene: "Correct the reported Luau diagnostic",
           "luau-lsp": "Check Roblox types and narrow optionals",
+          custom: "Fix the failing module without modifying its checks",
           simulation: "Correct objective order or progression",
           place: "Fix geometry or references",
         } as Record<string, string>
@@ -405,7 +406,7 @@ export async function generate(
         schema: z.toJSONSchema(roles["level-builder"]),
       });
       const glue = await ask("programmer", {
-        task: "Return custom modules and configured systems. Use ctx.systems and ctx.shared inside Init(self,cfg,ctx). Provide playable original glue.",
+        task: "Return custom modules and configured systems. Use ctx.systems and ctx.shared inside Init(self,cfg,ctx). Provide playable original glue. Include checks for every module. Use call for pure exported functions (dot notation), count for library method calls by Init or Start.",
         architecture,
         level,
         pitch: (design as GameSpec).meta?.pitch,
@@ -439,6 +440,8 @@ export async function generate(
         spec = await local("validation", () => parseSpec(draft));
         if (model?.protocol && !spec.tests.length)
           throw Error("Architect must provide acceptance tests");
+        if (model?.protocol && spec.custom.some((m) => !m.checks?.length))
+          throw Error("Custom module missing checks");
         spec.meta.source = source as GameSpec["meta"]["source"];
         if (
           trend &&
@@ -537,6 +540,14 @@ export async function generate(
           JSON.stringify(next.tests) !== JSON.stringify(previous.tests)
         )
           throw Error("Changed acceptance tests");
+        for (const m of previous.custom ?? []) {
+          if (!m.checks?.length) continue;
+          const match = next.custom?.find(
+            (c) => c.name === m.name && c.side === m.side,
+          );
+          if (JSON.stringify(match?.checks) !== JSON.stringify(m.checks))
+            throw Error("Changed custom checks");
+        }
         draft = next;
         continue;
       }

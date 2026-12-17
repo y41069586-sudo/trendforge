@@ -163,6 +163,50 @@ export function rulesGate(result: BuildResult): GateResult {
   };
 }
 
+export function customGate(result: BuildResult): GateResult {
+  const cmd = ["lune", "run", "scripts/custom.luau", result.projectDir];
+  const linux = process.platform === "linux";
+  const run = spawnSync(
+    linux ? "prlimit" : "lune",
+    linux ? ["--as=805306368", "--cpu=4", "--", ...cmd] : cmd.slice(1),
+    {
+      cwd: ENGINE_DIR,
+      encoding: "utf8",
+      timeout: timeout(5000),
+      killSignal: "SIGKILL",
+      maxBuffer: 65536,
+      env: {
+        PATH: process.env.PATH,
+        TOKIO_WORKER_THREADS: "2",
+        ...(process.platform === "win32"
+          ? { SystemRoot: process.env.SystemRoot }
+          : {}),
+      },
+    },
+  );
+  const prefix = "RISEBRICK_CUSTOM ";
+  const line = run.stdout?.split("\n").find((l) => l.startsWith(prefix));
+  if (run.status !== 0 || !line)
+    return {
+      gate: "custom",
+      ok: false,
+      findings: [
+        run.error?.message ||
+          (
+            run.stderr ||
+            run.stdout ||
+            "Custom runtime failed or exceeded its limits"
+          ).slice(0, 1200),
+      ],
+    };
+  return {
+    gate: "custom",
+    ok: true,
+    findings: [],
+    evidence: JSON.parse(line.slice(prefix.length)),
+  };
+}
+
 export function runGates(result: BuildResult): GateResult[] {
   const results = [seleneGate(result.projectDir)];
   if (process.env.RISEBRICK_TYPES)
@@ -170,6 +214,7 @@ export function runGates(result: BuildResult): GateResult[] {
   const rojo = rojoGate(result);
   results.push(rojo);
   if (rojo.ok) results.push(placeGate(result));
+  if (results.every((g) => g.ok)) results.push(customGate(result));
   if (results.every((g) => g.ok)) results.push(rulesGate(result));
   return results;
 }

@@ -141,3 +141,81 @@ test("Messages adapter sends history and bills prefix reads and writes offline",
   assert.equal(result.input, 34);
   assert.equal(result.stop, "tool_use");
 });
+test(
+  "a broken generated function fails in Lune and only the programmer repairs it",
+  { skip: !process.env.RISEBRICK_TYPES },
+  async () => {
+    const game = structuredClone(spec);
+    game.custom.push({
+      name: "Charge",
+      side: "shared",
+      purpose: "Clamp charge after draining a battery",
+      source:
+        "--!strict\nreturn { drain = function(n: number)\n\treturn math.max(0, n - 1)\nend }",
+      checks: [
+        { kind: "call", method: "drain", args: [0], expected: 0 },
+        { kind: "call", method: "drain", args: [2], expected: 1 },
+      ],
+    });
+    const model = fixture(game),
+      send = model.complete;
+    let inject = true;
+    model.complete = async (...args) => {
+      const response = await send(...args);
+      if (inject && response.text.includes("math.max(0, n - 1)")) {
+        inject = false;
+        response.text = response.text.replace("math.max(0, n - 1)", "n - 1");
+      }
+      return response;
+    };
+    const { report } = await generate(
+      { prompt, repairs: 1 },
+      { model, base: temp() },
+    );
+    assert.equal(report.status, "local-pass", JSON.stringify(report.issues));
+    assert.equal(report.cost.repairs, 1);
+    assert.equal(report.history[0][0].rule, "custom");
+    assert.match(report.history[0][0].text, /Charge.luau:1: check failed/);
+    assert.deepEqual(
+      report.cost.calls
+        .filter((c) => c.round === 1 && c.result === "end_turn")
+        .map((c) => c.agent),
+      ["programmer"],
+    );
+    assert.equal(
+      report.gates.find((g) => g.gate === "custom")?.evidence?.customChecks,
+      4,
+    );
+  },
+);
+test(
+  "no Lune capabilities available to generated scripts",
+  { skip: !process.env.RISEBRICK_TYPES },
+  async () => {
+    const { customGate } = await import("./gates.ts");
+    const { writeProject } = await import("./build.ts");
+    const game = structuredClone(spec);
+    game.custom = [
+      {
+        side: "shared",
+        name: "Isolated",
+        purpose: "probe",
+        source:
+          "return {safe = function() return not (require or getfenv or setfenv or loadstring or _G or debug or process or print or game) end}",
+        checks: [{ kind: "call", method: "safe", args: [], expected: true }],
+      },
+    ];
+    assert.equal(customGate(writeProject(game, temp())).ok, true);
+  },
+);
+test("no escape through the approaching monster and no chapter regression", async () => {
+  const { simulate } = await import("./simulation.ts");
+  const broken = structuredClone(spec);
+  broken.world!.links = broken.world!.links.filter(
+    (l) => l.to !== "West" || l.from === "Lobby",
+  );
+  broken.story[2].chapter = broken.story[0].chapter;
+  const findings = simulate(broken).gate.findings.join(" ");
+  assert.match(findings, /No escape/);
+  assert.match(findings, /Chapter revisited/);
+});

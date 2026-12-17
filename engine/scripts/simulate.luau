@@ -85,7 +85,7 @@ if systems["economy/tycoon"] then
 	local cfg = systems["economy/tycoon"]
 	local wallet = systems["economy/currency"]
 	local data: any = {}
-	for t = cfg.interval, 3600, cfg.interval do
+	for t = cfg.interval, 4 * 3600, cfg.interval do
 		local income, price = production.quote(data, cfg)
 		assert(price <= wallet.cap, "price above balance limit")
 		local earned = balance.change(data, "Coins", income, 1, wallet, false)
@@ -95,8 +95,12 @@ if systems["economy/tycoon"] then
 			evidence.firstUpgradeSeconds = evidence.firstUpgradeSeconds or t
 			assert(production.advance(data, cfg, (data.level or 1) >= cfg.levels), "upgrade rejected")
 		end
+		if t <= 3600 then
+			evidence.rebirthsPerHour = data.rebirth or 0
+		end
 	end
-	evidence.rebirthsPerHour = data.rebirth or 0
+	evidence.simulatedEconomyHours = 4
+	evidence.rebirthsFourHours = data.rebirth or 0
 end
 if systems["vehicle/aircraft"] then
 	local aircraft = require("../library/vehicle/aircraft/shared")
