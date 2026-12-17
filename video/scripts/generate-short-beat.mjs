@@ -8,7 +8,8 @@
  *
  * Other videos pass a cue file (times in video seconds, voice offset
  * included): node scripts/generate-short-beat.mjs src/money/ep1-beat.json
- * { out, len, drop, build, end, hits: [[t, amp]], ticks: [t], success: t, bells: [t] }
+ * { out, len, drop, build, end, hits: [[t, amp]], ticks: [t], success: t, bells: [t], music?: false }
+ * With music: false only the accents are written (hits, risers, ticks, bells), no groove or pads.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -213,7 +214,7 @@ const ARP = [0, 2, 1, 3, 2, 1, 3, 2];
 
 const firstBar = Math.floor((0 - ORIGIN) / BAR);
 const lastBar = Math.ceil((LEN - ORIGIN) / BAR);
-for (let b = firstBar; b <= lastBar; b++) {
+for (let b = firstBar; CUES.music !== false && b <= lastBar; b++) {
   const tb = ORIGIN + b * BAR;
   const chord = CHORDS[((b % 4) + 4) % 4];
   pad(Math.max(0, tb), chord.notes.map((n) => n2f(n - 12)), BAR + 0.08, 1);
