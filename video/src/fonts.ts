@@ -2,7 +2,7 @@ import { continueRender, delayRender, staticFile } from "remotion";
 
 let loaded = false;
 
-/** Loads Geist, Geist Mono, Montserrat (display, used by the ad) and Nunito (rounded headlines of the "3 things" video) from public/fonts before the first frame renders. */
+/** Loads Geist, Geist Mono, Montserrat (display, used by the ad) Nunito (rounded headlines of the "3 things" video) and Instrument Serif (italic accents of the explainer) from public/fonts before the first frame renders. */
 export function loadFonts() {
   if (loaded || typeof document === "undefined") return;
   loaded = true;
@@ -13,6 +13,8 @@ export function loadFonts() {
     ...([800, 900] as const).map(
       (w) => new FontFace("Nunito", `url(${staticFile(`fonts/nunito-latin-${w}-normal.woff2`)}) format("woff2")`, { weight: String(w) }),
     ),
+    new FontFace("Instrument Serif", `url(${staticFile("fonts/instrument-serif-latin-400-italic.woff2")}) format("woff2")`, { weight: "400", style: "italic" }),
+    new FontFace("Instrument Serif", `url(${staticFile("fonts/instrument-serif-latin-400-normal.woff2")}) format("woff2")`, { weight: "400", style: "normal" }),
     ...([700, 800, 900] as const).map(
       (w) => new FontFace("Montserrat", `url(${staticFile(`fonts/montserrat-latin-${w}-normal.woff2`)}) format("woff2")`, { weight: String(w) }),
     ),

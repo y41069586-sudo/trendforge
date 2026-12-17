@@ -20,7 +20,7 @@ import {
 } from "../lib/roblox/endpoints.ts";
 
 const PER_SORT = 30;
-const OUT = fileURLToPath(new URL("../lib/data/roblox-snapshot.json", import.meta.url));
+const OUT = process.env.SNAPSHOT_OUT ?? fileURLToPath(new URL("../lib/data/roblox-snapshot.json", import.meta.url));
 
 const sorts = await fetchSorts();
 if (!sorts) {

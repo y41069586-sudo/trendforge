@@ -15,6 +15,7 @@ import { SHEET, Stick3D, StickSheet } from "./stickman/StickStage";
 import { STICKMAN_DURATION, STICKMAN_FPS, Stickman } from "./stickman/Stickman";
 import { DURATION as STICK_DURATION, FPS as STICK_FPS } from "./stickman/timing";
 import { T_DIDNT } from "./monster/timing";
+import { EXPLAINER_DURATION, EXPLAINER_FPS, Explainer } from "./explainer/Explainer";
 import { Launch } from "./Launch";
 import { defaultLaunchProps, launchSchema, type LaunchProps } from "./schema";
 import { DURATION, FPS } from "./timeline";
@@ -64,6 +65,8 @@ export function RemotionRoot() {
       <Composition id="Town2-3D" component={Town2Preview} durationInFrames={TOWN2_DURATION} fps={TOWN2_FPS} width={1080} height={1920} />
       <Composition id="Town2" component={Town2} durationInFrames={TOWN2_DURATION} fps={TOWN2_FPS} width={1080} height={1920} />
       <Composition id="Town2Blender" component={Town2} durationInFrames={TOWN2_DURATION} fps={TOWN2_FPS} width={1080} height={1920} defaultProps={{ plate: "blender/town2-plate.mp4" }} />
+      {/* 16:9 explainer, render with --scale=2 for 4K */}
+      <Composition id="RisebrickExplainer" component={Explainer} durationInFrames={EXPLAINER_DURATION} fps={EXPLAINER_FPS} width={1920} height={1080} />
       <Composition id="MonsterTown" component={MonsterTown} durationInFrames={MONSTER_DURATION} fps={MONSTER_FPS} width={1080} height={1920} />
       {/* Blender render as background plate (video/README.md, "Blender") */}
       <Composition id="MonsterTownBlender" component={MonsterTown} durationInFrames={MONSTER_DURATION} fps={MONSTER_FPS} width={1080} height={1920} defaultProps={{ plate: "blender/monster-plate.mp4" }} />
