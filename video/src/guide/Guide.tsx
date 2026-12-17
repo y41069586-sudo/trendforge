@@ -138,7 +138,7 @@ function Captions({ t, mascotCorner }: { t: number; mascotCorner: boolean }) {
   });
   if (g.length) groups.push(g);
   const k = groups.findIndex((gr, j) => t >= W[gr[0]].s - 0.05 && (j + 1 >= groups.length || t < W[groups[j + 1][0]].s - 0.05) && t < W[gr[gr.length - 1]].e + 0.45);
-  if (k < 0 || t < at("Bro") - 0.1) return null;
+  if (k < 0 || t < at("Bro") - 0.1 || W.some((w) => w.sp && t >= w.s - 0.1 && t < w.e + 0.1)) return null;
   const gr = groups[k];
   const left = mascotCorner ? 400 : 70;
   const top = mascotCorner ? 1230 : 1160;
@@ -864,7 +864,7 @@ function Sound() {
 
 /* ---------------------------------------------------------- main */
 
-export function Guide({ hideMascot = false }: { hideMascot?: boolean }) {
+export function Guide({ hideMascot = false, hideProgress = false }: { hideMascot?: boolean; hideProgress?: boolean }) {
   const t = useCurrentFrame() / FPS;
   const cam = camera(t);
   const corner = t >= STEPS[0] - 0.15 && t < T_CTA - 0.15;
@@ -884,7 +884,7 @@ export function Guide({ hideMascot = false }: { hideMascot?: boolean }) {
         <Skeptic t={t} from="Bro" y={940} />
         <Skeptic t={t} from="Wait" y={760} />
       </AbsoluteFill>
-      <Progress t={t} />
+      {!hideProgress && <Progress t={t} />}
       <Sound />
     </AbsoluteFill>
   );
