@@ -31,10 +31,10 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | Rojo build → `game.rbxlx` | done |
 | Game gates: Selene, Rojo, place structure (Lune reads the place) | done |
 | Library gates: Selene without warnings + Luau tests with Lune | done |
-| M1 • 34 systems from HANDOFF §4 | 59 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
+| M1 • 34 systems from HANDOFF §4 | 67 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
 | M1 • example builds | Three horror examples including The Ninth Pulse, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
 | M2 • v2 spec and modular level | Hospital with eight rooms passes graph, key, spawn and exported clearance tests. Sound markers exist. Playback and Studio navigation await owner validation. |
-| M3 • prompt CLI, limited repairs, local references and costs | Offline example replay and injected repair model tested. Paid generation unverified. |
+| M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Paid generation unverified. |
 | M4 • BM25 and benchmark | Local candidate reuse tested, 60 prompts across 12 categories. Four of 180 checks measured offline. |
 | M5 • Open Cloud | Script, adapter and three mock protocol tests. Waiting for owner and real server. |
 | M6 • Studio | MCP discovery and capture driver with local plan tests. Studio and image review await owner. |
@@ -93,7 +93,7 @@ To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `
 
 ## Local acceptance • 2026-12-15
 
-All 26 Node tests and 59 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 26 Node tests and 67 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
@@ -118,6 +118,10 @@ Exact example prompts replay their own specs offline. They exercise the build pi
 After explicit owner approval only, set ANTHROPIC_API_KEY, RISEBRICK_MODEL, RISEBRICK_PAID=approved and conservative per-million-token price ceilings RISEBRICK_INPUT_USD and RISEBRICK_OUTPUT_USD in the environment. The CLI also needs `--paid --budget-usd <amount>`. Default spend is zero. Limits include `--max-tokens 200000 --max-hours 4 --repairs 2`. The timer is checked at local stage boundaries and interrupts model requests. An uncertain request retains its reservation and stops the build. No paid integration has been run.
 
 Each run writes out/&lt;id&gt;/cost.json, calls.jsonl, report.json and, on a successful build, project/game.rbxlx. A local pass covers library logic, static checks, place inspection and applicable simulations. Unknown metrics remain pending. Generated modules still need review and runtime testing. Never execute arbitrary generated tests on the worker host.
+
+Use the same command with `--test-model` after the prompt to exercise all five roles and seven tools with fixed example answers and synthetic usage. Both this and `--paid` bypass example and skill replay. Neither mode publishes. Files exposed to the model are private scratch revisions under work/. Gate requests take a scratch spec, never a command. Each role gets at most 12 turns. Rejected requests (429/529) back off twice at most. Unknown usage stops the run. The local generation.json maps the run to proposed generations fields, with cost.json as a sidecar. No database writes.
+
+Optional 5-minute prefix caching requires RISEBRICK_CACHE=1 and RISEBRICK_CACHE_WRITE_USD and RISEBRICK_CACHE_READ_USD per million. Set ceilings for the selected model, including any surcharges. Reservations use serialized bytes plus overhead and maximum output. Verified against [Messages](https://platform.claude.com/docs/en/api/messages/create), [client tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use), [caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and [errors](https://platform.claude.com/docs/en/api/errors) on 2026-12-17. Transport and billing tested with mock responses only.
 
 ## Skills and benchmarks
 

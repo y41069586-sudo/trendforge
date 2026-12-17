@@ -1,0 +1,86 @@
+import type { Model, Turn, Block } from "./llm.ts";
+import type { GameSpec } from "./spec.ts";
+import type { Role } from "./agents.ts";
+
+// Recorded role outputs with synthetic token counts. Never used by the network adapter.
+export function fixture(spec: GameSpec): Model {
+  const {
+    meta,
+    design,
+    systems,
+    tests,
+    story,
+    multiplayer,
+    monetization,
+    world,
+    custom,
+    assets,
+  } = spec;
+  const answers = {
+    designer: { meta, design },
+    architect: { systems, tests, story, multiplayer, monetization },
+    "level-builder": { world },
+    programmer: { systems, custom },
+    "asset-curator": { assets },
+  };
+  const tasks: Record<Role, [string, unknown][]> = {
+    designer: [["search_skills", { query: meta.theme }]],
+    architect: [
+      ["search_library", { query: systems[0].id }],
+      ["search_docs", { query: "assets" }],
+    ],
+    "level-builder": [
+      ["write_file", { path: "draft.json", content: JSON.stringify(spec) }],
+    ],
+    programmer: [
+      ["lookup_api", { class: "Part", member: "Anchored" }],
+      ["read_file", { path: "draft.json" }],
+    ],
+    "asset-curator": [
+      ["run_gates", { path: "draft.json", stages: ["validation"] }],
+    ],
+  };
+  return {
+    name: "offline-fixture",
+    protocol: "messages",
+    fixture: true,
+    reserve: () => ({ tokens: 80, usd: 0 }),
+    async complete(text) {
+      const { messages } = JSON.parse(text) as Turn;
+      const { agent } = JSON.parse(messages[0].content as string) as {
+        agent: Role;
+      };
+      const final = messages.length > 1;
+      const results = messages.at(-1)?.content;
+      if (
+        final &&
+        (!Array.isArray(results) ||
+          results.length !== tasks[agent].length ||
+          results.some(
+            (b, i) =>
+              b.type !== "tool_result" ||
+              b.tool_use_id !== agent + i ||
+              b.is_error,
+          ))
+      )
+        throw Error("Fixture tool failure");
+      const answer = final ? JSON.stringify(answers[agent]) : "";
+      const content: Block[] = final
+        ? [{ type: "text", text: answer }]
+        : tasks[agent].map(([name, input], i) => ({
+            type: "tool_use",
+            name,
+            input,
+            id: agent + i,
+          }));
+      return {
+        text: answer,
+        content,
+        stop: final ? "end_turn" : "tool_use",
+        input: 40,
+        output: 20,
+        usd: 0,
+      };
+    },
+  };
+}
