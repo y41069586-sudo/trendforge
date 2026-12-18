@@ -84,6 +84,7 @@ local function avatar(id, pose)
 	local human = { Health = 100, MaxHealth = 100 }
 	local player = {
 		UserId = id,
+		CharacterRemoving = signal(),
 		GetAttribute = function(_, k)
 			return attrs[k]
 		end,
@@ -102,6 +103,7 @@ local function avatar(id, pose)
 			end,
 		},
 	}
+	root.Parent = player.Character
 	return player
 end
 
@@ -118,6 +120,7 @@ local function run(harness, config, size)
 		end,
 	}
 	local attributes = {}
+	local timeouts = {}
 	local services = {
 		Players = players,
 		TweenService = harness.tweens,
@@ -156,7 +159,14 @@ local function run(harness, config, size)
 		}
 		if trusted then
 			-- A coroutine advances the real trigger poll exactly one tick at a time.
-			env.task = { wait = coroutine.yield, delay = function() end }
+			env.task = {
+				wait = coroutine.yield,
+				delay = function(seconds, fn)
+					if trusted == "player/health" then
+						table.insert(timeouts, { seconds = seconds, fn = fn })
+					end
+				end,
+			}
 			env.os = {
 				clock = function()
 					return 100
@@ -172,10 +182,10 @@ local function run(harness, config, size)
 	end
 	local active = {}
 	ctx.shared["core/signal"] = { new = signal }
-	for _, id in { "core/party", "world/triggers", "world/doors", "player/health", "story/objectives" } do
+	for _, id in { "core/party", "world/triggers", "world/doors", "world/hiding", "player/health", "story/objectives" } do
 		if config.systems[id] then
 			ctx.shared[id] = load("shared", id, harness.environment("shared"))
-			systems[id] = load("server", id, environment(true))
+			systems[id] = load("server", id, environment(id))
 			table.insert(active, id)
 		end
 	end
@@ -239,16 +249,63 @@ local function run(harness, config, size)
 		root.Position, root.CFrame = part.Position, part.CFrame
 		tick()
 	end
-	local function interact(part, step)
+	local function promptFor(part, step)
 		assert(part and part.Parent, step.key .. ": missing interaction part")
 		for _, prompt in prompts do
 			if prompt.Parent == part and prompt.Enabled then
-				prompt.Triggered:Fire(player)
-				return
+				return prompt
 			end
 		end
 		error(step.key .. ": no enabled prompt in " .. step.room)
 	end
+	-- Run the real player and proximity handlers. No in-game purchases or wall-clock sleeps.
+	local function recover(room, step)
+		local p = player
+		local helper = members[2]
+		local health = assert(systems["player/health"], "Revive requires player/health")
+		local root = p.Character:FindFirstChild("HumanoidRootPart")
+		local human = p.Character:FindFirstChildOfClass("Humanoid")
+		local hiding = systems["world/hiding"]
+		if hiding and room.Latch then
+			local latch = promptFor(room.Latch, step)
+			move(p, room.Latch)
+			latch.Triggered:Fire(p)
+			assert(hiding:Hidden(p) and root.Anchored and root.CFrame == room.Inside.CFrame, "Locker entry failed")
+			root.Position = root.CFrame.Position
+			if helper then
+				move(helper, room.Latch)
+				latch.Triggered:Fire(helper)
+				assert(not hiding:Hidden(helper), "Occupied locker accepted another player")
+			end
+		end
+		health:Damage(p, human.Health)
+		assert(not health:Alive(p) and root.Anchored and human.Health == 1, "Downed state failed")
+		assert(not hiding or not hiding:Hidden(p), "Downed player left in locker")
+		root.Position = root.CFrame.Position
+		local rescue = promptFor(root, step)
+		rescue.Triggered:Fire(p)
+		assert(not health:Alive(p), "Self revival accepted")
+		local timer = assert(timeouts[1], "Missing recovery timer")
+		assert(timer.seconds == config.systems["player/health"].timeout, "Wrong recovery delay")
+		if helper then
+			local other = helper.Character:FindFirstChild("HumanoidRootPart")
+			local distant = root.Position + rb.Vector3.new(100, 0, 0)
+			other.Position, other.CFrame = distant, rb.CFrame.new(distant)
+			rescue.Triggered:Fire(helper)
+			assert(not health:Alive(p), "Remote revival accepted")
+			move(helper, root)
+			rescue.Triggered:Fire(helper)
+			assert(health:Alive(p), "Nearby teammate could not revive")
+		end
+		local pose = root.CFrame
+		timer.fn()
+		assert(health:Alive(p) and not root.Anchored and rescue.Parent == nil, "Recovery did not clean up")
+		assert(human.Health == human.MaxHealth * config.systems["player/health"].fraction, "Wrong recovery health")
+		if helper then
+			assert(root.CFrame == pose, "Stale timer teleported revived player")
+		end
+	end
+
 	local sceneCount = 0
 	for i, step in harness.expected do
 		local tag = step.key .. " in " .. step.room
@@ -270,7 +327,7 @@ local function run(harness, config, size)
 			end
 			assert(part, tag .. ": missing marker")
 			move(player, part)
-			interact(part, step)
+			promptFor(part, step).Triggered:Fire(player)
 			if step.trigger == "door" then
 				assert(not part.CanCollide, tag .. ": door stayed locked")
 			end
@@ -285,13 +342,19 @@ local function run(harness, config, size)
 			end
 			sceneCount += 1
 		end
-		if i == 1 and size > 1 then
+		if i == 1 then
 			for id = 2, size do
 				join(id)
 			end
-			local leader = table.remove(members, 1)
-			players.PlayerRemoving:Fire(leader)
-			player = members[#members]
+			if config.multiplayer and config.multiplayer.death == "revive" then
+				recover(room, step)
+			end
+			if size > 1 then
+				local leader = table.remove(members, 1)
+				leader.CharacterRemoving:Fire(leader.Character)
+				players.PlayerRemoving:Fire(leader)
+				player = members[#members]
+			end
 			assert(party:Snapshot().progress[step.key] == 1, tag .. ": progress lost on departure")
 		end
 	end
@@ -300,7 +363,7 @@ local function run(harness, config, size)
 end
 
 return function(harness)
-	local sizes = {}
+	local sizes, revivals = {}, {}
 	local info = harness.config.multiplayer or { min = 1, max = 1 }
 	local scenes = 0
 	for _, size in { 1, 2, 4, info.max } do
@@ -310,6 +373,14 @@ return function(harness)
 		local cfg = serde.decode("json", harness.raw)
 		scenes = run(harness, cfg, size)
 		table.insert(sizes, size)
+		if size > 1 and info.death == "revive" then
+			table.insert(revivals, size)
+		end
 	end
-	return { storyPartySizes = sizes, storyStepsPerRun = #harness.expected, storyScenesPerRun = scenes }
+	return {
+		storyPartySizes = sizes,
+		storyRevivePartySizes = if #revivals > 0 then revivals else nil,
+		storyStepsPerRun = #harness.expected,
+		storyScenesPerRun = scenes,
+	}
 end

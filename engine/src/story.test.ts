@@ -85,3 +85,15 @@ test("the programmer repairs a disconnected exit with the real local gates", loc
     rmSync(base, { recursive: true, force: true });
   }
 });
+
+test("the helper must be nearby and the server must release the locker", local, () => {
+  const valid = check(spec);
+  assert.ok(valid.ok, valid.findings.join("\n"));
+  assert.deepEqual(valid.evidence?.storyRevivePartySizes, [2, 4]);
+  const game = structuredClone(spec);
+  const server = game.custom.find((m) => m.side === "server")!;
+  server.source = server.source.replace("if r.hide then", "if false then");
+  const broken = check(game);
+  assert.equal(broken.ok, false);
+  assert.match(broken.findings.join(" "), /no enabled prompt in Records/);
+});
