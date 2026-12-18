@@ -1,0 +1,315 @@
+--!strict
+-- Exercise the exported server callbacks. Only this harness reads files.
+-- The player jumps between markers. Physics, rendering and networking need Studio.
+local fs = require("@lune/fs")
+local serde = require("@lune/serde")
+local rb = require("@lune/roblox")
+
+local function signal()
+	local listeners = {}
+	return {
+		Connect = function(_, fn)
+			table.insert(listeners, fn)
+			return {
+				Disconnect = function()
+					local i = table.find(listeners, fn)
+					if i then
+						table.remove(listeners, i)
+					end
+				end,
+			}
+		end,
+		Fire = function(_, ...)
+			for _, fn in table.clone(listeners) do
+				fn(...)
+			end
+		end,
+	}
+end
+
+local function destroy(self)
+	self.Parent = nil
+	self.Destroying:Fire()
+end
+
+local function instance(class)
+	return {
+		ClassName = class,
+		Destroying = signal(),
+		Destroy = destroy,
+		Enabled = true,
+		Triggered = signal(),
+		CFrame = rb.CFrame.new(),
+	}
+end
+
+local function mapFrom(tree)
+	local map = {}
+	for id, room in tree do
+		if id:sub(1, 1) == "$" then
+			continue
+		end
+		local model, parts = {}, {}
+		model.GetChildren = function()
+			return table.clone(parts)
+		end
+		map[id] = model
+		for name, child in room do
+			if name:sub(1, 1) == "$" then
+				continue
+			end
+			local p = child["$properties"]
+			local part = instance(child["$className"])
+			part.Name, part.Parent = name, model
+			part.Anchored, part.CanCollide = p.Anchored, p.CanCollide ~= false
+			part.CFrame = rb.CFrame.new(table.unpack(p.CFrame))
+			part.Position = part.CFrame.Position
+			part.Size = rb.Vector3.new(table.unpack(p.Size))
+			model[name] = part
+			table.insert(parts, part)
+		end
+	end
+	return map
+end
+
+local function avatar(id, pose)
+	local attrs = {}
+	local root = {
+		Position = pose.Position,
+		CFrame = pose,
+		IsA = function(_, name)
+			return name == "BasePart"
+		end,
+	}
+	local human = { Health = 100, MaxHealth = 100 }
+	local player = {
+		UserId = id,
+		GetAttribute = function(_, k)
+			return attrs[k]
+		end,
+		SetAttribute = function(_, k, v)
+			attrs[k] = v
+		end,
+		Character = {
+			FindFirstChild = function(_, name)
+				return if name == "HumanoidRootPart" then root else nil
+			end,
+			FindFirstChildOfClass = function(_, name)
+				return if name == "Humanoid" then human else nil
+			end,
+			GetPivot = function()
+				return root.CFrame
+			end,
+		},
+	}
+	return player
+end
+
+local function run(harness, config, size)
+	local map = mapFrom(harness.tree)
+	local ctx = harness.context("server")
+	ctx.story, ctx.world, ctx.multiplayer = config.story, config.world, config.multiplayer
+	local systems, prompts, members = ctx.systems, {}, {}
+	local players = {
+		PlayerAdded = signal(),
+		PlayerRemoving = signal(),
+		GetPlayers = function()
+			return table.clone(members)
+		end,
+	}
+	local attributes = {}
+	local services = {
+		Players = players,
+		TweenService = harness.tweens,
+		ReplicatedStorage = {
+			WaitForChild = function(_, name)
+				assert(name == "Trendforge", "Missing replicated root")
+				return {
+					SetAttribute = function(_, key, value)
+						attributes[key] = value
+					end,
+				}
+			end,
+		},
+	}
+	local function environment(trusted)
+		local env = harness.environment("server")
+		env.game = {
+			GetService = function(_, name)
+				return assert(services[name], "Unknown service " .. name)
+			end,
+		}
+		env.workspace = {
+			WaitForChild = function(_, name)
+				assert(name == "Map", "Unknown workspace child")
+				return map
+			end,
+		}
+		env.Instance = {
+			new = function(class)
+				local obj = instance(class)
+				if class == "ProximityPrompt" then
+					table.insert(prompts, obj)
+				end
+				return obj
+			end,
+		}
+		if trusted then
+			-- A coroutine advances the real trigger poll exactly one tick at a time.
+			env.task = { wait = coroutine.yield, delay = function() end }
+			env.os = {
+				clock = function()
+					return 100
+				end,
+			}
+			env.pcall = pcall
+		end
+		return env
+	end
+	local function load(side, id, env)
+		local path = "src/" .. side .. "/Systems/" .. id .. ".luau"
+		return harness.load(fs.readFile(harness.root .. "/" .. path), path, env)
+	end
+	local active = {}
+	ctx.shared["core/signal"] = { new = signal }
+	for _, id in { "core/party", "world/triggers", "world/doors", "player/health", "story/objectives" } do
+		if config.systems[id] then
+			ctx.shared[id] = load("shared", id, harness.environment("shared"))
+			systems[id] = load("server", id, environment(true))
+			table.insert(active, id)
+		end
+	end
+	local scenes, known = {}, {}
+	if systems["camera/sequence"] then
+		for _, scene in config.systems["camera/sequence"].cutscenes do
+			known[scene.name] = true
+		end
+		systems["camera/sequence"].PlayFor = function(_, target, name)
+			assert(known[name], "Unknown cutscene " .. tostring(name))
+			table.insert(scenes, { name = name, target = target })
+			return true
+		end
+	end
+	local custom = {}
+	for _, m in harness.modules do
+		local id = "custom/" .. m.name
+		if m.side == "shared" then
+			ctx.shared[id] = load("shared", id, harness.environment("shared"))
+		elseif m.side == "server" then
+			systems[id] = load("server", id, environment(false))
+			table.insert(custom, id)
+		end
+	end
+	local party = assert(systems["core/party"], "Story requires core/party")
+	local zones = assert(systems["world/triggers"], "Story requires world/triggers")
+	local goals = assert(systems["story/objectives"], "Story requires story/objectives")
+	for _, id in active do
+		systems[id]:Init(config.systems[id], ctx)
+	end
+	for _, id in custom do
+		if systems[id].Init then
+			systems[id]:Init({}, ctx)
+		end
+	end
+	local spawnPose = map[config.world.spawn].Waypoint.CFrame
+	local function join(id)
+		local p = avatar(id, spawnPose)
+		table.insert(members, p)
+		players.PlayerAdded:Fire(p)
+		assert(p:GetAttribute("PartyState") == "alive", "Inactive party member")
+		return p
+	end
+	local player = join(1)
+	for _, id in custom do
+		if systems[id].Start then
+			systems[id]:Start()
+		end
+	end
+	local poll = coroutine.create(function()
+		zones:Start()
+	end)
+	local function tick()
+		local ok, err = coroutine.resume(poll)
+		assert(ok, tostring(err))
+		assert(coroutine.status(poll) == "suspended", "Zone poll stopped")
+	end
+	tick()
+	local function move(p, part)
+		local root = p.Character:FindFirstChild("HumanoidRootPart")
+		root.Position, root.CFrame = part.Position, part.CFrame
+		tick()
+	end
+	local function interact(part, step)
+		assert(part and part.Parent, step.key .. ": missing interaction part")
+		for _, prompt in prompts do
+			if prompt.Parent == part and prompt.Enabled then
+				prompt.Triggered:Fire(player)
+				return
+			end
+		end
+		error(step.key .. ": no enabled prompt in " .. step.room)
+	end
+	local sceneCount = 0
+	for i, step in harness.expected do
+		local tag = step.key .. " in " .. step.room
+		assert(goals.state and goals.state.index == i, tag .. ": wrong initial objective")
+		local room = map[step.room]
+		local before = #scenes
+		move(player, room.Waypoint)
+		if step.trigger ~= "enter" then
+			assert(goals.state.index == i, tag .. ": credited before interaction")
+			local part = room.Card
+			if step.trigger == "door" then
+				part = nil
+				for _, obj in room:GetChildren() do
+					if obj.Name:match("Door$") then
+						assert(not part, tag .. ": ambiguous door")
+						part = obj
+					end
+				end
+			end
+			assert(part, tag .. ": missing marker")
+			move(player, part)
+			interact(part, step)
+			if step.trigger == "door" then
+				assert(not part.CanCollide, tag .. ": door stayed locked")
+			end
+		end
+		assert(goals.state.index == i + 1, tag .. ": objective did not advance exactly once")
+		assert(party:Snapshot().progress[step.key] == 1, tag .. ": missing team credit")
+		if step.scene then
+			local played = scenes[before + 1]
+			assert(played and played.name == step.scene and #scenes == before + 1, tag .. ": expected " .. step.scene)
+			if config.multiplayer and config.multiplayer.cutscenes == "team" then
+				assert(played.target == "all", step.scene .. ": team cutscene not sent to all")
+			end
+			sceneCount += 1
+		end
+		if i == 1 and size > 1 then
+			for id = 2, size do
+				join(id)
+			end
+			local leader = table.remove(members, 1)
+			players.PlayerRemoving:Fire(leader)
+			player = members[#members]
+			assert(party:Snapshot().progress[step.key] == 1, tag .. ": progress lost on departure")
+		end
+	end
+	assert(attributes.Objective == "", "HUD objective was not cleared")
+	return sceneCount
+end
+
+return function(harness)
+	local sizes = {}
+	local info = harness.config.multiplayer or { min = 1, max = 1 }
+	local scenes = 0
+	for _, size in { 1, 2, 4, info.max } do
+		if size < info.min or size > info.max or table.find(sizes, size) then
+			continue
+		end
+		local cfg = serde.decode("json", harness.raw)
+		scenes = run(harness, cfg, size)
+		table.insert(sizes, size)
+	end
+	return { storyPartySizes = sizes, storyStepsPerRun = #harness.expected, storyScenesPerRun = scenes }
+end

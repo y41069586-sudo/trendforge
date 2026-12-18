@@ -413,7 +413,7 @@ export async function generate(
         schema: z.toJSONSchema(roles["level-builder"]),
       });
       const glue = await ask("programmer", {
-        task: "Return custom modules and configured systems. Use ctx.systems and ctx.shared inside Init(self,cfg,ctx). Provide playable original glue. Include checks for every module. Use call for pure exported functions (dot notation), count for library method calls by Init or Start.",
+        task: "Return custom modules and configured systems. Use ctx.systems and ctx.shared inside Init(self,cfg,ctx). Provide playable original glue. For ordered story goals, use story/objectives with world/triggers, Card pickup prompts, world/doors and room zones. Fire the named scenes for the declared audience. Include checks for every module. Use call for pure exported functions (dot notation), count for library method calls by Init or Start.",
         architecture,
         level,
         pitch: (design as GameSpec).meta?.pitch,
@@ -469,7 +469,10 @@ export async function generate(
           ])),
         );
         simulation = await local("simulation", () =>
-          simulate(spec!, gates.find((g) => g.gate === "rules")?.evidence),
+          simulate(spec!, {
+            ...gates.find((g) => g.gate === "rules")?.evidence,
+            ...gates.find((g) => g.gate === "custom")?.evidence,
+          }),
         );
         gates.push(simulation.gate);
         pending = [

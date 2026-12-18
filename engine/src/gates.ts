@@ -163,8 +163,9 @@ export function rulesGate(result: BuildResult): GateResult {
   };
 }
 
-export function customGate(result: BuildResult): GateResult {
+export function customGate(result: BuildResult, playStory = false): GateResult {
   const cmd = ["lune", "run", "scripts/custom.luau", result.projectDir];
+  if (playStory) cmd.push("story");
   const linux = process.platform === "linux";
   const run = spawnSync(
     linux ? "prlimit" : "lune",
@@ -214,7 +215,7 @@ export function runGates(result: BuildResult): GateResult[] {
   const rojo = rojoGate(result);
   results.push(rojo);
   if (rojo.ok) results.push(placeGate(result));
-  if (results.every((g) => g.ok)) results.push(customGate(result));
+  if (results.every((g) => g.ok)) results.push(customGate(result, true));
   if (results.every((g) => g.ok)) results.push(rulesGate(result));
   return results;
 }

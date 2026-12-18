@@ -5,7 +5,8 @@ local serde = require("@lune/serde")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local root = require("@lune/process").args[1]
-local config = serde.decode("json", fs.readFile(root .. "/src/shared/Config.json"))
+local raw = fs.readFile(root .. "/src/shared/Config.json")
+local config = serde.decode("json", raw)
 local modules = serde.decode("json", fs.readFile(root .. "/custom-tests.json"))
 local project = serde.decode("json", fs.readFile(root .. "/default.project.json"))
 local function signal(callback)
@@ -196,4 +197,25 @@ for _, m in modules do
 		checks += 1
 	end
 end
-print("RISEBRICK_CUSTOM " .. serde.encode("json", { customModules = #modules, customChecks = checks }))
+local evidence = { customModules = #modules, customChecks = checks }
+if require("@lune/process").args[2] == "story" then
+	local original = serde.decode("json", raw)
+	if #original.story > 0 then
+		local replay = require("./story")({
+			root = root,
+			raw = raw,
+			config = original,
+			expected = original.story,
+			tree = project.tree.Workspace.Map,
+			modules = modules,
+			context = context,
+			environment = environment,
+			tweens = services.TweenService,
+			load = loadSource,
+		})
+		for k, v in replay do
+			evidence[k] = v
+		end
+	end
+end
+print("RISEBRICK_CUSTOM " .. serde.encode("json", evidence))
