@@ -1,7 +1,7 @@
 {
   "id": "fx/jumpscare",
   "title": "Bounded scare",
-  "summary": "Server :Play(player,imageKey,screamKey) needs ctx.assets verified image and sound keys. Client displays one image with a single dim flash, a scream and shake. Per-player cooldown and cap. Missing assets return false.",
+  "summary": "Server :Play(player,imageKey,screamKey,optionalCue) uses verified manifest keys. Without both assets it returns false unless a short identifier cue is supplied. For fallback, custom client listens on core/net Message topic scare and renders data.cue for data.duration seconds. The system handles shake and optional verified audio. All paths share the per-player cooldown and cap. Never send a second effect on false.",
   "genres": [
     "any"
   ],

@@ -8,17 +8,18 @@ function S:Init(cfg: any, ctx: any)
 		states[p] = nil
 	end)
 end
-function S:Play(p: Player, image: string, scream: string): boolean
-	local assets = S.ctx.assets or {}
-	if not assets[image] or assets[image].type ~= "image" or not assets[scream] or assets[scream].type ~= "sound" then
+function S:Play(p: Player, image: string, scream: string, cue: string?): boolean
+	local rules = S.ctx.shared["fx/jumpscare"]
+	local payload = rules.effect(S.ctx.assets or {}, image, scream, cue, S.cfg.duration)
+	if not payload then
 		return false
 	end
 	local s = states[p] or {}
 	states[p] = s
-	if not S.ctx.shared["fx/jumpscare"].take(s, S.cfg, os.clock()) then
+	if not rules.take(s, S.cfg, os.clock()) then
 		return false
 	end
-	S.ctx.systems["core/net"]:Send(p, "scare", { image = image, sound = scream })
+	S.ctx.systems["core/net"]:Send(p, "scare", payload)
 	return true
 end
 return S
