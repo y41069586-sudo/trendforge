@@ -23,6 +23,8 @@ export function owner(issue: Finding): Role {
   const { rule, text } = issue;
   if (/selene|luau|custom/.test(rule) || /Custom|\.luau/.test(text))
     return "programmer";
+  if (rule === "simulation" && /^simulatedAnimatedRooms\b/.test(text))
+    return "programmer";
   if (/asset/i.test(text)) return "asset-curator";
   if (
     rule === "place" ||

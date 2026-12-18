@@ -40,6 +40,7 @@ test("reference selection does not turn unrelated prompts into the hospital", ()
 test("simulation separates unmeasured runtime requirements and detects invalid chapter order", () => {
   assert.deepEqual(simulate(ward).pending, [
     "playersTested",
+    "simulatedAnimatedRooms",
     "scaresWithSound",
   ]);
   assert.equal(

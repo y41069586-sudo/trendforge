@@ -88,7 +88,9 @@ function finding(rule: string, line: string): Finding {
           selene: "Correct the reported Luau diagnostic",
           "luau-lsp": "Check Roblox types and narrow optionals",
           custom: "Fix the failing module without modifying its checks",
-          simulation: "Correct objective order or progression",
+          simulation: line.startsWith("simulatedAnimatedRooms")
+            ? "Check server cue triggers, cooldown, client animation and cleanup"
+            : "Correct objective order or progression",
           place: "Fix geometry or references",
         } as Record<string, string>
       )[rule] ?? "Correct the failing spec field and revalidate",

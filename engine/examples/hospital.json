@@ -196,6 +196,11 @@
       "value": 4
     },
     {
+      "metric": "simulatedAnimatedRooms",
+      "op": "eq",
+      "value": 2
+    },
+    {
       "metric": "scaresWithSound",
       "op": "gte",
       "value": 2

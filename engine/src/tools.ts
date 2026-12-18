@@ -128,7 +128,8 @@ export function workspace(dir: string, skills: string) {
           (all && !process.env.RISEBRICK_TYPES)
         )
           gates.push(typeGate(build.projectDir, "src"));
-        if (!all && stages.includes("custom")) gates.push(customGate(build, true));
+        if (!all && (stages.includes("custom") || stages.includes("simulation")))
+          gates.push(customGate(build, true));
         if (all || stages.includes("simulation")) {
           const rules = all
             ? gates.find((g) => g.gate === "rules")

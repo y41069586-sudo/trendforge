@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { writeProject } from "./build.ts";
 import { customGate } from "./gates.ts";
+import { simulate } from "./simulation.ts";
+import { owner } from "./agents.ts";
 import { parseSpec } from "./spec.ts";
 
 const spec = parseSpec(
@@ -96,4 +98,47 @@ test("the helper must be nearby and the server must release the locker", local, 
   const broken = check(game);
   assert.equal(broken.ok, false);
   assert.match(broken.findings.join(" "), /no enabled prompt in Records/);
+});
+
+test("the route reaches both cue rooms and runs the exported client", local, () => {
+  const gate = check(spec);
+  assert.ok(gate.ok, gate.findings.join("\n"));
+  assert.equal(gate.evidence?.simulatedAnimatedRooms, 2);
+  // One initial player per group, then 1, 1 and 3 players after departures.
+  assert.equal(gate.evidence?.simulatedCueDeliveries, 8);
+  assert.equal(gate.evidence?.scaresWithSound, undefined);
+  const sim = simulate(spec, gate.evidence);
+  assert.ok(sim.gate.ok);
+  assert.deepEqual(sim.pending, ["playersTested", "scaresWithSound"]);
+});
+
+test("dropped client cues and excessive cooldown fail the animation criterion", local, () => {
+  for (const reason of ["client", "cooldown"]) {
+    const game = structuredClone(spec);
+    if (reason === "client") {
+      const client = game.custom.find((m) => m.side === "client")!;
+      client.source = client.source.replace('data.cue ~= "ICU"', 'data.cue ~= "NoSuchCue"');
+    } else {
+      game.systems.find((s) => s.id === "fx/jumpscare")!.config.cooldown = 600;
+    }
+    const gate = check(game);
+    assert.ok(gate.ok, gate.findings.join("\n"));
+    const sim = simulate(game, gate.evidence);
+    assert.equal(sim.gate.ok, false);
+    const text = sim.gate.findings[0];
+    assert.match(text, /simulatedAnimatedRooms eq 2 measured 1/);
+    assert.equal(
+      owner({ file: "spec.json", line: null, rule: "simulation", text, suggestion: "" }),
+      "programmer",
+    );
+  }
+});
+
+test("animated UI must be scheduled for cleanup", local, () => {
+  const game = structuredClone(spec);
+  const client = game.custom.find((m) => m.side === "client")!;
+  client.source = client.source.replace("AddItem(gui, duration)", "AddItem(gui, 60)");
+  const gate = check(game);
+  assert.equal(gate.ok, false);
+  assert.match(gate.findings.join("\n"), /Missing cue cleanup: Records/);
 });

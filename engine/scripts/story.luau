@@ -107,6 +107,46 @@ local function avatar(id, pose)
 	return player
 end
 
+-- Route through intermediate room markers. Only doors that the actual
+-- server has made passable may be traversed. No collision/pathfinding claim.
+local function route(world, map, start, destination)
+	local edges = {}
+	for _, link in world.links do
+		local blocked = false
+		if link.lock then
+			blocked = true
+			for _, part in map[link.from]:GetChildren() do
+				if part.Name:match("Door$") and not part.CanCollide then
+					blocked = false
+				end
+			end
+		end
+		if not blocked then
+			edges[link.from] = edges[link.from] or {}
+			edges[link.to] = edges[link.to] or {}
+			table.insert(edges[link.from], link.to)
+			table.insert(edges[link.to], link.from)
+		end
+	end
+	local queue, via = { start }, { [start] = start }
+	local i = 1
+	while not via[destination] do
+		local room = assert(queue[i], "No open route to " .. destination)
+		i += 1
+		for _, nextRoom in edges[room] or {} do
+			if not via[nextRoom] then
+				via[nextRoom] = room
+				table.insert(queue, nextRoom)
+			end
+		end
+	end
+	local path = { destination }
+	while via[path[1]] ~= start do
+		table.insert(path, 1, via[path[1]])
+	end
+	return path
+end
+
 local function run(harness, config, size)
 	local map = mapFrom(harness.tree)
 	local ctx = harness.context("server")
@@ -121,6 +161,7 @@ local function run(harness, config, size)
 	}
 	local attributes = {}
 	local timeouts = {}
+	local clock = 100
 	local services = {
 		Players = players,
 		TweenService = harness.tweens,
@@ -169,7 +210,7 @@ local function run(harness, config, size)
 			}
 			env.os = {
 				clock = function()
-					return 100
+					return clock
 				end,
 			}
 			env.pcall = pcall
@@ -182,11 +223,38 @@ local function run(harness, config, size)
 	end
 	local active = {}
 	ctx.shared["core/signal"] = { new = signal }
-	for _, id in { "core/party", "world/triggers", "world/doors", "world/hiding", "player/health", "story/objectives" } do
+	for _, id in
+		{
+			"core/party",
+			"world/triggers",
+			"world/doors",
+			"world/hiding",
+			"player/health",
+			"story/objectives",
+			"fx/jumpscare",
+		}
+	do
 		if config.systems[id] then
 			ctx.shared[id] = load("shared", id, harness.environment("shared"))
 			systems[id] = load("server", id, environment(id))
 			table.insert(active, id)
+		end
+	end
+	local clients, cueRooms, animated = {}, {}, 0
+	local client
+	local current = config.world.spawn
+	if systems["fx/jumpscare"] then
+		client = require("./cue-client")
+		local send = systems["core/net"].Send
+		systems["core/net"].Send = function(net, target, topic, data)
+			if topic == "scare" and data.cue then
+				assert(table.find(members, target), "Missing cue recipient")
+				if clients[target](data) then
+					animated += 1
+					cueRooms[current] = true
+				end
+			end
+			send(net, target, topic, data)
 		end
 	end
 	local scenes, known = {}, {}
@@ -224,6 +292,10 @@ local function run(harness, config, size)
 	local spawnPose = map[config.world.spawn].Waypoint.CFrame
 	local function join(id)
 		local p = avatar(id, spawnPose)
+		if client then
+			-- Loading files may yield, so prepare clients outside the poll coroutine.
+			clients[p] = client(harness, config, load, mapFrom(harness.tree), signal, instance)
+		end
 		table.insert(members, p)
 		players.PlayerAdded:Fire(p)
 		assert(p:GetAttribute("PartyState") == "alive", "Inactive party member")
@@ -241,7 +313,7 @@ local function run(harness, config, size)
 	local function tick()
 		local ok, err = coroutine.resume(poll)
 		assert(ok, tostring(err))
-		assert(coroutine.status(poll) == "suspended", "Zone poll stopped")
+		assert(coroutine.status(poll) == "suspended" and err == zones.interval, "Unexpected zone poll suspension")
 	end
 	tick()
 	local function move(p, part)
@@ -312,7 +384,12 @@ local function run(harness, config, size)
 		assert(goals.state and goals.state.index == i, tag .. ": wrong initial objective")
 		local room = map[step.room]
 		local before = #scenes
-		move(player, room.Waypoint)
+		for _, id in route(config.world, map, current, step.room) do
+			-- Deterministic timing for the replay, not an observed traversal time.
+			clock += 4
+			current = id
+			move(player, map[id].Waypoint)
+		end
 		if step.trigger ~= "enter" then
 			assert(goals.state.index == i, tag .. ": credited before interaction")
 			local part = room.Card
@@ -355,23 +432,41 @@ local function run(harness, config, size)
 				players.PlayerRemoving:Fire(leader)
 				player = members[#members]
 			end
+			-- A timeout may move a solo player to a checkpoint. A late joiner
+			-- may still be at spawn or may have moved to provide first aid.
+			local position = player.Character:GetPivot().Position
+			local best = math.huge
+			for name, model in map do
+				local distance = (model.Waypoint.Position - position).Magnitude
+				if distance < best then
+					best = distance
+					current = name
+				end
+			end
 			assert(party:Snapshot().progress[step.key] == 1, tag .. ": progress lost on departure")
 		end
 	end
 	assert(attributes.Objective == "", "HUD objective was not cleared")
-	return sceneCount
+	local n = 0
+	for _ in cueRooms do
+		n += 1
+	end
+	return sceneCount, n, animated
 end
 
 return function(harness)
 	local sizes, revivals = {}, {}
 	local info = harness.config.multiplayer or { min = 1, max = 1 }
-	local scenes = 0
+	local scenes, minimumRooms, deliveries = 0, math.huge, 0
 	for _, size in { 1, 2, 4, info.max } do
 		if size < info.min or size > info.max or table.find(sizes, size) then
 			continue
 		end
 		local cfg = serde.decode("json", harness.raw)
-		scenes = run(harness, cfg, size)
+		local count, rooms, effects = run(harness, cfg, size)
+		scenes = count
+		minimumRooms = math.min(minimumRooms, rooms)
+		deliveries += effects
 		table.insert(sizes, size)
 		if size > 1 and info.death == "revive" then
 			table.insert(revivals, size)
@@ -382,5 +477,7 @@ return function(harness)
 		storyRevivePartySizes = if #revivals > 0 then revivals else nil,
 		storyStepsPerRun = #harness.expected,
 		storyScenesPerRun = scenes,
+		simulatedAnimatedRooms = if minimumRooms < math.huge then minimumRooms else nil,
+		simulatedCueDeliveries = deliveries,
 	}
 end
