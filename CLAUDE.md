@@ -173,6 +173,8 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • 18.12.2026 • P2 Story und Koop** – Lune führt die exportierten Server-Callbacks mit simulierten Gruppen von 1, 2 und 4 Spielern aus. Karte, Tür, Aufzug und Team-Finale werden geprüft, ebenso Schrankbelegung, Wiederbelebung und Ausstieg des Kartenträgers. Ein absichtlich unterbrochener Ausgang wurde mit Testmodell nach einer Reparaturrunde korrigiert. Acht Räume, 16 Wegweiser im Export. 43 Node- und 68 Luau-Tests, fünf Beispiele, Website und drei identische Wiederholungen grün. 4/180 Benchmark-Kriterien belegt. 0 USD, kein echter Modell- oder Roblox-Lauf. Alle Spiele ungesehen. Für P1 fehlen API-Key und Budgetfreigabe, für P3/P4 Testzugang und Studio-Rechner.
+
 - **Phase 5 • 17.12.2026 • P6 Offline-Messung** – 60 Prompts, zwölf Genres, 3/60 Referenzfälle mit Testmodell gebaut, 4/180 Kriterien bestanden, 176 offen. Identische Eingaben im getrennten zweiten Lauf per BM25 und Prüfsumme wiedergefunden, gleiche Specs und Simulationen, 30 → 0 Testmodell-Anfragen. Kein Nachweis für neue Prompts. 37 Node- und 68 Luau-Tests, fünf Beispiele und Website grün. Kosten 0 USD, alle Spiele ungesehen. P7 wartet auf Freigabe.
 
 - **Phase 5 • 17.12.2026 • P5 lokal** – Eigener Monitor im Krankenhaus, prozedurale Armbewegung, Maskenmotiv und zwei Klangvorschauen. Freigabe und Wiedergabe von Bild und Audio in Roblox offen. 36 Node-Tests, 68 Luau-Tests. Kein Upload, 0 USD, ungesehen.
