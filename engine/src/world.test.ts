@@ -69,3 +69,69 @@ test("hospital monitor exports real geometry while the scare image stays local",
   assert.ok(Object.hasOwn(map.A as object, "PropGlass"));
   assert.throws(() => validateWorld(marked, ["Monitor", "Mask"]), /Unapproved/);
 });
+
+test("signs identify the destination from the inside in all four directions", () => {
+  const spokes = [
+    ["East", 1, 0, "Left"],
+    ["West", -1, 0, "Right"],
+    ["North", 0, -1, "Back"],
+    ["South", 0, 1, "Front"],
+  ] as const;
+  const cross = World.parse({
+    spawn: "Hub",
+    rooms: [
+      { id: "Hub", x: 0, z: 0, kind: "room", light: 1 },
+      ...spokes.map(([id, x, z]) => ({
+        id, x, z, kind: "room", light: 1, sign: id + " Wing",
+      })),
+    ],
+    links: spokes.map(([to]) => ({ from: "Hub", to })),
+  });
+  const map = workspaceFor(cross, []).Map;
+  const hub = map.Hub as Record<string, {
+    Sign: { $properties: { Face: string; AlwaysOnTop: boolean };
+      Destination: { $properties: { Text: string } } };
+  }>;
+  for (const [dir, , , face] of spokes) {
+    const sign = hub[dir + "Lintel"].Sign;
+    assert.equal(sign.$properties.Face, face);
+    assert.equal(sign.$properties.AlwaysOnTop, false);
+    assert.equal(sign.Destination.$properties.Text, dir + " Wing");
+    assert.ok(!JSON.stringify(map[dir]).includes('"Sign"'));
+  }
+  cross.rooms[1].sign = " ";
+  assert.throws(() => World.parse(cross));
+});
+
+test(
+  "the place inspector rejects a reversed sign in the actual XML export",
+  { skip: !process.env.RISEBRICK_TYPES },
+  async () => {
+    const { parseSpec } = await import("./spec.ts");
+    const { writeProject, rojoBuild } = await import("./build.ts");
+    const { placeGate } = await import("./gates.ts");
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const temp = fs.mkdtempSync(path.join((await import("node:os")).tmpdir(), "sign-"));
+    try {
+      const game = parseSpec(
+        JSON.parse(fs.readFileSync(new URL("../examples/hospital.json", import.meta.url), "utf8")),
+      );
+      const result = writeProject(game, temp);
+      rojoBuild(result);
+      const xml = fs.readFileSync(result.placeFile, "utf8");
+      assert.equal(xml.match(/class="SurfaceGui"/g)?.length, game.world!.links.length * 2);
+      assert.equal(placeGate(result).ok, true);
+      // A top-facing sign is never correct for a horizontal doorway.
+      const wrong = xml.replace(
+        /(<Item class="SurfaceGui"[\s\S]*?<token name="Face">)\d+/,
+        (_, prefix: string) => prefix + "1",
+      );
+      assert.notEqual(wrong, xml);
+      fs.writeFileSync(result.placeFile, wrong);
+      assert.match(placeGate(result).findings.join(" "), /Invalid direction sign/);
+    } finally {
+      fs.rmSync(temp, { recursive: true, force: true });
+    }
+  },
+);

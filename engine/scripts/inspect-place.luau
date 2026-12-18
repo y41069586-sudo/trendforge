@@ -75,7 +75,7 @@ local configPath = string.gsub(path, "game%.rbxlx$", "src/shared/Config.json")
 local w = serde.decode("json", fs.readFile(configPath)).world
 if w then
 	local map = game.Workspace:FindFirstChild("Map")
-	local centers = {}
+	local centers, signs = {}, {}
 	local function problem(message: string)
 		if not table.find(findings, message) then
 			table.insert(findings, message)
@@ -102,6 +102,7 @@ if w then
 			problem("Floor mismatch " .. r.id)
 		end
 		centers[r.id] = c
+		signs[r.id] = r.sign
 		for _, name in { "Lamp", "Audio", "Camera", "Zone", "Waypoint" } do
 			expectClass({ "Workspace", "Map", r.id, name }, "Part")
 		end
@@ -139,6 +140,35 @@ if w then
 	if centers[w.spawn] then
 		clear(w.spawn, centers[w.spawn].X, centers[w.spawn].Z, nil)
 	end
+	local function inspectSign(from, to, delta)
+		if not signs[to] then
+			return
+		end
+		local dir, face
+		if delta.X > 0 then
+			dir, face = "East", roblox.Enum.NormalId.Left
+		elseif delta.X < 0 then
+			dir, face = "West", roblox.Enum.NormalId.Right
+		elseif delta.Z > 0 then
+			dir, face = "South", roblox.Enum.NormalId.Front
+		else
+			dir, face = "North", roblox.Enum.NormalId.Back
+		end
+		local gui = find(map, { from, dir .. "Lintel", "Sign" })
+		local label = gui and gui:FindFirstChild("Destination")
+		if
+			not gui
+			or not gui:IsA("SurfaceGui")
+			or gui.Face ~= face
+			or gui.AlwaysOnTop
+			or not label
+			or not label:IsA("TextLabel")
+			or label.Text ~= signs[to]
+			or not label.TextScaled
+		then
+			problem("Invalid direction sign " .. from .. " to " .. to)
+		end
+	end
 	for _, l in w.links do
 		local a, b = centers[l.from], centers[l.to]
 		if not a or not b then
@@ -148,6 +178,8 @@ if w then
 		if d.Magnitude ~= 32 then
 			problem("Disconnected " .. l.from .. " " .. l.to)
 		end
+		inspectSign(l.from, l.to, d)
+		inspectSign(l.to, l.from, -d)
 		local door = nil
 		if l.lock then
 			door = (if d.X > 0 then "East" elseif d.X < 0 then "West" elseif d.Z > 0 then "South" else "North")

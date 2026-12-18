@@ -51,6 +51,7 @@ export const World = z.object({
     .array(
       z.object({
         id: key,
+        sign: z.string().trim().min(1).max(28).regex(/^[^<>\r\n]+$/).optional(),
         x: grid,
         z: grid,
         kind: z.enum(["room", "hall", "yard"]),
@@ -132,6 +133,34 @@ export function validateWorld(w: World, keys: string[]) {
 }
 
 type Node = Record<string, unknown>;
+// Door headers are axis-aligned. Each face points back into the departing room.
+function wayfinding(text: string, dx: number, dz: number, restricted: boolean) {
+  const accent = restricted ? [1, 0.73, 0.28] : [0.61, 0.95, 0.88];
+  return {
+    $className: "SurfaceGui",
+    $properties: {
+      Face: dx > 0 ? "Left" : dx < 0 ? "Right" : dz > 0 ? "Front" : "Back",
+      AlwaysOnTop: false,
+      LightInfluence: 0.15,
+      SizingMode: "FixedSize",
+      CanvasSize: [512, 192],
+    },
+    Destination: {
+      $className: "TextLabel",
+      $properties: {
+        Size: { UDim2: [[0.94, 0], [0.74, 0]] },
+        Position: { UDim2: [[0.03, 0], [0.13, 0]] },
+        BackgroundColor3: [0.035, 0.085, 0.095],
+        Text: text,
+        Font: "GothamBold",
+        TextColor3: accent,
+        TextScaled: true,
+        TextWrapped: true,
+      },
+    },
+  };
+}
+
 export function workspaceFor(w: World, keys: string[]) {
   const catalog = validateWorld(w, keys);
   const map: Node = { $className: "Folder" };
@@ -150,7 +179,7 @@ export function workspaceFor(w: World, keys: string[]) {
       material = "Concrete",
       marker = false,
     ) {
-      model[name] = {
+      const part: Node = {
         $className: "Part",
         $properties: {
           Anchored: true,
@@ -169,6 +198,8 @@ export function workspaceFor(w: World, keys: string[]) {
             : {}),
         },
       };
+      model[name] = part;
+      return part;
     }
     box("Floor", [0, -0.5, 0], [32, 1, 32], [0.2, 0.24, 0.25]);
     if (r.kind !== "yard") box("Ceiling", [0, 12.5, 0], [32, 1, 32]);
@@ -241,7 +272,9 @@ export function workspaceFor(w: World, keys: string[]) {
       if (link) {
         wall("Left", -10, 12);
         wall("Right", 10, 12);
-        side("Lintel", 0, 8, 3, 10.5, 15.5, trim);
+        const header = side("Lintel", 0, 8, 3, 10.5, 15.5, trim);
+        if (neighbor?.sign)
+          header.Sign = wayfinding(neighbor.sign, dx, dz, !!link.lock);
         if (link.lock && link.from === r.id)
           side("Door", 0, 8, 9, 4.5, 15.5, trim);
       } else {

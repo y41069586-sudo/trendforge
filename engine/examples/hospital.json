@@ -39,6 +39,7 @@
     "rooms": [
       {
         "id": "Lobby",
+        "sign": "Admissions",
         "x": 0,
         "z": 0,
         "kind": "room",
@@ -46,6 +47,7 @@
       },
       {
         "id": "West",
+        "sign": "West Hall",
         "x": 1,
         "z": 0,
         "kind": "hall",
@@ -53,6 +55,7 @@
       },
       {
         "id": "Records",
+        "sign": "Records",
         "x": 2,
         "z": 0,
         "kind": "room",
@@ -62,6 +65,7 @@
       },
       {
         "id": "Recovery",
+        "sign": "Recovery",
         "x": 2,
         "z": -1,
         "kind": "room",
@@ -71,6 +75,7 @@
       },
       {
         "id": "Theatre",
+        "sign": "Operating Theatre",
         "x": 1,
         "z": -1,
         "kind": "room",
@@ -80,6 +85,7 @@
       },
       {
         "id": "ICU",
+        "sign": "Intensive Care",
         "x": 3,
         "z": -1,
         "kind": "room",
@@ -89,6 +95,7 @@
       },
       {
         "id": "East",
+        "sign": "East Hall",
         "x": 4,
         "z": -1,
         "kind": "hall",
@@ -96,6 +103,7 @@
       },
       {
         "id": "Lift",
+        "sign": "Evacuation Lift",
         "x": 5,
         "z": -1,
         "kind": "room",
