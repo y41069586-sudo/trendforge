@@ -1,3 +1,4 @@
+import { intent, compareIntent, type Intent } from "./intent.ts";
 import { compileRoute } from "./route.ts";
 import { composeDraft } from "./room-plan.ts";
 import { breakdown } from "./economics.ts";
@@ -208,6 +209,8 @@ export async function generate(
       AbortSignal.timeout(remaining()),
       ...(options.signal ? [options.signal] : []),
     ]);
+  let plan: Intent | undefined;
+  let coverage: ReturnType<typeof compareIntent> | undefined;
   let analysis: ReturnType<typeof trendBrief> | undefined;
   const experts = direction(req.prompt + " " + (req.twist ?? ""));
   const notes: Record<string, z.infer<typeof specialty>> = {};
@@ -228,6 +231,8 @@ export async function generate(
         if (notes[editor.agent]) continue;
         await ask(editor.agent, {
           task: editor.task,
+          constraints:
+            editor.owner === "level-builder" ? plan?.spaces : undefined,
           analysis,
           guidance: knowledge(req.prompt + " " + editor.task),
           prompt: req.prompt,
@@ -403,6 +408,15 @@ export async function generate(
       : { kind: "prompt", prompt };
     save("request.json", req);
     save("guidance.json", knowledge(prompt));
+    plan = await local("mechanic-planning", () =>
+      intent(
+        [prompt, twist, analysis?.loop]
+          .filter(Boolean)
+          .join(". ")
+          .slice(0, 6000),
+      ),
+    );
+    save("intent.json", plan);
     if (options.route) mode = "local-route";
     let draft: unknown = options.route
       ? await local("route", () => compileRoute(prompt))
@@ -421,6 +435,11 @@ export async function generate(
       mode = model?.fixture ? "test-model" : "model";
       const design = await ask("designer", {
         guidance: knowledge(prompt),
+        constraints: {
+          excluded: plan.excluded,
+          conflicts: plan.conflicts,
+          actions: plan.mechanics.map((m) => m.id),
+        },
         task: "Design meta and design with a distinctive twist",
         prompt,
         source,
@@ -429,7 +448,13 @@ export async function generate(
       });
       const library = loadLibrary();
       const architecture = await ask("architect", {
-        task: "Choose systems, monetization, multiplayer, story and measurable tests. Include a room plan for the level builder.",
+        task: "Choose systems, monetization, multiplayer, story and measurable tests. Plan playable spaces around the mechanics. Hints are tentative. Preserve the full prompt, including unrecognized requests and exclusions.",
+        hints: plan.mechanics.map(({ id, systems, check }) => ({
+          id,
+          systems,
+          check,
+        })),
+        economyHypothesis: plan.production?.assumptions,
         design,
         systems: [...library.values()].map((s) => s.id),
         analysis,
@@ -459,7 +484,8 @@ export async function generate(
         .filter((a) => a.verified)
         .map(({ key, type, mount }) => ({ key, type, mount }));
       const level = await ask("level-builder", {
-        task: "Describe the purpose of each room and choose functional dressing.groups or individual mounted items. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
+        spaces: plan.spaces,
+        task: "Design the playable footprint around the requested actions. Prefer open yards for aviation and outdoor plots. Do not invent rooms for outdoor traversal. For interiors, describe the purpose of each room and choose functional dressing.groups or individual mounted items. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
         manifest,
         clusters,
         architecture,
@@ -467,6 +493,9 @@ export async function generate(
         schema: z.toJSONSchema(roles["level-builder"]),
       });
       const glue = await ask("programmer", {
+        implementationHints: plan.mechanics
+          .filter((m) => m.custom)
+          .map(({ id, custom, check }) => ({ id, custom, check })),
         task: "Return custom modules and configured systems. Use ctx.systems and ctx.shared inside Init(self,cfg,ctx). Use search_library with each exact system id to check method signatures and signals on the correct side before calling them. Provide playable original glue. For ordered story goals, use story/objectives with world/triggers, Card pickup prompts, world/doors and room zones. Fire the named scenes for the declared audience. Include checks for every module. Use call for pure exported functions (dot notation), count for library method calls by Init or Start.",
         architecture,
         level,
@@ -498,6 +527,7 @@ export async function generate(
     }
     for (;;) {
       issues = [];
+      coverage = undefined;
       simulation = undefined;
       pending = [];
       gates = [];
@@ -523,6 +553,8 @@ export async function generate(
             repeatedLoop(mechanic(trend), spec.design.coreLoop))
         )
           throw Error("Original design required");
+        coverage = compareIntent(plan, spec);
+        save("intent-review-" + round + ".json", coverage);
         profile ??= rubric(spec);
         save("rubric.json", profile);
         save("spec.json", spec);
@@ -555,6 +587,11 @@ export async function generate(
           "Studio playthrough and screenshots",
           "originality review",
         ];
+        if (mode === "model" || mode === "test-model") {
+          if (plan.review) pending.push("Unresolved prompt interpretation");
+          for (const row of coverage)
+            pending.push("Mechanic playtest: " + row.id);
+        }
         const configured = (id: string) =>
           spec!.systems.find((s) => s.id === id)?.config.entries;
         for (const [kind, offers] of [
@@ -665,6 +702,7 @@ export async function generate(
     status,
     mode,
     place,
+    coverage,
     quality: profile
       ? decision(
           id,

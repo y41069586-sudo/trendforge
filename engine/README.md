@@ -38,6 +38,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | M3 • system lookup | Exact IDs expose side-specific method declarations and signals from conventional library source. Tested locally, live model usage pending. |
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Lune runs custom checks and replays server interactions and client cue callbacks for simulated parties of 1, 2 and 4. Paid generation unverified. |
 | M4 • BM25 and benchmark | 3 of 60 prompts rebuilt twice. 4 of 180 criteria passed, 176 pending. No live token measurements. |
+| P11 • mechanic planning | 32 bilingual rules, role-specific hints, dependency resolution, suggested playtests and an abstract resource search. Matched systems are unverified until individually tested. |
 | P8 / P10 • offline route | Opt-in composition of 3–10 connected rooms with shared access cards, locked doors and team objectives. Lune replay exercises the exported server module. No language model. |
 | P8 / P9 • work areas | Ten functional sets for previously bare rooms in plans up to ten rooms, without a dedicated prop or hiding spot. Paired seating or storage, supported objects and a reserved approach to the card. The standard part limit still applies. |
 | P8 / P11 • functional room planning | Generated v3 rooms with fewer than three distinct models get one deterministic furnishing pass on recognized purposes. See `room-plan-<round>.json` for model changes and positions. Unresolved rooms block local acceptance. Explicit empty space is preserved. |
@@ -100,6 +101,14 @@ Selene normally downloads the Roblox API from GitHub. That does not always work,
 
 To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `selene generate-roblox-std` with internet access.
 
+## Mechanic planning without model access
+
+Run `npm run plan -- "Build a multiplayer underwater restaurant tycoon where players catch fish, hire staff and expand their restaurant."` inside engine. This prints JSON without starting a build. In normal builds, inspect intent.json and intent-review-<round>.json. Designers get constraints, architects get candidate systems and acceptance ideas, level builders get spatial requirements and programmers get missing behaviors. The original prompt remains authoritative. English and German keywords can miss implied actions or misread negation. A suggested system can be replaced by custom code. Its presence does not establish coverage.
+
+For orders or production, a bounded breadth-first search looks for an example path from zero stock and coins to a sale and any requested hiring and expansion. Assumptions are included. Each unit sells for four coins, a hire costs eight and an expansion costs twelve. The search stops at 2,048 states by default. Inconclusive means the limit was reached. It checks abstract reachability only. It does not simulate elapsed time, worker productivity, replication or live Luau.
+
+Run `npm run plan -- --catalog` to evaluate planning only. The planner sees prompt text alone. The evaluator checks whether all expected systems appear among direct suggestions. On the 60 development prompts the first pass suggested mechanics for 23 and matched 6. After tuning on those prompts, 55 received hints and 41 matched across 156 direct suggestions. On the 12 separate prompts 10 received hints and 6 matched across 28 suggestions. Extra suggestions are counted but do not penalize matches. These samples are now measured. Keep new prompts separate for future blind evaluations. Game benchmark results are unchanged.
+
 ## Offline route composition
 
 Run `npm run engine -- "Archiv → Werkstatt → Apotheke → Funkraum" --route` in engine. The printed directory contains project/game.rbxlx, report.json, cost.json and the room plan. Labels are kept verbatim. Objectives and hints are English. Other supported labels include Reception, Office, Warehouse, Pharmacy, Workshop, Generator, Lounge and Ward. See functionOf in src/room-plan.ts for the vocabulary. Each of 3–10 stages must have a recognized label. Separate labels with →, -> or > inside quotes.
@@ -110,7 +119,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance • 2026-12-19
 
-All 69 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 75 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 

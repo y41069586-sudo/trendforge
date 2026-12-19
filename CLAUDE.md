@@ -173,6 +173,8 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • P11 Mechanikplanung** – 32 kombinierbare DE/EN-Regeln vor der Generierung. Rollen erhalten Hinweise zu Mechaniken, offenen Codeaufgaben, Spielflächen und Tests. npm run plan -- --catalog prüft ausschließlich Vorschläge. Nach Abstimmung auf den Entwicklungskatalog 41/60 erwartete Bausteine direkt vorgeschlagen, separat 6/12. Unterwasser-Restaurant als abstrakter Ressourcenpfad geprüft, kein gebautes Spiel. Keine API-Kosten, keine Studio-Abnahme.
+
 - **Phase 5 • P8/P9 Arbeitsbereiche** – Zehn Varianten für kleine Pläne ohne vorhandene Einrichtung. Weitere 88 Anordnungen auf Auflageflächen und Zugang zur Karte geprüft. Acht Kamerawinkel je Version in Blender verglichen. Wiederholte Tischanordnung und teilweise verdeckte Werkstattablage bleiben offen. 69 Node-Tests und 72 Luau-Tests.
 - **Phase 5 • P8/P10 Koop-Routen** – --route baut aus 3–10 unterstützten Raumbezeichnungen einen neuen Grundriss mit gemeinsamen Karten und Türen. Vier Räume und sieben Ziele mit 1, 2 und 4 simulierten Spielern inklusive Ausstieg des Karteninhabers geprüft. Regelbasiert, 0 USD, in Studio ungesehen.
 - **Phase 5 • P8/P11 Raumplanung** – Fehlende Einrichtung wird auch ohne dressing erkannt. Für bekannte Raumfunktionen ergänzt ein lokaler Durchlauf geprüfte Gruppen vor dem Bau. Beabsichtigte Leere, eigene Hinweise und alte Baupläne bleiben erhalten. 88 Platzierungsfälle mit Karte und Versteck geprüft. Keine Studio-Sichtprüfung.

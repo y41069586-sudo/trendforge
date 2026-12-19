@@ -44,7 +44,7 @@ export function direction(prompt: string) {
     [
       "environment-artist",
       "level-builder",
-      "Arrange clusters by use. Leave sightlines open. Pair one personal detail with an interaction.",
+      "Prioritize interaction paths and visible landmarks. Use furnishing clusters only where people live or work.",
     ],
     [
       "model-artist",
