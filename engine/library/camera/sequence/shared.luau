@@ -132,4 +132,20 @@ function Timeline.CuesBetween(self: Timeline, t0: number, t1: number): { Cue }
 	return out
 end
 
+function Timeline.majority(members: { [number]: boolean }): boolean
+	local count, votes = 0, 0
+	for _, voted in members do
+		count += 1
+		if voted then
+			votes += 1
+		end
+	end
+	return count > 0 and votes * 2 > count
+end
+
+function Timeline.caption(line: any, locale: string): string
+	local text = if string.sub(locale, 1, 2) == "de" and line.de and line.de ~= "" then line.de else line.text
+	return if line.speaker and line.speaker ~= "" then line.speaker .. ": " .. text else text
+end
+
 return Timeline

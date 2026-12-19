@@ -98,6 +98,9 @@ local function avatar(id, pose)
 			FindFirstChildOfClass = function(_, name)
 				return if name == "Humanoid" then human else nil
 			end,
+			PivotTo = function(_, target)
+				root.Position, root.CFrame = target.Position, target
+			end,
 			GetPivot = function()
 				return root.CFrame
 			end,
@@ -444,6 +447,22 @@ local function run(harness, config, size)
 				end
 			end
 			assert(party:Snapshot().progress[step.key] == 1, tag .. ": progress lost on departure")
+		end
+	end
+	for _, connection in config.world.links do
+		if connection.lift then
+			for _, pair in { { connection.from, connection.to }, { connection.to, connection.from } } do
+				local button = map[pair[1]].LiftCall
+				local prompt = promptFor(button, { key = "Lift", room = pair[1] })
+				local root = player.Character:FindFirstChild("HumanoidRootPart")
+				root.Position = spawnPose.Position + rb.Vector3.new(0, 1000, 0)
+				local before = root.Position
+				prompt.Triggered:Fire(player)
+				assert(root.Position == before, "Lift accepted a distant player")
+				root.Position = button.Position
+				prompt.Triggered:Fire(player)
+				assert(root.Position == map[pair[2]].Waypoint.Position, "Lift missed destination")
+			end
 		end
 	end
 	assert(attributes.Objective == "", "HUD objective was not cleared")

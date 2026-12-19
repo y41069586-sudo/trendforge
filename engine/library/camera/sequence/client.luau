@@ -21,6 +21,8 @@ local cutscenes: { [string]: any } = {}
 local skipText = "Skip"
 local cueListeners: { (string) -> () } = {}
 local playing = false
+local ended = 0
+local activeVote: RemoteEvent? = nil
 local shakeUntil = 0
 local shakeStrength = 0
 
@@ -120,7 +122,7 @@ local function fireCue(name: string)
 end
 
 --- Plays a cutscene and yields until it ends or is skipped.
-function System:Play(name: string): boolean
+function System:Play(name: string, token: number?, startAt: number?): boolean
 	local cutscene = cutscenes[name]
 	if not cutscene then
 		warn(`[camera/sequence] unbekannte Cutscene {name}`)
@@ -142,7 +144,15 @@ function System:Play(name: string): boolean
 
 	local cues: { { at: number, kind: string, name: string?, text: string?, duration: number? } } = {}
 	for _, subtitle in cutscene.subtitles do
-		table.insert(cues, { at = subtitle.at, kind = "subtitle", text = subtitle.text, duration = subtitle.duration })
+		table.insert(
+			cues,
+			{
+				at = subtitle.at,
+				kind = "subtitle",
+				text = Timeline.caption(subtitle, Players.LocalPlayer.LocaleId),
+				duration = subtitle.duration,
+			}
+		)
 	end
 	for _, event in cutscene.events do
 		table.insert(cues, { at = event.at, kind = "event", name = event.name })
@@ -165,20 +175,29 @@ function System:Play(name: string): boolean
 	local finished = Instance.new("BindableEvent")
 	local skipped = false
 	local connections: { RBXScriptConnection } = {}
+	local voted = false
+	local function requestSkip()
+		if token and activeVote then
+			if not voted then
+				voted = true
+				activeVote:FireServer(token)
+				if skip then
+					skip.Text = "✓"
+				end
+			end
+		else
+			skipped = true
+		end
+	end
 	if skip then
-		table.insert(
-			connections,
-			skip.Activated:Connect(function()
-				skipped = true
-			end)
-		)
+		table.insert(connections, skip.Activated:Connect(requestSkip))
 		table.insert(
 			connections,
 			UserInputService.InputBegan:Connect(function(input, processed)
 				if
 					not processed and (input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.ButtonB)
 				then
-					skipped = true
+					requestSkip()
 				end
 			end)
 		)
@@ -190,7 +209,10 @@ function System:Play(name: string): boolean
 	table.insert(
 		connections,
 		RunService.RenderStepped:Connect(function(dt: number)
-			t += dt
+			t = if startAt then math.max(0, Workspace:GetServerTimeNow() - startAt) else t + dt
+			if token and ended >= token then
+				skipped = true
+			end
 			local sample = timeline:Sample(t)
 			local pose = poses[sample.shot]
 			local shot = cutscene.shots[sample.shot]
@@ -202,7 +224,7 @@ function System:Play(name: string): boolean
 				if cue.kind == "subtitle" then
 					subtitleLabel.Text = cue.text or ""
 					subtitleLabel.Visible = true
-					subtitleUntil = t + (cue.duration or 3)
+					subtitleUntil = cue.at + (cue.duration or 3)
 				elseif cue.name then
 					fireCue(cue.name)
 				end
@@ -267,13 +289,26 @@ end
 
 function System:Start()
 	local remote = ReplicatedStorage:WaitForChild("Trendforge"):WaitForChild("CutsceneRemote") :: RemoteEvent
-	remote.OnClientEvent:Connect(function(name: string)
+	activeVote = remote
+	local latest = 0
+	remote.OnClientEvent:Connect(function(name: string, token: number?, startAt: number?)
+		if token and name == "" then
+			ended = math.max(ended, token)
+			return
+		end
+		latest += 1
+		local index = latest
 		-- ui/menu sets RisebrickTitle while its title card is up; wait for Play.
 		local me = Players.LocalPlayer
 		while me:GetAttribute("RisebrickTitle") == true do
 			me:GetAttributeChangedSignal("RisebrickTitle"):Wait()
 		end
-		System:Play(name)
+		while playing and latest == index do
+			task.wait()
+		end
+		if latest == index and (not token or token > ended) then
+			System:Play(name, token, startAt)
+		end
 	end)
 
 	-- Shake runs after the camera scripts so it offsets whatever pose is set.

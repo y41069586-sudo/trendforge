@@ -87,6 +87,7 @@ export const World = z.object({
           .max(28)
           .regex(/^[^<>\r\n]+$/)
           .optional(),
+        floor: grid.optional(),
         x: grid,
         z: grid,
         kind: z.enum(["room", "hall", "yard"]),
@@ -102,7 +103,14 @@ export const World = z.object({
     .min(1)
     .max(64),
   links: z
-    .array(z.object({ from: key, to: key, lock: key.optional() }))
+    .array(
+      z.object({
+        from: key,
+        to: key,
+        lift: z.boolean().optional(),
+        lock: key.optional(),
+      }),
+    )
     .max(128),
 });
 export type World = z.infer<typeof World>;
@@ -120,7 +128,8 @@ export function validateWorld(w: World, keys: string[]) {
   ]);
   if (
     rooms.size !== w.rooms.length ||
-    new Set(w.rooms.map((r) => [r.x, r.z].join())).size !== rooms.size
+    new Set(w.rooms.map((r) => [r.x, r.z, r.floor ?? 0].join())).size !==
+      rooms.size
   )
     throw Error("Room overlap or duplicate name");
   const spawn = rooms.get(w.spawn);
@@ -134,22 +143,42 @@ export function validateWorld(w: World, keys: string[]) {
     if (r.ambience && assets[r.ambience]?.type !== "sound")
       throw Error("Missing sound " + r.ambience);
   }
+  if (
+    w.rooms.some((r) => r.openAir) &&
+    (w.rooms.length !== 1 || spawn.kind !== "yard" || spawn.floor)
+  )
+    throw Error("Open apron requires a single ground-level yard");
   let count = 0;
   for (const r of w.rooms)
     for (const entry of arrange(r, assets, w.seed)) count += entry.parts.length;
   if (count > 3500) throw Error("Furnishing part budget exceeded");
   const edges = new Set<string>();
-  for (const { from, to } of w.links) {
+  for (const { from, to, lift, lock } of w.links) {
     const a = rooms.get(from),
       b = rooms.get(to),
       id = [from, to].sort().join("/");
     if (
       !a ||
       !b ||
-      Math.abs(a.x - b.x) + Math.abs(a.z - b.z) !== 1 ||
+      (lift
+        ? lock ||
+          a.x !== b.x ||
+          a.z !== b.z ||
+          (a.floor ?? 0) === (b.floor ?? 0)
+        : (a.floor ?? 0) !== (b.floor ?? 0) ||
+          Math.abs(a.x - b.x) + Math.abs(a.z - b.z) !== 1) ||
       edges.has(id)
     )
       throw Error("Invalid dock " + id);
+    if (
+      lift &&
+      [from, to].some(
+        (k) =>
+          w.links.filter((l) => l.lift && (l.from === k || l.to === k)).length >
+          1,
+      )
+    )
+      throw Error("Ambiguous lift " + id);
     edges.add(id);
   }
   // Unlocking is monotone. Each new reachable room can supply a missing key.
@@ -240,7 +269,20 @@ export function workspaceFor(w: World, keys: string[]) {
         $properties: {
           Anchored: true,
           Size: size,
-          CFrame: [x + pos[0], pos[1], z + pos[2], 1, 0, 0, 0, 1, 0, 0, 0, 1],
+          CFrame: [
+            x + pos[0],
+            pos[1] + 16 * (r.floor ?? 0),
+            z + pos[2],
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+          ],
           Color: color,
           Material: material,
           ...(marker
@@ -318,6 +360,39 @@ export function workspaceFor(w: World, keys: string[]) {
       for (const p of entry.parts)
         box(p.name, p.position, p.size, p.color, p.material);
     }
+    if (w.links.some((l) => l.lift && (l.from === r.id || l.to === r.id))) {
+      const call = box(
+        "LiftCall",
+        [2.7, 2.1, 3],
+        [0.42, 4.2, 0.42],
+        trim,
+        "Metal",
+      );
+      (call.$properties as Node).CanCollide = false;
+      const link = w.links.find(
+        (l) => l.lift && (l.from === r.id || l.to === r.id),
+      )!;
+      const to = w.rooms.find(
+        (t) => t.id === (link.from === r.id ? link.to : link.from),
+      )!;
+      const header = box(
+        "LiftLintel",
+        [2.7, 5.1, 3],
+        [3.6, 1.35, 0.2],
+        trim,
+        "Metal",
+      );
+      (header.$properties as Node).CanCollide = false;
+      if (to.sign) header.Sign = wayfinding(to.sign, 0, 1, false);
+      const light = box(
+        "LiftGlow",
+        [2.7, 4.3, 3],
+        [0.44, 0.2, 0.44],
+        warm,
+        "Neon",
+      );
+      (light.$properties as Node).CanCollide = false;
+    }
     if (r.openAir && r.kind === "yard") continue;
     for (const [dir, dx, dz] of [
       ["East", 1, 0],
@@ -326,7 +401,10 @@ export function workspaceFor(w: World, keys: string[]) {
       ["North", 0, -1],
     ] as const) {
       const neighbor = w.rooms.find(
-        (b) => b.x === r.x + dx && b.z === r.z + dz,
+        (b) =>
+          (r.floor ?? 0) === (b.floor ?? 0) &&
+          b.x === r.x + dx &&
+          b.z === r.z + dz,
       );
       const link =
         neighbor &&
@@ -399,7 +477,20 @@ export function workspaceFor(w: World, keys: string[]) {
       $properties: {
         Anchored: true,
         Size: [8, 1, 8],
-        CFrame: [x, -0.5, z, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+        CFrame: [
+          x,
+          16 * (w.rooms.find((r) => r.id === w.spawn)?.floor ?? 0) - 0.5,
+          z,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+        ],
         Duration: 0,
         Transparency: 1,
         CanCollide: false,

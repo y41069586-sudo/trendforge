@@ -69,3 +69,13 @@ test("all functional ensembles instantiate with valid surfaces", () => {
     }
   }
 });
+test("vertical connections require stacked rooms and explicit lift travel", () => {
+  const w = World.parse({
+    spawn: "A",
+    rooms: [room, { ...room, id: "B", floor: 8 }],
+    links: [{ from: "A", to: "B", lift: true }],
+  });
+  validateWorld(w, []);
+  delete w.links[0].lift;
+  assert.throws(() => validateWorld(w, []), /Invalid dock/);
+});

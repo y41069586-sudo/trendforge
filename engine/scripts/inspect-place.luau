@@ -94,7 +94,7 @@ if w then
 			or not floor.CanCollide
 			or c.X ~= r.x * 32
 			or c.Z ~= r.z * 32
-			or c.Y ~= -0.5
+			or c.Y ~= 16 * (r.floor or 0) - 0.5
 			or floor.Size.X ~= 32
 			or floor.Size.Z ~= 32
 			or floor.Size.Y ~= 1
@@ -107,7 +107,9 @@ if w then
 			expectClass({ "Workspace", "Map", r.id, name }, "Part")
 		end
 		if r.hide then
-			for _, name in { "Locker", "LockerBack", "LockerTop", "LockerLeft", "LockerRight", "Inside", "Peek", "Latch" } do
+			for _, name in
+				{ "Locker", "LockerBack", "LockerTop", "LockerLeft", "LockerRight", "Inside", "Peek", "Latch" }
+			do
 				expectClass({ "Workspace", "Map", r.id, name }, "Part")
 			end
 			local inside, peek = m:FindFirstChild("Inside"), m:FindFirstChild("Peek")
@@ -146,8 +148,8 @@ if w then
 			end
 			local c, s = p.CFrame.Position, p.Size
 			if
-				c.Y + s.Y / 2 > 0
-				and c.Y - s.Y / 2 < 6
+				c.Y + s.Y / 2 > centers[id].Y + 0.5
+				and c.Y - s.Y / 2 < centers[id].Y + 6.5
 				and math.abs(c.X - x) < s.X / 2 + 2
 				and math.abs(c.Z - z) < s.Z / 2 + 2
 			then
@@ -164,7 +166,9 @@ if w then
 			return
 		end
 		local dir, face
-		if delta.X > 0 then
+		if delta.Y ~= 0 then
+			dir, face = "Lift", roblox.Enum.NormalId.Front
+		elseif delta.X > 0 then
 			dir, face = "East", roblox.Enum.NormalId.Left
 		elseif delta.X < 0 then
 			dir, face = "West", roblox.Enum.NormalId.Right
@@ -194,6 +198,18 @@ if w then
 			continue
 		end
 		local d = b - a
+		if l.lift then
+			inspectSign(l.from, l.to, d)
+			inspectSign(l.to, l.from, -d)
+			if d.X ~= 0 or d.Z ~= 0 or d.Y == 0 then
+				problem("Bad lift " .. l.from)
+			end
+			for _, id in { l.from, l.to } do
+				expectClass({ "Workspace", "Map", id, "LiftCall" }, "Part")
+				clear(id, centers[id].X, centers[id].Z, nil)
+			end
+			continue
+		end
 		if d.Magnitude ~= 32 then
 			problem("Disconnected " .. l.from .. " " .. l.to)
 		end

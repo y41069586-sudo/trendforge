@@ -14,10 +14,22 @@ local System = {}
 local remote: RemoteEvent
 local known: { [string]: boolean } = {}
 local playOnJoin = ""
+local serial = 0
+local active = false
+local votes: { [number]: boolean } = {}
+local duration: { [string]: number } = {}
+local canSkip: { [string]: boolean } = {}
+local voting = false
 
 function System:Init(cfg: { [string]: any }, _ctx: any)
 	for _, cutscene in cfg.cutscenes do
 		known[cutscene.name] = true
+		local total = 0
+		for _, shot in cutscene.shots do
+			total += shot.duration
+		end
+		duration[cutscene.name] = total
+		canSkip[cutscene.name] = cutscene.skippable
 	end
 	playOnJoin = cfg.playOnJoin
 	if playOnJoin ~= "" and not known[playOnJoin] then
@@ -53,6 +65,23 @@ function System:Init(cfg: { [string]: any }, _ctx: any)
 	remote = Instance.new("RemoteEvent")
 	remote.Name = "CutsceneRemote"
 	remote.Parent = root
+	local function evaluate()
+		if active and (not next(votes) or _ctx.shared["camera/sequence"].majority(votes)) then
+			active = false
+			remote:FireAllClients("", serial)
+			table.clear(votes)
+		end
+	end
+	remote.OnServerEvent:Connect(function(player: Player, token: unknown)
+		if active and voting and token == serial and votes[player.UserId] == false then
+			votes[player.UserId] = true
+			evaluate()
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		votes[player.UserId] = nil
+		evaluate()
+	end)
 end
 
 function System:Start()
@@ -80,7 +109,24 @@ function System:PlayFor(target: Player | "all", name: string): boolean
 		return false
 	end
 	if target == "all" then
-		remote:FireAllClients(name)
+		if active then
+			return false
+		end
+		serial += 1
+		local token = serial
+		active = true
+		voting = canSkip[name]
+		table.clear(votes)
+		for _, member in Players:GetPlayers() do
+			votes[member.UserId] = false
+		end
+		remote:FireAllClients(name, token, Workspace:GetServerTimeNow() + 0.3)
+		task.delay(duration[name] + 0.3, function()
+			if token == serial then
+				active = false
+				table.clear(votes)
+			end
+		end)
 	elseif typeof(target) == "Instance" and target:IsA("Player") and target.Parent == Players then
 		remote:FireClient(target, name)
 	else

@@ -1,7 +1,7 @@
 {
   "id": "camera/sequence",
   "title": "Cutscenes und Kamera",
-  "summary": "Cutscenes aus Kamera-Einstellungen: jede Einstellung fährt von einem Kamera-Punkt zu einem anderen (Parts im Ordner Workspace.Trendforge.Cameras, deren CFrame die Kamera-Pose ist; entweder vom Level-Bau gesetzt oder über config.points aus Position + Blickziel erzeugt), mit Easing und Sichtfeld. Dazu Untertitel und benannte Ereignisse zu festen Zeiten, Kinobalken, Überspringen-Knopf, Spielersteuerung währenddessen gesperrt. Server: ctx.systems[\"camera/sequence\"]:PlayFor(player oder \"all\", name). Client: :Play(name) (wartet bis Ende), :Shake(stärke, sekunden) für Jumpscares/Explosionen, :OnCue(fn(name)) für Ereignisse (z. B. Tür knallt genau bei 2,5 s). Für Story-Intros, Boss-Auftritte, Jumpscares, Kapitelwechsel.",
+  "summary": "Cutscenes aus Kamera-Einstellungen: jede Einstellung fährt von einem Kamera-Punkt zu einem anderen (Parts im Ordner Workspace.Trendforge.Cameras, deren CFrame die Kamera-Pose ist; entweder vom Level-Bau gesetzt oder über config.points aus Position + Blickziel erzeugt), mit Easing und Sichtfeld. Dazu Untertitel und benannte Ereignisse zu festen Zeiten, Kinobalken, Überspringen-Knopf, Spielersteuerung währenddessen gesperrt. Server: ctx.systems[\"camera/sequence\"]:PlayFor(player oder \"all\", name). Client: :Play(name) (wartet bis Ende), :Shake(stärke, sekunden) für Jumpscares/Explosionen, :OnCue(fn(name)) für Ereignisse (z. B. Tür knallt genau bei 2,5 s). Für Story-Intros, Boss-Auftritte, Jumpscares, Kapitelwechsel. Team playback uses server time and majority skip. Optional subtitle speaker and German text (de) fall back to text.",
   "genres": [
     "any"
   ],
@@ -147,6 +147,18 @@
                   "max": 20,
                   "default": 3,
                   "description": "Anzeigedauer"
+                },
+                "speaker": {
+                  "type": "string",
+                  "maxLength": 36,
+                  "description": "Name der Figur",
+                  "default": ""
+                },
+                "de": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "description": "Deutsche Übersetzung",
+                  "default": ""
                 }
               }
             }

@@ -41,6 +41,28 @@ function S:Init(cfg: any, ctx: any)
 	S.Exited = ctx.shared["core/signal"].new()
 	S.rules = ctx.shared["world/triggers"]
 	S.interval = cfg.interval
+	if ctx.world then
+		local destinations = {}
+		for _, room in ctx.world.rooms do
+			destinations[room.id] = room.sign or room.id
+		end
+		local function connect(from: string, to: string)
+			local map = workspace:WaitForChild("Map") :: any
+			S:Prompt(map[from].LiftCall, "Lift: " .. destinations[to], function(p: Player)
+				local char = p.Character
+				local root = char and char:FindFirstChild("HumanoidRootPart")
+				if char and root and root:IsA("BasePart") and not root.Anchored then
+					char:PivotTo(map[to].Waypoint.CFrame)
+				end
+			end, 6, 0.6)
+		end
+		for _, link in ctx.world.links do
+			if link.lift then
+				connect(link.from, link.to)
+				connect(link.to, link.from)
+			end
+		end
+	end
 	Players.PlayerRemoving:Connect(function(p)
 		for id, z in zones do
 			if z[p] == "in" then

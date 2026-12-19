@@ -114,6 +114,7 @@ export function writeProject(
       })),
     ),
   );
+  if(spec.world?.links.some(l=>l.lift)&&!order.includes("world/triggers")) throw Error("Lift links require world/triggers")
   const fullOrder = [...order];
   for (const custom of spec.custom) {
     const id = `custom/${custom.name}`;

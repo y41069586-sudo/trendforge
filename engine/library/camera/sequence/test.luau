@@ -1,6 +1,20 @@
 local Timeline = require("./shared")
 
 return function(t)
+	t.test("only a majority of remaining players may skip", function()
+		local votes = { [12] = true, [22] = true, [33] = false, [44] = false }
+		assert(not Timeline.majority(votes), "sequence contract")
+		votes[44] = nil
+		assert(Timeline.majority(votes), "sequence contract")
+		assert(not Timeline.majority({}), "sequence contract")
+	end)
+	t.test("captions select local text and preserve speakers", function()
+		local line = { speaker = "Sam", text = "Go", de = "Los" }
+		assert(Timeline.caption(line, "de-de") == "Sam: Los", "sequence contract")
+		assert(Timeline.caption(line, "fr-fr") == "Sam: Go", "sequence contract")
+		assert(Timeline.caption({ text = "Go" }, "de-de") == "Go", "sequence contract")
+	end)
+
 	local tl = Timeline.new({
 		{ duration = 2, easing = "linear" },
 		{ duration = 3, easing = "inOutSine" },
