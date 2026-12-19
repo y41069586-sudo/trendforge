@@ -122,6 +122,13 @@ test(
       const xml = fs.readFileSync(result.placeFile, "utf8");
       assert.equal(xml.match(/class="SurfaceGui"/g)?.length, game.world!.links.length * 2);
       assert.equal(placeGate(result).ok, true);
+      const solid = xml.replace(
+        /(<string name="Name">Locker<\/string>[\s\S]*?<Vector3 name="size">[\s\S]*?<Z>)[^<]+/,
+        (_, prefix: string) => prefix + "4",
+      );
+      assert.notEqual(solid, xml);
+      fs.writeFileSync(result.placeFile, solid);
+      assert.match(placeGate(result).findings.join(" "), /Blocked hiding space/);
       // A top-facing sign is never correct for a horizontal doorway.
       const wrong = xml.replace(
         /(<Item class="SurfaceGui"[\s\S]*?<token name="Face">)\d+/,

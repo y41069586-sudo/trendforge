@@ -212,7 +212,14 @@ export function workspaceFor(w: World, keys: string[]) {
     ] as const)
       box(name, [dx, y, dz], [1, 1, 1], grey, "Concrete", true);
     if (r.hide) {
-      box("Locker", [-11, 4, 10], [5, 8, 4], trim, "Metal");
+      // Keep an empty cavity around the anchored avatar and a clear view out.
+      box("Locker", [-11, 4, 8.12], [5, 8, 0.24], trim, "Metal");
+      box("LockerBack", [-11, 4, 11.88], [5, 8, 0.24], trim, "Metal");
+      for (const offset of [-2.38, 2.38])
+        box(offset < 0 ? "LockerLeft" : "LockerRight", [-11 + offset, 4, 10], [0.24, 8, 3.52], trim, "Metal");
+      box("LockerTop", [-11, 7.88, 10], [4.76, 0.24, 3.52], grey, "Metal");
+      for (let i = 0; i < 3; i++)
+        box("Vent" + i, [-11, 5.9 + i * 0.36, 7.94], [3.2, 0.17, 0.12], [0.04, 0.09, 0.1], "Metal");
       box("Latch", [-10, 4, 7.9], [0.3, 1, 0.3], warm, "Metal");
       box("Inside", [-11, 3, 10], [1, 1, 1], grey, "Concrete", true);
       box("Peek", [-11, 5, 7.5], [1, 1, 1], grey, "Concrete", true);

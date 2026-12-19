@@ -107,8 +107,27 @@ if w then
 			expectClass({ "Workspace", "Map", r.id, name }, "Part")
 		end
 		if r.hide then
-			for _, name in { "Locker", "Inside", "Peek", "Latch" } do
+			for _, name in { "Locker", "LockerBack", "LockerTop", "LockerLeft", "LockerRight", "Inside", "Peek", "Latch" } do
 				expectClass({ "Workspace", "Map", r.id, name }, "Part")
+			end
+			local inside, peek = m:FindFirstChild("Inside"), m:FindFirstChild("Peek")
+			if inside and peek then
+				-- Require standing clearance, plus a small unobstructed camera volume.
+				for _, part in m:GetChildren() do
+					if not part:IsA("BasePart") or not part.CanCollide then
+						continue
+					end
+					local function overlaps(point, radius, height)
+						local d = point.CFrame.Position - part.CFrame.Position
+						local half = part.Size / 2
+						return math.abs(d.X) < half.X + radius
+							and math.abs(d.Y) < half.Y + height
+							and math.abs(d.Z) < half.Z + radius
+					end
+					if overlaps(inside, 1.5, 3) or overlaps(peek, 0.2, 0.2) then
+						problem("Blocked hiding space " .. r.id .. "/" .. part.Name)
+					end
+				end
 			end
 		end
 		if r.pickup then
