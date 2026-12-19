@@ -1,7 +1,9 @@
+import { collection } from "./collection.ts";
+import { furnish } from "./furnish.ts";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 
-import {arrange,dressing} from "./layout.ts";
+import { arrange, dressing } from "./layout.ts";
 const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
 const grid = z.int().min(-32).max(32);
 const vec = z.tuple([z.number(), z.number(), z.number()]);
@@ -9,7 +11,7 @@ const asset = z.object({
   key,
   id: z.union([z.int().positive(), z.string().regex(/^local:[a-z0-9-]+$/)]),
   type: z.enum(["model", "sound", "animation", "image"]),
-  mount:z.enum(["floor","wall","surface","ceiling"]).optional(),
+  mount: z.enum(["floor", "wall", "surface", "ceiling"]).optional(),
   tags: z.array(z.string()).min(1),
   source: z.string().min(1),
   license: z.string().min(1),
@@ -17,18 +19,29 @@ const asset = z.object({
   preview: z.string().min(1),
   size: vec,
   parts: z
-    .array(z.object({
-      name: key,
-      offset: vec,
-      size: vec.refine((v) => v.every((n) => n > 0)),
-      color: vec.refine((v) => v.every((n) => n >= 0 && n <= 1)),
-      material: z.enum(["Metal", "Wood", "Neon", "DiamondPlate", "Fabric", "SmoothPlastic"]).optional(),
-    }))
+    .array(
+      z.object({
+        name: key,
+        offset: vec,
+        size: vec.refine((v) => v.every((n) => n > 0)),
+        color: vec.refine((v) => v.every((n) => n >= 0 && n <= 1)),
+        material: z
+          .enum([
+            "Metal",
+            "Wood",
+            "Neon",
+            "DiamondPlate",
+            "Fabric",
+            "SmoothPlastic",
+          ])
+          .optional(),
+      }),
+    )
     .max(64)
     .refine((parts) => new Set(parts.map((p) => p.name)).size === parts.length)
     .optional(),
 });
-export function assetsFor(keys: string[]) {
+function loadManifest() {
   const all = z
     .array(asset)
     .parse(
@@ -37,10 +50,15 @@ export function assetsFor(keys: string[]) {
           new URL("../assets/manifest.json", import.meta.url),
           "utf8",
         ),
-      ),
+      ).concat(collection),
     );
   if (new Set(all.map((a) => a.key)).size !== all.length)
     throw Error("Duplicate asset key");
+  return all;
+}
+export const manifest = loadManifest();
+export function assetsFor(keys: string[]) {
+  const all = manifest;
   return Object.fromEntries(
     keys.map((k) => {
       const row = all.find((a) => a.key === k);
@@ -55,20 +73,27 @@ export function assetsFor(keys: string[]) {
 }
 
 export const World = z.object({
-  seed:z.int().min(0).max(2147483647).optional(),
+  seed: z.int().min(0).max(2147483647).optional(),
   spawn: key,
   patrol: z.array(key).default([]),
   rooms: z
     .array(
       z.object({
         id: key,
-        sign: z.string().trim().min(1).max(28).regex(/^[^<>\r\n]+$/).optional(),
+        sign: z
+          .string()
+          .trim()
+          .min(1)
+          .max(28)
+          .regex(/^[^<>\r\n]+$/)
+          .optional(),
         x: grid,
         z: grid,
         kind: z.enum(["room", "hall", "yard"]),
         light: z.number().min(0).max(10),
         ambience: key.optional(),
-        dressing:dressing.optional(),
+        openAir: z.boolean().optional(),
+        dressing: dressing.optional(),
         prop: key.optional(),
         hide: z.boolean().default(false),
         pickup: key.optional(),
@@ -87,7 +112,12 @@ const at = (r: Room) => [r.x * span, r.z * span];
 
 export function validateWorld(w: World, keys: string[]) {
   const rooms = new Map(w.rooms.map((r) => [r.id, r]));
-  const assets = assetsFor(keys);
+  const assets = assetsFor([
+    ...new Set([
+      ...keys,
+      ...w.rooms.flatMap((r) => furnish(r, w.seed ?? 0).map((i) => i.model)),
+    ]),
+  ]);
   if (
     rooms.size !== w.rooms.length ||
     new Set(w.rooms.map((r) => [r.x, r.z].join())).size !== rooms.size
@@ -104,9 +134,10 @@ export function validateWorld(w: World, keys: string[]) {
     if (r.ambience && assets[r.ambience]?.type !== "sound")
       throw Error("Missing sound " + r.ambience);
   }
-  let count=0
-  for(const r of w.rooms) for(const entry of arrange(r,assets,w.seed))count+=entry.parts.length
-  if(count>3500)throw Error("Furnishing part budget exceeded")
+  let count = 0;
+  for (const r of w.rooms)
+    for (const entry of arrange(r, assets, w.seed)) count += entry.parts.length;
+  if (count > 3500) throw Error("Furnishing part budget exceeded");
   const edges = new Set<string>();
   for (const { from, to } of w.links) {
     const a = rooms.get(from),
@@ -163,8 +194,18 @@ function wayfinding(text: string, dx: number, dz: number, restricted: boolean) {
     Destination: {
       $className: "TextLabel",
       $properties: {
-        Size: { UDim2: [[0.94, 0], [0.74, 0]] },
-        Position: { UDim2: [[0.03, 0], [0.13, 0]] },
+        Size: {
+          UDim2: [
+            [0.94, 0],
+            [0.74, 0],
+          ],
+        },
+        Position: {
+          UDim2: [
+            [0.03, 0],
+            [0.13, 0],
+          ],
+        },
         BackgroundColor3: [0.035, 0.085, 0.095],
         Text: text,
         Font: "GothamBold",
@@ -231,10 +272,22 @@ export function workspaceFor(w: World, keys: string[]) {
       box("Locker", [-11, 4, 8.12], [5, 8, 0.24], trim, "Metal");
       box("LockerBack", [-11, 4, 11.88], [5, 8, 0.24], trim, "Metal");
       for (const offset of [-2.38, 2.38])
-        box(offset < 0 ? "LockerLeft" : "LockerRight", [-11 + offset, 4, 10], [0.24, 8, 3.52], trim, "Metal");
+        box(
+          offset < 0 ? "LockerLeft" : "LockerRight",
+          [-11 + offset, 4, 10],
+          [0.24, 8, 3.52],
+          trim,
+          "Metal",
+        );
       box("LockerTop", [-11, 7.88, 10], [4.76, 0.24, 3.52], grey, "Metal");
       for (let i = 0; i < 3; i++)
-        box("Vent" + i, [-11, 5.9 + i * 0.36, 7.94], [3.2, 0.17, 0.12], [0.04, 0.09, 0.1], "Metal");
+        box(
+          "Vent" + i,
+          [-11, 5.9 + i * 0.36, 7.94],
+          [3.2, 0.17, 0.12],
+          [0.04, 0.09, 0.1],
+          "Metal",
+        );
       box("Latch", [-10, 4, 7.9], [0.3, 1, 0.3], warm, "Metal");
       box("Inside", [-11, 3, 10], [1, 1, 1], grey, "Concrete", true);
       box("Peek", [-11, 5, 7.5], [1, 1, 1], grey, "Concrete", true);
@@ -253,11 +306,19 @@ export function workspaceFor(w: World, keys: string[]) {
           b + p.size[1] / 2 > 10
         )
           throw Error("Prop outside reserved area");
-        box("Prop" + p.name, [10 + a, b, -7 + c], p.size, p.color, p.material ?? "Metal");
+        box(
+          "Prop" + p.name,
+          [10 + a, b, -7 + c],
+          p.size,
+          p.color,
+          p.material ?? "Metal",
+        );
       }
-    for(const entry of arrange(r,catalog,w.seed)){
-      for(const p of entry.parts)box(p.name,p.position,p.size,p.color,p.material)
+    for (const entry of arrange(r, catalog, w.seed)) {
+      for (const p of entry.parts)
+        box(p.name, p.position, p.size, p.color, p.material);
     }
+    if (r.openAir && r.kind === "yard") continue;
     for (const [dir, dx, dz] of [
       ["East", 1, 0],
       ["West", -1, 0],
@@ -318,6 +379,20 @@ export function workspaceFor(w: World, keys: string[]) {
   }
   const [x, z] = at(w.rooms.find((r) => r.id === w.spawn)!);
   return {
+    ...(w.rooms.some((r) => r.openAir)
+      ? {
+          Apron: {
+            $className: "Part",
+            $properties: {
+              Anchored: true,
+              Size: [512, 1, 512],
+              CFrame: [0, -0.52, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+              Material: "Concrete",
+              Color: grey,
+            },
+          },
+        }
+      : {}),
     Map: map,
     SpawnLocation: {
       $className: "SpawnLocation",

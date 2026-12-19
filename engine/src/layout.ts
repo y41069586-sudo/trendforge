@@ -1,3 +1,4 @@
+import { furnish } from "./furnish.ts";
 import { z } from "zod";
 import type { World, assetsFor } from "./world.ts";
 
@@ -18,6 +19,7 @@ const placement = z.object({
 });
 export const dressing = z.object({
   purpose: note,
+  groups: z.array(id).max(5).optional(),
   history: note.optional(),
   condition: note.optional(),
   mood: note.optional(),
@@ -48,7 +50,7 @@ export function arrange(
   seed = 0,
 ) {
   const plan = r.dressing;
-  const items = plan?.items ?? [];
+  const items = furnish(r, seed);
   if (plan && !plan.emptyReason && !items.length && !r.prop)
     throw Error("Unfurnished room " + r.id);
   const used = new Map<string, Box>();

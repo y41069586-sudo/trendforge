@@ -1,3 +1,5 @@
+import {manifest as available} from "./world.ts";
+import {clusters} from "./furnish.ts";
 import {
   appendFileSync,
   mkdirSync,
@@ -392,24 +394,10 @@ export async function generate(
         GameSpec.shape.systems.safeParse(
           (architecture as { systems: unknown }).systems,
         ).data ?? [];
-      const manifest = JSON.parse(
-        readFileSync(join(root, "assets/manifest.json"), "utf8"),
-      )
-        .filter((a: { verified: boolean }) => a.verified)
-        .map(
-          ({
-            key,
-            type,
-            tags,
-          }: {
-            key: string;
-            type: string;
-            tags: string[];
-          }) => ({ key, type, tags }),
-        );
+      const manifest=available.filter(a=>a.verified).map(({key,type,mount})=>({key,type,mount}))
       const level = await ask("level-builder", {
-        task: "Return world using only approved manifest keys. If no map is needed, omit world.",
-        manifest,
+        task: "Describe the purpose of each room and choose functional dressing.groups or individual mounted items. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
+        manifest, clusters,
         architecture,
         design,
         schema: z.toJSONSchema(roles["level-builder"]),

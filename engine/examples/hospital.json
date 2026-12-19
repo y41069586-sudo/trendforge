@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "meta": {
     "title": "The Ninth Pulse",
     "pitch": "An old hospital still registers one patient. Why does their chart have your name?",
@@ -47,7 +47,15 @@
         "x": 0,
         "z": 0,
         "kind": "room",
-        "light": 2
+        "light": 2,
+        "dressing": {
+          "purpose": "Admissions",
+          "groups": [
+            "waiting"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
       },
       {
         "id": "West",
@@ -55,7 +63,15 @@
         "x": 1,
         "z": 0,
         "kind": "hall",
-        "light": 0.6
+        "light": 0.6,
+        "dressing": {
+          "purpose": "West Hall",
+          "groups": [
+            "transit"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
       },
       {
         "id": "Records",
@@ -66,7 +82,15 @@
         "kind": "room",
         "light": 1,
         "pickup": "Ward",
-        "hide": true
+        "hide": true,
+        "dressing": {
+          "purpose": "Records",
+          "groups": [
+            "study"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
       },
       {
         "id": "Recovery",
@@ -76,7 +100,15 @@
         "kind": "room",
         "light": 0.9,
         "prop": "Cot",
-        "hide": true
+        "hide": true,
+        "dressing": {
+          "purpose": "Recovery",
+          "groups": [
+            "care"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
       },
       {
         "id": "Theatre",
@@ -86,7 +118,15 @@
         "kind": "room",
         "light": 1.2,
         "prop": "Cot",
-        "hide": true
+        "hide": true,
+        "dressing": {
+          "purpose": "Operating Theatre",
+          "groups": [
+            "sterile"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
       },
       {
         "id": "ICU",
@@ -96,7 +136,15 @@
         "kind": "room",
         "light": 1.4,
         "prop": "Monitor",
-        "hide": true
+        "hide": true,
+        "dressing": {
+          "purpose": "Intensive Care",
+          "groups": [
+            "rest"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
       },
       {
         "id": "East",
@@ -104,7 +152,15 @@
         "x": 4,
         "z": -1,
         "kind": "hall",
-        "light": 0.5
+        "light": 0.5,
+        "dressing": {
+          "purpose": "East Hall",
+          "groups": [
+            "transit"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
       },
       {
         "id": "Lift",
@@ -113,7 +169,95 @@
         "x": 5,
         "z": -1,
         "kind": "room",
-        "light": 3
+        "light": 3,
+        "dressing": {
+          "purpose": "Evacuation Lift",
+          "groups": [
+            "storage"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
+      },
+      {
+        "id": "Pharmacy",
+        "x": 2,
+        "z": 1,
+        "kind": "room",
+        "light": 1.55,
+        "sign": "Dispensary",
+        "dressing": {
+          "purpose": "Dispensary",
+          "groups": [
+            "supplies"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
+      },
+      {
+        "id": "Staff",
+        "x": 1,
+        "z": 1,
+        "kind": "room",
+        "light": 1.55,
+        "sign": "Staff only",
+        "dressing": {
+          "purpose": "Staff only",
+          "groups": [
+            "lounge"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
+      },
+      {
+        "id": "Ward",
+        "x": 2,
+        "z": -2,
+        "kind": "room",
+        "light": 1.55,
+        "sign": "Room 09",
+        "dressing": {
+          "purpose": "Room 09",
+          "groups": [
+            "rest"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
+      },
+      {
+        "id": "Utilities",
+        "x": 3,
+        "z": -2,
+        "kind": "room",
+        "light": 1.55,
+        "sign": "Power",
+        "dressing": {
+          "purpose": "Power",
+          "groups": [
+            "power"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
+      },
+      {
+        "id": "Arrival",
+        "x": -1,
+        "z": 0,
+        "kind": "yard",
+        "light": 1.55,
+        "sign": "Emergency entrance",
+        "dressing": {
+          "purpose": "Emergency entrance",
+          "groups": [
+            "approach"
+          ],
+          "condition": "abandoned",
+          "mood": "uneasy"
+        }
       }
     ],
     "links": [
@@ -149,6 +293,26 @@
         "to": "ICU",
         "lock": "Ward",
         "from": "Recovery"
+      },
+      {
+        "from": "Records",
+        "to": "Pharmacy"
+      },
+      {
+        "from": "Pharmacy",
+        "to": "Staff"
+      },
+      {
+        "from": "Recovery",
+        "to": "Ward"
+      },
+      {
+        "from": "ICU",
+        "to": "Utilities"
+      },
+      {
+        "from": "Lobby",
+        "to": "Arrival"
       }
     ],
     "patrol": [
@@ -156,7 +320,8 @@
       "Recovery",
       "Records",
       "West"
-    ]
+    ],
+    "seed": 1
   },
   "story": [
     {
@@ -276,23 +441,55 @@
         "points": [
           {
             "name": "IntroWide",
-            "position": [-4, 6, -3],
-            "lookAt": [10, 3, -7]
+            "position": [
+              -4,
+              6,
+              -3
+            ],
+            "lookAt": [
+              10,
+              3,
+              -7
+            ]
           },
           {
             "name": "IntroClose",
-            "position": [5, 4.9, -8],
-            "lookAt": [9, 4.55, -9]
+            "position": [
+              5,
+              4.9,
+              -8
+            ],
+            "lookAt": [
+              9,
+              4.55,
+              -9
+            ]
           },
           {
             "name": "FinaleWide",
-            "position": [153, 5, -36],
-            "lookAt": [170, 4, -39]
+            "position": [
+              153,
+              5,
+              -36
+            ],
+            "lookAt": [
+              170,
+              4,
+              -39
+            ]
           },
           {
             "name": "FinaleClose",
-            "position": [164, 7.2, -39],
-            "lookAt": [170, 8.65, -39]
+            "position": [
+              164,
+              7.2,
+              -39
+            ],
+            "lookAt": [
+              170,
+              8.65,
+              -39
+            ]
           }
         ],
         "cutscenes": [

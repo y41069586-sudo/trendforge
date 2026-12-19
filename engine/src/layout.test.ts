@@ -42,3 +42,30 @@ test("intentional negative space is distinct from missing furniture or missing s
     /supporting/,
   );
 });
+import { collection } from "./collection.ts";
+import { clusters, furnish } from "./furnish.ts";
+test("at least 100 original distinct geometries, independent of tint and names", () => {
+  const shapes = new Set(
+    collection.map((m) =>
+      JSON.stringify(m.parts.map((p) => [p.offset, p.size]).sort()),
+    ),
+  );
+  assert.ok(shapes.size >= 100);
+  for (const m of collection)
+    assert.ok(m.partCount <= 64 && m.size.every((v) => v > 0));
+});
+test("all functional ensembles instantiate with valid surfaces", () => {
+  for (const key of Object.keys(clusters)) {
+    const w = world([]);
+    w.rooms[0].dressing!.groups = [key];
+    const items = furnish(w.rooms[0], 0);
+    assert.ok(items.length > 2);
+    const a = validateWorld(w, []);
+    const objects = arrange(w.rooms[0], a);
+    for (const i of items.filter((i) => i.on)) {
+      const item = objects.find((o) => o.id === i.id)!.box;
+      const support = objects.find((o) => o.id === i.on)!.box;
+      assert.equal(item.y, support.y + support.h);
+    }
+  }
+});
