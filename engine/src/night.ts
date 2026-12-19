@@ -1,3 +1,4 @@
+import { nightly } from "./evaluation.ts";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -31,17 +32,27 @@ export async function night(
       "utf8",
     ),
   ).items;
+  const offset = Math.floor(Date.now() / 86400000) % Math.max(items.length, 1);
+  items.push(...items.splice(0, offset));
   const ids = [...new Set([...retry, ...items.map((r) => r.universe_id)])]
     .filter((id) => items.some((i) => i.universe_id === id))
     .slice(0, cap.count);
   const report = {
     day,
+    briefs: ids.map((trend, i) => ({ trend, twist: nightly(day, i) })),
     cap,
     usd: 0,
     reserved: 0,
     tokens: 0,
     retry: [...ids],
-    runs: [] as { trend: number; build: string; status: string }[],
+    runs: [] as {
+      trend: number;
+      build: string;
+      status: string;
+      repairs: number;
+      issues: string[];
+      pending: string[];
+    }[],
     finished: false,
   };
   const file = join(dir, day + ".json");
@@ -58,13 +69,20 @@ export async function night(
         prompt:
           "Build a new cooperative experience from the supplied mechanic.",
         trend,
-        twist: "Players exchange complementary roles at every change of tide.",
+        twist: report.briefs[report.runs.length].twist,
         budgetUsd,
         maxTokens: cap.tokens - report.tokens,
       },
       { model },
     );
-    report.runs.push({ trend, build: r.id, status: r.status });
+    report.runs.push({
+      trend,
+      build: r.id,
+      status: r.status,
+      repairs: r.cost.repairs,
+      issues: r.issues.map((i) => i.rule),
+      pending: r.pending,
+    });
     report.usd += r.cost.usd;
     report.reserved += r.cost.unconfirmedUsd;
     report.tokens += r.cost.inputTokens + r.cost.outputTokens;

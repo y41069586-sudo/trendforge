@@ -24,11 +24,11 @@
     "sessionMinutes": 10
   },
   "assets": [
-    "Cot",
     "Monitor",
     "Reception",
     "Archive",
-    "Elevator"
+    "Elevator",
+    "InpatientBed"
   ],
   "multiplayer": {
     "min": 1,
@@ -55,7 +55,8 @@
           ],
           "condition": "abandoned",
           "mood": "uneasy"
-        }
+        },
+        "finish": "tile"
       },
       {
         "id": "West",
@@ -71,7 +72,8 @@
           ],
           "condition": "abandoned",
           "mood": "uneasy"
-        }
+        },
+        "finish": "tile"
       },
       {
         "id": "Records",
@@ -107,7 +109,8 @@
               "clue": "Chart 09. The patient signed tomorrow's form in your handwriting."
             }
           ]
-        }
+        },
+        "finish": "tile"
       },
       {
         "id": "Recovery",
@@ -116,7 +119,7 @@
         "z": -1,
         "kind": "room",
         "light": 0.9,
-        "prop": "Cot",
+        "prop": "InpatientBed",
         "hide": true,
         "dressing": {
           "purpose": "Recovery",
@@ -208,7 +211,8 @@
               "clue": "Mara, age 74. No pulse for eight beats. On the ninth, the lift opened."
             }
           ]
-        }
+        },
+        "finish": "tile"
       },
       {
         "id": "Theatre",
@@ -231,9 +235,31 @@
               "model": "SurgicalTable",
               "x": 10,
               "z": -7
+            },
+            {
+              "id": "Screen",
+              "model": "Telemetry",
+              "x": 14.5,
+              "z": -7,
+              "mount": "wall",
+              "turn": 1,
+              "height": 5
+            },
+            {
+              "id": "Canisters",
+              "model": "OxygenRig",
+              "x": 13.55,
+              "z": -7
+            },
+            {
+              "id": "Table",
+              "model": "MedCart",
+              "x": 5,
+              "z": -8
             }
           ]
-        }
+        },
+        "finish": "tile"
       },
       {
         "id": "ICU",
@@ -251,7 +277,8 @@
           ],
           "condition": "abandoned",
           "mood": "uneasy"
-        }
+        },
+        "finish": "tile"
       },
       {
         "id": "East",
@@ -267,7 +294,8 @@
           ],
           "condition": "abandoned",
           "mood": "uneasy"
-        }
+        },
+        "finish": "tile"
       },
       {
         "id": "Lift",
@@ -284,7 +312,8 @@
           ],
           "condition": "abandoned",
           "mood": "uneasy"
-        }
+        },
+        "finish": "tile"
       },
       {
         "id": "Pharmacy",
@@ -299,8 +328,35 @@
             "supplies"
           ],
           "condition": "abandoned",
-          "mood": "uneasy"
-        }
+          "mood": "uneasy",
+          "items": [
+            {
+              "id": "Wall0",
+              "model": "DrugShelf",
+              "x": 5.4,
+              "z": -13.6
+            },
+            {
+              "id": "Wall1",
+              "model": "DrugShelf",
+              "x": 10.1,
+              "z": -13.6
+            },
+            {
+              "id": "Wall2",
+              "model": "DrugShelf",
+              "x": -5.4,
+              "z": -13.6
+            },
+            {
+              "id": "Wall3",
+              "model": "DrugShelf",
+              "x": -10.1,
+              "z": -13.6
+            }
+          ]
+        },
+        "finish": "tile"
       },
       {
         "id": "Staff",
@@ -333,7 +389,8 @@
               "clue": "Mara's locker. A photograph of the two of you, dated 1986."
             }
           ]
-        }
+        },
+        "finish": "tile"
       },
       {
         "id": "Ward",
@@ -348,9 +405,41 @@
             "rest"
           ],
           "condition": "abandoned",
-          "mood": "uneasy"
+          "mood": "uneasy",
+          "items": [
+            {
+              "id": "Stand",
+              "model": "Bedside",
+              "x": 5.8,
+              "z": -10
+            },
+            {
+              "id": "Lamp",
+              "model": "DeskLight",
+              "mount": "surface",
+              "on": "Stand",
+              "x": 0,
+              "z": 0
+            },
+            {
+              "id": "Vitals",
+              "model": "Telemetry",
+              "mount": "wall",
+              "x": 14.52,
+              "z": -7,
+              "turn": 1,
+              "height": 4
+            },
+            {
+              "id": "Oxygen",
+              "model": "OxygenRig",
+              "x": 13.7,
+              "z": -8
+            }
+          ]
         },
-        "prop": "Cot"
+        "prop": "InpatientBed",
+        "finish": "tile"
       },
       {
         "id": "Utilities",
@@ -366,7 +455,8 @@
           ],
           "condition": "abandoned",
           "mood": "uneasy"
-        }
+        },
+        "finish": "utility"
       },
       {
         "id": "Arrival",
@@ -412,10 +502,40 @@
               "mount": "surface",
               "on": "Table",
               "clue": "Mara kept the lift running so you could come home. Today you took her shift."
+            },
+            {
+              "id": "Stand",
+              "model": "Bedside",
+              "x": 5.8,
+              "z": -10
+            },
+            {
+              "id": "Lamp",
+              "model": "DeskLight",
+              "mount": "surface",
+              "on": "Stand",
+              "x": 0,
+              "z": 0
+            },
+            {
+              "id": "Vitals",
+              "model": "Telemetry",
+              "mount": "wall",
+              "x": 14.52,
+              "z": -7,
+              "turn": 1,
+              "height": 4
+            },
+            {
+              "id": "Oxygen",
+              "model": "OxygenRig",
+              "x": 13.7,
+              "z": -8
             }
           ]
         },
-        "prop": "Cot"
+        "prop": "InpatientBed",
+        "finish": "tile"
       },
       {
         "id": "Basement",
@@ -430,7 +550,8 @@
           "groups": [
             "power"
           ]
-        }
+        },
+        "finish": "utility"
       }
     ],
     "links": [

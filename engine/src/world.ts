@@ -93,6 +93,7 @@ export const World = z.object({
         kind: z.enum(["room", "hall", "yard"]),
         light: z.number().min(0).max(10),
         ambience: key.optional(),
+        finish: z.enum(["tile", "utility", "plain"]).optional(),
         openAir: z.boolean().optional(),
         dressing: dressing.optional(),
         prop: key.optional(),
@@ -300,6 +301,25 @@ export function workspaceFor(w: World, keys: string[]) {
       return part;
     }
     box("Floor", [0, -0.5, 0], [32, 1, 32], [0.2, 0.24, 0.25]);
+    if (r.finish === "tile") {
+      for (let i = 0; i < 7; i++) {
+        for (const across of [true, false]) {
+          const coordinate = (i - 3) * 4;
+          const seam = box(
+            (across ? "TileX" : "TileZ") + i,
+            [across ? coordinate : 0, -0.023, across ? 0 : coordinate],
+            across ? [0.055, 0.05, 30] : [30, 0.05, 0.055],
+            [0.09, 0.14, 0.15],
+          );
+          Object.assign(seam.$properties as Node, {
+            CanCollide: false,
+            CanQuery: false,
+            CanTouch: false,
+            CastShadow: false,
+          });
+        }
+      }
+    }
     if (r.kind !== "yard") box("Ceiling", [0, 12.5, 0], [32, 1, 32]);
     box("Lamp", [0, 11.4, 0], [5, 0.2, 1], warm, "Neon");
     box("Zone", [0, 5, 0], [31, 10, 31], grey, "Concrete", true);
@@ -431,6 +451,28 @@ export function workspaceFor(w: World, keys: string[]) {
         );
       const wall = (n: string, o: number, width: number) => {
         side(n, o, width, 12, 6, 15.5, grey);
+        if (r.finish === "tile" || r.finish === "utility") {
+          side(n + "Skirt", o, width, 0.46, 0.24, 15.37, [0.07, 0.15, 0.16]);
+          side(
+            n + "Dado",
+            o,
+            width,
+            3.2,
+            2.09,
+            15.44,
+            r.finish === "tile" ? [0.21, 0.34, 0.35] : [0.22, 0.25, 0.3],
+          );
+          side(
+            n + "Rail",
+            o,
+            width,
+            0.13,
+            4.37,
+            15.38,
+            r.finish === "tile" ? [0.71, 0.56, 0.28] : warm,
+          );
+          side(n + "Crown", o, width, 0.36, 11.78, 15.36, trim);
+        }
         side(n + "Band", o, width, 0.6, 4, 15.4, trim);
       };
       if (link) {

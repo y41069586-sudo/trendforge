@@ -1,3 +1,4 @@
+import { weekly } from "./evaluation.ts";
 import { fixture } from "./fixture.ts";
 import {
   mkdtempSync,
@@ -103,13 +104,112 @@ export function compare(first: Run, second: Run) {
   };
 }
 
+export function holdout() {
+  const cases = [
+    [
+      "arena",
+      "player/combat",
+      "roundsCompleted",
+      "Duel on an ice floe that fractures each round. Win by redirecting momentum.",
+    ],
+    [
+      "flight",
+      "vehicle/aircraft",
+      "safeLandings",
+      "Land a floating observatory on a tidal shelf while balancing telescope weight.",
+    ],
+    [
+      "horror",
+      "npc/agent",
+      "chapters",
+      "Escape a flooded telephone exchange in three chapters. A listener follows ringing cables.",
+    ],
+    [
+      "mixed",
+      "story/objectives",
+      "chapters",
+      "Rebuild a mechanical orchard over three chapters by alternating deliveries and rhythm puzzles.",
+    ],
+    [
+      "obby",
+      "world/movers",
+      "checkpointRespawns",
+      "Ride folding paper bridges. Crossing a checkpoint changes the direction of gravity.",
+    ],
+    [
+      "puzzle",
+      "world/doors",
+      "locksOpened",
+      "Open an observatory using reflected constellations on rotating panes.",
+    ],
+    [
+      "racing",
+      "vehicle/car",
+      "lapsCompleted",
+      "Race cargo trikes on a spiral ferry ramp. Tilt changes every lap.",
+    ],
+    [
+      "roleplay",
+      "npc/dialogue",
+      "branchesCompleted",
+      "Mediate rival weather stations and negotiate one shared forecast.",
+    ],
+    [
+      "simulator",
+      "economy/currency",
+      "firstRewardSeconds",
+      "Harvest echoes from a canyon. Give a first reward in under a minute.",
+    ],
+    [
+      "sports",
+      "core/party",
+      "teamScores",
+      "Play team handball with a magnetic goal that changes polarity.",
+    ],
+    [
+      "survival",
+      "player/health",
+      "survivalSeconds",
+      "Keep an oxygen garden alive through a one minute meteor shower.",
+    ],
+    [
+      "tycoon",
+      "economy/tycoon",
+      "firstUpgradeSeconds",
+      "Grow a night train bakery with a first oven upgrade within one minute.",
+    ],
+  ];
+  return cases.map(([tag, system, metric, prompt]) =>
+    Case.parse({
+      id: "holdout-" + tag,
+      tags: [tag],
+      prompt,
+      criteria: [
+        { metric: "system", op: "includes", value: system },
+        {
+          metric,
+          op: metric.startsWith("first") ? "lte" : "gte",
+          value: metric.endsWith("Seconds")
+            ? 60
+            : metric === "chapters"
+              ? 3
+              : 1,
+        },
+      ],
+    }),
+  );
+}
 async function run() {
+  const fresh = process.argv.includes("--holdout");
+  if (fresh && process.argv.includes("--compare-reuse"))
+    throw Error("Holdout must not reuse builds");
   const paid = process.argv.includes("--paid");
   const repeat = process.argv.includes("--compare-reuse");
   const localModel = repeat && !paid;
   const out = join(folder, "../out");
   mkdirSync(out, { recursive: true });
-  const base = repeat ? mkdtempSync(join(out, "benchmark-")) : undefined;
+  const base =
+    repeat || fresh ? mkdtempSync(join(out, "benchmark-")) : undefined;
   const comparisons: Record<string, ReturnType<typeof compare>> = {};
   const model = paid ? anthropic() : undefined;
   const budget = paid
@@ -145,8 +245,10 @@ async function run() {
     local: string;
     checks: { metric: string; result: string }[];
     usd: number;
+    tokens: number;
+    repairs: number;
   }[] = [];
-  for (const test of catalog()) {
+  for (const test of fresh ? holdout() : catalog()) {
     let source = example(test.prompt);
     const eligible =
       paid && unconfirmed === 0 && spent < budget && used < tokens;
@@ -227,6 +329,9 @@ async function run() {
       local: report?.status ?? "needs-model",
       checks,
       usd: report?.cost.usd ?? 0,
+      tokens:
+        (report?.cost.inputTokens ?? 0) + (report?.cost.outputTokens ?? 0),
+      repairs: report?.cost.repairs ?? 0,
     });
   }
   const table = [...new Set(rows.map((r) => r.genre))].map((genre) => {
@@ -263,12 +368,17 @@ async function run() {
     ),
   );
   const date = new Date().toISOString();
+  const mode =
+    (fresh ? "holdout-" : "") +
+    (paid ? "budgeted" : localModel ? "test-model" : "offline");
+  const history = weekly(results, { mode, date, rows });
   writeFileSync(
     join(results, date.replaceAll(":", "-") + ".json"),
     JSON.stringify(
       {
         date,
-        mode: paid ? "budgeted" : localModel ? "test-model" : "offline",
+        mode,
+        weekly: history,
         budgetUsd: budget,
         tokenUsage: localModel ? "synthetic" : "reported",
         comparisons: repeat ? comparisons : undefined,

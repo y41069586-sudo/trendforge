@@ -1,0 +1,422 @@
+{
+  "date": "2026-12-19T14:30:36.250Z",
+  "mode": "holdout-offline",
+  "weekly": {
+    "2026-12-14": {
+      "built": 0,
+      "passed": 0,
+      "measured": 0,
+      "total": 24,
+      "rate": null,
+      "cost": 0,
+      "repairs": 0
+    }
+  },
+  "budgetUsd": 0,
+  "tokenUsage": "reported",
+  "spent": 0,
+  "used": 0,
+  "unconfirmed": 0,
+  "byMetric": {
+    "system": {
+      "passed": 0,
+      "measured": 0,
+      "total": 12,
+      "rate": null
+    },
+    "roundsCompleted": {
+      "passed": 0,
+      "measured": 0,
+      "total": 1,
+      "rate": null
+    },
+    "safeLandings": {
+      "passed": 0,
+      "measured": 0,
+      "total": 1,
+      "rate": null
+    },
+    "chapters": {
+      "passed": 0,
+      "measured": 0,
+      "total": 2,
+      "rate": null
+    },
+    "checkpointRespawns": {
+      "passed": 0,
+      "measured": 0,
+      "total": 1,
+      "rate": null
+    },
+    "locksOpened": {
+      "passed": 0,
+      "measured": 0,
+      "total": 1,
+      "rate": null
+    },
+    "lapsCompleted": {
+      "passed": 0,
+      "measured": 0,
+      "total": 1,
+      "rate": null
+    },
+    "branchesCompleted": {
+      "passed": 0,
+      "measured": 0,
+      "total": 1,
+      "rate": null
+    },
+    "firstRewardSeconds": {
+      "passed": 0,
+      "measured": 0,
+      "total": 1,
+      "rate": null
+    },
+    "teamScores": {
+      "passed": 0,
+      "measured": 0,
+      "total": 1,
+      "rate": null
+    },
+    "survivalSeconds": {
+      "passed": 0,
+      "measured": 0,
+      "total": 1,
+      "rate": null
+    },
+    "firstUpgradeSeconds": {
+      "passed": 0,
+      "measured": 0,
+      "total": 1,
+      "rate": null
+    }
+  },
+  "table": [
+    {
+      "genre": "arena",
+      "prompts": 1,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 2,
+      "usd": 0
+    },
+    {
+      "genre": "flight",
+      "prompts": 1,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 2,
+      "usd": 0
+    },
+    {
+      "genre": "horror",
+      "prompts": 1,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 2,
+      "usd": 0
+    },
+    {
+      "genre": "mixed",
+      "prompts": 1,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 2,
+      "usd": 0
+    },
+    {
+      "genre": "obby",
+      "prompts": 1,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 2,
+      "usd": 0
+    },
+    {
+      "genre": "puzzle",
+      "prompts": 1,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 2,
+      "usd": 0
+    },
+    {
+      "genre": "racing",
+      "prompts": 1,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 2,
+      "usd": 0
+    },
+    {
+      "genre": "roleplay",
+      "prompts": 1,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 2,
+      "usd": 0
+    },
+    {
+      "genre": "simulator",
+      "prompts": 1,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 2,
+      "usd": 0
+    },
+    {
+      "genre": "sports",
+      "prompts": 1,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 2,
+      "usd": 0
+    },
+    {
+      "genre": "survival",
+      "prompts": 1,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 2,
+      "usd": 0
+    },
+    {
+      "genre": "tycoon",
+      "prompts": 1,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 2,
+      "usd": 0
+    }
+  ],
+  "rows": [
+    {
+      "id": "holdout-arena",
+      "genre": "arena",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "roundsCompleted",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "holdout-flight",
+      "genre": "flight",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "safeLandings",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "holdout-horror",
+      "genre": "horror",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "chapters",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "holdout-mixed",
+      "genre": "mixed",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "chapters",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "holdout-obby",
+      "genre": "obby",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "checkpointRespawns",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "holdout-puzzle",
+      "genre": "puzzle",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "locksOpened",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "holdout-racing",
+      "genre": "racing",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "lapsCompleted",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "holdout-roleplay",
+      "genre": "roleplay",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "branchesCompleted",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "holdout-simulator",
+      "genre": "simulator",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstRewardSeconds",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "holdout-sports",
+      "genre": "sports",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "teamScores",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "holdout-survival",
+      "genre": "survival",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "survivalSeconds",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "holdout-tycoon",
+      "genre": "tycoon",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstUpgradeSeconds",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    }
+  ]
+}
