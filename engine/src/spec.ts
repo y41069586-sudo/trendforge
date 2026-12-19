@@ -71,7 +71,7 @@ export const CustomModule = z.object({
 });
 
 export const GameSpec = z.object({
-  version: z.literal(2),
+  version: z.literal(3),
   world: World.optional(),
   assets: z.array(Identifier).default([]),
   multiplayer: z
@@ -144,9 +144,9 @@ export function parseSpec(input: unknown): GameSpec {
     input &&
     typeof input === "object" &&
     "version" in input &&
-    input.version === 1
+    (input.version === 1 || input.version === 2)
   )
-    input = { ...input, version: 2 };
+    input = { ...input, version: 3 };
   const result = GameSpec.safeParse(input);
   if (!result.success) {
     throw new SpecError(z.prettifyError(result.error));

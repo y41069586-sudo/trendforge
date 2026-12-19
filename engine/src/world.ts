@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 
+import {arrange,dressing} from "./layout.ts";
 const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
 const grid = z.int().min(-32).max(32);
 const vec = z.tuple([z.number(), z.number(), z.number()]);
@@ -8,6 +9,7 @@ const asset = z.object({
   key,
   id: z.union([z.int().positive(), z.string().regex(/^local:[a-z0-9-]+$/)]),
   type: z.enum(["model", "sound", "animation", "image"]),
+  mount:z.enum(["floor","wall","surface","ceiling"]).optional(),
   tags: z.array(z.string()).min(1),
   source: z.string().min(1),
   license: z.string().min(1),
@@ -53,6 +55,7 @@ export function assetsFor(keys: string[]) {
 }
 
 export const World = z.object({
+  seed:z.int().min(0).max(2147483647).optional(),
   spawn: key,
   patrol: z.array(key).default([]),
   rooms: z
@@ -65,6 +68,7 @@ export const World = z.object({
         kind: z.enum(["room", "hall", "yard"]),
         light: z.number().min(0).max(10),
         ambience: key.optional(),
+        dressing:dressing.optional(),
         prop: key.optional(),
         hide: z.boolean().default(false),
         pickup: key.optional(),
@@ -100,6 +104,9 @@ export function validateWorld(w: World, keys: string[]) {
     if (r.ambience && assets[r.ambience]?.type !== "sound")
       throw Error("Missing sound " + r.ambience);
   }
+  let count=0
+  for(const r of w.rooms) for(const entry of arrange(r,assets,w.seed))count+=entry.parts.length
+  if(count>3500)throw Error("Furnishing part budget exceeded")
   const edges = new Set<string>();
   for (const { from, to } of w.links) {
     const a = rooms.get(from),
@@ -248,6 +255,9 @@ export function workspaceFor(w: World, keys: string[]) {
           throw Error("Prop outside reserved area");
         box("Prop" + p.name, [10 + a, b, -7 + c], p.size, p.color, p.material ?? "Metal");
       }
+    for(const entry of arrange(r,catalog,w.seed)){
+      for(const p of entry.parts)box(p.name,p.position,p.size,p.color,p.material)
+    }
     for (const [dir, dx, dz] of [
       ["East", 1, 0],
       ["West", -1, 0],

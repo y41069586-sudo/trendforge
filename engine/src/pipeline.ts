@@ -436,7 +436,7 @@ export async function generate(
           })
         : {};
       draft = Object.assign({}, design, architecture, level, glue, curated, {
-        version: 2,
+        version: 3,
       });
     }
     for (;;) {
