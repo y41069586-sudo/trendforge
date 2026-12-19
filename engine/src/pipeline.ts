@@ -1,3 +1,5 @@
+import { breakdown } from "./economics.ts";
+import { trendBrief, repeatedLoop } from "./trends.ts";
 import { knowledge } from "./knowledge.ts";
 import { direction, specialty } from "./direction.ts";
 import { decision, audit, rubric } from "./quality.ts";
@@ -49,12 +51,7 @@ export const Request = z
     "A trend requires an original twist",
   );
 export function mechanic(id: number): string {
-  const rows = JSON.parse(
-    readFileSync(join(root, "../lib/data/roblox-mechanics.json"), "utf8"),
-  ).items;
-  const item = rows.find((i: { universe_id: number }) => i.universe_id === id);
-  if (!item) throw Error("Unknown trend");
-  return item.core_loop;
+  return trendBrief(id).loop;
 }
 const normalize = (text: string) =>
   text.toLowerCase().replace(/[^\p{L}\d]/gu, "");
@@ -152,6 +149,7 @@ export async function generate(
   const costs = () => ({
     id,
     calls,
+    breakdown: breakdown(calls),
     inputTokens,
     outputTokens,
     usd,
@@ -207,6 +205,7 @@ export async function generate(
       AbortSignal.timeout(remaining()),
       ...(options.signal ? [options.signal] : []),
     ]);
+  let analysis: ReturnType<typeof trendBrief> | undefined;
   const experts = direction(req.prompt + " " + (req.twist ?? ""));
   const notes: Record<string, z.infer<typeof specialty>> = {};
   let profile: ReturnType<typeof rubric> | undefined;
@@ -226,6 +225,7 @@ export async function generate(
         if (notes[editor.agent]) continue;
         await ask(editor.agent, {
           task: editor.task,
+          analysis,
           guidance: knowledge(req.prompt + " " + editor.task),
           prompt: req.prompt,
           twist: req.twist,
@@ -384,6 +384,15 @@ export async function generate(
   const history: Finding[][] = [];
   try {
     const { prompt, trend, twist } = req;
+    if (trend) {
+      analysis = trendBrief(trend);
+      save("trend.json", analysis);
+      experts.splice(
+        0,
+        experts.length,
+        ...direction([prompt, twist, analysis.tag, analysis.loop].join(" ")),
+      );
+    }
     const source = trend
       ? { kind: "trend", universeId: trend, mechanic: mechanic(trend) }
       : { kind: "prompt", prompt };
@@ -415,6 +424,7 @@ export async function generate(
         task: "Choose systems, monetization, multiplayer, story and measurable tests. Include a room plan for the level builder.",
         design,
         systems: [...library.values()].map((s) => s.id),
+        analysis,
         matches: searchLibrary(prompt),
         skills: searchSkills(skills, prompt)
           .slice(0, 3)
@@ -494,7 +504,8 @@ export async function generate(
         if (
           trend &&
           (!twist ||
-            normalize(spec.design.coreLoop) === normalize(mechanic(trend)))
+            normalize(spec.design.coreLoop) === normalize(mechanic(trend)) ||
+            repeatedLoop(mechanic(trend), spec.design.coreLoop))
         )
           throw Error("Original design required");
         profile ??= rubric(spec);
