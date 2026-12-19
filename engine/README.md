@@ -33,11 +33,15 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | Library gates: Selene without warnings + Luau tests with Lune | done |
 | M1 • 34 systems from HANDOFF §4 | 70 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
 | M1 • example builds | Three horror examples including The Ninth Pulse, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
-| M2 • v2 spec and modular level | Hospital with eight rooms passes graph, key, spawn, exported clearance and 16 destination sign checks. Original monitor, procedural arm motion and two code-driven overlays. Audio, scare image and Studio navigation await owner validation. |
+| M2 • v3 spec and modular level | Hospital with 15 areas across three elevations passes graph, key, spawn, exported clearance and 30 destination sign checks. Original monitor, procedural arm motion and two code-driven overlays. Audio, scare image and Studio navigation await owner validation. |
 | M2 • hospital staging | Hollow lockers with avatar and camera clearance checks. Original reception, archive and lift models. Four offline camera previews inspected. Studio pending. |
 | M3 • system lookup | Exact IDs expose side-specific method declarations and signals from conventional library source. Tested locally, live model usage pending. |
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Lune runs custom checks and replays server interactions and client cue callbacks for simulated parties of 1, 2 and 4. Paid generation unverified. |
 | M4 • BM25 and benchmark | 3 of 60 prompts rebuilt twice. 4 of 180 criteria passed, 176 pending. No live token measurements. |
+| P8–P9 • scene composition | 102 original procedural entries in the in-memory manifest alongside the JSON catalog. Cluster placement in three example games. Cells are still fixed at 32 studs. |
+| P10 • direction | English and German cutscene captions, shared time and majority skip. Hospital relay, arrival rain and journals await Studio review. |
+| P11 • quality | Up to eleven specialist briefs feed five production roles. Simulation and review run locally. The score stays empty until external evidence is available. |
+| P12–P13 • learning | BM25 design notes, repair history, weekly snapshots and rotating briefs. Twelve extra prompts with 24 pending checks. No training or paid schedule. |
 | M5 • Open Cloud | Shared receipt handler, isolated ledger and three mock protocol tests. Waiting for owner and real server. |
 | M6 • Studio | MCP discovery, route drafts and local contrast checks tested. Studio and image review await owner. |
 | M7 • worker and night shift | Local queue, API, cancellation, per-build limits and zero-budget night tested. No paid schedule or hosted deployment. |
@@ -95,7 +99,7 @@ To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `
 
 ## Local acceptance • 2026-12-19
 
-All 48 Node tests and 70 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 63 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
@@ -107,11 +111,26 @@ The hospital uses the optional fourth argument of `fx/jumpscare:Play` to request
 
 The Lune harness runs the exported effect client and custom handlers with simulated services. It checks a single camera shake, animation requests on an attached GUI and scheduled removal after 0.92 seconds. `simulatedAnimatedRooms` is the minimum distinct room count across replays (two). `simulatedCueDeliveries` counts eight client callbacks with animation requests across the three groups. Each group starts with one player. Following late joins and departures, one, one and three players receive the second effect. No sound or rendered frame is inferred. Recheck the animation criterion when switching to approved media.
 
+## Directions, cost and evidence
+
+Run `node src/trends.ts 10776692342` to inspect a local entry. The 14 curated loops are descriptions. Suggested system IDs come from keywords. The CLI writes trend.json when given a known universe ID and a twist. Similarity screening catches close textual overlap. Originality, copyright and gameplay similarity still need manual review. There is no live gameplay extraction.
+
+For the full offline reference path run `npm run engine -- "$(node -p "require('./examples/hospital.json').meta.source.prompt")" --test-model`. Briefs and answers are recorded fixtures. Reports include cost breakdowns by agent, first pass and repairs. Unknown spend remains reserved. Use measured spend across all attempts divided by accepted deliveries for pricing. The allowance helper in src/economics.ts uses euros, while provider billing uses USD. It is a planning calculator, not account billing.
+
+Each build saves its rubric before export, layout snapshots, revisions, heuristics and available briefs. The scoring function requires review references and a beta reviewer. It does not authenticate external reports. Live publishing remains disabled. The target is 90 overall and 70 in each applicable category. Missing evidence remains pending. Model calls use the existing approval and per-build limits. Current reference tests exercise the pipeline, not generalization.
+
+Use `npm run benchmark -- --holdout` for twelve separate tasks in an isolated directory. Offline they remain unmeasured. Weekly summaries compare matching catalogs and modes only. The training split helper accepts reviewed first-party metadata only and excludes source and prompts. No customer data is sent to training.
+
 ## Modular levels
+
+Room dressing supports purpose, mood, history, condition, use, groups, items and emptyReason. Each item uses room-local x/z, scale and quarter-turns. Surface items reference an earlier support by id with relative offsets. Wall height is the bottom edge. Leave the central six-stud cross open. A vertical lift link requires aligned cells on distinct floors and world/triggers. The basement relay is optional. Visit Utilities after the ICU door and try both fuse choices. Check late joins, revived characters, skip votes, subtitles, cue timing and the ride to floor nine in Studio.
+
+Add `--rooms Recovery Theatre` after the Blender project directory for room views, or pass `--rooms` alone for all rooms. Run `node scripts/frames.ts CURRENT_PREVIEW_DIR PREVIOUS_PREVIEW_DIR` to save a contrast and image-change report. The comparison is diagnostic. Blender lighting, placeholder surfaces and camera framing cannot verify actual gameplay.
+
 
 After building examples/hospital.json, run `blender -b --factory-startup -t 2 --python-exit-code 1 --python scripts/preview.py -- out/the-ninth-pulse` from engine/ with Blender 4.3.2. Copy preview/*.png elsewhere before rebuilding. This checks camera composition using axis-aligned blocks, approximate lighting and a fixed lens. It omits runtime objects, motion and UI. These images never count as Studio evidence.
 
-`npm run build-game -- examples/hospital.json` produces **The Ninth Pulse**. Spec v1 migrates to v2 in memory. Each tile spans 32 studs. Connect neighboring cells explicitly. An optional room `sign` (1–28 characters) names the destination on adjacent doorway lintels. Export checks verify text and orientation. Check visibility and readability in Studio. Lock keys must be reachable before opening their door. A supplied patrol starts away from spawn. Lune checks room floors, markers, spawn and the clearance of each dock in the exported place. These checks cover straight connections in axis-aligned modules. Actual NPC routing needs Studio.
+`npm run build-game -- examples/hospital.json` produces **The Ninth Pulse**. Specs v1 and v2 migrate to v3 in memory. Each tile spans 32 studs. Connect neighboring cells explicitly. An optional room `sign` (1–28 characters) names the destination on adjacent doorway lintels. Export checks verify text and orientation. Check visibility and readability in Studio. Lock keys must be reachable before opening their door. A supplied patrol starts away from spawn. Lune checks room floors, markers, spawn and the clearance of each dock in the exported place. These checks cover straight connections in axis-aligned modules. Actual NPC routing needs Studio.
 
 Run `npm run sound-design` to create WardAir.wav (12 s), Scream.wav (1.3 s) and Mask.png (1600×900) in out/audio for review. All three media entries stay unverified until rights, moderation, upload and playback have been confirmed. Replace the local IDs with verified asset IDs before enabling them. Only reviewed entries in `assets/manifest.json` may be referenced by key. Cot and Monitor are original local geometry. The orderly uses two opposing shoulder tweens. Its rig and movement are unseen. To enable spatial audio, add a verified sound with numeric Roblox ID, source, permission, preview, tags and size, list its key in the spec assets and set room.ambience. After approval, use verified numeric Mask (image, not the decal ID) and Scream (sound) IDs and add both keys to the spec for the two full scare effects. Until then the scenario uses a camera jolt, flicker and story text. No external images, sound or animation IDs are bundled.
 
