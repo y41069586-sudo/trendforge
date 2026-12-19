@@ -142,3 +142,28 @@ test(
     }
   },
 );
+
+test("hospital cinematics face built scenery and stay outside solid props", async () => {
+  const { readFileSync } = await import("node:fs");
+  const spec = JSON.parse(readFileSync(new URL("../examples/hospital.json", import.meta.url), "utf8"));
+  const map = workspaceFor(World.parse(spec.world), spec.assets).Map;
+  const camera = spec.systems.find((s: { id: string }) => s.id === "camera/sequence").config;
+  for (const [scene, room, target] of [
+    ["Intro", "Lobby", "PropBezel"],
+    ["Finale", "Lift", "PropDisplay"],
+  ]) {
+    const model = map[room] as Record<string, { $properties: { CFrame: number[]; Size: number[]; CanCollide?: boolean } }>;
+    const points = camera.points.filter((p: { name: string }) => p.name.startsWith(scene));
+    assert.equal(points.length, 2);
+    const aim = model[target].$properties.CFrame.slice(0, 3);
+    assert.ok(aim.every((v, i) => Math.abs(v - points[1].lookAt[i]) < 0.1));
+    for (let t = 0; t <= 20; t++) {
+      const eye = points[0].position.map((v: number, i: number) => v + (points[1].position[i] - v) * t / 20);
+      for (const { $properties: part } of Object.values(model)) {
+        if (!part || part.CanCollide === false) continue;
+        assert.ok(part.Size.some((n, i) => Math.abs(part.CFrame[i] - eye[i]) > n / 2 + 0.2));
+      }
+    }
+  }
+  assert.ok(Object.hasOwn(map.Records as object, "PropDrawer4"));
+});

@@ -15,7 +15,15 @@ const asset = z.object({
   preview: z.string().min(1),
   size: vec,
   parts: z
-    .array(z.object({ name: key, offset: vec, size: vec, color: vec }))
+    .array(z.object({
+      name: key,
+      offset: vec,
+      size: vec.refine((v) => v.every((n) => n > 0)),
+      color: vec.refine((v) => v.every((n) => n >= 0 && n <= 1)),
+      material: z.enum(["Metal", "Wood", "Neon", "DiamondPlate", "Fabric", "SmoothPlastic"]).optional(),
+    }))
+    .max(64)
+    .refine((parts) => new Set(parts.map((p) => p.name)).size === parts.length)
     .optional(),
 });
 export function assetsFor(keys: string[]) {
@@ -238,7 +246,7 @@ export function workspaceFor(w: World, keys: string[]) {
           b + p.size[1] / 2 > 10
         )
           throw Error("Prop outside reserved area");
-        box("Prop" + p.name, [10 + a, b, -7 + c], p.size, p.color, "Metal");
+        box("Prop" + p.name, [10 + a, b, -7 + c], p.size, p.color, p.material ?? "Metal");
       }
     for (const [dir, dx, dz] of [
       ["East", 1, 0],
