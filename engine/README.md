@@ -38,6 +38,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | M3 • system lookup | Exact IDs expose side-specific method declarations and signals from conventional library source. Tested locally, live model usage pending. |
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Lune runs custom checks and replays server interactions and client cue callbacks for simulated parties of 1, 2 and 4. Paid generation unverified. |
 | M4 • BM25 and benchmark | 3 of 60 prompts rebuilt twice. 4 of 180 criteria passed, 176 pending. No live token measurements. |
+| P8 / P10 • offline route | Opt-in composition of 3–10 connected rooms with shared access cards, locked doors and team objectives. Lune replay exercises the exported server module. No language model. |
 | P8 / P11 • functional room planning | Generated v3 rooms with fewer than three distinct models get one deterministic furnishing pass on recognized purposes. See `room-plan-<round>.json` for model changes and positions. Unresolved rooms block local acceptance. Explicit empty space is preserved. |
 | P8–P9 • scene composition | 102 original procedural entries in the in-memory manifest alongside the JSON catalog. Cluster placement in three example games. Cells are still fixed at 32 studs. |
 | P10 • direction | English and German cutscene captions, shared time and majority skip. Hospital relay, arrival rain and journals await Studio review. |
@@ -98,9 +99,15 @@ Selene normally downloads the Roblox API from GitHub. That does not always work,
 
 To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `selene generate-roblox-std` with internet access.
 
+## Offline route composition
+
+Run `npm run engine -- "Archiv → Werkstatt → Apotheke → Funkraum" --route` in engine. The printed directory contains project/game.rbxlx, report.json, cost.json and the room plan. Labels are kept verbatim. Objectives and hints are English. Other supported labels include Reception, Office, Warehouse, Pharmacy, Workshop, Generator, Lounge and Ward. See functionOf in src/room-plan.ts for the vocabulary. Each of 3–10 stages must have a recognized label. Separate labels with →, -> or > inside quotes.
+
+This mode builds one mechanic from the supplied sequence. It rejects model, replay and trend combinations, avoids skill replay and never invokes an API. A four-room replay completed seven objectives at party sizes 1, 2 and 4, including handover after the first pickup. Live players and Studio remain pending.
+
 ## Local acceptance • 2026-12-19
 
-All 66 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 68 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 

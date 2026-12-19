@@ -13,6 +13,7 @@ const { values: v, positionals } = parseArgs({
     repairs: { type: "string" },
     "test-model": { type: "boolean" },
     paid: { type: "boolean" },
+    route: { type: "boolean" },
   },
 });
 if (positionals.length !== 1) throw Error('npm run engine -- "<prompt>"');
@@ -30,7 +31,11 @@ const { dir, report } = await generate(
     maxTokens: Number(v["max-tokens"] ?? 200000),
     repairs: Number(v.repairs ?? 2),
   },
-  { specialists:true, model: v.paid ? anthropic() : reference ? fixture(reference) : undefined },
+  {
+    route: v.route,
+    specialists: true,
+    model: v.paid ? anthropic() : reference ? fixture(reference) : undefined,
+  },
 );
 console.log(
   report.mode,

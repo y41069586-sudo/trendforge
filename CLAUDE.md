@@ -173,6 +173,7 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • P8/P10 Koop-Routen** – --route baut aus 3–10 unterstützten Raumbezeichnungen einen neuen Grundriss mit gemeinsamen Karten und Türen. Vier Räume und sieben Ziele mit 1, 2 und 4 simulierten Spielern inklusive Ausstieg des Karteninhabers geprüft. Regelbasiert, 0 USD, in Studio ungesehen.
 - **Phase 5 • P8/P11 Raumplanung** – Fehlende Einrichtung wird auch ohne dressing erkannt. Für bekannte Raumfunktionen ergänzt ein lokaler Durchlauf geprüfte Gruppen vor dem Bau. Beabsichtigte Leere, eigene Hinweise und alte Baupläne bleiben erhalten. 88 Platzierungsfälle mit Karte und Versteck geprüft. Keine Studio-Sichtprüfung.
 - **Phase 5 • 19.12.2026 • P8–P13 offline ausgebaut** – GameSpec v3, 102 neue prozedurale Modelle und Gruppen, Einrichtung mit Platzprüfung, Krankenhaus mit 15 Bereichen auf drei Höhen, Liftprüfung und zweisprachiger Kamerasequenz. Bis zu elf Fachrollen ergänzen die fünf Produktionsrollen. Simulation und Qualitätsprüfung lokal. Kosten nach Rolle und Reparaturen, Analyse von 14 hinterlegten Spielmechaniken, Wissenssuche, Wochenvergleich und separate Transferaufgaben. 63 Node- und 72 Luau-Tests, fünf Beispiel-Builds. Nur 3/60 Referenzen lokal gebaut, 4/180 Kriterien bestanden. 12 neue Aufgaben ohne Modell offen. Kein echtes Training, keine bezahlte Generierung, kein Roblox-Server oder Studio-Playtest. Qualitätswert offen, Spiele ungesehen. Details und Grenzen in engine/README.md.
 

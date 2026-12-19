@@ -1,3 +1,4 @@
+import { compileRoute } from "./route.ts";
 import { composeDraft } from "./room-plan.ts";
 import { breakdown } from "./economics.ts";
 import { trendBrief, repeatedLoop } from "./trends.ts";
@@ -114,6 +115,7 @@ type Event = {
   cacheRead?: number;
 };
 export type Options = {
+  route?: boolean;
   model?: Model;
   signal?: AbortSignal;
   replayOnly?: boolean;
@@ -385,6 +387,8 @@ export async function generate(
   const history: Finding[][] = [];
   try {
     const { prompt, trend, twist } = req;
+    if (options.route && (trend || twist || model || options.replayOnly))
+      throw Error("Route composition is offline only");
     if (trend) {
       analysis = trendBrief(trend);
       save("trend.json", analysis);
@@ -399,11 +403,14 @@ export async function generate(
       : { kind: "prompt", prompt };
     save("request.json", req);
     save("guidance.json", knowledge(prompt));
-    let draft: unknown = await local("reference", () =>
-      trend || model?.protocol || options.replayOnly
-        ? undefined
-        : example(prompt),
-    );
+    if (options.route) mode = "local-route";
+    let draft: unknown = options.route
+      ? await local("route", () => compileRoute(prompt))
+      : await local("reference", () =>
+          trend || model?.protocol || options.replayOnly
+            ? undefined
+            : example(prompt),
+        );
     if (!draft && !trend && !model?.protocol) {
       draft = reuse(skills, prompt);
       if (draft) mode = "skill-replay";
@@ -496,7 +503,7 @@ export async function generate(
       gates = [];
       let spec: GameSpec | undefined;
       try {
-        if (mode === "model" || mode === "test-model") {
+        if (options.route || mode === "model" || mode === "test-model") {
           const plan = await local("room-planning", () => composeDraft(draft));
           if (plan?.changes.length) {
             save("room-plan-" + round + ".json", plan.changes);
@@ -568,7 +575,7 @@ export async function generate(
           for (const line of g.findings.length ? g.findings : ["No result"])
             issues.push(finding(g.gate, line));
         if (!issues.length) {
-          if (!trend)
+          if (!trend && !options.route)
             remember(skills, id, prompt, spec, history, {
               systems: spec.systems.map((s) => s.id),
               models: [...new Set(inspection.rooms.flatMap((r) => r.models))],
