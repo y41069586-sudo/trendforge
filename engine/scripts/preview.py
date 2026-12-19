@@ -1,0 +1,89 @@
+"""Offline geometry review of an engine-built Place. Run only in fresh background Blender."""
+import json
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+if not bpy.app.background or bpy.data.filepath:
+    raise RuntimeError("Run in a fresh background session")
+folder = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+config = json.loads((folder / "src/shared/Config.json").read_text())
+points = config["systems"]["camera/sequence"]["points"]
+tree = ET.parse(folder / "game.rbxlx")
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.render.engine = "CYCLES"
+scene.cycles.samples = 20
+scene.cycles.use_denoising = False
+scene.render.resolution_x, scene.render.resolution_y = 960, 540
+scene.render.resolution_percentage = 100
+scene.render.image_settings.file_format = "PNG"
+scene.view_settings.exposure = 0.6
+materials = {}
+
+
+def position(x, y, z):
+    return Vector((x, -z, y))
+
+
+def vector(node):
+    return [float(node.findtext(axis)) for axis in "XYZ"]
+
+
+def material(rgb, kind):
+    key = (rgb, kind)
+    if key not in materials:
+        mat = bpy.data.materials.new(str(key))
+        mat.use_nodes = True
+        shader = mat.node_tree.nodes.get("Principled BSDF").inputs
+        color = [(((rgb >> shift) & 255) / 255) ** 2.2 for shift in (16, 8, 0)] + [1]
+        shader["Base Color"].default_value = color
+        shader["Roughness"].default_value = 0.46
+        if kind == 1088:
+            shader["Metallic"].default_value = 0.35
+        if kind == 288:
+            shader["Emission Color"].default_value = color
+            shader["Emission Strength"].default_value = 3
+        materials[key] = mat
+    return materials[key]
+
+
+def lamp(location, color, watts, radius):
+    bpy.ops.object.light_add(type="POINT", location=location)
+    light = bpy.context.object.data
+    light.energy, light.color, light.shadow_soft_size = watts, color, radius
+
+
+# Import only axis-aligned map geometry. No script or external asset loading.
+world = next(item for item in tree.findall('.//Item[@class="Folder"]')
+             if item.findtext('./Properties/string[@name="Name"]') == "Map")
+levels = {room["id"]: room["light"] for room in config["world"]["rooms"]}
+for room in world.findall('./Item[@class="Model"]'):
+    level = levels[room.findtext('./Properties/string[@name="Name"]')]
+    for part in room.findall('./Item[@class="Part"]/Properties'):
+        if float(part.findtext('float[@name="Transparency"]', "0")) >= 1:
+            continue
+        name = part.findtext('string[@name="Name"]')
+        x, y, z = vector(part.find('Vector3[@name="size"]'))
+        pose = position(*vector(part.find('CoordinateFrame[@name="CFrame"]')))
+        bpy.ops.mesh.primitive_cube_add(size=1, location=pose)
+        obj = bpy.context.object
+        obj.name = name
+        obj.dimensions = (x, z, y)
+        obj.data.materials.append(material(int(part.findtext('Color3uint8')), int(part.findtext('token[@name="Material"]'))))
+        if name == "Lamp":
+            lamp(pose + Vector((0, 0, -1.5)), (1, .77, .49), 1800 * level, 1)
+            lamp(pose + Vector((-6, 4, -5)), (.22, .68, 1), 900, 2)
+
+bpy.ops.object.camera_add()
+cam = scene.camera = bpy.context.object
+cam.data.lens = 24
+for index, point in enumerate(points):
+    cam.location = position(*point["position"])
+    aim = position(*point["lookAt"]) - cam.location
+    cam.rotation_euler = aim.to_track_quat("-Z", "Y").to_euler()
+    scene.render.filepath = str(folder / "preview" / f"camera-{index:02}.png")
+    bpy.ops.render.render(write_still=True)
