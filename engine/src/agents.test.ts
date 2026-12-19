@@ -225,3 +225,14 @@ test("an empty replay directory cannot silently fall back to an example", async 
   assert.match(run.report.issues[0].text, /No matching verified skill/);
   assert.equal(run.report.cost.usd, 0);
 });
+
+test("library contracts distinguish server calls, client calls and signals", async () => {
+  const { runtimeApi } = await import("./tools.ts");
+  const { loadLibrary } = await import("./library.ts");
+  const library = loadLibrary();
+  const camera = runtimeApi(library.get("camera/sequence")!);
+  assert.deepEqual(camera.server?.methods, ['PlayFor(target: Player | "all", name: string): boolean']);
+  assert.ok(camera.client?.methods.includes("Shake(strength: number, seconds: number)"));
+  assert.deepEqual(runtimeApi(library.get("fx/jumpscare")!).client?.methods, []);
+  assert.ok(runtimeApi(library.get("core/net")!).client?.signals.includes("Message"));
+});

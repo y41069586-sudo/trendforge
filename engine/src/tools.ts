@@ -1,9 +1,9 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { lookupApi, searchLibrary, searchDocs } from "./reference.ts";
 import { searchSkills } from "./skills.ts";
-import { loadLibrary } from "./library.ts";
+import { loadLibrary, type LibrarySystem } from "./library.ts";
 import { parseSpec } from "./spec.ts";
 import { writeProject } from "./build.ts";
 import {
@@ -27,7 +27,7 @@ const definitions = {
     "Search dated summaries of official Creator documentation.",
     query,
   ],
-  search_library: ["Find systems. Use an exact id to get its config.", query],
+  search_library: ["Find systems. Use an exact id to get config, server and client method signatures and signals.", query],
   search_skills: [
     "Find previously tested local candidates by description.",
     query,
@@ -92,7 +92,7 @@ export function workspace(dir: string, skills: string) {
         const item = loadLibrary().get(q);
         if (!item) return searchLibrary(q);
         const { id, summary, config, dependsOn } = item;
-        return { id, summary, config, dependsOn };
+        return { id, summary, config, dependsOn, runtime: runtimeApi(item) };
       }
       case "search_skills":
         return searchSkills(skills, query.parse(input).query)
@@ -148,4 +148,23 @@ export function workspace(dir: string, skills: string) {
         throw Error("Unknown tool");
     }
   };
+}
+
+// Inspect only installed library modules. Never resolve a model-supplied path.
+export function runtimeApi(system: LibrarySystem) {
+  const api: Partial<Record<"server" | "client", { methods: string[]; signals: string[] }>> = {};
+  for (const side of ["server", "client"] as const) {
+    if (!system.sides[side]) continue;
+    const source = readFileSync(join(system.dir, side + ".luau"), "utf8");
+    const methods = Array.from(
+      source.matchAll(/^function \w+:((?!Init\(|Start\()[A-Za-z]\w*\(.*)$/gm),
+      (m) => m[1].trim(),
+    );
+    const signals = Array.from(
+      source.matchAll(/^\s*\w+\.(\w+)\s*=\s*ctx\.shared\["core\/signal"\]\.new\(/gm),
+      (m) => m[1],
+    );
+    api[side] = { methods, signals };
+  }
+  return api;
 }

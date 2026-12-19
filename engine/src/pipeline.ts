@@ -415,7 +415,7 @@ export async function generate(
         schema: z.toJSONSchema(roles["level-builder"]),
       });
       const glue = await ask("programmer", {
-        task: "Return custom modules and configured systems. Use ctx.systems and ctx.shared inside Init(self,cfg,ctx). Provide playable original glue. For ordered story goals, use story/objectives with world/triggers, Card pickup prompts, world/doors and room zones. Fire the named scenes for the declared audience. Include checks for every module. Use call for pure exported functions (dot notation), count for library method calls by Init or Start.",
+        task: "Return custom modules and configured systems. Use ctx.systems and ctx.shared inside Init(self,cfg,ctx). Use search_library with each exact system id to check method signatures and signals on the correct side before calling them. Provide playable original glue. For ordered story goals, use story/objectives with world/triggers, Card pickup prompts, world/doors and room zones. Fire the named scenes for the declared audience. Include checks for every module. Use call for pure exported functions (dot notation), count for library method calls by Init or Start.",
         architecture,
         level,
         pitch: (design as GameSpec).meta?.pitch,
