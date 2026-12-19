@@ -12,18 +12,29 @@ function key() {
 }
 
 async function call(path: string, init: { method: string; body?: unknown; idempotencyKey?: string }) {
-  const res = await fetch(`${API}${path}`, {
-    method: init.method,
-    headers: {
-      Authorization: `Bearer ${key()}`,
-      "Content-Type": "application/json",
-      ...(init.idempotencyKey ? { "Idempotency-Key": init.idempotencyKey } : {}),
-    },
-    body: init.body ? JSON.stringify(init.body) : undefined,
-    cache: "no-store",
-  });
-  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  return { ok: res.ok, status: res.status, data };
+  const retryable = init.method === "GET" || !!init.idempotencyKey;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(API + path, {
+        method: init.method,
+        headers: {
+          Authorization: `Bearer ${key()}`,
+          "Content-Type": "application/json",
+          ...(init.idempotencyKey ? { "Idempotency-Key": init.idempotencyKey } : {}),
+        },
+        body: init.body ? JSON.stringify(init.body) : undefined,
+        cache: "no-store",
+        signal: AbortSignal.timeout(4500),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (attempt || (res.status !== 429 && !(retryable && res.status >= 500))) {
+        return { ok: res.ok, status: res.status, data };
+      }
+    } catch (error) {
+      if (attempt || !retryable) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+  }
 }
 
 export async function sendEmail(mail: {
@@ -42,25 +53,37 @@ export async function sendEmail(mail: {
   const r = await call("/emails", {
     method: "POST",
     idempotencyKey: mail.idempotencyKey,
-    body: { from, reply_to: replyTo, to: [mail.to], subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: "type", value: mail.type ?? "waitlist_confirm" }] },
+    body: { from, reply_to: replyTo, to: [mail.to], subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: "type", value: mail.type ?? "waitlist_welcome" }] },
   });
-  if (!r.ok) throw new Error(`Resend /emails ${r.status}: ${JSON.stringify(r.data)}`);
+  if (!r.ok) throw new Error(`Resend /emails ${r.status}`);
   return r.data;
 }
 
-/** Create the contact (or keep the existing one) and put it in the waitlist segment. */
-export async function addToWaitlist(email: string) {
+/** Preserve opt-outs and avoid repeating mail on later submissions. */
+export async function addToWaitlist(email: string): Promise<"added" | "member" | "unsubscribed"> {
   const segment = process.env.RESEND_WAITLIST_SEGMENT_ID;
-  const created = await call("/contacts", {
-    method: "POST",
-    body: { email, unsubscribed: false },
-  });
-  // 409/422 = contact exists already; that's fine.
-  if (!created.ok && created.status !== 409 && created.status !== 422) {
-    throw new Error(`Resend /contacts ${created.status}: ${JSON.stringify(created.data)}`);
+  if (!segment) throw new Error("Missing waitlist segment");
+  const contactPath = "/contacts/" + encodeURIComponent(email);
+  let contact = await call(contactPath, { method: "GET" });
+  if (contact.status === 404) {
+    const created = await call("/contacts", {
+      method: "POST",
+      body: { email, segments: [{ id: segment }] },
+    });
+    if (created.ok && created.data.id) return "added";
+    // A concurrent signup may have created the contact. Verify before proceeding.
+    if (created.status !== 409 && created.status !== 422) throw new Error("Contact creation failed");
+    contact = await call(contactPath, { method: "GET" });
   }
-  if (segment) {
-    const added = await call(`/contacts/${encodeURIComponent(email)}/segments/${segment}`, { method: "POST" });
-    if (!added.ok && added.status !== 409) throw new Error(`Resend segment ${added.status}: ${JSON.stringify(added.data)}`);
-  }
+  if (!contact.ok || typeof contact.data.id !== "string") throw new Error("Contact lookup failed");
+  if (contact.data.unsubscribed === true) return "unsubscribed";
+  if (contact.data.unsubscribed !== false) throw new Error("Unknown subscription status");
+  const base = "/contacts/" + encodeURIComponent(contact.data.id) + "/segments";
+  const membership = await call(base + "?limit=100", { method: "GET" });
+  if (!membership.ok || !Array.isArray(membership.data.data)) throw new Error("Segment lookup failed");
+  if (membership.data.data.some((s) => s.id === segment)) return "member";
+  const added = await call(base + "/" + encodeURIComponent(segment), { method: "POST" });
+  if (added.status === 409) return "member";
+  if (!added.ok) throw new Error("Could not join waitlist");
+  return "added";
 }

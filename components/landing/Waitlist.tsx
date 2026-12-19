@@ -79,6 +79,7 @@ export function Waitlist() {
             {joined ? (
               <m.div
                 key="done"
+                role="status"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
@@ -94,8 +95,8 @@ export function Waitlist() {
                     <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                   </svg>
                 </m.span>
-                <p className="text-lg font-medium text-fg">{de ? "Fast geschafft." : "Almost there."}</p>
-                <p className="max-w-xs text-sm text-muted">{de ? "Wir haben dir eine Mail geschickt. Klick auf den Link darin, dann ist dein Platz sicher." : "We sent you an email. Click the link to secure your spot."}</p>
+                <p className="text-lg font-medium text-fg">{de ? "Du stehst auf der Warteliste!" : "You’re on the waitlist!"}</p>
+                <p className="max-w-xs text-sm text-muted">{de ? "Wir melden uns per E-Mail, sobald dein Zugang bereit ist." : "We’ll email you when your access is ready."}</p>
               </m.div>
             ) : (
               <m.form key="form" onSubmit={submit} exit={{ opacity: 0, y: -10 }} className="flex flex-col gap-5" noValidate>
@@ -134,7 +135,7 @@ export function Waitlist() {
                   </div>
                 </fieldset>
                 <Honeypot id="wl-website" value={website} onChange={setWebsite} />
-                <AgeCheckbox id="wl-age" checked={adult} onChange={setAdult} />
+                <AgeCheckbox waitlist id="wl-age" checked={adult} onChange={setAdult} />
                 {error && <p className="text-sm text-danger">{error}</p>}
                 <Button type="submit" size="lg" disabled={state === "loading" || !email.includes("@")}>
                   {state === "loading" ? (de ? "Wird eingetragen …" : "Joining …") : (de ? "Warteliste beitreten" : "Join Waitlist")}

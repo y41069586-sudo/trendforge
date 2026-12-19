@@ -9,11 +9,13 @@ export function AgeCheckbox({
   onChange,
   className,
   id = "age-confirm",
+  waitlist = false,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   className?: string;
   id?: string;
+  waitlist?: boolean;
 }) {
   const locale = useLanguage();
   const de = locale === "de";
@@ -33,7 +35,9 @@ export function AgeCheckbox({
         </svg>
       </span>
       <span>
-        {de ? "Ich bin 18 oder älter." : "I am 18 or older."} <span className="text-subtle">{de ? "(Pflicht)" : "(required)"}</span>
+        {waitlist
+          ? (de ? "Ich bin mindestens 18 und möchte per E-Mail über meinen Risebrick-Zugang informiert werden." : "I’m 18 or older and want email updates about my Risebrick access.")
+          : (de ? "Ich bin 18 oder älter." : "I am 18 or older.")} <span className="text-subtle">{de ? "(Pflicht)" : "(required)"}</span>
       </span>
     </label>
   );

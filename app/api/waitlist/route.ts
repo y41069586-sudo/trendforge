@@ -1,13 +1,10 @@
-import { createHash } from "node:crypto";
-import { sendEmail } from "@/lib/email/resend";
-import { createConfirmToken } from "@/lib/email/token";
-import { waitlistConfirmEmail } from "@/lib/email/waitlist-email";
+import { enroll } from "@/lib/email/enroll";
 import type { PlanId } from "@/lib/types";
 
 const PLANS: PlanId[] = ["solo", "founding", "studio"];
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[a-z]{2,}$/i;
 
-/** Waitlist signup: validates, then sends the double opt-in mail. Stores nothing. */
+/** Validate before saving the signup and sending the welcome email. */
 export async function POST(request: Request) {
   let body: { locale?: unknown; email?: unknown; plan?: unknown; adult?: unknown; website?: unknown };
   try {
@@ -27,18 +24,14 @@ export async function POST(request: Request) {
   if (body.adult !== true) return Response.json({ error: de ? "Risebrick ist nur für Entwickler ab 18 Jahren." : "Risebrick is for developers aged 18 and up." }, { status: 400 });
   const plan = PLANS.includes(body.plan as PlanId) ? (body.plan as PlanId) : "founding";
 
-  const origin = new URL(request.url).origin;
-  const siteUrl = process.env.SITE_URL || origin;
   try {
-    const confirmUrl = `${siteUrl}/api/waitlist/confirm?t=${encodeURIComponent(createConfirmToken(email, plan))}&lang=${de ? "de" : "en"}`;
-    const mail = waitlistConfirmEmail({ confirmUrl, siteUrl, de });
-    // Same address within the same hour = same key, so double clicks don't send twice.
-    const hour = Math.floor(Date.now() / 3_600_000);
-    const idempotencyKey = createHash("sha256").update(`${email}|${hour}`).digest("hex");
-    await sendEmail({ to: email, ...mail, idempotencyKey });
-  } catch (err) {
-    console.error("[waitlist] send failed", err);
-    return Response.json({ error: de ? "Die Bestätigungsmail konnte gerade nicht verschickt werden. Versuch es gleich nochmal." : "We couldn’t send your confirmation email. Please try again." }, { status: 502 });
+    const status = await enroll(email, plan, de);
+    if (status === "unsubscribed") {
+      return Response.json({ error: de ? "Bitte melde dich bei contact@risebrick.com, um dich einzutragen." : "Please contact contact@risebrick.com to join." }, { status: 400 });
+    }
+  } catch {
+    console.error("[waitlist] registration failed");
+    return Response.json({ error: de ? "Wir konnten dich gerade nicht eintragen. Bitte versuch es gleich noch einmal." : "We couldn’t add you to the waitlist. Please try again." }, { status: 502 });
   }
   return Response.json({ ok: true });
 }

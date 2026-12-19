@@ -69,9 +69,9 @@ export function WaitlistQuick({
           <IconCheck className="size-4" />
         </span>
         <span>
-          {de ? "Fast geschafft." : "Almost there."}{" "}
+          {de ? "Du stehst auf der Warteliste!" : "You’re on the waitlist!"}{" "}
           <span className="text-muted">
-            {de ? "Check dein Postfach und bestätige deinen Platz." : "Check your inbox to confirm your spot."}
+            {de ? "Wir melden uns per E-Mail, sobald dein Zugang bereit ist." : "We’ll email you when your access is ready."}
           </span>
         </span>
       </div>
@@ -99,7 +99,7 @@ export function WaitlistQuick({
         </Button>
       </div>
       <Honeypot id={`${id}-website`} value={website} onChange={setWebsite} />
-      <AgeCheckbox id={`${id}-age`} checked={adult} onChange={setAdult} />
+      <AgeCheckbox waitlist id={`${id}-age`} checked={adult} onChange={setAdult} />
       {error && (
         <p role="alert" className="text-sm text-danger">
           {error}

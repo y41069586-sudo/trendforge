@@ -8,7 +8,7 @@ import type { PlanId } from "@/lib/types";
  */
 const OPEN = "rb:waitlist-open";
 const JOINED = "rb:waitlist-joined";
-const KEY = "rb-waitlist-joined";
+const KEY = "rb-waitlist-joined-v2";
 
 export function openWaitlist() {
   window.dispatchEvent(new Event(OPEN));
@@ -44,10 +44,7 @@ export function useJoined() {
   return useSyncExternalStore(onJoined, hasJoined, () => false);
 }
 
-/**
- * Sends the double opt-in mail (`app/api/waitlist`). Nothing is stored until
- * the address is confirmed via the link in that mail.
- */
+/** Marks this tab as joined only after the server saves the signup. */
 export async function joinWaitlist(input: { locale: "de" | "en"; email: string; plan: PlanId; adult: boolean; website?: string }) {
   const res = await fetch("/api/waitlist", {
     method: "POST",

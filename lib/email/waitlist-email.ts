@@ -1,14 +1,4 @@
-/**
- * Double opt-in mail for the waitlist.
- *
- * Kept deliberately plain so Gmail files it as a system mail (Primary), not
- * as Promotions: small icon + wordmark instead of a banner, one short paragraph, one
- * button plus the same link as text, no marketing copy, no extra links.
- * The banner (public/email/banner.png) is for later newsletters.
- * Table layout with inline styles so it renders the same in Gmail, Apple Mail
- * and Outlook; bgcolor attributes so clients keep the dark colours.
- */
-
+/** Transactional welcome using the original Risebrick dark email card. */
 const LIME = "#a6ff4d";
 const BG = "#08090b";
 const CARD = "#111418";
@@ -20,16 +10,17 @@ const MUTED = "#8b9199";
 const font = "font-family:Montserrat,'Arial Black','Helvetica Neue',Arial,sans-serif";
 const body = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
-export function waitlistConfirmEmail({ confirmUrl, siteUrl, de }: { de: boolean; confirmUrl: string; siteUrl: string }) {
-  const subject = de ? "Bestätige deine E-Mail-Adresse" : "Confirm your email address";
-  const preheader = de ? "Ein Klick, dann stehst du auf der Risebrick-Warteliste." : "One click to join the Risebrick waitlist.";
+export function waitlistWelcomeEmail({ de }: { de: boolean }) {
+  const subject = de ? "Du stehst auf der Risebrick-Warteliste!" : "You’re on the Risebrick waitlist!";
   const intro = de
-    ? "Hey, du hast dich gerade für die Risebrick-Warteliste eingetragen. Bestätige bitte, dass die Adresse dir gehört."
-    : "You just signed up for the Risebrick waitlist. Please confirm that this email address belongs to you.";
-  const expiry = de ? "Der Link gilt 7 Tage." : "This link is valid for 7 days.";
+    ? "Dein Platz ist gesichert. Wir schicken dir eine E-Mail, sobald dein Zugang zu Risebrick bereit ist."
+    : "Your spot is saved. We’ll email you as soon as your Risebrick access is ready.";
+  const preheader = de ? "Du musst nichts weiter tun." : "You’re all set. No further action needed.";
   const footer = de
-    ? "Warst du das nicht? Dann ignorier die Mail einfach, ohne Klick wird nichts gespeichert. Fragen? Antworte einfach auf diese Mail."
-    : "Didn’t sign up? Ignore this email. We won’t save your address unless you confirm. Questions? Just reply to this email.";
+    ? "Du hast dich nicht angemeldet oder möchtest von der Liste? Antworte einfach auf diese E-Mail."
+    : "Didn’t sign up or want to leave the waitlist? Just reply to this email.";
+  const remove = de ? "Von der Warteliste abmelden" : "Leave the waitlist";
+  const removeUrl = "mailto:contact@risebrick.com?subject=" + encodeURIComponent(remove);
 
   const html = `<!DOCTYPE html>
 <html lang="${de ? "de" : "en"}" xmlns="http://www.w3.org/1999/xhtml">
@@ -54,7 +45,7 @@ export function waitlistConfirmEmail({ confirmUrl, siteUrl, de }: { de: boolean;
           <tr><td class="px" style="padding:36px 40px 0;">
             <!-- Icon brings its own dark tile (Gmail never inverts images); the word is live text, so it flips with dark/light. -->
             <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-              <td valign="middle" style="padding:0 10px 0 0;"><img src="${siteUrl}/email/icon.png" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;border-radius:9px;"></td>
+              <td valign="middle" style="padding:0 10px 0 0;"><img src="https://risebrick.com/email/icon.png" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;border-radius:9px;"></td>
               <td valign="middle" style="${font};font-weight:900;font-size:20px;line-height:24px;letter-spacing:-0.5px;color:${FG};">risebrick</td>
             </tr></table>
           </td></tr>
@@ -64,22 +55,14 @@ export function waitlistConfirmEmail({ confirmUrl, siteUrl, de }: { de: boolean;
             <p style="margin:14px 0 0;${body};font-size:15px;line-height:24px;color:${FG2};">${intro}</p>
           </td></tr>
 
-          <tr><td class="px" style="padding:26px 40px 0;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-              <td bgcolor="${LIME}" style="border-radius:12px;border-bottom:4px solid #3f8a12;">
-                <a href="${confirmUrl}" target="_blank" style="display:inline-block;padding:14px 28px;${font};font-weight:900;font-size:15px;line-height:20px;color:#0a1404;text-decoration:none;border-radius:12px;">${de ? "E-Mail bestätigen" : "Confirm email"}</a>
-              </td>
-            </tr></table>
-          </td></tr>
-
           <tr><td class="px" style="padding:22px 40px 36px;">
-            <p style="margin:0;${body};font-size:13px;line-height:20px;color:${MUTED};">${expiry} ${de ? "Geht der Knopf nicht, kopier diesen Link in deinen Browser:" : "If the button doesn’t work, paste this link into your browser."}<br><a href="${confirmUrl}" style="color:${LIME};word-break:break-all;">${confirmUrl}</a></p>
+            <p style="margin:0;${body};font-size:15px;font-weight:700;line-height:22px;color:${LIME};">&#10003;&nbsp; ${preheader}</p>
           </td></tr>
         </table>
       </td></tr>
 
       <tr><td style="padding:22px 24px 0;" align="center">
-        <p style="margin:0;${body};font-size:12.5px;line-height:20px;color:${MUTED};">${footer}</p>
+        <p style="margin:0;${body};font-size:12.5px;line-height:20px;color:${MUTED};">${footer}<br><a href="${removeUrl}" style="color:${FG2};text-decoration:underline;">${remove}</a></p>
       </td></tr>
 
     </table>
@@ -88,7 +71,7 @@ export function waitlistConfirmEmail({ confirmUrl, siteUrl, de }: { de: boolean;
 </body>
 </html>`;
 
-  const text = [subject, intro, confirmUrl, expiry, footer].join("\n\n");
+  const text = [subject, intro, preheader, footer, "contact@risebrick.com"].join("\n\n");
 
   return { subject, html, text };
 }

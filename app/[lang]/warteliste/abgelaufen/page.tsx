@@ -19,7 +19,7 @@ export default async function ExpiredPage() {
         {de ? "Das hat nicht" : "Something went"} <span className="text-accent">{de ? "geklappt" : "wrong"}</span>
       </h1>
       <p className="mt-3 text-[15.5px] leading-relaxed text-fg-2">
-        {de ? "Der Link ist abgelaufen oder wurde schon benutzt, oder bei uns hat kurz etwas gehakt. Trag dich einfach nochmal ein, dann kommt eine neue Mail." : "This link may have expired or already been used, or there may have been a temporary problem. Sign up again for a new email."}
+        {de ? "Dieser Link funktioniert nicht mehr. Über das Formular kannst du dich direkt auf die Warteliste setzen lassen." : "This link is no longer available. You can now join the waitlist directly using the form."}
       </p>
       <ButtonLink href={de ? "/de/#warteliste" : "/en/#warteliste"} size="lg" className="mt-7 w-full sm:w-auto">
         {de ? "Nochmal eintragen" : "Sign up again"}
