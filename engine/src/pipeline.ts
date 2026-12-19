@@ -1,3 +1,4 @@
+import { composeDraft } from "./room-plan.ts";
 import { breakdown } from "./economics.ts";
 import { trendBrief, repeatedLoop } from "./trends.ts";
 import { knowledge } from "./knowledge.ts";
@@ -495,6 +496,13 @@ export async function generate(
       gates = [];
       let spec: GameSpec | undefined;
       try {
+        if (mode === "model" || mode === "test-model") {
+          const plan = await local("room-planning", () => composeDraft(draft));
+          if (plan?.changes.length) {
+            save("room-plan-" + round + ".json", plan.changes);
+            draft = plan.draft;
+          }
+        }
         spec = await local("validation", () => parseSpec(draft));
         if (model?.protocol && !spec.tests.length)
           throw Error("Architect must provide acceptance tests");

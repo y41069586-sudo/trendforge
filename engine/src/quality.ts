@@ -1,3 +1,4 @@
+import { minimumModels } from "./room-plan.ts";
 import { z } from "zod";
 import { arrange } from "./layout.ts";
 import { validateWorld } from "./world.ts";
@@ -85,10 +86,9 @@ export function audit(spec: GameSpec) {
     const models = plan.map((p) => p.model);
     if (room.prop) models.push(room.prop);
     if (
-      room.dressing &&
-      !room.dressing.emptyReason &&
+      !room.dressing?.emptyReason &&
       room.kind === "room" &&
-      new Set(models).size < 3
+      new Set(models).size < minimumModels
     )
       findings.push(
         "Sparse room " +
