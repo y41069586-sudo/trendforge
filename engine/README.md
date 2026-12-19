@@ -34,6 +34,8 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | M1 • 34 systems from HANDOFF §4 | 70 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
 | M1 • example builds | Three horror examples including The Ninth Pulse, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
 | M2 • v2 spec and modular level | Hospital with eight rooms passes graph, key, spawn, exported clearance and 16 destination sign checks. Original monitor, procedural arm motion and two code-driven overlays. Audio, scare image and Studio navigation await owner validation. |
+| M2 • hospital staging | Hollow lockers with avatar and camera clearance checks. Original reception, archive and lift models. Four offline camera previews inspected. Studio pending. |
+| M3 • system lookup | Exact IDs expose side-specific method declarations and signals from conventional library source. Tested locally, live model usage pending. |
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Lune runs custom checks and replays server interactions and client cue callbacks for simulated parties of 1, 2 and 4. Paid generation unverified. |
 | M4 • BM25 and benchmark | 3 of 60 prompts rebuilt twice. 4 of 180 criteria passed, 176 pending. No live token measurements. |
 | M5 • Open Cloud | Shared receipt handler, isolated ledger and three mock protocol tests. Waiting for owner and real server. |
@@ -91,9 +93,9 @@ Selene normally downloads the Roblox API from GitHub. That does not always work,
 
 To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `selene generate-roblox-std` with internet access.
 
-## Local acceptance • 2026-12-18
+## Local acceptance • 2026-12-19
 
-All 46 Node tests and 70 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 48 Node tests and 70 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
@@ -106,6 +108,8 @@ The hospital uses the optional fourth argument of `fx/jumpscare:Play` to request
 The Lune harness runs the exported effect client and custom handlers with simulated services. It checks a single camera shake, animation requests on an attached GUI and scheduled removal after 0.92 seconds. `simulatedAnimatedRooms` is the minimum distinct room count across replays (two). `simulatedCueDeliveries` counts eight client callbacks with animation requests across the three groups. Each group starts with one player. Following late joins and departures, one, one and three players receive the second effect. No sound or rendered frame is inferred. Recheck the animation criterion when switching to approved media.
 
 ## Modular levels
+
+After building examples/hospital.json, run `blender -b --factory-startup -t 2 --python-exit-code 1 --python scripts/preview.py -- out/the-ninth-pulse` from engine/ with Blender 4.3.2. Copy preview/*.png elsewhere before rebuilding. This checks camera composition using axis-aligned blocks, approximate lighting and a fixed lens. It omits runtime objects, motion and UI. These images never count as Studio evidence.
 
 `npm run build-game -- examples/hospital.json` produces **The Ninth Pulse**. Spec v1 migrates to v2 in memory. Each tile spans 32 studs. Connect neighboring cells explicitly. An optional room `sign` (1–28 characters) names the destination on adjacent doorway lintels. Export checks verify text and orientation. Check visibility and readability in Studio. Lock keys must be reachable before opening their door. A supplied patrol starts away from spawn. Lune checks room floors, markers, spawn and the clearance of each dock in the exported place. These checks cover straight connections in axis-aligned modules. Actual NPC routing needs Studio.
 

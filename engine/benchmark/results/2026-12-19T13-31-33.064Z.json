@@ -1,0 +1,1496 @@
+{
+  "date": "2026-12-19T13:31:33.064Z",
+  "mode": "test-model",
+  "budgetUsd": 0,
+  "tokenUsage": "synthetic",
+  "comparisons": {
+    "flight-01": {
+      "first": {
+        "mode": "test-model",
+        "status": "local-pass",
+        "build": "accelerate-rotate-circle-the-field-and-lan-35c2cfb5-defa-48b6-83cf-210bcd4e9b9b",
+        "input": 400,
+        "output": 200,
+        "requests": 10,
+        "requestBytes": 77231,
+        "repairs": 0,
+        "ms": 1566,
+        "usd": 0
+      },
+      "second": {
+        "mode": "skill-replay",
+        "status": "local-pass",
+        "build": "accelerate-rotate-circle-the-field-and-lan-697080d5-cd83-4f05-8c15-c0a803dc7660",
+        "input": 0,
+        "output": 0,
+        "requests": 0,
+        "requestBytes": 0,
+        "repairs": 0,
+        "ms": 1443,
+        "usd": 0
+      },
+      "sameSpec": true,
+      "sameEvidence": true,
+      "proven": true
+    },
+    "horror-01": {
+      "first": {
+        "mode": "test-model",
+        "status": "local-pass",
+        "build": "koop-horror-fur-1-4-spieler-in-einem-verla-a84c2382-bd6e-47e9-b557-7cb1d1d61755",
+        "input": 400,
+        "output": 200,
+        "requests": 10,
+        "requestBytes": 151467,
+        "repairs": 0,
+        "ms": 2308,
+        "usd": 0
+      },
+      "second": {
+        "mode": "skill-replay",
+        "status": "local-pass",
+        "build": "koop-horror-fur-1-4-spieler-in-einem-verla-0d93bb21-0ea5-47e4-a1d0-24224c3c97ff",
+        "input": 0,
+        "output": 0,
+        "requests": 0,
+        "requestBytes": 0,
+        "repairs": 0,
+        "ms": 2089,
+        "usd": 0
+      },
+      "sameSpec": true,
+      "sameEvidence": true,
+      "proven": true
+    },
+    "tycoon-01": {
+      "first": {
+        "mode": "test-model",
+        "status": "local-pass",
+        "build": "claim-a-refinery-increase-crystal-output-a-8979f1ee-4667-4b65-b76a-8947b494c7d9",
+        "input": 400,
+        "output": 200,
+        "requests": 10,
+        "requestBytes": 84858,
+        "repairs": 0,
+        "ms": 1667,
+        "usd": 0
+      },
+      "second": {
+        "mode": "skill-replay",
+        "status": "local-pass",
+        "build": "claim-a-refinery-increase-crystal-output-a-57f79d3f-0b71-4871-8b76-3334cdcdcf5c",
+        "input": 0,
+        "output": 0,
+        "requests": 0,
+        "requestBytes": 0,
+        "repairs": 0,
+        "ms": 1578,
+        "usd": 0
+      },
+      "sameSpec": true,
+      "sameEvidence": true,
+      "proven": true
+    }
+  },
+  "spent": 0,
+  "used": 1800,
+  "unconfirmed": 0,
+  "byMetric": {
+    "system": {
+      "passed": 3,
+      "measured": 3,
+      "total": 60,
+      "rate": 1
+    },
+    "roundsCompleted": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "readableHUD": {
+      "passed": 0,
+      "measured": 0,
+      "total": 60,
+      "rate": null
+    },
+    "safeLandings": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "warningSeconds": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "chapters": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "checkpointRespawns": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "locksOpened": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "lapsCompleted": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "branchesCompleted": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "firstRewardSeconds": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "teamScores": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "survivalSeconds": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "firstUpgradeSeconds": {
+      "passed": 1,
+      "measured": 1,
+      "total": 5,
+      "rate": 1
+    }
+  },
+  "table": [
+    {
+      "genre": "arena",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "flight",
+      "prompts": 5,
+      "built": 1,
+      "passed": 1,
+      "failed": 0,
+      "pending": 14,
+      "usd": 0
+    },
+    {
+      "genre": "horror",
+      "prompts": 5,
+      "built": 1,
+      "passed": 1,
+      "failed": 0,
+      "pending": 14,
+      "usd": 0
+    },
+    {
+      "genre": "mixed",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "obby",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "puzzle",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "racing",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "roleplay",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "simulator",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "sports",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "survival",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "tycoon",
+      "prompts": 5,
+      "built": 1,
+      "passed": 2,
+      "failed": 0,
+      "pending": 13,
+      "usd": 0
+    }
+  ],
+  "rows": [
+    {
+      "id": "arena-01",
+      "genre": "arena",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "roundsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "arena-02",
+      "genre": "arena",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "roundsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "arena-03",
+      "genre": "arena",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "roundsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "arena-04",
+      "genre": "arena",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "roundsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "arena-05",
+      "genre": "arena",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "roundsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "flight-01",
+      "genre": "flight",
+      "local": "local-pass",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "safeLandings",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "flight-02",
+      "genre": "flight",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "safeLandings",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "flight-03",
+      "genre": "flight",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "safeLandings",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "flight-04",
+      "genre": "flight",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "safeLandings",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "flight-05",
+      "genre": "flight",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "safeLandings",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "horror-01",
+      "genre": "horror",
+      "local": "local-pass",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "warningSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "horror-02",
+      "genre": "horror",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "warningSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "horror-03",
+      "genre": "horror",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "warningSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "horror-04",
+      "genre": "horror",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "warningSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "horror-05",
+      "genre": "horror",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "warningSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "mixed-01",
+      "genre": "mixed",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "chapters",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "mixed-02",
+      "genre": "mixed",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "chapters",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "mixed-03",
+      "genre": "mixed",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "chapters",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "mixed-04",
+      "genre": "mixed",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "chapters",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "mixed-05",
+      "genre": "mixed",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "chapters",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "obby-01",
+      "genre": "obby",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "checkpointRespawns",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "obby-02",
+      "genre": "obby",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "checkpointRespawns",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "obby-03",
+      "genre": "obby",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "checkpointRespawns",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "obby-04",
+      "genre": "obby",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "checkpointRespawns",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "obby-05",
+      "genre": "obby",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "checkpointRespawns",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "puzzle-01",
+      "genre": "puzzle",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "locksOpened",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "puzzle-02",
+      "genre": "puzzle",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "locksOpened",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "puzzle-03",
+      "genre": "puzzle",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "locksOpened",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "puzzle-04",
+      "genre": "puzzle",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "locksOpened",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "puzzle-05",
+      "genre": "puzzle",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "locksOpened",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "racing-01",
+      "genre": "racing",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "lapsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "racing-02",
+      "genre": "racing",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "lapsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "racing-03",
+      "genre": "racing",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "lapsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "racing-04",
+      "genre": "racing",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "lapsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "racing-05",
+      "genre": "racing",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "lapsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "roleplay-01",
+      "genre": "roleplay",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "branchesCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "roleplay-02",
+      "genre": "roleplay",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "branchesCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "roleplay-03",
+      "genre": "roleplay",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "branchesCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "roleplay-04",
+      "genre": "roleplay",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "branchesCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "roleplay-05",
+      "genre": "roleplay",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "branchesCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "simulator-01",
+      "genre": "simulator",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstRewardSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "simulator-02",
+      "genre": "simulator",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstRewardSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "simulator-03",
+      "genre": "simulator",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstRewardSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "simulator-04",
+      "genre": "simulator",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstRewardSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "simulator-05",
+      "genre": "simulator",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstRewardSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "sports-01",
+      "genre": "sports",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "teamScores",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "sports-02",
+      "genre": "sports",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "teamScores",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "sports-03",
+      "genre": "sports",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "teamScores",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "sports-04",
+      "genre": "sports",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "teamScores",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "sports-05",
+      "genre": "sports",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "teamScores",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "survival-01",
+      "genre": "survival",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "survivalSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "survival-02",
+      "genre": "survival",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "survivalSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "survival-03",
+      "genre": "survival",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "survivalSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "survival-04",
+      "genre": "survival",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "survivalSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "survival-05",
+      "genre": "survival",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "survivalSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "tycoon-01",
+      "genre": "tycoon",
+      "local": "local-pass",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "firstUpgradeSeconds",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "tycoon-02",
+      "genre": "tycoon",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstUpgradeSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "tycoon-03",
+      "genre": "tycoon",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstUpgradeSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "tycoon-04",
+      "genre": "tycoon",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstUpgradeSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    },
+    {
+      "id": "tycoon-05",
+      "genre": "tycoon",
+      "local": "needs-model",
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstUpgradeSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0
+    }
+  ]
+}
