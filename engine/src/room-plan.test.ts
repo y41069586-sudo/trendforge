@@ -75,3 +75,42 @@ test("missing plans are flagged before composition and checked again afterwards"
   assert.deepEqual(result.changes[0].before, ["Reception"]);
   assert.deepEqual(audit(parseSpec(result.draft)).findings, []);
 });
+test("work areas keep the card approach clear and props supported for every rotation", () => {
+  for (const sign of [
+    "Apotheke",
+    "Workshop",
+    "Archive",
+    "Reception",
+    "Power",
+    "Ward",
+    "ICU",
+    "Office",
+    "Lounge",
+    "Rest",
+    "Dispatch",
+  ]) {
+    for (let seed = 0; seed < 8; seed++) {
+      const { world, changes } = planRooms(
+        input({ sign, pickup: "Card" }, seed),
+      );
+      validateWorld(world, []);
+      const positions = changes[0].positions;
+      const desk = positions.find((p) => p.id === "Desk");
+      if (sign !== "Dispatch") {
+        assert.ok(desk);
+        assert.equal(positions.find((p) => p.id === "Work")!.box.y, desk.box.h);
+        assert.equal(
+          positions.find((p) => p.id === "Delivery")!.box.y,
+          positions.find((p) => p.id === "Table")!.box.h,
+        );
+      }
+      for (const { box: b } of positions) {
+        assert.ok(
+          b.y >= 6 ||
+            Math.abs(b.x + 5) * 2 >= 5 + b.w - 1e-5 ||
+            Math.abs(b.z + 9) * 2 >= 3 + b.d - 1e-5,
+        );
+      }
+    }
+  }
+});

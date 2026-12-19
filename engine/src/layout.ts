@@ -70,6 +70,9 @@ export function arrange(
   ];
   if (r.hide) reserved.push(block(-11, 9, 6, 7));
   if (r.pickup) reserved.push(block(-10, -8, 5, 6));
+  // Leave the last stretch from the central aisle to the card clear.
+  if (r.pickup && plan?.items.some((item) => item.group === "Station"))
+    reserved.push(block(-5, -9, 5, 3, 6));
   if (r.prop) {
     for (const p of assets[r.prop].parts!) {
       const [x, y, z] = p.offset;

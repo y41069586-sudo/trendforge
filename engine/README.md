@@ -39,6 +39,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Lune runs custom checks and replays server interactions and client cue callbacks for simulated parties of 1, 2 and 4. Paid generation unverified. |
 | M4 • BM25 and benchmark | 3 of 60 prompts rebuilt twice. 4 of 180 criteria passed, 176 pending. No live token measurements. |
 | P8 / P10 • offline route | Opt-in composition of 3–10 connected rooms with shared access cards, locked doors and team objectives. Lune replay exercises the exported server module. No language model. |
+| P8 / P9 • work areas | Ten functional sets for previously bare rooms in plans up to ten rooms, without a dedicated prop or hiding spot. Paired seating or storage, supported objects and a reserved approach to the card. The standard part limit still applies. |
 | P8 / P11 • functional room planning | Generated v3 rooms with fewer than three distinct models get one deterministic furnishing pass on recognized purposes. See `room-plan-<round>.json` for model changes and positions. Unresolved rooms block local acceptance. Explicit empty space is preserved. |
 | P8–P9 • scene composition | 102 original procedural entries in the in-memory manifest alongside the JSON catalog. Cluster placement in three example games. Cells are still fixed at 32 studs. |
 | P10 • direction | English and German cutscene captions, shared time and majority skip. Hospital relay, arrival rain and journals await Studio review. |
@@ -105,9 +106,11 @@ Run `npm run engine -- "Archiv → Werkstatt → Apotheke → Funkraum" --route`
 
 This mode builds one mechanic from the supplied sequence. It rejects model, replay and trend combinations, avoids skill replay and never invokes an API. A four-room replay completed seven objectives at party sizes 1, 2 and 4, including handover after the first pickup. Live players and Studio remain pending.
 
+The four-room route was compared at eight fixed Blender viewpoints before and after the additional furnishing pass. Counts rose from 411 to 780 decorative parts. Work surfaces are visible, but the rooms still repeat the desk composition and workshop supplies partly obscure the side table. These are geometry previews at different render resolutions. Do not treat image hash changes as a quality score or proof of playability.
+
 ## Local acceptance • 2026-12-19
 
-All 68 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 69 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
