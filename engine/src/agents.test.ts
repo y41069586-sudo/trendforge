@@ -184,7 +184,7 @@ test(
     );
     assert.equal(
       report.gates.find((g) => g.gate === "custom")?.evidence?.customChecks,
-      4,
+      5, // Includes the new client cutscene cue registration.
     );
   },
 );
