@@ -1,3 +1,4 @@
+import { knowledge } from "./knowledge.ts";
 import { direction, specialty } from "./direction.ts";
 import { decision, audit, rubric } from "./quality.ts";
 import { manifest as available } from "./world.ts";
@@ -225,6 +226,7 @@ export async function generate(
         if (notes[editor.agent]) continue;
         await ask(editor.agent, {
           task: editor.task,
+          guidance: knowledge(req.prompt + " " + editor.task),
           prompt: req.prompt,
           twist: req.twist,
           vision: notes["creative-director"],
@@ -386,6 +388,7 @@ export async function generate(
       ? { kind: "trend", universeId: trend, mechanic: mechanic(trend) }
       : { kind: "prompt", prompt };
     save("request.json", req);
+    save("guidance.json", knowledge(prompt));
     let draft: unknown = await local("reference", () =>
       trend || model?.protocol || options.replayOnly
         ? undefined
@@ -400,6 +403,7 @@ export async function generate(
     if (!draft) {
       mode = model?.fixture ? "test-model" : "model";
       const design = await ask("designer", {
+        guidance: knowledge(prompt),
         task: "Design meta and design with a distinctive twist",
         prompt,
         source,
@@ -414,7 +418,11 @@ export async function generate(
         matches: searchLibrary(prompt),
         skills: searchSkills(skills, prompt)
           .slice(0, 3)
-          .map(({ description, limits }) => ({ description, limits })),
+          .map(({ description, limits, evidence }) => ({
+            description,
+            limits,
+            evidence,
+          })),
         schema: z.toJSONSchema(
           GameSpec.pick({
             systems: true,
@@ -492,6 +500,7 @@ export async function generate(
         profile ??= rubric(spec);
         save("rubric.json", profile);
         save("spec.json", spec);
+        save("revision-" + round + ".json", spec);
         const build = await local("build", () =>
           writeProject(spec!, join(dir, "project")),
         );
@@ -540,7 +549,14 @@ export async function generate(
           for (const line of g.findings.length ? g.findings : ["No result"])
             issues.push(finding(g.gate, line));
         if (!issues.length) {
-          if (!trend) remember(skills, id, prompt, spec, history);
+          if (!trend)
+            remember(skills, id, prompt, spec, history, {
+              systems: spec.systems.map((s) => s.id),
+              models: [...new Set(inspection.rooms.flatMap((r) => r.models))],
+              passed: gates.filter((g) => g.ok).map((g) => g.gate),
+              pending,
+              repaired: [...new Set(history.flat().map((i) => i.rule))],
+            });
           status = "local-pass";
           place = build.placeFile;
           break;

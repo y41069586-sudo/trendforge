@@ -34,7 +34,15 @@ export function rank(query: string, documents: string[]) {
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score);
 }
+type Evidence = {
+  systems: string[];
+  models: string[];
+  passed: string[];
+  pending: string[];
+  repaired: string[];
+};
 type RecordRow = {
+  evidence?: Evidence;
   id: string;
   prompt: string;
   description: string;
@@ -50,6 +58,7 @@ export function remember(
   prompt: string,
   spec: GameSpec,
   repairs: unknown[],
+  evidence?: Evidence,
 ) {
   if (!spec.custom.length || !spec.tests.length) return;
   const data = JSON.stringify(spec, null, 2),
@@ -66,6 +75,7 @@ export function remember(
     description: spec.custom.map((m) => m.purpose).join(" "),
     date: new Date().toISOString(),
     status: "local-only",
+    evidence,
     limits: "Unseen. Recheck on reuse. Human review before promotion.",
   };
   for (const mod of spec.custom)
@@ -92,12 +102,22 @@ export function searchSkills(dir: string, query: string) {
   }
   const matches = rank(
     query,
-    rows.map((r) => r.prompt + " " + r.description),
+    rows.map((r) =>
+      [
+        r.prompt,
+        r.description,
+        ...(r.evidence?.systems ?? []),
+        ...(r.evidence?.models ?? []),
+        ...(r.evidence?.repaired ?? []),
+      ].join(" "),
+    ),
   );
   return matches.map((m) => ({ ...rows[m.index], score: m.score }));
 }
 export function reuse(dir: string, query: string) {
-  const row = searchSkills(dir, query).find((r) => r.prompt === query);
+  const row = searchSkills(dir, query)
+    .filter((r) => r.prompt === query)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
   if (!row) return;
   const data = readFileSync(join(dir, row.id, "spec.json"), "utf8");
   if (hash(data) !== row.digest) throw Error("Changed skill content");

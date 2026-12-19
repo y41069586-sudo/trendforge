@@ -97,7 +97,8 @@ export function workspace(dir: string, skills: string) {
       case "search_skills":
         return searchSkills(skills, query.parse(input).query)
           .slice(0, 4)
-          .map(({ description, limits, status }) => ({
+          .map(({ description, limits, status, evidence }) => ({
+            evidence,
             description,
             limits,
             status,
