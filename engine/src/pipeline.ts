@@ -1,5 +1,7 @@
-import {manifest as available} from "./world.ts";
-import {clusters} from "./furnish.ts";
+import { direction, specialty } from "./direction.ts";
+import { decision, audit, rubric } from "./quality.ts";
+import { manifest as available } from "./world.ts";
+import { clusters } from "./furnish.ts";
 import {
   appendFileSync,
   mkdirSync,
@@ -116,6 +118,7 @@ export type Options = {
   model?: Model;
   signal?: AbortSignal;
   replayOnly?: boolean;
+  specialists?: boolean;
   base?: string;
   onCost?: (cost: {
     usd: number;
@@ -203,11 +206,38 @@ export async function generate(
       AbortSignal.timeout(remaining()),
       ...(options.signal ? [options.signal] : []),
     ]);
+  const experts = direction(req.prompt + " " + (req.twist ?? ""));
+  const notes: Record<string, z.infer<typeof specialty>> = {};
+  let profile: ReturnType<typeof rubric> | undefined;
+  let inspection: ReturnType<typeof audit> | undefined;
   async function ask(agent: string, data: unknown): Promise<unknown> {
     if (!model)
       throw Error(
         "New prompt requires owner-approved model access. No paid call made.",
       );
+    const specialist = experts.find((e) => e.agent === agent);
+    if (
+      model.protocol &&
+      (!model.fixture || options.specialists) &&
+      !specialist
+    ) {
+      for (const editor of experts.filter((e) => e.owner === agent)) {
+        if (notes[editor.agent]) continue;
+        await ask(editor.agent, {
+          task: editor.task,
+          prompt: req.prompt,
+          twist: req.twist,
+          vision: notes["creative-director"],
+          schema: z.toJSONSchema(specialty),
+        });
+      }
+      data = {
+        ...(data as object),
+        briefs: experts
+          .filter((e) => e.owner === agent)
+          .map((e) => notes[e.agent]),
+      };
+    }
     options.onStage?.(agent);
     const answer = await converse(
       agent,
@@ -329,6 +359,11 @@ export async function generate(
       signal,
     );
     if (model.protocol) {
+      if (specialist) {
+        notes[agent] = specialty.parse(answer);
+        save("briefs.json", notes);
+        return notes[agent];
+      }
       const shape = roles[agent as Role].shape;
       const fields = z.record(z.string(), z.unknown()).parse(answer);
       if (Object.keys(fields).some((k) => !Object.hasOwn(shape, k)))
@@ -394,10 +429,13 @@ export async function generate(
         GameSpec.shape.systems.safeParse(
           (architecture as { systems: unknown }).systems,
         ).data ?? [];
-      const manifest=available.filter(a=>a.verified).map(({key,type,mount})=>({key,type,mount}))
+      const manifest = available
+        .filter((a) => a.verified)
+        .map(({ key, type, mount }) => ({ key, type, mount }));
       const level = await ask("level-builder", {
         task: "Describe the purpose of each room and choose functional dressing.groups or individual mounted items. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
-        manifest, clusters,
+        manifest,
+        clusters,
         architecture,
         design,
         schema: z.toJSONSchema(roles["level-builder"]),
@@ -419,6 +457,11 @@ export async function generate(
         ? await ask("asset-curator", {
             task: "Select all referenced and only verified asset keys.",
             manifest,
+            references: manifest
+              .filter((a) =>
+                JSON.stringify([glue, level]).includes('"' + a.key + '"'),
+              )
+              .map((a) => a.key),
             level,
             schema: z.toJSONSchema(roles["asset-curator"]),
           })
@@ -446,6 +489,8 @@ export async function generate(
             normalize(spec.design.coreLoop) === normalize(mechanic(trend)))
         )
           throw Error("Original design required");
+        profile ??= rubric(spec);
+        save("rubric.json", profile);
         save("spec.json", spec);
         const build = await local("build", () =>
           writeProject(spec!, join(dir, "project")),
@@ -465,6 +510,10 @@ export async function generate(
           }),
         );
         gates.push(simulation.gate);
+        inspection = await local("quality-director", () => audit(spec!));
+        save("layout-" + round + ".json", inspection);
+        for (const issue of inspection.findings)
+          issues.push(finding("world", issue));
         pending = [
           ...simulation.pending,
           "Roblox server",
@@ -574,6 +623,15 @@ export async function generate(
     status,
     mode,
     place,
+    quality: profile
+      ? decision(
+          id,
+          profile,
+          status === "local-pass",
+          [...pending, ...issues.map((i) => i.text)],
+          { build: id },
+        )
+      : undefined,
     studio: "ungesehen",
     server: "pending",
     publishable: false,

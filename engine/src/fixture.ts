@@ -50,6 +50,22 @@ export function fixture(spec: GameSpec): Model {
       const { agent } = JSON.parse(messages[0].content as string) as {
         agent: Role;
       };
+      if (!Object.hasOwn(tasks, agent)) {
+        const brief = {
+          intent: meta.pitch.slice(0, 200),
+          decisions: [design.coreLoop.slice(0, 160)],
+          acceptance: "Replay recorded acceptance criteria for " + agent,
+        };
+        const answer = JSON.stringify(brief);
+        return {
+          text: answer,
+          content: [{ type: "text", text: answer }],
+          stop: "end_turn",
+          input: 40,
+          output: 20,
+          usd: 0,
+        };
+      }
       const final = messages.length > 1;
       const results = messages.at(-1)?.content;
       if (

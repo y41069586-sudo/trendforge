@@ -30,7 +30,7 @@ const { dir, report } = await generate(
     maxTokens: Number(v["max-tokens"] ?? 200000),
     repairs: Number(v.repairs ?? 2),
   },
-  { model: v.paid ? anthropic() : reference ? fixture(reference) : undefined },
+  { specialists:true, model: v.paid ? anthropic() : reference ? fixture(reference) : undefined },
 );
 console.log(
   report.mode,

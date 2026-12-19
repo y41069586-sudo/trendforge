@@ -127,7 +127,7 @@
             {
               "id": "Nightstand",
               "model": "Bedside",
-              "x": 5,
+              "x": 5.9,
               "z": -10
             },
             {
@@ -147,7 +147,7 @@
             {
               "id": "Seat",
               "model": "VisitorChair",
-              "x": 5,
+              "x": 4.5,
               "z": -6,
               "turn": 3
             },

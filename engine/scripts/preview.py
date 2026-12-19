@@ -11,12 +11,25 @@ if not bpy.app.background or bpy.data.filepath:
     raise RuntimeError("Run in a fresh background session")
 folder = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
 config = json.loads((folder / "src/shared/Config.json").read_text())
-points = config["systems"]["camera/sequence"]["points"]
+points = config["systems"].get("camera/sequence", {}).get("points", [])
+rooms = config["world"]["rooms"]
+if "--rooms" in sys.argv:
+    requested = sys.argv[sys.argv.index("--rooms")+1:]
+    points = []
+    for r in rooms:
+        if requested and r["id"] not in requested:
+            continue
+        x, y, z = 32*r["x"], 16*r.get("floor",0), 32*r["z"]
+        for side in (1, -1):
+            points.append(dict(position=[x, y+5, z+side*2], lookAt=[x+side*9, y+3, z-side*8],
+                               label=r["id"]+("-west" if side<0 else "-east")))
+    if not points:
+        raise ValueError("No matching rooms")
 tree = ET.parse(folder / "game.rbxlx")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
-scene.cycles.samples = 20
+scene.cycles.samples = 8 if "--rooms" in sys.argv else 20
 scene.cycles.use_denoising = False
 scene.render.resolution_x, scene.render.resolution_y = 960, 540
 scene.render.resolution_percentage = 100
@@ -61,6 +74,9 @@ def lamp(location, color, watts, radius):
 world = next(item for item in tree.findall('.//Item[@class="Folder"]')
              if item.findtext('./Properties/string[@name="Name"]') == "Map")
 levels = {room["id"]: room["light"] for room in config["world"]["rooms"]}
+bpy.ops.mesh.primitive_cube_add(size=1)
+cube = bpy.context.object.data.copy()
+bpy.data.objects.remove(bpy.context.object, do_unlink=True)
 for room in world.findall('./Item[@class="Model"]'):
     level = levels[room.findtext('./Properties/string[@name="Name"]')]
     for part in room.findall('./Item[@class="Part"]/Properties'):
@@ -69,9 +85,9 @@ for room in world.findall('./Item[@class="Model"]'):
         name = part.findtext('string[@name="Name"]')
         x, y, z = vector(part.find('Vector3[@name="size"]'))
         pose = position(*vector(part.find('CoordinateFrame[@name="CFrame"]')))
-        bpy.ops.mesh.primitive_cube_add(size=1, location=pose)
-        obj = bpy.context.object
-        obj.name = name
+        obj = bpy.data.objects.new(name, cube.copy())
+        scene.collection.objects.link(obj)
+        obj.location = pose
         obj.dimensions = (x, z, y)
         obj.data.materials.append(material(int(part.findtext('Color3uint8')), int(part.findtext('token[@name="Material"]'))))
         if name == "Lamp":
@@ -85,5 +101,8 @@ for index, point in enumerate(points):
     cam.location = position(*point["position"])
     aim = position(*point["lookAt"]) - cam.location
     cam.rotation_euler = aim.to_track_quat("-Z", "Y").to_euler()
-    scene.render.filepath = str(folder / "preview" / f"camera-{index:02}.png")
+    label = point.get("label", f"camera-{index:02}") if "--rooms" in sys.argv else f"camera-{index:02}"
+    if not label.replace("-", "").replace("_", "").isalnum():
+        raise ValueError("Invalid camera name")
+    scene.render.filepath = str(folder / "preview" / (label+".png"))
     bpy.ops.render.render(write_still=True)

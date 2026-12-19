@@ -70,7 +70,13 @@ export function arrange(
   ];
   if (r.hide) reserved.push(block(-11, 9, 6, 7));
   if (r.pickup) reserved.push(block(-10, -8, 5, 6));
-  if (r.prop) reserved.push(block(10, -7, 8, 10, 10));
+  if (r.prop) {
+    for (const p of assets[r.prop].parts!) {
+      const [x, y, z] = p.offset;
+      const [w, h, d] = p.size;
+      reserved.push(block(10 + x, -7 + z, w, d, h, y - h / 2));
+    }
+  }
   const depth =
     r.kind === "hall" && !r.hide && !r.prop && !r.pickup ? 7.4 : 14.85;
   return items.map((item, index) => {
