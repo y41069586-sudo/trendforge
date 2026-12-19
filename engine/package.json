@@ -10,6 +10,7 @@
     "server-check": "node src/cloud.ts",
     "benchmark": "node src/benchmark.ts",
     "engine": "node src/generate.ts",
+    "plan": "node src/plan.ts",
     "build-game": "node src/cli.ts build",
     "check": "tsc --noEmit -p .",
     "test": "node --test \"src/**/*.test.ts\"",
