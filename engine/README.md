@@ -38,12 +38,13 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | M3 • system lookup | Exact IDs expose side-specific method declarations and signals from conventional library source. Tested locally, live model usage pending. |
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Lune runs custom checks and replays server interactions and client cue callbacks for simulated parties of 1, 2 and 4. Paid generation unverified. |
 | M4 • BM25 and benchmark | 3 of 60 prompts rebuilt twice. 4 of 180 criteria passed, 176 pending. No live token measurements. |
+| P8 • open landscapes | Seeded road networks, branching and loop budgets, elevated junctions, flat expansion sites, terraced coastal or floating scenery. Lune inspects deck alignment in Rojo exports. |
 | P11–12 • mechanic implementation | Architect call contracts, bounded local ownership synthesis, model source generation, server integration checks and exact contract reuse. Verified offline only. |
 | P11 • mechanic planning | 32 bilingual rules, role-specific hints, dependency resolution, suggested playtests and an abstract resource search. Matched systems are unverified until individually tested. |
 | P8 / P10 • offline route | Opt-in composition of 3–10 connected rooms with shared access cards, locked doors and team objectives. Lune replay exercises the exported server module. No language model. |
 | P8 / P9 • work areas | Ten functional sets for previously bare rooms in plans up to ten rooms, without a dedicated prop or hiding spot. Paired seating or storage, supported objects and a reserved approach to the card. The standard part limit still applies. |
 | P8 / P11 • functional room planning | Generated v3 rooms with fewer than three distinct models get one deterministic furnishing pass on recognized purposes. See `room-plan-<round>.json` for model changes and positions. Unresolved rooms block local acceptance. Explicit empty space is preserved. |
-| P8–P9 • scene composition | 102 original procedural entries in the in-memory manifest alongside the JSON catalog. Cluster placement in three example games. Cells are still fixed at 32 studs. |
+| P8–P9 • scene composition | 102 original procedural entries in the in-memory manifest alongside the JSON catalog. Cluster placement in three example games. Indoor cells span 32 studs. Outdoor spacing is configurable. |
 | P10 • direction | English and German cutscene captions, shared time and majority skip. Hospital relay, arrival rain and journals await Studio review. |
 | P11 • quality | Up to eleven specialist briefs feed five production roles. Simulation and review run locally. The score stays empty until external evidence is available. |
 | P12–P13 • learning | BM25 design notes, repair history, weekly snapshots and rotating briefs. Twelve extra prompts with 24 pending checks. No training or paid schedule. |
@@ -130,7 +131,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance • 2026-12-19
 
-All 80 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 83 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
@@ -152,6 +153,21 @@ Each build saves its rubric before export, layout snapshots, revisions, heuristi
 
 Use `npm run benchmark -- --holdout` for twelve separate tasks in an isolated directory. Offline they remain unmeasured. Weekly summaries compare matching catalogs and modes only. The training split helper accepts reviewed first-party metadata only and excludes source and prompts. No customer data is sent to training.
 
+## Outdoor networks
+
+Run these in engine with RISEBRICK_TYPES set to the Roblox definitions and Rojo, Selene, Lune and luau-lsp on PATH.
+
+```bash
+npm run landscape -- --seed 44 --loops 3
+npm run landscape -- --seed 783 --style sky --columns 4 --rows 2 --plots 4 --loops 1 --relief 4
+```
+
+Each prints the output folder containing spec.json, report.json and project/game.rbxlx. Use the actual project path in `blender -b --factory-startup -t 2 --python-exit-code 1 --python scripts/preview.py -- PROJECT_PATH` for an overview or append `--rooms Node0_0` for sightlines along the outgoing roads. Blender previews are diagnostic only. This command builds geometry and runs export gates. It does not author missions, vehicles or a business simulation.
+
+The seeded planner connects 2–6 columns and rows via a spanning tree, then adds independent cycles and perimeter plots. The same geometry also accepts custom GameSpec v3 graphs. Set world.outdoor with style coast or sky, spacing 112–200 and width 10–24. Use adjacent bare yard cells with floor elevations in 16-stud units. Road nodes span 48 studs. An optional pad of 64–96 reserves a terminal plot with 10-stud margins. Keep link grades at or below 25%. Locks, lifts and indoor furnishings are excluded in this mode. The scenery uses verified Pine, Boulder and LampPost geometry. The part budget is 3,500 per outdoor map.
+
+Smoke tests cover 24 seeds and intentionally shift a ramp, obstruct a lane and remove a deck before Rojo export. Lune checks connectivity geometry at each declared link. No Roblox physics or mobile performance measurements yet. Roads are straight between orthogonal junctions. Water is decorative and non-colliding. Scenic outcrops are outside the route network. Plots remain empty until game-specific construction is attached.
+
 ## Modular levels
 
 Room dressing supports purpose, mood, history, condition, use, groups, items and emptyReason. Each item uses room-local x/z, scale and quarter-turns. Surface items reference an earlier support by id with relative offsets. Wall height is the bottom edge. Leave the central six-stud cross open. A vertical lift link requires aligned cells on distinct floors and world/triggers. The basement relay is optional. Visit Utilities after the ICU door and try both fuse choices. Check late joins, revived characters, skip votes, subtitles, cue timing and the ride to floor nine in Studio.
@@ -159,7 +175,7 @@ Room dressing supports purpose, mood, history, condition, use, groups, items and
 Add `--rooms Recovery Theatre` after the Blender project directory for room views, or pass `--rooms` alone for all rooms. Run `node scripts/frames.ts CURRENT_PREVIEW_DIR PREVIOUS_PREVIEW_DIR` to save a contrast and image-change report. The comparison is diagnostic. Blender lighting, placeholder surfaces and camera framing cannot verify actual gameplay.
 
 
-After building examples/hospital.json, run `blender -b --factory-startup -t 2 --python-exit-code 1 --python scripts/preview.py -- out/the-ninth-pulse` from engine/ with Blender 4.3.2. Copy preview/*.png elsewhere before rebuilding. This checks camera composition using axis-aligned blocks, approximate lighting and a fixed lens. It omits runtime objects, motion and UI. These images never count as Studio evidence.
+After building examples/hospital.json, run `blender -b --factory-startup -t 2 --python-exit-code 1 --python scripts/preview.py -- out/the-ninth-pulse` from engine/ with Blender 4.3.2. Copy preview/*.png elsewhere before rebuilding. This checks camera composition using exported block positions and rotations, approximate lighting and a fixed lens. It omits runtime objects, motion and UI. These images never count as Studio evidence.
 
 `npm run build-game -- examples/hospital.json` produces **The Ninth Pulse**. Specs v1 and v2 migrate to v3 in memory. Each tile spans 32 studs. Connect neighboring cells explicitly. An optional room `sign` (1–28 characters) names the destination on adjacent doorway lintels. Export checks verify text and orientation. Check visibility and readability in Studio. Lock keys must be reachable before opening their door. A supplied patrol starts away from spawn. Lune checks room floors, markers, spawn and the clearance of each dock in the exported place. These checks cover straight connections in axis-aligned modules. Actual NPC routing needs Studio.
 

@@ -173,6 +173,8 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • P8 offene Welten** – npm run landscape erzeugt reproduzierbare Straßennetze mit Höhen, Rampen, Rundwegen und freien Grundstücken. Küste und schwebende Variante lokal exportiert, in Blender geprüft. 24 Seeds sowie absichtlich versetzte, blockierte und entfernte Fahrbahn getestet. Rastergebundene Geometrie, dekoratives Wasser, keine Gebäude oder Spielökonomie aus diesem Befehl. Roblox-Physik und Studio offen.
+
 - **Phase 5 • P11/P12 Programmierung fehlender Mechaniken** – Architektur definiert vorab Aufrufe und Erwartungen. Lokale Suche über exakte Verträge, begrenzte Luau-Synthese für Besitzregeln, sonst eigene Modellrolle innerhalb des Baubudgets. Lune prüft isolierte Regeln und Aufruf durch Servercode. Offline-Modell mit absichtlichem Fehler, einer Reparatur und Wiederverwendung zwischen Fischfang und Lieferung getestet. Keine Live-Generierung, keine echte Gleichzeitigkeit, keine Studio-Abnahme.
 
 - **Phase 5 • P11 Mechanikplanung** – 32 kombinierbare DE/EN-Regeln vor der Generierung. Rollen erhalten Hinweise zu Mechaniken, offenen Codeaufgaben, Spielflächen und Tests. npm run plan -- --catalog prüft ausschließlich Vorschläge. Nach Abstimmung auf den Entwicklungskatalog 41/60 erwartete Bausteine direkt vorgeschlagen, separat 6/12. Unterwasser-Restaurant als abstrakter Ressourcenpfad geprüft, kein gebautes Spiel. Keine API-Kosten, keine Studio-Abnahme.

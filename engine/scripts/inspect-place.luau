@@ -75,7 +75,8 @@ local configPath = string.gsub(path, "game%.rbxlx$", "src/shared/Config.json")
 local w = serde.decode("json", fs.readFile(configPath)).world
 if w then
 	local map = game.Workspace:FindFirstChild("Map")
-	local centers, signs = {}, {}
+	local centers, signs, pads = {}, {}, {}
+	local spacing = if w.outdoor then w.outdoor.spacing else 32
 	local function problem(message: string)
 		if not table.find(findings, message) then
 			table.insert(findings, message)
@@ -88,15 +89,16 @@ if w then
 			continue
 		end
 		local floor = m.Floor
+		pads[r.id] = if w.outdoor then (r.pad or 48) else 32
 		local c = floor.CFrame.Position
 		if
 			not floor.Anchored
 			or not floor.CanCollide
-			or c.X ~= r.x * 32
-			or c.Z ~= r.z * 32
+			or c.X ~= r.x * spacing
+			or c.Z ~= r.z * spacing
 			or c.Y ~= 16 * (r.floor or 0) - 0.5
-			or floor.Size.X ~= 32
-			or floor.Size.Z ~= 32
+			or floor.Size.X ~= pads[r.id]
+			or floor.Size.Z ~= pads[r.id]
 			or floor.Size.Y ~= 1
 		then
 			problem("Floor mismatch " .. r.id)
@@ -207,6 +209,64 @@ if w then
 			for _, id in { l.from, l.to } do
 				expectClass({ "Workspace", "Map", id, "LiftCall" }, "Part")
 				clear(id, centers[id].X, centers[id].Z, nil)
+			end
+			continue
+		end
+		if w.outdoor then
+			local road = map[l.from]:FindFirstChild("Road_" .. l.to)
+			local flat = roblox.Vector3.new(d.X, 0, d.Z)
+			if
+				not road
+				or not road:IsA("Part")
+				or not road.Anchored
+				or not road.CanCollide
+				or flat.Magnitude ~= spacing
+			then
+				problem("Missing or invalid road " .. l.from .. " to " .. l.to)
+				continue
+			end
+			local axis = flat.Unit
+			local start = a + roblox.Vector3.new(0, 0.5, 0) + axis * (pads[l.from] / 2)
+			local finish = b + roblox.Vector3.new(0, 0.5, 0) - axis * (pads[l.to] / 2)
+			local cf = road.CFrame
+			local top = cf.Position + cf.UpVector * (road.Size.Y / 2)
+			local half = cf.RightVector * (road.Size.X / 2)
+			if
+				(top - half - start).Magnitude > 0.005
+				or (top + half - finish).Magnitude > 0.005
+				or cf.UpVector.Y < 0.9701
+				or road.Size.Z ~= w.outdoor.width
+				or road.Size.Y ~= 1
+			then
+				problem("Road seam or slope mismatch " .. l.from .. " to " .. l.to)
+			end
+			for _, id in { l.from, l.to } do
+				for _, p in map[id]:GetChildren() do
+					if not p:IsA("BasePart") or not p.CanCollide or p.Name:match("^Road_") then
+						continue
+					end
+					local rel = p.CFrame.Position - a
+					local extent = if d.X ~= 0 then p.Size.X else p.Size.Z
+					local width = if d.X ~= 0 then p.Size.Z else p.Size.X
+					local side = if d.X ~= 0 then rel.Z else rel.X
+					local t = rel:Dot(axis)
+					local function deck(offset)
+						local along =
+							math.clamp((offset - pads[l.from] / 2) / (spacing - (pads[l.from] + pads[l.to]) / 2), 0, 1)
+						return a.Y + along * d.Y
+					end
+					local nearY, farY = deck(t - extent / 2), deck(t + extent / 2)
+					local above = p.CFrame.Position.Y - math.min(nearY, farY)
+					if
+						above + p.Size.Y / 2 > 0.501
+						and p.CFrame.Position.Y - p.Size.Y / 2 < math.max(nearY, farY) + 8.5
+						and math.abs(side) < (width + w.outdoor.width) / 2
+						and t + extent / 2 > 0
+						and t - extent / 2 < spacing
+					then
+						problem("Blocked road " .. id .. "/" .. p.Name)
+					end
+				end
 			end
 			continue
 		end

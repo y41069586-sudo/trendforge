@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 if not bpy.app.background or bpy.data.filepath:
     raise RuntimeError("Run in a fresh background session")
@@ -13,13 +13,25 @@ folder = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
 config = json.loads((folder / "src/shared/Config.json").read_text())
 points = config["systems"].get("camera/sequence", {}).get("points", [])
 rooms = config["world"]["rooms"]
+outdoor = config["world"].get("outdoor")
+spacing = outdoor["spacing"] if outdoor else 32
 if "--rooms" in sys.argv:
     requested = sys.argv[sys.argv.index("--rooms")+1:]
     points = []
     for r in rooms:
         if requested and r["id"] not in requested:
             continue
-        x, y, z = 32*r["x"], 16*r.get("floor",0), 32*r["z"]
+        x, y, z = spacing*r["x"], 16*r.get("floor",0), spacing*r["z"]
+        if outdoor:
+            for link in config["world"]["links"]:
+                if r["id"] not in (link["from"], link["to"]):
+                    continue
+                other = link["to"] if link["from"] == r["id"] else link["from"]
+                dest = next(t for t in rooms if t["id"] == other)
+                points.append(dict(position=[x, y+7, z], lookAt=[
+                    spacing*dest["x"], 16*dest.get("floor",0)+3, spacing*dest["z"]],
+                    label=r["id"]+"-"+other))
+            continue
         for side in (1, -1):
             points.append(dict(position=[x, y+5, z+side*2], lookAt=[x+side*9, y+3, z-side*8],
                                label=r["id"]+("-west" if side<0 else "-east")))
@@ -36,6 +48,24 @@ scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 scene.view_settings.exposure = 0.6
 materials = {}
+overview = outdoor and "--rooms" not in sys.argv
+if outdoor:
+    scene.world = bpy.data.worlds.new("Sky")
+    scene.world.color = (.55, .74, .94)
+    bpy.ops.object.light_add(type="SUN", rotation=(.5, -.45, -.25))
+    bpy.context.object.data.energy = 3.2
+    bpy.context.object.data.angle = .12
+    scene.render.resolution_x, scene.render.resolution_y = 1200, 900
+    scene.cycles.samples = 5
+    scene.view_settings.exposure = .1
+if overview:
+    xs = [spacing*r["x"] for r in rooms]
+    zs = [spacing*r["z"] for r in rooms]
+    cx, cz = (min(xs)+max(xs))/2, (min(zs)+max(zs))/2
+    cy = sum(r.get("floor", 0)*16 for r in rooms)/len(rooms)
+    extent = max(max(xs)-min(xs), max(zs)-min(zs))+110
+    points = [dict(position=[cx+extent*.54,cy+extent,cz+extent*.8],lookAt=[cx,cy,cz])]
+basis = Matrix(((1,0,0),(0,0,-1),(0,1,0)))
 
 
 def position(x, y, z):
@@ -70,7 +100,7 @@ def lamp(location, color, watts, radius):
     light.energy, light.color, light.shadow_soft_size = watts, color, radius
 
 
-# Import only axis-aligned map geometry. No script or external asset loading.
+# Import exported map geometry and its rotation. No script or external asset loading.
 world = next(item for item in tree.findall('.//Item[@class="Folder"]')
              if item.findtext('./Properties/string[@name="Name"]') == "Map")
 levels = {room["id"]: room["light"] for room in config["world"]["rooms"]}
@@ -88,7 +118,10 @@ for room in world.findall('./Item[@class="Model"]'):
         obj = bpy.data.objects.new(name, cube.copy())
         scene.collection.objects.link(obj)
         obj.location = pose
-        obj.dimensions = (x, z, y)
+        obj.scale = (x, z, y)
+        frame = part.find('CoordinateFrame[@name="CFrame"]')
+        rot = Matrix([[float(frame.findtext(f"R{i}{j}")) for j in range(3)] for i in range(3)])
+        obj.rotation_euler = (basis @ rot @ basis.transposed()).to_euler()
         obj.data.materials.append(material(int(part.findtext('Color3uint8')), int(part.findtext('token[@name="Material"]'))))
         if name == "Lamp":
             lamp(pose + Vector((0, 0, -1.5)), (1, .77, .49), 1800 * level, 1)
@@ -97,6 +130,10 @@ for room in world.findall('./Item[@class="Model"]'):
 bpy.ops.object.camera_add()
 cam = scene.camera = bpy.context.object
 cam.data.lens = 24
+if overview:
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = extent*1.52
+    cam.data.clip_end = extent*4
 for index, point in enumerate(points):
     cam.location = position(*point["position"])
     aim = position(*point["lookAt"]) - cam.location
