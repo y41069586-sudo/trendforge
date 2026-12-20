@@ -1,4 +1,4 @@
-import { activities, activityAssets } from "./activities.ts";
+import { activities, activityAssets, destinations } from "./activities.ts";
 import { districtAssets } from "./district.ts";
 import {
   exterior,
@@ -332,6 +332,15 @@ export function workspaceFor(w: World, keys: string[]) {
     }
     if (w.outdoor) {
       exterior(w, r, catalog, box);
+      if (r.activity) {
+        // Front is local -Z after the whole facade is rotated toward the road.
+        (model.House_Header as Node).Sign = wayfinding(
+          destinations[r.activity],
+          0,
+          1,
+          false,
+        );
+      }
       const size = (r.pad ?? 48) - 1;
       box("Zone", [0, 5, 0], [size, 10, size], grey, "Concrete", true);
       for (const name of ["Audio", "Camera", "Waypoint", "Lamp"])

@@ -203,6 +203,8 @@ test("bilingual activity briefs choose the same spaces and support every pad siz
       const plot = map[r.id];
       assert.ok(plot.House_Station && plot.House_Fixture1.Glow);
       const parts = Object.keys(plot).filter((k) => k.startsWith("House_Use_"));
+      assert.ok(plot.House_Header.Sign.Destination.$properties.Text);
+      assert.ok(parts.some((k) => k.startsWith("House_Use_20_")));
       for (const k of parts) {
         const p = plot[k].$properties;
         assert.ok(p.CFrame[1] - p.Size[1] / 2 >= 16 * (r.floor ?? 0) - 1e-5);

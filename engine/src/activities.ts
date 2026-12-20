@@ -50,13 +50,50 @@ const walls = {
   research: ["RecordsRack", "NoticeBoard", "Clock"],
   rest: ["WallLight", "Clock", "NoticeBoard"],
 };
+const clusters = {
+  care: ["IVStand", "Trolley", "VisitorChair", "Planter", "MedCart", "Stool"],
+  repair: ["Stool", "CableDrum", "Trolley", "ToolTower", "Crate", "Workbench"],
+  research: [
+    "VisitorChair",
+    "VisitorChair",
+    "Planter",
+    "WritingDesk",
+    "Stool",
+    "Ficus",
+  ],
+  travel: [
+    "Luggage",
+    "Trolley",
+    "Planter",
+    "WaitingBench",
+    "Luggage",
+    "CheckIn",
+  ],
+  rest: [
+    "Sofa",
+    "CoffeeTable",
+    "Planter",
+    "VisitorChair",
+    "VisitorChair",
+    "CoffeeTable",
+  ],
+};
+export const destinations: Record<Activity, string> = {
+  care: "Clinic",
+  repair: "Workshop",
+  research: "Research",
+  travel: "Terminal",
+  rest: "Lounge",
+};
 const tops: Record<string, string> = {
   WritingDesk: "Computer",
   CoffeeTable: "Mug",
 };
 export function activityAssets(a: Activity) {
   return [
-    ...programs[a].flatMap((k) => (tops[k] ? [k, tops[k]] : [k])),
+    ...[...programs[a], ...clusters[a]].flatMap((k) =>
+      tops[k] ? [k, tops[k]] : [k],
+    ),
     ...walls[a],
   ];
 }
@@ -118,6 +155,19 @@ export function interior(
   ) => unknown,
 ) {
   const occupied: number[][] = [];
+  const available = (x: number, z: number, w: number, d: number) => {
+    if (
+      Math.abs(x) - w / 2 < 4 ||
+      Math.abs(x) + w / 2 > wide - 1 ||
+      z - d / 2 < 2 ||
+      z + d / 2 > depth - 1
+    )
+      return false;
+    return !occupied.some(
+      ([a, b, c, e]) =>
+        Math.abs(x - a) < (w + c) / 2 + 1 && Math.abs(z - b) < (d + e) / 2 + 1,
+    );
+  };
   const place = (name: string, index: number, x: number, z: number, y = 0) => {
     const parts = assets[name].parts!;
     const bounds = [0, 1, 2].map((i) => {
@@ -127,18 +177,7 @@ export function interior(
     });
     const [w, h, d] = bounds.map((b) => b.span);
     if (!y) {
-      if (
-        Math.abs(x) - w / 2 < 4 ||
-        Math.abs(x) + w / 2 > wide - 1 ||
-        z - d / 2 < 2 ||
-        z + d / 2 > depth - 1 ||
-        occupied.some(
-          ([a, b, c, e]) =>
-            Math.abs(x - a) < (w + c) / 2 + 1 &&
-            Math.abs(z - b) < (d + e) / 2 + 1,
-        )
-      )
-        throw Error("Unsafe furnishing " + name);
+      if (!available(x, z, w, d)) throw Error("Unsafe furnishing " + name);
       occupied.push([x, z, w, d]);
     }
     // Front-row seats face the room, rear screens and wall details face the door.
@@ -169,6 +208,10 @@ export function interior(
     [wide - 5, 6],
   ];
   if (depth >= 30) cells.push([wide - 5, depth / 2], [wide - 5, depth / 2]);
+  // Reserve the partitions as well as a walking gap around their ends.
+  if (wide >= 28)
+    for (const side of [-1, 1])
+      occupied.push([side * (wide - 6), depth * 0.34, 11, 0.5]);
   const items = [...programs[activity], "StandingLamp", "Ficus"];
   cells.forEach(([offset, z], i) => {
     const x = (i % 2 ? 1 : -1) * offset * mirror;
@@ -176,4 +219,41 @@ export function interior(
       top = place(name, i, x, z);
     if (tops[name]) place(tops[name], i, x, z, top);
   });
+
+  // Prefer close pairs at the same work area. Skip a secondary prop if no
+  // legal footprint exists, without moving the required workstations.
+  const preferred = [
+    [0, -4],
+    [2, -4],
+    [1, -4],
+    [3, 5],
+    [0, -9],
+    [1, -9],
+  ];
+  const targets = depth < 30 ? 6 : depth < 36 ? 10 : 12;
+  for (let i = 0; i < targets; i++) {
+    const slot = i % 6;
+    const name = clusters[activity][slot];
+    const [anchor, shift] = preferred[slot];
+    const [ax, az] = occupied[(wide >= 28 ? 2 : 0) + anchor];
+    const [w, , d] = assets[name].size;
+    const side = Math.sign(ax) * (i >= 6 ? -1 : 1);
+    let best: number[] | undefined;
+    let score = Infinity;
+    for (let offset = 6; offset < wide - 1; offset += 1) {
+      for (let z = 4; z < depth - 1; z += 1) {
+        const x = offset * side;
+        if (!available(x, z, w, d)) continue;
+        const distance = (offset - Math.abs(ax)) ** 2 + (z - az - shift) ** 2;
+        if (distance < score) {
+          score = distance;
+          best = [x, z];
+        }
+      }
+    }
+    if (!best) continue;
+    const [x, z] = best;
+    const top = place(name, 20 + i, x, z);
+    if (tops[name]) place(tops[name], 20 + i, x, z, top);
+  }
 }
