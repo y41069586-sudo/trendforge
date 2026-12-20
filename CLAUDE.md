@@ -173,6 +173,8 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • P8–P10 Nutzungsplanung und Stationsziel** – `npm run landscape -- --natural --seed 44 --loops 3 --brief "Klinik, Werkstatt, Bibliothek, Flughafen und Café"` erzeugt fünf Nutzungsbereiche mit Gruppen, Fassadenschildern und einem gemeinsamen Aktivierungsziel. Der lokale Parser erkennt deutsche und englische Schlüsselwörter. Die fünf Bereiche teilen dieselbe Mechanik. Lune prüft den exportierten Servercode mit simulierten Spielern, Distanz, Lebenspunkten, Wiederholung und Abschluss. Der Beispielbau enthält 2.616 Parts. Blender zeigt Geometrie, in Studio ungesehen. Keine KI-Kosten.
+
 - **Phase 5 • P8/P9 Küstenviertel** – Optional erzeugt `npm run landscape -- --natural --seed 44 --loops 3 --buildings 6` unregelmäßige Küsten, zwölf ebene Kurven, fünf gerade Rampen und sechs Gebäude. Studio, Pavillon und Werkstatt passen sich an Grundstück und Zufahrt an. Lune prüft Fahrbahnsegmente und Eingänge am Export. In Blender angesehen, in Roblox Studio ungesehen. Kreuzungen bleiben auf einem Raster. Fahrphysik und Spielablauf sind offen.
 
 - **Phase 5 • P8 offene Welten** – npm run landscape erzeugt reproduzierbare Straßennetze mit Höhen, Rampen, Rundwegen und freien Grundstücken. Küste und schwebende Variante lokal exportiert, in Blender geprüft. 24 Seeds sowie absichtlich versetzte, blockierte und entfernte Fahrbahn getestet. Rastergebundene Geometrie, dekoratives Wasser, keine Gebäude oder Spielökonomie aus diesem Befehl. Roblox-Physik und Studio offen.

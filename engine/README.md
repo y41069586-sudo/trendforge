@@ -38,6 +38,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | M3 • system lookup | Exact IDs expose side-specific method declarations and signals from conventional library source. Tested locally, live model usage pending. |
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Lune runs custom checks and replays server interactions and client cue callbacks for simulated parties of 1, 2 and 4. Paid generation unverified. |
 | M4 • BM25 and benchmark | 3 of 60 prompts rebuilt twice. 4 of 180 criteria passed, 176 pending. No live token measurements. |
+| P8–P10 • activity interiors | Five activity profiles, fitted furniture groups, wall details and signs. Optional shared objective with export checks and a simulated server interaction test. Studio pending. |
 | P8/P9 • outdoor districts | Optional curved roads, coastal outcrops and three configurable building types. Lune checks segments and entrances. Blender preview only, Roblox Studio pending. |
 | P8 • open landscapes | Seeded road networks, branching and loop budgets, elevated junctions, flat expansion sites, terraced coastal or floating scenery. Lune inspects deck alignment in Rojo exports. |
 | P11–12 • mechanic implementation | Architect call contracts, bounded local ownership synthesis, model source generation, server integration checks and exact contract reuse. Verified offline only. |
@@ -130,9 +131,9 @@ This mode builds one mechanic from the supplied sequence. It rejects model, repl
 
 The four-room route was compared at eight fixed Blender viewpoints before and after the additional furnishing pass. Counts rose from 411 to 780 decorative parts. Work surfaces are visible, but the rooms still repeat the desk composition and workshop supplies partly obscure the side table. These are geometry previews at different render resolutions. Do not treat image hash changes as a quality score or proof of playability.
 
-## Local acceptance • 2026-12-19
+## Local acceptance
 
-All 85 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 87 Node tests and 73 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
@@ -172,7 +173,22 @@ Smoke tests cover 24 seeds and intentionally shift a ramp, obstruct a lane and r
 
 Use `--natural` for 192-stud spacing, irregular outcrops and ten-section curves on level links. Ramps stay straight. Custom links can set a signed `bend` up to 18 studs and at most one seventh of the clear run at spacing 192 or higher. Lune checks the physical road and visible surface separately.
 
-Independently, `--buildings N` fills up to N terminal plots (N must not exceed the plot count). Set a plot's `building` to `studio`, `pavilion` or `workshop` in custom specs. The footprint scales with the pad and the entrance faces the connected road. Append `--rooms Plot1 Plot2 Plot3` to the Blender command for front views of the example above. Buildings add geometry and furniture only. Reduce the grid or building count if the part limit is exceeded.
+Independently, `--buildings N` fills up to N terminal plots (N must not exceed the plot count). Set a plot's `building` to `studio`, `pavilion` or `workshop` in custom specs. The footprint scales with the pad and the entrance faces the connected road. Append `--rooms Plot1 Plot2 Plot3` to the Blender command for front views of the example above. Without a brief, buildings add geometry and furniture only. Reduce the grid or building count if the part limit is exceeded.
+
+### Activity interiors and shared objectives
+
+```bash
+npm run landscape -- --natural --seed 44 --loops 3 --brief "Klinik, Werkstatt, Bibliothek, Flughafen und Café"
+# Replace PROJECT_PATH with the printed output folder followed by /project.
+lune run scripts/check-stations.luau PROJECT_PATH
+blender -b --factory-startup -t 2 --python-exit-code 1 --python scripts/preview.py -- PROJECT_PATH --interiors --rooms Plot1 Plot2 Plot3 Plot4 Plot5
+```
+
+The offline brief recognizes German and English keywords in order of first mention. Each distinct activity gets one plot unless a larger building count cycles the list. An entirely unrecognized brief fails. Other words, counts and negation are not interpreted. For direct control set a building's `activity` to `care`, `repair`, `research`, `travel` or `rest`. All five use the same placement rules. Optional props search for free space near an anchor, respecting the central aisle. Large maps can exceed the existing part limit.
+
+The brief enables `world/triggers` with `stations: true` and `ui/hud`. This objective owns the HUD and cannot run alongside `story/objectives`. Approach each yellow console within seven studs and hold the prompt for 0.6 seconds. Each activation turns the console and exterior light green once per server. The team can finish in any order. The room-specific labels describe the fiction. Medical, travel and industrial simulations are outside this objective.
+
+The station test loads matching exported trigger sources and uses actual console positions with simulated prompts and players. It checks distance, health, repeated activation and completion. Interior previews use a diagnostic ambient occlusion shader. They omit Roblox GUI labels and cannot verify light levels, replication or live movement.
 
 ## Modular levels
 
