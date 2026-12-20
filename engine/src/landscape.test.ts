@@ -365,3 +365,112 @@ test(
     }
   },
 );
+
+test("site plans and roof styles vary independently without changing roads", () => {
+  const base = { seed: 44, columns: 2, rows: 2, plots: 1, brief: "workshop" };
+  const source = landscape(base);
+  const variants = new Set<string>();
+  for (const layout of ["hall", "left", "right", "court"] as const) {
+    for (const architecture of ["timber", "foundry", "moderne"] as const) {
+      const spec = landscape({ ...base, layout, architecture });
+      const world = spec.world!;
+      assert.deepEqual(world.links, source.world!.links);
+      assert.deepEqual(
+        world,
+        landscape({ ...base, layout, architecture }).world,
+      );
+      const p = (workspaceFor(world, spec.assets).Map as Record<string, any>)
+        .Plot1;
+      assert.equal(
+        Boolean(p.House_WingLFloor),
+        ["left", "court"].includes(layout),
+      );
+      assert.equal(
+        Boolean(p.House_WingRFloor),
+        ["right", "court"].includes(layout),
+      );
+      assert.ok(
+        p[
+          {
+            timber: "House_Ridge",
+            foundry: "House_Flue",
+            moderne: "House_Crown2",
+          }[architecture]
+        ],
+      );
+      variants.add(Object.keys(p).sort().join());
+      for (const side of ["L", "R"]) {
+        const floor = p["House_Wing" + side + "Floor"];
+        if (!floor) continue;
+        const c = p.Floor.$properties.CFrame,
+          f = floor.$properties.CFrame;
+        const axis = p.House_Walk.$properties.CFrame;
+        const offset = (f[0] - c[0]) * axis[3] + (f[2] - c[2]) * axis[9];
+        assert.equal(offset > 0, side === "L");
+      }
+    }
+  }
+  assert.equal(variants.size, 12);
+  const w = landscape({
+    ...base,
+    brief: "Werkstatt aus Holz mit Innenhof",
+  }).world!;
+  const plot = w.rooms.find((r) => r.pad)!;
+  assert.equal(plot.layout, "court");
+  assert.equal(plot.architecture, "timber");
+  delete plot.layout;
+  delete plot.architecture;
+  const legacy = (workspaceFor(w, source.assets).Map as Record<string, any>)
+    .Plot1;
+  assert.ok(legacy.House_Stack0 && !legacy.House_WingLFloor);
+  assert.throws(() => landscape({ layout: "court" }), /requires buildings/);
+});
+
+test(
+  "export review blocks inaccessible side rooms and missing roof elements",
+  { skip: !process.env.RISEBRICK_TYPES },
+  () => {
+    const dir = mkdtempSync(join(tmpdir(), "wings-"));
+    try {
+      const spec = landscape({
+        seed: 11,
+        columns: 2,
+        rows: 2,
+        plots: 1,
+        brief: "timber cafe courtyard",
+      });
+      const result = writeProject(spec, join(dir, "project"));
+      const file = join(result.projectDir, "default.project.json"),
+        original = readFileSync(file, "utf8");
+      for (const issue of [
+        "",
+        "blocked access",
+        "missing Roof",
+        "House_Ridge",
+        "floor mismatch",
+      ]) {
+        const data = JSON.parse(original),
+          p = data.tree.Workspace.Map.Plot1;
+        if (issue === "blocked access")
+          p.House_WingLLintel.$properties.CFrame[1] =
+            p.Floor.$properties.CFrame[1] + 4;
+        if (issue === "missing Roof") delete p.House_WingRRoof;
+        if (issue === "House_Ridge") delete p.House_Ridge;
+        if (issue === "floor mismatch")
+          p.House_WingLFloor.$properties.CFrame[0] += 2;
+        writeFileSync(file, JSON.stringify(data));
+        assert.ok(rojoGate(result).ok);
+        const check = placeGate(result);
+        if (issue) {
+          assert.equal(check.ok, false);
+          assert.match(check.findings.join(), new RegExp(issue));
+        } else {
+          assert.ok(check.ok, check.findings.join());
+          assert.equal(check.evidence?.accessibleWings, 2);
+        }
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+);

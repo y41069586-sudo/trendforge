@@ -38,6 +38,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | M3 • system lookup | Exact IDs expose side-specific method declarations and signals from conventional library source. Tested locally, live model usage pending. |
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Lune runs custom checks and replays server interactions and client cue callbacks for simulated parties of 1, 2 and 4. Paid generation unverified. |
 | M4 • BM25 and benchmark | 3 of 60 prompts rebuilt twice. 4 of 180 criteria passed, 176 pending. No live token measurements. |
+| P8/P9 • architecture | Four footprint options and three roof styles. Furnished wings open onto the forecourt. Export checks include the side entrance and floor alignment. |
 | P8/P11 • seating and sightlines | Paired chair placement and local export checks for desk and café groups, primary workbench and station visibility. Studio pending. |
 | P8–P10 • activity interiors | Five activity profiles, fitted furniture groups, wall details and signs. Optional shared objective with export checks and a simulated server interaction test. Studio pending. |
 | P8/P9 • outdoor districts | Optional curved roads, coastal outcrops and three configurable building types. Lune checks segments and entrances. Blender preview only, Roblox Studio pending. |
@@ -134,7 +135,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 89 Node tests and 73 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 91 Node tests and 73 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
@@ -175,6 +176,18 @@ Smoke tests cover 24 seeds and intentionally shift a ramp, obstruct a lane and r
 Use `--natural` for 192-stud spacing, irregular outcrops and ten-section curves on level links. Ramps stay straight. Custom links can set a signed `bend` up to 18 studs and at most one seventh of the clear run at spacing 192 or higher. Lune checks the physical road and visible surface separately.
 
 Independently, `--buildings N` fills up to N terminal plots (N must not exceed the plot count). Set a plot's `building` to `studio`, `pavilion` or `workshop` in custom specs. The footprint scales with the pad and the entrance faces the connected road. Append `--rooms Plot1 Plot2 Plot3` to the Blender command for front views of the example above. Without a brief, buildings add geometry and furniture only. Reduce the grid or building count if the part limit is exceeded.
+
+### Site plans and architecture
+
+```bash
+npm run landscape -- --brief "timber cafe courtyard" --seed 44
+npm run landscape -- --buildings 3 --layout right --architecture moderne --seed 44
+blender -b --factory-startup -t 2 --python-exit-code 1 --python scripts/preview.py -- PROJECT_PATH --plans --rooms Plot1
+```
+
+The planner assigns each building a `layout` (hall, left, right, court) and an independent `architecture` (timber, moderne, foundry). Explicit flags apply to all buildings. Without flags, recognized brief terms such as Innenhof, courtyard, Holz, timber and industrial take precedence over seeded defaults. Custom specs can vary both per plot. Specs omitting both keep the legacy building. A hall has no wings. Left and right refer to the view approaching from the road. A court has two wings.
+
+Each optional wing has its own entrance off the forecourt. The local place gate checks room components and a six-stud-wide approach to the middle of the room. It reports `accessibleWings` as a geometry check. Walkability in Roblox, furnishings beyond this path and lighting need playtesting. Use the printed project directory for PROJECT_PATH. Replace `--plans` with `--study` for the exterior. Plans show a horizontal cut at 6.5 studs above each floor and use diagnostic shading. Neither view changes the place.
 
 ### Activity interiors and shared objectives
 

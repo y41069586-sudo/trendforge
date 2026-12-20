@@ -15,6 +15,8 @@ points = config["systems"].get("camera/sequence", {}).get("points", [])
 rooms = config["world"]["rooms"]
 outdoor = config["world"].get("outdoor")
 spacing = outdoor["spacing"] if outdoor else 32
+plans = "--plans" in sys.argv
+study = plans or "--study" in sys.argv or "--interiors" in sys.argv
 if "--rooms" in sys.argv:
     requested = sys.argv[sys.argv.index("--rooms")+1:]
     points = []
@@ -30,6 +32,10 @@ if "--rooms" in sys.argv:
                 dest = next(t for t in rooms if t["id"] == other)
                 if r.get("building"):
                     dx, dz = dest["x"]-r["x"], dest["z"]-r["z"]
+                    if plans:
+                        points.append(dict(position=[x,y+100,z],lookAt=[x,y,z],
+                                           label=r["id"]+"-plan",up=(-dx,dz),scale=r["pad"]*1.1))
+                        continue
                     if r.get("activity") and "--interiors" in sys.argv:
                         depth = r["pad"]/2-10
                         for side in (-1, 1):
@@ -71,7 +77,7 @@ if outdoor:
     bpy.context.object.data.angle = .12
     scene.render.resolution_x, scene.render.resolution_y = 1200, 900
     scene.cycles.samples = 5
-    if "--interiors" in sys.argv:
+    if study:
         scene.render.resolution_percentage = 60
         scene.cycles.max_bounces = 2
         scene.cycles.samples = 5
@@ -109,7 +115,7 @@ def material(rgb, kind):
             shader["Emission Color"].default_value = color
             shader["Emission Strength"].default_value = 3
         # A diagnostic studio shader keeps all surfaces legible even in enclosed rooms.
-        if outdoor and "--interiors" in sys.argv:
+        if outdoor and study:
             nodes, links = mat.node_tree.nodes, mat.node_tree.links
             ao = nodes.new("ShaderNodeAmbientOcclusion")
             ao.samples = 5
@@ -145,6 +151,7 @@ levels = {room["id"]: room["light"] for room in config["world"]["rooms"]}
 bpy.ops.mesh.primitive_cube_add(size=1)
 cube = bpy.context.object.data.copy()
 bpy.data.objects.remove(bpy.context.object, do_unlink=True)
+cuts = {r["id"]: 16*r.get("floor",0)+6.5 for r in rooms}
 for room in world.findall('./Item[@class="Model"]'):
     level = levels[room.findtext('./Properties/string[@name="Name"]')]
     for part in room.findall('./Item[@class="Part"]/Properties'):
@@ -153,6 +160,14 @@ for room in world.findall('./Item[@class="Model"]'):
         name = part.findtext('string[@name="Name"]')
         x, y, z = vector(part.find('Vector3[@name="size"]'))
         pose = position(*vector(part.find('CoordinateFrame[@name="CFrame"]')))
+        if plans:
+            # Section the building at 6.5 studs above its own floor. Keep the export untouched.
+            plane = cuts[room.findtext('./Properties/string[@name="Name"]')]
+            bottom = pose.z-y/2
+            if bottom >= plane:
+                continue
+            y = min(y, plane-bottom)
+            pose.z = bottom+y/2
         obj = bpy.data.objects.new(name, cube.copy())
         scene.collection.objects.link(obj)
         obj.location = pose
@@ -178,6 +193,11 @@ for index, point in enumerate(points):
     cam.location = position(*point["position"])
     aim = position(*point["lookAt"]) - cam.location
     cam.rotation_euler = aim.to_track_quat("-Z", "Y").to_euler()
+    if "up" in point:
+        ux, uy = point["up"]
+        cam.data.type = "ORTHO"
+        cam.data.ortho_scale = point["scale"]
+        cam.rotation_euler = Matrix(((uy,ux,0),(-ux,uy,0),(0,0,1))).to_euler()
     label = point.get("label", f"camera-{index:02}") if "--rooms" in sys.argv else f"camera-{index:02}"
     if not label.replace("-", "").replace("_", "").isalnum():
         raise ValueError("Invalid camera name")

@@ -73,7 +73,7 @@ end
 -- Inspect the exported geometry, independently of the Rojo tree.
 local configPath = string.gsub(path, "game%.rbxlx$", "src/shared/Config.json")
 local w = serde.decode("json", fs.readFile(configPath)).world
-local evidence = { seatPairs = 0, sightlines = 0, blockedSightlines = 0 }
+local evidence = { accessibleWings = 0, seatPairs = 0, sightlines = 0, blockedSightlines = 0 }
 
 -- Clip a finite sightline against the three local axes of an exported part.
 local function intersects(p, origin, target)
@@ -183,8 +183,63 @@ local function reviewInterior(plot, center, inward, side, activity, problem)
 	end
 end
 
+local function checkWing(plot, center, inward, pad, side, problem)
+	local prefix = "House_Wing" .. (if side > 0 then "L" else "R")
+	local across = roblox.Vector3.new(inward.Z, 0, -inward.X) * side
+	local halfLength = pad * 0.15
+	local mid = (pad / 2 - 9 + 13) / 2
+	local base = center + roblox.Vector3.new(0, 0.5, 0)
+	local function invalid(reason)
+		problem(plot.Name .. "/" .. prefix .. " " .. reason)
+	end
+	for _, suffix in { "Floor", "Roof", "Outside", "Window", "Wall-1", "Wall1", "Lintel", "Rear", "Item0P0", "Item1P0" } do
+		local p = plot:FindFirstChild(prefix .. suffix)
+		if not p or not p:IsA("Part") or not p.Anchored or p.Transparency >= 1 then
+			invalid("missing " .. suffix)
+			return
+		end
+	end
+	local floor = plot[prefix .. "Floor"]
+	if
+		(floor.CFrame.Position - (base + across * mid - inward * halfLength + roblox.Vector3.new(0, 0.025, 0))).Magnitude
+			> 0.01
+		or math.abs(floor.Size.X - (pad / 2 - 22)) > 0.01
+		or math.abs(floor.Size.Z - 2 * halfLength) > 0.01
+	then
+		invalid("floor mismatch")
+		return
+	end
+	-- Six studs of walking width from the forecourt to the middle of the room.
+	for _, p in plot:GetChildren() do
+		if not p:IsA("BasePart") or not p.CanCollide then
+			continue
+		end
+		local cf = p.CFrame
+		local rel = cf.Position - base
+		local function radius(v)
+			return (
+				math.abs(cf.RightVector:Dot(v)) * p.Size.X
+				+ math.abs(cf.UpVector:Dot(v)) * p.Size.Y
+				+ math.abs(cf.LookVector:Dot(v)) * p.Size.Z
+			) / 2
+		end
+		if
+			rel:Dot(across) + radius(across) > 0
+			and rel:Dot(across) - radius(across) < mid + 3
+			and math.abs(rel:Dot(inward) + halfLength) < 3 + radius(inward)
+			and rel.Y + radius(roblox.Vector3.new(0, 1, 0)) > 0.5
+			and rel.Y - radius(roblox.Vector3.new(0, 1, 0)) < 7.5
+		then
+			invalid("blocked access by " .. p.Name)
+			return
+		end
+	end
+	evidence.accessibleWings += 1
+end
+
 if w then
 	local map = game.Workspace:FindFirstChild("Map")
+	local layouts = {}
 	local centers, signs, pads, buildings, activities = {}, {}, {}, {}, {}
 	local spacing = if w.outdoor then w.outdoor.spacing else 32
 	local function problem(message: string)
@@ -215,6 +270,17 @@ if w then
 		end
 		centers[r.id] = c
 		buildings[r.id] = r.building
+		layouts[r.id] = r.layout
+		if r.architecture then
+			local profiles = {
+				timber = { "Pitch-1", "Pitch1", "Ridge" },
+				moderne = { "Crown0", "Crown1", "Crown2" },
+				foundry = { "Monitor-1", "Monitor1", "Flue" },
+			}
+			for _, piece in profiles[r.architecture] do
+				expectClass({ "Workspace", "Map", r.id, "House_" .. piece }, "Part")
+			end
+		end
 		activities[r.id] = r.activity
 		signs[r.id] = r.sign
 		for _, name in { "Lamp", "Audio", "Camera", "Zone", "Waypoint" } do
@@ -379,6 +445,11 @@ if w then
 			end
 			for _, id in { l.from, l.to } do
 				if buildings[id] then
+					for _, side in { -1, 1 } do
+						if layouts[id] == "court" or layouts[id] == (if side > 0 then "left" else "right") then
+							checkWing(map[id], centers[id], if id == l.to then axis else -axis, pads[id], side, problem)
+						end
+					end
 					for _, name in { "House_Roof", "House_Walk", "House_Header", "House_Back" } do
 						expectClass({ "Workspace", "Map", id, name }, "Part")
 					end
