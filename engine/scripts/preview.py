@@ -30,6 +30,14 @@ if "--rooms" in sys.argv:
                 dest = next(t for t in rooms if t["id"] == other)
                 if r.get("building"):
                     dx, dz = dest["x"]-r["x"], dest["z"]-r["z"]
+                    if r.get("activity") and "--interiors" in sys.argv:
+                        depth = r["pad"]/2-10
+                        for side in (-1, 1):
+                            offset = side*(r["pad"]/2-11)*.51
+                            points.append(dict(position=[x-dx*2,y+5.5,z-dz*2],
+                                               lookAt=[x-dx*depth*.85-dz*offset,y+3.3,z-dz*depth*.85+dx*offset],
+                                               label=r["id"]+("-left" if side<0 else "-right")))
+                        continue
                     dist = r["pad"]*.78
                     points.append(dict(position=[x+dist*dx+dz*dist*.45,y+22,z+dist*dz-dx*dist*.45],
                                        lookAt=[x-dx*10,y+8,z-dz*10],label=r["id"]+"-front"))
@@ -63,6 +71,10 @@ if outdoor:
     bpy.context.object.data.angle = .12
     scene.render.resolution_x, scene.render.resolution_y = 1200, 900
     scene.cycles.samples = 5
+    if "--interiors" in sys.argv:
+        scene.render.resolution_percentage = 60
+        scene.cycles.max_bounces = 2
+        scene.cycles.samples = 5
     scene.view_settings.exposure = .1
 if overview:
     xs = [spacing*r["x"] for r in rooms]
@@ -96,6 +108,26 @@ def material(rgb, kind):
         if kind == 288:
             shader["Emission Color"].default_value = color
             shader["Emission Strength"].default_value = 3
+        # A diagnostic studio shader keeps all surfaces legible even in enclosed rooms.
+        if outdoor and "--interiors" in sys.argv:
+            nodes, links = mat.node_tree.nodes, mat.node_tree.links
+            ao = nodes.new("ShaderNodeAmbientOcclusion")
+            ao.samples = 5
+            ao.inputs["Distance"].default_value = 3.5
+            normal = nodes.new("ShaderNodeNewGeometry")
+            dot = nodes.new("ShaderNodeVectorMath")
+            dot.operation = "DOT_PRODUCT"
+            dot.inputs[1].default_value = (.20, -.24, .38)
+            links.new(normal.outputs["Normal"], dot.inputs[0])
+            light = nodes.new("ShaderNodeMath")
+            light.operation = "ADD"
+            light.inputs[1].default_value = .95 if kind != 288 else 2
+            links.new(dot.outputs["Value"], light.inputs[0])
+            emission = nodes.new("ShaderNodeEmission")
+            ao.inputs["Color"].default_value = color
+            links.new(ao.outputs["Color"], emission.inputs["Color"])
+            links.new(light.outputs[0], emission.inputs[1])
+            links.new(emission.outputs[0], nodes.get("Material Output").inputs["Surface"])
         materials[key] = mat
     return materials[key]
 
@@ -129,6 +161,8 @@ for room in world.findall('./Item[@class="Model"]'):
         rot = Matrix([[float(frame.findtext(f"R{i}{j}")) for j in range(3)] for i in range(3)])
         obj.rotation_euler = (basis @ rot @ basis.transposed()).to_euler()
         obj.data.materials.append(material(int(part.findtext('Color3uint8')), int(part.findtext('token[@name="Material"]'))))
+        if name.startswith("House_Fixture"):
+            lamp(pose + Vector((0, 0, -.7)), (1, .84, .64), 3200, 2)
         if name == "Lamp":
             lamp(pose + Vector((0, 0, -1.5)), (1, .77, .49), 1800 * level, 1)
             lamp(pose + Vector((-6, 4, -5)), (.22, .68, 1), 900, 2)

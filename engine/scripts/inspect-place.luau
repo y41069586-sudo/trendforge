@@ -75,7 +75,7 @@ local configPath = string.gsub(path, "game%.rbxlx$", "src/shared/Config.json")
 local w = serde.decode("json", fs.readFile(configPath)).world
 if w then
 	local map = game.Workspace:FindFirstChild("Map")
-	local centers, signs, pads, buildings = {}, {}, {}, {}
+	local centers, signs, pads, buildings, activities = {}, {}, {}, {}, {}
 	local spacing = if w.outdoor then w.outdoor.spacing else 32
 	local function problem(message: string)
 		if not table.find(findings, message) then
@@ -105,6 +105,7 @@ if w then
 		end
 		centers[r.id] = c
 		buildings[r.id] = r.building
+		activities[r.id] = r.activity
 		signs[r.id] = r.sign
 		for _, name in { "Lamp", "Audio", "Camera", "Zone", "Waypoint" } do
 			expectClass({ "Workspace", "Map", r.id, name }, "Part")
@@ -272,6 +273,36 @@ if w then
 						expectClass({ "Workspace", "Map", id, name }, "Part")
 					end
 				end
+				local clearance = 12
+				if activities[id] then
+					local station = map[id]:FindFirstChild("House_Station")
+					local inward = if id == l.to then axis else -axis
+					local expected = centers[id] + inward * (pads[id] / 2 - 12) + roblox.Vector3.new(0, 4.5, 0)
+					if
+						not station
+						or not station:IsA("Part")
+						or not station.Anchored
+						or (station.CFrame.Position - expected).Magnitude > 0.01
+					then
+						problem("Invalid activity station " .. id)
+					end
+					clearance = pads[id] / 2 - 14
+					for _, side in { "-1", "1" } do
+						expectClass({ "Workspace", "Map", id, "House_Fixture" .. side, "Glow" }, "PointLight")
+					end
+					local groups = {}
+					for _, part in map[id]:GetChildren() do
+						local key = part.Name:match("^House_Use_(%d+)_")
+						if key and part:IsA("Part") and part.Transparency < 1 then
+							groups[key] = true
+						end
+					end
+					for j = 0, 5 do
+						if not groups[tostring(j)] then
+							problem("Missing furnishing " .. id .. "/" .. j)
+						end
+					end
+				end
 				for _, p in map[id]:GetChildren() do
 					if not p:IsA("BasePart") or not p.CanCollide or p.Name:match("^Road_") then
 						continue
@@ -291,7 +322,7 @@ if w then
 					if
 						buildings[id]
 						and inward + extent / 2 > 0
-						and inward - extent / 2 < 12
+						and inward - extent / 2 < clearance
 						and math.abs(rel:Dot(perp)) < width / 2 + 3
 						and p.CFrame.Position.Y + p.Size.Y / 2 > centers[id].Y + 0.501
 						and p.CFrame.Position.Y - p.Size.Y / 2 < centers[id].Y + 7.5

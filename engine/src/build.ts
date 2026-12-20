@@ -69,6 +69,11 @@ export function writeProject(
     configs[id] = resolveConfig(system.config, requested.get(id) ?? {}, id);
   }
 
+  if (configs["world/triggers"]?.stations &&
+      (!spec.world?.rooms.some(r => r.activity) || !order.includes("ui/hud") || order.includes("story/objectives"))) {
+    throw Error("Stations require activity buildings and ui/hud without story/objectives");
+  }
+
   if (
     existsSync(projectDir) &&
     readdirSync(projectDir).length &&

@@ -1,3 +1,4 @@
+import { activityAssets, interpretBrief } from "./activities.ts";
 import { districtAssets } from "./district.ts";
 import { z } from "zod";
 import { World } from "./world.ts";
@@ -6,6 +7,7 @@ import { outdoorAssets } from "./exterior.ts";
 
 export const TerrainRequest = z
   .object({
+    brief: z.string().trim().min(1).max(300).optional(),
     natural: z.boolean().default(false),
     buildings: z.int().min(0).max(24).default(0),
     seed: z.int().min(0).max(2147483647).default(42),
@@ -81,13 +83,22 @@ export function landscape(input: z.input<typeof TerrainRequest>) {
     });
     links.push({ from, to: id });
   }
+  const plan = options.brief ? interpretBrief(options.brief) : [];
+  if (plan.length && input.buildings === undefined)
+    options.buildings = plan.length;
+  if (plan.length > options.buildings)
+    throw Error("Too few buildings for requested activities");
   if (options.buildings > plots) throw Error("More buildings than plots");
   const uses = ["pavilion", "workshop", "studio"] as const;
   const offset = pick(3);
   rooms
     .filter((r) => r.pad)
     .slice(0, options.buildings)
-    .forEach((r, i) => (r.building = uses[(i + offset) % 3]));
+    .forEach((r, i) => {
+      const task = plan[i % plan.length];
+      r.building = task?.building ?? uses[(i + offset) % 3];
+      if (task) r.activity = task.activity;
+    });
   if (options.natural)
     for (const link of links) {
       const from = rooms.find((r) => r.id === link.from)!,
@@ -111,6 +122,7 @@ export function landscape(input: z.input<typeof TerrainRequest>) {
     assets: [
       ...new Set([
         ...outdoorAssets,
+        ...plan.flatMap((p) => activityAssets(p.activity)),
         ...(options.buildings ? districtAssets : []),
       ]),
     ],
@@ -119,13 +131,26 @@ export function landscape(input: z.input<typeof TerrainRequest>) {
       theme: style,
       genres: ["exploration"],
       pitch: "Explore connected terraces and their expansion plots.",
-      source: { kind: "prompt", prompt: JSON.stringify(options) },
+      source: {
+        kind: "prompt",
+        prompt: options.brief ?? JSON.stringify(options),
+      },
     },
     design: {
-      coreLoop: "Explore the road network from the first junction.",
+      coreLoop: plan.length
+        ? "Restore every station together in any order."
+        : "Explore the road network from the first junction.",
       sessionMinutes: 5,
     },
     tests: [{ metric: "rooms", op: "eq", value: rooms.length }],
-    systems: [{ id: "world/atmosphere", config: { preset: "day" } }],
+    systems: [
+      { id: "world/atmosphere", config: { preset: "day" } },
+      ...(plan.length
+        ? [
+            { id: "world/triggers", config: { stations: true } },
+            { id: "ui/hud", config: {} },
+          ]
+        : []),
+    ],
   });
 }

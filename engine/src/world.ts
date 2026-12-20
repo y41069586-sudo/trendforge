@@ -1,3 +1,4 @@
+import { activities, activityAssets } from "./activities.ts";
 import { districtAssets } from "./district.ts";
 import {
   exterior,
@@ -103,6 +104,7 @@ export const World = z.object({
           .regex(/^[^<>\r\n]+$/)
           .optional(),
         floor: grid.optional(),
+        activity: z.enum(activities).optional(),
         building: z.enum(["pavilion", "workshop", "studio"]).optional(),
         pad: z.int().min(64).max(96).optional(),
         x: grid,
@@ -143,6 +145,11 @@ export function validateWorld(w: World, keys: string[]) {
   const assets = assetsFor([
     ...new Set([
       ...keys,
+      ...w.rooms.flatMap((r) =>
+        r.activity
+          ? [...activityAssets(r.activity), "StandingLamp", "Ficus"]
+          : [],
+      ),
       ...(w.outdoor ? outdoorAssets : []),
       ...(w.rooms.some((r) => r.building) ? districtAssets : []),
       ...w.rooms.flatMap((r) => furnish(r, w.seed ?? 0).map((i) => i.model)),
@@ -157,6 +164,7 @@ export function validateWorld(w: World, keys: string[]) {
   const spawn = rooms.get(w.spawn);
   if (!spawn) throw Error("Missing spawn");
   for (const r of w.rooms) {
+    if (r.activity && !r.building) throw Error("Activity requires a building");
     if (
       r.prop &&
       (assets[r.prop]?.type !== "model" || !assets[r.prop].parts?.length)

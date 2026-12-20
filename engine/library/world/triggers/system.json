@@ -1,7 +1,7 @@
 {
   "id": "world/triggers",
   "title": "Zone transitions",
-  "summary": "Server :Watch(id, anchoredPart, mode) with mode repeat, once (global) or player (once per participant). Entered and Exited signals emit id,player. :Unwatch(id). Use :Near(player,part,radius) for live-character proximity. :Prompt(part,label,callback,range,hold) returns a distance-checked prompt. Axis-aligned zones.",
+  "summary": "Server :Watch(id, anchoredPart, mode) with mode repeat, once (global) or player (once per participant). Entered and Exited signals emit id,player. :Unwatch(id). Use :Near(player,part,radius) for live-character proximity. :Prompt(part,label,callback,range,hold) returns a distance-checked prompt. Axis-aligned zones. Enable stations with ui/hud for shared activation of all outdoor activity consoles. Owns Objective and Hint, incompatible with story/objectives.",
   "genres": [
     "any"
   ],
@@ -15,6 +15,11 @@
       "max": 1,
       "default": 0.15,
       "description": "Zone polling interval in seconds"
+    },
+    "stations": {
+      "type": "boolean",
+      "default": false,
+      "description": "Activate each outdoor activity console once per server as a team."
     }
   }
 }

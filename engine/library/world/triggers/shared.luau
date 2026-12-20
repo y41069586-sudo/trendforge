@@ -18,4 +18,26 @@ function M.step(zone: any, key: any, inside: boolean): string?
 	end
 	return nil
 end
+function M.stations(rooms: { any })
+	local pending: { [string]: boolean } = {}
+	local total = 0
+	for _, room in rooms do
+		if room.activity and not pending[room.id] then
+			pending[room.id] = true
+			total += 1
+		end
+	end
+	local count = 0
+	return function(id: string?): (boolean, string, boolean)
+		local accepted = id ~= nil and pending[id] == true
+		if accepted and id then
+			pending[id] = nil
+			count += 1
+		end
+		local done = count == total
+		return accepted,
+			(if done then "District online" else "Restore the stations") .. "  " .. count .. "/" .. total,
+			done
+	end
+end
 return M

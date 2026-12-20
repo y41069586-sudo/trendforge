@@ -5,6 +5,7 @@ import { writeProject } from "./build.ts";
 import { runGates } from "./gates.ts";
 const { values } = parseArgs({
   options: {
+    brief: { type: "string" },
     natural: { type: "boolean" },
     buildings: { type: "string" },
     seed: { type: "string" },
@@ -20,7 +21,7 @@ const spec = landscape(
   Object.fromEntries(
     Object.entries(values).map(([k, v]) => [
       k,
-      k === "style" || k === "natural" ? v : Number(v),
+      k === "brief" || k === "style" || k === "natural" ? v : Number(v),
     ]),
   ),
 );

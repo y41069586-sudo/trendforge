@@ -170,3 +170,109 @@ test(
     }
   },
 );
+
+test("bilingual activity briefs choose the same spaces and support every pad size", () => {
+  const spec = landscape({
+    brief: "Ein Café, Klinik, Werkstatt, Bibliothek und Flughafen",
+    seed: 44,
+  });
+  const w = spec.world!;
+  assert.deepEqual(
+    w,
+    landscape({
+      brief: "Cafe, hospital, workshop, library and airport",
+      seed: 44,
+    }).world,
+  );
+  assert.deepEqual(
+    w.rooms.filter((r) => r.activity).map((r) => r.activity),
+    ["rest", "care", "repair", "research", "travel"],
+  );
+  assert.ok(spec.assets.includes("Computer") && spec.assets.includes("Mug"));
+  assert.throws(() => landscape({ brief: "an empty field" }), /No recognized/);
+  assert.throws(
+    () => landscape({ brief: "clinic and cafe", buildings: 1 }),
+    /Too few/,
+  );
+  for (const pad of [64, 79, 80, 96]) {
+    const world = structuredClone(w);
+    world.outdoor!.spacing = 192;
+    for (const r of world.rooms) if (r.pad) r.pad = pad;
+    const map = workspaceFor(world, spec.assets).Map as Record<string, any>;
+    for (const r of world.rooms.filter((r) => r.activity)) {
+      const plot = map[r.id];
+      assert.ok(plot.House_Station && plot.House_Fixture1.Glow);
+      const parts = Object.keys(plot).filter((k) => k.startsWith("House_Use_"));
+      for (const k of parts) {
+        const p = plot[k].$properties;
+        assert.ok(p.CFrame[1] - p.Size[1] / 2 >= 16 * (r.floor ?? 0) - 1e-5);
+      }
+      if (r.activity === "research") {
+        const top = (key: string, side: number) =>
+          parts
+            .filter((k) => k.startsWith("House_Use_1_" + key + "_"))
+            .map((k) => plot[k].$properties)
+            .map((p) => p.CFrame[1] + (side * p.Size[1]) / 2);
+        assert.ok(
+          Math.abs(
+            Math.max(...top("WritingDesk", 1)) -
+              Math.min(...top("Computer", -1)),
+          ) < 1e-5,
+        );
+      }
+    }
+  }
+});
+
+test(
+  "export requires working stations, furnishing and a clear aisle to the rear",
+  { skip: !process.env.RISEBRICK_TYPES },
+  () => {
+    const dir = mkdtempSync(join(tmpdir(), "activities-"));
+    try {
+      const spec = landscape({
+        brief: "clinic",
+        columns: 2,
+        rows: 2,
+        plots: 1,
+        seed: 3,
+      });
+      const result = writeProject(spec, join(dir, "project"));
+      const file = join(result.projectDir, "default.project.json"),
+        original = readFileSync(file, "utf8");
+      for (const error of [
+        "",
+        "Invalid activity station",
+        "Missing furnishing",
+        "Blocked entrance",
+      ]) {
+        const data = JSON.parse(original),
+          p = data.tree.Workspace.Map.Plot1;
+        if (error === "Invalid activity station") delete p.House_Station;
+        if (error === "Missing furnishing")
+          for (const k of Object.keys(p))
+            if (k.startsWith("House_Use_0_")) delete p[k];
+        if (error === "Blocked entrance") {
+          const center = p.Floor.$properties.CFrame,
+            station = p.House_Station.$properties.CFrame;
+          const c = p.House_Header.$properties.CFrame;
+          for (const i of [0, 2])
+            c[i] = center[i] + (station[i] - center[i]) * 0.8;
+          c[1] = center[1] + 4;
+        }
+        writeFileSync(file, JSON.stringify(data));
+        assert.ok(rojoGate(result).ok);
+        const gate = placeGate(result);
+        if (error) assert.match(gate.findings.join(), new RegExp(error));
+        else assert.ok(gate.ok, gate.findings.join());
+      }
+      spec.systems = spec.systems.filter((s) => s.id !== "ui/hud");
+      assert.throws(
+        () => writeProject(spec, join(dir, "invalid")),
+        /Stations require/,
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+);

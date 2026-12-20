@@ -42,6 +42,43 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["world/triggers"]
 	S.interval = cfg.interval
 	if ctx.world then
+		if cfg.stations then
+			local root = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge")
+			local map = workspace:WaitForChild("Map") :: any
+			local advance = S.rules.stations(ctx.world.rooms)
+			local labels: { [string]: string } = {
+				care = "Restore medical supplies",
+				repair = "Restart machinery",
+				research = "Reconnect computers",
+				travel = "Restore check-in",
+				rest = "Reopen lounge",
+			}
+			local function update(id: string?): boolean
+				local accepted, text, done = advance(id)
+				root:SetAttribute("Objective", text)
+				root:SetAttribute(
+					"Hint",
+					if done then "" else "Follow the roads to the yellow consoles inside the buildings."
+				)
+				return accepted
+			end
+			update(nil)
+			for _, room in ctx.world.rooms do
+				if room.activity then
+					local id = room.id
+					local plot = map[id]
+					local station = plot.House_Station
+					local prompt: ProximityPrompt
+					prompt = S:Prompt(station, labels[room.activity], function()
+						if update(id) then
+							prompt.Enabled = false
+							station.Color = Color3.fromRGB(57, 238, 141)
+							plot.House_Light.Color = station.Color
+						end
+					end, 7, 0.6)
+				end
+			end
+		end
 		local destinations = {}
 		for _, room in ctx.world.rooms do
 			destinations[room.id] = room.sign or room.id

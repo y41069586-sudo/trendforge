@@ -1,3 +1,4 @@
+import { interior } from "./activities.ts";
 import type { World, assetsFor } from "./world.ts";
 type Room = World["rooms"][number];
 type Node = Record<string, unknown>;
@@ -189,25 +190,122 @@ export function frontage(
       ivory,
     );
   }
-  const items = industrial
-    ? ["CrateStack", "Pallet", "ToolTower", "CrateStack"]
-    : open
-      ? ["Ficus", "WaitingBench", "CoffeeTable", "Ficus"]
-      : ["LibraryShelf", "StandingLamp", "Ficus", "WaitingBench"];
-  items.forEach((name, i) => {
-    const x = (i % 2 ? 1 : -1) * (wide - 6),
-      z = i < 2 ? 7 : depth - 5;
-    for (const p of assets[name].parts!)
+  if (r.activity) {
+    interior(r.activity, wide, depth, seed, assets, piece);
+    const rear = depth - 2;
+    const floorColor = industrial
+      ? [0.22, 0.25, 0.28]
+      : open
+        ? [0.56, 0.37, 0.22]
+        : [0.67, 0.76, 0.78];
+    const surface = open ? "WoodPlanks" : "Concrete";
+    piece(
+      "Inlay",
+      0,
+      0.01,
+      depth / 2,
+      wide * 2 - 1,
+      0.04,
+      depth - 1,
+      floorColor,
+      surface,
+    ).CanCollide = false;
+    for (const side of [-1, 1]) {
       piece(
-        name + i + p.name,
-        x + p.offset[0],
-        p.offset[1],
-        z + p.offset[2],
-        ...p.size,
-        p.color,
-        p.material,
+        "Lane" + side,
+        side * 3.4,
+        0.045,
+        depth / 2,
+        0.25,
+        0.04,
+        depth - 1,
+        accent,
+      ).CanCollide = false;
+      piece(
+        "Cornice" + side,
+        side * (wide - 1),
+        eaves - 1,
+        depth / 2,
+        1,
+        1.5,
+        depth - 1,
+        accent,
       );
-  });
+      for (let j = 0; j < 3; j++)
+        piece(
+          "Rib" + side + "_" + j,
+          side * (wide - 0.85),
+          eaves / 2,
+          (depth * (j + 1)) / 4,
+          0.65,
+          eaves - 2,
+          0.6,
+          ink,
+          "Metal",
+        );
+    }
+    piece("Console", 0, 1.6, rear, 5, 3.2, 2, ink, "Metal");
+    piece("Station", 0, 4, rear, 4, 1.6, 1, yellow, "Neon");
+    for (const side of [-1, 1]) {
+      const x = (side * wide) / 2;
+      piece("Trim" + side, x, 1.1, depth - 0.65, wide - 1, 2.2, 0.25, accent);
+      piece(
+        "Rail" + side,
+        x,
+        eaves - 0.5,
+        depth / 2,
+        1,
+        1,
+        depth - 3,
+        ink,
+        "Metal",
+      );
+      const light = box(
+        "House_Fixture" + side,
+        [dz * x + (dx * depth) / 2, eaves - 1.25, -dx * x + (dz * depth) / 2],
+        [0.8, 0.5, depth - 6],
+        ivory,
+        "Neon",
+      );
+      orient(light, dz, -dx);
+      light.Glow = {
+        $className: "PointLight",
+        $properties: { Range: 30, Brightness: 1.6, Color: ivory },
+      };
+      if (wide >= 28)
+        piece(
+          "Screen" + side,
+          side * (wide - 6),
+          4,
+          depth * 0.34,
+          11,
+          8,
+          0.5,
+          accent,
+          "WoodPlanks",
+        );
+    }
+  } else {
+    const items = industrial
+      ? ["CrateStack", "Pallet", "ToolTower", "CrateStack"]
+      : open
+        ? ["Ficus", "WaitingBench", "CoffeeTable", "Ficus"]
+        : ["LibraryShelf", "StandingLamp", "Ficus", "WaitingBench"];
+    items.forEach((name, i) => {
+      const x = (i % 2 ? 1 : -1) * (wide - 6),
+        z = i < 2 ? 7 : depth - 5;
+      for (const p of assets[name].parts!)
+        piece(
+          name + i + p.name,
+          x + p.offset[0],
+          p.offset[1],
+          z + p.offset[2],
+          ...p.size,
+          p.color,
+          p.material,
+        );
+    });
+  }
   for (const side of [-1, 1])
     for (const p of assets.Hedge.parts!)
       piece(
