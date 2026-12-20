@@ -97,3 +97,76 @@ test(
     }
   },
 );
+test("natural landscapes keep slopes straight and entrances facing the street", () => {
+  const faces = new Set<string>();
+  for (let seed = 0; seed < 12; seed++) {
+    const w = landscape({ seed, natural: true, plots: 6, buildings: 4 }).world!;
+    const map = workspaceFor(w, []).Map as Record<string, any>;
+    const rooms = new Map(w.rooms.map((r) => [r.id, r]));
+    assert.equal(w.rooms.filter((r) => r.building).length, 4);
+    for (const l of w.links) {
+      const a = rooms.get(l.from)!,
+        b = rooms.get(l.to)!;
+      assert.equal(Boolean(l.bend), a.floor === b.floor);
+      if (!b.building) continue;
+      const dx = b.x - a.x,
+        dz = b.z - a.z;
+      faces.add(dx + "," + dz);
+      const p = map[b.id].House_Walk.$properties;
+      assert.equal(p.CanCollide, false);
+      assert.equal(p.CFrame[0], 192 * b.x - (dx * b.pad!) / 4);
+      assert.equal(p.CFrame[2], 192 * b.z - (dz * b.pad!) / 4);
+    }
+  }
+  assert.equal(faces.size, 4);
+  assert.throws(() => landscape({ plots: 2, buildings: 3 }), /More buildings/);
+  const w = landscape({ natural: true, seed: 44 }).world!;
+  w.links.find((l) => !l.bend)!.bend = 9;
+  assert.throws(() => validateWorld(w, []), /level link/);
+});
+test(
+  "export inspection rejects missing curve segments, detached paint and blocked entrances",
+  { skip: !process.env.RISEBRICK_TYPES },
+  () => {
+    const dir = mkdtempSync(join(tmpdir(), "district-"));
+    try {
+      const spec = landscape({
+        seed: 44,
+        loops: 3,
+        natural: true,
+        buildings: 6,
+      });
+      const result = writeProject(spec, join(dir, "project"));
+      const file = join(result.projectDir, "default.project.json");
+      const original = readFileSync(file, "utf8");
+      const { from, to } = spec.world!.links.find((l) => l.bend)!;
+      for (const failure of ["ok", "segment", "skin", "entrance"]) {
+        const data = JSON.parse(original),
+          map = data.tree.Workspace.Map;
+        if (failure === "segment") delete map[from]["Road_4_" + to];
+        if (failure === "skin")
+          map[from]["Deck_2_" + to].$properties.CFrame[2] += 2;
+        if (failure === "entrance")
+          map.Plot1.House_Header.$properties.CFrame[1] =
+            map.Plot1.Floor.$properties.CFrame[1] + 3;
+        writeFileSync(file, JSON.stringify(data));
+        const built = rojoGate(result);
+        assert.ok(built.ok, built.findings.join());
+        const inspected = placeGate(result);
+        if (failure === "ok")
+          assert.ok(inspected.ok, inspected.findings.join());
+        else
+          assert.match(
+            inspected.findings.join(),
+            failure === "segment"
+              ? /invalid road/
+              : failure === "skin"
+                ? /visible curve/
+                : /Blocked entrance/,
+          );
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+);

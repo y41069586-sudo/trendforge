@@ -75,7 +75,7 @@ local configPath = string.gsub(path, "game%.rbxlx$", "src/shared/Config.json")
 local w = serde.decode("json", fs.readFile(configPath)).world
 if w then
 	local map = game.Workspace:FindFirstChild("Map")
-	local centers, signs, pads = {}, {}, {}
+	local centers, signs, pads, buildings = {}, {}, {}, {}
 	local spacing = if w.outdoor then w.outdoor.spacing else 32
 	local function problem(message: string)
 		if not table.find(findings, message) then
@@ -104,6 +104,7 @@ if w then
 			problem("Floor mismatch " .. r.id)
 		end
 		centers[r.id] = c
+		buildings[r.id] = r.building
 		signs[r.id] = r.sign
 		for _, name in { "Lamp", "Audio", "Camera", "Zone", "Waypoint" } do
 			expectClass({ "Workspace", "Map", r.id, name }, "Part")
@@ -213,43 +214,90 @@ if w then
 			continue
 		end
 		if w.outdoor then
-			local road = map[l.from]:FindFirstChild("Road_" .. l.to)
 			local flat = roblox.Vector3.new(d.X, 0, d.Z)
-			if
-				not road
-				or not road:IsA("Part")
-				or not road.Anchored
-				or not road.CanCollide
-				or flat.Magnitude ~= spacing
-			then
-				problem("Missing or invalid road " .. l.from .. " to " .. l.to)
+			if flat.Magnitude ~= spacing then
+				problem("Invalid road spacing")
 				continue
 			end
 			local axis = flat.Unit
+			local perp = roblox.Vector3.new(-axis.Z, 0, axis.X)
 			local start = a + roblox.Vector3.new(0, 0.5, 0) + axis * (pads[l.from] / 2)
 			local finish = b + roblox.Vector3.new(0, 0.5, 0) - axis * (pads[l.to] / 2)
-			local cf = road.CFrame
-			local top = cf.Position + cf.UpVector * (road.Size.Y / 2)
-			local half = cf.RightVector * (road.Size.X / 2)
-			if
-				(top - half - start).Magnitude > 0.005
-				or (top + half - finish).Magnitude > 0.005
-				or cf.UpVector.Y < 0.9701
-				or road.Size.Z ~= w.outdoor.width
-				or road.Size.Y ~= 1
-			then
-				problem("Road seam or slope mismatch " .. l.from .. " to " .. l.to)
+			local curved = (l.bend or 0) ~= 0
+			local segments = if curved then 10 else 1
+			local function point(i)
+				local wave = math.sin(math.pi * math.clamp((i - 1) / 8, 0, 1)) ^ 2
+				return start + (finish - start) * (i / segments) + perp * ((l.bend or 0) * wave)
+			end
+			for i = 0, segments - 1 do
+				local name = "Road_" .. (if curved then tostring(i) .. "_" else "") .. l.to
+				local road = map[l.from]:FindFirstChild(name)
+				if not road or not road:IsA("Part") or not road.Anchored or not road.CanCollide then
+					problem("Missing or invalid road " .. l.from .. " to " .. l.to)
+					continue
+				end
+				local cf = road.CFrame
+				local top = cf.Position + cf.UpVector * (road.Size.Y / 2)
+				if curved then
+					local skin = map[l.from]:FindFirstChild("Deck_" .. i .. "_" .. l.to)
+					if
+						not skin
+						or not skin:IsA("Part")
+						or not skin.Anchored
+						or skin.Transparency >= 1
+						or skin.CanCollide
+						or (skin.CFrame.Position - top).Magnitude > 0.025
+						or (skin.CFrame.RightVector - cf.RightVector).Magnitude > 0.001
+						or skin.Size.X ~= road.Size.X
+						or skin.Size.Z ~= road.Size.Z
+					then
+						problem("Invalid visible curve " .. name)
+					end
+				end
+				local allowance = if curved then w.outdoor.width * 0.38 else 0
+				local half = cf.RightVector * ((road.Size.X - allowance) / 2)
+				if
+					(top - half - point(i)).Magnitude > 0.005
+					or (top + half - point(i + 1)).Magnitude > 0.005
+					or cf.UpVector.Y < 0.9701
+					or road.Size.Z ~= w.outdoor.width
+					or road.Size.Y ~= 1
+				then
+					problem("Road seam or slope mismatch " .. l.from .. " to " .. l.to)
+				end
 			end
 			for _, id in { l.from, l.to } do
+				if buildings[id] then
+					for _, name in { "House_Roof", "House_Walk", "House_Header", "House_Back" } do
+						expectClass({ "Workspace", "Map", id, name }, "Part")
+					end
+				end
 				for _, p in map[id]:GetChildren() do
 					if not p:IsA("BasePart") or not p.CanCollide or p.Name:match("^Road_") then
 						continue
 					end
 					local rel = p.CFrame.Position - a
-					local extent = if d.X ~= 0 then p.Size.X else p.Size.Z
-					local width = if d.X ~= 0 then p.Size.Z else p.Size.X
-					local side = if d.X ~= 0 then rel.Z else rel.X
+					local function projection(v)
+						return math.abs(v:Dot(p.CFrame.RightVector)) * p.Size.X
+							+ math.abs(v:Dot(p.CFrame.LookVector)) * p.Size.Z
+					end
+					local extent, width = projection(axis), projection(perp)
 					local t = rel:Dot(axis)
+					local u = math.clamp((t - pads[l.from] / 2) / (spacing - (pads[l.from] + pads[l.to]) / 2), 0, 1)
+					local segment = math.min(segments - 1, math.floor(u * segments))
+					local centerline = point(segment) + (point(segment + 1) - point(segment)) * (u * segments - segment)
+					local side = (p.CFrame.Position - centerline):Dot(perp)
+					local inward = if id == l.to then t - spacing else -t
+					if
+						buildings[id]
+						and inward + extent / 2 > 0
+						and inward - extent / 2 < 12
+						and math.abs(rel:Dot(perp)) < width / 2 + 3
+						and p.CFrame.Position.Y + p.Size.Y / 2 > centers[id].Y + 0.501
+						and p.CFrame.Position.Y - p.Size.Y / 2 < centers[id].Y + 7.5
+					then
+						problem("Blocked entrance " .. id .. "/" .. p.Name)
+					end
 					local function deck(offset)
 						local along =
 							math.clamp((offset - pads[l.from] / 2) / (spacing - (pads[l.from] + pads[l.to]) / 2), 0, 1)

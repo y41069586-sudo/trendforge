@@ -173,6 +173,8 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • P8/P9 Küstenviertel** – Optional erzeugt `npm run landscape -- --natural --seed 44 --loops 3 --buildings 6` unregelmäßige Küsten, zwölf ebene Kurven, fünf gerade Rampen und sechs Gebäude. Studio, Pavillon und Werkstatt passen sich an Grundstück und Zufahrt an. Lune prüft Fahrbahnsegmente und Eingänge am Export. In Blender angesehen, in Roblox Studio ungesehen. Kreuzungen bleiben auf einem Raster. Fahrphysik und Spielablauf sind offen.
+
 - **Phase 5 • P8 offene Welten** – npm run landscape erzeugt reproduzierbare Straßennetze mit Höhen, Rampen, Rundwegen und freien Grundstücken. Küste und schwebende Variante lokal exportiert, in Blender geprüft. 24 Seeds sowie absichtlich versetzte, blockierte und entfernte Fahrbahn getestet. Rastergebundene Geometrie, dekoratives Wasser, keine Gebäude oder Spielökonomie aus diesem Befehl. Roblox-Physik und Studio offen.
 
 - **Phase 5 • P11/P12 Programmierung fehlender Mechaniken** – Architektur definiert vorab Aufrufe und Erwartungen. Lokale Suche über exakte Verträge, begrenzte Luau-Synthese für Besitzregeln, sonst eigene Modellrolle innerhalb des Baubudgets. Lune prüft isolierte Regeln und Aufruf durch Servercode. Offline-Modell mit absichtlichem Fehler, einer Reparatur und Wiederverwendung zwischen Fischfang und Lieferung getestet. Keine Live-Generierung, keine echte Gleichzeitigkeit, keine Studio-Abnahme.

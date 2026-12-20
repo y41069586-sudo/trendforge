@@ -28,6 +28,12 @@ if "--rooms" in sys.argv:
                     continue
                 other = link["to"] if link["from"] == r["id"] else link["from"]
                 dest = next(t for t in rooms if t["id"] == other)
+                if r.get("building"):
+                    dx, dz = dest["x"]-r["x"], dest["z"]-r["z"]
+                    dist = r["pad"]*.78
+                    points.append(dict(position=[x+dist*dx+dz*dist*.45,y+22,z+dist*dz-dx*dist*.45],
+                                       lookAt=[x-dx*10,y+8,z-dz*10],label=r["id"]+"-front"))
+                    continue
                 points.append(dict(position=[x, y+7, z], lookAt=[
                     spacing*dest["x"], 16*dest.get("floor",0)+3, spacing*dest["z"]],
                     label=r["id"]+"-"+other))

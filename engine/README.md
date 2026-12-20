@@ -38,6 +38,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | M3 • system lookup | Exact IDs expose side-specific method declarations and signals from conventional library source. Tested locally, live model usage pending. |
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Lune runs custom checks and replays server interactions and client cue callbacks for simulated parties of 1, 2 and 4. Paid generation unverified. |
 | M4 • BM25 and benchmark | 3 of 60 prompts rebuilt twice. 4 of 180 criteria passed, 176 pending. No live token measurements. |
+| P8/P9 • outdoor districts | Optional curved roads, coastal outcrops and three configurable building types. Lune checks segments and entrances. Blender preview only, Roblox Studio pending. |
 | P8 • open landscapes | Seeded road networks, branching and loop budgets, elevated junctions, flat expansion sites, terraced coastal or floating scenery. Lune inspects deck alignment in Rojo exports. |
 | P11–12 • mechanic implementation | Architect call contracts, bounded local ownership synthesis, model source generation, server integration checks and exact contract reuse. Verified offline only. |
 | P11 • mechanic planning | 32 bilingual rules, role-specific hints, dependency resolution, suggested playtests and an abstract resource search. Matched systems are unverified until individually tested. |
@@ -131,7 +132,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance • 2026-12-19
 
-All 83 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 85 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
@@ -159,6 +160,7 @@ Run these in engine with RISEBRICK_TYPES set to the Roblox definitions and Rojo,
 
 ```bash
 npm run landscape -- --seed 44 --loops 3
+npm run landscape -- --natural --seed 44 --loops 3 --buildings 6
 npm run landscape -- --seed 783 --style sky --columns 4 --rows 2 --plots 4 --loops 1 --relief 4
 ```
 
@@ -166,7 +168,11 @@ Each prints the output folder containing spec.json, report.json and project/game
 
 The seeded planner connects 2–6 columns and rows via a spanning tree, then adds independent cycles and perimeter plots. The same geometry also accepts custom GameSpec v3 graphs. Set world.outdoor with style coast or sky, spacing 112–200 and width 10–24. Use adjacent bare yard cells with floor elevations in 16-stud units. Road nodes span 48 studs. An optional pad of 64–96 reserves a terminal plot with 10-stud margins. Keep link grades at or below 25%. Locks, lifts and indoor furnishings are excluded in this mode. The scenery uses verified Pine, Boulder and LampPost geometry. The part budget is 3,500 per outdoor map.
 
-Smoke tests cover 24 seeds and intentionally shift a ramp, obstruct a lane and remove a deck before Rojo export. Lune checks connectivity geometry at each declared link. No Roblox physics or mobile performance measurements yet. Roads are straight between orthogonal junctions. Water is decorative and non-colliding. Scenic outcrops are outside the route network. Plots remain empty until game-specific construction is attached.
+Smoke tests cover 24 seeds and intentionally shift a ramp, obstruct a lane and remove a deck before Rojo export. Lune checks connectivity geometry at each declared link. No Roblox physics or mobile performance measurements yet. By default, roads are straight between orthogonal junctions. Water is decorative and non-colliding. Scenic outcrops are outside the route network. Plots default to empty.
+
+Use `--natural` for 192-stud spacing, irregular outcrops and ten-section curves on level links. Ramps stay straight. Custom links can set a signed `bend` up to 18 studs and at most one seventh of the clear run at spacing 192 or higher. Lune checks the physical road and visible surface separately.
+
+Independently, `--buildings N` fills up to N terminal plots (N must not exceed the plot count). Set a plot's `building` to `studio`, `pavilion` or `workshop` in custom specs. The footprint scales with the pad and the entrance faces the connected road. Append `--rooms Plot1 Plot2 Plot3` to the Blender command for front views of the example above. Buildings add geometry and furniture only. Reduce the grid or building count if the part limit is exceeded.
 
 ## Modular levels
 
