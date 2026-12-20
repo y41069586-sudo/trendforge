@@ -525,7 +525,7 @@ export async function generate(
         .map(({ key, type, mount }) => ({ key, type, mount }));
       const level = await ask("level-builder", {
         spaces: plan.spaces,
-        task: "Design the playable footprint around the requested actions. Prefer open yards for aviation and outdoor plots. Do not invent rooms for outdoor traversal. For interiors, describe the purpose of each room and choose functional dressing.groups or individual mounted items. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
+        task: "Design the playable footprint around the requested actions. For outdoor networks set world.outdoor, use bare adjacent yard cells with no openAir, lift, lock, furniture, props or pickups. Use pad 64–96 only for empty build plots at dead ends. Other cells form road junctions. Keep slopes at most 25 percent and one floor per step with spacing 160. For a single airport use openAir instead. Do not invent rooms for outdoor traversal. For interiors, describe the purpose of each room and choose functional dressing.groups or individual mounted items. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
         manifest,
         clusters,
         architecture,

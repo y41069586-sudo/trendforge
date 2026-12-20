@@ -1,3 +1,9 @@
+import {
+  exterior,
+  validateExterior,
+  checkGrade,
+  outdoorAssets,
+} from "./exterior.ts";
 import { collection } from "./collection.ts";
 import { furnish } from "./furnish.ts";
 import { readFileSync } from "node:fs";
@@ -73,6 +79,13 @@ export function assetsFor(keys: string[]) {
 }
 
 export const World = z.object({
+  outdoor: z
+    .object({
+      spacing: z.int().min(112).max(200).default(160),
+      width: z.int().min(10).max(24).default(18),
+      style: z.enum(["coast", "sky"]).default("coast"),
+    })
+    .optional(),
   seed: z.int().min(0).max(2147483647).optional(),
   spawn: key,
   patrol: z.array(key).default([]),
@@ -88,6 +101,7 @@ export const World = z.object({
           .regex(/^[^<>\r\n]+$/)
           .optional(),
         floor: grid.optional(),
+        pad: z.int().min(64).max(96).optional(),
         x: grid,
         z: grid,
         kind: z.enum(["room", "hall", "yard"]),
@@ -117,13 +131,15 @@ export const World = z.object({
 export type World = z.infer<typeof World>;
 type Room = World["rooms"][number];
 const span = 32;
-const at = (r: Room) => [r.x * span, r.z * span];
+const at = (r: Room, step = span) => [r.x * step, r.z * step];
 
 export function validateWorld(w: World, keys: string[]) {
+  validateExterior(w);
   const rooms = new Map(w.rooms.map((r) => [r.id, r]));
   const assets = assetsFor([
     ...new Set([
       ...keys,
+      ...(w.outdoor ? outdoorAssets : []),
       ...w.rooms.flatMap((r) => furnish(r, w.seed ?? 0).map((i) => i.model)),
     ]),
   ]);
@@ -166,7 +182,7 @@ export function validateWorld(w: World, keys: string[]) {
           a.x !== b.x ||
           a.z !== b.z ||
           (a.floor ?? 0) === (b.floor ?? 0)
-        : (a.floor ?? 0) !== (b.floor ?? 0) ||
+        : (!w.outdoor && (a.floor ?? 0) !== (b.floor ?? 0)) ||
           Math.abs(a.x - b.x) + Math.abs(a.z - b.z) !== 1) ||
       edges.has(id)
     )
@@ -180,6 +196,7 @@ export function validateWorld(w: World, keys: string[]) {
       )
     )
       throw Error("Ambiguous lift " + id);
+    if (w.outdoor) checkGrade(a, b, w.outdoor.spacing);
     edges.add(id);
   }
   // Unlocking is monotone. Each new reachable room can supply a missing key.
@@ -254,7 +271,7 @@ export function workspaceFor(w: World, keys: string[]) {
     trim = [0.11, 0.27, 0.26],
     warm = [0.94, 0.64, 0.22];
   for (const r of w.rooms) {
-    const [x, z] = at(r);
+    const [x, z] = at(r, w.outdoor?.spacing);
     const model: Node = { $className: "Model" };
     map[r.id] = model;
     function box(
@@ -299,6 +316,21 @@ export function workspaceFor(w: World, keys: string[]) {
       };
       model[name] = part;
       return part;
+    }
+    if (w.outdoor) {
+      exterior(w, r, catalog, box);
+      const size = (r.pad ?? 48) - 1;
+      box("Zone", [0, 5, 0], [size, 10, size], grey, "Concrete", true);
+      for (const name of ["Audio", "Camera", "Waypoint", "Lamp"])
+        box(
+          name,
+          [0, name === "Waypoint" ? 3 : 10, 0],
+          [1, 1, 1],
+          warm,
+          "Concrete",
+          true,
+        );
+      continue;
     }
     box("Floor", [0, -0.5, 0], [32, 1, 32], [0.2, 0.24, 0.25]);
     if (r.finish === "tile") {
@@ -497,7 +529,13 @@ export function workspaceFor(w: World, keys: string[]) {
       }
     }
   }
-  const [x, z] = at(w.rooms.find((r) => r.id === w.spawn)!);
+  if (
+    w.outdoor &&
+    w.rooms.reduce((n, r) => n + Object.keys(map[r.id] as Node).length - 1, 0) >
+      3500
+  )
+    throw Error("Outdoor part budget exceeded");
+  const [x, z] = at(w.rooms.find((r) => r.id === w.spawn)!, w.outdoor?.spacing);
   return {
     ...(w.rooms.some((r) => r.openAir)
       ? {
