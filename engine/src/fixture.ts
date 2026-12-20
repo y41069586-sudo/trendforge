@@ -18,7 +18,14 @@ export function fixture(spec: GameSpec): Model {
   } = spec;
   const answers = {
     designer: { meta, design },
-    architect: { systems, tests, story, multiplayer, monetization },
+    architect: {
+      systems,
+      tests,
+      story,
+      multiplayer,
+      monetization,
+      mechanics: [],
+    },
     "level-builder": { world },
     programmer: { systems, custom },
     "asset-curator": { assets },

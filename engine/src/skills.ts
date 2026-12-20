@@ -123,3 +123,26 @@ export function reuse(dir: string, query: string) {
   if (hash(data) !== row.digest) throw Error("Changed skill content");
   return parseSpec(JSON.parse(data));
 }
+
+// A candidate is scoped to this workspace's local skill directory. Match the
+// complete ordered contract and re-run every gate in the receiving build.
+export function reusableMechanic(
+  dir: string,
+  task: import("./spec.ts").Contract,
+) {
+  for (const row of searchSkills(dir, task.purpose)) {
+    if (row.status !== "local-only" || !row.evidence?.passed.includes("custom"))
+      continue;
+    const data = readFileSync(join(dir, row.id, "spec.json"), "utf8");
+    if (hash(data) !== row.digest) throw Error("Changed skill content");
+    const candidate = parseSpec(JSON.parse(data)).custom.find(
+      (m) =>
+        m.isolated &&
+        m.name === task.name &&
+        m.purpose === task.purpose &&
+        JSON.stringify(m.checks) === JSON.stringify(task.checks),
+    );
+    if (candidate)
+      return { source: candidate.source, build: row.build, digest: row.digest };
+  }
+}

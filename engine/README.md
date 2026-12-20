@@ -38,6 +38,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | M3 • system lookup | Exact IDs expose side-specific method declarations and signals from conventional library source. Tested locally, live model usage pending. |
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Lune runs custom checks and replays server interactions and client cue callbacks for simulated parties of 1, 2 and 4. Paid generation unverified. |
 | M4 • BM25 and benchmark | 3 of 60 prompts rebuilt twice. 4 of 180 criteria passed, 176 pending. No live token measurements. |
+| P11–12 • mechanic implementation | Architect call contracts, bounded local ownership synthesis, model source generation, server integration checks and exact contract reuse. Verified offline only. |
 | P11 • mechanic planning | 32 bilingual rules, role-specific hints, dependency resolution, suggested playtests and an abstract resource search. Matched systems are unverified until individually tested. |
 | P8 / P10 • offline route | Opt-in composition of 3–10 connected rooms with shared access cards, locked doors and team objectives. Lune replay exercises the exported server module. No language model. |
 | P8 / P9 • work areas | Ten functional sets for previously bare rooms in plans up to ten rooms, without a dedicated prop or hiding spot. Paired seating or storage, supported objects and a reserved approach to the card. The standard part limit still applies. |
@@ -101,6 +102,16 @@ Selene normally downloads the Roblox API from GitHub. That does not always work,
 
 To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `selene generate-roblox-std` with internet access.
 
+## Implementing missing mechanics
+
+The architect can specify up to eight standalone server rules in `mechanics`. A contract has a stable name, purpose and 2–32 ordered function calls with scalar inputs and expected results. Include accepted and rejected actions. Real Messages responses must supply an explicit array. Existing GameSpecs remain valid. Inspect contracts.json when present, report.mechanics for initial source provenance and cost.json for retries and model usage.
+
+The build first searches local skills for the same name, purpose and ordered checks, verifies the saved spec digest and rechecks the module in the receiving build. For an uncached contract with `strategy: "ownership"`, the engine tries a finite search over up to four methods taking a resource string and numeric actor and returning a boolean. Each method accepts one ownership relation and either sets, clears or keeps the holder. Only a unique solution emits Luau. Other well-formed contracts go to the mechanic role through the existing model, budget and deadline. Running the local synthesizer does not itself need an API. Free-form planning still requires an architect response.
+
+The programmer supplies server glue. Lune loads isolated rules without Roblox services and replays assertions on a fresh instance. Another instance must be called through the server system registry during the glue test. A failed gate returns findings to the programmer. Repairs cannot discard contract checks or move an isolated rule to a client. Only locally passing builds enter local skills. Human review remains mandatory for promotion. Do not mix customer skill directories.
+
+With the engine tools configured, run `node --test src/mechanics.test.ts`. Offline fixtures exercise competing claims in serialized order, one deliberate repair, cross-prompt reuse, rejected test changes, disconnected glue, ambiguous specifications and synthesized code on unseen inputs. The input adapter is a harness. It does not verify live concurrency, player identity, disconnect cleanup, physical distance or real gameplay. The mechanic role has not run on a paid model.
+
 ## Mechanic planning without model access
 
 Run `npm run plan -- "Build a multiplayer underwater restaurant tycoon where players catch fish, hire staff and expand their restaurant."` inside engine. This prints JSON without starting a build. In normal builds, inspect intent.json and intent-review-<round>.json. Designers get constraints, architects get candidate systems and acceptance ideas, level builders get spatial requirements and programmers get missing behaviors. The original prompt remains authoritative. English and German keywords can miss implied actions or misread negation. A suggested system can be replaced by custom code. Its presence does not establish coverage.
@@ -119,7 +130,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance • 2026-12-19
 
-All 75 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 80 Node tests and 72 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 

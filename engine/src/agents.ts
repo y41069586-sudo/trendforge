@@ -2,7 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 import { Rejected, type Model, type Message, type Completion } from "./llm.ts";
 import { tools } from "./tools.ts";
-import { GameSpec } from "./spec.ts";
+import { Contracts, GameSpec } from "./spec.ts";
 import type { Finding } from "./pipeline.ts";
 
 export const roles = {
@@ -13,7 +13,7 @@ export const roles = {
     monetization: true,
     multiplayer: true,
     tests: true,
-  }),
+  }).extend({ mechanics: Contracts }),
   "level-builder": GameSpec.pick({ world: true }),
   programmer: GameSpec.pick({ custom: true, systems: true }),
   "asset-curator": GameSpec.pick({ assets: true }),

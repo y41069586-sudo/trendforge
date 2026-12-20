@@ -1,3 +1,4 @@
+import { synthesize } from "./ownership.ts";
 import { intent, compareIntent, type Intent } from "./intent.ts";
 import { compileRoute } from "./route.ts";
 import { composeDraft } from "./room-plan.ts";
@@ -23,7 +24,7 @@ import { converse, roles, owner, type Role } from "./agents.ts";
 import { workspace } from "./tools.ts";
 import { deadline as clock } from "./deadline.ts";
 import { Rejected, type Model } from "./llm.ts";
-import { GameSpec, parseSpec } from "./spec.ts";
+import { Contracts, CustomModule, GameSpec, parseSpec } from "./spec.ts";
 import { writeProject, slugify } from "./build.ts";
 import {
   libraryTestGate,
@@ -32,7 +33,7 @@ import {
   typeGate,
   type GateResult,
 } from "./gates.ts";
-import { remember, searchSkills, reuse } from "./skills.ts";
+import { remember, searchSkills, reuse, reusableMechanic } from "./skills.ts";
 import { simulate } from "./simulation.ts";
 import { loadLibrary } from "./library.ts";
 import { searchLibrary, searchDocs } from "./reference.ts";
@@ -209,6 +210,8 @@ export async function generate(
       AbortSignal.timeout(remaining()),
       ...(options.signal ? [options.signal] : []),
     ]);
+  const implementation = CustomModule.pick({ source: true }).strict();
+  const mechanics: { name: string; origin: string; digest?: string }[] = [];
   let plan: Intent | undefined;
   let coverage: ReturnType<typeof compareIntent> | undefined;
   let analysis: ReturnType<typeof trendBrief> | undefined;
@@ -374,6 +377,7 @@ export async function generate(
         save("briefs.json", notes);
         return notes[agent];
       }
+      if (agent === "mechanic") return implementation.parse(answer);
       const shape = roles[agent as Role].shape;
       const fields = z.record(z.string(), z.unknown()).parse(answer);
       if (Object.keys(fields).some((k) => !Object.hasOwn(shape, k)))
@@ -448,7 +452,9 @@ export async function generate(
       });
       const library = loadLibrary();
       const architecture = await ask("architect", {
-        task: "Choose systems, monetization, multiplayer, story and measurable tests. Plan playable spaces around the mechanics. Hints are tentative. Preserve the full prompt, including unrecognized requests and exclusions.",
+        prompt,
+        twist,
+        task: "Choose systems, monetization, multiplayer, story and measurable tests. Plan playable spaces around the mechanics. Hints are tentative. Preserve the full prompt, including unrecognized requests and exclusions. For each missing deterministic gameplay rule, define a reusable mechanics contract with stable name and purpose, and ordered scalar call checks including success, denial and boundary cases. Cover novel mechanics outside the hints. These modules own server state and accept validated inputs. For exclusive ownership, set strategy to ownership with methods (resource string, actor number) returning boolean. Include contention, invalid release, valid release and reacquisition. Omit strategy for all other behaviors. Use an empty list only when no standalone logic is needed.",
         hints: plan.mechanics.map(({ id, systems, check }) => ({
           id,
           systems,
@@ -466,16 +472,50 @@ export async function generate(
             limits,
             evidence,
           })),
-        schema: z.toJSONSchema(
-          GameSpec.pick({
-            systems: true,
-            story: true,
-            monetization: true,
-            multiplayer: true,
-            tests: true,
-          }),
-        ),
+        schema: z.toJSONSchema(roles.architect),
       });
+      const contracts = model?.protocol
+        ? Contracts.parse(
+            (architecture as { mechanics?: unknown }).mechanics ??
+              (model.fixture ? [] : undefined),
+          )
+        : [];
+      if (new Set(contracts.map((t) => t.name)).size !== contracts.length)
+        throw Error("Duplicate mechanic contract");
+      const modules: GameSpec["custom"] = [];
+      if (contracts.length) save("contracts.json", contracts);
+      for (const contract of contracts) {
+        const cached = await local("mechanic-lookup", () =>
+          reusableMechanic(skills, contract),
+        );
+        const synthesized =
+          !cached && contract.strategy === "ownership"
+            ? await local("mechanic-synthesis", () => synthesize(contract))
+            : undefined;
+        const code =
+          cached ??
+          synthesized ??
+          implementation.parse(
+            await ask("mechanic", {
+              task: "Write a self-contained --!strict Luau module returning a table of dot functions. Implement the contract for arbitrary valid inputs, never hardcode test cases. Keep mutable state private. No services, I/O, Init, Start or dependencies. Ordered checks run on one instance.",
+              contract,
+              schema: z.toJSONSchema(implementation),
+            }),
+          );
+        modules.push({
+          name: contract.name,
+          purpose: contract.purpose,
+          checks: contract.checks,
+          isolated: true,
+          side: "server",
+          source: code.source,
+        });
+        mechanics.push({
+          name: contract.name,
+          origin: cached?.build ?? (synthesized ? "synthesized" : "generated"),
+          digest: cached?.digest,
+        });
+      }
       const uses =
         GameSpec.shape.systems.safeParse(
           (architecture as { systems: unknown }).systems,
@@ -493,6 +533,13 @@ export async function generate(
         schema: z.toJSONSchema(roles["level-builder"]),
       });
       const glue = await ask("programmer", {
+        supplied: contracts.length
+          ? {
+              contracts,
+              instructions:
+                'These server modules are already installed. Do not output them. Bind each via ctx.systems["custom/Name"] in server Init. Call its methods using dot notation from a server handler with validated inputs. Test the handler via ordered call checks so each supplied module runs through the server glue.',
+            }
+          : undefined,
         implementationHints: plan.mechanics
           .filter((m) => m.custom)
           .map(({ id, custom, check }) => ({ id, custom, check })),
@@ -521,9 +568,20 @@ export async function generate(
             schema: z.toJSONSchema(roles["asset-curator"]),
           })
         : {};
-      draft = Object.assign({}, design, architecture, level, glue, curated, {
-        version: 3,
-      });
+      const combined = Object.assign(
+        {},
+        design,
+        architecture,
+        level,
+        glue,
+        curated,
+        {
+          version: 3,
+        },
+      ) as GameSpec;
+      draft = modules.length
+        ? { ...combined, custom: [...modules, ...(combined.custom ?? [])] }
+        : combined;
     }
     for (;;) {
       issues = [];
@@ -647,7 +705,10 @@ export async function generate(
         const fields = roles[role];
         const previous = draft as GameSpec;
         const patch = await ask(role, {
-          task: "Repair only your fields. Return their full replacement. Preserve features and every test.",
+          lockedMechanics: previous.custom
+            ?.filter((m) => m.isolated)
+            .map(({ name, purpose, checks }) => ({ name, purpose, checks })),
+          task: "Keep isolated modules server-only and self-contained. Their source can change but preserve isolated=true, purpose and checks. Repair only your fields. Return their full replacement. Preserve features and every test.",
           fields: Object.fromEntries(
             Object.keys(fields.shape).map((k) => [
               k,
@@ -673,6 +734,8 @@ export async function generate(
           const match = next.custom?.find(
             (c) => c.name === m.name && c.side === m.side,
           );
+          if (m.isolated && (!match?.isolated || match.purpose !== m.purpose))
+            throw Error("Changed mechanic contract");
           if (JSON.stringify(match?.checks) !== JSON.stringify(m.checks))
             throw Error("Changed custom checks");
         }
@@ -703,6 +766,7 @@ export async function generate(
     mode,
     place,
     coverage,
+    mechanics,
     quality: profile
       ? decision(
           id,
