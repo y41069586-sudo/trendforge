@@ -47,13 +47,14 @@ export const DevProduct = z.object({
 });
 
 const scalar = z.union([z.number(), z.string().max(512), z.boolean()]);
+const Call = z.object({
+  kind: z.literal("call"),
+  method: Identifier,
+  args: z.array(scalar).max(16),
+  expected: scalar,
+});
 const CustomCheck = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("call"),
-    method: Identifier,
-    args: z.array(scalar).max(16),
-    expected: scalar,
-  }),
+  Call,
   z.object({
     kind: z.literal("count"),
     system: SystemId,
@@ -61,12 +62,23 @@ const CustomCheck = z.discriminatedUnion("kind", [
     expected: z.int().positive(),
   }),
 ]);
+export const Contract = z
+  .object({
+    name: Identifier.max(64),
+    strategy: z.literal("ownership").optional(),
+    purpose: z.string().trim().min(1).max(400),
+    checks: z.array(Call).min(2).max(32),
+  })
+  .strict();
+export type Contract = z.infer<typeof Contract>;
+export const Contracts = z.array(Contract).max(8);
 export const CustomModule = z.object({
   name: Identifier,
   side: z.enum(["server", "client", "shared"]),
   /** One sentence: why the library could not do this. Reviewed before promotion. */
   purpose: z.string().min(1),
   source: z.string().min(1).max(96000),
+  isolated: z.boolean().optional(),
   checks: z.array(CustomCheck).max(32).optional(),
 });
 
@@ -180,6 +192,18 @@ export function parseSpec(input: unknown): GameSpec {
       throw new SpecError("Missing story trigger " + step.key);
   }
   for (const mod of custom) {
+    if (
+      mod.isolated &&
+      (mod.side !== "server" ||
+        !Contract.safeParse({
+          name: mod.name,
+          purpose: mod.purpose,
+          checks: mod.checks,
+        }).success)
+    )
+      throw new SpecError(
+        "Custom isolated mechanics require server-side call checks",
+      );
     if (
       /DataStoreService|GetDataStore|GetOrderedDataStore|HttpService|rbxassetid:|https?:|require\s*\(\s*\d/i.test(
         mod.source,

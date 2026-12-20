@@ -107,7 +107,8 @@ export function writeProject(
   writeFileSync(
     join(projectDir, "custom-tests.json"),
     JSON.stringify(
-      spec.custom.map(({ name, side, checks }) => ({
+      spec.custom.map(({ name, side, checks, isolated }) => ({
+        isolated,
         name,
         side,
         checks: checks ?? [],

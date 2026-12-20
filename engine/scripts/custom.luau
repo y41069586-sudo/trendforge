@@ -146,14 +146,33 @@ local function context(side)
 end
 local checks = 0
 local loaded = {}
+local bindings = {}
+local isolatedChecks = 0
 local contexts = { server = context("server"), client = context("client") }
 for _, m in modules do
 	local path = "src/" .. m.side .. "/Systems/custom/" .. m.name .. ".luau"
-	local value = loadSource(fs.readFile(root .. "/" .. path), path, environment(m.side))
+	local source = fs.readFile(root .. "/" .. path)
+	local value = loadSource(source, path, environment(if m.isolated then "shared" else m.side))
 	assert(type(value) == "table", path .. ":1: expected module table")
 	loaded[m.name] = value
 	local id = "custom/" .. m.name
-	if m.side == "shared" then
+	if m.isolated then
+		-- Contract assertions run on a fresh instance. Server glue must separately
+		-- exercise this same module through the runtime system registry.
+		assert(not value.Init and not value.Start, path .. ":1: isolated mechanics cannot register lifecycle hooks")
+		local live = loadSource(source, path, environment("shared"))
+		local proxy = {}
+		bindings[m.name] = false
+		for _, check in m.checks do
+			local method = check.method
+			assert(type(live[method]) == "function", path .. ":1: missing method " .. method)
+			proxy[method] = function(...)
+				bindings[m.name] = true
+				return live[method](...)
+			end
+		end
+		contexts.server.systems[id] = table.freeze(proxy)
+	elseif m.side == "shared" then
 		for _, ctx in contexts do
 			ctx.shared[id] = value
 		end
@@ -177,7 +196,7 @@ for _, phase in { "Init", "Start" } do
 end
 for _, m in modules do
 	current = m.name
-	for _, check in m.checks do
+	for index, check in m.checks do
 		local actual
 		if check.kind == "call" then
 			actual = loaded[current][check.method](table.unpack(check.args))
@@ -189,15 +208,26 @@ for _, m in modules do
 			current
 				.. ".luau:1: check failed for "
 				.. check.method
+				.. " step "
+				.. tostring(index)
 				.. " expected "
 				.. tostring(check.expected)
 				.. " got "
 				.. tostring(actual)
 		)
 		checks += 1
+		if m.isolated then
+			isolatedChecks += 1
+		end
 	end
 end
-local evidence = { customModules = #modules, customChecks = checks }
+local bound = 0
+for name, called in bindings do
+	assert(called, name .. ".luau:1: server glue never exercised mechanic")
+	bound += 1
+end
+local evidence =
+	{ customModules = #modules, customChecks = checks, mechanicBindings = bound, mechanicChecks = isolatedChecks }
 if require("@lune/process").args[2] == "story" then
 	local original = serde.decode("json", raw)
 	if #original.story > 0 then
