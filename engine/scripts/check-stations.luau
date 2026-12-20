@@ -6,9 +6,11 @@ local r = require("@lune/roblox")
 local luau = require("@lune/luau")
 local dir = assert(require("@lune/process").args[1], "Expected project directory") .. "/"
 local config = serde.decode("json", fs.readFile(dir .. "src/shared/Config.json"))
-local map = r.deserializePlace(fs.readFile(dir .. "game.rbxlx")).Workspace.Map
+local place = r.deserializePlace(fs.readFile(dir .. "game.rbxlx"))
+local map = place.Workspace.Map
 local status = {}
 local prompts = {}
+local tags = {}
 local locations = {}
 local services = {
 	Players = { PlayerRemoving = { Connect = function() end } },
@@ -38,6 +40,14 @@ local env = {
 	},
 	Instance = {
 		new = function(name)
+			if name == "BillboardGui" then
+				local tag = {}
+				table.insert(tags, tag)
+				return tag
+			end
+			if name == "TextLabel" then
+				return {}
+			end
 			assert(name == "ProximityPrompt", "Expected prompt")
 			local mock = { Enabled = true }
 			mock.Triggered = {
@@ -50,6 +60,9 @@ local env = {
 		end,
 	},
 	Color3 = r.Color3,
+	Vector3 = r.Vector3,
+	UDim2 = r.UDim2,
+	Enum = r.Enum,
 }
 for _, room in config.world.rooms do
 	if room.activity then
@@ -57,25 +70,26 @@ for _, room in config.world.rooms do
 		locations[room.id] = { House_Station = { Parent = true, Position = p.CFrame.Position }, House_Light = {} }
 	end
 end
-local function read(side)
-	local source = fs.readFile(dir .. "src/" .. side .. "/Systems/world/triggers.luau")
-	assert(source == fs.readFile("library/world/triggers/" .. side .. ".luau"), "Trigger source mismatch")
+local function read(side, id: string?)
+	local system = id or "world/triggers"
+	local root = if side == "server" then place.ServerScriptService else place.ReplicatedStorage
+	local systems = root.Trendforge.Systems
+	local source = if id then systems.economy.logistics.Source else systems.world.triggers.Source
+	assert(
+		source == fs.readFile("library/" .. system .. "/" .. side .. ".luau"),
+		"Exported source mismatch: " .. system
+	)
 	return luau.load(source, { environment = env, injectGlobals = false })()
 end
 local S = read("server")
-S:Init(
-	config.systems["world/triggers"],
-	{
-		shared = { ["world/triggers"] = read("shared"), ["core/signal"] = {
-			new = function()
-				return {}
-			end,
-		} },
-		world = config.world,
-	}
-)
-assert(#prompts > 0 and config.systems["world/triggers"].stations, "No active stations")
-local count = #prompts
+S:Init(config.systems["world/triggers"], {
+	shared = { ["world/triggers"] = read("shared"), ["core/signal"] = {
+		new = function()
+			return {}
+		end,
+	} },
+	world = config.world,
+})
 local function player(pos, health)
 	return {
 		GetAttribute = function()
@@ -96,6 +110,98 @@ local function player(pos, health)
 		},
 	}
 end
+local delivery = config.systems["economy/logistics"]
+if delivery then
+	local function replay(process: boolean, invest: boolean)
+		table.clear(prompts)
+		table.clear(tags)
+		table.clear(status)
+		local system = read("server", "economy/logistics")
+		system:Init(delivery, {
+			shared = { ["economy/logistics"] = read("shared", "economy/logistics") },
+			systems = { ["world/triggers"] = S },
+			world = config.world,
+		})
+		local rooms = {}
+		for _, room in config.world.rooms do
+			if room.activity then
+				table.insert(rooms, room.id)
+			end
+		end
+		assert(#prompts == #rooms, "Delivery station count mismatch")
+		local sink = #rooms - (if delivery.upgrade then 1 else 0)
+		local score, capacity, batch, trips, actions = 0, 1, 0, 0, 0
+		local function interact(i: number)
+			local p = prompts[i]
+			assert(p.Parent == locations[rooms[i]].House_Station and p.Enabled, "Wrong active station")
+			for j, button in prompts do
+				assert(
+					tags[j].Parent == button.Parent and tags[j].Enabled == button.Enabled,
+					"Waypoint and prompt disagree"
+				)
+			end
+			local at = p.Parent.Position
+			local prior = status.Objective
+			p.trigger(player(at + r.Vector3.new(10, 0, 0), 100))
+			p.trigger(player(at, 0))
+			assert(status.Objective == prior and p.Enabled, "Invalid player advanced delivery")
+			-- A different simulated teammate can continue every action.
+			p.trigger(player(at, 100))
+			local after = status.Objective
+			p.trigger(player(at, 100))
+			assert(not p.Enabled and after == status.Objective and after ~= prior, "Duplicate or lost delivery action")
+			actions += 1
+		end
+		while score < delivery.goal do
+			trips += 1
+			assert(trips <= delivery.goal + 2, "Delivery cannot finish")
+			assert(not prompts[sink].Enabled, "Empty delivery allowed")
+			if invest and capacity == 1 and score >= 2 then
+				interact(#rooms)
+				capacity = 2
+				score -= 2
+			end
+			interact(1)
+			batch = capacity
+			assert(prompts[sink].Enabled == not delivery.required, "Incorrect direct route")
+			if process then
+				for j = 2, sink - 1 do
+					local i = if delivery.required then j else sink + 1 - j
+					if delivery.required and j + 1 < sink then
+						assert(not prompts[j + 1].Enabled, "Sequence skipped")
+					end
+					interact(i)
+					batch += 1
+				end
+			end
+			interact(sink)
+			score = math.min(delivery.goal, score + batch)
+			local expected = if score == delivery.goal
+				then "Contract complete  " .. score .. "/" .. delivery.goal
+				else delivery.cargo .. "  " .. score .. "/" .. delivery.goal .. "   |   Carrying 0"
+			assert(status.Objective == expected, "Unexpected delivery progress")
+		end
+		assert(status.Hint == "", "Hint still active after completion")
+		for j, p in prompts do
+			assert(not p.Enabled and not tags[j].Enabled, "Active after completion")
+		end
+		return { trips, actions }
+	end
+	local normal = replay(delivery.required, false)
+	local refined = replay(true, false)
+	local upgraded = if delivery.upgrade then replay(true, true) else nil
+	print("RISEBRICK_DELIVERY " .. serde.encode("json", {
+		goal = delivery.goal,
+		stops = #prompts,
+		baseTrips = normal[1],
+		processedTrips = refined[1],
+		upgradedTrips = if upgraded then upgraded[1] else nil,
+		checkedActions = normal[2] + refined[2] + (if upgraded then upgraded[2] else 0),
+	}))
+	return
+end
+assert(#prompts > 0 and config.systems["world/triggers"].stations, "No active stations")
+local count = #prompts
 for n = 1, count do
 	local i = count + 1 - n
 	local p = prompts[i]

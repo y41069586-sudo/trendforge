@@ -1,0 +1,13 @@
+{
+  "id":"economy/logistics",
+  "title":"Shared delivery circuit",
+  "summary":"Server-owned, cooperative delivery loop. Order outdoor rooms with distinct activities as source, one to three processing stops, destination, then optional upgrade. Each processor adds one unit once per batch. With required enabled visit them in order, otherwise any subset in any order. Spend two delivered units once between trips to double the starting batch. Owns Objective and Hint. Do not combine with story/objectives or stations mode.",
+  "genres":["any"],
+  "dependsOn":["world/triggers","ui/hud"],
+  "config":{
+    "goal":{"type":"integer","min":5,"max":60,"default":12,"description":"Net deliveries required to finish"},
+    "cargo":{"type":"enum","values":["parcels","batteries","parts","supplies"],"default":"parcels","description":"Cargo shown to the team"},
+    "upgrade":{"type":"boolean","default":false,"description":"Reserve final stop for a capacity upgrade"},
+    "required":{"type":"boolean","default":false,"description":"Require all intermediate stops in order"}
+  }
+}

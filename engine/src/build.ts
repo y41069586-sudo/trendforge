@@ -69,6 +69,15 @@ export function writeProject(
     configs[id] = resolveConfig(system.config, requested.get(id) ?? {}, id);
   }
 
+  const delivery = configs["economy/logistics"];
+  if (delivery) {
+    const stops = spec.world?.rooms.filter(r => r.activity).map(r => r.activity) ?? [];
+    if (!spec.world?.outdoor || stops.length < (delivery.upgrade ? 4 : 3) ||
+        new Set(stops).size !== stops.length || configs["world/triggers"]?.stations ||
+        order.includes("story/objectives")) {
+      throw Error("Delivery requires distinct outdoor activities, a processing stop and exclusive HUD ownership");
+    }
+  }
   if (configs["world/triggers"]?.stations &&
       (!spec.world?.rooms.some(r => r.activity) || !order.includes("ui/hud") || order.includes("story/objectives"))) {
     throw Error("Stations require activity buildings and ui/hud without story/objectives");

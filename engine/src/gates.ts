@@ -135,22 +135,21 @@ export function typeGate(dir: string, ...paths: string[]): GateResult {
   };
 }
 
-export function rulesGate(result: BuildResult): GateResult {
-  const run = spawnSync(
-    "lune",
-    [
-      "run",
-      "scripts/simulate.luau",
-      join(result.projectDir, "src/shared/Config.json"),
-    ],
-    { cwd: ENGINE_DIR, encoding: "utf8", timeout: timeout(15000) },
-  );
-  const line = run.stdout
-    ?.split("\n")
-    .find((l) => l.startsWith("RISEBRICK_SIM "));
+function runEvidenceGate(
+  gate: string,
+  script: string,
+  input: string,
+  prefix: string,
+): GateResult {
+  const run = spawnSync("lune", ["run", script, input], {
+    cwd: ENGINE_DIR,
+    encoding: "utf8",
+    timeout: timeout(15000),
+  });
+  const line = run.stdout?.split("\n").find((l) => l.startsWith(prefix));
   if (run.status !== 0 || !line)
     return {
-      gate: "rules",
+      gate,
       ok: false,
       findings: [
         run.error?.message ||
@@ -158,11 +157,28 @@ export function rulesGate(result: BuildResult): GateResult {
       ],
     };
   return {
-    gate: "rules",
+    gate,
     ok: true,
     findings: [],
-    evidence: JSON.parse(line.slice(14)),
+    evidence: JSON.parse(line.slice(prefix.length)),
   };
+}
+
+export function rulesGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "rules",
+    "scripts/simulate.luau",
+    join(result.projectDir, "src/shared/Config.json"),
+    "RISEBRICK_SIM ",
+  );
+}
+export function deliveryGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "delivery",
+    "scripts/check-stations.luau",
+    result.projectDir,
+    "RISEBRICK_DELIVERY ",
+  );
 }
 
 export function customGate(result: BuildResult, playStory = false): GateResult {
@@ -219,6 +235,8 @@ export function runGates(result: BuildResult): GateResult[] {
   if (rojo.ok) results.push(placeGate(result));
   if (results.every((g) => g.ok)) results.push(customGate(result, true));
   if (results.every((g) => g.ok)) results.push(rulesGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("economy/logistics"))
+    results.push(deliveryGate(result));
   return results;
 }
 
