@@ -54,11 +54,11 @@ const clusters = {
   care: ["IVStand", "Trolley", "VisitorChair", "Planter", "MedCart", "Stool"],
   repair: ["Stool", "CableDrum", "Trolley", "ToolTower", "Crate", "Workbench"],
   research: [
-    "VisitorChair",
-    "VisitorChair",
+    "Ficus",
+    "StandingLamp",
     "Planter",
     "WritingDesk",
-    "Stool",
+    "Planter",
     "Ficus",
   ],
   travel: [
@@ -73,8 +73,8 @@ const clusters = {
     "Sofa",
     "CoffeeTable",
     "Planter",
-    "VisitorChair",
-    "VisitorChair",
+    "CoffeeTable",
+    "Ficus",
     "CoffeeTable",
   ],
 };
@@ -95,6 +95,9 @@ export function activityAssets(a: Activity) {
       tops[k] ? [k, tops[k]] : [k],
     ),
     ...walls[a],
+    ...([...programs[a], ...clusters[a]].some((k) => tops[k])
+      ? ["VisitorChair"]
+      : []),
   ];
 }
 const intent = [
@@ -135,6 +138,36 @@ export function interpretBrief(text: string) {
   );
 }
 
+// Keep the tabletop in view from the center and both sides of the doorway.
+// Conservative box test here, then check individual Parts in the exported place.
+function masksFocus(
+  target: number[],
+  x: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+) {
+  const [tx, tz, tw, ty] = target;
+  if (h < ty) return false;
+  for (const eye of [-5, 0, 5]) {
+    for (const end of [tx - tw * 0.4, tx, tx + tw * 0.4]) {
+      const start = Math.max(
+        0,
+        (z - d / 2 - 2) / (tz - 2),
+        (5.5 - h) / (5.5 - ty),
+      );
+      const finish = Math.min(1, (z + d / 2 - 2) / (tz - 2));
+      if (start > finish) continue;
+      const a = eye + (end - eye) * start,
+        b = eye + (end - eye) * finish;
+      if (Math.min(a, b) <= x + w / 2 && Math.max(a, b) >= x - w / 2)
+        return true;
+    }
+  }
+  return false;
+}
+
 // Use actual bounds because procedural assets need not have centered pivots.
 export function interior(
   activity: Activity,
@@ -168,7 +201,14 @@ export function interior(
         Math.abs(x - a) < (w + c) / 2 + 1 && Math.abs(z - b) < (d + e) / 2 + 1,
     );
   };
-  const place = (name: string, index: number, x: number, z: number, y = 0) => {
+  const place = (
+    name: string,
+    index: number,
+    x: number,
+    z: number,
+    y = 0,
+    facing = z > depth / 2 ? -1 : 1,
+  ) => {
     const parts = assets[name].parts!;
     const bounds = [0, 1, 2].map((i) => {
       const low = Math.min(...parts.map((p) => p.offset[i] - p.size[i] / 2));
@@ -181,7 +221,7 @@ export function interior(
       occupied.push([x, z, w, d]);
     }
     // Front-row seats face the room, rear screens and wall details face the door.
-    const facing = z > depth / 2 ? -1 : 1;
+
     if (assets[name].mount === "wall") z = depth - 0.5 - d / 2;
     for (const p of parts)
       emit(
@@ -213,11 +253,31 @@ export function interior(
     for (const side of [-1, 1])
       occupied.push([side * (wide - 6), depth * 0.34, 11, 0.5]);
   const items = [...programs[activity], "StandingLamp", "Ficus"];
-  cells.forEach(([offset, z], i) => {
-    const x = (i % 2 ? 1 : -1) * offset * mirror;
+  const anchors = cells.map(([offset, z], i) => [
+    (i % 2 ? 1 : -1) * offset * mirror,
+    z,
+  ]);
+  const focus: number[][] = [];
+  const attachSeat = (index: number, name: string, x: number, z: number) => {
+    const facing = z > depth / 2 ? -1 : 1;
+    const seatZ = z + facing * seatDistance(name);
+    place("VisitorChair", index, x, seatZ, 0, -facing);
+  };
+  function seatDistance(name: string) {
+    return (assets[name].size[2] + assets.VisitorChair.size[2]) / 2 + 1.15;
+  }
+  // Mandatory anchors precede secondary furnishings, so no optional prop can steal a seat.
+  anchors.forEach(([x, z], i) => {
     const name = items[i],
       top = place(name, i, x, z);
     if (tops[name]) place(tops[name], i, x, z, top);
+    if (name === "Workbench") {
+      const surface = assets[name].parts!.find((p) => p.name === "P4")!;
+      focus.push([x, z, surface.size[0], surface.offset[1]]);
+    }
+  });
+  anchors.forEach(([x, z], i) => {
+    if (tops[items[i]]) attachSeat(i, items[i], x, z);
   });
 
   // Prefer close pairs at the same work area. Skip a secondary prop if no
@@ -235,15 +295,28 @@ export function interior(
     const slot = i % 6;
     const name = clusters[activity][slot];
     const [anchor, shift] = preferred[slot];
-    const [ax, az] = occupied[(wide >= 28 ? 2 : 0) + anchor];
-    const [w, , d] = assets[name].size;
+    const [ax, az] = anchors[anchor];
+    const [w, h, d] = assets[name].size;
     const side = Math.sign(ax) * (i >= 6 ? -1 : 1);
     let best: number[] | undefined;
     let score = Infinity;
     for (let offset = 6; offset < wide - 1; offset += 1) {
       for (let z = 4; z < depth - 1; z += 1) {
         const x = offset * side;
+        // Keep tall, narrow storage and plants out of foreground views.
+        if (
+          h >= 5 &&
+          h > w * 1.15 &&
+          (offset + w / 2 < wide - 5 || z < depth / 2)
+        )
+          continue;
         if (!available(x, z, w, d)) continue;
+        if (focus.some((target) => masksFocus(target, x, z, w, h, d))) continue;
+        if (tops[name]) {
+          const chair = assets.VisitorChair.size;
+          const seatZ = z + (z > depth / 2 ? -1 : 1) * seatDistance(name);
+          if (!available(x, seatZ, chair[0], chair[2])) continue;
+        }
         const distance = (offset - Math.abs(ax)) ** 2 + (z - az - shift) ** 2;
         if (distance < score) {
           score = distance;
@@ -254,6 +327,9 @@ export function interior(
     if (!best) continue;
     const [x, z] = best;
     const top = place(name, 20 + i, x, z);
-    if (tops[name]) place(tops[name], 20 + i, x, z, top);
+    if (tops[name]) {
+      place(tops[name], 20 + i, x, z, top);
+      attachSeat(20 + i, name, x, z);
+    }
   }
 }
