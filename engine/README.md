@@ -45,6 +45,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | P8 • open landscapes | Seeded road networks, branching and loop budgets, elevated junctions, flat expansion sites, terraced coastal or floating scenery. Lune inspects deck alignment in Rojo exports. |
 | P11–12 • mechanic implementation | Architect call contracts, bounded local ownership synthesis, model source generation, server integration checks and exact contract reuse. Verified offline only. |
 | P11 • mechanic planning | 32 bilingual rules, role-specific hints, dependency resolution, suggested playtests and an abstract resource search. Matched systems are unverified until individually tested. |
+| Gameplay • delivery circuits | Additional economy/logistics system. Offline prompt compiler, shared server progress, optional and required processing, one upgrade and an exported-code replay gate. Studio pending. |
 | P8 / P10 • offline route | Opt-in composition of 3–10 connected rooms with shared access cards, locked doors and team objectives. Lune replay exercises the exported server module. No language model. |
 | P8 / P9 • work areas | Ten functional sets for previously bare rooms in plans up to ten rooms, without a dedicated prop or hiding spot. Paired seating or storage, supported objects and a reserved approach to the card. The standard part limit still applies. |
 | P8 / P11 • functional room planning | Generated v3 rooms with fewer than three distinct models get one deterministic furnishing pass on recognized purposes. See `room-plan-<round>.json` for model changes and positions. Unresolved rooms block local acceptance. Explicit empty space is preserved. |
@@ -125,6 +126,21 @@ For orders or production, a bounded breadth-first search looks for an example pa
 
 Run `npm run plan -- --catalog` to evaluate planning only. The planner sees prompt text alone. The evaluator checks whether all expected systems appear among direct suggestions. On the 60 development prompts the first pass suggested mechanics for 23 and matched 6. After tuning on those prompts, 55 received hints and 41 matched across 156 direct suggestions. On the 12 separate prompts 10 received hints and 6 matched across 28 suggestions. Extra suggestions are counted but do not penalize matches. These samples are now measured. Keep new prompts separate for future blind evaluations. Game benchmark results are unchanged.
 
+## Delivery circuits
+
+Run from engine with the same toolchain as the examples.
+
+```bash
+npm run engine -- "Liefere 12 Batterien von der Werkstatt optional über Labor an die Klinik mit Upgrade im Café" --max-tokens 0
+npm run engine -- "Deliver 10 parcels from airport via workshop and research to clinic" --loop
+```
+
+Offline requests matching this grammar select local-delivery automatically. Use `--loop` to enforce the grammar. It cannot be combined with route, replay, trend or model generation. Choose 5–60 batteries, parcels, parts or supplies (Batterien, Pakete, Teile, Vorräte). Choose distinct places from workshop, research, clinic, airport and cafe (Werkstatt, Labor, Klinik, Flughafen, Café). The order is source, one to three intermediate stops, destination, optional upgrade site. Five distinct sites maximum. Use “via” for mandatory processing in order or “optionally via” for a direct route and optional stops. Append “with upgrade at” and a final site to allow investment.
+
+The server holds one shared batch. Each stop can add one unit per batch. Only completed deliveries count. Between trips, spend two units of progress once to raise starting capacity from one to two. At the target, further interactions are disabled. The HUD and yellow markers show currently available actions. A new server starts fresh. This system owns Objective and Hint. Leave world/triggers stations off and omit story/objectives.
+
+The delivery gate reads the shared and server modules from game.rbxlx, compares them with the trusted library and executes them with simulated services and players. It tests out-of-range and dead players, repeated inputs, choice of route, waypoint state, investment and completion. The report counts completed trips and accepted actions. It does not measure walking time or real multiplayer performance. The format is a bounded compiler, with no free-form programming or model call.
+
 ## Offline route composition
 
 Run `npm run engine -- "Archiv → Werkstatt → Apotheke → Funkraum" --route` in engine. The printed directory contains project/game.rbxlx, report.json, cost.json and the room plan. Labels are kept verbatim. Objectives and hints are English. Other supported labels include Reception, Office, Warehouse, Pharmacy, Workshop, Generator, Lounge and Ward. See functionOf in src/room-plan.ts for the vocabulary. Each of 3–10 stages must have a recognized label. Separate labels with →, -> or > inside quotes.
@@ -135,7 +151,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 91 Node tests and 73 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 94 Node tests and 75 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 

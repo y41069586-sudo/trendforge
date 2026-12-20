@@ -1,3 +1,4 @@
+import { compileDelivery, isDelivery } from "./delivery.ts";
 import { synthesize } from "./ownership.ts";
 import { intent, compareIntent, type Intent } from "./intent.ts";
 import { compileRoute } from "./route.ts";
@@ -117,6 +118,7 @@ type Event = {
   cacheRead?: number;
 };
 export type Options = {
+  loop?: boolean;
   route?: boolean;
   model?: Model;
   signal?: AbortSignal;
@@ -396,6 +398,13 @@ export async function generate(
   const history: Finding[][] = [];
   try {
     const { prompt, trend, twist } = req;
+    if (
+      options.loop &&
+      (options.route || trend || twist || model || options.replayOnly)
+    )
+      throw Error(
+        "Delivery composition is offline only and cannot be combined with route or replay",
+      );
     if (options.route && (trend || twist || model || options.replayOnly))
       throw Error("Route composition is offline only");
     if (trend) {
@@ -422,13 +431,24 @@ export async function generate(
     );
     save("intent.json", plan);
     if (options.route) mode = "local-route";
-    let draft: unknown = options.route
-      ? await local("route", () => compileRoute(prompt))
-      : await local("reference", () =>
-          trend || model?.protocol || options.replayOnly
-            ? undefined
-            : example(prompt),
-        );
+    const delivery =
+      options.loop ??
+      (!trend &&
+        !twist &&
+        !model &&
+        !options.route &&
+        !options.replayOnly &&
+        isDelivery(prompt));
+    if (delivery) mode = "local-delivery";
+    let draft: unknown = delivery
+      ? await local("delivery", () => compileDelivery(prompt))
+      : options.route
+        ? await local("route", () => compileRoute(prompt))
+        : await local("reference", () =>
+            trend || model?.protocol || options.replayOnly
+              ? undefined
+              : example(prompt),
+          );
     if (!draft && !trend && !model?.protocol) {
       draft = reuse(skills, prompt);
       if (draft) mode = "skill-replay";
@@ -670,7 +690,7 @@ export async function generate(
           for (const line of g.findings.length ? g.findings : ["No result"])
             issues.push(finding(g.gate, line));
         if (!issues.length) {
-          if (!trend && !options.route)
+          if (!trend && !options.route && !delivery)
             remember(skills, id, prompt, spec, history, {
               systems: spec.systems.map((s) => s.id),
               models: [...new Set(inspection.rooms.flatMap((r) => r.models))],

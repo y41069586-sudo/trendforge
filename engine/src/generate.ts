@@ -13,6 +13,7 @@ const { values: v, positionals } = parseArgs({
     repairs: { type: "string" },
     "test-model": { type: "boolean" },
     paid: { type: "boolean" },
+    loop: { type: "boolean" },
     route: { type: "boolean" },
   },
 });
@@ -32,6 +33,7 @@ const { dir, report } = await generate(
     repairs: Number(v.repairs ?? 2),
   },
   {
+    loop: v.loop,
     route: v.route,
     specialists: true,
     model: v.paid ? anthropic() : reference ? fixture(reference) : undefined,
