@@ -278,3 +278,90 @@ test(
     }
   },
 );
+
+test("furniture pairs stay aligned for all plot sizes and both mirrored layouts", () => {
+  const spec = landscape({
+    brief: "workshop cafe research",
+    plots: 3,
+    seed: 44,
+    natural: true,
+  });
+  const w = spec.world!;
+  for (let pad = 64; pad <= 96; pad++)
+    for (const seed of [44, 45]) {
+      w.seed = seed;
+      for (const r of w.rooms) if (r.pad) r.pad = pad;
+      const map = workspaceFor(w, spec.assets).Map as Record<string, any>;
+      for (const r of w.rooms.filter((r) => r.activity)) {
+        const p = map[r.id];
+        const axis = p.House_Walk.$properties.CFrame;
+        const along = (a: number[], b: number[]) =>
+          (a[0] - b[0]) * axis[5] + (a[2] - b[2]) * axis[11];
+        for (const k of Object.keys(p)) {
+          const match = k.match(
+            /^(House_Use_\d+_)(CoffeeTable|WritingDesk)_P4$/,
+          );
+          if (!match) continue;
+          const seat = p[match[1] + "VisitorChair_P4"].$properties.CFrame,
+            back = p[match[1] + "VisitorChair_P5"].$properties.CFrame;
+          const target = p[k].$properties;
+          const dist = along(target.CFrame, seat);
+          assert.ok(dist * along(seat, back) > 0);
+          assert.ok(
+            Math.abs(Math.abs(dist) - target.Size[2] / 2 - 2.15) < 0.02,
+          );
+        }
+      }
+    }
+});
+
+test(
+  "export review detects obscured worktop, distant chair and reversed backrest",
+  { skip: !process.env.RISEBRICK_TYPES },
+  () => {
+    const dir = mkdtempSync(join(tmpdir(), "sightlines-"));
+    try {
+      const spec = landscape({ brief: "workshop cafe", seed: 44, plots: 2 });
+      const result = writeProject(spec, join(dir, "project"));
+      const file = join(result.projectDir, "default.project.json"),
+        original = readFileSync(file, "utf8");
+      for (const fault of ["none", "screen", "distance", "direction"]) {
+        const data = JSON.parse(original),
+          { Plot1: shop, Plot2: cafe } = data.tree.Workspace.Map;
+        const seat = cafe.House_Use_1_VisitorChair_P4.$properties.CFrame;
+        const back = cafe.House_Use_1_VisitorChair_P5.$properties.CFrame;
+        const floor = shop.Floor.$properties.CFrame;
+        const surface = shop.House_Use_2_Workbench_P4.$properties.CFrame;
+        const screen = shop.House_Use_0_ToolTower_P0.$properties;
+        if (fault === "screen") {
+          screen.Size = [6, 6, 6];
+          screen.CFrame[1] = floor[1] + 5;
+          for (const i of [0, 2])
+            screen.CFrame[i] = (surface[i] + floor[i]) / 2;
+        }
+        if (fault === "distance") for (const i of [0, 2]) seat[i] += 8;
+        if (fault === "direction")
+          for (const i of [0, 2]) back[i] = 2 * seat[i] - back[i];
+        writeFileSync(file, JSON.stringify(data));
+        assert.ok(rojoGate(result).ok);
+        const gate = placeGate(result);
+        if (fault === "none") {
+          assert.ok(gate.ok, gate.findings.join());
+          assert.equal(gate.evidence?.sightlines, 11);
+          assert.equal(gate.evidence?.blockedSightlines, 0);
+          assert.ok(Number(gate.evidence?.seatPairs) >= 2);
+        } else {
+          assert.equal(gate.ok, false);
+          assert.match(
+            gate.findings.join(),
+            fault === "screen"
+              ? /Obstructed view Plot1\/House_Use_2_Workbench/
+              : /Misaligned seating group Plot2/,
+          );
+        }
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+);

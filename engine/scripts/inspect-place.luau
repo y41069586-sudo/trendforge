@@ -73,6 +73,116 @@ end
 -- Inspect the exported geometry, independently of the Rojo tree.
 local configPath = string.gsub(path, "game%.rbxlx$", "src/shared/Config.json")
 local w = serde.decode("json", fs.readFile(configPath)).world
+local evidence = { seatPairs = 0, sightlines = 0, blockedSightlines = 0 }
+
+-- Clip a finite sightline against the three local axes of an exported part.
+local function intersects(p, origin, target)
+	local cf = p.CFrame
+	local delta = target - origin
+	local start = origin - cf.Position
+	local first, last = 0, 1
+	for i, axis in { cf.RightVector, cf.UpVector, cf.LookVector } do
+		local half = ({ p.Size.X, p.Size.Y, p.Size.Z })[i] / 2
+		local offset, rate = start:Dot(axis), delta:Dot(axis)
+		if math.abs(rate) < 1e-6 then
+			if math.abs(offset) > half then
+				return false
+			end
+		else
+			local enter, leave = (-half - offset) / rate, (half - offset) / rate
+			first = math.max(first, math.min(enter, leave))
+			last = math.min(last, math.max(enter, leave))
+			if last < first then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+local function reviewInterior(plot, center, inward, side, activity, problem)
+	local parts = plot:GetChildren()
+	local eye = center + inward * 2 + roblox.Vector3.new(0, 6, 0)
+	local function sample(origin, target, ignore)
+		evidence.sightlines += 1
+		for _, p in parts do
+			if
+				p:IsA("BasePart")
+				and p.Transparency < 1
+				and p.Name:sub(1, #ignore) ~= ignore
+				and intersects(p, origin, target)
+			then
+				evidence.blockedSightlines += 1
+				problem("Obstructed view " .. plot.Name .. "/" .. ignore .. " by " .. p.Name)
+				break
+			end
+		end
+	end
+	local station = plot:FindFirstChild("House_Station")
+	if station and station:IsA("Part") then
+		sample(eye, station.CFrame.Position, "House_Station")
+	end
+	local bench = "House_Use_2_Workbench_"
+	if activity == "repair" then
+		local top = plot:FindFirstChild(bench .. "P4")
+		if not top or not top:IsA("Part") or top.Transparency >= 1 then
+			problem("Missing work surface " .. plot.Name)
+		else
+			for _, offset in { -5, 0, 5 } do
+				for _, fraction in { -0.4, 0, 0.4 } do
+					sample(eye + side * offset, top.CFrame.Position + side * (top.Size.X * fraction), bench)
+				end
+			end
+		end
+	end
+	if activity ~= "rest" and activity ~= "research" then
+		return
+	end
+	local required = if activity == "rest" then "CoffeeTable" else "WritingDesk"
+	local groups = { ["1"] = true, ["3"] = true }
+	for _, p in parts do
+		local key, kind = p.Name:match("^House_Use_(%d+)_(%a+)_")
+		if key and (kind == required or kind == "VisitorChair") then
+			groups[key] = true
+		end
+	end
+	for key in groups do
+		local prefix = "House_Use_" .. key .. "_"
+		local top = plot:FindFirstChild(prefix .. required .. "_P4")
+		local seat = plot:FindFirstChild(prefix .. "VisitorChair_P4")
+		local back = plot:FindFirstChild(prefix .. "VisitorChair_P5")
+		if
+			not top
+			or not seat
+			or not back
+			or not top:IsA("Part")
+			or not seat:IsA("Part")
+			or not back:IsA("Part")
+			or top.Transparency >= 1
+			or seat.Transparency >= 1
+			or back.Transparency >= 1
+		then
+			problem("Incomplete seating group " .. plot.Name .. "/" .. key)
+			continue
+		end
+		local delta = top.CFrame.Position - seat.CFrame.Position
+		local forward = seat.CFrame.Position - back.CFrame.Position
+		local gap = math.abs(delta:Dot(inward)) - (top.Size.Z + seat.Size.Z) / 2
+		if
+			gap < 0.95
+			or gap > 1.5
+			or math.abs(delta:Dot(side)) > 0.25
+			or forward:Dot(inward) * delta:Dot(inward) <= 0
+			or math.abs(forward:Dot(side)) > 0.1
+			or math.abs(seat.CFrame.Position.Y - center.Y - 2.2) > 0.05
+		then
+			problem("Misaligned seating group " .. plot.Name .. "/" .. key)
+		else
+			evidence.seatPairs += 1
+		end
+	end
+end
+
 if w then
 	local map = game.Workspace:FindFirstChild("Map")
 	local centers, signs, pads, buildings, activities = {}, {}, {}, {}, {}
@@ -277,6 +387,7 @@ if w then
 				if activities[id] then
 					local station = map[id]:FindFirstChild("House_Station")
 					local inward = if id == l.to then axis else -axis
+					reviewInterior(map[id], centers[id], inward, perp, activities[id], problem)
 					local expected = centers[id] + inward * (pads[id] / 2 - 12) + roblox.Vector3.new(0, 4.5, 0)
 					if
 						not station
@@ -368,5 +479,5 @@ if w then
 	end
 end
 
-print("TRENDFORGE_PLACE " .. serde.encode("json", { ok = #findings == 0, findings = findings }))
+print("TRENDFORGE_PLACE " .. serde.encode("json", { ok = #findings == 0, findings = findings, evidence = evidence }))
 process.exit(if #findings == 0 then 0 else 1)

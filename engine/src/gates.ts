@@ -96,10 +96,12 @@ export function placeGate(result: BuildResult): GateResult {
   const parsed = JSON.parse(line.slice("TRENDFORGE_PLACE ".length)) as {
     ok: boolean;
     findings: string[] | object;
+    evidence?: Record<string, number>;
   };
   return {
     gate: "place",
     ok: parsed.ok,
+    evidence: parsed.evidence,
     findings: Array.isArray(parsed.findings) ? parsed.findings : [],
   };
 }

@@ -38,6 +38,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | M3 • system lookup | Exact IDs expose side-specific method declarations and signals from conventional library source. Tested locally, live model usage pending. |
 | M3 • prompt CLI, limited repairs, local references and costs | Five-role Messages loop, seven tools and offline fixtures tested. Lune runs custom checks and replays server interactions and client cue callbacks for simulated parties of 1, 2 and 4. Paid generation unverified. |
 | M4 • BM25 and benchmark | 3 of 60 prompts rebuilt twice. 4 of 180 criteria passed, 176 pending. No live token measurements. |
+| P8/P11 • seating and sightlines | Paired chair placement and local export checks for desk and café groups, primary workbench and station visibility. Studio pending. |
 | P8–P10 • activity interiors | Five activity profiles, fitted furniture groups, wall details and signs. Optional shared objective with export checks and a simulated server interaction test. Studio pending. |
 | P8/P9 • outdoor districts | Optional curved roads, coastal outcrops and three configurable building types. Lune checks segments and entrances. Blender preview only, Roblox Studio pending. |
 | P8 • open landscapes | Seeded road networks, branching and loop budgets, elevated junctions, flat expansion sites, terraced coastal or floating scenery. Lune inspects deck alignment in Rojo exports. |
@@ -133,7 +134,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 87 Node tests and 73 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 89 Node tests and 73 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
@@ -187,6 +188,10 @@ blender -b --factory-startup -t 2 --python-exit-code 1 --python scripts/preview.
 The offline brief recognizes German and English keywords in order of first mention. Each distinct activity gets one plot unless a larger building count cycles the list. An entirely unrecognized brief fails. Other words, counts and negation are not interpreted. For direct control set a building's `activity` to `care`, `repair`, `research`, `travel` or `rest`. All five use the same placement rules. Optional props search for free space near an anchor, respecting the central aisle. Large maps can exceed the existing part limit.
 
 The brief enables `world/triggers` with `stations: true` and `ui/hud`. This objective owns the HUD and cannot run alongside `story/objectives`. Approach each yellow console within seven studs and hold the prompt for 0.6 seconds. Each activation turns the console and exterior light green once per server. The team can finish in any order. The room-specific labels describe the fiction. Medical, travel and industrial simulations are outside this objective.
+
+Writing desks and coffee tables reserve a chair on the working side with a nominal edge gap of 1.15 studs. Optional groups must fit together. Secondary storage stays out of the primary workbench view. The place gate checks the seat, backrest and tabletop parts independently after export. It requires a gap of 0.95–1.5 studs and lateral error at most 0.25 studs. The checks depend on the current catalog part names P4 and P5.
+
+The landscape report includes `sightlines`, `blockedSightlines` and `seatPairs` under the place gate's evidence. Each activity gets one sightline to the console. A workshop adds three entrance positions at eye height 5.5 studs, each targeting three points on the main workbench. Visible part boxes count as obstructions, including partially transparent parts. The five-activity example above with seed 44 yielded 14 clear segments and 10 aligned pairs. These samples do not certify every viewing angle, character movement or seat interaction.
 
 The station test loads matching exported trigger sources and uses actual console positions with simulated prompts and players. It checks distance, health, repeated activation and completion. Interior previews use a diagnostic ambient occlusion shader. They omit Roblox GUI labels and cannot verify light levels, replication or live movement.
 
