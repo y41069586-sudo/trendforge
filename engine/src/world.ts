@@ -1,3 +1,4 @@
+import { layouts, styles } from "./architecture.ts";
 import { activities, activityAssets, destinations } from "./activities.ts";
 import { districtAssets } from "./district.ts";
 import {
@@ -104,6 +105,8 @@ export const World = z.object({
           .regex(/^[^<>\r\n]+$/)
           .optional(),
         floor: grid.optional(),
+        layout: z.enum(layouts).optional(),
+        architecture: z.enum(styles).optional(),
         activity: z.enum(activities).optional(),
         building: z.enum(["pavilion", "workshop", "studio"]).optional(),
         pad: z.int().min(64).max(96).optional(),
@@ -164,6 +167,8 @@ export function validateWorld(w: World, keys: string[]) {
   const spawn = rooms.get(w.spawn);
   if (!spawn) throw Error("Missing spawn");
   for (const r of w.rooms) {
+    if ((r.layout || r.architecture) && !r.building)
+      throw Error("Architecture requires a building");
     if (r.activity && !r.building) throw Error("Activity requires a building");
     if (
       r.prop &&

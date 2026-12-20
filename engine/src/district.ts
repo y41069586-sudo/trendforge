@@ -1,3 +1,4 @@
+import { hasWing, wing, skyline, palettes } from "./architecture.ts";
 import { interior } from "./activities.ts";
 import type { World, assetsFor } from "./world.ts";
 type Room = World["rooms"][number];
@@ -57,11 +58,14 @@ export function frontage(
   const open = r.building === "pavilion",
     industrial = r.building === "workshop";
   const eaves = open ? 12 : industrial ? 18 : 15;
-  const accent = industrial
-    ? [0.94, 0.39, 0.16]
-    : open
-      ? [0.08, 0.56, 0.52]
-      : [0.25, 0.44, 0.72];
+  const palette = r.architecture ? palettes[r.architecture] : undefined;
+  const accent =
+    palette?.trim ??
+    (industrial
+      ? [0.94, 0.39, 0.16]
+      : open
+        ? [0.08, 0.56, 0.52]
+        : [0.25, 0.44, 0.72]);
   const piece = (
     name: string,
     x: number,
@@ -98,14 +102,24 @@ export function frontage(
     2 * wide + 3,
     1,
     depth + 4,
-    ink,
+    palette?.roof ?? ink,
     "Metal",
   );
   for (const side of [-1, 1]) {
     const key = side < 0 ? "L" : "R";
     const x = side * wide;
+    if (hasWing(r, side)) wing(r, side, wide, piece, assets);
     if (!open) {
-      piece("Wall" + key, x, eaves / 2, depth / 2, 1, eaves, depth, ivory);
+      piece(
+        "Wall" + key,
+        x,
+        eaves / 2,
+        depth / 2,
+        1,
+        eaves,
+        depth,
+        palette?.wall ?? ivory,
+      );
       const span = wide - 8,
         mid = side * (8 + span / 2);
       piece("Sill" + key, mid, 1.5, 1, span, 3, 1, ink);
@@ -148,7 +162,8 @@ export function frontage(
       yellow,
     ).CanCollide = false;
   }
-  if (industrial) {
+  if (r.architecture) skyline(r.architecture, wide, depth, eaves, piece);
+  else if (industrial) {
     for (let j = 0; j < 2; j++) {
       const x = (j ? 1 : -1) * wide * 0.62;
       piece("Stack" + j, x, eaves + 6, depth - 5, 4, 11, 4, ink, "Metal");
@@ -307,16 +322,17 @@ export function frontage(
     });
   }
   for (const side of [-1, 1])
-    for (const p of assets.Hedge.parts!)
-      piece(
-        "Hedge" + (side < 0 ? "L" : "R") + p.name,
-        side * (wide - 5) + p.offset[0],
-        p.offset[1],
-        -9 + p.offset[2],
-        ...p.size,
-        p.color,
-        p.material,
-      );
+    if (!hasWing(r, side))
+      for (const p of assets.Hedge.parts!)
+        piece(
+          "Hedge" + (side < 0 ? "L" : "R") + p.name,
+          side * (wide - 5) + p.offset[0],
+          p.offset[1],
+          -9 + p.offset[2],
+          ...p.size,
+          p.color,
+          p.material,
+        );
   const count = 2 + (seed % 3);
   for (let j = 0; j < count; j++)
     piece("Vent" + j, -wide * 0.7 + j * 3, eaves - 2, 0.4, 1.8, 1.2, 0.3, ink);

@@ -1,3 +1,4 @@
+import { layouts, styles, planArchitecture } from "./architecture.ts";
 import { activityAssets, interpretBrief } from "./activities.ts";
 import { districtAssets } from "./district.ts";
 import { z } from "zod";
@@ -7,6 +8,8 @@ import { outdoorAssets } from "./exterior.ts";
 
 export const TerrainRequest = z
   .object({
+    layout: z.enum(layouts).optional(),
+    architecture: z.enum(styles).optional(),
     brief: z.string().trim().min(1).max(300).optional(),
     natural: z.boolean().default(false),
     buildings: z.int().min(0).max(24).default(0),
@@ -89,6 +92,8 @@ export function landscape(input: z.input<typeof TerrainRequest>) {
   if (plan.length > options.buildings)
     throw Error("Too few buildings for requested activities");
   if (options.buildings > plots) throw Error("More buildings than plots");
+  if (!options.buildings && (options.layout || options.architecture))
+    throw Error("Architecture requires buildings or a recognized brief");
   const uses = ["pavilion", "workshop", "studio"] as const;
   const offset = pick(3);
   rooms
@@ -98,6 +103,14 @@ export function landscape(input: z.input<typeof TerrainRequest>) {
       const task = plan[i % plan.length];
       r.building = task?.building ?? uses[(i + offset) % 3];
       if (task) r.activity = task.activity;
+      planArchitecture(
+        r,
+        seed,
+        i,
+        options.brief ?? "",
+        options.layout,
+        options.architecture,
+      );
     });
   if (options.natural)
     for (const link of links) {
