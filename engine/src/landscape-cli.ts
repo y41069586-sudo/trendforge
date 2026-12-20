@@ -5,6 +5,8 @@ import { writeProject } from "./build.ts";
 import { runGates } from "./gates.ts";
 const { values } = parseArgs({
   options: {
+    natural: { type: "boolean" },
+    buildings: { type: "string" },
     seed: { type: "string" },
     columns: { type: "string" },
     rows: { type: "string" },
@@ -16,7 +18,10 @@ const { values } = parseArgs({
 });
 const spec = landscape(
   Object.fromEntries(
-    Object.entries(values).map(([k, v]) => [k, k === "style" ? v : Number(v)]),
+    Object.entries(values).map(([k, v]) => [
+      k,
+      k === "style" || k === "natural" ? v : Number(v),
+    ]),
   ),
 );
 mkdirSync("out", { recursive: true });

@@ -1,3 +1,4 @@
+import { districtAssets } from "./district.ts";
 import {
   exterior,
   validateExterior,
@@ -81,6 +82,7 @@ export function assetsFor(keys: string[]) {
 export const World = z.object({
   outdoor: z
     .object({
+      natural: z.boolean().optional(),
       spacing: z.int().min(112).max(200).default(160),
       width: z.int().min(10).max(24).default(18),
       style: z.enum(["coast", "sky"]).default("coast"),
@@ -101,6 +103,7 @@ export const World = z.object({
           .regex(/^[^<>\r\n]+$/)
           .optional(),
         floor: grid.optional(),
+        building: z.enum(["pavilion", "workshop", "studio"]).optional(),
         pad: z.int().min(64).max(96).optional(),
         x: grid,
         z: grid,
@@ -122,6 +125,7 @@ export const World = z.object({
       z.object({
         from: key,
         to: key,
+        bend: z.int().min(-18).max(18).optional(),
         lift: z.boolean().optional(),
         lock: key.optional(),
       }),
@@ -140,6 +144,7 @@ export function validateWorld(w: World, keys: string[]) {
     ...new Set([
       ...keys,
       ...(w.outdoor ? outdoorAssets : []),
+      ...(w.rooms.some((r) => r.building) ? districtAssets : []),
       ...w.rooms.flatMap((r) => furnish(r, w.seed ?? 0).map((i) => i.model)),
     ]),
   ]);

@@ -1,3 +1,4 @@
+import { frontage, bendRoad, headland, type Box } from "./district.ts";
 import type { World, assetsFor } from "./world.ts";
 type Room = World["rooms"][number];
 type Node = Record<string, unknown>;
@@ -5,12 +6,35 @@ export const outdoorAssets = ["Pine", "Boulder", "LampPost"];
 export function validateExterior(w: World) {
   const d = w.outdoor;
   if (!d) {
-    if (w.rooms.some((r) => r.pad !== undefined))
+    if (
+      w.rooms.some((r) => r.pad !== undefined || r.building) ||
+      w.links.some((l) => l.bend !== undefined)
+    )
       throw Error("Pad requires outdoor world");
     return;
   }
+  if (d.natural && d.spacing < 192)
+    throw Error("Natural relief requires 192 stud spacing");
+  for (const l of w.links) {
+    if (!l.bend) continue;
+    const a = w.rooms.find((r) => r.id === l.from),
+      b = w.rooms.find((r) => r.id === l.to);
+    if (
+      !a ||
+      !b ||
+      (a.floor ?? 0) !== (b.floor ?? 0) ||
+      d.spacing < 192 ||
+      Math.abs(l.bend) > (d.spacing - ((a.pad ?? 48) + (b.pad ?? 48)) / 2) / 7
+    )
+      throw Error("Curve requires a level link with safe bend radius");
+  }
   const used = new Set<string>();
   for (const r of w.rooms) {
+    if (
+      r.building &&
+      (!r.pad || !w.links.some((l) => l.from === r.id || l.to === r.id))
+    )
+      throw Error("Building requires terminal plot and access");
     if (
       r.pad !== undefined &&
       w.links.filter((l) => l.from === r.id || l.to === r.id).length > 1
@@ -47,14 +71,7 @@ export function exterior(
   w: World,
   r: Room,
   assets: ReturnType<typeof assetsFor>,
-  box: (
-    name: string,
-    pos: number[],
-    size: number[],
-    color?: number[],
-    material?: string,
-    marker?: boolean,
-  ) => Node,
+  box: Box,
 ) {
   const { spacing, width, style } = w.outdoor!;
   const pad = r.pad ?? 48,
@@ -119,7 +136,27 @@ export function exterior(
   }
   // Populate the gaps between grid lines only. The largest possible pad
   // extends 48 studs from its centre, so omit relief on tighter grids.
-  if (spacing >= 152 && !plot) {
+  if (r.building)
+    frontage(
+      r,
+      directions[0],
+      assets,
+      box,
+      (w.seed ?? 0) + Math.abs(13 * r.x + 7 * r.z),
+    );
+  if (w.outdoor?.natural && !plot) {
+    headland(
+      box,
+      assets,
+      spacing / 2,
+      spacing / 2,
+      style === "sky" ? -12 : low - height,
+      ((w.seed ?? 0) ^
+        Math.imul(r.x + 69, 378529) ^
+        Math.imul(r.z + 19, 761791)) >>>
+        0,
+    );
+  } else if (spacing >= 152 && !plot) {
     let h =
       (Math.imul(r.x + 43, 73856093) ^
         Math.imul(r.z + 19, 19349663) ^
@@ -228,6 +265,18 @@ export function exterior(
       dz = b.z - r.z;
     const run = spacing - half - (b.pad ?? 48) / 2,
       rise = 16 * (b.floor ?? 0) - height;
+    if (l.bend) {
+      bendRoad(
+        box,
+        r,
+        b,
+        run,
+        width,
+        l.bend,
+        style === "coast" ? height - low : 0,
+      );
+      continue;
+    }
     const length = Math.hypot(run, rise),
       c = run / length,
       s = rise / length;

@@ -1,3 +1,4 @@
+import { districtAssets } from "./district.ts";
 import { z } from "zod";
 import { World } from "./world.ts";
 import { parseSpec } from "./spec.ts";
@@ -5,6 +6,8 @@ import { outdoorAssets } from "./exterior.ts";
 
 export const TerrainRequest = z
   .object({
+    natural: z.boolean().default(false),
+    buildings: z.int().min(0).max(24).default(0),
     seed: z.int().min(0).max(2147483647).default(42),
     columns: z.int().min(2).max(6).default(3),
     rows: z.int().min(2).max(6).default(3),
@@ -78,11 +81,39 @@ export function landscape(input: z.input<typeof TerrainRequest>) {
     });
     links.push({ from, to: id });
   }
-  const world = World.parse({ spawn, seed, rooms, links, outdoor: { style } });
+  if (options.buildings > plots) throw Error("More buildings than plots");
+  const uses = ["pavilion", "workshop", "studio"] as const;
+  const offset = pick(3);
+  rooms
+    .filter((r) => r.pad)
+    .slice(0, options.buildings)
+    .forEach((r, i) => (r.building = uses[(i + offset) % 3]));
+  if (options.natural)
+    for (const link of links) {
+      const from = rooms.find((r) => r.id === link.from)!,
+        to = rooms.find((r) => r.id === link.to)!;
+      if (from.floor === to.floor)
+        link.bend = (pick(2) ? -1 : 1) * (10 + pick(6));
+    }
+  const world = World.parse({
+    spawn,
+    seed,
+    rooms,
+    links,
+    outdoor: {
+      style,
+      ...(options.natural ? { natural: true, spacing: 192 } : {}),
+    },
+  });
   return parseSpec({
     version: 3,
     world,
-    assets: outdoorAssets,
+    assets: [
+      ...new Set([
+        ...outdoorAssets,
+        ...(options.buildings ? districtAssets : []),
+      ]),
+    ],
     meta: {
       title: "Terraces " + seed,
       theme: style,
