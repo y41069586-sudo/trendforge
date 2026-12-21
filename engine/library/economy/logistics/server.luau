@@ -28,7 +28,10 @@ function S:Init(cfg: any, ctx: any)
 			table.insert(stops, { plot = map[room.id], name = names[room.activity] })
 		end
 	end
-	local loop = ctx.shared["economy/logistics"].new(cfg, #stops)
+	local payout: ((number) -> number)? = if cfg.rewards and #cfg.rewards > 0
+		then ctx.systems["custom/CargoValue"].value
+		else nil
+	local loop = ctx.shared["economy/logistics"].new(cfg, #stops, payout)
 	local function refresh()
 		local s = loop.snapshot()
 		local choices: { string } = {}
@@ -50,7 +53,14 @@ function S:Init(cfg: any, ctx: any)
 			"Objective",
 			if s.done
 				then "Contract complete  " .. s.score .. "/" .. cfg.goal
-				else cfg.cargo .. "  " .. s.score .. "/" .. cfg.goal .. "   |   Carrying " .. s.batch
+				else (if payout then "Points" else cfg.cargo)
+					.. "  "
+					.. s.score
+					.. "/"
+					.. cfg.goal
+					.. "   |   Carrying "
+					.. s.batch
+					.. (if payout and s.batch > 0 then " " .. cfg.cargo .. " (+" .. payout(s.batch) .. ")" else "")
 		)
 		root:SetAttribute("Hint", table.concat(choices, "   /   "))
 	end

@@ -112,6 +112,18 @@ local function player(pos, health)
 end
 local delivery = config.systems["economy/logistics"]
 if delivery then
+	local rewards = delivery.rewards or {}
+	local rule = nil
+	if #rewards > 0 then
+		local expected = require("@lune/process").args[2]
+		local source = place.ServerScriptService.Trendforge.Systems.custom.CargoValue.Source
+		assert(expected == "expected=" .. source, "Unverified scoring module")
+		rule =
+			luau.load(source, { environment = { assert = assert, math = table.clone(math) }, injectGlobals = false })()
+		for amount, reward in rewards do
+			assert(rule.value(amount) == reward, "Wrong batch value")
+		end
+	end
 	local function replay(process: boolean, invest: boolean)
 		table.clear(prompts)
 		table.clear(tags)
@@ -119,7 +131,7 @@ if delivery then
 		local system = read("server", "economy/logistics")
 		system:Init(delivery, {
 			shared = { ["economy/logistics"] = read("shared", "economy/logistics") },
-			systems = { ["world/triggers"] = S },
+			systems = { ["world/triggers"] = S, ["custom/CargoValue"] = rule },
 			world = config.world,
 		})
 		local rooms = {}
@@ -175,10 +187,15 @@ if delivery then
 				end
 			end
 			interact(sink)
-			score = math.min(delivery.goal, score + batch)
+			score = math.min(delivery.goal, score + (rewards[batch] or batch))
 			local expected = if score == delivery.goal
 				then "Contract complete  " .. score .. "/" .. delivery.goal
-				else delivery.cargo .. "  " .. score .. "/" .. delivery.goal .. "   |   Carrying 0"
+				else (if rule then "Points" else delivery.cargo)
+					.. "  "
+					.. score
+					.. "/"
+					.. delivery.goal
+					.. "   |   Carrying 0"
 			assert(status.Objective == expected, "Unexpected delivery progress")
 		end
 		assert(status.Hint == "", "Hint still active after completion")
@@ -194,6 +211,7 @@ if delivery then
 		goal = delivery.goal,
 		stops = #prompts,
 		baseTrips = normal[1],
+		rewardCases = #rewards,
 		processedTrips = refined[1],
 		upgradedTrips = if upgraded then upgraded[1] else nil,
 		checkedActions = normal[2] + refined[2] + (if upgraded then upgraded[2] else 0),

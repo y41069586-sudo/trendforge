@@ -1,3 +1,4 @@
+import { synthesizeFormula, cargoRule } from "./formula.ts";
 import { compileDelivery, isDelivery } from "./delivery.ts";
 import { synthesize } from "./ownership.ts";
 import { intent, compareIntent, type Intent } from "./intent.ts";
@@ -474,7 +475,7 @@ export async function generate(
       const architecture = await ask("architect", {
         prompt,
         twist,
-        task: "Choose systems, monetization, multiplayer, story and measurable tests. Plan playable spaces around the mechanics. Hints are tentative. Preserve the full prompt, including unrecognized requests and exclusions. For each missing deterministic gameplay rule, define a reusable mechanics contract with stable name and purpose, and ordered scalar call checks including success, denial and boundary cases. Cover novel mechanics outside the hints. These modules own server state and accept validated inputs. For exclusive ownership, set strategy to ownership with methods (resource string, actor number) returning boolean. Include contention, invalid release, valid release and reacquisition. Omit strategy for all other behaviors. Use an empty list only when no standalone logic is needed.",
+        task: "Choose systems, monetization, multiplayer, story and measurable tests. Plan playable spaces around the mechanics. Hints are tentative. Preserve the full prompt, including unrecognized requests and exclusions. For each missing deterministic gameplay rule, define a reusable mechanics contract with stable name and purpose, and ordered scalar call checks including success, denial and boundary cases. Cover novel mechanics outside the hints. These modules own server state and accept validated inputs. For exclusive ownership, set strategy to ownership with methods (resource string, actor number) returning boolean. Include contention, invalid release, valid release and reacquisition. For a pure integer formula set strategy to formula. Provide a single method with 1 or 2 integer inputs and integer outputs. Cover every tuple in a contiguous range with each axis varying and at most 32 checks. Omit strategy for all other behaviors. Use an empty list only when no standalone logic is needed.",
         hints: plan.mechanics.map(({ id, systems, check }) => ({
           id,
           systems,
@@ -509,9 +510,15 @@ export async function generate(
           reusableMechanic(skills, contract),
         );
         const synthesized =
-          !cached && contract.strategy === "ownership"
-            ? await local("mechanic-synthesis", () => synthesize(contract))
+          !cached && contract.strategy
+            ? await local("mechanic-synthesis", () =>
+                contract.strategy === "formula"
+                  ? synthesizeFormula(contract)
+                  : synthesize(contract),
+              )
             : undefined;
+        if (synthesized && "proof" in synthesized)
+          save("synthesis-" + contract.name + ".json", synthesized.proof);
         const code =
           cached ??
           synthesized ??
@@ -623,6 +630,16 @@ export async function generate(
           throw Error("Architect must provide acceptance tests");
         if (model?.protocol && spec.custom.some((m) => !m.checks?.length))
           throw Error("Custom module missing checks");
+        if (delivery) {
+          const rewards = spec.systems.find((s) => s.id === "economy/logistics")
+            ?.config.rewards;
+          if (Array.isArray(rewards) && rewards.length) {
+            const { task, proof } = cargoRule(rewards);
+            save("contracts.json", [task]);
+            save("synthesis-" + task.name + ".json", proof);
+            mechanics.push({ name: task.name, origin: "synthesized" });
+          }
+        }
         spec.meta.source = source as GameSpec["meta"]["source"];
         if (
           trend &&

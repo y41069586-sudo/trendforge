@@ -5,6 +5,7 @@
   "genres":["any"],
   "dependsOn":["world/triggers","ui/hud"],
   "config":{
+    "rewards":{"type":"list","items":{"type":"integer","min":1,"max":60,"description":"Points for this batch size"},"maxItems":4,"default":[],"description":"Optional synthesized CargoValue contract indexed from one through maximum batch size, otherwise one point per unit"},
     "goal":{"type":"integer","min":5,"max":60,"default":12,"description":"Net deliveries required to finish"},
     "cargo":{"type":"enum","values":["parcels","batteries","parts","supplies"],"default":"parcels","description":"Cargo shown to the team"},
     "upgrade":{"type":"boolean","default":false,"description":"Reserve final stop for a capacity upgrade"},

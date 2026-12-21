@@ -1,6 +1,6 @@
 --!strict
 local M = {}
-function M.new(cfg: any, count: number)
+function M.new(cfg: any, count: number, payout: ((number) -> number)?)
 	local sink = count - (if cfg.upgrade then 1 else 0)
 	local used: { [number]: boolean } = {}
 	local score, batch, capacity, nextStop = 0, 0, 1, 2
@@ -26,7 +26,7 @@ function M.new(cfg: any, count: number)
 		if i == 1 then
 			batch = capacity
 		elseif i == sink then
-			score = math.min(cfg.goal, score + batch)
+			score = math.min(cfg.goal, score + (if payout then payout(batch) else batch))
 			batch, nextStop = 0, 2
 			table.clear(used)
 		elseif i > sink then

@@ -140,8 +140,9 @@ function runEvidenceGate(
   script: string,
   input: string,
   prefix: string,
+  args: string[] = [],
 ): GateResult {
-  const run = spawnSync("lune", ["run", script, input], {
+  const run = spawnSync("lune", ["run", script, input, ...args], {
     cwd: ENGINE_DIR,
     encoding: "utf8",
     timeout: timeout(15000),
@@ -178,6 +179,7 @@ export function deliveryGate(result: BuildResult): GateResult {
     "scripts/check-stations.luau",
     result.projectDir,
     "RISEBRICK_DELIVERY ",
+    result.rewardSource ? ["expected=" + result.rewardSource] : [],
   );
 }
 

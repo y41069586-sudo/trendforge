@@ -1,3 +1,4 @@
+import { cargoRule } from "./formula.ts";
 import { createHash } from "node:crypto";
 import { landscape } from "./landscape.ts";
 import { destinations, interpretBrief } from "./activities.ts";
@@ -22,18 +23,27 @@ function deliveryMatch(prompt: string) {
     .toLowerCase()
     .replace(/\s+/gu, " ")
     .replace(/[.!]$/, "");
-  return /^(?:deliver|liefere) (\d{1,2}) (\p{L}+) (?:from|von) (.{1,100}?) (optional(?:ly)? )?(?:via|über) (.{1,100}?) (?:to|an|zur|zum) (.{1,100}?)(?:,? (?:with|mit) upgrade (?:at|im|in) (.+))?$/u.exec(
-    text,
-  );
+  const [sentence, scoring, ...extra] = text.split(/;\s*/);
+  const scored = /^(earn \d+ points for|sammle \d+ punkte für) /.test(sentence);
+  if (extra.length || scored !== (scoring !== undefined)) return null;
+  const request = sentence
+    .replace(/^earn (\d+) points for /, "deliver $1 ")
+    .replace(/^sammle (\d+) punkte für /, "liefere $1 ");
+  const match =
+    /^(?:deliver|liefere) (\d{1,2}) (\p{L}+) (?:from|von) (.{1,100}?) (optional(?:ly)? )?(?:via|über) (.{1,100}?) (?:to|an|zur|zum) (.{1,100}?)(?:,? (?:with|mit) upgrade (?:at|im|in) (.+))?$/u.exec(
+      request,
+    );
+  return match ? { match, scoring } : null;
 }
 export const isDelivery = (prompt: string) => deliveryMatch(prompt) !== null;
 export function compileDelivery(prompt: string) {
-  const match = deliveryMatch(prompt);
-  if (!match)
+  const parsed = deliveryMatch(prompt);
+  if (!parsed)
     throw Error(
       "Expected: Deliver 12 batteries from workshop optional via research to clinic with upgrade at cafe",
     );
-  const [, amount, good, start, optional, middle, end, upgradeAt] = match;
+  const [, amount, good, start, optional, middle, end, upgradeAt] =
+    parsed.match;
   const goal = Number(amount),
     cargo = cargoNames.get(good);
   if (!cargo || goal < 5 || goal > 60)
@@ -54,7 +64,27 @@ export function compileDelivery(prompt: string) {
   });
   if (new Set(stops).size !== stops.length)
     throw Error("Each delivery stop must be distinct");
-  const config = { goal, cargo, required: !optional, upgrade: !!upgradeAt };
+  let rewards: number[] | undefined;
+  if (parsed.scoring !== undefined) {
+    const sequence = /^(?:rewards|wertung) (\d{1,2}(?:,\s*\d{1,2}){1,3})$/.exec(
+      parsed.scoring,
+    );
+    if (!sequence)
+      throw Error("Expected rewards for each batch size, e.g. rewards 1,3,5,6");
+    rewards = sequence[1].split(",").map(Number);
+    if (
+      rewards.length !== stops.length - 1 ||
+      rewards.some((v) => v < 1 || v > 60)
+    )
+      throw Error("Provide one reward from 1 to 60 for each batch size");
+  }
+  const config = {
+    goal,
+    cargo,
+    required: !optional,
+    upgrade: !!upgradeAt,
+    ...(rewards ? { rewards } : {}),
+  };
   const seed =
     createHash("sha256")
       .update(JSON.stringify({ stops, config }))
@@ -89,10 +119,28 @@ export function compileDelivery(prompt: string) {
     ", deliver at " +
     names[sink] +
     " and repeat.";
+  if (rewards) {
+    const { source, task } = cargoRule(rewards);
+    spec.custom.push({
+      name: task.name,
+      purpose: task.purpose,
+      source,
+      side: "server",
+      checks: task.checks,
+    });
+    spec.meta.pitch =
+      "Earn " +
+      goal +
+      " points delivering " +
+      cargo +
+      " to " +
+      names[sink] +
+      ".";
+  }
   spec.design.progression = [
     ...(upgradeAt
       ? [
-          "Spend two deliveries at " +
+          (rewards ? "Spend two points at " : "Spend two deliveries at ") +
             names[sink + 1] +
             " to double future loads.",
         ]

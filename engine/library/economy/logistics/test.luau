@@ -1,6 +1,21 @@
 --!strict
 local M = require("./shared")
 return function(t: any)
+	t.test("only unloading credits the batch payout once", function()
+		local r = M.new({ goal = 9, upgrade = false, required = false }, 3, function(n: number)
+			return n * 2 - 1
+		end)
+		for _, i in { 1, 2 } do
+			t.expect(r.advance(i)).toBe(true)
+		end
+		t.expect(r.snapshot().score).toBe(0)
+		t.expect(r.advance(3)).toBe(true)
+		t.expect(r.advance(3)).toBe(false)
+		t.expect(r.snapshot().score).toBe(3)
+		t.expect(r.advance(1)).toBe(true)
+		t.expect(r.advance(3)).toBe(true)
+		t.expect(r.snapshot().score).toBe(4)
+	end)
 	t.test("optional processing, investment and terminal state", function()
 		local r = M.new({ goal = 5, upgrade = true, required = false }, 5)
 		for _, i in { 0, 2, 4, 5, 6, 1.5 } do
