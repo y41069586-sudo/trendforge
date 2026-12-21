@@ -45,6 +45,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | P8 • open landscapes | Seeded road networks, branching and loop budgets, elevated junctions, flat expansion sites, terraced coastal or floating scenery. Lune inspects deck alignment in Rojo exports. |
 | P11–12 • mechanic implementation | Architect call contracts, bounded local ownership synthesis, model source generation, server integration checks and exact contract reuse. Verified offline only. |
 | P11 • mechanic planning | 32 bilingual rules, role-specific hints, dependency resolution, suggested playtests and an abstract resource search. Matched systems are unverified until individually tested. |
+| Mechanics • session balances | Local inference of interacting earn, spend and unlock commands from ordered examples. TeamPower fixture and separate Lune checks passed. No Studio or persistence evidence. |
 | Mechanics • integer formulas | Offline bounded expression search, counterexamples and executable Luau. Delivery scoring runs in the exported server module under Lune. Studio pending. |
 | Gameplay • delivery circuits | Additional economy/logistics system. Offline prompt compiler, shared server progress, optional and required processing, one upgrade and an exported-code replay gate. Studio pending. |
 | P8 / P10 • offline route | Opt-in composition of 3–10 connected rooms with shared access cards, locked doors and team objectives. Lune replay exercises the exported server module. No language model. |
@@ -127,6 +128,14 @@ For orders or production, a bounded breadth-first search looks for an example pa
 
 Run `npm run plan -- --catalog` to evaluate planning only. The planner sees prompt text alone. The evaluator checks whether all expected systems appear among direct suggestions. On the 60 development prompts the first pass suggested mechanics for 23 and matched 6. After tuning on those prompts, 55 received hints and 41 matched across 156 direct suggestions. On the 12 separate prompts 10 received hints and 6 matched across 28 suggestions. Extra suggestions are counted but do not penalize matches. These samples are now measured. Keep new prompts separate for future blind evaluations. Game benchmark results are unchanged.
 
+## Inferring stateful session rules
+
+With the engine toolchain and RISEBRICK_TYPES configured, run `node --test src/ledger.test.ts`. The offline architect fixture supplies ordered examples for a team battery, a one-time booster and a lift that consumes power. The synthesizer chooses effects from behavior, independent of method names. It evaluates 75 assignments for this three-command case. A separate server adapter exercises unseen amounts, two teams, rejected attempts and the balance ceiling. The second build verifies reuse. Free-form prompts still require an architect.
+
+For `strategy: "ledger"`, specify two to four dot functions, each taking a server-selected account string (1–128 bytes) and an integer amount (1–1,000,000). Each account starts empty and locked. A successful command returns the new balance, including zero. Denial returns -1 without mutation. Check this explicitly because -1 is truthy in Luau. Never take the account, command, price or payout directly from client input. Only use bounded session keys such as team slots. There is no persistence, player lifecycle management, Robux purchase or receipt processing.
+
+The search requires exactly one paid unlock and can combine ordinary credit or debit, doubled credit after activation, and unlock-only credit or debit. Include a success for each command and at least one denial. Show the difference before and after purchase. Conflicting or ambiguous examples stop synthesis. When possible, the error shows a short sequence on a fresh account with two different predicted outcomes. Inspect `synthesis-<name>.json` for the unique mapping and counts. Cached code must match the regenerated source exactly. Repairs may change the server adapter while preserving the generated ledger.
+
 ## Learning a scoring rule from examples
 
 ```bash
@@ -165,7 +174,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 97 Node tests and 76 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 100 Node tests and 76 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
