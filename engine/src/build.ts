@@ -22,6 +22,7 @@ import {
   mkdirSync,
   existsSync,
   readdirSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -42,6 +43,7 @@ export type BuildResult = {
   order: string[];
   rewardSource?: string;
   accountSource?: string;
+  ready?: { minimum: number; capacity: number };
 };
 
 export function slugify(title: string): string {
@@ -72,6 +74,16 @@ export function writeProject(
     const system = library.get(id) as LibrarySystem;
     configs[id] = resolveConfig(system.config, requested.get(id) ?? {}, id);
   }
+
+  const partyCap = configs["core/party"]?.capacity;
+  const ready = spec.entry ? {
+    minimum: spec.multiplayer?.min ?? 1,
+    capacity: spec.multiplayer?.max ?? Number(partyCap ?? 4),
+  } : undefined;
+  if (ready && (!Number.isInteger(ready.minimum) || !Number.isInteger(ready.capacity)
+      || ready.minimum < 1 || ready.capacity > 50 || ready.minimum > ready.capacity
+      || (partyCap !== undefined && partyCap !== ready.capacity)))
+    throw Error("Entry roster must agree with multiplayer and party capacity");
 
   const delivery = configs["economy/logistics"];
   let rewardSource: string | undefined;
@@ -121,12 +133,16 @@ export function writeProject(
     join(RUNTIME_DIR, "Boot.luau"),
     join(src, "shared", "Boot.luau"),
   );
+  const serverBoot = join(src, "server", "Boot.server.luau");
+  if (ready) {
+    const template = readFileSync(join(RUNTIME_DIR, "Ready.server.luau"), "utf8");
+    writeFileSync(serverBoot, template.replace("local minimum, capacity = 1, 4",
+      `local minimum, capacity = ${ready.minimum}, ${ready.capacity}`));
+  } else {
+    copyFileSync(join(RUNTIME_DIR, "Boot.server.luau"), serverBoot);
+  }
   copyFileSync(
-    join(RUNTIME_DIR, "Boot.server.luau"),
-    join(src, "server", "Boot.server.luau"),
-  );
-  copyFileSync(
-    join(RUNTIME_DIR, "Boot.client.luau"),
+    join(RUNTIME_DIR, ready ? "Ready.client.luau" : "Boot.client.luau"),
     join(src, "client", "Boot.client.luau"),
   );
 
@@ -229,6 +245,7 @@ export function writeProject(
     order: fullOrder,
     rewardSource,
     accountSource,
+    ready,
   };
 }
 

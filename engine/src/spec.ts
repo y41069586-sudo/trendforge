@@ -83,6 +83,7 @@ export const CustomModule = z.object({
 });
 
 export const GameSpec = z.object({
+  entry: z.enum(["party", "lobby"]).optional(),
   version: z.literal(3),
   world: World.optional(),
   assets: z.array(Identifier).default([]),
