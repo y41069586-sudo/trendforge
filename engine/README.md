@@ -48,6 +48,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | Gameplay • shared production | Five stations compose generated batch pricing and a one-time revenue upgrade. Four sale strategies replayed per export. Local simulation only. |
 | Runtime • repeated rounds | Optional timed production and delivery contracts. The server controls phase, score and resets. Exported code tested locally with simulated time. Studio pending. |
 | Runtime • team entry | Party and lobby plans generate server-controlled readiness at spawn. Direct boot stays available. Exported entry wrappers tested with Lune service doubles. Live timing and UI pending. |
+| Adaptive Agents | Deterministic routing for eleven specialties. Separate calls, local checklists and omissions share one plan with the estimator. Recorded Messages test verifies dispatch. |
 | Cost Controller | Read-only CLI estimates for local, recorded and potential model paths. Scenario estimates and remaining budget logged. Offline checks only. |
 | Knowledge Memory | Local, structured recall of shared actions, system combinations and changes between failed and passing revisions. Role-specific hints tested with recorded responses. |
 | Game Director | Local pacing, visual motif, decision, consequence, retry and playtest plan. Existing designer turn can refine the treatment. Offline handoff verified, live generation and Studio pending. |
@@ -142,6 +143,18 @@ With a route, use the prefix to distinguish readiness from a room named Lobby. F
 The server checks the first eligible roster slots in GetPlayers order up to the configured capacity. The minimum defaults to one. Capacity comes from multiplayer.max or core/party capacity, default four. Both must agree when present. Each participant must be alive, within ten studs and ready. Interact again to cancel. A lost ready vote cancels the three-second countdown. An unready player inside the active roster can delay startup until they opt in or leave. Arrivals after release follow the existing game logic without another countdown. This is one shared start per server. There is no separate map, teleport, rematch or cross-server queue. Avatars can move while waiting.
 
 Read `entry.json` in the output folder. The entry gate compares both exported wrappers with trusted source before running them with simulated services, time and input. Boot.run is a counter here. Gameplay is exercised separately. Verify actual prompt visibility, mobile input, streaming, cutscene timing and player capacity in Studio. For the generated hospital use `npm run studio -- --prepare 4 --ready` to include one readiness input per client before capture. The draft still needs the actual Studio tool arguments. Omit the flag for a directly built example without the entry field.
+
+## Adaptive Agents
+
+Run `npm run plan -- "Collect moon dust and sell it"` to inspect proposed tasks and `npm run engine -- "Collect moon dust and sell it" --estimate` to see which specialists would be called. Fully local builds have an empty routing list. Model generation keeps the five production roles and existing technical gates. Before generation, the prompt, exclusions, action count, genre hints and requested presentation determine the routing. It is a heuristic and can misread negation or unfamiliar phrasing.
+
+- `specialist` requests a separate structured brief once per build. Repairs reuse that brief.
+- `local` supplies an instruction to the owning role in its existing request. This uses some input tokens.
+- `omitted` suppresses optional work such as unrequested cinematics. Explicit exclusions are forwarded to the primary roles.
+
+Compare `estimate.json` with `agents.json` in the output directory. Each assignment records its owner, reason, mode, specialist request attempts including retries, whether a brief arrived and whether a checklist was prepared. Preparing a checklist does not establish that the generated game follows it. Inspect the director review and run playtests.
+
+For the same 60 catalog and 12 additional prompts, forced model previews without tool follow-ups or repairs fell from 941 planned requests on 6a5c2c4 to 555. Uncalibrated token estimates fell from 2,721,940 to 2,008,167 including local checklists. The hospital brief retained all eleven specialists. No paid calls, measured price savings or visual quality comparisons were involved.
 
 ## Game Director
 
@@ -244,7 +257,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 127 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 131 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
