@@ -1,3 +1,4 @@
+import { direction } from "./direction.ts";
 import { direct, storyboard } from "./director.ts";
 import { intent } from "./intent.ts";
 import { catalog, holdout } from "./benchmark.ts";
@@ -34,7 +35,11 @@ function evaluate(cases: ReturnType<typeof catalog>) {
 function preview(prompt: string) {
   const plan = intent(prompt);
   const d = direct(prompt, plan);
-  return { ...plan, director: { ...d, beats: storyboard(d) } };
+  return {
+    ...plan,
+    routing: direction(prompt, plan),
+    director: { ...d, beats: storyboard(d) },
+  };
 }
 if (process.argv.length !== 3)
   throw Error('npm run plan -- "<prompt>" or --catalog');

@@ -1,4 +1,4 @@
-import { forecast, specialists, rates } from "./forecast.ts";
+import { forecast, rates } from "./forecast.ts";
 import { learn, recall, guidance } from "./memory.ts";
 import {
   direct,
@@ -188,7 +188,7 @@ function roster(
   plan: Intent,
   analysis?: ReturnType<typeof trendBrief>,
 ) {
-  return specialists(
+  return direction(
     [req.prompt, req.twist, analysis?.tag, analysis?.loop]
       .filter(Boolean)
       .join(" "),
@@ -252,7 +252,7 @@ export function estimate(
     req,
     selected,
     plan,
-    roster(req, plan, analysis).map((e) => e.agent),
+    roster(req, plan, analysis),
     process.env.RISEBRICK_MODEL,
     prices,
     memory.hits.length,
@@ -371,6 +371,8 @@ export async function generate(
   let coverage: ReturnType<typeof compareIntent> | undefined;
   let analysis: ReturnType<typeof trendBrief> | undefined;
   const experts: ReturnType<typeof direction> = [];
+  const localGuidance = new Set<string>();
+  const attempts = new Map<string, number>();
   const notes: Record<string, z.infer<typeof specialty>> = {};
   let profile: ReturnType<typeof rubric> | undefined;
   let inspection: ReturnType<typeof audit> | undefined;
@@ -406,7 +408,13 @@ export async function generate(
       (!model.fixture || options.specialists) &&
       !specialist
     ) {
-      for (const editor of experts.filter((e) => e.owner === agent)) {
+      const owned = experts.filter((e) => e.owner === agent);
+      const localTasks = owned.filter((e) => e.mode === "local");
+      const exclusions = experts
+        .filter((e) => e.mode === "omitted" && e.reason.endsWith(" excluded"))
+        .map((e) => e.reason);
+      const delegates = owned.filter((e) => e.mode === "specialist");
+      for (const editor of delegates) {
         if (notes[editor.agent]) continue;
         await ask(editor.agent, {
           task: editor.task,
@@ -424,11 +432,14 @@ export async function generate(
           schema: z.toJSONSchema(specialty),
         });
       }
+      for (const editor of localTasks) localGuidance.add(editor.agent);
       data = {
         ...(data as object),
-        briefs: experts
-          .filter((e) => e.owner === agent)
-          .map((e) => notes[e.agent]),
+        ...(localTasks.length
+          ? { localChecklist: localTasks.map((e) => e.task) }
+          : {}),
+        ...(exclusions.length ? { excludedFeatures: exclusions } : {}),
+        briefs: delegates.map((e) => notes[e.agent]),
       };
     }
     options.onStage?.(agent);
@@ -483,6 +494,7 @@ export async function generate(
         const abort = signal();
         let response;
         try {
+          if (specialist) attempts.set(agent, (attempts.get(agent) ?? 0) + 1);
           response = await model.complete(text, abort);
         } catch (error) {
           if (error instanceof Rejected) {
@@ -673,9 +685,7 @@ export async function generate(
       req,
       route,
       plan,
-      model?.protocol && (!model.fixture || options.specialists)
-        ? experts.map((e) => e.agent)
-        : [],
+      model?.protocol && (!model.fixture || options.specialists) ? experts : [],
       model?.name,
       model?.prices,
       memory.hits.length,
@@ -1134,6 +1144,13 @@ export async function generate(
       finding("pipeline", error instanceof Error ? error.message : "Stopped"),
     );
   }
+  const routing = (estimateBeforeBuild?.routing ?? []).map((row) => ({
+    ...row,
+    briefReceived: !!notes[row.agent],
+    checklistPrepared: localGuidance.has(row.agent),
+    requests: attempts.get(row.agent) ?? 0,
+  }));
+  save("agents.json", routing);
   const memoryReport = {
     ...memory,
     informed: [...informed],
@@ -1144,6 +1161,7 @@ export async function generate(
   const report = {
     id,
     memory: memoryReport,
+    routing,
     status,
     mode,
     place,

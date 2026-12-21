@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Intent } from "./intent.ts";
-import { direction } from "./direction.ts";
+import { direction, type Assignment } from "./direction.ts";
 import { tools } from "./tools.ts";
 
 const rate = z.coerce.number().positive();
@@ -14,14 +14,7 @@ export function rates(env: NodeJS.ProcessEnv = process.env) {
   return { input, output, write, read, cache };
 }
 export function specialists(prompt: string, plan: Intent) {
-  const play = plan.experience.play;
-  return direction(prompt).filter(
-    (e) =>
-      !(
-        (e.agent === "story-writer" && play.narrative === "off") ||
-        (e.agent === "cinematic-director" && play.camera === "off")
-      ),
-  );
+  return direction(prompt, plan).filter((e) => e.mode === "specialist");
 }
 
 type Limits = {
@@ -44,7 +37,7 @@ export function forecast(
   req: Limits,
   route: Route,
   plan: Intent,
-  roles: string[],
+  assignments: Assignment[],
   model: string | undefined,
   prices: Pricing | undefined,
   memoryHits: number,
@@ -52,6 +45,12 @@ export function forecast(
 ) {
   const paid = route === "model";
   const fixture = route === "test-model";
+  const routing = (paid || fixture ? assignments : []).map(
+    ({ agent, owner, mode, reason }) => ({ agent, owner, mode, reason }),
+  );
+  const roles = routing
+    .filter((r) => r.mode === "specialist")
+    .map((r) => r.agent);
   const primary = [
     "designer",
     "architect",
@@ -118,6 +117,19 @@ export function forecast(
         item.input = 40 * item.requests;
         item.output = 20 * item.requests;
       }
+    // Primary requests include their short local checklists on each turn.
+    if (paid)
+      for (const item of work) {
+        const tasks = assignments.filter(
+          (a) => a.owner === item.role && a.mode === "local",
+        );
+        if (tasks.length)
+          item.input +=
+            item.requests *
+            Math.ceil(
+              Buffer.byteLength(JSON.stringify(tasks.map((a) => a.task))) / 3,
+            );
+      }
     const total = (key: "requests" | "input" | "output") =>
       work.reduce((sum, w) => sum + w[key], 0);
     const input = total("input"),
@@ -158,6 +170,7 @@ export function forecast(
         ? "synthetic-fixture"
         : "local",
     route,
+    routing,
     model: paid ? (model ?? null) : fixture ? "offline-fixture" : null,
     ratesUsdPerMillion: paid ? (prices ?? null) : null,
     memoryHits,
