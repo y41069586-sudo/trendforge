@@ -45,6 +45,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | P8 • open landscapes | Seeded road networks, branching and loop budgets, elevated junctions, flat expansion sites, terraced coastal or floating scenery. Lune inspects deck alignment in Rojo exports. |
 | P11–12 • mechanic implementation | Architect call contracts, bounded local ownership synthesis, model source generation, server integration checks and exact contract reuse. Verified offline only. |
 | P11 • mechanic planning | 32 bilingual rules, role-specific hints, dependency resolution, suggested playtests and an abstract resource search. Matched systems are unverified until individually tested. |
+| Mechanics • integer formulas | Offline bounded expression search, counterexamples and executable Luau. Delivery scoring runs in the exported server module under Lune. Studio pending. |
 | Gameplay • delivery circuits | Additional economy/logistics system. Offline prompt compiler, shared server progress, optional and required processing, one upgrade and an exported-code replay gate. Studio pending. |
 | P8 / P10 • offline route | Opt-in composition of 3–10 connected rooms with shared access cards, locked doors and team objectives. Lune replay exercises the exported server module. No language model. |
 | P8 / P9 • work areas | Ten functional sets for previously bare rooms in plans up to ten rooms, without a dedicated prop or hiding spot. Paired seating or storage, supported objects and a reserved approach to the card. The standard part limit still applies. |
@@ -126,6 +127,19 @@ For orders or production, a bounded breadth-first search looks for an example pa
 
 Run `npm run plan -- --catalog` to evaluate planning only. The planner sees prompt text alone. The evaluator checks whether all expected systems appear among direct suggestions. On the 60 development prompts the first pass suggested mechanics for 23 and matched 6. After tuning on those prompts, 55 received hints and 41 matched across 156 direct suggestions. On the 12 separate prompts 10 received hints and 6 matched across 28 suggestions. Extra suggestions are counted but do not penalize matches. These samples are now measured. Keep new prompts separate for future blind evaluations. Game benchmark results are unchanged.
 
+## Learning a scoring rule from examples
+
+```bash
+npm run engine -- "Earn 36 points for batteries from workshop optionally via research and airport to clinic with upgrade at cafe; rewards 1,3,5,6" --max-tokens 0
+npm run engine -- "Sammle 36 Punkte für Batterien von der Werkstatt optional über Labor und Flughafen an die Klinik mit Upgrade im Café; Wertung 1,3,5,6" --max-tokens 0
+```
+
+Supply one payout (1–60) per batch size, starting at one. Scored circuits support up to four entries. Pickup capacity starts at one, each processor adds one, and an upgrade costs two points and increases capacity by one. The local compiler rejects incomplete tables and unsolved rules. The example took 36 direct trips, eight with both processors, and seven with both processors and the upgrade. These are counts from 133 simulated actions across three runs. Travel time and game balance remain untested.
+
+The architect can also request `strategy: "formula"` for a pure dot function with one or two integer arguments. Provide every tuple exactly once in a contiguous rectangle, at most 32 checks. Inputs, intermediate values and results must stay within ±1,000,000. Search uses constants 0–10, addition, subtraction, multiplication, min and max, up to four operations and 120,000 combinations. Equal output vectors are merged. If local search fails in the model pipeline, normal budgeted implementation rules apply. See `synthesis-<name>.json` for the expression and rejected candidates with counterexamples. The emitted code rejects inputs outside its tested domain.
+
+Before export the delivery builder regenerates the module and checks from the payouts. The Lune replay verifies the exported source before executing it, then independently computes expected progress from the original payout table. Other delivery prompts keep unit scoring.
+
 ## Delivery circuits
 
 Run from engine with the same toolchain as the examples.
@@ -151,7 +165,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 94 Node tests and 75 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 97 Node tests and 76 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
