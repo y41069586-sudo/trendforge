@@ -1,3 +1,4 @@
+import { references } from "./flow.ts";
 import { productionRules } from "./workshop.ts";
 import { synthesizeLedger } from "./ledger.ts";
 import { synthesizeFormula, cargoRule } from "./formula.ts";
@@ -434,6 +435,20 @@ export async function generate(
       ),
     );
     save("intent.json", plan);
+    if (plan.flow) {
+      const { checked, evidence, games } = references();
+      const topics = new Set(plan.flow.options.map((option) => option.genre));
+      save("flow-sources.json", {
+        checked,
+        evidence,
+        games: games.filter(
+          (g) =>
+            topics.has(g.genre) ||
+            (plan?.flow?.story && g.stages.includes("story")) ||
+            (plan?.flow?.mode !== "direct" && g.stages.includes("lobby")),
+        ),
+      });
+    }
     if (options.route) mode = "local-route";
     const delivery =
       options.loop ??
@@ -462,13 +477,14 @@ export async function generate(
     if (!draft) {
       mode = model?.fixture ? "test-model" : "model";
       const design = await ask("designer", {
+        flow: plan.flow,
         guidance: knowledge(prompt),
         constraints: {
           excluded: plan.excluded,
           conflicts: plan.conflicts,
           actions: plan.mechanics.map((m) => m.id),
         },
-        task: "Design meta and design with a distinctive twist",
+        task: "Design meta and design with a distinctive twist. Adapt relevant flow suggestions to the prompt, respecting exclusions. Describe the first action, progression and how the session ends or restarts.",
         prompt,
         source,
         twist,
@@ -476,6 +492,7 @@ export async function generate(
       });
       const library = loadLibrary();
       const architecture = await ask("architect", {
+        flow: plan.flow,
         prompt,
         twist,
         task: "Choose systems, monetization, multiplayer, story and measurable tests. Plan playable spaces around the mechanics. Hints are tentative. Preserve the full prompt, including unrecognized requests and exclusions. For each missing deterministic gameplay rule, define a reusable mechanics contract with stable name and purpose, and ordered scalar call checks including success, denial and boundary cases. Cover novel mechanics outside the hints. These modules own server state and accept validated inputs. For exclusive ownership, set strategy to ownership with methods (resource string, actor number) returning boolean. Include contention, invalid release, valid release and reacquisition. For a pure integer formula set strategy to formula. Provide a single method with 1 or 2 integer inputs and integer outputs. Cover every tuple in a contiguous range with each axis varying and at most 32 checks. For a per-account session balance starting at zero with one permanent session unlock, use strategy ledger. Give 2-4 commands (server-selected account string, positive integer amount) returning the new balance or -1 on denial. Include earning before and after unlock (optionally doubled), insufficient funds, a successful and a duplicate unlock, and any ordinary or unlock-only spending or earning. Demonstrate success for each command and account isolation. Omit strategy for all other behaviors. Use an empty list only when no standalone logic is needed.",
@@ -567,6 +584,7 @@ export async function generate(
         .filter((a) => a.verified)
         .map(({ key, type, mount }) => ({ key, type, mount }));
       const level = await ask("level-builder", {
+        entry: plan.flow?.start,
         spaces: plan.spaces,
         task: "Design the playable footprint around the requested actions. For outdoor networks set world.outdoor, use bare adjacent yard cells with no openAir, lift, lock, furniture, props or pickups. Use pad 64–96 for terminal plots with optional building (studio, workshop, pavilion). Choose layout hall, left, right or court for zero, one or two furnished side rooms accessed from the forecourt, and architecture timber, moderne or foundry independently. For functional interiors add activity (care, repair, research, travel, rest) to a building. For a shared station restoration objective include world/triggers with stations true and ui/hud, without story/objectives. For natural relief use natural true and spacing 192. Only level links at that spacing can use bend from -12 to 12. Other cells form road junctions. Keep slopes at most 25 percent and one floor per step with spacing 160. For a single airport use openAir instead. Do not invent rooms for outdoor traversal. For interiors, describe the purpose of each room and choose functional dressing.groups or individual mounted items. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
         manifest,

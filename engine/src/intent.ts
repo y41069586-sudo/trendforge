@@ -1,3 +1,4 @@
+import { planFlow } from "./flow.ts";
 import { loadLibrary, resolveOrder } from "./library.ts";
 import type { GameSpec } from "./spec.ts";
 import { probeProduction } from "./production.ts";
@@ -319,6 +320,7 @@ export function intent(prompt: string) {
   const spaces = mechanics.flatMap((m) => (m.space ? [m.space] : []));
   return {
     method: "offline-hints",
+    flow: planFlow(parts, ids, [...excluded, ...conflicts]),
     mechanics,
     dependencies,
     spaces,
