@@ -31,12 +31,28 @@ function S:Init(cfg: any, ctx: any)
 	local payout: ((number) -> number)? = if cfg.rewards and #cfg.rewards > 0
 		then ctx.systems["custom/CargoValue"].value
 		else nil
-	local loop = ctx.shared["economy/logistics"].new(cfg, #stops, payout)
+	local rules = ctx.shared["economy/logistics"]
+	local production = cfg.materials and #cfg.materials == 2
+	local loop = if production
+		then rules.production(cfg, payout, ctx.systems["custom/TradeAccount"])
+		else rules.new(cfg, #stops, payout)
+	local labels = if production
+		then {
+			"Take " .. cfg.materials[1],
+			"Take " .. cfg.materials[2],
+			"Craft " .. cfg.cargo,
+			"Sell",
+			"2x sales (-" .. cfg.upgradeCost .. ")",
+		}
+		else nil
 	local function refresh()
 		local s = loop.snapshot()
 		local choices: { string } = {}
 		for i, stop in stops do
 			local active = loop.enabled(i)
+			if production and i == 4 then
+				stop.prompt.ActionText = "Sell (+" .. s.offer .. ")"
+			end
 			stop.prompt.Enabled = active
 			stop.tag.Enabled = active
 			local color = if s.done
@@ -53,6 +69,23 @@ function S:Init(cfg: any, ctx: any)
 			"Objective",
 			if s.done
 				then "Contract complete  " .. s.score .. "/" .. cfg.goal
+				elseif production then "Coins "
+					.. s.score
+					.. "/"
+					.. cfg.goal
+					.. (if s.boosted then "  2x" else "")
+					.. " | "
+					.. cfg.cargo
+					.. " "
+					.. s.batch
+					.. "/3 | "
+					.. cfg.materials[1]
+					.. " "
+					.. (if s.first then "1" else "0")
+					.. " "
+					.. cfg.materials[2]
+					.. " "
+					.. (if s.second then "1" else "0")
 				else (if payout then "Points" else cfg.cargo)
 					.. "  "
 					.. s.score
@@ -65,8 +98,9 @@ function S:Init(cfg: any, ctx: any)
 		root:SetAttribute("Hint", table.concat(choices, "   /   "))
 	end
 	for i, stop in stops do
-		local label = if i == 1
-			then "Load"
+		local label = if labels
+			then labels[i]
+			elseif i == 1 then "Load"
 			elseif i == loop.sink then "Deliver"
 			elseif i > loop.sink then "Upgrade (-2)"
 			else "Process (+1)"

@@ -1,10 +1,12 @@
 {
   "id":"economy/logistics",
   "title":"Shared delivery circuit",
-  "summary":"Server-owned, cooperative delivery loop. Order outdoor rooms with distinct activities as source, one to three processing stops, destination, then optional upgrade. Each processor adds one unit once per batch. With required enabled visit them in order, otherwise any subset in any order. Spend two delivered units once between trips to double the starting batch. Owns Objective and Hint. Do not combine with story/objectives or stations mode.",
+  "summary":"Server-owned, cooperative delivery loop. Order outdoor rooms with distinct activities as source, one to three processing stops, destination, then optional upgrade. Each processor adds one unit once per batch. With required enabled visit them in order, otherwise any subset in any order. Spend two delivered units once between trips to double the starting batch. For production set exactly two materials, three ascending batch prices, required and upgrade enabled. Use five stops for supplies, crafting, selling and the one-time sales multiplier. Requires generated CargoValue and TradeAccount. Owns Objective and Hint. Do not combine with story/objectives or stations mode.",
   "genres":["any"],
   "dependsOn":["world/triggers","ui/hud"],
   "config":{
+    "materials":{"type":"list","items":{"type":"enum","values":["metal","wire","glass","wood","cloth","plastic"],"description":"Input for one supplier"},"maxItems":2,"default":[],"description":"Two unique inputs enable production"},
+    "upgradeCost":{"type":"integer","min":1,"max":60,"default":2,"description":"Production upgrade price in session coins"},
     "rewards":{"type":"list","items":{"type":"integer","min":1,"max":60,"description":"Points for this batch size"},"maxItems":4,"default":[],"description":"Optional synthesized CargoValue contract indexed from one through maximum batch size, otherwise one point per unit"},
     "goal":{"type":"integer","min":5,"max":60,"default":12,"description":"Net deliveries required to finish"},
     "cargo":{"type":"enum","values":["parcels","batteries","parts","supplies"],"default":"parcels","description":"Cargo shown to the team"},
