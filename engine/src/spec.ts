@@ -65,7 +65,7 @@ const CustomCheck = z.discriminatedUnion("kind", [
 export const Contract = z
   .object({
     name: Identifier.max(64),
-    strategy: z.literal("ownership").optional(),
+    strategy: z.enum(["ownership","formula"]).optional(),
     purpose: z.string().trim().min(1).max(400),
     checks: z.array(Call).min(2).max(32),
   })
