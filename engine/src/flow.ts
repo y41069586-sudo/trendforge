@@ -30,7 +30,7 @@ const terms: Record<Group, string> = {
   roleplay: "rp|roleplay|rollenspiel",
   simulator: "simulator|simulation|sammelspiel",
   sports:
-    "sport|sports|sportspiel|fußball|fussball|football|soccer|basketball|volleyball|tennis|hockey|handball|baseball|rugby",
+    "sport|sports|sportspiel|fußball|fussball|football|soccer|basketball|volleyball|tennis|hockey|handball|baseball|rugby|golf|rowing|rudern|staffellauf|badminton|cricket|lacrosse",
   survival: "survival|überleben|überlebensspiel|survive|überlebe",
   tycoon: "tycoon|wirtschaftsspiel",
 };
@@ -96,7 +96,17 @@ export function references() {
 }
 // These cues rank possible structures only. They never install a mechanic.
 const cues: Partial<Record<Group, Record<string, string>>> = {
+  mixed: {
+    sequence: "then|followed by|alternating|anschließend|danach|dann",
+    project: "repair|rebuild|restore|reparieren|wiederaufbauen|restaurieren",
+    event:
+      "host|organize|festival|regatta|race|rennen|tournament|competition|show|konzert|turnier|veranstalten",
+    service: "run a|run an|serve|betreiben|bedienen",
+    investigation: "mystery|investigate|aufklären",
+  },
   tycoon: {
+    manage: "manage|operate|betreibe|verwalten|leiten",
+    demand: "demand|supply|profit|nachfrage|gewinn|umsatz",
     machinery:
       "droppers?|conveyors?|förderbänder|förderband|maschinen|machines",
     investment:
@@ -105,12 +115,17 @@ const cues: Partial<Record<Group, Record<string, string>>> = {
       "expand the plot|grundstück erweitern|buy machines|maschinen kaufen",
   },
   simulator: {
+    practice: "train|trainieren|üben",
+    skill: "find|track|perform|aufspüren|finden",
     gather: "collect|gather|mine ores?|sammeln|sammle|abbauen",
     exchange: "sell|verkaufen|verkaufe|exchange|eintauschen",
     tools: "upgrade tools?|better tools?|bessere werkzeuge|backpack|rucksack",
   },
   horror: {
-    stalk: "stalks?|hunts you|verfolgt dich|verfolgt uns",
+    evade: "escape|avoid|evade|entkommen|ausweichen|fliehen",
+    sound: "listening|listener|echo|whispers?|flüstern|lauscht",
+    darkness: "blackouts?|before dawn|stromausfall|vor sonnenaufgang",
+    stalk: "follows|stalks?|hunts you|verfolgt dich|verfolgt uns",
     refuge: "hide in|im schrank|in schränken",
     dread: "creepy|unheimlich|düster|haunted",
   },
@@ -119,7 +134,7 @@ const cues: Partial<Record<Group, Record<string, string>>> = {
     refuge: "campfire|lagerfeuer|shelter|unterschlupf",
   },
   obby: {
-    gaps: "jump across|jump between|über abgründe|von plattform zu plattform",
+    gaps: "cross|crossing|überqueren|jump across|jump between|über abgründe|von plattform zu plattform",
     recovery: "checkpoints?|kontrollpunkte",
   },
   racing: {
@@ -131,10 +146,14 @@ const cues: Partial<Record<Group, Record<string, string>>> = {
     home: "rent a house|haus mieten|decorate a home",
   },
   puzzle: {
+    optics: "reflected|reflect|mirrors?|light|licht|spiegel",
+    routing: "route|rotating|align|lenken|ausrichten",
     clues: "find clues|hinweise finden|hinweise sammeln",
     decode: "crack codes?|codes? knacken|solve riddles",
   },
   sports: {
+    discipline: "relay|rowers?|staffel|ruderer",
+    field: "baton|tracks?|scoring|court|staffelstab|spielfeld",
     score: "score goals?|tore schießen",
     ball: "pass the ball|ball passen",
   },
@@ -196,10 +215,28 @@ export function planFlow(
         .filter(([, term]) => match(term) === "yes")
         .map(([key]) => key);
       const explicit = mentioned === "yes";
+      if (
+        p.genre === "mixed" &&
+        !explicit &&
+        !(
+          (clues.includes("sequence") && clues.length >= 3) ||
+          (clues.includes("event") && clues.includes("project"))
+        )
+      )
+        return [];
       if (!explicit && !signals.length && clues.length < 2) return [];
       const score = (explicit ? 20 : 0) + signals.length + clues.length;
       return [{ p, score, signals, clues, explicit }];
     })
+    .filter(
+      (r, _, all) =>
+        !(
+          r.p.genre === "arena" &&
+          !r.explicit &&
+          r.signals.every((id) => id === "contest") &&
+          all.some((other) => other.p.genre === "sports")
+        ),
+    )
     .sort((a, b) => b.score - a.score)
     .slice(0, 2);
   if (!ranked.length && !story && !film && lobby === "unknown") return;

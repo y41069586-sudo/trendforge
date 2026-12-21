@@ -1,14 +1,18 @@
 import { intent } from "./intent.ts";
 import { catalog, holdout } from "./benchmark.ts";
 function evaluate(cases: ReturnType<typeof catalog>) {
-  const rows = cases.map(({ id, prompt, criteria }) => {
+  const rows = cases.map(({ id, prompt, criteria, tags }) => {
     const plan = intent(prompt);
     const expected = criteria
       .filter((c) => c.metric === "system")
       .map((c) => c.value);
     const suggested = [...new Set(plan.mechanics.flatMap((m) => m.systems))];
+    const genres = plan.flow?.options.map((option) => option.genre) ?? [];
     return {
       id,
+      genres,
+      genreMatch: genres.some((genre) => tags.includes(genre)),
+      hasFlow: !!plan.flow,
       hints: plan.mechanics.map((m) => m.id),
       suggested,
       expected,
@@ -18,6 +22,8 @@ function evaluate(cases: ReturnType<typeof catalog>) {
   });
   return {
     total: rows.length,
+    withFlow: rows.filter((r) => r.hasFlow).length,
+    genreMatches: rows.filter((r) => r.genreMatch).length,
     withHints: rows.filter((r) => r.hints.length).length,
     matched: rows.filter((r) => r.matched).length,
     suggestions: rows.reduce((sum, r) => sum + r.suggested.length, 0),

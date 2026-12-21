@@ -67,3 +67,30 @@ test("preserve horror without pursuit and separate story, camera and entry", () 
   assert.equal(c.experience.play.narrative, "off");
   assert.equal(c.experience.play.camera, "requested");
 });
+
+test("sports cues can disambiguate a contest, and separate projects can share one loop", () => {
+  const game = intent("Pass the ball and compete to score goals");
+  assert.deepEqual(
+    game.flow?.options.map((x) => x.genre),
+    ["sports"],
+  );
+  const hybrid = intent("Rebuild a stage then host a concert");
+  assert.equal(hybrid.flow?.options[0].genre, "mixed");
+  assert.equal(intent("Repair a fence").flow, undefined);
+  assert.equal(
+    intent("A relay with no sports").flow?.options.some(
+      (x) => x.genre === "sports",
+    ),
+    false,
+  );
+});
+
+test("secondary suggestions cannot restore a denied purchase or cutscene", () => {
+  const p = intent("Solo simulator without shop and no upgrades, no cutscenes");
+  assert.doesNotMatch(
+    JSON.stringify(p.flow?.options),
+    /spend|buy|improvement|upgrade/i,
+  );
+  assert.equal(p.experience.play.camera, "off");
+  assert.equal(p.flow?.mode, "direct");
+});
