@@ -241,6 +241,10 @@ export async function generate(
         if (notes[editor.agent]) continue;
         await ask(editor.agent, {
           task: editor.task,
+          exclusions: plan?.excluded,
+          ...(editor.owner === "level-builder"
+            ? { staging: plan?.experience.play.staging }
+            : {}),
           constraints:
             editor.owner === "level-builder" ? plan?.spaces : undefined,
           analysis,
@@ -435,6 +439,14 @@ export async function generate(
       ),
     );
     save("intent.json", plan);
+    const play = plan.experience.play;
+    for (const [role, policy] of [
+      ["story-writer", play.narrative],
+      ["cinematic-director", play.camera],
+    ] as const) {
+      const index = experts.findIndex((e) => e.agent === role);
+      if (policy === "off" && index >= 0) experts.splice(index, 1);
+    }
     if (plan.flow) {
       const { checked, evidence, games } = references();
       const topics = new Set(plan.flow.options.map((option) => option.genre));
@@ -481,6 +493,7 @@ export async function generate(
     if (!draft) {
       mode = model?.fixture ? "test-model" : "model";
       const design = await ask("designer", {
+        play,
         flow: plan.flow,
         guidance: knowledge(prompt),
         constraints: {
@@ -496,6 +509,9 @@ export async function generate(
       });
       const library = loadLibrary();
       const architecture = await ask("architect", {
+        controls: play.controls,
+        feedback: play.feedback,
+        exclusions: plan.excluded,
         flow: plan.flow,
         prompt,
         twist,
@@ -589,6 +605,9 @@ export async function generate(
         .map(({ key, type, mount }) => ({ key, type, mount }));
       const level = await ask("level-builder", {
         entry: plan.flow?.start,
+        spawn: play.spawn,
+        staging: play.staging,
+        exclusions: plan.excluded,
         spaces: plan.spaces,
         task: "Design the playable footprint around the requested actions. For outdoor networks set world.outdoor, use bare adjacent yard cells with no openAir, lift, lock, furniture, props or pickups. Use pad 64–96 for terminal plots with optional building (studio, workshop, pavilion). Choose layout hall, left, right or court for zero, one or two furnished side rooms accessed from the forecourt, and architecture timber, moderne or foundry independently. For functional interiors add activity (care, repair, research, travel, rest) to a building. For a shared station restoration objective include world/triggers with stations true and ui/hud, without story/objectives. For natural relief use natural true and spacing 192. Only level links at that spacing can use bend from -12 to 12. Other cells form road junctions. Keep slopes at most 25 percent and one floor per step with spacing 160. For a single airport use openAir instead. Do not invent rooms for outdoor traversal. For interiors, describe the purpose of each room and choose functional dressing.groups or individual mounted items. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
         manifest,
@@ -598,6 +617,9 @@ export async function generate(
         schema: z.toJSONSchema(roles["level-builder"]),
       });
       const glue = await ask("programmer", {
+        camera: play.camera,
+        narrative: play.narrative,
+        exclusions: plan.excluded,
         supplied: contracts.length
           ? {
               contracts,
@@ -777,6 +799,9 @@ export async function generate(
           "originality review",
         ];
         if (mode === "model" || mode === "test-model") {
+          pending.push(
+            "First interaction playtest: " + plan.experience.play.check,
+          );
           if (plan.review) pending.push("Unresolved prompt interpretation");
           for (const row of coverage)
             pending.push("Mechanic playtest: " + row.id);

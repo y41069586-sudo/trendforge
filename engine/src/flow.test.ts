@@ -97,7 +97,14 @@ test(
           );
           seen.add(agent);
         }
-        if (agent === "level-builder") assert.match(data.entry, /ready state/);
+        if (agent === "designer") {
+          assert.equal(data.play.narrative, "requested");
+          assert.match(data.play.controls, /touch/);
+        }
+        if (agent === "level-builder") {
+          assert.match(data.entry, /ready state/);
+          assert.match(data.spawn, /sightline/);
+        }
         return send(text, signal);
       };
       const { dir, report } = await generate(

@@ -1,3 +1,4 @@
+import { experience } from "./experience.ts";
 import { planFlow } from "./flow.ts";
 import { loadLibrary, resolveOrder } from "./library.ts";
 import type { GameSpec } from "./spec.ts";
@@ -9,7 +10,7 @@ type Rule = [string, RegExp, string[], string, string, string?];
 const rules: Rule[] = [
   [
     "contest",
-    /compete|contest|arena|tournament|rounds|wettbewerb|turnier|opponents|relay|score points|golf|volleyball|football|soccer/,
+    /compete|contest|arena|tournament|rounds(?!\s+\d+\s*s)|wettbewerb|turnier|opponents|relay|score points|golf|volleyball|football|soccer/,
     ["core/party", "core/state"],
     "End the round once, resolve ties and reset scores after departures.",
     "Scoring, win conditions and round reset.",
@@ -270,7 +271,7 @@ function clauses(text: string) {
       /(unterwasser|restaurant|flugzeug|fischfang|sauerstoff)(?=[a-zäöüß])/gu,
       "$1 ",
     )
-    .split(/[,.;!?\n]|\b(?:but|aber|instead|sondern)\b/u);
+    .split(/[,.;!?\n]|\b(?:but|aber|instead|sondern|mit|with)\b/u);
 }
 export function intent(prompt: string) {
   if (!prompt.trim() || prompt.length > 6000)
@@ -318,9 +319,12 @@ export function intent(prompt: string) {
     library,
   );
   const spaces = mechanics.flatMap((m) => (m.space ? [m.space] : []));
+  const blocked = [...excluded, ...conflicts];
+  const flow = planFlow(parts, ids, blocked);
   return {
     method: "offline-hints",
-    flow: planFlow(parts, ids, [...excluded, ...conflicts]),
+    flow,
+    experience: experience(flow, blocked),
     mechanics,
     dependencies,
     spaces,

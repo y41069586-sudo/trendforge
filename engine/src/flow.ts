@@ -94,6 +94,68 @@ export function references() {
     })
     .parse(read("listings"));
 }
+// These cues rank possible structures only. They never install a mechanic.
+const cues: Partial<Record<Group, Record<string, string>>> = {
+  tycoon: {
+    machinery:
+      "droppers?|conveyors?|förderbänder|förderband|maschinen|machines",
+    investment:
+      "reinvest|reinvestieren|hire workers|arbeiter einstellen|production lines?|produktionslinien?",
+    expansion:
+      "expand the plot|grundstück erweitern|buy machines|maschinen kaufen",
+  },
+  simulator: {
+    gather: "collect|gather|mine ores?|sammeln|sammle|abbauen",
+    exchange: "sell|verkaufen|verkaufe|exchange|eintauschen",
+    tools: "upgrade tools?|better tools?|bessere werkzeuge|backpack|rucksack",
+  },
+  horror: {
+    stalk: "stalks?|hunts you|verfolgt dich|verfolgt uns",
+    refuge: "hide in|im schrank|in schränken",
+    dread: "creepy|unheimlich|düster|haunted",
+  },
+  survival: {
+    scarcity: "hunger|thirst|durst|stay warm|warm bleiben",
+    refuge: "campfire|lagerfeuer|shelter|unterschlupf",
+  },
+  obby: {
+    gaps: "jump across|jump between|über abgründe|von plattform zu plattform",
+    recovery: "checkpoints?|kontrollpunkte",
+  },
+  racing: {
+    lap: "runden fahren|laps?|bestzeit",
+    finish: "finish line|ziellinie|lap time",
+  },
+  roleplay: {
+    roles: "choose a job|beruf wählen|choose a role|rolle wählen",
+    home: "rent a house|haus mieten|decorate a home",
+  },
+  puzzle: {
+    clues: "find clues|hinweise finden|hinweise sammeln",
+    decode: "crack codes?|codes? knacken|solve riddles",
+  },
+  sports: {
+    score: "score goals?|tore schießen",
+    ball: "pass the ball|ball passen",
+  },
+  flight: {
+    runway: "takeoff|startbahn|landebahn",
+    approach: "land safely|sicher landen",
+  },
+  arena: {
+    rivals: "last one standing|letzter überlebender",
+    duel: "defeat opponents|gegner besiegen",
+  },
+};
+const study = references();
+export function studyCounts(group: Group) {
+  const games = study.games.filter((g) => g.genre === group);
+  const counts: Record<string, number> = {};
+  for (const game of games)
+    for (const stage of new Set(game.stages))
+      counts[stage] = (counts[stage] ?? 0) + 1;
+  return { sample: games.length, counts };
+}
 const negative =
   /(?:^|\s)(?:no|without|kein(?:e|en|em|er|es)?|ohne|not)(?:[ -]+[\p{L}]+){0,2}[ -]+$/u;
 function mentions(parts: string[], pattern: string) {
@@ -124,23 +186,23 @@ export function planFlow(
       !has("team")) ||
     blocked.includes("team");
   const story = has("story") && !blocked.includes("story");
+  const film = has("film") && !blocked.includes("film");
   const ranked = patterns
     .flatMap((p) => {
       const mentioned = match(terms[p.genre]);
-      if (
-        mentioned === "blocked" ||
-        blocked.some((id) => (groups[p.genre] as string[]).includes(id))
-      )
-        return [];
+      if (mentioned === "blocked") return [];
       const signals = groups[p.genre].filter(has);
-      const score = (mentioned === "yes" ? 10 : 0) + signals.length;
-      return score
-        ? [{ p, score, signals, explicit: mentioned === "yes" }]
-        : [];
+      const clues = Object.entries(cues[p.genre] ?? {})
+        .filter(([, term]) => match(term) === "yes")
+        .map(([key]) => key);
+      const explicit = mentioned === "yes";
+      if (!explicit && !signals.length && clues.length < 2) return [];
+      const score = (explicit ? 20 : 0) + signals.length + clues.length;
+      return [{ p, score, signals, clues, explicit }];
     })
     .sort((a, b) => b.score - a.score)
     .slice(0, 2);
-  if (!ranked.length && !story && lobby === "unknown") return;
+  if (!ranked.length && !story && !film && lobby === "unknown") return;
   const main = ranked[0]?.p.genre;
   function entryMode() {
     if (lobby === "blocked") return "direct";
@@ -168,8 +230,21 @@ export function planFlow(
       "Show party readiness at a shared departure point. Remove disconnected votes and support the requested minimum size.",
   }[mode];
   // Drop suggestions that could override explicit constraints.
+  const incompatible: Record<string, RegExp> = {
+    film: /scene|cinema|opening|cutaway|camera/i,
+    combat: /hits?|attack|combat|fight|weapon|damage/i,
+    pursuit: /pursu|monster|chas(e|ing)/i,
+    hide: /hide|hiding|refuge/i,
+    grow: /upgrad|expan|capacity|improvement/i,
+    hire: /worker|hire|staff/i,
+    produce: /producer|production|factory/i,
+    drive: /car\b|driv|vehicle/i,
+    shop: /shop|buy|purchas|store|spend|invest|sale/i,
+    story: /story|chapter|scene|clue|narrative|dialogue/i,
+  };
   const allowed = (s: string) =>
     !(
+      blocked.some((id) => incompatible[id]?.test(s)) ||
       (solo &&
         /\b(team\w*|party|group|crew|partner\w*|squad|paired|coordinated|helper|teammates?|pairing|players|match|challenge a friend)\b/i.test(
           s,
@@ -177,17 +252,28 @@ export function planFlow(
       (lobby === "blocked" &&
         /lobby|queue|staging|voting|waiting|pairing|matchmaking|quick match/i.test(
           s,
-        )) ||
-      (blocked.includes("story") &&
-        /story|chapter|scene|clue|narrative/i.test(s)) ||
-      (blocked.includes("shop") && /shop|buy|purchase|store/i.test(s))
+        ))
     );
-  const options = ranked.map(({ p, signals, explicit }) => {
+  const options = ranked.map(({ p, signals, clues, explicit }) => {
     const { genre, ...suggestions } = p;
+    const { sample, counts } = studyCounts(genre);
     return {
       genre,
       signals,
+      clues,
       explicit,
+      basis: explicit ? "requested" : "inferred",
+      // Count descriptions, never infer what unmentioned features do in play.
+      recurring: Object.entries(counts)
+        .filter(
+          ([stage, n]) =>
+            n >= 2 &&
+            2 * n >= sample &&
+            (stage !== "lobby" || mode === "lobby") &&
+            (stage !== "social" || !solo) &&
+            (stage !== "story" || story),
+        )
+        .map(([stage]) => stage),
       entry: allowed(suggestions.entry) ? suggestions.entry : start,
       loop: allowed(suggestions.loop)
         ? suggestions.loop
@@ -205,6 +291,14 @@ export function planFlow(
   });
   return {
     status: "design-hypothesis" as const,
+    priority:
+      "Keep every requested action and exclusion. Recurring stages appear in at least half the sampled descriptions. Use compatible ones as design prompts only.",
+    ...(film
+      ? {
+          camera:
+            "Frame the next actionable landmark. On skip or interruption restore controls and preserve the objective.",
+        }
+      : {}),
     ...(solo
       ? { solo: "Every required action must be completable alone." }
       : {}),
