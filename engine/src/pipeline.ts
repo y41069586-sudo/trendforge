@@ -1,3 +1,4 @@
+import { learn, recall, guidance } from "./memory.ts";
 import {
   direct,
   storyboard,
@@ -227,6 +228,11 @@ export async function generate(
   const implementation = CustomModule.pick({ source: true }).strict();
   const mechanics: { name: string; origin: string; digest?: string }[] = [];
   const ledgerSources = new Map<string, string>();
+  const memoryDir = join(skills, "memory");
+  const drafts = new Map<number, GameSpec>();
+  let memory: ReturnType<typeof recall> = { hits: [], ignored: 0 };
+  const informed = new Set<string>();
+  let stored: string | undefined;
   let plan: Intent | undefined;
   let directionPlan: Direction | undefined;
   let coverage: ReturnType<typeof compareIntent> | undefined;
@@ -247,6 +253,18 @@ export async function generate(
           directionPlan,
           experts.find((e) => e.agent === agent)?.owner ?? agent,
         ),
+      };
+    }
+    const hints = guidance(memory, agent);
+    if (hints.length) {
+      informed.add(agent);
+      data = {
+        ...(data as object),
+        priorLocalBuilds: {
+          status:
+            "Local observations only. Respect current exclusions and run every test again.",
+          hints,
+        },
       };
     }
     const specialist = experts.find((e) => e.agent === agent);
@@ -478,6 +496,11 @@ export async function generate(
       ...directionPlan,
       beats: storyboard(directionPlan),
     });
+    const current = plan,
+      treatment = directionPlan;
+    memory = await local("memory-search", () =>
+      recall(memoryDir, current, treatment, [prompt, twist].join(" ")),
+    );
     const play = plan.experience.play;
     for (const [role, policy] of [
       ["story-writer", play.narrative],
@@ -783,6 +806,7 @@ export async function generate(
         save("rubric.json", profile);
         save("spec.json", spec);
         save("revision-" + round + ".json", spec);
+        drafts.set(round, spec);
         const build = await local("build", () =>
           writeProject(spec!, join(dir, "project")),
         );
@@ -877,6 +901,21 @@ export async function generate(
               pending,
               repaired: [...new Set(history.flat().map((i) => i.rule))],
             });
+          if (mode !== "skill-replay" && !directionReview.flags.length) {
+            const accepted = spec;
+            stored = await local("memory-save", () =>
+              learn(
+                memoryDir,
+                id,
+                current,
+                treatment,
+                accepted,
+                gates,
+                history,
+                drafts,
+              ),
+            );
+          }
           status = "local-pass";
           place = build.placeFile;
           break;
@@ -965,8 +1004,16 @@ export async function generate(
       finding("pipeline", error instanceof Error ? error.message : "Stopped"),
     );
   }
+  const memoryReport = {
+    ...memory,
+    informed: [...informed],
+    stored,
+    training: false,
+  };
+  save("memory.json", memoryReport);
   const report = {
     id,
+    memory: memoryReport,
     status,
     mode,
     place,

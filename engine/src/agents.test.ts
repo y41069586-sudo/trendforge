@@ -168,12 +168,58 @@ test(
       }
       return response;
     };
+    const memoryBase = temp();
     const { report } = await generate(
       { prompt, repairs: 1 },
-      { model, base: temp() },
+      { model, base: memoryBase },
     );
     assert.equal(report.status, "local-pass", JSON.stringify(report.issues));
     assert.equal(report.cost.repairs, 1);
+    assert.ok(report.memory.stored);
+    const { recall, guidance } = await import("./memory.ts");
+    const { intent } = await import("./intent.ts");
+    const { direct } = await import("./director.ts");
+    const other = intent("Monster chase");
+    const unrelated = recall(
+      join(memoryBase, "skills", "memory"),
+      other,
+      direct("Monster chase", other),
+    );
+    assert.equal(unrelated.hits.length, 1);
+    assert.deepEqual(guidance(unrelated, "programmer"), []);
+    const received = new Set<string>();
+    const next = fixture(game);
+    const complete = next.complete;
+    next.complete = async (text, signal) => {
+      const { agent, data } = JSON.parse(JSON.parse(text).messages[0].content);
+      if (data.priorLocalBuilds) {
+        received.add(agent);
+        assert.doesNotMatch(
+          JSON.stringify(data.priorLocalBuilds),
+          /Charge|n - 1|Ninth Pulse/,
+        );
+        if (agent === "programmer")
+          assert.match(JSON.stringify(data.priorLocalBuilds), /lower bound/);
+      }
+      return complete(text, signal);
+    };
+    const again = await generate(
+      {
+        prompt:
+          "Monster verfolgen Freunde mit Taschenlampen und Batterien, mit Story",
+        repairs: 0,
+      },
+      { model: next, base: memoryBase },
+    );
+    assert.equal(
+      again.report.status,
+      "local-pass",
+      JSON.stringify(again.report.issues),
+    );
+    assert.deepEqual([...received], ["architect", "programmer"]);
+    assert.equal(again.report.memory.hits[0].build, report.id.slice(-36));
+    assert.equal(again.report.cost.usd, 0);
+    assert.ok(!again.report.publishable);
     assert.equal(report.history[0][0].rule, "custom");
     assert.match(report.history[0][0].text, /Charge.luau:1: check failed/);
     assert.deepEqual(
@@ -231,8 +277,17 @@ test("library contracts distinguish server calls, client calls and signals", asy
   const { loadLibrary } = await import("./library.ts");
   const library = loadLibrary();
   const camera = runtimeApi(library.get("camera/sequence")!);
-  assert.deepEqual(camera.server?.methods, ['PlayFor(target: Player | "all", name: string): boolean']);
-  assert.ok(camera.client?.methods.includes("Shake(strength: number, seconds: number)"));
-  assert.deepEqual(runtimeApi(library.get("fx/jumpscare")!).client?.methods, []);
-  assert.ok(runtimeApi(library.get("core/net")!).client?.signals.includes("Message"));
+  assert.deepEqual(camera.server?.methods, [
+    'PlayFor(target: Player | "all", name: string): boolean',
+  ]);
+  assert.ok(
+    camera.client?.methods.includes("Shake(strength: number, seconds: number)"),
+  );
+  assert.deepEqual(
+    runtimeApi(library.get("fx/jumpscare")!).client?.methods,
+    [],
+  );
+  assert.ok(
+    runtimeApi(library.get("core/net")!).client?.signals.includes("Message"),
+  );
 });
