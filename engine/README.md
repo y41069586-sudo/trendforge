@@ -46,6 +46,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | P11–12 • mechanic implementation | Architect call contracts, bounded local ownership synthesis, model source generation, server integration checks and exact contract reuse. Verified offline only. |
 | P11 • mechanic planning | 32 bilingual rules, role-specific hints, dependency resolution, suggested playtests and an abstract resource search. Matched systems are unverified until individually tested. |
 | Gameplay • shared production | Five stations compose generated batch pricing and a one-time revenue upgrade. Four sale strategies replayed per export. Local simulation only. |
+| Runtime • repeated rounds | Optional timed production and delivery contracts. The server controls phase, score and resets. Exported code tested locally with simulated time. Studio pending. |
 | Runtime • team entry | Party and lobby plans generate server-controlled readiness at spawn. Direct boot stays available. Exported entry wrappers tested with Lune service doubles. Live timing and UI pending. |
 | P11–12 • session planning | 80 linked public Roblox descriptions across 12 study categories. Original flow suggestions reach design, architecture and level planning. No gameplay verification. |
 | Mechanics • session balances | Local inference of interacting earn, spend and unlock commands from ordered examples. TeamPower fixture and separate Lune checks passed. No Studio or persistence evidence. |
@@ -112,6 +113,17 @@ library/<category>/<name>/
 Selene normally downloads the Roblox API from GitHub. That does not always work, so the engine includes `roblox.yml`. It was generated from Roblox's own API dump (`https://setup.rbxcdn.com/<versionQTStudio>-API-Dump.json`).
 
 To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `selene generate-roblox-std` with internet access.
+
+## Repeated team rounds
+
+Append `; rounds 300s` or `; Runden 600 Sekunden` to a supported delivery or production prompt. The allowed range is 30–7200 seconds. With just `; rounds` the compiler estimates a time from the goal with a 120-second minimum. Playtest travel and difficulty before relying on this estimate. Omit the suffix to keep the original contract.
+
+```sh
+npm run engine -- "Lobby: Verdiene 48 Münzen mit Batterien aus Metall und Kabeln; Preise 3,7,12; Upgrade 6; Runden 600 Sekunden" --max-tokens 0
+npm run engine -- "Deliver 12 batteries from workshop optionally via research to clinic with upgrade at cafe; rounds 300s" --max-tokens 0
+```
+
+Readiness applies once where configured. Each round shows the goal on the HUD for five seconds before enabling stations. The server pauses below the player minimum. A win or timeout shows for three seconds. Only wins add a session team star and show a three-second reward. After five seconds of intermission the next intro resets inventory, balances and upgrades. Inspect `rounds.json` for local results. Lune drives the exported logic with simulated services and time. Real clients, HUD readability and pacing still need Studio.
 
 ## Turning the entry plan into runtime code
 
@@ -214,7 +226,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 109 Node tests and 77 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 111 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
