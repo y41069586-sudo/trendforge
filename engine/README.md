@@ -48,6 +48,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | Gameplay • shared production | Five stations compose generated batch pricing and a one-time revenue upgrade. Four sale strategies replayed per export. Local simulation only. |
 | Runtime • repeated rounds | Optional timed production and delivery contracts. The server controls phase, score and resets. Exported code tested locally with simulated time. Studio pending. |
 | Runtime • team entry | Party and lobby plans generate server-controlled readiness at spawn. Direct boot stays available. Exported entry wrappers tested with Lune service doubles. Live timing and UI pending. |
+| Credit System | Optional private worker mode with monthly allowances, persistent holds, idempotency, capped settlement and refunds. Tested locally with fictional credits. No Stripe or live accounts. |
 | Adaptive Agents | Deterministic routing for eleven specialties. Separate calls, local checklists and omissions share one plan with the estimator. Recorded Messages test verifies dispatch. |
 | Cost Controller | Read-only CLI estimates for local, recorded and potential model paths. Scenario estimates and remaining budget logged. Offline checks only. |
 | Knowledge Memory | Local, structured recall of shared actions, system combinations and changes between failed and passing revisions. Role-specific hints tested with recorded responses. |
@@ -257,7 +258,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 131 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 135 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
@@ -417,6 +418,25 @@ Use the [built-in Studio MCP server](https://create.roblox.com/docs/studio/mcp) 
 4. Open the printed JSON file. For each step, the goal describes the action. Replace each REPLACE_client_N with the matching client ID in quotes. Fill the other REPLACE_ values using the named tool's inputSchema from step 3. Include required nested fields and targets such as the Play button or the Records card. Adjust waitMs to the actual prompt and scene durations. Keep the 8 capture labels. A solo run cannot prove a teammate revival. Record what actually happened and keep that check pending. If unsure, share only the tool schemas for help. No keys are needed.
 5. In the terminal run `npm run studio -- out/your-plan.json` with the printed name. The driver sends the configured input and navigation actions. It rejects unresolved markers. Review the PNG or JPEG files and evidence.json in the printed directory. Compare each checkpoint for legible UI, layout, lighting and action. Check console warnings in Studio. The local report counts flagged lines without storing raw chat or account data. It flags extreme brightness, low contrast and identical frames. It does not infer a vision verdict. Confirm late joins, departures, revival, purchase retries, goal order, mobile layout and scene timing separately. Record the first entries into Records and ICU. Check both overlays, camera motion, readability and removal on desktop and mobile. Repeat with a fast route and check the cooldown.
 6. For the real clip, open OBS Studio, add Window Capture for the play window, hide identifying information, and record a short sequence from card pickup to the chase. Stop recording and replay it to check framing and audio. Keep the original local. No upload or publication is authorized.
+
+## Local credit simulation
+
+Use Node 24 with built-in SQLite. Leave `RISEBRICK_CREDIT_POLICY` unset for the existing single-token worker. To test credits, set this environment variable to a JSON object in the private worker environment. Never commit the value or expose credentials in a browser. Use one process and a private directory on a local disk. Keep the USD ceiling at zero for offline testing.
+
+| Field | Server-side value |
+|---|---|
+| `accounts` | Array of accounts. Each has a stable opaque `id` (1–63 lower-case letters, digits or hyphens, beginning with a letter or digit), a unique random URL-safe bearer `token` (24–256 characters) and a positive integer `monthly` allowance. Never recycle account IDs. |
+| `baseCredits` | Positive integer test charge for a successful local build |
+| `creditsPerUsd` | Positive integer conversion factor for measured model costs |
+
+With this setting only individual bearer tokens authorize requests. The server derives the account from authentication. Credit jobs use `out/jobs/credits.sqlite` and separate per-account build and skill directories. The existing JSON queue is separate. Finish active work before changing modes. This local setup does not implement subscription webhooks, production identity, checkout or payment collection.
+
+1. Read `GET /credits` for current UTC month, allowance, held, charged and available credits. The allowance is fixed at the first reservation in a calendar month. Unused credits do not roll over. The next month uses the configured allowance.
+2. Send the normal job body to `POST /jobs/quote`. This read-only preview includes two scenarios and the maximum hold, calculated as base plus the rounded-up product of the requested USD ceiling and conversion rate. Unknown model prices leave scenario credits null. A quote does not approve provider access.
+3. Send that body to `POST /jobs` with `Idempotency-Key` (unique per account and logical job, 1–128 letters, digits, underscores or hyphens) and `X-Max-Credits` (approved integer cap). A new hold and queue record commit together. Repeating a key with the same normalized request returns the original job. A different request or low cap returns 409. Insufficient funds return 402.
+4. Read `GET /jobs/<id>` for the receipt. A local pass with confirmed usage settles the base plus rounded-up actual model credits, capped at the original reservation. The unused portion is released. Failure, timeout, cancellation, interruption or uncertain usage releases the entire hold. Repeated terminal events cannot bill twice. A job spanning months settles in its reservation month at its original rate.
+
+For example, with fictional values of 100 monthly credits, 10 base credits and 100 credits per USD, a 0.50 USD limit reserves 60 credits. A simulated 0.07 USD successful result consumes 17 and releases 43. The customer simulation does not refund provider charges. An interrupted provider call may still cost the operator money. A local pass only tests accounting and does not qualify a game for delivery. Verify provider reconciliation, abuse protections, billing dates, tenant isolation and delivery criteria before using real accounts.
 
 ## Local worker and night shift
 

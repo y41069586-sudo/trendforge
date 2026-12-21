@@ -173,6 +173,8 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 
 ## Projektstand (gepflegt von Claude Code)
 
+- **Phase 5 • Credit System** – Optionaler privater Worker-Modus über RISEBRICK_CREDIT_POLICY mit SQLite, Kontingent pro UTC-Kalendermonat, Kostenvorschau, atomarer Reservierung und Schutz vor Doppelbuchungen. Testabrechnung bei lokalem Erfolg, Freigabe bei Abbruch, Fehler oder unklaren Kosten. 135 Node- und 79 Luau-Tests, fünf Beispiele, Website und Krankenhaus mit Testmodell grün. 0 USD, Studio offen. Testwerte sind keine Tarife. Stripe, Supabase und produktive Kundenabrechnung bleiben offen.
+
 - **Phase 5 • Adaptive Agents** – Elf Fachaufgaben werden vorab als eigener Modellaufruf, Checkliste für die Hauptrolle oder entfallende Aufgabe geplant. Kostenvorschau und Ausführung verwenden denselben Plan. `agents.json` protokolliert Aufrufversuche und erhaltene Antworten. 72 Vorschauen für den ersten Durchlauf ergeben 555 statt 941 Anfragen. Keine gemessene Kostenersparnis. Krankenhaus mit allen elf Fachrollen im Offline-Testmodell, 21 Anfragen inklusive Werkzeugfolgen, 0 USD. 131 Node- und 79 Luau-Tests, fünf Beispiele und Website grün. Reale Generierung und Studio offen.
 
 - **Phase 5 • Cost Controller** – `npm run engine -- "<Prompt>" --estimate` zeigt den lokalen Bauweg oder zwei unkalibrierte Modellszenarien ohne API-Aufruf. Fehlende Preise bleiben offen. `estimate.json` und `cost.json` dokumentieren Prognose, Verbrauch, Restbudget und blockierte Reservierungen. Unbestätigte Tokens und USD bleiben reserviert. Krankenhaus mit Testmodell 21 simulierte Anfragen und 1.260 synthetische Tokens wie erwartet. 127 Node- und 79 Luau-Tests, fünf Beispiele und Website grün. 0 USD. Keine reale Kostenmessung, keine Kundenabrechnung.
