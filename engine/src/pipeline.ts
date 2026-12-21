@@ -21,6 +21,7 @@ import { breakdown } from "./economics.ts";
 import { trendBrief, repeatedLoop } from "./trends.ts";
 import { knowledge } from "./knowledge.ts";
 import { direction, specialty } from "./direction.ts";
+import { reviewExperience } from "./experience-review.ts";
 import { decision, audit, rubric } from "./quality.ts";
 import { manifest as available } from "./world.ts";
 import { clusters } from "./furnish.ts";
@@ -376,7 +377,11 @@ export async function generate(
   const notes: Record<string, z.infer<typeof specialty>> = {};
   let profile: ReturnType<typeof rubric> | undefined;
   let inspection: ReturnType<typeof audit> | undefined;
-  async function ask(agent: string, data: unknown): Promise<unknown> {
+  async function ask(
+    agent: string,
+    data: unknown,
+    copyOnly = false,
+  ): Promise<unknown> {
     if (!model)
       throw Error(
         "New prompt requires owner-approved model access. No paid call made.",
@@ -575,6 +580,7 @@ export async function generate(
       signal,
     );
     if (model.protocol) {
+      if (copyOnly) return answer;
       if (specialist) {
         notes[agent] = specialty.parse(answer);
         save("briefs.json", notes);
@@ -613,6 +619,9 @@ export async function generate(
     issues: Finding[] = [],
     simulation: ReturnType<typeof simulate> | undefined;
   const history: Finding[][] = [];
+  const reviews: Array<
+    ReturnType<typeof reviewExperience> & { round: number }
+  > = [];
   try {
     const { prompt, trend, twist } = req;
     const { brief: localBrief, delivery } = classify(req, options, !!model);
@@ -994,7 +1003,14 @@ export async function generate(
         save("layout-" + round + ".json", inspection);
         for (const issue of inspection.findings)
           issues.push(finding("world", issue));
+        const review = { round, ...reviewExperience(spec, inspection) };
+        reviews.push(review);
+        save("experience-review-" + round + ".json", review);
+        const concerns = review.notes.filter((n) => n.severity === "review");
         pending = [
+          ...concerns.map(
+            (n) => n.path + ": " + n.evidence + ". " + n.suggestion,
+          ),
           ...simulation.pending,
           ...directionReview.flags,
           "Director playtest: " + directionReview.playtest,
@@ -1032,6 +1048,13 @@ export async function generate(
         for (const g of gates.filter((g) => !g.ok))
           for (const line of g.findings.length ? g.findings : ["No result"])
             issues.push(finding(g.gate, line));
+        for (const note of review.notes) {
+          if (note.severity !== "block") continue;
+          issues.push({
+            ...finding(note.rule, note.path + ": " + note.evidence),
+            suggestion: note.suggestion,
+          });
+        }
         if (!issues.length) {
           if (!trend && !options.route && !delivery)
             remember(skills, id, prompt, spec, history, {
@@ -1079,6 +1102,61 @@ export async function generate(
         break;
       round++;
       if (model.protocol) {
+        const review = reviews.at(-1);
+        if (
+          spec &&
+          review?.round === round - 1 &&
+          issues.every((i) => i.rule === "unfinished-copy")
+        ) {
+          const marked = review.notes.filter((n) => n.severity === "block");
+          const role = marked[0].owner;
+          const fields = marked.filter((n) => n.owner === role).slice(0, 10);
+          const schema = z.strictObject(
+            Object.fromEntries(
+              fields.map((n) => [n.path, z.string().trim().min(1)]),
+            ),
+          );
+          const replacements = schema.parse(
+            await ask(
+              role,
+              {
+                task: "Return only replacements for the marked text paths. Use the existing language and match the actual action.",
+                prompt,
+                fields,
+                title: spec.meta.title,
+                loop: spec.design.coreLoop,
+                objectives: spec.story.map(({ key, room, trigger, text }) => ({
+                  key,
+                  room,
+                  trigger,
+                  text,
+                })),
+                rooms: spec.world?.rooms.map((r) => ({
+                  id: r.id,
+                  sign: r.sign,
+                  purpose: r.dressing?.purpose,
+                })),
+                schema: z.toJSONSchema(schema),
+              },
+              true,
+            ),
+          );
+          // Traverse only locally generated paths. Model keys never select a target.
+          const next = structuredClone(spec);
+          for (const { path } of fields) {
+            const keys = path
+              .replaceAll("[", ".")
+              .replaceAll("]", "")
+              .split(".");
+            const last = keys.pop()!;
+            let target: unknown = next;
+            for (const key of keys)
+              target = (target as Record<string, unknown>)[key];
+            (target as Record<string, unknown>)[last] = replacements[path];
+          }
+          draft = next;
+          continue;
+        }
         const role = owner(issues[0]);
         const fields = roles[role];
         const previous = draft as GameSpec;
@@ -1095,7 +1173,9 @@ export async function generate(
             ]),
           ),
           schema: z.toJSONSchema(fields),
-          issues: issues.filter((i) => owner(i) === role).slice(0, 10),
+          issues: issues
+            .filter((i) => i.rule !== "unfinished-copy" && owner(i) === role)
+            .slice(0, 10),
           constraints: {
             story: previous.story,
             rooms: previous.world?.rooms?.map((r) => r.id),
@@ -1181,6 +1261,7 @@ export async function generate(
     publishable: false,
     pending,
     history,
+    reviews,
     gates,
     issues,
     simulation,
