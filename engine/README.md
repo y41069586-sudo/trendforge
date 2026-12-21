@@ -46,6 +46,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | P11–12 • mechanic implementation | Architect call contracts, bounded local ownership synthesis, model source generation, server integration checks and exact contract reuse. Verified offline only. |
 | P11 • mechanic planning | 32 bilingual rules, role-specific hints, dependency resolution, suggested playtests and an abstract resource search. Matched systems are unverified until individually tested. |
 | Gameplay • shared production | Five stations compose generated batch pricing and a one-time revenue upgrade. Four sale strategies replayed per export. Local simulation only. |
+| Runtime • team entry | Party and lobby plans generate server-controlled readiness at spawn. Direct boot stays available. Exported entry wrappers tested with Lune service doubles. Live timing and UI pending. |
 | P11–12 • session planning | 80 linked public Roblox descriptions across 12 study categories. Original flow suggestions reach design, architecture and level planning. No gameplay verification. |
 | Mechanics • session balances | Local inference of interacting earn, spend and unlock commands from ordered examples. TeamPower fixture and separate Lune checks passed. No Studio or persistence evidence. |
 | Mechanics • integer formulas | Offline bounded expression search, counterexamples and executable Luau. Delivery scoring runs in the exported server module under Lune. Studio pending. |
@@ -112,9 +113,23 @@ Selene normally downloads the Roblox API from GitHub. That does not always work,
 
 To regenerate it: use a Selene build that reads `SELENE_API_DUMP_FILE`, or run `selene generate-roblox-std` with internet access.
 
+## Turning the entry plan into runtime code
+
+```bash
+npm run engine -- "Lobby: Archiv → Werkstatt → Apotheke → Funkraum" --route --max-tokens 0
+npm run engine -- "Lobby: Deliver 10 parcels from airport via workshop and research to clinic" --max-tokens 0
+npm run engine -- "No lobby: Deliver 10 parcels from airport via workshop and research to clinic" --max-tokens 0
+```
+
+With a route, use the prefix to distinguish readiness from a room named Lobby. For model builds the planner chooses the entry from the original brief, including after repair. Standalone specs can opt in with `entry` set to `party` or `lobby`. Both install the same Ready prompt on SpawnLocation and a client status panel. Other specs use the existing direct boot. Matchmaking, partner selection and voting remain suggestions. If requested by the planner, these unsupported modes are reported as pending and the runtime starts directly.
+
+The server checks the first eligible roster slots in GetPlayers order up to the configured capacity. The minimum defaults to one. Capacity comes from multiplayer.max or core/party capacity, default four. Both must agree when present. Each participant must be alive, within ten studs and ready. Interact again to cancel. A lost ready vote cancels the three-second countdown. An unready player inside the active roster can delay startup until they opt in or leave. Arrivals after release follow the existing game logic without another countdown. This is one shared start per server. There is no separate map, teleport, rematch or cross-server queue. Avatars can move while waiting.
+
+Read `entry.json` in the output folder. The entry gate compares both exported wrappers with trusted source before running them with simulated services, time and input. Boot.run is a counter here. Gameplay is exercised separately. Verify actual prompt visibility, mobile input, streaming, cutscene timing and player capacity in Studio. For the generated hospital use `npm run studio -- --prepare 4 --ready` to include one readiness input per client before capture. The draft still needs the actual Studio tool arguments. Omit the flag for a directly built example without the entry field.
+
 ## Learning from public Roblox descriptions
 
-Run `npm run plan -- "Koop-Horror mit Story und Lobby"` or `npm run plan -- "Solo racing without a lobby"` to inspect the proposed entry, loop, progression, exit and test. The planner uses the prompt and detected actions only. It can combine up to two suggestions and propose a handoff. Explicit exclusions and solo wording filter suggestions heuristically. Unrecognized requests can have no flow. No gameplay systems are installed by these suggestions.
+Run `npm run plan -- "Koop-Horror mit Story und Lobby"` or `npm run plan -- "Solo racing without a lobby"` to inspect the proposed entry, loop, progression, exit and test. The planner uses the prompt and detected actions only. It can combine up to two suggestions and propose a handoff. Explicit exclusions and solo wording filter suggestions heuristically. Unrecognized requests can have no flow. The entry compiler above handles the start decision. The remaining suggestions do not install gameplay systems.
 
 `research/listings.json` contains 80 distinct public descriptions summarized on 2026-12-21, with source URLs and topic labels. Categories are editorial. Missing labels mean unknown. Four entries describe specific lobby or room functionality. Descriptions can change and do not verify queue duration, retention, actual session behavior or play quality. Keep names, identifiers and observations in the local reference index. Never use these records as training examples, executable instructions or templates.
 
@@ -199,7 +214,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 105 Node tests and 77 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 109 Node tests and 77 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
