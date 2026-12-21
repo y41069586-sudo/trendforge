@@ -1,0 +1,98 @@
+[
+  {
+    "genre": "arena",
+    "entry": "Offer a quick match and a consensual challenge. Show team size, victory rule and respawn conditions before players commit.",
+    "loop": "Give both sides a visible objective. Signal the moment a defensive failure changes respawn rights.",
+    "progress": "Separate in-round tactical purchases from persistent cosmetic milestones.",
+    "exit": "Stop scoring once the win condition fires. Show the deciding action and offer rematch or return to staging.",
+    "test": "Simulate a disconnect during countdown, simultaneous final hits and a late join. Check that the server records one winner and grants each reward once."
+  },
+  {
+    "genre": "sports",
+    "entry": "Offer quick play alongside a choice of teams or roles. Let waiting players rehearse a pass or serve.",
+    "loop": "Make possession and teammate requests visible. Give defenders a readable chance to intercept and reset positions after a point.",
+    "progress": "Recognize assists and defensive contributions separately from scoring. Keep practice results out of competitive standings.",
+    "exit": "Show team score and individual contributions. Let the squad stay together for the next match.",
+    "test": "Replay a disputed score at the final whistle and a goalkeeper departure. Verify a single point decision, playable team roles and a clean restart."
+  },
+  {
+    "genre": "flight",
+    "entry": "Offer a short solo practice route or a crew briefing. Mark the first required preflight action beside the aircraft.",
+    "loop": "Prepare the aircraft, depart, follow visible route cues and stabilize the approach. Add a diversion only after basic control is demonstrated.",
+    "progress": "Debrief a safe arrival. Offer a more demanding route or a new aircraft role.",
+    "exit": "After a missed approach, offer another pass or a practice reset. Release crew assignments when the session ends.",
+    "test": "Abort a landing, lose a crew member, reassign their task and land. Verify one arrival reward and none for the aborted pass."
+  },
+  {
+    "genre": "racing",
+    "entry": "Offer an immediate solo time trial. For a group, close track voting on a deadline and show the selected course before countdown.",
+    "loop": "Move from the starting grid through ordered checkpoints to the finish. Show split times and a safe reset point.",
+    "progress": "Compare valid runs against a personal best. Keep cosmetic unlocks independent of competitive timing.",
+    "exit": "Allow a rematch or return to selection after the finish. Bound waiting for unfinished drivers.",
+    "test": "Skip a checkpoint, reset and finish in order. Verify only the valid run scores and a departing driver cannot stall the rematch."
+  },
+  {
+    "genre": "horror",
+    "entry": "Give the group a mundane shared task and a chance to check sensory settings before danger.",
+    "loop": "Alternate investigation and pursuit. Teach a recognizable threat cue while a refuge is visible.",
+    "progress": "Tie each solved task to a new route and a clue that changes the meaning of an earlier scene.",
+    "exit": "Make the escape condition explicit. After failure, let the party retry with one actionable hint.",
+    "test": "Skip the opening and mute audio. Confirm that the first warning and essential clue remain legible and the escape still works."
+  },
+  {
+    "genre": "survival",
+    "entry": "Mark a defensible spot, one exposed objective and a safe return path before pressure rises.",
+    "loop": "Alternate gathering or rescue decisions with a visible threat window. Let teammates split defense and retrieval.",
+    "progress": "Trade short-term protection against equipment for the next excursion. Keep a recovery route available.",
+    "exit": "Resolve extraction or timeout once for the team. Show what carried forward before a new attempt.",
+    "test": "Disconnect a carrier during extraction and repeat the final interaction. Ensure the objective stays recoverable and completion pays once."
+  },
+  {
+    "genre": "obby",
+    "entry": "Show the destination from a safe start. For paired traversal, confirm both partners before starting the timer.",
+    "loop": "Introduce one movement constraint over a safe gap, then combine it with timing. Give each partner an active task.",
+    "progress": "Mark milestones with a change in scenery or sound. Explain whether a fall resets a section or the whole run.",
+    "exit": "Stop the clock on the declared finish condition and offer a retry without forcing a new pairing.",
+    "test": "Disconnect one partner during a jump. Verify a safe return or replacement path and only one finish reward."
+  },
+  {
+    "genre": "puzzle",
+    "entry": "Show the goal and let newcomers test one reversible action. Choose a challenge compatible with the current party size.",
+    "loop": "Give immediate feedback when a clue changes the room. Keep earlier decisions visible when later outcomes depend on them.",
+    "progress": "Introduce a single rule before requiring coordinated actions. Offer a deliberate reset for an unsolvable arrangement.",
+    "exit": "Show what unlocked the exit. Offer a replay for alternate outcomes without clearing earlier chapter progress.",
+    "test": "After a partial solve, remove one teammate and reset the room. Verify a solvable state, no stale switches and one completion credit."
+  },
+  {
+    "genre": "roleplay",
+    "entry": "Offer a role and an immediately usable prop near a shared meeting point. Allow exploration before commitment.",
+    "loop": "Give each role one solo task and one request another role can answer. Show who needs help without forcing a queue.",
+    "progress": "Let choices change a relationship or a public space. Show the consequence when the player returns.",
+    "exit": "Close the current scene with a handoff. Release claimed props and keep other players in the world.",
+    "test": "Start alone, accept a partner midway and disconnect the role owner. Verify the partner can finish and the next arrival can claim the role."
+  },
+  {
+    "genre": "mixed",
+    "entry": "Teach one primary action before introducing a second mode. Preview the shared objective and the condition for switching.",
+    "loop": "Make the outcome of one activity alter a decision in the next. Show what carries over at every transition.",
+    "progress": "Offer a consequential choice between personal improvement and a shared objective. Show its effect on the next encounter.",
+    "exit": "Resolve the active branch once, summarize its consequence and offer a retry with a different choice.",
+    "test": "Take each branch, disconnect during a mode switch and replay the final action. Verify one outcome, one reward and a valid return path."
+  },
+  {
+    "genre": "tycoon",
+    "entry": "Give the team an editable plot and mark one affordable workstation. Show how to place it before offering decoration.",
+    "loop": "Place a producer, serve an order and show the net balance change at the point of sale.",
+    "progress": "Let players choose between capacity and demand. Make the current bottleneck visible before they invest.",
+    "exit": "Stop new orders during shutdown. Resolve pending sales once and restore plot access on return.",
+    "test": "Start with the minimum balance. Complete a sale, buy an upgrade and verify a simultaneous helper cannot debit the same order twice."
+  },
+  {
+    "genre": "simulator",
+    "entry": "Equip a usable starter tool and show a reachable exchange point before the first inventory fills.",
+    "loop": "Gather a bounded resource, convert it at a visible destination and spend the proceeds on a tool improvement.",
+    "progress": "Let an upgrade change a movement or collection limit so the player can reach a previously visible objective.",
+    "exit": "Show the next attainable threshold at a safe stopping point. Reconcile inventory and balance before resuming.",
+    "test": "Fill storage, exchange once and retry the exchange. Check that the upgraded tool reaches the next objective without premium currency."
+  }
+]

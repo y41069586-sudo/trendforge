@@ -1,0 +1,965 @@
+{
+  "checked": "2026-12-21",
+  "evidence": "public-description",
+  "games": [
+    {
+      "genre": "arena",
+      "placeId": 6872265039,
+      "source": "https://www.roblox.com/games/6872265039/BedWars",
+      "title": "BedWars",
+      "observed": "A lobby button starts matchmaking. Teams invest gathered resources in equipment and upgrades. Losing a defended structure disables respawning. Destroy opposing structures and eliminate the remaining opponents to win.",
+      "stages": [
+        "entry",
+        "lobby",
+        "loop",
+        "social",
+        "progress",
+        "retry",
+        "finish"
+      ]
+    },
+    {
+      "genre": "arena",
+      "placeId": 17625359962,
+      "source": "https://www.roblox.com/games/17625359962/RIVALS",
+      "title": "RIVALS",
+      "observed": "A challenge pad starts duels for sides of one to five players. The first side to five wins. Contracts and earned keys unlock rewards.",
+      "stages": [
+        "entry",
+        "loop",
+        "social",
+        "progress",
+        "finish"
+      ]
+    },
+    {
+      "genre": "arena",
+      "placeId": 13772394625,
+      "source": "https://www.roblox.com/games/13772394625/Blade-Ball",
+      "title": "Blade Ball",
+      "observed": "Players deflect an accelerating homing projectile. They can develop abilities and pursue a leaderboard rank or play casually.",
+      "stages": [
+        "loop",
+        "progress"
+      ]
+    },
+    {
+      "genre": "arena",
+      "placeId": 10449761463,
+      "source": "https://www.roblox.com/games/10449761463/The-Strongest-Battlegrounds",
+      "title": "The Strongest Battlegrounds",
+      "observed": "Players chain combat abilities into combinations during duels against other players.",
+      "stages": [
+        "loop",
+        "social"
+      ]
+    },
+    {
+      "genre": "arena",
+      "placeId": 286090429,
+      "source": "https://www.roblox.com/games/286090429/Arsenal",
+      "title": "Arsenal",
+      "observed": "The combat race changes the weapons in use. Earned currency lets players personalize their appearance and effects.",
+      "stages": [
+        "loop",
+        "progress"
+      ]
+    },
+    {
+      "genre": "arena",
+      "placeId": 1215581239,
+      "source": "https://www.roblox.com/games/1215581239/Doomspire-Brickbattle",
+      "title": "Doomspire Brickbattle",
+      "observed": "Destroying every opposing tower ends the contest. Public servers award competitive milestones while private servers allow custom match settings.",
+      "stages": [
+        "loop",
+        "progress",
+        "finish"
+      ]
+    },
+    {
+      "genre": "sports",
+      "placeId": 14259168147,
+      "source": "https://www.roblox.com/games/14259168147/Basketball-Legends",
+      "title": "Basketball Legends",
+      "observed": "A quick entry path joins a five-a-side game. Players can also choose pickup games.",
+      "stages": [
+        "entry",
+        "social"
+      ]
+    },
+    {
+      "genre": "sports",
+      "placeId": 18668065416,
+      "source": "https://www.roblox.com/games/18668065416/Blue-Lock-Rivals",
+      "title": "Blue Lock Rivals",
+      "observed": "Players choose classes with distinct abilities and compete in five-a-side soccer with friends or opponents.",
+      "stages": [
+        "entry",
+        "loop",
+        "social"
+      ]
+    },
+    {
+      "genre": "sports",
+      "placeId": 73956553001240,
+      "source": "https://www.roblox.com/games/73956553001240/Volleyball-Legends",
+      "title": "Volleyball Legends",
+      "observed": "Ranked matches call for distinct serving, blocking and attacking actions.",
+      "stages": [
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "sports",
+      "placeId": 12177325772,
+      "source": "https://www.roblox.com/games/12177325772/FIFA-Super-Soccer",
+      "title": "FIFA Super Soccer",
+      "observed": "Four-a-side teams cover attacking, midfield and goalkeeper roles. A player can request a pass, tackle, dribble or shoot.",
+      "stages": [
+        "loop",
+        "social"
+      ]
+    },
+    {
+      "genre": "flight",
+      "placeId": 18700851435,
+      "source": "https://www.roblox.com/games/18700851435",
+      "title": "Flight World",
+      "observed": "Passenger routes and freight jobs fund access to more aircraft.",
+      "stages": [
+        "loop",
+        "progress"
+      ]
+    },
+    {
+      "genre": "flight",
+      "placeId": 6349094071,
+      "source": "https://www.roblox.com/games/6349094071",
+      "title": "Project Flight",
+      "observed": "Players can participate in flights as air traffic controllers as well as pilots.",
+      "stages": [
+        "loop",
+        "social"
+      ]
+    },
+    {
+      "genre": "flight",
+      "placeId": 94684003518479,
+      "source": "https://www.roblox.com/games/94684003518479",
+      "title": "Flight Sim Ultra",
+      "observed": "Completing flights advances a career. Variable crosswinds add difficulty to landing.",
+      "stages": [
+        "loop",
+        "finish",
+        "progress"
+      ]
+    },
+    {
+      "genre": "flight",
+      "placeId": 87215158819008,
+      "source": "https://www.roblox.com/games/87215158819008",
+      "title": "Can You Land a Plane?",
+      "observed": "Island exploration offers secrets while landing the aircraft is the stated completion objective.",
+      "stages": [
+        "loop",
+        "finish"
+      ]
+    },
+    {
+      "genre": "flight",
+      "placeId": 6938764986,
+      "source": "https://www.roblox.com/games/6938764986",
+      "title": "Airplane Simulator",
+      "observed": "Flying and fulfilling contracts both generate income. Players can also join an airline for roleplay.",
+      "stages": [
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "flight",
+      "placeId": 5171347293,
+      "source": "https://www.roblox.com/games/5171347293",
+      "title": "Cabin Crew Simulator",
+      "observed": "Players configure an airline and onboard service, then manage passenger safety and emergencies for mission rewards.",
+      "stages": [
+        "entry",
+        "loop",
+        "progress"
+      ]
+    },
+    {
+      "genre": "flight",
+      "placeId": 129631837832236,
+      "source": "https://www.roblox.com/games/129631837832236",
+      "title": "A Long Flight",
+      "observed": "A stranded pilot must repair and refuel a plane before departure. Scavenging keeps further exploration possible.",
+      "stages": [
+        "entry",
+        "story",
+        "loop"
+      ]
+    },
+    {
+      "genre": "flight",
+      "placeId": 85037075053728,
+      "source": "https://www.roblox.com/games/85037075053728",
+      "title": "Cabin Chaos",
+      "observed": "A crew handles check-in, cargo and fuel before takeoff, then deals with onboard incidents en route to a shared destination.",
+      "stages": [
+        "entry",
+        "loop",
+        "finish",
+        "social"
+      ]
+    },
+    {
+      "genre": "racing",
+      "placeId": 80562843988763,
+      "source": "https://www.roblox.com/games/80562843988763",
+      "title": "Kart Racing",
+      "observed": "The lobby votes on the next track. Ranked races award rating points and a separate currency unlocks karts.",
+      "stages": [
+        "lobby",
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "racing",
+      "placeId": 104578408212903,
+      "source": "https://www.roblox.com/games/104578408212903",
+      "title": "Cat Kart Racers",
+      "observed": "A quick play option accompanies cup competition. Drivers use drifting and boosts to contest first place.",
+      "stages": [
+        "entry",
+        "loop",
+        "finish",
+        "social"
+      ]
+    },
+    {
+      "genre": "racing",
+      "placeId": 97375843974781,
+      "source": "https://www.roblox.com/games/97375843974781",
+      "title": "GridLine Formula Racing",
+      "observed": "Players can create private rooms, qualify before a lap race or compare timed runs on period leaderboards.",
+      "stages": [
+        "lobby",
+        "loop",
+        "finish",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "racing",
+      "placeId": 94278659624110,
+      "source": "https://www.roblox.com/games/94278659624110",
+      "title": "Backseat Rally",
+      "observed": "The navigator sees the upcoming route and relays directions. Solo drivers get an automated substitute. Stages offer medals.",
+      "stages": [
+        "entry",
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "racing",
+      "placeId": 134426802645223,
+      "source": "https://www.roblox.com/games/134426802645223",
+      "title": "Highway Racing",
+      "observed": "Close passes build a scoring chain broken by contact. A personal best remains visible outside that run.",
+      "stages": [
+        "loop",
+        "finish",
+        "progress"
+      ]
+    },
+    {
+      "genre": "racing",
+      "placeId": 4566572536,
+      "source": "https://www.roblox.com/games/4566572536",
+      "title": "Vehicle Legends",
+      "observed": "Racing, travel and exploration generate funds for replacement vehicles or improvements.",
+      "stages": [
+        "loop",
+        "progress"
+      ]
+    },
+    {
+      "genre": "racing",
+      "placeId": 80436333294247,
+      "source": "https://www.roblox.com/games/80436333294247",
+      "title": "KartX Racing",
+      "observed": "Drivers tune their karts and unlock more options through cumulative distance in competitive driving.",
+      "stages": [
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "racing",
+      "placeId": 4992570197,
+      "source": "https://www.roblox.com/games/4992570197",
+      "title": "ROBLOX Rally Racing",
+      "observed": "A course can be tackled for personal time or a direct contest with friends.",
+      "stages": [
+        "loop",
+        "finish",
+        "social"
+      ]
+    },
+    {
+      "genre": "horror",
+      "placeId": 6516141723,
+      "source": "https://www.roblox.com/games/6516141723/DOORS",
+      "title": "DOORS",
+      "observed": "The creator encourages first attempts without a guide and learning from deaths. The listing warns of flashing lights and loud audio.",
+      "stages": [
+        "entry",
+        "retry"
+      ]
+    },
+    {
+      "genre": "horror",
+      "placeId": 6243699076,
+      "source": "https://www.roblox.com/games/6243699076/The-Mimic",
+      "title": "The Mimic",
+      "observed": "Four stories draw on historical and folkloric material. The player perspective changes between books.",
+      "stages": [
+        "story"
+      ]
+    },
+    {
+      "genre": "horror",
+      "placeId": 4623386862,
+      "source": "https://www.roblox.com/games/4623386862/Piggy",
+      "title": "Piggy",
+      "observed": "Escaping a threat is paired with investigating its origins. The controls support item use and crouching or placing a trap.",
+      "stages": [
+        "story",
+        "loop",
+        "finish"
+      ]
+    },
+    {
+      "genre": "horror",
+      "placeId": 16116270224,
+      "source": "https://www.roblox.com/games/16116270224/Dandys-World",
+      "title": "Dandy's World",
+      "observed": "Players cooperate on machines to reach deeper floors and can collect playable characters with distinct abilities.",
+      "stages": [
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "horror",
+      "placeId": 10277607801,
+      "source": "https://www.roblox.com/games/10277607801/Apeirophobia",
+      "title": "Apeirophobia",
+      "observed": "Exploration and puzzle solving compete with the need to hide from pursuing entities.",
+      "stages": [
+        "loop"
+      ]
+    },
+    {
+      "genre": "horror",
+      "placeId": 13864661000,
+      "source": "https://www.roblox.com/games/13864661000/Break-In-2",
+      "title": "Break In 2",
+      "observed": "A family seeks shelter in an abandoned building during severe weather. The credits identify lobby programming without describing the joining process.",
+      "stages": [
+        "story",
+        "entry"
+      ]
+    },
+    {
+      "genre": "horror",
+      "placeId": 3851622790,
+      "source": "https://www.roblox.com/games/3851622790/Break-In-Story",
+      "title": "Break In",
+      "observed": "A shared moving day introduces strangers and secrets in a new home before the premise reveals a lethal threat.",
+      "stages": [
+        "entry",
+        "story",
+        "social"
+      ]
+    },
+    {
+      "genre": "survival",
+      "placeId": 2768379856,
+      "source": "https://www.roblox.com/games/2768379856/3008",
+      "title": "3008",
+      "observed": "Players explore a large store, build a base and defend themselves against hostile staff.",
+      "stages": [
+        "loop"
+      ]
+    },
+    {
+      "genre": "survival",
+      "placeId": 79546208627805,
+      "source": "https://www.roblox.com/games/79546208627805/99-Nights-in-the-Forest",
+      "title": "99 Nights in the Forest",
+      "observed": "The game pairs protecting a camp with searching for missing children under a continuing threat.",
+      "stages": [
+        "loop",
+        "story"
+      ]
+    },
+    {
+      "genre": "survival",
+      "placeId": 4580204640,
+      "source": "https://www.roblox.com/games/4580204640/Survive-the-Killer",
+      "title": "Survive the Killer!",
+      "observed": "Survivors can hide, rescue teammates and escape together. The opposing player must act before escape or timeout.",
+      "stages": [
+        "loop",
+        "social",
+        "finish"
+      ]
+    },
+    {
+      "genre": "survival",
+      "placeId": 893973440,
+      "source": "https://www.roblox.com/games/893973440/Flee-the-Facility",
+      "title": "Flee the Facility",
+      "observed": "Hiding and evasion buy time to unlock exits and escape.",
+      "stages": [
+        "loop",
+        "progress",
+        "finish"
+      ]
+    },
+    {
+      "genre": "survival",
+      "placeId": 7993293100,
+      "source": "https://www.roblox.com/games/7993293100/Tsunami-Survival",
+      "title": "Tsunami Game",
+      "observed": "Any player can trigger the hazard. Long delays increase its size. Points earned on a crossing can buy gear for later attempts.",
+      "stages": [
+        "loop",
+        "social",
+        "progress",
+        "retry"
+      ]
+    },
+    {
+      "genre": "survival",
+      "placeId": 4972091010,
+      "source": "https://www.roblox.com/games/4972091010/Zombie-Stories",
+      "title": "Zombie Uprising",
+      "observed": "Players team up against waves of enemies across locations with customizable weapons. A pass offers weapons and income boosts.",
+      "stages": [
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "survival",
+      "placeId": 18687417158,
+      "source": "https://www.roblox.com/games/18687417158/Forsaken",
+      "title": "Forsaken",
+      "observed": "An opposing hunter pressures a group cooperating on puzzle objectives.",
+      "stages": [
+        "loop",
+        "social"
+      ]
+    },
+    {
+      "genre": "obby",
+      "placeId": 1962086868,
+      "source": "https://www.roblox.com/games/1962086868",
+      "title": "Tower of Hell",
+      "observed": "Competitors race up a randomized course without checkpoints. Private hosts can change its size or skip a round.",
+      "stages": [
+        "loop",
+        "finish",
+        "social"
+      ]
+    },
+    {
+      "genre": "obby",
+      "placeId": 183364845,
+      "source": "https://www.roblox.com/games/183364845",
+      "title": "Speed Run 4",
+      "observed": "A timer supports racing friends or the clock. Stages vary in sound and appearance. Stars open extra stages and completing the game opens more worlds.",
+      "stages": [
+        "loop",
+        "social",
+        "progress",
+        "finish"
+      ]
+    },
+    {
+      "genre": "obby",
+      "placeId": 11942767512,
+      "source": "https://www.roblox.com/games/11942767512",
+      "title": "obby but you shrink every stage",
+      "observed": "Advancing through stages progressively reduces avatar size. The listing also describes saved skips and gifting to other players.",
+      "stages": [
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "obby",
+      "placeId": 14086581572,
+      "source": "https://games.roblox.com/v1/games?universeIds=4877714411",
+      "title": "Altitorture",
+      "observed": "Two nearby players pair by reciprocating requests. Their elastic connection changes how they coordinate a climb to the summit.",
+      "stages": [
+        "entry",
+        "loop",
+        "social",
+        "finish"
+      ]
+    },
+    {
+      "genre": "obby",
+      "placeId": 95205997597502,
+      "source": "https://games.roblox.com/v1/games?universeIds=7145230420",
+      "title": "Be My Camera",
+      "observed": "One partner navigates jumps while the second controls the view and counters threats. They communicate to reach the end.",
+      "stages": [
+        "loop",
+        "social",
+        "finish"
+      ]
+    },
+    {
+      "genre": "obby",
+      "placeId": 14581889272,
+      "source": "https://games.roblox.com/v1/games?universeIds=5031482529",
+      "title": "Carry Puzzles",
+      "observed": "Players form a pair, carry and throw each other across obstacles, and earn currency for finished levels.",
+      "stages": [
+        "entry",
+        "loop",
+        "social",
+        "finish",
+        "progress"
+      ]
+    },
+    {
+      "genre": "puzzle",
+      "placeId": 92738402078843,
+      "source": "https://www.roblox.com/games/92738402078843",
+      "title": "Make a Story!",
+      "observed": "Reordering scenes affects later outcomes through remembered events and relationships. Chapters include hidden alternate endings.",
+      "stages": [
+        "loop",
+        "progress",
+        "story",
+        "finish"
+      ]
+    },
+    {
+      "genre": "puzzle",
+      "placeId": 707652019,
+      "source": "https://games.roblox.com/v1/games?universeIds=306688346",
+      "title": "Escape Room",
+      "observed": "The listing presents timed room challenges without hints or pausing. The objective is to solve the room and escape.",
+      "stages": [
+        "entry",
+        "loop",
+        "finish"
+      ]
+    },
+    {
+      "genre": "puzzle",
+      "placeId": 6075270490,
+      "source": "https://games.roblox.com/v1/games?universeIds=2204432936",
+      "title": "Teamwork Puzzles",
+      "observed": "Players use switches to advance. Different levels accommodate groups of two, three or four.",
+      "stages": [
+        "loop",
+        "social",
+        "progress"
+      ]
+    },
+    {
+      "genre": "puzzle",
+      "placeId": 13184713709,
+      "source": "https://games.roblox.com/v1/games?universeIds=4599924264",
+      "title": "Teamwork Puzzles (Obby)",
+      "observed": "Later obstacles still need earlier teammates. Players may retry stages for speed or use coins for cosmetic rewards.",
+      "stages": [
+        "loop",
+        "social",
+        "progress",
+        "retry"
+      ]
+    },
+    {
+      "genre": "puzzle",
+      "placeId": 2765599660,
+      "source": "https://games.roblox.com/v1/games?universeIds=999119903",
+      "title": "Escape Room",
+      "observed": "The listing warns that a stage resets after an interval without moving any boxes. A reset requires starting that level again.",
+      "stages": [
+        "loop",
+        "retry"
+      ]
+    },
+    {
+      "genre": "puzzle",
+      "placeId": 17844293708,
+      "source": "https://games.roblox.com/v1/games?universeIds=6113928308",
+      "title": "Project: Escape Room",
+      "observed": "A beginner option is recommended for newcomers. Solo players or teams of up to five use environmental clues to escape distinct maps.",
+      "stages": [
+        "entry",
+        "social",
+        "loop",
+        "finish"
+      ]
+    },
+    {
+      "genre": "roleplay",
+      "placeId": 4924922222,
+      "source": "https://www.roblox.com/games/4924922222",
+      "title": "Brookhaven RP",
+      "observed": "Players invent everyday roles together and use homes, vehicles and public buildings to stage their own stories.",
+      "stages": [
+        "story",
+        "loop",
+        "social"
+      ]
+    },
+    {
+      "genre": "roleplay",
+      "placeId": 920587237,
+      "source": "https://www.roblox.com/games/920587237",
+      "title": "Adopt Me!",
+      "observed": "Caring for pets and building a home provide a personal activity alongside collecting and trading with other players.",
+      "stages": [
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "roleplay",
+      "placeId": 185655149,
+      "source": "https://www.roblox.com/games/185655149",
+      "title": "Welcome to Bloxburg",
+      "observed": "Jobs offer income alongside home decoration. Practicing skills opens new content, while props and gestures support scenes with friends.",
+      "stages": [
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "roleplay",
+      "placeId": 2534724415,
+      "source": "https://www.roblox.com/games/2534724415",
+      "title": "Emergency Response: Liberty County",
+      "observed": "Different professions lead to linked activities such as emergency rescues and pursuits, while civilians can also take ordinary jobs.",
+      "stages": [
+        "loop",
+        "social"
+      ]
+    },
+    {
+      "genre": "roleplay",
+      "placeId": 155615604,
+      "source": "https://www.roblox.com/games/155615604",
+      "title": "Prison Life",
+      "observed": "Two roles have opposing goals. Prisoners try to escape while guards defend the site and can remove discarded equipment.",
+      "stages": [
+        "loop",
+        "social"
+      ]
+    },
+    {
+      "genre": "roleplay",
+      "placeId": 92528719214375,
+      "source": "https://www.roblox.com/games/92528719214375",
+      "title": "Ragdoll Prison",
+      "observed": "A daily schedule frames choices. Characters remember behavior, misconduct can extend the sentence and an escape offers an alternative to serving it.",
+      "stages": [
+        "loop",
+        "story",
+        "progress",
+        "finish"
+      ]
+    },
+    {
+      "genre": "mixed",
+      "placeId": 192800,
+      "source": "https://www.roblox.com/games/192800",
+      "title": "Work at a Pizza Place",
+      "observed": "Cooperative order fulfillment pays wages that fund personal housing improvements and furnishings.",
+      "stages": [
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "mixed",
+      "placeId": 142823291,
+      "source": "https://www.roblox.com/games/142823291",
+      "title": "Murder Mystery 2",
+      "observed": "Round survival depends on different roles combining evasion, deduction and defense against a player trying to eliminate the others.",
+      "stages": [
+        "loop",
+        "finish",
+        "social"
+      ]
+    },
+    {
+      "genre": "mixed",
+      "placeId": 606849621,
+      "source": "https://www.roblox.com/games/606849621",
+      "title": "Jailbreak",
+      "observed": "Players can organize a robbery or pursue offenders, alone or with others. Vehicle choice complements that conflict.",
+      "stages": [
+        "loop",
+        "social"
+      ]
+    },
+    {
+      "genre": "mixed",
+      "placeId": 2753915549,
+      "source": "https://www.roblox.com/games/2753915549",
+      "title": "Blox Fruits",
+      "observed": "Training a combat style and fighting bosses alternate with sailing to discover secrets.",
+      "stages": [
+        "loop",
+        "progress"
+      ]
+    },
+    {
+      "genre": "mixed",
+      "placeId": 127888232241302,
+      "source": "https://www.roblox.com/games/127888232241302",
+      "title": "Anime Pixel Legends",
+      "observed": "Players assemble and equip a roster for story battles, cooperative raids and endless waves. Combat can be manual or automatic.",
+      "stages": [
+        "loop",
+        "story",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "mixed",
+      "placeId": 99567941238278,
+      "source": "https://www.roblox.com/games/99567941238278",
+      "title": "Ink Game",
+      "observed": "A sequence of survival challenges can end in individual victory or a collective escape. The listing identifies three endings.",
+      "stages": [
+        "loop",
+        "story",
+        "finish",
+        "social"
+      ]
+    },
+    {
+      "genre": "tycoon",
+      "placeId": 69184822,
+      "source": "https://www.roblox.com/games/69184822",
+      "title": "Theme Park Tycoon 2",
+      "observed": "The player receives a plot, can build rides with friends and can decorate independently of ride design.",
+      "stages": [
+        "entry",
+        "loop",
+        "social"
+      ]
+    },
+    {
+      "genre": "tycoon",
+      "placeId": 3398014311,
+      "source": "https://www.roblox.com/games/3398014311",
+      "title": "Restaurant Tycoon 2",
+      "observed": "Players build a kitchen, prepare dishes for customers and can visit friends to try their menus.",
+      "stages": [
+        "loop",
+        "social"
+      ]
+    },
+    {
+      "genre": "tycoon",
+      "placeId": 5865858426,
+      "source": "https://www.roblox.com/games/5865858426",
+      "title": "Retail Tycoon 2",
+      "observed": "Players expand a small grid-based shop together. They can track profit, zone workers and promote slow-moving stock.",
+      "stages": [
+        "entry",
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "tycoon",
+      "placeId": 1554960397,
+      "source": "https://www.roblox.com/games/1554960397",
+      "title": "Car Dealership Tycoon",
+      "observed": "Dealership growth accompanies vehicle collecting, performance tuning and competitive races in an open world.",
+      "stages": [
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "tycoon",
+      "placeId": 13822889,
+      "source": "https://www.roblox.com/games/13822889",
+      "title": "Lumber Tycoon 2",
+      "observed": "Tree harvesting and construction are both advertised activities.",
+      "stages": [
+        "loop"
+      ]
+    },
+    {
+      "genre": "simulator",
+      "placeId": 2580982329,
+      "source": "https://www.roblox.com/games/2580982329",
+      "title": "Texting Simulator",
+      "observed": "A starter device produces a sellable resource. A designated tower handles sales, which finance equipment upgrades.",
+      "stages": [
+        "entry",
+        "loop",
+        "progress"
+      ]
+    },
+    {
+      "genre": "simulator",
+      "placeId": 1537690962,
+      "source": "https://www.roblox.com/games/1537690962",
+      "title": "Bee Swarm Simulator",
+      "observed": "Harvesting feeds a conversion step. Quests award rewards and a larger colony lets players reach higher areas.",
+      "stages": [
+        "loop",
+        "progress"
+      ]
+    },
+    {
+      "genre": "simulator",
+      "placeId": 6284583030,
+      "source": "https://www.roblox.com/games/6284583030",
+      "title": "Pet Simulator X!",
+      "observed": "Players earn currency, collect and improve companions, unlock worlds and trade with others.",
+      "stages": [
+        "loop",
+        "progress",
+        "social"
+      ]
+    },
+    {
+      "genre": "simulator",
+      "placeId": 2512643572,
+      "source": "https://www.roblox.com/games/2512643572",
+      "title": "Bubble Gum Simulator",
+      "observed": "Growing a bubble changes vertical traversal. Currency purchases increase the size limit.",
+      "stages": [
+        "loop",
+        "progress"
+      ]
+    },
+    {
+      "genre": "simulator",
+      "placeId": 2202352383,
+      "source": "https://www.roblox.com/games/2202352383",
+      "title": "Super Power Training Simulator",
+      "observed": "Training different attributes unlocks abilities. Automatic rejoining supports a return to training and stronger enemies appear as power rises.",
+      "stages": [
+        "loop",
+        "progress",
+        "retry"
+      ]
+    },
+    {
+      "genre": "simulator",
+      "placeId": 2986677229,
+      "source": "https://www.roblox.com/games/2986677229",
+      "title": "Giant Simulator",
+      "observed": "Training increases competitive strength and leveling is linked to discovering loot and companions.",
+      "stages": [
+        "loop",
+        "progress"
+      ]
+    },
+    {
+      "genre": "horror",
+      "placeId": 15120017937,
+      "source": "https://www.roblox.com/games/15120017937",
+      "title": "Dread Camp",
+      "observed": "Boarding a vehicle starts the expedition. Solo and group play are supported, and the listing mentions chapter selection.",
+      "stages": [
+        "entry",
+        "story",
+        "social"
+      ]
+    },
+    {
+      "genre": "horror",
+      "placeId": 96036504306763,
+      "source": "https://www.roblox.com/games/96036504306763",
+      "title": "On Christmas Night",
+      "observed": "Players can hide or flee in a solo or group story with multiple possible endings, including a secret one.",
+      "stages": [
+        "loop",
+        "story",
+        "social",
+        "finish"
+      ]
+    },
+    {
+      "genre": "mixed",
+      "placeId": 117652242674206,
+      "source": "https://www.roblox.com/games/117652242674206",
+      "title": "Prison Bus",
+      "observed": "Prepare a vehicle, collect passengers, handle threats on the route and reach a destination. The listing mentions a second chapter.",
+      "stages": [
+        "entry",
+        "loop",
+        "story",
+        "finish"
+      ]
+    },
+    {
+      "genre": "mixed",
+      "placeId": 117592575485529,
+      "source": "https://games.roblox.com/v1/games?universeIds=10778025805",
+      "title": "Cubeyard Minigames",
+      "observed": "Players can host and invite others or join an existing host. The listing also describes saved worlds and cosmetic progression.",
+      "stages": [
+        "entry",
+        "lobby",
+        "social",
+        "progress"
+      ]
+    },
+    {
+      "genre": "roleplay",
+      "placeId": 6894337917,
+      "source": "https://www.roblox.com/games/6894337917",
+      "title": "Adoption",
+      "observed": "A group enters a new household together. The description encourages repeat attempts to collect badges for two different endings.",
+      "stages": [
+        "entry",
+        "social",
+        "story",
+        "finish",
+        "retry"
+      ]
+    }
+  ]
+}
