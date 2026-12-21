@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -31,7 +33,7 @@ test(
   async () => {
     const { dir, report } = await generate(
       { prompt, maxTokens: 0, repairs: 0 },
-      { route: true, base: mkdtempSync("/tmp/passage-") },
+      { route: true, base: mkdtempSync(join(tmpdir(), "passage-")) },
     );
     assert.equal(report.status, "local-pass", JSON.stringify(report.issues));
     assert.equal(report.mode, "local-route");

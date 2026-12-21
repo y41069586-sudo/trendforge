@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { synthesize } from "./ownership.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -85,7 +86,7 @@ const full = {
   side: "server" as const,
 };
 const local = { skip: !process.env.RISEBRICK_TYPES };
-const temp = () => mkdtempSync("/tmp/claim-");
+const temp = () => mkdtempSync(join(tmpdir(), "claim-"));
 function model(weaken = false, task: Contract = contract) {
   const m = fixture(spec),
     send = m.complete;

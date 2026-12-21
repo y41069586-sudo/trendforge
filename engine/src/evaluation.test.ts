@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
@@ -6,7 +7,7 @@ import { nightly, weekly } from "./evaluation.ts";
 test("nightly briefs rotate, pending criteria have no success rate", () => {
   const date = "2026-12-19";
   assert.equal(new Set([0, 1, 2, 3, 4].map((i) => nightly(date, i))).size, 5);
-  const dir = mkdtempSync("/tmp/week-");
+  const dir = mkdtempSync(join(tmpdir(), "week-"));
   const report = {
     date,
     mode: "offline",

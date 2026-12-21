@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { intent, compareIntent } from "./intent.ts";
@@ -83,7 +85,7 @@ test(
   async () => {
     const { dir, report } = await generate(
       { prompt },
-      { base: mkdtempSync("/tmp/intent-"), model: fixture(demo) },
+      { base: mkdtempSync(join(tmpdir(), "intent-")), model: fixture(demo) },
     );
     assert.equal(report.status, "local-pass", JSON.stringify(report.issues));
     assert.equal(report.cost.usd, 0);

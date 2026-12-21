@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -75,7 +77,7 @@ test(
     const { report } = await generate(
       { prompt: "Stage an original horror story" },
       {
-        base: mkdtempSync("/tmp/brief-"),
+        base: mkdtempSync(join(tmpdir(), "brief-")),
         model: fixture(game),
         specialists: true,
       },
