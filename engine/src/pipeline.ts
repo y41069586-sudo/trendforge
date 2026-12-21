@@ -681,6 +681,8 @@ export async function generate(
                     rewards,
                     Number(config.upgradeCost),
                     Number(config.goal),
+                    !!spec.systems.find((s) => s.id === "core/state")?.config
+                      .seriesSeconds,
                   )
                 : [cargoRule(rewards)];
             save(
@@ -694,9 +696,11 @@ export async function generate(
           }
         }
         // The planner owns the entry contract, including after repair or skill replay.
-        // On routes, "Lobby" can be the name of a room rather than a start request.
+        // "Lobby" can name a route room. In local delivery grammar "rounds"
+        // means repeated cooperative play and never requests matchmaking.
         const entry =
-          options.route && localBrief === prompt
+          (options.route && localBrief === prompt) ||
+          (delivery && plan.flow?.mode === "match")
             ? "direct"
             : (plan.flow?.mode ?? "direct");
         if (entry === "party" || entry === "lobby") spec.entry = entry;
@@ -720,6 +724,19 @@ export async function generate(
           writeProject(spec!, join(dir, "project")),
         );
         gates = await local("place-gates", () => runGates(build));
+        const seconds = spec.systems.find((s) => s.id === "core/state")?.config
+          .seriesSeconds;
+        if (seconds) {
+          const proof = gates.find((g) => g.gate === "delivery")?.evidence;
+          save("rounds.json", {
+            seconds,
+            entry,
+            goal: spec.meta.pitch,
+            proof,
+            status: proof?.winsVerified ? "local-pass" : "unverified",
+            travelTiming: "unmeasured",
+          });
+        }
         const entryCheck = gates.find((g) => g.gate === "entry");
         save("entry.json", {
           requested: entry,
@@ -752,6 +769,7 @@ export async function generate(
           issues.push(finding("world", issue));
         pending = [
           ...simulation.pending,
+          ...(seconds ? ["Round timing and team rewards in Studio"] : []),
           ...(unsupportedEntry ? ["Entry not compiled: " + entry] : []),
           ...(spec.entry ? ["Ready prompt and countdown in Studio"] : []),
           "Roblox server",

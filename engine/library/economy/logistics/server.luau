@@ -33,9 +33,17 @@ function S:Init(cfg: any, ctx: any)
 		else nil
 	local rules = ctx.shared["economy/logistics"]
 	local production = cfg.materials and #cfg.materials == 2
-	local loop = if production
-		then rules.production(cfg, payout, ctx.systems["custom/TradeAccount"])
-		else rules.new(cfg, #stops, payout)
+	local state = ctx.systems["core/state"]
+	local series = state and state.series
+	local account = ctx.systems["custom/TradeAccount"]
+	local function newLoop()
+		if production then
+			return rules.production(cfg, payout, if series then account.fresh() else account)
+		end
+		return rules.new(cfg, #stops, payout)
+	end
+	local loop = newLoop()
+	local roundId = 0
 	local labels = if production
 		then {
 			"Take " .. cfg.materials[1],
@@ -49,7 +57,7 @@ function S:Init(cfg: any, ctx: any)
 		local s = loop.snapshot()
 		local choices: { string } = {}
 		for i, stop in stops do
-			local active = loop.enabled(i)
+			local active = (not series or series.playable()) and loop.enabled(i)
 			if production and i == 4 then
 				stop.prompt.ActionText = "Sell (+" .. s.offer .. ")"
 			end
@@ -106,10 +114,41 @@ function S:Init(cfg: any, ctx: any)
 			else "Process (+1)"
 		stop.tag = marker(stop.plot.House_Station, stop.name .. " / " .. label)
 		stop.prompt = ctx.systems["world/triggers"]:Prompt(stop.plot.House_Station, label, function()
+			if series and not series.playable() then
+				return
+			end
 			if loop.advance(i) then
+				if series and loop.snapshot().done then
+					series.win(roundId)
+					return
+				end
 				refresh()
 			end
 		end, 7, 0.6)
+	end
+	if series then
+		series.onPhase(function(name: string)
+			if name == "Intro" then
+				roundId = series.snapshot().round
+				loop = newLoop()
+			end
+			refresh()
+			if name == "Intro" then
+				local target = if production then "coins" elseif payout then "points" else cfg.cargo
+				root:SetAttribute("Objective", "Team goal: " .. cfg.goal .. " " .. target)
+				root:SetAttribute(
+					"Hint",
+					if production
+						then "Collect both inputs, craft and sell."
+						else "Start at " .. stops[1].name .. " and deliver at " .. stops[loop.sink].name
+				)
+			end
+		end)
+		state.onPauseChanged = function()
+			if series.snapshot().phase == "Playing" then
+				refresh()
+			end
+		end
 	end
 	refresh()
 end

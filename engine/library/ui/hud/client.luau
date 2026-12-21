@@ -46,6 +46,26 @@ function S:Start()
 			Battery = player:GetAttribute("Battery"),
 			Coins = player:GetAttribute("Coins"),
 		})
+		local round = root:GetAttribute("RoundNumber")
+		if round then
+			local phase = tostring(root:GetAttribute("RoundState"))
+			local title = if root:GetAttribute("RoundPaused")
+				then "Waiting for team"
+				elseif phase == "Won" then "Victory"
+				elseif phase == "Lost" then "Time up"
+				elseif phase == "Reward" then "+1 team star"
+				elseif phase == "Intermission" then "Next round"
+				elseif phase == "Intro" then "Get ready"
+				else "Playing"
+			bar.Text = "Round "
+				.. tostring(round)
+				.. "   |   "
+				.. title
+				.. "   "
+				.. tostring(root:GetAttribute("RoundTimeLeft"))
+				.. "s   |   Stars "
+				.. tostring(root:GetAttribute("TeamStars"))
+		end
 		bar.Visible = bar.Text ~= ""
 		local hint = tostring(root:GetAttribute("Hint") or "")
 		objective.Text = tostring(root:GetAttribute("Objective") or "") .. (if hint == "" then "" else "\n" .. hint)

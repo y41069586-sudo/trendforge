@@ -86,6 +86,12 @@ export function writeProject(
     throw Error("Entry roster must agree with multiplayer and party capacity");
 
   const delivery = configs["economy/logistics"];
+  const seriesSeconds = Number(configs["core/state"]?.seriesSeconds ?? 0);
+  if (seriesSeconds && (seriesSeconds < 30 || !delivery ||
+      order.indexOf("core/state") > order.indexOf("economy/logistics") ||
+      (configs["core/state"].rounds as { enabled?: boolean } | undefined)?.enabled)) {
+    throw Error("Timed rounds require 30–7200 seconds, core/state before economy/logistics and no competing clock");
+  }
   let rewardSource: string | undefined;
   let accountSource: string | undefined;
   if (delivery) {
@@ -97,7 +103,7 @@ export function writeProject(
     if (Array.isArray(rewards) && rewards.length) {
       if (!production && rewards.length !== stops.length - 1) throw Error("Incomplete batch reward domain");
       const rules = production
-        ? productionRules(materials, rewards, Number(delivery.upgradeCost), Number(delivery.goal))
+        ? productionRules(materials, rewards, Number(delivery.upgradeCost), Number(delivery.goal), !!seriesSeconds)
         : [cargoRule(rewards)];
       for (const { source, task } of rules) {
         const rule = spec.custom.find(m => m.name === task.name && m.side === "server");

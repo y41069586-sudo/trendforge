@@ -12,8 +12,20 @@ local status = {}
 local prompts = {}
 local tags = {}
 local locations = {}
+local roster = {}
+local heartbeat: any
 local services = {
-	Players = { PlayerRemoving = { Connect = function() end } },
+	RunService = { Heartbeat = {
+		Connect = function(_, fn)
+			heartbeat = fn
+		end,
+	} },
+	Players = {
+		GetPlayers = function()
+			return roster
+		end,
+		PlayerRemoving = { Connect = function() end },
+	},
 	ReplicatedStorage = {
 		WaitForChild = function()
 			return {
@@ -25,6 +37,12 @@ local services = {
 	},
 }
 local env = {
+	assert = assert,
+	pcall = pcall,
+	warn = function(message)
+		error(message)
+	end,
+	setmetatable = setmetatable,
 	table = table,
 	math = math,
 	game = {
@@ -74,7 +92,10 @@ local function read(side, id: string?)
 	local system = id or "world/triggers"
 	local root = if side == "server" then place.ServerScriptService else place.ReplicatedStorage
 	local systems = root.Trendforge.Systems
-	local source = if id then systems.economy.logistics.Source else systems.world.triggers.Source
+	local source = if system == "core/state"
+		then systems.core.state.Source
+		elseif id then systems.economy.logistics.Source
+		else systems.world.triggers.Source
 	assert(
 		source == fs.readFile("library/" .. system .. "/" .. side .. ".luau"),
 		"Exported source mismatch: " .. system
@@ -125,6 +146,9 @@ if delivery then
 		end
 	end
 	local production = delivery.materials and #delivery.materials > 0
+	local clock = config.systems["core/state"]
+	local seconds = if clock then clock.seriesSeconds or 0 else 0
+	local wins, losses, resets = 0, 0, 0
 	local function replay(process: boolean, invest: boolean, width: number?)
 		local account = nil
 		if production then
@@ -135,10 +159,25 @@ if delivery then
 		table.clear(prompts)
 		table.clear(tags)
 		table.clear(status)
+		local state = nil
+		if seconds > 0 then
+			heartbeat = nil
+			roster = table.create(if config.multiplayer then config.multiplayer.min else 1, true)
+			state = read("server", "core/state")
+			state:Init(
+				clock,
+				{ multiplayer = config.multiplayer, shared = { ["core/state"] = read("shared", "core/state") } }
+			)
+		end
 		local system = read("server", "economy/logistics")
 		system:Init(delivery, {
 			shared = { ["economy/logistics"] = read("shared", "economy/logistics") },
-			systems = { ["world/triggers"] = S, ["custom/CargoValue"] = rule, ["custom/TradeAccount"] = account },
+			systems = {
+				["core/state"] = state,
+				["world/triggers"] = S,
+				["custom/CargoValue"] = rule,
+				["custom/TradeAccount"] = account,
+			},
 			world = config.world,
 		})
 		local rooms = {}
@@ -170,6 +209,89 @@ if delivery then
 			p.trigger(player(at, 100))
 			assert(not p.Enabled and after == status.Objective and after ~= prior, "Duplicate or lost delivery action")
 			actions += 1
+		end
+		local function locked()
+			local before = status.Objective
+			for j, p in prompts do
+				assert(not p.Enabled and not tags[j].Enabled, "Station live outside play")
+				p.trigger(player(p.Parent.Position, 100))
+			end
+			assert(status.Objective == before, "Inactive input changed progress")
+		end
+		local function fresh()
+			assert(
+				status.RoundState == "Playing" and prompts[1].Enabled and not prompts[sink].Enabled,
+				"Round failed to restart"
+			)
+			assert(#prompts == #rooms and #tags == #rooms, "Restart duplicated stations")
+			assert(
+				string.find(status.Objective, "  0/" .. delivery.goal, 1, true)
+					or string.find(status.Objective, "Coins 0/" .. delivery.goal, 1, true),
+				"Balance not reset"
+			)
+			if delivery.upgrade then
+				assert(not prompts[#rooms].Enabled, "Free upgrade after restart")
+			end
+			if production then
+				assert(
+					prompts[2].Enabled and not prompts[3].Enabled and not string.find(status.Objective, "2x"),
+					"Dirty recipe state"
+				)
+			end
+			resets += 1
+		end
+		local function verifyWin()
+			if not state then
+				return
+			end
+			assert(status.RoundState == "Won" and status.TeamStars == 0, "Wrong winning phase")
+			locked()
+			assert(not state.series.win(2), "Repeated win")
+			heartbeat(3)
+			assert(status.RoundState == "Reward" and status.TeamStars == 1, "Missing reward")
+			locked()
+			heartbeat(3)
+			assert(status.RoundState == "Intermission" and status.TeamStars == 1, "Duplicate payout")
+			heartbeat(5)
+			assert(status.RoundState == "Intro" and status.RoundNumber == 3, "Missing rematch")
+			locked()
+			heartbeat(5)
+			fresh()
+			assert(status.TeamStars == 1 and not state.series.win(2), "Stale result")
+			wins += 1
+		end
+		if state then
+			state:Start()
+			assert(status.RoundState == "Intro" and status.RoundNumber == 1, "Missing intro")
+			locked()
+			heartbeat(5)
+			local present = roster
+			roster = {}
+			heartbeat(seconds + 1)
+			assert(status.RoundPaused and status.RoundTimeLeft == seconds, "Clock did not pause")
+			locked()
+			roster = present
+			heartbeat(1)
+			if production then
+				for _ = 1, 3 do
+					interact(1)
+					interact(2)
+					interact(3)
+				end
+				interact(4)
+				interact(5)
+			end
+			interact(1)
+			heartbeat(seconds - 1)
+			assert(status.RoundState == "Lost" and status.TeamStars == 0 and not state.series.win(1), "Late payout")
+			locked()
+			heartbeat(3)
+			assert(status.RoundState == "Intermission", "Loss did not bypass reward")
+			heartbeat(5)
+			assert(status.RoundState == "Intro" and status.RoundNumber == 2, "Missing second intro")
+			heartbeat(5)
+			fresh()
+			losses += 1
 		end
 		if width then
 			local boosted = false
@@ -206,6 +328,7 @@ if delivery then
 			for i, p in prompts do
 				assert(not p.Enabled and not tags[i].Enabled, "Production still active")
 			end
+			verifyWin()
 			return { trips, actions }
 		end
 		while score < delivery.goal do
@@ -246,6 +369,7 @@ if delivery then
 		for j, p in prompts do
 			assert(not p.Enabled and not tags[j].Enabled, "Active after completion")
 		end
+		verifyWin()
 		return { trips, actions }
 	end
 	if production then
@@ -253,6 +377,9 @@ if delivery then
 			replay(false, false, 1), replay(false, false, 2), replay(false, false, 3), replay(false, true, 3)
 		print("RISEBRICK_DELIVERY " .. serde.encode("json", {
 			goal = delivery.goal,
+			winsVerified = wins,
+			lossesVerified = losses,
+			resetsVerified = resets,
 			stops = #prompts,
 			singleSales = one[1],
 			pairSales = two[1],
@@ -267,6 +394,9 @@ if delivery then
 	local upgraded = if delivery.upgrade then replay(true, true) else nil
 	print("RISEBRICK_DELIVERY " .. serde.encode("json", {
 		goal = delivery.goal,
+		winsVerified = wins,
+		lossesVerified = losses,
+		resetsVerified = resets,
 		stops = #prompts,
 		baseTrips = normal[1],
 		rewardCases = #rewards,

@@ -23,13 +23,19 @@ const cargoNames = new Map([
 
 // A bounded grammar keeps every mentioned location tied to an executable role.
 function deliveryMatch(prompt: string) {
-  const text = prompt
+  const normalized = prompt
     .trim()
     .toLowerCase()
     .replace(/\s+/gu, " ")
     .replace(/[.!]$/, "");
+  const timed =
+    /;\s*(?:rounds|runden)(?: (\d+)\s*(?:s|seconds|sekunden))?$/.exec(
+      normalized,
+    );
+  const text = timed ? normalized.slice(0, timed.index) : normalized;
   const production = productionMatch(text);
-  if (production) return { production, match: undefined, scoring: undefined };
+  if (production)
+    return { production, match: undefined, scoring: undefined, timed };
   const [sentence, scoring, ...extra] = text.split(/;\s*/);
   const scored = /^(earn \d+ points for|sammle \d+ punkte für) /.test(sentence);
   if (extra.length || scored !== (scoring !== undefined)) return null;
@@ -40,7 +46,7 @@ function deliveryMatch(prompt: string) {
     /^(?:deliver|liefere) (\d{1,2}) (\p{L}+) (?:from|von) (.{1,100}?) (optional(?:ly)? )?(?:via|über) (.{1,100}?) (?:to|an|zur|zum) (.{1,100}?)(?:,? (?:with|mit) upgrade (?:at|im|in) (.+))?$/u.exec(
       request,
     );
-  return match ? { match, scoring, production: undefined } : null;
+  return match ? { match, scoring, production: undefined, timed } : null;
 }
 export const isDelivery = (prompt: string) => deliveryMatch(prompt) !== null;
 export function compileDelivery(prompt: string) {
@@ -90,6 +96,17 @@ export function compileDelivery(prompt: string) {
     )
       throw Error("Provide one reward from 1 to 60 for each batch size");
   }
+  // A conservative starting allowance, not a measured traversal time.
+  const seriesSeconds = parsed.timed
+    ? Number(parsed.timed[1] ?? Math.max(120, goal * (production ? 18 : 25)))
+    : 0;
+  if (
+    parsed.timed &&
+    (!Number.isInteger(seriesSeconds) ||
+      seriesSeconds < 30 ||
+      seriesSeconds > 7200)
+  )
+    throw Error("Round duration must be 30–7200 seconds");
   const config = {
     goal,
     cargo,
@@ -173,6 +190,7 @@ export function compileDelivery(prompt: string) {
       rewards,
       upgradeCost,
       goal,
+      !!seriesSeconds,
     )) {
       spec.custom.push({
         name: task.name,
@@ -198,7 +216,14 @@ export function compileDelivery(prompt: string) {
   }
   spec.systems = [
     { id: "world/atmosphere", config: { preset: "day" } },
+    ...(seriesSeconds ? [{ id: "core/state", config: { seriesSeconds } }] : []),
     { id: "economy/logistics", config },
   ];
+  if (seriesSeconds)
+    spec.design.progression.push(
+      "Finish within " +
+        seriesSeconds +
+        " seconds for one team star. Start each round with fresh supplies and upgrades.",
+    );
   return parseSpec(spec);
 }

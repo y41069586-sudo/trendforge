@@ -44,6 +44,7 @@ export function productionRules(
   rewards: number[],
   cost: number,
   goal: number,
+  timed = false,
 ) {
   if (inputs.length !== 2 || inputs[0] === inputs[1])
     throw Error("Production requires two distinct inputs");
@@ -88,5 +89,21 @@ export function productionRules(
     })),
   });
   const ledger = synthesizeLedger(task)!;
+  // A factory avoids both retained upgrade flags and unbounded per-round keys.
+  if (timed) {
+    const body = ledger.source
+      .replace(/^--!strict\n/, "")
+      .trimEnd()
+      .split("\n")
+      .map((line) => "\t" + line)
+      .join("\n");
+    ledger.source = `--!strict
+local function fresh()
+${body}
+end
+local account = fresh()
+return {sell = account.sell, invest = account.invest, fresh = fresh}
+`;
+  }
   return [sale, { task, ...ledger }] as const;
 }
