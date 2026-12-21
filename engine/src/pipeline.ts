@@ -450,6 +450,10 @@ export async function generate(
       });
     }
     if (options.route) mode = "local-route";
+    const localBrief = prompt.replace(
+      /^(?:lobby|ohne lobby|no lobby|without lobby)\s*:\s*/i,
+      "",
+    );
     const delivery =
       options.loop ??
       (!trend &&
@@ -457,12 +461,12 @@ export async function generate(
         !model &&
         !options.route &&
         !options.replayOnly &&
-        isDelivery(prompt));
+        isDelivery(localBrief));
     if (delivery) mode = "local-delivery";
     let draft: unknown = delivery
-      ? await local("delivery", () => compileDelivery(prompt))
+      ? await local("delivery", () => compileDelivery(localBrief))
       : options.route
-        ? await local("route", () => compileRoute(prompt))
+        ? await local("route", () => compileRoute(localBrief))
         : await local("reference", () =>
             trend || model?.protocol || options.replayOnly
               ? undefined
@@ -689,6 +693,15 @@ export async function generate(
             }
           }
         }
+        // The planner owns the entry contract, including after repair or skill replay.
+        // On routes, "Lobby" can be the name of a room rather than a start request.
+        const entry =
+          options.route && localBrief === prompt
+            ? "direct"
+            : (plan.flow?.mode ?? "direct");
+        if (entry === "party" || entry === "lobby") spec.entry = entry;
+        else delete spec.entry;
+        const unsupportedEntry = !spec.entry && entry !== "direct";
         spec.meta.source = source as GameSpec["meta"]["source"];
         if (
           trend &&
@@ -707,6 +720,18 @@ export async function generate(
           writeProject(spec!, join(dir, "project")),
         );
         gates = await local("place-gates", () => runGates(build));
+        const entryCheck = gates.find((g) => g.gate === "entry");
+        save("entry.json", {
+          requested: entry,
+          implementation: spec.entry ? "spawn-ready" : "direct",
+          limits: build.ready,
+          status: unsupportedEntry
+            ? "unsupported"
+            : entryCheck?.ok
+              ? "local-pass"
+              : "unverified",
+          evidence: entryCheck?.evidence,
+        });
         if (!process.env.RISEBRICK_TYPES) gates.push(typeGate(root, "runtime"));
         gates.push(
           ...(await local("library-gates", () => [
@@ -727,6 +752,8 @@ export async function generate(
           issues.push(finding("world", issue));
         pending = [
           ...simulation.pending,
+          ...(unsupportedEntry ? ["Entry not compiled: " + entry] : []),
+          ...(spec.entry ? ["Ready prompt and countdown in Studio"] : []),
           "Roblox server",
           "Studio playthrough and screenshots",
           "originality review",

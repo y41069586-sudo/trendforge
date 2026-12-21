@@ -45,7 +45,7 @@ export const plan = z.object({
   stop: action.optional(),
 });
 // Use only argument names advertised by this Studio installation.
-export function draftPlan(players: number, tools: Tool[]) {
+export function draftPlan(players: number, tools: Tool[], ready = false) {
   if (![1, 2, 4].includes(players)) throw Error("Expected 1, 2 or 4 clients");
   function step(
     name: string,
@@ -64,6 +64,17 @@ export function draftPlan(players: number, tools: Tool[]) {
   const steps = [];
   for (let i = 1; i <= players; i++)
     steps.push(step("user_mouse_input", i, "Click Play on client " + i));
+  if (ready) {
+    for (let i = 1; i <= players; i++)
+      steps.push(
+        step(
+          "user_keyboard_input",
+          i,
+          "Use Ready at spawn once and stay in range",
+        ),
+      );
+    steps[steps.length - 1].waitMs = 4500;
+  }
   const targets = [
     "Lobby",
     "Records/Card",
@@ -274,7 +285,11 @@ async function capture(file?: string) {
       return;
     }
     if (file === "--prepare") {
-      const draft = draftPlan(Number(process.argv[3]), tools);
+      const draft = draftPlan(
+        Number(process.argv[3]),
+        tools,
+        process.argv.includes("--ready"),
+      );
       mkdirSync("out", { recursive: true });
       const path = join(
         "out",

@@ -173,6 +173,17 @@ export function rulesGate(result: BuildResult): GateResult {
     "RISEBRICK_SIM ",
   );
 }
+export function entryGate(result: BuildResult): GateResult {
+  const limits = result.ready;
+  return runEvidenceGate(
+    "entry",
+    "scripts/check-entry.luau",
+    result.placeFile,
+    "RISEBRICK_ENTRY ",
+    limits ? [String(limits.minimum), String(limits.capacity)] : [],
+  );
+}
+
 export function deliveryGate(result: BuildResult): GateResult {
   return runEvidenceGate(
     "delivery",
@@ -238,6 +249,7 @@ export function runGates(result: BuildResult): GateResult[] {
   const rojo = rojoGate(result);
   results.push(rojo);
   if (rojo.ok) results.push(placeGate(result));
+  if (results.every((g) => g.ok)) results.push(entryGate(result));
   if (results.every((g) => g.ok)) results.push(customGate(result, true));
   if (results.every((g) => g.ok)) results.push(rulesGate(result));
   if (results.every((g) => g.ok) && result.order.includes("economy/logistics"))
