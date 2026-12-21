@@ -1,3 +1,4 @@
+import { forecast, specialists, rates } from "./forecast.ts";
 import { learn, recall, guidance } from "./memory.ts";
 import {
   direct,
@@ -146,6 +147,119 @@ export type Options = {
   }) => void;
   onStage?: (stage: string) => void;
 };
+type BuildRequest = z.output<typeof Request>;
+const stripEntry = (prompt: string) =>
+  prompt.replace(/^(?:lobby|ohne lobby|no lobby|without lobby)\s*:\s*/i, "");
+function classify(
+  req: BuildRequest,
+  options: Pick<Options, "loop" | "route" | "replayOnly">,
+  model: boolean,
+) {
+  if (
+    options.loop &&
+    (options.route || req.trend || req.twist || model || options.replayOnly)
+  )
+    throw Error(
+      "Delivery composition is offline only and cannot be combined with route or replay",
+    );
+  if (options.route && (req.trend || req.twist || model || options.replayOnly))
+    throw Error("Route composition is offline only");
+  const brief = stripEntry(req.prompt);
+  const delivery =
+    options.loop ??
+    (!req.trend &&
+      !req.twist &&
+      !model &&
+      !options.route &&
+      !options.replayOnly &&
+      isDelivery(brief));
+  return { brief, delivery };
+}
+function analyze(req: BuildRequest, analysis?: ReturnType<typeof trendBrief>) {
+  return intent(
+    [req.prompt, req.twist, analysis?.loop]
+      .filter(Boolean)
+      .join(". ")
+      .slice(0, 6000),
+  );
+}
+function roster(
+  req: BuildRequest,
+  plan: Intent,
+  analysis?: ReturnType<typeof trendBrief>,
+) {
+  return specialists(
+    [req.prompt, req.twist, analysis?.tag, analysis?.loop]
+      .filter(Boolean)
+      .join(" "),
+    plan,
+  );
+}
+
+export function estimate(
+  input: z.input<typeof Request>,
+  options: {
+    base?: string;
+    route?: boolean;
+    loop?: boolean;
+    paid?: boolean;
+    fixture?: boolean;
+  } = {},
+) {
+  const req = Request.parse(input);
+  if (options.fixture && (options.paid || req.trend || !example(req.prompt)))
+    throw Error("Unknown or incompatible fixture");
+  const { brief, delivery } = classify(
+    req,
+    options,
+    !!(options.fixture || options.paid),
+  );
+  const analysis = req.trend ? trendBrief(req.trend) : undefined;
+  const plan = analyze(req, analysis);
+  const skills = join(options.base ?? root, "skills");
+  const query = [req.prompt, req.twist].filter(Boolean).join(". ");
+  const memory = recall(
+    join(skills, "memory"),
+    plan,
+    direct(query, plan),
+    query,
+  );
+  function route() {
+    if (options.fixture) return "test-model";
+    if (options.paid || req.trend) return "model";
+    if (delivery) {
+      compileDelivery(brief);
+      return "local-delivery";
+    }
+    if (options.route) {
+      compileRoute(brief);
+      return "local-route";
+    }
+    if (example(req.prompt)) return "example";
+    if (reuse(skills, req.prompt)) return "skill-replay";
+    return "model";
+  }
+  const selected = route();
+  let prices;
+  if (selected === "model") {
+    try {
+      prices = rates();
+    } catch {
+      /* no rate card, never substitute free model use */
+    }
+  }
+  return forecast(
+    req,
+    selected,
+    plan,
+    roster(req, plan, analysis).map((e) => e.agent),
+    process.env.RISEBRICK_MODEL,
+    prices,
+    memory.hits.length,
+    Buffer.byteLength(query),
+  );
+}
+
 export async function generate(
   input: z.input<typeof Request>,
   options: Options = {},
@@ -165,8 +279,27 @@ export async function generate(
     inputTokens = 0,
     outputTokens = 0,
     usd = 0,
+    unconfirmedTokens = 0,
     unconfirmedUsd = 0;
+  let denied:
+    | {
+        agent: string;
+        attempt: number;
+        round: number;
+        tokens: number;
+        usd: number;
+      }
+    | undefined;
+  let estimateBeforeBuild: ReturnType<typeof forecast> | undefined;
   const costs = () => ({
+    forecast: estimateBeforeBuild ?? null,
+    denied: denied ?? null,
+    remainingUsd: Math.max(0, req.budgetUsd - usd - unconfirmedUsd),
+    unconfirmedTokens,
+    remainingTokens: Math.max(
+      0,
+      req.maxTokens - inputTokens - outputTokens - unconfirmedTokens,
+    ),
     id,
     calls,
     breakdown: breakdown(calls),
@@ -237,7 +370,7 @@ export async function generate(
   let directionPlan: Direction | undefined;
   let coverage: ReturnType<typeof compareIntent> | undefined;
   let analysis: ReturnType<typeof trendBrief> | undefined;
-  const experts = direction(req.prompt + " " + (req.twist ?? ""));
+  const experts: ReturnType<typeof direction> = [];
   const notes: Record<string, z.infer<typeof specialty>> = {};
   let profile: ReturnType<typeof rubric> | undefined;
   let inspection: ReturnType<typeof audit> | undefined;
@@ -331,12 +464,21 @@ export async function generate(
         if (
           !Number.isFinite(reserve.usd) ||
           reserve.usd < 0 ||
-          usd + reserve.usd > req.budgetUsd ||
+          usd + unconfirmedUsd + reserve.usd > req.budgetUsd ||
           !Number.isSafeInteger(reserve.tokens) ||
           reserve.tokens < 0 ||
-          inputTokens + outputTokens + reserve.tokens > req.maxTokens
-        )
+          inputTokens + outputTokens + unconfirmedTokens + reserve.tokens >
+            req.maxTokens
+        ) {
+          denied = {
+            agent,
+            attempt,
+            round,
+            tokens: reserve.tokens,
+            usd: reserve.usd,
+          };
           throw Error("Cost or token budget exhausted");
+        }
         const then = Date.now();
         const abort = signal();
         let response;
@@ -357,6 +499,7 @@ export async function generate(
             });
             throw error;
           }
+          unconfirmedTokens += reserve.tokens;
           unconfirmedUsd += reserve.usd;
           record({
             agent,
@@ -386,6 +529,7 @@ export async function generate(
           !Number.isFinite(cost) ||
           cost < 0
         ) {
+          unconfirmedTokens += reserve.tokens;
           unconfirmedUsd += reserve.usd;
           record({
             ...event,
@@ -459,37 +603,18 @@ export async function generate(
   const history: Finding[][] = [];
   try {
     const { prompt, trend, twist } = req;
-    if (
-      options.loop &&
-      (options.route || trend || twist || model || options.replayOnly)
-    )
-      throw Error(
-        "Delivery composition is offline only and cannot be combined with route or replay",
-      );
-    if (options.route && (trend || twist || model || options.replayOnly))
-      throw Error("Route composition is offline only");
+    const { brief: localBrief, delivery } = classify(req, options, !!model);
     if (trend) {
       analysis = trendBrief(trend);
       save("trend.json", analysis);
-      experts.splice(
-        0,
-        experts.length,
-        ...direction([prompt, twist, analysis.tag, analysis.loop].join(" ")),
-      );
     }
     const source = trend
       ? { kind: "trend", universeId: trend, mechanic: mechanic(trend) }
       : { kind: "prompt", prompt };
     save("request.json", req);
     save("guidance.json", knowledge(prompt));
-    plan = await local("mechanic-planning", () =>
-      intent(
-        [prompt, twist, analysis?.loop]
-          .filter(Boolean)
-          .join(". ")
-          .slice(0, 6000),
-      ),
-    );
+    plan = await local("mechanic-planning", () => analyze(req, analysis));
+    experts.push(...roster(req, plan, analysis));
     save("intent.json", plan);
     directionPlan = direct([prompt, twist].filter(Boolean).join(". "), plan);
     save("director.json", {
@@ -502,13 +627,6 @@ export async function generate(
       recall(memoryDir, current, treatment, [prompt, twist].join(" ")),
     );
     const play = plan.experience.play;
-    for (const [role, policy] of [
-      ["story-writer", play.narrative],
-      ["cinematic-director", play.camera],
-    ] as const) {
-      const index = experts.findIndex((e) => e.agent === role);
-      if (policy === "off" && index >= 0) experts.splice(index, 1);
-    }
     if (plan.flow) {
       const { checked, evidence, games } = references();
       const topics = new Set(plan.flow.options.map((option) => option.genre));
@@ -524,18 +642,6 @@ export async function generate(
       });
     }
     if (options.route) mode = "local-route";
-    const localBrief = prompt.replace(
-      /^(?:lobby|ohne lobby|no lobby|without lobby)\s*:\s*/i,
-      "",
-    );
-    const delivery =
-      options.loop ??
-      (!trend &&
-        !twist &&
-        !model &&
-        !options.route &&
-        !options.replayOnly &&
-        isDelivery(localBrief));
     if (delivery) mode = "local-delivery";
     let draft: unknown = delivery
       ? await local("delivery", () => compileDelivery(localBrief))
@@ -552,6 +658,30 @@ export async function generate(
     }
     if (!draft && options.replayOnly)
       throw Error("No matching verified skill digest");
+    const route = delivery
+      ? "local-delivery"
+      : options.route
+        ? "local-route"
+        : mode === "skill-replay"
+          ? "skill-replay"
+          : draft
+            ? "example"
+            : model?.fixture
+              ? "test-model"
+              : "model";
+    estimateBeforeBuild = forecast(
+      req,
+      route,
+      plan,
+      model?.protocol && (!model.fixture || options.specialists)
+        ? experts.map((e) => e.agent)
+        : [],
+      model?.name,
+      model?.prices,
+      memory.hits.length,
+      Buffer.byteLength([prompt, twist].filter(Boolean).join(". ")),
+    );
+    save("estimate.json", estimateBeforeBuild);
     if (!draft) {
       mode = model?.fixture ? "test-model" : "model";
       const design = await ask("designer", {

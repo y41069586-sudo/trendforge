@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 import { fixture } from "./fixture.ts";
-import { generate, example } from "./pipeline.ts";
+import { generate, example, estimate } from "./pipeline.ts";
 import { anthropic } from "./llm.ts";
 const { values: v, positionals } = parseArgs({
   allowPositionals: true,
@@ -12,6 +12,7 @@ const { values: v, positionals } = parseArgs({
     "max-tokens": { type: "string" },
     repairs: { type: "string" },
     "test-model": { type: "boolean" },
+    estimate: { type: "boolean" },
     paid: { type: "boolean" },
     loop: { type: "boolean" },
     route: { type: "boolean" },
@@ -22,32 +23,45 @@ if (v["test-model"] && (v.paid || v.trend))
   throw Error("Test model only supports offline reference prompts");
 const reference = v["test-model"] ? example(positionals[0]) : undefined;
 if (v["test-model"] && !reference) throw Error("Unknown fixture");
-const { dir, report } = await generate(
-  {
-    prompt: positionals[0],
-    trend: v.trend === undefined ? undefined : Number(v.trend),
-    twist: v.twist,
-    budgetUsd: Number(v["budget-usd"] ?? 0),
-    maxHours: Number(v["max-hours"] ?? 4),
-    maxTokens: Number(v["max-tokens"] ?? 200000),
-    repairs: Number(v.repairs ?? 2),
-  },
-  {
+const request = {
+  prompt: positionals[0],
+  trend: v.trend === undefined ? undefined : Number(v.trend),
+  twist: v.twist,
+  budgetUsd: Number(v["budget-usd"] ?? 0),
+  maxHours: Number(v["max-hours"] ?? 4),
+  maxTokens: Number(v["max-tokens"] ?? 200000),
+  repairs: Number(v.repairs ?? 2),
+};
+if (v.estimate) {
+  console.log(
+    JSON.stringify(
+      estimate(request, {
+        loop: v.loop,
+        route: v.route,
+        paid: v.paid,
+        fixture: v["test-model"],
+      }),
+      null,
+      2,
+    ),
+  );
+} else {
+  const { dir, report } = await generate(request, {
     loop: v.loop,
     route: v.route,
     specialists: true,
     model: v.paid ? anthropic() : reference ? fixture(reference) : undefined,
-  },
-);
-console.log(
-  report.mode,
-  report.status,
-  report.studio,
-  dir,
-  report.cost.usd,
-  "USD",
-);
-if (report.status !== "local-pass") {
-  console.error(report.issues[0]?.text);
-  process.exitCode = 1;
+  });
+  console.log(
+    report.mode,
+    report.status,
+    report.studio,
+    dir,
+    report.cost.usd,
+    "USD",
+  );
+  if (report.status !== "local-pass") {
+    console.error(report.issues[0]?.text);
+    process.exitCode = 1;
+  }
 }

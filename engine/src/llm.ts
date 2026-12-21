@@ -1,3 +1,4 @@
+import { rates, maxOutput } from "./forecast.ts";
 import { z } from "zod";
 
 export type Completion = {
@@ -12,6 +13,7 @@ export type Completion = {
 };
 export interface Model {
   name: string;
+  prices?: ReturnType<typeof rates>;
   protocol?: "messages";
   fixture?: boolean;
   reserve: (text: string) => { tokens: number; usd: number };
@@ -59,15 +61,8 @@ export function anthropic(): Model {
   } = process.env;
   if (!key || !name || permission !== "approved")
     throw Error("Paid model disabled");
-  const price = z.coerce.number().positive();
-  const base = price.parse(process.env.RISEBRICK_INPUT_USD);
-  const out = price.parse(process.env.RISEBRICK_OUTPUT_USD);
-  const cache = process.env.RISEBRICK_CACHE === "1";
-  const write = cache
-    ? price.parse(process.env.RISEBRICK_CACHE_WRITE_USD)
-    : base;
-  const read = cache ? price.parse(process.env.RISEBRICK_CACHE_READ_USD) : base;
-  const maxOutput = 8192;
+  const prices = rates();
+  const { input: base, output: out, write, read, cache } = prices;
   const body = (text: string) =>
     JSON.stringify({
       ...(JSON.parse(text) as Turn),
@@ -78,6 +73,7 @@ export function anthropic(): Model {
   return {
     name,
     protocol: "messages",
+    prices,
     reserve(text) {
       const input = Buffer.byteLength(body(text)) + 4096;
       if (input > 120000) throw Error("Context limit");
