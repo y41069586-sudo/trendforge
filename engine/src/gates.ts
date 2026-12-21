@@ -179,7 +179,10 @@ export function deliveryGate(result: BuildResult): GateResult {
     "scripts/check-stations.luau",
     result.projectDir,
     "RISEBRICK_DELIVERY ",
-    result.rewardSource ? ["expected=" + result.rewardSource] : [],
+    [
+      ...(result.rewardSource ? ["expected=" + result.rewardSource] : []),
+      ...(result.accountSource ? ["account=" + result.accountSource] : []),
+    ],
   );
 }
 

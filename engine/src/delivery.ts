@@ -1,3 +1,8 @@
+import {
+  productionMatch,
+  productionPlan,
+  productionRules,
+} from "./workshop.ts";
 import { cargoRule } from "./formula.ts";
 import { createHash } from "node:crypto";
 import { landscape } from "./landscape.ts";
@@ -23,6 +28,8 @@ function deliveryMatch(prompt: string) {
     .toLowerCase()
     .replace(/\s+/gu, " ")
     .replace(/[.!]$/, "");
+  const production = productionMatch(text);
+  if (production) return { production, match: undefined, scoring: undefined };
   const [sentence, scoring, ...extra] = text.split(/;\s*/);
   const scored = /^(earn \d+ points for|sammle \d+ punkte für) /.test(sentence);
   if (extra.length || scored !== (scoring !== undefined)) return null;
@@ -33,7 +40,7 @@ function deliveryMatch(prompt: string) {
     /^(?:deliver|liefere) (\d{1,2}) (\p{L}+) (?:from|von) (.{1,100}?) (optional(?:ly)? )?(?:via|über) (.{1,100}?) (?:to|an|zur|zum) (.{1,100}?)(?:,? (?:with|mit) upgrade (?:at|im|in) (.+))?$/u.exec(
       request,
     );
-  return match ? { match, scoring } : null;
+  return match ? { match, scoring, production: undefined } : null;
 }
 export const isDelivery = (prompt: string) => deliveryMatch(prompt) !== null;
 export function compileDelivery(prompt: string) {
@@ -42,18 +49,23 @@ export function compileDelivery(prompt: string) {
     throw Error(
       "Expected: Deliver 12 batteries from workshop optional via research to clinic with upgrade at cafe",
     );
+  const production = parsed.production && productionPlan(parsed.production);
   const [, amount, good, start, optional, middle, end, upgradeAt] =
-    parsed.match;
-  const goal = Number(amount),
-    cargo = cargoNames.get(good);
+    parsed.match ?? [];
+  const goal = production?.goal ?? Number(amount);
+  const cargo = cargoNames.get(production?.good ?? good);
   if (!cargo || goal < 5 || goal > 60)
     throw Error("Use 5–60 batteries, parcels, parts or supplies");
-  const labels = [
-    start,
-    ...middle.split(/,\s*| und | and /),
-    end,
-    ...(upgradeAt ? [upgradeAt] : []),
-  ];
+  const upgrade = !!production || !!upgradeAt;
+  // Production assigns two suppliers, a workshop, a buyer and an upgrade desk.
+  const labels = production
+    ? ["airport", "research", "workshop", "clinic", "cafe"]
+    : [
+        start,
+        ...middle.split(/,\s*| und | and /),
+        end,
+        ...(upgradeAt ? [upgradeAt] : []),
+      ];
   const stops = labels.map((label) => {
     const word = label.replace(/^(?:the|der|dem|die|das|den) /, "");
     if (!/^[\p{L}-]+$/u.test(word))
@@ -82,8 +94,15 @@ export function compileDelivery(prompt: string) {
     goal,
     cargo,
     required: !optional,
-    upgrade: !!upgradeAt,
+    upgrade,
     ...(rewards ? { rewards } : {}),
+    ...(production
+      ? {
+          materials: production.materials,
+          rewards: production.rewards,
+          upgradeCost: production.upgradeCost,
+        }
+      : {}),
   };
   const seed =
     createHash("sha256")
@@ -105,7 +124,7 @@ export function compileDelivery(prompt: string) {
   if (ordered.join() !== stops.join())
     throw Error("Stop order changed during planning");
   const names = stops.map((s) => destinations[s]);
-  const sink = names.length - (upgradeAt ? 2 : 1);
+  const sink = names.length - (upgrade ? 2 : 1);
   spec.meta.title = names[0] + " Dispatch";
   spec.meta.source = { kind: "prompt", prompt };
   spec.meta.pitch =
@@ -147,6 +166,36 @@ export function compileDelivery(prompt: string) {
       : []),
     spec.meta.pitch,
   ];
+  if (production) {
+    const { materials, rewards, upgradeCost } = production;
+    for (const { task, source } of productionRules(
+      materials,
+      rewards,
+      upgradeCost,
+      goal,
+    )) {
+      spec.custom.push({
+        name: task.name,
+        purpose: task.purpose,
+        source,
+        side: "server",
+        checks: task.checks,
+      });
+    }
+    spec.meta.title = "Workshop Exchange";
+    spec.meta.pitch = "Earn " + goal + " coins making " + cargo + " together.";
+    spec.design.coreLoop =
+      "Collect " +
+      materials[0] +
+      " at Terminal and " +
+      materials[1] +
+      " at Research. Craft at Workshop and sell at Clinic.";
+    spec.design.progression = [
+      "Sell batches of one to three for " + rewards.join("/") + " coins.",
+      "Spend " + upgradeCost + " at Lounge to double future sales.",
+      spec.meta.pitch,
+    ];
+  }
   spec.systems = [
     { id: "world/atmosphere", config: { preset: "day" } },
     { id: "economy/logistics", config },

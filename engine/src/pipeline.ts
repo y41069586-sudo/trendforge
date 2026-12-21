@@ -1,3 +1,4 @@
+import { productionRules } from "./workshop.ts";
 import { synthesizeLedger } from "./ledger.ts";
 import { synthesizeFormula, cargoRule } from "./formula.ts";
 import { compileDelivery, isDelivery } from "./delivery.ts";
@@ -646,13 +647,28 @@ export async function generate(
         if (model?.protocol && spec.custom.some((m) => !m.checks?.length))
           throw Error("Custom module missing checks");
         if (delivery) {
-          const rewards = spec.systems.find((s) => s.id === "economy/logistics")
-            ?.config.rewards;
+          const config = spec.systems.find(
+            (s) => s.id === "economy/logistics",
+          )!.config;
+          const { rewards, materials } = config;
           if (Array.isArray(rewards) && rewards.length) {
-            const { task, proof } = cargoRule(rewards);
-            save("contracts.json", [task]);
-            save("synthesis-" + task.name + ".json", proof);
-            mechanics.push({ name: task.name, origin: "synthesized" });
+            const rules =
+              Array.isArray(materials) && materials.length
+                ? productionRules(
+                    materials,
+                    rewards,
+                    Number(config.upgradeCost),
+                    Number(config.goal),
+                  )
+                : [cargoRule(rewards)];
+            save(
+              "contracts.json",
+              rules.map((r) => r.task),
+            );
+            for (const { task, proof } of rules) {
+              save("synthesis-" + task.name + ".json", proof);
+              mechanics.push({ name: task.name, origin: "synthesized" });
+            }
           }
         }
         spec.meta.source = source as GameSpec["meta"]["source"];

@@ -124,14 +124,21 @@ if delivery then
 			assert(rule.value(amount) == reward, "Wrong batch value")
 		end
 	end
-	local function replay(process: boolean, invest: boolean)
+	local production = delivery.materials and #delivery.materials > 0
+	local function replay(process: boolean, invest: boolean, width: number?)
+		local account = nil
+		if production then
+			local source = place.ServerScriptService.Trendforge.Systems.custom.TradeAccount.Source
+			assert(require("@lune/process").args[3] == "account=" .. source, "Unverified trade account")
+			account = luau.load(source, { environment = { type = type }, injectGlobals = false })()
+		end
 		table.clear(prompts)
 		table.clear(tags)
 		table.clear(status)
 		local system = read("server", "economy/logistics")
 		system:Init(delivery, {
 			shared = { ["economy/logistics"] = read("shared", "economy/logistics") },
-			systems = { ["world/triggers"] = S, ["custom/CargoValue"] = rule },
+			systems = { ["world/triggers"] = S, ["custom/CargoValue"] = rule, ["custom/TradeAccount"] = account },
 			world = config.world,
 		})
 		local rooms = {}
@@ -163,6 +170,43 @@ if delivery then
 			p.trigger(player(at, 100))
 			assert(not p.Enabled and after == status.Objective and after ~= prior, "Duplicate or lost delivery action")
 			actions += 1
+		end
+		if width then
+			local boosted = false
+			while score < delivery.goal do
+				trips += 1
+				assert(trips <= delivery.goal + delivery.upgradeCost, "Unreachable sales target")
+				assert(not prompts[4].Enabled and not prompts[3].Enabled, "Free goods")
+				assert(prompts[5].Enabled == (not boosted and score >= delivery.upgradeCost), "Upgrade eligibility")
+				if invest and not boosted and score >= delivery.upgradeCost then
+					interact(5)
+					score -= delivery.upgradeCost
+					boosted = true
+				end
+				for count = 1, width do
+					local first = if (count + trips) % 2 == 0 then 1 else 2
+					interact(first)
+					assert(not prompts[3].Enabled, "Crafted without both inputs")
+					interact(3 - first)
+					interact(3)
+					assert(prompts[1].Enabled == (count < 3) and prompts[2].Enabled == (count < 3), "Storage limit")
+					local offer = rewards[count] * (if boosted then 2 else 1)
+					assert(prompts[4].ActionText == "Sell (+" .. offer .. ")", "Incorrect quote")
+				end
+				interact(4)
+				score += rewards[width] * (if boosted then 2 else 1)
+				local expected = (if score >= delivery.goal then "Contract complete  " else "Coins ")
+					.. score
+					.. "/"
+					.. delivery.goal
+				assert(string.sub(status.Objective, 1, #expected) == expected, "Incorrect proceeds")
+			end
+			assert(not invest or boosted, "Upgrade never purchased")
+			assert(status.Hint == "", "Stale production hint")
+			for i, p in prompts do
+				assert(not p.Enabled and not tags[i].Enabled, "Production still active")
+			end
+			return { trips, actions }
 		end
 		while score < delivery.goal do
 			trips += 1
@@ -203,6 +247,20 @@ if delivery then
 			assert(not p.Enabled and not tags[j].Enabled, "Active after completion")
 		end
 		return { trips, actions }
+	end
+	if production then
+		local one, two, three, boosted =
+			replay(false, false, 1), replay(false, false, 2), replay(false, false, 3), replay(false, true, 3)
+		print("RISEBRICK_DELIVERY " .. serde.encode("json", {
+			goal = delivery.goal,
+			stops = #prompts,
+			singleSales = one[1],
+			pairSales = two[1],
+			fullSales = three[1],
+			upgradedSales = boosted[1],
+			checkedActions = one[2] + two[2] + three[2] + boosted[2],
+		}))
+		return
 	end
 	local normal = replay(delivery.required, false)
 	local refined = replay(true, false)

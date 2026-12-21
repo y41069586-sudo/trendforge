@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
  * Custom modules from the spec become systems `custom/<name>` and load
  * after the library systems.
  */
+import { productionRules } from "./workshop.ts";
 import { cargoRule } from "./formula.ts";
 import { workspaceFor, assetsFor } from "./world.ts";
 import { execFileSync } from "node:child_process";
@@ -40,6 +41,7 @@ export type BuildResult = {
   placeFile: string;
   order: string[];
   rewardSource?: string;
+  accountSource?: string;
 };
 
 export function slugify(title: string): string {
@@ -73,15 +75,25 @@ export function writeProject(
 
   const delivery = configs["economy/logistics"];
   let rewardSource: string | undefined;
+  let accountSource: string | undefined;
   if (delivery) {
     const stops = spec.world?.rooms.filter(r => r.activity).map(r => r.activity) ?? [];
-    if (Array.isArray(delivery.rewards) && delivery.rewards.length) {
-      if (delivery.rewards.length !== stops.length - 1) throw Error("Incomplete batch reward domain");
-      const { source, task } = cargoRule(delivery.rewards);
-      const rule = spec.custom.find(m => m.name === task.name && m.side === "server");
-      if (rule?.source !== source || JSON.stringify(rule.checks) !== JSON.stringify(task.checks))
-        throw Error("Scoring module or checks do not match synthesized rule");
-      rewardSource = source;
+    const { materials, rewards } = delivery;
+    const production = Array.isArray(materials) && materials.length > 0;
+    if (production && (!delivery.required || !delivery.upgrade || stops.length !== 5 || !Array.isArray(rewards) || !rewards.length))
+      throw Error("Production requires two suppliers, workshop, buyer and upgrade");
+    if (Array.isArray(rewards) && rewards.length) {
+      if (!production && rewards.length !== stops.length - 1) throw Error("Incomplete batch reward domain");
+      const rules = production
+        ? productionRules(materials, rewards, Number(delivery.upgradeCost), Number(delivery.goal))
+        : [cargoRule(rewards)];
+      for (const { source, task } of rules) {
+        const rule = spec.custom.find(m => m.name === task.name && m.side === "server");
+        if (rule?.source !== source || JSON.stringify(rule.checks) !== JSON.stringify(task.checks))
+          throw Error("Scoring module or checks do not match synthesized rule: " + task.name);
+      }
+      rewardSource = rules[0].source;
+      accountSource = rules[1]?.source;
     }
     if (!spec.world?.outdoor || stops.length < (delivery.upgrade ? 4 : 3) ||
         new Set(stops).size !== stops.length || configs["world/triggers"]?.stations ||
@@ -216,6 +228,7 @@ export function writeProject(
     placeFile: join(projectDir, "game.rbxlx"),
     order: fullOrder,
     rewardSource,
+    accountSource,
   };
 }
 
