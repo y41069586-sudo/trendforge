@@ -1,3 +1,11 @@
+import {
+  direct,
+  storyboard,
+  brief,
+  Treatment,
+  reviewDirection,
+  type Direction,
+} from "./director.ts";
 import { references } from "./flow.ts";
 import { productionRules } from "./workshop.ts";
 import { synthesizeLedger } from "./ledger.ts";
@@ -220,6 +228,7 @@ export async function generate(
   const mechanics: { name: string; origin: string; digest?: string }[] = [];
   const ledgerSources = new Map<string, string>();
   let plan: Intent | undefined;
+  let directionPlan: Direction | undefined;
   let coverage: ReturnType<typeof compareIntent> | undefined;
   let analysis: ReturnType<typeof trendBrief> | undefined;
   const experts = direction(req.prompt + " " + (req.twist ?? ""));
@@ -231,6 +240,15 @@ export async function generate(
       throw Error(
         "New prompt requires owner-approved model access. No paid call made.",
       );
+    if (directionPlan && agent !== "mechanic" && agent !== "asset-curator") {
+      data = {
+        ...(data as object),
+        direction: brief(
+          directionPlan,
+          experts.find((e) => e.agent === agent)?.owner ?? agent,
+        ),
+      };
+    }
     const specialist = experts.find((e) => e.agent === agent);
     if (
       model.protocol &&
@@ -391,6 +409,22 @@ export async function generate(
       if (agent === "mechanic") return implementation.parse(answer);
       const shape = roles[agent as Role].shape;
       const fields = z.record(z.string(), z.unknown()).parse(answer);
+      if (
+        agent === "designer" &&
+        directionPlan &&
+        "treatment" in fields &&
+        typeof data === "object" &&
+        data &&
+        "source" in data
+      ) {
+        const treatment = Treatment.parse(fields.treatment);
+        directionPlan = { ...directionPlan, origin: "designer", treatment };
+        save("director.json", {
+          ...directionPlan,
+          beats: storyboard(directionPlan),
+        });
+        delete fields.treatment;
+      }
       if (Object.keys(fields).some((k) => !Object.hasOwn(shape, k)))
         throw Error("Agent changed another role's fields");
       return fields;
@@ -439,6 +473,11 @@ export async function generate(
       ),
     );
     save("intent.json", plan);
+    directionPlan = direct([prompt, twist].filter(Boolean).join(". "), plan);
+    save("director.json", {
+      ...directionPlan,
+      beats: storyboard(directionPlan),
+    });
     const play = plan.experience.play;
     for (const [role, policy] of [
       ["story-writer", play.narrative],
@@ -501,11 +540,11 @@ export async function generate(
           conflicts: plan.conflicts,
           actions: plan.mechanics.map((m) => m.id),
         },
-        task: "Design meta and design with a distinctive twist. Adapt relevant flow suggestions to the prompt, respecting exclusions. Describe the first action, progression and how the session ends or restarts.",
+        task: "Return an original treatment tied to the exact player actions, visual motif and consequence of failure. Keep the requested constraints. Override generic suggestions when needed. Design meta and design with a distinctive twist. Adapt relevant flow suggestions to the prompt, respecting exclusions. Describe the first action, progression and how the session ends or restarts.",
         prompt,
         source,
         twist,
-        schema: z.toJSONSchema(GameSpec.pick({ meta: true, design: true })),
+        schema: z.toJSONSchema(roles.designer.extend({ treatment: Treatment })),
       });
       const library = loadLibrary();
       const architecture = await ask("architect", {
@@ -736,6 +775,8 @@ export async function generate(
             repeatedLoop(mechanic(trend), spec.design.coreLoop))
         )
           throw Error("Original design required");
+        const directionReview = reviewDirection(directionPlan, spec);
+        save("director-review-" + round + ".json", directionReview);
         coverage = compareIntent(plan, spec);
         save("intent-review-" + round + ".json", coverage);
         profile ??= rubric(spec);
@@ -791,6 +832,8 @@ export async function generate(
           issues.push(finding("world", issue));
         pending = [
           ...simulation.pending,
+          ...directionReview.flags,
+          "Director playtest: " + directionReview.playtest,
           ...(seconds ? ["Round timing and team rewards in Studio"] : []),
           ...(unsupportedEntry ? ["Entry not compiled: " + entry] : []),
           ...(spec.entry ? ["Ready prompt and countdown in Studio"] : []),

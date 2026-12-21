@@ -1,3 +1,4 @@
+import { direct, storyboard } from "./director.ts";
 import { intent } from "./intent.ts";
 import { catalog, holdout } from "./benchmark.ts";
 function evaluate(cases: ReturnType<typeof catalog>) {
@@ -30,6 +31,11 @@ function evaluate(cases: ReturnType<typeof catalog>) {
     rows,
   };
 }
+function preview(prompt: string) {
+  const plan = intent(prompt);
+  const d = direct(prompt, plan);
+  return { ...plan, director: { ...d, beats: storyboard(d) } };
+}
 if (process.argv.length !== 3)
   throw Error('npm run plan -- "<prompt>" or --catalog');
 console.log(
@@ -41,7 +47,7 @@ console.log(
           catalog: evaluate(catalog()),
           holdout: evaluate(holdout()),
         }
-      : intent(process.argv[2]),
+      : preview(process.argv[2]),
     null,
     2,
   ),
