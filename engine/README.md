@@ -48,6 +48,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | Gameplay • shared production | Five stations compose generated batch pricing and a one-time revenue upgrade. Four sale strategies replayed per export. Local simulation only. |
 | Runtime • repeated rounds | Optional timed production and delivery contracts. The server controls phase, score and resets. Exported code tested locally with simulated time. Studio pending. |
 | Runtime • team entry | Party and lobby plans generate server-controlled readiness at spawn. Direct boot stays available. Exported entry wrappers tested with Lune service doubles. Live timing and UI pending. |
+| Knowledge Memory | Local, structured recall of shared actions, system combinations and changes between failed and passing revisions. Role-specific hints tested with recorded responses. |
 | Game Director | Local pacing, visual motif, decision, consequence, retry and playtest plan. Existing designer turn can refine the treatment. Offline handoff verified, live generation and Studio pending. |
 | Game understanding • genre fit | German and English action cues rank up to two candidate genres. First interaction and staging suggestions use local description counts. Offline routing tested, real play pending. |
 | P11–12 • session planning | 80 linked public Roblox descriptions across 12 study categories. Original flow suggestions reach design, architecture and level planning. No gameplay verification. |
@@ -242,7 +243,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 121 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 123 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
@@ -349,6 +350,14 @@ Use the same command with `--test-model` after the prompt to exercise all five r
 Optional 5-minute prefix caching requires RISEBRICK_CACHE=1 and RISEBRICK_CACHE_WRITE_USD and RISEBRICK_CACHE_READ_USD per million. Set ceilings for the selected model, including any surcharges. Reservations use serialized bytes plus overhead and maximum output. Verified against [Messages](https://platform.claude.com/docs/en/api/messages/create), [client tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use), [caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and [errors](https://platform.claude.com/docs/en/api/errors) on 2026-12-17. Transport and billing tested with mock responses only.
 
 The custom gate reads the actual exported Luau files. It compiles text, disables global injection, exposes a limited set of Luau globals, mocks declared library methods and signals and runs Init/Start. A call check invokes a pure dot function with scalar arguments. A count check measures calls or signal subscriptions during setup. These checks are kept outside the place and must survive repair. Unsupported APIs fail. Physics, network delivery, live purchases and rendering require Roblox. Linux requires prlimit for memory and CPU limits. All hosts enforce a 5-second process timeout and bounded output. This is a local development harness. Use a disposable isolated machine for untrusted workloads. The graph check excludes an approaching monster's exit, and the economy simulation keeps first-hour and four-hour counters separate.
+
+## Knowledge Memory
+
+Check `out/<build>/memory.json` for the retrieved build UUIDs, matching actions, systems, session cadence, observed repairs, roles given hints, ignored records and the new record digest when eligible. Each workspace keeps its own ignored `skills/memory/` directory. Only local runs with complete successful gates, recognized actions backed by installed systems, no conflicting action labels and no director mismatch can write a record. Exact skill replays do not write one. Existing skills are not backfilled.
+
+A different prompt can retrieve up to three distinct matches. BM25 ranks shared actions, cadence and systems after filtering out conflicting actions. Multiplayer alone is insufficient. A changed custom module must have the same checks as its failing revision. Simple source comparisons identify newly introduced min, max or clamp calls. Other observations cover changed world data and story order. These comparisons do not prove causation. Known energy, economy and movement hints require related vocabulary. The architect, programmer, level builder and repair path get up to two relevant suggestions each. All normal gates still run.
+
+The new index contains categorical metadata, provenance and local gate names. It excludes free-form prompts, diagnostics and source. Existing build logs and full skill candidates below still contain project content. Keep workspaces isolated across customers. A digest detects accidental changes and does not authenticate a writer. Nothing here changes model weights, grants publication rights or proves gameplay quality. Local lookup has no additional model call. Extra context can increase token usage.
 
 ## Skills and benchmarks
 
