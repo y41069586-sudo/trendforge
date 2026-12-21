@@ -172,6 +172,7 @@ Vorbild: Voyager (NVIDIA u. a., NeurIPS 2023, arxiv.org/abs/2305.16291) – Agen
 - Jede Phase mit lauffähigem `npm run build` abschließen.
 
 ## Projektstand (gepflegt von Claude Code)
+- **Phase 5 • Experience Review** – Pro geprüfter Runde dokumentiert die Engine Platzhalter, gleiche Modellanordnungen, wiederholte Auslöser und identische Fortschrittsbeschreibungen. Reine Textreparaturen über Messages sind auf markierte Felder beschränkt. Der Offline-Test korrigiert ein Krankenhausziel und weist eine eingeschleuste Testlöschung zurück. Wiederholungen bleiben Hinweise für den Playtest. 140 Node- und 79 Luau-Tests, fünf Beispiele, Krankenhaus mit Testmodell und Website grün. 0 USD. Server, Studio und Spielspaß offen.
 
 - **Phase 5 • Credit System** – Optionaler privater Worker-Modus über RISEBRICK_CREDIT_POLICY mit SQLite, Kontingent pro UTC-Kalendermonat, Kostenvorschau, atomarer Reservierung und Schutz vor Doppelbuchungen. Testabrechnung bei lokalem Erfolg, Freigabe bei Abbruch, Fehler oder unklaren Kosten. 135 Node- und 79 Luau-Tests, fünf Beispiele, Website und Krankenhaus mit Testmodell grün. 0 USD, Studio offen. Testwerte sind keine Tarife. Stripe, Supabase und produktive Kundenabrechnung bleiben offen.
 

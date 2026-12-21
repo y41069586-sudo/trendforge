@@ -48,6 +48,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | Gameplay • shared production | Five stations compose generated batch pricing and a one-time revenue upgrade. Four sale strategies replayed per export. Local simulation only. |
 | Runtime • repeated rounds | Optional timed production and delivery contracts. The server controls phase, score and resets. Exported code tested locally with simulated time. Studio pending. |
 | Runtime • team entry | Party and lobby plans generate server-controlled readiness at spawn. Direct boot stays available. Exported entry wrappers tested with Lune service doubles. Live timing and UI pending. |
+| Experience review | Local text checks with targeted Messages repairs. Repetition cues for a Studio playtester. No automatic fun or visual rating. |
 | Credit System | Optional private worker mode with monthly allowances, persistent holds, idempotency, capped settlement and refunds. Tested locally with fictional credits. No Stripe or live accounts. |
 | Adaptive Agents | Deterministic routing for eleven specialties. Separate calls, local checklists and omissions share one plan with the estimator. Recorded Messages test verifies dispatch. |
 | Cost Controller | Read-only CLI estimates for local, recorded and potential model paths. Scenario estimates and remaining budget logged. Offline checks only. |
@@ -165,6 +166,15 @@ Builds save `director.json`. Local rules combine recognized actions with the req
 
 Review `director-review-<round>.json` for potential mismatches involving story data, camera sequences or shop inclusion. These structural checks leave findings pending for human review because a custom implementation may use other systems. The playtest remains open even without flags. Recorded responses verify routing only. The 72 planning cases check transition destinations and reset structure, without executing the proposed loops.
 
+## Experience review
+
+For each generation round reaching inspection, open `experience-review-<round>.json` or `report.json` under `reviews`. The round number matches the corresponding revision and layout. Each finding includes a field path, owner, evidence and suggested action.
+
+- Blank required copy and standalone markers such as TODO, TBD or Platzhalter block local acceptance in the title, core loop, room signs and structured story text. An empty optional hint is allowed. Checks do not inspect arbitrary Luau strings, rendered UI or audio.
+- Once technical errors are cleared, the Messages repair turn can replace up to ten marked strings for one owner per round. Unexpected keys fail validation. The normal budget, retry limits and full gates apply. Without a model, unresolved markers remain failures.
+- Matching model names and bounding boxes across furnished rooms, runs of at least three objectives with the same trigger, and identical progress descriptions across two or more stages add playtest questions. Rooms marked intentionally empty are exempt from layout comparisons. Missing rooms or story alone do not trigger a finding. Review notes require no extra model turn.
+- In Studio, check whether similar rooms are navigable and whether repeated actions vary in challenge or reward. A clean local review cannot establish either. The release score remains open without independent evidence.
+
 ## Learning from public Roblox descriptions
 
 Run `npm run plan -- "Maschinen kaufen und Förderband bauen, ohne Shop"` or `npm run plan -- "Solo horror without monsters, with story, no cutscenes"`. Inspect `flow.options` for direct genre terms, action signals and paired contextual clues. Requested genres rank ahead of inferred ones. Weak or novel briefs may remain open. The planner uses deterministic rules and adds no model calls.
@@ -258,7 +268,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 135 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 140 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
