@@ -48,6 +48,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | Gameplay • shared production | Five stations compose generated batch pricing and a one-time revenue upgrade. Four sale strategies replayed per export. Local simulation only. |
 | Runtime • repeated rounds | Optional timed production and delivery contracts. The server controls phase, score and resets. Exported code tested locally with simulated time. Studio pending. |
 | Runtime • team entry | Party and lobby plans generate server-controlled readiness at spawn. Direct boot stays available. Exported entry wrappers tested with Lune service doubles. Live timing and UI pending. |
+| Game Director | Local pacing, visual motif, decision, consequence, retry and playtest plan. Existing designer turn can refine the treatment. Offline handoff verified, live generation and Studio pending. |
 | Game understanding • genre fit | German and English action cues rank up to two candidate genres. First interaction and staging suggestions use local description counts. Offline routing tested, real play pending. |
 | P11–12 • session planning | 80 linked public Roblox descriptions across 12 study categories. Original flow suggestions reach design, architecture and level planning. No gameplay verification. |
 | Mechanics • session balances | Local inference of interacting earn, spend and unlock commands from ordered examples. TeamPower fixture and separate Lune checks passed. No Studio or persistence evidence. |
@@ -139,6 +140,14 @@ With a route, use the prefix to distinguish readiness from a room named Lobby. F
 The server checks the first eligible roster slots in GetPlayers order up to the configured capacity. The minimum defaults to one. Capacity comes from multiplayer.max or core/party capacity, default four. Both must agree when present. Each participant must be alive, within ten studs and ready. Interact again to cancel. A lost ready vote cancels the three-second countdown. An unready player inside the active roster can delay startup until they opt in or leave. Arrivals after release follow the existing game logic without another countdown. This is one shared start per server. There is no separate map, teleport, rematch or cross-server queue. Avatars can move while waiting.
 
 Read `entry.json` in the output folder. The entry gate compares both exported wrappers with trusted source before running them with simulated services, time and input. Boot.run is a counter here. Gameplay is exercised separately. Verify actual prompt visibility, mobile input, streaming, cutscene timing and player capacity in Studio. For the generated hospital use `npm run studio -- --prepare 4 --ready` to include one readiness input per client before capture. The draft still needs the actual Studio tool arguments. Omit the flag for a directly built example without the entry field.
+
+## Game Director
+
+Run `npm run plan -- "Wir werfen Planeten in schwarze Löcher und verändern die Schwerkraft"` to preview a brief without a genre label. Try `npm run plan -- "Cozy simulator: collect moon dust and sell it"` for a continuous loop. Inspect `director.beats` for the intended first interaction, response, decision, payoff and retry path. The transitions describe a proposed experience. They do not execute gameplay or add a new runtime system.
+
+Builds save `director.json`. Local rules combine recognized actions with the requested atmosphere, entry, story and camera constraints. Unknown actions may receive generic suggestions. The existing Messages designer turn requests a bounded treatment and can refine its seven fields. It is validated separately from GameSpec. Check `origin` for local or designer output. Architects, world builders, programmers and their specialists receive relevant excerpts. No additional model round trip is required. Extra text still consumes tokens on paid runs.
+
+Review `director-review-<round>.json` for potential mismatches involving story data, camera sequences or shop inclusion. These structural checks leave findings pending for human review because a custom implementation may use other systems. The playtest remains open even without flags. Recorded responses verify routing only. The 72 planning cases check transition destinations and reset structure, without executing the proposed loops.
 
 ## Learning from public Roblox descriptions
 
@@ -233,7 +242,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 117 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 121 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
