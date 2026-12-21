@@ -45,6 +45,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | P8 • open landscapes | Seeded road networks, branching and loop budgets, elevated junctions, flat expansion sites, terraced coastal or floating scenery. Lune inspects deck alignment in Rojo exports. |
 | P11–12 • mechanic implementation | Architect call contracts, bounded local ownership synthesis, model source generation, server integration checks and exact contract reuse. Verified offline only. |
 | P11 • mechanic planning | 32 bilingual rules, role-specific hints, dependency resolution, suggested playtests and an abstract resource search. Matched systems are unverified until individually tested. |
+| Gameplay • shared production | Five stations compose generated batch pricing and a one-time revenue upgrade. Four sale strategies replayed per export. Local simulation only. |
 | Mechanics • session balances | Local inference of interacting earn, spend and unlock commands from ordered examples. TeamPower fixture and separate Lune checks passed. No Studio or persistence evidence. |
 | Mechanics • integer formulas | Offline bounded expression search, counterexamples and executable Luau. Delivery scoring runs in the exported server module under Lune. Studio pending. |
 | Gameplay • delivery circuits | Additional economy/logistics system. Offline prompt compiler, shared server progress, optional and required processing, one upgrade and an exported-code replay gate. Studio pending. |
@@ -128,6 +129,21 @@ For orders or production, a bounded breadth-first search looks for an example pa
 
 Run `npm run plan -- --catalog` to evaluate planning only. The planner sees prompt text alone. The evaluator checks whether all expected systems appear among direct suggestions. On the 60 development prompts the first pass suggested mechanics for 23 and matched 6. After tuning on those prompts, 55 received hints and 41 matched across 156 direct suggestions. On the 12 separate prompts 10 received hints and 6 matched across 28 suggestions. Extra suggestions are counted but do not penalize matches. These samples are now measured. Keep new prompts separate for future blind evaluations. Game benchmark results are unchanged.
 
+## Composing production, trade and progression
+
+Run either prompt in `engine/` with the local toolchain. The existing `local-delivery` mode recognizes both forms.
+
+```bash
+npm run engine -- "Verdiene 48 Münzen mit Batterien aus Metall und Kabeln; Preise 3,7,12; Upgrade 6" --max-tokens 0
+npm run engine -- "Earn 40 coins with parts from glass and wood; prices 2,5,8; upgrade 8" --max-tokens 0
+```
+
+The offline grammar takes a target of 5–60 coins, an existing cargo name, two distinct inputs (metal, wire, glass, wood, cloth or plastic), three increasing batch prices and a positive upgrade cost. The full batch must cover the upgrade and stay below the target. Formula search must find a rule for all three prices. The compiler emits `CargoValue` and `TradeAccount` with contracts and synthesis records. The shared logistics system binds both on the server.
+
+Collect each input once at Terminal and Research in either order. Workshop consumes both to craft one unit. Stock up to three, sell the entire batch at Clinic and optionally buy double future sale revenue at Lounge once per session. Sales clear inventory only after successful credit. All players share one run. The server tracks quantities and prompts. Materials use labels and counters, with no distinct 3D ingredient models. This is a fixed five-role layout with generated placement and rules. Free-form production planning is still open.
+
+The delivery gate checks both exported modules against regenerated source and runs each strategy with a fresh account. Expected balances come independently from the price list. The battery run took 16 single, 7 pair, 4 triple or 3 upgraded triple sales (184 valid actions across runs). The parts run took 20, 8, 5 or 4 respectively (227 actions). The upgrade strategy buys after the first full sale. These counts do not measure travel time or player preference. See `report.json` under the delivery gate. Run `node --test src/workshop.test.ts` with RISEBRICK_TYPES set to include export checks.
+
 ## Inferring stateful session rules
 
 With the engine toolchain and RISEBRICK_TYPES configured, run `node --test src/ledger.test.ts`. The offline architect fixture supplies ordered examples for a team battery, a one-time booster and a lift that consumes power. The synthesizer chooses effects from behavior, independent of method names. It evaluates 75 assignments for this three-command case. A separate server adapter exercises unseen amounts, two teams, rejected attempts and the balance ceiling. The second build verifies reuse. Free-form prompts still require an architect.
@@ -174,7 +190,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 100 Node tests and 76 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 102 Node tests and 77 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
