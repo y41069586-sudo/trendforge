@@ -48,6 +48,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | Gameplay • shared production | Five stations compose generated batch pricing and a one-time revenue upgrade. Four sale strategies replayed per export. Local simulation only. |
 | Runtime • repeated rounds | Optional timed production and delivery contracts. The server controls phase, score and resets. Exported code tested locally with simulated time. Studio pending. |
 | Runtime • team entry | Party and lobby plans generate server-controlled readiness at spawn. Direct boot stays available. Exported entry wrappers tested with Lune service doubles. Live timing and UI pending. |
+| Cost Controller | Read-only CLI estimates for local, recorded and potential model paths. Scenario estimates and remaining budget logged. Offline checks only. |
 | Knowledge Memory | Local, structured recall of shared actions, system combinations and changes between failed and passing revisions. Role-specific hints tested with recorded responses. |
 | Game Director | Local pacing, visual motif, decision, consequence, retry and playtest plan. Existing designer turn can refine the treatment. Offline handoff verified, live generation and Studio pending. |
 | Game understanding • genre fit | German and English action cues rank up to two candidate genres. First interaction and staging suggestions use local description counts. Offline routing tested, real play pending. |
@@ -243,7 +244,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 123 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 127 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
@@ -256,6 +257,22 @@ The hospital uses the optional fourth argument of `fx/jumpscare:Play` to request
 The Lune harness runs the exported effect client and custom handlers with simulated services. It checks a single camera shake, animation requests on an attached GUI and scheduled removal after 0.92 seconds. `simulatedAnimatedRooms` is the minimum distinct room count across replays (two). `simulatedCueDeliveries` counts eight client callbacks with animation requests across the three groups. Each group starts with one player. Following late joins and departures, one, one and three players receive the second effect. No sound or rendered frame is inferred. Recheck the animation criterion when switching to approved media.
 
 ## Directions, cost and evidence
+
+### Preview model spend
+
+Run these commands from engine. The estimate branch never constructs a provider, submits a request, creates a build directory or approves spending. It can read local examples, checked skill digests and memory. It validates local route and delivery syntax.
+
+```bash
+npm run engine -- "Archiv → Werkstatt → Apotheke → Funkraum" --route --estimate
+npm run engine -- "Collect moon dust and sell it" --estimate --repairs 2
+npm run engine -- "Koop-Horror mit Story" --paid --estimate --budget-usd 0
+```
+
+With `--estimate`, the paid flag previews forced model selection, including when a local match exists. Without a local match the default preview also shows potential model work. Actual generation still requires separate permission and explicit provider configuration. The CLI's test-model flag shows synthetic usage for supported examples. Local model spend excludes CPU, storage, hosting, payment fees and taxes.
+
+`first` assumes one request per primary role and active specialist. `expanded` includes one tool follow-up per primary role, possible custom work capped at eight contracts and the specified repair rounds. It assumes two requests per extra contract or repair. Both use uncalibrated per-role token allowances plus prompt and tool schema bytes divided by three. More turns, retries and longer outputs can exceed both scenarios. No savings are assumed for similar prompts or cached input. The estimator uses the highest configured input or cache rate and the configured output rate per million tokens. Missing or invalid rates return null USD for provider work.
+
+`estimatedSpendFits` compares scenario usage to the supplied money and token limits. The per-request reservation has a separate minimum buffer of 4,096 input tokens and 8,192 output tokens before adding serialized bytes. A positive estimate cannot guarantee completion. The adapter checks each actual reservation against remaining limits. Unknown usage stops the run and retains both money and tokens. Inspect `estimate.json` after route selection, then compare `cost.json` with its forecast, actual breakdown, remaining allowances and any denied request. No customer credit balance is modified.
 
 Run `node src/trends.ts 10776692342` to inspect a local entry. The 14 curated loops are descriptions. Suggested system IDs come from keywords. The CLI writes trend.json when given a known universe ID and a twist. Similarity screening catches close textual overlap. Originality, copyright and gameplay similarity still need manual review. There is no live gameplay extraction.
 
