@@ -2,8 +2,13 @@ import { generate, Request } from "./pipeline.ts";
 import { anthropic } from "./llm.ts";
 process.once("message", async (message) => {
   try {
-    const request = Request.parse(message);
+    const { request: input, base } = message as {
+      request: unknown;
+      base?: string;
+    };
+    const request = Request.parse(input);
     const { report } = await generate(request, {
+      base,
       model: request.budgetUsd > 0 ? anthropic() : undefined,
       onStage: (stage) => process.send?.({ stage }),
       onCost: (cost) => process.send?.({ cost }),
