@@ -16,12 +16,20 @@ local System = {}
 --- it with System.rounds:OnChanged(...) or drive it with :Go(name).
 System.rounds = nil :: any
 
+System.series = nil :: any
+System.onPauseChanged = nil :: (() -> ())?
+local minimum = 1
 local config: { [string]: any } = {}
 local StateMachine: any
 
 function System:Init(cfg: { [string]: any }, ctx: any)
 	config = cfg
 	StateMachine = ctx.shared["core/state"]
+	if (cfg.seriesSeconds or 0) > 0 then
+		minimum = if ctx.multiplayer then ctx.multiplayer.min else 1
+		System.series = StateMachine.series(cfg.seriesSeconds)
+		return
+	end
 	local rounds = config.rounds
 	if not rounds or not rounds.enabled or #rounds.states == 0 then
 		return
@@ -43,6 +51,38 @@ function System:Init(cfg: { [string]: any }, ctx: any)
 end
 
 function System:Start()
+	local series = System.series
+	if series then
+		local root = ReplicatedStorage:WaitForChild("Trendforge")
+		local shown = -1
+		local function publish()
+			local s = series.snapshot()
+			root:SetAttribute("RoundState", s.phase)
+			root:SetAttribute("RoundNumber", s.round)
+			root:SetAttribute("TeamStars", s.stars)
+			root:SetAttribute("RoundPaused", s.paused)
+			root:SetAttribute("RoundTimeLeft", s.left)
+			shown = s.left
+		end
+		series.onPhase(publish)
+		series.start(#Players:GetPlayers() >= minimum)
+		local elapsed = 0
+		RunService.Heartbeat:Connect(function(dt: number)
+			elapsed += dt
+			if elapsed < 0.1 then
+				return
+			end
+			local changed = series.update(elapsed, #Players:GetPlayers() >= minimum)
+			elapsed = 0
+			if changed and System.onPauseChanged then
+				System.onPauseChanged()
+			end
+			if changed or shown ~= series.snapshot().left then
+				publish()
+			end
+		end)
+		return
+	end
 	local machine = System.rounds
 	if not machine then
 		return

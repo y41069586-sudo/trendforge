@@ -144,4 +144,60 @@ function StateMachine.Stop(self: Machine)
 	self.running = false
 end
 
+-- A series owns only the phase clock and the session reward. The adapter
+-- replaces its gameplay state at every Intro and submits the current round id.
+function StateMachine.series(seconds: number)
+	assert(seconds >= 30 and seconds <= 7200 and seconds % 1 == 0, "Invalid round duration")
+	local m = StateMachine.new({
+		initial = "Intro",
+		states = {
+			Intro = { duration = 5, next = "Playing" },
+			Playing = { duration = seconds, next = "Lost", allow = { "Won" } },
+			Won = { duration = 3, next = "Reward" },
+			Lost = { duration = 3, next = "Intermission" },
+			Reward = { duration = 3, next = "Intermission" },
+			Intermission = { duration = 5, next = "Intro" },
+		},
+	})
+	local numberPlayed, stars = 0, 0
+	local paused = false
+	m:OnChanged(function(name)
+		if name == "Intro" then
+			numberPlayed += 1
+		end
+		if name == "Reward" then
+			stars += 1
+		end
+	end)
+	local function playable()
+		return m.state == "Playing" and not paused
+	end
+	return {
+		start = function(active: boolean)
+			paused = not active
+			m:Start()
+		end,
+		update = function(dt: number, active: boolean)
+			local changed = paused == active
+			paused = not active
+			if active and dt > 0 and dt < math.huge then
+				m:Update(dt)
+			end
+			return changed
+		end,
+		playable = playable,
+		win = function(round: number)
+			return round == numberPlayed and playable() and m:Go("Won")
+		end,
+		onPhase = function(callback: (string, string?, ...any) -> ())
+			return m:OnChanged(callback)
+		end,
+		snapshot = function()
+			return { phase = m.state, round = numberPlayed, stars = stars, paused = paused, left = math.ceil(
+				m:TimeLeft() or 0
+			) }
+		end,
+	}
+end
+
 return StateMachine
