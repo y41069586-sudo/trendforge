@@ -9,10 +9,11 @@ import {
 } from "./exterior.ts";
 import { collection } from "./collection.ts";
 import { furnish } from "./furnish.ts";
+import { composedModels, conceptOf } from "./interiors.ts";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 
-import { arrange, dressing, yardMast } from "./layout.ts";
+import { type Openings, arrange, dressing, yardMast } from "./layout.ts";
 const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
 const grid = z.int().min(-32).max(32);
 const vec = z.tuple([z.number(), z.number(), z.number()]);
@@ -20,7 +21,7 @@ const asset = z.object({
   key,
   id: z.union([z.int().positive(), z.string().regex(/^local:[a-z0-9-]+$/)]),
   type: z.enum(["model", "sound", "animation", "image"]),
-  mount: z.enum(["floor", "wall", "surface", "ceiling"]).optional(),
+  mount: z.enum(["floor", "wall", "surface", "ceiling", "decal"]).optional(),
   tags: z.array(z.string()).min(1),
   source: z.string().min(1),
   license: z.string().min(1),
@@ -144,6 +145,66 @@ type Room = World["rooms"][number];
 const span = 32;
 const at = (r: Room, step = span) => [r.x * step, r.z * step];
 
+/**
+ * Walls without a door as quarter turns, and the lines on which a player who
+ * enters must see a locked door or something to collect.
+ */
+export function openings(w: World, r: World["rooms"][number]): Openings {
+  const doors = w.links
+    .filter((l) => !l.lift && (l.from === r.id || l.to === r.id))
+    .map((l) => {
+      const o = w.rooms.find((n) => n.id === (l.from === r.id ? l.to : l.from));
+      const side = [
+        (o?.z ?? r.z) < r.z,
+        (o?.x ?? r.x) > r.x,
+        (o?.z ?? r.z) > r.z,
+        (o?.x ?? r.x) < r.x,
+      ].indexOf(true);
+      return { side, locked: !!l.lock && l.from === r.id };
+    });
+  const at = (side: number, distance: number, offset = 0) =>
+    [
+      [offset, -distance],
+      [distance, offset],
+      [offset, distance],
+      [-distance, offset],
+    ][side];
+  return {
+    closed: [0, 1, 2, 3].filter((s) => !doors.some((d) => d.side === s)),
+    sights: [
+      ...(r.pickup
+        ? doors
+            .filter((d) => d.side >= 0)
+            .flatMap((d) =>
+              [-0.8, 0, 0.8].map((o) => [
+                ...at(d.side, 13.5),
+                -10 + o,
+                -9 - o,
+                3.2,
+              ]),
+            )
+        : []),
+      ...(r.hide
+        ? doors
+            .filter((d) => d.side >= 0)
+            .map((d) => [...at(d.side, 13.5), -10, 7.4, 4])
+        : []),
+      ...doors
+        .filter((d) => d.locked && d.side >= 0)
+        .flatMap(({ side }) =>
+          doors
+            .filter((d) => d.side >= 0 && d.side !== side)
+            .flatMap((d) =>
+              [-2.6, 0, 2.6].map((o) => [
+                ...at(d.side, 13.5),
+                ...at(side, 15, o),
+                4.5,
+              ]),
+            ),
+        ),
+    ],
+  };
+}
 export function validateWorld(w: World, keys: string[]) {
   validateExterior(w);
   const rooms = new Map(w.rooms.map((r) => [r.id, r]));
@@ -157,7 +218,10 @@ export function validateWorld(w: World, keys: string[]) {
       ),
       ...(w.outdoor ? outdoorAssets : []),
       ...(w.rooms.some((r) => r.building) ? districtAssets : []),
-      ...w.rooms.flatMap((r) => furnish(r, w.seed ?? 0).map((i) => i.model)),
+      ...w.rooms.flatMap((r) => [
+        ...furnish(r, w.seed ?? 0).map((i) => i.model),
+        ...composedModels(r, w.seed ?? 0),
+      ]),
     ]),
   ]);
   if (
@@ -187,8 +251,9 @@ export function validateWorld(w: World, keys: string[]) {
     throw Error("Open apron requires a single ground-level yard");
   let count = 0;
   for (const r of w.rooms)
-    for (const entry of arrange(r, assets, w.seed)) count += entry.parts.length;
-  if (count > 3500) throw Error("Furnishing part budget exceeded");
+    for (const entry of arrange(r, assets, w.seed, openings(w, r)))
+      count += entry.parts.length;
+  if (count > 9000) throw Error("Furnishing part budget exceeded");
   const edges = new Set<string>();
   for (const { from, to, lift, lock } of w.links) {
     const a = rooms.get(from),
@@ -361,16 +426,43 @@ export function workspaceFor(w: World, keys: string[]) {
         );
       continue;
     }
-    box("Floor", [0, -0.5, 0], [32, 1, 32], [0.2, 0.24, 0.25]);
+    const paving = conceptOf(r)?.floor;
+    box(
+      "Floor",
+      [0, -0.5, 0],
+      [32, 1, 32],
+      paving?.base ?? [0.2, 0.24, 0.25],
+      paving?.material,
+    );
+    if (paving && r.kind !== "hall")
+      for (const [name, x, z, w, d] of [
+        ["AisleX", 0, 0, 30.6, 6],
+        ["AisleNorth", 0, -9.15, 6, 12.3],
+        ["AisleSouth", 0, 9.15, 6, 12.3],
+      ] as const)
+        Object.assign(
+          box(name, [x, 0, z], [w, 0.03, d], paving.aisle, paving.material)
+            .$properties as Node,
+          {
+            CanCollide: false,
+            CanQuery: false,
+            CanTouch: false,
+            CastShadow: false,
+          },
+        );
     if (r.finish === "tile") {
       for (let i = 0; i < 7; i++) {
         for (const across of [true, false]) {
           const coordinate = (i - 3) * 4;
           const seam = box(
             (across ? "TileX" : "TileZ") + i,
-            [across ? coordinate : 0, -0.003, across ? 0 : coordinate],
+            [
+              across ? coordinate : 0,
+              paving ? 0.01 : -0.003,
+              across ? 0 : coordinate,
+            ],
             across ? [0.055, 0.05, 30] : [30, 0.05, 0.055],
-            [0.09, 0.14, 0.15],
+            paving ? paving.base.map((c) => c * 0.62) : [0.09, 0.14, 0.15],
           );
           Object.assign(seam.$properties as Node, {
             CanCollide: false,
@@ -384,7 +476,13 @@ export function workspaceFor(w: World, keys: string[]) {
     if (r.kind !== "yard") box("Ceiling", [0, 12.5, 0], [32, 1, 32]);
     if (r.kind === "yard") {
       // No ceiling to hang from. The mast stands clear of the walkways.
-      box("LampMast", [yardMast, 5.8, yardMast], [0.5, 11.6, 0.5], trim, "Metal");
+      box(
+        "LampMast",
+        [yardMast, 5.8, yardMast],
+        [0.5, 11.6, 0.5],
+        trim,
+        "Metal",
+      );
       box("Lamp", [yardMast + 2.2, 11.4, yardMast], [5, 0.2, 1], warm, "Neon");
     } else box("Lamp", [0, 11.88, 0], [5, 0.24, 1], warm, "Neon");
     box("Zone", [0, 5, 0], [31, 10, 31], grey, "Concrete", true);
@@ -441,9 +539,11 @@ export function workspaceFor(w: World, keys: string[]) {
           p.material ?? "Metal",
         );
       }
-    for (const entry of arrange(r, catalog, w.seed)) {
-      for (const p of entry.parts)
-        box(p.name, p.position, p.size, p.color, p.material);
+    for (const entry of arrange(r, catalog, w.seed, openings(w, r))) {
+      for (const p of entry.parts) {
+        const part = box(p.name, p.position, p.size, p.color, p.material);
+        if (entry.flat) (part.$properties as Node).CanCollide = false;
+      }
     }
     if (w.links.some((l) => l.lift && (l.from === r.id || l.to === r.id))) {
       const call = box(
@@ -515,7 +615,7 @@ export function workspaceFor(w: World, keys: string[]) {
           color,
         );
       const wall = (n: string, o: number, width: number) => {
-        side(n, o, width, 12, 6, 15.5, grey);
+        side(n, o, width, 12, 6, 15.5, paving?.wall ?? grey);
         // Trims end short of the wall. Flush ends flicker at every doorway.
         width -= 0.1;
         if (r.finish === "tile" || r.finish === "utility") {
@@ -527,7 +627,8 @@ export function workspaceFor(w: World, keys: string[]) {
             3.2,
             2.09,
             15.44,
-            r.finish === "tile" ? [0.21, 0.34, 0.35] : [0.22, 0.25, 0.3],
+            paving?.dado ??
+              (r.finish === "tile" ? [0.21, 0.34, 0.35] : [0.22, 0.25, 0.3]),
           );
           side(
             n + "Rail",
@@ -562,13 +663,7 @@ export function workspaceFor(w: World, keys: string[]) {
             );
       } else {
         wall("Wall", 0, 32);
-        if (
-          depth < 15 &&
-          !r.hide &&
-          !r.prop &&
-          !r.pickup &&
-          !dx
-        )
+        if (depth < 15 && !r.hide && !r.prop && !r.pickup && !dx)
           side("Partition", 0, 28, 12, 6, depth, trim);
       }
     }
@@ -579,7 +674,10 @@ export function workspaceFor(w: World, keys: string[]) {
       3500
   )
     throw Error("Outdoor part budget exceeded");
-  const [x, z] = at(w.rooms.find((r) => r.id === w.spawn)!, w.outdoor?.spacing);
+  const [x, z] = at(
+    w.rooms.find((r) => r.id === w.spawn)!,
+    w.outdoor?.spacing,
+  );
   const [lookX, lookZ] = [
     [0, -1],
     [1, 0],

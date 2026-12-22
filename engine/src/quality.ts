@@ -1,7 +1,8 @@
 import { minimumModels } from "./room-plan.ts";
 import { z } from "zod";
 import { arrange } from "./layout.ts";
-import { validateWorld } from "./world.ts";
+import { conceptOf } from "./interiors.ts";
+import { validateWorld, openings } from "./world.ts";
 import type { GameSpec } from "./spec.ts";
 
 const weights = {
@@ -82,7 +83,7 @@ export function audit(spec: GameSpec) {
   const assets = validateWorld(w, spec.assets);
   const findings: string[] = [];
   const rooms = w.rooms.map((room) => {
-    const plan = arrange(room, assets, w.seed);
+    const plan = arrange(room, assets, w.seed, openings(w, room));
     const models = plan.map((p) => p.model);
     if (room.prop) models.push(room.prop);
     if (
@@ -107,7 +108,13 @@ export function audit(spec: GameSpec) {
         (sum, p) => sum + p.parts.length,
         room.prop ? assets[room.prop].parts!.length : 0,
       ),
-      positions: plan.map(({ id, box, relocated }) => ({ id, box, relocated })),
+      composed: !!conceptOf(room),
+      positions: plan.map(({ id, box, relocated, decor }) => ({
+        id,
+        box,
+        relocated,
+        decor,
+      })),
     };
   });
   const parts = rooms.reduce((s, r) => s + r.parts, 0);

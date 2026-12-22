@@ -167,6 +167,16 @@ Builds save `director.json`. Local rules combine recognized actions with the req
 
 Review `director-review-<round>.json` for potential mismatches involving story data, camera sequences or shop inclusion. These structural checks leave findings pending for human review because a custom implementation may use other systems. The playtest remains open even without flags. Recorded responses verify routing only. The 72 planning cases check transition destinations and reset structure, without executing the proposed loops.
 
+## Composed rooms
+
+`dressing.scheme: "composed"` furnishes a room with complete working areas instead of single objects. `dressing.groups` names the main use first and an optional second use that lends areas, for example `["care", "sterile"]` for intensive care. Without `scheme` nothing changes.
+
+`src/interiors.ts` holds the concepts. Each has several areas of about 12 by 12 studs, one per corner, plus alternatives for walls without a door, a finish for corners that already hold a hiding place, pickup or prop, and floor and wall colors. A bed bay consists of the bed, service panel, monitor, drip, bedside table with lamp, table, chair, chart, curtain and floor marking. The first object is the reason for the area. If it does not fit, the whole area is skipped and the next one is tried. Companions may move up to 1.5 studs, otherwise they are left out. Authored items keep their place. The walkway between the doors stays free, and nothing tall stands between an entrance and a locked door or pickup. `condition` with a word such as abandoned adds loose paper and ceiling debris.
+
+`src/fittings.ts` adds 59 original box models for walls, floors and ceilings. A new use needs a list of areas in `concepts`, no new code. Generated room plans and `--route` use composed rooms for recognized purposes.
+
+Measured on `examples/hospital.json` from all 26 entrances: 26 objects in view on average instead of 10, at least 15 instead of 2. The export grew from 2,414 to 6,980 parts, and the furnishing budget from 3,500 to 9,000. Frame rate on phones and in Studio is not measured.
+
 ## Reviewing a whole world
 
 ```bash
@@ -181,14 +191,14 @@ The first command inspects any GameSpec with a world plan. Without `--fix` it on
 | Finding | Measured on the export | Local repair |
 | --- | --- | --- |
 | `spawn-misses-goal` | route to the first goal outside the first view | `world.facing` |
-| `hidden-target`, `missing-target` | nine sight lines from the center and every entrance | `clearPickupView`, `keepClear`, `variant` |
+| `hidden-target`, `missing-target` | nine sight lines from the center and every entrance, seven must be free, six for a door | `clearPickupView`, `keepClear`, `variant` |
 | `repeated-room` | same furnishings under rotation or mirroring | `variant` |
-| `bare-view` | under 3% of the view or fewer than three objects on entering | another matching group |
+| `bare-view` | under 3% of the view or fewer than three objects on entering, in composed rooms under 8% or fewer than ten | another matching group |
 | `hidden-exit`, `blocked-view`, `empty-surroundings` | obstructed doorway, object at the camera, empty horizon | none, reported to the role |
 | `floating`, `flicker` | detached parts, two colors in one plane | none, fix the generator or model |
 | `camera-in-wall`, `hidden-subject` | cutscene paths at five points per shot | none, reported to the role |
 
-`src/world-repair.ts` changes one field at a time, rebuilds and measures again. A change stays only if its finding disappears, no other finding appears or grows, no target loses required visibility, no object is removed and the routes, story and code are identical. At most eight attempts run. Rooms with `emptyReason` and authored item positions are left alone. The result must then pass every place gate and the simulation before it replaces the project folder. The earlier build stays in `project-before`, or in `before` for the command. Open findings are listed under `pending` in `report.json` and in `world-review.json`.
+`src/world-repair.ts` changes one field at a time, rebuilds and measures again. A change stays only if its finding disappears, no other finding appears or grows, no target loses required visibility, no authored object is removed and the routes, story and code are identical. At most eight attempts run. Rooms with `emptyReason` and authored item positions are left alone. The result must then pass every place gate and the simulation before it replaces the project folder. The earlier build stays in `project-before`, or in `before` for the command. Open findings are listed under `pending` in `report.json` and in `world-review.json`.
 
 `sheet.png` and `world.png` are drawn by the ray caster with neutral light. They are geometry previews, not Roblox screenshots. Add `--blender` for slower Blender previews of the same views, about 20 seconds each. Pick the number of views with `--views`.
 

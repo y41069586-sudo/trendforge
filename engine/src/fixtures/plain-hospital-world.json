@@ -1,0 +1,598 @@
+{
+ "spawn": "Lobby",
+ "rooms": [
+  {
+   "id": "Lobby",
+   "prop": "Reception",
+   "sign": "Admissions",
+   "x": 0,
+   "z": 0,
+   "kind": "room",
+   "light": 2,
+   "dressing": {
+    "purpose": "Admissions",
+    "groups": [
+     "waiting"
+    ],
+    "condition": "abandoned",
+    "mood": "uneasy"
+   },
+   "finish": "tile"
+  },
+  {
+   "id": "West",
+   "sign": "West Hall",
+   "x": 1,
+   "z": 0,
+   "kind": "hall",
+   "light": 0.6,
+   "dressing": {
+    "purpose": "West Hall",
+    "groups": [
+     "transit"
+    ],
+    "condition": "abandoned",
+    "mood": "uneasy"
+   },
+   "finish": "tile"
+  },
+  {
+   "id": "Records",
+   "prop": "Archive",
+   "sign": "Records",
+   "x": 2,
+   "z": 0,
+   "kind": "room",
+   "light": 1,
+   "pickup": "Ward",
+   "hide": true,
+   "dressing": {
+    "purpose": "Records",
+    "groups": [
+     "study"
+    ],
+    "condition": "abandoned",
+    "mood": "uneasy",
+    "items": [
+     {
+      "id": "Table",
+      "model": "CoffeeTable",
+      "x": -6,
+      "z": -5
+     },
+     {
+      "id": "Log",
+      "model": "Journal",
+      "x": 0,
+      "z": 0,
+      "mount": "surface",
+      "on": "Table",
+      "clue": "Chart 09. The patient signed tomorrow's form in your handwriting."
+     }
+    ]
+   },
+   "finish": "tile"
+  },
+  {
+   "id": "Recovery",
+   "sign": "Recovery",
+   "x": 2,
+   "z": -1,
+   "kind": "room",
+   "light": 0.9,
+   "prop": "InpatientBed",
+   "hide": true,
+   "dressing": {
+    "purpose": "Recovery",
+    "groups": [],
+    "condition": "abandoned",
+    "mood": "uneasy",
+    "items": [
+     {
+      "id": "Nightstand",
+      "model": "Bedside",
+      "x": 5.9,
+      "z": -10
+     },
+     {
+      "id": "Flowers",
+      "model": "Bouquet",
+      "x": 0,
+      "z": 0,
+      "mount": "surface",
+      "on": "Nightstand"
+     },
+     {
+      "id": "Drip",
+      "model": "IVStand",
+      "x": 13.6,
+      "z": -10
+     },
+     {
+      "id": "Seat",
+      "model": "VisitorChair",
+      "x": 4.5,
+      "z": -6,
+      "turn": 3
+     },
+     {
+      "id": "Care",
+      "model": "MedCart",
+      "x": 12,
+      "z": 6,
+      "turn": 2
+     },
+     {
+      "id": "Pane",
+      "model": "TwinWindow",
+      "x": 9,
+      "z": -14.46,
+      "mount": "wall",
+      "height": 4
+     },
+     {
+      "id": "Cross",
+      "model": "EmergencyCross",
+      "x": 14.65,
+      "z": -6,
+      "turn": 1,
+      "mount": "wall"
+     },
+     {
+      "id": "Divider",
+      "model": "Curtain",
+      "x": 7,
+      "z": 11
+     },
+     {
+      "id": "Plant",
+      "model": "Ficus",
+      "x": -12,
+      "z": -11
+     },
+     {
+      "id": "Cabinet",
+      "model": "DrugShelf",
+      "x": -7,
+      "z": -13
+     },
+     {
+      "id": "Tray",
+      "model": "CoffeeTable",
+      "x": -8,
+      "z": -6
+     },
+     {
+      "id": "Record",
+      "model": "Journal",
+      "x": 0,
+      "z": 0,
+      "mount": "surface",
+      "on": "Tray",
+      "clue": "Mara, age 74. No pulse for eight beats. On the ninth, the lift opened."
+     }
+    ]
+   },
+   "finish": "tile"
+  },
+  {
+   "id": "Theatre",
+   "sign": "Operating Theatre",
+   "x": 1,
+   "z": -1,
+   "kind": "room",
+   "light": 1.2,
+   "hide": true,
+   "dressing": {
+    "purpose": "Operating Theatre",
+    "groups": [
+     "sterile"
+    ],
+    "condition": "abandoned",
+    "mood": "uneasy",
+    "items": [
+     {
+      "id": "Operation",
+      "model": "SurgicalTable",
+      "x": 10,
+      "z": -7
+     },
+     {
+      "id": "Screen",
+      "model": "Telemetry",
+      "x": 14.5,
+      "z": -7,
+      "mount": "wall",
+      "turn": 1,
+      "height": 5
+     },
+     {
+      "id": "Canisters",
+      "model": "OxygenRig",
+      "x": 13.55,
+      "z": -7
+     },
+     {
+      "id": "Table",
+      "model": "MedCart",
+      "x": 5,
+      "z": -8
+     }
+    ]
+   },
+   "finish": "tile"
+  },
+  {
+   "id": "ICU",
+   "sign": "Intensive Care",
+   "x": 3,
+   "z": -1,
+   "kind": "room",
+   "light": 1.4,
+   "prop": "Monitor",
+   "hide": true,
+   "dressing": {
+    "purpose": "Intensive Care",
+    "groups": [
+     "rest"
+    ],
+    "condition": "abandoned",
+    "mood": "uneasy"
+   },
+   "finish": "tile"
+  },
+  {
+   "id": "East",
+   "sign": "East Hall",
+   "x": 4,
+   "z": -1,
+   "kind": "hall",
+   "light": 0.5,
+   "dressing": {
+    "purpose": "East Hall",
+    "groups": [
+     "transit"
+    ],
+    "condition": "abandoned",
+    "mood": "uneasy"
+   },
+   "finish": "tile"
+  },
+  {
+   "id": "Lift",
+   "prop": "Elevator",
+   "sign": "Evacuation Lift",
+   "x": 5,
+   "z": -1,
+   "kind": "room",
+   "light": 3,
+   "dressing": {
+    "purpose": "Evacuation Lift",
+    "groups": [
+     "storage"
+    ],
+    "condition": "abandoned",
+    "mood": "uneasy"
+   },
+   "finish": "tile"
+  },
+  {
+   "id": "Pharmacy",
+   "x": 2,
+   "z": 1,
+   "kind": "room",
+   "light": 1.55,
+   "sign": "Dispensary",
+   "dressing": {
+    "purpose": "Dispensary",
+    "groups": [
+     "supplies"
+    ],
+    "condition": "abandoned",
+    "mood": "uneasy",
+    "items": [
+     {
+      "id": "Wall0",
+      "model": "DrugShelf",
+      "x": 5.4,
+      "z": -13.6
+     },
+     {
+      "id": "Wall1",
+      "model": "DrugShelf",
+      "x": 10.1,
+      "z": -13.6
+     },
+     {
+      "id": "Wall2",
+      "model": "DrugShelf",
+      "x": -5.4,
+      "z": -13.6
+     },
+     {
+      "id": "Wall3",
+      "model": "DrugShelf",
+      "x": -10.1,
+      "z": -13.6
+     }
+    ]
+   },
+   "finish": "tile"
+  },
+  {
+   "id": "Staff",
+   "x": 1,
+   "z": 1,
+   "kind": "room",
+   "light": 1.55,
+   "sign": "Staff only",
+   "dressing": {
+    "purpose": "Staff only",
+    "groups": [
+     "lounge"
+    ],
+    "condition": "abandoned",
+    "mood": "uneasy",
+    "items": [
+     {
+      "id": "Table",
+      "model": "CoffeeTable",
+      "x": -6,
+      "z": -5
+     },
+     {
+      "id": "Log",
+      "model": "Journal",
+      "x": 0,
+      "z": 0,
+      "mount": "surface",
+      "on": "Table",
+      "clue": "Mara's locker. A photograph of the two of you, dated 1986."
+     }
+    ]
+   },
+   "finish": "tile"
+  },
+  {
+   "id": "Ward",
+   "x": 2,
+   "z": -2,
+   "kind": "room",
+   "light": 1.55,
+   "sign": "Room 09",
+   "dressing": {
+    "purpose": "Room 09",
+    "groups": [
+     "rest"
+    ],
+    "condition": "abandoned",
+    "mood": "uneasy",
+    "items": [
+     {
+      "id": "Stand",
+      "model": "Bedside",
+      "x": 5.8,
+      "z": -10
+     },
+     {
+      "id": "Lamp",
+      "model": "DeskLight",
+      "mount": "surface",
+      "on": "Stand",
+      "x": 0,
+      "z": 0
+     },
+     {
+      "id": "Vitals",
+      "model": "Telemetry",
+      "mount": "wall",
+      "x": 14.52,
+      "z": -7,
+      "turn": 1,
+      "height": 4
+     },
+     {
+      "id": "Oxygen",
+      "model": "OxygenRig",
+      "x": 13.7,
+      "z": -8
+     }
+    ]
+   },
+   "prop": "InpatientBed",
+   "finish": "tile"
+  },
+  {
+   "id": "Utilities",
+   "x": 3,
+   "z": -2,
+   "kind": "room",
+   "light": 1.55,
+   "sign": "Power",
+   "dressing": {
+    "purpose": "Power",
+    "groups": [
+     "power"
+    ],
+    "condition": "abandoned",
+    "mood": "uneasy"
+   },
+   "finish": "utility"
+  },
+  {
+   "id": "Arrival",
+   "x": -1,
+   "z": 0,
+   "kind": "yard",
+   "light": 1.55,
+   "sign": "Emergency entrance",
+   "dressing": {
+    "purpose": "Emergency entrance",
+    "groups": [
+     "approach"
+    ],
+    "condition": "abandoned",
+    "mood": "uneasy"
+   }
+  },
+  {
+   "id": "Ninth",
+   "sign": "09 · Memory ward",
+   "x": 5,
+   "z": -1,
+   "floor": 8,
+   "kind": "room",
+   "light": 1.6,
+   "dressing": {
+    "purpose": "09 · Memory ward",
+    "groups": [
+     "care"
+    ],
+    "items": [
+     {
+      "id": "Table",
+      "model": "CoffeeTable",
+      "x": -6,
+      "z": -5
+     },
+     {
+      "id": "Log",
+      "model": "Journal",
+      "x": 0,
+      "z": 0,
+      "mount": "surface",
+      "on": "Table",
+      "clue": "Mara kept the lift running so you could come home. Today you took her shift."
+     },
+     {
+      "id": "Stand",
+      "model": "Bedside",
+      "x": 5.8,
+      "z": -10
+     },
+     {
+      "id": "Lamp",
+      "model": "DeskLight",
+      "mount": "surface",
+      "on": "Stand",
+      "x": 0,
+      "z": 0
+     },
+     {
+      "id": "Vitals",
+      "model": "Telemetry",
+      "mount": "wall",
+      "x": 14.52,
+      "z": -7,
+      "turn": 1,
+      "height": 4
+     },
+     {
+      "id": "Oxygen",
+      "model": "OxygenRig",
+      "x": 13.7,
+      "z": -8
+     }
+    ]
+   },
+   "prop": "InpatientBed",
+   "finish": "tile"
+  },
+  {
+   "id": "Basement",
+   "sign": "Emergency power",
+   "x": 3,
+   "z": -2,
+   "floor": -1,
+   "kind": "room",
+   "light": 1.6,
+   "dressing": {
+    "purpose": "Emergency power",
+    "groups": [
+     "power"
+    ],
+    "items": [
+     {
+      "id": "Relay",
+      "model": "Switchboard",
+      "x": 4.7,
+      "z": -5
+     }
+    ]
+   },
+   "finish": "utility"
+  }
+ ],
+ "links": [
+  {
+   "from": "Lobby",
+   "to": "West"
+  },
+  {
+   "from": "West",
+   "to": "Records"
+  },
+  {
+   "from": "Records",
+   "to": "Recovery"
+  },
+  {
+   "from": "Recovery",
+   "to": "Theatre"
+  },
+  {
+   "from": "Theatre",
+   "to": "West"
+  },
+  {
+   "from": "ICU",
+   "to": "East"
+  },
+  {
+   "from": "East",
+   "to": "Lift"
+  },
+  {
+   "to": "ICU",
+   "lock": "Ward",
+   "from": "Recovery"
+  },
+  {
+   "from": "Records",
+   "to": "Pharmacy"
+  },
+  {
+   "from": "Pharmacy",
+   "to": "Staff"
+  },
+  {
+   "from": "Recovery",
+   "to": "Ward"
+  },
+  {
+   "from": "ICU",
+   "to": "Utilities"
+  },
+  {
+   "from": "Lobby",
+   "to": "Arrival"
+  },
+  {
+   "from": "Lift",
+   "to": "Ninth",
+   "lift": true
+  },
+  {
+   "from": "Utilities",
+   "to": "Basement",
+   "lift": true
+  }
+ ],
+ "patrol": [
+  "Theatre",
+  "Recovery",
+  "Records",
+  "West"
+ ],
+ "seed": 1
+}

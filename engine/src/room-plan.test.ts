@@ -75,7 +75,7 @@ test("missing plans are flagged before composition and checked again afterwards"
   assert.deepEqual(result.changes[0].before, ["Reception"]);
   assert.deepEqual(audit(parseSpec(result.draft)).findings, []);
 });
-test("work areas keep the card approach clear and props supported for every rotation", () => {
+test("composed rooms are full, keep the card approach clear and props supported for every rotation", () => {
   for (const sign of [
     "Apotheke",
     "Workshop",
@@ -95,18 +95,25 @@ test("work areas keep the card approach clear and props supported for every rota
       );
       validateWorld(world, []);
       const positions = changes[0].positions;
-      const desk = positions.find((p) => p.id === "Desk");
-      if (sign !== "Dispatch") {
-        assert.ok(desk);
-        assert.equal(positions.find((p) => p.id === "Work")!.box.y, desk.box.h);
-        assert.equal(
-          positions.find((p) => p.id === "Delivery")!.box.y,
-          positions.find((p) => p.id === "Table")!.box.h,
+      assert.ok(positions.length >= 25, sign + " " + positions.length);
+      const floor = positions.filter((p) => p.box.y === 0 && p.box.h > 0.3);
+      assert.ok(floor.length >= 10, sign);
+      for (const quarter of [
+        [1, 1],
+        [-1, 1],
+        [1, -1],
+        [-1, -1],
+      ])
+        assert.ok(
+          floor.filter(
+            (p) => p.box.x * quarter[0] > 1 && p.box.z * quarter[1] > 1,
+          ).length >= 1,
+          sign + " leaves a corner empty",
         );
-      }
       for (const { box: b } of positions) {
         assert.ok(
           b.y >= 6 ||
+            b.h <= 0.3 ||
             Math.abs(b.x + 5) * 2 >= 5 + b.w - 1e-5 ||
             Math.abs(b.z + 9) * 2 >= 3 + b.d - 1e-5,
         );

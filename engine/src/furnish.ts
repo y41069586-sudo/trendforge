@@ -1,4 +1,5 @@
 import { collection } from "./collection.ts";
+import { conceptOf } from "./interiors.ts";
 import type { World } from "./world.ts";
 
 // Functional clusters, not level templates. Each word names a model and a
@@ -58,7 +59,8 @@ export function furnish(r: Room, seed: number): Item[] {
           [13, 5],
         ];
   let slot = 0;
-  for (const name of plan.groups ?? []) {
+  // Composed rooms place whole working areas in arrange().
+  for (const name of conceptOf(r) ? [] : (plan.groups ?? [])) {
     const recipe = clusters[name as keyof typeof clusters];
     if (typeof recipe !== "string")
       throw Error("Unknown furnishing group " + name);

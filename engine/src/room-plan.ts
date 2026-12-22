@@ -1,82 +1,29 @@
 import { type clusters, furnish } from "./furnish.ts";
 import { arrange } from "./layout.ts";
-import { World, assetsFor } from "./world.ts";
+import { composedModels, conceptOf } from "./interiors.ts";
+import { World, assetsFor, openings } from "./world.ts";
 
 type Group = keyof typeof clusters;
 type Room = World["rooms"][number];
-type Item = NonNullable<Room["dressing"]>["items"][number];
-// A work area has a facing seat and several independent supported objects.
-// Reserve opposite corners for a visitor or supply area and keep both aisles free.
-const activities: Partial<Record<Group, [string, string, string, string]>> = {
-  storage: ["Ledger", "DeskLight", "Journal", "LibraryShelf"],
-  study: ["Computer", "Phone", "Radio", "ToolTower"],
-  industrial: ["Toolbox", "Mug", "Parcel", "ToolTower"],
-  power: ["Radio", "DeskLight", "Toolbox", "SupplyChest"],
-  supplies: ["TabletTray", "Medicine", "FirstAid", "DrugShelf"],
-  sterile: ["FirstAid", "Flask", "TabletTray", "SupplyChest"],
-  waiting: ["Computer", "Phone", "Journal", "CoatTree"],
-  care: ["Portrait", "DeskLight", "Bouquet", "SupplyChest"],
-  lounge: ["Radio", "Mug", "Journal", "LibraryShelf"],
-  rest: ["Journal", "DeskLight", "Bouquet", "CoatTree"],
-};
-function station(group: Group): Item[] {
-  const kit = activities[group];
-  if (!kit) return [];
-  const items: Item[] = [];
-  function place(
-    id: string,
-    model: string,
-    x: number,
-    z: number,
-    turn = 0,
-    on?: string,
-  ) {
-    items.push({
-      id,
-      model,
-      x,
-      z,
-      turn,
-      scale: 1,
-      group: "Station",
-      mount: on ? "surface" : "floor",
-      on,
-    });
-  }
-  place("Desk", "WritingDesk", 9, -9);
-  place("Work", kit[0], -0.75, -0.25, 0, "Desk");
-  place("Side", kit[1], 1.5, 0, 0, "Desk");
-  if (kit[0] === "Computer") place("Keys", "Keyboard", -0.75, 0.77, 0, "Desk");
-  place("Seat", "VisitorChair", 9, -6, 2);
-  place("Back", kit[3], 7, -13.5);
-  place("Corner", group === "industrial" ? "CableDrum" : "Ficus", 13, -12);
-  place("Table", "CoffeeTable", -9, 8, 2);
-  place("Delivery", kit[2], 0, 0, 2, "Table");
-  place(
-    "Bench",
-    ["power", "industrial", "supplies", "sterile"].includes(group)
-      ? "SupplyChest"
-      : "WaitingBench",
-    -9,
-    12,
-    2,
-  );
-  place("Lamp", "StandingLamp", -13, 10);
-  return items;
-}
 const functions: [RegExp, Group][] = [
   [
-    /operating room|operationssaal|intensivstation|surgery|icu|sterile/,
+    /operating (room|theatre)|operationssaal|intensive care|intensivstation|surgery|icu|sterile/,
     "sterile",
   ],
-  [/pharmacy|apotheke|laboratory|labor|lab|supplies/, "supplies"],
+  [/pharmacy|dispensary|apotheke|laboratory|labor|lab|supplies/, "supplies"],
   [/patientenzimmer|ward|patient|clinic|recovery|care/, "care"],
   [/admissions|reception|empfang|lobby|waiting|wartezimmer/, "waiting"],
   [/workshop|werkstatt|industrial|factory|fabrik/, "industrial"],
   [/power|generator|maschinenraum|technikraum|notstrom/, "power"],
   [/archive|archiv|warehouse|lager|cargo|storage/, "storage"],
-  [/office|büro|study|library|control room|funkraum|bibliothek/, "study"],
-  [/lounge|staff room|personalraum|break room/, "lounge"],
+  [
+    /office|büro|study|records|akten|library|control room|funkraum|bibliothek/,
+    "study",
+  ],
+  [
+    /lounge|staff (room|only)|personalraum|break room|kitchen|küche|cafeteria|kantine/,
+    "lounge",
+  ],
   [/rest|ruheraum/, "rest"],
   [/dispatch|airfield|flugfeld/, "dispatch"],
 ];
@@ -106,25 +53,38 @@ export function planRooms(input: World) {
   const seed = world.seed ?? 0;
   const changes = [];
   for (const room of world.rooms) {
-    if (room.kind !== "room" || room.dressing?.emptyReason) continue;
+    if (room.kind !== "room" || room.dressing?.emptyReason || conceptOf(room))
+      continue;
     const before = models(room, seed);
     if (before.length >= minimumModels) continue;
     const purpose = room.dressing?.purpose ?? room.sign ?? room.id;
     const group = functionOf(purpose);
     if (!group) continue;
-    const plan = room.dressing ?? {
-      purpose,
-      items:
-        world.rooms.length <= 10 && !room.prop && !room.hide
-          ? station(group)
-          : [],
-    };
+    const plan = room.dressing ?? { purpose, items: [] };
     const candidate = {
       ...room,
-      dressing: { ...plan, groups: [...(plan.groups ?? []), group] },
+      // Complete working areas instead of a few scattered objects.
+      dressing: {
+        ...plan,
+        scheme: "composed" as const,
+        groups: [group, ...(plan.groups ?? []).filter((g) => g !== group)],
+      },
     };
-    const after = models(candidate, seed);
-    const placement = arrange(candidate, assetsFor(after), seed);
+    const placement = arrange(
+      candidate,
+      assetsFor([
+        ...models(candidate, seed),
+        ...composedModels(candidate, seed),
+      ]),
+      seed,
+      openings(world, room),
+    );
+    const after = [
+      ...new Set([
+        ...placement.map((p) => p.model),
+        ...(room.prop ? [room.prop] : []),
+      ]),
+    ];
     changes.push({
       room: room.id,
       purpose,

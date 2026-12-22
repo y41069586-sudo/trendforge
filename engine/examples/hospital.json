@@ -54,7 +54,8 @@
             "waiting"
           ],
           "condition": "abandoned",
-          "mood": "uneasy"
+          "mood": "uneasy",
+          "scheme": "composed"
         },
         "finish": "tile"
       },
@@ -71,7 +72,8 @@
             "transit"
           ],
           "condition": "abandoned",
-          "mood": "uneasy"
+          "mood": "uneasy",
+          "scheme": "composed"
         },
         "finish": "tile"
       },
@@ -88,7 +90,8 @@
         "dressing": {
           "purpose": "Records",
           "groups": [
-            "study"
+            "study",
+            "storage"
           ],
           "condition": "abandoned",
           "mood": "uneasy",
@@ -108,7 +111,8 @@
               "on": "Table",
               "clue": "Chart 09. The patient signed tomorrow's form in your handwriting."
             }
-          ]
+          ],
+          "scheme": "composed"
         },
         "finish": "tile"
       },
@@ -123,78 +127,12 @@
         "hide": true,
         "dressing": {
           "purpose": "Recovery",
-          "groups": [],
+          "groups": [
+            "care"
+          ],
           "condition": "abandoned",
           "mood": "uneasy",
           "items": [
-            {
-              "id": "Nightstand",
-              "model": "Bedside",
-              "x": 5.9,
-              "z": -10
-            },
-            {
-              "id": "Flowers",
-              "model": "Bouquet",
-              "x": 0,
-              "z": 0,
-              "mount": "surface",
-              "on": "Nightstand"
-            },
-            {
-              "id": "Drip",
-              "model": "IVStand",
-              "x": 13.6,
-              "z": -10
-            },
-            {
-              "id": "Seat",
-              "model": "VisitorChair",
-              "x": 4.5,
-              "z": -6,
-              "turn": 3
-            },
-            {
-              "id": "Care",
-              "model": "MedCart",
-              "x": 12,
-              "z": 6,
-              "turn": 2
-            },
-            {
-              "id": "Pane",
-              "model": "TwinWindow",
-              "x": 9,
-              "z": -14.46,
-              "mount": "wall",
-              "height": 4
-            },
-            {
-              "id": "Cross",
-              "model": "EmergencyCross",
-              "x": 14.65,
-              "z": -6,
-              "turn": 1,
-              "mount": "wall"
-            },
-            {
-              "id": "Divider",
-              "model": "Curtain",
-              "x": 7,
-              "z": 11
-            },
-            {
-              "id": "Plant",
-              "model": "Ficus",
-              "x": -12,
-              "z": -11
-            },
-            {
-              "id": "Cabinet",
-              "model": "DrugShelf",
-              "x": -7,
-              "z": -13
-            },
             {
               "id": "Tray",
               "model": "CoffeeTable",
@@ -210,7 +148,8 @@
               "on": "Tray",
               "clue": "Mara, age 74. No pulse for eight beats. On the ninth, the lift opened."
             }
-          ]
+          ],
+          "scheme": "composed"
         },
         "finish": "tile"
       },
@@ -229,35 +168,7 @@
           ],
           "condition": "abandoned",
           "mood": "uneasy",
-          "items": [
-            {
-              "id": "Operation",
-              "model": "SurgicalTable",
-              "x": 10,
-              "z": -7
-            },
-            {
-              "id": "Screen",
-              "model": "Telemetry",
-              "x": 14.5,
-              "z": -7,
-              "mount": "wall",
-              "turn": 1,
-              "height": 5
-            },
-            {
-              "id": "Canisters",
-              "model": "OxygenRig",
-              "x": 13.55,
-              "z": -7
-            },
-            {
-              "id": "Table",
-              "model": "MedCart",
-              "x": 5,
-              "z": -8
-            }
-          ]
+          "scheme": "composed"
         },
         "finish": "tile"
       },
@@ -273,10 +184,12 @@
         "dressing": {
           "purpose": "Intensive Care",
           "groups": [
-            "rest"
+            "care",
+            "sterile"
           ],
           "condition": "abandoned",
-          "mood": "uneasy"
+          "mood": "uneasy",
+          "scheme": "composed"
         },
         "finish": "tile"
       },
@@ -293,7 +206,8 @@
             "transit"
           ],
           "condition": "abandoned",
-          "mood": "uneasy"
+          "mood": "uneasy",
+          "scheme": "composed"
         },
         "finish": "tile"
       },
@@ -308,10 +222,12 @@
         "dressing": {
           "purpose": "Evacuation Lift",
           "groups": [
-            "storage"
+            "storage",
+            "transit"
           ],
           "condition": "abandoned",
-          "mood": "uneasy"
+          "mood": "uneasy",
+          "scheme": "composed"
         },
         "finish": "tile"
       },
@@ -329,32 +245,7 @@
           ],
           "condition": "abandoned",
           "mood": "uneasy",
-          "items": [
-            {
-              "id": "Wall0",
-              "model": "DrugShelf",
-              "x": 5.4,
-              "z": -13.6
-            },
-            {
-              "id": "Wall1",
-              "model": "DrugShelf",
-              "x": 10.1,
-              "z": -13.6
-            },
-            {
-              "id": "Wall2",
-              "model": "DrugShelf",
-              "x": -5.4,
-              "z": -13.6
-            },
-            {
-              "id": "Wall3",
-              "model": "DrugShelf",
-              "x": -10.1,
-              "z": -13.6
-            }
-          ]
+          "scheme": "composed"
         },
         "finish": "tile"
       },
@@ -388,7 +279,8 @@
               "on": "Table",
               "clue": "Mara's locker. A photograph of the two of you, dated 1986."
             }
-          ]
+          ],
+          "scheme": "composed"
         },
         "finish": "tile"
       },
@@ -402,41 +294,12 @@
         "dressing": {
           "purpose": "Room 09",
           "groups": [
+            "care",
             "rest"
           ],
           "condition": "abandoned",
           "mood": "uneasy",
-          "items": [
-            {
-              "id": "Stand",
-              "model": "Bedside",
-              "x": 5.8,
-              "z": -10
-            },
-            {
-              "id": "Lamp",
-              "model": "DeskLight",
-              "mount": "surface",
-              "on": "Stand",
-              "x": 0,
-              "z": 0
-            },
-            {
-              "id": "Vitals",
-              "model": "Telemetry",
-              "mount": "wall",
-              "x": 14.52,
-              "z": -7,
-              "turn": 1,
-              "height": 4
-            },
-            {
-              "id": "Oxygen",
-              "model": "OxygenRig",
-              "x": 13.7,
-              "z": -8
-            }
-          ]
+          "scheme": "composed"
         },
         "prop": "InpatientBed",
         "finish": "tile"
@@ -454,7 +317,8 @@
             "power"
           ],
           "condition": "abandoned",
-          "mood": "uneasy"
+          "mood": "uneasy",
+          "scheme": "composed"
         },
         "finish": "utility"
       },
@@ -471,7 +335,8 @@
             "approach"
           ],
           "condition": "abandoned",
-          "mood": "uneasy"
+          "mood": "uneasy",
+          "scheme": "composed"
         }
       },
       {
@@ -485,7 +350,8 @@
         "dressing": {
           "purpose": "09 · Memory ward",
           "groups": [
-            "care"
+            "care",
+            "rest"
           ],
           "items": [
             {
@@ -502,37 +368,9 @@
               "mount": "surface",
               "on": "Table",
               "clue": "Mara kept the lift running so you could come home. Today you took her shift."
-            },
-            {
-              "id": "Stand",
-              "model": "Bedside",
-              "x": 5.8,
-              "z": -10
-            },
-            {
-              "id": "Lamp",
-              "model": "DeskLight",
-              "mount": "surface",
-              "on": "Stand",
-              "x": 0,
-              "z": 0
-            },
-            {
-              "id": "Vitals",
-              "model": "Telemetry",
-              "mount": "wall",
-              "x": 14.52,
-              "z": -7,
-              "turn": 1,
-              "height": 4
-            },
-            {
-              "id": "Oxygen",
-              "model": "OxygenRig",
-              "x": 13.7,
-              "z": -8
             }
-          ]
+          ],
+          "scheme": "composed"
         },
         "prop": "InpatientBed",
         "finish": "tile"
@@ -548,7 +386,8 @@
         "dressing": {
           "purpose": "Emergency power",
           "groups": [
-            "power"
+            "power",
+            "industrial"
           ],
           "items": [
             {
@@ -557,7 +396,8 @@
               "x": 4.7,
               "z": -5
             }
-          ]
+          ],
+          "scheme": "composed"
         },
         "finish": "utility"
       }
@@ -633,7 +473,8 @@
       "Records",
       "West"
     ],
-    "seed": 1
+    "seed": 1,
+    "facing": 1
   },
   "story": [
     {

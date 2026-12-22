@@ -1,7 +1,14 @@
 import type { GameSpec } from "./spec.ts";
 import type { Role } from "./agents.ts";
 import type { audit } from "./quality.ts";
-import { goalFacing, planCameras, planShots, sides, type View } from "./cameras.ts";
+import { conceptOf } from "./interiors.ts";
+import {
+  goalFacing,
+  planCameras,
+  planShots,
+  sides,
+  type View,
+} from "./cameras.ts";
 import {
   add,
   axisOf,
@@ -137,7 +144,9 @@ export function floating(scene: Scene) {
     parent[i] === i ? i : (parent[i] = root(parent[i]));
   const order = parts
     .map((_, i) => i)
-    .sort((i, j) => boxes[i].c[0] - boxes[i].h[0] - boxes[j].c[0] + boxes[j].h[0]);
+    .sort(
+      (i, j) => boxes[i].c[0] - boxes[i].h[0] - boxes[j].c[0] + boxes[j].h[0],
+    );
   let live: number[] = [];
   for (const i of order) {
     const a = boxes[i];
@@ -154,9 +163,7 @@ export function floating(scene: Scene) {
     }
     live.push(i);
   }
-  const held = new Set(
-    parts.flatMap((p, i) => (small(p) ? [] : [root(i)])),
-  );
+  const held = new Set(parts.flatMap((p, i) => (small(p) ? [] : [root(i)])));
   const groups = new Map<string, Part>();
   parts.forEach((p, i) => {
     if (!held.has(root(i))) groups.set(objectOf(p), p);
@@ -168,7 +175,9 @@ export function floating(scene: Scene) {
 export function flicker(scene: Scene) {
   const planes = new Map<string, number[]>();
   scene.parts.forEach((p, i) => {
-    if (p.cframe.slice(3).some((v) => Math.abs(v) > 1e-4 && Math.abs(v) < 0.9999))
+    if (
+      p.cframe.slice(3).some((v) => Math.abs(v) > 1e-4 && Math.abs(v) < 0.9999)
+    )
       return;
     const c = centerOf(p),
       h = reach(p);
@@ -185,7 +194,9 @@ export function flicker(scene: Scene) {
     if (rows.length < 2) continue;
     const [k, s] = key.split(",").map(Number);
     const [u, v] = [0, 1, 2].filter((n) => n !== k);
-    rows.sort((i, j) => centerOf(scene.parts[i])[u] - centerOf(scene.parts[j])[u]);
+    rows.sort(
+      (i, j) => centerOf(scene.parts[i])[u] - centerOf(scene.parts[j])[u],
+    );
     for (let n = 0; n < rows.length; n++)
       for (let m = n + 1; m < rows.length; m++) {
         const a = scene.parts[rows[n]],
@@ -225,7 +236,11 @@ export function similarity(
   b: Layout["rooms"][number],
 ) {
   const rows = (r: Layout["rooms"][number]) =>
-    r.positions.map(({ box }, i) => ({ model: r.models[i], x: box.x, z: box.z }));
+    r.positions.map(({ box }, i) => ({
+      model: r.models[i],
+      x: box.x,
+      z: box.z,
+    }));
   const first = rows(a),
     second = rows(b);
   const most = Math.max(first.length, second.length);
@@ -320,7 +335,9 @@ export function reviewWorld(spec: GameSpec, scene: Scene, layout: Layout) {
     const best = Math.max(...rows.map((r) => r.visible));
     const items = furniture(worst.blockers);
     // One clear approach is enough unless movable furniture causes the gap.
-    if (worst.visible >= 7 || (best >= 7 && !items.length)) continue;
+    // A chair may hide the lower third of a door. Its upper six points still show it.
+    const enough = t.role === "door" ? 6 : 7;
+    if (worst.visible >= enough || (best >= enough && !items.length)) continue;
     findings.push({
       rule: "hidden-target",
       room: t.room,
@@ -392,7 +409,12 @@ export function reviewWorld(spec: GameSpec, scene: Scene, layout: Layout) {
     );
     if (r.kind === "room")
       for (const s of seen)
-        if (s.detail < 0.03 || s.objects < 3)
+        // A composed room promises complete working areas, not a few objects.
+        if (
+          conceptOf(r)
+            ? s.detail < 0.08 || s.objects < 10
+            : s.detail < 0.03 || s.objects < 3
+        )
           findings.push({
             rule: "bare-view",
             room: r.id,

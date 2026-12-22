@@ -29,6 +29,17 @@ const example = (name: string) =>
       readFileSync(new URL("../examples/" + name, import.meta.url), "utf8"),
     ),
   );
+/** The hospital with single objects from groups, before rooms were composed. */
+const plainHospital = () => {
+  const spec = example("hospital.json");
+  const world = JSON.parse(
+    readFileSync(
+      new URL("./fixtures/plain-hospital-world.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  return parseSpec({ ...spec, world });
+};
 const route = (text: string) => {
   const spec = compileRoute(text);
   return parseSpec(composeDraft(spec)?.draft ?? spec);
@@ -174,7 +185,7 @@ const review = (
 ): WorldReview => ({ findings, targets, views: [], stats: [], shots: [] });
 
 test("candidates that lose or worsen anything are dropped", () => {
-  const spec = example("hospital.json");
+  const spec = plainHospital();
   const target = finding("spawn-misses-goal", "Lobby", "spawn");
   const seen = { room: "Records", part: "Card", from: "center", visible: 9 };
   const old = { spec, review: review([target, finding("bare-view", "Ward", "a")], [seen]) };
@@ -210,7 +221,7 @@ test("candidates that lose or worsen anything are dropped", () => {
 });
 
 test("the repair loop is bounded, keeps the last good version and respects intent", () => {
-  const spec = example("hospital.json");
+  const spec = plainHospital();
   const stuck = review([
     finding("repeated-room", "Ward", "ICU"),
     finding("repeated-room", "Basement", "Utilities"),
@@ -249,12 +260,29 @@ test("the repair loop is bounded, keeps the last good version and respects inten
 });
 
 test("measured repairs in a hospital, an unseen route and an open coast", () => {
+  const blocked = plainHospital();
+  blocked
+    .world!.rooms.find((r) => r.id === "Records")!
+    .dressing!.items.unshift({
+      id: "Spare",
+      model: "ToolTower",
+      x: -5.5,
+      z: -5,
+      turn: 0,
+      scale: 1,
+      mount: "floor",
+    });
   const cases: [string, GameSpec, string[]][] = [
-    ["hospital", example("hospital.json"), ["spawn-misses-goal", "repeated-room"]],
+    [
+      "blocked card",
+      blocked,
+      ["spawn-misses-goal", "repeated-room", "hidden-target"],
+    ],
+    ["hospital", plainHospital(), ["spawn-misses-goal", "repeated-room"]],
     [
       "route",
       route("Reception → Pharmacy → Ward → Lounge → Storage → Office → Generator"),
-      ["spawn-misses-goal", "hidden-target"],
+      ["spawn-misses-goal"],
     ],
     [
       "coast",
@@ -282,6 +310,43 @@ test("measured repairs in a hospital, an unseen route and an open coast", () => 
       assert.ok(now.visible >= Math.min(t.visible, 7), name + " " + t.room);
     }
   }
+});
+
+test("the composed hospital is full from every entrance and has no open finding", () => {
+  const spec = example("hospital.json");
+  const result = measureWorld(spec);
+  assert.deepEqual(result.findings, []);
+  for (const s of result.stats.filter((s) => s.kind === "arrival"))
+    assert.ok(s.objects >= 12 && s.detail >= 0.08, s.id + " " + s.objects);
+});
+
+test("an unseen route becomes complete rooms and repairs its open findings", () => {
+  const result = repairWorld(
+    route("Library → Kitchen → Workshop → Generator → Storage → Office"),
+    measureWorld,
+  );
+  assert.deepEqual(result.open, []);
+  for (const s of result.after.stats.filter((s) => s.kind === "arrival"))
+    assert.ok(s.objects >= 10, s.id + " " + s.objects);
+});
+
+test("a rearranged composed room may swap decor but not lose clues or become empty", () => {
+  const spec = example("hospital.json");
+  const target = finding("repeated-room", "Records", "ICU");
+  const old = { spec, review: review([target]) };
+  const check = (next: GameSpec) =>
+    regressions(target, old, { spec: next, review: review([]) }).join("; ");
+  const records = (next: GameSpec) =>
+    next.world!.rooms.find((r) => r.id === "Records")!.dressing!;
+  const swapped = structuredClone(spec);
+  records(swapped).variant = 1;
+  assert.equal(check(swapped), "");
+  const lost = structuredClone(spec);
+  records(lost).items.pop();
+  assert.match(check(lost), /Removed Log from Records/);
+  const bare = structuredClone(spec);
+  records(bare).scheme = undefined;
+  assert.match(check(bare), /Emptied Records/);
 });
 
 test("exports of the yard examples contain no loose or flickering geometry", () => {

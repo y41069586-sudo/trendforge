@@ -81,23 +81,39 @@ export function proposals(
             plan.keepClear = [...(plan.keepClear ?? []), "hide"];
           } else return false;
         }),
+        // One tall object can hide the card and the hiding place at once.
+        ...change("Card and hiding place come into view together", (next) => {
+          const target = room(next);
+          const plan = target?.dressing;
+          if (!target?.pickup || !target.hide || !plan || plan.emptyReason)
+            return false;
+          if (plan.clearPickupView && plan.keepClear?.includes("hide"))
+            return false;
+          plan.clearPickupView = true;
+          plan.keepClear = [
+            ...new Set([...(plan.keepClear ?? []), "hide" as const]),
+          ];
+        }),
         ...rearranged("Another arrangement leaves the object in view"),
       ];
     case "repeated-room":
       return rearranged("Another arrangement tells both rooms apart");
     case "bare-view":
-      return change("A second working area shows what the room is for", (next) => {
-        const target = room(next);
-        const plan = target?.dressing;
-        if (!target || !plan || plan.emptyReason) return false;
-        const group =
-          (plan.groups?.at(-1) as Group | undefined) ??
-          functionOf(plan.purpose);
-        const extra = group && companions[group];
-        if (!extra || plan.groups?.includes(extra)) return false;
-        if ((plan.groups?.length ?? 0) >= 5) return false;
-        plan.groups = [...(plan.groups ?? []), extra];
-      });
+      return change(
+        "A second working area shows what the room is for",
+        (next) => {
+          const target = room(next);
+          const plan = target?.dressing;
+          if (!target || !plan || plan.emptyReason) return false;
+          const group =
+            (plan.groups?.at(-1) as Group | undefined) ??
+            functionOf(plan.purpose);
+          const extra = group && companions[group];
+          if (!extra || plan.groups?.includes(extra)) return false;
+          if ((plan.groups?.length ?? 0) >= 5) return false;
+          plan.groups = [...(plan.groups ?? []), extra];
+        },
+      );
     default:
       return [];
   }
@@ -144,6 +160,17 @@ export function regressions(
   for (const f of second.findings)
     if (!first.findings.includes(f)) reasons.push(f);
   for (const [i, row] of first.rooms.entries()) {
+    if (row.composed) {
+      // Decor of a composed room may change with the arrangement. Authored
+      // objects stay, and the room must remain as full as before.
+      const now = second.rooms[i].positions;
+      for (const p of row.positions)
+        if (!p.decor && !now.some((o) => o.id === p.id))
+          reasons.push("Removed " + p.id + " from " + row.id);
+      if (now.length < row.positions.length * 0.85)
+        reasons.push("Emptied " + row.id);
+      continue;
+    }
     const left = [...second.rooms[i].models];
     for (const model of row.models) {
       const at = left.indexOf(model);
