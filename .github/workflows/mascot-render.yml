@@ -39,6 +39,7 @@ jobs:
           retention-days: 3
           compression-level: 0
   islands:
+    if: "!contains(github.event.head_commit.message, '[mascot only]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:

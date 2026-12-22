@@ -1,5 +1,5 @@
 /**
- * "Stop scripting Roblox games by hand" (9:16, 60 fps, 35 s). A wall of code turns into a pirate
+ * "Stop scripting Roblox games by hand" (9:16, 60 fps, 37 s). A wall of code turns into a pirate
  * island (Blender, mascot/stop_scene.py): what Risebrick is planned to do, clearly marked as not
  * out yet. Until then: Claude plus the MCP server that is built into Roblox Studio (Assistant >
  * Manage MCP Servers > Enable Studio as MCP server > Quick connect, see create.roblox.com docs).
@@ -12,7 +12,7 @@ import CLIPS from "./clips.json";
 import LAYOUT from "./layout.json";
 import RAW from "./words.json";
 
-export const STOP_DURATION = 2100;
+export const STOP_DURATION = 2240;
 const END = STOP_DURATION / 60;
 const { VO, at, stand, Mascot, Captions } = episode({
   raw: RAW, layout: LAYOUT, tips: {}, dir: "stop", frames: STOP_DURATION,
@@ -26,13 +26,16 @@ const RED_D = "#a81f15";
 const SOON = at("Soon") - 0.14;
 const TYPE = at("type") - 0.12;
 const SEND = at("away") + 0.36;
-const PROBLEM = at("problem") - 0.3;
+const PROBLEM = at("By", 2) - 0.05;
 const NOT = at("not") - 0.05;
+/** the first call for the waitlist, right after "it's not out yet" */
+const LIST = at("join") - 0.12;
+const URL2 = at("risebrickcom", 2);
 const UNTIL = at("until") - 0.12;
 const ASK = at("Then", 2) - 0.02;
 const NOPE = at("Nope");
 const RB2 = at("Risebrick") - 0.12;
-const JOIN = at("join") - 0.12;
+const JOIN = at("join", 2) - 0.12;
 const COMMENT = at("comment") - 0.12;
 const LOOP = END - 0.5;
 
@@ -61,7 +64,7 @@ function Scenes({ t }: { t: number }) {
   const o2 = go(UNTIL);
   const o3 = go(ASK);
   const o4 = go(RB2);
-  const grey = ez(t, PROBLEM + 0.1, NOT + 0.1);
+  const grey = ez(t, PROBLEM + 0.1, NOT + 0.1) * (1 - ez(t, LIST, LIST + 0.45));
   const zoom = ez(t, at("Wait") - 0.2, at("Wait") + 0.9, Easing.inOut(Easing.cubic)) * (1 - ez(t, at("tell") - 0.1, at("tell") + 0.6, Easing.inOut(Easing.cubic)));
   return (
     <>
@@ -160,11 +163,12 @@ function Risebrick({ t }: { t: number }) {
   const text = typedAt(IDEA, t);
   const ticks: [string, number][] = [["map", at("map") - 0.05], ["scripts", at("scripts") - 0.05], ["shop", at("shop") - 0.05]];
   const tOut = ez(t, PROBLEM - 0.02, PROBLEM + 0.28, EXPO);
+  const nOut = ez(t, LIST - 0.1, LIST + 0.2, EXPO);
   const no = sp(t, NOT, { damping: 20, stiffness: 300 });
   return (
     <AbsoluteFill style={{ transform: `translateY(${px(-700 * gone)})` }}>
       <RBrick t={t} start={SOON - 0.5} x={lerp(540, 172, up)} y={lerp(560, 196, up)} size={lerp(660, 190, up)} />
-      {url && <div style={{ position: "absolute", left: 0, top: lerp(880, 128, up), width: 1080, textAlign: "center", transform: `translateX(${px(78 * up)}) scale(${lerp(1, 0.72, up).toFixed(4)})`, transformOrigin: "50% 0" }}><Toy size={132} c="lime" pop={{ t, at: u, step: 0.045 }}>risebrick.com</Toy></div>}
+      {url && <div style={{ position: "absolute", left: 0, top: lerp(880, 128, up), width: 1080, textAlign: "center", transform: `translateX(${px(78 * up)}) scale(${(lerp(1, 0.72, up) * (1 + 0.13 * ez(t, URL2 - 0.08, URL2 + 0.18) * (1 - 0.35 * ez(t, URL2 + 0.3, URL2 + 0.7)))).toFixed(4)})`, transformOrigin: "50% 0" }}><Toy size={132} c="lime" pop={{ t, at: u, step: 0.045 }}>risebrick.com</Toy></div>}
       {t > TYPE && shut < 1 && (
         <div style={{ position: "absolute", left: 60, top: 296, width: 960, height: 268, borderRadius: 52, background: "#fff", boxShadow: `0 0 0 5px ${INK}, 0 20px 0 ${INK}, 0 60px 70px rgba(30,40,60,0.18)`, transform: `translateY(${px(-160 * shut)}) scale(${(field * (1 - 0.03 * press)).toFixed(4)}, ${(field * (1 - shut)).toFixed(4)})`, opacity: 1 - ez(shut, 0.7, 1) }}>
           <div style={{ position: "absolute", left: 46, top: 48, width: 790, ...wide(67, 100, 860, INK), lineHeight: 1.12, whiteSpace: "normal" }}>
@@ -182,9 +186,14 @@ function Risebrick({ t }: { t: number }) {
           })}
         </div>
       )}
-      {t > NOT && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 316, display: "flex", justifyContent: "center", transform: `rotate(-3deg) scale(${lerp(1.2, 1, no).toFixed(4)})` }}>
+      {t > NOT && nOut < 1 && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 316, display: "flex", justifyContent: "center", transform: `translateX(${px(-1150 * nOut)}) rotate(-3deg) scale(${lerp(1.2, 1, no).toFixed(4)})` }}>
           <Toy size={158} c="red" pop={{ t, at: NOT, step: 0.012 }}>Not out yet</Toy>
+        </div>
+      )}
+      {t > LIST && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 326, textAlign: "center" }}>
+          <Toy size={112} pop={{ t, at: LIST + 0.04, step: 0.018 }}>Join the waitlist</Toy>
         </div>
       )}
     </AbsoluteFill>
@@ -295,7 +304,7 @@ function End({ t }: { t: number }) {
       {t > JOIN && o2 < 1 && (
         <div style={{ position: "absolute", left: 0, right: 0, top: 150, transform: `translateY(${px(-560 * o2)})`, textAlign: "center" }}>
           <Toy size={104} pop={{ t, at: JOIN + 0.02 }}>Join the waitlist</Toy>
-          <br />{t > at("waitlist") - 0.14 && <Toy size={126} c="lime" pop={{ t, at: at("waitlist") - 0.12, step: 0.03 }}>risebrick.com</Toy>}
+          <br />{t > at("waitlist", 2) - 0.14 && <Toy size={126} c="lime" pop={{ t, at: at("waitlist", 2) - 0.12, step: 0.03 }}>risebrick.com</Toy>}
         </div>
       )}
       {t > COMMENT + 0.3 && (
@@ -316,15 +325,16 @@ function Sound() {
   const fx = [
     ...rep(9, 0.02, 0.09, "key", 0.4),
     ...[at("Stop"), NOT, NOPE + 0.34, at("shop") + 0.02, at("hand")].map((a) => ({ at: a - 0.02, file: "impact", volume: 0.42 })),
-    ...[SOON, TYPE, SEND + 0.1, UNTIL, ASK, RB2, JOIN, COMMENT + 0.3, LOOP, at("Save") - 0.1].map((a) => ({ at: a - 0.06, file: "whoosh", volume: 0.36 })),
+    ...[SOON, TYPE, SEND + 0.1, UNTIL, ASK, RB2, LIST, JOIN, COMMENT + 0.3, LOOP, at("Save") - 0.1].map((a) => ({ at: a - 0.06, file: "whoosh", volume: 0.36 })),
     { at: at("Roblox") - 0.1, file: "whoosh-long", volume: 0.5 },
     ...rep(12, at("Roblox") + 0.35, 0.06, "tick", 0.32),
     ...rep(10, at("risebrickcom"), 0.065, "key", 0.4),
     ...rep(20, at("pirate"), 0.1, "key", 0.4),
+    { at: URL2, file: "coin", volume: 0.45 },
     { at: SEND, file: "click", volume: 0.8 },
     ...[at("map"), at("scripts"), at("shop")].map((a) => ({ at: a - 0.03, file: "coin", volume: 0.4 })),
     ...STEPS.map((s) => ({ at: s.a, file: "tick", volume: 0.6 })),
-    { at: at("on") + 0.2, file: "click", volume: 0.9 },
+    { at: at("on", 2) + 0.2, file: "click", volume: 0.9 },
     { at: at("Claude", 2) + 0.12, file: "coin", volume: 0.5 },
     ...rep(12, at("door"), 0.1, "key", 0.38),
     ...rep(9, at("tell"), 0.08, "key", 0.38),
@@ -363,7 +373,7 @@ export function StopScripting({ sound = true }: { sound?: boolean }) {
         <Steps t={t} />
         <Ask t={t} />
         <Bubble t={t} />
-        {t > NOPE - 0.06 && t < at("So", 2) - 0.06 && <div style={{ position: "absolute", left: 0, right: 0, top: 1164, textAlign: "center" }}><Toy size={150} c="red" pop={{ t, at: NOPE - 0.06, step: 0.03 }}>Nope!</Toy></div>}
+        {t > NOPE - 0.06 && t < at("So") - 0.06 && <div style={{ position: "absolute", left: 0, right: 0, top: 1164, textAlign: "center" }}><Toy size={150} c="red" pop={{ t, at: NOPE - 0.06, step: 0.03 }}>Nope!</Toy></div>}
         <End t={t} />
         {t > LOOP && (
           <AbsoluteFill style={{ transform: `translateY(${px((1 - back) * 1500)})` }}>
@@ -372,7 +382,7 @@ export function StopScripting({ sound = true }: { sound?: boolean }) {
         )}
         <Mascot t={t} />
         <div style={{ position: "absolute", left: cap, top: 0, width: 1080 }}>
-          <Captions t={t} y={1190} size={84} hide={[[0, SOON + 0.08], [at("risebrickcom") - 0.1, TYPE], [NOT - 0.05, UNTIL], [JOIN - 0.05, COMMENT + 0.3], [at("Wait") - 0.1, at("So", 2) - 0.08], [COMMENT + 0.2, 99]]} />
+          <Captions t={t} y={1190} size={84} hide={[[0, SOON + 0.08], [at("risebrickcom") - 0.1, TYPE], [NOT - 0.05, UNTIL + 0.02], [JOIN - 0.05, COMMENT + 0.3], [at("Wait") - 0.1, at("So") - 0.08], [COMMENT + 0.2, 99]]} />
         </div>
       </AbsoluteFill>
       {sound && <Sound />}

@@ -319,7 +319,7 @@ if SITE == "stop_hook":
 
 elif SITE == "stop_isle":
     i0 = at("island") - 0.12
-    span[:] = [i0, at("so") + 0.4]
+    span[:] = [i0, at("until") + 0.6]
     CAM.update(d=25, el=22, tgt=(0, 0, 1.5), az=(-6, 6))
     pirates(dict(base=i0, dig=at("treasure") - 0.05, run=at("runs") - 0.02, palms=at("map") - 0.12, ship=at("map") + 0.02, crew=at("scripts") - 0.08, shop=at("shop") - 0.3))
 
@@ -330,7 +330,7 @@ elif SITE == "stop_end":
 
 elif SITE == "stop_link":
     c0, s0, a0, m0, k0 = at("if") - 0.08, at("roblox", 2) - 0.1, at("assistant") - 0.1, at("turn") - 0.12, at("connect") - 0.02
-    sw, pl = at("on") + 0.12, at("claude", 2) - 0.02
+    sw, pl = at("on", 2) + 0.12, at("claude", 2) - 0.02
     span[:] = [c0 - 0.3, at("then", 2)]
     CAM.update(d=24.5, el=7, tgt=(0, 0, 2.6), az=(-4, 4))
     X = 6.15
