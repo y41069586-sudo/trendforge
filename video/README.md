@@ -122,6 +122,6 @@ Claude ist das Gehirn, Risebrick der Builder: App laden, MCP verbinden, ein Satz
 
 1. Stimme: `public/voiceover/two-things.mp3` (ElevenLabs, nicht eingecheckt), Wortzeiten in `src/two/words.json`.
 2. Gesten: `python3 src/two/cues.py` schreibt `cues.json`, danach `mascot/gen_anim.py … --fps 60` und `mascot/anim.py` (Bilder nach `public/mascot/two/m_####.png`, Breite per `WIDTH=1152`). `--tips` exportiert Finger-, Handflächen- und Kopfpositionen nach `src/two/tips.json`. Posen: `mascot/poses.py`, Kontaktbogen: `mascot/posesheet.py`.
-3. Requisiten: `mascot/props.py -- logo|claude|moon <out> <start> <end> <pct> <samples>` und `mascot/hands.py` nach `public/props/…`; `props.py -- moon --track src/two/moon.json` exportiert die Blueprint-Linien. Zusätzlich `../public/hero-world.jpg` nach `public/props/` kopieren.
+3. Requisiten: `mascot/props.py -- logo|claude|moon <out> <start> <end> <pct> <samples>` und `mascot/hands.py` nach `public/props/…`; `props.py -- moon --track src/two/moon.json` exportiert die Blueprint-Linien. Zusätzlich `../public/hero-world.jpg` nach `public/props/` kopieren. Hook: acht Thumbnails echter Roblox-Spiele aus `lib/data/roblox-snapshot.json` als `public/props/games/0–7.jpg` (720×405, nicht eingecheckt, Rechte liegen bei den Creators).
 4. Musik: `node scripts/generate-short-beat.mjs src/two/beat.json`. Standbilder: `node scripts/two-stills.mjs <out> 0.33 24 104 …`.
 5. `npx remotion render TwoThings out/two-things.mp4`, danach Lautheit auf −14 LUFS.

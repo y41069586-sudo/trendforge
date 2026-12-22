@@ -115,9 +115,11 @@ export function tip(t: number, which: Tip) {
   return { x: s.left + p[0] * s.w, y: s.top + p[1] * s.h };
 }
 
-export function Mascot({ t }: { t: number }) {
+/** half: only every second mascot frame is needed (preview while the rest still renders) */
+export function Mascot({ t, half }: { t: number; half?: boolean }) {
   const s = stand(t);
-  const n = Math.min(MASCOT_FRAMES, Math.max(1, Math.round(t * 60) + 1));
+  const f = Math.min(MASCOT_FRAMES, Math.max(1, Math.round(t * 60) + 1));
+  const n = half && f % 2 === 0 ? f - 1 : f;
   const drop = 1 - ez(t, -0.25, 0.35);
   return <Img src={staticFile(`mascot/two/m_${pad(n)}.png`)} style={{ position: "absolute", left: s.left, top: s.top + drop * 260, width: s.w, height: s.h }} />;
 }
@@ -148,7 +150,7 @@ export function Captions({ t, y, size = 88, hide }: { t: number; y: number; size
   const c = CAPS.find((q) => t >= q.a - 0.05 && t < q.b - 0.05);
   if (!c) return null;
   return (
-    <div style={{ position: "absolute", left: 30, right: 30, top: y, display: "flex", justifyContent: "center", alignItems: "center", gap: size * 0.26, ...wide(size, 100, 880, INK), lineHeight: 1 }}>
+    <div style={{ position: "absolute", left: 30, right: 30, top: y, display: "flex", justifyContent: "center", alignItems: "center", gap: size * 0.36, ...wide(size, 100, 880, INK), lineHeight: 1 }}>
       {c.words.map((w, i) => {
         const a = w.s - 0.05;
         const p = sp(t, a, { damping: 13, stiffness: 260 });

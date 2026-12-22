@@ -122,63 +122,95 @@ function MysteryTile({ x, y, s, c, edge, r }: { x: number; y: number; s: number;
   );
 }
 
-function HookBack({ t }: { t: number }) {
-  const tTwo = at("need") + 0.02;
-  const tBuild = at("to") - 0.04;
-  const saveOut = at("You") - 0.12;
-  const fill = ez(t, at("Save") + 0.05, at("this") + 0.1, EXPO);
-  const big = sp(t, tTwo - 0.05, { damping: 12, stiffness: 150 });
-  const up = ez(t, tBuild, tBuild + 0.5, EXPO);
-  const gone = ez(t, saveOut, saveOut + 0.35, EXPO);
+/** popular Roblox games on a big wheel behind the mascot; on "two" they are sucked into the two tiles on his palms */
+const GAMES = 8;
+const T_PULL = at("two") - 0.12;
+function GameWheel({ t }: { t: number }) {
+  if (t > at("things") + 0.35) return null;
+  // speed ramp: bursts out spinning, settles, almost freezes before "two", then a vortex
+  const pull = Math.max(0, t - T_PULL);
+  const calm = Math.max(0, t - (T_PULL - 0.32));
+  const turn = 2.4 * (1 - Math.exp(-(t + 0.12) * 3.2)) + t * 0.8 - calm * 0.65 + pull * pull * 14;
+  const out = sp(t, -0.2, { damping: 11, stiffness: 120 }) * (1 + 0.07 * pulse(t, at("Save"), 0.1) + 0.07 * pulse(t, at("this"), 0.1) + 0.12 * pulse(t, at("only"), 0.16));
   return (
     <>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 190, transform: `translateX(${px(-1200 * gone)})` }}>
-        <Stretch t={t} at={-0.35} text="SAVE" size={300} from={70} to={110 + 6 * pulse(t, at("Save"), 0.1)} color={INK} />
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 530, transform: `translateX(${px(1200 * gone)}) rotate(-3deg)` }}>
-        <div style={{ position: "absolute", left: 100, right: 100, top: -18, height: 320, borderRadius: 56, background: LIME, boxShadow: `0 26px 0 ${LIME_D}`, transform: `scaleX(${ez(t, -0.35, 0.2).toFixed(4)})`, transformOrigin: "0 50%" }} />
-        <Stretch t={t} at={-0.25} text="THIS" size={310} from={62} to={114} color={INK} style={{ position: "relative" }} />
-      </div>
-      <div style={{ transform: `translateX(${px(500 * gone)})` }}>
-        <Bookmark size={150} fill={fill} style={{ left: 850, top: 1010, transform: `scale(${1 + 0.35 * pulse(t, at("this"), 0.1)}) rotate(${(8 * pulse(t, at("Save"), 0.09)).toFixed(2)}deg)` }} />
-      </div>
-      {t > tTwo - 0.1 && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: lerp(330, 640, up), textAlign: "center", ...wide(1000, lerp(125, 100, Math.min(1, big)), 900, LIME), transform: `scale(${(big * lerp(0.8, 0.6, up) * (1 + 0.12 * pulse(t, at("two"), 0.1))).toFixed(4)}) rotate(${((1 - big) * -25).toFixed(2)}deg)`, letterSpacing: 0, textShadow: `0 22px 0 ${LIME_D}` }}>2</div>
-      )}
+      {Array.from({ length: GAMES }, (_, i) => {
+        const g = (i / GAMES) * Math.PI * 2 + turn;
+        const a = T_PULL + 0.1 + ((i * 5) % GAMES) * 0.026;
+        const q = ez(t, a, a + 0.34, Easing.bezier(0.6, 0, 0.9, 0.45));
+        const to = tip(t, i % 2 ? "palmR" : "palmL");
+        const x = lerp(540 + Math.sin(g) * 420 * out, to.x, q);
+        const y = lerp(1490 - Math.cos(g) * 440 * out, to.y - 150, q);
+        const s = lerp((1.02 + 0.1 * Math.cos(g)) * Math.max(0.2, Math.min(1.15, out)), 0.04, q);
+        const w = 344;
+        const h = 194;
+        return (
+          <div key={i} style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, zIndex: i, transform: `perspective(1200px) scale(${s.toFixed(4)}) rotateY(${(Math.sin(g) * 24).toFixed(2)}deg) rotate(${(9 * Math.sin(g) + q * 160).toFixed(2)}deg)`, borderRadius: 24, overflow: "hidden", background: "#fff", boxShadow: "0 0 0 7px #fff, 0 12px 0 6px #ccd3dc, 0 34px 38px rgba(30,40,60,0.28)", opacity: q > 0.97 ? 0 : 1 }}>
+            <Img src={staticFile(`props/games/${i}.jpg`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          </div>
+        );
+      })}
     </>
   );
 }
 
+function HookBack({ t }: { t: number }) {
+  // the whole headline stands on frame 0 (cover); each word kicks when it is spoken
+  const roblox = pulse(t, at("Roblox"), 0.11);
+  const ai = pulse(t, at("AI"), 0.12);
+  const inn = lerp(0.95, 1, ez(t, -0.1, 0.5));
+  const two = sp(t, at("two") - 0.04, { damping: 12, stiffness: 260 });
+  const build = pulse(t, at("build"), 0.1);
+  const things = pulse(t, at("things"), 0.1);
+  const slam = pulse(t, at("two") + 0.05, 0.09); // the headline jumps when "only 2 things" lands
+  const kick = (d: number) => 60 * pulse(t, -0.12 + d, 0.1);
+  return (
+    <div style={{ position: "absolute", inset: 0, transform: `scale(${inn.toFixed(4)})`, transformOrigin: "540px 560px" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 172 - 34 * slam - kick(0), textAlign: "center", ...wide(122, 104 + 10 * build, 900, INK) }}>Build a</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 296 - 26 * slam - kick(0.05), textAlign: "center", ...wide(168, 91 + 6 * roblox, 900, INK), transform: `scale(${(1 + 0.03 * roblox).toFixed(4)})` }}>Roblox game</div>
+      <div style={{ position: "absolute", left: 135, right: 135, top: 486 - 18 * slam - kick(0.1), height: 204, transform: `rotate(-2deg) scale(${(1 + 0.1 * ai).toFixed(4)})` }}>
+        <div style={{ position: "absolute", inset: 0, borderRadius: 38, background: LIME, boxShadow: `0 20px 0 ${LIME_D}` }} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 12, textAlign: "center", ...wide(200, 106 + 8 * ai, 900, INK) }}>with AI</div>
+      </div>
+      <Pieces t={t} at={at("two") + 0.02} x={540} y={850} n={26} colors={[INK, LIME, CLAY]} power={0.9} />
+      {t > at("two") - 0.05 && (
+        <div style={{ position: "absolute", left: 150, right: 150, top: 768, height: 168, transform: `rotate(${(3 + (1 - two) * 12).toFixed(2)}deg) scale(${(lerp(2.2, 1, two) + 0.06 * things).toFixed(4)})`, opacity: Math.min(1, two * 2.5) }}>
+          <div style={{ position: "absolute", inset: 0, borderRadius: 34, background: INK, boxShadow: "0 18px 0 #000, 0 44px 44px rgba(30,40,60,0.25)" }} />
+          <div style={{ position: "absolute", left: 0, right: 0, top: 26, textAlign: "center", ...wide(116, 98 + 6 * things, 900, "#fff") }}>
+            only <span style={{ color: LIME }}>2 things</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function HookFront({ t }: { t: number }) {
-  const tBuild = at("to") - 0.04;
   const tThings = at("things");
-  const you = at("You") - 0.04;
+  const out = ez(t, at("You") - 0.1, at("You") + 0.15, EXPO);
+  const save = sp(t, at("Save") - 0.05, { damping: 13, stiffness: 240 });
   const kill = ez(t, at("AI") - 0.02, at("AI") + 0.25, EXPO);
   const L = tip(t, "palmL");
   const R = tip(t, "palmR");
-  const s1 = sp(t, tThings, { damping: 11, stiffness: 170 }) * (1 - kill);
-  const s2 = sp(t, tThings + 0.09, { damping: 11, stiffness: 170 }) * (1 - kill);
+  const s1 = sp(t, tThings - 0.04, { damping: 11, stiffness: 170 }) * (1 - kill);
+  const s2 = sp(t, tThings + 0.05, { damping: 11, stiffness: 170 }) * (1 - kill);
   const fly = (p: { x: number; y: number }, s: number, ph: number) => ({ x: p.x, y: p.y - 175 + 16 * Math.sin(t * 5 + ph) - (1 - s) * 60 });
   const a = fly(L, s1, 0);
   const b = fly(R, s2, 1.4);
-  const lines = [at("to"), at("Roblox"), at("with")];
   return (
     <>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 190 }}>
-        <Stretch t={t} at={you} text="You only need" size={104} from={80} to={108} color={INK} out={tBuild - 0.08} />
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 170 }}>
-        <Stretch t={t} at={lines[0]} text="to build a" size={104} from={80} to={106} color={INK} />
-        <div style={{ height: 14 }} />
-        <Stretch t={t} at={lines[1]} text="Roblox game" size={160} from={64} to={92} color={INK} />
-        <div style={{ height: 14 }} />
-        <div style={{ position: "relative", height: 190 }}>
-          <div style={{ position: "absolute", left: 150, right: 150, top: -4, height: 184, borderRadius: 34, background: LIME, boxShadow: `0 18px 0 ${LIME_D}`, transform: `rotate(-2deg) scaleX(${ez(t, lines[2] - 0.02, lines[2] + 0.35, EXPO).toFixed(4)})`, transformOrigin: "0 50%" }} />
-          <Stretch t={t} at={lines[2]} text="with AI" size={184} from={64} to={108 + 7 * pulse(t, at("AI"), 0.12)} color={INK} style={{ position: "relative", transform: "rotate(-2deg)" }} />
+      {t > at("Save") - 0.05 && out < 1 && (
+        <div style={{ position: "absolute", left: 540 - 285, top: 800, width: 570, height: 132, borderRadius: 32, background: "#fff", boxShadow: "0 0 0 3px #e2e6ec, 0 14px 0 #cdd4dd, 0 40px 44px rgba(30,40,60,0.18)", display: "flex", justifyContent: "center", alignItems: "center", gap: 24, transform: `translateY(${px(out * -60)}) scale(${save.toFixed(4)})`, opacity: 1 - out }}>
+          <div style={{ position: "relative", width: 62, height: 82, transform: `scale(${(1 + 0.35 * pulse(t, at("this"), 0.1)).toFixed(4)})` }}>
+            <Bookmark size={62} fill={ez(t, at("Save") + 0.05, at("this") + 0.1, EXPO)} style={{ left: 0, top: 0 }} />
+          </div>
+          <div style={wide(72, 100 + 10 * pulse(t, at("this"), 0.1), 880, INK)}>Save this</div>
         </div>
-      </div>
-      {s1 > 0.01 && t > tThings && <MysteryTile x={a.x} y={a.y} s={s1} c={CLAY} edge={CLAY_D} r={-8 + 5 * Math.sin(t * 3)} />}
-      {s2 > 0.01 && t > tThings && <MysteryTile x={b.x} y={b.y} s={s2} c={LIME} edge={LIME_D} r={8 + 5 * Math.sin(t * 3 + 1)} />}
+      )}
+      {s1 > 0.01 && t > tThings - 0.05 && <MysteryTile x={a.x} y={a.y} s={s1} c={CLAY} edge={CLAY_D} r={-8 + 5 * Math.sin(t * 3)} />}
+      {s2 > 0.01 && t > tThings - 0.05 && <MysteryTile x={b.x} y={b.y} s={s2} c={LIME} edge={LIME_D} r={8 + 5 * Math.sin(t * 3 + 1)} />}
+      <Shock t={t} at={tThings - 0.03} x={L.x} y={L.y - 150} color={CLAY} size={620} />
+      <Shock t={t} at={tThings + 0.04} x={R.x} y={R.y - 150} color={LIME} size={620} />
       <Pieces t={t} at={at("AI") + 0.02} x={L.x} y={L.y - 170} n={18} colors={[CLAY, CLAY_D]} power={0.8} />
       <Pieces t={t} at={at("AI") + 0.02} x={R.x} y={R.y - 170} n={18} colors={[LIME, INK]} power={0.8} />
     </>
@@ -424,7 +456,7 @@ function HandsScene({ t }: { t: number }) {
   return (
     <>
       <div style={{ position: "absolute", left: 0, right: 0, top: 330, transform: `translateY(${px(-1100 * swap)})` }}>
-        <Stretch t={t} at={at("Done") - 0.06} text="Done" size={360} from={62} to={118} color={INK} />
+        <Stretch t={t} at={at("Done") - 0.06} text="Done" size={300} from={62} to={114} color={INK} />
         <svg width={230} height={230} viewBox="0 0 100 100" style={{ position: "absolute", left: 425, top: 360, transform: `scale(${sp(t, at("Done"), { damping: 11, stiffness: 200 }).toFixed(3)})` }}>
           <rect x={4} y={10} width={92} height={88} rx={24} fill={LIME_D} />
           <rect x={4} y={3} width={92} height={88} rx={24} fill={LIME} />
@@ -432,7 +464,7 @@ function HandsScene({ t }: { t: number }) {
         </svg>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 285 }}>
-        <Stretch t={t} at={at("hands") - 0.05} text="HANDS" size={230} from={62} to={118 + 5 * Math.sin(t * 15)} color={INK} />
+        <Stretch t={t} at={at("hands") - 0.05} text="HANDS" size={205} from={62} to={116 + 5 * Math.sin(t * 15)} color={INK} />
       </div>
       {t > tNow - 0.1 && t < T6 + 0.05 && (
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${px(-bounce)}) rotate(${(4 * Math.sin((t - tHas) * 7.5) * Math.min(1, h)).toFixed(2)}deg)`, transformOrigin: "540px 790px" }}>
@@ -615,7 +647,7 @@ function BuildScene({ t }: { t: number }) {
         <Callout t={t} a={at("map")} k="map" text="Map" dx={-10} dy={120} side="l" />
         <Callout t={t} a={at("scripts")} k="scripts" text="Scripts" dx={190} dy={170} side="l" />
         <Callout t={t} a={at("shop")} k="shop" text="Shop" dx={130} dy={-110} side="l" />
-        <Label right={70} y={1068}>Illustration</Label>
+        <Label x={66} y={468}>Illustration</Label>
       </AbsoluteFill>
       <div style={{ position: "absolute", left: 236, top: 345, height: 90, width: 700 }}>
         <Stretch t={t} at={at("Claude", 4)} text="Claude plans" size={66} from={70} to={104} color="#fff" out={tRb - 0.15} align="left" style={{ position: "absolute", left: 0, top: 10 }} />
@@ -737,7 +769,7 @@ const IDEAS = ["a zombie bakery", "sky racing", "a haunted hotel"];
 function EndScene({ t }: { t: number }) {
   const a = at("comment");
   const bar = sp(t, T10 + 0.08, { damping: 15, stiffness: 140 });
-  const cyc = 1.0;
+  const cyc = 0.74;
   const t0 = a + 0.35;
   const i = Math.min(IDEAS.length - 1, Math.max(0, Math.floor((t - t0) / cyc)));
   const u = (t - t0) / cyc - i;
@@ -777,6 +809,10 @@ function Sound() {
   const keys = Array.from({ length: Math.floor((T7 - 0.3 - at("Make")) / 0.115) }, (_, i) => ({ at: at("Make") + i * 0.115, file: `key-${(i % 4) + 1}`, volume: 0.26 }));
   const cuts = [T1, T2, T3, T4, T5, T6, T7, T8, T9, T10];
   const fx = [
+    { at: 0, file: "impact", volume: 0.45 },
+    { at: 0, file: "whoosh-long", volume: 0.4 },
+    { at: at("only"), file: "whoosh", volume: 0.4 },
+    { at: Math.max(0, T_PULL - 0.35), file: "whoosh-long", volume: 0.5 },
     ...cuts.map((a) => ({ at: a - 0.06, file: "whoosh", volume: 0.4 })),
     ...[at("this"), at("two"), LAND, TPLUG, at("Done"), at("isnt"), at("out"), at("yet"), at("discount")].map((a) => ({ at: a - 0.02, file: "impact", volume: 0.42 })),
     ...[at("map"), at("scripts"), at("shop"), at("things"), at("things") + 0.1].map((a) => ({ at: a, file: "tick", volume: 0.5 })),
@@ -804,21 +840,23 @@ function Sound() {
 
 /** small camera punches on the beats of the sentence */
 function camera(t: number) {
-  let s = 1;
+  let s = 1 + 0.05 * ez(t, T_PULL - 0.25, T_PULL + 0.1, Easing.inOut(Easing.quad)) * (1 - ez(t, at("two") + 0.02, at("two") + 0.3)); // lean in before the slam
   for (const c of [at("two"), at("AI"), LAND, TPLUG, at("Done"), at("isnt"), at("out"), at("yet"), at("discount")]) s += 0.03 * pulse(t, c, 0.09);
   return { s };
 }
 
+/** the last moments already show the opening, so the short loops without a seam */
+const LOOP = 39.5;
 const STEPS = [T1, T2, T4, T6, T9];
 
-export function TwoThings({ sound = true }: { sound?: boolean }) {
+export function TwoThings({ sound = true, half = false }: { sound?: boolean; half?: boolean }) {
   const t = useCurrentFrame() / 60;
   const cam = camera(t);
   return (
     <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>
       <WavyGrid t={t} />
       <AbsoluteFill style={{ transform: `scale(${cam.s.toFixed(4)})` }}>
-        <Scene t={t} a={-1} b={T1 - 0.02}><HookBack t={t} /></Scene>
+        <Scene t={t} a={-1} b={T1 - 0.02}><HookBack t={t} /><GameWheel t={t} /></Scene>
         <Scene t={t} a={TC - 0.1} b={T2 - 0.02}><ClaudeScene t={t} /></Scene>
         <Scene t={t} a={T2} b={T3}><BrickScene t={t} /></Scene>
         <Scene t={t} a={T3} b={T4}><PlugScene t={t} /></Scene>
@@ -829,10 +867,11 @@ export function TwoThings({ sound = true }: { sound?: boolean }) {
         <Scene t={t} a={T8} b={T9}><CatchBack t={t} /></Scene>
         {t > T8 && t < T9 + 0.6 && <Tape t={t} a={at("isnt") + 0.02} y={1110 - 1500 * ez(t, T9 - 0.05, T9 + 0.35, EXPO)} r={-6} dir={1} text="COMING SOON" />}
         <Scene t={t} a={T9} b={T10}><WaitlistScene t={t} /></Scene>
-        <Scene t={t} a={T10} b={99} last><EndScene t={t} /></Scene>
+        <Scene t={t} a={T10} b={LOOP}><EndScene t={t} /></Scene>
+        <Scene t={t} a={LOOP} b={99} last><HookBack t={t - 40} /><GameWheel t={t - 40} /></Scene>
         <Tiles t={t} />
 
-        <Mascot t={t} />
+        <Mascot t={t} half={half} />
 
         <Scene t={t} a={-1} b={T1 - 0.02}><HookFront t={t} /></Scene>
         <Keyboard t={t} />
