@@ -267,7 +267,6 @@ function ClaudeScene({ t }: { t: number }) {
         </div>
       </div>
       {t > tDl - 0.15 && t < tDl + 0.75 && <Pointer x={lerp(1000, 690, ez(t, tDl - 0.12, tDl + 0.2, EXPO))} y={lerp(1280, 1060, ez(t, tDl - 0.12, tDl + 0.2, EXPO))} press={pulse(t, tDl + 0.2, 0.06)} opacity={1 - ez(t, tDl + 0.5, tDl + 0.7)} />}
-      <Shock t={t} at={tLog} x={x} y={y} color={LIME} size={1100} />
       <Pieces t={t} at={tLog} x={540} y={1050} n={22} power={0.8} />
     </>
   );
@@ -284,7 +283,6 @@ function BrickScene({ t }: { t: number }) {
         <Stretch t={t} at={at("Thats", 2) - 0.02} text="The builder" size={156} from={62} to={104} color={INK} out={T3 - 0.02} />
       </div>
       <div style={{ position: "absolute", left: 540 - 300, top: 1085, width: 600, height: 60, borderRadius: 300, background: "radial-gradient(ellipse, rgba(30,45,20,0.28), rgba(30,45,20,0) 70%)", opacity: ez(t, LAND - 0.7, LAND) }} />
-      <Shock t={t} at={LAND} x={x} y={y} color={LIME} size={1200} />
       <Pieces t={t} at={LAND} x={x} y={y - 100} n={28} colors={[LIME, INK, "#7fd62c", "#cfd6de"]} power={0.9} />
       <Pieces t={t} at={at("builder")} x={x} y={y} n={16} colors={[LIME, "#7fd62c"]} power={0.7} />
     </>
@@ -324,8 +322,6 @@ function PlugScene({ t }: { t: number }) {
           <rect x={16} y={-58} width={72} height={11} rx={5.5} fill="rgba(255,255,255,0.7)" />
         </g>
       </svg>
-      <Shock t={t} at={TPLUG} x={470} y={cy} color={LIME} size={1100} w={34} />
-      <Shock t={t} at={TPLUG + 0.09} x={470} y={cy} color={CLAY} size={1000} />
       <Pieces t={t} at={TPLUG} x={470} y={cy} n={34} />
       <Label right={48} y={1095}>Illustration</Label>
     </>
@@ -519,7 +515,6 @@ function PromptScene({ t }: { t: number }) {
           </div>
         </div>
       </AbsoluteFill>
-      <Shock t={t} at={send + 0.3} x={540} y={745} color={LIME} size={1500} w={40} />
     </>
   );
 }
@@ -756,7 +751,6 @@ function WaitlistScene({ t }: { t: number }) {
           </div>
         </AbsoluteFill>
       )}
-      <Shock t={t} at={tDisc} x={540} y={740} color={LIME} size={1300} />
     </>
   );
 }
@@ -849,7 +843,7 @@ function camera(t: number) {
 const LOOP = 39.5;
 const STEPS = [T1, T2, T4, T6, T9];
 
-export function TwoThings({ sound = true, half = false }: { sound?: boolean; half?: boolean }) {
+export function TwoThings({ sound = true }: { sound?: boolean }) {
   const t = useCurrentFrame() / 60;
   const cam = camera(t);
   return (
@@ -871,7 +865,7 @@ export function TwoThings({ sound = true, half = false }: { sound?: boolean; hal
         <Scene t={t} a={LOOP} b={99} last><HookBack t={t - 40} /><GameWheel t={t - 40} /></Scene>
         <Tiles t={t} />
 
-        <Mascot t={t} half={half} />
+        <Mascot t={t} />
 
         <Scene t={t} a={-1} b={T1 - 0.02}><HookFront t={t} /></Scene>
         <Keyboard t={t} />

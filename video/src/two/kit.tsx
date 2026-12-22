@@ -115,13 +115,11 @@ export function tip(t: number, which: Tip) {
   return { x: s.left + p[0] * s.w, y: s.top + p[1] * s.h };
 }
 
-/** half: only every second mascot frame is needed (preview while the rest still renders) */
-export function Mascot({ t, half }: { t: number; half?: boolean }) {
+export function Mascot({ t }: { t: number }) {
   const s = stand(t);
-  const f = Math.min(MASCOT_FRAMES, Math.max(1, Math.round(t * 60) + 1));
-  const n = half && f % 2 === 0 ? f - 1 : f;
+  const n = Math.min(MASCOT_FRAMES, Math.max(1, Math.round(t * 60) + 1));
   const drop = 1 - ez(t, -0.25, 0.35);
-  return <Img src={staticFile(`mascot/two/m_${pad(n)}.png`)} style={{ position: "absolute", left: s.left, top: s.top + drop * 260, width: s.w, height: s.h }} />;
+  return <Img src={staticFile(`mascot/two/m_${pad(n)}.webp`)} style={{ position: "absolute", left: s.left, top: s.top + drop * 260, width: s.w, height: s.h }} />;
 }
 
 /* ------------------------------------------------------------ captions */
