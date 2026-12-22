@@ -1,6 +1,7 @@
 import { getLanguage } from "@/lib/server-language";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/dashboard/AuthForm";
+import { connected } from "@/lib/backend/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLanguage();
@@ -9,5 +10,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function SignupPage() {
-  return <AuthForm mode="signup" />;
+  return <AuthForm mode="signup" live={connected} />;
 }

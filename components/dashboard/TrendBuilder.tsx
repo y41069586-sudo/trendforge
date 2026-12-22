@@ -5,7 +5,8 @@ import { useLanguage } from "@/lib/use-language";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
-import { BuildPanel, type BuildRun } from "@/components/dashboard/BuildPanel";
+import { useBuildRun } from "@/components/dashboard/useBuildRun";
+import { BuildPanel } from "@/components/dashboard/BuildPanel";
 import { BuildSteps } from "@/components/dashboard/BuildSteps";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { TypingField } from "@/components/dashboard/TypingField";
@@ -69,7 +70,7 @@ const WORLD_NAMESByLanguage = localized((de): Array<[RegExp, string]> => ([
   [/dschungel|jungle/i, (de ? "Dschungel" : "Jungle")],
 ]));
 
-export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; sources: Record<string, MechanicSource> }) {
+export function TrendBuilder({ mechanics, sources, live = false }: { mechanics: Mechanic[]; sources: Record<string, MechanicSource>; live?: boolean }) {
   const locale = useLanguage();
   const de = locale === "de";
   const STEPS = STEPSByLanguage[locale];
@@ -85,7 +86,7 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
   const [twist, setTwist] = useState("");
   const [proposal, setProposal] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [run, setRun] = useState<BuildRun | null>(null);
+  const { run, start: begin, reset, busy, error: refused } = useBuildRun(live);
   const panel = useRef<HTMLDivElement>(null);
 
   if (!mechanic) return <p className="text-muted">{de ? "Gerade ist kein analysierter Trend verfügbar." : "No analyzed trends are available right now."}</p>;
@@ -99,14 +100,15 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
     setError(null);
   }
 
-  function start(e: React.FormEvent) {
+  async function start(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     if (twistText.length < 4) return setError((de ? "Schreib kurz deinen Dreh oder hol dir einen Vorschlag." : "Describe your twist or try a suggestion."));
     setError(null);
     // Working title: a known world, else the twist's setting, else the game type.
     const world = WORLD_NAMES.find(([re]) => re.test(twistText))?.[1];
     const place = twistText.match(/(?:im|in einem|in einer|auf dem|auf der)\s+([A-ZÄÖÜ][\wÄÖÜäöüß-]+)/)?.[1];
-    setRun({ id: Date.now(), title: world ? `${kind}: ${world}` : place ? `${kind}: ${place}` : kind });
+    if (!(await begin({ title: world ? `${kind}: ${world}` : place ? `${kind}: ${place}` : kind, text: twistText, mechanic: mechanic!.id }))) return;
     // Stacked layout: bring the build into view.
     if (!window.matchMedia("(min-width: 1280px)").matches)
       requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -175,14 +177,14 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
                     <IconSparkle className="size-4 text-accent" />
                     {proposal === 0 ? (de ? "Vorschlag" : "Suggestion") : (de ? "Noch einer" : "Another one")}
                   </button>
-                  <Button type="submit" className="min-w-[112px]">
+                  <Button type="submit" disabled={busy} className="min-w-[112px]">
                     {run ? (de ? "Neu bauen" : "Rebuild") : (de ? "Bauen" : "Build")}
                   </Button>
                 </>
               }
             />
-            <p role={error ? "alert" : undefined} className={cn("mt-2.5 text-[13.5px]", error ? "font-semibold text-danger" : "text-subtle")}>
-              {error ?? (de ? "Veröffentlicht wird erst, wenn du es freigibst." : "Nothing goes live until you approve it.")}
+            <p role={error || refused ? "alert" : undefined} className={cn("mt-2.5 text-[13.5px]", error || refused ? "font-semibold text-danger" : "text-subtle")}>
+              {error ?? refused ?? (de ? "Veröffentlicht wird erst, wenn du es freigibst." : "Nothing goes live until you approve it.")}
             </p>
           </section>
 
@@ -209,7 +211,7 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
                 <Row done={twistText.length >= 4} delay={0}>
                   {twistText.length >= 4 ? <span className="line-clamp-2 text-fg">{twistText}</span> : <span className="text-subtle">{de ? "Dein Dreh" : "Your twist"}</span>}
                 </Row>
-                {ALWAYS_NEW.map(([label], i) => (
+                {ALWAYS_NEW.slice(0, live ? -1 : undefined).map(([label], i) => (
                   <Row key={label} delay={0.12 + i * 0.08}>
                     {label}
                   </Row>
@@ -233,7 +235,7 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
               [(de ? "Mechanik" : "Mechanic"), mechanic.mechanic_tag],
               [(de ? "Dein Dreh" : "Your twist"), twistText || null],
             ]}
-            onReset={() => setRun(null)}
+            onReset={reset}
           />
         </div>
       </div>

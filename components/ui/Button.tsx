@@ -54,7 +54,8 @@ export function ButtonLink({
   const cls = cn(base, "isolate", variants[variant], sizes[size], className);
   // In-page anchors stay plain links: Next's <Link> jumps to the hash
   // instantly, which skips Lenis and CSS smooth scrolling.
-  if (href.startsWith("#"))
+  // Files behind /api must not be prefetched.
+  if (href.startsWith("#") || href.startsWith("/api/"))
     return (
       <a href={href} className={cls} {...props}>
         {children}

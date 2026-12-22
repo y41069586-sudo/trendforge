@@ -2,13 +2,15 @@ import { getLanguage } from "@/lib/server-language";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { IdeaLoop, TrendCarousel, type CarouselTrend } from "@/components/dashboard/ModeCardLoops";
+import { EmptyGames } from "@/components/dashboard/EmptyGames";
 import { gameArt, VERDICT as VERDICTByLanguage } from "@/components/dashboard/verdict";
 import { IconArrow, IconClock, IconFlame, IconPencil } from "@/components/ui/icons";
 import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { Sparkline } from "@/components/ui/Sparkline";
-import { latest, trendRisers as trendRisersByLanguage } from "@/lib/data/trends";
-import { mockProfile, userGames as userGamesByLanguage } from "@/lib/mock/games";
+import { getAccount, getGames, getTrends } from "@/lib/backend/account";
+import { latest } from "@/lib/data/trends";
 import { displayName } from "@/lib/roblox/format";
 import { formatNumber as formatNumberByLanguage } from "@/lib/utils";
 
@@ -18,18 +20,25 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (de ? "Start" : "Home") };
 }
 
-export default async function DashboardHome() {
+export default function DashboardHome() {
+  return (
+    <Suspense>
+      <Home />
+    </Suspense>
+  );
+}
+
+async function Home() {
   const locale = await getLanguage();
   const de = locale === "de";
-  const userGames = userGamesByLanguage[locale];
+  const [account, userGames, { risers: trendRisers }] = await Promise.all([getAccount(locale), getGames(locale), getTrends("up-and-coming", locale)]);
   const VERDICT = VERDICTByLanguage[locale];
-  const trendRisers = trendRisersByLanguage[locale];
   const formatNumber = formatNumberByLanguage[locale];
   const carousel: CarouselTrend[] = trendRisers
     .filter((r) => r.mechanic)
     .slice(0, 8)
     .map((r) => ({ id: String(r.game.universe_id), icon: r.game.icon_url, name: displayName(r.game.name), tag: r.mechanic!.mechanic_tag, playing: latest(r).playing }));
-  const first = (mockProfile.display_name ?? "").split(" ")[0];
+  const first = (account.display_name ?? "").split(" ")[0];
 
   return (
     <>
@@ -71,17 +80,20 @@ export default async function DashboardHome() {
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-display text-[1.45rem] font-black text-fg">{de ? "Deine Spiele" : "Your games"}</h2>
-            <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-muted">
-              <IconClock className="size-3.5" />
-              {de ? "Nächste Ansage am Montag um 9 Uhr" : "Next recommendation on Monday at 9 AM"}
-            </p>
+            {userGames.length > 0 && (
+              <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-muted">
+                <IconClock className="size-3.5" />
+                {de ? "Nächste Ansage am Montag um 9 Uhr" : "Next recommendation on Monday at 9 AM"}
+              </p>
+            )}
           </div>
           <Link href={de ? "/de/dashboard/games" : "/en/dashboard/games"} className="text-display flex items-center gap-1.5 text-[14px] font-bold text-fg-2 transition-colors hover:text-accent">
             {de ? "Alle ansehen" : "View all"}
             <IconArrow className="size-3.5" />
           </Link>
         </div>
-        <RevealGroup className="card-game divide-y divide-white/[0.06] overflow-hidden rounded-[18px]">
+        {userGames.length === 0 && <EmptyGames de={de} />}
+        {userGames.length > 0 && <RevealGroup className="card-game divide-y divide-white/[0.06] overflow-hidden rounded-[18px]">
           {userGames.map((g) => {
             const v = g.recommendation ? VERDICT[g.recommendation.action] : null;
             const values = g.snapshots.map((s) => s.playing);
@@ -98,7 +110,7 @@ export default async function DashboardHome() {
                   </span>
                   <span className="hidden items-center justify-end gap-3 sm:flex">
                     <Sparkline id={`home-${g.game.id}`} values={values} width={80} height={28} tone={v?.tone ?? "muted"} surface="#15181d" />
-                    <span className="w-12 text-right text-[14px] font-semibold text-fg tabular-nums">{formatNumber(values[values.length - 1])}</span>
+                    <span className="w-12 text-right text-[14px] font-semibold text-fg tabular-nums">{values.length ? formatNumber(values[values.length - 1]) : "–"}</span>
                   </span>
                   {v && (
                     <span className="flex justify-end">
@@ -109,8 +121,13 @@ export default async function DashboardHome() {
               </RevealItem>
             );
           })}
-        </RevealGroup>
-        <p className="mt-3 text-[13px] text-subtle">{de ? "Beispiel mit drei erfundenen Spielen. Bilder sind Illustrationen." : "Demo with three fictional games. Images are illustrations."}</p>
+        </RevealGroup>}
+        {userGames.length > 0 && (
+          <p className="mt-3 text-[13px] text-subtle">
+            {account.demo && (de ? "Beispiel mit drei erfundenen Spielen. " : "Demo with three fictional games. ")}
+            {de ? "Bilder sind Illustrationen." : "Images are illustrations."}
+          </p>
+        )}
       </section>
     </>
   );

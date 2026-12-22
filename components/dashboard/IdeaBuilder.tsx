@@ -4,7 +4,8 @@ import { localized } from "@/lib/language";
 import { useLanguage } from "@/lib/use-language";
 import { useRef, useState } from "react";
 import { BlockPile, type P3 } from "@/components/blocks/iso";
-import { BuildPanel, type BuildRun } from "@/components/dashboard/BuildPanel";
+import { useBuildRun } from "@/components/dashboard/useBuildRun";
+import { BuildPanel } from "@/components/dashboard/BuildPanel";
 import { gameArt } from "@/components/dashboard/verdict";
 import { TypingField } from "@/components/dashboard/TypingField";
 import { Button } from "@/components/ui/Button";
@@ -32,7 +33,7 @@ const GENRESByLanguage = localized((de): Array<{ name: string; color: string; cu
   { name: "Simulator", color: "#3df2c9", cubes: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1]] },
 ]));
 
-export function IdeaBuilder() {
+export function IdeaBuilder({ live = false }: { live?: boolean }) {
   const locale = useLanguage();
   const de = locale === "de";
   const STEPS = STEPSByLanguage[locale];
@@ -40,14 +41,14 @@ export function IdeaBuilder() {
   const GENRES = GENRESByLanguage[locale];
   const [idea, setIdea] = useState("");
   const [genre, setGenre] = useState((de ? "Automatisch" : "Automatic"));
-  const [run, setRun] = useState<BuildRun | null>(null);
+  const { run, start: begin, reset, busy, error: refused } = useBuildRun(live);
   const panel = useRef<HTMLDivElement>(null);
   const ok = idea.trim().length >= 8;
   const art = gameArt(idea);
 
-  function start(e: React.FormEvent) {
+  async function start(e: React.FormEvent) {
     e.preventDefault();
-    if (!ok) return;
+    if (!ok || busy) return;
     // Working title: the first clause of the sentence, cut at a word.
     const clause = idea.trim().split(/,| mit | und | der | die | das /)[0];
     let title = "";
@@ -55,7 +56,9 @@ export function IdeaBuilder() {
       if ((title + " " + w).trim().length > 30) break;
       title = (title + " " + w).trim();
     }
-    setRun({ id: Date.now(), title: title || (de ? "Dein Spiel" : "Your game") });
+    title = title.replace(/(?: (?:and|or|with|the|a|an|to|in|on|of|und|oder|mit|im|in|auf|zu|ein|eine))+$/i, "");
+    const own = genre === (de ? "Automatisch" : "Automatic") ? idea.trim() : `${idea.trim()}\nGenre: ${genre}`;
+    if (!(await begin({ title: title || (de ? "Dein Spiel" : "Your game"), text: own }))) return;
     // Stacked layout: bring the build into view.
     if (!window.matchMedia("(min-width: 1280px)").matches)
       requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -78,12 +81,12 @@ export function IdeaBuilder() {
             focusHint={de ? "Was macht man, wo spielt es, was ist der Twist?" : "What do players do? Where? What’s the twist?"}
             rows={3}
             bar={
-              <Button type="submit" disabled={!ok} className="min-w-[136px]">
+              <Button type="submit" disabled={!ok || busy} className="min-w-[136px]">
                 {run ? (de ? "Neu bauen" : "Rebuild") : (de ? "Spiel bauen" : "Build game")}
               </Button>
             }
           />
-          <p className="mt-2.5 text-[13.5px] text-subtle">{ok ? (de ? "Veröffentlicht wird erst, wenn du es freigibst." : "Nothing goes live until you approve it.") : (de ? "Ein Satz mit ein paar Wörtern reicht." : "One short sentence is enough.")}</p>
+          <p role={refused ? "alert" : undefined} className={cn("mt-2.5 text-[13.5px]", refused ? "font-semibold text-danger" : "text-subtle")}>{refused ?? (ok ? (de ? "Veröffentlicht wird erst, wenn du es freigibst." : "Nothing goes live until you approve it.") : (de ? "Ein Satz mit ein paar Wörtern reicht." : "One short sentence is enough."))}</p>
         </section>
 
         <section>
@@ -131,7 +134,7 @@ export function IdeaBuilder() {
             ["Genre", genre === (de ? "Automatisch" : "Automatic") ? (de ? "erkennt Risebrick" : "detected by Risebrick") : genre],
             [(de ? "Idee" : "Idea"), ok ? idea.trim() : null],
           ]}
-          onReset={() => setRun(null)}
+          onReset={reset}
         />
       </div>
     </div>

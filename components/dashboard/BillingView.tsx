@@ -10,6 +10,7 @@ import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { YEARLY_DISCOUNT_PERCENT, yearlyPerMonth, yearlyPrice } from "@/lib/mock/plans";
 import type { PlanDefinition, Subscription } from "@/lib/types";
 import { cn, formatDate as formatDateByLanguage, formatEuro as formatEuroByLanguage } from "@/lib/utils";
+import { openPortal } from "@/app/[lang]/dashboard/billing/actions";
 import { CheckoutDialog } from "./CheckoutDialog";
 
 /** One brick per game slot, filled ones in lime. */
@@ -37,27 +38,30 @@ export function BillingView({
   plans,
   activeGames,
   generations,
+  live = false,
 }: {
-  subscription: Subscription;
+  subscription: Pick<Subscription, "plan" | "status" | "current_period_end"> & { cancels?: boolean } | null;
   plans: PlanDefinition[];
   activeGames: number;
   generations: number;
+  /** Real payments instead of the demo. */
+  live?: boolean;
 }) {
   const locale = useLanguage();
   const de = locale === "de";
   const formatEuro = formatEuroByLanguage[locale];
   const formatDate = formatDateByLanguage[locale];
-  const current = plans.find((p) => p.id === subscription.plan)!;
+  const current = plans.find((p) => p.id === subscription?.plan);
   const [target, setTarget] = useState<PlanDefinition | null>(null);
   const [billing, setBilling] = useState<Billing>("year");
   const close = () => setTarget(null);
   const yearly = billing === "year";
-  const pile = PILES[current.id];
+  const pile = current && PILES[current.id];
 
   return (
     <div className="flex flex-col gap-14">
       {/* Your plan */}
-      <section className="card-game grid overflow-hidden rounded-[20px] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      {current && subscription && <section className="card-game grid overflow-hidden rounded-[20px] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-6 p-6 sm:p-8">
           <div className="flex items-end gap-5">
             {pile && <BlockPile cubes={pile.cubes} color={pile.color} size={current.id === "studio" ? 72 : 48} className="shrink-0" />}
@@ -67,16 +71,25 @@ export function BillingView({
             </div>
           </div>
           <p className="text-[15px] leading-relaxed text-fg-2">
-            {formatEuro(current.price_eur)} {de ? "im Monat." : "per month."} {subscription.status === "active" ? (de ? "Aktiv" : "Active") : (de ? "Nicht aktiv" : "Inactive")}{de ? ", verlängert sich am" : ", renews on"}{" "}
+            {formatEuro(current.price_eur)} {de ? "im Monat." : "per month."} {subscription.status === "active" ? (de ? "Aktiv" : "Active") : (de ? "Nicht aktiv" : "Inactive")}{subscription.cancels ? (de ? ", endet am" : ", ends on") : (de ? ", verlängert sich am" : ", renews on")}{" "}
             {formatDate(subscription.current_period_end)}
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button variant="secondary" onClick={() => alert((de ? "Demo: Das Stripe-Kundenportal kommt mit dem Start." : "Demo. The Stripe customer portal will be available at launch."))}>
-              {de ? "Zahlung verwalten" : "Manage payments"}
-            </Button>
-            <Button variant="ghost" onClick={() => alert((de ? "Demo: Rechnungen kommen mit Stripe." : "Demo. Invoices will be available with Stripe."))}>
-              {de ? "Rechnungen" : "Invoices"}
-            </Button>
+            {live ? (
+              <form action={openPortal}>
+                <input type="hidden" name="locale" value={locale} />
+                <Button type="submit" variant="secondary">{de ? "Zahlung und Rechnungen" : "Payments and invoices"}</Button>
+              </form>
+            ) : (
+              <>
+                <Button variant="secondary" onClick={() => alert((de ? "Demo: Das Stripe-Kundenportal kommt mit dem Start." : "Demo. The Stripe customer portal will be available at launch."))}>
+                  {de ? "Zahlung verwalten" : "Manage payments"}
+                </Button>
+                <Button variant="ghost" onClick={() => alert((de ? "Demo: Rechnungen kommen mit Stripe." : "Demo. Invoices will be available with Stripe."))}>
+                  {de ? "Rechnungen" : "Invoices"}
+                </Button>
+              </>
+            )}
           </div>
         </div>
         <div className="flex flex-col justify-center gap-7 border-t border-white/[0.07] bg-black/25 p-6 sm:p-8 lg:border-t-0 lg:border-l">
@@ -84,7 +97,7 @@ export function BillingView({
             <div className="mb-3 flex items-baseline justify-between gap-3">
               <span className="text-display text-[15px] font-extrabold text-fg">{de ? "Aktive Spiele" : "Active games"}</span>
               <span className="text-[14px] text-muted tabular-nums">
-                {activeGames} {de ? "von" : "of"} {current.active_games ?? "offen"}
+                {activeGames} {de ? "von" : "of"} {current.active_games ?? (de ? "offen" : "open")}
               </span>
             </div>
             <Slots used={activeGames} limit={current.active_games} />
@@ -96,18 +109,18 @@ export function BillingView({
             </div>
             <div>
               <dt className="text-[13px] text-subtle">{de ? "Zahlungsmethode" : "Payment method"}</dt>
-              <dd className="mt-1.5 text-[14px] text-fg-2">{de ? "Kommt mit dem Start" : "Available at launch"}</dd>
+              <dd className="mt-1.5 text-[14px] text-fg-2">{live ? (de ? "Bei Stripe hinterlegt" : "Stored with Stripe") : (de ? "Kommt mit dem Start" : "Available at launch")}</dd>
             </div>
           </dl>
         </div>
-      </section>
+      </section>}
 
       {/* Change plan */}
       <section>
         <div className="mb-8 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
           <div>
             <h2 className="text-display text-[1.6rem] font-black text-fg">
-              {de ? "Plan" : "Switch"} <span className="text-accent">{de ? "wechseln" : "plans"}</span>
+              {de ? "Plan" : current ? "Switch" : "Choose"} <span className="text-accent">{de ? (current ? "wechseln" : "wählen") : current ? "plans" : "a plan"}</span>
             </h2>
             <p className="mt-1 text-[14px] text-muted">{de ? "Jährlich zahlen und" : "Pay yearly and save"} {YEARLY_DISCOUNT_PERCENT}{de ? " % sparen. Nur für Entwickler ab 18." : "%. For developers aged 18 and up."}</p>
           </div>
@@ -115,7 +128,7 @@ export function BillingView({
         </div>
         <RevealGroup className="grid items-stretch gap-5 lg:grid-cols-3" stagger={0.08}>
           {plans.map((p) => {
-            const isCurrent = p.id === current.id;
+            const isCurrent = p.id === current?.id;
             const pp = PILES[p.id];
             return (
               <RevealItem key={p.id}>
@@ -140,7 +153,7 @@ export function BillingView({
                   </p>
                   <p className="mt-2 min-h-[1.25rem] text-[13px] text-subtle">{yearly ? (de ? `${formatEuro(yearlyPrice(p))} jährlich` : `${formatEuro(yearlyPrice(p))} annually`) : (de ? "Monatlich kündbar" : "Cancel anytime")}</p>
                   <Button className="mt-5 w-full" variant={!isCurrent && p.highlighted ? "primary" : "secondary"} disabled={isCurrent} onClick={() => setTarget(p)}>
-                    {isCurrent ? (de ? "Aktueller Plan" : "Current plan") : (de ? `Zu ${p.name} wechseln` : `Switch to ${p.name}`)}
+                    {isCurrent ? (de ? "Aktueller Plan" : "Current plan") : current ? (de ? `Zu ${p.name} wechseln` : `Switch to ${p.name}`) : (de ? `${p.name} nehmen` : `Get ${p.name}`)}
                   </Button>
                   <ul className="mt-6 flex flex-col gap-3 border-t border-white/[0.07] pt-6 text-[14px] text-fg-2">
                     {p.features.map((f, i) => (
@@ -157,7 +170,7 @@ export function BillingView({
         </RevealGroup>
       </section>
 
-      <CheckoutDialog plan={target} billing={billing} onClose={close} />
+      <CheckoutDialog plan={target} billing={billing} onClose={close} live={live} />
     </div>
   );
 }

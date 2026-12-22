@@ -84,7 +84,7 @@ export function Sidebar({
           {/* Plan: one brick slot per active game */}
           <Link href={de ? "/de/dashboard/billing" : "/en/dashboard/billing"} className="tile-dark block p-4 transition-colors hover:border-white/20">
             <div className="flex items-baseline justify-between">
-              <span className="text-display text-[14px] font-extrabold text-fg">Plan {planName}</span>
+              <span className="text-display text-[14px] font-extrabold text-fg">{planName === "–" ? (de ? "Kein Plan" : "No plan") : `Plan ${planName}`}</span>
               <span className="text-[13px] text-muted tabular-nums">
                 {activeGames} {de ? "von" : "of"} {gameLimit ?? "∞"}
               </span>

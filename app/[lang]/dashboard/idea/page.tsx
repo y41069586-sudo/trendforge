@@ -2,6 +2,7 @@ import { getLanguage } from "@/lib/server-language";
 import type { Metadata } from "next";
 import { BuildSteps } from "@/components/dashboard/BuildSteps";
 import { IdeaBuilder } from "@/components/dashboard/IdeaBuilder";
+import { connected } from "@/lib/backend/server";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +25,7 @@ export default async function IdeaPage() {
         }
         sub={de ? "Horror mit Story, Tycoon, Obby, Flugzeuge oder etwas ganz Neues. Risebrick baut es, testet es und zeigt es dir, bevor es live geht." : "Story-driven horror, a tycoon, an obby, planes or something entirely new. Risebrick builds it, tests it and shows it to you before it goes live."}
       />
-      <IdeaBuilder />
+      <IdeaBuilder live={connected} />
     </>
   );
 }

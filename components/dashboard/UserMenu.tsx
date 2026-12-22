@@ -4,6 +4,7 @@ import { useLanguage } from "@/lib/use-language";
 import { AnimatePresence, m } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { signOut } from "@/app/[lang]/(auth)/actions";
 
 export function UserMenu({ name, plan }: { name: string; plan: string }) {
   const locale = useLanguage();
@@ -52,9 +53,12 @@ export function UserMenu({ name, plan }: { name: string; plan: string }) {
             <Link role="menuitem" href={de ? "/de/dashboard/billing" : "/en/dashboard/billing"} className="block rounded-[10px] px-3 py-2 text-fg-2 hover:bg-white/[0.06] hover:text-fg" onClick={() => setOpen(false)}>
               {de ? "Abo verwalten" : "Manage subscription"}
             </Link>
-            <Link role="menuitem" href={de ? "/de" : "/en"} className="block rounded-[10px] px-3 py-2 text-fg-2 hover:bg-white/[0.06] hover:text-fg">
-              {de ? "Abmelden" : "Log out"}
-            </Link>
+            <form action={signOut}>
+              <input type="hidden" name="locale" value={locale} />
+              <button role="menuitem" type="submit" className="block w-full rounded-[10px] px-3 py-2 text-left text-fg-2 hover:bg-white/[0.06] hover:text-fg">
+                {de ? "Abmelden" : "Log out"}
+              </button>
+            </form>
           </m.div>
         )}
       </AnimatePresence>

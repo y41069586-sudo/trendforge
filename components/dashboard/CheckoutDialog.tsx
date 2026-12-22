@@ -8,17 +8,18 @@ import { PILES, type Billing } from "@/components/landing/PricingPlans";
 import { AgeCheckbox } from "@/components/ui/AgeCheckbox";
 import { Button } from "@/components/ui/Button";
 import { IconClose } from "@/components/ui/icons";
-import { startCheckout } from "@/lib/mock/api";
+import { startCheckout } from "@/app/[lang]/dashboard/billing/actions";
 import { yearlyPrice } from "@/lib/mock/plans";
 import type { PlanDefinition } from "@/lib/types";
 import { formatEuro as formatEuroByLanguage } from "@/lib/utils";
 
-export function CheckoutDialog({ plan, billing = "month", onClose }: { plan: PlanDefinition | null; billing?: Billing; onClose: () => void }) {
+export function CheckoutDialog({ plan, billing = "month", onClose, live = false }: { live?: boolean; plan: PlanDefinition | null; billing?: Billing; onClose: () => void }) {
   const locale = useLanguage();
   const de = locale === "de";
   const formatEuro = formatEuroByLanguage[locale];
   const [adult, setAdult] = useState(false);
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!plan) return;
@@ -30,8 +31,12 @@ export function CheckoutDialog({ plan, billing = "month", onClose }: { plan: Pla
   async function confirm() {
     if (!plan || !adult) return;
     setState("loading");
-    await startCheckout(plan.id, adult);
-    setState("done");
+    setError(null);
+    if (!live) return setState("done");
+    const answer = await startCheckout({ plan: plan.id, yearly: billing === "year", adult, de }).catch(() => ({ url: undefined, error: undefined }));
+    if (answer.url) return window.location.assign(answer.url);
+    setError(answer.error ?? (de ? "Das hat nicht geklappt. Es wurde nichts berechnet." : "That didn’t work. You have not been charged."));
+    setState("idle");
   }
 
   const pile = plan ? PILES[plan.id] : null;
@@ -77,6 +82,11 @@ export function CheckoutDialog({ plan, billing = "month", onClose }: { plan: Pla
             ) : (
               <div className="mt-7 flex flex-col gap-6">
                 <AgeCheckbox id="checkout-age" checked={adult} onChange={setAdult} />
+                {error && (
+                  <p role="alert" className="text-sm text-danger">
+                    {error}
+                  </p>
+                )}
                 <div className="flex justify-end gap-2">
                   <Button variant="ghost" onClick={onClose}>
                     {de ? "Abbrechen" : "Cancel"}

@@ -24,6 +24,19 @@ npm run lint
 | `/dashboard/games` | Spiele mit CCU-Chart, Status, Wochenempfehlung |
 | `/dashboard/billing` | Plan, Nutzung, Upgrade-Dialog mit 18+-Pflicht (Stripe folgt in Phase 8) |
 
+## Konten, Bau-Aufträge und Abos
+
+Ohne die Werte aus `.env.example` bleibt das Dashboard die gekennzeichnete Demo und speichert nichts. Mit ihnen läuft es gegen Supabase:
+
+1. Supabase-Projekt anlegen und die Dateien aus `supabase/migrations` in ihrer Reihenfolge anwenden.
+2. In Supabase unter Auth die `SITE_URL` eintragen, `<SITE_URL>/api/auth/callback` als Weiterleitung erlauben und Google einrichten. Die Mail-Vorlagen „Confirm signup“ und „Reset password“ verlinken auf `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email` bzw. `&type=recovery`, dann funktionieren sie auch auf einem anderen Gerät.
+3. Die Umgebungsvariablen setzen und neu bauen. Eine Demo und die verbundene Seite sind zwei verschiedene Builds.
+4. In der Tabelle `plan_limits` festlegen, wie viele Spiele ein Plan im Monat bauen darf. Solange dort nichts steht, lehnt die Datenbank Aufträge ab.
+5. Auf dem Rechner mit der Engine `npm run remote` starten (`RISEBRICK_SITE`, `RISEBRICK_WORKER_TOKEN`). Er holt Aufträge ab, braucht keinen offenen Port und keinen Datenbank-Schlüssel.
+6. In Stripe sechs Preise mit den Namen `risebrick_<solo|founding|studio>_<month|year>` (Lookup Key) anlegen und einen Webhook für `customer.subscription.*` auf `/api/stripe/webhook`.
+
+Prüfen: `node --test scripts/db.test.mjs scripts/backend.test.mjs`. Beide starten ein eigenes Postgres mit den echten Migrationen. Der zweite Test baut die Seite und klickt sie im Browser durch, Supabase und Stripe sind dabei nachgebaut.
+
 ## Struktur
 
 ```
@@ -34,7 +47,9 @@ components/pipeline/    PromptToGame, PipelineSteps, RobloxWindow (Hero + Generi
 components/ui/          Buttons, GlowCard, Reveal, Charts, Badges, AgeCheckbox
 components/providers/   LazyMotion/MotionConfig + Lenis
 lib/types.ts            Datentypen 1:1 nach dem Supabase-Datenmodell + View-Models
-lib/mock/               Mock-Daten und Mock-API (wird ab Phase 3 ersetzt)
+lib/mock/               Beispieldaten der Demo
+lib/backend/            Konten, Worker, Stripe (nur Server)
+supabase/migrations/    Tabellen, Rechte und Funktionen
 lib/config.ts           Medienpfade (Launch-Video, Gameplay-Clip) – null = Platzhalter
 ```
 

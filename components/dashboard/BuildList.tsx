@@ -1,0 +1,66 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { cancelBuild } from "@/app/[lang]/dashboard/actions";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { useLanguage } from "@/lib/use-language";
+import type { Build } from "@/lib/types";
+import { cn, formatDate } from "@/lib/utils";
+import { buildError } from "./buildError";
+
+/** Builds that are not live yet: running, finished or refused. */
+export function BuildList({ builds }: { builds: Build[] }) {
+  const locale = useLanguage();
+  const de = locale === "de";
+  const router = useRouter();
+  const open = builds.some((b) => b.status === "queued" || b.status === "running");
+  useEffect(() => {
+    if (!open) return;
+    const timer = setInterval(() => !document.hidden && router.refresh(), 5000);
+    return () => clearInterval(timer);
+  }, [open, router]);
+  const rows = builds.filter((b) => !b.published && b.status !== "cancelled");
+  if (!rows.length) return null;
+  return (
+    <section className="mb-10">
+      <h2 className="text-display mb-4 text-[1.35rem] font-black text-fg">{de ? "Noch nicht veröffentlicht" : "Not published yet"}</h2>
+      <ul className="card-game divide-y divide-white/[0.06] overflow-hidden rounded-[18px]">
+        {rows.map((b) => {
+          const running = b.status === "queued" || b.status === "running";
+          return (
+            <li key={b.id} className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center">
+              <div className="min-w-0 flex-1">
+                <p className="text-display truncate text-[15.5px] font-extrabold text-fg">{b.theme}</p>
+                <p className={cn("mt-0.5 text-[13.5px] leading-relaxed", b.status === "failed" ? "text-fg-2" : "text-muted")}>
+                  {b.status === "failed"
+                    ? buildError(b, de)
+                    : b.status === "queued"
+                      ? (de ? "Wartet auf einen freien Platz" : "Waiting for a free slot")
+                      : running
+                        ? (de ? `Wird gebaut, ${b.progress} %` : `Building, ${b.progress}%`)
+                        : (de ? `Automatisch geprüft am ${formatDate[locale](b.finished_at!)}. Spiel es in Roblox Studio, bevor du es veröffentlichst.` : `Checked automatically on ${formatDate[locale](b.finished_at!)}. Play it in Roblox Studio before you publish.`)}
+                </p>
+                {running && (
+                  <div className="mt-3 h-2 overflow-hidden rounded-[3px] bg-white/[0.08]" role="progressbar" aria-label={b.theme} aria-valuenow={b.progress} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="h-full origin-left bg-accent transition-transform duration-700" style={{ transform: `scaleX(${b.progress / 100})` }} />
+                  </div>
+                )}
+              </div>
+              {b.has_file && (
+                <ButtonLink href={`/api/builds/${b.id}/file`} variant="secondary">
+                  {de ? "Datei laden" : "Download file"}
+                </ButtonLink>
+              )}
+              {running && (
+                <Button variant="ghost" onClick={() => void cancelBuild(b.id)}>
+                  {de ? "Abbrechen" : "Cancel"}
+                </Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

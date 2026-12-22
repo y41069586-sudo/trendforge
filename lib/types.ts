@@ -29,14 +29,7 @@ export type SubscriptionStatus =
   | "incomplete"
   | "unpaid";
 
-export type GenerationStatus =
-  | "queued"
-  | "analyzing"
-  | "generating"
-  | "validating"
-  | "publishing"
-  | "done"
-  | "failed";
+export type GenerationStatus = "queued" | "running" | "done" | "failed" | "cancelled";
 
 export type RecommendationAction = "update" | "kill" | "keep";
 
@@ -135,6 +128,23 @@ export interface RobloxConnection {
 
 /** What the client may see of a Roblox connection. */
 export type RobloxConnectionPublic = Omit<RobloxConnection, "access_token_enc" | "refresh_token_enc">;
+
+/** A build as its owner sees it. */
+export interface Build {
+  id: UUID;
+  theme: string;
+  prompt: string;
+  status: GenerationStatus;
+  /** Role or check the engine is working on. */
+  stage: string;
+  progress: number;
+  error: string | null;
+  report: { checks?: { gate: string; ok: boolean }[]; notes?: string[] } | null;
+  created_at: Timestamp;
+  finished_at: Timestamp | null;
+  has_file: boolean;
+  published: boolean;
+}
 
 /** `user_games` */
 export interface UserGame {

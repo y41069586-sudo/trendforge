@@ -36,7 +36,7 @@ export type Job = {
   studio: string;
   checks?: unknown;
 };
-const milestones: Record<string, number> = {
+export const milestones: Record<string, number> = {
   reference: 2,
   designer: 5,
   architect: 12,

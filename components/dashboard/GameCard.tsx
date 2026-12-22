@@ -41,10 +41,10 @@ export async function GameCard({ item }: { item: UserGameOverview }) {
   const formatDate = formatDateByLanguage[locale];
   const formatPercent = formatPercentByLanguage[locale];
   const values = item.snapshots.map((s) => s.playing);
-  const last = values[values.length - 1];
+  const last = values.at(-1);
   const weekAgo = values[Math.max(0, values.length - 8)];
-  const change7 = weekAgo ? last / weekAgo - 1 : 0;
-  const visits = item.snapshots[item.snapshots.length - 1].visits;
+  const change7 = weekAgo && last !== undefined ? last / weekAgo - 1 : 0;
+  const visits = item.snapshots.at(-1)?.visits;
   const rec = item.recommendation;
   const v = rec ? VERDICT[rec.action] : null;
   const status = STATUS[item.status];
@@ -71,12 +71,15 @@ export async function GameCard({ item }: { item: UserGameOverview }) {
         </header>
 
         <dl className="grid grid-cols-3 gap-4">
-          <Figure label={de ? "Spielen gerade" : "Playing now"} value={formatNumber(last)} />
-          <Figure label={de ? "Seit 7 Tagen" : "Last 7 days"} value={formatPercent(change7)} className={change7 >= 0 ? "text-accent" : "text-fg-2"} />
-          <Figure label={de ? "Besuche" : "Visits"} value={formatNumber(visits)} />
+          <Figure label={de ? "Spielen gerade" : "Playing now"} value={last === undefined ? "–" : formatNumber(last)} />
+          <Figure label={de ? "Seit 7 Tagen" : "Last 7 days"} value={values.length < 2 ? "–" : formatPercent(change7)} className={change7 >= 0 ? "text-accent" : "text-fg-2"} />
+          <Figure label={de ? "Besuche" : "Visits"} value={visits === undefined ? "–" : formatNumber(visits)} />
         </dl>
 
         <div className="-mx-1">
+          {values.length < 2 ? (
+            <p className="px-1 py-10 text-center text-[14px] text-muted">{de ? "Die erste Kurve gibt es nach zwei Messungen." : "The first chart appears after two measurements."}</p>
+          ) : (
           <AreaChart
             values={values}
             labels={item.snapshots.map((s) => formatDate(s.taken_at))}
@@ -84,6 +87,7 @@ export async function GameCard({ item }: { item: UserGameOverview }) {
             tone={v?.tone ?? "muted"}
             title={(de ? `Spieler in ${item.generation.theme}, letzte 14 Tage` : `Players in ${item.generation.theme}, last 14 days`)}
           />
+          )}
         </div>
       </div>
 
