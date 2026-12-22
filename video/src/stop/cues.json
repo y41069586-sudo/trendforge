@@ -1,0 +1,330 @@
+{
+ "start": "stop",
+ "gestures": [
+  [
+   0.0,
+   "stop",
+   {
+    "hold": 0.75
+   }
+  ],
+  [
+   "Roblox",
+   "aimR",
+   {
+    "hold": 0.8
+   }
+  ],
+  [
+   "Save",
+   "you",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "risebrickcom",
+   "aimR",
+   {
+    "hold": 0.7
+   }
+  ],
+  [
+   "type",
+   "type",
+   {
+    "hold": 1.1
+   }
+  ],
+  [
+   "pirate",
+   "sideR",
+   {
+    "hold": 0.5
+   }
+  ],
+  [
+   "treasure",
+   "aimR",
+   {
+    "hold": 0.9
+   }
+  ],
+  [
+   "builds",
+   "hammer",
+   {
+    "hold": 1.1
+   }
+  ],
+  [
+   "shop",
+   "sideR",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "problem",
+   "oneR",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "not",
+   "wag",
+   {
+    "hold": 0.6
+   }
+  ],
+  [
+   "have",
+   "aimR",
+   {
+    "hold": 0.5
+   }
+  ],
+  [
+   [
+    "Studio",
+    1
+   ],
+   "sideR",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "Assistant",
+   "aimR",
+   {
+    "hold": 0.5
+   }
+  ],
+  [
+   "on",
+   "sideR",
+   {
+    "hold": 0.5
+   }
+  ],
+  [
+   "connect",
+   "plug",
+   {
+    "hold": 0.7
+   }
+  ],
+  [
+   [
+    "one",
+    3
+   ],
+   "oneR",
+   {
+    "hold": 0.5
+   }
+  ],
+  [
+   "door",
+   "aimR",
+   {
+    "hold": 1.3
+   }
+  ],
+  [
+   "Nope",
+   "mind",
+   {
+    "hold": 0.35
+   }
+  ],
+  [
+   "tell",
+   "type",
+   {
+    "hold": 0.8
+   }
+  ],
+  [
+   "there",
+   "sideR",
+   {
+    "hold": 0.6
+   }
+  ],
+  [
+   "Thats",
+   "oneR",
+   {
+    "hold": 0.5
+   }
+  ],
+  [
+   "Risebrick",
+   "aimR",
+   {
+    "hold": 1.4
+   }
+  ],
+  [
+   "join",
+   "you",
+   {
+    "hold": 0.6
+   }
+  ],
+  [
+   "comment",
+   "type",
+   {
+    "hold": 0.6
+   }
+  ],
+  [
+   [
+    "game",
+    2
+   ],
+   "you",
+   {
+    "hold": 0.8
+   }
+  ]
+ ],
+ "faces": [
+  [
+   0.0,
+   "oops"
+  ],
+  [
+   "scripting",
+   "talk"
+  ],
+  [
+   "Roblox",
+   "wow"
+  ],
+  [
+   "Save",
+   "happy"
+  ],
+  [
+   "Soon",
+   "sly"
+  ],
+  [
+   "type",
+   "talk"
+  ],
+  [
+   "treasure",
+   "wow"
+  ],
+  [
+   "builds",
+   "happy"
+  ],
+  [
+   "problem",
+   "oops"
+  ],
+  [
+   "until",
+   "sly"
+  ],
+  [
+   "Claude",
+   "talk"
+  ],
+  [
+   "connect",
+   "happy"
+  ],
+  [
+   "Then",
+   "talk"
+  ],
+  [
+   "Wait",
+   "sly"
+  ],
+  [
+   "Nope",
+   "oops"
+  ],
+  [
+   "tell",
+   "talk"
+  ],
+  [
+   "there",
+   "happy"
+  ],
+  [
+   "Thats",
+   "talk"
+  ],
+  [
+   "whole",
+   "wow"
+  ],
+  [
+   "join",
+   "happy"
+  ],
+  [
+   "comment",
+   "talk"
+  ],
+  [
+   "first",
+   "wow"
+  ]
+ ],
+ "hops": [
+  "Roblox",
+  "treasure",
+  "Nope",
+  "there",
+  "whole"
+ ],
+ "cam": [
+  [
+   0.0,
+   0,
+   0
+  ],
+  [
+   "Soon",
+   9,
+   1
+  ],
+  [
+   "problem",
+   4,
+   -3
+  ],
+  [
+   "until",
+   9,
+   1
+  ],
+  [
+   "Nope",
+   4,
+   -3
+  ],
+  [
+   "there",
+   9,
+   1
+  ],
+  [
+   "join",
+   0,
+   0
+  ]
+ ]
+}

@@ -3,7 +3,7 @@ your Roblox game". Frame f = video time (f - 1) / 30. SITE (env) picks one islan
 hook, goal, shop, lag, phone, save, stay, vote. Times come from src/kill/words.json."""
 SITE = os.environ.get("SITE", "hook")
 _H = os.path.dirname(os.path.abspath(__file__))
-_W = json.load(open(os.path.join(_H, "../src/kill/words.json")))
+_W = json.load(open(os.path.join(_H, "../src/%s/words.json" % ("stop" if SITE.startswith("stop_") else "kill"))))
 
 
 def at(word, nth=1):
@@ -631,6 +631,9 @@ def scene_kill():
                 sad = i / 5
                 hop = abs(math.sin(t * 6.5 + i)) * (0.75 * (1 - sad))
                 pose(d, f, (x, 0.2, h * p_ + 0.55 * bump + fall(t, a + 0.2, 13, 0.34) + hop), FY * 0.3, 0, ((2.6 * (1 - sad) + 0.12) * (1 if i < 3 else 0.3), (2.6 * (1 - sad) + 0.12) * (1 if i < 3 else 0.3)), head=(0.5 * max(0, sad - 0.4), 0, 0.35 * math.sin(t * 5 + i) * (i > 2)), s=1 if t > a + 0.15 else 0, mouth=3 if i < 2 else 1)
+
+    elif SITE.startswith("stop_"):  # sites of the short "Stop scripting" live in their own file
+        exec(compile(open(os.path.join(_H, "stop_scene.py")).read(), "stop_scene.py", "exec"), {**globals(), **locals()})
 
     camera()
     sun = bpy.data.lights.new("sun", "SUN")

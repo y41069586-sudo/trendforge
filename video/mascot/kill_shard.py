@@ -4,8 +4,9 @@ import json, os, subprocess, sys
 from PIL import Image
 
 H = os.path.dirname(os.path.abspath(__file__))
+SHORT = os.environ.get("SHORT", "kill")
 k, n, out = int(sys.argv[1]), int(sys.argv[2]), os.path.abspath(sys.argv[3])
-todo = [(s, f) for s, a, b in json.load(open(os.path.join(H, "../src/kill/clips.json"))) for f in range(a, b + 1)]
+todo = [(s, f) for s, a, b in json.load(open(os.path.join(H, f"../src/{SHORT}/clips.json"))) for f in range(a, b + 1)]
 todo = todo[len(todo) * k // n:len(todo) * (k + 1) // n]
 os.makedirs(out, exist_ok=True)
 for site in dict.fromkeys(s for s, _ in todo):

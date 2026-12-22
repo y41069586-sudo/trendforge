@@ -46,5 +46,6 @@ EXTRA = {
     "rub": dict(L=dict(TALK_L), R=arm(38, 34, 34, 96, -10, -10, fi=0.42, fm=0.42, fr=0.8, fp=0.9, sp=0, th=0.75), head=(0, -9, 6), torso=(-2, 2, 6), osc="rub"),
     "rocket": dict(L=arm(18, 20, 10, 50, 0, 60, fingers=FIST), R=arm(-5, 158, 0, 8, 0, 110, fingers=FIST), head=(-13, -4, 8), torso=(-6, 5, 4), look=(0.5, -0.9)),
     "you": dict(L=arm(10, 24, 20, 62, 0, 60, fingers=FIST), R=arm(76, 10, 0, 12, 0, 60, fingers=AIM), head=(5, 5, -3), torso=(6, 0, -8)),
+    "stop": dict(L=arm(10, 24, 20, 62, 0, 60, fingers=FIST), R=arm(**{**UP, "flex": 56, "abd": 26, "el": 96, "pr": 140}, fingers=OPEN, sp=0.15, th=0.1), head=(5, 6, -4), torso=(4, 0, -6), osc="bob"),
     "wave2": dict(L=dict(TALK_L), R=arm(12, 68, 90, 105, 0, 140, fingers=OPEN), head=(-4, -6, -6), torso=(0, 3, -6), osc="wave2"),
 }
