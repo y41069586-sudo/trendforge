@@ -98,3 +98,9 @@ if __name__ == "__main__":
     for i, im in enumerate([face(0.85, 1, "happy"), face(0.0, 1, "open"), face(0.45, 1, "open"), face(0.9, 1, "open", brow=1)]):
         sheet.alpha_composite(im.resize((N // 2, N // 2)), (i * N // 2, 0))
     sheet.save(out)
+
+
+def face_png(key, path):
+    """draws the face texture for one content key of gen_anim.py"""
+    o, eyes, blink, lx, ly, wd, brow, smile = key
+    face(o / 16, smile, eyes, blink / 2, (lx / 3, ly / 3), brow=tuple(brow) if isinstance(brow, list) else brow, wide=wd / 2).save(path, compress_level=1)

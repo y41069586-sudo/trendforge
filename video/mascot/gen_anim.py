@@ -29,7 +29,7 @@ import argparse, json, math, multiprocessing, os, re, subprocess, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from face import face  # noqa: E402
+from face import face_png  # noqa: E402
 from poses import AIM, EXTRA  # noqa: E402
 
 ap = argparse.ArgumentParser()
@@ -454,7 +454,7 @@ beams = [{"from": round(a + 0.45, 3), "to": round(b - 0.12, 3), "side": arg.get(
 
 # ------------------------------------------------------------------ write
 os.makedirs(os.path.join(A.out, "faces"), exist_ok=True)
-cache, jobs = {}, []
+cache, jobs, keys = {}, [], []
 for i in range(NF):
     m = mode[i]
     o = float(mouth[i])
@@ -466,6 +466,7 @@ for i in range(NF):
     lk = (float(np.clip(look_x[i], -1, 1)), float(np.clip(look_y[i], -1, 1)))
     wd = float(wide[i]) if speaking[i] else 0.0
     key = (round(o * 16), eyes, round(blink[i] * 2) if eyes == "open" else 0, round(lk[0] * 3), round(lk[1] * 3), round(wd * 2), brow, smile)
+    keys.append(key)
     if key not in cache:
         # named after their content, so unchanged faces survive the next run
         p = os.path.join(A.out, "faces", "c_" + re.sub(r"[^0-9a-zA-Z.-]+", "_", str(key)) + ".png")
@@ -478,12 +479,11 @@ for i in range(NF):
     os.symlink(os.path.basename(cache[key]), dst)
 
 def draw(job):
-    key, p = job
-    face(key[0] / 16, key[7], key[1], key[2] / 2, (key[3] / 3, key[4] / 3), brow=key[6], wide=key[5] / 2).save(p, compress_level=1)
+    face_png(*job)
 
 
 with multiprocessing.get_context("fork").Pool(os.cpu_count()) as pool:
     pool.map(draw, jobs, chunksize=4)
 
-json.dump({"fps": FPS, "frames": NF, "ch": {k: [round(float(x), 4) for x in v] for k, v in res.items()}, "layout": lay, "beams": beams}, open(os.path.join(A.out, "anim.json"), "w"))
+json.dump({"fps": FPS, "frames": NF, "ch": {k: [round(float(x), 4) for x in v] for k, v in res.items()}, "layout": lay, "beams": beams, "faces": keys}, open(os.path.join(A.out, "anim.json"), "w"))
 print("frames", NF, "faces", len(cache), "beams", len(beams), "stresses", len(stress))
