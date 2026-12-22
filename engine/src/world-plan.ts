@@ -1,8 +1,21 @@
 import { createHash } from "node:crypto";
 import { intent } from "./intent.ts";
-import { readRules, ruleProblems, type Mechanics } from "./rules.ts";
+import {
+  amount,
+  number,
+  readRules,
+  ruleProblems,
+  type Mechanics,
+} from "./rules.ts";
 import { reach, thingIds } from "./things.ts";
-import { dice, siteProblems, type Route, type Site } from "./site.ts";
+import {
+  dice,
+  lighter,
+  machines,
+  siteProblems,
+  type Route,
+  type Site,
+} from "./site.ts";
 import { World } from "./world.ts";
 
 /**
@@ -22,7 +35,7 @@ export type Activity = (typeof activities)[number];
 /** Planning hints each activity answers. Others are reported as open. */
 const covers: Record<Activity, string[]> = {
   drive: ["race", "drive", "contest"],
-  fly: ["flight", "drive"],
+  fly: ["flight", "drive", "delivery"],
   climb: ["climb"],
   gather: ["cultivate", "gate", "grow", "shop", "save"],
   produce: ["produce", "transport", "grow", "save"],
@@ -253,6 +266,14 @@ const endings: Record<Activity, string[]> = {
   react: ["Machine", "Works", "Riddle"],
 };
 
+const tint = (color: string, by: number) =>
+  lighter(color, by)
+    .map((n) =>
+      Math.round(n * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("");
 type Room = World["rooms"][number];
 type Pad = NonNullable<Room["area"]>;
 type Plan = { rooms: Room[]; routes: Route[] };
@@ -435,6 +456,7 @@ const layouts: Record<Activity, (t: Tools) => Plan> = {
   fly({ roll, look }) {
     const wide = 16 + Math.round(roll() * 8);
     const top = 60 + Math.round(roll() * 30);
+    const far = 42 + Math.round(roll() * 8);
     return {
       rooms: [
         area(
@@ -458,11 +480,37 @@ const layouts: Record<Activity, (t: Tools) => Plan> = {
           color: "8f959c",
           accent: look.accents[1],
         }),
+        area(
+          "Outpost",
+          4,
+          -far - 21,
+          "scenery",
+          64,
+          52,
+          {
+            turn: 0,
+            structure: "hangar",
+            material: "Concrete",
+            color: "8f959c",
+            accent: look.accents[2 % look.accents.length],
+          },
+          { sign: "Outpost" },
+        ),
       ],
       routes: [
         route("Runway", "runway", 36, [
           [-15, -14, 0],
           [40, -14, 0],
+        ]),
+        route("Taxiway", "road", 20, [
+          [0, -8, 0],
+          [0, -13, 0],
+        ]),
+        // A second field gives every flight a destination. It lies beyond the
+        // first one, because other activities use the far side of the plaza.
+        route("Outstrip", "runway", 32, [
+          [40, -far - 14, 0],
+          [-8, -far - 14, 0],
         ]),
         route(
           "Sky",
@@ -610,6 +658,7 @@ const layouts: Record<Activity, (t: Tools) => Plan> = {
         {
           turn: s < 0 ? 1 : 3,
           accent: look.accents[i % look.accents.length],
+          count: machines.length + 1,
         },
         { sign: "Plot " + (i + 1) },
       );
@@ -696,6 +745,11 @@ export function readBrief(prompt: string) {
   const covered = new Set([...always, ...chosen.flatMap((a) => covers[a])]);
   return {
     activities: chosen,
+    // A name in quotes after "called" or "namens" becomes the title.
+    title:
+      /(?:called|named|namens|heißt|genannt|title[d:]*)\s+["„“'»]([^"“”„'«»\n]{2,40})["“”'«]/i.exec(
+        prompt,
+      )?.[1],
     mechanics,
     open: [
       ...[...ids].filter((id) => !covered.has(id)),
@@ -708,7 +762,10 @@ export function readBrief(prompt: string) {
       : /leicht|einfach|easy|beginner|anfänger/.test(text)
         ? 1
         : 2,
-    laps: Number(/(\d{1,2})\s*(?:runden|laps)/.exec(text)?.[1]) || 3,
+    laps: amount(
+      new RegExp(`(${number})[\\s-]*(?:runden|laps?)\\b`, "u").exec(text)?.[1],
+      3,
+    ),
     plots:
       Number(/(\d)\s*(?:plots|grundstücke|grundstücken)/.exec(text)?.[1]) || 4,
     floating: /schweb|float|himmel|\bsky\b|wolken|cloud/.test(text),
@@ -757,7 +814,16 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     if (ends[0].some((v, k) => v !== ends[1][k]))
       routes.push(route("Link" + (i + 1), "trail", own?.width ?? 10, ends));
   });
-  const title = pick(look.nouns) + " " + pick(endings[brief.activities[0]]);
+  // Fields grow out of the ground of the theme, paths use the paving of its plaza.
+  for (const r of rooms)
+    if (r.area!.role === "collect" && !r.area!.color) {
+      r.area!.color = tint(look.ground.color, 0.14);
+      r.area!.material = look.ground.material;
+    }
+  for (const r of routes)
+    if (r.kind === "trail" && !r.color) r.color = tint(look.hub[0], 0.12);
+  const title =
+    brief.title ?? pick(look.nouns) + " " + pick(endings[brief.activities[0]]);
   const hub = area(
     "Plaza",
     0,
@@ -836,7 +902,7 @@ export function compileWorld(prompt: string, base?: number) {
   const title = world.rooms.find((r) => r.id === world.spawn)!.sign!;
   const verbs = {
     drive: "race ordered laps",
-    fly: "take off and thread the rings",
+    fly: "fly cargo between two fields and thread the rings",
     climb: "climb from checkpoint to checkpoint",
     gather: `gather ${brief.goods ?? brief.look.goods}, sell them and open the reserve`,
     produce: "claim a plot and grow its building",
@@ -941,14 +1007,9 @@ export function compileWorld(prompt: string, base?: number) {
             {
               id: "economy/tycoon",
               config: {
-                levels: 5,
+                levels: machines.length + 1,
                 // What each upgrade adds to a plot, in the order of its stages.
-                steps: [
-                  "the press",
-                  "the paint arch",
-                  "the oven",
-                  "the packer",
-                ],
+                steps: machines.map((m) => m[1]),
               },
             },
           ]
@@ -967,6 +1028,15 @@ export function compileWorld(prompt: string, base?: number) {
                 goal:
                   has("gather") || has("produce") ? "" : brief.mechanics.goal,
               },
+            },
+          ]
+        : []),
+      ...(has("fly")
+        ? [
+            { id: "vehicle/aircraft", config: {} },
+            {
+              id: "vehicle/flights",
+              config: { names: ["the home field", "the outpost"] },
             },
           ]
         : []),

@@ -347,3 +347,17 @@ describe("new mechanics", { concurrency: true }, () => {
     },
   );
 });
+
+test("a rule behind another clause is still read", () => {
+  const { rules, unread, rest } = readRules(
+    "Vulkan Tycoon, wenn 2 Spieler auf der Waage stehen, öffnet sich der Tresor",
+  );
+  assert.equal(unread.length, 0);
+  assert.equal(rules[0].count, 2);
+  assert.match(rest, /Vulkan Tycoon/);
+  assert.equal(
+    readRules("Der Tresor öffnet sich, wenn 3 Spieler auf der Waage stehen")
+      .rules[0].count,
+    3,
+  );
+});

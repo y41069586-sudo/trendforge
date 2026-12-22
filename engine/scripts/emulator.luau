@@ -630,9 +630,13 @@ local function open(path: string)
 		GetServerTimeNow = function()
 			return 1e9 + world.now
 		end,
-		-- Without geometry queries nothing is hit. Checks must not rely on it.
-		Raycast = function()
-			return nil
+		-- Only straight down is measured, against the map, so wheels find ground.
+		-- Every other ray hits nothing. Checks must not rely on those.
+		Raycast = function(_, from, way)
+			if way.X ~= 0 or way.Z ~= 0 or way.Y >= 0 then
+				return nil
+			end
+			return world.below(from, -way.Y)
 		end,
 	}
 	local function import(real: any, parent: any)
@@ -872,6 +876,93 @@ local function open(path: string)
 			table.insert(roster, world.join(spot.CFrame + roblox.Vector3.new(0, 3, 0)))
 		end
 		error("The ready check never starts the game")
+	end
+	local cells: { [string]: { any } }? = nil
+	function world.below(from: any, reach: number): any
+		if not cells then
+			local made = {}
+			local map = services.Workspace:FindFirstChild("Map")
+			for _, part in if map then map:GetDescendants() else {} do
+				if part:IsA("BasePart") and part.CanCollide and part.Anchored then
+					local size, pose = part.Size, part.CFrame
+					local x, z = pose.X, pose.Z
+					local wide = math.abs(pose.RightVector.X) * size.X + math.abs(pose.UpVector.X) * size.Y + math.abs(pose.LookVector.X) * size.Z
+					local deep = math.abs(pose.RightVector.Z) * size.X + math.abs(pose.UpVector.Z) * size.Y + math.abs(pose.LookVector.Z) * size.Z
+					local row = { part = part, size = size, pose = pose }
+					for i = (x - wide / 2) // 64, (x + wide / 2) // 64 do
+						for k = (z - deep / 2) // 64, (z + deep / 2) // 64 do
+							local key = i .. "," .. k
+							made[key] = made[key] or {}
+							table.insert(made[key], row)
+						end
+					end
+				end
+			end
+			cells = made
+		end
+		local best, hit = reach, nil
+		for _, row in (cells :: any)[from.X // 64 .. "," .. from.Z // 64] or {} do
+			local a = row.pose:PointToObjectSpace(from)
+			local d = row.pose:VectorToObjectSpace(roblox.Vector3.new(0, -1, 0))
+			local near, far = 0, best
+			for _, axis in { "X", "Y", "Z" } do
+				local half = row.size[axis] / 2
+				if math.abs(d[axis]) < 1e-6 then
+					if math.abs(a[axis]) > half then
+						far = -1
+					end
+				else
+					local t1, t2 = (-half - a[axis]) / d[axis], (half - a[axis]) / d[axis]
+					near, far = math.max(near, math.min(t1, t2)), math.min(far, math.max(t1, t2))
+				end
+			end
+			if near <= far and near < best then
+				best, hit = near, row.part
+			end
+		end
+		return if hit
+			then { Instance = hit, Distance = best, Position = from - roblox.Vector3.new(0, best, 0) }
+			else nil
+	end
+	function world.sit(p: any, seat: any?)
+		local h = p.Character:FindFirstChildOfClass("Humanoid")
+		if h.SeatPart then
+			h.SeatPart.Occupant = nil
+		end
+		h.SeatPart = seat
+		h.Sit = seat ~= nil
+		if seat then
+			seat.Occupant = h
+		end
+		world.run(0.1)
+	end
+	-- Carries a plane along an arc and sets it down at the sink speed. There is no
+	-- flight physics here, only ground contact and what the game makes of it.
+	function world.fly(p: any, seat: any, goal: any, sink: number)
+		local from = seat.Position
+		local flat = (goal - from) * roblox.Vector3.new(1, 0, 1)
+		local high = math.max(from.Y, goal.Y) + 50
+		local rest = goal.Y + 2.6
+		local function at(x: number, y: number, velocity: any)
+			local spot = from + flat * x
+			seat.Parent:PivotTo(roblox.CFrame.new(spot.X, y, spot.Z) * seat.CFrame.Rotation)
+			seat.AssemblyLinearVelocity = velocity
+			p.Character:PivotTo(roblox.CFrame.new(spot.X, y + 2, spot.Z))
+			world.run(0.1)
+		end
+		local steps = math.max(20, math.ceil(flat.Magnitude / 7))
+		local speed = flat / (steps * 0.1)
+		for i = 1, steps do
+			local x = i / steps
+			at(x, from.Y + (high - from.Y) * math.min(1, x * 3), speed)
+		end
+		local y = high
+		while y > rest do
+			y = math.max(rest, y - math.max(sink, 2) * 0.1)
+			at(1, y, roblox.Vector3.new(0, -sink, 0))
+		end
+		at(1, rest, roblox.Vector3.zero)
+		world.run(0.6)
 	end
 	function world.touch(part: any, p: any)
 		part.Touched.fire(p.Character.PrimaryPart)

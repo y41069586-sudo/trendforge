@@ -89,8 +89,8 @@ const numbers: Record<string, number> = {
   zehn: 10,
   ten: 10,
 };
-const number = `\\b(?:\\d{1,4}|${Object.keys(numbers).join("|")})`;
-const amount = (w: string | undefined, other = 1) =>
+export const number = `\\b(?:\\d{1,4}|${Object.keys(numbers).join("|")})`;
+export const amount = (w: string | undefined, other = 1) =>
   w === undefined ? other : (numbers[w] ?? (Number(w) || other));
 const people =
   /^(?:spieler\p{L}*|leute|freunde|personen?|team\p{L}*|players?|people|friends|persons?|everyone|everybody|jeder|jeden|alle|all|man|du|sie|they|you|it|es|someone|jemand|he|she|him|them|dich|ihn|gleichzeitig|together|zusammen|time|sekunden?|seconds?|wieder|again)$/u;
@@ -255,7 +255,17 @@ export function readRules(prompt: string): Mechanics {
     .normalize("NFC")
     .split(/(?<=[^\d])[.;!\n]+|[.;!\n]+(?=\s|$)/)
     .map((s) => s.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .flatMap((s) => {
+      // "A volcano tycoon, when two players ..., the vault opens" says two things.
+      const m =
+        /^(.+?)[,:]\s*((?:und |and )?(?:wenn|sobald|falls|when|once|if|whenever)\s+[^,]+,\s*.+)$/iu.exec(
+          s,
+        );
+      return m && !verbs.some(([, w]) => w.test(m[1].toLowerCase()))
+        ? [m[1], m[2]]
+        : [s];
+    });
   for (const sentence of sentences) {
     const clause = split(sentence);
     if (!clause) {
@@ -526,7 +536,7 @@ export function ruleProblems({ rules, ids }: Target): string[] {
   const live = new Set<string>();
   const of = (c: { of?: string; what?: string }, side: string) =>
     (c.of ?? side) + ":" + c.what;
-  for (let grew = true; grew;) {
+  for (let grew = true; grew; ) {
     grew = false;
     const changes = rules
       .filter((r) => live.has(r.id))

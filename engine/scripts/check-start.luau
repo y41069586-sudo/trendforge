@@ -110,6 +110,28 @@ while world.now - begin < 180 and not second do
 		continue
 	end
 	local here = p.Character.PrimaryPart.Position
+	-- A plane at the goal gets boarded and flown to wherever the goal leads next.
+	if (goal - here).Magnitude < 6 then
+		for _, seat in world.workspace:GetDescendants() do
+			if seat.ClassName == "Seat" and seat:GetAttribute("Flight") and not seat.Occupant and (seat.Position - goal).Magnitude < 1 then
+				world.sit(p, seat)
+				world.run(1)
+				-- Rolling to take-off speed and climbing out.
+				world.run(4)
+				world.fly(p, seat, p:GetAttribute("GoalAt") or goal, 8)
+				goal = nil
+				break
+			end
+		end
+	end
+	if not goal then
+		uses += 1
+		while not second and world.now - begin < 180 do
+			local h = p.Character:FindFirstChildOfClass("Humanoid")
+			world.fly(p, h.SeatPart, p:GetAttribute("GoalAt"), 8)
+		end
+		continue
+	end
 	local way = goal - here
 	local left = way.Magnitude
 	-- Paths bend, so walking takes a fifth longer than the straight line.

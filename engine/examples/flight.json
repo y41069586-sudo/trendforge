@@ -1,82 +1,294 @@
 {
   "version": 3,
+  "world": {
+    "site": {
+      "step": 8,
+      "ground": {
+        "material": "Sand",
+        "color": "e6cf9a"
+      },
+      "surround": "sea",
+      "water": "2f8fb0",
+      "scatter": ["Palm", "Rocks", "Bush"],
+      "density": 5,
+      "routes": [
+        {
+          "id": "Runway",
+          "kind": "runway",
+          "points": [
+            [-15, -20, 0],
+            [40, -20, 0]
+          ],
+          "closed": false,
+          "width": 36,
+          "gates": 0,
+          "level": 2
+        },
+        {
+          "id": "Taxiway",
+          "kind": "road",
+          "points": [
+            [0, -14, 0],
+            [0, -19, 0]
+          ],
+          "closed": false,
+          "width": 20,
+          "gates": 0,
+          "level": 2
+        },
+        {
+          "id": "Outstrip",
+          "kind": "runway",
+          "points": [
+            [40, -68, 0],
+            [-8, -68, 0]
+          ],
+          "closed": false,
+          "width": 32,
+          "gates": 0,
+          "level": 2
+        },
+        {
+          "id": "Sky",
+          "kind": "rings",
+          "points": [
+            [50, -22, 34],
+            [54, -46, 56],
+            [28, -50, 81],
+            [-6, -48, 95],
+            [-24, -44, 71],
+            [-28, -26, 44]
+          ],
+          "closed": true,
+          "width": 26,
+          "gates": 8,
+          "level": 2
+        },
+        {
+          "id": "Link1",
+          "kind": "trail",
+          "points": [
+            [0, -4, 0],
+            [0, -8, 0]
+          ],
+          "closed": false,
+          "width": 10,
+          "gates": 0,
+          "level": 2,
+          "color": "c1a179"
+        }
+      ]
+    },
+    "seed": 976046216,
+    "spawn": "Plaza",
+    "patrol": [],
+    "rooms": [
+      {
+        "id": "Plaza",
+        "sign": "Tangerine Runway",
+        "x": 0,
+        "z": 0,
+        "kind": "yard",
+        "area": {
+          "role": "meeting",
+          "width": 64,
+          "depth": 64,
+          "round": true,
+          "height": 0,
+          "color": "b89467",
+          "material": "WoodPlanks",
+          "border": "none",
+          "turn": 0,
+          "structure": "none",
+          "accent": "3aa0a8",
+          "scale": 1,
+          "count": 5
+        },
+        "light": 2,
+        "hide": false
+      },
+      {
+        "id": "Apron",
+        "sign": "Airfield",
+        "x": 0,
+        "z": -12,
+        "kind": "yard",
+        "area": {
+          "role": "start",
+          "width": 88,
+          "depth": 56,
+          "height": 0,
+          "color": "8f959c",
+          "material": "Concrete",
+          "border": "none",
+          "turn": 2,
+          "structure": "none",
+          "accent": "3aa0a8",
+          "scale": 1,
+          "count": 5
+        },
+        "light": 2,
+        "hide": false
+      },
+      {
+        "id": "Tower",
+        "x": -10,
+        "z": -12,
+        "kind": "yard",
+        "area": {
+          "role": "landmark",
+          "width": 48,
+          "depth": 48,
+          "height": 0,
+          "border": "none",
+          "turn": 2,
+          "structure": "tower",
+          "accent": "3aa0a8",
+          "scale": 1,
+          "count": 5
+        },
+        "light": 2,
+        "hide": false
+      },
+      {
+        "id": "Hangar",
+        "x": 11,
+        "z": -12,
+        "kind": "yard",
+        "area": {
+          "role": "scenery",
+          "width": 64,
+          "depth": 56,
+          "height": 0,
+          "color": "8f959c",
+          "material": "Concrete",
+          "border": "none",
+          "turn": 0,
+          "structure": "hangar",
+          "accent": "ef7d57",
+          "scale": 1,
+          "count": 5
+        },
+        "light": 2,
+        "hide": false
+      },
+      {
+        "id": "Outpost",
+        "sign": "Outpost",
+        "x": 4,
+        "z": -75,
+        "kind": "yard",
+        "area": {
+          "role": "scenery",
+          "width": 64,
+          "depth": 52,
+          "height": 0,
+          "color": "8f959c",
+          "material": "Concrete",
+          "border": "none",
+          "turn": 0,
+          "structure": "hangar",
+          "accent": "f2c14e",
+          "scale": 1,
+          "count": 5
+        },
+        "light": 2,
+        "hide": false
+      }
+    ],
+    "links": []
+  },
+  "assets": [],
   "meta": {
     "title": "Tangerine Runway",
-    "pitch": "Accelerate, rotate, circle the field and land gently.",
-    "genres": [
-      "flight"
-    ],
-    "theme": "Tangerine Runway",
+    "genres": ["flight"],
+    "pitch": "Island world where players fly cargo between two fields and thread the rings.",
+    "theme": "Island",
     "source": {
       "kind": "prompt",
-      "prompt": "Accelerate, rotate, circle the field and land gently."
+      "prompt": "Flight simulator on a tropical island called \"Tangerine Runway\""
     }
   },
   "design": {
-    "coreLoop": "Accelerate, rotate, circle the field and land gently.",
-    "sessionMinutes": 10
+    "coreLoop": "Players fly cargo between two fields and thread the rings.",
+    "progression": ["fly cargo between two fields and thread the rings"],
+    "sessionMinutes": 14
   },
+  "multiplayer": {
+    "min": 1,
+    "max": 8,
+    "cutscenes": "individual",
+    "progress": "individual",
+    "death": "checkpoint"
+  },
+  "story": [],
   "tests": [
+    {
+      "metric": "routesFinished",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "metric": "vehicles",
+      "op": "gte",
+      "value": 1
+    },
     {
       "metric": "simulatedRotationSeconds",
       "op": "lte",
       "value": 30
+    },
+    {
+      "metric": "flights",
+      "op": "gte",
+      "value": 2
     }
   ],
   "systems": [
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "day"
+      }
+    },
+    {
+      "id": "world/checkpoints",
+      "config": {
+        "laps": 3
+      }
+    },
+    {
+      "id": "vehicle/garage",
+      "config": {}
+    },
+    {
+      "id": "vehicle/aircraft",
+      "config": {}
+    },
+    {
+      "id": "vehicle/flights",
+      "config": {
+        "names": ["the home field", "the outpost"]
+      }
+    },
+    {
+      "id": "ui/hud",
+      "config": {
+        "accent": "#3aa0a8"
+      }
+    },
+    {
+      "id": "ui/guide",
+      "config": {
+        "color": "#3aa0a8"
+      }
+    },
     {
       "id": "fx/feel",
       "config": {
         "mood": "wonder"
       }
-    },
-    {
-      "id": "world/atmosphere"
-    },
-    {
-      "id": "vehicle/aircraft"
-    },
-    {
-      "id": "camera/modes"
     }
   ],
-  "custom": [
-    {
-      "name": "Demo",
-      "side": "server",
-      "purpose": "Accelerate, rotate, circle the field and land gently.",
-      "source": "--!strict\nlocal S = {} :: any\nfunction S:Init(_cfg: any, ctx: any)\n\tS.flight = ctx.systems[\"vehicle/aircraft\"]\nend\nfunction S:Start()\n\tlocal seat = Instance.new(\"Seat\")\n\tseat.Position = Vector3.new(0, 2, 60)\n\tseat.Size = Vector3.new(2, 1, 2)\n\tseat.Parent = workspace\n\tlocal function mount(pos: Vector3, size: Vector3, color: Color3)\n\t\tlocal part = Instance.new(\"Part\")\n\t\tpart.Size = size\n\t\tpart.CFrame = seat.CFrame * CFrame.new(pos)\n\t\tpart.Color = color\n\t\tpart.Parent = workspace\n\t\tlocal weld = Instance.new(\"WeldConstraint\")\n\t\tweld.Part0 = seat\n\t\tweld.Part1 = part\n\t\tweld.Parent = part\n\tend\n\tlocal orange = Color3.fromRGB(255, 106, 35)\n\tlocal white = Color3.fromRGB(230, 239, 247)\n\tmount(Vector3.new(0, -1, 0), Vector3.new(3, 1.5, 14), white)\n\tmount(Vector3.new(0, -0.6, -1), Vector3.new(24, 0.5, 4), orange)\n\tmount(Vector3.new(0, -0.3, 6), Vector3.new(9, 0.5, 2), orange)\n\tmount(Vector3.new(0, 1, 6), Vector3.new(0.5, 4, 2), white)\n\tfor i = -10, 10 do\n\t\tlocal stripe = Instance.new(\"Part\")\n\t\tstripe.Size = Vector3.new(1, 0.08, 11)\n\t\tstripe.Position = Vector3.new(0, 0, 22 * i)\n\t\tstripe.Anchored = true\n\t\tstripe.CanCollide = false\n\t\tstripe.CanQuery = false\n\t\tstripe.Color = white\n\t\tstripe.Parent = workspace\n\tend\n\tS.flight:Register(seat)\nend\nreturn S\n",
-      "checks": [
-        {
-          "kind": "count",
-          "system": "vehicle/aircraft",
-          "method": "Register",
-          "expected": 1
-        }
-      ]
-    }
-  ],
-  "world": {
-    "spawn": "Apron",
-    "rooms": [
-      {
-        "id": "Apron",
-        "kind": "yard",
-        "openAir": true,
-        "x": 0,
-        "z": 0,
-        "light": 1,
-        "dressing": {
-          "purpose": "Apron",
-          "groups": [
-            "dispatch"
-          ],
-          "condition": "working",
-          "mood": "busy"
-        }
-      }
-    ],
-    "links": [],
-    "seed": 1
-  }
+  "custom": []
 }

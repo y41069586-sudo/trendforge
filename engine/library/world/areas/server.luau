@@ -5,6 +5,7 @@ local S = {} :: any
 local load: { [Player]: number } = {}
 local locks: { { id: string, name: string, price: number } } = {}
 local names: { [string]: string } = {}
+type Stage = { part: BasePart, level: number, clear: number, solid: boolean }
 local ship: (BasePart) -> ()
 local spots: { [string]: { BasePart } } = { collect = {}, sell = {}, shop = {}, unlock = {} }
 
@@ -155,7 +156,7 @@ local function unlock(m: Instance, id: string, price: number)
 	end
 end
 
-local plots: { [BasePart]: { Instance } } = {}
+local plots: { [BasePart]: { Stage } } = {}
 local function plot(m: Instance, tycoon: any)
 	local function get(name: string): BasePart
 		return m:WaitForChild(name) :: BasePart
@@ -165,21 +166,20 @@ local function plot(m: Instance, tycoon: any)
 	local way = vault.Position - outlet.Position
 	local direction = Vector3.new(way.X, 0, way.Z)
 	S.movers:Belt(belt, direction.Unit * 9)
-	local stages: { Instance } = {}
+	local stages: { Stage } = {}
 	for _, part in m:GetChildren() do
-		if part.Name:match("^Stage%d+_") then
-			table.insert(stages, part)
+		local level = tonumber(part.Name:match("^Stage(%d+)_"))
+		if level and part:IsA("BasePart") then
+			table.insert(stages, { part = part, level = level, clear = part.Transparency, solid = part.CanCollide })
 		end
 	end
 	plots[outlet] = stages
 end
-local function show(stages: { Instance }, count: number)
-	for _, part in stages do
-		local visible = (tonumber(part.Name:match("^Stage(%d+)_")) or 1) <= count
-		if part:IsA("BasePart") then
-			part.Transparency = if visible then 0 else 1
-			part.CanCollide = visible and not part.Name:match("Window")
-		end
+local function show(stages: { Stage }, count: number)
+	for _, s in stages do
+		local visible = s.level <= count
+		s.part.Transparency = if visible then s.clear else 1
+		s.part.CanCollide = visible and s.solid
 	end
 end
 
@@ -188,6 +188,13 @@ end
 local work: { [string]: (Part) -> () } = {
 	Press = function(p)
 		p.Size = Vector3.new(2.6, 1.1, 2.6)
+	end,
+	Saw = function(p)
+		p.Size *= Vector3.new(0.6, 1, 1)
+	end,
+	Cooler = function(p)
+		p.Material = Enum.Material.Glass
+		p.Color = Color3.fromRGB(168, 226, 245)
 	end,
 	Paint = function(p)
 		p.Color = Color3.fromHSV(math.random(), 0.65, 1)

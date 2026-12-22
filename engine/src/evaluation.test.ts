@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { nightly, weekly } from "./evaluation.ts";
+import { changes, gaps, nightly, weekly } from "./evaluation.ts";
 test("nightly briefs rotate, pending criteria have no success rate", () => {
   const date = "2026-12-19";
   assert.equal(new Set([0, 1, 2, 3, 4].map((i) => nightly(date, i))).size, 5);
@@ -42,4 +42,31 @@ test("holdout prompts are disjoint from recorded examples and the main benchmark
     assert.ok(!names.has(row.prompt));
     assert.equal(example(row.prompt), undefined);
   }
+});
+
+test("gaps rank what blocks most tasks alone, changes compare the same tasks", () => {
+  const row = (id: string, missing: string[], result = "pending") => ({
+    id,
+    genre: "x",
+    local: "needs-model",
+    missing,
+    checks: [{ metric: "m", result }],
+    usd: 0,
+  });
+  const rows = [
+    row("a", ["contest"]),
+    row("b", ["contest", "rule: one"]),
+    row("c", ["rule: two", "rule: three"]),
+  ];
+  const [first, second] = gaps(rows);
+  assert.deepEqual(
+    [first.skill, first.blocks.length, first.alone.length],
+    ["contest", 2, 1],
+  );
+  assert.deepEqual([second.skill, second.alone], ["rule", ["c"]]);
+  const delta = changes(
+    [row("a", []), row("b", [], "pass"), row("gone", [], "pass")],
+    [row("a", [], "pass"), row("b", [])],
+  );
+  assert.deepEqual(delta, { better: ["a"], worse: ["b"] });
 });

@@ -1,0 +1,13 @@
+{
+  "id": "vehicle/flights",
+  "title": "Cargo flights",
+  "summary": "Gives every pilot a job between the runways of world.site: board a plane, take off, land gently on the marked strip and get paid by distance. With a single runway the job is a round trip. Shows goal, speed and distance on the goal card and leads there. Server signals Delivered(player, coins, stripId) and Rough(player) for a hard landing. Needs vehicle/garage for the planes.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "vehicle/aircraft", "vehicle/garage", "economy/currency"],
+  "config": {
+    "names": { "type": "list", "maxItems": 8, "default": [], "description": "Names of the runways in the order of the plan", "items": { "type": "string", "description": "Name" } },
+    "cargo": { "type": "list", "maxItems": 12, "default": ["mail", "fruit", "spare parts"], "description": "What is flown, in turn", "items": { "type": "string", "description": "Goods" } },
+    "base": { "type": "integer", "min": 1, "max": 10000, "default": 20, "description": "Coins for every safe delivery" },
+    "perHundred": { "type": "integer", "min": 0, "max": 1000, "default": 10, "description": "Extra coins per 100 studs" }
+  }
+}

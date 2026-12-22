@@ -64,15 +64,22 @@ if runs then
 			end
 			world.run(1)
 		end
+		if route.closed then
+			evidence.lapsCompleted = math.max(evidence.lapsCompleted or 0, laps)
+		end
 		assert(finished[route.id] == 1, "Route " .. route.id .. " cannot be finished")
 		world.run(runs.cooldown + 1)
 	end
 	local movers = 0
 	for _, part in map:GetDescendants() do
 		if part.Name:match("_Mover$") then
+			-- Two uneven samples, because one can meet the same spot before and after a turn.
 			local from = part.Position
 			world.run(0.7)
-			assert((part.Position - from).Magnitude > 0.2, "Moving step stands still: " .. part.Name)
+			local way = (part.Position - from).Magnitude
+			world.run(0.45)
+			way = math.max(way, (part.Position - from).Magnitude)
+			assert(way > 0.2, "Moving step stands still: " .. part.Name)
 			movers += 1
 			if movers > 3 then
 				break
@@ -80,6 +87,7 @@ if runs then
 		end
 	end
 	evidence.gatesPassed, evidence.falls = gates, rescued
+	evidence.checkpointRespawns = rescued
 	evidence.routesFinished = 0
 	for _ in finished do
 		evidence.routesFinished += 1
@@ -197,6 +205,39 @@ if config.systems["vehicle/garage"] then
 	end
 	assert(n > 0, "No vehicle on the start grid")
 	evidence.vehicles = n
+end
+if config.systems["vehicle/flights"] then
+	local pilot = world.join(spawn.CFrame + Vector3.new(0, 3, 0))
+	world.run(1)
+	local seat = nil
+	for _, s in world.workspace:GetDescendants() do
+		if s.ClassName == "Seat" and s:GetAttribute("Flight") and not s.Occupant then
+			seat = s
+			break
+		end
+	end
+	assert(seat, "No plane is ready")
+	world.move(pilot, seat.Position)
+	world.sit(pilot, seat)
+	world.run(1)
+	local first = pilot:GetAttribute("GoalAt")
+	assert(first, "The pilot gets no destination")
+	local before = pilot:GetAttribute("Coins") or 0
+	-- The pilot leaves the field first, so round trips count as well.
+	world.fly(pilot, seat, first + Vector3.new(400, 0, 400), 6)
+	world.fly(pilot, seat, spawn.Position, 6)
+	assert((pilot:GetAttribute("Coins") or 0) == before, "Landing anywhere pays")
+	world.fly(pilot, seat, first, 40)
+	assert((pilot:GetAttribute("Coins") or 0) == before, "A crash pays like a landing")
+	world.fly(pilot, seat, first, 6)
+	local pay = (pilot:GetAttribute("Coins") or 0) - before
+	assert(pay > 0, "A gentle landing on the strip pays nothing")
+	world.fly(pilot, seat, pilot:GetAttribute("GoalAt"), 6)
+	assert((pilot:GetAttribute("Coins") or 0) > before + pay, "The next flight pays nothing")
+	evidence.flights = pilot:GetAttribute("Flights")
+	evidence.safeLandings = evidence.flights
+	world.sit(pilot, nil)
+	world.leave(pilot)
 end
 assert(#world.errors == 0, world.errors[1])
 assert(#world.warnings == 0, world.warnings[1])

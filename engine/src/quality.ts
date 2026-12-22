@@ -1,7 +1,7 @@
 import { minimumModels } from "./room-plan.ts";
 import { z } from "zod";
 import { conceptOf } from "./interiors.ts";
-import { validateWorld, furnishings } from "./world.ts";
+import { validateWorld, furnishings, workspaceFor } from "./world.ts";
 import type { GameSpec } from "./spec.ts";
 
 const weights = {
@@ -76,6 +76,16 @@ export function decision(
           : "seen";
   return { stage, ready, score, profile, missing, low, blockers };
 }
+const countParts = (node: unknown): number => {
+  if (typeof node !== "object" || !node) return 0;
+  const { $className: kind = "" } = node as { $className?: string };
+  return (
+    Number(/Part$|^Seat$|^VehicleSeat$/.test(kind)) +
+    Object.entries(node)
+      .filter(([key]) => !key.startsWith("$"))
+      .reduce((n, [, child]) => n + countParts(child), 0)
+  );
+};
 export function audit(spec: GameSpec) {
   const w = spec.world;
   if (!w) return { rooms: [], parts: 0, findings: [] as string[] };
@@ -116,6 +126,9 @@ export function audit(spec: GameSpec) {
       })),
     };
   });
-  const parts = rooms.reduce((s, r) => s + r.parts, 0);
+  // Open worlds consist of areas and routes, their furnishing is a small share.
+  const parts = w.site
+    ? countParts(workspaceFor(w, spec.assets).Map)
+    : rooms.reduce((s, r) => s + r.parts, 0);
   return { rooms, parts, findings };
 }

@@ -59,6 +59,17 @@ local function park(slot: any)
 	slot.left = nil
 	S.systems[if slot.kind == "plane" then "vehicle/aircraft" else "vehicle/car"]:Register(slot.model.PrimaryPart)
 end
+-- Seats of all parked or driven vehicles of a kind.
+function S:Seats(kind: string): { Seat }
+	local out: { Seat } = {}
+	for _, slot in fleet do
+		local seat = slot.kind == kind and slot.model.PrimaryPart
+		if seat and seat.Parent then
+			table.insert(out, seat)
+		end
+	end
+	return out
+end
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.systems = ctx.systems

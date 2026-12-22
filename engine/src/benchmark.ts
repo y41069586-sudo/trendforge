@@ -1,4 +1,4 @@
-import { weekly } from "./evaluation.ts";
+import { changes, comparable, gaps, weekly } from "./evaluation.ts";
 import { fixture } from "./fixture.ts";
 import {
   mkdtempSync,
@@ -9,10 +9,13 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { execFile } from "node:child_process";
+import { cpus } from "node:os";
+import { readBrief } from "./world-plan.ts";
 import { z } from "zod";
 import { anthropic } from "./llm.ts";
-import { parseSpec } from "./spec.ts";
-import { generate, example } from "./pipeline.ts";
+import { parseSpec, type GameSpec } from "./spec.ts";
+import { buildable, generate, example } from "./pipeline.ts";
 import { resolveOrder, loadLibrary } from "./library.ts";
 const folder = fileURLToPath(new URL("../benchmark/", import.meta.url));
 const Case = z.object({
@@ -199,6 +202,100 @@ export function holdout() {
     }),
   );
 }
+type Row = {
+  id: string;
+  genre: string;
+  local: string;
+  missing: string[];
+  checks: { metric: string; result: string }[];
+  usd: number;
+  tokens: number;
+  repairs: number;
+};
+type Test = ReturnType<typeof catalog>[number];
+function judge(test: Test, run: Run | undefined, source?: GameSpec): Row {
+  const report = run?.report;
+  if (run?.report.status === "local-pass")
+    source = parseSpec(
+      JSON.parse(readFileSync(join(run.dir, "spec.json"), "utf8")),
+    );
+  const systems = source
+    ? resolveOrder(
+        source.systems.map((s) => s.id),
+        loadLibrary(),
+      )
+    : [];
+  const checks = test.criteria.map((c) => {
+    let result = "pending";
+    if (report?.status === "local-pass") {
+      if (c.metric === "system")
+        result = systems.includes(c.value) ? "pass" : "fail";
+      else {
+        const v = report.simulation?.metrics[c.metric];
+        if (v !== undefined)
+          result = (
+            c.op === "lte"
+              ? v <= c.value
+              : c.op === "gte"
+                ? v >= c.value
+                : v === c.value
+          )
+            ? "pass"
+            : "fail";
+      }
+    }
+    return { metric: c.metric, result };
+  });
+  const brief = readBrief(test.prompt);
+  return {
+    id: test.id,
+    genre: test.tags[0],
+    local: report?.status ?? "needs-model",
+    missing: report
+      ? []
+      : brief.open.length
+        ? brief.open
+        : ["no known activity"],
+    checks,
+    usd: report?.cost.usd ?? 0,
+    tokens: (report?.cost.inputTokens ?? 0) + (report?.cost.outputTokens ?? 0),
+    repairs: report?.cost.repairs ?? 0,
+  };
+}
+const every = () => [...catalog(), ...holdout()];
+/** Builds one task without a model. Each runs in its own process. */
+async function single(id: string) {
+  const test = every().find((t) => t.id === id);
+  if (!test) throw Error("Unknown task " + id);
+  const req = { prompt: test.prompt, budgetUsd: 0, maxTokens: 0 };
+  const known = example(test.prompt) || buildable({}, test.prompt);
+  const run = known ? await generate(req) : undefined;
+  console.log("RISEBRICK_ROW " + JSON.stringify(judge(test, run)));
+}
+async function offline(tests: Test[]) {
+  const rows = new Map<string, Row>();
+  const queue = [...tests];
+  const self = fileURLToPath(import.meta.url);
+  const work = async () => {
+    for (let test = queue.shift(); test; test = queue.shift()) {
+      const text = await new Promise<string>((done, fail) =>
+        execFile(
+          process.execPath,
+          [self, "--case", test!.id],
+          { timeout: 600000, maxBuffer: 1 << 26 },
+          (error, stdout) => (error ? fail(error) : done(stdout)),
+        ),
+      );
+      const line = text.split("\n").find((l) => l.startsWith("RISEBRICK_ROW "));
+      if (!line) throw Error("No result for " + test.id);
+      rows.set(test.id, JSON.parse(line.slice(14)));
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(4, cpus().length) }, () => work()),
+  );
+  return tests.map((t) => rows.get(t.id)!);
+}
 async function run() {
   const fresh = process.argv.includes("--holdout");
   if (fresh && process.argv.includes("--compare-reuse"))
@@ -239,17 +336,10 @@ async function run() {
     unconfirmed = 0;
   const results = join(folder, "results");
   mkdirSync(results, { recursive: true });
-  const rows: {
-    id: string;
-    genre: string;
-    local: string;
-    checks: { metric: string; result: string }[];
-    usd: number;
-    tokens: number;
-    repairs: number;
-  }[] = [];
-  for (const test of fresh ? holdout() : catalog()) {
-    let source = example(test.prompt);
+  const tests = fresh ? holdout() : catalog();
+  const rows: Row[] = paid || repeat ? [] : await offline(tests);
+  for (const test of paid || repeat ? tests : []) {
+    const source = example(test.prompt);
     const eligible =
       paid && unconfirmed === 0 && spent < budget && used < tokens;
     const run =
@@ -274,7 +364,6 @@ async function run() {
             },
           )
         : undefined;
-    const report = run?.report;
     if (run) {
       if (
         repeat &&
@@ -291,48 +380,8 @@ async function run() {
       spent += cost.usd;
       used += cost.inputTokens + cost.outputTokens;
       unconfirmed += cost.unconfirmedUsd;
-      if (run.report.status === "local-pass")
-        source = parseSpec(
-          JSON.parse(readFileSync(join(run.dir, "spec.json"), "utf8")),
-        );
     }
-    const systems = source
-      ? resolveOrder(
-          source.systems.map((s) => s.id),
-          loadLibrary(),
-        )
-      : [];
-    const checks = test.criteria.map((c) => {
-      let result = "pending";
-      if (report?.status === "local-pass") {
-        if (c.metric === "system")
-          result = systems.includes(c.value) ? "pass" : "fail";
-        else {
-          const v = report.simulation?.metrics[c.metric];
-          if (v !== undefined)
-            result = (
-              c.op === "lte"
-                ? v <= c.value
-                : c.op === "gte"
-                  ? v >= c.value
-                  : v === c.value
-            )
-              ? "pass"
-              : "fail";
-        }
-      }
-      return { metric: c.metric, result };
-    });
-    rows.push({
-      id: test.id,
-      genre: test.tags[0],
-      local: report?.status ?? "needs-model",
-      checks,
-      usd: report?.cost.usd ?? 0,
-      tokens:
-        (report?.cost.inputTokens ?? 0) + (report?.cost.outputTokens ?? 0),
-      repairs: report?.cost.repairs ?? 0,
-    });
+    rows.push(judge(test, run, source));
   }
   const table = [...new Set(rows.map((r) => r.genre))].map((genre) => {
     const group = rows.filter((r) => r.genre === genre),
@@ -372,6 +421,9 @@ async function run() {
     (fresh ? "holdout-" : "") +
     (paid ? "budgeted" : localModel ? "test-model" : "offline");
   const history = weekly(results, { mode, date, rows });
+  const last = comparable(results, { mode, date, rows }).at(-1);
+  const since = last && { date: last.date, ...changes(last.rows, rows) };
+  const next = gaps(rows);
   writeFileSync(
     join(results, date.replaceAll(":", "-") + ".json"),
     JSON.stringify(
@@ -379,6 +431,10 @@ async function run() {
         date,
         mode,
         weekly: history,
+        evidence:
+          "Emulated server and client without physics, collision or rendering. Not Roblox Studio.",
+        since,
+        gaps: next,
         budgetUsd: budget,
         tokenUsage: localModel ? "synthetic" : "reported",
         comparisons: repeat ? comparisons : undefined,
@@ -395,6 +451,21 @@ async function run() {
   );
   console.table(table);
   console.table(byMetric);
+  console.table(
+    next.slice(0, 10).map((g) => ({
+      missing: g.skill,
+      tasks: g.blocks.length,
+      onlyThis: g.alone.length,
+    })),
+  );
+  if (since)
+    console.log(
+      "Since " + since.date,
+      "better:",
+      since.better.join(" ") || "none",
+      "worse:",
+      since.worse.join(" ") || "none",
+    );
   if (repeat) {
     const pairs = Object.values(comparisons);
     console.log(
@@ -412,4 +483,7 @@ async function run() {
   )
     process.exitCode = 1;
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) await run();
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const at = process.argv.indexOf("--case");
+  await (at > 0 ? single(process.argv[at + 1]) : run());
+}

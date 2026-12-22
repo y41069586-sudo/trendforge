@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -18,6 +18,29 @@ test("zero spend night keeps chart requests, enforces one report per date", asyn
   assert.equal(report.runs.length, 0);
   await assert.rejects(night(folder, caps), /EEXIST/);
 });
+test(
+  "a night without a model builds own ideas and keeps failures for the next one",
+  { skip: !process.env.RISEBRICK_TYPES, timeout: 120000 },
+  async () => {
+    const folder = temp();
+    const broken = "A game about nothing the planner knows";
+    writeFileSync(
+      join(folder, "2026-01-01.json"),
+      JSON.stringify({ retry: [], retryIdeas: [broken] }),
+    );
+    const report = await night(
+      folder,
+      { count: 1, usd: 0, perBuild: 0, tokens: 0, local: 2 },
+      undefined,
+      join(folder, "out"),
+    );
+    assert.equal(report.ideas[0].prompt, broken);
+    assert.notEqual(report.ideas[0].status, "local-pass");
+    assert.equal(report.ideas[1].status, "local-pass");
+    assert.deepEqual(report.retryIdeas, [broken]);
+    assert.equal(report.usd, 0);
+  },
+);
 test(
   "worker processes a real build, enforces ceiling and cancels queue",
   { skip: !process.env.RISEBRICK_TYPES, timeout: 60000 },

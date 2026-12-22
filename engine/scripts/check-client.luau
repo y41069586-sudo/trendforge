@@ -198,6 +198,8 @@ assert(#findings == 0, table.concat(findings, "\n"))
 print(
 	"RISEBRICK_CLIENT "
 		.. serde.encode("json", {
+			-- Text sizes, overlaps and screen edges held on every tested screen.
+			readableHUD = 1,
 			clientPlaces = places,
 			clientKeys = keys,
 			clientPrompts = used,

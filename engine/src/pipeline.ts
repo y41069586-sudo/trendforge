@@ -248,7 +248,10 @@ function outline(prompt: string) {
   }
 }
 /** Whether the offline planner can answer everything a brief asks for. */
-function buildable(req: BuildRequest, brief: string) {
+export function buildable(
+  req: Pick<BuildRequest, "trend" | "twist">,
+  brief: string,
+) {
   if (req.trend || req.twist) return false;
   const { activities, open } = readBrief(brief);
   return activities.length > 0 && !open.length;

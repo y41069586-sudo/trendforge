@@ -784,7 +784,8 @@ function landscape(
         (p) => p[1] < 24 && Math.hypot(p[0] - x, p[2] - z) < half + clear + 4,
       ),
     );
-  // Patches and low mounds break up the flat ground.
+  // Patches and low mounds break up the flat ground. Patches never overlap.
+  const laid: number[][] = [];
   for (let i = 0; i < 46; i++) {
     const x = b.x + (roll() - 0.5) * (b.w - 40),
       z = b.z + (roll() - 0.5) * (b.d - 40);
@@ -798,7 +799,14 @@ function landscape(
         material,
         { form: "ball" },
       );
-    else if (free(x, z, size / 2))
+    else if (
+      free(x, z, size / 2) &&
+      laid.every(
+        (p) =>
+          Math.max(Math.abs(p[0] - x), Math.abs(p[1] - z)) > (p[2] + size) / 2,
+      )
+    ) {
+      laid.push([x, z, size]);
       put(
         "Patch" + i,
         [x, 0.01 + i * 0.004, z],
@@ -807,6 +815,7 @@ function landscape(
         material,
         { form: "round", solid: false },
       );
+    }
   }
   if (!site.scatter.length || !site.density) return;
   const pitch = 34 - 2 * site.density;
@@ -864,7 +873,8 @@ function perimeter(b: Rect, t: number): [number, number] {
   return [b.x - b.w / 2, b.z + b.d / 2 - (s - b.w)];
 }
 const darker = (c: string, k: number) => rgb(c).map((v) => v * (1 - k));
-const lighter = (c: string, k: number) => rgb(c).map((v) => v + (1 - v) * k);
+export const lighter = (c: string, k: number) =>
+  rgb(c).map((v) => v + (1 - v) * k);
 
 const surfaces = {
   trail: { color: "c9a873", material: "Sand", top: 0.12 },
@@ -1509,15 +1519,26 @@ function structure(
         (q) => Math.sin(Math.PI * q) * w * 0.17,
       );
       const low = Math.min(...edges),
-        high = Math.max(...edges) + 1;
+        high =
+          Math.max(...edges) +
+          (edges[0] - edges[1] < 1e-9 && edges[1] - edges[0] < 1e-9 ? 1.15 : 1);
       // Every slab reaches from its lower to its upper edge, so none gapes.
       put(
         "HangarRoof" + i,
         [x, top + wall + (low + high) / 2, z - 0.5],
-        [(w + 2) / n + 0.1, high - low, d + 2],
+        [(w + 2) / n + 0.1, high - low, d + 2 - (i % 2) * 0.4],
         i % 2 ? accent : dark,
         "Metal",
       );
+      if (i % 3 === 1)
+        put(
+          "HangarLamp" + i,
+          [x, top + wall + low - 0.15, z],
+          [5, 0.3, 1.4],
+          "fff1c9",
+          "Neon",
+          { solid: false },
+        );
       if (low > 0.2)
         put(
           "HangarGable" + i,
@@ -1527,15 +1548,6 @@ function structure(
           "Metal",
         );
     }
-    for (let i = 0; i < 3; i++)
-      put(
-        "HangarLamp" + i,
-        [((i - 1) * w) / 3.4, top + wall + 0.3, z],
-        [6, 0.3, 1.4],
-        "fff1c9",
-        "Neon",
-        { solid: false },
-      );
     // A small propeller plane waits for its next check.
     const [px, py, pz] = [0, top + 3, z - 1];
     put("PlaneBody", [px, py, pz], [3, 3, 16], accent, "SmoothPlastic", {
@@ -1548,7 +1560,7 @@ function structure(
       solid: false,
     });
     put("PlaneWing", [px, py + 1.4, pz - 2], [24, 0.4, 4], "f4f2ea");
-    put("PlaneTail", [px, py + 0.4, pz + 6.8], [9, 0.3, 2.4], "f4f2ea");
+    put("PlaneTail", [px, py + 0.4, pz + 6.6], [9, 0.3, 2.4], "f4f2ea");
     put("PlaneFin", [px, py + 2.6, pz + 6.8], [0.4, 3.6, 2.4], accent);
     put(
       "PlaneGlass",
@@ -1991,6 +2003,16 @@ const button = (
     form: "round",
   });
 };
+/** Machines of a production line in the order upgrades add them. */
+export const machines = [
+  ["Press", "the press"],
+  ["Saw", "the saw"],
+  ["Oven", "the oven"],
+  ["Cooler", "the cooler"],
+  ["Paint", "the paint arch"],
+  ["Scanner", "the scanner"],
+  ["Pack", "the packer"],
+] as const;
 /** What the role of an area looks like. Parts keep fixed names, so code finds them. */
 const features: Partial<Record<(typeof roles)[number], Feature>> = {
   start: ({ put, wide, deep, top }) => {
@@ -2179,8 +2201,8 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
             "Metal",
           );
       };
-      const kind = (i - 1) % 4;
-      if (kind === 0) {
+      const kind = machines[(i - 1) % machines.length][0];
+      if (kind === "Press") {
         // Press: a heavy head above the belt.
         posts(steel, 9);
         put(s + "Press", [x, top + 9.4, z], [wide1, 1.8, 9.2], accent, "Metal");
@@ -2193,28 +2215,38 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
           { form: "round" },
         );
         put(s + "Head", [x, top + 5.6, z], [wide1 * 0.8, 1, 4], dark, "Metal");
-      } else if (kind === 1) {
-        // Paint arch with three tanks.
-        posts(pale, 7.4);
-        put(s + "Paint", [x, top + 7.8, z], [wide1, 1, 9.2], accent, "Metal");
-        for (let q = 0; q < 3; q++)
-          put(
-            s + "Tank" + q,
-            [x, top + 9.8, z + (q - 1) * 2.9],
-            [2.5, 3, 2.5],
-            ["ff6fa8", "ffd23f", "6fd6ff"][q],
-            "SmoothPlastic",
-            { form: "round" },
-          );
+      } else if (kind === "Saw") {
+        // A round blade cuts across the belt.
+        put(s + "Saw", [x, top + 1.5, z + 4.6], [4.4, 3, 3], steel, "Metal");
         put(
-          s + "Spray",
-          [x, top + 7.1, z],
-          [wide1 * 0.7, 0.4, 3.4],
-          "ffffff",
-          "Neon",
-          { solid: false },
+          s + "Blade",
+          [x, top + 4.6, z + 1],
+          [0.4, 4.4, 4.4],
+          "d5dbe0",
+          "Metal",
+          {
+            form: "roundX",
+            solid: false,
+          },
         );
-      } else if (kind === 2) {
+        put(
+          s + "Guard",
+          [x, top + 5.4, z + 3.4],
+          [1.6, 4.8, 1.6],
+          accent,
+          "Metal",
+        );
+        put(
+          s + "Hub",
+          [x, top + 4.6, z + 2.2],
+          [1.2, 1.2, 1.2],
+          frame,
+          "Metal",
+          {
+            form: "ball",
+          },
+        );
+      } else if (kind === "Oven") {
         // Oven: a glowing tunnel with chimneys.
         posts("8a5a44", 6.6);
         put(
@@ -2236,6 +2268,77 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
             "Metal",
             { form: "round" },
           );
+      } else if (kind === "Cooler") {
+        // Two fans blow down on the hot goods.
+        posts("a9c9d6", 6.4);
+        put(s + "Cooler", [x, top + 7, z], [wide1, 1.2, 9], "dcecf2", "Metal");
+        for (const q of [-1, 1])
+          put(
+            s + (q < 0 ? "FanF" : "FanB"),
+            [x, top + 8, z + q * 2.2],
+            [3.6, 0.8, 3.6],
+            "3a86d0",
+            "Metal",
+            { form: "round" },
+          );
+        put(
+          s + "Mist",
+          [x, top + 6.2, z],
+          [wide1 * 0.8, 0.3, 4],
+          "a8ecff",
+          "Neon",
+          { solid: false },
+        );
+      } else if (kind === "Paint") {
+        // Paint arch with three tanks.
+        posts(pale, 7.4);
+        put(s + "Paint", [x, top + 7.8, z], [wide1, 1, 9.2], accent, "Metal");
+        for (let q = 0; q < 3; q++)
+          put(
+            s + "Tank" + q,
+            [x, top + 9.8, z + (q - 1) * 2.9],
+            [2.5, 3, 2.5],
+            ["ff6fa8", "ffd23f", "6fd6ff"][q],
+            "SmoothPlastic",
+            { form: "round" },
+          );
+        put(
+          s + "Spray",
+          [x, top + 7.1, z],
+          [wide1 * 0.7, 0.4, 3.4],
+          "ffffff",
+          "Neon",
+          { solid: false },
+        );
+      } else if (kind === "Scanner") {
+        // A light gate with a screen checks every piece.
+        posts(frame, 7.6);
+        put(
+          s + "Scanner",
+          [x, top + 8, z],
+          [wide1 * 0.8, 0.8, 8.4],
+          frame,
+          "Metal",
+        );
+        put(s + "Beam", [x, top + 4.6, z], [0.2, 4.8, 5.6], "57e08a", "Neon", {
+          solid: false,
+          clear: 0.55,
+        });
+        put(
+          s + "Panel",
+          [x, top + 10, z - 1],
+          [wide1 * 0.8, 3, 0.5],
+          "1e2b33",
+          "Metal",
+        );
+        put(
+          s + "Graph",
+          [x, top + 10, z - 1.35],
+          [wide1 * 0.62, 2.2, 0.2],
+          "57e08a",
+          "Neon",
+          { solid: false },
+        );
       } else {
         // Packing arm and finished boxes.
         put(s + "Pack", [x, top + 1.6, z + 5.4], [4, 3.2, 4], accent, "Metal", {

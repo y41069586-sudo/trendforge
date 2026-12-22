@@ -221,4 +221,45 @@ describe("open worlds", { concurrency: true }, () => {
       rmSync(base, { recursive: true });
     }
   });
+
+  test("flights pay for gentle landings on the marked strip only", () => {
+    const spec = parseSpec(compileWorld("Flugsimulator auf einer Insel"));
+    project(spec, (dir) => {
+      const build = writeProject(spec, dir);
+      assert.ok(rojoGate(build).ok);
+      const good = siteGate(build);
+      assert.ok(good.ok, good.findings.join());
+      assert.ok(Number(good.evidence!.flights) >= 2);
+      const file = join(dir, "src/server/Systems/vehicle/flights.luau");
+      const source = readFileSync(file, "utf8");
+      for (const [from, to, finding] of [
+        [
+          "S.rules.arrived(job, strip, safe)",
+          "S.rules.arrived(job, strip, true)",
+          /crash pays/,
+        ],
+        [
+          "S.rules.arrived(job, strip, safe)",
+          "S.rules.arrived(job, job.to, safe)",
+          /Landing anywhere pays/,
+        ],
+      ] as const) {
+        const changed = source.replace(from, to);
+        assert.notEqual(changed, source);
+        writeFileSync(file, changed);
+        rojoGate(build);
+        assert.match(siteGate(build).findings.join(), finding);
+      }
+    });
+  });
+
+  test("a quoted name becomes the title and every upgrade adds a machine", () => {
+    const spec = compileWorld('Fabrik im Weltraum namens "Prism Works"');
+    assert.equal(spec.meta.title, "Prism Works");
+    const tycoon = spec.systems.find((s) => s.id === "economy/tycoon")!
+      .config as { levels: number; steps: string[] };
+    assert.equal(new Set(tycoon.steps).size, tycoon.levels - 1);
+    for (const r of spec.world.rooms.filter((r) => r.area!.role === "plot"))
+      assert.equal(r.area!.count, tycoon.levels);
+  });
 });
