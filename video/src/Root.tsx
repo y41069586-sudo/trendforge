@@ -2,6 +2,7 @@ import { Composition, type CalculateMetadataFunction } from "remotion";
 import { Guide, GUIDE_DURATION, GUIDE_FPS } from "./guide/Guide";
 import { GuideShort, SHORT_DURATION as GUIDE_SHORT_DURATION } from "./guide/GuideShort";
 import { loadFonts } from "./fonts";
+import { TWO_DURATION, TwoThings } from "./two/TwoThings";
 import { AD_DURATION, WaitlistAd } from "./ad/WaitlistAd";
 import { AD_FPS } from "./ad/kit";
 import { THREE_DURATION, THREE_FPS, ThreeThings } from "./three/ThreeThings";
@@ -98,6 +99,7 @@ export function RemotionRoot() {
         height={1080}
         defaultProps={{ at: T_DIDNT + 0.6, cam: { pos: [0.6, 6.0, -10] as [number, number, number], look: [0, 5.7, -5] as [number, number, number], fov: 40 } }}
       />
+      <Composition id="TwoThings" component={TwoThings} durationInFrames={TWO_DURATION} fps={60} width={1080} height={1920} />
     </>
   );
 }

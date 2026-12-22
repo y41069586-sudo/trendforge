@@ -14,3 +14,5 @@ public/roblox
 public/explainer
 public/mascot
 __pycache__/
+# Blender renders (mascot/props.py, mascot/hands.py)
+public/props

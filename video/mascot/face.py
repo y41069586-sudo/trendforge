@@ -1,7 +1,8 @@
 """Face texture for the mascot: eyes, blush, mouth on a transparent 1024² canvas.
 face(open, smile, eyes, blink) -> PIL image. open 0..1 = mouth opening,
 eyes 'happy' (closed arcs) or 'open', blink 0..1, look (dx, dy) for pupils,
-wide -1..1 mouth shape (round .. spread)."""
+wide -1..1 mouth shape (round .. spread), brow None, a height 0..1, or
+(height left, height right, slant)."""
 from PIL import Image, ImageDraw, ImageFilter
 import math
 
@@ -46,8 +47,9 @@ def face(open_=0.0, smile=1.0, eyes="open", blink=0.0, look=(0.0, 0.0), brow=Non
         if brow is None:
             continue
         # brows
-        by = cy - 120 - brow * 30
-        tilt = side * (8 + brow * 6)
+        up_l, up_r, slant = brow if isinstance(brow, tuple) else (brow, brow, 8 + brow * 6)
+        by = cy - 120 - (up_l if side < 0 else up_r) * 30
+        tilt = side * slant  # slant > 0 = stern, < 0 = open, worried
         d.line([(cx - 50) * k, (by + tilt) * k, (cx + 50) * k, (by - tilt) * k], fill=INK, width=int(20 * k))
         for ex, ey in ((cx - 50, by + tilt), (cx + 50, by - tilt)):
             d.ellipse([(ex - 10) * k, (ey - 10) * k, (ex + 10) * k, (ey + 10) * k], fill=INK)
@@ -59,7 +61,10 @@ def face(open_=0.0, smile=1.0, eyes="open", blink=0.0, look=(0.0, 0.0), brow=Non
     depth = (26 + 210 * open_) * (1 - 0.1 * wide)
     if open_ < 0.06:
         # closed smile line
-        d.arc([(cx - halfw) * k, (top - 90) * k, (cx + halfw) * k, (top + 60 + 40 * smile) * k], 20, 160, fill=INK, width=int(22 * k))
+        if smile < 0:
+            d.arc([(cx - halfw) * k, (top + 10) * k, (cx + halfw) * k, (top + 120) * k], 205, 335, fill=INK, width=int(22 * k))
+        else:
+            d.arc([(cx - halfw) * k, (top - 90) * k, (cx + halfw) * k, (top + 60 + 40 * smile) * k], 20, 160, fill=INK, width=int(22 * k))
     else:
         pts = []
         for i in range(41):

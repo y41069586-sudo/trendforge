@@ -2,8 +2,9 @@
 blender -b mascot.blend -P anim.py -- <anim dir> <out dir> [start end] [pct] [samples]
 Frames are written as <out>/m_####.png with alpha.
 With <out dir> = --tips it renders nothing and writes <anim dir>/tips.json: the
-index fingertip of each hand per frame, in image coordinates (0..1, y down)."""
+index fingertip, palm and head centre per frame, in image coordinates (0..1, y down)."""
 import bpy, json, math, os, sys
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rigpose import pose  # noqa: E402
@@ -32,17 +33,37 @@ img.image_user.frame_start = 1
 img.image_user.frame_offset = 0
 img.image_user.use_auto_refresh = True
 
-for i in range(A["frames"]):
-    pose(lambda c, i=i: C[c][i], keyf=i + 1)
+sc.render.resolution_x = int(os.environ.get("WIDTH", sc.render.resolution_x))  # wider frame for stretched arms
+CAM, PIV = sc.camera, Vector((0.15, 0, 2.75))
+D0 = CAM.location - PIV
+
+
+def apply(scene, *_):
+    """pose the rig for the current frame (no keyframes: 2400 frames start in a second)"""
+    i = max(0, min(A["frames"] - 1, scene.frame_current - 1))
+    pose(lambda c: C[c][i])
+    if "cam.az" in C:  # orbit around the chest, on top of the camera from build.py
+        d = Matrix.Rotation(math.radians(C["cam.az"][i]), 3, "Z") @ D0
+        side = d.cross(Vector((0, 0, 1))).normalized()
+        d = Matrix.Rotation(math.radians(-C["cam.el"][i]), 3, side) @ d
+        CAM.location = PIV + d
+        CAM.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+
+
+bpy.app.handlers.frame_change_pre.append(apply)
 
 if OUT == "--tips":
     cam, ob = sc.camera, bpy.data.objects
-    tips = {"L": [], "R": []}
+    tips = {"L": [], "R": [], "palmL": [], "palmR": [], "head": []}
     for f in range(1, A["frames"] + 1):
         sc.frame_set(f)
         for s in "LR":
             p = world_to_camera_view(sc, cam, ob[f"tip_{s}"].matrix_world.translation)
             tips[s].append([round(p.x, 4), round(1 - p.y, 4)])
+            q = world_to_camera_view(sc, cam, ob[f"palm_{s}"].matrix_world @ Vector((0, -0.1, -0.35)))
+            tips[f"palm{s}"].append([round(q.x, 4), round(1 - q.y, 4)])
+        h = world_to_camera_view(sc, cam, ob["head_pivot"].matrix_world @ Vector((0, 0, 0.74)))
+        tips["head"].append([round(h.x, 4), round(1 - h.y, 4)])
     json.dump(tips, open(os.path.join(D, "tips.json"), "w"))
     print("TIPS", A["frames"])
     raise SystemExit(0)
@@ -68,6 +89,7 @@ sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGBA"
 sc.render.filepath = os.path.join(OUT, "m_")
 sc.frame_start, sc.frame_end = start, end
+sc.frame_step = int(os.environ.get("STEP", "1"))
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.render.render(animation=True)
 print("RENDERED", start, end)
