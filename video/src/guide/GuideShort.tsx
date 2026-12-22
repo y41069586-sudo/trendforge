@@ -8,15 +8,24 @@ import WS from "./words-short.json";
  * voice: each segment maps new-voice time to guide time through word anchors.
  */
 type Seg = { a: number; b: number; k: [number, number][] };
+const nrm = (x: string) => x.toLowerCase().replace(/[^a-z0-9']/g, "");
+/** start (or end) time of the nth occurrence of a word in the short's own voice take */
+const ws = (word: string, nth = 1, end = false) => {
+  let c = 0;
+  for (const x of WS) if (nrm(x.w) === nrm(word) && ++c === nth) return end ? x.e : x.s;
+  throw new Error(`word not found: ${word} #${nth}`);
+};
+const S1 = ws("Step", 1) - 0.1, S2 = ws("Step", 3) - 0.1, S3 = ws("Step", 4) - 0.1, S4 = ws("Lava", 2) - 0.05;
+const END = ws("bug", 1, true) + 0.5;
 const SEGS: Seg[] = [
-  { a: 0, b: 4.25, k: [[0, 0], [0.48, 0.41], [0.8, 0.88], [1.36, 1.3], [1.84, 1.89], [2.56, 2.6], [4.25, 2.9]] },
-  { a: 4.25, b: 13.3, k: [[4.25, 14.95], [5.84, 15.5], [6.28, 15.8], [6.96, 18.86], [7.44, 19.29], [9.28, 20.43], [10.0, 20.8], [10.0, 21.99], [10.56, 23.13], [11.3, 25.15], [12.24, 25.96], [13.3, 26.7]] },
-  // Risebrick + waitlist, right before the prompt step
-  { a: 13.3, b: 20.9, k: [[13.3, 36.9], [15.66, 37.39], [16.94, 39.07], [18.04, 41.05], [19.0, 41.95], [19.4, 42.4], [19.88, 43.18], [20.9, 43.95]] },
-  { a: 20.9, b: 29.02, k: [[20.9, 26.95], [21.14, 27.55], [22.34, 28.8], [22.98, 29.19], [24.02, 31.31], [24.98, 32.11], [26.02, 33.3], [26.3, 33.71], [27.26, 34.73], [28.42, 36.12], [29.02, 36.45]] },
-  { a: 29.02, b: 32.9, k: [[29.02, 48.3], [30.42, 50.92], [31.22, 52.61], [32.4, 53.5]] },
+  { a: 0, b: S1, k: [[0, 0], [ws("build"), 0.41], [ws("Roblox"), 0.88], [ws("game"), 1.3], [ws("AI"), 1.89], [ws("Like"), 2.6], [S1, 2.9]] },
+  { a: S1, b: S2, k: [[S1, 14.95], [ws("click"), 15.5], [ws("Assistant"), 15.8], [ws("turn"), 18.86], [ws("Enable"), 19.29], [ws("server"), 20.43], [ws("Step", 2), 21.5], [ws("switch"), 21.99], [ws("Claude"), 23.13], [ws("Green"), 25.26], [ws("You're"), 25.96], [S2, 26.7]] },
+  // step three: the Risebrick MCP, with the waitlist right there
+  { a: S2, b: S3, k: [[S2, 36.9], [ws("Risebrick"), 37.39], [ws("Claude", 2), 39.07], [ws("not"), 41.05], [ws("comment"), 41.95], [ws("tool"), 42.4], [ws("waitlist"), 43.18], [S3, 43.95]] },
+  { a: S3, b: S4, k: [[S3, 26.95], [ws("say"), 27.55], [ws("want"), 28.8], [ws("A", 2), 29.19], [ws("spinning"), 31.31], [ws("checkpoints"), 32.11], [ws("writes"), 33.71], [ws("builds"), 34.73], [ws("game", 2), 36.12], [S4, 36.45]] },
+  { a: S4, b: END, k: [[S4, 48.3], [ws("Tell"), 50.92], [ws("fixes"), 52.61], [END - 0.5, 53.5]] },
 ];
-export const SHORT_DURATION = Math.round(32.9 * FPS);
+export const SHORT_DURATION = Math.round(END * FPS);
 const X = 0.14; // cross-zoom overlap in seconds
 
 const warp = (k: [number, number][], t: number) => {
@@ -57,7 +66,7 @@ function Join({ t }: { t: number }) {
   );
 }
 
-const TL = 2.66, TS = 3.3; // taps on "Like" and "save"
+const TL = ws("Like") + 0.02, TS = ws("save") + 0.02; // taps on "Like" and "save"
 function LikeSave({ t }: { t: number }) {
   const a = 2.45;
   if (t < a || t > 4.3) return null;
@@ -90,14 +99,14 @@ const sfx = (at: number, file: string, volume: number) => ({ at, file, volume })
 const FX = [
   sfx(0.3, "impact", 0.5), sfx(TL, "click", 0.8), sfx(TS, "click", 0.8),
   ...SEGS.slice(1).map((s) => sfx(s.a - 0.12, "whoosh", 0.4)),
-  ...Array.from({ length: 36 }, (_, i) => sfx(22.98 + i * 0.085, `key-${(i % 4) + 1}`, 0.2)),
-  ...Array.from({ length: 12 }, (_, i) => sfx(27.37 + i * 0.1, "tick", 0.22)),
-  sfx(11.36, "impact", 0.35), sfx(31.22, "impact", 0.3),
+  ...Array.from({ length: 36 }, (_, i) => sfx(ws("A", 2) + i * 0.085, `key-${(i % 4) + 1}`, 0.2)),
+  ...Array.from({ length: 12 }, (_, i) => sfx(ws("builds") + 0.1 + i * 0.1, "tick", 0.22)),
+  sfx(ws("Green"), "impact", 0.35), sfx(ws("fixes"), "impact", 0.3),
 ];
 
 export function GuideShort() {
   const t = useCurrentFrame() / FPS;
-  const corner = t >= 4.15;
+  const corner = t >= S1 - 0.1;
   return (
     <AbsoluteFill style={{ background: "#fff", overflow: "hidden" }}>
       {SEGS.map((seg, i) => {
@@ -109,8 +118,8 @@ export function GuideShort() {
           </Sequence>
         );
       })}
-      <Mascot t={t} join layout={[[0, "hero"], [4.15, "corner"]]} dir="short60" max={1974} />
-      <Captions t={t} mascotCorner={corner} words={WS} start={4.2} />
+      <Mascot t={t} join layout={[[0, "hero"], [S1 - 0.1, "corner"]]} dir="short60" max={SHORT_DURATION} />
+      <Captions t={t} mascotCorner={corner} words={WS} start={S1 - 0.05} />
       <Join t={t} />
       <LikeSave t={t} />
       <Audio src={staticFile("voiceover/guide-short.mp3")} />
