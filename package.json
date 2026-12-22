@@ -10,6 +10,8 @@
     "snapshot:roblox": "node scripts/roblox-snapshot.mts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "framer-motion": "^15.0.2",
     "geist": "^1.10.0",
     "lenis": "^1.3.30",
