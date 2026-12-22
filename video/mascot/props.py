@@ -5,6 +5,7 @@ scenes
   claude  cream tile with a clay starburst, slow sway loop (1-240)
   hotel   haunted hotel that builds itself, frames 1-504 (see HOTEL_END, GHOST)
   glow    a gray level that gets better step by step (1-406, 30 fps)
+  kill    floating game islands for "5 mistakes" (kill_scene.py, SITE env, 30 fps)
   plan    the same hotel as an open clay model: rooms, story, scares (1-246)
   moon    "pizza tycoon on the moon" diorama that builds itself (frames = video time, 60 fps)
 With <out dir> = --track the moon scene renders nothing and writes <start> as JSON:
@@ -456,6 +457,9 @@ def text3d(txt, size, depth, m, parent, loc, rot=(math.pi / 2, 0, 0)):
     c.body, c.size, c.extrude, c.bevel_depth = txt, size, depth, size * 0.03
     c.align_x, c.align_y = "CENTER", "CENTER"
     c.offset = size * 0.035
+    f_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "title.ttf")
+    if SCENE == "kill" and os.path.exists(f_):  # Archivo Black width 104 (OFL, see public/fonts)
+        c.font, c.offset, c.bevel_depth = bpy.data.fonts.load(f_, check_existing=True), 0, size * 0.015
     c.materials.append(m)
     o = bpy.data.objects.new(txt, c)
     sc.collection.objects.link(o)
@@ -902,6 +906,9 @@ def lerp_(a, b, u):
 WORLD_KEYS = None
 
 
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kill_scene.py")).read(), "kill_scene.py", "exec")) if SCENE == "kill" else None
+
+
 def scene_plan():
     """Claude's plan as an unpainted clay model: the hotel cut open. Local times: rooms 1.5, story 2.2, scares 3.0"""
     global T0
@@ -1103,7 +1110,7 @@ def scene_plan():
     return [], {}
 
 
-res = {"logo": scene_logo, "claude": scene_claude, "moon": scene_moon, "hotel": scene_hotel, "plan": scene_plan, "glow": scene_glow}[SCENE]()
+res = {"logo": scene_logo, "claude": scene_claude, "moon": scene_moon, "hotel": scene_hotel, "plan": scene_plan, "glow": scene_glow, "kill": globals().get("scene_kill")}[SCENE]()
 
 world = bpy.data.worlds.new("w")
 sc.world = world

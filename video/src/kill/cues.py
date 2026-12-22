@@ -1,0 +1,61 @@
+"""Writes cues.json for mascot/gen_anim.py: gestures on spoken words, faces, hops and camera
+angles of the "5 mistakes that kill your Roblox game" short."""
+import json, os
+H = os.path.dirname(os.path.abspath(__file__))
+M = lambda n: ["Mistake", n]
+
+cues = {
+    "start": "mind",
+    "gestures": [
+        [0.0, "mind", {"hold": 0.55}],
+        ["kill", "aimR", {"hold": 0.9}],
+        ["Save", "you", {"hold": 0.4}],
+        ["count", "count3", {"hold": 0.5}],
+        [["you", 1], "aimL", {"hold": 0.3}],
+        [M(1), "oneR", {"hold": 0.45}],
+        ["no", "wag", {"hold": 0.5}],
+        ["what", "shrug", {"hold": 1.3}],
+        ["gone", "sideR", {"hold": 0.4}],
+        [["one", 2], "hammer", {"hold": 0.5}],
+        ["arrow", "aimR", {"hold": 1.1}],
+        ["run", "rocket", {"hold": 0.4}],
+        [M(2), "twoR", {"hold": 0.4}],
+        ["jumps", "wiggle", {"hold": 0.7}],
+        ["joined", "wag", {"hold": 0.9}],
+        ["play", "aimR", {"hold": 0.7}],
+        ["sell", "rub", {"hold": 0.7}],
+        [M(3), "count3", {"hold": 0.4}],
+        ["Lag", "mind", {"hold": 0.6}],
+        ["loose", "sideR", {"hold": 1.0}],
+        ["anchor", "hammer", {"hold": 0.7}],
+        ["Smooth", "aimR", {"hold": 0.5}],
+        [M(4), "oneR", {"hold": 0.4}],
+        ["tested", "type", {"hold": 0.8}],
+        ["phone", "sideR", {"hold": 0.5}],
+        ["thumb", "thumbs", {"hold": 1.0}],
+        ["Device", "aimR", {"hold": 0.8}],
+        ["move", "sideR", {"hold": 0.3}],
+        [M(5), "oneR", {"hold": 0.5}],
+        ["hurts", "wag", {"hold": 0.4}],
+        ["Nothing", "mind", {"hold": 0.6}],
+        ["where", "shrug", {"hold": 1.1}],
+        ["never", "wag", {"hold": 0.6}],
+        [["save", 2], "aimR", {"hold": 0.9}],
+        ["every", "oneR", {"hold": 0.7}],
+        ["Fix", "hammer", {"hold": 0.5}],
+        ["stay", "rocket", {"hold": 0.4}],
+        ["how", "you", {"hold": 0.4}],
+        [["many", 2], "you", {"hold": 0.6}],
+        ["Zero", "aimR", {"hold": 0.8}],
+        ["honest", "mind", {"hold": 1}],
+    ],
+    "faces": [
+        [0.0, "wow"], ["kill", "oops"], ["Save", "happy"], ["count", "sly"], [M(1), "talk"], ["no", "oops"], ["Put", "talk"], ["arrow", "wow"], ["run", "happy"],
+        [M(2), "talk"], ["jumps", "wow"], ["joined", "oops"], ["play", "talk"], ["sell", "sly"], [M(3), "talk"], ["Lag", "oops"], ["anchor", "talk"], ["Smooth", "happy"],
+        [M(4), "talk"], ["phone", "sly"], ["thumb", "oops"], ["Open", "talk"], [M(5), "talk"], ["hurts", "oops"], [["save", 2], "talk"], ["Fix", "wow"], ["stay", "happy"],
+        ["how", "talk"], [["many", 2], "sly"], ["Zero", "talk"], ["honest", "wow"],
+    ],
+    "hops": ["kill", "run", "jumps", "Lag", "Smooth", "Nothing", "stay"],
+    "cam": [[0.0, 0, 0], [M(1), 9, 1], ["what", 4, -3], ["gone", 9, 1], ["where", 4, -3], ["He", 9, 1], ["Fix", 0, 0]],
+}
+json.dump(cues, open(H + "/cues.json", "w"), indent=1)
