@@ -55,6 +55,8 @@ local runtime: { [string]: any } = {
 	CameraOffset = roblox.Vector3.zero,
 	IsLoaded = true,
 	TimeLength = 1,
+	OnServerInvoke = false,
+	TextFits = true,
 }
 local defaults: { [string]: { [string]: any } } = {
 	Humanoid = { Health = 100, MaxHealth = 100, WalkSpeed = 16, JumpPower = 50, JumpHeight = 7.2, Sit = false },

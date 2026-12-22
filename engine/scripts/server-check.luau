@@ -1,17 +1,29 @@
 --!strict
--- Executed only by the owner on a version of the isolated hospital test place.
+-- Executed only by the owner on a version of an isolated test place. Works for any built game.
 local root = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge", 15)
 assert(root, "Missing runtime")
 local config = require(root:WaitForChild("Config") :: ModuleScript) :: any
-assert(config.meta.title == "The Ninth Pulse" and #config.story == 3, "Wrong place")
-local map = workspace:WaitForChild("Map", 10)
-assert(map, "Missing map")
-for _, room in config.world.rooms do
-	local model = map:FindFirstChild(room.id)
+assert(type(config.meta.title) == "string", "Wrong place")
+local map = workspace:FindFirstChild("Map")
+for _, room in if config.world and config.world.rooms then config.world.rooms else {} do
+	local model = map and map:FindFirstChild(room.id)
 	assert(model and model:FindFirstChild("Waypoint"), "Missing waypoint")
 end
 local systems = root:WaitForChild("Systems")
-local products = require(systems:WaitForChild("monetization"):WaitForChild("products") :: ModuleScript) :: any
+local loaded = 0
+for _, node in systems:GetDescendants() do
+	if node:IsA("ModuleScript") then
+		assert((require :: any)(node) ~= nil, "Empty module")
+		loaded += 1
+	end
+end
+assert(loaded > 0, "No systems")
+local shop = systems:FindFirstChild("monetization")
+local sold = shop and shop:FindFirstChild("products")
+if not sold then
+	return "risebrick-logic-v1"
+end
+local products = require(sold :: ModuleScript) :: any
 local save = require(systems:WaitForChild("core"):WaitForChild("save") :: ModuleScript) :: any
 local profile = save.claim(nil, "one", 0, 10, 1, {})
 local signals = 0
@@ -23,7 +35,10 @@ end, function()
 	signals += 1
 end, "pending", "granted")
 local receipt = { PlayerId = 1, ProductId = 7, PurchaseId = "synthetic" }
-assert(receive(receipt) == "granted" and receive(receipt) == "granted" and signals == 1, "Duplicate notification")
+for _ = 1, 2 do
+	assert(receive(receipt) == "granted", "Receipt refused")
+end
+assert(signals == 1, "Duplicate notification")
 local saved = save.write(profile, "one", 1, 10, profile.data, true)
 local nextProfile = save.claim(saved, "two", 2, 10, 1, {})
 profile = nextProfile

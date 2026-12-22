@@ -554,11 +554,21 @@ Reviewed the [official OpenAPI document](https://github.com/Roblox/creator-docs/
 
 1. Use a disposable, access-restricted test experience. Set ROBLOX_TEST_UNIVERSE, ROBLOX_TEST_PLACE and ROBLOX_API_KEY in the owner environment. Grant universe.place.luau-execution-session:write for that universe. Read queries also support the read scope. Task creation, polling and logs are limited to 5, 200 and 45 requests per minute respectively per key owner and IP. Serialize runs.
 2. After owner authorization set RISEBRICK_TEST_CLOUD=approved and ROBLOX_TEST_VERSION to the existing test version. Run `npm run server-check`. Alternatively leave version empty, grant universe-places:write for the test experience and run `npm run server-check -- --save-test-version out/the-ninth-pulse/game.rbxlx`. This saves an unpublished asset version via PATCH and polls its operation. No publish permission is needed.
-3. The version-specific task checks hospital markers and the production receipt handler with synthetic inputs across lease changes. It fails on missing output, errors and warnings. This does not prove MarketplaceService delivery or actual DataStore persistence. Test those separately with repeat delivery before enabling purchases. Raw remote logs are discarded.
+3. The version-specific task loads every shared system, checks the places of the plan and, if the game sells products, the production receipt handler with synthetic inputs across lease changes. It fails on missing output, errors and warnings. This does not prove MarketplaceService delivery or actual DataStore persistence. Test those separately with repeat delivery before enabling purchases. Raw remote logs are discarded.
 
 The current spec lists OAuth creation scopes game-pass:write and developer-product:write. No product creation is implemented or attempted. The [asset guide](https://create.roblox.com/docs/cloud/guides/usage-assets) accepts one animation per upload in rbxm/rbxmx up to 20 MB. Use Studio exports. Ownership follows creationContext (user or group). The [Animation Editor guide](https://create.roblox.com/docs/animation/editor) requires selecting the group as Creator for group-owned games. Reviewed 2026-12-17. Verify moderation, permission for the target experience and actual playback before marking any entry verified. Cross-owner playback, Cube licensing and the final fear questionnaire remain unverified. Keep these out of release automation.
 
 ## Studio checks • waiting for owner
+
+Start with the test copy. It needs Roblox Studio and nothing else, and works for any built game:
+
+1. `npm run studio-check -- out/<game>/game.rbxlx` writes `check.rbxlx` next to it. `game.rbxlx` stays untouched.
+2. Open `check.rbxlx` in Studio, press F5, click PLAY in the game if there is a title screen, then the green button "Prüfung starten".
+3. The figure walks to up to 24 places for at most about two and a half minutes. Afterwards click into the report, Ctrl+A, Ctrl+C.
+
+The report lists blocked ways, places where the figure falls through the ground, loose parts that dropped, frame rate, the longest stutter, sounds that did not load, texts that do not fit and all errors and warnings. Player names are replaced. It does not use prompts, drive or fly, and it does not judge how the game looks or feels. A locked place is reported as blocked as well. `src/studio-check.test.ts` runs the check offline with a wall and a hole, so that the check itself works. It proves nothing about a game.
+
+The steps below drive the reference hospital through the Studio MCP server and take screenshots.
 
 Use the [built-in Studio MCP server](https://create.roblox.com/docs/studio/mcp) on the owner's Windows or Mac test machine. Reviewed 2026-12-17. The manual documents play control, multiple Studio instances, navigation, keyboard/mouse actions, viewport captures and console output. A single command to launch multiple clients in one session remains unverified.
 
