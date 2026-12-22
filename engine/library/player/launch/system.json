@@ -1,0 +1,32 @@
+{
+  "id": "player/launch",
+  "title": "Launch into zones",
+  "summary": "Players launch an object from a pad (part Launch in an area with the role launch): a timing meter, a body motion, a camera flight through zones with their own sky and scenery, then a find from the zone it reached appears and is carried home. Distance = strength x timing x gear. Verbs throw, kick, cast, drop and press only change motion and words, direction is up, across or down. Zones and scenery come from world.site.zones and world.site.models. Gear is bought at the part Gear in an area with the role gear. Leads newcomers through throwing, placing, training and buying. The server owns timing, distance and finds. Signals Released(player, grade), Reached(player, zone, new), Landed(player, find, tier, odds), Geared(player, gear). Attributes Best, Zone, Objective, Hint, GoalAt on players. Saved.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/net", "core/save", "world/triggers", "world/models", "economy/currency", "economy/collection", "player/training", "player/motion"],
+  "config": {
+    "verb": { "type": "enum", "values": ["throw", "kick", "cast", "drop", "press"], "default": "throw", "description": "What the body does" },
+    "action": { "type": "string", "maxLength": 20, "default": "Throw", "description": "Word on the pad" },
+    "object": { "type": "string", "maxLength": 40, "default": "object", "description": "Key of the flying model" },
+    "noun": { "type": "string", "maxLength": 24, "default": "ball", "description": "Name of the flying object" },
+    "way": { "type": "enum", "values": ["up", "across", "down"], "default": "up", "description": "Direction of flight" },
+    "period": { "type": "number", "min": 0.8, "max": 5, "default": 1.7, "description": "Seconds the meter needs for one swing" },
+    "patience": { "type": "number", "min": 3, "max": 30, "default": 9, "description": "Seconds until an unused meter releases by itself" },
+    "gear": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [{ "name": "Plain trail", "factor": 1, "price": 0, "color": "ffffff" }],
+      "description": "Trails that carry further, in order",
+      "items": {
+        "type": "object",
+        "description": "One trail",
+        "fields": {
+          "name": { "type": "string", "maxLength": 24, "description": "Shown name" },
+          "factor": { "type": "number", "min": 1, "max": 1000, "description": "Distance factor" },
+          "price": { "type": "integer", "min": 0, "max": 1000000000000, "description": "Coins" },
+          "color": { "type": "string", "maxLength": 6, "description": "Color as hex" }
+        }
+      }
+    }
+  }
+}

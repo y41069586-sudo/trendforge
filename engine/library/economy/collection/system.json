@@ -1,0 +1,34 @@
+{
+  "id": "economy/collection",
+  "title": "Living collection",
+  "summary": "Each player owns a pen (area role pen, parts Drop, More, Slot1..n, sign Owner) with finds that earn coins every second. Server :Pick(zone, lift) draws a find by rarity and lucky finish, :Carry(player, find) puts it above the head of the player, who places it at Drop. A full pen keeps the better finds and sells the rest. First discoveries raise all income for good. Earnings continue for a while offline. Server :Rate(player), :Carrying(player), :Pen(player). Signals Placed(player, find, new), Sold(player, coins), Grew(player). Attributes Rate, Found, Carrying. Clients get a collection book and breathing models. Saved.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/save", "world/triggers", "world/models", "economy/currency", "player/motion"],
+  "config": {
+    "slots": { "type": "integer", "min": 1, "max": 12, "default": 6, "description": "Places in a new pen" },
+    "maxSlots": { "type": "integer", "min": 1, "max": 12, "default": 12, "description": "Places after all expansions" },
+    "slotPrice": { "type": "integer", "min": 1, "max": 1000000000, "default": 500, "description": "Price of the first extra place" },
+    "slotGrowth": { "type": "number", "min": 1, "max": 50, "default": 8, "description": "Factor for each further place" },
+    "bonus": { "type": "number", "min": 0, "max": 1, "default": 0.05, "description": "Extra income per discovered kind" },
+    "awayHours": { "type": "number", "min": 0, "max": 24, "default": 2, "description": "Longest time that pays while offline" },
+    "awayShare": { "type": "number", "min": 0, "max": 1, "default": 0.25, "description": "Share of the income while offline" },
+    "word": { "type": "string", "maxLength": 20, "default": "critter", "description": "What the finds are called" },
+    "kinds": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Everything that can be found",
+      "items": {
+        "type": "object",
+        "description": "One kind",
+        "fields": {
+          "model": { "type": "string", "maxLength": 40, "description": "Key in world.site.models" },
+          "name": { "type": "string", "maxLength": 32, "description": "Shown name" },
+          "zone": { "type": "integer", "min": 1, "max": 12, "description": "Where it lives" },
+          "tier": { "type": "integer", "min": 1, "max": 4, "description": "1 common to 4 legendary" },
+          "income": { "type": "integer", "min": 1, "max": 1000000000000, "description": "Coins per second" }
+        }
+      }
+    }
+  }
+}

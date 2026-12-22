@@ -8,10 +8,20 @@ import {
   type Mechanics,
 } from "./rules.ts";
 import { reach, thingIds } from "./things.ts";
+import { readHomage } from "./homage.ts";
+import {
+  launchSystems,
+  mapLaunch,
+  planLaunch,
+  readLaunch,
+  type LaunchMap,
+  type LaunchPlan,
+} from "./launch.ts";
 import {
   dice,
   lighter,
   machines,
+  settle,
   siteProblems,
   type Route,
   type Site,
@@ -32,6 +42,7 @@ export const activities = [
   "contest",
   "survive",
   "react",
+  "launch",
 ] as const;
 export type Activity = (typeof activities)[number];
 /** Planning hints each activity answers. Others are reported as open. */
@@ -44,6 +55,7 @@ const covers: Record<Activity, string[]> = {
   contest: ["contest", "defense", "combat"],
   survive: ["hazard", "oxygen", "defense"],
   react: ["gate", "craft", "cooperate", "puzzle"],
+  launch: ["cultivate", "gate", "grow", "shop", "save", "transport", "flight"],
 };
 const always = ["team", "navigate"];
 /** Games with rules of their own. No activity plays them, so they stay open. */
@@ -77,6 +89,8 @@ const signals: Record<Activity, { ids: string[]; words: RegExp }> = {
   },
   // Decided by the rules found in the text, see readRules.
   react: { ids: [], words: /(?!)/ },
+  // Needs an object, a far place and finds together, see readLaunch.
+  launch: { ids: [], words: /(?!)/ },
 };
 
 type Theme = {
@@ -304,6 +318,7 @@ const endings: Record<Activity, string[]> = {
   contest: ["Clash", "Arena", "Rivals"],
   survive: ["Refuge", "Vigil", "Last Light"],
   react: ["Machine", "Works", "Riddle"],
+  launch: ["Launchers", "Flingers", "Keepers"],
 };
 
 const tint = (color: string, by: number) =>
@@ -316,7 +331,13 @@ const tint = (color: string, by: number) =>
     .join("");
 type Room = World["rooms"][number];
 type Pad = NonNullable<Room["area"]>;
-type Plan = { rooms: Room[]; routes: Route[] };
+type Plan = {
+  rooms: Room[];
+  routes: Route[];
+  sky?: LaunchMap["sky"];
+  models?: LaunchMap["models"];
+  scatter?: string[];
+};
 type Point = [number, number, number];
 type Tools = {
   roll: () => number;
@@ -327,6 +348,7 @@ type Tools = {
   things: Mechanics["things"];
   /** The brief asks for steps that move. */
   moving: boolean;
+  launch?: LaunchPlan;
 };
 const area = (
   id: string,
@@ -379,6 +401,31 @@ const route = (
  * towards negative z and is entered at the origin.
  */
 const layouts: Record<Activity, (t: Tools) => Plan> = {
+  launch({ launch, look, plots, roll }) {
+    const map = mapLaunch(launch!, look.accents, plots, roll);
+    return {
+      rooms: map.areas.map((a) => {
+        const { role, width, depth, set, ...more } = a.area;
+        const room = area(
+          a.id,
+          a.x,
+          a.z,
+          role as Pad["role"],
+          width,
+          depth,
+          more as Partial<Pad>,
+          a.sign ? { sign: a.sign } : {},
+        );
+        const pad = room.area!;
+        if (set) pad.set = settle(map.models, pad, set) as Pad["set"];
+        return room;
+      }),
+      routes: map.paths.map((p) => route(p.id, "trail", p.width, p.points)),
+      sky: map.sky,
+      models: map.models,
+      scatter: map.scatter,
+    };
+  },
   react({ things, look }) {
     // What players do stands in front, what happens is seen behind it.
     const rows: Tools["things"][] = [];
@@ -823,6 +870,12 @@ function place(plan: Plan, q: number, far: number): Plan {
       ...r,
       points: r.points.map(([x, z, y]): Point => [...spin(q, x, z - far), y]),
     })),
+    sky: plan.sky?.map((s) => {
+      const [x, z] = spin(q, s.at[0], s.at[2] - far);
+      return { ...s, at: [x, s.at[1], z] };
+    }),
+    models: plan.models,
+    scatter: plan.scatter,
   };
 }
 /** Half of the width a plan needs beside its axis, in grid steps. */
@@ -836,8 +889,27 @@ const halfWidth = (p: Plan) =>
     ),
   );
 
+/** "Into space" names the way of a launch, not the place where it starts. */
+function homeOf(asked: string, set: string): Theme {
+  const rest = asked.replace(
+    /(?:in(?:s|to)?|to|zum|zur|across|über|towards?|from|up to|down to)\s+(?:(?:the|den|das|die|dem|der)\s+)?(?:\p{L}+\s+)?(?:weltall|weltraum|space|sky|himmel|mond|moon|stars?|sterne?|ocean|ozean|meer|sea|tiefsee|erdkern|core|inseln?|islands?|clouds?|wolken)/gu,
+    " ",
+  );
+  const named = themes.find((t) => t.words.test(rest));
+  if (named && named !== themes.at(-1)) return named;
+  const home = {
+    sky: "Valley",
+    land: "Valley",
+    sea: "Island",
+    deep: "Island",
+    core: "Desert",
+  }[set];
+  return themes.find((t) => t.name === home) ?? themes.at(-1)!;
+}
 /** What a brief asks players to do, and which of it a layout can answer. */
-export function readBrief(prompt: string) {
+export function readBrief(original: string) {
+  const homage = readHomage(original);
+  const prompt = homage?.brief ?? original;
   const mechanics = readRules(prompt);
   // Words inside a rule describe the rule, not another activity.
   const plan = intent(mechanics.rest.trim() || "game");
@@ -852,12 +924,18 @@ export function readBrief(prompt: string) {
         ")",
       "u",
     ).test(asked);
+  const launch = readLaunch(mechanics.rest);
   const chosen = activities.filter((a) =>
     a === "react"
       ? mechanics.rules.length > 0
-      : !denied(a) &&
-        (signals[a].ids.some((id) => ids.has(id)) ||
-          signals[a].words.test(asked)),
+      : a === "launch"
+        ? !!launch
+        : // A launch brings its own finds, flights and falls. Only words that name
+          // another activity outright add one.
+          !denied(a) &&
+          !(launch && ["gather", "fly", "survive", "climb"].includes(a)) &&
+          ((!launch && signals[a].ids.some((id) => ids.has(id))) ||
+            signals[a].words.test(asked)),
   );
   // Both run the one round every player sees, so the second one stays open.
   const second =
@@ -866,6 +944,9 @@ export function readBrief(prompt: string) {
       : [];
   const covered = new Set([...always, ...chosen.flatMap((a) => covers[a])]);
   return {
+    homage,
+    /** Choices a reader of the result should know about. They do not block. */
+    notes: launch?.notes ?? [],
     activities: chosen,
     // A name in quotes after "called" or "namens" becomes the title.
     title:
@@ -879,7 +960,10 @@ export function readBrief(prompt: string) {
       ...new Set([...asked.matchAll(foreign)].map((m) => "game: " + m[0])),
       ...mechanics.unread.map((s) => "rule: " + s),
     ],
-    look: themes.find((t) => t.words.test(asked))!,
+    launch,
+    look: launch
+      ? homeOf(asked, launch.set)
+      : themes.find((t) => t.words.test(asked))!,
     goods: goodsWords.find(([w]) => w.test(text))?.[1],
     level: /schwer|hard|difficult|extrem/.test(text)
       ? 4
@@ -890,6 +974,7 @@ export function readBrief(prompt: string) {
       new RegExp(`(${number})[\\s-]*(?:runden|laps?)\\b`, "u").exec(text)?.[1],
       3,
     ),
+    pens: launch ? 6 : 0,
     plots:
       Number(/(\d)\s*(?:plots|grundstücke|grundstücken)/.exec(text)?.[1]) || 4,
     moving: ids.has("transport") || /moving|beweglich|rising/.test(asked),
@@ -915,15 +1000,16 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     pick,
     look: { ...look, accents: [...look.accents].sort(() => roll() - 0.5) },
     level: brief.level,
-    plots: Math.max(1, Math.min(8, brief.plots)),
+    plots: brief.launch ? brief.pens : Math.max(1, Math.min(8, brief.plots)),
     things: brief.mechanics.things,
     moving: brief.moving,
+    ...(brief.launch ? { launch: planLaunch(brief.launch, seed, dice) } : {}),
   };
   if (brief.activities.length > 4)
     throw Error("An open world holds at most four activities");
   const only = brief.activities.length === 1;
   const drifting = only && brief.activities[0] === "climb" && brief.floating;
-  const plans = brief.activities
+  const plans: Plan[] = brief.activities
     .map((a) => layouts[a](tools))
     .sort((a, b) => halfWidth(b) - halfWidth(a));
   // The widest activities face each other, narrow ones fill the sides.
@@ -933,12 +1019,18 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
   const flank = Math.max(0, ...plans.slice(2).map(halfWidth));
   const rooms: Room[] = [];
   const routes: Route[] = [];
+  const sky: LaunchMap["sky"] = [];
+  const models: LaunchMap["models"] = {};
+  const scatter = [...look.scatter];
   plans.forEach((plan, i) => {
     const q = sides[i];
     const far = i < 2 && flank ? Math.max(near, flank + 2) : near;
     const placed = place(plan, q, Math.ceil(far));
     rooms.push(...placed.rooms);
     routes.push(...placed.routes);
+    sky.push(...(placed.sky ?? []));
+    Object.assign(models, placed.models);
+    scatter.push(...(placed.scatter ?? []));
     const edge = Math.floor(hubSize / 16);
     const own = plan.routes.find((r) => r.id === "Way" || r.id === "Avenue");
     const ends: Point[] = [
@@ -1007,9 +1099,11 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
       ground: look.ground,
       surround: look.surround,
       ...(look.water ? { water: look.water } : {}),
-      scatter: look.scatter,
+      scatter: scatter.slice(0, 6),
       density: 5,
       routes,
+      ...(Object.keys(models).length ? { models, sky } : {}),
+      ...(tools.launch ? { zones: tools.launch.zones } : {}),
     },
   });
 }
@@ -1046,7 +1140,11 @@ export function compileWorld(prompt: string, base?: number) {
     contest: "hold rings for their team",
     survive: `keep the ${brief.heart[0]} running through a ${brief.heart[2]}`,
     react: "work the mechanism together",
+    launch: brief.launch
+      ? `${brief.launch.action.toLowerCase()} the ${brief.launch.noun} through ${world.site!.zones!.length} zones, bring home the ${brief.launch.find}s they reach and train for more distance`
+      : "",
   };
+  const plan = brief.launch && planLaunch(brief.launch, world.seed!, dice);
   const loop = brief.activities.map((a) => verbs[a]).join(", then ");
   const coins = brief.mechanics.rules.some((r) =>
     r.effects.some((e) => e.what === "Coins"),
@@ -1076,6 +1174,7 @@ export function compileWorld(prompt: string, base?: number) {
             contest: "arena",
             survive: "survival",
             react: "adventure",
+            launch: "simulator",
           })[a],
       ),
       pitch:
@@ -1093,7 +1192,7 @@ export function compileWorld(prompt: string, base?: number) {
     },
     multiplayer: {
       min: 1,
-      max: has("produce") ? tools(brief) : 8,
+      max: brief.pens || (has("produce") ? tools(brief) : 8),
       cutscenes: "individual",
       progress: "individual",
       death: "checkpoint",
@@ -1120,6 +1219,13 @@ export function compileWorld(prompt: string, base?: number) {
         : []),
       ...(has("survive")
         ? [{ metric: "survivalSeconds", op: "gte", value: brief.seconds }]
+        : []),
+      ...(has("launch")
+        ? [
+            { metric: "launches", op: "gte", value: 4 },
+            { metric: "zonesReached", op: "gte", value: 2 },
+            { metric: "secondsToFirstFind", op: "lte", value: 60 },
+          ]
         : []),
       ...(has("react")
         ? [
@@ -1210,14 +1316,16 @@ export function compileWorld(prompt: string, base?: number) {
         : []),
       ...(has("react")
         ? [
-            ...(coins ? [{ id: "economy/currency", config: {} }] : []),
+            ...(coins && !plan ? [{ id: "economy/currency", config: {} }] : []),
             {
               id: "core/rules",
               config: {
                 rules: brief.mechanics.rules,
                 // Other activities guide each player on their own.
                 goal:
-                  has("gather") || has("produce") ? "" : brief.mechanics.goal,
+                  has("gather") || has("produce") || has("launch")
+                    ? ""
+                    : brief.mechanics.goal,
               },
             },
           ]
@@ -1231,6 +1339,7 @@ export function compileWorld(prompt: string, base?: number) {
             },
           ]
         : []),
+      ...(plan ? launchSystems(plan) : []),
       { id: "ui/hud", config: { accent: "#" + brief.look.accents[0] } },
       { id: "ui/guide", config: { color: "#" + brief.look.accents[0] } },
       {
@@ -1238,7 +1347,7 @@ export function compileWorld(prompt: string, base?: number) {
         config: {
           mood: has("drive")
             ? "drive"
-            : brief.look.preset === "space" || has("fly")
+            : brief.look.preset === "space" || has("fly") || has("launch")
               ? "wonder"
               : brief.look.preset === "day"
                 ? "bright"

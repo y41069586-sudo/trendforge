@@ -789,6 +789,12 @@ export async function generate(
     plan = await local("mechanic-planning", () => analyze(req, analysis));
     experts.push(...roster(req, plan, analysis));
     save("intent.json", plan);
+    const understood = readBrief(localBrief);
+    if (understood.homage || understood.notes.length)
+      save("reference.json", {
+        ...understood.homage,
+        choices: understood.notes,
+      });
     directionPlan = direct([prompt, twist].filter(Boolean).join(". "), plan);
     save("director.json", {
       ...directionPlan,

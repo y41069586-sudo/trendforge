@@ -5,6 +5,7 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
 local rounds = require("./check-rounds")
+local launches = require("./check-launch")
 local r = emulator.roblox
 local Vector3, CFrame = r.Vector3, r.CFrame
 
@@ -241,6 +242,9 @@ if config.systems["vehicle/flights"] then
 	evidence.safeLandings = evidence.flights
 	world.sit(pilot, nil)
 	world.leave(pilot)
+end
+if config.systems["player/launch"] then
+	(launches :: any)(world, config, map, spawn, evidence)
 end
 for _, mode in { "contest", "survive" } do
 	if config.systems["core/" .. mode] then

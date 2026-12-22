@@ -1,0 +1,100 @@
+--!strict
+-- Reads models written as text and builds them. Only `build` needs Roblox.
+local M = {}
+export type Piece = {
+	form: string,
+	at: { number },
+	size: { number },
+	color: string,
+	material: string,
+}
+local function three(text: string): { number }
+	local out = {}
+	for n in text:gmatch("[^,]+") do
+		table.insert(out, tonumber(n) :: number)
+	end
+	assert(#out == 3, "A model line needs three numbers")
+	return out
+end
+function M.parse(line: string): Piece
+	local f = line:split("|")
+	assert(#f == 5, "Bad model line " .. line)
+	return { form = f[1], at = three(f[2]), size = three(f[3]), color = f[4], material = f[5] }
+end
+-- A finish covers a whole model, so a lucky find stands out from afar.
+function M.coat(piece: Piece, coat: string?, i: number, n: number): (string | number, string)
+	local eye = piece.color == "ffffff" or piece.color == "14181f"
+	if coat == nil or eye then
+		return piece.color, piece.material
+	elseif coat == "Golden" then
+		return if i % 3 == 0 then "ffe48a" else "ffc12e", "Metal"
+	elseif coat == "Crystal" then
+		return if i % 3 == 0 then "e9fbff" else "8fe3ff", "Glass"
+	end
+	-- Prismatic: every part takes the next hue.
+	return (i - 1) / math.max(1, n), "Neon"
+end
+-- Size and turn for a shape. Cylinders lie along their own X axis.
+function M.pose(piece: Piece): (string, { number }, number, number)
+	local w, h, d = piece.size[1], piece.size[2], piece.size[3]
+	local form = piece.form
+	if form == "ball" then
+		return "Ball", { w, h, d }, 0, 0
+	elseif form == "round" then
+		return "Cylinder", { h, w, d }, 0, 90
+	elseif form == "roundX" then
+		return "Cylinder", { w, h, d }, 0, 0
+	elseif form == "roundZ" then
+		return "Cylinder", { d, h, w }, 90, 0
+	elseif form:sub(1, 5) == "slope" then
+		local turn = tonumber(form:sub(6)) :: number
+		return "Wedge", if turn % 2 == 1 then { d, h, w } else { w, h, d }, -90 * turn, 0
+	end
+	return "Block", { w, h, d }, 0, 0
+end
+export type Options = { scale: number?, coat: string?, loose: boolean? }
+function M.build(lines: { string }, options: Options?): Model
+	local o: Options = options or {}
+	local k = o.scale or 1
+	local model = Instance.new("Model")
+	local root = Instance.new("Part")
+	root.Name = "Root"
+	root.Size = Vector3.new(1, 1, 1)
+	root.Transparency = 1
+	root.Anchored = true
+	root.CanCollide = false
+	root.CanQuery = false
+	root.CanTouch = false
+	root.Massless = true
+	root.Parent = model
+	model.PrimaryPart = root
+	for i, line in lines do
+		local piece = M.parse(line)
+		local shape, size, yaw, roll = M.pose(piece)
+		local color, material = M.coat(piece, o.coat, i, #lines)
+		local part = Instance.new("Part")
+		part.Name = "P" .. i
+		part.Shape = (Enum.PartType :: any)[shape]
+		part.Size = Vector3.new(size[1], size[2], size[3]) * k
+		part.CFrame = CFrame.new(piece.at[1] * k, piece.at[2] * k, piece.at[3] * k)
+			* CFrame.Angles(0, math.rad(yaw), math.rad(roll))
+		part.Color = if type(color) == "number" then Color3.fromHSV(color, 0.6, 1) else Color3.fromHex(color)
+		part.Material = (Enum.Material :: any)[material]
+		part.TopSurface = Enum.SurfaceType.Smooth
+		part.BottomSurface = Enum.SurfaceType.Smooth
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Massless = true
+		part.Anchored = not o.loose
+		part.Parent = model
+		if o.loose then
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = root
+			weld.Part1 = part
+			weld.Parent = part
+		end
+	end
+	return model
+end
+return M

@@ -4,6 +4,7 @@ import { materials, pose, type Form } from "./shapes.ts";
 import { rgb } from "./places.ts";
 import { buildThing, buildWorkings, thingProblems } from "./things.ts";
 import { add, dot, unit, type Vec } from "./scene.ts";
+import { partsOf, pattern } from "./models.ts";
 
 /**
  * Open worlds without rooms. An area is a room of the world plan with a size of
@@ -26,9 +27,23 @@ export const roles = [
   "arena",
   "refuge",
   "supply",
+  "launch",
+  "pen",
+  "training",
+  "gear",
   "landmark",
   "scenery",
 ] as const;
+/** One model of `Site.models` on an area, in its own axes: front is -z. */
+const Placed = z.strictObject({
+  model: key,
+  at: z.tuple([z.number().min(-120).max(120), z.number().min(-120).max(120)]),
+  /** Studs above the floor. */
+  y: z.number().min(-20).max(200).default(0),
+  /** Degrees around the up axis. */
+  turn: z.number().min(-360).max(360).default(0),
+  scale: z.number().min(0.2).max(16).default(1),
+});
 export const Area = z.strictObject({
   role: z.enum(roles),
   /** Studs along x and z. */
@@ -52,6 +67,8 @@ export const Area = z.strictObject({
   scale: z.number().min(0.5).max(8).default(1),
   /** Growth stages of a plot, things to collect, supplies, or rings of an arena. */
   count: z.int().min(1).max(12).default(5),
+  /** Everything a designer places by hand, on top of what the role brings. */
+  set: z.array(Placed).max(80).optional(),
 });
 export const kinds = [
   "trail",
@@ -90,6 +107,43 @@ export const Site = z.strictObject({
   scatter: z.array(key).max(6).default([]),
   density: z.int().min(0).max(10).default(5),
   routes: z.array(Route).max(24).default([]),
+  /**
+   * Models of this world as text lines, see models.ts. Areas place them, the sky
+   * and `scatter` use them, and the running game builds them again by name.
+   */
+  models: z
+    .record(key, z.array(z.string().regex(pattern)).min(1).max(90))
+    .optional(),
+  /** Models floating above the map: grid x, studs up, grid z. */
+  sky: z
+    .array(
+      z.strictObject({
+        model: key,
+        at: z.tuple([cell, z.int().min(30).max(400), cell]),
+        turn: z.number().min(-360).max(360).default(0),
+        scale: z.number().min(0.2).max(16).default(1),
+      }),
+    )
+    .max(60)
+    .optional(),
+  /** Places far away that only exist during a flight there, nearest first. */
+  zones: z
+    .array(
+      z.strictObject({
+        name: z.string().min(1).max(28),
+        from: z.int().min(0).max(1e12),
+        sky: hex,
+        glow: hex,
+        haze: z.number().min(0).max(0.8),
+        clock: z.number().min(0).max(24),
+        scenery: z.array(key).min(1).max(8),
+        /** Land to fly over. Without it the zone is open air or water. */
+        ground: hex.optional(),
+      }),
+    )
+    .min(2)
+    .max(12)
+    .optional(),
 });
 export type Site = z.infer<typeof Site>;
 export type Route = z.infer<typeof Route>;
@@ -337,6 +391,127 @@ export function clearance(
 
 // ------------------------------------------------------------------- checks
 
+const sidesOf = (a: NonNullable<Room["area"]>) =>
+  a.turn % 2 ? [a.depth, a.width] : [a.width, a.depth];
+/** Spots an area needs for its function: x, z, half width, half depth. */
+function reserved(a: NonNullable<Room["area"]>): [string, number[]][] {
+  const [wide, deep] = sidesOf(a);
+  const out: [string, number[]][] = [
+    ["the way in", [0, -deep / 4 - 1, 4, deep / 4]],
+  ];
+  if (a.role === "launch") {
+    out.push(["the way on", [0, deep / 4 + 1, 4, deep / 4]]);
+    for (const [i, x] of padsAt(a).entries())
+      out.push(["Launch" + (i + 1), [x, 0, 6, 6]]);
+  }
+  if (a.role === "pen") {
+    out.push(
+      ["Drop", [0, -deep / 2 + 12, 5, 5]],
+      ["More", [0, deep / 2 - 8, 5, 4]],
+    );
+    slotsAt(a).forEach(([x, z], i) =>
+      out.push(["Slot" + (i + 1), [x, z, 4, 4]]),
+    );
+  }
+  if (a.role === "training")
+    stationsAt(a).forEach(([x, z], i) =>
+      out.push(["Station" + (i + 1), [x, z, 6, 6]]),
+    );
+  if (a.role === "gear") out.push(["Gear", [0, -2, 6, 6]]);
+  return out;
+}
+const padsAt = (a: NonNullable<Room["area"]>) =>
+  Array.from({ length: a.count }, (_, i) => (i - (a.count - 1) / 2) * 15);
+const slotsAt = (a: NonNullable<Room["area"]>) => {
+  const [wide, deep] = sidesOf(a);
+  // Both sides of the middle way, the places close to it first.
+  return Array.from({ length: 12 }, (_, i) => {
+    const row = Math.floor((i % 6) / 2);
+    const far = i < 6 ? wide / 2 - 19 : wide / 2 - 8.5;
+    return [(i % 2 ? 1 : -1) * far, (row - 0.7) * (deep / 2 - 12) * 0.86];
+  });
+};
+const stationsAt = (a: NonNullable<Room["area"]>) => {
+  const [wide, deep] = sidesOf(a);
+  const row = Math.ceil(a.count / 2);
+  return Array.from({ length: a.count }, (_, i) => {
+    const line = i < row ? 0 : 1;
+    const n = line ? a.count - row : row;
+    // The middle stays free, so nobody walks through a station.
+    const x = ((i - line * row + 0.5) / n - 0.5) * (wide - 12);
+    return [x, line ? deep / 2 - 12 : -deep * 0.04];
+  });
+};
+type Placement = z.input<typeof Placed>;
+/** What a placed model runs into, empty if it stands well. */
+export function blocks(
+  lines: readonly string[],
+  a: NonNullable<Room["area"]>,
+  p: Placement,
+): string {
+  const [wide, deep] = sidesOf(a);
+  const { scale: k = 1, y = 0, turn = 0 } = p;
+  const keep = reserved(a);
+  const t = (turn * Math.PI) / 180;
+  for (const part of partsOf(lines)) {
+    const [w, h, d] = part.size.map((v) => (v * k) / 2);
+    if (part.offset[1] * k - h + y > 7) continue;
+    const [ox, oz] = [part.offset[0] * k, part.offset[2] * k];
+    const x = p.at[0] + ox * Math.cos(t) - oz * Math.sin(t),
+      z = p.at[1] + ox * Math.sin(t) + oz * Math.cos(t);
+    const hw = Math.abs(w * Math.cos(t)) + Math.abs(d * Math.sin(t)),
+      hd = Math.abs(w * Math.sin(t)) + Math.abs(d * Math.cos(t));
+    if (Math.abs(x) + hw > wide / 2 + 3 || Math.abs(z) + hd > deep / 2 + 3)
+      return "the edge of the area";
+    const block = keep.find(
+      ([, [kx, kz, kw, kd]]) =>
+        Math.abs(x - kx) < hw + kw - 0.2 && Math.abs(z - kz) < hd + kd - 0.2,
+    );
+    if (block) return block[0];
+  }
+  return "";
+}
+/** Shrinks models that stand in the way and leaves out what still does not fit. */
+export function settle<P extends Placement>(
+  models: Record<string, readonly string[]>,
+  a: NonNullable<Room["area"]>,
+  set: P[],
+): P[] {
+  return set.flatMap((p) => {
+    for (const k of [1, 0.85, 0.7, 0.55]) {
+      const next = { ...p, scale: Math.round((p.scale ?? 1) * k * 100) / 100 };
+      if (next.scale >= 0.25 && !blocks(models[p.model], a, next))
+        return [next];
+    }
+    return [];
+  });
+}
+/** Models that are missing or stand where players need room. */
+function setProblems(site: Site, rooms: Room[]) {
+  const out: string[] = [];
+  const models = site.models ?? {};
+  const known = (name: string, where: string) => {
+    if (!models[name]) out.push(`${where} uses the unknown model ${name}`);
+    return !!models[name];
+  };
+  for (const s of site.sky ?? []) known(s.model, "The sky");
+  for (const zone of site.zones ?? [])
+    for (const s of zone.scenery) known(s, "Zone " + zone.name);
+  (site.zones ?? []).forEach((v, i, all) => {
+    if (i ? v.from <= all[i - 1].from : v.from !== 0)
+      out.push(
+        `Zone ${v.name} must start ${i ? "after the one before" : "at 0"}`,
+      );
+  });
+  for (const r of rooms)
+    for (const [i, p] of (r.area!.set ?? []).entries()) {
+      const where = `Area ${r.id}, set entry ${i + 1} (${p.model})`;
+      if (!known(p.model, where)) continue;
+      const hit = blocks(models[p.model], r.area!, p);
+      if (hit) out.push(`${where} blocks ${hit}, move or shrink it`);
+    }
+  return out;
+}
 /** What makes a site unplayable. Each line names the entry and what to change. */
 export function siteProblems(w: World): string[] {
   const site = w.site;
@@ -357,6 +532,7 @@ export function siteProblems(w: World): string[] {
   const ids = [...w.rooms.map((r) => r.id), ...site.routes.map((r) => r.id)];
   if (new Set(ids).size !== ids.length)
     out.push("Areas and routes need different ids");
+  out.push(...setProblems(site, areas));
   if (out.length) return out;
   areas.forEach((a, i) => {
     for (const b of areas.slice(i + 1)) {
@@ -542,6 +718,17 @@ export function follow(at: Vec, along: Vec): Frame {
   ];
   return { at, x, y, z: zAxis };
 }
+/** The same place, looking `degrees` further around. */
+function turned(f: Frame, degrees: number): Frame {
+  const a = (degrees * Math.PI) / 180;
+  const mixed = (p: number, q: number) =>
+    f.x.map((v, i) => v * p + f.z[i] * q) as Vec;
+  return {
+    ...f,
+    x: mixed(Math.cos(a), Math.sin(a)),
+    z: mixed(-Math.sin(a), Math.cos(a)),
+  };
+}
 type Look = {
   form?: Form;
   solid?: boolean;
@@ -613,6 +800,7 @@ function model(
   at: number[],
   k = 1,
   tall = k,
+  look: Look = {},
 ) {
   for (const p of parts)
     put(
@@ -621,7 +809,7 @@ function model(
       p.size.map((v, i) => v * (i === 1 ? tall : k)),
       p.color,
       p.material ?? "Metal",
-      { form: p.form },
+      { ...look, form: p.form },
     );
 }
 
@@ -690,6 +878,22 @@ export function buildSite(w: World, map: Node, tools: SiteTools) {
     const m: Node = { $className: "Model" };
     map[r.id] = m;
     area(w, r, m, tools);
+  }
+  if (site.sky?.length) {
+    const m: Node = { $className: "Model" };
+    map.Sky = m;
+    site.sky.forEach((s, i) => {
+      const at: Vec = [s.at[0] * site.step, s.at[1], s.at[2] * site.step];
+      model(
+        builder(m, turned(flat(at), s.turn)),
+        "Sky" + i,
+        partsOf(site.models![s.model]),
+        [0, 0, 0],
+        s.scale,
+        s.scale,
+        { solid: false },
+      );
+    });
   }
   const count = Object.values(map).reduce(
     (n: number, m) =>
@@ -847,7 +1051,9 @@ function landscape(
   let spent = 0;
   cells.forEach(([x, z], i) => {
     const key = site.scatter[Math.floor(roll() * site.scatter.length)];
-    const parts = tools.assets[key].parts!;
+    const parts = site.models?.[key]
+      ? partsOf(site.models[key])
+      : tools.assets[key].parts!;
     const reach = Math.max(
       ...parts.flatMap((p) =>
         [0, 2].map((k) => Math.abs(p.offset[k]) + p.size[k] / 2),
@@ -1289,6 +1495,10 @@ const padTones: Record<(typeof roles)[number], [string, string]> = {
   arena: ["c2a878", "Sand"],
   refuge: ["8b8f98", "Slate"],
   supply: ["8f8a7c", "Concrete"],
+  launch: ["cfd8df", "Marble"],
+  pen: ["8fce6a", "Grass"],
+  training: ["c98a5a", "WoodPlanks"],
+  gear: ["8f86b8", "Slate"],
   landmark: ["a39c8e", "Cobblestone"],
   scenery: ["7fae68", "Grass"],
 };
@@ -1313,9 +1523,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   world("Zone", [0, 6, 0], [a.width, 13, a.depth], "ffffff", "Concrete", {
     ghost: true,
   });
-  const turned = a.turn % 2;
-  const wide = turned ? a.depth : a.width,
-    deep = turned ? a.width : a.depth;
+  const [wide, deep] = sidesOf(a);
   const put = builder(m, flat(center, a.turn));
   // The front half stays free of tall features, so people arrive in the open.
   const front = -(deep / 2 - 8);
@@ -1385,16 +1593,45 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     } else model(put, "Prop", parts, [0, top - low * k, 0], k);
   }
   structure(a, wide, deep, put, top);
+  (a.set ?? []).forEach((s, i) => {
+    const base = flat(center, a.turn);
+    const at = [s.at[0], top + s.y, s.at[1]];
+    const spot = [base.x, base.y, base.z].reduce(
+      (v, axis, k) => add(v, axis, at[k]),
+      base.at,
+    );
+    model(
+      builder(m, turned({ ...base, at: spot }, s.turn)),
+      "Set" + i,
+      partsOf(site.models![s.model]),
+      [0, 0, 0],
+      s.scale,
+      s.scale,
+      s.y > 12 ? { solid: false } : {},
+    );
+  });
   for (const t of r.things ?? []) buildThing(t, put, top, tools.sign);
   if (r.things?.some((t) => t.to?.length))
     buildWorkings(r.things, put, top, wide, deep);
   if (
     !dressed ||
-    ["plot", "sell", "unlock", "collect", "arena", "refuge", "supply"].includes(
-      a.role,
-    )
+    [
+      "plot",
+      "sell",
+      "unlock",
+      "collect",
+      "arena",
+      "refuge",
+      "supply",
+      "launch",
+      "pen",
+      "training",
+      "gear",
+    ].includes(a.role)
   )
     features[a.role]?.({
+      back: builder(m, flat(center, (a.turn + 2) % 4)),
+      sign: tools.sign,
       put,
       wide,
       deep,
@@ -1436,7 +1673,19 @@ function trims(a: Look3, wide: number, deep: number, put: Put, top: number) {
       flush,
     );
   if (
-    ["collect", "unlock", "plot", "arena", "refuge", "supply"].includes(a.role)
+    [
+      "collect",
+      "unlock",
+      "plot",
+      "arena",
+      "refuge",
+      "supply",
+      "launch",
+      "pen",
+      "training",
+      "gear",
+    ].includes(a.role) ||
+    a.set
   )
     return;
   const inset = a.round ? 0.68 : 1;
@@ -2003,6 +2252,9 @@ type Feature = (f: {
   a: NonNullable<Room["area"]>;
   roll: () => number;
   prop: boolean;
+  /** Same area seen from behind, for parts that look away from the entrance. */
+  back: Put;
+  sign: (text: string) => Node;
 }) => void;
 const button = (
   put: Put,
@@ -2031,6 +2283,340 @@ export const machines = [
 ] as const;
 /** What the role of an area looks like. Parts keep fixed names, so code finds them. */
 const features: Partial<Record<(typeof roles)[number], Feature>> = {
+  // Pads look away from the entrance, so launches leave over the back edge.
+  launch: ({ put, back, wide, deep, top, a, sign }) => {
+    const accent = a.accent ?? "ffd23f";
+    const dark = darker(accent, 0.45);
+    const flush = { solid: false };
+    for (const [i, x] of padsAt(a).entries()) {
+      const n = "Launch" + (i + 1);
+      put(n + "Ring", [x, top + 0.1, 0], [12, 0.2, 12], accent, "Neon", {
+        form: "round",
+      });
+      put(
+        n + "Disc",
+        [x, top + 0.25, 0],
+        [10.6, 0.4, 10.6],
+        "2b333b",
+        "Metal",
+        {
+          form: "round",
+        },
+      );
+      back(n, [-x, top + 0.5, 0], [5, 0.3, 5], "f4f7fa", "SmoothPlastic");
+      for (let k = 0; k < 3; k++)
+        for (const s of [-1, 1])
+          put(
+            `${n}Arrow${k}${s < 0 ? "L" : "R"}`,
+            [x + s * 1.5, top + 0.05, 9 + k * 3],
+            [3.4, 0.08, 1.1],
+            accent,
+            "Neon",
+            flush,
+          );
+    }
+    // A low rail with lamps closes the edge the flight crosses.
+    const z = deep / 2 - 3;
+    // The gap in its middle leads on to whatever lies behind.
+    const from = 9,
+      long = wide * 0.38 - from;
+    for (const s of [-1, 1]) {
+      const n = s < 0 ? "L" : "R";
+      put(
+        "Rail" + n,
+        [s * (from + long / 2), top + 2.6, z],
+        [long, 0.5, 0.7],
+        accent,
+        "Metal",
+      );
+      for (let i = 0; i < 4; i++) {
+        const x = s * (from + (long * i) / 3);
+        put(
+          `RailPost${n}${i}`,
+          [x, top + 1.3, z],
+          [0.8, 2.6, 0.8],
+          dark,
+          "Metal",
+        );
+        put(
+          `RailLamp${n}${i}`,
+          [x, top + 3.4, z],
+          [1.2, 1.2, 1.2],
+          "fff1c9",
+          "Neon",
+          { form: "ball", ...flush },
+        );
+      }
+    }
+    // Rings on the floor point at the pads from every side.
+    for (const [i, r] of [0.94, 0.8, 0.62].entries())
+      put(
+        "Circle" + i,
+        [0, top + 0.02 + i * 0.03, 0],
+        [Math.min(wide, deep) * r, 0.04, Math.min(wide, deep) * r],
+        i === 1 ? "f4f7fa" : lighter(accent, i ? 0.55 : 0.25),
+        "SmoothPlastic",
+        { form: "round", ...flush },
+      );
+    // Two towers of light frame the pads and carry the board with the records.
+    for (const s of [-1, 1]) {
+      const n = s < 0 ? "L" : "R";
+      const x = s * (wide / 2 - 7);
+      put("Mast" + n, [x, top + 9, z - 4], [3, 18, 3], "3a424c", "Metal");
+      put("MastFoot" + n, [x, top + 0.8, z - 4], [6, 1.6, 6], dark, "Metal");
+      for (let i = 0; i < 4; i++)
+        put(
+          `MastBand${n}${i}`,
+          [x, top + 4 + i * 4.4, z - 4],
+          [3.5, 0.7, 3.5],
+          accent,
+          "Neon",
+        );
+    }
+    const x = -(wide / 2 - 14);
+    put("RecordsBack", [x, top + 7, z - 9.1], [21, 11.6, 0.8], accent, "Metal");
+    put(
+      "Records",
+      [x, top + 7, z - 9.7],
+      [20, 10.6, 0.6],
+      "1a2129",
+      "SmoothPlastic",
+    ).Sign = sign("FURTHEST ON THIS SERVER");
+    for (const s of [-1, 1])
+      put(
+        s < 0 ? "RecordsLegL" : "RecordsLegR",
+        [x + s * 7, top + 1, z - 9.1],
+        [1, 2, 1],
+        "3a424c",
+        "Metal",
+      );
+  },
+  pen: ({ put, wide, deep, top, a, sign }) => {
+    const accent = a.accent ?? "ffd23f";
+    slotsAt(a).forEach(([x, z], i) => {
+      const n = "Slot" + (i + 1);
+      put(n + "Foot", [x, top + 0.25, z], [7.6, 0.5, 7.6], "f0ead8", "Marble", {
+        form: "round",
+      });
+      put(n, [x, top + 0.6, z], [5.2, 0.3, 5.2], accent, "SmoothPlastic");
+    });
+    const front = -deep / 2;
+    put(
+      "DropRing",
+      [0, top + 0.12, front + 12],
+      [10, 0.24, 10],
+      "57e08a",
+      "Neon",
+      {
+        form: "round",
+      },
+    );
+    put(
+      "Drop",
+      [0, top + 0.35, front + 12],
+      [6, 0.3, 6],
+      "f4f7fa",
+      "SmoothPlastic",
+    );
+    const back = deep / 2;
+    put("MoreRing", [0, top + 0.12, back - 8], [7, 0.24, 7], "3aa0ff", "Neon", {
+      form: "round",
+    });
+    put(
+      "More",
+      [0, top + 0.35, back - 8],
+      [4.4, 0.3, 4.4],
+      "f4f7fa",
+      "SmoothPlastic",
+    );
+    put(
+      "MoreSign",
+      [0, top + 4.4, back - 3.4],
+      [11, 4, 0.6],
+      "1a2129",
+      "Wood",
+    ).Sign = sign("New place");
+    for (const s of [-1, 1]) {
+      const n = s < 0 ? "L" : "R";
+      put(
+        "MoreLeg" + n,
+        [s * 4.6, top + 1.2, back - 3.4],
+        [0.7, 2.4, 0.7],
+        "5a3f2a",
+        "Wood",
+      );
+      // An arch with the name of the owner.
+      put(
+        "Arch" + n,
+        [s * 8.5, top + 5.6, front + 1.4],
+        [2, 11.2, 2],
+        "f0ead8",
+        "Marble",
+      );
+      put(
+        "ArchBand" + n,
+        [s * 8.5, top + 1, front + 1.4],
+        [2.8, 2, 2.8],
+        accent,
+      );
+      put(
+        "ArchBall" + n,
+        [s * 8.5, top + 13, front + 1.4],
+        [3, 3, 3],
+        accent,
+        "Neon",
+        {
+          form: "ball",
+        },
+      );
+    }
+    put("ArchTop", [0, top + 11.6, front + 1.4], [20, 1.2, 2.6], accent);
+    put(
+      "Owner",
+      [0, top + 9.3, front + 1.4],
+      [14, 3.4, 0.8],
+      "1a2129",
+      "Wood",
+    ).Sign = sign("Free pen");
+  },
+  training: ({ put, deep, top, a, sign }) => {
+    const accent = a.accent ?? "ff7a5c";
+    const tones = [
+      "a9b0b8",
+      "c9603f",
+      "b98a55",
+      "4a525c",
+      "8a93a0",
+      "ffc83d",
+      "ff7a3a",
+      "b79bff",
+    ];
+    stationsAt(a).forEach(([x, z], i) => {
+      const n = "Station" + (i + 1);
+      const tone = tones[i % tones.length];
+      put(
+        n + "Mat",
+        [x, top + 0.12, z],
+        [11, 0.24, 9.6],
+        darker(tone, 0.35),
+        "Fabric",
+      );
+      put(n, [x, top + 0.3, z - 0.6], [5, 0.2, 5], tone, "SmoothPlastic");
+      // Every station shows a heavier bar than the one before.
+      const r = 1.5 + i * 0.28;
+      const form = (["ball", undefined, "roundX", undefined] as const)[i % 4];
+      const y = top + 2.9 + r * 0.4;
+      put(n + "Bar", [x, y, z + 3], [10.4, 0.4, 0.4], "d5dbe0", "Metal", {
+        form: "roundX",
+      });
+      for (const s of [-1, 1]) {
+        const k = s < 0 ? "L" : "R";
+        put(
+          n + "Weight" + k,
+          [x + s * 4.4, y, z + 3],
+          [i % 4 === 2 ? 1.6 : r * 1.2, r * 1.7, r * 1.7].map((v) =>
+            form === "ball" ? r * 1.6 : v,
+          ),
+          tone,
+          i > 5 ? "Neon" : i % 4 ? "Metal" : "Slate",
+          form ? { form } : {},
+        );
+        put(
+          n + "Rack" + k,
+          [x + s * 2, (top + y) / 2, z + 3.3],
+          [0.5, y - top, 0.5],
+          "2b333b",
+          "Metal",
+        );
+      }
+      put(
+        n + "Sign",
+        [x, top + 7, z + 4.6],
+        [10, 3, 0.5],
+        "1a2129",
+        "Wood",
+      ).Sign = sign("Training");
+      put(
+        n + "SignPost",
+        [x, top + 2.8, z + 4.9],
+        [0.6, 5.6, 0.4],
+        accent,
+        "Metal",
+      );
+    });
+    void deep;
+  },
+  gear: ({ put, wide, deep, top, a, sign }) => {
+    const accent = a.accent ?? "b79bff";
+    put("GearRing", [0, top + 0.12, -2], [10, 0.24, 10], accent, "Neon", {
+      form: "round",
+    });
+    put("Gear", [0, top + 0.35, -2], [6, 0.3, 6], "f4f7fa", "SmoothPlastic");
+    // Ribbons in the colors of the trails fan out behind the counter.
+    const z = deep / 2 - 6;
+    put(
+      "GearDesk",
+      [0, top + 1.6, z - 5],
+      [16, 3.2, 3],
+      darker(accent, 0.4),
+      "Wood",
+    );
+    put("GearTop", [0, top + 3.4, z - 5], [17, 0.4, 3.8], "f0ead8", "Marble");
+    const tones = [
+      "ff9ac8",
+      "8ce04a",
+      "ffe15a",
+      "8fe3ff",
+      "ff7a3a",
+      "c58bff",
+      "6ff0ff",
+    ];
+    const span = Math.min(wide - 12, 36);
+    tones.forEach((tone, i) => {
+      const t = i / (tones.length - 1);
+      const x = (t - 0.5) * span;
+      const h = 11 + Math.sin(t * Math.PI) * 6;
+      put("Ribbon" + i, [x, top + h / 2, z], [span / 9, h, 0.5], tone, "Neon");
+      put(
+        "RibbonTop" + i,
+        [x, top + h + 1, z],
+        [2.6, 2.6, 2.6],
+        tone,
+        "SmoothPlastic",
+        {
+          form: "ball",
+        },
+      );
+      put(
+        "Spool" + i,
+        [x * 0.36, top + 4.5, z - 5],
+        [1.5, 1.8, 1.5],
+        tone,
+        "SmoothPlastic",
+        {
+          form: "round",
+        },
+      );
+    });
+    put(
+      "GearFrame",
+      [0, top + 1, z + 0.8],
+      [span + 6, 2, 1.4],
+      darker(accent, 0.5),
+      "Metal",
+    );
+    put("GearSign", [0, top + 21, z], [18, 4, 0.8], "1a2129", "Wood").Sign =
+      sign("Trails");
+    for (const s of [-1, 1])
+      put(
+        s < 0 ? "GearPostL" : "GearPostR",
+        [s * (span / 2 + 3), top + 10.5, z],
+        [1, 21, 1],
+        darker(accent, 0.5),
+        "Metal",
+      );
+    put("GearBeam", [0, top + 18.4, z], [span + 7, 0.8, 1], accent, "Metal");
+  },
   start: ({ put, wide, deep, top }) => {
     for (let i = 0; i < 3; i++)
       for (const s of [-1, 1])

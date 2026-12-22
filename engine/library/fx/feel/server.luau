@@ -29,6 +29,7 @@ function S:Init(_cfg: any, ctx: any)
 	S.rules = ctx.shared["fx/feel"]
 	S.net = ctx.systems["core/net"]
 	S.systems = ctx.systems
+	S.shared = ctx.shared
 	Players.PlayerRemoving:Connect(function(p)
 		allowed[p] = nil
 		spoke[p] = nil
@@ -79,6 +80,28 @@ function S:Start()
 			S:Cue(p, "alert")
 		end
 	end)
+	local hud = S.shared["ui/hud"]
+	local short: (number) -> string = if hud then hud.short else tostring
+	on("player/training", "Rep", function(p, gain)
+		S:Cue(p, "collect", { text = "+" .. short(gain) })
+	end)
+	on("player/training", "Bought", own("open"))
+	on("player/training", "Locked", function(p, tier)
+		S:Cue(p, "deny", { text = `First {tier.name}` })
+	end)
+	on("player/launch", "Busy", own("deny"))
+	on("player/launch", "Geared", own("open"))
+	on("player/launch", "Reached", own("finish"))
+	on("economy/collection", "Placed", function(p, _, new)
+		S:Cue(p, if new then "reward" else "coins", { text = if new then "New find" else nil })
+	end)
+	on("economy/collection", "Sold", function(p, n)
+		S:Cue(p, "coins", { text = "+" .. short(n) })
+	end)
+	on("economy/collection", "Away", function(p, n)
+		S:Cue(p, "coins", { text = `+{short(n)} while away` })
+	end)
+	on("economy/collection", "Grew", own("open"))
 	on("world/areas", "Unlocked", own("open"))
 	on("economy/tycoon", "Claimed", own("open"))
 	on("world/checkpoints", "Passed", own("gate"))
@@ -86,7 +109,7 @@ function S:Start()
 	on("world/checkpoints", "Rescued", own("fall"))
 	on("economy/currency", "Paid", own("reward"))
 	on("economy/currency", "Refused", function(p, key, missing)
-		S:Cue(p, "deny", { text = `{missing} {key} missing` })
+		S:Cue(p, "deny", { text = `{if S.shared["ui/hud"] then S.shared["ui/hud"].short(missing) else missing} {key} missing` })
 	end)
 	on("world/areas", "Full", function(p)
 		S:Cue(p, "deny", { text = "Bag full" })

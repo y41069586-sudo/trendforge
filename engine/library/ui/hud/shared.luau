@@ -18,7 +18,7 @@ function M.rows(values: any): { Row }
 			table.insert(out, { key = key, value = values[key], share = math.clamp(values[key] / (values[key .. "Max"] or 100), 0, 1) })
 		end
 	end
-	for _, key in { "Coins", "Bag", "Stars" } do
+	for _, key in { "Coins", "Rate", "Power", "Bag", "Stars" } do
 		if values[key] ~= nil then
 			table.insert(out, { key = key, value = values[key] })
 		end
@@ -27,7 +27,7 @@ function M.rows(values: any): { Row }
 end
 -- 1234567 becomes 1.23M, so counters keep their width.
 function M.short(n: number): string
-	for _, step in { { 1e9, "B" }, { 1e6, "M" }, { 1e4, "K" } } do
+	for _, step in { { 1e12, "T" }, { 1e9, "B" }, { 1e6, "M" }, { 1e4, "K" } } do
 		local size, unit = step[1] :: number, step[2] :: string
 		if math.abs(n) >= size then
 			local v = n / (if unit == "K" then 1e3 else size)

@@ -27,6 +27,7 @@ local bases: { [string]: { string } } = {
 	TextLabel = { "GuiObject" },
 	ImageLabel = { "GuiObject" },
 	TextBox = { "GuiObject" },
+	ViewportFrame = { "GuiObject" },
 	TextButton = { "GuiObject", "GuiButton" },
 	ImageButton = { "GuiObject", "GuiButton" },
 	ScreenGui = { "LayerCollector" },
@@ -37,7 +38,7 @@ local bases: { [string]: { string } } = {
 local events = {}
 for name in
 	string.gmatch(
-		"Touched TouchEnded Triggered PromptShown Changed PlayerAdded PlayerRemoving CharacterAdded CharacterRemoving Died HealthChanged OnServerEvent Heartbeat Stepped ChildAdded ChildRemoved DescendantAdded Destroying AncestryChanged Completed Ended PromptGamePassPurchaseFinished PromptProductPurchaseFinished MouseClick Seated MoveToFinished StateChanged Running Jumping OnClientEvent RenderStepped PreRender Activated MouseButton1Click MouseEnter MouseLeave InputBegan InputEnded InputChanged JumpRequest Event FocusLost LastInputTypeChanged",
+		"Touched TouchEnded Triggered PromptShown Changed PlayerAdded PlayerRemoving CharacterAdded CharacterRemoving Died HealthChanged OnServerEvent Heartbeat Stepped ChildAdded ChildRemoved DescendantAdded Destroying AncestryChanged Completed Ended PromptGamePassPurchaseFinished PromptProductPurchaseFinished MouseClick Seated MoveToFinished StateChanged Running Jumping OnClientEvent RenderStepped PreRender PreSimulation Activated MouseButton1Click MouseEnter MouseLeave InputBegan InputEnded InputChanged JumpRequest Event FocusLost LastInputTypeChanged",
 		"%a+"
 	)
 do
@@ -327,9 +328,14 @@ local function open(path: string)
 	methods.FindFirstChildOfClass = first(function(c, name)
 		return data[c].class == name
 	end)
-	methods.FindFirstChildWhichIsA = first(function(c, name)
-		return c:IsA(name)
-	end)
+	function methods.FindFirstChildWhichIsA(self: any, name: string, deep: boolean?): any
+		for _, c in if deep then self:GetDescendants() else data[self].children do
+			if c:IsA(name) then
+				return c
+			end
+		end
+		return nil
+	end
 	function methods.FindFirstAncestorOfClass(self: any, name: string): any
 		local node = data[self].parent
 		while node and data[node].class ~= name do
@@ -707,6 +713,24 @@ local function open(path: string)
 	env.TweenInfo = {
 		new = function(time: number?, _style: any, _direction: any, _count: number?, _back: boolean?, wait: number?)
 			return { Time = time or 1, Delay = wait or 0 }
+		end,
+	}
+	env.Random = {
+		new = function(seed: number?)
+			local state = (seed or 1) % 2147483647
+			local function roll(): number
+				state = (state * 48271 + 11) % 2147483647
+				return state / 2147483647
+			end
+			roll()
+			return {
+				NextNumber = function(_, low: number?, high: number?)
+					return (low or 0) + roll() * ((high or 1) - (low or 0))
+				end,
+				NextInteger = function(_, low: number, high: number)
+					return low + math.floor(roll() * (high - low + 1))
+				end,
+			}
 		end,
 	}
 	for _, name in { "RaycastParams", "OverlapParams" } do

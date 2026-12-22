@@ -163,7 +163,7 @@ function M.attach(world: any, player: any): any
 			i.task.spawn(step.fn, dt)
 		end
 		local run = i.data[i.services.RunService].signals
-		for _, name in { "RenderStepped", "PreRender" } do
+		for _, name in { "RenderStepped", "PreRender", "PreSimulation" } do
 			if run[name] then
 				run[name].fire(dt)
 			end

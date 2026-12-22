@@ -182,9 +182,9 @@ Measured on `examples/hospital.json` from all 26 entrances: 26 objects in view o
 
 `npm run engine -- "Tycoon mit Rennstrecke in einer Neonstadt"` plans and builds an outdoor world without a model when every recognized action is covered. `--world` forces it.
 
-- `world.site` (`src/site.ts`) replaces the room grid. **Areas** have a role (start, finish, meeting, shop, plot, collect, sell, unlock, arena, landmark, scenery), a size, a height and an entrance side. **Routes** are trails, roads, race tracks, runways, rivers, jump courses and ring flights with ordered gates.
+- `world.site` (`src/site.ts`) replaces the room grid. **Areas** have a role (start, finish, meeting, shop, plot, collect, sell, unlock, arena, landmark, scenery, launch, training, pen, gear), a size, a height and an entrance side. **Routes** are trails, roads, race tracks, runways, rivers, jump courses and ring flights with ordered gates.
 - `siteProblems` rejects overlaps, routes through areas, steep or sharp roads, self-crossing tracks, impossible jumps and areas nobody can reach. Each message names the entry and the change.
-- `src/world-plan.ts` reads activities (drive, fly, climb, gather, produce, react) and a setting from a German or English prompt. Activities combine on one map. Recognized actions outside this list are reported as open, and the prompt then needs a model. Model runs receive the checked layout as a starting point.
+- `src/world-plan.ts` reads activities (drive, fly, climb, gather, produce, contest, survive, react, launch) and a setting from a German or English prompt. Activities combine on one map. Recognized actions outside this list are reported as open, and the prompt then needs a model. Model runs receive the checked layout as a starting point.
 - Two teams hold rings in `core/contest` (areas with the role `arena`), swords and hits are only added when the prompt mentions fighting. `core/survive` drains a heart that players feed with supplies while storms strike marked spots outside the refuge (roles `refuge` and `supply`). `scripts/check-rounds.luau` plays both to the end: a draw of rings, contested rings, attacks inside and outside the arena, two full rounds, a neglected heart that must go out and a single runner who must be able to hold out at walking speed. Both use the one shared round, so a world has one of them. `moving` on a course makes most of its steps move.
 - Three more systems run these worlds. `world/checkpoints` handles ordered gates, laps, timing, falls and moving steps. `world/areas` handles collecting, selling, unlocking, bag upgrades and plots. `vehicle/garage` builds original cars and planes.
 
@@ -193,6 +193,20 @@ Measured on `examples/hospital.json` from all 26 entrances: 26 objects in view o
 - The `site` gate plays each gated route, falls off courses, fills and sells a bag, pays for a locked area, claims and upgrades a plot and checks that a second player cannot take it.
 
 There is no physics, collision, replication, rendering or client code in the stand-in. Driving feel, jump comfort and performance still need Roblox. Combat arenas have geometry only.
+
+## Launch and collect worlds, named games
+
+`npm run engine -- "Throw a snowball over the mountains and collect penguins"` needs no model. Nothing here belongs to one genre or one game. Five building blocks can be used alone:
+- `player/launch`: pad, timing meter, body motion, camera flight through zones, find, carry home. Throw, kick, cast, drop and press differ in motion and words, the way is up, across or down. The server decides timing, distance and finds.
+- `player/training` and `economy/collection`: stations that raise a value, pens with slots, income, earnings while away, rare finishes and a book of finds.
+- `player/motion`: ten body motions as joint angles in code, so no animation has to be uploaded.
+- `world/models`: models written as short lines of parts in `world.site.models`. Creatures, scenery and projectiles come from `src/models.ts`, but a model run can write its own. `area.set` places them, `site.sky` hangs them in the air, `site.zones` describes what a flight passes.
+
+`src/launch.ts` turns a brief into zones, 32 creatures, prices and a map. `rehearse` simulates a patient player: eight zones after 0.5, 1.6, 4, 8, 14, 23, 35 and 52 minutes. `settle` shrinks or drops decoration that would block a pad. An object without a model of its own flies as a crate, and `reference.json` says so.
+
+**"Recreate <game>".** `src/homage.ts` looks the title up in `research/references.json` (public guides, own words, sources) and `research/listings.json`. Only what players do is used. Name, world, creatures, prices and code are new, and words in the prompt win over the reference. `reference.json` lists what was built, what is open and what is not documented, such as the exact map of the original. An unknown title is reported and never guessed.
+
+`scripts/check-launch.luau` plays every such world in the emulated server: good and poor timing, carrying, income, training, following only the shown goals to zone four, a second player and a player who leaves. The `client` gate runs whole flights. Trails, body motion and pacing are unseen in Roblox. Forged releases are only refused by the server's own time window. Missing compared with the game family: index rewards, trading, codes, timed events and paid passes.
 
 ## New mechanics
 

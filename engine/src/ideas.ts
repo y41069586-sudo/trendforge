@@ -8,7 +8,7 @@ import { readBrief, type Activity } from "./world-plan.ts";
  * setting and one unusual rule. How often public games already describe the
  * cross is counted, so a common one is recognized as common.
  */
-type Kind = Exclude<Activity, "react">;
+type Kind = Exclude<Activity, "react" | "launch">;
 const actions: Record<Kind, [string, RegExp][]> = {
   drive: [
     ["a race track with 3 laps", /\brac(?:e|es|ing)\b|driv|\bcars?\b|vehicle/i],

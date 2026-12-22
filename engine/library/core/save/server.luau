@@ -67,6 +67,10 @@ local function update(p: Player, fn: any, flush: boolean): boolean
 		end
 		return rules.copy(draft)
 	end)
+	if not ok then
+		-- A bug in the calling code would otherwise look like a refused purchase.
+		warn("[core/save] change dropped: " .. tostring(data))
+	end
 	if not ok or not data then
 		s.busy = false
 		return false

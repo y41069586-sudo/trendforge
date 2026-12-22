@@ -297,7 +297,7 @@ export function validateWorld(w: World, keys: string[]) {
           : [],
       ),
       ...(w.outdoor ? outdoorAssets : []),
-      ...(w.site?.scatter ?? []),
+      ...(w.site?.scatter ?? []).filter((k) => !w.site?.models?.[k]),
       ...(w.rooms.some((r) => r.building) ? districtAssets : []),
       ...w.rooms.flatMap((r) => [
         ...(r.area
@@ -331,7 +331,10 @@ export function validateWorld(w: World, keys: string[]) {
       throw Error("Missing sound " + r.ambience);
   }
   for (const k of w.site?.scatter ?? [])
-    if (assets[k].type !== "model" || assets[k].mount !== "floor")
+    if (
+      !w.site?.models?.[k] &&
+      (assets[k].type !== "model" || assets[k].mount !== "floor")
+    )
       throw Error("Scatter needs floor models: " + k);
   if (
     w.rooms.some((r) => r.openAir) &&

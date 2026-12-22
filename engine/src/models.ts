@@ -196,7 +196,11 @@ export function creature(
     for (let i = 0; i < 6; i++)
       add(
         "ball",
-        [Math.sin(i * 1.15) * 0.75, 0.75 + (i < 2 ? (2 - i) * 0.75 : 0), i * 0.8],
+        [
+          Math.sin(i * 1.15) * 0.75,
+          0.75 + (i < 2 ? (2 - i) * 0.75 : 0),
+          i * 0.8,
+        ],
         1.75 - i * 0.17,
         i % 2 ? second : main,
       );
@@ -208,7 +212,13 @@ export function creature(
     top = [0, 4.3, -0.4];
   } else if (body === "golem") {
     add("box", [0, 1.9, 0], [2.6, 2.1, 1.7], main, "Slate");
-    add("box", [0, 3.55, -0.1], [1.7, 1.25, 1.5], blend(main, "ffffff", 0.18), "Slate");
+    add(
+      "box",
+      [0, 3.55, -0.1],
+      [1.7, 1.25, 1.5],
+      blend(main, "ffffff", 0.18),
+      "Slate",
+    );
     add("box", [0, 3.55, -0.88], [1.2, 0.5, 0.1], "14181f");
     pair("box", [0.32, 3.58, -0.95], [0.32, 0.3, 0.1], glow, "Neon");
     pair("box", [1.85, 1.75, -0.1], [0.95, 2.1, 1.1], second, "Slate");
@@ -219,7 +229,12 @@ export function creature(
     top = [0, 4.2, -0.1];
   } else if (body === "moth") {
     for (let i = 0; i < 3; i++)
-      add("ball", [0, 2 - i * 0.3, i * 0.75], 1.5 - i * 0.25, i % 2 ? light : main);
+      add(
+        "ball",
+        [0, 2 - i * 0.3, i * 0.75],
+        1.5 - i * 0.25,
+        i % 2 ? light : main,
+      );
     add("ball", [0, 2.6, -0.75], 1.7, main);
     eyes(2.75, -1.35, 0.5, 0.68);
     pair("box", [1.75, 3, 0.35], [2.4, 0.16, 1.7], second);
@@ -302,7 +317,10 @@ export function creature(
 
 type Colors = { main: string; second: string; glow: string };
 /** Things that float, stand or drift in a zone. About 12 to 30 studs wide. */
-export const scenery: Record<string, (c: Colors, roll: () => number) => Line[]> = {
+export const scenery: Record<
+  string,
+  (c: Colors, roll: () => number) => Line[]
+> = {
   cloud({ main }) {
     const { out, add } = pen();
     for (const [x, y, z, s] of [
@@ -319,9 +337,27 @@ export const scenery: Record<string, (c: Colors, roll: () => number) => Line[]> 
   island({ main, second, glow }) {
     const { out, add } = pen();
     add("round", [0, 0, 0], [22, 2, 22], main, "Grass");
-    add("round", [0, -2.5, 0], [19, 3.4, 19], blend(second, "6b5a48", 0.7), "Slate");
-    add("round", [0, -6, 0], [13, 4, 13], blend(second, "5a4a3c", 0.75), "Slate");
-    add("round", [1, -9.6, 0], [6, 4, 6], blend(second, "4a3c30", 0.8), "Slate");
+    add(
+      "round",
+      [0, -2.5, 0],
+      [19, 3.4, 19],
+      blend(second, "6b5a48", 0.7),
+      "Slate",
+    );
+    add(
+      "round",
+      [0, -6, 0],
+      [13, 4, 13],
+      blend(second, "5a4a3c", 0.75),
+      "Slate",
+    );
+    add(
+      "round",
+      [1, -9.6, 0],
+      [6, 4, 6],
+      blend(second, "4a3c30", 0.8),
+      "Slate",
+    );
     add("round", [-4, 4, 2], [1.4, 7, 1.4], "8a5f3c", "Wood");
     add("ball", [-4, 9, 2], 7, second);
     add("ball", [-1.5, 7.6, 0], 5, blend(second, "ffffff", 0.15));
@@ -370,7 +406,12 @@ export const scenery: Record<string, (c: Colors, roll: () => number) => Line[]> 
       [3, -3.6, 7, 2, glow],
     ] as const) {
       add("box", [x, h / 2, z], [w, h, w], c, c === glow ? "Neon" : "Glass");
-      add("slope0", [x, h + w * 0.4, z], [w, w * 0.8, w], blend(c, "ffffff", 0.4));
+      add(
+        "slope0",
+        [x, h + w * 0.4, z],
+        [w, w * 0.8, w],
+        blend(c, "ffffff", 0.4),
+      );
     }
     return out;
   },
@@ -451,11 +492,16 @@ export const scenery: Record<string, (c: Colors, roll: () => number) => Line[]> 
     const { out, add } = pen();
     add("round", [-8, 7, 0], [6, 16, 6], main, "Slate");
     add("round", [8, 6, 0], [7, 14, 7], main, "Slate");
-    add("box", [0, 15.5, 0], [24, 4.4, 6], blend(main, "ffffff", 0.12), "Slate");
+    add(
+      "box",
+      [0, 15.5, 0],
+      [24, 4.4, 6],
+      blend(main, "ffffff", 0.12),
+      "Slate",
+    );
     add("ball", [-8, 17, 0], 7.4, second);
     add("ball", [8, 17, 0], 6.4, second);
-    for (const x of [-4, 0, 4])
-      add("ball", [x, 12.6, 0], 1.3, glow, "Neon");
+    for (const x of [-4, 0, 4]) add("ball", [x, 12.6, 0], 1.3, glow, "Neon");
     return out;
   },
   iceberg({ main, glow }) {
@@ -469,7 +515,13 @@ export const scenery: Record<string, (c: Colors, roll: () => number) => Line[]> 
   magma({ main, second, glow }) {
     const { out, add } = pen();
     add("round", [0, 0, 0], [16, 4, 16], blend(main, "2b2220", 0.7), "Slate");
-    add("round", [0, 3.4, 0], [11, 3.2, 11], blend(main, "2b2220", 0.6), "Slate");
+    add(
+      "round",
+      [0, 3.4, 0],
+      [11, 3.2, 11],
+      blend(main, "2b2220", 0.6),
+      "Slate",
+    );
     add("round", [0, 5.1, 0], [7.4, 0.5, 7.4], glow, "Neon");
     for (const [x, z] of [
       [-6, 4],
@@ -496,17 +548,35 @@ export const scenery: Record<string, (c: Colors, roll: () => number) => Line[]> 
   roots({ main, second, glow }) {
     const { out, add } = pen();
     for (const [i, x] of [-7, -2, 3, 8].entries()) {
-      add("round", [x, 5, i % 2 ? 2 : -2], [2, 14, 2], blend(main, "5a3f2a", 0.7), "Wood");
+      add(
+        "round",
+        [x, 5, i % 2 ? 2 : -2],
+        [2, 14, 2],
+        blend(main, "5a3f2a", 0.7),
+        "Wood",
+      );
       add("ball", [x, -2.4, i % 2 ? 2 : -2], 3, blend(second, "5a3f2a", 0.4));
     }
-    add("roundX", [0, 9, 0], [22, 1.8, 1.8], blend(main, "5a3f2a", 0.6), "Wood");
+    add(
+      "roundX",
+      [0, 9, 0],
+      [22, 1.8, 1.8],
+      blend(main, "5a3f2a", 0.6),
+      "Wood",
+    );
     add("ball", [0, 5, 0], 1.8, glow, "Neon");
     return out;
   },
   wreck({ main, second, glow }) {
     const { out, add } = pen();
     add("box", [0, 2, 0], [8, 5, 20], blend(main, "6b4a30", 0.7), "WoodPlanks");
-    add("slope0", [0, 3, -13], [8, 7, 6], blend(main, "6b4a30", 0.6), "WoodPlanks");
+    add(
+      "slope0",
+      [0, 3, -13],
+      [8, 7, 6],
+      blend(main, "6b4a30", 0.6),
+      "WoodPlanks",
+    );
     add("box", [0, 6, 7], [8, 4, 6], blend(main, "7a5638", 0.7), "WoodPlanks");
     add("round", [0, 11, -2], [1, 14, 1], "8a5f3c", "Wood");
     add("box", [0, 13, -2], [10, 6, 0.3], second, "Fabric");
@@ -602,6 +672,18 @@ export const projectiles: Record<string, (c: Colors) => Line[]> = {
     add("round", [0, 2.6, 0], [2.3, 0.45, 2.3], main, "Metal");
     add("round", [0, 0.25, 0], [2.3, 0.5, 2.3], main, "Metal");
     add("ball", [0, 3, 0], 0.7, second, "Metal");
+    return out;
+  },
+  lure({ main, second, glow }) {
+    const { out, add } = pen();
+    add("ball", [0, 1.9, 0], 2.2, second);
+    add("ball", [0, 2.15, 0], 2.15, main);
+    add("round", [0, 1.9, 0], [2.3, 0.24, 2.3], "2b333b");
+    add("round", [0, 3.4, 0], [0.4, 0.9, 0.4], "2b333b");
+    add("ball", [0, 3.9, 0], 0.7, glow, "Neon");
+    add("round", [0, 0.6, 0], [0.22, 1, 0.22], "c5ced6", "Metal");
+    add("box", [0.35, 0.1, 0], [0.8, 0.22, 0.22], "c5ced6", "Metal");
+    add("box", [0.68, 0.4, 0], [0.22, 0.6, 0.22], "c5ced6", "Metal");
     return out;
   },
   fruit({ main, second }) {

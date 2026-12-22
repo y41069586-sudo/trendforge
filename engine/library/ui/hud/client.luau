@@ -9,6 +9,8 @@ local tones: { [string]: Color3 } = {
 	Stamina = Color3.fromRGB(95, 208, 255),
 	Battery = Color3.fromRGB(255, 210, 63),
 	Coins = Color3.fromRGB(255, 200, 48),
+	Rate = Color3.fromRGB(140, 224, 74),
+	Power = Color3.fromRGB(255, 122, 92),
 	Stars = Color3.fromRGB(255, 255, 255),
 }
 
@@ -150,6 +152,8 @@ function S:Start()
 			Stamina = player:GetAttribute("Stamina"),
 			Battery = player:GetAttribute("Battery"),
 			Coins = player:GetAttribute("Coins"),
+			Rate = player:GetAttribute("Rate"),
+			Power = player:GetAttribute("Power"),
 			Bag = player:GetAttribute("Bag"),
 			Stars = root:GetAttribute("TeamStars"),
 		}
@@ -168,7 +172,10 @@ function S:Start()
 					TweenService:Create(r.fill, TweenInfo.new(0.25), { Size = UDim2.fromScale(v.share, 1) }):Play()
 				end
 			else
-				r.text.Text = (if v.key == "Coins" then "" else v.key .. " ") .. S.rules.short(v.value)
+				r.text.Text = if v.key == "Coins"
+					then S.rules.short(v.value)
+					elseif v.key == "Rate" then `+{S.rules.short(v.value)}/s`
+					else v.key .. " " .. S.rules.short(v.value)
 				if v.value > r.last and r.last >= 0 then
 					swell(r.frame, 1.16)
 				end

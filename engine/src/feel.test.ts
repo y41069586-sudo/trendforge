@@ -29,7 +29,12 @@ const custom = (name: string, side: "server" | "client", source: string) => {
 describe("game feel and client code", { concurrency: true }, () => {
   test("every composed world gets music and reactions that suit it", () => {
     const mood = (prompt: string) =>
-      compileWorld(prompt).systems.find((s) => s.id === "fx/feel")?.config.mood;
+      (
+        compileWorld(prompt).systems.find((s) => s.id === "fx/feel")
+          ?.config as {
+          mood?: string;
+        }
+      ).mood;
     assert.equal(mood("Race cars through a neon city"), "drive");
     assert.equal(mood("Collect mushrooms in a forest and sell them"), "calm");
     assert.equal(mood("Collect apples on a farm and sell them"), "bright");
