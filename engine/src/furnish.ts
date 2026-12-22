@@ -28,6 +28,7 @@ export function furnish(r: Room, seed: number): Item[] {
   const plan = r.dressing;
   if (!plan) return [];
   const items = plan.items.slice();
+  seed += plan.variant ?? 0;
   const spots = items.some((i) => i.group === "Station")
     ? [
         [6, 13],

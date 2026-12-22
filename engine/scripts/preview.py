@@ -1,5 +1,6 @@
 """Offline geometry review of an engine-built Place. Run only in fresh background Blender."""
 import json
+import math
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -57,6 +58,10 @@ if "--rooms" in sys.argv:
                                label=r["id"]+("-west" if side<0 else "-east")))
     if not points:
         raise ValueError("No matching rooms")
+if "--views" in sys.argv:
+    # Viewpoints planned by the world review for this exact export.
+    points = json.loads(Path(sys.argv[sys.argv.index("--views")+1]).read_text())
+named = "--rooms" in sys.argv or "--views" in sys.argv
 tree = ET.parse(folder / "game.rbxlx")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -68,7 +73,7 @@ scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 scene.view_settings.exposure = 0.6
 materials = {}
-overview = outdoor and "--rooms" not in sys.argv
+overview = outdoor and not named
 if outdoor:
     scene.world = bpy.data.worlds.new("Sky")
     scene.world.color = (.55, .74, .94)
@@ -230,6 +235,15 @@ if overview:
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = extent*1.52
     cam.data.clip_end = extent*4
+if "--views" in sys.argv:
+    cam.data.sensor_fit = "VERTICAL"
+    cam.data.angle = math.radians(70)
+    cam.data.clip_end = 4096
+    scene.render.resolution_x, scene.render.resolution_y = 640, 360
+    scene.render.resolution_percentage = 100
+    scene.cycles.samples = 16
+    scene.cycles.max_bounces = 2
+    scene.cycles.use_denoising = True
 for index, point in enumerate(points):
     cam.location = position(*point["position"])
     aim = position(*point["lookAt"]) - cam.location
@@ -239,7 +253,7 @@ for index, point in enumerate(points):
         cam.data.type = "ORTHO"
         cam.data.ortho_scale = point["scale"]
         cam.rotation_euler = Matrix(((uy,ux,0),(-ux,uy,0),(0,0,1))).to_euler()
-    label = point.get("label", f"camera-{index:02}") if focus or "--rooms" in sys.argv else f"camera-{index:02}"
+    label = point.get("label", f"camera-{index:02}") if focus or named else f"camera-{index:02}"
     if not label.replace("-", "").replace("_", "").isalnum():
         raise ValueError("Invalid camera name")
     scene.render.filepath = str(folder / "preview" / (label+".png"))

@@ -22,6 +22,10 @@ import { trendBrief, repeatedLoop } from "./trends.ts";
 import { knowledge } from "./knowledge.ts";
 import { direction, specialty } from "./direction.ts";
 import { reviewExperience } from "./experience-review.ts";
+import { adopt, measureWorld, readScene } from "./measure.ts";
+import { pictures } from "./world-pictures.ts";
+import { reviewWorld, type Finding as WorldFinding } from "./world-review.ts";
+import { repairWorld, type Attempt } from "./world-repair.ts";
 import { decision, audit, rubric } from "./quality.ts";
 import { manifest as available } from "./world.ts";
 import { clusters } from "./furnish.ts";
@@ -30,6 +34,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -139,6 +144,8 @@ export type Options = {
   signal?: AbortSignal;
   replayOnly?: boolean;
   specialists?: boolean;
+  /** Checks the exported world from planned viewpoints and tries local repairs. "full" also draws them. */
+  visual?: "quick" | "full";
   base?: string;
   onCost?: (cost: {
     usd: number;
@@ -618,6 +625,18 @@ export async function generate(
   let gates: GateResult[] = [],
     issues: Finding[] = [],
     simulation: ReturnType<typeof simulate> | undefined;
+  let world:
+    | {
+        mode: string;
+        status: "repaired" | "rejected" | "kept";
+        source: string;
+        studio: string;
+        views: number;
+        attempts: Attempt[];
+        failures: string[];
+        open: WorldFinding[];
+      }
+    | undefined;
   const history: Finding[][] = [];
   const reviews: Array<
     ReturnType<typeof reviewExperience> & { round: number }
@@ -1055,6 +1074,74 @@ export async function generate(
             suggestion: note.suggestion,
           });
         }
+        if (!issues.length && options.visual && spec.world) {
+          const checked = spec;
+          const repair = await local("world-review", () =>
+            repairWorld(checked, measureWorld),
+          );
+          const folder = join(dir, "project");
+          // Measured geometry is not enough. The changed world has to pass the
+          // same gates and simulation before it replaces the working build.
+          const next = repair.changed
+            ? await local("world-gates", () => adopt(dir, repair.spec))
+            : undefined;
+          const accepted = !!next?.accepted;
+          if (next?.accepted) {
+            const names = new Set(next.gates.map((g) => g.gate));
+            gates = [...next.gates, ...gates.filter((g) => !names.has(g.gate))];
+            simulation = next.simulation;
+            inspection = next.layout;
+            reviews[reviews.length - 1] = { round, ...next.review };
+            spec = repair.spec;
+            drafts.set(round, spec);
+            save("spec.json", spec);
+            save("layout-" + round + ".json", inspection);
+            save("experience-review-" + round + ".json", reviews.at(-1));
+          }
+          const open = accepted ? repair.open : repair.before.findings;
+          world = {
+            mode: options.visual,
+            status: accepted ? "repaired" : repair.changed ? "rejected" : "kept",
+            source: "exported geometry",
+            studio: "ungesehen",
+            views: repair.before.stats.length,
+            attempts: repair.attempts,
+            failures: next?.failures.slice(0, 10) ?? [],
+            open,
+          };
+          save("world-review.json", world);
+          pending.push(
+            ...open.map(
+              (f) => "World " + f.rule + " " + (f.room || f.subject) + ": " + f.evidence,
+            ),
+          );
+          if (options.visual === "full") {
+            const versions = accepted
+              ? [
+                  { dir: join(dir, "project-before"), spec: checked },
+                  { dir: folder, spec },
+                ]
+              : [{ dir: folder, spec: checked }];
+            const drawn = await local("world-pictures", () =>
+              versions.map((v) => {
+                const scene = readScene(
+                  join(v.dir, "game.rbxlx"),
+                  join(v.dir, "geometry.json"),
+                );
+                const review = reviewWorld(v.spec, scene, audit(v.spec));
+                return { dir: v.dir, scene, review };
+              }),
+            );
+            await pictures(
+              drawn,
+              accepted
+                ? repair.attempts.filter((a) => a.accepted).map((a) => a.finding)
+                : open,
+              6,
+              join(dir, "world.png"),
+            );
+          }
+        }
         if (!issues.length) {
           if (!trend && !options.route && !delivery)
             remember(skills, id, prompt, spec, history, {
@@ -1262,6 +1349,7 @@ export async function generate(
     pending,
     history,
     reviews,
+    world,
     gates,
     issues,
     simulation,

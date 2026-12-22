@@ -12,7 +12,7 @@ import { furnish } from "./furnish.ts";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 
-import { arrange, dressing } from "./layout.ts";
+import { arrange, dressing, yardMast } from "./layout.ts";
 const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
 const grid = z.int().min(-32).max(32);
 const vec = z.tuple([z.number(), z.number(), z.number()]);
@@ -92,6 +92,8 @@ export const World = z.object({
     .optional(),
   seed: z.int().min(0).max(2147483647).optional(),
   spawn: key,
+  /** First view after spawning, in quarter turns clockwise from north (-Z). */
+  facing: z.int().min(0).max(3).optional(),
   patrol: z.array(key).default([]),
   rooms: z
     .array(
@@ -366,7 +368,7 @@ export function workspaceFor(w: World, keys: string[]) {
           const coordinate = (i - 3) * 4;
           const seam = box(
             (across ? "TileX" : "TileZ") + i,
-            [across ? coordinate : 0, -0.023, across ? 0 : coordinate],
+            [across ? coordinate : 0, -0.003, across ? 0 : coordinate],
             across ? [0.055, 0.05, 30] : [30, 0.05, 0.055],
             [0.09, 0.14, 0.15],
           );
@@ -380,7 +382,11 @@ export function workspaceFor(w: World, keys: string[]) {
       }
     }
     if (r.kind !== "yard") box("Ceiling", [0, 12.5, 0], [32, 1, 32]);
-    box("Lamp", [0, 11.4, 0], [5, 0.2, 1], warm, "Neon");
+    if (r.kind === "yard") {
+      // No ceiling to hang from. The mast stands clear of the walkways.
+      box("LampMast", [yardMast, 5.8, yardMast], [0.5, 11.6, 0.5], trim, "Metal");
+      box("Lamp", [yardMast + 2.2, 11.4, yardMast], [5, 0.2, 1], warm, "Neon");
+    } else box("Lamp", [0, 11.88, 0], [5, 0.24, 1], warm, "Neon");
     box("Zone", [0, 5, 0], [31, 10, 31], grey, "Concrete", true);
     for (const [name, dx, y, dz] of [
       ["Audio", 0, 8, 0],
@@ -400,7 +406,7 @@ export function workspaceFor(w: World, keys: string[]) {
           trim,
           "Metal",
         );
-      box("LockerTop", [-11, 7.88, 10], [4.76, 0.24, 3.52], grey, "Metal");
+      box("LockerTop", [-11, 7.86, 10], [4.52, 0.24, 3.52], grey, "Metal");
       for (let i = 0; i < 3; i++)
         box(
           "Vent" + i,
@@ -510,6 +516,8 @@ export function workspaceFor(w: World, keys: string[]) {
         );
       const wall = (n: string, o: number, width: number) => {
         side(n, o, width, 12, 6, 15.5, grey);
+        // Trims end short of the wall. Flush ends flicker at every doorway.
+        width -= 0.1;
         if (r.finish === "tile" || r.finish === "utility") {
           side(n + "Skirt", o, width, 0.46, 0.24, 15.37, [0.07, 0.15, 0.16]);
           side(
@@ -542,6 +550,16 @@ export function workspaceFor(w: World, keys: string[]) {
           header.Sign = wayfinding(neighbor.sign, dx, dz, !!link.lock);
         if (link.lock && link.from === r.id)
           side("Door", 0, 8, 9, 4.5, 15.5, trim);
+        // Solid returns keep a corridor narrow beside its side doors and carry
+        // the wall-mounted furnishings.
+        if (depth < 15 && !r.hide && !r.prop && !r.pickup && !dx)
+          for (const offset of [-9.5, 9.5])
+            box(
+              dir + (offset < 0 ? "ReturnLeft" : "ReturnRight"),
+              [offset, 6, dz * 11.25],
+              [11, 12, 7.5],
+              trim,
+            );
       } else {
         wall("Wall", 0, 32);
         if (
@@ -549,8 +567,7 @@ export function workspaceFor(w: World, keys: string[]) {
           !r.hide &&
           !r.prop &&
           !r.pickup &&
-          !dx &&
-          r.id !== w.spawn
+          !dx
         )
           side("Partition", 0, 28, 12, 6, depth, trim);
       }
@@ -563,6 +580,12 @@ export function workspaceFor(w: World, keys: string[]) {
   )
     throw Error("Outdoor part budget exceeded");
   const [x, z] = at(w.rooms.find((r) => r.id === w.spawn)!, w.outdoor?.spacing);
+  const [lookX, lookZ] = [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+  ][w.facing ?? 0];
   return {
     ...(w.rooms.some((r) => r.openAir)
       ? {
@@ -588,16 +611,16 @@ export function workspaceFor(w: World, keys: string[]) {
           x,
           16 * (w.rooms.find((r) => r.id === w.spawn)?.floor ?? 0) - 0.5,
           z,
-          1,
+          -lookZ,
           0,
-          0,
-          0,
-          1,
-          0,
-          0,
+          -lookX,
           0,
           1,
-        ],
+          0,
+          lookX,
+          0,
+          -lookZ,
+        ].map((n) => n + 0),
         Duration: 0,
         Transparency: 1,
         CanCollide: false,

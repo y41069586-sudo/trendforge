@@ -16,11 +16,14 @@ const { values: v, positionals } = parseArgs({
     paid: { type: "boolean" },
     loop: { type: "boolean" },
     route: { type: "boolean" },
+    visual: { type: "string" },
   },
 });
 if (positionals.length !== 1) throw Error('npm run engine -- "<prompt>"');
 if (v["test-model"] && (v.paid || v.trend))
   throw Error("Test model only supports offline reference prompts");
+if (v.visual !== undefined && v.visual !== "quick" && v.visual !== "full")
+  throw Error("--visual quick or --visual full");
 const reference = v["test-model"] ? example(positionals[0]) : undefined;
 if (v["test-model"] && !reference) throw Error("Unknown fixture");
 const request = {
@@ -50,6 +53,7 @@ if (v.estimate) {
     loop: v.loop,
     route: v.route,
     specialists: true,
+    visual: v.visual,
     model: v.paid ? anthropic() : reference ? fixture(reference) : undefined,
   });
   console.log(
@@ -60,6 +64,15 @@ if (v.estimate) {
     report.cost.usd,
     "USD",
   );
+  if (report.world)
+    console.log(
+      "World",
+      report.world.status,
+      report.world.attempts.filter((a) => a.accepted).length,
+      "changes kept,",
+      report.world.open.length,
+      "findings open",
+    );
   if (report.status !== "local-pass") {
     console.error(report.issues[0]?.text);
     process.exitCode = 1;

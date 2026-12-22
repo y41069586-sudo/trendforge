@@ -182,7 +182,7 @@ export function skyline(
           eaves / 2 + 1,
           0.55,
           0.65,
-          eaves + 2 - i,
+          eaves + 2.2 - i,
           1,
           wall,
         );
@@ -260,9 +260,9 @@ export function wing(
     mid,
     h + 0.5,
     -len / 2,
-    span + 1.6,
-    1,
-    len + 1.6,
+    span + 1.64,
+    1.06,
+    len + 1.66,
     roof,
     material,
   );

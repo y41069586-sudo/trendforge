@@ -20,6 +20,10 @@ const placement = z.object({
 export const dressing = z.object({
   purpose: note,
   clearPickupView: z.boolean().optional(),
+  /** Objects whose sight lines from the walkways furniture must leave free. */
+  keepClear: z.array(z.enum(["hide", "prop"])).max(2).optional(),
+  /** Starts the furnishing groups at another place, for rooms that look alike. */
+  variant: z.int().min(0).max(7).optional(),
   groups: z.array(id).max(5).optional(),
   history: note.optional(),
   condition: note.optional(),
@@ -44,6 +48,8 @@ function rotate(x: number, z: number, t: number) {
   ][t];
 }
 
+/** Corner position of the light mast in a yard, on both axes. */
+export const yardMast = -14.5;
 // Keep a full cross clear for waypoints, spawn, pursuit and emergency exits.
 export function arrange(
   r: Room,
@@ -69,6 +75,11 @@ export function arrange(
     block(6, 10, 1, 1, 1, 6.5),
     block(0, 0, 5, 1, 1, 11),
   ];
+  if (r.kind === "yard")
+    reserved.push(
+      block(yardMast, yardMast, 1, 1, 12),
+      block(yardMast + 2.2, yardMast, 5.2, 1.2, 1.2, 10.8),
+    );
   if (r.hide) reserved.push(block(-11, 9, 6, 7));
   if (r.pickup) reserved.push(block(-10, -8, 5, 6));
   if (r.pickup && plan?.clearPickupView) {
@@ -77,6 +88,22 @@ export function arrange(
     reserved.push(block(-5, -9, 10, 2, 2.4, 3), block(-10, -4.5, 2, 9, 2.4, 3));
     for (let i = 1; i <= 10; i++)
       reserved.push(block(-i, -0.9 * i, 2, 2, 2.4, 3));
+  }
+  for (const [name, x, z] of [
+    ["hide", -10, 7.4],
+    ["prop", 7, -5],
+  ] as const) {
+    if (!plan?.keepClear?.includes(name) || (name === "hide" ? !r.hide : !r.prop))
+      continue;
+    for (const [fromX, fromZ] of [
+      [0, 0],
+      [x, 0],
+      [0, z],
+    ])
+      for (let i = 0; i <= 8; i++)
+        reserved.push(
+          block(fromX + ((x - fromX) * i) / 8, fromZ + ((z - fromZ) * i) / 8, 1.6, 1.6, 2.6, 3),
+        );
   }
   // Leave the last stretch from the central aisle to the card clear.
   if (r.pickup && plan?.items.some((item) => item.group === "Station"))
@@ -173,12 +200,21 @@ export function arrange(
       const tied = options.filter((a) => distance(a) === distance(options[0]));
       box = tied[(seed + index) % tied.length];
     }
+    const relocated = box.x !== origin.x || box.z !== origin.z;
+    if (mount === "wall") {
+      // Close the tolerated gap so nothing hangs in front of its wall.
+      const flush = { ...box };
+      if (14.85 - Math.abs(box.x) - w / 2 < depth - Math.abs(box.z) - d / 2)
+        flush.x = Math.sign(box.x) * (14.85 - w / 2);
+      else flush.z = Math.sign(box.z) * (depth - d / 2);
+      if (fits(flush)) box = flush;
+    }
     used.set(id, box);
     return {
       id,
       model,
       box,
-      relocated: box.x !== origin.x || box.z !== origin.z,
+      relocated,
       parts: parts.map((p, i) => ({
         name: "Item_" + id + "_" + i,
         position: [

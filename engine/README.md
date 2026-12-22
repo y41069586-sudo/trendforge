@@ -167,6 +167,33 @@ Builds save `director.json`. Local rules combine recognized actions with the req
 
 Review `director-review-<round>.json` for potential mismatches involving story data, camera sequences or shop inclusion. These structural checks leave findings pending for human review because a custom implementation may use other systems. The playtest remains open even without flags. Recorded responses verify routing only. The 72 planning cases check transition destinations and reset structure, without executing the proposed loops.
 
+## Reviewing a whole world
+
+```bash
+npm run world-review -- examples/hospital.json --fix
+npm run engine -- "Lobby → Archive → Workshop → Power → Library" --route --max-tokens 0 --visual full
+```
+
+The first command inspects any GameSpec with a world plan. Without `--fix` it only reports. The second adds the same step to a generation run once all existing gates pass. `--visual quick` measures and repairs, `--visual full` also draws the planned views. Without `--visual` nothing changes. No model calls are made in either mode.
+
+`src/cameras.ts` derives viewpoints from links, story, target parts, buildings and cutscenes, so no genre or room name is listed. `scripts/geometry.luau` reads the parts back from `game.rbxlx` and `src/scene.ts` casts rays against them.
+
+| Finding | Measured on the export | Local repair |
+| --- | --- | --- |
+| `spawn-misses-goal` | route to the first goal outside the first view | `world.facing` |
+| `hidden-target`, `missing-target` | nine sight lines from the center and every entrance | `clearPickupView`, `keepClear`, `variant` |
+| `repeated-room` | same furnishings under rotation or mirroring | `variant` |
+| `bare-view` | under 3% of the view or fewer than three objects on entering | another matching group |
+| `hidden-exit`, `blocked-view`, `empty-surroundings` | obstructed doorway, object at the camera, empty horizon | none, reported to the role |
+| `floating`, `flicker` | detached parts, two colors in one plane | none, fix the generator or model |
+| `camera-in-wall`, `hidden-subject` | cutscene paths at five points per shot | none, reported to the role |
+
+`src/world-repair.ts` changes one field at a time, rebuilds and measures again. A change stays only if its finding disappears, no other finding appears or grows, no target loses required visibility, no object is removed and the routes, story and code are identical. At most eight attempts run. Rooms with `emptyReason` and authored item positions are left alone. The result must then pass every place gate and the simulation before it replaces the project folder. The earlier build stays in `project-before`, or in `before` for the command. Open findings are listed under `pending` in `report.json` and in `world-review.json`.
+
+`sheet.png` and `world.png` are drawn by the ray caster with neutral light. They are geometry previews, not Roblox screenshots. Add `--blender` for slower Blender previews of the same views, about 20 seconds each. Pick the number of views with `--views`.
+
+Limits: parts are treated as boxes. Objects that scripts create at runtime, lighting, fog, sound and particle effects are not measured, so machines in the tycoon and aircraft in the flight example are missing from the pictures. The turned spawn sets the part's orientation. Whether every client starts with that camera heading needs a Studio check. Passing the review says nothing about taste or fun.
+
 ## Checking a pickup in Blender
 
 From engine/ with Blender 4.3.2, the usual local build tools and RISEBRICK_TYPES set, run:

@@ -24,7 +24,7 @@ export type GateResult = {
   findings: string[];
 };
 
-const ENGINE_DIR = fileURLToPath(new URL("../", import.meta.url));
+export const ENGINE_DIR = fileURLToPath(new URL("../", import.meta.url));
 
 export function seleneGate(projectDir: string): GateResult {
   // roblox.yml is generated from Roblox's own API dump (see engine/README.md),
