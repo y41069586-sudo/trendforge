@@ -170,43 +170,152 @@ def pulse_(t, a, w=0.16):
 
 FULL = dict(base=-9, dig=-9, run=-9, palms=-9, ship=-9, crew=-9, shop=-9)
 
+
+
+# ---------------------------------------------------------------- title in the look of a game logo
+NAVY = "#141a33"
+
+
+def grad(c0, c1):
+    """glossy material, c0 at the foot and c1 at the top of every letter"""
+    m = bpy.data.materials.new("grad")
+    m.use_nodes = True
+    nt = m.node_tree
+    p = nt.nodes["Principled BSDF"]
+    p.inputs["Roughness"].default_value = 0.28
+    tc, sep, rmp = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeSeparateXYZ"), nt.nodes.new("ShaderNodeValToRGB")
+    rmp.color_ramp.elements[0].position, rmp.color_ramp.elements[1].position = 0.18, 0.85
+    rmp.color_ramp.elements[0].color, rmp.color_ramp.elements[1].color = (*srgb(c0), 1), (*srgb(c1), 1)
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    nt.links.new(sep.outputs["Y"], rmp.inputs[0])
+    nt.links.new(rmp.outputs[0], p.inputs["Base Color"])
+    nt.links.new(rmp.outputs[0], p.inputs["Emission Color"])
+    p.inputs["Emission Strength"].default_value = 0.22
+    return m
+
+
+def glyph(txt, size, depth, m, parent, z, offset=0.0, bev=0.02):
+    c = bpy.data.curves.new(txt, "FONT")
+    c.font = bpy.data.fonts.load(os.path.join(_H, "toy.ttf"), check_existing=True)
+    c.body, c.size, c.extrude, c.bevel_depth, c.offset, c.bevel_resolution = txt, size, depth, size * bev, size * offset, 3
+    c.align_x, c.align_y = "CENTER", "BOTTOM_BASELINE"
+    c.materials.append(m)
+    o = bpy.data.objects.new(txt, c)
+    sc.collection.objects.link(o)
+    o.parent, o.location = parent, (0, 0, z)
+    return o
+
+
+def advance(txt, size):
+    o = glyph(txt, size, 0, mat(NAVY), None, 0, 0, 0)
+    bpy.context.view_layer.update()
+    w = o.dimensions.x
+    bpy.data.objects.remove(o)
+    return w
+
+
+def logo(line, py, cap, colors, beats, rots, arc=0.0, track=0.03, D_=15.0, line_=0.062):
+    """one line of letters fixed to the camera. py: baseline in picture pixels, cap: letter height in pixels,
+    beats: time each letter hops (its word is spoken), arc: pixels the outer letters sit lower"""
+    U = 0.72 * D_ / 1080  # units per pixel at distance D_
+    size = cap * U / 0.70
+    face, dark = grad(*colors), mat(NAVY, 0.35)
+    hh = advance("HH", size)
+    xs, x = [], 0.0
+    for ch in line:
+        w = size * 0.24 if ch == " " else advance("H" + ch + "H", size) - hh + size * track
+        xs.append(x + w / 2)
+        x += w
+    ys = (RY / 2 - py) / 1080 + 180 / 1080
+    for i, ch in enumerate(line):
+        if ch == " ":
+            continue
+        k = (xs[i] - x / 2) / (x / 2)
+        home = Vector((xs[i] - x / 2, ys * 0.72 * D_ - arc * U * k * k, -D_))
+        g = empty("lt", home, cam)
+        glyph(ch, size, 0.30 * size, dark, g, -0.32 * size, line_, 0.03)
+        glyph(ch, size, 0.06 * size, face, g, 0.10 * size, 0.0, 0.028)
+        rz = math.radians(rots[i % len(rots)] - 5 * k * (arc > 0))
+        for f in fs:
+            t = T(f)
+            v = t - beats[i]
+            h = max(0.0, math.sin(min(1, max(0, v / 0.34)) * math.pi))
+            sq = 0.10 * math.exp(-max(0, v - 0.34) * 13) * math.cos((v - 0.34) * 26) * (v > 0.34)
+            K(g, f, home + Vector((0, 0.15 * size * h, 0.25 * size * h + 0.02 * math.sin(t * 2.4 + i))), (0.28 * h + 0.02 * math.sin(t * 2 + i), 0.05 * math.sin(t * 1.7 + i * 0.7), rz * (1 + 0.6 * h)), (1 + sq + 0.05 * h, 1 - sq + 0.05 * h, 1))
+
+
 if SITE == "stop_hook":
-    r0 = at("roblox") - 0.12
+    RY = 1600
+    r0 = at("roblox") - 0.1
     span[:] = [0.0, 4.2]
-    CAM.update(d=25, el=22, tgt=(0, 0, 1.5), az=(-6, 5))
-    pirates(dict(base=r0 + 0.1, dig=r0 + 0.62, run=r0 + 0.8, palms=r0 + 0.42, ship=r0 + 0.5, crew=r0 + 0.95, shop=r0 + 0.7))
-    # the wall of code
-    wall = empty("wall", (0, -1.6, 4.35))
-    box((13.2, 0.45, 8.0), (0, 0.3, 0), mat("#1b1f2b", 0.5), wall, 0.2)
-    for i, c in enumerate(("#ff5f57", "#febc2e", "#28c840")):
-        cyl(0.17, 0.16, (-6.0 + 0.55 * i, 0.04, 3.5), mat(c, 0.4), wall, (math.pi / 2, 0, 0), bevel=0.02, seg=24)
-    C_ = ["#c792ea", "#82aaff", "#c3e88d", "#f78c6c", "#89ddff", "#d7dceb"]
-    rows = [(0, (1.6, 2.6, 1.2)), (1, (1.0, 2.0)), (1, (2.4, 0.9, 2.6)), (2, (1.4, 3.0, 1.1)), (2, (2.2, 1.6)), (3, (1.2, 2.8, 1.5)), (2, (0.9,)), (1, (3.0, 1.3, 1.0)), (2, (1.8, 2.2, 1.6)), (1, (0.9,)), (0, (0.9,))]
-    r = random.Random(11)
-    k = 0
-    for i, (ind, ws) in enumerate(rows):
-        x = -6.0 + 0.85 * ind
-        for j, w_ in enumerate(ws):
-            c = mat(C_[(i * 2 + j * 3 + (i // 3)) % 6], 0.4, 0.25)
-            home = Vector((x + w_ / 2, -1.62, 7.0 - 0.62 * i))
-            x += w_ + 0.3
-            o = box((w_, 0.24, 0.36), home, c, None, 0.12)
-            to = Vector((r.uniform(-4.5, 4.5), r.uniform(-2.0, 1.6), r.uniform(0.3, 2.2)))
-            sp_ = Vector((r.uniform(-3, 3), r.uniform(-2, 0), r.uniform(1.0, 2.6)))
-            a = r0 + 0.012 * k
-            typed = -0.7 + 0.036 * k  # the first lines stand, the last ones are still being typed
-            k += 1
-            for f in fs:
-                t = T(f)
-                u = min(1, max(0, (t - a) / 0.62))
-                q = u * u * (3 - 2 * u)
-                p = home.lerp(to, q) + sp_ * (4 * q * (1 - q)) * 0.55
-                ty = ez(t, typed, typed + 0.12)
-                K(o, f, p + Vector((-(w_ / 2) * (1 - ty), 0, 0)), (q * 3.0 * (1 if k % 2 else -1), q * 2.2, q * 2.6), (max(0.001, ty) * (1 - 0.6 * q) * (1 - ez(u, 0.86, 1)), (1 - ez(u, 0.86, 1)) * (ty > 0.01), (1 + 0.7 * q) * (1 - ez(u, 0.86, 1)) * (ty > 0.01)))
+    CAM.update(d=25, el=24, tgt=(0, 0, 1.5), az=(-6, 5))
+    hop = lambda word, n, d=0.035: [at(word) - 0.1 + d * i for i in range(n)]
+    logo("STOP", 285, 196, ("#ff2a2a", "#ff8a3d"), hop("stop", 4, 0.045), (-7, 4, -4, 7), track=0.05)
+    logo("SCRIPTING", 456, 130, ("#ffa800", "#ffe94d"), hop("scripting", 9), (-3, 2, -2, 3), arc=12)
+    logo("ROBLOX GAMES BY HAND", 556, 56, ("#cfe0ff", "#ffffff"), hop("roblox", 6) + [0] + hop("games", 5) + [0] + hop("by", 2) + [0] + hop("hand", 4), (0,), track=0.06, line_=0.1)
+    pirates(dict(base=r0 + 0.16, dig=r0 + 0.72, run=r0 + 0.95, palms=r0 + 0.5, ship=r0 + 0.56, crew=r0 + 1.05, shop=r0 + 0.8))
+    # a keyboard as big as a level; a player hammers on it by hand (well, by foot)
+    kb = empty("kb", (0, 0, 0))
+    kb.rotation_euler = (0.16, 0, 0)
+    box((13.6, 6.1, 0.9), (0, 0.1, -0.35), mat("#2a3150", 0.4), kb, 0.35, seg=6)
+    box((13.0, 5.5, 0.2), (0, 0.1, 0.1), mat("#1b2138", 0.6), kb, 0.1)
+    rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]
+    CAPS_ = ["#ffffff", "#ffffff", "#eef2fb", "#ffffff"]
+    HOT = {"R": RED_, "O": GOLD_, "W": LIME_, "S": LIME_, "D": LIME_, "A": LIME_, "P": BLUE_, "K": CORAL_, "M": "#b06bff"}
+    r = random.Random(4)
+    path = [(0, 2), (1, 6), (0, 6), (2, 3), (1, 1), (0, 4), (1, 5), (2, 5)]  # keys he jumps on
+    TJ = 0.2
+    keys_ = []
+    for ri, row in enumerate(rows + [" "]):
+        for ci, ch in enumerate(row):
+            w_ = 6.4 if ch == " " else 1.14
+            x = 0 if ch == " " else (ci - (len(row) - 1) / 2) * 1.27
+            y = 2.05 - 1.36 * ri
+            keys_.append((ri, ci, ch, x, y, w_))
+    for k, (ri, ci, ch, x, y, w_) in enumerate(keys_):
+        g = empty("key", (0, 0, 0))
+        hot = HOT.get(ch)
+        box((w_, 1.2, 0.5), (0, 0, 0.1), mat(hot or "#c9d2e6", 0.4), g, 0.12, seg=4)
+        box((w_ - 0.2, 0.98, 0.46), (0, 0.03, 0.26), mat(hot or CAPS_[k % 4], 0.35), g, 0.14, seg=5)
+        if ch != " ":
+            o = glyph(ch, 0.72, 0.02, mat("#ffffff" if hot else NAVY, 0.4), g, 0.5, 0, 0.005)
+            o.location = (0, -0.24, 0.49)
+        to = Vector((r.uniform(-4.4, 4.4), r.uniform(-2.0, 2.0), 0.4))
+        a = r0 + 0.02 * abs(ci - 4) + 0.03 * ri
+        top = r.uniform(3.0, 5.2)
+        sp_ = (r.uniform(-4, 4), r.uniform(-5, 5), r.uniform(-3, 3))
+        for f in fs:
+            t = T(f)
+            press = 0.0
+            for j, q in enumerate(path):
+                if q == (ri, ci):
+                    v = t - TJ * j
+                    press = max(press, math.exp(-(v / 0.05) ** 2) if v < 0 else math.exp(-v * 14))
+            u = min(1, max(0, (t - a) / 0.72))
+            q = u * u * (3 - 2 * u)
+            home = Vector((x, y * math.cos(0.16), 0.32 + y * math.sin(0.16) - 0.22 * press))
+            K(g, f, home.lerp(to, q) + Vector((0, 0, top * 4 * u * (1 - u) * 0.8)), (0.16 * (1 - q) + sp_[0] * q, sp_[1] * q, sp_[2] * q), ((1 - 0.35 * q) * (1 - (0.85 * ez(u, 0, 0.45) if ch == " " else 0)) * (1 - ez(u, 0.84, 1)), (1 - 0.35 * q) * (1 - ez(u, 0.84, 1)), (1 - 0.35 * q) * (1 - ez(u, 0.84, 1))))
     for f in fs:
         t = T(f)
-        u = ez(t, r0 + 0.12, r0 + 0.62)
-        K(wall, f, (0, -1.6 + 3 * u, 4.35 - 7.5 * u * u), (-1.2 * u, 0, 0), 1 - ez(t, r0 + 0.4, r0 + 0.66))
+        u = ez(t, r0 + 0.12, r0 + 0.5)
+        K(kb, f, (0, 0, -2.0 * u), None, 1 - 0.98 * u)
+    me = guy(0, None, "#3d8bff", "#8a3f22")
+    pos = {(ri, ci): Vector((x, y, 0.86 + y * 0.16)) for ri, ci, ch, x, y, w_ in keys_}
+    land_ = Vector((0.1, -0.15, 0.86))
+    for f in fs:
+        t = T(f)
+        j = int(max(0, t / TJ))
+        if t < r0 and j + 1 < len(path):
+            u = t / TJ - j
+            p0_, p1_ = pos[path[j]], pos[path[j + 1]]
+            p = p0_.lerp(p1_, u) + Vector((0, 0, 1.5 * 4 * u * (1 - u)))
+            pose(me, f, p, FY + 0.7 * math.copysign(1, p1_.x - p0_.x) * math.sin(u * math.pi), 0.9 * math.sin(u * math.pi) * (1 if j % 2 else -1), (1.2 + 1.2 * math.sin(u * math.pi),) * 2, s=1.05, mouth=3)
+        else:
+            u = min(1, max(0, (t - r0) / 0.95))
+            st_ = pos[path[min(len(path) - 1, int(r0 / TJ))]]
+            p = st_.lerp(land_, u) + Vector((0, 0, 4.2 * 4 * u * (1 - u)))
+            joy = ez(t, r0 + 1.0, r0 + 1.15)
+            pose(me, f, p + Vector((0, 0, 0.6 * abs(math.sin(t * 8)) * joy)), FY, walk(t, 20, 0.8) * (0 < u < 1), (2.5 + 0.25 * math.sin(t * 22),) * 2, s=1.05, mouth=3, tilt=(-math.tau * ez(u, 0.05, 0.9), 0))
 
 elif SITE == "stop_isle":
     i0 = at("island") - 0.12

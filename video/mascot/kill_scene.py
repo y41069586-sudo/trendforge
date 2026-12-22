@@ -644,6 +644,6 @@ def scene_kill():
     light("rim", (6, 10, 8), 6, 900, (0, 0, 1))
     global WORLD_KEYS
     WORLD_KEYS = [(1, (0.82, 0.9, 1.0, 1), 0.85)]
-    sc.render.resolution_x, sc.render.resolution_y = 1080, 1200
+    sc.render.resolution_x, sc.render.resolution_y = 1080, 1600 if SITE == "stop_hook" else 1200
     cam_d.shift_y = 180 / 1080  # room above the island for things that drop in
     return [], {}

@@ -8,6 +8,8 @@ export function loadFonts() {
   loaded = true;
   const handle = delayRender("Loading fonts");
   const faces = [
+    // chunky toy letters of the "Stop scripting" short
+    new FontFace("Titan One", `url(${staticFile("fonts/titan-one-latin-400-normal.woff2")}) format("woff2")`, { weight: "400" }),
     // Archivo with width axis: the stretching headlines of the "Two things" short
     new FontFace("Archivo", `url(${staticFile("fonts/archivo-latin-standard-normal.woff2")}) format("woff2")`, { weight: "100 900", stretch: "62% 125%" }),
     new FontFace("Geist", `url(${staticFile("fonts/Geist-Variable.woff2")}) format("woff2")`, { weight: "100 900" }),

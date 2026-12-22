@@ -41,19 +41,18 @@ const LOOP = END - 0.5;
 type Site = "hook" | "isle" | "link" | "door" | "end";
 const RANGE = Object.fromEntries((CLIPS as [string, number, number][]).map(([n, a, b]) => [n.replace("stop_", ""), [a, b]])) as Record<Site, [number, number]>;
 
+const tall = (site: Site) => (site === "hook" ? 1600 : 1200);
 function Scene({ t, site, x = 0, y = 0, s = 1, grey = 0, shadow = true }: { t: number; site: Site; x?: number; y?: number; s?: number; grey?: number; shadow?: boolean }) {
   const [a, b] = RANGE[site];
   const n = Math.min(b, Math.max(a, Math.floor(t * 30 + 0.01) + 1));
   return (
-    <div style={{ position: "absolute", left: 0, top: 40, width: 1080, height: 1200, transform: `translate(${px(x)}, ${px(y)}) scale(${s.toFixed(4)})`, transformOrigin: "50% 65%" }}>
-      {shadow && <div style={{ position: "absolute", left: 160, top: 1040, width: 760, height: 80, background: "radial-gradient(closest-side, rgba(30,40,60,0.18), rgba(30,40,60,0))" }} />}
-      <Img src={staticFile(`props/stop/stop_${site}_${pad(n)}.webp`)} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1200, filter: grey > 0.001 ? `grayscale(${grey.toFixed(3)}) brightness(${(1 + 0.12 * grey).toFixed(3)}) contrast(${(1 - 0.25 * grey).toFixed(3)})` : shadow ? undefined : "drop-shadow(0 16px 16px rgba(30,40,60,0.26))" }} />
+    <div style={{ position: "absolute", left: 0, top: site === "hook" ? 32 : 40, width: 1080, height: tall(site), transform: `translate(${px(x)}, ${px(y)}) scale(${s.toFixed(4)})`, transformOrigin: "50% 65%" }}>
+      {shadow && <div style={{ position: "absolute", left: 160, top: site === "hook" ? 1270 : 1040, width: 760, height: 80, background: "radial-gradient(closest-side, rgba(30,40,60,0.18), rgba(30,40,60,0))" }} />}
+      <Img src={staticFile(`props/stop/stop_${site}_${pad(n)}.webp`)} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: tall(site), filter: grey > 0.001 ? `grayscale(${grey.toFixed(3)}) brightness(${(1 + 0.12 * grey).toFixed(3)}) contrast(${(1 - 0.25 * grey).toFixed(3)})` : shadow ? undefined : "drop-shadow(0 16px 16px rgba(30,40,60,0.26))" }} />
     </div>
   );
 }
 
-/** the title needs the room above the first scene */
-const HOOK_Y = 192;
 const bob = (t: number) => 5 * Math.sin(t * 2.1);
 
 function Scenes({ t }: { t: number }) {
@@ -66,34 +65,46 @@ function Scenes({ t }: { t: number }) {
   const zoom = ez(t, at("Wait") - 0.2, at("Wait") + 0.9, Easing.inOut(Easing.cubic)) * (1 - ez(t, at("tell") - 0.1, at("tell") + 0.6, Easing.inOut(Easing.cubic)));
   return (
     <>
-      {o1 < 1 && <Scene t={t} site="hook" x={-1150 * o1} y={HOOK_Y} />}
+      {o1 < 1 && <Scene t={t} site="hook" x={-1150 * o1} />}
       {t > at("island") - 0.14 && o2 < 1 && <Scene t={t} site="isle" x={-1150 * o2} y={bob(t)} s={1 - 0.05 * grey} grey={grey} />}
       {t > UNTIL && o3 < 1 && <Scene t={t} site="link" x={-1150 * o3} shadow={false} />}
-      {o3 > 0 && o4 < 1 && <Scene t={t} site="door" x={1150 * (1 - o3) - 1150 * o4} y={bob(t) + 10 * zoom} s={1 + 0.07 * zoom + 0.03 * pulse(t, NOPE + 0.3, 0.09)} />}
-      {o4 > 0 && <Scene t={t} site="end" x={1150 * (1 - o4)} y={bob(t)} s={1 + 0.05 * sp(t, at("whole") - 0.05, { damping: 14, stiffness: 160 })} />}
+      {o3 > 0 && o4 < 1 && <Scene t={t} site="door" x={1150 * (1 - o3) - 1150 * o4} y={bob(t) - 26} s={1 + 0.04 * zoom + 0.03 * pulse(t, NOPE + 0.3, 0.09)} />}
+      {o4 > 0 && <Scene t={t} site="end" x={1150 * (1 - o4)} y={bob(t) - 38} s={1 + 0.05 * sp(t, at("whole") - 0.05, { damping: 14, stiffness: 160 })} />}
     </>
   );
 }
 
 /* ------------------------------------------------------------ small parts */
 
-function Slab({ children, size, red, style }: { children: React.ReactNode; size: number; red?: boolean; style?: React.CSSProperties }) {
-  return <div style={{ display: "inline-flex", alignItems: "center", gap: size * 0.2, background: red ? RED : LIME, borderRadius: size * 0.2, boxShadow: `0 ${px(size * 0.1)} 0 ${red ? RED_D : LIME_D}`, padding: `${px(size * 0.06)} ${px(size * 0.26)} ${px(size * 0.13)}`, ...wide(size, 100, 900, red ? "#fff" : INK), lineHeight: 1, ...style }}>{children}</div>;
+const NAVY = "#141a33";
+const FILL = { red: ["#ff8a3d", "#ff2a2a"], yellow: ["#ffe94d", "#ffa800"], lime: ["#cdff6a", "#6fdc1e"], white: ["#ffffff", "#d3e2ff"] } as const;
+/** letters like a game logo: gradient, thick dark outline, chunky foot (the 2D twin of logo() in stop_scene.py) */
+function Toy({ children, size, c = "yellow", style, pop }: { children: string; size: number; c?: keyof typeof FILL; style?: React.CSSProperties; pop?: { t: number; at: number; step?: number } }) {
+  const o = size * 0.085;
+  const foot = Array.from({ length: 6 }, (_, i) => `0 ${px((size * 0.13 * (i + 1)) / 6)} 0 ${NAVY}`).join(", ");
+  const base: React.CSSProperties = { fontFamily: "Titan One", fontWeight: 400, fontSize: size, lineHeight: 1.04, letterSpacing: "0.012em", whiteSpace: "pre" };
+  const lines = children.split("\n");
+  // two passes: all outlines first, so no outline covers the face of its neighbour
+  const row = (line: string, li: number, back: boolean) => (
+    <div style={{ display: "flex", justifyContent: "center", ...(back ? {} : { position: "absolute", inset: 0 }) }}>
+      {[...line].map((ch, i) => {
+        const k = lines.slice(0, li).join("").length + i;
+        const p = pop ? sp(pop.t, pop.at + k * (pop.step ?? 0.022), { damping: 13, stiffness: 230 }) : 1;
+        const skin: React.CSSProperties = back
+          ? { color: NAVY, WebkitTextStroke: `${px(o * 2)} ${NAVY}`, textShadow: foot, strokeLinejoin: "round" }
+          : { background: `linear-gradient(${FILL[c][0]} 36%, ${FILL[c][1]} 76%)`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" };
+        return <span key={i} style={{ display: "inline-block", transform: `translateY(${px((1 - p) * size * 0.7)}) scale(${Math.max(0, p).toFixed(4)}) rotate(${((k % 2 ? 1.6 : -1.6) + (1 - p) * 14).toFixed(2)}deg)`, ...skin }}>{ch}</span>;
+      })}
+    </div>
+  );
+  return (
+    <div style={{ display: "inline-block", padding: `0 ${px(o)} ${px(size * 0.14)}`, ...style }}>
+      {lines.map((line, li) => <div key={li} style={{ position: "relative", ...base }}>{row(line, li, true)}{row(line, li, false)}</div>)}
+    </div>
+  );
 }
 
 const Check = ({ size, color = INK }: { size: number; color?: string }) => <svg width={size} height={size} viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20.5 6" fill="none" stroke={color} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" /></svg>;
-
-const oct = (r: number) => Array.from({ length: 8 }, (_, i) => `${(150 + r * Math.cos(((i + 0.5) * Math.PI) / 4)).toFixed(1)},${(150 + r * Math.sin(((i + 0.5) * Math.PI) / 4)).toFixed(1)}`).join(" ");
-function StopSign({ size, style }: { size: number; style?: React.CSSProperties }) {
-  return (
-    <svg width={size} height={size * 1.08} viewBox="0 0 300 324" style={style}>
-      <polygon points={oct(142)} transform="translate(0 20)" fill={RED_D} stroke={RED_D} strokeWidth={14} strokeLinejoin="round" />
-      <polygon points={oct(142)} fill={RED} stroke={RED} strokeWidth={14} strokeLinejoin="round" />
-      <polygon points={oct(128)} fill="none" stroke="#fff" strokeWidth={9} strokeLinejoin="round" />
-      <text x={150} y={181} textAnchor="middle" fill="#fff" style={{ fontFamily: "Archivo", fontWeight: 900, fontSize: 88, fontVariationSettings: '"wdth" 78, "wght" 900', letterSpacing: "-0.02em" }}>STOP</text>
-    </svg>
-  );
-}
 
 /** text that types itself between a and b; words can carry their own times */
 function typedAt(words: [string, number][], t: number) {
@@ -107,39 +118,29 @@ function typedAt(words: [string, number][], t: number) {
 }
 const Caret = ({ t, h, color = CLAY }: { t: number; h: number; color?: string }) => <span style={{ display: "inline-block", width: 8, height: h, marginLeft: 6, verticalAlign: "-0.14em", borderRadius: 3, background: color, opacity: Math.sin(t * 9) > -0.4 ? 1 : 0 }} />;
 
-/* ------------------------------------------------------------ 1 title */
+/* ------------------------------------------------------------ 1 save this (the title itself is part of the 3D scene) */
 
-function Title({ t }: { t: number }) {
+function Save({ t }: { t: number }) {
+  const a = at("Save") - 0.08;
   const off = ez(t, SOON - 0.1, SOON + 0.28, EXPO);
-  if (off >= 1) return null;
-  const hit = (w: string, n = 1) => 1 + 0.045 * pulse(t, at(w, n) - 0.03, 0.1);
-  const strike = ez(t, at("hand") - 0.06, at("hand") + 0.22, EXPO);
-  const save = sp(t, at("Save") - 0.06, { damping: 18, stiffness: 230 });
+  if (t < a || off >= 1) return null;
+  const p = sp(t, a, { damping: 14, stiffness: 220 });
   const fill = ez(t, at("this") - 0.08, at("this") + 0.15, EXPO);
+  const flag = "M16 7h68a8 8 0 0 1 8 8v106L50 94 8 121V15a8 8 0 0 1 8-8z";
   return (
-    <AbsoluteFill style={{ transform: `translateY(${px(-900 * off)})` }}>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 104 }}>
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 26 }}>
-          <StopSign size={236} style={{ transform: `scale(${(1 + 0.13 * pulse(t, at("Stop") - 0.02, 0.09)).toFixed(4)}) rotate(${(-5 + 3 * Math.sin(t * 2)).toFixed(2)}deg)` }} />
-          <span style={{ ...wide(150, 100, 900, INK), lineHeight: 1, transform: `scale(${hit("scripting")})` }}>scripting</span>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: -14 }}>
-          <div style={{ ...wide(138, 100, 900, INK), lineHeight: 1, transform: `scale(${hit("Roblox")})` }}>Roblox games</div>
-          <div style={{ position: "relative", ...wide(112, 100, 900, "#4c5460"), lineHeight: 1, marginTop: 6 }}>
-            by hand
-            <div style={{ position: "absolute", left: -18, right: -18, top: 55, height: 18, borderRadius: 10, background: RED, transform: `rotate(-2.5deg) scaleX(${strike.toFixed(4)})`, transformOrigin: "0 50%" }} />
-          </div>
-        </div>
-      </div>
-      {save > 0.01 && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1236, display: "flex", justifyContent: "center", transform: `rotate(-2deg) scale(${save.toFixed(4)})` }}>
-          <Slab size={104}>
-            <svg width={62} height={82} viewBox="0 0 100 130"><defs><clipPath id="sv"><rect x={0} y={130 - 130 * fill} width={100} height={130} /></clipPath></defs><path d="M16 7h68a8 8 0 0 1 8 8v106L50 94 8 121V15a8 8 0 0 1 8-8z" fill="none" stroke={INK} strokeWidth={14} strokeLinejoin="round" /><path clipPath="url(#sv)" d="M16 7h68a8 8 0 0 1 8 8v106L50 94 8 121V15a8 8 0 0 1 8-8z" fill={INK} /></svg>
-            Save this
-          </Slab>
-        </div>
-      )}
-    </AbsoluteFill>
+    <div style={{ position: "absolute", left: -1100 * off, width: 1080, top: 1232, display: "flex", justifyContent: "center", alignItems: "center", gap: 26 }}>
+      <svg width={104} height={146} viewBox="-10 -4 120 160" style={{ transform: `scale(${(p * (1 + 0.16 * pulse(t, at("this"), 0.09))).toFixed(4)}) rotate(-6deg)`, overflow: "visible" }}>
+        <defs>
+          <clipPath id="sv"><rect x={-10} y={130 - 134 * fill} width={120} height={150} /></clipPath>
+          <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0.1" stopColor={FILL.lime[0]} /><stop offset="0.9" stopColor={FILL.lime[1]} /></linearGradient>
+        </defs>
+        <path d={flag} transform="translate(0 13)" fill={NAVY} stroke={NAVY} strokeWidth={19} strokeLinejoin="round" />
+        <path d={flag} fill="#fff" stroke={NAVY} strokeWidth={19} strokeLinejoin="round" />
+        <path d={flag} fill="#fff" />
+        <path d={flag} fill="url(#sg)" clipPath="url(#sv)" />
+      </svg>
+      <Toy size={118} c="lime" pop={{ t, at: a }}>Save this</Toy>
+    </div>
   );
 }
 
@@ -151,7 +152,7 @@ function Risebrick({ t }: { t: number }) {
   if (t < SOON || t > UNTIL + 0.5) return null;
   const up = ez(t, TYPE - 0.12, TYPE + 0.38, EXPO);
   const u = at("risebrickcom") - 0.05;
-  const url = typedAt([["risebrick.com", u]], t).length ? "risebrick.com".slice(0, Math.round(13 * Math.min(1, (t - u) / 0.62))) : "";
+  const url = t > u;
   const field = sp(t, TYPE + 0.12, { damping: 19, stiffness: 190 });
   const press = pulse(t, SEND, 0.07);
   const shut = ez(t, SEND + 0.1, SEND + 0.42, EXPO);
@@ -162,12 +163,12 @@ function Risebrick({ t }: { t: number }) {
   const no = sp(t, NOT, { damping: 20, stiffness: 300 });
   return (
     <AbsoluteFill style={{ transform: `translateY(${px(-700 * gone)})` }}>
-      <RBrick t={t} start={SOON + 0.02} x={lerp(540, 216, up)} y={lerp(560, 196, up)} size={lerp(660, 190, up)} />
-      <div style={{ position: "absolute", left: 0, top: lerp(890, 142, up), width: 1080, display: "flex", justifyContent: "center", ...wide(lerp(148, 92, up), 100, 900, INK), lineHeight: 1, transform: `translateX(${px(62 * up)})` }}>{url}</div>
+      <RBrick t={t} start={SOON + 0.02} x={lerp(540, 172, up)} y={lerp(560, 196, up)} size={lerp(660, 190, up)} />
+      {url && <div style={{ position: "absolute", left: 0, top: lerp(880, 128, up), width: 1080, textAlign: "center", transform: `translateX(${px(78 * up)}) scale(${lerp(1, 0.72, up).toFixed(4)})`, transformOrigin: "50% 0" }}><Toy size={132} c="lime" pop={{ t, at: u, step: 0.045 }}>risebrick.com</Toy></div>}
       {t > TYPE && shut < 1 && (
         <div style={{ position: "absolute", left: 60, top: 296, width: 960, height: 268, borderRadius: 52, background: "#fff", boxShadow: `0 0 0 5px ${INK}, 0 20px 0 ${INK}, 0 60px 70px rgba(30,40,60,0.18)`, transform: `translateY(${px(-160 * shut)}) scale(${(field * (1 - 0.03 * press)).toFixed(4)}, ${(field * (1 - shut)).toFixed(4)})`, opacity: 1 - ez(shut, 0.7, 1) }}>
-          <div style={{ position: "absolute", left: 46, top: 40, width: 740, ...wide(82, 100, 860, INK), lineHeight: 1.12, whiteSpace: "normal" }}>
-            {text || <span style={{ color: "#aab1bc" }}>Your idea</span>}<Caret t={t} h={74} />
+          <div style={{ position: "absolute", left: 46, top: 48, width: 790, ...wide(67, 100, 860, INK), lineHeight: 1.12, whiteSpace: "normal" }}>
+            {text || <span style={{ color: "#aab1bc" }}>Your idea</span>}{t < SEND - 0.2 && <Caret t={t} h={62} />}
           </div>
           <div style={{ position: "absolute", right: 30, bottom: 36, width: 124, height: 116, borderRadius: 34, background: LIME, boxShadow: `inset 0 4px 0 rgba(255,255,255,0.6), 0 ${px(13 - 11 * press)} 0 ${LIME_D}`, transform: `translateY(${px(11 * press)})`, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <svg width={66} height={66} viewBox="0 0 24 24"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke={INK} strokeWidth={3.8} strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -175,16 +176,15 @@ function Risebrick({ t }: { t: number }) {
         </div>
       )}
       {t > SEND && tOut < 1 && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 322, display: "flex", justifyContent: "center", gap: 28, transform: `translateY(${px(-560 * tOut)})` }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 322, display: "flex", justifyContent: "center", gap: 26, transform: `translateY(${px(-560 * tOut)})` }}>
           {ticks.map(([w, a], i) => {
-            const p = sp(t, a, { damping: 14, stiffness: 240 });
-            return <Slab key={w} size={78} style={{ transform: `scale(${p.toFixed(4)}) rotate(${[-2, 1.5, -1.5][i]}deg)` }}><Check size={56} />{w}</Slab>;
+            return <div key={w} style={{ opacity: t > a ? 1 : 0 }}><Toy size={92} c={(["yellow", "lime", "red"] as const)[i]} pop={{ t, at: a }}>{w}</Toy></div>;
           })}
         </div>
       )}
       {t > NOT && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 316, display: "flex", justifyContent: "center", transform: `rotate(-3deg) scale(${lerp(1.35, 1, no).toFixed(4)})`, opacity: Math.min(1, no * 4) }}>
-          <Slab size={150} red>Not out yet</Slab>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 316, display: "flex", justifyContent: "center", transform: `rotate(-3deg) scale(${lerp(1.2, 1, no).toFixed(4)})` }}>
+          <Toy size={158} c="red" pop={{ t, at: NOT, step: 0.012 }}>Not out yet</Toy>
         </div>
       )}
     </AbsoluteFill>
@@ -203,12 +203,11 @@ function Steps({ t }: { t: number }) {
   if (t < at("if") - 0.2 || t > ASK + 0.4) return null;
   const off = ez(t, ASK - 0.12, ASK + 0.28, EXPO);
   const first = STEPS[0].a;
-  const h = sp(t, at("if") - 0.1, { damping: 17, stiffness: 190 });
   const hOut = ez(t, first - 0.1, first + 0.2, EXPO);
   const tags = ez(t, at("Studio") - 0.1, at("Studio") + 0.25);
   return (
     <AbsoluteFill style={{ transform: `translateY(${px(-700 * off)})` }}>
-      {hOut < 1 && <div style={{ position: "absolute", left: 0, right: 0, top: 210, textAlign: "center", transform: `translateY(${px(-520 * hOut)}) scale(${h.toFixed(4)})`, ...wide(136, 100, 900, INK), lineHeight: 1.02, whiteSpace: "pre-line" }}>{"Got Claude?\nDo this now"}</div>}
+      {hOut < 1 && <div style={{ position: "absolute", left: 0, right: 0, top: 176, textAlign: "center", transform: `translateY(${px(-560 * hOut)})` }}><Toy size={138} pop={{ t, at: at("if") - 0.1 }}>{"Got Claude?\nDo this now"}</Toy></div>}
       {STEPS.map((s, i) => {
         const next = STEPS[i + 1]?.a ?? 99;
         const p = sp(t, s.a, { damping: 18, stiffness: 200 });
@@ -216,18 +215,18 @@ function Steps({ t }: { t: number }) {
         if (t < s.a || o >= 1) return null;
         return (
           <div key={s.n} style={{ position: "absolute", left: 0, right: 0, top: 210, transform: `translateX(${px((1 - p) * 900 - 1100 * o)})`, display: "flex", flexDirection: "column", alignItems: "center" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 34 }}>
-              <div style={{ position: "relative", width: 146, height: 146, borderRadius: 38, background: `linear-gradient(#bdff78, ${LIME})`, boxShadow: `inset 0 6px 0 rgba(255,255,255,0.6), 0 16px 0 ${LIME_D}`, display: "flex", alignItems: "center", justifyContent: "center", ...wide(116, 108, 900, INK), lineHeight: 1 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+              <div style={{ position: "relative", flex: "none", width: 146, height: 146, borderRadius: 38, background: `linear-gradient(#bdff78, ${LIME})`, boxShadow: `inset 0 6px 0 rgba(255,255,255,0.6), 0 16px 0 ${LIME_D}`, display: "flex", alignItems: "center", justifyContent: "center", ...wide(116, 108, 900, INK), lineHeight: 1 }}>
                 {[0, 1].map((k) => <span key={k} style={{ position: "absolute", zIndex: -1, left: 24 + k * 58, top: -15, width: 40, height: 34, borderRadius: 11, background: "#8fe03a" }} />)}
                 {s.n}
               </div>
-              <span style={{ ...wide(112, 100, 900, INK), lineHeight: 1 }}>{s.text}</span>
+              <Toy size={s.text.length > 13 ? 92 : 104}>{s.text}</Toy>
             </div>
             <div style={{ marginTop: 42, fontFamily: UI, fontWeight: 700, fontSize: 46, letterSpacing: "-0.03em", color: "#4c5460" }}>{s.note}</div>
           </div>
         );
       })}
-      {[["Claude", 172], ["Studio", 908]].map(([w, x]) => <div key={w} style={{ position: "absolute", left: (x as number) - 200, width: 400, top: 948, textAlign: "center", opacity: tags, ...wide(58, 100, 860, INK), lineHeight: 1 }}>{w}</div>)}
+      {[["Claude", 172], ["Studio", 908]].map(([w, x]) => <div key={w} style={{ position: "absolute", left: (x as number) - 200, width: 400, top: 948, textAlign: "center", opacity: tags }}><Toy size={62} c="white">{w as string}</Toy></div>)}
     </AbsoluteFill>
   );
 }
@@ -281,35 +280,29 @@ function Bubble({ t }: { t: number }) {
 function End({ t }: { t: number }) {
   if (t < RB2) return null;
   const off = ez(t, LOOP - 0.05, LOOP + 0.25, EXPO);
-  const a = sp(t, RB2 + 0.1, { damping: 18, stiffness: 190 });
-  const w = sp(t, at("whole") - 0.08, { damping: 16, stiffness: 230 });
   const o1 = ez(t, JOIN - 0.05, JOIN + 0.25, EXPO);
-  const j = sp(t, JOIN + 0.02, { damping: 18, stiffness: 200 });
-  const url = sp(t, at("waitlist") - 0.12, { damping: 15, stiffness: 230 });
   const o2 = ez(t, COMMENT + 0.25, COMMENT + 0.55, EXPO);
-  const c = sp(t, COMMENT + 0.3, { damping: 18, stiffness: 200 });
-  const tag = sp(t, at("first") - 0.05, { damping: 15, stiffness: 230 });
   return (
     <AbsoluteFill style={{ transform: `translateY(${px(-1500 * off)})` }}>
       {o1 < 1 && (
         <div style={{ position: "absolute", left: 0, right: 0, top: 150, transform: `translateY(${px(-560 * o1)})`, textAlign: "center" }}>
-          <div style={{ ...wide(150, 100, 900, INK), lineHeight: 1, transform: `scale(${a.toFixed(4)})` }}>Risebrick</div>
-          <Slab size={116} style={{ marginTop: 30, transform: `scale(${w.toFixed(4)}) rotate(-2deg)` }}>the whole game</Slab>
+          <Toy size={176} c="lime" pop={{ t, at: RB2 + 0.1 }}>Risebrick</Toy>
+          <br />{t > at("whole") - 0.1 && <Toy size={102} pop={{ t, at: at("whole") - 0.08 }}>The whole game</Toy>}
         </div>
       )}
       {t > JOIN && o2 < 1 && (
         <div style={{ position: "absolute", left: 0, right: 0, top: 150, transform: `translateY(${px(-560 * o2)})`, textAlign: "center" }}>
-          <div style={{ ...wide(126, 100, 900, INK), lineHeight: 1, transform: `scale(${j.toFixed(4)})` }}>Join the waitlist</div>
-          <Slab size={118} style={{ marginTop: 32, transform: `scale(${url.toFixed(4)}) rotate(-2deg)` }}>risebrick.com</Slab>
+          <Toy size={104} pop={{ t, at: JOIN + 0.02 }}>Join the waitlist</Toy>
+          <br />{t > at("waitlist") - 0.14 && <Toy size={126} c="lime" pop={{ t, at: at("waitlist") - 0.12, step: 0.03 }}>risebrick.com</Toy>}
         </div>
       )}
       {t > COMMENT + 0.3 && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", transform: `scale(${c.toFixed(4)})` }}>
-          <div style={{ ...wide(132, 100, 900, INK), lineHeight: 1.03 }}>What would you<br />build first?</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center" }}>
+          <Toy size={108} pop={{ t, at: COMMENT + 0.3, step: 0.018 }}>{"What would you\nbuild first?"}</Toy>
         </div>
       )}
-      {t > at("first") - 0.05 && <div style={{ position: "absolute", left: 0, right: 0, top: 1180, textAlign: "center" }}><Slab size={92} style={{ transform: `scale(${tag.toFixed(4)}) rotate(-2deg)` }}>Comment it</Slab></div>}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1112, textAlign: "center", fontFamily: UI, fontWeight: 600, fontSize: 28, color: "#5c636d", opacity: ez(t, JOIN, JOIN + 0.3) }}>Risebrick is 18+. Not affiliated with Roblox or Anthropic.</div>
+      {t > at("first") - 0.05 && <div style={{ position: "absolute", left: 0, right: 0, top: 1180, textAlign: "center" }}><Toy size={112} c="lime" pop={{ t, at: at("first") - 0.05 }}>Comment it</Toy></div>}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1128, textAlign: "center", fontFamily: UI, fontWeight: 600, fontSize: 28, color: "#5c636d", opacity: ez(t, JOIN, JOIN + 0.3) }}>Risebrick is 18+. Not affiliated with Roblox or Anthropic.</div>
     </AbsoluteFill>
   );
 }
@@ -363,24 +356,24 @@ export function StopScripting({ sound = true }: { sound?: boolean }) {
       <AbsoluteFill style={{ transform: `scale(${cam.toFixed(4)})` }}>
         <AbsoluteFill style={{ transform: `translateY(${px(-away)})` }}>
           <Scenes t={t} />
-          {pics && <Label x={36} y={t < SOON + 0.2 ? 1000 : t > JOIN - 0.3 ? 1050 : 1118}>Illustration</Label>}
+          {pics && <Label x={36} y={t < SOON + 0.2 ? 1300 : t > JOIN - 0.3 ? 1010 : 1118}>Illustration</Label>}
         </AbsoluteFill>
-        <Title t={t} />
+        <Save t={t} />
         <Risebrick t={t} />
         <Steps t={t} />
         <Ask t={t} />
         <Bubble t={t} />
+        {t > NOPE - 0.06 && t < at("So", 2) - 0.06 && <div style={{ position: "absolute", left: 0, right: 0, top: 1164, textAlign: "center" }}><Toy size={150} c="red" pop={{ t, at: NOPE - 0.06, step: 0.03 }}>Nope!</Toy></div>}
         <End t={t} />
         {t > LOOP && (
           <AbsoluteFill style={{ transform: `translateY(${px((1 - back) * 1500)})` }}>
-            <Scene t={0} site="hook" y={HOOK_Y} />
-            <Label x={36} y={1000}>Illustration</Label>
-            <Title t={0} />
+            <Scene t={0} site="hook" />
+            <Label x={36} y={1300}>Illustration</Label>
           </AbsoluteFill>
         )}
         <Mascot t={t} />
         <div style={{ position: "absolute", left: cap, top: 0, width: 1080 }}>
-          <Captions t={t} y={1190} size={84} hide={[[0, SOON], [at("Wait") - 0.1, NOPE - 0.06], [COMMENT + 0.2, 99]]} />
+          <Captions t={t} y={1190} size={84} hide={[[0, SOON], [at("risebrickcom") - 0.1, TYPE], [NOT - 0.05, UNTIL], [JOIN - 0.05, COMMENT + 0.3], [at("Wait") - 0.1, at("So", 2) - 0.08], [COMMENT + 0.2, 99]]} />
         </div>
       </AbsoluteFill>
       {sound && <Sound />}
