@@ -90,12 +90,12 @@ function Frame({ x = 40, y, s = 1, r = 0, children, over, style }: { x?: number;
 }
 
 /** the player in the level talks (second voice) */
-function Bubble({ t, words, a, b, x, y }: { t: number; words: [string, number][]; a: number; b: number; x: number; y: number }) {
+function Bubble({ t, words, a, b, x, y, right }: { right?: boolean; t: number; words: [string, number][]; a: number; b: number; x: number; y: number }) {
   if (t < a || t > b + 0.2) return null;
   const p = sp(t, a, { damping: 15, stiffness: 240 }) * (1 - ez(t, b, b + 0.18));
   return (
-    <div style={{ position: "absolute", left: x, top: y, transform: `scale(${p.toFixed(4)}) rotate(-1.5deg)`, transformOrigin: "10% 100%", width: 560, background: "#fff", borderRadius: 44, padding: "30px 40px 36px", boxShadow: "0 18px 40px rgba(20,20,40,0.3)", boxSizing: "border-box", ...wide(78, 98, 860, INK), lineHeight: 1.06, whiteSpace: "normal" }}>
-      <svg width={90} height={70} viewBox="0 0 90 70" style={{ position: "absolute", left: 50, bottom: -58 }}><path d="M0 0h80C62 14 34 40 6 66 14 42 12 20 0 0z" fill="#fff" /></svg>
+    <div style={{ position: "absolute", left: x, top: y, transform: `scale(${p.toFixed(4)}) rotate(-1.5deg)`, transformOrigin: right ? "90% 100%" : "10% 100%", width: 560, background: "#fff", borderRadius: 44, padding: "30px 40px 36px", boxShadow: "0 18px 40px rgba(20,20,40,0.3)", boxSizing: "border-box", ...wide(78, 98, 860, INK), lineHeight: 1.06, whiteSpace: "normal" }}>
+      <svg width={90} height={70} viewBox="0 0 90 70" style={{ position: "absolute", ...(right ? { right: 46, transform: "scaleX(-1)" } : { left: 50 }), bottom: -58 }}><path d="M0 0h80C62 14 34 40 6 66 14 42 12 20 0 0z" fill="#fff" /></svg>
       {words.map(([w, s], i) => <span key={i} style={{ color: t > s - 0.04 ? INK : "#c4c9d0" }}>{w} </span>)}
     </div>
   );
@@ -218,11 +218,14 @@ function Steps({ t }: { t: number }) {
     <Frame y={lerp(330, 300, ez(t, T[0], T[0] + 0.4, EXPO)) - 1300 * out} s={(1 + kick - 0.05 * snap)} over={
       <>
         {t > T[4] && <Score t={t} />}
-        <Bubble t={t} a={at("Wait") - 0.08} b={at("it", 6) - 0.12} x={36} y={196} words={[["Wait,", at("Wait")], ["it", at("it", 5)], ["gave", at("gave")], ["me", at("me")], ["a", at("a", 4)], ["four?", at("four", 2)]]} />
+        <Bubble right t={t} a={at("Wait") - 0.08} b={at("it", 6) - 0.12} x={36} y={196} words={[["Wait,", at("Wait")], ["it", at("it", 5)], ["gave", at("gave")], ["me", at("me")], ["a", at("a", 4)], ["four?", at("four", 2)]]} />
         <Label x={22} y={20}>Illustration</Label>
+        {t > T[0] + 0.55 && t < LIGHT + 0.2 && (
+          <div style={{ position: "absolute", right: 24, top: 22, background: "#fff", borderRadius: 24, padding: "14px 26px 16px", boxShadow: "0 10px 24px rgba(20,20,40,0.2)", fontFamily: UI, fontWeight: 700, fontSize: 34, lineHeight: 1.15, letterSpacing: "-0.03em", color: INK, transform: `scale(${(sp(t, T[0] + 0.6, { damping: 18, stiffness: 220 }) * (1 - ez(t, LIGHT, LIGHT + 0.18))).toFixed(4)})`, transformOrigin: "100% 0" }}>You need: Claude connected<br />to Roblox Studio (MCP)</div>
+        )}
       </>
     }>
-      <Shot n={frozen ? 246 : levelFrame(t)} hires={frozen ? "props/glow-shot.png" : undefined} warm={warm} z={1 + (zoom > 0 ? 0.9 : 1) * fz} fx={zoom > 0 ? 690 : 640} fy={zoom > 0 ? 330 : 420} />
+      <Shot n={frozen ? 246 : levelFrame(t)} hires={frozen ? "props/glow-shot.png" : undefined} warm={warm} z={1 + (zoom > 0 ? 0.9 : 1) * fz} fx={zoom > 0 ? 610 : 640} fy={zoom > 0 ? 330 : 420} />
       {spot > 0.01 && (
         <svg width={GW} height={GH} style={{ position: "absolute", inset: 0, opacity: spot }}>
           <path d={`M60 150V60H150M${GW - 420} 60h90v90M${GW - 330} 220v90h-90M150 310H60V220`} fill="none" stroke="#fff" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" style={{ transformOrigin: "365px 185px", transform: `scale(${lerp(1.25, 1 + 0.02 * Math.sin(t * 12), spot).toFixed(3)})` }} />
@@ -367,7 +370,7 @@ export function UglyGame({ sound = true }: { sound?: boolean }) {
   let cam = 1;
   for (const c of HITS) cam += 0.025 * pulse(t, c, 0.09);
   const back = sp(t, LOOP + 0.06, { damping: 21, stiffness: 150 });
-  const cap = (540 - stand(t).cx) * 0.52; // captions keep clear of him when he stands on the left
+  const cap = (540 - stand(t).cx) * 0.2; // captions keep clear of him when he stands on the left
   return (
     <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>
       <WavyGrid t={t} />
