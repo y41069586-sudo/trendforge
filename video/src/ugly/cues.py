@@ -1,0 +1,58 @@
+"""Writes cues.json for mascot/gen_anim.py (same format as ../two/cues.py): gestures on
+spoken words, faces, hops and camera angles of the "Why your game looks ugly" short."""
+import json, os
+H = os.path.dirname(os.path.abspath(__file__))
+
+cues = {
+    "start": "aimR",
+    "gestures": [
+        [0.0, "aimR", {"hold": 1.2}],
+        ["ugly", "wag", {"hold": 0.5}],
+        ["AI", "oneR", {"hold": 0.7}],
+        ["Save", "you", {"hold": 0.55}],
+        ["Bro", "shrug", {"hold": 1.3}],
+        ["gray", "aimR", {"hold": 0.7}],
+        ["Step", "oneR", {"hold": 0.45}],
+        ["light", "aimR", {"hold": 0.4}],
+        ["Set", "type", {"hold": 1.5}],
+        ["sunset", "aimR", {"hold": 0.5}],
+        [["Step", 2], "twoR", {"hold": 0.5}],
+        ["three", "count3", {"hold": 0.6}],
+        ["only", "wag", {"hold": 0.6}],
+        [["Step", 3], "count3", {"hold": 0.5}],
+        ["map", "sideR", {"hold": 0.4}],
+        ["Search", "type", {"hold": 1.0}],
+        ["trees", "aimR", {"hold": 1.2}],
+        [["Step", 4], "oneR", {"hold": 0.5}],
+        ["Coins", "aimR", {"hold": 0.5}],
+        ["doors", "sideR", {"hold": 0.6}],
+        ["pickup", "aimR", {"hold": 0.8}],
+        [["Step", 5], "oneR", {"hold": 0.5}],
+        ["crazy", "mind", {"hold": 0.6}],
+        ["Take", "aimR", {"hold": 0.8}],
+        ["rate", "oneR", {"hold": 0.8}],
+        ["fix", "hammer", {"hold": 0.7}],
+        ["Wait", "shrug", {"hold": 1.2}],
+        ["see", "aimR", {"hold": 0.6}],
+        ["run", "you", {"hold": 0.5}],
+        ["spots", "aimR", {"hold": 1.0}],
+        ["clouds", "sideR", {"hold": 0.5}],
+        ["Risebrick", "holdR", {"hold": 0.8}],
+        ["not", "wag", {"hold": 0.6}],
+        ["waitlist", "aimR", {"hold": 1.6}],
+        ["honest", "mind", {"hold": 0.5}],
+        [["rate", 2], "you", {"hold": 0.7}],
+        [["one", 3], "oneR", {"hold": 0.5}],
+        ["Comment", "aimL", {"hold": 0.6}],
+        [50.1, "aimR", {"hold": 2}],
+    ],
+    "faces": [
+        [0.0, "wow"], ["looks", "talk"], ["ugly", "oops"], ["AI", "wow"], ["Save", "happy"], ["Bro", "oops"], ["Its", "sly"], ["Step", "talk"], ["sunset", "wow"],
+        [["Step", 2], "talk"], ["only", "sly"], [["Step", 3], "talk"], ["lamps", "wow"], [["Step", 4], "talk"], ["sound", "happy"],
+        [["Step", 5], "talk"], ["crazy", "wow"], ["Take", "talk"], ["Wait", "oops"], [["It", 2], "talk"], ["clouds", "wow"], ["By", "talk"], ["Risebrick", "wow"], ["not", "oops"],
+        ["waitlist", "talk"], ["Now", "sly"], [["rate", 2], "talk"], ["Comment", "happy"], [50.2, "wow"],
+    ],
+    "hops": ["ugly", "sunset", "map", "move", "clouds", "Risebrick"],
+    "cam": [[0.0, 0, 0], ["Bro", -2, -3], ["Step", 9, 1], ["Wait", 0, -3], [["It", 2], 9, 1], ["Risebrick", -4, 2], ["waitlist", 9, 0], ["Now", 0, 0]],
+}
+json.dump(cues, open(H + "/cues.json", "w"), indent=1)
