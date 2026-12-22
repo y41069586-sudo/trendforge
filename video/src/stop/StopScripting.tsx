@@ -31,7 +31,7 @@ const NOT = at("not") - 0.05;
 /** the first call for the waitlist, right after "it's not out yet" */
 const LIST = at("join") - 0.12;
 const URL2 = at("risebrickcom", 2);
-const UNTIL = at("until") - 0.12;
+const UNTIL = at("then") - 0.16;
 const ASK = at("Then", 2) - 0.02;
 const NOPE = at("Nope");
 const RB2 = at("Risebrick") - 0.12;
@@ -168,7 +168,7 @@ function Risebrick({ t }: { t: number }) {
   return (
     <AbsoluteFill style={{ transform: `translateY(${px(-700 * gone)})` }}>
       <RBrick t={t} start={SOON - 0.5} x={lerp(540, 172, up)} y={lerp(560, 196, up)} size={lerp(660, 190, up)} />
-      {url && <div style={{ position: "absolute", left: 0, top: lerp(880, 128, up), width: 1080, textAlign: "center", transform: `translateX(${px(78 * up)}) scale(${(lerp(1, 0.72, up) * (1 + 0.13 * ez(t, URL2 - 0.08, URL2 + 0.18) * (1 - 0.35 * ez(t, URL2 + 0.3, URL2 + 0.7)))).toFixed(4)})`, transformOrigin: "50% 0" }}><Toy size={132} c="lime" pop={{ t, at: u, step: 0.045 }}>risebrick.com</Toy></div>}
+      {url && <div style={{ position: "absolute", left: 0, top: lerp(880, 128, up), width: 1080, textAlign: "center", transform: `translateX(${px(78 * up)}) scale(${(lerp(1, 0.72, up) * (1 + 0.08 * ez(t, URL2 - 0.08, URL2 + 0.18) * (1 - 0.35 * ez(t, URL2 + 0.3, URL2 + 0.7)))).toFixed(4)})`, transformOrigin: "50% 0" }}><Toy size={132} c="lime" pop={{ t, at: u, step: 0.045 }}>risebrick.com</Toy></div>}
       {t > TYPE && shut < 1 && (
         <div style={{ position: "absolute", left: 60, top: 296, width: 960, height: 268, borderRadius: 52, background: "#fff", boxShadow: `0 0 0 5px ${INK}, 0 20px 0 ${INK}, 0 60px 70px rgba(30,40,60,0.18)`, transform: `translateY(${px(-160 * shut)}) scale(${(field * (1 - 0.03 * press)).toFixed(4)}, ${(field * (1 - shut)).toFixed(4)})`, opacity: 1 - ez(shut, 0.7, 1) }}>
           <div style={{ position: "absolute", left: 46, top: 48, width: 790, ...wide(67, 100, 860, INK), lineHeight: 1.12, whiteSpace: "normal" }}>
@@ -382,7 +382,7 @@ export function StopScripting({ sound = true }: { sound?: boolean }) {
         )}
         <Mascot t={t} />
         <div style={{ position: "absolute", left: cap, top: 0, width: 1080 }}>
-          <Captions t={t} y={1190} size={84} hide={[[0, SOON + 0.08], [at("risebrickcom") - 0.1, TYPE], [NOT - 0.05, UNTIL + 0.02], [JOIN - 0.05, COMMENT + 0.3], [at("Wait") - 0.1, at("So") - 0.08], [COMMENT + 0.2, 99]]} />
+          <Captions t={t} y={1190} size={84} hide={[[0, SOON + 0.08], [at("risebrickcom") - 0.1, TYPE], [NOT - 0.05, at("until") - 0.12], [JOIN - 0.05, COMMENT + 0.3], [at("Wait") - 0.1, at("So") - 0.08], [COMMENT + 0.2, 99]]} />
         </div>
       </AbsoluteFill>
       {sound && <Sound />}
