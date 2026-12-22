@@ -163,7 +163,7 @@ function Risebrick({ t }: { t: number }) {
   const no = sp(t, NOT, { damping: 20, stiffness: 300 });
   return (
     <AbsoluteFill style={{ transform: `translateY(${px(-700 * gone)})` }}>
-      <RBrick t={t} start={SOON + 0.02} x={lerp(540, 172, up)} y={lerp(560, 196, up)} size={lerp(660, 190, up)} />
+      <RBrick t={t} start={SOON - 0.5} x={lerp(540, 172, up)} y={lerp(560, 196, up)} size={lerp(660, 190, up)} />
       {url && <div style={{ position: "absolute", left: 0, top: lerp(880, 128, up), width: 1080, textAlign: "center", transform: `translateX(${px(78 * up)}) scale(${lerp(1, 0.72, up).toFixed(4)})`, transformOrigin: "50% 0" }}><Toy size={132} c="lime" pop={{ t, at: u, step: 0.045 }}>risebrick.com</Toy></div>}
       {t > TYPE && shut < 1 && (
         <div style={{ position: "absolute", left: 60, top: 296, width: 960, height: 268, borderRadius: 52, background: "#fff", boxShadow: `0 0 0 5px ${INK}, 0 20px 0 ${INK}, 0 60px 70px rgba(30,40,60,0.18)`, transform: `translateY(${px(-160 * shut)}) scale(${(field * (1 - 0.03 * press)).toFixed(4)}, ${(field * (1 - shut)).toFixed(4)})`, opacity: 1 - ez(shut, 0.7, 1) }}>
@@ -356,7 +356,7 @@ export function StopScripting({ sound = true }: { sound?: boolean }) {
       <AbsoluteFill style={{ transform: `scale(${cam.toFixed(4)})` }}>
         <AbsoluteFill style={{ transform: `translateY(${px(-away)})` }}>
           <Scenes t={t} />
-          {pics && <Label x={36} y={t < SOON + 0.2 ? 1300 : t > JOIN - 0.3 ? 1010 : 1118}>Illustration</Label>}
+          {pics && <Label x={36} y={t < SOON + 0.2 ? 1172 : t > JOIN - 0.3 ? 1010 : 1118}>Illustration</Label>}
         </AbsoluteFill>
         <Save t={t} />
         <Risebrick t={t} />
@@ -368,7 +368,7 @@ export function StopScripting({ sound = true }: { sound?: boolean }) {
         {t > LOOP && (
           <AbsoluteFill style={{ transform: `translateY(${px((1 - back) * 1500)})` }}>
             <Scene t={0} site="hook" />
-            <Label x={36} y={1300}>Illustration</Label>
+            <Label x={36} y={1172}>Illustration</Label>
           </AbsoluteFill>
         )}
         <Mascot t={t} />
