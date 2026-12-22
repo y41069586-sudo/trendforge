@@ -3,6 +3,7 @@ blender -b -P props.py -- <scene> <out dir> <start> <end> [pct] [samples]
 scenes
   logo    the Risebrick R: bricks fly in (frames 1-84), then a slow sway loop (85-324)
   claude  cream tile with a clay starburst, slow sway loop (1-240)
+  hotel   haunted hotel that builds itself, frames 1-504 (see HOTEL_END, GHOST)
   moon    "pizza tycoon on the moon" diorama that builds itself (frames = video time, 60 fps)
 With <out dir> = --track the moon scene renders nothing and writes <start> as JSON:
 per frame the projected outline boxes (blueprint lines) and label anchors."""
@@ -236,28 +237,29 @@ def fr(t):
     return (t - T0) * FPS + 1
 
 
+def drop(o, t, h=4.0, dur=0.42, spin=0.0, pop=False):
+    """fall from above with a small bounce; pop = scale up in place"""
+    home, rot = o.location.copy(), Vector(o.rotation_euler)
+    f0 = fr(t)
+    n = int(dur * FPS)
+    s1 = Vector(o.scale)
+    key(o, f0 - 1, scale=(0, 0, 0))
+    for k in range(n + 1):
+        u = k / n
+        if pop:
+            key(o, f0 + k, scale=s1 * max(0.001, back(u, 2.4)))
+            continue
+        if u < 0.6:
+            z = h * (1 - (u / 0.6) ** 2)
+        else:
+            v = (u - 0.6) / 0.4
+            z = h * 0.05 * 4 * v * (1 - v)
+        key(o, f0 + k, location=home + Vector((0, 0, z)), scale=s1 * min(1, 0.3 + u * 4), rotation_euler=rot + Vector((0, 0, spin * (1 - min(1, u / 0.6)))))
+
+
 def scene_moon():
     boxes, anchors = [], {}
     rnd = random.Random(11)
-
-    def drop(o, t, h=4.0, dur=0.42, spin=0.0, pop=False):
-        """fall from above with a small bounce; pop = scale up in place"""
-        home, rot = o.location.copy(), Vector(o.rotation_euler)
-        f0 = fr(t)
-        n = int(dur * FPS)
-        s1 = Vector(o.scale)
-        key(o, f0 - 1, scale=(0, 0, 0))
-        for k in range(n + 1):
-            u = k / n
-            if pop:
-                key(o, f0 + k, scale=s1 * max(0.001, back(u, 2.4)))
-                continue
-            if u < 0.6:
-                z = h * (1 - (u / 0.6) ** 2)
-            else:
-                v = (u - 0.6) / 0.4
-                z = h * 0.05 * 4 * v * (1 - v)
-            key(o, f0 + k, location=home + Vector((0, 0, z)), scale=s1 * min(1, 0.3 + u * 4), rotation_euler=rot + Vector((0, 0, spin * (1 - min(1, u / 0.6)))))
 
     def outline(c, s, t):
         boxes.append((c, s, t))
@@ -447,7 +449,222 @@ def scene_moon():
     return boxes, anchors
 
 
-res = {"logo": scene_logo, "claude": scene_claude, "moon": scene_moon}[SCENE]()
+def text3d(txt, size, depth, m, parent, loc, rot=(math.pi / 2, 0, 0)):
+    c = bpy.data.curves.new(txt, "FONT")
+    c.body, c.size, c.extrude, c.bevel_depth = txt, size, depth, size * 0.03
+    c.align_x, c.align_y = "CENTER", "CENTER"
+    c.offset = size * 0.035
+    c.materials.append(m)
+    o = bpy.data.objects.new(txt, c)
+    sc.collection.objects.link(o)
+    o.parent, o.location, o.rotation_euler = parent, loc, rot
+    return o
+
+
+HOTEL_END = 8.4
+GHOST = 6.65
+
+
+def scene_hotel():
+    """haunted hotel, builds itself in 3.4 s, elevator that lies, a giant ghost at GHOST"""
+    global T0
+    T0 = 0.0
+    rnd = random.Random(5)
+    f_end = int(fr(HOTEL_END))
+
+    # ground
+    G1, G2 = mat("#3f7a45", 0.8), mat("#366c3d", 0.8)
+    for ix in range(4):
+        for iy in range(4):
+            m = G1 if (ix + iy) % 2 else G2
+            g = box((1.97, 1.97, 0.6), ((ix - 1.5) * 2, (iy - 1.5) * 2, -0.3), m, None, 0.09)
+            for sx in range(4):
+                for sy in range(4):
+                    cyl(0.13, 0.1, ((sx - 1.5) * 0.5, (sy - 1.5) * 0.5, 0.33), m, g, bevel=0.02, seg=16)
+            drop(g, 0.05 + (ix + (3 - iy)) * 0.055, 5, 0.42)
+    STONE = mat("#c9c3d6", 0.7)
+    for k in range(4):
+        o = box((1.0, 0.62, 0.16), (0.06 * (-1) ** k, -3.5 + k * 0.74, 0.08), STONE, None, 0.06)
+        drop(o, 0.62 + k * 0.05, 1.5, 0.3)
+
+    # walls: plum bricks in 10 courses, cream band per floor
+    PLUM, PLUM2, CREAM = mat("#7a4fd0", 0.45), mat("#6a41bd", 0.45), mat("#fff0d6", 0.45)
+    X, Y0, Y1, H, N = 1.9, 0.0, 2.6, 0.42, 10
+    t = 0.7
+    for c in range(N):
+        band = c in (3, 6, 9)
+        zc = 0.04 + H * (c + 0.5)
+        cells = []
+        off = 0.475 if c % 2 else 0
+        x = -X - off
+        while x < X - 0.01:
+            a, b = max(x, -X), min(x + 0.95, X)
+            if b - a > 0.1:
+                cells.append(((a + b) / 2, Y0, b - a, 0.4))
+                cells.append(((a + b) / 2, Y1, b - a, 0.4))
+            x += 0.95
+        for sx in (-X + 0.2, X - 0.2):
+            for y in (0.65, 1.3, 1.95):
+                cells.append((sx, y, 0.4, 0.63))
+        for j, (bx, by, w, dd) in enumerate(cells):
+            m = CREAM if band else (PLUM if rnd.random() < 0.6 else PLUM2)
+            e = 0.1 if band else 0
+            o = box((w - 0.02 + e * 0.4, dd - 0.02 + e, H - 0.02), (bx, by, zc), m, None, 0.035)
+            drop(o, t + j * 0.008, 3.0, 0.3)
+        t += 0.115
+
+    # windows: warm light that flickers, one of them red
+    FRAME = mat("#2a1d4a", 0.5)
+    for i, (wx, wz) in enumerate([(sx, z) for z in (0.95, 2.2, 3.45) for sx in (-1.32, 1.32)]):
+        g = empty("win", (wx, -0.21, wz))
+        box((0.74, 0.12, 0.86), (0, 0, 0), FRAME, g, 0.05)
+        gl = box((0.56, 0.1, 0.68), (0, -0.04, 0), mat("#ff4438" if i == 3 else "#ffc94a", 0.4, 2.6 if i == 3 else 1.7), g, 0.03)
+        box((0.05, 0.14, 0.7), (0, -0.05, 0), FRAME, g, 0.01)
+        box((0.58, 0.14, 0.05), (0, -0.05, 0), FRAME, g, 0.01)
+        box((0.86, 0.26, 0.1), (0, -0.06, -0.47), CREAM, g, 0.03)
+        drop(g, 1.95 + i * 0.05, 0, 0.32, pop=True)
+        for sy in (1.3,):
+            s_ = box((0.1, 0.6, 0.72), (math.copysign(X + 0.02, wx), sy, wz), mat("#ffc94a", 0.4, 1.7), None, 0.03)
+            drop(s_, 2.0 + i * 0.05, 0, 0.3, pop=True)
+
+    # elevator shaft in the middle of the front, with a green car that never goes where it should
+    sh = empty("shaft", (0, -0.42, 0))
+    DARK, STEEL = mat("#17122a", 0.35), mat("#8f86ad", 0.35)
+    box((1.12, 0.5, 3.0), (0, 0.06, 2.75), DARK, sh, 0.05)
+    for sx in (-0.6, 0.6):
+        box((0.16, 0.66, 3.2), (sx, 0, 2.75), STEEL, sh, 0.04)
+    for z in (1.22, 4.38):
+        box((1.44, 0.74, 0.2), (0, 0, z), CREAM, sh, 0.05)
+    drop(sh, 2.05, 3.2, 0.42)
+    car = empty("car", (0, -0.72, 1.8))
+    box((0.84, 0.2, 0.86), (0, 0, 0), mat("#59d62b", 0.4, 0.9), car, 0.07)
+    box((0.05, 0.05, 0.8), (0, -0.1, 0), mat("#1d4a10", 0.5), car, 0.01)
+    drop(car, 2.4, 0, 0.3, pop=True)
+    stops = [(2.75, 1.8), (3.5, 3.75), (4.0, 1.9), (4.55, 3.2), (4.95, 1.8), (5.6, 3.75), (6.1, 2.2), (6.7, 3.75), (7.4, 1.8), (8.4, 3.6)]
+    for (a, z0), (b, z1) in zip(stops, stops[1:]):
+        for f in range(int(fr(a)), int(fr(b))):
+            u = min(1, (f - fr(a)) / 60 / max(0.1, (b - a) * 0.72))
+            u = u * u * (3 - 2 * u)
+            key(car, f, location=(0, -0.72, z0 + (z1 - z0) * u))
+
+    # door and red awning
+    dr = empty("door", (0, -0.42, 0))
+    box((1.0, 0.3, 1.02), (0, 0, 0.55), mat("#1c1430", 0.5), dr, 0.05)
+    for sx in (-0.22, 0.22):
+        box((0.38, 0.1, 0.84), (sx, -0.14, 0.48), mat("#b8432f", 0.5), dr, 0.04)
+        ball(0.05, (sx * 0.35, -0.22, 0.5), mat("#ffcf33", 0.25, 0.3), dr)
+    drop(dr, 2.2, 0, 0.3, pop=True)
+    aw = empty("awning", (0, -0.98, 1.18))
+    aw.rotation_euler = (0.42, 0, 0)
+    for i in range(6):
+        box((0.3, 0.85, 0.1), ((i - 2.5) * 0.3, 0, 0), mat("#e5402f", 0.4) if i % 2 else CREAM, aw, 0.03)
+        cyl(0.15, 0.1, ((i - 2.5) * 0.3, -0.42, 0), mat("#e5402f", 0.4) if i % 2 else CREAM, aw, bevel=0.03)
+    drop(aw, 2.45, 0, 0.32, pop=True)
+
+    # roof: two gables, tower with a pointed hat, crooked chimney
+    ROOF, ROOF2 = mat("#1f7f78", 0.5), mat("#196a64", 0.5)
+    Z = 0.04 + H * N
+    for k in range(4):
+        w = 4.3 - k * 0.86
+        o = box((w, 3.0 - k * 0.52, 0.3), (0, 1.3, Z + 0.15 + k * 0.29), ROOF if k % 2 else ROOF2, None, 0.06)
+        drop(o, 2.3 + k * 0.07, 3, 0.34)
+    tw = empty("tower", (-1.35, 0.55, Z))
+    box((1.15, 1.15, 1.35), (0, 0, 0.7), PLUM, tw, 0.06)
+    box((1.3, 1.3, 0.14), (0, 0, 1.4), CREAM, tw, 0.04)
+    cyl(0.98, 1.5, (0, 0, 2.2), ROOF, tw, r2=0.03, seg=4, rot=(0, 0, math.pi / 4), bevel=0.04)
+    ball(0.12, (0, 0, 2.98), mat("#ffcf33", 0.25, 0.4), tw)
+    cyl(0.32, 0.12, (0, -0.58, 0.78), mat("#ffc94a", 0.4, 1.9), tw, rot=(math.pi / 2, 0, 0), bevel=0.03)
+    drop(tw, 2.62, 3.2, 0.42)
+    ch = box((0.46, 0.46, 1.2), (1.35, 1.7, Z + 1.0), mat("#4b3a6e", 0.6), None, 0.05)
+    ch.rotation_euler = (0, 0.12, 0)
+    drop(ch, 2.75, 3, 0.36)
+
+    # neon sign
+    sg = empty("sign", (0.45, -0.35, Z + 0.72))
+    box((2.55, 0.2, 0.86), (0, 0, 0), mat("#17122a", 0.4), sg, 0.09)
+    neon = mat("#a6ff4d", 0.4, 2.2)
+    text3d("HOTEL", 0.74, 0.05, neon, sg, (0, -0.14, -0.01))
+    drop(sg, 2.9, 0, 0.42, pop=True)
+    nb = neon.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+    for f in range(1, f_end + 1, 2):
+        u = (f - 1) / 60
+        nb.default_value = 0.25 if math.sin(u * 7.3) * math.sin(u * 19.7) > 0.62 else 2.2
+        nb.keyframe_insert("default_value", frame=f)
+
+    # yard: graves, dead trees, lanterns, fence
+    GR = mat("#9a94ad", 0.75)
+    for i, (gx, gy, r) in enumerate(((-2.75, -2.3, 0.1), (-1.75, -2.95, -0.12), (-3.2, -3.2, 0.06), (2.1, -2.9, -0.08))):
+        g = empty("grave", (gx, gy, 0))
+        g.rotation_euler = (0, r, r)
+        box((0.56, 0.2, 0.66), (0, 0, 0.36), GR, g, 0.06)
+        cyl(0.28, 0.2, (0, 0, 0.68), GR, g, rot=(math.pi / 2, 0, 0), bevel=0.05)
+        box((0.32, 0.05, 0.07), (0, -0.11, 0.58), mat("#5d576f", 0.8), g, 0.01)
+        box((0.07, 0.05, 0.32), (0, -0.11, 0.56), mat("#5d576f", 0.8), g, 0.01)
+        drop(g, 2.55 + i * 0.07, 0, 0.32, pop=True)
+    BARK = mat("#3a2b33", 0.8)
+    for tx, ty, k, tt in ((3.05, -1.2, 1.0, 2.6), (-3.2, 0.6, 1.2, 2.7), (3.2, 2.7, 1.25, 2.75)):
+        g = empty("tree", (tx, ty, 0))
+        cyl(0.17, 1.5, (0, 0, 0.75), BARK, g, r2=0.11, bevel=0.02, seg=8)
+        for a, z, l, tilt in ((0.4, 1.35, 1.0, 0.7), (2.6, 1.15, 0.9, 0.85), (4.4, 1.45, 0.85, 0.5)):
+            b_ = cyl(0.08, l, (math.cos(a) * l * 0.34, math.sin(a) * l * 0.34, z + l * 0.32), BARK, g, r2=0.03, bevel=0.01, seg=8)
+            b_.rotation_euler = Vector((math.cos(a) * math.sin(tilt), math.sin(a) * math.sin(tilt), math.cos(tilt))).to_track_quat("Z", "Y").to_euler()
+        g.scale = (k, k, k)
+        drop(g, tt, 0, 0.36, pop=True)
+    for lx in (-0.85, 0.85):
+        g = empty("lamp", (lx, -3.3, 0))
+        cyl(0.06, 1.1, (0, 0, 0.55), DARK, g, bevel=0.01, seg=12)
+        box((0.3, 0.3, 0.36), (0, 0, 1.24), mat("#ffb13a", 0.4, 2.4), g, 0.06)
+        cyl(0.26, 0.2, (0, 0, 1.5), DARK, g, r2=0.03, seg=4, rot=(0, 0, math.pi / 4), bevel=0.01)
+        drop(g, 2.85, 0, 0.32, pop=True)
+
+    # bats circle the tower
+    for i in range(3):
+        g = empty("bat", (0, 0, 0))
+        ball(0.13, (0, 0, 0), DARK, g, (1, 1.2, 1))
+        wings = [prism([(0, 0), (sx * 0.28, 0.16), (sx * 0.6, 0.02), (sx * 0.42, -0.06), (sx * 0.24, -0.02), (0, -0.1)], 0.05, (0, 0, 0), DARK, g, 0.01) for sx in (-1, 1)]
+        key(g, fr(3.0 + i * 0.1) - 1, scale=(0, 0, 0))
+        for f in range(int(fr(3.0 + i * 0.1)), f_end + 1, 2):
+            u = (f - 1) / 60
+            a = u * 1.7 + i * 2.1
+            key(g, f, scale=(1.15,) * 3, location=(math.cos(a) * (2.5 + 0.3 * i), 0.9 + math.sin(a) * 1.9, 5.7 + 0.45 * i + 0.2 * math.sin(u * 4 + i)), rotation_euler=(0, 0, a + math.pi))
+            for sx, w in zip((-1, 1), wings):
+                key(w, f, rotation_euler=(0, sx * 0.75 * math.sin(u * 17 + i), 0))
+
+    # "one more sentence": a giant ghost rises behind the roof and waves
+    gh = empty("ghost", (1.75, 2.9, 0))
+    GW = mat("#f4f7ff", 0.35, 0.28)
+    cyl(1.25, 2.6, (0, 0, 1.3), GW, gh, bevel=0.1, seg=48)
+    ball(1.25, (0, 0, 2.6), GW, gh)
+    for sx in (-0.42, 0.42):
+        ball(0.2, (sx, -1.1, 2.85), mat("#17122a", 0.15), gh, (1, 0.6, 1.4))
+        ball(0.17, (sx * 1.75, -0.98, 2.42), mat("#ff9db4", 0.6), gh, (1.1, 0.5, 0.6))
+    ball(0.3, (0, -1.13, 2.25), mat("#17122a", 0.15), gh, (0.85, 0.5, 1.1))
+    arms = [ball(0.36, (sx * 1.35, -0.55, 2.05), GW, gh, (1.35, 0.8, 0.8)) for sx in (-1, 1)]
+    key(gh, fr(GHOST) - 1, scale=(0, 0, 0))
+    for f in range(int(fr(GHOST)), f_end + 1):
+        u = (f - fr(GHOST)) / 60
+        p = back(min(1, u / 0.5), 1.6)
+        key(gh, f, scale=(1, 1, 1), location=(1.75, 2.9, 0.2 + 4.0 * p + 0.12 * math.sin(u * 5)), rotation_euler=(0, 0.1 * math.sin(u * 5), 0.12))
+        for sx, a_ in zip((-1, 1), arms):
+            key(a_, f, location=(sx * 1.35, -0.55, 2.15 + 0.32 * math.sin(u * 11 + sx)))
+
+    for f in range(0, f_end + 1):
+        u = f / f_end
+        e = 1 - (1 - u) ** 2
+        az = math.radians(-34 + 58 * e)
+        el = math.radians(23 - 4 * e)
+        d, tgt = 25.0, Vector((0, 0, 3.0))
+        p = tgt + Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * d
+        key(cam, f, location=p, rotation_euler=(tgt - p).to_track_quat("-Z", "Y").to_euler())
+    cam_d.lens = 62
+    light("key", (-7, -9, 12), 5, 3300, (0, 0, 2))
+    light("fill", (9, -7, 5), 7, 1000, (0, 0, 2), (0.85, 0.85, 1))
+    light("rim", (4, 9, 8), 5, 2000, (0, 0, 2), (0.8, 1.0, 0.7))
+    sc.render.resolution_x, sc.render.resolution_y = 1080, 1160
+    return [], {"map": (-2.9, -2.6, 0.5), "scripts": (0.0, -0.9, 3.2), "shop": (0.0, -1.3, 1.1)}
+
+
+res = {"logo": scene_logo, "claude": scene_claude, "moon": scene_moon, "hotel": scene_hotel}[SCENE]()
 
 world = bpy.data.worlds.new("w")
 sc.world = world
@@ -459,7 +676,7 @@ if OUT == "--track":
     from bpy_extras.object_utils import world_to_camera_view as w2c
     boxes, anchors = res
     out = {"t0": T0, "fps": FPS, "boxes": [], "anchors": {}, "w": 1080, "h": 1160}
-    nf = int(fr(29.6))
+    nf = int(fr(HOTEL_END if SCENE == "hotel" else 29.6))
     P = lambda v: [round(w2c(sc, cam, Vector(v)).x, 4), round(1 - w2c(sc, cam, Vector(v)).y, 4)]
     tr = [[] for _ in boxes]
     an = {k: [] for k in anchors}

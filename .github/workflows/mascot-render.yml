@@ -1,4 +1,4 @@
-# Renders the mascot frames of a short on free runners (public repo; about 5 run at once, up to 20 shards).
+# Renders the mascot frames and a 3D prop of a short on free runners (public repo; about 5 run at once).
 # Starts when a new anim.json / segments.json is pushed; each job uploads its frames as an artifact.
 name: Mascot render
 on:
@@ -6,8 +6,8 @@ on:
     branches: ["claude/**"]
     paths:
       - .github/workflows/mascot-render.yml
-      - video/src/two/anim.json
-      - video/src/two/segments.json
+      - video/src/one/anim.json
+      - video/src/one/segments.json
 permissions:
   contents: read
 concurrency:
@@ -20,7 +20,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        kind: [mascot]
+        include:
+          - { kind: prop, shard: 20, from: 1, to: 115 }
+          - { kind: prop, shard: 21, from: 116, to: 230 }
+          - { kind: prop, shard: 22, from: 231, to: 345 }
+          - { kind: prop, shard: 23, from: 346, to: 460 }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -30,7 +36,10 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 libgomp1
           pip install -q --extra-index-url https://download.blender.org/pypi/ bpy==5.3.1 numpy pillow
-      - run: python video/mascot/render_shard.py video/src/two/anim.json video/src/two/segments.json ${{ matrix.shard }} 5 frames
+      - if: matrix.kind == 'mascot'
+        run: python video/mascot/render_shard.py video/src/one/anim.json video/src/one/segments.json ${{ matrix.shard }} 14 frames
+      - if: matrix.kind == 'prop'
+        run: python video/mascot/props.py -- hotel "$PWD/frames" ${{ matrix.from }} ${{ matrix.to }} 100 8
       - uses: actions/upload-artifact@v6
         with:
           name: frames-${{ matrix.shard }}

@@ -292,7 +292,7 @@ def flat(p):
 
 
 CH = list(flat(POSES["idle"]).keys())
-prev = flat(POSES["idle"])
+prev = flat(POSES[cues.get("start", "idle")])  # "start": pose already held on the first frame
 vals = {c: np.full(NF, prev[c], float) for c in CH}
 osc = np.full(NF, None, dtype=object)
 for k, (t0, g) in enumerate(events):
