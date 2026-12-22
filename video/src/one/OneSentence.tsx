@@ -335,7 +335,7 @@ function ProblemScene({ t }: { t: number }) {
             {locked ? (
               <>
                 <svg width={118} height={118} viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3" fill={AMBER} /><path d="M7.6 10V7.4a4.4 4.4 0 0 1 8.8 0V10" fill="none" stroke={AMBER} strokeWidth={2.8} strokeLinecap="round" /></svg>
-                <div style={{ display: "flex", gap: 24, ...wide(132, 98, 900, "#fff"), lineHeight: 1 }}>
+                <div style={{ display: "flex", gap: 22, ...wide(116, 96, 900, "#fff"), lineHeight: 1 }}>
                   {words.map(([w, a]) => <span key={w} style={{ display: "inline-block", transform: `scale(${sp(t, a, { damping: 26, stiffness: 320 }).toFixed(3)})` }}>{w}</span>)}
                 </div>
               </>
@@ -491,7 +491,7 @@ export function OneSentence({ sound = true }: { sound?: boolean }) {
         <NumberBrick t={t} a={T2} b={at("Claude") - 0.24} n={2} total={4} />
         <NumberBrick t={t} a={T3} b={at("Risebrick") - 0.36} n={3} total={4} />
         <StepBar t={t} starts={STEPS} end={T6} />
-        <Captions t={t} y={1218} hide={[[0, at("Thats") - 0.06], [HOW, at("Step") - 0.06], [at("a", 2) - 0.08, T2], [T3 + 0.56, at("Risebrick") - 0.06], [at("not") - 0.08, T5], [T6 - 0.05, 99]]} />
+        <Captions t={t} y={1218} hide={[[0, at("Thats") - 0.06], [HOW, at("Step") - 0.049], [at("a", 2) - 0.08, T2], [T3 + 0.56, at("Risebrick") - 0.06], [at("not") - 0.08, T5], [T6 - 0.05, 99]]} />
       </AbsoluteFill>
       {sound && <Sound />}
     </AbsoluteFill>
