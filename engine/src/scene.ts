@@ -15,7 +15,7 @@ export const geometry = z.object({
       material: z.string(),
       collide: z.boolean(),
       sign: z.string().optional(),
-      shape: z.enum(["Ball", "Cylinder", "Wedge"]).optional(),
+      shape: z.enum(["Ball", "Cylinder", "Wedge", "Egg"]).optional(),
     }),
   ),
 });
@@ -65,7 +65,13 @@ export function reach(p: Part): Vec {
  * Narrows the ray through a part's box to its real shape, in the part's own
  * axes. Without a normal the ray enters through a flat side of the box.
  */
-function carve(p: Part, at: Vec, rate: Vec, enter: number, leave: number) {
+function carve(
+  p: Part,
+  at: Vec,
+  rate: Vec,
+  enter: number,
+  leave: number,
+): { enter: number; normal?: Vec } | undefined {
   const [w, h, d] = p.size;
   if (p.shape === "Wedge") {
     // The tall side is at the back (+Z), the slope faces up and to the front.
@@ -76,6 +82,23 @@ function carve(p: Part, at: Vec, rate: Vec, enter: number, leave: number) {
     if (speed >= 0) return;
     const t = -start / speed;
     return t > leave ? undefined : { enter: t, normal: n };
+  }
+  if (p.shape === "Egg") {
+    // The same ray against a unit ball, distances along it stay the same.
+    const half = p.size.map((v) => v / 2);
+    const cut = carve(
+      { ...p, shape: "Ball", size: [2, 2, 2] },
+      at.map((v, k) => v / half[k]) as Vec,
+      rate.map((v, k) => v / half[k]) as Vec,
+      enter,
+      leave,
+    );
+    return (
+      cut && {
+        enter: cut.enter,
+        normal: cut.normal && unit(cut.normal.map((v, k) => v / half[k]) as Vec),
+      }
+    );
   }
   const axes = p.shape === "Ball" ? [0, 1, 2] : [1, 2];
   const r = Math.min(...axes.map((k) => p.size[k])) / 2;
@@ -100,8 +123,8 @@ function carve(p: Part, at: Vec, rate: Vec, enter: number, leave: number) {
 }
 
 /**
- * Ray caster over the exported parts: boxes, cylinders, balls and wedges.
- * Meshes are not part of what the engine builds. A bounding volume tree keeps thousands of rays cheap
+ * Ray caster over the exported parts: boxes, cylinders, balls,
+ * stretched balls and wedges. A bounding volume tree keeps thousands of rays cheap
  * enough to review a whole world without Blender.
  */
 export class Scene {
@@ -336,12 +359,18 @@ export class Scene {
     eye: Eye,
     width = 1280,
     height = 720,
-    look: { sky?: Vec; horizon?: Vec; haze?: number; smooth?: number } = {},
+    look: {
+      sky?: Vec;
+      horizon?: Vec;
+      haze?: number;
+      smooth?: number;
+      sun?: Vec;
+    } = {},
   ): Promise<Buffer> {
     const { smooth = 2, haze = 900 } = look;
     const sky = look.sky ?? [0.2, 0.47, 0.86],
       horizon = look.horizon ?? [0.76, 0.88, 0.97];
-    const sun = unit([0.52, 0.78, 0.42]);
+    const sun = unit(look.sun ?? [0.52, 0.78, 0.42]);
     const [w, h] = [width * smooth, height * smooth];
     const pixels = Buffer.alloc(w * h * 3);
     const tilts: Vec[] = [

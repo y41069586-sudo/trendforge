@@ -1,14 +1,7 @@
-import {
-  bodyNames,
-  blend,
-  creature,
-  projectiles,
-  line,
-  partsOf,
-  scenery,
-  type Body,
-  type Line,
-} from "./models.ts";
+import { bodyNames, creature, sculptor, type Body } from "./creatures.ts";
+import { blend, line, partsOf, type Line } from "./models.ts";
+import { projectiles, scenery } from "./scenery.ts";
+import { hull } from "./shapes.ts";
 
 /**
  * "Launch something into zones, bring home what lives there, get stronger" as a
@@ -78,7 +71,7 @@ const sets: Record<string, Look[]> = {
       18,
       "lanterns island balloon",
       "ff8a5c 8a4fd8 ffe08a",
-      "moth bird serpent",
+      "moth drake serpent",
       "Lantern",
     ],
     [
@@ -111,7 +104,7 @@ const sets: Record<string, Look[]> = {
       0,
       "planet star rocks",
       "c58bff ff8ac8 8ff6ff",
-      "jelly serpent moth",
+      "jelly drake moth",
       "Ring",
     ],
     [
@@ -996,8 +989,16 @@ const landmarks: Record<Way, (zones: Zone[], accent: string) => Line[]> = {
     out.push(
       line("round", [0, top + 5, 0], [1, 10, 1], "d5dbe0", "Metal"),
       line("ball", [0, top + 11, 0], [5, 5, 5], zones.at(-1)!.glow, "Neon"),
-      line("box", [0, top + 6, 0], [12, 0.6, 0.6], accent, "Metal"),
-      line("box", [0, top + 6, 0], [0.6, 0.6, 12], accent, "Metal"),
+      ...Array.from({ length: 10 }, (_, i) => {
+        // The mast rises through a wreath of cloud.
+        const t = (i / 10) * Math.PI * 2;
+        return line(
+          "egg",
+          [Math.cos(t) * 6, 21 + (i % 3) * 1.4, Math.sin(t) * 6],
+          [8 - (i % 3), 5, 7],
+          i % 2 ? "ffffff" : "e8f3ff",
+        );
+      }),
     );
     return out;
   },
@@ -1027,7 +1028,7 @@ const landmarks: Record<Way, (zones: Zone[], accent: string) => Line[]> = {
       );
     });
     out.push(
-      line("round", [0, 44, 0], [9, 1, 9], "3a424c", "Metal"),
+      line("round", [0, 43.75, 0], [9, 1.5, 9], "3a424c", "Metal"),
       line("round", [0, 47, 0], [5, 5, 5], "fff1c9", "Neon"),
       line("round", [0, 50, 0], [7, 1, 7], accent, "Metal"),
       line("ball", [0, 51, 0], [5.4, 4, 5.4], accent, "Metal"),
@@ -1093,27 +1094,86 @@ const landmarks: Record<Way, (zones: Zone[], accent: string) => Line[]> = {
 const floats = /cloud|balloon|lantern|star|planet|island/;
 const small = {
   /** An arch over the way to the pads with the flying object on top. */
-  gateway: (a: string, b: string, c: string) => [
-    ...[-1, 1].flatMap((s) => [
-      line("box", [s * 12, 1, 0], [7, 2, 7], "f0ead8", "Marble"),
-      line("round", [s * 12, 9, 0], [4.4, 15, 4.4], a),
-      line("round", [s * 12, 4, 0], [5, 1, 5], "ffffff", "Neon"),
-      line("round", [s * 12, 12, 0], [5, 1, 5], "ffffff", "Neon"),
-      line("box", [s * 12, 17.4, 0], [6.4, 1.8, 6.4], "f0ead8", "Marble"),
-      line("ball", [s * 12, 20.2, 0], [4.4, 4.4, 4.4], c, "Neon"),
-      line("box", [s * 17.6, 9.6, 0], [6, 9, 0.3], b, "Fabric"),
-      line(
-        s < 0 ? "slope1" : "slope3",
-        [s * 17.6, 14.6, 0],
-        [6, 1, 0.5],
+  gateway: (a: string, b: string, c: string) => {
+    const t = sculptor();
+    const stone = "f4eedd";
+    t.both((s) => {
+      const x = s * 12;
+      t.part("round", [x, 0.5, 0], [9, 1, 9], "d9d0ba");
+      t.part("round", [x, 1.6, 0], [7.4, 1.4, 7.4], stone, undefined, "Marble");
+      t.egg([x, 9.4, 0], [5, 19, 5], a);
+      t.part("round", [x, 9.4, 0], [4.2, 15, 4.2], blend(a, "ffffff", 0.14));
+      for (const y of [4.4, 14.2])
+        t.part(
+          "round",
+          [x, y, 0],
+          [5.6, 0.8, 5.6],
+          "fff7d6",
+          undefined,
+          "Neon",
+        );
+      // A garland of flowers winds around each column.
+      for (let i = 0; i < 6; i++) {
+        const turn = i * 1.25;
+        const at: [number, number, number] = [
+          x + Math.sin(turn) * 2.5,
+          5.6 + i * 1.5,
+          -Math.cos(turn) * 2.5,
+        ];
+        t.egg(at, [1.7, 1.3, 1.7], i % 2 ? "6cc25a" : "57ab50");
+        t.ball(
+          [at[0] * 1.02, at[1] + 0.3, at[2] * 1.3],
+          0.8,
+          i % 2 ? c : "ffffff",
+        );
+      }
+      t.part("round", [x, 17.2, 0], [7, 1.6, 7], stone, undefined, "Marble");
+      t.ball([x, 19.8, 0], 4, c, true);
+      t.part("round", [x, 18.4, 0], [3.4, 0.9, 3.4], b);
+      // Pennants hang from a short arm on the outside.
+      t.limb([x, 15.6, 0], [x + s * 9, 15.6, 0], 0.5, "d5dbe0");
+      t.part(
+        "box",
+        [x + s * 5.8, 11.6, 0],
+        [5.4, 7.4, 0.3],
         b,
+        undefined,
         "Fabric",
-      ),
-    ]),
-    line("box", [0, 19, 0], [20, 2.4, 3.4], a),
-    line("box", [0, 21, 0], [13, 1.8, 4.4], b),
-    line("box", [0, 22.4, 0], [8, 1, 5.4], "fff7d6", "Neon"),
-  ],
+      );
+      t.part(
+        "box",
+        [x + s * 5.8, 7.9, 0],
+        [3.82, 3.82, 0.28],
+        b,
+        [0, 0, 45],
+        "Fabric",
+      );
+      t.part(
+        "round",
+        [x + s * 5.8, 11.8, 0],
+        [3, 0.5, 3],
+        "fff7d6",
+        [90, 0, 0],
+      );
+    });
+    // The arch itself is a curve of short beams.
+    const n = 9;
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n;
+      const rise = (k: number) => 17.4 + Math.sin(Math.PI * k) * 4;
+      const lean =
+        (Math.atan2(rise((i + 1) / n) - rise(i / n), 20 / n) * 180) / Math.PI;
+      t.part(
+        "box",
+        [(u - 0.5) * 20, rise(u), 0],
+        [2.7, 2.6, 3.6],
+        i % 2 ? a : blend(a, "ffffff", 0.75),
+        [0, 0, lean],
+      );
+    }
+    t.part("round", [0, 22.6, 0], [8, 0.8, 5.4], "fff7d6", undefined, "Neon");
+    return t.out;
+  },
   /** A hoop of light. Flat for a way up or down, standing for a way across. */
   hoop: (color: string, flat: boolean) =>
     Array.from({ length: 16 }, (_, i) => {
@@ -1128,31 +1188,83 @@ const small = {
       );
     }),
   pedestal: (accent: string) => [
-    line("round", [0, 0.6, 0], [10, 1.2, 10], "f0ead8", "Marble"),
-    line("round", [0, 1.5, 0], [8.4, 0.8, 8.4], accent, "SmoothPlastic"),
+    line("round", [0, 0.4, 0], [10.6, 0.8, 10.6], "d9d0ba", "Marble"),
+    line("round", [0, 1.1, 0], [9.2, 1, 9.2], "f4eedd", "Marble"),
+    line("round", [0, 1.75, 0], [8.6, 0.5, 8.6], accent, "SmoothPlastic"),
     line("round", [0, 2, 0], [7.4, 0.3, 7.4], "fff7d6", "Neon"),
   ],
-  lamp: (accent: string) => [
-    line("round", [0, 0.4, 0], [2, 0.8, 2], "2b333b", "Metal"),
-    line("round", [0, 4.5, 0], [0.5, 8, 0.5], "2b333b", "Metal"),
-    line("ball", [0, 9, 0], [2.4, 2.4, 2.4], "fff1c9", "Neon"),
-    line("round", [0, 10.4, 0], [2.6, 0.5, 2.6], accent, "Metal"),
-  ],
-  banner: (a: string, b: string) => [
-    line("box", [0, 0.5, 0], [2.6, 1, 2.6], "3a424c", "Metal"),
-    line("round", [0, 8, 0], [0.6, 15, 0.6], "d5dbe0", "Metal"),
-    line("box", [0, 14.6, -0.6], [5.6, 0.5, 0.5], "d5dbe0", "Metal"),
-    line("box", [0, 9.8, -0.6], [5, 9.2, 0.2], a, "Fabric"),
-    line("box", [0, 9.8, -0.75], [2, 9.2, 0.2], b, "Fabric"),
-    line("slope0", [0, 4.4, -0.6], [5, 1.6, 0.2], a, "Fabric"),
-    line("ball", [0, 16, 0], [1.6, 1.6, 1.6], b, "Neon"),
-  ],
-  bench: (accent: string) => [
-    line("box", [0, 1.4, 0], [7, 0.5, 2.2], "b9804e", "Wood"),
-    line("box", [0, 2.7, 1.2], [7, 1.6, 0.4], "b9804e", "Wood"),
-    line("box", [-2.8, 0.7, 0], [0.6, 1.4, 2], accent, "Metal"),
-    line("box", [2.8, 0.7, 0], [0.6, 1.4, 2], accent, "Metal"),
-  ],
+  lamp: (accent: string) => {
+    const t = sculptor();
+    const iron = "34404b";
+    t.part("round", [0, 0.4, 0], [2.4, 0.8, 2.4], iron);
+    t.egg([0, 0.9, 0], [1.6, 1.6, 1.6], iron);
+    t.part("round", [0, 4.6, 0], [0.5, 8, 0.5], iron);
+    // Two arms with a lantern each.
+    t.both((s) => {
+      t.limb([0, 7.6, 0], [s * 1.7, 9, 0], 0.4, iron);
+      t.ball([s * 2, 8, 0], 1.7, "fff1c9", true);
+      t.egg([s * 2, 8.9, 0], [2, 0.9, 2], accent);
+    });
+    t.ball([0, 9, 0], 0.9, accent);
+    // Flowers at the foot.
+    for (const [x, z, c] of [
+      [1, -0.7, accent],
+      [-0.9, -0.8, "ffffff"],
+      [0.1, 1.1, "ffd86b"],
+    ] as const) {
+      t.egg([x, 0.8, z], [1.3, 0.9, 1.3], "57ab50");
+      t.ball([x, 1.3, z], 0.6, c);
+    }
+    return t.out;
+  },
+  banner: (a: string, b: string) => {
+    const t = sculptor();
+    t.part("round", [0, 0.5, 0], [3, 1, 3], "d9d0ba");
+    t.part("round", [0, 8, 0], [0.6, 15, 0.6], "f0f3f6");
+    t.part("roundX", [0, 14.6, -0.6], [6, 0.5, 0.5], "f0f3f6");
+    // Cloth in three strips that swing a little.
+    for (const [i, c] of [a, b, a].entries()) {
+      const x = (i - 1) * 1.72;
+      t.part(
+        "box",
+        [x, 10 + (i % 2) * -0.5, -0.75 - (i % 2) * 0.12],
+        [1.74, 8.8 + (i % 2), 0.2],
+        c,
+        [3, 0, 0],
+        "Fabric",
+      );
+      t.part(
+        "box",
+        [x, 5.6 - (i % 2) * 1.05, -0.96 - (i % 2) * 0.14],
+        [1.22, 1.22, 0.18],
+        c,
+        [3, 0, 45],
+        "Fabric",
+      );
+    }
+    t.ball([0, 16, 0], 1.6, b, true);
+    return t.out;
+  },
+  bench: (accent: string) => {
+    const t = sculptor();
+    for (const z of [-0.8, 0, 0.8])
+      t.part("box", [0, 1.5, z], [7, 0.32, 0.68], "c98d57", undefined, "Wood");
+    for (const y of [2.3, 3.1])
+      t.part(
+        "box",
+        [0, y, 1.3 + (y - 2) * 0.25],
+        [7, 0.62, 0.3],
+        "c98d57",
+        [-14, 0, 0],
+        "Wood",
+      );
+    t.both((s) => {
+      t.part("box", [s * 2.8, 0.7, 0], [0.5, 1.4, 2.2], accent);
+      t.part("box", [s * 2.8, 2.4, 1.6], [0.5, 2.4, 0.4], accent, [-14, 0, 0]);
+      t.egg([s * 3.2, 2.3, 0.1], [0.6, 0.5, 2.4], accent);
+    });
+    return t.out;
+  },
 };
 type Placed = {
   model: string;
@@ -1193,8 +1305,8 @@ export function reachOf(lines: Line[], scale = 1) {
     Math.max(
       ...partsOf(lines).map((p) =>
         Math.max(
-          Math.abs(p.offset[0]) + p.size[0] / 2,
-          Math.abs(p.offset[2]) + p.size[2] / 2,
+          Math.abs(p.offset[0]) + hull(p)[0] / 2,
+          Math.abs(p.offset[2]) + hull(p)[2] / 2,
         ),
       ),
     )
@@ -1209,6 +1321,8 @@ export function mapLaunch(
   accents: string[],
   pens: number,
   roll: () => number,
+  /** Ground of the working areas, close to the ground of the map. */
+  floor = { color: "84cc66", material: "Grass" },
 ): LaunchMap {
   const { zones, kinds } = plan;
   const [one, two, three] = accents;
@@ -1272,26 +1386,24 @@ export function mapLaunch(
     {
       id: "Stage",
       x: 0,
-      z: -8,
+      z: -5,
       sign: `${plan.brief.action} here`,
       area: {
         role: "launch",
-        width: 96,
-        depth: 88,
+        width: 80,
+        depth: 72,
         accent: one,
         count: 3,
-        border: "curb",
+        border: "none",
+        ...floor,
         set: [
-          { model: "Gateway", at: [0, -40] },
-          { model: "Object", at: [0, -40], y: 22.9, scale: 3.4 },
+          { model: "Gateway", at: [0, -34] },
+          { model: "Object", at: [0, -34], y: 22.9, scale: 3.4 },
           ...mirror((s) => [
-            prop(near[s < 0 ? 0 : 1 % near.length], s * 37, -28, 9),
-            fit(kinds[s < 0 ? 0 : 1].model, s * 37, -9, 4, { turn: s * -60 }),
-            { model: "BannerB", at: [s * 27, -17], turn: s * -20 },
-            { model: "Bench", at: [s * 41, 3], turn: s * 90 },
-            { model: "Lamp", at: [s * 29, 14] },
+            fit(kinds[s < 0 ? 0 : 1].model, s * 33, -26, 5, { turn: s * -40 }),
+            { model: "BannerB", at: [s * 24, -30] },
+            { model: "Lamp", at: [s * 37, 2] },
           ]),
-          prop(next[0], 35, 24, 8),
           ...[0, 1, 2].map((i): Placed => ({
             model: "Hoop",
             at: plan.brief.way === "across" ? [0, 40 + i * 26] : [0, 0],
@@ -1303,51 +1415,47 @@ export function mapLaunch(
     },
     {
       id: "Gym",
-      x: -13,
-      z: -7,
+      x: 0,
+      z: -15,
       sign: "Training",
       area: {
         role: "training",
-        width: 72,
-        depth: 80,
-        turn: 1,
+        width: 80,
+        depth: 72,
         accent: two,
         count: 8,
-        border: "fence",
-        set: mirror((s) => [
-          { model: "BannerB", at: [s * 34, -34] },
-          prop(near[0], s * 26, -28, 6),
-          prop(near[1 % near.length], s * 33, 15, 3),
-        ]),
+        ...floor,
+        set: mirror((s) => [{ model: "BannerB", at: [s * 36, -31] }]),
       },
     },
     {
       id: "Trails",
-      x: 13,
-      z: -4,
+      x: 10,
+      z: 5,
       sign: "Trails",
       area: {
         role: "gear",
-        width: 56,
-        depth: 48,
+        width: 48,
+        depth: 56,
         turn: 3,
         accent: three,
+        ...floor,
         set: mirror((s) => [
-          { model: "Lamp", at: [s * 22, -18] },
-          prop(next[1 % next.length], s * 21, 2, 6),
+          { model: "Lamp", at: [s * 24, -14] },
+          { model: s < 0 ? "BannerA" : "BannerB", at: [s * 21, 14] },
         ]),
       },
     },
     {
       id: "Gallery",
-      x: 13,
-      z: -11,
+      x: -10,
+      z: 5,
       sign: "Rarest finds",
       area: {
         role: "scenery",
-        width: 56,
-        depth: 48,
-        turn: 3,
+        width: 48,
+        depth: 56,
+        turn: 1,
         accent: one,
         color: "e9e2cf",
         material: "Marble",
@@ -1364,7 +1472,7 @@ export function mapLaunch(
     },
   ];
   if (!plan.brief.shop) areas.splice(2, 1);
-  // Pens line up along a promenade behind the pads.
+  // Pens line both sides of the pads, so every find is a few steps from home.
   const gap = 8;
   for (let i = 0; i < pens; i++) {
     const s = i % 2 ? 1 : -1;
@@ -1372,14 +1480,15 @@ export function mapLaunch(
     const accent = [one, two, three][i % 3];
     areas.push({
       id: "Pen" + (i + 1),
-      x: s * (gap / 2 + n * gap),
-      z: -20,
+      x: s * 10,
+      z: -4 - n * gap,
       area: {
         role: "pen",
-        width: 58,
-        depth: 64,
+        width: 64,
+        depth: 58,
+        turn: s < 0 ? 1 : 3,
         accent,
-        border: "hedge",
+        border: "fence",
         set: mirror((q) => [
           { model: "Lamp", at: [q * 24, -28] },
           prop(near[(i + (q > 0 ? 1 : 0)) % near.length], q * 24, 30, 3.2),
@@ -1388,25 +1497,22 @@ export function mapLaunch(
     });
   }
   const giant = legends[2 + Math.floor(roll() * 4)];
+  const beside = legends.filter((k) => k.model !== giant.model);
   areas.push({
     id: "Landmark",
     x: 0,
-    z: -30,
+    z: -24,
     area: {
       role: "landmark",
-      width: 104,
-      depth: 72,
+      width: 80,
+      depth: 64,
       accent: three,
       set: [
-        fit("Landmark", 0, 14, 16, { turn: 0 }),
+        fit("Landmark", 0, 21, 15, { turn: 0 }),
+        fit(giant.model, 0, -4, 24),
         ...mirror((s) => [
-          fit(s < 0 ? giant.model : legends[1].model, s * 30, 8, 13, {
-            turn: s * 14,
-          }),
-          prop(near[0], s * 44, -20, 7),
-          prop(next[0], s * 45, 26, 6),
-          prop(near[1 % near.length], s * 18, -22, 6),
-          { model: "BannerA", at: [s * 8, -32] },
+          fit(beside[s < 0 ? 0 : 1].model, s * 27, 4, 12, { turn: s * 18 }),
+          { model: "BannerA", at: [s * 18, -26] },
         ]),
       ],
     },
@@ -1428,46 +1534,37 @@ export function mapLaunch(
   }
   for (let i = 0; i < 16; i++) {
     const turn = i * 2.4;
-    const far = 13 + (i % 4) * 5 + roll() * 3;
+    const far = 20 + (i % 4) * 5 + roll() * 3;
     sky.push({
       model: high[i % high.length],
       at: [
         Math.round(Math.cos(turn) * far),
         Math.round(62 + i * 7 + roll() * 12),
-        Math.round(-15 + Math.sin(turn) * far),
+        Math.round(-9 + Math.sin(turn) * far),
       ],
       turn: Math.round(roll() * 360),
       scale: Math.round((1.1 + roll() * 0.9) * 10) / 10,
     });
   }
-  const side = Math.ceil(pens / 2) * gap + 1;
   return {
     areas,
     models,
     sky,
     paths: [
       {
-        id: "Promenade",
+        id: "Way",
+        width: 14,
+        points: [
+          [0, 0, 0],
+          [0, -1, 0],
+        ],
+      },
+      {
+        id: "GalleryPath",
         width: 10,
         points: [
-          [-side, -15, 0],
-          [side, -15, 0],
-        ],
-      },
-      {
-        id: "Homeway",
-        width: 12,
-        points: [
-          [0, -13, 0],
-          [0, -14, 0],
-        ],
-      },
-      {
-        id: "GymPath",
-        width: 12,
-        points: [
-          [-6, -7, 0],
-          [-9, -7, 0],
+          [-4, 5, 0],
+          [-7, 5, 0],
         ],
       },
       ...(plan.brief.shop
@@ -1476,20 +1573,12 @@ export function mapLaunch(
               id: "TrailsPath",
               width: 10,
               points: [
-                [6, -4, 0],
-                [10, -4, 0],
+                [4, 5, 0],
+                [7, 5, 0],
               ] as [number, number, number][],
             },
           ]
         : []),
-      {
-        id: "GalleryPath",
-        width: 10,
-        points: [
-          [6, -11, 0],
-          [10, -11, 0],
-        ],
-      },
     ],
     scatter: [near[0], near[1 % near.length]].filter(
       (k) => !/cloud|balloon|lantern|star|planet|gate|towers/.test(k),

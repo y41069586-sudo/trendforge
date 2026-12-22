@@ -1,4 +1,5 @@
 import { fittings } from "./fittings.ts";
+import { hull } from "./shapes.ts";
 import { nature } from "./nature.ts";
 import { b, row, shift, type Mount, type Parts, type Tone } from "./shapes.ts";
 
@@ -697,8 +698,8 @@ export const collection = models.map(({ key, mount, tags, parts }) => ({
   partCount: parts.length,
   size: [0, 1, 2].map(
     (i) =>
-      Math.max(...parts.map((p) => p.offset[i] + p.size[i] / 2)) -
-      Math.min(...parts.map((p) => p.offset[i] - p.size[i] / 2)),
+      Math.max(...parts.map((p) => p.offset[i] + hull(p)[i] / 2)) -
+      Math.min(...parts.map((p) => p.offset[i] - hull(p)[i] / 2)),
   ),
   parts: parts.map((p, i) => ({ ...p, name: "P" + i })),
 }));

@@ -179,7 +179,8 @@ meshes = {
 cuts = {r["id"]: 16*r.get("floor",0)+6.5 for r in rooms}
 for room in world.findall('./Item[@class="Model"]'):
     level = levels[room.findtext('./Properties/string[@name="Name"]')]
-    for part in room.findall('./Item[@class="Part"]/Properties'):
+    for item in room.findall('./Item[@class="Part"]'):
+        part = item.find("Properties")
         if float(part.findtext('float[@name="Transparency"]', "0")) >= 1:
             continue
         name = part.findtext('string[@name="Name"]')
@@ -193,7 +194,9 @@ for room in world.findall('./Item[@class="Model"]'):
                 continue
             y = min(y, plane-bottom)
             pose.z = bottom+y/2
-        obj = bpy.data.objects.new(name, meshes[int(part.findtext('token[@name="shape"]', "1"))].copy())
+        # A sphere mesh stretches with its block, unlike a ball part.
+        shape = 0 if item.find('./Item[@class="SpecialMesh"]') is not None else int(part.findtext('token[@name="shape"]', "1"))
+        obj = bpy.data.objects.new(name, meshes[shape].copy())
         scene.collection.objects.link(obj)
         if focus:
             obj["part"] = name

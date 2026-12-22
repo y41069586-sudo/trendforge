@@ -175,7 +175,8 @@ export function floating(scene: Scene) {
 export function flicker(scene: Scene) {
   const planes = new Map<string, number[]>();
   scene.parts.forEach((p, i) => {
-    if (p.shape === "Ball") return;
+    // Round surfaces share a point with a plane, never a face.
+    if (p.shape === "Ball" || p.shape === "Egg") return;
     if (
       p.cframe.slice(3).some((v) => Math.abs(v) > 1e-4 && Math.abs(v) < 0.9999)
     )

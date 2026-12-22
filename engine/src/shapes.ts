@@ -42,13 +42,15 @@ const palette = {
 export type Tone = keyof typeof palette;
 /**
  * Round and sloped parts. `round` stands upright, `roundX` and `roundZ` lie
- * along an axis. A slope falls towards its quarter turn: 0 north, 1 east.
+ * along an axis. A slope falls towards its quarter turn: 0 north, 1 east. A
+ * `ball` stays a sphere, an `egg` stretches freely along its three sides.
  */
 export const forms = [
   "round",
   "roundX",
   "roundZ",
   "ball",
+  "egg",
   "slope0",
   "slope1",
   "slope2",
@@ -62,15 +64,82 @@ export function turnForm(form: Form, turn: number): Form {
   if (turn % 2 && form === "roundZ") return "roundX";
   return form;
 }
-/** Roblox shape, size and rotation for a form with the given world-aligned size. */
-export function pose(form: Form | undefined, [w, h, d]: number[]) {
+/** Degrees around x, y and z, applied like CFrame.fromEulerAnglesYXZ. */
+export type Tilt = number[];
+export function spin([rx, ry, rz]: Tilt) {
+  const [a, b, c] = [rx, ry, rz].map((v) => (v * Math.PI) / 180);
+  const [sa, ca, sb, cb, sc, cc] = [
+    Math.sin(a),
+    Math.cos(a),
+    Math.sin(b),
+    Math.cos(b),
+    Math.sin(c),
+    Math.cos(c),
+  ];
+  return [
+    cb * cc + sb * sa * sc,
+    -cb * sc + sb * sa * cc,
+    sb * ca,
+    ca * sc,
+    ca * cc,
+    -sa,
+    -sb * cc + cb * sa * sc,
+    sb * sc + cb * sa * cc,
+    cb * ca,
+  ];
+}
+const times = (a: number[], b: number[]) =>
+  [0, 1, 2].flatMap((r) =>
+    [0, 1, 2].map((c) =>
+      [0, 1, 2].reduce((s, k) => s + a[r * 3 + k] * b[k * 3 + c], 0),
+    ),
+  );
+/** World-aligned size of a tilted part. */
+export function hull(p: { size: number[]; form?: Form; tilt?: Tilt }) {
+  if (!p.tilt || p.form === "ball") return p.size;
+  const r = spin(p.tilt);
+  return [0, 1, 2].map((k) => {
+    const sides = p.size.map((v, i) => Math.abs(r[k * 3 + i]) * v);
+    return p.form === "egg"
+      ? Math.hypot(...sides)
+      : sides.reduce((s, v) => s + v, 0);
+  });
+}
+/**
+ * Roblox shape, size and rotation for a form with the given size. An egg is a
+ * block that shows a stretched sphere mesh, see `meshOf`.
+ */
+export function pose(form: Form | undefined, size: number[], tilt?: Tilt) {
+  const plain = upright(form, size);
+  return tilt
+    ? { ...plain, rotation: times(spin(tilt), plain.rotation) }
+    : plain;
+}
+/** Child instances that a form needs. */
+export const meshOf = (form?: Form) =>
+  form === "egg"
+    ? {
+        Mesh: {
+          $className: "SpecialMesh",
+          $properties: { MeshType: "Sphere" },
+        },
+      }
+    : {};
+/** The name of a form in measured geometry. */
+export const shapeOf = (form: Form | undefined, shape?: string) =>
+  form === "egg" ? "Egg" : shape;
+function upright(form: Form | undefined, [w, h, d]: number[]): {
+  shape?: string;
+  size: number[];
+  rotation: number[];
+} {
   const quarters = [
     [1, 0, 0, 0, 1, 0, 0, 0, 1],
     [0, 0, -1, 0, 1, 0, 1, 0, 0],
     [-1, 0, 0, 0, 1, 0, 0, 0, -1],
     [0, 0, 1, 0, 1, 0, -1, 0, 0],
   ];
-  if (!form) return { size: [w, h, d], rotation: quarters[0] };
+  if (!form || form === "egg") return { size: [w, h, d], rotation: quarters[0] };
   if (form === "ball")
     return { shape: "Ball", size: [w, h, d], rotation: quarters[0] };
   // Cylinders run along their own X axis.

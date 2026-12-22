@@ -9,7 +9,15 @@ import {
 } from "./exterior.ts";
 import { collection } from "./collection.ts";
 import { Place, placeAssets } from "./places.ts";
-import { type Form, forms, materials, pose } from "./shapes.ts";
+import {
+  type Form,
+  forms,
+  hull,
+  materials,
+  meshOf,
+  pose,
+  type Tilt,
+} from "./shapes.ts";
 import {
   Area,
   Site,
@@ -48,6 +56,7 @@ const asset = z.object({
         color: vec.refine((v) => v.every((n) => n >= 0 && n <= 1)),
         material: z.enum(materials).optional(),
         form: z.enum(forms).optional(),
+        tilt: vec.optional(),
       }),
     )
     .max(64)
@@ -446,13 +455,34 @@ function wayfinding(text: string, dx: number, dz: number, restricted: boolean) {
   };
 }
 
+/** Text on a coloured board, white with a dark outline so any color works. */
+function boardText(text: string) {
+  const sign = wayfinding(text, 0, 1, false);
+  const label = sign.Destination as Node;
+  return {
+    ...sign,
+    Destination: {
+      ...label,
+      $properties: {
+        ...(label.$properties as Node),
+        BackgroundTransparency: 1,
+        Font: "GothamBlack",
+        TextColor3: [1, 1, 1],
+      },
+      Outline: {
+        $className: "UIStroke",
+        $properties: { Color: [0.07, 0.09, 0.13], Thickness: 5 },
+      },
+    },
+  };
+}
 export function workspaceFor(w: World, keys: string[]) {
   const catalog = validateWorld(w, keys);
   const map: Node = { $className: "Folder" };
   if (w.site) {
     buildSite(w, map, {
       assets: catalog,
-      sign: (text) => wayfinding(text, 0, 1, false),
+      sign: boardText,
       furnishings: (r) => furnishings(w, r, catalog),
       paving: (r) => conceptOf(r, w.places)?.floor,
     });
@@ -486,8 +516,9 @@ export function workspaceFor(w: World, keys: string[]) {
       material = "Concrete",
       marker = false,
       form?: Form,
+      tilt?: Tilt,
     ) {
-      const { shape, size: dims, rotation } = pose(form, size);
+      const { shape, size: dims, rotation } = pose(form, size, tilt);
       const part: Node = {
         $className: "Part",
         $properties: {
@@ -512,6 +543,7 @@ export function workspaceFor(w: World, keys: string[]) {
               }
             : {}),
         },
+        ...meshOf(form),
       };
       model[name] = part;
       return part;
@@ -644,10 +676,10 @@ export function workspaceFor(w: World, keys: string[]) {
       for (const p of catalog[r.prop].parts!) {
         const [a, b, c] = p.offset;
         if (
-          Math.abs(a) + p.size[0] / 2 > 4 ||
-          Math.abs(c) + p.size[2] / 2 > 5 ||
-          b - p.size[1] / 2 < 0 ||
-          b + p.size[1] / 2 > 10
+          Math.abs(a) + hull(p)[0] / 2 > 4 ||
+          Math.abs(c) + hull(p)[2] / 2 > 5 ||
+          b - hull(p)[1] / 2 < 0 ||
+          b + hull(p)[1] / 2 > 10
         )
           throw Error("Prop outside reserved area");
         box(
@@ -658,6 +690,7 @@ export function workspaceFor(w: World, keys: string[]) {
           p.material ?? "Metal",
           false,
           p.form,
+          p.tilt,
         );
       }
     for (const entry of furnishings(w, r, catalog)) {
@@ -670,6 +703,7 @@ export function workspaceFor(w: World, keys: string[]) {
           p.material,
           false,
           p.form,
+          p.tilt,
         );
         if (entry.flat) (part.$properties as Node).CanCollide = false;
       }

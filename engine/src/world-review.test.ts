@@ -10,19 +10,39 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { writeProject } from "./build.ts";
 import { goalFacing, planCameras } from "./cameras.ts";
+import { rojoGate } from "./gates.ts";
 import { landscape } from "./landscape.ts";
-import { adopt, measureWorld } from "./measure.ts";
+import { adopt, measureWorld, readScene } from "./measure.ts";
 import { generate } from "./pipeline.ts";
 import { audit } from "./quality.ts";
 import { composeDraft } from "./room-plan.ts";
 import { compileRoute } from "./route.ts";
 import { Scene, type Part } from "./scene.ts";
+import { hull, pose, shapeOf } from "./shapes.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
+import { compileWorld } from "./world-plan.ts";
 import { manifest } from "./world.ts";
-import { flicker, floating, similarity, type WorldReview } from "./world-review.ts";
+import {
+  flicker,
+  floating,
+  similarity,
+  type WorldReview,
+} from "./world-review.ts";
 import { proposals, regressions, repairWorld } from "./world-repair.ts";
 
+/** The exported geometry of a spec, read back from the place file. */
+const sceneOf = (spec: GameSpec) => {
+  const dir = mkdtempSync(join(tmpdir(), "scene-"));
+  try {
+    const built = writeProject(spec, dir);
+    assert.ok(rojoGate(built).ok);
+    return readScene(built.placeFile, join(dir, "geometry.json"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
 const example = (name: string) =>
   parseSpec(
     JSON.parse(
@@ -65,7 +85,17 @@ test("rays hit the nearest part, respect rotation and distance limits", () => {
   const scene = new Scene({
     parts: [
       part("Far", [0, 0, -30], [4, 4, 4]),
-      part("Near", [0, 0, -10], [4, 4, 4], undefined, [r, 0, r, 0, 1, 0, -r, 0, r]),
+      part("Near", [0, 0, -10], [4, 4, 4], undefined, [
+        r,
+        0,
+        r,
+        0,
+        1,
+        0,
+        -r,
+        0,
+        r,
+      ]),
       part("Side", [20, 0, 0], [2, 2, 2]),
     ],
   });
@@ -101,13 +131,22 @@ test("library models have connected parts and no flickering faces", () => {
   for (const m of manifest) {
     if (!m.parts) continue;
     const scene = new Scene({
-      parts: m.parts.map((p) => ({
-        ...part(letters(p.name), p.offset, p.size as Part["size"]),
-        color: p.color as Part["color"],
-      })),
+      parts: m.parts.map((p) => {
+        const real = pose(p.form, p.size, p.tilt);
+        return {
+          ...part(
+            letters(p.name),
+            p.offset,
+            real.size as Part["size"],
+            p.color as Part["color"],
+            real.rotation,
+          ),
+          shape: shapeOf(p.form, real.shape) as Part["shape"],
+        };
+      }),
     });
     assert.deepEqual([...flicker(scene).keys()], [], m.key);
-    const low = (p: (typeof m.parts)[number]) => p.offset[1] - p.size[1] / 2;
+    const low = (p: (typeof m.parts)[number]) => p.offset[1] - hull(p)[1] / 2;
     const base = Math.min(...m.parts.map(low));
     const standing = !["wall", "ceiling"].includes(m.mount ?? "floor");
     const open = new Set(m.parts);
@@ -121,7 +160,7 @@ test("library models have connected parts and no flickering faces", () => {
             [0, 1, 2].every(
               (k) =>
                 Math.abs(a.offset[k] - b.offset[k]) <=
-                (a.size[k] + b.size[k]) / 2 + 0.2,
+                (hull(a)[k] + hull(b)[k]) / 2 + 0.2,
             )
           ) {
             open.delete(b);
@@ -133,13 +172,18 @@ test("library models have connected parts and no flickering faces", () => {
     const loose = standing
       ? groups.filter((g) => Math.min(...g.map(low)) > base + 0.2)
       : groups.slice(1);
-    assert.deepEqual(loose.map((g) => g[0].name), [], m.key);
+    assert.deepEqual(
+      loose.map((g) => g[0].name),
+      [],
+      m.key,
+    );
   }
 });
 
 test("viewpoints follow the world and need no list per genre", () => {
   const coast = landscape({ natural: true, seed: 7, loops: 2, buildings: 5 });
-  const kinds = (s: GameSpec) => new Set(planCameras(s).views.map((v) => v.kind));
+  const kinds = (s: GameSpec) =>
+    new Set(planCameras(s).views.map((v) => v.kind));
   assert.deepEqual(kinds(coast), new Set(["road", "front", "interior"]));
   const plan = route("Lobby → Archive → Workshop → Power");
   assert.deepEqual(kinds(plan), new Set(["arrival"]));
@@ -164,9 +208,26 @@ test("turned and mirrored copies count as the same room", () => {
       }),
     }) as unknown as ReturnType<typeof audit>["rooms"][number];
   const base = room((x, z) => [x, z]);
-  assert.equal(similarity(base, room((x, z) => [-z, x])), 1);
-  assert.equal(similarity(base, room((x, z) => [-x, z])), 1);
-  assert.ok(similarity(base, room((x, z) => [x * 0.2, z + 9])) < 0.6);
+  assert.equal(
+    similarity(
+      base,
+      room((x, z) => [-z, x]),
+    ),
+    1,
+  );
+  assert.equal(
+    similarity(
+      base,
+      room((x, z) => [-x, z]),
+    ),
+    1,
+  );
+  assert.ok(
+    similarity(
+      base,
+      room((x, z) => [x * 0.2, z + 9]),
+    ) < 0.6,
+  );
 });
 
 const finding = (rule: string, room: string, subject: string, measure = 0.5) =>
@@ -188,13 +249,19 @@ test("candidates that lose or worsen anything are dropped", () => {
   const spec = plainHospital();
   const target = finding("spawn-misses-goal", "Lobby", "spawn");
   const seen = { room: "Records", part: "Card", from: "center", visible: 9 };
-  const old = { spec, review: review([target, finding("bare-view", "Ward", "a")], [seen]) };
+  const old = {
+    spec,
+    review: review([target, finding("bare-view", "Ward", "a")], [seen]),
+  };
   const good = proposals(spec, target)[0].spec;
   const clean = [finding("bare-view", "Ward", "a")];
   const check = (next: GameSpec, r: WorldReview) =>
     regressions(target, old, { spec: next, review: r }).join("; ");
   assert.equal(check(good, review(clean, [seen])), "");
-  assert.match(check(good, review([target, ...clean], [seen])), /Finding remains/);
+  assert.match(
+    check(good, review([target, ...clean], [seen])),
+    /Finding remains/,
+  );
   assert.match(
     check(good, review([...clean, finding("flicker", "ICU", "b")], [seen])),
     /New flicker in ICU/,
@@ -281,7 +348,9 @@ test("measured repairs in a hospital, an unseen route and an open coast", () => 
     ["hospital", plainHospital(), ["spawn-misses-goal", "repeated-room"]],
     [
       "route",
-      route("Reception → Pharmacy → Ward → Lounge → Storage → Office → Generator"),
+      route(
+        "Reception → Pharmacy → Ward → Lounge → Storage → Office → Generator",
+      ),
       ["spawn-misses-goal"],
     ],
     [
@@ -358,6 +427,24 @@ test("exports of the yard examples contain no loose or flickering geometry", () 
   }
 });
 
+test("generated open worlds stand firmly and never flicker", () => {
+  const prompts = [
+    "Throw an egg into space",
+    "Launch a bottle rocket from an island",
+    "Collect mushrooms in a magic forest",
+    "Tycoon with a race track in the snow",
+  ];
+  for (const prompt of prompts) {
+    const scene = sceneOf(parseSpec(compileWorld(prompt)));
+    assert.deepEqual([...flicker(scene).keys()], [], prompt);
+    // Fish, islands and planets hover on purpose, plants and signs do not.
+    const loose = [...floating(scene).keys()].filter((k) =>
+      /Scatter|Edge|Way|Sign|Cliff|Giant|Tower/.test(k),
+    );
+    assert.deepEqual(loose, [], prompt);
+  }
+});
+
 test(
   "failed gates never replace the working build",
   { skip: !process.env.RISEBRICK_TYPES },
@@ -408,7 +495,11 @@ test(
       assert.ok(report.gates.every((g) => g.ok));
       const names = report.gates.map((g) => g.gate);
       assert.equal(new Set(names).size, names.length);
-      for (const file of ["world.png", "project/game.rbxlx", "project-before/game.rbxlx"])
+      for (const file of [
+        "world.png",
+        "project/game.rbxlx",
+        "project-before/game.rbxlx",
+      ])
         assert.ok(existsSync(join(dir, file)), file);
       const plain = await generate(
         { prompt: "Lobby → Archive → Workshop", maxTokens: 0 },

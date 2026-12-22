@@ -7,6 +7,7 @@ export type Piece = {
 	size: { number },
 	color: string,
 	material: string,
+	tilt: { number }?,
 }
 local function three(text: string): { number }
 	local out = {}
@@ -18,8 +19,15 @@ local function three(text: string): { number }
 end
 function M.parse(line: string): Piece
 	local f = line:split("|")
-	assert(#f == 5, "Bad model line " .. line)
-	return { form = f[1], at = three(f[2]), size = three(f[3]), color = f[4], material = f[5] }
+	assert(#f == 5 or #f == 6, "Bad model line " .. line)
+	return {
+		form = f[1],
+		at = three(f[2]),
+		size = three(f[3]),
+		color = f[4],
+		material = f[5],
+		tilt = if f[6] then three(f[6]) else nil,
+	}
 end
 -- A finish covers a whole model, so a lucky find stands out from afar.
 function M.coat(piece: Piece, coat: string?, i: number, n: number): (string | number, string)
@@ -34,7 +42,8 @@ function M.coat(piece: Piece, coat: string?, i: number, n: number): (string | nu
 	-- Prismatic: every part takes the next hue.
 	return (i - 1) / math.max(1, n), "Neon"
 end
--- Size and turn for a shape. Cylinders lie along their own X axis.
+-- Size and turn for a shape. Cylinders lie along their own X axis. An egg is a
+-- block that shows a stretched ball.
 function M.pose(piece: Piece): (string, { number }, number, number)
 	local w, h, d = piece.size[1], piece.size[2], piece.size[3]
 	local form = piece.form
@@ -72,11 +81,13 @@ function M.build(lines: { string }, options: Options?): Model
 		local piece = M.parse(line)
 		local shape, size, yaw, roll = M.pose(piece)
 		local color, material = M.coat(piece, o.coat, i, #lines)
+		local tilt = piece.tilt or { 0, 0, 0 }
 		local part = Instance.new("Part")
 		part.Name = "P" .. i
 		part.Shape = (Enum.PartType :: any)[shape]
 		part.Size = Vector3.new(size[1], size[2], size[3]) * k
 		part.CFrame = CFrame.new(piece.at[1] * k, piece.at[2] * k, piece.at[3] * k)
+			* CFrame.fromEulerAnglesYXZ(math.rad(tilt[1]), math.rad(tilt[2]), math.rad(tilt[3]))
 			* CFrame.Angles(0, math.rad(yaw), math.rad(roll))
 		part.Color = if type(color) == "number" then Color3.fromHSV(color, 0.6, 1) else Color3.fromHex(color)
 		part.Material = (Enum.Material :: any)[material]
@@ -87,6 +98,11 @@ function M.build(lines: { string }, options: Options?): Model
 		part.CanTouch = false
 		part.Massless = true
 		part.Anchored = not o.loose
+		if piece.form == "egg" then
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			mesh.Parent = part
+		end
 		part.Parent = model
 		if o.loose then
 			local weld = Instance.new("WeldConstraint")

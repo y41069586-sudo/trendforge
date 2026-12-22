@@ -99,7 +99,9 @@ local function draw(p: Player)
 		end
 		if find and not pen.shown[i] then
 			local kind = S.cfg.kinds[find.kind]
-			local model = S.models:Make(kind.model, { coat = find.coat, loose = true })
+			-- Rare finds tower over the others, so a pen shows its worth from afar.
+			local grown = 1 + (kind.tier - 1) * 0.22
+			local model = S.models:Make(kind.model, { coat = find.coat, loose = true, scale = grown })
 			model.Name = "Find"
 			model:SetAttribute("Tag", tag)
 			model:SetAttribute("Seed", i)
@@ -108,8 +110,8 @@ local function draw(p: Player)
 			local board = Instance.new("BillboardGui")
 			board.Name = "Tag"
 			board.Size = UDim2.fromScale(7, 2)
-			board.StudsOffset = Vector3.new(0, 7, 0)
-			board.MaxDistance = 90
+			board.StudsOffset = Vector3.new(0, 7 * grown, 0)
+			board.MaxDistance = 90 + kind.tier * 20
 			local text = Instance.new("TextLabel")
 			text.Size = UDim2.fromScale(1, 1)
 			text.BackgroundTransparency = 1

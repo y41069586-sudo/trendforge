@@ -1,15 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  bodies,
-  creature,
-  partsOf,
-  pattern,
-  projectiles,
-  scaled,
-  scenery,
-} from "../src/models.ts";
-import { dice } from "../src/site.ts";
+import { bodies, creature } from "./creatures.ts";
+import { partsOf, pattern, scaled } from "./models.ts";
+import { projectiles, scenery } from "./scenery.ts";
+import { Scene } from "./scene.ts";
+import { hull, spin } from "./shapes.ts";
+import { dice } from "./site.ts";
 
 const colors = { main: "6fc8ff", second: "3d7be0", glow: "8ff6ff" };
 test("every generated model is valid text and balls stay round", () => {
@@ -23,11 +19,14 @@ test("every generated model is valid text and balls stay round", () => {
     ...Object.values(projectiles).map((f) => f(colors)),
   ];
   for (const lines of all) {
-    assert.ok(lines.length > 2);
+    assert.ok(lines.length > 2 && lines.length <= 90);
     for (const l of lines) assert.match(l, pattern);
     for (const p of partsOf(lines)) {
       assert.ok(p.size.every((v) => v > 0));
       if (p.form === "ball") assert.equal(new Set(p.size).size, 1);
+      // Sphere meshes ignore most materials, so an egg is always plain.
+      if (p.form === "egg")
+        assert.equal(p.material ?? "SmoothPlastic", "SmoothPlastic");
     }
   }
 });
@@ -43,8 +42,41 @@ test("rare creatures have more parts and are larger", () => {
 });
 test("scaling changes position and size alike", () => {
   const [p] = partsOf(scaled(["box|1,2,3|2,2,2|ffffff|Metal"], 2));
-  assert.deepEqual([p.offset, p.size], [
-    [2, 4, 6],
-    [4, 4, 4],
-  ]);
+  assert.deepEqual(
+    [p.offset, p.size],
+    [
+      [2, 4, 6],
+      [4, 4, 4],
+    ],
+  );
+});
+test("a tilted egg is as large as its curve, not as its box", () => {
+  const size = [2, 6, 2];
+  const flat = hull({ size, form: "egg", tilt: [90, 0, 0] });
+  assert.ok(Math.abs(flat[2] - 6) < 1e-9 && Math.abs(flat[1] - 2) < 1e-9);
+  const half = { size, tilt: [0, 0, 45] };
+  assert.ok(hull({ ...half, form: "egg" })[0] < hull(half)[0]);
+  // Turning keeps lengths: every row of the rotation is a unit vector.
+  const r = spin([20, 130, -70]);
+  for (let i = 0; i < 3; i++)
+    assert.ok(Math.abs(Math.hypot(...r.slice(i * 3, i * 3 + 3)) - 1) < 1e-9);
+});
+test("sight passes the corner of an egg and ends at its curve", () => {
+  const scene = new Scene({
+    parts: [
+      {
+        room: "",
+        name: "Egg",
+        size: [4, 8, 4],
+        cframe: [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+        color: [1, 1, 1],
+        material: "SmoothPlastic",
+        collide: true,
+        shape: "Egg",
+      },
+    ],
+  });
+  const hit = scene.cast([0, 0, -20], [0, 0, 1]);
+  assert.ok(hit && Math.abs(hit.distance - 18) < 1e-6);
+  assert.equal(scene.cast([1.8, 3.8, -20], [0, 0, 1]), undefined);
 });

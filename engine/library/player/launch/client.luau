@@ -281,6 +281,23 @@ local function fill(index: number, path: (number) -> Vector3): Folder
 		model:PivotTo(CFrame.new(at + offset) * CFrame.Angles(0, turn, 0))
 		model.Parent = folder
 	end
+	-- Small stars far out give a night sky depth while the camera moves.
+	if not land and (zone.clock < 6 or zone.clock > 19) then
+		for i = 1, 40 do
+			local size = seed:NextNumber(0.6, 1.8)
+			local turn, far = i * 2.4, seed:NextNumber(80, 170)
+			block(
+				"Star",
+				Vector3.new(size, size, size),
+				CFrame.new(
+					path(index - 1 + (i - 0.5) / 40)
+						+ Vector3.new(math.cos(turn) * far, seed:NextNumber(-40, 40), math.sin(turn) * far)
+				),
+				if i % 3 == 0 then Color3.fromHex(zone.glow) else Color3.new(1, 1, 1),
+				Enum.Material.Neon
+			).Parent = folder
+		end
+	end
 	-- Residents of the zone watch from the side, a hint at what waits there.
 	local residents = {}
 	for _, kind in S.kinds do

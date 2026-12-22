@@ -1,7 +1,7 @@
 import { arrange } from "./layout.ts";
 import { compose } from "./interiors.ts";
 import { Place, placeAssets, readPart } from "./places.ts";
-import { type Form, pose } from "./shapes.ts";
+import { type Form, pose, shapeOf, type Tilt } from "./shapes.ts";
 import { Scene, type Part } from "./scene.ts";
 import { flicker, floating } from "./world-review.ts";
 import { World, assetsFor, manifest } from "./world.ts";
@@ -24,9 +24,16 @@ export function modelScene(
 function solid(
   name: string,
   at: number[],
-  p: { size: number[]; color: number[]; material: string; form?: Form },
+  p: {
+    size: number[];
+    color: number[];
+    material: string;
+    form?: Form;
+    tilt?: Tilt;
+  },
 ): Part {
-  const { shape, size, rotation } = pose(p.form, p.size);
+  const { shape: kind, size, rotation } = pose(p.form, p.size, p.tilt);
+  const shape = shapeOf(p.form, kind);
   return {
     room: "",
     name,

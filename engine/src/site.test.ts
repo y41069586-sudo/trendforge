@@ -5,10 +5,12 @@ import { join } from "node:path";
 import test, { describe } from "node:test";
 import { writeProject } from "./build.ts";
 import { bootGate, placeGate, rojoGate, runGates, siteGate } from "./gates.ts";
+import { readScene } from "./measure.ts";
 import { generate } from "./pipeline.ts";
 import { courseSteps, jumpReach, partBudget, siteProblems } from "./site.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
 import { compileWorld, readBrief } from "./world-plan.ts";
+import { workspaceFor } from "./world.ts";
 
 function project<T>(spec: GameSpec, run: (dir: string) => T): T {
   const dir = mkdtempSync(join(tmpdir(), "risebrick-site-"));
@@ -133,6 +135,64 @@ describe("open worlds", { concurrency: true }, () => {
     assert.deepEqual(world("Obby in Candy"), world("Obby in Candy"));
   });
 
+  test("a place for one activity is closed by walls and giants of its world", () => {
+    const around = (prompt: string) => world(prompt).site!.surround;
+    assert.equal(around("Collect mushrooms in a magic forest"), "cliffs");
+    assert.equal(around("Throw an egg into space"), "cliffs");
+    // Driving and several activities need the wide view, islands their sea.
+    for (const open of [
+      "Race cars through a canyon",
+      "Tycoon with a race track in the snow",
+      "Collect shells on a beach",
+    ])
+      assert.notEqual(around(open), "cliffs", open);
+    const plain = parseSpec(
+      compileWorld("Collect golden fruits in the jungle and sell them"),
+    );
+    const map = workspaceFor(plain.world!, plain.assets) as unknown as Record<
+      string,
+      object
+    >;
+    const names: string[] = [];
+    const walk = (node: object) => {
+      for (const [k, v] of Object.entries(node))
+        if (!k.startsWith("$") && v && typeof v === "object") {
+          names.push(k);
+          walk(v);
+        }
+    };
+    walk(map);
+    const giants = names.filter((n) => /^Giant\d/.test(n));
+    assert.ok(giants.length >= 8);
+    assert.ok(
+      giants.every((n) => !/Rocks|Bush|Flower/.test(n)),
+      giants.join(),
+    );
+    // Four sides, each without a hole: the pieces overlap along the wall.
+    for (let side = 0; side < 4; side++)
+      assert.ok(names.filter((n) => n.startsWith(`Cliff${side}_`)).length > 20);
+  });
+  test("a player inside sees rock, not the edge of the ground", () => {
+    project(
+      parseSpec(compileWorld("Collect mushrooms in a magic forest")),
+      (dir) => {
+        const built = writeProject(
+          parseSpec(compileWorld("Collect mushrooms in a magic forest")),
+          dir,
+        );
+        assert.ok(rojoGate(built).ok);
+        const scene = readScene(built.placeFile, join(dir, "geometry.json"));
+        const wall = (i: number) => !scene.parts[i].name.startsWith("Cliff");
+        for (let i = 0; i < 90; i++) {
+          const t = (i / 90) * Math.PI * 2;
+          assert.ok(
+            scene.cast([0, 9, 0], [Math.sin(t), 0, Math.cos(t)], 2000, wall),
+            "gap towards " + i * 4,
+          );
+        }
+      },
+    );
+  });
   test("every jump stays inside what a character can reach", () => {
     for (let seed = 1; seed < 40; seed++) {
       const w = compileWorld("Obby, schwer", seed).world;

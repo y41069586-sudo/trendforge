@@ -180,7 +180,7 @@ const themes: Theme[] = [
     "Magic",
     ["Grass", "5f9a78"],
     "forest",
-    "GiantMushroom Crystal FlowerPatch",
+    "GiantMushroom BlossomTree Crystal",
     ["9c8fb0", "Cobblestone"],
     "b06fd8 4fc3a1 ffb0d8",
     "moon petals",
@@ -230,7 +230,7 @@ const themes: Theme[] = [
     "Jungle",
     ["Grass", "4f8f4a"],
     "forest",
-    "Palm Bush Rocks FlowerPatch",
+    "Palm TallTree Bush Rocks FlowerPatch",
     ["8d8a6d", "Cobblestone"],
     "e08a2e 2f9e8f f2c14e",
     "golden fruits",
@@ -265,10 +265,10 @@ const themes: Theme[] = [
   theme(
     /(?:)/,
     "Valley",
-    ["Grass", "74b75c"],
+    ["Grass", "5fc23f"],
     "hills",
-    "RoundTree Fir Bush FlowerPatch Rocks",
-    ["a89f90", "Cobblestone"],
+    "RoundTree Fir BlossomTree TallTree Rocks",
+    ["e3d3ac", "Cobblestone"],
     "3a7fd0 e0752e 57b36a",
     "crystals",
     "RoundTree",
@@ -402,7 +402,10 @@ const route = (
  */
 const layouts: Record<Activity, (t: Tools) => Plan> = {
   launch({ launch, look, plots, roll }) {
-    const map = mapLaunch(launch!, look.accents, plots, roll);
+    const map = mapLaunch(launch!, look.accents, plots, roll, {
+      color: tint(look.ground.color, 0.12),
+      material: look.ground.material,
+    });
     return {
       rooms: map.areas.map((a) => {
         const { role, width, depth, set, ...more } = a.area;
@@ -892,7 +895,7 @@ const halfWidth = (p: Plan) =>
 /** "Into space" names the way of a launch, not the place where it starts. */
 function homeOf(asked: string, set: string): Theme {
   const rest = asked.replace(
-    /(?:in(?:s|to)?|to|zum|zur|across|über|towards?|from|up to|down to)\s+(?:(?:the|den|das|die|dem|der)\s+)?(?:\p{L}+\s+)?(?:weltall|weltraum|space|sky|himmel|mond|moon|stars?|sterne?|ocean|ozean|meer|sea|tiefsee|erdkern|core|inseln?|islands?|clouds?|wolken)/gu,
+    /(?:in(?:s|to)?|to|zum|zur|across|über|towards?|up to|down to)\s+(?:(?:the|den|das|die|dem|der)\s+)?(?:\p{L}+\s+)?(?:weltall|weltraum|space|sky|himmel|mond|moon|stars?|sterne?|ocean|ozean|meer|sea|tiefsee|erdkern|core|inseln?|islands?|clouds?|wolken)/gu,
     " ",
   );
   const named = themes.find((t) => t.words.test(rest));
@@ -1096,8 +1099,16 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     links: [],
     patrol: [],
     site: {
-      ground: look.ground,
-      surround: look.surround,
+      // One activity on foot makes a compact place: walls close it, nothing is
+      // far away and giants of the same world look in from behind.
+      ...(only &&
+      !["drive", "fly", "climb"].includes(brief.activities[0]) &&
+      ["hills", "forest"].includes(look.surround)
+        ? {
+            ground: { ...look.ground, checker: true },
+            surround: "cliffs" as const,
+          }
+        : { ground: look.ground, surround: look.surround }),
       ...(look.water ? { water: look.water } : {}),
       scatter: scatter.slice(0, 6),
       density: 5,

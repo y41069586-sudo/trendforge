@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { z } from "zod";
-import { forms, materials, type Form, type Mount } from "./shapes.ts";
+import { forms, hull, materials, type Form, type Mount } from "./shapes.ts";
 
 /**
  * A place design describes one kind of location the engine has no concept for:
@@ -17,7 +17,7 @@ const partLine = new RegExp(
     materials.join("|") +
     "))?(?: (?:" +
     forms.join("|") +
-    "))?$",
+    "))?(?: @-?\\d{1,3},-?\\d{1,3},-?\\d{1,3})?$",
 );
 const entry = new RegExp(`^\\+?[A-Za-z][A-Za-z0-9_]{0,39}(?: ${number}){0,4}$`);
 const area = z
@@ -35,7 +35,7 @@ const area = z
 export const PlaceModel = z.strictObject({
   key,
   mount: z.enum(["floor", "wall", "ceiling", "surface", "decal"]),
-  /** `x y z width height depth rrggbb [material] [form]`, y counts from the floor. */
+  /** `x y z width height depth rrggbb [material] [form] [@x,y,z]`, y counts from the floor, @ tilts in degrees. */
   parts: z.array(z.string().regex(partLine, "Invalid part")).min(1).max(48),
 });
 export const Place = z.strictObject({
@@ -66,6 +66,7 @@ export const rgb = (color: string) =>
 export function readPart(line: string) {
   const [x, y, z, w, h, d, color, ...rest] = line.split(" ");
   const form = rest.find((r) => (forms as readonly string[]).includes(r));
+  const tilt = rest.find((r) => r.startsWith("@"));
   const material = rest.find((r) =>
     (materials as readonly string[]).includes(r),
   );
@@ -75,6 +76,7 @@ export function readPart(line: string) {
     color: rgb(color) as [number, number, number],
     material: (material ?? "SmoothPlastic") as (typeof materials)[number],
     ...(form ? { form: form as Form } : {}),
+    ...(tilt ? { tilt: tilt.slice(1).split(",").map(Number) } : {}),
   };
 }
 /** Manifest rows for the original models of a design. */
@@ -94,8 +96,8 @@ export function placeAssets(places: Place[] = []) {
         preview: "local:" + m.key,
         size: [0, 1, 2].map(
           (i) =>
-            Math.max(...parts.map((p) => p.offset[i] + p.size[i] / 2)) -
-            Math.min(...parts.map((p) => p.offset[i] - p.size[i] / 2)),
+            Math.max(...parts.map((p) => p.offset[i] + hull(p)[i] / 2)) -
+            Math.min(...parts.map((p) => p.offset[i] - hull(p)[i] / 2)),
         ) as [number, number, number],
         parts: parts.map((p, i) => ({ ...p, name: "P" + i })),
       };

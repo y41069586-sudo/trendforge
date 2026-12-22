@@ -1,6 +1,6 @@
 import { furnish } from "./furnish.ts";
 import { compose, type Entry } from "./interiors.ts";
-import { turnForm } from "./shapes.ts";
+import { hull, turnForm } from "./shapes.ts";
 import { z } from "zod";
 import type { Place } from "./places.ts";
 import type { World, assetsFor } from "./world.ts";
@@ -189,12 +189,17 @@ export function arrange(
       throw Error("Invalid mount " + model);
     const parts = asset.parts.map((p) => {
       const [x, z] = rotate(p.offset[0], p.offset[2], turn);
-      const [w, d] = rotate(p.size[0], p.size[2], turn);
+      const tall = hull(p);
+      const [w, d] = rotate(tall[0], tall[2], turn);
+      const dims = [Math.abs(w) * scale, tall[1] * scale, Math.abs(d) * scale];
       return {
         ...p,
-        form: p.form && turnForm(p.form, turn),
+        // A tilted part keeps its own axes and turns as a whole.
+        form: p.tilt ? p.form : p.form && turnForm(p.form, turn),
+        tilt: p.tilt && [p.tilt[0], p.tilt[1] - 90 * turn, p.tilt[2]],
         pos: [x * scale, p.offset[1] * scale, z * scale],
-        dims: [Math.abs(w) * scale, p.size[1] * scale, Math.abs(d) * scale],
+        dims,
+        full: p.tilt ? p.size.map((v) => v * scale) : dims,
       };
     });
     const bounds = [0, 1, 2].map((i) => {
@@ -352,10 +357,11 @@ export function arrange(
           box.y + p.pos[1] - bounds[1].min,
           box.z + p.pos[2] - bounds[2].center,
         ],
-        size: p.dims,
+        size: p.full,
         color: p.color,
         material: p.material ?? "Metal",
         form: p.form,
+        tilt: p.tilt,
       })),
     };
   }
