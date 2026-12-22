@@ -214,7 +214,7 @@ def advance(txt, size):
     return w
 
 
-def logo(line, py, cap, colors, beats, rots, arc=0.0, track=0.03, D_=15.0, line_=0.062):
+def logo(line, py, cap, colors, beats, rots, arc=0.0, track=0.03, D_=15.0, line_=0.062, lift=1.0):
     """one line of letters fixed to the camera. py: baseline in picture pixels, cap: letter height in pixels,
     beats: time each letter hops (its word is spoken), arc: pixels the outer letters sit lower"""
     U = 0.72 * D_ / 1080  # units per pixel at distance D_
@@ -241,7 +241,7 @@ def logo(line, py, cap, colors, beats, rots, arc=0.0, track=0.03, D_=15.0, line_
             v = t - beats[i]
             h = max(0.0, math.sin(min(1, max(0, v / 0.34)) * math.pi))
             sq = 0.10 * math.exp(-max(0, v - 0.34) * 13) * math.cos((v - 0.34) * 26) * (v > 0.34)
-            K(g, f, home + Vector((0, 0.15 * size * h, 0.25 * size * h + 0.02 * math.sin(t * 2.4 + i))), (0.28 * h + 0.02 * math.sin(t * 2 + i), 0.05 * math.sin(t * 1.7 + i * 0.7), rz * (1 + 0.6 * h)), (1 + sq + 0.05 * h, 1 - sq + 0.05 * h, 1))
+            K(g, f, home + Vector((0, 0.15 * size * h * lift, 0.25 * size * h * lift + 0.02 * math.sin(t * 2.4 + i))), (0.28 * h * lift + 0.02 * math.sin(t * 2 + i), 0.05 * math.sin(t * 1.7 + i * 0.7), rz * (1 + 0.6 * h)), (1 + sq + 0.05 * h, 1 - sq + 0.05 * h, 1))
 
 
 if SITE == "stop_hook":
@@ -250,7 +250,7 @@ if SITE == "stop_hook":
     span[:] = [0.0, 4.2]
     CAM.update(d=25, el=24, tgt=(0, 0, 1.5), az=(-6, 5))
     hop = lambda word, n, d=0.035: [at(word) - 0.1 + d * i for i in range(n)]
-    logo("STOP", 285, 196, ("#ff2a2a", "#ff8a3d"), hop("stop", 4, 0.045), (-7, 4, -4, 7), track=0.05)
+    logo("STOP", 285, 196, ("#ff2a2a", "#ff8a3d"), hop("stop", 4, 0.045), (-7, 4, -4, 7), track=0.05, lift=0.4)
     logo("SCRIPTING", 456, 130, ("#ffa800", "#ffe94d"), hop("scripting", 9), (-3, 2, -2, 3), arc=12)
     logo("ROBLOX GAMES BY HAND", 556, 56, ("#cfe0ff", "#ffffff"), hop("roblox", 6) + [0] + hop("games", 5) + [0] + hop("by", 2) + [0] + hop("hand", 4), (0,), track=0.06, line_=0.1)
     pirates(dict(base=r0 + 0.16, dig=r0 + 0.72, run=r0 + 0.95, palms=r0 + 0.5, ship=r0 + 0.56, crew=r0 + 1.05, shop=r0 + 0.8))

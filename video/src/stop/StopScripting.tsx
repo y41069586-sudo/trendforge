@@ -204,6 +204,8 @@ function Steps({ t }: { t: number }) {
   const off = ez(t, ASK - 0.12, ASK + 0.28, EXPO);
   const first = STEPS[0].a;
   const hOut = ez(t, first - 0.1, first + 0.2, EXPO);
+  /** the tile labels leave with their tiles, to the left, not up with the headline */
+  const slide = ez(t, ASK - 0.1, ASK + 0.4, EXPO);
   const tags = ez(t, at("Studio") - 0.1, at("Studio") + 0.25);
   return (
     <AbsoluteFill style={{ transform: `translateY(${px(-700 * off)})` }}>
@@ -226,7 +228,7 @@ function Steps({ t }: { t: number }) {
           </div>
         );
       })}
-      {[["Claude", 172], ["Studio", 908]].map(([w, x]) => <div key={w} style={{ position: "absolute", left: (x as number) - 200, width: 400, top: 948, textAlign: "center", opacity: tags }}><Toy size={62} c="white">{w as string}</Toy></div>)}
+      {[["Claude", 172], ["Studio", 908]].map(([w, x]) => <div key={w} style={{ position: "absolute", left: (x as number) - 200, width: 400, top: 948, textAlign: "center", opacity: tags, transform: `translate(${px(-1150 * slide)}, ${px(700 * off)})` }}><Toy size={62} c="white">{w as string}</Toy></div>)}
     </AbsoluteFill>
   );
 }
@@ -373,7 +375,7 @@ export function StopScripting({ sound = true }: { sound?: boolean }) {
         )}
         <Mascot t={t} />
         <div style={{ position: "absolute", left: cap, top: 0, width: 1080 }}>
-          <Captions t={t} y={1190} size={84} hide={[[0, SOON], [at("risebrickcom") - 0.1, TYPE], [NOT - 0.05, UNTIL], [JOIN - 0.05, COMMENT + 0.3], [at("Wait") - 0.1, at("So", 2) - 0.08], [COMMENT + 0.2, 99]]} />
+          <Captions t={t} y={1190} size={84} hide={[[0, SOON + 0.08], [at("risebrickcom") - 0.1, TYPE], [NOT - 0.05, UNTIL], [JOIN - 0.05, COMMENT + 0.3], [at("Wait") - 0.1, at("So", 2) - 0.08], [COMMENT + 0.2, 99]]} />
         </div>
       </AbsoluteFill>
       {sound && <Sound />}
