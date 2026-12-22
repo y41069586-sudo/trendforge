@@ -211,8 +211,6 @@ function HookFront({ t }: { t: number }) {
       )}
       {s1 > 0.01 && t > tThings - 0.05 && <MysteryTile x={a.x} y={a.y} s={s1} c={CLAY} edge={CLAY_D} r={-8 + 5 * Math.sin(t * 3)} />}
       {s2 > 0.01 && t > tThings - 0.05 && <MysteryTile x={b.x} y={b.y} s={s2} c={LIME} edge={LIME_D} r={8 + 5 * Math.sin(t * 3 + 1)} />}
-      <Shock t={t} at={tThings - 0.03} x={L.x} y={L.y - 150} color={CLAY} size={620} />
-      <Shock t={t} at={tThings + 0.04} x={R.x} y={R.y - 150} color={LIME} size={620} />
       <Pieces t={t} at={tKill} x={L.x} y={L.y - 170} n={18} colors={[CLAY, CLAY_D]} power={0.8} />
       <Pieces t={t} at={tKill} x={R.x} y={R.y - 170} n={18} colors={[LIME, INK]} power={0.8} />
     </>
