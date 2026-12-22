@@ -9,7 +9,7 @@ import { Easing, Img, random, staticFile } from "remotion";
 import { clamp, ez, lerp, sp } from "../short/kit";
 import LAYOUT from "./layout.json";
 import TIPS from "./tips.json";
-import RAW from "./words.json";
+import WORDS_TWO from "./words.json";
 
 export const INK = "#0a0b0d";
 export const LIME = "#a6ff4d";
@@ -20,17 +20,8 @@ export const CREAM = "#f4efe6";
 export const AMBER = "#ffc21a";
 export const DISPLAY = "Archivo, Geist, sans-serif";
 export const UI = "Geist, ui-sans-serif, sans-serif";
-export const VO = LAYOUT.vo;
-
 export type Word = { w: string; s: number; e: number };
-export const WORDS: Word[] = (RAW as Word[]).map((w) => ({ w: w.w, s: w.s + VO, e: w.e + VO }));
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-/** start time of the nth occurrence of a spoken word */
-export function at(word: string, nth = 1) {
-  let n = 0;
-  for (const w of WORDS) if (norm(w.w) === norm(word) && ++n === nth) return w.s;
-  throw new Error(`word not in take: ${word} #${nth}`);
-}
 
 export const EXPO = Easing.bezier(0.83, 0, 0.17, 1);
 export const mix = lerp;
@@ -85,85 +76,110 @@ export function ClaudeTile({ t, x, y, size, style }: { t: number; x: number; y: 
   return <Img src={staticFile(`props/claude/p_${pad(n)}.png`)} style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, height: size, ...style }} />;
 }
 
-/* ------------------------------------------------------------ mascot */
-
-type Key = [number, number, number, number];
-const KEYS = LAYOUT.keys as Key[];
-export const MASCOT_FRAMES = 2400;
-
-/** where he stands: centre x, hem y, render height, sprung between the layout keys */
-export function stand(t: number) {
-  let cx = KEYS[0][1];
-  let hem = KEYS[0][2];
-  let h = KEYS[0][3];
-  for (let i = 1; i < KEYS.length; i++) {
-    const [k, x, y, s] = KEYS[i];
-    if (t < k) break;
-    const u = sp(t, k, { damping: 19, stiffness: 95 });
-    cx = mix(cx, x, u);
-    hem = mix(hem, y, u);
-    h = mix(h, s, u);
-  }
-  return { cx, hem, h, w: h * LAYOUT.aspect, left: cx - LAYOUT.bodyX * h * LAYOUT.aspect, top: hem - LAYOUT.hemY * h };
-}
-
-type Tip = "L" | "R" | "palmL" | "palmR" | "head";
-/** screen position of a tracked point on the mascot */
-export function tip(t: number, which: Tip) {
-  const s = stand(t);
-  const p = (TIPS as unknown as Record<Tip, [number, number][]>)[which][Math.min(MASCOT_FRAMES - 1, Math.max(0, Math.round(t * 60)))];
-  return { x: s.left + p[0] * s.w, y: s.top + p[1] * s.h };
-}
-
-export function Mascot({ t }: { t: number }) {
-  const s = stand(t);
-  const n = Math.min(MASCOT_FRAMES, Math.max(1, Math.round(t * 60) + 1));
-  const drop = 1 - ez(t, -0.25, 0.35);
-  return <Img src={staticFile(`mascot/two/m_${pad(n)}.webp`)} style={{ position: "absolute", left: s.left, top: s.top + drop * 260, width: s.w, height: s.h }} />;
-}
-
-/* ------------------------------------------------------------ captions */
+/* ------------------------------------------------------------ episode: voice, mascot, captions */
 
 export type Cap = { a: number; b: number; words: Word[] };
-/** speech in short lines: split at punctuation and after about 15 characters */
-export const CAPS: Cap[] = (() => {
-  const out: Cap[] = [];
-  let cur: Word[] = [];
-  WORDS.forEach((w, i) => {
-    cur.push(w);
-    const len = cur.reduce((n, x) => n + x.w.length + 1, 0);
-    const next = WORDS[i + 1];
-    if (/[.,!?]$/.test(w.w) || len + (next?.w.length ?? 99) > 16) {
-      out.push({ a: cur[0].s, b: next ? Math.min(next.s, w.e + 0.7) : w.e + 1.2, words: cur });
-      cur = [];
-    }
-  });
-  return out;
-})();
-const KEY = new Set("claude brain download risebrick builder mcp plugs settings connectors done hands sentence map scripts shop risebrickcom waitlist discount".split(" "));
+type Key = [number, number, number, number];
+type Tip = "L" | "R" | "palmL" | "palmR" | "head";
+type Layout = { vo: number; aspect: number; bodyX: number; hemY: number; keys: number[][] };
 
-/** black upper-case words popping in one by one, key words on a tilted lime slab */
-export function Captions({ t, y, size = 88, hide }: { t: number; y: number; size?: number; hide: [number, number][] }) {
-  if (hide.some(([a, b]) => t >= a && t < b)) return null;
-  const c = CAPS.find((q) => t >= q.a - 0.05 && t < q.b - 0.05);
-  if (!c) return null;
-  return (
-    <div style={{ position: "absolute", left: 30, right: 30, top: y, display: "flex", justifyContent: "center", alignItems: "center", gap: size * 0.36, ...wide(size, 100, 880, INK), lineHeight: 1 }}>
-      {c.words.map((w, i) => {
-        const a = w.s - 0.05;
-        const p = sp(t, a, { damping: 13, stiffness: 260 });
-        const slab = KEY.has(norm(w.w));
-        const s = ez(t, a, a + 0.22);
-        return (
-          <span key={i} style={{ position: "relative", display: "inline-block", opacity: Math.min(1, p * 3), transform: `translateY(${((1 - p) * 70).toFixed(1)}px) scale(${(lerp(0.7, 1, p) + 0.07 * pulse(t, a + 0.03, 0.1)).toFixed(4)}) rotate(${slab ? -2 : 0}deg)`, padding: slab ? "0.08em 0.2em 0.1em" : 0 }}>
-            {slab && <span style={{ position: "absolute", inset: 0, borderRadius: 16, background: LIME, boxShadow: `0 9px 0 ${LIME_D}`, transform: `scaleX(${s.toFixed(4)})`, transformOrigin: "0 50%" }} />}
-            <span style={{ position: "relative" }}>{w.w.replace(/[.,!?]$/, "").toUpperCase()}</span>
-          </span>
-        );
-      })}
-    </div>
-  );
+/** everything that depends on one take: word times, where the mascot stands, his frames, the captions */
+export function episode({ raw, layout, tips, dir, frames, keywords }: { raw: Word[]; layout: Layout; tips: unknown; dir: string; frames: number; keywords: string }) {
+  const VO = layout.vo;
+
+  const WORDS: Word[] = (raw as Word[]).map((w) => ({ w: w.w, s: w.s + VO, e: w.e + VO }));
+  /** start time of the nth occurrence of a spoken word */
+  function at(word: string, nth = 1) {
+    let n = 0;
+    for (const w of WORDS) if (norm(w.w) === norm(word) && ++n === nth) return w.s;
+    throw new Error(`word not in take: ${word} #${nth}`);
+  }
+
+
+  const KEYS = layout.keys as Key[];
+
+  /** where he stands: centre x, hem y, render height, sprung between the layout keys */
+  function stand(t: number) {
+    let cx = KEYS[0][1];
+    let hem = KEYS[0][2];
+    let h = KEYS[0][3];
+    for (let i = 1; i < KEYS.length; i++) {
+      const [k, x, y, s] = KEYS[i];
+      if (t < k) break;
+      const u = sp(t, k, { damping: 19, stiffness: 95 });
+      cx = mix(cx, x, u);
+      hem = mix(hem, y, u);
+      h = mix(h, s, u);
+    }
+    return { cx, hem, h, w: h * layout.aspect, left: cx - layout.bodyX * h * layout.aspect, top: hem - layout.hemY * h };
+  }
+
+  /** screen position of a tracked point on the mascot */
+  function tip(t: number, which: Tip) {
+    const s = stand(t);
+    const p = (tips as unknown as Record<Tip, [number, number][]>)[which][Math.min(frames - 1, Math.max(0, Math.round(t * 60)))];
+    return { x: s.left + p[0] * s.w, y: s.top + p[1] * s.h };
+  }
+
+  function Mascot({ t }: { t: number }) {
+    const s = stand(t);
+    const n = Math.min(frames, Math.max(1, Math.round(t * 60) + 1));
+    const drop = 1 - ez(t, -0.25, 0.35);
+    return <Img src={staticFile(`mascot/${dir}/m_${pad(n)}.webp`)} style={{ position: "absolute", left: s.left, top: s.top + drop * 260, width: s.w, height: s.h }} />;
+  }
+
+
+  /** speech in short lines: split at punctuation and after about 15 characters */
+  const CAPS: Cap[] = (() => {
+    const out: Cap[] = [];
+    let cur: Word[] = [];
+    WORDS.forEach((w, i) => {
+      cur.push(w);
+      const len = cur.reduce((n, x) => n + x.w.length + 1, 0);
+      const next = WORDS[i + 1];
+      if (/[.,!?]$/.test(w.w) || len + (next?.w.length ?? 99) > 16) {
+        out.push({ a: cur[0].s, b: next ? Math.min(next.s, w.e + 0.7) : w.e + 1.2, words: cur });
+        cur = [];
+      }
+    });
+    return out;
+  })();
+  const KEY = new Set(keywords.split(" "));
+
+  /** black upper-case words popping in one by one, key words on a tilted lime slab */
+  function Captions({ t, y, size = 88, hide }: { t: number; y: number; size?: number; hide: [number, number][] }) {
+    if (hide.some(([a, b]) => t >= a && t < b)) return null;
+    const c = CAPS.find((q) => t >= q.a - 0.05 && t < q.b - 0.05);
+    if (!c) return null;
+    return (
+      <div style={{ position: "absolute", left: 30, right: 30, top: y, display: "flex", justifyContent: "center", alignItems: "center", gap: size * 0.36, ...wide(size, 100, 880, INK), lineHeight: 1 }}>
+        {c.words.map((w, i) => {
+          const a = w.s - 0.05;
+          const p = sp(t, a, { damping: 13, stiffness: 260 });
+          const slab = KEY.has(norm(w.w));
+          const s = ez(t, a, a + 0.22);
+          return (
+            <span key={i} style={{ position: "relative", display: "inline-block", opacity: Math.min(1, p * 3), transform: `translateY(${((1 - p) * 70).toFixed(1)}px) scale(${(lerp(0.7, 1, p) + 0.07 * pulse(t, a + 0.03, 0.1)).toFixed(4)}) rotate(${slab ? -2 : 0}deg)`, padding: slab ? "0.08em 0.2em 0.1em" : 0 }}>
+              {slab && <span style={{ position: "absolute", inset: 0, borderRadius: 16, background: LIME, boxShadow: `0 9px 0 ${LIME_D}`, transform: `scaleX(${s.toFixed(4)})`, transformOrigin: "0 50%" }} />}
+              <span style={{ position: "relative" }}>{w.w.replace(/[.,!?]$/, "").toUpperCase()}</span>
+            </span>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return { VO, WORDS, at, stand, tip, Mascot, CAPS, Captions };
 }
+
+export const { VO, WORDS, at, stand, tip, Mascot, CAPS, Captions } = episode({
+  raw: WORDS_TWO,
+  layout: LAYOUT,
+  tips: TIPS,
+  dir: "two",
+  frames: 2400,
+  keywords: "claude brain download risebrick builder mcp plugs settings connectors done hands sentence map scripts shop risebrickcom waitlist discount",
+});
 
 /* ------------------------------------------------------------ steps */
 

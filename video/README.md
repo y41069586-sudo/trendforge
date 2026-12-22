@@ -125,3 +125,11 @@ Claude ist das Gehirn, Risebrick der Builder: App laden, MCP verbinden, ein Satz
 3. Requisiten: `mascot/props.py -- logo|claude|moon <out> <start> <end> <pct> <samples>` und `mascot/hands.py` nach `public/props/…`; `props.py -- moon --track src/two/moon.json` exportiert die Blueprint-Linien. Zusätzlich `../public/hero-world.jpg` nach `public/props/` kopieren. Hook: acht Thumbnails echter Roblox-Spiele aus `lib/data/roblox-snapshot.json` als `public/props/games/0–7.jpg` (720×405, nicht eingecheckt, Rechte liegen bei den Creators).
 4. Musik: `node scripts/generate-short-beat.mjs src/two/beat.json`. Standbilder: `node scripts/two-stills.mjs <out> 0.33 24 104 …`.
 5. `npx remotion render TwoThings out/two-things.mp4`, danach Lautheit auf −14 LUFS.
+
+## „One sentence“ (`OneSentence`, 1080×1920, 60 fps, 33,5 s)
+
+Hook: ein getippter Satz zerfällt in Steine und wird zum Spuk-Hotel, danach Idee, Plan, Bau, Warteliste. Gleiches Format und gleicher Ablauf wie „Two things“, alles in `src/one/` (`words.json`, `cues.py`, `layout.json`, `segments.json`, `beat.json`). `episode()` in `src/two/kit.tsx` liefert Wortzeiten, Figur und Untertitel für eine Aufnahme.
+
+- Requisiten: `mascot/props.py -- hotel <out> 1 460 100 8` nach `public/props/hotel`, `-- plan <out> 1 246 100 5` nach `public/props/plan`, `-- hotel --track src/one/hotel.json` für die Beschriftungen. Beides sind Illustrationen und im Video so markiert.
+- Figur und Hotel rendert `.github/workflows/mascot-render.yml` nach einem Push von `src/one/anim.json`.
+- Standbilder: `COMP=OneSentence node scripts/two-stills.mjs <out> 0.33 1 60 …`. Video: `node scripts/two-render.mjs <out> OneSentence one 15`, danach zusammenfügen und auf −14 LUFS bringen.

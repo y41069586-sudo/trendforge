@@ -4,6 +4,7 @@ scenes
   logo    the Risebrick R: bricks fly in (frames 1-84), then a slow sway loop (85-324)
   claude  cream tile with a clay starburst, slow sway loop (1-240)
   hotel   haunted hotel that builds itself, frames 1-504 (see HOTEL_END, GHOST)
+  plan    the same hotel as an open clay model: rooms, story, scares (1-246)
   moon    "pizza tycoon on the moon" diorama that builds itself (frames = video time, 60 fps)
 With <out dir> = --track the moon scene renders nothing and writes <start> as JSON:
 per frame the projected outline boxes (blueprint lines) and label anchors."""
@@ -664,7 +665,208 @@ def scene_hotel():
     return [], {"map": (-2.9, -2.6, 0.5), "scripts": (0.0, -0.9, 3.2), "shop": (0.0, -1.3, 1.1)}
 
 
-res = {"logo": scene_logo, "claude": scene_claude, "moon": scene_moon, "hotel": scene_hotel}[SCENE]()
+def scene_plan():
+    """Claude's plan as an unpainted clay model: the hotel cut open. Local times: rooms 1.5, story 2.2, scares 3.0"""
+    global T0
+    T0 = 0.0
+    f_end = int(fr(4.1))
+    CLAY, CLAY_D, WHITE = mat("#d97757", 0.65), mat("#b95d3f", 0.7), mat("#fbf3e8", 0.6)
+    W, S, D, H = 2.95, 0.62, 1.9, 1.5  # half width, half shaft, depth, floor height
+
+    def own(m, tag):
+        k = bpy.data.materials.new(tag)
+        k.use_nodes = True
+        a, b = k.node_tree.nodes["Principled BSDF"], m.node_tree.nodes["Principled BSDF"]
+        for i in ("Base Color", "Roughness", "Emission Color", "Emission Strength"):
+            a.inputs[i].default_value = b.inputs[i].default_value
+        return k
+
+    def fade(m, t, col, emit=0.0, dur=0.1):
+        b = m.node_tree.nodes["Principled BSDF"].inputs
+        for i in ("Base Color", "Emission Color", "Emission Strength"):
+            b[i].keyframe_insert("default_value", frame=fr(t))
+        b["Base Color"].default_value = b["Emission Color"].default_value = (*srgb(col), 1)
+        b["Emission Strength"].default_value = emit
+        for i in ("Base Color", "Emission Color", "Emission Strength"):
+            b[i].keyframe_insert("default_value", frame=fr(t + dur))
+
+    # base, then slabs and walls stack up while he says "turns it into a plan"
+    o = box((6.9, 3.9, 0.34), (0, 0.0, -0.2), CLAY_D, None, 0.14)
+    drop(o, 0.02, 0, 0.36, pop=True)
+    for k in range(4):
+        o = box((2 * W + 0.3, D + 0.2, 0.16), (0, 0, 0.05 + k * H), CLAY, None, 0.05)
+        drop(o, 0.14 + k * 0.17, 3.2, 0.36)
+    rooms = {}
+    for k in range(3):
+        z = 0.13 + k * H
+        for x in (-W, -S, S, W):
+            o = box((0.16, D, H - 0.16), (x, 0, z + (H - 0.16) / 2), CLAY, None, 0.04)
+            drop(o, 0.22 + k * 0.17, 3.0, 0.34)
+        for sx in (-1, 1):
+            m = own(WHITE, f"room{k}{sx}")
+            rooms[(k, sx)] = m
+            cx = sx * (W + S) / 2
+            o = box((W - S - 0.1, 0.12, H - 0.14), (cx, D / 2 - 0.05, z + (H - 0.16) / 2), m, None, 0.02)
+            drop(o, 0.26 + k * 0.17, 3.0, 0.34)
+            o = box((W - S - 0.16, D - 0.12, 0.04), (cx, 0, z + 0.02), m, None, 0.01)
+            drop(o, 0.26 + k * 0.17, 3.0, 0.34)
+    shaft = own(mat("#6b3625", 0.8), "shaft")
+    o = box((2 * S - 0.1, 0.12, 3 * H - 0.1), (0, D / 2 - 0.05, 0.1 + 1.5 * H), shaft, None, 0.02)
+    drop(o, 0.5, 3.0, 0.34)
+    roof = prism([(-W - 0.4, 0), (W + 0.4, 0), (W - 0.8, 0.9), (-W + 0.8, 0.9)], D + 0.5, (0, 0, 3 * H + 0.12), CLAY_D, None, 0.08)
+    drop(roof, 0.85, 3.2, 0.42)
+    tw = empty("tower", (-1.55, 0, 3 * H + 0.95))
+    box((1.0, 1.0, 0.8), (0, 0, 0.4), CLAY, tw, 0.05)
+    cyl(0.9, 1.15, (0, 0, 1.36), CLAY_D, tw, r2=0.03, seg=4, rot=(0, 0, math.pi / 4), bevel=0.04)
+    drop(tw, 1.0, 3.2, 0.42)
+
+    # "the rooms": furniture pops in, room by room
+    C, Cd, Wd = WHITE, CLAY, mat("#e9b49d", 0.6)
+    t = 1.5
+
+    def furn(k, sx, build):
+        nonlocal t
+        g = empty("furn", (sx * (W + S) / 2, 0.15, 0.18 + k * H))
+        build(g)
+        drop(g, t, 0, 0.34, pop=True)
+        fade(rooms[(k, sx)], t, "#ffd98f", 0.32, 0.12)  # the light goes on
+        t += 0.1
+
+    def lobby(g):
+        box((1.25, 0.42, 0.52), (-0.1, 0.1, 0.27), Cd, g, 0.05)
+        box((1.4, 0.54, 0.08), (-0.1, 0.1, 0.56), Wd, g, 0.03)
+        ball(0.09, (0.3, 0.0, 0.66), mat("#ffc21a", 0.3, 0.3), g, (1, 1, 0.7))
+        for i in range(4):
+            box((0.17, 0.06, 0.2), (-0.55 + i * 0.27, 0.68, 1.0), Wd, g, 0.02)
+
+    def kitchen(g):
+        cyl(0.42, 0.07, (0, 0, 0.5), Cd, g, bevel=0.03)
+        cyl(0.07, 0.48, (0, 0, 0.25), Wd, g, bevel=0.01)
+        for sx in (-0.66, 0.66):
+            box((0.32, 0.36, 0.3), (sx, 0, 0.15), Wd, g, 0.05)
+            box((0.08, 0.36, 0.5), (sx * 1.25, 0, 0.45), Wd, g, 0.03)
+        cyl(0.2, 0.18, (0, 0.2, 1.2), mat("#ffc21a", 0.4, 0.8), g, r2=0.05, bevel=0.02)
+
+    def bed(g):
+        box((1.5, 0.95, 0.28), (0, 0.15, 0.2), Cd, g, 0.06)
+        box((1.42, 0.9, 0.16), (0.02, 0.15, 0.4), C, g, 0.07)
+        box((0.36, 0.66, 0.16), (-0.5, 0.15, 0.53), Wd, g, 0.07)
+        box((0.1, 1.0, 0.8), (-0.78, 0.15, 0.42), Cd, g, 0.04)
+
+    def library(g):
+        box((1.5, 0.3, 1.05), (0, 0.55, 0.53), Cd, g, 0.03)
+        for r in range(3):
+            for i in range(8):
+                box((0.12, 0.16, 0.2 + 0.05 * ((i * 7 + r) % 3)), (-0.56 + i * 0.16, 0.36, 0.17 + r * 0.33), (C, Wd, mat("#ffc21a", 0.5))[(i + r) % 3], g, 0.015)
+
+    def bath(g):
+        box((1.3, 0.62, 0.42), (0, 0.15, 0.26), C, g, 0.14, seg=5)
+        box((1.08, 0.42, 0.06), (0, 0.15, 0.46), mat("#8fd3e8", 0.2), g, 0.02)
+        cyl(0.04, 0.4, (0.56, 0.15, 0.62), Cd, g, bevel=0.01)
+
+    def desk(g):
+        box((1.2, 0.5, 0.08), (0.2, 0.3, 0.55), Cd, g, 0.03)
+        for sx in (-0.32, 0.72):
+            box((0.08, 0.44, 0.52), (sx, 0.3, 0.27), Cd, g, 0.02)
+        box((0.5, 0.06, 0.62), (0.2, 0.7, 1.0), Wd, g, 0.03)
+
+    furn(0, -1, lobby)
+    furn(0, 1, kitchen)
+    furn(1, -1, bed)
+    furn(1, 1, library)
+    furn(2, -1, bath)
+    furn(2, 1, desk)
+
+    # elevator car and the guest: "the story" walks in, rides past a floor and gets out
+    car = empty("car", (0, 0, 0.16))
+    LIFT = mat("#a6ff4d", 0.45, 0.25)
+    box((0.96, 0.9, 0.08), (0, 0, 0.04), LIFT, car, 0.03)
+    box((0.96, 0.9, 0.08), (0, 0, 1.24), LIFT, car, 0.03)
+    box((0.96, 0.06, 1.2), (0, 0.42, 0.64), LIFT, car, 0.02)
+    drop(car, 1.9, 0, 0.3, pop=True)
+    me = empty("guest", (-2.4, -0.62, 0.18))
+    for sx in (-0.1, 0.1):
+        box((0.17, 0.2, 0.3), (sx, 0, 0.16), mat("#2b2f3a", 0.5), me, 0.04)
+    box((0.42, 0.28, 0.4), (0, 0, 0.5), mat("#7a4fd0", 0.45), me, 0.06)
+    for sx in (-0.28, 0.28):
+        box((0.13, 0.2, 0.36), (sx, 0, 0.5), mat("#8f63ea", 0.45), me, 0.04)
+    box((0.4, 0.38, 0.36), (0, 0, 0.88), mat("#f0c7a0", 0.5), me, 0.09, seg=5)
+    box((0.44, 0.42, 0.14), (0, 0.02, 1.07), mat("#5a3422", 0.7), me, 0.06)
+    for sx in (-0.09, 0.09):
+        ball(0.035, (sx, -0.19, 0.9), mat("#17122a", 0.2), me, (1, 0.5, 1.5))
+    P = [(2.12, -2.4, 0.18), (2.42, 0.0, 0.18), (2.5, 0.0, 0.24), (2.78, 0.0, 0.24 + 2 * H), (3.02, 1.35, 0.18 + 2 * H), (9, 1.35, 0.18 + 2 * H)]
+    key(me, fr(2.0), scale=(0, 0, 0))
+
+    def where(u):
+        for (a, x0, z0), (b, x1, z1) in zip(P, P[1:]):
+            if u < b:
+                q = max(0, (u - a) / (b - a))
+                q = q * q * (3 - 2 * q)
+                return x0 + (x1 - x0) * q, z0 + (z1 - z0) * q
+        return P[-1][1:]
+
+    SC = (3.08, 3.24, 3.4)
+    for f in range(int(fr(2.05)), f_end + 1):
+        u = (f - 1) / 60
+        x, z = where(u)
+        walk = 2.12 < u < 2.42 or 2.78 < u < 3.02
+        hop = abs(math.sin(u * 26)) * 0.09 if walk else 0
+        if u > SC[2]:  # jump scare
+            v = u - SC[2]
+            hop = 0.34 * math.sin(min(1, v / 0.3) * math.pi) + 0.02 * math.sin(v * 90) * (v > 0.3)
+        p = back(min(1, (u - 2.03) / 0.22), 2)
+        key(me, f, scale=(1.15 * p,) * 3, location=(x, -0.62 if z < 0.2 or x > 0.7 else -0.35, z + hop), rotation_euler=(0, 0.1 * math.sin(u * 26) * walk, 0.5 if walk else 0))
+        cz = 0.16
+        if 2.5 < u:
+            cz = where(u)[1] - 0.08 if u < 2.78 else 0.16 + 2 * H
+        if u > SC[1]:  # the car falls
+            cz = 0.16 + 2 * H * max(0, 1 - ((u - SC[1]) / 0.26) ** 2) + 0.12 * math.sin(min(1, max(0, (u - SC[1] - 0.26) / 0.18)) * math.pi)
+        key(car, f, location=(0, 0, cz))
+    for i in range(13):  # trail
+        u = 2.16 + i * 0.066
+        x, z = where(u)
+        b_ = ball(0.075, (x, -1.12, z + 0.32), mat("#7a4fd0", 0.4, 0.5), None)
+        drop(b_, u + 0.05, 0, 0.2, pop=True)
+
+    # "the scares": three rooms go dark red, one after the other
+    for m, st in ((rooms[(1, -1)], SC[0]), (shaft, SC[1]), (rooms[(2, 1)], SC[2])):
+        fade(m, st, "#c4161c", 0.7, 0.06)
+    eyes = empty("eyes", (-1.5, 0.05, 0.18 + H + 0.8))
+    for sx in (-0.2, 0.2):
+        ball(0.17, (sx * 1.2, 0, 0), mat("#ffe14a", 0.4, 3.0), eyes, (1.25, 0.6, 0.8)).rotation_euler = (0, 0.35 * (1 if sx > 0 else -1), 0)
+    drop(eyes, SC[0], 0, 0.2, pop=True)
+    for f in range(int(fr(3.7)), int(fr(3.8))):
+        key(eyes, f, scale=(1, 1, 0.1 if f < fr(3.75) else 1))
+    gh = empty("ghost", (2.25, 0.1, 0.3 + 2 * H))
+    GW = mat("#f4f7ff", 0.35, 0.5)
+    cyl(0.44, 0.62, (0, 0, 0.32), GW, gh, bevel=0.05)
+    ball(0.44, (0, 0, 0.63), GW, gh)
+    for sx in (-0.15, 0.15):
+        ball(0.075, (sx - 0.04, -0.39, 0.72), mat("#17122a", 0.15), gh, (1, 0.6, 1.4))
+        ball(0.15, (sx * 3.2, -0.28, 0.55), GW, gh, (1.3, 0.8, 0.8))
+    ball(0.1, (-0.04, -0.41, 0.5), mat("#17122a", 0.15), gh, (0.85, 0.5, 1.2))
+    drop(gh, SC[2] - 0.02, 0, 0.24, pop=True)
+    for f in range(int(fr(SC[2] + 0.26)), f_end + 1):
+        u = (f - fr(SC[2] + 0.26)) / 60
+        key(gh, f, location=(2.25, 0.1, 0.3 + 2 * H + 0.06 * math.sin(u * 9)), rotation_euler=(0, 0.12 * math.sin(u * 14), 0))
+
+    for f in range(0, f_end + 1):
+        u = f / f_end
+        e = 1 - (1 - u) ** 2
+        az, el = math.radians(-26 + 38 * e), math.radians(13 - 5 * e)
+        zoom = 21.8
+        tgt = Vector((0, 0, 2.95))
+        p = tgt + Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * zoom
+        key(cam, f, location=p, rotation_euler=(tgt - p).to_track_quat("-Z", "Y").to_euler())
+    cam_d.lens = 72
+    light("key", (-6, -10, 9), 5, 3000, (0, 0, 2.4))
+    light("fill", (8, -9, 4), 7, 1300, (0, 0, 2.4), (1, 0.92, 0.88))
+    light("rim", (4, 9, 9), 5, 1700, (0, 0, 2.4))
+    sc.render.resolution_x, sc.render.resolution_y = 1080, 1080
+    return [], {}
+
+
+res = {"logo": scene_logo, "claude": scene_claude, "moon": scene_moon, "hotel": scene_hotel, "plan": scene_plan}[SCENE]()
 
 world = bpy.data.worlds.new("w")
 sc.world = world
