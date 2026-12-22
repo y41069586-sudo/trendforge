@@ -1,4 +1,4 @@
-# Renders the mascot frames of a short on 20 free runners at once (public repo).
+# Renders the mascot frames of a short on free runners (public repo; about 5 run at once, up to 20 shards).
 # Starts when a new anim.json / segments.json is pushed; each job uploads its frames as an artifact.
 name: Mascot render
 on:
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        shard: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -30,7 +30,7 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 libgomp1
           pip install -q --extra-index-url https://download.blender.org/pypi/ bpy==5.3.1 numpy pillow
-      - run: python video/mascot/render_shard.py video/src/two/anim.json video/src/two/segments.json ${{ matrix.shard }} 20 frames
+      - run: python video/mascot/render_shard.py video/src/two/anim.json video/src/two/segments.json ${{ matrix.shard }} 5 frames
       - uses: actions/upload-artifact@v6
         with:
           name: frames-${{ matrix.shard }}

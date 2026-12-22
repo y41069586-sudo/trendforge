@@ -4,28 +4,28 @@
    0.0,
    "aimR",
    {
-    "hold": 1.3
+    "hold": 1.85
    }
   ],
   [
-   "two",
+   "Save",
+   "thumbs2",
+   {
+    "hold": 0.55
+   }
+  ],
+  [
+   "need",
    "two",
    {
-    "hold": 0.75
+    "hold": 0.4
    }
   ],
   [
-   "build",
+   "things",
    "hold",
    {
-    "hold": 1.1
-   }
-  ],
-  [
-   "AI",
-   "mind",
-   {
-    "hold": 0.6
+    "hold": 0.35
    }
   ],
   [
@@ -284,11 +284,15 @@
    "wow"
   ],
   [
+   "Save",
+   "happy"
+  ],
+  [
    "You",
    "talk"
   ],
   [
-   "AI",
+   "two",
    "wow"
   ],
   [

@@ -130,8 +130,8 @@ function GameWheel({ t }: { t: number }) {
   // speed ramp: bursts out spinning, settles, almost freezes before "two", then a vortex
   const pull = Math.max(0, t - T_PULL);
   const calm = Math.max(0, t - (T_PULL - 0.32));
-  const turn = 2.4 * (1 - Math.exp(-(t + 0.12) * 3.2)) + t * 0.8 - calm * 0.65 + pull * pull * 14;
-  const out = sp(t, -0.2, { damping: 11, stiffness: 120 }) * (1 + 0.07 * pulse(t, at("Save"), 0.1) + 0.07 * pulse(t, at("this"), 0.1) + 0.12 * pulse(t, at("only"), 0.16));
+  const turn = 2.4 * (1 - Math.exp(-(t + 0.12) * 3.2)) + t * 0.8 + 1.1 * ez(t, at("Save") - 0.06, at("Save") + 0.6, EXPO) - calm * 0.65 + pull * pull * 14;
+  const out = sp(t, -0.2, { damping: 11, stiffness: 120 }) * (1 + 0.05 * pulse(t, at("Roblox"), 0.1) + 0.08 * pulse(t, at("AI"), 0.11) + 0.07 * pulse(t, at("Save"), 0.1) + 0.12 * pulse(t, at("only"), 0.16));
   return (
     <>
       {Array.from({ length: GAMES }, (_, i) => {
@@ -163,10 +163,11 @@ function HookBack({ t }: { t: number }) {
   const build = pulse(t, at("build"), 0.1);
   const things = pulse(t, at("things"), 0.1);
   const slam = pulse(t, at("two") + 0.05, 0.09); // the headline jumps when "only 2 things" lands
+  const how = pulse(t, at("How"), 0.12);
   const kick = (d: number) => 60 * pulse(t, -0.12 + d, 0.1);
   return (
     <div style={{ position: "absolute", inset: 0, transform: `scale(${inn.toFixed(4)})`, transformOrigin: "540px 560px" }}>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 172 - 34 * slam - kick(0), textAlign: "center", ...wide(122, 104 + 10 * build, 900, INK) }}>Build a</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 172 - 34 * slam - kick(0), textAlign: "center", ...wide(122, 100 + 6 * how + 8 * build, 900, INK) }}>How to build a</div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 296 - 26 * slam - kick(0.05), textAlign: "center", ...wide(168, 91 + 6 * roblox, 900, INK), transform: `scale(${(1 + 0.03 * roblox).toFixed(4)})` }}>Roblox game</div>
       <div style={{ position: "absolute", left: 135, right: 135, top: 486 - 18 * slam - kick(0.1), height: 204, transform: `rotate(-2deg) scale(${(1 + 0.1 * ai).toFixed(4)})` }}>
         <div style={{ position: "absolute", inset: 0, borderRadius: 38, background: LIME, boxShadow: `0 20px 0 ${LIME_D}` }} />
@@ -187,9 +188,10 @@ function HookBack({ t }: { t: number }) {
 
 function HookFront({ t }: { t: number }) {
   const tThings = at("things");
-  const out = ez(t, at("You") - 0.1, at("You") + 0.15, EXPO);
+  const out = ez(t, at("two") - 0.2, at("two") + 0.02, EXPO);
   const save = sp(t, at("Save") - 0.05, { damping: 13, stiffness: 240 });
-  const kill = ez(t, at("AI") - 0.02, at("AI") + 0.25, EXPO);
+  const tKill = T1 - 0.1; // the mystery tiles burst as "Number one" starts
+  const kill = ez(t, tKill, tKill + 0.2, EXPO);
   const L = tip(t, "palmL");
   const R = tip(t, "palmR");
   const s1 = sp(t, tThings - 0.04, { damping: 11, stiffness: 170 }) * (1 - kill);
@@ -211,8 +213,8 @@ function HookFront({ t }: { t: number }) {
       {s2 > 0.01 && t > tThings - 0.05 && <MysteryTile x={b.x} y={b.y} s={s2} c={LIME} edge={LIME_D} r={8 + 5 * Math.sin(t * 3 + 1)} />}
       <Shock t={t} at={tThings - 0.03} x={L.x} y={L.y - 150} color={CLAY} size={620} />
       <Shock t={t} at={tThings + 0.04} x={R.x} y={R.y - 150} color={LIME} size={620} />
-      <Pieces t={t} at={at("AI") + 0.02} x={L.x} y={L.y - 170} n={18} colors={[CLAY, CLAY_D]} power={0.8} />
-      <Pieces t={t} at={at("AI") + 0.02} x={R.x} y={R.y - 170} n={18} colors={[LIME, INK]} power={0.8} />
+      <Pieces t={t} at={tKill} x={L.x} y={L.y - 170} n={18} colors={[CLAY, CLAY_D]} power={0.8} />
+      <Pieces t={t} at={tKill} x={R.x} y={R.y - 170} n={18} colors={[LIME, INK]} power={0.8} />
     </>
   );
 }
@@ -835,7 +837,7 @@ function Sound() {
 /** small camera punches on the beats of the sentence */
 function camera(t: number) {
   let s = 1 + 0.05 * ez(t, T_PULL - 0.25, T_PULL + 0.1, Easing.inOut(Easing.quad)) * (1 - ez(t, at("two") + 0.02, at("two") + 0.3)); // lean in before the slam
-  for (const c of [at("two"), at("AI"), LAND, TPLUG, at("Done"), at("isnt"), at("out"), at("yet"), at("discount")]) s += 0.03 * pulse(t, c, 0.09);
+  for (const c of [at("AI"), at("Save"), at("two"), LAND, TPLUG, at("Done"), at("isnt"), at("out"), at("yet"), at("discount")]) s += 0.03 * pulse(t, c, 0.09);
   return { s };
 }
 

@@ -1,7 +1,7 @@
 """Render one share of a mascot animation with the bpy module, on any machine (used by
 .github/workflows/mascot-render.yml, needs only the repo + `pip install bpy pillow numpy`):
 python render_shard.py <anim.json> <segments.json> <shard> <shards> <out dir>
-segments.json: {"width", "key", "samples", "segments": [[last frame, percent], ...]}
+segments.json: {"width", "key", "samples", "segments": [[last frame, percent], ...], "range": [first, last] (optional)}
 Draws only the faces it needs, builds the mascot, renders PNGs and writes WebP with alpha."""
 import json, os, runpy, sys, tempfile
 H = os.path.dirname(os.path.abspath(__file__))
@@ -13,7 +13,8 @@ from face import face_png  # noqa: E402
 anim, seg, shard, shards, out = sys.argv[1], json.load(open(sys.argv[2])), int(sys.argv[3]), int(sys.argv[4]), os.path.abspath(sys.argv[5])
 A = json.load(open(anim))
 n = A["frames"]
-first, last = shard * n // shards + 1, (shard + 1) * n // shards
+r0, r1 = seg.get("range", [1, n])  # optional: only these frames changed
+first, last = r0 + shard * (r1 - r0 + 1) // shards, r0 + (shard + 1) * (r1 - r0 + 1) // shards - 1
 D = tempfile.mkdtemp()
 os.makedirs(os.path.join(D, "faces"))
 json.dump(A, open(os.path.join(D, "anim.json"), "w"))

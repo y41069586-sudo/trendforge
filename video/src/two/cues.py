@@ -6,10 +6,10 @@ H = os.path.dirname(os.path.abspath(__file__))
 
 cues = {
     "gestures": [
-        [0.0, "aimR", {"hold": 1.3}],
-        ["two", "two", {"hold": 0.75}],
-        ["build", "hold", {"hold": 1.1}],
-        ["AI", "mind", {"hold": 0.6}],
+        [0.0, "aimR", {"hold": 1.85}],
+        ["Save", "thumbs2", {"hold": 0.55}],
+        ["need", "two", {"hold": 0.4}],
+        ["things", "hold", {"hold": 0.35}],
         ["one", "oneR", {"hold": 0.7}],
         ["Claude", "aimR", {"hold": 0.7}],
         ["brain", "mind", {"hold": 0.55}],
@@ -45,7 +45,7 @@ cues = {
         [38.5, "wave2", {"hold": 2.0}],
     ],
     "faces": [
-        [0.0, "wow"], ["You", "talk"], ["AI", "wow"], ["one", "talk"], ["brain", "happy"], ["Download", "talk"],
+        [0.0, "wow"], ["Save", "happy"], ["You", "talk"], ["two", "wow"], ["one", "talk"], ["brain", "happy"], ["Download", "talk"],
         ["Risebrick", "wow"], ["Its", "talk"], ["plugs", "wow"], ["Open", "talk"], ["Done", "happy"], ["Now", "wow"],
         ["Then", "talk"], ["plans", "sly"], ["builds", "wow"], ["shop", "happy"], [["one", 3], "sly"], ["isnt", "oops"],
         ["So", "talk"], ["discount", "wow"], ["Oh", "talk"], ["first", "happy"],
