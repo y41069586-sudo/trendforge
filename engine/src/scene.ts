@@ -327,4 +327,69 @@ export class Scene {
       .png()
       .toBuffer();
   }
+
+  /**
+   * Preview with sun, shadows, haze and a sky, for people instead of checks.
+   * Colors follow the exported parts. It is still not a Roblox screenshot.
+   */
+  async preview(
+    eye: Eye,
+    width = 1280,
+    height = 720,
+    look: { sky?: Vec; horizon?: Vec; haze?: number; smooth?: number } = {},
+  ): Promise<Buffer> {
+    const { smooth = 2, haze = 900 } = look;
+    const sky = look.sky ?? [0.2, 0.47, 0.86],
+      horizon = look.horizon ?? [0.76, 0.88, 0.97];
+    const sun = unit([0.52, 0.78, 0.42]);
+    const [w, h] = [width * smooth, height * smooth];
+    const pixels = Buffer.alloc(w * h * 3);
+    const tilts: Vec[] = [
+      [0.8, 0.5, 0.2],
+      [-0.7, 0.6, 0.4],
+      [0.1, 0.5, -0.9],
+    ];
+    let n = 0;
+    for (const dir of this.rays(eye, w, h)) {
+      const lift = Math.pow(Math.max(0, Math.min(1, dir[1] * 1.6)), 0.6);
+      const behind = horizon.map((v, k) => v + (sky[k] - v) * lift);
+      let rgb = behind;
+      const hit = this.cast(eye.position, dir);
+      if (hit) {
+        const p = this.parts[hit.index];
+        const at = add(add(eye.position, dir, hit.distance), hit.normal, 0.03);
+        const base = p.color.map((c) => c * c);
+        const glow = p.material === "Neon";
+        const facing = Math.max(0, dot(hit.normal, sun));
+        const lit = facing > 0 && !this.cast(at, sun, 700) ? facing : 0;
+        let open = 1;
+        if (!glow)
+          for (const t of tilts) {
+            const near = this.cast(at, unit(add(hit.normal, t, 0.9)), 5);
+            if (near) open -= 0.2 * (1 - near.distance / 5);
+          }
+        const up = 0.5 + 0.5 * hit.normal[1];
+        const shine =
+          p.material === "SmoothPlastic" || p.material === "Glass"
+            ? Math.pow(Math.max(0, dot(hit.normal, unit(sub(sun, dir)))), 60) *
+              (lit ? 0.35 : 0)
+            : 0;
+        const far = 1 - Math.exp(-((hit.distance / haze) ** 1.5));
+        rgb = base.map((c, k) => {
+          const ambient = (0.3 + 0.24 * up) * [0.92, 1, 1.12][k] * open;
+          const v = glow
+            ? c * 1.15 + 0.08
+            : c * (ambient + lit * [1.02, 0.96, 0.86][k]) + shine;
+          return Math.sqrt(v) * (1 - far) + behind[k] * far;
+        });
+      }
+      for (let k = 0; k < 3; k++)
+        pixels[n * 3 + k] = 255 * Math.min(1, Math.max(0, rgb[k]));
+      n++;
+    }
+    return sharp(pixels, { raw: { width: w, height: h, channels: 3 } })
+      .resize(width, height)
+      .png()
+      .toBuffer();
+  }
 }
