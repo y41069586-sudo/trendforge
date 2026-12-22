@@ -48,6 +48,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | Gameplay • shared production | Five stations compose generated batch pricing and a one-time revenue upgrade. Four sale strategies replayed per export. Local simulation only. |
 | Runtime • repeated rounds | Optional timed production and delivery contracts. The server controls phase, score and resets. Exported code tested locally with simulated time. Studio pending. |
 | Runtime • team entry | Party and lobby plans generate server-controlled readiness at spawn. Direct boot stays available. Exported entry wrappers tested with Lune service doubles. Live timing and UI pending. |
+| Pickup visibility | Opt-in Blender checks on exported indoor card geometry. A single furniture placement retry is compared from three fixed viewpoints. Studio pending. |
 | Experience review | Local text checks with targeted Messages repairs. Repetition cues for a Studio playtester. No automatic fun or visual rating. |
 | Credit System | Optional private worker mode with monthly allowances, persistent holds, idempotency, capped settlement and refunds. Tested locally with fictional credits. No Stripe or live accounts. |
 | Adaptive Agents | Deterministic routing for eleven specialties. Separate calls, local checklists and omissions share one plan with the estimator. Recorded Messages test verifies dispatch. |
@@ -166,6 +167,22 @@ Builds save `director.json`. Local rules combine recognized actions with the req
 
 Review `director-review-<round>.json` for potential mismatches involving story data, camera sequences or shop inclusion. These structural checks leave findings pending for human review because a custom implementation may use other systems. The playtest remains open even without flags. Recorded responses verify routing only. The 72 planning cases check transition destinations and reset structure, without executing the proposed loops.
 
+## Checking a pickup in Blender
+
+From engine/ with Blender 4.3.2, the usual local build tools and RISEBRICK_TYPES set, run:
+
+```bash
+npm run visual-repair -- examples/hospital.json Records
+```
+
+Use a trusted local GameSpec and the ID of an indoor room containing a pickup. This separate command runs the build gates, simulation and layout audit and reads the exported place into Blender. It does not update the source, publish, spend model credits or run on every generation. A fresh `out/visibility-*` directory holds the results.
+
+Each pass casts nine rays at the exported card from each of three eye positions (room center and two aisles). A view with fewer than seven hits and a furnishing in the way triggers one candidate with `dressing.clearPickupView`. Intentional empty space and previously attempted repairs are excluded. The deterministic placement solver reserves three sightlines at eye level. It can reposition multiple items, including supported objects. Inspect the new arrangement for unintended changes.
+
+Compare `before/preview` and `after/preview` alongside `visibility.json`, `checks.json` and `spec.json` in each pass. Each Blender process is limited to 180 seconds. Read `review.json` for the selected folder and its `game.rbxlx`. An improved candidate must gain visibility, lose no hits in any view, reach at least seven hits per view, pass local checks and avoid frame warnings. Inconclusive comparisons keep the original for review. A failed build or render selects nothing. The 640×360 renders use diagnostic lighting. These tests cannot prove legibility in Roblox, player attention, interaction distance or the quality of other rooms.
+
+To reproduce the occlusion test, copy `examples/hospital.json` and prepend `{"id":"Spare","model":"ToolTower","x":-5.5,"z":-5}` to the Records room's `dressing.items`. Pass the copy to the command above. With Blender 4.3.2 the center view went from 0 to 9 hits and both aisle views stayed at 9. The original fixture had 9 hits in every view and skipped the second build.
+
 ## Experience review
 
 For each generation round reaching inspection, open `experience-review-<round>.json` or `report.json` under `reviews`. The round number matches the corresponding revision and layout. Each finding includes a field path, owner, evidence and suggested action.
@@ -268,7 +285,7 @@ The four-room route was compared at eight fixed Blender viewpoints before and af
 
 ## Local acceptance
 
-All 140 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
+All 144 Node tests and 79 Luau tests passed with Roblox definitions enabled. The five example places passed Selene, offline type analysis, Rojo, Lune structure checks and configured rule simulations. The root website build passed. No model or Roblox requests were billed.
 
 The Lune rule gate uses the actual shared library code with each resolved config. The hospital exercises 1, 2 and 4 simulated party members, including late join, a departure, helper eligibility and ordered team progress. The pursuit simulation measures a two-second warning. Prism Works simulates automatic purchases for one hour, with a first upgrade after 15 seconds and six rebirths. Aircraft rotation is simulated under ideal thrust. These measurements do not cover real clients, collisions, rendering, networking, controls, purchase delivery or server persistence. Unpublished Studio files use transient profiles and refuse durable commits.
 
