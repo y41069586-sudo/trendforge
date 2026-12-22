@@ -13,7 +13,7 @@ end
 export type Row = { key: string, value: number, share: number? }
 function M.rows(values: any): { Row }
 	local out: { Row } = {}
-	for _, key in { "HP", "Stamina", "Battery" } do
+	for _, key in { "HP", "Charge", "Stamina", "Battery" } do
 		if values[key] ~= nil then
 			table.insert(out, { key = key, value = values[key], share = math.clamp(values[key] / (values[key .. "Max"] or 100), 0, 1) })
 		end
@@ -35,6 +35,17 @@ function M.short(n: number): string
 		end
 	end
 	return tostring(math.floor(n))
+end
+function M.title(name: any): string
+	local text = tostring(name or "charge")
+	return string.upper(string.sub(text, 1, 1)) .. string.sub(text, 2)
+end
+-- "Blue 12 : 8 Red", or nothing without two teams.
+function M.score(one: any, two: any, a: any, b: any): string?
+	if type(a) ~= "number" or type(b) ~= "number" then
+		return nil
+	end
+	return `{one} {math.floor(a)} : {math.floor(b)} {two}`
 end
 function M.clock(seconds: number): string
 	local s = math.max(0, math.ceil(seconds))

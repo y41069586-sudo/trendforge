@@ -1,10 +1,5 @@
 import { execFileSync } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { writeProject } from "../src/build.ts";
@@ -26,8 +21,15 @@ const { values, positionals } = parseArgs({
   },
 });
 const limit = Number(values.views);
-if (positionals.length !== 1 || !Number.isInteger(limit) || limit < 1 || limit > 24)
-  throw Error("Usage: world-review <spec.json> [--fix] [--blender] [--views 1-24]");
+if (
+  positionals.length !== 1 ||
+  !Number.isInteger(limit) ||
+  limit < 1 ||
+  limit > 24
+)
+  throw Error(
+    "Usage: world-review <spec.json> [--fix] [--blender] [--views 1-24]",
+  );
 const input = JSON.parse(readFileSync(positionals[0], "utf8"));
 const spec = parseSpec(composeDraft(input)?.draft ?? input);
 if (!spec.world) throw Error("This spec has no world plan to review");
@@ -75,12 +77,30 @@ if (values.blender)
     );
     execFileSync(
       "blender",
-      ["-b", "--factory-startup", "--python-exit-code", "1", "--python", "scripts/preview.py", "--", v.dir, "--views", join(v.dir, "views.json")],
-      { timeout: 60000 * (1 + picked.length), stdio: ["ignore", "ignore", "inherit"] },
+      [
+        "-b",
+        "--factory-startup",
+        "--python-exit-code",
+        "1",
+        "--python",
+        "scripts/preview.py",
+        "--",
+        v.dir,
+        "--views",
+        join(v.dir, "views.json"),
+      ],
+      {
+        timeout: 60000 * (1 + picked.length),
+        stdio: ["ignore", "ignore", "inherit"],
+      },
     );
   }
 save("review.json", {
-  status: repair ? (second && !second.ok ? "rejected" : "repaired") : "reviewed",
+  status: repair
+    ? second && !second.ok
+      ? "rejected"
+      : "repaired"
+    : "reviewed",
   selected,
   source: "exported geometry",
   pictures: "geometry preview, not Roblox",
@@ -92,12 +112,30 @@ save("review.json", {
   gates: { before: first.gates, after: second?.gates },
 });
 const show = (r: WorldReview) =>
-  r.findings.map((f) => "  " + f.rule + " " + (f.room || f.subject) + ": " + f.evidence);
+  r.findings.map(
+    (f) => "  " + f.rule + " " + (f.room || f.subject) + ": " + f.evidence,
+  );
 console.log(root);
-console.log(first.review.views.length, "views,", first.review.findings.length, "findings");
+console.log(
+  first.review.views.length,
+  "views,",
+  first.review.findings.length,
+  "findings",
+);
 for (const line of show(first.review)) console.log(line);
 if (repair) {
   for (const a of repair.attempts)
-    console.log(a.accepted ? "kept   " : "dropped", a.finding.rule, a.finding.room, a.reasons.join("; "));
-  console.log("Selected", selected, "with", (second?.ok ? second : first).review.findings.length, "open findings");
+    console.log(
+      a.accepted ? "kept   " : "dropped",
+      a.finding.rule,
+      a.finding.room,
+      a.reasons.join("; "),
+    );
+  console.log(
+    "Selected",
+    selected,
+    "with",
+    (second?.ok ? second : first).review.findings.length,
+    "open findings",
+  );
 }

@@ -29,6 +29,8 @@ export const activities = [
   "climb",
   "gather",
   "produce",
+  "contest",
+  "survive",
   "react",
 ] as const;
 export type Activity = (typeof activities)[number];
@@ -36,25 +38,43 @@ export type Activity = (typeof activities)[number];
 const covers: Record<Activity, string[]> = {
   drive: ["race", "drive", "contest"],
   fly: ["flight", "drive", "delivery"],
-  climb: ["climb"],
+  climb: ["climb", "transport"],
   gather: ["cultivate", "gate", "grow", "shop", "save"],
   produce: ["produce", "transport", "grow", "save"],
+  contest: ["contest", "defense", "combat"],
+  survive: ["hazard", "oxygen", "defense"],
   react: ["gate", "craft", "cooperate", "puzzle"],
 };
 const always = ["team", "navigate"];
+/** Games with rules of their own. No activity plays them, so they stay open. */
+const foreign =
+  /\b(?:disc |mini)?golf\b|volleyball|fußball|football|soccer|basketball|baseball|handball|tennis|hockey|bowling|billard|billiards|schach|chess|relay|baton|staffellauf|rowers?|rowing|dodge ?ball|\bdodge\b|\btag\b|hide and seek|verstecken|tower defen[cs]e|fishing|angeln|cooking|kochen/g;
 const signals: Record<Activity, { ids: string[]; words: RegExp }> = {
   drive: {
     ids: ["race"],
     words: /rennspiel|rennstrecke|autorennen|racing|race ?track|kart/,
   },
   fly: { ids: ["flight"], words: /flugsimulator|flugzeug|airport|flughafen/ },
-  climb: { ids: ["climb"], words: /hindernis|parcours|jump and run/ },
+  climb: {
+    ids: ["climb"],
+    words:
+      /hindernis|parcours|jump and run|\bobby\b|\b(?:cross|jump)\b.*(?:bridges|platforms|checkpoints)/,
+  },
   gather: {
     ids: ["cultivate"],
     words:
       /sammel|sammle|abbau|verkauf|collect|gather|mine\b|mining|sell\b|(?<!flug|flight |flight)simulator/,
   },
   produce: { ids: ["produce"], words: /tycoon|fabrik|factory/ },
+  contest: {
+    ids: ["contest"],
+    words:
+      /\barena|teamkampf|team battle|capture|erober|king of the hill|\bpvp\b|deathmatch|\bduel/,
+  },
+  survive: {
+    ids: ["hazard", "oxygen"],
+    words: /überleb|survival|\bsurvive|hold out|durchhalten|\bshelter|zuflucht/,
+  },
   // Decided by the rules found in the text, see readRules.
   react: { ids: [], words: /(?!)/ },
 };
@@ -257,12 +277,32 @@ const goodsWords: [RegExp, string][] = [
   [/süßigkeit|candy|candies|bonbon/, "candies"],
   [/holz|wood\b|logs?\b/, "logs"],
 ];
+/** What players keep running, what they carry to it and what threatens it. */
+const hearts: [RegExp, [string, string, string]][] = [
+  [
+    /warm|cold|kält|kalt|schnee|snow|blizzard|\bhail|hagel|frost/,
+    ["campfire", "firewood", "blizzard"],
+  ],
+  [
+    /oxygen|sauerstoff|\bluft\b|\bair\b/,
+    ["air pump", "oxygen tanks", "meteor shower"],
+  ],
+  [/meteor|asteroid|comet|komet/, ["shield", "power cells", "meteor shower"]],
+  [/flood|flut|regen|\brain|raft|floß|sturm|storm/, ["pump", "fuel", "storm"]],
+  [/./, ["beacon", "power cells", "storm"]],
+];
+const minutes = (text: string) => {
+  const found = new RegExp(`(${number})[\\s-]*minut`, "u").exec(text)?.[1];
+  return found ? amount(found) : undefined;
+};
 const endings: Record<Activity, string[]> = {
   drive: ["Circuit", "Grand Prix", "Speedway"],
   fly: ["Airfield", "Skyport", "Flyers"],
   climb: ["Climb", "Ascent", "Leap"],
   gather: ["Trails", "Collectors", "Fields"],
   produce: ["Works", "Builders", "Yards"],
+  contest: ["Clash", "Arena", "Rivals"],
+  survive: ["Refuge", "Vigil", "Last Light"],
   react: ["Machine", "Works", "Riddle"],
 };
 
@@ -285,6 +325,8 @@ type Tools = {
   level: number;
   plots: number;
   things: Mechanics["things"];
+  /** The brief asks for steps that move. */
+  moving: boolean;
 };
 const area = (
   id: string,
@@ -529,7 +571,81 @@ const layouts: Record<Activity, (t: Tools) => Plan> = {
       ],
     };
   },
-  climb({ roll, look, level }) {
+  contest({ look }) {
+    return {
+      rooms: [
+        area(
+          "Arena",
+          0,
+          -9,
+          "arena",
+          120,
+          112,
+          { border: "fence", accent: look.accents[0], count: 3 },
+          { sign: "Arena" },
+        ),
+        area("StandWest", -11, -9, "scenery", 48, 72, {
+          turn: 1,
+          structure: "stand",
+          accent: look.accents[0],
+        }),
+        area("StandEast", 11, -9, "scenery", 48, 72, {
+          turn: 3,
+          structure: "stand",
+          accent: look.accents[1],
+        }),
+      ],
+      routes: [],
+    };
+  },
+  survive({ roll, look }) {
+    const wing = 13 + Math.round(roll() * 2);
+    const back = 25 + Math.round(roll() * 2);
+    const glow = look.accents[0];
+    const depot = (id: string, x: number, z: number, turn: number) =>
+      area(
+        id,
+        x,
+        z,
+        "supply",
+        40,
+        40,
+        { turn, accent: glow, count: 4 },
+        { sign: "Supplies" },
+      );
+    return {
+      rooms: [
+        area(
+          "Refuge",
+          0,
+          -9,
+          "refuge",
+          80,
+          80,
+          { round: true, accent: glow },
+          { sign: "Refuge" },
+        ),
+        depot("DepotWest", -wing, -11, 1),
+        depot("DepotEast", wing, -11, 3),
+        depot("DepotNorth", 0, -back, 2),
+      ],
+      routes: [
+        route("PathWest", "trail", 10, [
+          [-4, -9, 0],
+          [-wing + 2, -11, 0],
+        ]),
+        route("PathEast", "trail", 10, [
+          [4, -9, 0],
+          [wing - 2, -11, 0],
+        ]),
+        route("PathNorth", "trail", 10, [
+          [0, -13, 0],
+          [0, -back + 2, 0],
+        ]),
+      ],
+    };
+  },
+  climb({ roll, look, level, moving }) {
     const stages = 2 + (roll() > 0.4 ? 1 : 0);
     const rooms = [
       area(
@@ -565,6 +681,7 @@ const layouts: Record<Activity, (t: Tools) => Plan> = {
           {
             gates: 4,
             level: Math.max(1, Math.min(5, level + i - 1)),
+            ...(moving ? { moving } : {}),
             color: look.accents[i % look.accents.length],
           },
         ),
@@ -742,6 +859,11 @@ export function readBrief(prompt: string) {
         (signals[a].ids.some((id) => ids.has(id)) ||
           signals[a].words.test(asked)),
   );
+  // Both run the one round every player sees, so the second one stays open.
+  const second =
+    chosen.includes("contest") && chosen.includes("survive")
+      ? chosen.splice(chosen.indexOf("contest"), 1)
+      : [];
   const covered = new Set([...always, ...chosen.flatMap((a) => covers[a])]);
   return {
     activities: chosen,
@@ -753,6 +875,8 @@ export function readBrief(prompt: string) {
     mechanics,
     open: [
       ...[...ids].filter((id) => !covered.has(id)),
+      ...second.map((a) => "second round: " + a),
+      ...new Set([...asked.matchAll(foreign)].map((m) => "game: " + m[0])),
       ...mechanics.unread.map((s) => "rule: " + s),
     ],
     look: themes.find((t) => t.words.test(asked))!,
@@ -768,6 +892,15 @@ export function readBrief(prompt: string) {
     ),
     plots:
       Number(/(\d)\s*(?:plots|grundstücke|grundstücken)/.exec(text)?.[1]) || 4,
+    moving: ids.has("transport") || /moving|beweglich|rising/.test(asked),
+    // Only prompts about fighting get weapons, all others stay peaceful.
+    fight:
+      chosen.includes("contest") &&
+      /kampf|kämpf|fight|battle|combat|\bduel|knock|\bpvp\b|gegner|opponent|deathmatch/.test(
+        asked,
+      ),
+    heart: hearts.find(([w]) => w.test(text))![1],
+    seconds: Math.max(60, Math.min(900, 60 * (minutes(text) ?? 3))),
     floating: /schweb|float|himmel|\bsky\b|wolken|cloud/.test(text),
   };
 }
@@ -784,6 +917,7 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     level: brief.level,
     plots: Math.max(1, Math.min(8, brief.plots)),
     things: brief.mechanics.things,
+    moving: brief.moving,
   };
   if (brief.activities.length > 4)
     throw Error("An open world holds at most four activities");
@@ -816,7 +950,10 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
   });
   // Fields grow out of the ground of the theme, paths use the paving of its plaza.
   for (const r of rooms)
-    if (r.area!.role === "collect" && !r.area!.color) {
+    if (
+      !r.area!.color &&
+      (r.area!.role === "collect" || r.area!.structure === "stand")
+    ) {
       r.area!.color = tint(look.ground.color, 0.14);
       r.area!.material = look.ground.material;
     }
@@ -906,6 +1043,8 @@ export function compileWorld(prompt: string, base?: number) {
     climb: "climb from checkpoint to checkpoint",
     gather: `gather ${brief.goods ?? brief.look.goods}, sell them and open the reserve`,
     produce: "claim a plot and grow its building",
+    contest: "hold rings for their team",
+    survive: `keep the ${brief.heart[0]} running through a ${brief.heart[2]}`,
     react: "work the mechanism together",
   };
   const loop = brief.activities.map((a) => verbs[a]).join(", then ");
@@ -934,6 +1073,8 @@ export function compileWorld(prompt: string, base?: number) {
             climb: "obby",
             gather: "simulator",
             produce: "tycoon",
+            contest: "arena",
+            survive: "survival",
             react: "adventure",
           })[a],
       ),
@@ -970,6 +1111,15 @@ export function compileWorld(prompt: string, base?: number) {
         : []),
       ...(has("produce")
         ? [{ metric: "plots", op: "eq", value: tools(brief) }]
+        : []),
+      ...(has("contest")
+        ? [
+            { metric: "teamScores", op: "eq", value: 2 },
+            { metric: "roundsCompleted", op: "gte", value: 2 },
+          ]
+        : []),
+      ...(has("survive")
+        ? [{ metric: "survivalSeconds", op: "gte", value: brief.seconds }]
         : []),
       ...(has("react")
         ? [
@@ -1010,6 +1160,47 @@ export function compileWorld(prompt: string, base?: number) {
                 levels: machines.length + 1,
                 // What each upgrade adds to a plot, in the order of its stages.
                 steps: machines.map((m) => m[1]),
+              },
+            },
+          ]
+        : []),
+      // Both know falling, so coming back takes seconds and not a new server.
+      ...(has("survive") || brief.fight
+        ? [
+            {
+              id: "core/party",
+              config: { capacity: has("produce") ? tools(brief) : 8 },
+            },
+            { id: "player/health", config: { timeout: 6, fraction: 1 } },
+          ]
+        : []),
+      ...(has("contest")
+        ? [
+            ...(brief.fight
+              ? [
+                  {
+                    id: "player/combat",
+                    config: {
+                      power: 34,
+                      cooldown: 0.8,
+                      ranged: false,
+                      reach: 8,
+                    },
+                  },
+                ]
+              : []),
+            { id: "core/contest", config: {} },
+          ]
+        : []),
+      ...(has("survive")
+        ? [
+            {
+              id: "core/survive",
+              config: {
+                seconds: brief.seconds,
+                heart: brief.heart[0],
+                fuel: brief.heart[1],
+                danger: brief.heart[2],
               },
             },
           ]

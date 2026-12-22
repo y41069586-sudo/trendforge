@@ -134,6 +134,10 @@ function S:Start()
 	round.Name = "Round"
 	local clock = words(round, UDim2.new(1, -20, 1, -8), UDim2.fromOffset(10, 4), 15)
 
+	local score = plate(gui, UDim2.fromOffset(196, 30), UDim2.new(1, -12, 0, 44), Vector2.new(1, 0))
+	score.Name = "Score"
+	local points = words(score, UDim2.new(1, -20, 1, -8), UDim2.fromOffset(10, 4), 15)
+
 	local root = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge")
 	while gui.Parent do
 		local character = player.Character
@@ -142,6 +146,7 @@ function S:Start()
 			-- Full health is no news and would only cover the view.
 			HP = if h and h.Health < h.MaxHealth - 0.5 then h.Health else nil,
 			HPMax = h and h.MaxHealth,
+			Charge = root:GetAttribute("Charge"),
 			Stamina = player:GetAttribute("Stamina"),
 			Battery = player:GetAttribute("Battery"),
 			Coins = player:GetAttribute("Coins"),
@@ -157,7 +162,8 @@ function S:Start()
 			r.frame.Position = UDim2.fromOffset(12, y)
 			y += r.frame.Size.Y.Offset + 6
 			if v.share then
-				r.text.Text = v.key .. " " .. math.floor(v.value)
+				local name = if v.key == "Charge" then S.rules.title(root:GetAttribute("ChargeName")) else v.key
+				r.text.Text = name .. " " .. math.floor(v.value)
 				if r.fill and r.last ~= v.value then
 					TweenService:Create(r.fill, TweenInfo.new(0.25), { Size = UDim2.fromScale(v.share, 1) }):Play()
 				end
@@ -183,6 +189,7 @@ function S:Start()
 				then "Waiting for team"
 				elseif phase == "Won" then "Victory"
 				elseif phase == "Lost" then "Time up"
+				elseif phase == "Draw" then "Draw"
 				elseif phase == "Reward" then "+1 team star"
 				elseif phase == "Intermission" then "Next round"
 				elseif phase == "Intro" then "Get ready"
@@ -191,6 +198,15 @@ function S:Start()
 			clock.Text = state .. "  " .. S.rules.clock(left)
 			clock.TextColor3 = if phase == "Playing" and left <= 10 then tones.HP else paper
 		end
+
+		local standing = S.rules.score(
+			root:GetAttribute("Team1"),
+			root:GetAttribute("Team2"),
+			root:GetAttribute("Score1"),
+			root:GetAttribute("Score2")
+		)
+		score.Visible = standing ~= nil and number ~= nil
+		points.Text = standing or ""
 
 		-- A personal goal wins over the goal of the whole server.
 		local own = player:GetAttribute("Objective")

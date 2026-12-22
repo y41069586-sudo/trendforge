@@ -29,6 +29,18 @@ const actions: Record<Kind, [string, RegExp][]> = {
       /tycoon|factory|\bbuild|income|upgrade your/i,
     ],
   ],
+  contest: [
+    [
+      "an arena where two teams capture rings",
+      /\bteams?\b|arena|\bpvp\b|battle|fight/i,
+    ],
+  ],
+  survive: [
+    [
+      "a refuge that players keep running to survive three minutes of storm",
+      /surviv|disaster|storm|wave/i,
+    ],
+  ],
 };
 const settings: [string, string, string][] = [
   ["on the moon", "star shards", "airlock"],
@@ -103,6 +115,8 @@ export const isKnownTitle = (title: string) =>
       .trim(),
   );
 
+/** Both need the one round all players share. */
+const clash = ["contest+survive"];
 export type Idea = {
   prompt: string;
   activities: [Kind, Kind];
@@ -122,7 +136,11 @@ export function ideas(count: number, seed: number, keep?: Kind): Idea[] {
     // The least used and least common of a few throws wins.
     const best = Array.from({ length: 24 }, () => {
       const a = keep ?? pick(kinds);
-      const b = pick(kinds.filter((k) => k !== a));
+      const b = pick(
+        kinds.filter(
+          (k) => k !== a && !clash.includes([a, k].sort().join("+")),
+        ),
+      );
       const [place, goods, door] = pick(settings);
       const [twist, rule] = pick(twists);
       const common = mentions(a, b);
@@ -165,7 +183,7 @@ export function ideas(count: number, seed: number, keep?: Kind): Idea[] {
 }
 /** The activity of a trend, so an idea keeps its mechanic and nothing else. */
 export function activityOf(loop: string): Kind | undefined {
-  return (["drive", "fly", "climb", "gather", "produce"] as const).find(
+  return (Object.keys(actions) as Kind[]).find(
     (k) =>
       readBrief(loop).activities.includes(k) || actions[k][0][1].test(loop),
   );

@@ -21,6 +21,76 @@ function project<T>(spec: GameSpec, run: (dir: string) => T): T {
 const world = (prompt: string) => compileWorld(prompt).world;
 
 describe("open worlds", { concurrency: true }, () => {
+  test("teams, survival and moving courses are read, foreign games stay open", () => {
+    const arena = readBrief("Two teams capture rings in a lava arena");
+    assert.deepEqual(
+      [arena.activities, arena.fight, arena.open],
+      [["contest"], false, []],
+    );
+    assert.equal(readBrief("Teamkampf in einer Arena").fight, true);
+    const night = readBrief("Survive five minutes of blizzard in the snow");
+    assert.deepEqual(
+      [night.activities, night.seconds, night.heart[0]],
+      [["survive"], 300, "campfire"],
+    );
+    // Rings are no golf holes. A game with own rules is never counted as read.
+    for (const game of ["disc golf", "volleyball", "relay"])
+      assert.deepEqual(readBrief("Two teams compete at " + game).open, [
+        "game: " + game,
+      ]);
+    const course = (prompt: string) =>
+      world(prompt)
+        .site!.routes.filter((r) => r.kind === "course")
+        .flatMap((r) => courseSteps(world(prompt).site!, r, 1))
+        .filter((s) => s.kind === "mover").length;
+    assert.ok(
+      course("Obby with moving platforms over lava") >
+        2 * course("Obby over lava"),
+    );
+  });
+  test("a brief with one word for the team still fits its party", async () => {
+    const base = mkdtempSync(join(tmpdir(), "risebrick-party-"));
+    const { report } = await generate(
+      {
+        prompt: "Shelter together from a meteor shower on a ring world",
+        budgetUsd: 0,
+        maxTokens: 0,
+      },
+      { base },
+    );
+    rmSync(base, { recursive: true });
+    assert.equal(report.status, "local-pass", JSON.stringify(report.issues));
+  });
+  test("contests and survival rounds play to the end, broken ones fail", () => {
+    const play = (spec: GameSpec) =>
+      project(spec, (dir) => {
+        const result = writeProject(spec, dir);
+        assert.ok(rojoGate(result).ok);
+        return siteGate(result);
+      });
+    const fight = play(
+      parseSpec(compileWorld("Teamkampf in einer Wüstenarena")),
+    );
+    assert.ok(fight.ok, fight.findings.join());
+    assert.equal(fight.evidence?.roundsCompleted, 2);
+    assert.equal(fight.evidence?.combatChecked, 1);
+    const spec = parseSpec(compileWorld("Survive two minutes of storm"));
+    const survive = (change: Record<string, unknown>) => {
+      const copy = structuredClone(spec);
+      Object.assign(
+        copy.systems.find((s) => s.id === "core/survive")!.config,
+        change,
+      );
+      return play(copy);
+    };
+    const good = survive({});
+    assert.ok(good.ok, good.findings.join());
+    assert.equal(good.evidence?.survivalSeconds, 120);
+    // Nobody can feed a heart that drains five times as fast.
+    assert.match(survive({ drain: 5 }).findings.join(), /cannot hold out/);
+    // And a heart that hardly drains needs no players.
+    assert.match(survive({ drain: 0.1 }).findings.join(), /without doing/);
+  });
   test("a brief becomes activities, not a genre", () => {
     const names = (p: string) => readBrief(p).activities.join();
     assert.equal(names("Rennspiel in der Wüste"), "drive");

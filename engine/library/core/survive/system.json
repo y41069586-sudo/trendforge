@@ -1,0 +1,22 @@
+{
+  "id": "core/survive",
+  "title": "Shared survival",
+  "summary": "Players keep a heart running together for a set time. Its charge falls faster with more players who carry supplies, idle visitors cost nothing. Supplies from areas with the role supply refill it. Storms announce themselves, then strike marked spots outside the refuge. The round starts when somebody first feeds the heart, ends when time is up or the charge is gone, then a new one can start. Needs one area with the role refuge. Server signals Fed(player, amount), Struck(player), Ended(won, players). Attributes Charge, RoundNumber, RoundState and RoundTimeLeft on ReplicatedStorage.Trendforge, Nights on players. Do not combine with core/state rounds or core/contest.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "world/triggers", "player/health"],
+  "config": {
+    "seconds": { "type": "integer", "min": 30, "max": 1800, "default": 180, "description": "Time to hold out" },
+    "pause": { "type": "integer", "min": 3, "max": 60, "default": 10, "description": "Break after a round" },
+    "drain": { "type": "number", "min": 0.1, "max": 10, "default": 1.1, "description": "Charge lost per second with one player" },
+    "crowd": { "type": "number", "min": 0, "max": 2, "default": 0.7, "description": "Extra share of the drain for every further player who carried something this round" },
+    "supply": { "type": "integer", "min": 5, "max": 100, "default": 26, "description": "Charge one supply restores" },
+    "storm": { "type": "integer", "min": 10, "max": 300, "default": 30, "description": "Seconds between storms" },
+    "strikes": { "type": "integer", "min": 0, "max": 12, "default": 5, "description": "Marked spots per storm" },
+    "damage": { "type": "integer", "min": 0, "max": 100, "default": 35, "description": "Damage of a strike" },
+    "warning": { "type": "number", "min": 1.5, "max": 10, "default": 2.5, "description": "Seconds a spot is marked before it is struck" },
+    "prize": { "type": "integer", "min": 0, "max": 1000, "default": 40, "description": "Coins for everyone after a won round when economy/currency is installed" },
+    "heart": { "type": "string", "maxLength": 20, "default": "shield", "description": "What players keep running" },
+    "fuel": { "type": "string", "maxLength": 20, "default": "power cells", "description": "What they carry to it" },
+    "danger": { "type": "string", "maxLength": 20, "default": "storm", "description": "What strikes outside" }
+  }
+}

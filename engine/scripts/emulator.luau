@@ -632,9 +632,9 @@ local function open(path: string)
 		end,
 		-- Only straight down is measured, against the map, so wheels find ground.
 		-- Every other ray hits nothing. Checks must not rely on those.
-		Raycast = function(_, from, way)
+		Raycast = function(_, from, way, params)
 			if way.X ~= 0 or way.Z ~= 0 or way.Y >= 0 then
-				return nil
+				return world.ray(from, way, params)
 			end
 			return world.below(from, -way.Y)
 		end,
@@ -878,6 +878,68 @@ local function open(path: string)
 		error("The ready check never starts the game")
 	end
 	local cells: { [string]: { any } }? = nil
+	-- Where a ray enters a box, as a share of its length, or nil.
+	local function enters(a: any, d: any, size: any): number?
+		local near, far = 0, 1
+		for _, axis in { "X", "Y", "Z" } do
+			local half = size[axis] / 2
+			if math.abs(d[axis]) < 1e-9 then
+				if math.abs(a[axis]) > half then
+					return nil
+				end
+			else
+				local t1, t2 = (-half - a[axis]) / d[axis], (half - a[axis]) / d[axis]
+				near, far = math.max(near, math.min(t1, t2)), math.min(far, math.max(t1, t2))
+			end
+		end
+		return if near <= far then near else nil
+	end
+	local still: { any }? = nil
+	-- Lines of sight against the map and every player.
+	function world.ray(from: any, way: any, params: any): any
+		if not still then
+			still = {}
+			local map = services.Workspace:FindFirstChild("Map")
+			for _, part in if map then map:GetDescendants() else {} do
+				if part:IsA("BasePart") and part.CanQuery and part.Anchored then
+					table.insert(still :: any, { part = part, at = part.Position, reach = part.Size.Magnitude / 2 })
+				end
+			end
+		end
+		local skip = if params then params.FilterDescendantsInstances or {} else {}
+		local function skipped(part: any): boolean
+			for _, root in skip do
+				if part == root or part:IsDescendantOf(root) then
+					return true
+				end
+			end
+			return false
+		end
+		local long = way.Magnitude
+		local best, hit = 1, nil
+		local function try(part: any)
+			local share =
+				enters(part.CFrame:PointToObjectSpace(from), part.CFrame:VectorToObjectSpace(way), part.Size)
+			if share and share < best and not skipped(part) then
+				best, hit = share, part
+			end
+		end
+		for _, row in still :: any do
+			local a = row.at - from
+			local along = math.clamp(a:Dot(way) / long, 0, long)
+			if (a - way.Unit * along).Magnitude <= row.reach and row.part.CanQuery then
+				try(row.part)
+			end
+		end
+		for _, p in players:GetPlayers() do
+			for _, part in if p.Character then p.Character:GetChildren() else {} do
+				if part:IsA("BasePart") then
+					try(part)
+				end
+			end
+		end
+		return if hit then { Instance = hit, Distance = best * long, Position = from + way * best } else nil
+	end
 	function world.below(from: any, reach: number): any
 		if not cells then
 			local made = {}

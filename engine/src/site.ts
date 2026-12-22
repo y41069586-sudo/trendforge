@@ -24,6 +24,8 @@ export const roles = [
   "sell",
   "unlock",
   "arena",
+  "refuge",
+  "supply",
   "landmark",
   "scenery",
 ] as const;
@@ -48,7 +50,7 @@ export const Area = z.strictObject({
   accent: hex.optional(),
   /** Enlarges `prop`, for landmarks seen from everywhere. */
   scale: z.number().min(0.5).max(8).default(1),
-  /** Growth stages of a plot, things to collect, or stands of an arena. */
+  /** Growth stages of a plot, things to collect, supplies, or rings of an arena. */
   count: z.int().min(1).max(12).default(5),
 });
 export const kinds = [
@@ -74,6 +76,8 @@ export const Route = z.strictObject({
   gates: z.int().min(0).max(24).default(0),
   /** Difficulty of a jump course. */
   level: z.int().min(1).max(5).default(2),
+  /** Most steps of the jump course move. */
+  moving: z.boolean().optional(),
   color: hex.optional(),
 });
 export const Site = z.strictObject({
@@ -276,13 +280,15 @@ export function courseSteps(site: Site, route: Route, seed: number): Step[] {
     while (end - s - used > reach * (row.length + 1)) {
       const pick = roll() * (3 + route.level);
       const kind =
-        row.at(-1) !== "step" || pick <= 2.8
+        row.at(-1) !== "step" || pick <= (route.moving ? 0.6 : 2.8)
           ? "step"
-          : pick > 5
-            ? "hazard"
-            : pick > 3.8
-              ? "mover"
-              : "beam";
+          : route.moving
+            ? "mover"
+            : pick > 5
+              ? "hazard"
+              : pick > 3.8
+                ? "mover"
+                : "beam";
       row.push(kind);
       used += lengths[kind];
     }
@@ -1281,6 +1287,8 @@ const padTones: Record<(typeof roles)[number], [string, string]> = {
   sell: ["a08b64", "WoodPlanks"],
   unlock: ["7f7a94", "Slate"],
   arena: ["c2a878", "Sand"],
+  refuge: ["8b8f98", "Slate"],
+  supply: ["8f8a7c", "Concrete"],
   landmark: ["a39c8e", "Cobblestone"],
   scenery: ["7fae68", "Grass"],
 };
@@ -1380,7 +1388,12 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   for (const t of r.things ?? []) buildThing(t, put, top, tools.sign);
   if (r.things?.some((t) => t.to?.length))
     buildWorkings(r.things, put, top, wide, deep);
-  if (!dressed || ["plot", "sell", "unlock", "collect"].includes(a.role))
+  if (
+    !dressed ||
+    ["plot", "sell", "unlock", "collect", "arena", "refuge", "supply"].includes(
+      a.role,
+    )
+  )
     features[a.role]?.({
       put,
       wide,
@@ -1422,7 +1435,10 @@ function trims(a: Look3, wide: number, deep: number, put: Put, top: number) {
       "Cobblestone",
       flush,
     );
-  if (a.role === "collect" || a.role === "unlock" || a.role === "plot") return;
+  if (
+    ["collect", "unlock", "plot", "arena", "refuge", "supply"].includes(a.role)
+  )
+    return;
   const inset = a.round ? 0.68 : 1;
   for (const x of [-1, 1])
     for (const z of [-1, 1]) {
@@ -2506,7 +2522,7 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
     put("Hoard", [0, top + 1.2, 0], [7, 2.4, 5], "7a4e2d", "Wood");
     put("HoardLid", [0, top + 2.8, 0], [7.2, 0.9, 5.2], "f0c550", "Metal");
   },
-  arena: ({ put, wide, deep, top, a }) => {
+  arena: ({ put, wide, deep, top, a, prop }) => {
     const r = Math.min(wide, deep) / 2;
     put(
       "Ring",
@@ -2524,26 +2540,170 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
       "Sand",
       { form: "round", solid: false },
     );
-    const n = Math.max(4, a.count);
-    for (let i = 0; i < n; i++) {
-      const t = ((i + 0.5) / n) * 2 * Math.PI;
+    // Rings to hold lie on the middle line, each team starts at one end.
+    const spots = Math.min(5, Math.max(1, a.count));
+    for (let i = 0; i < spots; i++) {
+      const x =
+        spots === 1 ? 0 : (i / (spots - 1) - 0.5) * r * (spots > 3 ? 1.3 : 1.1);
+      if (prop && Math.abs(x) < 10) continue;
+      const z = i % 2 && spots > 3 ? r * 0.22 : 0;
       put(
-        "Spawn" + (i + 1),
-        [Math.sin(t) * r * 0.62, top + 0.2, Math.cos(t) * r * 0.62],
-        [5, 0.3, 5],
-        "3aa0ff",
+        `Hold${i + 1}Edge`,
+        [x, top + 0.2, z],
+        [17, 0.3, 17],
+        "2b333b",
+        "Metal",
+        { form: "round", solid: false },
+      );
+      put(
+        "Hold" + (i + 1),
+        [x, top + 0.32, z],
+        [15, 0.3, 15],
+        "ece8da",
         "Neon",
         { form: "round", solid: false },
       );
-      const c = (i / n) * 2 * Math.PI;
       put(
-        "Cover" + (i + 1),
-        [Math.sin(c) * r * 0.36, top + 2, Math.cos(c) * r * 0.36],
-        [4.4, 4, 4.4],
-        "8f897c",
+        `Hold${i + 1}Core`,
+        [x, top + 0.5, z],
+        [11, 0.2, 11],
+        "3a4048",
         "Slate",
-        { form: i % 2 ? "round" : undefined },
+        { form: "round", solid: false },
       );
+    }
+    for (const s of [1, 2]) {
+      const z = (s === 1 ? -1 : 1) * r * 0.72;
+      const tone = s === 1 ? "409cff" : "ff5c52";
+      put("Base" + s, [0, top + 0.2, z], [20, 0.4, 8], tone, "SmoothPlastic");
+      for (const q of [-1, 1]) {
+        const x = q * 11.5;
+        const n = q < 0 ? "L" : "R";
+        put(
+          `Base${s}Mast${n}`,
+          [x, top + 6, z],
+          [0.6, 12, 0.6],
+          "c9d0d6",
+          "Metal",
+        );
+        put(
+          `Base${s}Flag${n}`,
+          [x + q * 2.3, top + 9.8, z],
+          [4, 3.6, 0.2],
+          tone,
+          "Fabric",
+          { solid: false },
+        );
+      }
+      // Cover between a base and the rings, open enough to run around.
+      for (const [i, x] of [-0.42, 0, 0.42].entries())
+        put(
+          `Cover${s}${i + 1}`,
+          [x * r, top + 2, z * 0.52 + (i === 1 ? z * 0.12 : 0)],
+          i === 1 ? [10, 4, 2.4] : [5, 4, 5],
+          i === 1 ? "8f897c" : "7a7468",
+          "Slate",
+          i === 1 ? {} : { form: "round" },
+        );
+    }
+  },
+  // The heart everybody keeps running, under the only roof that holds.
+  refuge: ({ put, wide, deep, top, a }) => {
+    const glow = a.accent ?? "ffd678";
+    const cover = Math.min(44, Math.min(wide, deep) - 28);
+    put("HeartStep", [0, top + 0.4, 0], [12, 0.8, 12], "4a4f58", "Slate", {
+      form: "round",
+    });
+    put("HeartBase", [0, top + 1.8, 0], [6, 2, 6], "2f353c", "Metal", {
+      form: "round",
+    });
+    put("Heart", [0, top + 5, 0], [4.8, 4.8, 4.8], glow, "Neon", {
+      form: "ball",
+    });
+    put("Shelter", [0, top + 14.4, 0], [cover, 0.8, cover], "5b6b7a", "Metal", {
+      form: "round",
+    });
+    put(
+      "ShelterRim",
+      [0, top + 13.8, 0],
+      [cover + 1.6, 0.6, cover + 1.6],
+      "c9d0d6",
+      "Metal",
+      { form: "round", solid: false },
+    );
+    // The floor mark shows how far the roof protects.
+    put(
+      "ShelterMark",
+      [0, top + 0.06, 0],
+      [cover, 0.12, cover],
+      "6f7680",
+      "Concrete",
+      { form: "round", solid: false },
+    );
+    for (let i = 0; i < 6; i++) {
+      const t = ((i + 0.5) / 6) * 2 * Math.PI;
+      const [x, z] = [Math.sin(t), Math.cos(t)].map((v) => v * (cover / 2 - 2));
+      put(
+        "Pillar" + i,
+        [x, top + 6.8, z],
+        [1.6, 13.4, 1.6],
+        "77808b",
+        "Metal",
+        { form: "round" },
+      );
+      if (i % 2) continue;
+      const [bx, bz] = [Math.sin(t + 0.2), Math.cos(t + 0.2)].map(
+        (v) => v * (cover / 2 - 6),
+      );
+      put("Crate" + i, [bx, top + 1.2, bz], [2.4, 2.4, 2.4], "8a5f3c", "Wood");
+      put(
+        "CrateLid" + i,
+        [bx, top + 2.5, bz],
+        [2.6, 0.2, 2.6],
+        "5a3f2a",
+        "Wood",
+      );
+    }
+  },
+  // Where supplies lie, open to the sky.
+  supply: ({ put, wide, deep, top, a }) => {
+    const tone = a.accent ?? "ffd678";
+    const n = Math.min(8, Math.max(2, a.count));
+    for (let i = 0; i < n; i++) {
+      const row = i % 2 ? 1 : -1;
+      const x = row * Math.min(8, wide / 4);
+      const z =
+        -deep / 2 +
+        12 +
+        ((Math.floor(i / 2) + 0.5) / Math.ceil(n / 2)) * (deep - 20);
+      put(
+        `Cell${i + 1}Rack`,
+        [x, top + 0.8, z],
+        [3.6, 1.6, 3.6],
+        "3a4048",
+        "Metal",
+      );
+      put(`Cell${i + 1}`, [x, top + 2.6, z], [1.8, 2, 1.8], tone, "Neon");
+    }
+    const z = deep / 2 - 4;
+    for (const s of [-1, 1])
+      put(
+        s < 0 ? "RackPostL" : "RackPostR",
+        [s * 7, top + 3, z],
+        [0.8, 6, 0.8],
+        "5b6b7a",
+        "Metal",
+      );
+    for (const [i, y] of [1.6, 4].entries()) {
+      put("Shelf" + i, [0, top + y, z], [13.2, 0.4, 3], "7a828b", "Metal");
+      for (let k = 0; k < 4; k++)
+        put(
+          `Spare${i}${k}`,
+          [-4.6 + k * 3.1, top + y + 0.95, z],
+          [1.8, 1.5, 1.8],
+          (i + k) % 3 ? "8a5f3c" : "c9d0d6",
+          (i + k) % 3 ? "Wood" : "Metal",
+        );
     }
   },
   meeting: ({ put, wide, deep, top, prop }) => {

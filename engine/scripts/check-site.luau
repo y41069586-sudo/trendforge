@@ -4,6 +4,7 @@
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
+local rounds = require("./check-rounds")
 local r = emulator.roblox
 local Vector3, CFrame = r.Vector3, r.CFrame
 
@@ -15,6 +16,7 @@ local config = world.require(world.game:GetService("ReplicatedStorage"):FindFirs
 local site = config.world.site
 local spawn = world.workspace:FindFirstChild("SpawnLocation")
 local p = world.join(spawn.CFrame + Vector3.new(0, 3, 0))
+world.enter({ p })
 assert(#world.warnings == 0, "Boot: " .. tostring(world.warnings[1]))
 
 local runs = config.systems["world/checkpoints"]
@@ -48,10 +50,11 @@ if runs then
 		pass(model:FindFirstChild("Gate1"))
 		for _ = 1, laps do
 			for i = 2, route.gates do
-				if route.kind == "course" and i == 3 then
-					world.move(p, model:FindFirstChild("Gate2").Position - Vector3.new(0, 60, 0))
+				if route.kind == "course" and i >= 3 then
+					local last = model:FindFirstChild("Gate" .. i - 1)
+					world.move(p, last.Position - Vector3.new(0, 60, 0))
 					world.run(0.15)
-					local distance = (p.Character.PrimaryPart.Position - model:FindFirstChild("Gate2").Position).Magnitude
+					local distance = (p.Character.PrimaryPart.Position - last.Position).Magnitude
 					assert(distance < 6, "Fall did not return to the last checkpoint on " .. route.id)
 					world.run(1)
 				end
@@ -238,6 +241,12 @@ if config.systems["vehicle/flights"] then
 	evidence.safeLandings = evidence.flights
 	world.sit(pilot, nil)
 	world.leave(pilot)
+end
+for _, mode in { "contest", "survive" } do
+	if config.systems["core/" .. mode] then
+		world.move(p, spawn.Position + Vector3.new(0, 3, 0));
+		(rounds :: any)[mode](world, config, map, spawn, evidence)
+	end
 end
 assert(#world.errors == 0, world.errors[1])
 assert(#world.warnings == 0, world.warnings[1])
