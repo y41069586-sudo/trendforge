@@ -34,8 +34,12 @@ Ohne die Werte aus `.env.example` bleibt das Dashboard die gekennzeichnete Demo 
 4. In der Tabelle `plan_limits` festlegen, wie viele Spiele ein Plan im Monat bauen darf. Solange dort nichts steht, lehnt die Datenbank Aufträge ab.
 5. Auf dem Rechner mit der Engine `npm run remote` starten (`RISEBRICK_SITE`, `RISEBRICK_WORKER_TOKEN`). Er holt Aufträge ab, braucht keinen offenen Port und keinen Datenbank-Schlüssel.
 6. In Stripe sechs Preise mit den Namen `risebrick_<solo|founding|studio>_<month|year>` (Lookup Key) anlegen und einen Webhook für `customer.subscription.*` auf `/api/stripe/webhook`.
+7. Im Roblox Creator Dashboard eine OAuth-App anlegen (Weiterleitung `<SITE_URL>/api/roblox/callback`, Scopes `openid`, `profile`, `universe:publish`). Der Besitzer muss bei Roblox verifiziert sein. Bis zur Freigabe durch Roblox können höchstens zehn Personen die App nutzen.
+8. `CRON_TOKEN` setzen. Danach fragt `netlify/functions/clock.mts` alle zehn Minuten, was fällig ist: Charts und Spielerzahlen alle drei Stunden, montags um 9 Uhr (Berlin) die Ansage samt Mail, dazu offene Uploads.
 
-Prüfen: `node --test scripts/db.test.mjs scripts/backend.test.mjs`. Beide starten ein eigenes Postgres mit den echten Migrationen. Der zweite Test baut die Seite und klickt sie im Browser durch, Supabase und Stripe sind dabei nachgebaut.
+Veröffentlicht wird über die Assets API, weil die Place-Publishing-API kein OAuth annimmt. Vor dem Upload vergleicht der Server den Namen des Spiels mit den Charts (`lib/backend/similar.ts`). Bilder und Aufbau vergleicht er nicht. Die Montags-Ansage rechnet nur mit gemessenen Zahlen (`lib/backend/verdict.ts`), ein Modell ist nicht beteiligt.
+
+Prüfen: `node --test scripts/db.test.mjs scripts/monday.test.mjs scripts/backend.test.mjs`. Der erste und der letzte Test starten ein eigenes Postgres mit den echten Migrationen. `backend.test.mjs` baut die Seite und klickt sie im Browser durch, Supabase, Stripe, Roblox und Resend sind dabei nachgebaut.
 
 ## Struktur
 
@@ -48,7 +52,7 @@ components/ui/          Buttons, GlowCard, Reveal, Charts, Badges, AgeCheckbox
 components/providers/   LazyMotion/MotionConfig + Lenis
 lib/types.ts            Datentypen 1:1 nach dem Supabase-Datenmodell + View-Models
 lib/mock/               Beispieldaten der Demo
-lib/backend/            Konten, Worker, Stripe (nur Server)
+lib/backend/            Konten, Worker, Stripe, Montags-Ansage (nur Server)
 supabase/migrations/    Tabellen, Rechte und Funktionen
 lib/config.ts           Medienpfade (Launch-Video, Gameplay-Clip) – null = Platzhalter
 ```

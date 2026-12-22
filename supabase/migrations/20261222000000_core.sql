@@ -93,6 +93,7 @@ create table generations (
   error text,
   created_at timestamptz not null default now(),
   finished_at timestamptz,
+  published boolean not null default false,
   unique (user_id, request_key)
 );
 create index generations_queue on generations (created_at) where status in ('queued', 'running');

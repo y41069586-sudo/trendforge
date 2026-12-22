@@ -46,6 +46,7 @@ export async function sendEmail(mail: {
   /** Resend tag "type", for filtering in the dashboard. */
   type?: string;
   replyTo?: string;
+  headers?: Record<string, string>;
 }) {
   const from = process.env.WAITLIST_FROM || "Risebrick <hello@risebrick.com>";
   // Replies land in the Resend inbox contact@.
@@ -53,7 +54,7 @@ export async function sendEmail(mail: {
   const r = await call("/emails", {
     method: "POST",
     idempotencyKey: mail.idempotencyKey,
-    body: { from, reply_to: replyTo, to: [mail.to], subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: "type", value: mail.type ?? "waitlist_welcome" }] },
+    body: { from, reply_to: replyTo, to: [mail.to], subject: mail.subject, html: mail.html, text: mail.text, headers: mail.headers, tags: [{ name: "type", value: mail.type ?? "waitlist_welcome" }] },
   });
   if (!r.ok) throw new Error(`Resend /emails ${r.status}`);
   return r.data;

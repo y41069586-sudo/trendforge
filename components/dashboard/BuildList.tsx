@@ -10,7 +10,7 @@ import { cn, formatDate } from "@/lib/utils";
 import { buildError } from "./buildError";
 
 /** Builds that are not live yet: running, finished or refused. */
-export function BuildList({ builds }: { builds: Build[] }) {
+export function BuildList({ builds, publish }: { builds: Build[]; publish: boolean }) {
   const locale = useLanguage();
   const de = locale === "de";
   const router = useRouter();
@@ -47,6 +47,7 @@ export function BuildList({ builds }: { builds: Build[] }) {
                   </div>
                 )}
               </div>
+              {b.has_file && publish && <ButtonLink href={`/${locale}/dashboard/publish?build=${b.id}`}>{de ? "Veröffentlichen" : "Publish"}</ButtonLink>}
               {b.has_file && (
                 <ButtonLink href={`/api/builds/${b.id}/file`} variant="secondary">
                   {de ? "Datei laden" : "Download file"}

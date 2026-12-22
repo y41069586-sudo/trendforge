@@ -1,6 +1,7 @@
 import { localized } from "@/lib/language";
 import { getLanguage } from "@/lib/server-language";
 import Image from "next/image";
+import { GameSwitch } from "@/components/dashboard/GameSwitch";
 import { BlockScene } from "@/components/pipeline/BlockScene";
 import { AreaChart } from "@/components/ui/AreaChart";
 import { ButtonLink } from "@/components/ui/Button";
@@ -31,7 +32,7 @@ function Figure({ label, value, className }: { label: string; value: string; cla
 }
 
 /** One game: numbers and 14-day chart on the left, this Monday's verdict on the right. */
-export async function GameCard({ item }: { item: UserGameOverview }) {
+export async function GameCard({ item, live = false }: { item: UserGameOverview; live?: boolean }) {
   const locale = await getLanguage();
   const de = locale === "de";
   const STATUS = STATUSByLanguage[locale];
@@ -66,12 +67,13 @@ export async function GameCard({ item }: { item: UserGameOverview }) {
               </span>
             </div>
             <p className="mt-0.5 truncate text-[14px] text-muted">{item.mechanic_tag}</p>
+            {live && <GameSwitch id={item.game.id} live={item.status === "live"} />}
             {item.game.published_at && <p className="mt-0.5 text-[13px] text-subtle">{de ? "Veröffentlicht am" : "Published on"} {formatDate(item.game.published_at)}</p>}
           </div>
         </header>
 
         <dl className="grid grid-cols-3 gap-4">
-          <Figure label={de ? "Spielen gerade" : "Playing now"} value={last === undefined ? "–" : formatNumber(last)} />
+          <Figure label={live ? (de ? "Schnitt heute" : "Average today") : (de ? "Spielen gerade" : "Playing now")} value={last === undefined ? "–" : formatNumber(last)} />
           <Figure label={de ? "Seit 7 Tagen" : "Last 7 days"} value={values.length < 2 ? "–" : formatPercent(change7)} className={change7 >= 0 ? "text-accent" : "text-fg-2"} />
           <Figure label={de ? "Besuche" : "Visits"} value={visits === undefined ? "–" : formatNumber(visits)} />
         </dl>
@@ -114,7 +116,7 @@ export async function GameCard({ item }: { item: UserGameOverview }) {
           </div>
           {rec.action === "update" && (
             <div className="mt-auto pt-1">
-              <ButtonLink href={de ? "/de/dashboard/idea" : "/en/dashboard/idea"}>
+              <ButtonLink href={`/${locale}/dashboard/idea${live ? `?update=${item.game.id}` : ""}`}>
                 <IconRefresh className="size-4" />
                 {de ? "Update bauen" : "Build update"}
               </ButtonLink>

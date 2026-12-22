@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { PlanId } from "@/lib/types";
 
-const api = process.env.STRIPE_API ?? "https://api.stripe.com";
+const api = "https://api.stripe.com";
 export const paymentsOpen = Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET);
 
 /** Prices are found by name, so no id has to be copied from Stripe into the code. */

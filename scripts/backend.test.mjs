@@ -2,41 +2,36 @@
 // `node --test scripts/backend.test.mjs`. Needs a local Postgres and Playwright.
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { after, before } from "node:test";
+import { startServices } from "./fake-services.mjs";
 import { startSupabase } from "./fake-supabase.mjs";
 import { remote } from "../engine/src/remote.ts";
 
 const root = new URL("..", import.meta.url).pathname;
 const { chromium } = createRequire(import.meta.url)("playwright");
-const token = "worker-token-for-tests-".padEnd(48, "x"), whsec = "whsec_test";
+const token = "worker-token-for-tests-".padEnd(48, "x"), whsec = "whsec_test", cron = "cron-token-for-tests-".padEnd(48, "x");
 const work = mkdtempSync(join(tmpdir(), "risebrick-site-"));
 const port = 4300 + (process.pid % 500), site = `http://localhost:${port}`;
-let sb, stripe, app, browser, page, orders = [];
+let sb, web, app, browser, page;
 
 before(async () => {
   sb = await startSupabase();
   sb.db.sql("update plan_limits set monthly_builds = 5 where plan = 'solo';");
-  stripe = createServer(async (req, res) => {
-    let raw = "";
-    for await (const c of req) raw += c;
-    orders.push({ path: req.url, auth: req.headers.authorization, form: Object.fromEntries(new URLSearchParams(raw)) });
-    const body = req.url.startsWith("/v1/prices") ? { data: [{ id: "price_1" }] } : { url: `${site}/en/dashboard/billing?paid=1` };
-    res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(body));
-  });
-  await new Promise((r) => stripe.listen(0, "127.0.0.1", r));
+  web = await startServices();
+  web.state.stripeReturn = `${site}/en/dashboard/billing?paid=1`;
   // The connected site is a different build than the demo, so it gets its own folder.
   const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "app", "components", "lib", "public", "proxy.ts", "package.json", "tsconfig.json", "next.config.ts"], { cwd: root, encoding: "utf8" }).trim().split("\n");
   for (const f of files) if (existsSync(join(root, f))) cpSync(join(root, f), join(work, f));
   execFileSync("cp", ["-al", join(root, "node_modules"), join(work, "node_modules")]);
   const env = {
     ...process.env, ...sb.env, NODE_ENV: "production", SITE_URL: site, WORKER_TOKEN: token,
-    STRIPE_API: `http://127.0.0.1:${stripe.address().port}`, STRIPE_SECRET_KEY: "sk_test", STRIPE_WEBHOOK_SECRET: whsec,
+    STRIPE_SECRET_KEY: "sk_test", STRIPE_WEBHOOK_SECRET: whsec, CRON_TOKEN: cron, RESEND_API_KEY: "re_test",
+    ROBLOX_CLIENT_ID: "client", ROBLOX_CLIENT_SECRET: "client-secret", ROBLOX_TOKEN_KEY: randomBytes(32).toString("base64"),
   };
   execFileSync("node_modules/.bin/next", ["build"], { cwd: work, env, stdio: ["ignore", "ignore", "inherit"] });
   start(env);
@@ -45,7 +40,10 @@ before(async () => {
   page = await browser.newPage();
 }, { timeout: 300000 });
 function start(env) {
-  app = spawn("node_modules/.bin/next", ["start", "-p", String(port)], { cwd: work, env, stdio: ["ignore", "ignore", "inherit"] });
+  app = spawn("node_modules/.bin/next", ["start", "-p", String(port)], {
+    cwd: work, stdio: ["ignore", "ignore", "inherit"],
+    env: { ...env, STANDIN: web.url, NODE_OPTIONS: `--import ${join(root, "scripts/standin-fetch.mjs")}` },
+  });
   app.env = env;
 }
 async function up() {
@@ -58,7 +56,7 @@ async function up() {
 after(async () => {
   await browser?.close();
   app?.kill();
-  stripe?.close();
+  web?.stop();
   sb?.stop();
   rmSync(work, { recursive: true, force: true });
 });
@@ -138,10 +136,10 @@ test("checkout starts once, the webhook opens the plan, forged and old messages 
   await dialog.getByRole("button").last().click();
   await page.waitForURL("**paid=1");
   await page.getByText("Stripe is confirming your payment").waitFor();
-  const order = orders.find((o) => o.path === "/v1/checkout/sessions");
+  const order = web.to("api.stripe.com", "/v1/checkout/sessions")[0];
   assert.equal(order.form["subscription_data[metadata][user_id]"], anna);
   assert.equal(order.form.customer_email, "anna@example.com");
-  assert.match(decodeURIComponent(orders[0].path), /lookup_keys\[0\]=risebrick_solo_/);
+  assert.match(decodeURIComponent(web.to("api.stripe.com", "/v1/prices")[0].query), /lookup_keys\[0\]=risebrick_solo_/);
   assert.equal((await signed(event("evt_1", anna, "active"), Date.now(), "wrong")).status, 400);
   assert.equal((await signed(event("evt_1", anna, "active"), Date.now() - 6e5)).status, 400);
   assert.equal(sb.db.sql("select count(*) from subscriptions;"), "0");
@@ -243,6 +241,139 @@ test("a trend build carries the mechanic, not the name of the original", async (
   await api("finish", { id: job.id, ok: false });
 });
 
+test("Roblox is connected with a proof key and stored encrypted", async () => {
+  const link = await page.request.get(`${site}/api/roblox/connect?next=/en/dashboard/games`, { maxRedirects: 0 });
+  const go = web.consent(link.headers().location);
+  assert.equal(go.redirect, `${site}/api/roblox/callback`);
+  const back = (state) => page.request.get(`${site}/api/roblox/callback?code=${go.code}&state=${state}`, { maxRedirects: 0 });
+  // Somebody else's answer is refused and uses up the attempt.
+  assert.match((await back("stolen")).headers().location, /roblox=failed$/);
+  assert.match((await back(go.state)).headers().location, /roblox=failed$/);
+  assert.equal(sb.db.sql("select count(*) from roblox_connections;"), "0");
+  const again = web.consent((await page.request.get(`${site}/api/roblox/connect?next=/en/dashboard/games`, { maxRedirects: 0 })).headers().location);
+  web.games.set(501, { name: "Pie Bay", visits: 1200 });
+  await page.goto(`${site}/api/roblox/callback?code=${again.code}&state=${again.state}`);
+  await page.waitForURL("**/games?roblox=connected");
+  await page.getByText("AnnaBuilds").waitFor();
+  assert.doesNotMatch(sb.db.sql("select access_token_enc || refresh_token_enc from roblox_connections;"), /[ar]t-/);
+});
+
+const publish = async () => {
+  await page.goto(`${site}/en/dashboard/games`);
+  await page.getByRole("link", { name: "Publish", exact: true }).last().click();
+  await page.getByText("Into which game?").waitFor();
+  await page.locator("form input[type=checkbox]").check();
+  await page.getByRole("button", { name: "Publish now" }).click();
+};
+test("a game is published after a look at its name, and a refused file changes nothing", async () => {
+  web.games.set(501, { name: "Throw an Egg 2" });
+  sb.db.sql("insert into trend_games (universe_id, name) values (9001, '[UPD] Throw an Egg');");
+  await publish();
+  await page.getByText("is too close to").waitFor();
+  assert.equal(web.to("apis.roblox.com", "/assets").length, 0);
+  web.games.set(501, { name: "Pie Bay", visits: 1200 });
+  web.state.refuseUpload = true;
+  await publish();
+  await page.getByText("Roblox refused the file").waitFor();
+  assert.equal(sb.db.sql("select count(*) from user_games;"), "0");
+  web.state.refuseUpload = false;
+  // The access token has run out in the meantime. The refresh token works once.
+  sb.db.sql("update roblox_connections set expires_at = now() - interval '1 minute';");
+  await publish();
+  await page.getByText("Your game is on Roblox").waitFor();
+  await shot("published");
+  const sent = web.places.get("5010");
+  assert.match(sent, /"assetType":"Place","published":true/);
+  assert.match(sent, /<roblox/);
+  assert.equal(sb.db.sql("select name || ' ' || version || ' ' || status from user_games;"), "Pie Bay 4 live");
+  assert.equal(web.to("apis.roblox.com", "/oauth/v1/token").filter((c) => c.form.grant_type === "refresh_token").length, 1);
+});
+
+test("an upload is closed by the clock when the customer has left the page", async () => {
+  await publish();
+  await page.getByText("Roblox is checking the file").waitFor();
+  await page.goto("about:blank");
+  const pending = () => sb.db.sql("select count(*) from publications where status = 'pending';");
+  for (let i = 0; i < 5 && pending() !== "0"; i++) await clock("uploads");
+  assert.equal(pending(), "0");
+  assert.equal(sb.db.sql("select count(*) from publications where status = 'done';"), "2");
+  assert.equal(sb.db.sql("select count(*) from generations where published;"), "2");
+  // Connecting again from the publish page leads back to the same build.
+  const id = sb.db.sql("select generation_id from user_games;");
+  const link = await page.request.get(`${site}/api/roblox/connect?next=/en/dashboard/publish&build=${id}`, { maxRedirects: 0 });
+  const go = web.consent(link.headers().location);
+  const back = await page.request.get(`${site}/api/roblox/callback?code=${go.code}&state=${go.state}`, { maxRedirects: 0 });
+  assert.equal(back.headers().location, `${site}/en/dashboard/publish?build=${id}&roblox=connected`);
+});
+
+const clock = (job, auth = cron) => fetch(`${site}/api/cron/${job}`, { method: "POST", headers: { Authorization: `Bearer ${auth}` } });
+test("the scanner fills the trends, a changed charts page leaves them alone", async () => {
+  assert.equal((await clock("scan", token)).status, 401);
+  web.games.set(601, { name: "Lava Bakery", playing: 900, visits: 5000 });
+  web.games.set(602, { name: "Moon Ferry", playing: 300, visits: 800 });
+  web.state.charts = { "up-and-coming": [601, 602], "top-trending": [602] };
+  assert.deepEqual(await (await clock("scan")).json(), { games: 2, rows: 3 });
+  sb.db.sql("insert into trend_snapshots (universe_id, taken_at, sort_name, rank, playing, visits) values (601, now() - interval '24 hours', 'up-and-coming', 8, 300, 1000);");
+  web.state.charts = null;
+  const failed = await clock("scan");
+  assert.equal(failed.status, 500);
+  const list = JSON.parse(sb.db.as(anna, "select trend_list('up-and-coming');"));
+  assert.deepEqual(list.map((r) => [r.game.name, r.growth_24h]), [["Lava Bakery", 2], ["Moon Ferry", null]]);
+  await page.goto(`${site}/en/dashboard/trends`);
+  await page.getByText("Buildable trends only").click();
+  await page.getByText("Lava Bakery").first().waitFor();
+  await shot("trends-live");
+});
+
+test("players are counted, Monday judges once and mails once", async () => {
+  web.games.set(501, { name: "Pie Bay", playing: 40, visits: 9000 });
+  assert.deepEqual(await (await clock("track")).json(), { universes: 1, rows: 1 });
+  assert.equal(sb.db.sql("select playing || ' ' || visits from game_snapshots;"), "40 9000");
+  // Two measured weeks before the 21st: 20 players, then 40.
+  sb.db.sql(`insert into game_snapshots select g.id, d, case when d < '2026-12-14' then 20 else 40 end, 1000 * extract(day from d)::int
+    from user_games g, generate_series('2026-12-07 12:00+00'::timestamptz, '2026-12-20 12:00+00', '1 day') d on conflict do nothing;`);
+  sb.db.sql("update user_games set published_at = '2026-11-20';");
+  // Today is a Tuesday, so nothing happens. Then the clock of the site moves to Monday, 9 AM in Berlin.
+  const run = async () => (await clock("monday")).json();
+  if (new Date().getUTCDay() !== 1) assert.equal((await run()).due, false);
+  app.kill("SIGUSR2");
+  try {
+    assert.deepEqual(await run(), { week: "2026-12-21", due: true, judged: 1, mailed: 1, failed: 0 });
+    assert.deepEqual(await run(), { week: "2026-12-21", due: true, judged: 0, mailed: 0, failed: 0 });
+  } finally {
+    app.kill("SIGUSR2");
+  }
+  const mails = web.to("api.resend.com", "/emails").map((c) => JSON.parse(c.raw));
+  assert.equal(mails.length, 1);
+  assert.deepEqual([mails[0].to, mails[0].subject].flat(), ["anna@example.com", "Pie Bay: Update"]);
+  assert.match(mails[0].text, /up 100%, from 20 to 40 players/);
+  if (process.env.SHOTS) writeFileSync(join(process.env.SHOTS, "monday.html"), mails[0].html);
+  // The link of the mail works without signing in, but only its button changes something.
+  const stop = mails[0].headers["List-Unsubscribe"].slice(1, -1);
+  assert.match(await (await fetch(stop)).text(), /<form method="post">/);
+  assert.equal(sb.db.sql(`select weekly_email from profiles where id = '${anna}';`), "t");
+  await fetch(stop, { method: "POST" });
+  assert.equal(sb.db.sql(`select weekly_email from profiles where id = '${anna}';`), "f");
+  await page.goto(`${site}/en/dashboard/games`);
+  await page.getByText("Players are up 100%").waitFor();
+  await shot("games-live");
+  await page.getByRole("link", { name: "Build update" }).click();
+  await page.waitForURL("**/idea?update=*");
+  assert.match(await page.locator("textarea").inputValue(), /^Throw a pie[\s\S]*\nAdd /);
+});
+
+test("pausing frees the slot, disconnecting forgets Roblox", async () => {
+  await page.goto(`${site}/en/dashboard/games`);
+  await page.getByRole("button", { name: "Pause and free the slot" }).click();
+  await page.getByRole("button", { name: "Resume" }).waitFor();
+  assert.deepEqual(await (await clock("track")).json(), { universes: 0, rows: 0 });
+  await page.getByRole("button", { name: "Disconnect" }).click();
+  await page.getByRole("link", { name: "Connect", exact: true }).waitFor();
+  assert.equal(web.to("apis.roblox.com", "/oauth/v1/token/revoke").length, 1);
+  assert.equal(sb.db.sql("select count(*) from roblox_connections;"), "0");
+  assert.match(await (await fetch(`${site}/api/email/stop?t=${anna}.wrong`, { method: "POST" })).text(), /not valid/);
+});
+
 test("the cost page is for admins, sessions renew and end", async () => {
   await page.goto(`${site}/en/dashboard/costs`);
   assert.doesNotMatch(await page.locator("body").innerText(), /Unconfirmed/);
@@ -265,7 +396,7 @@ test("the cost page is for admins, sessions renew and end", async () => {
   assert.equal((await fetch(`${site}/en/dashboard/games`, { headers: { Cookie: jar } })).status, 200);
   assert.equal(sb.renewed - before, 1, "renewed once per page, the page reuses it");
   await page.goto(`${site}/en/dashboard/games`);
-  await page.getByText("Checked automatically on").first().waitFor();
+  await page.getByText("Pie Bay").first().waitFor();
   await page.locator("header button[aria-haspopup]").click();
   await page.getByRole("menuitem", { name: "Log out" }).click();
   await page.waitForURL(`${site}/en`);

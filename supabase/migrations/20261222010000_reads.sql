@@ -25,29 +25,12 @@ language sql stable set search_path = '' as $$
   where r.sort_name = p_sort
 $$;
 
-create function my_games(p_lang text default 'en') returns jsonb
-language sql stable set search_path = '' as $$
-  select coalesce(jsonb_agg(jsonb_build_object(
-    'game', jsonb_build_object('id', g.id, 'user_id', g.user_id, 'universe_id', g.universe_id, 'place_id', g.place_id,
-      'generation_id', g.generation_id, 'published_at', g.published_at),
-    'generation', jsonb_build_object('id', b.id, 'theme', coalesce(g.name, b.theme, 'Roblox'),
-      'status', coalesce(b.status, 'done'), 'created_at', coalesce(b.created_at, g.published_at)),
-    'mechanic_tag', coalesce((select public.mechanic_text(m, p_lang) ->> 'mechanic_tag' from public.mechanics m where m.id = b.mechanic_id), ''),
-    'status', g.status,
-    'snapshots', coalesce((select jsonb_agg(to_jsonb(s) order by s.taken_at) from public.game_snapshots s
-      where s.user_game_id = g.id and s.taken_at >= now() - interval '14 days'), '[]'),
-    'recommendation', (select to_jsonb(r) - 'emailed_at' from public.recommendations r
-      where r.user_game_id = g.id order by r.week_start desc limit 1)
-  ) order by g.published_at desc), '[]')
-  from public.user_games g left join public.generations b on b.id = g.generation_id
-$$;
-
 create function my_builds(p_id uuid default null) returns jsonb
 language sql stable set search_path = '' as $$
   select coalesce(jsonb_agg(to_jsonb(b) order by b.created_at desc), '[]') from (
     select g.id, g.theme, g.prompt, g.status, g.stage, g.progress, g.error, g.report, g.created_at, g.finished_at,
       g.rbxlx_path is not null as has_file,
-      exists (select 1 from public.user_games u where u.generation_id = g.id) as published
+      g.published
     from public.generations g where p_id is null or g.id = p_id
     order by g.created_at desc limit 30) b
 $$;
@@ -76,8 +59,6 @@ language sql stable security definer set search_path = '' as $$
       order by g.created_at desc limit 50) x))
 $$;
 
-revoke all on function mechanic_text(public.mechanics, text), trend_list(text, text), my_games(text),
-  my_builds(uuid), build_path(uuid, text), admin_costs() from public, anon, authenticated;
-grant execute on function mechanic_text(public.mechanics, text), trend_list(text, text), my_games(text),
-  my_builds(uuid) to authenticated;
+revoke all on function mechanic_text(public.mechanics, text), trend_list(text, text), my_builds(uuid), build_path(uuid, text), admin_costs() from public, anon, authenticated;
+grant execute on function mechanic_text(public.mechanics, text), trend_list(text, text), my_builds(uuid) to authenticated;
 grant execute on all functions in schema public to service_role;

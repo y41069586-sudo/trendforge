@@ -33,13 +33,13 @@ const GENRESByLanguage = localized((de): Array<{ name: string; color: string; cu
   { name: "Simulator", color: "#3df2c9", cubes: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1]] },
 ]));
 
-export function IdeaBuilder({ live = false }: { live?: boolean }) {
+export function IdeaBuilder({ live = false, initial = "" }: { live?: boolean; initial?: string }) {
   const locale = useLanguage();
   const de = locale === "de";
   const STEPS = STEPSByLanguage[locale];
   const EXAMPLES = EXAMPLESByLanguage[locale];
   const GENRES = GENRESByLanguage[locale];
-  const [idea, setIdea] = useState("");
+  const [idea, setIdea] = useState(initial);
   const [genre, setGenre] = useState((de ? "Automatisch" : "Automatic"));
   const { run, start: begin, reset, busy, error: refused } = useBuildRun(live);
   const panel = useRef<HTMLDivElement>(null);
@@ -73,6 +73,7 @@ export function IdeaBuilder({ live = false }: { live?: boolean }) {
           </label>
           <p className="mt-1.5 mb-3.5 text-[14.5px] leading-relaxed text-muted">{de ? "Was macht man, wo spielt es, was ist besonders. Je genauer, desto näher kommt das Spiel an deine Idee." : "Describe what players do, the setting and what makes it special. The more detail you give, the closer the game will be to your idea."}</p>
           <TypingField
+              maxLength={live ? 2000 : undefined}
             paused={run !== null}
             id="idea"
             value={idea}

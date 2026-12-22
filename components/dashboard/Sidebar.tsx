@@ -2,6 +2,7 @@
 
 import { localized } from "@/lib/language";
 import { useLanguage } from "@/lib/use-language";
+import { disconnectRoblox } from "@/app/[lang]/dashboard/actions";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconCard, IconFlame, IconGamepad, IconHome, IconPencil, IconPlug } from "@/components/ui/icons";
@@ -45,11 +46,14 @@ function NavLink({ item, active }: { item: Item; active: boolean }) {
 
 export function Sidebar({
   planName,
+  roblox = null,
   activeGames,
   gameLimit,
   mobileActions,
 }: {
   planName: string;
+  /** Null while publishing is not open. */
+  roblox?: { name: string | null } | "none" | null;
   activeGames: number;
   gameLimit: number | null;
   /** Rendered on the right of the mobile top bar (user menu etc.). */
@@ -107,8 +111,21 @@ export function Sidebar({
               <IconPlug />
             </span>
             <span className="min-w-0">
-              <span className="block text-[13.5px] font-medium text-fg">{de ? "Roblox nicht verbunden" : "Roblox disconnected"}</span>
-              <span className="block text-[12.5px] text-subtle">{de ? "Kommt mit dem Start" : "Available at launch"}</span>
+              <span className="block truncate text-[13.5px] font-medium text-fg">{roblox && roblox !== "none" ? (roblox.name ?? "Roblox") : de ? "Roblox nicht verbunden" : "Roblox disconnected"}</span>
+              {roblox === null ? (
+                <span className="block text-[12.5px] text-subtle">{de ? "Kommt mit dem Start" : "Available at launch"}</span>
+              ) : roblox === "none" ? (
+                <a href={`/api/roblox/connect?next=${de ? "/de" : "/en"}/dashboard`} className="block text-[12.5px] font-semibold text-accent hover:underline">
+                  {de ? "Verbinden" : "Connect"}
+                </a>
+              ) : (
+                <form action={disconnectRoblox}>
+                  <input type="hidden" name="locale" value={locale} />
+                  <button type="submit" className="text-[12.5px] text-muted hover:text-fg">
+                    {de ? "Verbindung trennen" : "Disconnect"}
+                  </button>
+                </form>
+              )}
             </span>
           </div>
         </div>

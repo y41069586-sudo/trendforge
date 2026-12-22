@@ -1,7 +1,9 @@
 import { getLanguage } from "@/lib/server-language";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { BuildSteps } from "@/components/dashboard/BuildSteps";
 import { IdeaBuilder } from "@/components/dashboard/IdeaBuilder";
+import { getBuilds, getGames } from "@/lib/backend/account";
 import { connected } from "@/lib/backend/server";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 
@@ -11,7 +13,19 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (de ? "Eigene Idee" : "Your own idea") };
 }
 
-export default async function IdeaPage() {
+/** "Build update" brings the old idea and Monday's suggestions along, ready to be changed. */
+async function Builder({ search }: { search: PageProps<"/[lang]/dashboard/idea">["searchParams"] }) {
+  const { update } = await search;
+  if (!connected || typeof update !== "string") return <IdeaBuilder live={connected} />;
+  const locale = await getLanguage();
+  const [games, builds] = await Promise.all([getGames(locale), getBuilds(locale)]);
+  const item = games.find((g) => g.game.id === update);
+  const old = builds.find((b) => b.id === item?.game.generation_id)?.prompt;
+  const wishes = item?.recommendation?.suggested_changes ?? [];
+  return <IdeaBuilder live initial={[old, ...wishes.map((w) => `${w}.`)].filter(Boolean).join("\n").slice(0, 2000)} />;
+}
+
+export default async function IdeaPage({ searchParams }: PageProps<"/[lang]/dashboard/idea">) {
   const locale = await getLanguage();
   const de = locale === "de";
   return (
@@ -25,7 +39,9 @@ export default async function IdeaPage() {
         }
         sub={de ? "Horror mit Story, Tycoon, Obby, Flugzeuge oder etwas ganz Neues. Risebrick baut es, testet es und zeigt es dir, bevor es live geht." : "Story-driven horror, a tycoon, an obby, planes or something entirely new. Risebrick builds it, tests it and shows it to you before it goes live."}
       />
-      <IdeaBuilder live={connected} />
+      <Suspense fallback={<div className="card-game h-[560px] rounded-[20px]" />}>
+        <Builder search={searchParams} />
+      </Suspense>
     </>
   );
 }

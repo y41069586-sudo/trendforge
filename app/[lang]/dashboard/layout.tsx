@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AccountNotice } from "@/components/dashboard/AccountNotice";
 import { getAccount } from "@/lib/backend/account";
+import { robloxOpen } from "@/lib/roblox/cloud";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { UserMenu } from "@/components/dashboard/UserMenu";
 import type { Language } from "@/lib/language";
@@ -49,6 +50,7 @@ async function AccountSidebar({ locale }: { locale: Language }) {
     <Sidebar
       planName={plan?.name ?? "–"}
       activeGames={a.games_live}
+      roblox={a.demo || !robloxOpen ? null : (a.roblox ?? "none")}
       gameLimit={a.demo ? a.games_limit : (a.games_limit ?? 0)}
       mobileActions={<UserMenu name={a.display_name ?? "Dev"} plan={plan?.name ?? "–"} />}
     />

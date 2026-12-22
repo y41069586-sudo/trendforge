@@ -93,10 +93,25 @@ export async function startSupabase() {
         const out = run(`select to_json(public.${path.slice(13).replace(/\W/g, "")}(${args.join(", ")}));`);
         return send(200, out ? JSON.parse(out) : null);
       }
+      if (path.startsWith("/rest/v1/") && req.method !== "GET") {
+        // Only the server writes to tables directly, one row at a time.
+        if (!full) return send(403, { message: "permission denied" });
+        const table = "public." + path.slice(9).replace(/\W/g, "");
+        const where = [...url.searchParams].filter(([k, v]) => /^\w+$/.test(k) && v.startsWith("eq.")).map(([k, v]) => `${k} = ${quote(v.slice(3))}`).join(" and ");
+        if (req.method === "DELETE") run(`delete from ${table} where ${where};`);
+        else {
+          const row = body(), cols = Object.keys(row).map((k) => k.replace(/\W/g, "")), json = quote(row);
+          if (req.method === "PATCH") run(`update ${table} set (${cols}) = (select ${cols} from jsonb_populate_record(null::${table}, ${json})) where ${where};`.replace("set (" + cols + ") =", cols.length > 1 ? `set (${cols}) =` : `set ${cols} =`));
+          else run(`insert into ${table} (${cols}) select ${cols} from jsonb_populate_record(null::${table}, ${json}) on conflict (${cols[0]}) do update set ${cols.map((c) => `${c} = excluded.${c}`)};`);
+        }
+        return res.writeHead(204).end();
+      }
       if (path.startsWith("/rest/v1/") && req.method === "GET") {
         const where = [...url.searchParams].filter(([k, v]) => /^\w+$/.test(k) && v.startsWith("eq.")).map(([k, v]) => `${k} = ${quote(v.slice(3))}`);
         const out = run(`select coalesce(json_agg(t), '[]') from (select ${url.searchParams.get("select").replace(/[^\w, ]/g, "")} from public.${path.slice(9).replace(/\W/g, "")} ${where.length ? "where " + where.join(" and ") : ""}) t;`);
-        return send(200, JSON.parse(out));
+        const rows = JSON.parse(out);
+        if (!/pgrst\.object/.test(req.headers.accept ?? "")) return send(200, rows);
+        return rows.length === 1 ? send(200, rows[0]) : send(406, { code: "PGRST116", message: "not one row", details: `The result contains ${rows.length} rows` });
       }
       if (path.startsWith("/storage/v1/object/") && !full) return send(403, { message: "Forbidden" });
       if (path.startsWith("/storage/v1/object/upload/sign/")) {
@@ -105,6 +120,10 @@ export async function startSupabase() {
         return send(200, { url: `/object/upload/sign/${path.slice(31)}?token=${token}` });
       }
       if (path.startsWith("/storage/v1/object/sign/")) return send(200, { signedURL: `/object/sign/x?token=${encodeURIComponent(decodeURIComponent(path.slice(24)))}` });
+      if (path.startsWith("/storage/v1/object/builds/") && req.method === "GET") {
+        const file = files.get(decodeURIComponent(path.slice(19)));
+        return file ? res.writeHead(200).end(file) : send(404, { message: "Object not found" });
+      }
       if (path.startsWith("/storage/v1/object/info/")) return files.has(decodeURIComponent(path.slice(24).replace(/^authenticated\//, ""))) ? send(200, { id: "1", name: "x" }) : send(404, { statusCode: "404", error: "not_found", message: "Object not found" });
       send(404, { message: "Unknown " + path });
     } catch (e) {

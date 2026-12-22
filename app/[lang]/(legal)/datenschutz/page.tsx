@@ -1,5 +1,6 @@
 import { getLanguage } from "@/lib/server-language";
 import type { Metadata } from "next";
+import { connected } from "@/lib/backend/server";
 import { LegalPage, OwnerAddress, OwnerEmail, Section } from "@/components/legal/LegalText";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,7 +13,9 @@ export async function generateMetadata(): Promise<Metadata> {
  * Keep this in sync with what the site really does. Today: Netlify hosting,
  * direct waitlist signup via Resend, Roblox images loaded from the
  * Roblox CDN, one sessionStorage flag, no cookies, no analytics, fonts self-hosted.
- * Supabase, Stripe and Roblox OAuth need new sections when they go live.
+ * With a database connected (`connected`) the sections about accounts, Roblox,
+ * payments and session cookies replace the ones about the demo. Have them
+ * checked before the first real customer.
  */
 export default async function DatenschutzPage() {
   const locale = await getLanguage();
@@ -21,7 +24,7 @@ export default async function DatenschutzPage() {
     <LegalPage title={de ? "Datenschutz" : "Privacy policy"}>
       <Section title={de ? "Kurz gesagt" : "In brief"}>
         <p>
-          {de ? "Wir erheben so wenig Daten wie möglich. Es gibt keine Cookies, kein Tracking und keine Analyse-Tools. Daten von dir speichern wir nur, wenn du dich auf die Warteliste einträgst." : "We collect as little data as possible. We use no cookies, tracking or analytics tools. We only store your details when you join the waitlist."}
+          {connected ? (de ? "Wir erheben so wenig Daten wie möglich. Es gibt kein Tracking und keine Analyse-Tools. Cookies setzen wir nur, damit du angemeldet bleibst. Daten von dir speichern wir, wenn du dich auf die Warteliste einträgst oder ein Konto anlegst." : "We collect as little data as possible. We use no tracking or analytics tools. We only set cookies to keep you signed in. We store your details when you join the waitlist or create an account.") : de ? "Wir erheben so wenig Daten wie möglich. Es gibt keine Cookies, kein Tracking und keine Analyse-Tools. Daten von dir speichern wir nur, wenn du dich auf die Warteliste einträgst." : "We collect as little data as possible. We use no cookies, tracking or analytics tools. We only store your details when you join the waitlist."}
         </p>
       </Section>
 
@@ -73,25 +76,66 @@ export default async function DatenschutzPage() {
         </p>
       </Section>
 
+      {connected && (
+        <>
+          <Section title={de ? "Konto und Bau-Aufträge" : "Account and builds"}>
+            <p>
+              {de
+                ? "Für dein Konto speichern wir E-Mail-Adresse, Anzeigename, Sprache und den Zeitpunkt, an dem du bestätigt hast, mindestens 18 zu sein. Meldest du dich mit Google an, bekommen wir von Google deine E-Mail-Adresse und deinen Namen. Dein Passwort liegt nur als nicht umkehrbarer Prüfwert vor. Dazu kommen deine Ideen, die daraus gebauten Spiele, Prüfberichte und Bearbeitungszeiten. Das ist nötig, um den Vertrag mit dir zu erfüllen (Art. 6 Abs. 1 lit. b DSGVO)."
+                : "For your account we store your email address, display name, language and the time you confirmed that you are at least 18. If you sign in with Google, Google sends us your email address and name. Your password is only stored as an irreversible hash. We also store your ideas, the games built from them, test reports and processing times. We need this to perform our contract with you (Article 6(1)(b) GDPR)."}
+            </p>
+            <p>
+              {de
+                ? "Datenbank, Anmeldung und Dateien liegen bei Supabase als Auftragsverarbeiter. Schreib bitte keine persönlichen Daten in deine Ideen. Löschst du dein Konto, löschen wir diese Daten, soweit keine Aufbewahrungspflicht besteht. Eine kurze Mail an uns genügt."
+                : "Supabase runs the database, sign-in and file storage as our processor. Please keep personal data out of your ideas. When you delete your account, we delete this data unless we have to keep it by law. A short email to us is enough."}
+            </p>
+          </Section>
+          <Section title={de ? "Verbindung mit Roblox" : "Roblox connection"}>
+            <p>
+              {de
+                ? "Verbindest du Roblox, erhalten wir deine Roblox-Nutzer-ID, deinen Nutzernamen und Zugriff auf die Spiele, die du bei Roblox auswählst. Die Zugangsschlüssel speichern wir verschlüsselt und nutzen sie nur, wenn du ein Spiel veröffentlichst. Trennst du die Verbindung, löschen wir sie sofort. Für veröffentlichte Spiele rufen wir öffentliche Gesamtzahlen ab (Spieler online, Besuche). Daten über einzelne Spieler erheben wir nicht."
+                : "When you connect Roblox, we receive your Roblox user ID, your username and access to the games you choose at Roblox. We store the access keys encrypted and only use them when you publish a game. When you disconnect, we delete them immediately. For published games we read public totals (players online, visits). We collect no data about individual players."}
+            </p>
+            <p>
+              {de
+                ? "Jeden Montag schicken wir dir eine E-Mail mit der Empfehlung für deine Spiele. Du kannst sie über den Link in der Mail abbestellen."
+                : "Every Monday we email you the recommendation for your games. You can stop this with the link in the email."}
+            </p>
+          </Section>
+          <Section title={de ? "Bezahlung" : "Payments"}>
+            <p>
+              {de
+                ? "Zahlungen wickelt Stripe ab. Zahlungsdaten gibst du direkt bei Stripe ein, wir sehen sie nicht. Wir speichern Kundennummer, Plan, Status und Laufzeit (Art. 6 Abs. 1 lit. b DSGVO). Rechnungen bewahren wir so lange auf, wie das Gesetz es verlangt (Art. 6 Abs. 1 lit. c DSGVO)."
+                : "Stripe handles payments. You enter payment details directly with Stripe and we never see them. We store your customer number, plan, status and term (Article 6(1)(b) GDPR). We keep invoices as long as the law requires (Article 6(1)(c) GDPR)."}{" "}
+              <a href="https://stripe.com/privacy" target="_blank" rel="noreferrer">
+                {de ? "Datenschutzerklärung von Stripe" : "Stripe’s privacy policy"}
+              </a>
+              .
+            </p>
+          </Section>
+        </>
+      )}
+
       <Section title={de ? "Übermittlung in die USA" : "Transfers to the United States"}>
         <p>
-          {de ? "Netlify, Resend, Roblox und Google sitzen in den USA. Übermittlungen dorthin stützen sich auf das EU-US Data Privacy Framework, soweit der Anbieter dort zertifiziert ist, und sonst auf die Standardvertragsklauseln der EU-Kommission (Art. 45 und 46 DSGVO)." : "Netlify, Resend, Roblox and Google are based in the United States. Transfers rely on the EU–US Data Privacy Framework where the provider is certified, and otherwise on the European Commission’s Standard Contractual Clauses (Articles 45 and 46 GDPR)."}
+          {de ? (connected ? "Netlify, Resend, Roblox, Google, Supabase und Stripe" : "Netlify, Resend, Roblox und Google") + " sitzen in den USA. Übermittlungen dorthin stützen sich auf das EU-US Data Privacy Framework, soweit der Anbieter dort zertifiziert ist, und sonst auf die Standardvertragsklauseln der EU-Kommission (Art. 45 und 46 DSGVO)." : (connected ? "Netlify, Resend, Roblox, Google, Supabase and Stripe" : "Netlify, Resend, Roblox and Google") + " are based in the United States. Transfers rely on the EU–US Data Privacy Framework where the provider is certified, and otherwise on the European Commission’s Standard Contractual Clauses (Articles 45 and 46 GDPR)."}
         </p>
       </Section>
 
       <Section title={de ? "Cookies und lokaler Speicher" : "Cookies and local storage"}>
         <p>
-          {de ? "Wir setzen keine Cookies. Nach dem Eintragen merkt sich dein Browser im Sitzungsspeicher nur für diesen Tab, dass du schon eingetragen bist, damit das Formular nicht erneut erscheint. Der Eintrag verschwindet, wenn du den Tab schließt, und wird nicht an uns übertragen (§ 25 Abs. 2 Nr. 2 TDDDG)." : "We do not use cookies. After signup, your browser uses session storage in this tab to remember you have joined so the form stays hidden. This entry disappears when you close the tab and is never sent to us (Section 25(2) no. 2 TDDDG)."}
+          {connected && (de ? "Wenn du dich anmeldest, setzen wir Cookies, die deine Sitzung enthalten. Ohne sie funktioniert das Konto nicht (§ 25 Abs. 2 Nr. 2 TDDDG). Beim Abmelden werden sie gelöscht. Andere Cookies gibt es nicht. " : "When you sign in, we set cookies that hold your session. Your account does not work without them (Section 25(2) no. 2 TDDDG). They are deleted when you log out. There are no other cookies. ")}
+          {de ? (connected ? "" : "Wir setzen keine Cookies. ") + "Nach dem Eintragen merkt sich dein Browser im Sitzungsspeicher nur für diesen Tab, dass du schon eingetragen bist, damit das Formular nicht erneut erscheint. Der Eintrag verschwindet, wenn du den Tab schließt, und wird nicht an uns übertragen (§ 25 Abs. 2 Nr. 2 TDDDG)." : (connected ? "" : "We do not use cookies. ") + "After signup, your browser uses session storage in this tab to remember you have joined so the form stays hidden. This entry disappears when you close the tab and is never sent to us (Section 25(2) no. 2 TDDDG)."}
         </p>
       </Section>
 
-      <Section title={de ? "Schriften und Dashboard-Vorschau" : "Fonts and dashboard preview"}>
+      <Section title={connected ? (de ? "Schriften" : "Fonts") : de ? "Schriften und Dashboard-Vorschau" : "Fonts and dashboard preview"}>
         <p>
           {de ? "Alle Schriften liegen auf unserem eigenen Server. Es werden keine Daten an Google oder andere Font-Anbieter übertragen." : "We host all fonts ourselves. No data is sent to Google or other font providers."}
         </p>
-        <p>
+        {!connected && <p>
           {de ? "Das Dashboard ist im Moment eine Vorschau mit Beispieldaten. Was du dort eingibst, bleibt in deinem Browser und wird weder übertragen noch gespeichert. Ein echtes Konto gibt es noch nicht." : "The dashboard is currently a preview with sample data. Your input stays in your browser and is neither sent nor saved. There are no live accounts yet."}
-        </p>
+        </p>}
       </Section>
 
       <Section title={de ? "Deine Rechte" : "Your rights"}>
