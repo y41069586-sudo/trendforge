@@ -220,6 +220,29 @@ function music(seconds = 18.5) {
   return normalize(d, 0.8);
 }
 
+/** Camera shutter: two short filtered clicks */
+function shutter() {
+  const d = new Float32Array(Math.floor(0.28 * SR));
+  const f = svf();
+  for (let i = 0; i < d.length; i++) {
+    const t = i / SR;
+    const e = Math.exp(-t / 0.012) + (t > 0.09 ? 0.8 * Math.exp(-(t - 0.09) / 0.022) : 0);
+    d[i] = f(noise(), 2600, 1.4).bp * e;
+  }
+  return fadeEdges(normalize(d, 0.8));
+}
+
+/** Coin pickup: two quick bell notes */
+function coin() {
+  const d = new Float32Array(Math.floor(0.5 * SR));
+  for (let i = 0; i < d.length; i++) {
+    const t = i / SR;
+    const tone = (hz, a) => (t < a ? 0 : (Math.sin(2 * Math.PI * hz * t) + 0.25 * Math.sin(4 * Math.PI * hz * t)) * Math.exp(-(t - a) / 0.11));
+    d[i] = 0.7 * tone(1318.5, 0) * (t < 0.07 ? 1 : 0.25) + tone(1975.5, 0.07);
+  }
+  return fadeEdges(normalize(d, 0.6));
+}
+
 console.log(`Generating SFX into ${OUT}`);
 for (let v = 1; v <= 4; v++) writeWav(`key-${v}.wav`, key(v));
 writeWav("click.wav", mouseClick());
@@ -229,3 +252,5 @@ writeWav("riser.wav", riser());
 writeWav("impact.wav", impact());
 writeWav("tick.wav", tick());
 writeWav("music.wav", music());
+writeWav("shutter.wav", shutter());
+writeWav("coin.wav", coin());

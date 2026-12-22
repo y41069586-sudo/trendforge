@@ -4,6 +4,7 @@ import { GuideShort, SHORT_DURATION as GUIDE_SHORT_DURATION } from "./guide/Guid
 import { loadFonts } from "./fonts";
 import { TWO_DURATION, TwoThings } from "./two/TwoThings";
 import { ONE_DURATION, OneSentence } from "./one/OneSentence";
+import { UGLY_DURATION, UglyGame } from "./ugly/UglyGame";
 import { AD_DURATION, WaitlistAd } from "./ad/WaitlistAd";
 import { AD_FPS } from "./ad/kit";
 import { THREE_DURATION, THREE_FPS, ThreeThings } from "./three/ThreeThings";
@@ -102,6 +103,7 @@ export function RemotionRoot() {
       />
       <Composition id="TwoThings" component={TwoThings} durationInFrames={TWO_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="OneSentence" component={OneSentence} durationInFrames={ONE_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="UglyGame" component={UglyGame} durationInFrames={UGLY_DURATION} fps={60} width={1080} height={1920} />
     </>
   );
 }

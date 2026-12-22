@@ -49,10 +49,10 @@ cues = {
     "faces": [
         [0.0, "wow"], ["looks", "talk"], ["ugly", "oops"], ["AI", "wow"], ["Save", "happy"], ["Bro", "oops"], ["Its", "sly"], ["Step", "talk"], ["sunset", "wow"],
         [["Step", 2], "talk"], ["only", "sly"], [["Step", 3], "talk"], ["lamps", "wow"], [["Step", 4], "talk"], ["sound", "happy"],
-        [["Step", 5], "talk"], ["crazy", "wow"], ["Take", "talk"], ["Wait", "oops"], [["It", 2], "talk"], ["clouds", "wow"], ["By", "talk"], ["Risebrick", "wow"], ["not", "oops"],
+        [["Step", 5], "talk"], ["crazy", "wow"], ["Take", "talk"], ["Wait", "oops"], [["it", 6], "talk"], ["clouds", "wow"], ["By", "talk"], ["Risebrick", "wow"], ["not", "oops"],
         ["waitlist", "talk"], ["Now", "sly"], [["rate", 2], "talk"], ["Comment", "happy"], [50.2, "wow"],
     ],
     "hops": ["ugly", "sunset", "map", "move", "clouds", "Risebrick"],
-    "cam": [[0.0, 0, 0], ["Bro", -2, -3], ["Step", 9, 1], ["Wait", 0, -3], [["It", 2], 9, 1], ["Risebrick", -4, 2], ["waitlist", 9, 0], ["Now", 0, 0]],
+    "cam": [[0.0, 0, 0], ["Bro", -2, -3], ["Step", 9, 1], ["Wait", 0, -3], [["it", 6], 9, 1], ["Risebrick", -4, 2], ["waitlist", 9, 0], ["Now", 0, 0]],
 }
 json.dump(cues, open(H + "/cues.json", "w"), indent=1)

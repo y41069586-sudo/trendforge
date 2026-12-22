@@ -4,6 +4,7 @@ scenes
   logo    the Risebrick R: bricks fly in (frames 1-84), then a slow sway loop (85-324)
   claude  cream tile with a clay starburst, slow sway loop (1-240)
   hotel   haunted hotel that builds itself, frames 1-504 (see HOTEL_END, GHOST)
+  glow    a gray level that gets better step by step (1-406, 30 fps)
   plan    the same hotel as an open clay model: rooms, story, scares (1-246)
   moon    "pizza tycoon on the moon" diorama that builds itself (frames = video time, 60 fps)
 With <out dir> = --track the moon scene renders nothing and writes <start> as JSON:
@@ -665,6 +666,242 @@ def scene_hotel():
     return [], {"map": (-2.9, -2.6, 0.5), "scripts": (0.0, -0.9, 3.2), "shop": (0.0, -1.3, 1.1)}
 
 
+def scene_glow():
+    """one small game level that gets better step by step (30 fps, every frame shown twice):
+    1 ugly, -26 light, -62 three colours, -122 trees/rocks/lamps, -226 movement, -286 loop, -346 clouds, -406 loop"""
+    L0, C0, F0, M0, K0, S0, E1 = 1, 27, 63, 123, 227, 287, 406
+    rnd = random.Random(4)
+
+    def ease(u):
+        u = min(1, max(0, u))
+        return u * u * (3 - 2 * u)
+
+    def paint(m, keys, sock="Base Color"):
+        inp = m.node_tree.nodes["Principled BSDF"].inputs[sock]
+        for f, h in keys:
+            inp.default_value = (*srgb(h), 1)
+            inp.keyframe_insert("default_value", frame=f)
+
+    GREEN, CREAM, CORAL = "#55b45f", "#ffeccb", "#ff7358"
+    WAVE = {GREEN: C0, CREAM: C0 + 12, CORAL: C0 + 24}
+
+    def two(ugly, nice, x=0.0, rough=0.6):
+        """own material: ugly colour until its wave comes past"""
+        m = bpy.data.materials.new("two")
+        m.use_nodes = True
+        m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = rough
+        a = WAVE.get(nice, C0) + (x + 10) * 0.35
+        paint(m, [(1, ugly), (a, ugly), (a + 5, nice)])
+        return m
+
+    # baseplate with studs' worth of grid, edge visible against the empty sky
+    base = two("#8d9096", GREEN)
+    nt = base.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    chk, mul, tc = nt.nodes.new("ShaderNodeTexChecker"), nt.nodes.new("ShaderNodeMixRGB"), nt.nodes.new("ShaderNodeTexCoord")
+    mul.blend_type, mul.inputs[0].default_value = "MULTIPLY", 1.0
+    chk.inputs["Scale"].default_value = 1.0
+    chk.inputs["Color1"].default_value, chk.inputs["Color2"].default_value = (1, 1, 1, 1), (0.86, 0.87, 0.88, 1)
+    nt.links.new(tc.outputs["Object"], chk.inputs["Vector"])
+    nt.links.new(chk.outputs["Color"], mul.inputs[2])
+    for f, h in [(1, "#8d9096"), (C0, "#8d9096"), (C0 + 9, GREEN)]:
+        mul.inputs[1].default_value = (*srgb(h), 1)
+        mul.inputs[1].keyframe_insert("default_value", frame=f)
+    nt.links.new(mul.outputs[0], bsdf.inputs["Base Color"])
+    box((30, 24, 1.0), (0, 2, -0.5), base, None, 0.12)
+
+    def pop(o, f0, n=11, h=0.0, turn=0.0):
+        s1, home, r0 = Vector(o.scale), o.location.copy(), Vector(o.rotation_euler)
+        key(o, f0 - 1, scale=(0, 0, 0))
+        for k in range(n + 1):
+            u = k / n
+            q = back(u, 2.2)
+            key(o, f0 + k, scale=s1 * max(0.001, q), location=home + Vector((0, 0, h * (1 - ease(u)))), rotation_euler=r0 + Vector((0, 0, turn * (1 - ease(u)))))
+
+    # house
+    hx, hy = -5.4, 4.2
+    WALL, ROOF, TRIM = two("#c91f1f", CREAM, hx), two("#f2d21b", CORAL, hx), two("#1c4fd8", GREEN, hx)
+    box((5.6, 4.4, 3.6), (hx, hy, 1.8), WALL, None, 0.08)
+    prism([(-3.3, 0), (3.3, 0), (0, 2.5)], 5.2, (hx, hy, 3.6), ROOF, None, 0.08)
+    fy = hy - 2.2
+    box((1.7, 0.2, 2.6), (hx + 0.9, fy, 1.3), mat("#2b1d24", 0.6), None, 0.04)
+    box((1.34, 0.12, 2.3), (hx + 0.9, fy - 0.06, 1.18), mat("#ffbe55", 0.5, 2.2), None, 0.02)
+    hinge = empty("hinge", (hx + 0.23, fy - 0.16, 0))
+    box((1.36, 0.14, 2.34), (0.68, 0, 1.2), TRIM, hinge, 0.04)
+    ball(0.1, (1.16, -0.12, 1.2), mat("#ffd45a", 0.3), hinge)
+    win = bpy.data.materials.new("win")
+    win.use_nodes = True
+    wp = win.node_tree.nodes["Principled BSDF"]
+    for f, h, e in [(1, "#9fb3c4", 0.0), (8, "#9fb3c4", 0.0), (22, "#ffc661", 2.4)]:
+        for k_ in ("Base Color", "Emission Color"):
+            wp.inputs[k_].default_value = (*srgb(h), 1)
+            wp.inputs[k_].keyframe_insert("default_value", frame=f)
+        wp.inputs["Emission Strength"].default_value = e
+        wp.inputs["Emission Strength"].keyframe_insert("default_value", frame=f)
+    box((1.4, 0.16, 1.2), (hx - 1.4, fy - 0.02, 2.0), win, None, 0.03)
+    for part in (box((1.7, 0.24, 0.16), (hx - 1.4, fy - 0.1, 1.32), CREAM and mat("#ffffff", 0.6), None, 0.04), box((0.1, 0.22, 1.2), (hx - 1.4, fy - 0.06, 2.0), mat("#ffffff", 0.6), None, 0.02),
+                 box((1.5, 0.5, 0.36), (hx - 1.4, fy - 0.32, 1.1), two("#8d9096", CORAL), None, 0.05), box((0.8, 0.8, 1.7), (hx - 1.6, hy + 0.6, 5.4), two("#8d9096", CREAM), None, 0.06)):
+        pop(part, F0 + 38 + rnd.randrange(8))
+
+    # obby steps
+    UG = ["#ff2fd0", "#19e3ff", "#f2d21b", "#29ff3a", "#ff7a00", "#8b2bff"]
+    steps = [(1.2, -1.2, 0.55), (3.6, -0.2, 1.15), (6.0, 1.0, 1.8), (7.9, 3.0, 2.5), (6.2, 5.2, 3.2), (3.6, 6.2, 3.9)]
+    for i, (x, y, z) in enumerate(steps):
+        box((2.0, 2.0, 0.45), (x, y, z - 0.22), two(UG[i], CORAL if i % 2 else CREAM, x), None, 0.08)
+        box((0.5, 0.5, z - 0.4), (x, y, (z - 0.4) / 2), two("#6f7278", CREAM, x), None, 0.05)
+    fx, fy2, fz = steps[-1]
+    cyl(0.07, 2.4, (fx + 0.5, fy2 + 0.4, fz + 1.2), mat("#ffffff", 0.4))
+    flag = box((1.1, 0.06, 0.7), (fx + 1.08, fy2 + 0.4, fz + 2.0), two("#1c4fd8", CORAL, fx), None, 0.02)
+    for f in range(1, E1 + 1):
+        key(flag, f, rotation_euler=(0, 0, 0.35 * math.sin((f - K0) * math.tau / 30) * ease((f - M0) / 10)))
+
+    # coins, still until step four
+    GOLD = mat("#ffc21f", 0.25, 0.25)
+    coins = []
+    for i, (x, y, z) in enumerate(steps[:5] + [(-1.2, -3.2, 0.1)]):
+        g = empty("coin", (x, y, z + 0.95))
+        cyl(0.42, 0.13, (0, 0, 0), GOLD, g, (math.pi / 2, 0, 0), bevel=0.04)
+        cyl(0.26, 0.17, (0, 0, 0), mat("#f09a00", 0.3), g, (math.pi / 2, 0, 0), bevel=0.02)
+        coins.append(g)
+    # character: own block figure in the mascot's colours
+    ch = empty("ch", (-3.0, -4.4, 0))
+    SK, HO, PA, HA = mat("#ffd9b0", 0.6), mat("#8fe03a", 0.6), mat("#2a3350", 0.6), mat("#8a3f22", 0.6)
+    legs, arms = [], []
+    for sx in (-1, 1):
+        l_ = empty("leg", (sx * 0.27, 0, 0.95), ch)
+        box((0.5, 0.52, 0.95), (0, 0, -0.475), PA, l_, 0.05)
+        legs.append(l_)
+        a_ = empty("arm", (sx * 0.8, 0, 1.9), ch)
+        box((0.46, 0.5, 1.0), (0, 0, -0.45), HO, a_, 0.05)
+        box((0.44, 0.48, 0.26), (0, 0, -0.95), SK, a_, 0.05)
+        arms.append(a_)
+    box((1.1, 0.56, 1.1), (0, 0, 1.5), HO, ch, 0.06)
+    box((0.82, 0.78, 0.8), (0, 0, 2.48), SK, ch, 0.14)
+    box((0.94, 0.9, 0.34), (0, 0.03, 2.84), HA, ch, 0.12)
+    box((0.94, 0.34, 0.62), (0, 0.3, 2.58), HA, ch, 0.1)
+    for sx in (-1, 1):
+        ball(0.075, (sx * 0.18, -0.4, 2.5), mat("#17131a", 0.3), ch, (1, 0.5, 1.5))
+    # he jumps from step to step and picks the coins up
+    P = [Vector((-3.0, -4.4, 0)), Vector((-1.2, -3.2, 0))] + [Vector(q) for q in steps[:5]]
+    hop = 15
+    t0s = [M0 + 6 + i * hop for i in range(len(P) - 1)]
+    for f in range(1, E1 + 1):
+        i = max(0, min(len(P) - 2, (f - M0 - 6) // hop))
+        u = min(1, max(0, (f - t0s[i]) / (hop - 3)))
+        a, b = P[i], P[i + 1]
+        loc = a.lerp(b, u) + Vector((0, 0, (0.9 if i == 0 else 1.7) * 4 * u * (1 - u)))
+        run = math.sin(f * 0.9) * 0.9 * (1 if 0 < u < 1 else 0)
+        d = b - a
+        yaw = math.atan2(d.x, -d.y) * (1 if f >= t0s[0] else 0.0)
+        if f > t0s[-1] + hop:
+            yaw = math.atan2(d.x, -d.y) * (1 - ease((f - t0s[-1] - hop) / 8)) + math.radians(-22) * ease((f - t0s[-1] - hop) / 8)
+        key(ch, f, location=loc, rotation_euler=(0, 0, yaw), scale=(1, 1, 1 + 0.05 * math.sin(max(0, f - K0) * math.tau / 30)))
+        for k_, sx in enumerate((-1, 1)):
+            key(legs[k_], f, rotation_euler=(run * sx, 0, 0))
+            up = ease((f - t0s[-1] - hop) / 8) * (2.6 + 0.25 * math.sin((f - K0) * math.tau / 20)) if k_ else 0
+            key(arms[k_], f, rotation_euler=(-run * sx, -up if k_ else 0, 0))
+    order = [coins[5]] + coins[:5]
+    for i, g in enumerate(order):
+        z0, hit = g.location.z, t0s[i] + hop - 5
+        for f in range(1, E1 + 1):
+            sp_ = ease((f - M0) / 8)
+            ang = sp_ * (f - K0) * math.pi / 30 * 1.0
+            v = f - hit
+            s_ = 1.0 if v < 0 else max(0.0, (1 + 0.6 * math.sin(min(1, v / 5) * math.pi)) * (1 - ease((v - 2) / 6)))
+            if v > 22:
+                s_ = back(min(1, (v - 22) / 9), 1.8)  # respawns
+                z0_ = z0 + (1.75 if i == len(order) - 1 else 0)
+            else:
+                z0_ = z0
+            key(g, f, rotation_euler=(0, 0, ang), scale=(max(0.001, s_),) * 3, location=(g.location.x, g.location.y, z0_ + sp_ * 0.12 * math.sin((f - K0) * math.tau / 30 + i) + max(0, min(8, v)) * 0.12 * (1 if 0 <= v <= 8 else 0)))
+    for f in range(M0, E1 + 1):  # the door swings open and stays a little loose
+        v = f - (M0 + 28)
+        key(hinge, f, rotation_euler=(0, 0, -(1.9 * back(min(1, max(0, v / 16)), 1.4) + (0.08 * math.sin((f - K0) * math.tau / 60)) * ease((v - 16) / 10))))
+    key(hinge, M0 - 1, rotation_euler=(0, 0, 0))
+
+    # step three: trees, rocks, lamps
+    LEAF = [mat(h, 0.75) for h in ("#3f9a4d", "#4fb05a", "#67c46b")]
+    TRUNK, ROCK = mat("#8a5a3a", 0.8), mat("#b9b2ae", 0.85)
+    for i, (x, y, k_) in enumerate([(-11.2, 7.5, 1.35), (-1.3, 8.6, 1.5), (10.6, 8.2, 1.4), (-10.8, 0.6, 1.0), (12.0, 2.0, 1.1), (0.9, 11.2, 1.2), (-6.5, 11.4, 1.5), (7.8, 11.6, 1.5), (-12.3, 3.9, 0.85)]):
+        g = empty("tree", (x, y, 0))
+        g.scale = (k_,) * 3
+        cyl(0.26, 1.5, (0, 0, 0.75), TRUNK, g, r2=0.2, bevel=0.03)
+        for j, (w, z) in enumerate(((2.3, 1.9), (1.8, 2.75), (1.15, 3.5))):
+            box((w, w, 1.0), (0, 0, z), LEAF[(i + j) % 3], g, 0.16).rotation_euler = (0, 0, 0.3 * j + i)
+        pop(g, F0 + i * 2, 12, 1.5, 1.2)
+    for i, (x, y, k_) in enumerate([(9.6, -3.4, 1.0), (10.8, -2.4, 0.65), (-10.2, -3.0, 0.9), (-9.2, -3.9, 0.55), (3.6, 2.9, 0.7), (-1.0, 1.6, 0.5), (11.6, 5.3, 0.9)]):
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.95 * k_)
+        for v in bm.verts:
+            v.co *= rnd.uniform(0.82, 1.15)
+            v.co.z *= 0.75
+        pop(obj("rock", bm, ROCK, (x, y, 0.35 * k_), None, False, 0.06 * k_), F0 + 18 + i * 2, 10, 2.5)
+    for i, (x, y) in enumerate([(-7.9, -1.7), (-2.0, -0.4), (8.9, -0.9), (10.0, 5.6)]):
+        g = empty("lamp", (x, y, 0))
+        cyl(0.1, 2.5, (0, 0, 1.25), PA, g, bevel=0.02)
+        cyl(0.26, 0.2, (0, 0, 0.1), PA, g, bevel=0.04)
+        box((0.52, 0.52, 0.62), (0, 0, 2.75), mat("#ffcf6b", 0.4, 5.0), g, 0.06)
+        box((0.72, 0.72, 0.14), (0, 0, 3.12), PA, g, 0.04)
+        pl = bpy.data.lights.new("pl", "POINT")
+        pl.color, pl.shadow_soft_size = (1.0, 0.66, 0.3), 0.3
+        po = bpy.data.objects.new("pl", pl)
+        sc.collection.objects.link(po)
+        po.location = (x, y - 0.5, 2.7)
+        on = F0 + 38 + i * 3
+        for f, e in ((1, 0), (on + 5, 0), (on + 7, 260), (on + 9, 60), (on + 12, 190)):
+            pl.energy = e
+            pl.keyframe_insert("energy", frame=f)
+        pop(g, on, 8)
+    for i in range(6):
+        o = box((1.1, 0.75, 0.12), (hx + 1.0 + 0.55 * i + rnd.uniform(-0.1, 0.1), 1.2 - i * 0.95, 0.05), mat("#efe4d2", 0.8), None, 0.05)
+        o.rotation_euler = (0, 0, rnd.uniform(-0.3, 0.3))
+        pop(o, F0 + 26 + i * 2, 8)
+    for i in range(16):
+        g = empty("fl", (rnd.uniform(-12, 11), rnd.uniform(-7, -4.6) if i % 2 else rnd.uniform(-2.5, 0.2), 0))
+        cyl(0.04, 0.4, (0, 0, 0.2), LEAF[0], g, bevel=0.0, seg=8)
+        ball(0.17, (0, 0, 0.45), mat([CORAL, CREAM][i % 2], 0.6), g, (1, 1, 0.7))
+        pop(g, F0 + 34 + i, 8)
+
+    # step five: clouds and floating islands for the empty sky
+    CL = mat("#fff4ea", 0.9, 0.25)
+    for i, (x, y, z, k_) in enumerate([(-13, 22, 9.2, 1.7), (3, 26, 11.6, 2.0), (15, 22, 8.4, 1.6), (-4, 30, 7.6, 1.5), (9.5, 30, 13.6, 1.3)]):
+        g = empty("cl", (x, y, z))
+        g.scale = (k_,) * 3
+        for dx, dz, w, h_ in ((0, 0, 3.6, 1.0), (-0.9, 0.65, 1.7, 1.0), (0.6, 0.8, 1.9, 1.3), (1.9, 0.1, 1.5, 0.8)):
+            box((w, 1.5, h_), (dx, 0, dz), CL, g, 0.3)
+        pop(g, S0 + 6 + i * 6, 14)
+        home = g.location.copy()
+        for f in range(S0 + 22 + i * 6, E1 + 1):
+            key(g, f, location=home + Vector((0, 0, 0.16 * math.sin((f - 347) * math.tau / 60 + i) - 0.16 * math.sin((S0 + 22 + i * 6 - 347) * math.tau / 60 + i) * (1 - ease((f - S0 - 22 - i * 6) / 20)))))
+
+    # light: flat noon -> low warm sun from the back left
+    sun = bpy.data.lights.new("sun", "SUN")
+    so = bpy.data.objects.new("sun", sun)
+    sc.collection.objects.link(so)
+    for f in range(1, C0 + 1):
+        u = ease((f - 3) / 20)
+        d = Vector((lerp_(-0.2, -1.0, u), lerp_(-0.3, -0.42, u), lerp_(1.0, 0.56, u)))
+        so.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+        so.keyframe_insert("rotation_euler", frame=f)
+        sun.energy, sun.angle = lerp_(0.6, 5.6, u), lerp_(1.2, 0.05, u)
+        sun.color = (1, lerp_(1, 0.78, u), lerp_(1, 0.52, u))
+        for a in ("energy", "angle", "color"):
+            sun.keyframe_insert(a, frame=f)
+    global WORLD_KEYS
+    WORLD_KEYS = [(1, (1, 1, 1, 1), 1.0), (3, (1, 1, 1, 1), 1.0), (23, (0.66, 0.62, 1.0, 1), 0.62)]
+    look((0.6, -17.6, 6.9), (0.1, 3.2, 3.25), 31)
+    cam_d.sensor_fit = "HORIZONTAL"
+    sc.render.resolution_x, sc.render.resolution_y = 1000, 820
+    return [], {}
+
+
+def lerp_(a, b, u):
+    return a + (b - a) * u
+
+
+WORLD_KEYS = None
+
+
 def scene_plan():
     """Claude's plan as an unpainted clay model: the hotel cut open. Local times: rooms 1.5, story 2.2, scares 3.0"""
     global T0
@@ -866,13 +1103,17 @@ def scene_plan():
     return [], {}
 
 
-res = {"logo": scene_logo, "claude": scene_claude, "moon": scene_moon, "hotel": scene_hotel, "plan": scene_plan}[SCENE]()
+res = {"logo": scene_logo, "claude": scene_claude, "moon": scene_moon, "hotel": scene_hotel, "plan": scene_plan, "glow": scene_glow}[SCENE]()
 
 world = bpy.data.worlds.new("w")
 sc.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (0.9, 0.93, 1, 1)
 world.node_tree.nodes["Background"].inputs[1].default_value = 0.45
+for f, col, e in WORLD_KEYS or []:
+    for i, v in ((0, col), (1, e)):
+        world.node_tree.nodes["Background"].inputs[i].default_value = v
+        world.node_tree.nodes["Background"].inputs[i].keyframe_insert("default_value", frame=f)
 
 if OUT == "--track":
     from bpy_extras.object_utils import world_to_camera_view as w2c
