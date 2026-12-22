@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { World } from "./world.ts";
 import { materials, pose, type Form } from "./shapes.ts";
 import { rgb } from "./places.ts";
+import { buildThing, buildWorkings, thingProblems } from "./things.ts";
 import { add, dot, unit, type Vec } from "./scene.ts";
 
 /**
@@ -127,9 +128,11 @@ export const headingOf = (turn: number) => outward[turn];
 
 /** The center line of a route as evenly spaced points, bends rounded off. */
 export function sample(site: Site, route: Route, every = 6): Vec[] {
-  const p = route.points.map(
-    ([x, z, y]): Vec => [x * site.step, y, z * site.step],
-  );
+  const p = route.points.map(([x, z, y]): Vec => [
+    x * site.step,
+    y,
+    z * site.step,
+  ]);
   const n = p.length;
   const dense: Vec[] = [];
   const straight = n === 2;
@@ -331,9 +334,11 @@ export function clearance(
 /** What makes a site unplayable. Each line names the entry and what to change. */
 export function siteProblems(w: World): string[] {
   const site = w.site;
+  const out = thingProblems(w);
   if (!site)
-    return w.rooms.some((r) => r.area) ? ["Areas require world.site"] : [];
-  const out: string[] = [];
+    return w.rooms.some((r) => r.area)
+      ? ["Areas require world.site", ...out]
+      : out;
   if (w.outdoor) out.push("Use either site or outdoor");
   if (w.links.length) out.push("A site connects areas with routes, not links");
   const areas = w.rooms.filter((r) => r.area);
@@ -467,7 +472,7 @@ export function siteProblems(w: World): string[] {
     });
   const ground = (r: Room) => r.area!.height <= 2 && site.surround !== "void";
   const seen = new Set([start.id, ...(ground(start) ? [""] : [])]);
-  for (let n = 0; n < seen.size; ) {
+  for (let n = 0; n < seen.size;) {
     n = seen.size;
     if (seen.has("")) for (const r of areas) if (ground(r)) seen.add(r.id);
     for (const r of areas) if (seen.has(r.id) && ground(r)) seen.add("");
@@ -1362,6 +1367,9 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     } else model(put, "Prop", parts, [0, top - low * k, 0], k);
   }
   structure(a, wide, deep, put, top);
+  for (const t of r.things ?? []) buildThing(t, put, top, tools.sign);
+  if (r.things?.some((t) => t.to?.length))
+    buildWorkings(r.things, put, top, wide, deep);
   if (!dressed || ["plot", "sell", "unlock", "collect"].includes(a.role))
     features[a.role]?.({
       put,

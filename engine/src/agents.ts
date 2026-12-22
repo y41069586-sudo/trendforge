@@ -15,7 +15,11 @@ export const roles = {
     tests: true,
   }).extend({ mechanics: Contracts }),
   "level-builder": GameSpec.pick({ world: true }),
-  programmer: GameSpec.pick({ custom: true, systems: true }),
+  programmer: GameSpec.pick({
+    custom: true,
+    systems: true,
+    scenarios: true,
+  }),
   "asset-curator": GameSpec.pick({ assets: true }),
 };
 export type Role = keyof typeof roles;
@@ -36,7 +40,10 @@ export function withoutPlaces(fields: unknown): unknown {
 }
 export function owner(issue: Finding): Role {
   const { rule, text } = issue;
-  if (/selene|luau|custom/.test(rule) || /Custom|\.luau/.test(text))
+  if (
+    /selene|luau|custom|scenario|boot|mechanics/.test(rule) ||
+    /Custom|\.luau|scenario|^Rule \w+/i.test(text)
+  )
     return "programmer";
   if (rule === "simulation" && /^simulatedAnimatedRooms\b/.test(text))
     return "programmer";

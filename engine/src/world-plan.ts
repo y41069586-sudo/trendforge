@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import { intent } from "./intent.ts";
+import { readRules, ruleProblems, type Mechanics } from "./rules.ts";
+import { reach, thingIds } from "./things.ts";
 import { dice, siteProblems, type Route, type Site } from "./site.ts";
 import { World } from "./world.ts";
 
@@ -14,6 +16,7 @@ export const activities = [
   "climb",
   "gather",
   "produce",
+  "react",
 ] as const;
 export type Activity = (typeof activities)[number];
 /** Planning hints each activity answers. Others are reported as open. */
@@ -23,6 +26,7 @@ const covers: Record<Activity, string[]> = {
   climb: ["climb"],
   gather: ["cultivate", "gate", "grow", "shop", "save"],
   produce: ["produce", "transport", "grow", "save"],
+  react: ["gate", "craft", "cooperate", "puzzle"],
 };
 const always = ["team", "navigate"];
 const signals: Record<Activity, { ids: string[]; words: RegExp }> = {
@@ -38,6 +42,8 @@ const signals: Record<Activity, { ids: string[]; words: RegExp }> = {
       /sammel|sammle|abbau|verkauf|collect|gather|mine\b|mining|sell\b|(?<!flug|flight |flight)simulator/,
   },
   produce: { ids: ["produce"], words: /tycoon|fabrik|factory/ },
+  // Decided by the rules found in the text, see readRules.
+  react: { ids: [], words: /(?!)/ },
 };
 
 type Theme = {
@@ -244,6 +250,7 @@ const endings: Record<Activity, string[]> = {
   climb: ["Climb", "Ascent", "Leap"],
   gather: ["Trails", "Collectors", "Fields"],
   produce: ["Works", "Builders", "Yards"],
+  react: ["Machine", "Works", "Riddle"],
 };
 
 type Room = World["rooms"][number];
@@ -256,6 +263,7 @@ type Tools = {
   look: Theme;
   level: number;
   plots: number;
+  things: Mechanics["things"];
 };
 const area = (
   id: string,
@@ -308,6 +316,66 @@ const route = (
  * towards negative z and is entered at the origin.
  */
 const layouts: Record<Activity, (t: Tools) => Plan> = {
+  react({ things, look }) {
+    // What players do stands in front, what happens is seen behind it.
+    const rows: Tools["things"][] = [];
+    for (const list of [
+      things.filter((t) => t.trigger),
+      things.filter((t) => !t.trigger),
+    ])
+      for (let i = 0; i < list.length; i += 5) rows.push(list.slice(i, i + 5));
+    const gap = 6;
+    const wideOf = (row: Tools["things"]) =>
+      row.reduce((n, t) => n + 2 * reach[t.shape][0] + gap, -gap);
+    const deepOf = (row: Tools["things"]) =>
+      Math.max(...row.map((t) => 2 * reach[t.shape][1]));
+    const width = Math.max(
+      56,
+      8 * Math.ceil((Math.max(...rows.map(wideOf)) + 12) / 8),
+    );
+    const depth =
+      16 * Math.ceil((rows.reduce((n, r) => n + deepOf(r) + gap, 0) + 26) / 16);
+    let z = -depth / 2 + 19;
+    const placed = rows.flatMap((row) => {
+      let x = -wideOf(row) / 2;
+      const deep = deepOf(row);
+      const line = row.map((t) => {
+        const half = reach[t.shape][0];
+        const item = {
+          id: t.id,
+          shape: t.shape,
+          ...(t.label ? { label: t.label } : {}),
+          ...(t.to?.length ? { to: t.to.slice(0, 6) } : {}),
+          x: x + half,
+          z: z + deep / 2,
+        };
+        x += 2 * half + gap;
+        return item;
+      });
+      z += deep + gap;
+      return line;
+    });
+    return {
+      rooms: [
+        area(
+          "Mechanism",
+          0,
+          -depth / 16 - 1,
+          "scenery",
+          width,
+          depth,
+          {
+            border: "curb",
+            color: look.hub[0],
+            material: look.hub[1],
+            accent: look.accents[0],
+          },
+          { sign: "The mechanism", things: placed },
+        ),
+      ],
+      routes: [],
+    };
+  },
   drive({ roll, pick, look }) {
     // A closed loop around a tilted oval with uneven radii and gentle hills.
     const start = -14;
@@ -599,9 +667,12 @@ const halfWidth = (p: Plan) =>
 
 /** What a brief asks players to do, and which of it a layout can answer. */
 export function readBrief(prompt: string) {
-  const plan = intent(prompt);
+  const mechanics = readRules(prompt);
+  // Words inside a rule describe the rule, not another activity.
+  const plan = intent(mechanics.rest.trim() || "game");
   const ids = new Set(plan.mechanics.map((m) => m.id));
   const text = prompt.normalize("NFKC").toLowerCase();
+  const asked = mechanics.rest.normalize("NFKC").toLowerCase();
   const denied = (a: Activity) =>
     signals[a].ids.some((id) => plan.excluded.includes(id)) ||
     new RegExp(
@@ -609,17 +680,23 @@ export function readBrief(prompt: string) {
         signals[a].words.source +
         ")",
       "u",
-    ).test(text);
-  const chosen = activities.filter(
-    (a) =>
-      !denied(a) &&
-      (signals[a].ids.some((id) => ids.has(id)) || signals[a].words.test(text)),
+    ).test(asked);
+  const chosen = activities.filter((a) =>
+    a === "react"
+      ? mechanics.rules.length > 0
+      : !denied(a) &&
+        (signals[a].ids.some((id) => ids.has(id)) ||
+          signals[a].words.test(asked)),
   );
   const covered = new Set([...always, ...chosen.flatMap((a) => covers[a])]);
   return {
     activities: chosen,
-    open: [...ids].filter((id) => !covered.has(id)),
-    look: themes.find((t) => t.words.test(text))!,
+    mechanics,
+    open: [
+      ...[...ids].filter((id) => !covered.has(id)),
+      ...mechanics.unread.map((s) => "rule: " + s),
+    ],
+    look: themes.find((t) => t.words.test(asked))!,
     goods: goodsWords.find(([w]) => w.test(text))?.[1],
     level: /schwer|hard|difficult|extrem/.test(text)
       ? 4
@@ -644,7 +721,10 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     look: { ...look, accents: [...look.accents].sort(() => roll() - 0.5) },
     level: brief.level,
     plots: Math.max(1, Math.min(8, brief.plots)),
+    things: brief.mechanics.things,
   };
+  if (brief.activities.length > 4)
+    throw Error("An open world holds at most four activities");
   const only = brief.activities.length === 1;
   const drifting = only && brief.activities[0] === "climb" && brief.floating;
   const plans = brief.activities
@@ -755,8 +835,19 @@ export function compileWorld(prompt: string, base?: number) {
     climb: "climb from checkpoint to checkpoint",
     gather: `gather ${brief.goods ?? brief.look.goods}, sell them and open the reserve`,
     produce: "claim a plot and grow its building",
+    react: "work the mechanism together",
   };
   const loop = brief.activities.map((a) => verbs[a]).join(", then ");
+  const coins = brief.mechanics.rules.some((r) =>
+    r.effects.some((e) => e.what === "Coins"),
+  );
+  if (has("react")) {
+    const wrong = ruleProblems({
+      rules: brief.mechanics.rules,
+      ids: new Set(thingIds(world)),
+    });
+    if (wrong.length) throw Error("Rules do not work: " + wrong.join("; "));
+  }
   const gated = world.site!.routes.filter((r) => r.gates > 1);
   return {
     version: 3,
@@ -772,6 +863,7 @@ export function compileWorld(prompt: string, base?: number) {
             climb: "obby",
             gather: "simulator",
             produce: "tycoon",
+            react: "adventure",
           })[a],
       ),
       pitch:
@@ -808,6 +900,15 @@ export function compileWorld(prompt: string, base?: number) {
       ...(has("produce")
         ? [{ metric: "plots", op: "eq", value: tools(brief) }]
         : []),
+      ...(has("react")
+        ? [
+            {
+              metric: "rulesFired",
+              op: "eq",
+              value: brief.mechanics.rules.length,
+            },
+          ]
+        : []),
       ...(has("drive") || has("fly")
         ? [{ metric: "vehicles", op: "gte", value: 1 }]
         : []),
@@ -832,6 +933,20 @@ export function compileWorld(prompt: string, base?: number) {
         : []),
       ...(has("drive") || has("fly")
         ? [{ id: "vehicle/garage", config: {} }]
+        : []),
+      ...(has("react")
+        ? [
+            ...(coins ? [{ id: "economy/currency", config: {} }] : []),
+            {
+              id: "core/rules",
+              config: {
+                rules: brief.mechanics.rules,
+                // Other activities guide each player on their own.
+                goal:
+                  has("gather") || has("produce") ? "" : brief.mechanics.goal,
+              },
+            },
+          ]
         : []),
       { id: "ui/hud", config: {} },
     ],

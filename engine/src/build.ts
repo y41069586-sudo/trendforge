@@ -46,6 +46,8 @@ export type BuildResult = {
   ready?: { minimum: number; capacity: number };
   /** An open world with areas and routes. */
   site?: boolean;
+  /** File with the scenarios to play. */
+  scenarios?: string;
 };
 
 export function slugify(title: string): string {
@@ -173,6 +175,8 @@ export function writeProject(
         name,
         side,
         checks: checks ?? [],
+        // Its scenario runs Start on the full emulated server instead of stubs.
+        played: !checks?.some((c) => c.kind === "count") && !!spec.scenarios?.some((s) => s.covers === name),
       })),
     ),
   );
@@ -247,7 +251,10 @@ export function writeProject(
     JSON.stringify(project, null, 2),
   );
 
+  const scenarios = spec.scenarios?.length ? join(projectDir, "scenarios.json") : undefined;
+  if (scenarios) writeFileSync(scenarios, JSON.stringify(spec.scenarios, null, 2));
   return {
+    scenarios,
     projectDir,
     placeFile: join(projectDir, "game.rbxlx"),
     order: fullOrder,

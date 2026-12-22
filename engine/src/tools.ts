@@ -140,6 +140,8 @@ export function workspace(dir: string, skills: string) {
             simulate(spec, {
               ...rules?.evidence,
               ...gates.find((g) => g.gate === "site")?.evidence,
+              ...gates.find((g) => g.gate === "mechanics")?.evidence,
+              ...gates.find((g) => g.gate === "scenario")?.evidence,
               ...gates.find((g) => g.gate === "custom")?.evidence,
             }).gate,
           );

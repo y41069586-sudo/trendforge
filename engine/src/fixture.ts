@@ -15,6 +15,7 @@ export function fixture(spec: GameSpec): Model {
     world,
     custom,
     assets,
+    scenarios,
   } = spec;
   const answers = {
     designer: { meta, design },
@@ -27,7 +28,7 @@ export function fixture(spec: GameSpec): Model {
       mechanics: [],
     },
     "level-builder": { world },
-    programmer: { systems, custom },
+    programmer: { systems, custom, ...(scenarios ? { scenarios } : {}) },
     "asset-curator": { assets },
   };
   const tasks: Record<Role, [string, unknown][]> = {

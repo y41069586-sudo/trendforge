@@ -218,6 +218,27 @@ export function siteGate(result: BuildResult): GateResult {
   );
 }
 
+/** Plays every rule of core/rules with simulated players. */
+export function mechanicsGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "mechanics",
+    "scripts/check-rules.luau",
+    result.placeFile,
+    "RISEBRICK_RULES ",
+  );
+}
+
+/** Plays authored scenarios and repeats them without the module they prove. */
+export function scenarioGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "scenario",
+    "scripts/check-scenarios.luau",
+    result.placeFile,
+    "RISEBRICK_SCENARIO ",
+    [result.scenarios!],
+  );
+}
+
 export function deliveryGate(result: BuildResult): GateResult {
   return runEvidenceGate(
     "delivery",
@@ -288,6 +309,10 @@ export function runGates(result: BuildResult): GateResult[] {
   if (results.every((g) => g.ok)) results.push(rulesGate(result));
   if (results.every((g) => g.ok)) results.push(bootGate(result));
   if (results.every((g) => g.ok) && result.site) results.push(siteGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("core/rules"))
+    results.push(mechanicsGate(result));
+  if (results.every((g) => g.ok) && result.scenarios)
+    results.push(scenarioGate(result));
   if (results.every((g) => g.ok) && result.order.includes("economy/logistics"))
     results.push(deliveryGate(result));
   return results;

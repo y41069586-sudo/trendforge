@@ -699,6 +699,15 @@ local function open(path: string)
 			beat.fire(seconds)
 		end
 	end
+	-- Replaces a server module with an empty one, to see what depends on it.
+	function world.disable(id: string)
+		local node = services.ServerScriptService:FindFirstChild("Trendforge"):FindFirstChild("Systems")
+		for part in id:gmatch("[^/]+") do
+			node = node and node:FindFirstChild(part)
+		end
+		assert(node, "There is no server module " .. id)
+		loaded[node] = {}
+	end
 	function world.boot()
 		for _, script in services.ServerScriptService:GetDescendants() do
 			if data[script].class == "Script" then

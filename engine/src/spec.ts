@@ -6,6 +6,8 @@
  * cutscenes and a tycoon differ only in which systems they use.
  */
 import { assetsFor, validateWorld, World } from "./world.ts";
+import { ruleProblems, type Rule } from "./rules.ts";
+import { thingIds } from "./things.ts";
 import { z } from "zod";
 
 /** Library systems are addressed as `<category>/<name>`, e.g. `horror/jumpscare`. */
@@ -82,6 +84,48 @@ export const CustomModule = z.object({
   checks: z.array(CustomCheck).max(32).optional(),
 });
 
+/** One action or expectation of a played scenario. */
+const Step = z.strictObject({
+  do: z.enum(["join", "leave", "go", "use", "touch", "hurt", "wait", "expect"]),
+  /** Player name. For expect without `at`: whose value. */
+  who: Identifier.max(20).optional(),
+  /** Room, or part as Room/Part. Parts made at runtime as Workspace/Name. */
+  at: z.string().min(1).max(120).optional(),
+  seconds: z.number().min(0).max(600).optional(),
+  /** Attribute of the player, part or server. Also Health, WalkSpeed, Transparency, CanCollide, Height. */
+  attribute: z.string().min(1).max(60).optional(),
+  op: z.enum(["is", "not", "min", "max", "remember", "changed"]).optional(),
+  value: scalar.optional(),
+});
+export const Scenario = z
+  .strictObject({
+    name: z.string().trim().min(1).max(80),
+    /** Server module this scenario proves. It must fail without that module. */
+    covers: Identifier.optional(),
+    steps: z.array(Step).min(2).max(40),
+  })
+  .superRefine(({ steps }, ctx) => {
+    const joined = new Set<string>();
+    steps.forEach((s, i) => {
+      const say = (message: string) =>
+        ctx.addIssue({ code: "custom", path: ["steps", i], message });
+      if (s.do !== "wait" && s.do !== "expect" && !s.who) say("needs who");
+      if (["go", "use", "touch"].includes(s.do) && !s.at) say("needs at");
+      if (s.do === "expect" && !s.attribute) say("needs attribute");
+      if (
+        s.do === "expect" &&
+        !["remember", "changed"].includes(s.op ?? "is") &&
+        s.value === undefined
+      )
+        say("needs value");
+      if (s.do === "join") joined.add(s.who!);
+      else if (s.who && !joined.has(s.who)) say(s.who + " has not joined");
+    });
+    if (!steps.some((s) => s.do === "expect" && s.op !== "remember"))
+      ctx.addIssue({ code: "custom", message: "A scenario needs an expect" });
+  });
+export type Scenario = z.infer<typeof Scenario>;
+
 export const GameSpec = z.object({
   entry: z.enum(["party", "lobby"]).optional(),
   version: z.literal(3),
@@ -147,6 +191,8 @@ export const GameSpec = z.object({
     })
     .default({ gamePasses: [], products: [] }),
   custom: z.array(CustomModule).default([]),
+  /** Played against the running server before a build passes. */
+  scenarios: z.array(Scenario).max(12).optional(),
 });
 
 export type GameSpec = z.infer<typeof GameSpec>;
@@ -213,6 +259,22 @@ export function parseSpec(input: unknown): GameSpec {
       throw new SpecError(
         "Custom code must use approved library systems and assets",
       );
+  }
+  for (const s of result.data.scenarios ?? [])
+    if (
+      s.covers &&
+      !custom.some((m) => m.name === s.covers && m.side === "server")
+    )
+      throw new SpecError(
+        `Scenario "${s.name}" covers unknown server module ${s.covers}`,
+      );
+  const declared = systems.find((s) => s.id === "core/rules");
+  if (declared) {
+    const wrong = ruleProblems({
+      rules: (declared.config.rules ?? []) as Rule[],
+      ids: new Set(world ? thingIds(world) : []),
+    });
+    if (wrong.length) throw new SpecError(wrong.slice(0, 6).join("\n"));
   }
   return result.data;
 }

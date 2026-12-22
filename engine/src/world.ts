@@ -23,6 +23,7 @@ import { composedModels, conceptOf } from "./interiors.ts";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 
+import { Thing } from "./things.ts";
 import { type Openings, arrange, dressing, yardMast } from "./layout.ts";
 const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
 const grid = z.int().min(-96).max(96);
@@ -130,6 +131,8 @@ export const World = z.object({
         z: grid,
         kind: z.enum(["room", "hall", "yard"]),
         area: Area.optional(),
+        /** Parts that rules and generated mechanics act on. */
+        things: z.array(Thing).max(24).optional(),
         light: z.number().min(0).max(10),
         ambience: key.optional(),
         finish: z.enum(["tile", "utility", "plain"]).optional(),

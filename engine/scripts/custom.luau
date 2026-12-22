@@ -184,7 +184,7 @@ for _, phase in { "Init", "Start" } do
 	for _, m in modules do
 		current = m.name
 		local module = loaded[current]
-		if m.side == "shared" or not module[phase] then
+		if m.side == "shared" or not module[phase] or phase == "Start" and m.played then
 			continue
 		end
 		if phase == "Init" then

@@ -61,7 +61,13 @@ import {
 import { workspace } from "./tools.ts";
 import { deadline as clock } from "./deadline.ts";
 import { Rejected, type Model } from "./llm.ts";
-import { Contracts, CustomModule, GameSpec, parseSpec } from "./spec.ts";
+import {
+  Contracts,
+  CustomModule,
+  GameSpec,
+  parseSpec,
+  type Scenario,
+} from "./spec.ts";
 import { writeProject, slugify } from "./build.ts";
 import {
   libraryTestGate,
@@ -131,6 +137,11 @@ function finding(rule: string, line: string): Finding {
           selene: "Correct the reported Luau diagnostic",
           "luau-lsp": "Check Roblox types and narrow optionals",
           custom: "Fix the failing module without modifying its checks",
+          scenario:
+            "Fix the module or correct the route of the players. Keep every expectation",
+          mechanics:
+            "Correct the rule, its conditions or the thing it names so it can fire",
+          boot: "Fix the server code named in the trace",
           simulation: line.startsWith("simulatedAnimatedRooms")
             ? "Check server cue triggers, cooldown, client animation and cleanup"
             : "Correct objective order or progression",
@@ -211,6 +222,21 @@ function classify(
       !options.replayOnly &&
       isDelivery(brief));
   return { brief, delivery };
+}
+/** Repairs may correct where players go, never what a scenario demands. */
+function keepsExpectations(
+  before: Scenario,
+  after: Scenario[] | undefined,
+): boolean {
+  const demands = (s: Scenario) =>
+    JSON.stringify([
+      s.covers,
+      s.steps
+        .filter((t) => t.do === "expect")
+        .map(({ attribute, op, value }) => [attribute, op, value]),
+    ]);
+  const match = after?.find((s) => s.name === before.name);
+  return !!match && demands(match) === demands(before);
 }
 /** A valid open layout for the actions of a brief, as a start for the model. */
 function outline(prompt: string) {
@@ -979,7 +1005,7 @@ export async function generate(
         implementationHints: plan.mechanics
           .filter((m) => m.custom)
           .map(({ id, custom, check }) => ({ id, custom, check })),
-        task: "Return custom modules and configured systems. Use ctx.systems and ctx.shared inside Init(self,cfg,ctx). Use search_library with each exact system id to check method signatures and signals on the correct side before calling them. Provide playable original glue. For ordered story goals, use story/objectives with world/triggers, Card pickup prompts, world/doors and room zones. Fire the named scenes for the declared audience. Include checks for every module. Use call for pure exported functions (dot notation), count for library method calls by Init or Start.",
+        task: "Return custom modules and configured systems. Use ctx.systems and ctx.shared inside Init(self,cfg,ctx). Use search_library with each exact system id to check method signatures and signals on the correct side before calling them. Provide playable original glue. For ordered story goals, use story/objectives with world/triggers, Card pickup prompts, world/doors and room zones. Fire the named scenes for the declared audience. Include checks for every module. Use call for pure exported functions (dot notation), count for library method calls by Init or Start. Prefer core/rules over new code when its events and effects express the behavior, and place things for it in world.site areas. For every server module add a scenario that covers it: players join, act on real parts of the level and expect the resulting attributes. Publish important state as attributes so it can be observed. Include a refused action. A scenario must fail when its module is switched off.",
         architecture,
         level,
         pitch: (design as GameSpec).meta?.pitch,
@@ -989,7 +1015,7 @@ export async function generate(
           const s = library.get(u.id);
           return [u.id, s?.summary, s?.config];
         }),
-        schema: z.toJSONSchema(GameSpec.pick({ custom: true, systems: true })),
+        schema: roleSchema("programmer"),
       });
       const curated = model?.protocol
         ? await ask("asset-curator", {
@@ -1046,6 +1072,18 @@ export async function generate(
           throw Error("Architect must provide acceptance tests");
         if (model?.protocol && spec.custom.some((m) => !m.checks?.length))
           throw Error("Custom module missing checks");
+        const unplayed = spec.custom.find(
+          (m) =>
+            m.side === "server" &&
+            !m.isolated &&
+            !spec!.scenarios?.some((s) => s.covers === m.name),
+        );
+        if (model?.protocol && !model.fixture && unplayed)
+          throw Error(
+            "Server module " +
+              unplayed.name +
+              " needs a scenario that covers it",
+          );
         if (delivery) {
           const config = spec.systems.find(
             (s) => s.id === "economy/logistics",
@@ -1143,6 +1181,8 @@ export async function generate(
             ...gates.find((g) => g.gate === "custom")?.evidence,
             ...gates.find((g) => g.gate === "boot")?.evidence,
             ...gates.find((g) => g.gate === "site")?.evidence,
+            ...gates.find((g) => g.gate === "mechanics")?.evidence,
+            ...gates.find((g) => g.gate === "scenario")?.evidence,
           }),
         );
         gates.push(simulation.gate);
@@ -1417,6 +1457,9 @@ export async function generate(
           JSON.stringify(next.tests) !== JSON.stringify(previous.tests)
         )
           throw Error("Changed acceptance tests");
+        for (const s of previous.scenarios ?? [])
+          if (!keepsExpectations(s, next.scenarios))
+            throw Error("Changed scenario expectations");
         for (const m of previous.custom ?? []) {
           if (!m.checks?.length) continue;
           const match = next.custom?.find(

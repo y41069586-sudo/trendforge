@@ -184,7 +184,7 @@ Measured on `examples/hospital.json` from all 26 entrances: 26 objects in view o
 
 - `world.site` (`src/site.ts`) replaces the room grid. **Areas** have a role (start, finish, meeting, shop, plot, collect, sell, unlock, arena, landmark, scenery), a size, a height and an entrance side. **Routes** are trails, roads, race tracks, runways, rivers, jump courses and ring flights with ordered gates.
 - `siteProblems` rejects overlaps, routes through areas, steep or sharp roads, self-crossing tracks, impossible jumps and areas nobody can reach. Each message names the entry and the change.
-- `src/world-plan.ts` reads activities (drive, fly, climb, gather, produce) and a setting from a German or English prompt. Activities combine on one map. Recognized actions outside this list are reported as open, and the prompt then needs a model. Model runs receive the checked layout as a starting point.
+- `src/world-plan.ts` reads activities (drive, fly, climb, gather, produce, react) and a setting from a German or English prompt. Activities combine on one map. Recognized actions outside this list are reported as open, and the prompt then needs a model. Model runs receive the checked layout as a starting point.
 - Three systems run these worlds. `world/checkpoints` handles ordered gates, laps, timing, falls and moving steps. `world/areas` handles collecting, selling, unlocking, bag upgrades and plots. `vehicle/garage` builds original cars and planes.
 
 `scripts/emulator.luau` stands in for a Roblox server. It loads the exported place and runs its real Boot script in virtual time.
@@ -192,6 +192,23 @@ Measured on `examples/hospital.json` from all 26 entrances: 26 objects in view o
 - The `site` gate plays each gated route, falls off courses, fills and sells a bag, pays for a locked area, claims and upgrades a plot and checks that a second player cannot take it.
 
 There is no physics, collision, replication, rendering or client code in the stand-in. Driving feel, jump comfort and performance still need Roblox. Combat arenas have geometry only.
+
+## New mechanics
+
+Behavior that no building block covers has two ways into a game.
+
+**Rules from sentences.** `npm run engine -- "Wenn 3 Spieler auf der Waage stehen, öffnet sich der Tresor. Alle 30 Sekunden steigt die Lava."` needs no model. `src/rules.ts` reads event and effect in German and English, with free nouns, and writes rules for `core/rules` plus the things they need (`src/things.ts`: plate, lever, button, orb, block, gate, lift, pool, pad). Colored floor lines join each trigger to its result.
+- Events: stand on, leave, use, every N seconds, join, a shared count reached. Conditions compare player or world values. Effects: open, close, raise, send, launch, speed, heal, hurt, add, set, say.
+- `ruleProblems` rejects unknown things and rules that can never fire because nothing changes their condition.
+- The `mechanics` gate plays **every** rule in the emulated server with enough players. It checks the conditions independently, tries group rules with one player too few and confirms that each effect shows in the world.
+- A sentence that cannot be read is listed as open and never guessed. On 24 sentences written after the reader, it read 15, one of them wrongly. After fixing that and two gaps it reads 17 of the same 24. These sentences are no longer unseen.
+
+**Generated code.** Everything else is written by the programmer role. `scenarios` in the GameSpec prove it in play: players join, go, use, touch, get hurt, leave or wait, and an `expect` reads attributes, health, speed, height or collision.
+- The `scenario` gate runs each scenario in a fresh server. It then switches off the module the scenario `covers` and runs it again. If it still passes, it proves nothing and is rejected.
+- Failures go to the programmer with the step that failed. Repairs may change code and walking routes but no expectation.
+- Model runs must cover every generated server module. The offline test builds a balance scale whose code passes its unit checks but fails in play, and repairs it once. A second run that weakens the expectation instead is refused.
+
+No real model has written such a module yet. The stand-in has no physics, so throwing, balancing objects and collisions still need Roblox.
 
 ## Designing unknown places
 
