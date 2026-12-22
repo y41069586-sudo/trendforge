@@ -12,11 +12,11 @@ function S:Start()
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.Parent = player:WaitForChild("PlayerGui")
 	local text = Instance.new("TextLabel")
-	text.AnchorPoint = Vector2.new(1, 0.5)
-	text.Position = UDim2.fromScale(0.985, 0.4)
-	text.Size = UDim2.fromScale(0.2, 0.12)
+	text.AnchorPoint = Vector2.new(1, 0)
+	text.Position = UDim2.new(1, -12, 0, 74)
+	text.Size = UDim2.fromOffset(196, 52)
 	text.BackgroundColor3 = Color3.fromRGB(16, 19, 23)
-	text.BackgroundTransparency = 0.2
+	text.BackgroundTransparency = 0.12
 	text.TextColor3 = Color3.fromRGB(236, 238, 241)
 	text.Font = Enum.Font.GothamBold
 	text.TextScaled = true
@@ -27,8 +27,14 @@ function S:Start()
 	corner.Parent = text
 	local cap = Instance.new("UITextSizeConstraint")
 	cap.MinTextSize = 12
-	cap.MaxTextSize = 24
+	cap.MaxTextSize = 20
 	cap.Parent = text
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 10)
+	pad.PaddingRight = UDim.new(0, 10)
+	pad.PaddingTop = UDim.new(0, 6)
+	pad.PaddingBottom = UDim.new(0, 6)
+	pad.Parent = text
 	-- A marker over the next gate, so the way is clear without a map.
 	local marker = Instance.new("BillboardGui")
 	marker.Size = UDim2.fromOffset(34, 34)

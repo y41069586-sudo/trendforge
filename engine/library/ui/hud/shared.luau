@@ -9,4 +9,35 @@ function M.line(values: any)
 	end
 	return table.concat(out, "   ")
 end
+-- What to show, in a fixed order. Bars have a full mark, counters do not.
+export type Row = { key: string, value: number, share: number? }
+function M.rows(values: any): { Row }
+	local out: { Row } = {}
+	for _, key in { "HP", "Stamina", "Battery" } do
+		if values[key] ~= nil then
+			table.insert(out, { key = key, value = values[key], share = math.clamp(values[key] / (values[key .. "Max"] or 100), 0, 1) })
+		end
+	end
+	for _, key in { "Coins", "Bag", "Stars" } do
+		if values[key] ~= nil then
+			table.insert(out, { key = key, value = values[key] })
+		end
+	end
+	return out
+end
+-- 1234567 becomes 1.23M, so counters keep their width.
+function M.short(n: number): string
+	for _, step in { { 1e9, "B" }, { 1e6, "M" }, { 1e4, "K" } } do
+		local size, unit = step[1] :: number, step[2] :: string
+		if math.abs(n) >= size then
+			local v = n / (if unit == "K" then 1e3 else size)
+			return (string.format("%.2f", math.floor(v * 100) / 100):gsub("%.?0+$", "")) .. unit
+		end
+	end
+	return tostring(math.floor(n))
+end
+function M.clock(seconds: number): string
+	local s = math.max(0, math.ceil(seconds))
+	return string.format("%d:%02d", s // 60, s % 60)
+end
 return M

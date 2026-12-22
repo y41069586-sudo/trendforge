@@ -56,7 +56,11 @@ export function adopt(dir: string, spec: GameSpec, check = runGates) {
     });
     const gates = [...place, simulation.gate];
     const layout = audit(spec);
-    const review = reviewExperience(spec, layout);
+    const review = reviewExperience(
+      spec,
+      layout,
+      gates.find((g) => g.gate === "start")?.evidence,
+    );
     const failures = [
       ...gates
         .filter((g) => !g.ok)
@@ -74,7 +78,14 @@ export function adopt(dir: string, spec: GameSpec, check = runGates) {
       renameSync(kept, folder);
       throw error;
     }
-    return { accepted: true as const, failures, gates, simulation, layout, review };
+    return {
+      accepted: true as const,
+      failures,
+      gates,
+      simulation,
+      layout,
+      review,
+    };
   } catch (error) {
     return {
       accepted: false as const,

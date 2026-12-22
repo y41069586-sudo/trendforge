@@ -42,7 +42,7 @@ export const Area = z.strictObject({
   turn: z.int().min(0).max(3).default(2),
   /** Building at the back of the area. */
   structure: z
-    .enum(["none", "hall", "tower", "stand", "canopy"])
+    .enum(["none", "hall", "hangar", "tower", "stand", "canopy"])
     .default("none"),
   /** Main color of buildings and trims. */
   accent: hex.optional(),
@@ -1464,6 +1464,157 @@ function structure(
   const accent = a.accent ?? "d8a13b";
   const dark = darker(accent, 0.45);
   const w = Math.min(wide - 12, 64);
+  if (a.structure === "hangar") {
+    // An open bay with an arched roof, a parked plane and a workshop wall.
+    const d = Math.min(deep * 0.62, 42),
+      z = deep / 2 - d / 2 - 2;
+    const wall = 9;
+    put(
+      "HangarFloor",
+      [0, top + 0.05, z],
+      [w - 2, 0.1, d],
+      "7c838a",
+      "Concrete",
+      { solid: false },
+    );
+    put(
+      "HangarBack",
+      [0, top + wall / 2, z + d / 2],
+      [w, wall, 1],
+      "cfd4d8",
+      "Metal",
+    );
+    for (const s of [-1, 1]) {
+      const n = s < 0 ? "L" : "R";
+      put(
+        "HangarSide" + n,
+        [s * (w / 2 - 0.5), top + wall / 2, z],
+        [1, wall, d - 1],
+        "cfd4d8",
+        "Metal",
+      );
+      put(
+        "HangarDoor" + n,
+        [s * (w / 2 - 4), top + wall / 2, z - d / 2 - 0.6],
+        [8, wall, 0.6],
+        accent,
+        "Metal",
+      );
+    }
+    // Slabs along the depth form a round roof across the width.
+    const n = 9;
+    for (let i = 0; i < n; i++) {
+      const x = ((i + 0.5) / n - 0.5) * (w + 2);
+      const edges = [i / n, (i + 1) / n].map(
+        (q) => Math.sin(Math.PI * q) * w * 0.17,
+      );
+      const low = Math.min(...edges),
+        high = Math.max(...edges) + 1;
+      // Every slab reaches from its lower to its upper edge, so none gapes.
+      put(
+        "HangarRoof" + i,
+        [x, top + wall + (low + high) / 2, z - 0.5],
+        [(w + 2) / n + 0.1, high - low, d + 2],
+        i % 2 ? accent : dark,
+        "Metal",
+      );
+      if (low > 0.2)
+        put(
+          "HangarGable" + i,
+          [x, top + wall + low / 2, z + d / 2],
+          [(w + 2) / n + 0.1, low, 0.8],
+          "cfd4d8",
+          "Metal",
+        );
+    }
+    for (let i = 0; i < 3; i++)
+      put(
+        "HangarLamp" + i,
+        [((i - 1) * w) / 3.4, top + wall + 0.3, z],
+        [6, 0.3, 1.4],
+        "fff1c9",
+        "Neon",
+        { solid: false },
+      );
+    // A small propeller plane waits for its next check.
+    const [px, py, pz] = [0, top + 3, z - 1];
+    put("PlaneBody", [px, py, pz], [3, 3, 16], accent, "SmoothPlastic", {
+      form: "roundZ",
+    });
+    put("PlaneNose", [px, py, pz - 8.6], [2.4, 2.4, 1.4], "f4f2ea", "Metal", {
+      form: "ball",
+    });
+    put("PlaneProp", [px, py, pz - 9.4], [0.4, 6, 0.2], "2f353c", "Metal", {
+      solid: false,
+    });
+    put("PlaneWing", [px, py + 1.4, pz - 2], [24, 0.4, 4], "f4f2ea");
+    put("PlaneTail", [px, py + 0.4, pz + 6.8], [9, 0.3, 2.4], "f4f2ea");
+    put("PlaneFin", [px, py + 2.6, pz + 6.8], [0.4, 3.6, 2.4], accent);
+    put(
+      "PlaneGlass",
+      [px, py + 1.5, pz - 4.4],
+      [2, 1.2, 2.6],
+      "9cd0e6",
+      "Glass",
+    );
+    for (const s of [-1, 1])
+      put(
+        s < 0 ? "PlaneWheelL" : "PlaneWheelR",
+        [px + s * 2.4, top + 0.9, pz - 2.4],
+        [0.7, 1.7, 1.7],
+        "24272b",
+        "SmoothPlastic",
+        { form: "roundX" },
+      );
+    // Tools and barrels line the back wall.
+    const side = w / 2 - 6;
+    put(
+      "ToolChest",
+      [-side, top + 1.8, z + d / 2 - 2.4],
+      [6, 3.6, 2.4],
+      "c9473f",
+      "Metal",
+    );
+    put(
+      "ToolBench",
+      [side, top + 1.5, z + d / 2 - 2.6],
+      [8, 3, 2.8],
+      "8a5f3c",
+      "Wood",
+    );
+    put(
+      "Engine",
+      [side, top + 3.8, z + d / 2 - 2.6],
+      [3, 1.8, 1.8],
+      "5b6b7a",
+      "Metal",
+      {
+        form: "roundX",
+      },
+    );
+    for (let i = 0; i < 3; i++)
+      put(
+        "Barrel" + i,
+        [-side + 6 + i * 2.6, top + 1.6, z + d / 2 - 2.2],
+        [2.2, 3.2, 2.2],
+        ["3aa0ff", "f0a83a", "3aa0ff"][i],
+        "Metal",
+        { form: "round" },
+      );
+    // A windsock beside the gate shows the scale from far away.
+    const sx = w / 2 + 2,
+      sz = z - d / 2 - 6;
+    put("SockPole", [sx, top + 6, sz], [0.4, 12, 0.4], "f4f2ea", "Metal");
+    for (let i = 0; i < 3; i++)
+      put(
+        "Sock" + i,
+        [sx + 1 + i * 1.8, top + 11.4 - i * 0.2, sz],
+        [1.8, 1.7 - i * 0.35, 1.7 - i * 0.35],
+        i % 2 ? "ffffff" : "ff7a2f",
+        "Fabric",
+        { solid: false, form: "roundX" },
+      );
+  }
   if (a.structure === "hall") {
     const d = Math.min(deep * 0.42, 34),
       h = 11,
@@ -1917,84 +2068,234 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
         { form: "ball" },
       );
   },
-  // Claim, upgrade and rebirth pads, a running belt and a building that grows.
+  // Pads in front, a production line across the plot and a hall that grows
+  // around it. Every stage adds one machine the goods pass through.
   plot: ({ put, wide, deep, top, a }) => {
     const front = -deep / 2;
     button(put, "Claim", 0, front + 9, top, "57e08a");
     button(put, "Upgrade", -9, front + 16, top, "3aa0ff");
     button(put, "Rebirth", 9, front + 16, top, "c78bff");
-    const beltX = wide / 2 - 8;
-    put("Belt", [beltX, top + 0.8, 2], [4, 0.8, deep - 26], "2f353c", "Metal");
+    const accent = a.accent ?? "f0a83a";
+    const dark = darker(accent, 0.5);
+    const [steel, frame, pale] = ["5b6b7a", "2f353c", "e9e4d6"];
+    // The line runs from the hopper on one side to the vault on the other.
+    const z = deep * 0.14;
+    const from = -wide / 2 + 9,
+      to = wide / 2 - 9;
+    const long = to - from;
+    put("Belt", [0, top + 1.6, z], [long, 0.8, 4], frame, "Metal");
     for (const s of [-1, 1])
       put(
-        s < 0 ? "BeltL" : "BeltR",
-        [beltX + s * 2.3, top + 0.8, 2],
-        [0.5, 1.6, deep - 26],
-        "f0a83a",
+        s < 0 ? "BeltF" : "BeltB",
+        [0, top + 1.8, z + s * 2.3],
+        [long, 1, 0.5],
+        accent,
         "Metal",
       );
+    const legs = Math.max(2, Math.round(long / 12));
+    for (let i = 0; i < legs; i++)
+      put(
+        "BeltLeg" + i,
+        [from + ((i + 0.5) / legs) * long, top + 0.6, z],
+        [1, 1.2, 3.4],
+        steel,
+        "Metal",
+      );
+    put("Machine", [from - 2, top + 3.4, z], [6, 6.8, 7], steel, "Metal");
+    put("MachineBand", [from - 2, top + 5.8, z], [6.3, 0.8, 7.3], accent);
+    put("Hopper", [from - 2, top + 7.8, z], [8, 2, 8.4], dark, "Metal");
+    for (let i = 0; i < 3; i++)
+      put(
+        "Raw" + i,
+        [from - 3.6 + i * 1.7, top + 9.2, z + (i - 1) * 1.6],
+        [2.2, 2, 2.2],
+        i % 2 ? "b98a55" : "a9b0b8",
+        "Slate",
+        { form: "ball" },
+      );
+    put("Outlet", [from + 1.4, top + 3.2, z], [1, 2, 3], "ffd23f", "Neon");
+    put("Vault", [to + 2, top + 2.6, z], [6, 5.2, 7], "3f7d5c", "Metal");
     put(
-      "Machine",
-      [beltX, top + 3, deep / 2 - 6.6],
-      [7, 6, 7],
-      "5b6b7a",
-      "Metal",
-    );
-    put(
-      "Chimney",
-      [beltX + 1.8, top + 7.6, deep / 2 - 6.6],
-      [1.6, 4, 1.6],
-      "c9473f",
-      "Metal",
-      { form: "round" },
-    );
-    put(
-      "Outlet",
-      [beltX, top + 2.4, deep / 2 - 10.4],
-      [3, 2, 1],
+      "VaultTrim",
+      [to + 2, top + 5.5, z],
+      [6.6, 0.6, 7.6],
       "ffd23f",
-      "Neon",
-    );
-    put(
-      "Vault",
-      [beltX, top + 1.6, front + 8],
-      [5.6, 3.2, 5],
-      "3aa06a",
       "Metal",
     );
-    // One storey per stage. The runtime shows as many as the owner has earned.
-    const size = Math.min(wide * 0.42, deep * 0.4);
-    const x = -wide / 2 + size / 2 + 4,
-      z = deep / 2 - size / 2 - 4;
-    const h = 5;
-    for (let i = 0; i < a.count; i++) {
-      const k = 1 - (i / a.count) * 0.3;
-      const s = "Stage" + (i + 1) + "_";
-      const y = top + i * h;
-      const wall = ["d98b5f", "e6c27a", "8fb7a4", "7fa3d1", "b48fd1"][i % 5];
+    put(
+      "VaultWheel",
+      [to + 2, top + 3, z - 3.6],
+      [2.6, 2.6, 0.5],
+      "ffd23f",
+      "Metal",
+      { form: "roundZ", solid: false },
+    );
+    // Hall behind the line. It starts as a floor with a back wall.
+    const back = deep / 2 - 3;
+    const h = 13;
+    const bays = Math.max(1, a.count - 1);
+    const bay = (long + 8) / bays;
+    const left = -(long + 8) / 2;
+    const room = back - z;
+    {
+      const s = "Stage1_";
       put(
         s + "Body",
-        [x, y + h / 2 - 0.3, z],
-        [size * k, h - 0.6, size * k],
-        wall,
-        "Brick",
+        [0, top + 0.1, (z + back) / 2],
+        [long + 8, 0.2, room],
+        "8b9199",
+        "DiamondPlate",
+      );
+      put(s + "Wall", [0, top + 2, back], [long + 8, 4, 0.8], pale, "Concrete");
+      put(s + "Rail", [0, top + 4.2, back], [long + 8.4, 0.4, 1.2], accent);
+      put(
+        s + "Desk",
+        [from + 4, top + 1.6, back - 3.4],
+        [6, 3.2, 2.4],
+        frame,
+        "Metal",
       );
       put(
-        s + "Slab",
-        [x, y + h - 0.3, z],
-        [size * k + 1, 0.6, size * k + 1],
-        "e9e4d6",
-        "Concrete",
+        s + "Screen",
+        [from + 4, top + 4.4, back - 2.8],
+        [5, 2.2, 0.3],
+        "6fd6ff",
+        "Neon",
+        { solid: false },
       );
-      for (let q = 0; q < 3; q++)
+    }
+    const wide1 = Math.min(6.4, bay * 0.62);
+    for (let i = 1; i < a.count; i++) {
+      const s = "Stage" + (i + 1) + "_";
+      const x = from + (i / a.count) * long + 1;
+      const cx = left + (i - 0.5) * bay;
+      const posts = (color: string, tall: number) => {
+        for (const q of [-1, 1])
+          put(
+            s + (q < 0 ? "PostF" : "PostB"),
+            [x, top + tall / 2, z + q * 3.6],
+            [wide1 * 0.8, tall, 1.2],
+            color,
+            "Metal",
+          );
+      };
+      const kind = (i - 1) % 4;
+      if (kind === 0) {
+        // Press: a heavy head above the belt.
+        posts(steel, 9);
+        put(s + "Press", [x, top + 9.4, z], [wide1, 1.8, 9.2], accent, "Metal");
         put(
-          s + "Window" + q,
-          [x + (q - 1) * size * k * 0.3, y + h / 2, z - (size * k) / 2 - 0.05],
-          [size * k * 0.18, 2, 0.2],
-          i % 2 ? "ffe08a" : "9cd0e6",
+          s + "Piston",
+          [x, top + 7.3, z],
+          [1.6, 2.6, 1.6],
+          "c9d0d6",
+          "Metal",
+          { form: "round" },
+        );
+        put(s + "Head", [x, top + 5.6, z], [wide1 * 0.8, 1, 4], dark, "Metal");
+      } else if (kind === 1) {
+        // Paint arch with three tanks.
+        posts(pale, 7.4);
+        put(s + "Paint", [x, top + 7.8, z], [wide1, 1, 9.2], accent, "Metal");
+        for (let q = 0; q < 3; q++)
+          put(
+            s + "Tank" + q,
+            [x, top + 9.8, z + (q - 1) * 2.9],
+            [2.5, 3, 2.5],
+            ["ff6fa8", "ffd23f", "6fd6ff"][q],
+            "SmoothPlastic",
+            { form: "round" },
+          );
+        put(
+          s + "Spray",
+          [x, top + 7.1, z],
+          [wide1 * 0.7, 0.4, 3.4],
+          "ffffff",
           "Neon",
           { solid: false },
         );
+      } else if (kind === 2) {
+        // Oven: a glowing tunnel with chimneys.
+        posts("8a5a44", 6.6);
+        put(
+          s + "Oven",
+          [x, top + 7, z],
+          [wide1 + 1.4, 1.8, 9],
+          "8a5a44",
+          "Brick",
+        );
+        put(s + "Glow", [x, top + 5.9, z], [wide1, 0.4, 5], "ff8a3c", "Neon", {
+          solid: false,
+        });
+        for (const q of [-1, 1])
+          put(
+            s + (q < 0 ? "PipeF" : "PipeB"),
+            [x + q * 1.2, top + 11, z + q * 2],
+            [1.4, 6.4, 1.4],
+            q < 0 ? dark : steel,
+            "Metal",
+            { form: "round" },
+          );
+      } else {
+        // Packing arm and finished boxes.
+        put(s + "Pack", [x, top + 1.6, z + 5.4], [4, 3.2, 4], accent, "Metal", {
+          form: "round",
+        });
+        put(
+          s + "Arm",
+          [x, top + 5.8, z + 5.4],
+          [1.4, 5.4, 1.4],
+          steel,
+          "Metal",
+        );
+        put(
+          s + "Reach",
+          [x, top + 8.2, z + 2.6],
+          [1.2, 1.2, 6.6],
+          accent,
+          "Metal",
+        );
+        put(s + "Grip", [x, top + 6.8, z], [2.2, 1.8, 2.2], frame, "Metal");
+        for (let q = 0; q < 5; q++)
+          put(
+            s + "Box" + q,
+            [to - 1 - (q % 3) * 3.2, top + 1.5 + (q > 2 ? 2.6 : 0), back - 3],
+            [2.6, 2.6, 2.6],
+            q % 2 ? "b98a55" : "caa06a",
+            "WoodPlanks",
+          );
+      }
+      // One more bay of the hall: wall, glowing window band and roof slope.
+      put(
+        s + "Body",
+        [cx, top + 4 + (h - 4) / 2, back],
+        [bay - 0.2, h - 4, 0.8],
+        i % 2 ? "cfc7b8" : pale,
+        "Concrete",
+      );
+      put(
+        s + "Window",
+        [cx, top + 9, back - 0.5],
+        [bay * 0.7, 3, 0.2],
+        "ffe9a8",
+        "Neon",
+        { solid: false },
+      );
+      put(
+        s + "Roof",
+        [cx, top + h + 1, back - room * 0.3],
+        [bay - 0.2, 2, room * 0.62],
+        i % 2 ? accent : dark,
+        "Metal",
+        { form: "slope0" },
+      );
+      put(
+        s + "Column",
+        [cx, top + h / 2, back - room * 0.58],
+        [0.9, h, 0.9],
+        steel,
+        "Metal",
+      );
     }
   },
   collect: ({ put, wide, deep, top, a, roll }) => {

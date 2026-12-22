@@ -24,6 +24,7 @@ function S:Prompt(part: BasePart, label: string, callback: (Player) -> (), range
 	prompt.Triggered:Connect(function(p)
 		if prompt.Enabled and S:Near(p, part, range) then
 			callback(p)
+			S.Used:Fire(p, part)
 		end
 	end)
 	prompt.Parent = part
@@ -37,6 +38,7 @@ function S:Unwatch(id: string)
 	zones[id] = nil
 end
 function S:Init(cfg: any, ctx: any)
+	S.Used = ctx.shared["core/signal"].new()
 	S.Entered = ctx.shared["core/signal"].new()
 	S.Exited = ctx.shared["core/signal"].new()
 	S.rules = ctx.shared["world/triggers"]
@@ -60,9 +62,16 @@ function S:Init(cfg: any, ctx: any)
 					"Hint",
 					if done then "" else "Follow the roads to the yellow consoles inside the buildings."
 				)
+				root:SetAttribute("GoalAt", nil)
+				for _, room in ctx.world.rooms do
+					local prompt = room.activity and map[room.id].House_Station:FindFirstChildOfClass("ProximityPrompt")
+					if prompt and prompt.Enabled and room.id ~= id then
+						root:SetAttribute("GoalAt", map[room.id].House_Station.Position)
+						break
+					end
+				end
 				return accepted
 			end
-			update(nil)
 			for _, room in ctx.world.rooms do
 				if room.activity then
 					local id = room.id
@@ -78,6 +87,7 @@ function S:Init(cfg: any, ctx: any)
 					end, 7, 0.6)
 				end
 			end
+			update(nil)
 		end
 		local destinations = {}
 		for _, room in ctx.world.rooms do

@@ -102,13 +102,14 @@ local function read(side, id: string?)
 	)
 	return luau.load(source, { environment = env, injectGlobals = false })()
 end
+local signals = {
+	new = function()
+		return { Fire = function() end }
+	end,
+}
 local S = read("server")
 S:Init(config.systems["world/triggers"], {
-	shared = { ["world/triggers"] = read("shared"), ["core/signal"] = {
-		new = function()
-			return {}
-		end,
-	} },
+	shared = { ["world/triggers"] = read("shared"), ["core/signal"] = signals },
 	world = config.world,
 })
 local function player(pos, health)
@@ -171,7 +172,7 @@ if delivery then
 		end
 		local system = read("server", "economy/logistics")
 		system:Init(delivery, {
-			shared = { ["economy/logistics"] = read("shared", "economy/logistics") },
+			shared = { ["core/signal"] = signals, ["economy/logistics"] = read("shared", "economy/logistics") },
 			systems = {
 				["core/state"] = state,
 				["world/triggers"] = S,

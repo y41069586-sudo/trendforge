@@ -18,6 +18,12 @@
   },
   "systems": [
     {
+      "id": "fx/feel",
+      "config": {
+        "mood": "bright"
+      }
+    },
+    {
       "id": "world/atmosphere"
     },
     {

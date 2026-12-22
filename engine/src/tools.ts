@@ -141,6 +141,8 @@ export function workspace(dir: string, skills: string) {
               ...rules?.evidence,
               ...gates.find((g) => g.gate === "site")?.evidence,
               ...gates.find((g) => g.gate === "mechanics")?.evidence,
+              ...gates.find((g) => g.gate === "client")?.evidence,
+              ...gates.find((g) => g.gate === "start")?.evidence,
               ...gates.find((g) => g.gate === "scenario")?.evidence,
               ...gates.find((g) => g.gate === "custom")?.evidence,
             }).gate,

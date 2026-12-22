@@ -1,0 +1,12 @@
+{
+  "id": "ui/guide",
+  "title": "Way to the goal",
+  "summary": "Light trail and marker from the player to the current goal. Shown for the first goal, later only when a player is stuck for a while. Reads the Vector3 attribute GoalAt of the player or of ReplicatedStorage.Trendforge. world/areas, story/objectives, core/rules and world/triggers stations set it. Routes have their own markers.",
+  "genres": ["any"],
+  "dependsOn": [],
+  "config": {
+    "delay": { "type": "number", "min": 5, "max": 180, "default": 20, "description": "Seconds without progress before help appears" },
+    "first": { "type": "boolean", "default": true, "description": "Show the way to the very first goal at once. False for games about searching" },
+    "color": { "type": "color", "default": "#a6ff4d", "description": "Color of trail and marker" }
+  }
+}

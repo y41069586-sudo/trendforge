@@ -25,6 +25,12 @@
   ],
   "systems": [
     {
+      "id": "fx/feel",
+      "config": {
+        "mood": "wonder"
+      }
+    },
+    {
       "id": "world/atmosphere"
     },
     {

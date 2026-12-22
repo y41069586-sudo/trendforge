@@ -218,6 +218,26 @@ export function siteGate(result: BuildResult): GateResult {
   );
 }
 
+/** Runs the client code for one player and measures the interface. */
+export function clientGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "client",
+    "scripts/check-client.luau",
+    result.placeFile,
+    "RISEBRICK_CLIENT ",
+  );
+}
+
+/** Lets a newcomer follow only what the game shows and times the first reward. */
+export function startGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "start",
+    "scripts/check-start.luau",
+    result.placeFile,
+    "RISEBRICK_START ",
+  );
+}
+
 /** Plays every rule of core/rules with simulated players. */
 export function mechanicsGate(result: BuildResult): GateResult {
   return runEvidenceGate(
@@ -308,6 +328,8 @@ export function runGates(result: BuildResult): GateResult[] {
   if (results.every((g) => g.ok)) results.push(customGate(result, true));
   if (results.every((g) => g.ok)) results.push(rulesGate(result));
   if (results.every((g) => g.ok)) results.push(bootGate(result));
+  if (results.every((g) => g.ok)) results.push(clientGate(result));
+  if (results.every((g) => g.ok)) results.push(startGate(result));
   if (results.every((g) => g.ok) && result.site) results.push(siteGate(result));
   if (results.every((g) => g.ok) && result.order.includes("core/rules"))
     results.push(mechanicsGate(result));
@@ -350,8 +372,7 @@ type LuauResults = {
   passed: number;
   failed: number;
   failures:
-    | { system: string; test: string; error: string }[]
-    | Record<string, never>;
+    { system: string; test: string; error: string }[] | Record<string, never>;
 };
 
 /** Runs every library test.luau with Lune and reads the machine-readable summary. */

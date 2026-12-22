@@ -1,0 +1,349 @@
+--!strict
+--[[
+	Adds the client of one player to the emulated server: LocalScripts with their
+	own modules, PlayerGui, camera, key bindings, remotes in both directions and
+	frames. The world itself is shared, so replication delay and conflicts between
+	server and client are not covered. Nothing is drawn, but every interface has a
+	rectangle, which shows overlaps on phones.
+]]
+local emulator = require("./emulator")
+local r = emulator.roblox
+local M = {}
+
+function M.attach(world: any, player: any): any
+	local i = world.internal
+	assert(not world.local_player, "Only one client per world")
+	world.local_player = player
+	local client: any = { sounds = {}, bindings = {}, shaken = 0, particles = 0 }
+	i.data[player].props.LocaleId = "en-us"
+	local gui = i.make(nil, "PlayerGui")
+	gui.Parent = player
+	local starter = i.make(nil, "PlayerScripts")
+	starter.Parent = player
+
+	local camera = i.env.Instance.new("Camera")
+	camera.Name = "Camera"
+	camera.CFrame = player.Character.PrimaryPart.CFrame * r.CFrame.new(0, 4, 12)
+	camera.FieldOfView = 70
+	i.data[camera].props.ViewportSize = r.Vector2.new(1280, 720)
+	camera.Parent = world.workspace
+	i.special.Workspace.CurrentCamera = camera
+
+	-- Services as the client sees them. Everything else is shared.
+	local steps: { [string]: { order: number, fn: (number) -> () } } = {}
+	local own: { [string]: any } = {}
+	local function view(name: string, extra: any): any
+		local node = world.game:GetService(name)
+		return setmetatable({}, {
+			__index = function(_, k)
+				if extra[k] ~= nil then
+					return extra[k]
+				end
+				local v = node[k]
+				if type(v) == "function" then
+					return function(_, ...)
+						return v(node, ...)
+					end
+				end
+				return v
+			end,
+			__newindex = function(_, k, v)
+				extra[k] = v
+			end,
+		})
+	end
+	own.Players = view("Players", { LocalPlayer = player })
+	own.RunService = view("RunService", {
+		IsClient = function()
+			return true
+		end,
+		IsServer = function()
+			return false
+		end,
+		BindToRenderStep = function(_, name, order, fn)
+			steps[name] = { order = order, fn = fn }
+		end,
+		UnbindFromRenderStep = function(_, name)
+			steps[name] = nil
+		end,
+	})
+	own.GuiService = view("GuiService", { ReducedMotionEnabled = false, SelectedObject = false })
+	own.UserInputService = view("UserInputService", {
+		TouchEnabled = false,
+		KeyboardEnabled = true,
+		GamepadEnabled = false,
+		IsKeyDown = function()
+			return false
+		end,
+	})
+	own.ContextActionService = {
+		BindAction = function(_, name, fn, _touch, ...)
+			client.bindings[name] = { fn = fn, keys = { ... } }
+		end,
+		UnbindAction = function(_, name)
+			client.bindings[name] = nil
+		end,
+		SetTitle = function() end,
+		SetPosition = function() end,
+		SetImage = function() end,
+	}
+	client.own = own
+	local game = setmetatable({
+		GetService = function(_, name)
+			return own[name] or world.game:GetService(name)
+		end,
+	}, { __index = world.game })
+
+	-- Sounds play for as long as they claim to and are written down.
+	i.special.Sound = {
+		Play = function(sound)
+			i.data[sound].props.Playing = true
+			table.insert(client.sounds, {
+				at = world.now,
+				id = sound.SoundId,
+				speed = sound.PlaybackSpeed,
+				volume = sound.Volume,
+			})
+			assert(sound.SoundId ~= "", "A sound without an id was played")
+			i.task.delay(1 / math.max(0.05, sound.PlaybackSpeed), function()
+				if not i.data[sound].gone and not sound.Looped then
+					i.data[sound].props.Playing = false
+					sound.Ended.fire()
+				end
+			end)
+		end,
+	}
+	i.special.ParticleEmitter = {
+		Emit = function(_, n)
+			client.particles += n or 1
+		end,
+	}
+
+	local loaded: { [any]: any } = {}
+	-- Roblox adds its control script at run time.
+	local controls = i.make(nil, "ModuleScript")
+	controls.Name = "PlayerModule"
+	client.controls = true
+	loaded[controls] = {
+		GetControls = function()
+			return {
+				Enable = function()
+					client.controls = true
+				end,
+				Disable = function()
+					client.controls = false
+				end,
+			}
+		end,
+	}
+	local env: any
+	env = setmetatable({
+		game = game,
+		require = function(script: any)
+			assert(i.data[script] and i.data[script].class == "ModuleScript", "Attempted to call require with invalid argument(s)")
+			if loaded[script] == nil then
+				loaded[script] = i.execute(script, env)
+			end
+			return loaded[script]
+		end,
+	}, { __index = i.env })
+
+	world.frame = function(dt: number)
+		if world.local_player ~= player then
+			return
+		end
+		local list = {}
+		for _, step in steps do
+			table.insert(list, step)
+		end
+		table.sort(list, function(a, b)
+			return a.order < b.order
+		end)
+		for _, step in list do
+			i.task.spawn(step.fn, dt)
+		end
+		local run = i.data[i.services.RunService].signals
+		for _, name in { "RenderStepped", "PreRender" } do
+			if run[name] then
+				run[name].fire(dt)
+			end
+		end
+	end
+
+	local folder = i.services.StarterPlayer:FindFirstChild("StarterPlayerScripts")
+	assert(folder, "The place has no StarterPlayerScripts")
+	for _, child in folder:GetChildren() do
+		child:Clone().Parent = starter
+	end
+	-- Clones keep their source.
+	local function sources(from: any, to: any)
+		i.data[to].real = i.data[to].real or i.data[from].real
+		if from:IsA("Script") or i.data[from].class == "ModuleScript" then
+			i.data[to].real = i.data[from].real
+		end
+		for n, c in from:GetChildren() do
+			sources(c, to:GetChildren()[n])
+		end
+	end
+	sources(folder, starter)
+	controls.Parent = starter
+	for _, script in starter:GetDescendants() do
+		if i.data[script].class == "LocalScript" then
+			i.task.spawn(i.execute, script, env)
+		end
+	end
+	world.run(0.2)
+
+	function client.system(id: string): any
+		local node = starter:FindFirstChild("Trendforge"):FindFirstChild("Systems")
+		for part in id:gmatch("[^/]+") do
+			node = node and node:FindFirstChild(part)
+		end
+		return node and env.require(node)
+	end
+	function client.press(name: string, ended: boolean?)
+		local bound = assert(client.bindings[name], "Nothing is bound to " .. name)
+		local state = r.Enum.UserInputState
+		bound.fn(name, if ended then state.End else state.Begin, {})
+		world.run(0.1)
+	end
+
+	-- Rectangles. Lists are laid out in order, other layouts are not.
+	local function rects(width: number, height: number): { any }
+		local out = {}
+		local function child(node: any, x: number, y: number, w: number, h: number, clip: any)
+			local size, at, anchor = node.Size, node.Position, node.AnchorPoint
+			local nw = size.X.Scale * w + size.X.Offset
+			local nh = size.Y.Scale * h + size.Y.Offset
+			local cap = node:FindFirstChildOfClass("UISizeConstraint")
+			if cap then
+				nw = math.clamp(nw, cap.MinSize.X, cap.MaxSize.X)
+				nh = math.clamp(nh, cap.MinSize.Y, cap.MaxSize.Y)
+			end
+			return x + at.X.Scale * w + at.X.Offset - anchor.X * nw, y + at.Y.Scale * h + at.Y.Offset - anchor.Y * nh, nw, nh, clip
+		end
+		local function visit(node: any, x: number, y: number, w: number, h: number, layer: number)
+			local list = node:FindFirstChildOfClass("UIListLayout")
+			local items = {}
+			for _, c in node:GetChildren() do
+				if c:IsA("GuiObject") and c.Visible then
+					table.insert(items, c)
+				end
+			end
+			local pad = node:FindFirstChildOfClass("UIPadding")
+			if pad then
+				local l, t = pad.PaddingLeft, pad.PaddingTop
+				local ri, b = pad.PaddingRight, pad.PaddingBottom
+				x += l.Scale * w + l.Offset
+				y += t.Scale * h + t.Offset
+				w -= (l.Scale + ri.Scale) * w + l.Offset + ri.Offset
+				h -= (t.Scale + b.Scale) * h + t.Offset + b.Offset
+			end
+			local places = {}
+			if list then
+				local across = list.FillDirection == r.Enum.FillDirection.Horizontal
+				table.sort(items, function(a, b)
+					return a.LayoutOrder < b.LayoutOrder
+				end)
+				local gap = list.Padding.Offset + list.Padding.Scale * (if across then w else h)
+				local total = -gap
+				for _, c in items do
+					local _, _, cw, ch = child(c, 0, 0, w, h)
+					total += gap + (if across then cw else ch)
+				end
+				local cx, cy = x, y
+				local ha, va = list.HorizontalAlignment, list.VerticalAlignment
+				if across then
+					cx = if ha == r.Enum.HorizontalAlignment.Center
+						then x + (w - total) / 2
+						elseif ha == r.Enum.HorizontalAlignment.Right then x + w - total
+						else x
+				else
+					cy = if va == r.Enum.VerticalAlignment.Center
+						then y + (h - total) / 2
+						elseif va == r.Enum.VerticalAlignment.Bottom then y + h - total
+						else y
+				end
+				for _, c in items do
+					local _, _, cw, ch = child(c, 0, 0, w, h)
+					if across then
+						local side = if va == r.Enum.VerticalAlignment.Center
+							then y + (h - ch) / 2
+							elseif va == r.Enum.VerticalAlignment.Bottom then y + h - ch
+							else y
+						places[c] = { cx, side, cw, ch }
+						cx += cw + gap
+					else
+						local side = if ha == r.Enum.HorizontalAlignment.Center
+							then x + (w - cw) / 2
+							elseif ha == r.Enum.HorizontalAlignment.Right then x + w - cw
+							else x
+						places[c] = { side, cy, cw, ch }
+						cy += ch + gap
+					end
+				end
+			end
+			for _, c in items do
+				local cx, cy, cw, ch
+				if places[c] then
+					cx, cy, cw, ch = table.unpack(places[c])
+				else
+					cx, cy, cw, ch = child(c, x, y, w, h)
+				end
+				local corner = c:FindFirstChildOfClass("UICorner")
+				local cap = c:FindFirstChildOfClass("UITextSizeConstraint")
+				local stroke = c:FindFirstChildOfClass("UIStroke")
+				local words = (c:IsA("TextLabel") or c:IsA("TextButton")) and c.Text or ""
+				table.insert(out, {
+					name = c:GetFullName():gsub("^.-PlayerGui%.", ""),
+					class = c.ClassName,
+					x = cx,
+					y = cy,
+					w = cw,
+					h = ch,
+					layer = layer + (c.ZIndex or 1),
+					text = words,
+					scaled = words ~= "" and c.TextScaled,
+					textSize = words ~= "" and c.TextSize or 0,
+					minText = if cap then cap.MinTextSize else 1,
+					maxText = if cap then cap.MaxTextSize else 100,
+					align = words ~= "" and c.TextXAlignment.Name or "Center",
+					bold = if i.data[c].props.Font then c.Font.Name else "",
+					textColor = words ~= "" and c.TextColor3:ToHex() or "",
+					textClear = words ~= "" and c.TextTransparency or 0,
+					color = c.BackgroundColor3:ToHex(),
+					clear = c.BackgroundTransparency,
+					round = if corner then corner.CornerRadius.Offset + corner.CornerRadius.Scale * math.min(cw, ch) else 0,
+					stroke = if stroke and stroke.Transparency < 1 then stroke.Color:ToHex() else "",
+					strokeSize = if stroke then stroke.Thickness else 0,
+					image = c:IsA("ImageLabel") and c.Image or "",
+				})
+				visit(c, cx, cy, cw, ch, layer + (c.ZIndex or 1))
+			end
+		end
+		for _, s in gui:GetChildren() do
+			if i.data[s].class == "ScreenGui" and s.Enabled then
+				local top = if i.data[s].props.IgnoreGuiInset then 0 else 58 * height / 720
+				visit(s, 0, top, width, height - top, s.DisplayOrder * 1000)
+			end
+		end
+		table.sort(out, function(a, b)
+			return a.layer < b.layer
+		end)
+		return out
+	end
+	client.rects = rects
+	function client.click(text: string): boolean
+		for _, node in gui:GetDescendants() do
+			if node:IsA("GuiButton") and node.Text == text and node.Visible then
+				node.Activated.fire()
+				world.run(0.6)
+				return true
+			end
+		end
+		return false
+	end
+	client.gui, client.camera = gui, camera
+	return client
+end
+return M

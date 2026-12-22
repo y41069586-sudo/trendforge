@@ -210,6 +210,20 @@ Behavior that no building block covers has two ways into a game.
 
 No real model has written such a module yet. The stand-in has no physics, so throwing, balancing objects and collisions still need Roblox.
 
+## Game feel and client code
+
+`fx/feel` answers what happens in a game with sound, music, particles, floating numbers, a short highlight and camera kicks. It listens to the signals of installed systems, so no game wires it by hand. Every prompt created through `world/triggers` gets at least a small answer, and refusals name the reason (coins missing, bag full, locked). Custom code can call `:Cue(playerOrAll, name, {at, text})`.
+- It uses four sound files that ship with the Roblox client, so nothing is uploaded or licensed. Notes are one tone at different speeds. Five moods define scale, chords and tempo, and `Heat` adds notes while much is going on.
+- Camera kicks are off for players who prefer reduced motion and during cutscenes.
+- `ui/hud` shows bars, counters, a goal card and a round pill instead of one text line.
+
+`scripts/client.luau` adds one player's LocalScripts to the emulated server: own modules, PlayerGui, key bindings, camera, frames and remotes in both directions. The `client` gate runs on **every** game. It starts all client code, presses PLAY, walks through the places, uses up to three prompts of every kind, presses every bound key and fires every cue. It fails on
+- any error or warning, on server or client,
+- interfaces that overlap, leave the screen or have unreadable text on a 667×375 phone or a 1280×720 window,
+- a prompt without feedback or a cue that does not arrive.
+
+Text width is an estimate, the world is shared without replication delay, and nothing is heard or drawn. How it feels in Roblox is unknown until a playtest.
+
 ## Designing unknown places
 
 The engine does not need a built-in concept for every location. A place design (`src/places.ts`) is one JSON file with original models, working areas, colors and the labels it answers to. `engine/places/` holds ten reviewed designs (vault, pirate cabin, classroom, star bridge, throne hall, restaurant, cell block, arcade, submarine, market square). They were written during development, not by a paid model call.
@@ -253,6 +267,13 @@ The first command inspects any GameSpec with a world plan. Without `--fix` it on
 `sheet.png` and `world.png` are drawn by the ray caster with neutral light. They are geometry previews, not Roblox screenshots. Add `--blender` for slower Blender previews of the same views, about 20 seconds each. Pick the number of views with `--views`.
 
 Limits: parts are treated as boxes. Objects that scripts create at runtime, lighting, fog, sound and particle effects are not measured, so machines in the tycoon and aircraft in the flight example are missing from the pictures. The turned spawn sets the part's orientation. Whether every client starts with that camera heading needs a Studio check. Passing the review says nothing about taste or fun.
+
+## Roblox conventions, first minute and new ideas
+
+- `research/principles.json` holds 14 notes in our own words from the public Roblox creator documentation, each with its page and how it is checked. `src/principles.ts` picks those that fit the mechanics and passes them to designer and architect (`platform.json` in a run). A prompt such as "ohne Tutorial" or "no shop" removes them. The prompt always wins.
+- `ui/guide` leads to the current goal with a trail and a marker: at once for the first goal, later only without progress for `delay` seconds. It reads the attribute `GoalAt`, which `world/areas`, `economy/tycoon`, `core/rules`, `story/objectives` and stations set. Set `first: false` for games about searching.
+- Gate `start` plays the first three minutes as a newcomer who only follows what the screen shows, at walking speed, and measures `firstGoalSeconds`, `firstRewardSeconds` and `secondRewardSeconds`. If nothing happens within a minute, three friends join. A stated goal that never reacts fails. A slow start or a game without a goal is a question in the experience review. Without physics and walls these are lower bounds, not playtimes.
+- `npm run ideas -- 8 1` prints new prompts the engine can build without a model. Each crosses two activities, a setting and a rule, and counts how many of the 125 checked public games mention that cross in title or description. A low number means rare in this sample, not proven new or fun.
 
 ## Checking a pickup in Blender
 

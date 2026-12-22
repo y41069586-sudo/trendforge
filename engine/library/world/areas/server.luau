@@ -1,10 +1,12 @@
 --!strict
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 local S = {} :: any
 local load: { [Player]: number } = {}
-local owned: { [Player]: boolean } = {}
 local locks: { { id: string, name: string, price: number } } = {}
 local names: { [string]: string } = {}
+local ship: (BasePart) -> ()
+local spots: { [string]: { BasePart } } = { collect = {}, sell = {}, shop = {}, unlock = {} }
 
 local function profile(p: Player)
 	return S.save:Get(p)
@@ -20,6 +22,29 @@ function S:Open(p: Player, id: string): boolean
 	return d ~= nil and hasUnlocked(d, id)
 end
 
+-- The nearest place of a kind that can be used right now.
+local function nearest(p: Player, kind: string, id: string?): Vector3?
+	local character = p.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return nil
+	end
+	local best: Vector3? = nil
+	local reach = math.huge
+	for _, part in spots[kind] or {} do
+		local prompt = part:FindFirstChildOfClass("ProximityPrompt")
+		local free = prompt ~= nil and prompt.Enabled
+		if kind == "unlock" then
+			free = id ~= nil and part.Parent ~= nil and part.Parent.Name == id
+		end
+		local distance = (part.Position - root.Position).Magnitude
+		if free and distance < reach then
+			best, reach = part.Position, distance
+		end
+	end
+	return best
+end
+
 local function refresh(p: Player)
 	local d = profile(p)
 	if not d then
@@ -33,12 +58,12 @@ local function refresh(p: Player)
 			lock = l
 		end
 	end
-	local objective, hint = S.rules.goal({
+	local step, why, pad = S.tycoon:Goal(p)
+	local objective, hint, kind = S.rules.goal({
 		collect = names.collect ~= nil,
 		sell = names.sell,
 		shop = names.shop,
-		plot = names.plot ~= nil,
-		owned = owned[p],
+		plot = names.plot and { step, why },
 		unlock = lock and lock.name,
 		unlockPrice = lock and lock.price or 0,
 		resource = S.cfg.resource,
@@ -50,6 +75,7 @@ local function refresh(p: Player)
 	p:SetAttribute("Bag", if names.collect then load[p] or 0 else nil)
 	p:SetAttribute("Objective", objective)
 	p:SetAttribute("Hint", hint)
+	p:SetAttribute("GoalAt", if kind == "plot" then pad else nearest(p, kind, lock and lock.id))
 end
 
 local function node(part: BasePart, amount: number, area: string?)
@@ -61,6 +87,7 @@ local function node(part: BasePart, amount: number, area: string?)
 		end
 		local total, taken = S.rules.take(load[p] or 0, amount, S.rules.capacity(bagLevel(d), S.cfg))
 		if taken == 0 then
+			S.Full:Fire(p)
 			return
 		end
 		load[p] = total
@@ -156,6 +183,66 @@ local function show(stages: { Instance }, count: number)
 	end
 end
 
+-- One piece of goods on its way from the outlet to the vault. Every machine that
+-- is already built leaves its mark on it.
+local work: { [string]: (Part) -> () } = {
+	Press = function(p)
+		p.Size = Vector3.new(2.6, 1.1, 2.6)
+	end,
+	Paint = function(p)
+		p.Color = Color3.fromHSV(math.random(), 0.65, 1)
+		p.Material = Enum.Material.SmoothPlastic
+	end,
+	Oven = function(p)
+		p.Material = Enum.Material.Neon
+	end,
+	Pack = function(p)
+		p.Size = Vector3.one * 2.4
+		p.Color = Color3.fromRGB(202, 160, 106)
+		p.Material = Enum.Material.Cardboard
+	end,
+}
+function ship(outlet: BasePart)
+	local m = outlet.Parent :: Instance
+	local vault, belt = m:FindFirstChild("Vault") :: BasePart, m:FindFirstChild("Belt") :: BasePart
+	local height = belt.Position.Y + belt.Size.Y / 2 + 1
+	local start = Vector3.new(outlet.Position.X, height, outlet.Position.Z)
+	local ending = Vector3.new(vault.Position.X, height, vault.Position.Z)
+	local way = ending - start
+	local stops: { { at: number, name: string } } = {}
+	for _, part in m:GetChildren() do
+		local name = part.Name:match("^Stage%d+_(%a+)$")
+		if name and work[name] and part:IsA("BasePart") and part.Transparency < 0.5 then
+			table.insert(stops, { at = (part.Position - start):Dot(way.Unit), name = name })
+		end
+	end
+	table.sort(stops, function(a: any, b: any)
+		return a.at < b.at
+	end)
+	table.insert(stops, { at = way.Magnitude, name = "" })
+	local goods = Instance.new("Part")
+	goods.Name = "Goods"
+	goods.Size = Vector3.one * 1.9
+	goods.Color = Color3.fromRGB(185, 176, 160)
+	goods.Material = Enum.Material.Slate
+	goods.Anchored = true
+	goods.CanCollide = false
+	goods.CanQuery = false
+	goods.Position = start
+	goods.Parent = m
+	local done = 0
+	for _, stop in stops do
+		local time = math.max(0.05, (stop.at - done) / 9)
+		TweenService:Create(goods, TweenInfo.new(time, Enum.EasingStyle.Linear), { Position = start + way.Unit * stop.at }):Play()
+		task.wait(time)
+		done = stop.at
+		if work[stop.name] then
+			work[stop.name](goods)
+		end
+	end
+	goods:Destroy()
+end
+
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["world/areas"]
@@ -164,6 +251,7 @@ function S:Init(cfg: any, ctx: any)
 	S.zones = ctx.systems["world/triggers"]
 	S.movers = ctx.systems["world/movers"]
 	S.tycoon = ctx.systems["economy/tycoon"]
+	S.Full = ctx.shared["core/signal"].new()
 	S.Collected = ctx.shared["core/signal"].new()
 	S.Sold = ctx.shared["core/signal"].new()
 	S.Unlocked = ctx.shared["core/signal"].new()
@@ -175,16 +263,20 @@ function S:Init(cfg: any, ctx: any)
 		if role == "collect" then
 			for _, part in m:GetChildren() do
 				if part:IsA("BasePart") and part.Name:match("^Node%d+$") then
+					table.insert(spots.collect, part)
 					node(part, 1, nil)
 				end
 			end
 		elseif role == "sell" then
-			sell(m:WaitForChild("Sell") :: BasePart)
+			table.insert(spots.sell, m:WaitForChild("Sell") :: BasePart)
+			sell(spots.sell[#spots.sell])
 		elseif role == "shop" and m:FindFirstChild("Counter") then
-			shop(m:FindFirstChild("Counter") :: BasePart)
+			table.insert(spots.shop, m:FindFirstChild("Counter") :: BasePart)
+			shop(spots.shop[#spots.shop])
 		elseif role == "unlock" then
 			local price = S.rules.unlockPrice(#locks + 1, cfg)
 			table.insert(locks, { id = r.id, name = r.sign or r.id, price = price })
+			table.insert(spots.unlock, m:WaitForChild("Price") :: BasePart)
 			unlock(m, r.id, price)
 		elseif role == "plot" then
 			plot(m, S.tycoon)
@@ -202,17 +294,11 @@ function S:Init(cfg: any, ctx: any)
 		if not plots[outlet] then
 			return
 		end
-		local box = Instance.new("Part")
-		box.Size = Vector3.one * 1.6
-		box.Color = Color3.fromRGB(255, 210, 63)
-		box.Material = Enum.Material.Metal
-		box.CFrame = outlet.CFrame * CFrame.new(0, 0, -1.6)
-		box.Parent = outlet.Parent
-		game:GetService("Debris"):AddItem(box, 6)
+		task.spawn(ship, outlet)
 	end)
 	S.save.Ready:Connect(refresh)
 	Players.PlayerRemoving:Connect(function(p)
-		load[p], owned[p] = nil, nil
+		load[p] = nil
 	end)
 end
 
@@ -221,9 +307,6 @@ function S:Start()
 		for outlet, stages in plots do
 			local p = S.tycoon:Owner(outlet)
 			local d = p and profile(p)
-			if p then
-				owned[p] = true
-			end
 			show(stages, if d then S.rules.stage(d.level or 1, S.tycoon.cfg.levels, 5) else 1)
 		end
 		for _, p in Players:GetPlayers() do

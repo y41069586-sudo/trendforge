@@ -218,6 +218,7 @@ export function compileDelivery(prompt: string) {
     { id: "world/atmosphere", config: { preset: "day" } },
     ...(seriesSeconds ? [{ id: "core/state", config: { seriesSeconds } }] : []),
     { id: "economy/logistics", config },
+    { id: "fx/feel", config: { mood: "drive" } },
   ];
   if (seriesSeconds)
     spec.design.progression.push(

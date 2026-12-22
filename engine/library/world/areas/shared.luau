@@ -17,27 +17,24 @@ end
 function M.stage(level: number, levels: number, stages: number): number
 	return 1 + math.floor((math.max(1, level) - 1) / math.max(1, levels - 1) * (stages - 1) + 1e-6)
 end
--- One clear next step from what a player has.
-function M.goal(s: any): (string, string)
+-- One clear next step from what a player has, and the kind of place it is at.
+function M.goal(s: any): (string, string, string)
 	if s.collect then
 		if s.sell and s.load >= s.capacity then
-			return "Sell your " .. s.resource, "Your bag is full. Go to " .. s.sell
+			return "Sell your " .. s.resource, "Your bag is full. Go to " .. s.sell, "sell"
 		end
 		if s.unlock and s.coins >= s.unlockPrice then
-			return "Open " .. s.unlock, "You can afford it now"
+			return "Open " .. s.unlock, "You can afford it now", "unlock"
 		end
 		if s.shop and s.coins >= s.bagPrice then
-			return "Buy a bigger bag", "Sold at " .. s.shop
+			return "Buy a bigger bag", "Sold at " .. s.shop, "shop"
 		end
 		local hint = if s.unlock then `{s.unlock} costs {s.unlockPrice} coins` else "Sell them for coins"
-		return `Collect {s.resource} ({s.load}/{s.capacity})`, hint
+		return `Collect {s.resource} ({s.load}/{s.capacity})`, hint, "collect"
 	end
 	if s.plot then
-		if not s.owned then
-			return "Claim a free plot", "Step on the green pad"
-		end
-		return "Upgrade your building", "It earns coins while you play"
+		return s.plot[1], s.plot[2], "plot"
 	end
-	return "", ""
+	return "", "", ""
 end
 return M

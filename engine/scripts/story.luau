@@ -40,6 +40,9 @@ local function instance(class)
 		Enabled = true,
 		Triggered = signal(),
 		CFrame = rb.CFrame.new(),
+		IsA = function(_, name)
+			return name == class or name == "BasePart" and class == "Part"
+		end,
 	}
 end
 
@@ -52,6 +55,14 @@ local function mapFrom(tree)
 		local model, parts = {}, {}
 		model.GetChildren = function()
 			return table.clone(parts)
+		end
+		model.FindFirstChild = function(_, name)
+			for _, part in parts do
+				if part.Name == name then
+					return part
+				end
+			end
+			return nil
 		end
 		map[id] = model
 		for name, child in room do
@@ -190,6 +201,15 @@ local function run(harness, config, size)
 			WaitForChild = function(_, name)
 				assert(name == "Map", "Unknown workspace child")
 				return map
+			end,
+			FindFirstChild = function(_, name)
+				return if name == "Map"
+					then {
+						FindFirstChild = function(_, id)
+							return map[id]
+						end,
+					}
+					else nil
 			end,
 		}
 		env.Instance = {

@@ -10,7 +10,9 @@ local function settled(when: string)
 	assert(#world.errors == 0, when .. ": " .. tostring(world.errors[1]))
 	for _, line in world.warnings do
 		-- Boot reports a system that failed to start as a warning.
-		assert(not line:find("fehlgeschlagen", 1, true), when .. ": " .. line)
+		-- Services that are missing offline may say so, everything else is a bug.
+		local offline = line:find("lookup unavailable", 1, true) or line:find("release unconfirmed", 1, true)
+		assert(offline, when .. ": " .. line)
 	end
 end
 world.boot()
@@ -19,6 +21,8 @@ local first = world.join(spawn.CFrame + emulator.roblox.Vector3.new(0, 3, 0))
 world.run(3)
 local second = world.join(spawn.CFrame + emulator.roblox.Vector3.new(3, 3, 0))
 settled("join")
+world.enter({ first, second })
+settled("ready")
 local places = 0
 local map = world.workspace:FindFirstChild("Map")
 for _, room in if map then map:GetChildren() else {} do

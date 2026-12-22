@@ -29,6 +29,7 @@ import {
 import { breakdown } from "./economics.ts";
 import { trendBrief, repeatedLoop } from "./trends.ts";
 import { knowledge } from "./knowledge.ts";
+import { platform } from "./principles.ts";
 import { direction, specialty } from "./direction.ts";
 import { reviewExperience } from "./experience-review.ts";
 import { adopt, measureWorld, readScene } from "./measure.ts";
@@ -796,6 +797,11 @@ export async function generate(
       recall(memoryDir, current, treatment, [prompt, twist].join(" ")),
     );
     const play = plan.experience.play;
+    const roblox = platform(
+      [prompt, twist].filter(Boolean).join(". "),
+      plan.mechanics.map((m) => m.id),
+    );
+    save("platform.json", roblox);
     if (plan.flow) {
       const { checked, evidence, games } = references();
       const topics = new Set(plan.flow.options.map((option) => option.genre));
@@ -862,6 +868,7 @@ export async function generate(
         play,
         flow: plan.flow,
         guidance: knowledge(prompt),
+        platform: roblox,
         constraints: {
           excluded: plan.excluded,
           conflicts: plan.conflicts,
@@ -878,10 +885,11 @@ export async function generate(
         controls: play.controls,
         feedback: play.feedback,
         exclusions: plan.excluded,
+        platform: roblox,
         flow: plan.flow,
         prompt,
         twist,
-        task: "Choose systems, monetization, multiplayer, story and measurable tests. Plan playable spaces around the mechanics. Hints are tentative. Preserve the full prompt, including unrecognized requests and exclusions. For each missing deterministic gameplay rule, define a reusable mechanics contract with stable name and purpose, and ordered scalar call checks including success, denial and boundary cases. Cover novel mechanics outside the hints. These modules own server state and accept validated inputs. For exclusive ownership, set strategy to ownership with methods (resource string, actor number) returning boolean. Include contention, invalid release, valid release and reacquisition. For a pure integer formula set strategy to formula. Provide a single method with 1 or 2 integer inputs and integer outputs. Cover every tuple in a contiguous range with each axis varying and at most 32 checks. For a per-account session balance starting at zero with one permanent session unlock, use strategy ledger. Give 2-4 commands (server-selected account string, positive integer amount) returning the new balance or -1 on denial. Include earning before and after unlock (optionally doubled), insufficient funds, a successful and a duplicate unlock, and any ordinary or unlock-only spending or earning. Demonstrate success for each command and account isolation. Omit strategy for all other behaviors. Use an empty list only when no standalone logic is needed.",
+        task: "Choose systems, monetization, multiplayer, story and measurable tests. Install fx/feel in every game with the mood that fits the setting, it answers events of the other systems with sound, music, particles and camera on its own. Install ui/guide when players follow goals, with first false for games about searching. Plan playable spaces around the mechanics. Hints are tentative. Preserve the full prompt, including unrecognized requests and exclusions. For each missing deterministic gameplay rule, define a reusable mechanics contract with stable name and purpose, and ordered scalar call checks including success, denial and boundary cases. Cover novel mechanics outside the hints. These modules own server state and accept validated inputs. For exclusive ownership, set strategy to ownership with methods (resource string, actor number) returning boolean. Include contention, invalid release, valid release and reacquisition. For a pure integer formula set strategy to formula. Provide a single method with 1 or 2 integer inputs and integer outputs. Cover every tuple in a contiguous range with each axis varying and at most 32 checks. For a per-account session balance starting at zero with one permanent session unlock, use strategy ledger. Give 2-4 commands (server-selected account string, positive integer amount) returning the new balance or -1 on denial. Include earning before and after unlock (optionally doubled), insufficient funds, a successful and a duplicate unlock, and any ordinary or unlock-only spending or earning. Demonstrate success for each command and account isolation. Omit strategy for all other behaviors. Use an empty list only when no standalone logic is needed.",
         hints: plan.mechanics.map(({ id, systems, check }) => ({
           id,
           systems,
@@ -1182,6 +1190,8 @@ export async function generate(
             ...gates.find((g) => g.gate === "boot")?.evidence,
             ...gates.find((g) => g.gate === "site")?.evidence,
             ...gates.find((g) => g.gate === "mechanics")?.evidence,
+            ...gates.find((g) => g.gate === "client")?.evidence,
+            ...gates.find((g) => g.gate === "start")?.evidence,
             ...gates.find((g) => g.gate === "scenario")?.evidence,
           }),
         );
@@ -1190,7 +1200,14 @@ export async function generate(
         save("layout-" + round + ".json", inspection);
         for (const issue of inspection.findings)
           issues.push(finding("world", issue));
-        const review = { round, ...reviewExperience(spec, inspection) };
+        const review = {
+          round,
+          ...reviewExperience(
+            spec,
+            inspection,
+            gates.find((g) => g.gate === "start")?.evidence,
+          ),
+        };
         reviews.push(review);
         save("experience-review-" + round + ".json", review);
         const concerns = review.notes.filter((n) => n.severity === "review");

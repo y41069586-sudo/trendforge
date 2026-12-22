@@ -453,7 +453,9 @@ const layouts: Record<Activity, (t: Tools) => Plan> = {
         }),
         area("Hangar", 11, -6, "scenery", 64, 56, {
           turn: 0,
-          structure: "hall",
+          structure: "hangar",
+          material: "Concrete",
+          color: "8f959c",
           accent: look.accents[1],
         }),
       ],
@@ -594,7 +596,7 @@ const layouts: Record<Activity, (t: Tools) => Plan> = {
       ],
     };
   },
-  produce({ plots }) {
+  produce({ plots, look }) {
     const rows = Math.ceil(plots / 2);
     const rooms = Array.from({ length: plots }, (_, i) => {
       const s = i % 2 ? 1 : -1;
@@ -605,7 +607,10 @@ const layouts: Record<Activity, (t: Tools) => Plan> = {
         "plot",
         72,
         64,
-        { turn: s < 0 ? 1 : 3 },
+        {
+          turn: s < 0 ? 1 : 3,
+          accent: look.accents[i % look.accents.length],
+        },
         { sign: "Plot " + (i + 1) },
       );
     });
@@ -931,6 +936,23 @@ export function compileWorld(prompt: string, base?: number) {
             },
           ]
         : []),
+      ...(has("produce")
+        ? [
+            {
+              id: "economy/tycoon",
+              config: {
+                levels: 5,
+                // What each upgrade adds to a plot, in the order of its stages.
+                steps: [
+                  "the press",
+                  "the paint arch",
+                  "the oven",
+                  "the packer",
+                ],
+              },
+            },
+          ]
+        : []),
       ...(has("drive") || has("fly")
         ? [{ id: "vehicle/garage", config: {} }]
         : []),
@@ -948,7 +970,20 @@ export function compileWorld(prompt: string, base?: number) {
             },
           ]
         : []),
-      { id: "ui/hud", config: {} },
+      { id: "ui/hud", config: { accent: "#" + brief.look.accents[0] } },
+      { id: "ui/guide", config: { color: "#" + brief.look.accents[0] } },
+      {
+        id: "fx/feel",
+        config: {
+          mood: has("drive")
+            ? "drive"
+            : brief.look.preset === "space" || has("fly")
+              ? "wonder"
+              : brief.look.preset === "day"
+                ? "bright"
+                : "calm",
+        },
+      },
     ],
     custom: [],
   };

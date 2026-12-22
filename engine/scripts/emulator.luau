@@ -5,8 +5,8 @@
 	players. Properties are validated by Lune's Roblox reflection data, so a typo in
 	a property name fails here as it would in Roblox.
 
-	Not simulated: physics, collisions, replication, rendering, client scripts and
-	real services. Time is virtual, a minute of play takes milliseconds.
+	Not simulated: physics, collisions, replication, rendering and real services.
+	client.luau adds the scripts, screen and input of one player. Time is virtual, a minute of play takes milliseconds.
 ]]
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -22,13 +22,22 @@ local bases: { [string]: { string } } = {
 	MeshPart = { "BasePart", "PVInstance" },
 	Model = { "PVInstance" },
 	Workspace = { "Model", "PVInstance" },
-	TextLabel = { "GuiObject" },
 	Frame = { "GuiObject" },
+	ScrollingFrame = { "GuiObject" },
+	TextLabel = { "GuiObject" },
+	ImageLabel = { "GuiObject" },
+	TextBox = { "GuiObject" },
+	TextButton = { "GuiObject", "GuiButton" },
+	ImageButton = { "GuiObject", "GuiButton" },
+	ScreenGui = { "LayerCollector" },
+	BillboardGui = { "LayerCollector" },
+	SurfaceGui = { "LayerCollector" },
+	LocalScript = { "Script" },
 }
 local events = {}
 for name in
 	string.gmatch(
-		"Touched TouchEnded Triggered PromptShown Changed PlayerAdded PlayerRemoving CharacterAdded CharacterRemoving Died HealthChanged OnServerEvent Heartbeat Stepped ChildAdded ChildRemoved DescendantAdded Destroying AncestryChanged Completed Ended PromptGamePassPurchaseFinished PromptProductPurchaseFinished MouseClick Seated MoveToFinished StateChanged Running Jumping",
+		"Touched TouchEnded Triggered PromptShown Changed PlayerAdded PlayerRemoving CharacterAdded CharacterRemoving Died HealthChanged OnServerEvent Heartbeat Stepped ChildAdded ChildRemoved DescendantAdded Destroying AncestryChanged Completed Ended PromptGamePassPurchaseFinished PromptProductPurchaseFinished MouseClick Seated MoveToFinished StateChanged Running Jumping OnClientEvent RenderStepped PreRender Activated MouseButton1Click MouseEnter MouseLeave InputBegan InputEnded InputChanged JumpRequest Event FocusLost LastInputTypeChanged",
 		"%a+"
 	)
 do
@@ -42,6 +51,7 @@ local runtime: { [string]: any } = {
 	LocalTransparencyModifier = 0,
 	MoveDirection = roblox.Vector3.zero,
 	FloorMaterial = roblox.Enum.Material.Plastic,
+	CameraOffset = roblox.Vector3.zero,
 	IsLoaded = true,
 	TimeLength = 1,
 }
@@ -158,6 +168,17 @@ local function open(path: string)
 			if added then
 				added.fire(child)
 			end
+			local node = parent
+			while node do
+				local deep = data[node].signals.DescendantAdded
+				if deep then
+					deep.fire(child)
+					for _, c in child:GetDescendants() do
+						deep.fire(c)
+					end
+				end
+				node = data[node].parent
+			end
 		end
 	end
 	function meta.__index(self: any, k: string): any
@@ -226,6 +247,9 @@ local function open(path: string)
 		end
 		local before = d.props[k]
 		d.props[k] = value
+		if before ~= value and k == "Health" and d.signals.HealthChanged then
+			d.signals.HealthChanged.fire(value)
+		end
 		if before ~= value and d.watch["p:" .. k] then
 			d.watch["p:" .. k].fire()
 		end
@@ -444,11 +468,39 @@ local function open(path: string)
 		data[self].props.Playing = false
 	end
 	function methods.Emit() end
-	function methods.FireClient(_: any, player: any, ...)
-		table.insert(world.sent, { player = player, args = { ... } })
+	-- Remotes copy tables and refuse what Roblox cannot send.
+	local function packed(value: any): any
+		assert(type(value) ~= "function" and type(value) ~= "thread", "Remotes cannot send functions")
+		if type(value) ~= "table" or data[value] then
+			return value
+		end
+		local copy = {}
+		for k, v in value do
+			assert(type(k) == "string" or type(k) == "number", "Remotes need string or number keys")
+			copy[k] = packed(v)
+		end
+		return copy
 	end
-	function methods.FireAllClients(_: any, ...)
-		table.insert(world.sent, { args = { ... } })
+	function methods.FireClient(self: any, player: any, ...)
+		local args = packed({ ... })
+		table.insert(world.sent, { player = player, args = args })
+		if world.local_player == player then
+			self.OnClientEvent.fire(table.unpack(args))
+		end
+	end
+	function methods.FireAllClients(self: any, ...)
+		local args = packed({ ... })
+		table.insert(world.sent, { args = args })
+		if world.local_player then
+			self.OnClientEvent.fire(table.unpack(args))
+		end
+	end
+	function methods.FireServer(self: any, ...)
+		assert(world.local_player, "FireServer needs a client")
+		self.OnServerEvent.fire(world.local_player, table.unpack(packed({ ... })))
+	end
+	function methods.Fire(self: any, ...)
+		self.Event.fire(...)
 	end
 
 	-- Services
@@ -508,15 +560,27 @@ local function open(path: string)
 	service("TweenService", {
 		Create = function(_, item, info, goal)
 			local tween = { Completed = signal() }
+			local turn = 0
+			for k in goal do
+				-- An unknown property fails when the tween is made, as in Roblox.
+				local _ = item[k]
+			end
 			function tween.Play()
-				task.delay(info.Time or 1, function()
+				turn += 1
+				local mine = turn
+				task.delay((info.Time or 1) + (info.Delay or 0), function()
+					if mine ~= turn or data[item].gone then
+						return
+					end
 					for k, v in goal do
 						item[k] = v
 					end
 					tween.Completed.fire()
 				end)
 			end
-			function tween.Cancel() end
+			function tween.Cancel()
+				turn += 1
+			end
 			return tween
 		end,
 	})
@@ -582,8 +646,11 @@ local function open(path: string)
 		end
 		return node
 	end
-	for _, name in { "Workspace", "ReplicatedStorage", "ServerScriptService", "Lighting" } do
+	for _, name in { "Workspace", "ReplicatedStorage", "ServerScriptService", "Lighting", "StarterPlayer" } do
 		services[name] = import(place:GetService(name), game)
+	end
+	if not services.Workspace:FindFirstChild("Terrain") then
+		make(nil, "Terrain").Parent = services.Workspace
 	end
 	for _, s in services do
 		if not data[s].parent then
@@ -634,8 +701,8 @@ local function open(path: string)
 	end
 	-- Not part of Lune. Plain tables hold what the code sets.
 	env.TweenInfo = {
-		new = function(time: number?)
-			return { Time = time or 1 }
+		new = function(time: number?, _style: any, _direction: any, _count: number?, _back: boolean?, wait: number?)
+			return { Time = time or 1, Delay = wait or 0 }
 		end,
 	}
 	for _, name in { "RaycastParams", "OverlapParams" } do
@@ -657,8 +724,8 @@ local function open(path: string)
 			return node
 		end,
 	}
-	local function execute(script: any): any
-		local scope = setmetatable({ script = script }, { __index = env })
+	local function execute(script: any, side: any?): any
+		local scope = setmetatable({ script = script }, { __index = side or env })
 		return luau.load(data[script].real.Source, {
 			debugName = script:GetFullName(),
 			environment = scope :: any,
@@ -676,7 +743,7 @@ local function open(path: string)
 	world.require = env.require
 
 	-- Control for checks
-	function world.run(seconds: number)
+	local function advance(seconds: number)
 		local goal = world.now + seconds
 		while true do
 			local best: number? = nil
@@ -694,6 +761,20 @@ local function open(path: string)
 			resume(row.thread, table.unpack(row.args))
 		end
 		world.now = goal
+	end
+	function world.run(seconds: number)
+		if world.frame then
+			-- With a screen attached, time passes in frames.
+			local left = seconds
+			while left > 1e-6 do
+				local step = math.min(left, 1 / 30)
+				advance(step)
+				world.frame(step)
+				left -= step
+			end
+		else
+			advance(seconds)
+		end
 		local beat = data[services.RunService].signals.Heartbeat
 		if beat then
 			beat.fire(seconds)
@@ -770,10 +851,43 @@ local function open(path: string)
 		world.run(0.05)
 		return true
 	end
+	-- Games with a ready check only start once enough players confirmed at spawn.
+	function world.enter(roster: { any })
+		local spot = services.Workspace:FindFirstChild("SpawnLocation")
+		local root = services.ReplicatedStorage:FindFirstChild("Trendforge")
+		if not spot or not spot:FindFirstChildOfClass("ProximityPrompt") or root:GetAttribute("EntryOpen") then
+			return
+		end
+		for _ = 1, 8 do
+			for _, p in roster do
+				if not p:GetAttribute("EntryReady") then
+					world.move(p, spot.Position + roblox.Vector3.new(0, 3, 0))
+					world.use(p, spot)
+				end
+			end
+			world.run(3.6)
+			if root:GetAttribute("EntryOpen") then
+				return
+			end
+			table.insert(roster, world.join(spot.CFrame + roblox.Vector3.new(0, 3, 0)))
+		end
+		error("The ready check never starts the game")
+	end
 	function world.touch(part: any, p: any)
 		part.Touched.fire(p.Character.PrimaryPart)
 		world.run(0.05)
 	end
+	world.internal = {
+		data = data,
+		env = env,
+		execute = execute,
+		make = make,
+		players = players,
+		services = services,
+		signal = signal,
+		special = special,
+		task = task,
+	}
 	return world
 end
 

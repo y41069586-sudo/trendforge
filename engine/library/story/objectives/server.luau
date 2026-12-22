@@ -10,6 +10,10 @@ local function publish()
 		if row then row.chapter .. " • " .. row.text .. " (" .. s.done .. "/" .. (row.count or 1) .. ")" else ""
 	)
 	root:SetAttribute("Hint", "")
+	local map = workspace:FindFirstChild("Map")
+	local room = row and row.room and map and map:FindFirstChild(row.room)
+	local point = room and room:FindFirstChild("Waypoint")
+	root:SetAttribute("GoalAt", if point and point:IsA("BasePart") then point.Position else nil)
 	if row and s.done == 0 then
 		task.delay(S.delay, function()
 			if S.state == s and s.index == i then

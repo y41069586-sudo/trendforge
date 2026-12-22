@@ -115,6 +115,8 @@ export function compileRoute(prompt: string, places = loadPlaces()) {
       "story/objectives",
       "ui/hud",
       "ui/notify",
+      "fx/feel",
+      "ui/guide",
     ].map((id) => ({
       id,
       config:
@@ -122,7 +124,11 @@ export function compileRoute(prompt: string, places = loadPlaces()) {
           ? { teamKeys: true }
           : id === "world/atmosphere"
             ? { preset: "dusk" }
-            : {},
+            : id === "fx/feel"
+              ? { mood: "calm" }
+              : id === "ui/guide"
+                ? { first: false, delay: 45 }
+                : {},
     })),
     custom: [
       {

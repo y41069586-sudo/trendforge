@@ -165,6 +165,7 @@ local function apply(rule: any, players: { Player })
 		worldChanged()
 	end
 end
+local fired: { [string]: boolean } = {}
 -- Conditions about players filter who is affected.
 local function try(rule: any, players: { Player }): boolean
 	local now = os.clock()
@@ -186,6 +187,8 @@ local function try(rule: any, players: { Player }): boolean
 		S.gate.mark(rule, p, now)
 	end
 	S.Fired:Fire(rule.id, chosen)
+	fired[rule.id] = true
+	S:Lead()
 	apply(rule, chosen)
 	return true
 end
@@ -217,17 +220,35 @@ function S:Init(cfg: any, ctx: any)
 	if cfg.goal ~= "" then
 		root:SetAttribute("Objective", cfg.goal)
 	end
+	local prompts: { [string]: { any } } = {}
+	local begun: { [BasePart]: boolean } = {}
 	for _, rule in S.list do
 		for _, e in rule.effects do
 			if e.thing ~= "" then
-				find(e.thing)
+				local part = find(e.thing)
+				if (e.act == "open" or e.act == "close") and rule.on ~= "leave" and not begun[part] then
+					-- What a rule closes or lets appear starts out open.
+					begun[part] = true
+					door(part, e.act == "close")
+				end
 			end
 		end
-		if rule.on == "use" then
+		if rule.on == "use" and prompts[rule.thing] then
+			-- Rules about the same thing share one prompt.
+			table.insert(prompts[rule.thing], rule)
+		elseif rule.on == "use" then
 			local part = find(rule.thing)
+			local group = { rule }
+			prompts[rule.thing] = group
 			local prompt: ProximityPrompt
 			prompt = S.zones:Prompt(part, rule.label, function(p: Player)
-				if try(rule, { p }) and rule.limit == "world" then
+				local gone = false
+				for _, each in group do
+					if try(each, { p }) and each.limit == "world" then
+						gone = true
+					end
+				end
+				if gone then
 					-- Taken for good, so it leaves the world.
 					prompt.Enabled = false
 					part.Transparency = 1
@@ -237,6 +258,7 @@ function S:Init(cfg: any, ctx: any)
 		end
 	end
 	local function joined(p: Player)
+		S:Lead()
 		for _, rule in S.list do
 			if rule.on == "join" then
 				try(rule, { p })
@@ -250,7 +272,42 @@ function S:Init(cfg: any, ctx: any)
 	Players.PlayerRemoving:Connect(function(p)
 		S.gate.forget(p)
 		turn[p] = nil
+		task.defer(function()
+			S:Lead()
+		end)
 	end)
+	S:Lead()
+end
+
+-- Leads to the first thing that has not done anything yet.
+function S:Lead()
+	for _, rule in S.list do
+		-- Nobody is sent to a place that needs more players than there are.
+		local enough = rule.on ~= "stand" or (rule.count or 1) <= #Players:GetPlayers()
+		if rule.thing ~= "" and not fired[rule.id] and rule.on ~= "leave" and enough then
+			root:SetAttribute("GoalAt", find(rule.thing).Position)
+			return
+		end
+	end
+	root:SetAttribute("GoalAt", nil)
+end
+function S:Rule(id: string): any
+	for _, rule in S.list do
+		if rule.id == id then
+			return rule
+		end
+	end
+	return nil
+end
+-- Where a rule shows its effect, or where it was triggered.
+function S:Place(id: string): Vector3?
+	local rule = S:Rule(id)
+	for _, e in rule.effects do
+		if e.thing ~= "" then
+			return find(e.thing).Position
+		end
+	end
+	return if rule.thing ~= "" then find(rule.thing).Position else nil
 end
 
 local function standing(part: BasePart): { Player }

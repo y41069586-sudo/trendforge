@@ -1,0 +1,136 @@
+--!strict
+-- Turns what installed systems report into cues for the players concerned.
+local Players = game:GetService("Players")
+local S = {} :: any
+local allowed: { [any]: (number) -> boolean } = {}
+local spoke: { [any]: number } = {}
+
+local function place(p: Player): Vector3?
+	local character = p.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return if root and root:IsA("BasePart") then root.Position else nil
+end
+function S:Cue(target: Player | "all", name: string, more: { at: Vector3?, text: string?, part: BasePart? }?)
+	assert(S.rules.cues[name], "Unknown cue " .. name)
+	local gate = allowed[target] or S.rules.limit(12)
+	allowed[target] = gate
+	if not gate(os.clock()) then
+		return
+	end
+	local at = more and more.at
+	if not at and target ~= "all" then
+		at = place(target :: Player)
+	end
+	spoke[target] = os.clock()
+	S.net:Send(target, "cue", { name = name, at = at, text = more and more.text, part = more and more.part })
+end
+
+function S:Init(_cfg: any, ctx: any)
+	S.rules = ctx.shared["fx/feel"]
+	S.net = ctx.systems["core/net"]
+	S.systems = ctx.systems
+	Players.PlayerRemoving:Connect(function(p)
+		allowed[p] = nil
+		spoke[p] = nil
+	end)
+end
+
+function S:Start()
+	-- Everything has run Init by now, so all signals exist.
+	local function on(id: string, name: string, react: (...any) -> ())
+		local system = S.systems[id]
+		if system and system[name] then
+			system[name]:Connect(react)
+		end
+	end
+	local function own(cue: string)
+		return function(p: Player)
+			S:Cue(p, cue)
+		end
+	end
+	on("world/areas", "Collected", function(p, n)
+		S:Cue(p, "collect", { text = "+" .. tostring(n) })
+	end)
+	on("world/areas", "Sold", function(p, n)
+		S:Cue(p, "coins", { text = "+" .. tostring(n) })
+	end)
+	on("economy/logistics", "Delivered", function(p, n)
+		S:Cue(p, "coins", { text = "+" .. tostring(n) })
+	end)
+	on("world/areas", "Unlocked", own("open"))
+	on("economy/tycoon", "Claimed", own("open"))
+	on("world/checkpoints", "Passed", own("gate"))
+	on("world/checkpoints", "Finished", own("finish"))
+	on("world/checkpoints", "Rescued", own("fall"))
+	on("economy/currency", "Paid", own("reward"))
+	on("economy/currency", "Refused", function(p, key, missing)
+		S:Cue(p, "deny", { text = `{missing} {key} missing` })
+	end)
+	on("world/areas", "Full", function(p)
+		S:Cue(p, "deny", { text = "Bag full" })
+	end)
+	on("world/doors", "Locked", function(_, p)
+		S:Cue(p, "deny", { text = "Locked" })
+	end)
+	-- Whatever else a prompt does, including custom code, gets a small answer.
+	on("world/triggers", "Used", function(p, part)
+		local now = os.clock()
+		if now - math.max(spoke[p] or -1, spoke.all or -1) > 0.1 then
+			S:Cue(p, "tick", { at = part.Position, part = part })
+		end
+	end)
+	on("player/health", "Downed", own("fail"))
+	on("player/combat", "Hit", own("step"))
+	on("npc/agent", "Warning", own("alert"))
+	on("story/objectives", "Changed", function(_, done)
+		S:Cue("all", if done then "finish" else "reward")
+	end)
+	on("world/doors", "Opened", function(_, p)
+		if p then
+			S:Cue(p, "open")
+		end
+	end)
+	local rules = S.systems["core/rules"]
+	if rules then
+		local cues: { [string]: string } = {}
+		for _, rule in rules.list do
+			cues[rule.id] = S.rules.cueFor(rule)
+		end
+		on("core/rules", "Fired", function(id, who)
+			local rule = rules:Rule(id)
+			local at = rules:Place(id)
+			if S.rules.isShared(rule) then
+				S:Cue("all", cues[id], { at = at })
+			else
+				for _, p in who do
+					S:Cue(p, cues[id], { text = S.rules.label(rule) })
+				end
+			end
+		end)
+	end
+	-- Goals without a system of their own still mark progress.
+	local goals = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge")
+	if not S.systems["story/objectives"] and not rules then
+		local before = goals:GetAttribute("Objective")
+		goals:GetAttributeChangedSignal("Objective"):Connect(function()
+			local now = goals:GetAttribute("Objective")
+			if before and now and now ~= before then
+				S:Cue("all", "step")
+			end
+			before = now
+		end)
+	end
+	-- Rounds announce themselves through an attribute.
+	local root = goals
+	root:GetAttributeChangedSignal("RoundState"):Connect(function()
+		local state = root:GetAttribute("RoundState")
+		if state == "Won" then
+			S:Cue("all", "finish")
+		elseif state == "Lost" then
+			S:Cue("all", "fail")
+		elseif state == "Playing" then
+			S:Cue("all", "lap")
+		end
+	end)
+end
+return S

@@ -25,4 +25,16 @@ return function(t: any)
 		end
 		t.expect((d.rebirth or 0) > 0).toBe(true)
 	end)
+	t.test("the goal only asks for an upgrade that can be paid", function()
+		local c = { base = 5, levels = 6 }
+		local _, _, pad = M.goal({}, false, 0, c)
+		t.expect(pad).toBe("claim")
+		local text, _, none = M.goal({}, true, 10, c)
+		t.expect(text).toBe("Earn 25 coins (10/25)")
+		t.expect(none).toBe("")
+		_, _, pad = M.goal({}, true, 25, c)
+		t.expect(pad).toBe("upgrade")
+		_, _, pad = M.goal({ level = 6 }, true, 9999, c)
+		t.expect(pad).toBe("rebirth")
+	end)
 end

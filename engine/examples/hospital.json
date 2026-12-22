@@ -552,6 +552,12 @@
   },
   "systems": [
     {
+      "id": "fx/feel",
+      "config": {
+        "mood": "tense"
+      }
+    },
+    {
       "id": "core/party",
       "config": {
         "capacity": 4

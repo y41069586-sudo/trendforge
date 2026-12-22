@@ -15,6 +15,9 @@ local function publish(p: Player)
 	end
 end
 function S:Init(cfg: any, ctx: any)
+	-- Paid(player, key, price) and Refused(player, key, missing)
+	S.Paid = ctx.shared["core/signal"].new()
+	S.Refused = ctx.shared["core/signal"].new()
 	S.cfg = cfg
 	S.save = ctx.systems["core/save"]
 	S.rules = ctx.shared["economy/currency"]
@@ -44,6 +47,12 @@ function S:Buy(p: Player, key: string, n: number, grant: any)
 	end)
 	if ok then
 		publish(p)
+		S.Paid:Fire(p, key, n)
+	else
+		local missing = n - (S:Balance(p, key) or 0)
+		if missing > 0 then
+			S.Refused:Fire(p, key, missing)
+		end
 	end
 	return ok
 end

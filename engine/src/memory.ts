@@ -83,6 +83,8 @@ const record = z
         z.enum([
           ...required,
           "boot",
+          "client",
+          "start",
           "site",
           "mechanics",
           "scenario",

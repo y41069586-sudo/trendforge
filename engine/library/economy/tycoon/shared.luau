@@ -21,4 +21,20 @@ function M.advance(d: any, cfg: any, reset: boolean)
 	end
 	return true
 end
+-- What an owner should do next and which pad it happens at.
+function M.goal(d: any, owned: boolean, coins: number, cfg: any): (string, string, string)
+	if not owned then
+		return "Claim a free plot", "Use the green pad", "claim"
+	end
+	local production, price = M.quote(d, cfg)
+	local next = cfg.steps and cfg.steps[d.level or 1]
+	if coins < price then
+		local reason = if next then `Next up: {next}` else `Your plot makes {production} coins on its own`
+		return `Earn {price} coins ({math.floor(coins)}/{price})`, reason, ""
+	end
+	if (d.level or 1) >= cfg.levels then
+		return "Start over with a bonus", "Rebirth is ready on your plot", "rebirth"
+	end
+	return "Buy " .. (next or "the next upgrade"), "You can afford it now", "upgrade"
+end
 return M

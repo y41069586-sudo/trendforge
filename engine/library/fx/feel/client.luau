@@ -1,0 +1,293 @@
+--!strict
+-- Plays cues: notes, particles, floating numbers, camera kicks. Keeps the music
+-- going and lets every button answer.
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+local GuiService = game:GetService("GuiService")
+local Debris = game:GetService("Debris")
+local player = Players.LocalPlayer
+local S = {} :: any
+local voices = 0
+local heat = 0
+local offset = 0
+local baseFov: number? = nil
+
+local function play(id: string, speed: number, volume: number, delay: number?)
+	if volume <= 0.001 or voices >= 28 then
+		return
+	end
+	voices += 1
+	task.delay(delay or 0, function()
+		local sound = Instance.new("Sound")
+		sound.SoundId = id
+		sound.PlaybackSpeed = speed
+		sound.Volume = volume
+		sound.Parent = SoundService
+		sound.Ended:Once(function()
+			sound:Destroy()
+		end)
+		sound.Destroying:Once(function()
+			voices -= 1
+		end)
+		Debris:AddItem(sound, 6)
+		sound:Play()
+	end)
+end
+local function burst(at: Vector3, color: Color3, count: number)
+	local holder = Instance.new("Part")
+	holder.Anchored = true
+	holder.CanCollide = false
+	holder.CanQuery = false
+	holder.CanTouch = false
+	holder.Transparency = 1
+	holder.Size = Vector3.new(1, 1, 1)
+	holder.Position = at
+	-- Sparks fly out and fall, a second emitter leaves a soft glow.
+	local sparks = Instance.new("ParticleEmitter")
+	sparks.Enabled = false
+	sparks.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
+	sparks.LightEmission = 0.8
+	sparks.Lifetime = NumberRange.new(0.45, 0.9)
+	sparks.Speed = NumberRange.new(10, 22)
+	sparks.SpreadAngle = Vector2.new(180, 180)
+	sparks.Acceleration = Vector3.new(0, -38, 0)
+	sparks.Drag = 2
+	sparks.Rotation = NumberRange.new(0, 360)
+	sparks.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.9),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	sparks.Parent = holder
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 14
+	light.Brightness = 3
+	light.Parent = holder
+	holder.Parent = workspace
+	sparks:Emit(count)
+	TweenService:Create(light, TweenInfo.new(0.5), { Brightness = 0 }):Play()
+	Debris:AddItem(holder, 1.4)
+end
+local function float(at: Vector3, text: string, color: Color3)
+	local holder = Instance.new("Attachment")
+	holder.WorldPosition = at + Vector3.new(0, 3, 0)
+	holder.Parent = workspace.Terrain
+	local gui = Instance.new("BillboardGui")
+	gui.Size = UDim2.fromOffset(220, 44)
+	gui.AlwaysOnTop = true
+	gui.LightInfluence = 0
+	gui.Adornee = holder
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBlack
+	label.TextSize = if #text > 6 then 20 else 30
+	label.Text = text
+	label.TextColor3 = color
+	label.TextStrokeTransparency = 0.2
+	label.Parent = gui
+	gui.Parent = player:WaitForChild("PlayerGui")
+	local info = TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(gui, info, { StudsOffset = Vector3.new(0, 4, 0) }):Play()
+	TweenService:Create(label, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	Debris:AddItem(gui, 1)
+	Debris:AddItem(holder, 1)
+end
+-- The thing that was used lights up for a moment.
+local function glow(part: Instance, color: Color3)
+	local light = Instance.new("Highlight")
+	light.Adornee = part
+	light.FillColor = color
+	light.FillTransparency = 0.55
+	light.OutlineColor = Color3.new(1, 1, 1)
+	light.OutlineTransparency = 0.2
+	light.Parent = player:WaitForChild("PlayerGui")
+	TweenService:Create(light, TweenInfo.new(0.35), { FillTransparency = 1, OutlineTransparency = 1 }):Play()
+	Debris:AddItem(light, 0.4)
+end
+local function flash(color: Color3)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Flash"
+	gui.DisplayOrder = 60
+	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	gui.ResetOnSpawn = false
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.fromScale(1, 1)
+	frame.BorderSizePixel = 0
+	frame.BackgroundColor3 = color
+	frame.BackgroundTransparency = 0.7
+	frame.Parent = gui
+	gui.Parent = player:WaitForChild("PlayerGui")
+	TweenService:Create(frame, TweenInfo.new(0.35), { BackgroundTransparency = 1 }):Play()
+	Debris:AddItem(gui, 0.4)
+end
+local function kick(zoom: number, shake: number)
+	local strength = S.cfg.camera
+	local camera = workspace.CurrentCamera
+	-- Cutscenes own the camera, and some players get sick from movement.
+	if strength == 0 or GuiService.ReducedMotionEnabled or not camera or camera.CameraType == Enum.CameraType.Scriptable then
+		return
+	end
+	if zoom ~= 0 then
+		local home: number = baseFov or camera.FieldOfView
+		baseFov = home
+		camera.FieldOfView = home + zoom * strength
+		local back = TweenService:Create(
+			camera,
+			TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+			{ FieldOfView = home }
+		)
+		back.Completed:Once(function()
+			baseFov = nil
+		end)
+		back:Play()
+	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if shake > 0 and humanoid then
+		offset += 1
+		local mine = offset
+		task.spawn(function()
+			local start = humanoid.CameraOffset
+			for step = 1, 8 do
+				if offset ~= mine or not humanoid.Parent then
+					return
+				end
+				local left = shake * strength * (1 - step / 8)
+				humanoid.CameraOffset = start
+					+ Vector3.new(math.sin(step * 9.7) * left, math.cos(step * 7.3) * left, 0)
+				task.wait(0.03)
+			end
+			humanoid.CameraOffset = start
+		end)
+	end
+end
+
+local streak, lastCollect = 0, 0
+function S:Cue(name: string, at: Vector3?, text: string?, part: Instance?)
+	local look = S.rules.cues[name]
+	if not look then
+		return
+	end
+	local lift = 0
+	if name == "collect" or name == "step" or name == "gate" then
+		local now = os.clock()
+		streak = if now - lastCollect < 1.6 then streak + 1 else 1
+		lastCollect = now
+		lift = S.rules.climb(streak)
+	end
+	for _, n in look.notes do
+		play(S.rules.tone, S.rules.speed(n[1] + lift), n[3] * S.cfg.effects, n[2])
+	end
+	if look.extra then
+		play(S.rules[look.extra], look.speed or 1, 0.5 * S.cfg.effects)
+	end
+	local color = Color3.fromHex(look.color)
+	if at and look.burst > 0 then
+		burst(at, color, look.burst)
+	end
+	if at and text then
+		float(at, text, color)
+	end
+	if part then
+		glow(part, color)
+	end
+	if look.flash then
+		flash(Color3.fromHex(look.flash))
+	end
+	kick(look.zoom, look.shake)
+	heat = S.rules.warm(heat, look.heat)
+	S.Played:Fire(name)
+end
+function S:Mood(name: string)
+	assert(S.rules.moods[name], "Unknown mood " .. name)
+	S.mood = name
+end
+function S:Heat(amount: number?): number
+	if amount then
+		heat = S.rules.warm(heat, amount)
+	end
+	return heat
+end
+
+local function answer(button: Instance)
+	if not button:IsA("GuiButton") then
+		return
+	end
+	local scale = Instance.new("UIScale")
+	scale.Parent = button
+	local quick = TweenInfo.new(0.08)
+	button.MouseEnter:Connect(function()
+		TweenService:Create(scale, quick, { Scale = 1.04 }):Play()
+	end)
+	button.MouseLeave:Connect(function()
+		TweenService:Create(scale, quick, { Scale = 1 }):Play()
+	end)
+	button.Activated:Connect(function()
+		play(S.rules.tone, S.rules.speed(12), 0.35 * S.cfg.effects)
+		scale.Scale = 0.94
+		TweenService:Create(scale, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	end)
+end
+
+function S:Init(cfg: any, ctx: any)
+	S.cfg = cfg
+	S.rules = ctx.shared["fx/feel"]
+	S.mood = cfg.mood
+	S.Played = ctx.shared["core/signal"].new()
+	ctx.systems["core/net"].Message:Connect(function(topic, data)
+		if topic == "cue" then
+			S:Cue(data.name, data.at, data.text, data.part)
+		end
+	end)
+	local gui = player:WaitForChild("PlayerGui")
+	gui.DescendantAdded:Connect(answer)
+	for _, node in gui:GetDescendants() do
+		answer(node)
+	end
+	local function alive(character: Model)
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		if not humanoid or not humanoid:IsA("Humanoid") then
+			return
+		end
+		local before = humanoid.Health
+		humanoid.HealthChanged:Connect(function(now)
+			if now < before - 0.5 then
+				S:Cue("hurt")
+			end
+			before = now
+		end)
+	end
+	player.CharacterAdded:Connect(alive)
+	if player.Character then
+		task.spawn(alive, player.Character)
+	end
+end
+
+function S:Start()
+	local root = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge")
+	local bar = 0
+	local last = os.clock()
+	while true do
+		-- A running clock or the last seconds of a round keep the pressure up.
+		local left = root:GetAttribute("RoundTimeLeft")
+		local floor = if player:GetAttribute("RunStart") ~= nil
+			then 0.5
+			elseif type(left) == "number" and left > 0 and left < 20 then 0.75
+			else 0
+		local now = os.clock()
+		heat = S.rules.cool(heat, now - last, floor)
+		last = now
+		local beat = 60 / S.rules.moods[S.mood].bpm
+		if S.cfg.music > 0 and player:GetAttribute("Quiet") ~= true then
+			for _, n in S.rules.bar(S.mood, bar, heat) do
+				play(S.rules.tone, S.rules.speed(n.semitone), n.gain * S.cfg.music, n.beat * beat)
+			end
+		end
+		bar += 1
+		task.wait(beat * 4)
+	end
+end
+return S

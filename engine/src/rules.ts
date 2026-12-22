@@ -129,7 +129,7 @@ const known: [RegExp, Thing["shape"]][] = [
   [/aufzug|lift|elevator|brücke|bridge|plattform|platform|insel/, "lift"],
   [/portal|teleporter|pad|trampolin/, "pad"],
   [
-    /kugel|orb|kristall|crystal|stern|star|ei\b|egg|münze|coin|batterie|battery|schlüssel|key|gem|juwel/,
+    /kugel|orb|kristall|crystal|stern|star|ei\b|egg|münze|coin|batterie|battery|schlüssel|key|gem|juwel|relikt|relic|idol|artefakt|artifact/,
     "orb",
   ],
 ];
@@ -201,7 +201,7 @@ const verbs: [Effect["act"], RegExp][] = [
   ],
   [
     "close",
-    /bleib\p{L}* .*(?:zu|geschlossen)\b|stays? (?:closed|shut)|schließ|geht .* zu\b|\bcloses?\b|\bshuts?\b|verriegel|locks/u,
+    /bleib\p{L}* .*(?:zu|geschlossen)\b|stays? (?:closed|shut)|schließ|geht .* zu\b|\bcloses?\b|\bshuts?\b|verriegel|locks|erschein|taucht .* auf\b|(?<!dis)\bappears?\b/u,
   ],
   [
     "open",
@@ -329,7 +329,7 @@ export function readRules(prompt: string): Mechanics {
           ...(hold ? { seconds: Number(hold[1]) } : {}),
         });
       else if (
-        /zieh|drück|press|\bpull|push|benutz|\buses?\b|aktivier|activat|schl[aä]g|\bhits?\b|dreh|\bturns?\b|umleg|flip|läute|\brings?\b|trink|drinks?\b|\bisst\b|\beats?\b/.test(
+        /zieh|drück|nimmt|nehm|greif|stiehl|\btakes?\b|\bgrabs?\b|\bsteals?\b|press|\bpull|push|benutz|\buses?\b|aktivier|activat|schl[aä]g|\bhits?\b|dreh|\bturns?\b|umleg|flip|läute|\brings?\b|trink|drinks?\b|\bisst\b|\beats?\b/.test(
           text,
         ) &&
         what &&
