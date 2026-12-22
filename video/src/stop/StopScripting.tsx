@@ -7,7 +7,7 @@
 import type React from "react";
 import { AbsoluteFill, Audio, Easing, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { BG, WavyGrid } from "../short/kit";
-import { CLAY, EXPO, INK, LIME, LIME_D, Label, RBrick, UI, episode, ez, lerp, pulse, sp, wide } from "../two/kit";
+import { CLAY, EXPO, INK, LIME, LIME_D, RBrick, UI, episode, ez, lerp, pulse, sp, wide } from "../two/kit";
 import CLIPS from "./clips.json";
 import LAYOUT from "./layout.json";
 import RAW from "./words.json";
@@ -351,14 +351,12 @@ export function StopScripting({ sound = true }: { sound?: boolean }) {
   const back = ez(t, LOOP, LOOP + 0.42, Easing.bezier(0.22, 1, 0.36, 1));
   const away = 1500 * ez(t, LOOP - 0.05, LOOP + 0.3, EXPO);
   const cap = (540 - stand(t).cx) * 0.06;
-  const pics = (t < SOON + 0.2 || t > at("island")) && !(t > UNTIL + 0.2 && t < ASK);
   return (
     <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>
       <WavyGrid t={t} />
       <AbsoluteFill style={{ transform: `scale(${cam.toFixed(4)})` }}>
         <AbsoluteFill style={{ transform: `translateY(${px(-away)})` }}>
           <Scenes t={t} />
-          {pics && <Label x={36} y={t < SOON + 0.2 ? 1172 : t > JOIN - 0.3 ? 1010 : 1118}>Illustration</Label>}
         </AbsoluteFill>
         <Save t={t} />
         <Risebrick t={t} />
@@ -370,7 +368,6 @@ export function StopScripting({ sound = true }: { sound?: boolean }) {
         {t > LOOP && (
           <AbsoluteFill style={{ transform: `translateY(${px((1 - back) * 1500)})` }}>
             <Scene t={0} site="hook" />
-            <Label x={36} y={1172}>Illustration</Label>
           </AbsoluteFill>
         )}
         <Mascot t={t} />
