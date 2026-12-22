@@ -44,7 +44,7 @@ function Island({ t, site, x = 0, y = 0, s = 1 }: { t: number; site: Site; x?: n
   // things that flew up and away park above the island: wipe the sky once they are gone
   const gone = site === "shop" ? at("play") - 0.05 : site === "lag" ? at("Smooth") - 0.2 : 99;
   const sky = 360 * ez(t, gone, gone + 0.22);
-  const mask = `linear-gradient(transparent ${px(sky)}, #000 ${px(sky + 46)})`;
+  const mask = `linear-gradient(transparent ${px(sky)}, #000 ${px(sky + 46)}, #000 1130px, transparent 1198px)`;
   return (
     <div style={{ position: "absolute", left: 0, top: 40, width: 1080, height: 1200, transform: `translate(${px(x)}, ${px(y)}) scale(${s.toFixed(4)})`, transformOrigin: "50% 65%" }}>
       <div style={{ position: "absolute", left: 160, top: 1020, width: 760, height: 90, background: "radial-gradient(closest-side, rgba(30,40,60,0.20), rgba(30,40,60,0))" }} />
