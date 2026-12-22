@@ -304,7 +304,7 @@ def scene_kill():
         smoke((3.6, 0.2, 0.3), ar + 0.36)
         for i in range(7):
             d = guy(i + 1)
-            s_ = Vector((-6.0 - (i % 2) * 0.3, -2.9 + 0.75 * (i % 5), 0))
+            s_ = Vector((-5.3 - (i % 2) * 0.3, -2.9 + 0.75 * (i % 5), 0))
             t0 = rn - 0.5 + 0.17 * i
             for f in fs:
                 t = T(f)
