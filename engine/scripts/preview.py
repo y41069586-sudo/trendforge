@@ -147,6 +147,8 @@ def lamp(location, color, watts, radius):
 # Import exported map geometry and its rotation. No script or external asset loading.
 world = next(item for item in tree.findall('.//Item[@class="Folder"]')
              if item.findtext('./Properties/string[@name="Name"]') == "Map")
+focus = next(r for r in rooms if r["id"] == sys.argv[sys.argv.index("--pickup")+1]) if "--pickup" in sys.argv else None
+card = None
 levels = {room["id"]: room["light"] for room in config["world"]["rooms"]}
 bpy.ops.mesh.primitive_cube_add(size=1)
 cube = bpy.context.object.data.copy()
@@ -170,6 +172,10 @@ for room in world.findall('./Item[@class="Model"]'):
             pose.z = bottom+y/2
         obj = bpy.data.objects.new(name, cube.copy())
         scene.collection.objects.link(obj)
+        if focus:
+            obj["part"] = name
+            if name == "Card" and room.findtext('./Properties/string[@name="Name"]') == focus["id"]:
+                card = obj
         obj.location = pose
         obj.scale = (x, z, y)
         frame = part.find('CoordinateFrame[@name="CFrame"]')
@@ -181,6 +187,41 @@ for room in world.findall('./Item[@class="Model"]'):
         if name == "Lamp":
             lamp(pose + Vector((0, 0, -1.5)), (1, .77, .49), 1800 * level, 1)
             lamp(pose + Vector((-6, 4, -5)), (.22, .68, 1), 900, 2)
+
+if focus:
+    if card is None or outdoor:
+        raise ValueError("Expected an indoor pickup")
+    # Sample the actual exported card, not a reconstruction from the room plan.
+    bpy.context.view_layer.update()
+    deps = bpy.context.evaluated_depsgraph_get()
+    origin = position(32*focus["x"], 16*focus.get("floor", 0)+5, 32*focus["z"])
+    points = []
+    measurements = []
+    for label, offset in (("center", Vector()), ("across", Vector((0, card.location.y-origin.y, 0))),
+                          ("along", Vector((card.location.x-origin.x, 0, 0)))):
+        eye = origin + offset
+        hits = 0
+        blockers = {}
+        for u in (-.4, 0, .4):
+            for v in (-.4, 0, .4):
+                aim = card.matrix_world @ Vector((u, v, 0))
+                ray = aim - eye
+                hit, _, _, _, obj, _ = scene.ray_cast(deps, eye, ray.normalized(), distance=ray.length+.01)
+                if not hit:
+                    raise RuntimeError("Incomplete visibility measurement")
+                if obj == card:
+                    hits += 1
+                else:
+                    name = obj["part"]
+                    blockers[name] = blockers.get(name, 0) + 1
+        points.append(dict(label=label, position=[eye.x, eye.z, -eye.y],
+                           lookAt=[card.location.x, card.location.z, -card.location.y]))
+        measurements.append(dict(view=label, visible=hits, blockers=blockers))
+    (folder / "visibility.json").write_text(json.dumps(measurements, indent=2))
+    scene.render.resolution_x, scene.render.resolution_y = 640, 360
+    scene.cycles.seed = 7
+    scene.cycles.samples = 12
+    scene.cycles.max_bounces = 1
 
 bpy.ops.object.camera_add()
 cam = scene.camera = bpy.context.object
@@ -198,7 +239,7 @@ for index, point in enumerate(points):
         cam.data.type = "ORTHO"
         cam.data.ortho_scale = point["scale"]
         cam.rotation_euler = Matrix(((uy,ux,0),(-ux,uy,0),(0,0,1))).to_euler()
-    label = point.get("label", f"camera-{index:02}") if "--rooms" in sys.argv else f"camera-{index:02}"
+    label = point.get("label", f"camera-{index:02}") if focus or "--rooms" in sys.argv else f"camera-{index:02}"
     if not label.replace("-", "").replace("_", "").isalnum():
         raise ValueError("Invalid camera name")
     scene.render.filepath = str(folder / "preview" / (label+".png"))

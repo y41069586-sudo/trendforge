@@ -19,6 +19,7 @@ const placement = z.object({
 });
 export const dressing = z.object({
   purpose: note,
+  clearPickupView: z.boolean().optional(),
   groups: z.array(id).max(5).optional(),
   history: note.optional(),
   condition: note.optional(),
@@ -70,6 +71,13 @@ export function arrange(
   ];
   if (r.hide) reserved.push(block(-11, 9, 6, 7));
   if (r.pickup) reserved.push(block(-10, -8, 5, 6));
+  if (r.pickup && plan?.clearPickupView) {
+    // Sightlines from the two main aisles and center to the stand.
+    // Keep low furniture eligible underneath the sightlines.
+    reserved.push(block(-5, -9, 10, 2, 2.4, 3), block(-10, -4.5, 2, 9, 2.4, 3));
+    for (let i = 1; i <= 10; i++)
+      reserved.push(block(-i, -0.9 * i, 2, 2, 2.4, 3));
+  }
   // Leave the last stretch from the central aisle to the card clear.
   if (r.pickup && plan?.items.some((item) => item.group === "Station"))
     reserved.push(block(-5, -9, 5, 3, 6));
