@@ -876,7 +876,7 @@ export function TwoThings({ sound = true }: { sound?: boolean }) {
         <NumberBrick t={t} a={T6 - 0.12} b={T6 + 0.36} n={4} total={5} />
         <NumberBrick t={t} a={T9 - 0.1} b={T9 + 0.36} n={5} total={5} />
         <StepBar t={t} starts={STEPS} end={T10} />
-        <Captions t={t} y={1212} hide={[[0, at("Number") - 0.05], [at("Make") - 0.08, T7 + 0.1], [T8, T9 + 0.05], [T10 - 0.05, 99]]} />
+        <Captions t={t} y={t > T6 - 0.15 && t < T7 ? 1118 : 1212} hide={[[0, at("Number") - 0.05], [at("Make") - 0.08, T7 + 0.1], [T8, T9 + 0.05], [T10 - 0.05, 99]]} />
       </AbsoluteFill>
       {sound && <Sound />}
     </AbsoluteFill>
