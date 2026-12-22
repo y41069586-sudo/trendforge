@@ -16,6 +16,7 @@ const { values: v, positionals } = parseArgs({
     paid: { type: "boolean" },
     loop: { type: "boolean" },
     route: { type: "boolean" },
+    world: { type: "boolean" },
     visual: { type: "string" },
   },
 });
@@ -41,6 +42,7 @@ if (v.estimate) {
       estimate(request, {
         loop: v.loop,
         route: v.route,
+        world: v.world,
         paid: v.paid,
         fixture: v["test-model"],
       }),
@@ -52,6 +54,7 @@ if (v.estimate) {
   const { dir, report } = await generate(request, {
     loop: v.loop,
     route: v.route,
+    world: v.world,
     specialists: true,
     visual: v.visual,
     model: v.paid ? anthropic() : reference ? fixture(reference) : undefined,

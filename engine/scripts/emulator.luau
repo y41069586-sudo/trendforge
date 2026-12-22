@@ -1,0 +1,771 @@
+--!strict
+--[[
+	A small stand-in for a Roblox server. It loads an exported place, runs its real
+	Boot script with every exported server module and lets a check script act as the
+	players. Properties are validated by Lune's Roblox reflection data, so a typo in
+	a property name fails here as it would in Roblox.
+
+	Not simulated: physics, collisions, replication, rendering, client scripts and
+	real services. Time is virtual, a minute of play takes milliseconds.
+]]
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local net = require("@lune/net")
+local roblox: any = require("@lune/roblox")
+
+local bases: { [string]: { string } } = {
+	Part = { "BasePart", "PVInstance" },
+	Seat = { "BasePart", "Part", "PVInstance" },
+	VehicleSeat = { "BasePart", "PVInstance" },
+	SpawnLocation = { "BasePart", "Part", "PVInstance" },
+	WedgePart = { "BasePart", "PVInstance" },
+	MeshPart = { "BasePart", "PVInstance" },
+	Model = { "PVInstance" },
+	Workspace = { "Model", "PVInstance" },
+	TextLabel = { "GuiObject" },
+	Frame = { "GuiObject" },
+}
+local events = {}
+for name in
+	string.gmatch(
+		"Touched TouchEnded Triggered PromptShown Changed PlayerAdded PlayerRemoving CharacterAdded CharacterRemoving Died HealthChanged OnServerEvent Heartbeat Stepped ChildAdded ChildRemoved DescendantAdded Destroying AncestryChanged Completed Ended PromptGamePassPurchaseFinished PromptProductPurchaseFinished MouseClick Seated MoveToFinished StateChanged Running Jumping",
+		"%a+"
+	)
+do
+	events[name] = true
+end
+-- Values a running server computes. Reflection data does not hold them.
+local runtime: { [string]: any } = {
+	AssemblyLinearVelocity = roblox.Vector3.zero,
+	AssemblyAngularVelocity = roblox.Vector3.zero,
+	AssemblyMass = 10,
+	LocalTransparencyModifier = 0,
+	MoveDirection = roblox.Vector3.zero,
+	FloorMaterial = roblox.Enum.Material.Plastic,
+	IsLoaded = true,
+	TimeLength = 1,
+}
+local defaults: { [string]: { [string]: any } } = {
+	Humanoid = { Health = 100, MaxHealth = 100, WalkSpeed = 16, JumpPower = 50, JumpHeight = 7.2, Sit = false },
+}
+local optional =
+	{ Parent = true, PrimaryPart = true, Occupant = true, SeatPart = true, Adornee = true, Character = true, Team = true }
+
+local function open(path: string)
+	local place = roblox.deserializePlace(fs.readFile(path))
+	local world: any = { errors = {}, warnings = {}, sent = {}, prompts = {}, now = 0 }
+
+	-- Scheduler with virtual time.
+	local queue: { { at: number, order: number, thread: thread, args: { any } } } = {}
+	local order = 0
+	local function resume(thread: thread, ...)
+		local ok, message = coroutine.resume(thread, ...)
+		if not ok then
+			table.insert(world.errors, tostring(message) .. "\n" .. debug.traceback(thread))
+		end
+	end
+	local function push(delay: number, thread: thread, ...)
+		order += 1
+		table.insert(queue, { at = world.now + math.max(0, delay), order = order, thread = thread, args = { ... } })
+	end
+	local function threadOf(f: any): thread
+		return if type(f) == "thread" then f else coroutine.create(f)
+	end
+	local task = {}
+	function task.wait(seconds: number?)
+		local from = world.now
+		push(math.max(seconds or 0, 1 / 60), coroutine.running())
+		coroutine.yield()
+		return world.now - from
+	end
+	function task.spawn(f: any, ...)
+		local thread = threadOf(f)
+		resume(thread, ...)
+		return thread
+	end
+	function task.defer(f: any, ...)
+		local thread = threadOf(f)
+		push(0, thread, ...)
+		return thread
+	end
+	function task.delay(seconds: number, f: any, ...)
+		local thread = threadOf(f)
+		push(seconds, thread, ...)
+		return thread
+	end
+	function task.cancel(thread: thread)
+		for i = #queue, 1, -1 do
+			if queue[i].thread == thread then
+				table.remove(queue, i)
+			end
+		end
+	end
+
+	local function signal()
+		local listeners: { any } = {}
+		local s = {}
+		function s.Connect(_, fn)
+			local link = { Connected = true, fn = fn }
+			function link.Disconnect(_)
+				link.Connected = false
+			end
+			table.insert(listeners, link)
+			return link
+		end
+		function s.Once(_, fn)
+			local link
+			link = s:Connect(function(...)
+				link:Disconnect()
+				fn(...)
+			end)
+			return link
+		end
+		function s.Wait(_)
+			local thread = coroutine.running()
+			s:Once(function(...)
+				push(0, thread, ...)
+			end)
+			return coroutine.yield()
+		end
+		function s.fire(...)
+			for _, link in table.clone(listeners) do
+				if link.Connected then
+					task.spawn(link.fn, ...)
+				end
+			end
+		end
+		return s
+	end
+
+	local make: (any, string?) -> any
+	local methods: { [string]: any } = {}
+	local special: { [string]: { [string]: any } } = {}
+	local data: { [any]: any } = setmetatable({}, { __mode = "k" }) :: any
+	local meta = {}
+	local function adopt(child: any, parent: any)
+		local d = data[child]
+		local old = d.parent
+		if old == parent then
+			return
+		end
+		if old then
+			table.remove(data[old].children, table.find(data[old].children, child) :: number)
+		end
+		d.parent = parent
+		if parent then
+			table.insert(data[parent].children, child)
+			local added = data[parent].signals.ChildAdded
+			if added then
+				added.fire(child)
+			end
+		end
+	end
+	function meta.__index(self: any, k: string): any
+		local d = data[self]
+		local own = special[d.class]
+		if own and own[k] ~= nil then
+			return own[k]
+		end
+		if methods[k] then
+			return methods[k]
+		end
+		if k == "Parent" then
+			return d.parent
+		elseif k == "ClassName" then
+			return d.class
+		elseif d.props[k] ~= nil then
+			return d.props[k]
+		elseif events[k] then
+			d.signals[k] = d.signals[k] or signal()
+			return d.signals[k]
+		elseif k == "Position" and d.cframe then
+			return self.CFrame.Position
+		end
+		if d.real then
+			local ok, value = pcall(function()
+				return d.real[k]
+			end)
+			if ok and value ~= nil then
+				if typeof(value) ~= "Instance" then
+					d.props[k] = value
+					return value
+				end
+			end
+		end
+		if runtime[k] ~= nil then
+			return runtime[k]
+		end
+		for _, c in d.children do
+			if c.Name == k then
+				return c
+			end
+		end
+		if optional[k] or not d.real then
+			return nil
+		end
+		error(`{k} is not a valid member of {d.class} "{self:GetFullName()}"`, 2)
+	end
+	function meta.__newindex(self: any, k: string, value: any)
+		local d = data[self]
+		if k == "Parent" then
+			assert(not (d.gone and value), "The Parent property of a destroyed instance is locked")
+			adopt(self, value)
+			return
+		end
+		if k == "Position" and d.cframe then
+			d.props.CFrame = roblox.CFrame.new(value) * (self.CFrame - self.CFrame.Position)
+			return
+		end
+		if d.real and runtime[k] == nil and not data[value] and value ~= nil then
+			local ok, message = pcall(function()
+				d.real[k] = value
+			end)
+			if not ok then
+				error(`{d.class}.{k}: {message}`, 2)
+			end
+		end
+		local before = d.props[k]
+		d.props[k] = value
+		if before ~= value and d.watch["p:" .. k] then
+			d.watch["p:" .. k].fire()
+		end
+	end
+	function meta.__tostring(self)
+		return self.Name
+	end
+	make = function(real: any, class: string?)
+		local self = setmetatable({}, meta)
+		data[self] = {
+			real = real,
+			class = class or real.ClassName,
+			children = {},
+			props = { Name = if real then real.Name else class },
+			attributes = {},
+			signals = {},
+			watch = {},
+		}
+		local d = data[self]
+		d.cframe = methods.IsA(self, "BasePart")
+		for k, v in defaults[d.class] or {} do
+			d.props[k] = v
+		end
+		return self
+	end
+
+	function methods.IsA(self: any, name: string): boolean
+		local class = data[self].class
+		return class == name or name == "Instance" or table.find(bases[class] or {}, name) ~= nil
+	end
+	function methods.GetChildren(self: any)
+		return table.clone(data[self].children)
+	end
+	function methods.GetDescendants(self: any)
+		local out = {}
+		local function visit(node: any)
+			for _, c in data[node].children do
+				table.insert(out, c)
+				visit(c)
+			end
+		end
+		visit(self)
+		return out
+	end
+	function methods.FindFirstChild(self: any, name: string, deep: boolean?): any
+		for _, c in if deep then self:GetDescendants() else data[self].children do
+			if data[c].props.Name == name then
+				return c
+			end
+		end
+		return nil
+	end
+	function methods.WaitForChild(self: any, name: string, limit: number?): any
+		local found = self:FindFirstChild(name)
+		local waited = 0
+		while not found and waited < (limit or 5) do
+			waited += task.wait(0.1)
+			found = self:FindFirstChild(name)
+		end
+		if not found and not limit then
+			error(`Infinite yield possible on {self:GetFullName()}:WaitForChild("{name}")`, 2)
+		end
+		return found
+	end
+	local function first(test: (any, string) -> boolean)
+		return function(self: any, name: string): any
+			for _, c in data[self].children do
+				if test(c, name) then
+					return c
+				end
+			end
+			return nil
+		end
+	end
+	methods.FindFirstChildOfClass = first(function(c, name)
+		return data[c].class == name
+	end)
+	methods.FindFirstChildWhichIsA = first(function(c, name)
+		return c:IsA(name)
+	end)
+	function methods.FindFirstAncestorOfClass(self: any, name: string): any
+		local node = data[self].parent
+		while node and data[node].class ~= name do
+			node = data[node].parent
+		end
+		return node
+	end
+	function methods.IsDescendantOf(self: any, other: any): boolean
+		local node = data[self].parent
+		while node and node ~= other do
+			node = data[node].parent
+		end
+		return node ~= nil
+	end
+	function methods.GetFullName(self: any): string
+		local names = {}
+		local node = self
+		while node do
+			table.insert(names, 1, data[node].props.Name)
+			node = data[node].parent
+		end
+		return table.concat(names, ".")
+	end
+	function methods.GetAttribute(self: any, k: string)
+		return data[self].attributes[k]
+	end
+	function methods.GetAttributes(self: any)
+		return table.clone(data[self].attributes)
+	end
+	function methods.SetAttribute(self: any, k: string, value: any)
+		local d = data[self]
+		assert(#k <= 100 and not k:match("[^%w_]"), "Invalid attribute name " .. k)
+		assert(value == nil or type(value) ~= "table", "Attribute type is not supported: " .. k)
+		if d.attributes[k] ~= value then
+			d.attributes[k] = value
+			if d.watch["a:" .. k] then
+				d.watch["a:" .. k].fire()
+			end
+		end
+	end
+	local function watcher(prefix: string)
+		return function(self: any, k: string)
+			local d = data[self]
+			d.watch[prefix .. k] = d.watch[prefix .. k] or signal()
+			return d.watch[prefix .. k]
+		end
+	end
+	methods.GetAttributeChangedSignal = watcher("a:")
+	methods.GetPropertyChangedSignal = watcher("p:")
+	function methods.Destroy(self: any)
+		local d = data[self]
+		if d.signals.Destroying then
+			d.signals.Destroying.fire()
+		end
+		for _, c in table.clone(d.children) do
+			c:Destroy()
+		end
+		adopt(self, nil)
+		d.gone = true
+	end
+	function methods.ClearAllChildren(self: any)
+		for _, c in self:GetChildren() do
+			c:Destroy()
+		end
+	end
+	function methods.Clone(self: any): any
+		local d = data[self]
+		local copy = make(if d.real then roblox.Instance.new(d.class) else nil, d.class)
+		for k, v in d.props do
+			data[copy].props[k] = v
+		end
+		if d.real and d.cframe then
+			for _, k in { "CFrame", "Size", "Anchored", "CanCollide", "Transparency", "Color" } do
+				data[copy].props[k] = self[k]
+			end
+		end
+		data[copy].attributes = table.clone(d.attributes)
+		for _, c in d.children do
+			c:Clone().Parent = copy
+		end
+		return copy
+	end
+
+	-- Parts and models
+	function methods.GetPivot(self: any)
+		if data[self].cframe then
+			return self.CFrame
+		end
+		local main = self.PrimaryPart or self:FindFirstChildWhichIsA("BasePart")
+		return if main then main.CFrame else roblox.CFrame.new()
+	end
+	function methods.PivotTo(self: any, goal: any)
+		local from = self:GetPivot():Inverse()
+		for _, part in if data[self].cframe then { self } else self:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.CFrame = goal * from * part.CFrame
+			end
+		end
+	end
+	function methods.SetNetworkOwner(self: any, owner: any)
+		assert(not self.Anchored, "Network ownership API cannot be called on anchored parts")
+		data[self].props.owner = owner or false
+	end
+	function methods.CanSetNetworkOwnership(self: any): (boolean, string?)
+		return not self.Anchored and self:IsDescendantOf(world.workspace)
+	end
+	function methods.GetConnectedParts(self: any)
+		return self.Parent:GetChildren()
+	end
+	function methods.ApplyImpulse() end
+	function methods.TakeDamage(self: any, n: number)
+		self.Health = math.max(0, self.Health - n)
+		if self.Health == 0 then
+			self.Died.fire()
+		end
+	end
+	function methods.MoveTo(self: any, point: any)
+		local d = data[self]
+		local body = self.Parent
+		d.move = (d.move or 0) + 1
+		local ticket = d.move
+		local from = body:GetPivot()
+		local way = point - from.Position
+		task.delay((way * roblox.Vector3.new(1, 0, 1)).Magnitude / math.max(1, self.WalkSpeed or 16), function()
+			if d.move == ticket and body.Parent then
+				body:PivotTo(from + roblox.Vector3.new(way.X, 0, way.Z))
+				self.MoveToFinished.fire(true)
+			end
+		end)
+	end
+	function methods.ChangeState() end
+	function methods.Play(self: any)
+		data[self].props.Playing = true
+	end
+	function methods.Stop(self: any)
+		data[self].props.Playing = false
+	end
+	function methods.Emit() end
+	function methods.FireClient(_: any, player: any, ...)
+		table.insert(world.sent, { player = player, args = { ... } })
+	end
+	function methods.FireAllClients(_: any, ...)
+		table.insert(world.sent, { args = { ... } })
+	end
+
+	-- Services
+	local services: { [string]: any } = {}
+	local function service(name: string, own: any?): any
+		local s = make(nil, name)
+		special[name] = own
+		services[name] = s
+		return s
+	end
+	local players
+	players = service("Players", {
+		GetPlayers = function()
+			return methods.GetChildren(players)
+		end,
+		GetPlayerFromCharacter = function(_, model)
+			for _, p in data[players].children do
+				if p.Character == model then
+					return p
+				end
+			end
+			return nil
+		end,
+	})
+	service("RunService", {
+		IsStudio = function()
+			return true
+		end,
+		IsServer = function()
+			return true
+		end,
+		IsClient = function()
+			return false
+		end,
+	})
+	service("Debris", {
+		AddItem = function(_, item, seconds)
+			task.delay(seconds or 10, function()
+				if not data[item].gone then
+					item:Destroy()
+				end
+			end)
+		end,
+	})
+	service("HttpService", {
+		GenerateGUID = function()
+			order += 1
+			return "guid-" .. order
+		end,
+		JSONEncode = function(_, value)
+			return net.jsonEncode(value)
+		end,
+		JSONDecode = function(_, value)
+			return net.jsonDecode(value)
+		end,
+	})
+	service("TweenService", {
+		Create = function(_, item, info, goal)
+			local tween = { Completed = signal() }
+			function tween.Play()
+				task.delay(info.Time or 1, function()
+					for k, v in goal do
+						item[k] = v
+					end
+					tween.Completed.fire()
+				end)
+			end
+			function tween.Cancel() end
+			return tween
+		end,
+	})
+	service("MarketplaceService", {
+		UserOwnsGamePassAsync = function()
+			return false
+		end,
+		PromptGamePassPurchase = function() end,
+		PromptProductPurchase = function() end,
+	})
+	-- Paths are straight lines. Walls do not exist here.
+	service("PathfindingService", {
+		CreatePath = function()
+			local route: any = { Status = roblox.Enum.PathStatus.NoPath, Blocked = signal() }
+			function route.ComputeAsync(_, from, to)
+				route.points = { { Position = from, Action = 0 }, { Position = to, Action = 0 } }
+				route.Status = roblox.Enum.PathStatus.Success
+			end
+			function route.GetWaypoints()
+				return route.points or {}
+			end
+			function route.Destroy() end
+			return route
+		end,
+	})
+	service("CollectionService", {
+		GetTagged = function()
+			return {}
+		end,
+	})
+	local game: any = make(nil, "DataModel")
+	special.DataModel = {
+		GameId = 0,
+		PlaceId = 0,
+		JobId = "local",
+		BindToClose = function() end,
+		GetService = function(_, name)
+			if not services[name] then
+				service(name)
+				services[name].Parent = game
+			end
+			return services[name]
+		end,
+	}
+	special.Workspace = {
+		Gravity = 196.2,
+		GetServerTimeNow = function()
+			return 1e9 + world.now
+		end,
+		-- Without geometry queries nothing is hit. Checks must not rely on it.
+		Raycast = function()
+			return nil
+		end,
+	}
+	local function import(real: any, parent: any)
+		local node = make(real)
+		if parent then
+			data[node].parent = parent
+			table.insert(data[parent].children, node)
+		end
+		for _, c in real:GetChildren() do
+			import(c, node)
+		end
+		return node
+	end
+	for _, name in { "Workspace", "ReplicatedStorage", "ServerScriptService", "Lighting" } do
+		services[name] = import(place:GetService(name), game)
+	end
+	for _, s in services do
+		if not data[s].parent then
+			adopt(s, game)
+		end
+	end
+	world.game, world.workspace, world.players = game, services.Workspace, players
+
+	-- Code
+	local loaded: { [any]: any } = {}
+	local env: any = {
+		task = task,
+		game = game,
+		workspace = services.Workspace,
+		warn = function(...)
+			local words = {}
+			for _, v in { ... } do
+				table.insert(words, tostring(v))
+			end
+			table.insert(world.warnings, table.concat(words, " "))
+		end,
+		print = function() end,
+		os = table.freeze({
+			clock = function()
+				return world.now
+			end,
+			time = function()
+				return 1800000000 + math.floor(world.now)
+			end,
+			date = os.date,
+		}),
+		typeof = function(value: any)
+			return if data[value] then "Instance" else typeof(value)
+		end,
+	}
+	for name in
+		string.gmatch(
+			"assert error pcall xpcall select type tostring tonumber setmetatable getmetatable rawget rawset rawequal rawlen next pairs ipairs unpack math table string coroutine bit32 buffer utf8 debug vector",
+			"%w+"
+		)
+	do
+		env[name] = (getfenv(0) :: any)[name]
+	end
+	for name, value in roblox do
+		if env[name] == nil and name ~= "Instance" and type(name) == "string" and name:match("^%u") then
+			env[name] = value
+		end
+	end
+	-- Not part of Lune. Plain tables hold what the code sets.
+	env.TweenInfo = {
+		new = function(time: number?)
+			return { Time = time or 1 }
+		end,
+	}
+	for _, name in { "RaycastParams", "OverlapParams" } do
+		env[name] = {
+			new = function()
+				return {}
+			end,
+		}
+	end
+	env.Instance = {
+		new = function(class: string, parent: any)
+			local ok, real = pcall(roblox.Instance.new, class)
+			assert(ok, "Unable to create an Instance of type " .. class)
+			local node = make(real)
+			if class == "ProximityPrompt" then
+				table.insert(world.prompts, node)
+			end
+			node.Parent = parent
+			return node
+		end,
+	}
+	local function execute(script: any): any
+		local scope = setmetatable({ script = script }, { __index = env })
+		return luau.load(data[script].real.Source, {
+			debugName = script:GetFullName(),
+			environment = scope :: any,
+			injectGlobals = false,
+		})()
+	end
+	env.require = function(script: any)
+		assert(data[script] and data[script].class == "ModuleScript", "Attempted to call require with invalid argument(s)")
+		if loaded[script] == nil then
+			loaded[script] = execute(script)
+			assert(loaded[script] ~= nil, "Module code did not return exactly one value")
+		end
+		return loaded[script]
+	end
+	world.require = env.require
+
+	-- Control for checks
+	function world.run(seconds: number)
+		local goal = world.now + seconds
+		while true do
+			local best: number? = nil
+			for i, row in queue do
+				local b = if best then queue[best] else nil
+				if not b or row.at < b.at or (row.at == b.at and row.order < b.order) then
+					best = i
+				end
+			end
+			if not best or queue[best].at > goal then
+				break
+			end
+			local row = table.remove(queue, best) :: any
+			world.now = math.max(world.now, row.at)
+			resume(row.thread, table.unpack(row.args))
+		end
+		world.now = goal
+		local beat = data[services.RunService].signals.Heartbeat
+		if beat then
+			beat.fire(seconds)
+		end
+	end
+	function world.boot()
+		for _, script in services.ServerScriptService:GetDescendants() do
+			if data[script].class == "Script" then
+				task.spawn(execute, script)
+			end
+		end
+		world.run(0.2)
+	end
+	function world.system(id: string): any
+		local node = services.ServerScriptService:FindFirstChild("Trendforge"):FindFirstChild("Systems")
+		for part in id:gmatch("[^/]+") do
+			node = node and node:FindFirstChild(part)
+		end
+		return node and env.require(node)
+	end
+	local count = 0
+	function world.join(at: any): any
+		count += 1
+		local p = make(nil, "Player")
+		data[p].props.Name = "Tester" .. count
+		data[p].props.UserId = count
+		local character = env.Instance.new("Model")
+		character.Name = p.Name
+		for _, name in { "HumanoidRootPart", "Head" } do
+			local part = env.Instance.new("Part", character)
+			part.Name = name
+			part.Size = roblox.Vector3.new(2, if name == "Head" then 1 else 2, 1)
+			part.CFrame = roblox.CFrame.new(0, if name == "Head" then 1.5 else 0, 0)
+		end
+		character.PrimaryPart = character:FindFirstChild("HumanoidRootPart")
+		local h = env.Instance.new("Humanoid", character)
+		h.Health, h.MaxHealth = 100, 100
+		data[p].props.Character = character
+		character:PivotTo(at)
+		character.Parent = services.Workspace
+		p.Parent = players
+		players.PlayerAdded.fire(p)
+		p.CharacterAdded.fire(character)
+		world.run(0.3)
+		return p
+	end
+	function world.leave(p: any)
+		players.PlayerRemoving.fire(p)
+		p.Parent = nil
+		p.Character:Destroy()
+		world.run(0.3)
+	end
+	function world.move(p: any, at: any)
+		p.Character:PivotTo(if typeof(at) == "CFrame" then at else roblox.CFrame.new(at))
+	end
+	-- Uses a prompt as a player would: only when it is on and close enough.
+	function world.use(p: any, part: any): boolean
+		local prompt = part:FindFirstChildOfClass("ProximityPrompt")
+		local root = p.Character.PrimaryPart
+		if not prompt or not prompt.Enabled or (root.Position - part.Position).Magnitude > prompt.MaxActivationDistance then
+			return false
+		end
+		world.run(prompt.HoldDuration)
+		prompt.Triggered.fire(p)
+		world.run(0.05)
+		return true
+	end
+	function world.touch(part: any, p: any)
+		part.Touched.fire(p.Character.PrimaryPart)
+		world.run(0.05)
+	end
+	return world
+end
+
+return { open = open, roblox = roblox }

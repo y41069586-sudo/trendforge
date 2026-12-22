@@ -42,6 +42,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | P8/P11 • seating and sightlines | Paired chair placement and local export checks for desk and café groups, primary workbench and station visibility. Studio pending. |
 | P8–P10 • activity interiors | Five activity profiles, fitted furniture groups, wall details and signs. Optional shared objective with export checks and a simulated server interaction test. Studio pending. |
 | P8/P9 • outdoor districts | Optional curved roads, coastal outcrops and three configurable building types. Lune checks segments and entrances. Blender preview only, Roblox Studio pending. |
+| B • open worlds | Areas and routes with offline planning for five combinable activities. 48 briefs give valid, different layouts. Exported server code played in a stand-in. Physics and Studio pending. |
 | P8 • open landscapes | Seeded road networks, branching and loop budgets, elevated junctions, flat expansion sites, terraced coastal or floating scenery. Lune inspects deck alignment in Rojo exports. |
 | P11–12 • mechanic implementation | Architect call contracts, bounded local ownership synthesis, model source generation, server integration checks and exact contract reuse. Verified offline only. |
 | P11 • mechanic planning | 32 bilingual rules, role-specific hints, dependency resolution, suggested playtests and an abstract resource search. Matched systems are unverified until individually tested. |
@@ -176,6 +177,21 @@ Review `director-review-<round>.json` for potential mismatches involving story d
 `src/fittings.ts` adds 59 original box models for walls, floors and ceilings. A new use needs a list of areas in `concepts`, no new code. Generated room plans and `--route` use composed rooms for recognized purposes.
 
 Measured on `examples/hospital.json` from all 26 entrances: 26 objects in view on average instead of 10, at least 15 instead of 2. The export grew from 2,414 to 6,980 parts, and the furnishing budget from 3,500 to 9,000. Frame rate on phones and in Studio is not measured.
+
+## Open worlds
+
+`npm run engine -- "Tycoon mit Rennstrecke in einer Neonstadt"` plans and builds an outdoor world without a model when every recognized action is covered. `--world` forces it.
+
+- `world.site` (`src/site.ts`) replaces the room grid. **Areas** have a role (start, finish, meeting, shop, plot, collect, sell, unlock, arena, landmark, scenery), a size, a height and an entrance side. **Routes** are trails, roads, race tracks, runways, rivers, jump courses and ring flights with ordered gates.
+- `siteProblems` rejects overlaps, routes through areas, steep or sharp roads, self-crossing tracks, impossible jumps and areas nobody can reach. Each message names the entry and the change.
+- `src/world-plan.ts` reads activities (drive, fly, climb, gather, produce) and a setting from a German or English prompt. Activities combine on one map. Recognized actions outside this list are reported as open, and the prompt then needs a model. Model runs receive the checked layout as a starting point.
+- Three systems run these worlds. `world/checkpoints` handles ordered gates, laps, timing, falls and moving steps. `world/areas` handles collecting, selling, unlocking, bag upgrades and plots. `vehicle/garage` builds original cars and planes.
+
+`scripts/emulator.luau` stands in for a Roblox server. It loads the exported place and runs its real Boot script in virtual time.
+- The `boot` gate starts **every** generated game, lets two players join, visits each place and leave.
+- The `site` gate plays each gated route, falls off courses, fills and sells a bag, pays for a locked area, claims and upgrades a plot and checks that a second player cannot take it.
+
+There is no physics, collision, replication, rendering or client code in the stand-in. Driving feel, jump comfort and performance still need Roblox. Combat arenas have geometry only.
 
 ## Designing unknown places
 

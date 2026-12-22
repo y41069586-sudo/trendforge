@@ -16,6 +16,7 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { rojoBuild, type BuildResult } from "./build.ts";
+import { lookupApi } from "./reference.ts";
 
 export type GateResult = {
   evidence?: Record<string, number | number[]>;
@@ -184,6 +185,39 @@ export function entryGate(result: BuildResult): GateResult {
   );
 }
 
+/**
+ * Runs the whole server side in a stand-in for Roblox. A member that Roblox has
+ * and the stand-in lacks says nothing about the game, so it is not a failure.
+ */
+export function bootGate(result: BuildResult): GateResult {
+  const gate = runEvidenceGate(
+    "boot",
+    "scripts/check-boot.luau",
+    result.placeFile,
+    "RISEBRICK_BOOT ",
+  );
+  const [, member, name] =
+    /(\w+) is not a valid member of (\w+)/.exec(gate.findings.join()) ?? [];
+  return !gate.ok && member && lookupApi(name, member)
+    ? {
+        gate: "boot",
+        ok: true,
+        evidence: { bootUnsupported: 1 },
+        findings: [`Not simulated: ${name}.${member}`],
+      }
+    : gate;
+}
+
+/** Plays the routes and area roles of an open world with its exported code. */
+export function siteGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "site",
+    "scripts/check-site.luau",
+    result.placeFile,
+    "RISEBRICK_SITE ",
+  );
+}
+
 export function deliveryGate(result: BuildResult): GateResult {
   return runEvidenceGate(
     "delivery",
@@ -252,6 +286,8 @@ export function runGates(result: BuildResult): GateResult[] {
   if (results.every((g) => g.ok)) results.push(entryGate(result));
   if (results.every((g) => g.ok)) results.push(customGate(result, true));
   if (results.every((g) => g.ok)) results.push(rulesGate(result));
+  if (results.every((g) => g.ok)) results.push(bootGate(result));
+  if (results.every((g) => g.ok) && result.site) results.push(siteGate(result));
   if (results.every((g) => g.ok) && result.order.includes("economy/logistics"))
     results.push(deliveryGate(result));
   return results;

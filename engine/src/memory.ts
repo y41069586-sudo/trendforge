@@ -78,7 +78,7 @@ const record = z
       .array(z.string().regex(/^[a-z-]+\/[a-z-]+$/))
       .min(1)
       .max(64),
-    passed: z.array(z.enum([...required, "delivery"])).max(12),
+    passed: z.array(z.enum([...required, "boot", "site", "delivery"])).max(12),
     repairs: z.array(lesson).max(12),
     rounds: z.int().min(0).max(5),
   })

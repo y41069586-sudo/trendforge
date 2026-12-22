@@ -1,0 +1,224 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test, { describe } from "node:test";
+import { writeProject } from "./build.ts";
+import { bootGate, placeGate, rojoGate, runGates, siteGate } from "./gates.ts";
+import { generate } from "./pipeline.ts";
+import { courseSteps, jumpReach, partBudget, siteProblems } from "./site.ts";
+import { parseSpec, type GameSpec } from "./spec.ts";
+import { compileWorld, readBrief } from "./world-plan.ts";
+
+function project<T>(spec: GameSpec, run: (dir: string) => T): T {
+  const dir = mkdtempSync(join(tmpdir(), "risebrick-site-"));
+  try {
+    return run(join(dir, "project"));
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+}
+const world = (prompt: string) => compileWorld(prompt).world;
+
+describe("open worlds", { concurrency: true }, () => {
+  test("a brief becomes activities, not a genre", () => {
+    const names = (p: string) => readBrief(p).activities.join();
+    assert.equal(names("Rennspiel in der Wüste"), "drive");
+    assert.equal(
+      names("Tycoon mit Rennstrecke in einer Neonstadt"),
+      "drive,produce",
+    );
+    assert.equal(names("Flugsimulator auf einer Insel"), "fly");
+    assert.equal(names("Sammle Pilze und verkaufe sie"), "gather");
+    assert.equal(names("Obby ohne Rennstrecke"), "climb");
+    assert.equal(names("Ein Krankenhaus bei Nacht"), "");
+    assert.deepEqual(
+      readBrief("Sammle Kristalle, 5 Runden, 6 Plots").goods,
+      "crystals",
+    );
+    // Asked for but not covered. The planner must say so.
+    assert.ok(readBrief("Racing with sword combat").open.includes("combat"));
+  });
+
+  test("48 briefs give valid and different layouts", () => {
+    const deeds = [
+      "Rennspiel",
+      "Obby",
+      "Sammelspiel",
+      "Tycoon",
+      "Flugsimulator",
+      "Tycoon mit Rennstrecke",
+      "Racing, mining crystals and an obby",
+      "Flughafen und Tycoon",
+    ];
+    const places = ["Wüste", "Schnee", "Weltraum", "Insel", "Candy", "Stadt"];
+    const shapes = new Set<string>();
+    for (const deed of deeds)
+      for (const place of places) {
+        const w = world(deed + " in " + place);
+        assert.deepEqual(siteProblems(w), []);
+        shapes.add(JSON.stringify([w.rooms, w.site!.routes]));
+      }
+    assert.equal(shapes.size, 48);
+    assert.deepEqual(world("Obby in Candy"), world("Obby in Candy"));
+  });
+
+  test("every jump stays inside what a character can reach", () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const w = compileWorld("Obby, schwer", seed).world;
+      for (const r of w.site!.routes.filter((r) => r.kind === "course")) {
+        const steps = courseSteps(w.site!, r, w.seed!);
+        assert.equal(steps.filter((s) => s.kind === "pad").length, r.gates);
+        for (const s of steps.slice(1))
+          assert.ok(s.gap <= jumpReach(s.rise)!, r.id + s.name + s.gap);
+      }
+    }
+  });
+
+  test("unplayable layouts are named", () => {
+    const broken = (
+      change: (w: ReturnType<typeof world>) => void,
+      p: string,
+    ) => {
+      const w = structuredClone(world(p));
+      change(w);
+      return siteProblems(w).join();
+    };
+    const race = "Rennspiel im Tal";
+    const id = (w: ReturnType<typeof world>, name: string) =>
+      w.rooms.find((r) => r.id === name)!;
+    assert.match(
+      broken((w) => (id(w, "Garage").x = id(w, "Paddock").x), race),
+      /studs apart/,
+    );
+    const track = (w: ReturnType<typeof world>) =>
+      w.site!.routes.find((r) => r.kind === "track")!;
+    assert.match(
+      broken((w) => (track(w).points[4][2] = 90), race),
+      /too steep/,
+    );
+    assert.match(
+      broken((w) => {
+        const [x, z] = track(w).points[1];
+        Object.assign(id(w, "Stand"), { x, z });
+      }, race),
+      /runs through area/,
+    );
+    const climb = "Obby im Himmel";
+    assert.match(
+      broken((w) => (id(w, "Summit").x += 30), climb),
+      /cannot be reached/,
+    );
+    assert.match(
+      broken((w) => {
+        const r = w.site!.routes[0];
+        r.points = r.points.map(([x, z, y], i) => [x, z, i ? y * 6 : y]);
+      }, climb),
+      /studs at/,
+    );
+  });
+
+  test("mixed worlds pass every gate and stay in budget", () => {
+    const spec = parseSpec(
+      compileWorld(
+        "Snow kart racing where friends mine crystals and climb an obby",
+      ),
+    );
+    project(spec, (dir) => {
+      const gates = runGates(writeProject(spec, dir));
+      assert.ok(
+        gates.every((g) => g.ok),
+        JSON.stringify(gates.filter((g) => !g.ok)),
+      );
+      const site = gates.find((g) => g.gate === "site")!.evidence!;
+      assert.equal(site.vehicles, 6);
+      assert.ok(Number(site.routesFinished) >= 3 && Number(site.falls) >= 2);
+      assert.ok(
+        Number(gates.find((g) => g.gate === "place")!.evidence!.parts) <
+          partBudget + 200,
+      );
+    });
+  });
+
+  test("damage in the exported world is found", () => {
+    const spec = parseSpec(compileWorld("Rennspiel in der Wüste"));
+    project(spec, (dir) => {
+      const build = writeProject(spec, dir);
+      const file = join(dir, "default.project.json");
+      const tree = JSON.parse(readFileSync(file, "utf8"));
+      const circuit = tree.tree.Workspace.Map.Circuit;
+      delete circuit.S9_Deck;
+      circuit.S3_Block = structuredClone(circuit.S3_Deck);
+      circuit.S3_Block.$properties.CFrame[1] += 2;
+      circuit.Wreck = circuit.S3_Block;
+      delete circuit.Gate2;
+      writeFileSync(file, JSON.stringify(tree));
+      assert.ok(rojoGate(build).ok);
+      const found = placeGate(build).findings.join();
+      assert.match(found, /Blocked route Circuit by Wreck/);
+      assert.match(found, /Missing gate Circuit\/2/);
+      assert.match(found, /Open loop|Road seam/);
+    });
+  });
+
+  test("the server decides about locked goods", () => {
+    const spec = parseSpec(compileWorld("Sammle Kristalle und verkaufe sie"));
+    project(spec, (dir) => {
+      const build = writeProject(spec, dir);
+      assert.ok(rojoGate(build).ok);
+      assert.ok(siteGate(build).ok, siteGate(build).findings.join());
+      const file = join(dir, "src/server/Systems/world/areas.luau");
+      const source = readFileSync(file, "utf8");
+      const open = source.replace(
+        "(area and not hasUnlocked(d, area))",
+        "false",
+      );
+      assert.notEqual(open, source);
+      writeFileSync(file, open);
+      rojoGate(build);
+      assert.match(siteGate(build).findings.join(), /without paying/);
+    });
+  });
+
+  test("a system that fails while players are in the game is found", () => {
+    const spec = parseSpec(compileWorld("Tycoon im Weltraum"));
+    project(spec, (dir) => {
+      const build = writeProject(spec, dir);
+      const file = join(dir, "src/server/Systems/world/areas.luau");
+      const source = readFileSync(file, "utf8");
+      assert.ok(rojoGate(build).ok);
+      assert.ok(bootGate(build).ok, bootGate(build).findings.join());
+      writeFileSync(
+        file,
+        source.replace(
+          "function S:Start()",
+          "function S:Start()\n\ttask.wait(2)\n\tS.missing.value = 1",
+        ),
+      );
+      rojoGate(build);
+      assert.match(bootGate(build).findings.join(), /attempt to index nil/);
+    });
+  });
+
+  test("the pipeline builds a described world without a model", async () => {
+    const base = mkdtempSync(join(tmpdir(), "risebrick-world-"));
+    try {
+      const { report } = await generate(
+        { prompt: "Schwebender Obby im Süßigkeitenland" },
+        { base },
+      );
+      assert.equal(report.mode, "local-world");
+      assert.equal(report.cost.usd, 0);
+      assert.deepEqual(report.simulation?.gate.findings, []);
+      assert.ok(Number(report.simulation?.metrics.routesFinished) >= 2);
+      const refused = await generate(
+        { prompt: "Racing with sword combat" },
+        { base },
+      );
+      assert.notEqual(refused.report.mode, "local-world");
+      assert.equal(refused.report.status, "failed");
+    } finally {
+      rmSync(base, { recursive: true });
+    }
+  });
+});

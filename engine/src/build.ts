@@ -44,6 +44,8 @@ export type BuildResult = {
   rewardSource?: string;
   accountSource?: string;
   ready?: { minimum: number; capacity: number };
+  /** An open world with areas and routes. */
+  site?: boolean;
 };
 
 export function slugify(title: string): string {
@@ -252,6 +254,7 @@ export function writeProject(
     rewardSource,
     accountSource,
     ready,
+    site: !!spec.world?.site,
   };
 }
 

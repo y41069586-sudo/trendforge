@@ -252,7 +252,190 @@ local function checkWing(plot, center, inward, pad, side, problem)
 	evidence.accessibleWings += 1
 end
 
-if w then
+-- Open worlds: floors, markers, drivable decks, gates and real jump distances.
+local function inspectSite()
+	local site = w.site
+	local V = roblox.Vector3
+	local map = game.Workspace:FindFirstChild("Map")
+	local solids = {}
+	local function problem(message: string)
+		if #findings < 12 and not table.find(findings, message) then
+			table.insert(findings, message)
+		end
+	end
+	for _, p in map:GetDescendants() do
+		if p:IsA("BasePart") then
+			if not p.Anchored then
+				problem("Loose part " .. p.Name)
+			end
+			if p.CanCollide then
+				table.insert(solids, { part = p, at = p.CFrame.Position, reach = p.Size.Magnitude / 2 })
+			end
+		end
+	end
+	-- Whether a solid part reaches into a standing player at this point.
+	local function blocker(at, ignore: string?)
+		for _, s in solids do
+			if (s.at - at).Magnitude > s.reach + 4 or (ignore and s.part.Name:match(ignore)) then
+				continue
+			end
+			local p = s.part
+			local rel = p.CFrame:PointToObjectSpace(at + V.new(0, 3.2, 0))
+			local e = V.new(1.2, 2.4, 1.2)
+			local function pad(axis)
+				return math.abs(axis.X) * e.X + math.abs(axis.Y) * e.Y + math.abs(axis.Z) * e.Z
+			end
+			if
+				math.abs(rel.X) < p.Size.X / 2 + pad(p.CFrame.RightVector)
+				and math.abs(rel.Y) < p.Size.Y / 2 + pad(p.CFrame.UpVector)
+				and math.abs(rel.Z) < p.Size.Z / 2 + pad(p.CFrame.LookVector)
+			then
+				return p
+			end
+		end
+		return nil
+	end
+	for _, r in w.rooms do
+		local m = map:FindFirstChild(r.id)
+		local floor = m and m:FindFirstChild("Floor")
+		if not floor then
+			problem("Missing area " .. r.id)
+			continue
+		end
+		local size = extent(floor)
+		local want = V.new(r.x * site.step, r.area.height - 0.45, r.z * site.step)
+		if
+			(floor.CFrame.Position - want).Magnitude > 0.01
+			or math.abs(size.X - r.area.width) > 0.01
+			or math.abs(size.Z - r.area.depth) > 0.01
+			or not floor.CanCollide
+		then
+			problem("Floor mismatch " .. r.id)
+		end
+		for _, name in { "Lamp", "Audio", "Camera", "Zone", "Waypoint" } do
+			expectClass({ "Workspace", "Map", r.id, name }, "Part")
+		end
+		local point = m:FindFirstChild("Waypoint")
+		local hit = point and blocker(point.CFrame.Position - V.new(0, 3, 0))
+		if hit and r.area.role ~= "unlock" then
+			problem("Blocked arrival " .. r.id .. "/" .. hit.Name)
+		end
+	end
+	local home = map:FindFirstChild(w.spawn)
+	local spawn = game.Workspace:FindFirstChild("SpawnLocation")
+	if home and home:FindFirstChild("Floor") and spawn then
+		local d = spawn.CFrame.Position - home.Floor.CFrame.Position
+		local half = extent(home.Floor) / 2
+		if math.abs(d.X) > half.X or math.abs(d.Z) > half.Z or math.abs(d.Y) > 2 then
+			problem("Spawn is off the floor")
+		end
+		local hit = blocker(spawn.CFrame.Position + V.new(0, 0.5, 0))
+		if hit then
+			problem("Blocked spawn " .. hit.Name)
+		end
+	end
+	evidence.decks, evidence.jumps, evidence.gates = 0, 0, 0
+	for _, route in site.routes do
+		local m = map:FindFirstChild(route.id)
+		if not m then
+			problem("Missing route " .. route.id)
+			continue
+		end
+		for i = 1, route.gates do
+			local gate = m:FindFirstChild("Gate" .. i)
+			if not gate or gate.CanCollide or gate.Transparency < 1 then
+				problem("Missing gate " .. route.id .. "/" .. i)
+			else
+				evidence.gates += 1
+			end
+		end
+		if route.kind == "course" then
+			local before
+			local i = 0
+			while m:FindFirstChild("Step" .. i .. "_Top") or m:FindFirstChild("Step" .. i .. "_Mover") do
+				local p = m:FindFirstChild("Step" .. i .. "_Top") or m:FindFirstChild("Step" .. i .. "_Mover")
+				if before then
+					-- Level gap between the exported boxes, sampled along both outlines.
+					local gap = math.huge
+					for _, pair in { { before, p }, { p, before } } do
+						for a = -1, 1, 0.25 do
+							for _, c in
+								{
+									V.new(a, 1, 1),
+									V.new(a, 1, -1),
+									V.new(1, 1, a),
+									V.new(-1, 1, a),
+								}
+							do
+								local q = pair[1].CFrame * (pair[1].Size / 2 * c)
+								local rel = pair[2].CFrame:PointToObjectSpace(q)
+								local dx = math.max(0, math.abs(rel.X) - pair[2].Size.X / 2)
+								local dz = math.max(0, math.abs(rel.Z) - pair[2].Size.Z / 2)
+								gap = math.min(gap, math.sqrt(dx * dx + dz * dz))
+							end
+						end
+					end
+					local rise = p.CFrame.Position.Y - before.CFrame.Position.Y
+					local root = 50 ^ 2 - 2 * 196.2 * rise
+					if root < 0 or gap > 16 * (50 + math.sqrt(root)) / 196.2 then
+						problem(string.format("Jump out of reach %s/Step%d %.1f studs", route.id, i, gap))
+					end
+					evidence.jumps += 1
+				end
+				before = p
+				i += 1
+			end
+			if i < 2 then
+				problem("Missing steps " .. route.id)
+			end
+		elseif route.kind ~= "rings" and route.kind ~= "river" then
+			local before, first
+			local i = 1
+			while m:FindFirstChild("S" .. i .. "_Deck") do
+				local p = m:FindFirstChild("S" .. i .. "_Deck")
+				first = first or p
+				local top = V.new(0, p.Size.Y / 2, 0)
+				if before then
+					local a = before.CFrame * V.new(0, before.Size.Y / 2, before.Size.Z / 2)
+					local b = p.CFrame * (top - V.new(0, 0, p.Size.Z / 2))
+					-- Slabs overlap in bends, so compare height and hole separately.
+					local along = (b - a):Dot(p.CFrame.LookVector * -1)
+					if along > 0.3 or math.abs(b.Y - a.Y) > 0.3 + math.abs(along) * 0.7 then
+						problem("Road seam " .. route.id .. "/S" .. i)
+					end
+				end
+				local steps = math.max(1, math.floor(p.Size.Z / 6))
+				for k = 0, steps do
+					local at = p.CFrame * (top + V.new(0, 0.3, (k / steps - 0.5) * (p.Size.Z - 1)))
+					local hit = blocker(at, "^S%d+_")
+					if hit and hit.Parent and hit.Parent.Name ~= route.id and hit.Name == "Floor" then
+						hit = nil
+					end
+					if hit then
+						problem("Blocked route " .. route.id .. " by " .. hit.Name)
+					end
+				end
+				evidence.decks += 1
+				before = p
+				i += 1
+			end
+			if not first then
+				problem("Missing surface " .. route.id)
+			elseif route.closed then
+				local a = before.CFrame * V.new(0, 0, before.Size.Z / 2)
+				local b = first.CFrame * V.new(0, 0, -first.Size.Z / 2)
+				if (a - b).Magnitude > 6 then
+					problem("Open loop " .. route.id)
+				end
+			end
+		end
+	end
+	evidence.parts = #map:GetDescendants()
+end
+
+if w and w.site then
+	inspectSite()
+elseif w then
 	local map = game.Workspace:FindFirstChild("Map")
 	local layouts = {}
 	local centers, signs, pads, buildings, activities = {}, {}, {}, {}, {}

@@ -1,4 +1,5 @@
 import { fittings } from "./fittings.ts";
+import { nature } from "./nature.ts";
 import { b, row, shift, type Mount, type Parts, type Tone } from "./shapes.ts";
 
 // Original box-built scenery. Models face +Z. The layout solver measures actual
@@ -680,6 +681,8 @@ for (const [k, v] of Object.entries(fixtures))
   add(k, v, "floor", "environment");
 for (const [k, [mount, tag, parts]] of Object.entries(fittings))
   add(k, parts, mount, tag);
+for (const n of nature)
+  models.push({ ...n, parts: n.parts as Parts, tags: [n.mount, ...n.tags] });
 export const collection = models.map(({ key, mount, tags, parts }) => ({
   key,
   id: "local:" + key.toLowerCase(),

@@ -17,6 +17,7 @@ export const materials = [
   "Marble",
   "Sand",
   "Slate",
+  "Snow",
   "WoodPlanks",
 ] as const;
 export type Mount = "floor" | "wall" | "ceiling" | "surface" | "decal";

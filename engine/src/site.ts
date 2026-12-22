@@ -1,0 +1,2176 @@
+import { z } from "zod";
+import type { World } from "./world.ts";
+import { materials, pose, type Form } from "./shapes.ts";
+import { rgb } from "./places.ts";
+import { add, dot, unit, type Vec } from "./scene.ts";
+
+/**
+ * Open worlds without rooms. An area is a room of the world plan with a size of
+ * its own, so story, triggers, cameras and signs keep working. Routes connect
+ * or carry the play: trails, roads, race tracks, runways, rivers, jump courses
+ * and rings to fly through. Everything is geometry with ordered gates, no genre.
+ */
+const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
+const hex = z.string().regex(/^[0-9a-f]{6}$/);
+const cell = z.int().min(-120).max(120);
+export const roles = [
+  "start",
+  "finish",
+  "meeting",
+  "shop",
+  "plot",
+  "collect",
+  "sell",
+  "unlock",
+  "arena",
+  "landmark",
+  "scenery",
+] as const;
+export const Area = z.strictObject({
+  role: z.enum(roles),
+  /** Studs along x and z. */
+  width: z.int().min(24).max(224),
+  depth: z.int().min(24).max(224),
+  round: z.boolean().optional(),
+  /** Studs above the ground. */
+  height: z.int().min(0).max(160).default(0),
+  color: hex.optional(),
+  material: z.enum(materials).optional(),
+  border: z.enum(["none", "curb", "fence", "hedge", "wall"]).default("none"),
+  /** Side of the entrance in quarter turns: 0 north, 1 east, 2 south, 3 west. */
+  turn: z.int().min(0).max(3).default(2),
+  /** Building at the back of the area. */
+  structure: z
+    .enum(["none", "hall", "tower", "stand", "canopy"])
+    .default("none"),
+  /** Main color of buildings and trims. */
+  accent: hex.optional(),
+  /** Enlarges `prop`, for landmarks seen from everywhere. */
+  scale: z.number().min(0.5).max(8).default(1),
+  /** Growth stages of a plot, things to collect, or stands of an arena. */
+  count: z.int().min(1).max(12).default(5),
+});
+export const kinds = [
+  "trail",
+  "road",
+  "track",
+  "runway",
+  "river",
+  "course",
+  "rings",
+] as const;
+export const Route = z.strictObject({
+  id: key,
+  kind: z.enum(kinds),
+  /** Grid x, grid z, studs above the ground. */
+  points: z
+    .array(z.tuple([cell, cell, z.int().min(0).max(240)]))
+    .min(2)
+    .max(32),
+  closed: z.boolean().default(false),
+  width: z.int().min(4).max(56),
+  /** Ordered checkpoints. The first is the start, the last of an open route the goal. */
+  gates: z.int().min(0).max(24).default(0),
+  /** Difficulty of a jump course. */
+  level: z.int().min(1).max(5).default(2),
+  color: hex.optional(),
+});
+export const Site = z.strictObject({
+  /** Studs per grid step of areas and routes. */
+  step: z.int().min(4).max(16).default(8),
+  ground: z.strictObject({ material: z.enum(materials), color: hex }),
+  surround: z.enum(["hills", "forest", "sea", "void", "open"]).default("hills"),
+  water: hex.default("2f8fb0"),
+  /** Models spread over free ground. */
+  scatter: z.array(key).max(6).default([]),
+  density: z.int().min(0).max(10).default(5),
+  routes: z.array(Route).max(24).default([]),
+});
+export type Site = z.infer<typeof Site>;
+export type Route = z.infer<typeof Route>;
+type Room = World["rooms"][number];
+type Parts = {
+  name: string;
+  offset: number[];
+  size: number[];
+  color: number[];
+  material?: string;
+  form?: Form;
+}[];
+export const partBudget = 6000;
+
+// ---------------------------------------------------------------- positions
+
+export function areaCenter(site: Site, r: Pick<Room, "x" | "z" | "area">): Vec {
+  return [r.x * site.step, r.area?.height ?? 0, r.z * site.step];
+}
+export type Rect = { x: number; z: number; w: number; d: number };
+export const rectOf = (site: Site, r: Room): Rect => ({
+  x: r.x * site.step,
+  z: r.z * site.step,
+  w: r.area!.width,
+  d: r.area!.depth,
+});
+/** Distance between a point and a rectangle, 0 inside. */
+export const away = (r: Rect, x: number, z: number) =>
+  Math.hypot(
+    Math.max(0, Math.abs(x - r.x) - r.w / 2),
+    Math.max(0, Math.abs(z - r.z) - r.d / 2),
+  );
+const outward: Vec[] = [
+  [0, 0, -1],
+  [1, 0, 0],
+  [0, 0, 1],
+  [-1, 0, 0],
+];
+export const headingOf = (turn: number) => outward[turn];
+
+/** The center line of a route as evenly spaced points, bends rounded off. */
+export function sample(site: Site, route: Route, every = 6): Vec[] {
+  const p = route.points.map(
+    ([x, z, y]): Vec => [x * site.step, y, z * site.step],
+  );
+  const n = p.length;
+  const dense: Vec[] = [];
+  const straight = n === 2;
+  const spans = route.closed ? n : n - 1;
+  for (let i = 0; i < spans; i++) {
+    const at = (k: number) =>
+      route.closed ? p[(k + n) % n] : p[Math.max(0, Math.min(n - 1, k))];
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const steps = straight ? 1 : 24;
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      dense.push(
+        [0, 1, 2].map((k) =>
+          straight
+            ? b[k] + (c[k] - b[k]) * t
+            : 0.5 *
+              (2 * b[k] +
+                (c[k] - a[k]) * t +
+                (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t +
+                (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t),
+        ) as Vec,
+      );
+    }
+  }
+  dense.push(route.closed ? p[0] : p[n - 1]);
+  // Catmull-Rom may dip below the ground between two level points.
+  for (const v of dense) v[1] = Math.max(0, v[1]);
+  const total = lengthOf(dense);
+  const count = Math.max(1, Math.round(total / every));
+  const out: Vec[] = [];
+  let i = 0,
+    walked = 0;
+  for (let k = 0; k <= count; k++) {
+    const goal = (total * k) / count;
+    while (i < dense.length - 2 && walked + gap(dense[i], dense[i + 1]) < goal)
+      walked += gap(dense[i], dense[++i]);
+    const rest = gap(dense[i], dense[i + 1]) || 1;
+    out.push(mix(dense[i], dense[i + 1], Math.min(1, (goal - walked) / rest)));
+  }
+  return out;
+}
+const gap = (a: Vec, b: Vec) => Math.hypot(...add(b, a, -1));
+const lengthOf = (p: Vec[]) =>
+  p.slice(1).reduce((s, v, i) => s + gap(p[i], v), 0);
+const mix = (a: Vec, b: Vec, t: number) =>
+  a.map((v, k) => v + (b[k] - v) * t) as Vec;
+
+export type Gate = { position: Vec; heading: Vec };
+/** Ordered gates along a route, evenly spread. */
+export function gatesOf(site: Site, route: Route): Gate[] {
+  if (!route.gates) return [];
+  const line = sample(site, route, 2);
+  return Array.from({ length: route.gates }, (_, i) => {
+    const t = route.closed
+      ? i / route.gates
+      : route.gates === 1
+        ? 1
+        : i / (route.gates - 1);
+    const k = Math.min(line.length - 2, Math.round(t * (line.length - 1)));
+    return {
+      position: line[t === 1 ? line.length - 1 : k],
+      heading: unit(add(line[k + 1], line[k], -1)),
+    };
+  });
+}
+
+// ------------------------------------------------------------------- course
+
+/** Default Roblox character: walk speed 16, jump velocity 50, gravity 196.2. */
+export const jump = { speed: 16, velocity: 50, gravity: 196.2 };
+/** Studs a jump covers when it lands `rise` higher. Undefined if too high. */
+export function jumpReach(rise: number) {
+  const root = jump.velocity ** 2 - 2 * jump.gravity * rise;
+  if (root < 0) return;
+  return (jump.speed * (jump.velocity + Math.sqrt(root))) / jump.gravity;
+}
+export type Step = {
+  name: string;
+  center: Vec;
+  size: Vec;
+  heading: Vec;
+  gap: number;
+  rise: number;
+  kind: "pad" | "step" | "beam" | "mover" | "hazard";
+};
+/**
+ * Fills a course with steps that a normal character can reach. Gaps use only a
+ * part of the possible jump, more of it with a higher level.
+ */
+export function courseSteps(site: Site, route: Route, seed: number): Step[] {
+  const line = sample(site, route, 1);
+  const total = line.length - 1;
+  const roll = dice(seed, route.id);
+  const at = (s: number) => line[Math.max(0, Math.min(total, Math.round(s)))];
+  const heading = (s: number) => {
+    const v = add(at(s + 2), at(s - 2), -1);
+    return unit([v[0], 0, v[2]]);
+  };
+  const share = 0.42 + 0.08 * route.level;
+  const steps: Step[] = [];
+  let s = 0;
+  const pad = route.width + 4;
+  const put = (kind: Step["kind"], length: number, width: number) => {
+    const h = heading(s + length / 2);
+    const last = steps.at(-1);
+    const c = [...at(s + length / 2)] as Vec;
+    c[1] = Math.round(c[1] * 4) / 4;
+    const rise = last ? c[1] - last.center[1] : 0;
+    steps.push({
+      name: "",
+      center: c,
+      size: [width, 1, length],
+      heading: h,
+      gap: last
+        ? clearance(last, { center: c, size: [width, 1, length], heading: h })
+        : 0,
+      rise,
+      kind,
+    });
+    s += length;
+  };
+  const size = Math.max(3.5, route.width * (1.02 - 0.09 * route.level));
+  const lengths = {
+    step: size,
+    beam: size * 1.8,
+    mover: size,
+    hazard: Math.max(9, size * 1.6),
+  };
+  // One pad per gate, so every checkpoint is a place to stand.
+  const sections = Math.max(1, route.gates - 1);
+  for (let n = 0; n <= sections; n++) {
+    s = (n / sections) * (total - pad);
+    put("pad", pad, pad);
+    if (n === sections) break;
+    const end = ((n + 1) / sections) * (total - pad);
+    const slope = Math.max(0, (at(end)[1] - at(s)[1]) / Math.max(1, end - s));
+    const reach = (jumpReach(slope * (size + 7)) ?? 3) * share;
+    // As few steps as the reach allows, then equal gaps with a little rhythm.
+    const row: Exclude<Step["kind"], "pad">[] = [];
+    let used = 0;
+    while (end - s - used > reach * (row.length + 1)) {
+      const pick = roll() * (3 + route.level);
+      const kind =
+        row.at(-1) !== "step" || pick <= 2.8
+          ? "step"
+          : pick > 5
+            ? "hazard"
+            : pick > 3.8
+              ? "mover"
+              : "beam";
+      row.push(kind);
+      used += lengths[kind];
+    }
+    const space = Math.max(0, end - s - used) / (row.length + 1);
+    row.forEach((kind, i) => {
+      s += space * (i % 2 ? 1.1 : 0.9);
+      put(
+        kind,
+        lengths[kind],
+        kind === "beam" ? Math.max(1.6, 3 - 0.3 * route.level) : size,
+      );
+    });
+  }
+  return steps.map((v, i) => ({ ...v, name: "Step" + i }));
+}
+/** Shortest level distance between the edges of two turned platforms. */
+export function clearance(
+  a: Pick<Step, "center" | "size" | "heading">,
+  b: Pick<Step, "center" | "size" | "heading">,
+) {
+  const corners = (p: typeof a): Vec[] => {
+    const side: Vec = [p.heading[2], 0, -p.heading[0]];
+    return [-1, 1].flatMap((i) =>
+      [-1, 1].map((j) =>
+        add(
+          add(p.center, side, (i * p.size[0]) / 2),
+          p.heading,
+          (j * p.size[2]) / 2,
+        ),
+      ),
+    );
+  };
+  const inside = (p: typeof a, v: Vec) => {
+    const d = add(v, p.center, -1);
+    const side: Vec = [p.heading[2], 0, -p.heading[0]];
+    return Math.hypot(
+      Math.max(0, Math.abs(dot(d, side)) - p.size[0] / 2),
+      Math.max(0, Math.abs(dot(d, p.heading)) - p.size[2] / 2),
+    );
+  };
+  return Math.min(
+    ...corners(a).map((v) => inside(b, v)),
+    ...corners(b).map((v) => inside(a, v)),
+  );
+}
+
+// ------------------------------------------------------------------- checks
+
+/** What makes a site unplayable. Each line names the entry and what to change. */
+export function siteProblems(w: World): string[] {
+  const site = w.site;
+  if (!site)
+    return w.rooms.some((r) => r.area) ? ["Areas require world.site"] : [];
+  const out: string[] = [];
+  if (w.outdoor) out.push("Use either site or outdoor");
+  if (w.links.length) out.push("A site connects areas with routes, not links");
+  const areas = w.rooms.filter((r) => r.area);
+  for (const r of w.rooms) {
+    if (!r.area) out.push("Room " + r.id + " needs an area");
+    if (r.kind !== "yard" || r.floor || r.openAir || r.building || r.hide)
+      out.push("Area " + r.id + " must be a plain yard");
+    if (r.pickup) out.push("Area " + r.id + " cannot hold a card pickup");
+  }
+  const ids = [...w.rooms.map((r) => r.id), ...site.routes.map((r) => r.id)];
+  if (new Set(ids).size !== ids.length)
+    out.push("Areas and routes need different ids");
+  if (out.length) return out;
+  areas.forEach((a, i) => {
+    for (const b of areas.slice(i + 1)) {
+      const p = rectOf(site, a),
+        q = rectOf(site, b);
+      const apart = Math.max(
+        Math.abs(p.x - q.x) - (p.w + q.w) / 2,
+        Math.abs(p.z - q.z) - (p.d + q.d) / 2,
+      );
+      if (apart < 4)
+        out.push(
+          `Areas ${a.id} and ${b.id} are ${Math.round(apart)} studs apart, move one by ${Math.ceil((8 - apart) / site.step)} grid steps`,
+        );
+    }
+  });
+  for (const route of site.routes) {
+    const line = sample(site, route);
+    const half = route.width / 2;
+    const joined = new Set(
+      areas
+        .filter((r) =>
+          [line[0], line.at(-1)!].some(
+            (p) => away(rectOf(site, r), p[0], p[2]) <= half + 6,
+          ),
+        )
+        .map((r) => r.id),
+    );
+    if (route.closed && (route.points.length < 4 || route.kind === "course"))
+      out.push("Route " + route.id + ": a loop needs four points and no jumps");
+    const flying = route.kind === "rings";
+    for (const r of areas) {
+      if (flying) continue;
+      const rect = rectOf(site, r);
+      const hit = line.find(
+        (p) =>
+          away(rect, p[0], p[2]) < half + 1 &&
+          Math.abs(p[1] - r.area!.height) < 14,
+      );
+      if (hit && (route.closed || !joined.has(r.id)))
+        out.push(
+          `Route ${route.id} runs through area ${r.id} near ${hit.map((v) => Math.round(v / site.step))}`,
+        );
+    }
+    if (["road", "track", "runway", "trail", "river"].includes(route.kind)) {
+      const limit = {
+        road: 0.2,
+        track: 0.16,
+        runway: 0.001,
+        trail: 0.6,
+        river: 0.001,
+      }[route.kind as "road"];
+      for (let i = 1; i < line.length; i++) {
+        const run = Math.hypot(
+          line[i][0] - line[i - 1][0],
+          line[i][2] - line[i - 1][2],
+        );
+        if (Math.abs(line[i][1] - line[i - 1][1]) > limit * run + 0.02) {
+          out.push("Route " + route.id + " is too steep for a " + route.kind);
+          break;
+        }
+      }
+    }
+    if (route.kind === "track" || route.kind === "road") {
+      const r = tightest(line, route.closed);
+      if (r < route.width * 0.8)
+        out.push(
+          `Route ${route.id} bends too sharply (${Math.round(r)} studs), space its points further apart`,
+        );
+      const own = line.length * 6;
+      for (let i = 0; i < line.length; i++)
+        for (let j = i + 1; j < line.length; j++) {
+          const along = Math.min(
+            (j - i) * 6,
+            route.closed ? own - (j - i) * 6 : 1e9,
+          );
+          if (
+            along > route.width * 3 &&
+            Math.abs(line[i][1] - line[j][1]) < 14 &&
+            Math.hypot(line[i][0] - line[j][0], line[i][2] - line[j][2]) <
+              route.width + 6
+          ) {
+            out.push("Route " + route.id + " runs into itself");
+            i = j = line.length;
+          }
+        }
+    }
+    if (route.kind === "course") {
+      if (route.gates < 2)
+        out.push("Course " + route.id + " needs a start and a goal gate");
+      else if ((line.length * 6) / (route.gates - 1) < route.width + 12)
+        out.push("Course " + route.id + " is too short for its gates");
+      else
+        for (const s of courseSteps(site, route, w.seed ?? 0)) {
+          const reach = jumpReach(s.rise);
+          if (reach === undefined || s.gap > reach * 0.95) {
+            out.push(
+              `Course ${route.id}: ${s.name} asks for ${s.gap.toFixed(1)} studs at ${s.rise.toFixed(1)} height, climb slower`,
+            );
+            break;
+          }
+        }
+    }
+  }
+  // Ground level is one surface. Raised areas and islands need a way there.
+  const start = areas.find((r) => r.id === w.spawn);
+  if (!start) return out;
+  const ends = site.routes
+    .filter((r) => ["trail", "road", "course"].includes(r.kind))
+    .map((route) => {
+      const line = sample(site, route);
+      return [line[0], line.at(-1)!].map((p) => {
+        const near = areas.find(
+          (r) =>
+            away(rectOf(site, r), p[0], p[2]) <= route.width / 2 + 6 &&
+            Math.abs(p[1] - r.area!.height) <= 3,
+        );
+        return near?.id ?? (p[1] <= 2 && site.surround !== "void" ? "" : "?");
+      });
+    });
+  const ground = (r: Room) => r.area!.height <= 2 && site.surround !== "void";
+  const seen = new Set([start.id, ...(ground(start) ? [""] : [])]);
+  for (let n = 0; n < seen.size; ) {
+    n = seen.size;
+    if (seen.has("")) for (const r of areas) if (ground(r)) seen.add(r.id);
+    for (const r of areas) if (seen.has(r.id) && ground(r)) seen.add("");
+    for (const [a, b] of ends) {
+      if (seen.has(a) && b !== "?") seen.add(b);
+      if (seen.has(b) && a !== "?") seen.add(a);
+    }
+    if (seen.size === n) break;
+  }
+  for (const r of areas)
+    if (!seen.has(r.id))
+      out.push(
+        `Area ${r.id} cannot be reached, end a trail or course at its edge and height`,
+      );
+  return out;
+}
+/** Smallest radius along the center line, seen from above. */
+function tightest(line: Vec[], closed: boolean) {
+  let least = Infinity;
+  for (let i = closed ? 0 : 1; i < line.length - 1; i++) {
+    const a = i ? line[i - 1] : line.at(-2)!;
+    const turn = Math.abs(bend(a, line[i], line[i + 1]));
+    if (turn > 1e-4) least = Math.min(least, gap(line[i], line[i + 1]) / turn);
+  }
+  return least;
+}
+function bend(a: Vec, b: Vec, c: Vec) {
+  const p = Math.atan2(b[0] - a[0], b[2] - a[2]),
+    q = Math.atan2(c[0] - b[0], c[2] - b[2]);
+  return Math.atan2(Math.sin(q - p), Math.cos(q - p));
+}
+/** Repeatable random numbers for one named thing. */
+export function dice(seed: number, name: string) {
+  let h = seed >>> 0;
+  for (const c of name) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return () => {
+    h = (h + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ----------------------------------------------------------------- building
+
+type Node = Record<string, unknown>;
+type Frame = { at: Vec; x: Vec; y: Vec; z: Vec };
+const flat = (at: Vec, turn = 0): Frame => {
+  // The frame's front (-z) looks towards the quarter turn.
+  const f = outward[turn];
+  return { at, x: [-f[2], 0, f[0]], y: [0, 1, 0], z: [-f[0], 0, -f[2]] };
+};
+/** A frame whose z axis follows `along`, x level to the side. */
+export function follow(at: Vec, along: Vec): Frame {
+  const zAxis = unit(along);
+  const x = unit([zAxis[2], 0, -zAxis[0]]);
+  const y: Vec = [
+    zAxis[1] * x[2] - zAxis[2] * x[1],
+    zAxis[2] * x[0] - zAxis[0] * x[2],
+    zAxis[0] * x[1] - zAxis[1] * x[0],
+  ];
+  return { at, x, y, z: zAxis };
+}
+type Look = {
+  form?: Form;
+  solid?: boolean;
+  ghost?: boolean;
+  clear?: number;
+};
+type Put = (
+  name: string,
+  pos: number[],
+  size: number[],
+  color: string | number[],
+  material?: string,
+  look?: Look,
+) => Node;
+/** Adds parts to a model, given in the axes of a frame. */
+function builder(model: Node, frame: Frame, prefix = ""): Put {
+  return (name, pos, size, color, material = "SmoothPlastic", look = {}) => {
+    const { shape, size: dims, rotation } = pose(look.form, size);
+    const at = add(
+      add(add(frame.at, frame.x, pos[0]), frame.y, pos[1]),
+      frame.z,
+      pos[2],
+    );
+    const axes = [frame.x, frame.y, frame.z];
+    const turned = [0, 1, 2].flatMap((row) =>
+      [0, 1, 2].map(
+        (col) =>
+          round(
+            [0, 1, 2].reduce(
+              (s, k) => s + axes[k][row] * rotation[k * 3 + col],
+              0,
+            ),
+          ) + 0,
+      ),
+    );
+    if (prefix + name in model) throw Error("Duplicate part " + prefix + name);
+    const part: Node = {
+      $className: "Part",
+      $properties: {
+        Anchored: true,
+        Size: dims.map(round),
+        ...(shape ? { Shape: shape } : {}),
+        CFrame: [...at.map(round), ...turned],
+        Color: typeof color === "string" ? rgb(color) : color,
+        Material: material,
+        ...(look.ghost
+          ? {
+              CanCollide: false,
+              CanQuery: false,
+              CanTouch: false,
+              Transparency: 1,
+              CastShadow: false,
+            }
+          : look.solid === false
+            ? { CanCollide: false }
+            : {}),
+        ...(look.clear ? { Transparency: look.clear } : {}),
+      },
+    };
+    model[prefix + name] = part;
+    return part;
+  };
+}
+const round = (n: number) => Math.round(n * 1e5) / 1e5;
+function model(
+  put: Put,
+  name: string,
+  parts: Parts,
+  at: number[],
+  k = 1,
+  tall = k,
+) {
+  for (const p of parts)
+    put(
+      name + "_" + p.name,
+      p.offset.map((v, i) => v * (i === 1 ? tall : k) + at[i]),
+      p.size.map((v, i) => v * (i === 1 ? tall : k)),
+      p.color,
+      p.material ?? "Metal",
+      { form: p.form },
+    );
+}
+
+export type SiteTools = {
+  assets: Record<string, { parts?: Parts }>;
+  /** Sign text on the front of a part. */
+  sign: (text: string) => Node;
+  furnishings: (r: Room) => {
+    parts: {
+      name: string;
+      position: number[];
+      size: number[];
+      color: number[];
+      material: string;
+      form?: Form;
+    }[];
+    flat: boolean;
+  }[];
+  paving: (
+    r: Room,
+  ) =>
+    | { material: string; base: number[]; aisle: number[]; dado: number[] }
+    | undefined;
+};
+/** Bounds of everything that is built, for ground, hills and pictures. */
+export function siteBounds(w: World) {
+  const site = w.site!;
+  let [x0, x1, z0, z1] = [Infinity, -Infinity, Infinity, -Infinity];
+  const grow = (x: number, z: number, m: number) => {
+    x0 = Math.min(x0, x - m);
+    x1 = Math.max(x1, x + m);
+    z0 = Math.min(z0, z - m);
+    z1 = Math.max(z1, z + m);
+  };
+  for (const r of w.rooms) {
+    const b = rectOf(site, r);
+    grow(b.x - b.w / 2, b.z - b.d / 2, 0);
+    grow(b.x + b.w / 2, b.z + b.d / 2, 0);
+  }
+  for (const r of site.routes)
+    for (const p of sample(site, r)) grow(p[0], p[2], r.width / 2 + 4);
+  const margin = 44;
+  return {
+    x: (x0 + x1) / 2,
+    z: (z0 + z1) / 2,
+    w: Math.ceil(x1 - x0 + 2 * margin),
+    d: Math.ceil(z1 - z0 + 2 * margin),
+  };
+}
+
+export function buildSite(w: World, map: Node, tools: SiteTools) {
+  const site = w.site!;
+  const seed = w.seed ?? 0;
+  const bounds = siteBounds(w);
+  const land: Node = { $className: "Model" };
+  map.Landscape = land;
+  landscape(site, seed, bounds, land, w, tools);
+  for (const route of site.routes) {
+    const m: Node = { $className: "Model" };
+    map[route.id] = m;
+    if (route.kind === "course") course(site, route, seed, m);
+    else if (route.kind === "rings") rings(site, route, m);
+    else road(site, route, m);
+  }
+  for (const r of w.rooms) {
+    const m: Node = { $className: "Model" };
+    map[r.id] = m;
+    area(w, r, m, tools);
+  }
+  const count = Object.values(map).reduce(
+    (n: number, m) =>
+      n + (typeof m === "object" ? Object.keys(m as Node).length - 1 : 0),
+    0,
+  );
+  if (count > partBudget)
+    throw Error(
+      `Site uses ${count} parts of ${partBudget}, lower density or remove routes`,
+    );
+}
+
+function landscape(
+  site: Site,
+  seed: number,
+  b: Rect,
+  land: Node,
+  w: World,
+  tools: SiteTools,
+) {
+  const put = builder(land, flat([0, 0, 0]));
+  const roll = dice(seed, "landscape");
+  const { color, material } = site.ground;
+  if (site.surround === "void") {
+    // Low clouds give a sense of height without hiding the way.
+    for (let i = 0; i < 26; i++) {
+      const x = b.x + (roll() - 0.5) * (b.w + 160),
+        z = b.z + (roll() - 0.5) * (b.d + 160),
+        y = -46 - roll() * 50;
+      for (let k = 0; k < 3; k++) {
+        const s = 16 + roll() * 16;
+        put(
+          `Cloud${i}_${k}`,
+          [x + (k - 1) * 13, y + (k % 2) * 3, z + roll() * 8],
+          [s, s, s],
+          "eef4fa",
+          "SmoothPlastic",
+          { form: "ball", solid: false },
+        );
+      }
+    }
+    return;
+  }
+  put("Ground", [b.x, -1, b.z], [b.w, 2, b.d], color, material);
+  if (site.surround === "sea") {
+    put("Beach", [b.x, -2.1, b.z], [b.w + 26, 2, b.d + 26], "e6d2a0", "Sand");
+    put(
+      "Shallows",
+      [b.x, -3.6, b.z],
+      [b.w + 70, 1, b.d + 70],
+      lighter(site.water, 0.3),
+      "SmoothPlastic",
+      { solid: false },
+    );
+    put("Sea", [b.x, -4.4, b.z], [2040, 1, 2040], site.water, "SmoothPlastic", {
+      solid: false,
+    });
+  } else if (site.surround !== "open") {
+    // Half-sunken balls read as hills and close the view at the edge.
+    const around = 2 * (b.w + b.d);
+    const n = Math.min(44, Math.ceil(around / 46));
+    for (let i = 0; i < n; i++) {
+      const [x, z] = perimeter(b, i / n);
+      const size = 70 + roll() * 60;
+      const out = unit([x - b.x, 0, z - b.z]);
+      const at = [x + out[0] * size * 0.34, z + out[2] * size * 0.34];
+      if (i % 2) {
+        // A paler second row suggests distance.
+        const far = size * 1.7;
+        put(
+          "Ridge" + i,
+          [x + out[0] * far, -far * 0.2, z + out[2] * far],
+          [far, far, far],
+          rgb(color).map((v, k) => v * 0.5 + [0.58, 0.68, 0.76][k] * 0.5),
+          material,
+          { form: "ball", solid: false },
+        );
+      }
+      put(
+        "Hill" + i,
+        [at[0], -size * (0.18 + roll() * 0.12), at[1]],
+        [size, size, size],
+        darker(color, 0.06 + roll() * 0.14),
+        material,
+        { form: "ball" },
+      );
+    }
+  }
+
+  const areas = w.rooms.map((r) => rectOf(site, r));
+  const lines = site.routes
+    .filter((r) => r.kind !== "rings")
+    .map((r) => ({ half: r.width / 2, line: sample(site, r, 8) }));
+  const free = (x: number, z: number, clear: number) =>
+    !areas.some((r) => away(r, x, z) < clear) &&
+    !lines.some(({ half, line }) =>
+      line.some(
+        (p) => p[1] < 24 && Math.hypot(p[0] - x, p[2] - z) < half + clear + 4,
+      ),
+    );
+  // Patches and low mounds break up the flat ground.
+  for (let i = 0; i < 46; i++) {
+    const x = b.x + (roll() - 0.5) * (b.w - 40),
+      z = b.z + (roll() - 0.5) * (b.d - 40);
+    const size = 18 + roll() * 34;
+    if (i % 3 === 0 && free(x, z, size * 0.34))
+      put(
+        "Mound" + i,
+        [x, -size * 0.41, z],
+        [size, size, size],
+        darker(color, roll() * 0.1),
+        material,
+        { form: "ball" },
+      );
+    else if (free(x, z, size / 2))
+      put(
+        "Patch" + i,
+        [x, 0.01 + i * 0.004, z],
+        [size, 0.04, size],
+        i % 2 ? darker(color, 0.08) : lighter(color, 0.09),
+        material,
+        { form: "round", solid: false },
+      );
+  }
+  if (!site.scatter.length || !site.density) return;
+  const pitch = 34 - 2 * site.density;
+  const cells: [number, number, number][] = [];
+  for (let x = b.x - b.w / 2 + 14; x < b.x + b.w / 2 - 8; x += pitch)
+    for (let z = b.z - b.d / 2 + 14; z < b.z + b.d / 2 - 8; z += pitch)
+      cells.push([
+        x + (roll() - 0.5) * pitch * 0.7,
+        z + (roll() - 0.5) * pitch * 0.7,
+        roll(),
+      ]);
+  if (site.surround === "forest")
+    for (let i = 0; i < 150; i++) {
+      const [x, z] = perimeter({ ...b, w: b.w - 34, d: b.d - 34 }, i / 150);
+      cells.push([
+        x + (roll() - 0.5) * 22,
+        z + (roll() - 0.5) * 22,
+        roll() * 0.6,
+      ]);
+    }
+  // Under a part limit the most random cells win, so gaps spread evenly.
+  cells.sort((p, q) => p[2] - q[2]);
+  let spent = 0;
+  cells.forEach(([x, z], i) => {
+    const key = site.scatter[Math.floor(roll() * site.scatter.length)];
+    const parts = tools.assets[key].parts!;
+    const reach = Math.max(
+      ...parts.flatMap((p) =>
+        [0, 2].map((k) => Math.abs(p.offset[k]) + p.size[k] / 2),
+      ),
+    );
+    const block = key === "CityBlock";
+    const k = (block ? 1.5 : 0.85) + roll() * 0.8;
+    // Houses of one size read as crates, so they also vary in height.
+    const tall = block ? k * (1 + roll() * roll() * 3) : k;
+    const turn = Math.floor(roll() * 4);
+    const clear = reach * k + 3;
+    if (spent + parts.length > 2200 || !free(x, z, clear)) return;
+    spent += parts.length;
+    model(
+      builder(land, flat([x, 0, z], turn)),
+      `Scatter${i}_${key}`,
+      parts,
+      [0, 0, 0],
+      k,
+      tall,
+    );
+  });
+}
+function perimeter(b: Rect, t: number): [number, number] {
+  let s = t * 2 * (b.w + b.d);
+  if (s < b.w) return [b.x - b.w / 2 + s, b.z - b.d / 2];
+  if ((s -= b.w) < b.d) return [b.x + b.w / 2, b.z - b.d / 2 + s];
+  if ((s -= b.d) < b.w) return [b.x + b.w / 2 - s, b.z + b.d / 2];
+  return [b.x - b.w / 2, b.z + b.d / 2 - (s - b.w)];
+}
+const darker = (c: string, k: number) => rgb(c).map((v) => v * (1 - k));
+const lighter = (c: string, k: number) => rgb(c).map((v) => v + (1 - v) * k);
+
+const surfaces = {
+  trail: { color: "c9a873", material: "Sand", top: 0.12 },
+  road: { color: "4a4f57", material: "Concrete", top: 0.18 },
+  track: { color: "3a3f47", material: "Concrete", top: 0.24 },
+  runway: { color: "42474f", material: "Concrete", top: 0.2 },
+  river: { color: "2f8fb0", material: "SmoothPlastic", top: 0.06 },
+};
+function road(site: Site, route: Route, m: Node) {
+  const kind = route.kind as keyof typeof surfaces;
+  const look = surfaces[kind];
+  const color = route.color ?? (kind === "river" ? site.water : look.color);
+  const line = sample(site, route);
+  const last = line.length - 1;
+  const turnAt = (i: number) => {
+    const a = i > 0 ? line[i - 1] : route.closed ? line[last - 1] : undefined;
+    const c = i < last ? line[i + 1] : route.closed ? line[1] : undefined;
+    return a && c ? bend(a, line[i], c) : 0;
+  };
+  // Straight stretches become one slab, bends keep short ones.
+  const cuts = [0];
+  for (let i = 1; i < last; i++)
+    if (
+      Math.abs(turnAt(i)) > 0.012 ||
+      Math.abs(line[i + 1][1] - 2 * line[i][1] + line[i - 1][1]) > 0.02 ||
+      i - cuts.at(-1)! >= 10
+    )
+      cuts.push(i);
+  cuts.push(last);
+  const thick = site.surround === "void" ? 2 : 1;
+  for (let c = 1; c < cuts.length; c++) {
+    const a = line[cuts[c - 1]],
+      b = line[cuts[c]];
+    const run = gap(a, b);
+    // The outer edge of a bend opens a gap, so both slabs reach further.
+    const lap = Math.max(
+      Math.abs(turnAt(cuts[c - 1])),
+      Math.abs(turnAt(cuts[c])),
+    );
+    const extra = route.width * Math.tan(Math.min(0.7, lap) / 2) + 0.1;
+    const put = builder(
+      m,
+      follow(mix(a, b, 0.5), add(b, a, -1)),
+      "S" + c + "_",
+    );
+    put(
+      "Deck",
+      [0, look.top - thick / 2, 0],
+      [route.width, thick, run + extra],
+      color,
+      look.material,
+      kind === "river" ? { solid: false } : {},
+    );
+    const top = Math.max(a[1], b[1]);
+    const open = site.surround === "void" || top > 14;
+    if (kind !== "river" && !open && top > 0.5) {
+      // Low stretches rest on a wall of earth, high ones on piers.
+      const h = (a[1] + b[1]) / 2 + 1.5;
+      put(
+        "Bank",
+        [0, -h / 2 - 0.05, 0],
+        [route.width + 16, h, run + extra + 0.6],
+        darker(site.ground.color, 0.08),
+        site.ground.material,
+      );
+    }
+    if (open && site.surround !== "void" && c % 2)
+      builder(m, flat([a[0], 0, a[2]]), "S" + c + "_")(
+        "Pier",
+        [0, a[1] / 2 - 0.5, 0],
+        [3, a[1] - 1, 3],
+        "8d9299",
+        "Concrete",
+      );
+    if (open && kind !== "river")
+      for (const s of [-1, 1])
+        put(
+          s < 0 ? "RailL" : "RailR",
+          [s * (route.width / 2 - 0.3), look.top + 1.2, 0],
+          [0.4, 2.4, run + 0.1],
+          "7a5a3a",
+          "Wood",
+        );
+    if (kind === "river") {
+      for (const s of [-1, 1])
+        put(
+          s < 0 ? "BankL" : "BankR",
+          [s * (route.width / 2 + 1), 0.05, 0],
+          [2.4, 0.5, run + extra],
+          "d8c08a",
+          "Sand",
+        );
+    }
+  }
+  if (kind === "road" || kind === "runway") {
+    for (let i = 1; i < last; i += 3) {
+      const put = builder(
+        m,
+        follow(line[i], add(line[i + 1], line[i - 1], -1)),
+        "D" + i + "_",
+      );
+      put(
+        "Dash",
+        [0, look.top + 0.03, 0],
+        [kind === "runway" ? 1.2 : 0.5, 0.06, 7],
+        "f2ead0",
+        "SmoothPlastic",
+        { solid: false },
+      );
+      if (kind === "runway")
+        for (const s of [-1, 1])
+          put(
+            s < 0 ? "LampL" : "LampR",
+            [s * (route.width / 2 + 1), 0.6, 0],
+            [0.7, 1.2, 0.7],
+            "ffe08a",
+            "Neon",
+            { form: "round" },
+          );
+    }
+  }
+  if (kind === "runway")
+    for (const [end, i, j] of [
+      ["A", 0, 1],
+      ["B", last, last - 1],
+    ] as const) {
+      const put = builder(
+        m,
+        follow(line[i], add(line[j], line[i], -1)),
+        "Threshold" + end + "_",
+      );
+      for (let k = 0; k < 8; k++)
+        put(
+          "Bar" + k,
+          [(k - 3.5) * (route.width / 9), look.top + 0.03, 9],
+          [route.width / 18, 0.06, 12],
+          "f2f2ea",
+          "SmoothPlastic",
+          { solid: false },
+        );
+    }
+  if (kind === "track") trackEdges(route, line, turnAt, look.top, m);
+  gatesOf(site, route).forEach((g, i) => {
+    const frame = follow(g.position, [g.heading[0], 0, g.heading[2]]);
+    const put = builder(m, frame);
+    put(
+      "Gate" + (i + 1),
+      [0, 6, 0],
+      [route.width + 6, 12, 3],
+      "ffffff",
+      "SmoothPlastic",
+      { ghost: true },
+    );
+    if (kind === "river") return;
+    if (i === 0) gantry(put, route.width, look.top);
+    else
+      for (const s of [-1, 1]) {
+        put(
+          `Post${i + 1}${s < 0 ? "L" : "R"}`,
+          [s * (route.width / 2 + 3.4), 2.5, 0],
+          [0.5, 9, 0.5],
+          "f2f2ea",
+          "Metal",
+          { form: "round" },
+        );
+        put(
+          `Flag${i + 1}${s < 0 ? "L" : "R"}`,
+          [s * (route.width / 2 + 3.4), 6, 1.5],
+          [0.2, 1.8, 2.8],
+          "3aa0ff",
+          "Fabric",
+          { solid: false },
+        );
+      }
+  });
+}
+function trackEdges(
+  route: Route,
+  line: Vec[],
+  turnAt: (i: number) => number,
+  top: number,
+  m: Node,
+) {
+  const last = line.length - 1;
+  for (let i = 0; i < last; i++) {
+    const turn = turnAt(i) + turnAt(i + 1);
+    const put = builder(
+      m,
+      follow(mix(line[i], line[i + 1], 0.5), add(line[i + 1], line[i], -1)),
+      "E" + i + "_",
+    );
+    const run = gap(line[i], line[i + 1]);
+    const sharp = Math.abs(turn) > 0.16;
+    for (const s of [-1, 1]) {
+      const x = s * (route.width / 2);
+      if (sharp)
+        put(
+          s < 0 ? "CurbL" : "CurbR",
+          [x, top + 0.02, 0],
+          [1.6, 0.4, run + 0.3],
+          i % 2 ? "d8433b" : "f4f2ea",
+        );
+      else
+        put(
+          s < 0 ? "LineL" : "LineR",
+          [x - s * 0.8, top + 0.03, 0],
+          [0.5, 0.06, run + 0.05],
+          "f4f2ea",
+          "SmoothPlastic",
+          { solid: false },
+        );
+    }
+    // Barriers stand only outside of bends, where cars leave the track.
+    if (sharp) {
+      const s = turn > 0 ? -1 : 1;
+      put(
+        "Guard",
+        [s * (route.width / 2 + 5), 1.3, 0],
+        [1.4, 2.6, run + 1.6],
+        i % 2 ? "e9e4d6" : "c9473f",
+        "SmoothPlastic",
+      );
+      if (i % 4 === 0)
+        put(
+          "Arrow",
+          [s * (route.width / 2 + 5), 3.85, 0],
+          [0.4, 2.6, 4.6],
+          "ffd23f",
+          "SmoothPlastic",
+        );
+    }
+  }
+}
+/** Start line with a checkered strip and an overhead sign with lights. */
+function gantry(put: Put, width: number, top: number) {
+  const n = Math.max(4, Math.round(width / 2.5));
+  for (let k = 0; k < n; k++)
+    for (const j of [0, 1])
+      put(
+        `Check${k}_${j}`,
+        [(k + 0.5 - n / 2) * (width / n), top + 0.05, j * 1.6 - 0.8],
+        [width / n, 0.06, 1.6],
+        (k + j) % 2 ? "16191d" : "f7f5ee",
+        "SmoothPlastic",
+        { solid: false },
+      );
+  for (const s of [-1, 1])
+    put(
+      s < 0 ? "ArchL" : "ArchR",
+      [s * (width / 2 + 4), 7, 0],
+      [1.6, 14, 1.6],
+      "2b333b",
+      "Metal",
+    );
+  put("ArchTop", [0, 13.4, 0], [width + 9.6, 2.8, 1.2], "d8433b", "Metal");
+  for (let k = 0; k < 5; k++)
+    put(
+      "Signal" + k,
+      [(k - 2) * 2.2, 13.4, -0.8],
+      [1.4, 1.4, 0.6],
+      k < 4 ? "ff5140" : "52e07a",
+      "Neon",
+      { form: "ball" },
+    );
+}
+
+function course(site: Site, route: Route, seed: number, m: Node) {
+  const steps = courseSteps(site, route, seed);
+  const main = route.color ?? "4f8fe0";
+  const tones = [main, "f2c14e", "e8618c", "57c785", "8f7bff"];
+  const pads = steps.filter((s) => s.kind === "pad");
+  steps.forEach((s, i) => {
+    const put = builder(m, follow(s.center, s.heading), s.name + "_");
+    const [w, h, d] = s.size;
+    const pad = s.kind === "pad";
+    const base = pad ? "f4f2ea" : tones[Math.floor(i / 4) % tones.length];
+    put(
+      s.kind === "mover" ? "Mover" : "Top",
+      [0, -h / 2, 0],
+      [w, h, d],
+      base,
+      "SmoothPlastic",
+    );
+    if (s.kind === "mover")
+      put(
+        "Goal",
+        [Math.min(5, w * 0.8), -h / 2, 0],
+        [w, h, d],
+        base,
+        "SmoothPlastic",
+        { ghost: true },
+      );
+    else
+      put(
+        "Rim",
+        [0, -h - 0.35, 0],
+        [w * 0.8, 0.7, d * 0.8],
+        darkerHex(base),
+        "SmoothPlastic",
+      );
+    if (s.kind === "hazard")
+      put("Kill", [0, 0.3, 0], [w, 0.7, 1.2], "ff3b30", "Neon", {
+        solid: false,
+      });
+    if (pad) {
+      const n = pads.indexOf(s) + 1;
+      put(
+        "Glow",
+        [0, 0.06, 0],
+        [w * 0.6, 0.12, d * 0.6],
+        n === pads.length ? "ffd23f" : "57e08a",
+        "Neon",
+        { solid: false },
+      );
+      put(
+        "Pole",
+        [w / 2 - 0.5, 3.5, d / 2 - 0.5],
+        [0.3, 7, 0.3],
+        "cfd8df",
+        "Metal",
+        { form: "round" },
+      );
+      put(
+        "Banner",
+        [w / 2 - 1.8, 6, d / 2 - 0.5],
+        [2.4, 1.6, 0.14],
+        n === pads.length ? "ffd23f" : "57c785",
+        "Fabric",
+        { solid: false },
+      );
+      builder(m, follow(s.center, s.heading))(
+        "Gate" + n,
+        [0, 5, 0],
+        [w, 10, d],
+        "ffffff",
+        "SmoothPlastic",
+        { ghost: true },
+      );
+    }
+  });
+}
+const darkerHex = (c: string) => darker(c, 0.35);
+
+function rings(site: Site, route: Route, m: Node) {
+  const radius = route.width / 2;
+  gatesOf(site, route).forEach((g, i) => {
+    const frame = follow(g.position, g.heading);
+    const put = builder(m, frame);
+    put(
+      "Gate" + (i + 1),
+      [0, 0, 0],
+      [route.width, route.width, 4],
+      "ffffff",
+      "SmoothPlastic",
+      { ghost: true },
+    );
+    const n = 12;
+    const side = 2 * radius * Math.tan(Math.PI / n);
+    for (let k = 0; k < n; k++) {
+      const a = (2 * Math.PI * k) / n;
+      const x = add([0, 0, 0], frame.x, -Math.sin(a));
+      const local: Frame = {
+        at: add(
+          add(frame.at, frame.x, radius * Math.cos(a)),
+          frame.y,
+          radius * Math.sin(a),
+        ),
+        x: add(add([0, 0, 0], frame.x, Math.cos(a)), frame.y, Math.sin(a)),
+        y: add(x, frame.y, Math.cos(a)),
+        z: frame.z,
+      };
+      builder(m, local, `Ring${i + 1}_`)(
+        "P" + k,
+        [0, 0, 0],
+        [1.2, side + 0.4, 1.2],
+        i ? "ffb02e" : "57e08a",
+        "Neon",
+        { solid: false },
+      );
+    }
+    if (
+      frame.at[1] - radius > 6 &&
+      site.surround !== "void" &&
+      site.surround !== "sea"
+    )
+      builder(m, flat([frame.at[0], 0, frame.at[2]]), `Ring${i + 1}_`)(
+        "Mast",
+        [0, (frame.at[1] - radius) / 2, 0],
+        [0.8, frame.at[1] - radius, 0.8],
+        "cfd8df",
+        "Metal",
+        { form: "round" },
+      );
+  });
+}
+
+const padTones: Record<(typeof roles)[number], [string, string]> = {
+  start: ["8a8f98", "Concrete"],
+  finish: ["d9b45a", "Marble"],
+  meeting: ["b8ab92", "Cobblestone"],
+  shop: ["9a7a58", "WoodPlanks"],
+  plot: ["8f9a86", "Concrete"],
+  collect: ["6fa860", "Grass"],
+  sell: ["a08b64", "WoodPlanks"],
+  unlock: ["7f7a94", "Slate"],
+  arena: ["c2a878", "Sand"],
+  landmark: ["a39c8e", "Cobblestone"],
+  scenery: ["7fae68", "Grass"],
+};
+function area(w: World, r: Room, m: Node, tools: SiteTools) {
+  const site = w.site!,
+    a = r.area!;
+  const center = areaCenter(site, r);
+  const [tone, stuff] = padTones[a.role];
+  const paving = tools.paving(r);
+  const world = builder(m, flat(center));
+  const top = 0.3;
+  world(
+    "Floor",
+    [0, top - 0.75, 0],
+    [a.width, 1.5, a.depth],
+    a.color ?? paving?.base ?? tone,
+    a.material ?? paving?.material ?? stuff,
+    a.round ? { form: "round" } : {},
+  );
+  if (a.height > 2 || site.surround === "void") support(site, a, world);
+  // Markers used by story, triggers, cameras and sound.
+  world("Zone", [0, 6, 0], [a.width, 13, a.depth], "ffffff", "Concrete", {
+    ghost: true,
+  });
+  const turned = a.turn % 2;
+  const wide = turned ? a.depth : a.width,
+    deep = turned ? a.width : a.depth;
+  const put = builder(m, flat(center, a.turn));
+  // The front half stays free of tall features, so people arrive in the open.
+  const front = -(deep / 2 - 8);
+  put("Waypoint", [0, 3 + top, front], [1, 1, 1], "ffffff", "Concrete", {
+    ghost: true,
+  });
+  put("Audio", [0, 8, 0], [1, 1, 1], "ffffff", "Concrete", { ghost: true });
+  put("Camera", [0, 14, front - 8], [1, 1, 1], "ffffff", "Concrete", {
+    ghost: true,
+  });
+  // Round areas have no corners, so edge features move onto the circle.
+  const radius = Math.min(wide, deep) / 2;
+  const lampX = a.round
+    ? Math.sqrt(Math.max(0, (radius - 3) ** 2 - (front + 2) ** 2))
+    : wide / 2 - 2;
+  put("Lamp", [lampX, 9, front + 2], [1.4, 0.4, 1.4], "ffe3a3", "Neon", {
+    solid: false,
+  });
+  put("LampMast", [lampX, 4.4, front + 2], [0.5, 8.8, 0.5], "2b333b", "Metal", {
+    form: "round",
+  });
+  if (r.sign) {
+    // Beside the entrance, turned to arriving players, never in the way.
+    const x = -(a.round ? radius * 0.62 : Math.max(wide / 2 - 9, 10));
+    const z = a.round
+      ? 1.5 - Math.sqrt(Math.max(0, radius ** 2 - (Math.abs(x) + 7) ** 2))
+      : -deep / 2 - 1.5;
+    for (const s of [-1, 1])
+      put(
+        s < 0 ? "SignPostL" : "SignPostR",
+        [x + s * 6, 3.4, z],
+        [0.8, 6.8, 0.8],
+        "5a3f2a",
+        "Wood",
+      );
+    put("SignBoard", [x, 6, z], [14, 3.2, 0.7], "1e2b33", "Wood").Sign =
+      tools.sign(r.sign);
+    put("SignCap", [x, 7.8, z], [14.8, 0.5, 1.4], a.accent ?? "d8a13b", "Wood");
+  }
+  trims(a, wide, deep, put, top);
+  border(a, wide, deep, put);
+  const items = tools.furnishings(r);
+  const dressed = items.length > 0;
+  const tile = builder(m, flat(add(center, [0, top, 0])));
+  for (const item of items)
+    for (const p of item.parts)
+      tile(p.name, p.position, p.size, p.color, p.material, {
+        form: p.form,
+        ...(item.flat ? { solid: false } : {}),
+      });
+  if (r.prop) {
+    const parts = tools.assets[r.prop].parts!;
+    const low = Math.min(...parts.map((p) => p.offset[1] - p.size[1] / 2));
+    const k = a.scale;
+    if (k > 1.5) {
+      const reach =
+        Math.max(
+          ...parts.flatMap((p) =>
+            [0, 2].map((i) => Math.abs(p.offset[i]) + p.size[i] / 2),
+          ),
+        ) * k;
+      const s = Math.min(reach * 2 + 5, wide - 4, deep - 28);
+      put("Plinth", [0, top + 0.6, 0], [s, 1.2, s], "b5afa3", "Marble", {
+        form: "round",
+      });
+      model(put, "Prop", parts, [0, top + 1.2 - low * k, 0], k);
+    } else model(put, "Prop", parts, [0, top - low * k, 0], k);
+  }
+  structure(a, wide, deep, put, top);
+  if (!dressed || ["plot", "sell", "unlock", "collect"].includes(a.role))
+    features[a.role]?.({
+      put,
+      wide,
+      deep,
+      top,
+      a,
+      roll: dice(w.seed ?? 0, r.id),
+      prop: !!r.prop,
+    });
+}
+/** Paths, planters, lamps and lines that give a plain floor scale and direction. */
+function trims(a: Look3, wide: number, deep: number, put: Put, top: number) {
+  const accent = a.accent ?? "d8a13b";
+  const hard = !["Grass", "Sand", "Snow"].includes(
+    a.material ?? padTones[a.role][1],
+  );
+  const flush = { solid: false };
+  if (!a.round && hard) {
+    const line = (name: string, x: number, z: number, w: number, d: number) =>
+      put(
+        name,
+        [x, top + 0.02, z],
+        [w, 0.05, d],
+        accent,
+        "SmoothPlastic",
+        flush,
+      );
+    for (const s of [-1, 1]) {
+      line(s < 0 ? "EdgeL" : "EdgeR", s * (wide / 2 - 2.6), 0, 0.5, deep - 4.7);
+      line(s < 0 ? "EdgeF" : "EdgeB", 0, s * (deep / 2 - 2.6), wide - 5.7, 0.5);
+    }
+  }
+  if (a.role !== "scenery")
+    put(
+      "Walk",
+      [0, top + 0.01, -deep / 4 - 1],
+      [7, 0.04, deep / 2 - 3],
+      "e6dcc4",
+      "Cobblestone",
+      flush,
+    );
+  if (a.role === "collect" || a.role === "unlock" || a.role === "plot") return;
+  const inset = a.round ? 0.68 : 1;
+  for (const x of [-1, 1])
+    for (const z of [-1, 1]) {
+      const at = [x * (wide / 2 - 4.6) * inset, z * (deep / 2 - 4.6) * inset];
+      const n = (x < 0 ? "W" : "E") + (z < 0 ? "N" : "S");
+      put(
+        "Planter" + n,
+        [at[0], top + 0.8, at[1]],
+        [4.4, 1.6, 4.4],
+        "8c7a66",
+        "Brick",
+        { form: "round" },
+      );
+      put(
+        "Soil" + n,
+        [at[0], top + 1.62, at[1]],
+        [3.7, 0.14, 3.7],
+        "5a4130",
+        "Grass",
+        { form: "round" },
+      );
+      put(
+        "Shrub" + n,
+        [at[0], top + 2.6, at[1]],
+        [3, 3, 3],
+        "4f9a4a",
+        "Grass",
+        { form: "ball" },
+      );
+      put(
+        "Bloom" + n,
+        [at[0] + 0.8, top + 3.6, at[1] - 0.7],
+        [1.1, 1.1, 1.1],
+        accent,
+        "SmoothPlastic",
+        { form: "ball" },
+      );
+    }
+}
+type Look3 = NonNullable<Room["area"]>;
+/** Building kits with an open front, sized to their area. Origin at the back. */
+function structure(
+  a: Look3,
+  wide: number,
+  deep: number,
+  put: Put,
+  top: number,
+) {
+  const accent = a.accent ?? "d8a13b";
+  const dark = darker(accent, 0.45);
+  const w = Math.min(wide - 12, 64);
+  if (a.structure === "hall") {
+    const d = Math.min(deep * 0.42, 34),
+      h = 11,
+      z = deep / 2 - d / 2 - 2;
+    put(
+      "HallBack",
+      [0, top + h / 2, z + d / 2 - 0.5],
+      [w, h, 1],
+      "d9d2c4",
+      "Concrete",
+    );
+    for (const s of [-1, 1]) {
+      const n = s < 0 ? "L" : "R";
+      put(
+        "HallSide" + n,
+        [s * (w / 2 - 0.5), top + h / 2, z - 0.5],
+        [1, h, d - 1],
+        "cfc7b8",
+        "Concrete",
+      );
+      put(
+        "HallStripe" + n,
+        [s * (w / 2 + 0.05), top + 3, z],
+        [0.2, 1.2, d - 0.4],
+        accent,
+      );
+      put(
+        "HallPost" + n,
+        [s * (w / 2 - 0.9), top + h / 2, z - d / 2 - 0.4],
+        [1.8, h, 0.8],
+        dark,
+        "Metal",
+      );
+    }
+    const n = 6,
+      step = (d + 3) / n;
+    // An arched roof from slabs, higher towards the middle.
+    for (let i = 0; i < n; i++) {
+      const k = (i + 0.5) / n;
+      const y = Math.sin(Math.PI * k) * d * 0.16;
+      put(
+        "HallRoof" + i,
+        [0, top + h + 0.4 + y / 2, z - d / 2 - 1.5 + (i + 0.5) * step],
+        [w + 2, 0.8 + y, step],
+        i % 2 ? accent : dark,
+        "Metal",
+      );
+    }
+    put(
+      "HallHeader",
+      [0, top + h - 1.2, z - d / 2 - 0.5],
+      [w - 3.6, 2.4, 0.6],
+      accent,
+      "Metal",
+    );
+    const bays = Math.max(2, Math.floor(w / 13));
+    for (let i = 0; i < bays; i++) {
+      const x = (i + 0.5 - bays / 2) * (w / bays);
+      put(
+        "HallLight" + i,
+        [x, top + h - 0.3, z],
+        [w / bays - 5, 0.3, 1.2],
+        "fff1c9",
+        "Neon",
+        { solid: false },
+      );
+      put(
+        "HallWindow" + i,
+        [x, top + 7.4, z + d / 2 - 1.08],
+        [w / bays - 5, 2.4, 0.2],
+        "9cd0e6",
+        "Glass",
+        { solid: false },
+      );
+      put(
+        "HallBench" + i,
+        [x, top + 1.5, z + d / 2 - 2.6],
+        [w / bays - 4, 3, 2.4],
+        "5d6875",
+        "Metal",
+      );
+      put(
+        "HallTop" + i,
+        [x, top + 3.1, z + d / 2 - 2.6],
+        [w / bays - 3.6, 0.2, 2.7],
+        "b98a55",
+        "Wood",
+      );
+      put(
+        "HallBox" + i,
+        [x - 1.6, top + 3.8, z + d / 2 - 2.6],
+        [2, 1.2, 1.4],
+        i % 2 ? "d8433b" : "3aa0ff",
+        "Metal",
+      );
+      put(
+        "HallCrate" + i,
+        [x + 1.8, top + 4, z + d / 2 - 2.6],
+        [1.6, 1.6, 1.6],
+        "c69a5e",
+        "Wood",
+      );
+    }
+  } else if (a.structure === "tower") {
+    const s = Math.min(16, wide * 0.36),
+      z = deep / 2 - s / 2 - 5,
+      h = 44;
+    put("TowerFoot", [0, top + 3, z], [s, 6, s], "8d9299", "Concrete");
+    put(
+      "TowerDoor",
+      [0, top + 2.4, z - s / 2 - 0.1],
+      [3.6, 4.8, 0.3],
+      dark,
+      "Metal",
+    );
+    put(
+      "TowerShaft",
+      [0, top + h / 2 + 3, z],
+      [s * 0.56, h - 6, s * 0.56],
+      "d9d2c4",
+      "Concrete",
+      { form: "round" },
+    );
+    for (let i = 0; i < 4; i++)
+      put(
+        "TowerBand" + i,
+        [0, top + 12 + i * 8, z],
+        [s * 0.6, 1.2, s * 0.6],
+        accent,
+        "SmoothPlastic",
+        { form: "round" },
+      );
+    put(
+      "TowerNeck",
+      [0, top + h + 1, z],
+      [s * 0.9, 2, s * 0.9],
+      dark,
+      "Metal",
+      { form: "round" },
+    );
+    put(
+      "TowerDeck",
+      [0, top + h + 2.6, z],
+      [s * 1.35, 1.2, s * 1.35],
+      "5d6875",
+      "Metal",
+      { form: "round" },
+    );
+    put(
+      "TowerGlass",
+      [0, top + h + 5.7, z],
+      [s * 1.12, 5, s * 1.12],
+      "8fd0e8",
+      "Glass",
+      { form: "round" },
+    );
+    put(
+      "TowerRoof",
+      [0, top + h + 8.8, z],
+      [s * 1.35, 1.2, s * 1.35],
+      accent,
+      "Metal",
+      { form: "round" },
+    );
+    put("TowerMast", [0, top + h + 13, z], [0.5, 7.4, 0.5], "cfd8df", "Metal", {
+      form: "round",
+    });
+    put(
+      "TowerBeacon",
+      [0, top + h + 17, z],
+      [1.4, 1.4, 1.4],
+      "ff5a3c",
+      "Neon",
+      { form: "ball" },
+    );
+  } else if (a.structure === "stand") {
+    const rows = 6;
+    for (let i = 0; i < rows; i++) {
+      const z = deep / 2 - 3 - (rows - i) * 2.6;
+      put(
+        "StandStep" + i,
+        [0, top + 0.9 + i * 0.9, z],
+        [w, 1.8 + i * 1.8, 2.6],
+        "b9b3a6",
+        "Concrete",
+      );
+      const seats = Math.floor(w / 9);
+      for (let k = 0; k < seats; k++)
+        put(
+          `StandSeat${i}_${k}`,
+          [(k + 0.5 - seats / 2) * (w / seats), top + 2.2 + i * 1.8, z + 0.4],
+          [w / seats - 1.4, 0.8, 1.2],
+          (i + k) % 3 ? accent : "f4f2ea",
+        );
+    }
+    const back = deep / 2 - 2;
+    for (const s of [-1, 0, 1])
+      put(
+        "StandPost" + (s + 1),
+        [s * (w / 2 - 1), top + 9.5, back],
+        [1, 19, 1],
+        "2b333b",
+        "Metal",
+      );
+    put(
+      "StandRoof",
+      [0, top + 19.3, back - 7],
+      [w + 3, 0.8, 16],
+      dark,
+      "Metal",
+    );
+    put(
+      "StandFascia",
+      [0, top + 18.6, back - 15.2],
+      [w + 3, 2, 0.6],
+      accent,
+      "Metal",
+    );
+  } else if (a.structure === "canopy") {
+    const z = deep / 2 - 10;
+    for (const x of [-1, 1])
+      for (const q of [-1, 1])
+        put(
+          `CanopyPost${x < 0 ? "L" : "R"}${q < 0 ? "F" : "B"}`,
+          [x * (w / 2 - 1), top + 4.5, z + q * 6.4],
+          [0.8, 9, 0.8],
+          "5a3f2a",
+          "Wood",
+        );
+    const n = Math.max(4, Math.round(w / 4));
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5 - n / 2) * (w / n);
+      put(
+        `CanopyF${i}`,
+        [x, top + 10.2, z - 3.8],
+        [w / n, 2.6, 7.6],
+        i % 2 ? "f4f2ea" : accent,
+        "Fabric",
+        { form: "slope0" },
+      );
+      put(
+        `CanopyB${i}`,
+        [x, top + 10.2, z + 3.8],
+        [w / n, 2.6, 7.6],
+        i % 2 ? "f4f2ea" : accent,
+        "Fabric",
+        { form: "slope2" },
+      );
+    }
+  }
+}
+function support(site: Site, a: NonNullable<Room["area"]>, put: Put) {
+  if (site.surround === "void") {
+    for (let i = 0; i < 3; i++) {
+      const k = 0.86 - i * 0.24;
+      put(
+        "Rock" + i,
+        [0, -3 - i * 5, 0],
+        [a.width * k, 5.4, a.depth * k],
+        darker("8a8178", i * 0.14),
+        "Slate",
+        a.round ? { form: "round" } : {},
+      );
+    }
+    return;
+  }
+  const h = a.height - 1;
+  put(
+    "Column",
+    [0, -1 - h / 2, 0],
+    [Math.min(14, a.width / 2), h, Math.min(14, a.width / 2)],
+    "8d8a83",
+    "Slate",
+    { form: "round" },
+  );
+  put(
+    "Capital",
+    [0, -2.4, 0],
+    [Math.min(a.width, a.depth) * 0.8, 2, Math.min(a.width, a.depth) * 0.8],
+    "77736c",
+    "Slate",
+    { form: "round" },
+  );
+}
+function border(
+  a: NonNullable<Room["area"]>,
+  wide: number,
+  deep: number,
+  put: Put,
+) {
+  if (a.border === "none") return;
+  const look = {
+    curb: [0.8, 1, "d9d5c8", "Concrete"],
+    fence: [3.4, 0.4, "8a5f3c", "Wood"],
+    hedge: [3.6, 1.8, "3f7f45", "Grass"],
+    wall: [7, 1.4, "8f897c", "Brick"],
+  }[a.border] as [number, number, string, string];
+  const [h, t, color, material] = look;
+  const opening = Math.min(18, wide * 0.5);
+  const side = (name: string, x: number, z: number, w: number, d: number) => {
+    if (a.border !== "fence")
+      return put(
+        "Border" + name,
+        [x, 0.3 + h / 2, z],
+        [w, h, d],
+        color,
+        material,
+      );
+    for (const y of [1.2, 2.6])
+      put(
+        `Border${name}Bar${y < 2 ? 0 : 1}`,
+        [x, 0.3 + y, z],
+        [w, 0.4, d],
+        color,
+        material,
+      );
+    const n = Math.max(2, Math.round(Math.max(w, d) / 9) + 1);
+    for (let i = 0; i < n; i++) {
+      const k = i / (n - 1) - 0.5;
+      put(
+        `Border${name}Post${i}`,
+        [
+          x + (w > d ? k * (w - 0.7) : 0),
+          0.3 + h / 2,
+          z + (d >= w ? k * (d - 0.7) : 0),
+        ],
+        [0.7, h, 0.7],
+        color,
+        material,
+      );
+    }
+  };
+  side("Back", 0, deep / 2 - t / 2, wide, t);
+  for (const s of [-1, 1]) {
+    side(
+      s < 0 ? "Left" : "Right",
+      s * (wide / 2 - t / 2),
+      0,
+      t,
+      deep - 2 * t - 0.02,
+    );
+    const w = (wide - opening) / 2;
+    side(
+      s < 0 ? "FrontL" : "FrontR",
+      s * (opening / 2 + w / 2),
+      -deep / 2 + t / 2,
+      w,
+      t,
+    );
+  }
+}
+
+type Feature = (f: {
+  put: Put;
+  wide: number;
+  deep: number;
+  top: number;
+  a: NonNullable<Room["area"]>;
+  roll: () => number;
+  prop: boolean;
+}) => void;
+const button = (
+  put: Put,
+  name: string,
+  x: number,
+  z: number,
+  top: number,
+  color: string,
+) => {
+  put(name + "Base", [x, top + 0.2, z], [6, 0.4, 6], "2b333b", "Metal", {
+    form: "round",
+  });
+  put(name, [x, top + 0.55, z], [4.8, 0.4, 4.8], color, "Neon", {
+    form: "round",
+  });
+};
+/** What the role of an area looks like. Parts keep fixed names, so code finds them. */
+const features: Partial<Record<(typeof roles)[number], Feature>> = {
+  start: ({ put, wide, deep, top }) => {
+    for (let i = 0; i < 3; i++)
+      for (const s of [-1, 1])
+        put(
+          `Arrow${i}${s < 0 ? "L" : "R"}`,
+          [s * 2.4, top + 0.03, -deep / 2 + 12 + i * 5],
+          [5.4, 0.06, 1.4],
+          "ffd23f",
+          "SmoothPlastic",
+          { solid: false },
+        );
+    for (const s of [-1, 1]) {
+      put(
+        s < 0 ? "BenchL" : "BenchR",
+        [s * (wide / 2 - 4), top + 1, 2],
+        [2, 0.5, 8],
+        "8a5f3c",
+        "Wood",
+      );
+      put(
+        s < 0 ? "BenchBaseL" : "BenchBaseR",
+        [s * (wide / 2 - 4), top + 0.4, 2],
+        [1.2, 0.8, 6],
+        "2b333b",
+        "Metal",
+      );
+    }
+  },
+  finish: ({ put, deep, top }) => {
+    const z = deep / 2 - 6;
+    for (const [i, x, h, c] of [
+      [1, 0, 3.4, "f0c550"],
+      [2, -5, 2.4, "c9d0d6"],
+      [3, 5, 1.6, "c58a4e"],
+    ] as const)
+      put("Podium" + i, [x, top + h / 2, z], [4.8, h, 4.8], c, "Marble");
+    put("CupStem", [0, top + 4.6, z], [0.6, 2.4, 0.6], "f0c550", "Metal", {
+      form: "round",
+    });
+    put("Cup", [0, top + 6.6, z], [2.4, 2.4, 2.4], "ffd86b", "Metal", {
+      form: "ball",
+    });
+    button(put, "Finish", 0, 0, top, "ffd23f");
+  },
+  shop: ({ put, deep, top }) => {
+    const z = deep / 2 - 8;
+    put("CounterBase", [0, top + 1.6, z], [12, 3.2, 3], "7a4e2d", "Wood");
+    put("Counter", [0, top + 3.35, z], [12.6, 0.3, 3.6], "e8dcc0", "Marble");
+    for (const s of [-1, 1])
+      put(
+        s < 0 ? "AwningPostL" : "AwningPostR",
+        [s * 6.4, top + 4.4, z + 1.2],
+        [0.5, 8.8, 0.5],
+        "5a3f2a",
+        "Wood",
+      );
+    for (let i = 0; i < 6; i++)
+      put(
+        "Awning" + i,
+        [-5.75 + i * 2.3, top + 9, z - 0.4],
+        [2.3, 1.6, 6],
+        i % 2 ? "f4f2ea" : "3aa06a",
+        "Fabric",
+        { form: "slope0" },
+      );
+    for (let i = 0; i < 4; i++)
+      put(
+        "Ware" + i,
+        [-4.2 + i * 2.8, top + 4.3, z],
+        [1.6, 1.6, 1.6],
+        ["ff6fa8", "ffd23f", "6fd6ff", "8dff9e"][i],
+        "SmoothPlastic",
+        { form: "ball" },
+      );
+  },
+  // Claim, upgrade and rebirth pads, a running belt and a building that grows.
+  plot: ({ put, wide, deep, top, a }) => {
+    const front = -deep / 2;
+    button(put, "Claim", 0, front + 9, top, "57e08a");
+    button(put, "Upgrade", -9, front + 16, top, "3aa0ff");
+    button(put, "Rebirth", 9, front + 16, top, "c78bff");
+    const beltX = wide / 2 - 8;
+    put("Belt", [beltX, top + 0.8, 2], [4, 0.8, deep - 26], "2f353c", "Metal");
+    for (const s of [-1, 1])
+      put(
+        s < 0 ? "BeltL" : "BeltR",
+        [beltX + s * 2.3, top + 0.8, 2],
+        [0.5, 1.6, deep - 26],
+        "f0a83a",
+        "Metal",
+      );
+    put(
+      "Machine",
+      [beltX, top + 3, deep / 2 - 6.6],
+      [7, 6, 7],
+      "5b6b7a",
+      "Metal",
+    );
+    put(
+      "Chimney",
+      [beltX + 1.8, top + 7.6, deep / 2 - 6.6],
+      [1.6, 4, 1.6],
+      "c9473f",
+      "Metal",
+      { form: "round" },
+    );
+    put(
+      "Outlet",
+      [beltX, top + 2.4, deep / 2 - 10.4],
+      [3, 2, 1],
+      "ffd23f",
+      "Neon",
+    );
+    put(
+      "Vault",
+      [beltX, top + 1.6, front + 8],
+      [5.6, 3.2, 5],
+      "3aa06a",
+      "Metal",
+    );
+    // One storey per stage. The runtime shows as many as the owner has earned.
+    const size = Math.min(wide * 0.42, deep * 0.4);
+    const x = -wide / 2 + size / 2 + 4,
+      z = deep / 2 - size / 2 - 4;
+    const h = 5;
+    for (let i = 0; i < a.count; i++) {
+      const k = 1 - (i / a.count) * 0.3;
+      const s = "Stage" + (i + 1) + "_";
+      const y = top + i * h;
+      const wall = ["d98b5f", "e6c27a", "8fb7a4", "7fa3d1", "b48fd1"][i % 5];
+      put(
+        s + "Body",
+        [x, y + h / 2 - 0.3, z],
+        [size * k, h - 0.6, size * k],
+        wall,
+        "Brick",
+      );
+      put(
+        s + "Slab",
+        [x, y + h - 0.3, z],
+        [size * k + 1, 0.6, size * k + 1],
+        "e9e4d6",
+        "Concrete",
+      );
+      for (let q = 0; q < 3; q++)
+        put(
+          s + "Window" + q,
+          [x + (q - 1) * size * k * 0.3, y + h / 2, z - (size * k) / 2 - 0.05],
+          [size * k * 0.18, 2, 0.2],
+          i % 2 ? "ffe08a" : "9cd0e6",
+          "Neon",
+          { solid: false },
+        );
+    }
+  },
+  collect: ({ put, wide, deep, top, a, roll }) => {
+    const n = a.count * 2;
+    const tones = ["6fd6ff", "8dff9e", "ffd23f", "ff8ac0"];
+    for (let i = 0; i < n; i++) {
+      // Two rows of three or more around a free middle lane.
+      const s = i % 2 ? 1 : -1;
+      const lane = Math.floor(i / 2);
+      const x = s * (wide / 2 - 7 - roll() * Math.max(0, wide / 2 - 16));
+      const z = -deep / 2 + 14 + ((lane + 0.5) / a.count) * (deep - 20);
+      const tone = tones[Math.floor(roll() * tones.length)];
+      put(
+        `Node${i + 1}_Rock`,
+        [x, top + 0.5, z],
+        [4, 2.6, 4],
+        "6c727b",
+        "Slate",
+        { form: "round" },
+      );
+      put(`Node${i + 1}`, [x, top + 3, z], [2.2, 3.4, 2.2], tone, "Neon");
+      put(
+        `Node${i + 1}_Shard`,
+        [x + 1.3, top + 2.4, z + 0.6],
+        [1, 1.8, 1],
+        tone,
+        "Glass",
+      );
+    }
+  },
+  sell: ({ put, deep, top }) => {
+    button(put, "Sell", 0, 0, top, "ffd23f");
+    const z = deep / 2 - 6;
+    put("Till", [0, top + 1.7, z], [9, 3.4, 3.4], "8a5f3c", "Wood");
+    put("Scale", [0, top + 3.7, z], [3, 0.6, 2.4], "c9d0d6", "Metal");
+    for (let i = 0; i < 3; i++)
+      put(
+        "Coin" + i,
+        [-3 + i * 0.5, top + 3.7 + i * 0.4, z],
+        [1.8, 0.4, 1.8],
+        "f0c550",
+        "Metal",
+        { form: "round" },
+      );
+  },
+  // Four walls of light. Unlocking hides them for the player who paid.
+  unlock: ({ put, wide, deep, top }) => {
+    const glow = { clear: 0.45 };
+    const y = 5.3;
+    put(
+      "Barrier1",
+      [0, y, -deep / 2 + 0.2],
+      [wide, 10, 0.4],
+      "8f7bff",
+      "Neon",
+      glow,
+    );
+    put(
+      "Barrier2",
+      [0, y, deep / 2 - 0.2],
+      [wide, 10, 0.4],
+      "8f7bff",
+      "Neon",
+      glow,
+    );
+    put(
+      "Barrier3",
+      [-wide / 2 + 0.2, y, 0],
+      [0.4, 10, deep - 1],
+      "8f7bff",
+      "Neon",
+      glow,
+    );
+    put(
+      "Barrier4",
+      [wide / 2 - 0.2, y, 0],
+      [0.4, 10, deep - 1],
+      "8f7bff",
+      "Neon",
+      glow,
+    );
+    put("Price", [0, 1.6, -deep / 2 - 2], [4, 3.2, 1], "2b333b", "Metal");
+    // Something worth paying for is visible through the light.
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * 2 * Math.PI;
+      const [x, z] = [Math.sin(a) * wide * 0.3, Math.cos(a) * deep * 0.3];
+      put("RareRock" + i, [x, top + 0.8, z], [6, 3, 6], "4a4560", "Slate", {
+        form: "round",
+      });
+      put(
+        "Rare" + i,
+        [x, top + 4.6, z],
+        [2.4, 6, 2.4],
+        i % 2 ? "6fd6ff" : "c78bff",
+        "Neon",
+      );
+      put(
+        "RareSide" + i,
+        [x + 1.9, top + 3.4, z + 0.8],
+        [1.3, 3.4, 1.3],
+        "d6ccff",
+        "Glass",
+      );
+    }
+    put("Hoard", [0, top + 1.2, 0], [7, 2.4, 5], "7a4e2d", "Wood");
+    put("HoardLid", [0, top + 2.8, 0], [7.2, 0.9, 5.2], "f0c550", "Metal");
+  },
+  arena: ({ put, wide, deep, top, a }) => {
+    const r = Math.min(wide, deep) / 2;
+    put(
+      "Ring",
+      [0, top + 0.04, 0],
+      [r * 1.5, 0.08, r * 1.5],
+      "d8433b",
+      "SmoothPlastic",
+      { form: "round", solid: false },
+    );
+    put(
+      "RingInner",
+      [0, top + 0.08, 0],
+      [r * 1.42, 0.1, r * 1.42],
+      "e3cc9d",
+      "Sand",
+      { form: "round", solid: false },
+    );
+    const n = Math.max(4, a.count);
+    for (let i = 0; i < n; i++) {
+      const t = ((i + 0.5) / n) * 2 * Math.PI;
+      put(
+        "Spawn" + (i + 1),
+        [Math.sin(t) * r * 0.62, top + 0.2, Math.cos(t) * r * 0.62],
+        [5, 0.3, 5],
+        "3aa0ff",
+        "Neon",
+        { form: "round", solid: false },
+      );
+      const c = (i / n) * 2 * Math.PI;
+      put(
+        "Cover" + (i + 1),
+        [Math.sin(c) * r * 0.36, top + 2, Math.cos(c) * r * 0.36],
+        [4.4, 4, 4.4],
+        "8f897c",
+        "Slate",
+        { form: i % 2 ? "round" : undefined },
+      );
+    }
+  },
+  meeting: ({ put, wide, deep, top, prop }) => {
+    if (!prop) {
+      put("Basin", [0, top + 0.8, 0], [12, 1.6, 12], "9b9384", "Cobblestone", {
+        form: "round",
+      });
+      put("Water", [0, top + 1.65, 0], [10.4, 0.12, 10.4], "4fa6c4", "Glass", {
+        form: "round",
+      });
+      put("Spout", [0, top + 3.2, 0], [1.6, 3.4, 1.6], "b5afa3", "Marble", {
+        form: "round",
+      });
+      put("Drop", [0, top + 5.6, 0], [2, 2, 2], "9fe0f0", "Glass", {
+        form: "ball",
+      });
+    }
+    for (const [i, x, z] of [
+      [0, -1, 0],
+      [1, 1, 0],
+      [2, -0.6, 1],
+      [3, 0.6, 1],
+    ] as const) {
+      const px = x * (wide / 2 - 4),
+        pz = z * (deep / 2 - 4);
+      put(
+        "Seat" + i,
+        [px, top + 1.4, pz],
+        z ? [8, 0.5, 2] : [2, 0.5, 8],
+        "8a5f3c",
+        "Wood",
+      );
+      put(
+        "SeatBase" + i,
+        [px, top + 0.55, pz],
+        z ? [6, 1.1, 1.2] : [1.2, 1.1, 6],
+        "2b333b",
+        "Metal",
+      );
+    }
+  },
+};

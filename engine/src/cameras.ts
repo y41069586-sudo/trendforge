@@ -1,6 +1,7 @@
 import type { GameSpec } from "./spec.ts";
 import type { World } from "./world.ts";
-import { add, type Vec } from "./scene.ts";
+import { add, unit, type Vec } from "./scene.ts";
+import { areaCenter, gatesOf, headingOf } from "./site.ts";
 
 type Room = World["rooms"][number];
 export type View = {
@@ -31,10 +32,19 @@ export const sides = [
 ] as const;
 
 export function centerOfRoom(w: World, r: Room): Vec {
+  if (w.site) return areaCenter(w.site, r);
   const step = w.outdoor?.spacing ?? 32;
   return [r.x * step, 16 * (r.floor ?? 0), r.z * step];
 }
 
+/** The part people use in an area of a site, by its role. */
+const touchables: Partial<Record<string, string>> = {
+  finish: "Finish",
+  shop: "Counter",
+  plot: "Claim",
+  collect: "Node1",
+  sell: "Sell",
+};
 /** Rooms on the shortest walk, start excluded. Lifts count as one step. */
 export function walk(w: World, from: string, to: string): string[] {
   const back = new Map([[from, ""]]);
@@ -120,10 +130,45 @@ export function planCameras(
     const home = rooms.get(w.spawn)!;
     put("spawn", w.spawn, "", eye, add(eye, spawn.look, 10));
     // Without a neighbor there is no route to face. Check every heading instead.
-    if (!w.links.length)
+    if (!w.links.length && !w.site)
       for (const [name, dx, dz] of sides)
         if (dx * spawn.look[0] + dz * spawn.look[2] < 0.9)
           put("spawn", home.id, name, eye, add(eye, [dx, 0, dz], 10));
+  }
+  if (w.site) {
+    for (const r of w.rooms) {
+      const mid = centerOfRoom(w, r);
+      const area = r.area!;
+      const out = headingOf(area.turn);
+      const half = (area.turn % 2 ? area.width : area.depth) / 2;
+      const door = add(add(mid, [0, EYE, 0]), out, half + 6);
+      put("arrival", r.id, "", door, add(mid, [0, 4, 0]));
+      const part = touchables[area.role];
+      if (part)
+        targets.push({
+          room: r.id,
+          part,
+          role: "station",
+          from: [
+            { label: "entrance", position: door },
+            { label: "inside", position: add(door, out, -14) },
+          ],
+        });
+    }
+    for (const route of w.site.routes) {
+      const gates = gatesOf(w.site, route);
+      const flying = route.kind === "rings";
+      for (const [i, g] of gates.entries()) {
+        if (i % Math.ceil(gates.length / 3)) continue;
+        const eye = add(
+          add(g.position, [0, flying ? 0 : EYE + 1, 0]),
+          unit([g.heading[0], 0, g.heading[2]]),
+          i ? -12 : -26,
+        );
+        put("road", route.id, String(i + 1), eye, add(eye, g.heading, 20));
+      }
+    }
+    return { views, targets, exits };
   }
   for (const r of w.rooms) {
     const mid = centerOfRoom(w, r);
@@ -164,8 +209,8 @@ export function planCameras(
       if (l.lock && l.from === r.id)
         targets.push({
           room: r.id,
-          part: sides.find(([, x, z]) => x === out[0] && z === out[2])![0] +
-            "Door",
+          part:
+            sides.find(([, x, z]) => x === out[0] && z === out[2])![0] + "Door",
           role: "door",
           from: [],
         });

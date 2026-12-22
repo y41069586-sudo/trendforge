@@ -16,6 +16,7 @@ import { compileDelivery, isDelivery } from "./delivery.ts";
 import { synthesize } from "./ownership.ts";
 import { intent, compareIntent, type Intent } from "./intent.ts";
 import { compileRoute } from "./route.ts";
+import { compileWorld, readBrief } from "./world-plan.ts";
 import { composeDraft, unknownPlaces } from "./room-plan.ts";
 import { loadPlaces } from "./places.ts";
 import {
@@ -155,6 +156,8 @@ type Event = {
 export type Options = {
   loop?: boolean;
   route?: boolean;
+  /** Builds an open world from the activities in the prompt, without a model. */
+  world?: boolean;
   model?: Model;
   signal?: AbortSignal;
   replayOnly?: boolean;
@@ -175,7 +178,7 @@ const stripEntry = (prompt: string) =>
   prompt.replace(/^(?:lobby|ohne lobby|no lobby|without lobby)\s*:\s*/i, "");
 function classify(
   req: BuildRequest,
-  options: Pick<Options, "loop" | "route" | "replayOnly">,
+  options: Pick<Options, "loop" | "route" | "world" | "replayOnly">,
   model: boolean,
 ) {
   if (
@@ -187,6 +190,16 @@ function classify(
     );
   if (options.route && (req.trend || req.twist || model || options.replayOnly))
     throw Error("Route composition is offline only");
+  if (
+    options.world &&
+    (options.loop ||
+      options.route ||
+      req.trend ||
+      req.twist ||
+      model ||
+      options.replayOnly)
+  )
+    throw Error("World composition is offline only");
   const brief = stripEntry(req.prompt);
   const delivery =
     options.loop ??
@@ -194,9 +207,24 @@ function classify(
       !req.twist &&
       !model &&
       !options.route &&
+      !options.world &&
       !options.replayOnly &&
       isDelivery(brief));
   return { brief, delivery };
+}
+/** A valid open layout for the actions of a brief, as a start for the model. */
+function outline(prompt: string) {
+  try {
+    return compileWorld(prompt).world;
+  } catch {
+    return undefined;
+  }
+}
+/** Whether the offline planner can answer everything a brief asks for. */
+function buildable(req: BuildRequest, brief: string) {
+  if (req.trend || req.twist) return false;
+  const { activities, open } = readBrief(brief);
+  return activities.length > 0 && !open.length;
 }
 function analyze(req: BuildRequest, analysis?: ReturnType<typeof trendBrief>) {
   return intent(
@@ -224,6 +252,7 @@ export function estimate(
   options: {
     base?: string;
     route?: boolean;
+    world?: boolean;
     loop?: boolean;
     paid?: boolean;
     fixture?: boolean;
@@ -258,8 +287,13 @@ export function estimate(
       compileRoute(brief);
       return "local-route";
     }
+    if (options.world) {
+      compileWorld(brief);
+      return "local-world";
+    }
     if (example(req.prompt)) return "example";
     if (reuse(skills, req.prompt)) return "skill-replay";
+    if (buildable(req, brief)) return "local-world";
     return "model";
   }
   const selected = route();
@@ -751,33 +785,40 @@ export async function generate(
       });
     }
     if (options.route) mode = "local-route";
+    if (options.world) mode = "local-world";
     if (delivery) mode = "local-delivery";
     let draft: unknown = delivery
       ? await local("delivery", () => compileDelivery(localBrief))
       : options.route
         ? await local("route", () => compileRoute(localBrief))
-        : await local("reference", () =>
-            trend || model?.protocol || options.replayOnly
-              ? undefined
-              : example(prompt),
-          );
+        : options.world
+          ? await local("world", () => compileWorld(localBrief))
+          : await local("reference", () =>
+              trend || model?.protocol || options.replayOnly
+                ? undefined
+                : example(prompt),
+            );
     if (!draft && !trend && !model?.protocol) {
       draft = reuse(skills, prompt);
       if (draft) mode = "skill-replay";
     }
     if (!draft && options.replayOnly)
       throw Error("No matching verified skill digest");
+    if (!draft && !model && buildable(req, localBrief)) {
+      draft = await local("world", () => compileWorld(localBrief));
+      mode = "local-world";
+    }
     const route = delivery
       ? "local-delivery"
-      : options.route
-        ? "local-route"
-        : mode === "skill-replay"
-          ? "skill-replay"
-          : draft
-            ? "example"
-            : model?.fixture
-              ? "test-model"
-              : "model";
+      : mode === "local-route" ||
+          mode === "local-world" ||
+          mode === "skill-replay"
+        ? mode
+        : draft
+          ? "example"
+          : model?.fixture
+            ? "test-model"
+            : "model";
     estimateBeforeBuild = forecast(
       req,
       route,
@@ -904,12 +945,13 @@ export async function generate(
         .map(({ key, type, mount }) => ({ key, type, mount }));
       const level = withoutPlaces(
         await ask("level-builder", {
+          outline: outline(prompt),
           entry: plan.flow?.start,
           spawn: play.spawn,
           staging: play.staging,
           exclusions: plan.excluded,
           spaces: plan.spaces,
-          task: "Design the playable footprint around the requested actions. For outdoor networks set world.outdoor, use bare adjacent yard cells with no openAir, lift, lock, furniture, props or pickups. Use pad 64–96 for terminal plots with optional building (studio, workshop, pavilion). Choose layout hall, left, right or court for zero, one or two furnished side rooms accessed from the forecourt, and architecture timber, moderne or foundry independently. For functional interiors add activity (care, repair, research, travel, rest) to a building. For a shared station restoration objective include world/triggers with stations true and ui/hud, without story/objectives. For natural relief use natural true and spacing 192. Only level links at that spacing can use bend from -12 to 12. Other cells form road junctions. Keep slopes at most 25 percent and one floor per step with spacing 160. For a single airport use openAir instead. Do not invent rooms for outdoor traversal. For interiors, describe the purpose of each room and set dressing.scheme to composed with dressing.groups naming its main use first and an optional second use (waiting, study, care, rest, sterile, supplies, power, industrial, storage, lounge, transit, dispatch, approach for yards). This places complete working areas. When a room is another kind of place, set groups to the id of a fitting entry in places. If none fits, omit groups and state the purpose, a designer then creates that place. Add individual items only for story clues. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
+          task: "Design the playable footprint around the requested actions. When play happens in the open (racing, flying, jump courses, collecting, plots), use world.site: rooms are plain yards with an area (role, size, turn towards the arriving player) and routes carry the play with ordered gates. world/checkpoints runs gated routes, world/areas runs the roles collect, sell, shop, unlock, plot and finish, vehicle/garage parks cars on tracks and planes on runways. Keep areas 8 studs apart and off the routes, end trails and courses at an area's edge and height. outline is a checked layout for these actions. Start from it and change what the prompt asks for, or omit site for interiors. For outdoor networks set world.outdoor, use bare adjacent yard cells with no openAir, lift, lock, furniture, props or pickups. Use pad 64–96 for terminal plots with optional building (studio, workshop, pavilion). Choose layout hall, left, right or court for zero, one or two furnished side rooms accessed from the forecourt, and architecture timber, moderne or foundry independently. For functional interiors add activity (care, repair, research, travel, rest) to a building. For a shared station restoration objective include world/triggers with stations true and ui/hud, without story/objectives. For natural relief use natural true and spacing 192. Only level links at that spacing can use bend from -12 to 12. Other cells form road junctions. Keep slopes at most 25 percent and one floor per step with spacing 160. For a single airport use openAir instead. Do not invent rooms for outdoor traversal. For interiors, describe the purpose of each room and set dressing.scheme to composed with dressing.groups naming its main use first and an optional second use (waiting, study, care, rest, sterile, supplies, power, industrial, storage, lounge, transit, dispatch, approach for yards). This places complete working areas. When a room is another kind of place, set groups to the id of a fitting entry in places. If none fits, omit groups and state the purpose, a designer then creates that place. Add individual items only for story clues. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
           manifest,
           places: places.map(({ id, purpose, open }) => ({
             id,
@@ -985,7 +1027,12 @@ export async function generate(
       gates = [];
       let spec: GameSpec | undefined;
       try {
-        if (options.route || mode === "model" || mode === "test-model") {
+        if (
+          options.route ||
+          mode === "local-world" ||
+          mode === "model" ||
+          mode === "test-model"
+        ) {
           const plan = await local("room-planning", () =>
             composeDraft(draft, places),
           );
@@ -1094,6 +1141,8 @@ export async function generate(
           simulate(spec!, {
             ...gates.find((g) => g.gate === "rules")?.evidence,
             ...gates.find((g) => g.gate === "custom")?.evidence,
+            ...gates.find((g) => g.gate === "boot")?.evidence,
+            ...gates.find((g) => g.gate === "site")?.evidence,
           }),
         );
         gates.push(simulation.gate);

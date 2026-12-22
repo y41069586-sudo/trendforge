@@ -17,6 +17,9 @@ function S:Init(cfg: any, ctx: any)
 		end
 	end)
 end
+function S:Owner(outlet: BasePart): Player?
+	return taken[outlet]
+end
 function S:Plot(claim: BasePart, up: BasePart, reset: BasePart, outlet: BasePart)
 	S.zones:Prompt(claim, "Claim", function(p)
 		if not owners[p] and not taken[outlet] and S.save:Get(p) then

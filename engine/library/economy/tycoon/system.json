@@ -1,7 +1,7 @@
 {
   "id": "economy/tycoon",
   "title": "Production plots",
-  "summary": "Server :Plot(claimPart,upgradePart,rebirthPart,outletPart) binds ownership and purchase prompts. Each production tick credits Coins to the owner and emits Dropped(player,outlet,amount) for visual drops. Level and rebirth persist. Rebirth resets level for permanent income bonus.",
+  "summary": "Server :Plot(claimPart,upgradePart,rebirthPart,outletPart) binds ownership and purchase prompts. Each production tick credits Coins to the owner and emits Dropped(player,outlet,amount) for visual drops. :Owner(outlet) returns the player who claimed it. Level and rebirth persist. Rebirth resets level for permanent income bonus.",
   "genres": [
     "any"
   ],

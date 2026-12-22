@@ -67,8 +67,11 @@ function S:Start()
 				.. tostring(root:GetAttribute("TeamStars"))
 		end
 		bar.Visible = bar.Text ~= ""
-		local hint = tostring(root:GetAttribute("Hint") or "")
-		objective.Text = tostring(root:GetAttribute("Objective") or "") .. (if hint == "" then "" else "\n" .. hint)
+		-- A personal goal wins over the goal of the whole server.
+		local own = player:GetAttribute("Objective")
+		local source: Instance = if type(own) == "string" and own ~= "" then player else root
+		local hint = tostring(source:GetAttribute("Hint") or "")
+		objective.Text = tostring(source:GetAttribute("Objective") or "") .. (if hint == "" then "" else "\n" .. hint)
 		objective.Visible = objective.Text ~= ""
 		task.wait(S.cfg.refresh)
 	end

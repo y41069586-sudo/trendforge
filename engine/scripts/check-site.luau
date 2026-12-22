@@ -1,0 +1,204 @@
+--!strict
+-- Plays an exported open world with its own server code: every route in order,
+-- falls, goods, purchases, plots and leaving players.
+local process = require("@lune/process")
+local serde = require("@lune/serde")
+local emulator = require("./emulator")
+local r = emulator.roblox
+local Vector3, CFrame = r.Vector3, r.CFrame
+
+local world = emulator.open(process.args[1])
+local evidence: { [string]: any } = {}
+world.boot()
+local map = world.workspace:FindFirstChild("Map")
+local config = world.require(world.game:GetService("ReplicatedStorage"):FindFirstChild("Trendforge"):FindFirstChild("Config"))
+local site = config.world.site
+local spawn = world.workspace:FindFirstChild("SpawnLocation")
+local p = world.join(spawn.CFrame + Vector3.new(0, 3, 0))
+assert(#world.warnings == 0, "Boot: " .. tostring(world.warnings[1]))
+
+local runs = config.systems["world/checkpoints"]
+if runs then
+	local system = world.system("world/checkpoints")
+	local finished: { [string]: number } = {}
+	local rescued = 0
+	system.Finished:Connect(function(who, id, seconds)
+		assert(who == p and seconds > 0, "wrong finisher")
+		finished[id] = (finished[id] or 0) + 1
+	end)
+	system.Rescued:Connect(function()
+		rescued += 1
+	end)
+	local function pass(gate: any)
+		for _, z in { -8, 0, 8 } do
+			world.move(p, gate.CFrame * CFrame.new(0, 0, z))
+			world.run(0.12)
+		end
+	end
+	local gates = 0
+	for _, route in site.routes do
+		if route.gates < 2 then
+			continue
+		end
+		local model = map:FindFirstChild(route.id)
+		-- Skipping ahead must never count.
+		pass(model:FindFirstChild("Gate" .. route.gates))
+		assert(not finished[route.id], "Route " .. route.id .. " ends without a start")
+		local laps = if route.closed then runs.laps else 1
+		pass(model:FindFirstChild("Gate1"))
+		for _ = 1, laps do
+			for i = 2, route.gates do
+				if route.kind == "course" and i == 3 then
+					world.move(p, model:FindFirstChild("Gate2").Position - Vector3.new(0, 60, 0))
+					world.run(0.15)
+					local distance = (p.Character.PrimaryPart.Position - model:FindFirstChild("Gate2").Position).Magnitude
+					assert(distance < 6, "Fall did not return to the last checkpoint on " .. route.id)
+					world.run(1)
+				end
+				pass(model:FindFirstChild("Gate" .. i))
+				gates += 1
+			end
+			if route.closed then
+				assert(not finished[route.id], "Route " .. route.id .. " ends early")
+				pass(model:FindFirstChild("Gate1"))
+			end
+			world.run(1)
+		end
+		assert(finished[route.id] == 1, "Route " .. route.id .. " cannot be finished")
+		world.run(runs.cooldown + 1)
+	end
+	local movers = 0
+	for _, part in map:GetDescendants() do
+		if part.Name:match("_Mover$") then
+			local from = part.Position
+			world.run(0.7)
+			assert((part.Position - from).Magnitude > 0.2, "Moving step stands still: " .. part.Name)
+			movers += 1
+			if movers > 3 then
+				break
+			end
+		end
+	end
+	evidence.gatesPassed, evidence.falls = gates, rescued
+	evidence.routesFinished = 0
+	for _ in finished do
+		evidence.routesFinished += 1
+	end
+end
+
+local roles = config.systems["world/areas"]
+if roles then
+	local function coins(): number
+		return p:GetAttribute("Coins") or 0
+	end
+	local byRole: { [string]: { any } } = {}
+	for _, room in config.world.rooms do
+		byRole[room.area.role] = byRole[room.area.role] or {}
+		table.insert(byRole[room.area.role], map:FindFirstChild(room.id))
+	end
+	local function approach(part: any): boolean
+		world.move(p, part.Position + Vector3.new(0, 3, 0))
+		world.run(0.1)
+		return world.use(p, part)
+	end
+	local fields, market = byRole.collect, byRole.sell and byRole.sell[1]
+	if fields and market then
+		local cap = roles.bag
+		local start = world.now
+		local income, trips = 0, 0
+		local function gather()
+			for _ = 1, 40 do
+				for _, field in fields do
+					for _, part in field:GetChildren() do
+						if part.Name:match("^Node%d+$") and (p:GetAttribute("Bag") or 0) < cap then
+							approach(part)
+							world.run(1.2)
+						end
+					end
+				end
+				if (p:GetAttribute("Bag") or 0) >= cap then
+					break
+				end
+				world.run(1)
+			end
+			assert(p:GetAttribute("Bag") == cap, "Bag never fills")
+			world.run(6)
+			local before = coins()
+			assert(approach(market:FindFirstChild("Sell")), "Sell pad does not react")
+			assert(coins() == before + cap * roles.value and p:GetAttribute("Bag") == 0, "Sale pays the wrong amount")
+			income += coins() - before
+			trips += 1
+			world.run(6)
+		end
+		local lock = byRole.unlock and byRole.unlock[1]
+		if lock then
+			local rare = lock:FindFirstChild("Rare0")
+			approach(rare)
+			assert((p:GetAttribute("Bag") or 0) == 0, "Locked goods can be taken without paying")
+		end
+		gather()
+		evidence.secondsToFirstSale = math.floor(world.now - start)
+		if lock then
+			while coins() < roles.unlockPrice and trips < 60 do
+				gather()
+			end
+			assert(approach(lock:FindFirstChild("Price")) and p:GetAttribute("Open_" .. lock.Name), "Area cannot be unlocked")
+			evidence.secondsToUnlock = math.floor(world.now - start)
+			approach(lock:FindFirstChild("Rare0"))
+			assert(p:GetAttribute("Bag") == math.min(5, cap), "Rare goods give nothing")
+		end
+		evidence.trips = trips
+	end
+	local plots = byRole.plot
+	if plots then
+		local q = world.join(spawn.CFrame + Vector3.new(0, 3, 0))
+		assert(approach(plots[1]:FindFirstChild("Claim")), "Claim pad does not react")
+		local before = coins()
+		world.run(8)
+		assert(coins() > before, "Claimed plot earns nothing")
+		-- A second player must not take over the plot.
+		world.move(q, plots[1]:FindFirstChild("Claim").Position + Vector3.new(0, 3, 0))
+		world.use(q, plots[1]:FindFirstChild("Claim"))
+		world.run(8)
+		assert((q:GetAttribute("Coins") or 0) == 0, "Plot pays two owners")
+		local function stages(): number
+			local n = 0
+			for _, part in plots[1]:GetChildren() do
+				if part.Name:match("^Stage%d+_Body$") and part.Transparency == 0 then
+					n += 1
+				end
+			end
+			return n
+		end
+		local first = stages()
+		for _ = 1, 400 do
+			if stages() > first + 1 then
+				break
+			end
+			world.run(3)
+			approach(plots[1]:FindFirstChild("Upgrade"))
+		end
+		assert(stages() > first, "The building never grows")
+		world.leave(p)
+		world.run(2)
+		world.use(q, plots[1]:FindFirstChild("Claim"))
+		world.run(8)
+		assert((q:GetAttribute("Coins") or 0) > 0, "Plot stays taken after its owner left")
+		evidence.plots = #plots
+	end
+end
+if config.systems["vehicle/garage"] then
+	local n = 0
+	for _, seat in world.workspace:GetDescendants() do
+		if seat.ClassName == "Seat" then
+			assert(seat:GetAttribute("Drive"), "Vehicle without control")
+			n += 1
+		end
+	end
+	assert(n > 0, "No vehicle on the start grid")
+	evidence.vehicles = n
+end
+assert(#world.errors == 0, world.errors[1])
+assert(#world.warnings == 0, world.warnings[1])
+evidence.simulatedSeconds = math.floor(world.now)
+print("RISEBRICK_SITE " .. serde.encode("json", evidence))

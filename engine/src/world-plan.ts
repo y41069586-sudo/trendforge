@@ -1,0 +1,842 @@
+import { createHash } from "node:crypto";
+import { intent } from "./intent.ts";
+import { dice, siteProblems, type Route, type Site } from "./site.ts";
+import { World } from "./world.ts";
+
+/**
+ * Lays out an open world from what players do in it. Every activity brings its
+ * own areas and routes and claims a side of a shared plaza, so "tycoon with a
+ * race track" is two activities on one map and not a genre of its own.
+ */
+export const activities = [
+  "drive",
+  "fly",
+  "climb",
+  "gather",
+  "produce",
+] as const;
+export type Activity = (typeof activities)[number];
+/** Planning hints each activity answers. Others are reported as open. */
+const covers: Record<Activity, string[]> = {
+  drive: ["race", "drive", "contest"],
+  fly: ["flight", "drive"],
+  climb: ["climb"],
+  gather: ["cultivate", "gate", "grow", "shop", "save"],
+  produce: ["produce", "transport", "grow", "save"],
+};
+const always = ["team", "navigate"];
+const signals: Record<Activity, { ids: string[]; words: RegExp }> = {
+  drive: {
+    ids: ["race"],
+    words: /rennspiel|rennstrecke|autorennen|racing|race ?track|kart/,
+  },
+  fly: { ids: ["flight"], words: /flugsimulator|flugzeug|airport|flughafen/ },
+  climb: { ids: ["climb"], words: /hindernis|parcours|jump and run/ },
+  gather: {
+    ids: ["cultivate"],
+    words:
+      /sammel|sammle|abbau|verkauf|collect|gather|mine\b|mining|sell\b|(?<!flug|flight |flight)simulator/,
+  },
+  produce: { ids: ["produce"], words: /tycoon|fabrik|factory/ },
+};
+
+type Theme = {
+  words: RegExp;
+  name: string;
+  ground: Site["ground"];
+  surround: Site["surround"];
+  water?: string;
+  scatter: string[];
+  hub: [string, "Cobblestone" | "Concrete" | "WoodPlanks" | "Sand" | "Slate"];
+  accents: string[];
+  track?: string;
+  preset: "day" | "dusk" | "night" | "space";
+  goods: string;
+  landmark: string;
+  nouns: string[];
+};
+const theme = (
+  words: RegExp,
+  name: string,
+  ground: [Site["ground"]["material"], string],
+  surround: Site["surround"],
+  scatter: string,
+  hub: Theme["hub"],
+  accents: string,
+  goods: string,
+  landmark: string,
+  nouns: string,
+  more: Partial<Theme> = {},
+): Theme => ({
+  words,
+  name,
+  ground: { material: ground[0], color: ground[1] },
+  surround,
+  scatter: scatter.split(" "),
+  hub,
+  accents: accents.split(" "),
+  goods,
+  landmark,
+  nouns: nouns.split(" "),
+  preset: "day",
+  ...more,
+});
+// Original palettes. The first match wins, so special worlds stand first.
+const themes: Theme[] = [
+  theme(
+    /weltraum|weltall|space|\bmond|moon|planet|galax|alien|asteroid|\bmars/,
+    "Space",
+    ["Slate", "5b5a72"],
+    "hills",
+    "Crystal Antenna Rocks",
+    ["8a90a6", "Concrete"],
+    "6fd6ff ff8a5c b79bff",
+    "star shards",
+    "Antenna",
+    "Orbit Nova Crater Comet",
+    { preset: "space", track: "2f3350" },
+  ),
+  theme(
+    /candy|süßigkeit|süssigkeit|zucker|sweet|lollipop|lolli|dessert|bonbon/,
+    "Candy",
+    ["Grass", "a6dd8f"],
+    "hills",
+    "Lollipop FlowerPatch Bush",
+    ["f2d3e0", "Concrete"],
+    "ff6fa8 6fc8ff ffd23f",
+    "sugar drops",
+    "Lollipop",
+    "Sugar Taffy Sprinkle Marzipan",
+    { track: "6b4a5c" },
+  ),
+  theme(
+    /lava|vulkan|volcan|magma|inferno|hölle/,
+    "Lava",
+    ["Slate", "4a4140"],
+    "hills",
+    "LavaRock Rocks",
+    ["6b5f5a", "Slate"],
+    "ff6a2b ffb02e d8433b",
+    "embers",
+    "LavaRock",
+    "Ember Cinder Obsidian Ash",
+    { preset: "dusk", water: "ff6a2b" },
+  ),
+  theme(
+    /magi|zauber|fantasy|pilz|mushroom|feen|fairy|enchant|verzaubert/,
+    "Magic",
+    ["Grass", "5f9a78"],
+    "forest",
+    "GiantMushroom Crystal FlowerPatch",
+    ["9c8fb0", "Cobblestone"],
+    "b06fd8 4fc3a1 ffb0d8",
+    "moon petals",
+    "GiantMushroom",
+    "Willow Spell Fern Whisper",
+    { preset: "dusk" },
+  ),
+  theme(
+    /schnee|snow|winter|arktis|arctic|gletscher|glacier|frost|eiswelt|eisig|\bice\b|frozen/,
+    "Snow",
+    ["Snow", "eef4f8"],
+    "hills",
+    "SnowFir Rocks",
+    ["a9b8c4", "Slate"],
+    "3a86d0 d8433b 57c7c0",
+    "ice crystals",
+    "SnowFir",
+    "Frost Glacier Polar Icicle",
+    { track: "5d7488" },
+  ),
+  theme(
+    /wüste|desert|canyon|mesa|cowboy|western|ägypt|egypt|pyramid|düne|dune/,
+    "Desert",
+    ["Sand", "d9b074"],
+    "hills",
+    "Cactus Rocks Mesa",
+    ["b98a58", "Cobblestone"],
+    "d8433b 3a7fd0 e0a92e",
+    "amber stones",
+    "Mesa",
+    "Mesa Dune Canyon Mirage",
+  ),
+  theme(
+    /insel|island|strand|beach|pirat|karibik|caribbean|ozean|ocean|\bmeer\b|küste|coast|koralle|coral/,
+    "Island",
+    ["Sand", "e6cf9a"],
+    "sea",
+    "Palm Rocks Bush",
+    ["b89467", "WoodPlanks"],
+    "3aa0a8 ef7d57 f2c14e",
+    "pearls",
+    "Palm",
+    "Coral Lagoon Harbor Tide",
+  ),
+  theme(
+    /dschungel|jungle|tropisch|tropical|regenwald|rainforest/,
+    "Jungle",
+    ["Grass", "4f8f4a"],
+    "forest",
+    "Palm Bush Rocks FlowerPatch",
+    ["8d8a6d", "Cobblestone"],
+    "e08a2e 2f9e8f f2c14e",
+    "golden fruits",
+    "Palm",
+    "Vine Canopy Liana Toucan",
+  ),
+  theme(
+    /stadt|city|neon|cyberpunk|urban|metropol|tokyo|tokio|skyline|downtown/,
+    "City",
+    ["Concrete", "7f8894"],
+    "open",
+    "CityBlock Bush",
+    ["a7adb5", "Concrete"],
+    "ff4f8b 2fd6c3 ffd23f",
+    "data chips",
+    "CityBlock",
+    "Metro Neon Uptown Skyline",
+    { preset: "dusk", track: "2f333b" },
+  ),
+  theme(
+    /farm|bauernhof|acker|landwirt|harvest|ernte|weizen|wheat/,
+    "Farm",
+    ["Grass", "86b85a"],
+    "forest",
+    "CropRows HayBale Barn RoundTree",
+    ["b98f5f", "WoodPlanks"],
+    "c9473f f2c14e 5f8f3f",
+    "pumpkins",
+    "Barn",
+    "Meadow Orchard Harvest Clover",
+  ),
+  theme(
+    /(?:)/,
+    "Valley",
+    ["Grass", "74b75c"],
+    "hills",
+    "RoundTree Fir Bush FlowerPatch Rocks",
+    ["a89f90", "Cobblestone"],
+    "3a7fd0 e0752e 57b36a",
+    "crystals",
+    "RoundTree",
+    "Clover River Hazel Sunny",
+  ),
+];
+const goodsWords: [RegExp, string][] = [
+  [/kristall|crystal/, "crystals"],
+  [/muschel|shell/, "shells"],
+  [/perle|pearl/, "pearls"],
+  [/edelstein|gems?\b|diamant|diamond/, "gems"],
+  [/erz|\bores?\b/, "ore"],
+  [/\bgold/, "gold nuggets"],
+  [/pilz|mushroom/, "mushrooms"],
+  [/blume|blüte|flower/, "flowers"],
+  [/kürbis|pumpkin/, "pumpkins"],
+  [/frucht|früchte|obst|fruit/, "fruits"],
+  [/honig|honey/, "honeycombs"],
+  [/schrott|scrap/, "scrap"],
+  [/süßigkeit|candy|candies|bonbon/, "candies"],
+  [/holz|wood\b|logs?\b/, "logs"],
+];
+const endings: Record<Activity, string[]> = {
+  drive: ["Circuit", "Grand Prix", "Speedway"],
+  fly: ["Airfield", "Skyport", "Flyers"],
+  climb: ["Climb", "Ascent", "Leap"],
+  gather: ["Trails", "Collectors", "Fields"],
+  produce: ["Works", "Builders", "Yards"],
+};
+
+type Room = World["rooms"][number];
+type Pad = NonNullable<Room["area"]>;
+type Plan = { rooms: Room[]; routes: Route[] };
+type Point = [number, number, number];
+type Tools = {
+  roll: () => number;
+  pick: <T>(list: readonly T[]) => T;
+  look: Theme;
+  level: number;
+  plots: number;
+};
+const area = (
+  id: string,
+  x: number,
+  z: number,
+  role: Pad["role"],
+  width: number,
+  depth: number,
+  more: Partial<Pad> = {},
+  room: Partial<Room> = {},
+): Room => ({
+  id,
+  x,
+  z,
+  kind: "yard",
+  hide: false,
+  light: 2,
+  area: {
+    role,
+    width,
+    depth,
+    height: 0,
+    border: "none",
+    turn: 2,
+    structure: "none",
+    scale: 1,
+    count: 5,
+    ...more,
+  },
+  ...room,
+});
+const route = (
+  id: string,
+  kind: Route["kind"],
+  width: number,
+  points: Point[],
+  more: Partial<Route> = {},
+): Route => ({
+  id,
+  kind,
+  width,
+  points,
+  closed: false,
+  gates: 0,
+  level: 2,
+  ...more,
+});
+/**
+ * Local plans on the grid. The plaza lies at positive z, the activity grows
+ * towards negative z and is entered at the origin.
+ */
+const layouts: Record<Activity, (t: Tools) => Plan> = {
+  drive({ roll, pick, look }) {
+    // A closed loop around a tilted oval with uneven radii and gentle hills.
+    const start = -14;
+    const reach = 26 + Math.round(roll() * 8);
+    const deep = 26 + Math.round(roll() * 8);
+    const n = pick([8, 9, 10]);
+    const points: Point[] = [
+      [-10, start, 0],
+      [0, start, 0],
+      [10, start, 0],
+    ];
+    const cz = start - deep / 2;
+    const dent = 1 + Math.floor(roll() * (n - 4));
+    let up = 0;
+    for (let i = 1; i < n - 1; i++) {
+      const a = -Math.PI / 2 + ((i + 0.35) / (n - 0.3)) * 2 * Math.PI;
+      const k = i === dent ? 0.62 : 0.92 + roll() * 0.16;
+      up = i === 1 || i >= n - 3 ? 0 : Math.round(roll() * 7);
+      points.push([
+        Math.round(Math.cos(a) * reach * k),
+        Math.round(cz - Math.sin(a) * (deep / 2) * k * -1 * -1),
+        up,
+      ]);
+    }
+    return {
+      rooms: [
+        area(
+          "Paddock",
+          0,
+          -6,
+          "start",
+          72,
+          56,
+          { border: "curb", accent: look.accents[0] },
+          { sign: "Paddock" },
+        ),
+        area("Stand", -11, -6, "scenery", 64, 48, {
+          turn: 0,
+          structure: "stand",
+          accent: look.accents[0],
+        }),
+        area("Garage", 11, -6, "scenery", 64, 48, {
+          turn: 0,
+          structure: "hall",
+          accent: look.accents[1],
+        }),
+      ],
+      routes: [
+        route("Circuit", "track", 24 + 2 * Math.round(roll() * 2), points, {
+          closed: true,
+          gates: pick([6, 8, 9]),
+          ...(look.track ? { color: look.track } : {}),
+        }),
+      ],
+    };
+  },
+  fly({ roll, look }) {
+    const wide = 16 + Math.round(roll() * 8);
+    const top = 60 + Math.round(roll() * 30);
+    return {
+      rooms: [
+        area(
+          "Apron",
+          0,
+          -6,
+          "start",
+          88,
+          56,
+          { material: "Concrete", color: "8f959c", accent: look.accents[0] },
+          { sign: "Airfield" },
+        ),
+        area("Tower", -10, -6, "landmark", 48, 48, {
+          structure: "tower",
+          accent: look.accents[0],
+        }),
+        area("Hangar", 11, -6, "scenery", 64, 56, {
+          turn: 0,
+          structure: "hall",
+          accent: look.accents[1],
+        }),
+      ],
+      routes: [
+        route("Runway", "runway", 36, [
+          [-15, -14, 0],
+          [40, -14, 0],
+        ]),
+        route(
+          "Sky",
+          "rings",
+          26,
+          [
+            [50, -16, 34],
+            [54, -16 - wide, 56],
+            [28, -20 - wide, top],
+            [-6, -18 - wide, top + 14],
+            [-24, -14 - wide, top - 10],
+            [-28, -20, 44],
+          ],
+          { gates: 8, closed: true },
+        ),
+      ],
+    };
+  },
+  climb({ roll, look, level }) {
+    const stages = 2 + (roll() > 0.4 ? 1 : 0);
+    const rooms = [
+      area(
+        "Base",
+        0,
+        -4,
+        "meeting",
+        40,
+        40,
+        { round: true, accent: look.accents[0] },
+        { sign: "Base camp" },
+      ),
+    ];
+    const routes: Route[] = [];
+    let [x, z, y] = [0, -4, 0];
+    let side = roll() > 0.5 ? 1 : -1;
+    for (let i = 1; i <= stages; i++) {
+      const nx = x + side * (7 + Math.round(roll() * 5)),
+        nz = z - 22 - Math.round(roll() * 3);
+      const ny = y + 16 + Math.round(roll() * 4) + level * 2;
+      const last = i === stages;
+      routes.push(
+        route(
+          "Climb" + i,
+          "course",
+          9 - Math.min(3, level - 1),
+          [
+            [x, z - 3, y],
+            [x - side * 3, z - 9, Math.round(y + (ny - y) * 0.3)],
+            [nx + side * 2, nz + 9, Math.round(y + (ny - y) * 0.75)],
+            [nx, nz + 3, ny],
+          ],
+          {
+            gates: 4,
+            level: Math.max(1, Math.min(5, level + i - 1)),
+            color: look.accents[i % look.accents.length],
+          },
+        ),
+      );
+      rooms.push(
+        area(
+          last ? "Summit" : "Rest" + i,
+          nx,
+          nz,
+          last ? "finish" : "meeting",
+          40,
+          40,
+          { height: ny, round: true, accent: look.accents[i % 3] },
+          { sign: last ? "Summit" : "Rest stop " + i },
+        ),
+      );
+      [x, z, y, side] = [nx, nz, ny, -side];
+    }
+    return { rooms, routes };
+  },
+  gather({ roll, look }) {
+    const s = roll() > 0.5 ? 1 : -1;
+    const wide = 72 + 8 * Math.floor(roll() * 4);
+    const rooms = [
+      area(
+        "Market",
+        -9 * s,
+        -5,
+        "sell",
+        48,
+        48,
+        {
+          turn: s > 0 ? 1 : 3,
+          structure: "canopy",
+          accent: look.accents[0],
+        },
+        { sign: "Market" },
+      ),
+      area(
+        "Outfitter",
+        9 * s,
+        -5,
+        "shop",
+        48,
+        48,
+        { turn: s > 0 ? 3 : 1 },
+        { sign: "Outfitter" },
+      ),
+      area(
+        "Field",
+        0,
+        -16,
+        "collect",
+        wide,
+        72,
+        { border: roll() > 0.5 ? "fence" : "hedge", count: 6 },
+        { sign: "First field" },
+      ),
+      area(
+        "Reserve",
+        s * Math.round(roll() * 5),
+        -28,
+        "unlock",
+        80,
+        56,
+        {},
+        { sign: "Hidden reserve" },
+      ),
+    ];
+    return {
+      rooms,
+      routes: [
+        route("Way", "trail", 10, [
+          [0, 0, 0],
+          [0, -11, 0],
+        ]),
+      ],
+    };
+  },
+  produce({ plots }) {
+    const rows = Math.ceil(plots / 2);
+    const rooms = Array.from({ length: plots }, (_, i) => {
+      const s = i % 2 ? 1 : -1;
+      return area(
+        "Plot" + (i + 1),
+        s * 7,
+        -5 - Math.floor(i / 2) * 9,
+        "plot",
+        72,
+        64,
+        { turn: s < 0 ? 1 : 3 },
+        { sign: "Plot " + (i + 1) },
+      );
+    });
+    return {
+      rooms,
+      routes: [
+        route("Avenue", "road", 16, [
+          [0, 0, 0],
+          [0, -(rows * 9 + 1), 0],
+        ]),
+      ],
+    };
+  },
+};
+const spin = (q: number, x: number, z: number): [number, number] => {
+  const [a, b] = [
+    [x, z],
+    [-z, x],
+    [-x, -z],
+    [z, -x],
+  ][q];
+  return [a + 0, b + 0];
+};
+/** Turns a local plan to a side of the plaza and moves it out by `far`. */
+function place(plan: Plan, q: number, far: number): Plan {
+  return {
+    rooms: plan.rooms.map((r) => {
+      const [x, z] = spin(q, r.x, r.z - far);
+      const a = r.area!;
+      const odd = q % 2 === 1;
+      return {
+        ...r,
+        x,
+        z,
+        area: {
+          ...a,
+          turn: (a.turn + q) % 4,
+          width: odd ? a.depth : a.width,
+          depth: odd ? a.width : a.depth,
+        },
+      };
+    }),
+    routes: plan.routes.map((r) => ({
+      ...r,
+      points: r.points.map(([x, z, y]): Point => [...spin(q, x, z - far), y]),
+    })),
+  };
+}
+/** Half of the width a plan needs beside its axis, in grid steps. */
+const halfWidth = (p: Plan) =>
+  Math.ceil(
+    Math.max(
+      ...p.rooms.map((r) => Math.abs(r.x) + r.area!.width / 16),
+      ...p.routes
+        .filter((r) => r.kind !== "rings")
+        .flatMap((r) => r.points.map(([x]) => Math.abs(x) + r.width / 16 + 1)),
+    ),
+  );
+
+/** What a brief asks players to do, and which of it a layout can answer. */
+export function readBrief(prompt: string) {
+  const plan = intent(prompt);
+  const ids = new Set(plan.mechanics.map((m) => m.id));
+  const text = prompt.normalize("NFKC").toLowerCase();
+  const denied = (a: Activity) =>
+    signals[a].ids.some((id) => plan.excluded.includes(id)) ||
+    new RegExp(
+      "(?:kein(?:e|en|em)?|ohne|no|without)\\s+(?:\\p{L}+\\s+)?(?:" +
+        signals[a].words.source +
+        ")",
+      "u",
+    ).test(text);
+  const chosen = activities.filter(
+    (a) =>
+      !denied(a) &&
+      (signals[a].ids.some((id) => ids.has(id)) || signals[a].words.test(text)),
+  );
+  const covered = new Set([...always, ...chosen.flatMap((a) => covers[a])]);
+  return {
+    activities: chosen,
+    open: [...ids].filter((id) => !covered.has(id)),
+    look: themes.find((t) => t.words.test(text))!,
+    goods: goodsWords.find(([w]) => w.test(text))?.[1],
+    level: /schwer|hard|difficult|extrem/.test(text)
+      ? 4
+      : /leicht|einfach|easy|beginner|anfänger/.test(text)
+        ? 1
+        : 2,
+    laps: Number(/(\d{1,2})\s*(?:runden|laps)/.exec(text)?.[1]) || 3,
+    plots:
+      Number(/(\d)\s*(?:plots|grundstücke|grundstücken)/.exec(text)?.[1]) || 4,
+    floating: /schweb|float|himmel|\bsky\b|wolken|cloud/.test(text),
+  };
+}
+
+function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
+  const roll = dice(seed, "plan");
+  const pick = <T>(list: readonly T[]) =>
+    list[Math.floor(roll() * list.length)];
+  const { look } = brief;
+  const tools: Tools = {
+    roll,
+    pick,
+    look: { ...look, accents: [...look.accents].sort(() => roll() - 0.5) },
+    level: brief.level,
+    plots: Math.max(1, Math.min(8, brief.plots)),
+  };
+  const only = brief.activities.length === 1;
+  const drifting = only && brief.activities[0] === "climb" && brief.floating;
+  const plans = brief.activities
+    .map((a) => layouts[a](tools))
+    .sort((a, b) => halfWidth(b) - halfWidth(a));
+  // The widest activities face each other, narrow ones fill the sides.
+  const sides = plans.length > 2 ? [0, 2, 1, 3] : [0, 2];
+  const hubSize = drifting ? 40 : only ? 64 : 80;
+  const near = hubSize / 16 + (drifting ? 0 : 2);
+  const flank = Math.max(0, ...plans.slice(2).map(halfWidth));
+  const rooms: Room[] = [];
+  const routes: Route[] = [];
+  plans.forEach((plan, i) => {
+    const q = sides[i];
+    const far = i < 2 && flank ? Math.max(near, flank + 2) : near;
+    const placed = place(plan, q, Math.ceil(far));
+    rooms.push(...placed.rooms);
+    routes.push(...placed.routes);
+    const edge = Math.floor(hubSize / 16);
+    const own = plan.routes.find((r) => r.id === "Way" || r.id === "Avenue");
+    const ends: Point[] = [
+      [...spin(q, 0, -edge), 0],
+      [...spin(q, 0, -Math.ceil(far) - (own ? 0 : 2)), 0],
+    ];
+    if (ends[0].some((v, k) => v !== ends[1][k]))
+      routes.push(route("Link" + (i + 1), "trail", own?.width ?? 10, ends));
+  });
+  const title = pick(look.nouns) + " " + pick(endings[brief.activities[0]]);
+  const hub = area(
+    "Plaza",
+    0,
+    0,
+    "meeting",
+    hubSize,
+    hubSize,
+    {
+      round: true,
+      turn: 0,
+      color: look.hub[0],
+      material: look.hub[1],
+      accent: tools.look.accents[0],
+    },
+    { sign: title },
+  );
+  if (drifting) {
+    // Nothing stands between islands but the course, so its base is the start.
+    const base = rooms.find((r) => r.id === "Base")!;
+    base.sign = title;
+    base.area!.role = "start";
+    return World.parse({
+      seed,
+      spawn: "Base",
+      facing: 0,
+      rooms,
+      links: [],
+      patrol: [],
+      site: {
+        ground: look.ground,
+        surround: "void",
+        scatter: [],
+        routes: routes.filter((r) => !r.id.startsWith("Link")),
+      },
+    });
+  }
+  return World.parse({
+    seed,
+    spawn: "Plaza",
+    rooms: [hub, ...rooms],
+    links: [],
+    patrol: [],
+    site: {
+      ground: look.ground,
+      surround: look.surround,
+      ...(look.water ? { water: look.water } : {}),
+      scatter: look.scatter,
+      density: 5,
+      routes,
+    },
+  });
+}
+
+/** A playable open world for a brief, without a model. */
+export function compileWorld(prompt: string, base?: number) {
+  const brief = readBrief(prompt);
+  if (!brief.activities.length)
+    throw Error(
+      "World composition needs an activity: " + activities.join(", "),
+    );
+  const first =
+    base ?? createHash("sha256").update(prompt).digest().readUInt32LE(0) >>> 1;
+  let world: World | undefined,
+    problems: string[] = [];
+  for (let i = 0; i < 40; i++) {
+    const next = lay(brief, (first + i * 7919) % 2147483647);
+    problems = siteProblems(next);
+    if (!problems.length) {
+      world = next;
+      break;
+    }
+  }
+  if (!world)
+    throw Error("No valid layout: " + problems.slice(0, 3).join("; "));
+  const has = (a: Activity) => brief.activities.includes(a);
+  const title = world.rooms.find((r) => r.id === world.spawn)!.sign!;
+  const verbs = {
+    drive: "race ordered laps",
+    fly: "take off and thread the rings",
+    climb: "climb from checkpoint to checkpoint",
+    gather: `gather ${brief.goods ?? brief.look.goods}, sell them and open the reserve`,
+    produce: "claim a plot and grow its building",
+  };
+  const loop = brief.activities.map((a) => verbs[a]).join(", then ");
+  const gated = world.site!.routes.filter((r) => r.gates > 1);
+  return {
+    version: 3,
+    world,
+    assets: [],
+    meta: {
+      title,
+      genres: brief.activities.map(
+        (a) =>
+          ({
+            drive: "racing",
+            fly: "flight",
+            climb: "obby",
+            gather: "simulator",
+            produce: "tycoon",
+          })[a],
+      ),
+      pitch:
+        brief.look.name +
+        " world where players " +
+        loop.replace(/, then ([^,]*)$/, " and $1") +
+        ".",
+      theme: brief.look.name,
+      source: { kind: "prompt", prompt },
+    },
+    design: {
+      coreLoop: "Players " + loop + ".",
+      progression: brief.activities.map((a) => verbs[a]),
+      sessionMinutes: 8 + 6 * brief.activities.length,
+    },
+    multiplayer: {
+      min: 1,
+      max: has("produce") ? tools(brief) : 8,
+      cutscenes: "individual",
+      progress: "individual",
+      death: "checkpoint",
+    },
+    story: [],
+    tests: [
+      ...(gated.length
+        ? [{ metric: "routesFinished", op: "eq", value: gated.length }]
+        : []),
+      ...(has("gather")
+        ? [
+            { metric: "secondsToFirstSale", op: "lte", value: 60 },
+            { metric: "secondsToUnlock", op: "lte", value: 600 },
+          ]
+        : []),
+      ...(has("produce")
+        ? [{ metric: "plots", op: "eq", value: tools(brief) }]
+        : []),
+      ...(has("drive") || has("fly")
+        ? [{ metric: "vehicles", op: "gte", value: 1 }]
+        : []),
+    ],
+    systems: [
+      { id: "world/atmosphere", config: { preset: brief.look.preset } },
+      ...(gated.length
+        ? [
+            {
+              id: "world/checkpoints",
+              config: { laps: Math.max(1, Math.min(20, brief.laps)) },
+            },
+          ]
+        : []),
+      ...(has("gather") || has("produce") || has("climb")
+        ? [
+            {
+              id: "world/areas",
+              config: { resource: brief.goods ?? brief.look.goods },
+            },
+          ]
+        : []),
+      ...(has("drive") || has("fly")
+        ? [{ id: "vehicle/garage", config: {} }]
+        : []),
+      { id: "ui/hud", config: {} },
+    ],
+    custom: [],
+  };
+}
+const tools = (b: ReturnType<typeof readBrief>) =>
+  Math.max(1, Math.min(8, b.plots));

@@ -175,19 +175,24 @@ export function floating(scene: Scene) {
 export function flicker(scene: Scene) {
   const planes = new Map<string, number[]>();
   scene.parts.forEach((p, i) => {
+    if (p.shape === "Ball") return;
     if (
       p.cframe.slice(3).some((v) => Math.abs(v) > 1e-4 && Math.abs(v) < 0.9999)
     )
       return;
     const c = centerOf(p),
       h = reach(p);
-    for (let k = 0; k < 3; k++)
+    for (let k = 0; k < 3; k++) {
+      // Only the ends of a cylinder are flat, and the top of a wedge slopes.
+      if (p.shape === "Cylinder" && Math.abs(axisOf(p, 0)[k]) < 0.9) continue;
+      if (p.shape === "Wedge" && k === 1) continue;
       for (const s of k === 1 ? [1] : [-1, 1]) {
         const key = [k, s, Math.round((c[k] + s * h[k]) * 200)].join();
         const row = planes.get(key);
         if (row) row.push(i);
         else planes.set(key, [i]);
       }
+    }
   });
   const found = new Map<string, { a: Part; b: Part; area: number }>();
   for (const [key, rows] of planes) {
@@ -478,7 +483,14 @@ export function reviewWorld(spec: GameSpec, scene: Scene, layout: Layout) {
         });
     }
 
-  for (const [subject, p] of floating(scene))
+  // Rings and jump courses hang in the air on purpose.
+  const airborne = new Set(
+    w.site?.routes
+      .filter((r) => r.kind === "rings" || r.kind === "course")
+      .map((r) => r.id),
+  );
+  for (const [subject, p] of floating(scene)) {
+    if (airborne.has(p.room)) continue;
     findings.push({
       rule: "floating",
       room: p.room,
@@ -488,6 +500,7 @@ export function reviewWorld(spec: GameSpec, scene: Scene, layout: Layout) {
       evidence: p.name + " touches neither ground, wall nor another object",
       suggestion: "Connect the object to a surface.",
     });
+  }
   for (const [subject, { a, b, area }] of flicker(scene))
     findings.push({
       rule: "flicker",

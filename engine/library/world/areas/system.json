@@ -1,0 +1,16 @@
+{
+  "id": "world/areas",
+  "title": "Area roles",
+  "summary": "Makes the areas of world.site work by role. collect: Node parts give a resource that fills a bag and grows back. sell: turns the bag into Coins. shop: Counter sells a bigger bag. unlock: Price opens the barriers for the player who paid, Rare parts inside count five times. plot: binds Claim, Upgrade, Rebirth and Outlet to economy/tycoon, shows building stages and drops goods on the belt. finish: back to the start. Bag and unlocked areas persist through core/save. Guides each player with the attributes Objective and Hint in ui/hud. Server signals Collected(player, amount), Sold(player, coins), Unlocked(player, areaId).",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "economy/currency", "economy/tycoon", "world/triggers", "world/movers"],
+  "config": {
+    "resource": { "type": "string", "default": "crystals", "description": "Plural name of what is collected" },
+    "value": { "type": "integer", "min": 1, "max": 1000, "default": 3, "description": "Coins per unit" },
+    "bag": { "type": "integer", "min": 2, "max": 200, "default": 8, "description": "Units a new player can carry" },
+    "bagStep": { "type": "integer", "min": 1, "max": 100, "default": 6, "description": "Units added per upgrade" },
+    "bagPrice": { "type": "integer", "min": 5, "max": 10000, "default": 40, "description": "Price of the first bag upgrade" },
+    "unlockPrice": { "type": "integer", "min": 10, "max": 1000000, "default": 180, "description": "Price of the first locked area. Each further one costs three times as much." },
+    "respawn": { "type": "number", "min": 1, "max": 120, "default": 7, "description": "Seconds until a node grows back" }
+  }
+}

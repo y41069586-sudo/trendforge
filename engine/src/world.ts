@@ -10,6 +10,14 @@ import {
 import { collection } from "./collection.ts";
 import { Place, placeAssets } from "./places.ts";
 import { type Form, forms, materials, pose } from "./shapes.ts";
+import {
+  Area,
+  Site,
+  areaCenter,
+  buildSite,
+  headingOf,
+  siteProblems,
+} from "./site.ts";
 import { furnish } from "./furnish.ts";
 import { composedModels, conceptOf } from "./interiors.ts";
 import { readFileSync } from "node:fs";
@@ -17,7 +25,7 @@ import { z } from "zod";
 
 import { type Openings, arrange, dressing, yardMast } from "./layout.ts";
 const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
-const grid = z.int().min(-32).max(32);
+const grid = z.int().min(-96).max(96);
 const vec = z.tuple([z.number(), z.number(), z.number()]);
 const asset = z.object({
   key,
@@ -92,6 +100,8 @@ export const World = z.object({
       style: z.enum(["coast", "sky"]).default("coast"),
     })
     .optional(),
+  /** Free outdoor world. Rooms become areas, routes connect them. */
+  site: Site.optional(),
   seed: z.int().min(0).max(2147483647).optional(),
   spawn: key,
   /** First view after spawning, in quarter turns clockwise from north (-Z). */
@@ -119,6 +129,7 @@ export const World = z.object({
         x: grid,
         z: grid,
         kind: z.enum(["room", "hall", "yard"]),
+        area: Area.optional(),
         light: z.number().min(0).max(10),
         ambience: key.optional(),
         finish: z.enum(["tile", "utility", "plain"]).optional(),
@@ -209,7 +220,67 @@ export function openings(w: World, r: World["rooms"][number]): Openings {
     ],
   };
 }
+/** Furnished 32 stud squares of a room. Only areas of a site have several. */
+export function tiles(w: World, r: Room) {
+  if (!r.area) return [{ room: r, x: 0, z: 0 }];
+  if (!conceptOf(r, w.places)) return [];
+  const [nx, nz] = [r.area.width, r.area.depth].map((s) => Math.floor(s / 32));
+  return Array.from({ length: nx * nz }, (_, i) => ({
+    room: {
+      ...r,
+      area: undefined,
+      prop: undefined,
+      x: i % nx,
+      z: Math.floor(i / nx),
+    },
+    x: ((i % nx) - (nx - 1) / 2) * 32,
+    z: (Math.floor(i / nx) - (nz - 1) / 2) * 32,
+    // A prop stands in the middle, the way in stays free.
+  })).filter(
+    (t) => !r.prop || nx * nz < 3 || Math.max(Math.abs(t.x), Math.abs(t.z)) > 8,
+  );
+}
+/** Everything placed in a room, relative to its center. */
+export function furnishings(
+  w: World,
+  r: Room,
+  assets: ReturnType<typeof assetsFor>,
+) {
+  if (!r.area) return arrange(r, assets, w.seed, openings(w, r));
+  const [fx, , fz] = headingOf(r.area.turn);
+  const reach = (fx ? r.area.width : r.area.depth) / 2;
+  return tiles(w, r).flatMap((t, i) =>
+    arrange(t.room, assets, (w.seed ?? 0) + i, {
+      closed: [],
+      sights: [],
+      places: w.places,
+    })
+      .map((e) => ({
+        ...e,
+        id: "T" + i + e.id,
+        box: { ...e.box, x: e.box.x + t.x, z: e.box.z + t.z },
+        parts: e.parts.map((p) => ({
+          ...p,
+          name: p.name.replace("Item_", "Item_T" + i),
+          position: [p.position[0] + t.x, p.position[1], p.position[2] + t.z],
+        })),
+      }))
+      .filter(({ box }) => {
+        const out = box.x * fx + box.z * fz;
+        const side = Math.abs(box.x * fz - box.z * fx);
+        const half = Math.max(box.w, box.d) / 2;
+        return side > 5 + half || out < -half || out > reach + half;
+      }),
+  );
+}
 export function validateWorld(w: World, keys: string[]) {
+  const issues = siteProblems(w);
+  if (issues.length) throw Error("Site: " + issues.slice(0, 6).join("; "));
+  if (
+    !w.site &&
+    w.rooms.some((r) => Math.max(Math.abs(r.x), Math.abs(r.z)) > 32)
+  )
+    throw Error("Rooms must stay within 32 cells of the origin");
   validateExterior(w);
   const rooms = new Map(w.rooms.map((r) => [r.id, r]));
   if (new Set(w.places?.map((p) => p.id)).size !== (w.places?.length ?? 0))
@@ -223,10 +294,15 @@ export function validateWorld(w: World, keys: string[]) {
           : [],
       ),
       ...(w.outdoor ? outdoorAssets : []),
+      ...(w.site?.scatter ?? []),
       ...(w.rooms.some((r) => r.building) ? districtAssets : []),
       ...w.rooms.flatMap((r) => [
-        ...furnish(r, w.seed ?? 0, w.places).map((i) => i.model),
-        ...composedModels(r, w.seed ?? 0, w.places),
+        ...(r.area
+          ? []
+          : furnish(r, w.seed ?? 0, w.places).map((i) => i.model)),
+        ...tiles(w, r).flatMap((t, i) =>
+          composedModels(t.room, (w.seed ?? 0) + (r.area ? i : 0), w.places),
+        ),
       ]),
     ]),
   ];
@@ -251,6 +327,9 @@ export function validateWorld(w: World, keys: string[]) {
     if (r.ambience && assets[r.ambience]?.type !== "sound")
       throw Error("Missing sound " + r.ambience);
   }
+  for (const k of w.site?.scatter ?? [])
+    if (assets[k].type !== "model" || assets[k].mount !== "floor")
+      throw Error("Scatter needs floor models: " + k);
   if (
     w.rooms.some((r) => r.openAir) &&
     (w.rooms.length !== 1 || spawn.kind !== "yard" || spawn.floor)
@@ -258,9 +337,14 @@ export function validateWorld(w: World, keys: string[]) {
     throw Error("Open apron requires a single ground-level yard");
   let count = 0;
   for (const r of w.rooms)
-    for (const entry of arrange(r, assets, w.seed, openings(w, r)))
-      count += entry.parts.length;
+    for (const entry of furnishings(w, r, assets)) count += entry.parts.length;
   if (count > 9000) throw Error("Furnishing part budget exceeded");
+  // Areas are connected by open ground and routes, checked above.
+  if (w.site) {
+    if (w.patrol.some((id) => !rooms.has(id) || id === w.spawn))
+      throw Error("Unsafe patrol");
+    return assets;
+  }
   const edges = new Set<string>();
   for (const { from, to, lift, lock } of w.links) {
     const a = rooms.get(from),
@@ -359,6 +443,26 @@ function wayfinding(text: string, dx: number, dz: number, restricted: boolean) {
 export function workspaceFor(w: World, keys: string[]) {
   const catalog = validateWorld(w, keys);
   const map: Node = { $className: "Folder" };
+  if (w.site) {
+    buildSite(w, map, {
+      assets: catalog,
+      sign: (text) => wayfinding(text, 0, 1, false),
+      furnishings: (r) => furnishings(w, r, catalog),
+      paving: (r) => conceptOf(r, w.places)?.floor,
+    });
+    const home = w.rooms.find((r) => r.id === w.spawn)!;
+    const area = home.area!;
+    const [ox, , oz] = headingOf(area.turn);
+    const out = (ox ? area.width : area.depth) / 2 - 8;
+    const [x, y, z] = areaCenter(w.site, home);
+    return {
+      Map: map,
+      SpawnLocation: spawnAt(
+        [x + ox * out, y - 0.2, z + oz * out],
+        w.facing ?? area.turn,
+      ),
+    };
+  }
   const grey = [0.35, 0.42, 0.43],
     warm = [0.94, 0.64, 0.22];
   for (const r of w.rooms) {
@@ -550,7 +654,7 @@ export function workspaceFor(w: World, keys: string[]) {
           p.form,
         );
       }
-    for (const entry of arrange(r, catalog, w.seed, openings(w, r))) {
+    for (const entry of furnishings(w, r, catalog)) {
       for (const p of entry.parts) {
         const part = box(
           p.name,
@@ -693,16 +797,7 @@ export function workspaceFor(w: World, keys: string[]) {
       3500
   )
     throw Error("Outdoor part budget exceeded");
-  const [x, z] = at(
-    w.rooms.find((r) => r.id === w.spawn)!,
-    w.outdoor?.spacing,
-  );
-  const [lookX, lookZ] = [
-    [0, -1],
-    [1, 0],
-    [0, 1],
-    [-1, 0],
-  ][w.facing ?? 0];
+  const [x, z] = at(w.rooms.find((r) => r.id === w.spawn)!, w.outdoor?.spacing);
   return {
     ...(w.rooms.some((r) => r.openAir)
       ? {
@@ -719,29 +814,25 @@ export function workspaceFor(w: World, keys: string[]) {
         }
       : {}),
     Map: map,
-    SpawnLocation: {
-      $className: "SpawnLocation",
-      $properties: {
-        Anchored: true,
-        Size: [8, 1, 8],
-        CFrame: [
-          x,
-          16 * (w.rooms.find((r) => r.id === w.spawn)?.floor ?? 0) - 0.5,
-          z,
-          -lookZ,
-          0,
-          -lookX,
-          0,
-          1,
-          0,
-          lookX,
-          0,
-          -lookZ,
-        ].map((n) => n + 0),
-        Duration: 0,
-        Transparency: 1,
-        CanCollide: false,
-      },
+    SpawnLocation: spawnAt(
+      [x, 16 * (w.rooms.find((r) => r.id === w.spawn)?.floor ?? 0) - 0.5, z],
+      w.facing ?? 0,
+    ),
+  };
+}
+function spawnAt(position: number[], turn: number) {
+  const [lookX, , lookZ] = headingOf(turn);
+  return {
+    $className: "SpawnLocation",
+    $properties: {
+      Anchored: true,
+      Size: [8, 1, 8],
+      CFrame: [...position, -lookZ, 0, -lookX, 0, 1, 0, lookX, 0, -lookZ].map(
+        (n) => n + 0,
+      ),
+      Duration: 0,
+      Transparency: 1,
+      CanCollide: false,
     },
   };
 }
