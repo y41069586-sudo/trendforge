@@ -100,7 +100,7 @@ function Field({ t, n, fall = 99, press = 0, children, label, style }: { t: numb
 }
 
 function Slab({ t, a, out, text, size, y, color = LIME, edge = LIME_D, ink = INK }: { t: number; a: number; out?: number; text: string; size: number; y: number; color?: string; edge?: string; ink?: string }) {
-  const p = sp(t, a, { damping: 14, stiffness: 190 });
+  const p = sp(t, a, { damping: 22, stiffness: 230 });
   if (t < a) return null;
   const o = out === undefined ? 0 : ez(t, out, out + 0.28, Easing.bezier(0.6, 0, 0.9, 0.3));
   if (o >= 1) return null;
@@ -157,6 +157,7 @@ function Lift({ t }: { t: number }) {
 function IdeaScene({ t }: { t: number }) {
   const card = sp(t, T1 + 0.5, { damping: 16, stiffness: 120 });
   const words: [string, number, number][] = [["A", at("a", 2), 0], ["haunted", at("haunted"), 1], ["hotel", at("hotel"), 1], ["where", at("where"), 0], ["the", at("the"), 0], ["elevator", at("elevator"), 0], ["lies", at("lies"), 2]];
+  const draft = "A pirate island".slice(0, Math.round(15 * (ez(t, at("your") - 0.05, at("idea") + 0.2, (x) => x) - ez(t, at("like") - 0.02, at("like") + 0.38, (x) => x))));
   const started = t > words[0][1] - 0.08;
   const lie = at("lies") - 0.04;
   const flick = t > at("haunted") && Math.sin(t * 41) * Math.sin(t * 17) > 0.5 ? 0.35 : 1;
@@ -168,7 +169,7 @@ function IdeaScene({ t }: { t: number }) {
       <AbsoluteFill style={{ perspective: 1600 }}>
         <div style={{ position: "absolute", left: 50, top: 425, width: 980, height: 730, borderRadius: 54, background: "#101318", boxShadow: "inset 0 4px 0 rgba(255,255,255,0.14), 0 24px 0 #040506, 0 80px 80px rgba(30,40,60,0.28)", transform: `translateY(${px((1 - card) * 700)}) rotateX(${((1 - card) * 45).toFixed(1)}deg)`, opacity: Math.min(1, card * 2) }}>
           <div style={{ position: "absolute", left: 50, top: 40, right: 30, display: "flex", flexWrap: "wrap", columnGap: 32, rowGap: 14 }}>
-            {!started && <span style={{ ...wide(134, 96, 800, "#555d69"), lineHeight: 1.05 }}>Your idea<span style={{ display: "inline-block", width: 10, height: 112, marginLeft: 10, marginBottom: -14, background: LIME, opacity: caret(t) ? 1 : 0.15 }} /></span>}
+            {!started && <span style={{ ...wide(134, 96, 800, draft ? "#fff" : "#555d69"), lineHeight: 1.05 }}>{draft || (t < at("like") ? "Your idea" : "")}<span style={{ display: "inline-block", width: 10, height: 112, marginLeft: 10, marginBottom: -14, background: LIME, opacity: caret(t) ? 1 : 0.15 }} /></span>}
             {words.map(([w, a, kind], i) => {
               if (t < a - 0.08) return null;
               const next = words[i + 1]?.[1] ?? 99;
@@ -279,7 +280,7 @@ function Night({ t }: { t: number }) {
 function BuildScene({ t }: { t: number }) {
   const dont = at("Dont") - 0.08;
   const more = at("one", 3);
-  const inn = sp(t, T3 + 0.5, { damping: 16, stiffness: 150 });
+  const inn = sp(t, T3 + 0.5, { damping: 24, stiffness: 170 });
   const shake = t > H0 + 0.6 && t < H0 + 3.2 ? 2.5 : 0;
   const bar = sp(t, dont + 0.05, { damping: 15, stiffness: 160 });
   const text = typed("Add a giant ghost", t, at("type", 2) - 0.05, GHOST - 0.22);
@@ -335,7 +336,7 @@ function ProblemScene({ t }: { t: number }) {
               <>
                 <svg width={118} height={118} viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3" fill={AMBER} /><path d="M7.6 10V7.4a4.4 4.4 0 0 1 8.8 0V10" fill="none" stroke={AMBER} strokeWidth={2.8} strokeLinecap="round" /></svg>
                 <div style={{ display: "flex", gap: 24, ...wide(132, 98, 900, "#fff"), lineHeight: 1 }}>
-                  {words.map(([w, a]) => <span key={w} style={{ display: "inline-block", transform: `scale(${sp(t, a, { damping: 12, stiffness: 260 }).toFixed(3)})` }}>{w}</span>)}
+                  {words.map(([w, a]) => <span key={w} style={{ display: "inline-block", transform: `scale(${sp(t, a, { damping: 26, stiffness: 320 }).toFixed(3)})` }}>{w}</span>)}
                 </div>
               </>
             ) : (
@@ -364,7 +365,7 @@ function WaitlistScene({ t }: { t: number }) {
   const tl = at("launch") - 0.04;
   const stamp = sp(t, tw + 0.24, { damping: 14, stiffness: 300 });
   const mail = typed("you@email.com", t, at("join") - 0.05, tw + 0.1);
-  const pill = sp(t, tu - 0.14, { damping: 13, stiffness: 170 });
+  const pill = sp(t, tu - 0.14, { damping: 21, stiffness: 210 });
   const url = typed("risebrick.com", t, tu - 0.06, tu + 0.75);
   const tag = sp(t, td, { damping: 12, stiffness: 95 });
   const swing = 9 * Math.exp(-Math.max(0, t - td) * 1.6) * Math.cos((t - td) * 8);
@@ -379,13 +380,13 @@ function WaitlistScene({ t }: { t: number }) {
           {t > tw + 0.24 && t < td + 0.2 && <div style={{ position: "absolute", right: 46, top: 40, transform: `rotate(-9deg) scale(${lerp(2.6, 1, stamp).toFixed(3)})`, opacity: Math.min(1, stamp * 2), border: `9px solid ${LIME}`, borderRadius: 24, padding: "10px 20px 14px", ...wide(60, 98, 900, LIME), lineHeight: 1 }}>You&apos;re in</div>}
         </div>
       </AbsoluteFill>
+      <Pieces t={t} at={tl + 0.05} x={540} y={560} n={34} colors={[LIME, PURPLE, AMBER, "#fff", INK]} />
       {t > tu - 0.14 && (
         <div style={{ position: "absolute", left: 60, top: 930, width: 960, height: 200, transform: `scale(${(pill * (1 + 0.012 * Math.sin(t * 7))).toFixed(4)})` }}>
           <div style={{ position: "absolute", inset: 0, top: 20, borderRadius: 56, background: LIME_D }} />
           <div style={{ position: "absolute", inset: 0, bottom: 20, borderRadius: 56, background: `linear-gradient(#c9ff90, ${LIME})`, boxShadow: "inset 0 5px 0 rgba(255,255,255,0.65)", display: "flex", alignItems: "center", justifyContent: "center", ...wide(118, 104, 900, INK), lineHeight: 1 }}>{url}{t < tu + 0.85 && <span style={{ width: 9, height: 110, marginLeft: 8, background: INK }} />}</div>
         </div>
       )}
-      <Pieces t={t} at={tl + 0.05} x={540} y={560} n={34} colors={[LIME, PURPLE, AMBER, "#fff", INK]} />
       {t > td && (
         <div style={{ position: "absolute", left: 110, top: 250, width: 0, height: 0, transform: `translateY(${px((1 - tag) * -900)}) rotate(${(-4 + swing).toFixed(2)}deg)` }}>
           <div style={{ position: "absolute", left: -4, top: 110, filter: "drop-shadow(0 30px 30px rgba(30,40,60,0.35))" }}>
@@ -447,7 +448,7 @@ function Sound() {
     ...Array.from({ length: 6 }, (_, i) => ({ at: P0 + 1.52 + i * 0.1, file: "tick", volume: 0.4 })),
     ...[P0 + 3.08, P0 + 3.24, at("map"), at("scripts"), at("shop")].map((a) => ({ at: a, file: "tick", volume: 0.5 })),
     ...[T2 - 0.16, GHOST - 0.1, at("its") + 0.02, at("waitlist") + 0.14, at("Comment")].map((a) => ({ at: a, file: "click", volume: 0.6 })),
-    ...keys(at("haunted") - 0.2, at("lies") + 0.2),
+    ...keys(at("your") - 0.05, at("lies") + 0.2),
     ...keys(at("type", 2), GHOST - 0.25),
     ...keys(at("risebrickcom"), at("risebrickcom") + 0.75),
     ...keys(LOOP, END - 0.15),
@@ -484,13 +485,13 @@ export function OneSentence({ sound = true }: { sound?: boolean }) {
         <Scene t={t} a={T5} b={T6}><WaitlistScene t={t} /></Scene>
         <Scene t={t} a={T6} b={99} last><EndScene t={t} /></Scene>
         <Mascot t={t} />
-        <Keyboard t={t} a={at("type") - 0.1} b={T2 - 0.04} from={at("haunted") - 0.2} to={at("lies") + 0.2} />
+        <Keyboard t={t} a={at("type") - 0.1} b={T2 - 0.04} from={at("your") - 0.1} to={at("lies") + 0.2} />
         <Keyboard t={t} a={at("Just") - 0.1} b={GHOST + 0.02} from={at("type", 2)} to={GHOST - 0.2} />
         <NumberBrick t={t} a={T1} b={T1 + 0.62} n={1} total={4} />
         <NumberBrick t={t} a={T2} b={at("Claude") - 0.24} n={2} total={4} />
         <NumberBrick t={t} a={T3} b={at("Risebrick") - 0.36} n={3} total={4} />
         <StepBar t={t} starts={STEPS} end={T6} />
-        <Captions t={t} y={1218} hide={[[0, at("Thats") - 0.06], [HOW, T1], [at("a", 2) - 0.08, T2], [T3 + 0.56, at("Risebrick") - 0.06], [at("not") - 0.08, T5], [T6 - 0.05, 99]]} />
+        <Captions t={t} y={1218} hide={[[0, at("Thats") - 0.06], [HOW, at("Step") - 0.06], [at("a", 2) - 0.08, T2], [T3 + 0.56, at("Risebrick") - 0.06], [at("not") - 0.08, T5], [T6 - 0.05, 99]]} />
       </AbsoluteFill>
       {sound && <Sound />}
     </AbsoluteFill>
