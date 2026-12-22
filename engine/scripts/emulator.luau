@@ -976,7 +976,20 @@ local function open(path: string)
 					local x, z = pose.X, pose.Z
 					local wide = math.abs(pose.RightVector.X) * size.X + math.abs(pose.UpVector.X) * size.Y + math.abs(pose.LookVector.X) * size.Z
 					local deep = math.abs(pose.RightVector.Z) * size.X + math.abs(pose.UpVector.Z) * size.Y + math.abs(pose.LookVector.Z) * size.Z
-					local row = { part = part, size = size, pose = pose }
+					local tall = math.abs(pose.RightVector.Y) * size.X + math.abs(pose.UpVector.Y) * size.Y + math.abs(pose.LookVector.Y) * size.Z
+					-- The outer box as plain numbers rules out most parts at once.
+					local row = {
+						part = part,
+						half = { size.X / 2, size.Y / 2, size.Z / 2 },
+						pose = pose,
+						down = pose:VectorToObjectSpace(roblox.Vector3.new(0, -1, 0)),
+						x = x,
+						z = z,
+						wide = wide / 2 + 0.01,
+						deep = deep / 2 + 0.01,
+						top = pose.Y + tall / 2 + 0.01,
+						foot = pose.Y - tall / 2 - 0.01,
+					}
 					for i = (x - wide / 2) // 64, (x + wide / 2) // 64 do
 						for k = (z - deep / 2) // 64, (z + deep / 2) // 64 do
 							local key = i .. "," .. k
@@ -989,18 +1002,27 @@ local function open(path: string)
 			cells = made
 		end
 		local best, hit = reach, nil
-		for _, row in (cells :: any)[from.X // 64 .. "," .. from.Z // 64] or {} do
-			local a = row.pose:PointToObjectSpace(from)
-			local d = row.pose:VectorToObjectSpace(roblox.Vector3.new(0, -1, 0))
+		local x, y, z = from.X, from.Y, from.Z
+		for _, row in (cells :: any)[x // 64 .. "," .. z // 64] or {} do
+			if
+				math.abs(x - row.x) > row.wide
+				or math.abs(z - row.z) > row.deep
+				or y < row.foot
+				or y - best > row.top
+			then
+				continue
+			end
+			local a, d = row.pose:PointToObjectSpace(from), row.down
 			local near, far = 0, best
-			for _, axis in { "X", "Y", "Z" } do
-				local half = row.size[axis] / 2
-				if math.abs(d[axis]) < 1e-6 then
-					if math.abs(a[axis]) > half then
+			for i, axis in { "X", "Y", "Z" } do
+				local half = row.half[i]
+				local at, by = a[axis], d[axis]
+				if math.abs(by) < 1e-6 then
+					if math.abs(at) > half then
 						far = -1
 					end
 				else
-					local t1, t2 = (-half - a[axis]) / d[axis], (half - a[axis]) / d[axis]
+					local t1, t2 = (-half - at) / by, (half - at) / by
 					near, far = math.max(near, math.min(t1, t2)), math.min(far, math.max(t1, t2))
 				end
 			end
