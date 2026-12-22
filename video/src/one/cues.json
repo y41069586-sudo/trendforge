@@ -5,26 +5,26 @@
    0.0,
    "oneR",
    {
-    "hold": 0.3
+    "hold": 0.1
    }
   ],
   [
-   "Roblox",
-   "aimR",
+   "code",
+   "shrug",
    {
-    "hold": 0.3
-   }
-  ],
-  [
-   "horror",
-   "wiggle",
-   {
-    "hold": 0.55
+    "hold": 0.4
    }
   ],
   [
    "AI",
    "aimR",
+   {
+    "hold": 0.35
+   }
+  ],
+  [
+   "Roblox",
+   "aimL",
    {
     "hold": 0.6
    }
@@ -38,9 +38,9 @@
   ],
   [
    "Save",
-   "aimL",
+   "aimR",
    {
-    "hold": 0.65
+    "hold": 0.6
    }
   ],
   [
@@ -221,10 +221,7 @@
    }
   ],
   [
-   [
-    "you",
-    2
-   ],
+   "you",
    "you",
    {
     "hold": 0.5
@@ -261,8 +258,8 @@
    "wow"
   ],
   [
-   "horror",
-   "sly"
+   "code",
+   "oops"
   ],
   [
    "AI",
@@ -360,6 +357,7 @@
   ]
  ],
  "hops": [
+  "AI",
   "Roblox",
   "one",
   "brick",
