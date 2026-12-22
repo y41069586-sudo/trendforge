@@ -16,7 +16,15 @@ import { compileDelivery, isDelivery } from "./delivery.ts";
 import { synthesize } from "./ownership.ts";
 import { intent, compareIntent, type Intent } from "./intent.ts";
 import { compileRoute } from "./route.ts";
-import { composeDraft } from "./room-plan.ts";
+import { composeDraft, unknownPlaces } from "./room-plan.ts";
+import { loadPlaces } from "./places.ts";
+import {
+  designRequest,
+  keepPlace,
+  maxAttempts,
+  maxDesigns,
+  reviewDesign,
+} from "./place-design.ts";
 import { breakdown } from "./economics.ts";
 import { trendBrief, repeatedLoop } from "./trends.ts";
 import { knowledge } from "./knowledge.ts";
@@ -27,7 +35,7 @@ import { pictures } from "./world-pictures.ts";
 import { reviewWorld, type Finding as WorldFinding } from "./world-review.ts";
 import { repairWorld, type Attempt } from "./world-repair.ts";
 import { decision, audit, rubric } from "./quality.ts";
-import { manifest as available } from "./world.ts";
+import { World, manifest as available } from "./world.ts";
 import { clusters } from "./furnish.ts";
 import {
   appendFileSync,
@@ -41,7 +49,14 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { converse, roles, owner, type Role } from "./agents.ts";
+import {
+  converse,
+  owner,
+  roles,
+  roleSchema,
+  withoutPlaces,
+  type Role,
+} from "./agents.ts";
 import { workspace } from "./tools.ts";
 import { deadline as clock } from "./deadline.ts";
 import { Rejected, type Model } from "./llm.ts";
@@ -369,6 +384,16 @@ export async function generate(
   const implementation = CustomModule.pick({ source: true }).strict();
   const mechanics: { name: string; origin: string; digest?: string }[] = [];
   const ledgerSources = new Map<string, string>();
+  // Designs this build may use. The world attaches the ones it names, agents
+  // only ever read their ids.
+  const placeDir = join(skills, "places");
+  let places = loadPlaces(placeDir);
+  const designs: {
+    label: string;
+    id?: string;
+    attempts: number;
+    findings: string[];
+  }[] = [];
   const memoryDir = join(skills, "memory");
   const drafts = new Map<number, GameSpec>();
   let memory: ReturnType<typeof recall> = { hits: [], ignored: 0 };
@@ -384,6 +409,46 @@ export async function generate(
   const notes: Record<string, z.infer<typeof specialty>> = {};
   let profile: ReturnType<typeof rubric> | undefined;
   let inspection: ReturnType<typeof audit> | undefined;
+  /** Lets the model design kinds of places the library does not know. */
+  async function designPlaces(level: unknown, theme: string) {
+    const world = World.safeParse((level as { world?: unknown }).world);
+    if (!model?.protocol || !world.success) return;
+    const open = unknownPlaces(world.data, places);
+    for (const task of open.slice(maxDesigns))
+      designs.push({ label: task.label, attempts: 0, findings: ["Limit"] });
+    for (const task of open.slice(0, maxDesigns)) {
+      const entry: (typeof designs)[number] = {
+        label: task.label,
+        attempts: 0,
+        findings: [],
+      };
+      designs.push(entry);
+      let last: { design: unknown; findings: string[] } | undefined;
+      while (entry.attempts < maxAttempts) {
+        entry.attempts++;
+        const answer = await ask(
+          "place-designer",
+          designRequest(task, theme, places, last),
+        );
+        const { findings, place, measured } = await local("place-check", () =>
+          reviewDesign(task, answer, places),
+        );
+        entry.findings = findings;
+        if (place) {
+          entry.id = place.id;
+          keepPlace(placeDir, place, {
+            build: id,
+            attempts: entry.attempts,
+            measured,
+          });
+          places = [...places, place];
+          break;
+        }
+        last = { design: answer, findings: findings.slice(0, 12) };
+      }
+      save("places.json", designs);
+    }
+  }
   async function ask(
     agent: string,
     data: unknown,
@@ -393,7 +458,10 @@ export async function generate(
       throw Error(
         "New prompt requires owner-approved model access. No paid call made.",
       );
-    if (directionPlan && agent !== "mechanic" && agent !== "asset-curator") {
+    if (
+      directionPlan &&
+      !["mechanic", "asset-curator", "place-designer"].includes(agent)
+    ) {
       data = {
         ...(data as object),
         direction: brief(
@@ -594,6 +662,7 @@ export async function generate(
         return notes[agent];
       }
       if (agent === "mechanic") return implementation.parse(answer);
+      if (agent === "place-designer") return answer;
       const shape = roles[agent as Role].shape;
       const fields = z.record(z.string(), z.unknown()).parse(answer);
       if (
@@ -833,19 +902,27 @@ export async function generate(
       const manifest = available
         .filter((a) => a.verified)
         .map(({ key, type, mount }) => ({ key, type, mount }));
-      const level = await ask("level-builder", {
-        entry: plan.flow?.start,
-        spawn: play.spawn,
-        staging: play.staging,
-        exclusions: plan.excluded,
-        spaces: plan.spaces,
-        task: "Design the playable footprint around the requested actions. For outdoor networks set world.outdoor, use bare adjacent yard cells with no openAir, lift, lock, furniture, props or pickups. Use pad 64–96 for terminal plots with optional building (studio, workshop, pavilion). Choose layout hall, left, right or court for zero, one or two furnished side rooms accessed from the forecourt, and architecture timber, moderne or foundry independently. For functional interiors add activity (care, repair, research, travel, rest) to a building. For a shared station restoration objective include world/triggers with stations true and ui/hud, without story/objectives. For natural relief use natural true and spacing 192. Only level links at that spacing can use bend from -12 to 12. Other cells form road junctions. Keep slopes at most 25 percent and one floor per step with spacing 160. For a single airport use openAir instead. Do not invent rooms for outdoor traversal. For interiors, describe the purpose of each room and set dressing.scheme to composed with dressing.groups naming its main use first and an optional second use (waiting, study, care, rest, sterile, supplies, power, industrial, storage, lounge, transit, dispatch, approach for yards). This places complete working areas. Add individual items only for story clues. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
-        manifest,
-        clusters,
-        architecture,
-        design,
-        schema: z.toJSONSchema(roles["level-builder"]),
-      });
+      const level = withoutPlaces(
+        await ask("level-builder", {
+          entry: plan.flow?.start,
+          spawn: play.spawn,
+          staging: play.staging,
+          exclusions: plan.excluded,
+          spaces: plan.spaces,
+          task: "Design the playable footprint around the requested actions. For outdoor networks set world.outdoor, use bare adjacent yard cells with no openAir, lift, lock, furniture, props or pickups. Use pad 64–96 for terminal plots with optional building (studio, workshop, pavilion). Choose layout hall, left, right or court for zero, one or two furnished side rooms accessed from the forecourt, and architecture timber, moderne or foundry independently. For functional interiors add activity (care, repair, research, travel, rest) to a building. For a shared station restoration objective include world/triggers with stations true and ui/hud, without story/objectives. For natural relief use natural true and spacing 192. Only level links at that spacing can use bend from -12 to 12. Other cells form road junctions. Keep slopes at most 25 percent and one floor per step with spacing 160. For a single airport use openAir instead. Do not invent rooms for outdoor traversal. For interiors, describe the purpose of each room and set dressing.scheme to composed with dressing.groups naming its main use first and an optional second use (waiting, study, care, rest, sterile, supplies, power, industrial, storage, lounge, transit, dispatch, approach for yards). This places complete working areas. When a room is another kind of place, set groups to the id of a fitting entry in places. If none fits, omit groups and state the purpose, a designer then creates that place. Add individual items only for story clues. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
+          manifest,
+          places: places.map(({ id, purpose, open }) => ({
+            id,
+            purpose,
+            open,
+          })),
+          clusters,
+          architecture,
+          design,
+          schema: roleSchema("level-builder"),
+        }),
+      );
+      await designPlaces(level, (design as GameSpec).meta?.theme ?? "");
       const glue = await ask("programmer", {
         camera: play.camera,
         narrative: play.narrative,
@@ -909,8 +986,10 @@ export async function generate(
       let spec: GameSpec | undefined;
       try {
         if (options.route || mode === "model" || mode === "test-model") {
-          const plan = await local("room-planning", () => composeDraft(draft));
-          if (plan?.changes.length) {
+          const plan = await local("room-planning", () =>
+            composeDraft(draft, places),
+          );
+          if (plan?.changes.length || plan?.attached) {
             save("room-plan-" + round + ".json", plan.changes);
             draft = plan.draft;
           }
@@ -1045,6 +1124,8 @@ export async function generate(
             "First interaction playtest: " + plan.experience.play.check,
           );
           if (plan.review) pending.push("Unresolved prompt interpretation");
+          for (const d of designs.filter((d) => !d.id))
+            pending.push("Place without a design: " + d.label);
           for (const row of coverage)
             pending.push("Mechanic playtest: " + row.id);
         }
@@ -1101,7 +1182,11 @@ export async function generate(
           const open = accepted ? repair.open : repair.before.findings;
           world = {
             mode: options.visual,
-            status: accepted ? "repaired" : repair.changed ? "rejected" : "kept",
+            status: accepted
+              ? "repaired"
+              : repair.changed
+                ? "rejected"
+                : "kept",
             source: "exported geometry",
             studio: "ungesehen",
             views: repair.before.stats.length,
@@ -1112,7 +1197,13 @@ export async function generate(
           save("world-review.json", world);
           pending.push(
             ...open.map(
-              (f) => "World " + f.rule + " " + (f.room || f.subject) + ": " + f.evidence,
+              (f) =>
+                "World " +
+                f.rule +
+                " " +
+                (f.room || f.subject) +
+                ": " +
+                f.evidence,
             ),
           );
           if (options.visual === "full") {
@@ -1135,7 +1226,9 @@ export async function generate(
             await pictures(
               drawn,
               accepted
-                ? repair.attempts.filter((a) => a.accepted).map((a) => a.finding)
+                ? repair.attempts
+                    .filter((a) => a.accepted)
+                    .map((a) => a.finding)
                 : open,
               6,
               join(dir, "world.png"),
@@ -1256,10 +1349,10 @@ export async function generate(
           fields: Object.fromEntries(
             Object.keys(fields.shape).map((k) => [
               k,
-              previous[k as keyof GameSpec],
+              (withoutPlaces(previous) as GameSpec)[k as keyof GameSpec],
             ]),
           ),
-          schema: z.toJSONSchema(fields),
+          schema: roleSchema(role),
           issues: issues
             .filter((i) => i.rule !== "unfinished-copy" && owner(i) === role)
             .slice(0, 10),
@@ -1269,7 +1362,7 @@ export async function generate(
             systems: previous.systems?.map((s) => s.id),
           },
         });
-        const next = Object.assign({}, previous, patch);
+        const next = Object.assign({}, previous, withoutPlaces(patch));
         if (
           previous.tests?.length &&
           JSON.stringify(next.tests) !== JSON.stringify(previous.tests)

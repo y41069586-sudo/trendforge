@@ -1,4 +1,5 @@
 import type { World } from "./world.ts";
+import { rgb, type Place } from "./places.ts";
 
 type Room = World["rooms"][number];
 /**
@@ -90,7 +91,10 @@ const zones = {
 type Zone = keyof typeof zones;
 
 type Concept = {
-  zones: Zone[];
+  /** Names of the areas above, or areas written out by a place design. */
+  zones: string[];
+  /** Open ground: no ceiling and no indoor furniture. */
+  open?: boolean;
   /** Fills a corner that already holds a hiding place, pickup or landmark. */
   edge: string;
   /** Alternatives for walls without a door, straight ahead when entering. */
@@ -265,6 +269,7 @@ concepts.dispatch = {
   floor: marble,
 };
 concepts.approach = {
+  open: true,
   zones: ["ambulanceBay", "garden", "forecourt", "delivery"],
   edge: "Hedge 5 1.6 0; Planter 1.4 5 0; LampPost 1.4 9 0; GrassPatch 5.6 5.6 0",
   focus: [
@@ -308,24 +313,55 @@ function parse(text: string): Entry[] {
       };
     });
 }
+const custom = new WeakMap<Place, Concept>();
+function designed(place: Place): Concept {
+  let concept = custom.get(place);
+  if (!concept) {
+    const { material, ...tones } = place.floor;
+    concept = {
+      zones: place.zones,
+      edge: place.edge,
+      focus: place.focus,
+      open: place.open,
+      floor: {
+        material,
+        base: rgb(tones.base),
+        aisle: rgb(tones.aisle),
+        wall: rgb(tones.wall),
+        dado: rgb(tones.dado),
+      },
+    };
+    custom.set(place, concept);
+  }
+  return concept;
+}
+/** Concepts named by the groups of a room, in order. Own designs come first. */
+function named(r: Room, places: Place[] = []): [string, Concept][] {
+  return [...new Set(r.dressing?.groups)].flatMap((g) => {
+    const own = places.find((p) => p.id === g);
+    const concept = own
+      ? designed(own)
+      : Object.hasOwn(concepts, g)
+        ? concepts[g]
+        : undefined;
+    return concept ? [[g, concept] as [string, Concept]] : [];
+  });
+}
 /** The concept of a composed room, from its groups or stated purpose. */
-export function conceptOf(r: Room) {
+export function conceptOf(r: Room, places?: Place[]) {
   if (r.dressing?.scheme !== "composed" || r.dressing.emptyReason) return;
-  const key = r.dressing.groups?.find((g) => Object.hasOwn(concepts, g));
-  // Open ground has no ceiling and no indoor furniture.
-  if ((r.kind === "yard") !== (key === "approach")) return;
-  return key ? concepts[key] : undefined;
+  const concept = named(r, places)[0]?.[1];
+  if ((r.kind === "yard") !== !!concept?.open) return;
+  return concept;
 }
 /** What to place, in order. `arrange` decides what fits. */
-export function compose(r: Room, seed: number) {
-  const concept = conceptOf(r);
+export function compose(r: Room, seed: number, places?: Place[]) {
+  const concept = conceptOf(r, places);
   if (!concept) return;
   const hall = r.kind === "hall";
   // A second group mixes in: intensive care borrows from the sterile side.
-  const known = [...new Set(r.dressing!.groups)].filter(
-    (g) => Object.hasOwn(concepts, g) && g !== "approach",
-  );
-  const list = hall ? corridor : concept.zones;
+  const known = named(r, places).filter(([, c]) => !!c.open === !!concept.open);
+  const list: string[] = hall ? corridor : concept.zones;
   const shift =
     (seed +
       (r.dressing!.variant ?? 0) +
@@ -341,18 +377,22 @@ export function compose(r: Room, seed: number) {
   const own = [...rest.slice(turn), ...rest.slice(0, turn)];
   const lent = hall
     ? []
-    : known.slice(1).flatMap((g) => concepts[g].zones.slice(1, 3));
+    : known.slice(1).flatMap(([, c]) => c.zones.slice(1, 3));
   const order = [
     ...new Set([list[0], ...own.flatMap((z, i) => [lent[i], z])]),
   ].filter((z) => z !== undefined);
   return {
     hall,
-    zones: order.map((z) => ({ name: z as string, entries: parse(zones[z]) })),
+    zones: order.map((z, i) =>
+      Object.hasOwn(zones, z)
+        ? { name: z, entries: parse(zones[z as Zone]) }
+        : { name: known[0][0] + i, entries: parse(z) },
+    ),
     shift,
     // One finish per occupied corner, borrowed from the second group if there is one.
     edges: hall
       ? []
-      : [concept.edge, concepts[known[1]]?.edge ?? concept.edge].map(parse),
+      : [concept.edge, known[1]?.[1].edge ?? concept.edge].map(parse),
     focus: hall ? [] : concept.focus.map(parse),
     marking: hall ? "GuideStripe" : undefined,
     wear:
@@ -361,8 +401,12 @@ export function compose(r: Room, seed: number) {
         : [],
   };
 }
-export function composedModels(r: Room, seed: number): string[] {
-  const plan = compose(r, seed);
+export function composedModels(
+  r: Room,
+  seed: number,
+  places?: Place[],
+): string[] {
+  const plan = compose(r, seed, places);
   if (!plan) return [];
   return [
     ...new Set([

@@ -75,6 +75,21 @@ local configPath = string.gsub(path, "game%.rbxlx$", "src/shared/Config.json")
 local w = serde.decode("json", fs.readFile(configPath)).world
 local evidence = { accessibleWings = 0, seatPairs = 0, sightlines = 0, blockedSightlines = 0 }
 
+-- World-aligned size of a part. Cylinders and wedges are stored turned.
+local function extent(p, axis: any?)
+	local cf, s = p.CFrame, p.Size
+	local function along(v)
+		return math.abs(cf.RightVector:Dot(v)) * s.X
+			+ math.abs(cf.UpVector:Dot(v)) * s.Y
+			+ math.abs(cf.LookVector:Dot(v)) * s.Z
+	end
+	if axis then
+		return along(axis)
+	end
+	local V = roblox.Vector3
+	return V.new(along(V.new(1, 0, 0)), along(V.new(0, 1, 0)), along(V.new(0, 0, 1)))
+end
+
 -- Clip a finite sightline against the three local axes of an exported part.
 local function intersects(p, origin, target)
 	local cf = p.CFrame
@@ -301,7 +316,7 @@ if w then
 					end
 					local function overlaps(point, radius, height)
 						local d = point.CFrame.Position - part.CFrame.Position
-						local half = part.Size / 2
+						local half = extent(part) / 2
 						return math.abs(d.X) < half.X + radius
 							and math.abs(d.Y) < half.Y + height
 							and math.abs(d.Z) < half.Z + radius
@@ -326,7 +341,7 @@ if w then
 			if not p:IsA("BasePart") or not p.CanCollide or p.Name == door then
 				continue
 			end
-			local c, s = p.CFrame.Position, p.Size
+			local c, s = p.CFrame.Position, extent(p)
 			if
 				c.Y + s.Y / 2 > centers[id].Y + 0.5
 				and c.Y - s.Y / 2 < centers[id].Y + 6.5
@@ -490,11 +505,8 @@ if w then
 						continue
 					end
 					local rel = p.CFrame.Position - a
-					local function projection(v)
-						return math.abs(v:Dot(p.CFrame.RightVector)) * p.Size.X
-							+ math.abs(v:Dot(p.CFrame.LookVector)) * p.Size.Z
-					end
-					local extent, width = projection(axis), projection(perp)
+					local length, width = extent(p, axis), extent(p, perp)
+					local height = extent(p).Y
 					local t = rel:Dot(axis)
 					local u = math.clamp((t - pads[l.from] / 2) / (spacing - (pads[l.from] + pads[l.to]) / 2), 0, 1)
 					local segment = math.min(segments - 1, math.floor(u * segments))
@@ -503,11 +515,11 @@ if w then
 					local inward = if id == l.to then t - spacing else -t
 					if
 						buildings[id]
-						and inward + extent / 2 > 0
-						and inward - extent / 2 < clearance
+						and inward + length / 2 > 0
+						and inward - length / 2 < clearance
 						and math.abs(rel:Dot(perp)) < width / 2 + 3
-						and p.CFrame.Position.Y + p.Size.Y / 2 > centers[id].Y + 0.501
-						and p.CFrame.Position.Y - p.Size.Y / 2 < centers[id].Y + 7.5
+						and p.CFrame.Position.Y + height / 2 > centers[id].Y + 0.501
+						and p.CFrame.Position.Y - height / 2 < centers[id].Y + 7.5
 					then
 						problem("Blocked entrance " .. id .. "/" .. p.Name)
 					end
@@ -516,14 +528,14 @@ if w then
 							math.clamp((offset - pads[l.from] / 2) / (spacing - (pads[l.from] + pads[l.to]) / 2), 0, 1)
 						return a.Y + along * d.Y
 					end
-					local nearY, farY = deck(t - extent / 2), deck(t + extent / 2)
+					local nearY, farY = deck(t - length / 2), deck(t + length / 2)
 					local above = p.CFrame.Position.Y - math.min(nearY, farY)
 					if
-						above + p.Size.Y / 2 > 0.501
-						and p.CFrame.Position.Y - p.Size.Y / 2 < math.max(nearY, farY) + 8.5
+						above + height / 2 > 0.501
+						and p.CFrame.Position.Y - height / 2 < math.max(nearY, farY) + 8.5
 						and math.abs(side) < (width + w.outdoor.width) / 2
-						and t + extent / 2 > 0
-						and t - extent / 2 < spacing
+						and t + length / 2 > 0
+						and t - length / 2 < spacing
 					then
 						problem("Blocked road " .. id .. "/" .. p.Name)
 					end

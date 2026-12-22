@@ -1,6 +1,8 @@
 import { furnish } from "./furnish.ts";
 import { compose, type Entry } from "./interiors.ts";
+import { turnForm } from "./shapes.ts";
 import { z } from "zod";
+import type { Place } from "./places.ts";
 import type { World, assetsFor } from "./world.ts";
 
 const id = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
@@ -81,19 +83,24 @@ function crosses(b: Box, [x, z, toX, toZ, toY]: number[]) {
   );
 }
 /** Quarter turns: 0 north, 1 east, 2 south, 3 west. Sights are x, z, x, z, y. */
-export type Openings = { closed: number[]; sights: number[][] };
+export type Openings = {
+  closed: number[];
+  sights: number[][];
+  places?: Place[];
+};
 export function arrange(
   r: Room,
   assets: ReturnType<typeof assetsFor>,
   seed = 0,
-  { closed, sights }: Openings = { closed: [], sights: [] },
+  { closed, sights, places }: Openings = { closed: [], sights: [] },
 ) {
   const plan = r.dressing;
-  const concept = compose(r, seed);
-  const items = furnish(r, seed);
+  const concept = compose(r, seed, places);
+  const items = furnish(r, seed, places);
   if (plan && !plan.emptyReason && !items.length && !r.prop && !concept)
     throw Error("Unfurnished room " + r.id);
   const used = new Map<string, Box>();
+  const solids = new Map<string, Box[]>();
   const block = (x: number, z: number, w: number, d: number, h = 8, y = 0) => ({
     x,
     z,
@@ -185,6 +192,7 @@ export function arrange(
       const [w, d] = rotate(p.size[0], p.size[2], turn);
       return {
         ...p,
+        form: p.form && turnForm(p.form, turn),
         pos: [x * scale, p.offset[1] * scale, z * scale],
         dims: [Math.abs(w) * scale, p.size[1] * scale, Math.abs(d) * scale],
       };
@@ -201,8 +209,24 @@ export function arrange(
       throw Error("Missing supporting object " + id);
     if (mount === "ceiling" && r.kind === "yard")
       throw Error("No ceiling in yard");
+    // What lies on something rests on the part below it, not on the top of the
+    // whole object: a phone on the desk beside the monitor.
+    const rest = (x: number, z: number) => {
+      const top = Math.max(
+        ...solids
+          .get(item.on!)!
+          .filter((s) =>
+            overlaps({ ...s, y: 0, h: 1 }, { x, z, w, d, y: 0, h: 1 }),
+          )
+          .map((s) => s.y + s.h),
+        base!.y,
+      );
+      // Summing part heights leaves rounding noise at the highest surface.
+      const full = base!.y + base!.h;
+      return Math.abs(top - full) < 1e-6 ? full : top;
+    };
     const y = base
-      ? base.y + base.h
+      ? rest(item.x + base.x, item.z + base.z)
       : mount === "ceiling"
         ? 12 - h
         : mount === "wall"
@@ -211,8 +235,8 @@ export function arrange(
     const origin = { x: item.x + (base?.x ?? 0), z: item.z + (base?.z ?? 0) };
     function fits(b: Box) {
       if (
-        y < 0 ||
-        y + h > 12 ||
+        b.y < 0 ||
+        b.y + h > 12 ||
         Math.abs(b.x) + w / 2 > 14.86 ||
         Math.abs(b.z) + d / 2 > depth + 0.01
       )
@@ -232,7 +256,7 @@ export function arrange(
         return false;
       return (
         !reserved.some((a) => overlaps(a, b)) &&
-        ![...used.values()].some((a) => overlaps(a, b))
+        ![...used].some(([id, a]) => id !== item.on && overlaps(a, b))
       );
     }
     let box = { ...origin, y, w, h, d };
@@ -269,7 +293,7 @@ export function arrange(
               mount === "wall" && !(turn % 2)
                 ? Math.sign(j) * (depth - d / 2)
                 : j;
-            const candidate = { x, y, z, w, h, d };
+            const candidate = { x, y: base ? rest(x, z) : y, z, w, h, d };
             if (fits(candidate)) options.push(candidate);
           }
       const distance = (b: Box) =>
@@ -296,7 +320,20 @@ export function arrange(
       else flush.z = Math.sign(box.z) * (depth - d / 2);
       if (fits(flush)) box = flush;
     }
-    if (mount !== "decal") used.set(id, box);
+    if (mount !== "decal") {
+      used.set(id, box);
+      solids.set(
+        id,
+        parts.map((p) => ({
+          x: box.x + p.pos[0] - bounds[0].center,
+          y: box.y + p.pos[1] - p.dims[1] / 2 - bounds[1].min,
+          z: box.z + p.pos[2] - bounds[2].center,
+          w: p.dims[0],
+          h: p.dims[1],
+          d: p.dims[2],
+        })),
+      );
+    }
     return {
       id,
       model,
@@ -304,6 +341,7 @@ export function arrange(
       relocated,
       on: item.on,
       group: item.group,
+      turn,
       flat: mount === "decal",
       /** Chosen by a room concept, not by the author. */
       decor: reach !== undefined,
@@ -311,12 +349,13 @@ export function arrange(
         name: "Item_" + id + "_" + i,
         position: [
           box.x + p.pos[0] - bounds[0].center,
-          y + p.pos[1] - bounds[1].min,
+          box.y + p.pos[1] - bounds[1].min,
           box.z + p.pos[2] - bounds[2].center,
         ],
         size: p.dims,
         color: p.color,
         material: p.material ?? "Metal",
+        form: p.form,
       })),
     };
   }
@@ -344,6 +383,12 @@ export function arrange(
       let [x, z] = e.on ? rotate(e.u, e.v, quarter) : frame(e);
       const size = asset.size ?? [1, 1, 1];
       if (mount === "wall") {
+        // One wall never shows the same large object twice.
+        if (
+          size[0] >= 4.5 &&
+          placed.some((p) => p.model === e.model && p.turn === turn)
+        )
+          continue;
         // Flush with the wall behind the object.
         if (turn % 2) x = Math.sign(x) * (wallAt - size[2] / 2);
         else z = Math.sign(z) * (depth - size[2] / 2);

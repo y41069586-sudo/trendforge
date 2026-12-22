@@ -108,7 +108,7 @@ export function audit(spec: GameSpec) {
         (sum, p) => sum + p.parts.length,
         room.prop ? assets[room.prop].parts!.length : 0,
       ),
-      composed: !!conceptOf(room),
+      composed: !!conceptOf(room, w.places),
       positions: plan.map(({ id, box, relocated, decor }) => ({
         id,
         box,

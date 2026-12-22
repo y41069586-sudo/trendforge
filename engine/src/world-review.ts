@@ -411,7 +411,7 @@ export function reviewWorld(spec: GameSpec, scene: Scene, layout: Layout) {
       for (const s of seen)
         // A composed room promises complete working areas, not a few objects.
         if (
-          conceptOf(r)
+          conceptOf(r, w.places)
             ? s.detail < 0.08 || s.objects < 10
             : s.detail < 0.03 || s.objects < 3
         )

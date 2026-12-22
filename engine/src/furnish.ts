@@ -1,6 +1,7 @@
 import { collection } from "./collection.ts";
 import { conceptOf } from "./interiors.ts";
 import type { World } from "./world.ts";
+import type { Place } from "./places.ts";
 
 // Functional clusters, not level templates. Each word names a model and a
 // plus sign places a smaller object on the preceding supporting surface.
@@ -25,7 +26,7 @@ export const clusters = {
 };
 type Room = World["rooms"][number];
 type Item = NonNullable<Room["dressing"]>["items"][number];
-export function furnish(r: Room, seed: number): Item[] {
+export function furnish(r: Room, seed: number, places?: Place[]): Item[] {
   const plan = r.dressing;
   if (!plan) return [];
   const items = plan.items.slice();
@@ -60,7 +61,7 @@ export function furnish(r: Room, seed: number): Item[] {
         ];
   let slot = 0;
   // Composed rooms place whole working areas in arrange().
-  for (const name of conceptOf(r) ? [] : (plan.groups ?? [])) {
+  for (const name of conceptOf(r, places) ? [] : (plan.groups ?? [])) {
     const recipe = clusters[name as keyof typeof clusters];
     if (typeof recipe !== "string")
       throw Error("Unknown furnishing group " + name);

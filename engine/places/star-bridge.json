@@ -1,0 +1,177 @@
+{
+ "open": false,
+ "id": "StarBridge",
+ "words": [
+  "bridge",
+  "space bridge",
+  "spaceship bridge",
+  "spaceship",
+  "starship",
+  "command deck",
+  "raumschiff",
+  "raumschiffbrücke",
+  "kommandobrücke",
+  "space station",
+  "raumstation"
+ ],
+ "purpose": "Command deck of a starship with helm, holo table and crew stations",
+ "models": [
+  {
+   "key": "HelmConsole",
+   "mount": "floor",
+   "parts": [
+    "0 1.2 0 7 2.4 1.8 3b4654 Metal",
+    "0 2.8 0.2 7 0.8 1.4 cfd8df SmoothPlastic slope2",
+    "-2.6 2.46 0.99 1.3 0.36 0.1 ffb454 Neon",
+    "-0.85 2.46 0.99 1.3 0.36 0.1 5de1ff Neon",
+    "0.9 2.46 0.99 1.3 0.36 0.1 ffb454 Neon",
+    "2.65 2.46 0.99 1.3 0.36 0.1 5de1ff Neon",
+    "0 4.2 -0.5 6.4 2.1 0.16 123049 Glass",
+    "0 4.2 -0.4 5.6 0.1 0.1 5de1ff Neon",
+    "-1.6 4.5 -0.4 1.4 0.5 0.08 5de1ff Neon",
+    "1.8 3.9 -0.4 1.6 0.3 0.08 ffb454 Neon"
+   ]
+  },
+  {
+   "key": "CaptainSeat",
+   "mount": "floor",
+   "parts": [
+    "0 0.2 0 3.2 0.4 3.2 5a6775 Metal round",
+    "0 1 0 0.8 1.3 0.8 8a949c Metal round",
+    "0 1.9 0 2.8 0.6 2.6 2a3440 Fabric",
+    "0 3.9 -1.2 2.8 3.8 0.6 2a3440 Fabric",
+    "0 5.4 -0.85 1.6 0.8 0.3 cfd8df",
+    "-1.7 2.5 0.1 0.6 1.4 2.4 cfd8df",
+    "-1.7 3.24 0.7 0.4 0.1 0.9 5de1ff Neon",
+    "1.7 2.5 0.1 0.6 1.4 2.4 cfd8df",
+    "1.7 3.24 0.7 0.4 0.1 0.9 5de1ff Neon"
+   ]
+  },
+  {
+   "key": "HoloTable",
+   "mount": "floor",
+   "parts": [
+    "0 0.4 0 4.8 0.8 4.8 3b4654 Metal round",
+    "0 1.6 0 2.6 1.8 2.6 566373 Metal round",
+    "0 2.7 0 4.6 0.4 4.6 cfd8df SmoothPlastic round",
+    "0 2.95 0 3.6 0.12 3.6 5de1ff Neon round",
+    "0 4.4 0 1.9 1.9 1.9 7de8ff Glass ball",
+    "0 3.2 0 0.2 0.6 0.2 5de1ff Neon",
+    "1.6 4.4 0 0.5 0.5 0.5 ffb454 Neon ball",
+    "0.9 4.4 0 1.2 0.06 0.06 5de1ff Neon"
+   ]
+  },
+  {
+   "key": "StarWindow",
+   "mount": "wall",
+   "parts": [
+    "0 2.7 0 9.6 5.4 0.4 cfd8df",
+    "0 2.7 0.2 8.8 4.6 0.12 070b1c Glass",
+    "2.4 3.2 0.28 2 2 0.12 c98a5a SmoothPlastic roundZ",
+    "2.4 3.2 0.32 3.2 0.14 0.12 e8c79a",
+    "-3.9 0.9 0.28 0.14 0.14 0.06 ffffff Neon",
+    "-0.2 2.6 0.28 0.14 0.14 0.06 ffffff Neon",
+    "-1.5 4.3 0.28 0.14 0.14 0.06 ffffff Neon",
+    "-2.8 2.4 0.28 0.14 0.14 0.06 ffffff Neon",
+    "0.9 4.1 0.28 0.14 0.14 0.06 ffffff Neon",
+    "-0.4 2.2 0.28 0.14 0.14 0.06 ffffff Neon",
+    "-1.7 3.9 0.28 0.14 0.14 0.06 ffffff Neon",
+    "-3 2 0.28 0.14 0.14 0.06 ffffff Neon",
+    "0.7 3.7 0.28 0.14 0.14 0.06 ffffff Neon",
+    "-1.5 2.7 0.34 0.24 4.8 0.2 8b98a5 Metal",
+    "1.5 2.7 0.34 0.24 4.8 0.2 8b98a5 Metal"
+   ]
+  },
+  {
+   "key": "CryoPod",
+   "mount": "floor",
+   "parts": [
+    "0 0.5 0 3 1 3 566373 Metal round",
+    "0 3.9 0 2.5 5.8 2.5 8fe3f2 Glass round",
+    "0 7.2 0 3 0.9 3 566373 Metal round",
+    "0 1.1 0 2.7 0.2 2.7 5de1ff Neon round",
+    "0 3.8 -1.35 1.4 6 0.5 cfd8df",
+    "0 0.6 1.5 1 0.4 0.2 8dff9e Neon"
+   ]
+  },
+  {
+   "key": "ReactorColumn",
+   "mount": "floor",
+   "parts": [
+    "0 0.6 0 3.8 1.2 3.8 3b4654 Metal round",
+    "0 5.4 0 1.8 8.6 1.8 6af0ff Neon round",
+    "0 2.4 0 2.8 0.5 2.8 cfd8df Metal round",
+    "0 4.4 0 2.8 0.5 2.8 cfd8df Metal round",
+    "0 6.4 0 2.8 0.5 2.8 cfd8df Metal round",
+    "0 8.4 0 2.8 0.5 2.8 cfd8df Metal round",
+    "0 10.2 0 3.8 1.2 3.8 3b4654 Metal round"
+   ]
+  },
+  {
+   "key": "CrewStation",
+   "mount": "floor",
+   "parts": [
+    "0 1.3 -0.4 4 2.6 1.6 566373 Metal",
+    "0 2.9 -0.2 4 0.6 1.4 cfd8df SmoothPlastic slope2",
+    "0 4.2 -1.1 3.6 2.2 0.2 123049",
+    "-1.1 4 -0.96 0.7 1 0.08 5de1ff Neon",
+    "0 4.3 -0.96 0.7 0.6 0.08 ffb454 Neon",
+    "1.1 4 -0.96 0.7 1.3 0.08 8dff9e Neon",
+    "0 1.2 1.9 1.8 0.4 1.6 2a3440 Fabric",
+    "0 2.6 2.6 1.8 2.4 0.3 2a3440 Fabric",
+    "0 0.55 1.9 0.5 1.1 0.5 8a949c Metal round",
+    "0 2.92 -0.92 4 2 0.2 566373 Metal"
+   ]
+  },
+  {
+   "key": "ConduitPanel",
+   "mount": "wall",
+   "parts": [
+    "0 1.5 0 5 3 0.3 566373 Metal",
+    "0 0.6 0.3 4.6 0.36 0.36 cfd8df Metal roundX",
+    "0 1.5 0.3 4.6 0.36 0.36 5de1ff Neon roundX",
+    "0 2.4 0.3 4.6 0.36 0.36 cfd8df Metal roundX",
+    "-2.2 1.5 0.3 0.4 2.8 0.6 3b4654 Metal",
+    "2.2 1.5 0.3 0.4 2.8 0.6 3b4654 Metal"
+   ]
+  },
+  {
+   "key": "SupplyPod",
+   "mount": "floor",
+   "parts": [
+    "0 1.1 0 3 2.2 2.2 cfd8df",
+    "0 2.35 0 2.6 0.3 1.9 ff8a3d",
+    "0 1.1 1.14 1.6 0.3 0.1 ff8a3d",
+    "-1.4 1.1 0 0.36 2.3 2.4 566373 Metal",
+    "1.4 1.1 0 0.36 2.3 2.4 566373 Metal"
+   ]
+  },
+  {
+   "key": "LightRing",
+   "mount": "ceiling",
+   "parts": [
+    "0 -0.2 0 5 0.4 5 cfd8df SmoothPlastic round",
+    "0 -0.45 0 4 0.14 4 d8f6ff Neon round"
+   ]
+  }
+ ],
+ "zones": [
+  "HelmConsole 6 4.4 0; CaptainSeat 6 9 2; StarWindow 6 0 0 4.6; SupplyPod 1.6 7 3; ConduitPanel 0 7 3 5; LightRing 6 6.6 0; ServerRack 1.6 1.4 0; ServerRack 10.4 1.4 0",
+  "HoloTable 6 6 0; Stool 2.4 6 0; Stool 9.6 6 0; WallScreen 6 0 0 5; SupplyPod 2 1.5 0; ServerRack 10.2 1.5 0; ConduitPanel 0 6 3 5; LightRing 6 6 0; Stool 6 9.8 0",
+  "CrewStation 3.2 3.4 2; CrewStation 8.6 3.4 2; StarWindow 6 0 0 6; SupplyPod 1.6 9 3; ConduitPanel 0 9 3 5; CrewStation 7.4 9 2; LightRing 6 6 0; GaugePanel 0 4 3 5",
+  "CryoPod 2 2 0; CryoPod 5.6 2 0; CryoPod 9.2 2 0; VitalsStand 2 5.6 3; LabBench 1.4 9 3; ConduitPanel 6 0 0 8.4; LightRing 6 6.4 0; SwivelChair 5 9 1; SupplyPod 9.6 8 1; HazardMat 6 5.2 0",
+  "ReactorColumn 5 5 0; Manifold 4 1.2 0; SupplyPod 9.4 1.6 0; ConduitPanel 0 5 3 5; SafetyFence 5 9.4 0; GaugePanel 8.6 0 0 5.6; HazardMat 5 9.9 0; ServerRack 1.5 9 3; CableTray 6 2 0"
+ ],
+ "edge": "SupplyPod 2 1.4 0; ServerRack 5.4 1.5 0; ConduitPanel 9 0 0 5; GaugePanel 0 6 3 5; LightRing 6 8 0; SupplyPod 1.6 7 3",
+ "focus": [
+  "StarWindow 0 0 0 3.6; HazardMat 0 2.4 0",
+  "CryoPod -1.6 1.7 0; CryoPod 1.6 1.7 0; ConduitPanel 0 0 0 8.4"
+ ],
+ "floor": {
+  "material": "DiamondPlate",
+  "base": "2c343e",
+  "aisle": "49566a",
+  "wall": "aab6c0",
+  "dado": "2f5f7a"
+ }
+}

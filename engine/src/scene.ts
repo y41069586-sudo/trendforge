@@ -15,6 +15,7 @@ export const geometry = z.object({
       material: z.string(),
       collide: z.boolean(),
       sign: z.string().optional(),
+      shape: z.enum(["Ball", "Cylinder", "Wedge"]).optional(),
     }),
   ),
 });
@@ -61,8 +62,46 @@ export function reach(p: Part): Vec {
 }
 
 /**
- * Ray caster over the exported parts. All parts are treated as boxes, which is
- * what the engine builds. A bounding volume tree keeps thousands of rays cheap
+ * Narrows the ray through a part's box to its real shape, in the part's own
+ * axes. Without a normal the ray enters through a flat side of the box.
+ */
+function carve(p: Part, at: Vec, rate: Vec, enter: number, leave: number) {
+  const [w, h, d] = p.size;
+  if (p.shape === "Wedge") {
+    // The tall side is at the back (+Z), the slope faces up and to the front.
+    const n = unit([0, d, -h]);
+    const start = dot(at, n),
+      speed = dot(rate, n);
+    if (start + speed * enter <= 1e-9) return { enter };
+    if (speed >= 0) return;
+    const t = -start / speed;
+    return t > leave ? undefined : { enter: t, normal: n };
+  }
+  const axes = p.shape === "Ball" ? [0, 1, 2] : [1, 2];
+  const r = Math.min(...axes.map((k) => p.size[k])) / 2;
+  let a = 0,
+    b = 0,
+    c = -r * r;
+  for (const k of axes) {
+    a += rate[k] * rate[k];
+    b += at[k] * rate[k];
+    c += at[k] * at[k];
+  }
+  if (a < 1e-12) return c > 0 ? undefined : { enter };
+  const root = b * b - a * c;
+  if (root < 0) return;
+  const t = (-b - Math.sqrt(root)) / a,
+    out = (-b + Math.sqrt(root)) / a;
+  if (t > leave || out < enter) return;
+  if (t <= enter) return { enter };
+  const normal: Vec = [0, 0, 0];
+  for (const k of axes) normal[k] = (at[k] + rate[k] * t) / r;
+  return { enter: t, normal };
+}
+
+/**
+ * Ray caster over the exported parts: boxes, cylinders, balls and wedges.
+ * Meshes are not part of what the engine builds. A bounding volume tree keeps thousands of rays cheap
  * enough to review a whole world without Blender.
  */
 export class Scene {
@@ -107,7 +146,8 @@ export class Scene {
     this.nodes.push(-1 - from, to - from, 0);
     if (to - from <= 4) return node;
     const k = [0, 1, 2].sort((a, b) => hi[b] - lo[b] - (hi[a] - lo[a]))[0];
-    const mid = (i: number) => this.boxes[i * 6 + k] + this.boxes[i * 6 + 3 + k];
+    const mid = (i: number) =>
+      this.boxes[i * 6 + k] + this.boxes[i * 6 + 3 + k];
     const part = this.order.slice(from, to).sort((a, b) => mid(a) - mid(b));
     for (let n = from; n < to; n++) this.order[n] = part[n - from];
     const half = (from + to) >> 1;
@@ -124,6 +164,7 @@ export class Scene {
     let best = max;
     let found = -1;
     let face = 0;
+    let bent: Vec | undefined;
     const stack = this.parts.length ? [0] : [];
     while (stack.length) {
       const node = stack.pop()!;
@@ -179,14 +220,36 @@ export class Scene {
           }
           leave = Math.min(leave, Math.max(a, b));
         }
-        if (enter <= leave && enter < best) {
-          best = enter;
-          found = i;
-          face = side;
+        if (enter > leave || enter >= best) continue;
+        let local: Vec | undefined;
+        if (p.shape) {
+          const at: Vec = [0, 0, 0],
+            rate: Vec = [0, 0, 0];
+          for (let k = 0; k < 3; k++) {
+            at[k] = dx * cf[3 + k] + dy * cf[6 + k] + dz * cf[9 + k];
+            rate[k] =
+              dir[0] * cf[3 + k] + dir[1] * cf[6 + k] + dir[2] * cf[9 + k];
+          }
+          const cut = carve(p, at, rate, enter, leave);
+          if (!cut || cut.enter >= best) continue;
+          enter = cut.enter;
+          local = cut.normal;
         }
+        best = enter;
+        found = i;
+        face = side;
+        bent = local;
       }
     }
     if (found < 0) return;
+    if (bent) {
+      const p = this.parts[found];
+      const normal: Vec = [0, 0, 0];
+      for (let k = 0; k < 3; k++)
+        for (let i = 0; i < 3; i++)
+          normal[k] += p.cframe[3 + k * 3 + i] * bent[i];
+      return { index: found, distance: best, normal } as Hit;
+    }
     const axis = axisOf(this.parts[found], Math.abs(face || 2) - 1);
     const s = Math.sign(face || 1);
     return {
@@ -229,7 +292,9 @@ export class Scene {
         0.74 + 0.16 * dir[1],
       ];
       if (hit) {
-        seen[n] = hit.index * 7 + Math.round(hit.normal[1]) + 1;
+        seen[n] =
+          hit.index * 7 +
+          (this.parts[hit.index].shape ? 1 : Math.round(hit.normal[1]) + 1);
         const p = this.parts[hit.index];
         const at = add(eye.position, dir, hit.distance);
         const glow = p.material === "Neon";

@@ -1,17 +1,20 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { functionOf } from "./room-plan.ts";
+import { loadPlaces, placeFor } from "./places.ts";
 import type { World } from "./world.ts";
 import type { GameSpec } from "./spec.ts";
 
-export function compileRoute(prompt: string) {
+export function compileRoute(prompt: string, places = loadPlaces()) {
   const labels = prompt.split(/→|->|>/).map((s) => s.trim());
   if (
     labels.length < 3 ||
     labels.length > 10 ||
     labels.some(
       (s) =>
-        !/^\p{L}+(?: \p{L}+)*$/u.test(s) || s.length > 28 || !functionOf(s),
+        !/^\p{L}+(?: \p{L}+)*$/u.test(s) ||
+        s.length > 28 ||
+        !(functionOf(s) || placeFor(s, places)),
     )
   )
     throw Error("Route requires 3–10 supported room labels separated by →");
@@ -26,17 +29,19 @@ export function compileRoute(prompt: string) {
     const id = "Room" + i,
       next = labels[i + 1],
       key = "Pass" + i;
-    const group = functionOf(sign)!;
-    const utility = ["power", "storage", "industrial"].includes(group);
+    const group = functionOf(sign);
+    const open = !group && !!placeFor(sign, places)?.open;
+    const utility =
+      open || (!!group && ["power", "storage", "industrial"].includes(group));
     rooms.push({
       id,
       sign,
       x,
       z,
-      kind: "room",
+      kind: open ? "yard" : "room",
       hide: false,
       light: utility ? 2 : 4,
-      finish: utility ? "utility" : "tile",
+      ...(open ? {} : { finish: utility ? "utility" : "tile" }),
       ...(next ? { pickup: key } : {}),
     });
     const base = {

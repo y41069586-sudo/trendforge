@@ -177,6 +177,23 @@ Review `director-review-<round>.json` for potential mismatches involving story d
 
 Measured on `examples/hospital.json` from all 26 entrances: 26 objects in view on average instead of 10, at least 15 instead of 2. The export grew from 2,414 to 6,980 parts, and the furnishing budget from 3,500 to 9,000. Frame rate on phones and in Studio is not measured.
 
+## Designing unknown places
+
+The engine does not need a built-in concept for every location. A place design (`src/places.ts`) is one JSON file with original models, working areas, colors and the labels it answers to. `engine/places/` holds ten reviewed designs (vault, pirate cabin, classroom, star bridge, throne hall, restaurant, cell block, arcade, submarine, market square). They were written during development, not by a paid model call.
+
+1. `planRooms` first looks for a built-in use, then for a design whose label occurs in the sign, id or purpose of the room.
+2. Rooms that match neither go to the `place-designer` role, at most four kinds per build. It gets the label, purpose, theme, rules, one example design and the sizes of all library models.
+3. `checkPlace` measures the answer without building a place file: size limits, parts that touch nothing, faces that flicker, unknown or unused models, every area alone and the full room in four rotations. Each finding names the entry and what to change. Two corrections are allowed.
+4. An accepted design is stored in `skills/places/` with its origin and is found again by later builds. A world carries the designs it uses, so a stored spec still builds later.
+
+Parts can be blocks, cylinders, balls and wedges (`round`, `roundX`, `roundZ`, `ball`, `slope0` to `slope3`). They become native Roblox part shapes, and the review measures the real surface. Agents never write `world.places` themselves. A place that stays unsolved is listed under `pending`.
+
+```bash
+npm run engine -- "Library → Pirate Cabin → Bank Vault" --route --max-tokens 0
+```
+
+The offline test designs a smithy from a recorded answer with a deliberate mistake, corrects it once and reuses it in a second build. No real model has written a design yet, and nobody has seen these rooms in Roblox Studio.
+
 ## Reviewing a whole world
 
 ```bash

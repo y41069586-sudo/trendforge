@@ -45,6 +45,7 @@ for _, item in game.Workspace:GetDescendants() do
 		material = item.Material.Name,
 		collide = item.CanCollide,
 		sign = if label then label.Text else nil,
+		shape = if item:IsA("Part") and item.Shape.Name ~= "Block" then item.Shape.Name else nil,
 	})
 end
 local spawn = game.Workspace:FindFirstChild("SpawnLocation")

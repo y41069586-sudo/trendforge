@@ -19,6 +19,21 @@ export const roles = {
   "asset-curator": GameSpec.pick({ assets: true }),
 };
 export type Role = keyof typeof roles;
+/** The answer format of a role. Place designs have their own agent and check. */
+export function roleSchema(role: Role) {
+  const schema = z.toJSONSchema(roles[role]);
+  const world = schema.properties?.world;
+  if (typeof world === "object") delete world.properties?.places;
+  return schema;
+}
+/** The same fields without place designs, which the engine attaches by id. */
+export function withoutPlaces(fields: unknown): unknown {
+  const world = (fields as { world?: unknown } | undefined)?.world;
+  if (!world || typeof world !== "object" || !("places" in world))
+    return fields;
+  const { places: _, ...rest } = world;
+  return { ...(fields as object), world: rest };
+}
 export function owner(issue: Finding): Role {
   const { rule, text } = issue;
   if (/selene|luau|custom/.test(rule) || /Custom|\.luau/.test(text))

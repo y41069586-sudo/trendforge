@@ -158,6 +158,24 @@ levels = {room["id"]: room["light"] for room in config["world"]["rooms"]}
 bpy.ops.mesh.primitive_cube_add(size=1)
 cube = bpy.context.object.data.copy()
 bpy.data.objects.remove(bpy.context.object, do_unlink=True)
+def solid(add, turn=None):
+    add()
+    mesh = bpy.context.object.data.copy()
+    bpy.data.objects.remove(bpy.context.object, do_unlink=True)
+    if turn:
+        mesh.transform(turn)
+    return mesh
+wedge = bpy.data.meshes.new("Wedge")
+# Blender axes. The tall side of a Roblox wedge is its back.
+wedge.from_pydata([(-.5, -.5, -.5), (.5, -.5, -.5), (-.5, .5, -.5), (.5, .5, -.5), (-.5, -.5, .5), (.5, -.5, .5)], [],
+    [(0, 2, 3, 1), (0, 1, 5, 4), (0, 4, 2), (1, 3, 5), (2, 4, 5, 3)])
+# Part.Shape tokens: 0 ball, 1 block, 2 cylinder along X, 3 wedge.
+meshes = {
+    0: solid(lambda: bpy.ops.mesh.primitive_uv_sphere_add(radius=.5, segments=24, ring_count=12)),
+    1: cube,
+    2: solid(lambda: bpy.ops.mesh.primitive_cylinder_add(radius=.5, depth=1, vertices=28), Matrix.Rotation(1.5707963, 4, "Y")),
+    3: wedge,
+}
 cuts = {r["id"]: 16*r.get("floor",0)+6.5 for r in rooms}
 for room in world.findall('./Item[@class="Model"]'):
     level = levels[room.findtext('./Properties/string[@name="Name"]')]
@@ -175,7 +193,7 @@ for room in world.findall('./Item[@class="Model"]'):
                 continue
             y = min(y, plane-bottom)
             pose.z = bottom+y/2
-        obj = bpy.data.objects.new(name, cube.copy())
+        obj = bpy.data.objects.new(name, meshes[int(part.findtext('token[@name="shape"]', "1"))].copy())
         scene.collection.objects.link(obj)
         if focus:
             obj["part"] = name

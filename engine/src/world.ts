@@ -8,6 +8,8 @@ import {
   outdoorAssets,
 } from "./exterior.ts";
 import { collection } from "./collection.ts";
+import { Place, placeAssets } from "./places.ts";
+import { type Form, forms, materials, pose } from "./shapes.ts";
 import { furnish } from "./furnish.ts";
 import { composedModels, conceptOf } from "./interiors.ts";
 import { readFileSync } from "node:fs";
@@ -35,16 +37,8 @@ const asset = z.object({
         offset: vec,
         size: vec.refine((v) => v.every((n) => n > 0)),
         color: vec.refine((v) => v.every((n) => n >= 0 && n <= 1)),
-        material: z
-          .enum([
-            "Metal",
-            "Wood",
-            "Neon",
-            "DiamondPlate",
-            "Fabric",
-            "SmoothPlastic",
-          ])
-          .optional(),
+        material: z.enum(materials).optional(),
+        form: z.enum(forms).optional(),
       }),
     )
     .max(64)
@@ -67,8 +61,15 @@ function loadManifest() {
   return all;
 }
 export const manifest = loadManifest();
-export function assetsFor(keys: string[]) {
-  const all = manifest;
+export function assetsFor(keys: string[], places: Place[] = []) {
+  const own = placeAssets(places);
+  const taken = own.find(
+    (m, i) =>
+      manifest.some((a) => a.key === m.key) ||
+      own.findIndex((o) => o.key === m.key) !== i,
+  );
+  if (taken) throw Error("Place model name already in use: " + taken.key);
+  const all = [...manifest, ...own];
   return Object.fromEntries(
     keys.map((k) => {
       const row = all.find((a) => a.key === k);
@@ -96,6 +97,8 @@ export const World = z.object({
   /** First view after spawning, in quarter turns clockwise from north (-Z). */
   facing: z.int().min(0).max(3).optional(),
   patrol: z.array(key).default([]),
+  /** Original designs for kinds of places the engine has no concept for. */
+  places: z.array(Place).max(12).optional(),
   rooms: z
     .array(
       z.object({
@@ -170,6 +173,7 @@ export function openings(w: World, r: World["rooms"][number]): Openings {
       [-distance, offset],
     ][side];
   return {
+    places: w.places,
     closed: [0, 1, 2, 3].filter((s) => !doors.some((d) => d.side === s)),
     sights: [
       ...(r.pickup
@@ -208,7 +212,9 @@ export function openings(w: World, r: World["rooms"][number]): Openings {
 export function validateWorld(w: World, keys: string[]) {
   validateExterior(w);
   const rooms = new Map(w.rooms.map((r) => [r.id, r]));
-  const assets = assetsFor([
+  if (new Set(w.places?.map((p) => p.id)).size !== (w.places?.length ?? 0))
+    throw Error("Duplicate place design");
+  const needed = [
     ...new Set([
       ...keys,
       ...w.rooms.flatMap((r) =>
@@ -219,11 +225,12 @@ export function validateWorld(w: World, keys: string[]) {
       ...(w.outdoor ? outdoorAssets : []),
       ...(w.rooms.some((r) => r.building) ? districtAssets : []),
       ...w.rooms.flatMap((r) => [
-        ...furnish(r, w.seed ?? 0).map((i) => i.model),
-        ...composedModels(r, w.seed ?? 0),
+        ...furnish(r, w.seed ?? 0, w.places).map((i) => i.model),
+        ...composedModels(r, w.seed ?? 0, w.places),
       ]),
     ]),
-  ]);
+  ];
+  const assets = assetsFor(needed, w.places);
   if (
     rooms.size !== w.rooms.length ||
     new Set(w.rooms.map((r) => [r.x, r.z, r.floor ?? 0].join())).size !==
@@ -353,10 +360,12 @@ export function workspaceFor(w: World, keys: string[]) {
   const catalog = validateWorld(w, keys);
   const map: Node = { $className: "Folder" };
   const grey = [0.35, 0.42, 0.43],
-    trim = [0.11, 0.27, 0.26],
     warm = [0.94, 0.64, 0.22];
   for (const r of w.rooms) {
     const [x, z] = at(r, w.outdoor?.spacing);
+    // Frames, crowns and the ceiling belong to the design of the room.
+    const paving = conceptOf(r, w.places)?.floor;
+    const trim = paving?.dado.map((c) => c * 0.62) ?? [0.11, 0.27, 0.26];
     const model: Node = { $className: "Model" };
     map[r.id] = model;
     function box(
@@ -366,25 +375,20 @@ export function workspaceFor(w: World, keys: string[]) {
       color = grey,
       material = "Concrete",
       marker = false,
+      form?: Form,
     ) {
+      const { shape, size: dims, rotation } = pose(form, size);
       const part: Node = {
         $className: "Part",
         $properties: {
           Anchored: true,
-          Size: size,
+          Size: dims,
+          ...(shape ? { Shape: shape } : {}),
           CFrame: [
             x + pos[0],
             pos[1] + 16 * (r.floor ?? 0),
             z + pos[2],
-            1,
-            0,
-            0,
-            0,
-            1,
-            0,
-            0,
-            0,
-            1,
+            ...rotation,
           ],
           Color: color,
           Material: material,
@@ -426,7 +430,6 @@ export function workspaceFor(w: World, keys: string[]) {
         );
       continue;
     }
-    const paving = conceptOf(r)?.floor;
     box(
       "Floor",
       [0, -0.5, 0],
@@ -473,7 +476,13 @@ export function workspaceFor(w: World, keys: string[]) {
         }
       }
     }
-    if (r.kind !== "yard") box("Ceiling", [0, 12.5, 0], [32, 1, 32]);
+    if (r.kind !== "yard")
+      box(
+        "Ceiling",
+        [0, 12.5, 0],
+        [32, 1, 32],
+        paving?.wall.map((c) => c * 0.75),
+      );
     if (r.kind === "yard") {
       // No ceiling to hang from. The mast stands clear of the walkways.
       box(
@@ -537,11 +546,21 @@ export function workspaceFor(w: World, keys: string[]) {
           p.size,
           p.color,
           p.material ?? "Metal",
+          false,
+          p.form,
         );
       }
     for (const entry of arrange(r, catalog, w.seed, openings(w, r))) {
       for (const p of entry.parts) {
-        const part = box(p.name, p.position, p.size, p.color, p.material);
+        const part = box(
+          p.name,
+          p.position,
+          p.size,
+          p.color,
+          p.material,
+          false,
+          p.form,
+        );
         if (entry.flat) (part.$properties as Node).CanCollide = false;
       }
     }
