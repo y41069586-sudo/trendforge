@@ -1,5 +1,5 @@
 /**
- * "Want to create Roblox games with AI?" (9:16, 60 fps, 33.6 s). Same look as the owner's best
+ * "If you want to create Roblox games with AI" (9:16, 60 fps, 33.6 s). Same look as the owner's best
  * performing short ("How to build Roblox games with AI", src/guide): black Geist headlines, lime
  * slab, strips of real Roblox thumbnails (reference only), step bar, number slam, light panels with
  * a pointer, skeptic bubble, isometric build. New story: the Risebrick MCP in Claude, one idea, a
@@ -75,14 +75,14 @@ const ROW_A = ["thumbs/00", "thumbs/06", "thumbs/02", "games/8", "thumbs/11", "t
 const ROW_B = ["games/3", "thumbs/07", "games/7", "thumbs/03", "thumbs/01", "games/9", "thumbs/10"];
 
 /** endless strip of thumbnails of real Roblox games (reference only, not AI-made) */
-function Strip({ t, y, ids, dir }: { t: number; y: number; ids: string[]; dir: 1 | -1 }) {
+function Strip({ t, y, ids, dir, from }: { t: number; y: number; ids: string[]; dir: 1 | -1; from: number }) {
   const w = 440;
   const gap = 28;
   const L = ids.length * (w + gap);
   const x = ((t + 3) * 150) % L;
-  const inn = sp(t, -0.25, { damping: 18, stiffness: 110 });
+  const inn = sp(t, from, { damping: 18, stiffness: 110 });
   return (
-    <div style={{ position: "absolute", left: -120, top: y + (1 - inn) * 160, width: 1320, height: 292, overflow: "hidden", transform: "rotate(-4deg)" }}>
+    <div style={{ position: "absolute", left: -120, top: y + (1 - inn) * 160, width: 1320, height: 292, overflow: "hidden", opacity: Math.min(1, inn * 1.6), transform: "rotate(-4deg)" }}>
       <div style={{ position: "absolute", left: 0, top: 10, display: "flex", gap, transform: `translate3d(${(dir > 0 ? -x : x - L).toFixed(1)}px, 0, 0)` }}>
         {[...ids, ...ids, ...ids].map((id, i) => (
           <div key={i} style={{ width: w, height: 248, boxSizing: "border-box", flex: "none", borderRadius: 14, overflow: "hidden", boxShadow: "0 18px 40px rgba(15,20,40,0.22)", border: "4px solid #fff" }}>
@@ -95,34 +95,34 @@ function Strip({ t, y, ids, dir }: { t: number; y: number; ids: string[]; dir: 1
 }
 
 function Hook({ t }: { t: number }) {
-  // the whole question stands almost at once (cover), every word kicks when it is spoken
-  const word = (w: string, a: number, kick: number, size: number, color = INK) => {
-    const k = ez(t, a, a + 0.32, Easing.bezier(0.2, 0.9, 0.2, 1));
-    const j = t > kick ? Math.exp(-(t - kick) * 9) * Math.sin(Math.min(1, (t - kick) / 0.1) * Math.PI * 0.5) : 0;
+  // like the hit: every word rises out of its mask exactly when it is spoken
+  const word = (w: string, a: number, size: number, color = INK) => {
+    const k = ez(t, a, a + 0.34, Easing.bezier(0.2, 0.9, 0.2, 1));
     return (
-      <span key={w} style={{ display: "inline-block", overflow: "hidden", verticalAlign: "bottom", padding: `${size * 0.12}px ${size * 0.06}px 0`, margin: `${-size * 0.12}px ${size * 0.15}px 0 0` }}>
-        <span style={{ display: "inline-block", ...type(size, color), letterSpacing: "-0.06em", paddingBottom: size * 0.1, transform: `translate3d(0, ${((1 - k) * 105 - j * 7).toFixed(2)}%, 0) rotate(${((1 - k) * 6).toFixed(2)}deg)` }}>{w}</span>
+      <span key={w + a} style={{ display: "inline-block", overflow: "hidden", verticalAlign: "bottom", padding: `0 ${size * 0.05}px`, margin: `${-size * 0.05}px ${size * 0.08}px ${-size * 0.05}px ${size * 0.08}px` }}>
+        <span style={{ display: "inline-block", ...type(size, color), letterSpacing: "-0.06em", paddingBottom: size * 0.06, transform: `translate3d(0, ${((1 - k) * 105).toFixed(2)}%, 0) rotate(${((1 - k) * 6).toFixed(2)}deg)` }}>{w}</span>
       </span>
     );
   };
-  const mark = ez(t, 0.12, 0.5, Easing.bezier(0.7, 0, 0.2, 1));
+  const mark = ez(t, at("AI") - 0.05, at("AI") + 0.3, Easing.bezier(0.7, 0, 0.2, 1));
   const hit = t > at("AI") ? Math.exp(-(t - at("AI")) * 8) : 0;
   const s0 = at("save");
   const p = pop(t, s0, 240);
   const fill = ez(t, s0 + 0.2, s0 + 0.42);
   return (
     <>
-      <Strip t={t} y={900} ids={ROW_A} dir={1} />
-      <Strip t={t} y={1180} ids={ROW_B} dir={-1} />
+      <Strip t={t} y={930} ids={ROW_A} dir={1} from={0.3} />
+      <Strip t={t} y={1210} ids={ROW_B} dir={-1} from={0.45} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 222, textAlign: "center" }}>
-        <div style={{ whiteSpace: "nowrap" }}>{word("Want", -0.3, at("wanna"), 104)}{word("to", -0.27, at("wanna") + 0.12, 104)}{word("create", -0.24, at("create"), 104)}</div>
-        <div style={{ marginTop: 2, whiteSpace: "nowrap" }}>{word("Roblox", -0.18, at("Roblox"), 146)}{word("games", -0.12, at("games"), 146)}</div>
-        <div style={{ marginTop: 16, transform: `scale(${(1 + 0.09 * hit).toFixed(4)}) rotate(${(-1.5 * hit).toFixed(2)}deg)` }}>
-          <Slab k={mark}><span style={{ ...type(188, LIME_INK), letterSpacing: "-0.06em", wordSpacing: "0.02em" }}>with AI?</span></Slab>
+        <div style={{ whiteSpace: "nowrap" }}>{word("If", -0.3, 98)}{word("you", -0.24, 98)}{word("want", at("wanna"), 98)}{word("to", at("wanna") + 0.11, 98)}{word("create", at("create"), 98)}</div>
+        <div style={{ marginTop: 4 }}>{word("Roblox", at("Roblox"), 158)}</div>
+        <div>{word("games", at("games"), 158)}</div>
+        <div style={{ marginTop: 14, transform: `scale(${(1 + 0.07 * hit).toFixed(4)}) rotate(${(-1.5 * hit).toFixed(2)}deg)` }}>
+          <Slab k={mark}>{word("with", at("with"), 150, LIME_INK)}{word("AI", at("AI"), 150, LIME_INK)}</Slab>
         </div>
       </div>
       {t > s0 - 0.05 && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 872, display: "flex", justifyContent: "center", zIndex: 30 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 960, display: "flex", justifyContent: "center", zIndex: 30 }}>
           <div style={{ ...card, borderRadius: 40, padding: "24px 52px 30px 40px", display: "flex", alignItems: "center", gap: 28, transform: `scale(${lerp(0.3, 1, p).toFixed(4)}) rotate(${lerp(-14, -3, Math.min(1, p)).toFixed(2)}deg)`, opacity: Math.min(1, p * 3) }}>
             <svg width={92} height={112} viewBox="0 0 92 112" style={{ transform: `scale(${(1 + 0.25 * Math.sin(Math.min(1, Math.max(0, (t - s0 - 0.2) / 0.25)) * Math.PI)).toFixed(3)})` }}>
               <defs><clipPath id="bm"><rect x={0} y={112 - 112 * fill} width={92} height={112} /></clipPath></defs>
@@ -535,7 +535,7 @@ function camera(t: number) {
 function Sound() {
   const keys = (a: number, b: number) => Array.from({ length: Math.floor((b - a) / 0.085) }, (_, i) => ({ at: a + i * 0.085, file: `key-${(i % 4) + 1}`, volume: 0.24 }));
   const fx = [
-    { at: 0, file: "whoosh", volume: 0.4 },
+    { at: 0.24, file: "whoosh", volume: 0.4 },
     { at: at("AI") - 0.02, file: "impact", volume: 0.5 },
     { at: at("save") - 0.06, file: "whoosh", volume: 0.3 }, { at: at("save") + 0.2, file: "coin", volume: 0.4 },
     ...STEPS.flatMap((s) => [{ at: s - 0.08, file: "whoosh", volume: 0.42 }, { at: s, file: "impact", volume: 0.3 }]),
@@ -570,7 +570,7 @@ export function CreateWithAi({ sound = true }: { sound?: boolean }) {
       <AbsoluteFill style={{ transform: `scale(${camera(t).toFixed(4)})` }}>
         {scenes.map(([S, a], i) => <Stage key={i} t={t} a={a} b={scenes[i + 1]?.[1] ?? LOOP}><S t={t} /></Stage>)}
         {STEPS.map((s, i) => <StepSlam key={i} t={t} n={i + 1} a={s} />)}
-        {t > LOOP - 0.05 && <Stage t={t} a={LOOP} b={99}><Hook t={0.6} /></Stage>}
+        {t > LOOP - 0.05 && <Stage t={t} a={LOOP} b={99}><Hook t={0} /></Stage>}
         <AbsoluteFill style={{ zIndex: 60 }}><Mascot t={t} /></AbsoluteFill>
         {!loud && <Captions t={t} mascotCorner words={TAKE as never} start={STEPS[0]} />}
         <Skeptic t={t} />

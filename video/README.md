@@ -139,4 +139,4 @@ Hook: ein getippter Satz zerfällt in Steine und wird zum Spuk-Hotel, danach Ide
 Look und Bausteine vom erfolgreichsten Clip (`src/guide/Guide.tsx`), neue Geschichte in `src/ai/` (`words.json`, `cues.py`, `layout.json`, `segments.json`, `beat.json`). Stimme `public/voiceover/create-with-ai.mp3` und Thumbnails `public/props/thumbs`, `public/props/games` sind nicht eingecheckt.
 
 - Figur: `python3 src/ai/cues.py`, danach `mascot/gen_anim.py … --vo 0.1 --end 33.6 --fps 60`, `src/ai/anim.json` pushen, der Workflow `mascot-render.yml` rendert die Bilder.
-- Musik: `node scripts/generate-short-beat.mjs src/ai/beat.json`. Video: `node scripts/two-render.mjs <out> CreateWithAi ai 28`, danach zusammenfügen und auf −14 LUFS bringen.
+- Video: `node scripts/two-render.mjs <out> CreateWithAi ai 28`, danach zusammenfügen und auf −14 LUFS bringen.
