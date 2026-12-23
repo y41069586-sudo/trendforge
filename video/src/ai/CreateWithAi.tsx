@@ -553,7 +553,6 @@ function Sound() {
   ];
   return (
     <>
-      <Audio src={staticFile("sfx/ai-beat.wav")} volume={0.24} />
       <Sequence from={Math.round(VO * 60)} layout="none"><Audio src={staticFile("voiceover/create-with-ai.mp3")} /></Sequence>
       {fx.map((s, i) => <Sequence key={i} from={Math.max(0, Math.round(s.at * 60))} durationInFrames={120} layout="none"><Audio src={staticFile(`sfx/${s.file}.wav`)} volume={s.volume} /></Sequence>)}
     </>
