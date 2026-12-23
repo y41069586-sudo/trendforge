@@ -599,6 +599,11 @@ local function open(path: string)
 		PromptGamePassPurchase = function() end,
 		PromptProductPurchase = function() end,
 	})
+	service("PolicyService", {
+		GetPolicyInfoForPlayerAsync = function()
+			return { IsPaidItemTradingAllowed = true, ArePaidRandomItemsRestricted = false }
+		end,
+	})
 	-- Paths are straight lines. Walls do not exist here.
 	service("PathfindingService", {
 		CreatePath = function()
@@ -636,7 +641,7 @@ local function open(path: string)
 	special.Workspace = {
 		Gravity = 196.2,
 		GetServerTimeNow = function()
-			return 1e9 + world.now
+			return 1800000000 + world.now
 		end,
 		-- Only straight down is measured, against the map, so wheels find ground.
 		-- Every other ray hits nothing. Checks must not rely on those.
@@ -810,6 +815,18 @@ local function open(path: string)
 			beat.fire(seconds)
 		end
 	end
+	-- The clock jumps and everything that waited runs once, for long pauses in
+	-- which nothing else is measured. Short jumps, because a server that stands
+	-- still for minutes loses its hold on the saves.
+	function world.skip(seconds: number)
+		local left = seconds
+		while left > 0 do
+			local jump = math.min(left, 10)
+			world.now += jump * 0.99
+			world.run(jump * 0.01)
+			left -= jump
+		end
+	end
 	-- Replaces a server module with an empty one, to see what depends on it.
 	function world.disable(id: string)
 		local node = services.ServerScriptService:FindFirstChild("Trendforge"):FindFirstChild("Systems")
@@ -840,6 +857,7 @@ local function open(path: string)
 		local p = make(nil, "Player")
 		data[p].props.Name = "Tester" .. count
 		data[p].props.UserId = count
+		data[p].props.DisplayName = "Player" .. count
 		local character = env.Instance.new("Model")
 		character.Name = p.Name
 		for _, name in { "HumanoidRootPart", "Head" } do

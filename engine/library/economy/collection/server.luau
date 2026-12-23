@@ -38,7 +38,11 @@ function S:Pen(p: Player): Vector3?
 	return drop and drop.Position
 end
 function S:Pick(zone: number, lift: number): (any, number)
-	return S.rules.pick(S.cfg.kinds, zone, lift, math.random(), math.random())
+	return S.rules.pick(S.cfg.kinds, zone, lift * (S.luck or 1), math.random(), math.random())
+end
+-- Shifts every draw towards rare finds, for events.
+function S:Luck(factor: number)
+	S.luck = math.clamp(factor, 1, 10)
 end
 function S:Kind(find: any): any
 	return S.cfg.kinds[find.kind]
@@ -164,6 +168,11 @@ local function release(p: Player)
 	end
 end
 
+-- Shows a pen again after something else changed it.
+function S:Redraw(p: Player)
+	draw(p)
+	publish(p)
+end
 function S:Drop(p: Player)
 	if held[p] then
 		held[p].model:Destroy()

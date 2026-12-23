@@ -160,6 +160,14 @@ function System:Play(name: string, token: number?, startAt: number?): boolean
 	camera.CameraType = Enum.CameraType.Scriptable
 	setControls(false)
 
+	-- A scene has no meters and buttons on it. They come back afterwards.
+	local hidden: { ScreenGui } = {}
+	for _, other in player:WaitForChild("PlayerGui"):GetChildren() do
+		if other:IsA("ScreenGui") and other.Enabled then
+			other.Enabled = false
+			table.insert(hidden, other)
+		end
+	end
 	local gui, subtitleLabel, skip, bars = buildGui(cutscene)
 	for _, bar in bars do
 		TweenService:Create(bar, TweenInfo.new(0.4, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(1, 0.11) }):Play()
@@ -239,6 +247,11 @@ function System:Play(name: string, token: number?, startAt: number?): boolean
 	end
 	finished:Destroy()
 	gui:Destroy()
+	for _, other in hidden do
+		if other.Parent then
+			other.Enabled = true
+		end
+	end
 	camera.FieldOfView = previousFov
 	camera.CameraType = if previousType == Enum.CameraType.Scriptable then Enum.CameraType.Custom else previousType
 	local character = player.Character

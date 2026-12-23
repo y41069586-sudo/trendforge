@@ -9,27 +9,15 @@
       },
       "surround": "sea",
       "water": "2f8fb0",
-      "scatter": [
-        "Palm",
-        "Rocks",
-        "Bush"
-      ],
+      "scatter": ["Palm", "Rocks", "Bush"],
       "density": 5,
       "routes": [
         {
           "id": "Runway",
           "kind": "runway",
           "points": [
-            [
-              -15,
-              -20,
-              0
-            ],
-            [
-              40,
-              -20,
-              0
-            ]
+            [-15, -20, 0],
+            [40, -20, 0]
           ],
           "closed": false,
           "width": 36,
@@ -40,16 +28,8 @@
           "id": "Taxiway",
           "kind": "road",
           "points": [
-            [
-              0,
-              -14,
-              0
-            ],
-            [
-              0,
-              -19,
-              0
-            ]
+            [0, -14, 0],
+            [0, -19, 0]
           ],
           "closed": false,
           "width": 20,
@@ -60,16 +40,8 @@
           "id": "Outstrip",
           "kind": "runway",
           "points": [
-            [
-              40,
-              -68,
-              0
-            ],
-            [
-              -8,
-              -68,
-              0
-            ]
+            [40, -68, 0],
+            [-8, -68, 0]
           ],
           "closed": false,
           "width": 32,
@@ -80,36 +52,12 @@
           "id": "Sky",
           "kind": "rings",
           "points": [
-            [
-              50,
-              -22,
-              34
-            ],
-            [
-              54,
-              -46,
-              56
-            ],
-            [
-              28,
-              -50,
-              81
-            ],
-            [
-              -6,
-              -48,
-              95
-            ],
-            [
-              -24,
-              -44,
-              71
-            ],
-            [
-              -28,
-              -26,
-              44
-            ]
+            [50, -22, 34],
+            [54, -46, 56],
+            [28, -50, 81],
+            [-6, -48, 95],
+            [-24, -44, 71],
+            [-28, -26, 44]
           ],
           "closed": true,
           "width": 26,
@@ -120,16 +68,8 @@
           "id": "Link1",
           "kind": "trail",
           "points": [
-            [
-              0,
-              -4,
-              0
-            ],
-            [
-              0,
-              -8,
-              0
-            ]
+            [0, -4, 0],
+            [0, -8, 0]
           ],
           "closed": false,
           "width": 10,
@@ -193,10 +133,7 @@
           "set": [
             {
               "model": "Centre",
-              "at": [
-                0,
-                0
-              ],
+              "at": [0, 0],
               "y": 0,
               "turn": 0,
               "scale": 0.9
@@ -300,9 +237,7 @@
   "assets": [],
   "meta": {
     "title": "Tangerine Runway",
-    "genres": [
-      "flight"
-    ],
+    "genres": ["flight"],
     "pitch": "Island world where players fly cargo between two fields and thread the rings.",
     "theme": "Island",
     "source": {
@@ -312,9 +247,7 @@
   },
   "design": {
     "coreLoop": "Players fly cargo between two fields and thread the rings.",
-    "progression": [
-      "fly cargo between two fields and thread the rings"
-    ],
+    "progression": ["fly cargo between two fields and thread the rings"],
     "sessionMinutes": 14
   },
   "multiplayer": {
@@ -371,10 +304,7 @@
     {
       "id": "vehicle/flights",
       "config": {
-        "names": [
-          "the home field",
-          "the outpost"
-        ]
+        "names": ["the home field", "the outpost"]
       }
     },
     {
@@ -414,7 +344,323 @@
       "config": {
         "mood": "wonder"
       }
+    },
+    {
+      "id": "camera/sequence",
+      "config": {
+        "points": [
+          {
+            "name": "Opening1A",
+            "position": [101.01, 140.4, -19.2],
+            "lookAt": [101.01, 6, -115.2]
+          },
+          {
+            "name": "Opening1B",
+            "position": [76.85, 113.52, -42.3],
+            "lookAt": [101.01, 6, -115.2]
+          },
+          {
+            "name": "Opening2A",
+            "position": [-80, 15, -66.8],
+            "lookAt": [-80, 5, -96]
+          },
+          {
+            "name": "Opening2B",
+            "position": [-94.4, 14, -74.02],
+            "lookAt": [-80, 5, -96]
+          },
+          {
+            "name": "Opening3A",
+            "position": [0, 17, 2],
+            "lookAt": [0, 5, -38]
+          },
+          {
+            "name": "Opening3B",
+            "position": [0, 8, -15],
+            "lookAt": [0, 5, -38]
+          }
+        ],
+        "playOnJoin": "Opening",
+        "cutscenes": [
+          {
+            "name": "Opening",
+            "skippable": true,
+            "letterbox": true,
+            "shots": [
+              {
+                "from": "Opening1A",
+                "to": "Opening1B",
+                "duration": 2.5,
+                "easing": "outSine",
+                "fov": 62
+              },
+              {
+                "from": "Opening2A",
+                "to": "Opening2B",
+                "duration": 2.5,
+                "easing": "outSine",
+                "fov": 58
+              },
+              {
+                "from": "Opening3A",
+                "to": "Opening3B",
+                "duration": 2,
+                "easing": "inOutSine",
+                "fov": 70
+              }
+            ],
+            "subtitles": [
+              {
+                "at": 2.8,
+                "text": "Take off, deliver, land gently.",
+                "duration": 2.1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ui/menu",
+      "config": {}
+    },
+    {
+      "id": "economy/currency",
+      "config": {}
+    },
+    {
+      "id": "economy/shop",
+      "config": {
+        "offers": [
+          {
+            "key": "TrailOne",
+            "label": "Bubble trail",
+            "about": "Follows every step you take",
+            "price": 250,
+            "kind": "upgrade"
+          },
+          {
+            "key": "CoinsOne",
+            "label": "Lucky sock",
+            "about": "1.25x coins, for good",
+            "price": 500,
+            "kind": "upgrade"
+          },
+          {
+            "key": "CoinsTwo",
+            "label": "Rubber piggy bank",
+            "about": "1.6x coins, for good",
+            "price": 2500,
+            "kind": "upgrade"
+          },
+          {
+            "key": "TrailTwo",
+            "label": "Rainbow trail",
+            "about": "Follows every step you take",
+            "price": 5000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "CoinsThree",
+            "label": "Money magnet",
+            "about": "2.2x coins, for good",
+            "price": 25000,
+            "kind": "upgrade"
+          }
+        ]
+      }
+    },
+    {
+      "id": "player/perks",
+      "config": {
+        "upgrades": [
+          {
+            "key": "TrailOne",
+            "effect": "trail",
+            "value": 1,
+            "color": "57c8d2"
+          },
+          {
+            "key": "CoinsOne",
+            "effect": "coins",
+            "value": 1.25
+          },
+          {
+            "key": "CoinsTwo",
+            "effect": "coins",
+            "value": 1.6
+          },
+          {
+            "key": "TrailTwo",
+            "effect": "trail",
+            "value": 1,
+            "color": "f4a489"
+          },
+          {
+            "key": "CoinsThree",
+            "effect": "coins",
+            "value": 2.2
+          }
+        ],
+        "passes": [
+          {
+            "key": "DoubleCoins",
+            "effect": "coins",
+            "value": 2
+          }
+        ],
+        "products": [
+          {
+            "key": "CoinsSmall",
+            "coins": 1000
+          },
+          {
+            "key": "CoinsLarge",
+            "coins": 5000
+          }
+        ]
+      }
+    },
+    {
+      "id": "economy/rewards",
+      "config": {
+        "goals": [
+          {
+            "stat": "Flights",
+            "count": 1,
+            "coins": 100,
+            "label": "Deliver 1 flight"
+          },
+          {
+            "stat": "Flights",
+            "count": 10,
+            "coins": 250,
+            "label": "Deliver 10 flights"
+          },
+          {
+            "stat": "Flights",
+            "count": 50,
+            "coins": 2000,
+            "label": "Deliver 50 flights"
+          },
+          {
+            "stat": "Gates",
+            "count": 10,
+            "coins": 100,
+            "label": "Pass 10 checkpoints"
+          },
+          {
+            "stat": "Gates",
+            "count": 100,
+            "coins": 250,
+            "label": "Pass 100 checkpoints"
+          },
+          {
+            "stat": "Gates",
+            "count": 500,
+            "coins": 2000,
+            "label": "Pass 500 checkpoints"
+          },
+          {
+            "stat": "Runs",
+            "count": 1,
+            "coins": 100,
+            "label": "Finish 1 run"
+          },
+          {
+            "stat": "Runs",
+            "count": 10,
+            "coins": 250,
+            "label": "Finish 10 runs"
+          },
+          {
+            "stat": "Runs",
+            "count": 50,
+            "coins": 2000,
+            "label": "Finish 50 runs"
+          },
+          {
+            "stat": "Minutes",
+            "count": 10,
+            "coins": 200,
+            "label": "Play for 10 minutes"
+          },
+          {
+            "stat": "Minutes",
+            "count": 60,
+            "coins": 1000,
+            "label": "Play for 60 minutes"
+          }
+        ],
+        "days": [100, 100, 200, 250, 500, 500, 2000],
+        "codes": [
+          {
+            "code": "WELCOME",
+            "coins": 100
+          },
+          {
+            "code": "TANGERINE1",
+            "coins": 200
+          },
+          {
+            "code": "THANKYOU",
+            "coins": 100
+          }
+        ],
+        "pays": [
+          {
+            "stat": "Gates",
+            "coins": 5
+          },
+          {
+            "stat": "Runs",
+            "coins": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "core/events",
+      "config": {
+        "every": 12,
+        "minutes": 3,
+        "list": [
+          {
+            "name": "Coin rain",
+            "effect": "coins",
+            "factor": 2,
+            "color": "ffd23f"
+          }
+        ]
+      }
     }
   ],
-  "custom": []
+  "custom": [],
+  "monetization": {
+    "gamePasses": [
+      {
+        "key": "DoubleCoins",
+        "name": "Double coins",
+        "description": "2x coins, for good",
+        "priceRobux": 199,
+        "grants": "coins:2"
+      }
+    ],
+    "products": [
+      {
+        "key": "CoinsSmall",
+        "name": "Handful of coins",
+        "description": "1K coins at once",
+        "priceRobux": 49,
+        "grants": "coins:1000"
+      },
+      {
+        "key": "CoinsLarge",
+        "name": "Chest of coins",
+        "description": "5K coins at once",
+        "priceRobux": 249,
+        "grants": "coins:5000"
+      }
+    ]
+  }
 }

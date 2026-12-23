@@ -222,7 +222,11 @@ function M.attach(world: any, player: any): any
 			end
 			return x + at.X.Scale * w + at.X.Offset - anchor.X * nw, y + at.Y.Scale * h + at.Y.Offset - anchor.Y * nh, nw, nh, clip
 		end
-		local function visit(node: any, x: number, y: number, w: number, h: number, layer: number)
+		local function visit(node: any, x: number, y: number, w: number, h: number, layer: number, scroll: any)
+			-- Only a part of a list is on the screen, the rest is reached by scrolling.
+			if i.data[node].class == "ScrollingFrame" then
+				scroll = { y, y + h }
+			end
 			local list = node:FindFirstChildOfClass("UIListLayout")
 			local items = {}
 			for _, c in node:GetChildren() do
@@ -297,6 +301,7 @@ function M.attach(world: any, player: any): any
 				table.insert(out, {
 					name = c:GetFullName():gsub("^.-PlayerGui%.", ""),
 					class = c.ClassName,
+					scrolled = scroll ~= nil and (cy < scroll[1] - 2 or cy + ch > scroll[2] + 2),
 					x = cx,
 					y = cy,
 					w = cw,
@@ -319,13 +324,13 @@ function M.attach(world: any, player: any): any
 					strokeSize = if stroke then stroke.Thickness else 0,
 					image = c:IsA("ImageLabel") and c.Image or "",
 				})
-				visit(c, cx, cy, cw, ch, layer + (c.ZIndex or 1))
+				visit(c, cx, cy, cw, ch, layer + (c.ZIndex or 1), scroll)
 			end
 		end
 		for _, s in gui:GetChildren() do
 			if i.data[s].class == "ScreenGui" and s.Enabled then
 				local top = if i.data[s].props.IgnoreGuiInset then 0 else 58 * height / 720
-				visit(s, 0, top, width, height - top, s.DisplayOrder * 1000)
+				visit(s, 0, top, width, height - top, s.DisplayOrder * 1000, nil)
 			end
 		end
 		table.sort(out, function(a, b)
@@ -343,6 +348,17 @@ function M.attach(world: any, player: any): any
 			end
 		end
 		return false
+	end
+	-- Lets a running cutscene end. The interface is hidden until then.
+	function client.settle(): number
+		local scenes = client.system("camera/sequence")
+		local from = world.now
+		world.run(0.8)
+		while scenes and scenes:IsPlaying() do
+			assert(world.now - from < 120, "A cutscene does not end")
+			world.run(0.25)
+		end
+		return if scenes then world.now - from else 0
 	end
 	client.gui, client.camera = gui, camera
 	return client

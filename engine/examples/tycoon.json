@@ -9,11 +9,7 @@
       },
       "surround": "hills",
       "water": "2f8fb0",
-      "scatter": [
-        "Crystal",
-        "Antenna",
-        "Rocks"
-      ],
+      "scatter": ["Crystal", "Antenna", "Rocks"],
       "goods": "Goods",
       "density": 5,
       "routes": [
@@ -21,16 +17,8 @@
           "id": "Way",
           "kind": "trail",
           "points": [
-            [
-              0,
-              -7,
-              0
-            ],
-            [
-              0,
-              -18,
-              0
-            ]
+            [0, -7, 0],
+            [0, -18, 0]
           ],
           "closed": false,
           "width": 10,
@@ -42,16 +30,8 @@
           "id": "Link1",
           "kind": "trail",
           "points": [
-            [
-              0,
-              -5,
-              0
-            ],
-            [
-              0,
-              -7,
-              0
-            ]
+            [0, -5, 0],
+            [0, -7, 0]
           ],
           "closed": false,
           "width": 10,
@@ -63,16 +43,8 @@
           "id": "Avenue",
           "kind": "road",
           "points": [
-            [
-              0,
-              7,
-              0
-            ],
-            [
-              0,
-              35,
-              0
-            ]
+            [0, 7, 0],
+            [0, 35, 0]
           ],
           "closed": false,
           "width": 16,
@@ -83,16 +55,8 @@
           "id": "Link2",
           "kind": "trail",
           "points": [
-            [
-              0,
-              5,
-              0
-            ],
-            [
-              0,
-              7,
-              0
-            ]
+            [0, 5, 0],
+            [0, 7, 0]
           ],
           "closed": false,
           "width": 16,
@@ -149,10 +113,7 @@
           "set": [
             {
               "model": "Centre",
-              "at": [
-                0,
-                0
-              ],
+              "at": [0, 0],
               "y": 0,
               "turn": 0,
               "scale": 1.1
@@ -377,10 +338,7 @@
   "assets": [],
   "meta": {
     "title": "Prism Works",
-    "genres": [
-      "simulator",
-      "tycoon"
-    ],
+    "genres": ["simulator", "tycoon"],
     "pitch": "Space world where players gather crystals, sell them and open the reserve and claim a plot and grow its building.",
     "theme": "Space",
     "source": {
@@ -501,7 +459,332 @@
       "config": {
         "mood": "wonder"
       }
+    },
+    {
+      "id": "camera/sequence",
+      "config": {
+        "points": [
+          {
+            "name": "Opening1A",
+            "position": [0, 140.4, 62.4],
+            "lookAt": [0, 6, -8]
+          },
+          {
+            "name": "Opening1B",
+            "position": [-17.72, 113.52, 45.46],
+            "lookAt": [0, 6, -8]
+          },
+          {
+            "name": "Opening2A",
+            "position": [56, 15, 134.8],
+            "lookAt": [56, 5, 96]
+          },
+          {
+            "name": "Opening2B",
+            "position": [36.86, 14, 125.21],
+            "lookAt": [56, 5, 96]
+          },
+          {
+            "name": "Opening3A",
+            "position": [0, 17, -6],
+            "lookAt": [0, 5, -46]
+          },
+          {
+            "name": "Opening3B",
+            "position": [0, 8, -23],
+            "lookAt": [0, 5, -46]
+          }
+        ],
+        "playOnJoin": "Opening",
+        "cutscenes": [
+          {
+            "name": "Opening",
+            "skippable": true,
+            "letterbox": true,
+            "shots": [
+              {
+                "from": "Opening1A",
+                "to": "Opening1B",
+                "duration": 2.6,
+                "easing": "outSine",
+                "fov": 62
+              },
+              {
+                "from": "Opening2A",
+                "to": "Opening2B",
+                "duration": 2.6,
+                "easing": "outSine",
+                "fov": 58
+              },
+              {
+                "from": "Opening3A",
+                "to": "Opening3B",
+                "duration": 2.1,
+                "easing": "inOutSine",
+                "fov": 70
+              }
+            ],
+            "subtitles": [
+              {
+                "at": 2.9,
+                "text": "Start small and build it up.",
+                "duration": 2.2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ui/menu",
+      "config": {}
+    },
+    {
+      "id": "economy/currency",
+      "config": {}
+    },
+    {
+      "id": "economy/shop",
+      "config": {
+        "offers": [
+          {
+            "key": "SpeedOne",
+            "label": "Booster soles",
+            "about": "Walk 15% faster",
+            "price": 500,
+            "kind": "upgrade"
+          },
+          {
+            "key": "TrailOne",
+            "label": "Ion trail",
+            "about": "Follows every step you take",
+            "price": 1000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "CoinsOne",
+            "label": "Trade chip",
+            "about": "1.25x coins, for good",
+            "price": 2000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "SpeedTwo",
+            "label": "Mag boots",
+            "about": "Walk 40% faster",
+            "price": 5000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "CoinsTwo",
+            "label": "Profit core",
+            "about": "1.6x coins, for good",
+            "price": 10000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "TrailTwo",
+            "label": "Plasma trail",
+            "about": "Follows every step you take",
+            "price": 25000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "CoinsThree",
+            "label": "Quantum wallet",
+            "about": "2.2x coins, for good",
+            "price": 100000,
+            "kind": "upgrade"
+          }
+        ]
+      }
+    },
+    {
+      "id": "player/perks",
+      "config": {
+        "upgrades": [
+          {
+            "key": "SpeedOne",
+            "effect": "speed",
+            "value": 1.15
+          },
+          {
+            "key": "TrailOne",
+            "effect": "trail",
+            "value": 1,
+            "color": "6fd6ff"
+          },
+          {
+            "key": "CoinsOne",
+            "effect": "coins",
+            "value": 1.25
+          },
+          {
+            "key": "SpeedTwo",
+            "effect": "speed",
+            "value": 1.4
+          },
+          {
+            "key": "CoinsTwo",
+            "effect": "coins",
+            "value": 1.6
+          },
+          {
+            "key": "TrailTwo",
+            "effect": "trail",
+            "value": 1,
+            "color": "ff9064"
+          },
+          {
+            "key": "CoinsThree",
+            "effect": "coins",
+            "value": 2.2
+          }
+        ],
+        "passes": [
+          {
+            "key": "DoubleCoins",
+            "effect": "coins",
+            "value": 2
+          },
+          {
+            "key": "BigBag",
+            "effect": "bag",
+            "value": 20
+          }
+        ],
+        "products": [
+          {
+            "key": "CoinsSmall",
+            "coins": 2000
+          },
+          {
+            "key": "CoinsLarge",
+            "coins": 10000
+          }
+        ]
+      }
+    },
+    {
+      "id": "economy/rewards",
+      "config": {
+        "goals": [
+          {
+            "stat": "Gathered",
+            "count": 25,
+            "coins": 200,
+            "label": "Collect 25 crystals"
+          },
+          {
+            "stat": "Gathered",
+            "count": 250,
+            "coins": 1000,
+            "label": "Collect 250 crystals"
+          },
+          {
+            "stat": "Gathered",
+            "count": 2500,
+            "coins": 5000,
+            "label": "Collect 2.5K crystals"
+          },
+          {
+            "stat": "Upgrades",
+            "count": 2,
+            "coins": 200,
+            "label": "Buy 2 upgrades"
+          },
+          {
+            "stat": "Upgrades",
+            "count": 8,
+            "coins": 1000,
+            "label": "Buy 8 upgrades"
+          },
+          {
+            "stat": "Upgrades",
+            "count": 30,
+            "coins": 5000,
+            "label": "Buy 30 upgrades"
+          },
+          {
+            "stat": "Minutes",
+            "count": 10,
+            "coins": 500,
+            "label": "Play for 10 minutes"
+          },
+          {
+            "stat": "Minutes",
+            "count": 60,
+            "coins": 2500,
+            "label": "Play for 60 minutes"
+          }
+        ],
+        "days": [200, 250, 500, 1000, 1000, 2000, 5000],
+        "codes": [
+          {
+            "code": "WELCOME",
+            "coins": 200
+          },
+          {
+            "code": "PRISM1",
+            "coins": 500
+          },
+          {
+            "code": "THANKYOU",
+            "coins": 250
+          }
+        ],
+        "pays": []
+      }
+    },
+    {
+      "id": "core/events",
+      "config": {
+        "every": 12,
+        "minutes": 3,
+        "list": [
+          {
+            "name": "Credit surge",
+            "effect": "coins",
+            "factor": 2,
+            "color": "ffd23f"
+          }
+        ]
+      }
     }
   ],
-  "custom": []
+  "custom": [],
+  "monetization": {
+    "gamePasses": [
+      {
+        "key": "DoubleCoins",
+        "name": "Double coins",
+        "description": "2x coins, for good",
+        "priceRobux": 199,
+        "grants": "coins:2"
+      },
+      {
+        "key": "BigBag",
+        "name": "Big bag",
+        "description": "Carry 20 more",
+        "priceRobux": 99,
+        "grants": "bag:20"
+      }
+    ],
+    "products": [
+      {
+        "key": "CoinsSmall",
+        "name": "Handful of coins",
+        "description": "2K coins at once",
+        "priceRobux": 49,
+        "grants": "coins:2000"
+      },
+      {
+        "key": "CoinsLarge",
+        "name": "Chest of coins",
+        "description": "10K coins at once",
+        "priceRobux": 249,
+        "grants": "coins:10000"
+      }
+    ]
+  }
 }

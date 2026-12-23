@@ -232,6 +232,17 @@ No real model has written such a module yet. The stand-in has no physics, so thr
 - `src/decor.ts` reads what players collect from the sentence ("lost dolls", "alte Schriftrollen") and builds that thing. An unknown thing becomes a sack with its own name. The middle of the map fits the place: anchor, idol, planet, windmill, graveyard. A serious threat also changes the ground, trees and rocks.
 - The rules are word lists, not taste. An idea without a telling word gets a calm default. Gate `client` opens every window on phone and desktop and measures letters, edges and overlaps.
 
+## A whole game around the mechanic
+
+`src/complete.ts` runs after the mechanic is planned, for local worlds, `--route`, deliveries and AI-written specs alike. It adds what a finished game also needs and only where it fits the idea:
+
+- **Opening.** `src/opening.ts` rebuilds the generated map as geometry and searches free camera poses: the whole place, the thing to do first, then the start. No pose touches a wall or has something right at the lens. Fearful games skip the overview. While `camera/sequence` plays, the interface is hidden.
+- **Shop with effects.** Offers come from the way a game pays. `player/perks` gives every upgrade, pass and product its effect (coins, speed, bag, trail) and credits a product once. Passes and products without real IDs are shown as not on sale yet.
+- **Reasons to return.** `economy/rewards` (goals, daily gift, codes), `core/events` (the same event on all servers, by the clock) and `economy/trade` (two-sided, checked on the server, only where Roblox policy allows it for the player).
+- **What stays out.** Horror gets no events, codes, goals or passes. Calm games get no events. Stories and delivery rounds get the opening only. "Ohne Shop, Codes oder Events" and similar wishes win. Parts that a spec already has are never replaced.
+
+Gate `extras` plays it in the emulated server: gift and codes twice, every goal just before and at its number, every offer before and after buying, each product twice, the start and end of every event and one complete trade including an outdated confirmation and a player who leaves. The clock jumps in short steps between two events. Codes and prices are part of the replicated config, so a curious player can read them. Real purchases, real trades and the look of the flight in Studio are unverified.
+
 ## Game feel and client code
 
 `fx/feel` answers what happens in a game with sound, music, particles, floating numbers, a short highlight and camera kicks. It listens to the signals of installed systems, so no game wires it by hand. Every prompt created through `world/triggers` gets at least a small answer, and refusals name the reason (coins missing, bag full, locked). Custom code can call `:Cue(playerOrAll, name, {at, text})`.

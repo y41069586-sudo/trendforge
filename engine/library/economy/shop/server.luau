@@ -3,6 +3,17 @@ local S = {} :: any
 function S:Init(cfg: any, ctx: any)
 	S.Purchased = ctx.shared["core/signal"].new()
 	local inventory = ctx.systems["player/inventory"]
+	local save = ctx.systems["core/save"]
+	local function publish(p: Player)
+		local d = save:Get(p)
+		local list = {}
+		for key in (d and d.upgrades) or {} do
+			table.insert(list, key)
+		end
+		table.sort(list)
+		p:SetAttribute("Owned", table.concat(list, ","))
+	end
+	save.Ready:Connect(publish)
 	ctx.systems["core/net"]:Bind("buy", { index = { kind = "integer", min = 1, max = 40 } }, function(p, data)
 		local row = cfg.offers[data.index]
 		if not row then
@@ -15,6 +26,7 @@ function S:Init(cfg: any, ctx: any)
 			return ctx.shared["economy/shop"].upgrade(d, row.key)
 		end)
 		if ok then
+			publish(p)
 			S.Purchased:Fire(p, row.key)
 		end
 		return ok

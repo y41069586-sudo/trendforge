@@ -18,6 +18,10 @@ function S:Spot(tier: number): Vector3?
 	local part = spots[tier]
 	return part and part.Position
 end
+-- A factor on every repetition, for events.
+function S:Boost(factor: number)
+	S.boost = math.clamp(factor, 1, 10)
+end
 function S:Training(p: Player): boolean
 	return busy[p] ~= nil
 end
@@ -46,12 +50,13 @@ local function train(p: Player, part: BasePart, station: number)
 				S:End(p)
 				return
 			end
+			local more = math.floor(gain * (S.boost or 1))
 			if S.save:Update(p, function(d)
-				d.power = (d.power or S.cfg.start) + gain
+				d.power = (d.power or S.cfg.start) + more
 				return true
 			end) then
 				publish(p)
-				S.Rep:Fire(p, gain, S:Power(p))
+				S.Rep:Fire(p, more, S:Power(p))
 			end
 		end
 	end)

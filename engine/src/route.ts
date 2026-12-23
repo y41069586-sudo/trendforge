@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { functionOf } from "./room-plan.ts";
+import { complete } from "./complete.ts";
 import { dress } from "./style.ts";
 import { loadPlaces, placeFor } from "./places.ts";
 import type { World } from "./world.ts";
@@ -80,7 +81,7 @@ export function compileRoute(prompt: string, places = loadPlaces()) {
         hint: "Follow the sign above the final doorway.",
       });
   }
-  return dress(
+  const spec = dress(
     {
       version: 3,
       world: { seed, spawn: "Room0", rooms, links },
@@ -156,4 +157,5 @@ export function compileRoute(prompt: string, places = loadPlaces()) {
     prompt,
     true,
   );
+  return complete(spec, prompt);
 }

@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { landscape } from "./landscape.ts";
 import { destinations, interpretBrief } from "./activities.ts";
 import { parseSpec } from "./spec.ts";
+import { complete } from "./complete.ts";
 import { dress } from "./style.ts";
 
 const cargoNames = new Map([
@@ -227,5 +228,5 @@ export function compileDelivery(prompt: string) {
         seriesSeconds +
         " seconds for one team star. Start each round with fresh supplies and upgrades.",
     );
-  return parseSpec(dress(spec, prompt, true));
+  return parseSpec(complete(dress(spec, prompt, true), prompt));
 }

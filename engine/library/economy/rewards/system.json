@@ -1,0 +1,68 @@
+{
+  "id": "economy/rewards",
+  "title": "Goals, daily gift and codes",
+  "summary": "One window with everything a player can claim: goals on counted things, a gift for each day in a row and typed codes. Every reward is paid once and marked in the same change. Counted: Earned (coins), Gathered, Gates, Runs, Flights, Launches, Finds, Wins, Upgrades, Rules, Minutes. `pays` gives coins at the moment something is counted, for games without another income. Server :Count(player, stat, amount) for custom code, signal Claimed(player, coins, what). Codes stand in the game file, so they are gifts and never secrets.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/save", "core/net", "economy/currency", "ui/style", "ui/dock"],
+  "config": {
+    "goals": {
+      "type": "list",
+      "maxItems": 24,
+      "default": [],
+      "description": "Goals in order of difficulty",
+      "items": {
+        "type": "object",
+        "description": "One goal",
+        "fields": {
+          "stat": {
+            "type": "enum",
+            "values": ["Earned", "Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes"],
+            "description": "What counts"
+          },
+          "count": { "type": "integer", "min": 1, "max": 1000000000000, "description": "How often" },
+          "coins": { "type": "integer", "min": 1, "max": 1000000000000, "description": "Reward" },
+          "label": { "type": "string", "maxLength": 44, "description": "Shown text" }
+        }
+      }
+    },
+    "days": {
+      "type": "list",
+      "maxItems": 14,
+      "default": [],
+      "description": "Coins for each day in a row, then again from the start. Empty for no daily gift",
+      "items": { "type": "integer", "min": 1, "max": 1000000000, "description": "Coins" }
+    },
+    "codes": {
+      "type": "list",
+      "maxItems": 30,
+      "default": [],
+      "description": "Codes to type in, once per player",
+      "items": {
+        "type": "object",
+        "description": "One code",
+        "fields": {
+          "code": { "type": "string", "maxLength": 20, "description": "Letters and digits, case does not matter" },
+          "coins": { "type": "integer", "min": 1, "max": 1000000000, "description": "Coins" }
+        }
+      }
+    },
+    "pays": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Coins whenever something is counted",
+      "items": {
+        "type": "object",
+        "description": "One payment",
+        "fields": {
+          "stat": {
+            "type": "enum",
+            "values": ["Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes"],
+            "description": "What counts"
+          },
+          "coins": { "type": "integer", "min": 1, "max": 1000000, "description": "Coins each time" }
+        }
+      }
+    }
+  }
+}

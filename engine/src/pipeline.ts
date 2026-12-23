@@ -16,6 +16,7 @@ import { compileDelivery, isDelivery } from "./delivery.ts";
 import { synthesize } from "./ownership.ts";
 import { intent, compareIntent, type Intent } from "./intent.ts";
 import { compileRoute } from "./route.ts";
+import { complete } from "./complete.ts";
 import { dress, feeling } from "./style.ts";
 import { compileWorld, readBrief } from "./world-plan.ts";
 import { composeDraft, unknownPlaces } from "./room-plan.ts";
@@ -1090,6 +1091,31 @@ export async function generate(
           }
         }
         spec = await local("validation", () => parseSpec(draft));
+        let incomplete = "";
+        // Roles plan the mechanic. What a whole game also needs is added here,
+        // and the opening flight follows every change of the world.
+        if (
+          options.route ||
+          mode === "local-world" ||
+          mode === "model" ||
+          mode === "test-model"
+        ) {
+          const valid = spec;
+          const whole = await local("completion", () => {
+            try {
+              const next = complete(
+                structuredClone(valid),
+                [prompt, twist].filter(Boolean).join(". "),
+              );
+              return parseSpec(next);
+            } catch (error) {
+              // The game as designed still counts, the report names what it lacks.
+              incomplete = (error as Error).message;
+              return valid;
+            }
+          });
+          draft = spec = whole;
+        }
         if (model?.protocol && !spec.tests.length)
           throw Error("Architect must provide acceptance tests");
         if (model?.protocol && spec.custom.some((m) => !m.checks?.length))
@@ -1239,6 +1265,8 @@ export async function generate(
           "Studio playthrough and screenshots",
           "originality review",
         ];
+        if (incomplete)
+          pending.push("Not completed as a whole game: " + incomplete);
         if (mode === "model" || mode === "test-model") {
           pending.push(
             "First interaction playtest: " + plan.experience.play.check,

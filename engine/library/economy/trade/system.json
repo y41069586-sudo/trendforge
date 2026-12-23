@@ -1,0 +1,11 @@
+{
+  "id": "economy/trade",
+  "title": "Trading finds",
+  "summary": "Two players on one server swap finds of economy/collection. Everything is decided on the server: both see what is given and received, any change takes both confirmations back and blocks confirming for a moment, leaving ends the trade, and either both pens change or none. Players whose region does not allow trading of paid items cannot take part. Signal Traded(playerA, playerB).",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/save", "core/net", "economy/collection", "ui/style", "ui/dock"],
+  "config": {
+    "items": { "type": "integer", "min": 1, "max": 8, "default": 4, "description": "Most finds each side can give" },
+    "pause": { "type": "number", "min": 0, "max": 10, "default": 2, "description": "Seconds after a change until confirming works" }
+  }
+}

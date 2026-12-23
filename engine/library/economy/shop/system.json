@@ -1,7 +1,7 @@
 {
   "id": "economy/shop",
   "title": "Catalog",
-  "summary": "Set offers with key,label,price,kind item or upgrade. Server deducts Coins and grants using inventory rules or sets upgrades[key]. Server Purchased(player,key) for effects. Client :Open() delegates to ui/menu. Optional pass and product prompts use their own systems.",
+  "summary": "Set offers with key,label,price,kind item or upgrade. Server deducts Coins and grants using inventory rules or sets upgrades[key]. Server Purchased(player,key) for effects. Client :Open() shows one window with coins, passes and products. player/perks gives upgrades and passes their effect. Attribute Owned lists bought upgrades.",
   "genres": [
     "any"
   ],
@@ -32,11 +32,17 @@
             "type": "string",
             "maxLength": 40
           },
+          "about": {
+            "description": "What it does, in a few words",
+            "type": "string",
+            "maxLength": 60,
+            "default": ""
+          },
           "price": {
             "description": "price",
             "type": "integer",
             "min": 1,
-            "max": 1000000
+            "max": 1000000000000
           },
           "kind": {
             "description": "kind",

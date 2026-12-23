@@ -1,7 +1,7 @@
 {
   "id": "economy/currency",
   "title": "Bounded balances",
-  "summary": "Server :Balance(p,key), :Earn(p,key,amount), :Multiply(p,key,factor) and :Buy(p,key,price,grantDraft) return false on failed mutation. Grant must mutate only the supplied profile and return true. Coins attribute mirrors Coins. Integer amounts only.",
+  "summary": "Server :Balance(p,key), :Earn(p,key,amount), :Multiply(p,key,factor) and :Buy(p,key,price,grantDraft) return false on failed mutation. Grant must mutate only the supplied profile and return true. Coins attribute mirrors Coins. :Boost(player or \"all\", source, factor) names a factor on earnings, sources multiply, nil removes it. :Grant(p,key,amount,also) gives an exact amount and marks it as taken in the same change. Signals Paid, Refused, Earned(player,key,amount). Integer amounts only.",
   "genres": [
     "any"
   ],

@@ -62,10 +62,13 @@ local function measure(client: any, when: string)
 					complain(`{b.name} cannot show "{b.text:sub(1, 30)}" on a {s.name}`)
 				end
 			end
-			if b.x < -2 or b.y < -2 or b.x + b.w > s.w + 2 or b.y + b.h > s.h + 2 then
+			local tall = not b.scrolled and (b.y < -2 or b.y + b.h > s.h + 2)
+			if tall or b.x < -2 or b.x + b.w > s.w + 2 then
 				complain(`{b.name} leaves the {s.name} screen {when}`)
 			end
-			table.insert(solid, b)
+			if not b.scrolled then
+				table.insert(solid, b)
+			end
 		end
 		widest = math.max(widest, #solid)
 		for n, a in solid do
@@ -98,6 +101,7 @@ settled("ready")
 if client.click("PLAY") then
 	assert(p:GetAttribute("RisebrickTitle") == false, "PLAY does not start the game")
 end
+client.settle()
 world.run(2)
 settled("play")
 measure(client, "while playing")

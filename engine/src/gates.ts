@@ -228,6 +228,16 @@ export function clientGate(result: BuildResult): GateResult {
   );
 }
 
+/** Tries every reward, purchase, code, event and trade of a complete game. */
+export function extrasGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "extras",
+    "scripts/check-extras.luau",
+    result.placeFile,
+    "RISEBRICK_EXTRAS ",
+  );
+}
+
 /** Lets a newcomer follow only what the game shows and times the first reward. */
 export function startGate(result: BuildResult): GateResult {
   return runEvidenceGate(
@@ -331,6 +341,13 @@ export function runGates(result: BuildResult): GateResult[] {
   if (results.every((g) => g.ok)) results.push(clientGate(result));
   if (results.every((g) => g.ok)) results.push(startGate(result));
   if (results.every((g) => g.ok) && result.site) results.push(siteGate(result));
+  if (
+    results.every((g) => g.ok) &&
+    ["economy/rewards", "player/perks", "core/events", "economy/trade"].some(
+      (id) => result.order.includes(id),
+    )
+  )
+    results.push(extrasGate(result));
   if (results.every((g) => g.ok) && result.order.includes("core/rules"))
     results.push(mechanicsGate(result));
   if (results.every((g) => g.ok) && result.scenarios)

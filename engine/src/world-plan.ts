@@ -28,6 +28,7 @@ import {
 } from "./site.ts";
 import { blend } from "./models.ts";
 import { centrepiece, goodsFor, goodsModel, readGoods } from "./decor.ts";
+import { complete } from "./complete.ts";
 import { feeling, isFear, readTone } from "./style.ts";
 import { World } from "./world.ts";
 
@@ -1241,7 +1242,7 @@ export function compileWorld(prompt: string, base?: number) {
     place: brief.look.name,
     accents: brief.look.accents,
   });
-  return {
+  const spec = {
     version: 3,
     world,
     assets: [],
@@ -1449,6 +1450,8 @@ export function compileWorld(prompt: string, base?: number) {
     ],
     custom: [],
   };
+  // The mechanic is there. Everything around it makes it a whole game.
+  return complete(spec, prompt, mood);
 }
 const tools = (b: ReturnType<typeof readBrief>) =>
   Math.max(1, Math.min(8, b.plots));

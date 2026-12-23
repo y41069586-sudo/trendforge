@@ -21,6 +21,7 @@ world.run(1)
 world.enter({ p })
 world.run(1)
 client.click("PLAY")
+client.settle()
 local root = world.game:GetService("ReplicatedStorage").Trendforge
 local feel = client.system("fx/feel")
 if not feel then

@@ -74,6 +74,7 @@ world.run(1)
 world.enter({ p })
 client.click("PLAY")
 world.run(1)
+client.settle()
 assert(client.click("Prüfung starten"), "No start button " .. tostring(world.errors[1]))
 crate.Position = r.Vector3.new(0, -90, 0)
 world.warnings[#world.warnings + 1] = p.Name .. " hit a wall"

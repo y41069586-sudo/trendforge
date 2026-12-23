@@ -18,6 +18,14 @@ end
 local function hasUnlocked(d: any, id: string): boolean
 	return d.unlocked ~= nil and d.unlocked[id] == true
 end
+local extra: { [Player]: number } = {}
+-- Units on top of the bag a player bought here, for passes.
+function S:Room(p: Player, units: number)
+	extra[p] = units
+end
+local function capacity(p: Player, d: any): number
+	return S.rules.capacity(bagLevel(d), S.cfg) + (extra[p] or 0)
+end
 function S:Open(p: Player, id: string): boolean
 	local d = profile(p)
 	return d ~= nil and hasUnlocked(d, id)
@@ -69,7 +77,7 @@ local function refresh(p: Player)
 		unlockPrice = lock and lock.price or 0,
 		resource = S.cfg.resource,
 		load = load[p] or 0,
-		capacity = S.rules.capacity(bagLevel(d), S.cfg),
+		capacity = capacity(p, d),
 		coins = S.money:Balance(p, "Coins") or 0,
 		bagPrice = S.rules.bagPrice(bagLevel(d), S.cfg),
 	})
@@ -99,7 +107,7 @@ local function node(part: BasePart, amount: number, area: string?)
 		if not d or (area and not hasUnlocked(d, area)) then
 			return
 		end
-		local total, taken = S.rules.take(load[p] or 0, amount, S.rules.capacity(bagLevel(d), S.cfg))
+		local total, taken = S.rules.take(load[p] or 0, amount, capacity(p, d))
 		if taken == 0 then
 			S.Full:Fire(p)
 			return
@@ -317,6 +325,7 @@ function S:Init(cfg: any, ctx: any)
 	S.save.Ready:Connect(refresh)
 	Players.PlayerRemoving:Connect(function(p)
 		load[p] = nil
+		extra[p] = nil
 	end)
 end
 
