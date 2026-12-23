@@ -236,6 +236,13 @@ function M.attach(world: any, player: any): any
 			from = { frame.LightDirection.X, frame.LightDirection.Y, frame.LightDirection.Z },
 		}
 	end
+	local function veils(shade: any): { any }
+		local out = {}
+		for _, k in shade.Transparency.Keypoints do
+			table.insert(out, { k.Time, k.Value })
+		end
+		return out
+	end
 	-- Rectangles. Lists and grids are laid out in order, other layouts are not.
 	local function rects(width: number, height: number, pictures: boolean?): { any }
 		local out = {}
@@ -259,7 +266,10 @@ function M.attach(world: any, player: any): any
 		local function visit(node: any, x: number, y: number, w: number, h: number, layer: number, scroll: any)
 			-- Only a part of a list is on the screen, the rest is reached by scrolling.
 			if i.data[node].class == "ScrollingFrame" then
-				scroll = { y, y + h }
+				scroll = { y, y + h, x, x + w }
+			elseif pictures and node:IsA("GuiObject") and node.ClipsDescendants then
+				local o = scroll or { y, y + h, x, x + w }
+				scroll = { math.max(y, o[1]), math.min(y + h, o[2]), math.max(x, o[3]), math.min(x + w, o[4]) }
 			end
 			local list = node:FindFirstChildOfClass("UIListLayout")
 			local items = {}
@@ -358,7 +368,7 @@ function M.attach(world: any, player: any): any
 				table.insert(out, {
 					name = c:GetFullName():gsub("^.-PlayerGui%.", ""),
 					class = c.ClassName,
-					scrolled = scroll ~= nil and (cy < scroll[1] - 2 or cy + ch > scroll[2] + 2),
+					scrolled = scroll ~= nil and (cy < scroll[1] - 2 or cy + ch > scroll[2] + 2 or cx < scroll[3] - 2 or cx + cw > scroll[4] + 2),
 					x = cx,
 					y = cy,
 					w = cw,
@@ -380,7 +390,9 @@ function M.attach(world: any, player: any): any
 					tones = if tones and pictures then { tones[1].Value:ToHex(), tones[#tones].Value:ToHex() } else nil,
 					turn = c.Rotation,
 					picture = if pictures and i.data[c].class == "ViewportFrame" and c.CurrentCamera then pieces(c) else nil,
-					clip = if scroll then { scroll[1], scroll[2] } else nil,
+					clip = scroll,
+					veil = if pictures and shade and #shade.Transparency.Keypoints > 2 then { shade.Rotation, table.unpack(veils(shade)) } else nil,
+					slope = if shade then shade.Rotation else 90,
 					clear = c.BackgroundTransparency,
 					round = if corner then corner.CornerRadius.Offset + corner.CornerRadius.Scale * math.min(cw, ch) else 0,
 					letters = if c:FindFirstChild("Letters") then c.Letters.Thickness else 0,

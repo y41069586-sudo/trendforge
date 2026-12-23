@@ -30,4 +30,17 @@ return function(t: any)
 		t.expect(M.press(5)).toBe(4)
 		t.expect(M.press(0)).toBe(0)
 	end)
+	t.test("every pattern stays on its surface", function()
+		for _, kind in { "studs", "dots", "stripes", "grid", "planks" } do
+			local bumps = M.relief(kind, 400, 200, 40)
+			t.expect(#bumps > 2 and #bumps < 200).toBe(true)
+			for _, b in bumps do
+				t.expect(b[3] > 0 and b[4] > 0).toBe(true)
+				-- Stripes start and end outside, the frame cuts them.
+				local over = if kind == "stripes" then b[4] else 0
+				t.expect(b[1] > -over and b[1] < 400 + over and b[2] > 0 and b[2] < 200).toBe(true)
+			end
+		end
+		t.expect(#M.relief("none", 400, 200, 40)).toBe(0)
+	end)
 end

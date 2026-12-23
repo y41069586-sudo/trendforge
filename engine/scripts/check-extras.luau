@@ -87,13 +87,33 @@ if perks and shop then
 	money.Paid:Connect(function(_, _, price)
 		paid = price
 	end)
+	local stall = world.workspace:FindFirstChild("Stall_P0", true)
+	stall = stall and stall.Parent
 	for i, offer in shop.offers do
 		if offer.kind ~= "upgrade" then
 			continue
 		end
 		local effect = assert(effects[offer.key], "Nothing happens after buying " .. offer.label)
-		rich(p, offer.price)
-		assert(ask(p, "buy", { index = i }), "Cannot be bought: " .. offer.label)
+		if stall then
+			-- With a counter on the map everything is taken from there.
+			local spot = assert(stall:FindFirstChild("Stall_P" .. i + 1), "No place on the counter for " .. offer.label)
+			assert(stall:FindFirstChild("Ware" .. i), "Nothing to see on the counter: " .. offer.label)
+			-- In front of the counter, where a customer stands.
+			local look = (stall:FindFirstChild("Stall_P0") :: any).CFrame.LookVector
+			world.move(p, r.CFrame.new(spot.Position + r.Vector3.new(look.X * 4, -0.6, look.Z * 4)))
+			money:Buy(p, "Coins", coins(p), function()
+				return true
+			end)
+			paid = 0
+			assert(world.use(p, spot), "The counter is out of reach: " .. offer.label)
+			assert(paid == 0 and coins(p) == 0, "The counter gives goods away: " .. offer.label)
+			rich(p, offer.price)
+			world.use(p, spot)
+			evidence.takenFromCounter = (evidence.takenFromCounter or 0) + 1
+		else
+			rich(p, offer.price)
+			assert(ask(p, "buy", { index = i }), "Cannot be bought: " .. offer.label)
+		end
 		assert(paid == offer.price, "Costs nothing: " .. offer.label)
 		assert(not ask(p, "buy", { index = i }), "Can be bought twice: " .. offer.label)
 		if effect.effect == "trail" then

@@ -114,6 +114,90 @@ function S:Raise(frame: any, color: Color3, amount: number?)
 		frame.BackgroundColor3 = color
 	end
 end
+-- Toy bricks, stripes, boards or a screen: the relief of all larger surfaces.
+function S:Skin(node: any, size: Vector2, gap: number?, strength: number?)
+	local kind: string = S.cfg.surface
+	if kind == "none" then
+		return
+	end
+	local skin = Instance.new("Frame")
+	skin.Name = "Skin"
+	skin.Size = UDim2.fromScale(1, 1)
+	skin.BackgroundTransparency = 1
+	skin.ClipsDescendants = true
+	skin.Active = false
+	local amount = strength or 1
+	local bright = S.rules.light(S.colors.panel.R, S.colors.panel.G, S.colors.panel.B)
+	for _, spot in S.rules.relief(kind, size.X, size.Y, gap or 40) do
+		local bump = Instance.new("Frame")
+		bump.Name = "Bump"
+		bump.AnchorPoint = Vector2.new(0.5, 0.5)
+		bump.Position = UDim2.fromOffset(spot[1], spot[2])
+		bump.Size = UDim2.fromOffset(spot[3], spot[4])
+		bump.Rotation = spot[5]
+		bump.BorderSizePixel = 0
+		bump.Active = false
+		if kind == "studs" then
+			-- Lit on the upper left, in shadow on the lower right.
+			bump.BackgroundColor3 = white
+			bump.BackgroundTransparency = 1 - 0.2 * amount
+			local shade = Instance.new("UIGradient")
+			shade.Rotation = 45
+			shade.Color = ColorSequence.new(white, black)
+			shade.Parent = bump
+		elseif kind == "grid" then
+			bump.BackgroundColor3 = S.colors.accent
+			bump.BackgroundTransparency = 1 - 0.09 * amount
+		elseif kind == "planks" then
+			bump.BackgroundColor3 = black
+			bump.BackgroundTransparency = 1 - 0.3 * amount
+		else
+			bump.BackgroundColor3 = if bright then white else S.colors.edge
+			bump.BackgroundTransparency = 1 - 0.07 * amount
+		end
+		if kind == "studs" or kind == "dots" then
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = if kind == "dots" then UDim.new(0.5, 0) else UDim.new(0, math.max(2, spot[3] * 0.22))
+			corner.Parent = bump
+		end
+		bump.Parent = skin
+	end
+	skin.Parent = node
+end
+-- A burst of light behind something worth looking at. Stays inside its size.
+function S:Rays(node: any, at: UDim2, size: number, color: Color3?)
+	if S.cfg.gloss < 0.3 then
+		return
+	end
+	local burst = Instance.new("Frame")
+	burst.Name = "Skin"
+	burst.AnchorPoint = Vector2.new(0.5, 0.5)
+	burst.Position = at
+	burst.Size = UDim2.fromOffset(size, size)
+	burst.BackgroundTransparency = 1
+	burst.Active = false
+	for i = 0, 5 do
+		local ray = Instance.new("Frame")
+		ray.Name = "Ray"
+		ray.AnchorPoint = Vector2.new(0.5, 0.5)
+		ray.Position = UDim2.fromScale(0.5, 0.5)
+		ray.Size = UDim2.new(1, 0, 0, size * (if i % 2 == 0 then 0.13 else 0.07))
+		ray.Rotation = i * 30 + 12
+		ray.BorderSizePixel = 0
+		ray.Active = false
+		ray.BackgroundColor3 = color or white
+		local fade = Instance.new("UIGradient")
+		fade.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.3, 1 - 0.45 * S.cfg.gloss),
+			NumberSequenceKeypoint.new(0.7, 1 - 0.45 * S.cfg.gloss),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		fade.Parent = ray
+		ray.Parent = burst
+	end
+	burst.Parent = node
+end
 function S:Round(node: Instance, less: number?)
 	child(node, "UICorner").CornerRadius = UDim.new(0, math.max(0, S.cfg.corner - (less or 0)))
 end
@@ -190,9 +274,9 @@ function S:Button(button: any, main: boolean?, tone: Color3?)
 	local function say()
 		label.Text = button.Text
 		inset = tonumber(button:GetAttribute("Inset")) or 0
-		label.Size = UDim2.new(1, -8 - inset, 1, -cfg.depth - 2)
+		label.Size = UDim2.new(1, -8 - inset * 1.4, 1, -cfg.depth - 2)
 		label.Position = UDim2.fromOffset(4 + inset, 1)
-		label.TextXAlignment = if inset > 0 then Enum.TextXAlignment.Left else button.TextXAlignment
+		label.TextXAlignment = button.TextXAlignment
 		local cap = button:FindFirstChildOfClass("UITextSizeConstraint")
 		local own = child(label, "UITextSizeConstraint")
 		own.MinTextSize = math.min(12, if cap then cap.MinTextSize else button.TextSize)

@@ -1,7 +1,7 @@
 {
   "id": "economy/shop",
   "title": "Catalog",
-  "summary": "Set offers with key,label,price,kind item or upgrade. Server deducts Coins and grants using inventory rules or sets upgrades[key]. Server Purchased(player,key) for effects. Client :Open() shows one window with coins, passes and products, as cards, a book or a quiet board depending on ui/style catalog. player/perks gives upgrades and passes their effect. Attribute Owned lists bought upgrades.",
+  "summary": "Set offers with key,label,price,kind item or upgrade. Server deducts Coins and grants using inventory rules or sets upgrades[key]. Server Purchased(player,key) for effects. Client :Open() shows one window with coins, passes and products, as a shelf of tall cards, a calm list, a book or a quiet board depending on ui/style catalog. If the map has a model Stall (added to open worlds, src/stall.ts) the goods also lie on its counter and are bought there with world/triggers and world/models. player/perks gives upgrades and passes their effect. Attribute Owned lists bought upgrades.",
   "genres": [
     "any"
   ],

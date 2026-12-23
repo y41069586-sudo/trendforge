@@ -13,6 +13,13 @@ end
 function S:Lines(name: string): { string }
 	return S.own[name] or S.rules.book[name] or S.rules.book[S.rules.guess(name)]
 end
+local function eye(view: ViewportFrame)
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = 30
+	camera.CFrame = CFrame.lookAt(Vector3.new(3.2, 4.4, -9.6), Vector3.new(0, 1.95, 0))
+	camera.Parent = view
+	view.CurrentCamera = camera
+end
 function S:Make(parent: Instance, name: string, options: any?): ViewportFrame
 	local o = options or {}
 	local main: Color3 = o.color or S.style.colors.accent
@@ -25,11 +32,7 @@ function S:Make(parent: Instance, name: string, options: any?): ViewportFrame
 	view.Ambient = if dim then Color3.fromRGB(74, 74, 80) else Color3.fromRGB(176, 178, 188)
 	view.LightColor = if dim then Color3.fromRGB(150, 142, 126) else Color3.fromRGB(255, 252, 244)
 	view.LightDirection = Vector3.new(0.6, -1, 0.9)
-	local camera = Instance.new("Camera")
-	camera.FieldOfView = 30
-	camera.CFrame = CFrame.lookAt(Vector3.new(3.2, 4.4, -9.6), Vector3.new(0, 1.95, 0))
-	camera.Parent = view
-	view.CurrentCamera = camera
+	eye(view)
 	local dark: Color3 = o.second or main:Lerp(Color3.new(0, 0, 0), 0.3)
 	local model = S.models.build(S.rules.paint(S:Lines(name), main:ToHex(), dark:ToHex()))
 	if dim then
@@ -41,6 +44,33 @@ function S:Make(parent: Instance, name: string, options: any?): ViewportFrame
 				part.Color = c:Lerp(Color3.new(grey, grey * 0.96, grey * 0.9), 0.6)
 			end
 		end
+	end
+	local rim: number = if o.rim ~= nil then o.rim elseif S.style.cfg.outline >= 3 then 0.12 else 0
+	if rim > 0 then
+		-- The same picture in black and a little thicker lies behind: a drawn
+		-- line around it, as on a sticker. The caller moves both as one.
+		local back = Instance.new("ViewportFrame")
+		back.Name = "Icon"
+		back.BackgroundTransparency = 1
+		back.Active = false
+		back.Ambient = Color3.new()
+		back.LightColor = Color3.new()
+		eye(back)
+		local shadow = model:Clone()
+		for _, part in shadow:GetChildren() do
+			if part:IsA("BasePart") then
+				part.Size += Vector3.one * rim * 2
+				part.Material = Enum.Material.SmoothPlastic
+				part.Color = Color3.new()
+			end
+		end
+		shadow.Parent = back
+		view.Name = "Front"
+		view.Size = UDim2.fromScale(1, 1)
+		model.Parent = view
+		view.Parent = back
+		back.Parent = parent
+		return back
 	end
 	model.Parent = view
 	view.Parent = parent

@@ -1,6 +1,7 @@
 import { readRules } from "./rules.ts";
 import { openingConfig, planOpening } from "./opening.ts";
 import { feeling, isFear, type Feeling } from "./style.ts";
+import { placeStall, stallKind } from "./stall.ts";
 import { slotPrice } from "./launch.ts";
 import { World } from "./world.ts";
 
@@ -146,6 +147,103 @@ const names: Record<Voice, string[]> = {
     "Payday",
     "Lucky hour",
     "Power hour",
+  ],
+};
+
+/**
+ * What a place sells instead: speed 1 and 2, coins 1 to 3, trail 1 and 2. A
+ * beach has other shoes than a volcano. Fear keeps its own quiet goods.
+ */
+const local: Record<string, string[]> = {
+  Space: [
+    "Moon boots",
+    "Rocket shoes",
+    "Star coin",
+    "Alien wallet",
+    "Asteroid gem",
+    "Comet trail",
+    "Nebula trail",
+  ],
+  Candy: [
+    "Jelly sneakers",
+    "Sugar rush soda",
+    "Chocolate coin",
+    "Gummy piggy bank",
+    "Rock candy gem",
+    "Sprinkle trail",
+    "Syrup trail",
+  ],
+  Lava: [
+    "Fireproof boots",
+    "Magma rocket",
+    "Hot coin",
+    "Obsidian gem",
+    "Volcano core",
+    "Smoke trail",
+    "Lava trail",
+  ],
+  Magic: [
+    "Pixie shoes",
+    "Haste potion",
+    "Fairy ring coin",
+    "Lucky clover",
+    "Wizard's spell book",
+    "Pixie dust trail",
+    "Moonlight trail",
+  ],
+  Snow: [
+    "Warm boots",
+    "Ice skate shoes",
+    "Frozen coin",
+    "Snow globe gem",
+    "Winter treasure chest",
+    "Snowflake trail",
+    "Aurora trail",
+  ],
+  Desert: [
+    "Sand sandals",
+    "Cactus energy drink",
+    "Buried coin",
+    "Pharaoh's seal",
+    "Tomb treasure chest",
+    "Dust trail",
+    "Sunset trail",
+  ],
+  Island: [
+    "Beach sandals",
+    "Coconut energy drink",
+    "Lucky seashell",
+    "Pearl locket",
+    "Pirate treasure chest",
+    "Sea foam trail",
+    "Coral trail",
+  ],
+  Jungle: [
+    "Vine sandals",
+    "Jaguar paw",
+    "Lost coin",
+    "Temple seal",
+    "Emerald gem",
+    "Leaf trail",
+    "Firefly trail",
+  ],
+  City: [
+    "Street sneakers",
+    "Turbo energy drink",
+    "Metro ticket",
+    "Fat wallet",
+    "Bank vault",
+    "Neon trail",
+    "Skyline trail",
+  ],
+  Farm: [
+    "Mud boots",
+    "Fresh milk bottle",
+    "Lucky clover",
+    "Golden egg",
+    "Harvest basket",
+    "Flower trail",
+    "Honey trail",
   ],
 };
 
@@ -350,25 +448,28 @@ export function complete<
     return !there;
   };
   const color = (value: string) => value.replace("#", "");
-  if (extras.opening && spec.world) {
-    const scenes = spec.systems.find((s) => s.id === "camera/sequence");
-    const known = (scenes?.config?.cutscenes ?? []) as { name: string }[];
-    // A flight made here is planned again, the world may have changed since.
-    if (known.every((c) => c.name === "Opening")) {
-      const shots = planOpening(
-        // Drafts leave defaults out.
-        { ...spec, world: World.parse(spec.world) },
-        mood.opening,
-      );
-      if (shots.length) {
-        const line = isFear(mood.tone) ? undefined : tagline(spec);
-        const config = openingConfig(shots, line);
-        if (scenes) scenes.config = { ...scenes.config, ...config };
-        else add("camera/sequence", config);
-        add("ui/menu");
+  // Planned last, when everything stands.
+  const open = () => {
+    if (extras.opening && spec.world) {
+      const scenes = spec.systems.find((s) => s.id === "camera/sequence");
+      const known = (scenes?.config?.cutscenes ?? []) as { name: string }[];
+      // A flight made here is planned again, the world may have changed since.
+      if (known.every((c) => c.name === "Opening")) {
+        const shots = planOpening(
+          // Drafts leave defaults out.
+          { ...spec, world: World.parse(spec.world) },
+          mood.opening,
+        );
+        if (shots.length) {
+          const line = isFear(mood.tone) ? undefined : tagline(spec);
+          const config = openingConfig(shots, line);
+          if (scenes) scenes.config = { ...scenes.config, ...config };
+          else add("camera/sequence", config);
+          add("ui/menu");
+        }
       }
     }
-  }
+  };
   const money =
     extras.shop ||
     extras.goals ||
@@ -379,8 +480,10 @@ export function complete<
   if (
     !money ||
     (!extras.shop && !earns && !(wish.goals || wish.codes || wish.daily))
-  )
+  ) {
+    open();
     return input;
+  }
   add("ui/menu");
   add("ui/hud");
   add("economy/currency");
@@ -395,6 +498,7 @@ export function complete<
     stats.some((s) => !["Flights", "Gates", "Runs"].includes(s.stat));
   const climbs = spec.world?.site?.routes.some((r) => r.kind === "course");
   const jump = has("player/launch") ? 5 : 1.6;
+  const named = (!isFear(mood.tone) && local[mood.place ?? ""]) || voice;
   type Offer = [
     string,
     string,
@@ -404,13 +508,13 @@ export function complete<
     string,
   ];
   const offers: Offer[] = [
-    ["SpeedOne", voice[0], "speed", 1.15, 4, ""],
-    ["TrailOne", voice[5], "trail", 1, 7, color(mood.style.accent)],
-    ["CoinsOne", voice[2], "coins", 1.25, 10, ""],
-    ["SpeedTwo", voice[1], "speed", climbs ? 1.25 : 1.4, 22, ""],
-    ["CoinsTwo", voice[3], "coins", 1.6, 45, ""],
-    ["TrailTwo", voice[6], "trail", 1, 70, color(mood.style.second)],
-    ["CoinsThree", voice[4], "coins", 2.2, 220, ""],
+    ["SpeedOne", named[0], "speed", 1.15, 4, ""],
+    ["TrailOne", named[5], "trail", 1, 7, color(mood.style.accent)],
+    ["CoinsOne", named[2], "coins", 1.25, 10, ""],
+    ["SpeedTwo", named[1], "speed", climbs ? 1.25 : 1.4, 22, ""],
+    ["CoinsTwo", named[3], "coins", 1.6, 45, ""],
+    ["TrailTwo", named[6], "trail", 1, 70, color(mood.style.second)],
+    ["CoinsThree", named[4], "coins", 2.2, 220, ""],
   ];
   const goods = offers.filter(
     ([, , effect]) =>
@@ -418,12 +522,26 @@ export function complete<
       (effect !== "trail" || !isFear(mood.tone)),
   );
   if (extras.shop && add("economy/shop")) {
+    // The shop is also a place: a counter with a keeper close to the start.
+    if (spec.world?.site && !spec.world.site.models?.Stall) {
+      const world = placeStall(
+        World.parse(spec.world),
+        stallKind(mood),
+        goods.length,
+        { main: color(mood.style.accent), second: color(mood.style.second) },
+      );
+      if (world) {
+        spec.world = world;
+        add("world/triggers");
+        add("world/models");
+      }
+    }
     const about = (effect: string, value: number) =>
       effect === "coins"
-        ? `${value}x coins, for good`
+        ? `${value}x coins`
         : effect === "speed"
-          ? `Walk ${Math.round((value - 1) * 100)}% faster`
-          : "Follows every step you take";
+          ? `+${Math.round((value - 1) * 100)}% speed`
+          : "Glows behind you";
     spec.systems.find((s) => s.id === "economy/shop")!.config = {
       offers: goods.map(([key, label, effect, value, price], i) => ({
         key,
@@ -545,5 +663,6 @@ export function complete<
     });
   }
   if (extras.trade) add("economy/trade");
+  open();
   return input;
 }

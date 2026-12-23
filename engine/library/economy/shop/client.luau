@@ -1,7 +1,7 @@
 --!strict
 -- One window for everything that can be bought, with coins or Robux. The style
--- of the game decides how: coloured cards with the next goal on top, a book with
--- slots and a page for the chosen thing, or a quiet board with one confirmation.
+-- of the game decides how: a shelf of tall cards, a calm list with the next goal on
+-- top, a book with slots and a page, or a quiet board with one confirmation.
 local player = game:GetService("Players").LocalPlayer
 local S = {} :: any
 type Ware = {
@@ -78,6 +78,8 @@ end
 local function tag(ware: Ware): string
 	return if ware.robux then ware.price .. " Robux" else S.short(ware.price)
 end
+-- Money that buys: gold for coins, the green everybody knows for Robux.
+local gold = Color3.fromRGB(255, 196, 40)
 local function buy(ware: Ware, button: TextButton, window: any)
 	local style = S.style
 	local before = if button.Name == "Take" then `Take for {tag(ware)}` else tag(ware)
@@ -126,13 +128,33 @@ local function tint(button: TextButton, ware: Ware)
 	local c = style.colors
 	local tone: Color3
 	if ware.robux then
-		tone = c.second
+		tone = if style.cfg.variety >= 0.3 then green() else c.second
 	elseif ware.price <= coins() then
-		tone = if style.cfg.variety >= 0.3 then green() else c.accent
+		tone = if style.cfg.catalog == "shelf" then gold elseif style.cfg.variety >= 0.3 then green() else c.accent
 	else
 		tone = c.panel:Lerp(c.ink, 0.24)
 	end
 	button:SetAttribute("Tone", tone)
+	-- What is still missing fills up inside the button.
+	local face = button:FindFirstChild("Face")
+	if style.cfg.catalog == "shelf" and face and not ware.robux then
+		local part = math.clamp(coins() / ware.price, 0, 1)
+		local fill = face:FindFirstChild("Saved") :: Frame?
+		if not fill then
+			local new = Instance.new("Frame")
+			new.Name = "Saved"
+			new.BorderSizePixel = 0
+			new.BackgroundColor3 = gold
+			new.BackgroundTransparency = 0.45
+			style:Round(new)
+			new.Parent = face
+			fill = new
+		end
+		if fill then
+			fill.Visible = part < 1 and part > 0.08
+			fill.Size = UDim2.fromScale(part, 1)
+		end
+	end
 end
 local function price(parent: Instance, ware: Ware, window: any): TextButton
 	local button: TextButton
@@ -239,6 +261,117 @@ local function cards(body: ScrollingFrame, window: any, list: { Ware })
 	end
 end
 
+-- Tall cards side by side, each a small poster: how rare, what, how it looks,
+-- what it does and the price. Tabs above when there is more than one kind.
+local chosen: string? = nil
+local function shelf(body: Frame, window: any, list: { Ware })
+	local dock, style, icons = S.dock, S.style, S.icons
+	local c = style.colors
+	local kinds: { string } = {}
+	for _, ware in list do
+		if not table.find(kinds, ware.section) then
+			table.insert(kinds, ware.section)
+		end
+	end
+	if not chosen or not table.find(kinds, chosen) then
+		chosen = kinds[1]
+	end
+	local top = 0
+	if #kinds > 1 then
+		top = 46
+		for i, kind in kinds do
+			local on = kind == chosen
+			local tab = dock:Action(body, kind, on, function()
+				chosen = kind
+				window:Refresh()
+			end, if on then c.accent else c.panel:Lerp(c.ink, 0.16))
+			tab.Name = "Tab" .. i
+			tab.Size = UDim2.fromOffset(136, 38)
+			tab.Position = UDim2.fromOffset(2 + (i - 1) * 144, 3)
+		end
+	end
+	local row = Instance.new("ScrollingFrame")
+	row.Name = "Shelf"
+	row.Position = UDim2.fromOffset(0, top)
+	row.Size = UDim2.new(1, 0, 1, -top)
+	row.BackgroundTransparency = 1
+	row.BorderSizePixel = 0
+	row.ScrollingDirection = Enum.ScrollingDirection.X
+	row.ScrollBarThickness = 6
+	row.ScrollBarImageColor3 = c.accent
+	row.AutomaticCanvasSize = Enum.AutomaticSize.X
+	row.CanvasSize = UDim2.new()
+	row.Parent = body
+	local line = Instance.new("UIListLayout")
+	line.FillDirection = Enum.FillDirection.Horizontal
+	line.Padding = UDim.new(0, 10)
+	line.SortOrder = Enum.SortOrder.LayoutOrder
+	line.Parent = row
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 4)
+	pad.PaddingRight = UDim.new(0, 6)
+	pad.PaddingTop = UDim.new(0, 4)
+	pad.PaddingBottom = UDim.new(0, 12)
+	pad.Parent = row
+	local shown: { Ware } = {}
+	local goal: Ware? = nil
+	for _, ware in list do
+		if ware.section == chosen then
+			table.insert(shown, ware)
+			if not ware.robux and not ware.mine and ware.section == "Upgrades" and (not goal or ware.price < goal.price) then
+				goal = ware
+			end
+		end
+	end
+	local rate = style.cfg.variety
+	for i, ware in shown do
+		local rank = S.ctx.shared["economy/shop"].rank(i, #shown)
+		local own = Color3.fromHex(rank.color)
+		-- Restrained games only borrow a little of the colour.
+		local tone = c.panel:Lerp(own, math.clamp(0.3 + rate * 0.8, 0.3, 1))
+		if ware.mine then
+			tone = tone:Lerp(c.panel, 0.55)
+		end
+		local card, color = dock:Slab(row, UDim2.new(0, 180, 1, 0), i, tone)
+		card.Name = "Card" .. i
+		-- What is yours moves to the end, what comes next stands in front.
+		card.LayoutOrder = i + (if ware.mine then 100 else 0) - (if ware == goal then 50 else 0)
+		style:Rays(card, UDim2.fromScale(0.5, 0.46), 176, own:Lerp(Color3.new(1, 1, 1), 0.55))
+		-- The picture never has the colour of its card.
+		local h, sat = own:ToHSV()
+		local apart = if sat < 0.25 then c.accent else Color3.fromHSV((h + 0.42 + (i % 2) * 0.16) % 1, 0.72, 1)
+		local view = icons:Make(card, ware.icon, { color = apart })
+		view.AnchorPoint = Vector2.new(0.5, 0.5)
+		view.Position = UDim2.new(0.5, 0, 0.5, -10)
+		view.Size = UDim2.new(1, 10, 1, -124)
+		local strip = dock:Card(card, UDim2.new(1, -16, 0, 24), color:Lerp(Color3.new(), 0.38))
+		strip.Name = "Rank"
+		strip.Position = UDim2.fromOffset(8, 7)
+		strip.BackgroundTransparency = 0.25
+		local bright = if rank.name == "Secret" then Color3.fromRGB(255, 226, 120) else own:Lerp(Color3.new(1, 1, 1), 0.55)
+		local rare = dock:Label(strip, "title", if ware == goal then "Next for you" else rank.name, UDim2.new(1, -8, 1, -2), UDim2.fromOffset(4, 1), 17)
+		rare.TextColor3 = bright
+		local name = dock:Print(card, color, "title", ware.name, UDim2.new(1, -8, 0, 27), UDim2.fromOffset(4, 33), 22)
+		name.TextXAlignment = Enum.TextXAlignment.Center
+		local about = dock:Print(card, color, "title", ware.about, UDim2.new(1, -12, 0, 24), UDim2.new(0, 6, 1, -77), 21)
+		about.TextXAlignment = Enum.TextXAlignment.Center
+		if style.cfg.lettering > 0 then
+			about.TextColor3 = bright
+		end
+		if ware.mine then
+			local plate = dock:Card(card, UDim2.new(1, -20, 0, 38), color:Lerp(Color3.new(), 0.4))
+			plate.Position = UDim2.new(0, 10, 1, -48)
+			local mine = dock:Label(plate, "title", "Yours", UDim2.new(1, -8, 1, -8), UDim2.fromOffset(4, 4), 19)
+			mine.Name = "Mine"
+			mine.TextColor3 = Color3.fromRGB(150, 240, 130)
+		else
+			local button = price(card, ware, window)
+			button.Position = UDim2.new(0, 10, 1, -50)
+			button.Size = UDim2.new(1, -20, 0, 42)
+		end
+	end
+end
+
 -- Slots on the left page, the chosen thing on the right one.
 local function book(body: Frame, window: any, list: { Ware })
 	local dock, style, icons = S.dock, S.style, S.icons
@@ -306,14 +439,15 @@ local function book(body: Frame, window: any, list: { Ware })
 	icons:Wiggle(view)
 end
 
--- Lines without colour. Choosing and taking are two steps.
+-- Fear sells quietly: things on dark ground inside thin worn lines, two beside
+-- each other. Choosing and taking are two steps.
 local function board(body: Frame, window: any, list: { Ware })
 	local dock, style, icons = S.dock, S.style, S.icons
 	local c = style.colors
 	picked = math.clamp(picked, 1, #list)
 	local rows = Instance.new("ScrollingFrame")
 	rows.Name = "Lines"
-	rows.Size = UDim2.new(1, 0, 1, -56)
+	rows.Size = UDim2.new(1, 0, 1, -64)
 	rows.BackgroundTransparency = 1
 	rows.BorderSizePixel = 0
 	rows.ScrollBarThickness = 3
@@ -321,29 +455,35 @@ local function board(body: Frame, window: any, list: { Ware })
 	rows.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	rows.CanvasSize = UDim2.new()
 	rows.Parent = body
-	dock:List(rows, 6)
 	for i, ware in list do
+		local on = i == picked
+		local column, at = (i - 1) % 2, (i - 1) // 2
 		local line = Instance.new("TextButton")
 		line.Name = "Line" .. i
 		line.Text = ""
-		line.LayoutOrder = i
-		line.Size = UDim2.new(1, -14, 0, 56)
-		style:Button(line, false, if i == picked then c.panel:Lerp(c.ink, 0.2) else c.panel:Lerp(c.ink, 0.04))
-		line.BackgroundTransparency = if i == picked then 0.25 else 0.6
+		line.Position = UDim2.new(0.5 * column, 3 + 2 * column, 0, 3 + at * 78)
+		line.Size = UDim2.new(0.5, -10, 0, 70)
+		style:Button(line, false, c.panel:Lerp(c.ink, if on then 0.16 else 0.03))
+		line.BackgroundTransparency = if on then 0.1 else 0.45
+		local round = line:FindFirstChildOfClass("UICorner")
+		if round then
+			round.CornerRadius = UDim.new(0, 5)
+		end
 		local edge = Instance.new("UIStroke")
 		edge.Name = "Line"
 		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		edge.Color = c.ink
-		edge.Transparency = if i == picked then 0.25 else 0.78
+		edge.Thickness = if on then 2 else 1.5
+		edge.Transparency = if ware.mine then 0.8 elseif on then 0.05 else 0.5
 		edge.Parent = line
-		local view = icons:Make(line, ware.icon, { color = c.accent })
-		view.Position = UDim2.fromOffset(6, 2)
-		view.Size = UDim2.fromOffset(52, 52)
-		local name = dock:Label(line, "title", ware.name, UDim2.new(1, -200, 0, 26), UDim2.fromOffset(68, 5), 20)
+		local view = icons:Make(line, ware.icon, { color = c.accent:Lerp(c.ink, 0.35) })
+		view.Position = UDim2.fromOffset(4, 5)
+		view.Size = UDim2.fromOffset(60, 60)
+		local name = dock:Label(line, "title", ware.name, UDim2.new(1, -138, 0, 26), UDim2.fromOffset(70, 6), 21)
 		name.TextXAlignment = Enum.TextXAlignment.Left
-		local about = dock:Label(line, "soft", ware.about, UDim2.new(1, -200, 0, 20), UDim2.fromOffset(68, 30), 15)
+		local about = dock:Label(line, "soft", ware.about, UDim2.new(1, -138, 0, 32), UDim2.fromOffset(70, 33), 14)
 		about.TextXAlignment = Enum.TextXAlignment.Left
-		local cost = dock:Label(line, "title", if ware.mine then "taken" else tag(ware), UDim2.fromOffset(110, 30), UDim2.new(1, -122, 0.5, -15), 21)
+		local cost = dock:Label(line, "title", if ware.mine then "taken" else tag(ware), UDim2.fromOffset(58, 40), UDim2.new(1, -67, 0.5, -20), if ware.mine then 17 else 27)
 		cost.TextXAlignment = Enum.TextXAlignment.Right
 		if ware.mine or (not ware.robux and ware.price > coins()) then
 			cost.TextColor3 = c.soft
@@ -355,19 +495,28 @@ local function board(body: Frame, window: any, list: { Ware })
 		line.Parent = rows
 	end
 	local ware = list[picked]
+	local able = not ware.mine and (ware.robux or ware.price <= coins())
 	local take: TextButton
+	-- A muted green when it can be had. The rest of the window has no colour.
 	take = dock:Action(body, if ware.mine then "Already yours" else `Take for {tag(ware)}`, true, function()
 		if not ware.mine then
 			buy(ware, take, window)
 		end
-	end)
+	end, if able then c.panel:Lerp(Color3.fromRGB(104, 140, 92), 0.62) else nil)
 	take.Name = "Take"
 	take:SetAttribute("Act", if ware.mine then "press" else "none")
-	take.Position = UDim2.new(0, 4, 1, -46)
-	take.Size = UDim2.new(1, -18, 0, 42)
+	take.Position = UDim2.new(0, 3, 1, -54)
+	take.Size = UDim2.new(1, -11, 0, 50)
+	local rim = Instance.new("UIStroke")
+	rim.Name = "Line"
+	rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	rim.Color = if able then Color3.fromRGB(196, 214, 170) else c.soft
+	rim.Thickness = 1.5
+	rim.Transparency = if able then 0.2 else 0.6
+	rim.Parent = take
 end
 
-local layouts: { [string]: any } = { cards = cards, book = book, board = board }
+local layouts: { [string]: any } = { shelf = shelf, cards = cards, book = book, board = board }
 local function fill(body: any, window: any)
 	table.clear(prices)
 	local list = wares()
@@ -390,9 +539,11 @@ function S:Start()
 		order = 1,
 		fill = fill,
 		wallet = true,
+		wide = true,
+		awning = true,
 		still = S.style.cfg.catalog ~= "cards",
 		-- A short list gets a small board instead of an empty one.
-		high = if S.style.cfg.catalog == "board" then 150 + math.max(2, count) * 62 else nil,
+		high = if S.style.cfg.catalog == "board" then 150 + math.max(2, math.ceil(count / 2)) * 78 else nil,
 	})
 	player:GetAttributeChangedSignal("Coins"):Connect(function()
 		for _, p in prices do

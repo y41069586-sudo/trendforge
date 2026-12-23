@@ -327,15 +327,54 @@ local function purse(frame: Frame): RBXScriptConnection
 		style:Pop(plate, 1.12)
 	end)
 end
+-- The striped roof of a market stall across the window. Small tongues hang down.
+local function awning(frame: Frame, high: boolean)
+	local style = S.style
+	local roof = Instance.new("Frame")
+	roof.Name = "Awning"
+	roof.Position = UDim2.fromOffset(0, if high then 0 else 56)
+	roof.Size = UDim2.new(1, 0, 0, 30)
+	roof.BackgroundTransparency = 1
+	roof.Active = false
+	roof.Parent = frame
+	local count = 16
+	for i = 0, count - 1 do
+		local tone: Color3 = if i % 2 == 0 then style.colors.accent else Color3.fromRGB(250, 247, 240)
+		local strip = Instance.new("Frame")
+		strip.Name = "Strip" .. i
+		strip.Position = UDim2.fromScale(i / count, 0)
+		strip.Size = UDim2.new(1 / count, 0, 1, if i % 2 == 0 then 0 else -4)
+		strip.BorderSizePixel = 0
+		strip.Active = false
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 9)
+		corner.Parent = strip
+		style:Raise(strip, tone, 1.2)
+		strip.Parent = roof
+	end
+end
 local function build(w: any): Frame
 	local style = S.style
 	local frame = Instance.new("Frame")
 	frame.Name = "Window"
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
 	frame.Position = UDim2.fromScale(0.5, 0.52)
-	frame.Size = UDim2.fromScale(0.8, 0.84)
+	frame.Size = UDim2.fromScale(0.8, 0.88)
 	frame.ZIndex = 5
 	style:Panel(frame, "main")
+	-- In colourful games every window is recognised by its own colour.
+	local ground: Color3 = style.colors.panel
+	if style.cfg.variety > 0.6 and style.cfg.lettering > 0 and style.rules.light(ground.R, ground.G, ground.B) then
+		local h = (w.color or style:Tile(w.order)):ToHSV()
+		ground = Color3.fromHSV(h, 0.62, 0.42)
+		frame.BackgroundColor3 = ground
+	end
+	if style.cfg.surface ~= "none" then
+		if style.cfg.gloss > 0.4 then
+			style:Raise(frame, ground, 0.7)
+		end
+		style:Skin(frame, Vector2.new(760, 520), 42)
+	end
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(760, math.min(520, w.high or 520))
 	limit.Parent = frame
@@ -346,6 +385,10 @@ local function build(w: any): Frame
 		w.link = purse(frame)
 	end
 	local top = S.rules.top[style.cfg.frame]
+	if w.awning and (style.cfg.frame == "tag" or style.cfg.frame == "plain") then
+		awning(frame, style.cfg.frame == "tag")
+		top += if style.cfg.frame == "tag" then 8 else 22
+	end
 	local body: any
 	if w.still then
 		body = Instance.new("Frame")
@@ -373,8 +416,9 @@ function S:Arrange()
 	local n = 0
 	for _, w in windows do
 		if w.button then
-			n += 1
-			local x, y = S.rules.place(n, size, 12, columns)
+			-- A wide button takes two places.
+			n += if w.wide then 2 else 1
+			local x, y = S.rules.place(if w.wide then n - 1 else n, size, 12, columns)
 			w.button.Position = UDim2.new(1, x - 14, 0, 142 + y)
 		end
 	end
@@ -462,21 +506,30 @@ function S:Window(options: any): any
 	local button = Instance.new("TextButton")
 	button.Name = w.id
 	button.AnchorPoint = Vector2.new(1, 0)
-	button.Size = UDim2.fromOffset(size, size)
+	local wide = w.wide and style.cfg.variety > 0.6
+	w.wide = wide
+	button.Size = UDim2.fromOffset(if wide then size * 2 + 12 else size, size)
 	button.Text = ""
 	-- Pressing plays the sound of the window instead.
 	button:SetAttribute("Act", "none")
 	local tone: Color3 = w.color or style:Tile(w.order)
 	style:Button(button, false, if style.cfg.variety > 0 then tone else nil)
+	if wide then
+		local face = (button :: any).Face
+		style:Skin(face, Vector2.new(size * 2 + 12, size - style.cfg.depth), 19)
+		style:Rays(face, UDim2.fromScale(0.27, 0.5), size * 1.7)
+	end
 	-- The picture reaches over the upper edge.
 	local big = math.floor(size * (if style.cfg.variety > 0.6 then 1.02 else 0.8))
 	local view = S.icons:Make(button, w.icon)
 	view.AnchorPoint = Vector2.new(0.5, 1)
-	view.Position = UDim2.new(0.5, 0, 1, -math.floor(size * 0.2))
-	view.Size = UDim2.fromOffset(big, big)
+	view.Position = if wide then UDim2.new(0.27, 0, 1, -4) else UDim2.new(0.5, 0, 1, -math.floor(size * 0.2))
+	view.Size = if wide then UDim2.fromOffset(size * 1.2, size * 1.2) else UDim2.fromOffset(big, big)
 	view.ZIndex = 2
 	w.picture = view
-	local name = S:Label(button, "body", w.label, UDim2.new(1, 2, 0, 16), UDim2.new(0, -1, 1, -19), 14)
+	local name = if wide
+		then S:Label(button, "title", w.label, UDim2.new(0.56, 0, 0, 30), UDim2.new(0.43, 0, 0.5, -18), 24)
+		else S:Label(button, "body", w.label, UDim2.new(1, 2, 0, 16), UDim2.new(0, -1, 1, -19), 14)
 	name.Name = "Name"
 	name.ZIndex = 4
 	if style.cfg.variety > 0 then

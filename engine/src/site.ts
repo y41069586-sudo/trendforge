@@ -51,6 +51,8 @@ const Placed = z.strictObject({
   /** Degrees around the up axis. */
   turn: z.number().min(-360).max(360).default(0),
   scale: z.number().min(0.2).max(16).default(1),
+  /** Text on the front of the first part of the model. */
+  sign: z.string().min(1).max(24).optional(),
 });
 export const Area = z.strictObject({
   role: z.enum(roles),
@@ -207,11 +209,9 @@ export const headingOf = (turn: number) => outward[turn];
 
 /** The center line of a route as evenly spaced points, bends rounded off. */
 export function sample(site: Site, route: Route, every = 6): Vec[] {
-  const p = route.points.map(([x, z, y]): Vec => [
-    x * site.step,
-    y,
-    z * site.step,
-  ]);
+  const p = route.points.map(
+    ([x, z, y]): Vec => [x * site.step, y, z * site.step],
+  );
   const n = p.length;
   const dense: Vec[] = [];
   const straight = n === 2;
@@ -681,7 +681,7 @@ export function siteProblems(w: World): string[] {
     });
   const ground = (r: Room) => r.area!.height <= 2 && site.surround !== "void";
   const seen = new Set([start.id, ...(ground(start) ? [""] : [])]);
-  for (let n = 0; n < seen.size;) {
+  for (let n = 0; n < seen.size; ) {
     n = seen.size;
     if (seen.has("")) for (const r of areas) if (ground(r)) seen.add(r.id);
     for (const r of areas) if (seen.has(r.id) && ground(r)) seen.add("");
@@ -2192,15 +2192,18 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       (v, axis, k) => add(v, axis, at[k]),
       base.at,
     );
+    // Shops look for their stall by name.
+    const name = s.model === "Stall" ? s.model : "Set" + i;
     model(
       builder(m, turned({ ...base, at: spot }, s.turn)),
-      "Set" + i,
+      name,
       partsOf(site.models![s.model]),
       [0, 0, 0],
       s.scale,
       s.scale,
       s.y > 12 ? { solid: false } : {},
     );
+    if (s.sign) (m[name + "_P0"] as Node).Sign = tools.sign(s.sign);
   });
   for (const t of r.things ?? []) buildThing(t, put, top, tools.sign);
   if (r.things?.some((t) => t.to?.length))

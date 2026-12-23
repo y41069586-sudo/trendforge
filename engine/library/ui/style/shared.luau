@@ -48,4 +48,38 @@ end
 function M.press(depth: number): number
 	return math.max(0, depth - 1)
 end
+-- Where the little shapes of a relief lie: x, y, width, height and turn.
+function M.relief(kind: string, w: number, h: number, gap: number): { { number } }
+	local out: { { number } } = {}
+	if kind == "studs" or kind == "dots" then
+		local size = gap * (if kind == "studs" then 0.36 else 0.24)
+		local columns, lines = math.max(1, math.floor(w / gap)), math.max(1, math.floor(h / gap))
+		-- An even rim on all sides looks moulded, a cut one looks like wallpaper.
+		local left, top = (w - (columns - 1) * gap) / 2, (h - (lines - 1) * gap) / 2
+		for line = 0, lines - 1 do
+			for column = 0, columns - 1 do
+				if kind == "dots" and (line + column) % 2 == 1 then
+					continue
+				end
+				table.insert(out, { left + column * gap, top + line * gap, size, size, 0 })
+			end
+		end
+	elseif kind == "stripes" then
+		for x = gap / 2, w + h, gap * 1.6 do
+			table.insert(out, { x - h / 2, h / 2, gap * 0.7, h * 1.6, 28 })
+		end
+	elseif kind == "grid" then
+		for x = gap, w - 1, gap do
+			table.insert(out, { x, h / 2, 1, h, 0 })
+		end
+		for y = gap, h - 1, gap do
+			table.insert(out, { w / 2, y, w, 1, 0 })
+		end
+	elseif kind == "planks" then
+		for y = gap * 1.5, h - 1, gap * 1.5 do
+			table.insert(out, { w / 2, y, w, 2, 0 })
+		end
+	end
+	return out
+end
 return M

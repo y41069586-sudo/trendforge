@@ -12,6 +12,7 @@ import { clear, open, sight } from "./opening.ts";
 import { compileRoute } from "./route.ts";
 import type { Vec } from "./scene.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
+import { firstWare } from "./stall.ts";
 import { compileWorld } from "./world-plan.ts";
 
 type Named = { key: string; name: string; effect: string };
@@ -20,7 +21,8 @@ const config = (
   id: string,
 ) =>
   s.systems.find((x) => x.id === id)?.config as
-    Record<string, never[]> | undefined;
+    | Record<string, never[]>
+    | undefined;
 
 test("wishes and refusals are read in both languages", () => {
   assert.equal(
@@ -171,4 +173,36 @@ test("the gate notices goods without an effect and goals that cannot be reached"
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("the shop is a place on the map with goods of that place", () => {
+  const goods = new Set<string>();
+  const looks = new Set<string>();
+  for (const [prompt, sign] of [
+    ["Collect snowballs in a snowy village and sell them", "Shop"],
+    ["Horror: collect lost dolls and sell them in a dark forest", "Take one"],
+    ["Collect crystals on a space station and sell them", "Supply"],
+    ["Collect gold in an old medieval castle and sell it", "Trader"],
+  ]) {
+    const spec = parseSpec(compileWorld(prompt));
+    const stall = spec
+      .world!.rooms.flatMap((r) => r.area?.set ?? [])
+      .filter((s) => s.model === "Stall");
+    assert.equal(stall.length, 1, prompt);
+    assert.equal(stall[0].sign, sign);
+    const { offers } = config(spec, "economy/shop") as unknown as {
+      offers: { label: string }[];
+    };
+    const lines = spec.world!.site!.models!.Stall;
+    // Board, lamp, then one cushion for each thing on sale.
+    assert(lines.length > firstWare + offers.length);
+    const cushions = lines
+      .slice(firstWare, firstWare + offers.length)
+      .map((l) => Number(l.split("|")[1].split(",")[0]));
+    cushions.slice(1).forEach((x, i) => assert(x - cushions[i] > 1.5));
+    looks.add(lines.slice(firstWare + offers.length).join());
+    goods.add(offers.map((o) => o.label).join());
+  }
+  assert.equal(goods.size, 4);
+  assert.equal(looks.size, 4);
 });

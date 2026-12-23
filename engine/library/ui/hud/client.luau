@@ -12,6 +12,8 @@ local tones: { [string]: Color3 } = {
 	Stars = Color3.fromRGB(255, 255, 255),
 }
 
+local pictures = { Coins = "coin", Rate = "coins", Power = "dumbbell", Bag = "bag", Stars = "star" }
+
 local function plate(parent: Instance, size: UDim2, position: UDim2, anchor: Vector2?): Frame
 	local f = Instance.new("Frame")
 	f.Size = size
@@ -43,6 +45,7 @@ function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["ui/hud"]
 	S.style = ctx.systems["ui/style"]
+	S.icons = ctx.systems["ui/icon"]
 end
 function S:Start()
 	local accent = Color3.fromHex(S.cfg.accent)
@@ -80,6 +83,11 @@ function S:Start()
 			round.Parent = f
 			f.Parent = frame
 			fill = f
+		elseif S.icons and pictures[key] and style.cfg.gloss > 0 then
+			local view = S.icons:Make(frame, pictures[key])
+			view.AnchorPoint = Vector2.new(0, 0.5)
+			view.Position = UDim2.fromScale(0, 0.5)
+			view.Size = UDim2.fromOffset(high + 6, high + 6)
 		else
 			-- A little stack of bricks instead of an uploaded icon.
 			for i = 0, 1 do
@@ -95,7 +103,7 @@ function S:Start()
 		local text = words(
 			frame,
 			if bar then UDim2.new(1, -16, 1, -8) else UDim2.new(1, -42, 1, -10),
-			if bar then UDim2.fromOffset(8, 4) else UDim2.fromOffset(34, 5),
+			if bar then UDim2.fromOffset(8, 4) else UDim2.fromOffset(math.max(34, high + 9), 5),
 			if bar then 14 else math.floor(20 * size),
 			not bar
 		)
@@ -181,6 +189,7 @@ function S:Start()
 				r.text.Text = if v.key == "Coins"
 					then S.rules.short(v.value)
 					elseif v.key == "Rate" then `+{S.rules.short(v.value)}/s`
+					elseif S.icons and pictures[v.key] then S.rules.short(v.value)
 					else v.key .. " " .. S.rules.short(v.value)
 				if v.value > r.last and r.last >= 0 then
 					style:Pop(r.frame, 1.16)

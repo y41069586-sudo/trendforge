@@ -44,6 +44,10 @@ local function measure(client: any, when: string)
 	for _, s in screens do
 		local solid = {}
 		for _, b in client.rects(s.w, s.h) do
+			if b.name:find(".Skin", 1, true) then
+				-- Relief and light, nothing to read or press.
+				continue
+			end
 			local words = b.text ~= "" and b.textClear < 0.9
 			if not words and (b.clear > 0.85 or b.w >= s.w * 0.95 and b.h >= s.h * 0.8) then
 				continue
@@ -63,7 +67,7 @@ local function measure(client: any, when: string)
 				end
 			end
 			local tall = not b.scrolled and (b.y < -2 or b.y + b.h > s.h + 2)
-			if tall or b.x < -2 or b.x + b.w > s.w + 2 then
+			if tall or not b.scrolled and (b.x < -2 or b.x + b.w > s.w + 2) then
 				complain(`{b.name} leaves the {s.name} screen {when}`)
 			end
 			if not b.scrolled then

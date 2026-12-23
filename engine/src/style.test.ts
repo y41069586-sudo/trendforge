@@ -49,7 +49,7 @@ describe("the idea decides how a game feels", () => {
       return [c.catalog, c.frame, c.variety, config(p, "fx/feel").voice];
     };
     assert.deepEqual(look("Throw silly eggs into space and hatch cute pets"), [
-      "cards",
+      "shelf",
       "tag",
       feeling("Throw silly eggs into space and hatch cute pets").style.variety,
       "toy",
@@ -64,6 +64,16 @@ describe("the idea decides how a game feels", () => {
     const neon = look("Race futuristic cars through a neon city at night");
     assert.equal(neon[1], "brackets");
     assert.equal(neon[3], "beep");
+    // Goods, ground of the windows and even the keeper belong to the idea.
+    const surface = (p: string) => config(p, "ui/style").surface;
+    assert.equal(
+      surface("Throw silly eggs into space and hatch cute pets"),
+      "studs",
+    );
+    assert.equal(
+      surface("Horror: collect lost dolls and sell them in a dark forest"),
+      "planks",
+    );
   });
 
   test("denied words and words inside words do not count", () => {

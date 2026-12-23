@@ -247,10 +247,14 @@ export type Style = {
   gloss: number;
   variety: number;
   frame: "tag" | "bar" | "sheet" | "brackets" | "bare" | "plain";
-  catalog: "cards" | "book" | "board";
+  catalog: "shelf" | "cards" | "book" | "board";
+  /** Relief on windows and large buttons. */
+  surface: "none" | "studs" | "dots" | "stripes" | "grid" | "planks";
 };
 export type Feeling = {
   tone: Tone;
+  /** Name of the kind of place, when the plan knows it. */
+  place?: string;
   style: Style;
   feel: { mood?: string; camera?: number; effects?: number; voice: string };
   /** Set when the idea asks for another light than its place would have. */
@@ -290,7 +294,7 @@ export function feeling(
   const plate = spooky ? 268 : (cool?.[0] ?? 222 + (seed[1] % 45));
   const panel = hex(
     fear
-      ? [one[0], 0.12, 0.05]
+      ? [one[0], 0.28, 0.075]
       : paper
         ? old > 0.55
           ? [36 + (seed[0] % 9), 0.42, 0.8]
@@ -369,6 +373,7 @@ export function feeling(
   const title = pixel ? "Arcade" : nearest(tone, "title");
   return {
     tone,
+    ...(more.place ? { place: more.place } : {}),
     style: {
       title,
       body: pixel ? "Code" : nearest(tone, "body"),
@@ -418,7 +423,19 @@ export function feeling(
         ? 0
         : round2(vivid ? 0.75 + play * 0.25 : calm ? 0.4 : paper ? 0.1 : 0.3),
       frame,
-      catalog: fear ? "board" : aged ? "book" : "cards",
+      catalog: fear ? "board" : aged ? "book" : calm ? "cards" : "shelf",
+      surface:
+        fear || aged
+          ? future > 0.35
+            ? "grid"
+            : "planks"
+          : calm
+            ? "dots"
+            : glass
+              ? "grid"
+              : pace > 0.35
+                ? "stripes"
+                : "studs",
     },
     feel: {
       voice,
