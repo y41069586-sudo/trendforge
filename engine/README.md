@@ -218,6 +218,13 @@ Lanes are troughs with walls, a glowing floor that sends players back to the las
 
 ## Looking at real games and asking back
 
+**Knowledge of real games.** `research/games.json` holds what readers wrote down about real Roblox games of ten kinds: what players do, why people come back, first minute, parts, look, screen, shop, what is sold, and lessons with a reason. The readers saw the public page, posters and stills from public recordings. Nobody played the games. `seen` in each record says how much was visible, and shop windows rarely were. Records are in our own words and never carry texts, characters or maps. `src/brain.ts` finds the games closest to an idea in German or English and says nothing when none is close. They decide what the words leave open: the usual activity when the idea names none (at least three relatives), look and amount of display, order of suggestions in the interview. A model gets the closest lessons as facts, without titles. A studied game that is named in the prompt needs no network. If its main play is not in the library, the build stops with "needs a model" instead of making something else.
+
+```bash
+npm run brain                                  # what real games have and the library does not
+npm run brain -- "Ein Horrorspiel in der Schule" # closest games and their lessons
+```
+
 Before a build, `src/prepare.ts` looks at public pages. A named game is read from its Roblox page, its passes, products and badges, the community wiki and YouTube search results (`src/study.ts`). An own idea is compared with up to three of the most played games of its kind. Only search words go out, never the text of the user. Every finding carries its proof and counts as sure only when the maker or the wiki says so, or two kinds of source agree. A finding that maps to something the planner can build becomes a sentence of the brief, so the reference decides mechanics, structure and pacing. Names, characters, assets, texts and code stay our own. Studies are kept for a week in `skills/studies/` (not in git). A failed request never stops a build. `study.json` in the output lists findings, sources and what is missing.
 
 Limits: pictures are only measured (brightness, colour). What they show is not understood without a model. Maps and exact numbers of a reference are not copied.
