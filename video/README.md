@@ -133,3 +133,10 @@ Hook: ein getippter Satz zerfällt in Steine und wird zum Spuk-Hotel, danach Ide
 - Requisiten: `mascot/props.py -- hotel <out> 1 460 100 8` nach `public/props/hotel`, `-- plan <out> 1 246 100 5` nach `public/props/plan`, `-- hotel --track src/one/hotel.json` für die Beschriftungen. Beides sind Illustrationen und im Video so markiert.
 - Figur und Hotel rendert `.github/workflows/mascot-render.yml` nach einem Push von `src/one/anim.json`.
 - Standbilder: `COMP=OneSentence node scripts/two-stills.mjs <out> 0.33 1 60 …`. Video: `node scripts/two-render.mjs <out> OneSentence one 15`, danach zusammenfügen und auf −14 LUFS bringen.
+
+## „Create Roblox games with AI“ (`CreateWithAi`, 1080×1920, 60 fps, 33,6 s)
+
+Look und Bausteine vom erfolgreichsten Clip (`src/guide/Guide.tsx`), neue Geschichte in `src/ai/` (`words.json`, `cues.py`, `layout.json`, `segments.json`, `beat.json`). Stimme `public/voiceover/create-with-ai.mp3` und Thumbnails `public/props/thumbs`, `public/props/games` sind nicht eingecheckt.
+
+- Figur: `python3 src/ai/cues.py`, danach `mascot/gen_anim.py … --vo 0.1 --end 33.6 --fps 60`, `src/ai/anim.json` pushen, der Workflow `mascot-render.yml` rendert die Bilder.
+- Musik: `node scripts/generate-short-beat.mjs src/ai/beat.json`. Video: `node scripts/two-render.mjs <out> CreateWithAi ai 28`, danach zusammenfügen und auf −14 LUFS bringen.
