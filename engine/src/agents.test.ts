@@ -40,7 +40,7 @@ test("scratch tools reject traversal, unknown names and invalid gates", () => {
   );
 });
 test(
-  "reference uses five roles, seven client tools and a bounded retry",
+  "reference uses five roles, eight client tools and a bounded retry",
   { skip: !process.env.RISEBRICK_TYPES },
   async () => {
     const model = fixture(spec),
@@ -112,7 +112,7 @@ test("Messages adapter sends history and bills prefix reads and writes offline",
     async (url: string, options: RequestInit) => {
       assert.equal(url, "https://api.anthropic.com/v1/messages");
       const body = JSON.parse(String(options.body));
-      assert.equal(body.tools.length, 7);
+      assert.equal(body.tools.length, 8);
       assert.equal(body.cache_control.type, "ephemeral");
       return Response.json({
         stop_reason: "tool_use",

@@ -48,6 +48,11 @@ services.TweenService = {
 		return { Play = function() end, Cancel = function() end }
 	end,
 }
+-- Absent on purpose. Code may ask whether they are there and gets nil.
+local known = {}
+for _, name in { "require", "getfenv", "setfenv", "loadstring", "_G", "debug", "process", "print", "game", "workspace" } do
+	known[name] = true
+end
 local function environment(side)
 	local env: any = {
 		assert = assert,
@@ -58,6 +63,7 @@ local function environment(side)
 		select = select,
 		type = type,
 		typeof = typeof,
+		setmetatable = setmetatable,
 		tostring = tostring,
 		tonumber = tonumber,
 		math = table.clone(math),
@@ -91,7 +97,15 @@ local function environment(side)
 			end,
 		}
 	end
-	return env
+	-- Says what is missing instead of "attempt to call a nil value".
+	return setmetatable(env, {
+		__index = function(_, name)
+			if known[name] then
+				return nil
+			end
+			error("The global " .. tostring(name) .. " is not available in the isolated run of a module", 2)
+		end,
+	})
 end
 local function loadSource(source, name, env)
 	local bytecode = luau.compile(source)
@@ -184,7 +198,7 @@ for _, phase in { "Init", "Start" } do
 	for _, m in modules do
 		current = m.name
 		local module = loaded[current]
-		if m.side == "shared" or not module[phase] or phase == "Start" and m.played then
+		if m.side == "shared" or m.covered or not module[phase] or phase == "Start" and m.played then
 			continue
 		end
 		if phase == "Init" then

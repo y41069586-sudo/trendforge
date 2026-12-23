@@ -47,7 +47,7 @@ local function fill(body: ScrollingFrame, window: any)
 			camera.FieldOfView = 42
 			camera.Parent = view
 			view.CurrentCamera = camera
-			local model = S.models:Make(kind.model)
+			local model = S.models:Make(kind.model, { plain = true })
 			if not known then
 				-- Only the outline of what is still missing.
 				for _, part in model:GetChildren() do

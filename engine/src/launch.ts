@@ -889,19 +889,21 @@ export type LaunchPlan = {
   stations: { name: string; gain: number; price: number }[];
   gear: { name: string; factor: number; price: number; color: string }[];
 };
-/** Fills a brief with zones, 32 own creatures, their models and prices. */
-export function planLaunch(
-  brief: LaunchBrief,
+/** Four creatures for each zone of a set, with the scenery of the zone. */
+export function planFinds(
+  set: string,
   seed: number,
   dice: (seed: number, name: string) => () => number,
-): LaunchPlan {
-  const looks = sets[brief.set];
+  count = 8,
+  bodies?: Body[],
+) {
+  const looks = sets[set].slice(0, count);
   const models: Record<string, Line[]> = {};
   const kinds: Kind[] = [];
   const used = new Set<string>();
   looks.forEach((look, z) => {
     const palette = look[6].split(" ");
-    const plans = brief.bodies ?? (look[7].split(" ") as Body[]);
+    const plans = bodies ?? (look[7].split(" ") as Body[]);
     const roll = dice(seed, "zone" + z);
     for (const key of new Set(look[5].split(" "))) {
       const name = `Z${z + 1}_${key}`;
@@ -934,6 +936,23 @@ export function planLaunch(
       });
     }
   });
+  return { models, kinds };
+}
+
+/** Fills a brief with zones, 32 own creatures, their models and prices. */
+export function planLaunch(
+  brief: LaunchBrief,
+  seed: number,
+  dice: (seed: number, name: string) => () => number,
+): LaunchPlan {
+  const looks = sets[brief.set];
+  const { models, kinds } = planFinds(
+    brief.set,
+    seed,
+    dice,
+    looks.length,
+    brief.bodies,
+  );
   models.Object = projectiles[brief.object](
     tones[brief.noun] ?? tones[brief.object],
   );

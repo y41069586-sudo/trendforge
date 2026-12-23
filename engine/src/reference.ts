@@ -9,7 +9,43 @@ const classes = new Map(
     .split(/\n(?=  [A-Za-z0-9_]+:)/)
     .map((row) => [row.split(":")[0].trim(), row]),
 );
+/** The type file knows methods with their arguments, the lint list does not. */
+let typed: Map<string, { base?: string; rows: string[] }> | undefined;
+function lookupType(type: string, member?: string) {
+  const file = process.env.RISEBRICK_TYPES;
+  if (!file) return null;
+  if (!typed) {
+    typed = new Map();
+    const at =
+      /^declare extern type (\w+)(?: extends (\w+))? with\n([\s\S]*?)^end$/gm;
+    for (const [, name, base, body] of readFileSync(file, "utf8").matchAll(at))
+      typed.set(name, {
+        base,
+        rows: body
+          .split("\n")
+          .map((l) => l.trim())
+          .filter((l) => l && !l.startsWith("@")),
+      });
+  }
+  const seen = new Set<string>();
+  for (let name: string | undefined = type; name && !seen.has(name);) {
+    seen.add(name);
+    const row = typed.get(name);
+    if (!row) return null;
+    if (!member) return [`${name} extends ${row.base}`, ...row.rows].join("\n");
+    const hit = row.rows.find((l) =>
+      new RegExp(`^(function )?${member}[(:]`).test(l),
+    );
+    if (hit) return `${name}: ${hit}`;
+    name = row.base;
+  }
+  return null;
+}
 export function lookupApi(type: string, member?: string) {
+  if (/^\w+$/.test(type) && (!member || /^\w+$/.test(member))) {
+    const hit = lookupType(type, member);
+    if (hit) return hit;
+  }
   if (process.env.RISEBRICK_API_DUMP) {
     type Entry = {
       Name: string;

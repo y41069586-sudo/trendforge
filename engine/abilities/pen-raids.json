@@ -1,0 +1,705 @@
+{
+ "ability": {
+  "id": "pen-raids",
+  "title": "Steal from other players' pens",
+  "say": "Grab a creature from a rival's pen and run home with it before its owner touches you. Raise your own shield in time.",
+  "words": [
+   "steal from each other",
+   "steal from other players",
+   "steal an",
+   "steal creatures",
+   "steal pets",
+   "steal eggs",
+   "rob other players",
+   "raid other bases",
+   "raid pens",
+   "take from each other's base",
+   "stealing",
+   "thieves",
+   "bestehlen",
+   "diebstahl",
+   "gegenseitig ausrauben",
+   "klau",
+   "stehl",
+   "stiehl",
+   "beklau"
+  ],
+  "answers": [
+   "steal"
+  ],
+  "needs": [
+   "economy/collection"
+  ],
+  "systems": [
+   {
+    "id": "core/save",
+    "config": {}
+   },
+   {
+    "id": "economy/currency",
+    "config": {}
+   },
+   {
+    "id": "world/triggers",
+    "config": {}
+   },
+   {
+    "id": "world/models",
+    "config": {}
+   },
+   {
+    "id": "player/motion",
+    "config": {}
+   },
+   {
+    "id": "fx/feel",
+    "config": {}
+   },
+   {
+    "id": "ui/style",
+    "config": {}
+   }
+  ],
+  "models": {
+   "ShieldPost": [
+    "round|0,0.25,0|5,0.5,5|38455c|SmoothPlastic",
+    "round|0,0.65,0|4.2,0.4,4.2|f2c14e|SmoothPlastic",
+    "round|0,1.05,0|3.3,0.5,3.3|4d5d7c|SmoothPlastic",
+    "round|0,2.2,0|1.6,2.1,1.6|5f7299|SmoothPlastic",
+    "round|0,3.3,0|2.4,0.4,2.4|f2c14e|SmoothPlastic",
+    "round|0,3.65,0|3,0.4,3|38455c|SmoothPlastic",
+    "ball|0,5,0|2.3,2.3,2.3|7dffb0|Neon",
+    "box|1.45,4.6,0|0.4,1.8,0.7|f2c14e|SmoothPlastic|0,0,-14",
+    "box|-1.45,4.6,0|0.4,1.8,0.7|f2c14e|SmoothPlastic|0,0,14",
+    "box|0,4.6,1.45|0.7,1.8,0.4|f2c14e|SmoothPlastic|14,0,0",
+    "box|0,4.6,-1.45|0.7,1.8,0.4|f2c14e|SmoothPlastic|-14,0,0",
+    "egg|0,2.2,-0.85|1.4,1.8,0.5|eaf4ff|SmoothPlastic",
+    "egg|0,2.2,-1.05|0.95,1.3,0.4|4ab2ff|SmoothPlastic",
+    "ball|0.75,0.95,-1.5|0.5,0.5,0.5|7dffb0|Neon",
+    "ball|-0.75,0.95,-1.5|0.5,0.5,0.5|ff6b5e|Neon"
+   ]
+  },
+  "areas": [],
+  "modules": [
+   {
+    "name": "PenRaids",
+    "side": "server",
+    "purpose": "Runs raids, chases, shields and who owns a creature",
+    "source": "--!strict\n-- Finds in the pens of other players can be stolen: grab, run home, get chased.\n-- A find belongs to exactly one player at any time, economy/collection keeps it\n-- with its owner until the thief is home.\nlocal Players = game:GetService(\"Players\")\nlocal S = {} :: any\n\n-- Seconds the prompt is held and how far it reaches.\nlocal HOLD = 2\nlocal REACH = 9\n-- After a grab nobody can be caught for this long, then a touch is enough.\nlocal HEAD_START = 2.5\nlocal TOUCH = 6.5\nlocal THIEF_PACE = 0.85\nlocal OWNER_PACE = 1.2\n-- Time for the way home: a base plus one second for this many studs.\nlocal BASE_TIME = 20\nlocal STUDS_PER_SECOND = 9\nlocal MOST_TIME = 90\nlocal FALL = 45\nlocal STUMBLE_PACE = 0.4\nlocal STUMBLE = 1.8\nlocal COOLDOWN = 10\n-- The shield of the button, and those that come by themselves.\nlocal SHIELD = 45\nlocal RECHARGE = 75\nlocal AFTER_THEFT = 60\nlocal NEWCOMER = 150\nlocal ARRIVAL = 40\n-- Coins in seconds of what the find earns.\nlocal CATCH_PAY = 30\nlocal SPARE_PAY = 60\nlocal BEAT = 0.15\n-- The ball in the model ShieldPost.\nlocal ORB = \"P7\"\n\nlocal ALARM = Color3.fromRGB(255, 70, 62)\nlocal READY = Color3.fromRGB(125, 255, 176)\nlocal WAITING = Color3.fromRGB(120, 130, 146)\nlocal FENCES: { [string]: Color3 } = {\n\tbutton = Color3.fromRGB(74, 178, 255),\n\ttheft = Color3.fromRGB(196, 140, 255),\n\tnewcomer = Color3.fromRGB(125, 255, 176),\n}\n\ntype Home = {\n\tid: string,\n\tmap: Instance,\n\tframe: CFrame,\n\twide: number,\n\tdeep: number,\n\tpad: BasePart,\n\torb: BasePart?,\n\tsign: TextLabel,\n\tlight: PointLight,\n\tfence: Folder?,\n\tstate: string,\n}\ntype Raid = {\n\tthief: Player,\n\towner: Player,\n\thome: Home,\n\tfind: any,\n\tname: string,\n\tvalue: number,\n\tsince: number,\n\tends: number,\n\tcharacter: Model,\n\tbody: BasePart,\n\thuman: Humanoid,\n\tlow: number,\n\ttext: TextLabel,\n\tgear: { Instance },\n}\nlocal homes: { Home } = {}\n-- By thief, and the same raids by the player who is robbed.\nlocal raids: { [Player]: Raid } = {}\nlocal victims: { [Player]: Raid } = {}\nlocal shields: { [Player]: { ends: number, kind: string } } = {}\nlocal charged: { [Player]: number } = {}\nlocal rested: { [Player]: number } = {}\nlocal stumbles: { [Player]: number } = {}\nlocal paces: { [Player]: { human: Humanoid, base: number, set: number, perk: number } } = {}\nlocal focused: { [Player]: boolean } = {}\n-- Finds on their way back while the save of the owner is being written.\nlocal debts: { { owner: Player, find: any } } = {}\n\nlocal function clock(): number\n\treturn workspace:GetServerTimeNow()\nend\nlocal function bodyOf(p: Player): (BasePart?, Humanoid?)\n\tlocal character = p.Character\n\tlocal root = character and character:FindFirstChild(\"HumanoidRootPart\")\n\tlocal human = character and character:FindFirstChildOfClass(\"Humanoid\")\n\tif root and root:IsA(\"BasePart\") and human and human.Health > 0 then\n\t\treturn root, human\n\tend\n\treturn nil, nil\nend\nlocal function count(p: Player, name: string)\n\tp:SetAttribute(name, (tonumber(p:GetAttribute(name)) or 0) + 1)\nend\nlocal function homeOf(p: Player): Home?\n\tfor _, home in homes do\n\t\tif S.pens:Owner(home.id) == p then\n\t\t\treturn home\n\t\tend\n\tend\n\treturn nil\nend\nlocal function inside(home: Home, at: Vector3): boolean\n\tlocal q = home.frame:PointToObjectSpace(at)\n\treturn math.abs(q.X) <= home.wide / 2 - 1 and math.abs(q.Z) <= home.deep / 2 - 1 and math.abs(q.Y) < 30\nend\nlocal function shielded(p: Player): boolean\n\tlocal shield = shields[p]\n\treturn shield ~= nil and shield.ends > clock()\nend\n\n-- Walking speed: remembers what it was and gives it back.\nlocal function perk(p: Player): number\n\treturn tonumber(p:GetAttribute(\"PerkSpeed\")) or 1\nend\nlocal function pace(p: Player, factor: number?)\n\tlocal old = paces[p]\n\tif old then\n\t\tpaces[p] = nil\n\t\t-- Whoever changed the speed in the meantime keeps the last word.\n\t\tif old.human.Parent and (math.abs(old.human.WalkSpeed - old.set) < 0.01 or perk(p) ~= old.perk) then\n\t\t\told.human.WalkSpeed = old.base * perk(p) / old.perk\n\t\tend\n\tend\n\tlocal _, human = bodyOf(p)\n\tif factor and human then\n\t\tlocal base = human.WalkSpeed\n\t\thuman.WalkSpeed = base * factor\n\t\tpaces[p] = { human = human, base = base, set = human.WalkSpeed, perk = perk(p) }\n\tend\nend\n\nlocal function focus(p: Player, title: string?, hint: string?, at: Vector3?)\n\tif title or focused[p] then\n\t\tp:SetAttribute(\"Focus\", title)\n\t\tp:SetAttribute(\"FocusHint\", hint)\n\t\tp:SetAttribute(\"FocusAt\", at)\n\t\tfocused[p] = if title then true else nil :: any\n\tend\nend\n\n-- The fence stands on the edge of the pen and lets everybody walk through. It\n-- only shows from afar that nothing can be taken here.\nlocal function wall(parent: Instance, home: Home, at: Vector3, size: Vector3, color: Color3, glass: boolean)\n\tlocal part = Instance.new(\"Part\")\n\tpart.Name = if glass then \"Panel\" else \"Rail\"\n\tpart.Anchored = true\n\tpart.CanCollide = false\n\tpart.CanQuery = false\n\tpart.CanTouch = false\n\tpart.CastShadow = false\n\tpart.Size = size\n\tpart.CFrame = home.frame * CFrame.new(at)\n\tpart.Color = color\n\tpart.Material = if glass then Enum.Material.ForceField else Enum.Material.Neon\n\tpart.Transparency = if glass then 0.15 else 0.25\n\tpart.Parent = parent\nend\nlocal function fence(home: Home, kind: string?)\n\tif home.fence then\n\t\thome.fence:Destroy()\n\t\thome.fence = nil\n\tend\n\tlocal color = kind and FENCES[kind]\n\tif not color then\n\t\treturn\n\tend\n\tlocal folder = Instance.new(\"Folder\")\n\tfolder.Name = \"Fence\"\n\tlocal x, z = home.wide / 2 - 0.7, home.deep / 2 - 0.7\n\tfor _, side in { -1, 1 } do\n\t\twall(folder, home, Vector3.new(0, 3.5, side * z), Vector3.new(x * 2, 7, 0.2), color, true)\n\t\twall(folder, home, Vector3.new(0, 7.1, side * z), Vector3.new(x * 2, 0.35, 0.35), color, false)\n\t\twall(folder, home, Vector3.new(side * x, 3.5, 0), Vector3.new(0.2, 7, z * 2), color, true)\n\t\twall(folder, home, Vector3.new(side * x, 7.1, 0), Vector3.new(0.35, 0.35, z * 2), color, false)\n\t\tfor _, other in { -1, 1 } do\n\t\t\twall(folder, home, Vector3.new(side * x, 3.8, other * z), Vector3.new(0.9, 7.6, 0.9), color, false)\n\t\tend\n\tend\n\tfolder.Parent = home.map\n\thome.fence = folder\nend\n-- Brings fence, ball and sign of a pen up to date.\nlocal function refresh(home: Home)\n\tlocal owner: Player? = S.pens:Owner(home.id)\n\tlocal now = clock()\n\tlocal state, text, color = \"free\", \"\", WAITING\n\tif owner then\n\t\tlocal shield = shields[owner]\n\t\tlocal wait = (charged[owner] or 0) - now\n\t\tif shield and shield.ends > now then\n\t\t\tstate = shield.kind\n\t\t\tcolor = FENCES[shield.kind]\n\t\t\ttext = `Shield {math.ceil(shield.ends - now)} s`\n\t\telseif victims[owner] then\n\t\t\tstate, color, text = \"alarm\", ALARM, \"Thief!\"\n\t\telseif wait > 0 then\n\t\t\tstate, text = \"charging\", `Charging {math.ceil(wait)} s`\n\t\telse\n\t\t\tstate, color, text = \"ready\", READY, \"Shield ready\"\n\t\tend\n\tend\n\tif home.sign.Text ~= text then\n\t\thome.sign.Text = text\n\tend\n\tif home.state ~= state then\n\t\thome.state = state\n\t\thome.sign.TextColor3 = color\n\t\thome.light.Color = color\n\t\thome.light.Enabled = state ~= \"free\" and state ~= \"charging\"\n\t\tif home.orb then\n\t\t\thome.orb.Color = color\n\t\tend\n\t\tfence(home, if FENCES[state] then state else nil)\n\tend\nend\nlocal function protect(p: Player, seconds: number, kind: string)\n\tlocal ends = clock() + seconds\n\tlocal old = shields[p]\n\tif old and old.ends >= ends then\n\t\treturn\n\tend\n\tshields[p] = { ends = ends, kind = kind }\n\tp:SetAttribute(\"ShieldEnds\", ends)\n\tlocal home = homeOf(p)\n\tif home then\n\t\trefresh(home)\n\tend\nend\nlocal function unprotect(p: Player)\n\tshields[p] = nil\n\tp:SetAttribute(\"ShieldEnds\", nil)\nend\n\nlocal function refuse(p: Player, reason: string, at: Vector3?, text: string?)\n\tp:SetAttribute(\"StealReason\", reason)\n\tcount(p, \"StealDenied\")\n\tS.feel:Cue(p, \"deny\", { at = at, text = text or reason })\nend\n\n-- What everybody sees at the thief: the loot over the head, a glow, a pillar of\n-- light and the time that is left.\nlocal function dress(character: Model, body: BasePart, find: any, name: string): ({ Instance }, TextLabel)\n\tlocal gear: { Instance } = {}\n\tlocal function fix(part: BasePart)\n\t\tlocal weld = Instance.new(\"WeldConstraint\")\n\t\tweld.Part0 = body\n\t\tweld.Part1 = part\n\t\tweld.Parent = part\n\t\tpart.Anchored = false\n\tend\n\tlocal loot: Model = S.models:Make(S.pens:Kind(find).model, { coat = find.coat, loose = true, scale = 0.8 })\n\tloot.Name = \"Loot\"\n\tloot:PivotTo(body.CFrame * CFrame.new(0, 3.6, 0))\n\tlocal root = loot.PrimaryPart :: BasePart\n\tfix(root)\n\tlocal sparkle = Instance.new(\"ParticleEmitter\")\n\tsparkle.Color = ColorSequence.new(Color3.fromRGB(255, 214, 82))\n\tsparkle.LightEmission = 0.8\n\tsparkle.Rate = 14\n\tsparkle.Lifetime = NumberRange.new(0.5, 1)\n\tsparkle.Speed = NumberRange.new(3, 7)\n\tsparkle.SpreadAngle = Vector2.new(180, 180)\n\tsparkle.Size = NumberSequence.new(0.6, 0)\n\tsparkle.Parent = root\n\tlocal board = Instance.new(\"BillboardGui\")\n\tboard.Name = \"LootSign\"\n\tboard.ZIndexBehavior = Enum.ZIndexBehavior.Sibling\n\tboard.Size = UDim2.fromScale(10, 2.6)\n\tboard.StudsOffset = Vector3.new(0, 7.5, 0)\n\tboard.MaxDistance = 260\n\tboard.LightInfluence = 0\n\tboard.Adornee = root\n\tlocal text = Instance.new(\"TextLabel\")\n\ttext.Size = UDim2.fromScale(1, 1)\n\ttext.BackgroundTransparency = 1\n\ttext.TextScaled = true\n\tS.style:Sign(text)\n\ttext.TextColor3 = Color3.fromRGB(255, 226, 120)\n\ttext.TextStrokeTransparency = 0\n\ttext.Text = `Stolen\\n{name}`\n\ttext.Parent = board\n\tboard.Parent = loot\n\tloot.Parent = character\n\ttable.insert(gear, loot)\n\n\tlocal pillar = Instance.new(\"Part\")\n\tpillar.Name = \"LootBeacon\"\n\tpillar.Shape = Enum.PartType.Cylinder\n\tpillar.Size = Vector3.new(70, 1.3, 1.3)\n\tpillar.CFrame = CFrame.new(body.Position + Vector3.new(0, 47, 0)) * CFrame.Angles(0, 0, math.rad(90))\n\tpillar.Material = Enum.Material.Neon\n\tpillar.Color = ALARM\n\tpillar.Transparency = 0.45\n\tpillar.CanCollide = false\n\tpillar.CanQuery = false\n\tpillar.CanTouch = false\n\tpillar.CastShadow = false\n\tpillar.Massless = true\n\tfix(pillar)\n\tpillar.Parent = character\n\ttable.insert(gear, pillar)\n\n\tlocal glow = Instance.new(\"Highlight\")\n\tglow.Name = \"LootGlow\"\n\tglow.Adornee = character\n\tglow.FillColor = ALARM\n\tglow.FillTransparency = 0.65\n\tglow.OutlineColor = Color3.fromRGB(255, 226, 120)\n\tglow.DepthMode = Enum.HighlightDepthMode.Occluded\n\tglow.Parent = character\n\ttable.insert(gear, glow)\n\treturn gear, text\nend\n\nlocal function settle()\n\tfor i = #debts, 1, -1 do\n\t\tlocal debt = debts[i]\n\t\t-- The save gives open finds back at the next join of the owner.\n\t\tif debt.owner.Parent ~= Players or S.pens:Return(debt.owner, debt.find) then\n\t\t\ttable.remove(debts, i)\n\t\tend\n\tend\nend\nlocal function stop(raid: Raid, result: string)\n\tlocal thief, owner = raid.thief, raid.owner\n\traids[thief] = nil\n\tvictims[owner] = nil\n\tfor _, item in raid.gear do\n\t\titem:Destroy()\n\tend\n\tS.motion:Stop(thief)\n\tpace(thief, nil)\n\tif not raids[owner] then\n\t\tpace(owner, nil)\n\tend\n\trested[thief] = clock() + COOLDOWN\n\tthief:SetAttribute(\"Loot\", nil)\n\tthief:SetAttribute(\"RaidEnds\", nil)\n\tthief:SetAttribute(\"RaidFrom\", nil)\n\tthief:SetAttribute(\"RaidResult\", result)\n\towner:SetAttribute(\"ThiefId\", nil)\n\tfocus(thief, nil, nil, nil)\n\tfocus(owner, nil, nil, nil)\n\trefresh(raid.home)\nend\n-- The find goes back to its owner.\nlocal function fail(raid: Raid, result: string, text: string)\n\tstop(raid, result)\n\ttable.insert(debts, { owner = raid.owner, find = raid.find })\n\tsettle()\n\tS.feel:Cue(raid.thief, \"fail\", { text = text })\n\tif result == \"caught\" then\n\t\tlocal coins = math.max(10, math.floor(raid.value * CATCH_PAY))\n\t\tcount(raid.owner, \"Saved\")\n\t\tS.money:Earn(raid.owner, \"Coins\", coins)\n\t\tS.feel:Cue(raid.owner, \"finish\", { text = `Caught! +{S.short(coins)}` })\n\t\tpace(raid.thief, STUMBLE_PACE)\n\t\tstumbles[raid.thief] = clock() + STUMBLE\n\t\tS.motion:Play(raid.thief, \"drop\")\n\telse\n\t\tS.feel:Cue(raid.owner, \"reward\", { text = `{raid.name} is back` })\n\tend\nend\n-- False while a save is being written, then nothing can change hands.\nlocal function open(p: Player): boolean\n\treturn S.save:Update(p, function(_d: any): boolean\n\t\treturn true\n\tend)\nend\nlocal function win(raid: Raid)\n\tlocal thief, owner, find = raid.thief, raid.owner, raid.find\n\t-- From here to the end nothing yields, so both saves stay open.\n\tif not open(thief) or not open(owner) then\n\t\treturn\n\tend\n\tif not S.pens:Lose(owner, find) then\n\t\tfail(raid, \"gone\", \"It got away\")\n\t\treturn\n\tend\n\tstop(raid, \"won\")\n\tif not S.pens:Add(thief, find) then\n\t\t-- A full pen keeps the better one, the other pays a minute of income.\n\t\tlocal weakest: any = nil\n\t\tfor _, item in S.pens:List(thief) do\n\t\t\tif not weakest or item.value < weakest.value then\n\t\t\t\tweakest = item\n\t\t\tend\n\t\tend\n\t\tlocal spare = raid.value\n\t\tif weakest and weakest.value < raid.value then\n\t\t\tlocal out = S.pens:Take(thief, weakest.slot)\n\t\t\tif out and S.pens:Lose(thief, out) and S.pens:Add(thief, find) then\n\t\t\t\tspare = weakest.value\n\t\t\tend\n\t\tend\n\t\tS.money:Earn(thief, \"Coins\", math.floor(spare * SPARE_PAY))\n\tend\n\tS.save:Update(thief, function(d: any): boolean\n\t\td.raids = d.raids or {}\n\t\td.raids.won = (d.raids.won or 0) + 1\n\t\treturn true\n\tend)\n\tcount(thief, \"Raids\")\n\tcount(owner, \"Robbed\")\n\tprotect(owner, AFTER_THEFT, \"theft\")\n\tS.feel:Cue(thief, \"finish\", { text = `{raid.name} is yours` })\n\tS.feel:Cue(owner, \"fail\", { text = `{raid.name} is gone` })\n\t-- Written at once, so a crash cannot leave the find on both sides.\n\tfor _, p in { thief, owner } do\n\t\ttask.spawn(function()\n\t\t\tS.save:Commit(p, function(_d: any): boolean\n\t\t\t\treturn true\n\t\t\tend)\n\t\tend)\n\tend\nend\n\nlocal function steal(p: Player, home: Home, model: Model)\n\tlocal owner: Player? = S.pens:Owner(home.id)\n\tlocal body, human = bodyOf(p)\n\tlocal character = p.Character\n\tif not owner or not body or not human or not character then\n\t\treturn\n\tend\n\tlocal at = body.Position\n\tlocal now = clock()\n\tlocal goal: Vector3? = S.pens:Pen(p)\n\tif owner == p then\n\t\treturn refuse(p, \"Own pen\", at, \"This one is yours\")\n\telseif raids[p] or S.pens:Carrying(p) then\n\t\treturn refuse(p, \"Hands full\", at)\n\telseif not goal then\n\t\treturn refuse(p, \"No pen\", at, \"You need a pen first\")\n\telseif (rested[p] or 0) > now then\n\t\treturn refuse(p, \"Resting\", at, `Catch your breath {math.ceil(rested[p] - now)} s`)\n\telseif shielded(owner) then\n\t\treturn refuse(p, \"Shielded\", at, `Shielded {math.ceil(shields[owner].ends - now)} s`)\n\telseif victims[owner] then\n\t\treturn refuse(p, \"Too late\", at, \"Somebody was faster\")\n\tend\n\tlocal item: any = nil\n\tfor _, one in S.pens:List(owner) do\n\t\tif one.model == model then\n\t\t\titem = one\n\t\tend\n\tend\n\tlocal find = item and S.pens:Take(owner, item.slot)\n\tif not find then\n\t\treturn refuse(p, \"Slipped away\", at, \"It slipped away\")\n\tend\n\t-- Whoever goes out to steal gives up the protection of a newcomer.\n\tlocal shield = shields[p]\n\tif shield and shield.kind == \"newcomer\" then\n\t\tunprotect(p)\n\tend\n\tif S.gym then\n\t\tS.gym:End(p)\n\tend\n\tlocal name = (if find.coat then find.coat .. \" \" else \"\") .. item.name\n\tlocal way = (goal - at).Magnitude\n\tlocal gear, text = dress(character, body, find, name)\n\tlocal raid: Raid = {\n\t\tthief = p,\n\t\towner = owner,\n\t\thome = home,\n\t\tfind = find,\n\t\tname = name,\n\t\tvalue = item.value,\n\t\tsince = now,\n\t\tends = now + math.min(MOST_TIME, BASE_TIME + way / STUDS_PER_SECOND),\n\t\tcharacter = character,\n\t\tbody = body,\n\t\thuman = human,\n\t\tlow = math.min(at.Y, goal.Y) - FALL,\n\t\ttext = text,\n\t\tgear = gear,\n\t}\n\traids[p] = raid\n\tvictims[owner] = raid\n\tS.motion:Play(p, \"carry\")\n\tstumbles[p] = nil\n\tpace(p, THIEF_PACE)\n\tif not raids[owner] then\n\t\tpace(owner, OWNER_PACE)\n\tend\n\tp:SetAttribute(\"Loot\", name)\n\tp:SetAttribute(\"RaidEnds\", raid.ends)\n\tp:SetAttribute(\"RaidFrom\", owner.UserId)\n\tp:SetAttribute(\"RaidResult\", nil)\n\towner:SetAttribute(\"ThiefId\", p.UserId)\n\trefresh(home)\n\tS.feel:Cue(p, \"lap\", { text = \"Run home!\" })\n\tS.feel:Cue(owner, \"alert\", { text = `{p.DisplayName} steals!` })\nend\n\nlocal function follow(raid: Raid)\n\tlocal thief, owner = raid.thief, raid.owner\n\tlocal now = clock()\n\tif thief.Character ~= raid.character or not raid.body.Parent or raid.human.Health <= 0 then\n\t\treturn fail(raid, \"dropped\", \"Dropped it\")\n\tend\n\tlocal at = raid.body.Position\n\tif at.Y < raid.low then\n\t\treturn fail(raid, \"dropped\", \"Dropped it\")\n\tend\n\tlocal home = homeOf(thief)\n\tif home and inside(home, at) then\n\t\treturn win(raid)\n\tend\n\tif now >= raid.ends then\n\t\treturn fail(raid, \"late\", \"Too slow\")\n\tend\n\tlocal hunter = bodyOf(owner)\n\tif hunter and now - raid.since >= HEAD_START and (hunter.Position - at).Magnitude <= TOUCH then\n\t\treturn fail(raid, \"caught\", \"Caught!\")\n\tend\n\tlocal left = math.ceil(raid.ends - now)\n\tlocal line = `{raid.name}\\n{left}`\n\tif raid.text.Text ~= line then\n\t\traid.text.Text = line\n\t\tfocus(thief, `Bring {raid.name} home!`, `{left} s left. Do not let {owner.DisplayName} touch you.`, S.pens:Pen(thief))\n\t\t-- Somebody who steals and is robbed at the same time sees the own loot first.\n\t\tif not raids[owner] then\n\t\t\tfocus(owner, `{thief.DisplayName} steals {raid.name}!`, `Touch the thief within {left} s.`, at)\n\t\tend\n\tend\nend\n\n-- The button stands near the entrance where the pen leaves most room.\nlocal function console(map: Instance, floor: BasePart, frame: CFrame, wide: number, deep: number): Vector3\n\tlocal best, most = Vector3.new(wide / 2 - 5, 0, 5 - deep / 2), -math.huge\n\tfor _, z in { 5 - deep / 2, 9 - deep / 2 } do\n\t\tfor _, share in { 0.42, -0.42, 0.3, -0.3, 0.2, -0.2 } do\n\t\t\tlocal spot = Vector3.new(wide * share, 0, z)\n\t\t\tlocal room = 12\n\t\t\tfor _, part in map:GetDescendants() do\n\t\t\t\tif part:IsA(\"BasePart\") and part ~= floor and part.Size.Magnitude < 24 then\n\t\t\t\t\tlocal q = frame:PointToObjectSpace(part.Position)\n\t\t\t\t\tlocal size = math.max(part.Size.X, part.Size.Z) / 2\n\t\t\t\t\troom = math.min(room, Vector3.new(q.X - spot.X, 0, q.Z - spot.Z).Magnitude - size)\n\t\t\t\tend\n\t\t\tend\n\t\t\tif room > most + 0.5 then\n\t\t\t\tbest, most = spot, room\n\t\t\tend\n\t\tend\n\tend\n\treturn best\nend\nlocal function build(id: string, map: Instance): Home\n\tlocal floor = map:WaitForChild(\"Floor\") :: BasePart\n\tlocal slot = map:FindFirstChild(\"Slot1\")\n\t-- Slots look to the entrance, also in a pen that is turned.\n\tlocal turn = if slot and slot:IsA(\"BasePart\") then slot.CFrame.Rotation else CFrame.new()\n\tlocal top = floor.Position + Vector3.new(0, floor.Size.Y / 2, 0)\n\tlocal frame = CFrame.new(top) * turn\n\tlocal function extent(axis: Vector3): number\n\t\tlocal c, size = floor.CFrame, floor.Size\n\t\treturn math.abs(c.RightVector:Dot(axis)) * size.X\n\t\t\t+ math.abs(c.UpVector:Dot(axis)) * size.Y\n\t\t\t+ math.abs(c.LookVector:Dot(axis)) * size.Z\n\tend\n\tlocal wide, deep = extent(frame.RightVector), extent(frame.LookVector)\n\tlocal spot = frame * CFrame.new(console(map, floor, frame, wide, deep))\n\tlocal post: Model = S.models:Make(\"ShieldPost\", {})\n\tpost.Name = \"ShieldPost\"\n\tpost:PivotTo(spot)\n\tpost.Parent = map\n\tlocal orb = post:FindFirstChild(ORB)\n\tlocal pad = Instance.new(\"Part\")\n\tpad.Name = \"Shield\"\n\tpad.Anchored = true\n\tpad.CanCollide = false\n\tpad.CanQuery = false\n\tpad.CanTouch = false\n\tpad.Transparency = 1\n\tpad.Size = Vector3.new(2, 2, 2)\n\tpad.CFrame = spot * CFrame.new(0, 3, 0)\n\tlocal light = Instance.new(\"PointLight\")\n\tlight.Range = 12\n\tlight.Brightness = 1.5\n\tlight.Enabled = false\n\tlight.Parent = pad\n\tlocal board = Instance.new(\"BillboardGui\")\n\tboard.Name = \"ShieldSign\"\n\tboard.ZIndexBehavior = Enum.ZIndexBehavior.Sibling\n\tboard.Size = UDim2.fromScale(7, 1.4)\n\tboard.StudsOffset = Vector3.new(0, 4.6, 0)\n\tboard.MaxDistance = 90\n\tboard.LightInfluence = 0\n\tboard.Adornee = pad\n\tlocal sign = Instance.new(\"TextLabel\")\n\tsign.Size = UDim2.fromScale(1, 1)\n\tsign.BackgroundTransparency = 1\n\tsign.TextScaled = true\n\tS.style:Sign(sign)\n\tsign.TextStrokeTransparency = 0\n\tsign.Text = \"\"\n\tsign.Parent = board\n\tboard.Parent = pad\n\tpad.Parent = map\n\treturn {\n\t\tid = id,\n\t\tmap = map,\n\t\tframe = frame,\n\t\twide = wide,\n\t\tdeep = deep,\n\t\tpad = pad,\n\t\torb = if orb and orb:IsA(\"BasePart\") then orb else nil,\n\t\tsign = sign,\n\t\tlight = light,\n\t\tfence = nil,\n\t\tstate = \"\",\n\t}\nend\nlocal function press(p: Player, home: Home)\n\tlocal at = home.pad.Position\n\tlocal wait = (charged[p] or 0) - clock()\n\tlocal reason, text = nil :: string?, nil :: string?\n\tif S.pens:Owner(home.id) ~= p then\n\t\treason, text = \"Not yours\", \"Not your pen\"\n\telseif shielded(p) then\n\t\treason, text = \"Shield is up\", \"Shield is up\"\n\telseif wait > 0 then\n\t\treason, text = \"Charging\", `Ready in {math.ceil(wait)} s`\n\tend\n\tif reason then\n\t\tp:SetAttribute(\"ShieldReason\", reason)\n\t\tcount(p, \"ShieldDenied\")\n\t\tS.feel:Cue(p, \"deny\", { at = at, text = text })\n\t\treturn\n\tend\n\tcharged[p] = clock() + SHIELD + RECHARGE\n\tprotect(p, SHIELD, \"button\")\n\tS.feel:Cue(p, \"open\", { at = at, text = \"Shield up\" })\nend\n-- Every find in a pen gets its own prompt.\nlocal function offer(p: Player)\n\tlocal home = homeOf(p)\n\tif not home then\n\t\treturn\n\tend\n\tfor _, item in S.pens:List(p) do\n\t\tlocal model: Model? = item.model\n\t\tlocal root = model and model.PrimaryPart\n\t\tif model and root and not root:FindFirstChild(\"Steal\") then\n\t\t\tlocal prompt = S.zones:Prompt(root, \"Steal\", function(thief: Player)\n\t\t\t\tsteal(thief, home, model)\n\t\t\tend, REACH, HOLD)\n\t\t\tprompt.Name = \"Steal\"\n\t\t\tprompt.ObjectText = item.name\n\t\t\tprompt.RequiresLineOfSight = false\n\t\t\t-- The client of the owner hides it.\n\t\t\tprompt:SetAttribute(\"OwnerId\", p.UserId)\n\t\tend\n\tend\nend\n\nfunction S:Init(_cfg: any, ctx: any)\n\tS.save = ctx.systems[\"core/save\"]\n\tS.money = ctx.systems[\"economy/currency\"]\n\tS.pens = ctx.systems[\"economy/collection\"]\n\tS.zones = ctx.systems[\"world/triggers\"]\n\tS.models = ctx.systems[\"world/models\"]\n\tS.motion = ctx.systems[\"player/motion\"]\n\tS.feel = ctx.systems[\"fx/feel\"]\n\tS.style = ctx.systems[\"ui/style\"]\n\tS.gym = ctx.systems[\"player/training\"]\n\tlocal hud = ctx.shared[\"ui/hud\"]\n\tS.short = if hud then hud.short else tostring\n\tlocal map = workspace:WaitForChild(\"Map\")\n\tfor _, room in ctx.world.rooms do\n\t\tif room.area and room.area.role == \"pen\" then\n\t\t\tlocal home = build(room.id, map:WaitForChild(room.id))\n\t\t\ttable.insert(homes, home)\n\t\t\tS.zones:Prompt(home.pad, \"Shield\", function(p: Player)\n\t\t\t\tpress(p, home)\n\t\t\tend, 9, 0.3)\n\t\tend\n\tend\n\tS.pens.Drawn:Connect(offer)\n\tS.save.Ready:Connect(function(p: Player)\n\t\tlocal d = S.save:Get(p)\n\t\tlocal fresh = d ~= nil\n\t\tfor _ in d and d.found or {} do\n\t\t\tfresh = false\n\t\tend\n\t\tp:SetAttribute(\"Raids\", d and d.raids and d.raids.won or 0)\n\t\tprotect(p, if fresh then NEWCOMER else ARRIVAL, \"newcomer\")\n\tend)\n\tPlayers.PlayerRemoving:Connect(function(p: Player)\n\t\tlocal mine, theirs = raids[p], victims[p]\n\t\tif mine then\n\t\t\tfail(mine, \"gone\", \"Gone\")\n\t\tend\n\t\tif theirs then\n\t\t\t-- The save keeps the find for its owner, the thief goes empty.\n\t\t\tstop(theirs, \"gone\")\n\t\t\tS.feel:Cue(theirs.thief, \"fail\", { text = \"The owner left\" })\n\t\tend\n\t\tshields[p] = nil\n\t\tcharged[p] = nil\n\t\trested[p] = nil\n\t\tstumbles[p] = nil\n\t\tpaces[p] = nil\n\t\tfocused[p] = nil\n\tend)\nend\nfunction S:Start()\n\tlocal slow = 0\n\twhile true do\n\t\ttask.wait(BEAT)\n\t\tlocal list = {}\n\t\tfor _, raid in raids do\n\t\t\ttable.insert(list, raid)\n\t\tend\n\t\tfor _, raid in list do\n\t\t\tif raids[raid.thief] == raid then\n\t\t\t\tfollow(raid)\n\t\t\tend\n\t\tend\n\t\tsettle()\n\t\tlocal now = clock()\n\t\tfor p, ends in stumbles do\n\t\t\tif now >= ends then\n\t\t\t\tstumbles[p] = nil\n\t\t\t\tif not raids[p] then\n\t\t\t\t\tpace(p, nil)\n\t\t\t\t\tS.motion:Stop(p)\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\t\tslow += 1\n\t\tif slow % 3 == 0 then\n\t\t\tfor _, home in homes do\n\t\t\t\trefresh(home)\n\t\t\tend\n\t\tend\n\tend\nend\nreturn S\n"
+   },
+   {
+    "name": "RaidView",
+    "side": "client",
+    "purpose": "Line of light, pulse and hidden prompts during a raid",
+    "source": "--!strict\n-- Shows a chase to the two players in it: a line of light to the pen or to the\n-- thief, and a pulse that gets faster the closer the other one is.\nlocal Players = game:GetService(\"Players\")\nlocal TweenService = game:GetService(\"TweenService\")\nlocal player = Players.LocalPlayer\nlocal S = {} :: any\n\nlocal HOME = Color3.fromRGB(125, 255, 176)\nlocal HUNT = Color3.fromRGB(255, 70, 62)\n\nlocal function bodyOf(p: Player?): BasePart?\n\tlocal character = p and p.Character\n\tlocal root = character and character:FindFirstChild(\"HumanoidRootPart\")\n\treturn if root and root:IsA(\"BasePart\") then root else nil\nend\nlocal function other(id: any): Player?\n\tfor _, p in Players:GetPlayers() do\n\t\tif p.UserId == id then\n\t\t\treturn p\n\t\tend\n\tend\n\treturn nil\nend\n\n-- Nobody steals from the own pen, and nobody carries two things.\nlocal function watchPens()\n\tlocal map = workspace:WaitForChild(\"Map\")\n\twhile true do\n\t\tlocal busy = player:GetAttribute(\"RaidEnds\") ~= nil\n\t\tfor _, area in map:GetChildren() do\n\t\t\tfor _, node in area:GetChildren() do\n\t\t\t\tif node.Name == \"Find\" and node:IsA(\"Model\") then\n\t\t\t\t\tlocal prompt = node:FindFirstChild(\"Steal\", true)\n\t\t\t\t\tif prompt and prompt:IsA(\"ProximityPrompt\") then\n\t\t\t\t\t\tprompt.Enabled = not busy and prompt:GetAttribute(\"OwnerId\") ~= player.UserId\n\t\t\t\t\tend\n\t\t\t\telseif node.Name == \"Fence\" and not node:GetAttribute(\"Risen\") then\n\t\t\t\t\t-- A new fence rises out of the ground.\n\t\t\t\t\tnode:SetAttribute(\"Risen\", true)\n\t\t\t\t\tfor _, part in node:GetChildren() do\n\t\t\t\t\t\tif part:IsA(\"BasePart\") and not S.style:Still() then\n\t\t\t\t\t\t\tlocal place = part.CFrame\n\t\t\t\t\t\t\tpart.CFrame = place - Vector3.new(0, 8, 0)\n\t\t\t\t\t\t\tTweenService:Create(\n\t\t\t\t\t\t\t\tpart,\n\t\t\t\t\t\t\t\tTweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),\n\t\t\t\t\t\t\t\t{ CFrame = place }\n\t\t\t\t\t\t\t):Play()\n\t\t\t\t\t\tend\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\t\ttask.wait(0.3)\n\tend\nend\n\nfunction S:Init(_cfg: any, ctx: any)\n\tS.feel = ctx.systems[\"fx/feel\"]\n\tS.style = ctx.systems[\"ui/style\"]\nend\nfunction S:Start()\n\ttask.spawn(watchPens)\n\tlocal goal = Instance.new(\"Attachment\")\n\tgoal.Name = \"RaidGoal\"\n\tgoal.Parent = workspace.Terrain\n\tlocal line = Instance.new(\"Beam\")\n\tline.Name = \"RaidLine\"\n\tline.Attachment1 = goal\n\tline.Width0 = 0.5\n\tline.Width1 = 1.6\n\tline.LightEmission = 0.7\n\tline.FaceCamera = true\n\tline.Transparency = NumberSequence.new({\n\t\tNumberSequenceKeypoint.new(0, 1),\n\t\tNumberSequenceKeypoint.new(0.12, 0.2),\n\t\tNumberSequenceKeypoint.new(1, 0.35),\n\t})\n\tline.Enabled = false\n\tline.Parent = workspace.Terrain\n\tlocal nextPulse = 0\n\twhile true do\n\t\tlocal loot = player:GetAttribute(\"RaidEnds\") ~= nil\n\t\tlocal rival = other(if loot then player:GetAttribute(\"RaidFrom\") else player:GetAttribute(\"ThiefId\"))\n\t\tlocal body, enemy = bodyOf(player), bodyOf(rival)\n\t\tlocal at: Vector3? = nil\n\t\tif loot then\n\t\t\tlocal home = player:GetAttribute(\"FocusAt\")\n\t\t\tat = if typeof(home) == \"Vector3\" then home else nil\n\t\telseif enemy then\n\t\t\tat = enemy.Position\n\t\tend\n\t\tif body and at then\n\t\t\tlocal foot = body:FindFirstChild(\"RaidFoot\")\n\t\t\tif not foot then\n\t\t\t\tlocal new = Instance.new(\"Attachment\")\n\t\t\t\tnew.Name = \"RaidFoot\"\n\t\t\t\tnew.Position = Vector3.new(0, -2, 0)\n\t\t\t\tnew.Parent = body\n\t\t\t\tfoot = new\n\t\t\tend\n\t\t\tline.Attachment0 = foot :: Attachment\n\t\t\tline.Color = ColorSequence.new(if loot then HOME else HUNT)\n\t\t\tgoal.WorldPosition = at\n\t\t\tline.Enabled = true\n\t\t\tlocal now = os.clock()\n\t\t\tif enemy and now >= nextPulse then\n\t\t\t\t-- 60 studs away it is a slow pulse, right behind you it races.\n\t\t\t\tlocal near = 1 - math.clamp((enemy.Position - body.Position).Magnitude / 60, 0, 1)\n\t\t\t\tnextPulse = now + 1.1 - near * 0.85\n\t\t\t\tS.feel:Note(if loot then -17 else -5 + math.floor(near * 12), 0.35 + near * 0.35)\n\t\t\t\tS.feel:Heat(0.03 + near * 0.05)\n\t\t\tend\n\t\t\ttask.wait(0.05)\n\t\telse\n\t\t\tline.Enabled = false\n\t\t\ttask.wait(0.25)\n\t\tend\n\tend\nend\nreturn S\n"
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "A thief brings a creature home",
+    "covers": "PenRaids",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "join",
+      "who": "Ben"
+     },
+     {
+      "do": "wait",
+      "seconds": 2
+     },
+     {
+      "do": "give",
+      "who": "Ann",
+      "attribute": "Owned",
+      "value": 1
+     },
+     {
+      "do": "wait",
+      "seconds": 155
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "pen@Ann/Find"
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "RaidEnds",
+      "op": "min",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Rate",
+      "op": "max",
+      "value": 0
+     },
+     {
+      "do": "go",
+      "who": "Ben",
+      "at": "pen@Ben/Drop"
+     },
+     {
+      "do": "wait",
+      "seconds": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "RaidResult",
+      "op": "is",
+      "value": "won"
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "Raids",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "Rate",
+      "op": "min",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Robbed",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Rate",
+      "op": "max",
+      "value": 0
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "ShieldEnds",
+      "op": "min",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "name": "The owner catches the thief",
+    "covers": "PenRaids",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "join",
+      "who": "Ben"
+     },
+     {
+      "do": "wait",
+      "seconds": 2
+     },
+     {
+      "do": "give",
+      "who": "Ann",
+      "attribute": "Owned",
+      "value": 1
+     },
+     {
+      "do": "wait",
+      "seconds": 155
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "pen@Ann/Find"
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "RaidEnds",
+      "op": "min",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Rate",
+      "op": "max",
+      "value": 0
+     },
+     {
+      "do": "wait",
+      "seconds": 3
+     },
+     {
+      "do": "go",
+      "who": "Ann",
+      "at": "Ben/HumanoidRootPart"
+     },
+     {
+      "do": "wait",
+      "seconds": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "RaidResult",
+      "op": "is",
+      "value": "caught"
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Saved",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Rate",
+      "op": "min",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "Rate",
+      "op": "max",
+      "value": 0
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "pen@Ann/Find"
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "StealReason",
+      "op": "is",
+      "value": "Resting"
+     }
+    ]
+   },
+   {
+    "name": "A raised shield refuses thieves, later they can try again",
+    "covers": "PenRaids",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "join",
+      "who": "Ben"
+     },
+     {
+      "do": "wait",
+      "seconds": 2
+     },
+     {
+      "do": "give",
+      "who": "Ann",
+      "attribute": "Owned",
+      "value": 1
+     },
+     {
+      "do": "wait",
+      "seconds": 155
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "pen@Ann/Shield"
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "ShieldEnds",
+      "op": "min",
+      "value": 1
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "pen@Ann/Find"
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "StealReason",
+      "op": "is",
+      "value": "Shielded"
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "StealDenied",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Rate",
+      "op": "min",
+      "value": 1
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "pen@Ann/Shield"
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "ShieldDenied",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "wait",
+      "seconds": 46
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "pen@Ann/Find"
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "RaidEnds",
+      "op": "min",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "name": "Newcomers are protected",
+    "covers": "PenRaids",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "join",
+      "who": "Ben"
+     },
+     {
+      "do": "wait",
+      "seconds": 2
+     },
+     {
+      "do": "give",
+      "who": "Ann",
+      "attribute": "Owned",
+      "value": 1
+     },
+     {
+      "do": "wait",
+      "seconds": 1
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "pen@Ann/Find"
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "StealReason",
+      "op": "is",
+      "value": "Shielded"
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "StealDenied",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Rate",
+      "op": "min",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "name": "The owner leaves in the middle of a raid",
+    "covers": "PenRaids",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "join",
+      "who": "Ben"
+     },
+     {
+      "do": "wait",
+      "seconds": 2
+     },
+     {
+      "do": "give",
+      "who": "Ann",
+      "attribute": "Owned",
+      "value": 1
+     },
+     {
+      "do": "wait",
+      "seconds": 155
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "pen@Ann/Find"
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "RaidEnds",
+      "op": "min",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Rate",
+      "op": "max",
+      "value": 0
+     },
+     {
+      "do": "leave",
+      "who": "Ann"
+     },
+     {
+      "do": "wait",
+      "seconds": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "RaidResult",
+      "op": "is",
+      "value": "gone"
+     },
+     {
+      "do": "go",
+      "who": "Ben",
+      "at": "pen@Ben/Drop"
+     },
+     {
+      "do": "wait",
+      "seconds": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "Rate",
+      "op": "max",
+      "value": 0
+     }
+    ]
+   },
+   {
+    "name": "The thief leaves and the creature goes back",
+    "covers": "PenRaids",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "join",
+      "who": "Ben"
+     },
+     {
+      "do": "wait",
+      "seconds": 2
+     },
+     {
+      "do": "give",
+      "who": "Ann",
+      "attribute": "Owned",
+      "value": 1
+     },
+     {
+      "do": "wait",
+      "seconds": 155
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "pen@Ann/Find"
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "RaidEnds",
+      "op": "min",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Rate",
+      "op": "max",
+      "value": 0
+     },
+     {
+      "do": "leave",
+      "who": "Ben"
+     },
+     {
+      "do": "wait",
+      "seconds": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Rate",
+      "op": "min",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "name": "Too slow means nothing gained",
+    "covers": "PenRaids",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "join",
+      "who": "Ben"
+     },
+     {
+      "do": "wait",
+      "seconds": 2
+     },
+     {
+      "do": "give",
+      "who": "Ann",
+      "attribute": "Owned",
+      "value": 1
+     },
+     {
+      "do": "wait",
+      "seconds": 155
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "pen@Ann/Find"
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "RaidEnds",
+      "op": "min",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Rate",
+      "op": "max",
+      "value": 0
+     },
+     {
+      "do": "wait",
+      "seconds": 95
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "RaidResult",
+      "op": "is",
+      "value": "late"
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Rate",
+      "op": "min",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "Rate",
+      "op": "max",
+      "value": 0
+     }
+    ]
+   }
+  ]
+ },
+ "proof": {
+  "build": "mach-ein-spiel-wie-steal-an-egg-nach-288e82f4-093c-4057-8fb9-93f031236f62",
+  "asked": "Every creature standing in another player's pen can be stolen. You walk into a rival's pen, hold a prompt at the creature you want for about two seconds, and it hops onto your back. From that moment everybody sees you: you glow, a beacon with your loot stands above your head, you run slower than normal and an alarm sounds for the owner, with your name, the name of the creature and an arrow that leads to you. Now it is a chase home. Reach your own pen and the creature is yours for good and earns for you. If the owner touches you on the way, or you fall, die or run out of time, the creature jumps back to its owner, you stumble and have to wait a moment before the next raid. The owner who catches a thief gets a small coin reward. Each pen has a shield button at its entrance: it closes a visible energy fence for a short while in which nobody can steal, then it needs time to recharge, so owners choose between staying home and going out for more. New players are protected at first and nobody can be robbed again and again: after a successful theft the pen is shielded for free for a while. The creature always belongs to exactly one player, also when somebody leaves the server in the middle of a raid.",
+  "attempts": 2,
+  "date": "2026-12-23T11:47:04.177Z",
+  "games": [
+   {
+    "prompt": "\"Nest Bandits\" on a bright, cheerful meadow. Throw an egg as far as possible and bring home the creatures it finds. Train on better and better equipment to throw further. Creatures live in the player's own pen, earn money by themselves and come in four rarities. Better trails carry the egg further.",
+    "gates": [
+     "selene",
+     "luau-lsp",
+     "rojo",
+     "place",
+     "entry",
+     "custom",
+     "rules",
+     "boot",
+     "client",
+     "start",
+     "site",
+     "extras",
+     "scenario"
+    ],
+    "scenarios": 7
+   },
+   {
+    "prompt": "Throw an egg as far as possible and bring home the monsters it finds in a neon city.",
+    "gates": [
+     "selene",
+     "luau-lsp",
+     "rojo",
+     "place",
+     "entry",
+     "custom",
+     "rules",
+     "boot",
+     "client",
+     "start",
+     "site",
+     "extras",
+     "scenario"
+    ],
+    "scenarios": 7
+   }
+  ],
+  "status": "Passed every local check in two games. Not seen in Roblox Studio."
+ }
+}

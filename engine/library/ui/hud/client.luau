@@ -235,8 +235,11 @@ function S:Start()
 		-- A personal goal wins over the goal of the whole server.
 		local own = player:GetAttribute("Objective")
 		local source: Instance = if type(own) == "string" and own ~= "" then player else root
-		local text = tostring(source:GetAttribute("Objective") or "")
-		local more = tostring(source:GetAttribute("Hint") or "")
+		-- Something urgent takes the card for a while without fighting over it.
+		local focus = player:GetAttribute("Focus")
+		local urgent = type(focus) == "string" and focus ~= ""
+		local text = if urgent then focus :: string else tostring(source:GetAttribute("Objective") or "")
+		local more = tostring((if urgent then player:GetAttribute("FocusHint") else source:GetAttribute("Hint")) or "")
 		if text ~= title.Text and text ~= "" then
 			style:Pop(goal, 1.06)
 		end

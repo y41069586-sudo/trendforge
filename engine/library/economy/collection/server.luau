@@ -22,6 +22,10 @@ local function count(t: any): number
 	end
 	return n
 end
+-- Finds that left the pen but still belong to its owner keep their place.
+local function space(d: any): number
+	return slotsOf(d) - #S.rules.read(d.out)
+end
 local function rate(d: any): number
 	return S.rules.rate(S.cfg.kinds, S.rules.read(d.pen), count(d.found), S.cfg.bonus)
 end
@@ -49,7 +53,7 @@ function S:Kind(find: any): any
 end
 function S:Full(p: Player): boolean
 	local d = profile(p)
-	return d ~= nil and #S.rules.read(d.pen) >= slotsOf(d)
+	return d ~= nil and #S.rules.read(d.pen) >= space(d)
 end
 function S:NextSlot(p: Player): number?
 	local d = profile(p)
@@ -131,6 +135,9 @@ local function draw(p: Player)
 			model.Parent = pen.map
 			pen.shown[i] = model
 		end
+		if pen.shown[i] then
+			pen.shown[i]:SetAttribute("Slot", i)
+		end
 	end
 	local price = S.rules.price(S.cfg, slots)
 	local more = part(pen, "More")
@@ -138,6 +145,7 @@ local function draw(p: Player)
 		more.Transparency = if price then 0 else 1
 		label(part(pen, "MoreSign"), if price then `New place\n${S.short(price)}` else "Pen complete")
 	end
+	S.Drawn:Fire(p)
 end
 local function claim(p: Player)
 	if own[p] then
@@ -173,6 +181,99 @@ end
 function S:Redraw(p: Player)
 	draw(p)
 	publish(p)
+end
+-- Who owns the pen in this area, nobody if it is free.
+function S:Owner(areaId: string): Player?
+	for _, pen in pens do
+		if pen.id == areaId then
+			return pen.owner
+		end
+	end
+	return nil
+end
+-- Everything that stands in a pen, in the order of its places.
+function S:List(p: Player): { any }
+	local d, pen = profile(p), own[p]
+	local list = {}
+	if d and pen then
+		for i, find in S.rules.read(d.pen) do
+			table.insert(list, {
+				slot = i,
+				find = find,
+				name = S.cfg.kinds[find.kind].name,
+				value = S.rules.value(S.cfg.kinds, find),
+				model = pen.shown[i],
+			})
+		end
+	end
+	return list
+end
+-- Takes a find out of a pen. It earns nothing and still belongs to its owner
+-- until :Return or :Lose. If nobody decides, it is back at the next join.
+function S:Take(p: Player, slot: number): any
+	local taken: any = nil
+	local ok = S.save:Update(p, function(d)
+		local list, out = S.rules.read(d.pen), S.rules.read(d.out)
+		if not list[slot] then
+			return false
+		end
+		taken = table.remove(list, slot)
+		table.insert(out, taken)
+		d.pen, d.out = S.rules.write(list), S.rules.write(out)
+		return true
+	end)
+	if not ok then
+		return nil
+	end
+	draw(p)
+	publish(p)
+	return taken
+end
+local function settle(p: Player, find: any, back: boolean): boolean
+	local ok = S.save:Update(p, function(d)
+		local out = S.rules.read(d.out)
+		for i, f in out do
+			if f.kind == find.kind and f.coat == find.coat then
+				table.remove(out, i)
+				if back then
+					local list = S.rules.read(d.pen)
+					table.insert(list, f)
+					d.pen = S.rules.write(list)
+				end
+				d.out = S.rules.write(out)
+				return true
+			end
+		end
+		return false
+	end)
+	draw(p)
+	publish(p)
+	return ok
+end
+function S:Return(p: Player, find: any): boolean
+	return settle(p, find, true)
+end
+function S:Lose(p: Player, find: any): boolean
+	return settle(p, find, false)
+end
+-- Puts a find into a pen without carrying it there. False if it is full.
+function S:Add(p: Player, find: any): boolean
+	local ok = S.save:Update(p, function(d)
+		local list = S.rules.read(d.pen)
+		if #list >= space(d) then
+			return false
+		end
+		table.insert(list, { kind = find.kind, coat = find.coat })
+		d.pen = S.rules.write(list)
+		d.found = d.found or {}
+		d.found[tostring(find.kind)] = true
+		return true
+	end)
+	if ok then
+		draw(p)
+		publish(p)
+	end
+	return ok
 end
 function S:Drop(p: Player)
 	if held[p] then
@@ -216,7 +317,7 @@ local function place(p: Player)
 		local key = tostring(find.kind)
 		fresh = not d.found[key]
 		d.found[key] = true
-		local _, out = S.rules.put(S.cfg.kinds, list, slotsOf(d), find)
+		local _, out = S.rules.put(S.cfg.kinds, list, space(d), find)
 		d.pen = S.rules.write(list)
 		spare = out
 		return true
@@ -264,6 +365,7 @@ function S:Init(cfg: any, ctx: any)
 	S.style = ctx.systems["ui/style"]
 	local signal = ctx.shared["core/signal"]
 	S.Placed, S.Sold, S.Grew, S.Away = signal.new(), signal.new(), signal.new(), signal.new()
+	S.Drawn = signal.new()
 	local map = workspace:WaitForChild("Map")
 	for _, room in ctx.world.rooms do
 		if room.area and room.area.role == "pen" then
@@ -283,6 +385,14 @@ function S:Init(cfg: any, ctx: any)
 	assert(#pens > 0, "A collection needs an area with the role pen")
 	S.save.Ready:Connect(function(p: Player)
 		claim(p)
+		S.save:Update(p, function(d)
+			local out, list = S.rules.read(d.out), S.rules.read(d.pen)
+			for _, find in out do
+				table.insert(list, find)
+			end
+			d.out, d.pen = nil, S.rules.write(list)
+			return #out > 0
+		end)
 		local d = profile(p)
 		if d and d.seen and d.pen then
 			local coins = S.rules.away(cfg, rate(d), os.time() - d.seen)

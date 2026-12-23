@@ -86,7 +86,7 @@ export const CustomModule = z.object({
 
 /** One action or expectation of a played scenario. */
 const Step = z.strictObject({
-  do: z.enum(["join", "leave", "go", "use", "touch", "hurt", "wait", "expect"]),
+  do: z.enum(["join", "leave", "go", "use", "touch", "hurt", "wait", "give", "expect"]),
   /** Player name. For expect without `at`: whose value. */
   who: Identifier.max(20).optional(),
   /** Room, or part as Room/Part. Parts made at runtime as Workspace/Name. */
@@ -111,7 +111,10 @@ export const Scenario = z
         ctx.addIssue({ code: "custom", path: ["steps", i], message });
       if (s.do !== "wait" && s.do !== "expect" && !s.who) say("needs who");
       if (["go", "use", "touch"].includes(s.do) && !s.at) say("needs at");
-      if (s.do === "expect" && !s.attribute) say("needs attribute");
+      if (["expect", "give"].includes(s.do) && !s.attribute)
+        say("needs attribute");
+      if (s.do === "give" && typeof s.value !== "number")
+        say("needs a number as value");
       if (
         s.do === "expect" &&
         !["remember", "changed"].includes(s.op ?? "is") &&

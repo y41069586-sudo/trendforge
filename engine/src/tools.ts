@@ -28,6 +28,13 @@ const definitions = {
     query,
   ],
   search_library: ["Find systems. Use an exact id to get config, server and client method signatures and signals.", query],
+  read_library: [
+    "Read the source of one side of a library system: shared (pure functions), server or client.",
+    z.strictObject({
+      id: z.string().max(60),
+      side: z.enum(["shared", "server", "client"]),
+    }),
+  ],
   search_skills: [
     "Find previously tested local candidates by description.",
     query,
@@ -94,6 +101,12 @@ export function workspace(dir: string, skills: string) {
         const { id, summary, config, dependsOn } = item;
         return { id, summary, config, dependsOn, runtime: runtimeApi(item) };
       }
+      case "read_library": {
+        const { id, side } = definitions.read_library[1].parse(input);
+        const item = loadLibrary().get(id);
+        if (!item?.sides[side]) throw Error(id + " has no " + side + " side");
+        return readFileSync(join(item.dir, side + ".luau"), "utf8");
+      }
       case "search_skills":
         return searchSkills(skills, query.parse(input).query)
           .slice(0, 4)
@@ -158,7 +171,12 @@ export function workspace(dir: string, skills: string) {
 
 // Inspect only installed library modules. Never resolve a model-supplied path.
 export function runtimeApi(system: LibrarySystem) {
-  const api: Partial<Record<"server" | "client", { methods: string[]; signals: string[] }>> = {};
+  const api: Partial<Record<"server" | "client", { methods: string[]; signals: string[] }>> & { shared?: string[] } = {};
+  if (system.sides.shared)
+    api.shared = Array.from(
+      readFileSync(join(system.dir, "shared.luau"), "utf8").matchAll(/^function \w+\.([A-Za-z]\w*\(.*)$/gm),
+      (m) => m[1].trim(),
+    );
   for (const side of ["server", "client"] as const) {
     if (!system.sides[side]) continue;
     const source = readFileSync(join(system.dir, side + ".luau"), "utf8");
@@ -167,9 +185,9 @@ export function runtimeApi(system: LibrarySystem) {
       (m) => m[1].trim(),
     );
     const signals = Array.from(
-      source.matchAll(/^\s*\w+\.(\w+)\s*=\s*ctx\.shared\["core\/signal"\]\.new\(/gm),
-      (m) => m[1],
-    );
+      source.matchAll(/^\s*(\w+\.[A-Z]\w*(?:, \w+\.[A-Z]\w*)*)\s*=\s*(?:ctx\.shared\["core\/signal"\]|signal)\.new\(/gm),
+      (m) => m[1].split(", ").map((s) => s.split(".")[1]),
+    ).flat();
     api[side] = { methods, signals };
   }
   return api;

@@ -1,7 +1,7 @@
 {
   "id": "camera/sequence",
   "title": "Cutscenes und Kamera",
-  "summary": "Cutscenes aus Kamera-Einstellungen: jede Einstellung fährt von einem Kamera-Punkt zu einem anderen (Parts im Ordner Workspace.Trendforge.Cameras, deren CFrame die Kamera-Pose ist; entweder vom Level-Bau gesetzt oder über config.points aus Position + Blickziel erzeugt), mit Easing und Sichtfeld. Dazu Untertitel und benannte Ereignisse zu festen Zeiten, Kinobalken, Überspringen-Knopf, Spielersteuerung währenddessen gesperrt. Server: ctx.systems[\"camera/sequence\"]:PlayFor(player oder \"all\", name). Client: :Play(name) (wartet bis Ende), :Shake(stärke, sekunden) für Jumpscares/Explosionen, :OnCue(fn(name)) für Ereignisse (z. B. Tür knallt genau bei 2,5 s). Für Story-Intros, Boss-Auftritte, Jumpscares, Kapitelwechsel. Team playback uses server time and majority skip. Optional subtitle speaker and German text (de) fall back to text.",
+  "summary": "Cutscenes made of camera shots: each shot moves from one camera point to another (parts in Workspace.Trendforge.Cameras whose CFrame is the pose, from the map or from config.points with position and look target) with easing and field of view. Subtitles, named events at fixed times, cinema bars, a skip button, controls locked meanwhile. Server: ctx.systems[\"camera/sequence\"]:PlayFor(player or \"all\", name). Client: :Play(name) waits until the end, :Shake(strength, seconds) for scares and explosions, :OnCue(fn(name)) for events, for example a door that slams exactly at 2.5 s. For story intros, boss entrances, scares and chapter changes. Team playback uses server time and majority skip. Optional subtitle speaker and German text (de) fall back to text.",
   "genres": [
     "any"
   ],

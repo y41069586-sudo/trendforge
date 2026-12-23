@@ -1,6 +1,6 @@
 import { forecast, rates } from "./forecast.ts";
 import { learn, recall, guidance } from "./memory.ts";
-import { factsOf, prepare, type Looking } from "./prepare.ts";
+import { factsOf, prepare, type Looking, type Prepared } from "./prepare.ts";
 import {
   direct,
   storyboard,
@@ -81,6 +81,7 @@ import {
   type GateResult,
 } from "./gates.ts";
 import { remember, searchSkills, reuse, reusableMechanic } from "./skills.ts";
+import { compileWith, inventGame, recallGame, type Lesson } from "./invent.ts";
 import { simulate } from "./simulation.ts";
 import { loadLibrary } from "./library.ts";
 import { searchLibrary, searchDocs } from "./reference.ts";
@@ -177,6 +178,8 @@ export type Options = {
   signal?: AbortSignal;
   replayOnly?: boolean;
   specialists?: boolean;
+  /** Lets a model write missing abilities into a planned game instead of designing everything. On for real models. */
+  learn?: boolean;
   /** Checks the exported world from planned viewpoints and tries local repairs. "full" also draws them. */
   visual?: "quick" | "full";
   base?: string;
@@ -244,10 +247,22 @@ function keepsExpectations(
   const match = after?.find((s) => s.name === before.name);
   return !!match && demands(match) === demands(before);
 }
+/** What a study found out about the game a prompt names. */
+const referenceOf = (prepared?: Prepared) =>
+  prepared?.reference?.study && {
+    title: prepared.reference.title,
+    parts: prepared.reference.study.findings
+      .filter((f) => f.sure)
+      .map((f) => f.id),
+  };
 /** A valid open layout for the actions of a brief, as a start for the model. */
 function outline(prompt: string) {
   try {
-    return compileWorld(prompt).world;
+    const world = structuredClone(compileWorld(prompt).world) as World;
+    // The layout is the help. Hundreds of model parts would fill the whole context.
+    if (world.site) delete world.site.models;
+    for (const room of world.rooms) if (room.area) delete room.area.set;
+    return world;
   } catch {
     return undefined;
   }
@@ -540,7 +555,13 @@ export async function generate(
       );
     if (
       directionPlan &&
-      !["mechanic", "asset-curator", "place-designer"].includes(agent)
+      ![
+        "mechanic",
+        "asset-curator",
+        "place-designer",
+        "reader",
+        "inventor",
+      ].includes(agent)
     ) {
       data = {
         ...(data as object),
@@ -742,7 +763,8 @@ export async function generate(
         return notes[agent];
       }
       if (agent === "mechanic") return implementation.parse(answer);
-      if (agent === "place-designer") return answer;
+      if (["place-designer", "reader", "inventor"].includes(agent))
+        return answer;
       const shape = roles[agent as Role].shape;
       const fields = z.record(z.string(), z.unknown()).parse(answer);
       if (
@@ -786,6 +808,10 @@ export async function generate(
         open: WorldFinding[];
       }
     | undefined;
+  const learned: { used: string[]; lessons: Lesson[] } = {
+    used: [],
+    lessons: [],
+  };
   const history: Finding[][] = [];
   const reviews: Array<
     ReturnType<typeof reviewExperience> & { round: number }
@@ -862,6 +888,26 @@ export async function generate(
     }
     if (!draft && options.replayOnly)
       throw Error("No matching verified skill digest");
+    // What the engine learned before counts like a building block.
+    const abilityDir = join(skills, "abilities");
+    const recalled =
+      !draft && !options.replayOnly && !trend
+        ? await local("ability-search", () =>
+            recallGame(
+              abilityDir,
+              localBrief,
+              [asked.prompt, twist].filter(Boolean).join(". "),
+              referenceOf(prepared),
+            ),
+          )
+        : undefined;
+    if (recalled && !recalled.open.length && !twist) {
+      draft = await local("world", () =>
+        compileWith(recalled.base, recalled.use),
+      );
+      mode = "local-world";
+      learned.used = recalled.use.map((a) => a.id);
+    }
     if (!draft && !model && buildable(req, localBrief)) {
       draft = await local("world", () => compileWorld(localBrief));
       mode = "local-world";
@@ -888,6 +934,30 @@ export async function generate(
       Buffer.byteLength([prompt, twist].filter(Boolean).join(". ")),
     );
     save("estimate.json", estimateBeforeBuild);
+    if (
+      !draft &&
+      model?.protocol &&
+      (options.learn ?? !model.fixture) &&
+      !trend
+    ) {
+      const game = await inventGame({
+        prompt: [asked.prompt, twist].filter(Boolean).join(". "),
+        reference: referenceOf(prepared)?.title,
+        facts: prepared && factsOf(prepared),
+        folder: abilityDir,
+        dir,
+        build: id,
+        ask,
+        local,
+        save,
+      });
+      if (game) {
+        draft = game.spec;
+        mode = "local-world";
+        learned.used = game.use.map((a) => a.id);
+        learned.lessons = game.lessons;
+      }
+    }
     if (!draft) {
       mode = model?.fixture ? "test-model" : "model";
       const design = await ask("designer", {
@@ -1135,7 +1205,11 @@ export async function generate(
         }
         if (model?.protocol && !spec.tests.length)
           throw Error("Architect must provide acceptance tests");
-        if (model?.protocol && spec.custom.some((m) => !m.checks?.length))
+        if (
+          model?.protocol &&
+          mode !== "local-world" &&
+          spec.custom.some((m) => !m.checks?.length)
+        )
           throw Error("Custom module missing checks");
         const unplayed = spec.custom.find(
           (m) =>
@@ -1282,6 +1356,8 @@ export async function generate(
           "Studio playthrough and screenshots",
           "originality review",
         ];
+        for (const l of learned.lessons.filter((l) => !l.kept))
+          pending.push("Not learned yet: " + l.title);
         if (incomplete)
           pending.push("Not completed as a whole game: " + incomplete);
         if (mode === "model" || mode === "test-model") {
@@ -1595,6 +1671,7 @@ export async function generate(
     place,
     coverage,
     mechanics,
+    learned,
     quality: profile
       ? decision(
           id,

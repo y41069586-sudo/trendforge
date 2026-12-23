@@ -44,6 +44,15 @@ export type Message = {
 };
 export type Turn = { system: string; messages: Message[]; tools: unknown[] };
 
+/** Bytes a conversation may grow to and tokens of one answer. Writing code needs both. */
+export function sizeOf(turn: Turn) {
+  const first = turn.messages[0]?.content;
+  const inventing =
+    typeof first === "string" && first.startsWith('{"agent":"inventor"');
+  return inventing
+    ? { context: 480000, output: 24000 }
+    : { context: 120000, output: maxOutput };
+}
 export class Rejected extends Error {
   delay: number;
   constructor(status: number, delay: number) {
@@ -63,23 +72,26 @@ export function anthropic(): Model {
     throw Error("Paid model disabled");
   const prices = rates();
   const { input: base, output: out, write, read, cache } = prices;
-  const body = (text: string) =>
-    JSON.stringify({
-      ...(JSON.parse(text) as Turn),
+  const body = (text: string) => {
+    const turn = JSON.parse(text) as Turn;
+    return JSON.stringify({
+      ...turn,
       model: name,
-      max_tokens: maxOutput,
+      max_tokens: sizeOf(turn).output,
       ...(cache ? { cache_control: { type: "ephemeral" } } : {}),
     });
+  };
   return {
     name,
     protocol: "messages",
     prices,
     reserve(text) {
       const input = Buffer.byteLength(body(text)) + 4096;
-      if (input > 120000) throw Error("Context limit");
+      const { context, output } = sizeOf(JSON.parse(text) as Turn);
+      if (input > context) throw Error("Context limit");
       return {
-        tokens: input + maxOutput,
-        usd: (input * Math.max(base, write, read) + maxOutput * out) / 1e6,
+        tokens: input + output,
+        usd: (input * Math.max(base, write, read) + output * out) / 1e6,
       };
     },
     async complete(text, signal) {

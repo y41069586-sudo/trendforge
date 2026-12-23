@@ -232,6 +232,21 @@ npm run engine -- "..." --offline                                # no look at re
 
 `RISEBRICK_LOOK=off` turns the look off for the worker.
 
+## Learning a mechanic the engine does not know
+
+The planner knows ten activities. Whatever an idea needs beyond them is learned once and kept (`src/invent.ts`, `src/abilities.ts`):
+1. **Reading.** The `reader` role gets the prompt, the study of the named game, what each activity really brings and the abilities learned so far. It answers with sentences the planner understands and with what is missing.
+2. **Writing.** The planner builds that game. The `inventor` role gets its areas, part names and the methods of installed systems, reads library sources itself and writes an ability: rules, code, models, areas, creatures and scenarios with several players.
+3. **Playing.** Every answer is installed, built and run through all gates. Each scenario has to pass and has to fail with the module switched off. Findings go back, at most five tries. A repair may not drop or weaken a scenario.
+4. **Proof elsewhere.** The ability must pass in a second, different game. Then it goes to `skills/abilities/`, and a named game also keeps its reading.
+5. **Reuse.** From then on words or the name of the game are enough. The planner installs it without a model, in any theme.
+
+`abilities/` is the reviewed shelf that comes with the repository. `src/abilities.test.ts` plays everything on it in games it was not written for, so a change in the library cannot break it unnoticed. The first entry, `pen-raids` (steal creatures, run home, get caught, shield button, protection for newcomers), was written for "Mach ein Spiel wie Steal an Egg nach" by a Claude helper that answered the questions of the engine through files, with one repair. Nobody edited its code by hand. During the review only its search words were extended. No API model has run this yet, and nobody has played it in Studio. The server trusts the position of a thief, so a teleport cheat could win a raid. A player alone on a server has nobody to rob.
+
+## Smooth figures
+
+`world/skin` lays one closed surface over models made of round parts. The player's device calculates it from the same text lines (a distance field, smooth union, surface nets) in slices of a few milliseconds and shares one mesh between all copies of a kind and finish. Eyes, wings, crowns, glowing parts and everything built from blocks stay as they are. No upload is needed, but the owner of the game has to switch on "Allow Mesh / Image APIs" in the experience settings. Without it the parts simply stay visible, and the `client` gate plays both cases in the emulated client. How it looks and performs in Roblox is unmeasured.
+
 ## New mechanics
 
 Behavior that no building block covers has two ways into a game.
@@ -247,7 +262,7 @@ Behavior that no building block covers has two ways into a game.
 - Failures go to the programmer with the step that failed. Repairs may change code and walking routes but no expectation.
 - Model runs must cover every generated server module. The offline test builds a balance scale whose code passes its unit checks but fails in play, and repairs it once. A second run that weakens the expectation instead is refused.
 
-No real model has written such a module yet. The stand-in has no physics, so throwing, balancing objects and collisions still need Roblox.
+No API model has written such a module yet, a Claude helper has (see "Learning a mechanic the engine does not know"). The stand-in has no physics, so throwing, balancing objects and collisions still need Roblox.
 
 ## One look per idea
 

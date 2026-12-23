@@ -51,7 +51,8 @@ function S:Start()
 	local track: any = nil
 	while true do
 		task.wait(0.25)
-		local at = player:GetAttribute("GoalAt") or root:GetAttribute("GoalAt")
+		local urgent = player:GetAttribute("FocusAt")
+		local at = urgent or player:GetAttribute("GoalAt") or root:GetAttribute("GoalAt")
 		local character = player.Character
 		local body = character and character:FindFirstChild("HumanoidRootPart")
 		local show: boolean = false
@@ -59,7 +60,9 @@ function S:Start()
 			local distance = (at - body.Position).Magnitude
 			track = S.rules.follow(track, at.X, at.Y, at.Z, distance, os.clock())
 			-- Routes lead with their own markers while a run is on.
-			show = (S.rules.shown(track, distance, os.clock(), S.cfg) :: boolean)
+			-- What is urgent, such as somebody running away, is shown at once.
+			local due: boolean = if urgent then distance >= 9 else S.rules.shown(track, distance, os.clock(), S.cfg)
+			show = due
 				and player:GetAttribute("RunStart") == nil
 				and player:GetAttribute("RisebrickTitle") ~= true
 			if show then

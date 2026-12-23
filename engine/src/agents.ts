@@ -1,6 +1,12 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
-import { Rejected, type Model, type Message, type Completion } from "./llm.ts";
+import {
+  Rejected,
+  sizeOf,
+  type Completion,
+  type Message,
+  type Model,
+} from "./llm.ts";
 import { tools } from "./tools.ts";
 import { Contracts, GameSpec } from "./spec.ts";
 import type { Finding } from "./pipeline.ts";
@@ -74,6 +80,13 @@ export async function converse(
     { role: "user", content: JSON.stringify({ agent, data }) },
   ];
   const seen = new Set<string>();
+  // Running out of room ends the reading, not the whole build.
+  const { context } = sizeOf({ system, messages, tools });
+  const room = () =>
+    context -
+    8000 -
+    Buffer.byteLength(JSON.stringify({ system, messages, tools }));
+  let excused = false;
   for (let turn = 0; turn < 12; turn++) {
     const text = model.protocol
       ? JSON.stringify({ system, messages, tools })
@@ -97,13 +110,25 @@ export async function converse(
       try {
         return JSON.parse(response.text) as unknown;
       } catch {
-        throw Error("Model returned invalid JSON");
+        if (excused || !model.protocol || model.fixture)
+          throw Error("Model returned invalid JSON");
+        excused = true;
+        messages.push(
+          { role: "assistant", content: response.content! },
+          {
+            role: "user",
+            content:
+              "This is not valid JSON. Return the complete answer again as one JSON object without any other text.",
+          },
+        );
+        continue;
       }
     }
     if (!model.protocol || response.stop !== "tool_use" || calls.length > 12)
       throw Error("Invalid tool request");
     messages.push({ role: "assistant", content: response.content! });
-    const results = [];
+    const results: Extract<Message["content"], { type: "tool_result" }[]> = [];
+    let left = room();
     for (const call of calls) {
       if (seen.has(call.id)) throw Error("Duplicate tool id");
       seen.add(call.id);
@@ -113,8 +138,15 @@ export async function converse(
       try {
         const result = execute(call.name, call.input);
         content = typeof result === "string" ? result : JSON.stringify(result);
-        if (content.length > 12000)
-          content = content.slice(0, 12000) + " [truncated]";
+        // Half a source file is worse than none for somebody who calls it.
+        const most = call.name === "read_library" ? 40000 : 12000;
+        if (content.length > most)
+          content = content.slice(0, most) + " [truncated]";
+        if (Buffer.byteLength(content) > left) {
+          is_error = true;
+          content =
+            "No room is left in this conversation for this result. Give your final answer with what you know.";
+        }
       } catch (error) {
         is_error = true;
         content =
@@ -124,6 +156,7 @@ export async function converse(
               ? error.message.slice(0, 500)
               : "Tool failed";
       }
+      left -= Buffer.byteLength(content) * 1.1;
       results.push({
         type: "tool_result" as const,
         tool_use_id: call.id,
@@ -131,6 +164,8 @@ export async function converse(
         is_error,
       });
     }
+    if (turn === 10)
+      results.at(-1)!.content += "\nThis was the last tool turn. Answer now.";
     messages.push({ role: "user", content: results });
   }
   throw Error("Tool turn limit");

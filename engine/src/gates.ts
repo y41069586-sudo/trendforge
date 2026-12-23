@@ -265,7 +265,7 @@ export function scenarioGate(result: BuildResult): GateResult {
     "scripts/check-scenarios.luau",
     result.placeFile,
     "RISEBRICK_SCENARIO ",
-    [result.scenarios!],
+    [result.scenarios!, join(result.projectDir, "src/shared/Config.json")],
   );
 }
 

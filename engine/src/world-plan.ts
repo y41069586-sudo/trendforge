@@ -1334,8 +1334,26 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
   });
 }
 
+/** One sentence per activity that the planner reads as exactly this activity. */
+export const grammar: Record<Activity, string> = {
+  drive: "A race track with 3 laps",
+  fly: "Planes fly cargo from the airport to an outpost",
+  climb: "A parkour with checkpoints",
+  gather: "Players collect crystals in a field and sell them",
+  produce: "A factory tycoon with 4 plots",
+  contest: "An arena where two teams capture rings",
+  survive: "Players survive 5 minutes of storm in a shelter",
+  react: "When 3 players stand on the scale, the vault opens",
+  launch: "Throw an egg as far as possible and bring home the monsters it finds",
+  stride: "Every step makes you faster through stages with bigger and bigger gaps",
+};
 /** A playable open world for a brief, without a model. */
-export function compileWorld(prompt: string, base?: number) {
+export function compileWorld(
+  prompt: string,
+  base?: number,
+  /** Adds what no activity brings, before the game is rounded off. */
+  extend?: (spec: Parameters<typeof complete>[0]) => void,
+) {
   const brief = readBrief(prompt);
   if (!brief.activities.length)
     throw Error(
@@ -1614,6 +1632,7 @@ export function compileWorld(prompt: string, base?: number) {
     ],
     custom: [],
   };
+  extend?.(spec);
   // The mechanic is there. Everything around it makes it a whole game.
   return complete(spec, prompt, mood);
 }
