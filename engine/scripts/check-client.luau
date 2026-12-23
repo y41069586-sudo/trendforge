@@ -96,6 +96,7 @@ world.boot()
 settled("start")
 local p = world.join(spawn)
 local client = clients.attach(world, p)
+client.no_meshes = process.args[2] == "no-meshes"
 world.run(1)
 settled("client start")
 measure(client, "on the title screen")
@@ -327,6 +328,33 @@ local h = p.Character:FindFirstChildOfClass("Humanoid")
 h.Health = 40
 world.run(1)
 settled("damage")
+-- A smooth skin hides exactly the parts it replaces. Without it all of them show.
+local skins, bare, figures = 0, 0, 0
+for _, model in world.workspace:GetDescendants() do
+	if model:IsA("Model") and model:GetAttribute("Skin") then
+		local covered = 0
+		for _, part in model:GetChildren() do
+			if part:IsA("BasePart") and part.LocalTransparencyModifier == 1 then
+				covered += 1
+			end
+		end
+		if model:FindFirstChild("Skinned") then
+			skins += 1
+			assert(covered >= 2, model:GetFullName() .. " has a skin over parts that still show")
+		else
+			bare += 1
+			assert(covered == 0, model:GetFullName() .. " hides parts without a skin")
+		end
+	end
+	if model:IsA("BasePart") and model.Name:sub(-7) == "Skinned" then
+		figures += 1
+	end
+end
+if client.no_meshes then
+	assert(figures == 0 and bare > 0, "Models need their parts where meshes are not allowed")
+elseif #client.meshes > 0 then
+	assert(figures > 0, "Meshes were made and never shown")
+end
 assert(#findings == 0, table.concat(findings, "\n"))
 print(
 	"RISEBRICK_CLIENT "
@@ -341,5 +369,6 @@ print(
 			clientButtons = pressed,
 			clientSounds = #client.sounds,
 			clientParticles = client.particles,
+			clientSkins = figures,
 		})
 )

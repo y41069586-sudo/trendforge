@@ -216,9 +216,11 @@ export const headingOf = (turn: number) => outward[turn];
 
 /** The center line of a route as evenly spaced points, bends rounded off. */
 export function sample(site: Site, route: Route, every = 6): Vec[] {
-  const p = route.points.map(
-    ([x, z, y]): Vec => [x * site.step, y, z * site.step],
-  );
+  const p = route.points.map(([x, z, y]): Vec => [
+    x * site.step,
+    y,
+    z * site.step,
+  ]);
   const n = p.length;
   const dense: Vec[] = [];
   const straight = n === 2;
@@ -720,7 +722,7 @@ export function siteProblems(w: World): string[] {
     });
   const ground = (r: Room) => r.area!.height <= 2 && site.surround !== "void";
   const seen = new Set([start.id, ...(ground(start) ? [""] : [])]);
-  for (let n = 0; n < seen.size; ) {
+  for (let n = 0; n < seen.size;) {
     n = seen.size;
     if (seen.has("")) for (const r of areas) if (ground(r)) seen.add(r.id);
     for (const r of areas) if (seen.has(r.id) && ground(r)) seen.add("");
@@ -881,6 +883,26 @@ function model(
     );
 }
 
+/**
+ * Tells players' devices where a round model stands, so that world/skin can lay
+ * one smooth surface over it. Shows nothing by itself.
+ */
+function mark(m: Node, name: string, frame: Frame, key: string, scale: number) {
+  builder(m, frame)(
+    name + "_Skin",
+    [0, 0, 0],
+    [1, 1, 1],
+    "ffffff",
+    "SmoothPlastic",
+    { ghost: true },
+  );
+  const part = m[name + "_Skin"] as Node;
+  Object.assign(part.$properties as Node, { Tags: ["Skin"] });
+  part.$attributes = { Skin: key, SkinScale: scale };
+}
+const rounded = (lines: readonly string[]) =>
+  lines.filter((l) => /^(ball|egg)\|/.test(l)).length >= 3;
+
 /** One thing to pick up. Its first part is touched, the others vanish with it. */
 function find(put: Put, name: string, parts: Parts, at: number[], k: number) {
   parts.forEach((p, i) =>
@@ -896,6 +918,8 @@ function find(put: Put, name: string, parts: Parts, at: number[], k: number) {
 }
 
 export type SiteTools = {
+  /** The game brings world/skin along. */
+  skins?: boolean;
   assets: Record<string, { parts?: Parts }>;
   /** Sign text on the front of a part. */
   sign: (text: string) => Node;
@@ -976,6 +1000,8 @@ export function buildSite(w: World, map: Node, tools: SiteTools) {
         s.scale,
         { solid: false },
       );
+      if (tools.skins && rounded(site.models![s.model]))
+        mark(m, "Sky" + i, turned(flat(at), s.turn), s.model, s.scale);
     });
   }
   const count = Object.values(map).reduce(
@@ -2428,6 +2454,8 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       s.scale,
       s.y > 12 ? { solid: false } : {},
     );
+    if (tools.skins && rounded(site.models![s.model]))
+      mark(m, name, turned({ ...base, at: spot }, s.turn), s.model, s.scale);
     if (s.sign) (m[name + "_P0"] as Node).Sign = tools.sign(s.sign);
   });
   for (const t of r.things ?? []) buildThing(t, put, top, tools.sign);

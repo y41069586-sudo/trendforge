@@ -87,6 +87,52 @@ function M.attach(world: any, player: any): any
 		SetPosition = function() end,
 		SetImage = function() end,
 	}
+	-- Meshes made at run time: only what the documentation promises, with its limits.
+	client.meshes = {}
+	own.AssetService = {
+		CreateEditableMesh = function()
+			local shape: any = { points = {}, normals = {}, colors = {}, faces = {} }
+			local function add(kind: string, value: any): number
+				table.insert(shape[kind], value)
+				assert(kind ~= "points" or #shape.points <= 60000, "Too many vertices for a mesh")
+				assert(kind ~= "faces" or #shape.faces <= 20000, "Too many triangles for a mesh")
+				return #shape[kind]
+			end
+			function shape.AddVertex(_, at)
+				assert(typeof(at) == "Vector3" and at == at, "A vertex needs a place")
+				return add("points", at)
+			end
+			function shape.AddNormal(_, way)
+				assert(typeof(way) == "Vector3" and way == way, "Broken normal")
+				return add("normals", way)
+			end
+			function shape.AddColor(_, color, alpha)
+				assert(typeof(color) == "Color3" and type(alpha) == "number", "Broken color")
+				return add("colors", color)
+			end
+			function shape.AddTriangle(_, a, b, c)
+				assert(a ~= b and b ~= c and a ~= c, "A triangle needs three corners")
+				assert(shape.points[a] and shape.points[b] and shape.points[c], "Unknown vertex")
+				return add("faces", { a, b, c })
+			end
+			for name, kind in { SetFaceNormals = "normals", SetFaceColors = "colors" } do
+				shape[name] = function(_, face, ids)
+					assert(shape.faces[face] and #ids == 3, "Unknown face")
+					for _, id in ids do
+						assert(shape[kind][id], "Unknown id")
+					end
+				end
+			end
+			return shape
+		end,
+		CreateMeshPartAsync = function(_, content)
+			i.task.wait(0.05)
+			assert(not client.no_meshes, "Not allowed in this experience")
+			assert(content.mesh and #content.mesh.faces > 0, "The mesh is empty")
+			table.insert(client.meshes, content.mesh)
+			return i.make(nil, "MeshPart")
+		end,
+	}
 	client.own = own
 	local game = setmetatable({
 		GetService = function(_, name)
@@ -139,6 +185,11 @@ function M.attach(world: any, player: any): any
 	local env: any
 	env = setmetatable({
 		game = game,
+		Content = {
+			fromObject = function(mesh)
+				return { mesh = mesh }
+			end,
+		},
 		require = function(script: any)
 			assert(i.data[script] and i.data[script].class == "ModuleScript", "Attempted to call require with invalid argument(s)")
 			if loaded[script] == nil then

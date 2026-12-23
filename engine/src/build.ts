@@ -176,6 +176,8 @@ export function writeProject(
         side,
         checks: checks ?? [],
         // Its scenario runs Start on the full emulated server instead of stubs.
+        // Nothing to assert here: scenarios and the client gate run it in full.
+        covered: !checks?.length && !isolated && (side === "client" || !!spec.scenarios?.some((s) => s.covers === name)),
         played: !checks?.some((c) => c.kind === "count") && !!spec.scenarios?.some((s) => s.covers === name),
       })),
     ),
@@ -221,7 +223,7 @@ export function writeProject(
         StarterPlayerScripts: { Trendforge: { $path: "src/client" } },
       },
       Workspace: spec.world
-        ? workspaceFor(spec.world, spec.assets, configs["ui/style"]?.title as string)
+        ? workspaceFor(spec.world, spec.assets, configs["ui/style"]?.title as string, "world/skin" in configs)
         : {
             Baseplate: {
               $className: "Part",

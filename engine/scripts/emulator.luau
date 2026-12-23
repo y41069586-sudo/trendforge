@@ -38,7 +38,7 @@ local bases: { [string]: { string } } = {
 local events = {}
 for name in
 	string.gmatch(
-		"Touched TouchEnded Triggered PromptShown Changed PlayerAdded PlayerRemoving CharacterAdded CharacterRemoving Died HealthChanged OnServerEvent Heartbeat Stepped ChildAdded ChildRemoved DescendantAdded Destroying AncestryChanged Completed Ended PromptGamePassPurchaseFinished PromptProductPurchaseFinished MouseClick Seated MoveToFinished StateChanged Running Jumping OnClientEvent RenderStepped PreRender PreSimulation Activated MouseButton1Click MouseButton1Down MouseButton1Up MouseEnter MouseLeave InputBegan InputEnded InputChanged JumpRequest Event FocusLost LastInputTypeChanged",
+		"Touched TouchEnded Triggered PromptButtonHoldBegan PromptButtonHoldEnded TriggerEnded PromptShown Changed PlayerAdded PlayerRemoving CharacterAdded CharacterRemoving Died HealthChanged OnServerEvent Heartbeat Stepped ChildAdded ChildRemoved DescendantAdded Destroying AncestryChanged Completed Ended PromptGamePassPurchaseFinished PromptProductPurchaseFinished MouseClick Seated MoveToFinished StateChanged Running Jumping OnClientEvent RenderStepped PreRender PreSimulation Activated MouseButton1Click MouseButton1Down MouseButton1Up MouseEnter MouseLeave InputBegan InputEnded InputChanged JumpRequest Event FocusLost LastInputTypeChanged",
 		"%w+"
 	)
 do
@@ -619,9 +619,32 @@ local function open(path: string)
 			return route
 		end,
 	})
+	local tags: { [string]: { list: { any }, added: any } } = {}
+	local function tag(name: string)
+		tags[name] = tags[name] or { list = {}, added = signal() }
+		return tags[name]
+	end
 	service("CollectionService", {
-		GetTagged = function()
-			return {}
+		GetTagged = function(_, name)
+			local list = {}
+			for _, node in tag(name).list do
+				if not data[node].gone then
+					table.insert(list, node)
+				end
+			end
+			return list
+		end,
+		HasTag = function(_, node, name)
+			return table.find(tag(name).list, node) ~= nil
+		end,
+		AddTag = function(_, node, name)
+			if not table.find(tag(name).list, node) then
+				table.insert(tag(name).list, node)
+				tag(name).added.fire(node)
+			end
+		end,
+		GetInstanceAddedSignal = function(_, name)
+			return tag(name).added
 		end,
 	})
 	local game: any = make(nil, "DataModel")
@@ -657,6 +680,11 @@ local function open(path: string)
 		if parent then
 			data[node].parent = parent
 			table.insert(data[parent].children, node)
+		end
+		data[node].attributes = real:GetAttributes()
+		for _, name in real:GetTags() do
+			local list = tag(name).list
+			table.insert(list, node)
 		end
 		for _, c in real:GetChildren() do
 			import(c, node)
@@ -894,8 +922,14 @@ local function open(path: string)
 		if not prompt or not prompt.Enabled or (root.Position - part.Position).Magnitude > prompt.MaxActivationDistance then
 			return false
 		end
+		prompt.PromptButtonHoldBegan.fire(p)
 		world.run(prompt.HoldDuration)
+		if not prompt.Enabled or (root.Position - part.Position).Magnitude > prompt.MaxActivationDistance then
+			prompt.PromptButtonHoldEnded.fire(p)
+			return false
+		end
 		prompt.Triggered.fire(p)
+		prompt.PromptButtonHoldEnded.fire(p)
 		world.run(0.05)
 		return true
 	end

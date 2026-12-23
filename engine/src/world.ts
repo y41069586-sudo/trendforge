@@ -476,11 +476,17 @@ function boardText(text: string, font = "GothamBlack") {
     },
   };
 }
-export function workspaceFor(w: World, keys: string[], font?: string) {
+export function workspaceFor(
+  w: World,
+  keys: string[],
+  font?: string,
+  skins = false,
+) {
   const catalog = validateWorld(w, keys);
   const map: Node = { $className: "Folder" };
   if (w.site) {
     buildSite(w, map, {
+      skins,
       assets: catalog,
       sign: (text) => boardText(text, font),
       furnishings: (r) => furnishings(w, r, catalog),
@@ -837,7 +843,10 @@ export function workspaceFor(w: World, keys: string[], font?: string) {
       3500
   )
     throw Error("Outdoor part budget exceeded");
-  const [x, z] = at(w.rooms.find((r) => r.id === w.spawn)!, w.outdoor?.spacing);
+  const [x, z] = at(
+    w.rooms.find((r) => r.id === w.spawn)!,
+    w.outdoor?.spacing,
+  );
   return {
     ...(w.rooms.some((r) => r.openAir)
       ? {

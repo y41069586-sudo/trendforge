@@ -3,5 +3,6 @@
   "title": "Models from text",
   "summary": "Shared :build(lines, options) turns the models of world.site.models into Roblox models at run time, so statues on the map and moving things look alike. Server and client :Make(name, options) builds a model of the current world by its key. Options: scale, coat (Golden, Crystal, Prismatic), loose (parts welded to an invisible Root that code moves or welds). Front is -z, the ground of a model is y = 0. No uploads needed.",
   "genres": ["any"],
+  "dependsOn": ["world/skin"],
   "config": {}
 }
