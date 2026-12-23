@@ -1,6 +1,6 @@
 # Design
 
-The visual system for trendforge.app. Owner decisions are binding and marked **(Owner)**. Everything else is our own rule, written so the generic AI/template look does not creep back in. Research behind it: `reports/Premium UI statt Vibe Coding.md`.
+The visual system for risebrick.com. Owner decisions are binding and marked **(Owner)**. Everything else is our own rule, written so the generic AI/template look does not creep back in. Research behind it: `reports/Premium UI statt Vibe Coding.md`.
 
 ## World
 
@@ -72,7 +72,41 @@ Everything is a solid block with a **hard bottom edge** (box-shadow `0 Npx 0 <da
 - Status is a word (Updaten / Behalten / Einstellen) in its color. "Einstellen" is neutral grey, never alarm red.
 - Example data is labelled once per component, as a plain caption ("Beispiel mit drei erfundenen Spielen"), not as a badge.
 
+## How the pages are built
+
+Moved here from the project log in `CLAUDE.md`. What the owner rejected is listed there under "Verworfen".
+
+**Hero**
+- Left-aligned headline in three lines. `components/landing/headlineBuild.ts` runs as an inline script before hydration (`HeadlineBuildScript`, on client navigation as an effect), drops small studded blocks layer by layer from the bottom up, slightly offset from left to right, then fades in the real text. The blocks sit as cells in one atlas image and move through precomputed WAAPI keyframes.
+- The outline text is visible from the first paint (LCP). CSS fallback after 3 s, reduced motion shows the finished state at once. The build waits for `img[data-hero-bg]`, so the picture is painted first.
+- The picture zooms and the text slides away through CSS scroll timelines (`.hero-zoom`, `.hero-out`), static where `animation-timeline` is missing.
+- Content is anchored to the top (`pt-[max(7rem,calc(50svh-17rem))]`, not `items-center`), the background has a fixed `h-[100svh]`. Otherwise streamed content counts as layout shift.
+- Geist Mono is not preloaded (`lib/fonts.ts`).
+
+**Navigation and scrolling**
+- The nav is a game top bar with icons, an active anchor by IntersectionObserver and a lime reading progress line (`.scroll-progress`).
+- `SmoothScroll` handles anchor clicks itself, the `anchors` option of Lenis flickers. The offset comes from `scroll-padding-top: 88px`, Lenis reads it too. `ButtonLink` with `#…` renders a plain `<a>`, because Next's `Link` jumps.
+- The phone in the Monday section has its own GPU layer and no `backdrop-filter`. No parent of it may have `overflow: clip/hidden`, so `overflow-x-clip` sits on wrappers around the other sections.
+
+**Sections**
+- Step cards play small loops once in view (`InView` sets `data-inview`, CSS `.iv-*`). Step 3 shows the three verdicts with "Updaten" active.
+- Themes: the field is dark at first, then the first world is built from falling blocks. Later it switches every 8 s with a loading bar in the active tab, paused on hover, focus and off screen. Each switch types the prompt, presses "Bauen" and drops the world in, bottom row first (`components/blocks/tiles.ts`, shared with the dashboard). With reduced motion nothing switches by itself.
+- Monday section (`DashboardPreview`): daily measuring → Monday, 9 o'clock → one clear verdict with one short sentence each, next to one standing phone (`PhoneLockScreen`).
+- Pricing looks like a shop with block icons, one plan is highlighted. The FAQ animates its height, the only exception to transform/opacity.
+- Waitlist: the hero has the short form (`WaitlistQuick`). `WaitlistDock` appears at the bottom while scrolling, hides over the hero form, `#warteliste` and the footer, opens the form on click and can be closed. The nav button focuses the hero field at the top of the page, elsewhere it opens the dock. "Signed up" is shared per tab (`lib/waitlist-ui.ts`).
+- The footer lettering comes from CSS `content`, so contrast checks skip the decoration.
+- `components/pipeline/BlockScene.tsx` is the stand-in where a render or clip is missing, always marked as an illustration.
+
+**Dashboard**
+- Start asks "Was baust du heute?" with two way cards and the rows of the user's games. The trend carousel moves up one row every 1.5 s and glides for 0.9 s (Owner: slow change, short pause). The idea card types an idea, presses "Bauen", fills the bar and clears the text. Both pause off screen.
+- Trends is a ranked list with "Nur bereit" on by default and the button "Daraus bauen", leading to `/dashboard/generate?mechanic=`.
+- `TrendBuilder`: small bar with the original ("Wechseln"), the required question "Was ist dein Dreh?", one panel "Bleibt: die Mechanik" and "Wird neu", a note about the similarity check. `IdeaBuilder`: one sentence and genre tiles. Both use one composer field (`TypingField` with counter, "Vorschlag" and "Bauen" inside).
+- `BuildPanel` is a stage: the world is dimmed when idle, changes while typing and is built block by block, with timer, current step and brick progress. "Fertig gebaut" at the end.
+- My games: numbers and chart on the left, the Monday verdict on the right. Billing: plan panel with brick slots and shop cards.
+
 ## Checks
+
+- Contrast findings on elements in the middle of a scroll reveal are false alarms. Run axe after scrolling the whole page.
 
 - Design detector: `.claude/skills/impeccable/scripts/impeccable detect http://localhost:3100/` (in the cloud container: `IMPECCABLE_BROWSER=scripts/chromium-no-sandbox.sh`). The project hook runs it on every UI edit.
 - Waived on purpose: `overused-font` for Geist/Montserrat (brand), `marquee` for the trend ticker and `blinking-cursor` for the hero prompt animation (both required by the spec).

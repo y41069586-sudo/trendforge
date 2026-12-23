@@ -1,28 +1,38 @@
-# Trendforge
+# Risebrick
 
 SaaS für Roblox-Entwickler (18+): erkennt steigende Mechaniken in den Roblox-Charts, generiert daraus per Claude ein spielbares Spiel mit eigenem Theme, veröffentlicht es per Roblox OAuth und gibt wöchentlich eine Empfehlung (update / keep / kill).
 
-Die vollständige Build-Spec steht in [`CLAUDE.md`](./CLAUDE.md).
+Regeln und Entscheidungen stehen in [`CLAUDE.md`](./CLAUDE.md), der Plan in [`PLAN.md`](./PLAN.md), die Engine in [`engine/README.md`](./engine/README.md).
 
-## Stand: Phase 1 (Frontend mit Mock-Daten) + Phase 2 (Launch-Video)
+## Starten und prüfen
 
-Das Remotion-Projekt für das Launch-Video liegt in [`video/`](./video/README.md) (eigenes `package.json`).
+Das verworfene Launch-Video liegt als Referenz in [`video/`](./video/README.md) (eigenes `package.json`).
 
 ```bash
 npm install
 npm run dev     # http://localhost:3000
 npm run build   # Produktions-Build
 npm run lint
+
+bash scripts/setup-tools.sh   # einmal: Rojo, Selene, Lune, luau-lsp, Roblox-Typen, Pakete
+npm run check:all             # alle Prüfungen gleichzeitig, am Ende nur die Ergebnisse
+npm run check:all -- engine   # nur die Engine, oder: site
 ```
 
 | Route | Inhalt |
 | --- | --- |
-| `/` | Landingpage: Hero mit „Prompt → Spiel“-Animation, Trend-Ticker, So funktioniert's, Showcase, Dashboard-Preview, Preise, FAQ, Warteliste |
-| `/login`, `/signup` | Auth-Screens (nur UI, Signup mit 18+-Pflicht) |
-| `/dashboard/trends` | Aufsteiger mit Sparklines, Mechanik-Tag, „Spiel daraus bauen“ |
-| `/dashboard/generate` | Mechanik + Theme wählen, Live-Pipeline (dieselbe Animation wie im Hero) |
+| `/` | Landingpage: Hero mit Warteliste, Trend-Ticker, So funktioniert's, Themes, Trend oder Idee, Montags-Ansage, Preise, FAQ |
+| `/login`, `/signup`, `/password` | Konto, Registrierung mit 18+-Pflicht |
+| `/dashboard` | Start mit den zwei Wegen und den eigenen Spielen |
+| `/dashboard/trends` | Aufsteiger mit Mechanik-Tag und „Daraus bauen“ |
+| `/dashboard/generate` | Aus einem Trend bauen, eigener Dreh ist Pflicht |
+| `/dashboard/idea` | Aus einer eigenen Idee bauen |
+| `/dashboard/publish` | Geprüften Bau in ein Roblox-Spiel laden |
+| `/dashboard/costs` | Kosten je Spiel, nur für Admins |
 | `/dashboard/games` | Spiele mit CCU-Chart, Status, Wochenempfehlung |
-| `/dashboard/billing` | Plan, Nutzung, Upgrade-Dialog mit 18+-Pflicht (Stripe folgt in Phase 8) |
+| `/dashboard/billing` | Plan, Nutzung, Checkout mit 18+-Pflicht |
+
+Alle Seiten liegen unter `/en` und `/de`.
 
 ## Konten, Bau-Aufträge und Abos
 
@@ -47,7 +57,7 @@ Prüfen: `node --test scripts/db.test.mjs scripts/monday.test.mjs scripts/backen
 app/                    Routen (App Router)
 components/landing/     Sektionen der Landingpage
 components/dashboard/   Dashboard-Komponenten
-components/pipeline/    PromptToGame, PipelineSteps, RobloxWindow (Hero + Generieren)
+components/pipeline/    PromptToGame, PipelineSteps, RobloxWindow, BlockScene
 components/ui/          Buttons, GlowCard, Reveal, Charts, Badges, AgeCheckbox
 components/providers/   LazyMotion/MotionConfig + Lenis
 lib/types.ts            Datentypen 1:1 nach dem Supabase-Datenmodell + View-Models
@@ -61,11 +71,10 @@ lib/config.ts           Medienpfade (Launch-Video, Gameplay-Clip) – null = Pla
 
 In `lib/config.ts`:
 
-- `heroVideo` / `heroPoster`: das Remotion-Launch-Video aus Phase 2 (16:9). Sobald gesetzt, läuft es im Hero; bei `prefers-reduced-motion` und langsamer Verbindung bleibt die Code-Animation.
-- `heroGameplayClip` / `heroGameplayPoster`: echte Roblox-Studio-Aufnahme eines generierten Spiels für das Fenster in der Hero-Animation.
-- Showcase-Einträge in `lib/mock/showcase.ts` (`clip_src`, `poster_src`, `title`).
+- `media.heroGameplayClip` / `heroGameplayPoster`: echte Roblox-Studio-Aufnahme eines generierten Spiels für das Spielfenster.
+- `art`: Renders in `public/art/`, auf der Seite immer als „Illustration“ markiert.
 
-Solange diese Werte `null` sind, zeigen Hero und Showcase klar markierte Platzhalter.
+Solange Werte `null` sind, stehen dort klar markierte Platzhalter.
 
 ## Animation & Performance
 
@@ -73,4 +82,4 @@ Solange diese Werte `null` sind, zeigen Hero und Showcase klar markierte Platzha
 - Nur `transform` und `opacity`. Ausnahme: die Höhenanimation im FAQ-Accordion (laut Spec gewünscht).
 - Der sichtbare Hero-Einstieg (Headline, Text, CTAs) läuft per CSS-Keyframes, damit er vor der Hydration startet und den LCP nicht verzögert.
 - `prefers-reduced-motion`: Framer über `MotionConfig reducedMotion="user"`, Lenis über `respectReducedMotion`, die Hero-Animation zeigt dann den fertigen Endzustand.
-- Lighthouse (lokal, `next start`): Landing Performance 92–95 mobil / 99 Desktop, Accessibility 100.
+- Lighthouse gegen die Netlify-URL messen. Mit dem Hero-Foto liegt Performance mobil bei 80 bis 83, Ziel ist 90. Barrierefreiheit 100.

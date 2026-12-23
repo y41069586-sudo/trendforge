@@ -2,7 +2,7 @@
 
 Stand 23.12.2026, geschrieben für die nächste Claude-Sitzung und für den Owner.
 
-**So benutzt du diese Datei:** Kapitel 1 bis 3 einmal lesen. Danach pro Sitzung **eine** Etappe aus Kapitel 5 nehmen, nur deren Abschnitt lesen, bauen, prüfen, Haken setzen, pushen. Bei Widerspruch gelten zuerst die neuesten Worte des Owners, dann `CLAUDE.md`, dann diese Datei. Zahlen als Ziel („mindestens 4 von 5“) sind Vorschläge von Claude, keine Vorgaben des Owners. `engine/HANDOFF.md` ist vom 15.12. und veraltet.
+**So benutzt du diese Datei:** Kapitel 1 bis 3 einmal lesen. Danach pro Sitzung **eine** Etappe aus Kapitel 5 nehmen, nur deren Abschnitt lesen, bauen, prüfen, Haken setzen, pushen. Bei Widerspruch gelten zuerst die neuesten Worte des Owners, dann `CLAUDE.md`, dann diese Datei. Zahlen als Ziel („mindestens 4 von 5“) sind Vorschläge von Claude, keine Vorgaben des Owners. 
 
 Inhalt: 1 Ziel · 2 Ehrlicher Stand · 3 So soll es für den Kunden laufen · 4 Reihenfolge · 5 Etappen · 6 Was ein gutes Spiel ausmacht · 7 Aufgaben des Owners · 8 Offene Entscheidungen · 9 Risiken und Plan B · 10 Was wir nicht machen · 11 Technik für den Start einer Sitzung · 12 Fertige Aufträge zum Reinkopieren
 
@@ -103,13 +103,13 @@ Der Owner will die beste Web-App der Welt, mit der erwachsene Entwickler Roblox-
 Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls berührt, kurzer Eintrag in `CLAUDE.md`, Commit, Push, ehrlicher Bericht in einfachem Deutsch.
 
 ### Etappe 0 – Aufräumen und Sitzungen billiger machen
-**Warum:** `CLAUDE.md` ist rund 88 KB groß und wird in jeder Sitzung komplett geladen.
+**Erledigt am 23.12.2026.** `CLAUDE.md` von 89 auf 19 KB. Sie wird in jeder Sitzung komplett geladen, deshalb unter 25 KB halten.
 
-- [ ] Projektstand in `CLAUDE.md` stark kürzen. Behalten: alle Regeln, alle Entscheidungen des Owners, alles mit „nicht wiederbringen“ oder „verworfen“, Fallen bei Performance und E-Mail. Raus: Testzahlen alter Pakete, Verläufe, Doppeltes. Der Text bleibt in der Git-Historie. Ziel unter 25 KB.
-- [ ] `PRODUCT.md` auf heutigen Stand bringen (heißt dort noch Trendforge, alte Preise, „nur Tycoon“).
-- [ ] `engine/HANDOFF.md`: noch gültige technische Vorgaben in diese Datei oder ins README übernehmen, dann den Owner fragen, ob sie weg kann.
-- [ ] Prüfskript ins Projekt: ein Befehl, der die Prüfungen aus Kapitel 11 parallel startet und am Ende nur die Ergebnisse zeigt.
-- [ ] Setup-Skript für die Cloud-Umgebung vorschlagen, damit Rojo, Selene, Lune, luau-lsp und die Typen in jeder Sitzung da sind (Kapitel 11).
+- [x] Projektstand in `CLAUDE.md` stark kürzen. Behalten: alle Regeln, alle Entscheidungen des Owners, alles mit „nicht wiederbringen“ oder „verworfen“, Fallen bei Performance und E-Mail. Raus: Testzahlen alter Pakete, Verläufe, Doppeltes. Der Text bleibt in der Git-Historie. Ziel unter 25 KB.
+- [x] `PRODUCT.md` auf heutigen Stand bringen (heißt dort noch Trendforge, alte Preise, „nur Tycoon“).
+- [x] `engine/HANDOFF.md`: noch gültige technische Vorgaben stehen in `engine/README.md` unter „Rules for systems and games“. Offen: Antwort des Owners, ob die alte Datei gelöscht werden darf.
+- [x] Prüfskript ins Projekt: ein Befehl, der die Prüfungen aus Kapitel 11 parallel startet und am Ende nur die Ergebnisse zeigt. → `npm run check:all`
+- [x] Setup-Skript für die Cloud-Umgebung, damit Rojo, Selene, Lune, luau-lsp und die Typen in jeder Sitzung da sind (Kapitel 11). Vom Owner freigegeben am 23.12., in einer frischen Sitzung noch nicht bestätigt.
 
 **Fertig, wenn** eine neue Sitzung mit einem Befehl alle Werkzeuge hat und `CLAUDE.md` klein ist, ohne dass eine Regel verloren ging.
 
@@ -414,35 +414,20 @@ Diese Liste benutzen Konzept-Designer, Kritiker und Menschen beim Testen.
 
 **Branch:** `claude/pensive-thompson-xc1jj1` ist der Standard-Branch mit dem neuesten Stand. Bekommt die Sitzung einen anderen Branch, von diesem abzweigen.
 
-**Werkzeuge** (Versionen, mit denen alles geprüft ist: Rojo 7.7.1, Selene 0.33.0, Lune 0.11.2, luau-lsp 1.71.0, Node 22.18 oder neuer):
+**Werkzeuge** (Rojo 7.7.1, Selene 0.33.0, Lune 0.11.2, luau-lsp 1.71.0, Node 22.18 oder neuer). Fehlen sie in der Sitzung, ein Befehl, rund 20 Sekunden:
 
 ```bash
-mkdir -p ~/.local/bin ~/roblox && cd ~/roblox
-gh=https://github.com
-curl -sSLo rojo.zip   $gh/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.zip
-curl -sSLo selene.zip $gh/Kampfkarren/selene/releases/download/0.33.0/selene-0.33.0-linux.zip
-curl -sSLo lune.zip   $gh/lune-org/lune/releases/download/v0.11.2/lune-0.11.2-linux-x86_64.zip
-curl -sSLo lsp.zip    $gh/JohnnyMorganz/luau-lsp/releases/download/1.71.0/luau-lsp-linux-x86_64.zip
-for z in rojo selene lune lsp; do unzip -oq $z.zip -d ~/.local/bin; done
-chmod +x ~/.local/bin/*
-curl -sSLo globalTypes.d.luau https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau
-export PATH=~/.local/bin:$PATH RISEBRICK_TYPES=~/roblox/globalTypes.d.luau
+bash scripts/setup-tools.sh
 ```
 
-Sind Downloads gesperrt: `cargo install rojo selene lune --locked`, das dauert deutlich länger. Ohne `RISEBRICK_TYPES` brechen Modell-Bauten mit „RISEBRICK_TYPES fehlt“ ab und viele Tests werden still übersprungen.
+Sind Downloads gesperrt: `cargo install rojo selene lune --locked`, das dauert deutlich länger. Für einzelne Engine-Befehle `RISEBRICK_TYPES` setzen (das Skript nennt die Zeile). Ohne sie brechen Modell-Bauten mit „RISEBRICK_TYPES fehlt“ ab und viele Tests werden still übersprungen.
 
-**Prüfen** (Teile gleichzeitig starten):
+**Prüfen** (alles gleichzeitig, am Ende nur die Ergebnisse, volle Ausgaben in `engine/out/check/`):
 
 ```bash
-npm ci && (cd engine && npm ci)
-cd engine
-npm run check            # Typen
-npm run check-library    # Bausteine
-npm run lint:luau
-npm test                 # dauert mehrere Minuten
-npm run build-game -- examples/hospital.json   # ebenso tycoon, flight, horror-intro, horror-atmosphaere
-cd .. && npm run build   # Website
-node scripts/waitlist.test.mjs; node --test scripts/db.test.mjs scripts/monday.test.mjs scripts/backend.test.mjs
+npm run check:all              # alles
+npm run check:all -- engine    # nur Engine: Typen, Bausteine, Lint, Tests, fünf Beispiele
+npm run check:all -- site      # nur Website: Build, ESLint, Warteliste, Datenbank, Backend-Durchlauf
 ```
 
 **Bauen und ansehen:**
@@ -465,7 +450,7 @@ npm run studio-check -- <pfad>/game.rbxlx       # Testkopie für Studio
 
 Pro Sitzung einen, danach einen neuen Chat beginnen.
 
-**Sitzung 1 – Aufräumen**
+**Sitzung 1 – Aufräumen (erledigt)**
 > Lies PLAN.md, Kapitel 1 bis 4 und Etappe 0. Mach nur Etappe 0. Keine Regel und keine meiner Entscheidungen darf verloren gehen. Arbeite sparsam, keine Agenten, 0 USD.
 
 **Sitzung 2 – Drei Konzepte**

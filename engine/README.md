@@ -1,6 +1,6 @@
 # Risebrick Engine (Phase 5)
 
-The engine builds Roblox places from validated specs. General generation and publishable game quality are still under evaluation. The rules are in `CLAUDE.md`, Phase 5. This README covers the code.
+The engine builds Roblox places from validated specs. General generation and publishable game quality are still under evaluation. The rules are in `CLAUDE.md` under "Engine", the next steps in `PLAN.md`. This README covers the code.
 
 ## Idea
 
@@ -16,7 +16,7 @@ Prompt/Trend → agents (designer, architect, programmer, level builder, tester)
 
 ## Status
 
-The design in Phase 5 of `CLAUDE.md` uses five shared components.
+The design uses five shared components.
 - hand-built, genre-neutral building blocks,
 - a loop of build → run → check → repair,
 - a skill library that fills itself,
@@ -31,7 +31,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | Rojo build → `game.rbxlx` | done |
 | Game gates: Selene, Rojo, place structure (Lune reads the place) | done |
 | Library gates: Selene without warnings + Luau tests with Lune | done |
-| M1 • 34 systems from HANDOFF §4 | 70 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
+| M1 • 34 systems of the first catalogue | 70 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
 | M1 • example builds | Three horror examples including The Ninth Pulse, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
 | M2 • v3 spec and modular level | Hospital with 15 areas across three elevations passes graph, key, spawn, exported clearance and 30 destination sign checks. Original monitor, procedural arm motion and two code-driven overlays. Audio, scare image and Studio navigation await owner validation. |
 | M2 • hospital staging | Hollow lockers with avatar and camera clearance checks. Original reception, archive and lift models. Four offline camera previews inspected. Studio pending. |
@@ -97,7 +97,7 @@ npm run desk -- next <folder> [answer.json]        # read a question, answer it 
 
 `desk` stands in for the paid model: every question the engine would send to the API becomes a file, and an assistant or a person answers it with a file. The answers go through the same checks and repairs. Set RISEBRICK_TYPES first, model builds need the type gate.
 
-You need `rojo` (7.x), `selene` (0.33+) and `lune` (0.11+) on your PATH: `cargo install rojo selene lune --locked`. On Windows or Mac you can use Rokit/Aftman instead.
+Run `bash scripts/setup-tools.sh` in the repository root once. It installs all tools, the type definitions and the packages. `npm run check:all -- engine` then runs every engine check at the same time. Where GitHub downloads are blocked, use `cargo install rojo selene lune --locked`. On Windows or Mac you can use Rokit/Aftman instead.
 
 You can open `out/<slug>/game.rbxlx` directly in Roblox Studio. You can also run `rojo serve` in `out/<slug>/` and connect with the Rojo plugin.
 
@@ -120,6 +120,42 @@ library/<category>/<name>/
   - `ctx.systems[id]` gives access to other systems on the same side, e.g. `ctx.systems["world/atmosphere"]:Apply("horror")`.
 - Config field types: `number`, `integer`, `string`, `boolean`, `enum`, `color` (`#rrggbb`), `vector3` (`[x, y, z]`), `list`, `object`. Use `min`/`max`/`default` to set limits the agents cannot break.
 - Use `--!strict` and tabs. Never make HTTP calls in the game. Never write to the DataStore yourself, use the save system.
+
+## Rules for systems and games
+
+Taken over from the first build order of 15 December 2026. They still apply.
+
+**Systems**
+- The `summary` in `system.json` must let an agent use the system correctly without reading its code.
+- The server decides, the client only shows and sends input. Every client input is validated and rate limited.
+- Works with 1 to 50 players. `task.wait` instead of `wait()`, no `spawn`. Connections are cleaned up.
+- No per-frame loops on the server without a reason, NPC updates are throttled. Parts, lights and particles stay limited for weak phones.
+- The save system handles session locking, versions and migration, autosave, saving on leave and shutdown, retries. It stores no foreign data.
+- Network ownership of vehicles and physical objects is set on purpose. Input covers PC, touch with safe areas, and controller.
+
+**Co-op**
+- Test each game with 1, 2 and 4 players, within the player count of its spec.
+- Cutscenes run for everybody in sync or per player, as the spec says. Goals count for the team.
+- Late joiners get the current state. A player who leaves blocks nothing. Death leads to spectating, then revival or a checkpoint.
+- An NPC is never unfair: there is a way out and a warning.
+
+**Levels**
+- Everything is reachable, nothing overlaps, the spawn is safe, NPCs have paths. No placeholder texts, no broken UI, no errors in the output.
+
+**Agents and checks**
+- Checks run from cheap to expensive: lint, types, build, structure, logic, simulation, server, playtest. A finding names file, line, rule, text and a suggestion.
+- Each agent gets only the part of the spec, files and findings it needs. The model sits behind `src/llm.ts` and can be swapped. Agents write only inside the project folder of their build.
+- When a limit is reached, the result is an honest failure report, never half a game marked as finished.
+- `cost.json` records agent, model, tokens in and out, duration and result per call, plus a sum, so that it fits the build orders in the database.
+- A learned skill keeps its code, description with limits, tests, origin (build, prompt, date) and check status. Failures are stored with cause and fix.
+- Benchmark criteria can be checked by a machine where possible, e.g. "buying the same receipt twice has one effect". The categories are spread evenly.
+- Never invent a Roblox API. Check classes and members in the API dump and every Open Cloud call in the current documentation, otherwise mark it as unchecked.
+
+**Assets**
+- Only assets from the manifest go into games, each with id, type, tags, license, source, check status, preview and size. Sounds are matched in loudness.
+- Until animation ownership is settled, movement comes from code, default animations and camera work.
+
+**Still to be checked with Roblox:** playback of uploaded animations in a customer's game, price and hard limits of Luau execution, creating passes and products through OAuth, several clients through the Studio MCP server, license of Cube results, and the content questionnaire for horror with jumpscares.
 
 ## Selene and `roblox.yml`
 

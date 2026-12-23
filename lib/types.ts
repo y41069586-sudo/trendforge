@@ -1,7 +1,7 @@
 /**
  * Risebrick domain types.
  *
- * Table types mirror the Supabase data model in CLAUDE.md column-for-column
+ * Table types mirror the Supabase data model in supabase/migrations column-for-column
  * (snake_case, ISO-8601 strings for timestamps) so the backend in Phase 3+
  * can fill them 1:1. View models at the bottom are what the UI consumes;
  * they are composed from the table rows and are produced server-side later.
