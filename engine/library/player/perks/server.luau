@@ -45,7 +45,9 @@ local function apply(p: Player)
 	local character = p.Character
 	local h = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if h and (total.speed > 1 or walk[h]) then
+	p:SetAttribute("PerkSpeed", total.speed)
+	-- Where walking itself is the progress, a bought speed counts per step there.
+	if h and not S.stride and (total.speed > 1 or walk[h]) then
 		walk[h] = walk[h] or h.WalkSpeed
 		h.WalkSpeed = walk[h] * total.speed
 	end
@@ -71,6 +73,7 @@ function S:Init(cfg: any, ctx: any)
 	S.money = ctx.systems["economy/currency"]
 	S.areas = ctx.systems["world/areas"]
 	S.passes = ctx.systems["monetization/passes"]
+	S.stride = ctx.systems["player/stride"]
 	S.save.Ready:Connect(function(p: Player)
 		apply(p)
 		redeem(p)

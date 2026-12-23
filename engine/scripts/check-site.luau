@@ -6,6 +6,7 @@ local serde = require("@lune/serde")
 local emulator = require("./emulator")
 local rounds = require("./check-rounds")
 local launches = require("./check-launch")
+local strides = require("./check-stride")
 local r = emulator.roblox
 local Vector3, CFrame = r.Vector3, r.CFrame
 
@@ -26,7 +27,10 @@ if runs then
 	local finished: { [string]: number } = {}
 	local rescued = 0
 	system.Finished:Connect(function(who, id, seconds)
-		assert(who == p and seconds > 0, "wrong finisher")
+		if who ~= p then
+			return
+		end
+		assert(seconds > 0, "wrong finisher")
 		finished[id] = (finished[id] or 0) + 1
 	end)
 	system.Rescued:Connect(function()
@@ -245,6 +249,9 @@ if config.systems["vehicle/flights"] then
 end
 if config.systems["player/launch"] then
 	(launches :: any)(world, config, map, spawn, evidence)
+end
+if config.systems["player/stride"] then
+	(strides :: any)(world, config, map, spawn, evidence)
 end
 for _, mode in { "contest", "survive" } do
 	if config.systems["core/" .. mode] then

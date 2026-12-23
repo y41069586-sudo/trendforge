@@ -76,6 +76,11 @@ M.motions = {
 		{ 0.65, pose(up, both("Elbow", 8, 0, 0), { Waist = { 6, 0, 0 }, Neck = { 12, 0, 0 } }) },
 		{ 1, pose(both("Shoulder", 34, 0, 16), both("Elbow", 128, 0, 0), both("Hip", 34, 0, 8), both("Knee", -52, 0, 0), { Waist = { -14, 0, 0 } }) },
 	}),
+	run = motion(0.5, true, {
+		{ 0, { RightShoulder = { 62, 0, 0 }, LeftShoulder = { -52, 0, 0 }, RightElbow = { 82, 0, 0 }, LeftElbow = { 70, 0, 0 }, RightHip = { -34, 0, 0 }, LeftHip = { 58, 0, 0 }, RightKnee = { -28, 0, 0 }, LeftKnee = { -72, 0, 0 }, Waist = { -8, 8, 0 } } },
+		{ 0.5, { RightShoulder = { -52, 0, 0 }, LeftShoulder = { 62, 0, 0 }, RightElbow = { 70, 0, 0 }, LeftElbow = { 82, 0, 0 }, RightHip = { 58, 0, 0 }, LeftHip = { -34, 0, 0 }, RightKnee = { -72, 0, 0 }, LeftKnee = { -28, 0, 0 }, Waist = { -8, -8, 0 } } },
+		{ 1, { RightShoulder = { 62, 0, 0 }, LeftShoulder = { -52, 0, 0 }, RightElbow = { 82, 0, 0 }, LeftElbow = { 70, 0, 0 }, RightHip = { -34, 0, 0 }, LeftHip = { 58, 0, 0 }, RightKnee = { -28, 0, 0 }, LeftKnee = { -72, 0, 0 }, Waist = { -8, 8, 0 } } },
+	}),
 	carry = motion(1, true, { { 0, pose(up, both("Elbow", 12, 0, 0)) }, { 1, pose(up, both("Elbow", 12, 0, 0)) } }),
 	cheer = motion(0.8, true, {
 		{ 0, pose(both("Shoulder", 150, 0, 24), both("Elbow", 40, 0, 0), both("Hip", 16, 0, 0), both("Knee", -30, 0, 0)) },

@@ -84,7 +84,9 @@ function S:Start()
 			f.Parent = frame
 			fill = f
 		elseif S.icons and pictures[key] and style.cfg.gloss > 0 then
-			local view = S.icons:Make(frame, pictures[key])
+			-- Strength can be speed, luck or anything else a game trains.
+			local name = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge"):GetAttribute("PowerName")
+			local view = S.icons:Make(frame, if key == "Power" and name then S.icons.rules.face(name, "dumbbell") else pictures[key])
 			view.AnchorPoint = Vector2.new(0, 0.5)
 			view.Position = UDim2.fromScale(0, 0.5)
 			view.Size = UDim2.fromOffset(high + 6, high + 6)

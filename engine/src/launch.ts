@@ -1095,7 +1095,7 @@ const landmarks: Record<Way, (zones: Zone[], accent: string) => Line[]> = {
   },
 };
 const floats = /cloud|balloon|lantern|star|planet|island/;
-const small = {
+export const small = {
   /** An arch over the way to the pads with the flying object on top. */
   gateway: (a: string, b: string, c: string) => {
     const t = sculptor();

@@ -75,6 +75,8 @@ export const traits: Trait[] = [
     label: "Every step raises a value",
     words:
       /every step|each step|per step|\+\s?1 speed|walk(?:ing)? (?:gives|to gain|increases)|speed continuously increases/i,
+    system: "player/stride",
+    say: "every step makes players faster, through stages that need more and more speed",
   },
   {
     id: "treadmill",
@@ -86,6 +88,7 @@ export const traits: Trait[] = [
     id: "rebirth",
     label: "Rebirth: start over for a lasting multiplier",
     words: /\brebirths?\b|\bprestige\b|\breborn\b/i,
+    system: "player/rebirth",
   },
   {
     id: "worlds",
@@ -713,6 +716,7 @@ export async function readGame(
 
 const kinds: Record<string, string> = {
   launch: "throw simulator",
+  stride: "speed escape simulator",
   build: "tycoon",
   gather: "simulator",
   climb: "obby",
@@ -728,6 +732,7 @@ const acts: Record<string, string> = {
   plant: "gather",
   base: "build",
   income: "build",
+  steps: "stride",
   course: "climb",
   drive: "drive",
   fight: "fight",

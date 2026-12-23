@@ -61,6 +61,8 @@ export const languageOf = (text: string): Language =>
 const acts = {
   launch:
     /\b(?:throw|toss|hurl|yeet|kick|launch|shoot|fire|cast|drop)|\bw[ei]rf|\bwurf|\bschmei|\btritt|schleuder|katapult|\babschie|\bangel|fallen ?lassen|\blass\w* .*fallen/,
+  stride:
+    /(?:every|each|per|jede[rmn]?|pro) (?:single )?(?:step|schritt)|\+\s?1 (?:speed|tempo)|speed (?:simulator|escape)/,
   build: /tycoon|fabrik|factory/,
   gather:
     /sammel|sammle|abbau|verkauf|collect|gather|\bmine\b|mining|\bsell\b|ernte|harvest/,
@@ -131,6 +133,13 @@ const doings: Partial<Record<Act, Choice>> = {
     "Dazu ein Obby mit Checkpoints.",
     "Also an obby with checkpoints.",
   ),
+  stride: c(
+    "stride",
+    "Mit jedem Schritt schneller werden",
+    "Get faster with every step",
+    "Jeder Schritt macht schneller, durch Etappen mit immer größeren Lücken.",
+    "Every step makes players faster, through stages with wider and wider gaps.",
+  ),
   drive: c(
     "drive",
     "Rennen fahren",
@@ -174,6 +183,7 @@ const some = (ids: Act[]) =>
   ids.flatMap((id) => (doings[id] ? [doings[id]] : []));
 /** What goes well with what players already do. */
 const pairs: Partial<Record<Act, Act[]>> = {
+  stride: ["gather", "build", "drive"],
   gather: ["build", "climb", "drive", "survive"],
   build: ["gather", "drive", "climb", "fly"],
   climb: ["gather", "build", "drive"],
@@ -297,6 +307,7 @@ const rules: Rule[] = [
         : some([
             "gather",
             "build",
+            "stride",
             "climb",
             "launch",
             "drive",

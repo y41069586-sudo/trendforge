@@ -1,12 +1,13 @@
 {
   "id": "player/training",
   "title": "Training stations",
-  "summary": "Players raise a permanent strength at stations of an area with the role training (parts Station1, Station2, ...). Using a station starts repetitions with a visible motion, walking away ends them. Better stations are bought in order and add more per repetition. Server :Power(player), :Tier(player), :Next(player) returns the next tier and its price. Signals Rep(player, gain, total), Bought(player, tier). Attributes Power and Tier on players. Saved.",
+  "summary": "Players raise a permanent strength at stations of an area with the role training (parts Station1, Station2, ...). Using a station starts repetitions with a visible motion, walking away ends them. Better stations are bought in order and add more per repetition. Server :Power(player), :Tier(player), :Next(player) returns the next tier and its price, :Add(player, amount) gives strength for anything else, .Factors holds functions(player) that multiply every gain. Signals Rep(player, gain, total), Bought(player, tier). Attributes Power and Tier on players. Saved.",
   "genres": ["any"],
   "dependsOn": ["core/signal", "world/triggers", "economy/currency", "player/motion"],
   "config": {
-    "start": { "type": "integer", "min": 1, "max": 1000, "default": 20, "description": "Strength of a new player" },
+    "start": { "type": "integer", "min": 0, "max": 1000, "default": 20, "description": "Strength of a new player" },
     "seconds": { "type": "number", "min": 0.3, "max": 5, "default": 1, "description": "Time per repetition" },
+    "motion": { "type": "enum", "values": ["lift", "run"], "default": "lift", "description": "What the body does at a station" },
     "word": { "type": "string", "maxLength": 20, "default": "Power", "description": "Name of the strength" },
     "tiers": {
       "type": "list",

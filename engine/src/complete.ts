@@ -302,6 +302,30 @@ function income(spec: Draft) {
       },
     );
   }
+  const stages = get("player/stride")?.config?.stages as
+    | { coins: number }[]
+    | undefined;
+  if (stages) {
+    own(stages[0].coins * 3);
+    stats.push(
+      {
+        stat: "Runs",
+        steps: [1, 10, 100],
+        label: (n) => `Finish ${n} stage${s(n)}`,
+      },
+      {
+        stat: "Steps",
+        steps: [1000, 10000, 100000],
+        label: (n) => `Take ${short(n)} steps`,
+      },
+    );
+    if (get("player/rebirth"))
+      stats.push({
+        stat: "Rebirths",
+        steps: [1, 5, 20],
+        label: (n) => `Start over ${n} time${s(n)}`,
+      });
+  }
   if (roles.has("collect") && get("world/areas")) {
     own(
       number("world/areas", "value", 3) * number("world/areas", "bag", 8) * 2.5,
@@ -331,7 +355,7 @@ function income(spec: Draft) {
   }
   const checks = get("world/checkpoints");
   const routes = spec.world?.site?.routes.filter((r) => r.gates > 1) ?? [];
-  if (checks && routes.length) {
+  if (checks && routes.length && !stages) {
     pay("Gates", 5, 30);
     pays.push({ stat: "Runs", coins: 40 });
     stats.push(
@@ -381,6 +405,7 @@ function tagline(spec: Draft) {
   const role = (r: string) => spec.world?.rooms.some((x) => x.area?.role === r);
   const launch = spec.systems.find((s) => s.id === "player/launch")?.config;
   if (launch) return `${launch.action} farther, find rarer ones.`;
+  if (has("player/stride")) return "Every step makes you faster.";
   const night = spec.systems.find((s) => s.id === "core/survive")?.config;
   if (night?.heart)
     return `Keep the ${night.heart} running through the ${night.danger}.`;
@@ -496,8 +521,10 @@ export function complete<
     !isFear(mood.tone) &&
     !rules.some((r) => r.effects.some((e) => /speed/i.test(String(e.what)))) &&
     stats.some((s) => !["Flights", "Gates", "Runs"].includes(s.stat));
+  // Where steps are the progress, bought speed makes each of them count more.
+  const stride = has("player/stride");
   const climbs = spec.world?.site?.routes.some((r) => r.kind === "course");
-  const jump = has("player/launch") ? 5 : 1.6;
+  const jump = has("player/launch") || stride ? 5 : 1.6;
   const named = (!isFear(mood.tone) && local[mood.place ?? ""]) || voice;
   type Offer = [
     string,
@@ -508,10 +535,10 @@ export function complete<
     string,
   ];
   const offers: Offer[] = [
-    ["SpeedOne", named[0], "speed", 1.15, 4, ""],
+    ["SpeedOne", named[0], "speed", stride ? 1.5 : 1.15, 4, ""],
     ["TrailOne", named[5], "trail", 1, 7, color(mood.style.accent)],
     ["CoinsOne", named[2], "coins", 1.25, 10, ""],
-    ["SpeedTwo", named[1], "speed", climbs ? 1.25 : 1.4, 22, ""],
+    ["SpeedTwo", named[1], "speed", stride ? 2.5 : climbs ? 1.25 : 1.4, 22, ""],
     ["CoinsTwo", named[3], "coins", 1.6, 45, ""],
     ["TrailTwo", named[6], "trail", 1, 70, color(mood.style.second)],
     ["CoinsThree", named[4], "coins", 2.2, 220, ""],
@@ -539,9 +566,11 @@ export function complete<
     const about = (effect: string, value: number) =>
       effect === "coins"
         ? `${value}x coins`
-        : effect === "speed"
-          ? `+${Math.round((value - 1) * 100)}% speed`
-          : "Glows behind you";
+        : effect === "speed" && stride
+          ? `${value}x on every step`
+          : effect === "speed"
+            ? `+${Math.round((value - 1) * 100)}% speed`
+            : "Glows behind you";
     spec.systems.find((s) => s.id === "economy/shop")!.config = {
       offers: goods.map(([key, label, effect, value, price], i) => ({
         key,
@@ -658,7 +687,9 @@ export function complete<
               { name: voice[8], effect: "luck", factor: 2, color: "8be36b" },
               { name: voice[9], effect: "power", factor: 2, color: "ff8a5c" },
             ]
-          : []),
+          : stride
+            ? [{ name: voice[9], effect: "power", factor: 2, color: "ff8a5c" }]
+            : []),
       ],
     });
   }

@@ -77,6 +77,8 @@ export const Area = z.strictObject({
   scale: z.number().min(0.5).max(8).default(1),
   /** Growth stages of a plot, things to collect, supplies, or rings of an arena. */
   count: z.int().min(1).max(12).default(5),
+  /** What stands in a training area. Weights without it. */
+  stations: z.enum(["weights", "treadmills"]).optional(),
   /** Everything a designer places by hand, on top of what the role brings. */
   set: z.array(Placed).max(80).optional(),
 });
@@ -105,6 +107,11 @@ export const Route = z.strictObject({
   level: z.int().min(1).max(5).default(2),
   /** Most steps of the jump course move. */
   moving: z.boolean().optional(),
+  /**
+   * Walking speed a jump course is made for. It becomes a lane of wide tiles to
+   * run on, with gaps only somebody of that speed can jump.
+   */
+  speed: z.int().min(16).max(110).optional(),
   color: hex.optional(),
 });
 export const Site = z.strictObject({
@@ -283,10 +290,10 @@ export function gatesOf(site: Site, route: Route): Gate[] {
 /** Default Roblox character: walk speed 16, jump velocity 50, gravity 196.2. */
 export const jump = { speed: 16, velocity: 50, gravity: 196.2 };
 /** Studs a jump covers when it lands `rise` higher. Undefined if too high. */
-export function jumpReach(rise: number) {
+export function jumpReach(rise: number, speed = jump.speed) {
   const root = jump.velocity ** 2 - 2 * jump.gravity * rise;
   if (root < 0) return;
-  return (jump.speed * (jump.velocity + Math.sqrt(root))) / jump.gravity;
+  return (speed * (jump.velocity + Math.sqrt(root))) / jump.gravity;
 }
 export type Step = {
   name: string;
@@ -342,6 +349,36 @@ export function courseSteps(site: Site, route: Route, seed: number): Step[] {
   };
   // One pad per gate, so every checkpoint is a place to stand.
   const sections = Math.max(1, route.gates - 1);
+  if (route.speed) {
+    const speed = route.speed;
+    const long = Math.max(7, Math.min(22, speed * 0.36));
+    for (let n = 0; n <= sections; n++) {
+      s = (n / sections) * (total - pad);
+      put("pad", pad, pad);
+      if (n === sections) break;
+      const end = ((n + 1) / sections) * (total - pad);
+      const space = end - s;
+      const slope = Math.max(0, (at(end)[1] - at(s)[1]) / Math.max(1, space));
+      // Wide enough that a slower runner falls short, with room for a late jump.
+      const leap =
+        (jumpReach(slope * speed * 0.5, speed) ?? speed * 0.3) * 0.88;
+      const runs = Math.max(1, Math.round(space / (long * 3.4 + leap)) - 1);
+      const each = (space - leap * (runs + 1)) / runs;
+      if (each < 5) continue;
+      for (let r = 0; r < runs; r++) {
+        s += leap;
+        const row = Math.max(1, Math.round(each / long));
+        const length = (each - (row - 1) * 0.5) / row;
+        for (let i = 0; i < row; i++) {
+          const trap =
+            row > 2 && i === 1 && length > 9 && roll() < 0.12 * route.level;
+          put(trap ? "hazard" : "step", length, route.width);
+          s += i < row - 1 ? 0.5 : 0;
+        }
+      }
+    }
+    return steps.map((v, i) => ({ ...v, name: "Step" + i }));
+  }
   for (let n = 0; n <= sections; n++) {
     s = (n / sections) * (total - pad);
     put("pad", pad, pad);
@@ -479,6 +516,8 @@ export function blocks(
   for (const part of partsOf(lines)) {
     const [w, h, d] = hull(part).map((v) => (v * k) / 2);
     if (part.offset[1] * k - h + y > 7) continue;
+    // Paint on the floor is walked over.
+    if (part.offset[1] * k + h + y < 0.5) continue;
     const [ox, oz] = [part.offset[0] * k, part.offset[2] * k];
     const x = p.at[0] + ox * Math.cos(t) - oz * Math.sin(t),
       z = p.at[1] + ox * Math.sin(t) + oz * Math.cos(t);
@@ -653,7 +692,7 @@ export function siteProblems(w: World): string[] {
         out.push("Course " + route.id + " is too short for its gates");
       else
         for (const s of courseSteps(site, route, w.seed ?? 0)) {
-          const reach = jumpReach(s.rise);
+          const reach = jumpReach(s.rise, route.speed);
           if (reach === undefined || s.gap > reach * 0.95) {
             out.push(
               `Course ${route.id}: ${s.name} asks for ${s.gap.toFixed(1)} studs at ${s.rise.toFixed(1)} height, climb slower`,
@@ -1804,12 +1843,18 @@ function course(site: Site, route: Route, seed: number, m: Node) {
   const steps = courseSteps(site, route, seed);
   const main = route.color ?? "4f8fe0";
   const tones = [main, "f2c14e", "e8618c", "57c785", "8f7bff"];
+  if (route.speed) channel(site, route, m, main);
+  const strip = (i: number) =>
+    route.speed
+      ? // One colour family per stage reads as one place.
+        [main, hexOf(lighter(main, 0.62)), hexOf(lighter(main, 0.3))][i % 3]
+      : tones[Math.floor(i / 4) % tones.length];
   const pads = steps.filter((s) => s.kind === "pad");
   steps.forEach((s, i) => {
     const put = builder(m, follow(s.center, s.heading), s.name + "_");
     const [w, h, d] = s.size;
     const pad = s.kind === "pad";
-    const base = pad ? "f4f2ea" : tones[Math.floor(i / 4) % tones.length];
+    const base = pad ? "f4f2ea" : strip(i);
     put(
       s.kind === "mover" ? "Mover" : "Top",
       [0, -h / 2, 0],
@@ -1826,7 +1871,26 @@ function course(site: Site, route: Route, seed: number, m: Node) {
         "SmoothPlastic",
         { ghost: true },
       );
-    else
+    else if (route.speed && !pad) {
+      // Three keys lie on the tile and sink into it. Only the tile carries.
+      const wide = w / 3;
+      for (let k = 0; k < 3; k++)
+        put(
+          "Key" + (k + 1),
+          [(k - 1) * wide, 0.3, 0],
+          [wide - 0.9, 0.6, d - 0.9],
+          k === 1 ? lighter(base, 0.45) : base,
+          "SmoothPlastic",
+          { solid: false },
+        );
+      put(
+        "Rim",
+        [0, -h - 0.45, 0],
+        [w - 1.2, 0.9, d - 1.2],
+        darkerHex(base),
+        "SmoothPlastic",
+      );
+    } else
       put(
         "Rim",
         [0, -h - 0.35, 0],
@@ -1835,9 +1899,16 @@ function course(site: Site, route: Route, seed: number, m: Node) {
         "SmoothPlastic",
       );
     if (s.kind === "hazard")
-      put("Kill", [0, 0.3, 0], [w, 0.7, 1.2], "ff3b30", "Neon", {
-        solid: false,
-      });
+      put(
+        "Kill",
+        [0, route.speed ? 0.7 : 0.3, 0],
+        [w, 0.7, 1.2],
+        "ff3b30",
+        "Neon",
+        {
+          solid: false,
+        },
+      );
     if (pad) {
       const n = pads.indexOf(s) + 1;
       put(
@@ -1874,6 +1945,160 @@ function course(site: Site, route: Route, seed: number, m: Node) {
       );
     }
   });
+}
+const hexOf = (c: number[]) =>
+  c
+    .map((v) =>
+      Math.round(v * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("");
+/** The trough a lane of tiles runs through: glowing ground, walls, pillars. */
+function channel(site: Site, route: Route, m: Node, main: string) {
+  const line = sample(site, route, 16);
+  const half = route.width / 2 + 5;
+  const cold = site.ground.material === "Snow";
+  // A world with a liquid of its own uses it, all others glow like embers.
+  const hot = site.water !== "2f8fb0" ? site.water : cold ? "5fc9ff" : "ff6a3a";
+  const stone = darker(main, 0.55);
+  for (let i = 0; i < line.length - 1; i++) {
+    const [a, b] = [line[i], line[i + 1]];
+    const at = mix(a, b, 0.5);
+    const put = builder(m, follow(at, add(b, a, -1)), "Lane" + i + "_");
+    const long = gap(a, b) + 1.6;
+    const drop = Math.min(6.5, Math.max(1.35, at[1] - 0.5));
+    put(
+      "Kill",
+      [0, -drop, 0],
+      [half * 2, 0.5, long],
+      i % 2 ? hot : hexOf(lighter(hot, 0.16)),
+      "Neon",
+    );
+    put("Bed", [0, -drop - 0.9, 0], [half * 2 + 2, 1.3, long], stone, "Slate");
+    for (const s of [-1, 1]) {
+      const n = s < 0 ? "L" : "R";
+      const high = drop + 2.4;
+      put(
+        "Wall" + n,
+        [s * (half + 0.8), 2.4 - high / 2, 0],
+        [1.6, high, long],
+        i % 2 ? darker(main, 0.25) : darker(main, 0.12),
+        "SmoothPlastic",
+      );
+      put(
+        "Rail" + n,
+        [s * (half + 0.8), 2.65, 0],
+        [2.1, 0.5, long],
+        lighter(main, 0.55),
+        "Neon",
+        { solid: false },
+      );
+    }
+    if (i % 4 === 2 && at[1] > 9)
+      for (const s of [-1, 1])
+        put(
+          "Pillar" + (s < 0 ? "L" : "R"),
+          [s * (half - 2), -(at[1] + drop + 1.5) / 2, 0],
+          [3, at[1] - drop - 1.5, 3],
+          stone,
+          "Concrete",
+        );
+    // Rows of studs on the wall make the speed visible.
+    if (i % 2)
+      for (const s of [-1, 1])
+        put(
+          "Stud" + (s < 0 ? "L" : "R"),
+          [s * (half + 0.8), 3.5, 0],
+          [1.5, 1.3, 1.5],
+          i % 4 === 1 ? "ffffff" : main,
+          "SmoothPlastic",
+          { solid: false, form: "round" },
+        );
+  }
+}
+/** A running belt. Each grade is wider lit and carries a larger screen. */
+function treadmill(
+  put: Put,
+  n: string,
+  [x, top, z]: number[],
+  grade: number,
+  tone: string,
+  board: Node,
+) {
+  const deep = darker(tone, 0.4),
+    pale = lighter(tone, 0.45);
+  const high = 5.4 + grade * 0.35;
+  put(n + "Mat", [x, top + 0.1, z], [10, 0.2, 13], darker(tone, 0.5), "Fabric");
+  put(n + "Bed", [x, top + 0.6, z], [7.4, 1, 11], deep, "SmoothPlastic");
+  // The belt is what players stand on.
+  put(n, [x, top + 1.16, z - 0.4], [5, 0.2, 9.4], "2b3038", "SmoothPlastic");
+  for (let i = 0; i < 4; i++)
+    put(
+      n + "Rib" + i,
+      [x, top + 1.28, z - 3.9 + i * 2.3],
+      [4.6, 0.06, 0.4],
+      pale,
+      grade > 3 ? "Neon" : "SmoothPlastic",
+      { solid: false },
+    );
+  for (const s of [-1, 1]) {
+    const side = s < 0 ? "L" : "R";
+    put(
+      n + "Edge" + side,
+      [x + s * 3.1, top + 1.3, z],
+      [0.9, 0.5, 11],
+      tone,
+      "SmoothPlastic",
+    );
+    put(
+      n + "Post" + side,
+      [x + s * 3.1, top + high / 2, z + 4.7],
+      [0.7, high, 0.9],
+      deep,
+      "Metal",
+    );
+    put(
+      n + "Grip" + side,
+      [x + s * 3.1, top + 4.3, z + 2.4],
+      [0.6, 0.6, 4.4],
+      pale,
+      "Metal",
+    );
+    if (grade > 1)
+      put(
+        n + "Glow" + side,
+        [x + s * 3.62, top + 1.3, z],
+        [0.14, 0.24, 10.4],
+        pale,
+        "Neon",
+        { solid: false },
+      );
+  }
+  put(
+    n + "Desk",
+    [x, top + high - 0.7, z + 4.4],
+    [6.9, 1.3, 1.6],
+    tone,
+    "SmoothPlastic",
+  );
+  put(
+    n + "Sign",
+    [x, top + high + 1.5, z + 5.2],
+    [9, 2.6, 0.5],
+    darker(tone, 0.22),
+    "SmoothPlastic",
+  ).Sign = board;
+  // Better machines wear studs like a crown.
+  for (let i = 0; i < Math.min(5, grade); i++)
+    put(
+      n + "Stud" + i,
+      [x + (i - (Math.min(5, grade) - 1) / 2) * 1.6, top + high + 3.1, z + 5.2],
+      [0.8, 0.8, 0.8],
+      pale,
+      "Neon",
+      { solid: false, form: "ball" },
+    );
 }
 /**
  * A dumbbell from a stack of discs. The grade adds discs, studs and a glowing
@@ -3144,6 +3369,8 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
     stationsAt(a).forEach(([x, z], i) => {
       const n = "Station" + (i + 1);
       const tone = tones[i % tones.length];
+      if (a.stations === "treadmills")
+        return treadmill(put, n, [x, top, z], i, tone, sign("Training"));
       put(
         n + "Mat",
         [x, top + 0.12, z],

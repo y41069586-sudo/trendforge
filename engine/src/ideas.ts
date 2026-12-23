@@ -41,6 +41,12 @@ const actions: Record<Kind, [string, RegExp][]> = {
       /surviv|disaster|storm|wave/i,
     ],
   ],
+  stride: [
+    [
+      "stages where every step makes players faster",
+      /every step|each step|\+\s?1 speed|treadmill|get faster/i,
+    ],
+  ],
 };
 const settings: [string, string, string][] = [
   ["on the moon", "star shards", "airlock"],
@@ -115,8 +121,8 @@ export const isKnownTitle = (title: string) =>
       .trim(),
   );
 
-/** Both need the one round all players share. */
-const clash = ["contest+survive"];
+/** Two rounds for everybody or two courses in one do not fit. */
+const clash = ["contest+survive", "climb+stride"];
 export type Idea = {
   prompt: string;
   activities: [Kind, Kind];

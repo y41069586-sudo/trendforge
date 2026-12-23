@@ -11,12 +11,24 @@ import { reach, thingIds } from "./things.ts";
 import { readHomage } from "./homage.ts";
 import {
   launchSystems,
+  small,
   mapLaunch,
   planLaunch,
   readLaunch,
   type LaunchMap,
   type LaunchPlan,
 } from "./launch.ts";
+import {
+  arrows,
+  beamSign,
+  mapStride,
+  padSign,
+  planStride,
+  portal,
+  readStride,
+  strideSystems,
+  type StridePlan,
+} from "./stride.ts";
 import {
   dice,
   lighter,
@@ -47,6 +59,7 @@ export const activities = [
   "survive",
   "react",
   "launch",
+  "stride",
 ] as const;
 export type Activity = (typeof activities)[number];
 /** Planning hints each activity answers. Others are reported as open. */
@@ -60,6 +73,7 @@ const covers: Record<Activity, string[]> = {
   survive: ["hazard", "oxygen", "defense"],
   react: ["gate", "craft", "cooperate", "puzzle"],
   launch: ["cultivate", "gate", "grow", "shop", "save", "transport", "flight"],
+  stride: ["climb", "gate", "grow", "shop", "save", "transport", "race"],
 };
 const always = ["team", "navigate"];
 /** Games with rules of their own. No activity plays them, so they stay open. */
@@ -70,7 +84,10 @@ const signals: Record<Activity, { ids: string[]; words: RegExp }> = {
     ids: ["race"],
     words: /rennspiel|rennstrecke|autorennen|racing|race ?track|kart/,
   },
-  fly: { ids: ["flight"], words: /flugsimulator|flugzeug|airport|flughafen/ },
+  fly: {
+    ids: ["flight"],
+    words: /flugsimulator|flugzeug|airport|flughafen|(?<!paper )\bplanes?\b/,
+  },
   climb: {
     ids: ["climb"],
     words:
@@ -95,6 +112,8 @@ const signals: Record<Activity, { ids: string[]; words: RegExp }> = {
   react: { ids: [], words: /(?!)/ },
   // Needs an object, a far place and finds together, see readLaunch.
   launch: { ids: [], words: /(?!)/ },
+  // Decided by readStride.
+  stride: { ids: [], words: /(?!)/ },
 };
 
 type Theme = {
@@ -359,6 +378,7 @@ const endings: Record<Activity, string[]> = {
   survive: ["Refuge", "Vigil", "Last Light"],
   react: ["Machine", "Works", "Riddle"],
   launch: ["Launchers", "Flingers", "Keepers"],
+  stride: ["Dash", "Sprint", "Runners"],
 };
 
 const tint = (color: string, by: number) =>
@@ -389,6 +409,7 @@ type Tools = {
   /** The brief asks for steps that move. */
   moving: boolean;
   launch?: LaunchPlan;
+  stride?: StridePlan;
 };
 const area = (
   id: string,
@@ -467,6 +488,97 @@ const layouts: Record<Activity, (t: Tools) => Plan> = {
       sky: map.sky,
       models: map.models,
       scatter: map.scatter,
+    };
+  },
+  stride({ stride, look, roll, level }) {
+    const { pads, lanes } = mapStride(stride!, 8, roll);
+    const away = -Math.sign(pads[1].x) || 1;
+    const rooms = pads.map(({ x, z, y }, i) =>
+      area(
+        i ? (i === lanes.length ? "FinishLine" : "Pause" + i) : "StartLine",
+        x,
+        z,
+        i === lanes.length ? "finish" : "meeting",
+        40,
+        40,
+        {
+          height: y,
+          accent: look.accents[i % look.accents.length],
+          color: look.hub[0],
+          material: look.hub[1],
+          ...(i < lanes.length
+            ? {
+                set: [
+                  {
+                    model: "Portal" + (i % 3),
+                    at: [0, 17],
+                    y: 0,
+                    turn: 0,
+                    scale: 1,
+                    sign: beamSign(lanes[i].stage),
+                  },
+                  { model: "Arrows", at: [0, 0], y: 0, turn: 0, scale: 1 },
+                  ...[-1, 1].flatMap((s) => [
+                    {
+                      model: "Lamp",
+                      at: [s * 16, -4],
+                      y: 0,
+                      turn: 0,
+                      scale: 1,
+                    },
+                    {
+                      model: "Flag",
+                      at: [s * 16, 8],
+                      y: 0,
+                      turn: 0,
+                      scale: 0.8,
+                    },
+                  ]),
+                ] as Pad["set"],
+              }
+            : {}),
+        },
+        { sign: padSign(stride!, i) },
+      ),
+    );
+    const [one, two, three = one] = look.accents;
+    rooms.push(
+      area(
+        "Yard",
+        away * 12,
+        -4,
+        "training",
+        88,
+        72,
+        {
+          turn: 2,
+          accent: look.accents[1 % look.accents.length],
+          color: tint(look.hub[0], 0.1),
+          material: look.hub[1],
+          count: stride!.machines.length,
+          stations: "treadmills",
+        },
+        { sign: "Training" },
+      ),
+    );
+    return {
+      rooms,
+      models: {
+        Portal0: portal(one, two),
+        Portal1: portal(two, three),
+        Portal2: portal(three, one),
+        Arrows: arrows(one, two),
+        Lamp: small.lamp(one),
+        Flag: small.banner(one, two),
+      },
+      routes: lanes.map(({ stage, points }, i) =>
+        route(stage.route, "course", 15, points, {
+          gates: 4,
+          level: Math.max(1, Math.min(5, level + (i >> 1))),
+          speed: stage.speed,
+          color: look.accents[i % look.accents.length],
+        }),
+      ),
     };
   },
   react({ things, look }) {
@@ -949,11 +1061,15 @@ function homeOf(asked: string, set: string): Theme {
   }[set];
   return themes.find((t) => t.name === home) ?? themes.at(-1)!;
 }
+const fields = /sammel|sammle|abbau|collect|gather|mining/;
 /** What a brief asks players to do, and which of it a layout can answer. */
 export function readBrief(original: string) {
   const homage = readHomage(original);
   const prompt = homage?.brief ?? original;
-  const mechanics = readRules(prompt);
+  const mechanics = readRules(
+    // A camera that flies is a scene, no plane.
+    prompt.replace(/camera flights?|kamerafl[uü]ge?/giu, "camera intro"),
+  );
   // Words inside a rule describe the rule, not another activity.
   const plan = intent(mechanics.rest.trim() || "game");
   const ids = new Set(plan.mechanics.map((m) => m.id));
@@ -968,17 +1084,25 @@ export function readBrief(original: string) {
       "u",
     ).test(asked);
   const launch = readLaunch(mechanics.rest);
+  const stride = !launch && readStride(mechanics.rest);
   const chosen = activities.filter((a) =>
     a === "react"
       ? mechanics.rules.length > 0
       : a === "launch"
         ? !!launch
-        : // A launch brings its own finds, flights and falls. Only words that name
-          // another activity outright add one.
-          !denied(a) &&
-          !(launch && ["gather", "fly", "survive", "climb"].includes(a)) &&
-          ((!launch && signals[a].ids.some((id) => ids.has(id))) ||
-            signals[a].words.test(asked)),
+        : a === "stride"
+          ? stride
+          : // A launch brings its own finds, flights and falls. Only words that name
+            // another activity outright add one.
+            !denied(a) &&
+            !(launch && ["gather", "fly", "survive", "climb"].includes(a)) &&
+            // Stages are its course, and "simulator" alone names no field.
+            !(
+              stride &&
+              (a === "climb" || (a === "gather" && !fields.test(asked)))
+            ) &&
+            ((!launch && !stride && signals[a].ids.some((id) => ids.has(id))) ||
+              signals[a].words.test(asked)),
   );
   // Both run the one round every player sees, so the second one stays open.
   const second =
@@ -996,6 +1120,12 @@ export function readBrief(original: string) {
   // Monsters that are found and carried home chase nobody.
   if (launch?.find === "monster" && !/verfolg|jag(?:t|en)|chas|hunt/.test(text))
     covered.add("pursuit");
+  // "Speed Escape" names a kind of game. Nobody in the sentence hunts anybody.
+  const hunted =
+    /verfolg|jag(?:t|en)|chas(?:e|ing)|hunt|monster|flood|flut|lava rises/.test(
+      text,
+    );
+  if (stride && !hunted) covered.add("avoid");
   const place = launch
     ? homeOf(asked, launch.set)
     : themes.find((t) => t.words.test(asked))!;
@@ -1007,7 +1137,12 @@ export function readBrief(original: string) {
   return {
     homage,
     /** Choices a reader of the result should know about. They do not block. */
-    notes: launch?.notes ?? [],
+    notes: [
+      ...(launch?.notes ?? []),
+      ...(stride && ids.has("avoid") && !hunted
+        ? ["Nothing chases the players, falling is the danger."]
+        : []),
+    ],
     activities: chosen,
     // A name in quotes after "called" or "namens" becomes the title.
     title:
@@ -1022,6 +1157,7 @@ export function readBrief(original: string) {
       ...mechanics.unread.map((s) => "rule: " + s),
     ],
     launch,
+    stride,
     look,
     tone,
     fear,
@@ -1067,6 +1203,7 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     things: brief.mechanics.things,
     moving: brief.moving,
     ...(brief.launch ? { launch: planLaunch(brief.launch, seed, dice) } : {}),
+    ...(brief.stride ? { stride: planStride(brief.level) } : {}),
   };
   if (brief.activities.length > 4)
     throw Error("An open world holds at most four activities");
@@ -1177,7 +1314,7 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
       // One activity on foot makes a compact place: walls close it, nothing is
       // far away and giants of the same world look in from behind.
       ...(only &&
-      !["drive", "fly", "climb"].includes(brief.activities[0]) &&
+      !["drive", "fly", "climb", "stride"].includes(brief.activities[0]) &&
       ["hills", "forest"].includes(look.surround)
         ? {
             ground: { ...look.ground, checker: true },
@@ -1229,11 +1366,14 @@ export function compileWorld(prompt: string, base?: number) {
     contest: "hold rings for their team",
     survive: `keep the ${brief.heart[0]} running through a ${brief.heart[2]}`,
     react: "work the mechanism together",
+    stride:
+      "get faster with every step, train on better machines and cross stages whose gaps need more and more speed",
     launch: brief.launch
       ? `${brief.launch.action.toLowerCase()} the ${brief.launch.noun} through ${world.site!.zones!.length} zones, bring home the ${brief.launch.find}s they reach and train for more distance`
       : "",
   };
   const plan = brief.launch && planLaunch(brief.launch, world.seed!, dice);
+  const strides = brief.stride && planStride(brief.level);
   const loop = brief.activities.map((a) => verbs[a]).join(", then ");
   const coins = brief.mechanics.rules.some((r) =>
     r.effects.some((e) => e.what === "Coins"),
@@ -1270,6 +1410,7 @@ export function compileWorld(prompt: string, base?: number) {
             survive: "survival",
             react: "adventure",
             launch: "simulator",
+            stride: "simulator",
           })[a],
       ),
       pitch:
@@ -1320,6 +1461,13 @@ export function compileWorld(prompt: string, base?: number) {
             { metric: "launches", op: "gte", value: 4 },
             { metric: "zonesReached", op: "gte", value: 2 },
             { metric: "secondsToFirstFind", op: "lte", value: 60 },
+          ]
+        : []),
+      ...(has("stride")
+        ? [
+            { metric: "stagesCleared", op: "gte", value: 3 },
+            { metric: "secondsToFirstStage", op: "lte", value: 60 },
+            { metric: "rebirths", op: "gte", value: 1 },
           ]
         : []),
       ...(has("react")
@@ -1414,14 +1562,19 @@ export function compileWorld(prompt: string, base?: number) {
         : []),
       ...(has("react")
         ? [
-            ...(coins && !plan ? [{ id: "economy/currency", config: {} }] : []),
+            ...(coins && !plan && !strides
+              ? [{ id: "economy/currency", config: {} }]
+              : []),
             {
               id: "core/rules",
               config: {
                 rules: brief.mechanics.rules,
                 // Other activities guide each player on their own.
                 goal:
-                  has("gather") || has("produce") || has("launch")
+                  has("gather") ||
+                  has("produce") ||
+                  has("launch") ||
+                  has("stride")
                     ? ""
                     : brief.mechanics.goal,
               },
@@ -1438,6 +1591,7 @@ export function compileWorld(prompt: string, base?: number) {
           ]
         : []),
       ...(plan ? launchSystems(plan) : []),
+      ...(strides ? strideSystems(strides) : []),
       { id: "ui/style", config: mood.style },
       { id: "ui/hud", config: { accent: mood.style.accent } },
       {

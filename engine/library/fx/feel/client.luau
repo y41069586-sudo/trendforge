@@ -202,6 +202,22 @@ function S:Cue(name: string, at: Vector3?, text: string?, part: Instance?)
 	heat = S.rules.warm(heat, look.heat)
 	S.Played:Fire(name)
 end
+-- One note, for things that sound under the feet.
+function S:Note(halfTones: number, volume: number)
+	local low = if S.cfg.voice == "dread" then -12 else 0
+	play(S.rules.tone, S.rules.speed(halfTones + low), volume * S.cfg.effects)
+end
+-- Widens the view by some degrees, for speed.
+local plain: number? = nil
+function S:Widen(degrees: number)
+	local camera = workspace.CurrentCamera
+	if S.cfg.camera == 0 or baseFov or not camera or camera.CameraType == Enum.CameraType.Scriptable then
+		return
+	end
+	local home: number = plain or camera.FieldOfView
+	plain = home
+	camera.FieldOfView = home + degrees * S.cfg.camera
+end
 function S:Mood(name: string)
 	assert(S.rules.moods[name], "Unknown mood " .. name)
 	S.mood = name

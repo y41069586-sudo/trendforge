@@ -377,7 +377,7 @@ local function inspectSite()
 					end
 					local rise = p.CFrame.Position.Y - before.CFrame.Position.Y
 					local root = 50 ^ 2 - 2 * 196.2 * rise
-					if root < 0 or gap > 16 * (50 + math.sqrt(root)) / 196.2 then
+					if root < 0 or gap > (route.speed or 16) * (50 + math.sqrt(root)) / 196.2 then
 						problem(string.format("Jump out of reach %s/Step%d %.1f studs", route.id, i, gap))
 					end
 					evidence.jumps += 1

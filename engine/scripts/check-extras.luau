@@ -77,6 +77,8 @@ local perks = config.systems["player/perks"]
 local shop = config.systems["economy/shop"]
 if perks and shop then
 	local body = p.Character:FindFirstChildOfClass("Humanoid")
+	local gym = config.systems["player/stride"] and world.system("player/training")
+	local steps = if gym then gym:Factor(p) else 1
 	local pace, factor = body.WalkSpeed, money:Factor(p, "Coins")
 	local best = { speed = 1, coins = 1 }
 	local effects: { [string]: any } = {}
@@ -120,7 +122,9 @@ if perks and shop then
 			assert(p.Character.PrimaryPart:FindFirstChild("PerkTrail"), "No trail after buying " .. offer.label)
 		else
 			best[effect.effect] = math.max(best[effect.effect] or 0, effect.value)
-			if effect.effect == "speed" then
+			if effect.effect == "speed" and gym then
+				assert(math.abs(gym:Factor(p) / steps - best.speed) < 0.01, "Steps do not count more: " .. offer.label)
+			elseif effect.effect == "speed" then
 				assert(math.abs(body.WalkSpeed - pace * best.speed) < 0.01, "Speed does not change: " .. offer.label)
 			elseif effect.effect == "coins" then
 				assert(math.abs(money:Factor(p, "Coins") / factor - best.coins) < 0.01, "Income does not change: " .. offer.label)

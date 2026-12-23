@@ -18,6 +18,15 @@ function S:Spot(tier: number): Vector3?
 	local part = spots[tier]
 	return part and part.Position
 end
+-- What multiplies every gain: events and whatever other systems add here.
+S.Factors = {}
+function S:Factor(p: Player): number
+	local all = S.boost or 1
+	for _, factor in S.Factors do
+		all *= factor(p)
+	end
+	return all
+end
 -- A factor on every repetition, for events.
 function S:Boost(factor: number)
 	S.boost = math.clamp(factor, 1, 10)
@@ -29,6 +38,20 @@ local function publish(p: Player)
 	p:SetAttribute("Power", S:Power(p))
 	p:SetAttribute("Tier", S:Tier(p))
 end
+function S:Show(p: Player)
+	publish(p)
+end
+-- Strength from anywhere. False while the data of a player is not loaded.
+function S:Add(p: Player, amount: number): boolean
+	if S.save:Update(p, function(d)
+		d.power = (d.power or S.cfg.start) + amount
+		return true
+	end) then
+		publish(p)
+		return true
+	end
+	return false
+end
 function S:End(p: Player)
 	if busy[p] then
 		busy[p] = nil
@@ -38,7 +61,7 @@ end
 local function train(p: Player, part: BasePart, station: number)
 	local ticket = (busy[p] or 0) + 1
 	busy[p] = ticket
-	S.motion:Play(p, "lift")
+	S.motion:Play(p, S.cfg.motion)
 	local gain = S.cfg.tiers[station].gain
 	task.spawn(function()
 		while true do
@@ -50,12 +73,8 @@ local function train(p: Player, part: BasePart, station: number)
 				S:End(p)
 				return
 			end
-			local more = math.floor(gain * (S.boost or 1))
-			if S.save:Update(p, function(d)
-				d.power = (d.power or S.cfg.start) + more
-				return true
-			end) then
-				publish(p)
+			local more = math.floor(gain * S:Factor(p))
+			if S:Add(p, more) then
 				S.Rep:Fire(p, more, S:Power(p))
 			end
 		end
@@ -101,6 +120,7 @@ function S:Init(cfg: any, ctx: any)
 	local signal = ctx.shared["core/signal"]
 	S.Rep, S.Bought, S.Locked = signal.new(), signal.new(), signal.new()
 	S.save.Ready:Connect(publish)
+	game:GetService("ReplicatedStorage"):WaitForChild("Trendforge"):SetAttribute("PowerName", cfg.word)
 	game:GetService("Players").PlayerRemoving:Connect(function(p)
 		busy[p] = nil
 	end)

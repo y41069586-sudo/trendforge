@@ -16,7 +16,7 @@
         "fields": {
           "stat": {
             "type": "enum",
-            "values": ["Earned", "Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes"],
+            "values": ["Earned", "Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes", "Steps", "Rebirths"],
             "description": "What counts"
           },
           "count": { "type": "integer", "min": 1, "max": 1000000000000, "description": "How often" },
@@ -57,7 +57,7 @@
         "fields": {
           "stat": {
             "type": "enum",
-            "values": ["Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes"],
+            "values": ["Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes", "Steps", "Rebirths"],
             "description": "What counts"
           },
           "coins": { "type": "integer", "min": 1, "max": 1000000, "description": "Coins each time" }

@@ -1,0 +1,30 @@
+{
+  "id": "player/stride",
+  "title": "Every step makes you faster",
+  "summary": "Each step on the ground adds to the strength of player/training, and that strength is how fast a player walks. Stages are course routes of world.site with a speed: their gaps are as wide as somebody of that speed can jump, so a stage opens by being fast enough and no wall is needed. Farther stages give more per step and pay Coins when they are finished. Tiles sink and ring under the feet. Server :Walk(player) returns the walking speed, :Stage(player) the stage that comes next, :Travel(player, stage) moves to the start of an open stage or home with 0; players do that from a window. Signals Cleared(player, stage, coins), Grew(player, amount), Walked(player, steps). Attributes Stage, Objective, Hint, GoalAt on players. Saved.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/net", "core/save", "economy/currency", "player/training", "world/checkpoints", "ui/style", "ui/dock"],
+  "config": {
+    "stride": { "type": "number", "min": 2, "max": 12, "default": 4, "description": "Studs per counted step" },
+    "soft": { "type": "number", "min": 1, "max": 1000, "default": 8, "description": "How early growing gets harder" },
+    "curve": { "type": "number", "min": 0.05, "max": 0.5, "default": 0.138, "description": "How much of the strength becomes walking speed" },
+    "top": { "type": "number", "min": 24, "max": 120, "default": 90, "description": "Highest walking speed" },
+    "tune": { "type": "boolean", "default": true, "description": "Tiles play a note when they are stepped on" },
+    "stages": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [{ "route": "Stage1", "need": 0, "gain": 1, "coins": 10 }],
+      "description": "Stages from near to far",
+      "items": {
+        "type": "object",
+        "description": "One stage",
+        "fields": {
+          "route": { "type": "string", "maxLength": 40, "description": "Course route in world.site" },
+          "need": { "type": "integer", "min": 0, "max": 1000000000000, "description": "Strength that makes its jumps possible" },
+          "gain": { "type": "integer", "min": 1, "max": 1000000000, "description": "Strength per step on it" },
+          "coins": { "type": "integer", "min": 0, "max": 1000000000, "description": "Coins for finishing it" }
+        }
+      }
+    }
+  }
+}
