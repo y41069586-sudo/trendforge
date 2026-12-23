@@ -1,5 +1,6 @@
-import { readFileSync } from "node:fs";
 import { z } from "zod";
+import listed from "../research/listings.json" with { type: "json" };
+import described from "../research/references.json" with { type: "json" };
 
 /**
  * Prompts that name an existing game. Only what players do there is taken, from
@@ -7,8 +8,6 @@ import { z } from "zod";
  * code are always new. A game nobody described here is reported as unknown
  * instead of being guessed.
  */
-const read = (file: string) =>
-  JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8")) as unknown;
 const Known = z.strictObject({
   title: z.string(),
   aliases: z.array(z.string()).default([]),
@@ -23,7 +22,7 @@ const Known = z.strictObject({
 type Known = z.infer<typeof Known>;
 const guides = z
   .object({ checked: z.string(), games: z.array(Known) })
-  .parse(read("../research/references.json"));
+  .parse(described);
 const listings = z
   .object({
     checked: z.string(),
@@ -31,7 +30,7 @@ const listings = z
       z.object({ title: z.string(), source: z.url(), observed: z.string() }),
     ),
   })
-  .parse(read("../research/listings.json"));
+  .parse(listed);
 const known: (Known & { checked: string })[] = [
   ...guides.games.map((g) => ({ ...g, checked: guides.checked })),
   ...listings.games.map((g) => ({
@@ -86,7 +85,13 @@ export function readHomage(prompt: string): Homage | undefined {
   const strict = /re-?create|re-?build|re-?make|clone|copy|kopier/i.test(
     hit[0],
   );
-  const title = hit[1].replace(turn, "").trim();
+  const title = hit[1]
+    .replace(
+      /^(?:ein(?:e|en)? |a |the )?(?:spiel|game|so (?:et)?was|something)\s+(?:genau\s+|just\s+)?(?:wie|like)\s+/iu,
+      "",
+    )
+    .replace(turn, "")
+    .trim();
   // "It moves like a bird" is a comparison, not a reference.
   if (!found && !strict && !loose) return;
   const changed =

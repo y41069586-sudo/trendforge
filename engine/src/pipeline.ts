@@ -1,5 +1,6 @@
 import { forecast, rates } from "./forecast.ts";
 import { learn, recall, guidance } from "./memory.ts";
+import { factsOf, prepare, type Looking } from "./prepare.ts";
 import {
   direct,
   storyboard,
@@ -185,6 +186,8 @@ export type Options = {
     outputTokens: number;
     unconfirmedUsd: number;
   }) => void;
+  /** Study real games first and build from the completed idea. */
+  look?: Looking;
   onStage?: (stage: string) => void;
 };
 type BuildRequest = z.output<typeof Request>;
@@ -353,11 +356,22 @@ export async function generate(
   input: z.input<typeof Request>,
   options: Options = {},
 ) {
-  const req = Request.parse(input);
+  const asked = Request.parse(input);
   const { model } = options;
+  const prepared =
+    options.look && !asked.trend
+      ? await prepare(asked.prompt, {
+          ...options.look,
+          dir: join(options.base ?? root, "skills", "studies"),
+        })
+      : undefined;
+  const req = {
+    ...asked,
+    prompt: prepared?.brief.slice(0, 4000) ?? asked.prompt,
+  };
   const start = Date.now(),
     deadline = start + req.maxHours * 3600000;
-  const id = slugify(req.prompt).slice(0, 42) + "-" + randomUUID();
+  const id = slugify(asked.prompt).slice(0, 42) + "-" + randomUUID();
   const skills = join(options.base ?? root, "skills");
   const dir = join(options.base ?? join(root, "out"), id);
   mkdirSync(dir, { recursive: true });
@@ -786,7 +800,8 @@ export async function generate(
     const source = trend
       ? { kind: "trend", universeId: trend, mechanic: mechanic(trend) }
       : { kind: "prompt", prompt };
-    save("request.json", req);
+    save("request.json", asked);
+    if (prepared) save("study.json", prepared);
     save("guidance.json", knowledge(prompt));
     plan = await local("mechanic-planning", () => analyze(req, analysis));
     experts.push(...roster(req, plan, analysis));
@@ -880,6 +895,7 @@ export async function generate(
         flow: plan.flow,
         guidance: knowledge(prompt),
         platform: roblox,
+        reference: prepared && factsOf(prepared),
         constraints: {
           excluded: plan.excluded,
           conflicts: plan.conflicts,
@@ -897,6 +913,7 @@ export async function generate(
         feedback: play.feedback,
         exclusions: plan.excluded,
         platform: roblox,
+        reference: prepared && factsOf(prepared),
         flow: plan.flow,
         prompt,
         twist,

@@ -953,6 +953,12 @@ html.lenis body {
   to { opacity: 1; transform: none; }
 }
 .stage-in { animation: stage-in 0.7s var(--ease-out-expo) both; }
+/* Next question of the interview. */
+@keyframes ask-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.ask-in { animation: ask-in 0.4s var(--ease-out-expo) both; }
 @keyframes stage-settle {
   0% { transform: scale(1); }
   40% { transform: scale(1.015); }
@@ -979,7 +985,7 @@ html.lenis body {
 
 
 @media (prefers-reduced-motion: reduce) {
-  .block-tile, .theme-timer, .type-in, .press-in, .stage-in, .stage-settle, .tick-in { animation: none; }
+  .block-tile, .theme-timer, .type-in, .press-in, .stage-in, .ask-in, .stage-settle, .tick-in { animation: none; }
 }
 
 /* Monday message: the notification arrives once the phone is in view. */

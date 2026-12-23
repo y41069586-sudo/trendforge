@@ -553,7 +553,7 @@ const stop =
 const skip =
   /^(?:the|a|an|your|their|our|some|many|more|as|much|different|various|lots|of|den|dem|der|das|ein|eine|einen|viele|mehr|möglichst|verschiedene|einige|\d+)$/;
 const vague =
-  /^(?:them|it|things?|stuff|items?|resources?|ressourcen|materials?|materialien|dinge|sachen|sie|es|points?|punkte|money|geld|checkpoints?|loot|pets?|wins?|everything|alles|rewards?|power|speed)$/;
+  /^(?:them|it|things?|stuff|items?|resources?|ressourcen|materials?|materialien|dinge|sachen|sie|es|points?|punkte|money|geld|checkpoints?|loot|pets?|wins?|everything|alles|rewards?|power|speed|games?|spiele?|simulators?|tycoons?|obb(?:y|ies))$/;
 
 /** What an idea wants people to collect, in its own words where possible. */
 export function readGoods(

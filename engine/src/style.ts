@@ -123,6 +123,13 @@ export function readTone(
     !none.test(prompt.slice(0, prompt.search(/horror/i)))
   )
     tone.dread = Math.max(tone.dread, 0.6);
+  // Somebody who asks for the real thing gets no party horror.
+  if (
+    /(?:echt|richtig|ernst)\w* horror|(?:real|serious|true) horror/i.test(
+      prompt,
+    )
+  )
+    tone.play = Math.min(tone.play, 0.1);
   // Fear and fun compete, so a haunted house is not a candy shop.
   if (tone.dread > 0.5) tone.play -= 0.3;
   for (const a of axes)

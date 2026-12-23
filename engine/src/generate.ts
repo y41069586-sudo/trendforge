@@ -1,4 +1,9 @@
+import { readFileSync } from "node:fs";
+import { createInterface } from "node:readline/promises";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import type { Answers } from "./interview.ts";
+import { prepare } from "./prepare.ts";
 import { fixture } from "./fixture.ts";
 import { generate, example, estimate } from "./pipeline.ts";
 import { anthropic } from "./llm.ts";
@@ -18,6 +23,9 @@ const { values: v, positionals } = parseArgs({
     route: { type: "boolean" },
     world: { type: "boolean" },
     visual: { type: "string" },
+    ask: { type: "boolean" },
+    answers: { type: "string" },
+    offline: { type: "boolean" },
   },
 });
 if (positionals.length !== 1) throw Error('npm run engine -- "<prompt>"');
@@ -36,6 +44,35 @@ const request = {
   maxTokens: Number(v["max-tokens"] ?? 200000),
   repairs: Number(v.repairs ?? 2),
 };
+// Looks at real games first. Fixed offline formats describe themselves.
+const looks = !v.offline && !reference && !v.loop && !v.route;
+let answers: Answers | undefined = v.answers
+  ? (JSON.parse(readFileSync(v.answers, "utf8")) as Answers)
+  : undefined;
+if (v.ask && looks && !v.estimate) {
+  const io = createInterface({ input: process.stdin, output: process.stdout });
+  answers = { ...answers };
+  const skip = new Set(Object.keys(answers));
+  for (;;) {
+    // An answer can open the next question.
+    const { questions } = await prepare(request.prompt, {
+      answers,
+      dir: fileURLToPath(new URL("../skills/studies/", import.meta.url)),
+    });
+    const q = questions.find((x) => !skip.has(x.id));
+    if (!q) break;
+    skip.add(q.id);
+    const line = await io.question(
+      `\n${q.ask}\n  ${q.why}\n${q.options.map((o, i) => `  ${i + 1}  ${o.label}${o.hits ? ` (${o.hits})` : ""}`).join("\n")}\n  ${q.own}\n> `,
+    );
+    const picks = line
+      .split(/[\s,]+/)
+      .flatMap((n) => (/^\d+$/.test(n) ? (q.options[+n - 1]?.id ?? []) : []));
+    if (picks.length) answers[q.id] = { picks: q.many ? picks : [picks[0]] };
+    else if (line.trim()) answers[q.id] = { own: line };
+  }
+  io.close();
+}
 if (v.estimate) {
   console.log(
     JSON.stringify(
@@ -57,6 +94,7 @@ if (v.estimate) {
     world: v.world,
     specialists: true,
     visual: v.visual,
+    ...(looks ? { look: { answers } } : {}),
     model: v.paid ? anthropic() : reference ? fixture(reference) : undefined,
   });
   console.log(

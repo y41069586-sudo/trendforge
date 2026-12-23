@@ -986,6 +986,16 @@ export function readBrief(original: string) {
       ? chosen.splice(chosen.indexOf("contest"), 1)
       : [];
   const covered = new Set([...always, ...chosen.flatMap((a) => covers[a])]);
+  // Every open world can open with a flight. A story told in scenes stays open.
+  if (
+    /(?:beginnt|startet|öffnet|opens?|starts?|begins?) (?:mit|with) (?:einer |einem |a |an )?(?:kamerafahrt|intro|camera flight)|(?:ohne|without) (?:eine |a )?(?:kamerafahrt|camera flight)/u.test(
+      text,
+    )
+  )
+    covered.add("film");
+  // Monsters that are found and carried home chase nobody.
+  if (launch?.find === "monster" && !/verfolg|jag(?:t|en)|chas|hunt/.test(text))
+    covered.add("pursuit");
   const place = launch
     ? homeOf(asked, launch.set)
     : themes.find((t) => t.words.test(asked))!;

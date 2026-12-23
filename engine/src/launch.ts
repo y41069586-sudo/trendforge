@@ -645,7 +645,10 @@ export function readLaunch(prompt: string): LaunchBrief | undefined {
           ? "deep"
           : "core";
   const word = thing ? undefined : named.exec(text)?.[1];
-  const find = first(nouns);
+  // "Animals ... dragons" means dragons: a body of its own beats a general word.
+  const find =
+    first(nouns.filter(([, name]) => !/^(?:pet|animal)$/.test(name))) ??
+    first(nouns);
   const notes: string[] = [];
   if (!thing && hit.verb !== "cast")
     notes.push(
@@ -1404,12 +1407,14 @@ export function mapLaunch(
             { model: "BannerB", at: [s * 24, -30] },
             { model: "Lamp", at: [s * 37, 2] },
           ]),
-          ...[0, 1, 2].map((i): Placed => ({
-            model: "Hoop",
-            at: plan.brief.way === "across" ? [0, 40 + i * 26] : [0, 0],
-            y: 34 + i * 20,
-            scale: 1 - i * 0.12,
-          })),
+          ...[0, 1, 2].map(
+            (i): Placed => ({
+              model: "Hoop",
+              at: plan.brief.way === "across" ? [0, 40 + i * 26] : [0, 0],
+              y: 34 + i * 20,
+              scale: 1 - i * 0.12,
+            }),
+          ),
         ],
       },
     },

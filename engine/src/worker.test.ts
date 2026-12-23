@@ -8,6 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import { worker } from "./worker.ts";
 import { night } from "./night.ts";
+process.env.RISEBRICK_LOOK = "off";
 const temp = () => mkdtempSync(join(tmpdir(), "worker-"));
 test("zero spend night keeps chart requests, enforces one report per date", async () => {
   const folder = temp();

@@ -12,6 +12,8 @@ import { startServices } from "./fake-services.mjs";
 import { startSupabase } from "./fake-supabase.mjs";
 import { remote } from "../engine/src/remote.ts";
 
+// Orders are built without looking at real games, so no test depends on the network.
+process.env.RISEBRICK_LOOK = "off";
 const root = new URL("..", import.meta.url).pathname;
 const { chromium } = createRequire(import.meta.url)("playwright");
 const token = "worker-token-for-tests-".padEnd(48, "x"), whsec = "whsec_test", cron = "cron-token-for-tests-".padEnd(48, "x");
@@ -25,7 +27,7 @@ before(async () => {
   web = await startServices();
   web.state.stripeReturn = `${site}/en/dashboard/billing?paid=1`;
   // The connected site is a different build than the demo, so it gets its own folder.
-  const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "app", "components", "lib", "public", "proxy.ts", "package.json", "tsconfig.json", "next.config.ts"], { cwd: root, encoding: "utf8" }).trim().split("\n");
+  const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "app", "components", "lib", "public", "proxy.ts", "package.json", "tsconfig.json", "next.config.ts", "engine/src", "engine/research"], { cwd: root, encoding: "utf8" }).trim().split("\n");
   for (const f of files) if (existsSync(join(root, f))) cpSync(join(root, f), join(work, f));
   execFileSync("cp", ["-al", join(root, "node_modules"), join(work, "node_modules")]);
   const env = {
@@ -125,6 +127,7 @@ test("sign up, confirm, an honest empty account without demo numbers", async () 
   await page.goto(`${site}/en/dashboard/idea`);
   await page.locator("textarea, input[type=text]").first().fill("Throw a pie across the sea and collect crabs");
   await page.locator("form button[type=submit]").click();
+  await page.getByRole("button", { name: "Build right away" }).click();
   await page.getByText("You need a plan before Risebrick can build").waitFor();
 });
 
@@ -154,8 +157,38 @@ async function order(idea) {
   await page.goto(`${site}/en/dashboard/idea`);
   await page.locator("textarea, input[type=text]").first().fill(idea);
   await page.locator("form button[type=submit]").click();
+  await page.getByRole("button", { name: "Build right away" }).click();
   await page.getByText("Waiting for a free slot").first().waitFor();
 }
+
+test("answers to the questions become part of the order", async () => {
+  await page.goto(`${site}/en/dashboard/idea`);
+  await page.locator("#idea").fill("A tycoon in a candy world");
+  await page.locator("form button[type=submit]").click();
+  await page.getByRole("button", { name: "Colorful and silly" }).click();
+  const next = page.getByRole("heading", { level: 2 }).first();
+  await next.waitFor();
+  const build = page.getByRole("button", { name: "Build game" });
+  const said = [];
+  for (let i = 0; i < 14 && !(await build.count()); i++) {
+    const ask = await next.innerText();
+    if (ask === "What is it called?") {
+      await page.getByLabel("Or in your own words").fill("Gumdrop Row");
+      await page.getByRole("button", { name: "Next" }).click();
+      said.push("Gumdrop Row");
+    } else await page.getByRole("button", { name: "You decide" }).click();
+    await page.waitForFunction((old) => document.querySelector("section h2")?.textContent !== old, ask);
+  }
+  assert.deepEqual(said, ["Gumdrop Row"]);
+  await shot("answers");
+  await build.click();
+  await page.getByText("Waiting for a free slot").first().waitFor();
+  const prompt = sb.db.sql("select prompt from generations order by created_at desc limit 1;");
+  assert.match(prompt, /^A tycoon in a candy world/);
+  assert.match(prompt, /Gumdrop Row/);
+  assert.ok(prompt.length > 45);
+  sb.db.sql("delete from generations;");
+});
 
 test("a build runs from click to file and only its owner gets it", async () => {
   await order("Throw a pie across the sea and collect crabs");
@@ -235,6 +268,7 @@ test("a trend build carries the mechanic, not the name of the original", async (
   await page.goto(`${site}/en/dashboard/generate`);
   await page.locator("textarea").first().fill("It is set in a frozen bakery at the north pole");
   await page.locator("form button[type=submit]").click();
+  await page.getByRole("button", { name: "Build right away" }).click();
   await page.getByText("Waiting for a free slot").first().waitFor();
   const { job } = await (await api("claim", {})).json();
   assert.match(job.prompt, /frozen bakery[\s\S]*Mechanic to use, everything else must be new:/);

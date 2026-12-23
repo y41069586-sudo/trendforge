@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { mechanics, trendingRisers, trendRisers } from "@/lib/data/trends";
 import { getAccount } from "@/lib/backend/account";
+import { lookAround, lookAtGame, type Looked } from "@/lib/backend/look";
 import { connected, rpc, serviceClient, userClient } from "@/lib/backend/server";
 import { tooClose } from "@/lib/backend/similar";
 import { mechanicPrompt } from "@/lib/backend/worker";
@@ -23,6 +24,16 @@ const reasons: Record<string, [en: string, de: string]> = {
 };
 const say = (code: string, de: boolean) => (reasons[code] ?? ["That didn’t work. Please try again.", "Das hat nicht geklappt. Bitte versuch es noch einmal."])[de ? 1 : 0];
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/;
+
+/** What real games of this kind do. Helps to ask better, so a page that does not answer changes nothing. */
+export async function look(input: { idea: string; universe?: number }): Promise<Looked | null> {
+  try {
+    if (input.universe) return Number.isSafeInteger(input.universe) && input.universe > 0 ? await lookAtGame(input.universe) : null;
+    return typeof input.idea === "string" ? await lookAround(input.idea.slice(0, 2000)) : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function requestBuild(input: { key: string; text: string; title: string; mechanic?: string; de: boolean }): Promise<{ id?: string; error?: string }> {
   const { de } = input;

@@ -208,6 +208,22 @@ There is no physics, collision, replication, rendering or client code in the sta
 
 `scripts/check-launch.luau` plays every such world in the emulated server: good and poor timing, carrying, income, training, following only the shown goals to zone four, a second player and a player who leaves. The `client` gate runs whole flights. Trails, body motion and pacing are unseen in Roblox. Forged releases are only refused by the server's own time window. Missing compared with the game family: index rewards, trading, codes, timed events and paid passes.
 
+## Looking at real games and asking back
+
+Before a build, `src/prepare.ts` looks at public pages. A named game is read from its Roblox page, its passes, products and badges, the community wiki and YouTube search results (`src/study.ts`). An own idea is compared with up to three of the most played games of its kind. Only search words go out, never the text of the user. Every finding carries its proof and counts as sure only when the maker or the wiki says so, or two kinds of source agree. A finding that maps to something the planner can build becomes a sentence of the brief, so the reference decides mechanics, structure and pacing. Names, characters, assets, texts and code stay our own. Studies are kept for a week in `skills/studies/` (not in git). A failed request never stops a build. `study.json` in the output lists findings, sources and what is missing.
+
+Limits: pictures are only measured (brightness, colour). What they show is not understood without a model. Maps and exact numbers of a reference are not copied.
+
+`src/interview.ts` turns an idea into questions with suggested answers: play, place, mood, what is found or sold, a special rule, difficulty, time, players, extras, opening, amount of screen elements, name. Questions the idea already answers are left out, and a new question can follow from an answer. Every answer is a sentence the planner understands, and a test checks the effect of each one in German and English. The dashboard uses the same file.
+
+```sh
+npm run engine -- "Recreate Grow a Garden on the moon" --ask     # asks in the terminal
+npm run engine -- "..." --answers answers.json                   # {"mood":{"picks":["fun"]},"name":{"own":"Moon Sprouts"}}
+npm run engine -- "..." --offline                                # no look at real games
+```
+
+`RISEBRICK_LOOK=off` turns the look off for the worker.
+
 ## New mechanics
 
 Behavior that no building block covers has two ways into a game.

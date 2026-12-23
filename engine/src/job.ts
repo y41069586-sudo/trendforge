@@ -11,6 +11,7 @@ process.once("message", async (message) => {
     const request = Request.parse(input);
     const { report, dir } = await generate(request, {
       base,
+      look: process.env.RISEBRICK_LOOK === "off" ? undefined : {},
       model: request.budgetUsd > 0 ? anthropic() : undefined,
       onStage: (stage) => process.send?.({ stage }),
       onCost: (cost) => process.send?.({ cost }),
