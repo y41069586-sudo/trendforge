@@ -830,6 +830,26 @@
     {
       "id": "npc/dialogue",
       "config": {}
+    },
+    {
+      "id": "ui/style",
+      "config": {
+        "title": "SpecialElite",
+        "body": "SpecialElite",
+        "panel": "#0b0d0e",
+        "ink": "#cfcabf",
+        "soft": "#9a917e",
+        "accent": "#607d9f",
+        "second": "#e0752e",
+        "edge": "#607d9f",
+        "corner": 0,
+        "outline": 0,
+        "lettering": 0,
+        "solid": 0.25,
+        "motion": 0,
+        "caps": false,
+        "presence": "quiet"
+      }
     }
   ],
   "custom": [

@@ -9,6 +9,7 @@
     "economy/currency",
     "player/inventory",
     "ui/menu",
+    "ui/dock",
     "core/net"
   ],
   "config": {

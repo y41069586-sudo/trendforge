@@ -80,6 +80,19 @@ local function refresh(p: Player)
 end
 
 local function node(part: BasePart, amount: number, area: string?)
+	-- Goods made of several parts vanish and come back as one.
+	local bits: { BasePart } = { part }
+	for _, other in (part.Parent :: Instance):GetChildren() do
+		if other:IsA("BasePart") and other.Name:match("^" .. part.Name .. "_Bit%d+$") then
+			table.insert(bits, other)
+		end
+	end
+	local function show(on: boolean)
+		for _, bit in bits do
+			bit.Transparency = if on then 0 else 1
+		end
+		part.CanCollide = on
+	end
 	local prompt: ProximityPrompt
 	prompt = S.zones:Prompt(part, "Collect", function(p: Player)
 		local d = profile(p)
@@ -93,13 +106,11 @@ local function node(part: BasePart, amount: number, area: string?)
 		end
 		load[p] = total
 		prompt.Enabled = false
-		part.Transparency = 1
-		part.CanCollide = false
+		show(false)
 		S.Collected:Fire(p, taken)
 		refresh(p)
 		task.delay(S.cfg.respawn, function()
-			part.Transparency = 0
-			part.CanCollide = true
+			show(true)
 			prompt.Enabled = true
 		end)
 	end, 9, 0.25)

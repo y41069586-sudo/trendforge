@@ -30,6 +30,15 @@ local screens = {
 	{ name = "desktop", w = 1280, h = 720 },
 }
 local widest, texts = 0, 0
+-- Average width of a letter against the text size, wider than usual fonts only.
+local wide: { [string]: number } = {
+	Arcade = 1,
+	Michroma = 0.72,
+	Code = 0.55,
+	SpecialElite = 0.55,
+	LuckiestGuy = 0.56,
+	FredokaOne = 0.53,
+}
 -- Interfaces that share the screen may not cover each other or leave it.
 local function measure(client: any, when: string)
 	for _, s in screens do
@@ -49,7 +58,7 @@ local function measure(client: any, when: string)
 				local lines = math.max(1, math.floor(b.h / (size * 1.2)))
 				local smallest = if b.scaled then math.max(b.minText, 9) else size
 				local room = if b.scaled then math.max(1, math.floor(b.h / (smallest * 1.15))) else lines
-				if utf8.len(b.text) * smallest * 0.5 > b.w * room * 1.05 then
+				if utf8.len(b.text) * smallest * (wide[b.bold] or 0.5) > b.w * room * 1.05 then
 					complain(`{b.name} cannot show "{b.text:sub(1, 30)}" on a {s.name}`)
 				end
 			end
@@ -166,7 +175,7 @@ if feel then
 		complain(`{used - answered} of {used} things give no feedback when used. Create prompts with world/triggers`)
 	end
 end
-if process.args[2] then
+if process.args[2] and not process.args[3] then
 	-- Hands the interface to a preview.
 	local phone = process.args[2] == "phone"
 	print("RISEBRICK_SCREEN " .. serde.encode("json", client.rects(if phone then 667 else 1280, if phone then 375 else 720)))
@@ -188,6 +197,20 @@ for _, name in names do
 		measure(client, "with the menu open")
 		client.press(name)
 	end
+end
+-- Every window opens, fits both screens and gives way to the next one.
+local dock = client.system("ui/dock")
+for _, w in if dock then dock.windows else {} do
+	w:Open()
+	world.run(0.5)
+	settled("window " .. w.id)
+	assert(w.frame and w.frame.Parent, "Window " .. w.id .. " does not open")
+	measure(client, "with the window " .. w.id .. " open")
+	if process.args[3] == w.id then
+		local phone = process.args[2] == "phone"
+		print("RISEBRICK_SCREEN " .. serde.encode("json", client.rects(if phone then 667 else 1280, if phone then 375 else 720)))
+	end
+	w:Close()
 end
 -- Losing health and coming back must not break the interface.
 local h = p.Character:FindFirstChildOfClass("Humanoid")

@@ -4,6 +4,7 @@ local S = {} :: any
 function S:Init(_cfg: any, ctx: any)
 	S.rules = ctx.shared["world/checkpoints"]
 	S.world = ctx.world
+	S.style = ctx.systems["ui/style"]
 end
 function S:Start()
 	local gui = Instance.new("ScreenGui")
@@ -15,16 +16,11 @@ function S:Start()
 	text.AnchorPoint = Vector2.new(1, 0)
 	text.Position = UDim2.new(1, -12, 0, 74)
 	text.Size = UDim2.fromOffset(196, 52)
-	text.BackgroundColor3 = Color3.fromRGB(16, 19, 23)
-	text.BackgroundTransparency = 0.12
-	text.TextColor3 = Color3.fromRGB(236, 238, 241)
-	text.Font = Enum.Font.GothamBold
+	S.style:Panel(text)
+	S.style:Text(text, "value")
 	text.TextScaled = true
 	text.Visible = false
 	text.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
-	corner.Parent = text
 	local cap = Instance.new("UITextSizeConstraint")
 	cap.MinTextSize = 12
 	cap.MaxTextSize = 20
@@ -46,7 +42,7 @@ function S:Start()
 	diamond.Size = UDim2.fromScale(0.6, 0.6)
 	diamond.Rotation = 45
 	diamond.BorderSizePixel = 0
-	diamond.BackgroundColor3 = Color3.fromRGB(255, 210, 63)
+	diamond.BackgroundColor3 = S.style.colors.accent
 	diamond.Parent = marker
 	marker.Parent = gui
 	local map: Instance = workspace:WaitForChild("Map")
@@ -66,6 +62,10 @@ function S:Start()
 	end
 	while gui.Parent do
 		task.wait(0.1)
+		-- A tall goal card reaches over on narrow screens, so stay below it.
+		local goal = (gui.Parent :: any):FindFirstChild("Goal", true)
+		local below = if goal and goal:IsA("Frame") and goal.Visible then goal.Size.Y.Offset + 16 else 0
+		text.Position = UDim2.new(1, -12, 0, math.max(74, below))
 		local route = player:GetAttribute("Route")
 		local started = player:GetAttribute("RunStart")
 		local last = player:GetAttribute("RunLast")
@@ -78,7 +78,7 @@ function S:Start()
 				then `Lap {player:GetAttribute("Lap")} of {laps}`
 				else `Checkpoint {math.max(1, gate - 1)} of {count}`
 			text.Text = line .. "\n" .. S.rules.clock(math.max(0, workspace:GetServerTimeNow() - started))
-			text.TextColor3 = Color3.fromRGB(236, 238, 241)
+			text.TextColor3 = S.style.colors.ink
 			text.Visible = true
 			marker.Adornee = model:FindFirstChild("Gate" .. gate) :: any
 			marker.Enabled = marker.Adornee ~= nil
@@ -89,10 +89,10 @@ function S:Start()
 			marker.Enabled = marker.Adornee ~= nil
 			if type(last) == "number" and shown > 0 and os.clock() - shown < 6 then
 				text.Text = "Finished\n" .. S.rules.clock(last)
-				text.TextColor3 = Color3.fromRGB(255, 210, 63)
+				text.TextColor3 = S.style.colors.accent
 			else
 				text.Text = if first then calls[first.kind] else ""
-				text.TextColor3 = Color3.fromRGB(236, 238, 241)
+				text.TextColor3 = S.style.colors.ink
 				text.Visible = first ~= nil
 			end
 		end

@@ -225,6 +225,13 @@ Behavior that no building block covers has two ways into a game.
 
 No real model has written such a module yet. The stand-in has no physics, so throwing, balancing objects and collisions still need Roblox.
 
+## One look per idea
+
+`src/style.ts` reads five feelings from the words of an idea (playful, dread, future, old, pace) and from its activities. From them follow fonts, colours, panel shape, outline, movement, how much interface is on screen (`none` to `loud`), light, music mood and how much help a player gets. A horror game gets clear plates, typewriter letters and no marker that shouts, a throwing game gets thick outlines and big numbers. "Without horror" removes a feeling, explicit wishes such as "minimal HUD" or "pink HUD" win. Colours are moved until text is readable.
+- `ui/style` is the only place that knows the look. HUD, notes, menu, shop, dock, signs and launch screens ask it. `ui/dock` holds the windows of all systems.
+- `src/decor.ts` reads what players collect from the sentence ("lost dolls", "alte Schriftrollen") and builds that thing. An unknown thing becomes a sack with its own name. The middle of the map fits the place: anchor, idol, planet, windmill, graveyard. A serious threat also changes the ground, trees and rocks.
+- The rules are word lists, not taste. An idea without a telling word gets a calm default. Gate `client` opens every window on phone and desktop and measures letters, edges and overlaps.
+
 ## Game feel and client code
 
 `fx/feel` answers what happens in a game with sound, music, particles, floating numbers, a short highlight and camera kicks. It listens to the signals of installed systems, so no game wires it by hand. Every prompt created through `world/triggers` gets at least a small answer, and refusals name the reason (coins missing, bag full, locked). Custom code can call `:Cue(playerOrAll, name, {at, text})`.

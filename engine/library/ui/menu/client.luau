@@ -1,5 +1,8 @@
 --!strict
+local TweenService = game:GetService("TweenService")
+local selection = game:GetService("GuiService")
 local player = game:GetService("Players").LocalPlayer
+local S = {} :: any
 local function screen(name: string): ScreenGui
 	local gui = Instance.new("ScreenGui")
 	gui.Name = name
@@ -8,27 +11,12 @@ local function screen(name: string): ScreenGui
 	gui.Parent = player:WaitForChild("PlayerGui")
 	return gui
 end
-local function label(gui: ScreenGui, y: number): TextLabel
-	local l = Instance.new("TextLabel")
-	l.AnchorPoint = Vector2.new(0.5, 0)
-	l.Position = UDim2.fromScale(0.5, y)
-	l.Size = UDim2.fromScale(0.84, 0.085)
-	l.BackgroundColor3 = Color3.fromRGB(16, 19, 23)
-	l.BackgroundTransparency = 0.15
-	l.TextColor3 = Color3.fromRGB(236, 238, 241)
-	l.Font = Enum.Font.GothamBold
-	l.TextWrapped = true
-	l.TextScaled = true
+local function capped(node: Instance, max: number)
 	local cap = Instance.new("UITextSizeConstraint")
-	cap.MaxTextSize = 19
+	cap.MaxTextSize = max
 	cap.MinTextSize = 12
-	cap.Parent = l
-	l.Text = ""
-	l.Parent = gui
-	return l
+	cap.Parent = node
 end
-local S = {} :: any
-local selection = game:GetService("GuiService")
 local panel: ScreenGui?
 function S:Close()
 	if panel then
@@ -36,56 +24,81 @@ function S:Close()
 		panel = nil
 	end
 end
+-- One window with a title and a page of choices.
 function S:Show(title: string, labels: { string }, choose: (number) -> (), page: number?)
 	S:Close()
+	local style = S.style
 	local gui = screen("Options")
 	panel = gui
 	gui.DisplayOrder = 20
-	label(gui, 0.18).Text = title
 	local indices, following = S.rules.page(#labels, S.size, page or 1)
+	local count = #indices + (if #labels > S.size then 2 else 1)
+	local frame = Instance.new("Frame")
+	frame.Name = "Window"
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.fromScale(0.5, 0.52)
+	frame.Size = UDim2.new(0.8, 0, 0, 66 + count * 48)
+	style:Panel(frame, "main")
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(520, 420)
+	limit.Parent = frame
+	local head = Instance.new("TextLabel")
+	head.Name = "Title"
+	head.Size = UDim2.new(1, -28, 0, 44)
+	head.Position = UDim2.fromOffset(14, 8)
+	head.BackgroundTransparency = 1
+	head.TextWrapped = true
+	head.TextScaled = true
+	head.Text = title
+	style:Text(head, if #title < 40 then "title" else "body")
+	capped(head, 22)
+	head.Parent = frame
 	local row = 0
-	local function add(text: string, fn: () -> ())
+	local function add(text: string, main: boolean, fn: () -> ())
 		local button = Instance.new("TextButton")
-		button.Position = UDim2.fromScale(0.18, 0.28 + row * 0.11)
-		button.Size = UDim2.fromScale(0.64, 0.10)
-		button.BackgroundColor3 = Color3.fromRGB(166, 255, 77)
-		button.TextColor3 = Color3.fromRGB(10, 11, 13)
-		button.Font = Enum.Font.GothamBold
-		button.TextSize = 16
+		button.Name = "Choice" .. row
+		button.Position = UDim2.fromOffset(14, 58 + row * 48)
+		button.Size = UDim2.new(1, -28, 0, 42)
+		button.TextScaled = true
 		button.TextWrapped = true
 		button.Text = text
+		style:Button(button, main)
+		capped(button, 17)
 		button.Activated:Connect(function()
 			S:Close()
 			fn()
 		end)
 		button.Selectable = true
-		button.Parent = gui
+		button.Parent = frame
 		if row == 0 then
 			selection.SelectedObject = button
 		end
 		row += 1
 	end
 	for _, i in indices do
-		add(labels[i], function()
+		add(labels[i], true, function()
 			choose(i)
 		end)
 	end
 	if #labels > S.size then
-		add("More", function()
+		add("More", false, function()
 			S:Show(title, labels, choose, following)
 		end)
 	end
-	add("Close", function()
+	add("Close", false, function()
 		selection.SelectedObject = nil
 	end)
+	frame.Parent = gui
+	style:Pop(frame, 0.94)
 end
 function S:Home()
-	local shop = S.systems["economy/shop"]
+	local dock = S.systems["ui/dock"]
+	local windows: { any } = if dock then dock.windows else {}
 	local options = { "Play", "Toggle HUD" }
-	if shop then
-		table.insert(options, "Shop")
+	for _, w in windows do
+		table.insert(options, w.label)
 	end
-	S:Show(S.title, options, function(i)
+	S:Show(S.title, options, function(i: number)
 		if i == 1 then
 			S.Started:Fire()
 		elseif i == 2 then
@@ -93,8 +106,8 @@ function S:Home()
 			if hud and hud:IsA("ScreenGui") then
 				hud.Enabled = not hud.Enabled
 			end
-		elseif shop then
-			shop:Open()
+		elseif windows[i - 2] then
+			windows[i - 2]:Open()
 		end
 	end)
 end
@@ -102,7 +115,7 @@ end
 -- local attribute RisebrickTitle, which camera/sequence waits for before a
 -- join cutscene, so the intro never runs behind the title card.
 function S:Title()
-	local TweenService = game:GetService("TweenService")
+	local style = S.style
 	local gui = screen("Title")
 	gui.DisplayOrder = 30
 	gui.IgnoreGuiInset = true
@@ -110,7 +123,7 @@ function S:Title()
 	player:SetAttribute("RisebrickTitle", true)
 	local shade = Instance.new("Frame")
 	shade.Size = UDim2.fromScale(1, 1)
-	shade.BackgroundColor3 = Color3.fromRGB(7, 9, 11)
+	shade.BackgroundColor3 = style.colors.panel:Lerp(Color3.new(), 0.45)
 	shade.BackgroundTransparency = 0.25
 	shade.BorderSizePixel = 0
 	shade.Parent = gui
@@ -133,13 +146,12 @@ function S:Title()
 	list.Padding = UDim.new(0, 14)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = column
-	local function text(value: string, size: number, font: Enum.Font, color: Color3, order: number, height: number)
+	local function text(value: string, size: number, role: string, order: number, height: number)
 		local l = Instance.new("TextLabel")
 		l.BackgroundTransparency = 1
 		l.Size = UDim2.new(1, 0, 0, height)
-		l.Font = font
 		l.Text = value
-		l.TextColor3 = color
+		style:Loose(l, role)
 		l.TextScaled = true
 		l.TextWrapped = true
 		l.LayoutOrder = order
@@ -150,32 +162,21 @@ function S:Title()
 		l.Parent = column
 		return l
 	end
-	local title = text(S.title, 72, Enum.Font.GothamBlack, Color3.fromRGB(245, 247, 250), 1, 90)
-	local stroke = Instance.new("UIStroke")
-	stroke.Thickness = 3
-	stroke.Color = Color3.fromRGB(10, 12, 14)
-	stroke.Parent = title
-	text(S.pitch, 20, Enum.Font.GothamMedium, Color3.fromRGB(200, 205, 212), 2, 52)
+	local title = text(style:Words(S.title), if style.presence == "quiet" then 52 else 72, "title", 1, 90)
+	text(S.pitch, 20, "body", 2, 52)
 	local play = Instance.new("TextButton")
 	play.Size = UDim2.fromOffset(240, 64)
-	play.BackgroundColor3 = Color3.fromRGB(166, 255, 77)
 	play.AutoButtonColor = true
-	play.Font = Enum.Font.GothamBlack
 	play.Text = "PLAY"
 	play.TextSize = 28
-	play.TextColor3 = Color3.fromRGB(10, 11, 13)
 	play.LayoutOrder = 3
 	play.Selectable = true
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 10)
-	corner.Parent = play
-	local edge = Instance.new("UIStroke")
-	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	edge.Thickness = 3
-	edge.Color = Color3.fromRGB(63, 125, 18)
-	edge.Parent = play
+	-- A bare title card has a bare button, all others invite with the main colour.
+	style:Button(play, style.cfg.solid >= 0.5)
 	play.Parent = column
 	selection.SelectedObject = play
+	style:Fade(column, true, if style.presence == "quiet" then 1.6 else 0.35)
+	style:Pop(title, 1.12)
 	local done = false
 	play.Activated:Connect(function()
 		if done then
@@ -185,13 +186,7 @@ function S:Title()
 		selection.SelectedObject = nil
 		local info = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		TweenService:Create(shade, info, { BackgroundTransparency = 1 }):Play()
-		for _, child in column:GetDescendants() do
-			if child:IsA("TextLabel") or child:IsA("TextButton") then
-				TweenService:Create(child, info, { TextTransparency = 1, BackgroundTransparency = 1 }):Play()
-			elseif child:IsA("UIStroke") then
-				TweenService:Create(child, info, { Transparency = 1 }):Play()
-			end
-		end
+		style:Fade(column, false, 0.45)
 		task.delay(0.5, function()
 			gui:Destroy()
 		end)
@@ -206,6 +201,7 @@ function S:Init(cfg: any, ctx: any)
 	S.Started = ctx.shared["core/signal"].new()
 	S.systems = ctx.systems
 	S.rules = ctx.shared["ui/menu"]
+	S.style = ctx.systems["ui/style"]
 	S.size = cfg.pageSize
 end
 function S:Start()

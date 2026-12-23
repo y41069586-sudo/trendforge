@@ -121,6 +121,10 @@ export const Site = z.strictObject({
   water: hex.default("2f8fb0"),
   /** Models spread over free ground. */
   scatter: z.array(key).max(6).default([]),
+  /** Low plants along ways and borders. Without it they follow the ground. */
+  cover: z.array(key).max(4).optional(),
+  /** Model of what players collect, from `models`. The first part is touched. */
+  goods: key.optional(),
   density: z.int().min(0).max(10).default(5),
   routes: z.array(Route).max(24).default([]),
   /**
@@ -413,8 +417,10 @@ const sidesOf = (a: NonNullable<Room["area"]>) =>
 /** Spots an area needs for its function: x, z, half width, half depth. */
 function reserved(a: NonNullable<Room["area"]>): [string, number[]][] {
   const [wide, deep] = sidesOf(a);
+  // A plaza is walked around, so its middle may hold what the fountain would.
+  const free = a.role === "meeting" && a.round ? deep * 0.34 : deep / 2 - 1;
   const out: [string, number[]][] = [
-    ["the way in", [0, -deep / 4 - 1, 4, deep / 4]],
+    ["the way in", [0, -deep / 2 + free / 2, 4, free / 2]],
   ];
   if (a.role === "launch") {
     out.push(["the way on", [0, deep / 4 + 1, 4, deep / 4]]);
@@ -511,6 +517,10 @@ function setProblems(site: Site, rooms: Room[]) {
     if (!models[name]) out.push(`${where} uses the unknown model ${name}`);
     return !!models[name];
   };
+  if (site.goods) known(site.goods, "Collecting");
+  for (const k of site.cover ?? [])
+    if (!models[k] && !nature.some((n) => n.key === k))
+      out.push(`Ground cover ${k} is unknown`);
   for (const s of site.sky ?? []) known(s.model, "The sky");
   for (const zone of site.zones ?? [])
     for (const s of zone.scenery) known(s, "Zone " + zone.name);
@@ -832,6 +842,20 @@ function model(
     );
 }
 
+/** One thing to pick up. Its first part is touched, the others vanish with it. */
+function find(put: Put, name: string, parts: Parts, at: number[], k: number) {
+  parts.forEach((p, i) =>
+    put(
+      i ? `${name}_Bit${i}` : name,
+      p.offset.map((v, j) => v * k + at[j]),
+      p.size.map((v) => v * k),
+      p.color,
+      p.material ?? "SmoothPlastic",
+      { form: p.form, tilt: p.tilt, ...(i ? { solid: false } : {}) },
+    ),
+  );
+}
+
 export type SiteTools = {
   assets: Record<string, { parts?: Parts }>;
   /** Sign text on the front of a part. */
@@ -1149,7 +1173,8 @@ function landscape(
   const low = [
     ...new Set([
       ...site.scatter.filter((k) => reachOf(known(k)) < 3.4),
-      ...(grassy ? ["GrassTuft", "FlowerPatch", "Bush"] : ["Rocks"]),
+      ...(site.cover ??
+        (grassy ? ["GrassTuft", "FlowerPatch", "Bush"] : ["Rocks"])),
     ]),
   ];
   // A pond close to the middle gives the map a second quiet place.
@@ -1249,6 +1274,10 @@ function strata(site: Site) {
       Snow: "8fb4dc",
       Slate: "7a6aa6",
     }[site.ground.material as string] ?? "9a8c86";
+  // Dull ground belongs to dull rock.
+  const [low, , high] = [...rgb(site.ground.color)].sort((p, q) => p - q);
+  if (site.ground.material === "Grass" && (high - low) / high < 0.35)
+    return ["3a3a3e", "4a494c", "5b595a"].map(rgb);
   return [darker(base, 0.3), darker(base, 0.12), lighter(base, 0.1)];
 }
 /**
@@ -2126,7 +2155,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     board.Reverse = turnedSign(tools.sign(r.sign));
   }
   trims(a, wide, deep, put, top);
-  border(a, wide, deep, put);
+  border(a, wide, deep, put, site.cover?.includes("DryGrass"));
   const items = tools.furnishings(r);
   const dressed = items.length > 0;
   const tile = builder(m, flat(add(center, [0, top, 0])));
@@ -2202,6 +2231,10 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       a,
       roll: dice(w.seed ?? 0, r.id),
       prop: !!r.prop,
+      goods:
+        site.goods && site.models?.[site.goods]
+          ? partsOf(site.models[site.goods])
+          : undefined,
     });
 }
 const turnedSign = (sign: Node): Node => ({
@@ -2766,12 +2799,13 @@ function border(
   wide: number,
   deep: number,
   put: Put,
+  dry = false,
 ) {
   if (a.border === "none") return;
   const look = {
     curb: [0.8, 1, "d9d5c8", "Concrete"],
-    fence: [3.6, 0.5, "f3e6cc", "Wood"],
-    hedge: [3.4, 1.8, "4c9a4c", "Grass"],
+    fence: [3.6, 0.5, dry ? "5e554c" : "f3e6cc", "Wood"],
+    hedge: [3.4, 1.8, dry ? "4b4a3c" : "4c9a4c", "Grass"],
     wall: [7, 1.4, "8f897c", "Brick"],
   }[a.border] as [number, number, string, string];
   const [h, t, color, material] = look;
@@ -2859,6 +2893,7 @@ type Feature = (f: {
   a: NonNullable<Room["area"]>;
   roll: () => number;
   prop: boolean;
+  goods?: Parts;
   /** Same area seen from behind, for parts that look away from the entrance. */
   back: Put;
   sign: (text: string) => Node;
@@ -3643,7 +3678,7 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
       );
     }
   },
-  collect: ({ put, wide, deep, top, a, roll }) => {
+  collect: ({ put, wide, deep, top, a, roll, goods }) => {
     const n = a.count * 2;
     const tones = ["6fd6ff", "8dff9e", "ffd23f", "ff8ac0"];
     for (let i = 0; i < n; i++) {
@@ -3653,6 +3688,10 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
       const x = s * (wide / 2 - 7 - roll() * Math.max(0, wide / 2 - 16));
       const z = -deep / 2 + 14 + ((lane + 0.5) / a.count) * (deep - 20);
       const tone = tones[Math.floor(roll() * tones.length)];
+      if (goods) {
+        find(put, `Node${i + 1}`, goods, [x, top, z], 1 + roll() * 0.25);
+        continue;
+      }
       put(
         `Node${i + 1}_Rock`,
         [x, top + 0.5, z],
@@ -3687,7 +3726,7 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
       );
   },
   // Four walls of light. Unlocking hides them for the player who paid.
-  unlock: ({ put, wide, deep, top }) => {
+  unlock: ({ put, wide, deep, top, goods }) => {
     const glow = { clear: 0.45 };
     const y = 5.3;
     put(
@@ -3727,6 +3766,17 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * 2 * Math.PI;
       const [x, z] = [Math.sin(a) * wide * 0.3, Math.cos(a) * deep * 0.3];
+      if (goods) {
+        put("RareRock" + i, [x, top + 0.6, z], [7, 1.2, 7], "4a4560", "Slate", {
+          form: "round",
+        });
+        put("RareGlow" + i, [x, top + 1.24, z], [6, 0.1, 6], "c78bff", "Neon", {
+          form: "round",
+          solid: false,
+        });
+        find(put, "Rare" + i, goods, [x, top + 1.2, z], 2.1);
+        continue;
+      }
       put("RareRock" + i, [x, top + 0.8, z], [6, 3, 6], "4a4560", "Slate", {
         form: "round",
       });
@@ -3932,8 +3982,9 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
         );
     }
   },
-  meeting: ({ put, wide, deep, top, prop }) => {
-    if (!prop) {
+  meeting: ({ put, wide, deep, top, prop, a }) => {
+    // What a designer puts in the middle replaces the fountain.
+    if (!prop && !a.set?.some((s) => !s.at[0] && !s.at[1])) {
       // A fountain in three tiers, with a low rim to sit on.
       const round = { form: "round" } as const;
       for (const [i, [y, d, h, c]] of (

@@ -26,6 +26,9 @@ import {
   type Route,
   type Site,
 } from "./site.ts";
+import { blend } from "./models.ts";
+import { centrepiece, goodsFor, goodsModel, readGoods } from "./decor.ts";
+import { feeling, isFear, readTone } from "./style.ts";
 import { World } from "./world.ts";
 
 /**
@@ -100,6 +103,7 @@ type Theme = {
   surround: Site["surround"];
   water?: string;
   scatter: string[];
+  cover?: string[];
   hub: [string, "Cobblestone" | "Concrete" | "WoodPlanks" | "Sand" | "Slate"];
   accents: string[];
   track?: string;
@@ -263,6 +267,20 @@ const themes: Theme[] = [
     "Meadow Orchard Harvest Clover",
   ),
   theme(
+    // Only a serious threat leads here, see readBrief.
+    /(?!)/,
+    "Gloom",
+    ["Grass", "4a5240"],
+    "forest",
+    "DeadTree BareFir Gravestone Rocks",
+    ["5d5a55", "Cobblestone"],
+    "9a4038 b08a4a 5f7a72",
+    "old candles",
+    "DeadTree",
+    "Hollow Raven Ashen Withered",
+    { water: "24363a", cover: ["DryGrass", "Rocks"] },
+  ),
+  theme(
     /(?:)/,
     "Valley",
     ["Grass", "5fc23f"],
@@ -275,6 +293,27 @@ const themes: Theme[] = [
     "Clover River Hazel Sunny",
   ),
 ];
+/** A place under threat loses its colour. Green valleys become dead woods. */
+function gloomy(place: Theme): Theme {
+  if (["Valley", "Farm"].includes(place.name)) {
+    const dead = themes.find((t) => t.name === "Gloom")!;
+    return place.name === "Farm"
+      ? { ...dead, name: "Farm", scatter: ["DeadTree", "Barn", "HayBale"] }
+      : dead;
+  }
+  const fade = (c: string, k: number) => blend(c, "2a2c33", k);
+  return {
+    ...place,
+    ground: { ...place.ground, color: fade(place.ground.color, 0.45) },
+    hub: [fade(place.hub[0], 0.4), place.hub[1]],
+    accents: place.accents.map((c) => fade(c, 0.35)),
+    scatter: [
+      ...place.scatter.filter((k) => !/Flower|Blossom|Bush/.test(k)),
+      "DeadTree",
+    ],
+    cover: ["DryGrass", "Rocks"],
+  };
+}
 const goodsWords: [RegExp, string][] = [
   [/kristall|crystal/, "crystals"],
   [/muschel|shell/, "shells"],
@@ -946,6 +985,14 @@ export function readBrief(original: string) {
       ? chosen.splice(chosen.indexOf("contest"), 1)
       : [];
   const covered = new Set([...always, ...chosen.flatMap((a) => covers[a])]);
+  const place = launch
+    ? homeOf(asked, launch.set)
+    : themes.find((t) => t.words.test(asked))!;
+  const tone = readTone(prompt, { activities: chosen, place: place.name });
+  const fear = isFear(tone);
+  const look = fear ? gloomy(place) : place;
+  // Things flown at in the sky are finds of their own, see launch.ts.
+  const named = launch ? undefined : readGoods(asked);
   return {
     homage,
     /** Choices a reader of the result should know about. They do not block. */
@@ -964,10 +1011,12 @@ export function readBrief(original: string) {
       ...mechanics.unread.map((s) => "rule: " + s),
     ],
     launch,
-    look: launch
-      ? homeOf(asked, launch.set)
-      : themes.find((t) => t.words.test(asked))!,
-    goods: goodsWords.find(([w]) => w.test(text))?.[1],
+    look,
+    tone,
+    fear,
+    goods:
+      named ??
+      goodsFor(goodsWords.find(([w]) => w.test(text))?.[1] ?? look.goods),
     level: /schwer|hard|difficult|extrem/.test(text)
       ? 4
       : /leicht|einfach|easy|beginner|anfänger/.test(text)
@@ -1072,6 +1121,21 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     },
     { sign: title },
   );
+  const centre =
+    !drifting &&
+    centrepiece(look.name, brief.tone, brief.fear, {
+      main: tools.look.accents[0],
+      second: tools.look.accents[1],
+      stone: blend(look.hub[0], "ffffff", 0.25),
+    });
+  if (centre) {
+    models.Centre = centre;
+    hub.area!.set = [
+      { model: "Centre", at: [0, 0], y: 0, turn: 0, scale: only ? 0.9 : 1.1 },
+    ];
+  }
+  const goods = brief.activities.includes("gather");
+  if (goods) models.Goods = goodsModel(brief.goods.shape, brief.goods.color);
   if (drifting) {
     // Nothing stands between islands but the course, so its base is the start.
     const base = rooms.find((r) => r.id === "Base")!;
@@ -1113,7 +1177,10 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
       scatter: scatter.slice(0, 6),
       density: 5,
       routes,
-      ...(Object.keys(models).length ? { models, sky } : {}),
+      ...(Object.keys(models).length ? { models } : {}),
+      ...(sky.length ? { sky } : {}),
+      ...(goods ? { goods: "Goods" } : {}),
+      ...(look.cover ? { cover: look.cover } : {}),
       ...(tools.launch ? { zones: tools.launch.zones } : {}),
     },
   });
@@ -1146,7 +1213,7 @@ export function compileWorld(prompt: string, base?: number) {
     drive: "race ordered laps",
     fly: "fly cargo between two fields and thread the rings",
     climb: "climb from checkpoint to checkpoint",
-    gather: `gather ${brief.goods ?? brief.look.goods}, sell them and open the reserve`,
+    gather: `gather ${brief.goods.name}, sell them and open the reserve`,
     produce: "claim a plot and grow its building",
     contest: "hold rings for their team",
     survive: `keep the ${brief.heart[0]} running through a ${brief.heart[2]}`,
@@ -1168,6 +1235,12 @@ export function compileWorld(prompt: string, base?: number) {
     if (wrong.length) throw Error("Rules do not work: " + wrong.join("; "));
   }
   const gated = world.site!.routes.filter((r) => r.gates > 1);
+  // One feeling for screen, sound, light and camera, read from the idea.
+  const mood = feeling(prompt, {
+    activities: brief.activities,
+    place: brief.look.name,
+    accents: brief.look.accents,
+  });
   return {
     version: 3,
     world,
@@ -1252,7 +1325,10 @@ export function compileWorld(prompt: string, base?: number) {
         : []),
     ],
     systems: [
-      { id: "world/atmosphere", config: { preset: brief.look.preset } },
+      {
+        id: "world/atmosphere",
+        config: { preset: mood.light ?? brief.look.preset },
+      },
       ...(gated.length
         ? [
             {
@@ -1265,7 +1341,7 @@ export function compileWorld(prompt: string, base?: number) {
         ? [
             {
               id: "world/areas",
-              config: { resource: brief.goods ?? brief.look.goods },
+              config: { resource: brief.goods.name },
             },
           ]
         : []),
@@ -1351,8 +1427,12 @@ export function compileWorld(prompt: string, base?: number) {
           ]
         : []),
       ...(plan ? launchSystems(plan) : []),
-      { id: "ui/hud", config: { accent: "#" + brief.look.accents[0] } },
-      { id: "ui/guide", config: { color: "#" + brief.look.accents[0] } },
+      { id: "ui/style", config: mood.style },
+      { id: "ui/hud", config: { accent: mood.style.accent } },
+      {
+        id: "ui/guide",
+        config: { color: "#" + brief.look.accents[0], ...mood.guide },
+      },
       {
         id: "fx/feel",
         config: {
@@ -1363,6 +1443,7 @@ export function compileWorld(prompt: string, base?: number) {
               : brief.look.preset === "day"
                 ? "bright"
                 : "calm",
+          ...mood.feel,
         },
       },
     ],

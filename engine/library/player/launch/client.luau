@@ -10,8 +10,6 @@ local ContextActionService = game:GetService("ContextActionService")
 local player = Players.LocalPlayer
 local S = {} :: any
 local band = 230
-local ink = Color3.fromRGB(16, 19, 23)
-local paper = Color3.fromRGB(244, 247, 250)
 
 local function words(parent: Instance, name: string, size: UDim2, at: UDim2, max: number): TextLabel
 	local l = Instance.new("TextLabel")
@@ -20,9 +18,12 @@ local function words(parent: Instance, name: string, size: UDim2, at: UDim2, max
 	l.Size = size
 	l.Position = at
 	l.BackgroundTransparency = 1
-	l.Font = Enum.Font.GothamBlack
-	l.TextColor3 = paper
-	l.TextStrokeTransparency = 0.35
+	-- Letters on the card follow its plate, all others stand over the world.
+	if parent:IsA("ScreenGui") then
+		S.style:Loose(l, "title")
+	else
+		S.style:Text(l, "title")
+	end
 	l.TextScaled = true
 	l.Text = ""
 	local cap = Instance.new("UITextSizeConstraint")
@@ -75,10 +76,8 @@ local function screen()
 	bar.AnchorPoint = Vector2.new(0.5, 0)
 	bar.Position = UDim2.fromScale(0.5, 0.66)
 	bar.Size = UDim2.new(0.5, 0, 0, 34)
-	bar.BackgroundColor3 = ink
-	bar.BorderSizePixel = 0
+	S.style:Panel(bar, "main")
 	bar.Visible = false
-	round(bar, 8)
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(460, 34)
 	limit.Parent = bar
@@ -99,7 +98,7 @@ local function screen()
 	needle.AnchorPoint = Vector2.new(0.5, 0.5)
 	needle.Position = UDim2.fromScale(0, 0.5)
 	needle.Size = UDim2.fromOffset(8, 46)
-	needle.BackgroundColor3 = paper
+	needle.BackgroundColor3 = S.style.colors.ink
 	needle.BorderSizePixel = 0
 	needle.ZIndex = 3
 	round(needle, 3)
@@ -115,15 +114,17 @@ local function screen()
 	card.AnchorPoint = Vector2.new(0.5, 1)
 	card.Position = UDim2.new(0.5, 0, 1, -14)
 	card.Size = UDim2.new(0.56, 0, 0, 96)
-	card.BackgroundColor3 = ink
-	card.BackgroundTransparency = 0.08
-	card.BorderSizePixel = 0
+	S.style:Panel(card, "main")
 	card.Visible = false
-	round(card, 10)
 	local wide = Instance.new("UISizeConstraint")
 	wide.MaxSize = Vector2.new(430, 96)
 	wide.Parent = card
+	local old = card:FindFirstChild("Edge")
+	if old then
+		old:Destroy()
+	end
 	local edge = Instance.new("UIStroke")
+	edge.Name = "Rarity"
 	edge.Thickness = 3
 	edge.Parent = card
 	ui.edge = edge
@@ -135,13 +136,13 @@ end
 local function pop(node: GuiObject)
 	local scale = node:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
 	scale.Parent = node
-	scale.Scale = 0.4
+	scale.Scale = 1 - 0.6 * S.style.cfg.motion
 	TweenService:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 end
 -- Other interfaces step back during a flight.
 local function others(show: boolean)
 	local gui = player:FindFirstChild("PlayerGui")
-	for _, name in { "Status", "Collection" } do
+	for _, name in { "Status", "Dock" } do
 		local screenGui = gui and gui:FindFirstChild(name)
 		if screenGui and screenGui:IsA("ScreenGui") then
 			screenGui.Enabled = show
@@ -531,6 +532,7 @@ end
 
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
+	S.style = ctx.systems["ui/style"]
 	S.rules = ctx.shared["player/launch"]
 	S.tiers = ctx.shared["economy/collection"].tiers
 	S.zones = ctx.world.site.zones

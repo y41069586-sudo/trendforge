@@ -5,6 +5,7 @@
   "genres": [
     "any"
   ],
+  "dependsOn": ["ui/style"],
   "config": {
     "skipText": {
       "type": "string",

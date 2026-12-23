@@ -1,0 +1,8 @@
+{
+  "id": "ui/dock",
+  "title": "Windows and their buttons",
+  "summary": "Client :Window({id, label, icon, order, title, fill}) adds a button at the right edge and one shared window. fill(body, window) builds the content each time it opens, window:Refresh() rebuilds it, window:Open(), window:Close(), window:Badge(text). icon is shop, book, gift, trade, star, clock or gear. Only one window is open at a time. In quiet games the buttons stay away and ui/menu lists the windows instead. :Card(parent, size), :Label(parent, role, text, size, position, max) and :Action(parent, text, main, fn) build matching content. Shop, collection, codes and trading use it.",
+  "genres": ["any"],
+  "dependsOn": ["ui/style"],
+  "config": {}
+}

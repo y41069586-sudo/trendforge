@@ -6,7 +6,8 @@
     "any"
   ],
   "dependsOn": [
-    "core/signal"
+    "core/signal",
+    "ui/style"
   ],
   "config": {
     "pageSize": {

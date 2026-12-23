@@ -94,6 +94,7 @@ local function read(side, id: string?)
 	local systems = root.Trendforge.Systems
 	local source = if system == "core/state"
 		then systems.core.state.Source
+		elseif system == "ui/style" then systems.ui.style.Source
 		elseif id then systems.economy.logistics.Source
 		else systems.world.triggers.Source
 	assert(
@@ -170,12 +171,15 @@ if delivery then
 				{ multiplayer = config.multiplayer, shared = { ["core/state"] = read("shared", "core/state") } }
 			)
 		end
+		local style = read("server", "ui/style")
+		style:Init(config.systems["ui/style"], {})
 		local system = read("server", "economy/logistics")
 		system:Init(delivery, {
 			shared = { ["core/signal"] = signals, ["economy/logistics"] = read("shared", "economy/logistics") },
 			systems = {
 				["core/state"] = state,
 				["world/triggers"] = S,
+				["ui/style"] = style,
 				["custom/CargoValue"] = rule,
 				["custom/TradeAccount"] = account,
 			},

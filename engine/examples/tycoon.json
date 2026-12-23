@@ -9,15 +9,28 @@
       },
       "surround": "hills",
       "water": "2f8fb0",
-      "scatter": ["Crystal", "Antenna", "Rocks"],
+      "scatter": [
+        "Crystal",
+        "Antenna",
+        "Rocks"
+      ],
+      "goods": "Goods",
       "density": 5,
       "routes": [
         {
           "id": "Way",
           "kind": "trail",
           "points": [
-            [0, -7, 0],
-            [0, -18, 0]
+            [
+              0,
+              -7,
+              0
+            ],
+            [
+              0,
+              -18,
+              0
+            ]
           ],
           "closed": false,
           "width": 10,
@@ -29,8 +42,16 @@
           "id": "Link1",
           "kind": "trail",
           "points": [
-            [0, -5, 0],
-            [0, -7, 0]
+            [
+              0,
+              -5,
+              0
+            ],
+            [
+              0,
+              -7,
+              0
+            ]
           ],
           "closed": false,
           "width": 10,
@@ -42,8 +63,16 @@
           "id": "Avenue",
           "kind": "road",
           "points": [
-            [0, 7, 0],
-            [0, 35, 0]
+            [
+              0,
+              7,
+              0
+            ],
+            [
+              0,
+              35,
+              0
+            ]
           ],
           "closed": false,
           "width": 16,
@@ -54,8 +83,16 @@
           "id": "Link2",
           "kind": "trail",
           "points": [
-            [0, 5, 0],
-            [0, 7, 0]
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              7,
+              0
+            ]
           ],
           "closed": false,
           "width": 16,
@@ -63,7 +100,27 @@
           "level": 2,
           "color": "989db1"
         }
-      ]
+      ],
+      "models": {
+        "Centre": [
+          "round|0,0.42,0|16,0.84,16|959aa9|Slate",
+          "round|0,1.05,0|13,0.98,13|a7acbc|Concrete",
+          "round|0,3,0|1.4,4,1.4|aab6c0|Metal",
+          "ball|0,9,0|8,8,8|6fd6ff|SmoothPlastic",
+          "egg|-1.4,10.6,-1.6|4.6,3.4,4|9ae2ff|SmoothPlastic",
+          "egg|1.6,7.4,-1.8|3.6,2.6,3.2|5eb3d6|SmoothPlastic",
+          "round|0,9,0|14.6,0.3,14.6|ff8a5c|Neon|16,0,12",
+          "round|0,9,0|12,0.44,12|2b2f45|SmoothPlastic|16,0,12",
+          "round|0,9,0|11,0.5,11|ffb99d|SmoothPlastic|16,0,12",
+          "ball|6.4,13.4,-2|1.6,1.6,1.6|f4f1e6|SmoothPlastic"
+        ],
+        "Goods": [
+          "egg|0,2.1,0|1.7,4.6,1.7|6fd6ff|Neon|4,0,6",
+          "egg|1.1,1.3,0.3|1.1,3,1.1|9ae2ff|SmoothPlastic|0,0,-26",
+          "egg|-1,1.1,-0.4|1,2.6,1|64bfe4|SmoothPlastic|0,0,28",
+          "egg|0,0.4,0|3.6,1.5,3.4|6c727b|SmoothPlastic"
+        ]
+      }
     },
     "seed": 1992995144,
     "spawn": "Plaza",
@@ -88,7 +145,19 @@
           "structure": "none",
           "accent": "6fd6ff",
           "scale": 1,
-          "count": 5
+          "count": 5,
+          "set": [
+            {
+              "model": "Centre",
+              "at": [
+                0,
+                0
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1.1
+            }
+          ]
         },
         "light": 2,
         "hide": false
@@ -308,7 +377,10 @@
   "assets": [],
   "meta": {
     "title": "Prism Works",
-    "genres": ["simulator", "tycoon"],
+    "genres": [
+      "simulator",
+      "tycoon"
+    ],
     "pitch": "Space world where players gather crystals, sell them and open the reserve and claim a plot and grow its building.",
     "theme": "Space",
     "source": {
@@ -390,6 +462,26 @@
           "the scanner",
           "the packer"
         ]
+      }
+    },
+    {
+      "id": "ui/style",
+      "config": {
+        "title": "Michroma",
+        "body": "Jura",
+        "panel": "#1d617c",
+        "ink": "#ffffff",
+        "soft": "#d9cfcf",
+        "accent": "#6fd6ff",
+        "second": "#ff9064",
+        "edge": "#07161d",
+        "corner": 5,
+        "outline": 3,
+        "lettering": 2,
+        "solid": 1,
+        "motion": 0.5525,
+        "caps": false,
+        "presence": "normal"
       }
     },
     {

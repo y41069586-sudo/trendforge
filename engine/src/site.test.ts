@@ -104,10 +104,8 @@ describe("open worlds", { concurrency: true }, () => {
     assert.equal(names("Sammle Pilze und verkaufe sie"), "gather");
     assert.equal(names("Obby ohne Rennstrecke"), "climb");
     assert.equal(names("Ein Krankenhaus bei Nacht"), "");
-    assert.deepEqual(
-      readBrief("Sammle Kristalle, 5 Runden, 6 Plots").goods,
-      "crystals",
-    );
+    const goods = (p: string) => readBrief(p).goods;
+    assert.equal(goods("Sammle Kristalle, 5 Runden, 6 Plots").name, "crystals");
     // Asked for but not covered. The planner must say so.
     assert.ok(readBrief("Racing with sword combat").open.includes("combat"));
   });

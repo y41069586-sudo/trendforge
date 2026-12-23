@@ -96,6 +96,71 @@ const sculpted: Record<string, { tags: string[]; build: (t: Tools) => void }> =
         t.egg([-2.6, 6, -0.6], [3, 2.2, 2.8], "ffc2db");
       },
     },
+    DeadTree: {
+      tags: ["dread"],
+      build(t) {
+        const bark = "463d38";
+        t.limb([0, -0.6, 0], [0.4, 4.6, 0.2], 1.2, bark);
+        t.limb([0.3, 4, 0.2], [-0.4, 9.4, 0], 0.85, bark);
+        for (const [a, b, w] of [
+          [[0.3, 4.2, 0.2], [3.2, 7, -0.6], 0.5],
+          [[2.8, 6.6, -0.5], [4.6, 6.8, -1.6], 0.28],
+          [[0, 6, 0.1], [-2.8, 8.4, 0.8], 0.45],
+          [[-2.4, 8, 0.7], [-3.2, 10.2, 0.2], 0.26],
+          [[-0.2, 7.6, 0], [1.2, 10.8, 0.6], 0.36],
+        ] as [V, V, number][])
+          t.limb(a, b, w, bark);
+      },
+    },
+    BareFir: {
+      tags: ["dread"],
+      build(t) {
+        t.limb([0, -0.6, 0], [0.2, 12, 0], 0.9, "3d3733");
+        for (let i = 0; i < 9; i++) {
+          const a = i * 137;
+          const y = 2.6 + i;
+          const r = 3.2 - i * 0.27;
+          t.limb([0, y, 0], [sin(a) * r, y - 0.7, -cos(a) * r], 0.3, "3d3733");
+          if (i % 2)
+            t.egg(
+              [sin(a) * r * 0.7, y - 0.7, -cos(a) * r * 0.7],
+              [2, 0.5, 1.2],
+              "3f4d43",
+              [0, -a, 0],
+            );
+        }
+      },
+    },
+    Gravestone: {
+      tags: ["dread"],
+      build(t) {
+        t.egg([0, -0.2, 1.2], [2.8, 1, 4], "3f3a33");
+        t.part(
+          "box",
+          [0, 1.4, 0],
+          [2, 2.9, 0.6],
+          "757b7d",
+          [-5, 6, 4],
+          "Slate",
+        );
+        t.part(
+          "roundZ",
+          [-0.18, 2.8, 0.1],
+          [2, 2, 0.58],
+          "757b7d",
+          [-5, 6, 4],
+          "Slate",
+        );
+        t.egg([0.7, 0.5, -0.4], [1.3, 1, 0.7], "4f5f47");
+      },
+    },
+    DryGrass: {
+      tags: ["dread", "desert"],
+      build(t) {
+        tuft(t, 0, 0, 1, "77745a");
+        tuft(t, 1.2, 0.7, 0.7, "646350");
+      },
+    },
     Fir: {
       tags: ["forest", "snow", "mountain"],
       build: (t) => needles(t, "2f8a5c"),

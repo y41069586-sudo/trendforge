@@ -6,7 +6,8 @@
     "any"
   ],
   "dependsOn": [
-    "core/net"
+    "core/net",
+    "ui/style"
   ],
   "config": {
     "seconds": {

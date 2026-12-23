@@ -221,7 +221,7 @@ export function writeProject(
         StarterPlayerScripts: { Trendforge: { $path: "src/client" } },
       },
       Workspace: spec.world
-        ? workspaceFor(spec.world, spec.assets)
+        ? workspaceFor(spec.world, spec.assets, configs["ui/style"]?.title as string)
         : {
             Baseplate: {
               $className: "Part",

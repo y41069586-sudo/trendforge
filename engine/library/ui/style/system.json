@@ -1,0 +1,39 @@
+{
+  "id": "ui/style",
+  "title": "Look of the interface",
+  "summary": "One look for every interface of a game: fonts, colors, corners, outlines, motion and how much is shown. Choose it from the mood of the idea, never the same for every game: horror is dark, bare and presence quiet, a silly game is loud, thick and colorful, a castle writes on parchment. Client :Panel(frame, role?) with role plain, main or bare, :Text(label, role?) with role title, body, value or soft, :Button(button, main?), :Pop(node, amount), :Quiet(key, value, urgent?) tells whether a value shows now, quiet games hide what does not change, colors in .colors, .presence. Server :Sign(label) for text in the world. Custom interfaces should use these instead of own colors.",
+  "genres": ["any"],
+  "dependsOn": [],
+  "config": {
+    "title": {
+      "type": "enum",
+      "values": ["GothamBlack", "LuckiestGuy", "FredokaOne", "Bangers", "Creepster", "SpecialElite", "GrenzeGotisch", "Fondamento", "Merriweather", "Michroma", "Sarpanch", "Jura", "Oswald", "Nunito", "PatrickHand", "Arcade"],
+      "default": "GothamBlack",
+      "description": "Font of titles and numbers"
+    },
+    "body": {
+      "type": "enum",
+      "values": ["GothamBold", "FredokaOne", "SpecialElite", "Merriweather", "Jura", "Oswald", "Nunito", "PatrickHand", "TitilliumWeb", "Code"],
+      "default": "GothamBold",
+      "description": "Font of everything else, has to stay readable when small"
+    },
+    "panel": { "type": "color", "default": "#101317", "description": "Plates and windows" },
+    "ink": { "type": "color", "default": "#f0f3f6", "description": "Text on panels, contrast 7 or more" },
+    "soft": { "type": "color", "default": "#b0b8c1", "description": "Quieter text on panels, contrast 4.5 or more" },
+    "accent": { "type": "color", "default": "#a6ff4d", "description": "Goals and main buttons" },
+    "second": { "type": "color", "default": "#5fd0ff", "description": "Second colour" },
+    "edge": { "type": "color", "default": "#ffffff", "description": "Outline of panels" },
+    "corner": { "type": "integer", "min": 0, "max": 24, "default": 8, "description": "Corner radius" },
+    "outline": { "type": "integer", "min": 0, "max": 5, "default": 1, "description": "Thickness of panel outlines" },
+    "lettering": { "type": "integer", "min": 0, "max": 4, "default": 0, "description": "Dark outline around letters" },
+    "solid": { "type": "number", "min": 0, "max": 1, "default": 0.88, "description": "0 clear plates, 1 solid plates" },
+    "motion": { "type": "number", "min": 0, "max": 1, "default": 0.5, "description": "How much numbers and windows bounce" },
+    "caps": { "type": "boolean", "default": false, "description": "Titles in capitals" },
+    "presence": {
+      "type": "enum",
+      "values": ["loud", "normal", "quiet", "none"],
+      "default": "normal",
+      "description": "loud big plates, quiet shows values only while they change or run low, none hides them"
+    }
+  }
+}

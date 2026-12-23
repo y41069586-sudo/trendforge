@@ -314,6 +314,7 @@ function M.attach(world: any, player: any): any
 					color = c.BackgroundColor3:ToHex(),
 					clear = c.BackgroundTransparency,
 					round = if corner then corner.CornerRadius.Offset + corner.CornerRadius.Scale * math.min(cw, ch) else 0,
+					letters = if c:FindFirstChild("Letters") then c.Letters.Thickness else 0,
 					stroke = if stroke and stroke.Transparency < 1 then stroke.Color:ToHex() else "",
 					strokeSize = if stroke then stroke.Thickness else 0,
 					image = c:IsA("ImageLabel") and c.Image or "",

@@ -140,6 +140,8 @@ local function run()
 		local target = table.remove(open, pick) :: any
 		place = target.label
 		button.Text = `Prüfung läuft, noch {#open + 1} Orte. Bitte nichts drücken.`
+		local _, _, before = body()
+		local safe = if before then before.CFrame else nil
 		local result = walk(target.at)
 		counts[result] = (counts[result] or 0) + 1
 		if result ~= "ok" then
@@ -151,6 +153,10 @@ local function run()
 				task.wait(1)
 				if now.Parent and now.Position.Y < target.at.Y - 12 then
 					table.insert(notes, `{target.label}: Figur fällt durch den Boden`)
+					-- Below the map every way looks free, so go on from solid ground.
+					if safe then
+						model:PivotTo(safe)
+					end
 				end
 			end
 		end

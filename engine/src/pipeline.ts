@@ -16,6 +16,7 @@ import { compileDelivery, isDelivery } from "./delivery.ts";
 import { synthesize } from "./ownership.ts";
 import { intent, compareIntent, type Intent } from "./intent.ts";
 import { compileRoute } from "./route.ts";
+import { dress, feeling } from "./style.ts";
 import { compileWorld, readBrief } from "./world-plan.ts";
 import { composeDraft, unknownPlaces } from "./room-plan.ts";
 import { loadPlaces } from "./places.ts";
@@ -898,12 +899,13 @@ export async function generate(
         flow: plan.flow,
         prompt,
         twist,
-        task: "Choose systems, monetization, multiplayer, story and measurable tests. Install fx/feel in every game with the mood that fits the setting, it answers events of the other systems with sound, music, particles and camera on its own. Install ui/guide when players follow goals, with first false for games about searching. Plan playable spaces around the mechanics. Hints are tentative. Preserve the full prompt, including unrecognized requests and exclusions. For each missing deterministic gameplay rule, define a reusable mechanics contract with stable name and purpose, and ordered scalar call checks including success, denial and boundary cases. Cover novel mechanics outside the hints. These modules own server state and accept validated inputs. For exclusive ownership, set strategy to ownership with methods (resource string, actor number) returning boolean. Include contention, invalid release, valid release and reacquisition. For a pure integer formula set strategy to formula. Provide a single method with 1 or 2 integer inputs and integer outputs. Cover every tuple in a contiguous range with each axis varying and at most 32 checks. For a per-account session balance starting at zero with one permanent session unlock, use strategy ledger. Give 2-4 commands (server-selected account string, positive integer amount) returning the new balance or -1 on denial. Include earning before and after unlock (optionally doubled), insufficient funds, a successful and a duplicate unlock, and any ordinary or unlock-only spending or earning. Demonstrate success for each command and account isolation. Omit strategy for all other behaviors. Use an empty list only when no standalone logic is needed.",
+        task: "Choose systems, monetization, multiplayer, story and measurable tests. Install fx/feel in every game with the mood that fits the setting, it answers events of the other systems with sound, music, particles and camera on its own. Install ui/style in every game with an interface. look is a suggestion read from the prompt. Change it until every font, color and the presence fit this one idea, no two games should look alike and a horror game never gets a loud display. Install ui/guide when players follow goals, with first false for games about searching. Plan playable spaces around the mechanics. Hints are tentative. Preserve the full prompt, including unrecognized requests and exclusions. For each missing deterministic gameplay rule, define a reusable mechanics contract with stable name and purpose, and ordered scalar call checks including success, denial and boundary cases. Cover novel mechanics outside the hints. These modules own server state and accept validated inputs. For exclusive ownership, set strategy to ownership with methods (resource string, actor number) returning boolean. Include contention, invalid release, valid release and reacquisition. For a pure integer formula set strategy to formula. Provide a single method with 1 or 2 integer inputs and integer outputs. Cover every tuple in a contiguous range with each axis varying and at most 32 checks. For a per-account session balance starting at zero with one permanent session unlock, use strategy ledger. Give 2-4 commands (server-selected account string, positive integer amount) returning the new balance or -1 on denial. Include earning before and after unlock (optionally doubled), insufficient funds, a successful and a duplicate unlock, and any ordinary or unlock-only spending or earning. Demonstrate success for each command and account isolation. Omit strategy for all other behaviors. Use an empty list only when no standalone logic is needed.",
         hints: plan.mechanics.map(({ id, systems, check }) => ({
           id,
           systems,
           check,
         })),
+        look: feeling([prompt, twist].filter(Boolean).join(". ")),
         economyHypothesis: plan.production?.assumptions,
         design,
         systems: [...library.values()].map((s) => s.id),
@@ -1058,6 +1060,9 @@ export async function generate(
           version: 3,
         },
       ) as GameSpec;
+      // A forgotten look follows the idea instead of a house style.
+      if (Array.isArray(combined.systems))
+        dress(combined, [prompt, twist].filter(Boolean).join(". "));
       draft = modules.length
         ? { ...combined, custom: [...modules, ...(combined.custom ?? [])] }
         : combined;

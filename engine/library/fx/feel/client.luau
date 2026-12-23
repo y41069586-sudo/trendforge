@@ -81,11 +81,10 @@ local function float(at: Vector3, text: string, color: Color3)
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBlack
+	S.style:Loose(label, "title")
 	label.TextSize = if #text > 6 then 20 else 30
 	label.Text = text
 	label.TextColor3 = color
-	label.TextStrokeTransparency = 0.2
 	label.Parent = gui
 	gui.Parent = player:WaitForChild("PlayerGui")
 	local info = TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -235,6 +234,7 @@ end
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["fx/feel"]
+	S.style = ctx.systems["ui/style"]
 	S.mood = cfg.mood
 	S.Played = ctx.shared["core/signal"].new()
 	ctx.systems["core/net"].Message:Connect(function(topic, data)

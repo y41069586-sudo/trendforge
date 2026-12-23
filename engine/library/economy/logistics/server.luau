@@ -11,7 +11,7 @@ local function marker(station: BasePart, title: string)
 	local text = Instance.new("TextLabel")
 	text.Size = UDim2.fromScale(1, 1)
 	text.Text = title
-	text.Font = Enum.Font.GothamBold
+	S.style:Sign(text)
 	text.TextScaled = true
 	text.BackgroundColor3 = Color3.fromRGB(20, 29, 44)
 	text.TextColor3 = Color3.fromRGB(255, 215, 100)
@@ -20,6 +20,7 @@ local function marker(station: BasePart, title: string)
 	return tag
 end
 function S:Init(cfg: any, ctx: any)
+	S.style = ctx.systems["ui/style"]
 	S.Delivered = ctx.shared["core/signal"].new()
 	local map = workspace:WaitForChild("Map") :: any
 	local root = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge")

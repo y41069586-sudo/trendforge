@@ -5,7 +5,9 @@
   "genres": [
     "any"
   ],
-  "dependsOn": [],
+  "dependsOn": [
+    "ui/style"
+  ],
   "config": {
     "accent": {
       "type": "color",

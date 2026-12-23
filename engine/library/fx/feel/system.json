@@ -3,7 +3,7 @@
   "title": "Game feel",
   "summary": "Sound, music, particles, camera kicks and button reactions for whatever happens. Listens to installed systems on its own, answers every prompt and says why something was refused (rules, areas, checkpoints, objectives, shop, health, doors, combat, agents). Server :Cue(playerOrAll, name, {at, text}) for custom events with names collect, reward, coins, open, gate, lap, finish, fall, deny, hurt, alert, fail, step, tick. Client :Mood(name) and :Heat(amount) steer the music, which grows with the action. Uses only sounds that ship with Roblox, no uploads.",
   "genres": ["any"],
-  "dependsOn": ["core/signal", "core/net"],
+  "dependsOn": ["core/signal", "core/net", "ui/style"],
   "config": {
     "mood": {
       "type": "enum",

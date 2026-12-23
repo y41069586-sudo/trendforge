@@ -456,7 +456,7 @@ function wayfinding(text: string, dx: number, dz: number, restricted: boolean) {
 }
 
 /** Text on a coloured board, white with a dark outline so any color works. */
-function boardText(text: string) {
+function boardText(text: string, font = "GothamBlack") {
   const sign = wayfinding(text, 0, 1, false);
   const label = sign.Destination as Node;
   return {
@@ -466,7 +466,7 @@ function boardText(text: string) {
       $properties: {
         ...(label.$properties as Node),
         BackgroundTransparency: 1,
-        Font: "GothamBlack",
+        Font: font,
         TextColor3: [1, 1, 1],
       },
       Outline: {
@@ -476,13 +476,13 @@ function boardText(text: string) {
     },
   };
 }
-export function workspaceFor(w: World, keys: string[]) {
+export function workspaceFor(w: World, keys: string[], font?: string) {
   const catalog = validateWorld(w, keys);
   const map: Node = { $className: "Folder" };
   if (w.site) {
     buildSite(w, map, {
       assets: catalog,
-      sign: boardText,
+      sign: (text) => boardText(text, font),
       furnishings: (r) => furnishings(w, r, catalog),
       paving: (r) => conceptOf(r, w.places)?.floor,
     });

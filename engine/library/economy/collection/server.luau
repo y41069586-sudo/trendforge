@@ -115,7 +115,7 @@ local function draw(p: Player)
 			local text = Instance.new("TextLabel")
 			text.Size = UDim2.fromScale(1, 1)
 			text.BackgroundTransparency = 1
-			text.Font = Enum.Font.GothamBlack
+			S.style:Sign(text)
 			text.TextScaled = true
 			text.TextColor3 = Color3.fromHex(tier.color)
 			text.TextStrokeTransparency = 0
@@ -251,6 +251,7 @@ function S:Init(cfg: any, ctx: any)
 	S.zones = ctx.systems["world/triggers"]
 	S.models = ctx.systems["world/models"]
 	S.motion = ctx.systems["player/motion"]
+	S.style = ctx.systems["ui/style"]
 	local signal = ctx.shared["core/signal"]
 	S.Placed, S.Sold, S.Grew, S.Away = signal.new(), signal.new(), signal.new(), signal.new()
 	local map = workspace:WaitForChild("Map")
