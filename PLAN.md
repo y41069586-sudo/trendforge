@@ -1,0 +1,487 @@
+# Risebrick: Gesamtplan bis zum besten KI-Studio für Roblox
+
+Stand 23.12.2026, geschrieben für die nächste Claude-Sitzung und für den Owner.
+
+**So benutzt du diese Datei:** Kapitel 1 bis 3 einmal lesen. Danach pro Sitzung **eine** Etappe aus Kapitel 5 nehmen, nur deren Abschnitt lesen, bauen, prüfen, Haken setzen, pushen. Bei Widerspruch gelten zuerst die neuesten Worte des Owners, dann `CLAUDE.md`, dann diese Datei. Zahlen als Ziel („mindestens 4 von 5“) sind Vorschläge von Claude, keine Vorgaben des Owners. `engine/HANDOFF.md` ist vom 15.12. und veraltet.
+
+Inhalt: 1 Ziel · 2 Ehrlicher Stand · 3 So soll es für den Kunden laufen · 4 Reihenfolge · 5 Etappen · 6 Was ein gutes Spiel ausmacht · 7 Aufgaben des Owners · 8 Offene Entscheidungen · 9 Risiken und Plan B · 10 Was wir nicht machen · 11 Technik für den Start einer Sitzung · 12 Fertige Aufträge zum Reinkopieren
+
+---
+
+## 1 Ziel
+
+Der Owner will die beste Web-App der Welt, mit der erwachsene Entwickler Roblox-Spiele bauen. Seine Worte: Roblox „besteht aus Gedanken, Intelligenz und Design und dass den User gefällt“. Es soll ein komplettes Spiel entstehen, mit Modellen, Animationen, Kamera, Cutscene und Shop, und kein Prototyp aus Blöcken.
+
+**Das KI-Entwicklerstudio** ist die Antwort darauf. Risebrick arbeitet wie ein gutes Studio: klein bauen, spielen, merken was nervt, verbessern. Der Satz des Kunden ist der Anfang eines Gesprächs, nicht die ganze Bestellung.
+
+| Wer | Aufgabe |
+|---|---|
+| Claude (Designer) | Entscheidet, was Spaß macht, was besonders ist, wie es aussieht und warum man wiederkommt |
+| Kunde (Chef) | Wählt das Konzept, spielt, sagt was stört, gibt frei |
+| Engine (Werkstatt) | Baut, prüft, findet Fehler. Trifft keine Designentscheidungen |
+| Claude (Kritiker) | Sieht sich Bilder und Messwerte des Baus an und verlangt Verbesserungen |
+| Echte Spieler | Zeigen, ob es wirklich gefällt |
+
+**Womit Risebrick gewinnen soll.** „KI baut ein Spiel“ allein reicht nicht, das bieten andere schon an, Roblox selbst kostenlos (Quellen in `reports/Risebrick Produktcheck Trend nachbauen.md`). Drei Dinge zusammen hat laut dieser Recherche niemand gut:
+1. Der ganze Kreis: steigende Mechanik → eigenes Spiel → veröffentlichen → messen → Montags-Ansage → Update.
+2. Sichtbar bessere Qualität, weil jedes Spiel mehrere Verbesserungsrunden und einen echten Test durchläuft.
+3. Gesammeltes Wissen darüber, welche Änderung Spieler länger im Spiel hält. Das wächst mit jedem Spiel und ist schwer nachzumachen.
+
+---
+
+## 2 Ehrlicher Stand
+
+### Was da ist und lokal geprüft wurde
+- **Bausteine:** `engine/library/` mit Speichern, Shop, Kamera, Story, Kampf, NPC, Fahrzeugen, Werfen, Sammeln, „+1 Speed“, Ton, Anzeigen und mehr.
+- **Bauweg ohne KI:** `src/world-plan.ts` (`compileWorld`) macht aus einem Satz nach Wortregeln ein ganzes Spiel.
+- **Bauweg mit KI:** `src/pipeline.ts` mit Rollen, Werkzeugen, Reparaturrunden und Kostenlog. Noch nie mit einem bezahlten Modell gelaufen, einmal mit einem Claude-Helfer über Dateien.
+- **Wissen:** `engine/research/games.json` mit 500 echten Spielen (`src/brain.ts`, `npm run brain`), Recherche zu Vorbildern (`src/study.ts`), Rückfragen (`src/interview.ts`).
+- **Selbst lernen:** `src/invent.ts` lässt fehlende Mechaniken schreiben, prüft sie in zwei Spielen und behält sie in `engine/abilities/`.
+- **Prüfungen:** nachgebauter Roblox-Server und -Spieler (`scripts/emulator.luau`, `client.luau`), 270 Node-Tests plus der neue Test für `desk`, Luau-Tests, fünf Beispielspiele.
+- **Website, Konten, Aufträge, Stripe, Roblox-Login, Veröffentlichen, Messen, Montags-Mail:** Code fertig und gegen nachgebaute Dienste geprüft.
+- **Live:** risebrick.com mit Warteliste.
+
+### Was nicht bewiesen ist oder fehlt
+| Lücke | Warum sie zählt |
+|---|---|
+| Kein Spiel wurde je in Roblox Studio gesehen | Physik, Aussehen, Ton, Handy-Leistung und Spielgefühl sind unbekannt |
+| Die KI entwirft nicht, sobald die Wortregeln greifen | Spiele wirken zusammengesetzt statt ausgedacht |
+| Alles besteht aus selbst gebauten Formen | Sieht schnell nach Blöcken aus |
+| Kein bezahlter KI-Lauf | Echte Kosten, Dauer und Qualität sind unbekannt |
+| Kein Kunde kann eine Änderung in eigenen Worten verlangen | Ohne das ist es ein Automat, kein Studio |
+| Nur 38 % der 500 Hauptspiele sind ohne Modell planbar | Es fehlen vor allem Erkunden, Kämpfen, Verfolgen, Verstecken |
+| Supabase, Stripe, Google, Roblox-Login nicht angeschlossen | Kein Kunde kann etwas kaufen oder bauen |
+| Keine echten Spieler, keine Zahlen | Niemand weiß, ob ein Spiel gefällt |
+
+„Alle Tests grün“ heißt nur: Der Code läuft im nachgebauten Server. Es heißt nicht: Das Spiel ist gut.
+
+---
+
+## 3 So soll es für den Kunden laufen
+
+1. **Idee oder Trend.** Der Kunde schreibt einen Satz oder wählt eine steigende Mechanik.
+2. **Kurzes Gespräch.** Höchstens fünf Fragen, jede mit Vorschlägen, eigener Antwort und „Entscheide du“. Nie fragen „eigenes Spiel oder nachbauen?“ (Entscheidung des Owners).
+3. **Drei Konzepte.** Wirklich verschieden, nicht dreimal dasselbe in anderer Farbe. Der Kunde wählt, mischt oder verlangt drei neue.
+4. **Spielbarer Kern.** Nur das, was Spaß machen muss. Der Kunde probiert ihn aus.
+5. **Gespräch über den Kern.** „Der Wurf ist zu langsam.“ Claude ändert nur das und zeigt Vorher und Nachher.
+6. **Ausbau.** Karte, Figuren, Shop, Fortschritt, Kamerafahrt, Ton, Icon und Thumbnail.
+7. **Prüfung.** Automatisch, dann in echtem Roblox, dann der Kunde selbst.
+8. **Veröffentlichen.** Erst nach seiner Freigabe und dem Ähnlichkeits-Check.
+9. **Jeden Montag eine Ansage** mit Grund und einem Knopf, der die Änderung baut.
+
+---
+
+## 4 Reihenfolge
+
+| Etappe | Was | Braucht Studio-PC | Braucht Geld oder Konten |
+|---|---|---|---|
+| 0 | Aufräumen, Sitzungen billiger machen | nein | nein |
+| 1 | Drei Konzepte | nein | nein |
+| 2 | Claude führt den Bau | nein | nein |
+| 3 | Kern zuerst, Änderungen in eigenen Worten | nein | nein |
+| 4 | Claude sieht Bilder an und verbessert | nein | nein |
+| 5 | Echtes Roblox Studio | **ja** | nein |
+| 6 | Echte Modelle, Animationen, Sounds | zum Ansehen ja | Rechte prüfen |
+| 7 | Ein Spiel richtig gut machen, fremde Tester | **ja** | nein |
+| 8 | Fehlende Spielarten | nein | nein |
+| 9 | Echter KI-Betrieb mit Key | nein | **ja, Freigabe des Owners** |
+| 10 | Backend live | nein | **ja, Konten** |
+| 11 | Dashboard als Studio | nein | nein |
+| 12 | Veröffentlichen und messen | **ja** | Roblox-App |
+| 13 | Montags-Ansage und Lernen | nein | echte Spiele |
+| 14 | Verkaufen | nein | **ja, Recht und Stripe** |
+
+- **Strenge Kette:** 1 → 2 → 3 → 4 → 7. Das ist der Kern des Produkts.
+- **Sobald ein PC da ist:** Etappe 5 sofort vorziehen. Was dort auffällt, ist wichtiger als jede neue Funktion.
+- **Ohne PC:** 0 bis 4, dann 8 und 11 sind trotzdem möglich.
+- **Nicht vor Etappe 7:** viele Genres, Nachtschicht im großen Stil, Werbung mit Spielqualität.
+
+---
+
+## 5 Etappen
+
+Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls berührt, kurzer Eintrag in `CLAUDE.md`, Commit, Push, ehrlicher Bericht in einfachem Deutsch.
+
+### Etappe 0 – Aufräumen und Sitzungen billiger machen
+**Warum:** `CLAUDE.md` ist rund 88 KB groß und wird in jeder Sitzung komplett geladen.
+
+- [ ] Projektstand in `CLAUDE.md` stark kürzen. Behalten: alle Regeln, alle Entscheidungen des Owners, alles mit „nicht wiederbringen“ oder „verworfen“, Fallen bei Performance und E-Mail. Raus: Testzahlen alter Pakete, Verläufe, Doppeltes. Der Text bleibt in der Git-Historie. Ziel unter 25 KB.
+- [ ] `PRODUCT.md` auf heutigen Stand bringen (heißt dort noch Trendforge, alte Preise, „nur Tycoon“).
+- [ ] `engine/HANDOFF.md`: noch gültige technische Vorgaben in diese Datei oder ins README übernehmen, dann den Owner fragen, ob sie weg kann.
+- [ ] Prüfskript ins Projekt: ein Befehl, der die Prüfungen aus Kapitel 11 parallel startet und am Ende nur die Ergebnisse zeigt.
+- [ ] Setup-Skript für die Cloud-Umgebung vorschlagen, damit Rojo, Selene, Lune, luau-lsp und die Typen in jeder Sitzung da sind (Kapitel 11).
+
+**Fertig, wenn** eine neue Sitzung mit einem Befehl alle Werkzeuge hat und `CLAUDE.md` klein ist, ohne dass eine Regel verloren ging.
+
+### Etappe 1 – Drei Konzepte
+**Warum:** Hier entstehen Idee und Seele des Spiels. Heute fehlt dieser Schritt ganz.
+
+- [ ] Format `Concept` (Zod, neue Datei `src/concept.ts`):
+  - Arbeitstitel, ein Satz, für wen
+  - Kernhandlung: Was tut man alle paar Sekunden, und warum fühlt es sich gut an?
+  - Erste 30 Sekunden, Schritt für Schritt
+  - Das Besondere: ein Satz, den man einem Freund erzählt
+  - Überraschung: der Moment, den man filmen würde
+  - Grund wiederzukommen: heute, morgen, nächste Woche
+  - Was Spieler miteinander erleben
+  - Aussehen: Ort, Licht, drei Farben, Hauptfigur oder Hauptobjekt, was man auf dem Icon sieht
+  - Verkauf: was, warum fair, kein Pay-to-win
+  - Abstand zum Vorbild: was übernommen wird, was neu ist
+  - Größtes Risiko und wie man es früh testet
+  - Was die Engine schon kann und was neu geschrieben werden muss
+- [ ] Rolle „Konzept-Designer“. Eingang: Satz des Kunden, Antworten aus `interview.ts`, Lehren aus `brain.ts` ohne Spielnamen, Befunde aus `study.ts`, Liste der Bausteine.
+- [ ] Verschiedenheit erzwingen: Kernhandlung, Kamera oder Verhältnis der Spieler zueinander muss sich zwischen den drei unterscheiden. Eine Prüfung weist drei Varianten derselben Idee zurück.
+- [ ] Selbstkritik in einem zweiten Schritt: Claude bewertet jedes Konzept gegen Kapitel 6, streicht das schwächste und ersetzt es einmal.
+- [ ] Keine Floskeln: „spannende Abenteuer“ und Ähnliches gilt als Fehler. Jeder Punkt muss konkret und baubar sein.
+- [ ] Auswahl in der CLI: Nummer, „mische 1 und 3“, „drei neue, aber gruseliger“.
+- [ ] Ohne KI (kein Key, kein `desk`): ehrlich melden, dass Konzepte ein Modell brauchen. Keine Schablonen als Konzepte ausgeben.
+- [ ] Tests: Format, Verschiedenheit, Wunsch des Kunden bleibt immer erhalten („ohne Shop“, „kein Horror“), keine Namen echter Spiele.
+
+**Ausprobieren** mit fünf sehr verschiedenen Ideen über `npm run desk`, zum Beispiel Wurfspiel, Horror zu zweit, ruhiges Café, Flugspiel, etwas völlig Verrücktes.
+**Fertig, wenn** der Owner bei mindestens vier von fünf Ideen sagt: „Eins davon würde ich spielen.“
+
+### Etappe 2 – Claude führt den Bau
+**Warum:** Heute entscheidet eine Wortregel über Karte, Preise und Tempo. Künftig entscheidet das gewählte Konzept.
+
+- [ ] In `src/pipeline.ts` die Reihenfolge drehen: Konzept → Bauplan von Claude → Engine baut. `compileWorld` bleibt als Werkzeug, das Claude benutzen darf (Grundriss, Wurfkarte, Etappen), und als Weg für Tests. Es ersetzt den Entwurf nicht mehr.
+- [ ] Bestehende Rollen und Reparaturen weiterverwenden, keine zweite Pipeline daneben bauen.
+- [ ] Bauplan mit Begründung: Zu jeder größeren Entscheidung steht, welchem Punkt des Konzepts sie dient. Was keinem Punkt dient, fliegt raus.
+- [ ] Zahlen als eigener Entwurf: Preise, Tempo, Belohnungen und Zeit bis zum nächsten Ziel als Tabelle, von der Simulation geprüft (erste Belohnung, längste Durststrecke, Tag 1 bis 7).
+- [ ] Fähigkeiten, die fehlen: weiter über `src/invent.ts` schreiben, prüfen und behalten lassen.
+- [ ] Abgleich am Ende: Claude liest das Konzept und den fertigen Plan und nennt, was verloren ging. Fehlt das Besondere, gilt der Bau als nicht fertig.
+- [ ] Bestehende Tests und Beispiele bleiben unverändert grün.
+
+**Fertig, wenn** zwei Konzepte aus derselben Idee zwei Spiele ergeben, die sich auf der Karte, im Ablauf und im Aussehen klar unterscheiden, und das Besondere in beiden nachweisbar eingebaut ist.
+
+### Etappe 3 – Kern zuerst, Änderungen in eigenen Worten
+**Warum:** Gute Spiele entstehen durch viele kleine Verbesserungen.
+
+- [ ] Baustufe „Kern“: ein kleiner Platz, eine Handlung, volle Rückmeldung (Bewegung, Ton, Kamera, Zahlen). Kein Shop, keine große Karte.
+- [ ] Baustufe „Ausbau“ setzt auf dem freigegebenen Kern auf, ohne ihn zu verändern.
+- [ ] Änderungswunsch: Der Kunde schreibt „Der Wurf ist zu langsam“. Claude nennt die Stelle, ändert nur sie und zeigt, was sich ändert. Umsetzung als kleine Änderungsliste auf dem gespeicherten Bauplan, nicht als Neubau.
+- [ ] Versionen: Jede Änderung ergibt eine neue Version mit Beschreibung, Rückgängig geht immer.
+- [ ] Schutz: Was der Kunde gelobt oder bestätigt hat, wird als „nicht anfassen“ gemerkt.
+- [ ] Unklare Wünsche („ist langweilig“): Claude nennt zwei bis drei mögliche Gründe aus Messwerten und Plan und schlägt je eine Änderung vor.
+- [ ] Tests: Nach einer Änderung ist alles andere gleich. Zehn typische Wünsche als feste Prüfliste.
+
+**Fertig, wenn** zehn Änderungswünsche hintereinander funktionieren, ohne dass vorher Gutes kaputtgeht.
+
+### Etappe 4 – Claude sieht sich das Spiel an
+**Warum:** Ein Studio würde nie etwas abgeben, das niemand angeschaut hat.
+
+- [ ] Vorhandene Vorschaubilder nutzen (`scripts/preview.py`, `src/world-pictures.ts`, Blickpunkte aus `src/world-review.ts`). Sie heißen Geometrie- oder Blender-Vorschau, niemals Studio-Screenshot.
+- [ ] Feste Bildreihe je Spiel: Blick beim Start, Weg zum ersten Ziel, Hauptplatz, Laden, späterer Bereich, Überblick von oben, Anzeige auf dem Handy und am PC.
+- [ ] Rolle „Kritiker“ bekommt Bilder, Konzept und Kapitel 6. Antwort: höchstens fünf Befunde, jeder mit Ort im Bild, Grund und genauer Änderung.
+- [ ] Vergleich mit den Lehren aus den 500 Spielen: Was hätten gute Spiele dieser Art hier gezeigt?
+- [ ] Schleife: ändern, neu bauen, neue Bilder, Vorher und Nachher vergleichen. Schlechtere Fassung verwerfen. Ende nach drei Runden oder wenn nur Kleinigkeiten bleiben.
+- [ ] Icon und Thumbnail aus Bildern des echten Spiels plus Titel. Sie dürfen nicht mehr versprechen als das Spiel. Endgültige Bilder erst aus Studio.
+
+**Fertig, wenn** ein Mensch, der nicht weiß welches neu ist, die überarbeitete Fassung in mindestens vier von fünf Paaren besser findet.
+
+### Etappe 5 – Echtes Roblox Studio
+**Warum:** Die größte Lücke von allen.
+
+- [ ] Erster Blick durch den Owner: `check.rbxlx` öffnen, F5, „Prüfung starten“, Bericht und Screenshots schicken. Eine Testdatei (Haselnuss-Wurfspiel) hat der Owner am 23.12. bekommen.
+- [ ] Alles notieren, was der nachgebaute Server nicht gemerkt hat, und die Prüfungen dort schärfer machen, damit derselbe Fehler nie wieder durchkommt.
+- [ ] Einstellung „Allow Mesh / Image APIs“ testen (glatte Figuren in `world/skin`), mit und ohne.
+- [ ] Ton anhören: Die Klänge wurden bisher nur nach Name und Länge gewählt.
+- [ ] Handy-Leistung messen. Manche Karten haben mehrere tausend Teile, eine Grenze pro Spiel festlegen.
+- [ ] Laufen, Springen, Werfen, Fahren, Fliegen selbst ausprobieren und Gefühl beschreiben.
+- [ ] Speichern in einem privaten Testspiel prüfen, dann Käufe mit Testprodukten.
+- [ ] Danach automatisch: Studio-MCP-Treiber (`src/studio.ts`) auf diesem Rechner, Bot spielt den Kern, macht Bilder und Bericht, Ergebnis geht in Etappe 4.
+- [ ] Mit zwei und vier Spielern testen.
+
+**Fertig, wenn** ein Bau ohne Handarbeit in Studio startet, gespielt und fotografiert wird und die Befunde zurück in die Engine laufen.
+
+### Etappe 6 – Echte Modelle, Animationen und Sounds
+**Warum:** Einfache Formen reichen für einen Hit selten.
+
+- [ ] Sammlung `engine/assets/` mit Eintrag je Asset: ID, Quelle, Lizenz, wer es geprüft hat, Größe, Teile oder Dreiecke, Stil, Stimmung, wofür geeignet, Bild.
+- [ ] Reihenfolge der Quellen: eigene Modelle, frei nutzbare Modelle mit klarer Lizenz, Creator Store nach Prüfung der Rechte, danach 3D-Erzeugung testen (Cube 3D in Studio).
+- [ ] Keine Skripte aus fremden Modellen übernehmen. Jedes Asset wird vor Aufnahme darauf geprüft.
+- [ ] Klein anfangen: 100 sehr gute Dinge für **eine** Spielart (Tiere, Bäume, Felsen, Stände, Zäune, Kisten, Werkzeuge) statt tausend gemischte.
+- [ ] Stil einheitlich: Farben und Material anpassen, damit nichts zusammengewürfelt wirkt.
+- [ ] Claude sucht per Beschreibung und Bild und begründet die Wahl. Fehlt etwas, baut die Engine es wie bisher aus Formen.
+- [ ] Animationen: Laufen, Werfen, Sammeln, Jubeln, Haustier folgt, Monster jagt. Roblox-Regeln zu Besitz und Upload beachten.
+- [ ] Musik und Geräusche mit geklärten Rechten, von einem Menschen angehört.
+
+**Fertig, wenn** ein Spiel neben drei echten beliebten Spielen derselben Art nicht mehr sofort als „aus Blöcken gebaut“ auffällt.
+
+### Etappe 7 – Ein Spiel richtig gut machen
+**Warum:** Ein richtig gutes Spiel beweist mehr als viele mittelmäßige.
+
+- [ ] Spielart: Vorschlag Sammeln und Simulator, dort hat die Engine am meisten (Werfen, Sammeln, Gehege, Training, Shop). Bestätigung durch den Owner.
+- [ ] Den ganzen Weg aus Kapitel 3 einmal echt durchgehen, mit dem Owner als Kunden.
+- [ ] Fünf bis zehn erwachsene Fremde spielen lassen, ohne etwas zu erklären. Beobachten: Wo bleiben sie stehen, wann hören sie auf, was fragen sie, spielen sie freiwillig weiter?
+- [ ] Jede Runde nur die drei größten Probleme beheben, dann neue Leute.
+- [ ] Jede Lehre so in die Engine einbauen, dass das nächste Spiel sie automatisch bekommt. Nie nur dieses eine Spiel von Hand reparieren.
+- [ ] Danach ein zweites Spiel derselben Art aus einer anderen Idee. Erst das zeigt, dass die Engine es kann und nicht nur wir.
+
+**Fertig, wenn** mehr als die Hälfte der Fremden nach zehn Minuten freiwillig weiterspielt und das zweite Spiel mit deutlich weniger Runden dasselbe schafft.
+
+### Etappe 8 – Fehlende Spielarten
+Reihenfolge nach Häufigkeit in den 500 Spielen (`npm run brain`). Immer als allgemeine Bausteine, nie als Genre-Paket, jeder mit Tests und Durchspiel-Prüfung.
+
+| Baustein | Fehlt bei so vielen Spielen | Kurz |
+|---|---|---|
+| Erkunden | 120 | Geheimnisse, Karte, Entdeckungen, Belohnung für Neugier |
+| Kämpfen | 87 | Gegnerarten, Trefferreaktion, Animation, Bosse (95), Klassen (91) |
+| Verfolgen | 80 | Fänger, Flucht, Wegfindung, faire Vorwarnung |
+| Treffpunkte | 74 | Sitzen, Emotes (101), gemeinsame Orte |
+| Rollenspiel | 65 | Rollen, Häuser, Berufe, Autos |
+| Verstecken | 54 | Suchen und Verstecken mit Runden |
+| Rätsel | 47 | Hinweise, Codes, Schalter, Zusammenarbeit |
+| Zerstören | 43 | Dinge zerlegen, Physik-Spaß (81) |
+| Verzieren, Bedienen, Sport, Anziehen, Verteidigen | 39 / 38 / 35 / 35 / 30 | danach |
+
+Fast überall nützlich und klein, deshalb früh einschieben:
+- [ ] Bestenliste installieren (`meta/leaderboard` gibt es, der Planer nutzt sie nie)
+- [ ] Abzeichen (276)
+- [ ] Zufallsrollen mit offengelegten Chancen (241), Roblox-Regeln und Altersvorgaben zu bezahlten Zufallsitems vorher prüfen
+- [ ] Anpassen von Figur, Haustier oder Haus (231)
+- [ ] Level (206), Timer und Runden (166)
+
+Offene Reste: Verfolger für „+1 Speed“-Spiele, Schutz gegen Teleport-Cheats beim Klauen, Sätze im Befehlston wie „Angle Fische“.
+
+**Fertig, wenn** jeder Baustein in zwei sehr verschiedenen Spielen vorkommt und dort alle Prüfungen besteht.
+
+### Etappe 9 – Echter KI-Betrieb
+**Nur nach Freigabe von Key und Budget durch den Owner.** Bis dahin `npm run desk`.
+
+- [ ] Vorher schätzen: `npm run engine -- "<Idee>" --estimate`, Preise am selben Tag in der Anthropic-Doku nachsehen.
+- [ ] Ein einziger Lauf mit fester Obergrenze. Kosten, Dauer und Qualität aufschreiben.
+- [ ] Teures Modell für Konzept, Kern und Kritik, günstigeres für einfache Teile. Nur umstellen, wenn ein Vergleich gleiche Qualität zeigt.
+- [ ] Zwischenspeichern von festen Anweisungen nutzen, Wissen nur passend mitschicken statt alles.
+- [ ] Kosten je Spiel: Konzept, Kern, Ausbau, Änderung, fehlgeschlagene Läufe. Daraus Grenzen je Tarif ableiten.
+- [ ] Abbruch und Neustart mitten im Bau ohne doppelte Kosten.
+- [ ] Test-Katalog (60 Aufgaben) mit Modell laufen lassen, Quote ehrlich festhalten.
+
+**Fertig, wenn** zehn Läufe hintereinander innerhalb des Budgets bleiben und die Kosten pro fertigem Spiel zum Preis passen.
+
+### Etappe 10 – Backend live
+Der Code steht, Anleitung im `README.md` unter „Konten, Bau-Aufträge und Abos“. Reihenfolge:
+
+- [ ] Supabase-Projekt, Migrationen, Google-Anmeldung, Mail-Vorlagen
+- [ ] Rechner für die Engine mit `npm run remote`, automatischer Neustart, Meldung bei Ausfall
+- [ ] Ein echter Auftrag von der Website bis zur fertigen Datei
+- [ ] Neue Tabellen für Konzepte, Versionen und Änderungswünsche, mit RLS wie bei den anderen
+- [ ] Trend-Scanner alle drei Stunden, damit echte Wachstumszahlen entstehen. **Früh starten**, denn Verlauf kann man nicht nachholen
+- [ ] Generierten Code auf dem Engine-Rechner abschotten: keine Schlüssel, kein freies Netz
+- [ ] Sicherung der Datenbank, Löschen eines Kontos, Fehlerprotokoll ohne persönliche Daten
+- [ ] Stripe erst im Testmodus, dann live mit Etappe 14
+
+**Fertig, wenn** ein Fremder sich anmeldet, ein Spiel baut und herunterlädt, ohne dass jemand eingreift.
+
+### Etappe 11 – Dashboard als Studio
+Vorher `DESIGN.md` lesen und die passende Next.js-Doku in `node_modules/next/dist/docs/`. Der Owner will clean, smooth, wenig Text, nichts, das nach Baukasten-KI aussieht. Bestehendes Design nicht ungefragt umwerfen.
+
+- [ ] **Konzept-Auswahl:** drei große Karten mit Bild, einem Satz, dem Besonderen. Wählen, mischen, neu.
+- [ ] **Arbeitsbereich je Spiel:** links Gespräch, rechts Bilder und Version, unten der Stand (Konzept, Kern, Ausbau, Test, Live).
+- [ ] **Änderungen als Gespräch** mit Vorher und Nachher und Rückgängig.
+- [ ] Ehrlicher Fortschritt: echte Schritte statt fester Zeit. Die Zahl 8:42 ist Demo und darf nie als echte Dauer erscheinen.
+- [ ] Mail, wenn ein Bau fertig ist oder eine Entscheidung fehlt.
+- [ ] Startseite: Sobald es ein Spiel gibt, steht die Montags-Ansage oben.
+- [ ] Trend-Liste mit echtem Wachstum über 24 und 72 Stunden und einem Satz, warum es steigt.
+- [ ] Deutsch und Englisch, Handy, Tastatur, reduzierte Bewegung.
+- [ ] Mit fünf Leuten testen: Finden sie ohne Hilfe von der Idee zum Kern?
+
+**Fertig, wenn** jemand ohne Erklärung in einer Sitzung vom Satz zum freigegebenen Kern kommt.
+
+### Etappe 12 – Veröffentlichen und messen
+- [ ] Roblox-OAuth-App anlegen und einreichen. Prüfen, ob der Upload per OAuth wirklich erlaubt ist.
+- [ ] Plan B immer anbieten: Datei herunterladen plus bebilderte Anleitung.
+- [ ] Ähnlichkeits-Check ausbauen: heute nur der Name, künftig auch Icon, Beschreibung und Aufbau der Karte.
+- [ ] Checkliste vor dem Livegang: Altersfreigabe, Icon, Thumbnail, Beschreibung, Speichern an, Käufe getestet, Allow Mesh / Image APIs.
+- [ ] Game Passes und Produkte: prüfen, was per Schnittstelle geht, sonst genaue Anleitung.
+- [ ] Updates ohne Datenverlust: Spielstände alter Versionen müssen weiter laden.
+- [ ] Eigene Testspiele veröffentlichen (Vorschlag drei bis fünf), jedes nur nach Freigabe des Owners.
+
+**Fertig, wenn** ein Spiel aus dem Dashboard live geht, ein Update bekommt und alle Spielstände behält.
+
+### Etappe 13 – Montags-Ansage und Lernen
+- [ ] Mehr als Spielerzahlen: Absprung in den ersten Minuten, Rückkehr, Spielzeit, Verkäufe. Nur, soweit der Besitzer sie freigibt oder das Spiel sie anonym zählt. Keine Daten einzelner Spieler speichern.
+- [ ] Ansage mit Beleg: „Die meisten hören vor dem ersten Kauf auf. Vorschlag: erster Gegenstand günstiger.“ Knopf „Genau das bauen“ nutzt Etappe 3.
+- [ ] Gedächtnis: Spielart, Änderung, Zahl vorher, Zahl nachher. Claude bekommt passende Einträge beim nächsten Entwurf.
+- [ ] Ehrlich mit kleinen Zahlen: Unter einer Mindestmenge heißt es „noch zu wenig Daten“.
+- [ ] Private Spiele von Kunden nur mit ausdrücklicher Zustimmung zum Lernen verwenden.
+- [ ] Wissen über echte Spiele monatlich auffrischen, sparsam und ohne 50 Agenten.
+- [ ] Nachtschicht (`npm run night`) erst mit Modell und Budget wieder ausbauen.
+
+**Fertig, wenn** die Engine für einen Entwurf nachweislich eine Lehre aus einem eigenen veröffentlichten Spiel benutzt.
+
+### Etappe 14 – Verkaufen
+- [ ] Recht: AGB, Datenschutz mit Supabase, Stripe und Roblox, Widerruf, Vorverkauf. Von einer Fachperson prüfen lassen.
+- [ ] Fehlende Angaben im Impressum prüfen (`lib/legal.ts`), Abmeldelink in jeder Mail an die Warteliste.
+- [ ] Tarife füllen: Spiele pro Monat (`plan_limits`), Umfang von Founding Dev, Umgang mit fehlgeschlagenen Bauten. Vorschlag: Sie zählen nicht.
+- [ ] Preise gegen die echten Kosten aus Etappe 9 rechnen. Die Preise in `CLAUDE.md` gelten, bis der Owner sie ändert.
+- [ ] Zahlungsbereitschaft früh testen: zehn Gespräche mit Leuten von der Warteliste, Trend-Report als kostenlose Mail (nur mit Auftrag des Owners verschicken).
+- [ ] Zehn Pilotkunden, eng begleitet. Danach erst öffnen.
+- [ ] Hero-Text ohne „nachbauen“ und „Platz 1“ (offen beim Owner).
+- [ ] Echte Clips aus echten Spielen für Website und TikTok. Kein erfundenes Gameplay, keine erfundenen Zahlen.
+- [ ] Hilfe: kurze Anleitungen, Support-Postfach, Statusseite.
+
+**Fertig, wenn** zehn Kunden zahlen, ein Spiel veröffentlicht haben und die Mehrheit nach zwei Monaten noch da ist.
+
+---
+
+## 6 Was ein gutes Spiel ausmacht
+
+Diese Liste benutzen Konzept-Designer, Kritiker und Menschen beim Testen.
+
+**Erste Minute**
+- Man versteht ohne Text, was zu tun ist, und tut in wenigen Sekunden etwas Lustiges.
+- Die erste Belohnung kommt schnell, das nächste Ziel ist sichtbar.
+
+**Kernhandlung**
+- Sie macht auch ohne Belohnung Spaß.
+- Jede Eingabe bekommt sofort Bewegung, Ton und Wirkung.
+- Können zählt: Wer übt, wird besser.
+
+**Wiederkommen**
+- Immer ein nahes, ein mittleres und ein fernes Ziel.
+- Man besitzt oder baut etwas, das man zeigen will.
+- Andere Spieler machen es besser, nicht nur voller.
+
+**Aussehen**
+- Vom Start aus sieht man ein klares Wahrzeichen.
+- Ruhiger Boden, Farbe auf dem Wichtigen, sehr große Dinge am Rand.
+- Die Stimmung passt durchgehend: Horror ist nicht bunt, Kinderbauernhof nicht grau.
+- Nichts steht zufällig herum. Jede Ecke erzählt, wofür sie da ist.
+
+**Verkauf**
+- Fair, verständlich, nichts blockiert das Spiel ohne Zahlung.
+
+**Teilen**
+- Mindestens ein Moment, den man einem Freund schicken würde.
+
+**Ausschluss:** Wirkt wie eine Kopie, leer, beliebig, unfair oder man weiß nach einer Minute nicht weiter. Dann geht es nicht raus.
+
+---
+
+## 7 Aufgaben des Owners
+
+| Was | Wofür | Wann |
+|---|---|---|
+| Testspiel in Roblox Studio öffnen (Windows oder Mac), Bericht und Screenshots schicken | Etappe 5 | so früh wie möglich |
+| Aus drei Konzepten wählen und ehrlich sagen, was langweilig ist | Etappe 1 | sobald sie da sind |
+| Fünf bis zehn erwachsene Tester finden | Etappe 7 | nach dem ersten guten Kern |
+| GitHub-Repo auf privat stellen, danach Netlify und Claude-Zugriff prüfen | Schutz von Plan und Code | bald |
+| API-Key und Budget, wenn er möchte. Claude fragt nicht danach | Etappe 9 | wenn 1 bis 4 überzeugen |
+| Supabase, Google-Anmeldung, Rechner für die Engine | Etappe 10 | nach dem ersten guten Spiel, Scanner gern früher |
+| Roblox-Konto verifizieren, OAuth-App | Etappe 12 | die Prüfung durch Roblox dauert, daher früh beantragen |
+| Stripe, rechtliche Prüfung | Etappe 14 | vor dem ersten Verkauf |
+
+---
+
+## 8 Offene Entscheidungen des Owners
+
+1. Womit beweisen wir die Qualität? Vorschlag: Sammeln und Simulator.
+2. Neuer Hero-Satz ohne „nachbauen“ und „Platz 1“.
+3. Umfang von Founding Dev und Spiele pro Monat je Tarif.
+4. Kostenloser Einstieg, zum Beispiel der Trend-Report per Mail?
+5. Monatlich oder jährlich vorausgewählt? Heute jährlich.
+6. Darf Risebrick eigene Spiele unter eigenem Namen veröffentlichen, um Zahlen zu sammeln?
+
+---
+
+## 9 Risiken und Plan B
+
+| Risiko | Plan B |
+|---|---|
+| Spiele fühlen sich in Studio schlecht an | Alles andere stoppen, Kern und Gefühl reparieren, Prüfungen nachschärfen |
+| KI-Kosten pro Spiel zu hoch | Günstiger Kern, teurer Ausbau erst nach Freigabe, Teile wiederverwenden, Grenzen je Tarif |
+| Roblox erlaubt den Upload per OAuth nicht | Datei plus Anleitung |
+| Roblox baut dasselbe kostenlos | Auf Qualität, Montags-Ansage und Lernen aus Zahlen setzen |
+| Ähnlichkeit mit einem Vorbild | Eigener Dreh Pflicht, Check vor dem Livegang, im Zweifel nicht veröffentlichen |
+| Konzepte klingen alle gleich | Verschiedenheit prüfen, mehr Wissen aus passenden Spielen, Rückmeldungen des Owners als Beispiele sammeln |
+| Claude-Limit aufgebraucht | Kleine Etappen, neue Sitzung je Aufgabe, keine Agentenschwärme |
+
+---
+
+## 10 Was wir nicht machen
+
+- Kein eigenes Paket je Genre und keine Sonderlösung für ein einzelnes Spiel.
+- Keine Namen, Figuren, Karten, Texte oder Code von echten Spielen übernehmen. Mechanik, Aufbau, Tempo und Prinzip dürfen nah am Vorbild sein.
+- Keine erfundenen Zahlen, Bewertungen, Kunden oder Gameplay-Bilder.
+- Keine Kosten, Veröffentlichung, E-Mail oder Bestellung ohne Freigabe.
+- Keine Tests abschwächen, um grün zu werden. Kein Force-Push.
+- Keine neue Funktion, solange der Kern in Studio nicht gut ist, außer Etappe 5 hängt am fehlenden PC.
+- Keine Agentenschwärme ohne ausdrücklichen Wunsch.
+
+---
+
+## 11 Technik für den Start einer Sitzung
+
+**Branch:** `claude/pensive-thompson-xc1jj1` ist der Standard-Branch mit dem neuesten Stand. Bekommt die Sitzung einen anderen Branch, von diesem abzweigen.
+
+**Werkzeuge** (Versionen, mit denen alles geprüft ist: Rojo 7.7.1, Selene 0.33.0, Lune 0.11.2, luau-lsp 1.71.0, Node 22.18 oder neuer):
+
+```bash
+mkdir -p ~/.local/bin ~/roblox && cd ~/roblox
+gh=https://github.com
+curl -sSLo rojo.zip   $gh/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.zip
+curl -sSLo selene.zip $gh/Kampfkarren/selene/releases/download/0.33.0/selene-0.33.0-linux.zip
+curl -sSLo lune.zip   $gh/lune-org/lune/releases/download/v0.11.2/lune-0.11.2-linux-x86_64.zip
+curl -sSLo lsp.zip    $gh/JohnnyMorganz/luau-lsp/releases/download/1.71.0/luau-lsp-linux-x86_64.zip
+for z in rojo selene lune lsp; do unzip -oq $z.zip -d ~/.local/bin; done
+chmod +x ~/.local/bin/*
+curl -sSLo globalTypes.d.luau https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau
+export PATH=~/.local/bin:$PATH RISEBRICK_TYPES=~/roblox/globalTypes.d.luau
+```
+
+Sind Downloads gesperrt: `cargo install rojo selene lune --locked`, das dauert deutlich länger. Ohne `RISEBRICK_TYPES` brechen Modell-Bauten mit „RISEBRICK_TYPES fehlt“ ab und viele Tests werden still übersprungen.
+
+**Prüfen** (Teile gleichzeitig starten):
+
+```bash
+npm ci && (cd engine && npm ci)
+cd engine
+npm run check            # Typen
+npm run check-library    # Bausteine
+npm run lint:luau
+npm test                 # dauert mehrere Minuten
+npm run build-game -- examples/hospital.json   # ebenso tycoon, flight, horror-intro, horror-atmosphaere
+cd .. && npm run build   # Website
+node scripts/waitlist.test.mjs; node --test scripts/db.test.mjs scripts/monday.test.mjs scripts/backend.test.mjs
+```
+
+**Bauen und ansehen:**
+
+```bash
+npm run engine -- "<Idee>"                      # ohne KI, wenn die Regeln reichen
+npm run desk -- start <ordner> "<Idee>"         # mit KI-Rolle, Claude antwortet über Dateien
+npm run desk -- next <ordner> [antwort.json]
+npm run brain -- "<Idee>"                       # ähnliche echte Spiele und Lehren
+npm run studio-check -- <pfad>/game.rbxlx       # Testkopie für Studio
+```
+
+**Wo was liegt:** Ablauf `engine/src/pipeline.ts`, Vorbereitung `prepare.ts`, Regeln-Bauweg `world-plan.ts`, Extras `complete.ts`, Aussehen `style.ts`, Rollen `agents.ts` und `director.ts`, neue Mechaniken `invent.ts`, Modellanschluss `llm.ts`, Details in `engine/README.md`. Website-Backend `lib/backend/`, Datenbank `supabase/migrations/`.
+
+**Fallen:** Prettier nicht über `build.ts`, `library.ts`, `tools.ts`, `knowledge.ts` und Website-Dateien laufen lassen (nur unnötige Änderungen). Generierte Spiele liegen in `engine/out/` und werden nicht eingecheckt.
+
+---
+
+## 12 Fertige Aufträge zum Reinkopieren
+
+Pro Sitzung einen, danach einen neuen Chat beginnen.
+
+**Sitzung 1 – Aufräumen**
+> Lies PLAN.md, Kapitel 1 bis 4 und Etappe 0. Mach nur Etappe 0. Keine Regel und keine meiner Entscheidungen darf verloren gehen. Arbeite sparsam, keine Agenten, 0 USD.
+
+**Sitzung 2 – Drei Konzepte**
+> Lies PLAN.md, Kapitel 6 und Etappe 1. Bau Etappe 1 und zeig mir drei Konzepte für diese Idee: „…“. Du übernimmst die Rolle der KI. Bau noch kein Spiel, ich wähle zuerst.
+
+**Sitzung 3 – Claude führt den Bau**
+> Lies PLAN.md, Etappe 2. Setz sie um und bau mein gewähltes Konzept. Sag mir ehrlich, was vom Konzept verloren ging.
+
+**Sitzung 4 – Kern und Änderungen**
+> Lies PLAN.md, Etappe 3. Bau zuerst nur den Kern. Danach nenne ich dir Änderungen in eigenen Worten.
+
+**Sitzung 5 – Hinsehen und verbessern**
+> Lies PLAN.md, Kapitel 6 und Etappe 4. Sieh dir die Bilder des Spiels an, nenne die fünf größten Schwächen und verbessere sie. Zeig mir vorher und nachher.
+
+**Sobald ein PC da ist – Studio**
+> Lies PLAN.md, Etappe 5. Hier sind der Bericht und Screenshots aus Roblox Studio: … Behebe die Fehler in der Engine, nicht nur in diesem Spiel.
+
+**Danach**
+> Lies PLAN.md und sag mir in drei Sätzen, welche Etappe jetzt am meisten bringt. Dann mach sie.
