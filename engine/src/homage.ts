@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { bare, studied } from "./brain.ts";
 import listed from "../research/listings.json" with { type: "json" };
 import described from "../research/references.json" with { type: "json" };
 
@@ -65,23 +66,41 @@ export type Homage = {
   open: string[];
   unknown: string[];
   changed: string;
+  /** What the prompt says besides the name. */
+  rest: string;
   /** The brief to plan from: the user's own words first, then the mechanic. */
   brief: string;
 };
 /** Undefined unless a prompt asks for something like a named game. */
 export function readHomage(prompt: string): Homage | undefined {
   const text = " " + plain(prompt) + " ";
-  const hit = cue.exec(prompt);
+  let hit = cue.exec(prompt);
   if (!hit) return;
+  // "Make a game like X" compares, "make X" does not.
+  if (/^(?:bau|mach)/i.test(hit[0]) && !after.test(prompt.slice(hit.index)))
+    hit =
+      cue.exec(prompt.slice(hit.index + hit[0].length - hit[1].length)) ?? hit;
   // "Build a racing game" names no game. Building something needs "nach".
   const loose = /^(?:bau|mach)/i.test(hit[0]);
   if (loose && !after.test(prompt.slice(hit.index))) return;
   const names = known.flatMap((game) =>
     [game.title, ...game.aliases].map((n) => ({ game, name: plain(n) })),
   );
-  const found = names
-    .filter(({ name }) => name.length > 2 && text.includes(` ${name} `))
-    .sort((a, b) => b.name.length - a.name.length)[0];
+  const said =
+    plain(hit[1]).replace(
+      /^(?:(?:ein(?:e|en)?|a|the|das) )?(?:spiel|game|sowas|so was|something) (?:genau |just )?(?:wie|like) /u,
+      "",
+    ) + " ";
+  const found = [
+    ...names
+      .filter(({ name }) => name.length > 2 && text.includes(` ${name} `))
+      .map((n) => ({ ...n, shelf: undefined })),
+    // A studied game counts only where the sentence puts a name. Many titles
+    // are plain words.
+    ...studied()
+      .map((shelf) => ({ game: undefined, shelf, name: bare(shelf.title) }))
+      .filter(({ name }) => name.length > 3 && said.startsWith(name + " ")),
+  ].sort((a, b) => b.name.length - a.name.length)[0];
   const strict = /re-?create|re-?build|re-?make|clone|copy|kopier/i.test(
     hit[0],
   );
@@ -107,13 +126,21 @@ export function readHomage(prompt: string): Homage | undefined {
         `"${title}" is not described in research/references.json. Only the words of the prompt were read.`,
       ],
       changed,
+      rest: prompt.replace(hit[0], "").replace(/\s+/g, " ").trim(),
       brief: prompt.replace(hit[0], title),
     };
-  const { game } = found;
+  const game = found.game ?? {
+    title: found.shelf.title.replace(/\s+/g, " ").trim(),
+    checked: undefined,
+    sources: [found.shelf.url],
+    parts: [],
+    unknown: found.shelf.record.seen.unknown,
+    play: "",
+  };
   const rest = plain(prompt)
     .replace(found.name, " ")
     .replace(
-      /\b(?:recreate|rebuild|remake|clone|copy|kopiere?n?|nachbauen|baue?n?|mache?n?|nach|a game like|something like|like|wie|the game|das spiel|please|bitte)\b/g,
+      /\b(?:recreate|rebuild|remake|clone|copy|kopiere?n?|nachbauen|baue?n?|mache?n?|make|build|nach|a game like|something like|like|ein spiel wie|wie|the game|das spiel|please|bitte)\b/g,
       " ",
     )
     .replace(/\s+/g, " ")
@@ -127,6 +154,7 @@ export function readHomage(prompt: string): Homage | undefined {
     open: game.parts.filter((p) => !p.system).map((p) => p.part),
     unknown: game.unknown,
     changed,
+    rest,
     brief: [rest, game.play].filter(Boolean).join(". "),
   };
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import { named, recall, type Relative, type Studied } from "@/engine/src/brain";
 import { readHomage } from "@/engine/src/homage";
 import type { Context } from "@/engine/src/interview";
 import { contextOf, find, pick, readGame, searchFor, type Study } from "@/engine/src/study";
@@ -12,6 +13,12 @@ export type Looked = {
   /** Set when the idea names one game. */
   reference?: string;
 };
+const known = ({ title, playing, url }: Studied) => ({ name: displayName(title), playing, url });
+/** Related games the engine studied before, next to the ones found just now. */
+const kin = (relatives: Relative[], found: Study[]) =>
+  relatives.length < 3
+    ? []
+    : relatives.map((r) => r.game).filter((g) => !found.some((s) => s.universe === g.record.universe)).slice(0, 3).map(known);
 const card = (s: Study) => ({ name: displayName(s.title), playing: s.playing, url: s.sources[0] });
 
 async function study(universe: number) {
@@ -33,15 +40,19 @@ export async function lookAround(idea: string): Promise<Looked> {
   const homage = readHomage(idea);
   if (homage) {
     const title = homage.title.slice(0, 60);
+    const twin = named(title);
+    // A studied game is understood without asking Roblox again.
+    if (twin) return { context: contextOf([], undefined, { named: twin.record }), games: [known(twin)], reference: displayName(twin.title) };
     const hit = pick(title, await hits(title));
     return hit ? lookAtGame(hit.universeId) : { context: {}, games: [] };
   }
   const words = searchFor(idea);
-  if (!words) return { context: {}, games: [] };
+  const relatives = recall(idea);
+  if (!words) return { context: contextOf([], undefined, { relatives }), games: kin(relatives, []) };
   const top = (await hits(words))
     .filter((h) => h.playerCount >= 50)
     .sort((a, b) => b.playerCount - a.playerCount)
     .slice(0, 3);
   const games = await Promise.all(top.map((h) => study(h.universeId)));
-  return { context: contextOf(games), games: games.map(card) };
+  return { context: contextOf(games, undefined, { relatives }), games: [...games.map(card), ...kin(relatives, games)] };
 }

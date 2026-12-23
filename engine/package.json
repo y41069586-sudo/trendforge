@@ -14,6 +14,7 @@
     "server-check": "node src/cloud.ts",
     "benchmark": "node src/benchmark.ts",
     "engine": "node src/generate.ts",
+    "brain": "node src/shelf.ts",
     "ideas": "node src/ideas.ts",
     "plan": "node src/plan.ts",
     "landscape": "node src/landscape-cli.ts",

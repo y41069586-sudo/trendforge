@@ -416,7 +416,7 @@ export function* otherGames(ability: Ability, known: Ability[], brief: string) {
 export function order(use: Ability[], systems: Iterable<string>) {
   const there = new Set(systems);
   const out: Ability[] = [];
-  for (let n = -1; n < out.length;) {
+  for (let n = -1; n < out.length; ) {
     n = out.length;
     for (const a of use)
       if (!out.includes(a) && a.needs.every((id) => there.has(id))) {
@@ -456,19 +456,20 @@ export function recallGame(
   folder: string,
   brief: string,
   text: string,
-  reference?: { title: string; parts: string[] },
+  reference?: { title: string; parts: string[]; asked?: string },
 ) {
   const all = loadAbilities(folder);
   if (!all.length) return;
-  const own = readBrief(brief);
+  // Only activities the person wrote stand against an understanding from before.
+  const own = reference?.asked ?? brief;
   const kept =
-    own.activities.length || !reference
+    !reference || (own.trim() && readBrief(own).activities.length)
       ? undefined
       : knownReading(folder, reference.title);
   // Place and mood of the prompt stay, the kind of game comes from the reading.
   // The name in quotes belongs to the game it was written for.
   const base = kept
-    ? `${brief} ${kept.base.replace(/"[^"]{2,60}"\s*/g, "")}`
+    ? `${own} ${kept.base.replace(/"[^"]{2,60}"\s*/g, "")}`
     : brief;
   const read = readBrief(base);
   if (!read.activities.length) return;

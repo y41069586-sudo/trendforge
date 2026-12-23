@@ -196,7 +196,7 @@ function Looked({ on }: { on: Interviewing }) {
   return (
     <div className="border-t border-white/[0.07] px-5 py-4 sm:px-6">
       <p className="text-[13px] text-muted">
-        {on.looking ? (de ? "Risebrick sieht sich passende Spiele auf Roblox an." : "Risebrick is looking at matching games on Roblox.") : on.looked?.reference ? (de ? "Dein Vorbild, gerade auf Roblox nachgelesen" : "Your reference, just read on Roblox") : de ? "Gerade angesehen: gespielte Spiele dieser Art" : "Just looked at: popular games of this kind"}
+        {on.looking ? (de ? "Risebrick sieht sich passende Spiele auf Roblox an." : "Risebrick is looking at matching games on Roblox.") : on.looked?.reference ? (de ? "Dein Vorbild, auf Roblox angesehen" : "Your reference, studied on Roblox") : de ? "Gespielte Spiele dieser Art, die Risebrick angesehen hat" : "Popular games of this kind that Risebrick has studied"}
       </p>
       <ul className="mt-1.5 grid gap-1">
         {games.map((g) => (

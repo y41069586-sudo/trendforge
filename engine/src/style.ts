@@ -7,6 +7,7 @@
  * is no list of finished looks: a cosy horror bakery lands between both.
  */
 import { createHash } from "node:crypto";
+import { recall, type GameRecord, type Relative } from "./brain.ts";
 import { intent } from "./intent.ts";
 
 const axes = ["play", "dread", "future", "old", "pace"] as const;
@@ -89,9 +90,34 @@ const placed: Record<string, Partial<Tone>> = {
   Farm: { play: 0.1, pace: -0.1 },
 };
 
+/** How studied games look, as a point on the same axes. */
+const looks: Record<string, Partial<Tone>> = {
+  "bright-cartoon": { play: 0.5 },
+  "studs-classic": { play: 0.4 },
+  "cute-pastel": { play: 0.5, pace: -0.3 },
+  anime: { play: 0.15, pace: 0.45 },
+  neon: { future: 0.5, pace: 0.2 },
+  retro: { old: 0.15, dread: 0.1 },
+  "dark-real": { dread: 0.4 },
+  night: { dread: 0.12 },
+  dark: { dread: 0.2 },
+  soft: { pace: -0.1 },
+};
+const lookOf = ({ look }: GameRecord) => {
+  const at: Tone = { play: 0, dread: 0, future: 0, old: 0, pace: 0 };
+  for (const by of [looks[look.style], looks[look.light]])
+    for (const a of axes) at[a] += by?.[a] ?? 0;
+  return at;
+};
+
 export function readTone(
   prompt: string,
-  more: { activities?: string[]; place?: string } = {},
+  more: {
+    activities?: string[];
+    place?: string;
+    /** Studied games the idea is close to. */
+    relatives?: Relative[];
+  } = {},
 ): Tone {
   const tone: Tone = { play: 0, dread: 0, future: 0, old: 0, pace: 0 };
   for (const [axis, by, words] of pulls) {
@@ -111,6 +137,21 @@ export function readTone(
     // The first word decides, more of them only push a little further.
     if (seen.size) tone[axis] += by * (1 + 0.15 * (seen.size - 1));
   }
+  // Where the words say little, the games people compare it with speak. A look
+  // alone never makes a game a horror game.
+  const near = more.relatives ?? recall(prompt);
+  const said = Math.max(...axes.map((a) => Math.abs(tone[a])));
+  const room = near.length < 3 ? 0 : Math.max(0, 1 - said / 0.7);
+  const total = near.reduce((s, r) => s + r.score, 0);
+  if (room)
+    for (const a of axes) {
+      const pull = near.reduce(
+        (s, r) => s + (lookOf(r.game.record)[a] * r.score) / total,
+        0,
+      );
+      // A few games out of ten that lean somewhere are no tendency.
+      if (Math.abs(pull) >= 0.15) tone[a] += room * pull;
+    }
   const add = (by: Partial<Tone> = {}) => {
     for (const a of axes) tone[a] += by[a] ?? 0;
   };
@@ -273,11 +314,18 @@ export type Feeling = {
 /** A serious threat. Silly ghosts stay a party and keep their lights on. */
 export const isFear = (t: Tone) => t.dread > 0.5 && t.dread - t.play > 0.62;
 
+const crowded: Record<string, number> = {
+  none: 0,
+  little: 1,
+  medium: 2,
+  much: 3,
+};
 export function feeling(
   prompt: string,
   more: { activities?: string[]; place?: string; accents?: string[] } = {},
 ): Feeling {
-  const tone = readTone(prompt, more);
+  const relatives = recall(prompt);
+  const tone = readTone(prompt, { ...more, relatives });
   const { play, dread, future, old, pace } = tone;
   const text = prompt.normalize("NFKC").toLowerCase();
   const seed = createHash("sha256").update(prompt).digest();
@@ -347,11 +395,20 @@ export function feeling(
     "u",
   ).test(text);
   const pixel = /pixel|8-?bit|16-?bit|retro ?arcade|arcade-?look/.test(text);
+  // How much the screens of related games show, from those somebody has seen.
+  const screens = relatives.filter((r) => r.game.record.hud.amount in crowded);
+  const crowd =
+    screens.length < 3
+      ? undefined
+      : screens.reduce(
+          (s, r) => s + crowded[r.game.record.hud.amount] * r.score,
+          0,
+        ) / screens.reduce((s, r) => s + r.score, 0);
   const presence = off
     ? "none"
-    : minimal || fear
+    : minimal || fear || (crowd !== undefined && crowd < 0.9)
       ? "quiet"
-      : play > 0.55
+      : play > 0.55 || (crowd !== undefined && crowd > 2.4)
         ? "loud"
         : "normal";
   const glass = !fear && !vivid && !paper && future > 0.45;

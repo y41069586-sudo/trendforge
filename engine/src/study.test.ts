@@ -190,7 +190,8 @@ test("a recreation plays what the pages describe, under a new name", async () =>
 test("own ideas are compared with played games and stay as written", async () => {
   assert.equal(searchFor("A candy tycoon"), "candy tycoon");
   const { get, asked } = net();
-  const p = await prepare("A candy tycoon", { get, dir: folder() });
+  // The shelf of studied games counts along and has its own tests.
+  const p = await prepare("A candy tycoon", { get, dir: folder(), games: [] });
   assert.equal(p.brief, "A candy tycoon");
   assert.deepEqual(
     p.similar.map((s) => s.title),

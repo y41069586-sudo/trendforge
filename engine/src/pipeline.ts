@@ -249,12 +249,13 @@ function keepsExpectations(
 }
 /** What a study found out about the game a prompt names. */
 const referenceOf = (prepared?: Prepared) =>
-  prepared?.reference?.study && {
-    title: prepared.reference.title,
-    parts: prepared.reference.study.findings
-      .filter((f) => f.sure)
-      .map((f) => f.id),
-  };
+  prepared?.reference?.parts.length
+    ? {
+        title: prepared.reference.title,
+        parts: prepared.reference.parts,
+        asked: prepared.reference.asked,
+      }
+    : undefined;
 /** A valid open layout for the actions of a brief, as a start for the model. */
 function outline(prompt: string) {
   try {
@@ -908,7 +909,7 @@ export async function generate(
       mode = "local-world";
       learned.used = recalled.use.map((a) => a.id);
     }
-    if (!draft && !model && buildable(req, localBrief)) {
+    if (!draft && !model && !prepared?.blocked && buildable(req, localBrief)) {
       draft = await local("world", () => compileWorld(localBrief));
       mode = "local-world";
     }

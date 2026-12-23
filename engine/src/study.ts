@@ -1,5 +1,6 @@
 import sharp from "sharp";
 import { z } from "zod";
+import type { GameRecord, Relative } from "./brain.ts";
 import { placeOf, readIdea, type Context } from "./interview.ts";
 
 /**
@@ -671,11 +672,15 @@ export async function readGame(
       texts.push({ from: "wiki", text: s });
   // Only videos whose title names the game speak about it.
   const key = name.split(" ").filter((w) => w.length > 3);
-  const own = (videos ?? []).filter(
-    (v) =>
-      key.filter((w) => plain(v.title).includes(w)).length >=
-      Math.min(2, key.length),
-  );
+  const own = (videos ?? []).filter((v) => {
+    const title = ` ${plain(v.title)} `;
+    return (
+      title.includes(` ${name} `) ||
+      title.replaceAll(" ", "").includes(name.replaceAll(" ", "")) ||
+      // Two common words are also in titles of other games.
+      (key.length > 2 && key.every((w) => title.includes(w)))
+    );
+  });
   for (const v of own) texts.push({ from: "video", text: v.title });
   if (own.length)
     sources.push(
@@ -746,24 +751,55 @@ export function searchFor(prompt: string) {
   const place = idea.fear ? undefined : placeOf(idea);
   return place ? `${place.toLowerCase()} ${kind}` : kind;
 }
-export function contextOf(similar: Study[], reference?: Study): Context {
+/** Traits of a studied game that go by another name on its page. */
+const alike: Partial<Record<string, string>> = {
+  trading: "trade",
+  stealing: "steal",
+  zones: "worlds",
+  checkpoints: "course",
+  training: "treadmill",
+  "offline-income": "offline",
+  leaderboard: "best",
+};
+const doings: Partial<Record<string, string>> = { plant: "gather" };
+/** What the engine knows about real games, for the questions it asks. */
+export function contextOf(
+  similar: Study[],
+  reference?: Study,
+  /** Studied games the idea is close to, or the named one alone. */
+  known: { relatives?: Relative[]; named?: GameRecord } = {},
+): Context {
   const popular: Record<string, number> = {};
+  const kin = (known.relatives ?? []).filter(
+    (r) => !similar.some((s) => s.universe === r.game.record.universe),
+  );
+  const near = kin.length < 3 ? [] : kin;
+  for (const { game } of near)
+    for (const a of new Set(game.record.acts.map((a) => doings[a] ?? a)))
+      popular[a] = (popular[a] ?? 0) + 1;
   for (const s of similar)
     for (const a of new Set(
       s.findings.filter((f) => f.sure).flatMap((f) => acts[f.id] ?? []),
     ))
       popular[a] = (popular[a] ?? 0) + 1;
+  const sure = reference?.findings.filter((f) => f.sure) ?? [];
   return {
-    ...(similar.length ? { popular, games: similar.length } : {}),
-    ...(reference
+    ...(similar.length || near.length
+      ? { popular, games: similar.length + near.length }
+      : {}),
+    ...(reference || known.named
       ? {
-          traits: reference.findings.filter((f) => f.sure).map((f) => f.id),
+          traits: [
+            ...new Set([
+              ...sure.map((f) => f.id),
+              ...(known.named?.parts ?? []).map((p) => alike[p] ?? p),
+            ]),
+          ],
           acts: [
-            ...new Set(
-              reference.findings
-                .filter((f) => f.sure)
-                .flatMap((f) => acts[f.id] ?? []),
-            ),
+            ...new Set([
+              ...sure.flatMap((f) => acts[f.id] ?? []),
+              ...(known.named?.acts ?? []).map((a) => doings[a] ?? a),
+            ]),
           ],
         }
       : {}),
