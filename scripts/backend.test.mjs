@@ -43,11 +43,24 @@ before(async () => {
 }, { timeout: 300000 });
 function start(env) {
   app = spawn("node_modules/.bin/next", ["start", "-p", String(port)], {
-    cwd: work, stdio: ["ignore", "ignore", "inherit"],
+    cwd: work, stdio: ["ignore", "pipe", "inherit"],
     env: { ...env, STANDIN: web.url, NODE_OPTIONS: `--import ${join(root, "scripts/standin-fetch.mjs")}` },
   });
   app.env = env;
+  app.stdout.resume();
 }
+// A signal arrives whenever the site gets to it, so wait until it says the clock moved.
+const moveClock = () => new Promise((done, fail) => {
+  const late = setTimeout(() => fail(Error("The clock of the site did not move")), 10000);
+  const read = (text) => {
+    if (!String(text).includes("clock moved")) return;
+    clearTimeout(late);
+    app.stdout.off("data", read);
+    done();
+  };
+  app.stdout.on("data", read);
+  app.kill("SIGUSR2");
+});
 async function up() {
   for (let i = 0; i < 100; i++) {
     if (await fetch(site + "/en/login").then((r) => r.ok, () => false)) return;
@@ -370,12 +383,12 @@ test("players are counted, Monday judges once and mails once", async () => {
   // Today is a Tuesday, so nothing happens. Then the clock of the site moves to Monday, 9 AM in Berlin.
   const run = async () => (await clock("monday")).json();
   if (new Date().getUTCDay() !== 1) assert.equal((await run()).due, false);
-  app.kill("SIGUSR2");
+  await moveClock();
   try {
     assert.deepEqual(await run(), { week: "2026-12-21", due: true, judged: 1, mailed: 1, failed: 0 });
     assert.deepEqual(await run(), { week: "2026-12-21", due: true, judged: 0, mailed: 0, failed: 0 });
   } finally {
-    app.kill("SIGUSR2");
+    await moveClock();
   }
   const mails = web.to("api.resend.com", "/emails").map((c) => JSON.parse(c.raw));
   assert.equal(mails.length, 1);

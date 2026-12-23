@@ -9,5 +9,8 @@ globalThis.fetch = (input, init) => {
 
 // SIGUSR2 sets the clock to a Monday, 9:05 in Berlin, and back. Only `new Date()` moves.
 let shifted = false;
-process.on("SIGUSR2", () => (shifted = !shifted));
+process.on("SIGUSR2", () => {
+  shifted = !shifted;
+  console.log("clock moved");
+});
 globalThis.Date = new Proxy(Date, { construct: (D, args) => new D(...(args.length || !shifted ? args : ["2026-12-21T08:05:00Z"])) });
