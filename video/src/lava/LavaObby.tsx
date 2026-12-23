@@ -1,37 +1,39 @@
 /**
- * "How to make a Roblox game with AI" (9:16, 60 fps, 26.6 s), first post of the new account. Same
+ * "How to make a Roblox game with AI" (9:16, 60 fps, 46.8 s), first post of the new account. Same
  * look as the owner's best performing short (src/guide) with its own story: connect Claude to
- * Roblox Studio (Assistant > Manage MCP Servers, see create.roblox.com docs), type one idea, press
- * Play and climb an obby while the lava keeps rising. Then Risebrick, which is not out yet.
+ * Roblox Studio with every click shown (Assistant > three dots > Manage MCP Servers, see
+ * create.roblox.com docs), type one idea, press Play and climb an obby while the lava keeps rising,
+ * let Claude fix a bug. Then Risebrick, which is not out yet, and its waitlist.
  * The obby is a drawing, not a generated game.
  */
 import type React from "react";
 import { AbsoluteFill, Audio, Easing, Sequence, staticFile, useCurrentFrame } from "remotion";
-import { Captions, Cursor, IsoBox, RLogo, Stage, StepSlam, Toggle, pop } from "../guide/Guide";
+import { Captions, Cursor, IsoBox, RLogo, Stage, StepSlam, Toggle, Win, pop } from "../guide/Guide";
 import { ClaudeIcon, Figure, Slab, Stamp, Strip, Up, card, typedAt } from "../ai/CreateWithAi";
 import { BG, BLUE, Burst, Check, GREY, IN, INK, INOUT, LIME, LIME_INK, SANS, WavyGrid, caret, ez, lerp, sp, type } from "../short/kit";
 import { episode } from "../two/kit";
 import LAYOUT from "./layout.json";
 import RAW from "./words.json";
 
-export const LAVA_DURATION = 1596;
+export const LAVA_DURATION = 2808;
 const END = LAVA_DURATION / 60;
 type W = { w: string; s: number; e: number; sp?: string };
 const { VO, WORDS, at: raw, Mascot } = episode({ raw: RAW, layout: LAYOUT, tips: {}, dir: "lava", frames: LAVA_DURATION, keywords: "" });
 const at = (w: string, n = 1) => raw(w, n) - 0.05;
-const TAKE: W[] = (RAW as W[]).map((w, i) => ({ ...w, ...WORDS[i], w: w.w }));
+const TAKE: W[] = (RAW as W[]).map((w, i) => ({ ...w, ...WORDS[i], w: w.w === "Manage" ? "Manage," : w.w })); // the comma only splits the caption
 const EDGE = "#5fae1f";
 const LAVA = "#ff6a1f";
 
-const STEPS = [at("Step", 1), at("Step", 2), at("Step", 3)];
+const STEPS = [at("Step", 1), at("Step", 2), at("Step", 3), at("Step", 4)];
+const STUDIO = at("In") - 0.02;
 const PLAY = at("play") + 0.08;
 const RUN = at("run") - 0.32;
 const BRO = at("Bro") - 0.1;
 const NOCODE = at("No") - 0.05;
-const SOON = at("And", 3) - 0.02;
+const SOON = at("soon") - 0.27;
 const NOT = at("not");
 const JOIN = at("So") - 0.05;
-const TELL = at("And", 4) - 0.02;
+const TELL = at("tell", 2) - 0.12;
 const LOOP = END - 0.42;
 
 /* ------------------------------------------------------------ hook */
@@ -88,7 +90,7 @@ function Hook({ t }: { t: number }) {
 function Progress({ t }: { t: number }) {
   if (t < STEPS[0] + 0.12 || t > SOON + 0.3) return null;
   const cur = STEPS.reduce((k, s, i) => (t >= s - 0.05 ? i : k), 0);
-  const all = t > at("any");
+  const all = t > at("fixes") + 0.4;
   const o = ez(t, STEPS[0] + 0.12, STEPS[0] + 0.3) * (1 - ez(t, SOON - 0.1, SOON + 0.2));
   return (
     <div style={{ position: "absolute", top: 172, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 14, opacity: o, zIndex: 80 }}>
@@ -96,7 +98,7 @@ function Progress({ t }: { t: number }) {
         const done = i < cur || all;
         const active = i === cur && !all;
         const k = active ? pop(t, s, 300) : 1;
-        return <div key={i} style={{ width: active ? 220 : 130, height: 78, borderRadius: 14, background: done ? LIME : active ? INK : "#e6e8ec", boxShadow: `inset 0 -7px 0 ${done ? EDGE : active ? "#000" : "#cfd3da"}`, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${lerp(0.7, 1, k)})`, fontFamily: SANS, fontWeight: 850, fontSize: 38, color: done ? LIME_INK : active ? "#fff" : "#9aa0a8", letterSpacing: "-0.03em", paddingBottom: 6, boxSizing: "border-box" }}>{active ? `Step ${i + 1}` : i + 1}</div>;
+        return <div key={i} style={{ width: active ? 220 : 120, height: 78, borderRadius: 14, background: done ? LIME : active ? INK : "#e6e8ec", boxShadow: `inset 0 -7px 0 ${done ? EDGE : active ? "#000" : "#cfd3da"}`, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${lerp(0.7, 1, k)})`, fontFamily: SANS, fontWeight: 850, fontSize: 38, color: done ? LIME_INK : active ? "#fff" : "#9aa0a8", letterSpacing: "-0.03em", paddingBottom: 6, boxSizing: "border-box" }}>{active ? `Step ${i + 1}` : i + 1}</div>;
       })}
     </div>
   );
@@ -118,36 +120,109 @@ function StudioIcon({ size }: { size: number }) {
 
 function Connect({ t }: { t: number }) {
   const c0 = at("Connect");
-  const s1 = at("Claude") + 0.24;
-  const s2 = at("Studio") + 0.1;
-  const on1 = ez(t, s1, s1 + 0.16);
-  const on2 = ez(t, s2, s2 + 0.16);
-  const cl = pop(t, STEPS[0] + 0.5, 220);
-  const st = pop(t, c0 + 0.1, 220);
-  const panel = pop(t, c0 - 0.05, 220);
-  const link = ez(t, s2, s2 + 0.22, INOUT);
-  const tick = pop(t, s2 + 0.12, 260);
-  const row = (name: string, i: number, v: number) => (
-    <div key={name} style={{ display: "flex", alignItems: "center", gap: 20, height: 118, padding: "0 28px", borderRadius: 24, background: v > 0.5 ? "#efffdc" : "#f5f6f8", boxShadow: v > 0.5 ? `inset 0 0 0 5px ${LIME}` : undefined }}>
-      <div style={{ flex: 1, ...type(46), letterSpacing: "-0.035em", whiteSpace: "nowrap" }}>{name}</div><Toggle on={v} scale={1.3} />
-    </div>
-  );
+  const cl = pop(t, at("Claude") - 0.02, 220);
+  const st = pop(t, at("Studio"), 220);
+  const link = ez(t, at("to", 2) - 0.02, at("Studio") + 0.25, INOUT);
+  const d0 = at("Download");
+  const box = pop(t, c0 + 0.1, 220);
+  const dl = ez(t, d0 + 0.05, at("log") - 0.02, INOUT);
+  const ok = pop(t, at("log") + 0.05, 260);
   return (
     <>
       <svg width={1080} height={700} style={{ position: "absolute", left: 0, top: 0 }}>
-        <path d="M390 480H690" stroke="#dfe3e9" strokeWidth={26} strokeLinecap="round" opacity={Math.min(1, st)} />
-        <path d="M390 480H690" stroke={LIME} strokeWidth={26} strokeLinecap="round" strokeDasharray={300} strokeDashoffset={300 * (1 - link)} opacity={link > 0 ? 1 : 0} />
+        <path d="M390 500H690" stroke={LIME} strokeWidth={26} strokeLinecap="round" strokeDasharray={300} strokeDashoffset={300 * (1 - link)} opacity={link > 0 ? 1 : 0} />
       </svg>
-      <div style={{ position: "absolute", left: 90, top: 320, transform: `scale(${lerp(0.3, 1, cl).toFixed(4)}) rotate(${lerp(-22, 0, Math.min(1, cl)).toFixed(2)}deg)`, opacity: Math.min(1, cl * 3) }}><ClaudeIcon size={320} spin={t * 40} /></div>
-      <div style={{ position: "absolute", left: 670, top: 320, transform: `scale(${lerp(0.3, 1, st).toFixed(4)}) rotate(${lerp(22, 0, Math.min(1, st)).toFixed(2)}deg)`, opacity: Math.min(1, st * 3) }}><StudioIcon size={320} /></div>
-      {tick > 0.01 && <div style={{ position: "absolute", left: 472, top: 412, width: 136, height: 136, borderRadius: 34, background: LIME, boxShadow: `inset 0 -10px 0 ${EDGE}, 0 20px 40px rgba(60,120,20,0.3)`, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${tick.toFixed(4)})` }}><svg width={84} height={84} viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20.5 6" fill="none" stroke={LIME_INK} strokeWidth={4.4} strokeLinecap="round" strokeLinejoin="round" /></svg></div>}
-      <div style={{ position: "absolute", left: 60, right: 60, top: 706, borderRadius: 38, ...card, padding: "26px 28px 28px", transform: `translateY(${((1 - Math.min(1, panel)) * 160).toFixed(1)}px)`, opacity: Math.min(1, panel * 2), display: "flex", flexDirection: "column", gap: 16 }}>
-        <div style={{ ...type(38), letterSpacing: "-0.03em", paddingLeft: 8 }}>Studio Assistant <span style={{ color: GREY, fontWeight: 650 }}>Manage MCP Servers</span></div>
-        {row("Enable Studio as MCP server", 0, on1)}
-        {row("Claude Desktop", 1, on2)}
+      <div style={{ position: "absolute", left: 84, top: 335, transform: `scale(${lerp(0.3, 1, cl).toFixed(4)}) rotate(${lerp(-22, 0, Math.min(1, cl)).toFixed(2)}deg)`, opacity: Math.min(1, cl * 3) }}><ClaudeIcon size={340} spin={t * 40} /></div>
+      <div style={{ position: "absolute", left: 656, top: 335, transform: `scale(${lerp(0.3, 1, st).toFixed(4)}) rotate(${lerp(22, 0, Math.min(1, st)).toFixed(2)}deg)`, opacity: Math.min(1, st * 3) }}><StudioIcon size={340} /></div>
+      <div style={{ position: "absolute", left: 70, right: 70, top: 770, height: 330, borderRadius: 42, ...card, padding: "36px 44px", boxSizing: "border-box", transform: `translateY(${((1 - Math.min(1, box)) * 160).toFixed(1)}px)`, opacity: Math.min(1, box * 2) }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
+          <ClaudeIcon size={112} spin={0} />
+          <div style={{ flex: 1 }}><div style={{ ...type(70), letterSpacing: "-0.045em" }}>Claude app</div><div style={{ fontFamily: SANS, fontSize: 36, fontWeight: 650, color: GREY, marginTop: 8 }}>on your computer</div></div>
+          <div style={{ position: "relative", width: 250, height: 110 }}>
+            <div style={{ position: "absolute", inset: 0, borderRadius: 28, background: ok > 0.02 ? LIME : INK, boxShadow: `inset 0 -9px 0 ${ok > 0.02 ? EDGE : "#000"}`, display: "flex", alignItems: "center", justifyContent: "center", paddingBottom: 8, boxSizing: "border-box", transform: `scale(${ok > 0.02 ? lerp(0.7, 1, ok).toFixed(4) : t > d0 && t < d0 + 0.14 ? 0.9 : 1})`, ...type(ok > 0.02 ? 50 : 44, ok > 0.02 ? LIME_INK : "#fff"), letterSpacing: "-0.035em" }}>{ok > 0.02 ? "Log in" : "Download"}</div>
+          </div>
+        </div>
+        <div style={{ marginTop: 40, height: 56, borderRadius: 18, background: "#e8eaee", overflow: "hidden" }}><div style={{ width: "100%", height: "100%", borderRadius: 18, background: LIME, boxShadow: `inset 0 -8px 0 ${EDGE}`, transform: `translateX(${(-100 + 100 * dl).toFixed(2)}%)` }} /></div>
       </div>
-      <Burst t={t} at={s2 + 0.1} x={540} y={480} n={26} />
-      <Cursor t={t} path={[[c0 + 0.05, 720, 1130], [s1, 930, 860, true], [s2, 930, 995, true], [s2 + 0.5, 990, 1110]]} />
+      <Cursor t={t} path={[[c0 + 0.5, 700, 1190], [d0 + 0.05, 900, 870, true], [at("log") + 0.18, 905, 875, true], [at("log") + 0.6, 960, 1010]]} />
+    </>
+  );
+}
+
+/* ------------------------------------------------------------ 1b where the switch is */
+
+const DARK = "#24262b";
+const PATH_ROW: [string, number][] = [["Assistant", at("Assistant")], ["dots", at("dots")], ["Manage MCP Servers", at("Manage")]];
+
+function StudioScene({ t }: { t: number }) {
+  const tOpen = at("Assistant") + 0.1;
+  const tDots = at("dots") - 0.02;
+  const tManage = at("Servers") - 0.05;
+  const s1 = at("Studio", 3) + 0.12;
+  const s2 = at("Claude", 2) + 0.12;
+  const tDone = at("Done");
+  const panel = sp(t, tOpen + 0.06, { damping: 19, stiffness: 190 });
+  const menu = pop(t, tDots + 0.08, 300) * (1 - ez(t, tManage + 0.12, tManage + 0.26));
+  const page = pop(t, tManage + 0.18, 220);
+  const on1 = ez(t, s1, s1 + 0.18);
+  const on2 = ez(t, s2, s2 + 0.18);
+  const green = pop(t, tDone, 240);
+  const press = (a: number) => (t > a && t < a + 0.13 ? 0.93 : 1);
+  const row = (name: string, on: number | null, hot: boolean) => (
+    <div key={name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, padding: "0 24px", height: 104, borderRadius: 20, background: hot ? "#2f3f26" : "#30333a", boxShadow: hot ? `0 0 0 5px ${LIME}` : undefined, fontFamily: SANS, fontSize: 38, fontWeight: 700, letterSpacing: "-0.03em", color: "#fff", lineHeight: 1.08 }}>{name}{on !== null && <Toggle on={on} scale={1.12} />}</div>
+  );
+  return (
+    <>
+      <Win title="Roblox Studio" x={40} y={290} w={1000} h={790}>
+        {/* toolbar */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 100, background: "#2b2e34", display: "flex", alignItems: "center", gap: 14, padding: "0 24px", boxSizing: "border-box", zIndex: 3 }}>
+          {["Home", "Model", "Script"].map((n) => <div key={n} style={{ fontFamily: SANS, fontSize: 34, fontWeight: 650, color: "#9ea3ab", padding: "0 18px" }}>{n}</div>)}
+          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 14, height: 72, padding: "0 28px", borderRadius: 18, background: t > tOpen ? LIME : "#444952", color: t > tOpen ? LIME_INK : "#fff", fontFamily: SANS, fontSize: 40, fontWeight: 800, letterSpacing: "-0.03em", transform: `scale(${(press(tOpen) * (1 + 0.05 * Math.max(0, Math.sin((t - STUDIO) * 7)) * (t < tOpen && t > at("open") ? 1 : 0))).toFixed(4)})` }}>
+            <svg width={36} height={36} viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor" /></svg>Assistant
+          </div>
+        </div>
+        {/* the place with a baseplate */}
+        <div style={{ position: "absolute", left: 0, top: 100, right: 0, bottom: 0, background: "linear-gradient(#7cc4ff, #d3ecff)" }}>
+          <svg width={1000} height={620} viewBox="0 0 1000 620"><g transform={`translate(${lerp(500, 175, panel).toFixed(1)} 0) scale(${lerp(1, 0.62, panel).toFixed(4)})`}>
+            <IsoBox x={0} y={lerp(540, 760, panel)} w={520} d={520} h={40} c="#5cbd4f" />
+            <IsoBox x={0} y={lerp(350, 570, panel)} w={130} d={130} h={26} c={LAVA} />
+          </g></svg>
+        </div>
+        {/* assistant panel */}
+        <div style={{ position: "absolute", top: 100, right: 0, width: 660, bottom: 0, background: "#202226", boxShadow: "-20px 0 50px rgba(0,0,0,0.35)", transform: `translateX(${((1 - panel) * 720).toFixed(1)}px)` }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 104, padding: "0 28px", background: "#2a2d33", fontFamily: SANS, fontSize: 44, fontWeight: 800, letterSpacing: "-0.03em", color: "#fff" }}>
+            Assistant
+            <div style={{ display: "flex", gap: 10, padding: "24px 20px", borderRadius: 16, background: t > tDots ? LIME : "#444952", transform: `scale(${press(tDots)})` }}>{[0, 1, 2].map((i) => <div key={i} style={{ width: 14, height: 14, borderRadius: 7, background: t > tDots ? LIME_INK : "#fff" }} />)}</div>
+          </div>
+          {menu > 0.01 && (
+            <div style={{ position: "absolute", right: 24, top: 112, width: 520, borderRadius: 24, background: "#3a3e46", boxShadow: "0 30px 60px rgba(0,0,0,0.5)", transform: `scale(${lerp(0.6, 1, menu).toFixed(4)})`, transformOrigin: "100% 0", opacity: Math.min(1, menu * 2), padding: 12, zIndex: 5 }}>
+              {["New chat", "Manage MCP Servers", "Settings"].map((m, i) => <div key={m} style={{ padding: "26px 24px", borderRadius: 16, fontFamily: SANS, fontSize: 42, letterSpacing: "-0.03em", fontWeight: 750, color: i === 1 && t > at("Manage") ? LIME_INK : "#fff", background: i === 1 && t > at("Manage") ? LIME : undefined, transform: i === 1 ? `scale(${press(tManage)})` : undefined }}>{m}</div>)}
+            </div>
+          )}
+          {page > 0.01 && (
+            <div style={{ position: "absolute", left: 24, right: 24, top: 122, display: "flex", flexDirection: "column", gap: 14, opacity: Math.min(1, page * 2), transform: `translateY(${((1 - page) * 60).toFixed(1)}px)` }}>
+              {row("Enable Studio as MCP server", on1, on1 > 0.5)}
+              <div style={{ fontFamily: SANS, fontSize: 32, fontWeight: 700, color: "#9aa0a8", margin: "4px 0 -2px 6px" }}>Quick connect</div>
+              {row("Claude Desktop", on2, on2 > 0.5)}
+              <div style={{ position: "relative", height: 104 }}>
+                {green <= 0.01 && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", padding: "0 24px", borderRadius: 20, background: "#292c32", fontFamily: SANS, fontSize: 38, fontWeight: 700, letterSpacing: "-0.03em", color: "#8d929a" }}>Cursor</div>}
+                {green > 0.01 && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", gap: 22, padding: "0 28px", borderRadius: 20, background: "#1f4a2a", transform: `scale(${lerp(0.5, 1, green).toFixed(4)})` }}><div style={{ width: 34, height: 34, borderRadius: 17, background: "#2fd16b", boxShadow: "0 0 0 10px rgba(47,209,107,0.28)" }} /><div style={{ fontFamily: SANS, fontSize: 42, fontWeight: 800, letterSpacing: "-0.03em", color: "#d5f9df" }}>Connected</div></div>}
+              </div>
+            </div>
+          )}
+        </div>
+      </Win>
+      {/* the way there, to pause and copy */}
+      <div style={{ position: "absolute", left: 40, right: 40, top: 1106, height: 88, display: "flex", gap: 14, zIndex: 20 }}>
+        {PATH_ROW.map(([n, a], i) => {
+          const k = pop(t, a, 260);
+          return (
+            <div key={n} style={{ flex: i === 2 ? "1 1 0" : "none", width: i === 0 ? 290 : i === 1 ? 128 : undefined, borderRadius: 22, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: k > 0.02 ? LIME : "#e9ebef", boxShadow: `inset 0 -8px 0 ${k > 0.02 ? EDGE : "#d3d7de"}`, paddingBottom: 8, boxSizing: "border-box", transform: `scale(${k > 0.02 ? lerp(0.8, 1, k).toFixed(4) : 1})`, ...type(47, k > 0.02 ? LIME_INK : "#a3a9b2"), letterSpacing: "-0.045em", whiteSpace: "nowrap" }}>{n === "dots" ? [0, 1, 2].map((d) => <div key={d} style={{ width: 15, height: 15, borderRadius: 8, background: k > 0.02 ? LIME_INK : "#a3a9b2" }} />) : n}</div>
+          );
+        })}
+      </div>
+      <Burst t={t} at={tDone + 0.04} x={710} y={990} n={26} />
+      <Cursor t={t} path={[[at("Roblox", 3), 520, 800], [tOpen, 900, 425, true], [tDots, 965, 525, true], [tManage, 820, 705, true], [s1, 960, 648, true], [s2, 960, 828, true], [tDone + 0.1, 900, 940]]} />
     </>
   );
 }
@@ -196,6 +271,12 @@ function Idea({ t }: { t: number }) {
           </g>
           {h > 1 && <g transform="translate(0 50)"><path d={wave(0, 420 - h - 14)} fill="#ffb020" /><path d={wave(1.4, 420 - h)} fill={LAVA} /><path d={wave(2.6, 420 - h + 34)} fill="#e8480f" /></g>}
         </svg>
+      </div>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1000, display: "flex", gap: 18, zIndex: 25 }}>
+        {([["Map", at("map"), 0], ["Scripts", at("scripts"), 1], ["Shop", at("shop"), 3]] as [string, number, number][]).map(([label, a, k], i) => {
+          const p = pop(t, a, 260);
+          return <div key={label} style={{ flex: 1, height: 170, borderRadius: 34, ...card, display: "flex", alignItems: "center", justifyContent: "center", gap: 14, transform: `translateY(${((1 - Math.min(1, p)) * 90).toFixed(1)}px) scale(${lerp(0.5, 1, p).toFixed(4)}) rotate(${lerp([-10, 6, 10][i], 0, Math.min(1, p)).toFixed(2)}deg)`, opacity: Math.min(1, p * 2) }}><svg width={72} height={72} viewBox="0 0 48 48">{PARTS[k][1]}</svg><div style={{ ...type(52), letterSpacing: "-0.05em" }}>{label}</div></div>;
+        })}
       </div>
       <Burst t={t} at={SENT + 0.02} x={920} y={520} n={14} />
     </>
@@ -315,67 +396,131 @@ function Run({ t }: { t: number }) {
 
 /* ------------------------------------------------------------ Risebrick, not out yet */
 
-const PARTS: [string, string, React.ReactNode][] = [
-  ["Map", "build", <><path d="M4 30 24 40 44 30 24 20z" fill="#4fbf5a" /><path d="M4 30v6l20 10V40z" fill="#36913f" /><path d="M44 30v6L24 46V40z" fill="#3fa54a" /><path d="M16 20l8 4 8-4-8-4z" fill="#ff8a7d" /><path d="M16 20v8l8 4v-8z" fill="#d9483b" /><path d="M32 20v8l-8 4v-8z" fill="#ef5b4d" /></>],
-  ["Scripts", "the", <><rect x={4} y={8} width={40} height={34} rx={6} fill="#17181c" /><path d="M14 19l6 6-6 6M25 32h10" stroke={LIME} strokeWidth={4} fill="none" strokeLinecap="round" strokeLinejoin="round" /></>],
-  ["Enemies", "whole", <><rect x={8} y={8} width={32} height={34} rx={7} fill="#8fcf7e" /><rect x={14} y={19} width={7} height={8} fill="#ff2a1a" /><rect x={27} y={19} width={7} height={8} fill="#ff2a1a" /><path d="M14 33h20l-3 5-3-4-4 4-4-4-3 4z" fill="#3b0d14" /></>],
-  ["Shop", "game", <><path d="M8 20h32v22H8z" fill="#fff" stroke="#d6dae2" strokeWidth={2} /><path d="M5 10h38l3 12H2z" fill="#ff5a4d" /><path d="M14 10h7v12h-8zM28 10h7l1 12h-8z" fill="#fff" /><rect x={18} y={28} width={12} height={14} fill="#59b7ff" /></>],
+const PARTS: [string, React.ReactNode][] = [
+  ["Map", <><path d="M4 30 24 40 44 30 24 20z" fill="#4fbf5a" /><path d="M4 30v6l20 10V40z" fill="#36913f" /><path d="M44 30v6L24 46V40z" fill="#3fa54a" /><path d="M16 20l8 4 8-4-8-4z" fill="#ff8a7d" /><path d="M16 20v8l8 4v-8z" fill="#d9483b" /><path d="M32 20v8l-8 4v-8z" fill="#ef5b4d" /></>],
+  ["Scripts", <><rect x={4} y={8} width={40} height={34} rx={6} fill="#17181c" /><path d="M14 19l6 6-6 6M25 32h10" stroke={LIME} strokeWidth={4} fill="none" strokeLinecap="round" strokeLinejoin="round" /></>],
+  ["Enemies", <><rect x={8} y={8} width={32} height={34} rx={7} fill="#8fcf7e" /><rect x={14} y={19} width={7} height={8} fill="#ff2a1a" /><rect x={27} y={19} width={7} height={8} fill="#ff2a1a" /><path d="M14 33h20l-3 5-3-4-4 4-4-4-3 4z" fill="#3b0d14" /></>],
+  ["Shop", <><path d="M8 20h32v22H8z" fill="#fff" stroke="#d6dae2" strokeWidth={2} /><path d="M5 10h38l3 12H2z" fill="#ff5a4d" /><path d="M14 10h7v12h-8zM28 10h7l1 12h-8z" fill="#fff" /><rect x={18} y={28} width={12} height={14} fill="#59b7ff" /></>],
 ];
-
-const nth = (w: string) => (w === "the" || w === "game" ? 2 : 1);
 
 function Soon({ t }: { t: number }) {
   const r = at("Risebrick");
-  const name = pop(t, r + 0.05, 220);
+  const name = pop(t, r + 0.02, 220);
+  const box = pop(t, at("will") - 0.02, 220);
+  const bar = ez(t, at("build") - 0.02, at("game", 2) + 0.2, INOUT);
   const stamp = pop(t, NOT, 300);
+  const n = Math.min(4, Math.floor(bar * 4.4));
   return (
     <>
-      <div style={{ position: "absolute", left: 380, top: 250 }}><RLogo t={t} from={SOON + 0.15} size={320} /></div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 590, textAlign: "center", ...type(150), transform: `scale(${lerp(0.6, 1, name).toFixed(4)})`, opacity: Math.min(1, name * 2) }}>Risebrick</div>
-      {PARTS.map(([label, w, icon], i) => {
-        const a = at(w, nth(w));
-        const p = pop(t, a, 260);
-        return (
-          <div key={label} style={{ position: "absolute", left: i % 2 ? 555 : 85, top: 800 + Math.floor(i / 2) * 172, width: 440, height: 150, borderRadius: 34, ...card, display: "flex", alignItems: "center", gap: 20, padding: "0 28px", boxSizing: "border-box", transform: `scale(${lerp(0.5, 1, p).toFixed(4)}) rotate(${lerp(i % 2 ? 8 : -8, 0, Math.min(1, p)).toFixed(2)}deg)`, opacity: Math.min(1, p * 2) }}>
-            <svg width={92} height={92} viewBox="0 0 48 48">{icon}</svg><div style={{ ...type(62), letterSpacing: "-0.045em" }}>{label}</div>
-          </div>
-        );
-      })}
-      {stamp > 0.01 && <div style={{ position: "absolute", left: 0, right: 0, top: 830, display: "flex", justifyContent: "center", zIndex: 30 }}><Stamp k={stamp} size={138}>NOT OUT YET</Stamp></div>}
+      <div style={{ position: "absolute", left: 350, top: 235 }}><RLogo t={t} from={SOON + 0.05} size={380} /></div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 640, textAlign: "center", ...type(172), transform: `scale(${lerp(0.6, 1, name).toFixed(4)})`, opacity: Math.min(1, name * 2) }}>Risebrick</div>
+      <div style={{ position: "absolute", left: 70, right: 70, top: 868, height: 306, borderRadius: 42, ...card, padding: "36px 44px", boxSizing: "border-box", transform: `translateY(${((1 - Math.min(1, box)) * 140).toFixed(1)}px)`, opacity: Math.min(1, box * 2) }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ ...type(62), letterSpacing: "-0.05em", whiteSpace: "nowrap" }}>Your whole game</div>
+          <div style={{ display: "flex", gap: 10 }}>{PARTS.map(([label, icon], i) => <svg key={label} width={70} height={70} viewBox="0 0 48 48" style={{ opacity: i < n ? 1 : 0.16, transform: `scale(${i < n ? 1 : 0.8})` }}>{icon}</svg>)}</div>
+        </div>
+        <div style={{ marginTop: 44, height: 96, borderRadius: 26, background: "#e8eaee", overflow: "hidden" }}><div style={{ width: "100%", height: "100%", borderRadius: 26, background: LIME, boxShadow: `inset 0 -13px 0 ${EDGE}`, transform: `translateX(${(-100 + 100 * bar).toFixed(2)}%)` }} /></div>
+      </div>
+      {stamp > 0.01 && <div style={{ position: "absolute", left: 0, right: 0, top: 900, display: "flex", justifyContent: "center", zIndex: 30 }}><Stamp k={stamp} size={138}>NOT OUT YET</Stamp></div>}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------ 4 Claude fixes a bug */
+
+const BUGTEXT: [string, number][] = [["The lava ", at("Just")], ["doesn't ", at("tell")], ["burn", at("Claude", 3) - 0.05]];
+function Fix({ t }: { t: number }) {
+  const pic = pop(t, STEPS[3] + 0.3, 200);
+  const sent = at("Claude", 3) + 0.34;
+  const box = pop(t, at("Just") - 0.05, 220);
+  const code = pop(t, at("finds") - 0.12, 220);
+  const bug = pop(t, at("bug"), 260);
+  const fx = at("fixes") + 0.06;
+  const fixed = t > fx;
+  const boom = Math.max(0, t - fx - 0.32);
+  const q = pop(t, at("even"), 260) * (1 - ez(t, fx, fx + 0.15));
+  const wave = (o: number, y: number) => `M-40 420V${y}` + Array.from({ length: 13 }, (_, i) => `Q${-20 + i * 80} ${y - 15 * Math.sin(t * 4 + i + o)} ${i * 80} ${y}T${40 + i * 80} ${y}`).join("") + "V420Z";
+  const hp = fixed ? 1 - ez(t, fx + 0.02, fx + 0.32) : 1;
+  const PX: [number, number, number, number, string, number, number][] = [[-20, -34, 18, 34, "#26304d", -220, -300], [2, -34, 18, 34, "#26304d", 240, -260], [-22, -78, 44, 46, "#2f7bff", -60, -480], [-38, -104, 14, 42, "#ffcf3f", -360, -420], [24, -104, 14, 42, "#ffcf3f", 380, -440]];
+  const fly = (vx: number, vy: number, k: number) => (boom > 0 ? `translate(${(vx * boom).toFixed(1)} ${(vy * boom + 620 * boom * boom).toFixed(1)}) rotate(${(k * 380 * boom).toFixed(1)})` : "");
+  const bob = 5 * Math.sin(t * 5);
+  return (
+    <>
+      <div style={{ position: "absolute", left: 60, top: 290, width: 960, height: 420, borderRadius: 38, overflow: "hidden", background: "linear-gradient(#69bbff, #d5eeff)", boxShadow: "0 40px 90px rgba(15,20,40,0.2)", transform: `scale(${lerp(0.7, 1, pic).toFixed(4)})`, opacity: Math.min(1, pic * 2) }}>
+        <svg width={960} height={420} viewBox="0 0 960 420">
+          <rect x={40} y={250} width={200} height={50} rx={8} fill="#ffcf3f" /><rect x={720} y={250} width={200} height={50} rx={8} fill="#a66bff" />
+          {[60, 104, 148, 192].map((x) => <g key={x}><rect x={x} y={240} width={28} height={12} rx={3} fill="#ffcf3f" /><rect x={x + 680} y={240} width={28} height={12} rx={3} fill="#a66bff" /></g>)}
+          <path d={wave(0, 296)} fill="#ffb020" />
+          <g transform={`translate(480 ${(340 + bob).toFixed(1)}) scale(1.75)`} opacity={1 - ez(boom, 0.45, 0.85)}>
+            {PX.map(([x, y, w, h, c, vx, vy], i) => <g key={i} transform={fly(vx, vy, i % 2 ? 1 : -1)}><rect x={x} y={y} width={w} height={h} rx={5} fill={c} /></g>)}
+            <g transform={fly(40, -560, 1)}><rect x={-20} y={-116} width={40} height={36} rx={7} fill="#ffcf3f" /><rect x={-22} y={-122} width={44} height={14} rx={6} fill="#8a4a26" /><rect x={-11} y={-104} width={6} height={9} fill={INK} /><rect x={6} y={-104} width={6} height={9} fill={INK} /><path d={fixed ? "M-7 -87Q1 -95 8 -87" : "M-8 -92Q1 -84 9 -92"} stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round" /></g>
+          </g>
+          <path d={wave(1.4, 318)} fill={LAVA} /><path d={wave(2.6, 356)} fill="#e8480f" />
+          <g transform="translate(330 44)"><rect width={300} height={36} rx={12} fill="rgba(10,11,13,0.55)" /><rect x={6} y={6} width={288 * hp} height={24} rx={8} fill={hp > 0.5 ? "#2fd16b" : "#ff3b4e"} /></g>
+          {q > 0.01 && [[250, 200, -14], [690, 190, 12]].map(([x, y, a], i) => <text key={i} x={0} y={0} textAnchor="middle" fontFamily="Geist" fontWeight={900} fontSize={150} fill="#fff" transform={`translate(${x} ${y}) scale(${q.toFixed(4)}) rotate(${(a + 6 * Math.sin(t * 5 + i)).toFixed(1)})`}>?</text>)}
+        </svg>
+      </div>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 738, height: 150, borderRadius: 34, ...card, display: "flex", alignItems: "center", gap: 24, padding: "0 28px 0 34px", boxSizing: "border-box", transform: `translateY(${((1 - Math.min(1, box)) * 100).toFixed(1)}px)`, opacity: Math.min(1, box * 2) }}>
+        <ClaudeIcon size={84} spin={0} />
+        <div style={{ flex: 1, ...type(64), fontWeight: 750, letterSpacing: "-0.045em", whiteSpace: "nowrap" }}>{typedAt(BUGTEXT, t)}{t < sent && caret(t) && <span style={{ color: BLUE }}>|</span>}</div>
+        <div style={{ width: 94, height: 94, borderRadius: 26, background: t > sent ? LIME : INK, boxShadow: `inset 0 -8px 0 ${t > sent ? EDGE : "#000"}`, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${t > sent && t < sent + 0.14 ? 0.84 : 1})` }}><Up size={48} color={t > sent ? LIME_INK : "#fff"} /></div>
+      </div>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 916, height: 256, borderRadius: 34, background: DARK, boxShadow: "0 40px 90px rgba(15,20,40,0.25)", padding: "30px 36px", boxSizing: "border-box", fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 42, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: "64px", color: "#d9dce2", whiteSpace: "pre", transform: `translateY(${((1 - Math.min(1, code)) * 100).toFixed(1)}px)`, opacity: Math.min(1, code * 2) }}>
+        <div>lava.Touched:Connect(function(hit)</div>
+        <div style={{ margin: "0 -16px", padding: "0 16px", borderRadius: 16, background: fixed ? "#2c4a1b" : bug > 0.02 ? "#5a1f27" : undefined, boxShadow: fixed ? `inset 0 0 0 4px ${LIME}` : bug > 0.02 ? "inset 0 0 0 4px #ff3b4e" : undefined, transform: `scale(${(1 + 0.05 * Math.max(0, bug - 1)).toFixed(4)})` }}>{"  burn(hit, "}<span style={{ color: fixed ? LIME : bug > 0.02 ? "#ff8a95" : undefined, fontWeight: 800 }}>{fixed ? "100" : "0"}</span>)</div>
+        <div>end)</div>
+      </div>
+      <Burst t={t} at={fx + 0.02} x={760} y={1040} n={18} />
     </>
   );
 }
 
 function Waitlist({ t }: { t: number }) {
   const win = sp(t, JOIN, { damping: 16, stiffness: 170 });
-  const mail = typedAt([["you@mail.com", at("join") - 0.02]], (t - at("join")) * 0.7 + at("join"));
+  const u0 = at("risebrickcom");
+  const url = "risebrick.com".slice(0, Math.max(0, Math.floor((t - u0 + 0.02) / 0.05)));
+  const go = u0 + 0.78;
+  const small = ez(t, go, go + 0.32, INOUT);
+  const page = pop(t, go + 0.12, 200);
   const ok = at("waitlist") + 0.3;
   const okp = pop(t, ok, 260);
-  const big = pop(t, at("risebrickcom"), 240);
   const done = okp > 0.02;
+  const deal = pop(t, at("discount") - 0.02, 230);
+  const pulse = 1 + 0.025 * Math.sin((t - at("discount")) * 9) * (t > at("discount") + 0.4 ? 1 : 0);
+  const shine = ez(t, at("day"), at("day") + 0.6, INOUT);
   return (
     <>
-      <div style={{ position: "absolute", left: 60, right: 60, top: 190, height: 930, borderRadius: 38, overflow: "hidden", ...card, transform: `translateY(${((1 - win) * 500).toFixed(1)}px) scale(${lerp(0.85, 1, win).toFixed(4)})`, opacity: Math.min(1, win * 2), textAlign: "center" }}>
-        <div style={{ height: 118, background: "#eef0f4", display: "flex", alignItems: "center", gap: 14, padding: "0 32px" }}>
-          {["#ff5f57", "#febc2e", "#28c840"].map((c) => <div key={c} style={{ width: 22, height: 22, borderRadius: 11, background: c }} />)}
-          <div style={{ flex: 1, marginLeft: 18, height: 76, borderRadius: 22, background: "#fff", display: "flex", alignItems: "center", padding: "0 28px", ...type(48), letterSpacing: "-0.035em" }}>risebrick.com</div>
+      <div style={{ position: "absolute", left: 50, right: 50, top: 190, height: 990, borderRadius: 42, overflow: "hidden", ...card, transform: `translateY(${((1 - win) * 500).toFixed(1)}px) scale(${lerp(0.85, 1, win).toFixed(4)})`, opacity: Math.min(1, win * 2), textAlign: "center" }}>
+        <div style={{ height: 64, background: "#eef0f4", display: "flex", alignItems: "center", gap: 14, padding: "0 34px" }}>{["#ff5f57", "#febc2e", "#28c840"].map((c) => <div key={c} style={{ width: 22, height: 22, borderRadius: 11, background: c }} />)}</div>
+        {/* the address, huge while he says it, then it moves up */}
+        <div style={{ position: "absolute", left: 34, right: 34, top: 82, height: 170, borderRadius: 38, background: "#f3f5f8", boxShadow: `inset 0 0 0 6px ${t > u0 ? LIME : "#e1e4ea"}`, display: "flex", alignItems: "center", justifyContent: "center", transformOrigin: "50% 0", transform: `translateY(${(lerp(270, 0, small)).toFixed(1)}px)`, ...type(116), letterSpacing: "-0.055em", whiteSpace: "nowrap" }}>{url || <span style={{ color: "#b9bec7" }}>Search</span>}{small < 0.1 && caret(t) && <span style={{ color: BLUE, fontWeight: 500 }}>|</span>}</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 300, transform: `translateY(${((1 - Math.min(1, page)) * 120).toFixed(1)}px)`, opacity: Math.min(1, Math.max(0, page * 2)) }}>
+          <div style={{ ...type(104), whiteSpace: "nowrap" }}>Join the <Slab k={ez(t, at("waitlist") - 0.05, at("waitlist") + 0.25)}><span style={type(104, LIME_INK)}>waitlist</span></Slab></div>
+          <div style={{ margin: "44px 44px 0", height: 140, borderRadius: 34, background: done ? "#efffdc" : "#f5f6f8", boxShadow: `inset 0 0 0 5px ${done ? LIME : "#e3e6eb"}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px 0 36px", ...type(58), letterSpacing: "-0.04em" }}>
+            {done ? <span style={{ display: "flex", alignItems: "center", gap: 20, margin: "0 auto", transform: `scale(${lerp(0.6, 1, okp).toFixed(4)})` }}><Check size={70} /> You&apos;re on the list</span> : <><span>{typedAt([["you@mail.com", at("join") - 0.02]], (t - at("join")) * 1.1 + at("join")) || <span style={{ color: "#a7acb4" }}>Your email</span>}{caret(t) && <span style={{ color: BLUE }}>|</span>}</span><span style={{ padding: "14px 34px 24px", borderRadius: 24, background: LIME, boxShadow: `inset 0 -10px 0 ${EDGE}`, color: LIME_INK }}>Join</span></>}
+          </div>
         </div>
-        <div style={{ marginTop: 70, ...type(112) }}>Join the<br /><Slab k={ez(t, at("waitlist") - 0.05, at("waitlist") + 0.25)} style={{ marginTop: 12 }}><span style={type(140, LIME_INK)}>waitlist</span></Slab></div>
-        <div style={{ margin: "60px 44px 0", height: 132, borderRadius: 32, background: done ? "#efffdc" : "#f5f6f8", boxShadow: `inset 0 0 0 4px ${done ? LIME : "#e3e6eb"}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px 0 36px", ...type(52), letterSpacing: "-0.035em" }}>
-          {done ? <span style={{ display: "flex", alignItems: "center", gap: 20, margin: "0 auto", transform: `scale(${lerp(0.6, 1, okp).toFixed(4)})` }}><Check size={64} /> You&apos;re on the list</span> : <><span>{mail || <span style={{ color: "#a7acb4" }}>Your email</span>}{caret(t) && <span style={{ color: BLUE }}>|</span>}</span><span style={{ padding: "14px 34px 24px", borderRadius: 24, background: LIME, boxShadow: `inset 0 -10px 0 ${EDGE}`, color: LIME_INK }}>Join</span></>}
+        {/* the reason to do it now */}
+        <div style={{ position: "absolute", left: 44, right: 44, top: 640, height: 254, transform: `scale(${(lerp(0.3, 1, deal) * pulse).toFixed(4)}) rotate(${lerp(-12, -2, Math.min(1, deal)).toFixed(2)}deg)`, opacity: Math.min(1, deal * 3) }}>
+          <div style={{ position: "absolute", inset: 0, borderRadius: 36, background: LIME, boxShadow: `inset 0 -16px 0 ${EDGE}, 0 30px 60px rgba(60,120,20,0.32)`, overflow: "hidden" }}>
+            <div style={{ position: "absolute", left: 0, right: 0, top: 30, ...type(102, LIME_INK), whiteSpace: "nowrap" }}>Launch discount</div>
+            <div style={{ position: "absolute", left: 0, right: 0, top: 154, ...type(52, LIME_INK), letterSpacing: "-0.035em", fontWeight: 700 }}>for everyone on the waitlist</div>
+            <div style={{ position: "absolute", top: -40, bottom: -40, left: -200, width: 120, background: "rgba(255,255,255,0.5)", transform: `translateX(${(1400 * shine).toFixed(1)}px) rotate(16deg)` }} />
+          </div>
+          {[-1, 1].map((k) => <div key={k} style={{ position: "absolute", top: 96, [k < 0 ? "left" : "right"]: -28, width: 56, height: 56, borderRadius: 28, background: "#fff" }} />)}
         </div>
-        <div style={{ marginTop: 44, transform: `scale(${lerp(0.8, 1, big).toFixed(4)})`, opacity: Math.min(1, big * 2), ...type(104) }}>risebrick.com</div>
-        <div style={{ marginTop: 20, fontFamily: SANS, fontSize: 27, fontWeight: 600, color: GREY }}>Risebrick is 18+. Not affiliated with Roblox or Anthropic.</div>
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 26, fontFamily: SANS, fontSize: 28, fontWeight: 600, color: GREY }}>Risebrick is 18+. Not affiliated with Roblox or Anthropic.</div>
       </div>
-      <Burst t={t} at={ok} x={540} y={600} n={24} />
-      <Cursor t={t} path={[[at("join"), 720, 1100], [ok, 900, 795, true], [ok + 0.4, 970, 960]]} />
+      <Burst t={t} at={ok} x={540} y={720} n={20} />
+      <Burst t={t} at={at("discount")} x={540} y={930} n={34} />
+      <Cursor t={t} path={[[go + 0.3, 720, 1100], [ok, 900, 740, true], [ok + 0.5, 985, 1010]]} />
     </>
   );
 }
 
 /* ------------------------------------------------------------ question */
 
-const NEXT = ["A shark with legs", "Toilet rocket race", "Haunted school"];
+const NEXT = ["A shark with legs", "Toilet rocket race"];
 function Question({ t }: { t: number }) {
   const w0 = at("what");
   return (
@@ -393,6 +538,10 @@ function Question({ t }: { t: number }) {
           </div>
         );
       })}
+      <div style={{ position: "absolute", left: 110, right: 110, top: 976, height: 178, borderRadius: 40, background: INK, boxShadow: "inset 0 -13px 0 #000, 0 30px 60px rgba(15,20,40,0.3)", display: "flex", alignItems: "center", justifyContent: "center", gap: 24, paddingBottom: 12, boxSizing: "border-box", transform: `scale(${lerp(0.6, 1, pop(t, TELL + 0.05, 240)).toFixed(4)})`, opacity: Math.min(1, pop(t, TELL + 0.05, 240) * 2) }}>
+        <svg width={76} height={76} viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20.5 6" fill="none" stroke={LIME} strokeWidth={4.2} strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <div style={{ ...type(98, "#fff"), letterSpacing: "-0.055em" }}>risebrick.com</div>
+      </div>
     </>
   );
 }
@@ -401,7 +550,7 @@ function Question({ t }: { t: number }) {
 
 function camera(t: number) {
   let s = 1 + 0.01 * Math.sin(t * 0.5);
-  for (const p of [...STEPS, at("AI"), at("Studio") + 0.1, PLAY, at("Risebrick"), NOT, TELL]) {
+  for (const p of [...STEPS, at("AI"), at("Done"), PLAY, at("fixes"), at("Risebrick"), NOT, at("discount"), TELL]) {
     const k = t - p + 0.08;
     if (k > 0 && k < 1.2) s += 0.022 * (k / 0.12) * Math.exp(1 - k / 0.12);
   }
@@ -414,15 +563,19 @@ function Sound() {
     { at: 0.24, file: "whoosh", volume: 0.4 }, { at: at("AI") - 0.02, file: "impact", volume: 0.5 },
     { at: at("save") - 0.06, file: "whoosh", volume: 0.3 }, { at: at("save") + 0.2, file: "coin", volume: 0.4 },
     ...STEPS.flatMap((s) => [{ at: s - 0.08, file: "whoosh", volume: 0.42 }, { at: s, file: "impact", volume: 0.3 }]),
-    { at: at("Claude") + 0.24, file: "click", volume: 0.7 }, { at: at("Studio") + 0.1, file: "click", volume: 0.75 }, { at: at("Studio") + 0.18, file: "coin", volume: 0.42 },
+    { at: at("Claude"), file: "tick", volume: 0.5 }, { at: at("Studio"), file: "tick", volume: 0.55 }, { at: at("Download") + 0.05, file: "click", volume: 0.65 }, { at: at("log") + 0.18, file: "click", volume: 0.65 },
+    { at: STUDIO, file: "whoosh", volume: 0.32 }, { at: at("Assistant") + 0.1, file: "click", volume: 0.75 }, { at: at("dots") - 0.02, file: "click", volume: 0.75 }, { at: at("Servers") - 0.05, file: "click", volume: 0.75 },
+    { at: at("Studio", 3) + 0.12, file: "click", volume: 0.8 }, { at: at("Claude", 2) + 0.12, file: "click", volume: 0.8 }, { at: at("Done") + 0.02, file: "coin", volume: 0.45 },
+    ...["map", "scripts", "shop"].map((w) => ({ at: at(w), file: "tick", volume: 0.5 })),
     ...keys(at("an"), SENT - 0.1), { at: SENT, file: "click", volume: 0.7 },
     ...Array.from({ length: 11 }, (_, i) => ({ at: STEPS[2] + 0.44 + i * 0.05, file: "tick", volume: 0.2 })),
     { at: PLAY, file: "click", volume: 0.85 }, { at: PLAY + 0.08, file: "impact", volume: 0.42 },
     ...Array.from({ length: 10 }, (_, i) => ({ at: RUN + (i + 0.85) * 0.42, file: "tick", volume: 0.42 })), { at: RUN + 10 * 0.42, file: "coin", volume: 0.5 },
     { at: BRO, file: "whoosh", volume: 0.3 },
     { at: SOON - 0.05, file: "whoosh", volume: 0.42 }, { at: at("Risebrick"), file: "impact", volume: 0.36 },
-    ...PARTS.map(([, w]) => ({ at: at(w, nth(w)), file: "tick", volume: 0.5 })),
-    { at: NOT, file: "impact", volume: 0.5 }, { at: JOIN, file: "whoosh", volume: 0.38 }, ...keys(at("join"), at("waitlist")), { at: at("waitlist") + 0.3, file: "click", volume: 0.6 }, { at: at("waitlist") + 0.35, file: "coin", volume: 0.42 },
+    { at: at("build"), file: "riser", volume: 0.16 },
+    ...keys(at("Just"), at("Claude", 3) + 0.2), { at: at("Claude", 3) + 0.34, file: "click", volume: 0.65 }, { at: at("bug"), file: "tick", volume: 0.55 }, { at: at("fixes") + 0.06, file: "coin", volume: 0.42 }, { at: at("fixes") + 0.38, file: "impact", volume: 0.4 },
+    { at: NOT, file: "impact", volume: 0.5 }, { at: JOIN, file: "whoosh", volume: 0.38 }, ...keys(at("risebrickcom"), at("risebrickcom") + 0.7), ...keys(at("join"), at("waitlist")), { at: at("waitlist") + 0.3, file: "click", volume: 0.6 }, { at: at("discount"), file: "impact", volume: 0.45 }, { at: at("discount") + 0.06, file: "coin", volume: 0.5 },
     { at: TELL, file: "whoosh", volume: 0.4 }, ...NEXT.map((_, i) => ({ at: TELL + 0.16 + i * 0.22, file: "tick", volume: 0.45 })), { at: at("next"), file: "impact", volume: 0.4 },
     { at: LOOP - 0.08, file: "whoosh", volume: 0.32 },
   ];
@@ -436,7 +589,7 @@ function Sound() {
 
 export function LavaObby({ sound = true }: { sound?: boolean }) {
   const t = useCurrentFrame() / 60;
-  const scenes: [React.FC<{ t: number }>, number][] = [[Hook, 0], [Connect, STEPS[0]], [Idea, STEPS[1]], [Run, STEPS[2]], [Soon, SOON], [Waitlist, JOIN], [Question, TELL]];
+  const scenes: [React.FC<{ t: number }>, number][] = [[Hook, 0], [Connect, STEPS[0]], [StudioScene, STUDIO], [Idea, STEPS[1]], [Run, STEPS[2]], [Fix, STEPS[3]], [Soon, SOON], [Waitlist, JOIN], [Question, TELL]];
   const loud = t < STEPS[0] - 0.05 || (t > BRO - 0.1 && t < NOCODE + 0.12) || (t > at("Risebrick") && t < at("will") - 0.05) || t > NOT - 0.05;
   return (
     <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>
