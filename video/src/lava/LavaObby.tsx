@@ -154,6 +154,15 @@ function Connect({ t }: { t: number }) {
 const DARK = "#24262b";
 const PATH_ROW: [string, number][] = [["Assistant", at("Assistant")], ["dots", at("dots")], ["Manage MCP Servers", at("Manage")]];
 
+/** the Assistant button carries no text in Studio, only this mark (crossed orbits, top right) */
+function AssistantIcon({ size, color }: { size: number; color: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none" stroke={color} strokeWidth={3.6} strokeLinejoin="round">
+      <ellipse cx={20} cy={20} rx={20} ry={8.4} transform="rotate(48 20 20)" /><ellipse cx={20} cy={20} rx={20} ry={8.4} transform="rotate(-48 20 20)" />
+    </svg>
+  );
+}
+
 function StudioScene({ t }: { t: number }) {
   const tOpen = at("Assistant") + 0.1;
   const tDots = at("dots") - 0.02;
@@ -161,12 +170,14 @@ function StudioScene({ t }: { t: number }) {
   const s1 = at("Studio", 3) + 0.12;
   const s2 = at("Claude", 2) + 0.12;
   const tDone = at("Done");
+  const first = pop(t, STUDIO + 0.18, 230);
+  const tag = pop(t, at("open") - 0.02, 250);
   const panel = sp(t, tOpen + 0.06, { damping: 19, stiffness: 190 });
   const menu = pop(t, tDots + 0.08, 300) * (1 - ez(t, tManage + 0.12, tManage + 0.26));
   const page = pop(t, tManage + 0.18, 220);
   const on1 = ez(t, s1, s1 + 0.18);
   const on2 = ez(t, s2, s2 + 0.18);
-  const green = pop(t, tDone, 240);
+  const green = pop(t, s2 + 0.24, 240);
   const press = (a: number) => (t > a && t < a + 0.13 ? 0.93 : 1);
   const row = (name: string, on: number | null, hot: boolean) => (
     <div key={name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, padding: "0 24px", height: 104, borderRadius: 20, background: hot ? "#2f3f26" : "#30333a", boxShadow: hot ? `0 0 0 5px ${LIME}` : undefined, fontFamily: SANS, fontSize: 38, fontWeight: 700, letterSpacing: "-0.03em", color: "#fff", lineHeight: 1.08 }}>{name}{on !== null && <Toggle on={on} scale={1.12} />}</div>
@@ -176,9 +187,12 @@ function StudioScene({ t }: { t: number }) {
       <Win title="Roblox Studio" x={40} y={290} w={1000} h={790}>
         {/* toolbar */}
         <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 100, background: "#2b2e34", display: "flex", alignItems: "center", gap: 14, padding: "0 24px", boxSizing: "border-box", zIndex: 3 }}>
-          {["Home", "Model", "Script"].map((n) => <div key={n} style={{ fontFamily: SANS, fontSize: 34, fontWeight: 650, color: "#9ea3ab", padding: "0 18px" }}>{n}</div>)}
-          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 14, height: 72, padding: "0 28px", borderRadius: 18, background: t > tOpen ? LIME : "#444952", color: t > tOpen ? LIME_INK : "#fff", fontFamily: SANS, fontSize: 40, fontWeight: 800, letterSpacing: "-0.03em", transform: `scale(${(press(tOpen) * (1 + 0.05 * Math.max(0, Math.sin((t - STUDIO) * 7)) * (t < tOpen && t > at("open") ? 1 : 0))).toFixed(4)})` }}>
-            <svg width={36} height={36} viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor" /></svg>Assistant
+          {["Home", "Model", "UI"].map((n) => <div key={n} style={{ fontFamily: SANS, fontSize: 34, fontWeight: 650, color: "#9ea3ab", padding: "0 14px" }}>{n}</div>)}
+          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 22 }}>
+            <div style={{ height: 62, padding: "0 24px", borderRadius: 14, background: "#2b4a94", display: "flex", alignItems: "center", fontFamily: SANS, fontSize: 32, fontWeight: 700, color: "#fff" }}>Collaborate</div>
+            <div style={{ width: 80, height: 80, borderRadius: 20, background: t > at("open") ? LIME : "#444952", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${(press(tOpen) * (1 + 0.09 * Math.max(0, Math.sin((t - at("open")) * 11)) * (t < tOpen && t > at("open") ? 1 : 0))).toFixed(4)})` }}><AssistantIcon size={54} color={t > at("open") ? LIME_INK : "#fff"} /></div>
+            <svg width={40} height={44} viewBox="0 0 24 26" fill="#d6d9de"><path d="M12 1a7 7 0 0 0-7 7v6l-3 5h20l-3-5V8a7 7 0 0 0-7-7zM9 21a3 3 0 0 0 6 0z" /></svg>
+            <div style={{ width: 56, height: 56, borderRadius: 28, background: "#59b7ff", position: "relative" }}><div style={{ position: "absolute", left: 17, top: 20, width: 7, height: 11, borderRadius: 2, background: INK }} /><div style={{ position: "absolute", right: 17, top: 20, width: 7, height: 11, borderRadius: 2, background: INK }} /></div>
           </div>
         </div>
         {/* the place with a baseplate */}
@@ -187,16 +201,30 @@ function StudioScene({ t }: { t: number }) {
             <IsoBox x={0} y={lerp(540, 760, panel)} w={520} d={520} h={40} c="#5cbd4f" />
             <IsoBox x={0} y={lerp(350, 570, panel)} w={130} d={130} h={26} c={LAVA} />
           </g></svg>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 40, display: "flex", justifyContent: "center", opacity: (1 - ez(t, at("open") - 0.12, at("open") + 0.04)) * Math.min(1, 2 * first), transform: `scale(${lerp(0.6, 1, first).toFixed(4)})` }}><div style={{ ...card, borderRadius: 26, padding: "18px 36px 24px", ...type(66), letterSpacing: "-0.045em" }}>Open any game first</div></div>
+          {/* name tag for the icon */}
+          {tag > 0.01 && t < tOpen + 0.3 && (
+            <div style={{ position: "absolute", left: 798 - 215, top: 22, width: 430, display: "flex", flexDirection: "column", alignItems: "center", opacity: Math.min(1, tag * 2) * (1 - ez(t, tOpen + 0.06, tOpen + 0.2)), transform: `scale(${lerp(0.5, 1, tag).toFixed(4)})`, transformOrigin: "50% 0" }}>
+              <div style={{ width: 0, height: 0, borderLeft: "34px solid transparent", borderRight: "34px solid transparent", borderBottom: `40px solid ${LIME}`, marginBottom: -4 }} />
+              <div style={{ marginLeft: -54, padding: "14px 32px 26px", borderRadius: 26, background: LIME, boxShadow: `inset 0 -12px 0 ${EDGE}, 0 24px 50px rgba(10,20,40,0.3)`, ...type(78, LIME_INK), letterSpacing: "-0.05em", whiteSpace: "nowrap" }}>This icon</div>
+            </div>
+          )}
         </div>
         {/* assistant panel */}
         <div style={{ position: "absolute", top: 100, right: 0, width: 660, bottom: 0, background: "#202226", boxShadow: "-20px 0 50px rgba(0,0,0,0.35)", transform: `translateX(${((1 - panel) * 720).toFixed(1)}px)` }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 104, padding: "0 28px", background: "#2a2d33", fontFamily: SANS, fontSize: 44, fontWeight: 800, letterSpacing: "-0.03em", color: "#fff" }}>
-            Assistant
+            <div style={{ display: "flex", alignItems: "center", gap: 16 }}><AssistantIcon size={46} color="#fff" />Assistant</div>
             <div style={{ display: "flex", gap: 10, padding: "24px 20px", borderRadius: 16, background: t > tDots ? LIME : "#444952", transform: `scale(${press(tDots)})` }}>{[0, 1, 2].map((i) => <div key={i} style={{ width: 14, height: 14, borderRadius: 7, background: t > tDots ? LIME_INK : "#fff" }} />)}</div>
           </div>
           {menu > 0.01 && (
             <div style={{ position: "absolute", right: 24, top: 112, width: 520, borderRadius: 24, background: "#3a3e46", boxShadow: "0 30px 60px rgba(0,0,0,0.5)", transform: `scale(${lerp(0.6, 1, menu).toFixed(4)})`, transformOrigin: "100% 0", opacity: Math.min(1, menu * 2), padding: 12, zIndex: 5 }}>
-              {["New chat", "Manage MCP Servers", "Settings"].map((m, i) => <div key={m} style={{ padding: "26px 24px", borderRadius: 16, fontFamily: SANS, fontSize: 42, letterSpacing: "-0.03em", fontWeight: 750, color: i === 1 && t > at("Manage") ? LIME_INK : "#fff", background: i === 1 && t > at("Manage") ? LIME : undefined, transform: i === 1 ? `scale(${press(tManage)})` : undefined }}>{m}</div>)}
+              {["Manage API Keys", "Manage MCP Servers"].map((m, i) => <div key={m} style={{ padding: "26px 24px", borderRadius: 16, fontFamily: SANS, fontSize: 42, letterSpacing: "-0.03em", fontWeight: 750, color: i === 1 && t > at("Manage") ? LIME_INK : "#fff", background: i === 1 && t > at("Manage") ? LIME : undefined, transform: i === 1 ? `scale(${press(tManage)})` : undefined }}>{m}</div>)}
+            </div>
+          )}
+          {menu > 0.01 && t > at("then") && (
+            <div style={{ position: "absolute", left: 24, right: 24, bottom: 26, borderRadius: 24, background: "#30333a", padding: "24px 28px", opacity: Math.min(1, menu) * ez(t, at("then"), at("then") + 0.2), fontFamily: SANS, letterSpacing: "-0.03em", color: "#fff" }}>
+              <div style={{ fontSize: 34, fontWeight: 650, color: "#b4b9c1" }}>Not there?</div>
+              <div style={{ fontSize: 44, fontWeight: 800, marginTop: 4, display: "flex", alignItems: "center", gap: 14 }}>Settings<svg width={24} height={34} viewBox="0 0 24 34"><path d="M5 4l13 13L5 30" fill="none" stroke={LIME} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" /></svg>MCP Servers</div>
             </div>
           )}
           {page > 0.01 && (
@@ -206,7 +234,7 @@ function StudioScene({ t }: { t: number }) {
               {row("Claude Desktop", on2, on2 > 0.5)}
               <div style={{ position: "relative", height: 104 }}>
                 {green <= 0.01 && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", padding: "0 24px", borderRadius: 20, background: "#292c32", fontFamily: SANS, fontSize: 38, fontWeight: 700, letterSpacing: "-0.03em", color: "#8d929a" }}>Cursor</div>}
-                {green > 0.01 && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", gap: 22, padding: "0 28px", borderRadius: 20, background: "#1f4a2a", transform: `scale(${lerp(0.5, 1, green).toFixed(4)})` }}><div style={{ width: 34, height: 34, borderRadius: 17, background: "#2fd16b", boxShadow: "0 0 0 10px rgba(47,209,107,0.28)" }} /><div style={{ fontFamily: SANS, fontSize: 42, fontWeight: 800, letterSpacing: "-0.03em", color: "#d5f9df" }}>Connected</div></div>}
+                {green > 0.01 && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", gap: 22, padding: "0 28px", borderRadius: 20, background: "#1f4a2a", transform: `scale(${lerp(0.5, 1, green).toFixed(4)})` }}><div style={{ width: 34, height: 34, borderRadius: 17, background: "#2fd16b", boxShadow: "0 0 0 10px rgba(47,209,107,0.28)" }} /><div style={{ fontFamily: SANS, fontSize: 42, fontWeight: 800, letterSpacing: "-0.035em", color: "#d5f9df", whiteSpace: "nowrap" }}>Restart Claude. Connected!</div></div>}
               </div>
             </div>
           )}
@@ -217,12 +245,12 @@ function StudioScene({ t }: { t: number }) {
         {PATH_ROW.map(([n, a], i) => {
           const k = pop(t, a, 260);
           return (
-            <div key={n} style={{ flex: i === 2 ? "1 1 0" : "none", width: i === 0 ? 290 : i === 1 ? 128 : undefined, borderRadius: 22, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: k > 0.02 ? LIME : "#e9ebef", boxShadow: `inset 0 -8px 0 ${k > 0.02 ? EDGE : "#d3d7de"}`, paddingBottom: 8, boxSizing: "border-box", transform: `scale(${k > 0.02 ? lerp(0.8, 1, k).toFixed(4) : 1})`, ...type(47, k > 0.02 ? LIME_INK : "#a3a9b2"), letterSpacing: "-0.045em", whiteSpace: "nowrap" }}>{n === "dots" ? [0, 1, 2].map((d) => <div key={d} style={{ width: 15, height: 15, borderRadius: 8, background: k > 0.02 ? LIME_INK : "#a3a9b2" }} />) : n}</div>
+            <div key={n} style={{ flex: i === 2 ? "1 1 0" : "none", width: i === 0 ? 318 : i === 1 ? 116 : undefined, borderRadius: 22, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: k > 0.02 ? LIME : "#e9ebef", boxShadow: `inset 0 -8px 0 ${k > 0.02 ? EDGE : "#d3d7de"}`, paddingBottom: 8, boxSizing: "border-box", transform: `scale(${k > 0.02 ? lerp(0.8, 1, k).toFixed(4) : 1})`, ...type(47, k > 0.02 ? LIME_INK : "#a3a9b2"), letterSpacing: "-0.045em", whiteSpace: "nowrap" }}>{n === "dots" ? [0, 1, 2].map((d) => <div key={d} style={{ width: 15, height: 15, borderRadius: 8, background: k > 0.02 ? LIME_INK : "#a3a9b2" }} />) : <>{i === 0 && <AssistantIcon size={42} color={k > 0.02 ? LIME_INK : "#a3a9b2"} />}{n}</>}</div>
           );
         })}
       </div>
       <Burst t={t} at={tDone + 0.04} x={710} y={990} n={26} />
-      <Cursor t={t} path={[[at("Roblox", 3), 520, 800], [tOpen, 900, 425, true], [tDots, 965, 525, true], [tManage, 820, 705, true], [s1, 960, 648, true], [s2, 960, 828, true], [tDone + 0.1, 900, 940]]} />
+      <Cursor t={t} path={[[at("Roblox", 3), 520, 800], [tOpen, 850, 425, true], [tDots, 965, 525, true], [tManage, 830, 705, true], [s1, 960, 648, true], [s2, 960, 828, true], [tDone + 0.1, 900, 940]]} />
     </>
   );
 }
