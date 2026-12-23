@@ -91,7 +91,11 @@ npm run build-game -- examples/horror-intro.json   # → out/<slug>/game.rbxlx (
 npm run check-library                              # building blocks: lint + Luau tests
 npm test                                           # TypeScript tests
 npm run check                                      # TypeScript types
+npm run desk -- start <folder> "<idea>"            # full model build without an API key
+npm run desk -- next <folder> [answer.json]        # read a question, answer it through a file
 ```
+
+`desk` stands in for the paid model: every question the engine would send to the API becomes a file, and an assistant or a person answers it with a file. The answers go through the same checks and repairs. Set RISEBRICK_TYPES first, model builds need the type gate.
 
 You need `rojo` (7.x), `selene` (0.33+) and `lune` (0.11+) on your PATH: `cargo install rojo selene lune --locked`. On Windows or Mac you can use Rokit/Aftman instead.
 

@@ -11,6 +11,7 @@
     "night": "node src/night.ts",
     "studio": "node src/studio.ts",
     "studio-check": "node scripts/studio-check.ts",
+    "desk": "node scripts/desk.ts",
     "server-check": "node src/cloud.ts",
     "benchmark": "node src/benchmark.ts",
     "engine": "node src/generate.ts",
