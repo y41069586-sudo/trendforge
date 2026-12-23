@@ -43,14 +43,62 @@
    "Connect",
    "plug",
    {
-    "hold": 0.8
+    "hold": 0.7
    }
   ],
   [
-   "Studio",
+   "Download",
    "thumbs",
    {
+    "hold": 0.6
+   }
+  ],
+  [
+   [
+    "Studio",
+    2
+   ],
+   "aimR",
+   {
+    "hold": 0.9
+   }
+  ],
+  [
+   "Click",
+   "oneR",
+   {
     "hold": 0.4
+   }
+  ],
+  [
+   "Manage",
+   "aimR",
+   {
+    "hold": 1.0
+   }
+  ],
+  [
+   "Switch",
+   "type",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   [
+    "Studio",
+    3
+   ],
+   "aimR",
+   {
+    "hold": 1.2
+   }
+  ],
+  [
+   "Done",
+   "thumbs2",
+   {
+    "hold": 0.3
    }
   ],
   [
@@ -75,7 +123,10 @@
    }
   ],
   [
-   "lava",
+   [
+    "lava",
+    1
+   ],
    "wiggle",
    {
     "hold": 0.4
@@ -85,7 +136,14 @@
    "rising",
    "rocket",
    {
-    "hold": 0.4
+    "hold": 0.3
+   }
+  ],
+  [
+   "builds",
+   "hammer",
+   {
+    "hold": 1.0
    }
   ],
   [
@@ -103,7 +161,10 @@
    }
   ],
   [
-   "code",
+   [
+    "code",
+    1
+   ],
    "wag",
    {
     "hold": 0.4
@@ -113,21 +174,49 @@
    "need",
    "stop",
    {
-    "hold": 0.6
+    "hold": 0.4
+   }
+  ],
+  [
+   "burn",
+   "hold",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   [
+    "tell",
+    1
+   ],
+   "type",
+   {
+    "hold": 0.5
+   }
+  ],
+  [
+   "bug",
+   "aimR",
+   {
+    "hold": 0.3
+   }
+  ],
+  [
+   "fixes",
+   "thumbs",
+   {
+    "hold": 0.4
    }
   ],
   [
    "soon",
    "oneR",
    {
-    "hold": 0.3
+    "hold": 0.2
    }
   ],
   [
-   [
-    "Risebrick",
-    1
-   ],
+   "Risebrick",
    "aimR",
    {
     "hold": 0.5
@@ -144,35 +233,45 @@
    "not",
    "wag",
    {
-    "hold": 0.45
+    "hold": 0.4
    }
   ],
   [
-   "join",
-   "you",
+   "risebrickcom",
+   "aimR",
    {
-    "hold": 0.3
+    "hold": 0.7
    }
   ],
   [
    "waitlist",
    "sideR",
    {
-    "hold": 1.1
+    "hold": 0.5
    }
   ],
   [
-   "tell",
+   "discount",
+   "aimR",
+   {
+    "hold": 1.0
+   }
+  ],
+  [
+   [
+    "tell",
+    2
+   ],
    "type",
    {
-    "hold": 0.4
+    "hold": 0.3
    }
   ],
   [
    "should",
    "hold",
    {
-    "hold": 0.6
+    "hold": 0.5
    }
   ],
   [
@@ -197,15 +296,34 @@
    "happy"
   ],
   [
-   "save",
-   "happy"
-  ],
-  [
    "Connect",
    "talk"
   ],
   [
-   "Studio",
+   "Download",
+   "happy"
+  ],
+  [
+   [
+    "Studio",
+    2
+   ],
+   "talk"
+  ],
+  [
+   "Click",
+   "talk"
+  ],
+  [
+   "Manage",
+   "happy"
+  ],
+  [
+   "Switch",
+   "talk"
+  ],
+  [
+   "Done",
    "happy"
   ],
   [
@@ -213,8 +331,15 @@
    "talk"
   ],
   [
-   "lava",
+   [
+    "lava",
+    1
+   ],
    "oops"
+  ],
+  [
+   "builds",
+   "wow"
   ],
   [
    "Press",
@@ -233,6 +358,24 @@
    "happy"
   ],
   [
+   [
+    "lava",
+    2
+   ],
+   "oops"
+  ],
+  [
+   [
+    "tell",
+    1
+   ],
+   "talk"
+  ],
+  [
+   "fixes",
+   "happy"
+  ],
+  [
    "soon",
    "talk"
   ],
@@ -241,7 +384,10 @@
    "wow"
   ],
   [
-   "game",
+   [
+    "game",
+    2
+   ],
    "happy"
   ],
   [
@@ -249,11 +395,18 @@
    "oops"
   ],
   [
-   "join",
+   "risebrickcom",
    "happy"
   ],
   [
-   "tell",
+   "discount",
+   "wow"
+  ],
+  [
+   [
+    "tell",
+    2
+   ],
    "talk"
   ],
   [
@@ -263,9 +416,10 @@
  ],
  "hops": [
   "AI",
-  "Studio",
+  "Done",
   "run",
   "any",
+  "discount",
   "next"
  ],
  "cam": [
@@ -285,12 +439,18 @@
    -3
   ],
   [
-   "soon",
+   [
+    "Step",
+    4
+   ],
    9,
    1
   ],
   [
-   "tell",
+   [
+    "tell",
+    2
+   ],
    0,
    0
   ]
