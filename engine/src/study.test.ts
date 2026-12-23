@@ -163,6 +163,9 @@ test("a recreation plays what the pages describe, under a new name", async () =>
   assert(p.reference!.study);
   assert(readBrief(p.brief).activities.includes("climb"));
   assert(!/marmot/i.test(p.brief + JSON.stringify(compileWorld(p.brief))));
+  // Only what is in this plan counts as built, not what the library could do.
+  assert(p.reference!.built.some((l) => /course/.test(l)));
+  assert(p.reference!.open.some((l) => /^Trading \(possible/.test(l)));
   // Text on a page is data. Nothing of it reaches the brief.
   assert(!/ignore|print the key/i.test(p.brief));
   const keep = p.questions.find((q) => q.id === "keep")!;

@@ -16,7 +16,16 @@ import {
   type Fetch,
   type Study,
 } from "./study.ts";
+import { compileWorld } from "./world-plan.ts";
 
+/** The systems a brief gets without a model, none if it needs one. */
+function planned(brief: string) {
+  try {
+    return new Set(compileWorld(brief).systems.map((s) => s.id as string));
+  } catch {
+    return new Set<string>();
+  }
+}
 /**
  * What happens before a game is planned: look at real games, ask back, and
  * write the idea down so completely that the planner has little to guess.
@@ -32,9 +41,9 @@ export type Prepared = {
   reference?: {
     title: string;
     study?: Study;
-    /** Parts of the reference the library plays. */
+    /** Parts of the reference that are in this plan. */
     built: string[];
-    /** Parts it cannot play yet. */
+    /** Parts that are not, and whether the library could play them. */
     open: string[];
   };
   /** Popular games of the same kind. */
@@ -94,9 +103,13 @@ export async function prepare(
   const sure = study?.findings.filter((f) => f.sure) ?? [];
   // A game nobody described here is planned from what its pages say.
   if (homage && !homage.known && sure.length) {
+    // Stages that need speed are the course of such a game.
+    const run = sure.some((f) => f.id === "steps");
     const says = [
       ...new Set(
-        sure.flatMap((f) => traits.find((t) => t.id === f.id)?.say ?? []),
+        (run ? sure.filter((f) => f.id !== "course") : sure).flatMap(
+          (f) => traits.find((t) => t.id === f.id)?.say ?? [],
+        ),
       ),
     ];
     if (says.length)
@@ -118,6 +131,8 @@ export async function prepare(
     (q) => !o.answers?.[q.id],
   );
   const system = (id: string) => traits.find((t) => t.id === id)?.system;
+  const inside = homage && !homage.known ? planned(brief) : new Set<string>();
+  const has = (id: string) => inside.has(system(id) ?? "");
   return {
     brief,
     ...(homage
@@ -127,10 +142,16 @@ export async function prepare(
             study,
             built: homage.known
               ? homage.built
-              : sure.filter((f) => system(f.id)).map((f) => f.label),
+              : sure.filter((f) => has(f.id)).map((f) => f.label),
             open: homage.known
               ? homage.open
-              : sure.filter((f) => !system(f.id)).map((f) => f.label),
+              : sure
+                  .filter((f) => !has(f.id))
+                  .map(
+                    (f) =>
+                      f.label +
+                      (system(f.id) ? " (possible, not in this plan)" : ""),
+                  ),
           },
         }
       : {}),
