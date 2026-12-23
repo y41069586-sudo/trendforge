@@ -112,6 +112,7 @@ local function draw(p: Player)
 			model:PivotTo(plate.CFrame.Rotation * CFrame.new() + plate.Position + Vector3.new(0, plate.Size.Y / 2, 0))
 			local tier = S.rules.tiers[kind.tier]
 			local board = Instance.new("BillboardGui")
+			board.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 			board.Name = "Tag"
 			board.Size = UDim2.fromScale(7, 2)
 			board.StudsOffset = Vector3.new(0, 7 * grown, 0)

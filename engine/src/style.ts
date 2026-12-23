@@ -242,11 +242,17 @@ export type Style = {
   motion: number;
   caps: boolean;
   presence: "loud" | "normal" | "quiet" | "none";
+  /** Lower edge of buttons, their shine and how colourful cards may be. */
+  depth: number;
+  gloss: number;
+  variety: number;
+  frame: "tag" | "bar" | "sheet" | "brackets" | "bare" | "plain";
+  catalog: "cards" | "book" | "board";
 };
 export type Feeling = {
   tone: Tone;
   style: Style;
-  feel: { mood?: string; camera?: number; effects?: number };
+  feel: { mood?: string; camera?: number; effects?: number; voice: string };
   /** Set when the idea asks for another light than its place would have. */
   light?: "horror" | "dusk" | "night";
   guide: { first?: boolean; delay?: number };
@@ -337,6 +343,29 @@ export function feeling(
       : play > 0.55
         ? "loud"
         : "normal";
+  const glass = !fear && !vivid && !paper && future > 0.45;
+  const aged = paper && old > 0.55;
+  const round2 = (v: number) => Math.min(1, Math.round(v * 100) / 100);
+  const frame = fear
+    ? "bare"
+    : vivid
+      ? "tag"
+      : aged
+        ? "sheet"
+        : glass
+          ? "brackets"
+          : calm
+            ? "plain"
+            : "bar";
+  // The same place decides how a click sounds and how a button looks.
+  const voice = {
+    bare: "dread",
+    tag: "toy",
+    sheet: "page",
+    brackets: "beep",
+    plain: "soft",
+    bar: "tap",
+  }[frame];
   const title = pixel ? "Arcade" : nearest(tone, "title");
   return {
     tone,
@@ -381,14 +410,26 @@ export function feeling(
       ),
       caps: !fear && !calm && (pace > 0.4 || play > 0.75) && !paper,
       presence,
+      depth: fear || glass ? 0 : vivid ? 6 : 4,
+      gloss: fear
+        ? 0
+        : round2(vivid ? 0.7 + play * 0.3 : paper ? 0.2 : glass ? 0.3 : 0.45),
+      variety: fear
+        ? 0
+        : round2(vivid ? 0.75 + play * 0.25 : calm ? 0.4 : paper ? 0.1 : 0.3),
+      frame,
+      catalog: fear ? "board" : aged ? "book" : "cards",
     },
-    feel: fear
-      ? { mood: "tense", camera: 0.5 }
-      : calm
-        ? { mood: "calm", camera: 0 }
-        : spooky
-          ? { mood: "tense" }
-          : {},
+    feel: {
+      voice,
+      ...(fear
+        ? { mood: "tense", camera: 0.5 }
+        : calm
+          ? { mood: "calm", camera: 0 }
+          : spooky
+            ? { mood: "tense" }
+            : {}),
+    },
     ...(fear
       ? { light: "horror" as const }
       : dread > 0.35

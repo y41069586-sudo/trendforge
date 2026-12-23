@@ -3,6 +3,7 @@ local TweenService = game:GetService("TweenService")
 local player = game:GetService("Players").LocalPlayer
 local function screen(name: string): ScreenGui
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = name
 	gui.ResetOnSpawn = false
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets

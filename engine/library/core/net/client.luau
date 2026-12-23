@@ -22,15 +22,21 @@ function Bus:Init(_cfg: any, ctx: any)
 	end)
 end
 
-function Bus:Request(topic: string, data: any): number
+local function send(topic: string, data: any, done: ((any) -> ())?): number
 	serial += 1
-	remote:FireServer(serial, topic, data)
-	return serial
+	local mine = serial
+	-- Known before it is sent, so no answer can come too early.
+	waiting[mine] = done :: any
+	remote:FireServer(mine, topic, data)
+	return mine
+end
+function Bus:Request(topic: string, data: any): number
+	return send(topic, data)
 end
 
 -- A request with its own answer, for buttons that show the result.
 function Bus:Ask(topic: string, data: any, done: (any) -> ())
-	waiting[Bus:Request(topic, data)] = done
+	send(topic, data, done)
 end
 
 return Bus

@@ -1,7 +1,7 @@
 {
   "id": "ui/style",
   "title": "Look of the interface",
-  "summary": "One look for every interface of a game: fonts, colors, corners, outlines, motion and how much is shown. Choose it from the mood of the idea, never the same for every game: horror is dark, bare and presence quiet, a silly game is loud, thick and colorful, a castle writes on parchment. Client :Panel(frame, role?) with role plain, main or bare, :Text(label, role?) with role title, body, value or soft, :Button(button, main?), :Pop(node, amount), :Quiet(key, value, urgent?) tells whether a value shows now, quiet games hide what does not change, colors in .colors, .presence. Server :Sign(label) for text in the world. Custom interfaces should use these instead of own colors.",
+  "summary": "One look for every interface of a game: fonts, colors, corners, outlines, motion and how much is shown. Choose it from the mood of the idea, never the same for every game: horror is dark, bare and presence quiet, a silly game is loud, thick and colorful, a castle writes on parchment. Client :Panel(frame, role?) with role plain, main or bare, :Text(label, role?) with role title, body, value or soft, :Button(button, main?, color?) which presses in, shines and answers with a sound, :Field(box) for typing, :Tile(n) gives the n-th card its colour, :Over(label, color) keeps text readable on it, :Raise(frame, color) shades a surface, :Pop(node, amount), :Quiet(key, value, urgent?) tells whether a value shows now, quiet games hide what does not change, colors in .colors, .presence. Server :Sign(label) for text in the world. Custom interfaces should use these instead of own colors.",
   "genres": ["any"],
   "dependsOn": [],
   "config": {
@@ -28,6 +28,21 @@
     "lettering": { "type": "integer", "min": 0, "max": 4, "default": 0, "description": "Dark outline around letters" },
     "solid": { "type": "number", "min": 0, "max": 1, "default": 0.88, "description": "0 clear plates, 1 solid plates" },
     "motion": { "type": "number", "min": 0, "max": 1, "default": 0.5, "description": "How much numbers and windows bounce" },
+    "depth": { "type": "integer", "min": 0, "max": 8, "default": 4, "description": "Lower edge of buttons, they sink in when pressed. 0 for flat, horror and holograms" },
+    "gloss": { "type": "number", "min": 0, "max": 1, "default": 0.45, "description": "Shine on buttons and cards. 0 is matte and also dims pictures" },
+    "variety": { "type": "number", "min": 0, "max": 1, "default": 0.35, "description": "How much every card has a colour of its own. 1 is a toy shop, 0 one colour for all" },
+    "frame": {
+      "type": "enum",
+      "values": ["tag", "bar", "sheet", "brackets", "bare", "plain"],
+      "default": "bar",
+      "description": "How windows are built: tag has a title plate over the edge (loud games), bar a coloured title bar (tycoons, races), sheet is paper with a double line (old worlds), brackets a thin display (future), bare only a line (horror), plain soft and calm"
+    },
+    "catalog": {
+      "type": "enum",
+      "values": ["cards", "book", "board"],
+      "default": "cards",
+      "description": "How a shop sells: cards with a next goal and price buttons, book with slots and a page for the chosen thing, board as a quiet list with one confirmation"
+    },
     "caps": { "type": "boolean", "default": false, "description": "Titles in capitals" },
     "presence": {
       "type": "enum",

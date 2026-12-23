@@ -18,4 +18,16 @@ return function(t: any)
 		t.expect(M.light(1, 1, 0.4)).toBe(false)
 		t.expect(M.light(0.1, 0.2, 0.6)).toBe(true)
 	end)
+	t.test("cards next to each other get colours far apart", function()
+		for start = 0, 0.95, 0.05 do
+			for n = 1, 12 do
+				local d = math.abs(M.hue(n, start) - M.hue(n + 1, start))
+				t.expect(math.min(d, 1 - d) > 0.15).toBe(true)
+			end
+		end
+	end)
+	t.test("a pressed button sinks but keeps its edge", function()
+		t.expect(M.press(5)).toBe(4)
+		t.expect(M.press(0)).toBe(0)
+	end)
 end

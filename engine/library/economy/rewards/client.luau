@@ -7,6 +7,7 @@ function S:Init(cfg: any, ctx: any)
 	S.dock = ctx.systems["ui/dock"]
 	S.style = ctx.systems["ui/style"]
 	S.net = ctx.systems["core/net"]
+	S.icons = ctx.systems["ui/icon"]
 	local hud = ctx.shared["ui/hud"]
 	S.short = if hud then hud.short else tostring
 end
@@ -16,6 +17,17 @@ end
 local function value(goal: any): number
 	return tonumber(player:GetAttribute("Stat" .. goal.stat)) or 0
 end
+-- Pictures for what is counted. Other goals are read from their words.
+local pictures: { [string]: string } = {
+	Launches = "rocket",
+	Finds = "paw",
+	Upgrades = "gear",
+	Flights = "rocket",
+	Gates = "star",
+	Runs = "crown",
+	Wins = "crown",
+	Minutes = "clock",
+}
 local function ready(): number
 	local n = if player:GetAttribute("GiftReady") == true then 1 else 0
 	for _, goal in S.cfg.goals do
@@ -23,17 +35,9 @@ local function ready(): number
 	end
 	return n
 end
-local function side(node: GuiObject)
-	node.AnchorPoint = Vector2.new(1, 0.5)
-	node.Position = UDim2.new(1, -10, 0.5, 0)
-	node.Size = UDim2.fromOffset(124, 36)
-end
 local function fill(body: ScrollingFrame, window: any)
 	local dock = S.dock
-	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0, 8)
-	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Parent = body
+	dock:List(body)
 	local function send(topic: string, data: any, button: TextButton, refusal: string)
 		local before = button.Text
 		S.net:Ask(topic, data, function(ok)
@@ -41,6 +45,12 @@ local function fill(body: ScrollingFrame, window: any)
 				return
 			end
 			button.Text = if ok then "Yours!" else refusal
+			S.style:Act(if ok then "buy" else "deny", button)
+			if ok then
+				dock:Coins(button)
+			else
+				S.style:Shake(button)
+			end
 			task.delay(1, function()
 				if ok then
 					window:Refresh()
@@ -51,31 +61,25 @@ local function fill(body: ScrollingFrame, window: any)
 		end)
 	end
 	local order = 0
-	local function card(name: string, about: string): Frame
+	local function card(name: string, about: string, icon: string, tone: Color3?): (Frame, Color3)
 		order += 1
-		local c = dock:Card(body, UDim2.new(1, -8, 0, 58))
-		c.LayoutOrder = order
-		local title = dock:Label(c, "title", name, UDim2.new(1, -156, 0, 26), UDim2.fromOffset(14, 5), 17)
-		title.TextXAlignment = Enum.TextXAlignment.Left
-		local text = dock:Label(c, "soft", about, UDim2.new(1, -156, 0, 18), UDim2.fromOffset(14, 32), 14)
-		text.TextXAlignment = Enum.TextXAlignment.Left
-		return c
+		return dock:Row(body, { order = order, title = name, about = about, icon = icon, tone = tone })
 	end
 	if #S.cfg.days > 0 then
 		local day = tonumber(player:GetAttribute("GiftDay")) or 1
 		local open = player:GetAttribute("GiftReady") == true
-		local c = card(`Daily gift, day {day}`, if open then `{S.short(S.cfg.days[day])} Coins` else "Come back tomorrow")
+		local c = card(`Daily gift, day {day}`, if open then `{S.short(S.cfg.days[day])} Coins` else "Come back tomorrow", "gift")
 		if open then
 			local button: TextButton
-			button = dock:Action(c, "Open", true, function()
+			button = dock:Act(c, "Open", true, function()
 				send("gift", {}, button, "Not yet")
 			end)
-			side(button)
+			button:SetAttribute("Act", "none")
 		end
 	end
 	if #S.cfg.codes > 0 then
 		order += 1
-		local c = dock:Card(body, UDim2.new(1, -8, 0, 58))
+		local c = dock:Slab(body, UDim2.new(1, -14, 0, 62), order)
 		c.LayoutOrder = order
 		local box = Instance.new("TextBox")
 		box.Name = "Code"
@@ -85,16 +89,15 @@ local function fill(body: ScrollingFrame, window: any)
 		box.Text = ""
 		box.ClearTextOnFocus = false
 		box.TextSize = 17
-		S.style:Button(box, false)
-		box.PlaceholderColor3 = S.style.colors.soft
+		S.style:Field(box)
 		box.Parent = c
 		local button: TextButton
-		button = dock:Action(c, "Redeem", true, function()
+		button = dock:Act(c, "Redeem", true, function()
 			if box.Text ~= "" then
 				send("code", { text = string.sub(box.Text, 1, 40) }, button, "Not valid")
 			end
 		end)
-		side(button)
+		button:SetAttribute("Act", "none")
 	end
 	-- What can be claimed comes first, what is done goes last.
 	local goals: { { index: number, goal: any, share: number, rank: number } } = {}
@@ -107,19 +110,24 @@ local function fill(body: ScrollingFrame, window: any)
 		return if a.rank == b.rank then a.index < b.index else a.rank < b.rank
 	end)
 	for _, g in goals do
-		local c = card(g.goal.label, `{S.short(math.min(value(g.goal), g.goal.count))} of {S.short(g.goal.count)}, pays {S.short(g.goal.coins)}`)
+		local c, color = card(
+			g.goal.label,
+			`{S.short(math.min(value(g.goal), g.goal.count))} of {S.short(g.goal.count)}, pays {S.short(g.goal.coins)}`,
+			if g.rank == 2 then "star" else pictures[g.goal.stat] or S.icons.rules.face(g.goal.label, "star"),
+			if g.rank == 2 then S.style.colors.panel:Lerp(S.style.colors.ink, 0.08) else nil
+		)
 		if g.rank == 0 then
 			local button: TextButton
-			button = dock:Action(c, `+{S.short(g.goal.coins)}`, true, function()
+			button = dock:Act(c, `+{S.short(g.goal.coins)}`, true, function()
 				send("claim", { index = g.index }, button, "Not yet")
 			end)
-			side(button)
+			button:SetAttribute("Act", "none")
 		elseif g.rank == 2 then
-			side(dock:Label(c, "soft", "Done", UDim2.new(), UDim2.new(), 16))
+			local done = dock:Print(c, color, "title", "Done", UDim2.new(), UDim2.new(), 17)
+			dock:Side(done, 126, 30)
 		else
-			local track = dock:Card(c, UDim2.new(), S.style.colors.panel)
-			side(track)
-			track.Size = UDim2.fromOffset(124, 12)
+			local track = dock:Card(c, UDim2.new(), color:Lerp(Color3.new(0, 0, 0), 0.5))
+			dock:Side(track, 126, 14)
 			local bar = dock:Card(track, UDim2.fromScale(math.max(0.04, g.share), 1), S.style.colors.accent)
 			bar.Name = "Fill"
 		end

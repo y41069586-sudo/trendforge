@@ -8,17 +8,30 @@ local size = 50
 
 function S:Init(_cfg: any, ctx: any)
 	S.style = ctx.systems["ui/style"]
+	S.icons = ctx.systems["ui/icon"]
 	S.rules = ctx.shared["ui/dock"]
 	S.windows = windows
+	local hud = ctx.shared["ui/hud"]
+	S.short = if hud then hud.short else tostring
 	-- Opened(id) lets sounds and other systems follow along.
 	S.Opened = Instance.new("BindableEvent")
 	gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "Dock"
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 8
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.Parent = player:WaitForChild("PlayerGui")
-	size = math.floor(48 * math.max(1, S.style.size))
+	size = math.floor(56 * math.max(1, S.style.size))
+end
+local function stroke(node: Instance, color: Color3, thickness: number, clear: number?)
+	local line = Instance.new("UIStroke")
+	line.Name = "Line"
+	line.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	line.Color = color
+	line.Thickness = thickness
+	line.Transparency = clear or 0
+	line.Parent = node
 end
 function S:Card(parent: Instance, extent: UDim2, tone: Color3?): Frame
 	local f = Instance.new("Frame")
@@ -31,6 +44,31 @@ function S:Card(parent: Instance, extent: UDim2, tone: Color3?): Frame
 	corner.Parent = f
 	f.Parent = parent
 	return f
+end
+-- A card in the manner of the game: a colour of its own, paper, dark glass or
+-- only a thin line. Returns the colour its text lies on.
+function S:Slab(parent: Instance, extent: UDim2, n: number, tone: Color3?): (Frame, Color3)
+	local style = S.style
+	local cfg, c = style.cfg, style.colors
+	local color: Color3 = tone or style:Tile(n)
+	local f = S:Card(parent, extent, color)
+	if cfg.frame == "bare" then
+		f.BackgroundTransparency = 1
+		stroke(f, c.ink, 1, 0.72)
+		return f, c.panel
+	end
+	if cfg.frame == "brackets" then
+		f.BackgroundTransparency = 0.35
+		stroke(f, c.accent, 1, 0.55)
+	elseif cfg.frame == "sheet" then
+		stroke(f, c.edge, 1, 0.35)
+	elseif cfg.outline > 0 and cfg.variety > 0.6 then
+		stroke(f, c.edge, math.max(2, cfg.outline - 1))
+	end
+	if cfg.frame ~= "brackets" then
+		style:Raise(f, color)
+	end
+	return f, color
 end
 function S:Label(parent: Instance, role: string, text: string, extent: UDim2, at: UDim2, max: number): TextLabel
 	local l = Instance.new("TextLabel")
@@ -48,15 +86,31 @@ function S:Label(parent: Instance, role: string, text: string, extent: UDim2, at
 	l.Parent = parent
 	return l
 end
-function S:Action(parent: Instance, text: string, main: boolean, fn: () -> ()): TextButton
+-- Text on a coloured card, light or dark by what can be read.
+function S:Print(parent: Instance, color: Color3, role: string, text: string, extent: UDim2, at: UDim2, max: number): TextLabel
+	local l = S:Label(parent, role, text, extent, at, max)
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	if S.style.cfg.variety > 0 then
+		S.style:Over(l, color, role)
+	end
+	if role == "soft" and S.style.cfg.lettering > 1 then
+		-- Small letters drown in a thick outline.
+		local line = l:FindFirstChild("Letters")
+		if line and line:IsA("UIStroke") then
+			line.Thickness = 1
+		end
+	end
+	return l
+end
+function S:Action(parent: Instance, text: string, main: boolean, fn: () -> (), tone: Color3?): TextButton
 	local b = Instance.new("TextButton")
 	b.Text = text
 	b.TextScaled = true
 	b.Size = UDim2.new(1, 0, 0, 36)
-	S.style:Button(b, main)
+	S.style:Button(b, main, tone)
 	local cap = Instance.new("UITextSizeConstraint")
 	cap.MinTextSize = 12
-	cap.MaxTextSize = 16
+	cap.MaxTextSize = 20
 	cap.Parent = b
 	b.Activated:Connect(function()
 		fn()
@@ -64,22 +118,214 @@ function S:Action(parent: Instance, text: string, main: boolean, fn: () -> ()): 
 	b.Parent = parent
 	return b
 end
-local function picture(parent: Instance, icon: string, color: Color3, extent: number, at: UDim2)
-	local field = Instance.new("Frame")
-	field.Name = "Icon"
-	field.AnchorPoint = Vector2.new(0.5, 0)
-	field.Position = at
-	field.Size = UDim2.fromOffset(extent, extent)
-	field.BackgroundTransparency = 1
-	for _, r in S.rules.runs(icon) do
-		local brick = Instance.new("Frame")
-		brick.BorderSizePixel = 0
-		brick.BackgroundColor3 = color
-		brick.Position = UDim2.fromScale(r.x / 8, r.y / 8)
-		brick.Size = UDim2.fromScale(r.w / 8, 1 / 8)
-		brick.Parent = field
+function S:List(body: Instance, gap: number?)
+	local list = Instance.new("UIListLayout")
+	list.Padding = UDim.new(0, gap or 8)
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Parent = body
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 4)
+	pad.PaddingBottom = UDim.new(0, 8)
+	pad.PaddingLeft = UDim.new(0, 4)
+	pad.Parent = body
+end
+-- One line of a list: picture, name, a few words and room for a button.
+function S:Row(body: Instance, row: any): (Frame, Color3)
+	local f, color = S:Slab(body, UDim2.new(1, -14, 0, 62), row.order, row.tone)
+	f.LayoutOrder = row.order
+	local left, side = 14, row.side or 146
+	if row.icon then
+		local view = S.icons:Make(f, row.icon, { color = row.color })
+		view.Size = UDim2.fromOffset(56, 56)
+		view.Position = UDim2.fromOffset(5, 3)
+		left = 68
 	end
-	field.Parent = parent
+	local title = S:Print(f, color, "title", row.title, UDim2.new(1, -left - side, 0, 27), UDim2.fromOffset(left, 6), 19)
+	title.Name = "Title"
+	local about = S:Print(f, color, "soft", row.about, UDim2.new(1, -left - side, 0, 20), UDim2.fromOffset(left, 34), 15)
+	about.Name = "About"
+	return f, color
+end
+function S:Side(node: GuiObject, wide: number, high: number)
+	node.AnchorPoint = Vector2.new(1, 0.5)
+	node.Position = UDim2.new(1, -10, 0.5, 0)
+	node.Size = UDim2.fromOffset(wide, high)
+end
+function S:Act(row: Frame, text: string, main: boolean, fn: () -> ()): TextButton
+	local button = S:Action(row, text, main, fn)
+	S:Side(button, 126, 40)
+	return button
+end
+-- Little coins jump out of the thing that was just bought.
+function S:Coins(from: GuiObject)
+	local style = S.style
+	if style.cfg.motion < 0.45 or style:Still() then
+		return
+	end
+	for i = 1, 7 do
+		local coin = S.icons:Make(from, "coin")
+		coin.Name = "Coin"
+		coin.ZIndex = 9
+		coin.AnchorPoint = Vector2.new(0.5, 0.5)
+		coin.Size = UDim2.fromOffset(24, 24)
+		coin.Position = UDim2.fromScale(0.5, 0.5)
+		task.spawn(function()
+			local aim = (i - 4) * 26
+			for step = 1, 18 do
+				local t = step / 18
+				coin.Position = UDim2.new(0.5, aim * t, 0.5, -96 * t + 150 * t * t)
+				coin.Rotation = aim * 4 * t
+				task.wait(1 / 40)
+			end
+			coin:Destroy()
+		end)
+	end
+end
+
+local function cross(frame: Frame, w: any): TextButton
+	local cfg = S.style.cfg
+	local words = cfg.frame == "bare" or cfg.frame == "brackets"
+	local red = Color3.fromRGB(226, 52, 62)
+	local tone: Color3? = if words
+		then nil
+		elseif cfg.frame == "sheet" then Color3.fromRGB(142, 34, 34)
+		elseif cfg.frame == "plain" then nil
+		else red
+	local close = S:Action(frame, if words then "Close" else "X", false, function()
+		w:Close()
+	end, tone)
+	close.Name = "Close"
+	close:SetAttribute("Act", "back")
+	close.ZIndex = 6
+	close.AnchorPoint = Vector2.new(1, 0)
+	if cfg.frame == "tag" then
+		-- Hangs over the corner, large enough for a thumb.
+		close.Position = UDim2.new(1, 14, 0, -16)
+		close.Size = UDim2.fromOffset(48, 48)
+		close.Rotation = 4
+	else
+		close.Position = UDim2.new(1, -10, 0, 9)
+		close.Size = UDim2.fromOffset(if words then 84 else 44, 40)
+	end
+	return close
+end
+local function line(parent: Instance, at: UDim2, extent: UDim2, color: Color3, clear: number)
+	local f = Instance.new("Frame")
+	f.Name = "Rule"
+	f.Position = at
+	f.Size = extent
+	f.BorderSizePixel = 0
+	f.BackgroundColor3 = color
+	f.BackgroundTransparency = clear
+	f.Parent = parent
+end
+local function heading(frame: Frame, w: any): TextLabel
+	local style = S.style
+	local cfg, c = style.cfg, style.colors
+	local kind: string = cfg.frame
+	local text = style:Words(w.title or w.label)
+	local wallet = if w.wallet then 128 else 0
+	if kind == "tag" then
+		-- A plate over the corner, with the picture reaching out of it.
+		local wide = 96 + math.max(4, #text) * 15
+		local plate = Instance.new("Frame")
+		plate.Name = "Plate"
+		plate.Position = UDim2.fromOffset(-10, -22)
+		plate.Size = UDim2.fromOffset(wide, 48)
+		plate.Rotation = -2
+		plate.ZIndex = 6
+		style:Panel(plate, "main")
+		style:Raise(plate, c.accent)
+		plate.Parent = frame
+		local view = S.icons:Make(plate, w.icon)
+		view.Size = UDim2.fromOffset(64, 64)
+		view.Position = UDim2.fromOffset(2, -12)
+		local title = S:Label(plate, "title", text, UDim2.new(1, -80, 1, -10), UDim2.fromOffset(68, 5), 28)
+		style:Over(title, c.accent)
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		return title
+	end
+	if kind == "bar" then
+		local bar = Instance.new("Frame")
+		bar.Name = "Bar"
+		bar.Size = UDim2.new(1, 0, 0, 56)
+		bar.BorderSizePixel = 0
+		style:Round(bar)
+		style:Raise(bar, c.panel:Lerp(c.accent, 0.42))
+		bar.Parent = frame
+		line(frame, UDim2.fromOffset(0, 54), UDim2.new(1, 0, 0, 3), c.accent, 0)
+	elseif kind == "sheet" then
+		-- Paper with an ink frame inside its edge.
+		local inner = Instance.new("Frame")
+		inner.Name = "Inner"
+		inner.Position = UDim2.fromOffset(6, 6)
+		inner.Size = UDim2.new(1, -12, 1, -12)
+		inner.BackgroundTransparency = 1
+		stroke(inner, c.edge, 1, 0.3)
+		inner.Parent = frame
+		line(frame, UDim2.fromOffset(22, 57), UDim2.new(1, -44, 0, 1), c.edge, 0.2)
+	elseif kind == "brackets" then
+		for _, x in { 0, 1 } do
+			for _, y in { 0, 1 } do
+				line(frame, UDim2.new(x, -x * 24, y, -y * 3), UDim2.fromOffset(24, 3), c.accent, 0)
+				line(frame, UDim2.new(x, -x * 3, y, -y * 24), UDim2.fromOffset(3, 24), c.accent, 0)
+			end
+		end
+		line(frame, UDim2.fromOffset(18, 54), UDim2.new(1, -36, 0, 1), c.accent, 0.5)
+	elseif kind == "bare" then
+		line(frame, UDim2.fromOffset(18, 54), UDim2.new(1, -36, 0, 1), c.ink, 0.6)
+	end
+	local left = 20
+	if kind == "bar" or kind == "plain" then
+		local view = S.icons:Make(frame, w.icon)
+		view.Size = UDim2.fromOffset(48, 48)
+		view.Position = UDim2.fromOffset(10, 4)
+		left = 62
+	end
+	local title = S:Label(frame, "title", text, UDim2.new(1, -left - 106 - wallet, 0, 38), UDim2.fromOffset(left, 9), if kind == "bare" then 24 else 26)
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	if kind == "bar" then
+		style:Over(title, c.panel:Lerp(c.accent, 0.42))
+	end
+	return title
+end
+-- The coins of the player in the heading, always up to date.
+local function purse(frame: Frame): RBXScriptConnection
+	local style = S.style
+	local cfg = style.cfg
+	local tag = cfg.frame == "tag"
+	local plate = Instance.new("Frame")
+	plate.Name = "Purse"
+	plate.AnchorPoint = Vector2.new(1, 0)
+	plate.Position = if tag then UDim2.new(1, -46, 0, -14) else UDim2.new(1, if cfg.frame == "bare" or cfg.frame == "brackets" then -104 else -64, 0, 12)
+	plate.Size = UDim2.fromOffset(118, 34)
+	plate.ZIndex = 6
+	if tag then
+		style:Panel(plate, "main")
+	else
+		plate.BackgroundTransparency = 1
+	end
+	plate.Parent = frame
+	local left = 8
+	if cfg.frame ~= "bare" then
+		local view = S.icons:Make(plate, "coin")
+		view.Size = UDim2.fromOffset(34, 34)
+		left = 36
+	end
+	local text = S:Label(plate, "value", "", UDim2.new(1, -left - 6, 1, -6), UDim2.fromOffset(left, 3), 21)
+	text.Name = "Coins"
+	text.TextXAlignment = if left == 8 then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
+	if cfg.frame == "bar" then
+		style:Over(text, style.colors.panel:Lerp(style.colors.accent, 0.42))
+	end
+	local function show()
+		text.Text = S.short(tonumber(player:GetAttribute("Coins")) or 0)
+	end
+	show()
+	return player:GetAttributeChangedSignal("Coins"):Connect(function()
+		show()
+		style:Pop(plate, 1.12)
+	end)
 end
 local function build(w: any): Frame
 	local style = S.style
@@ -91,40 +337,80 @@ local function build(w: any): Frame
 	frame.ZIndex = 5
 	style:Panel(frame, "main")
 	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(760, 520)
+	limit.MaxSize = Vector2.new(760, math.min(520, w.high or 520))
 	limit.Parent = frame
-	local title = S:Label(frame, "title", style:Words(w.title or w.label), UDim2.new(1, -110, 0, 32), UDim2.fromOffset(18, 10), 26)
-	title.Name = "Title"
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	w.head = title
-	local close = S:Action(frame, "Close", true, function()
-		w:Close()
-	end)
-	close.Name = "Close"
-	close.AnchorPoint = Vector2.new(1, 0)
-	close.Position = UDim2.new(1, -12, 0, 10)
-	close.Size = UDim2.fromOffset(72, 32)
-	local body = Instance.new("ScrollingFrame")
+	w.head = heading(frame, w)
+	w.head.Name = "Title"
+	cross(frame, w)
+	if w.wallet and player:GetAttribute("Coins") ~= nil then
+		w.link = purse(frame)
+	end
+	local top = S.rules.top[style.cfg.frame]
+	local body: any
+	if w.still then
+		body = Instance.new("Frame")
+	else
+		body = Instance.new("ScrollingFrame")
+		body.ScrollBarThickness = 6
+		body.ScrollBarImageColor3 = if style.cfg.frame == "bare" then style.colors.soft else style.colors.accent
+		body.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		body.CanvasSize = UDim2.new()
+		body.ClipsDescendants = true
+	end
 	body.Name = "Body"
-	body.Size = UDim2.new(1, -28, 1, -62)
-	body.Position = UDim2.fromOffset(14, 52)
+	body.Size = UDim2.new(1, -28, 1, -top - 12)
+	body.Position = UDim2.fromOffset(14, top)
 	body.BackgroundTransparency = 1
 	body.BorderSizePixel = 0
-	body.ScrollBarThickness = 6
-	body.ScrollBarImageColor3 = style.colors.accent
-	body.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	body.CanvasSize = UDim2.new()
-	body.ClipsDescendants = true
 	body.Parent = frame
 	w.body = body
 	frame.Parent = gui
 	return frame
+end
+function S:Arrange()
+	local camera = workspace.CurrentCamera
+	local columns = S.rules.columns(if camera then camera.ViewportSize.Y else 720)
+	local n = 0
+	for _, w in windows do
+		if w.button then
+			n += 1
+			local x, y = S.rules.place(n, size, 12, columns)
+			w.button.Position = UDim2.new(1, x - 14, 0, 142 + y)
+		end
+	end
+end
+function S:Start()
+	local camera = workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+			S:Arrange()
+		end)
+	end
+end
+-- Values at the edge of the screen would only peek out behind a window.
+local covered: ScreenGui? = nil
+local function cover(on: boolean)
+	if on and not covered then
+		local hud = player:WaitForChild("PlayerGui"):FindFirstChild("Status")
+		if hud and hud:IsA("ScreenGui") and hud.Enabled then
+			covered = hud
+			hud.Enabled = false
+		end
+	elseif not on and covered then
+		covered.Enabled = true
+		covered = nil
+	end
 end
 function S:Window(options: any): any
 	local w = options
 	w.Close = function()
 		if open == w then
 			open = nil
+			cover(false)
+		end
+		if w.link then
+			w.link:Disconnect()
+			w.link = nil
 		end
 		if w.frame then
 			w.frame:Destroy()
@@ -133,8 +419,12 @@ function S:Window(options: any): any
 	end
 	w.Refresh = function()
 		if w.frame then
+			local at = if w.still then nil else w.body.CanvasPosition
 			w.body:ClearAllChildren()
 			w.fill(w.body, w)
+			if at then
+				w.body.CanvasPosition = at
+			end
 		end
 	end
 	w.Open = function()
@@ -144,13 +434,18 @@ function S:Window(options: any): any
 		if not w.frame then
 			w.frame = build(w)
 			w.fill(w.body, w)
-			S.style:Pop(w.frame, 0.92)
+			S.style:Pop(w.frame, 0.9)
+			S.style:Act("open", w.frame)
 		end
 		open = w
+		cover(true)
 		S.Opened:Fire(w.id)
 	end
 	w.Badge = function(_, text: string?)
 		if w.badge then
+			if text and w.badge.Text ~= text and w.badge.Text == "" then
+				S.icons:Wiggle(w.picture)
+			end
 			w.badge.Visible = text ~= nil
 			w.badge.Text = text or ""
 		end
@@ -163,46 +458,63 @@ function S:Window(options: any): any
 	if S.style.presence == "quiet" or S.style.presence == "none" then
 		return w
 	end
+	local style = S.style
 	local button = Instance.new("TextButton")
 	button.Name = w.id
 	button.AnchorPoint = Vector2.new(1, 0)
 	button.Size = UDim2.fromOffset(size, size)
 	button.Text = ""
-	S.style:Button(button, false)
-	picture(button, w.icon, w.color or S.style.colors.accent, math.floor(size * 0.46), UDim2.new(0.5, 0, 0, math.floor(size * 0.12)))
-	local name = S:Label(button, "body", w.label, UDim2.new(1, -2, 0, 16), UDim2.new(0, 1, 1, -18), 13)
+	-- Pressing plays the sound of the window instead.
+	button:SetAttribute("Act", "none")
+	local tone: Color3 = w.color or style:Tile(w.order)
+	style:Button(button, false, if style.cfg.variety > 0 then tone else nil)
+	-- The picture reaches over the upper edge.
+	local big = math.floor(size * (if style.cfg.variety > 0.6 then 1.02 else 0.8))
+	local view = S.icons:Make(button, w.icon)
+	view.AnchorPoint = Vector2.new(0.5, 1)
+	view.Position = UDim2.new(0.5, 0, 1, -math.floor(size * 0.2))
+	view.Size = UDim2.fromOffset(big, big)
+	view.ZIndex = 2
+	w.picture = view
+	local name = S:Label(button, "body", w.label, UDim2.new(1, 2, 0, 16), UDim2.new(0, -1, 1, -19), 14)
 	name.Name = "Name"
+	name.ZIndex = 4
+	if style.cfg.variety > 0 then
+		style:Over(name, tone)
+	end
+	button.MouseEnter:Connect(function()
+		S.icons:Wiggle(view)
+	end)
 	local badge = Instance.new("TextLabel")
 	badge.Name = "Badge"
 	badge.AnchorPoint = Vector2.new(0.5, 0.5)
-	badge.Position = UDim2.fromOffset(4, 4)
-	badge.Size = UDim2.fromOffset(22, 18)
-	badge.BackgroundColor3 = Color3.fromRGB(222, 52, 60)
+	badge.Position = UDim2.fromOffset(5, 4)
+	badge.Size = UDim2.fromOffset(24, 20)
+	badge.AutomaticSize = Enum.AutomaticSize.X
+	badge.BackgroundColor3 = Color3.fromRGB(226, 42, 54)
 	badge.TextColor3 = Color3.new(1, 1, 1)
 	badge.Font = Enum.Font.GothamBold
-	badge.TextSize = 12
+	badge.TextSize = 13
+	badge.Text = ""
 	badge.Visible = false
-	badge.ZIndex = 3
+	badge.ZIndex = 5
 	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(0, 6)
+	round.CornerRadius = UDim.new(0, math.min(10, style.cfg.corner))
 	round.Parent = badge
+	stroke(badge, Color3.new(1, 1, 1), 2)
 	badge.Parent = button
 	w.badge = badge
 	button.Activated:Connect(function()
 		if open == w then
 			w:Close()
+			style:Act("back", button)
 		else
 			w:Open()
 		end
 	end)
 	button.Parent = gui
 	w.button = button
-	for i, other in windows do
-		if other.button then
-			local x, y = S.rules.place(i, size, 8)
-			other.button.Position = UDim2.new(1, x - 12, 0, 136 + y)
-		end
-	end
+	S:Arrange()
 	return w
 end
 return S

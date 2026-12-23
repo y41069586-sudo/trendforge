@@ -14,6 +14,7 @@ function S:Init(cfg: any, ctx: any)
 			return
 		end
 		local gui = Instance.new("ScreenGui")
+		gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 		gui.DisplayOrder = 70
 		gui.IgnoreGuiInset = true
 		local image = Instance.new("ImageLabel")

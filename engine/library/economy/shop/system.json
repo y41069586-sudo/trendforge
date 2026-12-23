@@ -1,7 +1,7 @@
 {
   "id": "economy/shop",
   "title": "Catalog",
-  "summary": "Set offers with key,label,price,kind item or upgrade. Server deducts Coins and grants using inventory rules or sets upgrades[key]. Server Purchased(player,key) for effects. Client :Open() shows one window with coins, passes and products. player/perks gives upgrades and passes their effect. Attribute Owned lists bought upgrades.",
+  "summary": "Set offers with key,label,price,kind item or upgrade. Server deducts Coins and grants using inventory rules or sets upgrades[key]. Server Purchased(player,key) for effects. Client :Open() shows one window with coins, passes and products, as cards, a book or a quiet board depending on ui/style catalog. player/perks gives upgrades and passes their effect. Attribute Owned lists bought upgrades.",
   "genres": [
     "any"
   ],
@@ -10,6 +10,7 @@
     "player/inventory",
     "ui/menu",
     "ui/dock",
+    "ui/icon",
     "core/net"
   ],
   "config": {
@@ -36,6 +37,12 @@
             "description": "What it does, in a few words",
             "type": "string",
             "maxLength": 60,
+            "default": ""
+          },
+          "icon": {
+            "description": "Picture of ui/icon, found from the words when empty",
+            "type": "string",
+            "maxLength": 40,
             "default": ""
           },
           "price": {

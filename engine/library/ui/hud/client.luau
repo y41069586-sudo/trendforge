@@ -51,6 +51,7 @@ function S:Start()
 	-- Loud games carry their numbers large and free over the world.
 	local free = style.presence == "loud"
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "Status"
 	gui.ResetOnSpawn = false
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets

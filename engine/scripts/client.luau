@@ -208,9 +208,43 @@ function M.attach(world: any, player: any): any
 		world.run(0.1)
 	end
 
-	-- Rectangles. Lists are laid out in order, other layouts are not.
-	local function rects(width: number, height: number): { any }
+	-- What a ViewportFrame shows, for previews.
+	local function pieces(frame: any): any
 		local out = {}
+		for _, part in frame:GetDescendants() do
+			if part:IsA("BasePart") then
+				local mesh = part:FindFirstChildOfClass("SpecialMesh")
+				table.insert(out, {
+					class = part.ClassName,
+					shape = if part.ClassName == "Part" then part.Shape.Name else "",
+					mesh = if mesh then mesh.MeshType.Name else "",
+					size = { part.Size.X, part.Size.Y, part.Size.Z },
+					at = { part.CFrame:GetComponents() },
+					color = part.Color:ToHex(),
+					glow = part.Material == r.Enum.Material.Neon,
+					clear = part.Transparency,
+				})
+			end
+		end
+		local lens = frame.CurrentCamera
+		return {
+			parts = out,
+			camera = { lens.CFrame:GetComponents() },
+			fov = lens.FieldOfView,
+			ambient = frame.Ambient:ToHex(),
+			light = frame.LightColor:ToHex(),
+			from = { frame.LightDirection.X, frame.LightDirection.Y, frame.LightDirection.Z },
+		}
+	end
+	-- Rectangles. Lists and grids are laid out in order, other layouts are not.
+	local function rects(width: number, height: number, pictures: boolean?): { any }
+		local out = {}
+		-- Interfaces may follow the size of the screen.
+		local eye = i.data[camera]
+		eye.props.ViewportSize = r.Vector2.new(width, height)
+		if eye.watch["p:ViewportSize"] then
+			eye.watch["p:ViewportSize"].fire()
+		end
 		local function child(node: any, x: number, y: number, w: number, h: number, clip: any)
 			local size, at, anchor = node.Size, node.Position, node.AnchorPoint
 			local nw = size.X.Scale * w + size.X.Offset
@@ -287,6 +321,27 @@ function M.attach(world: any, player: any): any
 					end
 				end
 			end
+			local grid = node:FindFirstChildOfClass("UIGridLayout")
+			if grid then
+				table.sort(items, function(a, b)
+					return a.LayoutOrder < b.LayoutOrder
+				end)
+				local cell, space = grid.CellSize, grid.CellPadding
+				local cw, ch = cell.X.Scale * w + cell.X.Offset, cell.Y.Scale * h + cell.Y.Offset
+				local gx, gy = space.X.Scale * w + space.X.Offset, space.Y.Scale * h + space.Y.Offset
+				local across = math.max(1, math.floor((w + gx + 0.01) / (cw + gx)))
+				for n, c in items do
+					places[c] = { x + (n - 1) % across * (cw + gx), y + (n - 1) // across * (ch + gy), cw, ch }
+				end
+			end
+			-- Siblings lie on each other by ZIndex, then in the order they came.
+			local order = {}
+			for n, c in items do
+				order[c] = (c.ZIndex or 1) * 1000 + n
+			end
+			table.sort(items, function(a, b)
+				return order[a] < order[b]
+			end)
 			for _, c in items do
 				local cx, cy, cw, ch
 				if places[c] then
@@ -297,6 +352,8 @@ function M.attach(world: any, player: any): any
 				local corner = c:FindFirstChildOfClass("UICorner")
 				local cap = c:FindFirstChildOfClass("UITextSizeConstraint")
 				local stroke = c:FindFirstChildOfClass("UIStroke")
+				local shade = c:FindFirstChildOfClass("UIGradient")
+				local tones = shade and shade.Color.Keypoints
 				local words = (c:IsA("TextLabel") or c:IsA("TextButton")) and c.Text or ""
 				table.insert(out, {
 					name = c:GetFullName():gsub("^.-PlayerGui%.", ""),
@@ -307,6 +364,8 @@ function M.attach(world: any, player: any): any
 					w = cw,
 					h = ch,
 					layer = layer + (c.ZIndex or 1),
+					screen = layer // 1000,
+					order = #out,
 					text = words,
 					scaled = words ~= "" and c.TextScaled,
 					textSize = words ~= "" and c.TextSize or 0,
@@ -316,7 +375,12 @@ function M.attach(world: any, player: any): any
 					bold = if i.data[c].props.Font then c.Font.Name else "",
 					textColor = words ~= "" and c.TextColor3:ToHex() or "",
 					textClear = words ~= "" and c.TextTransparency or 0,
-					color = c.BackgroundColor3:ToHex(),
+					-- A gradient is measured in its middle, where text lies.
+					color = if tones then tones[math.ceil(#tones / 2)].Value:ToHex() else c.BackgroundColor3:ToHex(),
+					tones = if tones and pictures then { tones[1].Value:ToHex(), tones[#tones].Value:ToHex() } else nil,
+					turn = c.Rotation,
+					picture = if pictures and i.data[c].class == "ViewportFrame" and c.CurrentCamera then pieces(c) else nil,
+					clip = if scroll then { scroll[1], scroll[2] } else nil,
 					clear = c.BackgroundTransparency,
 					round = if corner then corner.CornerRadius.Offset + corner.CornerRadius.Scale * math.min(cw, ch) else 0,
 					letters = if c:FindFirstChild("Letters") then c.Letters.Thickness else 0,
@@ -334,7 +398,7 @@ function M.attach(world: any, player: any): any
 			end
 		end
 		table.sort(out, function(a, b)
-			return a.layer < b.layer
+			return if a.screen == b.screen then a.order < b.order else a.screen < b.screen
 		end)
 		return out
 	end

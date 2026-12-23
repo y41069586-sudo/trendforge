@@ -74,6 +74,7 @@ local function float(at: Vector3, text: string, color: Color3)
 	holder.WorldPosition = at + Vector3.new(0, 3, 0)
 	holder.Parent = workspace.Terrain
 	local gui = Instance.new("BillboardGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Size = UDim2.fromOffset(220, 44)
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
@@ -107,6 +108,7 @@ local function glow(part: Instance, color: Color3)
 end
 local function flash(color: Color3)
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "Flash"
 	gui.DisplayOrder = 60
 	gui.IgnoreGuiInset = true
@@ -211,23 +213,66 @@ function S:Heat(amount: number?): number
 	return heat
 end
 
+-- Sounds of the interface are fetched early, so the first click is not late.
+local ready: { [string]: Sound } = {}
+local function fetch()
+	local list = {}
+	for kind, say in S.voice do
+		for part, id in { say.id, say.more } do
+			local sound = Instance.new("Sound")
+			sound.Name = "Voice_" .. kind .. part
+			sound.SoundId = "rbxassetid://" .. id
+			sound.Parent = SoundService
+			ready[kind .. part] = sound
+			table.insert(list, sound)
+		end
+	end
+	pcall(function()
+		game:GetService("ContentProvider"):PreloadAsync(list :: any)
+	end)
+end
+function S:Say(kind: string)
+	local say = S.voice[kind]
+	if say and ready[kind .. 1] and ready[kind .. 1].IsLoaded then
+		play(ready[kind .. 1].SoundId, say.speed, say.volume * S.cfg.effects)
+		if say.more and ready[kind .. 2].IsLoaded then
+			play(ready[kind .. 2].SoundId, 1, 0.6 * say.volume * S.cfg.effects, 0.12)
+		end
+	else
+		-- Dark games answer an octave lower.
+		local low = if S.cfg.voice == "dread" then -12 else 0
+		for _, n in S.rules.spare[kind] or {} do
+			play(S.rules.tone, S.rules.speed(n[1] + low), n[3] * S.cfg.effects, n[2])
+		end
+	end
+	S.Said:Fire(kind)
+end
+-- Buttons in the style of the game move and call by themselves. Buttons that
+-- come from elsewhere get the same answer here.
 local function answer(button: Instance)
 	if not button:IsA("GuiButton") then
 		return
 	end
-	local scale = Instance.new("UIScale")
-	scale.Parent = button
-	local quick = TweenInfo.new(0.08)
+	local function scale(to: number, from: number?)
+		if button:GetAttribute("Styled") then
+			return
+		end
+		local node = button:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+		node.Parent = button
+		node.Scale = from or node.Scale
+		TweenService:Create(node, TweenInfo.new(if from then 0.2 else 0.08), { Scale = to }):Play()
+	end
 	button.MouseEnter:Connect(function()
-		TweenService:Create(scale, quick, { Scale = 1.04 }):Play()
+		scale(1.04)
 	end)
 	button.MouseLeave:Connect(function()
-		TweenService:Create(scale, quick, { Scale = 1 }):Play()
+		scale(1)
 	end)
 	button.Activated:Connect(function()
-		play(S.rules.tone, S.rules.speed(12), 0.35 * S.cfg.effects)
-		scale.Scale = 0.94
-		TweenService:Create(scale, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		if not button:GetAttribute("Styled") then
+			S:Say("press")
+			scale(1, 0.94)
+		end
 	end)
 end
 
@@ -236,7 +281,15 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["fx/feel"]
 	S.style = ctx.systems["ui/style"]
 	S.mood = cfg.mood
+	S.voice = S.rules.voices[cfg.voice]
 	S.Played = ctx.shared["core/signal"].new()
+	S.Said = ctx.shared["core/signal"].new()
+	task.spawn(fetch)
+	S.style.Acted.Event:Connect(function(kind)
+		if kind ~= "none" then
+			S:Say(kind)
+		end
+	end)
 	ctx.systems["core/net"].Message:Connect(function(topic, data)
 		if topic == "cue" then
 			S:Cue(data.name, data.at, data.text, data.part)

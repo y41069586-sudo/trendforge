@@ -38,8 +38,8 @@ local bases: { [string]: { string } } = {
 local events = {}
 for name in
 	string.gmatch(
-		"Touched TouchEnded Triggered PromptShown Changed PlayerAdded PlayerRemoving CharacterAdded CharacterRemoving Died HealthChanged OnServerEvent Heartbeat Stepped ChildAdded ChildRemoved DescendantAdded Destroying AncestryChanged Completed Ended PromptGamePassPurchaseFinished PromptProductPurchaseFinished MouseClick Seated MoveToFinished StateChanged Running Jumping OnClientEvent RenderStepped PreRender PreSimulation Activated MouseButton1Click MouseEnter MouseLeave InputBegan InputEnded InputChanged JumpRequest Event FocusLost LastInputTypeChanged",
-		"%a+"
+		"Touched TouchEnded Triggered PromptShown Changed PlayerAdded PlayerRemoving CharacterAdded CharacterRemoving Died HealthChanged OnServerEvent Heartbeat Stepped ChildAdded ChildRemoved DescendantAdded Destroying AncestryChanged Completed Ended PromptGamePassPurchaseFinished PromptProductPurchaseFinished MouseClick Seated MoveToFinished StateChanged Running Jumping OnClientEvent RenderStepped PreRender PreSimulation Activated MouseButton1Click MouseButton1Down MouseButton1Up MouseEnter MouseLeave InputBegan InputEnded InputChanged JumpRequest Event FocusLost LastInputTypeChanged",
+		"%w+"
 	)
 do
 	events[name] = true
@@ -583,7 +583,7 @@ local function open(path: string)
 					for k, v in goal do
 						item[k] = v
 					end
-					tween.Completed.fire()
+					tween.Completed.fire(roblox.Enum.PlaybackState.Completed)
 				end)
 			end
 			function tween.Cancel()

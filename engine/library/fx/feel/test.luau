@@ -10,6 +10,17 @@ return function(t: any)
 			end
 		end
 	end)
+	t.test("every voice says everything a shop needs, and hovering never drowns it", function()
+		for name, voice in M.voices do
+			for _, kind in { "press", "open", "back", "buy", "deny" } do
+				assert(voice[kind] and M.spare[kind], name .. " has no " .. kind)
+			end
+			for _, say in voice do
+				t.expect(say.id > 0 and say.volume <= 0.8 and say.speed > 0.5 and say.speed < 1.6).toBe(true)
+			end
+			t.expect(not voice.hover or voice.hover.volume < voice.press.volume / 2).toBe(true)
+		end
+	end)
 	t.test("a streak climbs and stops at the top", function()
 		t.expect(M.climb(1)).toBe(0)
 		t.expect(M.climb(3)).toBe(4)

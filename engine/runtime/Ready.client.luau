@@ -3,6 +3,7 @@ local root = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge")
 if not root:GetAttribute("EntryOpen") then
 	local player = game:GetService("Players").LocalPlayer
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "TeamStart"
 	gui.ResetOnSpawn = false
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets

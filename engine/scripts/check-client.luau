@@ -182,7 +182,95 @@ end
 if process.args[2] and not process.args[3] then
 	-- Hands the interface to a preview.
 	local phone = process.args[2] == "phone"
-	print("RISEBRICK_SCREEN " .. serde.encode("json", client.rects(if phone then 667 else 1280, if phone then 375 else 720)))
+	print("RISEBRICK_SCREEN " .. serde.encode("json", client.rects(if phone then 667 else 1280, if phone then 375 else 720, true)))
+end
+-- Every button moves and speaks when it is pressed, and is large enough for a
+-- thumb. Frightening games keep their windows without colour.
+local style = client.system("ui/style")
+local said: { string } = {}
+if feel then
+	feel.Said:Connect(function(kind)
+		table.insert(said, kind)
+	end)
+end
+local pressed = 0
+local function hold(root: any, when: string)
+	for _, node in root:GetDescendants() do
+		if not node:IsA("GuiButton") or not node.Parent then
+			continue
+		end
+		if node.Text == "" and node.BackgroundTransparency == 1 then
+			-- An invisible area for taps.
+			continue
+		end
+		if not node:GetAttribute("Styled") then
+			complain(`The button {node.Name} {when} does not use ui/style`)
+			continue
+		end
+		local act = node:GetAttribute("Act")
+		local before = #said
+		node.MouseEnter.fire()
+		node.MouseButton1Down.fire()
+		world.run(0.1)
+		node.MouseButton1Up.fire()
+		node.MouseLeave.fire()
+		pressed += 1
+		if feel and act ~= "none" and #said == before then
+			complain(`The button {node.Name} {when} makes no sound`)
+		end
+	end
+	for _, b in client.rects(667, 375) do
+		if (b.class == "TextButton") and b.name:find("Window", 1, true) and math.min(b.w, b.h) < 34 then
+			complain(`The button {b.name} is too small for a thumb`)
+		end
+		if style and style.cfg.frame == "bare" and b.clear < 0.9 and b.name:find("Window", 1, true) then
+			local c = r.Color3.fromHex(b.color)
+			if math.max(c.R, c.G, c.B) - math.min(c.R, c.G, c.B) > 0.3 then
+				complain(`{b.name} is too colourful for a frightening game`)
+			end
+		end
+	end
+end
+-- Buying answers both ways: too poor, then rich enough.
+local function trade(w: any)
+	local money = world.system("economy/currency")
+	local function button(): any
+		local take = w.frame:FindFirstChild("Take", true)
+		return take or w.frame:FindFirstChild("Buy", true)
+	end
+	if not money or not button() then
+		return
+	end
+	local function push(want: string)
+		local from = #said
+		button().Activated.fire()
+		world.run(0.3)
+		if feel and not table.find(said, want, from + 1) then
+			complain(`The shop does not say "{want}"`)
+		end
+		world.run(1.5)
+	end
+	local function yes(): boolean
+		return true
+	end
+	if money:Balance(p, "Coins") > 0 then
+		money:Buy(p, "Coins", money:Balance(p, "Coins"), yes)
+	end
+	world.run(0.2)
+	push("deny")
+	if #world.system("economy/shop").cfg.offers == 0 then
+		-- Only passes and products, and those need Roblox to be bought.
+		settled("refusing")
+		return
+	end
+	money:Grant(p, "Coins", 1e6, yes)
+	world.run(0.2)
+	local before = p:GetAttribute("Owned")
+	push("buy")
+	if p:GetAttribute("Owned") == before then
+		complain("The first thing in the shop cannot be bought")
+	end
+	settled("buying")
 end
 local keys = 0
 local names: { string } = {}
@@ -199,12 +287,17 @@ for _, name in names do
 	settled("key " .. name)
 	if name == "RiseMenu" then
 		measure(client, "with the menu open")
+		hold(client.gui, "in the menu")
 		client.press(name)
 	end
 end
 -- Every window opens, fits both screens and gives way to the next one.
 local dock = client.system("ui/dock")
 for _, w in if dock then dock.windows else {} do
+	if process.args[4] and process.args[3] == w.id then
+		-- A preview shows the shop of somebody who has played a while.
+		p:SetAttribute("Coins", tonumber(process.args[4]))
+	end
 	w:Open()
 	world.run(0.5)
 	settled("window " .. w.id)
@@ -212,9 +305,18 @@ for _, w in if dock then dock.windows else {} do
 	measure(client, "with the window " .. w.id .. " open")
 	if process.args[3] == w.id then
 		local phone = process.args[2] == "phone"
-		print("RISEBRICK_SCREEN " .. serde.encode("json", client.rects(if phone then 667 else 1280, if phone then 375 else 720)))
+		print("RISEBRICK_SCREEN " .. serde.encode("json", client.rects(if phone then 667 else 1280, if phone then 375 else 720, true)))
 	end
+	hold(w.frame, "in " .. w.id)
+	if w.id == "Shop" and w.frame then
+		trade(w)
+	end
+	settled("buttons in " .. w.id)
 	w:Close()
+end
+if dock then
+	hold(client.gui, "on the screen")
+	settled("buttons")
 end
 -- Losing health and coming back must not break the interface.
 local h = p.Character:FindFirstChildOfClass("Humanoid")
@@ -232,6 +334,7 @@ print(
 			clientPrompts = used,
 			clientAnswers = answered,
 			clientTexts = texts,
+			clientButtons = pressed,
 			clientSounds = #client.sounds,
 			clientParticles = client.particles,
 		})

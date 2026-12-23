@@ -29,6 +29,7 @@ function S:Start()
 	trail.Enabled = false
 	trail.Parent = workspace.Terrain
 	local sign = Instance.new("BillboardGui")
+	sign.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	sign.Name = "Guide"
 	sign.Size = UDim2.fromOffset(38, 38)
 	sign.StudsOffset = Vector3.new(0, 5, 0)

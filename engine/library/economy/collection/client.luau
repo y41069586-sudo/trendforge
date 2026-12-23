@@ -20,38 +20,63 @@ local function fill(body: ScrollingFrame, window: any)
 	end
 	window.head.Text = S.style:Words(`Collection {player:GetAttribute("Found") or 0} of {#S.cfg.kinds}`)
 	local layout = Instance.new("UIGridLayout")
-	layout.CellSize = UDim2.new(0.25, -8, 0, 118)
-	layout.CellPadding = UDim2.fromOffset(8, 8)
+	layout.CellSize = UDim2.new(0.25, -12, 0, 124)
+	layout.CellPadding = UDim2.fromOffset(10, 10)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = body
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 4)
+	pad.PaddingTop = UDim.new(0, 4)
+	pad.PaddingBottom = UDim.new(0, 8)
+	pad.Parent = body
 	local colors = S.style.colors
 	for i, kind in S.cfg.kinds do
 		local known = found[tostring(i)] == true
 		local tier = S.rules.tiers[kind.tier]
 		local tone = Color3.fromHex(tier.color)
-		local cell = dock:Card(body, UDim2.fromScale(1, 1), if known then colors.panel:Lerp(tone, 0.28) else colors.panel:Lerp(colors.ink, 0.07))
+		local cell, ground = dock:Slab(body, UDim2.fromScale(1, 1), i, if known then colors.panel:Lerp(tone, 0.62) else colors.panel:Lerp(tone, 0.14))
 		cell.Name = "Kind" .. i
 		cell.LayoutOrder = i
-		if known then
+		do
 			-- A picture made from the model itself, nothing is uploaded.
 			local view = Instance.new("ViewportFrame")
 			view.Size = UDim2.new(1, 0, 1, -42)
 			view.BackgroundTransparency = 1
 			view.Ambient = Color3.fromRGB(190, 195, 205)
 			local camera = Instance.new("Camera")
-			camera.CFrame = CFrame.lookAt(Vector3.new(4, 4.4, -8.5), Vector3.new(0, 2.1, 0))
 			camera.FieldOfView = 42
 			camera.Parent = view
 			view.CurrentCamera = camera
-			S.models:Make(kind.model).Parent = view
+			local model = S.models:Make(kind.model)
+			if not known then
+				-- Only the outline of what is still missing.
+				for _, part in model:GetChildren() do
+					if part:IsA("BasePart") then
+						part.Color = colors.panel:Lerp(Color3.new(0, 0, 0), 0.55)
+						part.Material = Enum.Material.Neon
+					end
+				end
+			end
+			-- Big finds step back until they fit.
+			local tall = 5
+			for _, part in model:GetChildren() do
+				if part:IsA("BasePart") and part.Transparency < 1 then
+					local p, h = part.Position, part.Size.Magnitude / 2.6
+					tall = math.max(tall, p.Y + h, (math.abs(p.X) + h) * 1.7)
+				end
+			end
+			camera.CFrame = CFrame.lookAt(Vector3.new(0.8, 0.88, -1.7) * tall, Vector3.new(0, tall * 0.44, 0))
+			model.Parent = view
 			view.Parent = cell
 		end
-		dock:Label(cell, "body", if known then kind.name else "???", UDim2.new(1, -8, 0, 20), UDim2.new(0, 4, 1, -40), 14)
-		dock:Label(cell, "soft", tier.name, UDim2.new(1, -8, 0, 16), UDim2.new(0, 4, 1, -20), 12)
+		local name = dock:Print(cell, ground, "body", if known then kind.name else "???", UDim2.new(1, -8, 0, 20), UDim2.new(0, 4, 1, -40), 15)
+		name.TextXAlignment = Enum.TextXAlignment.Center
+		local rank = dock:Print(cell, ground, "soft", tier.name, UDim2.new(1, -8, 0, 16), UDim2.new(0, 4, 1, -20), 13)
+		rank.TextXAlignment = Enum.TextXAlignment.Center
 	end
 end
 function S:Start()
-	local window = S.dock:Window({ id = "Collection", label = "Book", icon = "book", order = 2, fill = fill })
+	local window = S.dock:Window({ id = "Collection", label = "Book", title = "Collection 00 of 00", icon = "book", order = 2, fill = fill })
 	player:GetAttributeChangedSignal("Found"):Connect(function()
 		window:Badge("!")
 		window:Refresh()

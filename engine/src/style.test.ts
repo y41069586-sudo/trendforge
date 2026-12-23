@@ -43,6 +43,29 @@ describe("the idea decides how a game feels", () => {
     assert.notEqual(config(silly, "world/atmosphere").preset, "horror");
   });
 
+  test("shop, buttons and click sounds follow the mood", () => {
+    const look = (p: string) => {
+      const c = config(p, "ui/style");
+      return [c.catalog, c.frame, c.variety, config(p, "fx/feel").voice];
+    };
+    assert.deepEqual(look("Throw silly eggs into space and hatch cute pets"), [
+      "cards",
+      "tag",
+      feeling("Throw silly eggs into space and hatch cute pets").style.variety,
+      "toy",
+    ]);
+    assert.deepEqual(
+      look("Horror: collect lost dolls and sell them in a dark forest"),
+      ["board", "bare", 0, "dread"],
+    );
+    const castle = look("Medieval castle tycoon with knights");
+    assert.equal(castle[0], "book");
+    assert.equal(castle[3], "page");
+    const neon = look("Race futuristic cars through a neon city at night");
+    assert.equal(neon[1], "brackets");
+    assert.equal(neon[3], "beep");
+  });
+
   test("denied words and words inside words do not count", () => {
     assert.equal(readTone("Ein Obby ohne Horror").dread, 0);
     assert.equal(readTone("A calm lobby, no monsters").dread, 0);

@@ -8,14 +8,18 @@ function S:Init(cfg: any, ctx: any)
 	S.dock = ctx.systems["ui/dock"]
 	S.notify = ctx.systems["ui/notify"]
 end
-local function row(body: Instance, order: number, name: string, about: string, when: string): TextLabel
-	local card = S.dock:Card(body, UDim2.new(1, -8, 0, 58))
-	card.LayoutOrder = order
-	local title = S.dock:Label(card, "title", name, UDim2.new(1, -150, 0, 26), UDim2.fromOffset(14, 5), 18)
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	local text = S.dock:Label(card, "soft", about, UDim2.new(1, -150, 0, 20), UDim2.fromOffset(14, 32), 15)
-	text.TextXAlignment = Enum.TextXAlignment.Left
-	local clock = S.dock:Label(card, "value", when, UDim2.fromOffset(118, 30), UDim2.new(1, -130, 0.5, -15), 18)
+local pictures: { [string]: string } = { coins = "coins", luck = "luck", power = "dumbbell" }
+local function row(body: Instance, order: number, event: any, when: string): TextLabel
+	local dock = S.dock
+	local card, color = dock:Row(body, {
+		order = order + 1,
+		title = event.name,
+		about = S.rules.text(event) .. " for everybody",
+		icon = pictures[event.effect] or "clock",
+		side = 142,
+	})
+	local clock = dock:Print(card, color, "value", when, UDim2.new(), UDim2.new(), 19)
+	dock:Side(clock, 122, 30)
 	clock.TextXAlignment = Enum.TextXAlignment.Right
 	return clock
 end
@@ -41,16 +45,14 @@ function S:Start()
 		label = "Events",
 		icon = "clock",
 		order = 4,
+		high = math.max(220, 90 + #S.cfg.list * 70),
 		fill = function(body: Instance)
 			table.clear(clocks)
-			local list = Instance.new("UIListLayout")
-			list.Padding = UDim.new(0, 8)
-			list.SortOrder = Enum.SortOrder.LayoutOrder
-			list.Parent = body
+			S.dock:List(body)
 			local slot = S.rules.at(math.floor(now()), S.cfg.every, S.cfg.minutes, #S.cfg.list)
 			for turn = 0, #S.cfg.list - 1 do
 				local event = S.cfg.list[(slot.index - 1 + turn) % #S.cfg.list + 1]
-				local label = row(body, turn, event.name, S.rules.text(event) .. " for everybody", wait(turn))
+				local label = row(body, turn, event, wait(turn))
 				table.insert(clocks, { label = label, turn = turn })
 			end
 		end,

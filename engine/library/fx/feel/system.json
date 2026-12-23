@@ -1,7 +1,7 @@
 {
   "id": "fx/feel",
   "title": "Game feel",
-  "summary": "Sound, music, particles, camera kicks and button reactions for whatever happens. Listens to installed systems on its own, answers every prompt and says why something was refused (rules, areas, checkpoints, objectives, shop, health, doors, combat, agents). Server :Cue(playerOrAll, name, {at, text}) for custom events with names collect, reward, coins, open, gate, lap, finish, fall, deny, hurt, alert, fail, step, tick. Client :Mood(name) and :Heat(amount) steer the music, which grows with the action. Uses only sounds that ship with Roblox, no uploads.",
+  "summary": "Sound, music, particles, camera kicks and button reactions for whatever happens. Listens to installed systems on its own, answers every prompt and says why something was refused (rules, areas, checkpoints, objectives, shop, health, doors, combat, agents). Server :Cue(playerOrAll, name, {at, text}) for custom events with names collect, reward, coins, open, gate, lap, finish, fall, deny, hurt, alert, fail, step, tick. Client :Mood(name) and :Heat(amount) steer the music, which grows with the action. Buttons speak with the voice of the game: click, open, back, bought and refused, from free sounds of Roblox and its partner libraries. If one does not load, a built-in tone takes its place. No uploads.",
   "genres": ["any"],
   "dependsOn": ["core/signal", "core/net", "ui/style"],
   "config": {
@@ -12,6 +12,12 @@
       "description": "Scale, tempo and chords of the music"
     },
     "music": { "type": "number", "min": 0, "max": 1, "default": 0.3, "description": "Music level, 0 for none" },
+    "voice": {
+      "type": "enum",
+      "values": ["toy", "tap", "beep", "page", "soft", "dread"],
+      "default": "tap",
+      "description": "How buttons and shops sound: toy for loud playful games, tap for businesses and races, beep for the future, page for old worlds, soft for calm games, dread for horror (switches and latches)"
+    },
     "effects": { "type": "number", "min": 0, "max": 1, "default": 0.6, "description": "Level of reaction sounds" },
     "camera": { "type": "number", "min": 0, "max": 1, "default": 0.7, "description": "Strength of camera kicks. Players who prefer reduced motion never get them" }
   }

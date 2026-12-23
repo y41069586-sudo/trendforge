@@ -57,6 +57,7 @@ end
 
 local function buildGui(cutscene: any): (ScreenGui, TextLabel, TextButton?, { Frame })
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "TrendforgeCutscene"
 	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false

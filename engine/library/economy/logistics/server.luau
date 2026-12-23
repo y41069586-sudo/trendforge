@@ -4,6 +4,7 @@ local names: { [string]: string } =
 	{ care = "Clinic", repair = "Workshop", rest = "Lounge", travel = "Terminal", research = "Research" }
 local function marker(station: BasePart, title: string)
 	local tag = Instance.new("BillboardGui")
+	tag.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	tag.Size = UDim2.fromOffset(150, 29)
 	tag.AlwaysOnTop = true
 	tag.Enabled = false

@@ -58,6 +58,7 @@ end
 local ui: any = {}
 local function screen()
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "Launch"
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 12

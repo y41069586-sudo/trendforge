@@ -1,6 +1,7 @@
 --!strict
 local S = {} :: any
 function S:Init(cfg: any, ctx: any)
+	S.cfg = cfg
 	S.Purchased = ctx.shared["core/signal"].new()
 	local inventory = ctx.systems["player/inventory"]
 	local save = ctx.systems["core/save"]

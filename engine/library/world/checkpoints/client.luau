@@ -8,6 +8,7 @@ function S:Init(_cfg: any, ctx: any)
 end
 function S:Start()
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "Run"
 	gui.ResetOnSpawn = false
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
@@ -33,6 +34,7 @@ function S:Start()
 	pad.Parent = text
 	-- A marker over the next gate, so the way is clear without a map.
 	local marker = Instance.new("BillboardGui")
+	marker.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	marker.Size = UDim2.fromOffset(34, 34)
 	marker.AlwaysOnTop = true
 	marker.LightInfluence = 0

@@ -1,0 +1,23 @@
+{
+  "id": "ui/icon",
+  "title": "Pictures for interfaces",
+  "summary": "Small 3D pictures made of parts for shops, buttons and rewards, nothing is uploaded. Client :Make(parent, name, {color, second}) returns a ViewportFrame lit for the mood of the game, set Size and Position on it. Names: coin coins chest shoe trail bag luck flask battery torch key heart bolt star crown magnet clock gift book trade gear shop medkit shield pickaxe egg paw apple scroll gem dumbbell crate rocket sword fish wood shell flower ticket wheel sock piggy chip core wallet ring locket case tag moneybag seal. Shared guess(text) and face(name, about) find a fitting name from words. `own` adds pictures for things only this game has, each as model lines form|x,y,z|w,h,d|hex|material|tilt inside a box of 4 with the ground at y 0 and the front at -z.",
+  "genres": ["any"],
+  "dependsOn": ["ui/style", "world/models"],
+  "config": {
+    "own": {
+      "type": "list",
+      "maxItems": 24,
+      "default": [],
+      "description": "Pictures only this game has",
+      "items": {
+        "type": "object",
+        "description": "Picture",
+        "fields": {
+          "name": { "type": "string", "maxLength": 40, "description": "Name, used before the built-in ones" },
+          "lines": { "type": "list", "maxItems": 24, "description": "Model lines", "items": { "type": "string", "maxLength": 90, "description": "form|x,y,z|w,h,d|hex|material|tilt" } }
+        }
+      }
+    }
+  }
+}
