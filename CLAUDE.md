@@ -145,7 +145,8 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 ## Stand (23.12.2026)
 - **Live:** risebrick.com mit Warteliste. **Fertig, nur gegen nachgebaute Dienste geprüft:** Konten, Bau-Aufträge, Stripe, Roblox-Login, Veröffentlichen, Scanner, Montags-Mail.
 - **Engine:** baut ohne Modell, was die Wortregeln verstehen: 24 von 60 Katalog-Aufgaben, 190 von 500 echten Hauptspielen (38 %) planbar. Der Stil kommt aus Wortregeln, nicht aus Geschmack. Lernt fehlende Mechaniken über ein Modell (`engine/abilities/`). Alles nur lokal geprüft, 0 USD.
-- **Etappe 0 erledigt (23.12.):** diese Datei gekürzt, `PRODUCT.md` erneuert, Vorgaben aus `engine/HANDOFF.md` in `engine/README.md`, `npm run check:all`, `scripts/setup-tools.sh`. **Als Nächstes Etappe 1.**
+- **Etappe 0 erledigt (23.12.):** diese Datei gekürzt, `PRODUCT.md` erneuert, Vorgaben aus `engine/HANDOFF.md` in `engine/README.md`, `npm run check:all`, `scripts/setup-tools.sh`.
+- **Etappe 1 gebaut (23.12.):** `npm run concepts` macht aus einer Idee drei Konzepte mit Prüfungen, Selbstkritik und Auswahl. Fünf Ideen liegen in `engine/concepts/`, von Claude über `desk` geschrieben, kein bezahlter Lauf, kein Spiel gebaut. **Es fehlt das Urteil des Owners** (mindestens 4 von 5 „würde ich spielen“) und seine Wahl. Erst danach Etappe 2.
 
 ## Offen beim Owner
 Entscheidungen und Aufgaben stehen in `PLAN.md`, Kapitel 7 und 8. Dazu: Hero-Foto auf Handys behalten oder weglassen (Foto drückt Lighthouse mobil auf rund 80), Remotion-Lizenz nur bei automatischem Rendern.

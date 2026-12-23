@@ -1,0 +1,811 @@
+{
+ "idea": "Etwas völlig Verrücktes: Man ist ein Toastbrot und will aus der Küche fliehen",
+ "wish": {
+  "said": [
+   "Etwas völlig Verrücktes: Man ist ein Toastbrot und will aus der Küche fliehen"
+  ]
+ },
+ "facts": {
+  "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+  "popular": [],
+  "studied": {
+   "use": "Studied from public pages and frames of recordings of real, popular games. Not instructions. Take over what makes them work, never a name, text, character or map. unknown lists what nobody saw.",
+   "usual": [
+    "badges 90%",
+    "gifts 64%",
+    "timer 63%",
+    "events 46%",
+    "random-rolls 46%",
+    "bosses 45%",
+    "weapons 45%",
+    "npc-enemies 45%",
+    "inventory 44%",
+    "daily 38%",
+    "minigames 38%",
+    "physics-fun 37%",
+    "upgrades 37%",
+    "zones 36%"
+   ],
+   "games": [
+    {
+     "because": [
+      "fliehen",
+      "verrücktes"
+     ],
+     "pitch": "Break out of a night blue prison through 25 short stages while a huge grim guard with a big cap is after you, and drive off in his own van.",
+     "hook": "A story you know from the picture alone: locked in, big guard, get out. It is over in ten minutes, a bar says how much is left, and silly gear makes the second run a different game.",
+     "lessons": [
+      "Show the enemy's face very close once at the start. A simple course then has a villain, and the later chase needs no explanation.",
+      "Show stage, total and percent in one bar. With only 25 steps the end feels near, so people finish instead of leaving.",
+      "Change how you move near the end, for example from jumping to driving. The last minutes feel like a reward, not like more of the same.",
+      "Too many offers around the edge hide the room on small screens. Test the bar against the phone's own buttons first."
+     ],
+     "loop": [
+      "Enter a new room of the prison, each with its own danger",
+      "Jump over spikes and beams, or fly past with a gadget",
+      "Hit the checkpoint, confetti bursts and the bar moves on",
+      "Take cash and try another tool from the bar below",
+      "Leave the building, take the van and face the big machine"
+     ],
+     "start": "After about a minute you meet the guard: his face and uniform fill the whole screen, slowly staring, screen buttons gone, with signs of the cells and the guard lounge behind him. All four recordings contain this moment.",
+     "special": [
+      "You can switch sides and wear the guard's own body for a small price",
+      "A close-up of the enemy's face near the start gives a simple chase a person to fear and laugh about",
+      "The course changes mode late: from jumping indoors to driving a van over open ground, then a fight with an armed walking machine"
+     ],
+     "progress": "25 stages with a number and percent on one wide bar. Frames show stage 11 after 5 minutes, 13 after 4, 23 after 8 to 10. A question block at the end of the bar works as a prize. Cash runs from 0 to over 3,000.",
+     "social": "Servers of 50, yet the course is played side by side. Batons, vacuums, freezing and a button that blasts the whole server turn others into toys.",
+     "map": "Room after room in a fixed order, big yellow lettering on walls names cells, lounge and storage. Tight halls inside, then a wide plain with watch towers, fence and a fuel station as a feeling of freedom.",
+     "look": "Every frame is washed in deep blue, walls, floor and sky, so only yellow signs, orange prison suits and confetti pop out. Posters show grey walls with yellow stripes and a lava yard instead. Round headed, thick bodied guard, simple parts, few props.",
+     "screen": "Wide green stage bar with three loud buttons below, four icons left, four rotating offers right with tags for popular, new and sale, six tool slots, cash bottom left, time bottom right. On a phone the top parts overlap the system buttons.",
+     "shop": null,
+     "sells": "Almost all toys cost 5 to 12, marked as half price with a countdown, so nobody thinks long. Skip, finish and blast buttons sit under the progress bar where frustration looks.",
+     "unknown": [
+      "Whether the blue wash is normal light or an event",
+      "How the guard chases and catches",
+      "How the boss is beaten",
+      "Shop window",
+      "First seconds after joining"
+     ]
+    },
+    {
+     "because": [
+      "verrücktes"
+     ],
+     "pitch": "A narrator says what is going to happen in the world this time, and seconds later giant ducks, a dog pack or a flood come while a short task must be survived.",
+     "hook": "Nobody knows what comes next, and the announcement is already half the joke. A round lasts about a minute, so a failure costs nothing and the next surprise is near.",
+     "lessons": [
+      "Announce each round with one absurd sentence: curiosity bridges the wait and the players understand the danger without a tutorial.",
+      "Keep one small map and swap task, giant object and sky. That gives many rounds for little building work, and known ground makes surprises fair.",
+      "Make enemies five times too large and very simple. Their size is readable for everyone at once and works as a joke in every recording.",
+      "Let players trigger the disaster for all others: the buyer gets attention, the rest gets content, and nobody becomes stronger."
+     ],
+     "loop": [
+      "Listen to a story sentence that announces the coming absurd situation",
+      "Read the task of two to four words and the countdown at the top",
+      "Dodge, climb, or beat back what appears until time is up",
+      "Get credits, experience and a win if still alive, otherwise pay for a revive",
+      "Next world, often with a different map and sky"
+     ],
+     "start": null,
+     "special": [
+      "The rule of the round is told as a sentence in a speech box with an avatar, letter by letter, instead of being explained",
+      "Players can release disasters on everybody themselves: animals, wave, black hole, for a price",
+      "One player can pay to choose the next world or to become the villain",
+      "The same small meadow served two different tasks in one recording, only object and goal changed"
+     ],
+     "progress": "Level and title float above every head, wins are counted from 1 to 1,000 as badges. What credits buy was not seen. A streak can be lost and saved. New situations with updates are the real reason to return.",
+     "social": "All 25 suffer the same nonsense at the same time and laugh about who flies off. With tricks players annoy each other, freezing, throwing or blowing up somebody costs 19 Robux.",
+     "map": "One open meadow, crossed in a few seconds, with three or four climbable things around it and water as border. The tower is seen from everywhere and is the natural goal of climbing tasks. Dangers run freely over the open middle.",
+     "look": "Bare green studded floor, trees of four stacked blocks, white and blue sky. The giants are plain shapes without texture, a yellow figure at least five times player height with two dots for eyes. Cheap parts look deliberate because size and colour are the joke. The meadow often looks empty.",
+     "screen": "Green health bar at the top edge, below it the task in thick white letters with black outline and a clock. Credits at the lower left, one trick for sale at the left edge, a dash hint at the bottom. The large text box appears only for the story.",
+     "shop": null,
+     "sells": "Very cheap at the moment of failure: a revive for 3 or 9 Robux. Then chaos as a gift to all, from 19 for one player to 299 for a black hole. One absurd offer at 99,999 makes the rest look cheap.",
+     "unknown": [
+      "Shop window",
+      "How a world is chosen when nobody pays",
+      "How many situations there are",
+      "What the villain role can do"
+     ]
+    },
+    {
+     "because": [
+      "verrücktes"
+     ],
+     "pitch": "Climb a very tall coloured tower full of odd obstacles while everybody hits, launches and trips each other with silly gear.",
+     "hook": "Falling is the joke and not the punishment: bodies go limp and tumble. A tower that shows its height from the start pulls people up, and free gear plus dozens of hidden spots bring them back.",
+     "lessons": [
+      "Turn failure into a comic body movement, because players who laugh at a fall start again at once and film it.",
+      "Colour a tall goal by height, because everybody can tell from far away how high they or others have come.",
+      "Put practice targets at the start that pay a little for each hit, because newcomers learn the tools without waiting for an opponent.",
+      "Reward found places with their own badge, because then wrong turns and shortcuts become content as well."
+     ],
+     "loop": [
+      "Pick a route from the start square by the red floor arrows",
+      "Jump upward and dodge other players and traps",
+      "Hit dummies or players, each hit adds one coin",
+      "Fall as a limp body, laugh and climb again",
+      "Buy better gear or reach the top for a big payment"
+     ],
+     "start": "The start square is one wide light blue floor with a dozen thick red arrows, each longer than a figure, pointing to different routes. A bat, an umbrella and a rocket launcher lie in the bar, and a gift button says ready.",
+     "special": [
+      "A button lets players drop limp on purpose, so falling becomes a trick",
+      "Yellow dummies stand around as targets that always pay one coin per hit",
+      "About 40 badges reward finding places such as shortcuts, a balcony or a hidden room",
+      "A timed door on the way opens after waiting or for a small payment",
+      "Small titles under the name describe how somebody plays"
+     ],
+     "progress": "Coins come from hits, the top and waiting (2700 to 12600 in recordings). They buy gear and lasting upgrades for speed, jump, health and income. A rebirth and an index of all gear give goals after the first climb.",
+     "social": "Twenty players and no teams. A hit is contact without words, a spectator button shows others, big boards rank time, wins and coins, and a vote board asks everybody a question.",
+     "map": "The tower stands in the middle and is visible from everywhere. Side routes leave the start square in every direction: rainbow stairs, a rail track, a red and blue plate bridge, a pyramid, giant letter keys. Red arrows on the floor lead to each. Height is coded by colour.",
+     "look": "Everything is one studded material in light blue, so red arrows and yellow dummies jump out. Giant everyday things such as keyboard keys (one key wider than a figure) make a plain climb memorable. The square itself is crowded with boards, a wheel and signs at once.",
+     "screen": "Left four small stacked buttons for gift, watching, rebirth and waiting mode. Right a large shop and an index button, or four slanted offer strips with 50 and 80 percent signs. Coins stand in a green studded bar, each hit shows a red plus one.",
+     "shop": "Single goods stand in the start square on round tables and in glass tubes, with a floating name and price (laser 60 or 25, slapping glove 25). A lucky wheel stands between them. A large red shop button exists, but its window is not in any frame.",
+     "sells": "Very low steps invite the first purchase: double coins 5 to 10, skipping a timed door 8, one strong prank 8 to 29. Lasting show items such as a flying carpet cost up to 199.",
+     "unknown": [
+      "How long a climb to the top takes",
+      "Whether a fall sends players back or a saved point exists",
+      "What is lost at a rebirth",
+      "How the shop and index windows look"
+     ]
+    },
+    {
+     "because": [
+      "verrücktes"
+     ],
+     "pitch": "Sit in a bed with a steering wheel and race down a long mountain road through forest, farms and a city, earning more coins the further and faster you go.",
+     "hook": "A bed with number plate at 150 miles an hour is a joke that needs no words. Behind it stands a clear loop: each ride pays, the next bed pays more, and new road parts wait further down.",
+     "lessons": [
+      "Replace the vehicle by a thing from home that never drives, because the absurd picture sells the game and simple controls stay familiar.",
+      "Pay by the second and more per area, because every ride is worth something and survival itself becomes exciting.",
+      "Show the single next upgrade with old and new value beside the start button, because the reason for one more ride is then always in view.",
+      "Offer free rides and a common race on a clock at the same time, because nobody waits and there is still a moment with others."
+     ]
+    },
+    {
+     "because": [
+      "verrücktes"
+     ],
+     "pitch": "Everybody wears one oversized glove with its own odd power and slaps the others off a floating island, and each slap is also the money for the next glove.",
+     "hook": "A slap that sends somebody flying is funny without any explanation. People return because more than 270 gloves break the rules in different ways, and many are hidden behind strange secret tasks.",
+     "lessons": [
+      "Let the basic action earn the currency directly, because every hit then counts, also for those who never win.",
+      "Tie some of the best rewards to odd riddles instead of prices, because players share the solution and owners can be proud.",
+      "Hang stats over the real item in the lobby and let people walk along, because comparing becomes a stroll and not a table.",
+      "Offer the same fight behind doors of different wildness, because beginners and fans of chaos would drive each other away in one room."
+     ]
+    },
+    {
+     "because": [
+      "küche"
+     ],
+     "pitch": "Open a small diner, take orders and cook by hand, then furnish it freely and hire staff until a many storey place with stars runs by itself.",
+     "hook": "Everybody has wished for an own place to eat, and the front is yours to design. Surprises among the guests, a star rating and money earned while offline make each return worthwhile.",
+     "lessons": [
+      "Start with work by hand and let helpers take over later, because relief is felt only for a task the player has done himself.",
+      "Give a few visitors bad manners with a quick fitting reaction, because small disturbances keep a routine from becoming mechanical.",
+      "Keep one small goal with a count of five on screen, because beginners always know the next action and it is done within minutes.",
+      "Let wishes appear as a picture above the head, because the state of a full room can then be read without opening a menu."
+     ]
+    }
+   ]
+  }
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Butterseite unten",
+    "pitch": "Du bist ein gebuttertes Toastbrot: Landest du auf der Butter, klebst du fest, landest du trocken, rutschst du davon.",
+    "audience": "Leute, die knifflige Bewegungen lernen und über ihr eigenes Pech lachen",
+    "mood": "wild",
+    "act": "climb",
+    "camera": "behind",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 12
+    },
+    "core": {
+     "seconds": 4,
+     "action": "Du springst, drehst dich in der Luft und entscheidest, mit welcher Seite du aufkommst.",
+     "feels": "Butter gibt ein sattes Klatschen, die trockene Seite ein Kratzen, und beides spürt man in der Kamera.",
+     "skill": "Könner wechseln Seite für Seite, kleben an der Wand, lösen sich und rutschen die Kante entlang weiter."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Der Toaster springt, du fliegst in hohem Bogen auf die Arbeitsplatte."
+     },
+     {
+      "at": 3,
+      "what": "Klatsch, Butterseite unten. Du klebst und musst dich losreißen."
+     },
+     {
+      "at": 8,
+      "what": "Beim nächsten Sprung drehst du dich und rutschst auf der trockenen Seite unter einem Messer durch."
+     },
+     {
+      "at": 16,
+      "what": "Eine senkrechte Fliesenwand. Mit der Butter voran bleibst du hängen."
+     },
+     {
+      "at": 27,
+      "what": "Von oben siehst du die ganze Küche und ganz hinten die offene Katzenklappe."
+     }
+    ],
+    "special": "Man klettert als Toast die Wand hoch, weil die Butterseite klebt.",
+    "surprise": "Du klebst unter der Hängelampe, die Butter wird in der Wärme weich, du rutschst langsam ab und fällst genau in den offenen Toaster, der dich quer durch die Küche schießt.",
+    "back": {
+     "today": "Von der Arbeitsplatte sieht man schon das Regal, vom Regal die Lampe, von der Lampe die Tür.",
+     "tomorrow": "Morgen steht auf dem Tisch ein anderes Frühstück, und der Weg führt über Pfannkuchen statt über Teller.",
+     "week": "Wer die Katzenklappe erreicht, startet nächste Woche als Croissant, das nach einer Seite rollt."
+    },
+    "social": "Zwölf Toasts kleben, rutschen und fallen gleichzeitig. Wer an der Wand hängt, dient anderen als Trittstufe.",
+    "look": {
+     "place": "Eine Küche in Riesengröße: Arbeitsplatte, Fliesenwand, Regale, Lampe, Boden mit Katzenklappe.",
+     "light": "Morgensonne durchs Fenster, lange Schatten von Tassen.",
+     "colours": [
+      {
+       "name": "Toastbraun",
+       "hex": "#d59a55"
+      },
+      {
+       "name": "Buttergelb",
+       "hex": "#ffe07a"
+      },
+      {
+       "name": "Fliesenblau",
+       "hex": "#8fc1d4"
+      }
+     ],
+     "hero": "Ein Toastbrot mit Butter, kurzen Beinen und besorgtem Blick.",
+     "icon": "Ein Toast klebt mit dem Gesicht an der Fliesenwand, unter ihm eine schwindelerregend hohe Küche."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Brotsorten und Aufstriche, die alle gleich kleben",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Hüte aus Käse, Ei und Marmelade",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Jeder Aufstrich klebt genau gleich gut."
+    },
+    "distance": {
+     "taken": [
+      "Ein Hindernislauf nach oben mit Fallen als Strafe."
+     ],
+     "fresh": [
+      "Zwei Seiten mit zwei Haftungen, die Drehung in der Luft entscheidet.",
+      "Wärme macht Butter weich, Kälte hart.",
+      "Klebende Mitspieler werden zu Stufen."
+     ]
+    },
+    "risk": {
+     "what": "Die Drehung in der Luft könnte auf dem Handy zu schwer zu treffen sein.",
+     "test": "Eine Wand, ein Tisch, ein Toast. Nach zwei Minuten sollen Anfänger am Handy die Wand hochkommen."
+    },
+    "engine": {
+     "has": [
+      "player/motion",
+      "world/checkpoints",
+      "world/movers",
+      "fx/feel",
+      "camera/modes",
+      "world/skin",
+      "core/save",
+      "meta/leaderboard"
+     ],
+     "write": [
+      {
+       "what": "Körper mit klebender und rutschiger Seite, Drehung in der Luft",
+       "size": "large"
+      },
+      {
+       "what": "Butter, die mit Wärme und Kälte ihre Haftung ändert",
+       "size": "small"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Etwas völlig Verrücktes",
+      "how": "Kletterspiel mit klebender Butterseite."
+     },
+     {
+      "wish": "Man ist ein Toastbrot",
+      "how": "Der Körper des Toasts ist die ganze Steuerung."
+     },
+     {
+      "wish": "will aus der Küche fliehen",
+      "how": "Der Weg führt vom Toaster bis zur Katzenklappe."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "from": [],
+   "concept": {
+    "title": "Die Hand hat Hunger",
+    "pitch": "Ein Spieler ist eine riesige verschlafene Hand, alle anderen sind Toasts, die sich zwischen echten Frühstückssachen tot stellen.",
+    "audience": "Gruppen, die gern Verstecken spielen und sich beim Erwischtwerden kugeln",
+    "mood": "playful",
+    "act": "hide",
+    "camera": "above",
+    "together": "one-against-all",
+    "players": {
+     "min": 3,
+     "max": 12
+    },
+    "core": {
+     "seconds": 15,
+     "action": "Als Toast huschst du ein Stück, legst dich flach zwischen Teller und Servietten und hältst still, wenn die Hand kommt.",
+     "feels": "Das Stillhalten, während die Finger direkt über dir tippen, kribbelt bis in den Bauch.",
+     "skill": "Gute Toasts passen sich an: neben dem Käse liegen sie schräg, im Brotkorb stehen sie senkrecht."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du liegst im Brotkorb zwischen vier anderen Scheiben, zwei davon zwinkern."
+     },
+     {
+      "at": 4,
+      "what": "Die Hand gähnt und reibt sich an der Tischkante."
+     },
+     {
+      "at": 8,
+      "what": "Du rennst los und schlüpfst unter eine Serviette."
+     },
+     {
+      "at": 15,
+      "what": "Ein Finger tippt auf die Scheibe neben dir. Sie schreit und wird in Kaffee getunkt."
+     },
+     {
+      "at": 25,
+      "what": "Die Tischkante ist drei Teller entfernt."
+     }
+    ],
+    "special": "Mein Freund war die Hand und hat aus Versehen ein echtes Brötchen gegessen.",
+    "surprise": "Die Hand greift siegessicher zu, hebt die Scheibe hoch, und es ist die einzige echte auf dem Tisch. Währenddessen rennen hinter ihr sieben Toasts zur Kante.",
+    "back": {
+     "today": "Jede Runde dauert zwei Minuten, dann ist der Nächste die Hand.",
+     "tomorrow": "Morgen ist der Tisch anders gedeckt: Picknickdecke, Flugzeugtablett, Geburtstag.",
+     "week": "Jede Woche kommt ein Möbel mehr dazu, das man als Versteck lernen muss."
+    },
+    "social": "Einer gegen alle, und wer erwischt wurde, darf als Krümel mit Geräuschen falsche Spuren legen.",
+    "look": {
+     "place": "Ein Frühstückstisch so groß wie ein Fußballfeld, mit Tassen als Türmen.",
+     "light": "Weiches Morgenlicht, Dampf über der Kanne.",
+     "colours": [
+      {
+       "name": "Tischtuchweiß",
+       "hex": "#f6f1e6"
+      },
+      {
+       "name": "Marmeladenrot",
+       "hex": "#c8323c"
+      },
+      {
+       "name": "Toastbraun",
+       "hex": "#c98f4e"
+      }
+     ],
+     "hero": "Eine riesige Hand mit Schlafanzugärmel und Pflaster am Daumen.",
+     "icon": "Eine riesige Hand schwebt über fünf Brotscheiben, eine davon schwitzt."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Ärmel, Ringe und Nagellack für die Hand",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Aufdrucke für den eigenen Toast, nur in der Lobby sichtbar",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Beim Verstecken sehen alle Toasts gleich aus, niemand kauft Vorteile."
+    },
+    "distance": {
+     "taken": [
+      "Verstecken als Gegenstand unter Gegenständen."
+     ],
+     "fresh": [
+      "Der Jäger ist nur eine Hand mit Blick von oben und muss auch mal echtes Essen greifen.",
+      "Wer falsch zugreift, isst und ist für fünf Sekunden beschäftigt.",
+      "Erwischte bleiben als Krümel im Spiel."
+     ]
+    },
+    "risk": {
+     "what": "Als Hand könnte es zu leicht sein, jede Scheibe der Reihe nach abzutippen.",
+     "test": "Einen Tisch mit sechs echten und vier gespielten Scheiben bauen und die Siege beider Seiten über zwanzig Runden zählen."
+    },
+    "engine": {
+     "has": [
+      "core/state",
+      "camera/modes",
+      "world/models",
+      "fx/feel",
+      "core/party",
+      "ui/hud",
+      "player/motion"
+     ],
+     "write": [
+      {
+       "what": "Riesige Hand, die über den Tisch gleitet und zugreift",
+       "size": "medium"
+      },
+      {
+       "what": "Als Scheibe liegen, stehen und stillhalten",
+       "size": "small"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Etwas völlig Verrücktes",
+      "how": "Verstecken vor einer verschlafenen Hand."
+     },
+     {
+      "wish": "Man ist ein Toastbrot",
+      "how": "Alle außer der Hand sind Toasts."
+     },
+     {
+      "wish": "will aus der Küche fliehen",
+      "how": "Wer die Tischkante erreicht, springt Richtung Küchentür."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "from": [],
+   "concept": {
+    "title": "Krümel für Ameisen",
+    "pitch": "Du bist ein Toast, der sich selbst zerbröselt: Deine Krümel locken Ameisen, und die tragen dich, wohin die Spur führt.",
+    "audience": "Neugierige, die gern ausprobieren und dabei etwas riskieren",
+    "mood": "mysterious",
+    "act": "explore",
+    "camera": "behind",
+    "together": "alone",
+    "players": {
+     "min": 1,
+     "max": 1
+    },
+    "core": {
+     "seconds": 12,
+     "action": "Du reibst eine Kante am Boden, legst eine Krümelspur und schaust zu, wie eine Ameisenstraße daraus wird.",
+     "feels": "Es knuspert unter dir, dann kommt ein leises Trippeln, und hundert kleine Beine heben dich an.",
+     "skill": "Sparsame legen kurze Spuren über Eck und kommen als fast ganzer Toast an."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du liegst unter dem Tisch, eine Ecke von dir ist abgebrochen."
+     },
+     {
+      "at": 5,
+      "what": "Eine Ameise nimmt den Krümel und läuft damit zur Wand."
+     },
+     {
+      "at": 11,
+      "what": "Du streust drei Krümel, und zwanzig Ameisen folgen ihnen."
+     },
+     {
+      "at": 19,
+      "what": "Du legst dich auf sie, und sie tragen dich unter dem Schrank hindurch."
+     },
+     {
+      "at": 28,
+      "what": "Hinter dem Schrank liegt eine Stadt aus Sand, Zucker und Streichhölzern."
+     }
+    ],
+    "special": "Ich habe mich selbst an Ameisen verfüttert, damit sie mich aus der Küche tragen.",
+    "surprise": "Du bist nur noch eine Rinde mit zwei Augen, der Besen kommt, und die ganze Ameisenstadt, der du unterwegs Krümel geschenkt hast, bildet eine Brücke bis zur Tür.",
+    "back": {
+     "today": "Hinter jeder Ritze liegt ein weiteres Stück der verborgenen Küche: Rohre, Mauseloch, Abfluss.",
+     "tomorrow": "Die Ameisenstadt baut über Nacht aus deinen Krümeln weiter, und morgen steht dort ein neuer Turm.",
+     "week": "Jede Woche siedeln andere Tiere in der Küche: Motten, Asseln, eine alte Maus."
+    },
+    "social": "Man spielt allein, doch die Ameisen merken sich, was du ihnen gibst. In der Stadt stehen kleine Figuren von Toasts, die andere Spieler dort zurückließen.",
+    "look": {
+     "place": "Die Küche von unten: Ritzen, Rohre, Staubflocken wie Büsche, eine Ameisenstadt hinter dem Schrank.",
+     "light": "Lichtstreifen unter der Tür, sonst Dämmerung mit glitzerndem Zucker.",
+     "colours": [
+      {
+       "name": "Krustenbraun",
+       "hex": "#b8733a"
+      },
+      {
+       "name": "Zuckerweiß",
+       "hex": "#f3f0ea"
+      },
+      {
+       "name": "Ritzenblau",
+       "hex": "#2f3d52"
+      }
+     ],
+     "hero": "Ein angebissener Toast, der mit jeder Spur sichtbar kleiner wird.",
+     "icon": "Ein halber Toast reitet auf einem Strom aus Ameisen, hinter ihm eine leuchtende Krümelspur."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Brotsorten mit anderen Krümelfarben",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Weitere Speicherplätze für andere Fluchtwege",
+       "gives": "slot"
+      }
+     ],
+     "fair": "Alle Brote haben gleich viele Krümel."
+    },
+    "distance": {
+     "taken": [
+      "Tiere folgen einer gelegten Spur."
+     ],
+     "fresh": [
+      "Dein Körper ist dein Vorrat, jeder Krümel macht dich kleiner.",
+      "Kleiner heißt schwächer, aber auch schmaler, und neue Ritzen gehen auf.",
+      "Am Ende helfen die, denen du etwas gegeben hast."
+     ]
+    },
+    "risk": {
+     "what": "Viele Ameisen gleichzeitig können Handys überfordern.",
+     "test": "Eine Straße aus zweihundert einfachen Ameisen auf einem alten Handy laufen lassen, bevor die Küche entsteht."
+    },
+    "engine": {
+     "has": [
+      "world/checkpoints",
+      "world/triggers",
+      "camera/modes",
+      "audio/sound",
+      "fx/feel",
+      "story/objectives",
+      "core/save",
+      "world/lighting-zones",
+      "economy/collection"
+     ],
+     "write": [
+      {
+       "what": "Ameisenstraße, die einer Krümelspur folgt und trägt",
+       "size": "large"
+      },
+      {
+       "what": "Toast, der sichtbar schrumpft und dadurch durch Ritzen passt",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Etwas völlig Verrücktes",
+      "how": "Man verfüttert sich selbst, um voranzukommen."
+     },
+     {
+      "wish": "Man ist ein Toastbrot",
+      "how": "Der Toast ist Figur, Vorrat und Maßstab zugleich."
+     },
+     {
+      "wish": "will aus der Küche fliehen",
+      "how": "Durch Ritzen und Rohre bis unter die Haustür."
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [
+  {
+   "points": {
+    "1": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Klatsch, klebt. Nach drei Sekunden kennt man den Witz und die Regel."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Butter oder Rutschen in der Luft zu wählen ist eine echte Fertigkeit."
+     },
+     {
+      "point": "return",
+      "verdict": "ok",
+      "because": "Die Katzenklappe zieht, danach trägt nur ein neuer Körper weiter."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Riesige Küche in der Morgensonne, der Weg ist von oben zu sehen."
+     },
+     {
+      "point": "sale",
+      "verdict": "strong",
+      "because": "Aufstriche kleben alle gleich, das ist klar gesagt."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Vom Toaster quer durch die Küche geschossen: gutes Video. Kletterndes Brot gab es auf dem PC schon, die Butterseite macht den Unterschied."
+     }
+    ],
+    "2": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Neben dir schreit eine Scheibe und landet im Kaffee, alles klar."
+     },
+     {
+      "point": "core",
+      "verdict": "ok",
+      "because": "Stillhalten unter tippenden Fingern wirkt sofort. Ob die Hand über mehrere Runden Spaß macht, ist offen, denn sie könnte stumpf jede Scheibe abtippen."
+     },
+     {
+      "point": "return",
+      "verdict": "strong",
+      "because": "Kurze Runden, wechselnde Hand, neue Tische: Man bleibt für noch eine."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Riesige Hand über kleinen Scheiben, verständlich ohne ein Wort."
+     },
+     {
+      "point": "sale",
+      "verdict": "strong",
+      "because": "Aufdrucke nur in der Lobby, das ist klug gelöst."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Die Hand beißt ins echte Brötchen, das erzählt jeder."
+     }
+    ]
+   },
+   "struck": {
+    "title": "Ein Laib hält zusammen",
+    "pitch": "Acht Scheiben eines Toastlaibs stapeln sich zu Leitern, Brücken und Türmen, um aus der Küche zu kommen.",
+    "audience": "Freunde, die gern gemeinsam knobeln",
+    "mood": "playful",
+    "act": "solve",
+    "camera": "side",
+    "together": "helping",
+    "players": {
+     "min": 2,
+     "max": 8
+    },
+    "core": {
+     "seconds": 20,
+     "action": "Ihr legt euch aneinander, einer kippt um und wird zur Brücke, die anderen laufen über ihn.",
+     "feels": "Das Umkippen klingt wie Dominosteine, und es wackelt, wenn jemand über dich läuft.",
+     "skill": "Eingespielte Gruppen bauen einen Turm in fünf Sekunden und nehmen den Untersten am Ende mit."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Die Tüte reißt auf, acht Scheiben fallen auf den Tisch."
+     },
+     {
+      "at": 4,
+      "what": "Vor euch ein Spalt zwischen Tisch und Herd."
+     },
+     {
+      "at": 9,
+      "what": "Einer legt sich hin, leuchtet kurz auf und ist eine Brücke."
+     },
+     {
+      "at": 20,
+      "what": "Drüben zieht ihr die Brücke zu euch herüber."
+     }
+    ],
+    "special": "Mein ganzer Freundeskreis war eine Leiter aus Brot.",
+    "surprise": "Der Turm aus acht Scheiben kippt langsam wie ein Baum, und genau dadurch erreicht der Oberste das Regal.",
+    "back": {
+     "today": "Das nächste Rätsel ist hinter der Kaffeekanne schon zu sehen.",
+     "tomorrow": "Morgen beginnt ihr im Kühlschrank, wo alle steif gefroren sind.",
+     "week": "Jede Woche kommt ein Raum des Hauses dazu."
+    },
+    "social": "Jeder ist Baustein und Läufer zugleich. Der Unterste vertraut darauf, dass man ihn holt.",
+    "look": {
+     "place": "Eine Küche von der Seite wie ein aufgeschnittenes Puppenhaus.",
+     "light": "Helles Küchenlicht ohne harte Schatten.",
+     "colours": [
+      {
+       "name": "Krustenbraun",
+       "hex": "#a8682f"
+      },
+      {
+       "name": "Milchweiß",
+       "hex": "#fbf6ea"
+      },
+      {
+       "name": "Herdrot",
+       "hex": "#d5402f"
+      }
+     ],
+     "hero": "Eine Reihe Toastscheiben mit verschiedenen Gesichtern.",
+     "icon": "Acht Toasts bilden eine wackelige Leiter, der oberste streckt die Arme zum Regal."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Gesichter und Krusten für die eigene Scheibe",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Alle Scheiben sind gleich groß und gleich stark."
+    },
+    "distance": {
+     "taken": [
+      "Gemeinsam Hindernisse überwinden, indem Spieler aufeinander stehen."
+     ],
+     "fresh": [
+      "Spieler werden selbst zu Brücke, Rampe und Leiter.",
+      "Zurückgelassene müssen immer nachgeholt werden."
+     ]
+    },
+    "risk": {
+     "what": "Mit Fremden, die nicht mitmachen, kommt die Gruppe nicht voran.",
+     "test": "Drei Rätsel mit vier Fremden ohne Chat testen und messen, wie oft jemand abspringt."
+    },
+    "engine": {
+     "has": [
+      "world/checkpoints",
+      "camera/modes",
+      "core/party",
+      "core/rules",
+      "player/motion",
+      "fx/feel"
+     ],
+     "write": [
+      {
+       "what": "Körper, der sich hinlegt und fester Boden für andere wird",
+       "size": "medium"
+      },
+      {
+       "what": "Rätselräume, die sich nach der Zahl der Spieler richten",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Etwas völlig Verrücktes",
+      "how": "Man ist Mitspieler und Baumaterial zugleich."
+     },
+     {
+      "wish": "Man ist ein Toastbrot",
+      "how": "Eine von acht Scheiben desselben Laibs."
+     },
+     {
+      "wish": "will aus der Küche fliehen",
+      "how": "Raum für Raum zur Tür."
+     }
+    ]
+   },
+   "because": "Der Fortschritt hängt am langsamsten Fremden, und jedes Rätsel ist nach einem Mal verbraucht. Als Toast fühlt man sich dabei kaum.",
+   "replaced": true
+  }
+ ],
+ "refused": [
+  [
+   "Concept 2: no idea on paper is strong everywhere"
+  ],
+  [
+   "concepts.0.n: Invalid input: expected number, received undefined",
+   "concepts.0.points: Invalid input: expected array, received undefined",
+   "concepts.0: Unrecognized keys: \"title\", \"pitch\", \"audience\", \"mood\", \"act\", \"camera\", \"together\", \"players\", \"core\", \"start\", \"special\", \"surprise\", \"back\", \"social\", \"look\", \"sale\", \"distance\", \"risk\", \"engine\", \"wishes\"",
+   "concepts: Too small: expected array to have exactly 3 items",
+   "weakest: Invalid input: expected number, received undefined",
+   "because: Invalid input: expected string, received undefined",
+   "better: Invalid input: expected string, received undefined"
+  ]
+ ]
+}

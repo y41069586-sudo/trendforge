@@ -50,6 +50,8 @@ function planned(brief: string) {
 export type Prepared = {
   /** What gets planned and built. */
   brief: string;
+  /** What the person said and answered, without the name of a game and without anything the engine added. */
+  asked: string;
   reference?: {
     title: string;
     study?: Study;
@@ -200,6 +202,10 @@ export async function prepare(
     ...(homage ? {} : { relatives }),
     ...(twin ? { named: twin.record } : {}),
   });
+  const own = homage ? homage.rest : prompt.trim();
+  const asked = o.answers
+    ? withAnswers(own, o.answers, language, context)
+    : own;
   if (o.answers) brief = withAnswers(brief, o.answers, language, context);
   // What an answer settled or skipped is not asked twice.
   const questions = interview(brief, language, context).filter(
@@ -210,6 +216,7 @@ export async function prepare(
   const has = (id: string) => inside.has(system(id) ?? "");
   return {
     brief,
+    asked,
     ...(homage
       ? {
           reference: {

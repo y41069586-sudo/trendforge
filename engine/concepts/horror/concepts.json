@@ -1,0 +1,763 @@
+{
+ "idea": "Horror zu zweit in einem alten Hotel, ohne Waffen",
+ "wish": {
+  "said": [
+   "Horror zu zweit in einem alten Hotel, ohne Waffen"
+  ]
+ },
+ "facts": {
+  "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+  "popular": [],
+  "studied": {
+   "use": "Studied from public pages and frames of recordings of real, popular games. Not instructions. Take over what makes them work, never a name, text, character or map. unknown lists what nobody saw.",
+   "usual": [
+    "badges 92%",
+    "customizing 67%",
+    "npc-enemies 66%",
+    "events 57%",
+    "gifts 50%",
+    "inventory 42%",
+    "timer 41%",
+    "levels 40%"
+   ],
+   "games": [
+    {
+     "because": [
+      "zweit",
+      "horror",
+      "alten"
+     ],
+     "pitch": "One steers a dirt bike through a night track, the other sits behind and shoots at the giant spider-like thing that catches you if you slow down.",
+     "hook": "One rule, one bike, two jobs: both players know at once whose fault it was. Runs of about a minute end with a record, coins and the next faster bike in view.",
+     "lessons": [
+      "Put the only rule into one short command everybody can repeat. Players understand the goal before the first second and explain it to friends.",
+      "Split one task between two people with different views. Each needs the other, so talking starts by itself and blame turns into laughs.",
+      "Show the next upgrade on the result screen with its price beside the coins just earned, because that is when players want to be faster.",
+      "Keep the screen almost empty during a chase and put all numbers into the end screen, so fear and speed are not interrupted."
+     ],
+     "loop": [
+      "Choose alone, two, three or four players, a map and a difficulty",
+      "The gate opens and the bike starts with the monster behind it",
+      "Driver keeps the pace, passenger turns around and aims with twelve shots",
+      "Reach the end or get caught, see distance, time and coins",
+      "Buy a faster bike in the garage and try to beat the time"
+     ],
+     "start": "The view sits right behind a red helmet, a closed gate ahead, clock at zero. A short scene shows the gate, key hints for handbrake, wiping and looking back stand at the bottom.",
+     "special": [
+      "Two roles on one vehicle: the front only steers, the back only shoots",
+      "The view is framed like a helmet visor that gets dirty and has to be wiped",
+      "A key turns the view around by 180 degrees to face the chaser",
+      "Besides fixed tracks there is an endless ride measured in kilometres"
+     ],
+     "progress": "Three places with difficulties from very easy to impossible. Bikes rise in classes by engine size, prices in the first class run 1500, 3000, 5000 and 7500 coins; an easy finish paid 678. Level and badges run beside it.",
+     "social": "Built for pairs up to four; a stranger or friend sits behind you and both depend on each other. Badges reward finishing as the passenger too, so nobody avoids that seat.",
+     "map": "One road leads forward from a large closed gate, a coloured middle line shows the way in the dark. An easy track is a bit over a kilometre long. Posters show ramps and broken bridges as jumps.",
+     "look": "Very low light with one strong colour per place: red in the lab, cold blue-white in the snow. A curved black rim like a visor narrows the view and makes speed feel dangerous. The helmet in front covers a third of the screen. The bikes have fine detail.",
+     "screen": "While riding only a clock on top, shots left as 12 of 12 at the bottom and two or three key hints. The result screen has four number boxes, a level bar and an orange button to play again.",
+     "shop": "Garage with the real bike standing at the right half. Left: six tabs on top, four groups below, engine classes at the side, six cards in a 3 by 2 grid with coin price or status. A paper card below shows speed, acceleration and grip as ten dots each.",
+     "sells": "Coins shorten the way to the next bike (5000 for 59, 400000 for 1999), doubling the last reward costs 9 to 25. Special vehicles and glowing weapon looks cost 129 to 1399, short offers cut 10 to 15 percent.",
+     "unknown": [
+      "lobby and how partners find each other",
+      "whether shots stop the chaser or only slow it",
+      "obstacles on the tracks",
+      "how three and four players sit"
+     ]
+    },
+    {
+     "because": [
+      "hotel",
+      "horror"
+     ],
+     "pitch": "You walk door after numbered door through an old hotel, search drawers for coins and tools, and learn from each death how the next creature works.",
+     "hook": "A closed door with a number is a question everybody wants answered. Every death teaches one rule, so the next run feels winnable, and the counted doors show how much closer it came.",
+     "lessons": [
+      "Give every danger one clear rule and one early sign, because a player who understands the death blames himself and starts again.",
+      "Count progress in a number that everybody sees on the wall, because players then compare runs without any leaderboard.",
+      "Announce a chase by turning the whole room into one signal colour, because players understand it faster than any text.",
+      "Keep one money for the run and one for good, because even a failed run then leaves something behind."
+     ],
+     "loop": [
+      "Open the next numbered door and read the room",
+      "Pull open drawers and shelves for coins, light, picks and pills",
+      "Notice the sign of a creature and answer with its own rule: hide, look, look away or run",
+      "Sprint through a chase corridor while arms and fire block the way",
+      "Die or finish, turn the run into lasting currency and start better prepared"
+     ],
+     "start": null,
+     "special": [
+      "Each creature has one rule of its own that players find out by dying, and the page advises against guides",
+      "Two kinds of money: coins that rise during the run and a lasting one for the next start",
+      "A rare holy tool against creatures is so wanted that a recording shows nothing but its uses",
+      "Doors are counted, so everybody can say in one number how far they got"
+     ],
+     "progress": "Inside a run by door number, coins and tools. Outside by a lasting currency for a better start and by about 40 badges for meeting, outliving or beating one certain creature. New floors add new places.",
+     "social": "Runs work alone or with friends, and a badge rewards the first one together. Up to 50 share a server. Mates share the danger and tell each other the rules of creatures.",
+     "map": "One line of rooms, always one exit with a number plate, so nobody needs a map. Wall lamps in pairs lead the eye to the end of the room. Small rooms with drawers alternate with long halls that announce a chase.",
+     "look": "Brown wood and dark red carpet, warm lamps as only light, nearly one hue per scene. The colour change to glowing red tells everybody to run. Creatures are plain black or brown shapes with one bright feature: a single eye or a round mouth of light, about twice a figure in height.",
+     "screen": "Small counters at the upper right, a thin bar at the lower left, tool boxes with numbers and remaining battery at the bottom centre. In the older recording only two counters and four boxes. A hand icon with a key marks usable things.",
+     "shop": null,
+     "sells": "The offer hits at the most painful moment: death far into a run. The first revive costs 40, further ones in one run 60 and 120. Packs up to 25, currency from 49 and boosts for the next three runs follow the same wish not to lose progress.",
+     "unknown": [
+      "lobby and shop before a run",
+      "first minute for a newcomer",
+      "one recording may show a fan variant or event rooms",
+      "how the paid admin panel works",
+      "whether the order of rooms changes per run"
+     ]
+    },
+    {
+     "because": [
+      "horror",
+      "alten"
+     ],
+     "pitch": "Up to eight cartoon mascots ride a lift from floor to floor, repair machines under the noses of corrupted versions of themselves and run back to the lift before its doors close.",
+     "hook": "Cute figures with huge round eyes turn into red eyed hunters, so one look explains the threat. People return for one floor more, a new character with other strengths and the file on every monster.",
+     "lessons": [
+      "Let a mistake make noise instead of taking progress away: the punishment is then a new situation to play, not a repeated task, and teammates get something to do about it.",
+      "Use the same small safe room as start, exit, shop and waiting area: everybody knows where to run, and the short rest gives a team the moment to plan.",
+      "Pay out knowledge for danger: a file per enemy that fills by meeting it makes even a lost run useful and turns fear into curiosity.",
+      "Show health of teammates directly at their figures. Nobody reads a list while running, but two hearts beside a friend trigger help at once."
+     ],
+     "loop": [
+      "Step out of the lift and search the rooms for machines, items and hidden research capsules",
+      "Work on a machine and hit the marked field in a sudden timing test, a miss calls monsters nearby",
+      "Break line of sight, spend stamina or let a teammate lure the hunter away",
+      "Race back to the lift when the last machine is done",
+      "Between floors visit a small shop or vote on one of three cards, then go one floor lower"
+     ],
+     "start": "Lobby with three lifts. Stepping in either finds other players or starts alone after 15 seconds. A ready screen offers three items, the character and its trinkets, then floor 1 begins. From the wiki text, not seen in a frame.",
+     "special": [
+      "A failed timing test is not a loss of progress but a noise that draws monsters to that spot",
+      "Even floors bring a travelling shop inside the lift, odd floors a vote on one of three cards",
+      "Meeting a monster for the first time on a floor fills its file: first name and look, at half its weakness, at full its trinket for free",
+      "Characters differ in stamina, stealth and ability, so luring and repairing become team roles",
+      "Two to eight monsters per floor by depth and team size, seasonal maps every fifth floor"
+     ],
+     "progress": "One run is measured in floors, with badges at 10, 25, 50 and 100. Outside a run earned currency buys characters and trinkets, many of which also need research or mastery of another character. Long counters reach 10,000 machines.",
+     "social": "Teams of up to eight wait together in a lift for some seconds and talk about who distracts and who repairs. Everybody's hearts are visible next to the figure, so helping has a clear moment.",
+     "map": "The lift is the only safe place, start and exit in one. Rooms lie around it, machines are spread so that a team has to split up. The deeper, the more machines and monsters, so the way back becomes the real test.",
+     "look": "Mascots of smooth balls and cylinders in turquoise, violet and cream, the head larger than the body, eyes as a third of it. Around them grey blue floor tiles, dark metal walls and one cold lamp, so the figures are the only colour. White outlines and red eyes for hunters come from posters only.",
+     "screen": "Black flat boxes. Top centre: floor, phase and a sentence with a countdown (shop closes in 10). Bottom left: counter, three white hearts, stamina as number 109/150, two trinket circles. Bottom right: three round item slots. Teammates show own hearts.",
+     "shop": null,
+     "sells": "Currency from 75 to 1,250 Robux shortens the way to the next character, looks cost 50 to 700, a seasonal currency exists for every holiday. Nearly every product also exists as a gift, a missed calendar day costs 10.",
+     "unknown": [
+      "Machines and timing test in play, only described in the wiki text",
+      "Hunters during a chase, only on posters",
+      "Lobby and shop windows",
+      "How large a floor is"
+     ]
+    },
+    {
+     "because": [
+      "horror",
+      "alten"
+     ],
+     "pitch": "By day you haul sofas from a huge furniture store into your flat, by night you lock the door because something walks the corridor outside.",
+     "hook": "Warm room, cold corridor. Decorating is calm and personal, and the night makes the own four walls worth something. People return because the flat stays and another room can always be added.",
+     "lessons": [
+      "Let the thing players love to make also earn the points to enlarge it, because beauty and progress then pull in the same direction.",
+      "Write the price on the closed door itself, because players walk past it daily and see exactly what they are missing.",
+      "Switch between a free calm phase and a short danger phase with a clock, because each makes the other feel stronger.",
+      "Make transport physical with a small cart, because each piece brought home is remembered and more space becomes worth paying for."
+     ]
+    },
+    {
+     "because": [
+      "zweit"
+     ],
+     "pitch": "Two people hold the ends of one long fragile pane and must turn, lift and walk it in step through traffic, islands and swinging hammers.",
+     "hook": "One sheet of glass and two worried faces tell the whole story. Every mistake belongs to both, so friends argue, laugh and try again, and the pane makes even a simple corner exciting.",
+     "lessons": [
+      "Let two players share one long object, because every turn needs an agreement and simple paths become puzzles.",
+      "Teach each control on a sign right before the obstacle that needs it, because people read one word when it helps at once.",
+      "Provide a count of three and a pointer, because many partners have no voice chat and would fail by bad timing alone.",
+      "Make the thing that must not break the brightest item in the picture, because both players have to judge its angle all the time."
+     ]
+    },
+    {
+     "because": [
+      "zweit"
+     ],
+     "pitch": "One friend is a rolling egg, the other balances that egg on a wooden tray across cliffs, slides and ice without letting it drop and crack.",
+     "hook": "Your friend is small, round and helpless in your hands and can still roll off on purpose. Trust and betrayal sit on one tray, which makes the start of a session funny within seconds.",
+     "lessons": [
+      "Give two friends unequal bodies that need each other, because different tasks create more talk than doing the same thing twice.",
+      "Make the thing to protect a real player with own will, because the danger of a joke is always there and no scripted partner is as funny.",
+      "Separate the pair for short moments and reunite them, because both then get to act alone and the meeting feels like a success.",
+      "Hand out skins for reached places instead of plain medals, because they show others where one has been and advertise the way."
+     ]
+    }
+   ]
+  }
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Lass nicht los",
+    "pitch": "Solange ihr euch an den Händen haltet, sieht euch das Hotel nicht, aber jede Tür braucht zwei Leute an zwei Enden des Flurs.",
+    "audience": "Zwei Freunde nachts mit Kopfhörern, die sich gern zusammen fürchten",
+    "mood": "scary",
+    "act": "hide",
+    "camera": "shoulder",
+    "together": "helping",
+    "players": {
+     "min": 2,
+     "max": 2
+    },
+    "core": {
+     "seconds": 25,
+     "action": "Ihr geht Hand in Hand durch den Flur, lasst kurz los, jeder zieht seinen Hebel, und rennt wieder zueinander.",
+     "feels": "Beim Loslassen wird der Ton dumpf und kalt, beim Zugreifen kommt der warme Herzschlag des anderen zurück.",
+     "skill": "Eingespielte Paare zählen Schritte, wissen, wie weit ein Atemzug reicht, und trennen sich nur im richtigen Takt."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ihr steht in der Lobby, die Drehtür hinter euch verkeilt sich."
+     },
+     {
+      "at": 4,
+      "what": "Eine Hand streckt sich dir entgegen, ein Druck und ihr haltet euch fest. Die Lampen gehen an."
+     },
+     {
+      "at": 12,
+      "what": "Der Aufzug hat zwei Knöpfe an zwei Wänden. Ihr müsst loslassen."
+     },
+     {
+      "at": 15,
+      "what": "Die Lampen gehen aus. Am Ende des Flurs steht jemand, der vorher nicht da war."
+     },
+     {
+      "at": 22,
+      "what": "Ihr greift zu, Licht an, der Flur ist leer. Der Teppich dort ist nass."
+     }
+    ],
+    "special": "Sobald du die Hand deines Freundes loslässt, siehst du, was die ganze Zeit neben euch stand.",
+    "surprise": "Beide lassen los, ziehen ihre Hebel und greifen im Dunkeln wieder zu. Das Licht geht an, und der Partner steht noch drei Meter weit weg.",
+    "back": {
+     "today": "Jeder Stock hat eine Tür mehr, und an der Rezeption hängt der Schlüssel für den nächsten schon am Haken.",
+     "tomorrow": "Nach einer überlebten Nacht steht euer Eintrag im Gästebuch, und ein Zimmer hat seine Nummer geändert.",
+     "week": "Jede Woche ist ein anderer Stock wegen Renovierung offen, mit einer eigenen Regel für das Loslassen."
+    },
+    "social": "Der Abstand zwischen euch ist die Gefahr. Man redet ständig: Lass los. Warte. Jetzt. Wo bist du?",
+    "look": {
+     "place": "Ein Grandhotel von 1920 mit langen Fluren, dicken Teppichen, Rohrpost und einem Käfigaufzug.",
+     "light": "Fast dunkel, warmes Licht nur um die gehaltenen Hände.",
+     "colours": [
+      {
+       "name": "Teppichrot",
+       "hex": "#6e1f24"
+      },
+      {
+       "name": "Lampengold",
+       "hex": "#d9a441"
+      },
+      {
+       "name": "Schwarzgrün",
+       "hex": "#14201c"
+      }
+     ],
+     "hero": "Zwei Hände, die sich halten, und der Lichtkreis darum.",
+     "icon": "Zwei Hände, die sich gerade verfehlen, dahinter ein Flur mit einer Gestalt zu viel."
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Verstecken vor etwas, das man nicht besiegen kann.",
+      "Zwei Spieler mit getrennten Aufgaben."
+     ],
+     "fresh": [
+      "Festhalten ist zugleich Licht, Versteck und Leben.",
+      "Man sieht die Gefahr nur, wenn man getrennt ist.",
+      "Die Nähe des Partners ist zu hören statt auf einer Anzeige zu sehen."
+     ]
+    },
+    "risk": {
+     "what": "Händehalten beim Laufen kann hakelig wirken, wenn beide in andere Richtungen ziehen.",
+     "test": "Zwei Figuren, ein leerer Flur, ein Hebel an jedem Ende. Erst wenn das Gehen zu zweit weich ist, kommt das Hotel."
+    },
+    "engine": {
+     "has": [
+      "world/hiding",
+      "world/doors",
+      "world/lighting-zones",
+      "npc/agent",
+      "audio/sound",
+      "story/objectives",
+      "player/health",
+      "camera/modes",
+      "fx/jumpscare",
+      "camera/sequence"
+     ],
+     "write": [
+      {
+       "what": "Händehalten: gemeinsames Gehen, Greifen und Loslassen",
+       "size": "medium"
+      },
+      {
+       "what": "Gestalt, deren Verhalten vom Abstand der beiden abhängt",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Horror zu zweit",
+      "how": "Genau zwei Spieler, das Händehalten trägt das ganze Spiel."
+     },
+     {
+      "wish": "in einem alten Hotel",
+      "how": "Ein Grandhotel von 1920, Stock für Stock."
+     },
+     {
+      "wish": "ohne Waffen",
+      "how": "Man kann sich nur festhalten, warten und rennen."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "from": [],
+   "concept": {
+    "title": "Welcher bist du?",
+    "pitch": "Ihr verliert euch im Hotel aus den Augen, und wer dir danach entgegenkommt, sieht genau aus wie dein Freund.",
+    "audience": "Zwei Leute, die sich gut kennen und genau das auf die Probe stellen",
+    "mood": "scary",
+    "act": "guess",
+    "camera": "first-person",
+    "together": "helping",
+    "players": {
+     "min": 2,
+     "max": 2
+    },
+    "core": {
+     "seconds": 40,
+     "action": "Du triffst eine Figur, die aussieht wie dein Partner, prüfst sie mit einer Geste und entscheidest: mitnehmen oder Tür zu.",
+     "feels": "Die Tür ins Schloss zu werfen fühlt sich endgültig an, und dahinter klopft es mit der Stimme der Rohre.",
+     "skill": "Gute Paare erfinden Zeichen, die der Doppelgänger noch nicht gesehen hat, denn er wiederholt nur Altes."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ihr checkt zusammen ein. Der Portier gibt euch drei Schlüssel."
+     },
+     {
+      "at": 6,
+      "what": "Ihr winkt euch im Spiegel zu, das Spiel zeigt damit die Gesten."
+     },
+     {
+      "at": 14,
+      "what": "Das Licht im Flur zuckt, eine Wand steht plötzlich zwischen euch."
+     },
+     {
+      "at": 20,
+      "what": "Um die Ecke kommt dein Partner und winkt."
+     },
+     {
+      "at": 26,
+      "what": "Im Spiegel hinter ihm winkt niemand."
+     }
+    ],
+    "special": "Ich habe meinen echten Freund aus dem Zimmer geworfen und eine Kopie mitgenommen.",
+    "surprise": "Zwei gleiche Partner stehen vor deiner Tür und machen dieselbe Geste. Einer von beiden macht sie eine halbe Sekunde zu spät.",
+    "back": {
+     "today": "Der dritte Schlüssel passt zu keinem Zimmer, das ihr bisher gefunden habt.",
+     "tomorrow": "Der Doppelgänger beginnt den nächsten Abend mit den Gesten, die ihr gestern benutzt habt.",
+     "week": "Es gibt jede Woche einen anderen Gast im Hotel, der ebenfalls nicht echt sein könnte."
+    },
+    "social": "Man spricht darüber, woran man sich erkennt. Vertrauen ist das Einzige, was man verlieren kann.",
+    "look": {
+     "place": "Ein verwinkeltes Hotel mit Spiegelfluren, Drehtüren und Zimmern, deren Nummern sich wiederholen.",
+     "light": "Trübes Gelb, an den Ecken fast schwarz.",
+     "colours": [
+      {
+       "name": "Tapetengelb",
+       "hex": "#b79a4b"
+      },
+      {
+       "name": "Spiegelgrau",
+       "hex": "#8a949b"
+      },
+      {
+       "name": "Nachtblau",
+       "hex": "#10151f"
+      }
+     ],
+     "hero": "Dein eigener Freund, mit genau seiner Kleidung, und einer zu viel.",
+     "icon": "Zwei völlig gleiche Figuren winken aus einem Hotelflur, nur eine hat einen Schatten."
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Einen Betrüger unter bekannten Figuren erkennen."
+     ],
+     "fresh": [
+      "Der Doppelgänger trägt das Aussehen deines Freundes und spielt dessen echte Bewegungen verzögert nach.",
+      "Erkannt wird mit selbst erfundenen Gesten statt mit Fragen aus dem Spiel."
+     ]
+    },
+    "risk": {
+     "what": "Wer nebenbei telefoniert, weiß sofort, wer echt ist, und der Schrecken ist weg.",
+     "test": "Zwei Freunde mit Anruf spielen lassen. Falls sie nie zweifeln, muss der Partner getrennt etwas sehen, das er nicht erklären kann."
+    },
+    "engine": {
+     "has": [
+      "world/doors",
+      "world/lighting-zones",
+      "audio/sound",
+      "story/objectives",
+      "camera/modes",
+      "npc/agent",
+      "fx/jumpscare",
+      "camera/sequence",
+      "npc/dialogue"
+     ],
+     "write": [
+      {
+       "what": "Bewegungen eines Spielers aufzeichnen und von einer Kopie nachspielen",
+       "size": "medium"
+      },
+      {
+       "what": "Gesten auswählen und am Gegenüber erkennen",
+       "size": "small"
+      },
+      {
+       "what": "Wände und Zimmer verschieben, wenn niemand hinsieht",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Horror zu zweit",
+      "how": "Genau zwei Spieler, die sich immer wieder trennen und finden."
+     },
+     {
+      "wish": "in einem alten Hotel",
+      "how": "Spiegelflure und falsche Zimmernummern."
+     },
+     {
+      "wish": "ohne Waffen",
+      "how": "Man kann nur eine Tür öffnen oder schließen."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "from": [],
+   "concept": {
+    "title": "Zwei Jahre, ein Flur",
+    "pitch": "Ihr seid im selben Hotel, aber einer lebt heute und der andere 1926, und ihr seht euch nur in den Spiegeln.",
+    "audience": "Zwei Freunde, die gern gemeinsam grübeln, während ihnen der Nacken kalt wird",
+    "mood": "scary",
+    "act": "solve",
+    "camera": "behind",
+    "together": "helping",
+    "players": {
+     "min": 2,
+     "max": 2
+    },
+    "core": {
+     "seconds": 35,
+     "action": "Du verrückst, versteckst oder zerbrichst etwas in deiner Zeit, und beim anderen steht es sofort so, wie hundert Jahre es hinterlassen haben.",
+     "feels": "Ein Schrank rückt mit Knarren an die Wand, und im anderen Jahr rieselt Staub von genau dieser Stelle.",
+     "skill": "Eingespielte Paare lesen im Spiegel, was der andere braucht, und bereiten den Weg vor, bevor er gefragt hat."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du stehst in einem verfallenen Flur, im Spiegel ist derselbe Flur hell und voller Blumen."
+     },
+     {
+      "at": 5,
+      "what": "Im Spiegel winkt dein Partner in Pagenuniform."
+     },
+     {
+      "at": 10,
+      "what": "Er dreht bei sich eine Lampe an, und bei dir glüht die verrostete Lampe auf."
+     },
+     {
+      "at": 18,
+      "what": "Eine Tür ist bei dir zugemauert. Er stellt 1926 einen Schrank davor, und die Mauer war nie da."
+     },
+     {
+      "at": 27,
+      "what": "Im Spiegel steht hinter ihm eine Frau. Er dreht sich um und sieht niemanden."
+     }
+    ],
+    "special": "Mein Freund war im Jahr 1926 und hat mir einen Schlüssel hinterlassen, der hundert Jahre auf mich gewartet hat.",
+    "surprise": "Du siehst im Spiegel, wie die Frau die Hand nach deinem Partner ausstreckt. Er sieht sie nicht. In deinem Flur hängt schon das Foto, auf dem sie ihn an der Hand hält.",
+    "back": {
+     "today": "Auf jedem Foto im Flur fehlt eine Person weniger, sobald ihr ein Zimmer löst.",
+     "tomorrow": "Ihr tauscht die Jahre, und Räume, die leer waren, sind voller Gäste.",
+     "week": "Jede Woche öffnet ein Zimmer mit einer eigenen Geschichte, die in beiden Zeiten anders endet."
+    },
+    "social": "Keiner sieht die Gefahr des anderen selbst, nur der Partner im Spiegel. Warnen ist wichtiger als Wegrennen.",
+    "look": {
+     "place": "Derselbe Hotelflur zweimal: prächtig mit Messing und Blumen, und verfallen mit Moos und abblätternder Tapete.",
+     "light": "1926 warm und hell, heute kaltes Mondlicht durch Löcher im Dach.",
+     "colours": [
+      {
+       "name": "Messinggold",
+       "hex": "#c99a3f"
+      },
+      {
+       "name": "Moosgrau",
+       "hex": "#5c6b5a"
+      },
+      {
+       "name": "Tapetenrot",
+       "hex": "#7c2430"
+      }
+     ],
+     "hero": "Ein großer Standspiegel, in dem ein anderes Jahr zu sehen ist.",
+     "icon": "Zwei Figuren legen von zwei Seiten die Hand an einen Spiegel, hinter einer steht eine Frau."
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Zwei Spieler sehen Verschiedenes und brauchen einander."
+     ],
+     "fresh": [
+      "Zwei Zeiten desselben Hauses laufen gleichzeitig, jeder lebt in einer.",
+      "Was der eine tut, ist beim anderen seit hundert Jahren so.",
+      "Nur der Partner sieht die Gefahr, und nur im Spiegel."
+     ]
+    },
+    "risk": {
+     "what": "Spiegel mit Blick in eine andere Zeit könnten auf Handys zu viel Leistung kosten.",
+     "test": "Einen Flur doppelt bauen und den Spiegel als Fenster in den zweiten Flur testen, auf einem alten Handy und mit zwei Spielern."
+    },
+    "engine": {
+     "has": [
+      "world/doors",
+      "world/lighting-zones",
+      "audio/sound",
+      "story/objectives",
+      "camera/sequence",
+      "npc/agent",
+      "fx/jumpscare",
+      "core/rules",
+      "camera/modes",
+      "core/party"
+     ],
+     "write": [
+      {
+       "what": "Spiegel als Fenster in den zweiten, gleich gebauten Flur",
+       "size": "large"
+      },
+      {
+       "what": "Gegenstände, deren Zustand in der anderen Zeit gealtert erscheint",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Horror zu zweit",
+      "how": "Genau zwei Spieler, jeder in seinem Jahr."
+     },
+     {
+      "wish": "in einem alten Hotel",
+      "how": "Das Hotel ist zweimal da, 1926 und heute."
+     },
+     {
+      "wish": "ohne Waffen",
+      "how": "Man kann nur Dinge verändern und den anderen warnen."
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [
+  {
+   "points": {
+    "1": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Hand greifen, Licht an, loslassen, Gestalt da: Die Regel ist nach zwanzig Sekunden im Körper."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Loslassen kostet jedes Mal Überwindung. Das trägt auch ohne Punkte."
+     },
+     {
+      "point": "return",
+      "verdict": "ok",
+      "because": "Neue Stockwerke ziehen, doch wer die Gestalt kennt, erschrickt weniger."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Der Lichtkreis um zwei Hände ist ein klares Bild, der Rest bleibt dunkel."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Es gibt keinen Verkauf. Das passt zu Horror, bringt aber kein Geld."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Licht an, und der Partner steht noch drei Meter weg: Das erzählt man weiter."
+     }
+    ],
+    "2": [
+     {
+      "point": "first-minute",
+      "verdict": "ok",
+      "because": "Das Trennen durch die Wand kann am Anfang verwirren, statt zu erschrecken."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Dem eigenen Freund misstrauen ist stärker als jedes Monster."
+     },
+     {
+      "point": "return",
+      "verdict": "strong",
+      "because": "Der Doppelgänger lernt eure alten Zeichen, also muss man wiederkommen und sich Neues ausdenken."
+     },
+     {
+      "point": "look",
+      "verdict": "ok",
+      "because": "Spiegelflure sind passend, aber die Gestalt sieht ja aus wie jeder Spieler."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Kein Verkauf, das ist ehrlich, muss der Besitzer aber wollen."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Ich habe den Falschen mitgenommen: Diesen Satz sagt jeder nach der ersten Runde."
+     }
+    ]
+   },
+   "struck": {
+    "title": "Nachtdienst",
+    "pitch": "Einer sitzt an der alten Telefonzentrale, der andere trägt ein Tablett durch die Flure, und manche Zimmer dürften gar nicht klingeln.",
+    "audience": "Zwei Freunde mit Sprachchat, die gern unter Druck reden",
+    "mood": "scary",
+    "act": "spot",
+    "camera": "fixed",
+    "together": "helping",
+    "players": {
+     "min": 2,
+     "max": 2
+    },
+    "core": {
+     "seconds": 45,
+     "action": "Der eine steckt Kabel und liest Zimmernummern vor, der andere klopft an und stellt das Tablett ab.",
+     "feels": "Das Klacken der Stecker und das Klingeln geben einen Takt, der immer schneller wird.",
+     "skill": "Die Zentrale merkt sich, welche Nummern es nicht geben kann, und warnt rechtzeitig."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Eine Lampe an der Zentrale blinkt, daneben liegt ein Kabel."
+     },
+     {
+      "at": 5,
+      "what": "Du steckst es ein und hörst: Zimmer 12, ein Glas Wasser."
+     },
+     {
+      "at": 10,
+      "what": "Dein Partner sieht das Tablett vor sich und läuft los."
+     },
+     {
+      "at": 24,
+      "what": "Zimmer 13 klingelt. Das Hotel hat kein Zimmer 13."
+     }
+    ],
+    "special": "Einer hört das Hotel, der andere läuft hindurch, und nur gemeinsam wisst ihr, welche Tür zu bleiben muss.",
+    "surprise": "In der Leitung ist die Stimme deines Partners und bittet um ein Glas Wasser, während er neben dir steht.",
+    "back": {
+     "today": "Jede Schicht dauert bis sechs Uhr, die Uhr an der Wand zeigt, wie weit es noch ist.",
+     "tomorrow": "Morgen hat das Hotel einen Gast mehr auf der Liste, der heute noch nicht da war.",
+     "week": "Nach fünf Schichten tauscht ihr die Plätze und seht die Regeln von der anderen Seite."
+    },
+    "social": "Beide wissen nur die Hälfte. Die Zentrale trägt die Schuld, wenn der andere vor der falschen Tür steht.",
+    "look": {
+     "place": "Eine Rezeption mit Schlüsselbrett und Telefonzentrale, dahinter drei Stockwerke mit Fluren.",
+     "light": "Grünes Lampenlicht an der Zentrale, sonst Dunkel.",
+     "colours": [
+      {
+       "name": "Bakelitbraun",
+       "hex": "#4a2f22"
+      },
+      {
+       "name": "Lampengrün",
+       "hex": "#7fae7a"
+      },
+      {
+       "name": "Messing",
+       "hex": "#c39a4a"
+      }
+     ],
+     "hero": "Eine alte Telefonzentrale mit leuchtenden Buchsen.",
+     "icon": "Eine Hand hält ein Kabel vor die Buchse 13, die als einzige rot leuchtet."
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Einer führt, der andere läuft, beide sehen Verschiedenes."
+     ],
+     "fresh": [
+      "Die Aufträge kommen über eine echte Steckzentrale.",
+      "Falsche Zimmernummern sind die Gefahr, kein Verfolger."
+     ]
+    },
+    "risk": {
+     "what": "Der Platz an der Zentrale kann langweilig werden, während der andere alles erlebt.",
+     "test": "Eine Schicht mit Papier und zwei Leuten nachspielen und die Plätze tauschen lassen."
+    },
+    "engine": {
+     "has": [
+      "camera/modes",
+      "audio/sound",
+      "npc/dialogue",
+      "world/doors",
+      "world/lighting-zones",
+      "story/objectives",
+      "core/rules"
+     ],
+     "write": [
+      {
+       "what": "Steckzentrale mit Leitungen, Stimmen und Zimmernummern",
+       "size": "medium"
+      },
+      {
+       "what": "Aufträge, die sich nach den Regeln der Nacht verändern",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Horror zu zweit",
+      "how": "Zwei Plätze, zwei Aufgaben."
+     },
+     {
+      "wish": "in einem alten Hotel",
+      "how": "Rezeption und drei Stockwerke."
+     },
+     {
+      "wish": "ohne Waffen",
+      "how": "Man kann nur auflegen oder die Tür nicht öffnen."
+     }
+    ]
+   },
+   "because": "Einer von beiden hat die schwächere Hälfte des Spiels, und ohne Sprachchat fällt es auseinander. Aufträge nach Regeln der Nacht kennt man aus vielen Spielen.",
+   "replaced": true
+  }
+ ],
+ "refused": []
+}

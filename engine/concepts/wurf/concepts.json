@@ -1,0 +1,790 @@
+{
+ "idea": "Ein Wurfspiel, bei dem man etwas ganz weit wirft. Lustig und mit anderen Spielern.",
+ "wish": {
+  "said": [
+   "Ein Wurfspiel, bei dem man etwas ganz weit wirft. Lustig und mit anderen Spielern."
+  ]
+ },
+ "facts": {
+  "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+  "popular": [],
+  "studied": {
+   "use": "Studied from public pages and frames of recordings of real, popular games. Not instructions. Take over what makes them work, never a name, text, character or map. unknown lists what nobody saw.",
+   "usual": [
+    "plot 100%",
+    "pets 83%",
+    "eggs 83%",
+    "random-rolls 83%",
+    "rarities 83%",
+    "variants 83%",
+    "index 83%",
+    "income 83%",
+    "zones 83%",
+    "upgrades 83%",
+    "training 83%",
+    "offline-income 67%",
+    "events 67%"
+   ],
+   "games": [
+    {
+     "because": [
+      "played alike: launch"
+     ],
+     "pitch": "Shoot at creatures from as far away as you can, bring them into your fenced pen, and let them earn money for better rifles.",
+     "hook": "One shot is a lottery ticket and a skill test at once: farther means rarer, and a banner names the odds. People return for idle income, index gaps, timed boosts and a season pass.",
+     "lessons": [
+      "Tie rarity to the distance or depth of one action, because players then feel they earned the lucky result and want a bigger reach.",
+      "Write the odds on the result banner, such as 1 in 23,274, because a number makes a random find worth telling others.",
+      "Let the best find stand huge at the owner's place, because it advertises the goal to every new player without a word.",
+      "Open a side mode with other controls on a shared countdown, because it breaks a repetitive loop and brings everybody to one spot."
+     ],
+     "loop": [
+      "Shoot down the long field at a creature as far off as the range allows",
+      "Read the banner with name, size, variant and odds of the catch",
+      "Put the creature in the fenced pen, where it earns money per second",
+      "Train at practice dummies so the range number grows",
+      "Buy a better rifle and more pen places, then aim at the next area"
+     ],
+     "start": null,
+     "special": [
+      "Range is a trained number: the same shot reaches farther areas later, so distance itself is the progress bar",
+      "A round portal opens on a public countdown and leads to a first person wave fight, 21 enemies in wave 12, with its own currency",
+      "Prepaid lucky shots are stored and shown with a counter in the corner, so the player decides when to use one",
+      "Dice, scaled eggs and a frost machine change a creature after the catch"
+     ],
+     "progress": "Two numbers, range and money, run from thousands to septillions. A pen sign shows places as 12 to 14 with a price. Rarity, size and surface variant multiply the same creature list, and the index has several stages with badges.",
+     "social": "Six players have pens around one lawn. The owner's portrait and income per second float above each pen, and three boards rank most animals, top money and luckiest catch. Gifts exist for the two main boosts.",
+     "map": "The pens and stands lie together at the start. A glowing orange strip marks where the start lawn ends, and behind it a long walled lane with creatures runs to the horizon. Cliffs on both sides keep the look on the lane. Finds taller than the cliffs show from everywhere.",
+     "look": "Everything has the same visible studs, so giant finds, rifles and ground belong together. The lawn is one loud green without props in the middle. Rare creatures reach ten times the height of a figure and hide the pens behind them. Selling points are huge glowing versions of the item on a pedestal.",
+     "screen": "Two square buttons left (red shop, blue index), one paw button right. Range and money bottom left with their multiplier in brackets. Boosts and event countdowns are a small text list bottom right. The wave mode swaps all this for a health bar and enemy count.",
+     "shop": "Weapons are sold at a glowing white and cyan rifle about twice as tall as a figure, standing on a pedestal with green floating text. A sell stall and a frost machine stand at the lawn edge. Upgrades hang as wooden signs with a coloured price button at the pen fence.",
+     "sells": "The core action has a price of 14 Robux for one lucky shot, packs up to 25 lower the unit price. Two permanent doublers cost 149 each. The season pass sells at 499 and 1299, eggs in packs up to 3499.",
+     "unknown": [
+      "first minute of a new player",
+      "view through the scope during a normal shot",
+      "inside of the shop window",
+      "how a hit creature gets to the pen",
+      "what happens after a missed shot"
+     ]
+    },
+    {
+     "because": [
+      "played alike: launch"
+     ],
+     "pitch": "Hurl eggs straight up past moon and sun with one well timed tap, hatch what comes back down and let the animals earn money in your pen.",
+     "hook": "Everybody understands the wish: how high can I get this. Each throw ends in a dark reveal with a huge odds number, and each new height is a new place with its own animals. Income, a rare egg on a timer and seasonal stands pull people back.",
+     "lessons": [
+      "Send the action in an unusual direction such as straight up, because a small map then holds endless distance and every record feels new.",
+      "Show the outline and the odds before the colours, because the player guesses for a second and the find gains weight.",
+      "Give training its own level bar beside the main numbers, because even a boring repetition then finishes something every few seconds.",
+      "Let the tool grow in size with each purchase, because others see at a glance how far somebody has come."
+     ],
+     "loop": [
+      "Press the wide button and tap a moving meter for a perfect throw",
+      "Watch how high the egg gets and which arena it reaches",
+      "See dark outlines and the odds first, then the hatched animal",
+      "Put the animal in the fenced pen, where it earns every second",
+      "Lift a bar for strength, buy a heavier bar and reach the next height"
+     ],
+     "start": null,
+     "special": [
+      "The course goes upward: more than ten named heights, each with its own page of animals in the collection book",
+      "Lifting has its own level bar that fills with every repetition and pays strength at each level",
+      "Three throws can be made at once, and three black outlines stand side by side before they are revealed",
+      "Bars are models twice as wide as the figure, some with flames or planets, so the tool shows progress"
+     ],
+     "progress": "Strength decides the height, height decides the animals. Numbers reach units few can name, one lift level read 9485. The pen grows by single slots and its own level sign. Badges mark each new height, giant finds and one complete page.",
+     "social": "Only five players per server, each with a pen in the same yard. Trading has a fixed button on the left, boards list the best, and nearly every pass can be bought as a gift. Friends raise a small percent bonus.",
+     "map": "Fenced pens open to a shared lawn with the stalls, about 20 to 30 steps away. Walls keep the ground small, because the real distance is above. Round glowing plates in red and blue mark where a stand can be used. Giant animals show from afar whose pen is rich.",
+     "look": "A calm checkered lawn in two greens carries very loud things. Walls are brown studs with a stepped grass edge. Dumbbells taller than the figure and purple glowing giants of four figure heights stand out. For a hatch the whole screen turns dark with purple rays and only the outlines remain.",
+     "screen": "One yellow button with an egg, about a quarter of the screen wide, sits bottom centre beside a red automatic button. Three square buttons left, one round animal button right. Luck, strength and cash stacked bottom left, ten small animal slots below.",
+     "shop": "A frame shows only the top of the window: light blue bar, a tab marked new, a counter of 903 gifts with a plus and a big red close button. In the world stand a stall with a blue striped awning, a red calendar house with little doors and a sign that sells the next pen level.",
+     "sells": "Impatience and hope. Automatic throwing, triple throwing and more luck cost 199 each, the strongest luck 499. Bars rise in about 15 small steps from 15 to 1099. A limited seasonal egg costs 79 once and up to 2199 for 50.",
+     "unknown": [
+      "how the flight itself looks",
+      "the moving meter on screen",
+      "what happens in the first minute",
+      "whether there is a rebirth",
+      "how the calendar house works"
+     ]
+    },
+    {
+     "because": [
+      "played alike: launch"
+     ],
+     "pitch": "A physics playground where you grab any object or any other player with a beam from your hand and hurl it across the island.",
+     "hook": "Everything you see can be picked up, even the person next to you, so a joke happens within seconds. People return because other players react differently each time and no session repeats.",
+     "lessons": [
+      "Let one verb work on everything, including other players. A single control learned in ten seconds then produces endless situations nobody had to script.",
+      "Draw a visible line between the doer and the target. Onlookers understand a prank at once, and the victim knows whom to pay back.",
+      "Keep the ground flat and calm where loose things fly. Small coloured objects stay readable at a distance and throws are not stopped by clutter.",
+      "Give the weaker side an active way out, such as struggling free. Being the victim stays part of the play instead of a reason to leave."
+     ],
+     "loop": [
+      "Aim at an object or a player and grab it with a coloured beam.",
+      "Drag it, swing it and let go to send it flying.",
+      "Struggle free or catch yourself when somebody throws you.",
+      "Spend coins on more toys and place them around you or in a house."
+     ],
+     "start": null,
+     "special": [
+      "Players are objects too: the same grab works on a crate, a jar and a person.",
+      "A visible beam runs from the holder to the target, so everybody sees who is holding whom.",
+      "A held player can fight back; getting loose sooner is even sold as a pass.",
+      "Houses are used for a limited time and sit inside a thin coloured wire box that shows their limits.",
+      "Holding an object while falling can save you, which players practise as a skill of its own."
+     ],
+     "progress": "Very light. Coins buy more to play with, saves keep a house layout. There is no visible level or rank, the real growth is personal skill with aiming, swinging and rescuing yourself.",
+     "social": "Up to 25 people on one island, and they are the main toy. Teasing, rescuing, building together and chatting are the content; without others only the object play remains.",
+     "map": "One wide lawn in the middle gives room to throw, cliffs and a raised plateau with a sports pitch frame it. Houses with pink, green or black roofs stand apart as landmarks, a rock arch opens the view to the sea and a cave shaft drops down.",
+     "look": "Plain green ground, faceted grey rock and a cloud sky. Loose toys in orange, pink and blue lie scattered and stand out on the calm lawn. The house is about four figures tall. Seen from the eyes, the red beam starts at the lower screen centre and points at the target.",
+     "screen": "Only a coin counter top right and three to six small key hints at the left edge, which change with what is held. The centre stays empty except for a tiny aiming dot.",
+     "shop": null,
+     "sells": "Passes make a prankster better at pranks: longer reach 460, quicker escape 240, more toys at once 400. A coloured beam for 95 is seen by every victim. A walking bonus at 8 is an easy first purchase.",
+     "unknown": [
+      "how coins are earned",
+      "how a house is claimed and for how long",
+      "look of the toy menu",
+      "whether falls or hits cost health",
+      "what a newcomer is told first"
+     ]
+    },
+    {
+     "because": [
+      "played alike: launch"
+     ],
+     "pitch": "Throw a snack down an endless walled valley, see which creature bites where it lands, and keep it in your pen as an earner.",
+     "hook": "The gag fits one picture: a tiny figure throws a steak at a huge open mouth. People return because each throw may hit a creature with odds in the billions and because the pen keeps earning.",
+     "lessons": [
+      "Move the camera with the thrown thing and count the bonus up while it flies, because waiting for the landing then becomes the most exciting second.",
+      "Reveal a reward in steps, first shape, then name, then value, because one result gives three moments of tension for no extra content.",
+      "Change the shape and material of a training device with every level, because an upgrade that others can see is worth more than a number.",
+      "Tell the player what a level just unlocked and lead straight to it, because otherwise growing numbers have no next step."
+     ]
+    },
+    {
+     "because": [
+      "played alike: launch"
+     ],
+     "pitch": "Throw blades from a golden deck down a long valley of wild beasts, and whatever you hit comes home as a giant, glowing animal for your pen.",
+     "hook": "Aiming at a chosen animal feels like skill, the cards dealt afterwards add luck, and the result is a beast four times your height. People return for the farther areas with dragons, cash earned offline and storms on a timer.",
+     "lessons": [
+      "Mix one aimed action with one random bonus, because skilled players feel in control and unlucky ones still have hope with every try.",
+      "Turn the camera to the player's face during the big move, because the figure, the tool and all trophies fit in one picture people share.",
+      "Mark the border of the playing lane with one bright line on the ground, because nobody then needs a text to know where to stand.",
+      "Let weather repaint the home for a few minutes, because the same small place looks new without a second map."
+     ]
+    },
+    {
+     "because": [
+      "played alike: launch"
+     ],
+     "pitch": "Throw sweet treats down a blossom valley to lure cute cat eared boys, and let them earn money in your fenced yard.",
+     "hook": "A known throwing loop gets a new audience: the icon shows a blushing cat eared figure biting a fish shaped cake. The rating of 82 percent is lower than that of its closest relatives in this kind.",
+     "lessons": [
+      "Carry the theme into the button frames, here small ears on each tile, because a cheap detail makes a standard screen feel made for this world.",
+      "Give each early step one short sentence and floor arrows to the next stand, because beginners follow the floor before they read a menu.",
+      "Do not let posters promise a finer look than the game has, because the first view then disappoints even if the loop works.",
+      "Keep huge collectibles away from paths and camera, because players otherwise see knees and boots where they want to see faces."
+     ]
+    }
+   ]
+  }
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Das Sofa muss ans Meer",
+    "pitch": "Der ganze Server packt ein einziges rotes Sofa und wirft es Wurf für Wurf quer durchs Land, bis es im Meer landet.",
+    "audience": "Freunde und Fremde, die zusammen lachen wollen, auch wenn sie sich nicht kennen",
+    "mood": "wild",
+    "act": "launch",
+    "camera": "behind",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 12
+    },
+    "core": {
+     "seconds": 20,
+     "action": "Alle greifen an den Rand des Sofas, laufen gemeinsam an und drücken im selben Moment auf Loslassen.",
+     "feels": "Das Gewicht hängt erst schwer in den Armen, dann reißt es sich los und segelt, während alle hinterherschauen.",
+     "skill": "Wer den Takt der Gruppe hört, zählt laut mit. Je enger die Drücker beieinanderliegen, desto weiter der Flug."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du fällst neben dem Sofa ins Gras, drei Leute halten es schon an den Ecken."
+     },
+     {
+      "at": 4,
+      "what": "Eine freie Armlehne leuchtet, du drückst einmal und hältst fest."
+     },
+     {
+      "at": 9,
+      "what": "Alle rennen los, ein Ring um das Sofa zieht sich zusammen."
+     },
+     {
+      "at": 12,
+      "what": "Loslassen: Das Sofa fliegt über einen Zaun und rutscht durch ein Maisfeld."
+     },
+     {
+      "at": 20,
+      "what": "Auf dem Schild steht: 41 Meter geschafft, noch 8.959 bis zum Meer."
+     }
+    ],
+    "special": "Wir haben mit zwölf Fremden zwei Stunden lang ein Sofa durch Deutschland geworfen, und einer saß die ganze Zeit drauf.",
+    "surprise": "Einer setzt sich vor dem Abwurf auf das Sofa und fliegt mit. Von oben sieht er, dass die anderen es genau auf den Kirchturm geworfen haben, wo es nun quer auf der Spitze wippt.",
+    "back": {
+     "today": "Das nächste Dorf liegt immer nur drei bis vier Würfe entfernt und stempelt das Sofa mit einem Aufkleber.",
+     "tomorrow": "Das Sofa liegt morgen dort, wo dieser Server es gelassen hat, wenn du mit denselben Freunden kommst.",
+     "week": "Jede Woche beginnt eine andere Strecke mit einem anderen Möbelstück: Klavier, Badewanne, Standuhr."
+    },
+    "social": "Ohne Absprache fliegt das Sofa nur zehn Meter. Wer nicht am Rand steht, räumt Kühe aus dem Weg oder hält ein Sprungtuch auf.",
+    "look": {
+     "place": "Ein langes, schmales Land aus Wiesen, Dörfern, Autobahn, Bergpass und Strand, alles in einer Richtung.",
+     "light": "Später Nachmittag, warme lange Schatten.",
+     "colours": [
+      {
+       "name": "Sofarot",
+       "hex": "#d8342b"
+      },
+      {
+       "name": "Wiesengrün",
+       "hex": "#7fb24a"
+      },
+      {
+       "name": "Himmelblau",
+       "hex": "#9ed2ee"
+      }
+     ],
+     "hero": "Ein rotes Samtsofa, das mit jedem Dorf mehr Aufkleber und Beulen bekommt.",
+     "icon": "Das rote Sofa schräg in der Luft, ein kreischender Fahrgast darauf, unten rennen kleine Figuren hinterher."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Bezüge für das Sofa, die alle auf dem Server sehen",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Jubelposen für den Moment nach dem Wurf",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Bezahlte Dinge ändern nur das Aussehen, kein Wurf wird dadurch weiter."
+    },
+    "distance": {
+     "taken": [
+      "Ein Knopfdruck im richtigen Moment entscheidet über die Weite.",
+      "Die Kamera fliegt mit dem geworfenen Ding mit."
+     ],
+     "fresh": [
+      "Es gibt nur ein Wurfding für alle, niemand hat ein eigenes.",
+      "Das Ding bleibt liegen, wo es landet, und der nächste Wurf beginnt genau dort.",
+      "Ein Mitspieler kann als Fahrgast mitfliegen."
+     ]
+    },
+    "risk": {
+     "what": "Mit nur ein oder zwei Leuten auf dem Server dauert der Weg zu lang und wirkt leer.",
+     "test": "Ein Feld, ein Sofa, einmal allein und einmal zu viert spielen. Allein helfen zwei Schafe beim Tragen, dann vergleichen, ob es noch Spaß macht."
+    },
+    "engine": {
+     "has": [
+      "player/launch",
+      "player/motion",
+      "fx/feel",
+      "core/party",
+      "world/triggers",
+      "ui/hud",
+      "camera/modes",
+      "core/save"
+     ],
+     "write": [
+      {
+       "what": "Gemeinsames Greifen, Tragen und Loslassen eines Gegenstands durch viele Spieler",
+       "size": "medium"
+      },
+      {
+       "what": "Landung im echten Gelände statt in festen Zonen, mit Abprallen und Rutschen",
+       "size": "large"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein Wurfspiel, bei dem man etwas ganz weit wirft",
+      "how": "Das Sofa wird über neun Kilometer geworfen, jeder Wurf zählt weiter."
+     },
+     {
+      "wish": "Lustig und mit anderen Spielern",
+      "how": "Alle halten dasselbe Sofa, einer kann mitfliegen."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "from": [],
+   "concept": {
+    "title": "Hier war ich",
+    "pitch": "Wirf deine Fahne so weit du kannst, und wo sie steckt, darfst du den anderen eine Gemeinheit in die Flugbahn bauen.",
+    "audience": "Leute, die Freunde gern ärgern und Bestweiten jagen",
+    "mood": "playful",
+    "act": "launch",
+    "camera": "side",
+    "together": "rivals",
+    "players": {
+     "min": 2,
+     "max": 8
+    },
+    "core": {
+     "seconds": 12,
+     "action": "Du ziehst den Arm zurück, stellst den Winkel ein und lässt eine Fahne mit schwerem Fuß los.",
+     "feels": "Die Fahne flattert laut, bohrt sich mit einem satten Plopp in den Boden und zittert nach.",
+     "skill": "Geübte lesen die Hindernisse der anderen und werfen absichtlich gegen ein Trampolin, um weiter zu kommen."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du stehst am linken Rand einer langen Wiese, hinter dir schnarcht ein Schiedsrichter."
+     },
+     {
+      "at": 3,
+      "what": "Ein Bogen zeigt den Winkel, du lässt los."
+     },
+     {
+      "at": 7,
+      "what": "Deine Fahne steckt bei 62 Metern, dein Name steht groß darauf."
+     },
+     {
+      "at": 10,
+      "what": "Drei Karten klappen auf: Ventilator, Kuh, Trampolin. Du stellst eine davon neben deine Fahne."
+     },
+     {
+      "at": 18,
+      "what": "Der nächste Spieler wirft, und deine Kuh fängt seine Fahne mit dem Maul."
+     }
+    ],
+    "special": "Meine Kuh hat seinen Weltrekord gefressen.",
+    "surprise": "Eine Fahne prallt von einem Trampolin ab, wird vom Ventilator zurückgeblasen und landet hinter der Startlinie. Der Schiedsrichter misst minus vier Meter und hält die Tafel hoch.",
+    "back": {
+     "today": "Nach zehn Würfen ist die Wiese voll mit Unfug und jeder Wurf sieht anders aus als der davor.",
+     "tomorrow": "Deine weiteste Fahne steht morgen noch als Geist auf der Wiese, bis du sie überholst.",
+     "week": "Jede Woche gibt es drei andere Hindernisse, die alten kommen ins Museum am Rand."
+    },
+    "social": "Jeder baut mit an der Bahn, die alle benutzen müssen. Man lacht über Pech, das ein anderer vor zwei Minuten hingestellt hat.",
+    "look": {
+     "place": "Eine endlose Dorfwiese von der Seite, wie ein Wandteppich, mit Kirmes am Anfang.",
+     "light": "Heller Vormittag mit klaren Umrissen.",
+     "colours": [
+      {
+       "name": "Fahnenorange",
+       "hex": "#ff8a1f"
+      },
+      {
+       "name": "Wiese",
+       "hex": "#8cc152"
+      },
+      {
+       "name": "Kreide",
+       "hex": "#f7f3e8"
+      }
+     ],
+     "hero": "Eine Fahne auf einem schweren Eisenfuß mit deinem Gesicht darauf.",
+     "icon": "Eine Kuh mit einer orangefarbenen Fahne im Maul, dahinter ein wütender Werfer."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Muster und Formen für die eigene Fahne",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Ein zweiter Platz im Museum für deine liebste Fahne",
+       "gives": "slot"
+      }
+     ],
+     "fair": "Hindernisse bekommt jeder umsonst und gleich viele."
+    },
+    "distance": {
+     "taken": [
+      "Weite wird in Metern gemessen und mit anderen verglichen."
+     ],
+     "fresh": [
+      "Wer weit wirft, verändert die Bahn für alle danach.",
+      "Der Blick von der Seite zeigt die ganze Flugbahn samt Hindernissen.",
+      "Es gibt Weiten unter null."
+     ]
+    },
+    "risk": {
+     "what": "Zu viele Hindernisse machen jeden Wurf zum Zufall, dann zählt Können nicht mehr.",
+     "test": "Acht Hindernisse von Hand auf eine Wiese stellen und zehn Leute werfen lassen. Üben muss die Weiten sichtbar verbessern."
+    },
+    "engine": {
+     "has": [
+      "player/launch",
+      "camera/modes",
+      "core/state",
+      "fx/feel",
+      "ui/hud",
+      "meta/leaderboard",
+      "core/save"
+     ],
+     "write": [
+      {
+       "what": "Flugbahn, die an gebauten Hindernissen abprallt",
+       "size": "medium"
+      },
+      {
+       "what": "Hindernis aus drei Karten wählen und an der Fahne aufstellen",
+       "size": "small"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein Wurfspiel, bei dem man etwas ganz weit wirft",
+      "how": "Die Fahne fliegt, die Weite steht in Metern daran."
+     },
+     {
+      "wish": "Lustig und mit anderen Spielern",
+      "how": "Bis zu acht Leute bauen sich gegenseitig Unfug in die Bahn."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "from": [],
+   "concept": {
+    "title": "Kopf voraus",
+    "pitch": "Du wirfst deinen eigenen Kopf und siehst dann von dort, wo er liegt, deinem kopflosen Körper beim Hinterherstolpern zu.",
+    "audience": "Alle, die über sich selbst lachen können, allein oder auf einem vollen Server",
+    "mood": "wild",
+    "act": "launch",
+    "camera": "fixed",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 20
+    },
+    "core": {
+     "seconds": 15,
+     "action": "Du schraubst den Kopf ab, holst aus und wirfst. Dann lenkst du deinen Körper aus der Sicht des liegenden Kopfes zu ihm hin.",
+     "feels": "Erst dreht sich die Welt im Flug, dann winkt weit hinten dein eigener Körper, und links ist plötzlich rechts.",
+     "skill": "Geübte werfen so, dass der Kopf mit Blick zurück liegen bleibt und den Weg für den Körper zeigt."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du stehst auf einem Hügel, neben dir setzt jemand gerade seinen Kopf wieder auf."
+     },
+     {
+      "at": 3,
+      "what": "Ein Druck, und du hältst deinen Kopf in den Händen."
+     },
+     {
+      "at": 7,
+      "what": "Wurf: Himmel, Wiese, Himmel, Wiese, dann liegst du im Gras."
+     },
+     {
+      "at": 11,
+      "what": "In der Ferne läuft dein Körper gegen einen Baum. Du lenkst ihn zu dir."
+     },
+     {
+      "at": 24,
+      "what": "Er hebt dich auf, und auf dem Schild daneben steht 58 Meter."
+     }
+    ],
+    "special": "Ich habe meinen Kopf auf einen Zug geworfen, und mein Körper musste hinterherrennen.",
+    "surprise": "Ein Fremder hebt deinen Kopf auf, schaut dir ins Gesicht und wirft dich in die Gegenrichtung, während dein Körper mit ausgestreckten Armen an ihm vorbeiläuft.",
+    "back": {
+     "today": "Von jedem Landeplatz aus sieht der Kopf den nächsten: Brunnen, Windrad, fahrender Zug.",
+     "tomorrow": "Orte, an denen dein Kopf schon lag, hängen als Fotos in deiner Hütte, und morgen fährt der Zug eine andere Strecke.",
+     "week": "Jede Woche gibt es einen Ort, den nur ein Kopf erreicht, den mehrere Leute weiterwerfen."
+    },
+    "social": "Jeder darf jeden Kopf aufheben: zurückbringen, weiterwerfen oder in einen Brunnen legen. Wer hilft, bekommt ein Selfie mit dir.",
+    "look": {
+     "place": "Eine Hügellandschaft mit Brunnen, Windrädern, Bahnstrecke und einem Kirmesplatz.",
+     "light": "Freundlicher Nachmittag mit dicken Wolken.",
+     "colours": [
+      {
+       "name": "Kleegrün",
+       "hex": "#6fbf4b"
+      },
+      {
+       "name": "Schalrot",
+       "hex": "#e2453c"
+      },
+      {
+       "name": "Wolkencreme",
+       "hex": "#f6efdc"
+      }
+     ],
+     "hero": "Ein kopfloser Körper mit rotem Schal und ein Kopf mit wachem Blick.",
+     "icon": "Vorn groß ein Kopf im Gras, der entsetzt schaut, hinten rennt sein Körper in die falsche Richtung."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Schals, Mützen und Hälse für den Körper",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Mehr Platz für Fotos in der Hütte",
+       "gives": "slot"
+      }
+     ],
+     "fair": "Kein Kopf fliegt weiter, nur weil jemand bezahlt hat."
+    },
+    "distance": {
+     "taken": [
+      "Ein Knopfdruck im richtigen Moment bestimmt die Weite."
+     ],
+     "fresh": [
+      "Das Wurfding bist du selbst, und deine Kamera liegt dort, wo es landet.",
+      "Der Körper wird aus der Ferne und oft spiegelverkehrt gelenkt.",
+      "Fremde können deinen Blick aufheben und forttragen."
+     ]
+    },
+    "risk": {
+     "what": "Den Körper aus einer fremden Blickrichtung zu lenken kann eher nerven als lustig sein.",
+     "test": "Eine Wiese, zehn Bäume, ein Kopf. Wer nach drei Würfen nicht lacht oder abbricht, bekommt eine Hilfe, die den Körper grob in Richtung Kopf zieht."
+    },
+    "engine": {
+     "has": [
+      "player/launch",
+      "player/motion",
+      "camera/modes",
+      "fx/feel",
+      "world/triggers",
+      "core/save",
+      "ui/hud",
+      "economy/collection"
+     ],
+     "write": [
+      {
+       "what": "Kopf vom Körper trennen, werfen und mit der Kamera liegen lassen",
+       "size": "medium"
+      },
+      {
+       "what": "Fremde Köpfe aufheben, tragen und weiterwerfen",
+       "size": "small"
+      },
+      {
+       "what": "Freie Landung im Gelände mit Rollen",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein Wurfspiel, bei dem man etwas ganz weit wirft",
+      "how": "Man wirft den eigenen Kopf, die Weite steht daneben."
+     },
+     {
+      "wish": "Lustig und mit anderen Spielern",
+      "how": "Bis zu zwanzig Leute, deren Köpfe man aufheben kann."
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [
+  {
+   "points": {
+    "1": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Das Sofa steht da, eine Lehne leuchtet, nach zwölf Sekunden fliegt es. Mehr muss niemand erklären."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Gemeinsam auf den Punkt loslassen ist schon ohne Ziel lustig, weil jeder Patzer allen gehört."
+     },
+     {
+      "point": "return",
+      "verdict": "ok",
+      "because": "Die Strecke zieht, aber der eigene Beitrag bleibt klein. Man besitzt am Ende nur Erinnerungen."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Ein rotes Sofa auf grüner Wiese erkennt man auf dem kleinsten Bild."
+     },
+     {
+      "point": "sale",
+      "verdict": "strong",
+      "because": "Nur Aussehen, und alle auf dem Server haben etwas davon."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Der Fahrgast auf dem Kirchturm ist genau das Video, das man verschickt."
+     }
+    ],
+    "2": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Werfen, stecken, Kuh hinstellen: Nach achtzehn Sekunden hat man das ganze Spiel gesehen."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Der eigene Wurf ist kurz, und beim Zuschauen wartet man auf die gemeine Kuh."
+     },
+     {
+      "point": "return",
+      "verdict": "ok",
+      "because": "Neue Hindernisse halten eine Weile, ein fernes Ziel außer Metern fehlt."
+     },
+     {
+      "point": "look",
+      "verdict": "ok",
+      "because": "Die Seitenansicht ist klar, wirkt aber flacher als eine echte Welt."
+     },
+     {
+      "point": "sale",
+      "verdict": "strong",
+      "because": "Hindernisse kosten nichts, das ist der wichtige Punkt."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Minus vier Meter auf der Tafel versteht jeder sofort."
+     }
+    ]
+   },
+   "struck": {
+    "title": "Wirf mich rüber",
+    "pitch": "Zu zweit über einen Canyon: Einer wirft den anderen, und der Geworfene zieht seinen Partner am Gummiseil hinterher.",
+    "audience": "Zwei Freunde, die sich gern gegenseitig die Schuld geben",
+    "mood": "wild",
+    "act": "launch",
+    "camera": "first-person",
+    "together": "helping",
+    "players": {
+     "min": 2,
+     "max": 2
+    },
+    "core": {
+     "seconds": 15,
+     "action": "Du hebst deinen Partner über den Kopf, drehst dich und schleuderst ihn auf die nächste Felssäule.",
+     "feels": "Der Geworfene sieht die Schlucht unter sich wegkippen, der Werfer spürt, wie das Seil sich spannt.",
+     "skill": "Der Geworfene lenkt mit den Armen und lernt, im letzten Moment die Kante zu greifen."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ihr steht auf einer Felssäule, zwischen euch hängt ein rotes Gummiseil."
+     },
+     {
+      "at": 5,
+      "what": "Einer drückt auf Heben und trägt den anderen strampelnd über dem Kopf."
+     },
+     {
+      "at": 10,
+      "what": "Wurf: Der Geworfene fliegt und rudert mit den Armen."
+     },
+     {
+      "at": 16,
+      "what": "Er krallt sich fest, das Seil zieht den Werfer quer über den Abgrund."
+     }
+    ],
+    "special": "Mein bester Freund hat mich in eine Schlucht geworfen, und ich hing nur an einem Gummiband.",
+    "surprise": "Der Geworfene verfehlt den Felsen, das Seil reißt den Werfer mit, und beide pendeln unter der Säule wie eine Uhr, bis einer sich hochschwingt.",
+    "back": {
+     "today": "Hinter jeder Säule sieht man schon die nächste, mit einem Lagerfeuer als Rastplatz.",
+     "tomorrow": "Eine andere Schlucht mit Wind von der Seite öffnet sich, sobald ihr die erste geschafft habt.",
+     "week": "Zeiten anderer Paare hängen als Seile in ihrer Farbe in der Schlucht."
+    },
+    "social": "Jeder ist einmal Werfer und einmal Wurfding. Ohne Ansage springt der eine zu früh und der andere fällt.",
+    "look": {
+     "place": "Eine rote Schlucht mit hohen Felssäulen und Nebel am Grund.",
+     "light": "Klare Abendsonne von der Seite.",
+     "colours": [
+      {
+       "name": "Felsrot",
+       "hex": "#c4532d"
+      },
+      {
+       "name": "Seilgelb",
+       "hex": "#ffd23f"
+      },
+      {
+       "name": "Nebelblau",
+       "hex": "#a9c4d6"
+      }
+     ],
+     "hero": "Zwei Kletterer in dicken Handschuhen, verbunden durch ein gelbes Gummiseil.",
+     "icon": "Eine Figur fliegt strampelnd auf den Betrachter zu, hinter ihr das gespannte Seil und der Partner."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Farben und Muster für das Seil",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Handschuhe und Helme",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Alles Bezahlte ist nur Aussehen, die Strecke ist für alle gleich."
+    },
+    "distance": {
+     "taken": [
+      "Zwei Spieler sind verbunden und kommen nur gemeinsam weiter."
+     ],
+     "fresh": [
+      "Das Wurfding ist dein Mitspieler, der im Flug selbst lenkt.",
+      "Nach jedem Wurf zieht der Gelandete den Werfer nach."
+     ]
+    },
+    "risk": {
+     "what": "In der Ego-Sicht wird manchen beim Fliegen und Pendeln schlecht.",
+     "test": "Einen Wurf auf fünf Leute testen, einmal in Ego-Sicht und einmal mit Kamera hinter der Figur."
+    },
+    "engine": {
+     "has": [
+      "player/launch",
+      "player/motion",
+      "camera/modes",
+      "core/party",
+      "world/checkpoints",
+      "fx/feel"
+     ],
+     "write": [
+      {
+       "what": "Mitspieler heben, werfen und in der Luft lenken",
+       "size": "large"
+      },
+      {
+       "what": "Dehnbares Seil, das den Partner nachzieht",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein Wurfspiel, bei dem man etwas ganz weit wirft",
+      "how": "Geworfen wird der eigene Partner, von Säule zu Säule weiter."
+     },
+     {
+      "wish": "Lustig und mit anderen Spielern",
+      "how": "Es geht nur zu zweit, und beide sind abwechselnd das Wurfding."
+     }
+    ]
+   },
+   "because": "Es geht nur zu zweit, in der Ego-Sicht wird vielen übel, und verbundene Kletterer kennt man schon. Wer allein auf den Server kommt, hat gar kein Spiel.",
+   "replaced": true
+  }
+ ],
+ "refused": []
+}

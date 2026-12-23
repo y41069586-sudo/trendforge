@@ -47,11 +47,12 @@ export type Turn = { system: string; messages: Message[]; tools: unknown[] };
 /** Bytes a conversation may grow to and tokens of one answer. Writing code needs both. */
 export function sizeOf(turn: Turn) {
   const first = turn.messages[0]?.content;
-  const inventing =
-    typeof first === "string" && first.startsWith('{"agent":"inventor"');
-  return inventing
-    ? { context: 480000, output: 24000 }
-    : { context: 120000, output: maxOutput };
+  const agent =
+    typeof first === "string" ? /^\{"agent":"([\w-]+)"/.exec(first)?.[1] : "";
+  if (agent === "inventor") return { context: 480000, output: 24000 };
+  // Three whole concepts are a long answer.
+  if (agent === "concept-designer") return { context: 200000, output: 16000 };
+  return { context: 120000, output: maxOutput };
 }
 export class Rejected extends Error {
   delay: number;

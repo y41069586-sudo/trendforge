@@ -107,7 +107,7 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 
 - [x] Projektstand in `CLAUDE.md` stark kürzen. Behalten: alle Regeln, alle Entscheidungen des Owners, alles mit „nicht wiederbringen“ oder „verworfen“, Fallen bei Performance und E-Mail. Raus: Testzahlen alter Pakete, Verläufe, Doppeltes. Der Text bleibt in der Git-Historie. Ziel unter 25 KB.
 - [x] `PRODUCT.md` auf heutigen Stand bringen (heißt dort noch Trendforge, alte Preise, „nur Tycoon“).
-- [x] `engine/HANDOFF.md`: noch gültige technische Vorgaben stehen in `engine/README.md` unter „Rules for systems and games“. Offen: Antwort des Owners, ob die alte Datei gelöscht werden darf.
+- [x] `engine/HANDOFF.md`: noch gültige technische Vorgaben stehen in `engine/README.md` unter „Rules for systems and games“. Die alte Datei bleibt liegen, als veraltet markiert (Owner, 23.12.).
 - [x] Prüfskript ins Projekt: ein Befehl, der die Prüfungen aus Kapitel 11 parallel startet und am Ende nur die Ergebnisse zeigt. → `npm run check:all`
 - [x] Setup-Skript für die Cloud-Umgebung, damit Rojo, Selene, Lune, luau-lsp und die Typen in jeder Sitzung da sind (Kapitel 11). Vom Owner freigegeben am 23.12., in einer frischen Sitzung noch nicht bestätigt.
 
@@ -116,7 +116,7 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 ### Etappe 1 – Drei Konzepte
 **Warum:** Hier entstehen Idee und Seele des Spiels. Heute fehlt dieser Schritt ganz.
 
-- [ ] Format `Concept` (Zod, neue Datei `src/concept.ts`):
+- [x] Format `Concept` (Zod, neue Datei `src/concept.ts`):
   - Arbeitstitel, ein Satz, für wen
   - Kernhandlung: Was tut man alle paar Sekunden, und warum fühlt es sich gut an?
   - Erste 30 Sekunden, Schritt für Schritt
@@ -129,16 +129,20 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
   - Abstand zum Vorbild: was übernommen wird, was neu ist
   - Größtes Risiko und wie man es früh testet
   - Was die Engine schon kann und was neu geschrieben werden muss
-- [ ] Rolle „Konzept-Designer“. Eingang: Satz des Kunden, Antworten aus `interview.ts`, Lehren aus `brain.ts` ohne Spielnamen, Befunde aus `study.ts`, Liste der Bausteine.
-- [ ] Verschiedenheit erzwingen: Kernhandlung, Kamera oder Verhältnis der Spieler zueinander muss sich zwischen den drei unterscheiden. Eine Prüfung weist drei Varianten derselben Idee zurück.
-- [ ] Selbstkritik in einem zweiten Schritt: Claude bewertet jedes Konzept gegen Kapitel 6, streicht das schwächste und ersetzt es einmal.
-- [ ] Keine Floskeln: „spannende Abenteuer“ und Ähnliches gilt als Fehler. Jeder Punkt muss konkret und baubar sein.
-- [ ] Auswahl in der CLI: Nummer, „mische 1 und 3“, „drei neue, aber gruseliger“.
-- [ ] Ohne KI (kein Key, kein `desk`): ehrlich melden, dass Konzepte ein Modell brauchen. Keine Schablonen als Konzepte ausgeben.
-- [ ] Tests: Format, Verschiedenheit, Wunsch des Kunden bleibt immer erhalten („ohne Shop“, „kein Horror“), keine Namen echter Spiele.
+- [x] Rolle „Konzept-Designer“. Eingang: Satz des Kunden, Antworten aus `interview.ts`, Lehren aus `brain.ts` ohne Spielnamen, Befunde aus `study.ts`, Liste der Bausteine.
+- [x] Verschiedenheit erzwingen: Kernhandlung, Kamera oder Verhältnis der Spieler zueinander muss sich zwischen den drei unterscheiden. Eine Prüfung weist drei Varianten derselben Idee zurück.
+- [x] Selbstkritik in einem zweiten Schritt: Claude bewertet jedes Konzept gegen Kapitel 6, streicht das schwächste und ersetzt es einmal.
+- [x] Keine Floskeln: „spannende Abenteuer“ und Ähnliches gilt als Fehler. Jeder Punkt muss konkret und baubar sein.
+- [x] Auswahl in der CLI: Nummer, „mische 1 und 3“, „drei neue, aber gruseliger“.
+- [x] Ohne KI (kein Key, kein `desk`): ehrlich melden, dass Konzepte ein Modell brauchen. Keine Schablonen als Konzepte ausgeben.
+- [x] Tests: Format, Verschiedenheit, Wunsch des Kunden bleibt immer erhalten („ohne Shop“, „kein Horror“), keine Namen echter Spiele.
 
 **Ausprobieren** mit fünf sehr verschiedenen Ideen über `npm run desk`, zum Beispiel Wurfspiel, Horror zu zweit, ruhiges Café, Flugspiel, etwas völlig Verrücktes.
 **Fertig, wenn** der Owner bei mindestens vier von fünf Ideen sagt: „Eins davon würde ich spielen.“
+
+**Stand 23.12.2026:** Gebaut und getestet (`npm run concepts`, Beschreibung in `engine/README.md` unter „Three concepts before a build“). Fünf Ideen mit je drei Konzepten liegen in `engine/concepts/`. Claude hat sie von Hand über `desk` geschrieben und selbst kritisiert, ohne bezahlten Lauf. Kein Spiel gebaut.
+- [ ] **Offen: Urteil des Owners** zu den fünf Ideen und welche zuerst gebaut wird. Erst danach Etappe 2.
+- [ ] Offen: Dieselben fünf Ideen einmal mit einem bezahlten Modell, sobald es Budget gibt. Erst das zeigt, wie gut die Rolle ohne Hilfe ist.
 
 ### Etappe 2 – Claude führt den Bau
 **Warum:** Heute entscheidet eine Wortregel über Karte, Preise und Tempo. Künftig entscheidet das gewählte Konzept.

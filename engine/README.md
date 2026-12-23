@@ -279,6 +279,30 @@ npm run engine -- "..." --offline                                # no look at re
 
 `RISEBRICK_LOOK=off` turns the look off for the worker.
 
+## Three concepts before a build
+
+An idea becomes three different games on paper before anything is built. The customer chooses, mixes or asks for more.
+
+```sh
+npm run concepts -- start <folder> "<idea>" --desk     # or --paid with an approved budget, --ask to ask back first
+npm run concepts -- show <folder>
+npm run concepts -- pick <folder> 2                      # needs no model
+npm run concepts -- pick <folder> "mische 1 und 3" --desk
+npm run concepts -- pick <folder> "drei neue, aber gruseliger" --desk
+```
+
+`src/concept.ts` holds the format, the two roles and the checks, `src/session.ts` the talk in `<folder>/concepts.json` (and `concepts.md` to read). Numbers only grow, so "2" keeps its meaning.
+
+1. The designer gets the words of the customer, the answers of the interview, findings and lessons without titles, and the list of building blocks. It returns three concepts.
+2. The checks refuse: two concepts with the same act, camera and relation, or mostly the same words (`tooAlike`), a word of the customer that no quoted wish covers, anything the customer ruled out, a wrong number of players, a start slower than ten seconds, empty phrases, selling power, unknown building blocks, and a main play the library lacks without naming the work. Up to four answers, then it stops.
+3. The critic judges six points and strikes the weakest. Its replacement is checked against the other two and the struck one. It carries no verdict, because nobody judged it. If no replacement passes, the struck one stays.
+
+Without a model there are no concepts, and the command says so. Templates would not be ideas.
+
+`concepts/` holds five sets (throwing, horror for two, café, planes, toast). They were written through `desk` during development, not by a paid model call, and the same writer judged them, so the verdicts are not independent. A test runs all of them through the checks.
+
+Limits: the checks find missing, copied and contradictory parts, they cannot tell whether an idea is good. Names are compared with the 500 studied Roblox games only, so a likeness to a game elsewhere has to be noticed by the critic or a person. A chosen concept is not yet used by a build.
+
 ## Learning a mechanic the engine does not know
 
 The planner knows ten activities. Whatever an idea needs beyond them is learned once and kept (`src/invent.ts`, `src/abilities.ts`):

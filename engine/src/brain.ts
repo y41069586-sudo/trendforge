@@ -316,7 +316,7 @@ const filler = new Set(
   ),
 );
 /** Same word in another form, or the main word of a compound. */
-function same(a: string, b: string) {
+export function same(a: string, b: string) {
   if (a === b) return 1;
   const [s, l] = a.length < b.length ? [a, b] : [b, a];
   if (s.length < 4) return 0;
@@ -328,7 +328,7 @@ function same(a: string, b: string) {
   return 0;
 }
 /** The words an idea is about, and those it rules out. */
-function terms(prompt: string) {
+export function terms(prompt: string) {
   const want: string[] = [],
     not: string[] = [];
   for (const clause of prompt.split(/[.,;:!?\n]| and | und | but | aber /iu)) {
