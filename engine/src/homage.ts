@@ -99,7 +99,13 @@ export function readHomage(prompt: string): Homage | undefined {
     // are plain words.
     ...studied()
       .map((shelf) => ({ game: undefined, shelf, name: bare(shelf.title) }))
-      .filter(({ name }) => name.length > 3 && said.startsWith(name + " ")),
+      .filter(
+        ({ name }) =>
+          name.length > 3 &&
+          said.startsWith(name + " ") &&
+          // One plain word such as "rush" has to be all that is compared.
+          (name.includes(" ") || said.replace(turn, "").trim() === name),
+      ),
   ].sort((a, b) => b.name.length - a.name.length)[0];
   const strict = /re-?create|re-?build|re-?make|clone|copy|kopier/i.test(
     hit[0],

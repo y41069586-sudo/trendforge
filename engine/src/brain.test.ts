@@ -26,6 +26,7 @@ const offline = async () => {
 
 test("every studied game names its source and copies no name into its lessons", () => {
   const games = studied();
+  assert(games.length >= 500);
   assert.equal(
     new Set(games.map((g) => g.record.universe)).size,
     games.length,
@@ -118,11 +119,13 @@ test("a named game counts where the sentence puts a name", () => {
     "Recreate Dress To Impress",
   ])
     assert.match(wants(prompt)!, /Dress To Impress/, prompt);
+  assert.match(wants("Mach ein Spiel wie Evade aber im Weltraum")!, /Evade/);
   // Many titles are plain words, and a comparison names no game.
   for (const prompt of [
     "Baue einen Turm wie im Mittelalter",
     "Build a race where cars drift like crazy",
     "Ein Angelspiel, Fisch für Fisch",
+    "A game like rush hour in a big city",
   ])
     assert.equal(wants(prompt), undefined, prompt);
 });
