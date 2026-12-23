@@ -23,7 +23,7 @@ const TAKE: W[] = (RAW as W[]).map((w, i) => ({ ...w, ...WORDS[i], w: w.w }));
 const RED = "#ff3b4e";
 const EDGE = "#5fae1f";
 const MONO = "'Geist Mono', ui-monospace, monospace";
-const card: React.CSSProperties = { background: "#fff", boxShadow: "0 40px 90px rgba(15,20,40,0.18), inset 0 0 0 3px #e7e9ee" };
+export const card: React.CSSProperties = { background: "#fff", boxShadow: "0 40px 90px rgba(15,20,40,0.18), inset 0 0 0 3px #e7e9ee" };
 
 const STEPS = [at("Step", 1), at("Step", 2), at("Step", 3)];
 const SCARE = at("jumpscare") + 0.02;
@@ -35,16 +35,16 @@ const LOOP = END - 0.42;
 
 /* ------------------------------------------------------------ small parts */
 
-const Slab = ({ children, k = 1, style }: { children: React.ReactNode; k?: number; style?: React.CSSProperties }) => (
+export const Slab = ({ children, k = 1, style }: { children: React.ReactNode; k?: number; style?: React.CSSProperties }) => (
   <span style={{ position: "relative", display: "inline-block", padding: "0 26px 14px", ...style }}>
     <span style={{ position: "absolute", left: 0, right: 0, top: 14, bottom: 0, background: LIME, borderRadius: 18, transformOrigin: "0 50%", transform: `scaleX(${k.toFixed(4)}) skewX(-8deg)`, boxShadow: `inset 0 -10px 0 ${EDGE}` }} />
     <span style={{ position: "relative", color: LIME_INK }}>{children}</span>
   </span>
 );
 
-const Up = ({ size = 44, color = "#fff" }: { size?: number; color?: string }) => <svg width={size} height={size} viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" stroke={color} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+export const Up = ({ size = 44, color = "#fff" }: { size?: number; color?: string }) => <svg width={size} height={size} viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" stroke={color} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
-function ClaudeIcon({ size, spin = 0 }: { size: number; spin?: number }) {
+export function ClaudeIcon({ size, spin = 0 }: { size: number; spin?: number }) {
   return (
     <div style={{ width: size, height: size, borderRadius: size * 0.235, background: "#f2efe8", boxShadow: `0 40px 90px rgba(15,20,40,0.22), inset 0 ${-size * 0.047}px 0 #e1dccf`, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 100 100" style={{ transform: `rotate(${spin}deg)` }}>
@@ -55,7 +55,7 @@ function ClaudeIcon({ size, spin = 0 }: { size: number; spin?: number }) {
 }
 
 /** words of the prompt appear letter by letter while they are spoken */
-function typedAt(list: [string, number][], t: number) {
+export function typedAt(list: [string, number][], t: number) {
   let out = "";
   for (const [w, a] of list) {
     const n = Math.round(Math.max(0, Math.min(1, (t - a) / Math.min(0.3, 0.034 * w.length + 0.04))) * w.length);
@@ -65,7 +65,7 @@ function typedAt(list: [string, number][], t: number) {
   return out;
 }
 
-const Stamp = ({ k, children, size = 54 }: { k: number; children: React.ReactNode; size?: number }) => (
+export const Stamp = ({ k, children, size = 54 }: { k: number; children: React.ReactNode; size?: number }) => (
   <div style={{ transform: `scale(${lerp(2.2, 1, k)}) rotate(-4deg)`, opacity: Math.min(1, k * 2.5), border: `7px solid ${RED}`, borderRadius: 16, padding: "4px 22px", ...type(size, RED), letterSpacing: "-0.02em", background: "rgba(255,255,255,0.94)", whiteSpace: "nowrap" }}>{children}</div>
 );
 
@@ -75,7 +75,7 @@ const ROW_A = ["thumbs/00", "thumbs/06", "thumbs/02", "games/8", "thumbs/11", "t
 const ROW_B = ["games/3", "thumbs/07", "games/7", "thumbs/03", "thumbs/01", "games/9", "thumbs/10"];
 
 /** endless strip of thumbnails of real Roblox games (reference only, not AI-made) */
-function Strip({ t, y, ids, dir, from }: { t: number; y: number; ids: string[]; dir: 1 | -1; from: number }) {
+export function Strip({ t, y, ids, dir, from }: { t: number; y: number; ids: string[]; dir: 1 | -1; from: number }) {
   const w = 440;
   const gap = 28;
   const L = ids.length * (w + gap);
@@ -289,7 +289,7 @@ const Wall = ({ a, b, z, children }: { a: number; b: number; z: number; children
   return <g transform={`translate(${x} ${y}) matrix(0.5 -0.25 0 1 0 0)`}>{children}</g>;
 };
 
-function Figure({ x, y, s, shirt, pants, skin, hair, eyes = INK, walk = 0, children }: { x: number; y: number; s: number; shirt: string; pants: string; skin: string; hair: string; eyes?: string; walk?: number; children?: React.ReactNode }) {
+export function Figure({ x, y, s, shirt, pants, skin, hair, eyes = INK, walk = 0, children }: { x: number; y: number; s: number; shirt: string; pants: string; skin: string; hair: string; eyes?: string; walk?: number; children?: React.ReactNode }) {
   const l = Math.sin(walk) * 9;
   return (
     <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)})`}>

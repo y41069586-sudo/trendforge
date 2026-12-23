@@ -140,3 +140,7 @@ Look und Bausteine vom erfolgreichsten Clip (`src/guide/Guide.tsx`), neue Geschi
 
 - Figur: `python3 src/ai/cues.py`, danach `mascot/gen_anim.py … --vo 0.1 --end 33.6 --fps 60`, `src/ai/anim.json` pushen, der Workflow `mascot-render.yml` rendert die Bilder.
 - Video: `node scripts/two-render.mjs <out> CreateWithAi ai 28`, danach zusammenfügen und auf −14 LUFS bringen.
+
+## „How to make a Roblox game with AI“ (`LavaObby`, 1080×1920, 60 fps, 26,6 s)
+
+Gleiche Bausteine wie `CreateWithAi`, eigene Geschichte in `src/lava/`. Stimme `public/voiceover/lava-obby.mp3` (nicht eingecheckt), keine Musik. Figur wie oben über `src/lava/cues.py` (`--vo 0.1 --end 26.6`), Video mit `node scripts/two-render.mjs <out> LavaObby lava 28`.
