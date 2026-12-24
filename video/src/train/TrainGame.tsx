@@ -99,7 +99,7 @@ function Hook({ t }: { t: number }) {
         </div>
       )}
       <Burst t={t} at={SMASH} x={800} y={980} n={34} />
-      <Burst t={t} at={SAVE + 0.26} x={250} y={900} n={22} />
+      <Burst t={t} at={SAVE + 0.26} x={250} y={900} n={22} z={30} />
     </>
   );
 }
@@ -147,8 +147,8 @@ function Connect({ t }: { t: number }) {
   const d = Math.max(0, t - PLUG);
   const hit = on ? Math.exp(-d * 7) : 0;
   const roll = 90 * d + 620 * d * d; // the world starts to move once they are coupled
-  const inL = sp(t, at("Claude") - 0.2, { damping: 18, stiffness: 90 });
-  const inS = sp(t, at("Roblox", 2) - 0.12, { damping: 18, stiffness: 90 });
+  const inL = sp(t, STEPS[0] + 0.3, { damping: 18, stiffness: 90 });
+  const inS = sp(t, at("Connect") + 0.1, { damping: 18, stiffness: 90 });
   const k = ez(t, PLUG - 0.3, PLUG, IN);
   const lx = 440 + (1 - inL) * 800 + 16 * hit;
   const sx = lerp(-10, 56, k) - (1 - inS) * 700 - 10 * hit;
@@ -199,7 +199,7 @@ function Idea({ t }: { t: number }) {
   const txt = typedAt(IDEA, t);
   const view = pop(t, at("Tell") - 0.05, 200);
   const g = (a: number) => sp(t, a, { damping: 15, stiffness: 120 });
-  const grow: [number, number, number] = [ez(t, at("idea") - 0.05, at("idea") + 0.4), g(at("Like") - 0.02), g(at("Like") + 0.14)];
+  const grow: [number, number, number] = [ez(t, at("Tell") - 0.02, at("Tell") + 0.4), g(at("your") - 0.02), g(at("idea"))];
   const T0 = at("train") - 0.1;
   const come = sp(t, T0, { damping: 17, stiffness: 70 });
   const go = Math.max(0, t - T0);
@@ -229,7 +229,7 @@ function Idea({ t }: { t: number }) {
 
 /* ------------------------------------------------------------ 3 play, three bugs, three messages */
 
-const FIX = [at("the", 3) + 0.06, at("one", 2) + 0.2, at("at") + 0.14];
+const FIX = [at("the", 2) + 0.1, at("one", 2) + 0.2, at("at") + 0.14];
 const BUG = [PLAY + 0.12, at("bugs") + 0.18, at("message") + 0.06];
 const MSG: [string, number][] = [["The wheels are square", at("fix") - 0.12], ["It\u2019s upside down", at("one", 2) - 0.12], ["Why does it fly?", at("message") + 0.2]];
 const MORE = ["Now the train is tiny", "The cactus talks", "It fell off the map", "Still broken", "Try again", "And again", "One more bug", "Almost\u2026"];
@@ -261,7 +261,7 @@ function Play({ t }: { t: number }) {
           <Desert w={960} h={880} ground={560} roll={roll} />
           <g transform="translate(0 560)"><Rails w={960} roll={roll} /></g>
           {fly > 0.02 && <ellipse cx={440} cy={572} rx={330 * (1 - 0.3 * fly)} ry={14} fill="rgba(90,40,0,0.3)" />}
-          <g transform={`translate(790 ${(560 - bump - 190 * fly).toFixed(1)}) scale(1.28) rotate(${(180 * flip + (square > 0.05 && live > 0 ? 2.6 * Math.sin(roll / 23) : 0) - 13 * fly + 5 * fly * Math.sin(t * 9)).toFixed(2)} -240 -120)`}>
+          <g transform={`translate(790 ${(560 - bump - 118 * fly).toFixed(1)}) scale(1.28) rotate(${(180 * flip + (square > 0.05 && live > 0 ? 2.6 * Math.sin(roll / 23) : 0) - 13 * fly + 5 * fly * Math.sin(t * 9)).toFixed(2)} -240 -120)`}>
             <Train t={t} roll={roll} wagons={2} square={square} smoke={live > 0 ? 1 : 0.1} />
             {fly > 0.02 && [-190, -470].map((x) => <g key={x} transform={`translate(${x} -226) scale(1 ${(Math.cos(t * 30) * fly).toFixed(3)})`}><path d="M0 0q-60 -120 -150 -120q30 90 110 126z" fill="#fff" stroke="#d6dbe4" strokeWidth={6} /></g>)}
           </g>
@@ -363,7 +363,7 @@ function OneShot({ t }: { t: number }) {
   return (
     <>
       <div style={{ position: "absolute", left: 50, right: 50, top: 206, height: 176, borderRadius: 48, background: "#fff", boxShadow: `0 40px 90px rgba(15,20,40,0.18), inset 0 0 0 8px ${LIME}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 26px 0 42px", boxSizing: "border-box", transform: `scale(${lerp(0.5, 1, box).toFixed(4)})`, opacity: Math.min(1, box * 2), zIndex: 12 }}>
-        <div style={{ ...type(78), whiteSpace: "nowrap" }}>{txt || <span style={{ color: "#b4b9c1" }}>One prompt</span>}{t < BUILD && caret(t) && <span style={{ color: BLUE, fontWeight: 500 }}>|</span>}</div>
+        <div style={{ ...type(70), whiteSpace: "nowrap" }}>{txt || <span style={{ color: "#b4b9c1" }}>One prompt</span>}{t < BUILD && caret(t) && <span style={{ color: BLUE, fontWeight: 500 }}>|</span>}</div>
         <div style={{ padding: "18px 40px 32px", borderRadius: 30, background: LIME, boxShadow: `inset 0 ${down ? -4 : -12}px 0 ${EDGE}`, transform: `translateY(${down ? 7 : 0}px) scale(${down ? 0.94 : 1})`, ...type(74, LIME_INK) }}>Build</div>
       </div>
       <div style={{ position: "absolute", left: 50, top: 418, width: 980, height: 770, transform: `translate(${(14 * shake * Math.sin(t * 66)).toFixed(1)}px, ${(12 * shake * Math.sin(t * 51)).toFixed(1)}px) scale(${lerp(0.8, 1, frame).toFixed(4)})`, opacity: Math.min(1, frame * 2) }}>
@@ -395,7 +395,7 @@ const CalendarSvg = () => <Calendar crossed={28} day={28} />;
 function Waitlist({ t }: { t: number }) {
   const inn = sp(t, WAIT + 0.02, { damping: 16, stiffness: 140 });
   const stamp = pop(t, at("not"), 300);
-  const j = pop(t, at("join"), 230);
+  const j = pop(t, at("so"), 230);
   const u0 = at("risebrickcom");
   const bar = pop(t, u0 - 0.06, 230);
   const url = "risebrick.com".slice(0, Math.max(0, Math.floor((t - u0 + 0.06) / 0.045)));
@@ -469,8 +469,8 @@ function Sound() {
     x(0, "impact", 0.42), ...chug(0.1, 1.9, 0.2, 0.32), x(at("AI") - 0.02, "impact", 0.42), x(at("AI") + 0.05, "coin", 0.34),
     x(BRO - 0.04, "whoosh", 0.34), x(YOU, "whoosh", 0.34), x(SMASH, "impact", 0.72), x(SMASH + 0.04, "whoosh", 0.45), x(SAVE - 0.04, "whoosh", 0.3), x(SAVE + 0.2, "coin", 0.4),
     ...STEPS.flatMap((s) => [x(s - 0.08, "whoosh", 0.42), x(s, "impact", 0.3)]),
-    x(at("Claude") - 0.16, "whoosh", 0.3), x(at("Roblox", 2) - 0.1, "whoosh", 0.3), x(at("Studio") + 0.05, "click", 0.42), x(at("Studio") + 0.28, "click", 0.42), x(PLUG, "impact", 0.62), x(PLUG + 0.06, "coin", 0.44), ...chug(PLUG + 0.2, STEPS[1] - 0.05, 0.14, 0.32),
-    x(at("Like"), "whoosh", 0.32), ...keys(at("train"), SENT - 0.1), x(at("train") - 0.06, "impact", 0.3), ...chug(at("that"), STEPS[2] - 0.1, 0.16, 0.2), x(at("whole"), "whoosh-long", 0.28), x(at("desert") + 0.1, "coin", 0.4), x(SENT, "click", 0.7),
+    x(STEPS[0] + 0.34, "whoosh", 0.3), x(at("Connect") + 0.12, "whoosh", 0.3), x(at("Studio") + 0.05, "click", 0.42), x(at("Studio") + 0.28, "click", 0.42), x(PLUG, "impact", 0.62), x(PLUG + 0.06, "coin", 0.44), ...chug(PLUG + 0.2, STEPS[1] - 0.05, 0.14, 0.32),
+    x(at("your"), "whoosh", 0.32), x(at("idea") + 0.2, "impact", 0.24), ...keys(at("train"), SENT - 0.1), x(at("train") - 0.06, "impact", 0.3), ...chug(at("that"), STEPS[2] - 0.1, 0.16, 0.2), x(at("whole"), "whoosh-long", 0.28), x(at("desert") + 0.1, "coin", 0.4), x(SENT, "click", 0.7),
     x(PLAY, "click", 0.85), ...chug(PLAY + 0.2, FIX[0], 0.12, 0.5), ...BUG.slice(1).map((a) => x(a, "whoosh", 0.36)), ...MSG.map(([, a]) => x(a, "click", 0.5)), ...FIX.map((a) => x(a + 0.04, "coin", 0.4)), x(FIX[2] + 0.2, "impact", 0.5), ...MORE.map((_, i) => x(at("time") + 0.02 + i * 0.075, "click", 0.3)),
     x(DAYS, "whoosh", 0.4), ...days.map((a) => x(a, "tick", 0.55)), x(at("weeks") + 0.6, "impact", 0.4),
     x(OR, "whoosh", 0.45), x(OR + 0.3, "impact", 0.5), x(OR + 0.5, "coin", 0.4), ...[0, 1, 2, 3].flatMap((i) => [x(at("do") + i * 0.13, "click", 0.34), x(at("all") + 0.1 + i * 0.12, "coin", 0.2)]),
