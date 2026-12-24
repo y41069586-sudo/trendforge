@@ -1,5 +1,5 @@
 """Writes cues.json for mascot/gen_anim.py: gestures, faces, hops and camera angles of the
-"How to make Roblox games with Claude AI" short."""
+"How to make Roblox games with Claude" short."""
 import json, os
 H = os.path.dirname(os.path.abspath(__file__))
 cues = {

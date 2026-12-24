@@ -1,5 +1,5 @@
 /**
- * "How to make Roblox games with Claude AI" (9:16, 60 fps, 31.4 s). Title and example come from a look
+ * "How to make Roblox games with Claude" (9:16, 60 fps, 31.4 s). Title and example come from a look
  * at what people search for (24.12.2026, YouTube search and TikTok discover pages): "how to make roblox
  * games" + "AI" / "Claude" gets far more views than "horror game"; "steal" games are among the most
  * played on Roblox. Look of the owner's best performing short (src/guide). The dragon game is a drawing,
@@ -115,7 +115,7 @@ function Runners({ t, from, to }: { t: number; from: number; to: number }) {
 }
 
 function Hook({ t }: { t: number }) {
-  const a = at("AI");
+  const a = at("Claude");
   const hit = t > a ? Math.exp(-(t - a) * 8) : 0;
   const n0 = at("No");
   const n = pop(t, n0, 240);
@@ -132,7 +132,7 @@ function Hook({ t }: { t: number }) {
         <div style={{ whiteSpace: "nowrap" }}><Word t={t} w="How" a={-0.3} size={150} /><Word t={t} w="to" a={-0.24} size={150} /><Word t={t} w="make" a={at("make")} size={150} /></div>
         <div style={{ whiteSpace: "nowrap" }}><Word t={t} w="Roblox" a={at("Roblox")} size={143} /><Word t={t} w="games" a={at("games")} size={143} /></div>
         <div style={{ marginTop: 14, whiteSpace: "nowrap", transform: `scale(${(1 + 0.07 * hit).toFixed(4)}) rotate(${(-1.5 * hit).toFixed(2)}deg)` }}>
-          <Slab><Word t={t} w="with" a={at("with")} size={128} color={LIME_INK} ghost="#6fae35" /><Word t={t} w="Claude" a={at("Claude")} size={128} color={LIME_INK} ghost="#6fae35" /><Word t={t} w="AI" a={a} size={128} color={LIME_INK} ghost="#6fae35" /></Slab>
+          <Slab><Word t={t} w="with" a={at("with")} size={152} color={LIME_INK} ghost="#6fae35" /><Word t={t} w="Claude" a={a} size={152} color={LIME_INK} ghost="#6fae35" /></Slab>
         </div>
       </div>
       {t > n0 - 0.05 && (
@@ -475,7 +475,7 @@ function Question({ t }: { t: number }) {
 
 function camera(t: number) {
   let s = 1 + 0.01 * Math.sin(t * 0.5) + 0.07 * (1 - ez(t, 0, 0.5, OUTEASE));
-  for (const p of [...STEPS, at("AI"), at("Studio") + 0.16, CLICKS.done, RISE, PLAY, HEY, TRIP, at("out"), at("launch"), ASK]) {
+  for (const p of [...STEPS, at("Claude"), at("Studio") + 0.16, CLICKS.done, RISE, PLAY, HEY, TRIP, at("out"), at("launch"), ASK]) {
     const k = t - p + 0.08;
     if (k > 0 && k < 1.2) s += 0.022 * (k / 0.12) * Math.exp(1 - k / 0.12);
   }
@@ -486,7 +486,7 @@ function Sound() {
   const keys = (a: number, b: number) => Array.from({ length: Math.max(0, Math.floor((b - a) / 0.085)) }, (_, i) => ({ at: a + i * 0.085, file: `key-${(i % 4) + 1}`, volume: 0.24 }));
   const feet = (a: number, b: number, v: number) => Array.from({ length: Math.max(0, Math.floor((b - a) / 0.15)) }, (_, i) => ({ at: a + i * 0.15, file: "tick", volume: v }));
   const fx: { at: number; file: string; volume: number; len?: number }[] = [
-    { at: 0, file: "impact", volume: 0.42 }, { at: 0.5, file: "whoosh", volume: 0.3 }, ...feet(0.55, 2.0, 0.3), { at: at("AI") - 0.02, file: "impact", volume: 0.45 },
+    { at: 0, file: "impact", volume: 0.42 }, { at: 0.5, file: "whoosh", volume: 0.3 }, ...feet(0.55, 2.0, 0.3), { at: at("Claude") - 0.02, file: "impact", volume: 0.45 },
     { at: at("No") - 0.04, file: "whoosh", volume: 0.3 }, { at: at("coding") + 0.05, file: "click", volume: 0.6 }, { at: at("Save") - 0.04, file: "whoosh", volume: 0.3 }, { at: at("Save") + 0.2, file: "coin", volume: 0.36 },
     ...STEPS.flatMap((s) => [{ at: s - 0.08, file: "whoosh", volume: 0.42 }, { at: s, file: "impact", volume: 0.3 }]),
     { at: at("Claude", 2) - 0.1, file: "click", volume: 0.5 }, { at: at("Roblox", 2), file: "click", volume: 0.5 }, { at: at("Studio") + 0.15, file: "impact", volume: 0.44 }, { at: at("Studio") + 0.18, file: "coin", volume: 0.36 }, { at: STUDIO, file: "whoosh", volume: 0.32 },
