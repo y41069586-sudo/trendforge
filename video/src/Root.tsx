@@ -8,6 +8,7 @@ import { LAVA_DURATION, LavaObby } from "./lava/LavaObby";
 import { HORROR_DURATION, HorrorGame } from "./horror/HorrorGame";
 import { STEAL_DURATION, StealDragon } from "./steal/StealDragon";
 import { FIRST_DURATION, FirstGame } from "./first/FirstGame";
+import { TRAIN_DURATION, TrainGame } from "./train/TrainGame";
 import { AI_DURATION, CreateWithAi } from "./ai/CreateWithAi";
 import { STOP_DURATION, StopScripting } from "./stop/StopScripting";
 import { KILL_DURATION, KillGame } from "./kill/KillGame";
@@ -114,6 +115,7 @@ export function RemotionRoot() {
       <Composition id="HorrorGame" component={HorrorGame} durationInFrames={HORROR_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="StealDragon" component={StealDragon} durationInFrames={STEAL_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="FirstGame" component={FirstGame} durationInFrames={FIRST_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="TrainGame" component={TrainGame} durationInFrames={TRAIN_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="CreateWithAi" component={CreateWithAi} durationInFrames={AI_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="StopScripting" component={StopScripting} durationInFrames={STOP_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="KillGame" component={KillGame} durationInFrames={KILL_DURATION} fps={60} width={1080} height={1920} />

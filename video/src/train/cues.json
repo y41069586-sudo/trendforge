@@ -1,0 +1,390 @@
+{
+ "start": "wave",
+ "gestures": [
+  [
+   0.0,
+   "wave",
+   {
+    "hold": 0.3
+   }
+  ],
+  [
+   "create",
+   "type",
+   {
+    "hold": 0.3
+   }
+  ],
+  [
+   "AI",
+   "aimR",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "Bro",
+   "shrug",
+   {
+    "hold": 0.9
+   }
+  ],
+  [
+   "don't",
+   "no",
+   {
+    "hold": 0.5
+   }
+  ],
+  [
+   "Save",
+   "you",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "one",
+   "oneR",
+   {
+    "hold": 0.25
+   }
+  ],
+  [
+   "Connect",
+   "apart",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "Studio",
+   "aimR",
+   {
+    "hold": 0.3
+   }
+  ],
+  [
+   "MCP",
+   "plug",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "two",
+   "twoR",
+   {
+    "hold": 0.25
+   }
+  ],
+  [
+   "Tell",
+   "talk",
+   {
+    "hold": 0.3
+   }
+  ],
+  [
+   "idea",
+   "mind",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "train",
+   "aimR",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "whole",
+   "cheer",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "three",
+   "count3",
+   {
+    "hold": 0.25
+   }
+  ],
+  [
+   "Press",
+   "you",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "fix",
+   "aimR",
+   {
+    "hold": 0.3
+   }
+  ],
+  [
+   "message",
+   "type",
+   {
+    "hold": 0.6
+   }
+  ],
+  [
+   "Days",
+   "shrug",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "Maybe",
+   "wag",
+   {
+    "hold": 0.6
+   }
+  ],
+  [
+   "let",
+   "aimR",
+   {
+    "hold": 0.7
+   }
+  ],
+  [
+   "for",
+   "you",
+   {
+    "hold": 0.25
+   }
+  ],
+  [
+   [
+    "One",
+    3
+   ],
+   "oneR",
+   {
+    "hold": 0.3
+   }
+  ],
+  [
+   "oneshot",
+   "rocket",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   [
+    "whole",
+    2
+   ],
+   "apart",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "No",
+   "wag",
+   {
+    "hold": 0.6
+   }
+  ],
+  [
+   "project",
+   "thumbs2",
+   {
+    "hold": 0.2
+   }
+  ],
+  [
+   "It's",
+   "no",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "join",
+   "you",
+   {
+    "hold": 0.3
+   }
+  ],
+  [
+   "risebrickcom",
+   "aimR",
+   {
+    "hold": 0.9
+   }
+  ],
+  [
+   "What",
+   "hold",
+   {
+    "hold": 0.3
+   }
+  ],
+  [
+   [
+    "create",
+    2
+   ],
+   "you",
+   {
+    "hold": 0.4
+   }
+  ]
+ ],
+ "faces": [
+  [
+   0.0,
+   "happy"
+  ],
+  [
+   "AI",
+   "wow"
+  ],
+  [
+   "Bro",
+   "oops"
+  ],
+  [
+   "You",
+   "sly"
+  ],
+  [
+   "Save",
+   "happy"
+  ],
+  [
+   [
+    "Step",
+    1
+   ],
+   "talk"
+  ],
+  [
+   "MCP",
+   "wow"
+  ],
+  [
+   [
+    "Step",
+    2
+   ],
+   "talk"
+  ],
+  [
+   "idea",
+   "happy"
+  ],
+  [
+   "whole",
+   "wow"
+  ],
+  [
+   "Press",
+   "happy"
+  ],
+  [
+   "fix",
+   "oops"
+  ],
+  [
+   "time",
+   "sly"
+  ],
+  [
+   "Days",
+   "oops"
+  ],
+  [
+   "Or",
+   "sly"
+  ],
+  [
+   "Risebrick",
+   "happy"
+  ],
+  [
+   "oneshot",
+   "wow"
+  ],
+  [
+   "No",
+   "sly"
+  ],
+  [
+   "project",
+   "happy"
+  ],
+  [
+   "It's",
+   "talk"
+  ],
+  [
+   "join",
+   "happy"
+  ],
+  [
+   "What",
+   "sly"
+  ],
+  [
+   [
+    "create",
+    2
+   ],
+   "happy"
+  ]
+ ],
+ "hops": [
+  "AI",
+  "have",
+  "MCP",
+  "desert",
+  "Risebrick",
+  "oneshot",
+  [
+   "create",
+   2
+  ]
+ ],
+ "cam": [
+  [
+   0.0,
+   0,
+   0
+  ],
+  [
+   [
+    "Step",
+    1
+   ],
+   9,
+   1
+  ],
+  [
+   "Days",
+   4,
+   -3
+  ],
+  [
+   "Or",
+   9,
+   1
+  ],
+  [
+   "What",
+   0,
+   0
+  ]
+ ]
+}
