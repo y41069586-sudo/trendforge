@@ -148,3 +148,7 @@ Gleiche Bausteine wie `CreateWithAi`, eigene Geschichte in `src/lava/`. Stimme `
 ## „How to make a Roblox horror game with AI“ (`HorrorGame`, 1080×1920, 60 fps, 31,8 s)
 
 Eigene Geschichte in `src/horror/`, Studio-Klicks kommen aus `StudioClicks` (`src/lava/LavaObby.tsx`). Stimme `public/voiceover/horror-game.mp3` (nicht eingecheckt), keine Musik. Grusel-Geräusche: `python3 src/horror/sfx.py`. Figur: `python3 src/horror/cues.py`, danach `mascot/gen_anim.py … --presets src/money/mascot-presets.json --vo 0.1 --end 31.8 --fps 60`. Video mit `node scripts/two-render.mjs <out> HorrorGame horror 6`.
+
+## „How to make Roblox games with Claude“ (`StealDragon`, 1080×1920, 60 fps, 31,4 s)
+
+Eigene Geschichte in `src/steal/`, Titelwörter und Bildreihen kommen aus `src/horror/HorrorGame.tsx`, Studio-Klicks aus `src/lava/LavaObby.tsx`. Stimme `public/voiceover/steal-dragon.mp3` (nicht eingecheckt), keine Musik. Figur wie beim Horror-Clip mit `--end 31.4`. `anim.json` ist aus zwei Läufen zusammengesetzt (Bilder 1–152 nach der neuen ersten Zeile, danach der erste Lauf); ein neuer Lauf von `gen_anim.py` braucht wieder alle Bilder (`range` in `segments.json` entfernen). Video mit `node scripts/two-render.mjs <out> StealDragon steal 6`.
