@@ -4,6 +4,8 @@
  *
  *   npm run desk -- start <folder> "<idea>"     runs the build, keep it open
  *   npm run desk -- start <folder> <concepts> 2 builds concept 2 of a session
+ *   npm run desk -- start <folder> <concepts> 2 --core        only its core
+ *   npm run desk -- start <folder> <concepts> 2 --on <core>   the rest around an approved core
  *   npm run desk -- next <folder>               prints the next open question
  *   npm run desk -- next <folder> answer.json   answers it, prints the next one
  *
@@ -24,6 +26,8 @@ import {
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { coreOf } from "../src/core.ts";
 import { type Model, type Turn, sizeOf } from "../src/llm.ts";
 import { generate } from "../src/pipeline.ts";
 import { chosenOf } from "../src/session.ts";
@@ -117,7 +121,13 @@ export function answer(folder: string, text: string) {
   put(question.replace(".request.", ".answer."), text);
 }
 
-async function main([command, target, extra, number]: string[]) {
+async function main(args: string[]) {
+  const { values: v, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: { core: { type: "boolean" }, on: { type: "string" } },
+  });
+  const [command, target, extra, number] = positionals;
   if (!target || !["start", "next"].includes(command))
     throw Error('Use: start <folder> "<idea>" or next <folder> [answer.json]');
   const base = resolve(target);
@@ -125,6 +135,8 @@ async function main([command, target, extra, number]: string[]) {
   const log = join(base, "events.log");
   if (command === "start") {
     if (!extra) throw Error("Which game should be built?");
+    if ((v.core || v.on) && !number)
+      throw Error("A core belongs to a chosen concept");
     if (existsSync(log)) throw Error("This folder was used before");
     const chosen = number ? chosenOf(resolve(extra), number) : undefined;
     mkdirSync(box, { recursive: true });
@@ -145,6 +157,8 @@ async function main([command, target, extra, number]: string[]) {
           model: desk(box, note),
           specialists: true,
           concept: chosen?.concept,
+          ...(v.core ? { stage: "core" as const } : {}),
+          ...(v.on ? { core: coreOf(resolve(v.on)) } : {}),
           onStage: (stage) => note(`stage ${stage}`),
         },
       );

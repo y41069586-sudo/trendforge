@@ -1,0 +1,694 @@
+{
+ "title": "Build a Keyboard Castle",
+ "said": [
+  "Bau mir ein Spiel was so ein Keyboard Empire ist man baut sich das langsam auf und des do größer der Empire des do mehr Geld bekommt er so upgrades zu kaufen und da soll so asmr Keyboard sein. Du gehst so auf Keyboards und man kann immer upgraden. Es soll Keyboard-mäßig immer größer werden, also nicht die Tasten, sondern desto mehr Upgrades, desto höher und größer, erst so ein Keyboard-Haus und dann ein Empire und dann ein Schloss voller Keyboard, mit den Wänden, mit Keyboard, alles. Ohne Tiere. Das Schloss darf kein kleines Ziel sein, es muss richtig gros werden also wirklich das man rein gehen kann, Treppe Aufzug und so. Mach es zu kleinen Tasten, und dass man innen upgraden kann, drinnen mehr Sachen, von draußen wie es aussieht, richtige Upgrade Mechanik."
+ ],
+ "language": "de",
+ "current": 1,
+ "versions": [
+  {
+   "n": 1,
+   "title": "Build a Keyboard Castle",
+   "base": "spec.json",
+   "numbers": {
+    "unit": "waves",
+    "repeat": 20,
+    "minutes": 30,
+    "slow": {
+     "progress": 1,
+     "coins": 8000
+    },
+    "fast": {
+     "progress": 1,
+     "coins": 60000
+    },
+    "why": "A simulation of a player who buys the cheapest thing first: the first piece after 24 seconds, the great hall after 12, the elevator after 22, the empire after 41 and the castle after 72. In between lie 84 purchases, half of them after less than 45 seconds, no wait longer than three minutes.",
+    "goals": [
+     {
+      "what": "Golden wave",
+      "by": "repeats",
+      "values": [
+       10
+      ],
+      "again": true,
+      "gives": "Every tenth wave is golden, shakes the desk and pays five times",
+      "in": "key-castle.golden"
+     },
+     {
+      "what": "The next piece of the house",
+      "by": "coins",
+      "values": [
+       39,
+       200,
+       350,
+       560,
+       760,
+       1800
+      ],
+      "again": false,
+      "gives": "More keys, then the first rooms",
+      "in": "key-castle.prices"
+     },
+     {
+      "what": "Next key sound",
+      "by": "coins",
+      "values": [
+       330,
+       1000,
+       3600,
+       15000,
+       120000,
+       760000
+      ],
+      "again": false,
+      "gives": "Another click, another look and more coins for every step",
+      "in": "key-castle.soundPrices"
+     },
+     {
+      "what": "A typing finger",
+      "by": "coins",
+      "values": [
+       800
+      ],
+      "again": false,
+      "gives": "Clicks along by itself",
+      "in": "key-castle.handPrice"
+     },
+     {
+      "what": "The keyboard house is complete",
+      "by": "coins",
+      "values": [
+       3000
+      ],
+      "again": false,
+      "gives": "Two floors, a ride around the house and a new name",
+      "in": "key-castle.prices"
+     },
+     {
+      "what": "Great hall, stairs and elevator",
+      "by": "coins",
+      "values": [
+       6700,
+       8700,
+       17000,
+       22000
+      ],
+      "again": false,
+      "gives": "A hall that swallows the house and two ways up",
+      "in": "key-castle.prices"
+     },
+     {
+      "what": "Four more storeys",
+      "by": "coins",
+      "values": [
+       29000,
+       38000,
+       96000,
+       220000
+      ],
+      "again": false,
+      "gives": "Treasury, sound studio, library and arcade, each pays more for a step",
+      "in": "key-castle.prices"
+     },
+     {
+      "what": "The keyboard empire is complete",
+      "by": "coins",
+      "values": [
+       420000
+      ],
+      "again": false,
+      "gives": "Five storeys and the EMPIRE sign across the front",
+      "in": "key-castle.prices"
+     },
+     {
+      "what": "The next level of a room",
+      "by": "coins",
+      "values": [
+       3000,
+       3900,
+       26000
+      ],
+      "again": false,
+      "gives": "More things in the room and a stronger effect",
+      "in": "key-castle.roomPrices"
+     },
+     {
+      "what": "Wall, gate and giant towers",
+      "by": "coins",
+      "values": [
+       550000,
+       2300000,
+       3000000,
+       6700000
+      ],
+      "again": false,
+      "gives": "The outline turns from a tower block into a castle",
+      "in": "key-castle.prices"
+     },
+     {
+      "what": "The keyboard castle is complete",
+      "by": "coins",
+      "values": [
+       170000000
+      ],
+      "again": false,
+      "gives": "Throne room, high tower and a golden crown 300 studs up",
+      "in": "key-castle.prices"
+     },
+     {
+      "what": "A new empire",
+      "by": "coins",
+      "values": [
+       270000000
+      ],
+      "again": false,
+      "gives": "Other colours and double coins",
+      "in": "key-castle.empirePrice"
+     }
+    ]
+   },
+   "digest": "21ffc023be564fd0"
+  },
+  {
+   "n": 2,
+   "from": 1,
+   "wish": "Die Welle ist zu langsam",
+   "title": "Schnellere Welle",
+   "say": "Nach ENTER läuft die Welle jetzt fast doppelt so schnell durch die Tasten nach oben. Was sie einbringt, ist gleich geblieben.",
+   "edits": [
+    {
+     "at": [
+      "custom",
+      "CastleRules",
+      "source"
+     ],
+     "what": "Tempo der Welle",
+     "find": "M.speed = 110",
+     "put": "M.speed = 190"
+    }
+   ],
+   "shown": [
+    {
+     "what": "Tempo der Welle",
+     "from": "110",
+     "to": "190"
+    }
+   ],
+   "checks": {
+    "gates": 13,
+    "scenarios": 9
+   },
+   "digest": "4a2eba50ffc5b261"
+  },
+  {
+   "n": 3,
+   "from": 2,
+   "wish": "Die Türme sollen höher sein",
+   "title": "Höhere Türme",
+   "say": "Die vier Türme an den Ecken des Schlosses sind zwei Stockwerke höher, mit Fenstern bis oben. Die goldene Krone in der Mitte bleibt der höchste Punkt.",
+   "edits": [
+    {
+     "at": [
+      "custom",
+      "CastleRules",
+      "source"
+     ],
+     "what": "Höhe der vier Türme",
+     "find": "giant(p, s * 79, z, 28, 8, 24, 0)",
+     "put": "giant(p, s * 79, z, 28, 10, 24, 0)"
+    },
+    {
+     "at": [
+      "custom",
+      "CastleRules",
+      "source"
+     ],
+     "what": "Fahnen auf den Türmen",
+     "find": "flag(p, s * 79, 222, z)",
+     "put": "flag(p, s * 79, 270, z)"
+    },
+    {
+     "at": [
+      "custom",
+      "CastleRules",
+      "source"
+     ],
+     "what": "Fenster der Türme",
+     "find": "\t\t\tfor i = 1, 7, 2 do\n\t\t\t\tput(p, \"glow\", s * 79, i * 24 + 12",
+     "put": "\t\t\tfor i = 1, 9, 2 do\n\t\t\t\tput(p, \"glow\", s * 79, i * 24 + 12"
+    }
+   ],
+   "shown": [
+    {
+     "what": "Höhe der vier Türme",
+     "from": "8",
+     "to": "10"
+    },
+    {
+     "what": "Fahnen auf den Türmen",
+     "from": "222",
+     "to": "270"
+    },
+    {
+     "what": "Fenster der Türme",
+     "from": "7",
+     "to": "9"
+    }
+   ],
+   "checks": {
+    "gates": 13,
+    "scenarios": 9
+   },
+   "digest": "874e54ffe7db340f"
+  },
+  {
+   "n": 4,
+   "from": 3,
+   "wish": "Am Anfang dauert es zu lange, bis ich was kaufen kann",
+   "title": "Schneller Start",
+   "say": "Die ersten Teile vom Haus kosten weniger, du baust also gleich nach den ersten Wellen etwas Neues. Alles Spätere kostet wie vorher.",
+   "edits": [
+    {
+     "at": [
+      "custom",
+      "CastleRules",
+      "config",
+      "prices",
+      0
+     ],
+     "what": "Preis vom 1. Teil",
+     "set": 25
+    },
+    {
+     "at": [
+      "custom",
+      "CastleRules",
+      "config",
+      "prices",
+      1
+     ],
+     "what": "Preis vom 2. Teil",
+     "set": 120
+    },
+    {
+     "at": [
+      "custom",
+      "CastleRules",
+      "config",
+      "prices",
+      2
+     ],
+     "what": "Preis vom 3. Teil",
+     "set": 220
+    },
+    {
+     "at": [
+      "custom",
+      "CastleRules",
+      "config",
+      "prices",
+      3
+     ],
+     "what": "Preis vom 4. Teil",
+     "set": 380
+    }
+   ],
+   "shown": [
+    {
+     "what": "Preis vom 1. Teil",
+     "from": "39",
+     "to": "25"
+    },
+    {
+     "what": "Preis vom 2. Teil",
+     "from": "200",
+     "to": "120"
+    },
+    {
+     "what": "Preis vom 3. Teil",
+     "from": "350",
+     "to": "220"
+    },
+    {
+     "what": "Preis vom 4. Teil",
+     "from": "560",
+     "to": "380"
+    }
+   ],
+   "checks": {
+    "gates": 13,
+    "scenarios": 9
+   },
+   "digest": "a9bc5925b8a4c6f4"
+  },
+  {
+   "n": 5,
+   "from": 4,
+   "wish": "Das Dach soll nicht lila sein, lieber gold",
+   "title": "Goldene Dächer",
+   "say": "Die Dächer vom ersten Schloss sind jetzt golden statt lila. Die Schlösser der anderen Spieler behalten ihre eigenen Dachfarben.",
+   "edits": [
+    {
+     "at": [
+      "custom",
+      "CastleRules",
+      "config",
+      "roofs",
+      0
+     ],
+     "what": "Dachfarbe",
+     "set": "ffc83d"
+    }
+   ],
+   "shown": [
+    {
+     "what": "Dachfarbe",
+     "from": "7a4fd8",
+     "to": "ffc83d"
+    }
+   ],
+   "checks": {
+    "gates": 13,
+    "scenarios": 9
+   },
+   "digest": "4009dd030cd26706"
+  },
+  {
+   "n": 6,
+   "from": 5,
+   "wish": "Statt CAPS LOCK soll da BOSS MODE stehen",
+   "title": "BOSS MODE",
+   "say": "Auf der großen Taste in der Mitte und in der Meldung dazu steht jetzt BOSS MODE.",
+   "edits": [
+    {
+     "at": [
+      "custom",
+      "CastleRules",
+      "config",
+      "say",
+      0
+     ],
+     "what": "Schrift auf der großen Taste",
+     "set": "BOSS MODE"
+    },
+    {
+     "at": [
+      "custom",
+      "CastleRules",
+      "config",
+      "say",
+      2
+     ],
+     "what": "Meldung, wenn sie gedrückt ist",
+     "set": "BOSS MODE!"
+    }
+   ],
+   "shown": [
+    {
+     "what": "Schrift auf der großen Taste",
+     "from": "CAPS LOCK",
+     "to": "BOSS MODE"
+    },
+    {
+     "what": "Meldung, wenn sie gedrückt ist",
+     "from": "CAPS LOCK!",
+     "to": "BOSS MODE!"
+    }
+   ],
+   "checks": {
+    "gates": 13,
+    "scenarios": 9
+   },
+   "digest": "ed9dd7888c4bb14e"
+  },
+  {
+   "n": 7,
+   "from": 6,
+   "wish": "Die Musik ist viel zu laut",
+   "title": "Leisere Musik",
+   "say": "Die Musik im Hintergrund ist nur noch halb so laut. Das Klicken der Tasten hörst du wie vorher.",
+   "edits": [
+    {
+     "at": [
+      "systems",
+      "fx/feel",
+      "config",
+      "music"
+     ],
+     "what": "Lautstärke der Musik",
+     "set": 0.06
+    }
+   ],
+   "shown": [
+    {
+     "what": "Lautstärke der Musik",
+     "from": "0.12",
+     "to": "0.06"
+    }
+   ],
+   "checks": {
+    "gates": 13,
+    "scenarios": 9
+   },
+   "digest": "d98a6ac028b1c610"
+  },
+  {
+   "n": 8,
+   "from": 7,
+   "wish": "Mir wird schlecht, die Kamera wackelt zu viel",
+   "title": "Ruhigere Kamera",
+   "say": "Die Kamera wackelt bei Wellen und neuen Teilen viel weniger.",
+   "edits": [
+    {
+     "at": [
+      "systems",
+      "fx/feel",
+      "config",
+      "camera"
+     ],
+     "what": "Wackeln der Kamera",
+     "set": 0.2
+    }
+   ],
+   "shown": [
+    {
+     "what": "Wackeln der Kamera",
+     "from": "0.6",
+     "to": "0.2"
+    }
+   ],
+   "checks": {
+    "gates": 13,
+    "scenarios": 9
+   },
+   "digest": "8552916776a1f5e3"
+  },
+  {
+   "n": 9,
+   "from": 8,
+   "wish": "Der Kaktus muss weg",
+   "title": "Ohne Kaktus",
+   "say": "Der Kaktus steht nicht mehr auf dem Tisch. Alles andere dort ist noch da.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Garden",
+      "area",
+      "set",
+      5
+     ],
+     "what": "Kaktus im Garten",
+     "remove": true
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Reading",
+      "area",
+      "set",
+      5
+     ],
+     "what": "Kaktus in der Leseecke",
+     "remove": true
+    }
+   ],
+   "shown": [
+    {
+     "what": "Kaktus im Garten",
+     "from": "da",
+     "to": "weg"
+    },
+    {
+     "what": "Kaktus in der Leseecke",
+     "from": "da",
+     "to": "weg"
+    }
+   ],
+   "checks": {
+    "gates": 13,
+    "scenarios": 9
+   },
+   "digest": "6884e264829ac9a9"
+  },
+  {
+   "n": 10,
+   "from": 9,
+   "wish": "Die ENTER-Taste ist mega, lass die so. Aber die Straßenlampen sind zu dunkel",
+   "title": "Hellere Straßenlampen",
+   "say": "Die Lampen an der Straße sind größer und haben einen kräftig leuchtenden Kopf. Die ENTER-Taste bleibt so, das habe ich mir gemerkt.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "StreetLamp"
+     ],
+     "what": "Straßenlampe",
+     "set": [
+      "round|0,0.4,0|2.4,0.8,2.4|4a4466|SmoothPlastic",
+      "round|0,5.6,0|0.7,10.4,0.7|4a4466|SmoothPlastic",
+      "box|0,10.8,-1.2|0.6,0.6,3.2|4a4466|SmoothPlastic",
+      "box|0,9.7,-2.8|3.6,1.4,3.6|ffe48a|Neon",
+      "box|0,10.6,-2.8|2.8,0.4,2.8|ffffff|SmoothPlastic",
+      "ball|0,8.6,-2.8|2,2,2|fff3c0|Neon"
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "what": "Straßenlampe",
+     "from": "6 Teile, 9.1 hoch, 2.4 × 4.4 breit",
+     "to": "6 Teile, 11.1 hoch, 3.6 × 5.8 breit"
+    }
+   ],
+   "checks": {
+    "gates": 13,
+    "scenarios": 9
+   },
+   "digest": "3b6bea91687512a2"
+  },
+  {
+   "n": 11,
+   "from": 10,
+   "wish": "Irgendwie wird es nach ein paar Tagen langweilig",
+   "title": "Große Ziele für die ganze Woche",
+   "say": "Im Geschenke-Fenster stehen jetzt vier große Ziele, das letzte schafft man erst nach mehreren Tagen. Jedes bringt eine dicke Belohnung.",
+   "edits": [
+    {
+     "at": [
+      "systems",
+      "economy/rewards",
+      "config",
+      "goals"
+     ],
+     "what": "Neue Ziele",
+     "set": [
+      {
+       "stat": "Runs",
+       "count": 100,
+       "coins": 2000,
+       "label": "100 waves"
+      },
+      {
+       "stat": "Runs",
+       "count": 250,
+       "coins": 50000,
+       "label": "250 waves"
+      },
+      {
+       "stat": "Runs",
+       "count": 400,
+       "coins": 1000000,
+       "label": "400 waves"
+      },
+      {
+       "stat": "Runs",
+       "count": 600,
+       "coins": 10000000,
+       "label": "600 waves"
+      }
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "what": "Neue Ziele",
+     "from": "–",
+     "to": "100 waves, 250 waves, 400 waves, 600 waves"
+    }
+   ],
+   "checks": {
+    "gates": 13,
+    "scenarios": 9
+   },
+   "goals": [
+    {
+     "what": "Hundert Wellen",
+     "by": "repeats",
+     "values": [
+      100
+     ],
+     "again": false,
+     "gives": "Ein großes Ziel im Geschenke-Fenster ist geschafft",
+     "in": "economy/rewards.goals"
+    },
+    {
+     "what": "Zweihundertfünfzig Wellen",
+     "by": "repeats",
+     "values": [
+      250
+     ],
+     "again": false,
+     "gives": "Ein großes Ziel im Geschenke-Fenster ist geschafft",
+     "in": "economy/rewards.goals"
+    },
+    {
+     "what": "Vierhundert Wellen",
+     "by": "repeats",
+     "values": [
+      400
+     ],
+     "again": false,
+     "gives": "Ein großes Ziel im Geschenke-Fenster ist geschafft",
+     "in": "economy/rewards.goals"
+    },
+    {
+     "what": "Sechshundert Wellen",
+     "by": "repeats",
+     "values": [
+      600
+     ],
+     "again": false,
+     "gives": "Ein großes Ziel im Geschenke-Fenster ist geschafft",
+     "in": "economy/rewards.goals"
+    }
+   ],
+   "digest": "342fe9952c378448"
+  }
+ ],
+ "kept": [
+  {
+   "what": "Die ENTER-Taste",
+   "at": [
+    [
+     "custom",
+     "CastleRules",
+     "config",
+     "enter"
+    ],
+    [
+     "custom",
+     "CastleRules",
+     "source"
+    ]
+   ],
+   "has": "{ id = \"ENTER\", text = \"ENTER\", x = -36, y = 0.3, z = -22, wide = 12, deep = 20, high = 1.5, floor = 1, tone = \"enter\" }",
+   "n": 1,
+   "since": 9
+  }
+ ]
+}

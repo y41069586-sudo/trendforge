@@ -117,17 +117,19 @@ export async function photograph(
   place: string,
   spec: GameSpec,
   dir: string,
+  /** Only the shot with this name. */
+  only?: string,
 ): Promise<Picture[]> {
   if (!existsSync(place)) throw Error("No game to look at: " + place);
   mkdirSync(dir, { recursive: true });
   const at = { cwd: engineRoot, maxBuffer: 1 << 24, timeout: 240000 };
-  const shots = shotsOf(spec);
+  const shots = shotsOf(spec).filter((s) => !only || s.name === only);
   const pictures: Picture[] = [];
   // One run of the game serves everything that needs no launch.
   const groups = [
     shots.filter((s) => !s.zone),
     ...shots.filter((s) => s.zone).map((s) => [s]),
-  ];
+  ].filter((g) => g.length);
   const drawn: (() => Promise<void>)[] = [];
   const queue = groups.map((group, i) => async () => {
     const base = join(dir, `run${i}.json`);

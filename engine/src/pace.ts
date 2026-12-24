@@ -134,7 +134,8 @@ const time = (s: number) =>
 // "+10% coins" is a number, "a second oven" is something to look forward to.
 const bare =
   /^(?:[\d\s.,+x×%/-]|\b(?:more|better|faster|higher|stronger|extra|double|twice|triple|times|boost|bonus|coins?|cash|money|gold|damage|speed|power|income|strength|luck|points?|per|second|minute|an?|and|the|of|for|to|percent)\b)+$/i;
-export function reviewNumbers(n: Numbers, core: number) {
+/** `first` judges only the first minutes: a core has no week yet. */
+export function reviewNumbers(n: Numbers, core: number, first = false) {
   const findings: string[] = [];
   if (n.repeat < core / 2 || n.repeat > core * 2)
     findings.push(
@@ -164,6 +165,7 @@ export function reviewNumbers(n: Numbers, core: number) {
       findings.push(
         `numbers: ${who} wait ${time(week.first)} for the first reward, at most ${limits.first} s`,
       );
+    if (first) continue;
     if (week.drought > limits.drought)
       findings.push(
         `numbers: ${who} get nothing new for ${time(week.drought)}, at most ${limits.drought / 60} min`,
@@ -174,7 +176,7 @@ export function reviewNumbers(n: Numbers, core: number) {
         `numbers: nothing happens for ${who} on day ${empty.join(", ")}`,
       );
   }
-  if (!slow.days.slice(1).some((d) => d.fresh.length))
+  if (!first && !slow.days.slice(1).some((d) => d.fresh.length))
     findings.push(
       "numbers: from day 2 to 7 nothing comes that day 1 did not have, a goal by days or a far one is missing",
     );

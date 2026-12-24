@@ -62,9 +62,24 @@ if rewards then
 		assert(not ask(p, "code", { text = "NOTACODE" }), "An unknown code is accepted")
 	end
 	local system = world.system("economy/rewards")
+	-- Goals of the same kind go on counting, the second hundred starts at the first.
+	local counted: { [string]: number } = {}
 	for i, goal in rewards.goals do
 		assert(not ask(q, "claim", { index = i }), "Goal pays before it is reached: " .. goal.label)
-		system:Count(q, goal.stat, goal.count)
+		local left = goal.count - (counted[goal.stat] or 0)
+		if left > 1 then
+			system:Count(q, goal.stat, left - 1)
+			-- Paid coins count as earned by themselves, there one less says nothing.
+			assert(
+				goal.stat == "Earned" or not ask(q, "claim", { index = i }),
+				"Goal pays one too early: " .. goal.label
+			)
+			left = 1
+		end
+		if left > 0 then
+			system:Count(q, goal.stat, left)
+			counted[goal.stat] = goal.count
+		end
 		local had = coins(q)
 		assert(ask(q, "claim", { index = i }), "Goal cannot be claimed: " .. goal.label)
 		assert(coins(q) - had >= goal.coins, "Goal pays too little: " .. goal.label)

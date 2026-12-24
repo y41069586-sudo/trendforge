@@ -31,6 +31,7 @@ import {
 } from "./blueprint.ts";
 import { gatherBar } from "./bar.ts";
 import type { Concept } from "./concept.ts";
+import { graft, type Core } from "./core.ts";
 import { dress, feeling } from "./style.ts";
 import { compileWorld, readBrief } from "./world-plan.ts";
 import { composeDraft, unknownPlaces } from "./room-plan.ts";
@@ -213,6 +214,9 @@ export type Options = {
   look?: Looking;
   /** The chosen concept. The model then leads the build and the prompt only says where it came from. */
   concept?: Concept;
+  /** Build only its core, or the rest around a core that was approved. */
+  stage?: "core";
+  core?: Core;
   onStage?: (stage: string) => void;
 };
 type BuildRequest = z.output<typeof Request>;
@@ -842,6 +846,8 @@ export async function generate(
   let verdict: Verdict | undefined;
   const studio: Studio | undefined = concept && {
     concept,
+    stage: options.stage,
+    core: options.core,
     said: [asked.prompt],
     folder: join(skills, "abilities"),
     dir,
@@ -1281,7 +1287,8 @@ export async function generate(
                 concept && moodOf(concept),
                 concept && design && wishes(concept, design.blueprint),
               );
-              return parseSpec(next);
+              const checked = parseSpec(next);
+              return options.core ? graft(checked, options.core) : checked;
             } catch (error) {
               // The game as designed still counts, the report names what it lacks.
               incomplete = (error as Error).message;

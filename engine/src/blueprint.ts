@@ -35,6 +35,18 @@ import { feeling } from "./style.ts";
 import { compileWorld, grammar, readBrief } from "./world-plan.ts";
 import { World } from "./world.ts";
 import { roleSchema } from "./agents.ts";
+import {
+  aroundCore,
+  coreHeart,
+  coreRules,
+  graft,
+  growRules,
+  lostFrom,
+  reviewCore,
+  reviewGrown,
+  reviewPlace,
+  type Core,
+} from "./core.ts";
 
 /**
  * From a chosen concept to a game. A model decides and says which point of the
@@ -98,6 +110,17 @@ export const Blueprint = z.strictObject({
   loop: line(20, 400).describe("What players do again and again"),
   progression: z.array(line(5, 200)).min(2).max(8),
   sessionMinutes: z.int().min(3).max(120),
+  feedback: z
+    .strictObject({
+      body: line(10, 200),
+      sound: line(10, 200),
+      camera: line(10, 200),
+      numbers: line(10, 200),
+    })
+    .optional()
+    .describe(
+      "What answers the main action: how the body or thing moves, what one hears, what the camera does, which number or word appears",
+    ),
   decisions: z
     .array(
       z.strictObject({
@@ -197,7 +220,7 @@ export const Blueprint = z.strictObject({
     .describe("Which scenario shows a point in the running game"),
   open: z
     .array(z.strictObject({ point: z.string(), why: line(15, 300) }))
-    .max(8)
+    .max(24)
     .default([])
     .describe("Points this version does not keep yet, honestly"),
 });
@@ -269,6 +292,7 @@ export function reviewBlueprint(
   answer: unknown,
   concept: Concept,
   abilities: Ability[],
+  o: Pick<Studio, "stage" | "core"> = {},
 ): { findings: string[]; blueprint?: Blueprint; weeks?: Record<string, Week> } {
   const parsed = Blueprint.safeParse(answer);
   if (!parsed.success)
@@ -297,6 +321,21 @@ export function reviewBlueprint(
   }
   // Somebody has to build it. A decision alone is a wish.
   const built = new Set(claims.flatMap(([, list]) => list));
+  // A core keeps the heart of the promise, the rest comes with the build-out.
+  if (o.stage === "core") {
+    findings.push(...reviewCore(b));
+    const missing = coreHeart.filter((p) => !built.has(p));
+    if (missing.length)
+      findings.push(`core: nothing serves ${missing.join(", ")}`);
+    const said = new Set(b.open.map((x) => x.point));
+    for (const p of points)
+      if (!built.has(p) && !said.has(p) && !coreHeart.includes(p))
+        b.open.push({
+          point: p,
+          why: "Comes with the build-out after the core is approved.",
+        });
+  }
+  if (o.core) findings.push(...reviewGrown(b, o.core));
   const later = new Set(b.open.map((o) => o.point));
   const lost = points.filter((p) => !built.has(p) && !later.has(p));
   if (lost.length)
@@ -381,7 +420,11 @@ export function reviewBlueprint(
       "proof: no scenario shows special. It is the reason to build this game",
     );
 
-  const numbers = reviewNumbers(b.numbers, concept.core.seconds);
+  const numbers = reviewNumbers(
+    b.numbers,
+    concept.core.seconds,
+    o.stage === "core",
+  );
   findings.push(...numbers.findings, ...standing(b, abilities));
   return {
     findings,
@@ -635,7 +678,10 @@ export function blueprintRequest(
   concept: Concept,
   said: string[],
   abilities: Ability[],
-  o: { last?: Last; lost?: { blueprint: Blueprint; findings: string[] } } = {},
+  o: {
+    last?: Last;
+    lost?: { blueprint: Blueprint; findings: string[] };
+  } & Pick<Studio, "stage" | "core"> = {},
 ) {
   const first = (s: string) => s.split(/(?<=\.) /)[0];
   return {
@@ -643,13 +689,21 @@ export function blueprintRequest(
       ? "Correct your blueprint. Change only what the findings name and return all of it."
       : o.lost
         ? "The game was built after your blueprint and the comparison says what got lost. Return the whole blueprint again so that it is really in the game. Abilities that were written since are in ready.abilities now, list them in use."
-        : "Turn this concept into a blueprint the engine can build.",
+        : o.stage === "core"
+          ? "Turn the heart of this concept into a blueprint of its core, the engine builds it first."
+          : o.core
+            ? "The core of this concept is played and approved. Turn the whole concept into a blueprint around it."
+            : "Turn this concept into a blueprint the engine can build.",
     customer: said,
     concept,
     points: pointsOf(concept),
     goodGame,
-    rules,
+    rules: [
+      ...rules,
+      ...(o.stage === "core" ? coreRules : o.core ? growRules : []),
+    ],
     ...craftFor("lead", said),
+    ...(o.core ? { core: { blueprint: o.core.blueprint } } : {}),
     ready: {
       planner: grammar,
       systems: Object.fromEntries(
@@ -819,6 +873,10 @@ export type Studio = {
   said: string[];
   /** Pictures of the best games of this kind, seen before anything is drawn. */
   bar?: Bar;
+  /** Only the core for now. */
+  stage?: "core";
+  /** The approved core the rest is built around. */
+  core?: Core;
   folder: string;
   dir: string;
   build: string;
@@ -915,6 +973,14 @@ async function drawMap(
   }
   throw Error("No playable map: " + last!.findings.slice(0, 3).join("; "));
 }
+/** Everything of this blueprint, with the approved core put back in. */
+export function make(
+  o: Pick<Studio, "concept" | "core">,
+  ...rest: Parameters<typeof compose> extends [unknown, ...infer R] ? R : never
+) {
+  const spec = compose(o.concept, ...rest);
+  return o.core ? graft(spec, o.core) : spec;
+}
 /**
  * Shows the finished game to a critic. What must change goes to the level
  * builder, everything else of the game stays as it is.
@@ -950,7 +1016,7 @@ export async function redraw(
   const known = loadAbilities(o.folder);
   const use = design.use.map((id) => known.find((a) => a.id === id)!);
   const prompt = o.said.join("\n");
-  const whole = (world: unknown) => compose(o.concept, b, use, prompt, world);
+  const whole = (world: unknown) => make(o, b, use, prompt, world);
   let round = 0;
   const map = await drawMap(
     o,
@@ -997,6 +1063,8 @@ export async function designGame(
         "lead",
         blueprintRequest(concept, said, known, {
           last,
+          stage: o.stage,
+          core: o.core,
           ...(before && !last
             ? {
                 lost: {
@@ -1007,7 +1075,7 @@ export async function designGame(
             : {}),
         }),
       ),
-    (answer) => reviewBlueprint(answer, concept, known),
+    (answer) => reviewBlueprint(answer, concept, known, o),
   );
   const b = blueprint!;
   o.save("blueprint.json", b);
@@ -1025,12 +1093,13 @@ export async function designGame(
   const stands = (candidate: unknown) =>
     o.local("map-check", () => {
       const trial = tryGame(
-        () => compose(concept, unfinished(b), chosen, prompt, candidate),
+        () => make(o, unfinished(b), chosen, prompt, candidate),
         `${o.dir}/maps/${++round}`,
       );
       return [
         ...trial.findings,
         ...(trial.spec ? reviewGame(concept, b, trial.spec, known, false) : []),
+        ...(trial.spec && o.stage === "core" ? reviewPlace(trial.spec) : []),
       ];
     });
   const same =
@@ -1043,7 +1112,11 @@ export async function designGame(
         (g) =>
           `${bare(g.in)}: ${g.values.join(", ")} studs from the middle of the first area, added up`,
       );
-    let last: { world: unknown; findings: string[] } | undefined;
+    // The approved places are there already, the rest is drawn around them.
+    let last: { world: unknown; findings: string[] } | undefined =
+      o.core?.world && !before
+        ? { world: o.core.world, findings: [aroundCore(o.core)] }
+        : undefined;
     if (same) {
       const findings = await stands(before.design.world);
       if (findings.length)
@@ -1077,7 +1150,7 @@ export async function designGame(
     known,
     title: concept.title,
     brief: b.ground.from === "planner" ? b.ground.sentence : "",
-    compose: (abilities) => compose(concept, b, abilities, prompt, world),
+    compose: (abilities) => make(o, b, abilities, prompt, world),
     more: (missing) => {
       const m = b.missing.find((x) => x.id === missing.id)!;
       return {
@@ -1101,6 +1174,7 @@ export async function designGame(
       ];
     },
   });
+  if (drawn) o.save("drawn.json", drawn);
   o.save("design.json", { use: use.map((a) => a.id), lessons });
   known = loadAbilities(folder);
   return {
@@ -1110,9 +1184,7 @@ export async function designGame(
     use: use.map((a) => a.id),
     lessons,
     weeks,
-    spec: await o.local("composition", () =>
-      compose(concept, b, use, prompt, world),
-    ),
+    spec: await o.local("composition", () => make(o, b, use, prompt, world)),
   };
 }
 
@@ -1120,7 +1192,11 @@ export async function designGame(
 export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
   const { concept } = o;
   const b = design.blueprint;
-  const issues = reviewGame(concept, b, spec, loadAbilities(o.folder));
+  const issues = [
+    ...reviewGame(concept, b, spec, loadAbilities(o.folder)),
+    ...(o.stage === "core" ? reviewPlace(spec) : []),
+    ...(o.core ? lostFrom(o.core, spec) : []),
+  ];
   for (const l of design.lessons.filter((l) => !l.kept)) {
     const m = b.missing.find((x) => x.id === l.id);
     const hurt = m?.serves.filter((p) => heart.includes(p)) ?? [];

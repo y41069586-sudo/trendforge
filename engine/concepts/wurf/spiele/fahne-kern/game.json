@@ -1,0 +1,834 @@
+{
+ "title": "Hier war ich",
+ "said": [
+  "Ein Wurfspiel, bei dem man etwas ganz weit wirft. Lustig und mit anderen Spielern."
+ ],
+ "language": "de",
+ "current": 3,
+ "versions": [
+  {
+   "n": 1,
+   "title": "Hier war ich",
+   "base": "spec.json",
+   "numbers": {
+    "unit": "studs",
+    "repeat": 16,
+    "minutes": 15,
+    "slow": {
+     "progress": 70,
+     "coins": 0
+    },
+    "fast": {
+     "progress": 170,
+     "coins": 0
+    },
+    "why": "A throw is 2 s aiming, up to 3 s flight, 5 s choosing and building and 6 s looking at others. Beginners hit 70 of 160 studs, practised players use trampolines and get past 160.",
+    "goals": [
+     {
+      "what": "Eine neue Farbe für die Fahne",
+      "by": "repeats",
+      "values": [
+       3
+      ],
+      "again": false,
+      "gives": "Das Tuch der eigenen Fahne wechselt die Farbe, alle sehen es",
+      "in": "trick-course.unlocks"
+     },
+     {
+      "what": "Weitere Farben",
+      "by": "repeats",
+      "values": [
+       10,
+       25,
+       50,
+       80,
+       110,
+       140
+      ],
+      "again": true,
+      "gives": "Das Tuch der eigenen Fahne wechselt die Farbe, alle sehen es",
+      "in": "trick-course.unlocks"
+     }
+    ]
+   },
+   "digest": "f53eba5ae7832266"
+  },
+  {
+   "n": 2,
+   "from": 1,
+   "wish": "Der Wurf ist zu langsam",
+   "title": "Schnellerer Wurf",
+   "say": "Die Fahne fliegt gut ein Drittel schneller. Sie kommt genauso weit wie vorher, und alle Hindernisse wirken wie gewohnt.",
+   "edits": [
+    {
+     "at": [
+      "custom",
+      "CourseRules",
+      "source"
+     ],
+     "what": "Tempo im Flug",
+     "find": "M.gravity = 60",
+     "put": "M.gravity = 110"
+    },
+    {
+     "at": [
+      "custom",
+      "CourseRules",
+      "source"
+     ],
+     "what": "Wind vom Ventilator, passend zum Tempo",
+     "find": "vx -= 125 * dt",
+     "put": "vx -= 229 * dt"
+    },
+    {
+     "at": [
+      "custom",
+      "CourseRules",
+      "source"
+     ],
+     "what": "Wasser vom Springbrunnen, passend zum Tempo",
+     "find": "air += 130",
+     "put": "air += 238"
+    },
+    {
+     "at": [
+      "custom",
+      "CourseRules",
+      "source"
+     ],
+     "what": "Trampolin, passend zum Tempo",
+     "find": "-vy * 0.86, 38, 78",
+     "put": "-vy * 0.86, 51, 106"
+    },
+    {
+     "at": [
+      "custom",
+      "CourseRules",
+      "source"
+     ],
+     "what": "Tritt der Ziege, passend zum Tempo",
+     "find": "vy = 42",
+     "put": "vy = 57"
+    },
+    {
+     "at": [
+      "custom",
+      "CourseRules",
+      "source"
+     ],
+     "what": "Schanze, Schwung nach vorn",
+     "find": "* 0.9 + 6",
+     "put": "* 0.9 + 8"
+    },
+    {
+     "at": [
+      "custom",
+      "CourseRules",
+      "source"
+     ],
+     "what": "Schanze, Schwung nach oben",
+     "find": "vy = 40",
+     "put": "vy = 54"
+    }
+   ],
+   "shown": [
+    {
+     "what": "Tempo im Flug",
+     "from": "60",
+     "to": "110"
+    },
+    {
+     "what": "Wind vom Ventilator, passend zum Tempo",
+     "from": "125",
+     "to": "229"
+    },
+    {
+     "what": "Wasser vom Springbrunnen, passend zum Tempo",
+     "from": "130",
+     "to": "238"
+    },
+    {
+     "what": "Trampolin, passend zum Tempo",
+     "from": "38, 78",
+     "to": "51, 106"
+    },
+    {
+     "what": "Tritt der Ziege, passend zum Tempo",
+     "from": "42",
+     "to": "57"
+    },
+    {
+     "what": "Schanze, Schwung nach vorn",
+     "from": "6",
+     "to": "8"
+    },
+    {
+     "what": "Schanze, Schwung nach oben",
+     "from": "40",
+     "to": "54"
+    }
+   ],
+   "checks": {
+    "gates": 12,
+    "scenarios": 6
+   },
+   "digest": "2c2fdea9c5579467"
+  },
+  {
+   "n": 3,
+   "from": 2,
+   "title": "Ausbau",
+   "base": "spec-3.json",
+   "numbers": {
+    "unit": "studs",
+    "repeat": 16,
+    "minutes": 15,
+    "slow": {
+     "progress": 70,
+     "coins": 0
+    },
+    "fast": {
+     "progress": 170,
+     "coins": 0
+    },
+    "why": "A throw is 2 s aiming, up to 3 s flight, 5 s choosing and building and 6 s looking at others. Beginners hit 70 of 160 studs, practised players use trampolines and get past 160.",
+    "goals": [
+     {
+      "what": "Eine neue Farbe für die Fahne",
+      "by": "repeats",
+      "values": [
+       3,
+       10,
+       25,
+       50,
+       80,
+       110,
+       140
+      ],
+      "again": true,
+      "gives": "Das Tuch der eigenen Fahne wechselt die Farbe, alle sehen es",
+      "in": "trick-course.unlocks"
+     },
+     {
+      "what": "Drei andere Hindernisse",
+      "by": "days",
+      "values": [
+       7
+      ],
+      "again": true,
+      "gives": "Neue Gemeinheiten auf den Karten, die alten stehen im Museum",
+      "in": "trick-course.days"
+     }
+    ]
+   },
+   "digest": "693bad3179577414"
+  }
+ ],
+ "kept": [
+  {
+   "what": "Der Kern",
+   "at": [
+    [
+     "custom",
+     "CourseRules",
+     "source"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "item"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "course"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "line"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "length"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "reach"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "swing"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "shown"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "things"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "effects"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "labels"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "most"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "round"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "unlocks"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "keeper"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "lead"
+    ],
+    [
+     "custom",
+     "CourseRules",
+     "config",
+     "say"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "source"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "item"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "course"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "line"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "length"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "reach"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "swing"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "shown"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "things"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "effects"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "labels"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "most"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "round"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "unlocks"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "keeper"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "lead"
+    ],
+    [
+     "custom",
+     "CourseThrow",
+     "config",
+     "say"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "source"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "item"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "course"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "line"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "length"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "reach"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "swing"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "shown"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "things"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "effects"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "labels"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "most"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "round"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "unlocks"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "keeper"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "lead"
+    ],
+    [
+     "custom",
+     "CourseView",
+     "config",
+     "say"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "preset"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "brightness"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "fog"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "tint"
+    ],
+    [
+     "systems",
+     "fx/feel",
+     "config",
+     "mood"
+    ],
+    [
+     "systems",
+     "fx/feel",
+     "config",
+     "voice"
+    ],
+    [
+     "systems",
+     "fx/feel",
+     "config",
+     "music"
+    ],
+    [
+     "systems",
+     "fx/feel",
+     "config",
+     "camera"
+    ],
+    [
+     "world",
+     "rooms",
+     "Start",
+     "area"
+    ],
+    [
+     "world",
+     "rooms",
+     "Wiese",
+     "area"
+    ],
+    [
+     "world",
+     "rooms",
+     "Wiesenende",
+     "area"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Oak"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Cloud"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Flag"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Cow"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Goat"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Trampoline"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Fan"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Fountain"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Ramp"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Referee"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "TentBig"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Wheel"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Bunting"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Hedge"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Bench"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Apple"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Pine"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Lamp"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "StandA"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "StandB"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "StandC"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "StandD"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ManA"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ManB"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ManC"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ManD"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Cabins"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Bear"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "BearPink"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Balloons"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Crates"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Plaza"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Fountain2"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Kart"
+    ],
+    [
+     "scenarios",
+     "A well aimed throw goes far and stays where it lands"
+    ],
+    [
+     "scenarios",
+     "An obstacle of somebody else eats a record"
+    ],
+    [
+     "scenarios",
+     "One card after every throw and none before"
+    ],
+    [
+     "scenarios",
+     "A throw lands on the own obstacle and gets farther"
+    ],
+    [
+     "scenarios",
+     "Blown back behind the line it counts below zero"
+    ],
+    [
+     "scenarios",
+     "Nobody throws again while the own one flies"
+    ]
+   ],
+   "n": 1,
+   "since": 2,
+   "core": true
+  }
+ ]
+}

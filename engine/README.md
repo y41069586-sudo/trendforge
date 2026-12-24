@@ -349,6 +349,28 @@ The engine adds only extras the blueprint lists. `likeness` says how much two ga
 
 Limits: nobody has seen these games in Studio. Weight, timing under real latency, camera and sound are unjudged. The emulated server cannot restart, so what is saved for tomorrow is not proven by a scenario.
 
+## Core first, then changes in plain words
+
+```bash
+npm run desk -- start <folder> concepts/wurf 2 --core      # only the core: one place, one action, full feedback
+npm run change -- <build> "Der Wurf ist zu langsam" --desk  # any wish about a finished game, --paid with an approved budget
+npm run change -- <build> "zurück"                         # also "Version 3", "2", "ja", "nein". No model needed
+npm run change -- <build> --approve                        # the core is good and stays
+npm run desk -- start <folder> concepts/wurf 2 --on <build> # the whole game around it
+npm run change -- <build> --grow <finished build>          # it becomes the next version, one can still go back to the core
+npm run change -- <build> --list --desk                    # says the ten typical wishes and judges the answers
+```
+
+- **Edits, not rebuilds** (`src/edits.ts`): every part of a finished `spec.json` has an address, an edit sets, adds, removes or replaces one text there. Afterwards both games are compared leaf by leaf and anything outside the named addresses is refused. Values several modules share move together. Checks cannot be removed or softened, only `value`, `seconds` and `at` of a step may follow a wish.
+- **One question** (`src/changes.ts`): the role `changer` gets an outline of the whole game (about 40 KB for a large one), what was measured, what is protected and what was said before. It may look closer up to five times, then it answers with a change, two or three reasons, a question or an honest "not a small change". Every change and every proposal passes all local checks before the customer sees it.
+- **Versions**: `game.json` keeps the edits, `spec.json` stays version 1, so each version is built again from its list. Numbers only grow. Going back always works and says if something praised looks different there.
+- **Protected**: what the customer praises is kept with its address, inside of code with the exact lines. A change that touches it on the side is refused, a wish about it is asked back first.
+- **Vague wishes**: "boring" must be answered with reasons that name a measure (`src/measures.ts`: first reward, longest wait, new things per day, walks, sound, camera …) or a place in the game.
+- **Core and build-out** (`src/core.ts`): a core has at most 3 areas and no shop, gifts, events or opening flight, and has to say how body, sound, camera and numbers answer the action. Approving protects its code, chosen values, areas, models and scenarios. During the build-out the engine puts these parts back into every draft, changes of the customer included. What the core left empty may be filled.
+- With `RISEBRICK_EYES=1` a change can name one picture of the series, it is taken before and after.
+
+`concepts/tastatur/spiele/keyboard-castle/` holds ten wishes in a row (`game.json`, `versions.md`, `wishes.json`), `concepts/wurf/spiele/fahne-kern/` a core that was changed, approved and grown. All answers were written by one assistant through `desk`, who also wrote the list. That proves the mechanism, not how often a paid model gets a wish right.
+
 ## Learning a mechanic the engine does not know
 
 The planner knows ten activities. Whatever an idea needs beyond them is learned once and kept (`src/invent.ts`, `src/abilities.ts`):

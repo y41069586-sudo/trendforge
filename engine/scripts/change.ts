@@ -1,0 +1,193 @@
+/**
+ * Talk about a finished game until it is right:
+ *
+ *   npm run change -- <folder> "Die Türme sollen höher sein" --desk
+ *   npm run change -- <folder> "zurück"            needs no model, like "2", "ja", "Version 3"
+ *   npm run change -- <folder>                     shows every version
+ *   npm run change -- <folder> --approve           the core is good, nothing changes it any more
+ *   npm run change -- <folder> --grow <build>      adds the build made on top of the approved core
+ *   npm run change -- <folder> --list --desk       says the ten typical wishes of its wishes.json and judges the answers
+ *   npm run change -- <folder> --place             builds the current version as .rbxlx
+ *
+ * The folder is that of a build with its spec.json. Builds go to --out, never
+ * into the game folder. With --desk an assistant answers through files
+ * (npm run desk -- next <out> [answer.json]), --paid uses the approved model.
+ */
+import { appendFileSync, existsSync, mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import {
+  answerWish,
+  describeGame,
+  openGame,
+  type Tools,
+  saveGame,
+  specOf,
+} from "../src/changes.ts";
+import type { Blueprint } from "../src/blueprint.ts";
+import { approveCore, growGame, read } from "../src/core.ts";
+import { slugify } from "../src/build.ts";
+import { canSee, photograph } from "../src/eyes.ts";
+import { tryGame } from "../src/invent.ts";
+import { anthropic } from "../src/llm.ts";
+import { meter } from "../src/meter.ts";
+import type { GameSpec } from "../src/spec.ts";
+import { judge, Wish } from "../src/wishes.ts";
+import { z } from "zod";
+import { desk } from "./desk.ts";
+
+const { values: v, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    desk: { type: "boolean" },
+    paid: { type: "boolean" },
+    "budget-usd": { type: "string" },
+    out: { type: "string" },
+    approve: { type: "boolean" },
+    grow: { type: "string" },
+    place: { type: "boolean" },
+    list: { type: "boolean" },
+  },
+});
+const root = fileURLToPath(new URL("..", import.meta.url));
+
+async function main([target, words]: string[]) {
+  if (!target) throw Error('npm run change -- <Ordner> "<Wunsch>" --desk');
+  const folder = resolve(target);
+  const game = openGame(folder);
+  const out = resolve(
+    v.out ?? join(root, "out", "changes", slugify(game.title)),
+  );
+  /** Every build gets its own folder, so before and after can be compared. */
+  const dirOf = (name: string) => join(out, `${name}-${Date.now()}`);
+  const built = (spec: GameSpec, name: string) => {
+    const dir = dirOf(name);
+    mkdirSync(dir, { recursive: true });
+    return { dir, ...tryGame(() => spec, dir) };
+  };
+  if (v.approve) {
+    saveGame(
+      folder,
+      approveCore(
+        game,
+        specOf(folder, game),
+        read(folder, "blueprint.json") as Blueprint | undefined,
+      ),
+    );
+    return console.log(
+      "Der Kern ist freigegeben. Der Ausbau lässt ihn, wie er ist.",
+    );
+  }
+  if (v.grow) {
+    saveGame(folder, growGame(folder, game, resolve(v.grow)));
+    return console.log(describeGame(openGame(folder)));
+  }
+  if (v.place) {
+    const { findings, dir } = built(specOf(folder, game), `v${game.current}`);
+    if (findings.length) throw Error(findings.join("\n"));
+    return console.log(dir);
+  }
+  if (!words && !v.list) return console.log(describeGame(game));
+
+  mkdirSync(out, { recursive: true });
+  const note = (entry: string) => {
+    appendFileSync(join(out, "events.log"), entry + "\n");
+    console.log(entry);
+  };
+  let counter: ReturnType<typeof meter> | undefined;
+  const talk = () => {
+    if (counter) return counter;
+    if (!v.paid && !v.desk)
+      throw Error(
+        "Dafür braucht es ein Modell. Mit --desk beantwortet ein Assistent die Fragen über Dateien, mit --paid ein bezahltes Modell nach Freigabe.",
+      );
+    const dir = dirOf("talk");
+    mkdirSync(dir);
+    return (counter = meter(
+      v.paid ? anthropic() : desk(join(out, "questions"), note),
+      {
+        dir,
+        skills: join(root, "skills"),
+        budgetUsd: Number(v["budget-usd"] ?? 0),
+        maxTokens: 1_000_000,
+        minutes: v.desk ? 360 : 30,
+        onAsk: (agent) => note("stage " + agent),
+      },
+    ));
+  };
+  const tools: Tools = {
+    ask: (role, data) => talk().ask(role, data),
+    build: (candidate, name) => {
+      note("stage checks");
+      const trial = built(candidate, `v${name}`);
+      places.set(JSON.stringify(candidate), trial.dir);
+      for (const f of trial.findings) note("  " + f.slice(0, 200));
+      return trial;
+    },
+  };
+  const places = new Map<string, string>();
+  if (v.list) {
+    // Judged in one go and never saved: this measures the model, not the game.
+    const wishes = z
+      .object({ wishes: z.array(Wish) })
+      .parse(read(folder, "wishes.json")).wishes;
+    let going = game;
+    let right = 0;
+    for (const wish of wishes) {
+      const before = specOf(folder, going);
+      let wrong: string[];
+      try {
+        const r = await answerWish(folder, going, wish.said, tools);
+        const kept = r.game.kept.length - going.kept.length;
+        wrong = judge(wish, { kind: r.kind!, kept }, before, r.spec ?? before);
+        going = r.game;
+      } catch (error) {
+        wrong = [`${wish.id}: ${(error as Error).message}`];
+      }
+      if (!wrong.length) right++;
+      note(
+        `${wrong.length ? "✗" : "✓"} ${wish.said}${wrong.map((w) => "\n    " + w).join("")}`,
+      );
+    }
+    return note(`END ${right} of ${wishes.length}`);
+  }
+  try {
+    const {
+      game: after,
+      say,
+      spec,
+    } = await answerWish(folder, game, words, tools);
+    saveGame(folder, after);
+    console.log("\n" + say);
+    const made = after.versions.find((x) => x.n === after.current)!;
+    if (spec && made.picture && canSee()) {
+      const old = specOf(folder, after, made.from);
+      const sides = [
+        ["vorher", old, built(old, `v${made.from}`).dir],
+        ["nachher", spec, places.get(JSON.stringify(spec))!],
+      ] as const;
+      for (const [name, plan, dir] of sides) {
+        const place = join(dir, "game.rbxlx");
+        if (!existsSync(place)) continue;
+        for (const p of await photograph(
+          place,
+          plan,
+          join(out, "bilder", `v${made.n}-${name}`),
+          made.picture,
+        ))
+          note(`${name}: ${p.file}`);
+      }
+    }
+    note(`END version ${after.current}`);
+  } catch (error) {
+    note("END failed: " + (error as Error).message);
+    throw error;
+  }
+}
+try {
+  await main(positionals);
+} catch (error) {
+  console.error((error as Error).message);
+  process.exitCode = 1;
+}

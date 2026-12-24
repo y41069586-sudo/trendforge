@@ -1,0 +1,295 @@
+/**
+ * The core comes first: one small place, one thing to do, everything it takes
+ * to make that feel good. Once the customer approved it, the rest of the game
+ * is built around it and the engine puts every approved part back in place, so
+ * nobody has to hope that it survived.
+ */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Blueprint } from "./blueprint.ts";
+import {
+  digestOf,
+  historyOf,
+  openGame,
+  remember,
+  specOf,
+  type Game,
+} from "./changes.ts";
+import { broken, spell, valueAt, type At } from "./edits.ts";
+import { Numbers } from "./pace.ts";
+import { areaCenter } from "./site.ts";
+import { GameSpec, parseSpec } from "./spec.ts";
+
+/** What a core has to show. The rest of the concept waits for the build-out. */
+export const coreHeart = ["core", "special", "skill"];
+const size = { areas: 3, wide: 480 };
+const later =
+  /^(?:economy\/(?:shop|trade|rewards|passes)|player\/perks|core\/events|camera\/sequence|ui\/menu)$/;
+
+export const coreRules = [
+  "This is only the core of the game: one small place and the one thing players do again and again. The customer plays it before anything else is built.",
+  "Everything that makes this one action feel good belongs in: the body moves, one hears it, the camera answers, a number or a word says how well it went. Describe all four in feedback.",
+  "No shop, no goods, no daily gifts, no events, no codes, no menu, no opening flight, no second activity.",
+  `At most ${size.areas} areas, together at most ${size.wide} studs across. Draw them as well as the finished game deserves, they stay.`,
+  "Serve core, special and skill, and the look of the concept. Every other point may wait, the engine notes it as open.",
+  "Write the mechanic so that it can grow later: what the full game adds comes as new values, not as another version of it.",
+];
+export const growRules = [
+  "The customer played the core and approved it. Build the rest of the game around it. The engine puts every part of core back exactly as it is, so do not plan to change it.",
+  "Take over every system, ability and area of the core with its values. Add systems, areas, abilities, extras, goals and what is sold. Values the core did not set may be set now.",
+];
+
+/** Everything the blueprint of a core gets wrong. */
+export function reviewCore(b: Blueprint): string[] {
+  const findings: string[] = [];
+  if (b.extras.length)
+    findings.push(
+      `core: ${b.extras.map((e) => e.what).join(", ")} belong to the build-out`,
+    );
+  if (b.monetization.gamePasses.length || b.monetization.products.length)
+    findings.push("core: nothing is sold yet");
+  const early = b.systems.map((s) => s.id).filter((id) => later.test(id));
+  if (early.length)
+    findings.push(`core: ${early.join(", ")} belong to the build-out`);
+  if (!b.feedback)
+    findings.push(
+      "core: feedback is missing, say how body, sound, camera and numbers answer the action",
+    );
+  const feel = b.systems.find((s) => s.id === "fx/feel");
+  if (!feel) findings.push("core: without fx/feel nobody hears or feels it");
+  else if (feel.config.camera === 0)
+    findings.push("core: the camera does not react (fx/feel.camera is 0)");
+  if (!b.systems.some((s) => ["ui/hud", "ui/notify"].includes(s.id)))
+    findings.push(
+      "core: no ui/hud or ui/notify, nobody reads how well it went",
+    );
+  return findings;
+}
+/** A core is small. Whether it is fun shows on a small place as well. */
+export function reviewPlace(spec: GameSpec): string[] {
+  const rooms = (spec.world?.rooms ?? []).filter((r) => r.area);
+  const site = spec.world?.site;
+  if (!site) return [];
+  const findings: string[] = [];
+  if (rooms.length > size.areas)
+    findings.push(`core: ${rooms.length} areas, at most ${size.areas}`);
+  for (const [axis, side] of [
+    [0, "width"],
+    [2, "depth"],
+  ] as const) {
+    const ends = rooms.flatMap((r) => {
+      const c = areaCenter(site, r)[axis];
+      return [c - r.area![side] / 2, c + r.area![side] / 2];
+    });
+    const wide = Math.max(...ends) - Math.min(...ends);
+    if (wide > size.wide)
+      findings.push(
+        `core: ${Math.round(wide)} studs from end to end, at most ${size.wide}`,
+      );
+  }
+  return findings;
+}
+
+/** An approved core: the plan it was built from and the game as it is now. */
+export type Core = {
+  blueprint: Blueprint;
+  spec: GameSpec;
+  /** The map in the short words it was drawn with. */
+  world?: unknown;
+  /** Addresses of everything that stays. */
+  at: At[];
+};
+/** Left empty for now, so the build-out may fill it. */
+const bare = (v: unknown) => v === "" || (Array.isArray(v) && !v.length);
+/** The parts of a game that make its core: code with its values, places, what was set. */
+export function corePlaces(
+  b: Blueprint | undefined,
+  spec: GameSpec,
+  changed: At[] = [],
+): At[] {
+  const site = spec.world?.site;
+  const used = new Set([
+    ...(spec.world?.rooms ?? []).flatMap((r) =>
+      (r.area?.set ?? []).map((s) => s.model),
+    ),
+    ...(site?.sky ?? []).map((s) => s.model),
+    ...(site?.scatter ?? []),
+  ]);
+  // Models the code asks for by name stand in no area.
+  const words = JSON.stringify(
+    spec.custom.map((m) => [m.config ?? {}, m.source]),
+  );
+  // Without a blueprint nobody knows what was chosen, so everything set counts.
+  const tuned =
+    b &&
+    new Set(
+      [...b.use.map((u) => u.tune), ...b.missing.map((m) => m.tune)].flatMap(
+        (t) => Object.keys(t),
+      ),
+    );
+  const set = (b?.systems ?? spec.systems).filter((s) => !later.test(s.id));
+  const at: At[] = [
+    ...spec.custom.flatMap((m): At[] => [
+      ["custom", m.name, "source"],
+      ...Object.keys(m.config ?? {})
+        .filter((k) => !tuned || tuned.has(k))
+        .map((k): At => ["custom", m.name, "config", k]),
+    ]),
+    ...set.flatMap((s) =>
+      Object.keys(s.config).map((k): At => ["systems", s.id, "config", k]),
+    ),
+    ...(spec.world?.rooms ?? [])
+      .filter((r) => r.area)
+      .map((r): At => ["world", "rooms", r.id, "area"]),
+    ...Object.keys(site?.models ?? {})
+      .filter((k) => used.has(k) || new RegExp(`\\b${k}\\b`).test(words))
+      .map((k): At => ["world", "site", "models", k]),
+    ...(spec.scenarios ?? []).map((s): At => ["scenarios", s.name]),
+    ...changed,
+  ];
+  const seen = new Set<string>();
+  return at.filter((a) => {
+    const key = JSON.stringify(a);
+    const value = valueAt(spec, a);
+    if (seen.has(key) || value === undefined || bare(value)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+/** Puts the approved parts into a game built on top of them. */
+export function graft(spec: GameSpec, core: Core): GameSpec {
+  const next = structuredClone(spec) as unknown as Record<string, unknown>;
+  for (const at of core.at) {
+    const value = valueAt(core.spec, at);
+    if (value === undefined) continue;
+    let here = next as Record<string, unknown> | unknown[];
+    let there: unknown = core.spec;
+    for (const [i, step] of at.entries()) {
+      const row: unknown = valueAt(there, [step]);
+      const last = i === at.length - 1;
+      if (Array.isArray(here)) {
+        const known = valueAt(here, [step]);
+        if (known === undefined) {
+          // A row the new game lost joins again as a whole.
+          here.push(structuredClone(row));
+          break;
+        }
+        if (last) {
+          here[here.indexOf(known)] = structuredClone(value);
+          break;
+        }
+        here = known as Record<string, unknown>;
+      } else {
+        if (last) {
+          here[step] = structuredClone(value);
+          break;
+        }
+        here = (here[step] ??= Array.isArray(row) ? [] : {}) as Record<
+          string,
+          unknown
+        >;
+      }
+      there = row;
+    }
+  }
+  return parseSpec(next);
+}
+/** What the level builder is told when the first areas stand already. */
+export const aroundCore = (core: Core) => {
+  const rooms = core.at.flatMap((a) =>
+    a[0] === "world" && a[1] === "rooms" ? [String(a[2])] : [],
+  );
+  return `This is the approved core. Add everything else of ground.draw with change. ${rooms.join(", ")} and their models stay exactly as they are, new areas stand around them.`;
+};
+/** What the blueprint of the whole game must not leave out. */
+export function reviewGrown(b: Blueprint, core: Core): string[] {
+  const has = new Set(b.systems.map((s) => s.id));
+  const lost = core.blueprint.systems
+    .map((s) => s.id)
+    .filter((id) => !has.has(id));
+  const abilities = [
+    ...core.blueprint.use.map((u) => u.id),
+    ...core.blueprint.missing.map((m) => m.id),
+  ].filter((id) => !b.use.some((u) => u.id === id));
+  return [
+    ...(lost.length
+      ? [`The approved core has ${lost.join(", ")}, the game lost it`]
+      : []),
+    ...(abilities.length
+      ? [`use: the approved core is played with ${abilities.join(", ")}`]
+      : []),
+  ];
+}
+export const lostFrom = (core: Core, spec: GameSpec) =>
+  broken({ what: "core", at: core.at }, core.spec, spec).map(
+    (at) => "The approved core changed at " + spell(at),
+  );
+
+export const read = (folder: string, file: string): unknown =>
+  existsSync(join(folder, file))
+    ? JSON.parse(readFileSync(join(folder, file), "utf8"))
+    : undefined;
+/** Everything a customer changed on the way belongs to what they approved. */
+export function approveCore(game: Game, spec: GameSpec, b?: Blueprint): Game {
+  const changed = historyOf(game).flatMap((v) =>
+    (v.edits ?? []).map((e) => e.at),
+  );
+  return remember(
+    // Approved again after more changes, the new state counts.
+    { ...game, kept: game.kept.filter((k) => !k.core) },
+    spec,
+    [
+      {
+        what: game.language === "de" ? "Der Kern" : "The core",
+        at: corePlaces(b, spec, changed),
+      },
+    ],
+    true,
+  );
+}
+/** The approved core of a folder, as the build-out takes it. */
+export function coreOf(folder: string): Core {
+  const game = openGame(folder);
+  const kept = game.kept.find((k) => k.core);
+  if (!kept)
+    throw Error(
+      "Dieser Kern ist noch nicht freigegeben. Erst: npm run change -- <Ordner> --approve",
+    );
+  const spec = specOf(folder, game);
+  return {
+    blueprint: read(folder, "blueprint.json") as Blueprint,
+    spec,
+    // What was changed on the way stands only in the finished plan.
+    world: read(folder, "drawn.json") ?? spec.world,
+    at: kept.at,
+  };
+}
+/** The finished game becomes the next version of its core, so one can always go back. */
+export function growGame(folder: string, game: Game, build: string): Game {
+  const spec = parseSpec(read(build, "spec.json"));
+  const lost = lostFrom(coreOf(folder), spec);
+  if (lost.length) throw Error(lost.slice(0, 5).join("\n"));
+  const n = game.versions.length + 1;
+  const base = `spec-${n}.json`;
+  writeFileSync(join(folder, base), JSON.stringify(spec, null, 1) + "\n");
+  const numbers = Numbers.safeParse(
+    (read(build, "blueprint.json") as { numbers?: unknown } | undefined)
+      ?.numbers,
+  );
+  const { open: _, ...rest } = game;
+  return {
+    ...rest,
+    current: n,
+    versions: [
+      ...game.versions,
+      {
+        n,
+        from: game.current,
+        title: game.language === "de" ? "Ausbau" : "Build-out",
+        base,
+        ...(numbers.success ? { numbers: numbers.data } : {}),
+        digest: digestOf(spec),
+      },
+    ],
+  };
+}

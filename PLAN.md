@@ -48,7 +48,7 @@ Der Owner will die beste Web-App der Welt, mit der erwachsene Entwickler Roblox-
 | Die KI entwirft nicht, sobald die Wortregeln greifen | Spiele wirken zusammengesetzt statt ausgedacht |
 | Alles besteht aus selbst gebauten Formen | Sieht schnell nach Blöcken aus |
 | Kein bezahlter KI-Lauf | Echte Kosten, Dauer und Qualität sind unbekannt |
-| Kein Kunde kann eine Änderung in eigenen Worten verlangen | Ohne das ist es ein Automat, kein Studio |
+| Änderungen in eigenen Worten gehen in der Engine (Etappe 3), noch nicht auf der Website | Ein Kunde kann es noch nicht selbst benutzen |
 | Nur 38 % der 500 Hauptspiele sind ohne Modell planbar | Es fehlen vor allem Erkunden, Kämpfen, Verfolgen, Verstecken |
 | Supabase, Stripe, Google, Roblox-Login nicht angeschlossen | Kein Kunde kann etwas kaufen oder bauen |
 | Keine echten Spieler, keine Zahlen | Niemand weiß, ob ein Spiel gefällt |
@@ -180,15 +180,17 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 ### Etappe 3 – Kern zuerst, Änderungen in eigenen Worten
 **Warum:** Gute Spiele entstehen durch viele kleine Verbesserungen.
 
-- [ ] Baustufe „Kern“: ein kleiner Platz, eine Handlung, volle Rückmeldung (Bewegung, Ton, Kamera, Zahlen). Kein Shop, keine große Karte.
-- [ ] Baustufe „Ausbau“ setzt auf dem freigegebenen Kern auf, ohne ihn zu verändern.
-- [ ] Änderungswunsch: Der Kunde schreibt „Der Wurf ist zu langsam“. Claude nennt die Stelle, ändert nur sie und zeigt, was sich ändert. Umsetzung als kleine Änderungsliste auf dem gespeicherten Bauplan, nicht als Neubau.
-- [ ] Versionen: Jede Änderung ergibt eine neue Version mit Beschreibung, Rückgängig geht immer.
-- [ ] Schutz: Was der Kunde gelobt oder bestätigt hat, wird als „nicht anfassen“ gemerkt.
-- [ ] Unklare Wünsche („ist langweilig“): Claude nennt zwei bis drei mögliche Gründe aus Messwerten und Plan und schlägt je eine Änderung vor.
-- [ ] Tests: Nach einer Änderung ist alles andere gleich. Zehn typische Wünsche als feste Prüfliste.
+- [x] Baustufe „Kern“: ein kleiner Platz, eine Handlung, volle Rückmeldung (Bewegung, Ton, Kamera, Zahlen). Kein Shop, keine große Karte.
+- [x] Baustufe „Ausbau“ setzt auf dem freigegebenen Kern auf, ohne ihn zu verändern.
+- [x] Änderungswunsch: Der Kunde schreibt „Der Wurf ist zu langsam“. Claude nennt die Stelle, ändert nur sie und zeigt, was sich ändert. Umsetzung als kleine Änderungsliste auf dem gespeicherten Bauplan, nicht als Neubau.
+- [x] Versionen: Jede Änderung ergibt eine neue Version mit Beschreibung, Rückgängig geht immer.
+- [x] Schutz: Was der Kunde gelobt oder bestätigt hat, wird als „nicht anfassen“ gemerkt.
+- [x] Unklare Wünsche („ist langweilig“): Claude nennt zwei bis drei mögliche Gründe aus Messwerten und Plan und schlägt je eine Änderung vor.
+- [x] Tests: Nach einer Änderung ist alles andere gleich. Zehn typische Wünsche als feste Prüfliste.
 
 **Fertig, wenn** zehn Änderungswünsche hintereinander funktionieren, ohne dass vorher Gutes kaputtgeht.
+
+**Gebaut am 24.12.2026**, 0 USD, alle Antworten von Claude selbst über `desk`. Zehn Wünsche hintereinander am Keyboard Castle, jede Version besteht alle lokalen Prüfungen, dazwischen ist nur das Genannte anders. Aus dem Konzept „Fahne“ entstand erst ein Kern, der Wurf wurde auf Wunsch schneller, danach kam der Ausbau drumherum. Bedienung: `npm run change`, Beschreibung in `engine/README.md`. **Offen:** Der Owner hat noch keinen eigenen Wunsch ausprobiert, ein bezahltes Modell hat die Liste noch nie beantwortet, alles **ungesehen**.
 
 ### Etappe 4 – Claude sieht sich das Spiel an
 **Warum:** Ein Studio würde nie etwas abgeben, das niemand angeschaut hat.
@@ -199,6 +201,7 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 - [x] Vergleich mit guten Spielen dieser Art: Bilder daneben, Farbkraft gemessen (`src/bar.ts`). Der Beweis, dass ein Spiel damit beim ersten Mal gefällt, fehlt noch: Dafür braucht es fünf fremde Ideen, die niemand nachbessert.
 - [x] Schleife: ändern, neu bauen, neue Bilder, Vorher und Nachher vergleichen. Schlechtere Fassung verwerfen. Ende nach drei Blicken oder wenn nur Kleinigkeiten bleiben. Bisher einmal gelaufen, Kritiker und Zeichner waren beide Claude in derselben Sitzung.
 - [ ] Icon und Thumbnail aus Bildern des echten Spiels plus Titel. Sie dürfen nicht mehr versprechen als das Spiel. Endgültige Bilder erst aus Studio.
+- [ ] Gefunden am 24.12.: Im Spiel „Hier war ich“ steht das Riesenrad im Startbild vor der Kamera und verdeckt die Hälfte. Als allgemeine Prüfung bauen (freier erster Blick), nicht nur dort verschieben.
 
 **Fertig, wenn** ein Mensch, der nicht weiß welches neu ist, die überarbeitete Fassung in mindestens vier von fünf Paaren besser findet.
 
