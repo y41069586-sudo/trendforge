@@ -385,6 +385,9 @@ test(
       [
         "Wirf die Angel so weit wie möglich aus, sammle Fische im Schnee und klaut sie euch gegenseitig",
       ],
+      // A shared throw used to fetch everybody who sold far away from it.
+      ["Sammle Fische im Schnee und alle werfen dasselbe Boot"],
+      ["Collect fish on a pirate island and build obstacles for others"],
     ]) {
       const game = recallGame(
         none,
