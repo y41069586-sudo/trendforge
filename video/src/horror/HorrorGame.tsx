@@ -166,7 +166,7 @@ const ROW_A = ["horror/05", "horror/08", "thumbs/00", "horror/09", "horror/19", 
 const ROW_B = ["horror/16", "horror/22", "horror/38", "thumbs/10", "horror/05", "thumbs/00", "horror/08"];
 
 /** thumbnails of real Roblox horror games (reference only, not AI-made), moving from the first frame */
-function Row({ t, y, ids, dir }: { t: number; y: number; ids: string[]; dir: 1 | -1 }) {
+export function Row({ t, y, ids, dir }: { t: number; y: number; ids: string[]; dir: 1 | -1 }) {
   const w = 440;
   const L = ids.length * (w + 28);
   const x = ((t + 3.3) * 170) % L;
@@ -180,7 +180,7 @@ function Row({ t, y, ids, dir }: { t: number; y: number; ids: string[]; dir: 1 |
 }
 
 /** the whole title is readable from the first frame (grey); every word turns black when it is spoken */
-function Word({ t, w, a, size, color = INK, ghost = "#aeb5c0" }: { t: number; w: string; a: number; size: number; color?: string; ghost?: string }) {
+export function Word({ t, w, a, size, color = INK, ghost = "#aeb5c0" }: { t: number; w: string; a: number; size: number; color?: string; ghost?: string }) {
   const k = ez(t, a, a + 0.3, OUTEASE);
   const base: React.CSSProperties = { ...type(size, color), letterSpacing: "-0.06em", paddingBottom: size * 0.06, display: "inline-block" };
   return (
