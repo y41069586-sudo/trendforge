@@ -236,7 +236,7 @@ const MORE = ["Now the train is tiny", "The cactus talks", "It fell off the map"
 
 function Play({ t }: { t: number }) {
   const p = pop(t, STEPS[2] + 0.12, 200);
-  const b = pop(t, STEPS[2] + 0.42, 240);
+  const b = pop(t, STEPS[2] + 0.72, 300);
   const down = t > PLAY && t < PLAY + 0.14;
   const gone = ez(t, PLAY + 0.1, PLAY + 0.24, IN);
   const live = Math.max(0, t - PLAY - 0.1);
@@ -281,7 +281,7 @@ function Play({ t }: { t: number }) {
           </div>
         </div>
       )}
-      {t < PLAY + 0.7 && <Cursor t={t} path={[[STEPS[2] + 0.5, 860, 1120], [PLAY, 640, 770, true], [PLAY + 0.3, 920, 1080]]} />}
+      {t < PLAY + 0.7 && <Cursor t={t} path={[[STEPS[2] + 0.7, 860, 1120], [PLAY, 640, 770, true], [PLAY + 0.3, 920, 1080]]} />}
     </>
   );
 }
@@ -450,7 +450,7 @@ function Question({ t }: { t: number }) {
 /* ------------------------------------------------------------ camera, sound, main */
 
 function camera(t: number) {
-  let s = 1 + 0.01 * Math.sin(t * 0.5) + 0.07 * (1 - ez(t, 0, 0.5, OUTEASE));
+  let s = 1 + 0.01 * Math.sin(t * 0.5) + 0.03 * (1 - ez(t, 0, 0.5, OUTEASE));
   for (const p of [...STEPS, at("AI"), SMASH, SAVE, PLUG, at("whole"), PLAY, FIX[2] + 0.2, at("weeks"), OR + 0.3, BUILD, CRASH, at("not"), at("risebrickcom"), at("create", 2)]) {
     const k = t - p + 0.08;
     if (k > 0 && k < 1.2) s += 0.022 * (k / 0.12) * Math.exp(1 - k / 0.12);
