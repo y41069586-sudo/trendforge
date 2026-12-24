@@ -152,8 +152,6 @@ function Connect({ t }: { t: number }) {
 /* ------------------------------------------------------------ 1b where the switch is */
 
 const DARK = "#24262b";
-const PATH_ROW: [string, number][] = [["Assistant", at("Assistant")], ["dots", at("dots")], ["Manage MCP Servers", at("Manage")]];
-
 /** the Assistant button carries no text in Studio, only this mark (crossed orbits, top right) */
 function AssistantIcon({ size, color }: { size: number; color: string }) {
   return (
@@ -163,15 +161,13 @@ function AssistantIcon({ size, color }: { size: number; color: string }) {
   );
 }
 
-function StudioScene({ t }: { t: number }) {
-  const tOpen = at("Assistant") + 0.1;
-  const tDots = at("dots") - 0.02;
-  const tManage = at("Servers") - 0.05;
-  const s1 = at("Studio", 3) + 0.12;
-  const s2 = at("Claude", 2) + 0.12;
-  const tDone = at("Done");
-  const first = pop(t, STUDIO + 0.18, 230);
-  const tag = pop(t, at("open") - 0.02, 250);
+export type Clicks = { start: number; icon: number; open: number; dots: number; hint: number; name: number; manage: number; s1: number; s2: number; done: number };
+/** the way to the MCP switch in Roblox Studio, click by click; k holds the time of every click */
+export function StudioClicks({ t, k: c }: { t: number; k: Clicks }) {
+  const { open: tOpen, dots: tDots, manage: tManage, s1, s2, done: tDone } = c;
+  const PATH_ROW: [string, number][] = [["Assistant", tOpen - 0.1], ["dots", tDots + 0.02], ["Manage MCP Servers", c.name]];
+  const first = pop(t, c.start + 0.18, 230);
+  const tag = pop(t, c.icon - 0.02, 250);
   const panel = sp(t, tOpen + 0.06, { damping: 19, stiffness: 190 });
   const menu = pop(t, tDots + 0.08, 300) * (1 - ez(t, tManage + 0.12, tManage + 0.26));
   const page = pop(t, tManage + 0.18, 220);
@@ -190,7 +186,7 @@ function StudioScene({ t }: { t: number }) {
           {["Home", "Model", "UI"].map((n) => <div key={n} style={{ fontFamily: SANS, fontSize: 34, fontWeight: 650, color: "#9ea3ab", padding: "0 14px" }}>{n}</div>)}
           <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 22 }}>
             <div style={{ height: 62, padding: "0 24px", borderRadius: 14, background: "#2b4a94", display: "flex", alignItems: "center", fontFamily: SANS, fontSize: 32, fontWeight: 700, color: "#fff" }}>Collaborate</div>
-            <div style={{ width: 80, height: 80, borderRadius: 20, background: t > at("open") ? LIME : "#444952", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${(press(tOpen) * (1 + 0.09 * Math.max(0, Math.sin((t - at("open")) * 11)) * (t < tOpen && t > at("open") ? 1 : 0))).toFixed(4)})` }}><AssistantIcon size={54} color={t > at("open") ? LIME_INK : "#fff"} /></div>
+            <div style={{ width: 80, height: 80, borderRadius: 20, background: t > c.icon ? LIME : "#444952", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${(press(tOpen) * (1 + 0.09 * Math.max(0, Math.sin((t - c.icon) * 11)) * (t < tOpen && t > c.icon ? 1 : 0))).toFixed(4)})` }}><AssistantIcon size={54} color={t > c.icon ? LIME_INK : "#fff"} /></div>
             <svg width={40} height={44} viewBox="0 0 24 26" fill="#d6d9de"><path d="M12 1a7 7 0 0 0-7 7v6l-3 5h20l-3-5V8a7 7 0 0 0-7-7zM9 21a3 3 0 0 0 6 0z" /></svg>
             <div style={{ width: 56, height: 56, borderRadius: 28, background: "#59b7ff", position: "relative" }}><div style={{ position: "absolute", left: 17, top: 20, width: 7, height: 11, borderRadius: 2, background: INK }} /><div style={{ position: "absolute", right: 17, top: 20, width: 7, height: 11, borderRadius: 2, background: INK }} /></div>
           </div>
@@ -201,7 +197,7 @@ function StudioScene({ t }: { t: number }) {
             <IsoBox x={0} y={lerp(540, 760, panel)} w={520} d={520} h={40} c="#5cbd4f" />
             <IsoBox x={0} y={lerp(350, 570, panel)} w={130} d={130} h={26} c={LAVA} />
           </g></svg>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 40, display: "flex", justifyContent: "center", opacity: (1 - ez(t, at("open") - 0.12, at("open") + 0.04)) * Math.min(1, 2 * first), transform: `scale(${lerp(0.6, 1, first).toFixed(4)})` }}><div style={{ ...card, borderRadius: 26, padding: "18px 36px 24px", ...type(66), letterSpacing: "-0.045em" }}>Open any game first</div></div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 40, display: "flex", justifyContent: "center", opacity: (1 - ez(t, c.icon - 0.12, c.icon + 0.04)) * Math.min(1, 2 * first), transform: `scale(${lerp(0.6, 1, first).toFixed(4)})` }}><div style={{ ...card, borderRadius: 26, padding: "18px 36px 24px", ...type(66), letterSpacing: "-0.045em" }}>Open any game first</div></div>
           {/* name tag for the icon */}
           {tag > 0.01 && t < tOpen + 0.3 && (
             <div style={{ position: "absolute", left: 798 - 215, top: 22, width: 430, display: "flex", flexDirection: "column", alignItems: "center", opacity: Math.min(1, tag * 2) * (1 - ez(t, tOpen + 0.06, tOpen + 0.2)), transform: `scale(${lerp(0.5, 1, tag).toFixed(4)})`, transformOrigin: "50% 0" }}>
@@ -218,11 +214,11 @@ function StudioScene({ t }: { t: number }) {
           </div>
           {menu > 0.01 && (
             <div style={{ position: "absolute", right: 24, top: 112, width: 520, borderRadius: 24, background: "#3a3e46", boxShadow: "0 30px 60px rgba(0,0,0,0.5)", transform: `scale(${lerp(0.6, 1, menu).toFixed(4)})`, transformOrigin: "100% 0", opacity: Math.min(1, menu * 2), padding: 12, zIndex: 5 }}>
-              {["Manage API Keys", "Manage MCP Servers"].map((m, i) => <div key={m} style={{ padding: "26px 24px", borderRadius: 16, fontFamily: SANS, fontSize: 42, letterSpacing: "-0.03em", fontWeight: 750, color: i === 1 && t > at("Manage") ? LIME_INK : "#fff", background: i === 1 && t > at("Manage") ? LIME : undefined, transform: i === 1 ? `scale(${press(tManage)})` : undefined }}>{m}</div>)}
+              {["Manage API Keys", "Manage MCP Servers"].map((m, i) => <div key={m} style={{ padding: "26px 24px", borderRadius: 16, fontFamily: SANS, fontSize: 42, letterSpacing: "-0.03em", fontWeight: 750, color: i === 1 && t > c.name ? LIME_INK : "#fff", background: i === 1 && t > c.name ? LIME : undefined, transform: i === 1 ? `scale(${press(tManage)})` : undefined }}>{m}</div>)}
             </div>
           )}
-          {menu > 0.01 && t > at("then") && (
-            <div style={{ position: "absolute", left: 24, right: 24, bottom: 26, borderRadius: 24, background: "#30333a", padding: "24px 28px", opacity: Math.min(1, menu) * ez(t, at("then"), at("then") + 0.2), fontFamily: SANS, letterSpacing: "-0.03em", color: "#fff" }}>
+          {menu > 0.01 && t > c.hint && (
+            <div style={{ position: "absolute", left: 24, right: 24, bottom: 26, borderRadius: 24, background: "#30333a", padding: "24px 28px", opacity: Math.min(1, menu) * ez(t, c.hint, c.hint + 0.2), fontFamily: SANS, letterSpacing: "-0.03em", color: "#fff" }}>
               <div style={{ fontSize: 34, fontWeight: 650, color: "#b4b9c1" }}>Not there?</div>
               <div style={{ fontSize: 44, fontWeight: 800, marginTop: 4, display: "flex", alignItems: "center", gap: 14 }}>Settings<svg width={24} height={34} viewBox="0 0 24 34"><path d="M5 4l13 13L5 30" fill="none" stroke={LIME} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" /></svg>MCP Servers</div>
             </div>
@@ -250,10 +246,13 @@ function StudioScene({ t }: { t: number }) {
         })}
       </div>
       <Burst t={t} at={tDone + 0.04} x={710} y={990} n={26} />
-      <Cursor t={t} path={[[at("Roblox", 3), 520, 800], [tOpen, 850, 425, true], [tDots, 965, 525, true], [tManage, 830, 705, true], [s1, 960, 648, true], [s2, 960, 828, true], [tDone + 0.1, 900, 940]]} />
+      <Cursor t={t} path={[[c.start + 0.1, 520, 800], [tOpen, 850, 425, true], [tDots, 965, 525, true], [tManage, 830, 705, true], [s1, 960, 648, true], [s2, 960, 828, true], [tDone + 0.1, 900, 940]]} />
     </>
   );
 }
+
+const CLICKS: Clicks = { start: STUDIO, icon: at("open"), open: at("Assistant") + 0.1, dots: at("dots") - 0.02, hint: at("then"), name: at("Manage"), manage: at("Servers") - 0.05, s1: at("Studio", 3) + 0.12, s2: at("Claude", 2) + 0.12, done: at("Done") };
+const StudioScene = ({ t }: { t: number }) => <StudioClicks t={t} k={CLICKS} />;
 
 /* ------------------------------------------------------------ 2 one idea */
 

@@ -5,6 +5,7 @@ import { loadFonts } from "./fonts";
 import { TWO_DURATION, TwoThings } from "./two/TwoThings";
 import { ONE_DURATION, OneSentence } from "./one/OneSentence";
 import { LAVA_DURATION, LavaObby } from "./lava/LavaObby";
+import { HORROR_DURATION, HorrorGame } from "./horror/HorrorGame";
 import { AI_DURATION, CreateWithAi } from "./ai/CreateWithAi";
 import { STOP_DURATION, StopScripting } from "./stop/StopScripting";
 import { KILL_DURATION, KillGame } from "./kill/KillGame";
@@ -108,6 +109,7 @@ export function RemotionRoot() {
       <Composition id="TwoThings" component={TwoThings} durationInFrames={TWO_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="OneSentence" component={OneSentence} durationInFrames={ONE_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="LavaObby" component={LavaObby} durationInFrames={LAVA_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="HorrorGame" component={HorrorGame} durationInFrames={HORROR_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="CreateWithAi" component={CreateWithAi} durationInFrames={AI_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="StopScripting" component={StopScripting} durationInFrames={STOP_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="KillGame" component={KillGame} durationInFrames={KILL_DURATION} fps={60} width={1080} height={1920} />

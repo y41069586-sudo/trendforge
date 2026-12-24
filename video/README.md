@@ -144,3 +144,7 @@ Look und Bausteine vom erfolgreichsten Clip (`src/guide/Guide.tsx`), neue Geschi
 ## „How to make a Roblox game with AI“ (`LavaObby`, 1080×1920, 60 fps, 46,8 s)
 
 Gleiche Bausteine wie `CreateWithAi`, eigene Geschichte in `src/lava/`. Stimme `public/voiceover/lava-obby.mp3` (nicht eingecheckt), keine Musik. Figur: `python3 src/lava/cues.py`, danach `mascot/gen_anim.py … --presets src/money/mascot-presets.json --vo 0.1 --end 46.8 --fps 60`. Video mit `node scripts/two-render.mjs <out> LavaObby lava 36`.
+
+## „How to make a Roblox horror game with AI“ (`HorrorGame`, 1080×1920, 60 fps, 31,8 s)
+
+Eigene Geschichte in `src/horror/`, Studio-Klicks kommen aus `StudioClicks` (`src/lava/LavaObby.tsx`). Stimme `public/voiceover/horror-game.mp3` (nicht eingecheckt), keine Musik. Grusel-Geräusche: `python3 src/horror/sfx.py`. Figur: `python3 src/horror/cues.py`, danach `mascot/gen_anim.py … --presets src/money/mascot-presets.json --vo 0.1 --end 31.8 --fps 60`. Video mit `node scripts/two-render.mjs <out> HorrorGame horror 6`.
