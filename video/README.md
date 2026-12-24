@@ -159,4 +159,4 @@ Eigene Geschichte in `src/first/`. Laden, Pizza und Theke sind SVG im Code, die 
 
 ## „How to create a Roblox game with AI“ (`TrainGame`, 1080×1920, 60 fps, 31,4 s)
 
-Wüstenzug in `src/train/`, Zeichnungen (Zug, Gleise, Wüste, Kalender, Code-Wand) in `art.tsx`. Stimme `public/voiceover/train-game.mp3` (nicht eingecheckt), keine Musik. Figur mit `--end 31.4`. Video mit `node scripts/two-render.mjs <out> TrainGame train 6`.
+Wüstenzug in `src/train/`, Zeichnungen (Zug, Gleise, Wüste, Kalender, Code-Wand) in `art.tsx`. Stimme `public/voiceover/train-game.mp3` (nicht eingecheckt), keine Musik. Figur mit `--end 32.4`. Video mit `node scripts/two-render.mjs <out> TrainGame train 6`.

@@ -135,21 +135,28 @@
    }
   ],
   [
-   "Days",
-   "shrug",
+   "creating",
+   "talk",
    {
     "hold": 0.4
    }
   ],
   [
-   "Maybe",
-   "wag",
+   "days",
+   "shrug",
    {
-    "hold": 0.6
+    "hold": 0.5
    }
   ],
   [
-   "let",
+   "weeks",
+   "wag",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
+   "Risebrick",
    "aimR",
    {
     "hold": 0.7
@@ -163,6 +170,13 @@
    }
   ],
   [
+   "few",
+   "thumbs2",
+   {
+    "hold": 0.4
+   }
+  ],
+  [
    [
     "One",
     3
@@ -173,7 +187,7 @@
    }
   ],
   [
-   "oneshot",
+   "builds",
    "rocket",
    {
     "hold": 0.4
@@ -182,25 +196,11 @@
   [
    [
     "whole",
-    2
+    3
    ],
-   "apart",
+   "cheer",
    {
-    "hold": 0.4
-   }
-  ],
-  [
-   "No",
-   "wag",
-   {
-    "hold": 0.6
-   }
-  ],
-  [
-   "project",
-   "thumbs2",
-   {
-    "hold": 0.2
+    "hold": 0.3
    }
   ],
   [
@@ -302,28 +302,31 @@
    "sly"
   ],
   [
-   "Days",
-   "oops"
+   "creating",
+   "talk"
   ],
   [
-   "Or",
-   "sly"
+   "days",
+   "oops"
   ],
   [
    "Risebrick",
    "happy"
   ],
   [
-   "oneshot",
+   "few",
    "wow"
   ],
   [
-   "No",
+   [
+    "One",
+    3
+   ],
    "sly"
   ],
   [
-   "project",
-   "happy"
+   "builds",
+   "wow"
   ],
   [
    "It's",
@@ -351,7 +354,8 @@
   "MCP",
   "desert",
   "Risebrick",
-  "oneshot",
+  "few",
+  "builds",
   [
    "create",
    2
@@ -372,12 +376,12 @@
    1
   ],
   [
-   "Days",
+   "creating",
    4,
    -3
   ],
   [
-   "Or",
+   "Risebrick",
    9,
    1
   ],
