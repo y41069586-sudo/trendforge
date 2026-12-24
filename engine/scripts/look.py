@@ -70,11 +70,65 @@ def ball(n=16):
     return [[at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)] for i in range(n) for j in range(n)], True
 
 
+# The small keys of library/world/studs, with the same numbers.
+RELIEFS = {"keys": (32, 12, 576), "caps": (32, 10, 480), "night": (32, 12, 576)}
+
+
+def relief(name):
+    import os
+    import re
+
+    text = open(os.path.join(os.path.dirname(__file__), "../library/world/studs/shared.luau")).read()
+    font = {m[0]: [int(v) for v in m[1].split(",")] for m in re.findall(r"\n\t([A-Z]) = \{ ([\d, ]+) \}", text)}
+    order = re.search(r'local order = "(\w+)"', text)[1]
+    covers = [0.62, 0.24, 0.78, 0.44, 0.86, 0.3, 0.7, 0, 0.5, 0.8, 0.36]
+    loud = [(255, 111, 181), (47, 211, 192), (255, 210, 63), (91, 184, 255)]
+    wide, cells, size = RELIEFS[name]
+    step = size // cells
+    out = np.zeros((size, size, 4), dtype=np.float32)
+    v, u = [(k + 0.5) / step for k in np.mgrid[0:step, 0:step]]
+    side = np.maximum(abs(u - 0.5), abs(v - 0.5))
+    for r in range(cells):
+        for c in range(cells):
+            n = (c * 5 + r * 3 + (c * c + r) // 3) % 11
+            tint = loud[(c + r) % 4] if n == 7 else None
+            key = np.zeros((step, step, 4), dtype=np.float32)
+            key[:] = (*tint, 0.95) if tint else (255, 255, 255, covers[n])
+            rows = font[order[(c * 7 + r * 5) % len(order)]]
+            x, y = np.floor((u - 0.3) / 0.08).astype(int), np.floor((v - 0.24) / 0.075).astype(int)
+            for j in range(7):
+                for i in range(5):
+                    if rows[j] >> (4 - i) & 1:
+                        key[(x == i) & (y == j)] = (43, 36, 64, 0.82)
+            rim = side > 0.385
+            low, high = rim & (v > 0.5) & (v - 0.5 >= abs(u - 0.5)), rim & (v < 0.5) & (0.5 - v >= abs(u - 0.5))
+            if tint:
+                for where, k in ((rim, 0.8), (low, 0.62), (high, 1)):
+                    key[where] = (*[t * k for t in tint], 0.95)
+            else:
+                key[rim], key[low], key[high] = (40, 30, 70, 0.2), (40, 30, 70, 0.42), (255, 255, 255, 0.5)
+            if name == "night":
+                lit = key[:, :, 3] == np.float32(0.82)
+                key[:] = (24, 20, 48, 0.45 + (0 if tint else covers[n]) * 0.5)
+                key[lit] = (*loud[ord(order[(c * 7 + r * 5) % len(order)]) % 4], 1)
+                key[rim] = (90, 80, 150, 0.35)
+                key[high] = (90, 80, 150, 0.7)
+            key[side > 0.468] = (30, 22, 52, 0.62)
+            out[r * step:(r + 1) * step, c * step:(c + 1) * step] = key
+    out[:, :, :3] /= 255
+    image = bpy.data.images.new("Relief " + name, size, size, alpha=True)
+    # Blender keeps pictures from the bottom up.
+    image.pixels.foreach_set(out[::-1].ravel())
+    image.alpha_mode = "CHANNEL_PACKED"
+    image.pack()
+    return image
+
+
 shapes = {None: block(), "Wedge": wedge(), "Cylinder": cylinder(), "Ball": ball(), "Egg": ball()}
 groups = {}
 for p in geometry["parts"] + job.get("extra", []):
     # Transparency in steps of a tenth, one surface for each. "lit" casts no shadow.
-    groups.setdefault((p.get("material", "SmoothPlastic"), round(p.get("clear") or 0, 1), bool(p.get("lit"))), []).append(p)
+    groups.setdefault(("Relief " + p["relief"] if p.get("relief") else p.get("material", "SmoothPlastic"), round(p.get("clear") or 0, 1), bool(p.get("lit"))), []).append(p)
 
 
 def surface(name):
@@ -120,7 +174,21 @@ def surface(name):
     uv.uv_map = "UV"
     split = n.new("ShaderNodeSeparateXYZ")
     l.new(uv.outputs[0], split.inputs[0])
-    if name == "Plastic":
+    if name.startswith("Relief "):
+        tile = n.new("ShaderNodeTexImage")
+        tile.image = relief(name[7:])
+        size = n.new("ShaderNodeVectorMath")
+        size.operation = "SCALE"
+        size.inputs["Scale"].default_value = 1 / RELIEFS[name[7:]][0]
+        l.new(uv.outputs[0], size.inputs[0])
+        l.new(size.outputs[0], tile.inputs[0])
+        over = n.new("ShaderNodeMix")
+        over.data_type = "RGBA"
+        l.new(tile.outputs[1], over.inputs[0])
+        l.new(last, over.inputs[6])
+        l.new(tile.outputs[0], over.inputs[7])
+        last = over.outputs[2]
+    elif name == "Plastic":
         # The same stud the game draws in library/world/studs, two studs wide.
         u = math_("SUBTRACT", math_("FRACT", math_("DIVIDE", split.outputs[0], 2)), 0.5)
         v = math_("SUBTRACT", math_("FRACT", math_("DIVIDE", split.outputs[1], 2)), 0.5)
@@ -159,7 +227,7 @@ def veiled(m, clear):
 for (name, clear, lit), parts in groups.items():
     if clear >= 1:
         continue
-    verts, sizes, cols, uvs, smooth = [], [], [], [], []
+    verts, sizes, cols, uvs, smooth, below = [], [], [], [], [], []
     for p in parts:
         faces, soft = shapes[p.get("shape")]
         half = [v / 2 for v in p["size"]]
@@ -181,10 +249,19 @@ for (name, clear, lit), parts in groups.items():
                 local.reverse()
             axis = max(range(3), key=lambda k: abs(normal[k]))
             a, b = [(2, 1), (0, 2), (0, 1)][axis]
+            # The game draws nothing on the bottom of a block.
+            below.append(axis == 1 and sum(local, Vector((0, 0, 0)))[1] < 0)
             verts += world
             sizes.append(len(world))
             cols += [tone] * len(world)
-            uvs += [(q[a] + half[a], q[b] + half[b]) for q in local]
+            if name.startswith("Relief "):
+                # Letters read from the left, whichever side one looks at.
+                sign = 1 if sum(local, Vector((0, 0, 0)))[axis] > 0 else -1
+                right = [Vector((0, 0, -sign)), Vector((1, 0, 0)), Vector((sign, 0, 0))][axis]
+                up = Vector((0, 0, -sign)) if axis == 1 else Vector((0, 1, 0))
+                uvs += [(q.dot(right) + sum(half), q.dot(up) - half[2 if axis == 1 else 1]) for q in local]
+            else:
+                uvs += [(q[a] + half[a], q[b] + half[b]) for q in local]
             smooth.append(soft and len(world) == 4)
     mesh = bpy.data.meshes.new(name)
     start = np.concatenate([[0], np.cumsum(sizes)[:-1]])
@@ -204,6 +281,9 @@ for (name, clear, lit), parts in groups.items():
     thing = bpy.data.objects.new(name, mesh)
     thing.visible_shadow = not lit
     mesh.materials.append(veiled(surface(name), clear))
+    if name.startswith("Relief "):
+        mesh.materials.append(veiled(surface("SmoothPlastic"), clear))
+        mesh.polygons.foreach_set("material_index", np.array(below, dtype=np.int32))
     scene.collection.objects.link(thing)
 
 ink = bpy.data.materials.new("Ink")
@@ -243,6 +323,21 @@ sun.data.color = (1, 0.95, 0.86)
 way = UP @ Vector(job.get("sun", [0.5, 0.8, -0.45]))
 sun.rotation_euler = way.to_track_quat("Z", "Y").to_euler()
 scene.collection.objects.link(sun)
+# Lamps of the game near the camera, so rooms are not darker than they will be.
+near = [UP @ Vector(s["eye"]) for s in job["shots"]]
+lamps = [(min((UP @ Vector(p["cframe"][:3]) - e).length for e in near), i, p) for i, p in enumerate(geometry["parts"]) if p.get("lamp")]
+for far, _, p in sorted(lamps)[:16]:
+    lamp = p["lamp"]
+    if far > 220:
+        break
+    light = bpy.data.lights.new("Lamp", "POINT")
+    light.color = linear(hexed(lamp["color"]))[:3]
+    light.energy = lamp["bright"] * lamp["range"] ** 2 * 0.8
+    light.shadow_soft_size = 2
+    light.use_shadow = bool(lamp["shadows"])
+    thing = bpy.data.objects.new("Lamp", light)
+    thing.location = UP @ Vector(p["cframe"][:3])
+    scene.collection.objects.link(thing)
 sky = bpy.data.worlds.new("Sky")
 sky.use_nodes = True
 n, l = sky.node_tree.nodes, sky.node_tree.links

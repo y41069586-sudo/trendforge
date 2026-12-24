@@ -1,0 +1,382 @@
+{
+  "checked": "2026-12-24",
+  "note": "How good games are made, in our own words. The videos were found by topic and views. Their transcripts could not be read from here, so of them only title, description and what others write about them is known. Rules rest on the linked texts. practitioner means experience of developers, not proof. devforum.roblox.com, github.com and the documentation (from its open source) were opened. The other articles were only read as the summary of a search.",
+  "techniques": [
+    {
+      "id": "fun-before-text",
+      "topic": "start",
+      "for": ["concept", "lead", "critic"],
+      "rule": "Within ten seconds a new player does the main action and gets a loud answer to it. No window, no text wall and no offer comes before that.",
+      "why": "One studio saw half of its new players leave within 30 to 60 seconds. Another cut the losses in its tutorial from 20 to 5 percent with less reading, but lost them at minute five instead.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://devforum.roblox.com/t/4852812",
+        "https://devforum.roblox.com/t/4715352",
+        "https://github.com/dev-district/roblox-first-minute-retention",
+        "https://www.youtube.com/watch?v=w7mWQootV8k"
+      ]
+    },
+    {
+      "id": "show-do-not-tell",
+      "topic": "start",
+      "for": ["lead", "map", "critic"],
+      "rule": "What to do next is shown in the world: a light, an arrow, a trail or a sign in the line of sight that stays until it is done. Text only backs it up.",
+      "why": "Pictures need no translation, are read on small screens and are harder to overlook.",
+      "evidence": "official-documentation",
+      "sources": [
+        "https://create.roblox.com/docs/production/game-design/onboarding-techniques",
+        "https://www.youtube.com/watch?v=dXqZC4x2Vn8"
+      ]
+    },
+    {
+      "id": "best-moment-early",
+      "topic": "start",
+      "for": ["concept", "lead"],
+      "rule": "The feeling the game is about happens once in the first minute at full strength, long before the player has earned it.",
+      "why": "The developer of a keyboard ASMR game heard that its start is too slow, the carpet of sounds only comes after many upgrades.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://devforum.roblox.com/t/4262028",
+        "https://www.youtube.com/watch?v=w7mWQootV8k"
+      ]
+    },
+    {
+      "id": "one-sentence",
+      "topic": "loop",
+      "for": ["concept"],
+      "rule": "The whole loop fits in one sentence of what one does, what one gets and what gets better by it. Who hears it can already play.",
+      "why": "An opinion shared among developers: who cannot explain a game to a stranger in a sentence loses players before the loop begins.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://devforum.roblox.com/t/4461606",
+        "https://www.youtube.com/watch?v=Y93DRfB-Deo"
+      ]
+    },
+    {
+      "id": "three-steps",
+      "topic": "loop",
+      "for": ["concept", "lead"],
+      "rule": "Name the loop in three steps: what one does every second, what one repeats every minute, what grows from it. If the third does not change the first two, players see everything in ten minutes.",
+      "why": "Without something that grows a game gets repetitive, and growth that changes nothing is only a counter.",
+      "evidence": "official-documentation",
+      "sources": [
+        "https://create.roblox.com/docs/production/game-design/core-loops",
+        "https://www.youtube.com/watch?v=Sk-nbAtIUko",
+        "https://www.youtube.com/watch?v=aDE69s3pp7M"
+      ]
+    },
+    {
+      "id": "upgrade-is-seen",
+      "topic": "upgrades",
+      "for": ["concept", "lead", "things", "critic"],
+      "rule": "Every upgrade changes something one sees, hears or can do from now on. A level that only adds a percentage gets a thing in the world that was not there before.",
+      "why": "Upgrades that only multiply feel the same after the third.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://code.tutsplus.com/numbers-getting-bigger-the-design-and-math-of-incremental-games--cms-24023a",
+        "https://www.youtube.com/watch?v=gDQX3jk5xxc",
+        "https://www.youtube.com/watch?v=CjnIt7MHC6U"
+      ]
+    },
+    {
+      "id": "several-tracks",
+      "topic": "upgrades",
+      "for": ["concept", "lead"],
+      "rule": "After the first minutes players choose between two to four things to improve, each good for something else: more income, a stronger main action, looks, something that works alone. One single next purchase is no decision.",
+      "why": "Choices make a plan and a building of one's own out of waiting.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://gamedesign.gg/articles/idle-and-incremental-game-design/",
+        "https://polylusion.com/blog/what-makes-great-tycoon-game",
+        "https://www.youtube.com/watch?v=gDQX3jk5xxc"
+      ]
+    },
+    {
+      "id": "milestones",
+      "topic": "upgrades",
+      "for": ["lead"],
+      "rule": "Every few levels a milestone lifts everything at once and says so: a name, a bonus, a new part. Between them the steps are small and frequent.",
+      "why": "A regular jump in strength breaks the even climb and is a goal of its own.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://gamedesign.gg/articles/idle-and-incremental-game-design/"
+      ]
+    },
+    {
+      "id": "price-from-time",
+      "topic": "economy",
+      "for": ["lead"],
+      "rule": "Prices follow from the seconds somebody waits, not from round numbers: income at that point times the wait that is wanted. The first purchase within a minute, half of all within a minute of the last, no wait above five.",
+      "why": "Developers calculate the price of a button from income per second times the seconds wanted: about 10 at the start, 30 to 60 later. The five minutes are our own limit.",
+      "evidence": "practitioner",
+      "sources": ["https://devforum.roblox.com/t/3553154"]
+    },
+    {
+      "id": "works-alone",
+      "topic": "economy",
+      "for": ["concept", "lead"],
+      "rule": "In a game about growing something begins to work by itself after a few minutes, and the active player still earns clearly more than the waiting one.",
+      "why": "Growing without a click gives pride and a reason to come back, but waiting must not beat playing.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://gamedesign.gg/articles/idle-and-incremental-game-design/",
+        "https://en.wikipedia.org/wiki/Incremental_game"
+      ]
+    },
+    {
+      "id": "tomorrow",
+      "topic": "return",
+      "for": ["concept", "lead"],
+      "rule": "When a player leaves, one thing is visibly unfinished or on its way and named: the next room, a chest, what was earned while away.",
+      "why": "The first day decides on loop, first minutes and performance, a reason to return belongs to the loop itself.",
+      "evidence": "official-documentation",
+      "sources": [
+        "https://create.roblox.com/docs/production/analytics/retention",
+        "https://www.youtube.com/watch?v=LpAU6TheAZ4"
+      ]
+    },
+    {
+      "id": "answer-in-layers",
+      "topic": "feel",
+      "for": ["concept", "things", "critic"],
+      "rule": "Every main action answers in layers at once: the thing itself moves, a sound with small variation, something flies off, a number. Weak ones stay small so that strong ones hit.",
+      "why": "Feedback in excess of the input is what makes a simple action feel good. It has to fit the moment or it is noise.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://www.youtube.com/watch?v=216_5nu4aVQ",
+        "https://www.youtube.com/watch?v=Fy0aCDmgnxg",
+        "https://en.wikipedia.org/wiki/Game_feel"
+      ]
+    },
+    {
+      "id": "double-down",
+      "topic": "feel",
+      "for": ["concept", "critic"],
+      "rule": "Most of the polish goes into the one thing the game is about. If it is about sound, sound is the loudest, best and most varied part of it.",
+      "why": "The closing advice of the video on game feel.",
+      "evidence": "practitioner",
+      "sources": ["https://www.youtube.com/watch?v=216_5nu4aVQ"]
+    },
+    {
+      "id": "only-what-matters-now",
+      "topic": "interface",
+      "for": ["lead", "critic"],
+      "rule": "The screen shows what the player can decide on at this moment. The middle stays free, everything else lies behind at most five buttons, related things in one window with tabs.",
+      "why": "Irrelevant elements confuse, small screens fill up first.",
+      "evidence": "official-documentation",
+      "sources": [
+        "https://create.roblox.com/docs/production/game-design/ui-ux-design",
+        "https://www.youtube.com/watch?v=F6AtQKo3uIY"
+      ]
+    },
+    {
+      "id": "one-button-look",
+      "topic": "interface",
+      "for": ["lead"],
+      "rule": "All buttons share one shape with a visible lower edge, price and action stand on the button, what cannot be bought yet looks different. Touch targets are at least 48 pixels high.",
+      "why": "A consistent language is understood at a glance and hit with a thumb.",
+      "evidence": "official-documentation",
+      "sources": [
+        "https://create.roblox.com/docs/production/game-design/ui-ux-design",
+        "https://dev.to/veronicaaalin/designing-clean-roblox-guis-grid-contrast-and-the-3-click-rule-486a",
+        "https://www.youtube.com/watch?v=1B46XsUvi2E"
+      ]
+    },
+    {
+      "id": "sell-after-joy",
+      "topic": "money",
+      "for": ["lead"],
+      "rule": "Nothing is offered for Robux before the player had the best moment once. The first pass is cheap and its use is visible, prices come in at least three steps, and nothing sold is needed to finish the game.",
+      "why": "Developers advise against offers at the join. 99 Robux is the most common price, the middle of sampled passes 199.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://bloxfa.st/guides/roblox-gamepass-prices",
+        "https://www.youtube.com/watch?v=zW0VdnOqxMk"
+      ]
+    },
+    {
+      "id": "no-traps",
+      "topic": "money",
+      "for": ["concept", "lead", "critic"],
+      "rule": "Players come back because something is worth seeing. No fear of missing out, no punishment for being away, no invented scarcity, no reward that only holds somebody who stopped having fun.",
+      "why": "Progress made only of measured rewards is a trap players learn to resent.",
+      "evidence": "practitioner",
+      "sources": ["https://www.youtube.com/watch?v=S5camMoNw-o"]
+    },
+    {
+      "id": "watch-the-bricks",
+      "topic": "learn",
+      "for": ["lead"],
+      "rule": "Count the first steps one by one: joined, first action, first reward, first purchase, minute five. The step where most leave is repaired first.",
+      "why": "Numbers for each step say where a start fails, an average playtime does not.",
+      "evidence": "official-documentation",
+      "sources": [
+        "https://create.roblox.com/docs/production/analytics/retention",
+        "https://www.youtube.com/watch?v=HFcegpPPvpI"
+      ]
+    }
+  ],
+  "videos": [
+    {
+      "id": "vemqKJ-5yRE",
+      "title": "DON'T Make a Roblox Game Without Watching This First.",
+      "by": "SmartyRBX",
+      "views": 871773,
+      "read": "listing"
+    },
+    {
+      "id": "Le4QhC3dDGk",
+      "title": "How To Make A Popular Roblox Game",
+      "by": "AlvinBlox",
+      "views": 554100,
+      "read": "listing"
+    },
+    {
+      "id": "Y93DRfB-Deo",
+      "title": "Here's Why Roblox Games Blow Up",
+      "by": "AlvinBlox",
+      "views": 312454,
+      "read": "listing"
+    },
+    {
+      "id": "5WQHP7BnQ9M",
+      "title": "why 22 million people are addicted to this 'boring' roblox game",
+      "by": "blabverse",
+      "views": 570971,
+      "read": "listing"
+    },
+    {
+      "id": "RIWPfMJyVhQ",
+      "title": "I Made a Successful Roblox Game to Prove It’s Not Luck",
+      "by": "Zyonic",
+      "views": 481319,
+      "read": "listing"
+    },
+    {
+      "id": "xnlaYLnCtFc",
+      "title": "Watch this before making ROBLOX Games",
+      "by": "waveshine",
+      "views": 601132,
+      "read": "listing"
+    },
+    {
+      "id": "w7mWQootV8k",
+      "title": "First Minute Maxxing: Why Players Leave Your Roblox Game in 60 Seconds",
+      "by": "Masty",
+      "views": 23046,
+      "read": "listing"
+    },
+    {
+      "id": "HFcegpPPvpI",
+      "title": "How to Improve Your Roblox Game Stats FAST",
+      "by": "Tizzy RBLX",
+      "views": 50998,
+      "read": "listing"
+    },
+    {
+      "id": "LpAU6TheAZ4",
+      "title": "What are retention metrics on Roblox?",
+      "by": "Roblox Creators",
+      "views": 38158,
+      "read": "listing"
+    },
+    {
+      "id": "dXqZC4x2Vn8",
+      "title": "What are onboarding techniques on Roblox?",
+      "by": "Roblox Creators",
+      "views": 27213,
+      "read": "listing"
+    },
+    {
+      "id": "3BHo5a_OF5U",
+      "title": "How to ACTUALLY get Players in your ROBLOX Game",
+      "by": "waveshine",
+      "views": 258918,
+      "read": "listing"
+    },
+    {
+      "id": "Sk-nbAtIUko",
+      "title": "How Gameplay Loops Keep You Playing",
+      "by": "Adam Millard - The Architect of Games",
+      "views": 320288,
+      "read": "listing"
+    },
+    {
+      "id": "aDE69s3pp7M",
+      "title": "Core Game Loops",
+      "by": "Timothy Cain",
+      "views": 92083,
+      "read": "listing"
+    },
+    {
+      "id": "F6AtQKo3uIY",
+      "title": "Make Your Roblox UI Look 10x Better",
+      "by": "Develuper",
+      "views": 211276,
+      "read": "listing"
+    },
+    {
+      "id": "1B46XsUvi2E",
+      "title": "How To Scale UI Across Devices In Roblox Studio",
+      "by": "Kingkade 3D",
+      "views": 46664,
+      "read": "listing"
+    },
+    {
+      "id": "216_5nu4aVQ",
+      "title": "Secrets of Game Feel and Juice",
+      "by": "Game Maker's Toolkit",
+      "views": 1139042,
+      "read": "listing"
+    },
+    {
+      "id": "Fy0aCDmgnxg",
+      "title": "Juice it or lose it - a talk by Martin Jonasson & Petri Purho",
+      "by": "grapefrukt",
+      "views": 626011,
+      "read": "listing"
+    },
+    {
+      "id": "S5camMoNw-o",
+      "title": "Progression Systems - How Good Games Avoid Skinner Boxes - Extra Credits",
+      "by": "Extra Credits",
+      "views": 1320515,
+      "read": "listing"
+    },
+    {
+      "id": "gDQX3jk5xxc",
+      "title": "Leveling Up Progression Systems",
+      "by": "Adam Millard - The Architect of Games",
+      "views": 677075,
+      "read": "listing"
+    },
+    {
+      "id": "CjnIt7MHC6U",
+      "title": "What makes an incremental game good?",
+      "by": "Hevipelle",
+      "views": 146366,
+      "read": "listing"
+    },
+    {
+      "id": "iSZ4_1ZMIJc",
+      "title": "The Formula for Replayable Games",
+      "by": "Blargis",
+      "views": 363872,
+      "read": "listing"
+    },
+    {
+      "id": "F9sfnpkzcPw",
+      "title": "Can I Make a VIRAL TYCOON in 24 HOURS?",
+      "by": "Duckable",
+      "views": 852973,
+      "read": "listing"
+    },
+    {
+      "id": "zW0VdnOqxMk",
+      "title": "Here's how I made 2.3M Robux in 3 days of work",
+      "by": "waveshine",
+      "views": 1540283,
+      "read": "listing"
+    }
+  ]
+}

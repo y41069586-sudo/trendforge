@@ -51,6 +51,14 @@ world.run(2)
 local function round(n: number): number
 	return math.round(n * 1e4) / 1e4
 end
+-- A lamp in a part: color, how far it reaches, how bright it is.
+local function lamp(item: any): any
+	local light = item:FindFirstChildWhichIsA("PointLight")
+	if not light or light.Enabled == false then
+		return nil
+	end
+	return { color = light.Color:ToHex(), range = light.Range, bright = light.Brightness, shadows = light.Shadows }
+end
 local function pose(cf: any): { number }
 	local out = {}
 	for i, n in { cf:GetComponents() } do
@@ -123,6 +131,8 @@ local function read(): ({ any }, { any }, { any })
 			sign = if label then label.Text else nil,
 			ink = if label then label.TextColor3:ToHex() else nil,
 			shape = shape(item),
+			lamp = lamp(item),
+			relief = item:GetAttribute("Relief"),
 		})
 	end
 	return parts, bodies, tags
@@ -344,4 +354,8 @@ if pad and (wanted.meter or wanted.flight or wanted.outline or wanted.reveal or 
 	if wanted.after then
 		save_("after", true)
 	end
+end
+-- A picture without the thing that failed to appear would look like a quiet game.
+if #world.errors > 0 then
+	print(`{#world.errors} errors while playing, the first: {world.errors[1]}`)
 end

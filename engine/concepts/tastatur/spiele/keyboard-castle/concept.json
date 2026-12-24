@@ -1,0 +1,183 @@
+{
+  "title": "Build a Keyboard Castle",
+  "pitch": "Du läufst über deine eigene Riesentastatur, jeder Klack bringt Geld, und mit jedem Kauf wächst dahinter dein Gebäude: erst ein Haus, dann ein Empire mit Hallen, Treppen und Aufzug, dann ein Schloss, das sechzigmal so hoch ist wie du, alles aus Tasten.",
+  "audience": "Leute von 9 bis 20, die Bauspiele und Klickgeräusche mögen und etwas zum Angeben haben wollen",
+  "mood": "playful",
+  "act": "build",
+  "camera": "behind",
+  "together": "beside",
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "core": {
+    "seconds": 12,
+    "action": "Über die Tasten laufen und dabei immer die leuchtende treffen, auf Enter springen, Geld kassieren und das nächste Stück vom Gebäude kaufen.",
+    "feels": "Jede Taste gibt nach, klackt und federt zurück. Enter schickt eine Welle durch den Boden und die Wände hoch, und beim Bauen rasten die Tasten einzeln klackernd ein.",
+    "skill": "Wer übt, trifft leuchtende Tasten schnell hintereinander und schickt eine viel stärkere Welle los als jemand, der nur herumläuft."
+  },
+  "start": [
+    {
+      "at": 0,
+      "what": "Du stehst winzig auf einem riesigen Schreibtisch vor deiner Tastatur, dahinter ist alles leer, in der Mitte des Tisches steht ein fertiges Schloss aus Tasten als Vorbild."
+    },
+    {
+      "at": 2,
+      "what": "Eine Taste leuchtet, du läufst drauf, sie sinkt ein, klackt, und eine Münze springt hoch."
+    },
+    {
+      "at": 14,
+      "what": "Du springst auf Enter, und das ganze fertige Schloss rauscht für ein paar Sekunden klackernd aus deiner Tastatur hoch und fällt wieder in die Tasten zurück: Das wird einmal deins."
+    },
+    {
+      "at": 28,
+      "what": "Du trittst auf die leuchtende Platte, eine ganze Reihe neuer Tasten rastet klackernd ein, und auf dem Schild steht, was als Nächstes kommt."
+    }
+  ],
+  "special": "Mein Schloss ist komplett aus Tastaturen und so riesig, dass ich mit dem Aufzug bis unter die Krone fahre, und wenn ich auf Enter springe, klackert die Welle bis in die Turmspitze.",
+  "surprise": "Der letzte Kauf: Auf dem Turm über sieben Stockwerken landet eine goldene Krone, die Kamera fährt vom Hof bis ganz nach oben, und eine Welle aus Klacks läuft durch das ganze Schloss, das jeder auf dem Tisch sieht.",
+  "back": {
+    "today": "Das nächste Stück ist immer fast bezahlt, und das Schild zeigt, was es wird.",
+    "tomorrow": "Das Gebäude hat über Nacht weiterverdient und ein Tagesgeschenk wartet.",
+    "week": "Vom Haus über das Empire zum Schloss mit Thronsaal und Kronenzimmer, acht Tastensorten mit eigenem Klang, danach ein neues Schloss in anderen Farben mit doppelten Münzen."
+  },
+  "social": "Vier riesige Grundstücke liegen auf einem Tisch. Man sieht sofort, wer das höchste Schloss hat, darf hineinlaufen, Aufzug fahren und mitklackern, und eine Riesentaste in der Mitte braucht alle zusammen.",
+  "look": {
+    "place": "Ein riesiger Schreibtisch, auf dem man so klein ist wie ein Radiergummi, Tasse, Lampe und Bücher stehen wie Berge darum herum",
+    "light": "Warmer heller Nachmittag mit klaren, kräftigen Farben",
+    "colours": [
+      {
+        "name": "Tastenrosa",
+        "hex": "#ff6fb5"
+      },
+      {
+        "name": "Türkis",
+        "hex": "#2fd3c0"
+      },
+      {
+        "name": "Sonnengelb",
+        "hex": "#ffd23f"
+      }
+    ],
+    "hero": "Das eigene Riesenschloss aus bunten Tasten mit sieben Stockwerken hinter Glas, haushohen Türmen, goldener Krone und einer Tastatur als Hof",
+    "icon": "Eine Figur springt auf eine große Enter-Taste, dahinter wächst ein Schloss aus bunten Tasten in den Himmel"
+  },
+  "sale": {
+    "items": [
+      {
+        "what": "Doppelte Münzen für immer",
+        "gives": "multiplier"
+      },
+      {
+        "what": "Unsichtbare Finger, die mittippen, solange du da bist",
+        "gives": "auto"
+      },
+      {
+        "what": "Schnellere Schuhe",
+        "gives": "speed"
+      },
+      {
+        "what": "Pakete mit Münzen",
+        "gives": "currency"
+      }
+    ],
+    "fair": "Jedes Stück vom Schloss und jede Tastensorte gibt es für Münzen. Niemand spielt gegen einen, der bezahlt hat."
+  },
+  "distance": {
+    "taken": [
+      "Man kauft auf dem eigenen Grundstück ein Stück nach dem anderen und verdient dadurch mehr.",
+      "Schritte über Tasten machen Geräusche und bringen Geld."
+    ],
+    "fresh": [
+      "Das ganze Gebäude ist aus Tasten, und jede davon klackt, auch Treppen und Wände.",
+      "Eine Welle aus Klacks läuft von Enter durch den Hof bis in die Turmspitze.",
+      "Höhere Stockwerke zahlen mehr für jeden Schritt, also will man nach oben.",
+      "Eine Riesentaste sinkt nur, wenn alle auf dem Tisch gemeinsam darauf stehen."
+    ]
+  },
+  "risk": {
+    "what": "Zwischen zwei Käufen könnte das Laufen eintönig werden, wenn die Preise zu schnell steigen.",
+    "test": "Fünf Leute zwanzig Minuten spielen lassen und messen, nach wie vielen Sekunden ohne Kauf sie stehen bleiben."
+  },
+  "engine": {
+    "has": [
+      "economy/currency",
+      "economy/shop",
+      "economy/rewards",
+      "fx/spectacle",
+      "fx/feel",
+      "core/save",
+      "ui/dock",
+      "player/perks",
+      "core/events"
+    ],
+    "write": [
+      {
+        "what": "Tastaturboden mit Tasten, die nachgeben und klacken, begehbares Riesengebäude aus Tasten in Stufen mit Treppen und Aufzug, Welle bis in die Türme, Tastensorten",
+        "size": "large"
+      }
+    ]
+  },
+  "wishes": [
+    {
+      "wish": "man baut sich das langsam auf",
+      "how": "Sechsundzwanzig Stücke werden einzeln gekauft und rasten sichtbar ein."
+    },
+    {
+      "wish": "des do größer der Empire des do mehr Geld bekommt er",
+      "how": "Jedes Stück zahlt pro Sekunde, und jeder Klack bringt mehr, je größer das Gebäude ist."
+    },
+    {
+      "wish": "asmr Keyboard",
+      "how": "Acht Tastensorten klingen verschieden, Enter lässt alles als Welle klackern."
+    },
+    {
+      "wish": "Du gehst so auf Keyboards",
+      "how": "Hof, alle Hallen und jede Treppenstufe sind Tasten, auf denen man läuft."
+    },
+    {
+      "wish": "man kann immer upgraden",
+      "how": "Die Platte vor der Tastatur zeigt immer das nächste Stück mit Preis."
+    },
+    {
+      "wish": "erst so ein Keyboard-Haus und dann ein Empire und dann ein Schloss voller Keyboard",
+      "how": "Erst Tastatur, dann Haus mit zwei Etagen, dann Empire mit großer Halle und fünf Stockwerken, dann Schloss mit Mauer, Türmen, Thronsaal und Krone."
+    },
+    {
+      "wish": "mit den Wänden, mit Keyboard, alles",
+      "how": "Wände, Dach, Zinnen, Treppen und Türme bestehen aus einzelnen Tasten."
+    },
+    {
+      "wish": "Ohne Tiere",
+      "how": "Es gibt kein einziges Tier und keine Sammelfiguren, nur Tastaturen."
+    },
+    {
+      "wish": "upgrades zu kaufen",
+      "how": "Bauteile, Tastensorten, mittippende Finger und Schuhe kosten Münzen."
+    },
+    {
+      "wish": "Es soll Keyboard-mäßig immer größer werden",
+      "how": "Mit jedem Kauf steht mehr aus Tasten da, bis das Grundstück voll ist."
+    },
+    {
+      "wish": "also nicht die Tasten, sondern desto mehr Upgrades, desto höher und größer",
+      "how": "Das Gebäude wächst vom kleinen Haus auf 128 Studs Breite und 300 Studs Höhe."
+    },
+    {
+      "wish": "richtig gros werden also wirklich das man rein gehen kann",
+      "how": "Sieben Hallen liegen übereinander, jede ist anders eingerichtet, und man läuft durch alle."
+    },
+    {
+      "wish": "Treppe Aufzug",
+      "how": "Breite Treppen aus Tasten und ein Glasaufzug mit Nummernfeld führen in jedes Stockwerk bis unter die Krone."
+    },
+    {
+      "wish": "innen upgraden kann drinnen mehr Sachen von draußen wie es aussieht",
+      "how": "Jedes der sieben Zimmer hat fünf Stufen mit neuen Möbeln und eigener Wirkung. Draußen gibt es Stufen für Hof, Fenster, Banner und Lichter und fünf Aussehen für das ganze Schloss."
+    },
+    {
+      "wish": "zu kleinen Tasten",
+      "how": "Wände, Dächer, Türme und Böden bestehen aus kleinen Tasten, die unter vier Studs groß sind."
+    }
+  ]
+}

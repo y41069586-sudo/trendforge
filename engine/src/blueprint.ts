@@ -1,4 +1,5 @@
 import { barRule, measureLook, verdictsFor, type Bar } from "./bar.ts";
+import { craftFor } from "./techniques.ts";
 import { z } from "zod";
 import { type Ability, install, loadAbilities } from "./abilities.ts";
 import { complete, type Extras } from "./complete.ts";
@@ -648,6 +649,7 @@ export function blueprintRequest(
     points: pointsOf(concept),
     goodGame,
     rules,
+    ...craftFor("lead", said),
     ready: {
       planner: grammar,
       systems: Object.fromEntries(
@@ -675,6 +677,7 @@ function levelRequest(
   ways: string[],
   last?: { world: unknown; findings: string[] },
   bar?: Bar,
+  said: string[] = [],
 ) {
   return {
     task: last
@@ -690,6 +693,7 @@ function levelRequest(
         }
       : {}),
     learned: verdictsFor("map"),
+    ...craftFor("map", said),
     ...hitsOf(bar),
     how: [
       "Position in studs is grid x or z times site.step, the grid goes from -120 to 120. Areas keep 8 studs between their edges and stay off the routes.",
@@ -733,6 +737,7 @@ function thingsRequest(
   drawn: string[],
   last?: Last,
   bar?: Bar,
+  said: string[] = [],
 ) {
   const { how, kit } = levelRequest(c, b, []);
   return {
@@ -742,6 +747,7 @@ function thingsRequest(
     ...wanted,
     alsoThere: drawn,
     learned: verdictsFor("things"),
+    ...craftFor("things", said),
     ...hitsOf(bar),
     how: [
       ...how.slice(2, 8),
@@ -864,6 +870,7 @@ async function drawThings(o: Studio, b: Blueprint, plan: unknown) {
             Object.keys(site.models ?? {}),
             last,
             o.bar,
+            o.said,
           ),
         ),
       (answer) => reviewThings(answer, wanted, kitProblems),
@@ -883,7 +890,7 @@ async function drawMap(
   for (let i = 0; i < maxDrafts; i++) {
     const answer = (await o.ask(
       "level-builder",
-      levelRequest(o.concept, b, ways, last, o.bar),
+      levelRequest(o.concept, b, ways, last, o.bar, o.said),
     )) as { world?: unknown; change?: unknown };
     // Asked again with its own short words. Unpacked kits are thousands of lines.
     let drawn = answer.world;
@@ -927,6 +934,7 @@ export async function lookAt(
     (last) =>
       o.ask("critic", {
         ...critiqueRequest(o.concept, spec, pictures, before, bar),
+        ...craftFor("critic", o.said),
         ...(last ?? {}),
       }),
     (answer) => reviewCritique(answer, pictures, !!before, compared),

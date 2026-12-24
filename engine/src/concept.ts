@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { loadAbilities } from "./abilities.ts";
 import { verdictsFor } from "./bar.ts";
+import { craftFor } from "./techniques.ts";
 import {
   bare,
   doings,
@@ -633,6 +634,7 @@ export function conceptRequest(
     goodGame,
     never,
     learned: verdictsFor("concept"),
+    ...craftFor("concept", wish.said),
     rules,
     buildingBlocks: buildingBlocks(),
     ...(o.last ?? {}),
@@ -652,6 +654,7 @@ export function critiqueRequest(
     goodGame,
     never,
     learned: verdictsFor("concept"),
+    ...craftFor("concept", wish.said),
     ...(last ?? {}),
     schema: z.toJSONSchema(Critique, { io: "input" }),
   };

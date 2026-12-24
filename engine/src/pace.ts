@@ -131,6 +131,9 @@ const time = (s: number) =>
       ? `${s} s`
       : `${Math.round(s / 6) / 10} min`;
 /** What a week with these numbers would feel like, in words the designer can act on. */
+// "+10% coins" is a number, "a second oven" is something to look forward to.
+const bare =
+  /^(?:[\d\s.,+x×%/-]|\b(?:more|better|faster|higher|stronger|extra|double|twice|triple|times|boost|bonus|coins?|cash|money|gold|damage|speed|power|income|strength|luck|points?|per|second|minute|an?|and|the|of|for|to|percent)\b)+$/i;
 export function reviewNumbers(n: Numbers, core: number) {
   const findings: string[] = [];
   if (n.repeat < core / 2 || n.repeat > core * 2)
@@ -144,6 +147,12 @@ export function reviewNumbers(n: Numbers, core: number) {
       findings.push(`numbers.goals.${i}.values have to rise`);
     else if (g.again && !g.values.at(-1))
       findings.push(`numbers.goals.${i}: only a value above 0 can start over`);
+  const bought = n.goals.filter((g) => g.by === "coins");
+  const plain = bought.filter((g) => bare.test(g.gives.trim()));
+  if (plain.length * 2 > bought.length)
+    findings.push(
+      `numbers: ${plain.map((g) => g.what).join(", ")} are only a higher number, say and build what one sees, hears or can do afterwards`,
+    );
   if (findings.length) return { findings };
   const slow = play(n, n.slow);
   const fast = play(n, n.fast);

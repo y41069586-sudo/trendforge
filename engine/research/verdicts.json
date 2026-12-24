@@ -60,6 +60,24 @@
       "said": "With every upgrade it should get taller and larger, a house, then an empire, then a castle.",
       "rule": "Where the wish is to build something up, every bought step stands there larger and taller than before and is seen from afar, and each stage has an outline and a name of its own. A higher number, a shelf or a pen full of things is no growth.",
       "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "goal-is-gigantic",
+      "said": "The castle is far too small a goal, it has to be really big, so that one can go in, with stairs and an elevator.",
+      "rule": "The last goal of a building game is gigantic next to a player and can be entered: halls, stairs, an elevator, a view from the top. A model one only looks at from outside is no goal.",
+      "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "parts-keep-their-size",
+      "said": "Make it out of small keys.",
+      "rule": "When a building grows, its bricks do not. What it is made of keeps the size it has in the hand, there are only more of them. Blown up parts make a large thing look like a toy up close.",
+      "for": ["concept", "map", "things", "critic"]
+    },
+    {
+      "id": "upgrade-inside-and-outside",
+      "said": "One should upgrade inside, more things in there, and how it looks from outside. Make a real upgrade mechanic.",
+      "rule": "What a player owns can be improved in several places of their choice: rooms get new things level by level, the outside gets looks and additions, each with a use of its own. A single list bought from top to bottom is no upgrade mechanic.",
+      "for": ["concept", "map", "critic"]
     }
   ]
 }
