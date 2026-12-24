@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { loadAbilities } from "./abilities.ts";
+import { verdictsFor } from "./bar.ts";
 import {
   bare,
   doings,
@@ -8,6 +9,7 @@ import {
   sells,
   studied,
   terms,
+  thinking,
   type Studied,
 } from "./brain.ts";
 import { languageOf, type Language } from "./interview.ts";
@@ -216,6 +218,7 @@ export function limits({ said, named }: Wish) {
   for (const raw of said) {
     const text = raw
       .toLowerCase()
+      .replace(thinking, ", ")
       .replace(/pay[- ]?(?:to|2)[- ]?win/g, " ")
       .replace(/[„“”"'’]/g, " ");
     const out = [...text.matchAll(without)]
@@ -629,6 +632,7 @@ export function conceptRequest(
     ...(o.facts ? { facts: o.facts } : {}),
     goodGame,
     never,
+    learned: verdictsFor("concept"),
     rules,
     buildingBlocks: buildingBlocks(),
     ...(o.last ?? {}),
@@ -647,6 +651,7 @@ export function critiqueRequest(
     concepts: concepts.map((c, i) => ({ n: i + 1, ...c })),
     goodGame,
     never,
+    learned: verdictsFor("concept"),
     ...(last ?? {}),
     schema: z.toJSONSchema(Critique, { io: "input" }),
   };

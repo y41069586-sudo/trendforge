@@ -11,6 +11,7 @@ import {
   planOf,
   recall,
   studied,
+  terms,
   type GameRecord,
   type Studied,
 } from "./brain.ts";
@@ -61,6 +62,21 @@ test("ideas nobody prepared find games of their kind in both languages", () => {
     ["Schwertkämpfe gegen Bosse mit Teufelskräften", "rpg"],
   ] as const)
     assert(kinds(prompt).includes(kind), `${prompt}: ${kinds(prompt)}`);
+  // People talk, they do not write search words.
+  for (const [prompt, title] of [
+    [
+      "Bau mir ein Spiel was so ein Keyboard Empire ist man baut sich das langsam auf keine Ahnung wie erfind was und des do größer das Empire des do mehr Geld bekommt er so upgrades zu kaufen für etwas oder generell und da soll so asmr Keyboard sein und so",
+      /keyboard/i,
+    ],
+    [
+      "make me some kind of game where you like run a cafe and serve people i dont know be creative and upgrades and stuff",
+      /restaurant|caf|cook|pizza|bakery|food/i,
+    ],
+  ] as const)
+    assert(
+      recall(prompt).some((r) => title.test(r.game.title)),
+      `${prompt}: ${recall(prompt).map((r) => r.game.title)}`,
+    );
   // Nothing alike is better than a wrong neighbour.
   assert.deepEqual(recall("Quarterly tax returns for dentists"), []);
   assert.deepEqual(recall(""), []);
@@ -73,6 +89,7 @@ test("what an idea refuses is not looked up", () => {
   const haunted = (list: typeof all) =>
     list.filter((r) => r.because.some((w) => /haunted/.test(w))).length;
   assert.equal(haunted(without), 0);
+  assert.deepEqual(terms("Horror, keine Ahnung wo, ohne Blut").not, ["blut"]);
 });
 
 const made = (over: Partial<GameRecord>, title = "Marmot Mountain", i = 1) =>

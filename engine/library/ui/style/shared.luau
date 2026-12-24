@@ -36,7 +36,7 @@ end
 function M.outlined(text: { number }, edge: { number }): boolean
 	local a = 0.2126 * channel(text[1]) + 0.7152 * channel(text[2]) + 0.0722 * channel(text[3])
 	local b = 0.2126 * channel(edge[1]) + 0.7152 * channel(edge[2]) + 0.0722 * channel(edge[3])
-	return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05) >= 2.2
+	return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05) >= 3.2
 end
 -- Hues of neighbouring cards lie far apart and avoid the muddy yellow-greens.
 local wheel = { 0.58, 0.12, 0.78, 0.36, 0.95, 0.5, 0.06 }

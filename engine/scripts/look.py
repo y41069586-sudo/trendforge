@@ -157,6 +157,8 @@ def veiled(m, clear):
 
 
 for (name, clear, lit), parts in groups.items():
+    if clear >= 1:
+        continue
     verts, sizes, cols, uvs, smooth = [], [], [], [], []
     for p in parts:
         faces, soft = shapes[p.get("shape")]
@@ -207,6 +209,15 @@ for (name, clear, lit), parts in groups.items():
 ink = bpy.data.materials.new("Ink")
 ink.use_nodes = True
 ink.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (1, 1, 1, 1)
+inks = {}
+def inked(color):
+    if not color or color.lower() == "ffffff":
+        return ink
+    if color not in inks:
+        m = ink.copy()
+        m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*linear(hexed(color)), 1)
+        inks[color] = m
+    return inks[color]
 for p in geometry["parts"]:
     # Names on boards, written on the front like the game does.
     if not p.get("sign") or p["sign"] == "Label":
@@ -215,7 +226,7 @@ for p in geometry["parts"]:
     text = bpy.data.curves.new("Sign", "FONT")
     text.body = p["sign"]
     text.align_x, text.align_y = "CENTER", "CENTER"
-    text.materials.append(ink)
+    text.materials.append(inked(p.get("ink")))
     turn = UP @ Matrix((c[3:6], c[6:9], c[9:12]))
     thing = bpy.data.objects.new("Sign", text)
     face = turn @ Matrix(((-1, 0, 0), (0, 1, 0), (0, 0, -1)))

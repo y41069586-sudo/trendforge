@@ -207,6 +207,51 @@ function S:Note(halfTones: number, volume: number)
 	local low = if S.cfg.voice == "dread" then -12 else 0
 	play(S.rules.tone, S.rules.speed(halfTones + low), volume * S.cfg.effects)
 end
+-- Something is pressed at a place: a key, a plate, a tile. Fast presses never
+-- cut each other off, and no two of them sound exactly the same.
+-- `kind` is click or soft, `body` thud, splash or bell, `note` half tones above.
+local spots: { { part: Part, sound: Sound } } = {}
+local turn = 0
+local vary = Random.new()
+local function sound3d(id: string, speed: number, volume: number, at: Vector3)
+	if volume <= 0.01 then
+		return
+	end
+	if #spots < 18 then
+		local part = Instance.new("Part")
+		part.Name = "PressSound"
+		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
+		part.Transparency, part.Size = 1, Vector3.new(0.1, 0.1, 0.1)
+		part.Parent = workspace
+		local sound = Instance.new("Sound")
+		sound.RollOffMinDistance, sound.RollOffMaxDistance = 26, 130
+		sound.Parent = part
+		table.insert(spots, { part = part, sound = sound })
+	end
+	turn = turn % 18 + 1
+	local one = spots[math.min(turn, #spots)]
+	one.part.Position = at
+	if one.sound.SoundId ~= id then
+		one.sound.SoundId = id
+	end
+	one.sound.PlaybackSpeed, one.sound.Volume = speed, volume
+	one.sound.TimePosition = 0
+	one.sound:Play()
+end
+function S:Press(at: Vector3, options: any)
+	local loud = (options.volume or 0.5) * S.cfg.effects
+	local a = vary:NextNumber(0.94, 1.07)
+	local pitch = (options.pitch or 1) * a
+	sound3d("rbxassetid://" .. string.format("%.0f", S.rules.presses[options.kind or "click"]), pitch, loud, at)
+	if options.body == "thud" then
+		sound3d(S.rules.thud, pitch * 1.5, loud * 0.35, at)
+	elseif options.body == "splash" then
+		sound3d(S.rules.splash, pitch * 2.4, loud * 0.22, at)
+	end
+	if options.note or options.body == "bell" then
+		sound3d(S.rules.tone, S.rules.speed((options.note or 0) + (if options.body == "bell" then 12 else 0)) * a, loud * 0.4, at)
+	end
+end
 -- Widens the view by some degrees, for speed.
 local plain: number? = nil
 function S:Widen(degrees: number)

@@ -10,6 +10,8 @@
 	client of the first player and write <geometry>-<moment>.json with the camera,
 	the people and everything on the screen (1280 x 720):
 	  play  meter  flight  outline  reveal  after  window:<id>  area:<id>@<turn>
+	  act:<n>@<tenths>: plays scenario n of the game up to its last action and
+	  shows what the first player sees so many tenths of a second later
 	Colours of the sky are in `air`. Roblox computes light, labels and avatars
 	itself, so a picture made from this is a preview, never a screenshot.
 ]]
@@ -88,7 +90,7 @@ local function read(): ({ any }, { any }, { any })
 			end
 			continue
 		end
-		if not item:IsA("BasePart") or item:IsA("Terrain") or item.Transparency >= 1 then
+		if not item:IsA("BasePart") or item:IsA("Terrain") or item.Transparency >= 1 and not item:FindFirstChildWhichIsA("SurfaceGui") then
 			continue
 		end
 		local owner = item.Parent
@@ -119,6 +121,7 @@ local function read(): ({ any }, { any }, { any })
 			collide = item.CanCollide,
 			lit = if item.CastShadow == false then true else nil,
 			sign = if label then label.Text else nil,
+			ink = if label then label.TextColor3:ToHex() else nil,
 			shape = shape(item),
 		})
 	end
@@ -207,6 +210,65 @@ for name in wanted do
 			end
 		end
 	end
+end
+-- What players do in games without a launch, taken from their own scenarios.
+local acts: { [number]: { number } } = {}
+for name in wanted do
+	local nth, tenths = name:match("^act:(%d+)@(%d+)$")
+	if nth then
+		local n = tonumber(nth) :: number
+		acts[n] = acts[n] or {}
+		table.insert(acts[n], tonumber(tenths) :: number)
+	end
+end
+local folder = path:match("^(.*)/[^/]*$") or "."
+for n, times in acts do
+	local scenario = serde.decode("json", fs.readFile(folder .. "/scenarios.json"))[n]
+	local joined: { [string]: any } = {}
+	local spec = serde.decode("json", fs.readFile(folder .. "/../spec.json"))
+	local find = require("./where")(world, spec.world.rooms, joined)
+	local last = 0
+	for i, step in scenario.steps do
+		if table.find({ "go", "use", "touch" }, step["do"]) then
+			last = i
+		end
+	end
+	local others = world.game:GetService("Players"):GetPlayers()
+	for i, step in scenario.steps do
+		if i > last then
+			break
+		end
+		local act, p = step["do"], step.who and joined[step.who]
+		if act == "join" then
+			local taken = 0
+			for _ in joined do
+				taken += 1
+			end
+			joined[step.who] = others[taken + 1] or world.join(spawn.CFrame)
+			world.run(0.3)
+		elseif act == "wait" then
+			world.run(step.seconds or 1)
+		elseif act == "give" and step.attribute == "Coins" then
+			world.system("economy/currency"):Earn(p, "Coins", step.value)
+		elseif act == "go" or act == "use" or act == "touch" then
+			local goal = find(step.at)
+			world.move(p, goal.Position + r.Vector3.new(0, goal.Size.Y / 2 + 3, 0))
+			world.run(if i == last then 0.1 else 0.4)
+			if act == "use" then
+				world.use(p, goal)
+			elseif act == "touch" then
+				world.touch(goal, p)
+			end
+		end
+	end
+	table.sort(times)
+	local from = world.now
+	for _, t in times do
+		world.run(math.max(0, t / 10 - (world.now - from)))
+		-- A camera of the game shows its own scene, otherwise the usual one follows.
+		save_(`act:{n}@{t}`, world.workspace.CurrentCamera.CameraType ~= r.Enum.CameraType.Scriptable)
+	end
+	world.run(6)
 end
 if pad and (wanted.meter or wanted.flight or wanted.outline or wanted.reveal or wanted.after) then
 	-- Strong enough to get somewhere.

@@ -48,7 +48,7 @@ export async function gatherBar(
   const near = [
     ...(twin ? [twin] : []),
     // Next to a named game stand others whose players do the same things.
-    ...(twin ? alike(twin, games) : recall(idea, 8, games).map((r) => r.game))
+    ...(twin ? alike(twin, games) : recall(idea, 5, games).map((r) => r.game))
       // Of games that fit, those many people chose show what works.
       .sort((a, b) => b.playing - a.playing),
   ].slice(0, 4);
@@ -112,7 +112,7 @@ export async function measureLook(files: string[]): Promise<Bar["look"]> {
 export const barRule =
   "hits are posters of the most played games of this kind. They are the bar for how much there is to see, how large the special things are, how strong colours and light are and how loud a rare moment is. Take over that quality, never a figure, a name, a text, a logo or a place from them. Posters exaggerate, the game itself has to come close.";
 
-const parts = ["map", "things", "critic"] as const;
+const parts = ["concept", "map", "things", "critic"] as const;
 type Part = (typeof parts)[number];
 const Verdicts = z.strictObject({
   note: z.string(),

@@ -48,6 +48,18 @@
       "said": "It looks like a bad copy because it is so blank and ugly.",
       "rule": "Colours are strong and clean, neighbours differ clearly in tone, nothing is pale, greyish or washed out unless the mood of the game asks for it. Ground, sky and special things never share one tone.",
       "for": ["map", "things", "critic"]
+    },
+    {
+      "id": "nothing-unasked",
+      "said": "Why are there characters and animals in it?",
+      "rule": "The thing the customer names is what players stand on, buy, own and see grow. No pets, animals, creatures or mascots nobody asked for. Whatever has to be invented on top is made of that same thing.",
+      "for": ["concept", "map", "things", "critic"]
+    },
+    {
+      "id": "growth-stands-there",
+      "said": "With every upgrade it should get taller and larger, a house, then an empire, then a castle.",
+      "rule": "Where the wish is to build something up, every bought step stands there larger and taller than before and is seen from afar, and each stage has an outline and a name of its own. A higher number, a shelf or a pen full of things is no growth.",
+      "for": ["concept", "map", "critic"]
     }
   ]
 }

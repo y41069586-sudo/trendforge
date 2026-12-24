@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { gatherBar, measureLook, verdicts, verdictsFor } from "./bar.ts";
 import { studied } from "./brain.ts";
 import { reviewCritique, type Picture } from "./eyes.ts";
+import { conceptRequest, critiqueRequest, type Wish } from "./concept.ts";
 import { bodies } from "./creatures.ts";
 import { drawKit } from "./kit.ts";
 import { picturesOf, type Turn } from "./llm.ts";
@@ -113,6 +114,14 @@ test("every criticism is a rule for somebody and names no studied game", () => {
   assert.equal(new Set(verdicts.map((v) => v.id)).size, verdicts.length);
   for (const part of ["map", "things", "critic"] as const)
     assert.ok(verdictsFor(part).length >= 3);
+  // Who invents the game hears it before anything is drawn.
+  const wish = { said: ["Build a paper town that grows"] } as Wish;
+  for (const request of [
+    conceptRequest(wish, { size: 3 }),
+    critiqueRequest(wish, []),
+  ])
+    assert.deepEqual(request.learned, verdictsFor("concept"));
+  assert.ok(verdictsFor("concept").length >= 2);
 });
 
 const spanOf = (lines: string[]) => {

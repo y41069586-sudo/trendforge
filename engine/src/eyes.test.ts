@@ -43,6 +43,25 @@ test("the series shows the start, the areas, the shop and zones from low to high
     shotsOf({ ...spec, world: undefined, systems: [] }).map((s) => s.name),
     ["start"],
   );
+  // Where nobody is launched, its own scenario shows what players do.
+  const walk = shotsOf({
+    ...spec,
+    systems: spec.systems.filter((s) => s.id !== "player/launch"),
+    scenarios: [
+      {
+        name: "Two keys are pressed",
+        steps: [
+          { do: "join", who: "Ann" },
+          { do: "go", who: "Ann", at: "shop@1" },
+          { do: "go", who: "Ann", at: "shop@1" },
+        ],
+      },
+    ],
+  } as GameSpec);
+  assert.deepEqual(
+    walk.filter((s) => s.name.startsWith("act-")).map((s) => s.moment),
+    ["act:1@4", "act:1@18", "act:1@34"],
+  );
 });
 
 test("a critic must point at a picture that exists and is asked again otherwise", async () => {

@@ -58,6 +58,26 @@ export function shotsOf(spec: GameSpec): Shot[] {
       moment: "window:Shop",
     });
   const zones = spec.world?.site?.zones ?? [];
+  // Without a launch the game's own scenario shows what players do in it.
+  const n = (spec.scenarios ?? []).findIndex(
+    (s) =>
+      s.steps.filter((x) => ["go", "use", "touch"].includes(x.do)).length > 1,
+  );
+  if (
+    spec.world &&
+    !spec.systems.some((s) => s.id === "player/launch") &&
+    n >= 0
+  )
+    for (const [tenths, when] of [
+      [4, "right after it"],
+      [18, "about two seconds later"],
+      [34, "about three seconds later"],
+    ] as const)
+      out.push({
+        name: "act-" + tenths,
+        shows: `What players do here ("${spec.scenarios![n].name}"), ${when}`,
+        moment: `act:${n + 1}@${tenths}`,
+      });
   if (spec.systems.some((s) => s.id === "player/launch") && zones.length) {
     const some = [
       ...new Set(

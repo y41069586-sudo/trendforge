@@ -31,11 +31,25 @@ function M.parse(line: string): Piece
 end
 -- A finish covers a whole model, so a lucky find stands out from afar.
 function M.coat(piece: Piece, coat: string?, i: number, n: number): (string | number, string)
-	local eye = piece.color == "ffffff" or piece.color == "14181f"
+	-- Eyes and other very dark parts stay as they are, a face without eyes is none.
+	local dark = true
+	for k = 1, 5, 2 do
+		dark = dark and (tonumber(piece.color:sub(k, k + 1), 16) or 255) < 72
+	end
+	local eye = piece.color == "ffffff" or dark
 	if coat == nil or eye then
 		return piece.color, piece.material
 	elseif coat == "Golden" then
-		return if i % 3 == 0 then "ffe48a" else "ffc12e", "Metal"
+		if piece.material == "Neon" then
+			return piece.color, piece.material
+		end
+		-- Light and dark of the model stay, so its drawing survives the gold.
+		local light = 0
+		for k, share in { 0.3, 0.59, 0.11 } do
+			light += (tonumber(piece.color:sub(k * 2 - 1, k * 2), 16) or 255) / 255 * share
+		end
+		local golds = { "b8730f", "dc9414", "f0a81c", "ffc12e", "ffe794" }
+		return golds[math.clamp(math.ceil(light * 5.4 - 0.4), 1, 5)], "Metal"
 	elseif coat == "Crystal" then
 		return if i % 3 == 0 then "e9fbff" else "8fe3ff", "Glass"
 	elseif coat == "Midnight" then

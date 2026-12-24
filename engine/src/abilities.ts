@@ -315,9 +315,10 @@ export function install(
     // A map that was drawn for this ability already has its places.
     a.areas = a.areas.filter(
       (area) =>
-        area.copies > 1 ||
-        !world.rooms.some(
-          (r) => r.id === area.id && r.area?.role === area.role,
+        !Array.from({ length: area.copies }, (_, i) =>
+          area.copies > 1 ? area.id + (i + 1) : area.id,
+        ).every((id) =>
+          world.rooms.some((r) => r.id === id && r.area?.role === area.role),
         ),
     );
     if (a.creatures) {

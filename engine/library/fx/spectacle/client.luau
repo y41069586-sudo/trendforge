@@ -379,7 +379,8 @@ function S:Burst(parent: Instance, at: CFrame, color: Color3, grade: number, odd
 		pillar(parent, (at * CFrame.new(0, 0, -4 - grade)).Position, color, grade * 1.3, math.min(seconds, 0.8 + grade * 0.3), 0.12)
 	end
 	-- The number belongs to rare things only, else nobody looks at it any more.
-	if grade >= 2 then
+	-- What was earned and not drawn has no odds, its owner names it instead.
+	if grade >= 2 and odds > 1 then
 		ui.word.Text = S.cfg.words[grade] or ""
 		ui.word.TextColor3 = color
 		pop(ui.word, 2.2)

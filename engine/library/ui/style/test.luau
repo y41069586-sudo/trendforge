@@ -31,6 +31,8 @@ return function(t: any)
 		t.expect(M.outlined(white, dark)).toBe(true)
 		t.expect(M.outlined({ 1, 0.82, 0.13 }, dark)).toBe(true)
 		t.expect(M.outlined(dark, dark)).toBe(false)
+		-- The violet grey of small print on dark violet was a blot in a real picture.
+		t.expect(M.outlined({ 0.42, 0.37, 0.53 }, { 0.17, 0.14, 0.25 })).toBe(false)
 	end)
 	t.test("a pressed button sinks but keeps its edge", function()
 		t.expect(M.press(5)).toBe(4)

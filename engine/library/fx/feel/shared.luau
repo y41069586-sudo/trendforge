@@ -9,6 +9,8 @@ M.tone = "rbxasset://sounds/volume_slider.ogg"
 M.boom = "rbxasset://sounds/impact_explosion_03.mp3"
 M.splash = "rbxasset://sounds/impact_water.mp3"
 M.thud = "rbxasset://sounds/action_jump_land.mp3"
+-- What a key or plate sounds like under a foot, the same free sounds buttons use.
+M.presses = { click = 15675059323, soft = 15675032796 }
 
 export type Look = {
 	-- semitone, delay in seconds, loudness

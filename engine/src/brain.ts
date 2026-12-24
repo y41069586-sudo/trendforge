@@ -312,9 +312,22 @@ const plain = (s: string) =>
 const filler = new Set(
   plain(
     "a an and are as at be but by can do does for from game games get has have in into is it its like make me my no not of on or other players player roblox so something that the their them then they this to up want when where which who with without you your one two three over before after everybody everyone against end new big bigger biggest giant huge small tiny best cool epic funny crazy great beautiful " +
-      "aber alle alles als am an auch auf aus bau baue bauen bei bis da dabei damit dann das dass dem den der des die dies dieses dir doch durch ein eine einem einen einer eines er es etwas für gibt haben hat ich im in immer ist jeder jede kann kein keine kommt mach machen man mein mit muss müssen nach nicht noch oder ohne sein sich sie sind so soll spiel spiele spieler um und von vom war was wenn wer wie will wird wo zu zum zur viel viele ganz neue neuen neues gegen über unter zwischen eigene eigenen eigenes eigener andere anderen alles jeden zwei drei groß große großen großes größer klein kleine kleinen riesig riesige riesigen riesiger cool coole krass krasse lustig lustige schön schöne schönen",
+      "aber alle alles als am an auch auf aus bau baue bauen bei bis da dabei damit dann das dass dem den der des die dies dieses dir doch durch ein eine einem einen einer eines er es etwas für gibt haben hat ich im in immer ist jeder jede kann kein keine kommt mach machen man mein mit muss müssen nach nicht noch oder ohne sein sich sie sind so soll spiel spiele spieler um und von vom war was wenn wer wie will wird wo zu zum zur viel viele ganz neue neuen neues gegen über unter zwischen eigene eigenen eigenes eigener andere anderen alles jeden zwei drei groß große großen großes größer klein kleine kleinen riesig riesige riesigen riesiger cool coole krass krasse lustig lustige schön schöne schönen " +
+      // What people say while they think.
+      "some any kind sort stuff thing things like know don dont idk maybe just really very basically creative whatever anything people should would could please want wanna gonna lot lots more get gets getting " +
+      "mir dir mehr halt eben eigentlich vielleicht irgendwie irgendwas irgendein irgendeine richtig einfach generell allgemein sowas bisschen bekommt bekommen kriegt kriegen bitte gerne möchte hätte sollte könnte würde ding dinge sachen baut gebaut erfind erfinde desto umso immer mal nur sehr mega",
   ),
 );
+/** Said while thinking, means nothing and rules nothing out. */
+export const thinking =
+  /\b(?:keine ahnung|weiß (?:ich )?nicht|(?:i )?(?:don['’]?t|do not) know|no idea|not sure|und so(?: weiter)?|and so on|or something|oder so)\b/giu;
+/** Words for the same kind of game that share no letters. */
+const kin: Record<string, string> = {
+  empire: "tycoon",
+  imperium: "tycoon",
+  firma: "tycoon",
+  business: "tycoon",
+};
 /** Same word in another form, or the main word of a compound. */
 export function same(a: string, b: string) {
   if (a === b) return 1;
@@ -331,7 +344,9 @@ export function same(a: string, b: string) {
 export function terms(prompt: string) {
   const want: string[] = [],
     not: string[] = [];
-  for (const clause of prompt.split(/[.,;:!?\n]| and | und | but | aber /iu)) {
+  for (const clause of prompt
+    .replace(thinking, ", ")
+    .split(/[.,;:!?\n]| and | und | but | aber /iu)) {
     let off = 0;
     for (const w of plain(clause)) {
       if (
@@ -391,7 +406,7 @@ export function recall(
   const fits = (term: string) => {
     const near = new Map<string, number>();
     for (const w of vocabulary) {
-      const by = same(term, w);
+      const by = Math.max(same(term, w), kin[term] === w ? 0.8 : 0);
       if (by) near.set(w, by);
     }
     return docs.map((doc) => {
@@ -422,10 +437,12 @@ export function recall(
   const best = rows[0]?.score ?? 0;
   // One word out of a long sentence is no relation. Words no game ever used
   // count half, they may be what makes the idea new.
-  const whole = table.reduce(
-    (s, row, t) => s + rare[t] * (row.some((v) => v > 0.2) ? 1 : 0.5),
-    0,
-  );
+  // Whoever talks a lot says more small words, so the six that say most count.
+  const whole = table
+    .map((row, t) => rare[t] * (row.some((v) => v > 0.2) ? 1 : 0.5))
+    .sort((a, b) => b - a)
+    .slice(0, 6)
+    .reduce((s, by) => s + by, 0);
   if (!best || best < whole * 0.34) return [];
   return rows.filter((r) => r.score >= best * 0.45).slice(0, limit);
 }
