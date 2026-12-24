@@ -1,0 +1,937 @@
+import { z } from "zod";
+import { type Ability, install, loadAbilities } from "./abilities.ts";
+import { complete, type Extras } from "./complete.ts";
+import { goodGame, type Concept } from "./concept.ts";
+import {
+  gameFacts,
+  learnAbilities,
+  Reading,
+  tryGame,
+  type Lesson,
+} from "./invent.ts";
+import { loadLibrary, resolveConfig, resolveOrder } from "./library.ts";
+import { Numbers, reviewNumbers, type Week } from "./pace.ts";
+import { areaCenter } from "./site.ts";
+import { GameSpec, parseSpec, Scenario, Tuned } from "./spec.ts";
+import { feeling } from "./style.ts";
+import { compileWorld, grammar, readBrief } from "./world-plan.ts";
+import { World } from "./world.ts";
+import { roleSchema } from "./agents.ts";
+
+/**
+ * From a chosen concept to a game. A model decides and says which point of the
+ * concept each decision serves, the engine builds exactly that and nothing it
+ * would have added by itself. In the end somebody who did not build it reads the
+ * concept next to the game and names what got lost.
+ */
+const line = (min: number, max: number) => z.string().trim().min(min).max(max);
+
+/** Everything a concept promises, one name per promise. */
+export function pointsOf(c: Concept): Record<string, string> {
+  return {
+    core: `${c.core.action} ${c.core.feels}`,
+    skill: c.core.skill,
+    start: c.start.map((s) => `${s.at} s: ${s.what}`).join(" "),
+    special: c.special,
+    surprise: c.surprise,
+    today: c.back.today,
+    tomorrow: c.back.tomorrow,
+    week: c.back.week,
+    social: `${c.together}, ${c.players.min} to ${c.players.max}: ${c.social}`,
+    camera: c.camera,
+    mood: `${c.mood}, for ${c.audience}`,
+    place: c.look.place,
+    light: c.look.light,
+    colours: c.look.colours.map((x) => `${x.name} ${x.hex}`).join(", "),
+    hero: c.look.hero,
+    ...(c.sale
+      ? {
+          sale: `${c.sale.items.map((i) => i.what).join(", ")}. ${c.sale.fair}`,
+        }
+      : {}),
+    ...Object.fromEntries(c.distance.fresh.map((f, i) => [`fresh${i + 1}`, f])),
+    ...Object.fromEntries(
+      c.wishes.map((w, i) => [`wish${i + 1}`, `${w.wish}: ${w.how}`]),
+    ),
+  };
+}
+/** Without these it is another game. */
+export const heart = ["core", "special"];
+
+const extras = [
+  "opening",
+  "shop",
+  "passes",
+  "goals",
+  "daily",
+  "codes",
+  "events",
+  "trade",
+] as const satisfies readonly (keyof Extras)[];
+const some = z
+  .array(z.string().max(20))
+  .min(1)
+  .describe("Names from points this is there for");
+const serves = some.max(4);
+const tuneKey = z.string().regex(/^[a-z][A-Za-z0-9]{1,30}$/);
+export const Blueprint = z.strictObject({
+  theme: line(3, 80),
+  genres: z.array(line(3, 30)).min(1).max(3),
+  loop: line(20, 400).describe("What players do again and again"),
+  progression: z.array(line(5, 200)).min(2).max(8),
+  sessionMinutes: z.int().min(3).max(120),
+  decisions: z
+    .array(
+      z.strictObject({
+        what: line(5, 120),
+        choice: line(15, 400),
+        because: line(15, 300),
+        serves,
+      }),
+    )
+    .min(5)
+    .max(18)
+    .describe(
+      "Every larger decision: map, flow, camera, what players do together, look, numbers, what is sold. What serves no point is left out of the game",
+    ),
+  ground: z
+    .discriminatedUnion("from", [
+      z.strictObject({
+        from: z.literal("planner"),
+        sentence: line(10, 300).describe(
+          "Sentences of ready.planner, a place may follow. The planner lays out the map and brings the systems of these activities",
+        ),
+        serves,
+      }),
+      z.strictObject({
+        from: z.literal("own"),
+        draw: line(100, 3000).describe(
+          "What the level builder draws: every area with id, role, size, distance and what stands there, routes, landmark, edge of the world",
+        ),
+        serves,
+      }),
+    ])
+    .describe("Take the planner only if its map is the one the concept means"),
+  systems: z
+    .array(
+      z.strictObject({
+        id: z.string(),
+        config: z.record(z.string(), z.unknown()).default({}),
+        serves,
+      }),
+    )
+    .min(3)
+    .max(24),
+  style: z
+    .record(z.string(), z.unknown())
+    .default({})
+    .describe("Fields of ui/style that differ from look"),
+  extras: z
+    .array(z.strictObject({ what: z.enum(extras), serves }))
+    .max(8)
+    .default([])
+    .describe("Ready parts the engine may add. What is not listed stays out"),
+  monetization: GameSpec.shape.monetization.describe(
+    "Only what concept.sale names. Leave it empty if nothing gives the goods yet",
+  ),
+  use: z
+    .array(
+      z.strictObject({
+        id: z.string(),
+        tune: z.record(tuneKey, Tuned).default({}),
+        serves,
+      }),
+    )
+    .max(4)
+    .default([])
+    .describe("Abilities from ready.abilities with the values of this game"),
+  missing: z
+    .array(
+      Reading.shape.missing.unwrap().element.extend({
+        // The heart of a game may well be one ability.
+        serves: some.max(20),
+        tune: z
+          .record(tuneKey, z.strictObject({ value: Tuned, says: line(5, 300) }))
+          .default({})
+          .describe(
+            "Values the ability has to offer in tune, with those of this game",
+          ),
+        scenarios: z
+          .array(line(5, 80))
+          .min(1)
+          .max(6)
+          .describe("Names of scenarios it has to pass"),
+      }),
+    )
+    .max(3)
+    .default([])
+    .describe("What no system and no ability brings. Another agent writes it"),
+  numbers: Numbers,
+  scenarios: z
+    .array(Scenario)
+    .max(4)
+    .default([])
+    .describe("Played on the finished game, for points library systems carry"),
+  proof: z
+    .array(z.strictObject({ point: z.string(), scenario: line(1, 80) }))
+    .min(1)
+    .max(8)
+    .describe("Which scenario shows a point in the running game"),
+  open: z
+    .array(z.strictObject({ point: z.string(), why: line(15, 300) }))
+    .max(8)
+    .default([])
+    .describe("Points this version does not keep yet, honestly"),
+});
+export type Blueprint = z.infer<typeof Blueprint>;
+
+const bare = (id: string) => id.replace(/^[^.]*\./, "");
+/** All plain numbers inside a value, however deep. */
+function numbersIn(value: unknown): number[] {
+  if (typeof value === "number") return [value];
+  if (!value || typeof value !== "object") return [];
+  return Object.values(value).flatMap(numbersIn);
+}
+/** Compares the table with what is really set. Map distances need the map. */
+function standing(b: Blueprint, all: Ability[], world?: World) {
+  const findings: string[] = [];
+  for (const [i, g] of b.numbers.goals.entries()) {
+    const where = `numbers.goals.${i}.in`;
+    let there: number[] | undefined;
+    let slack = 0;
+    if (g.in.startsWith("map.")) {
+      if (!world) continue;
+      const ids = bare(g.in).split(">");
+      const rooms = ids.map((id) => world.rooms.find((r) => r.id === id));
+      if (ids.length < 2 || rooms.includes(undefined) || !world.site) {
+        findings.push(
+          `${where}: the map has no way ${ids.join(" > ")}, its areas are ${world.rooms.map((r) => r.id).join(", ")}`,
+        );
+        continue;
+      }
+      const at = rooms.map((r) => areaCenter(world.site!, r!));
+      let sum = 0;
+      there = at
+        .slice(1)
+        .map((p, k) => (sum += Math.hypot(p[0] - at[k][0], p[2] - at[k][2])));
+      slack = 0.12;
+    } else {
+      const id = g.in.split(".")[0];
+      const key = bare(g.in).split(".")[0];
+      const ability = b.use.find((u) => u.id === id);
+      const known = all.find((a) => a.id === id);
+      const value =
+        b.systems.find((s) => s.id === id)?.config[key] ??
+        b.missing.find((m) => m.id === id)?.tune[key]?.value ??
+        (ability && (ability.tune[key] ?? known?.tune[key]?.value));
+      if (value === undefined) {
+        findings.push(
+          `${where}: nothing in this blueprint is set at ${g.in}, a number that stands nowhere is not in the game`,
+        );
+        continue;
+      }
+      there = numbersIn(value);
+    }
+    const lost = g.values.filter(
+      (v) => !there.some((t) => Math.abs(t - v) <= Math.abs(v) * slack + 1e-9),
+    );
+    if (lost.length)
+      findings.push(
+        `${where}: ${g.in} has ${there.map((v) => Math.round(v * 100) / 100).join(", ")}, not ${lost.join(", ")}`,
+      );
+  }
+  return findings;
+}
+
+/** What is wrong with a blueprint before anything is drawn or written. */
+export function reviewBlueprint(
+  answer: unknown,
+  concept: Concept,
+  abilities: Ability[],
+): { findings: string[]; blueprint?: Blueprint; weeks?: Record<string, Week> } {
+  const parsed = Blueprint.safeParse(answer);
+  if (!parsed.success)
+    return {
+      findings: parsed.error.issues
+        .slice(0, 16)
+        .map((i) => i.path.join(".") + ": " + i.message),
+    };
+  const b = parsed.data;
+  const findings: string[] = [];
+  const points = Object.keys(pointsOf(concept));
+  const claims: [string, string[]][] = [
+    ...b.decisions.map((d, i) => [`decisions.${i}`, d.serves] as const),
+    ["ground", b.ground.serves] as const,
+    ...b.systems.map((s) => [s.id, s.serves] as const),
+    ...b.extras.map((e) => [`extras ${e.what}`, e.serves] as const),
+    ...b.use.map((u) => [u.id, u.serves] as const),
+    ...b.missing.map((m) => [m.id, m.serves] as const),
+  ].map(([k, v]) => [k, [...v]]);
+  for (const [what, list] of claims) {
+    const wrong = list.filter((p) => !points.includes(p));
+    if (wrong.length)
+      findings.push(
+        `${what}: the concept has no point ${wrong.join(", ")}. What serves none is left out`,
+      );
+  }
+  // Somebody has to build it. A decision alone is a wish.
+  const built = new Set(claims.flatMap(([, list]) => list));
+  const later = new Set(b.open.map((o) => o.point));
+  const lost = points.filter((p) => !built.has(p) && !later.has(p));
+  if (lost.length)
+    findings.push(
+      `Nothing serves ${lost.join(", ")}. Decide it or say in open why it has to wait`,
+    );
+  for (const p of later) {
+    if (!points.includes(p)) findings.push(`open: there is no point ${p}`);
+    if (heart.includes(p))
+      findings.push(`open: without ${p} it is another game, it cannot wait`);
+  }
+
+  const library = loadLibrary();
+  const ids = b.systems.map((s) => s.id);
+  if (new Set(ids).size !== ids.length)
+    findings.push("systems: one of them is listed twice");
+  const unknown = ids.filter((id) => !library.has(id));
+  if (unknown.length)
+    findings.push(`systems: the library has no ${unknown.join(", ")}`);
+  for (const s of [...b.systems, { id: "ui/style", config: b.style }]) {
+    const known = library.get(s.id);
+    if (!known) continue;
+    try {
+      resolveConfig(known.config, s.config, s.id);
+    } catch (error) {
+      findings.push((error as Error).message);
+    }
+  }
+  if (b.ground.from === "planner") {
+    const read = readBrief(b.ground.sentence);
+    if (!read.activities.length || read.open.length)
+      findings.push(
+        "ground: the planner does not understand this sentence, take one from ready.planner or draw your own map",
+      );
+  }
+  if (!concept.sale) {
+    const sold = [
+      ...b.extras
+        .map((e) => e.what as string)
+        .filter((w) => w === "shop" || w === "passes"),
+      ...(b.monetization.gamePasses.length || b.monetization.products.length
+        ? ["monetization"]
+        : []),
+    ];
+    if (sold.length)
+      findings.push(`${sold.join(", ")}: the concept sells nothing`);
+  }
+
+  for (const u of b.use) {
+    const known = abilities.find((a) => a.id === u.id);
+    if (!known) findings.push(`use: there is no ability ${u.id}`);
+    else {
+      const strange = Object.keys(u.tune).filter((k) => !known.tune[k]);
+      if (strange.length)
+        findings.push(`use ${u.id}: tune has no ${strange.join(", ")}`);
+    }
+  }
+  for (const m of b.missing)
+    if (abilities.some((a) => a.id === m.id))
+      findings.push(`missing: ${m.id} exists already, list it in use`);
+
+  const played = new Set([
+    ...b.scenarios.map((s) => s.name),
+    ...b.missing.flatMap((m) => m.scenarios),
+    ...abilities
+      .filter((a) => b.use.some((u) => u.id === a.id))
+      .flatMap((a) => a.scenarios.map((s) => s.name)),
+  ]);
+  for (const s of b.scenarios)
+    if (s.covers)
+      findings.push(
+        `scenarios: "${s.name}" covers a module, those come with the ability`,
+      );
+  for (const p of b.proof) {
+    if (!points.includes(p.point))
+      findings.push(`proof: there is no point ${p.point}`);
+    if (!played.has(p.scenario))
+      findings.push(`proof: nobody plays a scenario "${p.scenario}"`);
+  }
+  if (!b.proof.some((p) => p.point === "special"))
+    findings.push(
+      "proof: no scenario shows special. It is the reason to build this game",
+    );
+
+  const numbers = reviewNumbers(b.numbers, concept.core.seconds);
+  findings.push(...numbers.findings, ...standing(b, abilities));
+  return {
+    findings,
+    blueprint: b,
+    ...(numbers.slow && numbers.fast
+      ? { weeks: { slow: numbers.slow, fast: numbers.fast } }
+      : {}),
+  };
+}
+
+const plain = (hex: string) => hex.replace("#", "").toLowerCase();
+/** Words the style rules can read: they know moods and places, not this game. */
+const tells = (c: Concept) =>
+  `${c.mood} ${c.title}. ${c.look.place} ${c.look.light}`;
+export const moodOf = (c: Concept) => {
+  const accents = c.look.colours.map((x) => plain(x.hex));
+  return feeling(tells(c), { accents });
+};
+/** The finished plan of a concept. Nothing is in it that the blueprint does not name. */
+export function compose(
+  c: Concept,
+  b: Blueprint,
+  use: Ability[],
+  prompt: string,
+  world?: unknown,
+): GameSpec {
+  const mood = moodOf(c);
+  const none = { only: [] as (keyof Extras)[] };
+  const planned =
+    b.ground.from === "planner"
+      ? compileWorld(b.ground.sentence, undefined, undefined, none)
+      : undefined;
+  const systems = new Map<string, Record<string, unknown>>(
+    (planned?.systems ?? []).map((s) => [s.id, s.config ?? {}]),
+  );
+  for (const s of b.systems)
+    systems.set(s.id, { ...systems.get(s.id), ...s.config });
+  systems.set("ui/style", { ...mood.style, ...b.style });
+  // The screen, the sound and the light follow the same feeling unless told otherwise.
+  const under = (id: string, config: Record<string, unknown>) => {
+    if (systems.has(id)) systems.set(id, { ...config, ...systems.get(id) });
+  };
+  under("fx/feel", mood.feel);
+  under("ui/guide", mood.guide);
+  under("ui/hud", { accent: mood.style.accent });
+  const spec = {
+    version: 3 as const,
+    meta: {
+      title: c.title,
+      pitch: c.pitch,
+      genres: b.genres,
+      theme: b.theme,
+      source: { kind: "prompt" as const, prompt },
+    },
+    design: {
+      coreLoop: b.loop,
+      progression: b.progression,
+      storyBeats: [],
+      sessionMinutes: b.sessionMinutes,
+    },
+    multiplayer: {
+      ...c.players,
+      cutscenes: "individual" as const,
+      progress:
+        c.together === "helping" ? ("team" as const) : ("individual" as const),
+      death: "checkpoint" as const,
+    },
+    world: (planned?.world ?? world) as World | undefined,
+    systems: [...systems].map(([id, config]) => ({ id, config })),
+    monetization: b.monetization,
+    scenarios: b.scenarios,
+    custom: [] as GameSpec["custom"],
+    assets: [],
+    story: [],
+    tests: [] as GameSpec["tests"],
+  };
+  for (const a of use) {
+    const wanted =
+      b.use.find((u) => u.id === a.id)?.tune ??
+      Object.fromEntries(
+        Object.entries(b.missing.find((m) => m.id === a.id)?.tune ?? {}).map(
+          ([k, t]) => [k, t.value],
+        ),
+      );
+    install(spec, a, wanted);
+  }
+  // What was drawn is finished. Nobody puts a market into it because of its name.
+  for (const room of spec.world?.rooms ?? [])
+    if (room.area?.set?.length)
+      room.dressing ??= {
+        purpose: room.sign ?? room.id,
+        emptyReason: "Drawn completely for this concept",
+        items: [],
+      };
+  spec.tests = [
+    {
+      metric: "scenariosPassed",
+      op: "gte",
+      value: Math.max(1, spec.scenarios.length),
+    },
+  ];
+  return parseSpec(complete(spec, tells(c), mood, wishes(c, b)));
+}
+/** What the engine may add by itself in a game made from a concept. */
+export const wishes = (c: Concept, b: Blueprint) => ({
+  only: b.extras.map((e) => e.what),
+  line: c.pitch.length <= 90 ? c.pitch : undefined,
+});
+
+/** What can be seen without a model: colours, distances and the promised scenarios. */
+export function reviewGame(
+  c: Concept,
+  b: Blueprint,
+  spec: GameSpec,
+  abilities: Ability[],
+  written = true,
+) {
+  const findings = spec.world ? standing(b, abilities, spec.world) : [];
+  const { places: _, ...world } = spec.world ?? {};
+  const used = JSON.stringify([
+    world,
+    spec.systems.map((s) => s.config),
+    spec.custom.map((m) => m.config ?? {}),
+  ]).toLowerCase();
+  for (const { name, hex } of c.look.colours)
+    if (!used.includes(plain(hex)))
+      findings.push(
+        `The colour ${name} (${hex}) of the concept is nowhere in the game`,
+      );
+  if (written)
+    for (const p of b.proof)
+      if (!spec.scenarios?.some((s) => s.name === p.scenario))
+        findings.push(`${p.point}: the scenario "${p.scenario}" is missing`);
+  return findings;
+}
+
+export const Verdict = z.strictObject({
+  points: z
+    .array(
+      z.strictObject({
+        point: z.string(),
+        kept: z
+          .enum(["kept", "changed", "lost"])
+          .describe(
+            "changed: something comes close to it, lost: a player would not notice it",
+          ),
+        where: z
+          .array(z.string().max(80))
+          .max(6)
+          .describe("Names from game that show it, empty if it is lost"),
+        because: line(15, 300),
+      }),
+    )
+    .min(1),
+  missed: line(20, 500).describe("What somebody who loved the concept misses"),
+});
+export type Verdict = z.infer<typeof Verdict>;
+/** Every name a verdict may point at. */
+function names(spec: GameSpec) {
+  return new Set([
+    ...(spec.world?.rooms.map((r) => r.id) ?? []),
+    ...(spec.world?.site?.routes.map((r) => r.id) ?? []),
+    ...Object.keys(spec.world?.site?.models ?? {}),
+    ...spec.systems.map((s) => s.id),
+    ...spec.custom.map((m) => m.name),
+    ...(spec.scenarios ?? []).map((s) => s.name),
+  ]);
+}
+export function reviewVerdict(
+  answer: unknown,
+  c: Concept,
+  b: Blueprint,
+  spec: GameSpec,
+) {
+  const parsed = Verdict.safeParse(answer);
+  if (!parsed.success)
+    return {
+      findings: parsed.error.issues
+        .slice(0, 12)
+        .map((i) => i.path.join(".") + ": " + i.message),
+    };
+  const findings: string[] = [];
+  const points = Object.keys(pointsOf(c));
+  const said = parsed.data.points.map((p) => p.point);
+  if (said.join() !== [...new Set(said)].join())
+    findings.push("points: one point is judged twice");
+  const quiet = points.filter((p) => !said.includes(p));
+  if (quiet.length) findings.push(`points: nothing about ${quiet.join(", ")}`);
+  const strange = said.filter((p) => !points.includes(p));
+  if (strange.length) findings.push(`points: no point ${strange.join(", ")}`);
+  const there = names(spec);
+  const later = new Set(b.open.map((o) => o.point));
+  for (const p of parsed.data.points) {
+    const wrong = p.where.filter((w) => !there.has(w));
+    if (wrong.length)
+      findings.push(`${p.point}: the game has no ${wrong.join(", ")}`);
+    if (p.kept !== "lost" && !p.where.length)
+      findings.push(`${p.point}: say where it is, or it is lost`);
+    if (p.kept === "kept" && later.has(p.point))
+      findings.push(`${p.point}: the blueprint itself says it has to wait`);
+  }
+  return { findings, verdict: parsed.data };
+}
+
+const rules = [
+  "You lead a small, very good studio. The concept is decided and the customer loves it. Your work is that nothing of it gets lost on the way into the game.",
+  "Name the point of the concept each decision serves. If you cannot, leave the thing out: no coins, shop, goals or events only because games usually have them.",
+  "Build special and core first and most carefully. special needs a scenario that shows it in the running game.",
+  "The engine does not add anything you did not name.",
+  "Take what the library has with its real config. What is missing is written as an ability by a colleague who does not know the concept as well as you: describe it exactly, without names or places of this game, so it fits other games too. What only this game has goes into tune.",
+  "Areas get short ids without spaces. If tune names areas, use exactly the ids of ground.draw.",
+  "Numbers are a design of their own: how long a round takes, what it brings, how far the next goal is. The engine plays seven days with them. Every number has to stand somewhere in the game.",
+  "Say honestly in open what this version does not do yet.",
+  "Texts players read are in the language of the concept.",
+];
+type Last = { answer: unknown; findings: string[] };
+export function blueprintRequest(
+  concept: Concept,
+  said: string[],
+  abilities: Ability[],
+  o: { last?: Last; lost?: { blueprint: Blueprint; findings: string[] } } = {},
+) {
+  const first = (s: string) => s.split(/(?<=\.) /)[0];
+  return {
+    task: o.last
+      ? "Correct your blueprint. Change only what the findings name and return all of it."
+      : o.lost
+        ? "The game was built after your blueprint and the comparison says what got lost. Return the whole blueprint again so that it is really in the game. Abilities that were written since are in ready.abilities now, list them in use."
+        : "Turn this concept into a blueprint the engine can build.",
+    customer: said,
+    concept,
+    points: pointsOf(concept),
+    goodGame,
+    rules,
+    ready: {
+      planner: grammar,
+      systems: Object.fromEntries(
+        [...loadLibrary()].map(([id, s]) => [id, first(s.summary)]),
+      ),
+      abilities: abilities.map(({ id, say, tune, scenarios }) => ({
+        id,
+        say,
+        tune,
+        scenarios: scenarios.map((s) => s.name),
+      })),
+      more: "search_library with an exact id returns the config and methods of a system.",
+    },
+    look: moodOf(concept).style,
+    ...(o.lost ? { built: o.lost } : {}),
+    ...(o.last ?? {}),
+    schema: z.toJSONSchema(Blueprint, { io: "input" }),
+  };
+}
+function levelRequest(
+  c: Concept,
+  b: Blueprint,
+  ways: string[],
+  last?: { world: unknown; findings: string[] },
+) {
+  return {
+    task: last
+      ? "Correct the map. Keep what works, change what the findings name and return the whole world."
+      : "Draw the map of this concept as world.site: rooms are plain yards with an area, routes carry the ways. It is a real place somebody designed, not areas on a lawn. One landmark is seen from the start, the ground is calm, colour lies on what matters, very large things stand at the edge, whole groups of things belong together. Models are built for this game from 8 to 40 rounded, layered parts and placed by hand with set.",
+    draw: b.ground.from === "own" ? b.ground.draw : b.ground.sentence,
+    look: c.look,
+    start: c.start,
+    loop: b.loop,
+    ...(ways.length
+      ? {
+          distances: ways,
+        }
+      : {}),
+    how: [
+      "Position in studs is grid x or z times site.step, the grid goes from -120 to 120. Areas keep 8 studs between their edges and stay off the routes.",
+      "In an area x and z start at its middle, the front (entrance) is -z. set places models by at [x, z], y, turn, scale. The way in from the front to the middle stays free.",
+      "Model lines: form|x,y,z|w,h,d|rrggbb|Material, optional |tiltx,tilty,tiltz. Forms: box, round (upright cylinder), roundX, roundZ, ball, egg, slope0 to slope3. Ground is y 0.",
+      "Use the three colours of look with their exact hex on what matters.",
+    ],
+    ...(last ? { answer: last.world, findings: last.findings } : {}),
+    schema: roleSchema("level-builder"),
+  };
+}
+export function compareRequest(
+  c: Concept,
+  b: Blueprint,
+  spec: GameSpec,
+  last?: Last,
+) {
+  const site = spec.world?.site;
+  return {
+    task: "You did not build this. Read the concept point by point next to the finished game and say what of it a player would really meet. Believe only what is in game, not what the blueprint intended. A sentence in a description is not a feature.",
+    points: pointsOf(c),
+    game: {
+      ...(site ? gameFacts(spec) : { title: spec.meta.title }),
+      rooms: spec.world?.rooms.map((r) => ({
+        id: r.id,
+        sign: r.sign,
+        role: r.area?.role,
+        things: [...new Set(r.area?.set?.map((s) => s.model))],
+      })),
+      surround: site?.surround,
+      configs: spec.systems.map((s) => [
+        s.id,
+        JSON.stringify(s.config).slice(0, 600),
+      ]),
+      modules: spec.custom.map(({ name, side, purpose, config }) => ({
+        name,
+        side,
+        purpose,
+        config,
+      })),
+      scenarios: spec.scenarios,
+      sold: spec.monetization,
+    },
+    saysItself: b.open,
+    ...(last ?? {}),
+    schema: z.toJSONSchema(Verdict, { io: "input" }),
+  };
+}
+
+export const maxDrafts = 4;
+async function until<T>(
+  ask: (last?: Last) => Promise<unknown>,
+  check: (answer: unknown) => { findings: string[] } & T,
+) {
+  let last: Last | undefined;
+  for (let i = 0; i < maxDrafts; i++) {
+    const answer = await ask(last);
+    const result = check(answer);
+    if (!result.findings.length) return result;
+    last = { answer, findings: result.findings.slice(0, 16) };
+  }
+  throw Error("No usable answer: " + last!.findings.slice(0, 3).join("; "));
+}
+type Studio = {
+  concept: Concept;
+  /** What the customer said, in their words. */
+  said: string[];
+  folder: string;
+  dir: string;
+  build: string;
+  ask: (
+    role: "lead" | "level-builder" | "reader" | "inventor" | "keeper",
+    data: unknown,
+  ) => Promise<unknown>;
+  local: <T>(stage: string, fn: () => T) => Promise<T>;
+  save: (file: string, data: unknown) => void;
+};
+export type Design = {
+  blueprint: Blueprint;
+  world?: unknown;
+  use: string[];
+  lessons: Lesson[];
+  weeks?: Record<string, Week>;
+  spec: GameSpec;
+};
+/** Concept, blueprint, map and code, in this order. `lost` starts a second try. */
+export async function designGame(
+  o: Studio,
+  before?: { design: Design; findings: string[] },
+): Promise<Design> {
+  const { concept, said, folder } = o;
+  const prompt = said.join("\n");
+  let known = loadAbilities(folder);
+  const { blueprint, weeks } = await until(
+    (last) =>
+      o.ask(
+        "lead",
+        blueprintRequest(concept, said, known, {
+          last,
+          ...(before && !last
+            ? {
+                lost: {
+                  blueprint: before.design.blueprint,
+                  findings: before.findings,
+                },
+              }
+            : {}),
+        }),
+      ),
+    (answer) => reviewBlueprint(answer, concept, known),
+  );
+  const b = blueprint!;
+  o.save("blueprint.json", b);
+  o.save("week.json", weeks);
+  const chosen = b.use.map((u) => known.find((a) => a.id === u.id)!);
+  // Order of dependencies, so an ability finds what another one brings.
+  resolveOrder(
+    b.systems.map((s) => s.id),
+    loadLibrary(),
+  );
+  let world: unknown;
+  let round = 0;
+  /** The game without what still has to be written, through every check. */
+  const stands = (candidate: unknown) =>
+    o.local("map-check", () => {
+      const trial = tryGame(
+        () => compose(concept, b, chosen, prompt, candidate),
+        `${o.dir}/maps/${++round}`,
+      );
+      return [
+        ...trial.findings,
+        ...(trial.spec ? reviewGame(concept, b, trial.spec, known, false) : []),
+      ];
+    });
+  const same =
+    before &&
+    JSON.stringify(before.design.blueprint.ground) === JSON.stringify(b.ground);
+  if (b.ground.from === "own") {
+    const ways = b.numbers.goals
+      .filter((g) => g.in.startsWith("map."))
+      .map(
+        (g) =>
+          `${bare(g.in)}: ${g.values.join(", ")} studs from the middle of the first area, added up`,
+      );
+    let last: { world: unknown; findings: string[] } | undefined;
+    if (same) {
+      const findings = await stands(before.design.world);
+      if (findings.length)
+        last = { world: before.design.world, findings: findings.slice(0, 16) };
+      else world = before.design.world;
+    }
+    for (let i = 0; !world && i < maxDrafts; i++) {
+      const answer = (await o.ask(
+        "level-builder",
+        levelRequest(concept, b, ways, last),
+      )) as { world?: unknown };
+      const findings = World.safeParse(answer.world).success
+        ? await stands(answer.world)
+        : World.safeParse(answer.world)
+            .error!.issues.slice(0, 16)
+            .map((x) => x.path.join(".") + ": " + x.message);
+      if (findings.length)
+        last = { world: answer.world, findings: findings.slice(0, 16) };
+      else world = answer.world;
+    }
+    if (!world)
+      throw Error("No playable map: " + last!.findings.slice(0, 3).join("; "));
+    o.save("world.json", world);
+  } else {
+    const findings = await stands(undefined);
+    if (findings.length)
+      throw Error(
+        "The planned ground fails: " + findings.slice(0, 3).join("; "),
+      );
+  }
+  const { lessons, use } = await learnAbilities({
+    prompt,
+    facts: { concept: pointsOf(concept) },
+    folder,
+    dir: o.dir,
+    build: o.build,
+    ask: o.ask,
+    local: o.local,
+    save: o.save,
+    missing: b.missing,
+    use: chosen,
+    known,
+    title: concept.title,
+    brief: b.ground.from === "planner" ? b.ground.sentence : "",
+    compose: (abilities) => compose(concept, b, abilities, prompt, world),
+    more: (missing) => {
+      const m = b.missing.find((x) => x.id === missing.id)!;
+      return {
+        serves: m.serves.map((p) => pointsOf(concept)[p]),
+        tune: m.tune,
+        scenarios: m.scenarios,
+        look: concept.look,
+        note: "Offer every key of tune with a value that works in any game, the values here are those of this game. Name scenarios exactly like these, they prove the concept. The first game runs with the values here, the second with yours.",
+      };
+    },
+    review: (ability, missing) => {
+      const m = b.missing.find((x) => x.id === missing.id)!;
+      const names = ability.scenarios.map((s) => s.name);
+      return [
+        ...Object.keys(m.tune)
+          .filter((k) => !ability.tune[k])
+          .map((k) => `tune has no ${k}: ${m.tune[k].says}`),
+        ...m.scenarios
+          .filter((s) => !names.includes(s))
+          .map((s) => `The scenario "${s}" is missing`),
+      ];
+    },
+  });
+  o.save("design.json", { use: use.map((a) => a.id), lessons });
+  known = loadAbilities(folder);
+  return {
+    blueprint: b,
+    world,
+    use: use.map((a) => a.id),
+    lessons,
+    weeks,
+    spec: await o.local("composition", () =>
+      compose(concept, b, use, prompt, world),
+    ),
+  };
+}
+
+/** Holds the finished game against the concept. Issues stop the build. */
+export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
+  const { concept } = o;
+  const b = design.blueprint;
+  const issues = reviewGame(concept, b, spec, loadAbilities(o.folder));
+  for (const l of design.lessons.filter((l) => !l.kept)) {
+    const m = b.missing.find((x) => x.id === l.id);
+    const hurt = m?.serves.filter((p) => heart.includes(p)) ?? [];
+    if (hurt.length)
+      issues.push(
+        `${hurt.join(" and ")} depends on ${l.id}, which was not learned: ${l.findings.at(-1)?.[0] ?? ""}`,
+      );
+  }
+  // What is measurably missing needs no opinion.
+  if (issues.length) return { issues, open: [] as string[] };
+  const { verdict } = await until(
+    (last) => o.ask("keeper", compareRequest(concept, b, spec, last)),
+    (answer) => reviewVerdict(answer, concept, b, spec),
+  );
+  o.save("comparison.json", verdict);
+  const points = pointsOf(concept);
+  return {
+    verdict,
+    issues: verdict!.points
+      .filter((p) => heart.includes(p.point) && p.kept === "lost")
+      .map((p) => `${p.point} got lost: ${p.because} (${points[p.point]})`),
+    open: verdict!.points
+      .filter((p) => p.kept !== "kept")
+      .map((p) => `Concept ${p.point} ${p.kept}: ${p.because}`),
+  };
+}
+
+const share = (a: Iterable<string>, b: Iterable<string>) => {
+  const [p, q] = [new Set(a), new Set(b)];
+  const all = new Set([...p, ...q]);
+  return all.size
+    ? [...all].filter((x) => p.has(x) && q.has(x)).length / all.size
+    : 1;
+};
+/** How much two games have in common, from 0 to 1: map, flow and look. */
+export function likeness(a: GameSpec, b: GameSpec) {
+  const map = (s: GameSpec) => {
+    const site = s.world?.site;
+    return [
+      `surround ${site?.surround}`,
+      `ground ${site?.ground.color}`,
+      ...(s.world?.rooms.map(
+        (r) =>
+          `${r.area?.role} ${r.x},${r.z} ${r.area?.width}x${r.area?.depth}`,
+      ) ?? []),
+      ...(site?.routes.map((r) => `${r.kind} ${r.points[0]}`) ?? []),
+      ...Object.values(site?.models ?? {}).map((m) => m.join()),
+    ];
+  };
+  // Plumbing is alike in every game, what players do with it is not.
+  const flow = (s: GameSpec) => [
+    ...s.custom.map((m) => m.name),
+    ...s.systems
+      .map((x) => x.id)
+      .filter((id) =>
+        /^(?:economy|npc|vehicle|player|camera|story|meta)\//.test(id),
+      ),
+    ...s.design.progression,
+  ];
+  const look = (s: GameSpec) =>
+    s.systems
+      .filter((x) => ["ui/style", "world/atmosphere"].includes(x.id))
+      .flatMap((x) =>
+        Object.entries(x.config).map(([k, v]) => `${k}=${JSON.stringify(v)}`),
+      );
+  return {
+    map: share(map(a), map(b)),
+    flow: share(flow(a), flow(b)),
+    look: share(look(a), look(b)),
+  };
+}

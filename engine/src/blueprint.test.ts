@@ -1,0 +1,254 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { install, loadAbilities } from "./abilities.ts";
+import {
+  Blueprint,
+  compareGame,
+  compose,
+  likeness,
+  pointsOf,
+  reviewBlueprint,
+  reviewGame,
+  reviewVerdict,
+} from "./blueprint.ts";
+import { otherGames } from "./invent.ts";
+import { planRooms } from "./room-plan.ts";
+import { chosenOf } from "./session.ts";
+import { siteProblems } from "./site.ts";
+import { parseSpec } from "./spec.ts";
+
+const engineRoot = fileURLToPath(new URL("..", import.meta.url));
+const folder = join(engineRoot, "concepts/wurf");
+const read = (game: string, file: string) =>
+  JSON.parse(
+    readFileSync(join(folder, "spiele", game, file + ".json"), "utf8"),
+  );
+const abilities = loadAbilities();
+// Two concepts of the same sentence, each with the game that was built from it.
+const games = (
+  [
+    ["sofa", "1", "team-throw"],
+    ["fahne", "2", "trick-course"],
+  ] as const
+).map(([name, n, ability]) => ({
+  name,
+  ability,
+  ...chosenOf(folder, n),
+  blueprint: Blueprint.parse(read(name, "blueprint")),
+  comparison: read(name, "comparison"),
+  spec: parseSpec(read(name, "spec")),
+}));
+const [sofa] = games;
+/** While a game was planned nobody had written its ability yet. */
+const before = (id: string) => abilities.filter((a) => a.id !== id);
+const refused = (change: (b: Blueprint) => void, concept = sofa.concept) => {
+  const b = structuredClone(sofa.blueprint);
+  change(b);
+  return reviewBlueprint(b, concept, before("team-throw")).findings.join("\n");
+};
+
+test("blueprints of both games serve every point of their concept", () => {
+  for (const g of games) {
+    const { findings, weeks } = reviewBlueprint(
+      g.blueprint,
+      g.concept,
+      before(g.ability),
+    );
+    assert.deepEqual(findings, [], g.name);
+    // Beginners and practised players get something new on every day.
+    assert.ok(weeks!.slow.first <= 90 && weeks!.fast.first <= 90, g.name);
+  }
+});
+
+test("a blueprint has to say what each part is there for", () => {
+  assert.match(
+    refused((b) => (b.decisions[0].serves = ["fun"])),
+    /decisions\.0: the concept has no point fun/,
+  );
+  assert.match(
+    refused((b) => {
+      b.missing[0].serves = ["core"];
+      b.decisions = b.decisions.map((d) => ({ ...d, serves: ["core"] }));
+    }),
+    /Nothing serves .*special/,
+  );
+  assert.match(
+    refused((b) =>
+      b.open.push({ point: "special", why: "There is no time for it now." }),
+    ),
+    /without special it is another game/,
+  );
+  assert.match(
+    refused((b) => (b.proof = b.proof.filter((p) => p.point !== "special"))),
+    /no scenario shows special/,
+  );
+  assert.match(
+    refused((b) =>
+      b.proof.push({ point: "core", scenario: "Nobody wrote it" }),
+    ),
+    /nobody plays a scenario "Nobody wrote it"/,
+  );
+  assert.match(
+    refused((b) =>
+      b.systems.push({ id: "economy/magic", config: {}, serves: ["core"] }),
+    ),
+    /the library has no economy\/magic/,
+  );
+});
+
+test("numbers have to stand in the game and shops in the concept", () => {
+  assert.match(
+    refused((b) => (b.numbers.goals[2].in = "team-throw.nights")),
+    /nothing in this blueprint is set at team-throw\.nights/,
+  );
+  assert.match(
+    refused((b) => (b.numbers.goals[2].values = [5])),
+    /numbers\.goals\.2/,
+  );
+  const { sale: _, ...unsold } = sofa.concept;
+  assert.match(
+    refused(
+      (b) => b.extras.push({ what: "shop", serves: ["core"] }),
+      unsold as typeof sofa.concept,
+    ),
+    /shop: the concept sells nothing/,
+  );
+});
+
+test("one sentence gives two games that share little", () => {
+  const same = likeness(games[0].spec, games[1].spec);
+  assert.ok(same.map < 0.2, `map ${same.map}`);
+  assert.ok(same.flow < 0.3, `flow ${same.flow}`);
+  assert.ok(same.look < 0.5, `look ${same.look}`);
+  assert.deepEqual(likeness(sofa.spec, sofa.spec), {
+    map: 1,
+    flow: 1,
+    look: 1,
+  });
+});
+
+test("the finished game is measured against its concept", () => {
+  for (const g of games)
+    assert.deepEqual(
+      reviewGame(g.concept, g.blueprint, g.spec, abilities),
+      [],
+      g.name,
+    );
+  const changed = structuredClone(sofa.spec);
+  changed.scenarios = changed.scenarios!.filter(
+    (s) => s.name !== "A rider flies along on top",
+  );
+  // The first village moves next to the start, the table still says 112 studs.
+  changed.world!.rooms.find((r) => r.id === "Kornau")!.z -= 4;
+  const plain = JSON.parse(
+    JSON.stringify(changed).replaceAll(/7fb24a/gi, "123456"),
+  );
+  const findings = reviewGame(
+    sofa.concept,
+    sofa.blueprint,
+    plain,
+    abilities,
+  ).join("\n");
+  assert.match(findings, /special: the scenario "A rider flies/);
+  assert.match(findings, /#7fb24a/);
+  assert.match(findings, /numbers\.goals\.0/);
+});
+
+test("a game that lost what is special about it is not finished", async () => {
+  const lost = structuredClone(sofa.comparison);
+  Object.assign(
+    lost.points.find((p: { point: string }) => p.point === "special"),
+    { kept: "lost", where: [], because: "Nobody can sit on the sofa." },
+  );
+  const saved: string[] = [];
+  const studio = (answer: unknown) => ({
+    concept: sofa.concept,
+    said: [sofa.prompt],
+    folder: join(engineRoot, "abilities"),
+    dir: tmpdir(),
+    build: "test",
+    ask: async () => answer,
+    local: async <T>(_: string, fn: () => T) => fn(),
+    save: (file: string) => void saved.push(file),
+  });
+  const design = {
+    blueprint: sofa.blueprint,
+    use: [],
+    lessons: [],
+    spec: sofa.spec,
+  };
+  const bad = await compareGame(studio(lost), design, sofa.spec);
+  assert.match(bad.issues.join(), /special got lost: Nobody can sit/);
+  const good = await compareGame(studio(sofa.comparison), design, sofa.spec);
+  assert.deepEqual(good.issues, []);
+  // What is only close to the concept stays visible.
+  assert.ok(good.open.some((o) => o.startsWith("Concept week changed")));
+  assert.deepEqual(saved, ["comparison.json", "comparison.json"]);
+});
+
+test("a verdict names every point and only things that exist", () => {
+  const said = structuredClone(sofa.comparison);
+  said.points = said.points.filter(
+    (p: { point: string }) => p.point !== "week",
+  );
+  said.points[0].where = ["Dragon"];
+  const { findings } = reviewVerdict(
+    said,
+    sofa.concept,
+    sofa.blueprint,
+    sofa.spec,
+  );
+  assert.match(findings.join("\n"), /nothing about week/);
+  assert.match(findings.join("\n"), /the game has no Dragon/);
+  assert.ok(Object.keys(pointsOf(sofa.concept)).includes("week"));
+});
+
+test("a composed game holds what was decided and nothing else", () => {
+  for (const g of games) {
+    const ability = abilities.find((a) => a.id === g.ability)!;
+    const models = Object.keys(ability.models);
+    const world = structuredClone(g.spec.world!);
+    for (const name of models) delete world.site!.models![name];
+    const spec = compose(g.concept, g.blueprint, [ability], g.prompt, world);
+    const ids = spec.systems.map((s) => s.id);
+    assert.ok(!ids.some((id) => id.startsWith("economy/")), ids.join());
+    assert.equal(spec.world!.site!.surround, g.spec.world!.site!.surround);
+    // The values of this game reach its modules.
+    const server = spec.custom.find((m) => m.side === "server")!;
+    assert.equal(server.config!.lead, 1);
+    // A drawn village is not furnished again because of its name.
+    assert.deepEqual(planRooms(spec.world!).changes, []);
+  }
+});
+
+test("values nobody offers are refused", () => {
+  const ability = abilities.find((a) => a.id === "team-throw")!;
+  assert.throws(
+    () => install(structuredClone(sofa.spec) as never, ability, { wings: 2 }),
+    /team-throw has no wings in tune/,
+  );
+});
+
+test("an ability from a hand-drawn map is tried in a game of the planner", () => {
+  const ability = abilities.find((a) => a.id === "team-throw")!;
+  const other = otherGames(ability, [], "").next().value;
+  assert.ok(other && other.text.length > 10);
+});
+
+test("a land longer than one Roblox part is refused", () => {
+  const world = structuredClone(sofa.spec.world!);
+  assert.deepEqual(siteProblems(world), []);
+  world.rooms.find((r) => r.id === "Meer")!.z += 14;
+  assert.match(siteProblems(world).join("\n"), /at most 2000/);
+});
+
+test("a concept is chosen by its number", () => {
+  assert.equal(chosenOf(folder, "2").concept.title, "Hier war ich");
+  assert.throws(() => chosenOf(folder, "9"), /Konzept 9 gibt es nicht/);
+  const empty = mkdtempSync(join(tmpdir(), "concepts-"));
+  assert.throws(() => chosenOf(empty, "1"));
+});

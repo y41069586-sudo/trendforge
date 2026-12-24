@@ -1,0 +1,433 @@
+{
+  "theme": "Fahnenwerfen auf einer Dorfwiese voller Gemeinheiten",
+  "genres": [
+    "party",
+    "rivals"
+  ],
+  "loop": "Ausholen, den Winkel treffen, loslassen. Wo die Fahne steckt, stellt man eine von drei Gemeinheiten hin, und alle müssen beim nächsten Wurf daran vorbei.",
+  "progression": [
+    "Der erste Wurf über die leere Wiese",
+    "Nach zehn Würfen steht die Bahn voller Hindernisse",
+    "Neue Farben für die Fahne und ein eigener Geist bei der Bestweite",
+    "Nächste Woche drei andere Hindernisse, die alten stehen im Museum"
+  ],
+  "sessionMinutes": 15,
+  "decisions": [
+    {
+      "what": "Alle werfen über dieselbe Bahn",
+      "choice": "Eine einzige gerade Wiese, 310 Studs lang. Jeder darf werfen, wann er will, niemand wartet auf eine Reihe.",
+      "because": "Zu acht würde man bei fester Reihenfolge anderthalb Minuten nur zuschauen.",
+      "serves": [
+        "core",
+        "social",
+        "place"
+      ]
+    },
+    {
+      "what": "Zwei Drücker statt Kraftbalken",
+      "choice": "Der erste Druck holt aus, der Arm pendelt zwischen flach und steil, der zweite lässt los. Voll ausgeholt ist nach einer halben Sekunde.",
+      "because": "Der Winkel ist die Entscheidung, weil Hindernisse verschieden hoch reichen.",
+      "serves": [
+        "core",
+        "skill",
+        "start"
+      ]
+    },
+    {
+      "what": "Wer wirft, baut",
+      "choice": "Nach jedem Wurf stehen drei Karten offen. Genau eine kommt neben die eigene Fahne und wirkt für alle, auch für einen selbst.",
+      "because": "So entsteht die Bahn aus den Würfen, und weite Würfe bauen weiter hinten.",
+      "serves": [
+        "fresh1",
+        "social",
+        "start",
+        "today"
+      ]
+    },
+    {
+      "what": "Hindernisse haben feste Regeln",
+      "choice": "Die Kuh frisst flache Fahnen, das Trampolin wirft sie weiter, der Ventilator drückt zurück. Dieselbe Lage ergibt immer denselben Flug.",
+      "because": "Nur so zählt Können, und man kann absichtlich über das Trampolin spielen.",
+      "serves": [
+        "skill",
+        "special",
+        "wish1"
+      ]
+    },
+    {
+      "what": "Gefressene Rekorde werden ausgerufen",
+      "choice": "Hätte der Wurf ohne die Kuh eine Bestweite gebracht, lesen alle, wessen Kuh wessen Rekord gefressen hat, und der Besitzer jubelt.",
+      "because": "Das ist der Satz, den man weitererzählt.",
+      "serves": [
+        "special"
+      ]
+    },
+    {
+      "what": "Es gibt Weiten unter null",
+      "choice": "Die Bahn geht hinter der Linie 34 Studs weiter. Fällt eine Fahne dorthin, wacht der Schiedsrichter auf und zeigt die Minusweite.",
+      "because": "Pech soll lustiger sein als ein mittlerer Wurf.",
+      "serves": [
+        "surprise",
+        "fresh3"
+      ]
+    },
+    {
+      "what": "Blick von der Seite",
+      "choice": "An der Bahn steht die Kamera quer zur Wiese und folgt der eigenen Fahne. Hinter der Bahn liegt das Dorf, davor steht nichts Hohes.",
+      "because": "Nur von der Seite sieht man Flugbahn und Hindernisse zusammen.",
+      "serves": [
+        "camera",
+        "fresh2",
+        "place"
+      ]
+    },
+    {
+      "what": "Höchstens acht Hindernisse und Mähpause",
+      "choice": "Das älteste verschwindet zuerst. Alle sieben Minuten gewinnt der weiteste Wurf der Runde und die Wiese wird gemäht.",
+      "because": "Zu viele Hindernisse würden jeden Wurf zum Zufall machen.",
+      "serves": [
+        "skill",
+        "today"
+      ]
+    },
+    {
+      "what": "Bestweite als Geist",
+      "choice": "Die weiteste Fahne bleibt gespeichert und steht durchsichtig auf der Wiese, bis man sie überholt.",
+      "because": "Man sieht beim ersten Blick, was heute zu schlagen ist.",
+      "serves": [
+        "tomorrow"
+      ]
+    },
+    {
+      "what": "Kein Geld, kein Laden",
+      "choice": "Keine Münzen, keine Codes. Neue Farben der Fahne gibt es für Würfe.",
+      "because": "Hindernisse bekommt jeder umsonst und gleich viele, Geld würde das stören.",
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "what": "Aussehen",
+      "choice": "Heller Mittag, Wiese und Kreide ruhig, Orange nur für Fahnen, Zeiger und Zeltdächer am Anfang.",
+      "because": "Die Fahne muss auch auf einem Handy vor der Wiese zu sehen sein.",
+      "serves": [
+        "colours",
+        "light",
+        "hero"
+      ]
+    }
+  ],
+  "ground": {
+    "from": "own",
+    "draw": "A compact village green seen from the side, step 8, ground meadow 8cc152 with calm checker tiles, surrounded by hills. The course runs along the grid x axis from west to east. Start (role start, 96 x 72) is a small fair: striped tents in orange ff8a1f and chalk white, a ferris wheel, a booth, bunting, all on its north side, the south side stays empty because the camera looks from there. Wiese (role scenery, 336 x 56) begins 8 studs behind Start on the same line, completely empty in the middle, north edge with a hedge, haystacks and flags. Behind it to the north a painted looking backdrop like a tapestry: Dorf (scenery, houses in a row, a church, a big barn, trees) and nothing tall south of the course. Museum (scenery, 56 x 48) west of Start with a small wooden arch, stands stay empty. Models Flag (heavy iron foot at y 0, pole 8 high, orange cloth of Fabric), Cow, Trampoline, Fan, Goat, Fountain, Ramp (all about 8 to 12 studs, front towards -z) and Referee (sleeping in a folding chair) must exist.",
+    "serves": [
+      "place",
+      "camera",
+      "start"
+    ]
+  },
+  "systems": [
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "day",
+        "brightness": 1.15,
+        "fog": 0.15,
+        "tint": "#fffaf0"
+      },
+      "serves": [
+        "light",
+        "mood"
+      ]
+    },
+    {
+      "id": "world/triggers",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "world/models",
+      "config": {},
+      "serves": [
+        "hero"
+      ]
+    },
+    {
+      "id": "player/motion",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "fx/feel",
+      "config": {
+        "mood": "bright",
+        "voice": "toy",
+        "music": 0.35,
+        "camera": 0.6
+      },
+      "serves": [
+        "mood",
+        "core"
+      ]
+    },
+    {
+      "id": "core/save",
+      "config": {},
+      "serves": [
+        "tomorrow"
+      ]
+    },
+    {
+      "id": "ui/hud",
+      "config": {},
+      "serves": [
+        "start",
+        "special"
+      ]
+    }
+  ],
+  "style": {},
+  "extras": [
+    {
+      "what": "opening",
+      "serves": [
+        "start",
+        "place"
+      ]
+    }
+  ],
+  "monetization": {
+    "gamePasses": [],
+    "products": []
+  },
+  "use": [],
+  "missing": [
+    {
+      "id": "trick-course",
+      "title": "Throwing over a course that everybody fills with obstacles",
+      "play": "All players throw over one straight course, whenever they like. The first press swings the arm between flat and steep, the second lets go. The thing flies in an arc, sticks where it lands and carries name and distance. Then three cards stand open, exactly one obstacle is built at the landing place and works for everybody from now on: one eats low throws, one bounces them on, one blows them back, others kick, lift or boost. The same situation always gives the same flight, so good players use obstacles on purpose. If something eats a throw that would have been a best, everybody reads whose obstacle ate whose record. A throw blown behind the line counts below zero and wakes a sleeping keeper with a board. The best throw of a player stays as a ghost and is saved. At most a few obstacles stand at once, after some minutes the farthest throw of the round wins and the course is cleared. Every week offers three other obstacles, the others stand in a museum. The camera looks at the course from the side and follows the own throw.",
+      "why": "player/launch flies through fixed zones and nobody can put anything into the way of others. Here the course is made by the throws themselves.",
+      "serves": [
+        "core",
+        "skill",
+        "special",
+        "surprise",
+        "today",
+        "tomorrow",
+        "week",
+        "social",
+        "camera",
+        "hero",
+        "fresh1",
+        "fresh2",
+        "fresh3",
+        "wish1",
+        "wish2",
+        "start"
+      ],
+      "tune": {
+        "item": {
+          "value": "Flag",
+          "says": "Model everybody throws, its parts of Fabric change colour"
+        },
+        "course": {
+          "value": "Wiese",
+          "says": "Area the course leads to, empty for the farthest one"
+        },
+        "line": {
+          "value": 26,
+          "says": "Studs from the middle of the start area to the throwing line"
+        },
+        "length": {
+          "value": 310,
+          "says": "Studs of the course from the line to its end"
+        },
+        "reach": {
+          "value": 160,
+          "says": "Studs of a perfect throw over an empty course"
+        },
+        "swing": {
+          "value": 2.6,
+          "says": "Seconds the arm needs from flat to steep and back"
+        },
+        "shown": {
+          "value": 1,
+          "says": "Displayed units per stud"
+        },
+        "things": {
+          "value": [
+            "Cow",
+            "Trampoline",
+            "Fan",
+            "Goat",
+            "Fountain",
+            "Ramp"
+          ],
+          "says": "Models of the obstacles, three of them are offered every week"
+        },
+        "effects": {
+          "value": [
+            "catch",
+            "bounce",
+            "blow",
+            "kick",
+            "lift",
+            "boost"
+          ],
+          "says": "What each obstacle does with a throw, same order: catch, bounce, blow, kick, lift or boost"
+        },
+        "labels": {
+          "value": [
+            "Kuh",
+            "Trampolin",
+            "Ventilator",
+            "Ziege",
+            "Springbrunnen",
+            "Schanze"
+          ],
+          "says": "Names of the obstacles on the screen, same order"
+        },
+        "most": {
+          "value": 8,
+          "says": "Obstacles that may stand at once, the oldest leaves first"
+        },
+        "round": {
+          "value": 420,
+          "says": "Seconds until the course is cleared and the best throw wins"
+        },
+        "days": {
+          "value": 7,
+          "says": "Days until three other obstacles are offered"
+        },
+        "unlocks": {
+          "value": [
+            3,
+            10,
+            25,
+            50,
+            80,
+            110,
+            140
+          ],
+          "says": "Throws after which the own thing gets a new colour"
+        },
+        "keeper": {
+          "value": "Referee",
+          "says": "Model that sleeps beside the line and measures, empty for none"
+        },
+        "museum": {
+          "value": "Museum",
+          "says": "Area where the obstacles of other weeks stand, empty for none"
+        },
+        "lead": {
+          "value": 1,
+          "says": "1 if this is the main goal of the game and may own the goal on the screen"
+        },
+        "say": {
+          "value": [
+            "Ausholen",
+            "Loslassen!",
+            "m",
+            "Wirf deine Fahne weiter als alle anderen",
+            "Rekord: %d m von %s",
+            "Noch steht kein Rekord",
+            "Erst werfen, dann bauen",
+            "Deine Fahne fliegt noch",
+            "%s von %s",
+            "%s von %s hat den Rekord von %s gefressen",
+            "Such dir eine Karte aus und stell sie hin",
+            "Unter null! Der Schiedsrichter ist wach",
+            "%s gewinnt mit %d m, die Wiese wird gemäht",
+            "Neue Farbe für deine Fahne",
+            "zZz",
+            "Museum der alten Gemeinheiten"
+          ],
+          "says": "Every text on the screen, in this order: aim, let go, unit, goal, record, no record, throw first, still flying, owner sign, eaten record, choose a card, below zero, round won, new colour, sleeping keeper, museum"
+        }
+      },
+      "scenarios": [
+        "A well aimed throw goes far and stays where it lands",
+        "An obstacle of somebody else eats a record",
+        "One card after every throw and none before",
+        "A throw lands on the own obstacle and gets farther",
+        "Blown back behind the line it counts below zero",
+        "Nobody throws again while the own one flies"
+      ]
+    }
+  ],
+  "numbers": {
+    "unit": "studs",
+    "repeat": 16,
+    "minutes": 15,
+    "slow": {
+      "progress": 70,
+      "coins": 0
+    },
+    "fast": {
+      "progress": 170,
+      "coins": 0
+    },
+    "why": "A throw is 2 s aiming, up to 3 s flight, 5 s choosing and building and 6 s looking at others. Beginners hit 70 of 160 studs, practised players use trampolines and get past 160.",
+    "goals": [
+      {
+        "what": "Eine neue Farbe für die Fahne",
+        "by": "repeats",
+        "values": [
+          3,
+          10,
+          25,
+          50,
+          80,
+          110,
+          140
+        ],
+        "again": true,
+        "gives": "Das Tuch der eigenen Fahne wechselt die Farbe, alle sehen es",
+        "in": "trick-course.unlocks"
+      },
+      {
+        "what": "Drei andere Hindernisse",
+        "by": "days",
+        "values": [
+          7
+        ],
+        "again": true,
+        "gives": "Neue Gemeinheiten auf den Karten, die alten stehen im Museum",
+        "in": "trick-course.days"
+      }
+    ]
+  },
+  "scenarios": [],
+  "proof": [
+    {
+      "point": "special",
+      "scenario": "An obstacle of somebody else eats a record"
+    },
+    {
+      "point": "core",
+      "scenario": "A well aimed throw goes far and stays where it lands"
+    },
+    {
+      "point": "skill",
+      "scenario": "A throw lands on the own obstacle and gets farther"
+    },
+    {
+      "point": "surprise",
+      "scenario": "Blown back behind the line it counts below zero"
+    },
+    {
+      "point": "fresh1",
+      "scenario": "One card after every throw and none before"
+    }
+  ],
+  "open": [
+    {
+      "point": "sale",
+      "why": "Muster für die Fahne und der zweite Museumsplatz brauchen Pässe mit echten Roblox-Nummern. Bis dahin wird nichts angeboten."
+    }
+  ]
+}

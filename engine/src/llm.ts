@@ -52,6 +52,10 @@ export function sizeOf(turn: Turn) {
   if (agent === "inventor") return { context: 480000, output: 24000 };
   // Three whole concepts are a long answer.
   if (agent === "concept-designer") return { context: 200000, output: 16000 };
+  // A blueprint and a map with its own models are longer than one role's fields.
+  if (agent === "lead") return { context: 240000, output: 16000 };
+  if (agent === "level-builder" && /"draw":/.test(String(first).slice(0, 4000)))
+    return { context: 240000, output: 24000 };
   return { context: 120000, output: maxOutput };
 }
 export class Rejected extends Error {

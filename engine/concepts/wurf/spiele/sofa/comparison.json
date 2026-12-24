@@ -1,0 +1,189 @@
+{
+  "points": [
+    {
+      "point": "core",
+      "kept": "kept",
+      "where": [
+        "TeamThrow",
+        "Two let go together and it flies far"
+      ],
+      "because": "Two players hold the same sofa, run with it and let go together, played through in a scenario. How heavy it feels nobody has seen yet."
+    },
+    {
+      "point": "skill",
+      "kept": "kept",
+      "where": [
+        "ThrowRules",
+        "Letting go at random gets almost nowhere"
+      ],
+      "because": "The distance comes from how close all presses lie to the ring and to each other. Letting go at random reaches almost nothing."
+    },
+    {
+      "point": "start",
+      "kept": "changed",
+      "where": [
+        "Start",
+        "Corn",
+        "TeamThrow"
+      ],
+      "because": "You stand next to the sofa and hold it with one press, but alone nobody holds it already, two sheep help. The first throw does not reach the corn field yet."
+    },
+    {
+      "point": "special",
+      "kept": "kept",
+      "where": [
+        "A rider flies along on top",
+        "Two let go together and it flies far"
+      ],
+      "because": "Strangers throw one sofa through the whole country and one sits on it over all throws. Good groups arrive in under ten minutes, two hours means several pieces of furniture."
+    },
+    {
+      "point": "surprise",
+      "kept": "kept",
+      "where": [
+        "Church",
+        "TeamThrow"
+      ],
+      "because": "A throw pulled to one side lands on the tower beside the way, rocks there at the top and slides down. The rider stays on it."
+    },
+    {
+      "point": "today",
+      "kept": "kept",
+      "where": [
+        "Kornau",
+        "Muehlbach",
+        "The next stop puts a sticker on it"
+      ],
+      "because": "Six places and the sea lie three to nine throws apart and each puts a sticker with its name on the sofa."
+    },
+    {
+      "point": "tomorrow",
+      "kept": "changed",
+      "where": [
+        "core/save",
+        "TeamThrow"
+      ],
+      "because": "An empty server goes on where its players stopped within the week. No scenario can restart a server, so this is not proven."
+    },
+    {
+      "point": "week",
+      "kept": "changed",
+      "where": [
+        "Piano",
+        "Bathtub",
+        "Clock"
+      ],
+      "because": "Every week and after every arrival comes another piece of furniture, but the way stays the same one."
+    },
+    {
+      "point": "social",
+      "kept": "changed",
+      "where": [
+        "TeamThrow",
+        "Sheep"
+      ],
+      "because": "Up to twelve hold it and others bounce it on with the blanket. Nobody clears cows out of the way, they only stand beside it."
+    },
+    {
+      "point": "camera",
+      "kept": "kept",
+      "where": [
+        "ThrowView"
+      ],
+      "because": "The normal view from behind follows the sofa during the flight and comes back afterwards."
+    },
+    {
+      "point": "mood",
+      "kept": "kept",
+      "where": [
+        "ui/style",
+        "fx/feel"
+      ],
+      "because": "Loud buttons, toy sounds and sheep that carry along fit the silly tone. Nobody has heard the sounds."
+    },
+    {
+      "point": "place",
+      "kept": "changed",
+      "where": [
+        "Autohof",
+        "Passhoehe",
+        "Meer"
+      ],
+      "because": "Meadow, villages, motorway stop, pass and beach lie in one direction. The pass is snowy ground between rocks, it does not climb."
+    },
+    {
+      "point": "light",
+      "kept": "kept",
+      "where": [
+        "world/atmosphere"
+      ],
+      "because": "The evening preset with a warm tint gives low sun and long shadows."
+    },
+    {
+      "point": "colours",
+      "kept": "kept",
+      "where": [
+        "Sofa",
+        "FarmHouse"
+      ],
+      "because": "The red of the sofa returns on the roofs, meadow green and sky blue carry the rest."
+    },
+    {
+      "point": "hero",
+      "kept": "changed",
+      "where": [
+        "Sofa",
+        "The next stop puts a sticker on it"
+      ],
+      "because": "The red sofa collects a sticker in every place, but it gets no dents."
+    },
+    {
+      "point": "sale",
+      "kept": "lost",
+      "where": [],
+      "because": "Nothing is sold yet because covers and poses need passes with real Roblox numbers."
+    },
+    {
+      "point": "fresh1",
+      "kept": "kept",
+      "where": [
+        "TeamThrow"
+      ],
+      "because": "There is exactly one thing to throw on the whole server."
+    },
+    {
+      "point": "fresh2",
+      "kept": "kept",
+      "where": [
+        "It stays where it lands and the next throw starts there"
+      ],
+      "because": "It stays where it lands and the next throw starts there, played through twice in a row."
+    },
+    {
+      "point": "fresh3",
+      "kept": "kept",
+      "where": [
+        "A rider flies along on top"
+      ],
+      "because": "One player sits down on top, flies along and stays on for the next throws."
+    },
+    {
+      "point": "wish1",
+      "kept": "kept",
+      "where": [
+        "Meer",
+        "TeamThrow"
+      ],
+      "because": "The way is 8400 metres on the sign and every throw counts on from the last one."
+    },
+    {
+      "point": "wish2",
+      "kept": "kept",
+      "where": [
+        "TeamThrow"
+      ],
+      "because": "Up to twelve hold the same sofa, one rides and others hold the blanket."
+    }
+  ],
+  "missed": "More places for the same sofa: another way every week, a pass that really climbs, cows that stand in the way and covers one can buy. The two hours come from repeating the way, not from its length."
+}

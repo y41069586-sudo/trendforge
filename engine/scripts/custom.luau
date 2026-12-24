@@ -202,7 +202,7 @@ for _, phase in { "Init", "Start" } do
 			continue
 		end
 		if phase == "Init" then
-			module:Init({}, contexts[m.side])
+			module:Init(m.config or {}, contexts[m.side])
 		else
 			module:Start()
 		end

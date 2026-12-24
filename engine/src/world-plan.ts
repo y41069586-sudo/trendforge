@@ -40,7 +40,7 @@ import {
 } from "./site.ts";
 import { blend } from "./models.ts";
 import { centrepiece, goodsFor, goodsModel, readGoods } from "./decor.ts";
-import { complete } from "./complete.ts";
+import { complete, type Told } from "./complete.ts";
 import { feeling, isFear, readTone } from "./style.ts";
 import { World } from "./world.ts";
 
@@ -1353,6 +1353,8 @@ export function compileWorld(
   base?: number,
   /** Adds what no activity brings, before the game is rounded off. */
   extend?: (spec: Parameters<typeof complete>[0]) => void,
+  /** Leaves out what nobody asked for, when somebody decided it already. */
+  told?: Told,
 ) {
   const brief = readBrief(prompt);
   if (!brief.activities.length)
@@ -1634,7 +1636,7 @@ export function compileWorld(
   };
   extend?.(spec);
   // The mechanic is there. Everything around it makes it a whole game.
-  return complete(spec, prompt, mood);
+  return complete(spec, prompt, mood, told);
 }
 const tools = (b: ReturnType<typeof readBrief>) =>
   Math.max(1, Math.min(8, b.plots));

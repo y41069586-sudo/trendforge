@@ -432,7 +432,14 @@ export function codesFor(title: string, unit: number) {
   ];
 }
 
-export function planExtras(spec: Draft, prompt: string, mood: Feeling) {
+/** A game made from a concept only gets what its blueprint names. */
+export type Told = { only: (keyof Extras)[]; line?: string };
+export function planExtras(
+  spec: Draft,
+  prompt: string,
+  mood: Feeling,
+  told?: Told,
+) {
   const wish = readWishes(prompt);
   const has = (id: string) => spec.systems.some((s) => s.id === id);
   const { stats, unit } = income(spec);
@@ -453,6 +460,9 @@ export function planExtras(spec: Draft, prompt: string, mood: Feeling) {
     events: wanted("events", play && !fear && !calm),
     trade: has("economy/collection") && wanted("trade", play && !fear),
   };
+  if (told)
+    for (const key of Object.keys(extras) as (keyof Extras)[])
+      extras[key] = told.only.includes(key);
   if (!has("economy/collection")) extras.trade = false;
   return { extras, unit };
 }
@@ -460,11 +470,11 @@ export function planExtras(spec: Draft, prompt: string, mood: Feeling) {
 /** Adds everything the draft does not have yet. What is there stays as it is. */
 export function complete<
   T extends { systems: { id: string; config?: Record<string, unknown> }[] },
->(input: T, prompt: string, mood = feeling(prompt)): T {
+>(input: T, prompt: string, mood = feeling(prompt), told?: Told): T {
   const spec = input as unknown as Draft;
   const has = (id: string) => spec.systems.some((s) => s.id === id);
-  const { extras, unit } = planExtras(spec, prompt, mood);
-  const wish = readWishes(prompt);
+  const { extras, unit } = planExtras(spec, prompt, mood, told);
+  const wish = told ? {} : readWishes(prompt);
   const { stats, pays, earns } = income(spec);
   const voice = names[voiceOf(mood)];
   const add = (id: string, config: Record<string, unknown> = {}) => {
@@ -486,7 +496,11 @@ export function complete<
           mood.opening,
         );
         if (shots.length) {
-          const line = isFear(mood.tone) ? undefined : tagline(spec);
+          const line = told
+            ? told.line
+            : isFear(mood.tone)
+              ? undefined
+              : tagline(spec);
           const config = openingConfig(shots, line);
           if (scenes) scenes.config = { ...scenes.config, ...config };
           else add("camera/sequence", config);

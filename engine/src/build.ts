@@ -170,7 +170,8 @@ export function writeProject(
   writeFileSync(
     join(projectDir, "custom-tests.json"),
     JSON.stringify(
-      spec.custom.map(({ name, side, checks, isolated }) => ({
+      spec.custom.map(({ name, side, checks, isolated, config }) => ({
+        ...(config ? { config } : {}),
         isolated,
         name,
         side,
@@ -189,6 +190,7 @@ export function writeProject(
     const dir = join(src, custom.side, "Systems", "custom");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, `${custom.name}.luau`), custom.source);
+    if (custom.config) configs[id] = custom.config;
     fullOrder.push(id);
   }
 

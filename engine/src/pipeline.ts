@@ -18,6 +18,15 @@ import { synthesize } from "./ownership.ts";
 import { intent, compareIntent, type Intent } from "./intent.ts";
 import { compileRoute } from "./route.ts";
 import { complete } from "./complete.ts";
+import {
+  compareGame,
+  designGame,
+  moodOf,
+  wishes,
+  type Design,
+  type Verdict,
+} from "./blueprint.ts";
+import type { Concept } from "./concept.ts";
 import { dress, feeling } from "./style.ts";
 import { compileWorld, readBrief } from "./world-plan.ts";
 import { composeDraft, unknownPlaces } from "./room-plan.ts";
@@ -191,6 +200,8 @@ export type Options = {
   }) => void;
   /** Study real games first and build from the completed idea. */
   look?: Looking;
+  /** The chosen concept. The model then leads the build and the prompt only says where it came from. */
+  concept?: Concept;
   onStage?: (stage: string) => void;
 };
 type BuildRequest = z.output<typeof Request>;
@@ -373,9 +384,20 @@ export async function generate(
   options: Options = {},
 ) {
   const asked = Request.parse(input);
-  const { model } = options;
+  const { model, concept } = options;
+  if (
+    concept &&
+    (!model?.protocol ||
+      asked.trend ||
+      asked.twist ||
+      options.loop ||
+      options.route ||
+      options.world ||
+      options.replayOnly)
+  )
+    throw Error("A concept is built by a model and brings its own twist");
   const prepared =
-    options.look && !asked.trend
+    options.look && !asked.trend && !concept
       ? await prepare(asked.prompt, {
           ...options.look,
           dir: join(options.base ?? root, "skills", "studies"),
@@ -554,7 +576,9 @@ export async function generate(
       throw Error(
         "New prompt requires owner-approved model access. No paid call made.",
       );
+    // The concept is the direction. Older hints and suggestions would dilute it.
     if (
+      !concept &&
       directionPlan &&
       ![
         "mechanic",
@@ -572,7 +596,7 @@ export async function generate(
         ),
       };
     }
-    const hints = guidance(memory, agent);
+    const hints = concept ? [] : guidance(memory, agent);
     if (hints.length) {
       informed.add(agent);
       data = {
@@ -764,7 +788,11 @@ export async function generate(
         return notes[agent];
       }
       if (agent === "mechanic") return implementation.parse(answer);
-      if (["place-designer", "reader", "inventor"].includes(agent))
+      if (
+        ["place-designer", "reader", "inventor", "lead", "keeper"].includes(
+          agent,
+        )
+      )
         return answer;
       const shape = roles[agent as Role].shape;
       const fields = z.record(z.string(), z.unknown()).parse(answer);
@@ -790,6 +818,18 @@ export async function generate(
     }
     return answer;
   }
+  let design: Design | undefined;
+  let verdict: Verdict | undefined;
+  const studio = concept && {
+    concept,
+    said: [asked.prompt],
+    folder: join(skills, "abilities"),
+    dir,
+    build: id,
+    ask,
+    local,
+    save,
+  };
   let pending: string[] = [];
   let status = "failed",
     place: string | undefined,
@@ -831,7 +871,8 @@ export async function generate(
     if (prepared) save("study.json", prepared);
     save("guidance.json", knowledge(prompt));
     plan = await local("mechanic-planning", () => analyze(req, analysis));
-    experts.push(...roster(req, plan, analysis));
+    if (concept) save("concept.json", concept);
+    else experts.push(...roster(req, plan, analysis));
     save("intent.json", plan);
     const understood = readBrief(localBrief);
     if (understood.homage || understood.notes.length)
@@ -892,7 +933,7 @@ export async function generate(
     // What the engine learned before counts like a building block.
     const abilityDir = join(skills, "abilities");
     const recalled =
-      !draft && !options.replayOnly && !trend
+      !draft && !options.replayOnly && !trend && !concept
         ? await local("ability-search", () =>
             recallGame(
               abilityDir,
@@ -935,6 +976,13 @@ export async function generate(
       Buffer.byteLength([prompt, twist].filter(Boolean).join(". ")),
     );
     save("estimate.json", estimateBeforeBuild);
+    if (studio) {
+      design = await designGame(studio);
+      draft = design.spec;
+      mode = "concept";
+      learned.used = design.use;
+      learned.lessons = design.lessons;
+    }
     if (
       !draft &&
       model?.protocol &&
@@ -1167,6 +1215,7 @@ export async function generate(
         if (
           options.route ||
           mode === "local-world" ||
+          mode === "concept" ||
           mode === "model" ||
           mode === "test-model"
         ) {
@@ -1185,6 +1234,7 @@ export async function generate(
         if (
           options.route ||
           mode === "local-world" ||
+          mode === "concept" ||
           mode === "model" ||
           mode === "test-model"
         ) {
@@ -1194,6 +1244,8 @@ export async function generate(
               const next = complete(
                 structuredClone(valid),
                 [prompt, twist].filter(Boolean).join(". "),
+                concept && moodOf(concept),
+                concept && design && wishes(concept, design.blueprint),
               );
               return parseSpec(next);
             } catch (error) {
@@ -1209,6 +1261,7 @@ export async function generate(
         if (
           model?.protocol &&
           mode !== "local-world" &&
+          mode !== "concept" &&
           spec.custom.some((m) => !m.checks?.length)
         )
           throw Error("Custom module missing checks");
@@ -1255,6 +1308,7 @@ export async function generate(
         // "Lobby" can name a route room. In local delivery grammar "rounds"
         // means repeated cooperative play and never requests matchmaking.
         const entry =
+          concept ||
           (options.route && localBrief === prompt) ||
           (delivery && plan.flow?.mode === "match")
             ? "direct"
@@ -1357,6 +1411,10 @@ export async function generate(
           "Studio playthrough and screenshots",
           "originality review",
         ];
+        if (design)
+          pending.push(
+            "Pace is assumed, not played: " + design.blueprint.numbers.why,
+          );
         for (const l of learned.lessons.filter((l) => !l.kept))
           pending.push("Not learned yet: " + l.title);
         if (incomplete)
@@ -1390,6 +1448,17 @@ export async function generate(
         for (const g of gates.filter((g) => !g.ok))
           for (const line of g.findings.length ? g.findings : ["No result"])
             issues.push(finding(g.gate, line));
+        // A game that runs is not done as long as its idea is not in it.
+        if (studio && design && !issues.length) {
+          const result = await compareGame(studio, design, spec);
+          verdict = result.verdict;
+          pending.push(...result.open);
+          for (const text of result.issues)
+            issues.push({
+              ...finding("concept", text),
+              suggestion: "Change the blueprint so that this is in the game",
+            });
+        }
         for (const note of review.notes) {
           if (note.severity !== "block") continue;
           issues.push({
@@ -1579,6 +1648,17 @@ export async function generate(
           draft = next;
           continue;
         }
+        const missed = issues.filter((i) => i.rule === "concept");
+        if (studio && design && missed.length) {
+          design = await designGame(studio, {
+            design,
+            findings: missed.map((i) => i.text),
+          });
+          draft = design.spec;
+          learned.used = design.use;
+          learned.lessons = [...learned.lessons, ...design.lessons];
+          continue;
+        }
         const role = owner(issues[0]);
         const fields = roles[role];
         const previous = draft as GameSpec;
@@ -1673,6 +1753,16 @@ export async function generate(
     coverage,
     mechanics,
     learned,
+    ...(concept
+      ? {
+          concept: {
+            title: concept.title,
+            comparison: verdict,
+            weeks: design?.weeks,
+            assumed: design?.blueprint.numbers.why,
+          },
+        }
+      : {}),
     quality: profile
       ? decision(
           id,

@@ -141,21 +141,27 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 **Fertig, wenn** der Owner bei mindestens vier von fünf Ideen sagt: „Eins davon würde ich spielen.“
 
 **Stand 23.12.2026:** Gebaut und getestet (`npm run concepts`, Beschreibung in `engine/README.md` unter „Three concepts before a build“). Fünf Ideen mit je drei Konzepten liegen in `engine/concepts/`. Claude hat sie von Hand über `desk` geschrieben und selbst kritisiert, ohne bezahlten Lauf. Kein Spiel gebaut.
-- [ ] **Offen: Urteil des Owners** zu den fünf Ideen und welche zuerst gebaut wird. Erst danach Etappe 2.
+- [x] Welche zuerst: „Das Sofa muss ans Meer“, auf Vorschlag von Claude (Owner, 24.12.: „mach alles einfach nächster step“).
+- [ ] **Offen: Urteil des Owners** zu den fünf Ideen (mindestens 4 von 5 „würde ich spielen“).
 - [ ] Offen: Dieselben fünf Ideen einmal mit einem bezahlten Modell, sobald es Budget gibt. Erst das zeigt, wie gut die Rolle ohne Hilfe ist.
 
 ### Etappe 2 – Claude führt den Bau
 **Warum:** Heute entscheidet eine Wortregel über Karte, Preise und Tempo. Künftig entscheidet das gewählte Konzept.
 
-- [ ] In `src/pipeline.ts` die Reihenfolge drehen: Konzept → Bauplan von Claude → Engine baut. `compileWorld` bleibt als Werkzeug, das Claude benutzen darf (Grundriss, Wurfkarte, Etappen), und als Weg für Tests. Es ersetzt den Entwurf nicht mehr.
-- [ ] Bestehende Rollen und Reparaturen weiterverwenden, keine zweite Pipeline daneben bauen.
-- [ ] Bauplan mit Begründung: Zu jeder größeren Entscheidung steht, welchem Punkt des Konzepts sie dient. Was keinem Punkt dient, fliegt raus.
-- [ ] Zahlen als eigener Entwurf: Preise, Tempo, Belohnungen und Zeit bis zum nächsten Ziel als Tabelle, von der Simulation geprüft (erste Belohnung, längste Durststrecke, Tag 1 bis 7).
-- [ ] Fähigkeiten, die fehlen: weiter über `src/invent.ts` schreiben, prüfen und behalten lassen.
-- [ ] Abgleich am Ende: Claude liest das Konzept und den fertigen Plan und nennt, was verloren ging. Fehlt das Besondere, gilt der Bau als nicht fertig.
-- [ ] Bestehende Tests und Beispiele bleiben unverändert grün.
+- [x] In `src/pipeline.ts` die Reihenfolge drehen: Konzept → Bauplan von Claude → Engine baut. `compileWorld` bleibt als Werkzeug, das Claude benutzen darf (Grundriss, Wurfkarte, Etappen), und als Weg für Tests. Es ersetzt den Entwurf nicht mehr.
+- [x] Bestehende Rollen und Reparaturen weiterverwenden, keine zweite Pipeline daneben bauen.
+- [x] Bauplan mit Begründung: Zu jeder größeren Entscheidung steht, welchem Punkt des Konzepts sie dient. Was keinem Punkt dient, fliegt raus.
+- [x] Zahlen als eigener Entwurf: Preise, Tempo, Belohnungen und Zeit bis zum nächsten Ziel als Tabelle, von der Simulation geprüft (erste Belohnung, längste Durststrecke, Tag 1 bis 7).
+- [x] Fähigkeiten, die fehlen: weiter über `src/invent.ts` schreiben, prüfen und behalten lassen.
+- [x] Abgleich am Ende: Claude liest das Konzept und den fertigen Plan und nennt, was verloren ging. Fehlt das Besondere, gilt der Bau als nicht fertig.
+- [x] Bestehende Tests und Beispiele bleiben unverändert grün.
 
 **Fertig, wenn** zwei Konzepte aus derselben Idee zwei Spiele ergeben, die sich auf der Karte, im Ablauf und im Aussehen klar unterscheiden, und das Besondere in beiden nachweisbar eingebaut ist.
+
+**Stand 24.12.2026:** Gebaut und getestet (Beschreibung in `engine/README.md` unter „From a concept to a game“). Aus dem Satz „Ein Wurfspiel, bei dem man etwas ganz weit wirft“ sind zwei Spiele entstanden: „Das Sofa muss ans Meer“ (zusammen werfen, 1,7 km Land) und „Hier war ich“ (gegeneinander, Wiese von der Seite). Gemeinsamkeiten laut Messung: Karte 4 %, Ablauf 13 %, Aussehen 32 %. Das Besondere läuft in beiden als Szenario. Bauplan, Spiel und Abgleich liegen in `engine/concepts/wurf/spiele/`. Claude hat alle Rollen über `desk` selbst gespielt, 0 USD. Der Abgleich ist deshalb nicht unabhängig.
+- [ ] Offen: Beide Spiele sind **ungesehen**. Ob Laufen, Loslassen und Kamera Spaß machen, zeigt erst Studio.
+- [ ] Offen: Was laut Abgleich noch fehlt. Sofa: jede Woche eine andere Strecke, ein echter Bergpass, Kühe im Weg, Beulen. Fahne: flatterndes Tuch, mehr als sechs Hindernisse. Beide: Verkauf braucht echte Pass-Nummern.
+
 
 ### Etappe 3 – Kern zuerst, Änderungen in eigenen Worten
 **Warum:** Gute Spiele entstehen durch viele kleine Verbesserungen.
@@ -439,6 +445,7 @@ npm run check:all -- site      # nur Website: Build, ESLint, Warteliste, Datenba
 ```bash
 npm run engine -- "<Idee>"                      # ohne KI, wenn die Regeln reichen
 npm run desk -- start <ordner> "<Idee>"         # mit KI-Rolle, Claude antwortet über Dateien
+npm run desk -- start <ordner> concepts/wurf 1  # ein gewähltes Konzept bauen
 npm run desk -- next <ordner> [antwort.json]
 npm run brain -- "<Idee>"                       # ähnliche echte Spiele und Lehren
 npm run studio-check -- <pfad>/game.rbxlx       # Testkopie für Studio

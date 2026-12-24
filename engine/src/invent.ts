@@ -240,6 +240,7 @@ export const how = [
   "Dependencies of listed systems (core/save, core/signal, core/net, ...) are installed with them and reachable through ctx.systems too.",
   "Scenarios play the real server without physics. Steps: join, leave, go (stands at a part at once, without walking there, so a check for impossible speed has to allow it once), use (its prompt), touch, hurt, wait seconds, give, expect. give hands a player something the game normally earns: attribute Coins or Power with a value, or attribute Find with a number from 1 (its place in the kinds of economy/collection, 1 always exists) puts it into the hands, Owned with such a number stands it in the own pen (economy/collection). hurt takes value from the health of who and can kill at 100. use walks to the part, holds the prompt for its full time and fails if there is no enabled prompt on it or inside it. Paths: role@1/Part is the first area with that role (sell@1/Sell), pen@Ann/Drop the pen Ann owns, pen@Ann/Find a creature standing in it, Ann/HumanoidRootPart a body, Workspace/Name anything made in the workspace. Areas your ability adds are reached by their own id (with 1, 2, ... behind it if copies is above 1), all others only by role. Join takes about a second until pens and saves are ready, wait after it. expect reads an attribute of a player (who), a part (at) or the server. op: is, not, min, max, remember then changed.",
   "Write at least two scenarios for the server module: the ability works between two players or from start to reward, and a case that has to be refused. A refusal must be visible, for example an attribute that counts or names refusals, because nothing happening is also true without the module. Each scenario must fail when the module is switched off.",
+  "Put the values a designer would want to turn into tune (times, distances, amounts, names of models) and read them in Init as cfg.key. The second game runs with the values in tune.",
   "Luau is strict: annotate parameters, check FindFirstChild results, no deprecated calls. Attributes only hold numbers, strings, booleans and vectors.",
 ];
 const example = `--!strict
@@ -273,8 +274,10 @@ export function inventionRequest(
   game: GameSpec,
   facts: unknown,
   last?: { ability: unknown; findings: string[] },
+  concept?: unknown,
 ) {
   return {
+    ...(concept ? { concept } : {}),
     task: last
       ? "The ability was built and played. Fix the causes of the findings and return the complete ability again. Do not remove scenarios or expectations to get rid of a finding unless the finding says the expectation itself is wrong."
       : "Write this ability for the running game below. Afterwards it is installed in other games with the same systems, so nothing in it may depend on this map, its names or its theme.",
@@ -295,18 +298,10 @@ export type Trial = {
   scenarios: number;
   spec?: GameSpec;
 };
-/** Builds a game with abilities and plays it through every local check. */
-export function tryAbilities(
-  brief: string,
-  abilities: Ability[],
-  dir: string,
-): Trial {
+/** Builds a game and plays it through every local check. */
+export function tryGame(make: () => GameSpec, dir: string): Trial {
   try {
-    const spec = parseSpec(
-      compileWorld(brief, undefined, (s) => {
-        for (const a of abilities) install(s, a);
-      }),
-    );
+    const spec = make();
     const gates = runGates(writeProject(spec, dir));
     return {
       spec,
@@ -327,6 +322,11 @@ export function tryAbilities(
     };
   }
 }
+export const tryAbilities = (
+  brief: string,
+  abilities: Ability[],
+  dir: string,
+) => tryGame(() => compileWith(brief, abilities), dir);
 /** What an answer has to bring before it is worth building. */
 export function reviewAbility(
   answer: unknown,
@@ -375,7 +375,8 @@ export function reviewAbility(
 }
 /** Games of other kinds and places that already bring what an ability needs. */
 export function* otherGames(ability: Ability, known: Ability[], brief: string) {
-  const used = new Set(readBrief(brief).activities.join());
+  // A game on its own map has no sentence of the planner, nothing is used then.
+  const used = brief.trim() && readBrief(brief).activities.join();
   for (const [i, place] of [
     "in a neon city",
     "in the snow",
@@ -394,7 +395,7 @@ export function* otherGames(ability: Ability, known: Ability[], brief: string) {
       const text = `${grammar[activity]} ${place}.`;
       const base = readBrief(text);
       if (!base.activities.length || base.open.length) continue;
-      if (i === 0 && used.has(base.activities.join())) continue;
+      if (i === 0 && used === base.activities.join()) continue;
       const systems = new Set(compileWorld(text).systems.map((s) => s.id));
       if (ability.needs.every((id) => systems.has(id)))
         yield { text, first: [] as Ability[] };
@@ -518,34 +519,25 @@ type Asking = {
   local: <T>(stage: string, fn: () => T) => Promise<T>;
   save: (file: string, data: unknown) => void;
 };
-/** Reads an idea with the model, learns what is missing and returns the whole game. */
-export async function inventGame(o: Asking) {
-  let known = loadAbilities(o.folder);
-  let reading: Reading | undefined;
-  let last: { reading: unknown; findings: string[] } | undefined;
-  for (let i = 0; i < 3 && !reading; i++) {
-    const answer = await o.ask(
-      "reader",
-      readingRequest(o.prompt, known, o.facts, last),
-    );
-    const result = await o.local("reading-check", () =>
-      reviewReading(answer, known),
-    );
-    if (result.findings.length)
-      last = { reading: answer, findings: result.findings };
-    else reading = result.reading;
-  }
-  if (!reading)
-    throw Error("The idea could not be read: " + last?.findings.join("; "));
-  o.save("reading.json", reading);
-  if (!reading.base) return;
-  const base = reading.base;
-  let use = order(
-    reading.reuse.map((id) => known.find((a) => a.id === id)!),
-    compileWorld(base).systems.map((s) => s.id),
-  );
+/** Writes missing abilities one after another into a game until every check passes. */
+export async function learnAbilities(
+  o: Omit<Asking, "reference"> & {
+    missing: Missing[];
+    use: Ability[];
+    known: Ability[];
+    /** Names the game in the proof. */
+    title: string;
+    /** Sentences of the planner the game was made of, if it was. */
+    brief: string;
+    compose: (use: Ability[]) => GameSpec;
+    /** What this game asks of the ability beyond the general rules. */
+    more?: (missing: Missing) => unknown;
+    review?: (ability: Ability, missing: Missing) => string[];
+  },
+) {
+  let { use, known } = o;
   const lessons: Lesson[] = [];
-  for (const missing of reading.missing) {
+  for (const missing of o.missing) {
     const lesson: Lesson = {
       id: missing.id,
       title: missing.title,
@@ -555,17 +547,27 @@ export async function inventGame(o: Asking) {
       games: [],
     };
     lessons.push(lesson);
-    const game = compileWith(base, use);
+    const game = o.compose(use);
     let before: Ability | undefined;
     let again: { ability: unknown; findings: string[] } | undefined;
     while (lesson.attempts < maxTries && !lesson.kept) {
       lesson.attempts++;
       const answer = await o.ask(
         "inventor",
-        inventionRequest(missing, o.prompt, game, o.facts, again),
+        inventionRequest(
+          missing,
+          o.prompt,
+          game,
+          o.facts,
+          again,
+          o.more?.(missing),
+        ),
       );
       const checked = reviewAbility(answer, missing, before);
-      const findings = [...checked.findings];
+      const findings = [
+        ...checked.findings,
+        ...((checked.ability && o.review?.(checked.ability, missing)) ?? []),
+      ];
       const ability = checked.ability;
       if (ability && !findings.length) {
         before = ability;
@@ -576,19 +578,19 @@ export async function inventGame(o: Asking) {
         );
         const games: Proof["games"] = [];
         const first = await o.local("ability-game", () =>
-          tryAbilities(base, [...use, ability], folder),
+          tryGame(() => o.compose([...use, ability]), folder),
         );
         findings.push(...first.findings);
         if (!first.findings.length) {
           games.push({
-            prompt: base,
+            prompt: o.title,
             gates: first.gates,
             scenarios: first.scenarios,
           });
           // One map proves one map. Another game decides if it is an ability.
           const other = await o.local(
             "ability-other",
-            () => otherGames(ability, known, base).next().value,
+            () => otherGames(ability, known, o.brief).next().value,
           );
           if (!other)
             findings.push(
@@ -637,6 +639,44 @@ export async function inventGame(o: Asking) {
       o.save("lessons.json", lessons);
     }
   }
+  return { lessons, use };
+}
+/** Reads an idea with the model, learns what is missing and returns the whole game. */
+export async function inventGame(o: Asking) {
+  const known = loadAbilities(o.folder);
+  let reading: Reading | undefined;
+  let last: { reading: unknown; findings: string[] } | undefined;
+  for (let i = 0; i < 3 && !reading; i++) {
+    const answer = await o.ask(
+      "reader",
+      readingRequest(o.prompt, known, o.facts, last),
+    );
+    const result = await o.local("reading-check", () =>
+      reviewReading(answer, known),
+    );
+    if (result.findings.length)
+      last = { reading: answer, findings: result.findings };
+    else reading = result.reading;
+  }
+  if (!reading)
+    throw Error("The idea could not be read: " + last?.findings.join("; "));
+  o.save("reading.json", reading);
+  if (!reading.base) return;
+  const base = reading.base;
+  let use = order(
+    reading.reuse.map((id) => known.find((a) => a.id === id)!),
+    compileWorld(base).systems.map((s) => s.id),
+  );
+  const { lessons, use: learnt } = await learnAbilities({
+    ...o,
+    missing: reading.missing,
+    use,
+    known,
+    title: base,
+    brief: base,
+    compose: (abilities) => compileWith(base, abilities),
+  });
+  use = learnt;
   if (o.reference && lessons.every((l) => l.kept)) {
     const folder = join(o.folder, "readings");
     mkdirSync(folder, { recursive: true });

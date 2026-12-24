@@ -74,6 +74,12 @@ export const Contract = z
   .strict();
 export type Contract = z.infer<typeof Contract>;
 export const Contracts = z.array(Contract).max(8);
+export const Tuned = z.union([
+  z.number(),
+  z.string().max(80),
+  z.array(z.union([z.number(), z.string().max(80)])).max(40),
+]);
+export type Tuned = z.infer<typeof Tuned>;
 export const CustomModule = z.object({
   name: Identifier,
   side: z.enum(["server", "client", "shared"]),
@@ -82,6 +88,8 @@ export const CustomModule = z.object({
   source: z.string().min(1).max(96000),
   isolated: z.boolean().optional(),
   checks: z.array(CustomCheck).max(32).optional(),
+  /** Numbers and names the module reads as cfg in Init, so they change without touching code. */
+  config: z.record(Identifier, Tuned).optional(),
 });
 
 /** One action or expectation of a played scenario. */

@@ -3,6 +3,7 @@
  * files, so a full model build can be tried without an API key:
  *
  *   npm run desk -- start <folder> "<idea>"     runs the build, keep it open
+ *   npm run desk -- start <folder> <concepts> 2 builds concept 2 of a session
  *   npm run desk -- next <folder>               prints the next open question
  *   npm run desk -- next <folder> answer.json   answers it, prints the next one
  *
@@ -25,6 +26,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { type Model, type Turn, sizeOf } from "../src/llm.ts";
 import { generate } from "../src/pipeline.ts";
+import { chosenOf } from "../src/session.ts";
 
 const tokens = (text: string) => Math.ceil(Buffer.byteLength(text) / 3.6);
 /** Readers must never see half a file. */
@@ -115,7 +117,7 @@ export function answer(folder: string, text: string) {
   put(question.replace(".request.", ".answer."), text);
 }
 
-async function main([command, target, extra]: string[]) {
+async function main([command, target, extra, number]: string[]) {
   if (!target || !["start", "next"].includes(command))
     throw Error('Use: start <folder> "<idea>" or next <folder> [answer.json]');
   const base = resolve(target);
@@ -124,6 +126,7 @@ async function main([command, target, extra]: string[]) {
   if (command === "start") {
     if (!extra) throw Error("Which game should be built?");
     if (existsSync(log)) throw Error("This folder was used before");
+    const chosen = number ? chosenOf(resolve(extra), number) : undefined;
     mkdirSync(box, { recursive: true });
     const note = (line: string) => {
       appendFileSync(log, line + "\n");
@@ -131,11 +134,17 @@ async function main([command, target, extra]: string[]) {
     };
     try {
       const { dir, report } = await generate(
-        { prompt: extra, maxTokens: 2_000_000, maxHours: 6, repairs: 3 },
+        {
+          prompt: chosen?.prompt ?? extra,
+          maxTokens: 2_000_000,
+          maxHours: 6,
+          repairs: 3,
+        },
         {
           base,
           model: desk(box, note),
           specialists: true,
+          concept: chosen?.concept,
           onStage: (stage) => note(`stage ${stage}`),
         },
       );

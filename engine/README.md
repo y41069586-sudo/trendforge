@@ -301,7 +301,28 @@ Without a model there are no concepts, and the command says so. Templates would 
 
 `concepts/` holds five sets (throwing, horror for two, café, planes, toast). They were written through `desk` during development, not by a paid model call, and the same writer judged them, so the verdicts are not independent. A test runs all of them through the checks.
 
-Limits: the checks find missing, copied and contradictory parts, they cannot tell whether an idea is good. Names are compared with the 500 studied Roblox games only, so a likeness to a game elsewhere has to be noticed by the critic or a person. A chosen concept is not yet used by a build.
+Limits: the checks find missing, copied and contradictory parts, they cannot tell whether an idea is good. Names are compared with the 500 studied Roblox games only, so a likeness to a game elsewhere has to be noticed by the critic or a person.
+
+## From a concept to a game
+
+```bash
+npm run desk -- start <folder> concepts/wurf 1     # build concept 1, somebody answers through files
+npm run engine -- --concept concepts/wurf:1        # the same with a paid model and an approved budget
+```
+
+With a concept the pipeline does not plan by word rules. `src/blueprint.ts` runs inside the same pipeline and keeps its gates and repairs:
+
+1. **Blueprint.** The lead gets the concept as named points (core, special, surprise, week …) and returns decisions, ground, systems, numbers, missing abilities and proof. Every part names the point it serves. The checks refuse parts that serve nothing, points nobody serves, `core` or `special` postponed, `special` without a scenario, a shop the concept does not sell, unknown systems and wrong configs.
+2. **Numbers.** `src/pace.ts` plays seven days with the table for a beginner and a practised player: first reward within 90 seconds, no more than 8 minutes without anything new, something on every day. Each number names where it stands in the game (`team-throw.days`, `map.Start>Kornau`), and the finished map is measured against it. The yields per round are assumptions, the report says so.
+3. **Ground.** Either a sentence for the planner (`compileWorld` as a tool) or an own map the level builder draws. Drawn areas are not furnished again.
+4. **Missing abilities** are written and proven in two games as before (`learnAbilities` in `src/invent.ts`). New: `tune` holds the values of an ability with an explanation, so another game sets its own without touching code.
+5. **Comparison.** After green gates the keeper reads the concept next to the game and calls each point kept, changed or lost, naming things that exist. Lost `core` or `special` sends the build back to the lead with the reason. Everything else that changed stands in `pending`.
+
+The engine adds only extras the blueprint lists. `likeness` says how much two games share in map, flow and look.
+
+`concepts/wurf/spiele/` holds blueprint, spec and comparison of two games from one sentence, `abilities/team-throw.json` and `abilities/trick-course.json` what was written for them. All roles were answered by the same writer through `desk`, so the comparison is not independent. Tests read these files.
+
+Limits: nobody has seen either game in Studio. Weight, timing under real latency, camera and sound are unjudged. The emulated server cannot restart, so what is saved for tomorrow is not proven by a scenario.
 
 ## Learning a mechanic the engine does not know
 

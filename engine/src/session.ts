@@ -52,6 +52,23 @@ export function store(folder: string, session: Session) {
   writeFileSync(join(folder, "concepts.md"), describe(session));
 }
 
+/** The concept a build starts from: the given number, or the one that was chosen. */
+export function chosenOf(folder: string, number?: string) {
+  const s = load(folder);
+  const n = number === undefined ? s.chosen : Number(number);
+  const row = s.concepts.find((c) => c.n === n);
+  if (!row)
+    throw Error(
+      n === undefined
+        ? "Hier ist noch kein Konzept gewählt"
+        : `Konzept ${n} gibt es nicht, nur ${s.concepts.map((c) => c.n).join(", ")}`,
+    );
+  return {
+    concept: row.concept,
+    prompt: s.wish.said.join("\n").slice(0, 4000),
+  };
+}
+
 /** What the designer reads about real games, without their names. */
 export function conceptFacts(prepared: Prepared) {
   const facts = factsOf(prepared);

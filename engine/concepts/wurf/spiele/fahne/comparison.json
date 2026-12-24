@@ -1,0 +1,186 @@
+{
+  "points": [
+    {
+      "point": "core",
+      "kept": "changed",
+      "where": [
+        "CourseThrow",
+        "CourseView",
+        "A well aimed throw goes far and stays where it lands"
+      ],
+      "because": "The arm swings, one press lets go and the heavy foot sticks and trembles after landing. The cloth does not flutter in the air and nobody has heard the landing."
+    },
+    {
+      "point": "skill",
+      "kept": "kept",
+      "where": [
+        "CourseRules",
+        "A throw lands on the own obstacle and gets farther"
+      ],
+      "because": "The same situation always gives the same flight, and a throw onto the trampoline goes farther on purpose. In a calculation practised throws reach about twice as far as random ones."
+    },
+    {
+      "point": "start",
+      "kept": "changed",
+      "where": [
+        "Start",
+        "Wiese",
+        "CourseThrow"
+      ],
+      "because": "Line, arc, name on the flag and three cards are there. Everybody throws whenever they like, so there is no next player who has to wait."
+    },
+    {
+      "point": "special",
+      "kept": "kept",
+      "where": [
+        "An obstacle of somebody else eats a record"
+      ],
+      "because": "The cow of one player eats a throw that would have been the best of another. Everybody reads whose cow ate whose record, and the owner cheers."
+    },
+    {
+      "point": "surprise",
+      "kept": "kept",
+      "where": [
+        "Blown back behind the line it counts below zero",
+        "Referee"
+      ],
+      "because": "Trampoline first, fan behind it, and the flag lands behind the line. The board of the referee shows the negative distance to all."
+    },
+    {
+      "point": "today",
+      "kept": "kept",
+      "where": [
+        "CourseThrow"
+      ],
+      "because": "Up to eight obstacles stand at once and every throw adds one, so the course looks different after each of them."
+    },
+    {
+      "point": "tomorrow",
+      "kept": "changed",
+      "where": [
+        "core/save",
+        "CourseThrow"
+      ],
+      "because": "The best flag is saved and stands there see-through on the next visit. No scenario can restart a server, so this is not proven."
+    },
+    {
+      "point": "week",
+      "kept": "kept",
+      "where": [
+        "Museum",
+        "Goat",
+        "Fountain",
+        "Ramp"
+      ],
+      "because": "Three of six obstacles are offered each week, the other three stand in the museum. After the second week they come back."
+    },
+    {
+      "point": "social",
+      "kept": "kept",
+      "where": [
+        "CourseThrow"
+      ],
+      "because": "Everybody builds on the one course that all have to use, and owners are counted when their obstacle hits somebody."
+    },
+    {
+      "point": "camera",
+      "kept": "kept",
+      "where": [
+        "CourseView"
+      ],
+      "because": "Beside the course the camera looks across it and follows the own flag, elsewhere it is the normal view."
+    },
+    {
+      "point": "mood",
+      "kept": "kept",
+      "where": [
+        "ui/style",
+        "fx/feel"
+      ],
+      "because": "Toy sounds, a sleeping referee and a cow with an open mouth fit the playful tone. Nobody has heard the sounds."
+    },
+    {
+      "point": "place",
+      "kept": "changed",
+      "where": [
+        "Start",
+        "Dorf",
+        "Wiese"
+      ],
+      "because": "A meadow in front of a row of houses like a tapestry, the fair at its beginning. It ends after 310 metres."
+    },
+    {
+      "point": "light",
+      "kept": "kept",
+      "where": [
+        "world/atmosphere"
+      ],
+      "because": "Clear daylight with little fog keeps outlines sharp."
+    },
+    {
+      "point": "colours",
+      "kept": "kept",
+      "where": [
+        "TentBig",
+        "Hedge"
+      ],
+      "because": "Orange belongs to flags and the fair, meadow and chalk carry everything else."
+    },
+    {
+      "point": "hero",
+      "kept": "kept",
+      "where": [
+        "Flag",
+        "CourseThrow"
+      ],
+      "because": "A flag on a heavy iron foot, the face of the player floats above it."
+    },
+    {
+      "point": "sale",
+      "kept": "lost",
+      "where": [],
+      "because": "Nothing is sold yet because patterns and the second museum place need passes with real Roblox numbers."
+    },
+    {
+      "point": "fresh1",
+      "kept": "kept",
+      "where": [
+        "One card after every throw and none before"
+      ],
+      "because": "The landing place decides where the obstacle stands, and from then on it works for everybody."
+    },
+    {
+      "point": "fresh2",
+      "kept": "kept",
+      "where": [
+        "CourseView"
+      ],
+      "because": "From the side the whole arc and the obstacles in it can be seen together."
+    },
+    {
+      "point": "fresh3",
+      "kept": "kept",
+      "where": [
+        "Blown back behind the line it counts below zero"
+      ],
+      "because": "The course goes on behind the line and a throw there counts as a negative distance."
+    },
+    {
+      "point": "wish1",
+      "kept": "kept",
+      "where": [
+        "CourseThrow"
+      ],
+      "because": "The flag flies and carries its distance in metres."
+    },
+    {
+      "point": "wish2",
+      "kept": "kept",
+      "where": [
+        "CourseThrow"
+      ],
+      "because": "Up to eight players put obstacles into the way of each other."
+    }
+  ],
+  "missed": "A cloth that flutters in the wind, patterns one can buy for the flag and more than six obstacles, because after two weeks they repeat."
+}

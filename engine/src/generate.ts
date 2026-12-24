@@ -5,6 +5,7 @@ import { askBack } from "./terminal.ts";
 import { fixture } from "./fixture.ts";
 import { generate, example, estimate } from "./pipeline.ts";
 import { anthropic } from "./llm.ts";
+import { chosenOf } from "./session.ts";
 const { values: v, positionals } = parseArgs({
   allowPositionals: true,
   options: {
@@ -24,8 +25,14 @@ const { values: v, positionals } = parseArgs({
     ask: { type: "boolean" },
     answers: { type: "string" },
     offline: { type: "boolean" },
+    concept: { type: "string" },
   },
 });
+// --concept concepts/wurf:1 builds a chosen concept, the prompt is its idea.
+const chosen = v.concept
+  ? chosenOf(...(v.concept.split(/:(?=\d+$)/) as [string, string?]))
+  : undefined;
+if (chosen) positionals.push(chosen.prompt);
 if (positionals.length !== 1) throw Error('npm run engine -- "<prompt>"');
 if (v["test-model"] && (v.paid || v.trend))
   throw Error("Test model only supports offline reference prompts");
@@ -70,6 +77,7 @@ if (v.estimate) {
     route: v.route,
     world: v.world,
     specialists: true,
+    concept: chosen?.concept,
     visual: v.visual,
     ...(looks ? { look: { answers } } : {}),
     model: v.paid ? anthropic() : reference ? fixture(reference) : undefined,

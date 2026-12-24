@@ -704,6 +704,12 @@ export function siteProblems(w: World): string[] {
         }
     }
   }
+  // The ground is one part, and Roblox cuts parts off at 2048 studs.
+  const all = siteBounds(w);
+  if (site.surround !== "void" && Math.max(all.w, all.d) > 2000)
+    out.push(
+      `The map is ${Math.max(all.w, all.d)} studs long with its edge, at most 2000`,
+    );
   // Ground level is one surface. Raised areas and islands need a way there.
   const start = areas.find((r) => r.id === w.spawn);
   if (!start) return out;
