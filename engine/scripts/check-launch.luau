@@ -56,7 +56,13 @@ return function(world: any, config: any, map: any, spawn: any, evidence: { [stri
 		bus.OnServerEvent.fire(p, serial, "release", { at = world.workspace:GetServerTimeNow() })
 		world.run(0.1)
 		assert(grade, "Letting go does nothing")
-		world.run(14)
+		-- Something may still happen on the way into the hands, like catching it.
+		for _ = 1, 30 do
+			world.run(1)
+			if last and p:GetAttribute("Carrying") then
+				break
+			end
+		end
 		assert(last, "A launch brings no find")
 		assert(p:GetAttribute("Carrying"), "The find is not carried")
 		return last
@@ -85,7 +91,10 @@ return function(world: any, config: any, map: any, spawn: any, evidence: { [stri
 	world.run(1)
 	assert(pens:Carrying(p) == held, "A carried find gets lost")
 	home()
-	assert(pens:Rate(p) >= kinds[held.kind].income, "A placed find earns nothing")
+	-- Where finds grow, a young one earns less and the full income comes with age.
+	local growing = (pens.cfg.growSeconds or 0) > 0
+	local full = kinds[held.kind].income
+	assert(pens:Rate(p) >= (if growing then math.max(1, math.floor(full * pens.rules.young)) else full), "A placed find earns nothing")
 	local before = coins()
 	world.run(5.5)
 	assert(coins() >= before + 5 * pens:Rate(p), "Income does not arrive")
@@ -114,16 +123,22 @@ return function(world: any, config: any, map: any, spawn: any, evidence: { [stri
 				end
 			end
 			assert(used, "The goal leads to nothing usable: " .. goal)
-			local power = gym:Power(p)
+			-- Later levels take longer than this, then the bar has to move.
+			local power, points = gym:Power(p), p:GetAttribute("LevelPoints") or 0
 			if goal:find("^Train") then
 				world.run(20)
-				assert(gym:Power(p) > power, "Training changes nothing")
+				assert(gym:Power(p) > power or gym:Power(p) == power and (p:GetAttribute("LevelPoints") or 0) > points, "Training changes nothing")
 			end
 		end
 	end
 	assert((p:GetAttribute("Zone") or 1) >= math.min(4, #zones), "Following the goals never reaches zone 4, stuck at " .. tostring(p:GetAttribute("Objective")))
 	evidence.launches, evidence.zonesReached = launches, p:GetAttribute("Zone")
 	evidence.minutesToZone4 = math.floor((world.now - began) / 6) / 10
+	if growing then
+		local young = pens:Rate(p)
+		world.run(pens.cfg.growSeconds * 2)
+		assert(pens:Rate(p) > young, "Nothing in the pen grows up")
+	end
 	-- Walking away ends training.
 	world.move(p, spawn.Position + Vector3.new(0, 3, 0))
 	world.run(3)

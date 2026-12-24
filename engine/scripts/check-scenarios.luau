@@ -45,6 +45,12 @@ local function play(s: any, without: string?): (boolean, string)
 			elseif people[piece] then
 				node = people[piece].Character
 				continue
+			else
+				-- Code names what belongs to somebody after them: Catch_Ann.
+				local before, owner = piece:match("^(.+_)([^_]+)$")
+				if owner and people[owner] then
+					piece = before .. people[owner].Name
+				end
 			end
 			node = node and node:FindFirstChild(piece)
 		end

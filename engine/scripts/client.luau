@@ -10,11 +10,11 @@ local emulator = require("./emulator")
 local r = emulator.roblox
 local M = {}
 
-function M.attach(world: any, player: any): any
+function M.attach(world: any, player: any, noMeshes: boolean?): any
 	local i = world.internal
 	assert(not world.local_player, "Only one client per world")
 	world.local_player = player
-	local client: any = { sounds = {}, bindings = {}, shaken = 0, particles = 0 }
+	local client: any = { sounds = {}, bindings = {}, shaken = 0, particles = 0, no_meshes = noMeshes }
 	i.data[player].props.LocaleId = "en-us"
 	local gui = i.make(nil, "PlayerGui")
 	gui.Parent = player

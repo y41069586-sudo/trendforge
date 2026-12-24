@@ -33,7 +33,7 @@ export const Goal = z.strictObject({
     .string()
     .max(200)
     .describe(
-      "Where these numbers stand in the game: 'system id.key', 'ability id.key', or 'map.Start>First>Second' for the distances between areas, added up in studs",
+      "Where these numbers stand in the game: 'system id.key', 'ability id.key', 'map.zones' for where the zones of a launch begin, or 'map.Start>First>Second' for the distances between areas, added up in studs",
     ),
 });
 export const Numbers = z.strictObject({

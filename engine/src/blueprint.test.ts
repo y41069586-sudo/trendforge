@@ -8,6 +8,7 @@ import { install, loadAbilities } from "./abilities.ts";
 import {
   Blueprint,
   compareGame,
+  designGame,
   compose,
   likeness,
   pointsOf,
@@ -156,6 +157,38 @@ test("the finished game is measured against its concept", () => {
   assert.match(findings, /special: the scenario "A rider flies/);
   assert.match(findings, /#7fb24a/);
   assert.match(findings, /numbers\.goals\.0/);
+});
+
+test("a refused map goes back in the short words it was written in", async () => {
+  const hit = join(engineRoot, "concepts/wurf-ei");
+  const { concept, prompt } = chosenOf(hit, "1");
+  const asked: string[] = [];
+  const world = {
+    rooms: [],
+    site: { models: { Kid: { kit: { kind: "scenery", what: "cloud" } } } },
+  };
+  await assert.rejects(
+    designGame({
+      concept,
+      said: [prompt],
+      folder: join(engineRoot, "abilities"),
+      dir: tmpdir(),
+      build: "test",
+      ask: async (role: string, request: unknown) => {
+        if (role === "lead")
+          return JSON.parse(
+            readFileSync(join(hit, "spiele/egg-up/blueprint.json"), "utf8"),
+          );
+        asked.push(JSON.stringify(request));
+        if (asked.length > 1) throw Error("seen");
+        return { world: structuredClone(world) };
+      },
+      local: async <T>(_: string, fn: () => T) => fn(),
+      save: () => {},
+    } as Parameters<typeof designGame>[0]),
+    /seen/,
+  );
+  assert.ok(asked[1].includes(JSON.stringify(world.site.models).slice(1, -1)));
 });
 
 test("a game that lost what is special about it is not finished", async () => {

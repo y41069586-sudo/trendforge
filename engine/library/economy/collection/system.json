@@ -1,17 +1,18 @@
 {
   "id": "economy/collection",
   "title": "Living collection",
-  "summary": "Each player owns a pen (area role pen, parts Drop, More, Slot1..n, sign Owner) with finds that earn coins every second. Server :Pick(zone, lift) draws a find by rarity and lucky finish, :Carry(player, find) puts it above the head of the player, who places it at Drop. A full pen keeps the better finds and sells the rest. First discoveries raise all income for good. Earnings continue for a while offline. Server :Rate(player), :Carrying(player), :Pen(player) is the position of Drop, :Owner(areaId), :Full(player), :Drop(player) lets go of the carried find, :List(player) gives {slot, find, name, value, model} of a pen. Drawn(player) fires after every change, models are named Find and carry the attribute Slot. For stealing, trading and lending :Take(player, slot) takes a find out while it still belongs to its owner, then :Return(player, find) or :Lose(player, find) decides, and leaving the game returns it. :Add(player, find) puts one straight into a pen. Signals Placed(player, find, new), Sold(player, coins), Grew(player). Attributes Rate, Found, Carrying. Clients get a collection book and breathing models. Saved.",
+  "summary": "Each player owns a pen (area role pen, parts Drop, More, Slot1..n, sign Owner) with finds that earn coins every second. Server :Pick(zone, lift) draws a find by rarity and lucky finish, :Carry(player, find) puts it above the head of the player, who places it at Drop. A full pen keeps the better finds and sells the rest. First discoveries raise all income for good. Earnings continue for a while offline. Server :Rate(player), :Carrying(player), :Pen(player) is the position of Drop, :Owner(areaId), :Full(player), :Drop(player) lets go of the carried find, :List(player) gives {slot, find, name, value, model} of a pen. Drawn(player) fires after every change, models are named Find and carry the attribute Slot. For stealing, trading and lending :Take(player, slot) takes a find out while it still belongs to its owner, then :Return(player, find) or :Lose(player, find) decides, and leaving the game returns it. :Add(player, find) puts one straight into a pen, :Stow(player, find) does it like a placing by hand, with discovery and sale, :Ripen(player) lets everything grow up at once. Signals Placed(player, find, new), Sold(player, coins), Grew(player). Attributes Rate, Found, Carrying. Clients get a collection book and breathing models. Saved.",
   "genres": ["any"],
   "dependsOn": ["core/signal", "core/save", "world/triggers", "world/models", "economy/currency", "player/motion", "ui/style", "ui/dock"],
   "config": {
-    "slots": { "type": "integer", "min": 1, "max": 12, "default": 6, "description": "Places in a new pen" },
-    "maxSlots": { "type": "integer", "min": 1, "max": 12, "default": 12, "description": "Places after all expansions" },
+    "slots": { "type": "integer", "min": 1, "max": 24, "default": 6, "description": "Places in a new pen" },
+    "maxSlots": { "type": "integer", "min": 1, "max": 24, "default": 12, "description": "Places after all expansions, at most what the pens on the map have" },
     "slotPrice": { "type": "integer", "min": 1, "max": 1000000000, "default": 500, "description": "Price of the first extra place" },
     "slotGrowth": { "type": "number", "min": 1, "max": 50, "default": 8, "description": "Factor for each further place" },
     "bonus": { "type": "number", "min": 0, "max": 1, "default": 0.05, "description": "Extra income per discovered kind" },
     "awayHours": { "type": "number", "min": 0, "max": 24, "default": 2, "description": "Longest time that pays while offline" },
     "awayShare": { "type": "number", "min": 0, "max": 1, "default": 0.25, "description": "Share of the income while offline" },
+    "growSeconds": { "type": "integer", "min": 0, "max": 86400, "default": 0, "description": "Finds start small in the pen, earn a quarter and grow up in this time, times their rarity. 0 for grown from the start" },
     "word": { "type": "string", "maxLength": 20, "default": "critter", "description": "What the finds are called" },
     "kinds": {
       "type": "list",
@@ -25,7 +26,7 @@
           "model": { "type": "string", "maxLength": 40, "description": "Key in world.site.models" },
           "name": { "type": "string", "maxLength": 32, "description": "Shown name" },
           "zone": { "type": "integer", "min": 1, "max": 12, "description": "Where it lives" },
-          "tier": { "type": "integer", "min": 1, "max": 4, "description": "1 common to 4 legendary" },
+          "tier": { "type": "integer", "min": 1, "max": 7, "description": "1 common, 2 rare, 3 epic, 4 legendary, 5 mythic, 6 cosmic, 7 secret" },
           "income": { "type": "integer", "min": 1, "max": 1000000000000, "description": "Coins per second" }
         }
       }

@@ -13,12 +13,12 @@ end
 export type Row = { key: string, value: number, share: number? }
 function M.rows(values: any): { Row }
 	local out: { Row } = {}
-	for _, key in { "HP", "Charge", "Stamina", "Battery" } do
+	for _, key in { "HP", "Charge", "Stamina", "Battery", "Level" } do
 		if values[key] ~= nil then
 			table.insert(out, { key = key, value = values[key], share = math.clamp(values[key] / (values[key .. "Max"] or 100), 0, 1) })
 		end
 	end
-	for _, key in { "Coins", "Rate", "Power", "Bag", "Stars" } do
+	for _, key in { "Coins", "Rate", "Power", "Luck", "Bag", "Stars" } do
 		if values[key] ~= nil then
 			table.insert(out, { key = key, value = values[key] })
 		end

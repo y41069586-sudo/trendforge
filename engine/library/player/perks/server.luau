@@ -58,11 +58,26 @@ end
 -- Pays every credit that is still open, also after a crash.
 local function redeem(p: Player)
 	for _, item in S.cfg.products do
+		-- Growing needs something young, until then the purchase waits.
+		if item.ripen and not (S.pens and S.pens:Young(p)) then
+			continue
+		end
 		repeat
-			local paid = S.money:Grant(p, "Coins", item.coins, function(d)
-				return S.credits.spend(d, item.key)
-			end)
-		until not paid
+			local spend = function(d: any): boolean
+				if not S.credits.spend(d, item.key) then
+					return false
+				end
+				-- In the same change, so a crash cannot take one without the other.
+				if item.lucky > 0 then
+					d.lucky = (d.lucky or 0) + item.lucky
+				end
+				return true
+			end
+			local paid = if item.coins > 0 then S.money:Grant(p, "Coins", item.coins, spend) else S.save:Update(p, spend)
+			if paid and item.ripen and S.pens then
+				S.pens:Ripen(p)
+			end
+		until not paid or item.ripen
 	end
 end
 function S:Init(cfg: any, ctx: any)
@@ -74,10 +89,34 @@ function S:Init(cfg: any, ctx: any)
 	S.areas = ctx.systems["world/areas"]
 	S.passes = ctx.systems["monetization/passes"]
 	S.stride = ctx.systems["player/stride"]
+	S.pens = ctx.systems["economy/collection"]
+	local function part(effect: string)
+		return function(p: Player): number
+			return (S:Total(p) :: any)[effect]
+		end
+	end
+	local launch, gym = ctx.systems["player/launch"], ctx.systems["player/training"]
+	if launch then
+		table.insert(launch.Lucks, part("luck"))
+		table.insert(launch.Counts, part("throws"))
+		table.insert(launch.Autos, function(p: Player): boolean
+			return S:Total(p).auto > 0
+		end)
+	end
+	if gym then
+		table.insert(gym.Factors, part("power"))
+	end
+	if S.pens then
+		S.pens.Growth = part("growth")
+	end
 	S.save.Ready:Connect(function(p: Player)
 		apply(p)
 		redeem(p)
 	end)
+	if S.pens then
+		-- A purchase that waited for something young.
+		S.pens.Placed:Connect(redeem)
+	end
 	S.passes.Granted:Connect(apply)
 	ctx.systems["economy/shop"].Purchased:Connect(apply)
 	ctx.systems["monetization/products"].Credited:Connect(redeem)

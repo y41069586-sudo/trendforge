@@ -123,5 +123,5 @@ test("a kit in the answer becomes lines, a broken one is left for the check", ()
   assert.deepEqual(w.site.models.Lamp, drawKit({ kind: "lamp" }));
   assert.deepEqual(w.site.models.Bad, { kit: { kind: "castle" } });
   assert.equal((w.site.models.Own as string[]).length, 1);
-  assert.equal(Kit.options.length, 7);
+  assert.equal(Kit.options.length, 11);
 });

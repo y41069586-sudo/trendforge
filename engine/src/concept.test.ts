@@ -72,8 +72,16 @@ const empty = () => ({
 });
 
 test("every stored set still passes the checks it was made with", () => {
-  assert.equal(ideas.length, 5);
-  for (const name of ideas) {
+  assert.equal(ideas.length, 6);
+  // A named hit is one order. Its single concept was not chosen out of three.
+  const order = at("wurf-ei");
+  assert.equal(order.concepts.length, 1);
+  assert.deepEqual(
+    reviewConcepts({ concepts: [order.concepts[0].concept] }, order.wish, 1)
+      .findings,
+    [],
+  );
+  for (const name of ideas.filter((i) => i !== "wurf-ei")) {
     const s = at(name);
     const three = s.concepts.slice(0, 3).map((c) => c.concept);
     assert.deepEqual(

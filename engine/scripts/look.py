@@ -73,7 +73,8 @@ def ball(n=16):
 shapes = {None: block(), "Wedge": wedge(), "Cylinder": cylinder(), "Ball": ball(), "Egg": ball()}
 groups = {}
 for p in geometry["parts"] + job.get("extra", []):
-    groups.setdefault(p.get("material", "SmoothPlastic"), []).append(p)
+    # Transparency in steps of a tenth, one surface for each.
+    groups.setdefault((p.get("material", "SmoothPlastic"), round(p.get("clear") or 0, 1)), []).append(p)
 
 
 def surface(name):
@@ -141,7 +142,21 @@ def surface(name):
     return m
 
 
-for name, parts in groups.items():
+def veiled(m, clear):
+    if clear <= 0:
+        return m
+    n, l = m.node_tree.nodes, m.node_tree.links
+    out = next(k for k in n if k.type == "OUTPUT_MATERIAL")
+    last = out.inputs[0].links[0].from_socket
+    mix, through = n.new("ShaderNodeMixShader"), n.new("ShaderNodeBsdfTransparent")
+    mix.inputs[0].default_value = clear
+    l.new(last, mix.inputs[1])
+    l.new(through.outputs[0], mix.inputs[2])
+    l.new(mix.outputs[0], out.inputs[0])
+    return m
+
+
+for (name, clear), parts in groups.items():
     verts, sizes, cols, uvs, smooth = [], [], [], [], []
     for p in parts:
         faces, soft = shapes[p.get("shape")]
@@ -185,7 +200,7 @@ for name, parts in groups.items():
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
         bm.to_mesh(mesh)
     thing = bpy.data.objects.new(name, mesh)
-    mesh.materials.append(surface(name))
+    mesh.materials.append(veiled(surface(name), clear))
     scene.collection.objects.link(thing)
 
 ink = bpy.data.materials.new("Ink")

@@ -5,14 +5,18 @@ M.tiers = {
 	{ name = "Rare", weight = 27, color = "5fc4ff" },
 	{ name = "Epic", weight = 9, color = "c58bff" },
 	{ name = "Legendary", weight = 2, color = "ffc83d" },
+	{ name = "Mythic", weight = 0.4, color = "ff5f7a" },
+	{ name = "Cosmic", weight = 0.07, color = "5ff0e0" },
+	{ name = "Secret", weight = 0.01, color = "ffffff" },
 }
--- Lucky finishes, rarest first. `one` is the chance as 1 in n.
+-- Lucky finishes. `one` is the chance as 1 in n.
 M.coats = {
 	{ name = "Prismatic", one = 400, factor = 10 },
 	{ name = "Crystal", one = 60, factor = 4 },
 	{ name = "Golden", one = 14, factor = 2 },
+	{ name = "Midnight", one = 5000, factor = 25 },
 }
-export type Find = { kind: number, coat: string? }
+export type Find = { kind: number, coat: string?, born: number? }
 
 function M.factor(coat: string?): number
 	for _, c in M.coats do
@@ -56,12 +60,26 @@ end
 function M.value(kinds: { any }, find: Find): number
 	return kinds[find.kind].income * M.factor(find.coat)
 end
-function M.rate(kinds: { any }, pen: { Find }, found: number, bonus: number): number
+-- How grown a find is, 0 to 1. Rare ones take longer. `seconds` 0 means it is
+-- grown from the start.
+function M.grown(kinds: { any }, find: Find, seconds: number, now: number): number
+	if seconds <= 0 or not find.born then
+		return 1
+	end
+	return math.clamp((now - find.born) / (seconds * kinds[find.kind].tier), 0, 1)
+end
+M.young = 0.25
+-- What it earns at its age. `look` is the share of its final size.
+function M.age(grown: number): (number, number)
+	return M.young + (1 - M.young) * grown, if grown >= 1 then 1 else 0.45 + 0.15 * math.floor(grown * 3)
+end
+function M.rate(kinds: { any }, pen: { Find }, found: number, bonus: number, seconds: number?, now: number?): number
 	local sum = 0
 	for _, f in pen do
-		sum += M.value(kinds, f)
+		sum += M.value(kinds, f) * (M.age(M.grown(kinds, f, seconds or 0, now or 0)))
 	end
-	return math.floor(sum * (1 + bonus * found))
+	-- Even the smallest young one earns something, or the first find looks broken.
+	return math.max(math.min(#pen, 1), math.floor(sum * (1 + bonus * found)))
 end
 -- Profiles only hold string keys, so a pen is saved as "1", "2" and so on.
 function M.read(saved: { [string]: Find }?): { Find }

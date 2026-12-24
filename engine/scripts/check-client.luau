@@ -129,6 +129,10 @@ if feel then
 	feel.Played:Connect(function()
 		cues += 1
 	end)
+	-- A plate that opens a window answers with the window and its sound.
+	feel.Said:Connect(function(kind)
+		cues += if kind == "open" then 1 else 0
+	end)
 end
 local used, answered = 0, 0
 -- One of every kind first, so rare things are never left out.

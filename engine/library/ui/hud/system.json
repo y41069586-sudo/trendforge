@@ -1,7 +1,7 @@
 {
   "id": "ui/hud",
   "title": "Status display",
-  "summary": "Client HUD reads health, Stamina, Battery and Coins plus replicated Objective and Hint. Bars for health, stamina and battery, counters for coins and the bag, a card for the current goal and a pill for rounds. Only available values are displayed. No need to install economic systems for other games.",
+  "summary": "Client HUD reads health, Stamina, Battery and Coins plus replicated Objective and Hint. Bars for health, stamina and battery, counters for coins and the bag, a bar for the level of player/training, a card for the current goal and a pill for rounds. Only available values are displayed. No need to install economic systems for other games.",
   "genres": [
     "any"
   ],
@@ -13,6 +13,12 @@
       "type": "color",
       "default": "#a6ff4d",
       "description": "Highlight color of goals and counters"
+    },
+    "stats": {
+      "type": "enum",
+      "values": ["top", "bottom"],
+      "default": "top",
+      "description": "Corner of the numbers: upper or lower left. Below suits games with a large button in the lower middle"
     },
     "refresh": {
       "type": "number",

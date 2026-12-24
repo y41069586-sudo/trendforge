@@ -1,0 +1,1402 @@
+{
+  "theme": "Eggs thrown from a sunny yard to the shell of the universe",
+  "genres": [
+    "collecting",
+    "simulator"
+  ],
+  "loop": "Throw an egg up, see what hatches in the layer it reached, catch the pet when it falls back and let it earn in the pen. Lift bars between throws, because strength decides the layer.",
+  "progression": [
+    "First throw, first catch, first pet within half a minute",
+    "Bars, trails and places in the pen bring the clouds and the edge of the air",
+    "Moon, sun and rings after some evenings, each with five pets of its own",
+    "The shell of the universe and two secret pets as the far goal"
+  ],
+  "sessionMinutes": 30,
+  "decisions": [
+    {
+      "what": "One lawn in the middle, everything around it",
+      "choice": "Throwing in the middle, five open pens left and right, gym with shop and trails in the north, gifts in the south. No way is longer than ten seconds.",
+      "because": "Everybody sees each throw, each falling pet and the rare ones next door without a menu.",
+      "serves": [
+        "social",
+        "place",
+        "start"
+      ]
+    },
+    {
+      "what": "Throwing",
+      "choice": "Yellow button or pad, a tall meter with a gold top, automatic release after nine seconds, camera rides along through the layers with a counter in real distances.",
+      "because": "One tap is learned at once, the narrow gold field stays a skill for good.",
+      "serves": [
+        "core",
+        "skill",
+        "camera",
+        "wish2"
+      ]
+    },
+    {
+      "what": "A black shape first",
+      "choice": "For almost two seconds only the outline and its odds are shown, then the pet turns to the camera.",
+      "because": "The odds make the guess exciting, everybody leans forward for this.",
+      "serves": [
+        "core",
+        "wish2"
+      ]
+    },
+    {
+      "what": "What hatched falls back",
+      "choice": "The pet drops onto a random spot of the lawn, a ring closes in 4.6 seconds. Middle: it arrives grown up. Edge: half grown. Missed: it goes splat and stays small, but is never lost.",
+      "because": "It turns the walk back into the funniest seconds of a round, and nobody loses anything.",
+      "serves": [
+        "special",
+        "fresh1",
+        "surprise",
+        "skill"
+      ]
+    },
+    {
+      "what": "Strength by lifting",
+      "choice": "Twelve bars from broomstick to black holes. Lifts fill a level bar, each level gives 5 strength. Trails multiply each lift.",
+      "because": "A visible bar fills every few lifts, and the next bar is always a sensible purchase.",
+      "serves": [
+        "today",
+        "wish2"
+      ]
+    },
+    {
+      "what": "Pets grow",
+      "choice": "A pet starts small with a quarter of its income and grows up in minutes, rare ones take longer. Coins also come in for ten hours away.",
+      "because": "There is a reason to come back tomorrow and a reason to catch cleanly today.",
+      "serves": [
+        "tomorrow",
+        "fresh1"
+      ]
+    },
+    {
+      "what": "Twelve layers with real heights",
+      "choice": "From ten metres over kites, clouds, moon and sun to the shell of the universe, five pets each, seven rarities.",
+      "because": "Every layer has to surprise by its look and its animals, not only by a larger number.",
+      "serves": [
+        "week",
+        "fresh3"
+      ]
+    },
+    {
+      "what": "Mother Hen as landmark",
+      "choice": "Forty studs tall behind the gym, with sweatband and whistle. She hops when somebody catches cleanly.",
+      "because": "One look from the start tells the mood, and she makes a clean catch public.",
+      "serves": [
+        "hero",
+        "fresh2",
+        "surprise"
+      ]
+    },
+    {
+      "what": "What is sold",
+      "choice": "Seven passes and five packs for comfort, luck and speed, eight goods for coins. Lucky throws can also be earned with five clean catches in a row.",
+      "because": "Every layer and pet can be reached without paying, nobody loses against a payer.",
+      "serves": [
+        "sale",
+        "wish3"
+      ]
+    },
+    {
+      "what": "How it looks",
+      "choice": "Studs, calm checkered lawn, earth walls with grass, a town behind. Yellow for eggs and buttons, red for what the hen owns.",
+      "because": "The falling ring and rare pets need to be the loudest things on the lawn.",
+      "serves": [
+        "colours",
+        "light",
+        "mood",
+        "place"
+      ]
+    }
+  ],
+  "ground": {
+    "from": "own",
+    "draw": "A compact yard in the style of studs, step 4, ground Plastic 5cc24c with checker, surround walls, a skyline of towers. In the middle Start (84 x 60, players look north) and north of it Toss (launch, 84 x 64, five pads). Pens with 24 places, 84 x 56, entrance to the lawn: three in the west, two in the east. Between the two in the east Nests with three giant eggs, a plate opens the Collection window. North: Gym (training, 152 x 60, 12 stations with own models), left of it Shop (own stall like an egg box, opens Shop), right of it Trails (gear). Behind the gym Nest (landmark) with a hen forty studs tall. South: Coop with seven nest boxes (opens Rewards) and Kitchen with a giant frying pan. Twelve zones with height and scenery, models Egg, Bar1 to Bar12 and sixty pets.",
+    "serves": [
+      "place",
+      "social",
+      "hero",
+      "fresh2"
+    ]
+  },
+  "systems": [
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "day",
+        "brightness": 1.15,
+        "fog": 0.08
+      },
+      "serves": [
+        "light"
+      ]
+    },
+    {
+      "id": "world/triggers",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "world/models",
+      "config": {},
+      "serves": [
+        "hero"
+      ]
+    },
+    {
+      "id": "player/motion",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "core/save",
+      "config": {},
+      "serves": [
+        "tomorrow"
+      ]
+    },
+    {
+      "id": "fx/feel",
+      "config": {
+        "mood": "bright",
+        "voice": "toy",
+        "music": 0.35,
+        "camera": 0.7
+      },
+      "serves": [
+        "mood",
+        "core"
+      ]
+    },
+    {
+      "id": "economy/currency",
+      "config": {
+        "cap": 1000000000000000,
+        "maxFactor": 100
+      },
+      "serves": [
+        "today"
+      ]
+    },
+    {
+      "id": "player/training",
+      "config": {
+        "start": 5,
+        "seconds": 0.8,
+        "word": "Strength",
+        "levelStep": 5,
+        "levelFirst": 12,
+        "levelGrowth": 1.22,
+        "tiers": [
+          {
+            "name": "Broomstick",
+            "gain": 1,
+            "price": 0,
+            "model": "Bar1"
+          },
+          {
+            "name": "Paint Buckets",
+            "gain": 3,
+            "price": 650,
+            "model": "Bar2"
+          },
+          {
+            "name": "Watermelons",
+            "gain": 7,
+            "price": 15000,
+            "model": "Bar3"
+          },
+          {
+            "name": "Donuts",
+            "gain": 16,
+            "price": 150000,
+            "model": "Bar4"
+          },
+          {
+            "name": "Gift Boxes",
+            "gain": 36,
+            "price": 1500000,
+            "model": "Bar5"
+          },
+          {
+            "name": "Spiked Balls",
+            "gain": 80,
+            "price": 15000000,
+            "model": "Bar6"
+          },
+          {
+            "name": "Campfires",
+            "gain": 180,
+            "price": 100000000,
+            "model": "Bar7"
+          },
+          {
+            "name": "Ice Blocks",
+            "gain": 400,
+            "price": 800000000,
+            "model": "Bar8"
+          },
+          {
+            "name": "Moon Balls",
+            "gain": 900,
+            "price": 6000000000,
+            "model": "Bar9"
+          },
+          {
+            "name": "Star Fruit",
+            "gain": 2000,
+            "price": 45000000000,
+            "model": "Bar10"
+          },
+          {
+            "name": "Ringed Planets",
+            "gain": 4500,
+            "price": 350000000000,
+            "model": "Bar11"
+          },
+          {
+            "name": "Black Holes",
+            "gain": 10000,
+            "price": 1000000000000,
+            "model": "Bar12"
+          }
+        ]
+      },
+      "serves": [
+        "today",
+        "wish2"
+      ]
+    },
+    {
+      "id": "economy/collection",
+      "config": {
+        "slots": 7,
+        "maxSlots": 24,
+        "slotPrice": 1000,
+        "slotGrowth": 3.6,
+        "bonus": 0.03,
+        "awayHours": 10,
+        "awayShare": 0.3,
+        "growSeconds": 240,
+        "word": "pet",
+        "kinds": [
+          {
+            "model": "Pet1_1",
+            "name": "Fluffball Chick",
+            "zone": 1,
+            "tier": 1,
+            "income": 2
+          },
+          {
+            "model": "Pet1_2",
+            "name": "Mud Puppy",
+            "zone": 1,
+            "tier": 1,
+            "income": 2
+          },
+          {
+            "model": "Pet1_3",
+            "name": "Clover Blob",
+            "zone": 1,
+            "tier": 2,
+            "income": 4
+          },
+          {
+            "model": "Pet1_4",
+            "name": "Buzzy Moth",
+            "zone": 1,
+            "tier": 3,
+            "income": 8
+          },
+          {
+            "model": "Pet1_5",
+            "name": "King Cluck",
+            "zone": 1,
+            "tier": 4,
+            "income": 22
+          },
+          {
+            "model": "Pet2_1",
+            "name": "Kite Finch",
+            "zone": 2,
+            "tier": 1,
+            "income": 7
+          },
+          {
+            "model": "Pet2_2",
+            "name": "Breeze Bunny",
+            "zone": 2,
+            "tier": 2,
+            "income": 16
+          },
+          {
+            "model": "Pet2_3",
+            "name": "Dandy Puff",
+            "zone": 2,
+            "tier": 2,
+            "income": 18
+          },
+          {
+            "model": "Pet2_4",
+            "name": "Windy Noodle",
+            "zone": 2,
+            "tier": 3,
+            "income": 32
+          },
+          {
+            "model": "Pet2_5",
+            "name": "Gale Drake",
+            "zone": 2,
+            "tier": 4,
+            "income": 88
+          },
+          {
+            "model": "Pet3_1",
+            "name": "Chimney Kitten",
+            "zone": 3,
+            "tier": 1,
+            "income": 32
+          },
+          {
+            "model": "Pet3_2",
+            "name": "Gutter Crab",
+            "zone": 3,
+            "tier": 2,
+            "income": 72
+          },
+          {
+            "model": "Pet3_3",
+            "name": "Neon Noodle",
+            "zone": 3,
+            "tier": 3,
+            "income": 180
+          },
+          {
+            "model": "Pet3_4",
+            "name": "Brick Golem",
+            "zone": 3,
+            "tier": 4,
+            "income": 350
+          },
+          {
+            "model": "Pet3_5",
+            "name": "Siren Phoenix",
+            "zone": 3,
+            "tier": 5,
+            "income": 1000
+          },
+          {
+            "model": "Pet4_1",
+            "name": "Drizzle Drop",
+            "zone": 4,
+            "tier": 1,
+            "income": 150
+          },
+          {
+            "model": "Pet4_2",
+            "name": "Cotton Lamb",
+            "zone": 4,
+            "tier": 2,
+            "income": 340
+          },
+          {
+            "model": "Pet4_3",
+            "name": "Cumulus Ray",
+            "zone": 4,
+            "tier": 3,
+            "income": 860
+          },
+          {
+            "model": "Pet4_4",
+            "name": "Thunder Tot",
+            "zone": 4,
+            "tier": 4,
+            "income": 1600
+          },
+          {
+            "model": "Pet4_5",
+            "name": "Tempest Drake",
+            "zone": 4,
+            "tier": 5,
+            "income": 4800
+          },
+          {
+            "model": "Pet5_1",
+            "name": "Bloon Fish",
+            "zone": 5,
+            "tier": 1,
+            "income": 750
+          },
+          {
+            "model": "Pet5_2",
+            "name": "Honk Goose",
+            "zone": 5,
+            "tier": 2,
+            "income": 1700
+          },
+          {
+            "model": "Pet5_3",
+            "name": "Rubber Jelly",
+            "zone": 5,
+            "tier": 3,
+            "income": 4300
+          },
+          {
+            "model": "Pet5_4",
+            "name": "Zeppelin Whale",
+            "zone": 5,
+            "tier": 4,
+            "income": 8200
+          },
+          {
+            "model": "Pet5_5",
+            "name": "Jetstream Dragon",
+            "zone": 5,
+            "tier": 5,
+            "income": 24000
+          },
+          {
+            "model": "Pet6_1",
+            "name": "Frost Mitten",
+            "zone": 6,
+            "tier": 1,
+            "income": 3700
+          },
+          {
+            "model": "Pet6_2",
+            "name": "Aurora Moth",
+            "zone": 6,
+            "tier": 2,
+            "income": 8400
+          },
+          {
+            "model": "Pet6_3",
+            "name": "Icicle Crab",
+            "zone": 6,
+            "tier": 3,
+            "income": 21000
+          },
+          {
+            "model": "Pet6_4",
+            "name": "Orbit Golem",
+            "zone": 6,
+            "tier": 4,
+            "income": 41000
+          },
+          {
+            "model": "Pet6_5",
+            "name": "Borealis Serpent",
+            "zone": 6,
+            "tier": 6,
+            "income": 320000
+          },
+          {
+            "model": "Pet7_1",
+            "name": "Crater Cub",
+            "zone": 7,
+            "tier": 1,
+            "income": 18000
+          },
+          {
+            "model": "Pet7_2",
+            "name": "Cheese Golem",
+            "zone": 7,
+            "tier": 2,
+            "income": 42000
+          },
+          {
+            "model": "Pet7_3",
+            "name": "Dusty Bunny",
+            "zone": 7,
+            "tier": 3,
+            "income": 110000
+          },
+          {
+            "model": "Pet7_4",
+            "name": "Lunar Moth",
+            "zone": 7,
+            "tier": 4,
+            "income": 200000
+          },
+          {
+            "model": "Pet7_5",
+            "name": "Eclipse Owl",
+            "zone": 7,
+            "tier": 5,
+            "income": 590000
+          },
+          {
+            "model": "Pet8_1",
+            "name": "Gumdrop Blob",
+            "zone": 8,
+            "tier": 1,
+            "income": 92000
+          },
+          {
+            "model": "Pet8_2",
+            "name": "Sherbet Fish",
+            "zone": 8,
+            "tier": 2,
+            "income": 210000
+          },
+          {
+            "model": "Pet8_3",
+            "name": "Licorice Eel",
+            "zone": 8,
+            "tier": 3,
+            "income": 530000
+          },
+          {
+            "model": "Pet8_4",
+            "name": "Jawbreaker Golem",
+            "zone": 8,
+            "tier": 5,
+            "income": 2600000
+          },
+          {
+            "model": "Pet8_5",
+            "name": "Comet Drake",
+            "zone": 8,
+            "tier": 6,
+            "income": 7900000
+          },
+          {
+            "model": "Pet9_1",
+            "name": "Yolkling",
+            "zone": 9,
+            "tier": 1,
+            "income": 460000
+          },
+          {
+            "model": "Pet9_2",
+            "name": "Toasty Crab",
+            "zone": 9,
+            "tier": 2,
+            "income": 1000000
+          },
+          {
+            "model": "Pet9_3",
+            "name": "Flare Fox",
+            "zone": 9,
+            "tier": 3,
+            "income": 2600000
+          },
+          {
+            "model": "Pet9_4",
+            "name": "Solar Golem",
+            "zone": 9,
+            "tier": 4,
+            "income": 5000000
+          },
+          {
+            "model": "Pet9_5",
+            "name": "Sunny Side Phoenix",
+            "zone": 9,
+            "tier": 6,
+            "income": 39000000
+          },
+          {
+            "model": "Pet10_1",
+            "name": "Ring Ray",
+            "zone": 10,
+            "tier": 1,
+            "income": 2300000
+          },
+          {
+            "model": "Pet10_2",
+            "name": "Hula Pup",
+            "zone": 10,
+            "tier": 2,
+            "income": 5200000
+          },
+          {
+            "model": "Pet10_3",
+            "name": "Saturn Jelly",
+            "zone": 10,
+            "tier": 4,
+            "income": 32000000
+          },
+          {
+            "model": "Pet10_4",
+            "name": "Hula Titan",
+            "zone": 10,
+            "tier": 5,
+            "income": 64000000
+          },
+          {
+            "model": "Pet10_5",
+            "name": "Gravity Wyrm",
+            "zone": 10,
+            "tier": 6,
+            "income": 200000000
+          },
+          {
+            "model": "Pet11_1",
+            "name": "Stardust Jelly",
+            "zone": 11,
+            "tier": 1,
+            "income": 11000000
+          },
+          {
+            "model": "Pet11_2",
+            "name": "Nebula Guppy",
+            "zone": 11,
+            "tier": 2,
+            "income": 26000000
+          },
+          {
+            "model": "Pet11_3",
+            "name": "Pulsar Moth",
+            "zone": 11,
+            "tier": 3,
+            "income": 66000000
+          },
+          {
+            "model": "Pet11_4",
+            "name": "Quasar Crab",
+            "zone": 11,
+            "tier": 5,
+            "income": 320000000
+          },
+          {
+            "model": "Pet11_5",
+            "name": "Dreaming Cloud",
+            "zone": 11,
+            "tier": 7,
+            "income": 3300000000
+          },
+          {
+            "model": "Pet12_1",
+            "name": "Shell Shard",
+            "zone": 12,
+            "tier": 1,
+            "income": 57000000
+          },
+          {
+            "model": "Pet12_2",
+            "name": "Echo Bird",
+            "zone": 12,
+            "tier": 3,
+            "income": 290000000
+          },
+          {
+            "model": "Pet12_3",
+            "name": "Infinity Eel",
+            "zone": 12,
+            "tier": 4,
+            "income": 800000000
+          },
+          {
+            "model": "Pet12_4",
+            "name": "Cosmic Hatchling",
+            "zone": 12,
+            "tier": 6,
+            "income": 4300000000
+          },
+          {
+            "model": "Pet12_5",
+            "name": "The First Chick",
+            "zone": 12,
+            "tier": 7,
+            "income": 16000000000
+          }
+        ]
+      },
+      "serves": [
+        "tomorrow",
+        "week",
+        "social"
+      ]
+    },
+    {
+      "id": "player/launch",
+      "config": {
+        "verb": "throw",
+        "action": "Throw",
+        "object": "Egg",
+        "noun": "egg",
+        "way": "up",
+        "period": 1.8,
+        "patience": 9,
+        "meter": "tower",
+        "suspense": 1.8,
+        "button": true,
+        "gearHelps": "training",
+        "gear": [
+          {
+            "name": "Plain Trail",
+            "factor": 1,
+            "price": 0,
+            "color": "ffffff"
+          },
+          {
+            "name": "Yolk Trail",
+            "factor": 1.5,
+            "price": 7000,
+            "color": "ffd21f"
+          },
+          {
+            "name": "Leaf Trail",
+            "factor": 2,
+            "price": 85000,
+            "color": "7ddc4a"
+          },
+          {
+            "name": "Bubblegum Trail",
+            "factor": 2.5,
+            "price": 4000000,
+            "color": "ff8fc4"
+          },
+          {
+            "name": "Lightning Trail",
+            "factor": 3,
+            "price": 150000000,
+            "color": "fff27a"
+          },
+          {
+            "name": "Lava Trail",
+            "factor": 3.5,
+            "price": 6500000000,
+            "color": "ff6a2b"
+          },
+          {
+            "name": "Aurora Trail",
+            "factor": 4,
+            "price": 45000000000,
+            "color": "5ff0c0"
+          },
+          {
+            "name": "Galaxy Trail",
+            "factor": 5,
+            "price": 800000000000,
+            "color": "b06bff"
+          }
+        ]
+      },
+      "serves": [
+        "core",
+        "camera",
+        "fresh3",
+        "wish1"
+      ]
+    },
+    {
+      "id": "economy/shop",
+      "config": {
+        "offers": [
+          {
+            "key": "RunShoes",
+            "label": "Running shoes",
+            "about": "+20% speed",
+            "icon": "shoe",
+            "price": 900,
+            "kind": "upgrade"
+          },
+          {
+            "key": "Clover",
+            "label": "Four-leaf clover",
+            "about": "1.25x luck",
+            "icon": "luck",
+            "price": 9000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "Blanket",
+            "label": "Warm socks",
+            "about": "Pets grow 1.5x as fast",
+            "icon": "sock",
+            "price": 60000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "Protein",
+            "label": "Corn shake",
+            "about": "1.25x from every lift",
+            "icon": "flask",
+            "price": 400000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "Wallet",
+            "label": "Fat wallet",
+            "about": "1.5x coins",
+            "icon": "wallet",
+            "price": 5000000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "JetShoes",
+            "label": "Jet shoes",
+            "about": "+50% speed",
+            "icon": "rocket",
+            "price": 40000000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "Horseshoe",
+            "label": "Golden horseshoe",
+            "about": "1.6x luck",
+            "icon": "magnet",
+            "price": 600000000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "Bank",
+            "label": "Piggy bank",
+            "about": "2x coins",
+            "icon": "piggy",
+            "price": 9000000000,
+            "kind": "upgrade"
+          }
+        ]
+      },
+      "serves": [
+        "sale",
+        "wish3"
+      ]
+    },
+    {
+      "id": "player/perks",
+      "config": {
+        "upgrades": [
+          {
+            "key": "RunShoes",
+            "effect": "speed",
+            "value": 1.2
+          },
+          {
+            "key": "Clover",
+            "effect": "luck",
+            "value": 1.25
+          },
+          {
+            "key": "Blanket",
+            "effect": "growth",
+            "value": 1.5
+          },
+          {
+            "key": "Protein",
+            "effect": "power",
+            "value": 1.25
+          },
+          {
+            "key": "Wallet",
+            "effect": "coins",
+            "value": 1.5
+          },
+          {
+            "key": "JetShoes",
+            "effect": "speed",
+            "value": 1.5
+          },
+          {
+            "key": "Horseshoe",
+            "effect": "luck",
+            "value": 1.6
+          },
+          {
+            "key": "Bank",
+            "effect": "coins",
+            "value": 2
+          }
+        ],
+        "passes": [
+          {
+            "key": "AutoThrow",
+            "effect": "auto",
+            "value": 1
+          },
+          {
+            "key": "TripleEgg",
+            "effect": "throws",
+            "value": 3
+          },
+          {
+            "key": "LuckyNest",
+            "effect": "luck",
+            "value": 3
+          },
+          {
+            "key": "GoldenNest",
+            "effect": "luck",
+            "value": 10
+          },
+          {
+            "key": "DoubleCoins",
+            "effect": "coins",
+            "value": 2
+          },
+          {
+            "key": "FastGrowth",
+            "effect": "growth",
+            "value": 2
+          },
+          {
+            "key": "IronArms",
+            "effect": "power",
+            "value": 2
+          }
+        ],
+        "products": [
+          {
+            "key": "LuckyFive",
+            "lucky": 5
+          },
+          {
+            "key": "LuckyMany",
+            "lucky": 25
+          },
+          {
+            "key": "GrowAll",
+            "ripen": true
+          },
+          {
+            "key": "CoinsSmall",
+            "coins": 25000
+          },
+          {
+            "key": "CoinsLarge",
+            "coins": 2500000
+          }
+        ]
+      },
+      "serves": [
+        "sale",
+        "wish3"
+      ]
+    },
+    {
+      "id": "ui/dock",
+      "config": {
+        "side": "left"
+      },
+      "serves": [
+        "wish3"
+      ]
+    },
+    {
+      "id": "ui/hud",
+      "config": {
+        "stats": "bottom"
+      },
+      "serves": [
+        "start",
+        "today"
+      ]
+    },
+    {
+      "id": "ui/guide",
+      "config": {
+        "delay": 12
+      },
+      "serves": [
+        "start"
+      ]
+    },
+    {
+      "id": "ui/notify",
+      "config": {},
+      "serves": [
+        "surprise"
+      ]
+    }
+  ],
+  "style": {
+    "title": "FredokaOne",
+    "body": "FredokaOne",
+    "panel": "#ffffff",
+    "ink": "#1b2130",
+    "soft": "#4b5567",
+    "accent": "#ffd21f",
+    "second": "#3aa0ff",
+    "edge": "#1b2130",
+    "corner": 14,
+    "outline": 3,
+    "lettering": 3,
+    "solid": 1,
+    "motion": 0.8,
+    "depth": 6,
+    "gloss": 0.6,
+    "variety": 1,
+    "frame": "tag",
+    "catalog": "shelf",
+    "surface": "studs",
+    "presence": "loud"
+  },
+  "extras": [
+    {
+      "what": "opening",
+      "serves": [
+        "start",
+        "hero"
+      ]
+    },
+    {
+      "what": "goals",
+      "serves": [
+        "today"
+      ]
+    },
+    {
+      "what": "daily",
+      "serves": [
+        "tomorrow"
+      ]
+    },
+    {
+      "what": "codes",
+      "serves": [
+        "wish3"
+      ]
+    },
+    {
+      "what": "events",
+      "serves": [
+        "week"
+      ]
+    },
+    {
+      "what": "trade",
+      "serves": [
+        "social",
+        "week"
+      ]
+    }
+  ],
+  "monetization": {
+    "gamePasses": [
+      {
+        "key": "AutoThrow",
+        "name": "Auto throw",
+        "description": "The egg flies again and again by itself",
+        "priceRobux": 149,
+        "grants": "auto:1"
+      },
+      {
+        "key": "TripleEgg",
+        "name": "Triple egg",
+        "description": "Three eggs with every throw",
+        "priceRobux": 249,
+        "grants": "throws:3"
+      },
+      {
+        "key": "LuckyNest",
+        "name": "Lucky nest",
+        "description": "3x luck, for good",
+        "priceRobux": 229,
+        "grants": "luck:3"
+      },
+      {
+        "key": "GoldenNest",
+        "name": "Golden nest",
+        "description": "10x luck, for good",
+        "priceRobux": 599,
+        "grants": "luck:10"
+      },
+      {
+        "key": "DoubleCoins",
+        "name": "Double coins",
+        "description": "2x coins, for good",
+        "priceRobux": 179,
+        "grants": "coins:2"
+      },
+      {
+        "key": "FastGrowth",
+        "name": "Fast growth",
+        "description": "Pets grow up twice as fast",
+        "priceRobux": 129,
+        "grants": "growth:2"
+      },
+      {
+        "key": "IronArms",
+        "name": "Iron arms",
+        "description": "2x from every lift",
+        "priceRobux": 199,
+        "grants": "power:2"
+      }
+    ],
+    "products": [
+      {
+        "key": "LuckyFive",
+        "name": "5 lucky throws",
+        "description": "Ten times the luck, five times",
+        "priceRobux": 49,
+        "grants": "lucky:5"
+      },
+      {
+        "key": "LuckyMany",
+        "name": "25 lucky throws",
+        "description": "Ten times the luck, 25 times",
+        "priceRobux": 179,
+        "grants": "lucky:25"
+      },
+      {
+        "key": "GrowAll",
+        "name": "Grow all",
+        "description": "Every pet in your pen grows up now",
+        "priceRobux": 39,
+        "grants": "ripen:1"
+      },
+      {
+        "key": "CoinsSmall",
+        "name": "Bag of coins",
+        "description": "25,000 coins",
+        "priceRobux": 49,
+        "grants": "coins:25000"
+      },
+      {
+        "key": "CoinsLarge",
+        "name": "Chest of coins",
+        "description": "2,500,000 coins",
+        "priceRobux": 199,
+        "grants": "coins:2500000"
+      }
+    ]
+  },
+  "use": [],
+  "missing": [
+    {
+      "id": "sky-catch",
+      "title": "Catch what falls back from the sky",
+      "play": "After a launch its find does not appear in the hands. It falls back out of the sky onto a random spot of the open ground near its owner. A ring closes there, a shadow grows. Who stands in the middle in time makes a clean catch and the find arrives grown up. Who stands in the ring catches it half grown. Who misses sees it bounce, it stays small but is never lost. Only the owner can catch, everybody sees it. While it falls nobody can launch again. Several clean catches in a row give a lucky launch. A large friend at the edge hops for a clean catch. Automatic launches skip it.",
+      "why": "player/launch puts finds straight into the hands. Nothing in the library falls and has to be caught.",
+      "serves": [
+        "special",
+        "surprise",
+        "skill",
+        "fresh1",
+        "hero",
+        "core"
+      ],
+      "tune": {
+        "seconds": {
+          "value": 4.6,
+          "says": "Seconds the find needs from the sky to the ground"
+        },
+        "near": {
+          "value": 14,
+          "says": "Studs from the player to the nearest spot it falls on"
+        },
+        "far": {
+          "value": 30,
+          "says": "Studs from the player to the farthest spot it falls on"
+        },
+        "reach": {
+          "value": 7,
+          "says": "Studs around the spot in which a catch counts"
+        },
+        "clean": {
+          "value": 3,
+          "says": "Studs around the spot in which a catch is clean, finds then arrive grown up"
+        },
+        "streak": {
+          "value": 5,
+          "says": "Clean catches in a row that give one lucky launch, 0 for none"
+        },
+        "color": {
+          "value": "ffd21f",
+          "says": "Colour of the own ring"
+        },
+        "cheers": {
+          "value": "Nest",
+          "says": "Area whose first model hops for a clean catch, empty for none"
+        },
+        "say": {
+          "value": [
+            "Catch it!",
+            "Stand in the ring before it lands",
+            "CLEAN CATCH! Grown up",
+            "CAUGHT!",
+            "SPLAT!",
+            "5 clean catches: a lucky throw"
+          ],
+          "says": "Goal, hint, clean, caught, missed and the word for a streak"
+        }
+      },
+      "scenarios": [
+        "Standing in the middle in time is a clean catch",
+        "Whoever stays away misses it and still keeps the find",
+        "Nobody catches for somebody else",
+        "No second launch while something falls"
+      ]
+    }
+  ],
+  "numbers": {
+    "unit": "strength",
+    "repeat": 25,
+    "minutes": 30,
+    "slow": {
+      "progress": 1.2,
+      "coins": 120
+    },
+    "fast": {
+      "progress": 2.4,
+      "coins": 4000
+    },
+    "why": "A walk-through with fixed prices: a new player gains about one level in four throws on average over a week, coins grow with every layer and are set far too low here on purpose.",
+    "goals": [
+      {
+        "what": "First pet",
+        "by": "repeats",
+        "values": [
+          1
+        ],
+        "again": false,
+        "gives": "The first pet stands in the pen and earns",
+        "in": "economy/collection.kinds"
+      },
+      {
+        "what": "Five clean catches",
+        "by": "repeats",
+        "values": [
+          5
+        ],
+        "again": true,
+        "gives": "A lucky throw with ten times the luck",
+        "in": "sky-catch.streak"
+      },
+      {
+        "what": "Next bar",
+        "by": "coins",
+        "values": [
+          650,
+          15000,
+          150000
+        ],
+        "again": false,
+        "gives": "More from every lift and a funnier bar in the hands",
+        "in": "player/training.tiers"
+      },
+      {
+        "what": "New place in the pen",
+        "by": "coins",
+        "values": [
+          1000
+        ],
+        "again": false,
+        "gives": "One more pet earns",
+        "in": "economy/collection.slotPrice"
+      },
+      {
+        "what": "Next layer",
+        "by": "progress",
+        "values": [
+          20,
+          40,
+          65,
+          95,
+          130
+        ],
+        "again": false,
+        "gives": "A new sky and five new pets",
+        "in": "map.zones"
+      },
+      {
+        "what": "The moon",
+        "by": "progress",
+        "values": [
+          175
+        ],
+        "again": false,
+        "gives": "Space begins, mythic pets get possible",
+        "in": "map.zones"
+      },
+      {
+        "what": "The sun",
+        "by": "progress",
+        "values": [
+          285
+        ],
+        "again": false,
+        "gives": "The sun is a fried egg, cosmic pets live there",
+        "in": "map.zones"
+      },
+      {
+        "what": "The shell of the universe",
+        "by": "progress",
+        "values": [
+          510
+        ],
+        "again": false,
+        "gives": "The last layer with the first chick of all",
+        "in": "map.zones"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "A throw with the button brings a pet that pays",
+      "steps": [
+        {
+          "do": "join",
+          "who": "Mia"
+        },
+        {
+          "do": "wait",
+          "seconds": 1.5
+        },
+        {
+          "do": "use",
+          "who": "Mia",
+          "at": "launch@1/Launch3"
+        },
+        {
+          "do": "wait",
+          "seconds": 24
+        },
+        {
+          "do": "expect",
+          "who": "Mia",
+          "attribute": "Carrying",
+          "op": "not",
+          "value": ""
+        },
+        {
+          "do": "use",
+          "who": "Mia",
+          "at": "pen@Mia/Drop"
+        },
+        {
+          "do": "wait",
+          "seconds": 3
+        },
+        {
+          "do": "expect",
+          "who": "Mia",
+          "attribute": "Rate",
+          "op": "min",
+          "value": 1
+        },
+        {
+          "do": "expect",
+          "who": "Mia",
+          "attribute": "Found",
+          "op": "min",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "proof": [
+    {
+      "point": "special",
+      "scenario": "Standing in the middle in time is a clean catch"
+    },
+    {
+      "point": "fresh1",
+      "scenario": "Whoever stays away misses it and still keeps the find"
+    },
+    {
+      "point": "core",
+      "scenario": "A throw with the button brings a pet that pays"
+    }
+  ],
+  "open": []
+}

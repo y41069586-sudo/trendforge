@@ -1,0 +1,208 @@
+{
+  "points": [
+    {
+      "point": "core",
+      "kept": "kept",
+      "where": [
+        "player/launch",
+        "SkyCatch"
+      ],
+      "because": "Tap in the tall meter, ride along through the zones, see the black shape, then the find falls back and is caught in the ring. All of it runs in the scenarios."
+    },
+    {
+      "point": "skill",
+      "kept": "kept",
+      "where": [
+        "player/launch",
+        "SkyCatch"
+      ],
+      "because": "The gold on top gives more height and luck, the middle of the ring gives a grown pet. Both can be missed."
+    },
+    {
+      "point": "start",
+      "kept": "kept",
+      "where": [
+        "Start",
+        "Toss",
+        "ui/guide"
+      ],
+      "because": "The start looks at the pads and the hen, the button says THROW and the simulated newcomer holds a reward after 17 seconds."
+    },
+    {
+      "point": "special",
+      "kept": "kept",
+      "where": [
+        "SkyCatch"
+      ],
+      "because": "After the flight the find falls out of the sky onto a spot of the lawn, in the middle it arrives grown up, missed it goes splat and stays small."
+    },
+    {
+      "point": "surprise",
+      "kept": "changed",
+      "where": [
+        "SkyCatch",
+        "Triple egg",
+        "Nest"
+      ],
+      "because": "Three pets fall at once only with the pass Triple Egg, without it there is one. The hen hops instead of clapping."
+    },
+    {
+      "point": "today",
+      "kept": "kept",
+      "where": [
+        "player/training",
+        "ui/hud"
+      ],
+      "because": "The goal card names the next bar, trail, place or layer with its price, the level bar fills with every lift."
+    },
+    {
+      "point": "tomorrow",
+      "kept": "kept",
+      "where": [
+        "economy/collection",
+        "economy/rewards"
+      ],
+      "because": "Pets grow over minutes, coins come in for ten hours away, the coop has a gift for each day."
+    },
+    {
+      "point": "week",
+      "kept": "kept",
+      "where": [
+        "economy/collection",
+        "economy/trade"
+      ],
+      "because": "Twelve zones with five kinds each, a book with sixty places and trading."
+    },
+    {
+      "point": "social",
+      "kept": "kept",
+      "where": [
+        "Pen1",
+        "Start",
+        "economy/trade"
+      ],
+      "because": "Five open pens around one lawn. Launches and falling finds are shown to everybody."
+    },
+    {
+      "point": "camera",
+      "kept": "kept",
+      "where": [
+        "player/launch"
+      ],
+      "because": "The usual camera behind the player, during the flight it rides next to the egg."
+    },
+    {
+      "point": "mood",
+      "kept": "kept",
+      "where": [
+        "ui/style",
+        "fx/feel"
+      ],
+      "because": "Loud rounded letters, studs, toy sounds and short rounds. Whether it feels wild nobody has judged yet."
+    },
+    {
+      "point": "place",
+      "kept": "kept",
+      "where": [
+        "Start",
+        "Pen1",
+        "Gym"
+      ],
+      "because": "A lawn between stepped earth walls with grass, towers behind them, pens on both sides."
+    },
+    {
+      "point": "light",
+      "kept": "kept",
+      "where": [
+        "world/atmosphere"
+      ],
+      "because": "Preset day with little haze and strong plain colours."
+    },
+    {
+      "point": "colours",
+      "kept": "kept",
+      "where": [
+        "ui/style",
+        "Shop",
+        "Coop"
+      ],
+      "because": "Yellow for eggs and buttons, green lawn, red for awning, coop and comb."
+    },
+    {
+      "point": "hero",
+      "kept": "changed",
+      "where": [
+        "Nest",
+        "player/launch"
+      ],
+      "because": "The hen is about fifty studs tall and seen from everywhere, but she sits in the yard and does not look over the wall."
+    },
+    {
+      "point": "sale",
+      "kept": "kept",
+      "where": [
+        "economy/shop",
+        "player/perks"
+      ],
+      "because": "Seven passes and five packs do what the concept lists, every pet and layer can also be reached without them."
+    },
+    {
+      "point": "fresh1",
+      "kept": "kept",
+      "where": [
+        "SkyCatch"
+      ],
+      "because": "The ring closes in under five seconds, a clean catch arrives grown up, proven by a scenario that fails without the module."
+    },
+    {
+      "point": "fresh2",
+      "kept": "changed",
+      "where": [
+        "Nest",
+        "Shop"
+      ],
+      "because": "She is the landmark, but the shop is kept by a chick in a stall of its own."
+    },
+    {
+      "point": "fresh3",
+      "kept": "kept",
+      "where": [
+        "Shell of the Universe"
+      ],
+      "because": "The last zone is the shell with cracks of light and its own five kinds."
+    },
+    {
+      "point": "wish1",
+      "kept": "kept",
+      "where": [
+        "player/launch",
+        "player/training",
+        "economy/collection"
+      ],
+      "because": "Throwing, hatching, lifting, trails, layers, pens and luck work alike. Names, figures, texts and map are own."
+    },
+    {
+      "point": "wish2",
+      "kept": "kept",
+      "where": [
+        "player/launch",
+        "player/training",
+        "economy/collection"
+      ],
+      "because": "Meter, camera ride, outline with odds, levels, places, growth and offline coins are all there."
+    },
+    {
+      "point": "wish3",
+      "kept": "kept",
+      "where": [
+        "Shop",
+        "Trails",
+        "Coop",
+        "economy/rewards",
+        "economy/trade"
+      ],
+      "because": "Lawn, pens, trail stall, shop with passes and packs, book, codes, gifts, events and trading are in the game."
+    }
+  ],
+  "missed": "Three pets at once should also happen without paying now and then, that would be the funniest moment. Mother Hen should keep the shop herself or at least comment on throws. The sounds and the feeling of the fall have to be judged in Studio."
+}

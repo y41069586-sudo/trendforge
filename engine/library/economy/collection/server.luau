@@ -26,12 +26,22 @@ end
 local function space(d: any): number
 	return slotsOf(d) - #S.rules.read(d.out)
 end
-local function rate(d: any): number
-	return S.rules.rate(S.cfg.kinds, S.rules.read(d.pen), count(d.found), S.cfg.bonus)
+-- Growing takes less time with a perk. Set by player/perks.
+S.Growth = function(_p: Player): number
+	return 1
+end
+local function speedOf(p: Player?): number
+	return S.cfg.growSeconds / math.max(1, if p then S.Growth(p) else 1)
+end
+local function rate(d: any, p: Player?): number
+	return S.rules.rate(S.cfg.kinds, S.rules.read(d.pen), count(d.found), S.cfg.bonus, speedOf(p), os.time())
+end
+local function grown(p: Player, find: any): number
+	return S.rules.grown(S.cfg.kinds, find, speedOf(p), os.time())
 end
 function S:Rate(p: Player): number
 	local d = profile(p)
-	return if d then rate(d) else 0
+	return if d then rate(d, p) else 0
 end
 function S:Carrying(p: Player): any
 	return held[p] and held[p].find
@@ -74,7 +84,7 @@ end
 local function publish(p: Player)
 	local d = profile(p)
 	if d then
-		p:SetAttribute("Rate", rate(d))
+		p:SetAttribute("Rate", rate(d, p))
 		p:SetAttribute("Found", count(d.found))
 		-- The book on the client marks these.
 		local list = {}
@@ -99,7 +109,8 @@ local function draw(p: Player)
 		end
 		plate.Transparency = if i <= slots then 0 else 0.75
 		local find = list[i]
-		local tag = if find then find.kind .. (find.coat or "") else ""
+		local _, look = S.rules.age(if find then grown(p, find) else 1)
+		local tag = if find then `{find.kind}{find.coat or ""}{look}` else ""
 		local old = pen.shown[i]
 		if old and old:GetAttribute("Tag") ~= tag then
 			old:Destroy()
@@ -108,8 +119,8 @@ local function draw(p: Player)
 		if find and not pen.shown[i] then
 			local kind = S.cfg.kinds[find.kind]
 			-- Rare finds tower over the others, so a pen shows its worth from afar.
-			local grown = 1 + (kind.tier - 1) * 0.22
-			local model = S.models:Make(kind.model, { coat = find.coat, loose = true, scale = grown })
+			local tall = (1 + (kind.tier - 1) * 0.22) * look
+			local model = S.models:Make(kind.model, { coat = find.coat, loose = true, scale = tall })
 			model.Name = "Find"
 			model:SetAttribute("Tag", tag)
 			model:SetAttribute("Seed", i)
@@ -119,7 +130,7 @@ local function draw(p: Player)
 			board.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 			board.Name = "Tag"
 			board.Size = UDim2.fromScale(7, 2)
-			board.StudsOffset = Vector3.new(0, 7 * grown, 0)
+			board.StudsOffset = Vector3.new(0, 2 + 5 * tall, 0)
 			board.MaxDistance = 90 + kind.tier * 20
 			local text = Instance.new("TextLabel")
 			text.Size = UDim2.fromScale(1, 1)
@@ -128,7 +139,7 @@ local function draw(p: Player)
 			text.TextScaled = true
 			text.TextColor3 = Color3.fromHex(tier.color)
 			text.TextStrokeTransparency = 0
-			text.Text = `{if find.coat then find.coat .. " " else ""}{kind.name}\n+{S.short(S.rules.value(S.cfg.kinds, find))}/s`
+			text.Text = `{if find.coat then find.coat .. " " else ""}{kind.name}\n+{S.short(S.rules.value(S.cfg.kinds, find))}/s{if look < 1 then ", growing" else ""}`
 			text.Parent = board
 			board.Adornee = model.PrimaryPart
 			board.Parent = model
@@ -263,7 +274,7 @@ function S:Add(p: Player, find: any): boolean
 		if #list >= space(d) then
 			return false
 		end
-		table.insert(list, { kind = find.kind, coat = find.coat })
+		table.insert(list, { kind = find.kind, coat = find.coat, born = find.born })
 		d.pen = S.rules.write(list)
 		d.found = d.found or {}
 		d.found[tostring(find.kind)] = true
@@ -304,12 +315,12 @@ function S:Carry(p: Player, find: any)
 	p:SetAttribute("Carrying", S:Kind(find).name)
 	S.motion:Play(p, "carry")
 end
-local function place(p: Player)
-	local have = held[p]
-	if not have then
-		return
+-- Puts a find into the pen of a player from wherever they stand. A full pen keeps
+-- the better ones and sells the rest. False if nothing could be saved.
+function S:Stow(p: Player, find: any): boolean
+	if S.cfg.growSeconds > 0 then
+		find.born = find.born or os.time()
 	end
-	local find = have.find
 	local spare: any, fresh = nil, false
 	local ok = S.save:Update(p, function(d)
 		local list = S.rules.read(d.pen)
@@ -323,9 +334,8 @@ local function place(p: Player)
 		return true
 	end)
 	if not ok then
-		return
+		return false
 	end
-	S:Drop(p)
 	if spare then
 		-- What does not fit pays one minute of its income.
 		local coins = S.rules.value(S.cfg.kinds, spare) * 60
@@ -335,6 +345,40 @@ local function place(p: Player)
 	draw(p)
 	publish(p)
 	S.Placed:Fire(p, find, fresh)
+	return true
+end
+local function place(p: Player)
+	local have = held[p]
+	if have and S:Stow(p, have.find) then
+		S:Drop(p)
+	end
+end
+function S:Young(p: Player): boolean
+	local d = profile(p)
+	for _, find in if d then S.rules.read(d.pen) else {} do
+		if grown(p, find) < 1 then
+			return true
+		end
+	end
+	return false
+end
+-- Everything in the pen is grown at once.
+function S:Ripen(p: Player): boolean
+	local ok = S.save:Update(p, function(d)
+		local list, any = S.rules.read(d.pen), false
+		for _, find in list do
+			if grown(p, find) < 1 then
+				find.born, any = nil, true
+			end
+		end
+		d.pen = S.rules.write(list)
+		return any
+	end)
+	if ok then
+		draw(p)
+		publish(p)
+	end
+	return ok
 end
 local function expand(p: Player)
 	local d = profile(p)
@@ -405,6 +449,18 @@ function S:Init(cfg: any, ctx: any)
 	end)
 	Players.PlayerRemoving:Connect(release)
 end
+-- Whether a find in this pen just reached its next size.
+local function changed(p: Player): boolean
+	local pen, d = own[p], profile(p)
+	for i, find in if pen and d and S.cfg.growSeconds > 0 then S.rules.read(d.pen) else {} do
+		local _, look = S.rules.age(grown(p, find))
+		local shown = (pen :: Pen).shown[i]
+		if shown and shown:GetAttribute("Tag") ~= `{find.kind}{find.coat or ""}{look}` then
+			return true
+		end
+	end
+	return false
+end
 function S:Start()
 	local beat = 0
 	while true do
@@ -414,6 +470,12 @@ function S:Start()
 			if not own[p] then
 				claim(p)
 				draw(p)
+			end
+			if beat % 3 == 0 and changed(p) then
+				draw(p)
+			end
+			if beat % 3 == 0 and S.cfg.growSeconds > 0 then
+				publish(p)
 			end
 			local now = S:Rate(p)
 			if now > 0 then

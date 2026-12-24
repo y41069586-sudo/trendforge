@@ -1,0 +1,162 @@
+{
+ "idea": "Recreate Throw An Egg Into Space completely: same mechanics, whole design, shop, everything.",
+ "wish": {
+  "said": [
+   "Recreate Throw An Egg Into Space completely: same mechanics, whole design, shop, everything."
+  ],
+  "named": "Throw An Egg Into Space"
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Egg Up! Throw & Catch",
+    "pitch": "Throw an egg as high as you can, catch what hatches up there when it falls back down, and fill your pen.",
+    "audience": "Players of 9 to 16 who like collecting, short rounds and showing off rare pets",
+    "mood": "wild",
+    "act": "launch",
+    "camera": "behind",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 5
+    },
+    "core": {
+     "seconds": 25,
+     "action": "Tap when the needle is in the gold on top of the tall meter, ride up with the egg through layer after layer, then run into the shrinking ring and catch the falling pet.",
+     "feels": "The egg leaves the hand with a crack, the sky changes colour with every layer and a black shape waits at the top. Then it drops and everybody runs.",
+     "skill": "Somebody who practised hits the gold nearly every time and stands in the middle of the ring early, so pets arrive grown up."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "You stand on a green lawn between five pens, a giant hen looks over the wall and a yellow button says THROW."
+     },
+     {
+      "at": 3,
+      "what": "The tall meter swings beside you, the gold field on top says when to tap."
+     },
+     {
+      "at": 6,
+      "what": "The egg shoots up, the counter runs, the roofs of the town pass by."
+     },
+     {
+      "at": 12,
+      "what": "A black shape with its odds appears, then it turns out to be your first pet."
+     },
+     {
+      "at": 16,
+      "what": "The pet falls back out of the sky, a ring on the lawn shows where, you run and catch it."
+     },
+     {
+      "at": 24,
+      "what": "You put it into your pen and the first coins tick."
+     }
+    ],
+    "special": "The pet that hatched next to the moon falls back down on our lawn and I have to catch it before it goes splat.",
+    "surprise": "Three pets fall at once after a triple throw, the ring closes, you slide into the middle at the last moment and all of them arrive grown up while the giant hen claps.",
+    "back": {
+     "today": "The next bar and the next trail are always a few throws away, and the goal card says which one.",
+     "tomorrow": "Small pets are grown up tomorrow and earned coins overnight, and the daily gift waits.",
+     "week": "Twelve layers up to the shell of the universe, sixty kinds for the book, and trading for the missing ones."
+    },
+    "social": "Five players share one lawn with open pens. Everybody sees who throws, where a pet falls and which rare ones stand in the pen next door. Pets can be traded.",
+    "look": {
+     "place": "A sunny lawn in a yard between high earth walls with grass on top, the towers of a town behind, five fenced pens around the middle",
+     "light": "Bright midday with a clear blue sky, strong plain colours",
+     "colours": [
+      {
+       "name": "Yolk yellow",
+       "hex": "#ffd21f"
+      },
+      {
+       "name": "Lawn green",
+       "hex": "#5cc24c"
+      },
+      {
+       "name": "Comb red",
+       "hex": "#ff4b4b"
+      }
+     ],
+     "hero": "A speckled egg with a glowing trail, and Mother Hen, forty studs tall, watching over the wall",
+     "icon": "A figure throws a cracking egg past the moon, a small pet falls towards two open hands"
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Lucky eggs and more luck for good",
+       "gives": "luck"
+      },
+      {
+       "what": "Automatic throws and three eggs at once",
+       "gives": "auto"
+      },
+      {
+       "what": "Double coins and pets that grow faster",
+       "gives": "multiplier"
+      },
+      {
+       "what": "Packs of coins and lucky throws",
+       "gives": "currency"
+      }
+     ],
+     "fair": "Every layer, bar, trail and pet can be reached without paying. Nobody competes for a prize here."
+    },
+    "distance": {
+     "taken": [
+      "Timing on a meter, strength from lifting and a trail decide how high it goes.",
+      "Every layer of the sky has its own finds with fixed odds.",
+      "Finds stand in a pen, earn coins while away and grow up.",
+      "Bars, trails, places in the pen and passes are bought one after another."
+     ],
+     "fresh": [
+      "What hatched falls back down and has to be caught in a shrinking ring, a clean catch lets it arrive grown up.",
+      "Mother Hen watches over the wall, she is the landmark and keeps the shop.",
+      "The sky ends at the shell of the universe, because the universe is an egg too."
+     ]
+    },
+    "risk": {
+     "what": "The catch may annoy after a hundred throws because it takes another four seconds.",
+     "test": "Play fifty throws in a row once with and once without the catch and ask who wants it back."
+    },
+    "engine": {
+     "has": [
+      "player/launch",
+      "player/training",
+      "economy/collection",
+      "player/perks",
+      "economy/shop",
+      "economy/trade",
+      "ui/dock",
+      "fx/feel",
+      "core/events"
+     ],
+     "write": [
+      {
+       "what": "A thing falls out of the sky onto a marked spot and somebody has to stand under it in time",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Recreate Throw An Egg Into Space completely",
+      "how": "Throwing, hatching, lifting, trails, layers, pens and luck work the same way, name, pets, texts and map are ours."
+     },
+     {
+      "wish": "same mechanics",
+      "how": "Meter with a gold top, camera ride, black outline with odds, levels from lifting, places in the pen, growth and offline coins."
+     },
+     {
+      "wish": "whole design, shop, everything",
+      "how": "Lawn between high walls, pens, trail stall, shop with passes and packs, book, codes, daily gift, events and trading."
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [],
+ "refused": [],
+ "chosen": 1
+}

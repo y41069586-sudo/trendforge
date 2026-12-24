@@ -1,8 +1,10 @@
 {
   "id": "ui/dock",
   "title": "Windows and their buttons",
-  "summary": "Client :Window({id, label, icon, order, title, fill, still, high, wallet}) adds a button at the right edge and one shared window in the look of ui/style. fill(body, window) builds the content each time it opens, window:Refresh() rebuilds it, window:Open(), window:Close(), window:Badge(text). icon is a name of ui/icon. still gives a body that does not scroll, high its greatest height, wallet shows the coins in the heading. Only one window is open at a time. In quiet games the buttons stay away and ui/menu lists the windows instead. Content: :List(body), :Row(body, {order, title, about, icon, tone, side}) for a line with a picture and room for a button, :Act(row, text, main, fn) puts that button there, :Card(parent, size, colour), :Slab(parent, size, n) for a coloured card, :Label(parent, role, text, size, position, max), :Action(parent, text, main, fn, colour). Shop, collection, rewards, events and trading use it.",
+  "summary": "Client :Window({id, label, icon, order, title, fill, still, high, wallet}) adds a button at the right edge and one shared window in the look of ui/style. fill(body, window) builds the content each time it opens, window:Refresh() rebuilds it, window:Open(), window:Close(), window:Badge(text). icon is a name of ui/icon. still gives a body that does not scroll, high its greatest height, wallet shows the coins in the heading. Only one window is open at a time. An area of the map with opens (id of a window) has a plate that opens it. In quiet games the buttons stay away and ui/menu lists the windows instead. Content: :List(body), :Row(body, {order, title, about, icon, tone, side}) for a line with a picture and room for a button, :Act(row, text, main, fn) puts that button there, :Card(parent, size, colour), :Slab(parent, size, n) for a coloured card, :Label(parent, role, text, size, position, max), :Action(parent, text, main, fn, colour). Shop, collection, rewards, events and trading use it.",
   "genres": ["any"],
   "dependsOn": ["ui/style", "ui/icon"],
-  "config": {}
+  "config": {
+    "side": { "type": "enum", "values": ["right", "left"], "default": "right", "description": "Edge of the screen the buttons stand at" }
+  }
 }

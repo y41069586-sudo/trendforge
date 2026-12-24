@@ -10,9 +10,11 @@ local tones: { [string]: Color3 } = {
 	Rate = Color3.fromRGB(140, 224, 74),
 	Power = Color3.fromRGB(255, 122, 92),
 	Stars = Color3.fromRGB(255, 255, 255),
+	Luck = Color3.fromRGB(120, 235, 110),
+	Level = Color3.fromRGB(255, 150, 60),
 }
 
-local pictures = { Coins = "coin", Rate = "coins", Power = "dumbbell", Bag = "bag", Stars = "star" }
+local pictures = { Coins = "coin", Rate = "coins", Power = "dumbbell", Bag = "bag", Luck = "luck", Stars = "star" }
 
 local function plate(parent: Instance, size: UDim2, position: UDim2, anchor: Vector2?): Frame
 	local f = Instance.new("Frame")
@@ -167,7 +169,11 @@ function S:Start()
 			Power = player:GetAttribute("Power"),
 			Bag = player:GetAttribute("Bag"),
 			Stars = root:GetAttribute("TeamStars"),
+			Luck = player:GetAttribute("Luck"),
+			Level = player:GetAttribute("LevelPoints"),
+			LevelMax = player:GetAttribute("LevelMax"),
 		}
+		local low = S.cfg.stats == "bottom"
 		local y = 8
 		local seen = {}
 		for _, v in S.rules.rows(values) do
@@ -179,11 +185,13 @@ function S:Start()
 				r.last = v.value
 				continue
 			end
-			r.frame.Position = UDim2.fromOffset(12, y)
+			r.frame.Position = if low then UDim2.new(0, 12, 1, -y - r.frame.Size.Y.Offset) else UDim2.fromOffset(12, y)
 			y += r.frame.Size.Y.Offset + 6
 			if v.share then
 				local name = if v.key == "Charge" then S.rules.title(root:GetAttribute("ChargeName")) else v.key
-				r.text.Text = name .. " " .. math.floor(v.value)
+				r.text.Text = if v.key == "Level"
+					then `Level {player:GetAttribute("Level") or 1}   {S.rules.short(v.value)}/{S.rules.short(values.LevelMax or 1)}`
+					else name .. " " .. math.floor(v.value)
 				if r.fill and r.last ~= v.value then
 					TweenService:Create(r.fill, TweenInfo.new(0.25), { Size = UDim2.fromScale(v.share, 1) }):Play()
 				end
@@ -191,6 +199,7 @@ function S:Start()
 				r.text.Text = if v.key == "Coins"
 					then S.rules.short(v.value)
 					elseif v.key == "Rate" then `+{S.rules.short(v.value)}/s`
+					elseif v.key == "Luck" then `{S.rules.short(v.value)}x`
 					elseif S.icons and pictures[v.key] then S.rules.short(v.value)
 					else v.key .. " " .. S.rules.short(v.value)
 				if v.value > r.last and r.last >= 0 then

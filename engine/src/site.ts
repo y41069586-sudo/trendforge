@@ -77,8 +77,14 @@ export const Area = z.strictObject({
   scale: z.number().min(0.5).max(8).default(1),
   /** Growth stages of a plot, things to collect, supplies, or rings of an arena. */
   count: z.int().min(1).max(12).default(5),
-  /** What stands in a training area. Weights without it. */
-  stations: z.enum(["weights", "treadmills"]).optional(),
+  /** What stands in a training area. Weights without it, own: the models of player/training. */
+  stations: z.enum(["weights", "treadmills", "own"]).optional(),
+  /** Places in a pen, in rows of four. */
+  slots: z
+    .union([z.literal(12), z.literal(16), z.literal(20), z.literal(24)])
+    .optional(),
+  /** Id of a window of ui/dock (Shop, Rewards, Collection, Trade, Events) somebody opens at a plate here. */
+  opens: key.optional(),
   /** Everything a designer places by hand, on top of what the role brings. */
   set: z.array(Placed).max(80).optional(),
 });
@@ -123,14 +129,19 @@ export const Site = z.strictObject({
     /** Large tiles in two close tones. They calm the floor and show speed. */
     checker: z.boolean().optional(),
   }),
-  /** `cliffs` closes a compact map with steep walls and giant models behind. */
+  /**
+   * `cliffs` closes a compact map with steep walls and giant models behind,
+   * `walls` with high stepped blocks of earth like a yard, for studs.
+   */
   surround: z
-    .enum(["hills", "forest", "sea", "void", "open", "cliffs"])
+    .enum(["hills", "forest", "sea", "void", "open", "cliffs", "walls"])
     .default("hills"),
+  /** Tall houses that look over the edge, in tones of this colour. */
+  skyline: hex.optional(),
   water: hex.default("2f8fb0"),
   /** Models spread over free ground. */
   scatter: z.array(key).max(6).default([]),
-  /** Low plants along ways and borders. Without it they follow the ground. */
+  /** Low plants along ways and borders. Without it they follow the ground, empty for a bare lawn. */
   cover: z.array(key).max(4).optional(),
   /** Model of what players collect, from `models`. The first part is touched. */
   goods: key.optional(),
@@ -161,6 +172,8 @@ export const Site = z.strictObject({
       z.strictObject({
         name: z.string().min(1).max(28),
         from: z.int().min(0).max(1e12),
+        /** Metres the counter shows where the zone begins. Without it `from`. */
+        height: z.number().min(1).max(1e27).optional(),
         sky: hex,
         glow: hex,
         haze: z.number().min(0).max(0.8),
@@ -458,9 +471,11 @@ function reserved(a: NonNullable<Room["area"]>): [string, number[]][] {
   const [wide, deep] = sidesOf(a);
   // A plaza is walked around, so its middle may hold what the fountain would.
   const free = a.role === "meeting" && a.round ? deep * 0.34 : deep / 2 - 1;
-  const out: [string, number[]][] = [
-    ["the way in", [0, -deep / 2 + free / 2, 4, free / 2]],
-  ];
+  // A landmark is looked at, only the spot where people arrive stays free.
+  const out: [string, number[]][] =
+    a.role === "landmark"
+      ? [["the arrival", [0, 8 - deep / 2, 2, 2]]]
+      : [["the way in", [0, -deep / 2 + free / 2, 4, free / 2]]];
   if (a.role === "launch") {
     out.push(["the way on", [0, deep / 4 + 1, 4, deep / 4]]);
     for (const [i, x] of padsAt(a).entries())
@@ -480,6 +495,7 @@ function reserved(a: NonNullable<Room["area"]>): [string, number[]][] {
       out.push(["Station" + (i + 1), [x, z, 6, 6]]),
     );
   if (a.role === "gear") out.push(["Gear", [0, -2, 6, 6]]);
+  if (a.opens) out.push(["Opens", [0, -4, 4, 4]]);
   return out;
 }
 const padsAt = (a: NonNullable<Room["area"]>) =>
@@ -487,10 +503,22 @@ const padsAt = (a: NonNullable<Room["area"]>) =>
 const slotsAt = (a: NonNullable<Room["area"]>) => {
   const [wide, deep] = sidesOf(a);
   // Both sides of the middle way, the places close to it first.
-  return Array.from({ length: 12 }, (_, i) => {
-    const row = Math.floor((i % 6) / 2);
-    const far = i < 6 ? wide / 2 - 19 : wide / 2 - 8.5;
-    return [(i % 2 ? 1 : -1) * far, (row - 0.7) * (deep / 2 - 12) * 0.86];
+  const slots = a.slots ?? 12;
+  if (slots === 12)
+    return Array.from({ length: 12 }, (_, i) => {
+      const row = Math.floor((i % 6) / 2);
+      const far = i < 6 ? wide / 2 - 19 : wide / 2 - 8.5;
+      return [(i % 2 ? 1 : -1) * far, (row - 0.7) * (deep / 2 - 12) * 0.86];
+    });
+  // More places fill the pen row by row, from the entrance to the back.
+  const rows = slots / 4;
+  return Array.from({ length: slots }, (_, i) => {
+    const row = Math.floor(i / 4);
+    const far = i % 4 < 2 ? wide / 2 - 19 : wide / 2 - 8.5;
+    return [
+      (i % 2 ? 1 : -1) * far,
+      -deep / 2 + 21 + (row * (deep - 36)) / (rows - 1),
+    ];
   });
 };
 const stationsAt = (a: NonNullable<Room["area"]>) => {
@@ -964,7 +992,7 @@ export function siteBounds(w: World) {
   }
   for (const r of site.routes)
     for (const p of sample(site, r)) grow(p[0], p[2], r.width / 2 + 4);
-  const margin = site.surround === "cliffs" ? 14 : 44;
+  const margin = ["cliffs", "walls"].includes(site.surround) ? 14 : 44;
   return {
     x: (x0 + x1) / 2,
     z: (z0 + z1) / 2,
@@ -1068,6 +1096,7 @@ function landscape(
     });
   } else if (site.surround === "cliffs")
     cliffs(site, b, put, roll, land, tools);
+  else if (site.surround === "walls") walls(site, b, put, roll);
   else if (site.surround !== "open" && material === "Plastic")
     terraces(b, color, put, roll);
   else if (site.surround !== "open") {
@@ -1101,6 +1130,9 @@ function landscape(
       );
     }
   }
+
+  if (site.skyline && site.surround !== "sea")
+    skyline(site.skyline, b, put, roll);
 
   const areas = w.rooms.map((r) => rectOf(site, r));
   const lines = site.routes
@@ -1144,7 +1176,7 @@ function landscape(
   }
   // Patches and low mounds break up the flat ground. Patches never overlap.
   const laid: number[][] = [];
-  for (let i = 0; i < (site.surround === "cliffs" ? 0 : 46); i++) {
+  for (let i = 0; i < (["cliffs", "walls"].includes(site.surround) ? 0 : 46); i++) {
     const x = b.x + (roll() - 0.5) * (b.w - 40),
       z = b.z + (roll() - 0.5) * (b.d - 40);
     const size = 18 + roll() * 34;
@@ -1217,6 +1249,7 @@ function landscape(
     tall = k,
     room = 3,
   ) => {
+    if (!key) return false;
     const parts = known(key);
     const reach = reachOf(parts) * k;
     // Past the edge there is a lower beach or nothing, plants would hover.
@@ -1256,7 +1289,7 @@ function landscape(
     ]),
   ];
   // A pond close to the middle gives the map a second quiet place.
-  if (grassy && site.surround !== "sea")
+  if (grassy && low.length && site.surround !== "sea")
     pond(put, b, site.water, roll, open, plant, stood);
 
   // Low plants line the ways, so nothing starts right at bare ground.
@@ -1328,6 +1361,7 @@ function landscape(
     for (let n = 0; n < 2; n++) {
       const mate =
         n || reach < 3.4 ? low[Math.floor(roll() * low.length)] : key;
+      if (!mate) continue;
       const size =
         mate === key ? k * (0.6 + roll() * 0.25) : 0.7 + roll() * 0.6;
       const far = reach + reachOf(known(mate)) * size + 0.6 + roll() * 2;
@@ -1475,6 +1509,158 @@ function cliffs(
       k,
       k,
       flush,
+    );
+  }
+}
+/**
+ * A yard dug into the ground: walls of large earth blocks in steps, a lid of
+ * grass that hangs over in teeth, a few trees on top.
+ */
+function walls(site: Site, b: Rect, put: Put, roll: () => number) {
+  const { color } = site.ground;
+  const cell = (v: number) => Math.round(v / 2) * 2;
+  const sides: [number, number, number, number][] = [
+    [0, -1, b.w, b.d],
+    [1, 0, b.d, b.w],
+    [0, 1, b.w, b.d],
+    [-1, 0, b.d, b.w],
+  ];
+  sides.forEach(([dx, dz, long, across], q) => {
+    const n = Math.round((long + 36) / 34);
+    const pitch = (long + 36) / n;
+    const at = (u: number, out: number, y: number) => [
+      b.x + dx * (across / 2 + out) + dz * u,
+      y,
+      b.z + dz * (across / 2 + out) + dx * u,
+    ];
+    const dims = (u: number, h: number, out: number) =>
+      dx ? [out, h, u] : [u, h, out];
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) * pitch - (long + 36) / 2;
+      // Two steps, the back one higher. Neighbours differ in height and depth.
+      for (const [k, [deep, from]] of [
+        [28, -1],
+        [26, 27],
+      ].entries()) {
+        const own = 0.11 * (i % 3) + 0.05 * q;
+        const h = cell((k ? 40 : 24) + ((i * 7 + q * 3) % 4) * 4) + own;
+        const out = from + deep / 2 + ((i + k) % 2) * 2 + own;
+        const name = `Wall${q}_${i}_${k}`;
+        const grass = (i + k) % 2 ? color : lighter(color, 0.12);
+        put(
+          name,
+          at(u, out, h / 2 - 1),
+          dims(pitch + 0.4, h, deep),
+          (i + k + q) % 2 ? "8f5f3a" : "9b6942",
+          "Plastic",
+        );
+        // A darker band gives the high face a middle.
+        put(
+          name + "Band",
+          at(u, out - deep / 2 - 0.2, h * 0.36),
+          dims(pitch * 0.7, 6, 1.2),
+          "7d5231",
+          "Plastic",
+          { solid: false },
+        );
+        put(
+          name + "Top",
+          at(u, out - 1, h),
+          dims(pitch + 0.4, 2, deep + 2),
+          grass,
+          "Plastic",
+        );
+        const teeth = 4;
+        for (let j = 0; j < teeth; j++) {
+          const drop = cell(3 + roll() * 7);
+          put(
+            `${name}Tooth${j}`,
+            at(
+              u + ((j + 0.5) / teeth - 0.5) * pitch,
+              out - deep / 2 - 1.4,
+              h - drop / 2 - 0.9,
+            ),
+            dims(pitch / teeth - (j % 2) * 2, drop, 1.3),
+            grass,
+            "Plastic",
+            { solid: false },
+          );
+        }
+        if ((i + k + q) % 3 === 0) {
+          const grow = 1.2 + roll() * 0.6;
+          const spot = [u + (roll() - 0.5) * pitch * 0.5, out + 2] as const;
+          put(
+            name + "Trunk",
+            at(spot[0], spot[1], h + 1 + 2.5 * grow),
+            [2, 5 * grow, 2],
+            "7a4f2e",
+            "Plastic",
+            { solid: false },
+          );
+          for (let j = 0; j < 3; j++)
+            put(
+              `${name}Leaf${j}`,
+              at(spot[0], spot[1], h + 1 + (5.6 + j * 3) * grow),
+              [(9 - j * 2.4) * grow, 3 * grow, (9 - j * 2.4) * grow],
+              darker(color, j % 2 ? 0.16 : 0.3),
+              "Plastic",
+              { solid: false },
+            );
+        }
+      }
+    }
+  });
+}
+/** Houses behind the edge. Rows of windows tell that they are houses. */
+function skyline(tone: string, b: Rect, put: Put, roll: () => number) {
+  const n = Math.min(26, Math.round((b.w + b.d) / 26));
+  for (let i = 0; i < n; i++) {
+    const far = 78 + (i % 3) * 30;
+    const [x, z] = perimeter(
+      { ...b, w: b.w + far * 2, d: b.d + far * 2 },
+      (i + 0.3 + roll() * 0.4) / n,
+    );
+    const w = 26 + Math.round(roll() * 5) * 4,
+      h = 84 + ((i * 5) % 7) * 14;
+    const wall = i % 3 ? lighter(tone, (i % 4) * 0.09) : darker(tone, 0.12);
+    put(`House${i}`, [x, h / 2 - 2, z], [w, h, w], wall, "SmoothPlastic", {
+      solid: false,
+    });
+    // Bands of glass run around, a lift house and a mast stand on the roof.
+    const rows = Math.floor((h - 34) / 13);
+    for (let k = 0; k < rows; k++)
+      put(
+        `House${i}Glass${k}`,
+        [x, h - 10 - k * 13, z],
+        [w + 0.6, 6, w + 0.6],
+        (i + k) % 4 ? "bfe6ff" : "ffe9a8",
+        "SmoothPlastic",
+        { solid: false },
+      );
+    for (const s of [-1, 1])
+      put(
+        `House${i}Rib${s < 0 ? "L" : "R"}`,
+        [x + s * w * 0.2, h / 2 - 2, z],
+        [2.4, h, w + 1.2],
+        wall,
+        "SmoothPlastic",
+        { solid: false },
+      );
+    put(
+      `House${i}Ribs`,
+      [x, h / 2 - 2, z],
+      [w + 1.2, h, 2.4],
+      wall,
+      "SmoothPlastic",
+      { solid: false },
+    );
+    put(
+      `House${i}Roof`,
+      [x, h + 1.5, z],
+      [w * 0.5, 7, w * 0.4],
+      darker(tone, 0.2),
+      "SmoothPlastic",
+      { solid: false },
     );
   }
 }
@@ -2393,8 +2579,12 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       "Rim",
       [0, 0.26 - 0.6, 0],
       [a.width + 3, 1.2, a.depth + 3],
-      (a.material ?? stuff) === "Grass" ? "e9dfc4" : "ece8dc",
-      "Concrete",
+      site.ground.material === "Plastic"
+        ? darker(a.color ?? site.ground.color, 0.12)
+        : (a.material ?? stuff) === "Grass"
+          ? "e9dfc4"
+          : "ece8dc",
+      site.ground.material === "Plastic" ? "Plastic" : "Concrete",
       a.round ? { form: "round" } : {},
     );
   // Markers used by story, triggers, cameras and sound.
@@ -2491,8 +2681,16 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     // Readable from both sides.
     board.Reverse = turnedSign(tools.sign(r.sign));
   }
-  trims(a, wide, deep, put, top);
-  border(a, wide, deep, put, site.cover?.includes("DryGrass"));
+  // Studs are their own pattern, lines on them look like a sports ground.
+  if (site.ground.material !== "Plastic") trims(a, wide, deep, put, top);
+  border(
+    a,
+    wide,
+    deep,
+    put,
+    site.cover?.includes("DryGrass"),
+    site.ground.material === "Plastic",
+  );
   const items = tools.furnishings(r);
   const dressed = items.length > 0;
   const tile = builder(m, flat(add(center, [0, top, 0])));
@@ -2548,7 +2746,8 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   if (r.things?.some((t) => t.to?.length))
     buildWorkings(r.things, put, top, wide, deep);
   if (
-    !dressed ||
+    // A start somebody drew needs no arrows and benches on top.
+    !(dressed || (a.role === "start" && a.set?.length)) ||
     [
       "plot",
       "sell",
@@ -2573,11 +2772,13 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       a,
       roll: dice(w.seed ?? 0, r.id),
       prop: !!r.prop,
+      studs: site.ground.material === "Plastic",
       goods:
         site.goods && site.models?.[site.goods]
           ? partsOf(site.models[site.goods])
           : undefined,
     });
+  if (a.opens) door(put, top, a.accent ?? "ffd23f");
 }
 const turnedSign = (sign: Node): Node => ({
   ...sign,
@@ -3142,11 +3343,14 @@ function border(
   deep: number,
   put: Put,
   dry = false,
+  studs = false,
 ) {
   if (a.border === "none") return;
   const look = {
     curb: [0.8, 1, "d9d5c8", "Concrete"],
-    fence: [3.6, 0.5, dry ? "5e554c" : "f3e6cc", "Wood"],
+    fence: studs
+      ? [4.4, 1, "a06a3e", "Plastic"]
+      : [3.6, 0.5, dry ? "5e554c" : "f3e6cc", "Wood"],
     hedge: [3.4, 1.8, dry ? "4b4a3c" : "4c9a4c", "Grass"],
     wall: [7, 1.4, "8f897c", "Brick"],
   }[a.border] as [number, number, string, string];
@@ -3165,7 +3369,7 @@ function border(
       put(
         `Border${name}Bar${y < 2 ? 0 : 1}`,
         [x, 0.3 + y, z],
-        [w, 0.4, d],
+        [w, studs ? 1 : 0.4, d],
         color,
         material,
       );
@@ -3236,6 +3440,8 @@ type Feature = (f: {
   roll: () => number;
   prop: boolean;
   goods?: Parts;
+  /** The world is made of studs, so nothing here is marble or neon. */
+  studs: boolean;
   /** Same area seen from behind, for parts that look away from the entrance. */
   back: Put;
   sign: (text: string) => Node;
@@ -3265,11 +3471,165 @@ export const machines = [
   ["Scanner", "the scanner"],
   ["Pack", "the packer"],
 ] as const;
+/** A round plate that shows whose turn it is, a rack for what is lifted, a sign. */
+function ownStation(
+  put: Put,
+  n: string,
+  [x, top, z]: number[],
+  accent: string,
+  text: Node,
+) {
+  const round = { form: "round" as const };
+  put(n + "Rim", [x, top + 0.15, z], [9, 0.3, 9], "f7f3ea", "Plastic", round);
+  put(n + "Glow", [x, top + 0.3, z], [7.6, 0.3, 7.6], "57e08a", "Neon", round);
+  put(n, [x, top + 0.5, z], [5, 0.2, 5], "f7f3ea", "Plastic");
+  for (const s of [-1, 1]) {
+    const side = s < 0 ? "L" : "R";
+    put(
+      n + "Post" + side,
+      [x + s * 3, top + 1.8, z + 3.6],
+      [1, 3.6, 1.6],
+      "3a3f4b",
+      "Plastic",
+    );
+    put(
+      n + "Fork" + side,
+      [x + s * 3, top + 3.8, z + 4.4],
+      [1, 1.4, 0.6],
+      "3a3f4b",
+      "Plastic",
+    );
+  }
+  put(
+    n + "Board",
+    [x, top + 7.6, z + 5.6],
+    [10.6, 3.8, 0.6],
+    accent,
+    "Plastic",
+  );
+  put(
+    n + "Sign",
+    [x, top + 7.6, z + 5.3],
+    [9.8, 3, 0.5],
+    "2b2f3a",
+    "SmoothPlastic",
+  ).Sign = text;
+  put(
+    n + "SignPost",
+    [x, top + 3.4, z + 5.8],
+    [1, 6.8, 0.8],
+    "7a4f2e",
+    "Plastic",
+  );
+}
+/** Pads of stacked blocks and a board with the best throws, for studs. */
+function ramp(
+  put: Put,
+  back: Put,
+  wide: number,
+  deep: number,
+  top: number,
+  a: NonNullable<Room["area"]>,
+  sign: (text: string) => Node,
+) {
+  const accent = a.accent ?? "ffd23f";
+  for (const [i, x] of padsAt(a).entries()) {
+    const n = "Launch" + (i + 1);
+    put(n + "Base", [x, top + 0.2, 0], [12, 0.4, 12], "f7f3ea", "Plastic");
+    put(n + "Step", [x, top + 0.45, 0], [10, 0.5, 10], accent, "Plastic");
+    back(n, [-x, top + 0.8, 0], [6, 0.3, 6], "ff4b4b", "Plastic");
+    // Arrows point the way it goes.
+    for (const s of [-1, 1])
+      put(
+        `${n}Arrow${s < 0 ? "L" : "R"}`,
+        // The upper one lies on the other, so their ends do not flicker.
+        [x + s * 1, top + 1 + (s > 0 ? 0.03 : 0), 0],
+        [0.9, 0.12, 3.6],
+        "ffffff",
+        "SmoothPlastic",
+        { solid: false, tilt: [0, s * -38, 0] },
+      );
+  }
+  // Beside the way on, behind the pads, so it never hides one.
+  const x = -(wide / 2 - 14),
+    z = deep / 2 - 4;
+  put("RecordsBack", [x, top + 8, z], [22, 13, 1], "8a5a34", "Plastic");
+  put("RecordsHat", [x, top + 15, z], [24, 1.6, 2.4], accent, "Plastic");
+  put(
+    "Records",
+    [x, top + 8, z - 0.7],
+    [20, 11, 0.6],
+    "1f2a44",
+    "SmoothPlastic",
+  ).Sign = sign("HIGHEST ON THIS SERVER");
+  for (const s of [-1, 1])
+    put(
+      s < 0 ? "RecordsLegL" : "RecordsLegR",
+      [x + s * 9, top + 1, z],
+      [2, 2, 2],
+      "8a5a34",
+      "Plastic",
+    );
+}
+/** A pen in a world of studs: open grass, wooden posts, a gate with a name. */
+function paddock(
+  put: Put,
+  deep: number,
+  top: number,
+  a: NonNullable<Room["area"]>,
+  sign: (text: string) => Node,
+) {
+  const accent = a.accent ?? "ffd23f";
+  const wood = "8a5a34";
+  const floor = a.color ?? padTones.pen[0];
+  slotsAt(a).forEach(([x, z], i) => {
+    const n = "Slot" + (i + 1);
+    put(n + "Foot", [x, top + 0.1, z], [8, 0.2, 8], darker(floor, 0.16), "Plastic");
+    put(n, [x, top + 0.2, z], [6, 0.2, 6], lighter(floor, 0.22), "Plastic");
+  });
+  const front = -deep / 2,
+    back = deep / 2;
+  const round = { form: "round" as const };
+  put("DropRing", [0, top + 0.15, front + 12], [10, 0.3, 10], "57e08a", "Neon", round);
+  put("Drop", [0, top + 0.35, front + 12], [6, 0.3, 6], "f7f3ea", "Plastic");
+  put("MoreRing", [0, top + 0.15, back - 8], [8, 0.3, 8], "3aa0ff", "Neon", round);
+  put("More", [0, top + 0.35, back - 8], [5, 0.3, 5], "f7f3ea", "Plastic");
+  put("MoreBoard", [0, top + 5, back - 3.2], [13, 5.4, 0.8], wood, "Plastic");
+  put(
+    "MoreSign",
+    [0, top + 5, back - 3.7],
+    [12, 4.4, 0.4],
+    "2f7de0",
+    "SmoothPlastic",
+  ).Sign = sign("New place");
+  for (const s of [-1, 1]) {
+    const n = s < 0 ? "L" : "R";
+    put("MoreLeg" + n, [s * 4.6, top + 1.2, back - 3.2], [1, 2.4, 1], wood, "Plastic");
+    put("Gate" + n, [s * 8.5, top + 5.5, front + 1.4], [2.4, 11, 2.4], wood, "Plastic");
+    put("GateFoot" + n, [s * 8.5, top + 0.8, front + 1.4], [3.6, 1.6, 3.6], darker(accent, 0.1), "Plastic");
+    put("GateHat" + n, [s * 8.5, top + 11.8, front + 1.4], [3.6, 1.6, 3.6], accent, "Plastic");
+  }
+  put("GateTop", [0, top + 11, front + 1.4], [20, 1.6, 1.6], wood, "Plastic");
+  put(
+    "Owner",
+    [0, top + 8.6, front + 1.2],
+    [14, 3.6, 0.8],
+    accent,
+    "SmoothPlastic",
+  ).Sign = sign("Free pen");
+}
+/** A plate in front of whatever stands here opens a window. */
+function door(put: Put, top: number, accent: string) {
+  const round = { form: "round" as const };
+  put("OpensRing", [0, top + 0.15, -4], [8, 0.3, 8], accent, "Neon", round);
+  put("Opens", [0, top + 0.35, -4], [5, 0.3, 5], "f7f3ea", "Plastic");
+}
 /** What the role of an area looks like. Parts keep fixed names, so code finds them. */
 const features: Partial<Record<(typeof roles)[number], Feature>> = {
   // Pads look away from the entrance, so launches leave over the back edge.
-  launch: ({ put, back, wide, deep, top, a, sign }) => {
+  launch: ({ put, back, wide, deep, top, a, sign, studs }) => {
     const accent = a.accent ?? "ffd23f";
+    if (studs) return ramp(put, back, wide, deep, top, a, sign);
     const dark = darker(accent, 0.45);
     const flush = { solid: false };
     for (const [i, x] of padsAt(a).entries()) {
@@ -3380,8 +3740,9 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
         "Metal",
       );
   },
-  pen: ({ put, wide, deep, top, a, sign }) => {
+  pen: ({ put, wide, deep, top, a, sign, studs }) => {
     const accent = a.accent ?? "ffd23f";
+    if (studs) return paddock(put, deep, top, a, sign);
     slotsAt(a).forEach(([x, z], i) => {
       const n = "Slot" + (i + 1);
       put(n + "Foot", [x, top + 0.25, z], [7.6, 0.5, 7.6], "f0ead8", "Marble", {
@@ -3483,6 +3844,8 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
     stationsAt(a).forEach(([x, z], i) => {
       const n = "Station" + (i + 1);
       const tone = tones[i % tones.length];
+      if (a.stations === "own")
+        return ownStation(put, n, [x, top, z], accent, sign("Training"));
       if (a.stations === "treadmills")
         return treadmill(put, n, [x, top, z], i, tone, sign("Training"));
       put(

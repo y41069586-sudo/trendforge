@@ -57,7 +57,17 @@ function S:Text(label: any, role: string?)
 	if S.cfg.lettering > 0 then
 		local line = child(label, "UIStroke", "Letters")
 		line.Color = S.colors.edge
-		line.Thickness = S.cfg.lettering
+		local edge = { line.Color.R, line.Color.G, line.Color.B }
+		local function fit()
+			local c = label.TextColor3
+			line.Thickness = if S.rules.outlined({ c.R, c.G, c.B }, edge) then S.cfg.lettering else 0
+		end
+		fit()
+		-- Whoever colours the words later gets the outline that goes with it.
+		if not label:GetAttribute("Lettered") then
+			label:SetAttribute("Lettered", true)
+			label:GetPropertyChangedSignal("TextColor3"):Connect(fit)
+		end
 	elseif S.cfg.solid < 0.5 then
 		label.TextStrokeTransparency = 0.6
 	end
@@ -65,7 +75,8 @@ end
 -- Text without a plate, straight over the world.
 function S:Loose(label: any, role: string?)
 	S:Text(label, role)
-	if not S.rules.light(S.colors.panel.R, S.colors.panel.G, S.colors.panel.B) then
+	-- Outlined words over the world are bright whatever colour the windows have.
+	if S.cfg.lettering > 0 or not S.rules.light(S.colors.panel.R, S.colors.panel.G, S.colors.panel.B) then
 		label.TextColor3 = Color3.fromRGB(250, 247, 240)
 	end
 	if S.cfg.lettering == 0 then

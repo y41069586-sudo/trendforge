@@ -1,0 +1,393 @@
+/**
+ * Puts one moment of scripts/live.luau together: the world drawn by look.py and
+ * the interface on top of it.
+ *
+ *   node scripts/frame.mjs <moment.json> <out.png> [width]
+ *
+ * Needs bpy for the world and Playwright for the interface. FONTS may name a
+ * folder with <FontName>.woff2, otherwise a common font stands in. The result
+ * is a preview, never a Roblox screenshot.
+ */
+import { spawn } from "node:child_process";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { drawKit } from "../src/kit.ts";
+import { partsOf } from "../src/models.ts";
+import { pose } from "../src/shapes.ts";
+
+const [file, out, wide = "1280"] = process.argv.slice(2);
+const m = JSON.parse(readFileSync(file, "utf8"));
+const W = 1280,
+  H = 720,
+  width = +wide;
+const c = m.camera.at;
+const mul = (r, v) => [
+  r[0] * v[0] + r[1] * v[1] + r[2] * v[2],
+  r[3] * v[0] + r[4] * v[1] + r[5] * v[2],
+  r[6] * v[0] + r[7] * v[1] + r[8] * v[2],
+];
+const cross = (a, b) =>
+  a.map((_, i) => {
+    const j = (i + 1) % 3,
+      k = (i + 2) % 3;
+    return a[j] * b[k] - a[k] * b[j];
+  });
+const hex = (t) => [0, 2, 4].map((i) => parseInt(t.slice(i, i + 2), 16) / 255);
+// Players as simple figures, their avatars exist only in Roblox.
+const looks = [
+  { shirt: "3aa0ff", hair: "3a2a20" },
+  { shirt: "ff4b4b", hat: "ffd21f" },
+  { shirt: "7ddc4a", hair: "ffcf5a" },
+  { shirt: "9b5cff", hair: "2b2f3a", skin: "8a5a3c" },
+  { shirt: "ff8fc4", hair: "6a3a20" },
+];
+const extra = (m.people ?? []).flatMap((at, i) =>
+  partsOf(drawKit({ kind: "figure", ...looks[i % looks.length] })).map((p) => {
+    const r = at.slice(3);
+    const spot = mul(r, p.offset).map((v, k) => v + at[k] - (k === 1 ? 3 : 0));
+    const { shape, size, rotation: q } = pose(p.form, p.size, p.tilt);
+    const own = [0, 1, 2].map((k) => mul(r, q.slice(k * 3, k * 3 + 3)));
+    return {
+      name: "Person",
+      size,
+      cframe: [...spot, ...[0, 1, 2].flatMap((k) => own.map((o) => o[k]))],
+      color: p.color,
+      material: p.material ?? "SmoothPlastic",
+      shape: p.form === "egg" ? "Egg" : shape,
+    };
+  }),
+);
+const eye = c.slice(0, 3),
+  ahead = [-c[5], -c[8], -c[11]];
+const air = m.air.color;
+const night = m.air.clock < 6.2 || m.air.clock > 18.8;
+const job = {
+  size: [width, Math.round((width * H) / W)],
+  samples: 14,
+  sky: night ? air : "3fa9ff",
+  horizon: air,
+  ambient: night ? 0.75 : 0.85,
+  sun: [-0.4, 0.8, 0.5],
+  sunny: night ? 2 : 3.4,
+  extra,
+  shots: [
+    {
+      out: out + ".world.png",
+      eye,
+      at: eye.map((v, i) => v + ahead[i]),
+      fov: m.camera.fov,
+    },
+  ],
+};
+writeFileSync(out + ".job.json", JSON.stringify(job));
+const world = new Promise((done, fail) => {
+  const run = spawn("python3", ["scripts/look.py", file, out + ".job.json"], {
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  let said = "";
+  run.stderr.on("data", (d) => (said += d));
+  run.on("close", (code) => (code ? fail(Error(said.slice(-600))) : done()));
+});
+
+// ---------------------------------------------------------------- interface
+const esc = (t) =>
+  t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>");
+const fonts = [...new Set(m.screen.map((r) => r.bold).filter(Boolean))];
+const faces = fonts
+  .map((f) => {
+    const path = `${process.env.FONTS ?? ""}/${f}.woff2`;
+    return process.env.FONTS && existsSync(path)
+      ? `@font-face{font-family:"${f}";src:url(data:font/woff2;base64,${readFileSync(path, "base64")})}`
+      : "";
+  })
+  .join("");
+const pictures = [];
+const boxes = m.screen
+  .map((r) => {
+    const gone =
+      r.clip &&
+      (r.y > r.clip[1] ||
+        r.y + r.h < r.clip[0] ||
+        r.x > r.clip[3] ||
+        r.x + r.w < r.clip[2]);
+    if (gone || r.w < 1 || r.h < 1) return "";
+    const css = [`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`];
+    if (r.round)
+      css.push(`border-radius:${Math.min(r.round, r.w / 2, r.h / 2)}px`);
+    if (r.turn) css.push(`transform:rotate(${r.turn}deg)`);
+    let fill = "";
+    if (r.clear < 1) {
+      const paint = r.tones
+        ? `linear-gradient(${r.slope + 90}deg,#${r.tones[0]},#${r.tones[1]})`
+        : "#" + r.color;
+      // A veil is a band of light, only its middle shows.
+      const mask = r.veil
+        ? `-webkit-mask-image:linear-gradient(${r.veil[0] + 90}deg,${r.veil
+            .slice(1)
+            .map(([t, v]) => `rgba(0,0,0,${1 - v}) ${t * 100}%`)
+            .join(",")});`
+        : "";
+      fill = `<i style="background:${paint};opacity:${1 - r.clear};${mask}"></i>`;
+    }
+    if (r.stroke && r.strokeSize && (r.clear < 1 || r.class !== "TextLabel"))
+      css.push(`box-shadow:0 0 0 ${r.strokeSize}px #${r.stroke}`);
+    if (r.clip) {
+      const [t, b, l, rr] = r.clip;
+      css.push(
+        `clip-path:inset(${t - r.y}px ${r.x + r.w - rr}px ${r.y + r.h - b}px ${l - r.x}px)`,
+      );
+    }
+    let words = "";
+    if (r.text && r.textClear < 1) {
+      const size = r.scaled ? 0 : r.textSize;
+      words = `<b data-fit="${r.scaled ? Math.min(r.maxText, r.h) : 0}" style="font-family:'${r.bold}','DejaVu Sans',sans-serif;font-size:${size}px;color:#${r.textColor};opacity:${1 - r.textClear};text-align:${r.align.toLowerCase()};justify-content:${{ Left: "flex-start", Right: "flex-end" }[r.align] ?? "center"};${r.letters ? `-webkit-text-stroke:${r.letters * 2}px #14181f;paint-order:stroke fill;` : ""}"><span>${esc(r.text)}</span></b>`;
+    }
+    let canvas = "";
+    if (r.picture) {
+      pictures.push({ ...r.picture, w: r.w, h: r.h });
+      canvas = `<canvas id="p${pictures.length - 1}" width="${Math.ceil(r.w * 2)}" height="${Math.ceil(r.h * 2)}"></canvas>`;
+    }
+    return `<div title="${esc(r.name)}" style="${css.join(";")}">${fill}${canvas}${words}</div>`;
+  })
+  .join("");
+// Names above finds and players hang in the world.
+const right = [c[3], c[6], c[9]],
+  up = cross(right, ahead);
+const tall = 1 / Math.tan((m.camera.fov * Math.PI) / 360);
+const tags = (m.tags ?? [])
+  .map((t) => {
+    const d = t.at.map((v, i) => v - eye[i]);
+    const deep = d.reduce((s, v, i) => s + v * ahead[i], 0);
+    if (deep < 2 || (t.far && deep > t.far)) return null;
+    const x =
+      W / 2 +
+      (((d.reduce((s, v, i) => s + v * right[i], 0) / deep) * tall) / 2) * H;
+    const y =
+      H / 2 -
+      (((d.reduce((s, v, i) => s + v * up[i], 0) / deep) * tall) / 2) * H;
+    const scale = (tall * H) / 2 / deep;
+    return {
+      x,
+      y,
+      w: t.w * scale + t.pixels[0],
+      h: t.h * scale + t.pixels[1],
+      deep,
+      lines: t.lines,
+    };
+  })
+  .filter(
+    (t) =>
+      t && t.h > 9 && t.x > -100 && t.x < W + 100 && t.y > -40 && t.y < H + 40,
+  )
+  .sort((a, b) => b.deep - a.deep)
+  .map((t) => {
+    const lines = t.lines.reduce((n, l) => n + l.text.split("\n").length, 0);
+    return `<div style="left:${t.x - t.w / 2}px;top:${t.y - t.h / 2}px;width:${t.w}px;height:${t.h}px"><b data-fit="${t.h}" style="font-family:'${fonts[0] ?? ""}','DejaVu Sans';color:#${t.lines[0].color};-webkit-text-stroke:${Math.max(2, (t.h / lines) * 0.16)}px #14181f;paint-order:stroke fill"><span>${t.lines.map((l) => esc(l.text)).join("<br>")}</span></b></div>`;
+  })
+  .join("");
+/** Draws the small models of a ViewportFrame, far parts first. Runs in the page. */
+function paint(list) {
+  list.forEach((p, n) => {
+    const canvas = document.getElementById("p" + n),
+      g = canvas.getContext("2d");
+    g.scale(2, 2);
+    const v = p.camera,
+      lens = 1 / Math.tan((p.fov * Math.PI) / 360);
+    const quads = [];
+    const ring = (k, count) => {
+      const a = (2 * Math.PI * k) / count;
+      return [Math.cos(a), Math.sin(a)];
+    };
+    const forms = {
+      box: () => {
+        const f = [];
+        for (let axis = 0; axis < 3; axis++)
+          for (const s of [-1, 1]) {
+            const [a, b] = [0, 1, 2].filter((k) => k !== axis);
+            f.push(
+              [
+                [-1, -1],
+                [1, -1],
+                [1, 1],
+                [-1, 1],
+              ].map(([u, w]) => {
+                const q = [0, 0, 0];
+                q[axis] = s;
+                q[a] = u;
+                q[b] = w;
+                return q;
+              }),
+            );
+          }
+        return f;
+      },
+      rod: () => {
+        const f = [];
+        for (const s of [-1, 1])
+          f.push(Array.from({ length: 18 }, (_, k) => [s, ...ring(k, 18)]));
+        for (let k = 0; k < 18; k++)
+          f.push([
+            [-1, ...ring(k, 18)],
+            [1, ...ring(k, 18)],
+            [1, ...ring(k + 1, 18)],
+            [-1, ...ring(k + 1, 18)],
+          ]);
+        return f;
+      },
+      ball: () => {
+        const at = (i, j) => {
+          const a = (Math.PI * i) / 10,
+            b = (2 * Math.PI * j) / 16;
+          return [
+            Math.sin(a) * Math.cos(b),
+            Math.cos(a),
+            Math.sin(a) * Math.sin(b),
+          ];
+        };
+        const f = [];
+        for (let i = 0; i < 10; i++)
+          for (let j = 0; j < 16; j++)
+            f.push([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]);
+        return f;
+      },
+      wedge: () => {
+        const r = [
+          [-1, -1],
+          [-1, 1],
+          [1, 1],
+        ];
+        return [
+          ...[-1, 1].map((s) => r.map((q) => [s, ...q])),
+          ...r.map((q, i) => {
+            const w = r[(i + 1) % 3];
+            return [
+              [-1, ...q],
+              [1, ...q],
+              [1, ...w],
+              [-1, ...w],
+            ];
+          }),
+        ];
+      },
+    };
+    for (const part of p.parts) {
+      if (part.clear >= 1) continue;
+      const form =
+        part.mesh === "Sphere" || part.shape === "Ball"
+          ? "ball"
+          : part.shape === "Cylinder"
+            ? "rod"
+            : part.class === "WedgePart"
+              ? "wedge"
+              : "box";
+      const a = part.at,
+        half = part.size.map((s) => s / 2);
+      const middle = [a[0], a[1], a[2]];
+      for (const f of forms[form]()) {
+        const world = f.map((q) => {
+          const u = q.map((s, i) => s * half[i]);
+          return [0, 1, 2].map(
+            (i) =>
+              a[i] +
+              a[3 + i * 3] * u[0] +
+              a[4 + i * 3] * u[1] +
+              a[5 + i * 3] * u[2],
+          );
+        });
+        const mid = [0, 1, 2].map(
+          (i) => world.reduce((s, q) => s + q[i], 0) / world.length,
+        );
+        const e1 = world[1].map((s, i) => s - world[0][i]),
+          e2 = world[2].map((s, i) => s - world[0][i]);
+        let no = [
+          e1[1] * e2[2] - e1[2] * e2[1],
+          e1[2] * e2[0] - e1[0] * e2[2],
+          e1[0] * e2[1] - e1[1] * e2[0],
+        ];
+        let len = Math.hypot(...no);
+        if (len < 1e-9) {
+          no = mid.map((s, i) => s - middle[i]);
+          len = Math.hypot(...no) || 1;
+        }
+        no = no.map((s) => s / len);
+        if (no.reduce((s, q, i) => s + q * (mid[i] - middle[i]), 0) < 0)
+          no = no.map((s) => -s);
+        const eye = mid.map((s, i) => s - v[i]);
+        if (no.reduce((s, q, i) => s + q * eye[i], 0) >= 0) continue;
+        const spots = world.map((q) => {
+          const d = q.map((s, i) => s - v[i]);
+          const x = d[0] * v[3] + d[1] * v[6] + d[2] * v[9],
+            y = d[0] * v[4] + d[1] * v[7] + d[2] * v[10],
+            z = -(d[0] * v[5] + d[1] * v[8] + d[2] * v[11]);
+          return [
+            p.w / 2 + ((x / z) * lens * p.h) / 2,
+            p.h / 2 - ((y / z) * lens * p.h) / 2,
+            z,
+          ];
+        });
+        const lit = part.glow
+          ? 1
+          : Math.min(
+              1.12,
+              0.66 +
+                0.46 *
+                  Math.max(
+                    0,
+                    -no.reduce((s, q, i) => s + q * p.from[i], 0) /
+                      (Math.hypot(...p.from) || 1),
+                  ),
+            );
+        quads.push([
+          spots.reduce((s, q) => s + q[2], 0) / spots.length,
+          spots,
+          part.color,
+          lit,
+          part.clear,
+        ]);
+      }
+    }
+    quads.sort((a, b) => b[0] - a[0]);
+    for (const [, spots, color, lit, clear] of quads) {
+      const tone = [0, 2, 4].map((i) =>
+        Math.min(255, Math.round(parseInt(color.slice(i, i + 2), 16) * lit)),
+      );
+      g.globalAlpha = 1 - clear;
+      g.fillStyle = g.strokeStyle = `rgb(${tone})`;
+      g.lineWidth = 0.5;
+      g.beginPath();
+      spots.forEach((q, i) =>
+        i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]),
+      );
+      g.closePath();
+      g.fill();
+      g.stroke();
+    }
+  });
+  for (const b of document.querySelectorAll("b[data-fit]")) {
+    let size = +b.dataset.fit;
+    if (!size) continue;
+    const span = b.firstChild;
+    for (; size > 5; size *= 0.94) {
+      b.style.fontSize = size + "px";
+      if (
+        span.offsetWidth <= b.clientWidth + 1 &&
+        span.offsetHeight <= b.clientHeight + 1
+      )
+        break;
+    }
+  }
+}
+await world;
+const back = readFileSync(out + ".world.png", "base64");
+const html = `<meta charset=utf-8><style>${faces}*{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;position:relative;background:url(data:image/png;base64,${back}) 0 0/100% 100%}div{position:absolute}i,canvas,b{position:absolute;inset:0;width:100%;height:100%}i{border-radius:inherit}b{display:flex;align-items:center;font-weight:400;line-height:1.05;white-space:pre-wrap;text-align:center;justify-content:center}</style>${tags}${boxes}<script>${paint};document.fonts.ready.then(()=>{paint(${JSON.stringify(pictures)});document.title="done"})</script>`;
+const { chromium } = createRequire(import.meta.url)("playwright");
+const browser = await chromium.launch();
+const page = await browser.newPage({
+  viewport: { width: W, height: H },
+  deviceScaleFactor: width / W,
+});
+await page.setContent(html);
+await page.waitForFunction(() => document.title === "done");
+await page.screenshot({ path: out });
+await browser.close();
+for (const end of [".world.png", ".job.json"]) rmSync(out + end);

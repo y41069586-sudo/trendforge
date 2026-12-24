@@ -1,7 +1,7 @@
 {
   "id": "player/training",
   "title": "Training stations",
-  "summary": "Players raise a permanent strength at stations of an area with the role training (parts Station1, Station2, ...). Using a station starts repetitions with a visible motion, walking away ends them. Better stations are bought in order and add more per repetition. Server :Power(player), :Tier(player), :Next(player) returns the next tier and its price, :Add(player, amount) gives strength for anything else, .Factors holds functions(player) that multiply every gain. Signals Rep(player, gain, total), Bought(player, tier). Attributes Power and Tier on players. Saved.",
+  "summary": "Players raise a permanent strength at stations of an area with the role training (parts Station1, Station2, ...). Using a station starts repetitions with a visible motion, walking away ends them. Better stations are bought in order and add more per repetition. Server :Power(player), :Tier(player), :Next(player) returns the next tier and its price, :Add(player, amount) gives strength for anything else, .Factors holds functions(player) that multiply every gain. With levelStep repetitions fill a level bar and every level gives strength. A tier with a model shows it on its rack and in the hands. Signals Rep(player, gain, total), Bought(player, tier), Leveled(player, level). Attributes Power, Tier, Level, LevelPoints and LevelMax on players. Clients see plates in green, blue and red for theirs, next and later. Saved.",
   "genres": ["any"],
   "dependsOn": ["core/signal", "world/triggers", "economy/currency", "player/motion"],
   "config": {
@@ -9,6 +9,9 @@
     "seconds": { "type": "number", "min": 0.3, "max": 5, "default": 1, "description": "Time per repetition" },
     "motion": { "type": "enum", "values": ["lift", "run"], "default": "lift", "description": "What the body does at a station" },
     "word": { "type": "string", "maxLength": 20, "default": "Power", "description": "Name of the strength" },
+    "levelStep": { "type": "integer", "min": 0, "max": 100000, "default": 0, "description": "Strength per level. Then repetitions fill a level bar instead of counting directly. 0 for no levels" },
+    "levelFirst": { "type": "integer", "min": 1, "max": 1000000, "default": 40, "description": "Points for level 2" },
+    "levelGrowth": { "type": "number", "min": 1, "max": 3, "default": 1.12, "description": "Factor for each further level" },
     "tiers": {
       "type": "list",
       "maxItems": 12,
@@ -19,7 +22,8 @@
         "description": "One station",
         "fields": {
           "name": { "type": "string", "maxLength": 24, "description": "Shown name" },
-          "gain": { "type": "integer", "min": 1, "max": 1000000000, "description": "Strength per repetition" },
+          "gain": { "type": "integer", "min": 1, "max": 1000000000, "description": "Strength or points per repetition" },
+          "model": { "type": "string", "maxLength": 40, "default": "", "description": "Key in world.site.models of what is lifted, 8 to 10 studs wide along x. It stands on the station and lies in the hands. Needs stations own in the area" },
           "price": { "type": "integer", "min": 0, "max": 1000000000000, "description": "Coins, 0 is free" }
         }
       }

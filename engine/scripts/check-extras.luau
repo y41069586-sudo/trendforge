@@ -132,19 +132,38 @@ if perks and shop then
 		end
 		evidence.upgradesBought = (evidence.upgradesBought or 0) + 1
 	end
+	local nursery = world.system("economy/collection")
+	local grows = nursery and (nursery.cfg.growSeconds or 0) > 0
 	for _, product in perks.products do
 		save:Update(q, function(d)
+			if product.ripen and grows then
+				d.pen = { ["1"] = { kind = 1, born = 1e12 } }
+			end
 			d.credits = d.credits or {}
 			d.credits[product.key] = (d.credits[product.key] or 0) + 1
 			return true
 		end)
-		local had = coins(q)
+		local had, lucky = coins(q), save:Get(q).lucky or 0
+		assert(product.coins > 0 or product.lucky > 0 or product.ripen, "A purchase gives nothing: " .. product.key)
+		if product.ripen then
+			assert(grows, "Nothing grows, so this gives nothing: " .. product.key)
+			assert(nursery:Young(q), "The test find is already grown")
+		end
 		local credited = world.system("monetization/products").Credited
 		credited:Fire(q, product.key)
 		credited:Fire(q, product.key)
 		world.run(0.05)
 		local gained = coins(q) - had
-		assert(gained >= product.coins and gained < product.coins * 2, "A purchase is not credited exactly once: " .. product.key)
+		assert(gained >= product.coins and (product.coins == 0 or gained < product.coins * 2), "A purchase is not credited exactly once: " .. product.key)
+		assert((save:Get(q).lucky or 0) - lucky == product.lucky, "Lucky launches are not credited exactly once: " .. product.key)
+		if product.ripen then
+			assert(not nursery:Young(q), "Nothing grows up after buying " .. product.key)
+			save:Update(q, function(d)
+				d.pen = {}
+				return true
+			end)
+			nursery:Redraw(q)
+		end
 		evidence.products = (evidence.products or 0) + 1
 	end
 end

@@ -75,12 +75,19 @@ local function screen()
 	local bar = Instance.new("Frame")
 	bar.Name = "Meter"
 	bar.AnchorPoint = Vector2.new(0.5, 0)
-	bar.Position = UDim2.fromScale(0.5, 0.66)
-	bar.Size = UDim2.new(0.5, 0, 0, 34)
+	local tall = S.cfg.meter == "tower"
+	if tall then
+		bar.AnchorPoint = Vector2.new(0, 0.5)
+		bar.Position = UDim2.new(0.5, 90, 0.44, 0)
+		bar.Size = UDim2.new(0, 44, 0.5, 0)
+	else
+		bar.Position = UDim2.fromScale(0.5, 0.66)
+		bar.Size = UDim2.new(0.5, 0, 0, 34)
+	end
 	S.style:Panel(bar, "main")
 	bar.Visible = false
 	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(460, 34)
+	limit.MaxSize = if tall then Vector2.new(44, 330) else Vector2.new(460, 34)
 	limit.Parent = bar
 	-- Field colors follow the grades of the shared rules.
 	local tones = { Weak = "58636f", Good = "3f9ee8", Great = "8ce04a", Perfect = "ffc83d" }
@@ -88,8 +95,14 @@ local function screen()
 		local last = if i == 1 then 1 else S.rules.grades[i - 1].from
 		local field = Instance.new("Frame")
 		field.Name = g.name
-		field.Position = UDim2.new(g.from, 4, 0, 4)
-		field.Size = UDim2.new(last - g.from, -8 + 4, 1, -8)
+		-- The best field is wide enough to be seen, whatever the rules say.
+		if tall then
+			field.Position = UDim2.new(0, 4, 1 - last, 4)
+			field.Size = UDim2.new(1, -8, last - g.from, -4)
+		else
+			field.Position = UDim2.new(g.from, 4, 0, 4)
+			field.Size = UDim2.new(last - g.from, -8 + 4, 1, -8)
+		end
 		field.BackgroundColor3 = Color3.fromHex(tones[g.name])
 		field.BorderSizePixel = 0
 		field.Parent = bar
@@ -97,8 +110,8 @@ local function screen()
 	local needle = Instance.new("Frame")
 	needle.Name = "Needle"
 	needle.AnchorPoint = Vector2.new(0.5, 0.5)
-	needle.Position = UDim2.fromScale(0, 0.5)
-	needle.Size = UDim2.fromOffset(8, 46)
+	needle.Position = if tall then UDim2.fromScale(0.5, 1) else UDim2.fromScale(0, 0.5)
+	needle.Size = if tall then UDim2.fromOffset(60, 8) else UDim2.fromOffset(8, 46)
 	needle.BackgroundColor3 = S.style.colors.ink
 	needle.BorderSizePixel = 0
 	needle.ZIndex = 3
@@ -133,8 +146,82 @@ local function screen()
 	ui.odds = words(card, "Odds", UDim2.new(1, -20, 0, 26), UDim2.new(0.5, 0, 0, 54), 20)
 	card.Parent = gui
 	ui.card = card
+	if S.cfg.button then
+		S.controls()
+	end
 end
-local function pop(node: GuiObject)
+local pop: (GuiObject) -> ()
+-- The large button everybody finds: the object itself and what it does. Beside
+-- it launches that repeat by themselves and the lucky ones.
+S.showControls = function() end
+function S.controls()
+	-- On a layer of its own, windows cover it.
+	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Name = "Controls"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 7
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	gui:SetAttribute("Under", true)
+	gui.Parent = player:WaitForChild("PlayerGui")
+	local row = Instance.new("Frame")
+	row.Name = "Controls"
+	row.AnchorPoint = Vector2.new(0.5, 1)
+	row.Position = UDim2.new(0.5, 0, 1, -12)
+	row.Size = UDim2.fromOffset(420, 92)
+	row.BackgroundTransparency = 1
+	row.Parent = gui
+	local function key(name: string, text: string, x: number, wide: number, high: number, color: string, topic: string): TextButton
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.AnchorPoint = Vector2.new(0.5, 1)
+		button.Position = UDim2.new(0.5, x, 1, 0)
+		button.Size = UDim2.fromOffset(wide, high)
+		button.Text = text
+		button.TextSize = 30
+		S.style:Button(button, true, Color3.fromHex(color))
+		button.Activated:Connect(function()
+			S.net:Request(topic, {})
+		end)
+		button.Parent = row
+		return button
+	end
+	local main = key("Go", string.upper(S.cfg.action), 0, 210, 84, "ffd21f", "launch")
+	-- Room for the picture on its left.
+	main:SetAttribute("Inset", 66)
+	local view = Instance.new("ViewportFrame")
+	view.Name = "Picture"
+	view.BackgroundTransparency = 1
+	view.Position = UDim2.fromOffset(2, -10)
+	view.Size = UDim2.fromOffset(84, 90)
+	view.Ambient = Color3.fromRGB(200, 200, 205)
+	local eye = Instance.new("Camera")
+	eye.FieldOfView = 36
+	eye.CFrame = CFrame.lookAt(Vector3.new(2.4, 1.2, -9), Vector3.new(0, 0, 0))
+	eye.Parent = view
+	view.CurrentCamera = eye
+	view.ZIndex = 4
+	S.models:Make(S.cfg.object, { plain = true }).Parent = view
+	view.Parent = main
+	local auto = key("Auto", "AUTO", 160, 92, 62, "ff4b4b", "auto")
+	local lucky = key("Lucky", "LUCKY", -160, 92, 62, "7ddc4a", "lucky")
+	local function show()
+		row.Visible = not (player:GetAttribute("Flying") or player:GetAttribute("Busy") or S.metering)
+		local on = player:GetAttribute("AutoOn")
+		auto.Text = if on then "STOP" else "AUTO"
+		-- Grey-red as long as it is not owned.
+		auto:SetAttribute("Tone", Color3.fromHex(if on then "57e08a" elseif player:GetAttribute("AutoOwned") then "ff4b4b" else "b98585"))
+		local left = tonumber(player:GetAttribute("LuckyThrows")) or 0
+		lucky.Visible = left > 0
+		lucky.Text = `LUCKY\n{if player:GetAttribute("LuckyOn") then "ON" else left}`
+	end
+	S.showControls = show
+	for _, name in { "Flying", "Busy", "AutoOn", "AutoOwned", "LuckyThrows", "LuckyOn" } do
+		player:GetAttributeChangedSignal(name):Connect(show)
+	end
+	show()
+end
+function pop(node: GuiObject)
 	local scale = node:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
 	scale.Parent = node
 	scale.Scale = 1 - 0.6 * S.style.cfg.motion
@@ -164,6 +251,7 @@ local function release()
 	end
 	meter = nil
 	S.net:Request("release", { at = at })
+	S.metering = false
 	ContextActionService:UnbindAction("Release")
 	ui.tap.Visible = false
 	task.delay(0.25, function()
@@ -175,6 +263,8 @@ local function release()
 end
 local function start(data: any)
 	meter = { start = data.start, period = data.period }
+	S.metering = true
+	S.showControls()
 	ui.bar.Visible, ui.tap.Visible = true, true
 	ui.tip.Text = "Tap in the gold"
 	pop(ui.bar)
@@ -267,11 +357,11 @@ local function fill(index: number, path: (number) -> Vector3): Folder
 		floor.Parent = folder
 	end
 	-- A camera that looks up sees less of each height, so more stands there.
-	local count = if flat then 11 else 18
+	local count = if flat then 11 else 26
 	for i = 1, count do
 		local at = path(index - 1 + (i - 0.5) / count + if index == 1 then 0.12 else 0)
 		local turn = i * 2.4 + seed:NextNumber(-0.4, 0.4)
-		local far = if flat then seed:NextNumber(34, 78) else seed:NextNumber(26, 66)
+		local far = if flat then seed:NextNumber(34, 78) else seed:NextNumber(24, 58)
 		local offset = if flat
 			then Vector3.new(math.cos(turn) * far, seed:NextNumber(-34, -14), math.sin(turn) * far)
 			else Vector3.new(math.cos(turn) * far, seed:NextNumber(-8, 8), math.sin(turn) * far)
@@ -372,50 +462,138 @@ local function watch(data: any)
 	end)
 end
 local flying = false
+-- Only the shape of a find, black with a bright edge.
+local function outline(model: Model, on: boolean)
+	local edge = model:FindFirstChildOfClass("Highlight")
+	if on and not edge then
+		local h = Instance.new("Highlight")
+		h.FillColor = Color3.new(0, 0, 0)
+		h.FillTransparency = 0
+		h.OutlineColor = Color3.new(1, 1, 1)
+		h.OutlineTransparency = 0
+		h.DepthMode = Enum.HighlightDepthMode.Occluded
+		h.Parent = model
+	elseif edge and not on then
+		edge:Destroy()
+	end
+end
+local function plate(find: any, model: Model, parent: Instance): TextLabel
+	local tag = Instance.new("BillboardGui")
+	tag.Name = "Chance"
+	tag.Size = UDim2.fromScale(7, 2.2)
+	tag.StudsOffset = Vector3.new(0, 7.4, 0)
+	tag.AlwaysOnTop = true
+	tag.Adornee = model.PrimaryPart :: BasePart
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = 1
+	S.style:Loose(l, "title")
+	l.TextScaled = true
+	l.TextColor3 = Color3.fromHex(S.tiers[find.tier].color)
+	l.Text = `???\n1 in {S.short(find.odds)}`
+	l.Parent = tag
+	tag.Parent = parent
+	return l
+end
+local function called(find: any): string
+	return (if find.coat then find.coat .. " " else "") .. find.name
+end
 local function reveal(data: any, at: Vector3, camera: Camera, folder: Folder, sets: { [number]: Folder })
-	-- Nothing stands between the camera and the find.
+	local list = data.finds
+	-- Nothing stands between the camera and the finds.
 	for _, set in sets do
 		for _, node in set:GetChildren() do
-			if node:IsA("PVInstance") and node.Name ~= "Land" and (node:GetPivot().Position - at).Magnitude < 34 then
+			if node:IsA("PVInstance") and node.Name ~= "Land" and (node:GetPivot().Position - at).Magnitude < 26 + #list * 8 then
 				node:Destroy()
 			end
 		end
 	end
 	ui.zone.Text = ""
-	local tier = S.tiers[data.tier]
+	-- The rarest one names the moment.
+	local top = list[1]
+	for _, find in list do
+		if find.odds > top.odds then
+			top = find
+		end
+	end
+	local tier = S.tiers[top.tier]
 	local color = Color3.fromHex(tier.color)
-	local find = S.models:Make(data.model, { coat = data.coat, scale = 1.5 })
-	find.Name = "Reveal"
-	find.Parent = folder
-	-- Light rays turn slowly behind the find.
+	local shown: { { model: Model, side: number, tag: TextLabel? } } = {}
+	for i, find in list do
+		local model = S.models:Make(find.model, { coat = find.coat, scale = if #list > 1 then 1.25 else 1.5 })
+		model.Name = "Reveal"
+		model.Parent = folder
+		table.insert(shown, { model = model, side = (i - (#list + 1) / 2) * 9, tag = if #list > 1 then plate(find, model, folder) else nil })
+	end
+	local wait_ = S.cfg.suspense
+	local hidden = wait_ > 0
+	if hidden then
+		-- Everything around turns dark, only the outlines stay.
+		local wall = block("Backdrop", Vector3.new(420, 420, 1), CFrame.new(at + Vector3.new(0, 0, -24)), S.zoneColor(data.zone), Enum.Material.SmoothPlastic)
+		wall.Parent = folder
+		for _, s in shown do
+			outline(s.model, true)
+		end
+	end
+	-- Light rays turn slowly behind the finds.
 	local rays: { Part } = {}
 	for i = 1, 9 do
-		local ray = block("Ray", Vector3.new(1.6, 34, 0.3), CFrame.new(at), color, Enum.Material.Neon)
-		ray.Transparency = 0.45
+		local ray = block("Ray", Vector3.new(1.6, 34 + 8 * #list, 0.3), CFrame.new(at), if hidden then Color3.fromHex("8a4bff") else color, Enum.Material.Neon)
+		ray.Transparency = if hidden then 0.7 else 0.45
 		ray.Parent = folder
 		rays[i] = ray
 	end
-	if S.feel then
-		S.feel:Cue(if data.tier >= 3 or data.coat then "finish" else "reward", at)
+	local function present()
+		hidden = false
+		for i, s in shown do
+			outline(s.model, false)
+			if s.tag then
+				s.tag.Text = `{called(list[i])}\n1 in {S.short(list[i].odds)}`
+			end
+		end
+		for _, ray in rays do
+			ray.Color, ray.Transparency = color, 0.45
+		end
+		if S.feel then
+			S.feel:Cue(if top.tier >= 3 or top.coat then "finish" else "reward", at)
+		end
+		ui.name.Text = called(top)
+		ui.grade.Text = if top.tier >= 4 then string.upper(tier.name) elseif top.coat then string.upper(top.coat) else ""
+		ui.grade.TextColor3 = color
+		if ui.grade.Text ~= "" then
+			pop(ui.grade)
+		end
+		pop(ui.card)
 	end
 	ui.card.Visible = true
-	pop(ui.card)
 	ui.edge.Color = color
-	ui.name.Text = (if data.coat then data.coat .. " " else "") .. data.name
 	ui.name.TextColor3 = color
-	ui.odds.Text = `{tier.name}   1 in {data.odds}`
-	ui.grade.Text = if data.tier == 4 then "LEGENDARY" elseif data.coat then string.upper(data.coat) else ""
-	ui.grade.TextColor3 = color
-	if ui.grade.Text ~= "" then
-		pop(ui.grade)
+	ui.name.Text = "???"
+	ui.odds.Text = `{tier.name}   1 in {S.short(top.odds)}`
+	pop(ui.card)
+	if not hidden then
+		present()
+	elseif S.feel then
+		S.feel:Cue("gate", at)
 	end
 	local begin = os.clock()
-	while os.clock() - begin < S.rules.reveal - 0.3 and flying do
+	while os.clock() - begin < S.rules.reveal + wait_ - 0.3 and flying do
 		local t = os.clock() - begin
+		if hidden and t >= wait_ then
+			present()
+		end
+		local free = if hidden then 0 else t - wait_
 		local grow = 1 - (1 - math.min(1, t * 3)) ^ 3
-		local eye = at + Vector3.new(0, 4, 15 - grow * 2)
+		local back = 15 + (#list - 1) * 6
+		local eye = at + Vector3.new(0, 4, back - grow * 2)
 		camera.CFrame = CFrame.lookAt(eye, at + Vector3.new(0, 1.4, 0))
-		find:PivotTo(CFrame.new(at - Vector3.new(0, 2.2 - math.abs(math.sin(t * 5)) * 0.8, 0)) * CFrame.Angles(0, math.pi + math.sin(t * 2.2) * 0.7, 0))
+		for i, s in shown do
+			-- Outlines tremble, more and more, until they show themselves.
+			local shake = if hidden then math.sin(t * 34 + i) * 0.05 * (t / wait_) else 0
+			local hop = if hidden then 0 else math.abs(math.sin(free * 5 + i)) * 0.8
+			local turn = if hidden then math.pi + 0.35 else math.pi + math.sin(free * 2.2 + i) * 0.7
+			s.model:PivotTo(CFrame.new(at + Vector3.new(s.side, hop - 2.2, 0)) * CFrame.Angles(0, turn, shake))
+		end
 		for i, ray in rays do
 			ray.CFrame = CFrame.new(at + Vector3.new(0, 1, -7)) * CFrame.Angles(0, 0, i / 9 * math.pi + t * 0.5)
 		end
@@ -428,6 +606,7 @@ local function fly(data: any)
 	end
 	flying = true
 	meter = nil
+	S.metering = false
 	ui.bar.Visible, ui.tap.Visible = false, false
 	ui.tip.Text = ""
 	ContextActionService:UnbindAction("Release")
@@ -521,6 +700,7 @@ local function fly(data: any)
 	camera.CameraType = if kind == Enum.CameraType.Scriptable then Enum.CameraType.Custom else kind
 	restore()
 	others(true)
+	S.showControls()
 	ui.card.Visible = false
 	ui.grade.Text, ui.zone.Text, ui.count.Text = "", "", ""
 	player:SetAttribute("Flying", nil)
@@ -537,6 +717,14 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["player/launch"]
 	S.tiers = ctx.shared["economy/collection"].tiers
 	S.zones = ctx.world.site.zones
+	-- The night of a zone, for the moment before a find shows itself.
+	S.zoneColor = function(index: number): Color3
+		return Color3.fromHex(S.zones[index].sky):Lerp(Color3.fromHex("0b0716"), 0.8)
+	end
+	local hud = ctx.shared["ui/hud"]
+	S.short = if hud then hud.short else tostring
+	S.dock = ctx.systems["ui/dock"]
+	S.icons = ctx.systems["ui/icon"]
 	S.net = ctx.systems["core/net"]
 	S.models = ctx.systems["world/models"]
 	S.feel = ctx.systems["fx/feel"]
@@ -561,7 +749,8 @@ function S:Start()
 	RunService.PreRender:Connect(function()
 		local m = meter
 		if m then
-			ui.needle.Position = UDim2.fromScale(S.rules.marker(workspace:GetServerTimeNow() - m.start, m.period), 0.5)
+			local at = S.rules.marker(workspace:GetServerTimeNow() - m.start, m.period)
+			ui.needle.Position = if S.cfg.meter == "tower" then UDim2.fromScale(0.5, 1 - at) else UDim2.fromScale(at, 0.5)
 		end
 	end)
 	-- A respawn ends the show, so nobody stays stuck in the sky.

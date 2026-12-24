@@ -38,6 +38,8 @@ function M.coat(piece: Piece, coat: string?, i: number, n: number): (string | nu
 		return if i % 3 == 0 then "ffe48a" else "ffc12e", "Metal"
 	elseif coat == "Crystal" then
 		return if i % 3 == 0 then "e9fbff" else "8fe3ff", "Glass"
+	elseif coat == "Midnight" then
+		return if i % 4 == 0 then "b05cff" else "17102a", if i % 4 == 0 then "Neon" else "SmoothPlastic"
 	end
 	-- Prismatic: every part takes the next hue.
 	return (i - 1) / math.max(1, n), "Neon"

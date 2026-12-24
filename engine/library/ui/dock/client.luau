@@ -6,7 +6,9 @@ local open: any = nil
 local gui: ScreenGui
 local size = 50
 
-function S:Init(_cfg: any, ctx: any)
+function S:Init(cfg: any, ctx: any)
+	S.cfg = cfg
+	S.rooms = ctx.world and ctx.world.rooms or {}
 	S.style = ctx.systems["ui/style"]
 	S.icons = ctx.systems["ui/icon"]
 	S.rules = ctx.shared["ui/dock"]
@@ -419,7 +421,9 @@ function S:Arrange()
 			-- A wide button takes two places.
 			n += if w.wide then 2 else 1
 			local x, y = S.rules.place(if w.wide then n - 1 else n, size, 12, columns)
-			w.button.Position = UDim2.new(1, x - 14, 0, 142 + y)
+			w.button.Position = if S.cfg.side == "left"
+				then UDim2.fromOffset(14 - x, 78 + y)
+				else UDim2.new(1, x - 14, 0, 142 + y)
 		end
 	end
 end
@@ -430,18 +434,48 @@ function S:Start()
 			S:Arrange()
 		end)
 	end
+	-- Plates on the map open a window too: the shop at its counter.
+	local map = workspace:WaitForChild("Map")
+	for _, room in S.rooms do
+		local id = room.area and room.area.opens
+		local plate = id and map:WaitForChild(room.id):WaitForChild("Opens", 5)
+		if plate and plate:IsA("BasePart") then
+			local prompt = Instance.new("ProximityPrompt")
+			for _, w in windows do
+				if w.id == id then
+					prompt.ActionText = w.label
+				end
+			end
+			prompt.MaxActivationDistance = 11
+			prompt.RequiresLineOfSight = false
+			prompt.Triggered:Connect(function()
+				for _, w in windows do
+					if w.id == id then
+						w:Open()
+					end
+				end
+			end)
+			prompt.Parent = plate
+		end
+	end
 end
 -- Values at the edge of the screen would only peek out behind a window.
-local covered: ScreenGui? = nil
+-- Other interfaces that lie where windows open carry the attribute Under.
+local covered: { ScreenGui }? = nil
 local function cover(on: boolean)
 	if on and not covered then
-		local hud = player:WaitForChild("PlayerGui"):FindFirstChild("Status")
-		if hud and hud:IsA("ScreenGui") and hud.Enabled then
-			covered = hud
-			hud.Enabled = false
+		local list = {}
+		for _, node in player:WaitForChild("PlayerGui"):GetChildren() do
+			if node:IsA("ScreenGui") and node.Enabled and (node.Name == "Status" or node:GetAttribute("Under")) then
+				node.Enabled = false
+				table.insert(list, node)
+			end
 		end
+		covered = list
 	elseif not on and covered then
-		covered.Enabled = true
+		for _, node in covered do
+			node.Enabled = true
+		end
 		covered = nil
 	end
 end
@@ -505,7 +539,7 @@ function S:Window(options: any): any
 	local style = S.style
 	local button = Instance.new("TextButton")
 	button.Name = w.id
-	button.AnchorPoint = Vector2.new(1, 0)
+	button.AnchorPoint = Vector2.new(if S.cfg.side == "left" then 0 else 1, 0)
 	local wide = w.wide and style.cfg.variety > 0.6
 	w.wide = wide
 	button.Size = UDim2.fromOffset(if wide then size * 2 + 12 else size, size)

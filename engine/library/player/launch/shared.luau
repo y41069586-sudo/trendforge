@@ -1,7 +1,7 @@
 --!strict
 -- Timing, distance and the way through the zones. Same numbers on both sides.
 local M = {}
-export type Zone = { name: string, from: number }
+export type Zone = { name: string, from: number, height: number? }
 
 -- The marker swings from 0 to 1 and back, fastest in the middle.
 function M.marker(seconds: number, period: number): number
@@ -48,10 +48,20 @@ function M.progress(zones: { Zone }, reach: number): number
 	local low, high = edge(zones, i), edge(zones, i + 1)
 	return i - 1 + math.clamp(math.log(math.max(low, reach) / low) / math.log(high / low), 0.12, 0.96)
 end
+-- What the counter shows. Zones may name their height, the moon is where it is
+-- however strong a player has to be to get there.
 function M.metres(zones: { Zone }, progress: number): number
 	local i = math.clamp(math.floor(progress) + 1, 1, #zones)
 	local low, high = edge(zones, i), edge(zones, i + 1)
+	if zones[i].height then
+		low = math.max(1, zones[i].height :: number)
+		local after = zones[i + 1] and zones[i + 1].height
+		high = if after then after else low * low / math.max(1, zones[math.max(1, i - 1)].height or 1)
+	end
 	return low * (high / low) ^ (progress - (i - 1))
+end
+function M.shown(zones: { Zone }, reach: number): number
+	return M.metres(zones, M.progress(zones, reach))
 end
 function M.seconds(progress: number): number
 	return math.min(9, 2.2 + 1.05 * progress)
@@ -63,7 +73,12 @@ end
 M.reveal = 2.8
 function M.distance(n: number): string
 	if n >= 1e15 then
-		return string.format("%.1f ly", n / 9.46e15)
+		local ly = n / 9.46e15
+		return if ly >= 1e9
+			then string.format("%.1fB ly", ly / 1e9)
+			elseif ly >= 1e6 then string.format("%.1fM ly", ly / 1e6)
+			elseif ly >= 1e3 then string.format("%.0fK ly", ly / 1e3)
+			else string.format("%.1f ly", ly)
 	elseif n >= 1e9 then
 		return string.format("%.1fM km", n / 1e9)
 	elseif n >= 1e4 then
@@ -82,7 +97,7 @@ function M.goal(s: any): (string, string, string?)
 	elseif s.tier and s.coins >= s.tier.price then
 		return `Get the {s.tier.name}`, `Training gives +{s.tier.gain} per repetition`, "station"
 	elseif s.gear and s.coins >= s.gear.price then
-		return `Get the {s.gear.name}`, `Everything flies {s.gear.factor}x as far`, "gear"
+		return `Get the {s.gear.name}`, if s.lifts then `Every lift counts {s.gear.factor}x` else `Everything flies {s.gear.factor}x as far`, "gear"
 	elseif s.slot and s.full and s.coins >= s.slot then
 		return "Add a place to your pen", "More finds earn more coins", "more"
 	elseif s.nextZone and s.power * s.factor * 1.05 < s.nextZone.from then

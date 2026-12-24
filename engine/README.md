@@ -327,13 +327,18 @@ The owner called the first maps full and still empty, more geometry than Roblox.
 - **Bare walls.** `src/plain.ts` refuses a drawn map when any side of a building shows an empty square of 9 studs, or when fewer than two things stand within 9 studs of it. It measures, it does not judge taste. The first map of the flag game fails it, the new one passes.
 - **Pictures with light.** `python3 scripts/look.py geometry.json shots.json` renders sun, shadows, studs and signs on the processor, about 10 seconds per picture. It needs the free Python package `bpy`. The numbers of the stud are the same as in the game. The sun is placed for the picture, and it is still a Blender preview, not a Roblox screenshot.
 
+- **Yards.** `surround: "walls"` closes a studded map with stepped earth and grass, `skyline` puts towers behind it. A pen takes up to 24 `slots`, `stations: "own"` lets a gym show the bars of the game, `opens` puts down a plate that opens a window (Shop, Rewards, Collection). `cover: []` keeps a lawn bare. New kinds in the kit: `creature`, `scenery`, `bar`, `egg`.
+- **The running game.** `lune run scripts/live.luau game.rbxlx out.json 5` exports what the server builds after the start: stations, full pens. With moments (`play,meter,flight,outline,reveal,after,window:Shop`) it also runs the client of one player and writes camera, people and everything on the screen. `node scripts/frame.mjs out-play.json picture.png` draws both together. Fonts come from the folder in `FONTS`. Its first pictures showed three faults no gate had named: a button on top of the shop, dark letters with a dark outline and an almost empty sky. Labels, light, smooth figures and avatars are Roblox's own, so this is a preview too.
+
 Open: which face of a wedge Roblox counts as the slope is not documented, so both candidates get studs. The cost of 2,400 textures on a phone is unmeasured. The Ferris wheel stands still and nobody can ride it.
 
 The engine adds only extras the blueprint lists. `likeness` says how much two games share in map, flow and look.
 
 `concepts/wurf/spiele/` holds blueprint, spec and comparison of two games from one sentence, `abilities/team-throw.json` and `abilities/trick-course.json` what was written for them. All roles were answered by the same writer through `desk`, so the comparison is not independent. Tests read these files.
 
-Limits: nobody has seen either game in Studio. Weight, timing under real latency, camera and sound are unjudged. The emulated server cannot restart, so what is saved for tomorrow is not proven by a scenario.
+`concepts/wurf-ei/spiele/egg-up/` is the first game after a named hit ("Recreate Throw An Egg Into Space completely"). Kept close: launch meter, camera ride with distances, outline with odds, strength from lifting, levels, trails, twelve layers, pens, growth, offline coins, passes, codes, trading and the kind of map. Own: name, sixty creatures, twelve bars, all models, texts, prices, map in detail and the twist: what hatched falls back and has to be caught (`SkyCatch`, proven by four scenarios that fail without it). Sources were public pages about the game, nobody played it.
+
+Limits: nobody has seen these games in Studio. Weight, timing under real latency, camera and sound are unjudged. The emulated server cannot restart, so what is saved for tomorrow is not proven by a scenario.
 
 ## Learning a mechanic the engine does not know
 

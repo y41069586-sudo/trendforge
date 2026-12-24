@@ -24,8 +24,8 @@ export function line(
     size.map((v) => n2(Math.max(0.02, v))).join(","),
     color,
     material,
-    ...(tilt?.some((v) => Math.round(v))
-      ? [tilt.map((v) => Math.round(v) + 0).join(",")]
+    ...(tilt?.some((v) => Math.round(v) % 360)
+      ? [tilt.map((v) => (Math.round(v) % 360) + 0).join(",")]
       : []),
   ].join("|");
 }

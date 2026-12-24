@@ -26,6 +26,12 @@ return function(t: any)
 			end
 		end
 	end)
+	t.test("outlines go with letters of another brightness", function()
+		local dark, white = { 0.1, 0.13, 0.19 }, { 1, 1, 1 }
+		t.expect(M.outlined(white, dark)).toBe(true)
+		t.expect(M.outlined({ 1, 0.82, 0.13 }, dark)).toBe(true)
+		t.expect(M.outlined(dark, dark)).toBe(false)
+	end)
 	t.test("a pressed button sinks but keeps its edge", function()
 		t.expect(M.press(5)).toBe(4)
 		t.expect(M.press(0)).toBe(0)

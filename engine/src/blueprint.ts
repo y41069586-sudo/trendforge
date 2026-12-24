@@ -201,7 +201,10 @@ function standing(b: Blueprint, all: Ability[], world?: World) {
     const where = `numbers.goals.${i}.in`;
     let there: number[] | undefined;
     let slack = 0;
-    if (g.in.startsWith("map.")) {
+    if (g.in === "map.zones") {
+      if (!world) continue;
+      there = world.site?.zones?.map((z) => z.from) ?? [];
+    } else if (g.in.startsWith("map.")) {
       if (!world) continue;
       const ids = bare(g.in).split(">");
       const rooms = ids.map((id) => world.rooms.find((r) => r.id === id));
@@ -551,6 +554,10 @@ function names(spec: GameSpec) {
     ...(spec.world?.rooms.map((r) => r.id) ?? []),
     ...(spec.world?.site?.routes.map((r) => r.id) ?? []),
     ...Object.keys(spec.world?.site?.models ?? {}),
+    ...(spec.world?.site?.zones?.map((z) => z.name) ?? []),
+    ...[...spec.monetization.gamePasses, ...spec.monetization.products].map(
+      (p) => p.name,
+    ),
     ...spec.systems.map((s) => s.id),
     ...spec.custom.map((m) => m.name),
     ...(spec.scenarios ?? []).map((s) => s.name),
@@ -669,6 +676,7 @@ function levelRequest(
       "No wall shows an empty square of 9 studs, also not at its side or back: windows with frames and sills, beams, shelves, posters, plants. Every building has a path to its door and within 9 studs what its people use: fence, bench, crates, lamp, garden.",
       "People, animals and small stories bring a place to life. Shops and stands carry a name through sign.",
       "Bright, funny and busy games are built like most big Roblox games: ground and large blocks of the material Plastic, which shows studs, small details of SmoothPlastic, trees and hills of stacked blocks, strong plain colours, one calm green. Dark, quiet or realistic concepts use Wood, Brick, Slate and similar and no studs.",
+      "A game in one busy yard: surround walls closes it with stepped earth and grass, skyline puts towers of that colour behind. cover [] keeps the lawn bare. Areas next to each other share the lawn, pens take slots up to 24 and a fence, opens names the window a plate in the area opens (Shop, Rewards, Collection), stations own lets a gym hold your bars.",
       'Instead of lines a model may name something the engine draws well, in your colours: { "kit": { "kind": "house", … } }. Use it for what surrounds the special things, build the special things yourself.',
     ],
     kit: z.toJSONSchema(Kit, { io: "input" }),
@@ -695,6 +703,7 @@ export function compareRequest(
         things: [...new Set(r.area?.set?.map((s) => s.model))],
       })),
       surround: site?.surround,
+      zones: site?.zones?.map((z) => z.name),
       configs: spec.systems.map((s) => [
         s.id,
         JSON.stringify(s.config).slice(0, 600),
@@ -821,6 +830,8 @@ export async function designGame(
         "level-builder",
         levelRequest(concept, b, ways, last),
       )) as { world?: unknown };
+      // Asked again with its own short words. Unpacked kits are thousands of lines.
+      const short = structuredClone(answer.world);
       answer.world = unpackKit(answer.world);
       const findings = World.safeParse(answer.world).success
         ? [
@@ -831,7 +842,7 @@ export async function designGame(
             .error!.issues.slice(0, 16)
             .map((x) => x.path.join(".") + ": " + x.message);
       if (findings.length)
-        last = { world: answer.world, findings: findings.slice(0, 16) };
+        last = { world: short, findings: findings.slice(0, 16) };
       else world = answer.world;
     }
     if (!world)

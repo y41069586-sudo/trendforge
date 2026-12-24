@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { blend, line, type Line } from "./models.ts";
+import { bodies, creature } from "./creatures.ts";
+import { blend, line, partsOf, scaled, type Line } from "./models.ts";
+import { scenery } from "./scenery.ts";
+import { dice } from "./site.ts";
 
 /**
  * Things every place needs, drawn once with everything a person expects: a house
@@ -70,6 +73,55 @@ export const Kit = z.discriminatedUnion("kind", [
     kind: z.literal("bench"),
     wood: hex.default("c98a4b"),
     legs: hex.default("3a3f4b"),
+  }),
+  /** Something to find, own or fight. Rare ones carry more and tower over others. */
+  z.strictObject({
+    kind: z.literal("creature"),
+    body: z.enum(bodies),
+    main: hex,
+    second: hex,
+    glow: hex,
+    rarity: z.int().min(1).max(7).default(1),
+    /** Another number gives other ears, patterns and faces. */
+    seed: z.int().min(0).max(9999).default(1),
+  }),
+  /** Large things of a far zone: they float beside a flight or stand at the edge. */
+  z.strictObject({
+    kind: z.literal("scenery"),
+    what: z.enum(Object.keys(scenery) as [string, ...string[]]),
+    main: hex,
+    second: hex,
+    glow: hex,
+    seed: z.int().min(0).max(9999).default(1),
+  }),
+  /** What somebody lifts: a bar along x with two heads. */
+  z.strictObject({
+    kind: z.literal("bar"),
+    head: z
+      .enum([
+        "plates",
+        "stones",
+        "rings",
+        "crates",
+        "spikes",
+        "flames",
+        "crystals",
+        "planets",
+        "stars",
+      ])
+      .default("plates"),
+    main: hex,
+    second: hex,
+    grip: hex.default("c9d3dc"),
+    /** Size of the heads, 1 light to 6 giant. */
+    weight: z.int().min(1).max(6).default(2),
+  }),
+  z.strictObject({
+    kind: z.literal("egg"),
+    shell: hex,
+    marks: hex,
+    pattern: z.enum(["spots", "bands", "zigzag", "cracks"]).default("spots"),
+    glows: z.boolean().default(false),
   }),
 ]);
 export type Kit = z.infer<typeof Kit>;
@@ -550,6 +602,323 @@ const bench = (k: Of<"bench">): Line[] => [
   ]),
 ];
 
+const N = "Neon";
+const lively = (k: Of<"creature">): Line[] => {
+  const lines = creature(
+    k.body,
+    [k.main, k.second, k.glow],
+    Math.min(4, k.rarity),
+    dice(k.seed, k.body),
+  );
+  if (k.rarity < 5) return lines;
+  // Above legendary something of its own circles around it.
+  const out = lines.slice(0, 74);
+  const n = k.rarity === 5 ? 6 : 8;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const [x, z] = [Math.cos(a) * 3.6, Math.sin(a) * 3.6];
+    const y = 2.6 + Math.sin(a * 2) * (k.rarity - 4) * 0.5;
+    out.push(
+      k.rarity === 7
+        ? line(
+            "box",
+            [x, y, z],
+            [0.8, 0.8, 0.8],
+            i % 2 ? "ffffff" : k.glow,
+            N,
+            [45, i * 40, 35],
+          )
+        : line(
+            k.rarity === 6 ? "ball" : "box",
+            [x, y, z],
+            k.rarity === 6 ? [0.8, 0.8, 0.8] : [0.5, 1.3, 0.5],
+            i % 2 ? k.glow : k.second,
+            N,
+          ),
+    );
+  }
+  if (k.rarity >= 6)
+    for (let i = 0; i < 6; i++) {
+      const a = ((i + 0.5) / 6) * Math.PI * 2;
+      out.push(
+        line(
+          "box",
+          [Math.cos(a) * 2.2, 0.15, Math.sin(a) * 2.2],
+          [2.2, 0.2, 0.5],
+          k.glow,
+          N,
+          [0, (-a * 180) / Math.PI + 90, 0],
+        ),
+      );
+    }
+  return out;
+};
+function bar(k: Of<"bar">): Line[] {
+  const { main, second, grip } = k;
+  const r = 1 + k.weight * 0.42;
+  const reach = 3 + r * 0.5;
+  const out: Line[] = [
+    line("roundX", [0, 0, 0], [reach * 2, 0.5, 0.5], grip, "Metal"),
+    ...[-1.5, 1.5].map((x) =>
+      line("roundX", [x, 0, 0], [1.2, 0.7, 0.7], dark(grip, 0.6), S),
+    ),
+  ];
+  for (const s of [-1, 1]) {
+    const x = (at: number) => s * (reach + at);
+    const disc = (at: number, wide: number, d: number, c: string, m = S) =>
+      out.push(line("roundX", [x(at), 0, 0], [wide, d, d], c, m));
+    out.push(line("roundX", [x(-0.7), 0, 0], [0.4, 1.3, 1.3], second, S));
+    if (k.head === "plates") {
+      disc(0, 0.8, r * 2, main);
+      disc(0, 0.9, r * 1.3, second);
+      disc(0.8, 0.7, r * 1.6, dark(main));
+      disc(1.4, 0.6, r * 1.1, second);
+    } else if (k.head === "stones" || k.head === "planets") {
+      const planet = k.head === "planets";
+      out.push(
+        line(
+          "ball",
+          [x(r * 0.6), 0, 0],
+          [r * 2, r * 2, r * 2],
+          main,
+          planet ? S : "Slate",
+        ),
+      );
+      if (planet) {
+        const wide = r * 3.1;
+        out.push(
+          line("round", [x(r * 0.6), 0, 0], [wide, 0.25, wide], second, N, [
+            24,
+            0,
+            s * 18,
+          ]),
+          line(
+            "round",
+            [x(r * 0.6), 0, 0],
+            [wide * 0.84, 0.3, wide * 0.84],
+            pale(main),
+            S,
+            [24, 0, s * 18],
+          ),
+          line(
+            "ball",
+            [x(r * 0.6), r * 0.5, -r * 0.7],
+            [r * 0.8, r * 0.5, r * 0.5],
+            pale(main, 0.45),
+            S,
+          ),
+          line(
+            "ball",
+            [x(r * 0.9), -r * 0.4, -r * 0.7],
+            [r * 0.6, r * 0.4, r * 0.5],
+            dark(main),
+            S,
+          ),
+        );
+      } else
+        for (const [i, [a, b]] of [
+          [0.7, 0.4],
+          [-0.6, 0.6],
+          [0.2, -0.8],
+          [-0.2, 0.9],
+        ].entries())
+          out.push(
+            line(
+              "ball",
+              [x(r * 0.6 + a * r * 0.5), b * r * 0.8, -r * 0.55],
+              [r * 0.7, r * 0.6, r * 0.6],
+              i % 2 ? second : dark(main, 0.12),
+              "Slate",
+            ),
+          );
+    } else if (k.head === "rings") {
+      // A thick ring of ten beads around a hole, sprinkled.
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const [y, z] = [Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8];
+        out.push(
+          line("ball", [x(0.4), y, z], [r * 0.7, r * 0.75, r * 0.75], main, S),
+          line(
+            "box",
+            [x(0.4 + r * 0.33), y, z],
+            [0.2, 0.3, 0.6],
+            i % 2 ? second : "ffffff",
+            S,
+            [i * 36, 0, 0],
+          ),
+        );
+      }
+      disc(0.2, 0.4, r * 1.1, dark(second));
+    } else if (k.head === "crates") {
+      const w = r * 1.7;
+      out.push(line("box", [x(w * 0.4), 0, 0], [w, w, w], main, P));
+      for (const q of [-1, 1])
+        out.push(
+          line(
+            "box",
+            [x(w * 0.4), q * w * 0.46, 0],
+            [w + 0.3, w * 0.16, w + 0.3],
+            second,
+            S,
+          ),
+          line(
+            "box",
+            [x(w * 0.4 + q * w * 0.46), 0, 0],
+            [w * 0.16, w + 0.2, w + 0.3],
+            second,
+            S,
+          ),
+        );
+      out.push(
+        line(
+          "ball",
+          [x(w * 0.4), 0, -w * 0.5],
+          [w * 0.36, w * 0.36, 0.5],
+          "ffffff",
+          S,
+        ),
+      );
+    } else {
+      const core = k.head === "spikes" ? "Metal" : S;
+      out.push(
+        line(
+          "ball",
+          [x(r * 0.5), 0, 0],
+          [r * 1.5, r * 1.5, r * 1.5],
+          main,
+          core,
+        ),
+      );
+      const n = k.head === "stars" ? 5 : 8;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const [y, z] = [Math.cos(a) * r, Math.sin(a) * r];
+        const tilt: [number, number, number] = [(a * 180) / Math.PI, 0, 0];
+        if (k.head === "spikes")
+          out.push(
+            line(
+              "box",
+              [x(r * 0.5), y, z],
+              [0.5, r * 0.8, 0.5],
+              second,
+              "Metal",
+              tilt,
+            ),
+          );
+        else if (k.head === "crystals")
+          out.push(
+            line(
+              "box",
+              [x(r * 0.5 + (i % 2 ? 0.4 : -0.4)), y, z],
+              [0.8, r * 1.1, 0.8],
+              i % 2 ? main : second,
+              i % 2 ? "Glass" : N,
+              tilt,
+            ),
+          );
+        else if (k.head === "stars")
+          out.push(
+            line(
+              "box",
+              [x(r * 0.5), y * 0.8, z * 0.8],
+              [r * 0.5, r * 1.1, r * 0.75],
+              main,
+              S,
+              tilt,
+            ),
+            line(
+              "box",
+              [x(r * 0.5), y * 1.35, z * 1.35],
+              [r * 0.4, r * 0.6, r * 0.4],
+              second,
+              N,
+              tilt,
+            ),
+          );
+        else {
+          // Flames lick upwards out of a dark coal, the middle one highest.
+          const u = i / (n - 1) - 0.5;
+          const high = r * (2.1 - Math.abs(u) * 2.4 - (i % 2) * 0.35);
+          out.push(
+            line(
+              "egg",
+              [
+                x(r * 0.5 + (i % 2 ? 0.3 : -0.3)),
+                r * 0.35 + high * 0.4,
+                u * r * 1.5,
+              ],
+              [r * 0.62, high, r * 0.5],
+              i % 2 ? "ffc93a" : second,
+              N,
+              [u * 34, 0, 0],
+            ),
+          );
+        }
+      }
+    }
+  }
+  return out;
+}
+function egg(k: Of<"egg">): Line[] {
+  const { shell, marks } = k;
+  const M = k.glows ? N : S;
+  // Two eggs in each other: a wide bottom, a narrow top.
+  const wide = (y: number) => {
+    const t = y < 0 ? y / 1.7 : y / 2.3;
+    return 1.62 * Math.sqrt(Math.max(0, 1 - t * t));
+  };
+  const out: Line[] = [
+    line("egg", [0, -0.05, 0], [3.3, 3.5, 3.3], shell, S),
+    line("egg", [0, 0.5, 0], [2.95, 3.7, 2.95], shell, S),
+    line("egg", [0, 1.35, 0], [2.2, 2.3, 2.2], pale(shell, 0.12), S),
+    line("egg", [-0.62, 1.1, -1.12], [0.6, 1, 0.3], "ffffff", S, [18, 24, 12]),
+  ];
+  const on = (a: number, y: number, size: number[], tilt = 0) => {
+    const r = wide(y) - 0.08;
+    out.push(
+      line(
+        k.pattern === "spots" ? "ball" : "box",
+        [Math.sin(a) * r, y, -Math.cos(a) * r],
+        size,
+        marks,
+        M,
+        [0, (-a * 180) / Math.PI, tilt],
+      ),
+    );
+  };
+  if (k.pattern === "spots")
+    for (let i = 0; i < 16; i++) {
+      const s = 0.6 + ((i * 7) % 5) * 0.13;
+      on(i * 2.4, -1.1 + (i / 15) * 2.7, [s, s, 0.3]);
+    }
+  else if (k.pattern === "bands")
+    for (const [y, h] of [
+      [-0.7, 0.5],
+      [0.35, 0.4],
+      [1.25, 0.32],
+    ])
+      out.push(
+        line(
+          "round",
+          [0, y, 0],
+          [wide(y) * 2 + 0.14, h, wide(y) * 2 + 0.14],
+          marks,
+          M,
+        ),
+      );
+  else
+    for (const [row, y] of [-0.5, 0.75].entries())
+      for (let i = 0; i < 18; i++)
+        on(
+          (i / 18) * Math.PI * 2 + row * 0.2,
+          y + (k.pattern === "cracks" ? ((i * 5) % 4) * 0.12 - 0.18 : 0),
+          [0.26, 0.74, 0.26],
+          (i % 2 ? 1 : -1) *
+            (k.pattern === "cracks" ? 34 + ((i * 3) % 4) * 9 : 42),
+        );
+  return out;
+}
+
 export function drawKit(input: z.input<typeof Kit>): Line[] {
   const k = Kit.parse(input);
   switch (k.kind) {
@@ -567,5 +936,19 @@ export function drawKit(input: z.input<typeof Kit>): Line[] {
       return lamp(k);
     case "bench":
       return bench(k);
+    case "creature":
+      return lively(k);
+    case "scenery":
+      return scenery[k.what](k, dice(k.seed, k.what));
+    case "bar": {
+      // Two stations stand next to each other, so no bar reaches further.
+      const lines = bar(k);
+      const wide = Math.max(
+        ...partsOf(lines).map((p) => Math.abs(p.offset[0]) + p.size[0] / 2),
+      );
+      return wide > 10.4 ? scaled(lines, 10.4 / wide) : lines;
+    }
+    case "egg":
+      return egg(k);
   }
 }

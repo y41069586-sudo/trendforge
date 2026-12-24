@@ -1,7 +1,7 @@
 {
   "id": "player/perks",
   "title": "Lasting advantages",
-  "summary": "Gives bought things their effect. Shop upgrades, game passes and products are listed with an effect: coins (factor on earnings), speed (factor on walking), bag (extra units for world/areas), trail (colour behind the player). Upgrades of one kind replace each other, passes multiply on top. Products pay coins once per purchase and are credited exactly once. Effects survive respawning and rejoining. Do not combine speed with player/abilities, which owns the walking speed.",
+  "summary": "Gives bought things their effect. Shop upgrades, game passes and products are listed with an effect: coins (factor on earnings), speed (factor on walking), bag (extra units for world/areas), trail (colour behind the player), luck, throws (finds per launch, up to 3) and auto (launches that repeat) for player/launch, power (factor on training), growth (factor on the growing of economy/collection). Upgrades of one kind replace each other, passes multiply on top. Products pay coins, lucky launches or let every find grow up, once per purchase and credited exactly once. Effects survive respawning and rejoining. Do not combine speed with player/abilities, which owns the walking speed.",
   "genres": ["any"],
   "dependsOn": ["core/save", "economy/currency", "economy/shop", "monetization/passes", "monetization/products"],
   "config": {
@@ -15,8 +15,8 @@
         "description": "One effect",
         "fields": {
           "key": { "type": "string", "maxLength": 40, "description": "Key of the offer" },
-          "effect": { "type": "enum", "values": ["coins", "speed", "bag", "trail"], "description": "What it does" },
-          "value": { "type": "number", "min": 0, "max": 100, "default": 1, "description": "Factor for coins and speed, units for bag" },
+          "effect": { "type": "enum", "values": ["coins", "speed", "bag", "trail", "luck", "power", "growth", "throws", "auto"], "description": "What it does" },
+          "value": { "type": "number", "min": 0, "max": 100, "default": 1, "description": "Factor for coins, speed, luck, power and growth, units for bag, finds at once for throws" },
           "color": { "type": "string", "maxLength": 6, "default": "ffd23f", "description": "Colour of a trail as hex" }
         }
       }
@@ -31,8 +31,8 @@
         "description": "One effect",
         "fields": {
           "key": { "type": "string", "maxLength": 40, "description": "Key of the pass" },
-          "effect": { "type": "enum", "values": ["coins", "speed", "bag", "trail"], "description": "What it does" },
-          "value": { "type": "number", "min": 0, "max": 100, "default": 1, "description": "Factor for coins and speed, units for bag" },
+          "effect": { "type": "enum", "values": ["coins", "speed", "bag", "trail", "luck", "power", "growth", "throws", "auto"], "description": "What it does" },
+          "value": { "type": "number", "min": 0, "max": 100, "default": 1, "description": "Factor for coins, speed, luck, power and growth, units for bag, finds at once for throws" },
           "color": { "type": "string", "maxLength": 6, "default": "ffd23f", "description": "Colour of a trail as hex" }
         }
       }
@@ -41,13 +41,15 @@
       "type": "list",
       "maxItems": 20,
       "default": [],
-      "description": "Coins per purchase of a product",
+      "description": "What a purchase of a product gives",
       "items": {
         "type": "object",
         "description": "One bundle",
         "fields": {
           "key": { "type": "string", "maxLength": 40, "description": "Key of the product" },
-          "coins": { "type": "integer", "min": 1, "max": 1000000000, "description": "Coins" }
+          "coins": { "type": "integer", "min": 0, "max": 1000000000, "default": 0, "description": "Coins" },
+          "lucky": { "type": "integer", "min": 0, "max": 1000, "default": 0, "description": "Launches with ten times the luck" },
+          "ripen": { "type": "boolean", "default": false, "description": "Everything in the pen grows up at once" }
         }
       }
     }
