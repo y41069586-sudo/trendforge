@@ -1,5 +1,5 @@
 /**
- * "How to make Roblox games with Claude" (9:16, 60 fps, 31.4 s). Title and example come from a look
+ * "How to make Roblox games with Claude" (9:16, 60 fps, 34.5 s). Title and example come from a look
  * at what people search for (24.12.2026, YouTube search and TikTok discover pages): "how to make roblox
  * games" + "AI" / "Claude" gets far more views than "horror game"; "steal" games are among the most
  * played on Roblox. Look of the owner's best performing short (src/guide). The dragon game is a drawing,
@@ -16,7 +16,7 @@ import { episode } from "../two/kit";
 import LAYOUT from "./layout.json";
 import RAW from "./words.json";
 
-export const STEAL_DURATION = 1884;
+export const STEAL_DURATION = 2070;
 const END = STEAL_DURATION / 60;
 type W = { w: string; s: number; e: number; sp?: string };
 const { VO, WORDS, at: raw, Mascot } = episode({ raw: RAW, layout: LAYOUT, tips: {}, dir: "steal", frames: STEAL_DURATION, keywords: "" });
@@ -33,7 +33,7 @@ const PLAY = at("play") + 0.12;
 const HEY = at("Hey") - 0.05;
 const TRIP = at("back") + 0.05;
 const SOON = at("Risebrick", 2) - 0.12;
-const JOIN = at("Join") - 0.05;
+const JOIN = at("Join", 2) - 0.05;
 const ASK = at("So") - 0.05;
 const LOOP = END - 0.3;
 const CLICKS: Clicks = { start: STUDIO, icon: at("this", 2), open: at("icon") + 0.2, dots: at("dots") + 0.1, hint: at("dots") + 0.3, name: at("Manage"), manage: at("Servers") + 0.1, s1: at("switch") + 0.1, s2: at("Claude", 3) + 0.08, done: at("Claude", 3) + 0.3 };
@@ -207,27 +207,36 @@ function Instead({ t }: { t: number }) {
   const r = at("Risebrick");
   const name = pop(t, r, 220);
   const soon = pop(t, r + 0.36, 280);
-  const skip = at("skip");
-  const field = pop(t, at("all") - 0.04, 220);
-  const land = sp(t, at("for") + 0.12, { damping: 13, stiffness: 120 });
-  const items = ["Assistant", "3 dots", "MCP Servers"];
+  const field = pop(t, at("build") - 0.04, 220);
+  const press = at("game", 2) + 0.06;
+  const down = t > press && t < press + 0.14;
+  const swap = ez(t, at("Just") - 0.1, at("Just") + 0.14, INOUT);
+  const land = sp(t, at("let"), { damping: 13, stiffness: 120 });
+  const w0 = at("Join", 1);
+  const u0 = at("risebrickcom", 1);
+  const bar = pop(t, u0 - 0.04, 220);
+  const url = "risebrick.com".slice(0, Math.max(0, Math.floor((t - u0 + 0.06) / 0.04)));
+  const pulse = 1 + 0.03 * Math.sin((t - u0) * 8) * ez(t, u0 + 0.55, u0 + 0.7);
   return (
     <>
       <div style={{ position: "absolute", left: 370, top: 286 }}><RLogo t={t} from={RISE + 0.04} size={340} /></div>
       {land > 0.005 && <svg width={1080} height={400} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><g transform={`translate(${lerp(1200, 540, land).toFixed(1)} ${(292 - 150 * Math.sin(Math.PI * Math.min(1, land))).toFixed(1)}) scale(1.25)`}><Dragon t={t} flap={lerp(1, 0.25, Math.min(1, land))} /></g></svg>}
       <div style={{ position: "absolute", left: 0, right: 0, top: 640, textAlign: "center", ...type(172), transform: `scale(${lerp(0.6, 1, name).toFixed(4)})`, opacity: Math.min(1, name * 2) }}>Risebrick</div>
       <div style={{ position: "absolute", left: 655, top: 566, zIndex: 9 }}>{soon > 0.01 && <Stamp k={soon} size={50}>NOT OUT YET</Stamp>}</div>
-      {/* the clicks fall off, one sentence is left */}
-      {items.map((n, i) => {
-        const k = pop(t, RISE + 0.12 + i * 0.07, 260);
-        const g = Math.max(0, t - skip - i * 0.07);
-        return <div key={n} style={{ position: "absolute", left: [60, 372, 634][i], width: [296, 246, 386][i], top: 884, height: 128, borderRadius: 30, background: "#e9ebef", boxShadow: "inset 0 -10px 0 #d3d7de", display: "flex", alignItems: "center", justifyContent: "center", paddingBottom: 10, boxSizing: "border-box", ...type(54, "#7d838c"), letterSpacing: "-0.045em", whiteSpace: "nowrap", opacity: Math.min(1, k * 2) * (1 - ez(g, 0.22, 0.42)), transform: `translate(${([-260, 40, 280][i] * g).toFixed(1)}px, ${(-330 * g + 1900 * g * g).toFixed(1)}px) rotate(${([-70, 40, 80][i] * g).toFixed(1)}deg) scale(${lerp(0.6, 1, k).toFixed(4)})` }}>{n}</div>;
-      })}
-      {field > 0.01 && (
-        <div style={{ position: "absolute", left: 60, right: 60, top: 880, height: 220, borderRadius: 44, ...card, boxShadow: `0 40px 90px rgba(15,20,40,0.18), inset 0 0 0 7px ${LIME}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 32px 0 48px", boxSizing: "border-box", transform: `scale(${lerp(0.5, 1, field).toFixed(4)})`, opacity: Math.min(1, field * 2) }}>
+      {/* what it does: one idea in, a game out */}
+      {field > 0.01 && swap < 1 && (
+        <div style={{ position: "absolute", left: 60, right: 60, top: 880, height: 220, borderRadius: 44, ...card, boxShadow: `0 40px 90px rgba(15,20,40,0.18), inset 0 0 0 7px ${LIME}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 32px 0 48px", boxSizing: "border-box", transform: `translateY(${(-60 * swap).toFixed(1)}px) scale(${lerp(0.5, 1, field).toFixed(4)})`, opacity: Math.min(1, field * 2) * (1 - swap) }}>
           <div style={{ ...type(86), whiteSpace: "nowrap" }}>One idea{caret(t) && <span style={{ color: BLUE, fontWeight: 500 }}>|</span>}</div>
-          <div style={{ padding: "22px 46px 36px", borderRadius: 30, background: LIME, boxShadow: `inset 0 -12px 0 ${EDGE}`, ...type(80, LIME_INK) }}>Build</div>
+          <div style={{ padding: "22px 46px 36px", borderRadius: 30, background: LIME, boxShadow: `inset 0 ${down ? -4 : -12}px 0 ${EDGE}`, transform: `translateY(${down ? 8 : 0}px) scale(${down ? 0.95 : 1})`, ...type(80, LIME_INK) }}>Build</div>
         </div>
+      )}
+      <Burst t={t} at={press + 0.08} x={850} y={980} n={24} />
+      {/* where to go */}
+      {t > w0 - 0.05 && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 846, textAlign: "center", whiteSpace: "nowrap", ...type(104), transform: `translateY(${(70 * (1 - Math.min(1, pop(t, w0, 230)))).toFixed(1)}px)`, opacity: Math.min(1, pop(t, w0, 230) * 2) }}>Join the <Slab k={ez(t, at("waitlist") - 0.05, at("waitlist") + 0.2)}><span style={type(104, LIME_INK)}>waitlist</span></Slab></div>
+      )}
+      {bar > 0.01 && (
+        <div style={{ position: "absolute", left: 60, right: 60, top: 1000, height: 200, borderRadius: 48, background: INK, boxShadow: "inset 0 -14px 0 #000, 0 40px 80px rgba(15,20,40,0.35)", display: "flex", alignItems: "center", justifyContent: "center", paddingBottom: 14, boxSizing: "border-box", transform: `scale(${(lerp(0.5, 1, bar) * pulse).toFixed(4)})`, opacity: Math.min(1, bar * 2), ...type(136, "#fff"), letterSpacing: "-0.055em", whiteSpace: "nowrap" }}>{url}</div>
       )}
     </>
   );
@@ -235,7 +244,7 @@ function Instead({ t }: { t: number }) {
 
 /* ------------------------------------------------------------ 2 the idea */
 
-const IDEA: [string, number][] = [["Sneak in, ", at("sneak")], ["steal a ", at("steal")], ["dragon ", at("dragon")], ["and ", at("and", 4)], ["run!", at("run")]];
+const IDEA: [string, number][] = [["Sneak in, ", at("sneak")], ["steal a ", at("steal")], ["dragon ", at("dragon")], ["and ", at("and", 3)], ["run!", at("run")]];
 const SENT = at("run") + 0.3;
 
 function Idea({ t }: { t: number }) {
@@ -415,7 +424,7 @@ function Soon({ t }: { t: number }) {
 
 function Waitlist({ t }: { t: number }) {
   const win = sp(t, JOIN, { damping: 16, stiffness: 190 });
-  const u0 = at("risebrickcom");
+  const u0 = at("risebrickcom", 2);
   const url = "risebrick.com".slice(0, Math.max(0, Math.floor((t - u0 + 0.02) / 0.045)));
   const kick = 1 + 0.05 * Math.max(0, pop(t, u0, 200)) * (1 - ez(t, u0 + 0.75, u0 + 1.05));
   const ok = u0 + 0.86;
@@ -428,7 +437,7 @@ function Waitlist({ t }: { t: number }) {
     <>
       <div style={{ position: "absolute", left: 50, right: 50, top: 190, height: 990, borderRadius: 42, overflow: "hidden", ...card, transform: `translateY(${((1 - win) * 500).toFixed(1)}px) scale(${lerp(0.85, 1, win).toFixed(4)})`, opacity: Math.min(1, win * 2), textAlign: "center" }}>
         <div style={{ height: 64, background: "#eef0f4", display: "flex", alignItems: "center", gap: 14, padding: "0 34px" }}>{["#ff5f57", "#febc2e", "#28c840"].map((c) => <div key={c} style={{ width: 22, height: 22, borderRadius: 11, background: c }} />)}</div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 100 }}><div style={{ ...type(108), whiteSpace: "nowrap" }}>Join the <Slab k={ez(t, at("waitlist") - 0.05, at("waitlist") + 0.22)}><span style={type(108, LIME_INK)}>waitlist</span></Slab></div></div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 100 }}><div style={{ ...type(108), whiteSpace: "nowrap" }}>Join the <Slab k={ez(t, at("waitlist", 2) - 0.05, at("waitlist", 2) + 0.22)}><span style={type(108, LIME_INK)}>waitlist</span></Slab></div></div>
         <div style={{ position: "absolute", left: 34, right: 34, top: 262, height: 180, borderRadius: 38, background: "#f3f5f8", boxShadow: `inset 0 0 0 7px ${t > u0 ? LIME : "#e1e4ea"}`, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${kick.toFixed(4)})`, ...type(122), letterSpacing: "-0.055em", whiteSpace: "nowrap" }}>{url || <span style={{ color: "#b9bec7" }}>Go to</span>}{t < u0 + 0.7 && caret(t) && <span style={{ color: BLUE, fontWeight: 500 }}>|</span>}</div>
         <div style={{ position: "absolute", left: 44, right: 44, top: 480, height: 130, borderRadius: 34, background: done ? "#efffdc" : "#f5f6f8", boxShadow: `inset 0 0 0 5px ${done ? LIME : "#e3e6eb"}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 18px 0 36px", ...type(56), letterSpacing: "-0.04em" }}>
           {done ? <span style={{ display: "flex", alignItems: "center", gap: 20, margin: "0 auto", transform: `scale(${lerp(0.6, 1, okp).toFixed(4)})` }}><Check size={66} /> You&apos;re on the list</span> : <><span>{typedAt([["you@mail.com", u0 + 0.12]], u0 + 0.12 + (t - u0 - 0.12) * 0.6) || <span style={{ color: "#a7acb4" }}>Your email</span>}</span><span style={{ padding: "12px 34px 22px", borderRadius: 24, background: LIME, boxShadow: `inset 0 -10px 0 ${EDGE}`, color: LIME_INK }}>Join</span></>}
@@ -453,12 +462,12 @@ function Waitlist({ t }: { t: number }) {
 
 function Question({ t }: { t: number }) {
   const land = sp(t, ASK + 0.25, { damping: 14, stiffness: 90 });
-  const box = pop(t, at("game", 3) - 0.05, 230);
+  const box = pop(t, at("game", 4) - 0.05, 230);
   return (
     <>
       <div style={{ position: "absolute", left: 0, right: 0, top: 206, textAlign: "center" }}>
-        <div style={{ whiteSpace: "nowrap" }}><Word t={t} w="What" a={at("what") - 0.05} size={168} /><Word t={t} w="game" a={at("game", 3)} size={168} /></div>
-        <div style={{ marginTop: 6 }}><Slab k={ez(t, at("would") - 0.12, at("would") + 0.12)}><Word t={t} w="would" a={at("would")} size={160} color={LIME_INK} /><Word t={t} w="you" a={at("you")} size={160} color={LIME_INK} /></Slab></div>
+        <div style={{ whiteSpace: "nowrap" }}><Word t={t} w="What" a={at("what") - 0.05} size={168} /><Word t={t} w="game" a={at("game", 4)} size={168} /></div>
+        <div style={{ marginTop: 6 }}><Slab k={ez(t, at("would") - 0.12, at("would") + 0.12)}><Word t={t} w="would" a={at("would")} size={160} color={LIME_INK} /><Word t={t} w="you" a={at("you", 2)} size={160} color={LIME_INK} /></Slab></div>
         <div style={{ marginTop: 10 }}><Word t={t} w="make?" a={at("make", 2)} size={176} /></div>
       </div>
       <div style={{ position: "absolute", left: 80, right: 80, top: 808, height: 170, borderRadius: 85, ...card, display: "flex", alignItems: "center", gap: 28, padding: "0 40px", boxSizing: "border-box", transform: `scale(${lerp(0.6, 1, box).toFixed(4)})`, opacity: Math.min(1, box * 2) }}>
@@ -491,11 +500,11 @@ function Sound() {
     ...STEPS.flatMap((s) => [{ at: s - 0.08, file: "whoosh", volume: 0.42 }, { at: s, file: "impact", volume: 0.3 }]),
     { at: at("Claude", 2) - 0.1, file: "click", volume: 0.5 }, { at: at("Roblox", 2), file: "click", volume: 0.5 }, { at: at("Studio") + 0.15, file: "impact", volume: 0.44 }, { at: at("Studio") + 0.18, file: "coin", volume: 0.36 }, { at: STUDIO, file: "whoosh", volume: 0.32 },
     ...[CLICKS.open, CLICKS.dots, CLICKS.manage, CLICKS.s1, CLICKS.s2].map((a) => ({ at: a, file: "click", volume: 0.78 })), { at: CLICKS.done, file: "coin", volume: 0.42 },
-    { at: RISE - 0.05, file: "whoosh", volume: 0.4 }, { at: at("Risebrick"), file: "impact", volume: 0.34 }, { at: at("skip"), file: "whoosh", volume: 0.36 }, { at: at("all"), file: "coin", volume: 0.34 },
+    { at: RISE - 0.05, file: "whoosh", volume: 0.4 }, { at: at("Risebrick"), file: "impact", volume: 0.34 }, { at: at("build"), file: "whoosh", volume: 0.3 }, { at: at("game", 2) + 0.06, file: "click", volume: 0.75 }, { at: at("game", 2) + 0.16, file: "coin", volume: 0.42 }, { at: at("Join", 1) - 0.03, file: "whoosh", volume: 0.34 }, { at: at("risebrickcom", 1) - 0.02, file: "impact", volume: 0.42 }, ...keys(at("risebrickcom", 1), at("risebrickcom", 1) + 0.5),
     ...keys(at("sneak"), SENT - 0.1), { at: SENT, file: "click", volume: 0.7 }, { at: at("dragon") - 0.02, file: "coin", volume: 0.4 }, { at: at("run"), file: "whoosh", volume: 0.44 },
     { at: PLAY, file: "click", volume: 0.85 }, { at: PLAY + 0.08, file: "impact", volume: 0.42 }, ...feet(PLAY + 0.2, SOON - 0.1, 0.34), ...[1, 2, 3].map((n) => ({ at: at("Go", n), file: "impact", volume: 0.26 + n * 0.06 })),
     { at: HEY, file: "impact", volume: 0.6 }, { at: HEY - 0.04, file: "whoosh", volume: 0.42 }, { at: TRIP + 0.12, file: "impact", volume: 0.5 }, { at: TRIP + 0.24, file: "coin", volume: 0.5 },
-    { at: SOON - 0.05, file: "whoosh", volume: 0.42 }, { at: at("out"), file: "impact", volume: 0.5 }, { at: JOIN, file: "whoosh", volume: 0.38 }, ...keys(at("risebrickcom"), at("risebrickcom") + 0.65), { at: at("risebrickcom") + 0.86, file: "click", volume: 0.6 }, { at: at("launch"), file: "impact", volume: 0.45 }, { at: at("launch") + 0.06, file: "coin", volume: 0.5 },
+    { at: SOON - 0.05, file: "whoosh", volume: 0.42 }, { at: at("out"), file: "impact", volume: 0.5 }, { at: JOIN, file: "whoosh", volume: 0.38 }, ...keys(at("risebrickcom", 2), at("risebrickcom", 2) + 0.65), { at: at("risebrickcom", 2) + 0.86, file: "click", volume: 0.6 }, { at: at("launch"), file: "impact", volume: 0.45 }, { at: at("launch") + 0.06, file: "coin", volume: 0.5 },
     { at: ASK, file: "whoosh", volume: 0.4 }, { at: at("would"), file: "impact", volume: 0.4 }, { at: LOOP - 0.08, file: "whoosh", volume: 0.32 },
   ];
   return (
@@ -509,7 +518,7 @@ function Sound() {
 export function StealDragon({ sound = true }: { sound?: boolean }) {
   const t = useCurrentFrame() / 60;
   const scenes: [React.FC<{ t: number }>, number][] = [[Hook, 0], [Connect, STEPS[0]], [Studio, STUDIO], [Instead, RISE], [Idea, STEPS[1]], [Play, STEPS[2]], [Soon, SOON], [Waitlist, JOIN], [Question, ASK]];
-  const loud = t < STEPS[0] - 0.05 || (t > at("Risebrick") - 0.06 && t < at("and", 3) - 0.02) || (t > at("Connect") - 0.06 && t < STUDIO) || t > at("Go") - 0.08;
+  const loud = t < STEPS[0] - 0.05 || (t > at("Just") - 0.06 && t < STEPS[1] - 0.05) || (t > at("Connect") - 0.06 && t < STUDIO) || t > at("Go") - 0.08;
   return (
     <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>
       <WavyGrid t={t} />

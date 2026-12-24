@@ -101,10 +101,34 @@
    }
   ],
   [
-   "skip",
-   "wag",
+   "build",
+   "type",
+   {
+    "hold": 0.6
+   }
+  ],
+  [
+   "whole",
+   "apart",
    {
     "hold": 0.4
+   }
+  ],
+  [
+   "Just",
+   "you",
+   {
+    "hold": 0.3
+   }
+  ],
+  [
+   [
+    "waitlist",
+    1
+   ],
+   "aimR",
+   {
+    "hold": 1.5
    }
   ],
   [
@@ -188,14 +212,20 @@
    }
   ],
   [
-   "Join",
+   [
+    "Join",
+    2
+   ],
    "you",
    {
     "hold": 0.25
    }
   ],
   [
-   "waitlist",
+   [
+    "waitlist",
+    2
+   ],
    "aimR",
    {
     "hold": 1.1
@@ -284,6 +314,21 @@
    "happy"
   ],
   [
+   "whole",
+   "wow"
+  ],
+  [
+   "Just",
+   "talk"
+  ],
+  [
+   [
+    "waitlist",
+    1
+   ],
+   "happy"
+  ],
+  [
    "Type",
    "talk"
   ],
@@ -315,7 +360,10 @@
    "talk"
   ],
   [
-   "Join",
+   [
+    "Join",
+    2
+   ],
    "happy"
   ],
   [
@@ -340,6 +388,7 @@
    "Claude",
    3
   ],
+  "whole",
   "run",
   "Hey",
   "discount",
