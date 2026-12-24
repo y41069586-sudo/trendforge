@@ -308,7 +308,7 @@ function Instead({ t }: { t: number }) {
 
 /* ------------------------------------------------------------ 2 one idea */
 
-const IDEA: [string, number][] = [["A monster ", at("monster")], ["that ", at("that", 2)], ["only ", at("only")], ["moves ", at("moves")], ["when ", at("when")], ["you ", at("you", 2)], ["look ", at("look", 1)], ["away", at("away", 1)]];
+const IDEA: [string, number][] = [["A monster ", at("monster", 2)], ["that ", at("that", 2)], ["only ", at("only")], ["moves ", at("moves")], ["when ", at("when")], ["you ", at("you", 2)], ["look ", at("look", 1)], ["away", at("away", 1)]];
 const SENT = at("away", 1) + 0.34;
 
 function Idea({ t }: { t: number }) {
@@ -330,7 +330,7 @@ function Idea({ t }: { t: number }) {
         <div style={{ position: "absolute", right: 28, bottom: 28, width: 96, height: 96, borderRadius: 26, background: send ? LIME : INK, boxShadow: `inset 0 -8px 0 ${send ? EDGE : "#000"}`, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${send && t < SENT + 0.14 ? 0.84 : 1})` }}><Up size={50} color={send ? LIME_INK : "#fff"} /></div>
       </div>
       <div style={{ position: "absolute", left: 60, top: 632, width: 960, height: 540, borderRadius: 38, overflow: "hidden", background: NIGHT, boxShadow: "0 40px 90px rgba(15,20,40,0.28)", transform: `translateY(${((1 - Math.min(1, view)) * 120).toFixed(1)}px) scale(${lerp(0.8, 1, view).toFixed(4)})`, opacity: Math.min(1, view * 2) }}>
-        <Hall t={t} id="idea" w={960} h={540} cam={0.5 + 0.25 * (t - STEPS[1])} mz={mz} show={pop(t, at("monster") + 0.05, 200)} torch={0.7} mouth={mz < 2 ? 0.5 : 0.1} />
+        <Hall t={t} id="idea" w={960} h={540} cam={0.5 + 0.25 * (t - STEPS[1])} mz={mz} show={pop(t, at("monster", 2) + 0.05, 200)} torch={0.7} mouth={mz < 2 ? 0.5 : 0.1} />
         {/* eyelids */}
         <svg width={960} height={540} style={{ position: "absolute", inset: 0 }}><path d={`M0 -10H960V${lid.toFixed(1)}Q480 ${(lid * 1.2).toFixed(1)} 0 ${lid.toFixed(1)}Z`} fill={NIGHT} /><path d={`M0 550H960V${(540 - lid).toFixed(1)}Q480 ${(540 - lid * 1.2).toFixed(1)} 0 ${(540 - lid).toFixed(1)}Z`} fill={NIGHT} /></svg>
       </div>
@@ -494,7 +494,7 @@ function Sound() {
     ...STEPS.flatMap((s) => [{ at: s - 0.08, file: "whoosh", volume: 0.42 }, { at: s, file: "impact", volume: 0.3 }]),
     ...[CLICKS.open, CLICKS.dots, CLICKS.manage, CLICKS.s1, CLICKS.s2].map((a) => ({ at: a, file: "click", volume: 0.78 })), { at: CLICKS.done, file: "coin", volume: 0.42 }, { at: at("three") - 0.15, file: "horror-creep", volume: 0.24 },
     { at: RISE - 0.05, file: "whoosh", volume: 0.4 }, { at: at("Risebrick"), file: "impact", volume: 0.34 }, { at: at("skip"), file: "whoosh", volume: 0.36 }, { at: at("all"), file: "coin", volume: 0.34 }, { at: at("for") + 0.1, file: "horror-creep", volume: 0.2 },
-    ...keys(at("monster"), SENT - 0.1), { at: SENT, file: "click", volume: 0.7 }, ...[at("moves") + 0.12, at("away", 1)].map((a) => ({ at: a, file: "horror-heart", volume: 0.55 })),
+    ...keys(at("monster", 2), SENT - 0.1), { at: SENT, file: "click", volume: 0.7 }, ...[at("moves") + 0.12, at("away", 1)].map((a) => ({ at: a, file: "horror-heart", volume: 0.55 })),
     { at: PLAY, file: "click", volume: 0.85 }, { at: PLAY + 0.08, file: "impact", volume: 0.42 },
     { at: SCARE - 3.0, file: "horror-drone", volume: 0.34, len: 3.0 }, ...[2.5, 1.75, 1.2, 0.8, 0.5, 0.25].map((d) => ({ at: SCARE - d, file: "horror-heart", volume: 0.62 })), ...OUT.map(([a]) => ({ at: a, file: "horror-buzz", volume: 0.5 })),
     { at: SCARE - 0.01, file: "horror-sting", volume: 0.62, len: 1.0 }, { at: SCARE, file: "impact", volume: 0.6 },
