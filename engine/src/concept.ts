@@ -143,7 +143,7 @@ export type Concept = z.infer<typeof Concept>;
 /** What makes a good game. Designers, critics and human testers share it. */
 export const goodGame = {
   "first-minute":
-    "Understood without text, something funny to do within seconds. The first reward comes fast, the next goal is visible.",
+    "Title and icon alone say what you do, what you get and what you show off. A strange premise that needs explaining fails here. Understood without text, something funny to do within seconds. The first reward comes fast, the next goal is visible.",
   core: "Fun even without rewards. Every input gets movement, sound and effect at once. Practice pays off.",
   return:
     "Always a near, a middle and a far goal. Something of your own to show. Other players make it better, not just fuller.",

@@ -125,6 +125,19 @@ function M.attach(world: any, player: any): any
 			end
 			return shape
 		end,
+		-- A picture drawn at run time, with the size limit of the documentation.
+		CreateEditableImage = function(_, options)
+			assert(not client.no_meshes, "Not allowed in this experience")
+			local size = options.Size
+			assert(size.X >= 1 and size.Y >= 1 and size.X <= 1024 and size.Y <= 1024, "Bad picture size")
+			local picture: any = { size = size }
+			function picture.WritePixelsBuffer(_, at, area, bytes)
+				assert(at.X + area.X <= size.X and at.Y + area.Y <= size.Y, "Outside of the picture")
+				assert(buffer.len(bytes) == area.X * area.Y * 4, "Four bytes per pixel")
+				picture.drawn = true
+			end
+			return picture
+		end,
 		CreateMeshPartAsync = function(_, content)
 			i.task.wait(0.05)
 			assert(not client.no_meshes, "Not allowed in this experience")
@@ -187,6 +200,10 @@ function M.attach(world: any, player: any): any
 		game = game,
 		Content = {
 			fromObject = function(mesh)
+				if mesh.WritePixelsBuffer then
+					assert(mesh.drawn, "An empty picture")
+					return r.Content.fromUri("rbxasset://drawn-while-playing")
+				end
 				return { mesh = mesh }
 			end,
 		},

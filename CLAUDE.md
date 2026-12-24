@@ -72,6 +72,8 @@ Jahrespreise sind feste runde Beträge, durch 12 teilbar, mindestens 16 % unter 
 - Horror bekommt keine Events, Codes, Ziele oder Pässe. Ruhige Spiele bekommen keine Events.
 - Läden wie in echten Hits: bunte Spiele mit hohen Karten, Horror dunkel und knapp, dazu ein Stand mit Verkäufer in der Welt. Jede Welt verkauft eigene Ware.
 - Räume als ganze Bereiche einrichten, nicht Möbel verstreuen (Owner: Krankenhaus wirkte leer und zufällig). Karten: kurze Wege, ruhiger Boden, Farbe bei Funden und Geräten, sehr große Dinge am Rand.
+- **Roblox-Gefühl statt Geometrie (Owner, 24.12.):** Karten waren „voll, aber trotzdem noch so leer“, Häuser „einfach da hin platziert“, am Riesenrad Kugeln statt Sitze. Jedes Ding zeigt, wofür es da ist. Bunte Spiele: Noppen (Material `Plastic`), gestapelte Blöcke, kräftige Farben, Leute, Schilder. Keine kahlen Wände, kein einsames Gebäude (`src/plain.ts` lehnt ab). Bilder für den Owner mit `scripts/look.py`, nicht mit der flachen Geometrie-Vorschau.
+- **Ideen müssen sofort einleuchten:** Titel und Icon sagen, was man tut und bekommt. „Das Sofa muss ans Meer“ kam nicht an.
 - Jede Benutzung bekommt eine Antwort, jede Ablehnung nennt den Grund. Die Klänge hat noch **niemand angehört**.
 
 **Prüfen**
@@ -147,7 +149,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Engine:** baut ohne Modell, was die Wortregeln verstehen: 24 von 60 Katalog-Aufgaben, 190 von 500 echten Hauptspielen (38 %) planbar. Der Stil kommt aus Wortregeln, nicht aus Geschmack. Lernt fehlende Mechaniken über ein Modell (`engine/abilities/`). Alles nur lokal geprüft, 0 USD.
 - **Etappe 0 erledigt (23.12.):** diese Datei gekürzt, `PRODUCT.md` erneuert, Vorgaben aus `engine/HANDOFF.md` in `engine/README.md`, `npm run check:all`, `scripts/setup-tools.sh`.
 - **Etappe 1 gebaut (23.12.):** `npm run concepts` macht aus einer Idee drei Konzepte mit Prüfungen, Selbstkritik und Auswahl. Fünf Ideen liegen in `engine/concepts/`, von Claude über `desk` geschrieben. **Es fehlt das Urteil des Owners** (mindestens 4 von 5 „würde ich spielen“).
-- **Etappe 2 gebaut (24.12.):** Konzept → Bauplan von Claude mit Begründung und Zahlen → Karte → fehlende Fähigkeit → Prüfungen → Abgleich mit dem Konzept (`src/blueprint.ts`, `src/pace.ts`). Fehlt Kern oder Besonderes, gilt der Bau als nicht fertig. Zwei Spiele aus einem Satz: `engine/concepts/wurf/spiele/` (Sofa, Fahne), beide **ungesehen**, 0 USD, alle Rollen von Claude selbst. Nächste: Etappe 3, vorher den Owner fragen.
+- **Etappe 2 gebaut (24.12.):** Konzept → Bauplan von Claude mit Begründung und Zahlen → Karte → fehlende Fähigkeit → Prüfungen → Abgleich mit dem Konzept (`src/blueprint.ts`, `src/pace.ts`). Fehlt Kern oder Besonderes, gilt der Bau als nicht fertig. Zwei Spiele aus einem Satz: `engine/concepts/wurf/spiele/` (Sofa, Fahne), beide **ungesehen**, 0 USD, alle Rollen von Claude selbst. Danach neuer Look für „Fahne“ nach Kritik des Owners, sein Urteil dazu fehlt. Nächste: Etappe 3, vorher den Owner fragen.
 
 ## Offen beim Owner
 Entscheidungen und Aufgaben stehen in `PLAN.md`, Kapitel 7 und 8. Dazu: Hero-Foto auf Handys behalten oder weglassen (Foto drückt Lighthouse mobil auf rund 80), Remotion-Lizenz nur bei automatischem Rendern.

@@ -1068,6 +1068,8 @@ function landscape(
     });
   } else if (site.surround === "cliffs")
     cliffs(site, b, put, roll, land, tools);
+  else if (site.surround !== "open" && material === "Plastic")
+    terraces(b, color, put, roll);
   else if (site.surround !== "open") {
     // Half-sunken balls read as hills and close the view at the edge.
     const around = 2 * (b.w + b.d);
@@ -1146,6 +1148,8 @@ function landscape(
     const x = b.x + (roll() - 0.5) * (b.w - 40),
       z = b.z + (roll() - 0.5) * (b.d - 40);
     const size = 18 + roll() * 34;
+    // A floor of studs stays one calm plane.
+    if (material === "Plastic") break;
     if (i % 3 === 0 && free(x, z, size * 0.34))
       put(
         "Mound" + i,
@@ -1240,7 +1244,10 @@ function landscape(
     }
     return true;
   };
-  const grassy = material === "Grass";
+  const [red, green, blue] = rgb(color);
+  const grassy =
+    material === "Grass" ||
+    (material === "Plastic" && green > red && green > blue);
   const low = [
     ...new Set([
       ...site.scatter.filter((k) => reachOf(known(k)) < 3.4),
@@ -1469,6 +1476,79 @@ function cliffs(
       k,
       flush,
     );
+  }
+}
+/** Hills for a world of studs: stacked blocks of earth, each with a lid of grass. */
+function terraces(b: Rect, color: string, put: Put, roll: () => number) {
+  const n = Math.min(34, Math.ceil((2 * (b.w + b.d)) / 62));
+  const cell = (v: number) => Math.round(v / 2) * 2;
+  for (let i = 0; i < n; i++) {
+    const [x, z] = perimeter(b, i / n);
+    const out = unit([x - b.x, 0, z - b.z]);
+    // Every second one stands further back and higher, so the edge has depth.
+    const back = i % 2;
+    const wide = cell(64 + roll() * 26 + back * 30);
+    const away = wide * (0.42 + back * 0.55);
+    let [cx, cz] = [cell(x + out[0] * away), cell(z + out[2] * away)];
+    let base = -2;
+    for (let k = 0; k < 3; k++) {
+      const w = cell(wide * (1 - k * 0.27)),
+        d = cell(wide * (0.86 - k * 0.24)),
+        h = cell((back ? 16 : 9) + roll() * 6);
+      put(
+        `Hill${i}_${k}`,
+        [cx, base + h / 2, cz],
+        [w - 2, h, d - 2],
+        k % 2 ? "9c6b43" : "8d5f3b",
+        "Plastic",
+      );
+      put(
+        `Hill${i}_${k}Top`,
+        [cx, base + h + 1, cz],
+        [w, 2, d],
+        k % 2 ? lighter(color, 0.12) : darker(color, 0.05),
+        "Plastic",
+      );
+      // Grass hangs over the side people look at, in teeth of different length.
+      const side = Math.abs(out[0]) > Math.abs(out[2]) ? 0 : 2;
+      const face = side ? d : w;
+      const span = side ? w : d;
+      for (let j = 0; j < 5; j++) {
+        const long = cell(2 + roll() * 6);
+        const along = ((j + 0.2 + roll() * 0.6) / 5 - 0.5) * span;
+        const front = -Math.sign(out[side]) * (face / 2 - 0.4);
+        put(
+          `Hill${i}_${k}Edge${j}`,
+          side
+            ? [cx + along, base + h - long / 2 + 0.1, cz + front]
+            : [cx + front, base + h - long / 2 + 0.1, cz + along],
+          side ? [cell(5 + roll() * 6), long, 1] : [1, long, cell(5 + roll() * 6)],
+          k % 2 ? lighter(color, 0.12) : darker(color, 0.05),
+          "Plastic",
+          { solid: false },
+        );
+      }
+      // One tree per step, close to the edge.
+      const [tx, tz] = side
+        ? [cx + (roll() - 0.5) * w * 0.7, cz - Math.sign(out[2]) * d * 0.43]
+        : [cx - Math.sign(out[0]) * w * 0.43, cz + (roll() - 0.5) * d * 0.7];
+      const grow = 1 + roll() * 0.7;
+      const shade = 0.22 + roll() * 0.12;
+      const top = base + h + 2;
+      put(`Hill${i}_${k}Trunk`, [tx, top + 2 * grow, tz], [1.6, 4 * grow, 1.6], "7a4f2e", "Plastic", { solid: false });
+      for (let j = 0; j < 3; j++)
+        put(
+          `Hill${i}_${k}Leaf${j}`,
+          [tx, top + (4.4 + j * 2.6) * grow, tz],
+          [(7.4 - j * 2) * grow, 2.6 * grow, (7.4 - j * 2) * grow],
+          darker(color, j % 2 ? shade - 0.12 : shade),
+          "Plastic",
+          { solid: false },
+        );
+      base += h + 2;
+      cx += cell((roll() - 0.5) * wide * 0.16);
+      cz += cell((roll() - 0.5) * wide * 0.16);
+    }
   }
 }
 type Plant = (

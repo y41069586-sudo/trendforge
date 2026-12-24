@@ -6,6 +6,8 @@ export const materials = [
   "Neon",
   "DiamondPlate",
   "Fabric",
+  /** Carries studs, see library/world/studs. */
+  "Plastic",
   "SmoothPlastic",
   "Brick",
   "Cobblestone",

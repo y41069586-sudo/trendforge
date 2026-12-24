@@ -10,7 +10,9 @@ import {
   type Lesson,
 } from "./invent.ts";
 import { loadLibrary, resolveConfig, resolveOrder } from "./library.ts";
+import { drawKit, Kit } from "./kit.ts";
 import { Numbers, reviewNumbers, type Week } from "./pace.ts";
+import { plainThings } from "./plain.ts";
 import { areaCenter } from "./site.ts";
 import { GameSpec, parseSpec, Scenario, Tuned } from "./spec.ts";
 import { feeling } from "./style.ts";
@@ -379,6 +381,26 @@ export const moodOf = (c: Concept) => {
   const accents = c.look.colours.map((x) => plain(x.hex));
   return feeling(tells(c), { accents });
 };
+/** Blocks of the material Plastic carry studs, somebody has to draw them. */
+const studded = (w?: World) =>
+  w?.site?.ground.material === "Plastic" ||
+  Object.values(w?.site?.models ?? {}).some((m) =>
+    m.some((l) => l.split("|")[4] === "Plastic"),
+  );
+/** Turns `{ "kit": … }` in site.models into the lines of that model. */
+export function unpackKit(world: unknown): unknown {
+  const w = structuredClone(world) as
+    | { site?: { models?: Record<string, unknown> } }
+    | undefined;
+  const models = w?.site?.models;
+  for (const [name, m] of Object.entries(models ?? {}))
+    if (m && typeof m === "object" && "kit" in m) {
+      const kit = Kit.safeParse(m.kit);
+      // A broken entry stays as it is, the check of the world names it.
+      if (kit.success) models![name] = drawKit(kit.data);
+    }
+  return w;
+}
 /** The finished plan of a concept. Nothing is in it that the blueprint does not name. */
 export function compose(
   c: Concept,
@@ -399,6 +421,11 @@ export function compose(
   for (const s of b.systems)
     systems.set(s.id, { ...systems.get(s.id), ...s.config });
   systems.set("ui/style", { ...mood.style, ...b.style });
+  if (
+    studded((planned?.world ?? world) as World | undefined) &&
+    !systems.has("world/studs")
+  )
+    systems.set("world/studs", {});
   // The screen, the sound and the light follow the same feeling unless told otherwise.
   const under = (id: string, config: Record<string, unknown>) => {
     if (systems.has(id)) systems.set(id, { ...config, ...systems.get(id) });
@@ -623,7 +650,7 @@ function levelRequest(
   return {
     task: last
       ? "Correct the map. Keep what works, change what the findings name and return the whole world."
-      : "Draw the map of this concept as world.site: rooms are plain yards with an area, routes carry the ways. It is a real place somebody designed, not areas on a lawn. One landmark is seen from the start, the ground is calm, colour lies on what matters, very large things stand at the edge, whole groups of things belong together. Models are built for this game from 8 to 40 rounded, layered parts and placed by hand with set.",
+      : "Draw the map of this concept as world.site: rooms are plain yards with an area, routes carry the ways. It is a real place somebody designed, not areas on a lawn. One landmark is seen from the start, the ground is calm, colour lies on what matters, very large things stand at the edge, whole groups of things belong together. Models are built for this game from 15 to 80 layered parts and placed by hand with set. A map can be full and still look empty: every thing shows what it is for and somebody could use it.",
     draw: b.ground.from === "own" ? b.ground.draw : b.ground.sentence,
     look: c.look,
     start: c.start,
@@ -638,7 +665,13 @@ function levelRequest(
       "In an area x and z start at its middle, the front (entrance) is -z. set places models by at [x, z], y, turn, scale. The way in from the front to the middle stays free.",
       "Model lines: form|x,y,z|w,h,d|rrggbb|Material, optional |tiltx,tilty,tiltz. Forms: box, round (upright cylinder), roundX, roundZ, ball, egg, slope0 to slope3. Ground is y 0.",
       "Use the three colours of look with their exact hex on what matters.",
+      "A figure is 5 studs tall and 4 wide. A seat has a seat to sit on, a door is 7 high, a counter 4. What turns or flies carries cabins, benches, handles, never bare balls or plates.",
+      "No wall shows an empty square of 9 studs, also not at its side or back: windows with frames and sills, beams, shelves, posters, plants. Every building has a path to its door and within 9 studs what its people use: fence, bench, crates, lamp, garden.",
+      "People, animals and small stories bring a place to life. Shops and stands carry a name through sign.",
+      "Bright, funny and busy games are built like most big Roblox games: ground and large blocks of the material Plastic, which shows studs, small details of SmoothPlastic, trees and hills of stacked blocks, strong plain colours, one calm green. Dark, quiet or realistic concepts use Wood, Brick, Slate and similar and no studs.",
+      'Instead of lines a model may name something the engine draws well, in your colours: { "kit": { "kind": "house", … } }. Use it for what surrounds the special things, build the special things yourself.',
     ],
+    kit: z.toJSONSchema(Kit, { io: "input" }),
     ...(last ? { answer: last.world, findings: last.findings } : {}),
     schema: roleSchema("level-builder"),
   };
@@ -788,8 +821,12 @@ export async function designGame(
         "level-builder",
         levelRequest(concept, b, ways, last),
       )) as { world?: unknown };
+      answer.world = unpackKit(answer.world);
       const findings = World.safeParse(answer.world).success
-        ? await stands(answer.world)
+        ? [
+            ...(await stands(answer.world)),
+            ...plainThings(World.parse(answer.world)),
+          ]
         : World.safeParse(answer.world)
             .error!.issues.slice(0, 16)
             .map((x) => x.path.join(".") + ": " + x.message);

@@ -355,6 +355,22 @@ if client.no_meshes then
 elseif #client.meshes > 0 then
 	assert(figures > 0, "Meshes were made and never shown")
 end
+-- Studs lie on blocks of plastic only, and only where the pictures are allowed.
+local studs, plastic = 0, 0
+for _, node in world.workspace:GetDescendants() do
+	if node:IsA("BasePart") and node.Material == r.Enum.Material.Plastic then
+		plastic += 1
+	elseif node.Name == "Studs" and node:IsA("Texture") then
+		assert(node.Parent.Material == r.Enum.Material.Plastic, "Studs on " .. node.Parent:GetFullName())
+		assert(node.ColorMapContent.Uri ~= nil, "Studs without a drawing")
+		studs += 1
+	end
+end
+if client.no_meshes then
+	assert(studs == 0, "Studs without permission")
+elseif plastic > 200 and world.game:GetService("ReplicatedStorage"):FindFirstChild("studs", true) then
+	assert(studs > 0, "Blocks of plastic show no studs")
+end
 assert(#findings == 0, table.concat(findings, "\n"))
 print(
 	"RISEBRICK_CLIENT "
@@ -370,5 +386,6 @@ print(
 			clientSounds = #client.sounds,
 			clientParticles = client.particles,
 			clientSkins = figures,
+			clientStuds = studs,
 		})
 )

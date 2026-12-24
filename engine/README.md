@@ -318,6 +318,17 @@ With a concept the pipeline does not plan by word rules. `src/blueprint.ts` runs
 4. **Missing abilities** are written and proven in two games as before (`learnAbilities` in `src/invent.ts`). New: `tune` holds the values of an ability with an explanation, so another game sets its own without touching code.
 5. **Comparison.** After green gates the keeper reads the concept next to the game and calls each point kept, changed or lost, naming things that exist. Lost `core` or `special` sends the build back to the lead with the reason. Everything else that changed stands in `pending`.
 
+### How a map must not look
+
+The owner called the first maps full and still empty, more geometry than Roblox. Since then:
+
+- **Studs.** The material `Plastic` marks blocks with studs, `SmoothPlastic` stays smooth. `library/world/studs` draws one tile on the device (`EditableImage`) and lays it on faces near the camera, at most 2,400 at once. A concept game gets it when its map uses `Plastic`. It needs "Allow Mesh / Image APIs", without it the blocks stay plain. Hills around a studded ground are stacked blocks with grass. 63 of the 500 studied games look like this, the largest among them. Dark, quiet and realistic games use real materials instead.
+- **Kit.** `src/kit.ts` draws houses, shops, trees, front gardens, stands, figures, lamps and benches in any colour. The level builder writes `{ "kit": { "kind": "house", … } }` instead of lines and builds the special things itself.
+- **Bare walls.** `src/plain.ts` refuses a drawn map when any side of a building shows an empty square of 9 studs, or when fewer than two things stand within 9 studs of it. It measures, it does not judge taste. The first map of the flag game fails it, the new one passes.
+- **Pictures with light.** `python3 scripts/look.py geometry.json shots.json` renders sun, shadows, studs and signs on the processor, about 10 seconds per picture. It needs the free Python package `bpy`. The numbers of the stud are the same as in the game. The sun is placed for the picture, and it is still a Blender preview, not a Roblox screenshot.
+
+Open: which face of a wedge Roblox counts as the slope is not documented, so both candidates get studs. The cost of 2,400 textures on a phone is unmeasured. The Ferris wheel stands still and nobody can ride it.
+
 The engine adds only extras the blueprint lists. `likeness` says how much two games share in map, flow and look.
 
 `concepts/wurf/spiele/` holds blueprint, spec and comparison of two games from one sentence, `abilities/team-throw.json` and `abilities/trick-course.json` what was written for them. All roles were answered by the same writer through `desk`, so the comparison is not independent. Tests read these files.

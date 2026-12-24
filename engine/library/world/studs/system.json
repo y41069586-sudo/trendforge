@@ -1,0 +1,13 @@
+{
+  "id": "world/studs",
+  "title": "Studs",
+  "summary": "Every block or wedge of the material Plastic shows classic studs, on the map and on things built while playing. The device draws one small tile itself, without uploads, and lays it only on faces near the camera. Needs the experience setting Allow Mesh / Image APIs, otherwise the blocks stay plain in their colour. Works by itself. SmoothPlastic stays smooth.",
+  "genres": ["any"],
+  "dependsOn": [],
+  "config": {
+    "width": { "type": "number", "min": 1, "max": 8, "default": 2, "description": "Studs of the world one drawn stud covers" },
+    "reach": { "type": "number", "min": 40, "max": 400, "default": 170, "description": "Distance from the camera up to which studs show" },
+    "most": { "type": "integer", "min": 100, "max": 6000, "default": 2400, "description": "Faces with studs at the same time" },
+    "strength": { "type": "number", "min": 0.05, "max": 0.6, "default": 0.3, "description": "How dark and bright the rim is" }
+  }
+}

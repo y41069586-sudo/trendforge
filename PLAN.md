@@ -159,6 +159,9 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 **Fertig, wenn** zwei Konzepte aus derselben Idee zwei Spiele ergeben, die sich auf der Karte, im Ablauf und im Aussehen klar unterscheiden, und das Besondere in beiden nachweisbar eingebaut ist.
 
 **Stand 24.12.2026:** Gebaut und getestet (Beschreibung in `engine/README.md` unter „From a concept to a game“). Aus dem Satz „Ein Wurfspiel, bei dem man etwas ganz weit wirft“ sind zwei Spiele entstanden: „Das Sofa muss ans Meer“ (zusammen werfen, 1,7 km Land) und „Hier war ich“ (gegeneinander, Wiese von der Seite). Gemeinsamkeiten laut Messung: Karte 4 %, Ablauf 13 %, Aussehen 32 %. Das Besondere läuft in beiden als Szenario. Bauplan, Spiel und Abgleich liegen in `engine/concepts/wurf/spiele/`. Claude hat alle Rollen über `desk` selbst gespielt, 0 USD. Der Abgleich ist deshalb nicht unabhängig.
+- **Rückmeldung des Owners (24.12.):** Modelle „blank“, „voll, aber trotzdem noch so leer“, „Geometrie-Vibe“ statt Roblox. Die Sofa-Idee leuchtet ihm nicht ein, sie wird nicht weiter ausgebaut und bleibt nur als Testfall liegen.
+- [x] Daraufhin aus Etappe 4 vorgezogen: Noppen (`world/studs`), Modellbaukasten (`src/kit.ts`), Prüfung auf kahle Wände und einsame Gebäude (`src/plain.ts`), Bilder mit Licht (`scripts/look.py`). „Hier war ich“ hat die neue Karte, Vorher und Nachher in `engine/concepts/wurf/spiele/vorher-nachher.jpg`.
+- [ ] Offen: Gefällt dem Owner der neue Look? Und welches Spiel als Nächstes, statt des Sofas.
 - [ ] Offen: Beide Spiele sind **ungesehen**. Ob Laufen, Loslassen und Kamera Spaß machen, zeigt erst Studio.
 - [ ] Offen: Was laut Abgleich noch fehlt. Sofa: jede Woche eine andere Strecke, ein echter Bergpass, Kühe im Weg, Beulen. Fahne: flatterndes Tuch, mehr als sechs Hindernisse. Beide: Verkauf braucht echte Pass-Nummern.
 
