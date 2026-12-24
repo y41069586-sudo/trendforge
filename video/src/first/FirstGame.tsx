@@ -125,7 +125,7 @@ function Hook({ t }: { t: number }) {
           return <g key={i} transform={`translate(${x.toFixed(1)} ${1452 + (i > 1 ? 34 : 0) - (going ? 0 : 26 * Math.abs(Math.sin(t * 7 + i)))}) scale(1.5)`}><ellipse cx={0} cy={2} rx={36} ry={7} fill="rgba(10,20,30,0.2)" /><Guy look={PEOPLE[i + 1]} dir={going ? s : 0} swing={t * 17 + i} amp={going ? 1 : 0} arms={going ? "swing" : "up"} /></g>;
         })}
       </svg>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 176, textAlign: "center" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 176, textAlign: "center", zIndex: 26 }}>
         <div style={{ whiteSpace: "nowrap" }}><Word t={t} w="How" a={-0.3} size={140} /><Word t={t} w="to" a={-0.24} size={140} /><Word t={t} w="make" a={at("make")} size={140} /></div>
         <div style={{ whiteSpace: "nowrap" }}><Word t={t} w="your" a={at("your")} size={140} /><Word t={t} w="first" a={at("first")} size={140} /></div>
         <div style={{ whiteSpace: "nowrap" }}><Word t={t} w="Roblox" a={at("Roblox")} size={140} /><Word t={t} w="game" a={at("game")} size={140} /></div>
