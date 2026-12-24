@@ -38,10 +38,11 @@ test("the series shows the start, the areas, the shop and zones from low to high
   const zones = names.filter((n) => n.startsWith("zone-"));
   assert.equal(zones[0], "zone-1");
   assert.equal(zones.at(-1), "zone-" + spec.world!.site!.zones!.length);
-  // A game without launch, areas and shop is still looked at.
+  assert.ok(names.includes("top") && names.includes("phone-shop"));
+  // A game without launch, areas and shop is still looked at, on a phone too.
   assert.deepEqual(
     shotsOf({ ...spec, world: undefined, systems: [] }).map((s) => s.name),
-    ["start"],
+    ["start", "phone"],
   );
   // Where nobody is launched, its own scenario shows what players do.
   const walk = shotsOf({

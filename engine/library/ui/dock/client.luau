@@ -423,7 +423,9 @@ function S:Arrange()
 			table.insert(wide, w.wide == true)
 		end
 	end
-	for i, spot in S.rules.arrange(wide, if camera then camera.ViewportSize.Y else 720, top, size, 12) do
+	-- Below the bar of Roblox, on phones beside its jump button.
+	local high = (if camera then camera.ViewportSize.Y else 720) - 58
+	for i, spot in S.rules.arrange(wide, high, top, size, 12, if high < 442 and not left then high - 94 else nil) do
 		shown[i].button.Position = if left then UDim2.fromOffset(14 - spot.x, top + spot.y) else UDim2.new(1, spot.x - 14, 0, top + spot.y)
 	end
 end

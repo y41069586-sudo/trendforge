@@ -64,7 +64,12 @@ local env = {
 				return tag
 			end
 			if name == "TextLabel" then
-				return {}
+				-- How a label looks is measured in the client check.
+				return {
+					FindFirstAncestorOfClass = function()
+						return nil
+					end,
+				}
 			end
 			assert(name == "ProximityPrompt", "Expected prompt")
 			local mock = { Enabled = true }
@@ -75,6 +80,11 @@ local env = {
 			}
 			table.insert(prompts, mock)
 			return mock
+		end,
+	},
+	task = {
+		defer = function(f)
+			f()
 		end,
 	},
 	Color3 = r.Color3,

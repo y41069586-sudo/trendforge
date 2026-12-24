@@ -1,0 +1,1217 @@
+{
+ "title": "Hier war ich",
+ "said": [
+  "Ein Wurfspiel, bei dem man etwas ganz weit wirft. Lustig und mit anderen Spielern."
+ ],
+ "language": "de",
+ "current": 2,
+ "versions": [
+  {
+   "n": 1,
+   "title": "Hier war ich",
+   "base": "spec.json",
+   "numbers": {
+    "unit": "studs",
+    "repeat": 16,
+    "minutes": 15,
+    "slow": {
+     "progress": 70,
+     "coins": 0
+    },
+    "fast": {
+     "progress": 170,
+     "coins": 0
+    },
+    "why": "A throw is 2 s aiming, up to 3 s flight, 5 s choosing and building and 6 s looking at others. Beginners hit 70 of 160 studs, practised players use trampolines and get past 160.",
+    "goals": [
+     {
+      "what": "Eine neue Farbe für die Fahne",
+      "by": "repeats",
+      "values": [
+       3,
+       10,
+       25,
+       50,
+       80,
+       110,
+       140
+      ],
+      "again": true,
+      "gives": "Das Tuch der eigenen Fahne wechselt die Farbe, alle sehen es",
+      "in": "trick-course.unlocks"
+     },
+     {
+      "what": "Drei andere Hindernisse",
+      "by": "days",
+      "values": [
+       7
+      ],
+      "again": true,
+      "gives": "Neue Gemeinheiten auf den Karten, die alten stehen im Museum",
+      "in": "trick-course.days"
+     }
+    ]
+   },
+   "digest": "020f1a8ea1344234"
+  },
+  {
+   "n": 2,
+   "from": 1,
+   "wish": "Selbst angeschaut",
+   "title": "Freier Blick auf die Wurfbahn",
+   "say": "Du kommst jetzt am Rand der Kirmes an und schaust durch ein Tor direkt auf die Wurfbahn. Sie läuft endlich mitten über die Wiese statt an der Hecke entlang, alle 50 m liegt ein farbiger Streifen mit großer Zahl. Das Riesenrad steht an der Seite. Name und Weite vom besten Wurf hängen höher, damit man alles lesen kann.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Start",
+      "area",
+      "turn"
+     ],
+     "what": "Seite, an der Spieler ankommen",
+     "set": 3
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Start",
+      "area",
+      "set"
+     ],
+     "what": "Kirmes: Riesenrad zur Seite, Tor zur Wurflinie",
+     "set": [
+      {
+       "model": "Plaza",
+       "at": [
+        0,
+        0
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1
+      },
+      {
+       "model": "Wheel",
+       "at": [
+        24,
+        33
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 0.9
+      },
+      {
+       "model": "Cabins",
+       "at": [
+        24,
+        33
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 0.9
+      },
+      {
+       "model": "TentBig",
+       "at": [
+        24,
+        -22
+       ],
+       "y": 0,
+       "turn": -90,
+       "scale": 1
+      },
+      {
+       "model": "Fountain2",
+       "at": [
+        14,
+        -38
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 0.7
+      },
+      {
+       "model": "StandA",
+       "at": [
+        27,
+        6
+       ],
+       "y": 0,
+       "turn": -90,
+       "scale": 1,
+       "sign": "DOSENWERFEN"
+      },
+      {
+       "model": "StandB",
+       "at": [
+        -28,
+        -24
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1,
+       "sign": "ZUCKERWATTE"
+      },
+      {
+       "model": "StandC",
+       "at": [
+        -28,
+        -7
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1,
+       "sign": "FAHNEN"
+      },
+      {
+       "model": "StandD",
+       "at": [
+        -28,
+        10
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1,
+       "sign": "LOSE"
+      },
+      {
+       "model": "Bear",
+       "at": [
+        -30,
+        -38
+       ],
+       "y": 0,
+       "turn": 60,
+       "scale": 0.8
+      },
+      {
+       "model": "BearPink",
+       "at": [
+        -29,
+        22
+       ],
+       "y": 0,
+       "turn": 100,
+       "scale": 0.8
+      },
+      {
+       "model": "Kart",
+       "at": [
+        -26,
+        35
+       ],
+       "y": 0,
+       "turn": 100,
+       "scale": 1
+      },
+      {
+       "model": "Balloons",
+       "at": [
+        -18,
+        26
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1
+      },
+      {
+       "model": "Balloons",
+       "at": [
+        13,
+        -6
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1
+      },
+      {
+       "model": "Lamp",
+       "at": [
+        -13,
+        -30
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1
+      },
+      {
+       "model": "Lamp",
+       "at": [
+        -21,
+        20
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1
+      },
+      {
+       "model": "Lamp",
+       "at": [
+        10,
+        -18
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1
+      },
+      {
+       "model": "Bench",
+       "at": [
+        15,
+        -1
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1
+      },
+      {
+       "model": "Bench",
+       "at": [
+        15,
+        8
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1
+      },
+      {
+       "model": "Bunting",
+       "at": [
+        -16.5,
+        -15.5
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 0.8
+      },
+      {
+       "model": "Bunting",
+       "at": [
+        -16.5,
+        3.5
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 0.8
+      },
+      {
+       "model": "Crates",
+       "at": [
+        10,
+        44
+       ],
+       "y": 0,
+       "turn": 110,
+       "scale": 1
+      },
+      {
+       "model": "Crates",
+       "at": [
+        -28,
+        -44
+       ],
+       "y": 0,
+       "turn": 60,
+       "scale": 1
+      },
+      {
+       "model": "ManA",
+       "at": [
+        -20,
+        -21
+       ],
+       "y": 0,
+       "turn": -80,
+       "scale": 1
+      },
+      {
+       "model": "ManD",
+       "at": [
+        -20,
+        -9
+       ],
+       "y": 0,
+       "turn": -110,
+       "scale": 1
+      },
+      {
+       "model": "ManB",
+       "at": [
+        -20,
+        12
+       ],
+       "y": 0,
+       "turn": -70,
+       "scale": 1
+      },
+      {
+       "model": "ManC",
+       "at": [
+        13,
+        10
+       ],
+       "y": 0,
+       "turn": -70,
+       "scale": 1
+      },
+      {
+       "model": "ManA",
+       "at": [
+        14,
+        14
+       ],
+       "y": 0,
+       "turn": -110,
+       "scale": 1
+      },
+      {
+       "model": "ManD",
+       "at": [
+        -8,
+        -30
+       ],
+       "y": 0,
+       "turn": 170,
+       "scale": 1
+      },
+      {
+       "model": "Apple",
+       "at": [
+        30,
+        44
+       ],
+       "y": 0,
+       "turn": 110,
+       "scale": 0.9
+      },
+      {
+       "model": "Oak",
+       "at": [
+        32,
+        -44
+       ],
+       "y": 0,
+       "turn": 100,
+       "scale": 0.8
+      },
+      {
+       "model": "ThrowGate",
+       "at": [
+        0,
+        14
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 1,
+       "sign": "ABWURF"
+      }
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "ThrowGate"
+     ],
+     "what": "Tor mit der Aufschrift ABWURF",
+     "set": [
+      "box|0,16,0|24,5,1|ff8a1f|SmoothPlastic",
+      "box|0,16,0.3|25.6,6.6,0.8|ffffff|SmoothPlastic",
+      "box|-13,0.8,0|5,1.6,5|3a3f4b|Plastic",
+      "box|13,0.8,0|5,1.6,5|3a3f4b|Plastic",
+      "box|-13,4,0|3,5,3|e8453c|Plastic",
+      "box|13,4,0|3,5,3|e8453c|Plastic",
+      "box|-13,9,0|3,5,3|ffffff|Plastic",
+      "box|13,9,0|3,5,3|ffffff|Plastic",
+      "box|-13,14,0|3,5,3|e8453c|Plastic",
+      "box|13,14,0|3,5,3|e8453c|Plastic",
+      "box|-13,18,0|3,3,3|ffffff|Plastic",
+      "box|13,18,0|3,3,3|ffffff|Plastic",
+      "ball|-13,21,0|3,3,3|ffd23f|SmoothPlastic",
+      "ball|13,21,0|3,3,3|ffd23f|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Band1"
+     ],
+     "what": "Farbiger Streifen bei 50 m",
+     "set": [
+      "box|0,0.1,0|5,0.2,44|ffe14d|Plastic",
+      "box|-3,0.08,0|1,0.16,44|ffffff|Plastic",
+      "box|3,0.08,0|1,0.16,44|ffffff|Plastic",
+      "box|0,0.6,-22|4,1.2,2.4|3a3f4b|Plastic",
+      "box|0,6,-22|0.8,10,0.8|ffffff|SmoothPlastic",
+      "box|0,12.4,-22|1.6,1.6,1.6|ffe14d|SmoothPlastic",
+      "box|2.6,9.6,-22|4.4,3,0.3|ffe14d|SmoothPlastic",
+      "box|0,0.6,22|4,1.2,2.4|3a3f4b|Plastic",
+      "box|0,6,22|0.8,10,0.8|ffffff|SmoothPlastic",
+      "box|0,12.4,22|1.6,1.6,1.6|ffe14d|SmoothPlastic",
+      "box|2.6,9.6,22|4.4,3,0.3|ffe14d|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Band2"
+     ],
+     "what": "Farbiger Streifen bei 100 m",
+     "set": [
+      "box|0,0.1,0|5,0.2,44|ffb52e|Plastic",
+      "box|-3,0.08,0|1,0.16,44|ffffff|Plastic",
+      "box|3,0.08,0|1,0.16,44|ffffff|Plastic",
+      "box|0,0.6,-22|4,1.2,2.4|3a3f4b|Plastic",
+      "box|0,6,-22|0.8,10,0.8|ffffff|SmoothPlastic",
+      "box|0,12.4,-22|1.6,1.6,1.6|ffb52e|SmoothPlastic",
+      "box|2.6,9.6,-22|4.4,3,0.3|ffb52e|SmoothPlastic",
+      "box|0,0.6,22|4,1.2,2.4|3a3f4b|Plastic",
+      "box|0,6,22|0.8,10,0.8|ffffff|SmoothPlastic",
+      "box|0,12.4,22|1.6,1.6,1.6|ffb52e|SmoothPlastic",
+      "box|2.6,9.6,22|4.4,3,0.3|ffb52e|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Band3"
+     ],
+     "what": "Farbiger Streifen bei 150 m",
+     "set": [
+      "box|0,0.1,0|5,0.2,44|ff8a1f|Plastic",
+      "box|-3,0.08,0|1,0.16,44|ffffff|Plastic",
+      "box|3,0.08,0|1,0.16,44|ffffff|Plastic",
+      "box|0,0.6,-22|4,1.2,2.4|3a3f4b|Plastic",
+      "box|0,6,-22|0.8,10,0.8|ffffff|SmoothPlastic",
+      "box|0,12.4,-22|1.6,1.6,1.6|ff8a1f|SmoothPlastic",
+      "box|2.6,9.6,-22|4.4,3,0.3|ff8a1f|SmoothPlastic",
+      "box|0,0.6,22|4,1.2,2.4|3a3f4b|Plastic",
+      "box|0,6,22|0.8,10,0.8|ffffff|SmoothPlastic",
+      "box|0,12.4,22|1.6,1.6,1.6|ff8a1f|SmoothPlastic",
+      "box|2.6,9.6,22|4.4,3,0.3|ff8a1f|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Band4"
+     ],
+     "what": "Farbiger Streifen bei 200 m",
+     "set": [
+      "box|0,0.1,0|5,0.2,44|ff5d3a|Plastic",
+      "box|-3,0.08,0|1,0.16,44|ffffff|Plastic",
+      "box|3,0.08,0|1,0.16,44|ffffff|Plastic",
+      "box|0,0.6,-22|4,1.2,2.4|3a3f4b|Plastic",
+      "box|0,6,-22|0.8,10,0.8|ffffff|SmoothPlastic",
+      "box|0,12.4,-22|1.6,1.6,1.6|ff5d3a|SmoothPlastic",
+      "box|2.6,9.6,-22|4.4,3,0.3|ff5d3a|SmoothPlastic",
+      "box|0,0.6,22|4,1.2,2.4|3a3f4b|Plastic",
+      "box|0,6,22|0.8,10,0.8|ffffff|SmoothPlastic",
+      "box|0,12.4,22|1.6,1.6,1.6|ff5d3a|SmoothPlastic",
+      "box|2.6,9.6,22|4.4,3,0.3|ff5d3a|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Band5"
+     ],
+     "what": "Farbiger Streifen bei 250 m",
+     "set": [
+      "box|0,0.1,0|5,0.2,44|ff3d6e|Plastic",
+      "box|-3,0.08,0|1,0.16,44|ffffff|Plastic",
+      "box|3,0.08,0|1,0.16,44|ffffff|Plastic",
+      "box|0,0.6,-22|4,1.2,2.4|3a3f4b|Plastic",
+      "box|0,6,-22|0.8,10,0.8|ffffff|SmoothPlastic",
+      "box|0,12.4,-22|1.6,1.6,1.6|ff3d6e|SmoothPlastic",
+      "box|2.6,9.6,-22|4.4,3,0.3|ff3d6e|SmoothPlastic",
+      "box|0,0.6,22|4,1.2,2.4|3a3f4b|Plastic",
+      "box|0,6,22|0.8,10,0.8|ffffff|SmoothPlastic",
+      "box|0,12.4,22|1.6,1.6,1.6|ff3d6e|SmoothPlastic",
+      "box|2.6,9.6,22|4.4,3,0.3|ff3d6e|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Band6"
+     ],
+     "what": "Farbiger Streifen bei 300 m",
+     "set": [
+      "box|0,0.1,0|5,0.2,44|c04bff|Plastic",
+      "box|-3,0.08,0|1,0.16,44|ffffff|Plastic",
+      "box|3,0.08,0|1,0.16,44|ffffff|Plastic",
+      "box|0,0.6,-22|4,1.2,2.4|3a3f4b|Plastic",
+      "box|0,6,-22|0.8,10,0.8|ffffff|SmoothPlastic",
+      "box|0,12.4,-22|1.6,1.6,1.6|c04bff|SmoothPlastic",
+      "box|2.6,9.6,-22|4.4,3,0.3|c04bff|SmoothPlastic",
+      "box|0,0.6,22|4,1.2,2.4|3a3f4b|Plastic",
+      "box|0,6,22|0.8,10,0.8|ffffff|SmoothPlastic",
+      "box|0,12.4,22|1.6,1.6,1.6|c04bff|SmoothPlastic",
+      "box|2.6,9.6,22|4.4,3,0.3|c04bff|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Wiese",
+      "area",
+      "set"
+     ],
+     "what": "Streifen bei 50 m",
+     "add": {
+      "model": "Band1",
+      "at": [
+       -60,
+       0
+      ],
+      "y": 0,
+      "turn": 0,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Wiese",
+      "area",
+      "set"
+     ],
+     "what": "Streifen bei 100 m",
+     "add": {
+      "model": "Band2",
+      "at": [
+       -10,
+       0
+      ],
+      "y": 0,
+      "turn": 0,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Wiese",
+      "area",
+      "set"
+     ],
+     "what": "Streifen bei 150 m",
+     "add": {
+      "model": "Band3",
+      "at": [
+       40,
+       0
+      ],
+      "y": 0,
+      "turn": 0,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Wiesenende",
+      "area",
+      "set"
+     ],
+     "what": "Streifen bei 200 m",
+     "add": {
+      "model": "Band4",
+      "at": [
+       -78,
+       0
+      ],
+      "y": 0,
+      "turn": 0,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Wiesenende",
+      "area",
+      "set"
+     ],
+     "what": "Streifen bei 250 m",
+     "add": {
+      "model": "Band5",
+      "at": [
+       -28,
+       0
+      ],
+      "y": 0,
+      "turn": 0,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Wiesenende",
+      "area",
+      "set"
+     ],
+     "what": "Streifen bei 300 m",
+     "add": {
+      "model": "Band6",
+      "at": [
+       22,
+       0
+      ],
+      "y": 0,
+      "turn": 0,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "custom",
+      "CourseThrow",
+      "source"
+     ],
+     "what": "Mitte der Wurfbahn",
+     "find": "((model:FindFirstChild(\"Waypoint\") or model:FindFirstChild(\"Floor\")) :: BasePart)",
+     "put": "((model:FindFirstChild(\"Floor\") or model:FindFirstChild(\"Waypoint\")) :: BasePart)"
+    },
+    {
+     "at": [
+      "custom",
+      "CourseThrow",
+      "source"
+     ],
+     "what": "Größe der Meterzahlen",
+     "find": "local mark = pad(\"Mark\" .. i, place(i * step, 0.35, 0), Vector3.new(1, 0.2, 16), white)\n\t\tsign(mark, `{i * 50} {text(3)}`, 2.4, 9)",
+     "put": "pad(\"Mark\" .. i, place(i * step, 0.35, 0), Vector3.new(1, 0.2, 16), white)\n\t\tlocal post = pad(\"Post\" .. i, place(i * step, 0.35, -25), Vector3.new(1, 0.2, 1), white)\n\t\tsign(post, `{i * 50} {text(3)}`, 17, 17)"
+    },
+    {
+     "at": [
+      "custom",
+      "CourseThrow",
+      "source"
+     ],
+     "what": "Höhe des Namens am besten Wurf",
+     "find": "meters(x)} {text(3)}`, 11.5, 13)\n\tif ghost then",
+     "put": "meters(x)} {text(3)}`, if ghost then 16 else 11.5, 13)\n\tif ghost then"
+    },
+    {
+     "at": [
+      "custom",
+      "CourseThrow",
+      "source"
+     ],
+     "what": "Ab wo man die Namen der Karten sieht",
+     "find": "sign(card, S.labels[kind], 4.4, 6.4)\n",
+     "put": "local name = sign(card, S.labels[kind], 4.4, 6.4);\n\t\t(name.Parent :: BillboardGui).MaxDistance = 46\n"
+    },
+    {
+     "at": [
+      "custom",
+      "CourseThrow",
+      "source"
+     ],
+     "what": "Nur ein Name an einem neuen besten Wurf",
+     "find": "\tsign(model.PrimaryPart :: Instance, `{p.DisplayName}  {meters(x)} {text(3)}`, 11.5, 13)\n\tmine.last = model",
+     "put": "\t-- A new best throw carries the name already.\n\tif best and x <= best then\n\t\tsign(model.PrimaryPart :: Instance, `{p.DisplayName}  {meters(x)} {text(3)}`, 11.5, 13)\n\tend\n\tmine.last = model"
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Blanket"
+     ],
+     "what": "Picknickdecke",
+     "set": [
+      "box|0,0.1,0|9,0.2,7|e8453c|Fabric",
+      "box|0,0.16,0|9,0.2,1.4|ffffff|Fabric",
+      "box|-2.6,0.16,0|1.4,0.22,7|ffffff|Fabric",
+      "box|2.6,0.16,0|1.4,0.22,7|ffffff|Fabric",
+      "box|2.4,0.9,1.4|2.4,1.4,1.6|b9773e|Wood",
+      "roundX|2.4,1.9,1.4|2.2,0.3,0.3|b9773e|Wood",
+      "box|-2,0.5,-1|1.2,0.6,1.2|ffd23f|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "rooms"
+     ],
+     "what": "Zuschauer an der Wurfbahn",
+     "add": {
+      "id": "Zuschauer1",
+      "x": 17,
+      "z": 7,
+      "kind": "yard",
+      "area": {
+       "role": "scenery",
+       "width": 160,
+       "depth": 40,
+       "height": 0,
+       "color": "6fd05c",
+       "material": "Plastic",
+       "border": "none",
+       "turn": 0,
+       "structure": "none",
+       "scale": 1,
+       "count": 5,
+       "set": [
+        {
+         "model": "Blanket",
+         "at": [
+          -60,
+          -14
+         ],
+         "y": 0,
+         "turn": 8,
+         "scale": 1
+        },
+        {
+         "model": "ManA",
+         "at": [
+          -61,
+          -13
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "ManC",
+         "at": [
+          -56,
+          -9
+         ],
+         "y": 0,
+         "turn": 12,
+         "scale": 1
+        },
+        {
+         "model": "Blanket",
+         "at": [
+          -26,
+          -14
+         ],
+         "y": 0,
+         "turn": -12,
+         "scale": 1
+        },
+        {
+         "model": "Bench",
+         "at": [
+          -18,
+          -15
+         ],
+         "y": 0,
+         "turn": 180,
+         "scale": 1
+        },
+        {
+         "model": "Blanket",
+         "at": [
+          34,
+          -14
+         ],
+         "y": 0,
+         "turn": 20,
+         "scale": 1
+        },
+        {
+         "model": "ManB",
+         "at": [
+          33,
+          -13
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "ManA",
+         "at": [
+          38,
+          -9
+         ],
+         "y": 0,
+         "turn": 12,
+         "scale": 1
+        },
+        {
+         "model": "Blanket",
+         "at": [
+          62,
+          -14
+         ],
+         "y": 0,
+         "turn": 8,
+         "scale": 1
+        },
+        {
+         "model": "Bench",
+         "at": [
+          70,
+          -15
+         ],
+         "y": 0,
+         "turn": 180,
+         "scale": 1
+        }
+       ]
+      },
+      "light": 2,
+      "dressing": {
+       "purpose": "Zuschauer",
+       "emptyReason": "Drawn completely for this concept",
+       "items": []
+      },
+      "hide": false
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms"
+     ],
+     "what": "Zuschauer an der Wurfbahn",
+     "add": {
+      "id": "Zuschauer2",
+      "x": 38,
+      "z": 7,
+      "kind": "yard",
+      "area": {
+       "role": "scenery",
+       "width": 160,
+       "depth": 40,
+       "height": 0,
+       "color": "6fd05c",
+       "material": "Plastic",
+       "border": "none",
+       "turn": 0,
+       "structure": "none",
+       "scale": 1,
+       "count": 5,
+       "set": [
+        {
+         "model": "Blanket",
+         "at": [
+          -60,
+          -14
+         ],
+         "y": 0,
+         "turn": 8,
+         "scale": 1
+        },
+        {
+         "model": "Bench",
+         "at": [
+          -52,
+          -15
+         ],
+         "y": 0,
+         "turn": 180,
+         "scale": 1
+        },
+        {
+         "model": "Blanket",
+         "at": [
+          -26,
+          -14
+         ],
+         "y": 0,
+         "turn": -12,
+         "scale": 1
+        },
+        {
+         "model": "ManB",
+         "at": [
+          -27,
+          -13
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "ManD",
+         "at": [
+          -22,
+          -9
+         ],
+         "y": 0,
+         "turn": 12,
+         "scale": 1
+        },
+        {
+         "model": "Blanket",
+         "at": [
+          34,
+          -14
+         ],
+         "y": 0,
+         "turn": 20,
+         "scale": 1
+        },
+        {
+         "model": "Bench",
+         "at": [
+          42,
+          -15
+         ],
+         "y": 0,
+         "turn": 180,
+         "scale": 1
+        },
+        {
+         "model": "Blanket",
+         "at": [
+          62,
+          -14
+         ],
+         "y": 0,
+         "turn": 8,
+         "scale": 1
+        },
+        {
+         "model": "ManC",
+         "at": [
+          61,
+          -13
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "ManB",
+         "at": [
+          66,
+          -9
+         ],
+         "y": 0,
+         "turn": 12,
+         "scale": 1
+        }
+       ]
+      },
+      "light": 2,
+      "dressing": {
+       "purpose": "Zuschauer",
+       "emptyReason": "Drawn completely for this concept",
+       "items": []
+      },
+      "hide": false
+     }
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "density"
+     ],
+     "what": "Wie viel in der Landschaft steht",
+     "set": 3
+    }
+   ],
+   "picture": "start",
+   "shown": [
+    {
+     "what": "Seite, an der Spieler ankommen",
+     "from": "0",
+     "to": "3"
+    },
+    {
+     "what": "Kirmes: Riesenrad zur Seite, Tor zur Wurflinie",
+     "from": "[{\"model\":\"Plaza\",\"at\":[0,2],\"y\":0,\"turn\":0,\"scale\":1},{\"model\":\"Wheel\",\"at\":[2…",
+     "to": "[{\"model\":\"Plaza\",\"at\":[0,0],\"y\":0,\"turn\":90,\"scale\":1},{\"model\":\"Wheel\",\"at\":[…"
+    },
+    {
+     "what": "Tor mit der Aufschrift ABWURF",
+     "from": "–",
+     "to": "14 Teile, 22.5 hoch, 31 × 5 breit"
+    },
+    {
+     "what": "Farbiger Streifen bei 50 m",
+     "from": "–",
+     "to": "11 Teile, 13.2 hoch, 8.3 × 46.4 breit"
+    },
+    {
+     "what": "Farbiger Streifen bei 100 m",
+     "from": "–",
+     "to": "11 Teile, 13.2 hoch, 8.3 × 46.4 breit"
+    },
+    {
+     "what": "Farbiger Streifen bei 150 m",
+     "from": "–",
+     "to": "11 Teile, 13.2 hoch, 8.3 × 46.4 breit"
+    },
+    {
+     "what": "Farbiger Streifen bei 200 m",
+     "from": "–",
+     "to": "11 Teile, 13.2 hoch, 8.3 × 46.4 breit"
+    },
+    {
+     "what": "Farbiger Streifen bei 250 m",
+     "from": "–",
+     "to": "11 Teile, 13.2 hoch, 8.3 × 46.4 breit"
+    },
+    {
+     "what": "Farbiger Streifen bei 300 m",
+     "from": "–",
+     "to": "11 Teile, 13.2 hoch, 8.3 × 46.4 breit"
+    },
+    {
+     "what": "Streifen bei 50 m",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Streifen bei 100 m",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Streifen bei 150 m",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Streifen bei 200 m",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Streifen bei 250 m",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Streifen bei 300 m",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Mitte der Wurfbahn",
+     "from": "((model:FindFirstChild(\"Waypoint\") or model:FindFirstChild(\"Floor\")) :: BasePart)",
+     "to": "((model:FindFirstChild(\"Floor\") or model:FindFirstChild(\"Waypoint\")) :: BasePart)",
+     "code": true
+    },
+    {
+     "what": "Größe der Meterzahlen",
+     "from": "local mark = pad(\"Mark\" .. i, place(i * step, 0.35, 0), Vector3.new(1, 0.2, 16), white)\n\t\tsign(mark, `{i * 50} {text(3)}`, 2.4, 9)",
+     "to": "pad(\"Mark\" .. i, place(i * step, 0.35, 0), Vector3.new(1, 0.2, 16), white)\n\t\tlocal post = pad(\"Post\" .. i, place(i * step, 0.35, -25), Vector3.new(1, 0.2, 1), …",
+     "code": true
+    },
+    {
+     "what": "Höhe des Namens am besten Wurf",
+     "from": "meters(x)} {text(3)}`, 11.5, 13)\n\tif ghost then",
+     "to": "meters(x)} {text(3)}`, if ghost then 16 else 11.5, 13)\n\tif ghost then",
+     "code": true
+    },
+    {
+     "what": "Ab wo man die Namen der Karten sieht",
+     "from": "sign(card, S.labels[kind], 4.4, 6.4)",
+     "to": "local name = sign(card, S.labels[kind], 4.4, 6.4);\n\t\t(name.Parent :: BillboardGui).MaxDistance = 46",
+     "code": true
+    },
+    {
+     "what": "Nur ein Name an einem neuen besten Wurf",
+     "from": "sign(model.PrimaryPart :: Instance, `{p.DisplayName}  {meters(x)} {text(3)}`, 11.5, 13)\n\tmine.last = model",
+     "to": "-- A new best throw carries the name already.\n\tif best and x <= best then\n\t\tsign(model.PrimaryPart :: Instance, `{p.DisplayName}  {meters(x)} {text(3)}`, 11.5,…",
+     "code": true
+    },
+    {
+     "what": "Picknickdecke",
+     "from": "–",
+     "to": "7 Teile, 2.1 hoch, 9 × 7 breit"
+    },
+    {
+     "what": "Zuschauer an der Wurfbahn",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Zuschauer an der Wurfbahn",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wie viel in der Landschaft steht",
+     "from": "4",
+     "to": "3"
+    }
+   ],
+   "checks": {
+    "gates": 12,
+    "scenarios": 6
+   },
+   "digest": "a865c2b93f33cab1",
+   "looked": [
+    {
+     "picture": "start",
+     "seen": "Right in the middle, straight ahead, the narrow side of the Ferris wheel fills the picture from the ground to the upper edge.",
+     "why": "The game is about throwing far over a meadow, and from the start one sees neither a meadow nor where one throws. The largest thing misleads.",
+     "change": "Let players arrive at the outer edge of Start and look over the fair along the throwing course. Wheel and Cabins stand to the side of this view, never in it.",
+     "weight": "must"
+    },
+    {
+     "picture": "act-18",
+     "seen": "The marks for 100 m and 150 m stand in the hedge at the edge of the meadow, the wide meadow in front of it is empty.",
+     "why": "The course runs along the hedge and through the wheel instead of over the meadow. It looks as if something went wrong.",
+     "change": "The course of CourseThrow starts in the middle of Start and runs along the middle of Wiese and Wiesenende.",
+     "weight": "must"
+    },
+    {
+     "picture": "act-34",
+     "seen": "Large even green area, thin white strokes, the numbers small and low.",
+     "why": "How far a throw went is the whole game, and nobody can see it. Nothing makes one want to reach the next mark.",
+     "change": "A coloured band across the course every 50 m, colours get hotter the farther it is, with large numbers above it.",
+     "weight": "must"
+    },
+    {
+     "picture": "act-34",
+     "seen": "Two names with 135 m lie on top of each other above the planted flag.",
+     "why": "Nobody can read who holds the record.",
+     "change": "The name of the best throw hangs clearly higher than that of the last one.",
+     "weight": "must"
+    },
+    {
+     "picture": "start",
+     "seen": "The words Kuh, Trampolin and Ventilator lie on top of each other next to the wheel.",
+     "why": "Unreadable words look like a fault. The cards matter only after the first throw.",
+     "change": "The names of the cards show only to somebody who stands at the course.",
+     "weight": "must"
+    },
+    {
+     "picture": "start",
+     "seen": "Nothing says where one throws from.",
+     "why": "A newcomer does not know where to go.",
+     "change": "A gate over the path to the throwing line with the word ABWURF, seen from where players arrive.",
+     "weight": "must"
+    }
+   ]
+  }
+ ],
+ "kept": []
+}

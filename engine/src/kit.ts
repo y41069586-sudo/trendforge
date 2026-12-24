@@ -576,6 +576,10 @@ function figure(k: Of<"figure">): Line[] {
     line("box", [1.5, 3.5 + up * 0.5, 0], [0.96, 2, 0.96], k.shirt, S),
     line("box", [1.5, 3.5 + up * 1.2, 0], [1, 0.62, 1], k.skin, S),
   );
+  // Who waves smiles.
+  if (k.waves)
+    for (const x of [-0.34, 0.34])
+      out.push(line("box", [x, 4.4, -0.63], [0.12, 0.22, 0.1], "14181f", S));
   if (k.hat)
     out.push(
       line("box", [0, 5.6, 0], [2.3, 0.25, 2.3], k.hat, S),

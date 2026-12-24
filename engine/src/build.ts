@@ -48,6 +48,8 @@ export type BuildResult = {
   site?: boolean;
   /** File with the scenarios to play. */
   scenarios?: string;
+  /** Models that stand in each area, in the order of their parts (Set0, Set1 …). */
+  drawn?: Record<string, string[]>;
 };
 
 export function slugify(title: string): string {
@@ -266,6 +268,9 @@ export function writeProject(
     accountSource,
     ready,
     site: !!spec.world?.site,
+    drawn: Object.fromEntries(
+      (spec.world?.rooms ?? []).map((r) => [r.id, (r.area?.set ?? []).map((s) => s.model)]),
+    ),
   };
 }
 

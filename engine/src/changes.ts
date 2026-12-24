@@ -153,6 +153,8 @@ export type Version = {
   goals?: Step["goals"];
   /** Fingerprint of the finished plan, proves that it is built the same again. */
   digest: string;
+  /** What a look at the pictures found and this version changed. */
+  looked?: { picture: string; seen: string; change: string }[];
 };
 export type Game = {
   title: string;

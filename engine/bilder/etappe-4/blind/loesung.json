@@ -1,0 +1,25 @@
+{
+  "hinweis": "Erst nach dem Urteil des Owners öffnen. A links, B rechts. Beide Seiten mit demselben Bildwerkzeug aufgenommen.",
+  "paare": {
+    "paar-1": {
+      "spiel": "Egg Up! Throw & Catch",
+      "neu": "B"
+    },
+    "paar-2": {
+      "spiel": "Tangerine Runway",
+      "neu": "B"
+    },
+    "paar-3": {
+      "spiel": "Das Sofa muss ans Meer",
+      "neu": "A"
+    },
+    "paar-4": {
+      "spiel": "Prism Works",
+      "neu": "B"
+    },
+    "paar-5": {
+      "spiel": "Hier war ich",
+      "neu": "B"
+    }
+  }
+}

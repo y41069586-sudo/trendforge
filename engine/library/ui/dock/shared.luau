@@ -6,18 +6,24 @@ function M.place(index: number, size: number, gap: number, columns: number): (nu
 	local n = index - 1
 	return -(n % columns) * (size + gap), (n // columns) * (size + gap)
 end
+-- The jump button and a finger's width around it, measured from the first column.
+M.jump = 82
 function M.columns(height: number): number
 	return if height < 500 then 3 else 2
 end
 -- One place for each button, a wide one takes two next to each other. When the
 -- rows below `top` are full, more columns open instead of leaving the screen.
-function M.arrange(wide: { boolean }, height: number, top: number, size: number, gap: number): { { x: number, y: number } }
+-- Near the edge the columns end at `thumb`, below it Roblox puts its jump button.
+function M.arrange(wide: { boolean }, height: number, top: number, size: number, gap: number, thumb: number?): { { x: number, y: number } }
 	local rows = math.max(1, (height - top) // (size + gap))
 	local columns = M.columns(height)
 	while true do
 		local spots, n = {}, 0
 		for _, double in wide do
 			if double and n % columns == columns - 1 then
+				n += 1
+			end
+			while thumb and (n % columns) * (size + gap) < M.jump and top + (n // columns) * (size + gap) + size > thumb do
 				n += 1
 			end
 			n += if double then 2 else 1

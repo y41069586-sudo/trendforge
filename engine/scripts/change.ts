@@ -7,6 +7,8 @@
  *   npm run change -- <folder> --approve           the core is good, nothing changes it any more
  *   npm run change -- <folder> --grow <build>      adds the build made on top of the approved core
  *   npm run change -- <folder> --list --desk       says the ten typical wishes of its wishes.json and judges the answers
+ *   npm run change -- <folder> --look --desk       takes pictures, lets a critic judge them and mends what hurts (RISEBRICK_EYES=1)
+ *   npm run change -- <folder> --cover --desk      icon and thumbnail out of the running game (RISEBRICK_EYES=1)
  *   npm run change -- <folder> --place             builds the current version as .rbxlx
  *
  * The folder is that of a build with its spec.json. Builds go to --out, never
@@ -29,6 +31,9 @@ import type { Blueprint } from "../src/blueprint.ts";
 import { approveCore, growGame, read } from "../src/core.ts";
 import { slugify } from "../src/build.ts";
 import { canSee, photograph } from "../src/eyes.ts";
+import { gatherBar } from "../src/bar.ts";
+import { makeCover } from "../src/cover.ts";
+import { ideaIn, improveGame } from "../src/improve.ts";
 import { tryGame } from "../src/invent.ts";
 import { anthropic } from "../src/llm.ts";
 import { meter } from "../src/meter.ts";
@@ -48,6 +53,8 @@ const { values: v, positionals } = parseArgs({
     grow: { type: "string" },
     place: { type: "boolean" },
     list: { type: "boolean" },
+    look: { type: "boolean" },
+    cover: { type: "boolean" },
   },
 });
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -88,7 +95,8 @@ async function main([target, words]: string[]) {
     if (findings.length) throw Error(findings.join("\n"));
     return console.log(dir);
   }
-  if (!words && !v.list) return console.log(describeGame(game));
+  if (!words && !v.list && !v.look && !v.cover)
+    return console.log(describeGame(game));
 
   mkdirSync(out, { recursive: true });
   const note = (entry: string) => {
@@ -127,6 +135,53 @@ async function main([target, words]: string[]) {
     },
   };
   const places = new Map<string, string>();
+  if (v.look || v.cover) {
+    if (!canSee())
+      throw Error(
+        "Zum Anschauen braucht es bpy und Playwright, dann RISEBRICK_EYES=1 setzen.",
+      );
+    const bar = await gatherBar(
+      // The first words may not say what is played, the pitch does.
+      [...game.said, specOf(folder, game).meta.pitch].join("\n"),
+      join(out, "vorbilder"),
+    ).catch(() => undefined);
+    const shoot = async (spec: GameSpec, name: string) => {
+      note("stage pictures " + name);
+      const dir = places.get(JSON.stringify(spec)) ?? built(spec, name).dir;
+      return photograph(
+        join(dir, "game.rbxlx"),
+        spec,
+        join(out, "bilder", name),
+      );
+    };
+    if (v.cover) {
+      const spec = specOf(folder, game);
+      const made = await makeCover({
+        ask: (role, data) => talk().ask(role, data),
+        idea: ideaIn(folder, spec),
+        spec,
+        pictures: await shoot(spec, `v${game.current}`),
+        hits: bar?.hits,
+        dir: join(out, "titelbild"),
+      });
+      note(made.icon);
+      note(made.thumbnail);
+      return note("END cover");
+    }
+    const {
+      game: after,
+      rounds,
+      open,
+    } = await improveGame(folder, game, { ...tools, bar, shoot }, (going) =>
+      saveGame(folder, going),
+    );
+    for (const r of rounds)
+      note(
+        `Version ${r.version}: ${r.critique.findings.length} Befunde${r.critique.better ? `, besser ist ${r.critique.better === "now" ? "diese" : "die vorherige"}` : ""}`,
+      );
+    if (open.length) note("Noch offen:\n" + open.join("\n"));
+    return note(`END version ${after.current}`);
+  }
   if (v.list) {
     // Judged in one go and never saved: this measures the model, not the game.
     const wishes = z
@@ -174,7 +229,7 @@ async function main([target, words]: string[]) {
           place,
           plan,
           join(out, "bilder", `v${made.n}-${name}`),
-          made.picture,
+          [made.picture],
         ))
           note(`${name}: ${p.file}`);
       }

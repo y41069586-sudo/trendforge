@@ -288,14 +288,22 @@ for (name, clear, lit), parts in groups.items():
 
 ink = bpy.data.materials.new("Ink")
 ink.use_nodes = True
-ink.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (1, 1, 1, 1)
+def glow(m, color, strength=0.9):
+    """Boards in the game hardly take the light around them, they stay readable."""
+    shader = m.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Base Color"].default_value = (*color, 1)
+    shader.inputs["Emission Color"].default_value = (*color, 1)
+    shader.inputs["Emission Strength"].default_value = strength
+glow(ink, (1, 1, 1))
+edge = ink.copy()
+glow(edge, linear((0.07, 0.09, 0.13)), 0.2)
 inks = {}
 def inked(color):
     if not color or color.lower() == "ffffff":
         return ink
     if color not in inks:
         m = ink.copy()
-        m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*linear(hexed(color)), 1)
+        glow(m, linear(hexed(color)))
         inks[color] = m
     return inks[color]
 for p in geometry["parts"]:
@@ -315,6 +323,15 @@ for p in geometry["parts"]:
     bpy.context.view_layer.update()
     k = min(w * 0.86 / max(0.1, thing.dimensions.x), h * 0.6 / max(0.1, thing.dimensions.y))
     text.size *= k
+    # The dark line around the letters.
+    around = text.copy()
+    around.materials.clear()
+    around.materials.append(edge)
+    around.offset = text.size * 0.045
+    behind = bpy.data.objects.new("Edge", around)
+    behind.matrix_world = thing.matrix_world.copy()
+    behind.matrix_world.translation += turn @ Vector((0, 0, 0.03))
+    scene.collection.objects.link(behind)
 
 sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN"))
 sun.data.energy = job.get("sunny", 3.4)

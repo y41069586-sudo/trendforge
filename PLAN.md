@@ -196,14 +196,19 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 **Warum:** Ein Studio würde nie etwas abgeben, das niemand angeschaut hat.
 
 - [x] Vorhandene Vorschaubilder nutzen (`scripts/preview.py`, `src/world-pictures.ts`, Blickpunkte aus `src/world-review.ts`). Sie heißen Geometrie- oder Blender-Vorschau, niemals Studio-Screenshot.
-- [ ] Feste Bildreihe je Spiel. **Gebaut (24.12.):** Start, bis zu vier Bereiche, Laden, Flug, vier Zonen, je mit Anzeige (`src/eyes.ts`). **Fehlt:** Überblick von oben, Anzeige auf dem Handy.
+- [x] Feste Bildreihe je Spiel (`src/eyes.ts`): Start, derselbe Moment auf dem Handy, Karte von oben, bis zu vier Bereiche, Laden (auch auf dem Handy), Flug, vier Zonen. Spiele ohne Abflug zeigen drei Momente aus ihrem eigenen Testspiel.
 - [x] Rolle „Kritiker“ bekommt Bilder und Konzept. Antwort: höchstens acht Befunde, jeder mit Ort im Bild, Grund und genauer Änderung.
 - [x] Vergleich mit guten Spielen dieser Art: Bilder daneben, Farbkraft gemessen (`src/bar.ts`). Der Beweis, dass ein Spiel damit beim ersten Mal gefällt, fehlt noch: Dafür braucht es fünf fremde Ideen, die niemand nachbessert.
-- [x] Schleife: ändern, neu bauen, neue Bilder, Vorher und Nachher vergleichen. Schlechtere Fassung verwerfen. Ende nach drei Blicken oder wenn nur Kleinigkeiten bleiben. Bisher einmal gelaufen, Kritiker und Zeichner waren beide Claude in derselben Sitzung.
-- [ ] Icon und Thumbnail aus Bildern des echten Spiels plus Titel. Sie dürfen nicht mehr versprechen als das Spiel. Endgültige Bilder erst aus Studio.
-- [ ] Gefunden am 24.12.: Im Spiel „Hier war ich“ steht das Riesenrad im Startbild vor der Kamera und verdeckt die Hälfte. Als allgemeine Prüfung bauen (freier erster Blick), nicht nur dort verschieben.
+- [x] Schleife: ändern, neu bauen, neue Bilder, Vorher und Nachher vergleichen. Schlechtere Fassung verwerfen. Ende nach drei Blicken oder wenn nur Kleinigkeiten bleiben. Geht jetzt auch bei fertigen Spielen (`npm run change -- <Spiel> --look`). An fünf Spielen gelaufen, Kritiker und Zeichner waren beide Claude in derselben Sitzung.
+- [x] Icon und Thumbnail aus einem echten Moment des laufenden Spiels plus Titel (`npm run change -- <Spiel> --cover`, `src/cover.ts`). Als einzige Wörter geht der Spielname, dazu kommt höchstens eine Figur. Bisher Blender-Vorschau.
+- [ ] Endgültige Icons und Thumbnails aus Studio (braucht Etappe 5). Vorschau aller fünf: `engine/bilder/etappe-4/titelbilder.jpg`.
+- [ ] Gefunden beim Titelbild: Das Flugzeug der Bibliothek sieht aus wie aus Brettern, es braucht ein richtiges Modell (Etappe 6). Alle Figuren auf Titelbildern sehen gleich aus.
+- [x] Freier erster Blick als Prüfung für jedes Spiel: Dinge direkt vor der Kamera dürfen höchstens 30 % des ersten Bilds verdecken. Das Riesenrad in „Hier war ich“ stand gar nicht im Weg, das Bildwerkzeug schaute in die falsche Richtung (behoben). Dafür fand die Prüfung zwei echte Fehler: In automatisch gebauten Welten steckte die Kamera im Ladenstand oder im Denkmal der Platzmitte.
+- [ ] Blindvergleich des Owners (zwei bis drei alte Fassungen kennt er schon, ganz blind ist es also nicht): fünf Paare in `engine/bilder/etappe-4/blind/`, Lösung in `loesung.json` (erst danach öffnen).
 
 **Fertig, wenn** ein Mensch, der nicht weiß welches neu ist, die überarbeitete Fassung in mindestens vier von fünf Paaren besser findet.
+
+**Gebaut am 24.12.2026**, 0 USD, alle Rollen von Claude selbst über `desk`. Was das Ansehen für alle Spiele gebracht hat: Schilder leuchten im Bild wie im Spiel, schwebende Texte sitzen richtig, runde Plätze sind nicht mehr schwarz, Knöpfe und Zahlen liegen auf dem Handy nicht mehr unter Stick und Sprungknopf, auf großen Karten bleiben Teile für Bäume übrig (vorher null), von unten leuchten Inseln in ihrer Farbe. Die überarbeiteten Fassungen liegen bei den Spielen (`game.json`, `versions.md`), Flug und Kristalle unter `engine/examples/angesehen/`. **Offen:** das Urteil des Owners, ohne das die Etappe nicht fertig ist. Alles **ungesehen** in Studio.
 
 ### Etappe 5 – Echtes Roblox Studio
 **Warum:** Die größte Lücke von allen.

@@ -77,7 +77,7 @@ type Shown = { name: string; file: string };
 export function picturesOf(turn: Turn): Shown[] {
   const first = turn.messages[0]?.content;
   if (typeof first !== "string") return [];
-  const critic = first.startsWith('{"agent":"critic"');
+  const critic = /^\{"agent":"(critic|artist)"/.test(first);
   if (!critic && !first.startsWith('{"agent":"level-builder"')) return [];
   const { data } = JSON.parse(first) as {
     data: {

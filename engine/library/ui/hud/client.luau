@@ -153,6 +153,32 @@ function S:Start()
 	score.Name = "Score"
 	local points = words(score, UDim2.new(1, -20, 1, -8), UDim2.fromOffset(10, 4), 15)
 
+	local shown: { GuiObject } = {}
+	local camera = workspace.CurrentCamera
+	local function arrange()
+		local low = S.cfg.stats == "bottom"
+		-- On a phone the stick of Roblox takes the lower left corner.
+		local small = low and camera ~= nil and camera.ViewportSize.Y < 500
+		local y: number = 8 + (if small and round.Visible then 36 else 0) + (if small and score.Visible then 36 else 0)
+		for i = 1, #shown do
+			-- From below the first row is the lowest, from above it is the last.
+			local frame: GuiObject = shown[if small then #shown + 1 - i else i]
+			local box: UDim2 = frame.Size
+			-- Wide rows go below the card of the goal.
+			local card: number = 14 + goal.Size.Y.Offset
+			if small and box.X.Offset > 130 and y < card then
+				y = card
+			end
+			frame.Position = if small
+				then UDim2.new(1, -12 - box.X.Offset, 0, y)
+				elseif low then UDim2.new(0, 12, 1, -y - box.Y.Offset)
+				else UDim2.fromOffset(12, y)
+			y += box.Y.Offset + 6
+		end
+	end
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(arrange)
+	end
 	local root = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge")
 	while gui.Parent do
 		local character = player.Character
@@ -173,8 +199,7 @@ function S:Start()
 			Level = player:GetAttribute("LevelPoints"),
 			LevelMax = player:GetAttribute("LevelMax"),
 		}
-		local low = S.cfg.stats == "bottom"
-		local y = 8
+		shown = {}
 		local seen = {}
 		for _, v in S.rules.rows(values) do
 			local r = rows[v.key] or row(v.key, v.share ~= nil)
@@ -185,8 +210,7 @@ function S:Start()
 				r.last = v.value
 				continue
 			end
-			r.frame.Position = if low then UDim2.new(0, 12, 1, -y - r.frame.Size.Y.Offset) else UDim2.fromOffset(12, y)
-			y += r.frame.Size.Y.Offset + 6
+			table.insert(shown, r.frame)
 			if v.share then
 				local name = if v.key == "Charge" then S.rules.title(root:GetAttribute("ChargeName")) else v.key
 				r.text.Text = if v.key == "Level"
@@ -213,6 +237,7 @@ function S:Start()
 				r.frame.Visible = false
 			end
 		end
+		arrange()
 
 		local number = root:GetAttribute("RoundNumber")
 		round.Visible = number ~= nil and style.presence ~= "none"

@@ -373,8 +373,8 @@ end
 local function settle(place: any, ground: CFrame, folder: Folder)
 	local material = (Enum.Material :: any)[place.material]
 	local color, under = Color3.fromHex(place.color), Color3.fromHex(place.under)
-	local function slab(name: string, wide: number, deep: number, high: number, top: number, tone: Color3)
-		local part = block(name, Vector3.new(wide, high, deep), ground * CFrame.new(0, top - high / 2, 0), tone, material)
+	local function slab(name: string, wide: number, deep: number, high: number, top: number, tone: Color3, bright: boolean?)
+		local part = block(name, Vector3.new(wide, high, deep), ground * CFrame.new(0, top - high / 2, 0), tone, if bright then Enum.Material.Neon else material)
 		if place.round then
 			part.Shape = Enum.PartType.Cylinder
 			part.Size = Vector3.new(high, deep, wide)
@@ -390,6 +390,11 @@ local function settle(place: any, ground: CFrame, folder: Folder)
 	slab("Under", place.width * 0.92, place.depth * 0.92, 9, -4.4, under)
 	slab("Under", place.width * 0.74, place.depth * 0.74, 9, -13.4, under:Lerp(Color3.new(0, 0, 0), 0.12))
 	slab("Under", place.width * 0.46, place.depth * 0.46, 10, -22.4, under:Lerp(Color3.new(0, 0, 0), 0.24))
+	-- Who flies up sees nothing but this side, so it shows the colours of the place.
+	if S.cfg.way == "up" then
+		slab("Shine", place.width * 0.92, place.depth * 0.92, 0.5, -13.2, color, true)
+		slab("Shine", place.width * 0.46, place.depth * 0.46, 0.5, -32.2, color:Lerp(Color3.new(1, 1, 1), 0.35), true)
+	end
 	-- A few things per frame, so the flight stays smooth.
 	task.spawn(function()
 		for i, p in place.set do

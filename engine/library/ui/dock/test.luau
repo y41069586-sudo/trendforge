@@ -19,6 +19,15 @@ return function(t: any)
 		-- Few of them stay where they were.
 		t.expect(M.arrange({ false, false, false, false }, 720, 142, 50, 8)[4].x).toBe(-58)
 	end)
+	t.test("on a phone no button lies under the thumb that jumps", function()
+		local high = 375 - 58
+		for _, size in { 56, 74 } do
+			for _, spot in M.arrange({ true, false, false }, high, 142, size, 12, high - 94) do
+				t.expect(-spot.x >= M.jump or 142 + spot.y + size <= high - 94).toBe(true)
+				t.expect(142 + spot.y + size <= high).toBe(true)
+			end
+		end
+	end)
 	t.test("a wide button never hangs over the last column", function()
 		local spots = M.arrange({ false, true, false }, 720, 142, 74, 12)
 		t.expect(spots[2].x).toBe(0)

@@ -238,14 +238,30 @@ export function extrasGate(result: BuildResult): GateResult {
   );
 }
 
+/** Most of the first picture, in percent, that things in front of the camera may take. */
+export const mostCovered = 30;
 /** Lets a newcomer follow only what the game shows and times the first reward. */
 export function startGate(result: BuildResult): GateResult {
-  return runEvidenceGate(
+  const gate = runEvidenceGate(
     "start",
     "scripts/check-start.luau",
     result.placeFile,
     "RISEBRICK_START ",
   );
+  // Its name is no measure, evidence holds numbers only.
+  const firstViewBy = gate.evidence?.firstViewBy ?? "";
+  delete gate.evidence?.firstViewBy;
+  const firstViewCovered = gate.evidence?.firstViewCovered ?? 0;
+  if (!gate.ok || Number(firstViewCovered) <= mostCovered) return gate;
+  const [room, thing] = String(firstViewBy).split(" ");
+  const model = result.drawn?.[room]?.[Number(/^Set(\d+)$/.exec(thing)?.[1])];
+  return {
+    ...gate,
+    ok: false,
+    findings: [
+      `Things right in front of the camera cover ${firstViewCovered} % of the first picture, at most ${mostCovered} %. Most of it is ${model ? `the model ${model}` : thing} in ${room}. The camera stands behind the spawn point: keep 30 studs behind it and 12 to each side free, large things belong in front of the player or to the side.`,
+    ],
+  };
 }
 
 /** Plays every rule of core/rules with simulated players. */
@@ -389,7 +405,8 @@ type LuauResults = {
   passed: number;
   failed: number;
   failures:
-    { system: string; test: string; error: string }[] | Record<string, never>;
+    | { system: string; test: string; error: string }[]
+    | Record<string, never>;
 };
 
 /** Runs every library test.luau with Lune and reads the machine-readable summary. */

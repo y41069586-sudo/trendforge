@@ -384,6 +384,12 @@ export function placeStall(
   );
   const front = headingOf(a.turn);
   const ahead = headingOf(world.facing ?? a.turn);
+  // Between the first player and the camera behind them, see scripts/eye.luau.
+  const edge = (front[0] ? a.width : a.depth) / 2 - 8;
+  const sight = [0, 5, 10, 15, 20].map((back) => [
+    c[0] + front[0] * edge - ahead[0] * back - (ahead[2] * back) / 5,
+    c[2] + front[2] * edge - ahead[2] * back + (ahead[0] * back) / 5,
+  ]);
   const spots: {
     at: [number, number];
     turn: number;
@@ -453,6 +459,7 @@ export function placeStall(
       })
     )
       continue;
+    if (sight.some(([x, z]) => inside(x, z, 3, 3, 2))) continue;
     if (ways.some(({ p, half }) => inside(p[0], p[2], half, half, 1))) continue;
     if (blocks(lines, a, entry)) continue;
     const next: World = {

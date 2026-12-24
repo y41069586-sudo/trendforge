@@ -18,9 +18,11 @@ import { pose } from "../src/shapes.ts";
 
 const [file, out, wide = "1280"] = process.argv.slice(2);
 const m = JSON.parse(readFileSync(file, "utf8"));
-const W = 1280,
-  H = 720,
-  width = +wide;
+// An empty table of Luau arrives as an object.
+for (const list of ["screen", "tags"]) m[list] = Object.values(m[list] ?? {});
+const [W, H] = m.view ?? [1280, 720];
+const width = +wide;
+const phone = W < 900;
 const c = m.camera.at;
 const mul = (r, v) => [
   r[0] * v[0] + r[1] * v[1] + r[2] * v[2],
@@ -42,21 +44,35 @@ const looks = [
   { shirt: "9b5cff", hair: "2b2f3a", skin: "8a5a3c" },
   { shirt: "ff8fc4", hair: "6a3a20" },
 ];
-const extra = (m.people ?? []).flatMap((at, i) =>
-  partsOf(drawKit({ kind: "figure", ...looks[i % looks.length] })).map((p) => {
-    const r = at.slice(3);
-    const spot = mul(r, p.offset).map((v, k) => v + at[k] - (k === 1 ? 3 : 0));
-    const { shape, size, rotation: q } = pose(p.form, p.size, p.tilt);
-    const own = [0, 1, 2].map((k) => mul(r, q.slice(k * 3, k * 3 + 3)));
-    return {
-      name: "Person",
-      size,
-      cframe: [...spot, ...[0, 1, 2].flatMap((k) => own.map((o) => o[k]))],
-      color: p.color,
-      material: p.material ?? "SmoothPlastic",
-      shape: p.form === "egg" ? "Egg" : shape,
-    };
-  }),
+const people = m.figures ?? (m.people ?? []).map((at) => ({ at }));
+const extra = people.flatMap(({ at, big = 1, waves = false }, i) =>
+  partsOf(drawKit({ kind: "figure", waves, ...looks[i % looks.length] })).map(
+    (p) => {
+      const r = at.slice(3);
+      const spot = mul(
+        r,
+        p.offset.map((v) => v * big),
+      ).map((v, k) => v + at[k] - (k === 1 ? 3 * big : 0));
+      const {
+        shape,
+        size,
+        rotation: q,
+      } = pose(
+        p.form,
+        p.size.map((v) => v * big),
+        p.tilt,
+      );
+      const own = [0, 1, 2].map((k) => mul(r, q.slice(k * 3, k * 3 + 3)));
+      return {
+        name: "Person",
+        size,
+        cframe: [...spot, ...[0, 1, 2].flatMap((k) => own.map((o) => o[k]))],
+        color: p.color,
+        material: p.material ?? "SmoothPlastic",
+        shape: p.form === "egg" ? "Egg" : shape,
+      };
+    },
+  ),
 );
 const eye = c.slice(0, 3),
   ahead = [-c[5], -c[8], -c[11]];
@@ -67,7 +83,7 @@ const job = {
   samples: Number(process.env.SAMPLES ?? 14),
   sky: night ? air : "3fa9ff",
   horizon: air,
-  ambient: night ? 0.75 : 0.85,
+  ambient: m.ambient ?? (night ? 0.75 : 0.85),
   sun: [-0.4, 0.8, 0.5],
   sunny: night ? 2 : 3.4,
   extra,
@@ -93,7 +109,11 @@ const world = new Promise((done, fail) => {
 // ---------------------------------------------------------------- interface
 const esc = (t) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>");
-const fonts = [...new Set(m.screen.map((r) => r.bold).filter(Boolean))];
+const fonts = [
+  ...new Set(
+    [...(m.fonts ?? []), ...m.screen.map((r) => r.bold)].filter(Boolean),
+  ),
+];
 const faces = fonts
   .map((f) => {
     const path = `${process.env.FONTS ?? ""}/${f}.woff2`;
@@ -155,8 +175,7 @@ const boxes = m.screen
 const right = [c[3], c[6], c[9]],
   up = cross(right, ahead);
 const tall = 1 / Math.tan((m.camera.fov * Math.PI) / 360);
-// An empty table of Luau arrives as an object.
-const tags = (Array.isArray(m.tags) ? m.tags : [])
+const tags = m.tags
   .map((t) => {
     const d = t.at.map((v, i) => v - eye[i]);
     const deep = d.reduce((s, v, i) => s + v * ahead[i], 0);
@@ -402,7 +421,29 @@ if (saturation || contrast || exposure) {
   writeFileSync(shot, graded);
 }
 const back = readFileSync(out + ".world.png", "base64");
-const html = `<meta charset=utf-8><style>${faces}*{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;position:relative;background:url(data:image/png;base64,${back}) 0 0/100% 100%}div{position:absolute}i,canvas,b{position:absolute;inset:0;width:100%;height:100%}i{border-radius:inherit}b{display:flex;align-items:center;font-weight:400;line-height:1.05;white-space:pre-wrap;text-align:center;justify-content:center}</style>${tags}${boxes}<script>${paint};document.fonts.ready.then(()=>{paint(${JSON.stringify(pictures)});document.title="done"})</script>`;
+// Roblox puts its own stick and jump button on every phone.
+const thumbs = phone
+  ? [
+      [22, H - 142, 120],
+      [44, H - 120, 76],
+      [W - 95, H - 90, 70],
+    ]
+      .map(
+        ([x, y, d]) =>
+          `<div style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;border-radius:50%;background:#ffffff30;box-shadow:inset 0 0 0 2px #ffffff70"></div>`,
+      )
+      .join("")
+  : "";
+// Only the browser knows how wide the letters of a title really are.
+const fit = `() => {
+  for (const g of document.querySelectorAll("svg .fit")) {
+    const b = g.getBBox();
+    const k = Math.min(1, g.dataset.wide / b.width);
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    g.setAttribute("transform", g.getAttribute("transform") + " translate(" + x * (1 - k) + " " + y * (1 - k) + ") scale(" + k + ")");
+  }
+}`;
+const html = `<meta charset=utf-8><style>${faces}*{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;position:relative;background:url(data:image/png;base64,${back}) 0 0/100% 100%}div{position:absolute}i,canvas,b{position:absolute;inset:0;width:100%;height:100%}i{border-radius:inherit}b{display:flex;align-items:center;font-weight:400;line-height:1.05;white-space:pre-wrap;text-align:center;justify-content:center}</style>${tags}${boxes}${thumbs}${m.title ?? ""}<script>${paint};document.fonts.ready.then(()=>{paint(${JSON.stringify(pictures)});(${fit})();document.title="done"})</script>`;
 const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch();
 const page = await browser.newPage({

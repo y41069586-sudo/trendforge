@@ -1,0 +1,160 @@
+--!strict
+--[[
+	Where the usual camera of Roblox stands and what stands in its way. It follows
+	behind the player and comes closer when a solid thing hides them.
+]]
+local M = {}
+
+type Box = { at: any, half: any, room: string, name: string, clear: number, solid: boolean, reach: number }
+export type View = { frame: any, root: any, far: number, boxes: { Box } }
+
+local function boxes(world: any, middle: any, reach: number, people: { [string]: boolean }): { Box }
+	local map, out = world.workspace:FindFirstChild("Map"), {}
+	for _, item in world.workspace:GetDescendants() do
+		if not item:IsA("BasePart") or item:IsA("Terrain") or (item.Transparency or 0) >= 1 then
+			continue
+		end
+		local size = item.Size.Magnitude / 2
+		if (item.Position - middle).Magnitude - size > reach then
+			continue
+		end
+		local owner, body = item, false
+		while owner.Parent and owner.Parent ~= map and owner.Parent ~= world.workspace do
+			owner = owner.Parent
+		end
+		body = people[owner.Name] == true
+		if not body then
+			table.insert(out, {
+				room = owner.Name,
+				at = item.CFrame,
+				half = item.Size / 2,
+				name = item.Name,
+				clear = item.Transparency or 0,
+				solid = item.CanCollide,
+				reach = size,
+			})
+		end
+	end
+	return out
+end
+-- Distance to where a ray enters a box, nil when it misses. Starting inside is 0.
+local function enter(b: Box, from: any, way: any): number?
+	local s, d = b.at:PointToObjectSpace(from), b.at:VectorToObjectSpace(way)
+	local near, far = -math.huge, math.huge
+	for _, k in { "X", "Y", "Z" } do
+		if math.abs(d[k]) < 1e-9 then
+			if math.abs(s[k]) > b.half[k] then
+				return nil
+			end
+			continue
+		end
+		local a, c = (-b.half[k] - s[k]) / d[k], (b.half[k] - s[k]) / d[k]
+		near, far = math.max(near, math.min(a, c)), math.min(far, math.max(a, c))
+	end
+	if near > far or far < 0 then
+		return nil
+	end
+	return math.max(0, near)
+end
+
+-- Which way somebody looks, on the ground.
+function M.facing(player: any, r: any): any
+	local look = player.Character.PrimaryPart.CFrame.LookVector
+	local flat = r.Vector3.new(look.X, 0, look.Z)
+	return if flat.Magnitude < 0.01 then r.Vector3.new(0, 0, -1) else flat.Unit
+end
+--- Behind the player and a little above. `zoom` is the distance the game sets,
+--- `ahead` where they looked when they joined.
+function M.follow(world: any, player: any, r: any, zoom: number, ahead: any?): View
+	local people = {}
+	for _, p in world.game:GetService("Players"):GetPlayers() do
+		people[p.Name] = true
+	end
+	local root = player.Character.PrimaryPart.Position
+	local far = math.max(1, zoom / 21)
+	local turn = r.CFrame.lookAt(r.Vector3.zero, ahead or M.facing(player, r))
+	local eye = root + turn * (r.Vector3.new(4, 9, 19) * far)
+	local head = root + r.Vector3.new(0, 1.5, 0)
+	local all = boxes(world, root, 150 * far, people)
+	local way = eye - head
+	local long = way.Magnitude
+	local free = long
+	for _, b in all do
+		-- Glass and things one can walk through do not push the camera.
+		if b.solid and b.clear < 0.25 then
+			local hit = enter(b, head, way.Unit)
+			if hit and hit < free then
+				free = hit
+			end
+		end
+	end
+	if free < long then
+		eye = head + way.Unit * math.max(0.5, free - 0.5)
+	end
+	return { frame = r.CFrame.lookAt(eye, root + turn * r.Vector3.new(0, 3, -14)), root = root, far = far, boxes = all }
+end
+
+--[[
+	How much of the picture (0 to 1) shows something other than ground closer to
+	the camera than `within` studs behind the player, and what covers most of it.
+]]
+function M.covered(view: View, r: any, within: number): (number, string?)
+	local eye = view.frame.Position
+	local limit = (view.root - eye).Magnitude + within
+	local tall = math.tan(math.rad(35))
+	local wide = tall * 16 / 9
+	local near = {}
+	for _, b in view.boxes do
+		-- What ends at the feet of the player is ground.
+		local top = b.at.Position.Y + math.abs(b.at.RightVector.Y) * b.half.X + math.abs(b.at.UpVector.Y) * b.half.Y + math.abs(b.at.LookVector.Y) * b.half.Z
+		-- Walls and ceiling of a closed room belong around the player.
+		local shell = b.name == "Ceiling" or b.name == "Wall" or b.name:match("^North") or b.name:match("^South") or b.name:match("^East") or b.name:match("^West")
+		if not shell and b.clear < 0.6 and top > view.root.Y - 1.5 and (b.at.Position - eye).Magnitude - b.reach < limit then
+			table.insert(near, b)
+		end
+	end
+	local columns, rows = 32, 18
+	local count, by = 0, {} :: { [string]: number }
+	for x = 1, columns do
+		for y = 1, rows do
+			local way = view.frame:VectorToWorldSpace(r.Vector3.new(((x - 0.5) / columns * 2 - 1) * wide, ((y - 0.5) / rows * 2 - 1) * tall, -1)).Unit
+			local best, who = limit, nil :: string?
+			for _, b in near do
+				local hit = enter(b, eye, way)
+				if hit and hit < best then
+					best, who = hit, b.room .. " " .. (b.name:match("^Set%d+") or b.name)
+				end
+			end
+			if who then
+				count += 1
+				by[who] = (by[who] or 0) + 1
+			end
+		end
+	end
+	local most: string? = nil
+	for name, n in by do
+		if not most or n > by[most] or n == by[most] and name < most then
+			most = name
+		end
+	end
+	return count / (columns * rows), most
+end
+--- A camera at `eye` that looks at `goal`, lifted a little if that shows more, and
+--- how much of its picture something right in front hides.
+function M.lift(world: any, r: any, eye: any, goal: any): (any, number)
+	local all = boxes(world, eye, 400, {})
+	local best, least = nil :: any, math.huge
+	for i = 0, 3 do
+		local from = eye + r.Vector3.new(0, i * 7, 0)
+		local frame = r.CFrame.lookAt(from, goal)
+		local hidden = M.covered({ frame = frame, root = r.Vector3.new(from.X, goal.Y - 4, from.Z), far = 1, boxes = all }, r, 10)
+		if hidden < least - 0.05 then
+			best, least = frame, hidden
+		end
+		if hidden < 0.25 then
+			break
+		end
+	end
+	return best, least
+end
+return M

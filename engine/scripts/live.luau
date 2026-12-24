@@ -10,6 +10,7 @@
 	client of the first player and write <geometry>-<moment>.json with the camera,
 	the people and everything on the screen (1280 x 720):
 	  play  meter  flight  outline  reveal  after  window:<id>  area:<id>@<turn>
+	  top: the whole map from above  phone:play  phone:window:<id>: a small phone
 	  act:<n>@<tenths>: plays scenario n of the game up to its last action and
 	  shows what the first player sees so many tenths of a second later
 	Colours of the sky are in `air`. Roblox computes light, labels and avatars
@@ -19,6 +20,7 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
+local eyes = require("./eye")
 
 local path, target = process.args[1], process.args[2]
 assert(path and target, "Pass a place and an output file")
@@ -80,6 +82,11 @@ local function shape(item: any): string?
 	end
 	return nil
 end
+local named: { [any]: number }, counted: { [string]: number } = {}, {}
+local function number(name: string): number
+	counted[name] = (counted[name] or 0) + 1
+	return counted[name]
+end
 -- What the client added to the world is only there for one player.
 local function read(): ({ any }, { any }, { any })
 	local parts, bodies, tags = {}, {}, {}
@@ -93,7 +100,7 @@ local function read(): ({ any }, { any }, { any })
 				end
 			end
 			if on and on:IsA("BasePart") and #lines > 0 then
-				local at = on.Position + item.StudsOffset
+				local at = on.Position + item.StudsOffset + item.StudsOffsetWorldSpace
 				table.insert(tags, { at = { round(at.X), round(at.Y), round(at.Z) }, lines = lines, w = item.Size.X.Scale, h = item.Size.Y.Scale, pixels = { item.Size.X.Offset, item.Size.Y.Offset }, far = item.MaxDistance })
 			end
 			continue
@@ -103,7 +110,17 @@ local function read(): ({ any }, { any }, { any })
 		end
 		local owner = item.Parent
 		local body, dark = false, false
+		-- Outside of the map the model that stands in the world, like a car.
+		local thing = nil
+		local inner = nil
 		while owner and owner.Parent ~= map do
+			if owner.Parent == world.workspace and owner ~= map then
+				-- A folder is no thing, what lies in it is. Three planes are three things.
+				local own = if inner and owner:IsA("Folder") then inner else owner
+				named[own] = named[own] or number(own.Name)
+				thing = `{own.Name}#{named[own]}`
+			end
+			inner = owner
 			body = body or people[owner.Name] == true and owner.Parent == world.workspace
 			local edge = owner:FindFirstChildOfClass("Highlight")
 			dark = dark or edge ~= nil and (edge.FillTransparency or 0.5) < 0.5
@@ -120,6 +137,7 @@ local function read(): ({ any }, { any }, { any })
 		local label = if face then face:FindFirstChildWhichIsA("TextLabel", true) else nil
 		table.insert(parts, {
 			room = if owner then owner.Name else "",
+			thing = thing,
 			name = item.Name,
 			size = { round(item.Size.X), round(item.Size.Y), round(item.Size.Z) },
 			cframe = pose(item.CFrame),
@@ -153,16 +171,15 @@ client.click("PLAY")
 client.settle()
 world.run(3)
 local zoom = me:GetAttribute("StartZoom") or 0
-local function save_(name: string, free: boolean?, from: any?)
+local ahead = eyes.facing(me, r)
+-- Screen of the picture, a phone is held sideways.
+local wide, tall = 1280, 720
+local function save_(name: string, free: boolean?, from: any?, bare: boolean?)
 	local parts, bodies, tags = read()
 	local camera = world.workspace.CurrentCamera
 	local frame, fov = camera.CFrame, camera.FieldOfView
 	if free then
-		-- Where the usual camera follows: behind the player and a little above.
-		local root = me.Character.PrimaryPart.Position
-		-- A game that starts further out is seen from there.
-		local far = math.max(1, zoom / 21)
-		frame, fov = r.CFrame.lookAt(root + r.Vector3.new(4, 9, 19) * far, root + r.Vector3.new(0, 3, -14)), 70
+		frame, fov = eyes.follow(world, me, r, zoom, ahead).frame, 70
 	end
 	frame = from or frame
 	local light = world.game:GetService("Lighting")
@@ -171,10 +188,12 @@ local function save_(name: string, free: boolean?, from: any?)
 	fs.writeFile(target:gsub("%.json$", "") .. "-" .. name:gsub("[:@]", "-") .. ".json", serde.encode("json", {
 		parts = parts,
 		people = bodies,
-		tags = tags,
+		tags = if bare then {} else tags,
+		view = { wide, tall },
+		ahead = { ahead.X, ahead.Z },
 		camera = { at = pose(frame), fov = fov },
 		air = { color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime, saturation = grade and grade.Saturation or 0, exposure = light.ExposureCompensation, contrast = grade and grade.Contrast or 0 },
-		screen = client.rects(1280, 720, true),
+		screen = if bare then {} else client.rects(wide, tall, true),
 	}))
 	print(name, #parts)
 end
@@ -201,6 +220,47 @@ end
 if wanted.play then
 	save_("play", true)
 end
+if wanted.top then
+	-- The whole map at a slant from above, without roofs one could not look through.
+	local low, high
+	for _, room in map:GetChildren() do
+		local floor = room:FindFirstChild("Floor")
+		if floor and floor:IsA("BasePart") then
+			local reach = r.Vector3.new(1, 0, 1) * (math.max(floor.Size.X, floor.Size.Z) / 2)
+			low = if low then low:Min(floor.Position - reach) else floor.Position - reach
+			high = if high then high:Max(floor.Position + reach) else floor.Position + reach
+		end
+	end
+	if low then
+		local lids = {}
+		for _, item in map:GetDescendants() do
+			if item.Name == "Ceiling" and item:IsA("BasePart") then
+				lids[item] = item.Transparency
+				item.Transparency = 1
+			end
+		end
+		local middle, reach = (low + high) / 2, (high - low).Magnitude / 2
+		save_("top", true, r.CFrame.lookAt(middle + r.Vector3.new(0.25, 0.95, 0.9).Unit * (reach * 1.25 + 15), middle), true)
+		for item, clear in lids do
+			item.Transparency = clear
+		end
+	end
+end
+-- The same moments on a phone: phone:play or phone:window:<id>
+local function onPhone(run: () -> ())
+	wide, tall = 667, 375
+	client.rects(wide, tall)
+	world.run(0.6)
+	run()
+	wide, tall = 1280, 720
+	client.rects(wide, tall)
+	world.run(0.6)
+end
+if wanted["phone:play"] then
+	onPhone(function()
+		save_("phone:play", true)
+	end)
+end
 for name in wanted do
 	-- area:<id>@<quarter turns of the area>
 	local wing, turned = name:match("^area:([%w_]+)@?(%d*)$")
@@ -208,18 +268,42 @@ for name in wanted do
 	local floor = area and area:FindFirstChild("Floor")
 	if floor then
 		-- From its entrance, as high as the area is deep allows to see all of it.
-		local far = (if tonumber(turned) and tonumber(turned) % 2 == 1 then floor.Size.X else floor.Size.Z) / 2
-		save_(name, true, r.CFrame.lookAt(floor.CFrame * (r.CFrame.Angles(0, -math.rad(90 * (tonumber(turned) or 0)), 0) * r.Vector3.new(0, 8 + far * 0.35, -far - 16)), floor.Position + r.Vector3.new(0, 6, 0)))
+		-- Where a house or hedge stands in the way another side shows more.
+		local turns = (tonumber(turned) or 0)
+		local best, least = nil, math.huge
+		-- The floor of a round area is a cylinder that lies on its side.
+		local disc = floor.Shape == r.Enum.PartType.Cylinder
+		local base = if disc then r.CFrame.new(floor.Position) else floor.CFrame
+		for _, more in { 0, 2, 1, 3 } do
+			local side = turns + more
+			local far = (if side % 2 == 1 and not disc then floor.Size.X else floor.Size.Z) / 2
+			local goal = floor.Position + r.Vector3.new(0, 6, 0)
+			local frame, hidden = eyes.lift(world, r, base * (r.CFrame.Angles(0, -math.rad(90 * side), 0) * r.Vector3.new(0, 8 + far * 0.35, -far - 16)), goal)
+			if hidden < least - 0.1 then
+				best, least = frame, hidden
+			end
+			if hidden < 0.25 then
+				break
+			end
+		end
+		save_(name, true, best)
 	end
-	local id = name:match("^window:(.+)$")
+	local id = name:match("window:(.+)$")
 	if id then
 		for _, w in client.system("ui/dock").windows do
 			if w.id == id then
-				w:Open()
-				world.run(1.2)
-				save_(name, true)
-				w:Close()
-				world.run(0.5)
+				local function show()
+					w:Open()
+					world.run(1.2)
+					save_(name, true)
+					w:Close()
+					world.run(0.5)
+				end
+				if name:match("^phone:") then
+					onPhone(show)
+				else
+					show()
+				end
 			end
 		end
 	end
@@ -238,7 +322,7 @@ local folder = path:match("^(.*)/[^/]*$") or "."
 for n, times in acts do
 	local scenario = serde.decode("json", fs.readFile(folder .. "/scenarios.json"))[n]
 	local joined: { [string]: any } = {}
-	local spec = serde.decode("json", fs.readFile(folder .. "/../spec.json"))
+	local spec = serde.decode("json", fs.readFile(process.env.SPEC or folder .. "/../spec.json"))
 	local find = require("./where")(world, spec.world.rooms, joined)
 	local last = 0
 	for i, step in scenario.steps do

@@ -4,7 +4,8 @@
  * pictures (bpy, Playwright) nothing is looked at and the report says so.
  */
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
@@ -18,7 +19,13 @@ const engineRoot = fileURLToPath(new URL("..", import.meta.url));
 const run = promisify(execFile);
 /** Rounds of changes after looking at it. More rarely makes it better. */
 export const maxLooks = 2;
-export type Picture = { name: string; shows: string; file: string };
+export type Picture = {
+  name: string;
+  shows: string;
+  file: string;
+  /** Everything in the world at this moment, to look at it from elsewhere. */
+  scene?: string;
+};
 type Shot = {
   name: string;
   shows: string;
@@ -36,7 +43,18 @@ export function shotsOf(spec: GameSpec): Shot[] {
       shows: "The first look of a player who just joined, with the interface",
       moment: "play",
     },
+    {
+      name: "phone",
+      shows: "The same first look on a small phone held sideways",
+      moment: "phone:play",
+    },
   ];
+  if (spec.world?.rooms.length)
+    out.push({
+      name: "top",
+      shows: "The whole map from above, ways and empty corners show here",
+      moment: "top",
+    });
   // The areas with the most in them, the start is seen already.
   const areas = (spec.world?.rooms ?? [])
     .filter((r) => r.area && r.area.role !== "start")
@@ -52,11 +70,14 @@ export function shotsOf(spec: GameSpec): Shot[] {
     });
   }
   if (spec.systems.some((s) => s.id === "economy/shop"))
-    out.push({
-      name: "shop",
-      shows: "The shop window",
-      moment: "window:Shop",
-    });
+    out.push(
+      { name: "shop", shows: "The shop window", moment: "window:Shop" },
+      {
+        name: "phone-shop",
+        shows: "The shop window on a small phone",
+        moment: "phone:window:Shop",
+      },
+    );
   const zones = spec.world?.site?.zones ?? [];
   // Without a launch the game's own scenario shows what players do in it.
   const n = (spec.scenarios ?? []).findIndex(
@@ -117,13 +138,26 @@ export async function photograph(
   place: string,
   spec: GameSpec,
   dir: string,
-  /** Only the shot with this name. */
-  only?: string,
+  /** Only the shots with these names. */
+  only?: string[],
 ): Promise<Picture[]> {
   if (!existsSync(place)) throw Error("No game to look at: " + place);
   mkdirSync(dir, { recursive: true });
+  // The same game was looked at before: its pictures are still true.
+  const list = join(dir, "pictures.json");
+  const digest = createHash("sha256").update(readFileSync(place)).digest("hex");
+  if (existsSync(list) && !only) {
+    const old = JSON.parse(readFileSync(list, "utf8")) as {
+      digest: string;
+      pictures: Picture[];
+    };
+    if (old.digest === digest && old.pictures.every((p) => existsSync(p.file)))
+      return old.pictures;
+  }
   const at = { cwd: engineRoot, maxBuffer: 1 << 24, timeout: 240000 };
-  const shots = shotsOf(spec).filter((s) => !only || s.name === only);
+  const plan = join(dir, "spec.json");
+  writeFileSync(plan, JSON.stringify(spec));
+  const shots = shotsOf(spec).filter((s) => !only || only.includes(s.name));
   const pictures: Picture[] = [];
   // One run of the game serves everything that needs no launch.
   const groups = [
@@ -149,6 +183,7 @@ export async function photograph(
         ...at,
         env: {
           ...process.env,
+          SPEC: plan,
           ...(group[0].tier ? { TIER: String(group[0].tier) } : {}),
         },
       },
@@ -166,7 +201,7 @@ export async function photograph(
           ...at,
           env: { ...process.env, SAMPLES: "8" },
         });
-        pictures.push({ name: s.name, shows: s.shows, file });
+        pictures.push({ name: s.name, shows: s.shows, file, scene: seen });
       });
   });
   const work = async (jobs: (() => Promise<void>)[]) => {
@@ -179,7 +214,9 @@ export async function photograph(
   await work(queue);
   await work(drawn);
   const order = shots.map((s) => s.name);
-  return pictures.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+  pictures.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+  if (!only) writeFileSync(list, JSON.stringify({ digest, pictures }));
+  return pictures;
 }
 
 /** What is known after looking, for the next round. */
@@ -251,8 +288,21 @@ export const Critique = z.strictObject({
 });
 export type Critique = z.infer<typeof Critique>;
 
+/** What the game wants to be, for whoever judges its pictures. */
+export type Idea = {
+  title: string;
+  pitch: string;
+  look?: unknown;
+  points?: unknown;
+};
+export const ideaOf = (c: Concept): Idea => ({
+  title: c.title,
+  pitch: c.pitch,
+  look: c.look,
+  points: pointsOf(c),
+});
 export function critiqueRequest(
-  c: Concept,
+  idea: Idea,
   spec: GameSpec,
   pictures: Picture[],
   before?: { pictures: Picture[]; findings: Critique["findings"] },
@@ -275,9 +325,10 @@ export function critiqueRequest(
             "beside: lay every picture next to the hits and say honestly which one a player would click. Wherever hits is the answer, a finding says what exactly lifts ours to their level: larger, more of it, stronger colour, more light, a clearer shape.",
           ]
         : []),
+      "phone pictures: the two pale circles are the stick and the jump button Roblox puts there. Whatever a thumb has to read or press may not lie under them. top is no view of a player, it shows ways, gaps and empty corners.",
       "The pictures are previews. Light, avatars and fonts look different in Roblox, do not judge those.",
     ],
-    idea: { title: c.title, pitch: c.pitch, look: c.look, points: pointsOf(c) },
+    idea,
     ids: {
       areas: spec.world?.rooms.map((r) => r.id),
       zones: site?.zones?.map((v) => v.name),

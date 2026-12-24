@@ -66,6 +66,15 @@ local function measure(client: any, when: string)
 					complain(`{b.name} cannot show "{b.text:sub(1, 30)}" on a {s.name}`)
 				end
 			end
+			-- Roblox puts its jump button into this corner of every small phone. An
+			-- open window lies above it, nobody jumps while buying.
+			if s.name == "phone" and b.class:match("Button$") and b.name:match("^Dock") and not b.name:match("^Dock%.Window") and not b.scrolled and b.x + b.w > s.w - 92 and b.y + b.h > s.h - 87 and b.x < s.w - 28 and b.y < s.h - 23 then
+				complain(`{b.name} lies under the jump button of a phone`)
+			end
+			-- And its stick into the other one.
+			if s.name == "phone" and b.name:match("^Status") and b.x < 124 and b.y + b.h > s.h - 124 then
+				complain(`{b.name} lies under the stick of a phone`)
+			end
 			local tall = not b.scrolled and (b.y < -2 or b.y + b.h > s.h + 2)
 			if tall or not b.scrolled and (b.x < -2 or b.x + b.w > s.w + 2) then
 				complain(`{b.name} leaves the {s.name} screen {when}`)

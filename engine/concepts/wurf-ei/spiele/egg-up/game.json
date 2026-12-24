@@ -1,0 +1,432 @@
+{
+ "title": "Egg Up! Throw & Catch",
+ "said": [
+  "Recreate Throw An Egg Into Space completely: same mechanics, whole design, shop, everything."
+ ],
+ "language": "en",
+ "current": 2,
+ "versions": [
+  {
+   "n": 1,
+   "title": "Egg Up! Throw & Catch",
+   "base": "spec.json",
+   "numbers": {
+    "unit": "strength",
+    "repeat": 25,
+    "minutes": 30,
+    "slow": {
+     "progress": 1.2,
+     "coins": 120
+    },
+    "fast": {
+     "progress": 2.4,
+     "coins": 4000
+    },
+    "why": "A walk-through with fixed prices: a new player gains about one level in four throws on average over a week, coins grow with every layer and are set far too low here on purpose.",
+    "goals": [
+     {
+      "what": "First pet",
+      "by": "repeats",
+      "values": [
+       1
+      ],
+      "again": false,
+      "gives": "The first pet stands in the pen and earns",
+      "in": "economy/collection.kinds"
+     },
+     {
+      "what": "Five clean catches",
+      "by": "repeats",
+      "values": [
+       5
+      ],
+      "again": true,
+      "gives": "A lucky throw with ten times the luck",
+      "in": "sky-catch.streak"
+     },
+     {
+      "what": "Next bar",
+      "by": "coins",
+      "values": [
+       650,
+       15000,
+       150000
+      ],
+      "again": false,
+      "gives": "More from every lift and a funnier bar in the hands",
+      "in": "player/training.tiers"
+     },
+     {
+      "what": "New place in the pen",
+      "by": "coins",
+      "values": [
+       1000
+      ],
+      "again": false,
+      "gives": "One more pet earns",
+      "in": "economy/collection.slotPrice"
+     },
+     {
+      "what": "Next layer",
+      "by": "progress",
+      "values": [
+       20,
+       40,
+       65,
+       95,
+       130
+      ],
+      "again": false,
+      "gives": "A new sky and five new pets",
+      "in": "map.zones"
+     },
+     {
+      "what": "The moon",
+      "by": "progress",
+      "values": [
+       175
+      ],
+      "again": false,
+      "gives": "Space begins, mythic pets get possible",
+      "in": "map.zones"
+     },
+     {
+      "what": "The sun",
+      "by": "progress",
+      "values": [
+       285
+      ],
+      "again": false,
+      "gives": "The sun is a fried egg, cosmic pets live there",
+      "in": "map.zones"
+     },
+     {
+      "what": "The shell of the universe",
+      "by": "progress",
+      "values": [
+       510
+      ],
+      "again": false,
+      "gives": "The last layer with the first chick of all",
+      "in": "map.zones"
+     }
+    ]
+   },
+   "digest": "10f52e35e948881d"
+  },
+  {
+   "n": 2,
+   "from": 1,
+   "wish": "Looked at it",
+   "title": "The way to the first throw",
+   "say": "A yellow way with arrows now leads from the arrival past egg nests straight to the throwing pads. Behind them stands a large gate with THROW HERE and two giant eggs. The black giant egg moved to the side so it no longer blocks your view.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Start",
+      "area",
+      "set"
+     ],
+     "what": "Avenue of nests from the arrival to the pads",
+     "set": [
+      {
+       "model": "HowTo",
+       "at": [
+        -28,
+        -14
+       ],
+       "y": 0,
+       "turn": 152,
+       "scale": 1,
+       "sign": "THROW IT. CATCH IT!"
+      },
+      {
+       "model": "Flowers",
+       "at": [
+        31,
+        14
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 1
+      },
+      {
+       "model": "Bench",
+       "at": [
+        -36,
+        14
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1
+      },
+      {
+       "model": "KidA",
+       "at": [
+        -26,
+        6
+       ],
+       "y": 0,
+       "turn": 200,
+       "scale": 1
+      },
+      {
+       "model": "Lamp",
+       "at": [
+        -38,
+        -20
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 1
+      },
+      {
+       "model": "Lamp",
+       "at": [
+        39,
+        4
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 1
+      },
+      {
+       "model": "KidB",
+       "at": [
+        31,
+        -14
+       ],
+       "y": 0,
+       "turn": 120,
+       "scale": 1
+      },
+      {
+       "model": "Crates",
+       "at": [
+        -34,
+        24
+       ],
+       "y": 0,
+       "turn": 20,
+       "scale": 1
+      },
+      {
+       "model": "Cart",
+       "at": [
+        34,
+        24
+       ],
+       "y": 0,
+       "turn": 30,
+       "scale": 0.9
+      },
+      {
+       "model": "Hay",
+       "at": [
+        -19,
+        20
+       ],
+       "y": 0,
+       "turn": 24,
+       "scale": 1
+      },
+      {
+       "model": "NestLava",
+       "at": [
+        33,
+        -22
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 0.8
+      },
+      {
+       "model": "NestCandy",
+       "at": [
+        -17,
+        -22
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 0.55
+      },
+      {
+       "model": "NestStar",
+       "at": [
+        17,
+        -22
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 0.55
+      },
+      {
+       "model": "NestStar",
+       "at": [
+        -25,
+        -6
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 0.5
+      },
+      {
+       "model": "NestCandy",
+       "at": [
+        25,
+        -6
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 0.5
+      },
+      {
+       "model": "EggWay",
+       "at": [
+        0,
+        -8
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 1
+      }
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "EggWay"
+     ],
+     "what": "Way with arrows to the pads",
+     "set": [
+      "box|0,0.12,0|15,0.24,42|ffd84a|Plastic",
+      "box|-7.2,0.3,0|1.2,0.5,42|ffffff|Plastic",
+      "box|7.2,0.3,0|1.2,0.5,42|ffffff|Plastic",
+      "box|-1.9,0.3,-14|1.7,0.2,6.4|ff5d3a|SmoothPlastic|0,-40,0",
+      "box|1.9,0.33,-14|1.7,0.2,6.4|ff5d3a|SmoothPlastic|0,40,0",
+      "box|-1.9,0.3,-2|1.7,0.2,6.4|ff5d3a|SmoothPlastic|0,-40,0",
+      "box|1.9,0.33,-2|1.7,0.2,6.4|ff5d3a|SmoothPlastic|0,40,0",
+      "box|-1.9,0.3,10|1.7,0.2,6.4|ff5d3a|SmoothPlastic|0,-40,0",
+      "box|1.9,0.33,10|1.7,0.2,6.4|ff5d3a|SmoothPlastic|0,40,0"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "ThrowGate"
+     ],
+     "what": "Gate THROW HERE with giant eggs",
+     "set": [
+      "box|0,19,0|46,7,1.6|ff5d3a|Plastic",
+      "box|0,19,0.3|48.4,9.2,1|ffffff|Plastic",
+      "box|-27,1.2,0|9,2.4,9|8a5fe0|Plastic",
+      "box|-27,9,0|5,13.4,5|ffffff|Plastic",
+      "box|-27,5,0|5.4,3,5.4|ffd21f|Plastic",
+      "box|-27,11,0|5.4,3,5.4|ffd21f|Plastic",
+      "box|-27,16.4,0|7,1.6,7|8a5fe0|Plastic",
+      "box|-27,17.8,0|5.4,1.6,5.4|ffd21f|Plastic",
+      "box|27,1.2,0|9,2.4,9|8a5fe0|Plastic",
+      "box|27,9,0|5,13.4,5|ffffff|Plastic",
+      "box|27,5,0|5.4,3,5.4|ffd21f|Plastic",
+      "box|27,11,0|5.4,3,5.4|ffd21f|Plastic",
+      "box|27,16.4,0|7,1.6,7|8a5fe0|Plastic",
+      "box|27,17.8,0|5.4,1.6,5.4|ffd21f|Plastic",
+      "egg|-27,24.6,0|10.14,13,10.14|5fd0ff|SmoothPlastic",
+      "ball|-27.0,26.16,-4.29|2.6,2.6,2.6|ffffff|SmoothPlastic",
+      "ball|-23.78,23.3,-3.0|2.6,2.6,2.6|ffffff|SmoothPlastic",
+      "ball|-30.22,23.95,-3.0|2.6,2.6,2.6|ffffff|SmoothPlastic",
+      "ball|-25.07,27.98,-2.79|2.6,2.6,2.6|ffffff|SmoothPlastic",
+      "ball|-28.72,28.24,-2.92|2.6,2.6,2.6|ffffff|SmoothPlastic",
+      "ball|-26.14,21.48,-3.69|2.6,2.6,2.6|ffffff|SmoothPlastic",
+      "egg|27,24.6,0|10.14,13,10.14|ff8fd0|SmoothPlastic",
+      "ball|27.0,26.16,-4.29|2.6,2.6,2.6|ffffff|SmoothPlastic",
+      "ball|30.22,23.3,-3.0|2.6,2.6,2.6|ffffff|SmoothPlastic",
+      "ball|23.78,23.95,-3.0|2.6,2.6,2.6|ffffff|SmoothPlastic",
+      "ball|28.93,27.98,-2.79|2.6,2.6,2.6|ffffff|SmoothPlastic",
+      "ball|25.28,28.24,-2.92|2.6,2.6,2.6|ffffff|SmoothPlastic",
+      "ball|27.86,21.48,-3.69|2.6,2.6,2.6|ffffff|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Toss",
+      "area",
+      "set"
+     ],
+     "what": "Gate THROW HERE behind the pads",
+     "add": {
+      "model": "ThrowGate",
+      "at": [
+       0,
+       22
+      ],
+      "y": 0,
+      "turn": 0,
+      "scale": 1,
+      "sign": "THROW HERE"
+     }
+    }
+   ],
+   "picture": "start",
+   "shown": [
+    {
+     "what": "Avenue of nests from the arrival to the pads",
+     "from": "[{\"model\":\"HowTo\",\"at\":[-28,-14],\"y\":0,\"turn\":152,\"scale\":1,\"sign\":\"THROW IT. C…",
+     "to": "[{\"model\":\"HowTo\",\"at\":[-28,-14],\"y\":0,\"turn\":152,\"scale\":1,\"sign\":\"THROW IT. C…"
+    },
+    {
+     "what": "Way with arrows to the pads",
+     "from": "–",
+     "to": "9 parts, 0.6 high, 15.6 × 42 wide"
+    },
+    {
+     "what": "Gate THROW HERE with giant eggs",
+     "from": "–",
+     "to": "28 parts, 31.1 high, 64.1 × 10.7 wide"
+    },
+    {
+     "what": "Gate THROW HERE behind the pads",
+     "from": "–",
+     "to": "new"
+    }
+   ],
+   "checks": {
+    "gates": 13,
+    "scenarios": 5
+   },
+   "digest": "07a9bd9127670656",
+   "looked": [
+    {
+     "picture": "start",
+     "seen": "A huge black egg is cut off at the right edge and fills a quarter of the picture.",
+     "why": "It is the darkest and largest thing, says nothing about throwing and hides the shops and pens behind it.",
+     "change": "The giant egg stands farther away and whole in the picture, on the side.",
+     "weight": "must"
+    },
+    {
+     "picture": "start",
+     "seen": "Between the players and the throwing pads lies a wide plain green floor.",
+     "why": "The game is about throwing, but nothing leads the eye to where one throws.",
+     "change": "A way with arrows from the arrival to the pads, eggs in nests on both sides like an avenue.",
+     "weight": "must"
+    },
+    {
+     "picture": "area-Toss",
+     "seen": "Five small flat plates lie in the grass, from afar only thin red strokes.",
+     "why": "This is where one spends most of the game and it is the least decorated place of the map.",
+     "change": "A large gate behind the pads with THROW HERE and giant eggs on its posts, seen from the start.",
+     "weight": "must"
+    }
+   ]
+  }
+ ],
+ "kept": []
+}

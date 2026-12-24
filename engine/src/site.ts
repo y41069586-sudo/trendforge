@@ -1102,7 +1102,8 @@ export function buildSite(w: World, map: Node, tools: SiteTools) {
   }
   if (site.sky?.length) {
     const m: Node = { $className: "Model" };
-    map.Sky = m;
+    // A way or an area may be called Sky as well, its gates must stay.
+    map[map.Sky ? "Above" : "Sky"] = m;
     site.sky.forEach((s, i) => {
       const at: Vec = [s.at[0] * site.step, s.at[1], s.at[2] * site.step];
       model(
@@ -1118,11 +1119,26 @@ export function buildSite(w: World, map: Node, tools: SiteTools) {
         mark(m, "Sky" + i, turned(flat(at), s.turn), s.model, s.scale);
     });
   }
-  const count = Object.values(map).reduce(
+  let count = Object.values(map).reduce(
     (n: number, m) =>
       n + (typeof m === "object" ? Object.keys(m as Node).length - 1 : 0),
     0,
   );
+  // Trees that only fill the land step back for what was placed on purpose.
+  const grown = Object.keys(land)
+    .filter((k) => /^Scatter\d/.test(k))
+    .sort((a, b) => parseInt(b.slice(7)) - parseInt(a.slice(7)));
+  // The game adds parts of its own to the map later.
+  for (let i = 0; i < grown.length && count > partBudget - 200; i++) {
+    delete land[grown[i]];
+    count--;
+    // Never half a tree.
+    const same = (k?: string) => k?.match(/^Scatter\d+/)?.[0];
+    while (same(grown[i + 1]) === same(grown[i])) {
+      delete land[grown[++i]];
+      count--;
+    }
+  }
   if (count > partBudget)
     throw Error(
       `Site uses ${count} parts of ${partBudget}, lower density or remove routes`,
@@ -1338,7 +1354,7 @@ function landscape(
       Math.abs(z - b.z) + reach > b.d / 2
     )
       return false;
-    if (spent + parts.length > 2200 || !open(x, z, reach + room)) return false;
+    if (spent + parts.length > 2100 || !open(x, z, reach + room)) return false;
     spent += parts.length;
     stood.push([x, z, reach]);
     const turn = Math.round(roll() * 360);
@@ -1372,12 +1388,21 @@ function landscape(
   if (grassy && low.length && site.surround !== "sea")
     pond(put, b, site.water, roll, open, plant, stood);
 
+  // On large maps ways and edges get fewer low plants, otherwise nothing is
+  // left for the trees between the areas.
+  const spots =
+    lines.reduce(
+      (n, { line }) =>
+        n + line.reduce((s, p, i) => s + (i ? gap(line[i - 1], p) : 0), 0) / 3.75,
+      0,
+    ) + areas.reduce((n, r) => n + (2 * (r.w + r.d)) / 17, 0);
+  const thin = Math.max(1, (spots * 6) / 1100);
   // Low plants line the ways, so nothing starts right at bare ground.
   lines.forEach(({ half, line }, n) => {
     let run = 0;
     for (let i = 1; i < line.length; i++) {
       run += gap(line[i - 1], line[i]);
-      if (run < 7.5 || line[i][1] > 2) continue;
+      if (run < 7.5 * thin || line[i][1] > 2) continue;
       run = 0;
       const along = unit(add(line[i], line[i - 1], -1));
       for (const s of [-1, 1]) {
@@ -1396,7 +1421,7 @@ function landscape(
   });
   // A loose border around every area softens its straight edge.
   areas.forEach((r, n) => {
-    const around = Math.floor((2 * (r.w + r.d)) / 17);
+    const around = Math.floor((2 * (r.w + r.d)) / (17 * thin));
     for (let i = 0; i < around; i++) {
       const off = 5.5 + roll() * 3.5;
       const [x, z] = perimeter(

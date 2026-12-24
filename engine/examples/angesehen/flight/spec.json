@@ -1,0 +1,884 @@
+{
+  "version": 3,
+  "world": {
+    "site": {
+      "step": 8,
+      "ground": {
+        "material": "Sand",
+        "color": "e6cf9a"
+      },
+      "surround": "sea",
+      "water": "2f8fb0",
+      "scatter": [
+        "Palm",
+        "Rocks",
+        "Bush"
+      ],
+      "density": 5,
+      "routes": [
+        {
+          "id": "Runway",
+          "kind": "runway",
+          "points": [
+            [
+              -15,
+              -20,
+              0
+            ],
+            [
+              40,
+              -20,
+              0
+            ]
+          ],
+          "closed": false,
+          "width": 36,
+          "gates": 0,
+          "level": 2
+        },
+        {
+          "id": "Taxiway",
+          "kind": "road",
+          "points": [
+            [
+              0,
+              -14,
+              0
+            ],
+            [
+              0,
+              -19,
+              0
+            ]
+          ],
+          "closed": false,
+          "width": 20,
+          "gates": 0,
+          "level": 2
+        },
+        {
+          "id": "Outstrip",
+          "kind": "runway",
+          "points": [
+            [
+              40,
+              -68,
+              0
+            ],
+            [
+              -8,
+              -68,
+              0
+            ]
+          ],
+          "closed": false,
+          "width": 32,
+          "gates": 0,
+          "level": 2
+        },
+        {
+          "id": "Sky",
+          "kind": "rings",
+          "points": [
+            [
+              50,
+              -22,
+              34
+            ],
+            [
+              54,
+              -46,
+              56
+            ],
+            [
+              28,
+              -50,
+              81
+            ],
+            [
+              -6,
+              -48,
+              95
+            ],
+            [
+              -24,
+              -44,
+              71
+            ],
+            [
+              -28,
+              -26,
+              44
+            ]
+          ],
+          "closed": true,
+          "width": 26,
+          "gates": 8,
+          "level": 2
+        },
+        {
+          "id": "Link1",
+          "kind": "trail",
+          "points": [
+            [
+              0,
+              -4,
+              0
+            ],
+            [
+              0,
+              -8,
+              0
+            ]
+          ],
+          "closed": false,
+          "width": 10,
+          "gates": 0,
+          "level": 2,
+          "color": "c1a179"
+        }
+      ],
+      "models": {
+        "Centre": [
+          "round|0,0.42,0|16,0.84,16|b49c7f|Slate",
+          "round|0,1.05,0|13,0.98,13|caaf8d|Concrete",
+          "round|0,7.4,0|1.3,11,1.3|46525d|Metal",
+          "roundX|0,10.8,0|6.6,0.9,0.9|8a5f3c|Wood",
+          "roundZ|0,13.6,0|2.8,2.8,0.8|46525d|Metal",
+          "roundZ|0,13.6,0|1.5,1.5,0.9|9fd8ef|SmoothPlastic",
+          "egg|-1.7,2.9,0|1.3,4.32,1.3|46525d|SmoothPlastic|74,-90,0",
+          "egg|-4.1,4.8,0|1.2,4.39,1.2|46525d|SmoothPlastic|29,-90,0",
+          "egg|-5,6.4,0|2.2,2.4,1|46525d|SmoothPlastic|0,0,32",
+          "egg|1.7,2.9,0|1.3,4.32,1.3|46525d|SmoothPlastic|74,90,0",
+          "egg|4.1,4.8,0|1.2,4.39,1.2|46525d|SmoothPlastic|29,90,0",
+          "egg|5,6.4,0|2.2,2.4,1|46525d|SmoothPlastic|0,0,-32",
+          "egg|0,5,-1.6|2.4,0.7,1.1|e3cb92|SmoothPlastic|0,0,18",
+          "egg|1.48,5.75,-1.13|2.4,0.7,1.1|e3cb92|SmoothPlastic|0,45,18",
+          "egg|2.1,6.5,0|2.4,0.7,1.1|e3cb92|SmoothPlastic|0,90,18",
+          "egg|1.48,7.25,1.13|2.4,0.7,1.1|e3cb92|SmoothPlastic|0,135,18",
+          "egg|0,8,1.6|2.4,0.7,1.1|e3cb92|SmoothPlastic|0,180,18",
+          "egg|-1.48,8.75,1.13|2.4,0.7,1.1|e3cb92|SmoothPlastic|0,225,18",
+          "egg|-2.1,9.5,0|2.4,0.7,1.1|e3cb92|SmoothPlastic|0,270,18",
+          "egg|-1.48,10.25,-1.13|2.4,0.7,1.1|e3cb92|SmoothPlastic|0,315,18",
+          "egg|-4.4,1.8,-4|2.6,1.2,2.6|ff8f6b|SmoothPlastic",
+          "round|4.6,2.4,-3.6|2.4,2.8,2.4|9a6b43|Wood",
+          "round|4.6,2.4,-3.6|2.5,0.4,2.5|3aa0a8|SmoothPlastic"
+        ],
+        "Stall": [
+          "box|0,13,-2.6|9,2.4,0.5|57c8d2|SmoothPlastic",
+          "box|0,9.9,-1.6|1.1,1.1,1.1|fff0b8|Neon",
+          "round|-4.64,4.1,-2.6|2,0.25,2|ff8fb8|Fabric",
+          "round|-2.32,4.1,-2.6|2,0.25,2|ffd45a|Fabric",
+          "round|0,4.1,-2.6|2,0.25,2|8fe08a|Fabric",
+          "round|2.32,4.1,-2.6|2,0.25,2|8fc8ff|Fabric",
+          "round|4.64,4.1,-2.6|2,0.25,2|c9a2ff|Fabric",
+          "box|-5.5,1.7,-3.4|2.14,3.4,0.6|f0c283|Wood",
+          "box|-3.3,1.7,-3.4|2.14,3.4,0.6|e6b06a|Wood",
+          "box|-1.1,1.7,-3.4|2.14,3.4,0.6|f0c283|Wood",
+          "box|1.1,1.7,-3.4|2.14,3.4,0.6|e6b06a|Wood",
+          "box|3.3,1.7,-3.4|2.14,3.4,0.6|f0c283|Wood",
+          "box|5.5,1.7,-3.4|2.14,3.4,0.6|e6b06a|Wood",
+          "box|0,3.62,-2.5|14,0.5,3|a8683a|Wood",
+          "box|0,0.3,0|14.2,0.6,7.4|c98d52|Wood",
+          "box|0,5.5,3.3|13.2,10.4,0.5|fad6ca|Wood",
+          "round|-6.6,5.5,-3.6|0.8,10.8,0.8|ffffff|SmoothPlastic",
+          "round|-6.6,5.5,3.3|0.8,10.8,0.8|ffffff|SmoothPlastic",
+          "round|6.6,5.5,-3.6|0.8,10.8,0.8|ffffff|SmoothPlastic",
+          "round|6.6,5.5,3.3|0.8,10.8,0.8|ffffff|SmoothPlastic",
+          "box|-6.93,10.9,-0.6|1.73,0.4,8.6|57c8d2|SmoothPlastic|-14,0,0",
+          "egg|-6.93,9.5,-4.85|1.73,1.4,0.5|57c8d2|SmoothPlastic",
+          "box|-5.2,10.9,-0.6|1.73,0.4,8.6|fffaf0|SmoothPlastic|-14,0,0",
+          "egg|-5.2,9.5,-4.85|1.73,1.4,0.5|fffaf0|SmoothPlastic",
+          "box|-3.47,10.9,-0.6|1.73,0.4,8.6|57c8d2|SmoothPlastic|-14,0,0",
+          "egg|-3.47,9.5,-4.85|1.73,1.4,0.5|57c8d2|SmoothPlastic",
+          "box|-1.73,10.9,-0.6|1.73,0.4,8.6|fffaf0|SmoothPlastic|-14,0,0",
+          "egg|-1.73,9.5,-4.85|1.73,1.4,0.5|fffaf0|SmoothPlastic",
+          "box|0,10.9,-0.6|1.73,0.4,8.6|57c8d2|SmoothPlastic|-14,0,0",
+          "egg|0,9.5,-4.85|1.73,1.4,0.5|57c8d2|SmoothPlastic",
+          "box|1.73,10.9,-0.6|1.73,0.4,8.6|fffaf0|SmoothPlastic|-14,0,0",
+          "egg|1.73,9.5,-4.85|1.73,1.4,0.5|fffaf0|SmoothPlastic",
+          "box|3.47,10.9,-0.6|1.73,0.4,8.6|57c8d2|SmoothPlastic|-14,0,0",
+          "egg|3.47,9.5,-4.85|1.73,1.4,0.5|57c8d2|SmoothPlastic",
+          "box|5.2,10.9,-0.6|1.73,0.4,8.6|fffaf0|SmoothPlastic|-14,0,0",
+          "egg|5.2,9.5,-4.85|1.73,1.4,0.5|fffaf0|SmoothPlastic",
+          "box|6.93,10.9,-0.6|1.73,0.4,8.6|57c8d2|SmoothPlastic|-14,0,0",
+          "egg|6.93,9.5,-4.85|1.73,1.4,0.5|57c8d2|SmoothPlastic",
+          "round|0,12,-2.3|0.5,2.4,0.5|a8683a|SmoothPlastic",
+          "box|0,5,2.6|12.6,0.25,1.4|a8683a|Wood",
+          "round|-5.16,5.72,2.6|1,1.2,1|57c8d2|SmoothPlastic",
+          "box|-3.09,5.72,2.6|1.2,1.2,1.1|f4a489|SmoothPlastic",
+          "round|3.09,5.72,2.6|1,1.2,1|57c8d2|SmoothPlastic",
+          "box|5.16,5.72,2.6|1.2,1.2,1.1|f4a489|SmoothPlastic",
+          "box|0,7.4,2.6|12.6,0.25,1.4|a8683a|Wood",
+          "box|-5.16,8.12,2.6|1.2,1.2,1.1|f4a489|SmoothPlastic",
+          "round|-3.09,8.12,2.6|1,1.2,1|ffd45a|SmoothPlastic",
+          "box|3.09,8.12,2.6|1.2,1.2,1.1|f4a489|SmoothPlastic",
+          "round|5.16,8.12,2.6|1,1.2,1|ffd45a|SmoothPlastic",
+          "egg|0,4.7,1.7|4.4,5,3.8|f4a489|SmoothPlastic",
+          "egg|0,4.49,1.12|3.17,3.6,2.74|fad2c4|SmoothPlastic",
+          "egg|-0.73,5.64,0.06|1.25,1.55,0.7|ffffff|SmoothPlastic|17,18,0",
+          "egg|-0.64,5.64,-0.29|0.72,0.95,0.4|14181f|SmoothPlastic|0,-5,0",
+          "ball|-0.44,6.05,-0.62|0.26,0.26,0.26|ffffff|SmoothPlastic",
+          "egg|-2.55,4.3,0.15|0.95,3.02,0.95|f4a489|SmoothPlastic|104,-152,0",
+          "egg|-1.35,4.87,0.21|0.8,0.5,0.3|ff8fa3|SmoothPlastic|3,34,0",
+          "egg|0.73,5.64,0.06|1.25,1.55,0.7|ffffff|SmoothPlastic|17,-18,0",
+          "egg|0.64,5.64,-0.29|0.72,0.95,0.4|14181f|SmoothPlastic|0,5,0",
+          "ball|0.8,6.05,-0.62|0.26,0.26,0.26|ffffff|SmoothPlastic",
+          "egg|2.55,4.3,0.15|0.95,3.02,0.95|f4a489|SmoothPlastic|104,152,0",
+          "egg|1.35,4.87,0.21|0.8,0.5,0.3|ff8fa3|SmoothPlastic|3,-34,0",
+          "egg|0,4.87,-0.2|1.1,0.42,0.3|a8323e|SmoothPlastic|3,0,0",
+          "egg|0,7.1,1.6|3.4,1.7,3.1|57c8d2|SmoothPlastic",
+          "egg|0,6.75,0|2.5,0.35,1.9|4cacb5|SmoothPlastic|-10,0,0"
+        ]
+      }
+    },
+    "seed": 976046216,
+    "spawn": "Plaza",
+    "patrol": [],
+    "rooms": [
+      {
+        "id": "Plaza",
+        "sign": "Tangerine Runway",
+        "x": 0,
+        "z": 0,
+        "kind": "yard",
+        "area": {
+          "role": "meeting",
+          "width": 64,
+          "depth": 64,
+          "round": true,
+          "height": 0,
+          "color": "b89467",
+          "material": "WoodPlanks",
+          "border": "none",
+          "turn": 0,
+          "structure": "none",
+          "accent": "3aa0a8",
+          "scale": 1,
+          "count": 5,
+          "set": [
+            {
+              "model": "Centre",
+              "at": [
+                0,
+                0
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 0.9
+            },
+            {
+              "model": "Stall",
+              "at": [
+                23.8,
+                -13.8
+              ],
+              "y": 0,
+              "turn": 240,
+              "scale": 1,
+              "sign": "Shop"
+            }
+          ]
+        },
+        "light": 2,
+        "hide": false
+      },
+      {
+        "id": "Apron",
+        "sign": "Airfield",
+        "x": 0,
+        "z": -12,
+        "kind": "yard",
+        "area": {
+          "role": "start",
+          "width": 88,
+          "depth": 56,
+          "height": 0,
+          "color": "8f959c",
+          "material": "Concrete",
+          "border": "none",
+          "turn": 2,
+          "structure": "none",
+          "accent": "3aa0a8",
+          "scale": 1,
+          "count": 5
+        },
+        "light": 2,
+        "hide": false
+      },
+      {
+        "id": "Tower",
+        "x": -10,
+        "z": -12,
+        "kind": "yard",
+        "area": {
+          "role": "landmark",
+          "width": 48,
+          "depth": 48,
+          "height": 0,
+          "border": "none",
+          "turn": 2,
+          "structure": "tower",
+          "accent": "3aa0a8",
+          "scale": 1,
+          "count": 5
+        },
+        "light": 2,
+        "hide": false
+      },
+      {
+        "id": "Hangar",
+        "x": 11,
+        "z": -12,
+        "kind": "yard",
+        "area": {
+          "role": "scenery",
+          "width": 64,
+          "depth": 56,
+          "height": 0,
+          "color": "8f959c",
+          "material": "Concrete",
+          "border": "none",
+          "turn": 0,
+          "structure": "hangar",
+          "accent": "ef7d57",
+          "scale": 1,
+          "count": 5
+        },
+        "light": 2,
+        "hide": false
+      },
+      {
+        "id": "Outpost",
+        "sign": "Outpost",
+        "x": 4,
+        "z": -75,
+        "kind": "yard",
+        "area": {
+          "role": "scenery",
+          "width": 64,
+          "depth": 52,
+          "height": 0,
+          "color": "8f959c",
+          "material": "Concrete",
+          "border": "none",
+          "turn": 0,
+          "structure": "hangar",
+          "accent": "f2c14e",
+          "scale": 1,
+          "count": 5
+        },
+        "light": 2,
+        "hide": false
+      }
+    ],
+    "links": []
+  },
+  "assets": [],
+  "meta": {
+    "title": "Tangerine Runway",
+    "genres": [
+      "flight"
+    ],
+    "pitch": "Island world where players fly cargo between two fields and thread the rings.",
+    "theme": "Island",
+    "source": {
+      "kind": "prompt",
+      "prompt": "Flight simulator on a tropical island called \"Tangerine Runway\""
+    }
+  },
+  "design": {
+    "coreLoop": "Players fly cargo between two fields and thread the rings.",
+    "progression": [
+      "fly cargo between two fields and thread the rings"
+    ],
+    "sessionMinutes": 14
+  },
+  "multiplayer": {
+    "min": 1,
+    "max": 8,
+    "cutscenes": "individual",
+    "progress": "individual",
+    "death": "checkpoint"
+  },
+  "story": [],
+  "tests": [
+    {
+      "metric": "routesFinished",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "metric": "vehicles",
+      "op": "gte",
+      "value": 1
+    },
+    {
+      "metric": "simulatedRotationSeconds",
+      "op": "lte",
+      "value": 30
+    },
+    {
+      "metric": "flights",
+      "op": "gte",
+      "value": 2
+    }
+  ],
+  "systems": [
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "day"
+      }
+    },
+    {
+      "id": "world/checkpoints",
+      "config": {
+        "laps": 3
+      }
+    },
+    {
+      "id": "vehicle/garage",
+      "config": {}
+    },
+    {
+      "id": "vehicle/aircraft",
+      "config": {}
+    },
+    {
+      "id": "vehicle/flights",
+      "config": {
+        "names": [
+          "the home field",
+          "the outpost"
+        ]
+      }
+    },
+    {
+      "id": "ui/style",
+      "config": {
+        "title": "GothamBlack",
+        "body": "FredokaOne",
+        "panel": "#1b6d74",
+        "ink": "#ffffff",
+        "soft": "#e5dede",
+        "accent": "#57c8d2",
+        "second": "#f4a489",
+        "edge": "#071b1d",
+        "corner": 9,
+        "outline": 3,
+        "lettering": 2,
+        "solid": 1,
+        "motion": 0.5974999999999999,
+        "caps": false,
+        "presence": "normal",
+        "depth": 6,
+        "gloss": 0.81,
+        "variety": 0.84,
+        "frame": "tag",
+        "catalog": "shelf",
+        "surface": "studs"
+      }
+    },
+    {
+      "id": "ui/hud",
+      "config": {
+        "accent": "#57c8d2"
+      }
+    },
+    {
+      "id": "ui/guide",
+      "config": {
+        "color": "#3aa0a8"
+      }
+    },
+    {
+      "id": "fx/feel",
+      "config": {
+        "mood": "wonder",
+        "voice": "toy"
+      }
+    },
+    {
+      "id": "ui/menu",
+      "config": {}
+    },
+    {
+      "id": "economy/currency",
+      "config": {}
+    },
+    {
+      "id": "economy/shop",
+      "config": {
+        "offers": [
+          {
+            "key": "TrailOne",
+            "label": "Sea foam trail",
+            "about": "Glows behind you",
+            "price": 250,
+            "kind": "upgrade"
+          },
+          {
+            "key": "CoinsOne",
+            "label": "Lucky seashell",
+            "about": "1.25x coins",
+            "price": 500,
+            "kind": "upgrade"
+          },
+          {
+            "key": "CoinsTwo",
+            "label": "Pearl locket",
+            "about": "1.6x coins",
+            "price": 2500,
+            "kind": "upgrade"
+          },
+          {
+            "key": "TrailTwo",
+            "label": "Coral trail",
+            "about": "Glows behind you",
+            "price": 5000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "CoinsThree",
+            "label": "Pirate treasure chest",
+            "about": "2.2x coins",
+            "price": 25000,
+            "kind": "upgrade"
+          }
+        ]
+      }
+    },
+    {
+      "id": "world/triggers",
+      "config": {}
+    },
+    {
+      "id": "world/models",
+      "config": {}
+    },
+    {
+      "id": "player/perks",
+      "config": {
+        "upgrades": [
+          {
+            "key": "TrailOne",
+            "effect": "trail",
+            "value": 1,
+            "color": "57c8d2"
+          },
+          {
+            "key": "CoinsOne",
+            "effect": "coins",
+            "value": 1.25
+          },
+          {
+            "key": "CoinsTwo",
+            "effect": "coins",
+            "value": 1.6
+          },
+          {
+            "key": "TrailTwo",
+            "effect": "trail",
+            "value": 1,
+            "color": "f4a489"
+          },
+          {
+            "key": "CoinsThree",
+            "effect": "coins",
+            "value": 2.2
+          }
+        ],
+        "passes": [
+          {
+            "key": "DoubleCoins",
+            "effect": "coins",
+            "value": 2
+          }
+        ],
+        "products": [
+          {
+            "key": "CoinsSmall",
+            "coins": 1000
+          },
+          {
+            "key": "CoinsLarge",
+            "coins": 5000
+          }
+        ]
+      }
+    },
+    {
+      "id": "economy/rewards",
+      "config": {
+        "goals": [
+          {
+            "stat": "Flights",
+            "count": 1,
+            "coins": 100,
+            "label": "Deliver 1 flight"
+          },
+          {
+            "stat": "Flights",
+            "count": 10,
+            "coins": 250,
+            "label": "Deliver 10 flights"
+          },
+          {
+            "stat": "Flights",
+            "count": 50,
+            "coins": 2000,
+            "label": "Deliver 50 flights"
+          },
+          {
+            "stat": "Gates",
+            "count": 10,
+            "coins": 100,
+            "label": "Pass 10 checkpoints"
+          },
+          {
+            "stat": "Gates",
+            "count": 100,
+            "coins": 250,
+            "label": "Pass 100 checkpoints"
+          },
+          {
+            "stat": "Gates",
+            "count": 500,
+            "coins": 2000,
+            "label": "Pass 500 checkpoints"
+          },
+          {
+            "stat": "Runs",
+            "count": 1,
+            "coins": 100,
+            "label": "Finish 1 run"
+          },
+          {
+            "stat": "Runs",
+            "count": 10,
+            "coins": 250,
+            "label": "Finish 10 runs"
+          },
+          {
+            "stat": "Runs",
+            "count": 50,
+            "coins": 2000,
+            "label": "Finish 50 runs"
+          },
+          {
+            "stat": "Minutes",
+            "count": 10,
+            "coins": 200,
+            "label": "Play for 10 minutes"
+          },
+          {
+            "stat": "Minutes",
+            "count": 60,
+            "coins": 1000,
+            "label": "Play for 60 minutes"
+          }
+        ],
+        "days": [
+          100,
+          100,
+          200,
+          250,
+          500,
+          500,
+          2000
+        ],
+        "codes": [
+          {
+            "code": "WELCOME",
+            "coins": 100
+          },
+          {
+            "code": "TANGERINE1",
+            "coins": 200
+          },
+          {
+            "code": "THANKYOU",
+            "coins": 100
+          }
+        ],
+        "pays": [
+          {
+            "stat": "Gates",
+            "coins": 5
+          },
+          {
+            "stat": "Runs",
+            "coins": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "core/events",
+      "config": {
+        "every": 12,
+        "minutes": 3,
+        "list": [
+          {
+            "name": "Coin rain",
+            "effect": "coins",
+            "factor": 2,
+            "color": "ffd23f"
+          }
+        ]
+      }
+    },
+    {
+      "id": "camera/sequence",
+      "config": {
+        "points": [
+          {
+            "name": "Opening1A",
+            "position": [
+              101.01,
+              140.4,
+              -19.2
+            ],
+            "lookAt": [
+              101.01,
+              6,
+              -115.2
+            ]
+          },
+          {
+            "name": "Opening1B",
+            "position": [
+              76.85,
+              113.52,
+              -42.3
+            ],
+            "lookAt": [
+              101.01,
+              6,
+              -115.2
+            ]
+          },
+          {
+            "name": "Opening2A",
+            "position": [
+              -80,
+              15,
+              -66.8
+            ],
+            "lookAt": [
+              -80,
+              5,
+              -96
+            ]
+          },
+          {
+            "name": "Opening2B",
+            "position": [
+              -94.4,
+              14,
+              -74.02
+            ],
+            "lookAt": [
+              -80,
+              5,
+              -96
+            ]
+          },
+          {
+            "name": "Opening3A",
+            "position": [
+              0,
+              17,
+              2
+            ],
+            "lookAt": [
+              0,
+              5,
+              -38
+            ]
+          },
+          {
+            "name": "Opening3B",
+            "position": [
+              0,
+              8,
+              -15
+            ],
+            "lookAt": [
+              0,
+              5,
+              -38
+            ]
+          }
+        ],
+        "playOnJoin": "Opening",
+        "cutscenes": [
+          {
+            "name": "Opening",
+            "skippable": true,
+            "letterbox": true,
+            "shots": [
+              {
+                "from": "Opening1A",
+                "to": "Opening1B",
+                "duration": 2.5,
+                "easing": "outSine",
+                "fov": 62
+              },
+              {
+                "from": "Opening2A",
+                "to": "Opening2B",
+                "duration": 2.5,
+                "easing": "outSine",
+                "fov": 58
+              },
+              {
+                "from": "Opening3A",
+                "to": "Opening3B",
+                "duration": 2,
+                "easing": "inOutSine",
+                "fov": 70
+              }
+            ],
+            "subtitles": [
+              {
+                "at": 2.8,
+                "text": "Take off, deliver, land gently.",
+                "duration": 2.1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "custom": [],
+  "monetization": {
+    "gamePasses": [
+      {
+        "key": "DoubleCoins",
+        "name": "Double coins",
+        "description": "2x coins, for good",
+        "priceRobux": 199,
+        "grants": "coins:2"
+      }
+    ],
+    "products": [
+      {
+        "key": "CoinsSmall",
+        "name": "Handful of coins",
+        "description": "1K coins at once",
+        "priceRobux": 49,
+        "grants": "coins:1000"
+      },
+      {
+        "key": "CoinsLarge",
+        "name": "Chest of coins",
+        "description": "5K coins at once",
+        "priceRobux": 249,
+        "grants": "coins:5000"
+      }
+    ]
+  }
+}

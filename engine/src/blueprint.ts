@@ -24,6 +24,7 @@ import {
 } from "./drawing.ts";
 import {
   critiqueRequest,
+  ideaOf,
   reviewCritique,
   type Critique,
   type Picture,
@@ -854,7 +855,7 @@ export function compareRequest(
 }
 
 export const maxDrafts = 4;
-async function until<T>(
+export async function until<T>(
   ask: (last?: Last) => Promise<unknown>,
   check: (answer: unknown) => { findings: string[] } & T,
 ) {
@@ -887,7 +888,8 @@ export type Studio = {
       | "reader"
       | "inventor"
       | "keeper"
-      | "critic",
+      | "critic"
+      | "artist",
     data: unknown,
   ) => Promise<unknown>;
   local: <T>(stage: string, fn: () => T) => Promise<T>;
@@ -999,7 +1001,7 @@ export async function lookAt(
   const { critique } = await until(
     (last) =>
       o.ask("critic", {
-        ...critiqueRequest(o.concept, spec, pictures, before, bar),
+        ...critiqueRequest(ideaOf(o.concept), spec, pictures, before, bar),
         ...craftFor("critic", o.said),
         ...(last ?? {}),
       }),

@@ -7,6 +7,7 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
 local clients = require("./client")
+local eyes = require("./eye")
 local world = emulator.open(process.args[1])
 local r = emulator.roblox
 local function done(result: any)
@@ -22,11 +23,17 @@ world.enter({ p })
 world.run(1)
 client.click("PLAY")
 client.settle()
+-- What stands right in front of the camera on the first look.
+local covered, by = eyes.covered(eyes.follow(world, p, r, p:GetAttribute("StartZoom") or 0), r, 10)
+local function look(result: any)
+	result.firstViewCovered, result.firstViewBy = math.round(covered * 100), by
+	done(result)
+end
 local root = world.game:GetService("ReplicatedStorage").Trendforge
 local feel = client.system("fx/feel")
 if not feel then
 	-- Without feedback events there is nothing to time.
-	done({ newcomerMeasured = 0 })
+	look({ newcomerMeasured = 0 })
 	return
 end
 local prizes = { collect = true, coins = true, reward = true, open = true, gate = true, lap = true, finish = true }
@@ -154,7 +161,7 @@ assert(#world.errors == 0, tostring(world.errors[1]))
 -- A game without a stated goal may be a deliberate sandbox. One that names a goal
 -- and then never reacts is broken.
 assert(first or not shown, `A newcomer follows the goal for three minutes and nothing happens. Last goal: {stuck}`)
-done({
+look({
 	newcomerMeasured = 1,
 	firstGoalSeconds = if shown then math.floor(shown * 10) / 10 else -1,
 	firstRewardSeconds = if first then math.floor(first * 10) / 10 else -1,

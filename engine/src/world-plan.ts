@@ -38,7 +38,8 @@ import {
   type Route,
   type Site,
 } from "./site.ts";
-import { blend } from "./models.ts";
+import { blend, partsOf } from "./models.ts";
+import { hull } from "./shapes.ts";
 import { centrepiece, goodsFor, goodsModel, readGoods } from "./decor.ts";
 import { complete, type Told } from "./complete.ts";
 import { feeling, isFear, readTone } from "./style.ts";
@@ -1278,9 +1279,13 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     });
   if (centre) {
     models.Centre = centre;
-    hub.area!.set = [
-      { model: "Centre", at: [0, 0], y: 0, turn: 0, scale: only ? 0.9 : 1.1 },
-    ];
+    const scale = only ? 0.9 : 1.1;
+    const deep = Math.max(
+      ...partsOf(centre).map((p) => Math.abs(p.offset[2]) + hull(p)[2] / 2),
+    );
+    // On a small place it steps back, or the first camera stands inside of it.
+    const back = Math.max(0, Math.ceil(deep * scale + 22 - (hubSize / 2 - 8)));
+    hub.area!.set = [{ model: "Centre", at: [0, back], y: 0, turn: 0, scale }];
   }
   const goods = brief.activities.includes("gather");
   if (goods) models.Goods = goodsModel(brief.goods.shape, brief.goods.color);

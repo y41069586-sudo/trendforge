@@ -1,0 +1,1587 @@
+{
+ "title": "Tangerine Runway",
+ "said": [
+  "Flight simulator on a tropical island called \"Tangerine Runway\""
+ ],
+ "language": "en",
+ "current": 3,
+ "versions": [
+  {
+   "n": 1,
+   "title": "Tangerine Runway",
+   "base": "spec.json",
+   "digest": "48836c4ab9f4f45f"
+  },
+  {
+   "n": 2,
+   "from": 1,
+   "wish": "Looked at it",
+   "title": "A tangerine island worth flying over",
+   "say": "The island is green and bright now, with tangerine trees, a small village and a giant tangerine. A gate with a plane on top leads to the airfield, cargo stands ready next to the planes, and hot air balloons float between the clouds.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "TangTree"
+     ],
+     "what": "New thing: TangTree",
+     "set": [
+      "box|0,3,0|1.8,6,1.8|8a5a36|Plastic",
+      "box|0,8,0|9,5,9|3fb34f|Plastic",
+      "box|0,12,0|6.4,3.4,6.4|55c95f|Plastic",
+      "ball|-4.6,7.4,-2|1.7,1.6,1.7|ff8c1a|SmoothPlastic",
+      "ball|4.6,8.6,1|1.7,1.6,1.7|ff8c1a|SmoothPlastic",
+      "ball|1.6,7,-4.6|1.7,1.6,1.7|ff8c1a|SmoothPlastic",
+      "ball|-1.8,9.6,-4.6|1.7,1.6,1.7|ff8c1a|SmoothPlastic",
+      "ball|-3.3,12,0|1.7,1.6,1.7|ff8c1a|SmoothPlastic",
+      "ball|2,11.6,-3.3|1.7,1.6,1.7|ff8c1a|SmoothPlastic",
+      "ball|2,7.6,4.6|1.7,1.6,1.7|ff8c1a|SmoothPlastic",
+      "ball|3.3,12.4,1|1.7,1.6,1.7|ff8c1a|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Arch"
+     ],
+     "what": "New thing: Arch",
+     "set": [
+      "box|0,17,0|30,6,1.4|ff8c1a|Plastic",
+      "box|0,17,0.2|32,7.6,1|ffffff|Plastic",
+      "box|-14,1,0|6,2,6|3b4a5a|Plastic",
+      "box|-14,7,0|3.4,10,3.4|ffffff|Plastic",
+      "box|-14,4,0|3.6,2.4,3.6|ff8c1a|Plastic",
+      "box|-14,9,0|3.6,2.4,3.6|ff8c1a|Plastic",
+      "box|14,1,0|6,2,6|3b4a5a|Plastic",
+      "box|14,7,0|3.4,10,3.4|ffffff|Plastic",
+      "box|14,4,0|3.6,2.4,3.6|ff8c1a|Plastic",
+      "box|14,9,0|3.6,2.4,3.6|ff8c1a|Plastic",
+      "ball|-14,22.6,0|5,4.6,5|ff8c1a|SmoothPlastic",
+      "box|-14,25.1,0|2.5,0.5,1.1|3fb34f|Plastic|0,30,0",
+      "ball|14,22.6,0|5,4.6,5|ff8c1a|SmoothPlastic",
+      "box|14,25.1,0|2.5,0.5,1.1|3fb34f|Plastic|0,30,0",
+      "egg|0,23.6,0|4,4,13|e8392f|SmoothPlastic",
+      "box|0,24.4,-1|19,0.7,4|ffffff|SmoothPlastic",
+      "box|0,25.4,5.6|0.7,4,2.6|ffffff|SmoothPlastic",
+      "box|0,24,5.6|7,0.5,2|ffffff|SmoothPlastic",
+      "ball|0,25.4,-1.6|2.6,2.4,4|7fd6ff|Glass",
+      "box|0,23.6,-6.8|0.6,6,0.4|3b4a5a|Metal|0,0,35"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "CrateTang"
+     ],
+     "what": "New thing: CrateTang",
+     "set": [
+      "box|0,1.6,0|5.4,3.2,5.4|d9a25a|WoodPlanks",
+      "box|0,3.1,0|6,0.7,6|a8703a|Wood",
+      "box|0,0.4,0|6,0.7,6|a8703a|Wood",
+      "ball|-1.6,3.9,-1.5|2,1.9,2|ff8c1a|SmoothPlastic",
+      "ball|-1.6,3.9,1.4|2,1.9,2|ff8c1a|SmoothPlastic",
+      "ball|0.2,3.9,-1.5|2,1.9,2|ff8c1a|SmoothPlastic",
+      "ball|0.2,3.9,1.4|2,1.9,2|ff8c1a|SmoothPlastic",
+      "ball|1.7,3.9,-1.5|2,1.9,2|ff8c1a|SmoothPlastic",
+      "ball|1.7,3.9,1.4|2,1.9,2|ff8c1a|SmoothPlastic",
+      "ball|0.2,5.1,0|2,1.9,2|ff8c1a|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "HouseBlue"
+     ],
+     "what": "New thing: HouseBlue",
+     "set": [
+      "box|0,5,0|14,10,12|5cc3f2|Plastic",
+      "slope0|0,12.6,-3.4|16,5.4,7|ff8c1a|Plastic",
+      "slope2|0,12.6,3.4|16,5.4,7|ff8c1a|Plastic",
+      "box|0,3,-6.1|3.2,6,0.5|ffffff|Plastic",
+      "box|0,2.8,-6.3|2.4,5.4,0.4|3b7fb5|Plastic",
+      "box|-4.6,5.4,-6.1|3.2,3.4,0.5|ffffff|Plastic",
+      "box|-4.6,5.4,-6.3|2.4,2.6,0.3|8fdcff|Neon",
+      "box|-4.6,3.3,-6.6|3.4,0.8,1.2|8a5a36|Wood",
+      "ball|-5.3999999999999995,4,-6.7|1,1,1|ff5fa2|Plastic",
+      "ball|-3.8,4,-6.7|1,1,1|ffd23f|Plastic",
+      "box|4.6,5.4,-6.1|3.2,3.4,0.5|ffffff|Plastic",
+      "box|4.6,5.4,-6.3|2.4,2.6,0.3|8fdcff|Neon",
+      "box|4.6,3.3,-6.6|3.4,0.8,1.2|8a5a36|Wood",
+      "ball|3.8,4,-6.7|1,1,1|ff5fa2|Plastic",
+      "ball|5.3999999999999995,4,-6.7|1,1,1|ffd23f|Plastic",
+      "box|-7.1,5.6,-2.8|0.5,3.4,3|ffffff|Plastic",
+      "box|-7.31,5.6,-2.8|0.3,2.6,2.2|8fdcff|Neon",
+      "box|-7.1,5.6,2.8|0.5,3.4,3|ffffff|Plastic",
+      "box|-7.31,5.6,2.8|0.3,2.6,2.2|8fdcff|Neon",
+      "box|7.1,5.6,-2.8|0.5,3.4,3|ffffff|Plastic",
+      "box|7.31,5.6,-2.8|0.3,2.6,2.2|8fdcff|Neon",
+      "box|7.1,5.6,2.8|0.5,3.4,3|ffffff|Plastic",
+      "box|7.31,5.6,2.8|0.3,2.6,2.2|8fdcff|Neon",
+      "box|-3.6,5.6,6.1|3.2,3.4,0.5|ffffff|Plastic",
+      "box|-3.6,5.6,6.3|2.4,2.6,0.3|8fdcff|Neon",
+      "box|3.6,5.6,6.1|3.2,3.4,0.5|ffffff|Plastic",
+      "box|3.6,5.6,6.3|2.4,2.6,0.3|8fdcff|Neon",
+      "box|0,0.6,0|14.8,1.2,12.8|ffffff|Plastic",
+      "box|0,9.4,0|14.6,0.8,12.6|ffffff|Plastic",
+      "box|0,7,-7|5,0.5,2.6|ff8c1a|Plastic",
+      "box|4.6,15,2|2,5,2|ffffff|Plastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "HousePink"
+     ],
+     "what": "New thing: HousePink",
+     "set": [
+      "box|0,5,0|14,10,12|ff9bb8|Plastic",
+      "slope0|0,12.6,-3.4|16,5.4,7|fff1d6|Plastic",
+      "slope2|0,12.6,3.4|16,5.4,7|fff1d6|Plastic",
+      "box|0,3,-6.1|3.2,6,0.5|ffffff|Plastic",
+      "box|0,2.8,-6.3|2.4,5.4,0.4|3b7fb5|Plastic",
+      "box|-4.6,5.4,-6.1|3.2,3.4,0.5|ffffff|Plastic",
+      "box|-4.6,5.4,-6.3|2.4,2.6,0.3|8fdcff|Neon",
+      "box|-4.6,3.3,-6.6|3.4,0.8,1.2|8a5a36|Wood",
+      "ball|-5.3999999999999995,4,-6.7|1,1,1|ff5fa2|Plastic",
+      "ball|-3.8,4,-6.7|1,1,1|ffd23f|Plastic",
+      "box|4.6,5.4,-6.1|3.2,3.4,0.5|ffffff|Plastic",
+      "box|4.6,5.4,-6.3|2.4,2.6,0.3|8fdcff|Neon",
+      "box|4.6,3.3,-6.6|3.4,0.8,1.2|8a5a36|Wood",
+      "ball|3.8,4,-6.7|1,1,1|ff5fa2|Plastic",
+      "ball|5.3999999999999995,4,-6.7|1,1,1|ffd23f|Plastic",
+      "box|-7.1,5.6,-2.8|0.5,3.4,3|ffffff|Plastic",
+      "box|-7.31,5.6,-2.8|0.3,2.6,2.2|8fdcff|Neon",
+      "box|-7.1,5.6,2.8|0.5,3.4,3|ffffff|Plastic",
+      "box|-7.31,5.6,2.8|0.3,2.6,2.2|8fdcff|Neon",
+      "box|7.1,5.6,-2.8|0.5,3.4,3|ffffff|Plastic",
+      "box|7.31,5.6,-2.8|0.3,2.6,2.2|8fdcff|Neon",
+      "box|7.1,5.6,2.8|0.5,3.4,3|ffffff|Plastic",
+      "box|7.31,5.6,2.8|0.3,2.6,2.2|8fdcff|Neon",
+      "box|-3.6,5.6,6.1|3.2,3.4,0.5|ffffff|Plastic",
+      "box|-3.6,5.6,6.3|2.4,2.6,0.3|8fdcff|Neon",
+      "box|3.6,5.6,6.1|3.2,3.4,0.5|ffffff|Plastic",
+      "box|3.6,5.6,6.3|2.4,2.6,0.3|8fdcff|Neon",
+      "box|0,0.6,0|14.8,1.2,12.8|ffffff|Plastic",
+      "box|0,9.4,0|14.6,0.8,12.6|ffffff|Plastic",
+      "box|0,7,-7|5,0.5,2.6|fff1d6|Plastic",
+      "box|4.6,15,2|2,5,2|ffffff|Plastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "HouseYellow"
+     ],
+     "what": "New thing: HouseYellow",
+     "set": [
+      "box|0,5,0|14,10,12|ffd766|Plastic",
+      "slope0|0,12.6,-3.4|16,5.4,7|e8553c|Plastic",
+      "slope2|0,12.6,3.4|16,5.4,7|e8553c|Plastic",
+      "box|0,3,-6.1|3.2,6,0.5|ffffff|Plastic",
+      "box|0,2.8,-6.3|2.4,5.4,0.4|3b7fb5|Plastic",
+      "box|-4.6,5.4,-6.1|3.2,3.4,0.5|ffffff|Plastic",
+      "box|-4.6,5.4,-6.3|2.4,2.6,0.3|8fdcff|Neon",
+      "box|-4.6,3.3,-6.6|3.4,0.8,1.2|8a5a36|Wood",
+      "ball|-5.3999999999999995,4,-6.7|1,1,1|ff5fa2|Plastic",
+      "ball|-3.8,4,-6.7|1,1,1|ffd23f|Plastic",
+      "box|4.6,5.4,-6.1|3.2,3.4,0.5|ffffff|Plastic",
+      "box|4.6,5.4,-6.3|2.4,2.6,0.3|8fdcff|Neon",
+      "box|4.6,3.3,-6.6|3.4,0.8,1.2|8a5a36|Wood",
+      "ball|3.8,4,-6.7|1,1,1|ff5fa2|Plastic",
+      "ball|5.3999999999999995,4,-6.7|1,1,1|ffd23f|Plastic",
+      "box|-7.1,5.6,-2.8|0.5,3.4,3|ffffff|Plastic",
+      "box|-7.31,5.6,-2.8|0.3,2.6,2.2|8fdcff|Neon",
+      "box|-7.1,5.6,2.8|0.5,3.4,3|ffffff|Plastic",
+      "box|-7.31,5.6,2.8|0.3,2.6,2.2|8fdcff|Neon",
+      "box|7.1,5.6,-2.8|0.5,3.4,3|ffffff|Plastic",
+      "box|7.31,5.6,-2.8|0.3,2.6,2.2|8fdcff|Neon",
+      "box|7.1,5.6,2.8|0.5,3.4,3|ffffff|Plastic",
+      "box|7.31,5.6,2.8|0.3,2.6,2.2|8fdcff|Neon",
+      "box|-3.6,5.6,6.1|3.2,3.4,0.5|ffffff|Plastic",
+      "box|-3.6,5.6,6.3|2.4,2.6,0.3|8fdcff|Neon",
+      "box|3.6,5.6,6.1|3.2,3.4,0.5|ffffff|Plastic",
+      "box|3.6,5.6,6.3|2.4,2.6,0.3|8fdcff|Neon",
+      "box|0,0.6,0|14.8,1.2,12.8|ffffff|Plastic",
+      "box|0,9.4,0|14.6,0.8,12.6|ffffff|Plastic",
+      "box|0,7,-7|5,0.5,2.6|e8553c|Plastic",
+      "box|4.6,15,2|2,5,2|ffffff|Plastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Cloud"
+     ],
+     "what": "New thing: Cloud",
+     "set": [
+      "box|0,0,0|22,6,12|ffffff|SmoothPlastic",
+      "box|-6,4,1|11,5,9|ffffff|SmoothPlastic",
+      "box|6,3,-1|9,5,9|f4faff|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "HotAir"
+     ],
+     "what": "New thing: HotAir",
+     "set": [
+      "ball|0,16,0|20,20,20|ff8c1a|SmoothPlastic",
+      "ball|0,16,0|20.6,19,7|ffffff|SmoothPlastic",
+      "ball|0,16,0|7,19,20.6|ffffff|SmoothPlastic",
+      "round|0,6.4,0|8,1.4,8|e8392f|SmoothPlastic",
+      "box|0,0,0|5,3.4,5|b9773e|WoodPlanks",
+      "box|-2,3.8,-2|0.3,5,0.3|3b2a20|Wood",
+      "box|-2,3.8,2|0.3,5,0.3|3b2a20|Wood",
+      "box|2,3.8,-2|0.3,5,0.3|3b2a20|Wood",
+      "box|2,3.8,2|0.3,5,0.3|3b2a20|Wood"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Truck"
+     ],
+     "what": "New thing: Truck",
+     "set": [
+      "box|0,3.2,3|6,4.6,9|ffffff|Plastic",
+      "box|0,3,-4|6,4,5|ff8c1a|Plastic",
+      "box|0,4.2,-6|5,2,1.2|8fdcff|Glass",
+      "box|0,1.2,0|5,0.8,14|3b4a5a|Plastic",
+      "roundX|-2.8,1.2,-4|1,2.4,2.4|2b2b30|SmoothPlastic",
+      "roundX|-2.8,1.2,4.6|1,2.4,2.4|2b2b30|SmoothPlastic",
+      "roundX|2.8,1.2,-4|1,2.4,2.4|2b2b30|SmoothPlastic",
+      "roundX|2.8,1.2,4.6|1,2.4,2.4|2b2b30|SmoothPlastic",
+      "ball|3,3.6,3|2.6,2.39,2.6|ff8c1a|SmoothPlastic",
+      "box|3,4.9,3|1.3,0.31,0.62|3fb34f|Plastic|0,30,0"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "BigTang"
+     ],
+     "what": "New thing: BigTang",
+     "set": [
+      "round|0,1,0|16,2,16|ffffff|Plastic",
+      "round|0,2.2,0|13,0.6,13|3fb34f|Plastic",
+      "ball|0,11,0|19,17.4,19|ff8c1a|SmoothPlastic",
+      "ball|-3.6,14,-6|4,3.4,2|ffb45c|SmoothPlastic",
+      "box|0,20,0|1.4,3,1.4|8a5a36|Plastic",
+      "box|3.4,20.4,0|7,0.8,3.6|3fb34f|Plastic|0,20,12",
+      "box|-3,20.2,1|6,0.8,3.2|55c95f|Plastic|0,-30,-10"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "ground"
+     ],
+     "what": "Ground of the island",
+     "set": {
+      "material": "Plastic",
+      "color": "86d95a"
+     }
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "water"
+     ],
+     "what": "Colour of the sea",
+     "set": "1fb0ea"
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "scatter"
+     ],
+     "what": "What grows on the island",
+     "set": [
+      "TangTree",
+      "Palm",
+      "Bush"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "sky"
+     ],
+     "what": "Clouds and hot air balloons",
+     "set": [
+      {
+       "model": "Cloud",
+       "at": [
+        -14,
+        90,
+        -34
+       ],
+       "turn": 20,
+       "scale": 1.8
+      },
+      {
+       "model": "Cloud",
+       "at": [
+        10,
+        110,
+        -44
+       ],
+       "turn": -15,
+       "scale": 2.2
+      },
+      {
+       "model": "Cloud",
+       "at": [
+        24,
+        80,
+        -30
+       ],
+       "turn": 40,
+       "scale": 1.6
+      },
+      {
+       "model": "Cloud",
+       "at": [
+        -30,
+        120,
+        -50
+       ],
+       "turn": 0,
+       "scale": 2.4
+      },
+      {
+       "model": "Cloud",
+       "at": [
+        0,
+        140,
+        -60
+       ],
+       "turn": 10,
+       "scale": 2.6
+      },
+      {
+       "model": "Cloud",
+       "at": [
+        40,
+        100,
+        -20
+       ],
+       "turn": 60,
+       "scale": 2
+      },
+      {
+       "model": "Cloud",
+       "at": [
+        -36,
+        90,
+        -10
+       ],
+       "turn": 80,
+       "scale": 1.7
+      },
+      {
+       "model": "HotAir",
+       "at": [
+        -9,
+        46,
+        -30
+       ],
+       "turn": 0,
+       "scale": 1.3
+      },
+      {
+       "model": "HotAir",
+       "at": [
+        8,
+        64,
+        -38
+       ],
+       "turn": 0,
+       "scale": 1.4
+      },
+      {
+       "model": "HotAir",
+       "at": [
+        30,
+        60,
+        -44
+       ],
+       "turn": 0,
+       "scale": 1.4
+      },
+      {
+       "model": "HotAir",
+       "at": [
+        -24,
+        70,
+        -46
+       ],
+       "turn": 0,
+       "scale": 1.2
+      }
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "routes",
+      "Link1",
+      "color"
+     ],
+     "what": "Colour of the way",
+     "set": "ffe3a8"
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Plaza",
+      "area",
+      "color"
+     ],
+     "what": "Colour of the plaza",
+     "set": "f0c07a"
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Apron",
+      "area",
+      "color"
+     ],
+     "what": "Colour of the ground there",
+     "set": "a9b7c4"
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Hangar",
+      "area",
+      "color"
+     ],
+     "what": "Colour of the ground there",
+     "set": "a9b7c4"
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Outpost",
+      "area",
+      "color"
+     ],
+     "what": "Colour of the ground there",
+     "set": "a9b7c4"
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Apron",
+      "area",
+      "set"
+     ],
+     "what": "Gate and cargo at the airfield",
+     "set": [
+      {
+       "model": "Arch",
+       "at": [
+        0,
+        -24
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 1,
+       "sign": "TANGERINE RUNWAY"
+      },
+      {
+       "model": "CrateTang",
+       "at": [
+        -34,
+        -16
+       ],
+       "y": 0,
+       "turn": 10,
+       "scale": 1
+      },
+      {
+       "model": "CrateTang",
+       "at": [
+        -28,
+        -19
+       ],
+       "y": 0,
+       "turn": -14,
+       "scale": 1
+      },
+      {
+       "model": "CrateTang",
+       "at": [
+        -33,
+        -8
+       ],
+       "y": 0,
+       "turn": 30,
+       "scale": 0.8
+      },
+      {
+       "model": "Truck",
+       "at": [
+        -34,
+        10
+       ],
+       "y": 0,
+       "turn": 90,
+       "scale": 1
+      },
+      {
+       "model": "CrateTang",
+       "at": [
+        34,
+        -16
+       ],
+       "y": 0,
+       "turn": -10,
+       "scale": 1
+      },
+      {
+       "model": "CrateTang",
+       "at": [
+        29,
+        -19
+       ],
+       "y": 0,
+       "turn": 20,
+       "scale": 0.8
+      },
+      {
+       "model": "Truck",
+       "at": [
+        34,
+        8
+       ],
+       "y": 0,
+       "turn": -90,
+       "scale": 1
+      }
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Outpost",
+      "area",
+      "set"
+     ],
+     "what": "Cargo at the outpost",
+     "set": [
+      {
+       "model": "CrateTang",
+       "at": [
+        -27,
+        -14
+       ],
+       "y": 0,
+       "turn": 10,
+       "scale": 1
+      },
+      {
+       "model": "CrateTang",
+       "at": [
+        27,
+        -12
+       ],
+       "y": 0,
+       "turn": -14,
+       "scale": 1
+      },
+      {
+       "model": "Truck",
+       "at": [
+        -27,
+        2
+       ],
+       "y": 0,
+       "turn": 0,
+       "scale": 1
+      }
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "rooms"
+     ],
+     "what": "New place: Village",
+     "add": {
+      "id": "Village",
+      "x": -10,
+      "z": -4,
+      "kind": "yard",
+      "area": {
+       "role": "scenery",
+       "width": 64,
+       "depth": 40,
+       "height": 0,
+       "border": "none",
+       "turn": 0,
+       "structure": "none",
+       "accent": "3aa0a8",
+       "scale": 1,
+       "count": 5,
+       "color": "f6dfae",
+       "material": "Plastic",
+       "set": [
+        {
+         "model": "HouseBlue",
+         "at": [
+          -20,
+          10
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "HousePink",
+         "at": [
+          0,
+          12
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "HouseYellow",
+         "at": [
+          20,
+          10
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "TangTree",
+         "at": [
+          -10,
+          14
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 0.8
+        },
+        {
+         "model": "TangTree",
+         "at": [
+          11,
+          14
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 0.8
+        },
+        {
+         "model": "CrateTang",
+         "at": [
+          -26,
+          -10
+         ],
+         "y": 0,
+         "turn": 10,
+         "scale": 0.8
+        },
+        {
+         "model": "CrateTang",
+         "at": [
+          26,
+          -8
+         ],
+         "y": 0,
+         "turn": 40,
+         "scale": 0.8
+        }
+       ]
+      },
+      "light": 2,
+      "hide": false
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms"
+     ],
+     "what": "New place: Grove",
+     "add": {
+      "id": "Grove",
+      "x": 10,
+      "z": -4,
+      "kind": "yard",
+      "area": {
+       "role": "landmark",
+       "width": 64,
+       "depth": 40,
+       "height": 0,
+       "border": "none",
+       "turn": 0,
+       "structure": "none",
+       "accent": "3aa0a8",
+       "scale": 1,
+       "count": 5,
+       "color": "6cc94a",
+       "material": "Plastic",
+       "set": [
+        {
+         "model": "BigTang",
+         "at": [
+          0,
+          6
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "TangTree",
+         "at": [
+          -22,
+          8
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "TangTree",
+         "at": [
+          22,
+          8
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "TangTree",
+         "at": [
+          -20,
+          -8
+         ],
+         "y": 0,
+         "turn": 40,
+         "scale": 0.8
+        },
+        {
+         "model": "TangTree",
+         "at": [
+          20,
+          -8
+         ],
+         "y": 0,
+         "turn": 60,
+         "scale": 0.8
+        },
+        {
+         "model": "CrateTang",
+         "at": [
+          -11,
+          -10
+         ],
+         "y": 0,
+         "turn": 10,
+         "scale": 1
+        },
+        {
+         "model": "CrateTang",
+         "at": [
+          11,
+          -10
+         ],
+         "y": 0,
+         "turn": -10,
+         "scale": 1
+        }
+       ]
+      },
+      "light": 2,
+      "hide": false
+     }
+    },
+    {
+     "at": [
+      "systems",
+      "world/atmosphere",
+      "config"
+     ],
+     "what": "Light of the world",
+     "set": {
+      "preset": "vivid"
+     }
+    }
+   ],
+   "picture": "start",
+   "shown": [
+    {
+     "what": "New thing: TangTree",
+     "from": "–",
+     "to": "11 parts, 13.7 high, 10.9 × 10.9 wide"
+    },
+    {
+     "what": "New thing: Arch",
+     "from": "–",
+     "to": "20 parts, 27.4 high, 34 × 13.9 wide"
+    },
+    {
+     "what": "New thing: CrateTang",
+     "from": "–",
+     "to": "10 parts, 6.1 high, 6 × 6 wide"
+    },
+    {
+     "what": "New thing: HouseBlue",
+     "from": "–",
+     "to": "31 parts, 17.5 high, 16 × 15.2 wide"
+    },
+    {
+     "what": "New thing: HousePink",
+     "from": "–",
+     "to": "31 parts, 17.5 high, 16 × 15.2 wide"
+    },
+    {
+     "what": "New thing: HouseYellow",
+     "from": "–",
+     "to": "31 parts, 17.5 high, 16 × 15.2 wide"
+    },
+    {
+     "what": "New thing: Cloud",
+     "from": "–",
+     "to": "3 parts, 9.5 high, 22.5 × 12 wide"
+    },
+    {
+     "what": "New thing: HotAir",
+     "from": "–",
+     "to": "9 parts, 27.7 high, 20.6 × 20.6 wide"
+    },
+    {
+     "what": "New thing: Truck",
+     "from": "–",
+     "to": "10 parts, 5.5 high, 7.6 × 14.5 wide"
+    },
+    {
+     "what": "New thing: BigTang",
+     "from": "–",
+     "to": "7 parts, 21.5 high, 19 × 19 wide"
+    },
+    {
+     "what": "Ground of the island",
+     "from": "{\"material\":\"Sand\",\"color\":\"e6cf9a\"}",
+     "to": "{\"material\":\"Plastic\",\"color\":\"86d95a\"}"
+    },
+    {
+     "what": "Colour of the sea",
+     "from": "2f8fb0",
+     "to": "1fb0ea"
+    },
+    {
+     "what": "What grows on the island",
+     "from": "Palm, Rocks",
+     "to": "TangTree, Palm"
+    },
+    {
+     "what": "Clouds and hot air balloons",
+     "from": "–",
+     "to": "[{\"model\":\"Cloud\",\"at\":[-14,90,-34],\"turn\":20,\"scale\":1.8},{\"model\":\"Cloud\",\"at…"
+    },
+    {
+     "what": "Colour of the way",
+     "from": "c1a179",
+     "to": "ffe3a8"
+    },
+    {
+     "what": "Colour of the plaza",
+     "from": "b89467",
+     "to": "f0c07a"
+    },
+    {
+     "what": "Colour of the ground there",
+     "from": "8f959c",
+     "to": "a9b7c4"
+    },
+    {
+     "what": "Colour of the ground there",
+     "from": "8f959c",
+     "to": "a9b7c4"
+    },
+    {
+     "what": "Colour of the ground there",
+     "from": "8f959c",
+     "to": "a9b7c4"
+    },
+    {
+     "what": "Gate and cargo at the airfield",
+     "from": "–",
+     "to": "[{\"model\":\"Arch\",\"at\":[0,-24],\"y\":0,\"turn\":0,\"scale\":1,\"sign\":\"TANGERINE RUNWAY…"
+    },
+    {
+     "what": "Cargo at the outpost",
+     "from": "–",
+     "to": "[{\"model\":\"CrateTang\",\"at\":[-27,-14],\"y\":0,\"turn\":10,\"scale\":1},{\"model\":\"Crate…"
+    },
+    {
+     "what": "New place: Village",
+     "from": "–",
+     "to": "new"
+    },
+    {
+     "what": "New place: Grove",
+     "from": "–",
+     "to": "new"
+    },
+    {
+     "what": "Light of the world",
+     "from": "{\"preset\":\"day\"}",
+     "to": "{\"preset\":\"vivid\"}"
+    }
+   ],
+   "checks": {
+    "gates": 12,
+    "scenarios": 0
+   },
+   "digest": "2f197d9aa8c2991e",
+   "looked": [
+    {
+     "picture": "start",
+     "seen": "A wide flat sand plain up to the horizon, with grey bushes and a few palms. Runway and planes are a thin line far away.",
+     "why": "A game about flying should smell of adventure. From here nothing pulls one towards the planes.",
+     "change": "A bright green island, a large gate with a plane and the name of the airfield in the line of sight, colour in the sky.",
+     "weight": "must"
+    },
+    {
+     "picture": "start",
+     "seen": "Nothing in the first picture has to do with the name Tangerine Runway.",
+     "why": "The name is the only thing that makes this airfield special and it is nowhere to be seen.",
+     "change": "Tangerine trees, crates full of tangerines and a giant tangerine as landmark next to the plaza.",
+     "weight": "must"
+    },
+    {
+     "picture": "top",
+     "seen": "One even yellow area, the two airfields lie on it without anything between them.",
+     "why": "From the plane one looks at exactly this. There is nothing to discover from above.",
+     "change": "A village and an orchard near the start, colourful trees between the airfields.",
+     "weight": "must"
+    },
+    {
+     "picture": "area-Hangar",
+     "seen": "Grey floor, grey walls, one plane in the dark.",
+     "why": "Cargo is the task, and no cargo can be seen anywhere at the airfield.",
+     "change": "Crates and small trucks beside the planes at the airfield and at the outpost.",
+     "weight": "must"
+    },
+    {
+     "picture": "start",
+     "seen": "The sky is empty except for thin yellow rings.",
+     "why": "Most of the game takes place up there, it should look like a place.",
+     "change": "Clouds and hot air balloons along the way of the rings.",
+     "weight": "must"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "from": 2,
+   "wish": "Looked at it",
+   "title": "Places to discover from the air",
+   "say": "Between the two airfields there is something to discover from the plane now: a tangerine plantation in rows, a lake with sailing boats and an island, a round field with a landing cross, and a farm.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "TreeRow"
+     ],
+     "what": "A row of tangerine trees",
+     "set": [
+      "box|-36,2.4,0|1.6,4.8,1.6|8a5a36|Plastic",
+      "box|-36,7.4,0|8,6,8|3fb34f|Plastic",
+      "ball|-38.6,10.4,-2|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|-33.6,10.4,1.6|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|-36,7,-4|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "box|-24,2.4,0|1.6,4.8,1.6|8a5a36|Plastic",
+      "box|-24,7.4,0|8,6,8|4cc05a|Plastic",
+      "ball|-26.6,10.4,-2|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|-21.6,10.4,1.6|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|-24,7,-4|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "box|-12,2.4,0|1.6,4.8,1.6|8a5a36|Plastic",
+      "box|-12,7.4,0|8,6,8|3fb34f|Plastic",
+      "ball|-14.6,10.4,-2|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|-9.6,10.4,1.6|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|-12,7,-4|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "box|0,2.4,0|1.6,4.8,1.6|8a5a36|Plastic",
+      "box|0,7.4,0|8,6,8|4cc05a|Plastic",
+      "ball|-2.6,10.4,-2|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|2.4,10.4,1.6|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|0,7,-4|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "box|12,2.4,0|1.6,4.8,1.6|8a5a36|Plastic",
+      "box|12,7.4,0|8,6,8|3fb34f|Plastic",
+      "ball|9.4,10.4,-2|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|14.4,10.4,1.6|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|12,7,-4|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "box|24,2.4,0|1.6,4.8,1.6|8a5a36|Plastic",
+      "box|24,7.4,0|8,6,8|4cc05a|Plastic",
+      "ball|21.4,10.4,-2|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|26.4,10.4,1.6|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|24,7,-4|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "box|36,2.4,0|1.6,4.8,1.6|8a5a36|Plastic",
+      "box|36,7.4,0|8,6,8|3fb34f|Plastic",
+      "ball|33.4,10.4,-2|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|38.4,10.4,1.6|2.2,2,2.2|ff8c1a|SmoothPlastic",
+      "ball|36,7,-4|2.2,2,2.2|ff8c1a|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Soil"
+     ],
+     "what": "Field of the plantation",
+     "set": [
+      "box|0,0.1,0|92,0.2,68|b9804a|Ground",
+      "box|0,0.18,-24|92,0.2,2|9c6838|Ground",
+      "box|0,0.18,-8|92,0.2,2|9c6838|Ground",
+      "box|0,0.18,8|92,0.2,2|9c6838|Ground",
+      "box|0,0.18,24|92,0.2,2|9c6838|Ground"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Lake"
+     ],
+     "what": "Lake with a beach",
+     "set": [
+      "round|0,0.12,0|96,0.24,76|f6dfae|Sand",
+      "round|-2,0.2,0|84,0.24,64|2fb6ee|SmoothPlastic",
+      "round|16,0.24,8|34,0.2,26|6fd6ff|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Isle"
+     ],
+     "what": "Small island",
+     "set": [
+      "round|0,0.9,0|18,1.8,16|f6dfae|Sand",
+      "round|0,2,0|13,1,11|86d95a|Plastic",
+      "box|0,6,0|1.6,8,1.6|8a5a36|Plastic",
+      "box|0,11,0|8,4,8|3fb34f|Plastic",
+      "ball|-3,9.6,-4|2,2,2|ff8c1a|SmoothPlastic",
+      "ball|3.4,10.6,-4|2,2,2|ff8c1a|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Boat"
+     ],
+     "what": "Sailing boat",
+     "set": [
+      "egg|0,0.8,0|7,3.4,18|ffffff|SmoothPlastic",
+      "box|0,2.2,0|4.4,0.5,11|a8764a|WoodPlanks",
+      "round|0,9,-1|0.5,14,0.5|8a5a36|Wood",
+      "slope0|0,9,3.6|0.3,10,8|ff8c1a|Fabric",
+      "slope2|0,8,-4.4|0.3,7,5|ffffff|Fabric"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "Target"
+     ],
+     "what": "Round field with a landing cross",
+     "set": [
+      "round|0,0.1,0|72,0.2,72|ffffff|SmoothPlastic",
+      "round|0,0.16,0|64,0.2,64|ff5d3a|SmoothPlastic",
+      "round|0,0.22,0|48,0.2,48|ffffff|SmoothPlastic",
+      "round|0,0.28,0|34,0.2,34|ff5d3a|SmoothPlastic",
+      "box|0,0.42,0|24,0.2,6|ffffff|SmoothPlastic",
+      "box|0,0.44,0|6,0.2,24|ffffff|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "rooms"
+     ],
+     "what": "Place to recognise from the air: Plantation",
+     "add": {
+      "id": "Plantation",
+      "x": -6,
+      "z": -38,
+      "kind": "yard",
+      "area": {
+       "role": "landmark",
+       "width": 96,
+       "depth": 72,
+       "height": 0,
+       "color": "86d95a",
+       "material": "Plastic",
+       "border": "none",
+       "turn": 2,
+       "structure": "none",
+       "accent": "3aa0a8",
+       "scale": 1,
+       "count": 5,
+       "set": [
+        {
+         "model": "Soil",
+         "at": [
+          0,
+          0
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "TreeRow",
+         "at": [
+          0,
+          0
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "TreeRow",
+         "at": [
+          0,
+          16
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "TreeRow",
+         "at": [
+          0,
+          30
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "CrateTang",
+         "at": [
+          -30,
+          -26
+         ],
+         "y": 0,
+         "turn": 10,
+         "scale": 1
+        },
+        {
+         "model": "CrateTang",
+         "at": [
+          30,
+          -26
+         ],
+         "y": 0,
+         "turn": -10,
+         "scale": 1
+        },
+        {
+         "model": "Truck",
+         "at": [
+          16,
+          -24
+         ],
+         "y": 0,
+         "turn": 80,
+         "scale": 1
+        }
+       ]
+      },
+      "light": 2,
+      "hide": false
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms"
+     ],
+     "what": "Place to recognise from the air: Lake",
+     "add": {
+      "id": "Lake",
+      "x": 12,
+      "z": -40,
+      "kind": "yard",
+      "area": {
+       "role": "landmark",
+       "width": 104,
+       "depth": 84,
+       "height": 0,
+       "color": "86d95a",
+       "material": "Plastic",
+       "border": "none",
+       "turn": 2,
+       "structure": "none",
+       "accent": "3aa0a8",
+       "scale": 1,
+       "count": 5,
+       "set": [
+        {
+         "model": "Lake",
+         "at": [
+          0,
+          0
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "Isle",
+         "at": [
+          -14,
+          8
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "Boat",
+         "at": [
+          18,
+          -8
+         ],
+         "y": 0,
+         "turn": 40,
+         "scale": 1
+        },
+        {
+         "model": "Boat",
+         "at": [
+          20,
+          18
+         ],
+         "y": 0,
+         "turn": -60,
+         "scale": 1
+        },
+        {
+         "model": "Boat",
+         "at": [
+          -26,
+          -12
+         ],
+         "y": 0,
+         "turn": 100,
+         "scale": 1
+        }
+       ]
+      },
+      "light": 2,
+      "hide": false
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms"
+     ],
+     "what": "Place to recognise from the air: Target",
+     "add": {
+      "id": "Target",
+      "x": 29,
+      "z": -42,
+      "kind": "yard",
+      "area": {
+       "role": "landmark",
+       "width": 80,
+       "depth": 80,
+       "height": 0,
+       "color": "86d95a",
+       "material": "Plastic",
+       "border": "none",
+       "turn": 2,
+       "structure": "none",
+       "accent": "3aa0a8",
+       "scale": 1,
+       "count": 5,
+       "set": [
+        {
+         "model": "Target",
+         "at": [
+          0,
+          0
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "TangTree",
+         "at": [
+          -34,
+          -32
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "TangTree",
+         "at": [
+          34,
+          -32
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "TangTree",
+         "at": [
+          -34,
+          32
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "TangTree",
+         "at": [
+          34,
+          32
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        }
+       ]
+      },
+      "light": 2,
+      "hide": false
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms"
+     ],
+     "what": "Place to recognise from the air: Farmyard",
+     "add": {
+      "id": "Farmyard",
+      "x": -18,
+      "z": -56,
+      "kind": "yard",
+      "area": {
+       "role": "landmark",
+       "width": 96,
+       "depth": 56,
+       "height": 0,
+       "color": "ffe3a8",
+       "material": "Plastic",
+       "border": "none",
+       "turn": 2,
+       "structure": "none",
+       "accent": "3aa0a8",
+       "scale": 1,
+       "count": 5,
+       "set": [
+        {
+         "model": "HouseYellow",
+         "at": [
+          -30,
+          10
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "HouseBlue",
+         "at": [
+          28,
+          10
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "Truck",
+         "at": [
+          0,
+          2
+         ],
+         "y": 0,
+         "turn": 60,
+         "scale": 1
+        },
+        {
+         "model": "CrateTang",
+         "at": [
+          -12,
+          8
+         ],
+         "y": 0,
+         "turn": 10,
+         "scale": 1
+        },
+        {
+         "model": "CrateTang",
+         "at": [
+          12,
+          8
+         ],
+         "y": 0,
+         "turn": -12,
+         "scale": 1
+        },
+        {
+         "model": "TangTree",
+         "at": [
+          -14,
+          20
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        },
+        {
+         "model": "TangTree",
+         "at": [
+          12,
+          20
+         ],
+         "y": 0,
+         "turn": 0,
+         "scale": 1
+        }
+       ]
+      },
+      "light": 2,
+      "hide": false
+     }
+    }
+   ],
+   "picture": "top",
+   "shown": [
+    {
+     "what": "A row of tangerine trees",
+     "from": "–",
+     "to": "35 parts, 11.4 high, 80 × 9.1 wide"
+    },
+    {
+     "what": "Field of the plantation",
+     "from": "–",
+     "to": "5 parts, 0.3 high, 92 × 68 wide"
+    },
+    {
+     "what": "Lake with a beach",
+     "from": "–",
+     "to": "3 parts, 0.3 high, 96 × 76 wide"
+    },
+    {
+     "what": "Small island",
+     "from": "–",
+     "to": "6 parts, 13 high, 18 × 16 wide"
+    },
+    {
+     "what": "Sailing boat",
+     "from": "–",
+     "to": "5 parts, 16.9 high, 7 × 18 wide"
+    },
+    {
+     "what": "Round field with a landing cross",
+     "from": "–",
+     "to": "6 parts, 0.5 high, 72 × 72 wide"
+    },
+    {
+     "what": "Place to recognise from the air: Plantation",
+     "from": "–",
+     "to": "new"
+    },
+    {
+     "what": "Place to recognise from the air: Lake",
+     "from": "–",
+     "to": "new"
+    },
+    {
+     "what": "Place to recognise from the air: Target",
+     "from": "–",
+     "to": "new"
+    },
+    {
+     "what": "Place to recognise from the air: Farmyard",
+     "from": "–",
+     "to": "new"
+    }
+   ],
+   "checks": {
+    "gates": 12,
+    "scenarios": 0
+   },
+   "digest": "08d01d7a2f1ccdba",
+   "looked": [
+    {
+     "picture": "top",
+     "seen": "Between the two airfields there is one bare green area without anything on it.",
+     "why": "Whoever flies looks down on exactly this for most of the time. There is nothing to discover and no way to tell where one is.",
+     "change": "Places to recognise from the air between the airfields: a tangerine plantation in rows, a lake with boats, a round field with a landing cross.",
+     "weight": "must"
+    }
+   ]
+  }
+ ],
+ "kept": []
+}
