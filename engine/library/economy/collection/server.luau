@@ -119,7 +119,8 @@ local function draw(p: Player)
 		if find and not pen.shown[i] then
 			local kind = S.cfg.kinds[find.kind]
 			-- Rare finds tower over the others, so a pen shows its worth from afar.
-			local tall = (1 + (kind.tier - 1) * 0.22) * look
+			-- Giants stop where their neighbours begin.
+			local tall = S.rules.tall(kind.tier, S.models:Span(kind.model)) * look
 			local model = S.models:Make(kind.model, { coat = find.coat, loose = true, scale = tall })
 			model.Name = "Find"
 			model:SetAttribute("Tag", tag)

@@ -134,8 +134,22 @@ export function plainThings(w: World): string[] {
   const out: string[] = [];
   const models = w.site?.models ?? {};
   const told = new Set<string>();
-  for (const r of w.rooms) {
-    const set = (r.area?.set ?? []).filter((s) => models[s.model]);
+  // Places on the way of a launch are seen from their open side only, and
+  // from further away.
+  const grounds = [
+    ...w.rooms.map((r) => ({
+      id: "Area " + r.id,
+      set: r.area?.set ?? [],
+      far: false,
+    })),
+    ...(w.site?.zones ?? []).map((z) => ({
+      id: "Zone " + z.name,
+      set: (z.place?.set ?? []).filter((s) => s.y < 6),
+      far: true,
+    })),
+  ];
+  for (const r of grounds) {
+    const set = r.set.filter((s) => models[s.model]);
     const spots = set.map((s) => {
       const all = boxes(models[s.model], s.scale);
       const t = (s.turn * Math.PI) / 180;
@@ -172,7 +186,7 @@ export function plainThings(w: World): string[] {
         wide >= limits.building.wide && tall >= limits.building.tall;
       if (!told.has(s.model)) {
         const bare = bareSides(models[s.model], s.scale).filter(
-          (b) => b.square >= limits.bare,
+          (b) => b.square >= limits.bare && (!r.far || b.side === "front"),
         );
         if (bare.length) {
           told.add(s.model);
@@ -188,11 +202,12 @@ export function plainThings(w: World): string[] {
           Math.hypot(
             Math.max(0, o[0] - box[1], box[0] - o[1]),
             Math.max(0, o[2] - box[3], box[2] - o[3]),
-          ) <= limits.near,
+          ) <=
+            limits.near * (r.far ? 2 : 1),
       ).length;
       if (company < limits.company)
         out.push(
-          `Area ${r.id}: ${s.model} at ${s.at.join(", ")} stands alone. Give it a path to the door and what the people there use`,
+          `${r.id}: ${s.model} at ${s.at.join(", ")} stands alone. Give it a path to the door and what the people there use`,
         );
     }
   }

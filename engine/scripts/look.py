@@ -73,8 +73,8 @@ def ball(n=16):
 shapes = {None: block(), "Wedge": wedge(), "Cylinder": cylinder(), "Ball": ball(), "Egg": ball()}
 groups = {}
 for p in geometry["parts"] + job.get("extra", []):
-    # Transparency in steps of a tenth, one surface for each.
-    groups.setdefault((p.get("material", "SmoothPlastic"), round(p.get("clear") or 0, 1)), []).append(p)
+    # Transparency in steps of a tenth, one surface for each. "lit" casts no shadow.
+    groups.setdefault((p.get("material", "SmoothPlastic"), round(p.get("clear") or 0, 1), bool(p.get("lit"))), []).append(p)
 
 
 def surface(name):
@@ -156,7 +156,7 @@ def veiled(m, clear):
     return m
 
 
-for (name, clear), parts in groups.items():
+for (name, clear, lit), parts in groups.items():
     verts, sizes, cols, uvs, smooth = [], [], [], [], []
     for p in parts:
         faces, soft = shapes[p.get("shape")]
@@ -200,6 +200,7 @@ for (name, clear), parts in groups.items():
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
         bm.to_mesh(mesh)
     thing = bpy.data.objects.new(name, mesh)
+    thing.visible_shadow = not lit
     mesh.materials.append(veiled(surface(name), clear))
     scene.collection.objects.link(thing)
 

@@ -323,11 +323,13 @@ local function pathOf(pad: BasePart): (number) -> Vector3
 	local ahead = Vector3.new(pad.CFrame.LookVector.X, 0, pad.CFrame.LookVector.Z).Unit
 	local side = Vector3.new(-ahead.Z, 0, ahead.X)
 	local way = S.cfg.way
+	-- Places hang above everything that stands at home.
+	local clear = if S.zones[1].place and way == "up" then 210 else 0
 	return function(progress: number): Vector3
 		local far = progress * band
 		local sway = side * math.sin(progress * 2.3) * 14 * math.min(1, progress * 2)
 		if way == "up" then
-			return from + Vector3.new(0, far, 0) + sway
+			return from + Vector3.new(0, far + clear * math.min(1, progress / 0.12), 0) + sway
 		elseif way == "down" then
 			return from + Vector3.new(0, -far, 0) + sway
 		end
@@ -335,12 +337,88 @@ local function pathOf(pad: BasePart): (number) -> Vector3
 		return from + ahead * far * 1.25 + Vector3.new(0, 92 * math.min(1, progress * 2.6) + math.sin(progress * 5) * 6, 0) + sway
 	end
 end
-local function fill(index: number, path: (number) -> Vector3): Folder
+-- Names over doors, the same look as signs of the map.
+function S.sign(on: BasePart, text: string)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 24
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(0.94, 0.8)
+	l.Position = UDim2.fromScale(0.03, 0.1)
+	l.BackgroundTransparency = 1
+	S.style:Loose(l, "title")
+	l.TextScaled = true
+	l.Text = text
+	l.Parent = gui
+	gui.Parent = on
+end
+-- Middle of the ground of a place, its front looks to the way.
+local function stop(index: number, path: (number) -> Vector3, ahead: Vector3): CFrame?
+	local place = S.zones[index].place
+	if not place then
+		return nil
+	end
+	local way = S.cfg.way
+	local at: Vector3
+	if way == "across" then
+		at = path(index - 0.5) - Vector3.new(0, 46, 0)
+	else
+		at = path(index - (if way == "up" then 0.88 else 0.12))
+		-- The sway of the way must not touch its edge.
+		at = path(0) * Vector3.new(1, 0, 1) + Vector3.new(0, at.Y, 0) + ahead * (place.depth / 2 + 24)
+	end
+	return CFrame.lookAlong(at, -ahead)
+end
+local function settle(place: any, ground: CFrame, folder: Folder)
+	local material = (Enum.Material :: any)[place.material]
+	local color, under = Color3.fromHex(place.color), Color3.fromHex(place.under)
+	local function slab(name: string, wide: number, deep: number, high: number, top: number, tone: Color3)
+		local part = block(name, Vector3.new(wide, high, deep), ground * CFrame.new(0, top - high / 2, 0), tone, material)
+		if place.round then
+			part.Shape = Enum.PartType.Cylinder
+			part.Size = Vector3.new(high, deep, wide)
+			part.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
+		end
+		-- The place below stays in the sun.
+		part.CastShadow = false
+		part.Parent = folder
+	end
+	-- The ground, a rim that hangs over and earth that gets smaller below.
+	slab("Ground", place.width, place.depth, 3, 0, color)
+	slab("Rim", place.width + 4, place.depth + 4, 3, -1.4, color:Lerp(Color3.new(0, 0, 0), 0.14))
+	slab("Under", place.width * 0.92, place.depth * 0.92, 9, -4.4, under)
+	slab("Under", place.width * 0.74, place.depth * 0.74, 9, -13.4, under:Lerp(Color3.new(0, 0, 0), 0.12))
+	slab("Under", place.width * 0.46, place.depth * 0.46, 10, -22.4, under:Lerp(Color3.new(0, 0, 0), 0.24))
+	-- A few things per frame, so the flight stays smooth.
+	task.spawn(function()
+		for i, p in place.set do
+			if i % 6 == 0 then
+				task.wait()
+				if not folder.Parent then
+					return
+				end
+			end
+			local model = S.models:Make(p.model, { scale = p.scale })
+			model:PivotTo(ground * CFrame.new(p.at[1], p.y, p.at[2]) * CFrame.Angles(0, -math.rad(p.turn), 0))
+			local face = model.PrimaryPart
+			if p.sign and face then
+				S.sign(face, p.sign)
+			end
+			model.Parent = folder
+		end
+	end)
+end
+local function fill(index: number, path: (number) -> Vector3, ahead: Vector3): Folder
 	local zone = S.zones[index]
 	local folder = Instance.new("Folder")
 	folder.Name = "Zone" .. index
 	local seed = Random.new(index * 77)
 	local flat = S.cfg.way == "across"
+	local ground = stop(index, path, ahead)
+	if ground then
+		settle(S.zones[index].place, ground, folder)
+	end
 	-- Zones with land lie on a plateau behind the home map.
 	local land: number? = if flat and zone.ground and index > 1 then path(0).Y + 52 else nil
 	if land then
@@ -357,7 +435,7 @@ local function fill(index: number, path: (number) -> Vector3): Folder
 		floor.Parent = folder
 	end
 	-- A camera that looks up sees less of each height, so more stands there.
-	local count = if flat then 11 else 26
+	local count = if ground then 24 elseif flat then 11 else 26
 	for i = 1, count do
 		local at = path(index - 1 + (i - 0.5) / count + if index == 1 then 0.12 else 0)
 		local turn = i * 2.4 + seed:NextNumber(-0.4, 0.4)
@@ -365,12 +443,25 @@ local function fill(index: number, path: (number) -> Vector3): Folder
 		local offset = if flat
 			then Vector3.new(math.cos(turn) * far, seed:NextNumber(-34, -14), math.sin(turn) * far)
 			else Vector3.new(math.cos(turn) * far, seed:NextNumber(-8, 8), math.sin(turn) * far)
+		if ground and not flat then
+			-- Left and right of the way, the place itself stays in sight.
+			local side = Vector3.new(-ahead.Z, 0, ahead.X) * (if i % 2 == 0 then 1 else -1)
+			offset = side * seed:NextNumber(18, 66) + ahead * seed:NextNumber(-6, 16) + Vector3.new(0, offset.Y, 0)
+		end
 		local key = zone.scenery[(i - 1) % #zone.scenery + 1]
 		local model = S.models:Make(key, { scale = seed:NextNumber(0.7, 1.35) * (if land then 1.7 else 1) })
 		if land then
 			offset = Vector3.new(offset.X, land - at.Y, offset.Z)
 		end
 		model:PivotTo(CFrame.new(at + offset) * CFrame.Angles(0, turn, 0))
+		-- It hangs over the place where finds show themselves.
+		if ground then
+			for _, part in model:GetDescendants() do
+				if part:IsA("BasePart") then
+					part.CastShadow = false
+				end
+			end
+		end
 		model.Parent = folder
 	end
 	-- Small stars far out give a night sky depth while the camera moves.
@@ -393,7 +484,8 @@ local function fill(index: number, path: (number) -> Vector3): Folder
 	-- Residents of the zone watch from the side, a hint at what waits there.
 	local residents = {}
 	for _, kind in S.kinds do
-		if kind.zone == index then
+		-- Whoever drew a place put its people there.
+		if kind.zone == index and not ground then
 			table.insert(residents, kind.model)
 		end
 	end
@@ -406,8 +498,8 @@ local function fill(index: number, path: (number) -> Vector3): Folder
 		model.Parent = folder
 	end
 	if index > 1 then
-		local at, ahead = path(index - 1), path(index - 1 + 0.04)
-		local frame = CFrame.lookAt(at, ahead, if flat then Vector3.yAxis else Vector3.xAxis)
+		local at, next_ = path(index - 1), path(index - 1 + 0.04)
+		local frame = CFrame.lookAt(at, next_, if flat then Vector3.yAxis else Vector3.xAxis)
 		for i = 1, 16 do
 			local turn = i / 16 * math.pi * 2
 			block(
@@ -442,6 +534,31 @@ local function trailed(model: Model, color: Color3)
 	light.Range = 26
 	light.Brightness = 2
 	light.Parent = root
+end
+-- A tail of light along the way behind the object, thick in front, thin at the
+-- end, with a bright core. Returns what moves it.
+local function comet(folder: Folder, color: Color3, path: (number) -> Vector3): (number, number) -> ()
+	local parts = {}
+	for i = 1, 24 do
+		local core = i > 12
+		local part = block("Tail", Vector3.new(1, 1, 1), CFrame.new(), if core then color:Lerp(Color3.new(1, 1, 1), 0.75) else color, Enum.Material.Neon)
+		part.Transparency = if core then 0.05 else 0.35
+		part.Parent = folder
+		parts[i] = part
+	end
+	return function(progress: number, wide: number)
+		local speed = math.max(1, (path(progress + 0.02) - path(progress)).Magnitude / 0.02)
+		for i, part in parts do
+			local n = (i - 1) % 12
+			local a, b = path(math.max(0, progress - n * 3.2 / speed)), path(math.max(0, progress - (n + 1) * 3.2 / speed))
+			local long = (a - b).Magnitude
+			local w = wide * (1 - n / 12) * (if i > 12 then 0.45 else 1)
+			part.Size = Vector3.new(w, w, long + 0.4)
+			if long > 0.05 then
+				part.CFrame = CFrame.lookAt(a:Lerp(b, 0.5), b)
+			end
+		end
+	end
 end
 local function watch(data: any)
 	-- Somebody else's launch: a quick streak into the distance.
@@ -498,71 +615,112 @@ end
 local function called(find: any): string
 	return (if find.coat then find.coat .. " " else "") .. find.name
 end
-local function reveal(data: any, at: Vector3, camera: Camera, folder: Folder, sets: { [number]: Folder })
-	local list = data.finds
-	-- Nothing stands between the camera and the finds.
-	for _, set in sets do
-		for _, node in set:GetChildren() do
-			if node:IsA("PVInstance") and node.Name ~= "Land" and (node:GetPivot().Position - at).Magnitude < 26 + #list * 8 then
-				node:Destroy()
-			end
+-- Height over the feet and width, roughly.
+local function bounds(model: Model): (number, number)
+	local root = (model.PrimaryPart :: BasePart).Position
+	local tall, wide = 0, 0
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") and part ~= model.PrimaryPart then
+			local off = part.Position - root
+			tall = math.max(tall, off.Y + part.Size.Y / 2)
+			wide = math.max(wide, (math.abs(off.X) + part.Size.X / 2) * 2)
 		end
 	end
-	ui.zone.Text = ""
-	-- The rarest one names the moment.
+	return tall, wide
+end
+-- The rarest one names the moment.
+local function best(list: { any }): any
 	local top = list[1]
 	for _, find in list do
 		if find.odds > top.odds then
 			top = find
 		end
 	end
+	return top
+end
+local function strongest(list: { any }): number
+	local grade = 1
+	for _, find in list do
+		local own: number = S.show:Grade(find.odds, find.tier)
+		grade = if own > grade then own else grade
+	end
+	return grade
+end
+local function reveal(data: any, spot: CFrame, camera: Camera, folder: Folder, sets: { [number]: Folder }, landed: boolean)
+	local list = data.finds
+	local at = spot.Position
+	-- Nothing stands between the camera and the finds.
+	for _, set in sets do
+		for _, node in set:GetChildren() do
+			if not landed and node:IsA("PVInstance") and node.Name ~= "Land" and (node:GetPivot().Position - at).Magnitude < 26 + #list * 8 then
+				node:Destroy()
+			end
+		end
+	end
+	ui.zone.Text = ""
+	local top = best(list)
+	local grade = strongest(list)
 	local tier = S.tiers[top.tier]
 	local color = Color3.fromHex(tier.color)
 	local shown: { { model: Model, side: number, tag: TextLabel? } } = {}
-	for i, find in list do
-		local model = S.models:Make(find.model, { coat = find.coat, scale = if #list > 1 then 1.25 else 1.5 })
+	local tall: number = 0
+	local wide: number = 0
+	for _, find in list do
+		-- Rare ones are giants and stand there like giants.
+		local size = (1.4 + 0.1 * strongest({ find })) * (if #list > 1 then 0.8 else 1)
+		local model = S.models:Make(find.model, { coat = find.coat, scale = size })
 		model.Name = "Reveal"
 		model.Parent = folder
-		table.insert(shown, { model = model, side = (i - (#list + 1) / 2) * 9, tag = if #list > 1 then plate(find, model, folder) else nil })
+		local high, broad = bounds(model)
+		tall = math.max(tall, high)
+		wide = math.max(wide, broad)
+		table.insert(shown, { model = model, side = 0, tag = if #list > 1 then plate(find, model, folder) else nil })
 	end
-	local wait_ = S.cfg.suspense
+	local gap = math.max(9, wide * 0.95)
+	for i, s in shown do
+		s.side = (i - (#list + 1) / 2) * gap
+	end
+	-- Words stand over the find, not on its face.
+	ui.grade.Position = UDim2.fromScale(0.5, 0.21)
+	local wait_: number = S.cfg.suspense + (if S.cfg.suspense > 0 then S.show:Wait(grade) else 0)
+	local stay: number = S.rules.reveal + S.show:Hold(grade)
 	local hidden = wait_ > 0
+	-- The feet, 2.2 studs under the middle of a flying thing.
+	local foot = spot * CFrame.new(0, -2.2, 0)
+	local function light(value: number, seconds: number)
+		TweenService:Create(Lighting, TweenInfo.new(seconds), { ExposureCompensation = value }):Play()
+	end
 	if hidden then
-		-- Everything around turns dark, only the outlines stay.
-		local wall = block("Backdrop", Vector3.new(420, 420, 1), CFrame.new(at + Vector3.new(0, 0, -24)), S.zoneColor(data.zone), Enum.Material.SmoothPlastic)
-		wall.Parent = folder
+		-- Everything around turns dark, only the outlines stay. At a place the
+		-- light goes down instead, its own surroundings are the picture.
+		if landed then
+			light(S.light - S.show:Dark(grade), 0.35)
+		else
+			local wall = block("Backdrop", Vector3.new(420, 420, 1), spot * CFrame.new(0, 0, -24), S.zoneColor(data.zone), Enum.Material.SmoothPlastic)
+			wall.Parent = folder
+		end
 		for _, s in shown do
 			outline(s.model, true)
 		end
-	end
-	-- Light rays turn slowly behind the finds.
-	local rays: { Part } = {}
-	for i = 1, 9 do
-		local ray = block("Ray", Vector3.new(1.6, 34 + 8 * #list, 0.3), CFrame.new(at), if hidden then Color3.fromHex("8a4bff") else color, Enum.Material.Neon)
-		ray.Transparency = if hidden then 0.7 else 0.45
-		ray.Parent = folder
-		rays[i] = ray
+		S.show:Charge(folder, foot, color, grade, wait_)
 	end
 	local function present()
 		hidden = false
+		if landed then
+			light(S.light, 0.2)
+		end
 		for i, s in shown do
 			outline(s.model, false)
 			if s.tag then
 				s.tag.Text = `{called(list[i])}\n1 in {S.short(list[i].odds)}`
 			end
 		end
-		for _, ray in rays do
-			ray.Color, ray.Transparency = color, 0.45
-		end
+		S.show:Burst(folder, foot, color, grade, top.odds, stay)
 		if S.feel then
-			S.feel:Cue(if top.tier >= 3 or top.coat then "finish" else "reward", at)
+			S.feel:Cue(if grade >= 3 or top.coat then "finish" else "reward", at)
 		end
 		ui.name.Text = called(top)
-		ui.grade.Text = if top.tier >= 4 then string.upper(tier.name) elseif top.coat then string.upper(top.coat) else ""
-		ui.grade.TextColor3 = color
-		if ui.grade.Text ~= "" then
-			pop(ui.grade)
-		end
+		ui.count.Text = ""
 		pop(ui.card)
 	end
 	ui.card.Visible = true
@@ -577,28 +735,65 @@ local function reveal(data: any, at: Vector3, camera: Camera, folder: Folder, se
 		S.feel:Cue("gate", at)
 	end
 	local begin = os.clock()
-	while os.clock() - begin < S.rules.reveal + wait_ - 0.3 and flying do
+	local far = math.max(17, tall * 1.55 + 6, (wide + (#list - 1) * gap) * 0.9 + 6)
+	while os.clock() - begin < stay + wait_ - 0.3 and flying do
 		local t = os.clock() - begin
 		if hidden and t >= wait_ then
 			present()
 		end
 		local free = if hidden then 0 else t - wait_
-		local grow = 1 - (1 - math.min(1, t * 3)) ^ 3
-		local back = 15 + (#list - 1) * 6
-		local eye = at + Vector3.new(0, 4, back - grow * 2)
-		camera.CFrame = CFrame.lookAt(eye, at + Vector3.new(0, 1.4, 0))
+		-- It comes closer while the tension grows and is thrown back by the burst.
+		local near = if hidden then 1.12 - 0.3 * (t / wait_) else 1 + 0.16 * math.exp(-free * 5)
+		local around = if S.calm then 0 else math.sin(free * 0.7) * 0.16 * math.min(grade, 4) / 2
+		local low = foot * CFrame.Angles(0, around, 0)
+		camera.FieldOfView = 60 + (if hidden then -6 * (t / wait_) else 10 * math.exp(-free * 6))
+		camera.CFrame = CFrame.lookAt(low * Vector3.new(0, 2.5 + tall * 0.42, far * near), foot.Position + Vector3.new(0, tall * 0.47 + 0.4, 0)) * S.show:Shaken()
 		for i, s in shown do
 			-- Outlines tremble, more and more, until they show themselves.
-			local shake = if hidden then math.sin(t * 34 + i) * 0.05 * (t / wait_) else 0
-			local hop = if hidden then 0 else math.abs(math.sin(free * 5 + i)) * 0.8
-			local turn = if hidden then math.pi + 0.35 else math.pi + math.sin(free * 2.2 + i) * 0.7
-			s.model:PivotTo(CFrame.new(at + Vector3.new(s.side, hop - 2.2, 0)) * CFrame.Angles(0, turn, shake))
-		end
-		for i, ray in rays do
-			ray.CFrame = CFrame.new(at + Vector3.new(0, 1, -7)) * CFrame.Angles(0, 0, i / 9 * math.pi + t * 0.5)
+			local shiver = if hidden then math.sin(t * 34 + i) * 0.05 * (t / wait_) else 0
+			local hop = if hidden then 0 else math.abs(math.sin(free * 5 + i)) * 0.8 * math.exp(-free * (if grade >= 3 then 1.6 else 0))
+			local turn = if hidden then math.pi + 0.35 else math.pi + math.sin(free * 1.8 + i) * (if grade >= 3 then 0.35 else 0.7)
+			s.model:PivotTo(foot * CFrame.new(s.side, hop, 0) * CFrame.Angles(0, turn, shiver))
 		end
 		RunService.PreRender:Wait()
 	end
+	S.show:Clear()
+end
+-- ground, two bounces, dust. Returns where the find stands, the camera behind.
+local function touchdown(model: Model, from: Vector3, ground: CFrame, place: any, camera: Camera, color: Color3, grade: number): CFrame
+	local spot = ground * CFrame.new(place.land[1], 0, place.land[2])
+	local goal = spot.Position + Vector3.new(0, 2, 0)
+	local top = math.max(from.Y, goal.Y) + 20
+	local view = camera.CFrame
+	local seat = CFrame.lookAt(spot * Vector3.new(0, 13, -34), goal + Vector3.new(0, 6, 0))
+	local begin, down = os.clock(), S.rules.landing * 0.6
+	local ring: BasePart? = nil
+	while flying do
+		local t = (os.clock() - begin) / down
+		local free = math.clamp(t, 0, 1)
+		local at = from:Lerp(goal, free)
+		local arc = 4 * free * (1 - free) * (top - math.max(from.Y, goal.Y))
+		if t < 1 then
+			at += Vector3.new(0, arc, 0)
+		else
+			at += Vector3.new(0, math.abs(math.sin((t - 1) * 9)) * 4 * math.max(0, 1 - (t - 1) * 1.6), 0)
+			if not ring then
+				ring = model.PrimaryPart
+				-- How hard it hits tells already what is inside.
+				S.show:Impact(model.Parent :: Instance, spot, color, grade, { Color3.fromHex(place.color), Color3.fromHex(place.under) })
+				if S.feel then
+					S.feel:Cue("gate", goal)
+				end
+			end
+		end
+		model:PivotTo(CFrame.new(at) * CFrame.Angles(if t < 1 then t * 9 else 0, t * 2, 0))
+		camera.CFrame = view:Lerp(seat, 1 - (1 - free) ^ 3) * S.show:Shaken()
+		if os.clock() - begin >= S.rules.landing then
+			break
+		end
+		RunService.PreRender:Wait()
+	end
+	return CFrame.lookAlong(spot.Position + Vector3.new(0, 2.2, 0), -ground.LookVector)
 end
 local function fly(data: any)
 	if flying then
@@ -618,10 +813,12 @@ local function fly(data: any)
 	local sets: { [number]: Folder } = {}
 	local path = pathOf(data.pad)
 	local calm = GuiService.ReducedMotionEnabled
-	local model = S.models:Make(S.cfg.object, { scale = 1.25 })
+	local model = S.models:Make(S.cfg.object, { scale = 1.6 })
 	trailed(model, Color3.fromHex(data.color))
+	local tail = comet(folder, Color3.fromHex(data.color), path)
 	model.Parent = folder
 	remember()
+	S.light = Lighting.ExposureCompensation
 	others(false)
 	player:SetAttribute("Flying", true)
 	ui.grade.Text = string.upper(data.grade)
@@ -645,6 +842,7 @@ local function fly(data: any)
 		local inside = 0
 		local length = data.seconds - 0.35
 		local flat = S.cfg.way == "across"
+		local level = Vector3.new(ahead.X, 0, ahead.Z).Unit
 		while true do
 			local t = (os.clock() - begin) / length
 			local progress = data.progress * S.rules.ease(t)
@@ -661,7 +859,7 @@ local function fly(data: any)
 				end
 				-- The next zone is ready before the camera gets there.
 				for i = index, math.min(#S.zones, index + 1) do
-					sets[i] = sets[i] or fill(i, path)
+					sets[i] = sets[i] or fill(i, path, level)
 				end
 				for i, set in sets do
 					if i < index - 1 then
@@ -675,12 +873,20 @@ local function fly(data: any)
 			end
 			ui.count.Text = S.rules.distance(S.rules.metres(S.zones, progress))
 			local rush = 1 - math.clamp(t, 0, 1)
+			tail(progress, 2.2 + 1.2 * rush)
 			model:PivotTo(CFrame.new(at) * CFrame.Angles(os.clock() * (4 + 10 * rush), os.clock() * 3, 0))
 			local turn = if calm then 0.6 else 0.6 + progress * 0.55
 			local eye = if flat
 				then at - ahead * (21 + 7 * rush) + Vector3.new(math.sin(turn) * 7, 8, 0)
 				else at + Vector3.new(math.sin(turn) * 21, (if S.cfg.way == "up" then -7 else 9) * rush, math.cos(turn) * 21)
-			camera.CFrame = CFrame.lookAt(eye, at + (path(progress + 0.02) - at).Unit * 5)
+			local focus = at + (path(progress + 0.02) - at).Unit * 5
+			if S.zones[index].place and not flat then
+				-- From the open side, so the places pass by behind the object.
+				local side = Vector3.new(-level.Z, 0, level.X)
+				eye = at - level * (22 + 8 * rush) + side * (6 + math.sin(progress * 1.7) * 9) + Vector3.new(0, 5 - 10 * rush, 0)
+				focus = at + level * 24 + Vector3.new(0, 2 + 12 * rush, 0)
+			end
+			camera.CFrame = CFrame.lookAt(eye, focus)
 			camera.FieldOfView = if calm then 70 else 70 + 18 * rush
 			if t >= 1 then
 				break
@@ -688,9 +894,25 @@ local function fly(data: any)
 			RunService.PreRender:Wait()
 		end
 		camera.FieldOfView = 60
+		local final = math.clamp(math.floor(data.progress) + 1, 1, #S.zones)
+		local ground = stop(final, path, level)
+		local spot = CFrame.new(path(data.progress))
+		if ground then
+			local top = best(data.finds)
+			-- What hangs above would stand between this place and the light.
+			for i, set in sets do
+				if i > final then
+					set:Destroy()
+					sets[i] = nil
+				end
+			end
+			spot = touchdown(model, path(data.progress), ground, S.zones[final].place, camera, Color3.fromHex(S.tiers[top.tier].color), S.show:Grade(top.odds, top.tier))
+		end
 		model:Destroy()
-		reveal(data, path(data.progress), camera, folder, sets)
+		reveal(data, spot, camera, folder, sets, ground ~= nil)
 	end)
+	S.show:Clear()
+	Lighting.ExposureCompensation = S.light
 	folder:Destroy()
 	for _, set in sets do
 		set:Destroy()
@@ -701,6 +923,7 @@ local function fly(data: any)
 	restore()
 	others(true)
 	S.showControls()
+	ui.grade.Position = UDim2.fromScale(0.5, 0.42)
 	ui.card.Visible = false
 	ui.grade.Text, ui.zone.Text, ui.count.Text = "", "", ""
 	player:SetAttribute("Flying", nil)
@@ -726,6 +949,8 @@ function S:Init(cfg: any, ctx: any)
 	S.dock = ctx.systems["ui/dock"]
 	S.icons = ctx.systems["ui/icon"]
 	S.net = ctx.systems["core/net"]
+	S.show = ctx.systems["fx/spectacle"]
+	S.calm = GuiService.ReducedMotionEnabled
 	S.models = ctx.systems["world/models"]
 	S.feel = ctx.systems["fx/feel"]
 	S.pens = ctx.systems["economy/collection"]

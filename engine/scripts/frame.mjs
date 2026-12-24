@@ -11,6 +11,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import sharp from "sharp";
 import { drawKit } from "../src/kit.ts";
 import { partsOf } from "../src/models.ts";
 import { pose } from "../src/shapes.ts";
@@ -63,7 +64,7 @@ const air = m.air.color;
 const night = m.air.clock < 6.2 || m.air.clock > 18.8;
 const job = {
   size: [width, Math.round((width * H) / W)],
-  samples: 14,
+  samples: Number(process.env.SAMPLES ?? 14),
   sky: night ? air : "3fa9ff",
   horizon: air,
   ambient: night ? 0.75 : 0.85,
@@ -378,6 +379,27 @@ function paint(list) {
   }
 }
 await world;
+// The colour grading of the game, computed like Roblox describes it.
+const { saturation = 0, contrast = 0, exposure = 0 } = m.air;
+if (saturation || contrast || exposure) {
+  const shot = out + ".world.png";
+  const luma = [0.2126, 0.7152, 0.0722];
+  const k = 1 + saturation,
+    c1 = 1 + contrast,
+    // One stop doubles the light, the file stores its root.
+    light = 2 ** (exposure / 2.2);
+  const graded = await sharp(shot)
+    .removeAlpha()
+    .recomb(
+      [0, 1, 2].map((i) =>
+        luma.map((v, j) => light * (v * (1 - k) + (i === j ? k : 0))),
+      ),
+    )
+    .linear(c1, 128 * (1 - c1))
+    .png()
+    .toBuffer();
+  writeFileSync(shot, graded);
+}
 const back = readFileSync(out + ".world.png", "base64");
 const html = `<meta charset=utf-8><style>${faces}*{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;position:relative;background:url(data:image/png;base64,${back}) 0 0/100% 100%}div{position:absolute}i,canvas,b{position:absolute;inset:0;width:100%;height:100%}i{border-radius:inherit}b{display:flex;align-items:center;font-weight:400;line-height:1.05;white-space:pre-wrap;text-align:center;justify-content:center}</style>${tags}${boxes}<script>${paint};document.fonts.ready.then(()=>{paint(${JSON.stringify(pictures)});document.title="done"})</script>`;
 const { chromium } = createRequire(import.meta.url)("playwright");

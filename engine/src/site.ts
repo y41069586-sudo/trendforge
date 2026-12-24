@@ -54,6 +54,22 @@ const Placed = z.strictObject({
   /** Text on the front of the first part of the model. */
   sign: z.string().min(1).max(24).optional(),
 });
+/** Somewhere to land: its own ground with what stands on it, front at -z. */
+export const Stop = z.strictObject({
+  width: z.int().min(60).max(220),
+  depth: z.int().min(60).max(180),
+  round: z.boolean().default(false),
+  color: hex,
+  material: z.enum(materials).default("Plastic"),
+  /** Colour of the earth, rock or cloud under it. */
+  under: hex,
+  /** Where the launched object comes down. */
+  land: z
+    .tuple([z.number().min(-80).max(80), z.number().min(-80).max(80)])
+    .default([0, -20]),
+  set: z.array(Placed).min(8).max(90),
+});
+export type Stop = z.infer<typeof Stop>;
 export const Area = z.strictObject({
   role: z.enum(roles),
   /** Studs along x and z. */
@@ -120,6 +136,8 @@ export const Route = z.strictObject({
   speed: z.int().min(16).max(110).optional(),
   color: hex.optional(),
 });
+/** The lines one model is drawn with. */
+const Lines = z.array(z.string().regex(pattern)).min(1).max(90);
 export const Site = z.strictObject({
   /** Studs per grid step of areas and routes. */
   step: z.int().min(4).max(16).default(8),
@@ -151,9 +169,7 @@ export const Site = z.strictObject({
    * Models of this world as text lines, see models.ts. Areas place them, the sky
    * and `scatter` use them, and the running game builds them again by name.
    */
-  models: z
-    .record(key, z.array(z.string().regex(pattern)).min(1).max(90))
-    .optional(),
+  models: z.record(key, Lines).optional(),
   /** Models floating above the map: grid x, studs up, grid z. */
   sky: z
     .array(
@@ -181,6 +197,8 @@ export const Site = z.strictObject({
         scenery: z.array(key).min(1).max(8),
         /** Land to fly over. Without it the zone is open air or water. */
         ground: hex.optional(),
+        /** A place of its own beside the way. A launch that ends here lands in it. */
+        place: Stop.optional(),
       }),
     )
     .min(2)
@@ -578,6 +596,66 @@ export function settle<P extends Placement>(
     return [];
   });
 }
+/** Parts one place on the way may have. It is built while the camera flies. */
+export const stopBudget = 1400;
+/** A place on the way: known models, on its ground, nothing in the picture of the landing. */
+function stopProblems(
+  name: string,
+  stop: Stop,
+  models: Record<string, readonly string[]>,
+): string[] {
+  const out: string[] = [];
+  const [lx, lz] = stop.land;
+  const [hw, hd] = [stop.width / 2, stop.depth / 2];
+  const inside = (x: number, z: number, spare: number) =>
+    stop.round
+      ? Math.hypot(x / (hw - spare), z / (hd - spare)) <= 1
+      : Math.abs(x) <= hw - spare && Math.abs(z) <= hd - spare;
+  if (!inside(lx, lz, 10))
+    out.push(`Zone ${name}: land needs 10 studs to every edge of the place`);
+  let parts = 0;
+  for (const [i, p] of stop.set.entries()) {
+    const where = `Zone ${name}, place entry ${i + 1} (${p.model})`;
+    if (!models[p.model]) {
+      out.push(`${where} uses an unknown model`);
+      continue;
+    }
+    parts += models[p.model].length;
+    if (p.y < 6 && !inside(p.at[0], p.at[1], 2))
+      out.push(`${where} stands beside the ground`);
+    const t = (p.turn * Math.PI) / 180;
+    for (const part of partsOf(models[p.model])) {
+      const [w, h, d] = hull(part).map((v) => (v * p.scale) / 2);
+      const [ox, oy, oz] = part.offset.map((v) => v * p.scale);
+      if (oy + h + p.y < 3 || oy - h + p.y > 14) continue;
+      const x = p.at[0] + ox * Math.cos(t) - oz * Math.sin(t),
+        z = p.at[1] + ox * Math.sin(t) + oz * Math.cos(t);
+      const wide = Math.abs(w * Math.cos(t)) + Math.abs(d * Math.sin(t)),
+        deep = Math.abs(w * Math.sin(t)) + Math.abs(d * Math.cos(t));
+      // The camera stands 20 studs in front of the landing.
+      if (Math.abs(x - lx) < wide + 6 && z - deep < lz + 6 && z + deep > lz - 22) {
+        out.push(
+          `${where} stands between the camera and the landing at ${lx}, ${lz}. Keep 6 studs to both sides and 22 in front of it free`,
+        );
+        break;
+      }
+    }
+  }
+  if (parts > stopBudget)
+    out.push(`Zone ${name}: its place has ${parts} parts, at most ${stopBudget}`);
+  return out;
+}
+/** What is wrong with the lines of one model, before it stands anywhere. */
+export function lineProblems(name: string, lines: unknown): string[] {
+  const named = key.safeParse(name).success ? [] : [name + ": bad name"];
+  const parsed = Lines.safeParse(lines);
+  return [
+    ...named,
+    ...(parsed.error?.issues ?? [])
+      .slice(0, 4)
+      .map((i) => `${name} line ${Number(i.path[0] ?? -1) + 1}: ${i.message}`),
+  ];
+}
 /** Models that are missing or stand where players need room. */
 function setProblems(site: Site, rooms: Room[]) {
   const out: string[] = [];
@@ -593,6 +671,8 @@ function setProblems(site: Site, rooms: Room[]) {
   for (const s of site.sky ?? []) known(s.model, "The sky");
   for (const zone of site.zones ?? [])
     for (const s of zone.scenery) known(s, "Zone " + zone.name);
+  for (const zone of site.zones ?? [])
+    if (zone.place) out.push(...stopProblems(zone.name, zone.place, models));
   (site.zones ?? []).forEach((v, i, all) => {
     if (i ? v.from <= all[i - 1].from : v.from !== 0)
       out.push(

@@ -7,7 +7,7 @@
         "player/launch",
         "SkyCatch"
       ],
-      "because": "Tap in the tall meter, ride along through the zones, see the black shape, then the find falls back and is caught in the ring. All of it runs in the scenarios."
+      "because": "Tap in the tall meter, ride along past the places, land in one of them, see the black shape there, then the find falls back and is caught in the ring. All of it runs in the scenarios."
     },
     {
       "point": "skill",
@@ -26,7 +26,7 @@
         "Toss",
         "ui/guide"
       ],
-      "because": "The start looks at the pads and the hen, the button says THROW and the simulated newcomer holds a reward after 17 seconds."
+      "because": "The start looks at the pads, the signpost with all twelve places and the small worlds above it, the button says THROW and the simulated newcomer holds a reward after about 19 seconds."
     },
     {
       "point": "special",
@@ -42,9 +42,9 @@
       "where": [
         "SkyCatch",
         "Triple egg",
-        "Nest"
+        "Worlds"
       ],
-      "because": "Three pets fall at once only with the pass Triple Egg, without it there is one. The hen hops instead of clapping."
+      "because": "Three pets fall at once only with the pass Triple Egg, without it there is one. A fan below the signpost hops."
     },
     {
       "point": "today",
@@ -71,7 +71,7 @@
         "economy/collection",
         "economy/trade"
       ],
-      "because": "Twelve zones with five kinds each, a book with sixty places and trading."
+      "because": "Twelve places drawn as maps of their own with five kinds each, a book with sixty places and trading."
     },
     {
       "point": "social",
@@ -130,12 +130,12 @@
     },
     {
       "point": "hero",
-      "kept": "changed",
+      "kept": "kept",
       "where": [
-        "Nest",
+        "Worlds",
         "player/launch"
       ],
-      "because": "The hen is about fifty studs tall and seen from everywhere, but she sits in the yard and does not look over the wall."
+      "because": "The egg flies with a trail, small copies of village, clouds, moon, sun, ring planet and shell hang over the lawn and are seen from the start."
     },
     {
       "point": "sale",
@@ -158,10 +158,11 @@
       "point": "fresh2",
       "kept": "changed",
       "where": [
-        "Nest",
-        "Shop"
+        "Moon Playground",
+        "Sunny Side",
+        "Worlds"
       ],
-      "because": "She is the landmark, but the shop is kept by a chick in a stall of its own."
+      "because": "The moon is a playground with slide and rover, the sun a breakfast table with a toaster, all twelve have ground, buildings and residents of their own. Only six of them hang over the lawn as small copies."
     },
     {
       "point": "fresh3",
@@ -204,5 +205,5 @@
       "because": "Lawn, pens, trail stall, shop with passes and packs, book, codes, gifts, events and trading are in the game."
     }
   ],
-  "missed": "Three pets at once should also happen without paying now and then, that would be the funniest moment. Mother Hen should keep the shop herself or at least comment on throws. The sounds and the feeling of the fall have to be judged in Studio."
+  "missed": "Three pets at once should also happen without paying now and then, that would be the funniest moment. All twelve worlds should hang over the lawn, not only six. The sounds and the feeling of the fall have to be judged in Studio."
 }

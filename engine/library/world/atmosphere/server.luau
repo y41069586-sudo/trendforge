@@ -19,6 +19,8 @@ type Preset = {
 	saturation: number,
 	contrast: number,
 	exposure: number,
+	-- Light that spills over the edge of glowing things.
+	bloom: number,
 }
 
 local PRESETS: { [string]: Preset } = {
@@ -35,6 +37,23 @@ local PRESETS: { [string]: Preset } = {
 		saturation = 0.05,
 		contrast = 0.05,
 		exposure = 0,
+		bloom = 0.3,
+	},
+	-- Like a toy box: clear air, deep colours, a blue sky.
+	vivid = {
+		clockTime = 14.2,
+		brightness = 3,
+		ambient = Color3.fromRGB(88, 86, 96),
+		outdoorAmbient = Color3.fromRGB(138, 138, 150),
+		density = 0.16,
+		haze = 0.1,
+		glare = 0.1,
+		atmosphereColor = Color3.fromRGB(140, 205, 255),
+		decay = Color3.fromRGB(70, 130, 210),
+		saturation = 0.32,
+		contrast = 0.12,
+		exposure = 0,
+		bloom = 0.6,
 	},
 	dusk = {
 		clockTime = 17.8,
@@ -49,6 +68,7 @@ local PRESETS: { [string]: Preset } = {
 		saturation = 0.1,
 		contrast = 0.08,
 		exposure = 0,
+		bloom = 0.45,
 	},
 	night = {
 		clockTime = 0,
@@ -63,6 +83,7 @@ local PRESETS: { [string]: Preset } = {
 		saturation = -0.1,
 		contrast = 0.1,
 		exposure = -0.2,
+		bloom = 0.7,
 	},
 	horror = {
 		clockTime = 0.5,
@@ -77,6 +98,7 @@ local PRESETS: { [string]: Preset } = {
 		saturation = -0.45,
 		contrast = 0.25,
 		exposure = -0.5,
+		bloom = 0.35,
 	},
 	space = {
 		clockTime = 0,
@@ -91,6 +113,7 @@ local PRESETS: { [string]: Preset } = {
 		saturation = 0.15,
 		contrast = 0.12,
 		exposure = 0,
+		bloom = 0.9,
 	},
 	underwater = {
 		clockTime = 12,
@@ -105,6 +128,7 @@ local PRESETS: { [string]: Preset } = {
 		saturation = 0.1,
 		contrast = 0.05,
 		exposure = -0.1,
+		bloom = 0.5,
 	},
 }
 
@@ -151,6 +175,12 @@ function System:Apply(presetName: string)
 	grading.Saturation = preset.saturation
 	grading.Contrast = preset.contrast
 	grading.TintColor = tint
+
+	local bloom = ensure("BloomEffect", "TrendforgeBloom") :: BloomEffect
+	bloom.Intensity = preset.bloom
+	bloom.Size = 24
+	-- Above 1 only glowing things spill, white walls stay calm.
+	bloom.Threshold = 1.4
 end
 
 function System:Init(cfg: { [string]: any }, _ctx: any)

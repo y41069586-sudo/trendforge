@@ -21,11 +21,15 @@ import { complete } from "./complete.ts";
 import {
   compareGame,
   designGame,
+  lookAt,
+  redraw,
   moodOf,
   wishes,
   type Design,
+  type Studio,
   type Verdict,
 } from "./blueprint.ts";
+import { gatherBar } from "./bar.ts";
 import type { Concept } from "./concept.ts";
 import { dress, feeling } from "./style.ts";
 import { compileWorld, readBrief } from "./world-plan.ts";
@@ -46,6 +50,13 @@ import { direction, specialty } from "./direction.ts";
 import { reviewExperience } from "./experience-review.ts";
 import { adopt, measureWorld, readScene } from "./measure.ts";
 import { pictures } from "./world-pictures.ts";
+import {
+  canSee,
+  afterLook,
+  photograph,
+  shotsOf,
+  type Looked,
+} from "./eyes.ts";
 import { reviewWorld, type Finding as WorldFinding } from "./world-review.ts";
 import { repairWorld, type Attempt } from "./world-repair.ts";
 import { decision, audit, rubric } from "./quality.ts";
@@ -789,9 +800,17 @@ export async function generate(
       }
       if (agent === "mechanic") return implementation.parse(answer);
       if (
-        ["place-designer", "reader", "inventor", "lead", "keeper"].includes(
+        ["place-designer", "reader", "inventor", "lead", "keeper", "critic"].includes(
           agent,
         )
+      )
+        return answer;
+      // The blueprint flow draws in parts and checks every part itself.
+      if (
+        agent === "level-builder" &&
+        typeof data === "object" &&
+        data &&
+        "draw" in data
       )
         return answer;
       const shape = roles[agent as Role].shape;
@@ -819,8 +838,9 @@ export async function generate(
     return answer;
   }
   let design: Design | undefined;
+  let looked: Looked<Design> = { rounds: 0, done: false, open: [] };
   let verdict: Verdict | undefined;
-  const studio = concept && {
+  const studio: Studio | undefined = concept && {
     concept,
     said: [asked.prompt],
     folder: join(skills, "abilities"),
@@ -830,6 +850,7 @@ export async function generate(
     local,
     save,
   };
+  let blind: string | undefined;
   let pending: string[] = [];
   let status = "failed",
     place: string | undefined,
@@ -977,6 +998,19 @@ export async function generate(
     );
     save("estimate.json", estimateBeforeBuild);
     if (studio) {
+      // Good games of this kind are looked at before anything is drawn.
+      if (canSee())
+        studio.bar = await local("bar", () =>
+          gatherBar(
+            [asked.prompt, studio.concept.pitch].join(". "),
+            join(dir, "bar"),
+            options.look,
+          ),
+        ).catch((error: unknown) => {
+          const why = error instanceof Error ? error.message : "no reason";
+          blind = "Not measured against real games: " + why.slice(0, 160);
+          return undefined;
+        });
       design = await designGame(studio);
       draft = design.spec;
       mode = "concept";
@@ -1448,6 +1482,57 @@ export async function generate(
         for (const g of gates.filter((g) => !g.ok))
           for (const line of g.findings.length ? g.findings : ["No result"])
             issues.push(finding(g.gate, line));
+        // Whoever designed it looks at the running game before anybody else does.
+        if (studio && design && !issues.length && !canSee())
+          pending.push(
+            "Nobody has looked at pictures of it (RISEBRICK_EYES is off)",
+          );
+        if (studio && design && !issues.length && canSee() && !looked.done) {
+          const seen = await local("pictures", () =>
+            photograph(
+              build.placeFile!,
+              spec!,
+              join(dir, "looks", String(round)),
+            ),
+          ).catch((error: unknown) => {
+            // Broken tools say nothing about the game.
+            const why = error instanceof Error ? error.message : "no reason";
+            pending.push("No pictures could be taken: " + why.slice(0, 200));
+            return [];
+          });
+          looked.done ||= !seen.length;
+          const missing = shotsOf(spec).filter(
+            (s) => seen.length && !seen.some((p) => p.name === s.name),
+          );
+          if (missing.length)
+            pending.push(
+              "Not in any picture: " + missing.map((s) => s.shows).join("; "),
+            );
+          if (seen.length) {
+            const critique = await lookAt(
+              studio,
+              design,
+              spec,
+              seen,
+              looked.last,
+            );
+            save("critique-" + round + ".json", critique);
+            const next = afterLook(looked, design, seen, critique);
+            looked = next.looked;
+            design = next.change.length
+              ? await redraw(studio, design, next.change)
+              : next.design;
+            if (design.spec !== draft) {
+              draft = design.spec;
+              looked.rounds++;
+              round++;
+              continue;
+            }
+          }
+        }
+        if (blind) pending.push(blind);
+        for (const f of looked.open)
+          pending.push(`Seen in ${f.picture}, still open: ${f.seen}`);
         // A game that runs is not done as long as its idea is not in it.
         if (studio && design && !issues.length) {
           const result = await compareGame(studio, design, spec);
@@ -1585,7 +1670,7 @@ export async function generate(
       history.push(issues);
       if (
         !model ||
-        round >= req.repairs ||
+        round - looked.rounds >= req.repairs ||
         issues.some((i) =>
           ["luau-tests", "selene (Bibliothek)"].includes(i.rule),
         )

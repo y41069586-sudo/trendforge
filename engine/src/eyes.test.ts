@@ -1,0 +1,234 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { type Design, lookAt, redraw, type Studio } from "./blueprint.ts";
+import {
+  type Critique,
+  type Looked,
+  afterLook,
+  maxLooks,
+  shotsOf,
+} from "./eyes.ts";
+import { type Turn, picturesOf, showPictures } from "./llm.ts";
+import { plainThings } from "./plain.ts";
+import { chosenOf } from "./session.ts";
+import type { GameSpec } from "./spec.ts";
+import { World, validateWorld } from "./world.ts";
+
+const egg = fileURLToPath(new URL("../concepts/wurf-ei", import.meta.url));
+const stored = (file: string) =>
+  JSON.parse(readFileSync(join(egg, "spiele/egg-up", file), "utf8"));
+const spec = stored("spec.json") as GameSpec;
+const must = (picture: string, weight: "must" | "nice" = "must") => ({
+  picture,
+  seen: "On the left there is a bare box without a door",
+  why: "Nobody understands what it is there for",
+  change: "Shop gets an awning, goods and a keeper",
+  weight,
+});
+
+test("the series shows the start, the areas, the shop and zones from low to high", () => {
+  const names = shotsOf(spec).map((s) => s.name);
+  assert.equal(names[0], "start");
+  assert.ok(names.includes("shop") && names.includes("flight"));
+  assert.ok(names.filter((n) => n.startsWith("area-")).length >= 3);
+  const zones = names.filter((n) => n.startsWith("zone-"));
+  assert.equal(zones[0], "zone-1");
+  assert.equal(zones.at(-1), "zone-" + spec.world!.site!.zones!.length);
+  // A game without launch, areas and shop is still looked at.
+  assert.deepEqual(
+    shotsOf({ ...spec, world: undefined, systems: [] }).map((s) => s.name),
+    ["start"],
+  );
+});
+
+test("a critic must point at a picture that exists and is asked again otherwise", async () => {
+  const { concept, prompt } = chosenOf(egg, "1");
+  const asked: { role: string; data: Record<string, unknown> }[] = [];
+  const answers: unknown[] = [
+    { findings: [must("moon")] },
+    { findings: [must("start")] },
+    { findings: [] },
+    { better: "now", findings: [] },
+  ];
+  const studio = {
+    concept,
+    said: [prompt],
+    ask: async (role: string, data: Record<string, unknown>) => {
+      asked.push({ role, data });
+      return answers.shift();
+    },
+  } as unknown as Studio;
+  const pictures = [{ name: "start", shows: "The start", file: "start.png" }];
+  const first = await lookAt(studio, {} as Design, spec, pictures);
+  assert.equal(first.findings[0].picture, "start");
+  assert.match(String(asked[1].data.findings), /no picture moon/);
+  // The second look has to say which version is better.
+  const again = await lookAt(studio, {} as Design, spec, pictures, {
+    pictures,
+    findings: first.findings,
+  });
+  assert.equal(again.better, "now");
+  assert.match(String(asked[3].data.findings), /better/);
+  assert.ok(asked.every((a) => a.role === "critic"));
+});
+
+test("musts are changed, the worse version is thrown away and rounds end", () => {
+  const start: Looked<string> = { rounds: 0, done: false, open: [] };
+  const see = (l: Looked<string>, now: string, c: Critique) =>
+    afterLook(l, now, [], c);
+  const one = see(start, "A", {
+    findings: [must("start"), must("shop", "nice")],
+  });
+  assert.deepEqual(one.change, [must("start")]);
+  assert.equal(one.looked.done, false);
+  assert.equal(one.looked.open.length, 2);
+  const worse = see({ ...one.looked, rounds: 1 }, "B", {
+    better: "before",
+    findings: [must("start")],
+  });
+  assert.equal(worse.design, "A");
+  assert.equal(worse.looked.done, true);
+  assert.deepEqual(worse.looked.open, one.looked.open);
+  assert.deepEqual(worse.change, []);
+  const last = see({ ...one.looked, rounds: maxLooks }, "C", {
+    better: "now",
+    findings: [must("start")],
+  });
+  assert.equal(last.looked.done, true);
+  // What stays open is reported, not hidden.
+  assert.equal(last.looked.open.length, 1);
+  assert.ok(see(start, "A", { findings: [must("shop", "nice")] }).looked.done);
+});
+
+test("only the critic gets pictures and they stand behind their names", () => {
+  const file = join(mkdtempSync(join(tmpdir(), "eyes-")), "start.png");
+  writeFileSync(file, "picture");
+  const data = {
+    pictures: [{ name: "start", file }],
+    before: { pictures: [{ name: "start", file }] },
+  };
+  const turn = (agent: string): Turn => ({
+    system: "",
+    tools: [],
+    messages: [{ role: "user", content: JSON.stringify({ agent, data }) }],
+  });
+  assert.deepEqual(
+    picturesOf(turn("critic")).map((p) => p.name),
+    ["start", "before: start"],
+  );
+  const content = showPictures(turn("critic")).messages[0].content as {
+    type: string;
+    source?: { data: string };
+  }[];
+  assert.deepEqual(
+    content.map((c) => c.type),
+    ["text", "text", "image", "text", "image"],
+  );
+  assert.equal(
+    content[2].source!.data,
+    Buffer.from("picture").toString("base64"),
+  );
+  const other = turn("lead");
+  assert.equal(showPictures(other), other);
+});
+
+test("what the critic saw reaches the level builder with the map as it was drawn", async () => {
+  const { concept, prompt } = chosenOf(egg, "1");
+  const drawn = { small: "map" };
+  const asked: Record<string, unknown>[] = [];
+  const studio = {
+    concept,
+    said: [prompt],
+    folder: join(egg, "no-abilities"),
+    dir: tmpdir(),
+    build: "test",
+    ask: async (_: string, data: Record<string, unknown>) => {
+      asked.push(data);
+      throw Error("stop here");
+    },
+  } as unknown as Studio;
+  const design = {
+    blueprint: stored("blueprint.json"),
+    drawn,
+    world: {},
+    use: [],
+    spec,
+  } as unknown as Design;
+  await assert.rejects(redraw(studio, design, [must("start")]), /stop here/);
+  const text = JSON.stringify(asked[0]);
+  assert.match(text, /Seen in the picture start: On the left/);
+  assert.match(text, /awning, goods and a keeper/);
+  assert.match(text, /"small":"map"/);
+});
+
+test("every zone of the stored launch is a place of its own to land in", () => {
+  const zones = spec.world!.site!.zones!;
+  assert.ok(zones.length >= 12);
+  assert.ok(zones.every((z) => z.place && z.place.set.length >= 8));
+  assert.ok(new Set(zones.map((z) => z.place!.color)).size >= 10);
+  // The largest things differ, no place is the last one in other colours.
+  const largest = zones.map(
+    (z) =>
+      z
+        .place!.set.filter((s) => !s.model.startsWith("Pet"))
+        .sort(
+          (a, b) =>
+            spec.world!.site!.models![b.model].length -
+            spec.world!.site!.models![a.model].length,
+        )[0].model,
+  );
+  assert.equal(new Set(largest).size, zones.length);
+});
+
+test("a place needs ground under its things, a free landing and known models", () => {
+  const broken = (change: (p: Record<string, never>) => void) => {
+    const world = structuredClone(spec.world!) as unknown as {
+      site: { zones: { place: Record<string, never> }[] };
+    };
+    change(world.site.zones[0].place);
+    return () => validateWorld(World.parse(world), []);
+  };
+  type Set = {
+    model: string;
+    at: [number, number];
+    turn: number;
+    scale: number;
+    y: number;
+  };
+  const add = (extra: Partial<Set>) =>
+    broken((p) =>
+      (p.set as unknown as Set[]).unshift({
+        model: "TreeHouse",
+        at: [0, 30],
+        turn: 0,
+        scale: 1,
+        y: 0,
+        ...extra,
+      }),
+    );
+  assert.doesNotThrow(add({}));
+  assert.throws(add({ at: [74, 58] }), /stands beside the ground/);
+  assert.throws(add({ at: [0, -36] }), /between the camera and the landing/);
+  assert.throws(add({ model: "Nothing" }), /unknown model/);
+  assert.throws(
+    broken((p) => (p.land = [0, -58] as never)),
+    /land needs 10 studs/,
+  );
+});
+
+test("bare walls in a place are found from the side the camera sees", () => {
+  const world = structuredClone(spec.world!);
+  assert.deepEqual(plainThings(world), []);
+  const site = world.site!;
+  site.models!.Block = ["box|0,10,0|20,20,20|ffffff|Plastic"];
+  site.zones![0].place!.set.push({
+    ...site.zones![0].place!.set[0],
+    model: "Block",
+    at: [0, 40],
+  });
+  assert.match(plainThings(world).join("\n"), /Block: front shows/);
+});

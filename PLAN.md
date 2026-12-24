@@ -163,8 +163,12 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 - [x] Daraufhin aus Etappe 4 vorgezogen: Noppen (`world/studs`), Modellbaukasten (`src/kit.ts`), Prüfung auf kahle Wände und einsame Gebäude (`src/plain.ts`), Bilder mit Licht (`scripts/look.py`). „Hier war ich“ hat die neue Karte, Vorher und Nachher in `engine/concepts/wurf/spiele/vorher-nachher.jpg`.
 - [ ] Offen: Gefällt dem Owner der neue Look?
 - [x] Auftrag des Owners (24.12.): „Throw an Egg komplett nachbauen“, Claude als KI über `desk`. Ergebnis: „Egg Up! Throw & Catch“ in `engine/concepts/wurf-ei/spiele/egg-up/` (Bilder: `bilder.jpg`). Nah am Vorbild: Wurf-Anzeige, Flug mit Kilometern, Silhouette, Hanteln, Gehege, Shop, Karte. Eigen: Name, 60 Tiere, Modelle, Texte, Preise und das Auffangen. **Ungesehen**, 0 USD.
-- [ ] Offen: Urteil des Owners zu „Egg Up!“. Danach die Engine nach seiner Kritik verbessern, wieder ohne Sonderlösung für dieses eine Spiel.
-- [ ] Offen laut Abgleich: Drei Tiere auf einmal gibt es nur mit dem Pass, die Henne steht im Hof statt über der Mauer, im Laden steht ein Küken. Bis rund 7.000 Teile bei vollen Gehegen, auf Handys ungemessen.
+- [x] Urteil des Owners zu „Egg Up!“ (24.12.): So ist das Vorbild nicht, das Ei fliegt „in verschiedene Maps rein“, das Huhn hinter den Wurffeldern sah wie das Ziel aus. Auftrag: „das so machen, dass die Engine sehr gut mit der KI arbeiten kann“.
+- [x] Daraufhin allgemein in der Engine: Zonen sind echte Orte, in denen das Ei landet und ausgebrütet wird. Die KI zeichnet große Karten in Teilen (erst Plan, dann Ort für Ort) und verbessert mit kleinen Änderungen. Die Engine zeigt ihr Bilder des laufenden Spiels (Etappe 4 vorgezogen). „Egg Up!“ hat jetzt 12 eigene Orte, kein Huhn.
+- [x] Zweites Urteil (24.12.): „blank und eklig“, wie eine schlechte Kopie, Treffer müssen je nach Stärke „komplett krass“ sein. Und: Ein Kunde will „nicht die ganze Zeit diese Änderung vornehmen“, es muss „am Anfang“ sitzen.
+- [x] Daraufhin allgemein: Vor dem Zeichnen sieht die KI Bilder der meistgespielten Spiele dieser Art, danach legt der Kritiker jedes eigene Bild daneben und muss nachbessern, wo die Hits stärker sind (`src/bar.ts`). Kritik des Owners steht als feste Regel für alle Spiele in `research/verdicts.json`. Neu in der Bibliothek: Effekte in fünf Stärken (`fx/spectacle`), zehn Riesen für seltene Funde (`src/titans.ts`), kräftiges Licht (`vivid`).
+- [ ] Offen: Urteil des Owners zur neuen Fassung.
+- [ ] Offen laut Abgleich: Drei Tiere auf einmal gibt es nur mit dem Pass, über dem Rasen hängen nur sechs der zwölf Welten als kleine Kopien. Bis rund 7.000 Teile bei vollen Gehegen, auf Handys ungemessen.
 - [ ] Offen: Beide Spiele sind **ungesehen**. Ob Laufen, Loslassen und Kamera Spaß machen, zeigt erst Studio.
 - [ ] Offen: Was laut Abgleich noch fehlt. Sofa: jede Woche eine andere Strecke, ein echter Bergpass, Kühe im Weg, Beulen. Fahne: flatterndes Tuch, mehr als sechs Hindernisse. Beide: Verkauf braucht echte Pass-Nummern.
 
@@ -185,11 +189,11 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 ### Etappe 4 – Claude sieht sich das Spiel an
 **Warum:** Ein Studio würde nie etwas abgeben, das niemand angeschaut hat.
 
-- [ ] Vorhandene Vorschaubilder nutzen (`scripts/preview.py`, `src/world-pictures.ts`, Blickpunkte aus `src/world-review.ts`). Sie heißen Geometrie- oder Blender-Vorschau, niemals Studio-Screenshot.
-- [ ] Feste Bildreihe je Spiel: Blick beim Start, Weg zum ersten Ziel, Hauptplatz, Laden, späterer Bereich, Überblick von oben, Anzeige auf dem Handy und am PC.
-- [ ] Rolle „Kritiker“ bekommt Bilder, Konzept und Kapitel 6. Antwort: höchstens fünf Befunde, jeder mit Ort im Bild, Grund und genauer Änderung.
-- [ ] Vergleich mit den Lehren aus den 500 Spielen: Was hätten gute Spiele dieser Art hier gezeigt?
-- [ ] Schleife: ändern, neu bauen, neue Bilder, Vorher und Nachher vergleichen. Schlechtere Fassung verwerfen. Ende nach drei Runden oder wenn nur Kleinigkeiten bleiben.
+- [x] Vorhandene Vorschaubilder nutzen (`scripts/preview.py`, `src/world-pictures.ts`, Blickpunkte aus `src/world-review.ts`). Sie heißen Geometrie- oder Blender-Vorschau, niemals Studio-Screenshot.
+- [ ] Feste Bildreihe je Spiel. **Gebaut (24.12.):** Start, bis zu vier Bereiche, Laden, Flug, vier Zonen, je mit Anzeige (`src/eyes.ts`). **Fehlt:** Überblick von oben, Anzeige auf dem Handy.
+- [x] Rolle „Kritiker“ bekommt Bilder und Konzept. Antwort: höchstens acht Befunde, jeder mit Ort im Bild, Grund und genauer Änderung.
+- [x] Vergleich mit guten Spielen dieser Art: Bilder daneben, Farbkraft gemessen (`src/bar.ts`). Der Beweis, dass ein Spiel damit beim ersten Mal gefällt, fehlt noch: Dafür braucht es fünf fremde Ideen, die niemand nachbessert.
+- [x] Schleife: ändern, neu bauen, neue Bilder, Vorher und Nachher vergleichen. Schlechtere Fassung verwerfen. Ende nach drei Blicken oder wenn nur Kleinigkeiten bleiben. Bisher einmal gelaufen, Kritiker und Zeichner waren beide Claude in derselben Sitzung.
 - [ ] Icon und Thumbnail aus Bildern des echten Spiels plus Titel. Sie dürfen nicht mehr versprechen als das Spiel. Endgültige Bilder erst aus Studio.
 
 **Fertig, wenn** ein Mensch, der nicht weiß welches neu ist, die überarbeitete Fassung in mindestens vier von fünf Paaren besser findet.

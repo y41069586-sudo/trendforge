@@ -12,6 +12,9 @@ local rooms = (serde.decode("json", fs.readFile(process.args[3])).world or { roo
 local scenarios = serde.decode("json", fs.readFile(process.args[2]))
 
 local function play(s: any, without: string?): (boolean, string)
+	-- Luck decides in many games how long a scene is. With the same luck every
+	-- time a scenario says the same today and tomorrow, with and without its part.
+	math.randomseed(7)
 	local world = emulator.open(process.args[1])
 	if without then
 		world.disable(without)

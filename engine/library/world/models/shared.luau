@@ -63,6 +63,15 @@ function M.pose(piece: Piece): (string, { number }, number, number)
 	end
 	return "Block", { w, h, d }, 0, 0
 end
+-- Widest side of a model on the ground, tilts left out.
+function M.span(lines: { string }): number
+	local wide = 0
+	for _, line in lines do
+		local p = M.parse(line)
+		wide = math.max(wide, math.abs(p.at[1]) * 2 + p.size[1], math.abs(p.at[3]) * 2 + p.size[3])
+	end
+	return wide
+end
 export type Options = { scale: number?, coat: string?, loose: boolean? }
 function M.build(lines: { string }, options: Options?): Model
 	local o: Options = options or {}

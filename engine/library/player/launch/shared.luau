@@ -71,10 +71,14 @@ function M.ease(t: number): number
 	return 1 - (1 - math.clamp(t, 0, 1)) ^ 2.1
 end
 M.reveal = 2.8
+-- A launch that ends at a place still has to come down there.
+M.landing = 1.5
 function M.distance(n: number): string
 	if n >= 1e15 then
 		local ly = n / 9.46e15
-		return if ly >= 1e9
+		return if ly >= 1e12
+			then string.format("%.1fT ly", ly / 1e12)
+			elseif ly >= 1e9
 			then string.format("%.1fB ly", ly / 1e9)
 			elseif ly >= 1e6 then string.format("%.1fM ly", ly / 1e6)
 			elseif ly >= 1e3 then string.format("%.0fK ly", ly / 1e3)

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { rates, maxOutput } from "./forecast.ts";
 import { z } from "zod";
 
@@ -35,6 +36,13 @@ export type Message = {
   content:
     | string
     | Block[]
+    | (
+        | { type: "text"; text: string }
+        | {
+            type: "image";
+            source: { type: "base64"; media_type: "image/png"; data: string };
+          }
+      )[]
     | {
         type: "tool_result";
         tool_use_id: string;
@@ -58,6 +66,67 @@ export function sizeOf(turn: Turn) {
     return { context: 240000, output: 24000 };
   return { context: 120000, output: maxOutput };
 }
+/** Upper bound for one picture of 900 by 506 points, with its caption. */
+const pictureTokens = 1200;
+type Shown = { name: string; file: string };
+/**
+ * Pictures the engine took or gathered itself. The critic sees the game, the
+ * level builder only what good games of the kind look like. Nobody else may
+ * name files.
+ */
+export function picturesOf(turn: Turn): Shown[] {
+  const first = turn.messages[0]?.content;
+  if (typeof first !== "string") return [];
+  const critic = first.startsWith('{"agent":"critic"');
+  if (!critic && !first.startsWith('{"agent":"level-builder"')) return [];
+  const { data } = JSON.parse(first) as {
+    data: {
+      hits?: Shown[];
+      pictures?: Shown[];
+      before?: { pictures?: Shown[] };
+    };
+  };
+  return [...(data.hits ?? []), ...(critic ? ownOf(data) : [])];
+}
+const ownOf = (data: {
+  pictures?: Shown[];
+  before?: { pictures?: Shown[] };
+}) => [
+  ...(data.pictures ?? []),
+  ...(data.before?.pictures ?? []).map((p) => ({
+    ...p,
+    name: "before: " + p.name,
+  })),
+];
+/** Puts the pictures themselves behind the words that name them. */
+export function showPictures(turn: Turn): Turn {
+  const shown = picturesOf(turn);
+  if (!shown.length) return turn;
+  const [first, ...rest] = turn.messages;
+  return {
+    ...turn,
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: String(first.content) },
+          ...shown.flatMap(({ name, file }) => [
+            { type: "text" as const, text: `Picture ${name}:` },
+            {
+              type: "image" as const,
+              source: {
+                type: "base64" as const,
+                media_type: "image/png" as const,
+                data: readFileSync(file, "base64"),
+              },
+            },
+          ]),
+        ],
+      },
+      ...rest,
+    ],
+  };
+}
 export class Rejected extends Error {
   delay: number;
   constructor(status: number, delay: number) {
@@ -78,7 +147,7 @@ export function anthropic(): Model {
   const prices = rates();
   const { input: base, output: out, write, read, cache } = prices;
   const body = (text: string) => {
-    const turn = JSON.parse(text) as Turn;
+    const turn = showPictures(JSON.parse(text) as Turn);
     return JSON.stringify({
       ...turn,
       model: name,
@@ -91,8 +160,13 @@ export function anthropic(): Model {
     protocol: "messages",
     prices,
     reserve(text) {
-      const input = Buffer.byteLength(body(text)) + 4096;
-      const { context, output } = sizeOf(JSON.parse(text) as Turn);
+      const turn = JSON.parse(text) as Turn;
+      // A picture costs by its size on the screen, not by the length of its file.
+      const input =
+        Buffer.byteLength(text) +
+        4096 +
+        picturesOf(turn).length * pictureTokens;
+      const { context, output } = sizeOf(turn);
       if (input > context) throw Error("Context limit");
       return {
         tokens: input + output,

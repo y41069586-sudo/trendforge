@@ -1,12 +1,12 @@
 {
   "id": "world/atmosphere",
   "title": "Atmosphäre und Licht",
-  "summary": "Sets time of day, light, fog, color mood and sky of the whole world from a preset. Useful in every game, preset=horror is dark, foggy and pale. Others can change the mood while playing with ctx.systems[\"world/atmosphere\"]:Apply(presetName), for example in a cutscene or a new chapter.",
+  "summary": "Sets time of day, light, fog, color mood and sky of the whole world from a preset. Useful in every game, preset=horror is dark, foggy and pale, preset=vivid has the deep clean colours of most big bright games. Others can change the mood while playing with ctx.systems[\"world/atmosphere\"]:Apply(presetName), for example in a cutscene or a new chapter.",
   "genres": ["any"],
   "config": {
     "preset": {
       "type": "enum",
-      "values": ["day", "dusk", "night", "horror", "space", "underwater"],
+      "values": ["day", "vivid", "dusk", "night", "horror", "space", "underwater"],
       "default": "day",
       "description": "Grundstimmung der Welt"
     },

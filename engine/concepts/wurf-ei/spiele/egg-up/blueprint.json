@@ -25,7 +25,7 @@
     },
     {
       "what": "Throwing",
-      "choice": "Yellow button or pad, a tall meter with a gold top, automatic release after nine seconds, camera rides along through the layers with a counter in real distances.",
+      "choice": "Yellow button or pad, a tall meter with a gold top, automatic release after nine seconds, camera rides along past the places with a counter in real distances, the egg lands in one of them.",
       "because": "One tap is learned at once, the narrow gold field stays a skill for good.",
       "serves": [
         "core",
@@ -36,7 +36,7 @@
     },
     {
       "what": "A black shape first",
-      "choice": "For almost two seconds only the outline and its odds are shown, then the pet turns to the camera.",
+      "choice": "For almost two seconds only the outline and its odds stand in the place where the egg landed, then the pet turns to the camera.",
       "because": "The odds make the guess exciting, everybody leans forward for this.",
       "serves": [
         "core",
@@ -73,18 +73,18 @@
       ]
     },
     {
-      "what": "Twelve layers with real heights",
-      "choice": "From ten metres over kites, clouds, moon and sun to the shell of the universe, five pets each, seven rarities.",
-      "because": "Every layer has to surprise by its look and its animals, not only by a larger number.",
+      "what": "Twelve places to land in",
+      "choice": "Tree house, windmill, rooftops, cloud castle, airship port, polar station, moon base, gingerbread house, toaster, ring arena, jelly forest, shell portal. The egg passes them one after the other, lands in the highest it reached and hatches there. Real heights, five pets each, seven rarities.",
+      "because": "Every place has to surprise by its look and its animals, not only by a larger number.",
       "serves": [
         "week",
         "fresh3"
       ]
     },
     {
-      "what": "Mother Hen as landmark",
-      "choice": "Forty studs tall behind the gym, with sweatband and whistle. She hops when somebody catches cleanly.",
-      "because": "One look from the start tells the mood, and she makes a clean catch public.",
+      "what": "The worlds hang over the lawn",
+      "choice": "Small copies of village, clouds, moon, sun, rings and shell hang one above the other over the lawn, a signpost names all twelve. A fan below it hops for a clean catch.",
+      "because": "One look from the start says where the egg goes and how far there is to go.",
       "serves": [
         "hero",
         "fresh2",
@@ -102,7 +102,7 @@
     },
     {
       "what": "How it looks",
-      "choice": "Studs, calm checkered lawn, earth walls with grass, a town behind. Yellow for eggs and buttons, red for what the hen owns.",
+      "choice": "Studs, calm checkered lawn, earth walls with grass, a town behind. Yellow for eggs and buttons, red for what players press.",
       "because": "The falling ring and rare pets need to be the loudest things on the lawn.",
       "serves": [
         "colours",
@@ -114,7 +114,7 @@
   ],
   "ground": {
     "from": "own",
-    "draw": "A compact yard in the style of studs, step 4, ground Plastic 5cc24c with checker, surround walls, a skyline of towers. In the middle Start (84 x 60, players look north) and north of it Toss (launch, 84 x 64, five pads). Pens with 24 places, 84 x 56, entrance to the lawn: three in the west, two in the east. Between the two in the east Nests with three giant eggs, a plate opens the Collection window. North: Gym (training, 152 x 60, 12 stations with own models), left of it Shop (own stall like an egg box, opens Shop), right of it Trails (gear). Behind the gym Nest (landmark) with a hen forty studs tall. South: Coop with seven nest boxes (opens Rewards) and Kitchen with a giant frying pan. Twelve zones with height and scenery, models Egg, Bar1 to Bar12 and sixty pets.",
+    "draw": "A compact yard in the style of studs, step 4, ground Plastic 5cc24c with checker, surround walls, a skyline of towers. In the middle Start (84 x 60, players look north) and north of it Toss (launch, 84 x 64, five pads). Pens with 24 places, 84 x 56, entrance to the lawn: three in the west, two in the east. Between the two in the east Nests with three giant eggs, a plate opens the Collection window. North: Gym (training, 152 x 60, 12 stations with own models), left of it Shop (own stall like an egg box, opens Shop), right of it Trails (gear). Between throwing and gym Worlds (landmark), a signpost with the names of all twelve places, small copies of them hang above. South: Coop with seven nest boxes (opens Rewards) and Kitchen with a giant frying pan. Twelve zones with height and scenery, models Egg, Bar1 to Bar12 and sixty pets.",
     "serves": [
       "place",
       "social",
@@ -126,8 +126,8 @@
     {
       "id": "world/atmosphere",
       "config": {
-        "preset": "day",
-        "brightness": 1.15,
+        "preset": "vivid",
+        "brightness": 1.05,
         "fog": 0.08
       },
       "serves": [
@@ -1205,7 +1205,7 @@
           "says": "Colour of the own ring"
         },
         "cheers": {
-          "value": "Nest",
+          "value": "Worlds",
           "says": "Area whose first model hops for a clean catch, empty for none"
         },
         "say": {

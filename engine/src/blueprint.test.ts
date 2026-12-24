@@ -179,6 +179,25 @@ test("a refused map goes back in the short words it was written in", async () =>
           return JSON.parse(
             readFileSync(join(hit, "spiele/egg-up/blueprint.json"), "utf8"),
           );
+        // What the plan only names is drawn place by place, those answers are fine.
+        const { things } = request as { things?: { name: string }[] };
+        if (things)
+          return {
+            models: Object.fromEntries(
+              things.map((t) => [
+                t.name,
+                {
+                  kit: {
+                    kind: "scenery",
+                    what: "cloud",
+                    main: "ffffff",
+                    second: "dfeeff",
+                    glow: "ffffff",
+                  },
+                },
+              ]),
+            ),
+          };
         asked.push(JSON.stringify(request));
         if (asked.length > 1) throw Error("seen");
         return { world: structuredClone(world) };

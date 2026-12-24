@@ -60,6 +60,11 @@ end
 function M.value(kinds: { any }, find: Find): number
 	return kinds[find.kind].income * M.factor(find.coat)
 end
+-- Size in a pen: rare ones are larger, nobody is wider than two places.
+M.widest = 13
+function M.tall(tier: number, span: number): number
+	return math.min(1 + (tier - 1) * 0.22, M.widest / math.max(1, span))
+end
 -- How grown a find is, 0 to 1. Rare ones take longer. `seconds` 0 means it is
 -- grown from the start.
 function M.grown(kinds: { any }, find: Find, seconds: number, now: number): number

@@ -27,4 +27,8 @@ return function(t: any)
 		t.expect(M.coat(body, "Prismatic", 3, 4)).toBe(0.5)
 		t.expect(M.coat(body, nil, 3, 4)).toBe("6fc8ff")
 	end)
+	t.test("the span is the widest side around the middle", function()
+		t.expect(M.span({ "box|0,1,0|4,2,2|ff0000|Plastic", "box|3,1,0|2,2,2|ff0000|Plastic" })).toBe(8)
+		t.expect(M.span({})).toBe(0)
+	end)
 end

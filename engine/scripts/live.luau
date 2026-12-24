@@ -9,7 +9,7 @@
 	later a player joined the fewer. Moments, separated by commas, also run the
 	client of the first player and write <geometry>-<moment>.json with the camera,
 	the people and everything on the screen (1280 x 720):
-	  play  meter  flight  outline  reveal  after  window:<id>
+	  play  meter  flight  outline  reveal  after  window:<id>  area:<id>@<turn>
 	Colours of the sky are in `air`. Roblox computes light, labels and avatars
 	itself, so a picture made from this is a preview, never a screenshot.
 ]]
@@ -117,6 +117,7 @@ local function read(): ({ any }, { any }, { any })
 			material = if dark then "Neon" else item.Material.Name,
 			clear = if item.Transparency > 0 then round(item.Transparency) else nil,
 			collide = item.CanCollide,
+			lit = if item.CastShadow == false then true else nil,
 			sign = if label then label.Text else nil,
 			shape = shape(item),
 		})
@@ -138,7 +139,7 @@ world.run(1)
 client.click("PLAY")
 client.settle()
 world.run(3)
-local function save_(name: string, free: boolean?)
+local function save_(name: string, free: boolean?, from: any?)
 	local parts, bodies, tags = read()
 	local camera = world.workspace.CurrentCamera
 	local frame, fov = camera.CFrame, camera.FieldOfView
@@ -147,14 +148,16 @@ local function save_(name: string, free: boolean?)
 		local root = me.Character.PrimaryPart.Position
 		frame, fov = r.CFrame.lookAt(root + r.Vector3.new(4, 9, 19), root + r.Vector3.new(0, 3, -14)), 70
 	end
+	frame = from or frame
 	local light = world.game:GetService("Lighting")
 	local air = light:FindFirstChildOfClass("Atmosphere")
-	fs.writeFile(target:gsub("%.json$", "") .. "-" .. name:gsub(":", "-") .. ".json", serde.encode("json", {
+	local grade = light:FindFirstChildOfClass("ColorCorrectionEffect")
+	fs.writeFile(target:gsub("%.json$", "") .. "-" .. name:gsub("[:@]", "-") .. ".json", serde.encode("json", {
 		parts = parts,
 		people = bodies,
 		tags = tags,
 		camera = { at = pose(frame), fov = fov },
-		air = { color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime },
+		air = { color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime, saturation = grade and grade.Saturation or 0, exposure = light.ExposureCompensation, contrast = grade and grade.Contrast or 0 },
 		screen = client.rects(1280, 720, true),
 	}))
 	print(name, #parts)
@@ -183,6 +186,15 @@ if wanted.play then
 	save_("play", true)
 end
 for name in wanted do
+	-- area:<id>@<quarter turns of the area>
+	local wing, turned = name:match("^area:([%w_]+)@?(%d*)$")
+	local area = map:FindFirstChild(wing or "")
+	local floor = area and area:FindFirstChild("Floor")
+	if floor then
+		-- From its entrance, as high as the area is deep allows to see all of it.
+		local far = (if tonumber(turned) and tonumber(turned) % 2 == 1 then floor.Size.X else floor.Size.Z) / 2
+		save_(name, true, r.CFrame.lookAt(floor.CFrame * (r.CFrame.Angles(0, -math.rad(90 * (tonumber(turned) or 0)), 0) * r.Vector3.new(0, 8 + far * 0.35, -far - 16)), floor.Position + r.Vector3.new(0, 6, 0)))
+	end
 	local id = name:match("^window:(.+)$")
 	if id then
 		for _, w in client.system("ui/dock").windows do
@@ -201,9 +213,29 @@ if pad and (wanted.meter or wanted.flight or wanted.outline or wanted.reveal or 
 	local zones = world.system("player/launch").zones_
 	local goal = zones[math.min(#zones, tonumber(process.args[5]) or 7)].from
 	world.system("player/training").Power = function()
-		return goal * 1.2
+		return goal * 1.6
 	end
 	world.system("economy/collection"):Drop(me)
+	-- TIER=5 shows how a find of that rarity looks, with the odds it really has.
+	local want = tonumber(process.env.TIER)
+	if want then
+		local finds = world.system("economy/collection")
+		local zone = math.min(#zones, tonumber(process.args[5]) or 7)
+		local first, share = nil, 0
+		local total = 0
+		for i, k in finds.cfg.kinds do
+			if k.zone == zone then
+				local w = finds.rules.tiers[k.tier].weight
+				total += w
+				if first == nil or math.abs(k.tier - want) < math.abs(finds.cfg.kinds[first].tier - want) then
+					first, share = i, w
+				end
+			end
+		end
+		finds.Pick = function()
+			return { kind = first }, math.round(total / share)
+		end
+	end
 	world.move(me, pad.Position + r.Vector3.new(0, 3, 0))
 	world.run(0.3)
 	world.use(me, pad)
@@ -231,7 +263,12 @@ if pad and (wanted.meter or wanted.flight or wanted.outline or wanted.reveal or 
 	if wanted.outline then
 		save_("outline")
 	end
-	world.run(1.6)
+	-- Until it shows itself, strong scenes take longer.
+	until_(function()
+		local name = odds() and odds().Parent:FindFirstChild("Name")
+		return not me:GetAttribute("Flying") or not (name and name.Text == "???")
+	end, 9)
+	world.run(1.1)
 	if wanted.reveal then
 		save_("reveal")
 	end

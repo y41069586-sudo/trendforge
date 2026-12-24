@@ -201,7 +201,14 @@ local function release(p: Player, turn: Turn, marker: number)
 			S.motion:Play(p, "watch")
 		end
 	end)
-	task.delay(seconds + S.rules.reveal + S.cfg.suspense, function()
+	local landing = if S.zones_[zone].place then S.rules.landing else 0
+	-- Rare finds get a longer scene, see the client.
+	local grade_ = 1
+	for _, find in shown do
+		grade_ = math.max(grade_, S.show:Grade(find.odds, find.tier))
+	end
+	local scene = S.show:Hold(grade_) + (if S.cfg.suspense > 0 then S.show:Wait(grade_) else 0)
+	task.delay(seconds + landing + S.rules.reveal + S.cfg.suspense + scene, function()
 		if turns[p] ~= turn then
 			return
 		end
@@ -277,6 +284,7 @@ function S:Init(cfg: any, ctx: any)
 	S.pens = ctx.systems["economy/collection"]
 	S.gym = ctx.systems["player/training"]
 	S.motion = ctx.systems["player/motion"]
+	S.show = ctx.systems["fx/spectacle"]
 	local signal = ctx.shared["core/signal"]
 	S.Released, S.Reached, S.Landed = signal.new(), signal.new(), signal.new()
 	S.Geared, S.Busy = signal.new(), signal.new()

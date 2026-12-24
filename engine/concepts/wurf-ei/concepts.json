@@ -24,14 +24,14 @@
     },
     "core": {
      "seconds": 25,
-     "action": "Tap when the needle is in the gold on top of the tall meter, ride up with the egg through layer after layer, then run into the shrinking ring and catch the falling pet.",
-     "feels": "The egg leaves the hand with a crack, the sky changes colour with every layer and a black shape waits at the top. Then it drops and everybody runs.",
+     "action": "Tap when the needle is in the gold on top of the tall meter, ride up with the egg past one place after another, see it land and hatch, then run into the shrinking ring and catch the falling pet.",
+     "feels": "The egg leaves the hand with a crack, villages, moon base and toaster rush past, it lands and a black shape waits inside. Then it drops and everybody runs.",
      "skill": "Somebody who practised hits the gold nearly every time and stands in the middle of the ring early, so pets arrive grown up."
     },
     "start": [
      {
       "at": 0,
-      "what": "You stand on a green lawn between five pens, a giant hen looks over the wall and a yellow button says THROW."
+      "what": "You stand on a green lawn between five pens, small worlds hang one above the other over it and a yellow button says THROW."
      },
      {
       "at": 3,
@@ -39,15 +39,15 @@
      },
      {
       "at": 6,
-      "what": "The egg shoots up, the counter runs, the roofs of the town pass by."
+      "what": "The egg shoots up, the counter runs, tree houses and windmills on floating islands pass by."
      },
      {
       "at": 12,
-      "what": "A black shape with its odds appears, then it turns out to be your first pet."
+      "what": "It lands in one of those places and hatches: first a black shape with its odds, then your first pet."
      },
      {
       "at": 16,
-      "what": "The pet falls back out of the sky, a ring on the lawn shows where, you run and catch it."
+      "what": "The pet hops home and falls out of the sky, a ring on the lawn shows where, you run and catch it."
      },
      {
       "at": 24,
@@ -55,11 +55,11 @@
      }
     ],
     "special": "The pet that hatched next to the moon falls back down on our lawn and I have to catch it before it goes splat.",
-    "surprise": "Three pets fall at once after a triple throw, the ring closes, you slide into the middle at the last moment and all of them arrive grown up while the giant hen claps.",
+    "surprise": "Three pets fall at once after a triple throw, the ring closes, you slide into the middle at the last moment and all of them arrive grown up while the fans hop.",
     "back": {
      "today": "The next bar and the next trail are always a few throws away, and the goal card says which one.",
      "tomorrow": "Small pets are grown up tomorrow and earned coins overnight, and the daily gift waits.",
-     "week": "Twelve layers up to the shell of the universe, sixty kinds for the book, and trading for the missing ones."
+     "week": "Twelve places up to the shell of the universe, each a small map of its own, sixty kinds for the book, and trading for the missing ones."
     },
     "social": "Five players share one lawn with open pens. Everybody sees who throws, where a pet falls and which rare ones stand in the pen next door. Pets can be traded.",
     "look": {
@@ -79,7 +79,7 @@
        "hex": "#ff4b4b"
       }
      ],
-     "hero": "A speckled egg with a glowing trail, and Mother Hen, forty studs tall, watching over the wall",
+     "hero": "A speckled egg with a glowing trail, and small worlds stacked in the sky over the lawn, from a village to the shell of the universe",
      "icon": "A figure throws a cracking egg past the moon, a small pet falls towards two open hands"
     },
     "sale": {
@@ -112,7 +112,7 @@
      ],
      "fresh": [
       "What hatched falls back down and has to be caught in a shrinking ring, a clean catch lets it arrive grown up.",
-      "Mother Hen watches over the wall, she is the landmark and keeps the shop.",
+      "Every place is a small world with a joke of its own: the sun is a breakfast table, the moon a playground, and all of them can be seen from the lawn.",
       "The sky ends at the shell of the universe, because the universe is an egg too."
      ]
     },

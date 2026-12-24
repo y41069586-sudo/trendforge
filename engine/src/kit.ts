@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { bodies, creature } from "./creatures.ts";
+import { crown, titan } from "./titans.ts";
 import { blend, line, partsOf, scaled, type Line } from "./models.ts";
 import { scenery } from "./scenery.ts";
 import { dice } from "./site.ts";
@@ -603,56 +604,19 @@ const bench = (k: Of<"bench">): Line[] => [
 ];
 
 const N = "Neon";
-const lively = (k: Of<"creature">): Line[] => {
-  const lines = creature(
-    k.body,
-    [k.main, k.second, k.glow],
-    Math.min(4, k.rarity),
-    dice(k.seed, k.body),
-  );
-  if (k.rarity < 5) return lines;
-  // Above legendary something of its own circles around it.
-  const out = lines.slice(0, 74);
-  const n = k.rarity === 5 ? 6 : 8;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const [x, z] = [Math.cos(a) * 3.6, Math.sin(a) * 3.6];
-    const y = 2.6 + Math.sin(a * 2) * (k.rarity - 4) * 0.5;
-    out.push(
-      k.rarity === 7
-        ? line(
-            "box",
-            [x, y, z],
-            [0.8, 0.8, 0.8],
-            i % 2 ? "ffffff" : k.glow,
-            N,
-            [45, i * 40, 35],
-          )
-        : line(
-            k.rarity === 6 ? "ball" : "box",
-            [x, y, z],
-            k.rarity === 6 ? [0.8, 0.8, 0.8] : [0.5, 1.3, 0.5],
-            i % 2 ? k.glow : k.second,
-            N,
-          ),
-    );
-  }
-  if (k.rarity >= 6)
-    for (let i = 0; i < 6; i++) {
-      const a = ((i + 0.5) / 6) * Math.PI * 2;
-      out.push(
-        line(
-          "box",
-          [Math.cos(a) * 2.2, 0.15, Math.sin(a) * 2.2],
-          [2.2, 0.2, 0.5],
-          k.glow,
-          N,
-          [0, (-a * 180) / Math.PI + 90, 0],
-        ),
+const lively = (k: Of<"creature">): Line[] =>
+  // From legendary on it is a giant that somebody wants to show off.
+  k.rarity >= 4
+    ? [
+        ...titan(k.body, [k.main, k.second, k.glow], dice(k.seed, k.body)),
+        ...crown(k.rarity, k.second, k.glow),
+      ]
+    : creature(
+        k.body,
+        [k.main, k.second, k.glow],
+        k.rarity,
+        dice(k.seed, k.body),
       );
-    }
-  return out;
-};
 function bar(k: Of<"bar">): Line[] {
   const { main, second, grip } = k;
   const r = 1 + k.weight * 0.42;

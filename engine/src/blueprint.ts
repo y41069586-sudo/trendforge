@@ -1,3 +1,4 @@
+import { barRule, measureLook, verdictsFor, type Bar } from "./bar.ts";
 import { z } from "zod";
 import { type Ability, install, loadAbilities } from "./abilities.ts";
 import { complete, type Extras } from "./complete.ts";
@@ -12,8 +13,22 @@ import {
 import { loadLibrary, resolveConfig, resolveOrder } from "./library.ts";
 import { drawKit, Kit } from "./kit.ts";
 import { Numbers, reviewNumbers, type Week } from "./pace.ts";
+import {
+  applyChange,
+  Change,
+  reviewThings,
+  Things,
+  type Wanted,
+  wantedModels,
+} from "./drawing.ts";
+import {
+  critiqueRequest,
+  reviewCritique,
+  type Critique,
+  type Picture,
+} from "./eyes.ts";
 import { plainThings } from "./plain.ts";
-import { areaCenter } from "./site.ts";
+import { areaCenter, lineProblems } from "./site.ts";
 import { GameSpec, parseSpec, Scenario, Tuned } from "./spec.ts";
 import { feeling } from "./style.ts";
 import { compileWorld, grammar, readBrief } from "./world-plan.ts";
@@ -429,6 +444,10 @@ export function compose(
     !systems.has("world/studs")
   )
     systems.set("world/studs", {});
+  // Toy blocks in plain daylight look washed out next to the games people know.
+  const light = systems.get("world/atmosphere");
+  if (light && systems.has("world/studs") && (light.preset ?? "day") === "day")
+    systems.set("world/atmosphere", { ...light, preset: "vivid" });
   // The screen, the sound and the light follow the same feeling unless told otherwise.
   const under = (id: string, config: Record<string, unknown>) => {
     if (systems.has(id)) systems.set(id, { ...config, ...systems.get(id) });
@@ -648,15 +667,18 @@ export function blueprintRequest(
     schema: z.toJSONSchema(Blueprint, { io: "input" }),
   };
 }
+const hitsOf = (bar?: Bar) =>
+  bar?.hits.length ? { bar: barRule, hits: bar.hits } : {};
 function levelRequest(
   c: Concept,
   b: Blueprint,
   ways: string[],
   last?: { world: unknown; findings: string[] },
+  bar?: Bar,
 ) {
   return {
     task: last
-      ? "Correct the map. Keep what works, change what the findings name and return the whole world."
+      ? "Correct the map. Keep what works and change what the findings name. Return only that as change: models by name, rooms and zones as a whole by id and name, other fields under site and world. New models may be left out, you are asked for them."
       : "Draw the map of this concept as world.site: rooms are plain yards with an area, routes carry the ways. It is a real place somebody designed, not areas on a lawn. One landmark is seen from the start, the ground is calm, colour lies on what matters, very large things stand at the edge, whole groups of things belong together. Models are built for this game from 15 to 80 layered parts and placed by hand with set. A map can be full and still look empty: every thing shows what it is for and somebody could use it.",
     draw: b.ground.from === "own" ? b.ground.draw : b.ground.sentence,
     look: c.look,
@@ -667,6 +689,8 @@ function levelRequest(
           distances: ways,
         }
       : {}),
+    learned: verdictsFor("map"),
+    ...hitsOf(bar),
     how: [
       "Position in studs is grid x or z times site.step, the grid goes from -120 to 120. Areas keep 8 studs between their edges and stay off the routes.",
       "In an area x and z start at its middle, the front (entrance) is -z. set places models by at [x, z], y, turn, scale. The way in from the front to the middle stays free.",
@@ -677,11 +701,57 @@ function levelRequest(
       "People, animals and small stories bring a place to life. Shops and stands carry a name through sign.",
       "Bright, funny and busy games are built like most big Roblox games: ground and large blocks of the material Plastic, which shows studs, small details of SmoothPlastic, trees and hills of stacked blocks, strong plain colours, one calm green. Dark, quiet or realistic concepts use Wood, Brick, Slate and similar and no studs.",
       "A game in one busy yard: surround walls closes it with stepped earth and grass, skyline puts towers of that colour behind. cover [] keeps the lawn bare. Areas next to each other share the lawn, pens take slots up to 24 and a fence, opens names the window a plate in the area opens (Shop, Rewards, Collection), stations own lets a gym hold your bars.",
+      "A launch flies through site.zones. Give each zone a place: ground of its own with what stands on it, drawn like a small map. The object passes these places, comes down at land in the highest one it reached and opens there. Front is -z, the camera stands there, so the largest thing stands at the back in the middle (30 to 50 studs tall), smaller groups left and right, residents of the zone near the landing, the way in front of it free. Every place is a world of its own that one look explains, with its own ground colour, buildings and a small joke. scenery then only floats beside the way. At most 1,400 parts each.",
+      "A whole map does not fit into one answer. Decide the plan: rooms with their sets, zones with their places, sky. Name things clearly (IceCave, not Model7) and leave them out of models, you are asked for them place by place afterwards.",
       'Instead of lines a model may name something the engine draws well, in your colours: { "kit": { "kind": "house", … } }. Use it for what surrounds the special things, build the special things yourself.',
     ],
     kit: z.toJSONSchema(Kit, { io: "input" }),
     ...(last ? { answer: last.world, findings: last.findings } : {}),
-    schema: roleSchema("level-builder"),
+    schema: last
+      ? {
+          type: "object",
+          properties: { change: z.toJSONSchema(Change, { io: "input" }) },
+          required: ["change"],
+        }
+      : roleSchema("level-builder"),
+  };
+}
+const kitProblems = (name: string, model: unknown) => {
+  if (Array.isArray(model)) return lineProblems(name, model);
+  const kit = z.strictObject({ kit: Kit }).safeParse(model);
+  return kit.success
+    ? []
+    : kit.error.issues
+        .slice(0, 4)
+        .map((i) => `${name} ${i.path.join(".")}: ${i.message}`);
+};
+/** The things of one place, asked for on their own. */
+function thingsRequest(
+  c: Concept,
+  b: Blueprint,
+  wanted: Wanted,
+  drawn: string[],
+  last?: Last,
+  bar?: Bar,
+) {
+  const { how, kit } = levelRequest(c, b, []);
+  return {
+    task: `Draw the things of ${wanted.place}. The plan of the map stands already and says how often and how large each one is used. One look has to say what each thing is, and together they are one place of its own.`,
+    draw: b.ground.from === "own" ? b.ground.draw : b.ground.sentence,
+    look: c.look,
+    ...wanted,
+    alsoThere: drawn,
+    learned: verdictsFor("things"),
+    ...hitsOf(bar),
+    how: [
+      ...how.slice(2, 8),
+      how.at(-1),
+      "At most 90 lines for one thing. The largest thing of a place deserves most of them, small ones need 5 to 20.",
+      "Creatures have a face with two eyes at the front (-z), feet on the ground and one thing nobody else has.",
+    ],
+    kit,
+    ...(last ?? {}),
+    schema: z.toJSONSchema(Things, { io: "input" }),
   };
 }
 export function compareRequest(
@@ -737,15 +807,23 @@ async function until<T>(
   }
   throw Error("No usable answer: " + last!.findings.slice(0, 3).join("; "));
 }
-type Studio = {
+export type Studio = {
   concept: Concept;
   /** What the customer said, in their words. */
   said: string[];
+  /** Pictures of the best games of this kind, seen before anything is drawn. */
+  bar?: Bar;
   folder: string;
   dir: string;
   build: string;
   ask: (
-    role: "lead" | "level-builder" | "reader" | "inventor" | "keeper",
+    role:
+      | "lead"
+      | "level-builder"
+      | "reader"
+      | "inventor"
+      | "keeper"
+      | "critic",
     data: unknown,
   ) => Promise<unknown>;
   local: <T>(stage: string, fn: () => T) => Promise<T>;
@@ -754,11 +832,143 @@ type Studio = {
 export type Design = {
   blueprint: Blueprint;
   world?: unknown;
+  /** The map as it was written, kits still in their short words. */
+  drawn?: unknown;
   use: string[];
   lessons: Lesson[];
   weeks?: Record<string, Week>;
   spec: GameSpec;
 };
+/** Things the plan names without drawing them, place by place. */
+async function drawThings(o: Studio, b: Blueprint, plan: unknown) {
+  const finds = b.systems.flatMap((s) =>
+    Object.values(s.config).flatMap((v) =>
+      Array.isArray(v)
+        ? v.filter((row) => typeof row?.model === "string" && row.model)
+        : [],
+    ),
+  ) as Record<string, unknown>[];
+  let world = plan;
+  for (const wanted of wantedModels(plan, finds)) {
+    const site = (world as { site?: { models?: Record<string, unknown> } })
+      .site;
+    if (!site) break;
+    const { models } = await until(
+      (last) =>
+        o.ask(
+          "level-builder",
+          thingsRequest(
+            o.concept,
+            b,
+            wanted,
+            Object.keys(site.models ?? {}),
+            last,
+            o.bar,
+          ),
+        ),
+      (answer) => reviewThings(answer, wanted, kitProblems),
+    );
+    world = applyChange(world, { models });
+  }
+  return world;
+}
+/** Asks for the map until it stands, passes every check and shows no bare things. */
+async function drawMap(
+  o: Studio,
+  b: Blueprint,
+  ways: string[],
+  stands: (world: unknown) => Promise<string[]>,
+  last?: { world: unknown; findings: string[] },
+): Promise<{ world: unknown; drawn: unknown }> {
+  for (let i = 0; i < maxDrafts; i++) {
+    const answer = (await o.ask(
+      "level-builder",
+      levelRequest(o.concept, b, ways, last, o.bar),
+    )) as { world?: unknown; change?: unknown };
+    // Asked again with its own short words. Unpacked kits are thousands of lines.
+    let drawn = answer.world;
+    if (last && answer.change)
+      try {
+        drawn = applyChange(last.world, answer.change);
+      } catch (error) {
+        const why = error instanceof Error ? error.message : "unusable";
+        last.findings = [...last.findings, "change: " + why.slice(0, 300)];
+        continue;
+      }
+    drawn = await drawThings(o, b, drawn);
+    const world = unpackKit(drawn);
+    const parsed = World.safeParse(world);
+    const findings = parsed.success
+      ? [...(await stands(world)), ...plainThings(parsed.data)]
+      : parsed.error.issues
+          .slice(0, 16)
+          .map((x) => x.path.join(".") + ": " + x.message);
+    if (!findings.length) return { world, drawn };
+    last = { world: drawn, findings: findings.slice(0, 16) };
+  }
+  throw Error("No playable map: " + last!.findings.slice(0, 3).join("; "));
+}
+/**
+ * Shows the finished game to a critic. What must change goes to the level
+ * builder, everything else of the game stays as it is.
+ */
+export async function lookAt(
+  o: Studio,
+  design: Design,
+  spec: GameSpec,
+  pictures: Picture[],
+  before?: { pictures: Picture[]; findings: Critique["findings"] },
+): Promise<Critique> {
+  const compared = !!o.bar?.hits.length;
+  const bar = compared
+    ? { ...o.bar!, ours: await measureLook(pictures.map((p) => p.file)) }
+    : undefined;
+  const { critique } = await until(
+    (last) =>
+      o.ask("critic", {
+        ...critiqueRequest(o.concept, spec, pictures, before, bar),
+        ...(last ?? {}),
+      }),
+    (answer) => reviewCritique(answer, pictures, !!before, compared),
+  );
+  return critique!;
+}
+export async function redraw(
+  o: Studio,
+  design: Design,
+  findings: Critique["findings"],
+): Promise<Design> {
+  const { blueprint: b } = design;
+  const known = loadAbilities(o.folder);
+  const use = design.use.map((id) => known.find((a) => a.id === id)!);
+  const prompt = o.said.join("\n");
+  const whole = (world: unknown) => compose(o.concept, b, use, prompt, world);
+  let round = 0;
+  const map = await drawMap(
+    o,
+    b,
+    [],
+    (world) =>
+      o.local("map-check", () => {
+        const trial = tryGame(
+          () => whole(world),
+          `${o.dir}/maps/look-${o.build}-${Date.now()}-${++round}`,
+        );
+        return [
+          ...trial.findings,
+          ...(trial.spec ? reviewGame(o.concept, b, trial.spec, known) : []),
+        ];
+      }),
+    {
+      world: design.drawn ?? design.world,
+      findings: findings.map(
+        (f) =>
+          `Seen in the picture ${f.picture}: ${f.seen} ${f.why} ${f.change}`,
+      ),
+    },
+  );
+  return { ...design, ...map, spec: whole(map.world) };
+}
 /** Concept, blueprint, map and code, in this order. `lost` starts a second try. */
 export async function designGame(
   o: Studio,
@@ -795,6 +1005,7 @@ export async function designGame(
     loadLibrary(),
   );
   let world: unknown;
+  let drawn = before?.design.drawn;
   let round = 0;
   /** The game without what still has to be written, through every check. */
   const stands = (candidate: unknown) =>
@@ -825,28 +1036,11 @@ export async function designGame(
         last = { world: before.design.world, findings: findings.slice(0, 16) };
       else world = before.design.world;
     }
-    for (let i = 0; !world && i < maxDrafts; i++) {
-      const answer = (await o.ask(
-        "level-builder",
-        levelRequest(concept, b, ways, last),
-      )) as { world?: unknown };
-      // Asked again with its own short words. Unpacked kits are thousands of lines.
-      const short = structuredClone(answer.world);
-      answer.world = unpackKit(answer.world);
-      const findings = World.safeParse(answer.world).success
-        ? [
-            ...(await stands(answer.world)),
-            ...plainThings(World.parse(answer.world)),
-          ]
-        : World.safeParse(answer.world)
-            .error!.issues.slice(0, 16)
-            .map((x) => x.path.join(".") + ": " + x.message);
-      if (findings.length)
-        last = { world: short, findings: findings.slice(0, 16) };
-      else world = answer.world;
+    if (!world) {
+      const map = await drawMap(o, b, ways, stands, last);
+      world = map.world;
+      drawn = map.drawn;
     }
-    if (!world)
-      throw Error("No playable map: " + last!.findings.slice(0, 3).join("; "));
     o.save("world.json", world);
   } else {
     const findings = await stands(undefined);
@@ -898,6 +1092,7 @@ export async function designGame(
   return {
     blueprint: b,
     world,
+    drawn,
     use: use.map((a) => a.id),
     lessons,
     weeks,

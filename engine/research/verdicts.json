@@ -1,0 +1,53 @@
+{
+  "note": "What people said about finished games, turned into rules for every later game. Add one whenever a criticism would be true for other games too. Never name a game here.",
+  "verdicts": [
+    {
+      "id": "full-but-empty",
+      "said": "Everything is full and still looks empty, houses are just put there.",
+      "rule": "Things belong together in groups with a reason. Every building has a way to its door and signs of the people who use it.",
+      "for": ["map", "critic"]
+    },
+    {
+      "id": "says-what-it-is",
+      "said": "The wheel carries balls, those are not even real seats.",
+      "rule": "Every thing shows what it is for at one look: seats to sit on, handles to hold, doors to go through. No bare balls, plates or boxes in place of the real part.",
+      "for": ["map", "things", "critic"]
+    },
+    {
+      "id": "no-geometry",
+      "said": "It has a geometry vibe, not a Roblox vibe.",
+      "rule": "Nothing looks like a lesson in geometry. Large plain surfaces get studs, layers, trims, stripes or things on them.",
+      "for": ["map", "things", "critic"]
+    },
+    {
+      "id": "idea-at-once",
+      "said": "What is this idea supposed to be?",
+      "rule": "Whoever sees only one picture can say what a player does here and what they get for it.",
+      "for": ["critic"]
+    },
+    {
+      "id": "landmark-no-target",
+      "said": "Why do you throw into the chicken?",
+      "rule": "The largest thing in sight is the thing the game is about, or it is clearly scenery. A landmark that stands where the player aims is taken for the target.",
+      "for": ["map", "critic"]
+    },
+    {
+      "id": "real-places",
+      "said": "You throw into different maps, not into the sky.",
+      "rule": "A zone, level or world a player reaches is a place of its own with ground, buildings and residents, not a coloured sky with things floating in it.",
+      "for": ["map", "critic"]
+    },
+    {
+      "id": "strength-shows",
+      "said": "Weak ones should look weaker, strong ones completely insane.",
+      "rule": "The stronger or rarer something is, the larger it is itself and the louder its moment gets: light, shaking ground, rays, sky. The usual stays small, so that the rare one hits. Rare creatures are giants with sharp silhouettes, horns, wings, armour and glowing veins, not small round ones in another colour.",
+      "for": ["things", "critic"]
+    },
+    {
+      "id": "not-blank",
+      "said": "It looks like a bad copy because it is so blank and ugly.",
+      "rule": "Colours are strong and clean, neighbours differ clearly in tone, nothing is pale, greyish or washed out unless the mood of the game asks for it. Ground, sky and special things never share one tone.",
+      "for": ["map", "things", "critic"]
+    }
+  ]
+}

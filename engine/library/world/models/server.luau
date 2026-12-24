@@ -10,4 +10,8 @@ function S:Make(name: string, options: any): Model
 	S.skin:Mark(model, name, options)
 	return model
 end
+--- How wide a model stands on the ground at scale 1.
+function S:Span(name: string): number
+	return S.rules.span(assert(S.book[name], "Unknown model " .. name))
+end
 return S
