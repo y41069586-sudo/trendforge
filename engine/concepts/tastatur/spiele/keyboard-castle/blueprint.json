@@ -1,0 +1,875 @@
+{
+  "theme": "A castle made of keyboards on a giant desk",
+  "genres": ["tycoon"],
+  "loop": "Run over the keys of your own giant keyboard, hit the ones that glow, jump on ENTER and send a wave of clicks through the building. The coins buy the next piece of it: a house, an empire, a castle, all made of keys, and every piece earns by itself.",
+  "progression": [
+    "The second row of keys after half a minute, the first room after two",
+    "A complete keyboard house after about four minutes",
+    "Three storeys, two wings with towers and the EMPIRE sign after half an hour",
+    "Wall, gate, four towers, roof deck and golden crown after about an hour, then a new empire with double coins"
+  ],
+  "sessionMinutes": 30,
+  "decisions": [
+    {
+      "what": "Everything one stands on is a keyboard",
+      "choice": "The yard is a keyboard 84 studs wide with real rows. The floors of the house, the wings, the roof deck and every step of the stairs are keys too. All of them sink, click and spring back.",
+      "because": "The customer wants to walk on keyboards and hear them, so there is no other floor on the plot.",
+      "serves": ["core", "wish4", "wish5", "mood"]
+    },
+    {
+      "what": "Twenty-four pieces",
+      "choice": "One round plate sells the next piece, the sign next to it shows name and price. Rows of keys first, then floor, walls and roof of a house, then stairs, storeys, wings, towers and a sign for the empire, then wall, gate, towers, deck and crown for the castle.",
+      "because": "One clear next wish is easier than a long list, and each purchase is seen from the other side of the desk.",
+      "serves": ["today", "wish2", "wish6", "wish11"]
+    },
+    {
+      "what": "Walls made of keys",
+      "choice": "Every wall, roof, tower and battlement is built from single keys with a case, a lighter face and letters. HOME stands over the door, ENTER over the gate, the chimney is an ESC key.",
+      "because": "A box in a colour is no keyboard. Gaps, faces and letters make it one from afar.",
+      "serves": ["fresh1", "hero", "wish8", "wish1"]
+    },
+    {
+      "what": "Pieces fly in",
+      "choice": "After a purchase the keys jump out of the keyboard one by one and snap into the wall with rising clicks. A finished stage gets a ride of the camera around the building.",
+      "because": "Building is the reward, so it has to be watched and heard, and only four times it may hold somebody up.",
+      "serves": ["surprise", "special", "camera", "wish7"]
+    },
+    {
+      "what": "The wave",
+      "choice": "After six glowing keys ENTER lights up. The wave runs from there through floors, stairs and walls up to the top, the faster the keys were hit the stronger it is. Every tenth wave is golden.",
+      "because": "This is the skill, the best sound of the game and the moment others see from their own plot.",
+      "serves": ["skill", "fresh2", "core"]
+    },
+    {
+      "what": "Higher pays more",
+      "choice": "A step in the house pays double, on the second floor three times, on the third five times and on the roof deck eight times as much as in the yard.",
+      "because": "Whoever builds upwards wants to be up there and not down in the yard.",
+      "serves": ["fresh3", "wish3"]
+    },
+    {
+      "what": "Five plots on one desk",
+      "choice": "All buildings stand around the middle with the name of the owner over the gate. Guests may walk in and click along. A giant CAPS LOCK needs everybody at once and doubles all coins for a minute.",
+      "because": "A castle is only worth something if others walk past it.",
+      "serves": ["social", "fresh4"]
+    },
+    {
+      "what": "A desk full of giant things",
+      "choice": "Mug, cookies, lamp, books, headphones, speakers, controller, cube and pencils stand around the plots like hills, behind them the walls, windows and shelves of the room. No animals and no figures.",
+      "because": "Only things everybody knows show how small the player is, and the customer asked for keyboards and nothing alive.",
+      "serves": ["place", "light", "wish9", "colours"]
+    },
+    {
+      "what": "After the crown",
+      "choice": "Starting anew costs once more, the plot is empty again, everything pays double and the next castle has other colours. The building also earns while somebody is away.",
+      "because": "The last purchase should not be the end, and a known building in new stuff is worth showing again.",
+      "serves": ["week", "tomorrow"]
+    },
+    {
+      "what": "What is sold",
+      "choice": "Double coins, typing fingers, faster feet and three coin packs. Shoes and purses for coins at the shop.",
+      "because": "Every piece and every sound can be reached without paying.",
+      "serves": ["sale"]
+    }
+  ],
+  "ground": {
+    "from": "own",
+    "draw": "A giant desk, step 4, ground Plastic eebc86 with checker, surround open. In the middle Start (48 x 88) with a small finished castle on books and two signs, next to it Middle (scenery, 64 x 88) with free space of 34 x 26 in its centre for the key everybody presses. Around it five areas Plot1 to Plot5 (landmark, 120 x 128, one accent colour each, entrance towards the middle), two north, two south, one west, each with a flat keyboard case 26 studs in front of its centre and nothing else, the building is made by the game. East of the middle Shop (opens Shop) and Gifts (opens Rewards), each with an own stall. At the corners and in the east scenery of giant things: Reading (books, lamp, cactus), Snacks (mug, cookies, jar), Gaming (controller, cube, computer mouse), Music (headphones, speakers), Garden (large keys, pencils, clock). In the sky the walls of the room with window, shelves, posters and fairy lights. No animals, no faces, no figures.",
+    "serves": ["place", "social", "hero", "colours"]
+  },
+  "systems": [
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "vivid",
+        "brightness": 1,
+        "fog": 0.05,
+        "tint": "#fff4ea"
+      },
+      "serves": ["light"]
+    },
+    {
+      "id": "world/triggers",
+      "config": {},
+      "serves": ["core"]
+    },
+    {
+      "id": "world/models",
+      "config": {},
+      "serves": ["hero"]
+    },
+    {
+      "id": "player/motion",
+      "config": {},
+      "serves": ["core"]
+    },
+    {
+      "id": "core/save",
+      "config": {},
+      "serves": ["tomorrow"]
+    },
+    {
+      "id": "fx/feel",
+      "config": {
+        "mood": "calm",
+        "voice": "toy",
+        "music": 0.12,
+        "camera": 0.6
+      },
+      "serves": ["mood", "wish4"]
+    },
+    {
+      "id": "fx/spectacle",
+      "config": {
+        "force": 0.9
+      },
+      "serves": ["surprise"]
+    },
+    {
+      "id": "economy/currency",
+      "config": {
+        "cap": 1000000000000000,
+        "maxFactor": 100
+      },
+      "serves": ["today", "wish3"]
+    },
+    {
+      "id": "economy/shop",
+      "config": {
+        "offers": [
+          {
+            "key": "Socks",
+            "label": "Fluffy socks",
+            "about": "+15% speed",
+            "icon": "sock",
+            "price": 300,
+            "kind": "upgrade"
+          },
+          {
+            "key": "Wallet",
+            "label": "Coin purse",
+            "about": "1.25x coins",
+            "icon": "wallet",
+            "price": 9000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "Sneakers",
+            "label": "Spring sneakers",
+            "about": "+30% speed",
+            "icon": "shoe",
+            "price": 120000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "Trail",
+            "label": "Rainbow trail",
+            "about": "A trail behind you",
+            "icon": "trail",
+            "price": 900000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "Piggy",
+            "label": "Piggy bank",
+            "about": "1.5x coins",
+            "icon": "piggy",
+            "price": 4000000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "Rocket",
+            "label": "Rocket socks",
+            "about": "+50% speed",
+            "icon": "rocket",
+            "price": 20000000,
+            "kind": "upgrade"
+          },
+          {
+            "key": "Vault",
+            "label": "Money bag",
+            "about": "2x coins",
+            "icon": "moneybag",
+            "price": 60000000,
+            "kind": "upgrade"
+          }
+        ]
+      },
+      "serves": ["wish10", "sale"]
+    },
+    {
+      "id": "player/perks",
+      "config": {
+        "upgrades": [
+          {
+            "key": "Socks",
+            "effect": "speed",
+            "value": 1.15
+          },
+          {
+            "key": "Wallet",
+            "effect": "coins",
+            "value": 1.25
+          },
+          {
+            "key": "Sneakers",
+            "effect": "speed",
+            "value": 1.3
+          },
+          {
+            "key": "Trail",
+            "effect": "trail",
+            "value": 1,
+            "color": "ff8fc4"
+          },
+          {
+            "key": "Piggy",
+            "effect": "coins",
+            "value": 1.5
+          },
+          {
+            "key": "Rocket",
+            "effect": "speed",
+            "value": 1.5
+          },
+          {
+            "key": "Vault",
+            "effect": "coins",
+            "value": 2
+          }
+        ],
+        "passes": [
+          {
+            "key": "DoubleCoins",
+            "effect": "coins",
+            "value": 2
+          },
+          {
+            "key": "FastFeet",
+            "effect": "speed",
+            "value": 1.4
+          }
+        ],
+        "products": [
+          {
+            "key": "CoinsSmall",
+            "coins": 5000
+          },
+          {
+            "key": "CoinsLarge",
+            "coins": 250000
+          },
+          {
+            "key": "CoinsHuge",
+            "coins": 20000000
+          }
+        ]
+      },
+      "serves": ["sale", "wish10"]
+    },
+    {
+      "id": "economy/rewards",
+      "config": {
+        "days": [200, 1500, 10000, 60000, 300000, 1500000, 10000000]
+      },
+      "serves": ["tomorrow"]
+    },
+    {
+      "id": "ui/dock",
+      "config": {
+        "side": "left"
+      },
+      "serves": ["wish6"]
+    },
+    {
+      "id": "ui/hud",
+      "config": {
+        "stats": "bottom"
+      },
+      "serves": ["start", "today"]
+    },
+    {
+      "id": "ui/guide",
+      "config": {
+        "delay": 10
+      },
+      "serves": ["start"]
+    },
+    {
+      "id": "ui/notify",
+      "config": {},
+      "serves": ["social"]
+    }
+  ],
+  "style": {
+    "title": "FredokaOne",
+    "body": "FredokaOne",
+    "panel": "#fffaf4",
+    "ink": "#2b2440",
+    "soft": "#6a5f86",
+    "accent": "#ff6fb5",
+    "second": "#2fd3c0",
+    "edge": "#2b2440",
+    "corner": 16,
+    "outline": 3,
+    "lettering": 3,
+    "solid": 1,
+    "motion": 0.8,
+    "depth": 6,
+    "gloss": 0.6,
+    "variety": 0.8,
+    "frame": "tag",
+    "catalog": "shelf",
+    "surface": "none",
+    "presence": "loud"
+  },
+  "extras": [
+    {
+      "what": "goals",
+      "serves": ["today"]
+    },
+    {
+      "what": "daily",
+      "serves": ["tomorrow"]
+    },
+    {
+      "what": "codes",
+      "serves": ["wish10"]
+    },
+    {
+      "what": "events",
+      "serves": ["social"]
+    }
+  ],
+  "monetization": {
+    "gamePasses": [
+      {
+        "key": "DoubleCoins",
+        "name": "Double coins",
+        "description": "2x coins, for good",
+        "priceRobux": 199,
+        "grants": "coins:2"
+      },
+      {
+        "key": "RobotHands",
+        "name": "Typing fingers",
+        "description": "Four unseen fingers type along while you are here",
+        "priceRobux": 149,
+        "grants": "hands:4"
+      },
+      {
+        "key": "FastFeet",
+        "name": "Fast feet",
+        "description": "+40% speed, for good",
+        "priceRobux": 99,
+        "grants": "speed:1.4"
+      }
+    ],
+    "products": [
+      {
+        "key": "CoinsSmall",
+        "name": "Bag of coins",
+        "description": "5,000 coins",
+        "priceRobux": 49,
+        "grants": "coins:5000"
+      },
+      {
+        "key": "CoinsLarge",
+        "name": "Chest of coins",
+        "description": "250,000 coins",
+        "priceRobux": 199,
+        "grants": "coins:250000"
+      },
+      {
+        "key": "CoinsHuge",
+        "name": "Vault of coins",
+        "description": "20,000,000 coins",
+        "priceRobux": 499,
+        "grants": "coins:20000000"
+      }
+    ]
+  },
+  "use": [],
+  "missing": [
+    {
+      "id": "key-castle",
+      "title": "A building made of keyboards that grows with every purchase",
+      "play": "Each player owns an area Plot. The yard is a keyboard, keys sink, click and pay. One key glows, after six of them ENTER starts a wave through the whole building, stronger for fast feet, every tenth one golden. A round plate sells 24 pieces in order, each a part of a house, an empire and a castle built from single keys, floors and stairs are keys to walk on that pay more higher up. New keys fly out of the keyboard and snap in place. Pieces earn every second, also for a while after leaving. Key sounds and typing fingers are bought at a second plate and in a window. After the crown one can start anew with double coins. The large key in Middle sinks only under everybody and doubles coins for a minute.",
+      "why": "Nothing in the library knows keys under the feet or a building that grows from single keys.",
+      "serves": [
+        "core",
+        "special",
+        "surprise",
+        "skill",
+        "start",
+        "hero",
+        "fresh1",
+        "fresh2",
+        "fresh3",
+        "fresh4",
+        "social",
+        "wish1",
+        "wish2",
+        "wish3",
+        "wish4",
+        "wish5",
+        "wish6",
+        "wish8",
+        "wish12"
+      ],
+      "tune": {
+        "board": {
+          "value": "Plot",
+          "says": "Id of the areas with a keyboard and a building, a number follows"
+        },
+        "together": {
+          "value": "Middle",
+          "says": "Id of the area with the key everybody presses together"
+        },
+        "prices": {
+          "value": [
+            44, 160, 250, 660, 1200, 2300, 4300, 8400, 15000, 31000, 49000,
+            93000, 180000, 260000, 460000, 810000, 1400000, 2700000, 4600000,
+            8300000, 12000000, 28000000, 56000000, 95000000
+          ],
+          "says": "Coins for each piece of the building in order"
+        },
+        "pays": {
+          "value": [
+            2, 2, 4, 7, 9, 15, 24, 39, 63, 100, 160, 260, 340, 510, 770, 1200,
+            1800, 2700, 4000, 6000, 9000, 14000, 21000, 31000
+          ],
+          "says": "Coins a second each piece adds"
+        },
+        "empirePrice": {
+          "value": 150000000,
+          "says": "Coins for starting anew with double coins once the castle is complete"
+        },
+        "share": {
+          "value": 0.04,
+          "says": "Part of the income per second every click pays on top"
+        },
+        "lights": {
+          "value": 6,
+          "says": "Glowing keys before ENTER starts a wave"
+        },
+        "first": {
+          "value": ["F", "J", "S", "K", "D", "L"],
+          "says": "Keys that glow in the first round, everybody begins the same way"
+        },
+        "limits": {
+          "value": [1.1, 1.7, 2.6],
+          "says": "Average seconds from one glowing key to the next for the best, the second and the third wave"
+        },
+        "waveSeconds": {
+          "value": 3,
+          "says": "Seconds of income a wave pays, times its strength"
+        },
+        "lead": {
+          "value": 1,
+          "says": "1 if building is the main thing of the game: it sets the goal and players start on their own keyboard"
+        },
+        "zoom": {
+          "value": 30,
+          "says": "Studs between camera and player at the start"
+        },
+        "golden": {
+          "value": 10,
+          "says": "Every how many waves one is golden"
+        },
+        "cheers": {
+          "value": ["NICE!", "GREAT!", "PERFECT!", "UNREAL!", "GOLDEN WAVE!"],
+          "says": "Word for each strength of a wave"
+        },
+        "grades": {
+          "value": ["ffffff", "6fe3ff", "8ce04a", "ff6fb5", "ffc21f"],
+          "says": "Light of a moment from weak to strong"
+        },
+        "sounds": {
+          "value": [
+            "Clicky",
+            "Butter",
+            "Wood",
+            "Jelly",
+            "Ice",
+            "Chocolate",
+            "Gold",
+            "Galaxy"
+          ],
+          "says": "Names of the key sounds"
+        },
+        "soundPrices": {
+          "value": [0, 190, 1700, 12000, 70000, 350000, 2000000, 9400000],
+          "says": "Coins for each sound, the first is free"
+        },
+        "soundPays": {
+          "value": [1, 1.5, 2, 3, 4, 6, 8, 12],
+          "says": "Factor on every click for each sound"
+        },
+        "soundColors": {
+          "value": [
+            "",
+            "ffe58a",
+            "c98f5f",
+            "ff9fce",
+            "a8e6ff",
+            "8a5a44",
+            "ffc83d",
+            "7a5cff"
+          ],
+          "says": "Colour of the keys to walk on for each sound, empty for the mixed colours"
+        },
+        "soundMaterials": {
+          "value": [
+            "SmoothPlastic",
+            "SmoothPlastic",
+            "Wood",
+            "Glass",
+            "Ice",
+            "SmoothPlastic",
+            "Metal",
+            "SmoothPlastic"
+          ],
+          "says": "Roblox material of the keys for each sound"
+        },
+        "soundKinds": {
+          "value": [
+            "click",
+            "soft",
+            "soft",
+            "soft",
+            "click",
+            "soft",
+            "click",
+            "click"
+          ],
+          "says": "Which press of fx/feel it is: click or soft"
+        },
+        "soundSpeeds": {
+          "value": [1.15, 0.62, 0.82, 0.5, 1.6, 0.7, 1.3, 0.95],
+          "says": "Pitch of the click for each sound"
+        },
+        "soundBodies": {
+          "value": [
+            "",
+            "thud",
+            "thud",
+            "splash",
+            "bell",
+            "thud",
+            "bell",
+            "bell"
+          ],
+          "says": "What sounds along: thud, splash, bell or nothing"
+        },
+        "volume": {
+          "value": 0.9,
+          "says": "Loudness of the clicks"
+        },
+        "handPrice": {
+          "value": 450,
+          "says": "Coins for the first typing hand"
+        },
+        "handGrowth": {
+          "value": 3.4,
+          "says": "Factor on the price for every further typing hand"
+        },
+        "maxHands": {
+          "value": 10,
+          "says": "Most typing hands somebody can buy"
+        },
+        "handsPass": {
+          "value": "RobotHands",
+          "says": "Key of the game pass with typing hands, empty for none"
+        },
+        "passHands": {
+          "value": 4,
+          "says": "Typing hands of that pass"
+        },
+        "awayHours": {
+          "value": 10,
+          "says": "Hours an empire goes on earning while its owner is away"
+        },
+        "awayShare": {
+          "value": 0.3,
+          "says": "Part of the income during that time"
+        },
+        "togetherShare": {
+          "value": 1,
+          "says": "Part of the players that has to stand on the large key"
+        },
+        "togetherSeconds": {
+          "value": 60,
+          "says": "Seconds of double coins after it"
+        },
+        "togetherRest": {
+          "value": 180,
+          "says": "Seconds until the large key works again"
+        },
+        "colors": {
+          "value": ["ff8fc4", "45d9c0", "ffd23f", "5bb8ff", "a98bff", "ff9d5c"],
+          "says": "Colours of the keys to walk on"
+        },
+        "accents": {
+          "value": ["ff6fb5", "3fa9ff", "ffc21f", "2fcfae", "9a6bff"],
+          "says": "Colour of the building for each plot"
+        },
+        "roofs": {
+          "value": ["7a4fd8", "ff5f8f", "2f9fe0", "ff8a3d", "ffb91f"],
+          "says": "Colour of the roofs for each plot"
+        },
+        "stuffs": {
+          "value": ["ffeed8", "4a4380", "ffe08a"],
+          "says": "Bright keys of the building for the first, second and third empire, then again"
+        },
+        "enter": {
+          "value": "ff4f9a",
+          "says": "Colour of ENTER"
+        },
+        "space": {
+          "value": "8f63ea",
+          "says": "Colour of the space bar"
+        },
+        "glow": {
+          "value": "fff27a",
+          "says": "Light of the key that is next"
+        },
+        "hole": {
+          "value": "cfc4ee",
+          "says": "Colour of a place without a key"
+        },
+        "preview": {
+          "value": "7fd8ff",
+          "says": "Colour of the glass that shows the next piece"
+        },
+        "say": {
+          "value": [
+            "CAPS LOCK",
+            "",
+            "CAPS LOCK!",
+            "Double coins for everybody!"
+          ],
+          "says": "Text on the large key, a spare one, the cheer and the message when it is down"
+        }
+      },
+      "scenarios": [
+        "Six glowing keys and ENTER send a wave",
+        "The next piece is bought at the round plate",
+        "The building earns by itself",
+        "Keys inside the house pay more",
+        "A complete castle starts anew with double coins",
+        "The large key needs everybody"
+      ]
+    }
+  ],
+  "numbers": {
+    "unit": "waves",
+    "repeat": 20,
+    "minutes": 30,
+    "slow": {
+      "progress": 1,
+      "coins": 8000
+    },
+    "fast": {
+      "progress": 1,
+      "coins": 60000
+    },
+    "why": "A simulation of a player who buys the cheapest thing first: a new piece after 20 seconds, 1, 2, 3, 4, 6, 7 and 9 minutes, the empire after 27 and the castle after 63. No wait is longer than four minutes. Coins per wave grow with every piece, the values here only cover the first half hour.",
+    "goals": [
+      {
+        "what": "Golden wave",
+        "by": "repeats",
+        "values": [10],
+        "again": true,
+        "gives": "Every tenth wave is golden, shakes the desk and pays five times",
+        "in": "key-castle.golden"
+      },
+      {
+        "what": "The next piece of the house",
+        "by": "coins",
+        "values": [44, 160, 250, 660],
+        "again": false,
+        "gives": "More keys, then the first room",
+        "in": "key-castle.prices"
+      },
+      {
+        "what": "Next key sound",
+        "by": "coins",
+        "values": [190, 1700, 12000, 70000, 350000, 2000000],
+        "again": false,
+        "gives": "Another click, another look and more coins for every step",
+        "in": "key-castle.soundPrices"
+      },
+      {
+        "what": "A typing finger",
+        "by": "coins",
+        "values": [450],
+        "again": false,
+        "gives": "Clicks along by itself",
+        "in": "key-castle.handPrice"
+      },
+      {
+        "what": "The keyboard house is complete",
+        "by": "coins",
+        "values": [1200],
+        "again": false,
+        "gives": "A roof, a ride around the house and a new name",
+        "in": "key-castle.prices"
+      },
+      {
+        "what": "Stairs, storeys and wings",
+        "by": "coins",
+        "values": [
+          2300, 4300, 8400, 15000, 31000, 49000, 93000, 180000, 260000
+        ],
+        "again": false,
+        "gives": "A taller building and floors that pay more",
+        "in": "key-castle.prices"
+      },
+      {
+        "what": "Lights, walls and gate of the castle",
+        "by": "coins",
+        "values": [810000, 1400000, 2700000, 4600000],
+        "again": false,
+        "gives": "The outline turns from a tower block into a castle",
+        "in": "key-castle.prices"
+      },
+      {
+        "what": "The keyboard empire is complete",
+        "by": "coins",
+        "values": [460000],
+        "again": false,
+        "gives": "Three storeys, two towers and the EMPIRE sign",
+        "in": "key-castle.prices"
+      },
+      {
+        "what": "The keyboard castle is complete",
+        "by": "coins",
+        "values": [95000000],
+        "again": false,
+        "gives": "Wall, gate, towers and a golden crown",
+        "in": "key-castle.prices"
+      },
+      {
+        "what": "A new empire",
+        "by": "coins",
+        "values": [150000000],
+        "again": false,
+        "gives": "Other colours and double coins",
+        "in": "key-castle.empirePrice"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Running, a wave and the first purchase",
+      "steps": [
+        {
+          "do": "join",
+          "who": "Mia"
+        },
+        {
+          "do": "wait",
+          "seconds": 2
+        },
+        {
+          "do": "go",
+          "who": "Mia",
+          "at": "landmark@1/Keys/Socket_F"
+        },
+        {
+          "do": "go",
+          "who": "Mia",
+          "at": "landmark@1/Keys/Socket_J"
+        },
+        {
+          "do": "go",
+          "who": "Mia",
+          "at": "landmark@1/Keys/Socket_S"
+        },
+        {
+          "do": "go",
+          "who": "Mia",
+          "at": "landmark@1/Keys/Socket_K"
+        },
+        {
+          "do": "go",
+          "who": "Mia",
+          "at": "landmark@1/Keys/Socket_D"
+        },
+        {
+          "do": "go",
+          "who": "Mia",
+          "at": "landmark@1/Keys/Socket_L"
+        },
+        {
+          "do": "go",
+          "who": "Mia",
+          "at": "landmark@1/Keys/Socket_ENTER"
+        },
+        {
+          "do": "wait",
+          "seconds": 1
+        },
+        {
+          "do": "use",
+          "who": "Mia",
+          "at": "landmark@1/Keys/Build"
+        },
+        {
+          "do": "wait",
+          "seconds": 2
+        },
+        {
+          "do": "expect",
+          "who": "Mia",
+          "attribute": "Built",
+          "op": "is",
+          "value": 1
+        },
+        {
+          "do": "expect",
+          "who": "Mia",
+          "attribute": "Coins",
+          "op": "remember"
+        },
+        {
+          "do": "wait",
+          "seconds": 4
+        },
+        {
+          "do": "expect",
+          "who": "Mia",
+          "attribute": "Coins",
+          "op": "changed"
+        }
+      ]
+    }
+  ],
+  "proof": [
+    {
+      "point": "core",
+      "scenario": "Running, a wave and the first purchase"
+    },
+    {
+      "point": "special",
+      "scenario": "The next piece is bought at the round plate"
+    },
+    {
+      "point": "skill",
+      "scenario": "Six glowing keys and ENTER send a wave"
+    },
+    {
+      "point": "social",
+      "scenario": "The large key needs everybody"
+    },
+    {
+      "point": "fresh4",
+      "scenario": "The large key needs everybody"
+    },
+    {
+      "point": "fresh3",
+      "scenario": "Keys inside the house pay more"
+    }
+  ],
+  "open": []
+}

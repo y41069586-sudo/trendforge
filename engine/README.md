@@ -343,6 +343,8 @@ The engine adds only extras the blueprint lists. `likeness` says how much two ga
 
 `concepts/wurf-ei/spiele/egg-up/` is the first game after a named hit ("Recreate Throw An Egg Into Space completely"). Kept close: launch meter, camera ride past twelve maps in which the egg lands and hatches, distances, outline with odds, strength from lifting, levels, trails, twelve layers, pens, growth, offline coins, passes, codes, trading and the kind of map. Own: name, sixty creatures, twelve bars, all models, texts, prices, map in detail and the twist: what hatched falls back and has to be caught (`SkyCatch`, proven by four scenarios that fail without it). Sources were public pages about the game, nobody played it.
 
+`concepts/tastatur/spiele/keyboard-castle/` ("Build a Keyboard Castle") came from a loose wish of the owner ("a keyboard empire that grows with every upgrade, ASMR"). The yard is a keyboard to run on, 24 purchases build a house, an empire and a castle from single keys (`CastleRules`, one table for server, client and scenarios). A first version with invented animals was thrown away by the owner, the two rules `nothing-unasked` and `growth-stands-there` in `research/verdicts.json` come from that. What the official run changed for every game: a blueprint's own scenarios are only played once missing abilities are written (`unfinished`), the dock opens more columns instead of leaving a phone, and `live.luau` starts its camera where the attribute `StartZoom` of the player says.
+
 Limits: nobody has seen these games in Studio. Weight, timing under real latency, camera and sound are unjudged. The emulated server cannot restart, so what is saved for tomorrow is not proven by a scenario.
 
 ## Learning a mechanic the engine does not know

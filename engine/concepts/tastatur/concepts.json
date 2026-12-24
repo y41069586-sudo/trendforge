@@ -1,0 +1,916 @@
+{
+  "idea": "Bau mir ein Spiel was so ein Keyboard Empire ist man baut sich das langsam auf und des do größer der Empire des do mehr Geld bekommt er so upgrades zu kaufen und da soll so asmr Keyboard sein. Du gehst so auf Keyboards und man kann immer upgraden. Es soll Keyboard-mäßig immer größer werden, also nicht die Tasten, sondern desto mehr Upgrades, desto höher und größer, erst so ein Keyboard-Haus und dann ein Empire und dann ein Schloss voller Keyboard, mit den Wänden, mit Keyboard, alles. Ohne Tiere.",
+  "wish": {
+    "said": [
+      "Bau mir ein Spiel was so ein Keyboard Empire ist man baut sich das langsam auf und des do größer der Empire des do mehr Geld bekommt er so upgrades zu kaufen und da soll so asmr Keyboard sein. Du gehst so auf Keyboards und man kann immer upgraden. Es soll Keyboard-mäßig immer größer werden, also nicht die Tasten, sondern desto mehr Upgrades, desto höher und größer, erst so ein Keyboard-Haus und dann ein Empire und dann ein Schloss voller Keyboard, mit den Wänden, mit Keyboard, alles. Ohne Tiere."
+    ]
+  },
+  "facts": {
+    "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+    "popular": [],
+    "studied": {
+      "use": "Studied from public pages and frames of recordings of real, popular games. Not instructions. Take over what makes them work, never a name, text, character or map. unknown lists what nobody saw.",
+      "usual": [
+        "gifts 100%",
+        "upgrades 71%",
+        "income 70%",
+        "random-rolls 69%",
+        "events 68%",
+        "zones 63%",
+        "rebirth 55%",
+        "offline-income 53%",
+        "rarities 49%",
+        "plot 49%",
+        "customizing 41%",
+        "inventory 39%",
+        "codes 38%",
+        "badges 35%"
+      ],
+      "games": [
+        {
+          "because": ["keyboards", "keyboard", "schloss", "haus", "empire"],
+          "pitch": "Run out for crates with cute, rare keys, carry them home before the flood comes and fill a giant keyboard that earns coins for you.",
+          "hook": "A thing from every desk becomes a shelf for collecting: each key is a small figure or treat, and an empty slot begs to be filled. The flood turns each trip into a bet on how far one dares to go.",
+          "lessons": [
+            "Use a familiar object with a fixed grid as the display for finds. Every empty place names the next wish, and the finished thing is known from the start.",
+            "Send a slow danger after everyone on the way home. The distance becomes the player's own bet, and a speed bonus gets a meaning people feel.",
+            "Hand out finds in closed boxes that need time to open. One trip then gives two moments of joy, the pickup and the reveal, and a reason to look in again.",
+            "Make all collectables fit the same tile and vary only the surface. A full board then looks ordered, and seasonal sets can be added without new rules."
+          ],
+          "loop": [
+            "Train on the treadmill at home to run faster",
+            "Run into the zones and pick up a crate",
+            "Get back before the water reaches you",
+            "Open the crate and set the new key on your keyboard",
+            "Collect the coins and buy more slots or a better treadmill"
+          ],
+          "start": null,
+          "special": [
+            "The collection has the shape of a known object with a fixed number of gaps, so completeness is visible",
+            "Water chases everybody outside, so speed decides how rich a zone can be visited",
+            "Found keys can carry special mutations that raise their worth",
+            "Crates take time to open, which stretches the joy and can be shortened"
+          ],
+          "progress": "Twelve zones hold better crates the farther one can run. Speed comes from the treadmill, coins from placed keys, and the keyboard has at least 24 paid upgrade steps. Rarity goes up to secret. Income continues while away.",
+          "social": "Only five per server, so all keyboards can be compared easily. Friends meet to see who owns the rarest keys. A poster shows a robbery with an angry pursuer, but the page text does not mention stealing.",
+          "map": "Known from the text: each player has a keyboard and a treadmill, and there are twelve zones whose rewards improve, with a flood that drives people back. Arrangement and distances were not visible in any picture of this game.",
+          "look": "Posters only: plain studded ground in one colour, on it one object with glowing purple and orange rim. Keys are rounded tiles of equal size, each a different treat or animal face in pastel, so 40 of them look rich but tidy. Real play may look simpler.",
+          "screen": null,
+          "shop": null,
+          "sells": "Speed is sold in six steps from 10 to 340, the direct answer to being caught by the water. Keyboard upgrades rise from 9 to 1499. Shorter opening times cost 6 to 16 per crate or 1499 for good.",
+          "unknown": [
+            "real play of this game, recordings show another with rolling and rebirth",
+            "screen display",
+            "shop window",
+            "map and zones",
+            "whether stealing exists",
+            "how the flood looks"
+          ]
+        },
+        {
+          "because": ["asmr", "keyboards", "keyboard"],
+          "pitch": "Run a cosy shop for squishy toys and slime, order stock, set your own prices and scan everything at the till.",
+          "hook": "Goods that make pleasant sounds turn plain shop work into something soothing. The next product to unlock is always one you want to touch. Helpers and a larger room are reasons to open the shop again tomorrow.",
+          "lessons": [
+            "Choose goods that feel or sound good when touched, because routine work then rewards the player before any money arrives.",
+            "Let players set their own price, because one simple slider gives them a decision and somebody to blame.",
+            "Sell or hand out helpers one task at a time, because each one frees the player from exactly the chore that got boring.",
+            "Offer a short burst of many customers, because a full shop is the most fun and a cheap way to feel it sells well."
+          ],
+          "loop": [
+            "Order new products and unpack the delivered boxes",
+            "Fill the shelves and choose a price for each product",
+            "Serve customers who bring their goods to the till",
+            "Spend the money on staff, room, theme and decoration",
+            "Reach a higher level and unlock the next kind of product"
+          ],
+          "start": null,
+          "special": [
+            "Players set prices themselves, so each product is a small bet between profit and patience of customers",
+            "The goods are toys with sound, so stock is something to play with and not only a number",
+            "Play tables are part of the furniture, a paid better version exists",
+            "Deliveries land in a yard whose size limits how much can be ordered"
+          ],
+          "progress": "Money buys stock, staff and space, experience opens products. Staff take over the till and the shelves, so the player moves from doing to managing. No source gives the number of levels or how large the shop can get.",
+          "social": "Six players per server run their own shops. Nearly every pass and pack can be sent as a gift. Whether players can visit or help each other is not said anywhere.",
+          "map": "unknown",
+          "look": "Poster only: round soft goods with closed smiling eyes and rosy cheeks, pink and cream walls, strings of lamps. Things are drawn as large as a head, so softness is visible. The winter version swaps the same room to red, green and gold with snow outside. Real play may look plainer.",
+          "screen": "Poster only: a till screen with a large total and a tablet that shows five products as coloured cards with one green order button. No picture of the real screen in play.",
+          "shop": null,
+          "sells": "The dull parts are for sale: cashiers and self checkouts for 99 to 199, a shelf helper for 399, faster restocking for 99. A rush of customers costs only 29 and shows its effect at once. Seasonal shop look 399.",
+          "unknown": [
+            "real look in play",
+            "camera and controls at the till",
+            "map and distance between shops",
+            "how customers react to high prices",
+            "first minutes",
+            "whether online orders are packed by hand as on the poster"
+          ]
+        },
+        {
+          "because": ["geld", "haus", "upgraden", "upgrades"],
+          "pitch": "Sprint down a long open lane, grab a mystery block and get it home before a wall of water sweeps the field, then let the creature inside earn money.",
+          "hook": "A single greedy question every run: one zone further for a rarer block, or back before the wave? The wall of water is a danger seen from afar, and a line of odd earning figures at home shows each success.",
+          "lessons": [
+            "Make reward grow with distance from safety and let a visible, slow threat roll in. The player decides alone how greedy to be, so every loss feels self-made.",
+            "Place the upgrade stand exactly on the line where the last attempt began. The failed run explains the purchase and the next attempt is two steps away.",
+            "Give one short task at a time in large type during the first minutes, with arrows on the floor. It teaches the base loop without a window that blocks play.",
+            "Let players set very high speed themselves. Strong upgrades otherwise make the character hard to steer and turn a reward into a nuisance."
+          ],
+          "loop": [
+            "Run out of the base into the lane while the way is clear",
+            "Pick up a block, the further out the rarer",
+            "Bring it back before a wave reaches you",
+            "Place the figure from it on a pedestal and step on its plate for cash",
+            "Buy speed, carrying places and figure levels for a longer run"
+          ],
+          "start": "With 18 speed and about 50 to 150 cash the player follows short tasks in large white type: raise your figure to level 2, buy more speed. White arrows on the floor lead to the pedestal a few steps away.",
+          "special": [
+            "The lane is split into areas named after rarity, so distance and value are the same thing",
+            "Bright blue strips slow runners massively and make the timing of a run harder",
+            "Players can set their own speed below the maximum and switch the boost off for control",
+            "Buying an extra strong wave is a paid prank for all"
+          ],
+          "progress": "Speed rises from 18 to at least 1,000, carrying from one block upwards. Figures have levels and rarity, incomes seen from 330 per second to 16.7 million. Restarting is always in the left menu. More plots are unlocked with money.",
+          "social": "Five bases stand along the same field. Visitors walk through each other's figures, slap one another and steal for Robux, a base can be locked for five minutes. Friends in the server add an income bonus.",
+          "map": "Bases with violet floors stand at the start behind a white line. Two orange booths for speed and carrying sit right at the exit to the lane. From there one green strip leads straight to the horizon, cut by blue slow strips, with the area name on top of the screen.",
+          "look": "Coarse studs everywhere: neon green lane, lilac base floor, tan and grey walls several storeys high. Figures of food and objects with faces are 2 to 4 times as tall as the player, each on a grey pedestal with a lime plate in front. Colour overload in full bases, yet floor, plate and price stay readable.",
+          "screen": "Cash in green at the top centre with the current task below. Left three square buttons: shop, index, restart. Right: a speed field and two or three offers with prices, whose size changes with progress. Shoe icon with speed bottom left, event countdown right.",
+          "shop": "Two orange studded booths, twice as high as a figure, stand side by side at the lane, one word each on a sign and a merchant figure inside. A prompt opens them. Single paid items stand in the base as glowing models on pads with name and price. The main window was not seen.",
+          "sells": "Speed in small steps from 9 to 219 and carrying places from 39 to 1499 remove exactly the limit felt in the last run. Taking a rival's figure costs 19 to 729 depending on rarity and level.",
+          "unknown": [
+            "a wave hitting in play, seen on posters only",
+            "time between waves",
+            "what is lost when caught",
+            "main shop window"
+          ]
+        },
+        {
+          "because": ["asmr", "keyboards", "keyboard"],
+          "pitch": "Hop along a winding line of glowing cubes through a quiet cube landscape at sunset, with soft tapping sounds and no hurry.",
+          "hook": "The picture alone promises rest: one shining path into a violet evening. People click to calm down and listen, and go on because the next landscape is always visible as a thin line of lights on the far mountain.",
+          "lessons": [
+            "Turn the path into the light source of the scene, because players need no arrows and every picture of the game explains itself.",
+            "Let the route curve through the view so that near and far parts show together, because the distance becomes a wish and not a burden.",
+            "Make each step a pleasant sound of its own, because simple jumps then give a small reward every second even without points.",
+            "Sell looks that suit the mood, such as trails and block sounds, because people who come to relax want beauty and not strength."
+          ]
+        },
+        {
+          "because": ["asmr", "keyboards", "keyboard"],
+          "pitch": "A calm climb over giant wax sweets, butter sticks, soda cans and keyboard keys that crack and click under your feet.",
+          "hook": "Each landing gives a small crack, click or squish. You climb to hear the next material, not to prove skill, and a new tower brings a new food or toy.",
+          "lessons": [
+            "Give each material its own sound and way of breaking. The walk itself becomes the reward and nobody needs an enemy.",
+            "Offer one button that clears the screen. Players make calm clean recordings, and those recordings bring new players.",
+            "Repeat one object ten to thirty times in a row, then switch. The rhythm calms, and the switch arrives as a small surprise.",
+            "Build new content as a new theme for the same climb. A food, toy or season gives a fresh tower without any new rule."
+          ]
+        },
+        {
+          "because": ["geld", "upgrades", "upgraden"],
+          "pitch": "Run across a green valley faster and faster, earn money with every step, buy more speed and leap from giant ramps through rings high in the sky.",
+          "hook": "Speed is felt in the first seconds and shown as a big number. Running faster earns faster, so each purchase pays for the next. The highest ring in the sky is always visible and just out of reach.",
+          "lessons": [
+            "Pay players for the action that already feels good, because then nobody has to choose between having fun and making progress.",
+            "Keep the next one or two upgrades with prices open on the screen, because buying takes one tap and never stops the run.",
+            "Move the camera back and draw a long trail as speed grows, because a number alone does not make anybody feel faster.",
+            "Hang the hardest goal visibly in the sky from the first minute, because everybody can measure every try against it."
+          ]
+        }
+      ]
+    }
+  },
+  "concepts": [
+    {
+      "n": 1,
+      "from": [],
+      "concept": {
+        "title": "Build a Keyboard Castle",
+        "pitch": "Du läufst über deine eigene Riesentastatur, jeder Klack bringt Geld, und mit jedem Kauf wächst darauf dein Gebäude: erst ein Haus, dann ein Empire, dann ein Schloss, alles aus Tasten.",
+        "audience": "Leute von 9 bis 20, die Bauspiele und Klickgeräusche mögen und etwas zum Angeben haben wollen",
+        "mood": "playful",
+        "act": "build",
+        "camera": "behind",
+        "together": "beside",
+        "players": {
+          "min": 1,
+          "max": 5
+        },
+        "core": {
+          "seconds": 12,
+          "action": "Über die Tasten laufen und dabei immer die leuchtende treffen, auf Enter springen, Geld kassieren und das nächste Stück vom Gebäude kaufen.",
+          "feels": "Jede Taste gibt nach, klackt und federt zurück. Enter schickt eine Welle durch den Boden und die Wände hoch, und beim Bauen rasten die Tasten einzeln klackernd ein.",
+          "skill": "Wer übt, trifft leuchtende Tasten schnell hintereinander und schickt eine viel stärkere Welle los als jemand, der nur herumläuft."
+        },
+        "start": [
+          {
+            "at": 0,
+            "what": "Du stehst winzig auf einem riesigen Schreibtisch vor deiner Tastatur, dahinter ist alles leer, in der Mitte des Tisches steht ein fertiges Schloss aus Tasten als Vorbild."
+          },
+          {
+            "at": 2,
+            "what": "Eine Taste leuchtet, du läufst drauf, sie sinkt ein, klackt, und eine Münze springt hoch."
+          },
+          {
+            "at": 12,
+            "what": "Die leuchtende Platte zeigt den ersten Kauf, du trittst drauf, und eine ganze Reihe neuer Tasten rastet klackernd ein."
+          },
+          {
+            "at": 28,
+            "what": "Der Boden deines Keyboard-Hauses fällt Taste für Taste vom Himmel, und auf dem Schild steht schon, was als Nächstes kommt."
+          }
+        ],
+        "special": "Mein Schloss ist komplett aus Tastaturen, sogar die Wände und die Treppen, und wenn ich auf Enter springe, klackert die Welle bis in die Turmspitze.",
+        "surprise": "Der letzte Kauf: Vier Türme schießen Taste für Taste hoch, oben landet eine goldene Krone, und eine Welle aus Klacks läuft durch das ganze Schloss, das jeder auf dem Tisch sieht.",
+        "back": {
+          "today": "Das nächste Stück ist immer fast bezahlt, und das Schild zeigt, was es wird.",
+          "tomorrow": "Das Gebäude hat über Nacht weiterverdient und ein Tagesgeschenk wartet.",
+          "week": "Vom Haus über das Empire zum Schloss, acht Tastensorten mit eigenem Klang, danach ein neues Schloss in anderen Farben mit doppelten Münzen."
+        },
+        "social": "Fünf Grundstücke liegen auf einem Tisch. Man sieht sofort, wer das höchste Schloss hat, darf hineinlaufen und mitklackern, und eine Riesentaste in der Mitte braucht alle zusammen.",
+        "look": {
+          "place": "Ein riesiger Schreibtisch, auf dem man so klein ist wie ein Radiergummi, Tasse, Lampe und Bücher stehen wie Berge darum herum",
+          "light": "Warmer heller Nachmittag mit klaren, kräftigen Farben",
+          "colours": [
+            {
+              "name": "Tastenrosa",
+              "hex": "#ff6fb5"
+            },
+            {
+              "name": "Türkis",
+              "hex": "#2fd3c0"
+            },
+            {
+              "name": "Sonnengelb",
+              "hex": "#ffd23f"
+            }
+          ],
+          "hero": "Das eigene Schloss aus bunten Tasten mit vier Türmen, Zinnen aus einzelnen Tasten und einer Tastatur als Hof",
+          "icon": "Eine Figur springt auf eine große Enter-Taste, dahinter wächst ein Schloss aus bunten Tasten in den Himmel"
+        },
+        "sale": {
+          "items": [
+            {
+              "what": "Doppelte Münzen für immer",
+              "gives": "multiplier"
+            },
+            {
+              "what": "Unsichtbare Finger, die mittippen, solange du da bist",
+              "gives": "auto"
+            },
+            {
+              "what": "Schnellere Schuhe",
+              "gives": "speed"
+            },
+            {
+              "what": "Pakete mit Münzen",
+              "gives": "currency"
+            }
+          ],
+          "fair": "Jedes Stück vom Schloss und jede Tastensorte gibt es für Münzen. Niemand spielt gegen einen, der bezahlt hat."
+        },
+        "distance": {
+          "taken": [
+            "Man kauft auf dem eigenen Grundstück ein Stück nach dem anderen und verdient dadurch mehr.",
+            "Schritte über Tasten machen Geräusche und bringen Geld."
+          ],
+          "fresh": [
+            "Das ganze Gebäude ist aus Tasten, und jede davon klackt, auch Treppen und Wände.",
+            "Eine Welle aus Klacks läuft von Enter durch den Hof bis in die Turmspitze.",
+            "Höhere Stockwerke zahlen mehr für jeden Schritt, also will man nach oben.",
+            "Eine Riesentaste sinkt nur, wenn alle auf dem Tisch gemeinsam darauf stehen."
+          ]
+        },
+        "risk": {
+          "what": "Zwischen zwei Käufen könnte das Laufen eintönig werden, wenn die Preise zu schnell steigen.",
+          "test": "Fünf Leute zwanzig Minuten spielen lassen und messen, nach wie vielen Sekunden ohne Kauf sie stehen bleiben."
+        },
+        "engine": {
+          "has": [
+            "economy/currency",
+            "economy/shop",
+            "economy/rewards",
+            "fx/spectacle",
+            "fx/feel",
+            "core/save",
+            "ui/dock",
+            "player/perks",
+            "core/events"
+          ],
+          "write": [
+            {
+              "what": "Tastaturboden mit Tasten, die nachgeben und klacken, Gebäude aus Tasten in Stufen, Welle bis in die Türme, Tastensorten",
+              "size": "large"
+            }
+          ]
+        },
+        "wishes": [
+          {
+            "wish": "Keyboard Empire",
+            "how": "Dein Grundstück ist das Empire, und alles darauf ist aus Tasten."
+          },
+          {
+            "wish": "man baut sich das langsam auf",
+            "how": "Vierundzwanzig Stücke werden einzeln gekauft und rasten sichtbar ein."
+          },
+          {
+            "wish": "des do größer der Empire des do mehr Geld bekommt er",
+            "how": "Jedes Stück zahlt pro Sekunde, und jeder Klack bringt mehr, je größer das Gebäude ist."
+          },
+          {
+            "wish": "asmr Keyboard",
+            "how": "Acht Tastensorten klingen verschieden, Enter lässt alles als Welle klackern."
+          },
+          {
+            "wish": "Du gehst so auf Keyboards",
+            "how": "Hof, Stockwerke und Treppen sind Tastaturen, auf denen man läuft."
+          },
+          {
+            "wish": "man kann immer upgraden",
+            "how": "Die Platte vor der Tastatur zeigt immer das nächste Stück mit Preis."
+          },
+          {
+            "wish": "erst so ein Keyboard-Haus und dann ein Empire und dann ein Schloss voller Keyboard",
+            "how": "Erst Tastatur, dann Haus, dann Empire mit Flügeln und Stockwerken, dann Schloss mit Mauer und vier Türmen."
+          },
+          {
+            "wish": "mit den Wänden, mit Keyboard, alles",
+            "how": "Wände, Dach, Zinnen, Treppen und Türme bestehen aus einzelnen Tasten."
+          },
+          {
+            "wish": "Ohne Tiere",
+            "how": "Es gibt kein einziges Tier und keine Sammelfiguren, nur Tastaturen."
+          },
+          {
+            "wish": "upgrades zu kaufen",
+            "how": "Bauteile, Tastensorten, mittippende Finger und Schuhe kosten Münzen."
+          },
+          {
+            "wish": "Es soll Keyboard-mäßig immer größer werden",
+            "how": "Mit jedem Kauf steht mehr aus Tasten da, bis das Grundstück voll ist."
+          },
+          {
+            "wish": "also nicht die Tasten, sondern desto mehr Upgrades, desto höher und größer",
+            "how": "Die Tasten bleiben gleich groß, das Gebäude wird breiter und Stockwerk für Stockwerk höher."
+          }
+        ]
+      }
+    },
+    {
+      "n": 2,
+      "from": [],
+      "concept": {
+        "title": "Klack Tower",
+        "pitch": "Alle bauen zusammen einen einzigen Turm aus Tastaturen, Stockwerk für Stockwerk, und wer oben tippt, verdient am meisten.",
+        "audience": "Leute, die gern mit anderen an etwas Großem bauen und in die Höhe wollen",
+        "mood": "playful",
+        "act": "climb",
+        "camera": "behind",
+        "together": "helping",
+        "players": {
+          "min": 2,
+          "max": 12
+        },
+        "core": {
+          "seconds": 20,
+          "action": "Den Turm hochhüpfen, Taste für Taste, oben eine Reihe fertig tippen und damit das nächste Stockwerk ausfahren.",
+          "feels": "Jeder Sprung klackt eine Stufe höher als der davor, und das neue Stockwerk fährt ratternd aus.",
+          "skill": "Wer übt, nimmt Abkürzungen über einzelne schmale Tasten und ist in der halben Zeit oben."
+        },
+        "start": [
+          {
+            "at": 0,
+            "what": "Du stehst vor einem Turm aus Tasten, von oben rieseln Münzen herunter."
+          },
+          {
+            "at": 4,
+            "what": "Du hüpfst die ersten Stufen hoch, jede klackt höher als die davor."
+          },
+          {
+            "at": 20,
+            "what": "Oben tippst du mit zwei Fremden eine Reihe fertig, und das nächste Stockwerk fährt aus."
+          }
+        ],
+        "special": "Wir haben zu zwölft einen Turm aus Tastaturen gebaut, der höher war als die Lampe auf dem Schreibtisch.",
+        "surprise": "Der Turm erreicht die Lampe, das Licht geht an, und alle Stockwerke klackern von unten nach oben durch.",
+        "back": {
+          "today": "Das nächste Stockwerk ist fast fertig getippt.",
+          "tomorrow": "Der Turm steht jeden Tag neu da und will höher werden als gestern.",
+          "week": "Eine Tafel zeigt die höchsten Türme der Woche und wer daran mitgebaut hat."
+        },
+        "social": "Zwölf Leute bauen an demselben Turm, jeder tippt seine Tasten, und nur zusammen fährt das nächste Stockwerk aus.",
+        "look": {
+          "place": "Ein riesiger Schreibtisch, auf dem man so klein ist wie ein Radiergummi, Tasse, Lampe und Bücher stehen wie Berge darum herum",
+          "light": "Warmer heller Nachmittag mit klaren, kräftigen Farben",
+          "colours": [
+            {
+              "name": "Koralle",
+              "hex": "#ff6b5e"
+            },
+            {
+              "name": "Himmelblau",
+              "hex": "#4db8ff"
+            },
+            {
+              "name": "Creme",
+              "hex": "#fff1d6"
+            }
+          ],
+          "hero": "Ein einziger schiefer Turm aus bunten Tastaturen, der bis zur Schreibtischlampe reicht",
+          "icon": "Eine Figur hängt an einer Taste hoch oben an einem Turm aus Tastaturen"
+        },
+        "sale": {
+          "items": [
+            {
+              "what": "Spuren und Klänge für die eigenen Schritte",
+              "gives": "cosmetic"
+            },
+            {
+              "what": "Eine Sprungfeder für höhere Sprünge",
+              "gives": "speed"
+            }
+          ],
+          "fair": "Der Turm gehört allen, und niemand verdient mehr, nur weil er bezahlt."
+        },
+        "distance": {
+          "taken": [
+            "Man klettert einen Turm hoch und will jedes Mal weiter kommen."
+          ],
+          "fresh": [
+            "Der Turm wächst nur, weil oben jemand tippt.",
+            "Jede Stufe ist ein Ton, wer schnell klettert, spielt eine Melodie."
+          ]
+        },
+        "risk": {
+          "what": "Ohne andere Spieler wächst der Turm zu langsam und niemand fühlt sich als Besitzer.",
+          "test": "Zwei Leute allein bauen lassen und fragen, ob sie es ihren Turm nennen würden."
+        },
+        "engine": {
+          "has": [
+            "core/state",
+            "economy/currency",
+            "fx/feel",
+            "world/checkpoints",
+            "meta/leaderboard",
+            "ui/notify"
+          ],
+          "write": [
+            {
+              "what": "Turm, der Stockwerk für Stockwerk aus Tasten ausfährt, und Reihen, die man gemeinsam tippt",
+              "size": "large"
+            }
+          ]
+        },
+        "wishes": [
+          {
+            "wish": "Keyboard Empire",
+            "how": "Das Empire ist ein Turm, den alle zusammen besitzen."
+          },
+          {
+            "wish": "man baut sich das langsam auf",
+            "how": "Stockwerk für Stockwerk fährt er aus."
+          },
+          {
+            "wish": "des do größer der Empire des do mehr Geld bekommt er",
+            "how": "Höhere Stockwerke zahlen jedem mehr."
+          },
+          {
+            "wish": "asmr Keyboard",
+            "how": "Jede Stufe klackt einen Ton höher."
+          },
+          {
+            "wish": "Du gehst so auf Keyboards",
+            "how": "Der ganze Weg nach oben besteht aus Tasten."
+          },
+          {
+            "wish": "man kann immer upgraden",
+            "how": "Neue Stockwerke werden gemeinsam freigetippt."
+          },
+          {
+            "wish": "erst so ein Keyboard-Haus und dann ein Empire und dann ein Schloss voller Keyboard",
+            "how": "Unten sieht er aus wie ein Haus, in der Mitte wie ein Hochhaus, oben wie eine Burg."
+          },
+          {
+            "wish": "mit den Wänden, mit Keyboard, alles",
+            "how": "Außen und innen gibt es nur Tasten."
+          },
+          {
+            "wish": "Ohne Tiere",
+            "how": "Es gibt keine Tiere, nur den Turm und die Spieler."
+          },
+          {
+            "wish": "upgrades zu kaufen",
+            "how": "Stockwerke werden mit Münzen aller gekauft."
+          },
+          {
+            "wish": "Es soll Keyboard-mäßig immer größer werden",
+            "how": "Der Turm wächst Taste für Taste."
+          },
+          {
+            "wish": "also nicht die Tasten, sondern desto mehr Upgrades, desto höher und größer",
+            "how": "Die Tasten bleiben gleich, nur der Turm wird höher."
+          }
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "from": [],
+      "concept": {
+        "title": "Klack Kingdom Rush",
+        "pitch": "Du läufst auf einem Laufband aus Tastaturen, sammelst Tasten ein und baust zwischen den Läufen dein eigenes Schloss daraus, das für immer stehen bleibt.",
+        "audience": "Leute, die schnelle Läufe mögen und danach etwas Eigenes wachsen sehen wollen",
+        "mood": "playful",
+        "act": "stride",
+        "camera": "behind",
+        "together": "beside",
+        "players": {
+          "min": 1,
+          "max": 10
+        },
+        "core": {
+          "seconds": 30,
+          "action": "Auf einem Weg aus Tasten nach vorn rennen, Lücken überspringen und dabei auf die leuchtenden Tasten zielen.",
+          "feels": "Schnelle Schritte rattern wie ein Zehnfingersystem, und am Ende regnen die Tasten klackernd in dein Schloss.",
+          "skill": "Wer übt, liest den Weg drei Tasten voraus und bleibt ohne Stolpern im Takt."
+        },
+        "start": [
+          {
+            "at": 0,
+            "what": "Du stehst am Anfang eines Weges aus Tasten, neben dir ein leerer Bauplatz."
+          },
+          {
+            "at": 3,
+            "what": "Du rennst los, jeder Schritt klackt, leuchtende Tasten fliegen in deine Tasche."
+          },
+          {
+            "at": 25,
+            "what": "Am Ende fliegen alle Tasten auf deinen Bauplatz und werden die erste Wand."
+          }
+        ],
+        "special": "Je weiter ich gerannt bin, desto höher wurde mein Schloss, und jede Taste darin habe ich selbst erlaufen.",
+        "surprise": "Nach dem längsten Lauf regnen dreihundert Tasten auf einmal herab und bauen den höchsten Turm.",
+        "back": {
+          "today": "Noch ein Lauf, dann ist die Wand fertig.",
+          "tomorrow": "Jeden Tag gibt es einen neuen Weg mit anderen Lücken.",
+          "week": "Vom Haus zum Schloss und Tastensorten mit eigenem Klang."
+        },
+        "social": "Alle Schlösser stehen am selben Weg, jeder rennt an den Bauten der anderen vorbei.",
+        "look": {
+          "place": "Ein riesiger Schreibtisch, auf dem man so klein ist wie ein Radiergummi, Tasse, Lampe und Bücher stehen wie Berge darum herum",
+          "light": "Warmer heller Nachmittag mit klaren, kräftigen Farben",
+          "colours": [
+            {
+              "name": "Tastenrosa",
+              "hex": "#ff6fb5"
+            },
+            {
+              "name": "Türkis",
+              "hex": "#2fd3c0"
+            },
+            {
+              "name": "Sonnengelb",
+              "hex": "#ffd23f"
+            }
+          ],
+          "hero": "Das eigene Schloss aus bunten Tasten mit vier Türmen, Zinnen aus einzelnen Tasten und einer Tastatur als Hof",
+          "icon": "Eine Figur springt auf eine große Enter-Taste, dahinter wächst ein Schloss aus bunten Tasten in den Himmel"
+        },
+        "sale": {
+          "items": [
+            {
+              "what": "Doppelte Münzen für immer",
+              "gives": "multiplier"
+            },
+            {
+              "what": "Unsichtbare Finger, die mittippen, solange du da bist",
+              "gives": "auto"
+            },
+            {
+              "what": "Schnellere Schuhe",
+              "gives": "speed"
+            },
+            {
+              "what": "Pakete mit Münzen",
+              "gives": "currency"
+            }
+          ],
+          "fair": "Jedes Stück vom Schloss und jede Tastensorte gibt es für Münzen. Niemand spielt gegen einen, der bezahlt hat."
+        },
+        "distance": {
+          "taken": [
+            "Man läuft einen Weg entlang, sammelt ein und kauft danach etwas."
+          ],
+          "fresh": [
+            "Aus den gesammelten Tasten wird das Schloss selbst.",
+            "Der Weg klingt wie Tippen, wer im Takt bleibt, hört eine Melodie."
+          ]
+        },
+        "risk": {
+          "what": "Der Lauf und das Schloss könnten sich wie zwei getrennte Spiele anfühlen.",
+          "test": "Fragen, ob die Leute nach drei Läufen das Schloss anschauen oder sofort weiterrennen."
+        },
+        "engine": {
+          "has": [
+            "economy/currency",
+            "fx/feel",
+            "core/save",
+            "ui/dock",
+            "economy/shop"
+          ],
+          "write": [
+            {
+              "what": "Weg aus Tasten mit Lücken und ein Schloss, das aus den gesammelten Tasten wächst",
+              "size": "large"
+            }
+          ]
+        },
+        "wishes": [
+          {
+            "wish": "Keyboard Empire",
+            "how": "Das eigene Schloss am Weg ist das Empire."
+          },
+          {
+            "wish": "man baut sich das langsam auf",
+            "how": "Jeder Lauf baut ein Stück weiter."
+          },
+          {
+            "wish": "des do größer der Empire des do mehr Geld bekommt er",
+            "how": "Ein größeres Schloss gibt mehr Münzen pro Lauf."
+          },
+          {
+            "wish": "asmr Keyboard",
+            "how": "Schnelle Schritte rattern wie Tippen."
+          },
+          {
+            "wish": "Du gehst so auf Keyboards",
+            "how": "Der Weg besteht nur aus Tastaturen."
+          },
+          {
+            "wish": "man kann immer upgraden",
+            "how": "Nach jedem Lauf kauft man etwas."
+          },
+          {
+            "wish": "erst so ein Keyboard-Haus und dann ein Empire und dann ein Schloss voller Keyboard",
+            "how": "Haus, Empire und Schloss sind die drei großen Ziele."
+          },
+          {
+            "wish": "mit den Wänden, mit Keyboard, alles",
+            "how": "Alles auf dem Bauplatz ist aus Tasten."
+          },
+          {
+            "wish": "Ohne Tiere",
+            "how": "Es gibt keine Tiere."
+          },
+          {
+            "wish": "upgrades zu kaufen",
+            "how": "Türme, Schuhe und Tastensorten kosten Münzen."
+          },
+          {
+            "wish": "Es soll Keyboard-mäßig immer größer werden",
+            "how": "Mit jedem Lauf steht mehr aus Tasten da."
+          },
+          {
+            "wish": "also nicht die Tasten, sondern desto mehr Upgrades, desto höher und größer",
+            "how": "Die Tasten bleiben gleich, nur das Schloss wird höher."
+          }
+        ]
+      }
+    }
+  ],
+  "critiques": [
+    {
+      "points": {
+        "1": [
+          {
+            "point": "first-minute",
+            "verdict": "strong",
+            "because": "Step on keys, coins jump, buy the next piece. A finished castle in the middle shows without a word what this can become."
+          },
+          {
+            "point": "core",
+            "verdict": "ok",
+            "because": "Sinking keys and the wave are pleasant, but walking alone gets flat. The glowing keys and the short time between buys have to carry it."
+          },
+          {
+            "point": "return",
+            "verdict": "strong",
+            "because": "The next piece is always on the sign, the next stage is a new outline, and the castle earns over night and stays."
+          },
+          {
+            "point": "look",
+            "verdict": "strong",
+            "because": "A castle made of keys on a desk is one clear picture. It fails if the walls look like coloured boxes instead of keys."
+          },
+          {
+            "point": "sale",
+            "verdict": "ok",
+            "because": "Everything is sold for coins too and nobody competes, but fingers that type must not replace the own feet."
+          },
+          {
+            "point": "share",
+            "verdict": "strong",
+            "because": "A wave that rattles from the floor to the tip of a tower is a clip, and the castle is something to show around."
+          }
+        ],
+        "2": [
+          {
+            "point": "first-minute",
+            "verdict": "ok",
+            "because": "A tower and coins from above are understood, but who arrives late stands below something others have built."
+          },
+          {
+            "point": "core",
+            "verdict": "ok",
+            "because": "Jumping upwards with rising notes is fun. Typing a row with strangers depends on strangers staying."
+          },
+          {
+            "point": "return",
+            "verdict": "weak",
+            "because": "The tower is gone the next day. The customer asked for something of their own that grows slowly and stays."
+          },
+          {
+            "point": "look",
+            "verdict": "ok",
+            "because": "One tower is a good landmark, but it is always the same outline, no house and no castle."
+          },
+          {
+            "point": "sale",
+            "verdict": "ok",
+            "because": "Only looks and a spring are sold, which is fair and gives little reason to spend."
+          },
+          {
+            "point": "share",
+            "verdict": "ok",
+            "because": "A tower as high as the lamp is a nice picture, though it takes twelve people to see it once."
+          }
+        ]
+      },
+      "struck": {
+        "title": "Tastenkönige",
+        "pitch": "Zwei Schlösser aus Tastaturen stehen sich gegenüber: Tippe Tasten frei, schleppe sie heim, baue deine Mauer höher und klackere die der anderen weg.",
+        "audience": "Leute, die freche kurze Runden in zwei Mannschaften mögen und gern bauen",
+        "mood": "wild",
+        "act": "gather",
+        "camera": "behind",
+        "together": "rivals",
+        "players": {
+          "min": 4,
+          "max": 16
+        },
+        "core": {
+          "seconds": 15,
+          "action": "In der Mitte lose Tasten aufsammeln, nach Hause tragen und in die eigene Mauer stecken, bevor sie einer wegnimmt.",
+          "feels": "Jede Taste rastet mit einem satten Klack in die Mauer, und das Schloss wird sofort sichtbar höher.",
+          "skill": "Wer übt, trägt drei Tasten auf einmal und weiß, wann ein Umweg sicherer ist als der kurze Weg."
+        },
+        "start": [
+          {
+            "at": 0,
+            "what": "Du stehst vor einer niedrigen Mauer aus Tasten, gegenüber steht eine zweite in einer anderen Farbe."
+          },
+          {
+            "at": 3,
+            "what": "Du hebst eine lose Taste auf, sie klackt in deine Hände."
+          },
+          {
+            "at": 10,
+            "what": "Du steckst sie in die Mauer, und das Schloss wächst ein Stück."
+          }
+        ],
+        "special": "Unser Schloss war aus tausend Tasten, und in der letzten Minute haben sie uns den ganzen Turm weggeklackt.",
+        "surprise": "Der letzte Stein fehlt noch, einer springt mit drei Tasten über die Mauer, und das ganze Schloss leuchtet auf.",
+        "back": {
+          "today": "Noch eine Runde, denn es fehlten nur ein paar Tasten.",
+          "tomorrow": "Jeden Tag ist ein anderer Tisch mit anderen Wegen dran.",
+          "week": "Wappen und Tastensorten für die eigene Mannschaft und eine Tafel der besten Baumeister."
+        },
+        "social": "Zwei Mannschaften teilen sich auf: Einige sammeln, einige bauen, einige halten die anderen auf.",
+        "look": {
+          "place": "Ein riesiger Schreibtisch, auf dem man so klein ist wie ein Radiergummi, Tasse, Lampe und Bücher stehen wie Berge darum herum",
+          "light": "Warmer heller Nachmittag mit klaren, kräftigen Farben",
+          "colours": [
+            {
+              "name": "Rot",
+              "hex": "#ff5a5f"
+            },
+            {
+              "name": "Blau",
+              "hex": "#3f8cff"
+            },
+            {
+              "name": "Creme",
+              "hex": "#fff1d6"
+            }
+          ],
+          "hero": "Zwei Burgen aus Tasten in zwei Farben, die sich über ein Mauspad hinweg ansehen",
+          "icon": "Zwei Figuren ziehen an derselben Taste, hinter ihnen je ein Schloss aus Tasten"
+        },
+        "sale": {
+          "items": [
+            {
+              "what": "Wappen und Farben für die Tasten",
+              "gives": "cosmetic"
+            },
+            {
+              "what": "Klänge für die eigenen Tasten",
+              "gives": "cosmetic"
+            }
+          ],
+          "fair": "Nur Aussehen und Klang, in der Runde sind alle gleich stark."
+        },
+        "distance": {
+          "taken": [
+            "Zwei Mannschaften sammeln Teile und bringen sie nach Hause."
+          ],
+          "fresh": [
+            "Die Burg selbst ist der Punktestand, jede Taste darin ist ein Punkt.",
+            "Gestohlene Tasten behalten ihre Farbe in der fremden Mauer."
+          ]
+        },
+        "risk": {
+          "what": "Nach jeder Runde ist das Schloss weg, und das langsame Aufbauen fehlt.",
+          "test": "Nach drei Runden fragen, ob jemand sein Schloss behalten wollte."
+        },
+        "engine": {
+          "has": [
+            "economy/currency",
+            "fx/feel",
+            "meta/leaderboard",
+            "ui/notify"
+          ],
+          "write": [
+            {
+              "what": "Lose Tasten tragen, in Mauern stecken und daraus wachsen lassen",
+              "size": "large"
+            }
+          ]
+        },
+        "wishes": [
+          {
+            "wish": "Keyboard Empire",
+            "how": "Jede Mannschaft hat ihr eigenes Empire aus Tasten."
+          },
+          {
+            "wish": "man baut sich das langsam auf",
+            "how": "Taste für Taste wächst die Burg während der Runde."
+          },
+          {
+            "wish": "des do größer der Empire des do mehr Geld bekommt er",
+            "how": "Eine höhere Burg bringt der Mannschaft mehr Münzen am Ende."
+          },
+          {
+            "wish": "asmr Keyboard",
+            "how": "Jede Taste rastet mit einem Klack ein."
+          },
+          {
+            "wish": "Du gehst so auf Keyboards",
+            "how": "Der Boden der Burg ist eine Tastatur."
+          },
+          {
+            "wish": "man kann immer upgraden",
+            "how": "Zwischen den Runden kauft man bessere Taschen."
+          },
+          {
+            "wish": "erst so ein Keyboard-Haus und dann ein Empire und dann ein Schloss voller Keyboard",
+            "how": "Erst Haus, dann Turm, dann Schloss, je nach Zahl der Tasten."
+          },
+          {
+            "wish": "mit den Wänden, mit Keyboard, alles",
+            "how": "Alle Mauern bestehen aus Tasten."
+          },
+          {
+            "wish": "Ohne Tiere",
+            "how": "Es gibt keine Tiere."
+          },
+          {
+            "wish": "upgrades zu kaufen",
+            "how": "Bessere Taschen und Schuhe kosten Münzen."
+          },
+          {
+            "wish": "Es soll Keyboard-mäßig immer größer werden",
+            "how": "Jede eingesteckte Taste macht die Burg größer."
+          },
+          {
+            "wish": "also nicht die Tasten, sondern desto mehr Upgrades, desto höher und größer",
+            "how": "Die Tasten bleiben gleich, nur die Burg wird höher."
+          }
+        ]
+      },
+      "because": "The customer wants to build something up slowly and keep it. Here it is torn down after each round, and walking on keyboards happens only on the side.",
+      "replaced": true
+    }
+  ],
+  "refused": [
+    [
+      "Concept 1: wishes: nothing says what happens to these words of the customer: upgrades, kaufen, mäßig, werden, also, sondern, höher",
+      "Concept 2: together: Invalid option: expected one of \"alone\"|\"beside\"|\"helping\"|\"trading\"|\"teams\"|\"rivals\"|\"one-against-all\"|\"secret-roles\"",
+      "Concept 3: wishes: nothing says what happens to these words of the customer: upgrades, kaufen, mäßig, werden, also, sondern, höher",
+      "Concept 3: engine.has: no such building block: core/teams, core/rounds"
+    ],
+    [
+      "Concept 1: act: Invalid option: expected one of \"launch\"|\"stride\"|\"build\"|\"gather\"|\"climb\"|\"drive\"|\"fly\"|\"fight\"|\"survive\"|\"story\"|\"hide\"|\"chase\"|\"steal\"|\"plant\"|\"fish\"|\"serve\"|\"decorate\"|\"dress\"|\"act\"|\"solve\"|\"spot\"|\"guess\"|\"sport\"|\"destroy\"|\"explore\"|\"defend\"|\"hangout\""
+    ]
+  ]
+}

@@ -142,6 +142,7 @@ world.run(1)
 client.click("PLAY")
 client.settle()
 world.run(3)
+local zoom = me:GetAttribute("StartZoom") or 0
 local function save_(name: string, free: boolean?, from: any?)
 	local parts, bodies, tags = read()
 	local camera = world.workspace.CurrentCamera
@@ -149,7 +150,9 @@ local function save_(name: string, free: boolean?, from: any?)
 	if free then
 		-- Where the usual camera follows: behind the player and a little above.
 		local root = me.Character.PrimaryPart.Position
-		frame, fov = r.CFrame.lookAt(root + r.Vector3.new(4, 9, 19), root + r.Vector3.new(0, 3, -14)), 70
+		-- A game that starts further out is seen from there.
+		local far = math.max(1, zoom / 21)
+		frame, fov = r.CFrame.lookAt(root + r.Vector3.new(4, 9, 19) * far, root + r.Vector3.new(0, 3, -14)), 70
 	end
 	frame = from or frame
 	local light = world.game:GetService("Lighting")

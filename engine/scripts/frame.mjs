@@ -155,7 +155,8 @@ const boxes = m.screen
 const right = [c[3], c[6], c[9]],
   up = cross(right, ahead);
 const tall = 1 / Math.tan((m.camera.fov * Math.PI) / 360);
-const tags = (m.tags ?? [])
+// An empty table of Luau arrives as an object.
+const tags = (Array.isArray(m.tags) ? m.tags : [])
   .map((t) => {
     const d = t.at.map((v, i) => v - eye[i]);
     const deep = d.reduce((s, v, i) => s + v * ahead[i], 0);

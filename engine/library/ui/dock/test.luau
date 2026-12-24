@@ -9,4 +9,20 @@ return function(t: any)
 		t.expect(M.columns(375)).toBe(3)
 		t.expect(M.columns(720)).toBe(2)
 	end)
+	t.test("many buttons open more columns and stay on a phone", function()
+		local wide = { true, false, false, false, false, false, false }
+		for _, top in { 78, 142 } do
+			for _, spot in M.arrange(wide, 375, top, 74, 12) do
+				t.expect(top + spot.y + 74 <= 375).toBe(true)
+			end
+		end
+		-- Few of them stay where they were.
+		t.expect(M.arrange({ false, false, false, false }, 720, 142, 50, 8)[4].x).toBe(-58)
+	end)
+	t.test("a wide button never hangs over the last column", function()
+		local spots = M.arrange({ false, true, false }, 720, 142, 74, 12)
+		t.expect(spots[2].x).toBe(0)
+		t.expect(spots[2].y).toBe(86)
+		t.expect(spots[3].y).toBe(172)
+	end)
 end

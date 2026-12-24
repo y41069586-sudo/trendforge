@@ -969,6 +969,12 @@ export async function redraw(
   );
   return { ...design, ...map, spec: whole(map.world) };
 }
+/**
+ * What can be played before the missing abilities are written: the game without
+ * its own scenarios, they are played once everything is there.
+ */
+export const unfinished = (b: Blueprint): Blueprint =>
+  b.missing.length ? { ...b, scenarios: [] } : b;
 /** Concept, blueprint, map and code, in this order. `lost` starts a second try. */
 export async function designGame(
   o: Studio,
@@ -1011,7 +1017,7 @@ export async function designGame(
   const stands = (candidate: unknown) =>
     o.local("map-check", () => {
       const trial = tryGame(
-        () => compose(concept, b, chosen, prompt, candidate),
+        () => compose(concept, unfinished(b), chosen, prompt, candidate),
         `${o.dir}/maps/${++round}`,
       );
       return [

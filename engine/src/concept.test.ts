@@ -72,7 +72,7 @@ const empty = () => ({
 });
 
 test("every stored set still passes the checks it was made with", () => {
-  assert.equal(ideas.length, 6);
+  assert.equal(ideas.length, 7);
   // A named hit is one order. Its single concept was not chosen out of three.
   const order = at("wurf-ei");
   assert.equal(order.concepts.length, 1);

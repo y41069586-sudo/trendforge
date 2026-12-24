@@ -1,0 +1,197 @@
+{
+  "points": [
+    {
+      "point": "core",
+      "kept": "kept",
+      "where": ["CastleBoard", "CastleView", "Plot1"],
+      "because": "Glowing key, sinking caps, ENTER, coins and the round plate all run in the scenarios, bought keys fly over and snap in one by one."
+    },
+    {
+      "point": "skill",
+      "kept": "kept",
+      "where": ["CastleBoard", "CastleRules"],
+      "because": "The time between glowing keys decides the grade of the wave, a quick one pays several times a slow one, both cases are measured."
+    },
+    {
+      "point": "start",
+      "kept": "changed",
+      "where": ["Plot1", "Start", "CastleView", "ui/guide"],
+      "because": "One stands before the own keyboard, a key glows and the first row comes after about twenty seconds. The floor of the house needs about two minutes, not 28 seconds, and keys fly out of the keyboard instead of falling from the sky."
+    },
+    {
+      "point": "special",
+      "kept": "kept",
+      "where": ["CastleRules", "CastleView"],
+      "because": "Walls, roof, towers, stairs and floors are built from single keys and the wave from ENTER runs through all of them up to the top."
+    },
+    {
+      "point": "surprise",
+      "kept": "changed",
+      "where": ["CastleView", "CastleRules"],
+      "because": "The last purchase is only the golden crown with rays and a ride of the camera. The four towers are bought before it, two at a time."
+    },
+    {
+      "point": "today",
+      "kept": "kept",
+      "where": ["CastleBoard", "ui/hud"],
+      "because": "Sign and heading always name the next piece and its price, the simulated player never waits longer than about four minutes."
+    },
+    {
+      "point": "tomorrow",
+      "kept": "kept",
+      "where": ["CastleBoard", "economy/rewards"],
+      "because": "Coins of the time away are paid on return up to a limit, and the gift of the day waits in its window."
+    },
+    {
+      "point": "week",
+      "kept": "kept",
+      "where": ["CastleBoard", "CastleRules"],
+      "because": "Twenty-four pieces, eight key sounds with their own look and then a new empire in other colours with double coins."
+    },
+    {
+      "point": "social",
+      "kept": "kept",
+      "where": ["Plot1", "Plot5", "Middle", "Together", "CastleBoard"],
+      "because": "Five plots around the middle with names over them, guests can click along, the giant key counts everybody on it."
+    },
+    {
+      "point": "camera",
+      "kept": "kept",
+      "where": ["player/motion", "CastleView"],
+      "because": "The usual camera behind the figure starts further back, only a finished stage takes it for a few seconds."
+    },
+    {
+      "point": "mood",
+      "kept": "kept",
+      "where": ["fx/feel", "ui/style"],
+      "because": "Round letters, strong colours and soft clicks. Nobody has listened to the sounds yet."
+    },
+    {
+      "point": "place",
+      "kept": "kept",
+      "where": ["Reading", "Snacks", "Gaming", "Music", "Garden"],
+      "because": "Books, mug, lamp, headphones and speakers stand around the plots larger than houses."
+    },
+    {
+      "point": "light",
+      "kept": "kept",
+      "where": ["world/atmosphere"],
+      "because": "Bright day with strong clean colours in the preset vivid."
+    },
+    {
+      "point": "colours",
+      "kept": "kept",
+      "where": ["Plot1", "CastleBoard"],
+      "because": "Pink, turquoise and yellow are the colours of keys, plots and buttons."
+    },
+    {
+      "point": "hero",
+      "kept": "kept",
+      "where": ["CastleRules", "MiniCastle", "Window"],
+      "because": "A finished plot has walls with battlements of keys, four towers, a high tower and the keyboard as its yard. A picture of it is in the window from the start."
+    },
+    {
+      "point": "sale",
+      "kept": "kept",
+      "where": ["Double coins", "Typing fingers", "Fast feet", "Bag of coins"],
+      "because": "Exactly the promised four things, every piece and every sound costs coins only."
+    },
+    {
+      "point": "fresh1",
+      "kept": "kept",
+      "where": ["CastleRules", "CastleView"],
+      "because": "Every wall and step is a key with a case and a face, floors and stairs sink and click under the feet."
+    },
+    {
+      "point": "fresh2",
+      "kept": "kept",
+      "where": ["CastleView"],
+      "because": "The wave spreads from ENTER over the yard and climbs the walls to the highest tower."
+    },
+    {
+      "point": "fresh3",
+      "kept": "kept",
+      "where": ["CastleBoard", "CastleRules"],
+      "because": "A step in the house pays double, higher floors three, five and eight times, a scenario measures it."
+    },
+    {
+      "point": "fresh4",
+      "kept": "kept",
+      "where": ["Together", "Middle", "CastleBoard"],
+      "because": "With two players one alone does not sink it, both together do, a scenario plays it."
+    },
+    {
+      "point": "wish1",
+      "kept": "kept",
+      "where": ["Plot1", "CastleRules"],
+      "because": "The plot is the empire, everything bought on it is made of keys."
+    },
+    {
+      "point": "wish2",
+      "kept": "kept",
+      "where": ["CastleBoard", "CastleView"],
+      "because": "One piece after the other is bought and snaps in visibly."
+    },
+    {
+      "point": "wish3",
+      "kept": "kept",
+      "where": ["CastleBoard", "CastleRules"],
+      "because": "Every piece adds coins per second, and a click pays a share of that income."
+    },
+    {
+      "point": "wish4",
+      "kept": "kept",
+      "where": ["CastleView", "fx/feel"],
+      "because": "Eight kinds of keys with different clicks and the wave. They are mixed from few basic sounds and nobody has heard them yet."
+    },
+    {
+      "point": "wish5",
+      "kept": "kept",
+      "where": ["Plot1", "CastleRules"],
+      "because": "Yard, floors, stairs and roof deck are keyboards to walk on."
+    },
+    {
+      "point": "wish6",
+      "kept": "kept",
+      "where": ["CastleBoard"],
+      "because": "The plate in front of the keyboard always sells the next piece, the window lists all three upgrades."
+    },
+    {
+      "point": "wish7",
+      "kept": "kept",
+      "where": ["CastleRules", "CastleBoard"],
+      "because": "Keyboard, house, empire with wings and storeys, castle with wall and four towers, each with its name over the plot."
+    },
+    {
+      "point": "wish8",
+      "kept": "kept",
+      "where": ["CastleRules"],
+      "because": "Walls, roofs, battlements, stairs and towers are single keys, only trims, flags and trees are not."
+    },
+    {
+      "point": "wish9",
+      "kept": "kept",
+      "where": ["Plot1", "Music"],
+      "because": "No animal, no face and no figure to collect is on the map or in the windows."
+    },
+    {
+      "point": "wish10",
+      "kept": "kept",
+      "where": ["economy/shop", "CastleBoard"],
+      "because": "Pieces, key sounds, typing fingers and shoes cost coins."
+    },
+    {
+      "point": "wish11",
+      "kept": "kept",
+      "where": ["CastleRules"],
+      "because": "Each of the twenty-four purchases adds parts, the full plot has about a thousand keys."
+    },
+    {
+      "point": "wish12",
+      "kept": "kept",
+      "where": ["CastleRules", "CastleView"],
+      "because": "Keys keep their size, the building goes from the floor to three storeys, a deck and a tower."
+    }
+  ],
+  "missed": "The house stands later than promised and the last purchase brings only the crown, not four towers at once. How the keys sound and whether walking on them feels soft can only be judged in Roblox itself."
+}

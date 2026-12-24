@@ -424,7 +424,8 @@ test("pausing frees the slot, disconnecting forgets Roblox", async () => {
 test("the cost page is for admins, sessions renew and end", async () => {
   await page.goto(`${site}/en/dashboard/costs`);
   assert.doesNotMatch(await page.locator("body").innerText(), /Unconfirmed/);
-  app.kill();
+  // Asked politely, the server waits for the open page and may never end.
+  app.kill("SIGKILL");
   await new Promise((r) => app.once("exit", r));
   start({ ...app.env, ADMIN_USER_IDS: anna });
   await up();

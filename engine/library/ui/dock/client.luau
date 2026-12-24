@@ -414,17 +414,17 @@ local function build(w: any): Frame
 end
 function S:Arrange()
 	local camera = workspace.CurrentCamera
-	local columns = S.rules.columns(if camera then camera.ViewportSize.Y else 720)
-	local n = 0
+	local left = S.cfg.side == "left"
+	local top = if left then 78 else 142
+	local shown, wide = {}, {}
 	for _, w in windows do
 		if w.button then
-			-- A wide button takes two places.
-			n += if w.wide then 2 else 1
-			local x, y = S.rules.place(if w.wide then n - 1 else n, size, 12, columns)
-			w.button.Position = if S.cfg.side == "left"
-				then UDim2.fromOffset(14 - x, 78 + y)
-				else UDim2.new(1, x - 14, 0, 142 + y)
+			table.insert(shown, w)
+			table.insert(wide, w.wide == true)
 		end
+	end
+	for i, spot in S.rules.arrange(wide, if camera then camera.ViewportSize.Y else 720, top, size, 12) do
+		shown[i].button.Position = if left then UDim2.fromOffset(14 - spot.x, top + spot.y) else UDim2.new(1, spot.x - 14, 0, top + spot.y)
 	end
 end
 function S:Start()

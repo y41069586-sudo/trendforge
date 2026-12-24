@@ -15,6 +15,7 @@ import {
   reviewBlueprint,
   reviewGame,
   reviewVerdict,
+  unfinished,
 } from "./blueprint.ts";
 import { otherGames } from "./invent.ts";
 import { planRooms } from "./room-plan.ts";
@@ -65,6 +66,16 @@ test("blueprints of both games serve every point of their concept", () => {
   }
 });
 
+test("a map is tried without scenarios that need an unwritten ability", () => {
+  const b = structuredClone(sofa.blueprint);
+  b.scenarios = structuredClone(sofa.spec.scenarios ?? []).slice(0, 1);
+  assert.ok(b.missing.length && b.scenarios.length);
+  assert.deepEqual(unfinished(b).scenarios, []);
+  // With everything written the scenarios belong to the first try as well.
+  assert.equal(unfinished({ ...b, missing: [] }).scenarios.length, 1);
+  // The finished game is still built with all of them.
+  assert.equal(b.scenarios.length, 1);
+});
 test("a blueprint has to say what each part is there for", () => {
   assert.match(
     refused((b) => (b.decisions[0].serves = ["fun"])),
