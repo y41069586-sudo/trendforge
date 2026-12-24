@@ -152,3 +152,7 @@ Eigene Geschichte in `src/horror/`, Studio-Klicks kommen aus `StudioClicks` (`sr
 ## „How to make Roblox games with Claude“ (`StealDragon`, 1080×1920, 60 fps, 34,5 s)
 
 Eigene Geschichte in `src/steal/`, Titelwörter und Bildreihen kommen aus `src/horror/HorrorGame.tsx`, Studio-Klicks aus `src/lava/LavaObby.tsx`. Stimme `public/voiceover/steal-dragon.mp3` (nicht eingecheckt), keine Musik. Figur wie beim Horror-Clip mit `--end 34.5`. `anim.json` ist aus mehreren Läufen zusammengesetzt (Einstieg und Risebrick-Teil neu, der Rest vom ersten Lauf); nach einem neuen Lauf von `gen_anim.py` alle Bilder neu rendern. Video mit `node scripts/two-render.mjs <out> StealDragon steal 6`.
+
+## „How to make your first Roblox game with AI“ (`FirstGame`, 1080×1920, 60 fps, 29,8 s)
+
+Eigene Geschichte in `src/first/`. Laden, Pizza und Theke sind SVG im Code, die Blockfiguren kommen aus `src/steal/StealDragon.tsx` (`Guy`). Stimme `public/voiceover/first-game.mp3` (nicht eingecheckt), keine Musik. Figur mit `--end 29.8`. Video mit `node scripts/two-render.mjs <out> FirstGame first 6`.

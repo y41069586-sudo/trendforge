@@ -40,12 +40,12 @@ const CLICKS: Clicks = { start: STUDIO, icon: at("this", 2), open: at("icon") + 
 
 /* ------------------------------------------------------------ thief, owner and dragon (feet at 0,0) */
 
-const THIEF = { shirt: "#2f7bff", pants: "#26304d", hair: "#8a4a26" };
-const OWNER = { shirt: "#e5394b", pants: "#3a2430", hair: "#2a2320" };
+export const THIEF = { shirt: "#2f7bff", pants: "#26304d", hair: "#8a4a26" };
+export const OWNER = { shirt: "#e5394b", pants: "#3a2430", hair: "#2a2320" };
 type Mood = "happy" | "angry" | "asleep" | "wow";
 
 /** blocky player, about 150 high; swing = running phase, dir = where he looks (-1 left, 0 camera, 1 right) */
-function Guy({ look, dir = 0, swing = 0, amp = 0, arms, mood = "happy" }: { look: typeof THIEF; dir?: number; swing?: number; amp?: number; arms: "up" | "swing" | "reach" | "down"; mood?: Mood }) {
+export function Guy({ look, dir = 0, swing = 0, amp = 0, arms, mood = "happy" }: { look: typeof THIEF; dir?: number; swing?: number; amp?: number; arms: "up" | "swing" | "reach" | "down"; mood?: Mood }) {
   const s = Math.sin(swing) * amp;
   const bob = -Math.abs(Math.cos(swing)) * 9 * amp;
   const arm = (k: number) => (arms === "up" ? 180 - k * 9 : arms === "reach" ? (dir === 0 ? 180 - k * (26 + 9 * s) : -dir * (86 + 12 * s * k)) : arms === "swing" ? 42 * s * k : k * -5);
