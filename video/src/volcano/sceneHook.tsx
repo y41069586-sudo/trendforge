@@ -74,12 +74,12 @@ export function SixSteps({ t }: { t: number }) {
   const a = T.steps - 0.1;
   return (
     <>
-      <div style={{ position: "absolute", left: 930, top: 116 }}><Line t={t} align="left" size={104} words={[["Every", h("every")], ["single", h("single")], ["step", h("step"), "slab"]]} /></div>
+      <div style={{ position: "absolute", left: 985, top: 116 }}><Line t={t} align="left" size={104} words={[["Every", h("every")], ["single", h("single")], ["step", h("step"), "slab"]]} /></div>
       {STEP_NAMES.map((n, i) => {
         const k = pop(t, a + 0.25 + i * 0.22, 150, 17), hop = Math.max(0, Math.sin((t - h("every") - i * 0.09) * 7)) * (t > h("every") + i * 0.09 && t < h("every") + i * 0.09 + 0.44 ? 1 : 0);
         return (
-          <div key={n} style={{ position: "absolute", left: 920 + (i % 2) * 490, top: 320 + Math.floor(i / 2) * 216, display: "flex", alignItems: "center", gap: 26, opacity: Math.min(1, k * 2), transform: `translate3d(${((1 - k) * 160).toFixed(1)}px, ${(-hop * 18).toFixed(1)}px, 0) scale(${lerp(0.7, 1, k).toFixed(4)})` }}>
-            <Brick n={i + 1} size={136} /><div style={type(72)}>{n}</div>
+          <div key={n} style={{ position: "absolute", left: 985 + (i % 2) * 462, top: 320 + Math.floor(i / 2) * 216, display: "flex", alignItems: "center", gap: 22, opacity: Math.min(1, k * 2), transform: `translate3d(${((1 - k) * 160).toFixed(1)}px, ${(-hop * 18).toFixed(1)}px, 0) scale(${lerp(0.7, 1, k).toFixed(4)})` }}>
+            <Brick n={i + 1} size={126} /><div style={type(66)}>{n}</div>
           </div>
         );
       })}
