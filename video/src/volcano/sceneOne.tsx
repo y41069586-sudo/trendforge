@@ -204,9 +204,12 @@ export function FourQuestions({ t }: { t: number }) {
     ["What gets\nbetter?", "Your pickaxe", p("What", 2), p("better", 2), {}, {}],
     ["What can\ngo wrong?", "It erupts", p("And", 4), p("erupts"), { erupt: Math.max(0.01, t - p("volcano", 2) + 0.4) }, { yaw: 40, zoom: 1.7, at: [-2.6, -2.6, 4.2] }],
   ];
+  const four = p("four"), up = ez(t, four - 0.3, four + 0.3, INOUT);
   return (
     <>
       <div style={{ position: "absolute", left: 0, right: 0, top: 118 }}><Line t={t} size={104} words={[["4", p("four")], ["questions", p("questions"), "slab"]]} /></div>
+      {t < four + 0.6 && <div style={{ position: "absolute", left: 0, right: 0, top: lerp(400, 250, up), opacity: 1 - ez(t, four - 0.12, four + 0.16, IN), transform: `scale(${lerp(1, 0.72, up).toFixed(4)})` }}><Line t={t} size={230} words={[["A", p("So") + 0.24], ["good", p("good")], ["prompt", p("prompt", 2), "slab"]]} /></div>}
+      {Q.map((_, i) => { const k = pop(t, four - 0.05 + i * 0.09, 120, 18), gone = ez(t, Q[i][2] + 0.1, Q[i][2] + 0.4); return k > 0.01 && gone < 1 && <div key={i} style={{ position: "absolute", left: 88 + i * 445, top: 286, width: 410, height: 700, borderRadius: 40, boxSizing: "border-box", border: "6px dashed #ccd2dc", background: "rgba(255,255,255,0.6)", opacity: Math.min(1, k * 2) * (1 - gone), transform: `translateY(${((1 - k) * 220).toFixed(1)}px)`, display: "flex", alignItems: "center", justifyContent: "center", ...type(230, "#d3d8e1") }}>?</div>; })}
       {Q.map(([s, ans, a, b, world, cam], i) => {
         const k = pop(t, a, 130, 17), j = ez(t, b - 0.05, b + 0.45, INOUT), y = pop(t, b, 170, 16), W = 410, HH = 330;
         return k > 0.01 && (
