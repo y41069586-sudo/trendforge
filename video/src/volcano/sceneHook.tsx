@@ -1,10 +1,43 @@
+import { Img, staticFile } from "remotion";
 import { Island } from "./Island";
 import { CRYSTALS, SHOP, type V3, WORLD, boatPos } from "./island";
 import { GREEN, MINER, ORANGE, RED_, VIOLET, deck, film, screen, textWidth, walker } from "./actors";
-import { BLUE, Brick, Burst, CH, CW, Check, ClaudeIcon, Cursor, EDGE, GLIDE, GREY, IN, INK, INOUT, In, LIME, LIME_INK, Line, AssistantIcon, OUT, PlayTri, RED, SANS, Skeptic, Slab, Word, at, caret, card, clamp01, ez, lerp, pop, track, type } from "./kit";
+import { BLUE, Brick, Burst, CH, CW, Check, ClaudeIcon, Cursor, EDGE, GLIDE, GREY, IN, INK, INOUT, In, LIME, LIME_INK, Line, AssistantIcon, OUT, PlayTri, RED, RISE, SANS, Skeptic, Slab, Word, at, caret, card, clamp01, ez, lerp, pop, track, type } from "./kit";
 
 const h = (w: string, n = 1) => at("hook", w, n);
 export const T = { bro: h("Bro") - 0.3, steps: h("In"), button: h("Including"), prompt: h("The", 3), trick: h("And"), stay: h("And", 3), save: h("So", 2) - 0.02 };
+
+/* ------------------------------------------------------------ title before the voice starts (negative time) */
+
+export const LEAD = 2.6;
+const ROW_A = ["games/3", "thumbs/09", "games/6", "games/1", "games/5", "games/0", "thumbs/05"];
+const ROW_B = ["thumbs/08", "games/7", "games/2", "games/8", "games/4", "games/9", "thumbs/10"];
+/** strip of real trending games (reference only) that glides in from one side and keeps running */
+function Strip({ t, a, y, ids, dir }: { t: number; a: number; y: number; ids: string[]; dir: 1 | -1 }) {
+  const w = 400, step = w + 30, k = ez(t, a, a + 1.25, RISE), x = (t + LEAD) * 120 + (1 - k) * -1500;
+  return (
+    <div style={{ position: "absolute", left: -140, top: y, width: 2200, height: 226, transform: "rotate(-3deg)", opacity: Math.min(1, k * 3) * (1 - ez(t, -0.55, -0.12, INOUT)) }}>
+      {[...ids, ...ids].map((id, i) => {
+        const left = dir > 0 ? i * step - 700 - x : 2200 - w + 700 - i * step + x;
+        return left > 2300 || left < -w - 100 ? null : <div key={i} style={{ position: "absolute", left: 0, top: 0, width: w, height: 226, boxSizing: "border-box", borderRadius: 18, overflow: "hidden", border: "5px solid #fff", boxShadow: "0 18px 40px rgba(15,20,40,0.2)", transform: `translate3d(${left.toFixed(2)}px, 0, 0)` }}><Img src={staticFile(`props/${id}.jpg`)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /></div>;
+      })}
+    </div>
+  );
+}
+export function Title({ t }: { t: number }) {
+  const a = -LEAD, z = 0.985 + 0.012 * (t + LEAD);
+  return (
+    <>
+      <Strip t={t} a={a + 0.3} y={-34} ids={ROW_A} dir={-1} />
+      <Strip t={t} a={a + 0.42} y={890} ids={ROW_B} dir={1} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 262, transform: `scale(${z.toFixed(5)})`, transformOrigin: "50% 280px" }}>
+        <Line t={t} size={132} words={[["How", a + 0.06], ["to", a + 0.14], ["make", a + 0.22]]} />
+        <Line t={t} size={214} words={[["Roblox", a + 0.36], ["games", a + 0.5]]} style={{ marginTop: 2 }} />
+        <div style={{ textAlign: "center", marginTop: 6 }}><Slab k={ez(t, a + 0.62, a + 1.02, OUT)} size={172}><Word t={t} a={a + 0.72} w="with" size={172} color={LIME_INK} /><Word t={t} a={a + 0.84} w="AI" size={172} color={LIME_INK} /></Slab></div>
+      </div>
+    </>
+  );
+}
 
 /* ------------------------------------------------------------ 0 the sentence turns into an island */
 
@@ -27,7 +60,7 @@ export function Opening({ t }: { t: number }) {
   let n = 0;
   return (
     <>
-      <Island t={t} w={CW} h={CH} cam={cam} world={{ ...WORLD, disc: 1, land: g(LAYERS.land, 1.25), volcano: g(LAYERS.volcano, 1), crystals: g(LAYERS.crystals, 0.9), palms: g(LAYERS.crystals + 0.1, 1.1), shop: g(LAYERS.shop, 0.95), dock: g(LAYERS.boat, 0.9), smoke: g(LAYERS.volcano + 0.8, 1), guys }} />
+      <Island t={t} w={CW} h={CH} cam={cam} world={{ ...WORLD, disc: ez(t, -0.75, 0.3, OUT), land: g(LAYERS.land, 1.25), volcano: g(LAYERS.volcano, 1), crystals: g(LAYERS.crystals, 0.9), palms: g(LAYERS.crystals + 0.1, 1.1), shop: g(LAYERS.shop, 0.95), dock: g(LAYERS.boat, 0.9), smoke: g(LAYERS.volcano + 0.8, 1), guys }} />
       <div style={{ position: "absolute", inset: 0, transform: `translateY(${(-420 * away).toFixed(1)}px)`, opacity: 1 - away }}>{TEXT.map((row, r) => {
         const w = row.map(([s]) => textWidth(s, S)), total = w.reduce((a, b) => a + b, 0) + space * (row.length - 1);
         let x = CW / 2 - total / 2;
@@ -38,11 +71,11 @@ export function Opening({ t }: { t: number }) {
           const fly = a === undefined ? 0 : GLIDE(clamp01((t - a) / 0.62)), show = a !== undefined && t > a && fly < 1;
           const [tx, ty] = id >= 0 ? screen(cam, TARGET[id]) : [0, 0];
           const cx = lerp(left + w[i] / 2, tx, fly), cy = lerp(y + S / 2, ty, fly) - Math.sin(Math.PI * fly) * 40;
-          const lit = (k - 0) * 1;
+          const lit = (k - 0) * 1, rise = ez(t, -0.5 + (r * 5 + i) * 0.035, -0.02 + (r * 5 + i) * 0.035, RISE);
           return (
             <div key={`${r}${i}`}>
               {a !== undefined && <div style={{ position: "absolute", left: left - 16, top: y + 4, width: w[i] + 30, height: S * 1.12, borderRadius: 18, background: LIME, boxShadow: `inset 0 -9px 0 ${EDGE}`, transform: `scaleX(${lit.toFixed(4)}) skewX(-7deg)`, transformOrigin: "0 50%" }} />}
-              <div style={{ position: "absolute", left, top: y, ...type(S, INK), lineHeight: 1.06, whiteSpace: "pre" }}>{s}</div>
+              <div style={{ position: "absolute", left, top: y, ...type(S, INK), lineHeight: 1.06, whiteSpace: "pre", opacity: rise, transform: `translateY(${((1 - rise) * 70).toFixed(1)}px)` }}>{s}</div>
               {show && <div style={{ position: "absolute", left: cx, top: cy, transform: `translate(-50%, -50%) scale(${lerp(1, 0.32, fly).toFixed(4)}) rotate(${(fly * (id % 2 ? 10 : -10)).toFixed(2)}deg)`, padding: "6px 22px 18px", borderRadius: 20, background: LIME, boxShadow: `inset 0 -10px 0 ${EDGE}, 0 30px 50px rgba(15,20,40,0.25)`, ...type(S, LIME_INK), lineHeight: 1.06, whiteSpace: "pre", opacity: 1 - ez(t, a! + 0.52, a! + 0.62), zIndex: 5 }}>{s.replace(",", "")}</div>}
             </div>
           );

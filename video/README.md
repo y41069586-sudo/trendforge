@@ -161,9 +161,9 @@ Eigene Geschichte in `src/first/`. Laden, Pizza und Theke sind SVG im Code, die 
 
 Wüstenzug in `src/train/`, Zeichnungen (Zug, Gleise, Wüste, Kalender, Code-Wand) in `art.tsx`. Stimme `public/voiceover/train-game.mp3` (nicht eingecheckt), keine Musik. Figur mit `--end 32.4`. Video mit `node scripts/two-render.mjs <out> TrainGame train 6`.
 
-## YouTube-Langvideo „How to make Roblox games with AI“ (`Volcano`, 1920×1080, 60 fps, 5:31)
+## YouTube-Langvideo „How to make Roblox games with AI“ (`Volcano`, 1920×1080, 60 fps, 5:34)
 
-Eigene Geschichte in `src/volcano/`: `island.ts` zeichnet die Insel auf Canvas, `actors.ts` die Figuren, `kit.tsx` die eine große Fläche mit Kamerafahrt (statt Schnitten), `scene*.tsx` die Szenen, `Sound.tsx` Stimme und Geräusche (keine Musik). Alle Zeiten hängen an `words.json`; `Line` und die Szenenliste brechen ab, wenn eine Wortzeit falsch gewählt ist. Stimme `public/voiceover/volcano.mp3` ist nicht eingecheckt. `shows.json` ist von Hand nachgebessert, nicht neu mit `cues.py` erzeugen.
+Eigene Geschichte in `src/volcano/`: `island.ts` zeichnet die Insel auf Canvas, `actors.ts` die Figuren, `kit.tsx` die eine große Fläche mit Kamerafahrt (statt Schnitten), `scene*.tsx` die Szenen, `Sound.tsx` Stimme und Geräusche (keine Musik). Vor der Stimme läuft 2,6 s der Titel (`Title`, `LEAD` in `sceneHook.tsx`): Zeit 0 ist der Start der Tonspur, der Titel liegt in negativer Zeit, darum bleiben alle anderen Teile gleich. Alle Zeiten hängen an `words.json`; `Line` und die Szenenliste brechen ab, wenn eine Wortzeit falsch gewählt ist. Stimme `public/voiceover/volcano.mp3` ist nicht eingecheckt. `shows.json` ist von Hand nachgebessert, nicht neu mit `cues.py` erzeugen.
 
 - Figur: 40 Teile über `mascot-render.yml` (`src/volcano/anim.json`, `segments.json`), Bilder nach `public/mascot/volcano`.
 - Video: `node scripts/volcano-render.mjs <out> 60`, Ton mit `… 60 sound`, danach zusammenfügen und auf −14 LUFS bringen.

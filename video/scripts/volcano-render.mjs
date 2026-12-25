@@ -8,7 +8,8 @@ const [out, parts = "60", only = ""] = process.argv.slice(2);
 const browserExecutable = process.env.REMOTION_BROWSER_EXECUTABLE;
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), symlinkPublicDir: true });
 const composition = await selectComposition({ serveUrl, id: "Volcano", inputProps: {}, browserExecutable });
-const N = Number(parts), size = composition.durationInFrames / N, base = { composition, serveUrl, browserExecutable, concurrency: 4 };
+// frames before the voice starts (LEAD in sceneHook.tsx) belong to part 0, so the other parts never move
+const LEAD = 156, N = Number(parts), size = (composition.durationInFrames - LEAD) / N, base = { composition, serveUrl, browserExecutable, concurrency: 4 };
 if (only === "sound") {
   await renderMedia({ ...base, inputProps: { sound: true, mascot: false }, codec: "wav", outputLocation: path.join(out, "sound.wav") });
   console.log("SOUND DONE");
@@ -23,7 +24,7 @@ while (todo.size) {
   if (i === undefined) { await new Promise((r) => setTimeout(r, 3000)); continue; }
   const file = path.join(out, `c${String(i).padStart(2, "0")}.mp4`), t0 = Date.now();
   if (!existsSync(file)) {
-    await renderMedia({ ...base, inputProps: { sound: false }, muted: true, codec: "h264", crf: 16, jpegQuality: 95, frameRange: [i * size, (i + 1) * size - 1], outputLocation: `${file}.tmp.mp4` });
+    await renderMedia({ ...base, inputProps: { sound: false }, muted: true, codec: "h264", crf: 16, jpegQuality: 95, frameRange: [i ? LEAD + i * size : 0, LEAD + (i + 1) * size - 1], outputLocation: `${file}.tmp.mp4` });
     renameSync(`${file}.tmp.mp4`, file);
   }
   todo.delete(i);

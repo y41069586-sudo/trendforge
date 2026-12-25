@@ -5,15 +5,17 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Mascot, Plane, type Shot } from "./kit";
 import SHOWS from "./shows.json";
-import { Bro, I, Idea, LostButton, NoMess, Opening, PlaysItself, SaveIt, Shortcut, SixSteps, T } from "./sceneHook";
+import { Bro, I, Idea, LostButton, NoMess, Opening, PlaysItself, SaveIt, Shortcut, SixSteps, T, LEAD, Title } from "./sceneHook";
 import { A1, A2, Apps, BadPrompt, Ch1, Ch2, FourQuestions, LastLine, Plan, Progress, STARTS, StudioWay } from "./sceneOne";
 import { A3, A4, A5, A6, Alive, AutoPlay, BoatLeaves, BugReport, Ch3, Ch4, Ch5, Ch6, Dull, GoingGreat, LoopScene, PieceByPiece, Progressing, Publish, RelaxScene, Release, SameGame, SavePoints, TenThings, TrickScene, Watch, YourTest } from "./sceneTwo";
 import { E, EndCard, Grind, OnePrompt, OneSentence, Reveal, WaitlistScene, WholeWay, YourIdea } from "./sceneEnd";
 import { Sound } from "./Sound";
 
-export const VOLCANO_END = 331;
+/** time 0 is where the voice track starts; the title runs before it in negative time */
+export const VOLCANO_SECONDS = 331 + LEAD;
 const SHOTS: Shot[] = [
-  { a: 0, x: 0, y: 0, C: Opening },
+  { a: -LEAD, x: 0, y: -1, C: Title },
+  { a: -0.12, x: 0, y: 0, d: 1.05, C: Opening },
   { a: T.bro + 0.1, x: 1, y: 0, C: Bro },
   { a: T.steps, x: 1, y: 1, C: SixSteps },
   { a: T.button, x: 2, y: 1, C: LostButton },
@@ -63,13 +65,13 @@ const SHOTS: Shot[] = [
 ];
 SHOTS.forEach((s, i) => { if (i && s.a < SHOTS[i - 1].a + 0.8) throw new Error(`scene ${i} starts too early: ${s.a.toFixed(2)} after ${SHOTS[i - 1].a.toFixed(2)}`); });
 export function Volcano({ sound = true, mascot = true }: { sound?: boolean; mascot?: boolean }) {
-  const t = useCurrentFrame() / 60;
+  const t = useCurrentFrame() / 60 - LEAD;
   return (
     <AbsoluteFill style={{ background: "#fbfbfc", overflow: "hidden" }}>
       <Plane t={t} shots={SHOTS} />
       {mascot && <Mascot t={t} shows={SHOWS} />}
       <Progress t={t} />
-      {sound && <Sound moves={SHOTS.slice(1).map((s) => s.a)} />}
+      {sound && <Sound moves={SHOTS.slice(2).map((s) => s.a)} />}
     </AbsoluteFill>
   );
 }

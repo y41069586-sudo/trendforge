@@ -8,7 +8,7 @@ import { LAVA_DURATION, LavaObby } from "./lava/LavaObby";
 import { HORROR_DURATION, HorrorGame } from "./horror/HorrorGame";
 import { STEAL_DURATION, StealDragon } from "./steal/StealDragon";
 import { FIRST_DURATION, FirstGame } from "./first/FirstGame";
-import { VOLCANO_END, Volcano } from "./volcano/Volcano";
+import { VOLCANO_SECONDS, Volcano } from "./volcano/Volcano";
 import { VolcanoThumb } from "./volcano/Thumb";
 import { TRAIN_DURATION, TrainGame } from "./train/TrainGame";
 import { AI_DURATION, CreateWithAi } from "./ai/CreateWithAi";
@@ -117,7 +117,7 @@ export function RemotionRoot() {
       <Composition id="HorrorGame" component={HorrorGame} durationInFrames={HORROR_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="StealDragon" component={StealDragon} durationInFrames={STEAL_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="FirstGame" component={FirstGame} durationInFrames={FIRST_DURATION} fps={60} width={1080} height={1920} />
-      <Composition id="Volcano" component={Volcano} durationInFrames={VOLCANO_END * 60} fps={60} width={1920} height={1080} />
+      <Composition id="Volcano" component={Volcano} durationInFrames={Math.round(VOLCANO_SECONDS * 60)} fps={60} width={1920} height={1080} />
       <Composition id="VolcanoThumb" component={VolcanoThumb} durationInFrames={2} fps={60} width={1920} height={1080} />
       <Composition id="TrainGame" component={TrainGame} durationInFrames={TRAIN_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="CreateWithAi" component={CreateWithAi} durationInFrames={AI_DURATION} fps={60} width={1080} height={1920} />
