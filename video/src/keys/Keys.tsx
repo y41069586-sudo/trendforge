@@ -51,7 +51,7 @@ function marks(a: number, b: number) {
 /** the real website in a floating window: first the page, then close to the field */
 function Site({ t }: { t: number }) {
   const again = t > T.out;
-  const a = again ? T.starts - 0.05 : T.slab, inn = settle(t, a, 1.5), off = again ? glide(t, LEAVE, LEAVE + 0.8) : glide(t, T.enter - 0.95, T.enter - 0.05);
+  const a = again ? T.starts + 0.1 : T.slab, inn = settle(t, a, 1.5), off = again ? glide(t, LEAVE, LEAVE + 0.8) : glide(t, T.enter - 0.95, T.enter - 0.05);
   if (t < a || off >= 1) return null;
   const n = TYPED.filter((x) => x <= t).length, z = again ? 1 : glide(t, T.zoom, T.zoom + 1.5), H = again ? 440 : CARD_H;
   const s = lerp(CARD_W / 1440, 2.2, z) * (1 + (again ? 0.008 * (t - a) : 0.012 * Math.max(0, t - T.zoom - 1)));
@@ -97,7 +97,7 @@ function Captions({ t }: { t: number }) {
   return (
     <>
       {line(["It", "all", "starts", "with", "one", "sentence"], T.starts + 0.7, T.tell - 0.35)}
-      {PARTS.map((p, i) => line(p.label.split(" "), p.t + 0.08, i < 2 ? PARTS[i + 1].t - 0.35 : LEAVE - 0.2))}
+      {PARTS.map((p, i) => line(p.label.split(" "), p.t + 0.08, i < 2 ? PARTS[i + 1].t - 0.35 : LEAVE - 0.4))}
     </>
   );
 }
@@ -161,8 +161,8 @@ export const Keys: React.FC<{ sound: boolean }> = ({ sound }) => {
         <Line t={t} size={92} out={T.out - 0.3} words={[["The", w("the", 2)], ["map.", T.map], ["The", w("the", 3)], ["scripts.", T.scripts], ["The", w("the", 4)], ["shop.", T.shop]]} />
       </AbsoluteFill>
       <AbsoluteFill style={{ left: 110, top: 84 }}>
-        <Line t={t} size={92} out={T.starts - 0.1} words={[["Not", w("isnt")], ["out", w("out")], ["yet.", w("yet")]]} />
-        <Line t={t} size={92} out={T.starts - 0.05} style={{ color: DEEP }} words={[["This", w("this")], ["is", w("is", 2)], ["a", w("a", 4)], ["first", w("first")], ["look.", w("look")]]} />
+        <Line t={t} size={92} out={T.starts - 0.5} words={[["Not", w("isnt")], ["out", w("out")], ["yet.", w("yet")]]} />
+        <Line t={t} size={92} out={T.starts - 0.45} style={{ color: DEEP }} words={[["This", w("this")], ["is", w("is", 2)], ["a", w("a", 4)], ["first", w("first")], ["look.", w("look")]]} />
       </AbsoluteFill>
       <Captions t={t} />
       <Coins t={t} />

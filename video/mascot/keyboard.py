@@ -615,7 +615,11 @@ def apply(t):
         v["o"].location.z = v["p"].z + z
     for o in CASE:
         o.location.z = o["z"] - 2.4 * glide(t, T_RISE, T_RISE + 1.3)
-    isle.location.z = -1.9 * (1 - glide(t, T_RISE - 0.05, T_RISE + 1.35))
+        o.rotation_euler = (0.42 * glide(t, T_RISE - 0.1, T_RISE + 0.9), -0.12 * glide(t, T_RISE - 0.1, T_RISE + 0.9), 0)  # tilted, so it dips into the sea bit by bit
+    # the land spreads out from the middle (a flat top would break through the sea within one frame)
+    k = glide(t, T_RISE - 0.05, T_RISE + 1.5)
+    isle.scale = (max(k, 0.002), max(k, 0.002), 1)
+    isle.location.z = -1.1 * (1 - glide(t, T_RISE - 0.1, T_RISE + 0.5))
     boat.rotation_euler = (0.05 * math.sin(t * 1.3), 0.04 * math.sin(t * 1.7), -0.35)
     for k, tw in WAVE:
         KEYS[k]["o"].location.z -= 0.13 * dip(t, tw, 0.16, 0.02, 0.4)
