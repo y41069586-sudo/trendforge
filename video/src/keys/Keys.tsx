@@ -72,13 +72,13 @@ function Sentence({ t }: { t: number }) {
   return (
     <AbsoluteFill style={{ transform: `scale(${1 + 0.006 * (t - T.starts)})` }}>
       {PARTS.map((p, i) => {
-        const words = p.text.split(" ").map((w, j) => [w, T.starts + 0.35 + (first + j) * 0.075] as [string, number]);
+        const words = p.text.split(" ").map((w, j) => [w, T.starts + 0.6 + (first + j) * 0.07] as [string, number]);
         first += words.length;
         const on = lerp(1, lerp(0.22, 1, glide(t, p.a - 0.1, p.a + 0.45)), split);
         const la = settle(t, p.a + (i ? 0.05 : 0.3), 1.1) * (1 - glide(t, out - 0.1, out + 0.3));
         return (
           <div key={i} style={{ position: "absolute", left: 0, top: y[i] }}>
-            <div style={{ position: "absolute", left: 150, top: 118 * 0.78 * 0.36, fontSize: 36, fontWeight: 500, color: SOFT, whiteSpace: "nowrap", letterSpacing: "-0.01em", opacity: la, transform: `translateX(${(1 - la) * -30}px)` }}>{p.label}</div>
+            <div style={{ position: "absolute", left: 150, top: 118 * 0.78 * 0.36, fontSize: 40, fontWeight: 500, color: SOFT, whiteSpace: "nowrap", letterSpacing: "-0.01em", opacity: la, transform: `translateX(${(1 - la) * -30}px)` }}>{p.label}</div>
             <Line t={t} words={words} size={118} out={out} style={{ position: "absolute", left: 0, opacity: on, transformOrigin: "0 0", transform: `translateX(${lerp(210, 580, split)}px) scale(${k})` }} />
           </div>
         );
@@ -133,7 +133,7 @@ function Sound() {
 export const Keys: React.FC<{ sound: boolean }> = ({ sound }) => {
   const f = useCurrentFrame(), t = f / 60;
   const plate = f <= HOLE[0] || f >= HOLE[1];
-  const seen = f <= HOLE[0] ? 1 - glide(t, T.starts + 0.1, HOLE[0] / 60) : glide(t, T.here - 0.4, T.here + 0.25);
+  const seen = f <= HOLE[0] ? 1 - glide(t, T.starts - 0.15, T.starts + 0.75) : glide(t, T.here - 0.4, T.here + 0.25);
   const w = (s: string, n = 1) => at(s, n);
   const note = settle(t, T.map, 1.2) * (1 - glide(t, T.starts - 0.2, T.starts + 0.3)) + settle(t, T.here + 0.3, 1.2);
   return (
