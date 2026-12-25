@@ -7,7 +7,7 @@ const [outDir, scale, ...frames] = process.argv.slice(2);
 const browserExecutable = process.env.REMOTION_BROWSER_EXECUTABLE;
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), symlinkPublicDir: true });
 const puppeteerInstance = await openBrowser("chrome", { browserExecutable });
-const inputProps = { sound: false };
+const inputProps = { sound: false, mascot: process.env.MASCOT !== "0" };
 const composition = await selectComposition({ serveUrl, id: process.env.COMP ?? "TwoThings", inputProps, browserExecutable, puppeteerInstance });
 const queue = [...frames];
 const work = async () => {

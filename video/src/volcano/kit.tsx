@@ -84,7 +84,10 @@ export function Plane({ t, shots }: { t: number; shots: Shot[] }) {
             const dx = Math.abs(q.x - cam.x), dy = Math.abs(q.y - cam.y), lim = 0.5 + 0.5 / cam.s + 0.03;
             const next = shots[i + 1]?.a ?? 1e9;
             if (dx > lim || dy > lim || t < q.a - 1.6 || t > next + 1.4) return null;
-            return <div key={i} style={{ position: "absolute", left: (q.x - cam.x) * CW - CW / 2, top: (q.y - cam.y) * CH - CH / 2, width: CW, height: CH, zIndex: q.z ?? 1 }}><q.C t={t} /></div>;
+            // edges of a scene fade out while the camera travels, so nothing ends in a hard cut
+            const m = Math.min(1, cam.move * 1.6) * 260, g = (to: string) => `linear-gradient(to ${to}, transparent 0, #000 ${m.toFixed(1)}px, #000 calc(100% - ${m.toFixed(1)}px), transparent)`;
+            const mask: React.CSSProperties = m > 0.5 ? { maskImage: `${g("right")}, ${g("bottom")}`, maskComposite: "intersect" } : {};
+            return <div key={i} style={{ ...mask, position: "absolute", left: (q.x - cam.x) * CW - CW / 2, top: (q.y - cam.y) * CH - CH / 2, width: CW, height: CH, zIndex: q.z ?? 1 }}><q.C t={t} /></div>;
           })}
         </div>
       </Travel.Provider>
@@ -112,6 +115,7 @@ export function Word({ t, a, w, size, color = INK }: { t: number; a: number; w: 
 }
 /** line of words; [word, time] or [word, time, "slab"] */
 export function Line({ t, words, size, color, align = "center", style }: { t: number; words: [string, number, ("slab" | string)?][]; size: number; color?: string; align?: "center" | "left"; style?: React.CSSProperties }) {
+  if (words.some((w, i) => i > 0 && w[1] < words[i - 1][1])) throw new Error(`words out of order: ${words.map((w) => w[0]).join(" ")}`);
   return (
     <div style={{ whiteSpace: "nowrap", textAlign: align, ...style }}>
       {words.map(([w, a, k], i) => k === "slab" ? <Slab key={i} k={ez(t, a - 0.12, a + 0.3, OUT)} size={size}><Word t={t} a={a} w={w} size={size} color={LIME_INK} /></Slab> : <Word key={i} t={t} a={a} w={w} size={size} color={k ?? color} />)}

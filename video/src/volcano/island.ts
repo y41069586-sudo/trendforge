@@ -26,7 +26,12 @@ export type World = {
   flat?: boolean;
   /** mess: blocks jump out of place (0..1) */
   mess?: number;
-  shopLevel?: number;
+  /** size of the water disc, default follows the land */
+  disc?: number;
+  /** size of single crystals, 1 = normal */
+  pulse?: number[];
+  /** more than one boat trip: heads that travel with the boat */
+  crew?: { shirt: string; pants: string; hat?: string; hair?: string }[];
 };
 export const WORLD: World = { land: 1, volcano: 1, crystals: 1, shop: 1, dock: 1, palms: 1, boat: 0, erupt: -1, sun: 0, smoke: 1 };
 
@@ -81,7 +86,7 @@ export const CRYSTALS: [number, number, number, string][] = [
   [-5.5, 5.5, 1.15, "#29c8ff"], [-7.5, 3.5, 0.9, "#8a5cff"], [-3.5, 8.5, 0.95, "#ff5fb0"], [4.5, -1.5, 0.8, "#8a5cff"],
 ];
 export const SHOP: V3 = [4.6, 6, 1];
-const PALMS: [number, number, number][] = [[10.4, 4.6, 0.95], [-8.4, 7, 1.1], [0.4, 9.6, 0.95], [9.6, -5.6, 1.05], [2, -9.2, 1], [-9.8, 1.2, 0.9], [8.3, 7.2, 0.8]];
+const PALMS: [number, number, number][] = [[10.4, 4.6, 0.95], [-8.4, 7, 1.1], [0.4, 9.6, 0.95], [9.6, -5.6, 1.05], [2, -9.2, 1], [-9.8, 1.2, 0.9], [-6.6, -9.2, 0.9]];
 export const DOCK_Y = 1.5;
 export const boatPos = (b: number): V3 => [14.6 + b * 22, DOCK_Y + 2.3 + b * b * 5, 0];
 
@@ -158,8 +163,8 @@ export function drawWorld(g: CanvasRenderingContext2D, W: number, H: number, cam
     gr.addColorStop(0, mix3("#7fd4fb", "#ffb27a", warm)); gr.addColorStop(0.5, seaC); gr.addColorStop(1, seaD);
     g.fillStyle = gr; g.fillRect(0, Math.max(0, horizon), W, H);
   }
-  const landK = cl(w.land * 3);
-  const discR = 18.6 * bounce(cl(w.land * 2.6));
+  const landK = w.disc !== undefined ? cl(w.disc) : cl(w.land * 3);
+  const discR = 18.6 * (w.disc ?? bounce(cl(w.land * 2.6)));
   if (sea === "disc" && discR > 0.2) {
     const [x0, y0] = P(0, 0, 0), rx = discR * S, ry = rx * sp, th = 1.5 * S * cp;
     g.fillStyle = `rgba(30,45,80,${0.13 * landK})`;
@@ -350,12 +355,13 @@ export function drawWorld(g: CanvasRenderingContext2D, W: number, H: number, cam
     } });
   }
   const put = (x: number, y: number, r: number, run: () => void) => items.push({ d: Math.max(depth(x - r, y - r), depth(x + r, y - r), depth(x - r, y + r), depth(x + r, y + r)) + 0.08, run });
-  CRYSTALS.forEach(([x, y, r, col], i) => { const k = cl((w.crystals * 1.9 - (i / CRYSTALS.length) * 0.9) * 1.5); if (k <= 0) return; const gone = w.mined?.includes(i); put(x, y, 0.45, () => { const z = ground(x, y, 0); blob(x, y, z, 0.7 * r * cl(k * 2), 0.18); if (gone) { boxAt(x, y, z, 0.5, 0.5, 0.18, "#8c93a0", 0.5); return; } crystal(x, y, z - (1 - bounce(k)) * 1.6 * r, r * (0.4 + 0.6 * bounce(k)), col, i); }); });
+  CRYSTALS.forEach(([x, y, r, col], i) => { const k = cl((w.crystals * 1.9 - (i / CRYSTALS.length) * 0.9) * 1.5); if (k <= 0) return; const gone = w.mined?.includes(i); put(x, y, 0.45, () => { const z = ground(x, y, 0); blob(x, y, z, 0.7 * r * cl(k * 2), 0.18); if (gone) { boxAt(x, y, z, 0.5, 0.5, 0.18, "#8c93a0", 0.5); return; } crystal(x, y, z - (1 - bounce(k)) * 1.6 * r, r * (0.4 + 0.6 * bounce(k)) * (w.pulse?.[i] ?? 1), col, i); }); });
   PALMS.forEach(([x, y, q], i) => { const k = cl((w.palms * 1.8 - (i / PALMS.length) * 0.8) * 1.3); if (k > 0) put(x, y, 0.3, () => palm(x, y, q, bounce(k))); });
   if (w.shop > 0) put(SHOP[0], SHOP[1], 1.2, () => shopDraw(w.shop));
   if (w.dock > 0) for (let i = 0; i < 8; i++) { const k = cl((w.dock * 2 - (i / 8)) * 1.6); if (k <= 0) continue; const x = 11.2 + i * 0.62; items.push({ d: depth(x, DOCK_Y) - 0.2, run: () => { const z = 0.72 + (1 - bounce(k)) * 5; if (i % 3 === 1) { boxAt(x, DOCK_Y - 0.95, z - 1.1, 0.26, 0.26, 1.45, "#6f482b"); } boxAt(x, DOCK_Y, z, 0.56, 1.9, 0.16, i % 2 ? "#c08a58" : "#b27c4c"); if (i % 3 === 1) boxAt(x, DOCK_Y + 0.95, z - 1.1, 0.26, 0.26, 1.45, "#6f482b"); } }); }
   if ((w.boatK ?? w.dock) > 0) { const [bx, by] = boatPos(w.boat); items.push({ d: depth(bx, by) + 1.6, run: () => boat(w.boat, cl(w.boatK ?? w.dock)) }); }
-  (w.guys ?? []).forEach((q) => items.push({ d: Math.max(depth(q.x - 0.34, q.y - 0.34), depth(q.x + 0.34, q.y + 0.34)) + (q.z !== undefined && q.x > 13 ? 1.7 : 0.1), run: () => guy(q) }));
+  const crew: Guy[] = (w.crew ?? []).map((q, i) => { const [bx, by] = boatPos(w.boat), rot = w.boat > 0 ? cl(w.boat * 6) * 0.42 : 0, x = 1.5 - i * 0.75, y = i % 2 ? 0.35 : -0.35; return { ...q, x: bx + x * Math.cos(rot) - y * Math.sin(rot), y: by + x * Math.sin(rot) + y * Math.cos(rot), z: 0.95 + Math.sin(t * 1.7) * 0.07, face: rot + Math.PI - 0.6 + i * 0.4, arms: "up" as const }; });
+  [...(w.guys ?? []), ...crew].forEach((q) => items.push({ d: Math.max(depth(q.x - 0.34, q.y - 0.34), depth(q.x + 0.34, q.y + 0.34)) + (q.z !== undefined && q.x > 13 ? 1.7 : 0.1), run: () => guy(q) }));
 
   /* smoke, lava bombs */
   const top: V3 = [VOLC[0], VOLC[1], 6.6];
