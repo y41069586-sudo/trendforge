@@ -307,8 +307,11 @@ export function Publish({ t }: { t: number }) {
       </div>
       {you > 0.01 && <div style={{ position: "absolute", left: 560, top: 290, width: 800, ...card, borderRadius: 54, padding: "50px 0 52px", textAlign: "center", opacity: Math.min(1, you * 2), transform: `translateY(${((1 - you) * 120).toFixed(1)}px) scale(${lerp(0.86, 1, you).toFixed(4)})` }}>
         <div style={type(84)}>Who can play?</div>
-        <div style={{ display: "flex", justifyContent: "center", gap: 26, marginTop: 44, height: 190, alignItems: "center" }}>{[0, 1, 2, 3].map((i) => <div key={i} style={{ position: "relative", opacity: i === 1 ? 1 : 1 - 0.72 * lock, transform: `scale(${i === 1 ? lerp(1, 1.24, lock) : lerp(1, 0.86, lock)})`, filter: i === 1 ? undefined : `grayscale(${lock})`, margin: i === 1 ? "0 14px" : 0 }}>{face(cols[i === 1 ? 5 : i], 140)}</div>)}</div>
-        <div style={{ marginTop: 38, height: 120 }}><Line t={t} size={110} words={[["Only", only], ["you", q6("you"), "slab"]]} /></div>
+        <div style={{ display: "flex", justifyContent: "center", gap: 26, marginTop: 44, height: 190, alignItems: "center" }}>{[0, 1, 2, 3].map((i) => <div key={i} style={{ position: "relative", opacity: i === 1 ? 1 : 1 - 0.72 * lock, transform: `translateY(${(-26 * Math.sin(Math.PI * clamp01((t - q6("everyone") - i * 0.11) / 0.42))).toFixed(1)}px) scale(${i === 1 ? lerp(1, 1.24, lock) : lerp(1, 0.86, lock)})`, filter: i === 1 ? undefined : `grayscale(${lock})`, margin: i === 1 ? "0 14px" : 0 }}>{face(cols[i === 1 ? 5 : i], 140)}</div>)}</div>
+        <div style={{ marginTop: 38, height: 120, position: "relative" }}>
+          {t < only && <div style={{ position: "absolute", left: 0, right: 0, top: 18, opacity: 1 - ez(t, only - 0.4, only - 0.12, IN), transform: `translateY(${(-40 * ez(t, only - 0.4, only - 0.12, IN)).toFixed(1)}px)` }}><Line t={t} size={78} words={[["Published", q6("published")], ["\u2260", q6("doesnt"), RED], ["public", q6("everyone"), "slab"]]} /></div>}
+          <Line t={t} size={110} words={[["Only", only], ["you", q6("you"), "slab"]]} />
+        </div>
       </div>}
       {fr > 0.01 && <div style={{ position: "absolute", left: 380, top: 230, width: 1160, ...card, borderRadius: 54, padding: "46px 0 50px", textAlign: "center", opacity: Math.min(1, fr * 2), transform: `translateY(${((1 - fr) * 140).toFixed(1)}px) scale(${lerp(0.88, 1, fr).toFixed(4)})` }}>
         <Line t={t} size={104} words={[["Up", q6("up")], ["to", q6("to", 2)], ["10", ten, "slab"], ["friends", q6("friends")]]} />
