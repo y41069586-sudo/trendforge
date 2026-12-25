@@ -8,6 +8,7 @@
  *   npm run change -- <folder> --grow <build>      adds the build made on top of the approved core
  *   npm run change -- <folder> --list --desk       says the ten typical wishes of its wishes.json and judges the answers
  *   npm run change -- <folder> --look --desk       takes pictures, lets a critic judge them and mends what hurts (RISEBRICK_EYES=1)
+ *   npm run change -- <folder> --play --desk       a stranger plays ten minutes of it, what bores them is changed
  *   npm run change -- <folder> --cover --desk      icon and thumbnail out of the running game (RISEBRICK_EYES=1)
  *   npm run change -- <folder> --place             builds the current version as .rbxlx
  *
@@ -33,11 +34,12 @@ import { slugify } from "../src/build.ts";
 import { canSee, photograph } from "../src/eyes.ts";
 import { gatherBar } from "../src/bar.ts";
 import { makeCover } from "../src/cover.ts";
-import { ideaIn, improveGame } from "../src/improve.ts";
+import { ideaIn, improveGame, playGame } from "../src/improve.ts";
 import { tryGame } from "../src/invent.ts";
 import { anthropic } from "../src/llm.ts";
 import { meter } from "../src/meter.ts";
 import type { GameSpec } from "../src/spec.ts";
+import { playTen } from "../src/stranger.ts";
 import { judge, Wish } from "../src/wishes.ts";
 import { z } from "zod";
 import { desk } from "./desk.ts";
@@ -55,6 +57,7 @@ const { values: v, positionals } = parseArgs({
     list: { type: "boolean" },
     look: { type: "boolean" },
     cover: { type: "boolean" },
+    play: { type: "boolean" },
   },
 });
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -95,7 +98,7 @@ async function main([target, words]: string[]) {
     if (findings.length) throw Error(findings.join("\n"));
     return console.log(dir);
   }
-  if (!words && !v.list && !v.look && !v.cover)
+  if (!words && !v.list && !v.look && !v.cover && !v.play)
     return console.log(describeGame(game));
 
   mkdirSync(out, { recursive: true });
@@ -135,6 +138,33 @@ async function main([target, words]: string[]) {
     },
   };
   const places = new Map<string, string>();
+  if (v.play) {
+    const {
+      game: after,
+      quiet,
+      open,
+    } = await playGame(
+      folder,
+      game,
+      {
+        ...tools,
+        visit: (spec) => {
+          note("stage stranger");
+          const dir =
+            places.get(JSON.stringify(spec)) ??
+            built(spec, `v${game.current}`).dir;
+          return playTen(join(dir, "game.rbxlx"), spec);
+        },
+      },
+      (going) => saveGame(folder, going),
+    );
+    note(
+      "Längste Zeit ohne etwas Neues: " +
+        quiet.map((s) => `${Math.round(s)} s`).join(", dann "),
+    );
+    if (open.length) note("Noch offen:\n" + open.join("\n"));
+    return note(`END version ${after.current}`);
+  }
   if (v.look || v.cover) {
     if (!canSee())
       throw Error(

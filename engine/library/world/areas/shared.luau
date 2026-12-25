@@ -23,17 +23,26 @@ function M.goal(s: any): (string, string, string)
 		if s.sell and s.load >= s.capacity then
 			return "Sell your " .. s.resource, "Your bag is full. Go to " .. s.sell, "sell"
 		end
+		-- A plot of one's own is what the coins are for. When something can be done
+		-- there it comes first, otherwise nobody learns that it exists.
+		if s.plot and s.plot.ready then
+			return s.plot.title, s.plot.hint, "plot"
+		end
 		if s.unlock and s.coins >= s.unlockPrice then
 			return "Open " .. s.unlock, "You can afford it now", "unlock"
 		end
-		if s.shop and s.coins >= s.bagPrice then
+		-- A bag for a third of what comes next pays back, a dearer one only delays it.
+		local dear = if s.plot and s.plot.price then s.plot.price elseif s.unlock then s.unlockPrice else math.huge
+		if s.shop and s.coins >= s.bagPrice and s.bagPrice * 3 <= dear then
 			return "Buy a bigger bag", "Sold at " .. s.shop, "shop"
 		end
-		local hint = if s.unlock then `{s.unlock} costs {s.unlockPrice} coins` else "Sell them for coins"
+		local hint = if s.plot and s.plot.price
+			then (if s.plot.hint:match("^Next up") then `{s.plot.hint}, {s.plot.price} coins` else `The next step on your plot costs {s.plot.price} coins`)
+			elseif s.unlock then `{s.unlock} costs {s.unlockPrice} coins` else "Sell them for coins"
 		return `Collect {s.resource} ({s.load}/{s.capacity})`, hint, "collect"
 	end
 	if s.plot then
-		return s.plot[1], s.plot[2], "plot"
+		return s.plot.title, s.plot.hint, "plot"
 	end
 	return "", "", ""
 end

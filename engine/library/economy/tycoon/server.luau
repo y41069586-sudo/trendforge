@@ -24,6 +24,15 @@ end
 function S:Owner(outlet: BasePart): Player?
 	return taken[outlet]
 end
+-- What the next step of an owner costs.
+function S:Price(p: Player): number?
+	local data = owners[p] and S.save:Get(p)
+	if not data then
+		return nil
+	end
+	local _, price = S.rules.quote(data, S.cfg)
+	return price
+end
 -- Next step of a player and where it happens.
 function S:Goal(p: Player): (string, string, Vector3?)
 	local data = S.save:Get(p)

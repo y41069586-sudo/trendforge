@@ -1,0 +1,350 @@
+--!strict
+--[[
+	Ten minutes of somebody who has never seen the game, played in the exported
+	place. They only react to what the game shows: walk to the marked goal at the
+	speed of their character, use what is there, press what lights up, buy the
+	dearest thing they can pay in the shop. A wanderer turns away from the goal now
+	and then and looks at places they have not seen. Friends come along and do the
+	same next to them. What needs timing is practised: a pause that worked is tried again.
+
+	  lune run scripts/stranger.luau <game.rbxlx> [minutes] [follow|wander] [seed] [friends]
+
+	It writes down when something happens for the FIRST time, because that is what
+	keeps a stranger playing: a new goal, a new place, a purchase, a new message.
+	Counters that only rise are not new. No replacement for a person: the bot is
+	never bored, confused by a picture or pleased by a sound.
+]]
+local process = require("@lune/process")
+local serde = require("@lune/serde")
+local emulator = require("./emulator")
+local clients = require("./client")
+local world = emulator.open(process.args[1])
+local r = emulator.roblox
+local longest = (tonumber(process.args[2]) or 10) * 60
+local wander = process.args[3] == "wander"
+-- The same seed plays the same game again.
+math.randomseed(tonumber(process.args[4]) or 1)
+local function between(low: number, high: number): number
+	return low + math.random() * (high - low)
+end
+
+world.boot()
+local p = world.join(world.workspace:FindFirstChild("SpawnLocation").CFrame + r.Vector3.new(0, 3, 0))
+local client = clients.attach(world, p)
+world.run(1)
+world.enter({ p })
+world.run(1)
+client.click("PLAY")
+client.settle()
+local friends: { any } = {}
+for i = 1, tonumber(process.args[5]) or 0 do
+	friends[i] = world.join(p.Character.PrimaryPart.CFrame)
+end
+local root = world.game:GetService("ReplicatedStorage").Trendforge
+local begin = world.now
+local function clock(): number
+	return math.round((world.now - begin) * 10) / 10
+end
+
+local news: { { at: number, kind: string, what: string } } = {}
+local known: { [string]: boolean } = {}
+-- "Wave 12" and "Wave 13" are the same news.
+local function plain(text: string): string
+	return (text:gsub("<[^>]+>", ""):gsub("%d[%d%.,]*[KMBT]?", "#"):gsub("%s+", " "))
+end
+local function tell(kind: string, what: string)
+	local key = kind .. plain(what)
+	if not known[key] then
+		known[key] = true
+		table.insert(news, { at = clock(), kind = kind, what = what:sub(1, 80) })
+	end
+end
+
+local cues: { [string]: number } = {}
+local last, luck, heard, denied = 0, 0, 0, 0
+local feel = client.system("fx/feel")
+local answers = { collect = true, coins = true, reward = true, open = true, gate = true, lap = true, finish = true, step = true }
+if feel then
+	feel.Played:Connect(function(name, text)
+		if text and #plain(text):gsub("[^%a\128-\255]", "") > 3 then
+			tell("message", text)
+		end
+		if name == "deny" then
+			denied = world.now
+		else
+			heard = world.now
+		end
+		cues[name] = (cues[name] or 0) + 1
+		if answers[name] then
+			last = clock()
+			luck += 1
+		elseif name == "fail" or name == "deny" or name == "fall" then
+			luck -= 1
+		end
+	end)
+end
+local save, shop = world.system("core/save"), world.system("economy/shop")
+if shop then
+	shop.Purchased:Connect(function(_, key)
+		tell("bought", key)
+	end)
+end
+local function coins(): number
+	local data = save and save:Get(p)
+	return data and data.currencies and data.currencies.Coins or p:GetAttribute("Coins") or 0
+end
+
+local rooms: { any } = {}
+for _, room in (world.workspace:FindFirstChild("Map") or world.workspace):GetChildren() do
+	local floor = room:FindFirstChild("Floor")
+	if floor and floor:IsA("BasePart") then
+		table.insert(rooms, floor)
+	end
+end
+local function inside(at: any): string?
+	for _, floor in rooms do
+		local d = floor.CFrame:PointToObjectSpace(at)
+		if math.abs(d.X) < floor.Size.X / 2 and math.abs(d.Z) < floor.Size.Z / 2 and math.abs(at.Y - floor.Position.Y) < 14 then
+			return floor.Parent.Name
+		end
+	end
+	return nil
+end
+
+-- What one can read: the goal and whatever pops up. Numbers on cards do not count.
+local goalText = "no goal"
+local function reading()
+	for _, box in client.rects(1280, 720) do
+		if box.text == "" or box.textClear > 0.5 then
+			continue
+		end
+		if box.name:match("^Status%.Goal%.Title") or box.name:match("^Run%.") then
+			goalText = box.text
+			tell("goal", box.text)
+		elseif not box.name:match("^Status%.Goal") and not box.name:match("^Dock%.") and #plain(box.text):gsub("[^%a\128-\255]", "") > 3 then
+			-- What pops up: the name of a find, a new zone, a message.
+			tell("message", box.text)
+		end
+	end
+end
+
+local used: { [any]: number } = {}
+local log: { { at: number, what: string } } = {}
+local function did(what: string)
+	table.insert(log, { at = clock(), what = what })
+end
+local tired: { [any]: number } = {}
+local function near(at: any, reach: number, fresh: boolean): any
+	local best, least = nil :: any, math.huge
+	for _, prompt in world.prompts do
+		local part = prompt.Parent
+		if part and prompt.Enabled and part:IsA("BasePart") and (tired[prompt] or 0) < world.now then
+			local far = (part.Position - at).Magnitude + (if fresh then (used[prompt] or 0) * 60 else 0)
+			if far < reach and far < least then
+				best, least = prompt, far
+			end
+		end
+	end
+	return best
+end
+-- How long to wait before the same thing is used again, learned by trying.
+local habit: { [any]: { pause: number, at: number, luck: number, best: number, good: number? } } = {}
+local function ready(prompt: any): boolean
+	local h = habit[prompt]
+	return not h or world.now >= h.at + h.pause
+end
+local function practise(prompt: any)
+	local h = habit[prompt]
+	if not h then
+		habit[prompt] = { pause = between(0.3, 2), at = world.now, luck = luck, best = 0, good = nil }
+		return
+	end
+	-- Judged two uses later, the answer to a throw takes a moment.
+	local gain = luck - h.luck
+	if gain > h.best then
+		h.best, h.good = gain, h.pause
+	elseif h.good and h.pause == h.good then
+		h.best = math.max(gain, h.best * 0.8)
+	end
+	h.pause = if h.good and math.random() < 0.7 then h.good :: number else between(0.3, 6)
+	h.at, h.luck = world.now, luck
+end
+local aside: any, until_ = nil, 0
+local led = false
+local function target(): (any, any)
+	local here = p.Character.PrimaryPart.Position
+	if aside then
+		if world.now < until_ and (aside - here).Magnitude > 6 then
+			return aside, nil
+		end
+		aside = nil
+	end
+	local at = p:GetAttribute("FocusAt") or p:GetAttribute("GoalAt") or root:GetAttribute("GoalAt")
+	if not at then
+		local run = client.gui:FindFirstChild("Run")
+		local marker = run and run:FindFirstChildOfClass("BillboardGui")
+		if marker and marker.Enabled and marker.Adornee then
+			return marker.Adornee.Position, nil
+		end
+		-- The game took the mark away because one is busy, like on a training mat.
+		-- As long as it keeps answering nobody walks off.
+		if led and world.now - heard < 4 then
+			return nil, nil
+		end
+		local prompt = near(here, math.huge, true)
+		return if prompt then prompt.Parent.Position else nil, prompt
+	end
+	led = true
+	local prompt = near(at, 18, false)
+	if prompt and (at - here).Magnitude < 20 then
+		return prompt.Parent.Position, prompt
+	end
+	return at, nil
+end
+
+local walked, waited, bought = 0, 0, 0
+local wallet: { number } = {}
+local goals: { { at: number, what: string } } = {}
+local same, since, stuck = "", 0, { seconds = 0, goal = "", at = 0 }
+local tick_ = 0
+while world.now - begin < longest do
+	tick_ += 1
+	if tick_ % 4 == 0 then
+		reading()
+		if #wallet <= (world.now - begin) // 60 then
+			table.insert(wallet, coins())
+		end
+	end
+	-- The longest time in which the goal stays and nothing answers.
+	if goalText ~= same then
+		same, since = goalText, clock()
+		table.insert(goals, { at = since, what = goalText })
+	end
+	local still = clock() - math.max(since, last)
+	if still > stuck.seconds then
+		stuck = { seconds = still, goal = goalText, at = clock() - still }
+	end
+	if shop and tick_ % 20 == 0 then
+		local best = nil
+		local owned = "," .. (p:GetAttribute("Owned") or "") .. ","
+		for i, row in shop.cfg.offers do
+			if row.kind ~= "item" and row.price <= coins() and not owned:find("," .. row.key .. ",", 1, true) and (not best or row.price > shop.cfg.offers[best].price) then
+				best = i
+			end
+		end
+		if best and shop:Sell(p, best) then
+			bought += 1
+		end
+	end
+	if wander and not aside and math.random() < 0.006 and #rooms > 0 then
+		aside = rooms[math.random(#rooms)].Position + r.Vector3.new(0, 3, 0)
+		until_ = world.now + 25
+	end
+	-- Whatever the game asks to press gets pressed, not always at the best moment.
+	for name, bound in client.bindings do
+		if bound.touch ~= false and (name == "Release" or name:match("Go$")) then
+			world.run(between(0.2, 1.4))
+			client.press(name)
+			did(name)
+			break
+		end
+	end
+	local body = p.Character:FindFirstChildOfClass("Humanoid")
+	if p:GetAttribute("Flying") then
+		world.run(0.25)
+		continue
+	end
+	if body.SeatPart and body.SeatPart:GetAttribute("Flight") then
+		local goal = p:GetAttribute("GoalAt")
+		if goal then
+			-- Turning on the strip, rolling and climbing out take a person a while.
+			world.run(12)
+			world.fly(p, body.SeatPart, goal, 8)
+			did("fly")
+		else
+			world.run(1)
+		end
+		continue
+	end
+	local goal, prompt = target()
+	if not goal then
+		waited += 1
+		world.run(1)
+		continue
+	end
+	local here = p.Character.PrimaryPart.Position
+	if (goal - here).Magnitude < 6 then
+		for _, seat in world.workspace:GetDescendants() do
+			if seat.ClassName == "Seat" and seat:GetAttribute("Flight") and not seat.Occupant and (seat.Position - goal).Magnitude < 1 then
+				world.sit(p, seat)
+				world.run(5)
+				goal = nil
+				break
+			end
+		end
+		if not goal then
+			continue
+		end
+	end
+	local way = goal - here
+	if way.Magnitude > 3 then
+		-- Paths bend, walking takes a fifth longer than the straight line.
+		local step = math.min(way.Magnitude - 1, body.WalkSpeed * 0.25 / 1.2)
+		world.move(p, here + way.Unit * step)
+		walked += 0.25
+	else
+		waited += 0.25
+	end
+	world.run(0.25)
+	for _, friend in friends do
+		world.move(friend, p.Character.PrimaryPart.CFrame)
+	end
+	local room = inside(p.Character.PrimaryPart.Position)
+	if room then
+		tell("place", room)
+	end
+	if prompt and prompt.Parent and ready(prompt) and (prompt.Parent.Position - p.Character.PrimaryPart.Position).Magnitude < 7 then
+		local before = coins()
+		if world.use(p, prompt.Parent) then
+			local name = prompt.ActionText
+			used[prompt] = (used[prompt] or 0) + 1
+			did(name)
+			tell("deed", name .. " " .. prompt.ObjectText)
+			local busy: { [any]: boolean } = { [prompt] = true }
+			for _, friend in friends do
+				for _, other in world.prompts do
+					if not busy[other] and other.Enabled and other.Parent and other.ActionText == name and (other.Parent.Position - prompt.Parent.Position).Magnitude < 12 then
+						busy[other] = true
+						world.move(friend, other.Parent.Position)
+						world.use(friend, other.Parent)
+						break
+					end
+				end
+			end
+			world.run(0.4)
+			if coins() < before then
+				bought += 1
+			end
+			practise(prompt)
+			if world.now - denied < 0.6 then
+				-- Too dear or not yet. Nobody presses the same button on and on.
+				tired[prompt] = world.now + 20
+			end
+		else
+			tired[prompt] = world.now + 3
+		end
+	end
+end
+assert(#world.errors == 0, tostring(world.errors[1]))
+print("RISEBRICK_STRANGER " .. serde.encode("json", {
+	minutes = longest / 60,
+	news = news,
+	stuck = stuck,
+	walking = math.round(walked / longest * 100),
+	waiting = math.round(waited / longest * 100),
+	purchases = bought,
+	coins = wallet,
+	deeds = log,
+	cues = cues,
+	goals = goals,
+}))

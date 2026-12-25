@@ -213,6 +213,7 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 ### Etappe 5 – Echtes Roblox Studio
 **Warum:** Die größte Lücke von allen.
 
+- [ ] Weg ohne PC prüfen: Roblox nimmt fertige Spiele über die Place Publishing API mit einem API-Schlüssel an, das Spiel muss dort schon existieren. Dann könnte der Owner es privat am Handy oder iPad öffnen. Ungeprüft: ob sich ein leeres Spiel ohne Studio anlegen lässt. Braucht seine Freigabe.
 - [ ] Erster Blick durch den Owner: `check.rbxlx` öffnen, F5, „Prüfung starten“, Bericht und Screenshots schicken. Eine Testdatei (Haselnuss-Wurfspiel) hat der Owner am 23.12. bekommen.
 - [ ] Alles notieren, was der nachgebaute Server nicht gemerkt hat, und die Prüfungen dort schärfer machen, damit derselbe Fehler nie wieder durchkommt.
 - [ ] Einstellung „Allow Mesh / Image APIs“ testen (glatte Figuren in `world/skin`), mit und ohne.
@@ -244,7 +245,10 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 
 - [ ] Spielart: Vorschlag Sammeln und Simulator, dort hat die Engine am meisten (Werfen, Sammeln, Gehege, Training, Shop). Bestätigung durch den Owner.
 - [ ] Den ganzen Weg aus Kapitel 3 einmal echt durchgehen, mit dem Owner als Kunden.
-- [ ] Fünf bis zehn erwachsene Fremde spielen lassen, ohne etwas zu erklären. Beobachten: Wo bleiben sie stehen, wann hören sie auf, was fragen sie, spielen sie freiwillig weiter?
+- [x] Vorarbeit (25.12.): Ein Test-Spieler spielt jedes fertige Spiel zehn Minuten und meldet, wo länger als zwei Minuten nichts Neues kommt (`npm run change -- <Spiel> --play`, im Studio-Bau automatisch). Er findet Leere, nicht Spaß, und ersetzt die Fremden nicht. Vorher und nachher: Kristalle 322 → 105 s, Flugzeuge 203 → 102 s. Ohne Änderung gut: Keyboard Castle 86 s, Egg Up! 78 s, Sofa 99 s.
+- [ ] „Hier war ich“ hat nach einer Minute nichts Neues mehr. Zahlen ändern reicht nicht, es braucht einen neuen Teil (Hindernisse oder Strecken, die man sich erspielt).
+- [ ] Der Test-Spieler im vollen Studio-Bau lief nur in Teilen (Tests), noch nicht in einem ganzen Bau von der Idee bis zum Spiel.
+- [ ] Fünf bis zehn erwachsene Fremde (Testbogen: `docs/testbogen.md`) spielen lassen, ohne etwas zu erklären. Beobachten: Wo bleiben sie stehen, wann hören sie auf, was fragen sie, spielen sie freiwillig weiter?
 - [ ] Jede Runde nur die drei größten Probleme beheben, dann neue Leute.
 - [ ] Jede Lehre so in die Engine einbauen, dass das nächste Spiel sie automatisch bekommt. Nie nur dieses eine Spiel von Hand reparieren.
 - [ ] Danach ein zweites Spiel derselben Art aus einer anderen Idee. Erst das zeigt, dass die Engine es kann und nicht nur wir.

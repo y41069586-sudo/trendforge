@@ -19,6 +19,7 @@ import {
   reviewCritique,
 } from "./eyes.ts";
 import type { GameSpec } from "./spec.ts";
+import { dullWish, longest, reviewVisits, type Visit } from "./stranger.ts";
 import { craftFor } from "./techniques.ts";
 
 export type Eyes = Tools & {
@@ -49,6 +50,53 @@ export const wishOf = (musts: Critique["findings"]) =>
         `${i + 1}. Picture ${f.picture}: ${f.seen} ${f.why} Change: ${f.change}`,
     ),
   ].join("\n");
+
+/**
+ * A stranger plays ten minutes of it, what bores them is changed, then they play
+ * again. A version that does not make the gap shorter is not kept.
+ */
+export async function playGame(
+  folder: string,
+  start: Game,
+  tools: Tools & { visit: (spec: GameSpec) => Promise<Visit[]> },
+  save: (game: Game) => void = () => {},
+): Promise<{ game: Game; quiet: number[]; open: string[] }> {
+  let game = start;
+  const wait = (visits: Visit[]) =>
+    Math.min(...visits.map(longest).map((g) => g.to - g.from));
+  let visits = await tools.visit(specOf(folder, game));
+  const quiet = [wait(visits)];
+  const de = game.language === "de";
+  for (;;) {
+    const open = reviewVisits(visits);
+    if (!open.length || quiet.length > maxLooks) return { game, quiet, open };
+    const answer = await answerWish(folder, game, dullWish(open), tools);
+    if (answer.kind !== "change")
+      return { game, quiet, open: [answer.say, ...open] };
+    const next = {
+      ...answer.game,
+      versions: answer.game.versions.map((v) =>
+        v.n === answer.game.current
+          ? {
+              ...v,
+              wish: de ? "Zehn Minuten gespielt" : "Played it for ten minutes",
+              played: open,
+            }
+          : v,
+      ),
+    };
+    save(next);
+    visits = await tools.visit(answer.spec!);
+    const now = wait(visits);
+    quiet.push(now);
+    if (now >= quiet.at(-2)!) {
+      game = goTo(folder, next, game.current).game;
+      save(game);
+      return { game, quiet, open };
+    }
+    game = next;
+  }
+}
 
 export async function improveGame(
   folder: string,

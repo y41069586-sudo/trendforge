@@ -26,13 +26,23 @@ local function seatOf(p: Player): Seat?
 end
 local function assign(p: Player, from: number)
 	local to = S.rules.target(from, #strips)
-	jobs[p] = S.rules.job(from, #strips, done[p] or 0, (strips[to].at - strips[from].at).Magnitude, S.cfg.cargo)
+	jobs[p] = S.rules.job(from, #strips, done[p] or 0, (strips[to].at - strips[from].at).Magnitude, S.cfg.cargo, S.air.cfg.speed)
+	jobs[p].since = os.clock()
 	return jobs[p]
 end
 local function write(p: Player, objective: string?, hint: string?, at: Vector3?)
 	p:SetAttribute("Objective", objective)
 	p:SetAttribute("Hint", hint)
 	p:SetAttribute("GoalAt", at)
+end
+-- Shown as the level of the player, with its own name.
+local function rank_(p: Player): number
+	local rank, inside, need = S.rules.rank(done[p] or 0, S.cfg.ranks)
+	p:SetAttribute("LevelName", S.cfg.ranks[rank])
+	p:SetAttribute("Level", rank)
+	p:SetAttribute("LevelPoints", if need then inside else 1)
+	p:SetAttribute("LevelMax", need or 1)
+	return rank
 end
 local function freePlane(at: Vector3): BasePart?
 	local best, reach = nil :: BasePart?, math.huge
@@ -67,6 +77,10 @@ local function refresh(p: Player)
 			kept[p][name] = p:GetAttribute(name)
 		end
 	end
+	if done[p] == nil then
+		done[p] = 0
+		rank_(p)
+	end
 	local job = jobs[p] or assign(p, S:Strip(seat.Position) or 1)
 	local to = strips[job.to]
 	local left = (to.at - seat.Position).Magnitude
@@ -74,10 +88,12 @@ local function refresh(p: Player)
 		job.away = true
 	end
 	local phase = seat:GetAttribute("Flight") :: string
+	local hurry = job.limit and math.ceil(job.limit - (os.clock() - job.since))
 	write(
 		p,
-		if job.from == job.to then `Fly a round and land {job.goods} at {to.name}` else `Fly {job.goods} to {to.name}`,
-		S.rules.hint(phase, seat.AssemblyLinearVelocity.Magnitude, left, S.takeoff),
+		(if job.limit then "Hurry! " else "")
+			.. (if job.from == job.to then `Fly a round and land {job.goods} at {to.name}` else `Fly {job.goods} to {to.name}`),
+		(if hurry and hurry > 0 then `Double pay for {hurry} s. ` else "") .. S.rules.hint(phase, seat.AssemblyLinearVelocity.Magnitude, left, S.takeoff),
 		to.at
 	)
 end
@@ -92,6 +108,8 @@ function S:Init(cfg: any, ctx: any)
 	S.routes = if ctx.world and ctx.world.site then ctx.world.site.routes else {}
 	S.leads = not (ctx.systems["world/areas"] or ctx.systems["core/rules"] or ctx.systems["story/objectives"])
 	S.Delivered = ctx.shared["core/signal"].new()
+	-- A new rank pays a quarter more for every flight.
+	S.Promoted = ctx.shared["core/signal"].new()
 	S.Rough = ctx.shared["core/signal"].new()
 	S.air.Landed:Connect(function(seat: Seat, safe: boolean)
 		local h = seat.Occupant
@@ -103,8 +121,13 @@ function S:Init(cfg: any, ctx: any)
 		local strip = S:Strip(seat.Position)
 		local ok, why = S.rules.arrived(job, strip, safe)
 		if ok then
-			local pay = S.rules.pay(job.distance, S.cfg)
+			local rank = S.rules.rank(done[p] or 0, S.cfg.ranks)
+			local pay = S.rules.pay(job.distance, S.cfg, rank, job.limit ~= nil and os.clock() - job.since <= job.limit)
 			done[p] = (done[p] or 0) + 1
+			local now = rank_(p)
+			if now > rank then
+				S.Promoted:Fire(p, S.cfg.ranks[now])
+			end
 			S.money:Earn(p, "Coins", pay)
 			p:SetAttribute("Flights", done[p])
 			assign(p, job.to)

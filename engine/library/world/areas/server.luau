@@ -72,7 +72,7 @@ local function refresh(p: Player)
 		collect = names.collect ~= nil,
 		sell = names.sell,
 		shop = names.shop,
-		plot = names.plot and { step, why },
+		plot = names.plot and { title = step, hint = why, ready = pad ~= nil, price = S.tycoon:Price(p) },
 		unlock = lock and lock.name,
 		unlockPrice = lock and lock.price or 0,
 		resource = S.cfg.resource,

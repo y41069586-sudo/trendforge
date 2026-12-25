@@ -200,7 +200,7 @@ function S:Cue(name: string, at: Vector3?, text: string?, part: Instance?)
 	end
 	kick(look.zoom, look.shake)
 	heat = S.rules.warm(heat, look.heat)
-	S.Played:Fire(name)
+	S.Played:Fire(name, text)
 end
 -- One note, for things that sound under the feet.
 function S:Note(halfTones: number, volume: number)

@@ -155,6 +155,8 @@ export type Version = {
   digest: string;
   /** What a look at the pictures found and this version changed. */
   looked?: { picture: string; seen: string; change: string }[];
+  /** Where ten minutes of a stranger brought nothing new before this version. */
+  played?: string[];
 };
 export type Game = {
   title: string;

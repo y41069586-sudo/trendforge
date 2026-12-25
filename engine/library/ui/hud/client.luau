@@ -214,7 +214,7 @@ function S:Start()
 			if v.share then
 				local name = if v.key == "Charge" then S.rules.title(root:GetAttribute("ChargeName")) else v.key
 				r.text.Text = if v.key == "Level"
-					then `Level {player:GetAttribute("Level") or 1}   {S.rules.short(v.value)}/{S.rules.short(values.LevelMax or 1)}`
+					then `{player:GetAttribute("LevelName") or "Level " .. tostring(player:GetAttribute("Level") or 1)}   {S.rules.short(v.value)}/{S.rules.short(values.LevelMax or 1)}`
 					else name .. " " .. math.floor(v.value)
 				if r.fill and r.last ~= v.value then
 					TweenService:Create(r.fill, TweenInfo.new(0.25), { Size = UDim2.fromScale(v.share, 1) }):Play()

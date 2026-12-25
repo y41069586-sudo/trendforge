@@ -58,6 +58,7 @@ import {
   shotsOf,
   type Looked,
 } from "./eyes.ts";
+import { afterPlay, cure, playTen, reviewVisits } from "./stranger.ts";
 import { reviewWorld, type Finding as WorldFinding } from "./world-review.ts";
 import { repairWorld, type Attempt } from "./world-repair.ts";
 import { decision, audit, rubric } from "./quality.ts";
@@ -843,6 +844,8 @@ export async function generate(
   }
   let design: Design | undefined;
   let looked: Looked<Design> = { rounds: 0, done: false, open: [] };
+  /** Ten minutes of a stranger, repeated once after a repair. */
+  let played: { dull: string[] } | undefined;
   let verdict: Verdict | undefined;
   const studio: Studio | undefined = concept && {
     concept,
@@ -1489,6 +1492,28 @@ export async function generate(
         for (const g of gates.filter((g) => !g.ok))
           for (const line of g.findings.length ? g.findings : ["No result"])
             issues.push(finding(g.gate, line));
+        // Every check above can pass and the third minute still be like the second.
+        if (
+          studio &&
+          design &&
+          !issues.length &&
+          studio.stage !== "core" &&
+          (!played || played.dull.length)
+        ) {
+          const checked = spec;
+          const visits = await local("stranger", () =>
+            playTen(build.placeFile!, checked),
+          );
+          const next = afterPlay(
+            !!played || round - looked.rounds >= req.repairs,
+            reviewVisits(visits),
+          );
+          played = next;
+          save("stranger-" + round + ".json", { findings: next.dull, visits });
+          pending.push(...next.pending);
+          for (const d of next.issues)
+            issues.push({ ...finding("stranger", d), suggestion: cure });
+        }
         // Whoever designed it looks at the running game before anybody else does.
         if (studio && design && !issues.length && !canSee())
           pending.push(

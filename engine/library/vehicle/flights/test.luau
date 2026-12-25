@@ -6,6 +6,24 @@ return function(t: any)
 		t.expect(M.target(1, 2) == 2 and M.target(2, 2) == 1 and M.target(1, 1) == 1).toBe(true)
 		t.expect(M.job(1, 2, 4, 500, { "a", "b", "c" }).goods == "b").toBe(true)
 	end)
+	t.test("something new comes with almost every early flight", function()
+		local goods, ranks = { "a", "b", "c", "d", "e", "f" }, { "1", "2", "3", "4", "5" }
+		local quiet, longest = 0, 0
+		for done = 1, 12 do
+			local fresh = M.known(done, #goods) > M.known(done - 1, #goods)
+			local up = (M.rank(done, ranks)) > (M.rank(done - 1, ranks))
+			local first = done == 3
+			quiet = if fresh or up or first then 0 else quiet + 1
+			longest = math.max(longest, quiet)
+		end
+		t.expect(longest <= 1).toBe(true)
+		t.expect(M.job(1, 2, 4, 500, goods).goods).toBe("d")
+	end)
+	t.test("a flight in a hurry pays double in time and normal when late", function()
+		t.expect(M.limit(2, 900, 80) == nil and M.limit(4, 900, 80) == nil).toBe(true)
+		t.expect((M.limit(3, 900, 80) :: number) > 900 / 80 + 30).toBe(true)
+		t.expect(M.pay(460, cfg, 1, true) == 120 and M.pay(460, cfg, 1, false) == 60 and M.pay(460, cfg, 3) == 90).toBe(true)
+	end)
 	t.test("only a gentle landing on the right strip counts", function()
 		local job = M.job(1, 2, 0, 500, { "a" })
 		t.expect(M.arrived(job, 2, true)).toBe(true)
