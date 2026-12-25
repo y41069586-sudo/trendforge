@@ -12,6 +12,8 @@ export function loadFonts() {
     new FontFace("Titan One", `url(${staticFile("fonts/titan-one-latin-400-normal.woff2")}) format("woff2")`, { weight: "400" }),
     // Archivo with width axis: the stretching headlines of the "Two things" short
     new FontFace("Archivo", `url(${staticFile("fonts/archivo-latin-standard-normal.woff2")}) format("woff2")`, { weight: "100 900", stretch: "62% 125%" }),
+    // calm type of the "Keyboard Empire" film
+    new FontFace("Instrument Sans", `url(${staticFile("fonts/instrument-sans-variable.woff2")}) format("woff2")`, { weight: "400 700" }),
     new FontFace("Geist", `url(${staticFile("fonts/Geist-Variable.woff2")}) format("woff2")`, { weight: "100 900" }),
     new FontFace("Geist Mono", `url(${staticFile("fonts/GeistMono-Variable.woff2")}) format("woff2")`, { weight: "100 900" }),
     ...([800, 900] as const).map(

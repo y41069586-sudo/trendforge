@@ -95,6 +95,12 @@ export function TypingField({
           onChange={(e) => onChange(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
+          onKeyDown={(e) => {
+            // Composer habit: Enter sends, Shift+Enter starts a new line.
+            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            e.currentTarget.form?.requestSubmit();
+          }}
           placeholder={showExamples ? "" : focusHint}
           rows={rows}
           maxLength={maxLength}
@@ -110,7 +116,7 @@ export function TypingField({
       </div>
       <div className="flex items-center gap-3 px-3 pb-3 pl-5">
         <span className="mr-auto text-[12.5px] text-subtle tabular-nums">
-          {value.length}{de ? "/de" : "/en"}{maxLength}
+          {value.length}/{maxLength}
         </span>
         {bar}
       </div>
