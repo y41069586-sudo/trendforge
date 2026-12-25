@@ -4,7 +4,7 @@ import { GREEN, MINER, ORANGE, RED_, VIOLET, deck, film, screen, textWidth, walk
 import { BLUE, Brick, Burst, CH, CW, Check, ClaudeIcon, Cursor, EDGE, GLIDE, GREY, IN, INK, INOUT, In, LIME, LIME_INK, Line, AssistantIcon, OUT, PlayTri, RED, SANS, Skeptic, Slab, Word, at, caret, card, clamp01, ez, lerp, pop, track, type } from "./kit";
 
 const h = (w: string, n = 1) => at("hook", w, n);
-export const T = { bro: h("Bro") - 0.3, steps: h("In"), button: h("Including"), prompt: h("The"), trick: h("And", 2), stay: h("And", 3), save: h("So", 2) - 0.02 };
+export const T = { bro: h("Bro") - 0.3, steps: h("In"), button: h("Including"), prompt: h("The", 3), trick: h("And"), stay: h("And", 3), save: h("So", 2) - 0.02 };
 
 /* ------------------------------------------------------------ 0 the sentence turns into an island */
 
@@ -134,10 +134,10 @@ export function NoMess({ t }: { t: number }) {
 
 export function PlaysItself({ t }: { t: number }) {
   const a = T.trick, fix = h("fixes"), self = h("itself");
-  const route: [number, number][] = [[3, 1.5], [9.6, 1.5], [9.6, 3.9]];
+  const route: [number, number][] = [[2.8, 1.5], [6, 1.5], [6, -0.6], [7, -0.8]];
   const g = walker(t, a + 0.1, route, 2.5, MINER);
-  const cam = film(t, [[a - 1, { yaw: 40, zoom: 1.6, at: [4, 4, 1], cy: 600 }], [a - 0.5, { yaw: 66, zoom: 1.75, at: [7, 2.4, 1] }, 5.5]]);
-  const [bx, by] = screen(cam, [9.6, 3.2, 1.3]);
+  const cam = film(t, [[a - 1, { yaw: 40, zoom: 1.6, at: [4, 4, 1], cy: 600 }], [a - 0.5, { yaw: 66, zoom: 1.75, at: [6.4, 1, 1] }, 5.5]]);
+  const [bx, by] = screen(cam, [10.3, -0.2, 1.3]);
   const [hx, hy] = screen(cam, [g.x, g.y, 3.3]);
   const bug = pop(t, h("plays") + 0.7, 200) * (1 - ez(t, fix, fix + 0.25, IN)), ok = pop(t, fix + 0.12, 190, 15);
   const p = pop(t, a, 170, 19);
@@ -151,7 +151,7 @@ export function PlaysItself({ t }: { t: number }) {
         <ClaudeIcon size={80} spin={t * 60} /><div style={{ ...type(62), whiteSpace: "nowrap" }}>Claude is playing</div>
       </div>
       <Burst t={t} at={fix + 0.15} x={bx} y={by - 100} n={20} />
-      {t > self - 0.1 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 118 }}><Line t={t} size={120} words={[["All", h("all")], ["by", h("by")], ["itself", self, "slab"]]} /></div>}
+      {t > h("all") - 0.15 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 118, display: "flex", justifyContent: "center" }}><div style={{ ...card, borderRadius: 44, padding: "18px 40px 30px", opacity: ez(t, h("all") - 0.15, h("all") + 0.15), transform: `translateY(${((1 - pop(t, h("all") - 0.15, 150, 18)) * 90).toFixed(1)}px)` }}><Line t={t} size={110} words={[["All", h("all")], ["by", h("by")], ["itself", self, "slab"]]} /></div></div>}
     </>
   );
 }
@@ -167,7 +167,7 @@ export function Shortcut({ t, open = 0 }: { t: number; open?: number }) {
     <>
       <div style={{ position: "absolute", left: 96, top: 130 }}>
         <Line t={t} align="left" size={128} words={[["Stay", h("stay")], ["until", h("until")]]} />
-        <Line t={t} align="left" size={128} words={[["the", h("the", 3)], ["end", end, "slab"]]} style={{ marginTop: 14 }} />
+        <Line t={t} align="left" size={128} words={[["the", h("the", 5)], ["end", end, "slab"]]} style={{ marginTop: 14 }} />
       </div>
       <svg width={CW} height={CH} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
         <path d={`M${X(0) + 55} ${Y - 40}C${X(1)} ${Y - 330} ${X(5)} ${Y - 330} ${X(6) + 42} ${Y - 62}`} fill="none" stroke={BLUE} strokeWidth={15} strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - u)} opacity={u > 0.01 ? 1 : 0} />

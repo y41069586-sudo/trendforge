@@ -154,7 +154,7 @@ export function StudioWay({ t }: { t: number }) {
       <Burst t={t} at={U.yes + 0.05} x={1240} y={600} n={30} />
       {t > U.no - 0.2 && (() => { const k = pop(t, U.no - 0.05, 140, 18), r = 360 * GLIDE(clamp01((t - U.both + 0.35) / 1.1)); return <div style={{ position: "absolute", left: 850, top: 330, width: 940, ...card, borderRadius: 48, padding: "44px 0 52px", textAlign: "center", opacity: Math.min(1, k * 2), transform: `translateY(${((1 - k) * 120).toFixed(1)}px) scale(${lerp(0.85, 1, k).toFixed(4)})`, zIndex: 8 }}><div style={type(92)}>No green dot?</div><div style={{ display: "flex", justifyContent: "center", gap: 70, margin: "40px 0 30px" }}><div style={{ transform: `rotate(${r.toFixed(1)}deg)` }}><StudioIcon size={170} /></div><div style={{ transform: `rotate(${r.toFixed(1)}deg)` }}><ClaudeIcon size={170} /></div></div><Line t={t} size={84} words={[["Restart", q("Restart", 2)], ["both", U.both, "slab"], ["apps", q("apps", 2)]]} /></div>; })()}
       {/* the way, to pause and copy */}
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 30, display: "flex", justifyContent: "center", gap: 14, zIndex: 9 }}>{crumbs.map(([n, a], i) => { const k = pop(t, a, 170, 17) * (1 - ez(t, U.no - 0.3, U.no, IN)); return k > 0.01 && <div key={i} style={{ height: 72, padding: "0 28px 8px", borderRadius: 20, background: LIME, boxShadow: `inset 0 -7px 0 ${EDGE}, 0 0 0 7px ${BG}, 0 18px 36px rgba(15,20,40,0.2)`, display: "flex", alignItems: "center", gap: 14, ...type(40, LIME_INK), letterSpacing: "-0.04em", whiteSpace: "nowrap", opacity: Math.min(1, k * 2), transform: `translateY(${((1 - k) * 70).toFixed(1)}px)` }}>{n}</div>; })}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 30, display: "flex", justifyContent: "center", gap: 14, zIndex: 9, transformOrigin: "50% 100%", transform: `translateX(${(280 * ez(t, 90.7, 91.5, INOUT)).toFixed(1)}px) scale(${lerp(1, 0.78, ez(t, 90.7, 91.5, INOUT)).toFixed(4)})` }}>{crumbs.map(([n, a], i) => { const k = pop(t, a, 170, 17) * (1 - ez(t, U.no - 0.3, U.no, IN)); return k > 0.01 && <div key={i} style={{ height: 72, padding: "0 28px 8px", borderRadius: 20, background: LIME, boxShadow: `inset 0 -7px 0 ${EDGE}, 0 0 0 7px ${BG}, 0 18px 36px rgba(15,20,40,0.2)`, display: "flex", alignItems: "center", gap: 14, ...type(40, LIME_INK), letterSpacing: "-0.04em", whiteSpace: "nowrap", opacity: Math.min(1, k * 2), transform: `translateY(${((1 - k) * 70).toFixed(1)}px)` }}>{n}</div>; })}</div>
     </>
   );
 }
@@ -202,7 +202,7 @@ export function FourQuestions({ t }: { t: number }) {
     ["Who are\nyou?", "A miner", p("Who"), p("miner"), {}, { yaw: 40, zoom: 5.4, at: [6, 1.4, 1.95] }],
     ["What do\nyou do?", "Mine and sell", p("What"), p("mine"), {}, { yaw: 60, zoom: 4.4, at: [6, -4, 1.9] }],
     ["What gets\nbetter?", "Your pickaxe", p("What", 2), p("better", 2), {}, {}],
-    ["What can\ngo wrong?", "It erupts", p("And", 3), p("erupts"), { erupt: Math.max(0.01, t - p("volcano", 2) + 0.4) }, { yaw: 40, zoom: 1.7, at: [-2.6, -2.6, 4.2] }],
+    ["What can\ngo wrong?", "It erupts", p("And", 4), p("erupts"), { erupt: Math.max(0.01, t - p("volcano", 2) + 0.4) }, { yaw: 40, zoom: 1.7, at: [-2.6, -2.6, 4.2] }],
   ];
   return (
     <>
@@ -234,7 +234,7 @@ export function LastLine({ t }: { t: number }) {
       <div style={{ position: "relative", marginTop: 46, height: 292 }}>
         <div style={{ position: "absolute", inset: 0, borderRadius: 34, background: LIME, boxShadow: `inset 0 -13px 0 ${EDGE}, 0 30px 60px rgba(60,120,20,0.22)`, transform: `scaleX(${l1.toFixed(4)})`, transformOrigin: "0 50%" }} />
         {t < d - 0.1 && <div style={{ position: "absolute", inset: 0, borderRadius: 34, border: `5px dashed ${GREY}`, opacity: 0.6 * ez(t, p("one") - 0.1, p("one") + 0.3), display: "flex", alignItems: "center", paddingLeft: 40, ...type(66, GREY) }}>+ one last line</div>}
-        <div style={{ position: "absolute", left: 24, top: 22 }}><Line t={t} align="left" size={104} color={LIME_INK} words={[["Don\u2019t", d], ["build", p("build")], ["yet.", p("yet")]]} /><Line t={t} align="left" size={104} color={LIME_INK} words={[["Show", s], ["me", p("me", 2)], ["your", p("your")], ["plan", p("plan")], ["first.", p("first")]]} style={{ marginTop: 6 }} /></div>
+        <div style={{ position: "absolute", left: 26, top: 32 }}><Line t={t} align="left" size={90} color={LIME_INK} words={[["Don\u2019t", d], ["build", p("build")], ["yet.", p("yet")]]} /><Line t={t} align="left" size={90} color={LIME_INK} words={[["Show", s], ["me", p("me", 2)], ["your", p("your")], ["plan", p("plan")], ["first.", p("first")]]} style={{ marginTop: 6 }} /></div>
       </div>
     </div>
   );
@@ -248,7 +248,7 @@ export function Plan({ t }: { t: number }) {
   return (
     <>
       <div style={{ filter: "grayscale(1) brightness(1.12)", opacity: 0.42 }}><Island t={t} w={CW} h={CH} cam={{ ...cam, zoom: 0.58 * lerp(0.86, 1.06, grow) }} world={{ smoke: 0 }} /></div>
-      <div style={{ position: "absolute", left: 1140, top: 850, width: 560, textAlign: "center" }}><In t={t} a={p("before")} style={{ left: 0, right: 0 }}><div style={{ display: "inline-block", padding: "12px 36px 22px", borderRadius: 26, background: INK, boxShadow: "inset 0 -8px 0 #000", ...type(58, "#fff"), whiteSpace: "nowrap" }}>Nothing built yet</div></In></div>
+      <div style={{ position: "absolute", left: 1140, top: 850, width: 560, textAlign: "center" }}><In t={t} a={p("before", 2)} style={{ left: 0, right: 0 }}><div style={{ display: "inline-block", padding: "12px 36px 22px", borderRadius: 26, background: INK, boxShadow: "inset 0 -8px 0 #000", ...type(58, "#fff"), whiteSpace: "nowrap" }}>Nothing built yet</div></In></div>
       <div style={{ position: "absolute", left: 110, top: 170, width: 900, ...card, borderRadius: 48, padding: "44px 50px 50px", boxSizing: "border-box", opacity: Math.min(1, k * 2), transform: `translateY(${((1 - k) * 110).toFixed(1)}px)` }}>
         <div style={type(96)}>The plan</div>
         {rows.map(([n, v0, v1, c], i) => { const j = pop(t, a + 0.1 + i * 0.1, 150, 18), u = ez(t, c, c + 0.4, INOUT), hot = Math.exp(-(((t - c - 0.2) / 0.6) ** 2)); return <div key={n} style={{ marginTop: i ? 18 : 34, height: 122, borderRadius: 26, background: "#f3f5f8", display: "flex", alignItems: "center", gap: 26, padding: "0 30px", opacity: Math.min(1, j * 2), transform: `translateX(${((1 - j) * 90).toFixed(1)}px)`, boxShadow: `0 0 0 ${(6 * hot).toFixed(1)}px ${LIME}` }}><Brick n={i + 1} size={66} tone={u > 0.5 ? "lime" : "ink"} /><div style={{ flex: 1, ...type(62) }}>{n}</div><div style={{ position: "relative", height: 74, width: 330, overflow: "hidden", ...type(54, "#6b727d") }}><div style={{ position: "absolute", right: 0, top: 8, whiteSpace: "nowrap", transform: `translateY(${(-u * 120).toFixed(1)}%)` }}>{v0}</div><div style={{ position: "absolute", right: 0, top: 8, whiteSpace: "nowrap", color: v0 === v1 ? undefined : "#3f8a12", transform: `translateY(${((1 - u) * 120).toFixed(1)}%)` }}>{v1}</div></div></div>; })}

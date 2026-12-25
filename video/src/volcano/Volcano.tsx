@@ -61,6 +61,7 @@ const SHOTS: Shot[] = [
   { a: E.ask, x: 28, y: 1, C: YourIdea },
   { a: E.sub, x: 29, y: 1, C: EndCard },
 ];
+SHOTS.forEach((s, i) => { if (i && s.a < SHOTS[i - 1].a + 0.8) throw new Error(`scene ${i} starts too early: ${s.a.toFixed(2)} after ${SHOTS[i - 1].a.toFixed(2)}`); });
 export function Volcano({ sound = true, mascot = true }: { sound?: boolean; mascot?: boolean }) {
   const t = useCurrentFrame() / 60;
   return (

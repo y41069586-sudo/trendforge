@@ -9,7 +9,7 @@ import { AssistantIcon, BLUE, Brick, Burst, CH, CW, Check, ClaudeIcon, Cursor, E
 const q3 = (w: string, n = 1) => at("s3", w, n), q4 = (w: string, n = 1) => at("s4", w, n), q5 = (w: string, n = 1) => at("s5", w, n), q6 = (w: string, n = 1) => at("s6", w, n);
 export const A3 = { ten: q3("Because"), build: q3("So"), save: q3("And", 4), great: q3("Its") };
 export const A4 = { run: q4("volcano") - 0.05, sceptic: q4("See") - 0.3, report: q4("Dont"), trick: q4("And", 3), auto: q4("Because"), loop: q4("So"), last: q4("But") };
-export const A5 = { dull: q5("Okay"), alive: q5("Light"), same: q5("Same"), save: q5("And", 3) };
+export const A5 = { dull: q5("Okay"), alive: q5("Light"), same: q5("Same"), save: q5("And", 4) };
 export const A6 = { pub: q6("Click"), watch: q6("Then", 3), rel: q6("And", 2) };
 const chip = (bg = LIME, ed = EDGE): React.CSSProperties => ({ padding: "14px 40px 26px", borderRadius: 26, background: bg, boxShadow: `inset 0 -10px 0 ${ed}, 0 20px 40px rgba(15,20,40,0.18)`, whiteSpace: "nowrap" });
 /** picture frame that leaves the white stage visible around it */
