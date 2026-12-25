@@ -1,32 +1,33 @@
 {
   "id": "meta/leaderboard",
   "title": "Top scores",
-  "summary": "Server :Board(part) displays the top scores with Roblox names (looked up live, cached, never saved; showNames false keeps it anonymous). :Submit(player,integerScore) saves a personal best through core/save. Uses a separate ordered index. Do not submit every frame.",
-  "genres": [
-    "any"
-  ],
-  "dependsOn": [
-    "core/save"
-  ],
+  "summary": "The best players on a board in the world, and what everybody has in the player list of Roblox. The board is a model named Board on an area, its first part gets the text, or server :Board(part) with a part of your own. `stat` is counted by economy/rewards and saved as a personal best every `interval` through core/save, custom code can use :Submit(player, integerScore) instead (never every frame). Names are looked up live, cached and never saved, showNames false keeps the board anonymous. As long as no saved scores exist, like in Studio, it shows who is on this server. `list` puts attributes of players into the player list, for example Coins and Level.",
+  "genres": ["any"],
+  "dependsOn": ["core/save", "ui/style"],
   "config": {
-    "rows": {
-      "type": "integer",
-      "min": 1,
-      "max": 10,
-      "default": 5,
-      "description": "Displayed ranks"
+    "title": { "type": "string", "maxLength": 26, "default": "High scores", "description": "Heading of the board" },
+    "stat": {
+      "type": "enum",
+      "values": ["", "Earned", "Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes", "Steps", "Rebirths", "Secrets", "Places"],
+      "default": "",
+      "description": "What the board compares, empty when custom code submits"
     },
-    "interval": {
-      "type": "number",
-      "min": 60,
-      "max": 900,
-      "default": 120,
-      "description": "Refresh seconds"
+    "list": {
+      "type": "list",
+      "maxItems": 4,
+      "default": [],
+      "description": "Columns of the player list, the most important first",
+      "items": {
+        "type": "object",
+        "description": "One column",
+        "fields": {
+          "name": { "type": "string", "maxLength": 14, "description": "Heading" },
+          "attribute": { "type": "string", "maxLength": 24, "description": "Attribute of the player that holds a number" }
+        }
+      }
     },
-    "showNames": {
-      "type": "boolean",
-      "default": true,
-      "description": "Show Roblox names on the board"
-    }
+    "rows": { "type": "integer", "min": 1, "max": 10, "default": 5, "description": "Displayed ranks" },
+    "interval": { "type": "number", "min": 60, "max": 900, "default": 120, "description": "Refresh seconds" },
+    "showNames": { "type": "boolean", "default": true, "description": "Show Roblox names on the board" }
   }
 }

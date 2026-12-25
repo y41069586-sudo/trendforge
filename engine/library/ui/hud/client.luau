@@ -122,6 +122,10 @@ function S:Start()
 		end
 		if bar then
 			style:Loose(text)
+			-- The words lie over the filled and over the empty part. On a pale plate
+			-- white letters were gone as long as the bar was empty.
+			frame.BackgroundColor3 = frame.BackgroundColor3:Lerp(Color3.fromRGB(16, 18, 24), 0.78)
+			text.TextColor3 = Color3.fromRGB(250, 247, 240)
 		end
 		rows[key] = { frame = frame, fill = fill, text = text, last = -1 }
 		return rows[key]

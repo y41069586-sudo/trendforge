@@ -247,11 +247,9 @@ export const headingOf = (turn: number) => outward[turn];
 
 /** The center line of a route as evenly spaced points, bends rounded off. */
 export function sample(site: Site, route: Route, every = 6): Vec[] {
-  const p = route.points.map(([x, z, y]): Vec => [
-    x * site.step,
-    y,
-    z * site.step,
-  ]);
+  const p = route.points.map(
+    ([x, z, y]): Vec => [x * site.step, y, z * site.step],
+  );
   const n = p.length;
   const dense: Vec[] = [];
   const straight = n === 2;
@@ -633,7 +631,11 @@ function stopProblems(
       const wide = Math.abs(w * Math.cos(t)) + Math.abs(d * Math.sin(t)),
         deep = Math.abs(w * Math.sin(t)) + Math.abs(d * Math.cos(t));
       // The camera stands 20 studs in front of the landing.
-      if (Math.abs(x - lx) < wide + 6 && z - deep < lz + 6 && z + deep > lz - 22) {
+      if (
+        Math.abs(x - lx) < wide + 6 &&
+        z - deep < lz + 6 &&
+        z + deep > lz - 22
+      ) {
         out.push(
           `${where} stands between the camera and the landing at ${lx}, ${lz}. Keep 6 studs to both sides and 22 in front of it free`,
         );
@@ -642,7 +644,9 @@ function stopProblems(
     }
   }
   if (parts > stopBudget)
-    out.push(`Zone ${name}: its place has ${parts} parts, at most ${stopBudget}`);
+    out.push(
+      `Zone ${name}: its place has ${parts} parts, at most ${stopBudget}`,
+    );
   return out;
 }
 /** What is wrong with the lines of one model, before it stands anywhere. */
@@ -836,7 +840,7 @@ export function siteProblems(w: World): string[] {
     });
   const ground = (r: Room) => r.area!.height <= 2 && site.surround !== "void";
   const seen = new Set([start.id, ...(ground(start) ? [""] : [])]);
-  for (let n = 0; n < seen.size;) {
+  for (let n = 0; n < seen.size; ) {
     n = seen.size;
     if (seen.has("")) for (const r of areas) if (ground(r)) seen.add(r.id);
     for (const r of areas) if (seen.has(r.id) && ground(r)) seen.add("");
@@ -1272,7 +1276,11 @@ function landscape(
   }
   // Patches and low mounds break up the flat ground. Patches never overlap.
   const laid: number[][] = [];
-  for (let i = 0; i < (["cliffs", "walls"].includes(site.surround) ? 0 : 46); i++) {
+  for (
+    let i = 0;
+    i < (["cliffs", "walls"].includes(site.surround) ? 0 : 46);
+    i++
+  ) {
     const x = b.x + (roll() - 0.5) * (b.w - 40),
       z = b.z + (roll() - 0.5) * (b.d - 40);
     const size = 18 + roll() * 34;
@@ -1393,7 +1401,8 @@ function landscape(
   const spots =
     lines.reduce(
       (n, { line }) =>
-        n + line.reduce((s, p, i) => s + (i ? gap(line[i - 1], p) : 0), 0) / 3.75,
+        n +
+        line.reduce((s, p, i) => s + (i ? gap(line[i - 1], p) : 0), 0) / 3.75,
       0,
     ) + areas.reduce((n, r) => n + (2 * (r.w + r.d)) / 17, 0);
   const thin = Math.max(1, (spots * 6) / 1100);
@@ -1813,7 +1822,9 @@ function terraces(b: Rect, color: string, put: Put, roll: () => number) {
           side
             ? [cx + along, base + h - long / 2 + 0.1, cz + front]
             : [cx + front, base + h - long / 2 + 0.1, cz + along],
-          side ? [cell(5 + roll() * 6), long, 1] : [1, long, cell(5 + roll() * 6)],
+          side
+            ? [cell(5 + roll() * 6), long, 1]
+            : [1, long, cell(5 + roll() * 6)],
           k % 2 ? lighter(color, 0.12) : darker(color, 0.05),
           "Plastic",
           { solid: false },
@@ -1826,7 +1837,14 @@ function terraces(b: Rect, color: string, put: Put, roll: () => number) {
       const grow = 1 + roll() * 0.7;
       const shade = 0.22 + roll() * 0.12;
       const top = base + h + 2;
-      put(`Hill${i}_${k}Trunk`, [tx, top + 2 * grow, tz], [1.6, 4 * grow, 1.6], "7a4f2e", "Plastic", { solid: false });
+      put(
+        `Hill${i}_${k}Trunk`,
+        [tx, top + 2 * grow, tz],
+        [1.6, 4 * grow, 1.6],
+        "7a4f2e",
+        "Plastic",
+        { solid: false },
+      );
       for (let j = 0; j < 3; j++)
         put(
           `Hill${i}_${k}Leaf${j}`,
@@ -2832,8 +2850,8 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       (v, axis, k) => add(v, axis, at[k]),
       base.at,
     );
-    // Shops look for their stall by name.
-    const name = s.model === "Stall" ? s.model : "Set" + i;
+    // Systems look for these by name.
+    const name = fixture.test(s.model) ? s.model : "Set" + i;
     model(
       builder(m, turned({ ...base, at: spot }, s.turn)),
       name,
@@ -2841,7 +2859,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       [0, 0, 0],
       s.scale,
       s.scale,
-      s.y > 12 ? { solid: false } : {},
+      s.y > 12 || hidden.test(s.model) ? { solid: false } : {},
     );
     if (tools.skins && rounded(site.models![s.model]))
       mark(m, name, turned({ ...base, at: spot }, s.turn), s.model, s.scale);
@@ -2852,7 +2870,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     buildWorkings(r.things, put, top, wide, deep);
   if (
     // A start somebody drew needs no arrows and benches on top.
-    !(dressed || (a.role === "start" && a.set?.length)) ||
+    !(dressed || (a.role === "start" && drawn(a))) ||
     [
       "plot",
       "sell",
@@ -2889,6 +2907,11 @@ const turnedSign = (sign: Node): Node => ({
   ...sign,
   $properties: { ...(sign.$properties as Node), Face: "Back" },
 });
+const fixture = /^(?:Stall|Board|Find\d+)$/;
+const hidden = /^Find\d+$/;
+/** Somebody designed this area. Hidden things and the board are no design. */
+const drawn = (a: Look3) =>
+  !!a.set?.some((s) => s.model !== "Board" && !hidden.test(s.model));
 /** Paths, planters, lamps and lines that give a plain floor scale and direction. */
 function trims(a: Look3, wide: number, deep: number, put: Put, top: number) {
   const accent = a.accent ?? "d8a13b";
@@ -2933,7 +2956,7 @@ function trims(a: Look3, wide: number, deep: number, put: Put, top: number) {
       "training",
       "gear",
     ].includes(a.role) ||
-    a.set
+    drawn(a)
   )
     return;
   const inset = a.round ? 0.68 : 1;
@@ -3689,15 +3712,35 @@ function paddock(
   const floor = a.color ?? padTones.pen[0];
   slotsAt(a).forEach(([x, z], i) => {
     const n = "Slot" + (i + 1);
-    put(n + "Foot", [x, top + 0.1, z], [8, 0.2, 8], darker(floor, 0.16), "Plastic");
+    put(
+      n + "Foot",
+      [x, top + 0.1, z],
+      [8, 0.2, 8],
+      darker(floor, 0.16),
+      "Plastic",
+    );
     put(n, [x, top + 0.2, z], [6, 0.2, 6], lighter(floor, 0.22), "Plastic");
   });
   const front = -deep / 2,
     back = deep / 2;
   const round = { form: "round" as const };
-  put("DropRing", [0, top + 0.15, front + 12], [10, 0.3, 10], "57e08a", "Neon", round);
+  put(
+    "DropRing",
+    [0, top + 0.15, front + 12],
+    [10, 0.3, 10],
+    "57e08a",
+    "Neon",
+    round,
+  );
   put("Drop", [0, top + 0.35, front + 12], [6, 0.3, 6], "f7f3ea", "Plastic");
-  put("MoreRing", [0, top + 0.15, back - 8], [8, 0.3, 8], "3aa0ff", "Neon", round);
+  put(
+    "MoreRing",
+    [0, top + 0.15, back - 8],
+    [8, 0.3, 8],
+    "3aa0ff",
+    "Neon",
+    round,
+  );
   put("More", [0, top + 0.35, back - 8], [5, 0.3, 5], "f7f3ea", "Plastic");
   put("MoreBoard", [0, top + 5, back - 3.2], [13, 5.4, 0.8], wood, "Plastic");
   put(
@@ -3709,10 +3752,34 @@ function paddock(
   ).Sign = sign("New place");
   for (const s of [-1, 1]) {
     const n = s < 0 ? "L" : "R";
-    put("MoreLeg" + n, [s * 4.6, top + 1.2, back - 3.2], [1, 2.4, 1], wood, "Plastic");
-    put("Gate" + n, [s * 8.5, top + 5.5, front + 1.4], [2.4, 11, 2.4], wood, "Plastic");
-    put("GateFoot" + n, [s * 8.5, top + 0.8, front + 1.4], [3.6, 1.6, 3.6], darker(accent, 0.1), "Plastic");
-    put("GateHat" + n, [s * 8.5, top + 11.8, front + 1.4], [3.6, 1.6, 3.6], accent, "Plastic");
+    put(
+      "MoreLeg" + n,
+      [s * 4.6, top + 1.2, back - 3.2],
+      [1, 2.4, 1],
+      wood,
+      "Plastic",
+    );
+    put(
+      "Gate" + n,
+      [s * 8.5, top + 5.5, front + 1.4],
+      [2.4, 11, 2.4],
+      wood,
+      "Plastic",
+    );
+    put(
+      "GateFoot" + n,
+      [s * 8.5, top + 0.8, front + 1.4],
+      [3.6, 1.6, 3.6],
+      darker(accent, 0.1),
+      "Plastic",
+    );
+    put(
+      "GateHat" + n,
+      [s * 8.5, top + 11.8, front + 1.4],
+      [3.6, 1.6, 3.6],
+      accent,
+      "Plastic",
+    );
   }
   put("GateTop", [0, top + 11, front + 1.4], [20, 1.6, 1.6], wood, "Plastic");
   put(

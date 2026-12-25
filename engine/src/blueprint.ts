@@ -98,6 +98,10 @@ const extras = [
   "codes",
   "events",
   "trade",
+  "levels",
+  "badges",
+  "board",
+  "secrets",
 ] as const satisfies readonly (keyof Extras)[];
 const some = z
   .array(z.string().max(20))

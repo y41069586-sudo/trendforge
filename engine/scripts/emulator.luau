@@ -50,6 +50,7 @@ local runtime: { [string]: any } = {
 	AssemblyAngularVelocity = roblox.Vector3.zero,
 	AssemblyMass = 10,
 	LocalTransparencyModifier = 0,
+	Transparency = 0,
 	MoveDirection = roblox.Vector3.zero,
 	FloorMaterial = roblox.Enum.Material.Plastic,
 	CameraOffset = roblox.Vector3.zero,
@@ -523,6 +524,14 @@ local function open(path: string)
 	players = service("Players", {
 		GetPlayers = function()
 			return methods.GetChildren(players)
+		end,
+		GetPlayerByUserId = function(_, id)
+			for _, p in data[players].children do
+				if p.UserId == id then
+					return p
+				end
+			end
+			return nil
 		end,
 		GetPlayerFromCharacter = function(_, model)
 			for _, p in data[players].children do

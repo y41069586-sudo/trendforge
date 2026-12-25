@@ -1,0 +1,44 @@
+{
+  "id": "player/levels",
+  "title": "Levels and ranks",
+  "summary": "Everything economy/rewards counts gives points, points give levels, levels give coins and a rank everybody can read above the head. `points` says how much one of each stat is worth. Every level needs `growth` times as much as the one before. The bar stands in ui/hud. Server :Level(player), :Give(player, points) for custom code, signal Up(player, level, rank). Leave it out where player/training or vehicle/flights already show a level.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/save", "economy/currency", "economy/rewards", "ui/style", "ui/hud"],
+  "config": {
+    "points": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [{ "stat": "Minutes", "points": 25 }],
+      "description": "What brings points",
+      "items": {
+        "type": "object",
+        "description": "One source",
+        "fields": {
+          "stat": {
+            "type": "enum",
+            "values": ["Earned", "Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes", "Steps", "Rebirths", "Secrets", "Places"],
+            "description": "What counts"
+          },
+          "points": { "type": "number", "min": 0.001, "max": 100000, "description": "Points each time" }
+        }
+      }
+    },
+    "first": { "type": "integer", "min": 10, "max": 100000, "default": 100, "description": "Points from level 1 to 2" },
+    "growth": { "type": "number", "min": 1, "max": 3, "default": 1.35, "description": "Each level needs this much more" },
+    "coins": { "type": "integer", "min": 0, "max": 1000000000, "default": 20, "description": "Coins for level 2, each further level pays this much more" },
+    "ranks": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Names from a level on, lowest first",
+      "items": {
+        "type": "object",
+        "description": "One rank",
+        "fields": {
+          "level": { "type": "integer", "min": 1, "max": 1000, "description": "From this level on" },
+          "name": { "type": "string", "maxLength": 20, "description": "Shown above the head" }
+        }
+      }
+    }
+  }
+}

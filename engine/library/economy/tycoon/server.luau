@@ -58,7 +58,7 @@ function S:Goal(p: Player): (string, string, Vector3?)
 	return text, hint, best
 end
 local function show(p: Player)
-	if S.leads and next(pads) then
+	if S.leads and next(pads) and not p:GetAttribute("Led") then
 		local text, hint, at = S:Goal(p)
 		p:SetAttribute("Objective", text)
 		p:SetAttribute("Hint", hint)

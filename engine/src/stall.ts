@@ -334,27 +334,82 @@ export function stall(
   return t.out;
 }
 
-/**
- * Finds room for the stall on the first place, close to the start and facing it.
- * Everything already built counts, a stall never stands in a way or in a tree.
- */
-export function placeStall(
+/** The best players for everybody to see. The first part carries the names. */
+export function board(kind: keyof typeof kinds, look: Look): Line[] {
+  const t = sculptor();
+  const old = kind === "old" || kind === "dread";
+  const metal = kind === "future";
+  const post = old ? "6b4630" : metal ? "8d99a6" : "ffffff";
+  const from = old ? "Wood" : metal ? "Metal" : "SmoothPlastic";
+  box(t, [0, 7, -0.3], [11, 8.6, 0.5], old ? "2c211b" : "18202c", from);
+  box(t, [0, 7, 0.2], [12, 9.6, 0.6], look.main, from);
+  for (const s of [-1, 1]) {
+    t.part("round", [s * 6.3, 5.8, 0.2], [1, 11.6, 1], post, undefined, from);
+    t.ball([s * 6.3, 12, 0.2], 1.6, look.second);
+    // Bricks around the foot, so it stands in the ground and not on it.
+    t.part("round", [s * 6.3, 0.7, 0.2], [2.4, 1.4, 2.4], "8c7a66");
+    for (let i = 0; i < 3; i++)
+      t.part("round", [s * 6.3, 4 + i * 2.4, 0.2], [1.3, 0.4, 1.3], look.main);
+  }
+  box(t, [0, 1, 0.2], [11.4, 2, 1.6], "8c7a66", "Brick");
+  for (let i = 0; i < 5; i++)
+    t.part("round", [(i - 2) * 2.2, 2.2, 0.2], [1.2, 0.4, 1.2], "a08c76");
+  // A cup on top says what it is about from afar.
+  const gold = "f0c550";
+  box(t, [0, 12.2, 0.2], [3, 0.8, 1.8], dark(gold, 0.2), "Metal");
+  t.part("round", [0, 13.2, 0.2], [0.8, 1.4, 0.8], gold, undefined, "Metal");
+  t.egg([0, 14.8, 0.2], [3, 2.8, 2.6], gold);
+  t.part("round", [0, 15.9, 0.2], [2.8, 0.5, 2.8], pale(gold));
+  for (const s of [-1, 1])
+    t.part(
+      "roundZ",
+      [s * 1.7, 14.9, 0.2],
+      [1.7, 1.7, 0.4],
+      dark(gold, 0.1),
+      undefined,
+      "Metal",
+    );
+  // Its back is seen too.
+  for (let i = 0; i < 3; i++)
+    box(t, [0, 4.4 + i * 2.6, 0.6], [11.2, 0.7, 0.4], look.second, from);
+  return t.out;
+}
+export const placeBoard = (
+  world: World,
+  kind: keyof typeof kinds,
+  look: Look,
+) => placeModel(world, "Board", board(kind, look), undefined, 0.35);
+
+export const placeStall = (
   world: World,
   kind: keyof typeof kinds,
   wares: number,
   look: Look,
+) =>
+  placeModel(
+    world,
+    "Stall",
+    stall(kind, wares, look),
+    { dread: "Take one", play: "Shop", old: "Trader", future: "Supply" }[kind],
+    0.55,
+  );
+
+/**
+ * Finds room for a model on the first place, close to the start and facing it.
+ * Everything already built counts, it never stands in a way or in a tree.
+ */
+function placeModel(
+  world: World,
+  name: string,
+  lines: Line[],
+  sign: string | undefined,
+  /** 1 is straight ahead of a new player, 0 beside them. */
+  aside: number,
 ) {
   const site = world.site;
   const hub = world.rooms.find((r) => r.id === world.spawn);
   if (!site || !hub?.area || site.surround === "void") return;
   const a = hub.area;
-  const lines = stall(kind, wares, look);
-  const sign = {
-    dread: "Take one",
-    play: "Shop",
-    old: "Trader",
-    future: "Supply",
-  }[kind];
   const scene = sceneOf(world);
   const c = areaCenter(site, hub);
   // The first parts of an area are its floor and its invisible markers.
@@ -415,18 +470,18 @@ export function placeStall(
           at,
           turn: angle + 180,
           scale,
-          cost: Math.abs(seen - 0.55) - share * 0.4 + (1 - scale) * 2,
+          cost: Math.abs(seen - aside) - share * 0.4 + (1 - scale) * 2,
         });
       }
   spots.sort((p, q) => p.cost - q.cost);
   for (const s of spots) {
     const entry = {
-      model: "Stall",
+      model: name,
       at: s.at.map((v) => Math.round(v * 10) / 10) as [number, number],
       y: 0,
       turn: s.turn % 360,
       scale: s.scale,
-      sign,
+      ...(sign ? { sign } : {}),
     };
     const middle = [
       c[0] - front[2] * s.at[0] - front[0] * s.at[1],
@@ -469,7 +524,7 @@ export function placeStall(
           ? { ...r, area: { ...a, set: [...(a.set ?? []), entry] } }
           : r,
       ),
-      site: { ...site, models: { ...site.models, Stall: lines } },
+      site: { ...site, models: { ...site.models, [name]: lines } },
     };
     if (siteProblems(next).length) continue;
     return next;

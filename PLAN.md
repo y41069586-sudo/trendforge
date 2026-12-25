@@ -49,7 +49,7 @@ Der Owner will die beste Web-App der Welt, mit der erwachsene Entwickler Roblox-
 | Alles besteht aus selbst gebauten Formen | Sieht schnell nach Blöcken aus |
 | Kein bezahlter KI-Lauf | Echte Kosten, Dauer und Qualität sind unbekannt |
 | Änderungen in eigenen Worten gehen in der Engine (Etappe 3), noch nicht auf der Website | Ein Kunde kann es noch nicht selbst benutzen |
-| Nur 38 % der 500 Hauptspiele sind ohne Modell planbar | Es fehlen vor allem Erkunden, Kämpfen, Verfolgen, Verstecken |
+| Nur 42 % der 500 Hauptspiele sind ohne Modell planbar | Es fehlen vor allem Kämpfen, Verfolgen, Treffpunkte, Verstecken |
 | Supabase, Stripe, Google, Roblox-Login nicht angeschlossen | Kein Kunde kann etwas kaufen oder bauen |
 | Keine echten Spieler, keine Zahlen | Niemand weiß, ob ein Spiel gefällt |
 
@@ -260,7 +260,7 @@ Reihenfolge nach Häufigkeit in den 500 Spielen (`npm run brain`). Immer als all
 
 | Baustein | Fehlt bei so vielen Spielen | Kurz |
 |---|---|---|
-| Erkunden | 120 | Geheimnisse, Karte, Entdeckungen, Belohnung für Neugier |
+| ~~Erkunden~~ gebaut (25.12.) | vorher 120, jetzt 40 | Geheimnisse, Entdeckungen, Belohnung für Neugier. Eine Karte zum Aufklappen fehlt |
 | Kämpfen | 87 | Gegnerarten, Trefferreaktion, Animation, Bosse (95), Klassen (91) |
 | Verfolgen | 80 | Fänger, Flucht, Wegfindung, faire Vorwarnung |
 | Treffpunkte | 74 | Sitzen, Emotes (101), gemeinsame Orte |
@@ -271,11 +271,14 @@ Reihenfolge nach Häufigkeit in den 500 Spielen (`npm run brain`). Immer als all
 | Verzieren, Bedienen, Sport, Anziehen, Verteidigen | 39 / 38 / 35 / 35 / 30 | danach |
 
 Fast überall nützlich und klein, deshalb früh einschieben:
-- [ ] Bestenliste installieren (`meta/leaderboard` gibt es, der Planer nutzt sie nie)
-- [ ] Abzeichen (276)
+- [x] Bestenliste: Tafel am Start und Spielerliste, in jedem Spiel, wo es passt
+- [x] Abzeichen (276). Bei Roblox selbst erst, wenn dort ein Abzeichen angelegt und seine Nummer eingetragen ist
 - [ ] Zufallsrollen mit offengelegten Chancen (241), Roblox-Regeln und Altersvorgaben zu bezahlten Zufallsitems vorher prüfen
 - [ ] Anpassen von Figur, Haustier oder Haus (231)
-- [ ] Level (206), Timer und Runden (166)
+- [x] Level mit Rängen (206)
+- [ ] Timer und Runden (166)
+
+Stand 25.12.: Erkunden allein (Zauberwald, Insel, Mond) und gemischt mit Sammeln, Klettern, Rennen, Fabrik, Fliegen und Arena bestehen alle lokalen Prüfungen, alle **ungesehen**. Zehn-Minuten-Test: Wald, Insel und Erkunden mit Sammeln ohne Leerlauf. Noch zu dünn: Auf dem Mond ist ein schneller Spieler nach gut fünf Minuten fertig, Erkunden mit Fabrik hat zweieinhalb Minuten Leerlauf, reines Sammeln und Klettern ebenfalls Lücken. Bild: `engine/bilder/etappe-8/orte.jpg` (Blender-Vorschau).
 
 Offene Reste: Verfolger für „+1 Speed“-Spiele, Schutz gegen Teleport-Cheats beim Klauen, Sätze im Befehlston wie „Angle Fische“.
 

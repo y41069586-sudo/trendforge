@@ -133,6 +133,33 @@ local log: { { at: number, what: string } } = {}
 local function did(what: string)
 	table.insert(log, { at = clock(), what = what })
 end
+-- Hidden things are known only to who sees them or nearly stands on them.
+local glances: { [any]: { at: number, seen: boolean } } = {}
+local function secret(part: any): boolean
+	return part.Name:match("^Find%d+_") ~= nil
+end
+local function seen(part: any): boolean
+	if not secret(part) then
+		return true
+	end
+	local eye = p.Character.PrimaryPart.Position + r.Vector3.new(0, 3, 0)
+	local way = part.Position - eye
+	if way.Magnitude < 9 then
+		return true
+	elseif way.Magnitude > 45 then
+		return false
+	end
+	local g = glances[part]
+	if not g or world.now - g.at > 1 then
+		local skip = { p.Character }
+		for _, friend in friends do
+			table.insert(skip, friend.Character)
+		end
+		g = { at = world.now, seen = world.ray(eye, way * 0.94, { FilterDescendantsInstances = skip }) == nil }
+		glances[part] = g
+	end
+	return g.seen
+end
 local tired: { [any]: number } = {}
 local function near(at: any, reach: number, fresh: boolean): any
 	local best, least = nil :: any, math.huge
@@ -140,7 +167,7 @@ local function near(at: any, reach: number, fresh: boolean): any
 		local part = prompt.Parent
 		if part and prompt.Enabled and part:IsA("BasePart") and (tired[prompt] or 0) < world.now then
 			local far = (part.Position - at).Magnitude + (if fresh then (used[prompt] or 0) * 60 else 0)
-			if far < reach and far < least then
+			if far < reach and far < least and seen(part) then
 				best, least = prompt, far
 			end
 		end
@@ -171,6 +198,53 @@ local function practise(prompt: any)
 end
 local aside: any, until_ = nil, 0
 local led = false
+-- Looks into one corner after the other, never twice into the same.
+local corner: any, tried = nil, {} :: { [string]: number }
+local function search(here: any): (any, any)
+	local floor, prompts = nil :: any, {}
+	for _, room in rooms do
+		if room.Parent.Name == inside(here) then
+			floor = room
+		end
+	end
+	for _, prompt in if floor then world.prompts else {} do
+		local part = prompt.Parent
+		if part and prompt.Enabled and secret(part) and inside(part.Position) == floor.Parent.Name then
+			table.insert(prompts, prompt)
+			if seen(part) and (tired[prompt] or 0) < world.now then
+				corner = nil
+				return part.Position, prompt
+			end
+		end
+	end
+	if #prompts == 0 then
+		return nil, nil
+	end
+	if not corner or (corner - here).Magnitude < 5 then
+		local best, least = nil :: any, math.huge
+		local pill = client.gui:FindFirstChild("Secrets")
+		local line = pill and pill:FindFirstChild("Near")
+		local says = if line and line.Visible then line:FindFirstChild("Words").Text else ""
+		local hot = if says == "Very close" then 5 elseif says == "Hot" then 3 else 1
+		for i = -2, 2 do
+			for j = -2, 2 do
+				local spot = (floor.CFrame * r.CFrame.new(floor.Size.X * i / 5.4, 0, floor.Size.Z * j / 5.4)).Position
+				spot = r.Vector3.new(spot.X, here.Y, spot.Z)
+				local key = `{floor.Parent.Name} {i} {j}`
+				-- People do not search in rows, they go where it looks good.
+				-- "Very close" keeps them near, "Warm" lets them walk on.
+				local far = (spot - here).Magnitude
+				local cost = far * hot + (tried[key] or 0) * 80 + math.random() * 40
+				if cost < least then
+					best, least = { at = spot, key = key }, cost
+				end
+			end
+		end
+		tried[best.key] = (tried[best.key] or 0) + 1
+		corner = best.at
+	end
+	return corner, nil
+end
 local function target(): (any, any)
 	local here = p.Character.PrimaryPart.Position
 	if aside then
@@ -181,6 +255,10 @@ local function target(): (any, any)
 	end
 	local at = p:GetAttribute("FocusAt") or p:GetAttribute("GoalAt") or root:GetAttribute("GoalAt")
 	if not at then
+		local spot, thing = search(here)
+		if spot then
+			return spot, thing
+		end
 		local run = client.gui:FindFirstChild("Run")
 		local marker = run and run:FindFirstChildOfClass("BillboardGui")
 		if marker and marker.Enabled and marker.Adornee then
@@ -195,6 +273,20 @@ local function target(): (any, any)
 		return if prompt then prompt.Parent.Position else nil, prompt
 	end
 	led = true
+	-- Something lies there in plain sight. Nobody walks past that.
+	for _, prompt in world.prompts do
+		local part = prompt.Parent
+		if
+			part
+			and prompt.Enabled
+			and secret(part)
+			and (tired[prompt] or 0) < world.now
+			and (part.Position - here).Magnitude < 24
+			and seen(part)
+		then
+			return part.Position, prompt
+		end
+	end
 	local prompt = near(at, 18, false)
 	if prompt and (at - here).Magnitude < 20 then
 		return prompt.Parent.Position, prompt

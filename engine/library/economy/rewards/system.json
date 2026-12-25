@@ -1,7 +1,7 @@
 {
   "id": "economy/rewards",
   "title": "Goals, daily gift and codes",
-  "summary": "One window with everything a player can claim: goals on counted things, a gift for each day in a row and typed codes. Every reward is paid once and marked in the same change. Counted: Earned (coins), Gathered, Gates, Runs, Flights, Launches, Finds, Wins, Upgrades, Rules, Minutes. `pays` gives coins at the moment something is counted, for games without another income. Server :Count(player, stat, amount) for custom code, signal Claimed(player, coins, what). Codes stand in the game file, so they are gifts and never secrets.",
+  "summary": "One window with everything a player can claim: goals on counted things, a gift for each day in a row and typed codes. Every reward is paid once and marked in the same change. Counted: Earned (coins), Gathered, Gates, Runs, Flights, Launches, Finds, Wins, Upgrades, Rules, Minutes, Secrets, Places. `pays` gives coins at the moment something is counted, for games without another income. Server :Count(player, stat, amount) for custom code, :Track(stat) saves a count without a goal, :Value(player, stat) reads it, signals Claimed(player, coins, what) and Counted(player, stat, amount). Codes stand in the game file, so they are gifts and never secrets.",
   "genres": ["any"],
   "dependsOn": ["core/signal", "core/save", "core/net", "economy/currency", "ui/style", "ui/dock", "ui/icon"],
   "config": {
@@ -16,7 +16,7 @@
         "fields": {
           "stat": {
             "type": "enum",
-            "values": ["Earned", "Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes", "Steps", "Rebirths"],
+            "values": ["Earned", "Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes", "Steps", "Rebirths", "Secrets", "Places"],
             "description": "What counts"
           },
           "count": { "type": "integer", "min": 1, "max": 1000000000000, "description": "How often" },
@@ -57,7 +57,7 @@
         "fields": {
           "stat": {
             "type": "enum",
-            "values": ["Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes", "Steps", "Rebirths"],
+            "values": ["Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes", "Steps", "Rebirths", "Secrets", "Places"],
             "description": "What counts"
           },
           "coins": { "type": "integer", "min": 1, "max": 1000000, "description": "Coins each time" }

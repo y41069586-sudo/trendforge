@@ -186,7 +186,7 @@ const rules: Rule[] = [
   ],
   [
     "hide",
-    /hiding|hide|versteck\w*/,
+    /hiding|hide|versteck(?!te)\w*/,
     ["world/hiding"],
     "A second occupant cannot enter a taken spot.",
     "",

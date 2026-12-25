@@ -73,6 +73,8 @@ const acts = {
   fight:
     /\barena|teamkampf|team battle|erober|capture|\bpvp\b|\bkampf|kämpf|\bbattle|\bfight|deathmatch|\bduel/,
   survive: /überleb|survival|\bsurviv|durchhalten|\bshelter|zuflucht/,
+  explore:
+    /\bexplor|erkund|entdeck|schatzsuche|treasure hunt|\bsecrets\b|geheimnisse/,
   story: /\bstory\b|geschichte|kapitel|chapter|\bcutscene/,
 };
 type Act = keyof typeof acts;
@@ -168,6 +170,13 @@ const doings: Partial<Record<Act, Choice>> = {
     "In einer Arena kämpfen zwei Teams um Ringe.",
     "Two teams fight for rings in an arena.",
   ),
+  explore: c(
+    "explore",
+    "Geheimnisse und versteckte Orte entdecken",
+    "Discover secrets and hidden places",
+    "Spieler erkunden seltsame Orte und finden versteckte Geheimnisse.",
+    "Players explore strange places and find hidden secrets.",
+  ),
   survive: c(
     "survive",
     "Gemeinsam einen Sturm überleben",
@@ -184,13 +193,14 @@ const some = (ids: Act[]) =>
 /** What goes well with what players already do. */
 const pairs: Partial<Record<Act, Act[]>> = {
   stride: ["gather", "build", "drive"],
-  gather: ["build", "climb", "drive", "survive"],
+  gather: ["explore", "build", "climb", "drive", "survive"],
   build: ["gather", "drive", "climb", "fly"],
-  climb: ["gather", "build", "drive"],
+  climb: ["gather", "explore", "build", "drive"],
   drive: ["build", "gather", "climb"],
   fly: ["build", "gather", "drive"],
   fight: ["gather", "climb", "build"],
   survive: ["gather", "build", "climb"],
+  explore: ["gather", "climb", "drive"],
 };
 const lookOf: [RegExp, Pair][] = [
   [/weltraum|weltall|space|\bmond\b|\bmoon\b/, ["Mond", "Moon"]],
@@ -242,6 +252,11 @@ const tails: Partial<Record<Act, Pair[]>> = {
     ["Arena", "Arena"],
     ["Ringe", "Rings"],
     ["Duell", "Clash"],
+  ],
+  explore: [
+    ["Geheimnis", "Secrets"],
+    ["Pfad", "Trail"],
+    ["Fund", "Find"],
   ],
   survive: [
     ["Sturm", "Storm"],
@@ -313,6 +328,7 @@ const rules: Rule[] = [
             "drive",
             "survive",
             "fight",
+            "explore",
           ]),
   },
   {
@@ -800,8 +816,8 @@ const rules: Rule[] = [
     id: "extras",
     ask: ["Was soll nicht rein?", "What should stay out?"],
     why: [
-      "Laden, Tagesgeschenk, Codes, Zeit-Events und Tauschen baut Risebrick von allein ein, wenn sie passen.",
-      "Risebrick adds shop, daily gift, codes, timed events and trading on its own where they fit.",
+      "Laden, Level, Abzeichen, Bestenliste, versteckte Funde, Tagesgeschenk, Codes, Zeit-Events und Tauschen baut Risebrick von allein ein, wenn sie passen.",
+      "Risebrick adds shop, levels, badges, leaderboard, hidden finds, daily gift, codes, timed events and trading on its own where they fit.",
     ],
     own: ["Was noch wegbleiben soll", "Anything else to leave out"],
     many: true,
@@ -824,6 +840,20 @@ const rules: Rule[] = [
               "No codes",
               "Ohne Codes.",
               "Without codes.",
+            ),
+            c(
+              "secrets",
+              "Keine versteckten Funde",
+              "Nothing hidden",
+              "Ohne versteckte Dinge.",
+              "Without hidden things.",
+            ),
+            c(
+              "board",
+              "Keine Bestenliste",
+              "No leaderboard",
+              "Ohne Bestenliste.",
+              "Without a leaderboard.",
             ),
             c(
               "daily",

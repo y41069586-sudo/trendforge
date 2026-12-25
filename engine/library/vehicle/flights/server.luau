@@ -31,6 +31,10 @@ local function assign(p: Player, from: number)
 	return jobs[p]
 end
 local function write(p: Player, objective: string?, hint: string?, at: Vector3?)
+	-- On the ground a new place may be more interesting than the next job.
+	if p:GetAttribute("Led") then
+		return
+	end
 	p:SetAttribute("Objective", objective)
 	p:SetAttribute("Hint", hint)
 	p:SetAttribute("GoalAt", at)

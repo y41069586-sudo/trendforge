@@ -263,6 +263,25 @@ export const traits: Trait[] = [
     system: "meta/leaderboard",
   },
   {
+    id: "badges",
+    label: "Badges",
+    words: /\bbadges?\b/i,
+    system: "meta/badges",
+  },
+  {
+    id: "levels",
+    label: "Levels and ranks",
+    words: /\blevel(?:s| up|ing)\b|\bxp\b|\brank(?:s| up)\b/i,
+    system: "player/levels",
+  },
+  {
+    id: "secrets",
+    label: "Hidden things to find",
+    words:
+      /\bhidden (?:areas?|places?|items?|rooms?|treasures?|secrets?)|find (?:all )?(?:the )?secrets|easter eggs?|\bexplor/i,
+    system: "world/secrets",
+  },
+  {
     id: "sound",
     label: "Satisfying sounds are part of the appeal",
     words: /\basmr\b|satisfying|soundpacks?/i,
@@ -730,6 +749,7 @@ const kinds: Record<string, string> = {
   fight: "battle arena",
   survive: "survival",
   story: "story",
+  explore: "exploration",
 };
 /** Which activity of an idea a trait of a real game belongs to. */
 const acts: Record<string, string> = {

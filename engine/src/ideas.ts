@@ -41,6 +41,12 @@ const actions: Record<Kind, [string, RegExp][]> = {
       /surviv|disaster|storm|wave/i,
     ],
   ],
+  explore: [
+    [
+      "a land where players explore strange places and find hidden secrets",
+      /explor|secret|hidden|discover|treasure/i,
+    ],
+  ],
   stride: [
     [
       "stages where every step makes players faster",

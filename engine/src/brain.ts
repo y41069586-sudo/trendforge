@@ -498,6 +498,8 @@ const systemOf: Partial<Record<(typeof parts)[number], string>> = {
   daily: "economy/rewards",
   events: "core/events",
   leaderboard: "meta/leaderboard",
+  badges: "meta/badges",
+  levels: "player/levels",
   checkpoints: "world/checkpoints",
   "npc-enemies": "npc/agent",
   dialogue: "npc/dialogue",
@@ -522,6 +524,7 @@ const sayOf: Partial<Record<(typeof doings)[number], string>> = {
     "A refuge that players keep running to survive three minutes of storm",
   fish: "Players cast a line far out into the water and pull up creatures",
   launch: "Players throw a ball high into the sky and find animals",
+  explore: "Players explore a wild land and find its hidden secrets",
 };
 export const saying = (act: (typeof doings)[number]) => sayOf[act];
 /** What an act has to come with, or the sentence would describe another game. */
@@ -532,6 +535,9 @@ const only: Partial<
     r.parts.some((p) => p === "rounds" || p === "teams" || p === "duels"),
   survive: (r) => !r.acts.some((a) => a === "hide" || a === "chase"),
   build: (r) => r.parts.some((p) => p === "plot" || p === "income"),
+  // Looking for the way out while something hunts you is another game.
+  explore: (r) =>
+    !r.acts.some((a) => ["hide", "chase", "story", "solve"].includes(a)),
 };
 /** What of a studied game the planner can play and what is still missing. */
 export function planOf(r: GameRecord) {

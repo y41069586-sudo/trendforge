@@ -5,6 +5,7 @@
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
+local finds = require("./check-finds")
 local world = emulator.open(process.args[1])
 local r = emulator.roblox
 local evidence: { [string]: any } = {}
@@ -42,6 +43,14 @@ local function rich(who: any, n: number)
 	end), "Coins cannot be granted")
 end
 
+-- A new level pays an exact sum at any time. What it paid is counted on its
+-- own, so everything else can still be checked to the coin.
+local levelled: { [any]: number } = {}
+if config.systems["player/levels"] then
+	world.system("player/levels").Up:Connect(function(who, _, _, n)
+		levelled[who] = (levelled[who] or 0) + n
+	end)
+end
 local rewards = config.systems["economy/rewards"]
 if rewards then
 	if #rewards.days > 0 then
@@ -122,8 +131,9 @@ if perks and shop then
 				return true
 			end)
 			paid = 0
+			local before = levelled[p] or 0
 			assert(world.use(p, spot), "The counter is out of reach: " .. offer.label)
-			assert(paid == 0 and coins(p) == 0, "The counter gives goods away: " .. offer.label)
+			assert(paid == 0 and coins(p) == (levelled[p] or 0) - before, "The counter gives goods away: " .. offer.label)
 			rich(p, offer.price)
 			world.use(p, spot)
 			evidence.takenFromCounter = (evidence.takenFromCounter or 0) + 1
@@ -283,6 +293,8 @@ if config.systems["economy/trade"] then
 	assert(pen(p) == "1,3", "A trade with somebody who left changes a pen")
 	evidence.trades = 1
 end
+
+finds(world, config, evidence, r, levelled)
 
 local scenes = config.systems["camera/sequence"]
 if scenes and scenes.playOnJoin ~= "" then

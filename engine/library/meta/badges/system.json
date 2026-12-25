@@ -1,0 +1,32 @@
+{
+  "id": "meta/badges",
+  "title": "Badges",
+  "summary": "Badges for things people are proud of. Each one is reached at a count of economy/rewards, kept for good and shown below the goals in the rewards window, unreached ones with how far one is. Real Roblox badges are made in the Creator Dashboard: a badge with its number in badgeId is awarded there too, without a number it only exists inside the game. Server :Award(player, key) for custom code, signal Awarded(player, name).",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/save", "economy/rewards", "ui/style", "ui/dock", "ui/icon"],
+  "config": {
+    "badges": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "Badges, easiest first",
+      "items": {
+        "type": "object",
+        "description": "One badge",
+        "fields": {
+          "key": { "type": "string", "maxLength": 24, "description": "Never changes, saved with the player" },
+          "name": { "type": "string", "maxLength": 26, "description": "Name" },
+          "about": { "type": "string", "maxLength": 44, "description": "What one has to do" },
+          "stat": {
+            "type": "enum",
+            "values": ["Earned", "Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes", "Steps", "Rebirths", "Secrets", "Places"],
+            "description": "What counts"
+          },
+          "count": { "type": "integer", "min": 1, "max": 1000000000000, "description": "How often" },
+          "icon": { "type": "string", "maxLength": 20, "default": "seal", "description": "Picture of ui/icon" },
+          "badgeId": { "type": "integer", "min": 0, "max": 100000000000000000, "default": 0, "description": "Number of the badge at Roblox, 0 for none yet" }
+        }
+      }
+    }
+  }
+}

@@ -42,6 +42,7 @@ import { blend, partsOf } from "./models.ts";
 import { hull } from "./shapes.ts";
 import { centrepiece, goodsFor, goodsModel, readGoods } from "./decor.ts";
 import { complete, type Told } from "./complete.ts";
+import { calls, cover, modelOf, sight, sightsFor } from "./sights.ts";
 import { feeling, isFear, readTone } from "./style.ts";
 import { World } from "./world.ts";
 
@@ -61,6 +62,7 @@ export const activities = [
   "react",
   "launch",
   "stride",
+  "explore",
 ] as const;
 export type Activity = (typeof activities)[number];
 /** Planning hints each activity answers. Others are reported as open. */
@@ -75,6 +77,7 @@ const covers: Record<Activity, string[]> = {
   react: ["gate", "craft", "cooperate", "puzzle"],
   launch: ["cultivate", "gate", "grow", "shop", "save", "transport", "flight"],
   stride: ["climb", "gate", "grow", "shop", "save", "transport", "race"],
+  explore: ["gate", "save"],
 };
 const always = ["team", "navigate"];
 /** Games with rules of their own. No activity plays them, so they stay open. */
@@ -115,6 +118,12 @@ const signals: Record<Activity, { ids: string[]; words: RegExp }> = {
   launch: { ids: [], words: /(?!)/ },
   // Decided by readStride.
   stride: { ids: [], words: /(?!)/ },
+  // Wandering has to be what one does, not a word in passing.
+  explore: {
+    ids: [],
+    words:
+      /\b(?:explor(?:e|es|ing|ation)|discover(?:s|ing)?)\b(?!\s+\d)|erkund|entdeck|schatzsuche|treasure hunt|(?:hidden|secret) (?:places?|spots?|treasures?|things)|\bsecrets\b|geheimnisse|versteckte (?:orte|schätze|dinge|sachen)/,
+  },
 };
 
 type Theme = {
@@ -335,6 +344,10 @@ function gloomy(place: Theme): Theme {
     cover: ["DryGrass", "Rocks"],
   };
 }
+const grows = (color: string) => {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(color.slice(i, i + 2), 16));
+  return g > r * 1.1 && g > b;
+};
 const goodsWords: [RegExp, string][] = [
   [/kristall|crystal/, "crystals"],
   [/muschel|shell/, "shells"],
@@ -380,6 +393,7 @@ const endings: Record<Activity, string[]> = {
   react: ["Machine", "Works", "Riddle"],
   launch: ["Launchers", "Flingers", "Keepers"],
   stride: ["Dash", "Sprint", "Runners"],
+  explore: ["Secrets", "Expedition", "Wilds"],
 };
 
 const tint = (color: string, by: number) =>
@@ -848,6 +862,98 @@ const layouts: Record<Activity, (t: Tools) => Plan> = {
       ],
     };
   },
+  explore({ roll, look }) {
+    // Four sights off a path that ends at a place nobody can enter yet.
+    const kinds = sightsFor(look.name)
+      .map((k) => ({ k, n: roll() }))
+      .sort((a, b) => a.n - b.n)
+      .slice(0, 4)
+      .map((x) => x.k);
+    const colors = {
+      stone: blend(look.hub[0], "8a8f94", 0.55),
+      // Bushes the colour of sand look like more sand.
+      plant: grows(look.ground.color)
+        ? tint(look.ground.color, -0.08)
+        : ["Island", "Desert", "City"].includes(look.name)
+          ? "5f9f4a"
+          : tint(look.ground.color, 0.12),
+    };
+    const low = cover(look.name, {
+      ...colors,
+      main: look.accents[0],
+      second: look.accents[1] ?? look.accents[0],
+    });
+    const models: NonNullable<Plan["models"]> = { [low.name]: low.lines };
+    const rooms: Room[] = [];
+    const routes: Route[] = [
+      route("Ramble", "trail", 9, [
+        [0, 0, 0],
+        [0, -36, 0],
+      ]),
+    ];
+    kinds.forEach((kind, i) => {
+      const s = i % 2 ? 1 : -1;
+      const x = s * (11 + Math.round(roll() * 2)),
+        z = -8 - Math.floor(i / 2) * 14 - (i % 2) * 2 - Math.round(roll() * 2);
+      const name = modelOf(kind);
+      models[name] = sight(kind, {
+        ...colors,
+        main: look.accents[i % look.accents.length],
+        second: look.accents[(i + 1) % look.accents.length],
+      });
+      rooms.push(
+        area(
+          name + "Place",
+          x,
+          z,
+          "landmark",
+          88,
+          88,
+          {
+            round: roll() > 0.5,
+            turn: s < 0 ? 1 : 3,
+            color: tint(look.ground.color, i % 2 ? 0.1 : -0.06),
+            material: look.ground.material,
+            accent: look.accents[i % look.accents.length],
+            set: [
+              { model: name, at: [0, 8], y: 0, turn: 0, scale: 1.6 },
+              // Corners to look behind, and the middle does not stand alone.
+              ...[
+                [-27, -8],
+                [26, -11],
+                [-25, 22],
+                [26, 21],
+                [-13, -17],
+              ].map(([u, v]) => ({
+                model: low.name,
+                at: [
+                  u + Math.round(roll() * 4 - 2),
+                  v + Math.round(roll() * 4 - 2),
+                ] as [number, number],
+                y: 0,
+                turn: Math.floor(roll() * 12) * 30,
+                scale: 0.9 + Math.round(roll() * 5) / 10,
+              })),
+            ],
+          },
+          { sign: calls[kind].sign },
+        ),
+      );
+    });
+    rooms.push(
+      area(
+        "Sanctum",
+        0,
+        -41,
+        "unlock",
+        72,
+        56,
+        { accent: look.accents[0] },
+        { sign: "Sealed place" },
+      ),
+    );
+    return { rooms, routes, models };
+  },
   climb({ roll, look, level, moving }) {
     const stages = 2 + (roll() > 0.4 ? 1 : 0);
     const rooms = [
@@ -1233,7 +1339,7 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     Object.assign(models, placed.models);
     scatter.push(...(placed.scatter ?? []));
     const edge = Math.floor(hubSize / 16);
-    const own = plan.routes.find((r) => r.id === "Way" || r.id === "Avenue");
+    const own = plan.routes.find((r) => ["Way", "Avenue", "Ramble"].includes(r.id));
     const ends: Point[] = [
       [...spin(q, 0, -edge), 0],
       [...spin(q, 0, -Math.ceil(far) - (own ? 0 : 2)), 0],
@@ -1287,8 +1393,14 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     const back = Math.max(0, Math.ceil(deep * scale + 22 - (hubSize / 2 - 8)));
     hub.area!.set = [{ model: "Centre", at: [0, back], y: 0, turn: 0, scale }];
   }
-  const goods = brief.activities.includes("gather");
-  if (goods) models.Goods = goodsModel(brief.goods.shape, brief.goods.color);
+  const goods =
+    brief.activities.includes("gather") ||
+    brief.activities.includes("explore");
+  // Behind a seal lies treasure, not what grows outside.
+  if (goods)
+    models.Goods = brief.activities.includes("gather")
+      ? goodsModel(brief.goods.shape, brief.goods.color)
+      : goodsModel("star", "ffc531");
   if (drifting) {
     // Nothing stands between islands but the course, so its base is the start.
     const base = rooms.find((r) => r.id === "Base")!;
@@ -1351,6 +1463,7 @@ export const grammar: Record<Activity, string> = {
   react: "When 3 players stand on the scale, the vault opens",
   launch: "Throw an egg as far as possible and bring home the monsters it finds",
   stride: "Every step makes you faster through stages with bigger and bigger gaps",
+  explore: "Players explore a wild land and find its hidden secrets",
 };
 /** A playable open world for a brief, without a model. */
 export function compileWorld(
@@ -1391,6 +1504,8 @@ export function compileWorld(
     contest: "hold rings for their team",
     survive: `keep the ${brief.heart[0]} running through a ${brief.heart[2]}`,
     react: "work the mechanism together",
+    explore:
+      "explore strange places, find what is hidden there and open the sealed one",
     stride:
       "get faster with every step, train on better machines and cross stages whose gaps need more and more speed",
     launch: brief.launch
@@ -1436,6 +1551,7 @@ export function compileWorld(
             react: "adventure",
             launch: "simulator",
             stride: "simulator",
+            explore: "adventure",
           })[a],
       ),
       pitch:
@@ -1495,6 +1611,13 @@ export function compileWorld(
             { metric: "rebirths", op: "gte", value: 1 },
           ]
         : []),
+      ...(has("explore")
+        ? [
+            { metric: "secretsFound", op: "gte", value: 8 },
+            { metric: "placesDiscovered", op: "gte", value: 4 },
+            { metric: "sealOpened", op: "eq", value: 1 },
+          ]
+        : []),
       ...(has("react")
         ? [
             {
@@ -1525,7 +1648,11 @@ export function compileWorld(
         ? [
             {
               id: "world/areas",
-              config: { resource: brief.goods.name },
+              config: {
+                resource: brief.goods.name,
+                // That one opens with finds, not with coins.
+                ...(has("explore") ? { sealed: "Sanctum" } : {}),
+              },
             },
           ]
         : []),
@@ -1599,7 +1726,8 @@ export function compileWorld(
                   has("gather") ||
                   has("produce") ||
                   has("launch") ||
-                  has("stride")
+                  has("stride") ||
+                  has("explore")
                     ? ""
                     : brief.mechanics.goal,
               },
@@ -1613,6 +1741,19 @@ export function compileWorld(
               id: "vehicle/flights",
               config: { names: ["the home field", "the outpost"] },
             },
+          ]
+        : []),
+      ...(has("explore")
+        ? [
+            // What is hidden and where follows when everything stands.
+            { id: "world/secrets", config: {
+                // Rounds, throws and sprints are led by their own system.
+                lead: !["contest", "survive", "launch", "stride"].some((a) =>
+                  has(a as Activity),
+                ),
+                share: brief.activities.length > 1,
+                sealed: "Sanctum",
+              } },
           ]
         : []),
       ...(plan ? launchSystems(plan) : []),

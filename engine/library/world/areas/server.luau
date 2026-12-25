@@ -82,6 +82,10 @@ local function refresh(p: Player)
 		bagPrice = S.rules.bagPrice(bagLevel(d), S.cfg),
 	})
 	p:SetAttribute("Bag", if names.collect then load[p] or 0 else nil)
+	-- Something new to discover is more urgent than the round one walks anyway.
+	if p:GetAttribute("Led") then
+		return
+	end
 	p:SetAttribute("Objective", objective)
 	p:SetAttribute("Hint", hint)
 	p:SetAttribute("GoalAt", if kind == "plot" then pad else nearest(p, kind, lock and lock.id))
@@ -283,6 +287,9 @@ function S:Init(cfg: any, ctx: any)
 	S.Unlocked = ctx.shared["core/signal"].new()
 	local map = workspace:WaitForChild("Map")
 	for _, r in (if ctx.world and ctx.world.site then ctx.world.rooms else {}) do
+		if r.id == cfg.sealed then
+			continue
+		end
 		local m = map:WaitForChild(r.id)
 		local role = r.area.role
 		names[role] = names[role] or r.sign or r.id

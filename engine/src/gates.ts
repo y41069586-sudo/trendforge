@@ -359,9 +359,13 @@ export function runGates(result: BuildResult): GateResult[] {
   if (results.every((g) => g.ok) && result.site) results.push(siteGate(result));
   if (
     results.every((g) => g.ok) &&
-    ["economy/rewards", "player/perks", "core/events", "economy/trade"].some(
-      (id) => result.order.includes(id),
-    )
+    [
+      "economy/rewards",
+      "player/perks",
+      "core/events",
+      "economy/trade",
+      "world/secrets",
+    ].some((id) => result.order.includes(id))
   )
     results.push(extrasGate(result));
   if (results.every((g) => g.ok) && result.order.includes("core/rules"))

@@ -42,7 +42,16 @@ local function flush(p: Player): boolean
 	end
 	return false
 end
+-- Others count along: levels, badges and the board of the best.
+function S:Track(stat: string)
+	used[stat] = true
+end
+function S:Value(p: Player, stat: string): number
+	local d = S.save:Get(p)
+	return if d then S.rules.value(d, waiting[p], stat) else 0
+end
 function S:Count(p: Player, stat: string, amount: number)
+	S.Counted:Fire(p, stat, amount)
 	if used[stat] then
 		waiting[p] = waiting[p] or {}
 		waiting[p][stat] = (waiting[p][stat] or 0) + amount
@@ -66,6 +75,7 @@ function S:Init(cfg: any, ctx: any)
 	S.money = ctx.systems["economy/currency"]
 	S.systems = ctx.systems
 	S.Claimed = ctx.shared["core/signal"].new()
+	S.Counted = ctx.shared["core/signal"].new()
 	for _, goal in cfg.goals do
 		used[goal.stat] = true
 	end
@@ -146,6 +156,8 @@ function S:Start()
 			S:Count(p, "Finds", 1)
 		end
 	end)
+	on("world/secrets", "Found", one("Secrets"))
+	on("world/secrets", "Spotted", one("Places"))
 	on("core/contest", "Won", all("Wins"))
 	on("core/survive", "Ended", all("Wins"))
 	on("core/rules", "Fired", function(_, list)

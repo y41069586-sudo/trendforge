@@ -109,6 +109,10 @@ if roles then
 	end
 	local byRole: { [string]: { any } } = {}
 	for _, room in config.world.rooms do
+		-- What finds open and not coins is tried in check-finds.
+		if room.id == roles.sealed then
+			continue
+		end
 		byRole[room.area.role] = byRole[room.area.role] or {}
 		table.insert(byRole[room.area.role], map:FindFirstChild(room.id))
 	end
