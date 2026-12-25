@@ -7,9 +7,11 @@ import { BLUE, Brick, Burst, CH, CW, Check, ClaudeIcon, Cursor, EDGE, GLIDE, GRE
 const h = (w: string, n = 1) => at("hook", w, n);
 export const T = { bro: h("Bro") - 0.3, steps: h("In"), button: h("Including"), prompt: h("The", 3), trick: h("And"), stay: h("And", 3), save: h("So", 2) - 0.02 };
 
-/* ------------------------------------------------------------ title before the voice starts (negative time) */
+/* ------------------------------------------------------------ spoken title in front of the main voice track (negative time) */
 
-export const LEAD = 2.6;
+export const LEAD = 2.8;
+/** start of the title take and of its words, seconds from the first frame */
+export const TITLE = { file: 0.06, how: 0.08, to: 0.33, make: 0.41, roblox: 0.64, games: 1.25, with: 1.57, ai: 1.71 };
 const ROW_A = ["games/3", "thumbs/09", "games/6", "games/1", "games/5", "games/0", "thumbs/05"];
 const ROW_B = ["thumbs/08", "games/7", "games/2", "games/8", "games/4", "games/9", "thumbs/10"];
 /** strip of real trending games (reference only) that glides in from one side and keeps running */
@@ -28,12 +30,12 @@ export function Title({ t }: { t: number }) {
   const a = -LEAD, z = 0.985 + 0.012 * (t + LEAD);
   return (
     <>
-      <Strip t={t} a={a + 0.3} y={-34} ids={ROW_A} dir={-1} />
-      <Strip t={t} a={a + 0.42} y={890} ids={ROW_B} dir={1} />
+      <Strip t={t} a={a + 0.05} y={-34} ids={ROW_A} dir={-1} />
+      <Strip t={t} a={a + 0.15} y={890} ids={ROW_B} dir={1} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 262, transform: `scale(${z.toFixed(5)})`, transformOrigin: "50% 280px" }}>
-        <Line t={t} size={132} words={[["How", a + 0.06], ["to", a + 0.14], ["make", a + 0.22]]} />
-        <Line t={t} size={214} words={[["Roblox", a + 0.36], ["games", a + 0.5]]} style={{ marginTop: 2 }} />
-        <div style={{ textAlign: "center", marginTop: 6 }}><Slab k={ez(t, a + 0.62, a + 1.02, OUT)} size={172}><Word t={t} a={a + 0.72} w="with" size={172} color={LIME_INK} /><Word t={t} a={a + 0.84} w="AI" size={172} color={LIME_INK} /></Slab></div>
+        <Line t={t} size={132} words={[["How", a + TITLE.how - 0.04], ["to", a + TITLE.to - 0.04], ["make", a + TITLE.make - 0.04]]} />
+        <Line t={t} size={214} words={[["Roblox", a + TITLE.roblox - 0.04], ["games", a + TITLE.games - 0.04]]} style={{ marginTop: 2 }} />
+        <div style={{ textAlign: "center", marginTop: 6 }}><Slab k={ez(t, a + TITLE.with - 0.16, a + TITLE.with + 0.22, OUT)} size={172}><Word t={t} a={a + TITLE.with - 0.04} w="with" size={172} color={LIME_INK} /><Word t={t} a={a + TITLE.ai - 0.04} w="AI" size={172} color={LIME_INK} /></Slab></div>
       </div>
     </>
   );

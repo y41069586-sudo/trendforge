@@ -1,7 +1,7 @@
 /** Voice and small effects, on purpose no music. */
 import { Audio, Sequence, staticFile } from "remotion";
 import { VO, at } from "./kit";
-import { LEAD } from "./sceneHook";
+import { LEAD, TITLE } from "./sceneHook";
 import { STARTS } from "./sceneOne";
 
 export function Sound({ moves }: { moves: number[] }) {
@@ -13,8 +13,8 @@ export function Sound({ moves }: { moves: number[] }) {
   const fx = [
     ...moves.map((m, n) => x(m - 0.5, "whoosh", STARTS.includes(m) ? 0.34 : n % 2 ? 0.2 : 0.23)),
     ...STARTS.flatMap((s) => [x(s + 0.12, "impact", 0.34)]),
-    // title before the voice
-    ...[0.06, 0.14, 0.22].map((q, n) => x(q - LEAD, `key-${n + 1}`, 0.4)), x(0.36 - LEAD, "whoosh", 0.3), x(0.5 - LEAD, "click", 0.5), x(0.74 - LEAD, "impact", 0.42), x(0.88 - LEAD, "coin", 0.36), x(-0.72, "whoosh-long", 0.4),
+    // spoken title
+    x(0.05 - LEAD, "whoosh-long", 0.2), x(TITLE.roblox - LEAD, "click", 0.4), x(TITLE.ai - LEAD, "impact", 0.36), x(TITLE.ai + 0.12 - LEAD, "coin", 0.3), x(-0.72, "whoosh-long", 0.4),
     // hook: words fly down and become the island
     x(0.05, "whoosh-long", 0.2), ...[0.42, 1, 1.55, 2.05, 2.55].map((q, n) => x(q + 0.35, n % 2 ? "click" : "impact", n % 2 ? 0.45 : 0.3)), x(h("friends"), "coin", 0.24),
     x(h("have", 1), "impact", 0.36), ...run(h("In") + 0.1, 6, 0.1, "click", 0.26), x(h("couldnt"), "click", 0.6), x(h("stops"), "impact", 0.3), x(h("itself"), "click", 0.5), x(h("fixes") + 0.15, "coin", 0.3), x(h("end"), "coin", 0.3), x(h("skip"), "whoosh", 0.24), x(h("save") + 0.22, "click", 0.7), x(h("save") + 0.3, "coin", 0.36),
@@ -43,6 +43,7 @@ export function Sound({ moves }: { moves: number[] }) {
   ];
   return (
     <>
+      <Sequence from={Math.round(TITLE.file * 60)} durationInFrames={170} layout="none"><Audio src={staticFile("voiceover/volcano-title.mp3")} /></Sequence>
       <Sequence from={Math.round((LEAD + VO) * 60)} layout="none"><Audio src={staticFile("voiceover/volcano.mp3")} /></Sequence>
       {fx.map((s, n) => <Sequence key={n} from={Math.max(0, Math.round((s.at + LEAD) * 60))} durationInFrames={120} layout="none"><Audio src={staticFile(`sfx/${s.file}.wav`)} volume={s.volume} /></Sequence>)}
     </>

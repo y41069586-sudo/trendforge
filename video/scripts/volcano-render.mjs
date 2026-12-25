@@ -9,7 +9,7 @@ const browserExecutable = process.env.REMOTION_BROWSER_EXECUTABLE;
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), symlinkPublicDir: true });
 const composition = await selectComposition({ serveUrl, id: "Volcano", inputProps: {}, browserExecutable });
 // frames before the voice starts (LEAD in sceneHook.tsx) belong to part 0, so the other parts never move
-const LEAD = 156, N = Number(parts), size = (composition.durationInFrames - LEAD) / N, base = { composition, serveUrl, browserExecutable, concurrency: 4 };
+const LEAD = 168, N = Number(parts), size = (composition.durationInFrames - LEAD) / N, base = { composition, serveUrl, browserExecutable, concurrency: 4 };
 if (only === "sound") {
   await renderMedia({ ...base, inputProps: { sound: true, mascot: false }, codec: "wav", outputLocation: path.join(out, "sound.wav") });
   console.log("SOUND DONE");
