@@ -1,32 +1,18 @@
 /**
- * "How to build a full Roblox game with AI in 1 hour", first part (16:9, 60 fps, English, no music).
+ * "How to build a full Roblox game with AI in 1 hour" (16:9, 60 fps, English, no music): intro here, the hour itself in Hour.tsx.
  * One real 3D keyboard (mascot/keyboard.py, plates in public/props/keys) types the sentence into the real website
  * (screenshots of /en/dashboard/idea in public/keysui) and then becomes the game. Calm studio look, one thing per shot.
  */
 import type React from "react";
 import { AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { loadFonts } from "../fonts";
-import { DEEP, INK, PROMPT, SANS, T, TYPED, VO, at, clamp, glide, lerp, settle } from "./kit";
+import { Line } from "./Line";
+import { Hour, hourSound } from "./Hour";
+import { DEEP, H, INK, PROMPT, SANS, T, TYPED, VO, at, clamp, glide, lerp, settle } from "./kit";
 import UI from "./ui.json";
 
 loadFonts();
-export const KEYS_DURATION = 2166;
-
-/** words that slide up out of an invisible edge, each on its spoken time */
-function Line({ t, words, size, out = 1e9, style }: { t: number; words: [string, number][]; size: number; out?: number; style?: React.CSSProperties }) {
-  return (
-    <div style={{ display: "flex", gap: size * 0.25, fontSize: size, lineHeight: 1.16, fontWeight: 600, letterSpacing: "-0.035em", whiteSpace: "nowrap", ...style }}>
-      {words.map(([w, a], i) => {
-        const k = settle(t, a - 0.1), o = glide(t, out + i * 0.03, out + 0.5 + i * 0.03);
-        return (
-          <span key={i} style={{ overflow: "hidden", display: "block", padding: "0 0.05em 0.1em", margin: "0 -0.05em -0.1em" }}>
-            <span style={{ display: "block", transform: `translateY(${(1 - k) * 118 - o * 118}%)` }}>{w}</span>
-          </span>
-        );
-      })}
-    </div>
-  );
-}
+export const KEYS_DURATION = 9330;
 
 const CARD_W = 1320, CARD_H = 600;
 /** the three parts of the sentence: letters from, to, what it is, when it is explained */
@@ -116,12 +102,12 @@ function Coins({ t }: { t: number }) {
 }
 
 function Clock({ t }: { t: number }) {
-  if (t < T.hour - 0.1) return null;
+  if (t < T.hour - 0.1 || t > H.clear + 0.9) return null;
   const run = Math.max(0, t - T.now), left = 3600 - Math.ceil(run - 0.001), txt = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
-  const k = settle(t, T.hour + 0.1, 1.2);
+  const k = settle(t, T.hour + 0.1, 1.2), o = glide(t, H.clear - 0.25, H.clear + 0.45);
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 44, textAlign: "center", fontSize: 230, lineHeight: 1.1, fontWeight: 600, letterSpacing: "-0.055em", fontVariantNumeric: "tabular-nums", color: INK, overflow: "hidden" }}>
-      <div style={{ transform: `translateY(${(1 - k) * 112}%)` }}>{txt}</div>
+      <div style={{ transform: `translateY(${(1 - k) * 112 - o * 112}%)` }}>{txt}</div>
     </div>
   );
 }
@@ -135,7 +121,7 @@ function Sound() {
     ...[0, 1, 2, 3, 4, 5].map((i) => x(T.map + i * 0.09, "tick", 0.3)), ...[0, 1, 2, 3, 4, 5].map((i) => x(T.scripts + i * 0.09, "click", 0.2)), x(T.shop - 0.05, "impact", 0.2), x(T.shop + 0.12, "coin", 0.2), ...Array.from({ length: 14 }, (_, i) => x(T.shop + 0.24 + i * 0.05, `key-${(i % 4) + 1}`, 0.17)),
     x(T.starts - 0.1, "whoosh-long", 0.13), x(T.tell + 0.05, "tick", 0.32), x(T.where + 0.05, "tick", 0.32), x(T.special + 0.05, "tick", 0.32),
     x(T.here - 0.5, "whoosh-long", 0.13), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => x(T.here + 0.2 + i * 0.33, `key-${(i % 4) + 1}`, 0.2)), x(at("key", 2) + 0.04, "key-3", 0.7), ...[0, 1, 2, 3, 4, 5, 6].map((i) => x(at("key", 2) + 0.45 + i * 0.24, "coin", 0.13)),
-    x(T.ready - 0.3, "whoosh-long", 0.13), ...[0, 1].map((i) => x(T.now + i, "tick", 0.5)),
+    x(T.ready - 0.3, "whoosh-long", 0.13), ...[0, 1, 2].map((i) => x(T.now + i, "tick", 0.5)), ...hourSound(x),
   ];
   return (
     <>
@@ -167,6 +153,7 @@ export const Keys: React.FC<{ sound: boolean }> = ({ sound }) => {
       <Captions t={t} />
       <Coins t={t} />
       <Clock t={t} />
+      <Hour t={t} />
       <div style={{ position: "absolute", right: 60, bottom: 44, fontSize: 25, fontWeight: 500, color: "#fff", background: "rgba(12,38,66,0.62)", borderRadius: 20, padding: "8px 18px", opacity: clamp(note) }}>Preview, not a real game yet</div>
       {sound && <Sound />}
     </AbsoluteFill>

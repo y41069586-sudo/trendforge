@@ -169,12 +169,14 @@ Eigene Geschichte in `src/volcano/`: `island.ts` zeichnet die Insel auf Canvas, 
 - Video: `node scripts/volcano-render.mjs <out> 60`, Ton mit `… 60 sound`, danach zusammenfügen und auf −14 LUFS bringen.
 - Thumbnails: `COMP=VolcanoThumb node scripts/two-stills.mjs <out> 1 1 2`.
 
-## YouTube-Video „Keyboard Empire“, Teil 1 (`KeyboardEmpire`, 1920×1080, 60 fps, 36 s)
+## YouTube-Video „Keyboard Empire“ (`KeyboardEmpire`, 1920×1080, 60 fps, 2:35)
 
 Bewusst anderer Stil als alle Clips davor: himmelblaues Studio, eine 3D-Tastatur, eine Sache pro Bild, Instrument Sans, eine durchgehende Kamera.
 
 - `mascot/keyboard.py` baut Tastatur und danach die Insel-Map mit Berg, Häusern, Schloss, Shop, Fabrik und Tastenfeld (bpy, Cycles). Jedes Bild hängt nur von der Zeit ab, Teile lassen sich beliebig verteilen. Kamera: `CAMK`/`CAMK2` (Winkel, Höhe, Abstand, Ziel), Spline und Glättung in `cam_at`.
 - `src/keys/words.json` = Wortzeiten der Stimme, Zeitbasis für 3D **und** Schnitt. Die Tippzeiten stehen in `kit.ts` (`TYPED`) und gleich in `keyboard.py` (`typing`).
 - `scripts/keys-capture.cjs` fotografiert die echte Website Buchstabe für Buchstabe (`public/keysui`, nicht eingecheckt) und schreibt `src/keys/ui.json`.
-- 3D-Bilder: `.github/workflows/keyboard-render.yml` startet beim Push von `keyboard.py` (37 von 40 Teilen; Teile 0–2 lokal: `python mascot/keyboard.py <ordner> <teil> 2166 40`). Danach als JPG nach `public/props/keys/k_0000.jpg`.
+- 3D-Bilder: `.github/workflows/keyboard-render.yml` startet beim Push von `keyboard.py` und rendert die Bilder ab 2056 (Teile 4–119 von 120; Teile 0–3 lokal: `python mascot/keyboard.py <ordner> <2056 + teil> 9330 120`). Danach als JPG nach `public/props/keys/k_0000.jpg`.
+- Die Stunde (ab Sekunde 36): Zeiten über `b2()` (zählt Wörter ab „now.“) in `kit.ts` und `keyboard.py`, Einblendungen in `src/keys/Hour.tsx`. `show(o, t, s, b, out)` = Objekt wächst bei `t`, verschwindet zu Beginn der Stunde, kommt bei `b` wieder und geht bei `out`.
+- Warteliste: `node scripts/keys-waitlist.cjs` fotografiert die echte Startseite mit getippter Beispieladresse (schickt nichts ab).
 - Stimme: `public/voiceover/keyboard.mp3` (ElevenLabs, nicht eingecheckt).
