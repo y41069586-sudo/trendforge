@@ -131,8 +131,8 @@ function Sound() {
   const fx = [
     ...Array.from({ length: 11 }, (_, i) => x(0.3 + i * 0.34, `key-${(i % 4) + 1}`, 0.13)),
     x(T.slab - 0.05, "whoosh-long", 0.17), ...TYPED.map((a, i) => x(a, `key-${((i * 7) % 4) + 1}`, PROMPT[i] === " " ? 0.36 : 0.27)),
-    x(T.enter - 0.95, "whoosh", 0.12), x(T.enter, "key-2", 0.8), x(T.enter + 0.02, "impact", 0.36), x(T.enter + 0.3, "whoosh-long", 0.2),
-    ...[0, 1, 2, 3, 4, 5].map((i) => x(T.map + i * 0.09, "tick", 0.3)), ...[0, 1, 2, 3, 4, 5].map((i) => x(T.scripts + i * 0.09, "click", 0.2)), x(T.shop - 0.05, "impact", 0.2), x(T.shop + 0.12, "coin", 0.2),
+    x(T.enter - 0.95, "whoosh", 0.12), x(T.enter, "key-2", 0.8), x(T.enter + 0.02, "impact", 0.36), x(T.enter + 0.4, "whoosh-long", 0.24), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => x(T.enter + 2.02 + i * 0.035, `key-${(i % 4) + 1}`, 0.3)),
+    ...[0, 1, 2, 3, 4, 5].map((i) => x(T.map + i * 0.09, "tick", 0.3)), ...[0, 1, 2, 3, 4, 5].map((i) => x(T.scripts + i * 0.09, "click", 0.2)), x(T.shop - 0.05, "impact", 0.2), x(T.shop + 0.12, "coin", 0.2), ...Array.from({ length: 14 }, (_, i) => x(T.shop + 0.24 + i * 0.05, `key-${(i % 4) + 1}`, 0.17)),
     x(T.starts - 0.1, "whoosh-long", 0.13), x(T.tell + 0.05, "tick", 0.32), x(T.where + 0.05, "tick", 0.32), x(T.special + 0.05, "tick", 0.32),
     x(T.here - 0.5, "whoosh-long", 0.13), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => x(T.here + 0.2 + i * 0.33, `key-${(i % 4) + 1}`, 0.2)), x(at("key", 2) + 0.04, "key-3", 0.7), ...[0, 1, 2, 3, 4, 5, 6].map((i) => x(at("key", 2) + 0.45 + i * 0.24, "coin", 0.13)),
     x(T.ready - 0.3, "whoosh-long", 0.13), ...[0, 1].map((i) => x(T.now + i, "tick", 0.5)),
