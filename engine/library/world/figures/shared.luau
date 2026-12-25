@@ -51,10 +51,14 @@ local roles = {
 	Tail = "tail", Fluke = "fluke", Fin = "fin",
 	Horn = "top", Ear = "top", Crest = "top", Hair = "top", Eye = "top",
 	Prop = "spin", Wheel = "spin", Halo = "spin", Rotor = "spin",
+	Lid = "lid", Door = "door",
 	Flag = "loose", Cape = "loose", Cloth = "loose", Crown = "loose",
 }
 -- "LegFL" is the front left leg. Which side it is on says its place.
 function M.role(name: string): (string, boolean)
+	if name:match("^Shell[1-9]$") then
+		return "shell", false
+	end
 	if roles[name] then
 		return roles[name], false
 	end
@@ -172,7 +176,7 @@ M.once = {
 	attack = 0.6, slam = 1.1, cast = 1.1, hurt = 0.4, cheer = 1.6, roar = 1.7, jump = 0.8,
 	appear = 0.9, die = 1.1, wave = 1.5, eat = 1.5, shake = 0.7, spin = 0.8, look = 2.2,
 } :: { [string]: number }
-M.always = { "idle", "walk", "run", "fly", "swim", "hop", "sneak", "sleep", "sit", "dance", "guard" }
+M.always = { "idle", "walk", "run", "fly", "swim", "hop", "sneak", "sleep", "sit", "dance", "guard", "open" }
 
 -- How something without orders moves along: on legs, wings, fins or in hops.
 function M.way(bones: { Bone }): string
@@ -260,6 +264,8 @@ function M.pose(bones: { Bone }, moves: { any }, m: Moment): Pose
 		arms, spread = 40 * sin(b), 55 + 25 * sin(b / 2)
 		nod = 12 * sin(b)
 		wingWide, wingSpeed = 38, 7.4
+	elseif act == "open" then
+		press = -0.12 * exp(-m.since * 5) * cos(m.since * 22)
 	elseif act == "guard" then
 		lean, nod = -10, 6
 		arms = 46 + 3 * sin(t * 5)
@@ -418,6 +424,26 @@ function M.pose(bones: { Bone }, moves: { any }, m: Moment): Pose
 		elseif b.role == "loose" then
 			f[5] = sin(t * 7) * 14
 			f[4] = late * 6
+		elseif b.role == "lid" then
+			if act == "open" then
+				-- Flies up, swings back and stays open.
+				f[4] = 112 * M.spring(m.since, 9, 4.5)
+			end
+		elseif b.role == "door" then
+			if act == "open" then
+				f[5] = side * 104 * smooth(0, 0.7, m.since)
+			end
+		elseif b.role == "shell" then
+			if act == "open" then
+				-- The pieces are thrown apart, fall and vanish.
+				local s = m.since
+				local wide = max(0.1, math.sqrt(b.at[1] ^ 2 + b.at[3] ^ 2))
+				local fly = 9 * (1 - exp(-s * 2.2)) / 2.2 * 1.6
+				f[1], f[3] = b.at[1] / wide * fly, b.at[3] / wide * fly
+				f[2] = max(-b.at[2], 13 * s - 19 * s * s)
+				f[4], f[6] = s * 300 * (if b.at[3] > 0 then 1 else -1), s * 220 * (if b.at[1] > 0 then -1 else 1)
+				f[7] = 1 - smooth(0.7, 1.1, s)
+			end
 		elseif b.role == "spin" then
 			f[6] = (t * (if b.name:sub(1, 4) == "Halo" then 26 else 620 + 500 * fast)) % 360
 		elseif b.role == "part" and b.parent > 0 then
@@ -469,5 +495,26 @@ function M.guess(way: string, speed: number, tall: number): (string, number)
 		return if quick < 0.12 then "idle" else "hop", clamp(quick / 4, 0, 1)
 	end
 	return way, clamp(quick / 4, 0, 1)
+end
+-- The pose somebody of a scene has at one moment, only from what the scene says.
+function M.posed(figure: Figure, way: string, tall: number, a: any, t: number): Pose
+	local long = M.once[a.act]
+	local act: string, passed: number = a.act, a.since
+	if long and passed >= long and act ~= "die" then
+		act, passed = "idle", passed - long
+	end
+	local step, fast = 0, 0
+	if a.going > 0 and (act == "idle" or act == "walk" or act == "run") then
+		act, fast = M.guess(way, a.going, tall)
+		step = t * a.going * 3.6 / max(1, tall)
+	elseif figure.stiff and act == "idle" then
+		local pose = M.stiff(figure.bones)
+		habits(pose, figure.moves, t)
+		return pose
+	end
+	local pose = M.pose(figure.bones, figure.moves, { act = act, t = t, since = passed, step = step, fast = fast })
+	pose.wide *= 1 + a.press * 0.7
+	pose.tall *= 1 - a.press
+	return pose
 end
 return M

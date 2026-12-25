@@ -78,6 +78,12 @@
       "said": "One should upgrade inside, more things in there, and how it looks from outside. Make a real upgrade mechanic.",
       "rule": "What a player owns can be improved in several places of their choice: rooms get new things level by level, the outside gets looks and additions, each with a use of its own. A single list bought from top to bottom is no upgrade mechanic.",
       "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "nothing-from-stock",
+      "said": "Do not make ready-made figures that simply come into every game.",
+      "rule": "Figures and big moments are invented for this one idea or left out. Nothing comes from a stock, nothing greets, dances or jumps because figures usually do. A game without living things stays without them.",
+      "for": ["concept", "things", "critic"]
     }
   ]
 }

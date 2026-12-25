@@ -20,7 +20,6 @@ import {
   Kept,
   normal,
   show,
-  sizeOfModel,
   spell,
   valueAt,
   type Shown,
@@ -30,6 +29,7 @@ import { languageOf } from "./interview.ts";
 import type { Trial } from "./invent.ts";
 import { loadLibrary } from "./library.ts";
 import { follow, measures, standsAt } from "./measures.ts";
+import { sizeOfModel } from "./models.ts";
 import { Goal, Numbers, reviewNumbers } from "./pace.ts";
 import { plainThings } from "./plain.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";

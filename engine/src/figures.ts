@@ -819,14 +819,22 @@ export function recipeOf(lines: readonly Line[], limbs?: string): Recipe {
 }
 
 /** The other way round: parts for wherever meshes are not allowed. */
-export function linesOf(recipe: Recipe): Line[] {
-  const out: Line[] = [];
+export const linesOf = (recipe: Recipe): Line[] => partsWithLimbs(recipe).lines;
+/** The same parts sorted by bone, with the joints older systems move them by. */
+export function partsWithLimbs(recipe: Recipe): {
+  lines: Line[];
+  limbs: string;
+} {
+  const all: { bone: string; line: Line }[] = [];
+  let bone = "Body";
+  const out = { push: (l: Line) => all.push({ bone, line: l }) };
   const first = (c?: string | string[]) =>
     Array.isArray(c) ? c[Math.floor(c.length / 2)] : (c ?? "ffffff");
   const legal = (m?: string) =>
     m === "Metal" || m === "Neon" || m === "Glass" ? m : "SmoothPlastic";
   for (const p of recipe.pieces)
     for (const s of p.mirror ? [1, -1] : [1]) {
+      bone = s < 0 && p.bone.endsWith("L") ? p.bone.slice(0, -1) + "R" : p.bone;
       const at = (v: readonly number[] = [0, 0, 0]) => [v[0] * s, v[1], v[2]];
       const lean = (v?: V): V | undefined => v && [v[0], v[1] * s, v[2] * s];
       const m = legal(p.material);
@@ -953,17 +961,91 @@ export function linesOf(recipe: Recipe): Line[] {
           ),
         );
     }
-  return out.filter((l) => pattern.test(l)).slice(0, 80);
+  const twin = (name: string) => name.slice(0, -1) + "L";
+  const at = (name: string): V => {
+    const own = recipe.bones[name];
+    if (own) return own.at;
+    const [x, y, z] = recipe.bones[twin(name)]?.at ?? [0, 0, 0];
+    return [-x, y, z];
+  };
+  const parent = (name: string) => {
+    const up = recipe.bones[name]?.parent ?? recipe.bones[twin(name)]?.parent;
+    return up && name.endsWith("R") && up.endsWith("L")
+      ? up.slice(0, -1) + "R"
+      : up;
+  };
+  // Older systems move one level of limbs: what hangs on a limb goes with it.
+  const limb = (name: string): string => {
+    const up = parent(name);
+    return up && up !== "Body" ? limb(up) : name === "Shell" ? "Body" : name;
+  };
+  const kept = all.filter((p) => pattern.test(p.line)).slice(0, 80);
+  const names = [...new Set(kept.map((p) => limb(p.bone)))];
+  const lines: Line[] = [];
+  const limbs: string[] = [];
+  for (const name of names) {
+    const own = kept.filter((p) => limb(p.bone) === name);
+    limbs.push(
+      `${name.replace(/[^A-Za-z]/g, "")} ${lines.length + 1}-${lines.length + own.length} ${at(name).map(r2).join(",")}`,
+    );
+    lines.push(...own.map((p) => p.line));
+  }
+  return { lines, limbs: limbs.join(";") };
 }
 
 // Sculpting ----------------------------------------------------------------
 export type Packed = {
   bones: [string, number, number, number, number][];
-  meshes: { faces: number; points: number; material: string }[];
+  meshes: {
+    bone: number;
+    faces: number;
+    points: number;
+    material: string;
+    clear: number;
+    low: number[];
+    high: number[];
+  }[];
   moves: unknown[];
   stiff: boolean;
   data: string;
 };
+/** Back to points and faces, for pictures of what the game would show. */
+export function unpack(p: Packed) {
+  const d = Buffer.from(p.data, "base64");
+  let o = 0;
+  const bones = Object.fromEntries(
+    p.bones.map(([name, parent, ...at]) => [
+      name,
+      { at, ...(parent ? { parent: p.bones[parent - 1][0] } : {}) },
+    ]),
+  );
+  const meshes = p.meshes.map((m) => {
+    const at: number[] = [];
+    const normal: number[] = [];
+    const color: number[] = [];
+    const faces: number[] = [];
+    for (let i = 0; i < m.points; i++) {
+      for (let k = 0; k < 3; k++, o += 2)
+        at.push(
+          m.low[k] + ((m.high[k] - m.low[k]) * d.readUInt16LE(o)) / 65535,
+        );
+      for (let k = 0; k < 3; k++) normal.push(d.readInt8(o++) / 127);
+      for (let k = 0; k < 3; k++) color.push(d[o++]);
+    }
+    for (let i = 0; i < m.faces * 3; i++, o += 2) faces.push(d.readUInt16LE(o));
+    const { material, clear } = m;
+    return {
+      bone: p.bones[m.bone - 1][0],
+      material,
+      clear,
+      at,
+      normal,
+      color,
+      faces,
+    };
+  });
+  return { bones, meshes };
+}
 const script = fileURLToPath(new URL("../scripts/sculpt.py", import.meta.url));
 const shelf = () =>
   process.env.RISEBRICK_FIGURES ??

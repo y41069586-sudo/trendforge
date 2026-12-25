@@ -139,9 +139,6 @@ local function frame(rig: Rig, pose: any): CFrame
 			local over = rig.figure.bones[parent].at
 			home = out[parent] * CFrame.new(bone.at[1] - over[1], bone.at[2] - over[2], bone.at[3] - over[3])
 		end
-		if turn and turn[7] ~= 1 then
-			turn = { turn[1], turn[2], turn[3], turn[4], turn[5], turn[6], 1 }
-		end
 		out[i] = if turn
 			then home * CFrame.new(turn[1], turn[2], turn[3]) * CFrame.fromOrientation(math.rad(turn[4]), math.rad(turn[5]), math.rad(turn[6]))
 			else home
@@ -163,8 +160,10 @@ local function place(rig: Rig, parts: { BasePart }, frames: { CFrame })
 		local p = at.Position
 		table.insert(parts, rig.parts[i])
 		table.insert(frames, base * CFrame.new(p.X * wide, p.Y * tall, p.Z * wide) * at.Rotation)
-		if sized then
-			rig.parts[i].Size = master.size * Vector3.new(wide, tall, wide)
+		local own = pose.bones[rig.figure.bones[master.bone].name]
+		local small = if own then own[7] else 1
+		if sized or small ~= 1 then
+			rig.parts[i].Size = master.size * Vector3.new(wide, tall, wide) * math.max(0.02, small)
 		end
 	end
 end
@@ -311,6 +310,10 @@ function S:Draw(rig: Rig, pose: any)
 	local parts: { BasePart }, frames: { CFrame } = {}, {}
 	place(rig, parts, frames)
 	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+end
+-- The pose somebody of a scene has in this moment.
+function S:Posed(rig: Rig, a: any, t: number): any
+	return S.rules.posed(rig.figure, rig.way, rig.tall * a.scale, a, t)
 end
 function S:Drop(key: Instance)
 	local rig = rigs[key]

@@ -12,6 +12,7 @@ import {
   type Lesson,
 } from "./invent.ts";
 import { loadLibrary, resolveConfig, resolveOrder } from "./library.ts";
+import { castGame, castOf, dress, type Cast } from "./cast.ts";
 import {
   figureExample,
   figureHow,
@@ -917,7 +918,9 @@ export type Studio = {
       | "inventor"
       | "keeper"
       | "critic"
-      | "artist",
+      | "artist"
+      | "sculptor"
+      | "animator",
     data: unknown,
   ) => Promise<unknown>;
   local: <T>(stage: string, fn: () => T) => Promise<T>;
@@ -929,6 +932,8 @@ export type Design = {
   /** The map as it was written, kits still in their short words. */
   drawn?: unknown;
   use: string[];
+  /** Figures and scenes designed for this game. */
+  cast?: Cast;
   lessons: Lesson[];
   weeks?: Record<string, Week>;
   spec: GameSpec;
@@ -1071,7 +1076,7 @@ export async function redraw(
       ),
     },
   );
-  return { ...design, ...map, spec: whole(map.world) };
+  return { ...design, ...map, spec: dress(whole(map.world), design.cast) };
 }
 /**
  * What can be played before the missing abilities are written: the game without
@@ -1207,6 +1212,19 @@ export async function designGame(
   if (drawn) o.save("drawn.json", drawn);
   o.save("design.json", { use: use.map((a) => a.id), lessons });
   known = loadAbilities(folder);
+  const spec = await o.local("composition", () =>
+    make(o, b, use, prompt, world),
+  );
+  // Last, when it is known who lives here and which moments there are.
+  const cast = await castGame({
+    idea: { said, idea: pointsOf(concept), look: concept.look },
+    spec,
+    planned: b.ground.from === "planner",
+    ask: o.ask,
+    until,
+    before: before?.design.cast ?? castOf(o.core?.spec),
+  });
+  o.save("cast.json", cast);
   return {
     blueprint: b,
     world,
@@ -1214,7 +1232,8 @@ export async function designGame(
     use: use.map((a) => a.id),
     lessons,
     weeks,
-    spec: await o.local("composition", () => make(o, b, use, prompt, world)),
+    cast,
+    spec: dress(spec, cast),
   };
 }
 

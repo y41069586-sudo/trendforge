@@ -25,7 +25,7 @@ type Foe = {
 	quiet: number,
 }
 local foes: { Foe } = {}
-type Fighter = { health: number, ready: number, special: number, chain: number, last: number, hit: number, safe: number, told: number }
+type Fighter = { health: number, ready: number, special: number, chain: number, last: number, hit: number, safe: number, told: number, met: { [string]: number } }
 local fighters: { [Player]: Fighter } = {}
 local fields: { [string]: any } = {}
 local shop: BasePart? = nil
@@ -46,7 +46,7 @@ end
 local function fighter(p: Player): Fighter
 	local f = fighters[p]
 	if not f then
-		f = { health = 0, ready = 0, special = 0, chain = 0, last = 0, hit = 0, safe = 0, told = 0 }
+		f = { health = 0, ready = 0, special = 0, chain = 0, last = 0, hit = 0, safe = 0, told = 0, met = {} }
 		fighters[p] = f
 	end
 	return f
@@ -162,6 +162,11 @@ local function announce(f: Foe, seconds: number)
 		y = f.field.y,
 		shapes = f.shapes,
 	})
+end
+-- Nobody touches a player for a while, for example during a scene.
+function S:Spare(p: Player, seconds: number)
+	local me = fighter(p)
+	me.safe = math.max(me.safe, os.clock() + seconds)
 end
 function S:Hurt(p: Player, amount: number, by: string)
 	local root, human = body(p)
@@ -363,6 +368,14 @@ local function think(f: Foe, dt: number)
 	local root = body(p)
 	if not root then
 		return
+	end
+	if kind.boss then
+		-- The first time in a while that these two see each other.
+		local met = fighter(p).met
+		if t - (met[kind.name] or -1e9) > 240 then
+			S.Met:Fire(p, kind.name, Vector3.new(f.x, f.field.y, f.z))
+		end
+		met[kind.name] = t
 	end
 	local px, pz = root.Position.X, root.Position.Z
 	local far = math.sqrt((px - f.x) ^ 2 + (pz - f.z) ^ 2)
@@ -609,7 +622,7 @@ function S:Init(cfg: any, ctx: any)
 	S.motion = ctx.systems["player/motion"]
 	S.Factors = {} :: { (Player) -> number }
 	local signal = ctx.shared["core/signal"]
-	for _, name in { "Hit", "Fell", "Slam", "Defeated", "Beaten", "Opened", "Armed", "Became", "Shut", "Raged" } do
+	for _, name in { "Hit", "Fell", "Slam", "Defeated", "Beaten", "Opened", "Armed", "Became", "Shut", "Raged", "Met" } do
 		S[name] = signal.new()
 	end
 	local folder = Instance.new("Folder")

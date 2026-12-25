@@ -805,7 +805,7 @@ export async function generate(
       }
       if (agent === "mechanic") return implementation.parse(answer);
       if (
-        ["place-designer", "reader", "inventor", "lead", "keeper", "critic"].includes(
+        ["place-designer", "reader", "inventor", "lead", "keeper", "critic", "sculptor", "animator"].includes(
           agent,
         )
       )

@@ -1,0 +1,593 @@
+{
+  "scenes": [
+    {
+      "name": "Spin cycle",
+      "on": "boss",
+      "seconds": 6.4,
+      "every": 240,
+      "cast": [{ "who": "king", "model": "", "at": [0, 0, 0] }],
+      "cues": [
+        {
+          "at": 0,
+          "long": 0.8,
+          "what": "dark",
+          "size": 0.75,
+          "color": "2a1470"
+        },
+        {
+          "at": 0,
+          "long": 5.6,
+          "what": "dark",
+          "size": 0.55,
+          "color": "2a1470"
+        },
+        { "at": 0, "long": 1.3, "what": "act", "who": "king", "act": "sleep" },
+        {
+          "at": 0,
+          "long": 0,
+          "what": "see",
+          "who": "king",
+          "to": [0, 3.4, -1],
+          "size": 7,
+          "turn": -14,
+          "high": 0.4
+        },
+        {
+          "at": 0.1,
+          "long": 1.9,
+          "what": "see",
+          "who": "king",
+          "to": [0, 3.5, -1],
+          "size": 5.2,
+          "turn": 8,
+          "high": 0
+        },
+        {
+          "at": 0.7,
+          "long": 1.4,
+          "what": "glow",
+          "who": "king",
+          "to": [0, 3.4, -0.6],
+          "size": 3,
+          "color": "3ddcff"
+        },
+        {
+          "at": 0.7,
+          "long": 2.1,
+          "what": "gather",
+          "who": "king",
+          "to": [0, 3.4, -1.2],
+          "size": 8,
+          "color": "3ddcff",
+          "count": 26
+        },
+        { "at": 0.8, "long": 0.5, "what": "sound", "text": "tick" },
+        { "at": 1.4, "long": 0.5, "what": "sound", "text": "tick" },
+        { "at": 1.2, "long": 1.6, "what": "shake", "who": "king", "size": 5 },
+        {
+          "at": 1.3,
+          "long": 1.6,
+          "what": "smoke",
+          "who": "king",
+          "to": [0, -0.6, 1.5],
+          "size": 4.5,
+          "color": "e6f6ff"
+        },
+        {
+          "at": 2,
+          "long": 1,
+          "what": "see",
+          "who": "king",
+          "to": [0, 3.5, 0],
+          "size": 15,
+          "turn": 26,
+          "high": 3
+        },
+        {
+          "at": 2,
+          "long": 0.35,
+          "what": "move",
+          "who": "king",
+          "to": [1.3, 0, 0],
+          "high": 1.1,
+          "act": "even"
+        },
+        {
+          "at": 2.35,
+          "long": 0.35,
+          "what": "move",
+          "who": "king",
+          "to": [-1.4, 0, 0],
+          "high": 1.4,
+          "act": "even"
+        },
+        {
+          "at": 2.7,
+          "long": 0.4,
+          "what": "move",
+          "who": "king",
+          "to": [0, 0, 0],
+          "high": 3.6,
+          "act": "even"
+        },
+        { "at": 2.35, "long": 0.25, "what": "kick", "size": 0.5 },
+        { "at": 2.7, "long": 0.25, "what": "kick", "size": 0.6 },
+        { "at": 2.35, "long": 0.3, "what": "sound", "text": "smash" },
+        { "at": 2.7, "long": 0.3, "what": "sound", "text": "smash" },
+        {
+          "at": 3.1,
+          "long": 0.5,
+          "what": "flash",
+          "size": 0.75,
+          "color": "d8f6ff"
+        },
+        { "at": 3.1, "long": 0.9, "what": "kick", "size": 1.6 },
+        { "at": 3.1, "long": 0.3, "what": "sound", "text": "slam" },
+        {
+          "at": 3.1,
+          "long": 1.1,
+          "what": "wave",
+          "size": 13,
+          "color": "e6f6ff",
+          "count": 40
+        },
+        {
+          "at": 3.1,
+          "long": 1.2,
+          "what": "ring",
+          "size": 16,
+          "color": "3ddcff"
+        },
+        {
+          "at": 3.1,
+          "long": 2.6,
+          "what": "cracks",
+          "size": 11,
+          "color": "3ddcff"
+        },
+        {
+          "at": 3.1,
+          "long": 2.2,
+          "what": "chunks",
+          "to": [0, 1, 3],
+          "size": 9,
+          "color": "e6f6ff",
+          "count": 22
+        },
+        { "at": 3.1, "long": 0.5, "what": "act", "who": "king", "act": "slam" },
+        {
+          "at": 3.2,
+          "long": 1.1,
+          "what": "see",
+          "who": "king",
+          "to": [0, 4.4, 0],
+          "size": 17,
+          "turn": -18,
+          "high": -2.4,
+          "act": "spring"
+        },
+        {
+          "at": 3.75,
+          "long": 2.2,
+          "what": "act",
+          "who": "king",
+          "act": "roar"
+        },
+        {
+          "at": 3.75,
+          "long": 2.2,
+          "what": "rays",
+          "who": "king",
+          "to": [0, 4, 1],
+          "size": 20,
+          "color": "3ddcff",
+          "count": 16
+        },
+        {
+          "at": 3.75,
+          "long": 2.3,
+          "what": "words",
+          "text": "{name}",
+          "color": "ff5fa8"
+        },
+        {
+          "at": 4.1,
+          "long": 1.95,
+          "what": "words",
+          "text": "Your socks are mine",
+          "color": "ffffff",
+          "high": 1
+        },
+        {
+          "at": 4,
+          "long": 2.2,
+          "what": "smoke",
+          "to": [0, -1, 7],
+          "size": 9,
+          "color": "e6f6ff",
+          "count": 13
+        },
+        {
+          "at": 4.3,
+          "long": 2,
+          "what": "see",
+          "who": "king",
+          "to": [0, 4.6, 0],
+          "size": 19,
+          "turn": 6,
+          "high": -1.6
+        }
+      ]
+    },
+    {
+      "name": "Boil wash",
+      "on": "angry",
+      "seconds": 2.8,
+      "every": 20,
+      "cast": [{ "who": "king", "model": "", "at": [0, 0, 0] }],
+      "cues": [
+        {
+          "at": 0,
+          "long": 2.8,
+          "what": "dark",
+          "size": 0.45,
+          "color": "7a1026"
+        },
+        {
+          "at": 0,
+          "long": 0,
+          "what": "see",
+          "who": "king",
+          "to": [0, 4.4, 0],
+          "size": 15,
+          "turn": 30,
+          "high": 1
+        },
+        {
+          "at": 0.1,
+          "long": 2.4,
+          "what": "see",
+          "who": "king",
+          "to": [0, 5.4, 0],
+          "size": 10,
+          "turn": 4,
+          "high": -1
+        },
+        { "at": 0, "long": 1.1, "what": "shake", "who": "king", "size": 7 },
+        {
+          "at": 0.1,
+          "long": 1,
+          "what": "gather",
+          "who": "king",
+          "to": [0, 3.4, -1.6],
+          "size": 10,
+          "color": "ff7a1f"
+        },
+        {
+          "at": 1.1,
+          "long": 0.3,
+          "what": "flash",
+          "size": 0.55,
+          "color": "ffb27a"
+        },
+        { "at": 1.1, "long": 0.8, "what": "kick", "size": 1.3 },
+        { "at": 1.1, "long": 0.3, "what": "sound", "text": "alert" },
+        { "at": 1.1, "long": 1.5, "what": "act", "who": "king", "act": "roar" },
+        { "at": 1.1, "long": 1, "what": "ring", "size": 15, "color": "ff7a1f" },
+        {
+          "at": 1.1,
+          "long": 1.7,
+          "what": "smoke",
+          "who": "king",
+          "to": [0, 6, 0],
+          "size": 6,
+          "color": "ffd9c2"
+        },
+        {
+          "at": 1.1,
+          "long": 1.5,
+          "what": "glow",
+          "who": "king",
+          "to": [0, 3.4, -1.6],
+          "size": 5,
+          "color": "ff7a1f"
+        },
+        {
+          "at": 1.2,
+          "long": 1.5,
+          "what": "words",
+          "text": "90 degrees!",
+          "color": "ff7a1f"
+        }
+      ]
+    },
+    {
+      "name": "Last rinse",
+      "on": "beaten",
+      "seconds": 6,
+      "cast": [{ "who": "king", "model": "", "at": [0, 0, 0] }],
+      "cues": [
+        {
+          "at": 0,
+          "long": 0,
+          "what": "see",
+          "who": "king",
+          "to": [0, 4, 0],
+          "size": 17,
+          "turn": -22,
+          "high": 2
+        },
+        {
+          "at": 0.1,
+          "long": 2.4,
+          "what": "see",
+          "who": "king",
+          "to": [0, 5.5, 0],
+          "size": 15,
+          "turn": 10,
+          "high": -1
+        },
+        {
+          "at": 0,
+          "long": 2.5,
+          "what": "dark",
+          "size": 0.5,
+          "color": "12143a"
+        },
+        { "at": 0, "long": 0.6, "what": "act", "who": "king", "act": "hurt" },
+        {
+          "at": 0.5,
+          "long": 1.9,
+          "what": "turn",
+          "who": "king",
+          "turn": 1440,
+          "act": "fall"
+        },
+        {
+          "at": 0.9,
+          "long": 1.5,
+          "what": "move",
+          "who": "king",
+          "to": [0, 5.5, 0],
+          "act": "fall"
+        },
+        {
+          "at": 0.6,
+          "long": 1.7,
+          "what": "gather",
+          "who": "king",
+          "to": [0, 3.6, 0],
+          "size": 12,
+          "color": "3ddcff",
+          "count": 40
+        },
+        {
+          "at": 0.6,
+          "long": 1.8,
+          "what": "smoke",
+          "to": [0, -1, 3],
+          "size": 5,
+          "color": "e6f6ff"
+        },
+        { "at": 1.2, "long": 1.2, "what": "shake", "who": "king", "size": 8 },
+        { "at": 1.2, "long": 0.2, "what": "sound", "text": "alert" },
+        {
+          "at": 2.4,
+          "long": 0.55,
+          "what": "flash",
+          "size": 0.95,
+          "color": "ffffff"
+        },
+        { "at": 2.4, "long": 1.2, "what": "kick", "size": 2.2 },
+        { "at": 2.4, "long": 0.3, "what": "sound", "text": "smash" },
+        { "at": 2.4, "long": 0, "what": "hide", "who": "king" },
+        {
+          "at": 2.4,
+          "long": 1.7,
+          "what": "rays",
+          "to": [0, 8.5, 0],
+          "size": 26,
+          "color": "3ddcff",
+          "count": 20
+        },
+        {
+          "at": 2.4,
+          "long": 1.2,
+          "what": "ring",
+          "size": 20,
+          "color": "ff5fa8"
+        },
+        {
+          "at": 2.4,
+          "long": 3.2,
+          "what": "chunks",
+          "to": [0, 8, 0],
+          "size": 10,
+          "color": "dfe7f5",
+          "count": 26
+        },
+        {
+          "at": 2.4,
+          "long": 3.5,
+          "what": "paper",
+          "to": [0, 2, 0],
+          "size": 15,
+          "color": "ff5fa8",
+          "count": 80
+        },
+        {
+          "at": 2.4,
+          "long": 1.3,
+          "what": "smoke",
+          "to": [0, 7, 3],
+          "size": 8,
+          "color": "e6f6ff"
+        },
+        {
+          "at": 2.45,
+          "long": 0.7,
+          "what": "see",
+          "to": [0, 6, 0],
+          "size": 27,
+          "turn": 0,
+          "high": 1,
+          "act": "spring"
+        },
+        { "at": 2.6, "long": 0, "what": "grow", "who": "king", "size": 0.22 },
+        {
+          "at": 2.7,
+          "long": 0,
+          "what": "move",
+          "who": "king",
+          "to": [0, 11, 0]
+        },
+        { "at": 3.1, "long": 0, "what": "show", "who": "king" },
+        {
+          "at": 3.1,
+          "long": 0.55,
+          "what": "move",
+          "who": "king",
+          "to": [0, 0, 0],
+          "act": "fall"
+        },
+        {
+          "at": 3.65,
+          "long": 0.8,
+          "what": "ring",
+          "size": 4,
+          "color": "3ddcff"
+        },
+        { "at": 3.65, "long": 0.3, "what": "sound", "text": "step" },
+        {
+          "at": 3.4,
+          "long": 0.9,
+          "what": "see",
+          "to": [0, 1, 0],
+          "size": 6.5,
+          "turn": -10,
+          "high": 1.2
+        },
+        { "at": 3.8, "long": 1, "what": "act", "who": "king", "act": "look" },
+        { "at": 4.9, "long": 1, "what": "act", "who": "king", "act": "roar" },
+        { "at": 2.9, "long": 0.3, "what": "sound", "text": "finish" },
+        {
+          "at": 2.8,
+          "long": 3,
+          "what": "words",
+          "text": "SHRUNK!",
+          "color": "3ddcff"
+        },
+        {
+          "at": 3.2,
+          "long": 2.6,
+          "what": "words",
+          "text": "{text} coins",
+          "color": "ffd21f",
+          "high": 1
+        }
+      ]
+    },
+    {
+      "name": "Fresh",
+      "on": "level",
+      "seconds": 1.7,
+      "place": "me",
+      "cast": [],
+      "cues": [
+        {
+          "at": 0,
+          "long": 1.5,
+          "what": "stars",
+          "to": [0, 3, 0],
+          "size": 3.4,
+          "color": "3ddcff",
+          "count": 6
+        },
+        { "at": 0, "long": 0.8, "what": "ring", "size": 7, "color": "e6f6ff" },
+        {
+          "at": 0.05,
+          "long": 1.3,
+          "what": "smoke",
+          "to": [0, 0.2, 0],
+          "size": 3,
+          "color": "e6f6ff",
+          "count": 9
+        },
+        { "at": 0, "long": 0.3, "what": "sound", "text": "reward" },
+        {
+          "at": 0.05,
+          "long": 1.5,
+          "what": "words",
+          "text": "Level {text}",
+          "color": "3ddcff"
+        },
+        {
+          "at": 0.05,
+          "long": 1.5,
+          "what": "words",
+          "text": "{name}",
+          "color": "ffffff",
+          "high": 1
+        }
+      ]
+    },
+    {
+      "name": "Lost and found",
+      "on": "chest",
+      "seconds": 2.6,
+      "place": "ahead",
+      "every": 30,
+      "cast": [
+        { "who": "key", "model": "Find1", "at": [0, 0.4, 0], "scale": 1.6 }
+      ],
+      "cues": [
+        {
+          "at": 0,
+          "long": 2.6,
+          "what": "glow",
+          "who": "key",
+          "to": [0, 1, 0],
+          "size": 4,
+          "color": "ffd21f"
+        },
+        {
+          "at": 0,
+          "long": 0.7,
+          "what": "gather",
+          "to": [0, 1.6, 0],
+          "size": 7,
+          "color": "ff5fa8"
+        },
+        {
+          "at": 0.6,
+          "long": 1.6,
+          "what": "move",
+          "who": "key",
+          "to": [0, 3.4, 0],
+          "act": "spring"
+        },
+        { "at": 0.6, "long": 1.8, "what": "turn", "who": "key", "turn": 540 },
+        {
+          "at": 0.6,
+          "long": 1.5,
+          "what": "rays",
+          "to": [0, 4, 0],
+          "size": 9,
+          "color": "ffd21f",
+          "count": 11
+        },
+        {
+          "at": 0.6,
+          "long": 1.7,
+          "what": "paper",
+          "to": [0, 2.5, 0],
+          "size": 7,
+          "color": "ff5fa8",
+          "count": 30
+        },
+        { "at": 0.6, "long": 0.3, "what": "sound", "text": "open" }
+      ]
+    }
+  ],
+  "because": "The boss is a machine, so its whole life is a wash: it starts to turn, boils over, and at the end spins itself apart and gives back every sock. Small moments use the same foam."
+}

@@ -1,0 +1,588 @@
+import { z } from "zod";
+import { verdictsFor } from "./bar.ts";
+import { craftFor } from "./techniques.ts";
+import {
+  figureExample,
+  figureHow,
+  partsWithLimbs,
+  Recipe,
+  recipeOf,
+  recipeProblems,
+} from "./figures.ts";
+import { loadLibrary, resolveConfig } from "./library.ts";
+import { sizeOfModel, type Line } from "./models.ts";
+import type { GameSpec } from "./spec.ts";
+
+/**
+ * Who appears in a game and how its big moments look, designed for this one idea.
+ * Two answers of a model: figures, then scenes. Both may be empty, a game without
+ * living things gets none. The engine brings no figure and no scene of its own.
+ */
+type Scene = {
+  name: string;
+  on: string;
+  only: string;
+  strength: number;
+  seconds: number;
+  every: number;
+  cast: { who: string; model: string }[];
+  cues: {
+    at: number;
+    long: number;
+    what: string;
+    who: string;
+    act: string;
+    size: number;
+    text: string;
+    color: string;
+  }[];
+};
+export type Cast = {
+  figures: Record<string, Recipe>;
+  /** Who had a word of the engine for a name gets one that belongs to this game. */
+  names?: Record<string, { name: string; many: string }>;
+  scenes: unknown[];
+};
+const id = "fx/scenes";
+const acts =
+  "idle walk run fly swim hop sneak sleep sit dance guard open attack slam cast hurt cheer roar jump appear die wave eat shake spin look".split(
+    " ",
+  );
+const ways = ["", "fall", "spring", "even"];
+const heard =
+  "coins reward gate finish lap slam alert fail deny open collect step hit swing smash hurt tick".split(
+    " ",
+  );
+/** What has to be in a game before an event can happen. */
+const sources: Record<string, string[]> = {
+  boss: ["npc/foes"],
+  angry: ["npc/foes"],
+  beaten: ["npc/foes"],
+  level: ["player/levels"],
+  badge: ["meta/badges"],
+  reborn: ["player/rebirth"],
+  find: ["player/launch"],
+  unlock: ["world/areas", "npc/foes"],
+  claimed: ["economy/tycoon"],
+  goal: ["story/objectives"],
+  finish: ["world/checkpoints"],
+  secret: ["world/secrets"],
+  chest: ["world/secrets"],
+  caught: ["npc/giant", "npc/hunter"],
+  event: ["core/events"],
+  won: ["core/rules", "core/state", "core/contest", "core/survive"],
+  lost: ["core/rules", "core/state", "core/contest", "core/survive"],
+  bought: ["monetization/products"],
+  join: [],
+};
+/** These come often, a long scene would be in the way. */
+const often = ["level", "badge", "claimed", "unlock", "secret", "caught"];
+
+const systemsOf = (spec: GameSpec) =>
+  new Map(spec.systems.map((s) => [s.id, s]));
+/** Moments code of this game names, `:Play(player, "Name"`. */
+export const called = (spec: GameSpec) => [
+  ...new Set(
+    spec.custom.flatMap((m) =>
+      m.source.includes(id)
+        ? [...m.source.matchAll(/:Play\(\s*[^,()]+,\s*"([^"]{1,40})"/g)].map(
+            (x) => x[1],
+          )
+        : [],
+    ),
+  ),
+];
+/** Everything that can start a scene in this game, with the names it knows. */
+export function momentsOf(spec: GameSpec): Record<string, string[]> {
+  const there = systemsOf(spec);
+  const rows = (system: string, key: string) =>
+    (there.get(system)?.config?.[key] ?? []) as Record<string, unknown>[];
+  const names = (list: Record<string, unknown>[]) =>
+    list.map((k) => String(k.name ?? "")).filter(Boolean);
+  const bosses = names(rows("npc/foes", "kinds").filter((k) => k.boss));
+  const known: Record<string, string[]> = {
+    boss: bosses,
+    angry: bosses,
+    beaten: bosses,
+    badge: names(rows("meta/badges", "badges")),
+    find: [
+      "Common",
+      "Uncommon",
+      "Rare",
+      "Epic",
+      "Legendary",
+      "Mythic",
+      "Secret",
+    ],
+    caught: names([
+      ...rows("npc/giant", "kinds"),
+      ...rows("npc/hunter", "kinds"),
+    ]),
+  };
+  return Object.fromEntries([
+    ...Object.entries(sources)
+      .filter(
+        ([on, need]) =>
+          (!need.length || need.some((s) => there.has(s))) &&
+          (!["boss", "angry", "beaten"].includes(on) || bosses.length),
+      )
+      .map(([on]) => [on, known[on] ?? []]),
+    ...called(spec).map((name) => [name, ["called by code of this game"]]),
+  ]);
+}
+
+export type Living = {
+  name: string;
+  used: string;
+  size: string;
+  /** Comes from the planner of the engine and looks like in every other game. */
+  stock: boolean;
+};
+/** Everybody who lives, is found or carried here, and who still looks like stock. */
+export function livingOf(spec: GameSpec, planned: boolean): Living[] {
+  const site = spec.world?.site;
+  const models = (site?.models ?? {}) as Record<string, Line[]>;
+  const out = new Map<string, Living>();
+  const add = (name: string, used: string, limbs = false) => {
+    const lines = models[name];
+    if (!lines || out.has(name)) return;
+    const own = !!site?.figures?.[name];
+    const alive = limbs || !recipeOf(lines).stiff;
+    if (!alive && !own) return;
+    const { wide, high, deep } = sizeOfModel(lines);
+    out.set(name, {
+      name,
+      used,
+      size: `${wide} wide, ${high} high, ${deep} deep in studs`,
+      stock: planned && !own,
+    });
+  };
+  const search = (v: unknown, where: string): void => {
+    if (Array.isArray(v)) v.forEach((x) => search(x, where));
+    else if (v && typeof v === "object") {
+      const o = v as Record<string, unknown>;
+      if (typeof o.model === "string")
+        add(
+          o.model,
+          [
+            where,
+            o.name,
+            o.boss ? "boss" : "",
+            o.attack ? "attacks: " + String(o.attack) : "",
+          ]
+            .filter(Boolean)
+            .join(", "),
+          typeof o.limbs === "string" && !!o.limbs,
+        );
+      Object.values(o).forEach((x) => search(x, where));
+    }
+  };
+  for (const s of spec.systems) if (s.id !== id) search(s.config, s.id);
+  return [...out.values()];
+}
+
+/** What a finished game already has, so an approved core keeps its figures. */
+export function castOf(spec: GameSpec | undefined): Cast | undefined {
+  const figures = spec?.world?.site?.figures;
+  const scenes = spec?.systems.find((s) => s.id === id)?.config?.scenes;
+  if (!spec || (!figures && !Array.isArray(scenes))) return;
+  const names: NonNullable<Cast["names"]> = {};
+  const find = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(find);
+    else if (v && typeof v === "object") {
+      const { model, name, many } = v as Record<string, unknown>;
+      if (
+        typeof model === "string" &&
+        figures?.[model] &&
+        typeof name === "string"
+      )
+        names[model] ??= { name, many: typeof many === "string" ? many : name };
+      Object.values(v).forEach(find);
+    }
+  };
+  for (const s of spec.systems) if (s.id !== id) find(s.config);
+  return {
+    figures: { ...figures },
+    names,
+    scenes: Array.isArray(scenes) ? scenes : [],
+  };
+}
+/** New names everywhere the player reads the old one: lists, goals, badges, signs. */
+function rename(spec: GameSpec, names: NonNullable<Cast["names"]>) {
+  const words = new Map<string, string>();
+  const find = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(find);
+    else if (v && typeof v === "object") {
+      const o = v as Record<string, unknown>;
+      const next = typeof o.model === "string" ? names[o.model] : undefined;
+      if (next && typeof o.name === "string") {
+        if (typeof o.many === "string" && !o.boss) words.set(o.many, next.many);
+        words.set(o.name, next.name);
+      }
+      Object.values(o).forEach(find);
+    }
+  };
+  for (const s of spec.systems) if (s.id !== id) find(s.config);
+  if (!words.size) return;
+  const any = new RegExp(
+    `\\b(${[...words.keys()]
+      .sort((a, b) => b.length - a.length)
+      .map((w) => w.replace(/[^\w ]/g, "\\$&"))
+      .join("|")})\\b`,
+    "g",
+  );
+  const say = (v: unknown): unknown =>
+    typeof v === "string"
+      ? v
+          .replace(any, (w) => words.get(w)!)
+          .replace(/\b[Tt]he (?=The [A-Z])/g, "")
+      : Array.isArray(v)
+        ? v.map(say)
+        : v && typeof v === "object"
+          ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, say(x)]))
+          : v;
+  for (const s of spec.systems)
+    if (s.config) s.config = say(s.config) as typeof s.config;
+  for (const r of spec.world?.rooms ?? [])
+    if (r.sign) r.sign = say(r.sign) as string;
+  if (spec.tests) spec.tests = say(spec.tests) as typeof spec.tests;
+}
+/** Puts figures and scenes into a finished plan. Parts and joints follow the figure. */
+export function dress(spec: GameSpec, cast?: Cast): GameSpec {
+  if (!cast) return spec;
+  const out = structuredClone(spec);
+  const site = out.world?.site;
+  if (site) {
+    const limbs = new Map<string, string>();
+    for (const [name, recipe] of Object.entries(cast.figures)) {
+      const made = partsWithLimbs(recipe);
+      site.models = { ...site.models, [name]: made.lines };
+      site.figures = { ...site.figures, [name]: recipe };
+      limbs.set(name, made.limbs);
+    }
+    const joints = (v: unknown): void => {
+      if (Array.isArray(v)) v.forEach(joints);
+      else if (v && typeof v === "object") {
+        const o = v as Record<string, unknown>;
+        if (typeof o.limbs === "string" && limbs.has(String(o.model)))
+          o.limbs = limbs.get(String(o.model));
+        Object.values(o).forEach(joints);
+      }
+    };
+    for (const s of out.systems) if (s.id !== id) joints(s.config);
+  }
+  rename(out, cast.names ?? {});
+  const scenes = out.systems.find((s) => s.id === id);
+  if (scenes) scenes.config = { scenes: cast.scenes };
+  else out.systems.push({ id, config: { scenes: cast.scenes } });
+  return out;
+}
+
+const Figures = z.strictObject({
+  figures: z.record(z.string(), z.unknown()),
+  names: z
+    .record(
+      z.string(),
+      z.strictObject({
+        name: z.string().trim().min(2).max(24),
+        many: z.string().trim().min(2).max(26),
+      }),
+    )
+    .default({}),
+  because: z.string().min(10).max(600),
+});
+/** At most so many figures in one answer. */
+export const troupe = 6;
+export function reviewFigures(
+  answer: unknown,
+  asked: Living[],
+  spec: GameSpec,
+): Pick<Cast, "figures" | "names"> & { findings: string[] } {
+  const parsed = Figures.safeParse(answer);
+  if (!parsed.success)
+    return {
+      findings: parsed.error.issues.map(
+        (i) => i.path.join(".") + ": " + i.message,
+      ),
+      figures: {},
+    };
+  const findings: string[] = [];
+  const figures: Record<string, Recipe> = {};
+  const models = (spec.world?.site?.models ?? {}) as Record<string, Line[]>;
+  for (const [name, value] of Object.entries(parsed.data.figures)) {
+    const problems = asked.some((a) => a.name === name)
+      ? recipeProblems(name, value)
+      : [`${name}: nobody asked for this figure, add nothing by yourself`];
+    findings.push(...problems);
+    if (problems.length) continue;
+    const recipe = Recipe.parse(value);
+    figures[name] = recipe;
+    const now = sizeOfModel(partsWithLimbs(recipe).lines).high;
+    const before = sizeOfModel(models[name]).high;
+    if (now < before * 0.55 || now > before * 1.8)
+      findings.push(
+        `Figure ${name} is ${now} studs high, the game counts on about ${before}`,
+      );
+    if (!recipe.stiff && !recipe.pieces.some((p) => p.kind === "eye"))
+      findings.push(`Figure ${name} has no eyes and is not stiff`);
+  }
+  for (const a of asked)
+    if (a.stock && !(a.name in parsed.data.figures))
+      findings.push(
+        `${a.name} still looks like in every other game, design it for this one`,
+      );
+  const { names } = parsed.data;
+  for (const name of Object.keys(names))
+    if (!asked.some((a) => a.name === name && a.stock))
+      findings.push(`${name} keeps the name it has`);
+  const called = Object.values(names).map((n) => n.name.toLowerCase());
+  if (new Set(called).size < called.length)
+    findings.push("Two figures have the same name");
+  return { findings, figures, names };
+}
+type Idea = { said: string[]; idea: unknown; look?: unknown };
+type Last = { answer: unknown; findings: string[] };
+export const figuresRequest = (
+  o: Idea,
+  asked: Living[],
+  done: Record<string, Recipe>,
+  last?: Last,
+) => ({
+  task: last
+    ? "Correct the figures. The findings say what is wrong. Return all of them."
+    : "Design who lives in this game. Every figure is invented for this one idea: whoever sees it knows which game it is from. There is no stock and nothing is taken from another game.",
+  customer: o.said,
+  idea: o.idea,
+  ...(o.look ? { look: o.look } : {}),
+  figures: asked.map(({ name, used, size, stock }) => ({
+    name,
+    used,
+    size,
+    ...(stock
+      ? { must: "Is a placeholder now" }
+      : { may: "Leave it out if it is good as it is" }),
+  })),
+  alreadyDesigned: Object.keys(done),
+  rules: [
+    "First the family: what do all of them have in common because of this world (material, form language, colours of look, one repeated detail), and what makes each one different at first sight, also as a black outline.",
+    "What a figure does must be seen in its body: who charges has a heavy head, who throws has long arms, who is slow is wide. The boss is not a larger small one, it is the idea of the game as a monster.",
+    "names: a placeholder also has a word of the engine for a name. Give it one that belongs to this world, with many for several of them.",
+    "Keep key, use and size. Draw only who is in figures.",
+    "Customer wishes win over everything, also style words like scary, cute or serious.",
+  ],
+  how: figureHow,
+  learned: verdictsFor("things"),
+  ...craftFor("things", o.said),
+  example: figureExample,
+  ...(last ? { answer: last.answer, findings: last.findings } : {}),
+  schema: {
+    type: "object",
+    properties: {
+      figures: {
+        type: "object",
+        additionalProperties: z.toJSONSchema(Recipe, { io: "input" }),
+      },
+      names: {
+        type: "object",
+        description: "Only for placeholders",
+        additionalProperties: {
+          type: "object",
+          properties: { name: { type: "string" }, many: { type: "string" } },
+          required: ["name", "many"],
+        },
+      },
+      because: {
+        type: "string",
+        description: "The family in one or two sentences",
+      },
+    },
+    required: ["figures", "because"],
+  },
+});
+
+const Scenes = z.strictObject({
+  scenes: z.array(z.record(z.string(), z.unknown())).max(24),
+  because: z.string().min(10).max(800),
+});
+export function reviewScenes(answer: unknown, spec: GameSpec) {
+  const parsed = Scenes.safeParse(answer);
+  if (!parsed.success)
+    return {
+      findings: parsed.error.issues.map(
+        (i) => i.path.join(".") + ": " + i.message,
+      ),
+      scenes: [] as unknown[],
+    };
+  const findings: string[] = [];
+  const { scenes } = parsed.data;
+  let full: Scene[] = [];
+  try {
+    full = resolveConfig(loadLibrary().get(id)!.config, { scenes }, "answer")
+      .scenes as Scene[];
+  } catch (error) {
+    return { findings: [String((error as Error).message)], scenes };
+  }
+  const models = spec.world?.site?.models ?? {};
+  const moments = momentsOf(spec);
+  const byCode = called(spec);
+  const carries = ["boss", "angry", "beaten", "find"];
+  const names = new Set<string>();
+  for (const s of full) {
+    const where = `Scene ${s.name || "without a name"}`;
+    if (!s.name || names.has(s.name))
+      findings.push(`${where}: names are given and different`);
+    names.add(s.name);
+    if (s.on === "call" ? !byCode.includes(s.name) : !(s.on in moments))
+      findings.push(
+        `${where} would never be seen: ${s.on === "call" ? "no code calls it" : `nothing in this game brings the event ${s.on}`}. There is ${Object.keys(moments).join(", ") || "none"}`,
+      );
+    const known = moments[s.on];
+    if (
+      s.only &&
+      known?.length &&
+      !known.some((k) => k.toLowerCase() === s.only.toLowerCase())
+    )
+      findings.push(
+        `${where}: only names ${s.only}, there is ${known.join(", ")}`,
+      );
+    const cast = new Set(s.cast.map((c) => c.who));
+    for (const c of s.cast) {
+      if (
+        c.model
+          ? !(c.model in models)
+          : !carries.includes(s.on) && s.on !== "call"
+      )
+        findings.push(
+          `${where}: ${c.who} has ${c.model ? `the unknown model ${c.model}` : "no model and the event brings none"}`,
+        );
+    }
+    const sees = s.cues.some((c) => c.what === "see");
+    if (
+      sees &&
+      often.includes(s.on) &&
+      s.seconds > 3.2 &&
+      s.every < 60 &&
+      !s.only
+    )
+      findings.push(
+        `${where} takes the camera for ${s.seconds} s and comes often. At most 3 s, or every above 60`,
+      );
+    if (s.seconds > 9 && s.on !== "join" && s.on !== "finish" && s.on !== "won")
+      findings.push(
+        `${where} is ${s.seconds} s long, nobody watches more than 9 s`,
+      );
+    if (!s.cues.length) findings.push(`${where} has no cues`);
+    s.cues.forEach((c, i) => {
+      const at = `${where}, cue ${i + 1} (${c.what})`;
+      const actor = [
+        "act",
+        "move",
+        "turn",
+        "grow",
+        "shake",
+        "show",
+        "hide",
+      ].includes(c.what);
+      if (actor ? !cast.has(c.who) : c.who && !cast.has(c.who))
+        findings.push(`${at}: nobody in the cast is ${c.who || "named"}`);
+      if (c.what === "act" ? !acts.includes(c.act) : !ways.includes(c.act))
+        findings.push(
+          `${at}: act ${c.act || "is empty"}, there is ${(c.what === "act" ? acts : ways.slice(1)).join(", ")}`,
+        );
+      if (c.at >= s.seconds)
+        findings.push(`${at} begins after the end of the scene`);
+      if (!/^[0-9a-f]{6}$/i.test(c.color))
+        findings.push(`${at}: color ${c.color} is no hex`);
+      if (c.what === "sound" && !heard.includes(c.text))
+        findings.push(
+          `${at}: the sound ${c.text} does not exist, there is ${heard.join(", ")}`,
+        );
+      if (c.what === "words" && !c.text) findings.push(`${at} says nothing`);
+      if (c.what === "see" && c.size < 3)
+        findings.push(`${at}: the camera stands inside of what it shows`);
+    });
+  }
+  return { findings: findings.slice(0, 16), scenes };
+}
+export const sceneHow = [
+  "A scene has three beats: something announces itself (dark, gather, shake, a sound), the one strong moment (flash, kick, ring, chunks, the figure strikes), and an end one remembers (it stands there, words, paper falls). Effects start in the same tenth of a second as the movement that causes them.",
+  "The stage: x to the side, y up, z back, the camera looks from -z to +z. Studs. A player is 5 high.",
+  "see is the camera: distance size, angle turn (0 front, 90 from its left), high above the point to. The first one with long 0 is a cut, several in a row are a drive. Begin close, end wide for something big. Distance about 2.5 times the height of what is shown.",
+  "Figures act with act: sleep, look, roar, slam, attack, cheer, jump, dance and so on. move with high is a jump, act fall lands hard. A figure that is moved walks, runs or flies by itself. open lifts lids and doors and throws shells apart (bones Lid, DoorL, Shell).",
+  "Measures are those of the models. If the one it is about stands much larger in the game, the engine makes the whole stage as large, camera and effects included.",
+  "Strength is set by the event. Write numbers for a middle one, the engine makes them smaller or larger.",
+  "Whoever the moment is about stays visible in it: smoke, chunks and glow stand beside, behind (+z) or at the feet, never between camera and face. An effect of size 5 is ten studs wide, compare it with the figure. The last second still shows something: what is left, who won, a joke of this idea.",
+  "Colours come from look. Two effects at once are enough, seven are noise. Words are short, in the language of the game.",
+];
+export const scenesRequest = (o: Idea, spec: GameSpec, last?: Last) => {
+  const field = loadLibrary().get(id)!.config.scenes;
+  const site = spec.world?.site;
+  return {
+    task: last
+      ? "Correct the scenes. The findings say what is wrong. Return all of them."
+      : "Write the big moments of this game as scenes. Only moments that carry this idea, each one invented for it: how it goes could not be in another game. Two or three strong ones beat ten. Return an empty list if the game is better without, for example quiet ones.",
+    customer: o.said,
+    idea: o.idea,
+    ...(o.look ? { look: o.look } : {}),
+    moments: momentsOf(spec),
+    models: Object.fromEntries(
+      Object.entries(site?.models ?? {}).map(([k, m]) => {
+        const { high, wide } = sizeOfModel(m as Line[]);
+        const bones = site?.figures?.[k]?.bones;
+        return [
+          k,
+          `${high} high, ${wide} wide${bones ? ", figure with " + Object.keys(bones).join(", ") : ""}`,
+        ];
+      }),
+    ),
+    how: sceneHow,
+    rules: [
+      "Add no figure, animal or person the game does not have. A machine, a tower or a key can play the main part.",
+      "Horror stays quiet until the one moment, no paper, no rockets, no party colours.",
+      "Nothing sells anything in a scene.",
+    ],
+    ...(last ? { answer: last.answer, findings: last.findings } : {}),
+    schema: {
+      scenes: field,
+      because: "string, why these moments and what is special about them",
+    },
+  };
+};
+/** Asks for figures, a few at a time, then for scenes. */
+export async function castGame(o: {
+  idea: Idea;
+  spec: GameSpec;
+  /** The ground was laid out by the planner, so its creatures are stock. */
+  planned: boolean;
+  ask: (role: "sculptor" | "animator", data: unknown) => Promise<unknown>;
+  until: <T>(
+    ask: (last?: Last) => Promise<unknown>,
+    check: (answer: unknown) => { findings: string[] } & T,
+  ) => Promise<{ findings: string[] } & T>;
+  before?: Cast;
+}): Promise<Cast> {
+  const cast: Cast = {
+    figures: { ...o.before?.figures },
+    names: { ...o.before?.names },
+    scenes: [],
+  };
+  const open = livingOf(o.spec, o.planned).filter(
+    (l) => !cast.figures[l.name] && !o.spec.world?.site?.figures?.[l.name],
+  );
+  for (let i = 0; i < open.length; i += troupe) {
+    const asked = open.slice(i, i + troupe);
+    const { figures, names } = await o.until(
+      (last) =>
+        o.ask("sculptor", figuresRequest(o.idea, asked, cast.figures, last)),
+      (answer) => reviewFigures(answer, asked, o.spec),
+    );
+    Object.assign(cast.figures, figures);
+    cast.names = { ...cast.names, ...names };
+  }
+  const dressed = dress(o.spec, cast);
+  const { scenes } = await o.until(
+    (last) => o.ask("animator", scenesRequest(o.idea, dressed, last)),
+    (answer) => reviewScenes(answer, dressed),
+  );
+  return { ...cast, scenes };
+}

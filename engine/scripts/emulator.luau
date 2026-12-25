@@ -430,6 +430,20 @@ local function open(path: string)
 		local main = self.PrimaryPart or self:FindFirstChildWhichIsA("BasePart")
 		return if main then main.CFrame else roblox.CFrame.new()
 	end
+	function methods.ScaleTo(self: any, to: number)
+		assert(to > 0, "A scale is above zero")
+		local own = data[self]
+		local k = to / (own.scaled or 1)
+		own.scaled = to
+		local pivot = self:GetPivot()
+		for _, d in self:GetDescendants() do
+			if d:IsA("BasePart") then
+				local at = pivot:Inverse() * d.CFrame
+				d.Size *= k
+				d.CFrame = pivot * (roblox.CFrame.new(at.Position * k) * at.Rotation)
+			end
+		end
+	end
 	function methods.PivotTo(self: any, goal: any)
 		local from = self:GetPivot():Inverse()
 		for _, part in if data[self].cframe then { self } else self:GetDescendants() do

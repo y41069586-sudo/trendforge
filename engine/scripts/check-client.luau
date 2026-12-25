@@ -104,8 +104,7 @@ end
 world.boot()
 settled("start")
 local p = world.join(spawn)
-local client = clients.attach(world, p)
-client.no_meshes = process.args[2] == "no-meshes"
+local client = clients.attach(world, p, process.args[2] == "no-meshes")
 world.run(1)
 settled("client start")
 measure(client, "on the title screen")
@@ -336,6 +335,41 @@ if dock then
 	hold(client.gui, "on the screen")
 	settled("buttons")
 end
+-- Every scene is announced by the server, plays to its end and gives everything back.
+local played = 0
+local stage = client.system("fx/scenes")
+for _, scene in if stage then stage.cfg.scenes else {} do
+	-- One that began by itself ends first.
+	for _ = 1, 60 do
+		if p:GetAttribute("Watching") == nil then
+			break
+		end
+		world.run(0.5)
+	end
+	local before = stage.Count
+	local camera = world.workspace.CurrentCamera
+	local kind, fov = camera.CameraType, camera.FieldOfView
+	local kinds_ = world.system("npc/foes")
+	local about: any = {}
+	for _, k in if kinds_ then kinds_.cfg.kinds else {} do
+		about = if k.boss then { model = k.model, scale = k.scale, name = k.name } else about
+	end
+	local spot = p.Character.PrimaryPart.Position
+	stage:Play(scene.name, { name = about.name or "Somebody", text = "7", odds = "1 in 100", model = about.model, scale = about.scale, at = spot + r.Vector3.new(0, -3, -20) })
+	world.run(math.min(0.4, scene.seconds / 2))
+	measure(client, "during the scene " .. scene.name)
+	world.run(scene.seconds + 2)
+	settled("scene " .. scene.name)
+	assert(stage.Count > before, "The scene " .. scene.name .. " never ends")
+	assert(p:GetAttribute("Watching") == nil, "The scene " .. scene.name .. " still runs")
+	assert(camera.CameraType == kind and math.abs(camera.FieldOfView - fov) < 0.01, "The scene " .. scene.name .. " keeps the camera")
+	for _, node in client.gui:GetChildren() do
+		if node:IsA("ScreenGui") and node:GetAttribute("BeforeScene") then
+			complain(`{node.Name} is gone after the scene {scene.name}`)
+		end
+	end
+	played += 1
+end
 -- Losing health and coming back must not break the interface.
 local h = p.Character:FindFirstChildOfClass("Humanoid")
 h.Health = 40
@@ -363,8 +397,22 @@ for _, model in world.workspace:GetDescendants() do
 		figures += 1
 	end
 end
+-- Figures somebody sculpted for this game are seen, or their simple parts are.
+local store = world.game:GetService("ReplicatedStorage"):FindFirstChild("Trendforge")
+local shelf = store and store:FindFirstChild("Figures")
+local sculpted = 0
+for _, model in world.workspace:GetDescendants() do
+	if model:IsA("Model") and model:FindFirstChildOfClass("MeshPart") and model:FindFirstChild("Figure") then
+		sculpted += 1
+	end
+end
+if client.no_meshes and shelf then
+	assert(sculpted == 0, "Figures without permission")
+elseif shelf and world.system("npc/foes") then
+	assert(sculpted > 0, "Figures were made and never shown")
+end
 if client.no_meshes then
-	assert(figures == 0 and bare > 0, "Models need their parts where meshes are not allowed")
+	assert(figures == 0 and (bare > 0 or shelf ~= nil), "Models need their parts where meshes are not allowed")
 elseif #client.meshes > 0 then
 	assert(figures > 0, "Meshes were made and never shown")
 end
@@ -399,6 +447,8 @@ print(
 			clientSounds = #client.sounds,
 			clientParticles = client.particles,
 			clientSkins = figures,
+			clientScenes = played,
+			clientFigures = sculpted,
 			clientStuds = studs,
 		})
 )

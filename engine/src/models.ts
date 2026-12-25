@@ -66,3 +66,25 @@ export const blend = (a: string, b: string, t: number) => {
     )
     .join("");
 };
+
+/** Parts and size of a model, from the lines it is drawn with. */
+export function sizeOfModel(lines: readonly string[]) {
+  const [low, high] = [
+    [Infinity, Infinity, Infinity],
+    [-Infinity, -Infinity, -Infinity],
+  ];
+  for (const l of lines) {
+    const [, at, size] = l.split("|").map((v) => v.split(",").map(Number));
+    if (!at || !size) continue;
+    for (const k of [0, 1, 2]) {
+      const c = at[k] ?? 0;
+      const half = (size[k] ?? size[0] ?? 0) / 2;
+      low[k] = Math.min(low[k], c - half);
+      high[k] = Math.max(high[k], c + half);
+    }
+  }
+  const [wide, high_, deep] = high.map(
+    (h, k) => Math.round((h - low[k]) * 10) / 10,
+  );
+  return { parts: lines.length, wide, high: high_, deep };
+}

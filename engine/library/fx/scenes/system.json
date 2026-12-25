@@ -1,0 +1,258 @@
+{
+  "id": "fx/scenes",
+  "title": "Scenes for big moments",
+  "summary": "Plays scenes written for this game: the entrance of a boss, a chest, a rocket, a transformation, a level, a goal. A scene has a cast (models of world.site.models, sculpted figures move by themselves) and cues with a time: figures act, walk and jump, effects, light, camera, words and sounds. It starts with its event or from code. Events: boss (one comes close), angry (it changes), beaten, level, badge, reborn, find (a launch brought something), unlock, claimed, goal, finish, secret, chest, caught, event, won, lost, join, bought. only limits a scene to one name of that event. Server :Play(player or \"all\", name, {at Vector3, name, model, text, strength 1 to 5}) and client :Play(name, the same) start any scene, on is then call. Effects, sizes and shaking grow with the strength. Players can skip, reduced motion gets a still camera. Nobody is hurt by npc/foes meanwhile. Nothing is played that this game did not write.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "world/models",
+    "world/figures",
+    "ui/style",
+    "fx/feel"
+  ],
+  "config": {
+    "scenes": {
+      "type": "list",
+      "maxItems": 24,
+      "default": [],
+      "description": "The scenes of this game",
+      "items": {
+        "type": "object",
+        "description": "One scene",
+        "fields": {
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name to play it by"
+          },
+          "on": {
+            "type": "enum",
+            "values": [
+              "call",
+              "boss",
+              "angry",
+              "beaten",
+              "level",
+              "badge",
+              "reborn",
+              "find",
+              "unlock",
+              "claimed",
+              "goal",
+              "finish",
+              "secret",
+              "chest",
+              "caught",
+              "event",
+              "won",
+              "lost",
+              "join",
+              "bought"
+            ],
+            "default": "call",
+            "description": "What starts it, call: only code"
+          },
+          "only": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Only for this name of a boss, badge, area ..., empty for all"
+          },
+          "strength": {
+            "type": "integer",
+            "min": 0,
+            "max": 5,
+            "default": 0,
+            "description": "1 small to 5 huge, 0: the event says"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 0.3,
+            "max": 20,
+            "default": 3,
+            "description": "How long it goes"
+          },
+          "place": {
+            "type": "enum",
+            "values": ["there", "me", "ahead"],
+            "default": "there",
+            "description": "The stage stands where it happened, at the player, or in front of the player"
+          },
+          "every": {
+            "type": "integer",
+            "min": 0,
+            "max": 86400,
+            "default": 0,
+            "description": "Seconds until it may play again for the same player, 0 always"
+          },
+          "cast": {
+            "type": "list",
+            "maxItems": 8,
+            "default": [],
+            "description": "Who is on the stage",
+            "items": {
+              "type": "object",
+              "description": "One of them",
+              "fields": {
+                "who": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "",
+                  "description": "Short name for the cues"
+                },
+                "model": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Model of world.site.models, empty for the one the event is about"
+                },
+                "at": {
+                  "type": "vector3",
+                  "default": [0, 0, 0],
+                  "description": "Place on the stage in studs. The camera looks from -z, y 0 is the ground"
+                },
+                "turn": {
+                  "type": "number",
+                  "min": -360,
+                  "max": 360,
+                  "default": 0,
+                  "description": "Degrees, 0 looks to the camera"
+                },
+                "scale": {
+                  "type": "number",
+                  "min": 0.05,
+                  "max": 20,
+                  "default": 1,
+                  "description": "Size"
+                },
+                "hidden": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Comes later with show"
+                }
+              }
+            }
+          },
+          "cues": {
+            "type": "list",
+            "maxItems": 80,
+            "default": [],
+            "description": "What happens when",
+            "items": {
+              "type": "object",
+              "description": "One cue",
+              "fields": {
+                "at": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 20,
+                  "default": 0,
+                  "description": "Second it begins"
+                },
+                "long": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 20,
+                  "default": 1,
+                  "description": "Seconds it takes"
+                },
+                "what": {
+                  "type": "enum",
+                  "values": [
+                    "act",
+                    "move",
+                    "turn",
+                    "grow",
+                    "shake",
+                    "show",
+                    "hide",
+                    "see",
+                    "kick",
+                    "dark",
+                    "flash",
+                    "words",
+                    "sound",
+                    "rays",
+                    "ring",
+                    "glow",
+                    "pillar",
+                    "bolt",
+                    "gather",
+                    "sparks",
+                    "paper",
+                    "rockets",
+                    "smoke",
+                    "stars",
+                    "wave",
+                    "cracks",
+                    "chunks"
+                  ],
+                  "description": "act: a movement of a figure. move, turn, grow, shake, show, hide: somebody of the cast. see: the camera. kick: the picture shakes. dark, flash: the light. words, sound. Everything else is an effect"
+                },
+                "who": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "",
+                  "description": "Somebody of the cast. Effects and camera take their place from there, empty for the middle of the stage"
+                },
+                "act": {
+                  "type": "string",
+                  "maxLength": 12,
+                  "default": "",
+                  "description": "For act: walk, run, fly, swim, hop, sneak, idle, guard, dance, sleep, sit, open, attack, slam, cast, hurt, cheer, roar, jump, appear, die, wave, eat, shake, spin, look. For move, turn, grow and see how it goes: empty is soft, fall speeds up and lands hard, spring shoots past, even"
+                },
+                "to": {
+                  "type": "vector3",
+                  "default": [0, 0, 0],
+                  "description": "move: the new place. see: the point to look at. Effects: where. From the place of who if there is one, only move is always on the stage"
+                },
+                "size": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 120,
+                  "default": 1,
+                  "description": "see: distance. grow: factor. shake: degrees. kick 0.1 to 3. dark and flash 0 to 1. Effects: reach in studs"
+                },
+                "turn": {
+                  "type": "number",
+                  "min": -1440,
+                  "max": 1440,
+                  "default": 0,
+                  "description": "turn: degrees more. see: degrees around it, 0 is the front, 180 behind"
+                },
+                "high": {
+                  "type": "number",
+                  "min": -60,
+                  "max": 120,
+                  "default": 0,
+                  "description": "move: height of the bow. see: studs of the camera above the point. words: 0 large above, 1 small below it, -1 at the lower edge"
+                },
+                "count": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 120,
+                  "default": 0,
+                  "description": "Pieces of an effect, 0 for a good number. see: angle of view, 0 for 60"
+                },
+                "color": {
+                  "type": "string",
+                  "maxLength": 6,
+                  "default": "ffffff",
+                  "description": "Color as hex without #"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "default": "",
+                  "description": "words: what stands there, {name}, {odds} and {text} come from the event. sound: gate, reward, finish, lap, slam, smash, alert, open, hit, swing, collect or fail"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

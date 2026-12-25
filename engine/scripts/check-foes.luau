@@ -135,6 +135,19 @@ end)
 foes.Beaten:Connect(function(who)
 	beaten += if who == p then 1 else 0
 end)
+-- A boss announces itself once, and nobody is hurt while its scene plays.
+local met, shown = 0, {} :: { [string]: number }
+foes.Met:Connect(function(who)
+	met += if who == p then 1 else 0
+end)
+local scenes = world.system("fx/scenes")
+if scenes then
+	scenes.Played:Connect(function(who, name)
+		if who == p then
+			shown[name] = (shown[name] or 0) + 1
+		end
+	end)
+end
 local opened: { number } = {}
 local gap, news = 0, world.now
 local function fresh()
@@ -184,6 +197,12 @@ evidence.dodged = duel.dodged
 evidence.weapon = p:GetAttribute("Arm")
 for i, at in opened do
 	evidence["area" .. (i + 1) .. "Seconds"] = at
+end
+assert(met >= 1 and met <= 1 + (world.now - begin) / 240, `The boss announces itself {met} times`)
+for _, scene in if scenes then scenes.cfg.scenes else {} do
+	if scene.only == "" and (scene.on == "boss" or scene.on == "beaten") then
+		assert(shown[scene.name], "Never shown in the fight: " .. scene.name)
+	end
 end
 assert(hits > 0, "Enemies never hit anybody")
 assert(duel.dodged > 0, "There was nothing to avoid")

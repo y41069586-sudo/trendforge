@@ -191,7 +191,13 @@ function S:Shatter(v: Body)
 		end
 	end
 end
+local muted: Vector3?, wide = nil, 0
+-- Bodies at this place are away while somebody plays their role.
+function S:Mute(at: Vector3?, radius: number)
+	muted, wide = at, radius
+end
 function S:Hide(v: Body, hidden: boolean)
+	hidden = hidden or muted ~= nil and v.big and (v.at - muted :: Vector3).Magnitude < wide
 	if v.shown == not hidden then
 		return
 	end

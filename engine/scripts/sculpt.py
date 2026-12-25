@@ -523,7 +523,9 @@ def eased(piece):
                 q = [v for j, v in enumerate(q) if v not in q[:j]]
                 if len(q) > 2:
                     bm.faces.new(q[::-1])
-        for row, way in ((rows[0], 1), (rows[-1], -1)):
+        # A profile that ends where it began is a ring, everything else gets lids.
+        ring = tuple(p[0]) == tuple(p[-1])
+        for row, way in () if ring else ((rows[0], 1), (rows[-1], -1)):
             if len(row) > 2:
                 bm.faces.new(row[::way])
     bm.normal_update()

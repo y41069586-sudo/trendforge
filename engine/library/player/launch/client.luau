@@ -667,6 +667,13 @@ local function reveal(data: any, spot: CFrame, camera: Camera, folder: Folder, s
 	local grade = strongest(list)
 	local tier = S.tiers[top.tier]
 	local color = Color3.fromHex(tier.color)
+	if #list == 1 and S.scenes and S.scenes:For("find", tier.name) then
+		-- This game has its own way to show what somebody found.
+		ui.card.Visible = false
+		if S.scenes:Watch("find", { name = tier.name, text = called(top), odds = `1 in {S.short(top.odds)}`, model = top.model, coat = top.coat, strength = grade, stage = spot * CFrame.new(0, -2.2, 0) * CFrame.Angles(0, math.pi, 0), keep = true }) then
+			return
+		end
+	end
 	local shown: { { model: Model, side: number, tag: TextLabel? } } = {}
 	local tall: number = 0
 	local wide: number = 0
@@ -955,6 +962,7 @@ function S:Init(cfg: any, ctx: any)
 	S.icons = ctx.systems["ui/icon"]
 	S.net = ctx.systems["core/net"]
 	S.show = ctx.systems["fx/spectacle"]
+	S.scenes = ctx.systems["fx/scenes"]
 	S.calm = GuiService.ReducedMotionEnabled
 	S.models = ctx.systems["world/models"]
 	S.feel = ctx.systems["fx/feel"]
