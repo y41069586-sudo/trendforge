@@ -110,7 +110,7 @@ local function show(speaker: any, text: string)
 	ui.name.Text = if speaker.name ~= "" then speaker.name .. ": " else ""
 	ui.name.Visible = speaker.name ~= ""
 	ui.text.Text = text
-	ui.name.TextColor3 = speaker.color
+	ui.name.TextColor3 = Color3.fromHex(speaker.color)
 	ui.gui.Enabled = true
 end
 local function speak(line: any)

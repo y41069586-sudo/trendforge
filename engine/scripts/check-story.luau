@@ -1,0 +1,488 @@
+--!strict
+-- Plays a story from the lobby to the last page. Two testers go like careful
+-- players: they walk around walls, use what the step asks for and hide when
+-- something hunts them. Then one is caught on purpose until a friend has to help,
+-- both are caught, and at the end the lobby takes the next group.
+-- Args: place, optional "solo" to play alone, optional "talk" for a diary.
+local process = require("@lune/process")
+local serde = require("@lune/serde")
+local emulator = require("./emulator")
+local clients = require("./client")
+local world = emulator.open(process.args[1])
+local solo = table.find(process.args, "solo") ~= nil
+local talk = table.find(process.args, "talk") ~= nil
+local r = emulator.roblox
+local evidence: { [string]: any } = {}
+world.boot()
+local V = r.Vector3
+local shared = world.game:GetService("ReplicatedStorage"):FindFirstChild("Trendforge")
+local config = world.require(shared:FindFirstChild("Config"))
+local cfg = config.systems["story/chapters"]
+local start = world.workspace:FindFirstChild("SpawnLocation").CFrame + V.new(0, 3, 0)
+local p = world.join(start)
+local q = if solo then nil else world.join(start)
+local client = clients.attach(world, p)
+world.run(1)
+client.click("PLAY")
+world.run(1)
+local story = world.system("story/chapters")
+local house = world.system("world/building")
+local hiding = world.system("world/hiding")
+local beast = world.system("npc/stalker")
+local lobby = world.system("core/departures")
+local up = V.new(0, 3, 0)
+local flat = V.new(1, 0, 1)
+
+local seen = { lines = 0, scenes = 0, scares = 0, struck = 0, lost = 0, freed = 0, wrong = 0, finds = 0, hunted = 0, hid = 0 }
+local diary: { string } = {}
+local function note(text: string)
+	table.insert(diary, string.format("%6.1f  %s", world.now, text))
+	if talk then
+		print(diary[#diary])
+	end
+end
+story.Line:Connect(function(who, words)
+	seen.lines += 1
+	note(`{who}: {words}`)
+end)
+story.Scene:Connect(function(name)
+	seen.scenes += 1
+	note(`scene {name}`)
+end)
+story.Scared:Connect(function(_, row)
+	seen.scares += 1
+	note(`surprise {row.kind} {row.name}`)
+end)
+story.Struck:Connect(function(who, n)
+	seen.struck += 1
+	note(`{who.Name} caught, strike {n}`)
+end)
+story.Lost:Connect(function()
+	seen.lost += 1
+	note("all are held, once more")
+end)
+story.Freed:Connect(function(who)
+	seen.freed += 1
+	note(`{who.Name} is free again`)
+end)
+story.Opened:Connect(function(i, title)
+	note(`CHAPTER {i} {title}`)
+end)
+story.Began:Connect(function(_, n, step)
+	note(`step {n} {step.kind} {step.text}`)
+end)
+story.Found:Connect(function()
+	seen.finds += 1
+end)
+if beast then
+	beast.Spotted:Connect(function(who)
+		seen.hunted += 1
+		note(`{who.Name} was seen`)
+	end)
+end
+local won = false
+story.Won:Connect(function()
+	won = true
+	note("WON")
+end)
+
+local function at(who: any): any
+	return who.Character.PrimaryPart.Position
+end
+local function busy(who: any): boolean
+	return who:GetAttribute("Loading") == true or who:GetAttribute("Held") == true
+end
+local function hunted(who: any): boolean
+	if not beast then
+		return false
+	end
+	local state = beast:State()
+	local node = world.workspace:FindFirstChild("Stalker")
+	return (state == "hunt" or state == "warn") and node:GetAttribute("Prey") == who.UserId
+end
+-- A tester walks like a player would, around walls, 16 studs a second.
+local walkers: { [any]: any } = {}
+local function go(who: any, to: any, fast: boolean?)
+	local w = walkers[who]
+	if w and (w.to - to).Magnitude < 1 and #w.path > 0 then
+		w.fast = fast
+		return
+	end
+	local from = at(who)
+	local path = house:Way(from, to)
+	if not path then
+		path = { to }
+	end
+	walkers[who] = { to = to, path = path, fast = fast }
+end
+local function tick(who: any, dt: number)
+	local w = walkers[who]
+	if not w or busy(who) or who.Character.PrimaryPart.Anchored then
+		return
+	end
+	if who == p and p:GetAttribute("Watching") then
+		return
+	end
+	local far = (if w.fast then 21 else 15) * dt
+	while far > 0 and w.path[1] do
+		local here = at(who)
+		local gap = (w.path[1] - here) * flat
+		if gap.Magnitude <= far then
+			world.move(who, r.CFrame.new(w.path[1].X, here.Y, w.path[1].Z))
+			far -= gap.Magnitude
+			table.remove(w.path, 1)
+		else
+			world.move(who, r.CFrame.new(here + gap.Unit * far))
+			far = 0
+		end
+	end
+end
+local function near(who: any, to: any, reach: number): boolean
+	return ((at(who) - to) * flat).Magnitude <= reach
+end
+local function hide(who: any): boolean
+	-- The closest place nobody sits in.
+	local best, least = nil :: any, math.huge
+	for _, h in house:Hides() do
+		if house:At(h.front) == house:At(at(who)) then
+			local taken = false
+			for _, other in { p, q } do
+				taken = taken or (other ~= who and hiding:Hidden(other) and near(other, h.inside, 3))
+			end
+			local way = not taken and house:Way(at(who), h.front)
+			if way then
+				local x, z, long = at(who).X, at(who).Z, 0
+				for _, v in way do
+					long += math.sqrt((v.X - x) ^ 2 + (v.Z - z) ^ 2)
+					x, z = v.X, v.Z
+				end
+				if long < least then
+					best, least = h, long
+				end
+			end
+		end
+	end
+	if not best then
+		return false
+	end
+	if near(who, best.front, 4) then
+		local area = world.workspace.Map:FindFirstChild(best.area)
+		if world.use(who, area:FindFirstChild("Hide_" .. best.id)) then
+			seen.hid += 1
+			walkers[who] = nil
+			return true
+		end
+	end
+	go(who, best.front, true)
+	return false
+end
+local function leaveHiding(who: any)
+	for _, h in house:Hides() do
+		if near(who, h.inside, 2) then
+			local area = world.workspace.Map:FindFirstChild(h.area)
+			world.use(who, area:FindFirstChild("Hide_" .. h.id))
+			return
+		end
+	end
+end
+local roles: { [any]: string } = {}
+local idle: { [any]: number } = {}
+local read: { [any]: boolean } = {}
+-- What a player does this moment. careless ones do not run away.
+local function act(who: any, index: number)
+	if busy(who) then
+		return
+	end
+	local w = story:Now()
+	if not w then
+		return
+	end
+	if roles[who] == "bait" and beast and beast:Where() then
+		if hiding:Hidden(who) then
+			leaveHiding(who)
+		end
+		local there = beast:Where()
+		if near(who, there, 40) or beast:State() ~= "still" then
+			go(who, there)
+		end
+		return
+	end
+	-- Friends are helped first.
+	for _, other in { p, q } do
+		if other ~= who and other:GetAttribute("Held") and not hiding:Hidden(who) and not hunted(who) then
+			local part = world.workspace.Story:FindFirstChild("Held_" .. other.Name)
+			if part and roles[who] ~= "bait" then
+				if near(who, part.Position, 6) then
+					world.use(who, part)
+				else
+					go(who, part.Position)
+				end
+				return
+			end
+		end
+	end
+	if hiding:Hidden(who) then
+		local there = beast and beast:Where()
+		local calm = not there or (at(who) - there).Magnitude > 30 or beast:State() == "still"
+		if w.step.kind == "hide" then
+			calm = false
+		elseif there and beast:State() ~= "roam" and beast:State() ~= "still" and beast:State() ~= "recover" then
+			calm = false
+		end
+		if calm or world.now - (idle[who] or 0) > 40 and w.step.kind ~= "hide" then
+			leaveHiding(who)
+		end
+		return
+	end
+	idle[who] = world.now
+	for other, role in roles do
+		if role == "bait" and other ~= who and not hunted(who) then
+			-- The friend stays close and waits, so there is somebody to help.
+			return
+		end
+	end
+	local escaping = w.step.kind == "reach" and w.step.creature == "hunt"
+	if hunted(who) and not escaping then
+		hide(who)
+		return
+	elseif w.step.kind == "hide" then
+		hide(who)
+		return
+	end
+	local step = w.step
+	-- One of them reads everything that lies on the way.
+	if who == p and step.kind ~= "survive" and (not beast or beast:State() == "away" or beast:State() == "still") then
+		for _, part in world.workspace.Story:GetChildren() do
+			if part.Name:sub(1, 5) == "Read_" and not read[part] and house:Way(at(who), part.Position) then
+				if near(who, part.Position, 5) then
+					read[part] = true
+					assert(world.use(who, part), `{part.Name} cannot be read`)
+				else
+					go(who, part.Position)
+				end
+				return
+			end
+		end
+	end
+	-- Two share the work: the second one starts from the other end.
+	if step.kind == "reach" then
+		go(who, house:Spot(step.spots[1]).Position, escaping)
+		return
+	elseif step.kind == "survive" or step.kind == "talk" or step.kind == "watch" then
+		return
+	end
+	local goal, part = nil, nil
+	local best = math.huge
+	for i, one in w.open do
+		if i == 0 and story.rules.progress(w.done) < #step.spots then
+			continue
+		elseif step.kind == "choose" and i ~= step.right and not (seen.wrong > 0) and roles.wrong ~= nil then
+			-- Somebody takes the wrong one first, once.
+			goal, part = one.Position, one
+			break
+		elseif step.kind == "choose" and i ~= step.right then
+			continue
+		end
+		local far = (one.Position - at(who)).Magnitude * (if index == 2 then -1 else 1)
+		if far < best then
+			best, goal, part = far, one.Position, one
+		end
+	end
+	if not goal or not part then
+		return
+	end
+	if near(who, goal, 5) then
+		if step.kind == "choose" and part ~= w.open[step.right] then
+			seen.wrong += 1
+		end
+		assert(world.use(who, part), `{part.Name} cannot be used`)
+		if part == w.open[0] and w.step.kind == "code" then
+			local code = table.concat(w.code)
+			if who == p then
+				-- The digits are typed on the real keypad, once wrongly.
+				client.settle()
+				if evidence.storyTypedWrong == nil then
+					evidence.storyTypedWrong = 1
+					for i = 1, #w.code do
+						client.press_key(tostring(w.code[i] % 9 + 1))
+					end
+					world.run(0.3)
+					assert(story:Now() == w and not w.finished, "A wrong code opened it")
+				end
+				for i = 1, #w.code do
+					client.press_key(tostring(w.code[i]))
+				end
+				world.run(0.4)
+				assert(w.finished, "The right code " .. code .. " did not work")
+			end
+		end
+	else
+		go(who, goal)
+	end
+end
+-- Buttons of the keypad by the digit on them.
+function client.press_key(digit: string)
+	local gui = p.PlayerGui:FindFirstChild("Keypad")
+	assert(gui, "The keypad did not open")
+	for _, node in gui:GetDescendants() do
+		if node:IsA("TextButton") and node.Text == digit then
+			node.Activated.fire()
+			world.run(0.05)
+			return
+		end
+	end
+	error("No key " .. digit)
+end
+local function group(): { any }
+	return if q then { p, q } else { p }
+end
+-- Runs until done says so.
+local function play(limit: number, done: () -> boolean, what: string)
+	local till = world.now + limit
+	local moved, stuck = 0, {} :: { any }
+	while not done() do
+		for i, who in group() do
+			act(who, i)
+		end
+		for _, who in group() do
+			tick(who, 0.1)
+		end
+		world.run(0.1)
+		if world.now - moved > 60 then
+			moved = world.now
+			local w = story:Now()
+			local now = `{story.Chapter}.{story.Step}`
+			if stuck[1] == now and w and w.step.kind ~= "survive" and #stuck >= 5 then
+				error(`{what}: nobody gets on in chapter {story.Chapter}, step {story.Step} ({w.step.kind} {w.step.text}). Beast {if beast then beast:State() else ""}, tester at {at(p)}, goal {story:Goal(p)}\n{table.concat(diary, "\n", math.max(1, #diary - 14))}`)
+			end
+			if stuck[1] ~= now then
+				stuck = {}
+			end
+			table.insert(stuck, now)
+		end
+		if world.now > till then
+			error(`{what}: not over after {limit} seconds, chapter {story.Chapter}, step {story.Step}\n{table.concat(diary, "\n", math.max(1, #diary - 14))}`)
+		end
+	end
+end
+local function board(list: { any })
+	if not lobby then
+		return
+	end
+	local place = lobby.cfg.places[1]
+	local part = house:Part(place.spot)
+	for _, who in list do
+		walkers[who] = nil
+		world.move(who, r.CFrame.new(part.Position))
+	end
+	world.run(0.6)
+	assert(part:GetAttribute("Taken") == #list, "Not everybody is in the group")
+end
+local begin = world.now
+if lobby then
+	board(group())
+	-- Nobody leaves with a group they stepped out of.
+	if q then
+		world.move(q, start)
+		world.run(0.6)
+		assert(q:GetAttribute("Boarding") == nil, "Whoever steps out still belongs to the group")
+		board(group())
+	end
+	client.settle()
+	client.click(client.system("ui/style"):Words(lobby.cfg.goText))
+	world.run(0.3)
+	local left = house:Part(lobby.cfg.places[1].spot):GetAttribute("Leaves")
+	assert(left and left - world.workspace:GetServerTimeNow() <= lobby.cfg.soon + 0.5, "The leader cannot start")
+end
+play(60, function()
+	return story:Running() and story:Now() ~= nil
+end, "The way into the story")
+evidence.storyLobbySeconds = math.floor(world.now - begin)
+-- First they play well.
+begin = world.now
+roles.wrong = "once" :: any
+play(3600, function()
+	return won
+end, "The story")
+evidence.storySeconds = math.floor(world.now - begin)
+evidence.storyChapters = #cfg.chapters
+evidence.storyLines, evidence.storyScenes, evidence.storySurprises = seen.lines, seen.scenes, seen.scares
+evidence.storyHunted, evidence.storyHid, evidence.storyStrikes = seen.hunted, seen.hid, seen.struck
+for _, who in group() do
+	local d = story.save:Get(who)
+	assert(d and d.story and d.story.wins == 1 and d.story.at == 1, "The victory was not saved")
+end
+local finds = 0
+for _, chapter in cfg.chapters do
+	finds += #chapter.finds
+end
+assert(seen.finds >= finds, `Only {seen.finds} of {finds} things to read can be reached`)
+world.run(cfg.win.seconds + 8)
+if lobby then
+	assert(not story:Running(), "The story does not end")
+	for _, who in group() do
+		assert((at(who) - start.Position).Magnitude < 40, "Nobody brought them home to the lobby")
+		assert(who:GetAttribute("InStory") == nil and who:GetAttribute("Objective") == nil, "Something of the story is left over")
+	end
+end
+-- Then they lose on purpose, wherever the creature first walks freely.
+if beast then
+	local first, step = nil, nil
+	for i, chapter in cfg.chapters do
+		for k, s in chapter.steps do
+			if (s.creature == "roam" or s.creature == "hunt") and not first then
+				first, step = i, k
+			end
+		end
+	end
+	if first then
+		won = false
+		local before = { struck = seen.struck, freed = seen.freed, lost = seen.lost }
+		for _, who in group() do
+			walkers[who] = nil
+		end
+		world.internal.task.spawn(function()
+			story:Begin(table.clone(group()), first)
+		end)
+		play(900, function()
+			return story.Chapter == first and story.Step >= step and beast:Where() ~= nil and beast:State() ~= "still"
+		end, "Getting to the creature")
+		if q then
+			roles[q] = "bait"
+			play(400, function()
+				return seen.freed > before.freed
+			end, "Being caught and helped")
+			evidence.storyFreed = seen.freed - before.freed
+		end
+		roles[p] = "bait"
+		if q then
+			roles[q] = "bait"
+		end
+		play(500, function()
+			return seen.lost > before.lost
+		end, "Losing")
+		evidence.storyLost = seen.lost - before.lost
+		roles = {}
+		world.run(8)
+		for _, who in group() do
+			assert(not who:GetAttribute("Held") and who:GetAttribute("Strikes") == 0, "A new try begins with old strikes")
+			assert(not who.Character.PrimaryPart.Anchored, "A new try begins tied up")
+		end
+		-- They leave in the middle, the next group finds an open lobby.
+		if q then
+			world.leave(q)
+			assert(story:Running(), "The story ends when one of two leaves")
+			q = nil
+		end
+	end
+end
+assert(#world.errors == 0, "The story runs into an error: " .. tostring(world.errors[1]))
+evidence.storyFinds = seen.finds
+if talk then
+	local file = require("@lune/fs")
+	if process.args[4] then
+		file.writeFile(process.args[4], table.concat(diary, "\n"))
+	end
+end
+print("RISEBRICK_STORY " .. serde.encode("json", evidence))
+process.exit(0)

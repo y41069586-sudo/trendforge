@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { productionRules } from "./workshop.ts";
 import { cargoRule } from "./formula.ts";
 import { addFigures, type Figures } from "./figures.ts";
+import { storyProblems } from "./story.ts";
 import { workspaceFor, assetsFor } from "./world.ts";
 import { execFileSync } from "node:child_process";
 import {
@@ -84,6 +85,8 @@ export function writeProject(
     configs[id] = resolveConfig(system.config, requested.get(id) ?? {}, id);
   }
 
+  const untold = storyProblems(spec);
+  if (untold.length) throw Error(untold.slice(0, 12).join("; "));
   const partyCap = configs["core/party"]?.capacity;
   const ready = spec.entry ? {
     minimum: spec.multiplayer?.min ?? 1,

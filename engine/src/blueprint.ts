@@ -37,6 +37,15 @@ import { areaCenter, lineProblems } from "./site.ts";
 import { GameSpec, parseSpec, Scenario, Tuned } from "./spec.ts";
 import { feeling } from "./style.ts";
 import { compileWorld, grammar, readBrief } from "./world-plan.ts";
+import {
+  buildingRules,
+  storyMap,
+  storyModels,
+  storyNumbers,
+  storyProblems,
+  storyRules,
+} from "./story.ts";
+import { readIdea } from "./interview.ts";
 import { World } from "./world.ts";
 import { roleSchema } from "./agents.ts";
 import {
@@ -267,6 +276,8 @@ function standing(b: Blueprint, all: Ability[], world?: World) {
         .slice(1)
         .map((p, k) => (sum += Math.hypot(p[0] - at[k][0], p[2] - at[k][2])));
       slack = 0.12;
+    } else if (/^story\.(?:steps|finds)$/.test(g.in)) {
+      there = storyNumbers(b.systems, bare(g.in)) ?? [];
     } else {
       const id = g.in.split(".")[0];
       const key = bare(g.in).split(".")[0];
@@ -428,10 +439,16 @@ export function reviewBlueprint(
       "proof: no scenario shows special. It is the reason to build this game",
     );
 
+  // A story is told once. It has to begin fast, but it has no seventh day.
+  const told = ids.includes("story/chapters");
+  if (told)
+    findings.push(
+      ...storyProblems({ systems: b.systems } as unknown as GameSpec, true),
+    );
   const numbers = reviewNumbers(
     b.numbers,
     concept.core.seconds,
-    o.stage === "core",
+    o.stage === "core" || told,
   );
   findings.push(...numbers.findings, ...standing(b, abilities));
   return {
@@ -695,6 +712,7 @@ export function blueprintRequest(
     rules: [
       ...rules,
       ...(o.stage === "core" ? coreRules : o.core ? growRules : []),
+      ...(wantsStory(said) ? storyRules : []),
     ],
     ...craftFor("lead", said),
     ...(o.core ? { core: { blueprint: o.core.blueprint } } : {}),
@@ -717,6 +735,9 @@ export function blueprintRequest(
     schema: z.toJSONSchema(Blueprint, { io: "input" }),
   };
 }
+/** Did the customer ask for a story, in any words? */
+const wantsStory = (said: string[]) =>
+  readIdea(said.join(" ")).acts.includes("story");
 const hitsOf = (bar?: Bar) =>
   bar?.hits.length ? { bar: barRule, hits: bar.hits } : {};
 function levelRequest(
@@ -740,6 +761,7 @@ function levelRequest(
           distances: ways,
         }
       : {}),
+    ...(storyMap(b.systems) ? { story: storyMap(b.systems) } : {}),
     learned: verdictsFor("map"),
     ...craftFor("map", said),
     ...hitsOf(bar),
@@ -755,6 +777,7 @@ function levelRequest(
       "A game in one busy yard: surround walls closes it with stepped earth and grass, skyline puts towers of that colour behind. cover [] keeps the lawn bare. Areas next to each other share the lawn, pens take slots up to 24 and a fence, opens names the window a plate in the area opens (Shop, Rewards, Collection), stations own lets a gym hold your bars.",
       "A launch flies through site.zones. Give each zone a place: ground of its own with what stands on it, drawn like a small map. The object passes these places, comes down at land in the highest one it reached and opens there. Front is -z, the camera stands there, so the largest thing stands at the back in the middle (30 to 50 studs tall), smaller groups left and right, residents of the zone near the landing, the way in front of it free. Every place is a world of its own that one look explains, with its own ground colour, buildings and a small joke. scenery then only floats beside the way. At most 1,400 parts each.",
       "A whole map does not fit into one answer. Decide the plan: rooms with their sets, zones with their places, sky. Name things clearly (IceCave, not Model7) and leave them out of models, you are asked for them place by place afterwards.",
+      ...(storyMap(b.systems) ? buildingRules : []),
       'Instead of lines a model may name something the engine draws well, in your colours: { "kit": { "kind": "house", … } }. Use it for what surrounds the special things, build the special things yourself.',
     ],
     kit: z.toJSONSchema(Kit, { io: "input" }),
@@ -917,7 +940,8 @@ async function drawThings(o: Studio, b: Blueprint, plan: unknown) {
     ),
   ) as Record<string, unknown>[];
   let world = plan;
-  for (const wanted of wantedModels(plan, finds)) {
+  const told = storyModels(b.systems);
+  for (const wanted of wantedModels(plan, finds, told)) {
     const site = (world as { site?: { models?: Record<string, unknown> } })
       .site;
     if (!site) break;

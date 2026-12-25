@@ -2804,9 +2804,16 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   const put = builder(m, flat(center, a.turn));
   // The front half stays free of tall features, so people arrive in the open.
   const front = -(deep / 2 - 8);
-  put("Waypoint", [0, 3 + top, front], [1, 1, 1], "ffffff", "Concrete", {
-    ghost: true,
-  });
+  // In a building the middle of the front may be a wall, the first spot is free.
+  const [first] = Object.values(a.building?.spots ?? {});
+  put(
+    "Waypoint",
+    first ? [first[0], 3 + top, first[1]] : [0, 3 + top, front],
+    [1, 1, 1],
+    "ffffff",
+    "Concrete",
+    { ghost: true },
+  );
   put("Audio", [0, 8, 0], [1, 1, 1], "ffffff", "Concrete", { ghost: true });
   put("Camera", [0, 14, front - 8], [1, 1, 1], "ffffff", "Concrete", {
     ghost: true,
@@ -2814,6 +2821,8 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   if (a.spots) spotMarks(a.spots, put as never, top);
   if (a.building) {
     const models = site.models ?? {};
+    // Its lamps hang in the rooms, this one only marks the area like everywhere.
+    put("Lamp", [0, 1, 0], [1, 1, 1], "ffffff", "Concrete", { ghost: true });
     drawBuilding(a.building, put as never, top);
     markPlaces(a.building, models, put as never, top);
     placeSet(site, a, m, tools, center, top);
@@ -2821,10 +2830,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       model(
         builder(
           m,
-          turned(
-            flat(add(center, [h.at[0], top + 0.1, h.at[1]])),
-            h.turn,
-          ),
+          turned(flat(add(center, [h.at[0], top + 0.1, h.at[1]])), h.turn),
         ),
         "HideBox_" + h.id,
         partsOf(models[h.model]),
@@ -2836,7 +2842,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       $properties: {
         Value: planText(planOf(a.building, models, a.set ?? [])),
       },
-      $attributes: { Y: center[1] + top },
+      $attributes: { X: center[0], Y: center[1] + top, Z: center[2] },
     };
     return;
   }

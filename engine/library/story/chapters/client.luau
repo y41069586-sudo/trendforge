@@ -62,7 +62,7 @@ local function sheet(name: string, wide: number, high: number): Frame
 	page.AnchorPoint = Vector2.new(0.5, 0.5)
 	page.Position = UDim2.fromScale(0.5, 0.5)
 	page.Size = UDim2.fromOffset(wide, high)
-	page.BackgroundColor3 = S.cfg.paper
+	page.BackgroundColor3 = Color3.fromHex(S.cfg.paper)
 	page.BorderSizePixel = 0
 	page.Parent = gui
 	local fit = Instance.new("UISizeConstraint")
@@ -72,7 +72,7 @@ local function sheet(name: string, wide: number, high: number): Frame
 end
 function S:Read(title: string, words: string)
 	local page = sheet("Note", 420, 300)
-	local ink = S.cfg.ink
+	local ink = Color3.fromHex(S.cfg.ink)
 	local head = text(page, "Title", "title", 22, UDim2.fromOffset(24, 18), UDim2.new(1, -48, 0, 28))
 	local bodyText = text(page, "Text", "body", 18, UDim2.fromOffset(24, 54), UDim2.new(1, -48, 1, -124))
 	for _, l in { head, bodyText } do

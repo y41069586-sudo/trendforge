@@ -142,11 +142,12 @@ function runEvidenceGate(
   input: string,
   prefix: string,
   args: string[] = [],
+  most = 15000,
 ): GateResult {
   const run = spawnSync("lune", ["run", script, input, ...args], {
     cwd: ENGINE_DIR,
     encoding: "utf8",
-    timeout: timeout(15000),
+    timeout: timeout(most),
   });
   const line = run.stdout?.split("\n").find((l) => l.startsWith(prefix));
   if (run.status !== 0 || !line)
@@ -245,6 +246,18 @@ export function huntGate(result: BuildResult): GateResult {
     "scripts/check-hunt.luau",
     result.placeFile,
     "RISEBRICK_HUNT ",
+  );
+}
+
+/** Plays a written story from the lobby to the end, then loses it on purpose. */
+export function storyGate(result: BuildResult, solo = false): GateResult {
+  return runEvidenceGate(
+    "story",
+    "scripts/check-story.luau",
+    result.placeFile,
+    "RISEBRICK_STORY ",
+    solo ? ["solo"] : [],
+    240_000,
   );
 }
 
@@ -404,6 +417,8 @@ export function runGates(result: BuildResult): GateResult[] {
     results.push(huntGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/giant"))
     results.push(giantGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("story/chapters"))
+    results.push(storyGate(result));
   if (results.every((g) => g.ok) && result.order.includes("core/rules"))
     results.push(mechanicsGate(result));
   if (results.every((g) => g.ok) && result.scenarios)

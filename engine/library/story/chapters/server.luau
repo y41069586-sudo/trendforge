@@ -323,7 +323,7 @@ function kinds.choose(w: Work)
 		w.open[i] = part
 	end
 end
-local function reached(w: Work): boolean
+local function arrived(w: Work): boolean
 	local at = spot(w.step.spots[1]).Position
 	local list = free()
 	local n = 0
@@ -430,7 +430,7 @@ local function play(w: Work): string
 			break
 		end
 		if step.kind == "reach" then
-			w.finished = reached(w)
+			w.finished = arrived(w)
 		elseif step.kind == "survive" then
 			local left = math.max(0, step.seconds - (os.clock() - begin))
 			w.left = left
@@ -468,6 +468,15 @@ local function play(w: Work): string
 	clean()
 	card("", "")
 	if result == "done" then
+		-- Whoever finished a chapter has got away. Nobody is caught in the last picture.
+		if S.Step == #w.chapter.steps then
+			if S.stalker then
+				S.stalker:Away()
+			end
+			for _, p in group do
+				letGo(p)
+			end
+		end
 		say(step.after)
 		if step.close ~= "" then
 			scene(group, step.close, step.closeStage)

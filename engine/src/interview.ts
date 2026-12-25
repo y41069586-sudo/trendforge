@@ -724,6 +724,182 @@ const rules: Rule[] = [
     },
   },
   {
+    id: "tale",
+    ask: [
+      "Soll es eine Geschichte geben, die man bis zum Ende durchspielt?",
+      "Should there be a story people play through to the end?",
+    ],
+    why: [
+      "Mit Geschichte bekommt das Spiel Kapitel, Aufgaben und ein Ende.",
+      "A story brings chapters, tasks and an ending.",
+    ],
+    own: ["Worum es gehen soll", "What it is about"],
+    when: (i) =>
+      !i.fear || i.acts.includes("story")
+        ? undefined
+        : [
+            c(
+              "yes",
+              "Ja, mit Aufgaben und einem Ende",
+              "Yes, with tasks and an ending",
+              "Mit einer Geschichte in Kapiteln, voller Aufgaben, die man bis zum Ende durchspielt.",
+              "With a story in chapters, full of tasks, that people play through to the end.",
+            ),
+            c("no", "Nein, einfach losspielen", "No, just play"),
+          ],
+  },
+  {
+    id: "team",
+    ask: ["Wer erlebt die Geschichte?", "Who goes through the story?"],
+    why: [
+      "Entscheidet über die Lobby am Anfang und ob Freunde sich helfen.",
+      "Decides the lobby at the start and whether friends help one another.",
+    ],
+    own: ["Zum Beispiel: genau zu zweit", "For example: exactly two"],
+    when: (i) =>
+      !i.acts.includes("story") ||
+      /lobby|freund|friend|allein|alone|solo|zu (?:zweit|dritt|viert)|co-?op/.test(
+        i.text,
+      )
+        ? undefined
+        : [
+            c(
+              "friends",
+              "Bis zu 4 Freunde, Treffpunkt ist eine Lobby",
+              "Up to 4 friends who meet in a lobby",
+              "Am Anfang steht eine Lobby, in der man Freunde einlädt und zu viert startet.",
+              "It begins in a lobby where players invite friends and leave in groups of four.",
+            ),
+            c(
+              "alone",
+              "Jeder für sich allein",
+              "Everybody alone",
+              "Jeder spielt die Geschichte allein.",
+              "Everybody plays the story alone.",
+            ),
+          ],
+  },
+  {
+    id: "voice",
+    ask: ["Wie wird erzählt?", "How is it told?"],
+    why: [
+      "Eine Stimme gibt Aufgaben, Untertitel lesen auch Leute ohne Ton.",
+      "A voice gives the tasks, subtitles reach people without sound.",
+    ],
+    own: ["Wer spricht, und wie?", "Who speaks, and how?"],
+    when: (i) =>
+      !i.acts.includes("story") ||
+      /stimme|voice|spricht|sprech|erzähler|narrator|untertitel|subtitle/.test(
+        i.text,
+      )
+        ? undefined
+        : [
+            c(
+              "spoken",
+              "Eine Stimme mit Untertiteln",
+              "A voice with subtitles",
+              "Eine Stimme spricht mit den Spielern, dazu gibt es Untertitel.",
+              "A voice speaks to the players, with subtitles.",
+            ),
+            c(
+              "read",
+              "Nur Text zum Lesen",
+              "Only text to read",
+              "Erzählt wird nur mit Text, ohne Stimme.",
+              "It is told in text only, without a voice.",
+            ),
+          ],
+  },
+  {
+    id: "danger",
+    ask: ["Was macht den Spielern Angst?", "What scares the players?"],
+    why: [
+      "Entscheidet, wer durch das Spiel läuft und was man gegen ihn tun kann.",
+      "Decides who walks through the game and what helps against it.",
+    ],
+    own: ["Beschreibe dein Wesen", "Describe your creature"],
+    when: (i) =>
+      !i.acts.includes("story") ||
+      !i.fear ||
+      /monster|wesen|creature|killer|jäger|hunter|verfolg|jumpscare/.test(
+        i.text,
+      )
+        ? undefined
+        : [
+            c(
+              "hunter",
+              "Ein Wesen jagt sie, sie verstecken sich",
+              "A creature hunts them, they hide",
+              "Ein Wesen jagt die Spieler, sie können sich verstecken, dazu ein paar Jumpscares.",
+              "A creature hunts the players, they can hide, with a few jumpscares.",
+            ),
+            c(
+              "place",
+              "Der Ort selbst, niemand jagt sie",
+              "The place itself, nobody hunts them",
+              "Der Ort selbst ist unheimlich, niemand jagt die Spieler.",
+              "The place itself is eerie, nobody hunts the players.",
+            ),
+          ],
+  },
+  {
+    id: "length",
+    ask: ["Wie lange dauert ein Durchlauf?", "How long is one playthrough?"],
+    why: [
+      "Bestimmt Zahl und Größe der Kapitel.",
+      "Decides the number and size of the chapters.",
+    ],
+    own: ["Zum Beispiel: 30 Minuten", "For example: 30 minutes"],
+    when: (i) =>
+      !i.acts.includes("story") || /minut|stunde|hour/.test(i.text)
+        ? undefined
+        : [
+            c(
+              "short",
+              "10 bis 15 Minuten",
+              "10 to 15 minutes",
+              "Ein Durchlauf dauert 10 bis 15 Minuten.",
+              "One playthrough takes 10 to 15 minutes.",
+            ),
+            c(
+              "long",
+              "20 bis 30 Minuten",
+              "20 to 30 minutes",
+              "Ein Durchlauf dauert 20 bis 30 Minuten.",
+              "One playthrough takes 20 to 30 minutes.",
+            ),
+          ],
+  },
+  {
+    id: "ending",
+    ask: ["Wie geht es aus?", "How does it end?"],
+    why: [
+      "Ein geheimes Ende gibt einen Grund, noch einmal zu spielen.",
+      "A secret ending is a reason to play again.",
+    ],
+    own: ["Dein Ende", "Your ending"],
+    when: (i) =>
+      !i.acts.includes("story") ||
+      /\bende\b|\bending|gewinn|\bwin\b|entkomm|escape/.test(i.text)
+        ? undefined
+        : [
+            c(
+              "secret",
+              "Man gewinnt, und wer alles findet, sieht mehr",
+              "People win, and who finds everything sees more",
+              "Am Ende gewinnt man, wer alles gefunden hat, sieht ein geheimes Ende.",
+              "People win at the end, who found everything sees a secret ending.",
+            ),
+            c(
+              "one",
+              "Man gewinnt, ein klares Ende",
+              "People win, one clear ending",
+              "Am Ende gewinnt man.",
+              "People win at the end.",
+            ),
+          ],
+  },
+  {
     id: "rule",
     ask: [
       "Was ist das Besondere an deinem Spiel?",

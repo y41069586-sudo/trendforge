@@ -283,6 +283,10 @@ function S:Init(_: any, ctx: any)
 		local house: House? = nil
 		if text and text:IsA("StringValue") then
 			house = { id = model.Name, model = model, plan = S.rules.read(text.Value), y = text:GetAttribute("Y") :: number, lamps = {} }
+			-- The plan counts from the middle of its area.
+			local plan = (house :: House).plan
+			plan.x += text:GetAttribute("X") :: number
+			plan.z += text:GetAttribute("Z") :: number
 			houses[model.Name] = house :: House
 		end
 		for _, part in model:GetChildren() do

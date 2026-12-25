@@ -195,7 +195,14 @@ export type Plan = {
   rooms: string[];
   /** . free, o something low, # something nobody sees through. */
   floor: string[];
-  doors: { id: string; along: "x" | "z"; line: number; from: number; to: number; open: boolean }[];
+  doors: {
+    id: string;
+    along: "x" | "z";
+    line: number;
+    from: number;
+    to: number;
+    open: boolean;
+  }[];
 };
 const letters =
   "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -235,7 +242,10 @@ export function planOf(
         ) {
           // Seen through only what lies low, and past the edge of tall things.
           const inside =
-            px > t.x0 - 0.2 && px < t.x1 + 0.2 && pz > t.z0 - 0.2 && pz < t.z1 + 0.2;
+            px > t.x0 - 0.2 &&
+            px < t.x1 + 0.2 &&
+            pz > t.z0 - 0.2 &&
+            pz < t.z1 + 0.2;
           if (t.high > 5 && inside) floor[q][c] = "#";
           else if (floor[q][c] === ".") floor[q][c] = "o";
         }
@@ -282,7 +292,12 @@ const cellOf = (p: Plan, x: number, z: number) =>
     Math.min(p.h - 1, Math.max(0, Math.floor((z - p.z) / square))),
   ] as const;
 /** Every square somebody reaches from one, with the doors that stand open. */
-export function reached(p: Plan, x: number, z: number, open: (id: string) => boolean) {
+export function reached(
+  p: Plan,
+  x: number,
+  z: number,
+  open: (id: string) => boolean,
+) {
   const pass = new Set<string>();
   for (const d of p.doors)
     if (open(d.id))
@@ -329,10 +344,7 @@ export const beside = (h: Building["hides"][number], far: number) => {
   const t = (h.turn * Math.PI) / 180;
   return [h.at[0] + Math.sin(t) * far, h.at[1] - Math.cos(t) * far] as const;
 };
-const deepOf = (
-  models: Record<string, readonly string[]>,
-  model: string,
-) =>
+const deepOf = (models: Record<string, readonly string[]>, model: string) =>
   Math.max(
     ...partsOf(models[model] ?? []).map((p) => hull(p)[2] / 2 - p.offset[2]),
     1,
@@ -400,7 +412,8 @@ export function buildingProblems(
       say(`the window at ${w.at} of room ${r.id} is higher than the wall`);
   }
   for (const h of b.hides)
-    if (!models[h.model]) say(`hiding place ${h.id} uses the unknown model ${h.model}`);
+    if (!models[h.model])
+      say(`hiding place ${h.id} uses the unknown model ${h.model}`);
   if (out.length) return out;
 
   const plan = planOf(b, models, set);
@@ -420,7 +433,9 @@ export function buildingProblems(
   for (const h of b.hides) {
     const [x, z] = beside(h, deepOf(models, h.model) + 1.6);
     if (!all.has(x, z, 1))
-      say(`hiding place ${h.id}: nobody gets to its front at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+      say(
+        `hiding place ${h.id}: nobody gets to its front at ${x.toFixed(1)}, ${z.toFixed(1)}`,
+      );
   }
   for (const d of plan.doors) {
     const side = (n: number) => {
@@ -463,7 +478,10 @@ type Put = (
 const shade = (c: string, k: number) =>
   [0, 2, 4]
     .map((i) =>
-      Math.max(0, Math.min(255, Math.round(parseInt(c.slice(i, i + 2), 16) * k)))
+      Math.max(
+        0,
+        Math.min(255, Math.round(parseInt(c.slice(i, i + 2), 16) * k)),
+      )
         .toString(16)
         .padStart(2, "0"),
     )
@@ -488,11 +506,24 @@ export function drawBuilding(b: Building, put: Put, top: number) {
     const high = r.high ?? b.high;
     const n = "R_" + r.id;
     put(n + "_Floor", [mx, top + 0.05, mz], [w, 0.1, d], r.floor, r.material);
-    put(n + "_Top", [mx, top + high + 0.4, mz], [w, 0.8, d], r.ceiling, "Concrete");
+    put(
+      n + "_Top",
+      [mx, top + high + 0.4, mz],
+      [w, 0.8, d],
+      r.ceiling,
+      "Concrete",
+    );
     // The markers other parts of the engine look for.
-    put(n + "_Zone", [mx, top + high / 2, mz], [w, high, d], "ffffff", "Concrete", {
-      ghost: true,
-    });
+    put(
+      n + "_Zone",
+      [mx, top + high / 2, mz],
+      [w, high, d],
+      "ffffff",
+      "Concrete",
+      {
+        ghost: true,
+      },
+    );
     [
       { side: 0, along: "x", line: z0, from: x0, to: x1, into: 1 },
       { side: 1, along: "z", line: x1, from: z0, to: z1, into: -1 },
@@ -547,7 +578,9 @@ export function drawBuilding(b: Building, put: Put, top: number) {
         if (y0 === 0) {
           slab(a, e, 0, 0.8, b.trim, "Wood", 0.72, { solid: false });
           if (r.panel && y1 > rail)
-            slab(a, e, rail - 0.15, rail + 0.2, b.trim, "Wood", 0.78, { solid: false });
+            slab(a, e, rail - 0.15, rail + 0.2, b.trim, "Wood", 0.78, {
+              solid: false,
+            });
         }
       };
       let from = s.from;
@@ -561,15 +594,27 @@ export function drawBuilding(b: Building, put: Put, top: number) {
           slab(k.a - 0.3, k.b + 0.3, k.low - 0.4, k.low, b.trim, "Wood", 0.9);
           slab(k.a - 0.3, k.b + 0.3, k.high, k.high + 0.4, b.trim, "Wood", 0.8);
           for (let i = 0; i <= Math.max(1, Math.round((k.b - k.a) / 4)); i++) {
-            const at = k.a + ((k.b - k.a) * i) / Math.max(1, Math.round((k.b - k.a) / 4));
+            const at =
+              k.a +
+              ((k.b - k.a) * i) / Math.max(1, Math.round((k.b - k.a) / 4));
             slab(at - 0.17, at + 0.17, k.low, k.high, b.trim, "Wood", 0.7);
           }
-          slab(k.a, k.b, (k.low + k.high) / 2 - 0.14, (k.low + k.high) / 2 + 0.14, b.trim, "Wood", 0.62);
+          slab(
+            k.a,
+            k.b,
+            (k.low + k.high) / 2 - 0.14,
+            (k.low + k.high) / 2 + 0.14,
+            b.trim,
+            "Wood",
+            0.62,
+          );
         }
         from = k.b;
       }
       wall(from, s.to, 0, high);
-      slab(s.from, s.to, high - 0.7, high, b.trim, "Wood", 0.9, { solid: false });
+      slab(s.from, s.to, high - 0.7, high, b.trim, "Wood", 0.9, {
+        solid: false,
+      });
     });
     lamps(r, high, put, top);
   });
@@ -590,30 +635,76 @@ function lamps(r: Room, high: number, put: Put, top: number) {
       const n = `Lamp_${r.id}_${i++}`;
       const range = Math.min(40, 12 + high * 0.9 + step * 0.5);
       const shine = (at: number[], size: number[], look: Look) => {
-        const bulb = put(n, at, size, r.glow, "Neon", { ...look, solid: false });
+        const bulb = put(n, at, size, r.glow, "Neon", {
+          ...look,
+          solid: false,
+        });
         bulb.Light = light("PointLight", r.glow, range, 0.9 * r.light);
-        bulb.$attributes = { Power: r.power, Room: r.id, Bright: 0.9 * r.light };
+        bulb.$attributes = {
+          Power: r.power,
+          Room: r.id,
+          Bright: 0.9 * r.light,
+        };
       };
       const y = top + high;
       if (r.lamps === "tubes") {
-        put(n + "Box", [x, y - 0.35, z], [1.6, 0.5, 7], "c9ccc6", "Metal", { solid: false });
+        put(n + "Box", [x, y - 0.35, z], [1.6, 0.5, 7], "c9ccc6", "Metal", {
+          solid: false,
+        });
         shine([x, y - 0.75, z], [0.5, 0.3, 6.4], {});
       } else if (r.lamps === "bulbs") {
-        put(n + "Cord", [x, y - 1.1, z], [0.12, 2.2, 0.12], "15120f", "Fabric", { solid: false });
-        put(n + "Shade", [x, y - 2.4, z], [2, 0.7, 2], "2e2a26", "Metal", { form: "round", solid: false });
+        put(
+          n + "Cord",
+          [x, y - 1.1, z],
+          [0.12, 2.2, 0.12],
+          "15120f",
+          "Fabric",
+          { solid: false },
+        );
+        put(n + "Shade", [x, y - 2.4, z], [2, 0.7, 2], "2e2a26", "Metal", {
+          form: "round",
+          solid: false,
+        });
         shine([x, y - 2.95, z], [0.8, 0.8, 0.8], { form: "ball" });
       } else if (r.lamps === "globes") {
-        put(n + "Rod", [x, y - 0.9, z], [0.2, 1.8, 0.2], "8a6d33", "Metal", { solid: false });
-        put(n + "Cap", [x, y - 1.8, z], [1.2, 0.4, 1.2], "8a6d33", "Metal", { form: "round", solid: false });
+        put(n + "Rod", [x, y - 0.9, z], [0.2, 1.8, 0.2], "8a6d33", "Metal", {
+          solid: false,
+        });
+        put(n + "Cap", [x, y - 1.8, z], [1.2, 0.4, 1.2], "8a6d33", "Metal", {
+          form: "round",
+          solid: false,
+        });
         shine([x, y - 2.8, z], [2, 2, 2], { form: "ball" });
       } else {
-        put(n + "Chain", [x, y - 2, z], [0.25, 4, 0.25], "8a6d33", "Metal", { solid: false });
-        put(n + "Ring", [x, y - 4.4, z], [7, 0.4, 7], "8a6d33", "Metal", { form: "round", solid: false });
-        put(n + "Bowl", [x, y - 4.9, z], [4.4, 0.7, 4.4], "6b5226", "Metal", { form: "round", solid: false });
+        put(n + "Chain", [x, y - 2, z], [0.25, 4, 0.25], "8a6d33", "Metal", {
+          solid: false,
+        });
+        put(n + "Ring", [x, y - 4.4, z], [7, 0.4, 7], "8a6d33", "Metal", {
+          form: "round",
+          solid: false,
+        });
+        put(n + "Bowl", [x, y - 4.9, z], [4.4, 0.7, 4.4], "6b5226", "Metal", {
+          form: "round",
+          solid: false,
+        });
         for (let k = 0; k < 8; k++) {
           const t = (k / 8) * Math.PI * 2;
-          put(`${n}Arm${k}`, [x + Math.cos(t) * 3.2, y - 3.7, z + Math.sin(t) * 3.2], [0.35, 1.1, 0.35], "f3e6c4", "SmoothPlastic", { form: "round", solid: false });
-          put(`${n}Drop${k}`, [x + Math.cos(t) * 2.4, y - 5.6, z + Math.sin(t) * 2.4], [0.4, 1, 0.4], "bcd2dc", "Glass", { form: "ball", solid: false });
+          put(
+            `${n}Arm${k}`,
+            [x + Math.cos(t) * 3.2, y - 3.7, z + Math.sin(t) * 3.2],
+            [0.35, 1.1, 0.35],
+            "f3e6c4",
+            "SmoothPlastic",
+            { form: "round", solid: false },
+          );
+          put(
+            `${n}Drop${k}`,
+            [x + Math.cos(t) * 2.4, y - 5.6, z + Math.sin(t) * 2.4],
+            [0.4, 1, 0.4],
+            "bcd2dc",
+            "Glass",
+            { form: "ball", solid: false },
+          );
         }
         shine([x, y - 5.6, z], [1.8, 1.8, 1.8], { form: "ball" });
       }
@@ -636,7 +727,9 @@ function door(b: Building, d: Door, put: Put, top: number) {
   ) =>
     put(
       name,
-      across ? [d.at + u, top + y, span.line + v] : [span.line + v, top + y, d.at + u],
+      across
+        ? [d.at + u, top + y, span.line + v]
+        : [span.line + v, top + y, d.at + u],
       across ? size : [size[2], size[1], size[0]],
       color,
       material,
@@ -647,7 +740,15 @@ function door(b: Building, d: Door, put: Put, top: number) {
   const frame = metal ? "6d7276" : b.trim;
   const stuff = metal ? "Metal" : "Wood";
   for (const s of [-1, 1])
-    box(`${n}_Post${s < 0 ? "L" : "R"}`, s * (w / 2 + 0.05), h / 2, 0, [0.7, h, 1.7], frame, stuff);
+    box(
+      `${n}_Post${s < 0 ? "L" : "R"}`,
+      s * (w / 2 + 0.05),
+      h / 2,
+      0,
+      [0.7, h, 1.7],
+      frame,
+      stuff,
+    );
   box(n + "_Head", 0, h + 0.2, 0, [w + 1.6, 0.8, 1.8], frame, stuff);
   if (d.kind === "arch") {
     box(n + "_Key", 0, h + 0.3, 0, [1.4, 1.4, 2], shade(b.trim, 1.35), "Wood");
@@ -692,26 +793,71 @@ function door(b: Building, d: Door, put: Put, top: number) {
             { solid: false },
           );
         const side = leaves === 1 ? 1 : i ? -1 : 1;
-        box(`${l}_Knob${v < 0 ? "A" : "B"}`, u + side * (wide / 2 - 0.55), h * 0.44, v * 0.5, [0.45, d.kind === "double" ? 1.8 : 0.45, 0.45], "b08d45", "Metal", { solid: false, form: "ball" });
+        box(
+          `${l}_Knob${v < 0 ? "A" : "B"}`,
+          u + side * (wide / 2 - 0.55),
+          h * 0.44,
+          v * 0.5,
+          [0.45, d.kind === "double" ? 1.8 : 0.45, 0.45],
+          "b08d45",
+          "Metal",
+          { solid: false, form: "ball" },
+        );
       }
     }
   } else if (d.kind === "lift") {
     for (const s of [-1, 1]) {
       const l = `${n}_L${s < 0 ? 1 : 2}`;
-      box(l, (s * (w - 0.7)) / 4, h / 2, 0, [(w - 0.7) / 2 - 0.04, h - 0.1, 0.5], d.color, "Metal");
-      box(l + "_Line", (s * (w - 0.7)) / 4, h / 2, 0, [0.3, h - 1.6, 0.62], shade(d.color, 0.7), "DiamondPlate", { solid: false });
+      box(
+        l,
+        (s * (w - 0.7)) / 4,
+        h / 2,
+        0,
+        [(w - 0.7) / 2 - 0.04, h - 0.1, 0.5],
+        d.color,
+        "Metal",
+      );
+      box(
+        l + "_Line",
+        (s * (w - 0.7)) / 4,
+        h / 2,
+        0,
+        [0.3, h - 1.6, 0.62],
+        shade(d.color, 0.7),
+        "DiamondPlate",
+        { solid: false },
+      );
     }
   } else if (d.kind === "shutter") {
     for (let i = 0; i < 6; i++) {
       const tall = (h - 0.2) / 6;
-      box(`${n}_L${i + 1}`, 0, tall * (i + 0.5), 0, [w - 0.7, tall - 0.08, i % 2 ? 0.5 : 0.36], i % 2 ? d.color : shade(d.color, 0.85), "Metal");
+      box(
+        `${n}_L${i + 1}`,
+        0,
+        tall * (i + 0.5),
+        0,
+        [w - 0.7, tall - 0.08, i % 2 ? 0.5 : 0.36],
+        i % 2 ? d.color : shade(d.color, 0.85),
+        "Metal",
+      );
     }
   } else {
     // A curtain can be walked through, but nobody sees through it.
     const folds = Math.max(4, Math.round(w / 0.9));
     for (let i = 0; i < folds; i++)
-      box(`${n}_Fold${i}`, ((i + 0.5) / folds - 0.5) * (w - 0.4), h / 2 - 0.1, i % 2 ? 0.16 : -0.16, [(w - 0.4) / folds + 0.12, h - 0.5, 0.32], i % 2 ? d.color : shade(d.color, 0.8), "Fabric", { solid: false });
-    box(n + "_Rod", 0, h - 0.2, 0, [w, 0.3, 0.3], "b08d45", "Metal", { solid: false });
+      box(
+        `${n}_Fold${i}`,
+        ((i + 0.5) / folds - 0.5) * (w - 0.4),
+        h / 2 - 0.1,
+        i % 2 ? 0.16 : -0.16,
+        [(w - 0.4) / folds + 0.12, h - 0.5, 0.32],
+        i % 2 ? d.color : shade(d.color, 0.8),
+        "Fabric",
+        { solid: false },
+      );
+    box(n + "_Rod", 0, h - 0.2, 0, [w, 0.3, 0.3], "b08d45", "Metal", {
+      solid: false,
+    });
   }
 }
 /** Hiding places and named spots, invisible, for the running game. */
@@ -726,20 +872,40 @@ export function markPlaces(
     const [fx, fz] = beside(h, deep + 1.6);
     const [ex, ez] = beside(h, deep + 0.1);
     const ghost: Look = { ghost: true };
-    put("Hide_" + h.id, [fx, top + 3, fz], [1, 1, 1], "ffffff", "Concrete", { ...ghost, tilt: [0, -h.turn, 0] });
-    put("HideIn_" + h.id, [h.at[0], top + 3, h.at[1]], [1, 1, 1], "ffffff", "Concrete", { ...ghost, tilt: [0, -h.turn, 0] });
-    put("HideEye_" + h.id, [ex, top + h.eyes, ez], [1, 1, 1], "ffffff", "Concrete", { ...ghost, tilt: [0, -h.turn, 0] });
+    put("Hide_" + h.id, [fx, top + 3, fz], [1, 1, 1], "ffffff", "Concrete", {
+      ...ghost,
+      tilt: [0, -h.turn, 0],
+    });
+    put(
+      "HideIn_" + h.id,
+      [h.at[0], top + 3, h.at[1]],
+      [1, 1, 1],
+      "ffffff",
+      "Concrete",
+      { ...ghost, tilt: [0, -h.turn, 0] },
+    );
+    put(
+      "HideEye_" + h.id,
+      [ex, top + h.eyes, ez],
+      [1, 1, 1],
+      "ffffff",
+      "Concrete",
+      { ...ghost, tilt: [0, -h.turn, 0] },
+    );
   }
   spotMarks(b.spots, put, top);
 }
-export function spotMarks(
-  spots: Building["spots"],
-  put: Put,
-  top: number,
-) {
+export function spotMarks(spots: Building["spots"], put: Put, top: number) {
   for (const [name, at] of Object.entries(spots))
-    put("Spot_" + name, [at[0], top + 3 + (at[2] ?? 0), at[1]], [1, 1, 1], "ffffff", "Concrete", {
-      ghost: true,
-      tilt: [0, -(at[3] ?? 0), 0],
-    });
+    put(
+      "Spot_" + name,
+      [at[0], top + 3 + (at[2] ?? 0), at[1]],
+      [1, 1, 1],
+      "ffffff",
+      "Concrete",
+      {
+        ghost: true,
+        tilt: [0, -(at[3] ?? 0), 0],
+      },
+    );
 }

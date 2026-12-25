@@ -12,6 +12,7 @@ import {
 import { loadLibrary, resolveConfig } from "./library.ts";
 import { sizeOfModel, type Line } from "./models.ts";
 import type { GameSpec } from "./spec.ts";
+import { storyScenes } from "./story.ts";
 
 /**
  * Who appears in a game and how its big moments look, designed for this one idea.
@@ -48,7 +49,7 @@ const acts =
   "idle walk run fly swim hop sneak sleep sit dance guard open attack slam cast hurt cheer roar jump appear die wave eat shake spin look".split(
     " ",
   );
-const ways = ["", "fall", "spring", "even"];
+const ways = ["", "fall", "spring", "even", "cut"];
 const heard =
   "coins reward gate finish lap slam alert fail deny open collect step hit swing smash hurt tick".split(
     " ",
@@ -128,6 +129,10 @@ export function momentsOf(spec: GameSpec): Record<string, string[]> {
       )
       .map(([on]) => [on, known[on] ?? []]),
     ...called(spec).map((name) => [name, ["called by code of this game"]]),
+    ...Object.entries(storyScenes(spec)).map(([name, when]) => [
+      name,
+      ["call, the story plays it: " + when],
+    ]),
   ]);
 }
 
@@ -424,7 +429,15 @@ export function reviewScenes(answer: unknown, spec: GameSpec) {
   }
   const models = spec.world?.site?.models ?? {};
   const moments = momentsOf(spec);
-  const byCode = called(spec);
+  const told = storyScenes(spec);
+  const byCode = [...called(spec), ...Object.keys(told)];
+  for (const name of Object.keys(told))
+    if (!full.some((s) => s.name === name))
+      findings.push(`Scene ${name} is missing: ${told[name]}`);
+  const speakers = (
+    (spec.systems.find((s) => s.id === "audio/voice")?.config?.speakers ??
+      []) as { key: string }[]
+  ).map((s) => s.key);
   const carries = ["boss", "angry", "beaten", "find"];
   const names = new Set<string>();
   for (const s of full) {
@@ -467,7 +480,16 @@ export function reviewScenes(answer: unknown, spec: GameSpec) {
       findings.push(
         `${where} takes the camera for ${s.seconds} s and comes often. At most 3 s, or every above 60`,
       );
-    if (s.seconds > 9 && s.on !== "join" && s.on !== "finish" && s.on !== "won")
+    // A story may take its time, somebody speaks in it and it can be skipped.
+    if (s.name in told && s.seconds > 40)
+      findings.push(`${where} is ${s.seconds} s long, at most 40 s`);
+    if (
+      !(s.name in told) &&
+      s.seconds > 9 &&
+      s.on !== "join" &&
+      s.on !== "finish" &&
+      s.on !== "won"
+    )
       findings.push(
         `${where} is ${s.seconds} s long, nobody watches more than 9 s`,
       );
@@ -496,6 +518,13 @@ export function reviewScenes(answer: unknown, spec: GameSpec) {
       if (c.what === "sound" && !heard.includes(c.text))
         findings.push(
           `${at}: the sound ${c.text} does not exist, there is ${heard.join(", ")}`,
+        );
+      if (
+        c.what === "say" &&
+        !speakers.some((k) => c.text.startsWith(k + ": "))
+      )
+        findings.push(
+          `${at}: text is "Speaker: line", speakers are ${speakers.join(", ") || "missing, audio/voice has none"}`,
         );
       if (c.what === "words" && !c.text) findings.push(`${at} says nothing`);
       if (c.what === "see" && c.size < 3)

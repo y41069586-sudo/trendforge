@@ -150,7 +150,7 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["ui/loading"]
 	S.style = ctx.systems["ui/style"]
 	S.models = ctx.systems["world/models"]
-	S.back, S.glow, S.line = cfg.back, cfg.glow, cfg.line
+	S.back, S.glow, S.line = Color3.fromHex(cfg.back), Color3.fromHex(cfg.glow), Color3.fromHex(cfg.line)
 	build()
 	ctx.systems["core/net"].Message:Connect(function(topic, data)
 		if topic == "loading" then

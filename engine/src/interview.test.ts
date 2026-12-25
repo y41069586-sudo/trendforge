@@ -176,3 +176,37 @@ test("answers are asked for once and own words reach the plan", () => {
   const fear = interview("Horror in an abandoned toy factory").map((q) => q.id);
   assert(!fear.includes("extras") && !fear.includes("also"));
 });
+
+test("a story in the dark is asked about friends, voice, danger and its end", () => {
+  const ids = (text: string) => interview(text).map((q) => q.id);
+  const horror = "A horror game in an old hotel";
+  assert(ids(horror).includes("tale"));
+  assert(!ids(horror).includes("voice"));
+  const answers = {
+    tale: { picks: ["yes"] },
+    team: { picks: ["friends"] },
+    voice: { picks: ["spoken"] },
+    danger: { own: "A very thin tailor" },
+    length: { picks: ["long"] },
+    ending: { picks: ["secret"] },
+  };
+  const whole = withAnswers(horror, answers);
+  for (const word of [
+    "chapters",
+    "lobby",
+    "subtitles",
+    "tailor",
+    "20 to 30",
+    "secret ending",
+  ])
+    assert(whole.includes(word), word + " is lost");
+  // What the idea says already is not asked again.
+  const said = ids(
+    "Horror mit Story: am Anfang eine Lobby für Freunde, eine Stimme mit Untertiteln, ein Monster, das man durchspielt, bis man gewinnt. 20 Minuten",
+  );
+  for (const id of ["tale", "team", "voice", "danger", "length", "ending"])
+    assert(!said.includes(id), id + " is asked although it is said");
+  // Nobody is asked about a story in a game without one.
+  for (const id of ["team", "voice", "danger", "length", "ending"])
+    assert(!ids("A tycoon").includes(id));
+});

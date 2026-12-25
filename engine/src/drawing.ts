@@ -71,7 +71,12 @@ export type Wanted = {
 /** One answer draws at most so many things. */
 export const batch = 14;
 /** What the plan names and nobody drew yet, place by place. */
-export function wantedModels(drawn: unknown, finds: Row[] = []): Wanted[] {
+export function wantedModels(
+  drawn: unknown,
+  finds: Row[] = [],
+  /** Things a story names: model and what it is there for. */
+  told: Record<string, string> = {},
+): Wanted[] {
   const w = drawn as Drawn;
   const known = new Set(Object.keys(w.site?.models ?? {}));
   const out: Wanted[] = [];
@@ -113,6 +118,18 @@ export function wantedModels(drawn: unknown, finds: Row[] = []): Wanted[] {
       ground: (place as Row | undefined)?.color,
     });
   });
+  for (const r of w.rooms ?? []) {
+    const hides = (r.area as { building?: { hides?: Placed[] } } | undefined)
+      ?.building?.hides;
+    const names = new Map<string, string>();
+    for (const name of used(hides).keys())
+      names.set(
+        name,
+        "somebody hides in it: 5 wide, 8 high, 4 deep, its front at -z has doors or slats",
+      );
+    add("Area " + r.id, names, { role: "building" });
+  }
+  add("The story", new Map(Object.entries(told)));
   const rest = used(w.site?.sky);
   if (w.site?.goods) rest.set(w.site.goods, "what players collect");
   for (const f of finds)
