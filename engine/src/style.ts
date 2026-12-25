@@ -155,7 +155,10 @@ export function readTone(
   const add = (by: Partial<Tone> = {}) => {
     for (const a of axes) tone[a] += by[a] ?? 0;
   };
-  for (const a of more.activities ?? []) add(doing[a]);
+  // What one does brings half its fun along when the words ask for fear.
+  const grave = tone.dread > 0.5 ? 0.5 : 1;
+  for (const a of more.activities ?? [])
+    add({ ...doing[a], play: (doing[a]?.play ?? 0) * grave });
   add(placed[more.place ?? ""]);
   // Interiors and stories without a telling word still have a genre.
   const genre = intent(prompt).flow?.options[0]?.genre;

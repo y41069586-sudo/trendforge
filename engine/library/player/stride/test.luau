@@ -34,6 +34,8 @@ return function(t: any)
 		t.expect(kind()).toBe("run")
 		s.next = 2
 		t.expect(kind()).toBe("train")
+		s.better = { name = "Belt", gain = 8 }
+		t.expect(kind()).toBe("buy")
 		s.power = 50
 		t.expect(kind()).toBe("run")
 		s.next = 3

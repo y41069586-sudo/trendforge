@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { writeProject } from "./build.ts";
-import { huntGate, rojoGate } from "./gates.ts";
-import { planHunt } from "./hunt.ts";
+import { giantGate, huntGate, rojoGate } from "./gates.ts";
+import { planGiant, planHunt } from "./hunt.ts";
 import { layMaze, mazeProblems } from "./maze.ts";
 import { siteProblems } from "./site.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
@@ -74,6 +74,36 @@ test("the sentence decides who hunts, the place decides the rest", () => {
   }
 });
 
+test("a chaser without a body here is said, never swapped in secret", () => {
+  const open = (t: string) => readBrief(t).open.join();
+  assert.match(open("Run away from a tsunami"), /chaser: tsunami/);
+  assert.match(open("Man wird von einem Schwein gejagt"), /chaser: schwein/);
+  assert.match(open("An obby with rising lava chasing you"), /chaser: lava/);
+  assert.match(open("Ein Rennspiel mit Polizei, die dich verfolgt"), /pursuit/);
+  for (const t of [
+    "Escape from the prison while a guard chases you",
+    "Ein Labyrinth, in dem dich etwas verfolgt",
+    "Players fetch coins out of a maze while a monster chases them",
+    "Escape from the evil grandma in a maze",
+  ])
+    assert.equal(open(t), "", t);
+  const names = hunt("escape from the evil grandma in a maze").mazes.map(
+    (m) => m.hunter.name,
+  );
+  assert.deepEqual(names, [
+    "The grandma",
+    "The angry grandma",
+    "The giant grandma",
+  ]);
+  // A job is no chaser.
+  assert.ok(
+    !hunt("cook as a chef in a restaurant. a monster chases you in a maze")
+      .mazes.map((m) => m.hunter.name)
+      .join()
+      .includes("chef"),
+  );
+});
+
 test("being hunted is understood, and so is not wanting it", () => {
   const has = (t: string) => readBrief(t).activities.includes("chase");
   assert.ok(has("Ein Labyrinth, in dem dich ein Monster verfolgt"));
@@ -136,4 +166,76 @@ test("all mazes can be emptied, and nobody is caught without a warning", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("on a course it comes from behind, whatever kind of course it is", () => {
+  const systems = (t: string) => compileWorld(t).systems.map((s) => s.id);
+  for (const t of [
+    "Ein Obby, bei dem dich ein Yeti verfolgt",
+    "+1 speed every step, escape from a robot that chases you",
+  ]) {
+    assert.ok(systems(t).includes("npc/giant"), t);
+    assert.ok(!systems(t).includes("npc/hunter"), t);
+    assert.deepEqual(readBrief(t).open, [], t);
+  }
+  assert.ok(!systems("Ein Obby mit Checkpoints").includes("npc/giant"));
+  assert.ok(!systems("Ein Obby ohne Verfolger").includes("npc/giant"));
+  // A maze stays a maze, also next to a course.
+  assert.ok(
+    systems("A parkour, and a maze where a monster chases you").includes(
+      "npc/hunter",
+    ),
+  );
+  const who = (t: string) =>
+    planGiant(t, "Snow", ["3fa7ff"], { future: false, fear: false }).cast.map(
+      (c) => c.name,
+    );
+  assert.deepEqual(who("ein yeti verfolgt dich"), [
+    "The yeti",
+    "The armored yeti",
+    "The giant yeti",
+    "The yeti king",
+  ]);
+  assert.equal(who("a giant guard chases you")[2], "The giant guard");
+  assert.equal(new Set(who("run from a monster")).size, who("").length);
+});
+
+test("somebody who runs gets away along the course, a dawdler does not", () => {
+  const dir = mkdtempSync(join(tmpdir(), "giant-"));
+  try {
+    const play = (change?: (config: Record<string, unknown>) => void) => {
+      const spec: GameSpec = parseSpec(
+        compileWorld("A parkour while a golem chases the players"),
+      );
+      change?.(spec.systems.find((x) => x.id === "npc/giant")!.config!);
+      const build = writeProject(spec, dir);
+      assert.equal(rojoGate(build).ok, true);
+      return giantGate(build);
+    };
+    const good = play();
+    assert.equal(good.ok, true, good.findings.join());
+    assert.ok(Number(good.evidence?.chaseEscapes) >= 3);
+    assert.ok(Number(good.evidence?.chaseWarned) >= 1.4);
+    // As fast as the players and always right behind them nobody gets away.
+    const deadly = play((c) =>
+      Object.assign(c, { pace: 1, lead: 1.5, warning: 0.6 }),
+    );
+    assert.equal(deadly.ok, false, JSON.stringify(deadly.evidence));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("next to something else to do the course is called for in turn", () => {
+  const share = (t: string) =>
+    (
+      compileWorld(t).systems.find((x) => x.id === "npc/giant")!.config as {
+        share: boolean;
+      }
+    ).share;
+  assert.equal(
+    share("A parkour with a golem that chases you, collect crystals on fields"),
+    true,
+  );
+  assert.equal(share("A parkour while a golem chases the players"), false);
 });

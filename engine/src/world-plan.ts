@@ -1,4 +1,4 @@
-import { drawOutfitter, planHunt, type HuntPlan } from "./hunt.ts";
+import { drawOutfitter, planGiant, planHunt, type HuntPlan } from "./hunt.ts";
 import { mazeSize } from "./maze.ts";
 import { createHash } from "node:crypto";
 import { intent } from "./intent.ts";
@@ -49,6 +49,7 @@ import {
   drawWorn,
   planFoes,
   type FoePlan,
+  strangerIn,
 } from "./foes.ts";
 import { chasesPlayers, fightsFoes } from "./interview.ts";
 import { calls, cover, modelOf, sight, sightsFor } from "./sights.ts";
@@ -1467,6 +1468,12 @@ export function readBrief(original: string) {
     (chosen.includes("climb") || chosen.includes("stride")) &&
     !/labyrinth|\bmazes?\b/.test(asked);
   if (behind) drop("chase");
+  // Being chased in a vehicle is another game than being hunted on foot.
+  if (
+    (chosen.includes("drive") || chosen.includes("fly")) &&
+    !/labyrinth|\bmazes?\b/.test(asked)
+  )
+    drop("chase");
   // Both run the one round every player sees, so the second one stays open.
   const second =
     chosen.includes("contest") && chosen.includes("survive")
@@ -1498,6 +1505,10 @@ export function readBrief(original: string) {
       text,
     );
   if (stride && !hunted) covered.add("avoid");
+  // Whoever has no body here is said so, nobody else takes the part in secret.
+  const stranger =
+    behind || chosen.includes("chase") ? strangerIn(asked) : undefined;
+  if (behind) for (const id of ["pursuit", "avoid", "hazard"]) covered.add(id);
   const place = launch
     ? homeOf(asked, launch.set)
     : themes.find((t) => t.words.test(asked))!;
@@ -1526,6 +1537,7 @@ export function readBrief(original: string) {
     open: [
       ...[...ids].filter((id) => !covered.has(id)),
       ...second.map((a) => "second round: " + a),
+      ...(stranger ? ["chaser: " + stranger] : []),
       ...new Set([...asked.matchAll(foreign)].map((m) => "game: " + m[0])),
       ...mechanics.unread.map((s) => "rule: " + s),
     ],
@@ -1563,6 +1575,13 @@ export function readBrief(original: string) {
   };
 }
 
+/** Who comes from behind on a course. */
+const giantOf = (brief: ReturnType<typeof readBrief>) =>
+  planGiant(brief.asked, brief.look.name, brief.look.accents, {
+    future: brief.tone.future > 0.45,
+    fear: brief.fear,
+    shared: brief.activities.length > 1,
+  });
 /** The same seed always brings the same enemies, for the map and its rules. */
 const huntOf = (brief: ReturnType<typeof readBrief>, seed: number) =>
   planHunt(
@@ -1637,6 +1656,7 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     if (ends[0].some((v, k) => v !== ends[1][k]))
       routes.push(route("Link" + (i + 1), "trail", own?.width ?? 10, ends));
   });
+  if (brief.behind) Object.assign(models, giantOf(brief).models);
   // Fields grow out of the ground of the theme, paths use the paving of its plaza.
   for (const r of rooms)
     if (
@@ -1932,6 +1952,12 @@ export function compileWorld(
             { metric: "secondsToFirstRescue", op: "lte", value: 90 },
           ]
         : []),
+      ...(brief.behind
+        ? [
+            { metric: "chaseEscapes", op: "gte", value: 3 },
+            { metric: "chaseClosest", op: "lte", value: 45 },
+          ]
+        : []),
       ...(has("react")
         ? [
             {
@@ -2086,6 +2112,19 @@ export function compileWorld(
                 goods: { ...hunt.goods, model: "Goods", scale: 1.15 },
                 gear: hunt.gear,
                 share: brief.activities.length > 1,
+              },
+            },
+          ]
+        : []),
+      ...(brief.behind
+        ? [
+            {
+              id: "npc/giant",
+              // Between tiles people hesitate, on speed stages they run through.
+              config: {
+                cast: giantOf(brief).cast,
+                pace: strides ? 0.72 : 0.52,
+                share: brief.activities.length > 1 && !strides,
               },
             },
           ]

@@ -418,6 +418,12 @@ function income(spec: Draft) {
       },
     );
   }
+  if (get("npc/giant"))
+    stats.push({
+      stat: "Escapes",
+      steps: [3, 30, 300],
+      label: (n) => `Get away ${short(n)} times`,
+    });
   const mazes = (get("npc/hunter")?.config?.mazes ?? []) as { value: number }[];
   if (mazes.length) {
     own(mazes[0].value * 9);

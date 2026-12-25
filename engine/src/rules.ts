@@ -157,6 +157,8 @@ type Clause = {
   /** "as long as" also undoes the effect when the event ends. */
   hold?: boolean;
 };
+const chases =
+  /\bchas(?:e|es|ing)\b|\bhunt(?:s|ing)?\b|\bverfolg(?:t|en)\b|\bjag(?:t|en)\b/iu;
 /** Event and effect of a sentence, whichever comes first. */
 function split(sentence: string): Clause | undefined {
   const s = sentence.trim().replace(/\s+/g, " ");
@@ -166,7 +168,8 @@ function split(sentence: string): Clause | undefined {
   const held =
     /^(?:solange|as long as|while)\s+(.+?),\s*(.+)$/iu.exec(s) ??
     /^(.+?),?\s+(?:solange|as long as|while)\s+(.+)$/iu.exec(s);
-  if (held) {
+  // "while a monster chases you" is the game itself, no plate and no door.
+  if (held && !chases.test(s)) {
     const first = /^(?:solange|as|while)\b/iu.test(s);
     return {
       event: held[first ? 1 : 2],

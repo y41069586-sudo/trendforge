@@ -38,7 +38,7 @@ local function finish(p: Player, route: Route, run: any, now: number)
 end
 
 -- Back to the last checkpoint of the course a player is running.
-local function rescue(p: Player)
+local function rescue(p: Player): boolean
 	local now = os.clock()
 	local character = p.Character
 	if not character or now - (rescued[p] or -1) < 0.6 then
@@ -61,6 +61,11 @@ local function rescue(p: Player)
 		end
 	end
 	return false
+end
+
+-- For whatever sends a player back, without anything else being lost.
+function S:Rescue(p: Player): boolean
+	return rescue(p)
 end
 
 function S:Init(cfg: any, ctx: any)

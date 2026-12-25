@@ -396,6 +396,42 @@ for name in wanted do
 		save_(name, true)
 	end
 end
+for name in wanted do
+	local id = name:match("^giant:([%w_]+)$")
+	local giant = world.system("npc/giant")
+	local course = id and giant and world.workspace:FindFirstChild("Map"):FindFirstChild(id)
+	if course then
+		local list = {}
+		while true do
+			local step = `Step{#list}_`
+			local tile = course:FindFirstChild(step .. "Top") or course:FindFirstChild(step .. "Mover")
+			if not tile then
+				break
+			end
+			table.insert(list, tile.CFrame * r.Vector3.new(0, tile.Size.Y / 2 + 3, 0))
+		end
+		local human = me.Character:FindFirstChildOfClass("Humanoid")
+		-- Waits on the third tile until it is close, seen over the shoulder.
+		for n = 1, math.min(3, #list) do
+			world.move(me, list[n])
+			world.run(if n == 1 then 0.6 else 9 / human.WalkSpeed)
+		end
+		for _ = 1, 200 do
+			local gap = me:GetAttribute("GiantGap")
+			if gap and gap < 13 then
+				break
+			end
+			world.run(0.05)
+		end
+		local at = me:GetAttribute("GiantAt")
+		local here = me.Character.PrimaryPart.Position
+		if at then
+			world.move(me, r.CFrame.lookAt(here, r.Vector3.new(at.X, here.Y, at.Z)))
+			world.run(0.05)
+		end
+		save_(name, true)
+	end
+end
 -- What players do in games without a launch, taken from their own scenarios.
 local acts: { [number]: { number } } = {}
 for name in wanted do

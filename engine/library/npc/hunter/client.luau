@@ -1,7 +1,7 @@
 --!strict
--- What being hunted feels like: a body that roams, stops, roars and runs, a red
--- edge on the side it comes from, a heart that beats faster, things that shine
--- in the corridors and lie on the back of whoever carries them.
+-- What being hunted feels like: a body that roams, stops, roars and runs, and
+-- things that shine in the corridors and pile up on the back of whoever carries
+-- them. The red edges and the heartbeat come from fx/dread.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ContextActionService = game:GetService("ContextActionService")
@@ -213,35 +213,7 @@ local function controls()
 	count.Parent = bag
 	S.models:Picture(bag, S.cfg.goods.model, UDim2.fromOffset(38, 38), UDim2.fromOffset(4, 6))
 	gui.Parent = player:WaitForChild("PlayerGui")
-	-- Four red edges, the one the hunter comes from is the strongest.
-	local edge = Instance.new("ScreenGui")
-	edge.Name = "Danger"
-	edge.ResetOnSpawn = false
-	edge.IgnoreGuiInset = true
-	edge.DisplayOrder = 0
-	local edges = {}
-	local places: { [string]: { any } } = {
-		Left = { UDim2.fromScale(0.2, 1), UDim2.fromScale(0, 0), 0 },
-		Right = { UDim2.fromScale(0.2, 1), UDim2.fromScale(0.8, 0), 180 },
-		Top = { UDim2.fromScale(1, 0.2), UDim2.fromScale(0, 0), 90 },
-		Bottom = { UDim2.fromScale(1, 0.24), UDim2.fromScale(0, 0.76), 270 },
-	}
-	for name, e in places do
-		local frame = Instance.new("Frame")
-		frame.Name = name
-		frame.Size, frame.Position = e[1], e[2]
-		frame.BackgroundColor3 = Color3.fromRGB(214, 26, 26)
-		frame.BorderSizePixel = 0
-		frame.BackgroundTransparency = 1
-		local gradient = Instance.new("UIGradient")
-		gradient.Rotation = e[3]
-		gradient.Transparency = NumberSequence.new(0, 1)
-		gradient.Parent = frame
-		frame.Parent = edge
-		edges[name] = frame
-	end
-	edge.Parent = player:WaitForChild("PlayerGui")
-	ui = { gui = gui, row = row, sprint = button, count = count, edges = edges }
+	ui = { gui = gui, row = row, sprint = button, count = count }
 	ContextActionService:BindAction("Sprint", function(_, state)
 		if state == Enum.UserInputState.Begin then
 			sprint()
@@ -268,31 +240,6 @@ local function screen()
 	ui.sprint.Text = if fast then S.style:Words("Run!") elseif left > 0 then tostring(math.ceil(left)) else S.style:Words("Sprint")
 	local n, most = (player:GetAttribute("Carried") :: number?) or 0, (player:GetAttribute("Limit") :: number?) or S.cfg.carry
 	ui.count.Text = `{n}/{most}`
-end
-local level, nextBeat = 0, 0
-local function pulse(now: number, step: number)
-	local dread = if closest < math.huge then S.rules.dread(closest, chased) else 0
-	level += (dread - level) * math.min(1, step * 5)
-	if dread > 0.12 and now >= nextBeat then
-		nextBeat = now + 1.15 - 0.7 * dread
-		S.feel:Note(-26, 0.35 + 0.55 * dread)
-		task.delay(0.16, function()
-			S.feel:Note(-29, 0.25 + 0.45 * dread)
-		end)
-	end
-	local camera, me = workspace.CurrentCamera, position()
-	if not ui.edges or not camera or not me then
-		return
-	end
-	local way = (danger - me) * Vector3.new(1, 0, 1)
-	way = if way.Magnitude > 0.1 then way.Unit else Vector3.zero
-	local side, ahead = way:Dot(camera.CFrame.RightVector), way:Dot(camera.CFrame.LookVector)
-	local beat = 0.85 + 0.15 * math.sin(now * (4 + 8 * dread))
-	local from: { [string]: number } = { Left = -side, Right = side, Top = ahead * 0.7, Bottom = -ahead }
-	for name, amount in from do
-		local strong = if chased or level > 0.35 then level * beat * (0.18 + 0.62 * math.max(0, amount)) else 0
-		ui.edges[name].BackgroundTransparency = 1 - math.clamp(strong, 0, 0.8)
-	end
 end
 local function gear(body: ScrollingFrame, window: any)
 	S.dock:List(body)
@@ -335,6 +282,7 @@ function S:Init(cfg: any, ctx: any)
 	S.style = ctx.systems["ui/style"]
 	S.dock = ctx.systems["ui/dock"]
 	S.feel = ctx.systems["fx/feel"]
+	S.dread = ctx.systems["fx/dread"]
 	S.short = ctx.shared["ui/hud"].short
 	effects = Instance.new("Folder")
 	effects.Name = "HuntViews"
@@ -385,7 +333,9 @@ function S:Start()
 		for _, p in Players:GetPlayers() do
 			pack(p, now)
 		end
-		pulse(now, step)
+		if closest < math.huge then
+			S.dread:Near(danger, S.rules.dread(closest, chased), chased)
+		end
 		if slow >= 0.2 then
 			slow = 0
 			screen()

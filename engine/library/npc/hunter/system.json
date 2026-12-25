@@ -17,7 +17,8 @@
     "ui/style",
     "ui/dock",
     "ui/hud",
-    "fx/feel"
+    "fx/feel",
+    "fx/dread"
   ],
   "config": {
     "mazes": {

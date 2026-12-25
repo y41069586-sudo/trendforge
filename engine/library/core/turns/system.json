@@ -1,7 +1,7 @@
 {
   "id": "core/turns",
   "title": "Who leads the player now",
-  "summary": "One goal at a time when a game has several things to do. Server :Speaks(player, id, options) returns true while the system `id` may write Objective, Hint and GoalAt, and keeps the player attribute Led on that id meanwhile. options: here (the player is where it takes place), last (os.clock of the last time it was played), wait (seconds without it after which it calls the player). Nobody is called off a course, out of a seat, out of a round (attribute Busy) or while another system leads. Whoever does not come within 40 seconds is left alone again. :Quiet(player, id) ends it. Used by npc/foes and npc/hunter.",
+  "summary": "One goal at a time when a game has several things to do. Server :Speaks(player, id, options) returns true while the system `id` may write Objective, Hint and GoalAt, and keeps the player attribute Led on that id meanwhile. options: here (the player is where it takes place), last (os.clock of the last time it was played), wait (seconds without it after which it calls the player). Nobody is called off a course, out of a seat, out of a round (attribute Busy) or while another system leads. Whoever does not come within 40 seconds is left alone again. :Quiet(player, id) ends it. Used by npc/foes, npc/hunter and npc/giant.",
   "genres": [
     "any"
   ],

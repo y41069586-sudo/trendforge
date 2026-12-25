@@ -338,6 +338,22 @@ while world.now - begin < longest do
 			bought += 1
 		end
 	end
+	-- A goal without a place on the map is a button with a red mark on it. People
+	-- read for a moment and press it.
+	local fresh = client.system("player/rebirth")
+	if fresh and tick_ % 20 == 0 and goalText == "Start over for a bonus" and clock() - since > 6 then
+		for _, w in client.system("ui/dock").windows do
+			if w.id == "Rebirth" then
+				w:Open()
+				world.run(between(1, 3))
+				if client.click(fresh.cfg.word) then
+					did("rebirth")
+				end
+				w:Close()
+				break
+			end
+		end
+	end
 	if wander and not aside and math.random() < 0.006 and #rooms > 0 then
 		aside = rooms[math.random(#rooms)].Position + r.Vector3.new(0, 3, 0)
 		until_ = world.now + 25

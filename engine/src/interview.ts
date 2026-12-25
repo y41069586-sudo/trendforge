@@ -70,7 +70,7 @@ export const fightsFoes = new RegExp(
 
 /** Somebody of the game comes after the player, who has to get away. */
 export const chasesPlayers =
-  /verfolg\w*|\bgejagt|\bjagt (?:dich|euch|uns|sie|alle|die spieler|spieler)|\bjag(?:t|en)\b[^.!?]{0,20}\b(?:hinterher|die spieler)|\bfliehe?n?\b|\bflücht\w*|\bentkomm\w*|\bentwisch\w*|\bchas(?:e|es|ed|ing)\b(?! (?:(?:your|their|his|her|my|our|the|an?|new|more) )*(?:dreams?|goals?|high ?scores?|records?|points|coins|fame|money|cash|success|wins|trophies|waves?|sunsets?)\b)|\bhunts? (?:you|them|players?|us|everyone|the players?)\b|\bhunted\b|\bhunting (?:you|them|players?)\b|\brun(?:s|ning)? away from|\bflee(?:s|ing)?\b|\bget away from|\bescap(?:e|es|ing) from\b|\blabyrinth\w*|\bmazes?\b|\bcatches? (?:you|them|players)\b/u;
+  /verfolg\w*|\bgejagt|\bjagt (?:dich|euch|uns|sie|alle|die spieler|spieler)|\bjag(?:t|en)\b[^.!?]{0,20}\b(?:hinterher|die spieler)|\b(?:dich|euch|uns) (?:\p{L}+ ){1,3}jag(?:t|en)\b|\b(?:lauf\w*|renn\w*) vor [^.!?]{1,30}\bweg\b|\bweglaufen\b|\bescape (?:from )?(?:your|the|an?|my) (?:\p{L}+ ){0,2}(?:dad(?:dy)?|mom|grand\p{L}+|granny|teacher|neighbou?r|principal|nanny|clown|killer|monster|zombies?|dragon|robot|golem|ghost|giant|yeti)\b|\bfliehe?n?\b|\bflücht\w*|\bentkomm\w*|\bentwisch\w*|\bchas(?:e|es|ed|ing)\b(?! (?:(?:your|their|his|her|my|our|the|an?|new|more) )*(?:dreams?|goals?|high ?scores?|records?|points|coins|fame|money|cash|success|wins|trophies|waves?|sunsets?)\b)|\bhunts? (?:you|them|players?|us|everyone|the players?)\b|\bhunted\b|\bhunting (?:you|them|players?)\b|\brun(?:s|ning)? away from|\bflee(?:s|ing)?\b|\bget away from|\bescap(?:e|es|ing) from\b|\blabyrinth\w*|\bmazes?\b|\bcatches? (?:you|them|players)\b/u;
 
 const acts = {
   launch:

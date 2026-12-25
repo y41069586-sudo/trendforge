@@ -25,12 +25,17 @@ end
 local function lead(p: Player)
 	local next = S:Stage(p)
 	local rebirth = S.systems["player/rebirth"]
+	local better = S.training:Next(p)
+	if better and (S.money:Balance(p, "Coins") or 0) < better.price then
+		better = nil
+	end
 	local title, hint, kind = S.rules.goal({
 		stages = S.cfg.stages,
 		next = next,
 		power = S.training:Power(p),
 		word = S.training.cfg.word,
 		short = S.short,
+		better = better,
 		rebirth = if rebirth then { need = rebirth:Need(p), factor = S.short(rebirth:Factor(p, 1)) } else nil,
 	})
 	p:SetAttribute("Stage", next)
@@ -42,6 +47,8 @@ local function lead(p: Player)
 	local at: Vector3? = nil
 	if kind == "train" then
 		at = S.training:Spot(S.training:Tier(p))
+	elseif kind == "buy" then
+		at = S.training:Spot(S.training:Tier(p) + 1)
 	elseif kind == "run" then
 		local active = S:Active(p)
 		at = if active then ends[active].to.Position else S:Entry(p, next)

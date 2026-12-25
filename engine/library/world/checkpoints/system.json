@@ -1,7 +1,7 @@
 {
   "id": "world/checkpoints",
   "title": "Ordered gates",
-  "summary": "Runs every route of world.site that has gates: tracks with laps, jump courses, runways and ring flights. Gates count only in order. The first starts the timer, the last gate or lap ends the run. Courses put a player who falls or touches a Kill part back on the last checkpoint and drive Mover parts. Server signals Passed(player, routeId, gate) and Finished(player, routeId, seconds). :Progress(player, routeId) returns a copy. Pays Coins once per finished run when economy/currency is present. Shows timer, lap and the next gate.",
+  "summary": "Runs every route of world.site that has gates: tracks with laps, jump courses, runways and ring flights. Gates count only in order. The first starts the timer, the last gate or lap ends the run. Courses put a player who falls or touches a Kill part back on the last checkpoint and drive Mover parts. Server signals Passed(player, routeId, gate) and Finished(player, routeId, seconds). :Progress(player, routeId) returns a copy. :Rescue(player) puts back on the last checkpoint of the course being run and fires Rescued(player, routeId, gate). Pays Coins once per finished run when economy/currency is present. Shows timer, lap and the next gate.",
   "genres": ["any"],
   "dependsOn": ["core/signal", "world/movers", "ui/style"],
   "config": {

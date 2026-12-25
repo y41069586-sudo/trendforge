@@ -387,6 +387,96 @@ const plans = {
       c,
     );
   },
+  /** An angry grown-up: thin hair, a moustache, braces over the shirt. */
+  person(r: Rig, rank: Rank, c: Tones) {
+    figure(
+      r,
+      rank,
+      {
+        skin: "e8b48c",
+        shirt: c.main,
+        trousers: "4a4f63",
+        hold: "none",
+        broad: 1.1,
+        face: () => {
+          r.both((s) =>
+            r.part("box", [s * 0.88, 5.35, 0.2], [0.3, 0.7, 1.2], "c9c4bb"),
+          );
+          r.part("box", [0, 4.95, -0.98], [0.42, 0.34, 0.3], "d99c74");
+          r.part("box", [0, 4.72, -0.92], [1.1, 0.28, 0.2], "c9c4bb");
+          r.part("box", [0, 4.45, -0.86], [0.6, 0.14, 0.1], "7a2f2a");
+        },
+        chest: () =>
+          r.both((s) =>
+            r.part("box", [s * 0.62, 3.3, -0.7], [0.26, 2.1, 0.1], c.second),
+          ),
+        arm: (_, s) =>
+          s > 0
+            ? r.part("box", [1.9, 1.85, -0.2], [1, 0.6, 1.1], "e8b48c")
+            : undefined,
+      },
+      c,
+    );
+  },
+  /** The same temper with a bun, glasses and an apron. */
+  lady(r: Rig, rank: Rank, c: Tones) {
+    figure(
+      r,
+      rank,
+      {
+        skin: "e8b48c",
+        shirt: c.main,
+        trousers: dark(c.main, 0.25),
+        hold: "none",
+        face: () => {
+          r.part("box", [0, 5.95, 0.15], [1.9, 0.5, 1.7], "d8d4cc");
+          r.part("box", [0, 5.2, 0.75], [1.9, 1.4, 0.4], "d8d4cc");
+          r.part("ball", [0, 6.55, 0.3], [1.1, 1.1, 1.1], "d8d4cc");
+          r.both((s) =>
+            r.part(
+              "roundZ",
+              [s * 0.42, 5.2, -0.93],
+              [0.72, 0.72, 0.08],
+              c.second,
+            ),
+          );
+          r.part("box", [0, 4.6, -0.86], [0.6, 0.14, 0.1], "8e2f3a");
+        },
+        chest: () => {
+          r.part("box", [0, 2.95, -0.72], [1.5, 1.9, 0.12], "f4efe4");
+          r.part("box", [0, 1.75, 0], [2.5, 1.1, 1.6], c.main);
+        },
+      },
+      c,
+    );
+  },
+  clown(r: Rig, rank: Rank, c: Tones) {
+    figure(
+      r,
+      rank,
+      {
+        skin: "f6f1ea",
+        shirt: c.main,
+        trousers: c.second,
+        hold: "none",
+        broad: 1.1,
+        face: () => {
+          r.both((s) =>
+            r.part("ball", [s * 1.05, 5.55, 0.1], [1.1, 1.3, 1.2], c.second),
+          );
+          r.part("ball", [0, 5, -1.02], [0.6, 0.6, 0.6], "e8362e");
+          r.part("box", [0, 4.55, -0.88], [1.2, 0.3, 0.12], "e8362e");
+          teeth(r, 4.55, -0.96, 0.8);
+        },
+        chest: () => {
+          r.part("round", [0, 4.35, 0], [2.6, 0.3, 2.2], "ffffff");
+          for (const y of [2.8, 3.6])
+            r.part("ball", [0, y, -0.78], [0.5, 0.5, 0.5], "ffd23f");
+        },
+      },
+      c,
+    );
+  },
   pirate(r: Rig, rank: Rank, c: Tones) {
     figure(
       r,
@@ -1463,12 +1553,8 @@ const named: [RegExp, Family, string, string][] = [
   [/pilz\w*|mushrooms?/, "mushroom", "Mushroom", "Mushrooms"],
   [/dämonen?|demons?|teufel\w*|devils?|\bimps?\b/, "imp", "Imp", "Imps"],
   [/drachen?|dragons?/, "dragon", "Dragon", "Dragons"],
-  [
-    /schnee(?:mann|männer\w*)|snowm[ae]n|yetis?/,
-    "snowman",
-    "Snowman",
-    "Snowmen",
-  ],
+  [/schnee(?:mann|männer\w*)|snowm[ae]n/, "snowman", "Snowman", "Snowmen"],
+  [/yetis?|schneemonster|snow ?beasts?/, "snowman", "Yeti", "Yetis"],
   [/pirat\w*|pirates?/, "pirate", "Pirate", "Pirates"],
   [
     /goblins?|kobold\w*|orks?|orcs?|räuber|bandit\w*/,
@@ -1490,8 +1576,89 @@ const named: [RegExp, Family, string, string][] = [
     "Cookies",
   ],
 ];
-const label = (f: Family) => {
-  const row = named.find((n) => n[1] === f)!;
+/** People count only as those who chase, "a chef" alone is somebody's job. */
+const people: [RegExp, Family, string, string][] = [
+  [
+    /grand(?:pa|father|dad)|gramps|\bopas?\b|großvater/,
+    "person",
+    "Grandpa",
+    "Grandpas",
+  ],
+  [/\bdad(?:dy)?\b|father|\bpapa\b|\bvater\b/, "person", "Dad", "Dads"],
+  [/neighbou?r|nachbar/, "person", "Neighbor", "Neighbors"],
+  [/teacher|lehrer/, "person", "Teacher", "Teachers"],
+  [/principal|schulleiter|direktor/, "person", "Principal", "Principals"],
+  [/\bchef|\bcook\b|\bkoch\b/, "person", "Chef", "Chefs"],
+  [/janitor|hausmeister/, "person", "Janitor", "Janitors"],
+  [/butcher|metzger/, "person", "Butcher", "Butchers"],
+  [
+    /doctor|doktor|\barzt\b|scientist|wissenschaftler/,
+    "person",
+    "Doctor",
+    "Doctors",
+  ],
+  [/killer|mörder|murderer|psychopath?/, "person", "Killer", "Killers"],
+  [
+    /burglar|einbrecher|\bthie(?:f|ves)\b|\bdieb/,
+    "person",
+    "Burglar",
+    "Burglars",
+  ],
+  [/farmer|bauern?\b/, "person", "Farmer", "Farmers"],
+  [
+    /grand(?:ma|mother)|grann(?:y|ies)|\bomas?\b|großmutter/,
+    "lady",
+    "Grandma",
+    "Grandmas",
+  ],
+  [/\bmom(?:my)?\b|\bmum\b|mother|\bmama\b|\bmutter\b/, "lady", "Mom", "Moms"],
+  [/nurse|krankenschwester/, "lady", "Nurse", "Nurses"],
+  [/nanny|babysitter/, "lady", "Nanny", "Nannies"],
+  [/clowns?|jokers?|jesters?|harlekin/, "clown", "Clown", "Clowns"],
+];
+const hunts =
+  "chas(?:e|es|ed|ing)|hunt(?:s|ed|ing)?|catch(?:es)?|escap\\w+|run(?:s|ning)? away|flee\\w*|get away|verfolg\\w*|gejagt|jag(?:t|en)|entkomm\\w*|flieh\\w*|flücht\\w*|entwisch\\w*|weglauf\\w*|\\bweg\\b";
+const near = (w: RegExp) =>
+  new RegExp(
+    `(?:${hunts})[^.!?]{0,36}(?:${w.source})|(?:${w.source})[^.!?]{0,36}(?:${hunts})`,
+    "u",
+  );
+const anybody =
+  /monster|ungeheuer|creatures?|kreatur\w*|beasts?|bestie|biest|enem(?:y|ies)|gegner|feind\w*|hunters?|jäger|verfolger|chasers?|villains?|bösewicht\w*|some(?:one|body|thing)|jemand|etwas|\bthem\b|\bit\b|\bhim\b|\bher\b|ihm|ihnen|\bothers?\b|anderen?|players?|spieler\w*|boss|entity|wesen/;
+/** Escaping from a place names nobody. */
+const rooms =
+  /prison|gefängnis\w*|jail|\bcell\b|zelle|school|schule|maze|labyrinth\w*|hospital|krankenhaus|asylum|island|insel|house|haus|home|building|gebäude|facility|\blab\w*|castle|burg|schloss|city|stadt|mansion|villa|hotel|backrooms?|dungeon|kerker|verlies|rooms?|raum|räume|world|welt|museum|bank|ship|schiff|station|tower|turm|basement|keller|forest|wald|cave|höhle|temple|tempel|tomb|grab|planet|space|weltraum|factory|fabrik|mall|store|shop|laden|supermarkt|zoo|park|farm|bunker|base|dimension|nightmare|alptraum|albtraum/;
+/** The noun of somebody who hunts and has no body here, or nothing. */
+export function strangerIn(text: string): string | undefined {
+  const t = text.normalize("NFKC").toLowerCase();
+  const the =
+    "(?:(?:an?|the|your|my|some|this|eine?[mnrs]?|de[mnr]|d(?:er|ie|as)|deine?[mnr]?) )";
+  const who = "((?:[\\p{L}-]+ ){0,2}?[\\p{L}-]+)";
+  const shapes = [
+    `(?:chased|hunted|followed) by ${the}?${who}(?=$|[ .,!?])`,
+    `(?:run(?:s|ning)? away|flee\\w*|get away|escap\\w+) from ${the}?((?:[\\p{L}-]+ ){0,2}[\\p{L}-]+)`,
+    `escape (?:from )?${the}?(?:giant|evil|angry|scary|crazy|creepy|mad|huge|hungry) ((?:[\\p{L}-]+ ){0,1}?[\\p{L}-]+)(?=$|[ .,!?])`,
+    `(?:${the}|with |by )${who} (?:(?:that|who|which) )?(?:(?:is|are) )?(?:chas(?:es|ing|e)|hunts?|hunting)\\b`,
+    `(?:von|vor) ${the}?${who} (?:gejagt|verfolgt|weg|flieh\\w*|flücht\\w*|davon\\w*)`,
+    `(?:entkomm\\w*|entwisch\\w*|flieh\\w* vor|flücht\\w* vor) ${the}((?:[\\p{L}-]+ ){0,2}[\\p{L}-]+)`,
+    `(?:dich|euch|uns|sie|spieler) ${the}?${who} (?:verfolg\\w*|jag(?:t|en))`,
+    `(?:verfolgt|jagt|jagen) (?:dich|euch|uns|sie|die spieler) ${the}${who}(?=$|[ .,!?])`,
+    `${the}${who} (?:dich|euch|uns|sie|alle|die spieler|spieler) (?:verfolg\\w*|jag(?:t|en))`,
+  ];
+  const known = [...named, ...people].map(([w]) => w);
+  for (const shape of shapes)
+    for (const m of t.matchAll(new RegExp(shape, "gu"))) {
+      const said = m[1];
+      if ([...known, guards, anybody, rooms].some((w) => w.test(said))) return;
+      if (/^(?:while|and|und|when|wenn|who|that|to|dass?)$/.test(said))
+        continue;
+      return said.split(" ").at(-1);
+    }
+}
+/** One figure can go by several names, the one that was said wins. */
+const label = (f: Family, text = "") => {
+  const rows = [...named, ...people].filter((n) => n[1] === f);
+  const row = rows.find(([w]) => w.test(text)) ?? rows[0];
   return [row[2], row[3]] as const;
 };
 /** Who lives where when nobody is named, weak ones first. */
@@ -1528,6 +1695,9 @@ const attacks: Record<Family, "leap" | "slam" | "spit" | "charge"> = {
   imp: "leap",
   dragon: "spit",
   snowman: "spit",
+  person: "charge",
+  lady: "charge",
+  clown: "leap",
 };
 const others = ["leap", "charge", "slam", "spit"] as const;
 /** Quicker or slower than a person walks, who does 16. */
@@ -1559,6 +1729,9 @@ const homes: Record<Family, string> = {
   imp: "Ember pit",
   dragon: "Dragon ridge",
   snowman: "Snow fort",
+  person: "Back yard",
+  lady: "Back garden",
+  clown: "Fairground",
 };
 const bossTitle: Partial<Record<Family, string>> = {
   knight: "Dark king",
@@ -1580,6 +1753,8 @@ const nativeOf = (place: string, fear: boolean): Family[] => [
 ];
 const guards =
   /wächter\w*|wärter\w*|aufseher\w*|guards?\b|wardens?\b|polizist\w*|polizei|police\w*|\bcops?\b/;
+/** Grown-ups come back angrier and larger, never in armour. */
+export const grown = (f: Family) => people.some(([, p]) => p === f);
 /** Who is named in a sentence, who lives there otherwise and what to call them. */
 export function foeWords(
   text: string,
@@ -1591,7 +1766,14 @@ export function foeWords(
     .normalize("NFKC")
     .toLowerCase()
     .replace(/\bgiant (?=\p{L})|\briesen-?(?=\p{L})/gu, "");
-  const asked = named.filter(([w]) => w.test(t)).map((n) => n[1]);
+  const asked = [
+    ...new Set(
+      [
+        ...people.filter(([w]) => near(w).test(t)),
+        ...named.filter(([w]) => w.test(t)),
+      ].map((n) => n[1]),
+    ),
+  ];
   // Somebody on guard is built like a knight, or like a robot in the future.
   const guard: Family | undefined = guards.test(t)
     ? more.future
@@ -1601,7 +1783,7 @@ export function foeWords(
   return {
     asked: guard && !asked.includes(guard) ? [guard, ...asked] : asked,
     native: nativeOf(place, more.fear),
-    called: (f: Family) => (f === guard ? "Guard" : label(f)[0]),
+    called: (f: Family) => (f === guard ? "Guard" : label(f, t)[0]),
   };
 }
 export type FoePlan = ReturnType<typeof planFoes>;
@@ -1613,20 +1795,21 @@ export function planFoes(
   roll: () => number,
 ) {
   const { future, fear } = more;
-  let t = text.normalize("NFKC").toLowerCase();
+  const said = text.normalize("NFKC").toLowerCase();
+  let t = said;
   // "Zombies and a zombie boss" has zombies too, "a dragon boss" has none.
   let asBoss: Family | undefined;
   for (const [w, family] of named) {
-    const said = new RegExp(
+    const boss = new RegExp(
       `boss\\w*[^.,!?]{0,24}(?:${w.source})|(?:${w.source})[^.,!?]{0,12}boss\\w*`,
       "gu",
     );
-    if (!said.test(t)) continue;
+    if (!boss.test(t)) continue;
     asBoss = family;
-    t = t.replace(said, " ");
+    t = t.replace(boss, " ");
     break;
   }
-  const asked = named.filter(([w]) => w.test(t)).map((n) => n[1]);
+  const asked = [...new Set(named.filter(([w]) => w.test(t)).map((n) => n[1]))];
   // In the dark they have to be seen.
   accents = accents.map((c) => (fear ? blend(c, "ffffff", 0.18) : c));
   const native = nativeOf(place, fear).filter(
@@ -1661,7 +1844,7 @@ export function planFoes(
     const tones = look(i);
     const { lines, limbs } = drawFoe(family, rank, tones);
     models[model] = lines;
-    const [one, many] = label(family);
+    const [one, many] = label(family, said);
     const add = asked.length === 1 ? form[i] : "";
     return {
       name: add ? add + low(one) : one,
@@ -1695,7 +1878,7 @@ export function planFoes(
   models.FoeBoss = lines;
   const boss = {
     ...kinds[2],
-    name: bossTitle[leader] ?? `${label(leader)[0]} king`,
+    name: bossTitle[leader] ?? `${label(leader, said)[0]} king`,
     many: "Bosses",
     area: "Lair",
     model: "FoeBoss",

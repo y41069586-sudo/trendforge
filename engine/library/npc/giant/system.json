@@ -1,0 +1,109 @@
+{
+  "id": "npc/giant",
+  "title": "Chased along a course",
+  "summary": "Something comes after every player on their own along the course routes of world.site (jump courses and speed stages): it wakes with a warning when somebody leaves a checkpoint, leaps from tile to tile behind them, keeps a pace that is a share of their own walking speed and is never far behind. Checkpoints are safe, reaching the next one is getting away. Whoever it reaches goes back to the last checkpoint and loses nothing else, and gets more time after each catch. The more courses somebody has finished, the stronger the one that comes and the more a finish pays (Coins of economy/currency, saved). Needs world/checkpoints. Server signals Woke(player, name), Caught(player, name), Escaped(player, name, closest), Changed(player, name) when the next one takes over. :Chase(player) returns a copy. Attributes GiantAt, GiantState (warn, run, strike), GiantGap in studs, GiantForm its place in the cast. Each player only sees their own. Body from npc/body, fear from fx/dread. With share it takes its turn in guiding the player (core/turns).",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/signal",
+    "core/save",
+    "world/checkpoints",
+    "world/models",
+    "npc/body",
+    "ui/style",
+    "fx/feel",
+    "fx/dread",
+    "core/turns"
+  ],
+  "config": {
+    "cast": {
+      "type": "list",
+      "maxItems": 8,
+      "default": [],
+      "description": "Who comes after the players, the strongest last",
+      "items": {
+        "type": "object",
+        "description": "One of them",
+        "fields": {
+          "name": {
+            "type": "string",
+            "maxLength": 28,
+            "description": "Shown name"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Key of its model"
+          },
+          "limbs": {
+            "type": "string",
+            "maxLength": 600,
+            "description": "Limbs as ranges of parts with their joint"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.3,
+            "max": 8,
+            "default": 1,
+            "description": "Size of the model"
+          },
+          "size": {
+            "type": "number",
+            "min": 0.5,
+            "max": 10,
+            "default": 6,
+            "description": "Width in studs, tiles are about 8 wide"
+          },
+          "finishes": {
+            "type": "integer",
+            "min": 0,
+            "max": 100000,
+            "default": 0,
+            "description": "Finished courses after which it takes over"
+          },
+          "coins": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000,
+            "default": 0,
+            "description": "Coins for each finish while it is the one"
+          }
+        }
+      }
+    },
+    "pace": {
+      "type": "number",
+      "min": 0.2,
+      "max": 1,
+      "default": 0.52,
+      "description": "Share of the walking speed of whoever is chased"
+    },
+    "lead": {
+      "type": "number",
+      "min": 1.5,
+      "max": 20,
+      "default": 4,
+      "description": "Seconds of walking it is behind at most"
+    },
+    "warning": {
+      "type": "number",
+      "min": 0.6,
+      "max": 6,
+      "default": 1.4,
+      "description": "Seconds between waking and running"
+    },
+    "turn": {
+      "type": "number",
+      "min": 5,
+      "max": 600,
+      "default": 100,
+      "description": "With share: seconds without a course after which it calls players"
+    },
+    "share": {
+      "type": "boolean",
+      "default": false,
+      "description": "Another system guides too. The course then speaks when it is its turn and sets the attribute Led to giant meanwhile"
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { sculptor } from "./creatures.ts";
-import { drawFoe, foeWords } from "./foes.ts";
+import { drawFoe, foeWords, grown, type Family } from "./foes.ts";
 import { layMaze } from "./maze.ts";
 import { blend, partsOf, type Line } from "./models.ts";
 import { hull } from "./shapes.ts";
@@ -109,6 +109,67 @@ const threat = (f: string) =>
     : ["golem", "dragon"].includes(f)
       ? 2
       : 1;
+const forms = ["", "armored ", "giant "];
+const moods = ["", "angry ", "giant ", "unstoppable "];
+/** Scale and width of a figure that has to fit into a space. */
+function fit(lines: Line[], wide: number, high: number) {
+  const parts = partsOf(lines);
+  const span =
+    2 *
+    Math.max(
+      ...parts.map((p) =>
+        Math.max(
+          Math.abs(p.offset[0]) + hull(p)[0] / 2,
+          Math.abs(p.offset[2]) + hull(p)[2] / 2,
+        ),
+      ),
+    );
+  const top = Math.max(...parts.map((p) => p.offset[1] + hull(p)[1] / 2));
+  const scale = Number(Math.min(wide / span, high / top, 2.2).toFixed(2));
+  return { scale, size: Number((span * scale * 0.72).toFixed(1)) };
+}
+/** One who comes from behind along a course and leaps from tile to tile. */
+export function planGiant(
+  text: string,
+  place: string,
+  accents: string[],
+  more: { future: boolean; fear: boolean; shared?: boolean },
+) {
+  const { asked, native, called } = foeWords(text, place, more);
+  // One who is named comes back stronger. Otherwise others take over, giants last.
+  const cast: [Family, 0 | 1 | 2 | 3][] = asked.length
+    ? ([0, 1, 2, 3] as const).map((rank) => [
+        asked[Math.min(rank, asked.length - 1)],
+        rank,
+      ])
+    : [...native.filter((f) => f !== "slime").slice(0, 4)]
+        .sort((a, b) => threat(a) - threat(b))
+        .map((f, i) => [f, i > 1 ? 2 : 1]);
+  const models: Record<string, Line[]> = {};
+  return {
+    models,
+    cast: cast.map(([family, rank], i) => {
+      const { lines, limbs } = drawFoe(family, grown(family) ? 0 : rank, {
+        main: blend(accents[i % accents.length], "ffffff", more.fear ? 0.2 : 0),
+        second: accents[(i + 1) % accents.length],
+        glow: "ff4a36",
+      });
+      const model = "Giant" + (i + 1);
+      models[model] = lines;
+      const name = small(called(family));
+      return {
+        name: `The ${grown(family) ? moods[rank] + name : rank === 3 ? name + " king" : forms[rank] + name}`,
+        model,
+        limbs,
+        // Each one a little larger than the one before.
+        ...fit(lines, 7.4 + i * 0.9, 9.5 + i),
+        // Next to other things to do the courses get fewer visits.
+        finishes: (more.shared ? [0, 3, 6, 12] : [0, 3, 8, 16])[i],
+        coins: [10, 25, 60, 120][i],
+      };
+    }),
+  };
+}
 export type HuntPlan = ReturnType<typeof planHunt>;
 const small = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export const oneOf = (many: string) =>
@@ -135,7 +196,7 @@ export function planHunt(
     const family = cast[i % cast.length];
     const rank = (alone ? i : i === 2 ? 1 : 0) as 0 | 1 | 2;
     const model = "Hunter" + (i + 1);
-    const { lines, limbs } = drawFoe(family, rank, {
+    const { lines, limbs } = drawFoe(family, grown(family) ? 0 : rank, {
       main: blend(
         accents[i % accents.length],
         fear ? "ffffff" : accents[i % accents.length],
@@ -145,23 +206,7 @@ export function planHunt(
       glow: "ff4a36",
     });
     models[model] = lines;
-    // As large as a corridor allows, so it fills the way behind you.
-    const parts = partsOf(lines);
-    const span =
-      2 *
-      Math.max(
-        ...parts.map((p) =>
-          Math.max(
-            Math.abs(p.offset[0]) + hull(p)[0] / 2,
-            Math.abs(p.offset[2]) + hull(p)[2] / 2,
-          ),
-        ),
-      );
-    const high = Math.max(...parts.map((p) => p.offset[1] + hull(p)[1] / 2));
-    const scale = Number(
-      Math.min([9, 9.6, 10.2][i] / span, 11.5 / high, 2.2).toFixed(2),
-    );
-    const form = alone ? ["", "armored ", "giant "][i] : "";
+    const form = !alone ? "" : (grown(family) ? moods : forms)[i];
     return {
       area: "Maze" + (i + 1),
       rows: layMaze([5, 6, 7][i], [5, 6, 7][i], {
@@ -175,8 +220,8 @@ export function planHunt(
         name: `The ${form}${small(called(family))}`,
         model,
         limbs,
-        scale,
-        size: Number((span * scale * 0.72).toFixed(1)),
+        // As large as a corridor allows, so it fills the way behind you.
+        ...fit(lines, [9, 9.6, 10.2][i], 11.5),
         speed: [14, 14.8, 15.6][i],
         sight: [38, 44, 50][i],
       },

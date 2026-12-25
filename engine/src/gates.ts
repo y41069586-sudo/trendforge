@@ -248,6 +248,16 @@ export function huntGate(result: BuildResult): GateResult {
   );
 }
 
+/** Runs from whatever comes along the courses, once too slowly on purpose. */
+export function giantGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "giant",
+    "scripts/check-giant.luau",
+    result.placeFile,
+    "RISEBRICK_GIANT ",
+  );
+}
+
 /** Fights its way from the first weapon to the boss and tries to cheat. */
 export function foesGate(result: BuildResult): GateResult {
   return runEvidenceGate(
@@ -392,6 +402,8 @@ export function runGates(result: BuildResult): GateResult[] {
     results.push(foesGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/hunter"))
     results.push(huntGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("npc/giant"))
+    results.push(giantGate(result));
   if (results.every((g) => g.ok) && result.order.includes("core/rules"))
     results.push(mechanicsGate(result));
   if (results.every((g) => g.ok) && result.scenarios)
