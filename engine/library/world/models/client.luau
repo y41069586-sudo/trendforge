@@ -3,12 +3,33 @@ local S = {} :: any
 function S:Init(_cfg: any, ctx: any)
 	S.rules = ctx.shared["world/models"]
 	S.skin = ctx.systems["world/skin"]
+	S.figures = ctx.systems["world/figures"]
 	S.book = ctx.world and ctx.world.site and ctx.world.site.models or {}
 end
 function S:Make(name: string, options: any): Model
 	local model = S.rules.build(assert(S.book[name], "Unknown model " .. name), options)
 	S.skin:Mark(model, name, options)
 	return model
+end
+-- Pictures show the same figure as the game, as soon as it is made.
+function S:Pose(model: Model, name: string)
+	if not S.figures or not S.figures:Has(name) then
+		return
+	end
+	task.spawn(function()
+		local old = {}
+		for _, part in model:GetChildren() do
+			if part:IsA("BasePart") and part.Name ~= "Root" then
+				old[#old + 1] = part
+			end
+		end
+		local ok, rig = pcall(S.figures.Dress, S.figures, model, name, { still = true, loose = true })
+		if ok and rig then
+			for _, part in old do
+				part.Transparency = 1
+			end
+		end
+	end)
 end
 -- A model as a small picture in a window. `flat` lays long things across it.
 function S:Picture(parent: Instance, model: string, size: UDim2, at: UDim2, flat: boolean?)
@@ -38,5 +59,6 @@ function S:Picture(parent: Instance, model: string, size: UDim2, at: UDim2, flat
 	end
 	thing.Parent = view
 	view.Parent = parent
+	S:Pose(thing, model)
 end
 return S

@@ -1,0 +1,12 @@
+{
+  "id": "world/figures",
+  "title": "Sculpted figures that move",
+  "summary": "Shows models of world/models as sculpted figures with bones, in place of their parts. They move by themselves: whoever goes somewhere walks, runs, hops, flies or swims, whoever stands breathes. Only models with a figure designed for this game are shown this way. An attribute Act on a model (server or client) makes it do something once: attack, slam, cast, hurt, cheer, roar, jump, appear, die, wave, eat, shake, spin, look. Or until told otherwise: idle, walk, run, fly, swim, hop, sneak, sleep, sit, dance, guard. Set Act to the empty string to give it back to itself. Client :Dress(model, name, {coat, scale}) for models built elsewhere, :Act(model, act), :Rig(model). Meshes come with the game and need the experience setting Allow Mesh / Image APIs, otherwise the parts stay visible.",
+  "genres": ["any"],
+  "config": {
+    "near": { "type": "number", "min": 20, "max": 200, "default": 70, "description": "Studs up to which every frame counts" },
+    "far": { "type": "number", "min": 60, "max": 600, "default": 170, "description": "Studs beyond which figures only follow their place" },
+    "budget": { "type": "number", "min": 1, "max": 12, "default": 3, "description": "Milliseconds per frame for new figures" },
+    "lively": { "type": "boolean", "default": false, "description": "Standing figures do something small now and then and greet players" }
+  }
+}

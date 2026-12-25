@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
  */
 import { productionRules } from "./workshop.ts";
 import { cargoRule } from "./formula.ts";
+import { addFigures, type Figures } from "./figures.ts";
 import { workspaceFor, assetsFor } from "./world.ts";
 import { execFileSync } from "node:child_process";
 import {
@@ -44,6 +45,8 @@ export type BuildResult = {
   rewardSource?: string;
   accountSource?: string;
   ready?: { minimum: number; capacity: number };
+  /** What was sculpted for it and what stayed parts. */
+  figures?: Figures;
   /** An open world with areas and routes. */
   site?: boolean;
   /** File with the scenarios to play. */
@@ -199,7 +202,10 @@ export function writeProject(
   writeFileSync(join(projectDir, ".risebrick"), "generated");
   const config = {
     assets: assetsFor(spec.assets),
-    world: spec.world,
+    // Recipes are for the workshop, the game gets the finished figures.
+    world: spec.world?.site?.figures
+      ? { ...spec.world, site: { ...spec.world.site, figures: undefined } }
+      : spec.world,
     multiplayer: spec.multiplayer,
     story: spec.story,
     meta: {
@@ -216,6 +222,8 @@ export function writeProject(
     join(src, "shared", "Config.json"),
     JSON.stringify(config, null, 2),
   );
+  // Figures designed for this game. Without Blender the parts stay.
+  const figures = configs["world/figures"] ? addFigures(spec, projectDir) : undefined;
 
   const project = {
     name: slugify(spec.meta.title),
@@ -260,6 +268,7 @@ export function writeProject(
   const scenarios = spec.scenarios?.length ? join(projectDir, "scenarios.json") : undefined;
   if (scenarios) writeFileSync(scenarios, JSON.stringify(spec.scenarios, null, 2));
   return {
+    figures,
     scenarios,
     projectDir,
     placeFile: join(projectDir, "game.rbxlx"),

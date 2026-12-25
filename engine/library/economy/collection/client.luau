@@ -68,6 +68,9 @@ local function fill(body: ScrollingFrame, window: any)
 			camera.CFrame = CFrame.lookAt(Vector3.new(0.8, 0.88, -1.7) * tall, Vector3.new(0, tall * 0.44, 0))
 			model.Parent = view
 			view.Parent = cell
+			if known then
+				S.models:Pose(model, kind.model)
+			end
 		end
 		local name = dock:Print(cell, ground, "body", if known then kind.name else "???", UDim2.new(1, -8, 0, 20), UDim2.new(0, 4, 1, -40), 15)
 		name.TextXAlignment = Enum.TextXAlignment.Center

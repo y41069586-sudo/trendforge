@@ -1,0 +1,1090 @@
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { availableParallelism, tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { z } from "zod";
+import { line, pattern, type Line } from "./models.ts";
+import type { GameSpec } from "./spec.ts";
+
+/**
+ * Sculpted figures. A recipe is data: bones and the forms on them. Blender turns
+ * it into meshes (scripts/sculpt.py), the game loads them (library/world/figures).
+ * A game only gets figures somebody designed for this very idea, there is no stock
+ * and nothing is converted by itself. Without Blender the line models stay.
+ */
+const n = z.number().finite();
+const spot = z.tuple([
+  n.min(-40).max(40),
+  n.min(-40).max(60),
+  n.min(-40).max(40),
+]);
+const size = z.tuple([
+  n.min(0.02).max(60),
+  n.min(0.02).max(60),
+  n.min(0.02).max(60),
+]);
+const tilt = z.tuple([n, n, n]);
+const hex = z.string().regex(/^[0-9a-f]{6}$/);
+const color = z.union([hex, z.array(hex).min(1).max(5)]);
+const boneName = z.string().regex(/^[A-Z][A-Za-z]{0,15}$/);
+export const materials = [
+  "SmoothPlastic",
+  "Plastic",
+  "Metal",
+  "Glass",
+  "Neon",
+  "Fabric",
+  "Wood",
+] as const;
+const path = z
+  .array(z.tuple([n, n, n, n.min(0.02).max(30)]))
+  .min(2)
+  .max(12);
+const outline = z
+  .array(z.tuple([n, n]))
+  .min(3)
+  .max(24);
+const Form = z.strictObject({
+  form: z.enum(["ball", "egg", "box", "can", "ring", "tube", "leaf"]),
+  at: spot.optional(),
+  size: size.optional(),
+  tilt: tilt.optional(),
+  color: color.optional(),
+  /** How softly it flows into the forms before it. */
+  melt: n.min(0.005).max(5).optional(),
+  /** How sharply its colour begins. */
+  edge: n.min(0).max(10).optional(),
+  round: n.min(0.01).max(5).optional(),
+  path: path.optional(),
+  steps: z.int().min(2).max(40).optional(),
+  outline: outline.optional(),
+  sharp: z.boolean().optional(),
+  thick: n.min(0.02).max(10).optional(),
+  puff: n.min(0).max(5).optional(),
+  bend: n.min(-1).max(1).optional(),
+  /** Takes away instead of adding: mouths, holes. */
+  cut: z.boolean().optional(),
+});
+const Paint = z.strictObject({
+  paint: z.enum(["patch", "bands", "dots"]),
+  form: z.enum(["ball", "box", "can"]).optional(),
+  at: spot.optional(),
+  size: size.optional(),
+  tilt: tilt.optional(),
+  color,
+  soft: n.min(0.02).max(5).optional(),
+  clear: n.min(0).max(1).optional(),
+  from: n.optional(),
+  wide: n.min(0.02).max(20).optional(),
+  every: n.min(0.1).max(20).optional(),
+  teeth: z.int().min(0).max(40).optional(),
+  tooth: n.min(0).max(5).optional(),
+  sharp: z.boolean().optional(),
+  count: z.int().min(1).max(90).optional(),
+  round: n.min(0.01).max(5).optional(),
+});
+const common = {
+  bone: boneName,
+  /** The same on the other side, a bone ending in L gets its twin in R. */
+  mirror: z.boolean().optional(),
+  material: z.enum(materials).optional(),
+  clear: n.min(0).max(0.95).optional(),
+  plain: z.boolean().optional(),
+};
+const tris = z.int().min(40).max(6000).optional();
+const Piece = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...common,
+    kind: z.literal("soft"),
+    shapes: z.array(Form).min(1).max(40),
+    paints: z.array(Paint).max(16).optional(),
+    cells: z.int().min(8).max(110).optional(),
+    fold: n.min(0.05).max(5).optional(),
+    tris,
+  }),
+  z.strictObject({
+    ...common,
+    kind: z.enum(["block", "wedge", "can"]),
+    at: spot,
+    size,
+    tilt: tilt.optional(),
+    color,
+    round: n.min(0.01).max(5).optional(),
+    steps: z.int().min(1).max(3).optional(),
+    taper: n.min(-1).max(0.95).optional(),
+    sides: z.int().min(5).max(40).optional(),
+  }),
+  z.strictObject({
+    ...common,
+    kind: z.literal("gem"),
+    at: spot,
+    size,
+    tilt: tilt.optional(),
+    color,
+    sides: z.int().min(4).max(12).optional(),
+    cut: z.boolean().optional(),
+  }),
+  z.strictObject({
+    ...common,
+    kind: z.literal("lathe"),
+    at: spot.optional(),
+    tilt: tilt.optional(),
+    /** Radius and height from the bottom to the top. */
+    profile: z
+      .array(z.tuple([n.min(0).max(30), n]))
+      .min(2)
+      .max(24),
+    color,
+    sides: z.int().min(5).max(48).optional(),
+  }),
+  z.strictObject({
+    ...common,
+    kind: z.literal("eye"),
+    at: spot,
+    size,
+    tilt: tilt.optional(),
+    look: z.enum(["open", "bead", "burn"]).optional(),
+    iris: hex.optional(),
+    dark: hex.optional(),
+    white: hex.optional(),
+    pupil: n.min(0.2).max(0.85).optional(),
+    gaze: z.tuple([n.min(-0.5).max(0.5), n.min(-0.5).max(0.5)]).optional(),
+  }),
+  z.strictObject({
+    ...common,
+    kind: z.literal("shell"),
+    at: spot,
+    size,
+    color,
+    inside: hex.optional(),
+    paints: z.array(Paint).max(12).optional(),
+    count: z.int().min(4).max(10).optional(),
+    cells: z.int().min(20).max(90).optional(),
+    tris,
+  }),
+]);
+export const Recipe = z.strictObject({
+  bones: z.record(
+    boneName,
+    z.strictObject({ at: spot, parent: boneName.optional() }),
+  ),
+  pieces: z.array(Piece).min(1).max(70),
+  /** Habits of its own, on top of walking, flying and so on. */
+  moves: z
+    .array(
+      z.strictObject({
+        bone: boneName,
+        kind: z.enum(["swing", "spin"]),
+        axis: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+        move: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+        by: n.min(-90).max(90),
+        speed: n.min(-900).max(900),
+        phase: n.optional(),
+      }),
+    )
+    .max(16)
+    .optional(),
+  tris: z.int().min(200).max(12000).optional(),
+  /** A thing and no creature: only its own habits move it. */
+  stiff: z.boolean().optional(),
+});
+export type Recipe = z.infer<typeof Recipe>;
+type Piece = Recipe["pieces"][number];
+type V = [number, number, number];
+
+/** What a model has to know to sculpt. */
+export const figureHow = [
+  'Whatever lives, is carried, hatches, fights or is the star of the game is sculpted: instead of lines the model is { "figure": { "bones": …, "pieces": … } }. Houses, blocks, tiles and ground stay lines.',
+  "Bones name what turns and where: Body first, then Head, Jaw, LegL, ArmL, WingL, TipL, Tail, Fluke, FinL, HornL, EarL, Prop or Halo with parent. A bone or a mirrored piece ending in L gets its twin in R by itself, +x is L. Legs hang on nothing or on Body. The engine walks, runs, flies, swims, hops, attacks, cheers and sleeps with these names, so use them.",
+  "One soft piece per bone: its shapes flow into each other by melt (0.1 to 0.6), colours run from below to above when color is a list of three (darker, main, lighter). paints lie on the skin: patch for bellies and cheeks, bands with teeth for stripes, dots. A mouth is a shape with cut.",
+  "Eyes decide if it is loved: kind eye, large (a fifth of the head or more), at the front (-z), a little below the middle of the head, mirrored. look bead for small animals, burn for evil ones.",
+  "A strong outline comes first: one part far too big (head, claws, wings, jaw), the rest small. 6 to 20 pieces, tris 2000 to 4000 for creatures, less for things. Neon only for what really glows. stiff true for things.",
+];
+/** One small creature, complete. Shows the order of things, not a look to copy. */
+export const figureExample = {
+  figure: {
+    bones: {
+      Body: { at: [0, 0.8, 0] },
+      Head: { at: [0, 1.9, -0.1], parent: "Body" },
+      EarL: { at: [0.6, 3.3, 0], parent: "Head" },
+      LegL: { at: [0.5, 0.6, 0] },
+      Tail: { at: [0, 1, 0.9], parent: "Body" },
+    },
+    pieces: [
+      {
+        bone: "Body",
+        kind: "soft",
+        shapes: [
+          {
+            form: "egg",
+            at: [0, 1.2, 0],
+            size: [2, 2, 1.8],
+            color: ["c9701f", "ff9d3c", "ffc978"],
+          },
+        ],
+        paints: [
+          {
+            paint: "patch",
+            at: [0, 1, -0.9],
+            size: [1.3, 1.5, 0.9],
+            color: "fff0d4",
+          },
+        ],
+      },
+      {
+        bone: "Head",
+        kind: "soft",
+        shapes: [
+          {
+            form: "ball",
+            at: [0, 2.7, -0.1],
+            size: [2.8, 2.3, 2.3],
+            color: ["e0852c", "ff9d3c", "ffc978"],
+          },
+          {
+            form: "ball",
+            at: [0, 2.3, -1.15],
+            size: [1, 0.7, 0.7],
+            color: "fff0d4",
+            melt: 0.25,
+          },
+          {
+            form: "ball",
+            at: [0, 2.12, -1.6],
+            size: [0.5, 0.24, 0.5],
+            cut: true,
+            color: "5a2230",
+          },
+        ],
+      },
+      {
+        bone: "EarL",
+        kind: "soft",
+        mirror: true,
+        shapes: [
+          {
+            form: "egg",
+            at: [0.75, 3.8, 0],
+            size: [0.7, 1.2, 0.35],
+            tilt: [0, 0, -18],
+            color: ["ff9d3c", "7a3d14"],
+          },
+        ],
+      },
+      {
+        bone: "Head",
+        kind: "eye",
+        mirror: true,
+        at: [0.62, 2.8, -1.15],
+        size: [0.72, 0.86, 0.12],
+        iris: "2f8f5b",
+      },
+      {
+        bone: "LegL",
+        kind: "soft",
+        mirror: true,
+        shapes: [
+          {
+            form: "ball",
+            at: [0.5, 0.3, -0.1],
+            size: [0.7, 0.6, 0.95],
+            color: "7a3d14",
+          },
+        ],
+      },
+      {
+        bone: "Tail",
+        kind: "soft",
+        shapes: [
+          {
+            form: "tube",
+            path: [
+              [0, 1, 0.8, 0.5],
+              [0, 1.4, 1.5, 0.8],
+              [0, 2.2, 1.9, 0.3],
+            ],
+            color: ["ff9d3c", "fff0d4"],
+          },
+        ],
+      },
+    ],
+    tris: 2600,
+  },
+} satisfies { figure: Recipe };
+
+/** What a schema cannot say. Empty means it can be sculpted. */
+export function recipeProblems(name: string, value: unknown): string[] {
+  const parsed = Recipe.safeParse(value);
+  if (!parsed.success)
+    return parsed.error.issues
+      .slice(0, 6)
+      .map((i) => `Figure ${name}: ${i.path.join(".")} ${i.message}`);
+  const { bones, pieces, moves } = parsed.data;
+  const out: string[] = [];
+  const known = new Set(Object.keys(bones));
+  for (const b of Object.keys(bones))
+    if (b.endsWith("L")) known.add(b.slice(0, -1) + "R");
+  for (const [b, v] of Object.entries(bones)) {
+    let at: string | undefined = v.parent;
+    for (let i = 0; at; i++) {
+      if (!bones[at]) out.push(`Figure ${name}: bone ${b} hangs on nothing`);
+      if (!bones[at] || i > 12) break;
+      if (at === b) out.push(`Figure ${name}: bone ${b} hangs on itself`);
+      at = bones[at].parent;
+    }
+  }
+  const shell = pieces.some((p) => p.kind === "shell");
+  pieces.forEach((p, i) => {
+    const where = `Figure ${name}: piece ${i + 1}`;
+    if (!known.has(p.bone) && !(shell && p.bone === "Shell"))
+      out.push(`${where} sits on the unknown bone ${p.bone}`);
+    for (const s of p.kind === "soft" ? p.shapes : []) {
+      if (
+        s.form === "tube" ? !s.path : s.form === "leaf" ? !s.outline : !s.size
+      )
+        out.push(
+          `${where}: ${s.form} needs ${s.form === "tube" ? "path" : s.form === "leaf" ? "outline" : "size"}`,
+        );
+    }
+    if (p.kind === "soft" && p.shapes.every((s) => s.cut))
+      out.push(`${where} only takes away`);
+    for (const c of p.kind === "soft" || p.kind === "shell"
+      ? (p.paints ?? [])
+      : [])
+      if (
+        c.paint === "patch"
+          ? !c.size
+          : c.paint === "dots"
+            ? !(c.size && c.count && c.wide)
+            : !c.wide
+      )
+        out.push(
+          `${where}: ${c.paint} needs ${c.paint === "patch" ? "size" : c.paint === "dots" ? "size, count and wide" : "wide"}`,
+        );
+  });
+  for (const m of moves ?? [])
+    if (!known.has(m.bone))
+      out.push(`Figure ${name}: a habit moves the unknown bone ${m.bone}`);
+  return out;
+}
+
+// From lines to a recipe ---------------------------------------------------
+type Part = {
+  form: string;
+  at: V;
+  size: V;
+  color: string;
+  material: string;
+  tilt: V;
+  i: number;
+};
+const partOf = (text: Line, i: number): Part => {
+  const [form, at, size, color, material, tilt] = text.split("|");
+  const three = (v: string) => v.split(",").map(Number) as V;
+  return {
+    form,
+    at: three(at),
+    size: three(size),
+    color,
+    material,
+    tilt: tilt ? three(tilt) : [0, 0, 0],
+    i: i + 1,
+  };
+};
+const light = (c: string) =>
+  [0, 2, 4].reduce(
+    (v, k, j) =>
+      v + (parseInt(c.slice(k, k + 2), 16) / 255) * [0.3, 0.59, 0.11][j],
+    0,
+  );
+const mixed = (a: string, b: string, t: number) =>
+  [0, 2, 4]
+    .map((k) => {
+      const [p, q] = [a, b].map((c) => parseInt(c.slice(k, k + 2), 16));
+      return Math.round(Math.max(0, Math.min(255, p + (q - p) * t)))
+        .toString(16)
+        .padStart(2, "0");
+    })
+    .join("");
+/** Lit from above: a little darker below, a little warmer on top. */
+const shaded = (c: string) =>
+  light(c) < 0.12 || light(c) > 0.97
+    ? c
+    : [mixed(c, "2a1140", 0.16), c, mixed(c, "fff6d0", 0.2)];
+const round = (p: Part) => p.form === "ball" || p.form === "egg";
+const glows = (p: Part) =>
+  ["Neon", "Glass", "Metal", "ForceField", "DiamondPlate"].includes(p.material);
+const far = (a: V, b: V) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+/** Share of the way from the middle of a ball to its skin, below 1 is inside. */
+const depth = (at: V, m: Part) =>
+  Math.hypot(...at.map((v, k) => ((v - m.at[k]) * 2) / m.size[k]));
+const r2 = (v: number) => Math.round(v * 1000) / 1000 + 0;
+const r3 = (v: V) => v.map(r2) as V;
+
+type Joint = { name: string; from: number; to: number; at: V };
+export const jointsOf = (limbs: string): Joint[] =>
+  limbs.split(";").map((text) => {
+    const [name, range, at] = text.trim().split(" ");
+    const [from, to] = range.split("-").map(Number);
+    return { name, from, to, at: at.split(",").map(Number) as V };
+  });
+
+/** Finds eyes: something very dark right in front of something white. */
+function eyesOf(parts: Part[]) {
+  const eyes: { white?: Part; dark: Part; all: Part[] }[] = [];
+  const used = new Set<Part>();
+  const whites = parts.filter(
+    (p) => round(p) && p.color === "ffffff" && !glows(p),
+  );
+  const darks = parts.filter(
+    (p) => round(p) && light(p.color) < 0.16 && !glows(p),
+  );
+  for (const dark of darks.sort((a, b) => b.size[1] - a.size[1])) {
+    if (used.has(dark)) continue;
+    const white = whites
+      .filter((w) => !used.has(w) && w.size[1] > dark.size[1] * 1.05)
+      .sort((a, b) => far(a.at, dark.at) - far(b.at, dark.at))[0];
+    const near =
+      white && far(white.at, dark.at) < Math.max(...white.size) * 0.75;
+    const twin = darks.find(
+      (o) =>
+        o !== dark &&
+        Math.abs(o.at[0] + dark.at[0]) <
+          0.12 * Math.max(1, Math.abs(dark.at[0])) &&
+        Math.abs(o.at[1] - dark.at[1]) < 0.1 &&
+        Math.abs(o.size[1] - dark.size[1]) < 0.1,
+    );
+    if (!near && !twin) continue;
+    const outer = near ? white : dark;
+    // The small lights in an eye belong to it.
+    const all = [
+      ...(near ? [white] : []),
+      dark,
+      ...parts.filter(
+        (p) =>
+          p !== dark &&
+          p !== outer &&
+          !used.has(p) &&
+          Math.max(...p.size) < Math.max(...outer.size) * 0.7 &&
+          far(p.at, outer.at) < Math.max(...outer.size) * 0.8 &&
+          (p.color === "ffffff" || light(p.color) < 0.16),
+      ),
+    ];
+    all.forEach((p) => used.add(p));
+    eyes.push({ white: near ? white : undefined, dark, all });
+  }
+  return { eyes, used };
+}
+
+/** Which part turns with which joint, for figures nobody described. */
+function rigOf(parts: Part[], eyes: ReturnType<typeof eyesOf>) {
+  const bones: Recipe["bones"] = {};
+  const of = new Map<Part, string>();
+  const low = (p: Part) => p.at[1] - p.size[1] / 2;
+  const top = (p: Part) => p.at[1] + p.size[1] / 2;
+  const tall = Math.max(...parts.map(top));
+  const wide = Math.max(...parts.map((p) => Math.abs(p.at[0]) + p.size[0] / 2));
+  bones.Body = { at: [0, r2(tall * 0.3), 0] };
+  parts.forEach((p) => of.set(p, "Body"));
+  if (!eyes.eyes.length) return { bones, of };
+  const mass = (p: Part) => p.size[0] * p.size[1] * p.size[2];
+  const solids = parts.filter(
+    (p) => !eyes.used.has(p) && Math.min(...p.size) > tall * 0.12,
+  );
+  const trunk = [...solids].sort((a, b) => mass(b) - mass(a))[0];
+  const face = eyes.eyes[0].white ?? eyes.eyes[0].dark;
+  const head = [...solids].sort(
+    (a, b) => Math.abs(depth(face.at, a) - 1) - Math.abs(depth(face.at, b) - 1),
+  )[0];
+  if (!trunk || !head) return { bones, of };
+  const put = (name: string, list: Part[], at: V, parent = "Body") => {
+    if (!list.length) return;
+    bones[name] = { at: r3(at), ...(parent ? { parent } : {}) };
+    list.forEach((p) => of.set(p, name));
+  };
+  const free = () => parts.filter((p) => of.get(p) === "Body" && p !== trunk);
+  if (head !== trunk && head.at[1] > trunk.at[1]) {
+    const neck =
+      Math.max(low(head), Math.min(top(trunk), head.at[1])) - 0.05 * tall;
+    put(
+      "Head",
+      free().filter(
+        (p) =>
+          p === head ||
+          eyes.used.has(p) ||
+          (depth(p.at, head) < 1.75 && p.at[1] > neck) ||
+          (p.at[1] > head.at[1] && low(p) > neck),
+      ),
+      [head.at[0], neck, head.at[2] + head.size[2] * 0.12],
+    );
+  } else
+    // The head is the body, its eyes and mouth stay on it.
+    parts.filter((p) => eyes.used.has(p)).forEach((p) => of.set(p, "Body"));
+  const pair = (
+    name: string,
+    list: Part[],
+    joint: (l: Part[], s: number) => V,
+    parent?: string,
+  ) => {
+    for (const s of [-1, 1]) {
+      const own = list.filter((p) => Math.sign(p.at[0]) === s);
+      if (own.length)
+        put(name + (s < 0 ? "R" : "L"), own, joint(own, s), parent);
+    }
+  };
+  const inner = (l: Part[], s: number): V => {
+    const p = [...l].sort((a, b) => Math.abs(a.at[0]) - Math.abs(b.at[0]))[0];
+    return [
+      s * Math.max(0.05, Math.abs(p.at[0]) - p.size[0] * 0.35),
+      p.at[1] + p.size[1] * 0.2,
+      p.at[2],
+    ];
+  };
+  const feet = free().filter(
+    (p) =>
+      !eyes.used.has(p) &&
+      low(p) < tall * 0.12 &&
+      top(p) < tall * 0.45 &&
+      Math.abs(p.at[0]) > wide * 0.06 &&
+      p.size[0] < wide * 1.1,
+  );
+  const hip = (l: Part[], s: number): V => {
+    const p = [...l].sort((a, b) => top(b) - top(a))[0];
+    return [s * Math.abs(p.at[0]), top(p) - p.size[1] * 0.1, p.at[2]];
+  };
+  const zs = feet.map((p) => p.at[2]);
+  if (feet.length && Math.max(...zs) - Math.min(...zs) > trunk.size[2] * 0.45) {
+    const middle = (Math.max(...zs) + Math.min(...zs)) / 2;
+    pair(
+      "LegF",
+      feet.filter((p) => p.at[2] < middle),
+      hip,
+      "",
+    );
+    pair(
+      "LegB",
+      feet.filter((p) => p.at[2] >= middle),
+      hip,
+      "",
+    );
+  } else pair("Leg", feet, hip, "");
+  const beside = free().filter(
+    (p) =>
+      !eyes.used.has(p) &&
+      Math.abs(p.at[0]) + p.size[0] / 2 > trunk.size[0] * 0.52 &&
+      Math.abs(p.at[0]) > trunk.size[0] * 0.33,
+  );
+  if (beside.length) {
+    const reach = Math.max(
+      ...beside.map((p) => Math.abs(p.at[0]) + p.size[0] / 2),
+    );
+    const flat = beside.filter(
+      (p) => Math.min(...p.size) < Math.max(...p.size) * 0.3,
+    ).length;
+    pair(
+      flat * 2 >= beside.length && reach > trunk.size[0] * 0.75
+        ? "Wing"
+        : "Arm",
+      beside,
+      inner,
+    );
+  }
+  const behind = free().filter(
+    (p) => p.at[2] > trunk.at[2] + trunk.size[2] * 0.42 && low(p) > tall * 0.04,
+  );
+  if (behind.length)
+    put("Tail", behind, [
+      0,
+      behind[0].at[1],
+      trunk.at[2] + trunk.size[2] * 0.42,
+    ]);
+  return { bones, of };
+}
+
+/**
+ * The same thing, sculpted: round parts flow into each other, thin spots become
+ * paint, blocks get soft edges, eyes get an iris and a light.
+ */
+export function recipeOf(lines: readonly Line[], limbs?: string): Recipe {
+  const parts = lines.map(partOf);
+  const eyes = eyesOf(parts);
+  const alive = !!limbs || eyes.eyes.length > 0;
+  let { bones, of } = rigOf(
+    parts,
+    alive ? eyes : { eyes: [], used: new Set() },
+  );
+  if (limbs) {
+    const joints = jointsOf(limbs);
+    const tall = Math.max(...parts.map((p) => p.at[1] + p.size[1] / 2));
+    bones = {};
+    for (const j of joints)
+      bones[j.name] = {
+        at: j.at,
+        ...(j.name === "Body" ||
+        /^Leg/.test(j.name) ||
+        !joints.some((o) => o.name === "Body")
+          ? {}
+          : { parent: "Body" }),
+      };
+    bones.Body ??= { at: [0, r2(tall * 0.3), 0] };
+    of = new Map(
+      parts.map((p) => [
+        p,
+        joints.find((j) => p.i >= j.from && p.i <= j.to)?.name ?? "Body",
+      ]),
+    );
+  }
+  const pieces: Piece[] = [];
+  const tall = Math.max(...parts.map((p) => p.at[1] + p.size[1] / 2));
+  const deepest = [...parts]
+    .filter((p) => !eyes.used.has(p) && !glows(p))
+    .sort(
+      (a, b) =>
+        b.size[0] * b.size[1] * b.size[2] - a.size[0] * a.size[1] * a.size[2],
+    )[0];
+  for (const bone of Object.keys(bones)) {
+    const own = parts.filter((p) => of.get(p) === bone && !eyes.used.has(p));
+    const masses = own.filter(
+      (p) =>
+        round(p) &&
+        !glows(p) &&
+        Math.min(...p.size) > Math.max(...p.size) * 0.34 &&
+        Math.max(...p.size) > tall * 0.09,
+    );
+    const soft: Part[] = [];
+    const paint: Part[] = [];
+    const rest: Part[] = [];
+    for (const p of own) {
+      const inside = masses.some((m) => m !== p && depth(p.at, m) < 1.06);
+      const thin = Math.min(...p.size) < Math.max(...p.size) * 0.38;
+      if (
+        round(p) &&
+        !glows(p) &&
+        inside &&
+        (thin || Math.max(...p.size) < tall * 0.09)
+      )
+        paint.push(p);
+      else if (round(p) && !glows(p) && alive) soft.push(p);
+      else rest.push(p);
+    }
+    if (soft.length) {
+      const reach = Math.max(...soft.map((p) => Math.max(...p.size)));
+      pieces.push({
+        bone,
+        kind: "soft",
+        cells: Math.round(Math.min(84, 40 + (reach / tall) * 44)),
+        tris: Math.round(300 + 1700 * Math.min(1, reach / tall)),
+        shapes: soft.map((p) => ({
+          form: p.form as "ball" | "egg",
+          at: p.at,
+          size: p.size,
+          tilt: p.tilt,
+          color: shaded(p.color),
+          melt: r2(Math.max(0.03, Math.min(...p.size) * 0.22)),
+          edge: 3,
+        })),
+        ...(paint.length
+          ? {
+              paints: paint.slice(0, 16).map((p) => ({
+                paint: "patch" as const,
+                at: p.at,
+                // Through the skin, however it has moved while it melted.
+                size: p.size.map((v) => r2(Math.max(v, tall * 0.07))) as V,
+                tilt: p.tilt,
+                color: p.color,
+              })),
+            }
+          : {}),
+      });
+    } else rest.push(...paint);
+    for (const p of rest) {
+      const material = (materials as readonly string[]).includes(p.material)
+        ? (p.material as (typeof materials)[number])
+        : p.material === "ForceField"
+          ? "Glass"
+          : "SmoothPlastic";
+      const base = {
+        bone,
+        at: p.at,
+        size: p.size,
+        tilt: p.tilt,
+        color: glows(p) ? p.color : shaded(p.color),
+        ...(material === "SmoothPlastic" ? {} : { material }),
+        ...(material === "Glass" ? { clear: 0.35 } : {}),
+      };
+      const small = Math.min(...p.size);
+      if (round(p))
+        pieces.push({
+          bone,
+          kind: "soft",
+          material,
+          ...(material === "Glass" ? { clear: 0.35 } : {}),
+          cells: 22,
+          tris: Math.max(
+            60,
+            Math.min(320, Math.round((Math.max(...p.size) / tall) * 900)),
+          ),
+          shapes: [
+            {
+              form: p.form as "ball" | "egg",
+              at: p.at,
+              size: p.size,
+              tilt: p.tilt,
+              color: base.color,
+            },
+          ],
+        });
+      else if (p.form.startsWith("round")) {
+        // A lying post is an upright one, turned.
+        const [w, h, d] = p.size;
+        const lying = p.form === "roundX" ? 1 : p.form === "roundZ" ? 2 : 0;
+        const turned = p.tilt.some((v) => v);
+        if (lying && turned)
+          pieces.push({
+            ...base,
+            kind: "block",
+            round: r2(small * 0.3),
+            steps: 3,
+          });
+        else
+          pieces.push({
+            ...base,
+            kind: "can",
+            size: lying === 1 ? [h, w, d] : lying === 2 ? [w, d, h] : p.size,
+            tilt: lying === 1 ? [0, 0, 90] : lying === 2 ? [90, 0, 0] : p.tilt,
+            round: r2(Math.max(0.01, small * 0.14)),
+            sides: Math.max(...p.size) < tall * 0.12 ? 10 : 18,
+          });
+      } else if (p.form.startsWith("slope")) {
+        const quarter = Number(p.form.slice(5));
+        const [w, h, d] = p.size;
+        pieces.push({
+          ...base,
+          kind: "wedge",
+          size: quarter % 2 ? [d, h, w] : [w, h, d],
+          tilt: p.tilt.some((v) => v)
+            ? [p.tilt[0], p.tilt[1] - 90 * quarter, p.tilt[2]]
+            : [0, -90 * quarter, 0],
+          round: r2(Math.max(0.01, small * 0.1)),
+        });
+      } else
+        pieces.push({
+          ...base,
+          kind: "block",
+          round: r2(Math.max(0.01, Math.min(small * 0.24, 0.22))),
+          steps: Math.max(...p.size) > tall * 0.2 ? 2 : 1,
+        });
+    }
+  }
+  for (const e of eyes.eyes) {
+    const outer = e.white ?? e.dark;
+    const tone = deepest?.color ?? "3b6fff";
+    const [x, y, z] = outer.at;
+    pieces.push({
+      bone: of.get(outer) ?? "Body",
+      kind: "eye",
+      at: [x, y, r2(z - outer.size[2] * 0.2)],
+      size: [
+        outer.size[0],
+        outer.size[1],
+        r2(Math.min(0.12, outer.size[0] * 0.12)),
+      ],
+      tilt: [0, r2(-Math.sign(x) * Math.min(26, Math.abs(x) * 14)), 0],
+      ...(e.white
+        ? {
+            iris: mixed(tone, "1a2a8a", 0.55),
+            pupil: r2(
+              Math.min(0.8, Math.max(0.5, e.dark.size[1] / outer.size[1])),
+            ),
+          }
+        : { look: "bead" as const, dark: e.dark.color }),
+    });
+  }
+  return {
+    bones,
+    pieces: pieces.slice(0, 70),
+    tris: alive ? 2400 : 1200,
+    ...(alive ? {} : { stiff: true }),
+  };
+}
+
+/** The other way round: parts for wherever meshes are not allowed. */
+export function linesOf(recipe: Recipe): Line[] {
+  const out: Line[] = [];
+  const first = (c?: string | string[]) =>
+    Array.isArray(c) ? c[Math.floor(c.length / 2)] : (c ?? "ffffff");
+  const legal = (m?: string) =>
+    m === "Metal" || m === "Neon" || m === "Glass" ? m : "SmoothPlastic";
+  for (const p of recipe.pieces)
+    for (const s of p.mirror ? [1, -1] : [1]) {
+      const at = (v: readonly number[] = [0, 0, 0]) => [v[0] * s, v[1], v[2]];
+      const lean = (v?: V): V | undefined => v && [v[0], v[1] * s, v[2] * s];
+      const m = legal(p.material);
+      if (p.kind === "soft")
+        for (const f of p.shapes) {
+          if (f.cut) continue;
+          const c = first(f.color);
+          if (f.form === "tube")
+            f.path!.forEach((q, i, all) => {
+              const next = all[i + 1];
+              if (!next) return;
+              const wide = (q[3] + next[3]) / 2;
+              const d = [next[0] - q[0], next[1] - q[1], next[2] - q[2]];
+              const long = Math.hypot(...d);
+              out.push(
+                line(
+                  "egg",
+                  at([
+                    (q[0] + next[0]) / 2,
+                    (q[1] + next[1]) / 2,
+                    (q[2] + next[2]) / 2,
+                  ]),
+                  [wide, long + wide * 0.7, wide],
+                  c,
+                  m,
+                  [
+                    (Math.atan2(Math.hypot(d[0], d[2]), d[1]) * 180) / Math.PI,
+                    (Math.atan2(d[0] * s, d[2]) * 180) / Math.PI,
+                    0,
+                  ],
+                ),
+              );
+            });
+          else if (f.form === "leaf") {
+            const xs = f.outline!.map((v) => v[0]);
+            const ys = f.outline!.map((v) => v[1]);
+            const [x0, x1, y0, y1] = [
+              Math.min(...xs),
+              Math.max(...xs),
+              Math.min(...ys),
+              Math.max(...ys),
+            ];
+            out.push(
+              line(
+                "egg",
+                at([
+                  (f.at?.[0] ?? 0) + (x0 + x1) / 2,
+                  (f.at?.[1] ?? 0) + (y0 + y1) / 2,
+                  f.at?.[2] ?? 0,
+                ]),
+                [x1 - x0, y1 - y0, f.thick ?? 0.2],
+                c,
+                m,
+                lean(f.tilt),
+              ),
+            );
+          } else if (f.form === "ring") {
+            const [w, t] = f.size!;
+            out.push(line("round", at(f.at), [w, t, w], c, m, lean(f.tilt)));
+          } else
+            out.push(
+              line(
+                f.form === "can" ? "round" : f.form,
+                at(f.at),
+                f.size!,
+                c,
+                m,
+                lean(f.tilt),
+              ),
+            );
+        }
+      else if (p.kind === "eye") {
+        out.push(
+          line(
+            "egg",
+            at(p.at),
+            [p.size[0], p.size[1], 0.3],
+            p.look === "bead" ? (p.dark ?? "15131f") : "ffffff",
+          ),
+        );
+        if (p.look !== "bead")
+          out.push(
+            line(
+              "egg",
+              at([p.at[0], p.at[1], p.at[2] - 0.12]),
+              [p.size[0] * 0.6, p.size[1] * 0.66, 0.24],
+              p.dark ?? "15131f",
+            ),
+          );
+      } else if (p.kind === "lathe") {
+        const wide = Math.max(...p.profile.map((v) => v[0])) * 2;
+        const [a, b] = [p.profile[0][1], p.profile.at(-1)![1]];
+        out.push(
+          line(
+            "round",
+            at([
+              p.at?.[0] ?? 0,
+              (p.at?.[1] ?? 0) + (a + b) / 2,
+              p.at?.[2] ?? 0,
+            ]),
+            [wide, Math.max(0.1, b - a), wide],
+            first(p.color),
+            m,
+            lean(p.tilt),
+          ),
+        );
+      } else
+        out.push(
+          line(
+            p.kind === "shell"
+              ? "egg"
+              : p.kind === "can"
+                ? "round"
+                : p.kind === "wedge"
+                  ? "slope0"
+                  : "box",
+            p.kind === "gem"
+              ? at([p.at[0], p.at[1] + p.size[1] / 2, p.at[2]])
+              : at(p.at),
+            p.size,
+            first(p.color),
+            m,
+            "tilt" in p ? lean(p.tilt) : undefined,
+          ),
+        );
+    }
+  return out.filter((l) => pattern.test(l)).slice(0, 80);
+}
+
+// Sculpting ----------------------------------------------------------------
+export type Packed = {
+  bones: [string, number, number, number, number][];
+  meshes: { faces: number; points: number; material: string }[];
+  moves: unknown[];
+  stiff: boolean;
+  data: string;
+};
+const script = fileURLToPath(new URL("../scripts/sculpt.py", import.meta.url));
+const shelf = () =>
+  process.env.RISEBRICK_FIGURES ??
+  fileURLToPath(new URL("../out/figures/", import.meta.url));
+let tool: string | undefined;
+const keyOf = (recipe: Recipe) => {
+  tool ??= readFileSync(script, "utf8");
+  return createHash("sha256")
+    .update(tool)
+    .update(JSON.stringify(recipe))
+    .digest("hex")
+    .slice(0, 24);
+};
+export type Sculpted = { figures: Record<string, Packed>; missing?: string };
+let absent: string | undefined;
+/** Sculpts what is not on the shelf yet, a few at a time. */
+export function sculptAll(
+  recipes: Record<string, Recipe>,
+  {
+    python = process.env.RISEBRICK_PYTHON ?? "python3",
+    jobs = Math.max(1, Math.min(3, availableParallelism() - 1)),
+  } = {},
+): Sculpted {
+  const dir = shelf();
+  const place = (name: string) => join(dir, keyOf(recipes[name]) + ".json");
+  const open = Object.keys(recipes).filter((k) => !existsSync(place(k)));
+  let missing = open.length ? absent : undefined;
+  if (open.length && !missing) {
+    mkdirSync(dir, { recursive: true });
+    const work = mkdtempSync(join(tmpdir(), "figures-"));
+    try {
+      const [from, to] = [join(work, "in.json"), join(work, "out.json")];
+      writeFileSync(
+        from,
+        JSON.stringify(Object.fromEntries(open.map((k) => [k, recipes[k]]))),
+      );
+      const run = spawnSync(
+        python,
+        [script, from, to, "--packed", "--jobs", String(jobs)],
+        { encoding: "utf8", timeout: 900_000, maxBuffer: 1e8 },
+      );
+      if (run.error || /No module named '(bpy|numpy)'/.test(run.stderr))
+        // Asking again would not bring it here.
+        missing = absent = "Blender for Python (bpy) is not installed";
+      else if (run.status !== 0)
+        missing =
+          run.stderr.trim().split("\n").at(-1) || "sculpting ended early";
+      if (existsSync(to))
+        for (const [k, v] of Object.entries(
+          JSON.parse(readFileSync(to, "utf8")) as Record<string, Packed>,
+        )) {
+          // Whole or not at all, other builds read here too.
+          const half = place(k) + "." + process.pid;
+          writeFileSync(half, JSON.stringify(v));
+          renameSync(half, place(k));
+        }
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
+  }
+  return {
+    figures: Object.fromEntries(
+      Object.keys(recipes)
+        .filter((k) => existsSync(place(k)))
+        .map((k) => [k, JSON.parse(readFileSync(place(k), "utf8")) as Packed]),
+    ),
+    ...(missing ? { missing } : {}),
+  };
+}
+
+// For a whole game ---------------------------------------------------------
+type Wanted = { recipes: Record<string, Recipe>; drawn: number };
+/** Only what was sculpted for this very game. Nothing is added or converted by itself. */
+export function figuresOf(spec: GameSpec): Wanted {
+  const recipes = (spec.world?.site?.figures ?? {}) as Record<string, Recipe>;
+  return { recipes, drawn: Object.keys(recipes).length };
+}
+export type Figures = {
+  made: number;
+  drawn: number;
+  triangles: number;
+  kilobytes: number;
+  missing?: string;
+};
+const chunk = 180_000;
+/** Puts the figures of a game into its project, next to its other data. */
+export function addFigures(spec: GameSpec, projectDir: string): Figures {
+  const { recipes, drawn } = figuresOf(spec);
+  const { figures, missing } =
+    process.env.RISEBRICK_FIGURES === "off"
+      ? { figures: {}, missing: "switched off" }
+      : sculptAll(recipes);
+  return {
+    ...writeFigures(figures, projectDir),
+    drawn,
+    ...(missing ? { missing } : {}),
+  };
+}
+export function writeFigures(
+  figures: Record<string, Packed>,
+  projectDir: string,
+) {
+  const dir = join(projectDir, "src", "shared", "Figures");
+  rmSync(dir, { recursive: true, force: true });
+  const out = { made: 0, triangles: 0, kilobytes: 0 };
+  for (const [name, { data, ...head }] of Object.entries(figures)) {
+    mkdirSync(dir, { recursive: true });
+    const parts = Math.ceil(data.length / chunk);
+    writeFileSync(
+      join(dir, name + ".json"),
+      JSON.stringify({ ...head, parts }),
+    );
+    // Roblox keeps at most 200,000 letters in one value.
+    for (let i = 0; i < parts; i++)
+      writeFileSync(
+        join(dir, `${name}_${i + 1}.txt`),
+        data.slice(i * chunk, (i + 1) * chunk),
+      );
+    out.made++;
+    out.triangles += head.meshes.reduce((sum, m) => sum + m.faces, 0);
+    out.kilobytes += Math.round(data.length / 1024);
+  }
+  return out;
+}

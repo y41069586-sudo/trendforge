@@ -1,0 +1,116 @@
+--!strict
+local M = require("./shared")
+local function bones(names: { string }): { any }
+	local head = { bones = {}, meshes = {} }
+	for i, name in names do
+		local side = if name:sub(-1) == "L" and name ~= "Tail" then 1 elseif name:sub(-1) == "R" then -1 else 0
+		table.insert(head.bones, { name, if i == 1 then 0 else 1, side, 1, 0 } :: any)
+	end
+	return M.read(buffer.create(1), head).bones
+end
+local walker = bones({ "Body", "Head", "ArmL", "ArmR", "LegL", "LegR", "Tail" })
+local function at(act: string, since: number, more: any?): any
+	local o = more or {}
+	return M.pose(o.bones or walker, o.moves or {}, { act = act, t = o.t or since, since = since, step = o.step or 0, fast = o.fast or 0 })
+end
+return function(t: any)
+	t.test("bytes come back as they were packed", function()
+		local b = M.bytes("AP+AfwEC")
+		t.expect(buffer.len(b)).toBe(6)
+		t.expect({ buffer.readu8(b, 0), buffer.readu8(b, 1), buffer.readu8(b, 2), buffer.readu8(b, 3), buffer.readu8(b, 4), buffer.readu8(b, 5) }).toEqual({ 0, 255, 128, 127, 1, 2 })
+		t.expect(buffer.len(M.bytes("AA=="))).toBe(1)
+		t.expect(buffer.len(M.bytes("AAA="))).toBe(2)
+	end)
+	t.test("a mesh is read with its places, normals, colours and faces", function()
+		-- One point in the middle of 0 to 2, upwards, red, and one face on it.
+		local data = buffer.create(18)
+		buffer.writeu16(data, 0, 65535)
+		buffer.writeu16(data, 2, 0)
+		buffer.writeu16(data, 4, 32768)
+		buffer.writei8(data, 7, 127)
+		buffer.writeu8(data, 9, 255)
+		local f = M.read(data, { bones = { { "Body", 0, 0, 1, 0 } }, meshes = { { bone = 1, material = "Neon", low = { 0, 0, 0 }, high = { 2, 2, 2 }, points = 1, faces = 1 } } } :: any)
+		local m = f.meshes[1]
+		t.expect(m.at[1]).toBeCloseTo(2)
+		t.expect(m.at[2]).toBeCloseTo(0)
+		t.expect(m.at[3]).toBeCloseTo(1, 0.001)
+		t.expect({ m.normal[1], m.normal[2], m.normal[3] }).toEqual({ 0, 1, 0 })
+		t.expect({ m.color[1], m.color[2], m.color[3] }).toEqual({ 1, 0, 0 })
+		t.expect(m.faces).toEqual({ 1, 1, 1 })
+	end)
+	t.test("names say what a bone is", function()
+		t.expect((M.role("LegL"))).toBe("leg")
+		t.expect((M.role("Tail"))).toBe("tail")
+		t.expect((M.role("ClawR"))).toBe("arm")
+		local role, back = M.role("LegBL")
+		t.expect(role).toBe("leg")
+		t.expect(back).toBe(true)
+		t.expect((M.role("Lamp"))).toBe("part")
+	end)
+	t.test("everybody gets along the way it is built", function()
+		t.expect(M.way(walker)).toBe("walk")
+		t.expect(M.way(bones({ "Body", "WingL", "WingR" }))).toBe("fly")
+		t.expect(M.way(bones({ "Body", "Tail" }))).toBe("swim")
+		t.expect(M.way(bones({ "Body" }))).toBe("hop")
+		t.expect((M.guess("walk", 0, 5))).toBe("idle")
+		t.expect((M.guess("walk", 6, 5))).toBe("walk")
+		t.expect((M.guess("walk", 25, 5))).toBe("run")
+		t.expect((M.guess("fly", 0, 5))).toBe("fly")
+	end)
+	t.test("legs and arms of a walk go against each other", function()
+		local p = at("walk", 0, { step = math.pi / 2 })
+		t.expect(p.bones.LegL[4] * p.bones.LegR[4] < 0).toBe(true)
+		t.expect(p.bones.LegL[4] * p.bones.ArmL[4] < 0).toBe(true)
+		local run = at("run", 0, { step = math.pi / 2 })
+		t.expect(math.abs(run.bones.LegL[4]) > math.abs(p.bones.LegL[4])).toBe(true)
+	end)
+	t.test("four legs trot in diagonal pairs", function()
+		local four = bones({ "Body", "LegFL", "LegFR", "LegBL", "LegBR" })
+		local p = at("walk", 0, { bones = four, step = 1 })
+		t.expect(p.bones.LegFL[4]).toBeCloseTo(p.bones.LegBR[4], 0.001)
+		t.expect(p.bones.LegFL[4] * p.bones.LegBL[4] < 0).toBe(true)
+	end)
+	t.test("every act moves something and what happens once ends where it began", function()
+		for act, long in M.once do
+			local moved = 0
+			for i = 1, 9 do
+				local p = at(act, long * i / 10)
+				moved += math.abs(p.root[2]) + math.abs(p.root[4]) + math.abs(p.root[5]) + math.abs(p.root[6]) + math.abs(p.bones.Head[4]) + math.abs(p.bones.Head[5])
+			end
+			t.expect(moved > 5).toBe(true)
+			if act ~= "die" then
+				local p = at(act, long)
+				t.expect(math.abs(p.root[2]) < 0.05).toBe(true)
+				t.expect(math.abs(p.root[7] - 1) < 0.1).toBe(true)
+				t.expect(math.abs(p.root[5] % 360) < 1 or math.abs(p.root[5] % 360) > 359).toBe(true)
+			end
+		end
+		for _, act in M.always do
+			t.expect(at(act, 1).tall > 0.7).toBe(true)
+		end
+	end)
+	t.test("an attack draws back before it hits", function()
+		t.expect(at("attack", 0.18).root[3] > 0).toBe(true)
+		t.expect(at("attack", 0.27).root[3] < -0.8).toBe(true)
+	end)
+	t.test("acts flow into each other, the short way round", function()
+		local a, b = at("idle", 0), at("idle", 0)
+		a.root[5], b.root[5] = 350, 10
+		local half = M.mix(a, b, 0.5)
+		t.expect(half.root[5] % 360).toBeCloseTo(0, 0.001)
+		t.expect(M.mix(a, b, 1)).toBe(b)
+		t.expect(M.mix(nil, b, 0)).toBe(b)
+	end)
+	t.test("own habits come on top", function()
+		local p = at("idle", 0, { moves = { { bone = "Tail", kind = "spin", axis = 3, speed = 90 } }, t = 1 })
+		t.expect(p.bones.Tail[6]).toBeCloseTo(90, 0.001)
+	end)
+	t.test("finishes keep eyes dark and lights bright", function()
+		t.expect({ M.coat("Golden", 0.05, 0.05, 0.05, 0) }).toEqual({ 0.05, 0.05, 0.05 })
+		local r, _, b = M.coat("Golden", 0.2, 0.5, 0.9, 0.5)
+		t.expect(r > b).toBe(true)
+		t.expect({ M.coat(nil, 0.2, 0.5, 0.9, 0.5) }).toEqual({ 0.2, 0.5, 0.9 })
+		t.expect(M.finish("Golden", "SmoothPlastic")).toBe("Metal")
+		t.expect(M.finish("Golden", "Neon")).toBe("Neon")
+	end)
+end

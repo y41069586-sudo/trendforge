@@ -7,8 +7,11 @@ See README, "Sculpted models". The result holds one mesh per bone and material w
 normals and colours in its corners, no textures, no upload.
 """
 
+import base64
 import json
 import math
+import os
+import subprocess
 import sys
 
 import numpy as np
@@ -139,6 +142,12 @@ class Shape:
         if self.kind == "box":
             r = self.d.get("round", 0.15)
             e = np.abs(q) - (s - r)
+            return np.linalg.norm(np.maximum(e, 0), axis=1) + np.minimum(e.max(1), 0) - r, np.clip(q[:, 1] / s[1] / 2 + 0.5, 0, 1)
+        if self.kind == "can":
+            # An upright round post with soft edges.
+            r = min(self.d.get("round", 0.12), min(s) * 0.9)
+            k = s[0] / max(1e-6, s[2])
+            e = np.stack([np.hypot(q[:, 0], q[:, 2] * k) - s[0] + r, np.abs(q[:, 1]) - s[1] + r], axis=1)
             return np.linalg.norm(np.maximum(e, 0), axis=1) + np.minimum(e.max(1), 0) - r, np.clip(q[:, 1] / s[1] / 2 + 0.5, 0, 1)
         if self.kind == "ring":
             # size: outer width, thickness of the tube.
@@ -466,6 +475,24 @@ def eased(piece):
             top = 1 - piece.get("taper", 0) * (v.co.y + 0.5)
             v.co.x, v.co.y, v.co.z = v.co.x * s[0] * top, v.co.y * s[1], v.co.z * s[2] * top
         bmesh.ops.bevel(bm, geom=list(bm.edges), offset=piece.get("round", 0.12), segments=piece.get("steps", 2), affect="EDGES", profile=0.5)
+    elif kind == "wedge":
+        # A ramp that rises towards +z, with broken edges.
+        w, h, d = (v / 2 for v in piece["size"])
+        a = [bm.verts.new(v) for v in ((-w, -h, -d), (w, -h, -d), (w, -h, d), (-w, -h, d), (-w, h, d), (w, h, d))]
+        for f in ((0, 1, 2, 3), (3, 2, 5, 4), (0, 4, 5, 1), (0, 3, 4), (1, 5, 2)):
+            bm.faces.new([a[i] for i in f])
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=piece.get("round", 0.08), segments=1, affect="EDGES", profile=0.5)
+    elif kind == "can":
+        w, h, d = piece["size"]
+        r = min(piece.get("round", 0.1), h * 0.45, w * 0.45)
+        n = piece.get("sides", 18)
+        rows = [[bm.verts.new((math.cos(i / n * math.tau) * (w / 2 - i_), y, math.sin(i / n * math.tau) * (d / 2 - i_ * d / w))) for i in range(n)] for i_, y in ((r, -h / 2), (0, -h / 2 + r), (0, h / 2 - r), (r, h / 2))]
+        for lower, upper in zip(rows, rows[1:]):
+            for i in range(n):
+                bm.faces.new([upper[i], upper[(i + 1) % n], lower[(i + 1) % n], lower[i]])
+        bm.faces.new(rows[0])
+        bm.faces.new(rows[-1][::-1])
     elif kind == "gem":
         s, n = piece["size"], piece.get("sides", 6)
         rings = [(0, 0.55), (0.16, 1), (0.66, 0.86), (1, 0)] if not piece.get("cut") else [(0, 0), (0.42, 1), (0.62, 0.92), (0.78, 0.55)]
@@ -592,7 +619,9 @@ def eye(piece, face=None):
             go += np.clip(face.far(flat - ahead * go[:, None]), -0.3, 0.5)
         # Where the head bends away the eye does not follow for ever.
         go = np.minimum(go, np.median(go) + max(w, h) * 0.32)
-        out = flat - ahead * go[:, None] + ahead * (-verts[:, 2:3] + 0.02)
+        # An eye on a stalk, or beside the head, stays where it was drawn.
+        if abs(np.median(go)) < max(w, h) * 0.8:
+            out = flat - ahead * go[:, None] + ahead * (-verts[:, 2:3] + 0.02)
     return out.astype(F), faces, normals[faces] @ r.T, np.array(tones, dtype=F)[faces]
 
 
@@ -725,6 +754,13 @@ def sculpt(recipe):
         if k.endswith("L") and k[:-1] + "R" not in bones:
             bones[k[:-1] + "R"] = {**b, "at": [-b["at"][0], *b["at"][1:]]}
     pieces = [q for p in recipe["pieces"] for q in ([p, mirrored(p)] if p.get("mirror") else [p])]
+    # Many small things share one budget, or a phone pays for every detail.
+    asked = sum(p.get("tris", 1500 if p["kind"] == "shell" else 1600) if p["kind"] in ("soft", "shell") else 180 for p in pieces)
+    k = recipe.get("tris", 1e9) / max(1, asked)
+    if k < 1:
+        for p in pieces:
+            if p["kind"] in ("soft", "shell"):
+                p["tris"] = max(70, int(p.get("tris", 1500) * k))
     everything = [s for p in pieces if p["kind"] == "soft" and p.get("material") != "Neon" for s in p["shapes"] if not s.get("cut")]
     whole = Body([{**s, "melt": 0.05} for s in everything]) if everything else None
     groups = {}
@@ -745,10 +781,12 @@ def sculpt(recipe):
             # What decorates the shell flies away with the part it sits on.
             spot = p.get("at") or p["shapes"][0].get("at") or p["shapes"][0]["path"][0][:3]
             p = {**p, "bone": f"Shell{int(part_of(np.array([spot], dtype=F))[0])}"}
-        face = next((Body(q["shapes"]) for q in pieces if q["kind"] == "soft" and q["bone"] == p["bone"]), None)
+        near = lambda q: abs(float(Body(q["shapes"]).far(np.array([p["at"]], dtype=F))[0]))
+        heads = [q for q in pieces if p["kind"] == "eye" and q["kind"] == "soft" and q["bone"] == p["bone"]]
+        face = Body(min(heads, key=near)["shapes"]) if heads else None
         made = soft(p, whole) if p["kind"] == "soft" else eye(p, face) if p["kind"] == "eye" else eased(p)
         v, n, c, f = welded(*made)
-        if p["kind"] in ("block", "gem", "lathe") and whole is not None and p.get("material") != "Neon":
+        if p["kind"] in ("block", "gem", "lathe", "can", "wedge") and whole is not None and p.get("material") != "Neon":
             c = np.clip(c * light(v, n, whole, p), 0, 1)
         groups.setdefault((p["bone"], p.get("material", "SmoothPlastic"), p.get("clear", 0)), []).append((v, n, c, f))
     meshes = []
@@ -772,11 +810,73 @@ def sculpt(recipe):
     return {"bones": bones, "meshes": meshes}
 
 
+def packed(model, recipe):
+    """Few bytes for the game: places in 16 bits, normals and colours in 8. The
+    order is the one library/world/figures reads."""
+    names = []
+
+    def put(name):
+        if name in names:
+            return
+        parent = model["bones"][name].get("parent")
+        if parent:
+            put(parent)
+        names.append(name)
+
+    for name in model["bones"]:
+        put(name)
+    data, meshes = [], []
+    for m in model["meshes"]:
+        at = np.array(m["at"], dtype=np.float64).reshape(-1, 3)
+        low, high = at.min(0), at.max(0)
+        wide = np.maximum(high - low, 1e-6)
+        row = np.zeros(len(at), dtype=[("at", "<u2", 3), ("n", "i1", 3), ("c", "u1", 3)])
+        row["at"] = np.round((at - low) / wide * 65535)
+        row["n"] = np.round(np.clip(np.array(m["normal"]).reshape(-1, 3), -1, 1) * 127)
+        row["c"] = np.array(m["color"]).reshape(-1, 3)
+        faces = np.array(m["faces"], dtype="<u2")
+        assert len(at) < 65536, "Too many points in one mesh"
+        data += [row.tobytes(), faces.tobytes()]
+        meshes.append({"bone": names.index(m["bone"]) + 1, "material": m["material"], "clear": m["clear"], "low": np.round(low, 4).tolist(), "high": np.round(low + wide, 4).tolist(), "points": len(at), "faces": len(faces) // 3})
+    bones = [[n, names.index(model["bones"][n]["parent"]) + 1 if model["bones"][n].get("parent") else 0, *model["bones"][n]["at"]] for n in names]
+    return {"bones": bones, "meshes": meshes, "moves": recipe.get("moves", []), "stiff": recipe.get("stiff", False), "data": base64.b64encode(b"".join(data)).decode()}
+
+
+def split(jobs):
+    """The same work on several processors, each with a Blender of its own."""
+    book = json.load(open(sys.argv[1]))
+    names = sorted(book, key=lambda k: -len(json.dumps(book[k])))
+    runs = []
+    for j in range(jobs):
+        a, b = f"{sys.argv[1]}.{j}", f"{sys.argv[2]}.{j}"
+        json.dump({k: book[k] for k in names[j::jobs]}, open(a, "w"))
+        runs.append((subprocess.Popen([sys.executable, __file__, a, b, "--packed"]), b))
+    out, bad = {}, 0
+    for run, b in runs:
+        bad = run.wait() or bad
+        if os.path.exists(b):
+            out.update(json.load(open(b)))
+    json.dump({k: out[k] for k in book if k in out}, open(sys.argv[2], "w"), separators=(",", ":"))
+    sys.exit(bad)
+
+
 if __name__ == "__main__":
+    jobs = min(int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 1, len(json.load(open(sys.argv[1]))))
+    if jobs > 1:
+        split(jobs)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     book = json.load(open(sys.argv[1]))
     out = {}
+    failed = False
     for name, recipe in book.items():
-        out[name] = sculpt(recipe)
-        print(name, sum(len(m["faces"]) // 3 for m in out[name]["meshes"]), "triangles", len(out[name]["meshes"]), "meshes")
+        try:
+            made = sculpt(recipe)
+        except Exception as error:
+            # One bad recipe does not take the others with it.
+            print(f"{name}: {type(error).__name__} {error}", file=sys.stderr, flush=True)
+            failed = True
+            continue
+        print(name, sum(len(m["faces"]) // 3 for m in made["meshes"]), "triangles", len(made["meshes"]), "meshes", flush=True)
+        out[name] = packed(made, recipe) if "--packed" in sys.argv else made
     json.dump(out, open(sys.argv[2], "w"), separators=(",", ":"))
+    sys.exit(failed)

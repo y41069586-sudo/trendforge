@@ -1,0 +1,366 @@
+--!strict
+-- Sculpted figures in the game: loads their meshes, follows their place and lets
+-- them move. Where Roblox allows no meshes at run time the parts stay visible.
+local AssetService = game:GetService("AssetService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local S = {} :: any
+type Master = { bone: number, part: MeshPart, center: CFrame, size: Vector3 }
+export type Rig = {
+	model: Instance, root: BasePart, name: string, figure: any, way: string,
+	parts: { MeshPart }, frames: { CFrame }, masters: { Master }, old: { BasePart },
+	scale: number, tall: number, act: string, own: string, since: number, step: number, fast: number,
+	last: Vector3, seed: number, from: any, pose: any, turned: number,
+	press: number, still: boolean, driven: boolean, hidden: number, nextTry: number, met: number, count: number,
+}
+local figures: { [string]: any } = {}
+local masters: { [string]: { Master } | false } = {}
+local rigs: { [Instance]: Rig } = {}
+local store: Instance?
+
+function S:Init(cfg: any, ctx: any)
+	S.cfg = cfg
+	S.rules = ctx.shared["world/figures"]
+	S.rigs = rigs
+	store = ReplicatedStorage:WaitForChild("Trendforge"):FindFirstChild("Figures")
+end
+function S:Has(name: string): boolean
+	return store ~= nil and store:FindFirstChild(name) ~= nil
+end
+local since = 0
+local function rest()
+	if os.clock() - since > S.cfg.budget / 1000 then
+		task.wait()
+		since = os.clock()
+	end
+end
+local function load(name: string): any
+	if not figures[name] then
+		local module = assert(store and store:FindFirstChild(name), "No figure " .. name) :: ModuleScript
+		local head = require(module) :: any
+		local text = {}
+		for i = 1, head.parts do
+			text[i] = ((store :: Instance):WaitForChild(name .. "_" .. i) :: StringValue).Value
+		end
+		figures[name] = S.rules.read(S.rules.bytes(table.concat(text), rest), head, rest)
+	end
+	return figures[name]
+end
+S.Load = function(_, name: string)
+	return load(name)
+end
+local function shaped(mesh: any, coat: string?, low: number, high: number): (MeshPart, CFrame, Vector3)
+	local lo: any, hi: any = Vector3.new(1e9, 1e9, 1e9), Vector3.new(-1e9, -1e9, -1e9)
+	for i = 1, #mesh.at, 3 do
+		local v = Vector3.new(mesh.at[i], mesh.at[i + 1], mesh.at[i + 2])
+		lo, hi = lo:Min(v), hi:Max(v)
+	end
+	local center = (lo + hi) / 2
+	local shape = assert(AssetService:CreateEditableMesh(), "No memory for a mesh")
+	local points, normals, colors = {}, {}, {}
+	for i = 1, #mesh.at, 3 do
+		points[#points + 1] = shape:AddVertex(Vector3.new(mesh.at[i], mesh.at[i + 1], mesh.at[i + 2]) - center)
+		normals[#normals + 1] = shape:AddNormal(Vector3.new(mesh.normal[i], mesh.normal[i + 1], mesh.normal[i + 2]))
+		local r, g, b = S.rules.coat(coat, mesh.color[i], mesh.color[i + 1], mesh.color[i + 2], (mesh.lift + mesh.at[i + 1] - low) / math.max(0.1, high - low))
+		colors[#colors + 1] = shape:AddColor(Color3.new(r, g, b), 1)
+		if i % 300 == 1 then
+			rest()
+		end
+	end
+	for i = 1, #mesh.faces, 3 do
+		local a, b, c = mesh.faces[i], mesh.faces[i + 1], mesh.faces[i + 2]
+		if a ~= b and b ~= c and a ~= c then
+			local face = shape:AddTriangle(points[a], points[b], points[c])
+			shape:SetFaceNormals(face, { normals[a], normals[b], normals[c] })
+			shape:SetFaceColors(face, { colors[a], colors[b], colors[c] })
+		end
+		if i % 600 == 1 then
+			rest()
+		end
+	end
+	local part = AssetService:CreateMeshPartAsync((Content :: any).fromObject(shape), {
+		CollisionFidelity = Enum.CollisionFidelity.Box,
+	})
+	return part, CFrame.new(center), hi - lo
+end
+local function mastersOf(name: string, coat: string?): { Master }?
+	local key = name .. "/" .. (coat or "")
+	while masters[key] == false do
+		-- Somebody else is making the same figure right now.
+		task.wait(0.05)
+	end
+	if not masters[key] then
+		masters[key] = false
+		local ok, made = pcall(function()
+			local figure = load(name)
+			local low, high = 1e9, -1e9
+			for _, mesh in figure.meshes do
+				mesh.lift = figure.bones[mesh.bone].at[2]
+				for i = 2, #mesh.at, 3 do
+					local y = mesh.lift + mesh.at[i] :: number
+					low, high = math.min(low, y), math.max(high, y)
+				end
+			end
+			figure.tall = math.max(0.5, high :: number)
+			local list: { Master } = {}
+			for _, mesh in figure.meshes do
+				local part, center, size = shaped(mesh, coat, low :: number, high :: number)
+				part.Name = "Figure"
+				part.Material = (Enum.Material :: any)[S.rules.finish(coat, mesh.material)]
+				part.Transparency = if part.Material == Enum.Material.Glass then math.max(0.2, mesh.clear) else mesh.clear
+				part.Anchored = true
+				part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+				part.Massless = true
+				table.insert(list, { bone = mesh.bone, part = part, center = center, size = size })
+			end
+			return list
+		end)
+		if not ok then
+			masters[key] = nil
+			error(made, 0)
+		end
+		masters[key] = made
+	end
+	return masters[key] or nil
+end
+
+-- Where every bone is, inside the figure and at its own size.
+local function frame(rig: Rig, pose: any): CFrame
+	local r = pose.root
+	local k = rig.scale
+	local out = rig.frames
+	for i, bone in rig.figure.bones do
+		local turn = pose.bones[bone.name]
+		local parent = bone.parent
+		local home = CFrame.new(bone.at[1], bone.at[2], bone.at[3])
+		if parent > 0 then
+			local over = rig.figure.bones[parent].at
+			home = out[parent] * CFrame.new(bone.at[1] - over[1], bone.at[2] - over[2], bone.at[3] - over[3])
+		end
+		if turn and turn[7] ~= 1 then
+			turn = { turn[1], turn[2], turn[3], turn[4], turn[5], turn[6], 1 }
+		end
+		out[i] = if turn
+			then home * CFrame.new(turn[1], turn[2], turn[3]) * CFrame.fromOrientation(math.rad(turn[4]), math.rad(turn[5]), math.rad(turn[6]))
+			else home
+	end
+	return CFrame.new(r[1] * k, r[2] * k, r[3] * k) * CFrame.fromOrientation(math.rad(r[4]), math.rad(r[5]), math.rad(r[6]))
+end
+local function place(rig: Rig, parts: { BasePart }, frames: { CFrame })
+	local pose = rig.pose
+	local base = rig.root.CFrame * frame(rig, pose)
+	local k = rig.scale * pose.root[7]
+	local wide, tall = k * pose.wide, k * pose.tall
+	-- New sizes cost more than new places, so only what can be seen counts.
+	local sized = math.abs(tall - rig.press) > 0.012 * k
+	if sized then
+		rig.press = tall
+	end
+	for i, master in rig.masters do
+		local at = rig.frames[master.bone] * master.center
+		local p = at.Position
+		table.insert(parts, rig.parts[i])
+		table.insert(frames, base * CFrame.new(p.X * wide, p.Y * tall, p.Z * wide) * at.Rotation)
+		if sized then
+			rig.parts[i].Size = master.size * Vector3.new(wide, tall, wide)
+		end
+	end
+end
+
+function S:Act(thing: any, act: string?)
+	local rig: Rig? = if typeof(thing) == "Instance" then rigs[thing] else thing
+	if not rig then
+		return
+	end
+	local now = os.clock()
+	if act == nil or act == "" then
+		rig.own = ""
+		act = "idle"
+	elseif not S.rules.once[act] then
+		rig.own = act
+	elseif rig.act == act and now - rig.since < 0.12 then
+		return
+	end
+	if rig.act ~= act or S.rules.once[act :: string] then
+		rig.act, rig.since = act :: string, now
+		rig.from, rig.turned = rig.pose, now
+	end
+end
+function S:Rig(model: Instance): Rig?
+	return rigs[model]
+end
+function S:Hide(rig: Rig, amount: number)
+	if rig.hidden ~= amount then
+		rig.hidden = amount
+		for _, part in rig.parts do
+			part.LocalTransparencyModifier = amount
+		end
+	end
+end
+-- What a figure does right now and how it is held.
+local habits = { "look", "look", "shake", "jump", "cheer", "spin" }
+local function live(rig: Rig, now: number, dt: number, me: Vector3?)
+	if rig.figure.stiff and rig.own == "" and not S.rules.once[rig.act] then
+		if #rig.figure.moves > 0 then
+			rig.pose = S.rules.stiff(rig.figure.bones)
+			S.rules.habits(rig.pose, rig.figure.moves, now)
+		end
+		return
+	end
+	local at = rig.root.Position
+	local moved = ((at - rig.last) * Vector3.new(1, 0, 1)).Magnitude
+	rig.last = at
+	-- Somebody put it elsewhere, that was no walk.
+	if moved > 12 * math.max(1, rig.scale) then
+		moved = 0
+	end
+	local tall = rig.tall * rig.scale
+	local speed = if dt > 0 then moved / dt else 0
+	local way, fast = S.rules.guess(rig.way, speed, tall)
+	rig.fast += (fast - rig.fast) * math.min(1, dt * 6)
+	rig.step += if rig.way == "hop" then (if speed > 0.1 * tall then dt * 7 else 0) else moved * 3.6 / math.max(1, tall)
+	local long = S.rules.once[rig.act]
+	if long then
+		if now - rig.since >= long and rig.act ~= "die" then
+			S:Act(rig, if rig.own ~= "" then rig.own else way)
+			if rig.figure.stiff and rig.own == "" then
+				rig.pose, rig.from = S.rules.stiff(rig.figure.bones), nil
+				return
+			end
+		end
+	elseif rig.own == "" and rig.act ~= way then
+		rig.act, rig.since = way, now
+		rig.from, rig.turned = rig.pose, now
+	end
+	if S.cfg.lively and not rig.driven and rig.own == "" and rig.act == (if speed < 0.1 then way else "") and now > rig.nextTry then
+		rig.count += 1
+		rig.nextTry = now + 6 + (rig.seed * 7 + rig.count * 3) % 9
+		if me and (me - at).Magnitude < 12 + tall and now - rig.met > 25 then
+			rig.met = now
+			S:Act(rig, if rig.count % 2 == 0 then "wave" else "cheer")
+		else
+			S:Act(rig, habits[math.floor(rig.seed + rig.count * 5) % #habits + 1])
+		end
+	end
+	local pose = S.rules.pose(rig.figure.bones, rig.figure.moves, {
+		act = rig.act, t = now + rig.seed, since = now - rig.since, step = rig.step, fast = rig.fast,
+	})
+	local share = (now - rig.turned) / (if S.rules.once[rig.act] then 0.09 else 0.2)
+	rig.pose = S.rules.mix(rig.from, pose, share)
+	if share >= 1 then
+		rig.from = nil
+	end
+end
+
+-- Shows a figure in place of the parts of a model.
+-- options: coat, scale, root, old (parts to hide), still (never moves)
+function S:Dress(model: Instance, name: string, options: any): Rig?
+	local o = options or {}
+	since = os.clock()
+	local list = mastersOf(name, o.coat)
+	local root = o.root or (model :: any).PrimaryPart
+	if not list or not root or not model.Parent and not o.loose or rigs[o.key or model] then
+		return nil
+	end
+	local figure = figures[name]
+	local seed = (math.abs(root.Position.X * 1.7 + root.Position.Z * 0.9) + #name) % 20
+	local rig: Rig = {
+		model = model, root = root, name = name, figure = figure, way = S.rules.way(figure.bones),
+		parts = {}, frames = {}, masters = list, old = o.old or {}, scale = o.scale or 1, tall = figure.tall,
+		act = "idle", own = "", since = os.clock(), step = seed, fast = 0, last = root.Position, seed = seed,
+		from = nil, pose = nil, turned = 0, press = 0, still = o.still == true, driven = o.driven == true,
+		hidden = 0, nextTry = os.clock() + 2 + seed / 4, met = 0, count = 0,
+	}
+	rig.act = if rig.way == "walk" or rig.way == "hop" then "idle" else rig.way
+	rig.pose = S.rules.stiff(figure.bones)
+	if figure.stiff and #figure.moves == 0 and o.fixed then
+		rig.still = true
+	end
+	for i, master in list do
+		rig.parts[i] = master.part:Clone()
+	end
+	local parts: { BasePart }, frames: { CFrame } = {}, {}
+	place(rig, parts, frames)
+	for i, part in parts do
+		part.CFrame = frames[i]
+		part.Parent = model
+	end
+	for _, part in rig.old do
+		part.LocalTransparencyModifier = 1
+		part.CastShadow = false
+	end
+	if not rig.still then
+		rigs[o.key or model] = rig
+		local function told()
+			local act = model:GetAttribute("Act")
+			if type(act) == "string" and (act == "" or S.rules.once[act] or table.find(S.rules.always, act)) then
+				S:Act(rig, act)
+			end
+		end
+		model:GetAttributeChangedSignal("Act"):Connect(told)
+		model:GetAttributeChangedSignal("Acted"):Connect(told)
+		told()
+	end
+	return rig
+end
+-- One figure in a pose of its own, for scenes that know every frame.
+function S:Draw(rig: Rig, pose: any)
+	rig.pose = pose
+	local parts: { BasePart }, frames: { CFrame } = {}, {}
+	place(rig, parts, frames)
+	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+end
+function S:Drop(key: Instance)
+	local rig = rigs[key]
+	rigs[key] = nil
+	for _, part in if rig then rig.parts else {} do
+		part:Destroy()
+	end
+end
+
+function S:Start()
+	if not store then
+		return
+	end
+	local tick = 0
+	RunService.PreRender:Connect(function(dt)
+		tick += 1
+		local camera = workspace.CurrentCamera
+		if not camera then
+			return
+		end
+		local eye, look = camera.CFrame.Position, camera.CFrame.LookVector
+		local character = Players.LocalPlayer.Character
+		local body = character and character.PrimaryPart
+		local me = if body then body.Position else nil
+		local now = os.clock()
+		local calm = GuiService.ReducedMotionEnabled
+		local parts: { BasePart }, frames: { CFrame } = {}, {}
+		for key, rig in rigs do
+			if not rig.model.Parent or not rig.root.Parent then
+				rigs[key] = nil
+				continue
+			end
+			local to = rig.root.Position - eye
+			local far = to.Magnitude
+			local size = rig.tall * rig.scale
+			local behind = to:Dot(look) < -size * 1.5
+			-- Every so often is enough for what nobody looks at.
+			local every = if behind then 12 elseif far < S.cfg.near + size * 4 then (if calm then 2 else 1) elseif far < S.cfg.far + size * 6 then 3 else 12
+			if (tick + math.floor(rig.seed * 3)) % every == 0 then
+				if behind or far > S.cfg.far + size * 6 then
+					rig.last = rig.root.Position
+				else
+					live(rig, now, dt * every, me)
+				end
+				place(rig, parts, frames)
+			end
+		end
+		if #parts > 0 then
+			workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+		end
+	end)
+end
+return S

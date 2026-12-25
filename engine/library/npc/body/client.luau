@@ -9,7 +9,7 @@ type Piece = { part: BasePart, offset: CFrame, limb: number, color: Color3 }
 export type Body = {
 	model: Model, pieces: { Piece }, limbs: { any }, tall: number, legs: boolean, scale: number, big: boolean,
 	at: Vector3, face: number, phase: number, since: number, state: string, flash: number,
-	lit: boolean, shown: boolean, veiled: boolean,
+	lit: boolean, shown: boolean, veiled: boolean, rig: any, acting: string, glow: Highlight?,
 }
 local books: { [string]: { any } } = {}
 local ground: Folder
@@ -35,11 +35,53 @@ function S:Make(kind: any, at: Vector3, big: boolean): Body
 		end
 	end
 	model.Parent = ground
-	return {
+	local v: Body = {
 		model = model, pieces = pieces, limbs = limbs, tall = tall, legs = legs, scale = kind.scale or 1, big = big,
 		at = at, face = 0, phase = at.X, since = os.clock(), state = "rest", flash = 0,
-		lit = false, shown = true, veiled = false,
+		lit = false, shown = true, veiled = false, rig = nil, acting = "", glow = nil,
 	}
+	if S.figures and S.figures:Has(kind.model) then
+		-- The sculpted figure takes over as soon as it is loaded.
+		task.spawn(function()
+			local old = {}
+			for _, piece in pieces do
+				table.insert(old, piece.part)
+			end
+			local ok, rig = pcall(S.figures.Dress, S.figures, model, kind.model, { scale = kind.scale, old = old, driven = true })
+			if ok and rig then
+				v.rig = rig
+				S.figures:Hide(rig, if not v.shown then 1 elseif v.veiled then 0.75 else 0)
+			end
+		end)
+	end
+	return v
+end
+local acts = { warn = "guard", recover = "attack", hurt = "hurt", rest = "", walk = "" }
+local function act(v: Body, base: CFrame, now: number)
+	(v.model.PrimaryPart :: BasePart).CFrame = base
+	if v.acting ~= v.state then
+		-- Big ones do not just strike, they come down with everything.
+		local before = v.acting
+		v.acting = v.state
+		if v.state == "recover" and v.big then
+			S.figures:Act(v.rig, "slam")
+		elseif not (v.state == "rest" and before == "recover") then
+			S.figures:Act(v.rig, acts[v.state] or "")
+		end
+	end
+	local lit = now < v.flash
+	if lit ~= v.lit then
+		v.lit = lit
+		local glow = v.glow
+		if not glow then
+			glow = Instance.new("Highlight")
+			glow.FillColor, glow.FillTransparency, glow.OutlineTransparency = Color3.new(1, 1, 1), 0.25, 1
+			glow.DepthMode = Enum.HighlightDepthMode.Occluded
+			glow.Parent = v.model
+			v.glow = glow
+		end
+		(glow :: Highlight).Enabled = lit
+	end
 end
 -- Turns of each limb in degrees and the pose of the whole body.
 local function pose(v: Body, now: number): (CFrame, (string) -> CFrame)
@@ -96,6 +138,10 @@ local function pose(v: Body, now: number): (CFrame, (string) -> CFrame)
 	end
 end
 function S:Draw(v: Body, now: number)
+	if v.rig then
+		act(v, CFrame.new(v.at) * CFrame.Angles(0, v.face, 0), now)
+		return
+	end
 	local base, turn = pose(v, now)
 	local scale = v.scale
 	local places: { CFrame } = {}
@@ -127,13 +173,17 @@ function S:Shatter(v: Body)
 			n += 1
 			local bit = piece.part:Clone()
 			bit.Color = piece.color
+			bit.LocalTransparencyModifier = 0
 			bit.Parent = ground
-			local away = (piece.part.Position - v.at) * Vector3.new(1, 0, 1)
+			-- Parts under a sculpted figure rest until they are needed.
+			local from = if v.rig then (v.model.PrimaryPart :: BasePart).CFrame * piece.offset else piece.part.CFrame
+			bit.CFrame = from
+			local away = (from.Position - v.at) * Vector3.new(1, 0, 1)
 			away = if away.Magnitude > 0.1 then away.Unit else Vector3.new(math.sin(n), 0, math.cos(n))
 			local far = (3 + n % 4) * (if v.big then 2.4 else 1)
 			local seconds = 0.55 + n % 3 * 0.1
 			TweenService:Create(bit, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				CFrame = piece.part.CFrame * CFrame.Angles(n, n * 2, 0) + away * far + Vector3.new(0, 2.5 - n % 5, 0),
+				CFrame = from * CFrame.Angles(n, n * 2, 0) + away * far + Vector3.new(0, 2.5 - n % 5, 0),
 				Size = piece.part.Size * 0.25,
 				Transparency = 1,
 			}):Play()
@@ -147,6 +197,10 @@ function S:Hide(v: Body, hidden: boolean)
 	end
 	v.shown = not hidden
 	v.veiled = false
+	if v.rig then
+		S.figures:Hide(v.rig, if hidden then 1 else 0)
+		return
+	end
 	for _, piece in v.pieces do
 		piece.part.LocalTransparencyModifier = if hidden then 1 else 0
 	end
@@ -167,6 +221,10 @@ function S:Veil(v: Body, size: number)
 	local veiled = along < tall - 3 and gap.Magnitude < size * 1.25
 	if veiled ~= v.veiled then
 		v.veiled = veiled
+		if v.rig then
+			S.figures:Hide(v.rig, if veiled then 0.75 else 0)
+			return
+		end
 		for _, piece in v.pieces do
 			piece.part.LocalTransparencyModifier = if veiled then 0.75 else 0
 		end
@@ -190,6 +248,7 @@ end
 function S:Init(_: any, ctx: any)
 	S.rules = ctx.shared["npc/body"]
 	S.models = ctx.systems["world/models"]
+	S.figures = ctx.systems["world/figures"]
 	ground = Instance.new("Folder")
 	ground.Name = "Bodies"
 	ground.Parent = workspace

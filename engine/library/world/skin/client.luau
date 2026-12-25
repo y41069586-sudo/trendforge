@@ -14,6 +14,7 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["world/skin"]
 	S.models = ctx.shared["world/models"] :: any
 	S.book = ctx.world and ctx.world.site and ctx.world.site.models or {}
+	S.figures = ctx.systems["world/figures"]
 end
 function S:Mark(model: Model, name: string, options: any)
 	local o = options or {}
@@ -127,7 +128,18 @@ local function dress(thing: Instance)
 		return
 	end
 	local coat = thing:GetAttribute("SkinCoat")
-	local look = cover(name :: string, if type(coat) == "string" then coat else nil)
+	local finish = if type(coat) == "string" then coat else nil
+	if S.figures and S.figures:Has(name) then
+		-- Somebody sculpted it, that beats every calculated skin.
+		local old = {}
+		for i in lines do
+			old[#old + 1] = piece(i)
+		end
+		local size = thing:GetAttribute("SkinScale")
+		S.figures:Dress(model, name, { key = thing, root = root, old = old, coat = finish, scale = if type(size) == "number" then size else 1, fixed = own ~= "" })
+		return
+	end
+	local look = cover(name :: string, finish)
 	if not look or not model.Parent then
 		return
 	end

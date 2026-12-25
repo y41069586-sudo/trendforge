@@ -13,6 +13,7 @@ import { rgb } from "./places.ts";
 import { buildThing, buildWorkings, thingProblems } from "./things.ts";
 import { add, dot, unit, type Vec } from "./scene.ts";
 import { joined, mazeAt, mazeProblems, mazeSize } from "./maze.ts";
+import { Recipe, recipeProblems } from "./figures.ts";
 import { blend, partsOf, pattern } from "./models.ts";
 
 /**
@@ -181,6 +182,8 @@ export const Site = z.strictObject({
    * and `scatter` use them, and the running game builds them again by name.
    */
   models: z.record(key, Lines).optional(),
+  /** Sculpted figures by the name of the model they show, see figures.ts. */
+  figures: z.record(key, Recipe).optional(),
   /** Models floating above the map: grid x, studs up, grid z. */
   sky: z
     .array(
@@ -681,6 +684,10 @@ function setProblems(site: Site, rooms: Room[]) {
     if (!models[name]) out.push(`${where} uses the unknown model ${name}`);
     return !!models[name];
   };
+  for (const [name, figure] of Object.entries(site.figures ?? {})) {
+    known(name, "A figure");
+    out.push(...recipeProblems(name, figure));
+  }
   if (site.goods) known(site.goods, "Collecting");
   for (const k of site.cover ?? [])
     if (!models[k] && !nature.some((n) => n.key === k))

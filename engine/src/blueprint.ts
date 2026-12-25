@@ -12,6 +12,13 @@ import {
   type Lesson,
 } from "./invent.ts";
 import { loadLibrary, resolveConfig, resolveOrder } from "./library.ts";
+import {
+  figureExample,
+  figureHow,
+  linesOf,
+  Recipe,
+  recipeProblems,
+} from "./figures.ts";
 import { drawKit, Kit } from "./kit.ts";
 import { Numbers, reviewNumbers, type Week } from "./pace.ts";
 import {
@@ -454,10 +461,15 @@ const studded = (w?: World) =>
   Object.values(w?.site?.models ?? {}).some((m) =>
     m.some((l) => l.split("|")[4] === "Plastic"),
   );
-/** Turns `{ "kit": … }` in site.models into the lines of that model. */
+/** Turns `{ "kit": … }` and `{ "figure": … }` in site.models into lines. */
 export function unpackKit(world: unknown): unknown {
   const w = structuredClone(world) as
-    | { site?: { models?: Record<string, unknown> } }
+    | {
+        site?: {
+          models?: Record<string, unknown>;
+          figures?: Record<string, unknown>;
+        };
+      }
     | undefined;
   const models = w?.site?.models;
   for (const [name, m] of Object.entries(models ?? {}))
@@ -465,7 +477,14 @@ export function unpackKit(world: unknown): unknown {
       const kit = Kit.safeParse(m.kit);
       // A broken entry stays as it is, the check of the world names it.
       if (kit.success) models![name] = drawKit(kit.data);
-    }
+    } else if (m && typeof m === "object" && "figure" in m) {
+      const figure = Recipe.safeParse(m.figure);
+      if (figure.success && !recipeProblems(name, figure.data).length) {
+        // Parts for the server and for devices without meshes, the figure for all others.
+        models![name] = linesOf(figure.data);
+        w!.site!.figures = { ...w!.site!.figures, [name]: figure.data };
+      }
+    } else if (w?.site?.figures?.[name]) delete w.site.figures[name];
   return w;
 }
 /** The finished plan of a concept. Nothing is in it that the blueprint does not name. */
@@ -781,6 +800,8 @@ function levelRequest(
 }
 const kitProblems = (name: string, model: unknown) => {
   if (Array.isArray(model)) return lineProblems(name, model);
+  if (model && typeof model === "object" && "figure" in model)
+    return recipeProblems(name, model.figure);
   const kit = z.strictObject({ kit: Kit }).safeParse(model);
   return kit.success
     ? []
@@ -813,8 +834,11 @@ function thingsRequest(
       how.at(-1),
       "At most 90 lines for one thing. The largest thing of a place deserves most of them, small ones need 5 to 20.",
       "Creatures have a face with two eyes at the front (-z), feet on the ground and one thing nobody else has.",
+      ...figureHow,
     ],
     kit,
+    figure: z.toJSONSchema(Recipe, { io: "input" }),
+    example: figureExample,
     ...(last ?? {}),
     schema: z.toJSONSchema(Things, { io: "input" }),
   };
