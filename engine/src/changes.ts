@@ -460,6 +460,7 @@ const rules = [
   "The customer plays a finished game and says in their own words what bothers them. Name the one place that causes it and change only that. Everything else stays exactly as it is, the engine compares it.",
   "Change as little as possible and as much as one really notices. A wish for higher, faster or brighter that nobody sees is not fulfilled: go for about a third or more, not for five percent.",
   "Prefer values, then things and texts, and lines of code only when nothing else decides it. If one value is used in several places, change the place that belongs to this wish.",
+  "How somebody looks and moves is in world.site.figures, the big moments are in the scenes of fx/scenes. If one is missing, a new figure or scene for this game is a change, a stock one never is.",
   "Look first when you are not sure what a value does. Never guess an address.",
   "Do exactly what was asked. Do not add ideas of your own, no animals, figures, sales or texts nobody wanted.",
   "kept is what the customer praised or approved. Never touch it on the side. If the wish itself is about it, answer with ask.",

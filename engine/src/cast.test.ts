@@ -24,6 +24,7 @@ import {
   sculptAll,
   unpack,
 } from "./figures.ts";
+import { applyEdits } from "./edits.ts";
 import { fileURLToPath } from "node:url";
 import { pattern } from "./models.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
@@ -176,6 +177,54 @@ test("scenes of this game are fine, wrong ones are explained", () => {
     reviewScenes({ scenes: [], because: "A quiet game needs none." }, spec)
       .findings,
     [],
+  );
+});
+test("a customer can change a figure and a scene of the finished game", () => {
+  const spec = parseSpec(washed());
+  const at = ["world", "site", "figures", "FoeBoss", "bones", "Cape"];
+  const legs = applyEdits(spec, [
+    {
+      at: ["world", "site", "figures", "Foe2", "pieces", 0, "color"],
+      what: "The bottle is purple",
+      set: "7b2fd0",
+    },
+    {
+      at: ["systems", "fx/scenes", "config", "scenes", "Spin cycle", "seconds"],
+      what: "The entrance is longer",
+      set: 7,
+    },
+  ]).spec;
+  assert.match(JSON.stringify(legs.world!.site!.models!.Foe2), /7b2fd0/);
+  assert.ok(kinds(legs)[1].limbs);
+  // The others keep their figures, and one drawn with lines loses its old one.
+  assert.equal(Object.keys(legs.world!.site!.figures!).length, 4);
+  const lines = game.world!.site!.models!.Foe1;
+  const drawn = applyEdits(spec, [
+    {
+      at: ["world", "site", "models", "Foe1"],
+      what: "Drawn anew",
+      set: lines,
+    },
+  ]).spec;
+  assert.deepEqual(Object.keys(drawn.world!.site!.figures!), [
+    "Foe2",
+    "Foe3",
+    "FoeBoss",
+  ]);
+  assert.throws(
+    () => applyEdits(spec, [{ at, what: "No cape", remove: true }]),
+    /Cape/,
+  );
+  assert.throws(
+    () =>
+      applyEdits(spec, [
+        {
+          at: ["systems", "fx/scenes", "config", "scenes", "Spin cycle", "on"],
+          what: "Comes at another time",
+          set: "find",
+        },
+      ]),
+    /nothing in this game brings/,
   );
 });
 test("code of a game can name moments of its own", () => {

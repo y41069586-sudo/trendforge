@@ -834,10 +834,21 @@ Send Authorization with the Bearer token. POST /jobs accepts JSON with prompt, o
 
 `npm run remote` connects this machine to the website instead of a local port. Set RISEBRICK_SITE and RISEBRICK_WORKER_TOKEN. It asks for one waiting build at a time, reports the stage every 20 seconds, stops within seconds after a cancellation, uploads the place through a link that fits this one file and reports the cost, also for failed and cancelled builds. Only builds with status local-pass are handed over. Every build gets its own empty folder that is removed afterwards. If the machine disappears, the build is offered again after five minutes and gives up after the second attempt. RISEBRICK_JOB_USD is the ceiling per build and defaults to zero, then no model is called and ideas the local planner cannot read end as needs_model. Several machines can run side by side, one build per customer at a time.
 
-## Sculpted models (draft, not part of any build yet)
+## Figures and scenes made for one game
 
-`scripts/sculpt.py` shapes real meshes with bones from recipes that are pure data (`src/sculptures.ts`): forms that melt into each other, bent leaves, turned and bevelled forms, crystals, eyes that follow the head, crisp and soft paint, shaded folds, egg shells that break into parts. One mesh per bone and material, colours in the corners, no textures.
+After the map and the abilities stand, two more questions go to the model (`src/cast.ts`). Both may be answered with nothing.
 
-`drafts/reveal.luau` is one timeline for a find that opens, in five grades: egg, shell parts, creature, camera, light, effects. It is pure Luau, so the film plays the same numbers the game would. `drafts/dump.luau` writes them frame by frame, `scripts/film.py` renders them in Blender, `scripts/film-words.py` adds glow and words. Result: `bilder/etappe-6/`.
+1. **sculptor**: who lives in this game? It gets everybody who fights, is found or carried, with size and use, and returns a recipe for each. Creatures of the local planner count as placeholders: an answer that leaves one of them is refused, and they get new names as well. A figure nobody asked for is refused too. The 21 families in `src/foes.ts` and the bodies in `src/creatures.ts` are only used when a game is built without a model.
+2. **animator**: which moments carry this idea, and how do they go? It gets the events this game really has and the models with their bones, and returns scenes as lists of cues. A scene whose event never happens, with an unknown actor, a sound that does not exist or a long camera move for something frequent is refused.
 
-Still missing: loading the meshes in Roblox (EditableMesh or upload), a client that plays the timeline, sound, a schema so a model can write recipes, a triangle budget for phones (eggs have 11,000 to 33,000 now). Nobody has seen this in Roblox.
+**Recipes** (`src/figures.ts`) are data: bones and forms that melt into each other, leaves, turned and bevelled forms, crystals, eyes. `scripts/sculpt.py` turns them into meshes with one mesh per bone and material and colours in the corners. Results are kept in `out/figures` (or `RISEBRICK_FIGURES`) by the hash of the recipe. It needs `bpy` for the Python in use. Without it, and on devices without permission for meshes, the simple parts derived from the recipe stay visible. `src/sculptures.ts` holds hand-made recipes as a yardstick, no game uses them.
+
+**In the game** `world/figures` loads the meshes and moves the bones by their names: walking, running, hopping, flying and swimming come from the speed, other movements from `Act`. Nothing greets or dances by itself.
+
+**Scenes** (`fx/scenes`) are evaluated by one pure function: time in, figures, blocks, camera, light and words out. The client draws that with pooled parts, the film below with Blender, so both show the same. The event sets the strength from 1 to 5. A boss may stand many times larger than its drawing, then the whole stage grows with it. Scenes can be skipped, reduced motion keeps the picture still, nobody is hurt while watching, and only one plays at a time. Code of a game can name a moment of its own: `ctx.systems["fx/scenes"]:Play(player, "Gate opens", { at = position })`.
+
+`check-client.luau` plays every scene and demands that it ends, fits the screen and gives the camera back. `check-foes.luau` demands that the entrance and the fall of the boss are really shown in the fight.
+
+    node scripts/film-scene.ts <spec.json> <info.json> <outdir> all 24 720 4
+
+films the scenes (it needs `bpy`, `FONTS`). `concepts/waschsalon/` holds a complete answer of both roles. These films are Blender previews. Whether meshes load fast enough, how many a phone can show and how it all feels is **not verified in Roblox**.

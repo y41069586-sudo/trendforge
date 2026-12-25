@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { drawKit, Kit } from "./kit.ts";
 import { line, partsOf, pattern } from "./models.ts";
 import { bareSides, limits, plainThings } from "./plain.ts";
-import { unpackKit } from "./blueprint.ts";
+import { unpackKit } from "./unpack.ts";
 import { parseSpec } from "./spec.ts";
 
 const colours = { wall: "ffc64d", roof: "d8433b" };

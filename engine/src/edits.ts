@@ -5,9 +5,10 @@
  */
 import { isDeepStrictEqual as same } from "node:util";
 import { z } from "zod";
-import { unpackKit } from "./blueprint.ts";
+import { castOf, dress, reviewScenes } from "./cast.ts";
 import { sizeOfModel } from "./models.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
+import { unpackKit } from "./unpack.ts";
 
 const text = (min: number, max: number) => z.string().trim().min(min).max(max);
 /** The way to one part: keys, names of rows or their position. */
@@ -268,8 +269,46 @@ export function applyEdits(before: GameSpec, edits: Edit[]): Changed {
     }
   });
   if (problems.length) throw Error(problems.join("\n"));
-  if (next.world) next.world = unpackKit(next.world) as GameSpec["world"];
-  const spec = parseSpec(next);
+  if (next.world) {
+    // Whoever draws a thing anew with lines does not want the old figure any more.
+    for (const t of touched)
+      if (t[0] === "world" && t[2] === "models" && t.length === 4) {
+        const { models, figures } = next.world.site ?? {};
+        if (figures?.[t[3]] && Array.isArray(models?.[t[3]])) {
+          delete figures[t[3]];
+          touched.push(["world", "site", "figures", t[3]]);
+        }
+      }
+    next.world = unpackKit(next.world) as GameSpec["world"];
+  }
+  let spec = parseSpec(next);
+  const redrawn = touched.filter((t) => t[2] === "figures" && t[0] === "world");
+  if (redrawn.length && spec.world?.site?.figures) {
+    // The simple parts and joints of a figure follow its recipe.
+    const all = spec.world.site.figures;
+    const names = redrawn.flatMap((t) =>
+      t[3] ? [String(t[3])] : Object.keys(all),
+    );
+    const followed = parseSpec(
+      dress(spec, {
+        ...castOf(spec)!,
+        names: {},
+        figures: Object.fromEntries(
+          names.filter((n) => all[n]).map((n) => [n, all[n]]),
+        ),
+      }),
+    );
+    touched.push(...differences(spec, followed));
+    spec = followed;
+  }
+  if (touched.some((t) => t[0] === "systems" && t[1] === "fx/scenes")) {
+    const scenes = castOf(spec)?.scenes ?? [];
+    const { findings } = reviewScenes(
+      { scenes, because: "Changed by the customer" },
+      spec,
+    );
+    if (findings.length) throw Error(findings.join("\n"));
+  }
   const stray = differences(before, spec).filter(
     (at) => !touched.some((t) => within(t, at) || within(at, t)),
   );

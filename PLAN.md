@@ -235,11 +235,19 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 - [ ] Klein anfangen: 100 sehr gute Dinge für **eine** Spielart (Tiere, Bäume, Felsen, Stände, Zäune, Kisten, Werkzeuge) statt tausend gemischte.
 - [ ] Stil einheitlich: Farben und Material anpassen, damit nichts zusammengewürfelt wirkt.
 - [ ] Claude sucht per Beschreibung und Bild und begründet die Wahl. Fehlt etwas, baut die Engine es wie bisher aus Formen.
-- [ ] Animationen: Laufen, Werfen, Sammeln, Jubeln, Haustier folgt, Monster jagt. Roblox-Regeln zu Besitz und Upload beachten.
+- [x] Animationen der eigenen Figuren entstehen im Spiel aus Zahlen, ohne Upload. Die Spielfigur des Spielers bewegt sich weiter wie in Roblox üblich.
 - [ ] Musik und Geräusche mit geklärten Rechten, von einem Menschen angehört.
 
 - [x] Probe (25.12.): Bildhauer-Werkzeug, fünf Eier, fünf Tiere mit Knochen, Schlüpf-Szene in fünf Stärken (`engine/bilder/etappe-6/`). Nur Blender-Vorschau, ohne Ton, ungesehen in Roblox.
-- [ ] **Urteil des Owners zur Probe.** Erst danach: Rezepte von der KI schreiben lassen, Modelle im Spiel laden, Szene für jedes Fund-Spiel (Ei, Kiste, Kapsel), Dreiecke für Handys senken, alte Modelle automatisch aufwerten.
+- [x] Urteil des Owners: „Bau ein“, dann „keine Dinger, die einfach in jedes Game mit Figuren kommen“, dann „Ja Bau das“ zum Vorschlag: Die KI entwirft alles neu, nur wo die Idee es braucht.
+- [x] Figuren im Spiel (25.12.): Rezept der KI → Blender → Netze → Gelenke, die gehen, angreifen, jubeln, aufklappen (`world/figures`). Ohne Mesh-Erlaubnis bleiben einfache Teile.
+- [x] Szenen für jeden Moment (25.12.): Boss-Auftritt, Wut, Sieg, Level, Fund, Truhe, Ziel und eigene Momente aus dem Code (`fx/scenes`). Fünf Stärken, überspringbar, ruhig bei reduzierter Bewegung, niemand wird währenddessen verletzt.
+- [x] Prüfungen: Platzhalter der Engine werden abgelehnt, jede Szene muss im Spiel vorkommen, zu Ende laufen und die Kamera zurückgeben.
+- [ ] Urteil des Owners zum Film „Waschsalon“ (`engine/bilder/etappe-6/waschsalon.mp4`).
+- [ ] In echtem Roblox ansehen: Netze, Ladezeit, Handy-Leistung (Etappe 5).
+- [ ] Ton zu den Szenen von einem Menschen anhören lassen.
+- [ ] Die fertigen Spiele (Egg Up!, Keyboard Castle …) haben noch keine eigenen Figuren und Szenen. Nur auf Wunsch nachrüsten.
+- [ ] Umgebung bekommt weiter Teile aus Linien. Häuser, Bäume und Dinge in derselben Qualität wie die Figuren sind der nächste große Schritt.
 
 **Fertig, wenn** ein Spiel neben drei echten beliebten Spielen derselben Art nicht mehr sofort als „aus Blöcken gebaut“ auffällt.
 

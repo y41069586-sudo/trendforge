@@ -13,14 +13,8 @@ import {
 } from "./invent.ts";
 import { loadLibrary, resolveConfig, resolveOrder } from "./library.ts";
 import { castGame, castOf, dress, type Cast } from "./cast.ts";
-import {
-  figureExample,
-  figureHow,
-  linesOf,
-  Recipe,
-  recipeProblems,
-} from "./figures.ts";
-import { drawKit, Kit } from "./kit.ts";
+import { figureExample, figureHow, Recipe, recipeProblems } from "./figures.ts";
+import { Kit } from "./kit.ts";
 import { Numbers, reviewNumbers, type Week } from "./pace.ts";
 import {
   applyChange,
@@ -38,6 +32,7 @@ import {
   type Picture,
 } from "./eyes.ts";
 import { plainThings } from "./plain.ts";
+import { unpackKit } from "./unpack.ts";
 import { areaCenter, lineProblems } from "./site.ts";
 import { GameSpec, parseSpec, Scenario, Tuned } from "./spec.ts";
 import { feeling } from "./style.ts";
@@ -462,32 +457,6 @@ const studded = (w?: World) =>
   Object.values(w?.site?.models ?? {}).some((m) =>
     m.some((l) => l.split("|")[4] === "Plastic"),
   );
-/** Turns `{ "kit": … }` and `{ "figure": … }` in site.models into lines. */
-export function unpackKit(world: unknown): unknown {
-  const w = structuredClone(world) as
-    | {
-        site?: {
-          models?: Record<string, unknown>;
-          figures?: Record<string, unknown>;
-        };
-      }
-    | undefined;
-  const models = w?.site?.models;
-  for (const [name, m] of Object.entries(models ?? {}))
-    if (m && typeof m === "object" && "kit" in m) {
-      const kit = Kit.safeParse(m.kit);
-      // A broken entry stays as it is, the check of the world names it.
-      if (kit.success) models![name] = drawKit(kit.data);
-    } else if (m && typeof m === "object" && "figure" in m) {
-      const figure = Recipe.safeParse(m.figure);
-      if (figure.success && !recipeProblems(name, figure.data).length) {
-        // Parts for the server and for devices without meshes, the figure for all others.
-        models![name] = linesOf(figure.data);
-        w!.site!.figures = { ...w!.site!.figures, [name]: figure.data };
-      }
-    } else if (w?.site?.figures?.[name]) delete w.site.figures[name];
-  return w;
-}
 /** The finished plan of a concept. Nothing is in it that the blueprint does not name. */
 export function compose(
   c: Concept,
