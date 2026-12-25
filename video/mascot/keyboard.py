@@ -198,8 +198,9 @@ KH = 0.46  # cap height
 KEYS = {}
 rnd = random.Random(5)
 root = empty()
-box((15.7, 5.75, 0.62), (0, 0, 0.0), mat(CASE, 0.55), root, 0.2, 6)
-box((15.16, 5.16, 0.3), (0, 0, 0.2), mat("#8e897f", 0.8), root, 0.05)
+CASE = [box((15.7, 5.75, 0.62), (0, 0, 0.0), mat("#f3efe6", 0.55), root, 0.2, 6), box((15.16, 5.16, 0.3), (0, 0, 0.2), mat("#8e897f", 0.8), root, 0.05)]
+for o in CASE:
+    o["z"] = o.location.z
 
 
 def legend(txt, size, m, loc, parent, align="CENTER"):
@@ -246,7 +247,9 @@ GOLD2 = mat("#f59a13", 0.35, 0.0, 0.3)
 TOP = KH / 2
 POPS = []  # (object, time, base scale)
 MACH = []
-GRASS = ("#7ccb62", "#6abf58", "#8bd56d")
+G = 0.62  # height of the island's grass
+T_RISE = T_ENTER + 0.45  # the island comes up, the case of the keyboard goes down
+LETTERS = {c for c in "qwertyuiopasdfghjklzxcvbnm"} | {" "}
 
 
 def show(o, t, s=1.0):
@@ -261,26 +264,38 @@ def coin(parent, loc=(0, 0, 0), r=0.12):
     return g
 
 
-def lawn(k, t, hexc, inset=0.17):
-    d = KEYS[k]
-    g = show(empty((0, 0, TOP), d["o"]), t)
-    box((d["w"] - inset, 0.78, 0.07), (0, 0, 0.03), mat(hexc, 0.85), g, 0.03)
-    return g
-
-
-def tree(p, x, y, k=1.0, c=0):
-    g = empty((x, y, 0.05), p)
+def tree(p, x, y, k=1.0, c=0, z=0.0):
+    g = empty((x, y, z), p)
     g.scale = (k,) * 3
-    cyl(0.045, 0.24, (0, 0, 0.12), mat("#8a5a3a", 0.8), g)
-    for j, (w, z) in enumerate(((0.4, 0.32), (0.31, 0.48), (0.2, 0.62))):
-        box((w, w, 0.18), (0, 0, z), mat(("#3f9d55", "#52b264", "#68c675")[(j + c) % 3], 0.75), g, 0.035).rotation_euler = (0, 0, 0.35 * j + c)
+    cyl(0.05, 0.26, (0, 0, 0.12), mat("#8a5a3a", 0.8), g)
+    for j, (w, h) in enumerate(((0.46, 0.34), (0.35, 0.52), (0.22, 0.68))):
+        box((w, w, 0.2), (0, 0, h), mat(("#3f9d55", "#52b264", "#68c675")[(j + c) % 3], 0.75), g, 0.035).rotation_euler = (0, 0, 0.35 * j + c)
     return g
 
 
-def printer(k, t, col, x=0.0, on=None):
-    """small coin press on a key: the head stamps, a coin jumps out"""
-    d = KEYS[k]
-    g = show(empty((x, 0.06, TOP), d["o"]), t)
+def blob(rx, ry, h, loc, m, parent, seed=0, wob=0.06, n=56, sq=2.6, bevel=0.12):
+    """flat land with a soft, slightly irregular coast"""
+    def make():
+        bm = bmesh.new()
+        lo, hi = [], []
+        for i in range(n):
+            a = math.tau * i / n
+            c, q = math.cos(a), math.sin(a)
+            d = (abs(c) ** sq + abs(q) ** sq) ** (-1 / sq) * (1 + wob * (math.sin(3 * a + seed) * 0.6 + math.sin(5 * a + seed * 2.3) * 0.4))
+            lo.append(bm.verts.new((rx * d * c, ry * d * q, 0)))
+            hi.append(bm.verts.new((rx * d * c, ry * d * q, h)))
+        bm.faces.new(list(reversed(lo)))
+        bm.faces.new(hi)
+        for i in range(n):
+            bm.faces.new((lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]))
+        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if all(v.co.z > h - 1e-4 for v in e.verts)], offset=bevel, segments=3, affect="EDGES", profile=0.5)
+        return bm
+    return put(("blob", rx, ry, h, seed, wob, sq, bevel), make, m, loc, parent)
+
+
+def printer(k, t, col, x=0.0, on=None, at_=None, size=1.0):
+    """coin press on a key (or anywhere on the map): the head stamps, a coin jumps out"""
+    g = show(empty(at_ or (x, 0.06, TOP), None if at_ else KEYS[k]["o"]), t, size)
     body, dark = mat(col, 0.4), mat("#33363d", 0.5)
     box((0.62, 0.5, 0.3), (0, 0, 0.15), body, g, 0.05, 4)
     box((0.5, 0.05, 0.12), (0, -0.25, 0.14), dark, g, 0.015)
@@ -294,20 +309,90 @@ def printer(k, t, col, x=0.0, on=None):
     MACH.append({"g": g, "t": t if on is None else on, "head": head, "lamp": lamp, "coins": [coin(g, r=0.1) for _ in range(5)], "seed": rnd.random() * 1.1, "x": rnd.uniform(-0.3, 0.3), "hero": on is not None})
 
 
-G0 = T_ENTER + 0.35
 dist = lambda k: (KEYS[k]["p"] - KEYS["enter"]["p"]).length
-for i, k in enumerate(["1", "2", "6", "7", "-", "q", "w", "u", "]", "caps", "z", "x", "c", "v", "b", "n", "m", ",", ".", "/", "tab", "shift ", "ctrl", "opt", "ctrl ", "opt "]):
-    g = lawn(k, T_MAP - 0.12 + 0.045 * dist(k), GRASS[i % 3])
-    t0 = T_MAP + 0.02 + 0.045 * dist(k)
-    if k in ("1", "6", "]", "tab", "/", "ctrl ", "ctrl", "-"):
-        w = KEYS[k]["w"]
-        show(tree(g, -0.12 if w == 1 else -0.3, 0.1, 1.0, i), t0, 1.0)
-        if w > 1:
-            show(tree(g, 0.32, -0.08, 0.8, i + 1), t0 + 0.08, 0.8)
+isle = empty()
+SAND, GREEN, PATH = mat("#f6dfa6", 0.9), mat("#7ccb62", 0.9), mat("#eed9ae", 0.9)
+blob(16.9, 11.6, 0.3, (0, 1.6, -0.62), mat("#bfe9ff", 0.6), isle, 1, 0.05)  # shallow water
+blob(16.1, 10.8, 1.0, (0, 1.6, -0.62), SAND, isle, 1, 0.05)
+blob(15.1, 9.8, 1.24, (0, 1.6, -0.62), GREEN, isle, 1, 0.05)
+box((11.2, 4.5, 0.12), (-0.98, -0.5, G - 0.03), mat("#3d4048", 0.8), isle, 0.05)  # base of the giant keys
+
+
+def road(i, x0, y0, x1, y1, w=1.0):
+    box((abs(x1 - x0) + w, abs(y1 - y0) + w, 0.08), ((x0 + x1) / 2, (y0 + y1) / 2, G - 0.02 + 0.004 * i), PATH, isle, 0.035)
+
+
+for i, q in enumerate(((-7.6, -3.7, 6.0, -3.7), (-7.6, 2.8, 9.0, 2.8), (-7.6, -3.7, -7.6, 2.8), (6.0, -3.7, 6.0, 2.8), (6.0, -0.6, 9.4, -0.6), (-11.4, -1.6, -7.6, -1.6), (-10.6, -1.6, -10.6, 2.6), (9.4, 2.8, 9.4, 4.4), (1.0, -7.6, 1.0, -3.7))):
+    road(i, *q)
+
+# hill with a waterfall
+HILL = (-10.6, 7.0)
+hill = show(empty((*HILL, G - 0.05)), T_MAP - 0.25)
+for i, (rx, ry, h, ox, oy) in enumerate(((3.9, 2.9, 0.95, 0, 0), (2.9, 2.1, 1.85, -0.2, 0.35), (1.8, 1.35, 2.85, -0.3, 0.6))):
+    blob(rx, ry, h - 0.16, (ox, oy, 0), mat(("#b98a5e", "#a87a50", "#b98a5e")[i], 0.9), hill, i + 2, 0.08, 36, 2.4, 0.06)
+    blob(rx + 0.05, ry + 0.05, 0.22, (ox, oy, h - 0.18), mat(("#6abf58", "#7ccb62", "#8bd56d")[i], 0.9), hill, i + 2, 0.08, 36, 2.4, 0.09)
+for (x, y, z, d, h) in ((0.55, -0.86, 1.9, 0.12, 1.95), (0.7, -1.85, 0.98, 0.12, 1.0), (0.85, -2.98, 0.0, 0.12, 0.95)):
+    box((0.85, d, h), (x, y, z + h / 2), mat("#59c3ff", 0.25), hill, 0.05)
+for (y, z, l) in ((-1.35, 1.9, 1.1), (-2.4, 0.97, 1.25), (-3.5, 0.02, 1.3)):
+    box((0.85, l, 0.1), (0.72, y, z), mat("#7ed3ff", 0.25), hill, 0.03)
+for i, (x, y, z, k) in enumerate(((-1.4, 0.7, 2.85, 1.7), (0.4, 1.2, 2.85, 1.5), (-2.4, -0.4, 1.85, 1.6), (1.9, 0.5, 1.85, 1.7), (-3.1, -1.2, 0.95, 1.6), (2.8, -0.9, 0.95, 1.5), (-1.2, -1.95, 0.95, 1.5))):
+    tree(hill, x, y, k, i, z)
+
+# trees, stones, lamps
+r2 = random.Random(3)
+SPOTS = [(-13.2, 3.4), (-13.6, 0.2), (-13.0, -3.0), (-11.2, -4.9), (-8.9, -5.6), (-6.2, -6.4), (-3.6, -5.6), (-1.4, -6.9), (3.4, -6.7), (5.6, -5.6), (8.3, -6.2), (10.9, -4.9), (13.2, -2.6), (13.7, 0.9), (13.4, 4.2), (12.4, 8.2), (6.2, 9.7), (-6.6, 9.9), (-5.9, 4.9), (4.4, 4.5), (-9.0, 0.6), (-5.0, -5.1), (12.0, 2.2), (2.6, 10.2), (-1.8, 10.4)]
+for i, (x, y) in enumerate(SPOTS):
+    show(tree(None, x, y, 1.0, i, G), T_MAP - 0.1 + 0.022 * i + 0.1 * r2.random(), r2.uniform(1.7, 2.5))
+for i, (x, y) in enumerate(((-12.2, -4.0), (4.6, -7.3), (12.6, -4.0), (-4.4, 9.0), (11.7, 6.7), (-14.0, 2.0))):
+    g = show(empty((x, y, G)), T_MAP + 0.1 + 0.05 * i)
+    box((0.7, 0.55, 0.42), (0, 0, 0.18), mat("#a9b0ba", 0.8), g, 0.12).rotation_euler = (0, 0, i)
+    box((0.4, 0.36, 0.28), (0.45, -0.18, 0.12), mat("#bcc3cc", 0.8), g, 0.09)
+for i, (x, y) in enumerate(((-8.4, -4.4), (-3.2, -4.5), (2.0, -4.5), (6.9, -2.4), (6.9, 1.5), (-8.4, 3.6), (-2.9, 3.6), (8.4, 3.7))):
+    g = show(empty((x, y, G)), T_MAP + 0.25 + 0.04 * i)
+    cyl(0.05, 1.3, (0, 0, 0.65), mat("#43464d", 0.6), g)
+    box((0.3, 0.3, 0.3), (0, 0, 1.4), mat("#ffe08a", 0.4, 0.7), g, 0.05)
+
+# houses and the spawn point on the left
+for i, (x, y, c, rc) in enumerate(((-12.6, 1.9, "#fff3dc", "#ff7a5c"), (-10.5, 3.6, "#ffe3c2", "#4b9dff"), (-12.4, -2.0, "#fff3dc", "#a37bff"))):
+    g = show(empty((x, y, G)), T_MAP + 0.05 + 0.12 * i)
+    box((1.6, 1.3, 1.0), (0, 0, 0.5), mat(c, 0.6), g, 0.05)
+    prism([(-1.0, 0), (1.0, 0), (0, 0.85)], 1.5, (0, 0, 1.0), mat(rc, 0.6), g)
+    box((0.36, 0.06, 0.62), (0.3, -0.65, 0.31), mat("#7a4a34", 0.6), g, 0.02)
+    box((0.36, 0.06, 0.32), (-0.36, -0.65, 0.56), mat("#8fd8ff", 0.3), g, 0.02)
+spawn = show(empty((-9.4, -2.9, G)), T_MAP + 0.05)
+box((1.7, 1.7, 0.14), (0, 0, 0.07), mat("#dfe3ea", 0.5), spawn, 0.05)
+box((1.3, 1.3, 0.06), (0, 0, 0.16), mat("#4b9dff", 0.4, 0.3), spawn, 0.03)
+
+# pier and boat
+pier = show(empty((1.0, -9.0, 0.1)), T_MAP + 0.2)
+for i in range(7):
+    box((1.3, 0.42, 0.1), (0, 0.9 - 0.47 * i, 0.32), mat(("#c98a55", "#b87a48")[i % 2], 0.7), pier, 0.02)
+for x in (-0.6, 0.6):
+    for y in (0.4, -0.9, -2.0):
+        cyl(0.08, 1.2, (x, y, 0.05), mat("#8a5a3a", 0.8), pier)
+boat = show(empty((3.6, -10.8, -0.2)), T_MAP + 0.35)
+prism([(-1.1, 0.5), (-0.8, 0), (0.7, 0), (1.25, 0.5)], 0.95, (0, 0, 0), mat("#ff7a5c", 0.5), boat)
+cyl(0.05, 2.0, (0, 0, 1.3), mat("#8a5a3a", 0.7), boat)
+prism([(0.1, 0), (1.0, 0), (0.1, 1.5)], 0.05, (0, 0, 0.7), mat("#ffffff", 0.6), boat)
+
+# coin presses: small ones on the giant keys, big ones as the factory behind
 COLS = ["#ff7a5c", "#4b9dff", "#ffc44d", "#a37bff", "#35c9ae"]
-for i, k in enumerate(["3", "5", "8", "0", "e", "t", "o", "p", "4", ";", "9"]):
-    printer(k, T_SCR - 0.1 + 0.05 * ((i * 5) % 12), COLS[i % 5])
+for i, k in enumerate(["e", "t", "o", "p"]):
+    printer(k, T_SCR - 0.1 + 0.07 * i, COLS[i % 5])
+for i, x in enumerate((-4.4, -1.0, 2.4)):
+    printer("", T_SCR - 0.15 + 0.12 * i, COLS[(i * 2 + 1) % 5], at_=(x, 4.9, G), size=3.1)
 printer("l", T_SCR + 0.25, "#9be84a", on=T_KEY + 0.12)
+
+# the name of the game, built from giant keys
+sign = empty((-1.0, 8.4, G))
+for row, (word, z) in enumerate((("KEYBOARD", 3.35), ("EMPIRE", 1.55))):
+    for i, c in enumerate(word):
+        g = show(empty(((i - (len(word) - 1) / 2) * 1.72, 0, z), sign), T_SHOP + 0.2 + 0.05 * (i + 5 * row), 1.62)
+        g.rotation_euler = (math.pi / 2 - 0.12, 0, 0)
+        box((0.95, 0.95, 0.42), (0, 0, 0), mat("#f5f1e9" if row == 0 else "#ffc44d", 0.42), g, 0.085, 5, top=0.86)
+        legend(c, 0.62, mat("#1f2024", 0.6), (0, 0.015, 0.2125), g)
+for x in (-5.4, -1.8, 1.8, 5.4):
+    show(cyl(0.12, 1.2, (x, 0.1, 0.4), mat("#8a5a3a", 0.8), sign), T_SHOP + 0.1)
 
 # space bar: conveyor belt that carries coins into a vault
 sp = KEYS[" "]["o"]
@@ -317,7 +402,7 @@ for y in (-0.34, 0.34):
     box((5.8, 0.07, 0.17), (0, y, 0.08), mat("#ffc44d", 0.45), belt, 0.025)
 SLATS = [box((0.09, 0.56, 0.02), (0, 0, 0.105), mat("#4d515a", 0.6), belt, 0.006) for _ in range(20)]
 RIDE = [coin(belt, r=0.15) for _ in range(11)]
-vault = show(empty((KEYS["cmd "]["p"].x + 0.1, -2, KEYS["cmd "]["p"].z + TOP)), T_SCR + 0.1)
+vault = show(empty((KEYS["cmd "]["p"].x + 0.1, -2, G)), T_SCR + 0.1, 1.15)
 box((1.0, 0.82, 0.86), (0, 0, 0.43), mat("#4b9dff", 0.4), vault, 0.07, 4)
 box((0.08, 0.5, 0.42), (-0.5, 0, 0.3), mat("#1f2937", 0.6), vault, 0.02)
 cyl(0.24, 0.08, (0, -0.42, 0.45), mat("#dfe3ea", 0.3, 0, 0.7), vault, (math.pi / 2, 0, 0))
@@ -325,7 +410,7 @@ for a in range(3):
     box((0.42, 0.05, 0.05), (0, -0.47, 0.45), mat("#8e97a6", 0.35, 0, 0.7), vault, 0.015).rotation_euler = (0, a * math.pi / 3, 0)
 
 # shop on the right of the number row
-sh = show(empty((KEYS["delete"]["p"].x - 0.02, 2.02, KEYS["delete"]["p"].z + TOP)), T_SHOP - 0.12)
+sh = show(empty((10.2, 0.75, G)), T_SHOP - 0.12, 1.9)
 box((1.6, 0.6, 0.42), (0, 0.02, 0.21), mat("#fff3dc", 0.6), sh, 0.04)
 box((1.7, 0.7, 0.07), (0, 0, 0.45), mat("#c98a55", 0.6), sh, 0.02)
 for sx in (-1, 1):
@@ -338,7 +423,7 @@ for i, c in enumerate(("#4b9dff", "#9be84a", "#a37bff", "#ffc44d")):
     box((0.2, 0.2, 0.2), (-0.54 + 0.36 * i, -0.02, 0.59), mat(c, 0.4), sh, 0.04).rotation_euler = (0, 0, 0.3 * i)
 
 # headquarters on enter: the empire
-hq = show(empty((KEYS["enter"]["p"].x + 0.1, 0.0, KEYS["enter"]["p"].z + TOP)), G0 + 0.45)
+hq = show(empty((9.6, 6.6, G)), T_MAP + 0.15, 2.5)
 CR, RF = mat("#fff3dc", 0.6), mat("#3fae5a", 0.55)
 box((1.55, 0.72, 0.6), (0, 0.02, 0.3), CR, hq, 0.05)
 for sx in (-1, 1):
@@ -387,16 +472,13 @@ def guy(i, S=0.2):
 
 
 def surface(x, y):
-    """height of the keycap below a point (keys sink under feet)"""
+    """height of the ground below a point (giant keys sink under feet)"""
     r = int(round(2 - y))
-    if 0 <= r < 5:
+    if 1 <= r < 4:
         for k, v in KEYS.items():
-            if abs(v["p"].y - (2 - r)) < 0.1 and abs(x - v["p"].x) <= v["w"] / 2:
-                return v["o"].location.z + TOP + (0.065 if k in LAWNS else 0)
-    return 0.8
-
-
-LAWNS = {"1", "2", "6", "7", "-", "q", "w", "u", "]", "caps", "z", "x", "c", "v", "b", "n", "m", ",", ".", "/", "tab", "shift ", "ctrl", "opt", "ctrl ", "opt "}
+            if k in LETTERS and abs(v["p"].y - (2 - r)) < 0.1 and abs(x - v["p"].x) <= v["w"] / 2:
+                return v["o"].location.z + TOP
+    return G + 0.03
 
 
 def pose(d, x, y, z, yaw, run, s=1.0, up=0.0, lean=0.0):
@@ -407,9 +489,10 @@ def pose(d, x, y, z, yaw, run, s=1.0, up=0.0, lean=0.0):
         d["arms"][k].rotation_euler = (-run * sx * 0.9, sx * -up, 0)
 
 
-CROWD = [guy(1 + i % 5) for i in range(6)]
-# loops: (row y, from x, to x, seconds one way, phase)
-LOOPS = [(1.0, -5.6, -4.0, 1.9, 0.0), (2.0, -1.2, 0.0, 1.6, 0.4), (-1.0, -4.9, -2.7, 2.2, 0.9), (1.0, 0.6, 1.4, 1.3, 0.2), (-1.0, 3.4, 4.3, 1.7, 1.3), (0.0, -6.8, -6.0, 1.5, 0.7)]
+CROWD = [guy(1 + i % 5) for i in range(12)]
+# walks there and back: (x, y) from, (x, y) to, seconds one way, phase
+LOOPS = [((-5.6, 1.0), (-4.0, 1.0), 1.9, 0.0), ((0.6, 1.0), (1.5, 1.0), 1.3, 0.2), ((-4.9, -1.0), (-2.7, -1.0), 2.2, 0.9), ((3.2, -3.7), (-6.6, -3.7), 6.2, 0.5), ((-7.6, 2.2), (-7.6, -3.2), 3.6, 0.3), ((-5.8, 2.85), (5.4, 2.85), 7.0, 0.6),
+         ((6.0, 2.4), (6.0, -3.0), 3.4, 0.8), ((7.0, -0.6), (9.6, -0.6), 2.0, 0.1), ((-11.2, -1.6), (-8.2, -1.6), 2.3, 0.4), ((9.4, 3.2), (9.4, 4.5), 1.3, 0.6), ((1.0, -4.4), (1.0, -7.4), 2.2, 0.2), ((8.6, 2.8), (6.6, 2.8), 1.6, 0.9)]
 HERO = guy(0, 0.21)
 hx0, hx1 = KEYS["a"]["p"].x, KEYS["k"]["p"].x
 
@@ -438,19 +521,20 @@ CAMK = [  # time, azimuth, elevation, distance, target x y z, lens, fstop
     (11.0, 12, 33, 12.2, 3.0, 0.5, 1.5, 46, 4),
     (T_ENTER, 21, 25, 7.0, 5.6, 0.1, 0.72, 50, 1.4),
     (T_ENTER + 0.45, 20, 26, 7.6, 5.2, 0.1, 0.72, 50, 1.8),
-    (T_MAP - 0.1, 3, 33, 20.6, 0.5, 0.0, 1.3, 44, 9),
-    (T_SHOP, -13, 31, 20.8, 0.2, 0.1, 1.4, 44, 9),
-    (T_SHOP + 2.4, -25, 28, 20.0, 0.1, 0.1, 1.5, 44, 8),
-    (at("starts") + 0.4, -12, 37, 20.6, 0.1, 1.2, 3.3, 44, 9),
-    (at("what", 2) - 0.1, -19, 35, 20.0, -0.1, 1.2, 3.2, 44, 9),
+    (T_ENTER + 1.15, 15, 28, 17.0, 1.0, 0.2, 1.5, 46, 6),
+    (T_MAP + 0.1, 6, 31, 39.0, 0.3, 0.8, 3.9, 44, 14),
+    (T_SHOP + 0.2, -7, 31, 40.0, 0.0, 1.0, 4.5, 44, 14),
+    (T_SHOP + 2.4, -19, 28, 36.5, 0.2, 1.0, 5.4, 44, 14),
+    (at("starts") + 0.4, -10, 34, 37.0, 0.0, 1.6, 6.2, 44, 14),
+    (at("what", 2) - 0.1, -18, 32, 35.5, -0.4, 1.4, 5.9, 44, 14),
     (T_HERE + 0.1, -33, 17, 6.0, -5.1, 0.0, 1.1, 46, 1.6),
     (T_HERE + 1.0, -26, 19, 5.6, -2.8, 0.0, 1.05, 46, 1.6),
     (T_STEP, -21, 20, 5.0, 0.6, 0.0, 1.05, 46, 1.6),
     (T_KEY + 0.5, -14, 20, 4.3, 2.2, 0.0, 1.15, 46, 2.0),
     (T_PRINT + 0.6, -7, 21, 4.5, 2.2, 0.0, 1.2, 46, 2.0),
-    (at("then", 2) + 0.2, 7, 34, 19.4, 0.1, 0.9, 2.0, 44, 9),
-    (at("now") + 0.1, -4, 36, 21.0, 0.0, 1.1, 2.7, 44, 9),
-    (at("now") + 1.9, -10, 35, 20.6, 0.0, 1.1, 2.7, 44, 9),
+    (at("then", 2) + 0.2, 6, 30, 38.0, 0.1, 1.0, 6.3, 44, 14),
+    (at("now") + 0.1, -3, 31, 39.0, 0.0, 1.4, 6.9, 44, 14),
+    (at("now") + 1.9, -9, 30, 38.0, 0.0, 1.4, 6.8, 44, 14),
 ]
 
 
@@ -512,15 +596,27 @@ def apply(t):
         for p in PRESS.get(k, ()):
             z -= 0.15 * dip(t, p) if k != "enter" else 0.2 * dip(t, p, 0.07, 0.1, 0.35)
         w = t - wave_in[k]
-        if 0 < w < 0.9 and k != "enter":
+        if 0 < w < 0.9 and False:
             z += 0.16 * math.sin(w / 0.9 * math.pi * 2) * -1 * (1 - w / 0.9)
         if act2:
             near = max(0.0, 1 - abs(hxp - v["p"].x) / (v["w"] * 0.62)) if abs(v["p"].y - hyp) < 0.3 else 0.0
             if k == "k":
-                z -= 0.17 * glide(t, T_KEY + 0.02, T_KEY + 0.14)
-            elif k in "asdfghj":
+                z -= 0.11 * glide(t, T_KEY + 0.02, T_KEY + 0.14)
+            elif k in "asdfghj" and t > T_HERE - 0.4:
                 z -= 0.075 * min(1, near * 1.8) * (1 if t < T_KEY else 0)
+        if k in LETTERS:  # jump out of the case, the island comes up below, then land in it
+            a_ = T_RISE - 0.1 + 0.03 * (v["p"].x + 6) / 1.2
+            u = cl((t - a_) / 1.75)
+            z += 2.1 * (4 * u * (1 - u)) ** 1.2
+            q = (0.5 if k != " " else 0.12) * math.sin(u * math.pi)
+            v["o"].rotation_euler = (q * math.sin(v["p"].x * 1.7), q * math.sin(v["p"].x + v["p"].y * 2 + 1), 0)
+        else:
+            z -= 2.4 * glide(t, T_RISE, T_RISE + 1.3)
         v["o"].location.z = v["p"].z + z
+    for o in CASE:
+        o.location.z = o["z"] - 2.4 * glide(t, T_RISE, T_RISE + 1.3)
+    isle.location.z = -1.9 * (1 - glide(t, T_RISE - 0.05, T_RISE + 1.35))
+    boat.rotation_euler = (0.05 * math.sin(t * 1.3), 0.04 * math.sin(t * 1.7), -0.35)
     for k, tw in WAVE:
         KEYS[k]["o"].location.z -= 0.13 * dip(t, tw, 0.16, 0.02, 0.4)
     for o, a, s in POPS:
@@ -561,16 +657,15 @@ def apply(t):
         c.scale = (max(k, 1e-3),) * 3
     crown.rotation_euler = (0, 0, t * 0.8)
     crown.location.z = 1.42 + 0.04 * math.sin(t * 2.2)
-    for i, (y, a, b, d, ph) in enumerate(LOOPS):
-        t0 = T_SHOP + 0.25 + 0.1 * i
+    for i, ((ax, ay), (bx, by), d, ph) in enumerate(LOOPS):
+        t0 = T_SHOP + 0.15 + 0.07 * i
         u = ((t + ph * 2) / d) % 2
         fwd = u < 1
         q = u if fwd else 2 - u
-        x = a + (b - a) * q
+        x, y = ax + (bx - ax) * q, ay + (by - ay) * q
         turn = glide(u % 1, 0.0, 0.14)
-        yaw = (math.pi / 2) if fwd else (-math.pi / 2)
-        yaw += (1 - turn) * math.pi * (1 if fwd else -1)
-        pose(CROWD[i], x, y - 0.22, surface(x, y) + 0.03 * abs(math.sin(t * 12 + i)), yaw, 0.75 * math.sin(t * 12 + i), grow(t, t0, 0.4))
+        yaw = math.atan2(bx - ax, -(by - ay)) + (0 if fwd else math.pi) + (1 - turn) * math.pi
+        pose(CROWD[i], x, y - (0.22 if i < 3 else 0), surface(x, y) + 0.03 * abs(math.sin(t * 12 + i)), yaw, 0.75 * math.sin(t * 12 + i), grow(t, t0, 0.4) * (1 if i < 3 else 1.5))
     if act2:
         on = glide(t, T_KEY + 0.1, T_KEY + 0.4)
         cheer = glide(t, T_PRINT - 0.1, T_PRINT + 0.25)
@@ -591,7 +686,7 @@ def apply(t):
         a = i * 2.39996
         rr = 0.30 + 0.05 * (i % 4)
         tx, ty = -0.45 + 0.42 * math.cos(a), -0.28 + 0.13 * math.sin(a)
-        tz = TOP + 0.03 + 0.036 * (i // 7)
+        tz = TOP + 0.03 + 0.036 * (i // 7) - (0.11 if tx < -0.5 else 0)
         u = cl(q / 0.62)
         z0 = TOP + 0.42
         c.location = (kp.x + tx * u, kp.y - 0.12 + ty * u, kp.z + z0 + (tz - z0) * u + 1.9 * 4 * 0.33 * u * (1 - u))
@@ -623,7 +718,7 @@ light((-9, 7, 13), 5, 1900, (0, 0, 0), (1, 0.955, 0.9))
 light((10, -9, 9), 10, 700, (0, 0, 0), (0.92, 0.96, 1))
 bm = bmesh.new()
 bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=400)
-put(("floor",), lambda: bm, mat("#74bdf0", 0.95), (0, 0, -0.33), None)
+put(("floor",), lambda: bm, mat("#74bdf0", 0.95, 0.16), (0, 0, -0.33), None)
 w = bpy.data.worlds.new("w")
 sc.world = w
 w.use_nodes = True

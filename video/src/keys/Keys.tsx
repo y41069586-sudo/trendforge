@@ -36,14 +36,15 @@ const PARTS = [
   { a: 24, b: PROMPT.length, label: "What makes it special", t: T.special },
 ];
 const LEAVE = T.here - 0.75;
-/** marker boxes behind letters a..b, one per text line */
+/** marker boxes behind the words between letters a and b, one per text line (a word can wrap while it is typed, its end counts) */
 function marks(a: number, b: number) {
   const rows: { y: number; x0: number; x1: number; h: number }[] = [];
-  for (let i = a; i < b; i++) {
-    if (PROMPT[i] === " ") continue; // covered by the next letter, and a space at the line end has no visible width
-    const wrapped = UI.carets[i + 1][1] !== UI.carets[i][1], y = UI.carets[i + 1][1], x0 = wrapped ? UI.carets[0][0] : UI.carets[i][0], x1 = UI.carets[i + 1][0];
-    const row = rows.find((q) => q.y === y);
-    if (row) row.x1 = x1; else rows.push({ y, x0, x1, h: UI.carets[i][2] });
+  let i = a;
+  for (const word of PROMPT.slice(a, b).split(" ")) {
+    const from = UI.carets[i], to = UI.carets[i + word.length], x0 = from[1] === to[1] ? from[0] : UI.carets[0][0];
+    const row = rows.find((q) => q.y === to[1]);
+    if (row) row.x1 = to[0]; else rows.push({ y: to[1], x0, x1: to[0], h: to[2] });
+    i += word.length + 1;
   }
   return rows;
 }
@@ -115,11 +116,11 @@ function Coins({ t }: { t: number }) {
 }
 
 function Clock({ t }: { t: number }) {
-  if (t < T.hour - 0.3) return null;
+  if (t < T.hour - 0.1) return null;
   const run = Math.max(0, t - T.now), left = 3600 - Math.ceil(run - 0.001), txt = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
-  const k = settle(t, T.hour - 0.15, 1.3);
+  const k = settle(t, T.hour + 0.1, 1.2);
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 92, textAlign: "center", fontSize: 300, lineHeight: 1.1, fontWeight: 600, letterSpacing: "-0.055em", fontVariantNumeric: "tabular-nums", color: INK, overflow: "hidden" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 44, textAlign: "center", fontSize: 230, lineHeight: 1.1, fontWeight: 600, letterSpacing: "-0.055em", fontVariantNumeric: "tabular-nums", color: INK, overflow: "hidden" }}>
       <div style={{ transform: `translateY(${(1 - k) * 112}%)` }}>{txt}</div>
     </div>
   );
