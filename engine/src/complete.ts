@@ -184,12 +184,15 @@ const honours: Record<string, [string, string, string]> = {
   Gates: ["Good start", "Knows every gate", "star"],
   Wins: ["First win", "Unbeaten", "crown"],
   Rules: ["Curious", "Machine expert", "gear"],
+  Defeats: ["First blows", "Nobody is left standing", "sword"],
+  Bosses: ["Giant slayer", "Living legend", "crown"],
   Secrets: ["Sharp eyes", "Nothing stays hidden", "key"],
 };
 /** Heading of the board, by what it compares. */
 const boards: Record<string, string> = {
   Earned: "Most coins earned",
   Secrets: "Best explorers",
+  Bosses: "Most bosses beaten",
   Runs: "Most finishes",
   Gates: "Most checkpoints",
   Wins: "Most wins",
@@ -391,6 +394,27 @@ function income(spec: Draft) {
       steps: [2, 8, 30],
       label: (n) => `Buy ${n} upgrades`,
     });
+  }
+  const kinds = (get("npc/foes")?.config?.kinds ?? []) as {
+    many: string;
+    coins: number;
+    boss?: boolean;
+  }[];
+  if (kinds.length) {
+    own(kinds[0].coins * 9);
+    const boss = kinds.find((k) => k.boss) as { name?: string } | undefined;
+    stats.push(
+      {
+        stat: "Defeats",
+        steps: [10, 100, 1000],
+        label: (n) => `Defeat ${short(n)} enemies`,
+      },
+      {
+        stat: "Bosses",
+        steps: [1, 5, 25],
+        label: (n) => `Beat the ${boss?.name ?? "boss"}${n > 1 ? ` ${n} times` : ""}`,
+      },
+    );
   }
   const hunt = get("world/secrets")?.config;
   if (hunt) {
@@ -879,7 +903,11 @@ export function complete<
     });
   }
   if (extras.board) {
-    const main = isHunt(spec) ? "Secrets" : earns ? "Earned" : stats[0].stat;
+    const main = isHunt(spec)
+      ? "Secrets"
+      : spec.systems.some((s) => s.id === "npc/foes")
+        ? "Bosses"
+        : earns ? "Earned" : stats[0].stat;
     const level = extras.levels || has("player/training");
     add("meta/leaderboard", {
       title: boards[main] ?? "The best",

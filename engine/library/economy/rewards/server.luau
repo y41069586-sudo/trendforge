@@ -156,6 +156,8 @@ function S:Start()
 			S:Count(p, "Finds", 1)
 		end
 	end)
+	on("npc/foes", "Defeated", one("Defeats"))
+	on("npc/foes", "Beaten", one("Bosses"))
 	on("world/secrets", "Found", one("Secrets"))
 	on("world/secrets", "Spotted", one("Places"))
 	on("core/contest", "Won", all("Wins"))

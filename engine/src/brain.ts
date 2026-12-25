@@ -478,7 +478,9 @@ const systemOf: Partial<Record<(typeof parts)[number], string>> = {
   quests: "story/objectives",
   chapters: "story/objectives",
   abilities: "player/abilities",
-  weapons: "player/combat",
+  weapons: "npc/foes",
+  classes: "npc/foes",
+  bosses: "npc/foes",
   inventory: "player/inventory",
   plot: "economy/tycoon",
   pets: "economy/collection",
@@ -501,7 +503,7 @@ const systemOf: Partial<Record<(typeof parts)[number], string>> = {
   badges: "meta/badges",
   levels: "player/levels",
   checkpoints: "world/checkpoints",
-  "npc-enemies": "npc/agent",
+  "npc-enemies": "npc/foes",
   dialogue: "npc/dialogue",
   cutscenes: "camera/sequence",
   jumpscares: "fx/jumpscare",
@@ -526,13 +528,20 @@ const sayOf: Partial<Record<(typeof doings)[number], string>> = {
   launch: "Players throw a ball high into the sky and find animals",
   explore: "Players explore a wild land and find its hidden secrets",
 };
-export const saying = (act: (typeof doings)[number]) => sayOf[act];
+/** The same act can be two games: against each other, or against monsters. */
+const versus = (r: GameRecord) =>
+  r.parts.some((p) => p === "rounds" || p === "teams" || p === "duels");
+const monsters = (r: GameRecord) =>
+  r.parts.some((p) => p === "npc-enemies" || p === "bosses");
+export const saying = (act: (typeof doings)[number], r?: GameRecord) =>
+  act === "fight" && r && !versus(r)
+    ? "Players fight monsters and defeat the boss"
+    : sayOf[act];
 /** What an act has to come with, or the sentence would describe another game. */
 const only: Partial<
   Record<(typeof doings)[number], (r: GameRecord) => boolean>
 > = {
-  fight: (r) =>
-    r.parts.some((p) => p === "rounds" || p === "teams" || p === "duels"),
+  fight: (r) => versus(r) || monsters(r),
   survive: (r) => !r.acts.some((a) => a === "hide" || a === "chase"),
   build: (r) => r.parts.some((p) => p === "plot" || p === "income"),
   // Looking for the way out while something hunts you is another game.
@@ -547,7 +556,7 @@ export function planOf(r: GameRecord) {
     // track alone does not make the town where people drive now and then.
     says:
       plays[0] === r.acts[0] && plays.length * 2 >= r.acts.length
-        ? plays.slice(0, 3).map((a) => sayOf[a]!)
+        ? plays.slice(0, 3).map((a) => saying(a, r)!)
         : [],
     parts: r.parts.map((id) => ({ id, system: systemOf[id] })),
     missing: r.acts.filter((a) => !plays.includes(a)),

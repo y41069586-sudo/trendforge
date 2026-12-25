@@ -208,7 +208,7 @@ export function writeProject(
       genres: spec.meta.genres,
       theme: spec.meta.theme,
     },
-    monetization: spec.monetization,
+    monetization: spec.monetization ?? { gamePasses: [], products: [] },
     order: fullOrder,
     systems: configs,
   };

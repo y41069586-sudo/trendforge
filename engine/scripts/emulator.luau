@@ -671,6 +671,12 @@ local function open(path: string)
 		end,
 	}
 	special.Workspace = {
+		BulkMoveTo = function(_, list, frames)
+			assert(#list == #frames, "BulkMoveTo needs as many frames as parts")
+			for i, part in list do
+				part.CFrame = frames[i]
+			end
+		end,
 		Gravity = 196.2,
 		GetServerTimeNow = function()
 			return 1800000000 + world.now
@@ -897,11 +903,11 @@ local function open(path: string)
 		data[p].props.DisplayName = "Player" .. count
 		local character = env.Instance.new("Model")
 		character.Name = p.Name
-		for _, name in { "HumanoidRootPart", "Head" } do
+		for name, shape in { HumanoidRootPart = { 0, 0, 2, 2 }, Head = { 0, 1.5, 2, 1 }, RightHand = { 1.5, -0.8, 1, 0.3 } } do
 			local part = env.Instance.new("Part", character)
 			part.Name = name
-			part.Size = roblox.Vector3.new(2, if name == "Head" then 1 else 2, 1)
-			part.CFrame = roblox.CFrame.new(0, if name == "Head" then 1.5 else 0, 0)
+			part.Size = roblox.Vector3.new(shape[3], shape[4], 1)
+			part.CFrame = roblox.CFrame.new(shape[1], shape[2], 0)
 		end
 		character.PrimaryPart = character:FindFirstChild("HumanoidRootPart")
 		local h = env.Instance.new("Humanoid", character)

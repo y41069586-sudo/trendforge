@@ -52,7 +52,7 @@ function M.contest(world: any, config: any, map: any, spawn: any, evidence: any)
 		one.Character:PivotTo(CFrame.lookAt(home, home + Vector3.new(0, 0, -5)))
 		net.OnServerEvent.fire(one, 2, "swing", { ranged = false })
 		world.run(0.2)
-		assert(h.Health == before, "Players are attacked outside the arena")
+		assert(h.Health >= before, "Players are attacked outside the arena")
 		hold(one, 1)
 		world.run(1)
 		evidence.combatChecked = 1

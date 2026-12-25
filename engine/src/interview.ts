@@ -58,6 +58,16 @@ export const languageOf = (text: string): Language =>
     ? "de"
     : "en";
 
+const strikes =
+  "(?:kämpf|bekämpf|besieg|erleg|vernicht|schlag|fight|battl|defeat|slay|beat|kill|punch|smash|bash)\\w*";
+const enemies =
+  "(?:gegner|feind(?:e|en)?\\b|monster\\w*|enem(?:y|ies)|creatures?|kreaturen|beasts?|foes?\\b|mobs?\\b|boss(?:e|es|en)?\\b|zombies?|untote|undead|skelet\\w+|schleim\\w*|slimes?|blobs?|robot\\w*|bots?\\b|drohnen?|drones?|aliens?|außerirdisch\\w*|golems?|trolls?|ogers?|ogres?|riesen\\b|giants\\b|spinnen?|spiders?|insekten|geister\\w*|gespenst\\w*|ghosts?|pilz(?:e|en|monster)|mushrooms?|dämonen?|demons?|teufel\\w*|imps?\\b|drachen?|dragons?|schnee(?:mann|männer\\w*)|snowm[ae]n|yetis?|pirat\\w*|pirates?|goblins?|kobold\\w*|orks?|orcs?|räuber|bandit\\w*|mumien?|mumm(?:y|ies)|ritter\\w*|knights?|soldaten|soldiers?|lebkuchen\\w*|gingerbread\\w*|cookies?)";
+/** Fighting against somebody the game brings, not against other players. */
+export const fightsFoes = new RegExp(
+  `\\b${strikes}[^.!?]{0,50}?\\b${enemies}|\\b${enemies}[^.!?]{0,24}?\\b(?:kämpf|bekämpf|besieg|erleg|vernicht)\\w*|\\b${enemies} to (?:fight|defeat|slay|beat)|\\b(?:hunt|jag[et])\\w* (?:\\p{L}+ )?${enemies}|\\bboss ?(?:fights?|battles?|kampf|kämpfe)|\\bdungeons?\\b|\\bverlies|hack (?:and|n|&) slash`,
+  "u",
+);
+
 const acts = {
   launch:
     /\b(?:throw|toss|hurl|yeet|kick|launch|shoot|fire|cast|drop)|\bw[ei]rf|\bwurf|\bschmei|\btritt|schleuder|katapult|\babschie|\bangel|fallen ?lassen|\blass\w* .*fallen/,
@@ -72,6 +82,7 @@ const acts = {
   fly: /flugzeug|flughafen|flugsimulator|\bfly\b|\bplanes?\b|airport|flight/,
   fight:
     /\barena|teamkampf|team battle|erober|capture|\bpvp\b|\bkampf|kämpf|\bbattle|\bfight|deathmatch|\bduel/,
+  battle: fightsFoes,
   survive: /überleb|survival|\bsurviv|durchhalten|\bshelter|zuflucht/,
   explore:
     /\bexplor|erkund|entdeck|schatzsuche|treasure hunt|\bsecrets\b|geheimnisse/,
@@ -94,7 +105,12 @@ export function readIdea(prompt: string): Idea {
   const text = prompt.normalize("NFKC").toLowerCase();
   return {
     text,
-    acts: (Object.keys(acts) as Act[]).filter((a) => acts[a].test(text)),
+    acts: (Object.keys(acts) as Act[]).filter(
+      (a) =>
+        acts[a].test(text) &&
+        // Against monsters is not against each other, unless both are said.
+        !(a === "fight" && fightsFoes.test(text) && !/team|pvp|duel/.test(text)),
+    ),
     like: /\bre-?(?:create|build|make)\b|\bclone\b|\bcopy\b|kopier|nachbauen|\bso (?:etwas|was) wie\b|\b(?:game|something|spiel) (?:like|wie)\b/.test(
       text,
     ),
@@ -177,6 +193,13 @@ const doings: Partial<Record<Act, Choice>> = {
     "Spieler erkunden seltsame Orte und finden versteckte Geheimnisse.",
     "Players explore strange places and find hidden secrets.",
   ),
+  battle: c(
+    "battle",
+    "Gegen Monster und einen Boss kämpfen",
+    "Fight monsters and a boss",
+    "Spieler besiegen Monster und am Ende einen riesigen Boss.",
+    "Players defeat monsters and a giant boss at the end.",
+  ),
   survive: c(
     "survive",
     "Gemeinsam einen Sturm überleben",
@@ -193,14 +216,15 @@ const some = (ids: Act[]) =>
 /** What goes well with what players already do. */
 const pairs: Partial<Record<Act, Act[]>> = {
   stride: ["gather", "build", "drive"],
-  gather: ["explore", "build", "climb", "drive", "survive"],
+  gather: ["battle", "explore", "build", "climb", "drive", "survive"],
   build: ["gather", "drive", "climb", "fly"],
   climb: ["gather", "explore", "build", "drive"],
   drive: ["build", "gather", "climb"],
   fly: ["build", "gather", "drive"],
   fight: ["gather", "climb", "build"],
   survive: ["gather", "build", "climb"],
-  explore: ["gather", "climb", "drive"],
+  explore: ["battle", "gather", "climb", "drive"],
+  battle: ["explore", "gather", "climb"],
 };
 const lookOf: [RegExp, Pair][] = [
   [/weltraum|weltall|space|\bmond\b|\bmoon\b/, ["Mond", "Moon"]],
@@ -232,6 +256,11 @@ const tails: Partial<Record<Act, Pair[]>> = {
     ["Rausch", "Rush"],
     ["Schatz", "Hoard"],
     ["Jäger", "Hunters"],
+  ],
+  battle: [
+    ["Jagd", "Slayers"],
+    ["Legende", "Legends"],
+    ["Schlacht", "Raid"],
   ],
   climb: [
     ["Sprung", "Leap"],
@@ -328,6 +357,7 @@ const rules: Rule[] = [
             "drive",
             "survive",
             "fight",
+            "battle",
             "explore",
           ]),
   },
@@ -463,7 +493,8 @@ const rules: Rule[] = [
                 "The style is medieval.",
               ),
             ],
-            i.acts.some((a) => a === "drive" || a === "fight") ? ["calm"] : [],
+            i.acts.some((a) => ["drive", "fight", "battle"].includes(a))
+              ? ["calm"] : [],
           ),
   },
   {

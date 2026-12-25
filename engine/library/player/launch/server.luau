@@ -102,9 +102,16 @@ local function guide(p: Player)
 	elseif pads[1] then
 		at = pads[1].Position
 	end
-	p:SetAttribute("Objective", title)
-	p:SetAttribute("Hint", hint)
-	p:SetAttribute("GoalAt", if turns[p] or kind == "train" and S.gym:Training(p) then nil else at)
+	-- With something in the hands or in the air nobody is called away.
+	local busy = kind == "pen" or turns[p] ~= nil
+	if busy or p:GetAttribute("Busy") == "launch" then
+		p:SetAttribute("Busy", if busy then "launch" else nil)
+	end
+	if busy or not p:GetAttribute("Led") then
+		p:SetAttribute("Objective", title)
+		p:SetAttribute("Hint", hint)
+		p:SetAttribute("GoalAt", if turns[p] or kind == "train" and S.gym:Training(p) then nil else at)
+	end
 	p:SetAttribute("Best", d.best)
 	p:SetAttribute("BestShown", if d.best then S.rules.shown(S.zones_, d.best) else nil)
 	p:SetAttribute("LuckyThrows", d.lucky or 0)

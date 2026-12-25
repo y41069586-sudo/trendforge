@@ -7,6 +7,7 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
 local clients = require("./client")
+local duels = require("./duel")
 local eyes = require("./eye")
 local world = emulator.open(process.args[1])
 local r = emulator.roblox
@@ -88,6 +89,11 @@ local function target(): (any, any, boolean?)
 	end
 	return at, nil
 end
+-- Where enemies stand, a newcomer presses the big button too.
+local duel = duels(world, p, r, 0.5, function(special)
+	client.press(if special then "Special" else "Strike")
+	client.press(if special then "Special" else "Strike", true)
+end)
 local speed = 16
 local friends: { any } = {}
 local stuck = "nothing to do"
@@ -112,6 +118,10 @@ while world.now - begin < 180 and not second do
 		before = plain
 	end
 	stuck = text or "an unnamed place"
+	if duel and duel.step() then
+		uses += 1
+		continue
+	end
 	local goal, prompt, through = target()
 	if not goal then
 		world.run(1)

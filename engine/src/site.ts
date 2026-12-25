@@ -12,7 +12,7 @@ import {
 import { rgb } from "./places.ts";
 import { buildThing, buildWorkings, thingProblems } from "./things.ts";
 import { add, dot, unit, type Vec } from "./scene.ts";
-import { partsOf, pattern } from "./models.ts";
+import { blend, partsOf, pattern } from "./models.ts";
 
 /**
  * Open worlds without rooms. An area is a room of the world plan with a size of
@@ -39,6 +39,7 @@ export const roles = [
   "pen",
   "training",
   "gear",
+  "den",
   "landmark",
   "scenery",
 ] as const;
@@ -2677,6 +2678,7 @@ const padTones: Record<(typeof roles)[number], [string, string]> = {
   pen: ["8fce6a", "Grass"],
   training: ["c98a5a", "WoodPlanks"],
   gear: ["8f86b8", "Slate"],
+  den: ["8c8f7a", "Slate"],
   landmark: ["a39c8e", "Cobblestone"],
   scenery: ["7fae68", "Grass"],
 };
@@ -2883,6 +2885,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       "pen",
       "training",
       "gear",
+      "den",
     ].includes(a.role)
   )
     features[a.role]?.({
@@ -2955,6 +2958,7 @@ function trims(a: Look3, wide: number, deep: number, put: Put, top: number) {
       "pen",
       "training",
       "gear",
+      "den",
     ].includes(a.role) ||
     drawn(a)
   )
@@ -4676,6 +4680,57 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
     }
     put("Hoard", [0, top + 1.2, 0], [7, 2.4, 5], "7a4e2d", "Wood");
     put("HoardLid", [0, top + 2.8, 0], [7.2, 0.9, 5.2], "f0c550", "Metal");
+  },
+  // Where enemies live. A low wall shows how far they come, bars shut the gate
+  // for everybody who has not earned the way in, and torches mark it from afar.
+  den: ({ put, wide, deep, top, a }) => {
+    const accent = a.accent ?? "ff6a3d";
+    const stone = blend(a.color ?? padTones.den[0], "7d7f8a", 0.6);
+    const gate = 9;
+    const glow = {
+      $className: "PointLight",
+      $properties: { Range: 44, Brightness: 2, Color: rgb("ffb866") },
+    };
+    // Two more fires in the back, so nobody hides in the dark by accident.
+    for (const s of [-1, 1]) {
+      const n = s < 0 ? "L" : "R";
+      const [x, z] = [s * (wide / 2 - 5), deep / 2 - 5];
+      put("Brazier" + n, [x, top + 2.5, z], [1.4, 5, 1.4], "4a4452", "Metal");
+      put("Coals" + n, [x, top + 5.4, z], [3.4, 1, 3.4], "3a3440", "Metal", { form: "round" });
+      put("Flame" + n, [x, top + 6.8, z], [2, 2.4, 2], "ffb347", "Neon", { solid: false }).Glow = glow;
+    }
+    const [w, d] = [wide / 2 - 1.5, deep / 2 - 1.5];
+    const wall = (name: string, x: number, z: number, long: number, along: boolean) => {
+      const n = Math.max(1, Math.round(long / 11));
+      for (let i = 0; i < n; i++) {
+        const at = ((i + 0.5) / n - 0.5) * long;
+        const high = 4 + ((i * 7 + Math.abs(Math.round(x))) % 3) * 0.7;
+        put(
+          `${name}${i}`,
+          [along ? x + at : x, top + high / 2, along ? z : z + at],
+          along ? [long / n - 0.3, high, 2.6] : [2.6, high, long / n - 0.3],
+          i % 2 ? stone : blend(stone, "ffffff", 0.1),
+          "Plastic",
+        );
+      }
+    };
+    for (const s of [-1, 1]) {
+      const n = s < 0 ? "L" : "R";
+      wall("WallF" + n, s * (gate + (w - gate) / 2 + 1), -d, w - gate - 2, true);
+      wall("WallS" + n, s * w, 0, deep - 3, false);
+      put("Post" + n, [s * gate, top + 5, -d], [4, 10, 4], stone, "Plastic");
+      put("PostFoot" + n, [s * gate, top + 0.8, -d], [5.4, 1.6, 5.4], darker(stone, 0.15), "Plastic");
+      put("PostCap" + n, [s * gate, top + 10.5, -d], [5, 1, 5], accent, "Plastic");
+      put("Bowl" + n, [s * gate, top + 11.6, -d], [3, 1.2, 3], "3a3440", "Metal", { form: "round" });
+      const fire = put("Fire" + n, [s * gate, top + 13, -d], [1.8, 2.4, 1.8], "ffb347", "Neon", { solid: false });
+      fire.Glow = glow;
+      put("FireTip" + n, [s * gate, top + 14.2, -d], [1, 1.6, 1], "ffe08a", "Neon", { solid: false });
+    }
+    wall("WallB", 0, d, wide - 5, true);
+    for (let i = 0; i < 5; i++)
+      put("LockBar" + (i + 1), [(i - 2) * 2.9, top + 4.4, -d], [0.8, 8.8, 0.8], "4a4452", "Metal");
+    put("LockBeam", [0, top + 8.6, -d], [14.2, 1, 1.2], "5a5364", "Metal", { solid: false });
+    put("LockPlate", [0, top + 5.2, -d - 0.8], [13, 4.4, 0.5], "2b2430", "Plastic", { solid: false });
   },
   arena: ({ put, wide, deep, top, a, prop }) => {
     const r = Math.min(wide, deep) / 2;

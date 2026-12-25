@@ -18,6 +18,8 @@ const effect: Record<string, (b: Brief) => unknown> = {
   "play/launch": (b) => b.launch?.way === "up",
   "play/drive": (b) => b.activities.includes("drive"),
   "play/survive": (b) => b.activities.includes("survive"),
+  "play/battle": (b) =>
+    b.activities.includes("battle") && !b.activities.includes("contest"),
   "play/explore": (b) => b.activities.includes("explore"),
   "play/fight": (b) => b.activities.includes("contest") && b.fight,
   "world/candy": (b) => b.look.name === "Candy",
@@ -53,6 +55,7 @@ const effect: Record<string, (b: Brief) => unknown> = {
   "also/build": (b) => b.activities.includes("produce"),
   "also/climb": (b) => b.activities.includes("climb"),
   "also/drive": (b) => b.activities.includes("drive"),
+  "also/battle": (b) => b.activities.includes("battle"),
   "also/explore": (b) => b.activities.includes("explore"),
   "also/fly": (b) => b.activities.includes("fly"),
   "also/survive": (b) => b.activities.includes("survive"),

@@ -70,6 +70,33 @@ M.motions = {
 		{ 0.25, { RightShoulder = { 62, 0, 0 }, Waist = { -24, 0, 0 } } },
 		{ 1, {} },
 	}),
+	-- Blows. The first pose is the drawn back one, so every blow starts at once.
+	slash = motion(0.42, false, {
+		{ 0, { RightShoulder = { 105, 55, 0 }, RightElbow = { 40, 0, 0 }, Waist = { 4, -46, 0 }, Neck = { 0, 34, 0 }, LeftShoulder = { 30, 0, -24 }, LeftHip = { 18, 0, 0 }, RightHip = { -14, 0, 0 } } },
+		{ 0.4, { RightShoulder = { 84, -50, 0 }, RightElbow = { 8, 0, 0 }, Waist = { -10, 40, 0 }, Neck = { 0, -26, 0 }, LeftShoulder = { -30, 0, -30 }, RightHip = { 22, 0, 0 }, LeftHip = { -16, 0, 0 } } },
+		{ 1, {} },
+	}),
+	slashback = motion(0.42, false, {
+		{ 0, { RightShoulder = { 84, -55, 0 }, RightElbow = { 34, 0, 0 }, Waist = { 0, 42, 0 }, Neck = { 0, -30, 0 }, LeftShoulder = { -20, 0, -24 }, RightHip = { 20, 0, 0 }, LeftHip = { -12, 0, 0 } } },
+		{ 0.4, { RightShoulder = { 96, 50, 0 }, RightElbow = { 6, 0, 0 }, Waist = { -8, -44, 0 }, Neck = { 0, 30, 0 }, LeftShoulder = { 34, 0, -30 }, LeftHip = { 20, 0, 0 }, RightHip = { -14, 0, 0 } } },
+		{ 1, {} },
+	}),
+	smash = motion(0.62, false, {
+		{ 0, pose(both("Shoulder", 172, 0, -6), both("Elbow", 30, 0, 0), { Waist = { 24, 0, 0 }, Neck = { 12, 0, 0 }, RightHip = { -18, 0, 0 }, LeftHip = { 24, 0, 0 } }) },
+		{ 0.35, pose(both("Shoulder", 34, 0, -8), { Waist = { -44, 0, 0 }, Neck = { 22, 0, 0 }, RightHip = { 30, 0, 0 }, LeftHip = { -10, 0, 0 }, RightKnee = { -34, 0, 0 } }) },
+		{ 0.55, pose(both("Shoulder", 28, 0, -8), { Waist = { -40, 0, 0 }, Neck = { 20, 0, 0 }, RightHip = { 28, 0, 0 }, LeftHip = { -8, 0, 0 }, RightKnee = { -30, 0, 0 } }) },
+		{ 1, {} },
+	}),
+	whirl = motion(0.7, false, {
+		{ 0, pose(both("Shoulder", 88, 0, 62), { Waist = { 0, -60, 0 }, Neck = { 0, -30, 0 }, LeftHip = { 26, 0, 0 }, RightHip = { -20, 0, 0 } }) },
+		{ 0.5, pose(both("Shoulder", 88, 0, 66), { Waist = { 0, 60, 0 }, Neck = { 0, 34, 0 }, LeftHip = { -20, 0, 0 }, RightHip = { 26, 0, 0 } }) },
+		{ 1, {} },
+	}),
+	aim = motion(0.45, false, {
+		{ 0, { LeftShoulder = { 92, 0, 0 }, RightShoulder = { 88, 34, 0 }, RightElbow = { 118, 0, 0 }, Waist = { 0, -26, 0 }, Neck = { 0, 22, 0 } } },
+		{ 0.35, { LeftShoulder = { 98, 0, 0 }, RightShoulder = { 74, 62, 0 }, RightElbow = { 60, 0, 0 }, Waist = { 4, -30, 0 }, Neck = { 0, 26, 0 } } },
+		{ 1, {} },
+	}),
 	lift = motion(1, true, {
 		{ 0, pose(both("Shoulder", 34, 0, 16), both("Elbow", 128, 0, 0), both("Hip", 34, 0, 8), both("Knee", -52, 0, 0), { Waist = { -14, 0, 0 } }) },
 		{ 0.45, pose(up, both("Elbow", 4, 0, 0), { Waist = { 6, 0, 0 }, Neck = { 12, 0, 0 } }) },

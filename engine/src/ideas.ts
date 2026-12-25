@@ -47,6 +47,12 @@ const actions: Record<Kind, [string, RegExp][]> = {
       /explor|secret|hidden|discover|treasure/i,
     ],
   ],
+  battle: [
+    [
+      "a land where players fight monsters and defeat the boss",
+      /monster|enem(?:y|ies)|boss|zombie|dungeon|slay/i,
+    ],
+  ],
   stride: [
     [
       "stages where every step makes players faster",

@@ -105,7 +105,8 @@ local function read(): ({ any }, { any }, { any })
 			end
 			continue
 		end
-		if not item:IsA("BasePart") or item:IsA("Terrain") or item.Transparency >= 1 and not item:FindFirstChildWhichIsA("SurfaceGui") then
+		local clear = if item:IsA("BasePart") then 1 - (1 - item.Transparency) * (1 - (item.LocalTransparencyModifier or 0)) else 0
+		if not item:IsA("BasePart") or item:IsA("Terrain") or clear >= 1 and not item:FindFirstChildWhichIsA("SurfaceGui") then
 			continue
 		end
 		local owner = item.Parent
@@ -130,7 +131,10 @@ local function read(): ({ any }, { any }, { any })
 			if item.Name == "HumanoidRootPart" then
 				table.insert(bodies, pose(item.CFrame))
 			end
-			continue
+			-- What they hold belongs to the game, the avatar comes from Roblox.
+			if item.Parent.Name ~= "Weapon" then
+				continue
+			end
 		end
 		local color = item.Color
 		local face = item:FindFirstChildWhichIsA("SurfaceGui")
@@ -143,7 +147,7 @@ local function read(): ({ any }, { any }, { any })
 			cframe = pose(item.CFrame),
 			color = if dark then { 0, 0, 0 } else { round(color.R), round(color.G), round(color.B) },
 			material = if dark then "Neon" else item.Material.Name,
-			clear = if item.Transparency > 0 then round(item.Transparency) else nil,
+			clear = if clear > 0 then round(clear) else nil,
 			collide = item.CanCollide,
 			lit = if item.CastShadow == false then true else nil,
 			sign = if label then label.Text else nil,
@@ -306,6 +310,48 @@ for name in wanted do
 				end
 			end
 		end
+	end
+end
+for name in wanted do
+	local field, step = name:match("^fight:([%w_]+)@?(%d*)$")
+	local foes = world.system("npc/foes")
+	if field and foes then
+		save:Update(me, function(d: any)
+			d.arm, d.foes = tonumber(step) or 3, {}
+			for _, kind in foes.cfg.kinds do
+				d.foes[kind.name] = kind.need
+			end
+			return true
+		end)
+		for _, kind in foes.cfg.kinds do
+			me:SetAttribute("Open_" .. kind.area, true)
+		end
+		me:SetAttribute("Rung", #foes.cfg.kinds)
+		me:SetAttribute("Arm", tonumber(step) or 3)
+		local floor = map:FindFirstChild(field):FindFirstChild("Floor")
+		world.move(me, floor.Position + r.Vector3.new(0, 3.5, 0))
+		world.run(1)
+		local hit = -1
+		local duel = require("./duel")(world, me, r, 0, function(special)
+			hit = world.now
+			client.press(if special then "Special" else "Strike")
+			client.press(if special then "Special" else "Strike", true)
+		end)
+		duel.stay = true
+		-- The best moment: a blow lands while an enemy marks the ground.
+		for i = 1, 400 do
+			duel.step()
+			local marked = false
+			local human = me.Character:FindFirstChildOfClass("Humanoid")
+			human.Health = human.MaxHealth
+			for _, f in foes:List() do
+				marked = marked or f.area == field and f.state == "warn"
+			end
+			if i > 12 and (marked and world.now - hit < 0.25 or i > 150 and world.now - hit < 0.25) then
+				break
+			end
+		end
+		save_(name, true)
 	end
 end
 -- What players do in games without a launch, taken from their own scenarios.

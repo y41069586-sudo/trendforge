@@ -1,0 +1,85 @@
+{
+  "id": "npc/foes",
+  "title": "Enemies, bosses and weapons",
+  "summary": "Fighting against enemies of the game, not against players. Each kind lives on its own area (role den), walks around stones, marks the ground before it strikes and can be avoided. Attacks: leap, slam, spit, charge. A boss changes its attacks as it gets weaker and comes back with a star, stronger and richer. Hits push enemies back, every third hit in a row is a strong one, a special move recharges. Being beaten costs nothing, one stands in front of the area again. `need` defeats of one kind open the area of the next. Everybody who helped is paid in full. Weapons are bought one after the other in the window Weapons (an area with opens Weapons leads there), classes change reach, pace and strength. Bodies are models of world.site.models, limbs are ranges of their parts (\"ArmR 12-18 x,y,z;LegL 1-4 x,y,z\") and move by themselves. With `lead` it guides each player with Objective, Hint and GoalAt. Server :List() of all enemies, :Hurt(player, amount, by), :Upgrade(player), :Choose(player, class), list .Factors takes functions(player) for more strength. Signals Defeated(player, kind, position, coins, boss), Beaten(player, boss, stars), Hit(player, amount, by), Fell(player, by), Opened(player, area, kind, new class if one opened), Raged(player, boss, phase, position), Armed(player, weapon), Became(player, class), Shut(player, missing, kind). Attributes Arm, Class, Rung, Open_<area>.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/net", "core/save", "economy/currency", "world/models", "player/motion", "ui/style", "ui/dock", "fx/feel"],
+  "config": {
+    "kinds": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "In the order in which they are met, a boss last",
+      "items": {
+        "type": "object",
+        "description": "One kind of enemy",
+        "fields": {
+          "name": { "type": "string", "maxLength": 28, "description": "Unique, saved with the player" },
+          "many": { "type": "string", "maxLength": 30, "description": "Its plural" },
+          "area": { "type": "string", "maxLength": 40, "description": "Id of the area with role den it lives in" },
+          "model": { "type": "string", "maxLength": 40, "description": "Key of its model" },
+          "limbs": { "type": "string", "maxLength": 600, "description": "Limbs as ranges of parts with their joint" },
+          "color": { "type": "string", "maxLength": 6, "default": "ffffff", "description": "Colour of its blows as hex" },
+          "scale": { "type": "number", "min": 0.3, "max": 8, "default": 1, "description": "Size of the model" },
+          "size": { "type": "number", "min": 0.5, "max": 14, "default": 2, "description": "Radius on the ground in studs" },
+          "count": { "type": "integer", "min": 1, "max": 10, "default": 5, "description": "How many live there" },
+          "health": { "type": "integer", "min": 1, "max": 1000000000, "description": "Points until it is beaten" },
+          "power": { "type": "integer", "min": 1, "max": 100, "default": 14, "description": "What a hit takes from a player" },
+          "speed": { "type": "number", "min": 2, "max": 26, "default": 10, "description": "Studs per second, players run 16" },
+          "pause": { "type": "number", "min": 0.5, "max": 12, "default": 2.6, "description": "Seconds between two attacks" },
+          "attack": { "type": "enum", "values": ["leap", "slam", "spit", "charge"], "default": "slam", "description": "How it strikes, a boss uses more" },
+          "coins": { "type": "integer", "min": 0, "max": 1000000000, "description": "For everybody who helped" },
+          "need": { "type": "integer", "min": 1, "max": 1000000, "default": 6, "description": "Defeats that open the next area" },
+          "boss": { "type": "boolean", "default": false, "description": "Fights in phases and returns with stars" }
+        }
+      }
+    },
+    "weapons": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [{ "name": "Plain", "power": 10, "price": 0 }],
+      "description": "From weak to strong, the first one is free",
+      "items": {
+        "type": "object",
+        "description": "One step",
+        "fields": {
+          "name": { "type": "string", "maxLength": 16, "description": "What it is made of" },
+          "power": { "type": "integer", "min": 1, "max": 1000000000, "description": "Strength of a hit" },
+          "price": { "type": "integer", "min": 0, "max": 1000000000000, "description": "Coins" }
+        }
+      }
+    },
+    "classes": {
+      "type": "list",
+      "maxItems": 6,
+      "default": [{ "name": "Fighter", "about": "Quick blows to the front", "style": "blade", "weapon": "sword", "model": "Blade", "special": "Whirl", "power": 1, "health": 1, "from": 1 }],
+      "description": "Ways to fight. The models of its weapons are called model1, model2 ...",
+      "items": {
+        "type": "object",
+        "description": "One way",
+        "fields": {
+          "name": { "type": "string", "maxLength": 16, "description": "Shown name" },
+          "about": { "type": "string", "maxLength": 44, "description": "What is different" },
+          "style": { "type": "enum", "values": ["blade", "heavy", "ranged"], "description": "Quick in front, slow all around, or from afar" },
+          "weapon": { "type": "string", "maxLength": 12, "description": "Noun of its weapon" },
+          "model": { "type": "string", "maxLength": 20, "description": "Key of its weapon models without the number" },
+          "special": { "type": "string", "maxLength": 9, "description": "Name of the strong move" },
+          "power": { "type": "number", "min": 0.3, "max": 3, "default": 1, "description": "Factor on strength" },
+          "health": { "type": "number", "min": 0.3, "max": 3, "default": 1, "description": "Factor on health" },
+          "from": { "type": "integer", "min": 1, "max": 12, "default": 1, "description": "Opens when this kind of enemy is reached" }
+        }
+      }
+    },
+    "health": { "type": "integer", "min": 20, "max": 10000, "default": 100, "description": "Health of a player" },
+    "perLevel": { "type": "number", "min": 0, "max": 0.5, "default": 0.03, "description": "More strength for each level of player/levels" },
+    "sight": { "type": "number", "min": 8, "max": 80, "default": 26, "description": "Studs from which enemies notice somebody" },
+    "rest": { "type": "number", "min": 2, "max": 60, "default": 8, "description": "Seconds until the special move is ready again" },
+    "back": { "type": "number", "min": 2, "max": 300, "default": 7, "description": "Seconds until a beaten enemy returns" },
+    "bossBack": { "type": "number", "min": 5, "max": 900, "default": 40, "description": "Seconds until a beaten boss returns" },
+    "stars": { "type": "integer", "min": 0, "max": 12, "default": 6, "description": "How often a boss gets stronger" },
+    "forget": { "type": "number", "min": 30, "max": 3600, "default": 240, "description": "Seconds without a fight after which a boss loses its stars" },
+    "lead": { "type": "boolean", "default": true, "description": "Guide players from fight to fight" },
+    "turn": { "type": "number", "min": 5, "max": 600, "default": 80, "description": "With share: seconds without a fight after which it calls players" },
+    "share": { "type": "boolean", "default": false, "description": "Another system guides too. The fight then speaks only where enemies live and sets the attribute Led to foes meanwhile" }
+  }
+}

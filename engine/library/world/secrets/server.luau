@@ -125,6 +125,10 @@ local function guide(p: Player)
 		end
 	end
 	if S.cfg.share then
+		-- Whoever stands in a fight hears about the fight.
+		if p:GetAttribute("Led") == "foes" or p:GetAttribute("Busy") then
+			return
+		end
 		-- News first, the other thing one does here the rest of the time.
 		-- After a while of something else it is time to search again, unless
 		-- somebody is up on a course.
@@ -132,7 +136,7 @@ local function guide(p: Player)
 		rest = rest or p:GetAttribute("Led") == true
 		local mine = not seated(p) and (kind == "place" or kind == "gate" and not isOpen(d) or kind == "find" and (inside or rest) or kind == "treasure")
 		if not mine then
-			if p:GetAttribute("Led") then
+			if p:GetAttribute("Led") == true then
 				for _, name in { "Led", "Objective", "Hint", "GoalAt" } do
 					p:SetAttribute(name, nil)
 				end
@@ -202,7 +206,7 @@ function S:Init(cfg: any, ctx: any)
 			if ok then
 				found[p] = os.clock()
 				-- One at a time, the other thing to do here gets its turn.
-				if cfg.share then
+				if cfg.share and p:GetAttribute("Led") == true then
 					p:SetAttribute("Led", nil)
 				end
 				publish(p)

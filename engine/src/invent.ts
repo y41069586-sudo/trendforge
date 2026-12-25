@@ -392,6 +392,7 @@ export function* otherGames(ability: Ability, known: Ability[], brief: string) {
       "climb",
       "drive",
       "contest",
+      "battle",
     ] as const) {
       const text = `${grammar[activity]} ${place}.`;
       const base = readBrief(text);

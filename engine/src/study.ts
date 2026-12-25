@@ -167,8 +167,16 @@ export const traits: Trait[] = [
   {
     id: "fight",
     label: "Fighting with weapons or skills",
-    words: /\bfight|\bcombat|\bpvp\b|\bswords?\b|\bguns?\b|\bboss(?:es)?\b/i,
+    words: /\bfight|\bcombat|\bpvp\b|\bswords?\b|\bguns?\b/i,
     system: "player/combat",
+  },
+  {
+    id: "foes",
+    label: "Enemies and bosses",
+    words:
+      /\bboss(?:es)?\b|(?:defeat|slay|fight|kill|battle)\w* .{0,24}(?:enem(?:y|ies)|monsters?|mobs?|zombies?)\b|\bdungeons?\b/i,
+    system: "npc/foes",
+    say: "a land where players fight monsters and defeat the boss",
   },
   {
     id: "survive",
@@ -747,6 +755,7 @@ const kinds: Record<string, string> = {
   drive: "racing",
   fly: "plane",
   fight: "battle arena",
+  battle: "monster fighting",
   survive: "survival",
   story: "story",
   explore: "exploration",
@@ -761,6 +770,7 @@ const acts: Record<string, string> = {
   course: "climb",
   drive: "drive",
   fight: "fight",
+  foes: "battle",
   survive: "survive",
 };
 /** Words Roblox can search for. Never the person's own text. */

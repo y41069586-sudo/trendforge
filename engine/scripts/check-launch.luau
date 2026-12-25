@@ -105,8 +105,13 @@ return function(world: any, config: any, map: any, spawn: any, evidence: { [stri
 	-- Then only the shown goals decide. Training happens at a station.
 	local guard = 0
 	while (p:GetAttribute("Zone") or 1) < math.min(4, #zones) and guard < 400 do
-		guard += 1
 		world.run(1.1)
+		-- A call to something else on this map is declined, it stops by itself.
+		if p:GetAttribute("Led") == "foes" then
+			world.run(2)
+			continue
+		end
+		guard += 1
 		local goal = p:GetAttribute("Objective")
 		local at = p:GetAttribute("GoalAt")
 		if goal:find("^Reach") or goal:find("legendary") then

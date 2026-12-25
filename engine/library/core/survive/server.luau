@@ -129,6 +129,14 @@ local function guide(list: { Player })
 		if not root or not root:IsA("BasePart") then
 			continue
 		end
+		if here[p] then
+			p:SetAttribute("Busy", "round")
+		elseif p:GetAttribute("Busy") == "round" then
+			p:SetAttribute("Busy", nil)
+		end
+		if not here[p] and p:GetAttribute("Led") then
+			continue
+		end
 		if here[p] or S.leads then
 			if not seen[p] then
 				seen[p], kept[p] = true, {}

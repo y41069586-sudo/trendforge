@@ -34,6 +34,9 @@ local function lead(p: Player)
 		rebirth = if rebirth then { need = rebirth:Need(p), factor = S.short(rebirth:Factor(p, 1)) } else nil,
 	})
 	p:SetAttribute("Stage", next)
+	if p:GetAttribute("Led") then
+		return
+	end
 	p:SetAttribute("Objective", title)
 	p:SetAttribute("Hint", hint)
 	local at: Vector3? = nil

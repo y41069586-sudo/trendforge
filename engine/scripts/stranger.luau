@@ -17,6 +17,7 @@
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
+local duels = require("./duel")
 local clients = require("./client")
 local world = emulator.open(process.args[1])
 local r = emulator.roblox
@@ -294,6 +295,11 @@ local function target(): (any, any)
 	return at, nil
 end
 
+-- Not everybody steps aside in time.
+local duel = duels(world, p, r, 0.6, function(special)
+	client.press(if special then "Special" else "Strike")
+	client.press(if special then "Special" else "Strike", true)
+end)
 local walked, waited, bought = 0, 0, 0
 local wallet: { number } = {}
 local goals: { { at: number, what: string } } = {}
@@ -331,6 +337,10 @@ while world.now - begin < longest do
 	if wander and not aside and math.random() < 0.006 and #rooms > 0 then
 		aside = rooms[math.random(#rooms)].Position + r.Vector3.new(0, 3, 0)
 		until_ = world.now + 25
+	end
+	if duel and not p:GetAttribute("Flying") and duel.step() then
+		did("fight")
+		continue
 	end
 	-- Whatever the game asks to press gets pressed, not always at the best moment.
 	for name, bound in client.bindings do
@@ -414,6 +424,9 @@ while world.now - begin < longest do
 				end
 			end
 			world.run(0.4)
+			if duel and duel.buy(client) > 0 then
+				did("buy a weapon")
+			end
 			if coins() < before then
 				bought += 1
 			end

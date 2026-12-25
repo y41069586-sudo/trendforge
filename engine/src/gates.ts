@@ -238,6 +238,16 @@ export function extrasGate(result: BuildResult): GateResult {
   );
 }
 
+/** Fights its way from the first weapon to the boss and tries to cheat. */
+export function foesGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "foes",
+    "scripts/check-foes.luau",
+    result.placeFile,
+    "RISEBRICK_FOES ",
+  );
+}
+
 /** Most of the first picture, in percent, that things in front of the camera may take. */
 export const mostCovered = 30;
 /** Lets a newcomer follow only what the game shows and times the first reward. */
@@ -368,6 +378,8 @@ export function runGates(result: BuildResult): GateResult[] {
     ].some((id) => result.order.includes(id))
   )
     results.push(extrasGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("npc/foes"))
+    results.push(foesGate(result));
   if (results.every((g) => g.ok) && result.order.includes("core/rules"))
     results.push(mechanicsGate(result));
   if (results.every((g) => g.ok) && result.scenarios)
