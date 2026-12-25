@@ -238,6 +238,9 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 - [ ] Animationen: Laufen, Werfen, Sammeln, Jubeln, Haustier folgt, Monster jagt. Roblox-Regeln zu Besitz und Upload beachten.
 - [ ] Musik und Geräusche mit geklärten Rechten, von einem Menschen angehört.
 
+- [x] Probe (25.12.): Bildhauer-Werkzeug, fünf Eier, fünf Tiere mit Knochen, Schlüpf-Szene in fünf Stärken (`engine/bilder/etappe-6/`). Nur Blender-Vorschau, ohne Ton, ungesehen in Roblox.
+- [ ] **Urteil des Owners zur Probe.** Erst danach: Rezepte von der KI schreiben lassen, Modelle im Spiel laden, Szene für jedes Fund-Spiel (Ei, Kiste, Kapsel), Dreiecke für Handys senken, alte Modelle automatisch aufwerten.
+
 **Fertig, wenn** ein Spiel neben drei echten beliebten Spielen derselben Art nicht mehr sofort als „aus Blöcken gebaut“ auffällt.
 
 ### Etappe 7 – Ein Spiel richtig gut machen
