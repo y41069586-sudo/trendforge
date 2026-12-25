@@ -1,0 +1,669 @@
+{
+  "id": "story/chapters",
+  "title": "A story to play through",
+  "summary": "Plays a whole story for a group: chapters with steps, spoken lines, scenes, doors, lamps, a creature, small surprises, things to read, being caught, starting again from the last step and an end with credits. Everything is written in the config, the map brings buildings of world.site with named spots (area.building.spots, area.spots). Steps: reach, use, gather, code, hide, survive, choose, talk, watch. Begins with the group of core/departures, without it with everybody who pressed Play. Progress is saved per chapter. Being caught by npc/stalker counts strikes, at the last one a player is held until a friend frees them, when all are held the step begins again. A thread on the floor leads whoever is stuck. Server :Begin(players, chapter?), :Now(), :Goal(player), signals Began(chapter, step), Done, Opened(chapter, title), Did(player, step, index, position), Scared, Found(player, key, found, total), Struck(player, strikes, left), Lost, Freed, Won(players, seconds, foundAll).",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/save",
+    "world/triggers",
+    "world/building",
+    "world/models",
+    "ui/style",
+    "ui/loading",
+    "fx/feel"
+  ],
+  "config": {
+    "view": {
+      "type": "enum",
+      "values": ["free", "first"],
+      "default": "free",
+      "description": "first: seen through the eyes, only during the story. free: as usual"
+    },
+    "chapters": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "The story",
+      "items": {
+        "type": "object",
+        "description": "One chapter",
+        "fields": {
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Title on the loading screen"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200,
+            "default": "",
+            "description": "A line or two below it"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Figure on the loading screen, empty for the usual one"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 1,
+            "max": 20,
+            "default": 5,
+            "description": "How long the screen stays"
+          },
+          "area": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Area whose lamps this chapter switches"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 30,
+            "default": "",
+            "description": "Spot where everybody begins"
+          },
+          "on": {
+            "type": "list",
+            "maxItems": 12,
+            "default": [],
+            "description": "Words of the lamps that are on at the beginning",
+            "items": {
+              "type": "string",
+              "maxLength": 30,
+              "description": "One of them"
+            }
+          },
+          "steps": {
+            "type": "list",
+            "maxItems": 40,
+            "default": [],
+            "description": "What happens, one after the other",
+            "items": {
+              "type": "object",
+              "description": "One step",
+              "fields": {
+                "kind": {
+                  "type": "enum",
+                  "values": [
+                    "reach",
+                    "use",
+                    "gather",
+                    "code",
+                    "hide",
+                    "survive",
+                    "choose",
+                    "talk",
+                    "watch"
+                  ],
+                  "default": "reach",
+                  "description": "reach: go there. use: use every spot, such as fuse boxes or threads to cut. gather: take things. code: digits stand on notes, then a keypad. hide: time to hide, then the creature walks by. survive: hold out. choose: one of several is right. talk: somebody speaks and nobody has to do anything. watch: only the scene"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "default": "",
+                  "description": "The task on the card, short and clear"
+                },
+                "hint": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "default": "",
+                  "description": "A line below it that helps"
+                },
+                "spots": {
+                  "type": "list",
+                  "maxItems": 12,
+                  "default": [],
+                  "description": "Names of spots on the map. reach has one, use and gather all places, code the notes in the order of the digits, choose the things to choose from",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "description": "One of them"
+                  }
+                },
+                "count": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 12,
+                  "default": 0,
+                  "description": "How many of the spots are enough, 0 for all"
+                },
+                "range": {
+                  "type": "number",
+                  "min": 3,
+                  "max": 40,
+                  "default": 9,
+                  "description": "reach: studs around the spot"
+                },
+                "together": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "reach: everybody has to be there"
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 28,
+                  "default": "Use",
+                  "description": "What stands at the thing: Take, Cut, Read"
+                },
+                "thing": {
+                  "type": "string",
+                  "maxLength": 28,
+                  "default": "",
+                  "description": "Name of the thing"
+                },
+                "hold": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 8,
+                  "default": 0.6,
+                  "description": "Seconds to hold"
+                },
+                "model": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Model of world.site.models lying at the spots before, empty if the map has it"
+                },
+                "placed": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Model that stands there afterwards"
+                },
+                "noise": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 120,
+                  "default": 0,
+                  "description": "Studs from which the creature hears it"
+                },
+                "seconds": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 180,
+                  "default": 0,
+                  "description": "survive: how long. hide: seconds until it comes. talk: pause after the last line"
+                },
+                "notes": {
+                  "type": "list",
+                  "maxItems": 6,
+                  "default": [],
+                  "description": "code: text of each note, # is the digit",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 160,
+                    "description": "One note"
+                  }
+                },
+                "at": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "default": "",
+                  "description": "code: spot of the keypad"
+                },
+                "order": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "default": "",
+                  "description": "code: what stands above the keypad so the order is clear"
+                },
+                "choices": {
+                  "type": "list",
+                  "maxItems": 4,
+                  "default": [],
+                  "description": "choose: what stands at each spot",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 28,
+                    "description": "One of them"
+                  }
+                },
+                "right": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 4,
+                  "default": 1,
+                  "description": "choose: which one is right, from 1"
+                },
+                "wrong": {
+                  "type": "list",
+                  "maxItems": 6,
+                  "default": [],
+                  "description": "choose: what is said after a wrong choice",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Speaker and line: Ada: Do not run"
+                  }
+                },
+                "creatureWrong": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "default": "",
+                  "description": "choose: spot from which the creature hunts after a wrong choice"
+                },
+                "say": {
+                  "type": "list",
+                  "maxItems": 6,
+                  "default": [],
+                  "description": "Lines at the beginning",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Speaker and line: Ada: Do not run"
+                  }
+                },
+                "after": {
+                  "type": "list",
+                  "maxItems": 6,
+                  "default": [],
+                  "description": "Lines when it is done",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Speaker and line: Ada: Do not run"
+                  }
+                },
+                "scene": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Scene of fx/scenes at the beginning, before the task"
+                },
+                "stage": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "default": "",
+                  "description": "Spot where this scene is played"
+                },
+                "close": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Scene when it is done"
+                },
+                "closeStage": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "default": "",
+                  "description": "Spot of that scene"
+                },
+                "creature": {
+                  "type": "enum",
+                  "values": ["keep", "away", "still", "roam", "hunt", "pass"],
+                  "default": "keep",
+                  "description": "What npc/stalker does from here on: keep what it does, away, still, roam, hunt, pass for hide"
+                },
+                "creatureAt": {
+                  "type": "list",
+                  "maxItems": 10,
+                  "default": [],
+                  "description": "Spot where it appears. pass: the way it walks",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "description": "One of them"
+                  }
+                },
+                "opens": {
+                  "type": "list",
+                  "maxItems": 8,
+                  "default": [],
+                  "description": "Doors that open by themselves",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "description": "One of them"
+                  }
+                },
+                "shuts": {
+                  "type": "list",
+                  "maxItems": 8,
+                  "default": [],
+                  "description": "Doors that shut and stay shut",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "description": "One of them"
+                  }
+                },
+                "unlocks": {
+                  "type": "list",
+                  "maxItems": 8,
+                  "default": [],
+                  "description": "Doors that players can open from now on",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "description": "One of them"
+                  }
+                },
+                "on": {
+                  "type": "list",
+                  "maxItems": 8,
+                  "default": [],
+                  "description": "Words of lamps that go on",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "description": "One of them"
+                  }
+                },
+                "off": {
+                  "type": "list",
+                  "maxItems": 8,
+                  "default": [],
+                  "description": "Words of lamps that go out",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "description": "One of them"
+                  }
+                },
+                "back": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "default": "",
+                  "description": "Spot where a group wakes up after losing, empty for the start of the chapter"
+                },
+                "guide": {
+                  "type": "number",
+                  "min": -1,
+                  "max": 600,
+                  "default": 45,
+                  "description": "Seconds until a thread on the floor shows the way, 0 at once, -1 never"
+                }
+              }
+            }
+          },
+          "scares": {
+            "type": "list",
+            "maxItems": 20,
+            "default": [],
+            "description": "Small surprises, once for each group",
+            "items": {
+              "type": "object",
+              "description": "One surprise",
+              "fields": {
+                "spot": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "default": "",
+                  "description": "Where somebody has to come"
+                },
+                "range": {
+                  "type": "number",
+                  "min": 2,
+                  "max": 60,
+                  "default": 10,
+                  "description": "Studs around it"
+                },
+                "kind": {
+                  "type": "enum",
+                  "values": [
+                    "scene",
+                    "slam",
+                    "flicker",
+                    "sound",
+                    "glimpse",
+                    "say"
+                  ],
+                  "default": "flicker",
+                  "description": "scene: a scene for whoever came. slam: a door bangs shut. flicker: lamps. sound: a cue of fx/feel. glimpse: the creature stands at stage for a moment. say: only the lines"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Scene, door or sound"
+                },
+                "stage": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "default": "",
+                  "description": "Spot of the scene or of the creature"
+                },
+                "seconds": {
+                  "type": "number",
+                  "min": 0.5,
+                  "max": 12,
+                  "default": 2.5,
+                  "description": "glimpse: how long it stands there"
+                },
+                "say": {
+                  "type": "list",
+                  "maxItems": 6,
+                  "default": [],
+                  "description": "What is said",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Speaker and line: Ada: Do not run"
+                  }
+                },
+                "from": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 40,
+                  "default": 1,
+                  "description": "From this step on"
+                },
+                "till": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 40,
+                  "default": 0,
+                  "description": "Up to this step, 0 to the end"
+                }
+              }
+            }
+          },
+          "finds": {
+            "type": "list",
+            "maxItems": 12,
+            "default": [],
+            "description": "Things to read that tell more, nobody has to find them",
+            "items": {
+              "type": "object",
+              "description": "One of them",
+              "fields": {
+                "spot": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "default": "",
+                  "description": "Where it lies"
+                },
+                "model": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Model that lies there"
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Headline"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 400,
+                  "default": "",
+                  "description": "What one reads"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "strikes": {
+      "type": "integer",
+      "min": 1,
+      "max": 9,
+      "default": 3,
+      "description": "How often somebody may be caught by npc/stalker until a friend has to help"
+    },
+    "strikeText": {
+      "type": "list",
+      "maxItems": 9,
+      "default": [],
+      "description": "What is said each time, in order. The scene shows it as {text}",
+      "items": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "One of them"
+      }
+    },
+    "caughtScene": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Scene when somebody is caught, place me or ahead"
+    },
+    "freeText": {
+      "type": "string",
+      "maxLength": 28,
+      "default": "Free",
+      "description": "What friends do to free somebody"
+    },
+    "heldText": {
+      "type": "string",
+      "maxLength": 120,
+      "default": "You cannot move. A friend can free you.",
+      "description": "What stands on the screen of whoever is held"
+    },
+    "holdSeconds": {
+      "type": "number",
+      "min": 10,
+      "max": 300,
+      "default": 60,
+      "description": "Seconds until somebody frees themselves"
+    },
+    "lostTitle": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Again",
+      "description": "Loading screen when all are held"
+    },
+    "lostText": {
+      "type": "string",
+      "maxLength": 160,
+      "default": "",
+      "description": "Its text"
+    },
+    "shutText": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "It does not open.",
+      "description": "What a door says that the story keeps shut"
+    },
+    "fresh": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "",
+      "description": "Spot in the lobby where one may begin from the first chapter, empty for none"
+    },
+    "freshText": {
+      "type": "string",
+      "maxLength": 28,
+      "default": "Start over",
+      "description": "What stands there"
+    },
+    "freshDone": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "The story begins with chapter 1 again.",
+      "description": "The answer"
+    },
+    "reach": {
+      "type": "number",
+      "min": 4,
+      "max": 14,
+      "default": 8,
+      "description": "Studs from which things can be used"
+    },
+    "glint": {
+      "type": "color",
+      "default": "#ffe2b0",
+      "description": "Light of things one can take"
+    },
+    "paper": {
+      "type": "color",
+      "default": "#e9dfc6",
+      "description": "Paper of the notes"
+    },
+    "ink": {
+      "type": "color",
+      "default": "#2a2320",
+      "description": "Letters on the notes"
+    },
+    "win": {
+      "type": "object",
+      "required": true,
+      "description": "The end",
+      "fields": {
+        "scene": {
+          "type": "string",
+          "maxLength": 40,
+          "default": "",
+          "description": "Scene of the end"
+        },
+        "stage": {
+          "type": "string",
+          "maxLength": 30,
+          "default": "",
+          "description": "Spot of it"
+        },
+        "secret": {
+          "type": "string",
+          "maxLength": 40,
+          "default": "",
+          "description": "One more scene for whoever found everything"
+        },
+        "secretStage": {
+          "type": "string",
+          "maxLength": 30,
+          "default": "",
+          "description": "Spot of it"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 40,
+          "default": "The end",
+          "description": "Title of the last page"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 200,
+          "default": "",
+          "description": "Text of the last page"
+        },
+        "seconds": {
+          "type": "number",
+          "min": 4,
+          "max": 60,
+          "default": 12,
+          "description": "How long the last page stays"
+        },
+        "credits": {
+          "type": "list",
+          "maxItems": 12,
+          "default": [],
+          "description": "Lines at the end",
+          "items": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "One of them"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,220 @@
+--!strict
+-- A lobby from which groups leave together: into a server of their own on Roblox,
+-- on the same map in Studio or if that fails.
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TeleportService = game:GetService("TeleportService")
+local S = {} :: any
+type Place = { index: number, name: string, at: Vector3, part: BasePart, pad: any, note: string }
+local places: { Place } = {}
+local playing: { Player } = {}
+
+local function near(p: Player, at: Vector3, reach: number): boolean
+	local root = p.Character and p.Character.PrimaryPart
+	if not root or p:GetAttribute("Loading") or p:GetAttribute("RisebrickTitle") then
+		return false
+	end
+	local d = root.Position - at
+	return math.abs(d.Y) < 9 and d.X * d.X + d.Z * d.Z <= reach * reach
+end
+local function publish(place: Place)
+	local pad = place.pad
+	place.part:SetAttribute("Seats", pad.size)
+	place.part:SetAttribute("Taken", #pad.members)
+	place.part:SetAttribute("Leaves", if pad.till then workspace:GetServerTimeNow() + pad.till - os.clock() else nil)
+	place.part:SetAttribute("Leader", if pad.members[1] then pad.members[1].UserId else nil)
+	place.part:SetAttribute("Note", place.note)
+	for _, p in Players:GetPlayers() do
+		if S.rules.has(pad, p) then
+			p:SetAttribute("Boarding", place.index)
+		elseif p:GetAttribute("Boarding") == place.index then
+			p:SetAttribute("Boarding", nil)
+		end
+	end
+end
+-- A server that only this group can enter.
+local function away(list: { Player }): boolean
+	if not S.cfg.ownServer or RunService:IsStudio() or game.PlaceId == 0 then
+		return false
+	end
+	local ids = {}
+	for _, p in list do
+		table.insert(ids, p.UserId)
+	end
+	local options = Instance.new("TeleportOptions")
+	options.ReservedServerId = HttpService:GenerateGUID(false)
+	options:SetTeleportData({ group = ids })
+	for try = 1, 3 do
+		local ok, why = pcall(function()
+			TeleportService:TeleportAsync(game.PlaceId, list, options)
+		end)
+		if ok then
+			return true
+		end
+		warn(`[core/departures] {why}`)
+		task.wait(try)
+	end
+	return false
+end
+function S:Playing(): { Player }
+	return playing
+end
+-- Everybody comes back to the lobby: another server, or the start of this map.
+function S:Home(list: { Player })
+	if S.own then
+		local ok = pcall(function()
+			TeleportService:TeleportAsync(game.PlaceId, list)
+		end)
+		if ok then
+			return
+		end
+	end
+	playing = {}
+	local spawn = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
+	for i, p in list do
+		local character = p.Character
+		if character and spawn then
+			local angle = i / math.max(1, #list) * math.pi * 2
+			character:PivotTo(spawn.CFrame + Vector3.new(math.cos(angle) * 3, 3.2, math.sin(angle) * 3))
+		end
+	end
+end
+local function depart(place: Place)
+	local list: { Player } = table.clone(place.pad.members)
+	place.pad.away = true
+	place.note = ""
+	publish(place)
+	S.Leaving:Fire(list, place.name)
+	if S.loading then
+		S.loading:Open(list, { title = S.cfg.card, text = S.cfg.cardText, seconds = 6 })
+		task.wait(0.8)
+	end
+	if S.cfg.ownServer and not RunService:IsStudio() then
+		for _, p in list do
+			S.net:Send(p, "loading-keep", true)
+		end
+	end
+	if not away(list) then
+		playing = list
+		S.Left:Fire(list, place.name)
+	end
+	place.pad = S.rules.new(S.cfg.most)
+	publish(place)
+end
+local function watch()
+	while true do
+		task.wait(0.25)
+		local now = os.clock()
+		local busy = #playing > 0
+		for _, place in places do
+			local pad = place.pad
+			for i = #pad.members, 1, -1 do
+				local p = pad.members[i]
+				if p.Parent ~= Players or not near(p, place.at, S.cfg.reach + 1.5) then
+					S.rules.leave(pad, p)
+				end
+			end
+			place.note = if busy then "busy" else ""
+			if busy then
+				-- Without servers of their own only one group plays at a time.
+				pad.till = nil
+			else
+				for _, p in Players:GetPlayers() do
+					if near(p, place.at, S.cfg.reach) and not table.find(playing, p) and S.rules.join(pad, p) then
+						S.Joined:Fire(p, place.name)
+					end
+				end
+				S.rules.clock(pad, now, S.cfg.seconds, S.cfg.soon)
+			end
+			publish(place)
+			if S.rules.due(pad, now) then
+				depart(place)
+				break
+			end
+		end
+	end
+end
+-- In the server of a group everybody who was on the way is waited for.
+local function arrive()
+	local begin = os.clock()
+	local wanted = 1
+	while true do
+		local list = Players:GetPlayers()
+		for _, p in list do
+			local data: any = p:GetJoinData().TeleportData
+			if type(data) == "table" and type(data.group) == "table" then
+				wanted = math.clamp(#data.group, wanted, S.cfg.most)
+			end
+			if not p:GetAttribute("Loading") and S.loading then
+				S.loading:Open({ p }, { title = S.cfg.card, text = S.cfg.cardText, seconds = 8 })
+			end
+		end
+		if #list > 0 and (#list >= wanted or os.clock() - begin > 25) then
+			task.wait(1.5)
+			playing = Players:GetPlayers()
+			S.Left:Fire(playing, "")
+			return
+		end
+		task.wait(0.25)
+	end
+end
+function S:Init(cfg: any, ctx: any)
+	S.cfg = cfg
+	S.rules = ctx.shared["core/departures"]
+	S.net = ctx.systems["core/net"]
+	S.zones = ctx.systems["world/triggers"]
+	S.loading = ctx.systems["ui/loading"]
+	local signal = ctx.shared["core/signal"]
+	S.Joined, S.Leaving, S.Left = signal.new(), signal.new(), signal.new()
+	-- Servers somebody reserved have an id and no owner.
+	S.own = cfg.ownServer and not RunService:IsStudio() and game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
+	local function of(p: Player): Place?
+		return places[(p:GetAttribute("Boarding") :: number?) or 0]
+	end
+	S.net:Bind("depart-size", { size = { kind = "integer", min = 1, max = 12 } }, function(p, data)
+		local place = of(p)
+		return place ~= nil and S.rules.resize(place.pad, p, data.size, cfg.most)
+	end)
+	S.net:Bind("depart-now", {}, function(p)
+		local place = of(p)
+		if not place or place.pad.members[1] ~= p or #playing > 0 then
+			return false
+		end
+		S.rules.clock(place.pad, os.clock(), cfg.seconds, cfg.soon, true)
+		publish(place)
+		return true
+	end)
+	Players.PlayerRemoving:Connect(function(p)
+		local i = table.find(playing, p)
+		if i then
+			table.remove(playing, i)
+		end
+	end)
+end
+function S:Start()
+	if S.own then
+		arrive()
+		return
+	end
+	local map = workspace:WaitForChild("Map")
+	for i, row in S.cfg.places do
+		local part = map:FindFirstChild("Spot_" .. row.spot, true)
+		assert(part and part:IsA("BasePart"), "No spot " .. row.spot)
+		local place: Place = { index = i, name = row.name, at = part.Position, part = part, pad = S.rules.new(S.cfg.most), note = "" }
+		places[i] = place
+		part:SetAttribute("Departure", row.name)
+		part:SetAttribute("Index", i)
+		publish(place)
+	end
+	if S.cfg.invite ~= "" then
+		local part = map:FindFirstChild("Spot_" .. S.cfg.invite, true)
+		assert(part and part:IsA("BasePart"), "No spot " .. S.cfg.invite)
+		local prompt = S.zones:Prompt(part, S.cfg.inviteText, function(p: Player)
+			S.net:Send(p, "invite", true)
+		end, 9, 0)
+		prompt.RequiresLineOfSight = false
+	end
+	watch()
+end
+return S

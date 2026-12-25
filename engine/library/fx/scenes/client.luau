@@ -86,7 +86,7 @@ end
 local function others(show: boolean)
 	local gui = player:FindFirstChild("PlayerGui")
 	for _, node in if gui then gui:GetChildren() else {} do
-		if node:IsA("ScreenGui") and node.Name ~= "Scene" and node.Name ~= "TouchGui" then
+		if node:IsA("ScreenGui") and node.Name ~= "Scene" and node.Name ~= "TouchGui" and not node:GetAttribute("InScenes") then
 			if not show and node.Enabled then
 				node:SetAttribute("BeforeScene", true)
 				node.Enabled = false
@@ -175,7 +175,11 @@ local function run(scene: any, o: any)
 	while true do
 		local t = math.min(os.clock() - begin, scene.seconds)
 		for _, c in S.rules.heard(ready, clock, t) do
-			if S.feel then
+			if c.what == "say" then
+				if S.speech then
+					S.speech:Say(S.rules.line(c.text))
+				end
+			elseif S.feel then
 				S.feel:Cue(c.text, (stage * CFrame.new(c.to[1] * large, c.to[2] * large, c.to[3] * large)).Position)
 			end
 		end
@@ -236,7 +240,8 @@ local function run(scene: any, o: any)
 			local goal = CFrame.lookAt(eye, look)
 			local share = if calm then 1 else f.share
 			local left = scene.seconds - t
-			if left < 0.35 and not calm then
+			-- From another place of the map nobody flies home, the picture cuts.
+			if left < 0.35 and not calm and (goal.Position - before.frame.Position).Magnitude < 70 then
 				share = math.min(share, left / 0.35)
 			end
 			if not calm and f.shake > 0 then
@@ -329,6 +334,7 @@ function S:Init(cfg: any, ctx: any)
 	S.style = ctx.systems["ui/style"]
 	S.feel = ctx.systems["fx/feel"]
 	S.body = ctx.systems["npc/body"]
+	S.speech = ctx.systems["audio/voice"]
 	S.Count = 0
 	if #cfg.scenes == 0 then
 		return
@@ -386,6 +392,9 @@ function S:Init(cfg: any, ctx: any)
 	S.style:Button(skip, false)
 	skip.Activated:Connect(function()
 		skipped = true
+		if S.speech then
+			S.speech:Hush()
+		end
 	end)
 	skip.Parent = gui
 	gui.Parent = player:WaitForChild("PlayerGui")

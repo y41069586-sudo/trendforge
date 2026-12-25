@@ -1,7 +1,7 @@
 {
   "id": "fx/scenes",
   "title": "Scenes for big moments",
-  "summary": "Plays scenes written for this game: the entrance of a boss, a chest, a rocket, a transformation, a level, a goal. A scene has a cast (models of world.site.models, sculpted figures move by themselves) and cues with a time: figures act, walk and jump, effects, light, camera, words and sounds. It starts with its event or from code. Events: boss (one comes close), angry (it changes), beaten, level, badge, reborn, find (a launch brought something), unlock, claimed, goal, finish, secret, chest, caught, event, won, lost, join, bought. only limits a scene to one name of that event. Server :Play(player or \"all\", name, {at Vector3, name, model, text, strength 1 to 5}) and client :Play(name, the same) start any scene, on is then call. Effects, sizes and shaking grow with the strength. Players can skip, reduced motion gets a still camera. Nobody is hurt by npc/foes meanwhile. Nothing is played that this game did not write.",
+  "summary": "Plays scenes written for this game: the entrance of a boss, a chest, a rocket, a transformation, a level, a goal. A scene has a cast (models of world.site.models, sculpted figures move by themselves) and cues with a time: figures act, walk and jump, effects, light, camera, words and sounds. It starts with its event or from code. Events: boss (one comes close), angry (it changes), beaten, level, badge, reborn, find (a launch brought something), unlock, claimed, goal, finish, secret, chest, caught, event, won, lost, join, bought. only limits a scene to one name of that event. Server :Play(player or \"all\", name, {at Vector3, name, model, text, strength 1 to 5}) and client :Play(name, the same) start any scene, on is then call. Effects, sizes and shaking grow with the strength. Pass stage (a CFrame, its -z is the side the camera of turn 0 looks from) to play it at a fixed place of the map. Players can skip, reduced motion gets a still camera. Nobody is hurt by npc/foes meanwhile. Nothing is played that this game did not write.",
   "genres": ["any"],
   "dependsOn": [
     "core/signal",
@@ -70,9 +70,9 @@
           "seconds": {
             "type": "number",
             "min": 0.3,
-            "max": 20,
+            "max": 60,
             "default": 3,
-            "description": "How long it goes"
+            "description": "How long it goes. Something that happens while playing stays under 4, a story may take its time"
           },
           "place": {
             "type": "enum",
@@ -147,14 +147,14 @@
                 "at": {
                   "type": "number",
                   "min": 0,
-                  "max": 20,
+                  "max": 60,
                   "default": 0,
                   "description": "Second it begins"
                 },
                 "long": {
                   "type": "number",
                   "min": 0,
-                  "max": 20,
+                  "max": 60,
                   "default": 1,
                   "description": "Seconds it takes"
                 },
@@ -173,6 +173,7 @@
                     "dark",
                     "flash",
                     "words",
+                    "say",
                     "sound",
                     "rays",
                     "ring",
@@ -189,7 +190,7 @@
                     "cracks",
                     "chunks"
                   ],
-                  "description": "act: a movement of a figure. move, turn, grow, shake, show, hide: somebody of the cast. see: the camera. kick: the picture shakes. dark, flash: the light. words, sound. Everything else is an effect"
+                  "description": "act: a movement of a figure. move, turn, grow, shake, show, hide: somebody of the cast. see: the camera. kick: the picture shakes. dark, flash: the light. words, sound. say: somebody of audio/voice speaks, with subtitles. Everything else is an effect"
                 },
                 "who": {
                   "type": "string",
@@ -201,7 +202,7 @@
                   "type": "string",
                   "maxLength": 12,
                   "default": "",
-                  "description": "For act: walk, run, fly, swim, hop, sneak, idle, guard, dance, sleep, sit, open, attack, slam, cast, hurt, cheer, roar, jump, appear, die, wave, eat, shake, spin, look. For move, turn, grow and see how it goes: empty is soft, fall speeds up and lands hard, spring shoots past, even"
+                  "description": "For act: walk, run, fly, swim, hop, sneak, idle, guard, dance, sleep, sit, open, attack, slam, cast, hurt, cheer, roar, jump, appear, die, wave, eat, shake, spin, look. For move, turn, grow and see how it goes: empty is soft, fall speeds up and lands hard, spring shoots past, even, cut jumps there at once"
                 },
                 "to": {
                   "type": "vector3",
@@ -244,9 +245,9 @@
                 },
                 "text": {
                   "type": "string",
-                  "maxLength": 80,
+                  "maxLength": 160,
                   "default": "",
-                  "description": "words: what stands there, {name}, {odds} and {text} come from the event. sound: gate, reward, finish, lap, slam, smash, alert, open, hit, swing, collect or fail"
+                  "description": "say: speaker and line, such as Ada: Run. words: what stands there, {name}, {odds} and {text} come from the event. sound: gate, reward, finish, lap, slam, smash, alert, open, hit, swing, collect or fail"
                 }
               }
             }

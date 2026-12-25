@@ -258,7 +258,9 @@ M.counts = {
 
 local function eased(c: Cue, t: number): number
 	local q = if c.long <= 0.001 then 1 else clamp((t - c.at) / c.long, 0, 1)
-	if c.act == "fall" then
+	if c.act == "cut" then
+		return if t >= c.at then 1 else 0
+	elseif c.act == "fall" then
 		return q * q
 	elseif c.act == "spring" then
 		return if q >= 1 then 1 else 1 - exp(-6.5 * q) * cos(11 * q)
@@ -414,11 +416,16 @@ function M.at(scene: Scene, t: number, strength: number, words: { [string]: stri
 	end
 	return f
 end
--- Sounds are heard once, when the clock passes them.
+-- "Ada: Run." is a line of Ada.
+function M.line(text: string): (string, string)
+	local who, words = text:match("^([^:]+):%s*(.+)$")
+	return who or "", words or text
+end
+-- Sounds and spoken lines are heard once, when the clock passes them.
 function M.heard(scene: Scene, before: number, now: number): { Cue }
 	local out = {}
 	for _, c in scene.cues do
-		if c.what == "sound" and c.at > before and c.at <= now then
+		if (c.what == "sound" or c.what == "say") and c.at > before and c.at <= now then
 			table.insert(out, c)
 		end
 	end

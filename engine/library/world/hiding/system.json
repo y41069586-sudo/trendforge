@@ -1,11 +1,12 @@
 {
   "id": "world/hiding",
   "title": "Hiding spots",
-  "summary": "Server :Register(entrance,inside,camera) with three anchored markers within range. Prompt toggles occupancy, :Hidden(player) queried by AI, :Expose(player) on noise. Character stays anchored until exit. Client receives fixed view and release.",
+  "summary": "Server :Register(entrance,inside,camera) with three anchored markers within range. Prompt toggles occupancy, :Hidden(player) queried by AI, :Expose(player) on noise. Character stays anchored until exit. The attribute Hidden of the player says so too, Changed(player, hidden, entrance position) fires. Client looks out through a narrow gap that breathes, until release.",
   "genres": [
     "any"
   ],
   "dependsOn": [
+    "core/signal",
     "world/triggers",
     "core/net"
   ],

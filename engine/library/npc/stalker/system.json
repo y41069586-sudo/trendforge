@@ -1,0 +1,134 @@
+{
+  "id": "npc/stalker",
+  "title": "A creature that looks for players",
+  "summary": "One hunter that walks through the buildings of world/building (outside in a straight line), sees with eyes in front, hears running, doors and noise, warns, hunts, loses sight, searches and stops in front of hiding places. Whoever hides while it watches is dragged out. It hums its tune from where it is, the tune stops when it has seen somebody. Server :Put(position, mood still, roam or hunt, look?), :Away(), :Pass(positions, done) walks by once, :Chase(keep) knows where they are until they hide, :Noise(position, studs), :Prey(players) limits whom it looks for, :Spare(player, seconds), :Where(), :State(). Signals Spotted(player), Lost(player), Caught(player, name, strikes, position), Heard(position), Dragged(player), Gave(position). Being caught only counts the player attribute Strikes, what happens then is up to story/chapters or own code. It is away until somebody puts it somewhere.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "world/building",
+    "world/hiding",
+    "npc/body",
+    "world/figures",
+    "fx/feel",
+    "fx/dread"
+  ],
+  "config": {
+    "kind": {
+      "type": "object",
+      "required": true,
+      "description": "Who it is",
+      "fields": {
+        "name": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Its name"
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Model of world.site.models, its front is -z"
+        },
+        "limbs": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Ranges of parts that move together: name from-to x,y,z of the joint, separated by ;. Body, Head, ArmL, ArmR, LegL, LegR, Tail"
+        },
+        "scale": {
+          "type": "number",
+          "min": 0.3,
+          "max": 6,
+          "default": 1,
+          "description": "Size of the body"
+        }
+      }
+    },
+    "walk": {
+      "type": "number",
+      "min": 2,
+      "max": 16,
+      "default": 7,
+      "description": "Studs per second while it looks around"
+    },
+    "run": {
+      "type": "number",
+      "min": 6,
+      "max": 30,
+      "default": 18,
+      "description": "Studs per second while it hunts. Players walk 16 and sprint faster for a while"
+    },
+    "sight": {
+      "type": "number",
+      "min": 10,
+      "max": 120,
+      "default": 46,
+      "description": "Studs it sees in the light"
+    },
+    "hearing": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 1,
+      "description": "How well it hears"
+    },
+    "reach": {
+      "type": "number",
+      "min": 2,
+      "max": 12,
+      "default": 5,
+      "description": "Studs from which it grabs"
+    },
+    "warn": {
+      "type": "number",
+      "min": 0.2,
+      "max": 3,
+      "default": 0.9,
+      "description": "Seconds between being seen and being hunted"
+    },
+    "patience": {
+      "type": "number",
+      "min": 1,
+      "max": 20,
+      "default": 4,
+      "description": "Seconds without seeing somebody until it gives up the chase"
+    },
+    "grace": {
+      "type": "number",
+      "min": 2,
+      "max": 30,
+      "default": 10,
+      "description": "Seconds nobody is hunted after being caught"
+    },
+    "flicker": {
+      "type": "boolean",
+      "default": true,
+      "description": "Lamps flicker where it walks"
+    },
+    "tune": {
+      "type": "string",
+      "maxLength": 200,
+      "default": "",
+      "description": "What it hums, one word per beat: half tones around 0, a dot is silence. Empty for none"
+    },
+    "beat": {
+      "type": "number",
+      "min": 0.1,
+      "max": 2,
+      "default": 0.42,
+      "description": "Seconds per beat of the tune"
+    },
+    "heard": {
+      "type": "number",
+      "min": 20,
+      "max": 200,
+      "default": 95,
+      "description": "Studs from which one hears the tune"
+    },
+    "loud": {
+      "type": "number",
+      "min": 0.05,
+      "max": 1,
+      "default": 0.4,
+      "description": "Loudness of the tune"
+    }
+  }
+}

@@ -238,6 +238,10 @@ local function sound3d(id: string, speed: number, volume: number, at: Vector3)
 	one.sound.TimePosition = 0
 	one.sound:Play()
 end
+-- One note from a place, for somebody who hums or a thing that rings far away.
+function S:Tone(halfTones: number, volume: number, at: Vector3)
+	sound3d(S.rules.tone, S.rules.speed(halfTones), volume * S.cfg.effects, at)
+end
 function S:Press(at: Vector3, options: any)
 	local loud = (options.volume or 0.5) * S.cfg.effects
 	local a = vary:NextNumber(0.94, 1.07)

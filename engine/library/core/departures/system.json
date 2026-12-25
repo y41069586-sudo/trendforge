@@ -1,0 +1,120 @@
+{
+  "id": "core/departures",
+  "title": "Lobby with departures",
+  "summary": "A lobby in which groups form and leave together: players step onto a place (a van, a lift, a boat, a portal), the first one leads, sets the number of seats, invites friends with the invite window of Roblox and starts at once or waits for the clock. Published games send each group into a server of its own (reserved server, untested without Roblox), in Studio or when that fails the group plays on the same map and the next one waits. Server signals Joined(player, place), Leaving(players, place) and Left(players, place): from Left on the game takes over the group, :Home(players) brings everybody back to the lobby, :Playing() lists who is away. places name spots of an area (area.spots). Uses ui/loading for the way if it is there, story/chapters begins on Left by itself.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/net", "world/triggers", "ui/style"],
+  "config": {
+    "places": {
+      "type": "list",
+      "minItems": 1,
+      "maxItems": 8,
+      "default": [],
+      "description": "Where groups leave",
+      "items": {
+        "type": "object",
+        "description": "One place",
+        "fields": {
+          "spot": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name of a spot on the map"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 28,
+            "description": "What stands above it"
+          }
+        }
+      }
+    },
+    "reach": {
+      "type": "number",
+      "min": 3,
+      "max": 24,
+      "default": 8,
+      "description": "Studs around the spot that count as inside"
+    },
+    "most": {
+      "type": "integer",
+      "min": 1,
+      "max": 8,
+      "default": 4,
+      "description": "Most players of one group"
+    },
+    "seconds": {
+      "type": "integer",
+      "min": 5,
+      "max": 120,
+      "default": 25,
+      "description": "Seconds after the first one until it leaves"
+    },
+    "soon": {
+      "type": "integer",
+      "min": 2,
+      "max": 20,
+      "default": 5,
+      "description": "Seconds left when it is full or the leader starts"
+    },
+    "ownServer": {
+      "type": "boolean",
+      "default": true,
+      "description": "Published games give each group a server of its own"
+    },
+    "invite": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "",
+      "description": "Spot of a thing that opens the invite window too, such as a telephone, empty for none"
+    },
+    "inviteText": {
+      "type": "string",
+      "maxLength": 28,
+      "default": "Invite friends",
+      "description": "What stands at that thing"
+    },
+    "inviteMessage": {
+      "type": "string",
+      "maxLength": 90,
+      "default": "Who comes along?",
+      "description": "Text of the invite window"
+    },
+    "goText": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Leave now",
+      "description": "Button of the leader"
+    },
+    "emptyText": {
+      "type": "string",
+      "maxLength": 28,
+      "default": "Step in",
+      "description": "Board above an empty place"
+    },
+    "busyText": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "A group is on the way",
+      "description": "Board while another group plays on this map"
+    },
+    "boardHeight": {
+      "type": "number",
+      "min": 2,
+      "max": 30,
+      "default": 9,
+      "description": "Studs of the board above the spot"
+    },
+    "card": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "On the way",
+      "description": "Title of the loading screen"
+    },
+    "cardText": {
+      "type": "string",
+      "maxLength": 200,
+      "default": "",
+      "description": "Text of the loading screen"
+    }
+  }
+}

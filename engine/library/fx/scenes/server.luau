@@ -39,7 +39,7 @@ function S:Play(target: Player | "all", name: string, more: any?): number
 			-- Whoever watches cannot run away.
 			foes:Spare(p, scene.seconds + 0.6)
 		end
-		S.net:Send(p, "scene", { scene = scene.name, name = o.name, at = o.at, model = o.model, coat = o.coat, text = o.text, odds = o.odds, scale = o.scale, strength = o.strength })
+		S.net:Send(p, "scene", { scene = scene.name, name = o.name, at = o.at, model = o.model, coat = o.coat, text = o.text, odds = o.odds, stage = o.stage, scale = o.scale, strength = o.strength })
 		S.Played:Fire(p, scene.name)
 	end
 	return scene.seconds

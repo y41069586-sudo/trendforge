@@ -1,0 +1,59 @@
+{
+  "id": "ui/loading",
+  "title": "Loading screens",
+  "summary": "A loading screen in the look of this game, for the way from a lobby into the game, between chapters, rounds or places: a figure of world.site.models, a title, a text that writes itself, a line that fills and tips. Server :Cover(players, {title, text, model, seconds}, work) covers the screens, runs work while nobody sees it and yields until the picture is free, :Open(players, card) and :Close(players) do it by hand. Client :Show(card), :Hide(), :Keep() shows the same picture while Roblox changes the server. The player attribute Covered is true meanwhile.",
+  "genres": ["any"],
+  "dependsOn": ["core/net", "ui/style", "world/models"],
+  "config": {
+    "back": {
+      "type": "color",
+      "default": "#0b0b0d",
+      "description": "Background"
+    },
+    "glow": {
+      "type": "color",
+      "default": "#6b7486",
+      "description": "Light from above"
+    },
+    "line": {
+      "type": "color",
+      "default": "#c8202c",
+      "description": "The line that fills"
+    },
+    "point": {
+      "type": "enum",
+      "values": ["dot", "needle"],
+      "default": "dot",
+      "description": "What runs ahead of the line"
+    },
+    "figure": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Model shown on the right, empty for none"
+    },
+    "shadow": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows the figure only as a dark outline, for games that scare"
+    },
+    "seconds": {
+      "type": "number",
+      "min": 0.5,
+      "max": 20,
+      "default": 4,
+      "description": "How long a card stays at least"
+    },
+    "tips": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "Tips below the line, one per card",
+      "items": {
+        "type": "string",
+        "maxLength": 110,
+        "description": "One tip that really helps in this game"
+      }
+    }
+  }
+}

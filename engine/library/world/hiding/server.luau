@@ -16,11 +16,13 @@ function S:Expose(p: Player)
 	end
 	spot.root = nil
 	spot.connection:Disconnect()
+	p:SetAttribute("Hidden", nil)
+	S.Changed:Fire(p, false, spot.at)
 	S.net:Send(p, "hiding", false)
 end
 function S:Register(entrance: BasePart, inside: BasePart, camera: BasePart)
 	assert((inside.Position - entrance.Position).Magnitude < S.range, "exit too far")
-	local spot: any = {}
+	local spot: any = { at = entrance.Position }
 	local prompt = S.zones:Prompt(entrance, "Hide / Exit", function(p: Player)
 		if state[p] == spot then
 			S:Expose(p)
@@ -38,6 +40,8 @@ function S:Register(entrance: BasePart, inside: BasePart, camera: BasePart)
 		spot.connection = p.CharacterRemoving:Connect(function()
 			S:Expose(p)
 		end)
+		p:SetAttribute("Hidden", true)
+		S.Changed:Fire(p, true, spot.at)
 		S.net:Send(p, "hiding", camera.CFrame)
 	end, S.range, 0)
 	prompt.RequiresLineOfSight = false
@@ -45,6 +49,7 @@ end
 function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["world/hiding"]
 	S.range = cfg.range
+	S.Changed = ctx.shared["core/signal"].new()
 	S.net = ctx.systems["core/net"]
 	S.zones = ctx.systems["world/triggers"]
 	game:GetService("Players").PlayerRemoving:Connect(function(p)

@@ -1,0 +1,745 @@
+import { z } from "zod";
+import { partsOf } from "./models.ts";
+import { hull, materials } from "./shapes.ts";
+
+/**
+ * Buildings somebody can walk through, written as a floor plan: rooms as
+ * rectangles, doors between them, lamps, places to hide and named spots. The
+ * engine draws walls, frames, ceilings and doors, checks that every place can be
+ * reached and writes the plan down for whoever walks there without a player
+ * (library/world/building). Nothing in here knows what kind of game it is.
+ *
+ * Studs in the axes of the area: x to the right, z to the back, front at -z.
+ */
+const key = z.string().regex(/^[A-Za-z][A-Za-z0-9]{0,29}$/);
+const hex = z.string().regex(/^[0-9a-f]{6}$/);
+const even = z.int().min(-112).max(112).multipleOf(2);
+const small = z.number().min(-112).max(112);
+export const lampKinds = [
+  "none",
+  "tubes",
+  "bulbs",
+  "globes",
+  "chandelier",
+] as const;
+export const doorKinds = [
+  "arch",
+  "door",
+  "double",
+  "lift",
+  "shutter",
+  "curtain",
+] as const;
+export const Building = z.strictObject({
+  /** Studs from floor to ceiling. Something tall needs a high ceiling. */
+  high: z.int().min(9).max(36).default(12),
+  /** Colour of frames, skirting and rails. */
+  trim: hex,
+  rooms: z
+    .array(
+      z.strictObject({
+        id: key,
+        /** x and z of the left front corner, then of the right back one. */
+        box: z.tuple([even, even, even, even]),
+        floor: hex,
+        material: z.enum(materials).default("WoodPlanks"),
+        /** Upper part of the walls. */
+        wall: hex,
+        paper: z.enum(materials).default("Fabric"),
+        /** Lower part, up to the rail. Without it the wall is one piece. */
+        panel: hex.optional(),
+        ceiling: hex.default("3a3632"),
+        high: z.int().min(9).max(36).optional(),
+        lamps: z.enum(lampKinds).default("bulbs"),
+        /** Colour of the light, and how bright it is. */
+        glow: hex.default("ffd9a0"),
+        light: z.number().min(0).max(3).default(1),
+        /** Lamps with the same word are switched together. */
+        power: key.default("Main"),
+      }),
+    )
+    .min(1)
+    .max(40),
+  doors: z
+    .array(
+      z.strictObject({
+        id: key,
+        between: z.tuple([key, key]),
+        /** Middle of the door along the shared wall, x or z. */
+        at: small,
+        wide: z.int().min(4).max(24).multipleOf(2).default(6),
+        high: z.number().min(7).max(30).default(8.5),
+        kind: z.enum(doorKinds).default("door"),
+        color: hex.default("5a3a26"),
+        /** Stays shut until the game opens it. What somebody reads who tries. */
+        locked: z.string().min(1).max(60).optional(),
+      }),
+    )
+    .max(48)
+    .default([]),
+  windows: z
+    .array(
+      z.strictObject({
+        room: key,
+        /** 0 front (-z), 1 right, 2 back, 3 left. Only in walls to the outside. */
+        side: z.int().min(0).max(3),
+        at: small,
+        wide: z.number().min(2).max(40).default(6),
+        y: z.number().min(0).max(20).default(3),
+        high: z.number().min(2).max(24).default(5),
+        /** What shines in from outside. */
+        glow: hex.default("2c3a55"),
+      }),
+    )
+    .max(40)
+    .default([]),
+  /** Furniture somebody can hide in: a model with its front at -z. */
+  hides: z
+    .array(
+      z.strictObject({
+        id: key,
+        model: z.string(),
+        at: z.tuple([small, small]),
+        turn: z.number().min(-360).max(360).default(0),
+        /** Height of the eyes inside. */
+        eyes: z.number().min(1).max(10).default(4.6),
+      }),
+    )
+    .max(40)
+    .default([]),
+  /** Named places the game speaks of: x, z, studs above the floor, degrees. */
+  spots: z
+    .record(
+      key,
+      z.union([
+        z.tuple([small, small]),
+        z.tuple([small, small, z.number().min(0).max(30)]),
+        z.tuple([
+          small,
+          small,
+          z.number().min(0).max(30),
+          z.number().min(-360).max(360),
+        ]),
+      ]),
+    )
+    .default({}),
+});
+export type Building = z.infer<typeof Building>;
+type Room = Building["rooms"][number];
+type Door = Building["doors"][number];
+type Placed = {
+  model: string;
+  at: [number, number] | number[];
+  y?: number;
+  turn?: number;
+  scale?: number;
+};
+/** Studs of one square of the plan. */
+export const square = 2;
+
+/** The wall two rooms share: the axis it runs along, where it is, from and to. */
+export function shared(a: Room, b: Room) {
+  const [ax0, az0, ax1, az1] = a.box;
+  const [bx0, bz0, bx1, bz1] = b.box;
+  for (const [line, near] of [
+    [ax1, bx0],
+    [ax0, bx1],
+  ])
+    if (line === near) {
+      const [from, to] = [Math.max(az0, bz0), Math.min(az1, bz1)];
+      if (to > from) return { along: "z" as const, line, from, to };
+    }
+  for (const [line, near] of [
+    [az1, bz0],
+    [az0, bz1],
+  ])
+    if (line === near) {
+      const [from, to] = [Math.max(ax0, bx0), Math.min(ax1, bx1)];
+      if (to > from) return { along: "x" as const, line, from, to };
+    }
+}
+const byId = (b: Building, id: string) => b.rooms.find((r) => r.id === id);
+export const doorSpan = (b: Building, d: Door) => {
+  const [p, q] = d.between.map((id) => byId(b, id));
+  const wall = p && q ? shared(p, q) : undefined;
+  return wall && { ...wall, a: d.at - d.wide / 2, b: d.at + d.wide / 2 };
+};
+
+/** What furniture covers on the plan, in the axes of the area. */
+export function footprint(
+  models: Record<string, readonly string[]>,
+  p: Placed,
+) {
+  const k = p.scale ?? 1;
+  const t = ((p.turn ?? 0) * Math.PI) / 180;
+  return partsOf(models[p.model] ?? []).flatMap((part) => {
+    const [w, h, d] = hull(part).map((v) => (v * k) / 2);
+    const [ox, oy, oz] = part.offset.map((v) => v * k);
+    const low = oy - h + (p.y ?? 0),
+      high = oy + h + (p.y ?? 0);
+    // Rugs are walked over, lamps and signs hang above everybody.
+    if (high < 0.7 || low > 6.5) return [];
+    const hw = Math.abs(w * Math.cos(t)) + Math.abs(d * Math.sin(t)),
+      hd = Math.abs(w * Math.sin(t)) + Math.abs(d * Math.cos(t));
+    const x = p.at[0] + ox * Math.cos(t) - oz * Math.sin(t),
+      z = p.at[1] + ox * Math.sin(t) + oz * Math.cos(t);
+    return [{ x0: x - hw, x1: x + hw, z0: z - hd, z1: z + hd, high }];
+  });
+}
+export type Plan = {
+  w: number;
+  h: number;
+  x: number;
+  z: number;
+  /** Letter of the room of every square, # outside. */
+  rooms: string[];
+  /** . free, o something low, # something nobody sees through. */
+  floor: string[];
+  doors: { id: string; along: "x" | "z"; line: number; from: number; to: number; open: boolean }[];
+};
+const letters =
+  "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+/** The plan as squares, for walking and for seeing. */
+export function planOf(
+  b: Building,
+  models: Record<string, readonly string[]>,
+  set: Placed[],
+): Plan {
+  const x = Math.min(...b.rooms.map((r) => r.box[0]));
+  const z = Math.min(...b.rooms.map((r) => r.box[1]));
+  const w = (Math.max(...b.rooms.map((r) => r.box[2])) - x) / square;
+  const h = (Math.max(...b.rooms.map((r) => r.box[3])) - z) / square;
+  const rooms = Array.from({ length: h }, () => Array<string>(w).fill("#"));
+  b.rooms.forEach((r, i) => {
+    for (let c = (r.box[0] - x) / square; c < (r.box[2] - x) / square; c++)
+      for (let q = (r.box[1] - z) / square; q < (r.box[3] - z) / square; q++)
+        rooms[q][c] = letters[i];
+  });
+  const floor: string[][] = rooms.map((row) =>
+    row.map((v) => (v === "#" ? "#" : ".")),
+  );
+  const things = [
+    ...set.flatMap((p) => footprint(models, p)),
+    ...b.hides.flatMap((p) => footprint(models, p)),
+  ];
+  for (let q = 0; q < h; q++)
+    for (let c = 0; c < w; c++) {
+      if (floor[q][c] === "#") continue;
+      const [px, pz] = [x + (c + 0.5) * square, z + (q + 0.5) * square];
+      for (const t of things)
+        if (
+          px > t.x0 - 0.7 &&
+          px < t.x1 + 0.7 &&
+          pz > t.z0 - 0.7 &&
+          pz < t.z1 + 0.7
+        ) {
+          // Seen through only what lies low, and past the edge of tall things.
+          const inside =
+            px > t.x0 - 0.2 && px < t.x1 + 0.2 && pz > t.z0 - 0.2 && pz < t.z1 + 0.2;
+          if (t.high > 5 && inside) floor[q][c] = "#";
+          else if (floor[q][c] === ".") floor[q][c] = "o";
+        }
+    }
+  return {
+    w,
+    h,
+    x,
+    z,
+    rooms: rooms.map((r) => r.join("")),
+    floor: floor.map((r) => r.join("")),
+    doors: b.doors.flatMap((d) => {
+      const s = doorSpan(b, d);
+      if (!s) return [];
+      const [line, side] = s.along === "z" ? [s.line - x, z] : [s.line - z, x];
+      return [
+        {
+          id: d.id,
+          along: s.along,
+          line: line / square,
+          from: Math.ceil((s.a - side) / square - 0.01),
+          to: Math.floor((s.b - side) / square + 0.01) - 1,
+          open: !d.locked,
+        },
+      ];
+    }),
+  };
+}
+/** The plan as text for the running game. */
+export const planText = (p: Plan) =>
+  [
+    [p.w, p.h, p.x, p.z].join(","),
+    p.rooms.join("/"),
+    p.floor.join("/"),
+    p.doors
+      .map((d) =>
+        [d.id, d.along, d.line, d.from, d.to, d.open ? 1 : 0].join(","),
+      )
+      .join("/"),
+  ].join("|");
+const cellOf = (p: Plan, x: number, z: number) =>
+  [
+    Math.min(p.w - 1, Math.max(0, Math.floor((x - p.x) / square))),
+    Math.min(p.h - 1, Math.max(0, Math.floor((z - p.z) / square))),
+  ] as const;
+/** Every square somebody reaches from one, with the doors that stand open. */
+export function reached(p: Plan, x: number, z: number, open: (id: string) => boolean) {
+  const pass = new Set<string>();
+  for (const d of p.doors)
+    if (open(d.id))
+      for (let i = d.from; i <= d.to; i++)
+        pass.add(
+          d.along === "z"
+            ? `${d.line - 1},${i}>${d.line},${i}`
+            : `${i},${d.line - 1}>${i},${d.line}`,
+        );
+  const [c0, r0] = cellOf(p, x, z);
+  const seen = new Set([`${c0},${r0}`]);
+  const queue: [number, number][] = [[c0, r0]];
+  for (const [c, r] of queue)
+    for (const [dc, dr] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const [nc, nr] = [c + dc, r + dr];
+      const id = `${nc},${nr}`;
+      if (p.floor[nr]?.[nc] !== "." || seen.has(id)) continue;
+      if (p.rooms[nr][nc] !== p.rooms[r][c]) {
+        const way =
+          dc + dr > 0 ? `${c},${r}>${nc},${nr}` : `${nc},${nr}>${c},${r}`;
+        if (!pass.has(way)) continue;
+      }
+      seen.add(id);
+      queue.push([nc, nr]);
+    }
+  return {
+    has: (px: number, pz: number, near = 0) => {
+      const [c, r] = cellOf(p, px, pz);
+      for (let dc = -near; dc <= near; dc++)
+        for (let dr = -near; dr <= near; dr++)
+          if (seen.has(`${c + dc},${r + dr}`)) return true;
+      return false;
+    },
+    size: seen.size,
+  };
+}
+/** Where somebody stands to get into a hiding place. */
+export const beside = (h: Building["hides"][number], far: number) => {
+  const t = (h.turn * Math.PI) / 180;
+  return [h.at[0] + Math.sin(t) * far, h.at[1] - Math.cos(t) * far] as const;
+};
+const deepOf = (
+  models: Record<string, readonly string[]>,
+  model: string,
+) =>
+  Math.max(
+    ...partsOf(models[model] ?? []).map((p) => hull(p)[2] / 2 - p.offset[2]),
+    1,
+  );
+
+/** What makes a building impossible to walk through, with what to change. */
+export function buildingProblems(
+  id: string,
+  b: Building,
+  size: number[],
+  models: Record<string, readonly string[]>,
+  set: Placed[],
+): string[] {
+  const out: string[] = [];
+  const say = (text: string) => out.push(`Building ${id}: ${text}`);
+  const ids = b.rooms.map((r) => r.id);
+  if (new Set(ids).size !== ids.length) say("two rooms share an id");
+  for (const list of [b.doors, b.hides] as { id: string }[][])
+    if (new Set(list.map((v) => v.id)).size !== list.length)
+      say("two doors or two hiding places share an id");
+  for (const r of b.rooms) {
+    const [x0, z0, x1, z1] = r.box;
+    if (x1 - x0 < 6 || z1 - z0 < 6)
+      say(`room ${r.id} is smaller than 6 by 6, or its corners are swapped`);
+    if (
+      x0 < -size[0] / 2 ||
+      x1 > size[0] / 2 ||
+      z0 < -size[1] / 2 ||
+      z1 > size[1] / 2
+    )
+      say(`room ${r.id} leaves the area of ${size.join(" by ")} studs`);
+  }
+  b.rooms.forEach((r, i) => {
+    for (const o of b.rooms.slice(i + 1))
+      if (
+        Math.min(r.box[2], o.box[2]) > Math.max(r.box[0], o.box[0]) &&
+        Math.min(r.box[3], o.box[3]) > Math.max(r.box[1], o.box[1])
+      )
+        say(`rooms ${r.id} and ${o.id} overlap`);
+  });
+  for (const d of b.doors) {
+    const span = doorSpan(b, d);
+    const [p, q] = d.between;
+    if (!span) say(`door ${d.id}: ${p} and ${q} share no wall`);
+    else if (span.a < span.from + 0.5 || span.b > span.to - 0.5)
+      say(
+        `door ${d.id} at ${d.at} does not fit into the wall of ${p} and ${q}, which runs along ${span.along} from ${span.from} to ${span.to}`,
+      );
+    else {
+      const low = Math.min(...d.between.map((n) => byId(b, n)!.high ?? b.high));
+      if (d.high > low - 0.5) say(`door ${d.id} is higher than its room`);
+    }
+  }
+  for (const w of b.windows) {
+    const r = byId(b, w.room);
+    if (!r) {
+      say(`a window has the unknown room ${w.room}`);
+      continue;
+    }
+    const [x0, z0, x1, z1] = r.box;
+    const [from, to] = w.side % 2 ? [z0, z1] : [x0, x1];
+    if (w.at - w.wide / 2 < from + 0.5 || w.at + w.wide / 2 > to - 0.5)
+      say(`the window at ${w.at} does not fit into room ${r.id}`);
+    if (w.y + w.high > (r.high ?? b.high) - 0.4)
+      say(`the window at ${w.at} of room ${r.id} is higher than the wall`);
+  }
+  for (const h of b.hides)
+    if (!models[h.model]) say(`hiding place ${h.id} uses the unknown model ${h.model}`);
+  if (out.length) return out;
+
+  const plan = planOf(b, models, set);
+  const start = Object.values(b.spots)[0] ?? [
+    (b.rooms[0].box[0] + b.rooms[0].box[2]) / 2,
+    (b.rooms[0].box[1] + b.rooms[0].box[3]) / 2,
+  ];
+  const all = reached(plan, start[0], start[1], () => true);
+  if (all.size < 4)
+    say(`nobody can stand at the first spot ${start.slice(0, 2).join(", ")}`);
+  for (const [name, at] of Object.entries(b.spots))
+    // Something on a table or a wall is reached from beside it.
+    if (!all.has(at[0], at[1], (at[2] ?? 0) > 1 ? 2 : 1))
+      say(
+        `spot ${name} at ${at[0]}, ${at[1]} cannot be reached: it stands in furniture, or no door leads there`,
+      );
+  for (const h of b.hides) {
+    const [x, z] = beside(h, deepOf(models, h.model) + 1.6);
+    if (!all.has(x, z, 1))
+      say(`hiding place ${h.id}: nobody gets to its front at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  }
+  for (const d of plan.doors) {
+    const side = (n: number) => {
+      for (let i = d.from; i <= d.to; i++) {
+        const [c, r] = d.along === "z" ? [n, i] : [i, n];
+        if (all.has(plan.x + (c + 0.5) * square, plan.z + (r + 0.5) * square))
+          return true;
+      }
+      return false;
+    };
+    if (!side(d.line) || !side(d.line - 1))
+      say(`door ${d.id} is blocked by furniture`);
+  }
+  for (const r of b.rooms) {
+    const [x0, z0, x1, z1] = r.box;
+    let free = false;
+    for (let x = x0 + 1; x < x1; x += 2)
+      for (let z = z0 + 1; z < z1; z += 2) free ||= all.has(x, z);
+    if (!free) say(`nobody gets into room ${r.id}, give it a door`);
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------- drawing
+type Look = {
+  form?: string;
+  tilt?: number[];
+  ghost?: boolean;
+  solid?: boolean;
+  clear?: number;
+};
+type Put = (
+  name: string,
+  pos: number[],
+  size: number[],
+  color: string,
+  material?: string,
+  look?: Look,
+) => Record<string, unknown>;
+const shade = (c: string, k: number) =>
+  [0, 2, 4]
+    .map((i) =>
+      Math.max(0, Math.min(255, Math.round(parseInt(c.slice(i, i + 2), 16) * k)))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("");
+const light = (kind: string, color: string, range: number, power: number) => ({
+  $className: kind,
+  $properties: {
+    Range: range,
+    Brightness: power,
+    Color: [0, 2, 4].map((i) => parseInt(color.slice(i, i + 2), 16) / 255),
+    Shadows: false,
+  },
+});
+
+/** Draws a building. `top` is the height of the ground it stands on. */
+export function drawBuilding(b: Building, put: Put, top: number) {
+  const rail = 3.6;
+  b.rooms.forEach((r) => {
+    const [x0, z0, x1, z1] = r.box;
+    const [w, d] = [x1 - x0, z1 - z0];
+    const [mx, mz] = [(x0 + x1) / 2, (z0 + z1) / 2];
+    const high = r.high ?? b.high;
+    const n = "R_" + r.id;
+    put(n + "_Floor", [mx, top + 0.05, mz], [w, 0.1, d], r.floor, r.material);
+    put(n + "_Top", [mx, top + high + 0.4, mz], [w, 0.8, d], r.ceiling, "Concrete");
+    // The markers other parts of the engine look for.
+    put(n + "_Zone", [mx, top + high / 2, mz], [w, high, d], "ffffff", "Concrete", {
+      ghost: true,
+    });
+    [
+      { side: 0, along: "x", line: z0, from: x0, to: x1, into: 1 },
+      { side: 1, along: "z", line: x1, from: z0, to: z1, into: -1 },
+      { side: 2, along: "x", line: z1, from: x0, to: x1, into: -1 },
+      { side: 3, along: "z", line: x0, from: z0, to: z1, into: 1 },
+    ].forEach((s) => {
+      const holes = [
+        ...b.doors
+          .filter((k) => k.between.includes(r.id))
+          .flatMap((k) => {
+            const span = doorSpan(b, k)!;
+            return span.along === s.along && span.line === s.line
+              ? [{ a: span.a, b: span.b, low: 0, high: k.high, glow: "" }]
+              : [];
+          }),
+        ...b.windows
+          .filter((k) => k.room === r.id && k.side === s.side)
+          .map((k) => ({
+            a: k.at - k.wide / 2,
+            b: k.at + k.wide / 2,
+            low: k.y,
+            high: k.y + k.high,
+            glow: k.glow,
+          })),
+      ].sort((p, q) => p.a - q.a);
+      let count = 0;
+      const slab = (
+        a: number,
+        e: number,
+        y0: number,
+        y1: number,
+        color: string,
+        material: string,
+        thick = 0.5,
+        look: Look = {},
+      ) => {
+        if (e - a < 0.05 || y1 - y0 < 0.05) return;
+        const off = s.line + s.into * (thick / 2);
+        const at =
+          s.along === "x"
+            ? [(a + e) / 2, top + (y0 + y1) / 2, off]
+            : [off, top + (y0 + y1) / 2, (a + e) / 2];
+        const size =
+          s.along === "x" ? [e - a, y1 - y0, thick] : [thick, y1 - y0, e - a];
+        put(`${n}_W${s.side}_${count++}`, at, size, color, material, look);
+      };
+      const wall = (a: number, e: number, y0: number, y1: number) => {
+        if (r.panel && y0 < rail) {
+          slab(a, e, y0, Math.min(rail, y1), r.panel, "WoodPlanks", 0.56);
+          slab(a, e, rail, y1, r.wall, r.paper);
+        } else slab(a, e, y0, y1, r.wall, r.paper);
+        if (y0 === 0) {
+          slab(a, e, 0, 0.8, b.trim, "Wood", 0.72, { solid: false });
+          if (r.panel && y1 > rail)
+            slab(a, e, rail - 0.15, rail + 0.2, b.trim, "Wood", 0.78, { solid: false });
+        }
+      };
+      let from = s.from;
+      for (const k of holes) {
+        wall(from, k.a, 0, high);
+        if (k.low) wall(k.a, k.b, 0, k.low);
+        slab(k.a, k.b, k.high, high, r.wall, r.paper);
+        if (k.glow) {
+          slab(k.a, k.b, k.low, k.high, k.glow, "Glass", 0.2);
+          // Frame and bars.
+          slab(k.a - 0.3, k.b + 0.3, k.low - 0.4, k.low, b.trim, "Wood", 0.9);
+          slab(k.a - 0.3, k.b + 0.3, k.high, k.high + 0.4, b.trim, "Wood", 0.8);
+          for (let i = 0; i <= Math.max(1, Math.round((k.b - k.a) / 4)); i++) {
+            const at = k.a + ((k.b - k.a) * i) / Math.max(1, Math.round((k.b - k.a) / 4));
+            slab(at - 0.17, at + 0.17, k.low, k.high, b.trim, "Wood", 0.7);
+          }
+          slab(k.a, k.b, (k.low + k.high) / 2 - 0.14, (k.low + k.high) / 2 + 0.14, b.trim, "Wood", 0.62);
+        }
+        from = k.b;
+      }
+      wall(from, s.to, 0, high);
+      slab(s.from, s.to, high - 0.7, high, b.trim, "Wood", 0.9, { solid: false });
+    });
+    lamps(r, high, put, top);
+  });
+  for (const d of b.doors) door(b, d, put, top);
+}
+function lamps(r: Room, high: number, put: Put, top: number) {
+  if (r.lamps === "none") return;
+  const [x0, z0, x1, z1] = r.box;
+  const step = r.lamps === "chandelier" ? 40 : 18;
+  const [nx, nz] = [x1 - x0, z1 - z0].map((v) =>
+    Math.max(1, Math.min(4, Math.round(v / step))),
+  );
+  let i = 0;
+  for (let a = 0; a < nx; a++)
+    for (let c = 0; c < nz; c++) {
+      const x = x0 + ((a + 0.5) * (x1 - x0)) / nx,
+        z = z0 + ((c + 0.5) * (z1 - z0)) / nz;
+      const n = `Lamp_${r.id}_${i++}`;
+      const range = Math.min(40, 12 + high * 0.9 + step * 0.5);
+      const shine = (at: number[], size: number[], look: Look) => {
+        const bulb = put(n, at, size, r.glow, "Neon", { ...look, solid: false });
+        bulb.Light = light("PointLight", r.glow, range, 0.9 * r.light);
+        bulb.$attributes = { Power: r.power, Room: r.id, Bright: 0.9 * r.light };
+      };
+      const y = top + high;
+      if (r.lamps === "tubes") {
+        put(n + "Box", [x, y - 0.35, z], [1.6, 0.5, 7], "c9ccc6", "Metal", { solid: false });
+        shine([x, y - 0.75, z], [0.5, 0.3, 6.4], {});
+      } else if (r.lamps === "bulbs") {
+        put(n + "Cord", [x, y - 1.1, z], [0.12, 2.2, 0.12], "15120f", "Fabric", { solid: false });
+        put(n + "Shade", [x, y - 2.4, z], [2, 0.7, 2], "2e2a26", "Metal", { form: "round", solid: false });
+        shine([x, y - 2.95, z], [0.8, 0.8, 0.8], { form: "ball" });
+      } else if (r.lamps === "globes") {
+        put(n + "Rod", [x, y - 0.9, z], [0.2, 1.8, 0.2], "8a6d33", "Metal", { solid: false });
+        put(n + "Cap", [x, y - 1.8, z], [1.2, 0.4, 1.2], "8a6d33", "Metal", { form: "round", solid: false });
+        shine([x, y - 2.8, z], [2, 2, 2], { form: "ball" });
+      } else {
+        put(n + "Chain", [x, y - 2, z], [0.25, 4, 0.25], "8a6d33", "Metal", { solid: false });
+        put(n + "Ring", [x, y - 4.4, z], [7, 0.4, 7], "8a6d33", "Metal", { form: "round", solid: false });
+        put(n + "Bowl", [x, y - 4.9, z], [4.4, 0.7, 4.4], "6b5226", "Metal", { form: "round", solid: false });
+        for (let k = 0; k < 8; k++) {
+          const t = (k / 8) * Math.PI * 2;
+          put(`${n}Arm${k}`, [x + Math.cos(t) * 3.2, y - 3.7, z + Math.sin(t) * 3.2], [0.35, 1.1, 0.35], "f3e6c4", "SmoothPlastic", { form: "round", solid: false });
+          put(`${n}Drop${k}`, [x + Math.cos(t) * 2.4, y - 5.6, z + Math.sin(t) * 2.4], [0.4, 1, 0.4], "bcd2dc", "Glass", { form: "ball", solid: false });
+        }
+        shine([x, y - 5.6, z], [1.8, 1.8, 1.8], { form: "ball" });
+      }
+    }
+}
+function door(b: Building, d: Door, put: Put, top: number) {
+  const span = doorSpan(b, d)!;
+  const n = "Door_" + d.id;
+  const across = span.along === "x";
+  // u runs along the wall, v through it.
+  const box = (
+    name: string,
+    u: number,
+    y: number,
+    v: number,
+    size: number[],
+    color: string,
+    material: string,
+    look: Look = {},
+  ) =>
+    put(
+      name,
+      across ? [d.at + u, top + y, span.line + v] : [span.line + v, top + y, d.at + u],
+      across ? size : [size[2], size[1], size[0]],
+      color,
+      material,
+      look,
+    );
+  const [w, h] = [d.wide, d.high];
+  const metal = d.kind === "lift" || d.kind === "shutter";
+  const frame = metal ? "6d7276" : b.trim;
+  const stuff = metal ? "Metal" : "Wood";
+  for (const s of [-1, 1])
+    box(`${n}_Post${s < 0 ? "L" : "R"}`, s * (w / 2 + 0.05), h / 2, 0, [0.7, h, 1.7], frame, stuff);
+  box(n + "_Head", 0, h + 0.2, 0, [w + 1.6, 0.8, 1.8], frame, stuff);
+  if (d.kind === "arch") {
+    box(n + "_Key", 0, h + 0.3, 0, [1.4, 1.4, 2], shade(b.trim, 1.35), "Wood");
+    return;
+  }
+  const mark = put(
+    n + "_Mark",
+    across ? [d.at, top + 3.6, span.line] : [span.line, top + 3.6, d.at],
+    [1, 1, 1],
+    "ffffff",
+    "Concrete",
+    { ghost: true },
+  );
+  mark.$attributes = {
+    Door: d.id,
+    Kind: d.kind,
+    Along: span.along,
+    Wide: w,
+    High: h,
+    Locked: d.locked ?? "",
+  };
+  if (d.kind === "door" || d.kind === "double") {
+    const leaves = d.kind === "door" ? 1 : 2;
+    const wide = (w - 0.7) / leaves;
+    for (let i = 0; i < leaves; i++) {
+      const u = leaves === 1 ? 0 : (i ? 1 : -1) * (wide / 2);
+      const l = `${n}_L${i + 1}`;
+      box(l, u, h / 2 - 0.05, 0, [wide - 0.06, h - 0.3, 0.44], d.color, "Wood");
+      for (const v of [-1, 1]) {
+        for (const [k, y, tall] of [
+          [0, h * 0.27, h * 0.34],
+          [1, h * 0.7, h * 0.42],
+        ])
+          box(
+            `${l}_Panel${k}${v < 0 ? "A" : "B"}`,
+            u,
+            y,
+            v * 0.25,
+            [wide - 1.5, tall, 0.12],
+            d.kind === "double" && k === 1 ? "93a7a3" : shade(d.color, 0.78),
+            d.kind === "double" && k === 1 ? "Glass" : "Wood",
+            { solid: false },
+          );
+        const side = leaves === 1 ? 1 : i ? -1 : 1;
+        box(`${l}_Knob${v < 0 ? "A" : "B"}`, u + side * (wide / 2 - 0.55), h * 0.44, v * 0.5, [0.45, d.kind === "double" ? 1.8 : 0.45, 0.45], "b08d45", "Metal", { solid: false, form: "ball" });
+      }
+    }
+  } else if (d.kind === "lift") {
+    for (const s of [-1, 1]) {
+      const l = `${n}_L${s < 0 ? 1 : 2}`;
+      box(l, (s * (w - 0.7)) / 4, h / 2, 0, [(w - 0.7) / 2 - 0.04, h - 0.1, 0.5], d.color, "Metal");
+      box(l + "_Line", (s * (w - 0.7)) / 4, h / 2, 0, [0.3, h - 1.6, 0.62], shade(d.color, 0.7), "DiamondPlate", { solid: false });
+    }
+  } else if (d.kind === "shutter") {
+    for (let i = 0; i < 6; i++) {
+      const tall = (h - 0.2) / 6;
+      box(`${n}_L${i + 1}`, 0, tall * (i + 0.5), 0, [w - 0.7, tall - 0.08, i % 2 ? 0.5 : 0.36], i % 2 ? d.color : shade(d.color, 0.85), "Metal");
+    }
+  } else {
+    // A curtain can be walked through, but nobody sees through it.
+    const folds = Math.max(4, Math.round(w / 0.9));
+    for (let i = 0; i < folds; i++)
+      box(`${n}_Fold${i}`, ((i + 0.5) / folds - 0.5) * (w - 0.4), h / 2 - 0.1, i % 2 ? 0.16 : -0.16, [(w - 0.4) / folds + 0.12, h - 0.5, 0.32], i % 2 ? d.color : shade(d.color, 0.8), "Fabric", { solid: false });
+    box(n + "_Rod", 0, h - 0.2, 0, [w, 0.3, 0.3], "b08d45", "Metal", { solid: false });
+  }
+}
+/** Hiding places and named spots, invisible, for the running game. */
+export function markPlaces(
+  b: Building,
+  models: Record<string, readonly string[]>,
+  put: Put,
+  top: number,
+) {
+  for (const h of b.hides) {
+    const deep = deepOf(models, h.model);
+    const [fx, fz] = beside(h, deep + 1.6);
+    const [ex, ez] = beside(h, deep + 0.1);
+    const ghost: Look = { ghost: true };
+    put("Hide_" + h.id, [fx, top + 3, fz], [1, 1, 1], "ffffff", "Concrete", { ...ghost, tilt: [0, -h.turn, 0] });
+    put("HideIn_" + h.id, [h.at[0], top + 3, h.at[1]], [1, 1, 1], "ffffff", "Concrete", { ...ghost, tilt: [0, -h.turn, 0] });
+    put("HideEye_" + h.id, [ex, top + h.eyes, ez], [1, 1, 1], "ffffff", "Concrete", { ...ghost, tilt: [0, -h.turn, 0] });
+  }
+  spotMarks(b.spots, put, top);
+}
+export function spotMarks(
+  spots: Building["spots"],
+  put: Put,
+  top: number,
+) {
+  for (const [name, at] of Object.entries(spots))
+    put("Spot_" + name, [at[0], top + 3 + (at[2] ?? 0), at[1]], [1, 1, 1], "ffffff", "Concrete", {
+      ghost: true,
+      tilt: [0, -(at[3] ?? 0), 0],
+    });
+}

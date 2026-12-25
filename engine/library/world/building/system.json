@@ -1,0 +1,16 @@
+{
+  "id": "world/building",
+  "title": "Buildings with rooms",
+  "summary": "Runs areas of world.site with the role building: a floor plan with rooms, doors, lamps, places to hide and named spots. Players open doors by hand, locked ones say why. Server :Open(door), :Shut(door, why?), :Unlock(door), :Power(area, word, on) switches lamps by their word or room, :Flicker(area, seconds, at?, reach?), :Spot(name) is the CFrame of a named spot of any area, :Way(from, to) the way as places around walls and furniture or nil, :Sees(from, to), :Clear(from, to), :Somewhere(at, near, far), :Push(at) opens doors for whoever walks without a player, :Reset(). Signals Moved(door, open, position, kind), Used(player, door, position), Refused(player, door, why). Hiding places use world/hiding. The client shows only the building somebody is in.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/net", "world/triggers", "world/hiding"],
+  "config": {
+    "reach": {
+      "type": "integer",
+      "min": 0,
+      "max": 200,
+      "default": 30,
+      "description": "Studs around a building from which it is shown"
+    }
+  }
+}

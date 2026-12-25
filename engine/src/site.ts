@@ -13,6 +13,15 @@ import { rgb } from "./places.ts";
 import { buildThing, buildWorkings, thingProblems } from "./things.ts";
 import { add, dot, unit, type Vec } from "./scene.ts";
 import { joined, mazeAt, mazeProblems, mazeSize } from "./maze.ts";
+import {
+  Building,
+  buildingProblems,
+  drawBuilding,
+  markPlaces,
+  planOf,
+  planText,
+  spotMarks,
+} from "./building.ts";
 import { Recipe, recipeProblems } from "./figures.ts";
 import { blend, partsOf, pattern } from "./models.ts";
 
@@ -43,6 +52,7 @@ export const roles = [
   "gear",
   "den",
   "maze",
+  "building",
   "landmark",
   "scenery",
 ] as const;
@@ -113,8 +123,12 @@ export const Area = z.strictObject({
       trim: hex,
     })
     .optional(),
+  /** Rooms, doors, lamps and places to hide of role building, see building.ts. */
+  building: Building.optional(),
+  /** Named places outside of buildings: x, z, studs above the ground, degrees. */
+  spots: Building.shape.spots.removeDefault().optional(),
   /** Everything a designer places by hand, on top of what the role brings. */
-  set: z.array(Placed).max(80).optional(),
+  set: z.array(Placed).max(240).optional(),
 });
 export const kinds = [
   "trail",
@@ -232,6 +246,8 @@ type Parts = {
   tilt?: Tilt;
 }[];
 export const partBudget = 6000;
+/** Buildings are shown one at a time (library/world/building). */
+export const buildingBudget = 4200;
 
 // ---------------------------------------------------------------- positions
 
@@ -501,6 +517,8 @@ function reserved(a: NonNullable<Room["area"]>): [string, number[]][] {
   const [wide, deep] = sidesOf(a);
   // A plaza is walked around, so its middle may hold what the fountain would.
   const free = a.role === "meeting" && a.round ? deep * 0.34 : deep / 2 - 1;
+  // Doors and named spots keep a building walkable, see buildingProblems.
+  if (a.role === "building") return [];
   // A landmark is looked at, only the spot where people arrive stays free.
   const out: [string, number[]][] =
     a.role === "maze"
@@ -745,6 +763,30 @@ export function siteProblems(w: World): string[] {
       out.push(
         `Area ${id} must be ${mazeSize(a!.maze.rows).join(" by ")} studs for its maze`,
       );
+  }
+  const spots = new Set<string>();
+  for (const { id, area: a } of areas) {
+    if ((a!.role === "building") !== !!a!.building) {
+      out.push(
+        `Area ${id}: role building and the field building belong together`,
+      );
+      continue;
+    }
+    for (const name of Object.keys({ ...a!.spots, ...a!.building?.spots })) {
+      if (spots.has(name)) out.push(`Area ${id}: spot ${name} exists twice`);
+      spots.add(name);
+    }
+    if (!a!.building) continue;
+    if (a!.turn !== 0) out.push(`Area ${id}: a building has turn 0`);
+    out.push(
+      ...buildingProblems(
+        id,
+        a!.building,
+        [a!.width, a!.depth],
+        site.models ?? {},
+        a!.set ?? [],
+      ),
+    );
   }
   areas.forEach((a, i) => {
     for (const b of areas.slice(i + 1)) {
@@ -1155,9 +1197,18 @@ export function buildSite(w: World, map: Node, tools: SiteTools) {
         mark(m, "Sky" + i, turned(flat(at), s.turn), s.model, s.scale);
     });
   }
-  let count = Object.values(map).reduce(
-    (n: number, m) =>
-      n + (typeof m === "object" ? Object.keys(m as Node).length - 1 : 0),
+  const houses = new Set(
+    w.rooms.filter((r) => r.area?.building).map((r) => r.id),
+  );
+  const size = (m: unknown) =>
+    typeof m === "object" ? Object.keys(m as Node).length - 1 : 0;
+  for (const id of houses)
+    if (size(map[id]) > buildingBudget)
+      throw Error(
+        `Building ${id} uses ${size(map[id])} parts of ${buildingBudget}, place less furniture`,
+      );
+  let count = Object.entries(map).reduce(
+    (n: number, [id, m]) => n + (houses.has(id) ? 0 : size(m)),
     0,
   );
   // Trees that only fill the land step back for what was placed on purpose.
@@ -2711,6 +2762,7 @@ const padTones: Record<(typeof roles)[number], [string, string]> = {
   gear: ["8f86b8", "Slate"],
   den: ["8c8f7a", "Slate"],
   maze: ["8c8f7a", "Slate"],
+  building: ["2a2622", "Concrete"],
   landmark: ["a39c8e", "Cobblestone"],
   scenery: ["7fae68", "Grass"],
 };
@@ -2759,6 +2811,35 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   put("Camera", [0, 14, front - 8], [1, 1, 1], "ffffff", "Concrete", {
     ghost: true,
   });
+  if (a.spots) spotMarks(a.spots, put as never, top);
+  if (a.building) {
+    const models = site.models ?? {};
+    drawBuilding(a.building, put as never, top);
+    markPlaces(a.building, models, put as never, top);
+    placeSet(site, a, m, tools, center, top);
+    a.building.hides.forEach((h) =>
+      model(
+        builder(
+          m,
+          turned(
+            flat(add(center, [h.at[0], top + 0.1, h.at[1]])),
+            h.turn,
+          ),
+        ),
+        "HideBox_" + h.id,
+        partsOf(models[h.model]),
+        [0, 0, 0],
+      ),
+    );
+    m.Plan = {
+      $className: "StringValue",
+      $properties: {
+        Value: planText(planOf(a.building, models, a.set ?? [])),
+      },
+      $attributes: { Y: center[1] + top },
+    };
+    return;
+  }
   // Round areas have no corners, so edge features move onto the circle.
   const radius = Math.min(wide, deep) / 2;
   const lampX = a.round
@@ -2877,28 +2958,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     } else model(put, "Prop", parts, [0, top - low * k, 0], k);
   }
   structure(a, wide, deep, put, top);
-  (a.set ?? []).forEach((s, i) => {
-    const base = flat(center, a.turn);
-    const at = [s.at[0], top + s.y, s.at[1]];
-    const spot = [base.x, base.y, base.z].reduce(
-      (v, axis, k) => add(v, axis, at[k]),
-      base.at,
-    );
-    // Systems look for these by name.
-    const name = fixture.test(s.model) ? s.model : "Set" + i;
-    model(
-      builder(m, turned({ ...base, at: spot }, s.turn)),
-      name,
-      partsOf(site.models![s.model]),
-      [0, 0, 0],
-      s.scale,
-      s.scale,
-      s.y > 12 || hidden.test(s.model) ? { solid: false } : {},
-    );
-    if (tools.skins && rounded(site.models![s.model]))
-      mark(m, name, turned({ ...base, at: spot }, s.turn), s.model, s.scale);
-    if (s.sign) (m[name + "_P0"] as Node).Sign = tools.sign(s.sign);
-  });
+  placeSet(site, a, m, tools, center, top);
   for (const t of r.things ?? []) buildThing(t, put, top, tools.sign);
   if (r.things?.some((t) => t.to?.length))
     buildWorkings(r.things, put, top, wide, deep);
@@ -2938,6 +2998,38 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
           : undefined,
     });
   if (a.opens) door(put, top, a.accent ?? "ffd23f");
+}
+/** Everything placed by hand, in the axes of its area. */
+function placeSet(
+  site: Site,
+  a: NonNullable<Room["area"]>,
+  m: Node,
+  tools: SiteTools,
+  center: Vec,
+  top: number,
+) {
+  (a.set ?? []).forEach((s, i) => {
+    const base = flat(center, a.turn);
+    const at = [s.at[0], top + s.y, s.at[1]];
+    const spot = [base.x, base.y, base.z].reduce(
+      (v, axis, k) => add(v, axis, at[k]),
+      base.at,
+    );
+    // Systems look for these by name.
+    const name = fixture.test(s.model) ? s.model : "Set" + i;
+    model(
+      builder(m, turned({ ...base, at: spot }, s.turn)),
+      name,
+      partsOf(site.models![s.model]),
+      [0, 0, 0],
+      s.scale,
+      s.scale,
+      s.y > 12 || hidden.test(s.model) ? { solid: false } : {},
+    );
+    if (tools.skins && rounded(site.models![s.model]))
+      mark(m, name, turned({ ...base, at: spot }, s.turn), s.model, s.scale);
+    if (s.sign) (m[name + "_P0"] as Node).Sign = tools.sign(s.sign);
+  });
 }
 const turnedSign = (sign: Node): Node => ({
   ...sign,

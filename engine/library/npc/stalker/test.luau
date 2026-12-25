@@ -1,0 +1,32 @@
+--!strict
+local M = require("./shared")
+return function(t: any)
+	t.test("whoever crouches in the dark is seen late, a torch gives away", function()
+		local sneak, plain, torch = M.reach(50, false, false, true, false), M.reach(50, false, false, false, false), M.reach(50, false, true, false, true)
+		t.expect(sneak < plain and plain < torch).toBe(true)
+	end)
+	t.test("nobody is found in the blink of an eye", function()
+		local sure = 0
+		local steps = 0
+		while sure < 1 and steps < 200 do
+			sure = M.notice(sure, 0.1, 20, 40, 1)
+			steps += 1
+		end
+		t.expect(steps >= 5 and steps <= 15).toBe(true)
+		t.expect(M.notice(0.5, 0.1, 60, 40, 1) < 0.5).toBe(true)
+		t.expect(M.notice(0.5, 0.1, 20, 40, -1) < 0.5).toBe(true)
+		t.expect(M.notice(0.5, 0.1, 5, 40, -1) > 0.5).toBe(true)
+	end)
+	t.test("a chase catches up from afar and eases off right behind somebody", function()
+		t.expect(M.pace(18, 50) > 18).toBe(true)
+		t.expect(M.pace(18, 5) < 18).toBe(true)
+	end)
+	t.test("a tune has notes and silence", function()
+		t.expect(M.tune("0 . -5 12")).toEqual({ 0, false, -5, 12 })
+	end)
+	t.test("danger is felt before it is seen", function()
+		t.expect(M.dread(20, "roam", 0) > M.dread(45, "roam", 0)).toBe(true)
+		t.expect(M.dread(200, "hunt", 0) >= 0.4).toBe(true)
+		t.expect(M.dread(5, "away", 1)).toBe(0)
+	end)
+end
