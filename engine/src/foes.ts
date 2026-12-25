@@ -698,6 +698,113 @@ const plans = {
       c,
     );
   },
+  /** Broad and shaggy, long arms, small face deep in the fur. */
+  yeti(r: Rig, rank: Rank, c: Tones) {
+    const fur = "eef4fb";
+    const shade = "cfdeee";
+    const hide = blend("6fa3d8", c.main, 0.2);
+    // Locks that hang over the edge below break up every block.
+    const fringe = (
+      x: number,
+      y: number,
+      z: number,
+      wide: number,
+      n: number,
+    ) => {
+      for (let i = 0; i < n; i++)
+        r.part(
+          "box",
+          [x + (i - (n - 1) / 2) * (wide / n), y - (i % 2) * 0.16, z],
+          [(wide / n) * 0.86, 0.9, 0.3],
+          i % 2 ? shade : fur,
+          [8, 0, (i - (n - 1) / 2) * 5],
+          "Fabric",
+        );
+    };
+    r.both((s) =>
+      r.limb2(s < 0 ? "LegL" : "LegR", [s * 0.95, 2.1, 0], () => {
+        r.part(
+          "box",
+          [s * 0.95, 1.25, 0],
+          [1.5, 1.9, 1.6],
+          shade,
+          undefined,
+          "Fabric",
+        );
+        r.part("box", [s * 0.95, 0.3, -0.35], [1.6, 0.6, 2.2], hide);
+      }),
+    );
+    r.limb2("Body", [0, 2.1, 0], () => {
+      r.part("box", [0, 3.7, 0.1], [4, 3.2, 2.5], fur, [5, 0, 0], "Fabric");
+      r.part(
+        "box",
+        [0, 3.2, -1.16],
+        [1.9, 1.9, 0.3],
+        shade,
+        [5, 0, 0],
+        "Fabric",
+      );
+      fringe(0, 2.1, -1.1, 3.8, 5);
+      fringe(0, 2.1, 1.25, 3.8, 5);
+      if (rank > 0) {
+        r.part("box", [0, 4, -1.32], [2.6, 1.7, 0.3], metal, [5, 0, 0]);
+        r.part(
+          "box",
+          [0, 4, -1.52],
+          [0.8, 0.8, 0.14],
+          c.glow,
+          [0, 0, 45],
+          "Neon",
+        );
+      }
+    });
+    r.both((s) =>
+      r.limb2(s < 0 ? "ArmL" : "ArmR", [s * 2.4, 4.8, 0], () => {
+        r.part(
+          "box",
+          [s * 2.55, 3.6, 0],
+          [1.4, 3, 1.6],
+          fur,
+          [0, 0, s * 6],
+          "Fabric",
+        );
+        fringe(s * 2.6, 2.1, -0.75, 1.4, 2);
+        r.part("box", [s * 2.7, 1.5, -0.1], [1.35, 1.2, 1.5], hide);
+        r.part("box", [s * 2.7, 1, -0.95], [1.1, 0.3, 0.4], ink);
+        if (rank > 0)
+          r.part(
+            "box",
+            [s * 2.5, 5.05, 0],
+            [1.8, 0.6, 1.9],
+            rank > 1 ? c.second : metal,
+          );
+      }),
+    );
+    r.limb2("Head", [0, 5.2, -0.3], () => {
+      r.part("box", [0, 6.1, -0.4], [2.5, 2.1, 2], fur, undefined, "Fabric");
+      r.part("box", [0, 5.95, -1.42], [1.8, 1.35, 0.2], hide);
+      r.both((s) => {
+        r.part(
+          "box",
+          [s * 0.45, 6.2, -1.55],
+          [0.42, 0.42, 0.1],
+          c.glow,
+          undefined,
+          "Neon",
+        );
+        r.part("box", [s * 0.5, 6.58, -1.6], [0.9, 0.3, 0.3], fur, [
+          0,
+          0,
+          s * 18,
+        ]);
+        r.limb([s * 1.15, 6.7, -0.3], [s * 1.95, 7.7, -0.3], 0.5, "e6d9bd");
+        r.part("box", [s * 0.4, 5.3, -1.6], [0.24, 0.5, 0.16], "ffffff");
+      });
+      r.part("box", [0, 5.55, -1.55], [1.2, 0.22, 0.1], ink);
+      fringe(0, 7.1, -1.2, 2.3, 3);
+      if (rank === 3) crown(r, 7.35, 2.1, c);
+    });
+  },
   golem(r: Rig, rank: Rank, c: Tones) {
     const rock = blend("8a8f98", c.main, 0.42);
     const crack = (x: number, y: number, z: number, h: number, t: number) =>
@@ -1554,7 +1661,12 @@ const named: [RegExp, Family, string, string][] = [
   [/dämonen?|demons?|teufel\w*|devils?|\bimps?\b/, "imp", "Imp", "Imps"],
   [/drachen?|dragons?/, "dragon", "Dragon", "Dragons"],
   [/schnee(?:mann|männer\w*)|snowm[ae]n/, "snowman", "Snowman", "Snowmen"],
-  [/yetis?|schneemonster|snow ?beasts?/, "snowman", "Yeti", "Yetis"],
+  [
+    /yetis?|schneemonster|snow ?(?:beast|monster)s?|big ?foots?|sasquatch/,
+    "yeti",
+    "Yeti",
+    "Yetis",
+  ],
   [/pirat\w*|pirates?/, "pirate", "Pirate", "Pirates"],
   [
     /goblins?|kobold\w*|orks?|orcs?|räuber|bandit\w*/,
@@ -1674,7 +1786,7 @@ const locals: Record<string, Family[]> = {
   Valley: ["slime", "mushroom", "golem"],
   Gloom: ["zombie", "ghost", "skeleton"],
   Island: ["slime", "pirate", "golem"],
-  Snow: ["slime", "snowman", "golem"],
+  Snow: ["slime", "snowman", "yeti"],
 };
 const usual: Family[] = ["slime", "goblin", "golem"];
 const attacks: Record<Family, "leap" | "slam" | "spit" | "charge"> = {
@@ -1698,6 +1810,7 @@ const attacks: Record<Family, "leap" | "slam" | "spit" | "charge"> = {
   person: "charge",
   lady: "charge",
   clown: "leap",
+  yeti: "slam",
 };
 const others = ["leap", "charge", "slam", "spit"] as const;
 /** Quicker or slower than a person walks, who does 16. */
@@ -1710,6 +1823,7 @@ const pace: Partial<Record<Family, number>> = {
   ghost: 11,
   imp: 12,
   dragon: 10,
+  yeti: 8.5,
 };
 const homes: Record<Family, string> = {
   slime: "Slime meadow",
@@ -1732,6 +1846,7 @@ const homes: Record<Family, string> = {
   person: "Back yard",
   lady: "Back garden",
   clown: "Fairground",
+  yeti: "Ice cave",
 };
 const bossTitle: Partial<Record<Family, string>> = {
   knight: "Dark king",

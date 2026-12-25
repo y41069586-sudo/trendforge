@@ -425,6 +425,19 @@ Activity `explore` (words such as explore, discover, secrets, erkunden, Schatzsu
 
 `scripts/check-finds.luau` (part of gate `extras`) tries every find from too far away, right and twice, the seal one find too early, the treasure through the barrier, twice and after its pause, the first step into every area, and all of it for a second player who must get nothing. It also plays levels to the last rank, every badge one count too early and once, and the board against two players. The ten-minute stranger does not know where things are hidden: it sees a find only from nearby or in a clear line and otherwise looks into one corner after the other. A fast one has found everything after five to ten minutes, then only the treasure returns.
 
+## Fighting and being chased
+
+Enemies, weapons, hunters and mazes are plans of data (`src/foes.ts`, `src/hunt.ts`, `src/maze.ts`), no genre and no named game. The words in the sentence decide who it is, the place decides when nobody is named, and a game without such a wish gets none of it.
+
+- **Fighting** (`npc/foes`, shared body `npc/body`): enemy kinds with four attacks that are announced before they hit, bosses with their own field and break, weapons with classes, hit reactions, all decided by the server. Fields are locked by `world/locks` until the one before is beaten.
+- **A hunter in a maze** (`npc/hunter`, `src/maze.ts`): fetch things, carry as much as the bag holds, get out before it reaches you. It sees and hears, warns first, loses somebody behind corners and never waits at the exit. After the last maze the danger level goes up, so there is always more to do.
+- **Something behind you on a course** (`npc/giant`): it wakes when somebody leaves a checkpoint, warns, leaps from tile to tile and puts whoever it reaches back on the checkpoint. Checkpoints are safe. Everybody has their own. Getting caught again and again makes it slower. The more finishes, the stronger the one that comes (`cast`). Works on courses and on speed stages.
+- **Fear** (`fx/dread`): red edges and a heartbeat that follow the distance, for hunter and giant alike.
+- **Taking turns** (`core/turns`): in a game with several things to do one system leads at a time, and nobody is called off a course, out of a seat or out of a round. A chase or fight that was not played for a while calls the player.
+- **People as chasers.** Grandpa, dad, teacher, clown and so on have a body of their own, but only count when the sentence has them chase. They come back "angry" and "giant", never in armour. A chaser without a body here (lava, tsunami, pig, shark) is reported as open (`chaser: shark`), never swapped in secret. Being chased in a vehicle stays open too (`pursuit`).
+
+Gates: `scripts/check-foes.luau`, `scripts/check-hunt.luau` (bot in `scripts/flee.luau`) and `scripts/check-giant.luau` play the exported place. A runner has to get away, a dawdler has to be caught, the warning has to be long enough. Pictures: `scripts/live.luau` knows the moments `fight:<area>@<weapon>`, `hunt:<Maze>` and `giant:<Route>`. The emulated server has no real physics, so how a chase feels in Roblox is unseen.
+
 ## A whole game around the mechanic
 
 `src/complete.ts` runs after the mechanic is planned, for local worlds, `--route`, deliveries and AI-written specs alike. It adds what a finished game also needs and only where it fits the idea:

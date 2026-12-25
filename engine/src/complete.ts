@@ -414,7 +414,8 @@ function income(spec: Draft) {
       {
         stat: "Bosses",
         steps: [1, 5, 25],
-        label: (n) => `Beat the ${boss?.name ?? "boss"}${n > 1 ? ` ${n} times` : ""}`,
+        label: (n) =>
+          `Beat the ${boss?.name ?? "boss"}${n > 1 ? ` ${n} times` : ""}`,
       },
     );
   }
@@ -934,7 +935,9 @@ export function complete<
         ? "Bosses"
         : has("npc/hunter")
           ? "Gathered"
-        : earns ? "Earned" : stats[0].stat;
+          : earns
+            ? "Earned"
+            : stats[0].stat;
     const level = extras.levels || has("player/training");
     add("meta/leaderboard", {
       title: boards[main] ?? "The best",

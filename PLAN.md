@@ -261,8 +261,8 @@ Reihenfolge nach Häufigkeit in den 500 Spielen (`npm run brain`). Immer als all
 | Baustein | Fehlt bei so vielen Spielen | Kurz |
 |---|---|---|
 | ~~Erkunden~~ gebaut (25.12.) | vorher 120, jetzt 40 | Geheimnisse, Entdeckungen, Belohnung für Neugier. Eine Karte zum Aufklappen fehlt |
-| Kämpfen | 87 | Gegnerarten, Trefferreaktion, Animation, Bosse (95), Klassen (91) |
-| Verfolgen | 80 | Fänger, Flucht, Wegfindung, faire Vorwarnung |
+| ~~Kämpfen~~ gebaut (25.12.) | vorher 87 | Gegnerarten, Trefferreaktion, Animation, Bosse (95), Klassen (91). Kampf gegen andere Spieler nur als Ring-Arena |
+| ~~Verfolgen~~ gebaut (25.12.) | vorher 80, jetzt 31 | Jäger im Labyrinth, Verfolger auf Strecken, faire Vorwarnung. Fangen mit Runden, Verfolgung im Auto und Fluten fehlen |
 | Treffpunkte | 74 | Sitzen, Emotes (101), gemeinsame Orte |
 | Rollenspiel | 65 | Rollen, Häuser, Berufe, Autos |
 | Verstecken | 54 | Suchen und Verstecken mit Runden |
@@ -280,7 +280,9 @@ Fast überall nützlich und klein, deshalb früh einschieben:
 
 Stand 25.12.: Erkunden allein (Zauberwald, Insel, Mond) und gemischt mit Sammeln, Klettern, Rennen, Fabrik, Fliegen und Arena bestehen alle lokalen Prüfungen, alle **ungesehen**. Zehn-Minuten-Test: Wald, Insel und Erkunden mit Sammeln ohne Leerlauf. Noch zu dünn: Auf dem Mond ist ein schneller Spieler nach gut fünf Minuten fertig, Erkunden mit Fabrik hat zweieinhalb Minuten Leerlauf, reines Sammeln und Klettern ebenfalls Lücken. Bild: `engine/bilder/etappe-8/orte.jpg` (Blender-Vorschau).
 
-Offene Reste: Verfolger für „+1 Speed“-Spiele, Schutz gegen Teleport-Cheats beim Klauen, Sätze im Befehlston wie „Angle Fische“.
+Stand 25.12. abends: Kämpfen und Verfolgen bestehen in 23 Spielen alle lokalen Prüfungen, allein und gemischt mit Sammeln, Klettern, Erkunden, Fabrik und Tempo, hell und als Horror. Alle **ungesehen**, Klänge ungehört. 250 von 500 echten Hauptspielen sind ohne Modell planbar (vorher 234). Zehn-Minuten-Test: Golem mit Kristallen 101 Sekunden ohne Neues, Roboter im Tempo-Spiel 105 (vorher 319). Noch zu dünn: Obby mit Yeti 154 Sekunden, Labyrinth mit Erkunden 131, Tempo-Spiel ohne Verfolger 155. Bild: `engine/bilder/etappe-8/kampf-und-flucht.jpg` (Blender-Vorschau). Wer als Verfolger genannt wird und keinen Körper hat (Hai, Schwein, Lava, Tsunami), wird als offen gemeldet.
+
+Offene Reste: Schutz gegen Teleport-Cheats beim Klauen, Sätze im Befehlston wie „Angle Fische“.
 
 **Fertig, wenn** jeder Baustein in zwei sehr verschiedenen Spielen vorkommt und dort alle Prüfungen besteht.
 

@@ -566,7 +566,9 @@ export function planOf(r: GameRecord) {
       plays[0] === r.acts[0] && plays.length * 2 >= r.acts.length
         ? plays
             // What one fetches while being hunted lies in the maze.
-            .filter((a) => a !== "gather" || !plays.includes("chase") || course(r))
+            .filter(
+              (a) => a !== "gather" || !plays.includes("chase") || course(r),
+            )
             .slice(0, 3)
             .map((a) => saying(a, r)!)
         : [],

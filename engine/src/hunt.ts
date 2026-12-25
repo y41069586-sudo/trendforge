@@ -106,7 +106,7 @@ const threat = (f: string) =>
     "robot",
   ].includes(f)
     ? 0
-    : ["golem", "dragon"].includes(f)
+    : ["golem", "dragon", "yeti"].includes(f)
       ? 2
       : 1;
 const forms = ["", "armored ", "giant "];
