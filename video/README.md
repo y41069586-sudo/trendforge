@@ -171,10 +171,10 @@ Eigene Geschichte in `src/volcano/`: `island.ts` zeichnet die Insel auf Canvas, 
 
 ## YouTube-Video „Keyboard Empire“, Teil 1 (`KeyboardEmpire`, 1920×1080, 60 fps, 36 s)
 
-Bewusst anderer Stil als alle Clips davor: helles Studio, eine 3D-Tastatur, eine Sache pro Bild, Instrument Sans, eine durchgehende Kamera.
+Bewusst anderer Stil als alle Clips davor: himmelblaues Studio, eine 3D-Tastatur, eine Sache pro Bild, Instrument Sans, eine durchgehende Kamera.
 
 - `mascot/keyboard.py` baut Tastatur und Spielwelt (bpy, Cycles). Jedes Bild hängt nur von der Zeit ab, Teile lassen sich beliebig verteilen. Kamera: `CAMK`/`CAMK2` (Winkel, Höhe, Abstand, Ziel), Spline und Glättung in `cam_at`.
 - `src/keys/words.json` = Wortzeiten der Stimme, Zeitbasis für 3D **und** Schnitt. Die Tippzeiten stehen in `kit.ts` (`TYPED`) und gleich in `keyboard.py` (`typing`).
 - `scripts/keys-capture.cjs` fotografiert die echte Website Buchstabe für Buchstabe (`public/keysui`, nicht eingecheckt) und schreibt `src/keys/ui.json`.
-- 3D-Bilder: `.github/workflows/keyboard-render.yml` startet beim Push von `keyboard.py` (19 von 24 Teilen, ca. 25 Minuten; Teile 0–4 lokal: `python mascot/keyboard.py <ordner> <teil> 2166 24`). Danach als JPG nach `public/props/keys/k_0000.jpg`. Bilder 1264–1563 fehlen absichtlich, dort füllt der Satz das Bild.
+- 3D-Bilder: `.github/workflows/keyboard-render.yml` startet beim Push von `keyboard.py` (37 von 40 Teilen; Teile 0–2 lokal: `python mascot/keyboard.py <ordner> <teil> 2166 40`). Danach als JPG nach `public/props/keys/k_0000.jpg`.
 - Stimme: `public/voiceover/keyboard.mp3` (ElevenLabs, nicht eingecheckt).

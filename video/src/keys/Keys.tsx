@@ -6,12 +6,11 @@
 import type React from "react";
 import { AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { loadFonts } from "../fonts";
-import { INK, PROMPT, SANS, SOFT, T, TYPED, VO, at, clamp, glide, lerp, settle } from "./kit";
+import { DEEP, INK, PROMPT, SANS, T, TYPED, VO, at, clamp, glide, lerp, settle } from "./kit";
 import UI from "./ui.json";
 
 loadFonts();
 export const KEYS_DURATION = 2166;
-const HOLE = [1262, 1566]; // no plates in between, the sentence fills the picture
 
 /** words that slide up out of an invisible edge, each on its spoken time */
 function Line({ t, words, size, out = 1e9, style }: { t: number; words: [string, number][]; size: number; out?: number; style?: React.CSSProperties }) {
@@ -30,60 +29,75 @@ function Line({ t, words, size, out = 1e9, style }: { t: number; words: [string,
 }
 
 const CARD_W = 1320, CARD_H = 600;
+/** the three parts of the sentence: letters from, to, what it is, when it is explained */
+const PARTS = [
+  { a: 0, b: 5, label: "What you do", t: T.tell },
+  { a: 6, b: 23, label: "Where you are", t: T.where },
+  { a: 24, b: PROMPT.length, label: "What makes it special", t: T.special },
+];
+const LEAVE = T.here - 0.75;
+/** marker boxes behind letters a..b, one per text line */
+function marks(a: number, b: number) {
+  const rows: { y: number; x0: number; x1: number; h: number }[] = [];
+  for (let i = a; i < b; i++) {
+    if (PROMPT[i] === " ") continue; // covered by the next letter, and a space at the line end has no visible width
+    const wrapped = UI.carets[i + 1][1] !== UI.carets[i][1], y = UI.carets[i + 1][1], x0 = wrapped ? UI.carets[0][0] : UI.carets[i][0], x1 = UI.carets[i + 1][0];
+    const row = rows.find((q) => q.y === y);
+    if (row) row.x1 = x1; else rows.push({ y, x0, x1, h: UI.carets[i][2] });
+  }
+  return rows;
+}
 /** the real website in a floating window: first the page, then close to the field */
 function Site({ t }: { t: number }) {
-  const inn = settle(t, T.slab, 1.5), off = glide(t, T.enter - 0.95, T.enter - 0.05);
-  if (t < T.slab || off >= 1) return null;
-  const n = TYPED.filter((x) => x <= t).length, z = glide(t, T.zoom, T.zoom + 1.5);
-  const s = lerp(CARD_W / 1440, 2.2, z) * (1 + 0.012 * Math.max(0, t - T.zoom - 1));
-  const fx = lerp(720, UI.box[0] + UI.box[2] / 2, z), fy = lerp(CARD_H / 2 / (CARD_W / 1440), UI.box[1] + UI.box[3] / 2 - 14, z);
+  const again = t > T.out;
+  const a = again ? T.starts - 0.05 : T.slab, inn = settle(t, a, 1.5), off = again ? glide(t, LEAVE, LEAVE + 0.8) : glide(t, T.enter - 0.95, T.enter - 0.05);
+  if (t < a || off >= 1) return null;
+  const n = TYPED.filter((x) => x <= t).length, z = again ? 1 : glide(t, T.zoom, T.zoom + 1.5), H = again ? 440 : CARD_H;
+  const s = lerp(CARD_W / 1440, 2.2, z) * (1 + (again ? 0.008 * (t - a) : 0.012 * Math.max(0, t - T.zoom - 1)));
+  const fx = lerp(720, UI.box[0] + UI.box[2] / 2, z), fy = lerp(CARD_H / 2 / (CARD_W / 1440), UI.box[1] + UI.box[3] / 2 - (again ? 0 : 14), z);
   const typing = n > 0 && t < TYPED[TYPED.length - 1] + 0.1, blink = typing ? 1 : clamp(0.5 + 3 * Math.cos(t * 6));
   const [cx, cy, ch] = UI.carets[n];
   return (
     <AbsoluteFill style={{ perspective: 2200, perspectiveOrigin: "50% 30%" }}>
       <div style={{
-        position: "absolute", left: (1920 - CARD_W) / 2, top: 34, width: CARD_W, height: CARD_H, borderRadius: 26, overflow: "hidden", background: "#0a0b0d",
+        position: "absolute", left: (1920 - CARD_W) / 2, top: again ? 178 : 34, width: CARD_W, height: H, borderRadius: 26, overflow: "hidden", background: "#0a0b0d",
         transformOrigin: "50% 100%",
         transform: `translateY(${(1 - inn) * -760 - off * 780 + Math.sin(t * 0.9) * 4}px) rotateX(${(1 - inn) * -28 - off * 14 + 3}deg) rotateY(${Math.sin(t * 0.55) * 2.2}deg)`,
-        boxShadow: "0 60px 90px -30px rgba(60,50,35,0.45), 0 14px 30px rgba(60,50,35,0.18)",
+        boxShadow: "0 60px 90px -30px rgba(10,50,90,0.5), 0 14px 30px rgba(10,50,90,0.2)",
       }}>
-        <div style={{ position: "absolute", width: 1440, height: 900, transformOrigin: "0 0", transform: `translate(${CARD_W / 2 - fx * s}px, ${CARD_H / 2 - fy * s}px) scale(${s})` }}>
+        <div style={{ position: "absolute", width: 1440, height: 900, transformOrigin: "0 0", transform: `translate(${CARD_W / 2 - fx * s}px, ${H / 2 - fy * s}px) scale(${s})` }}>
           <Img src={staticFile("keysui/page.jpg")} style={{ position: "absolute", width: 1440, height: 900 }} />
           <Img src={staticFile(`keysui/c${String(n).padStart(2, "0")}.jpg`)} style={{ position: "absolute", left: UI.clip.x, top: UI.clip.y, width: UI.clip.width, height: UI.clip.height }} />
-          <div style={{ position: "absolute", left: cx + 0.6, top: cy + 1, width: 1.6, height: ch - 2, background: "#fff", opacity: blink }} />
+          {!again && <div style={{ position: "absolute", left: cx + 0.6, top: cy + 1, width: 1.6, height: ch - 2, background: "#fff", opacity: blink }} />}
+          {again && PARTS.map((p, i) => {
+            const k = glide(t, p.t - 0.05, p.t + 0.5), rest = i < 2 ? 1 - glide(t, PARTS[i + 1].t - 0.1, PARTS[i + 1].t + 0.3) : 1;
+            const rows = marks(p.a, p.b), full = rows.reduce((q, m) => q + m.x1 - m.x0, 0);
+            let before = 0;
+            return rows.map((m, j) => {
+              const w = m.x1 - m.x0, u = clamp((k * full - before) / w); before += w;
+              // "screen" keeps the white letters of the screenshot readable on top of the marker
+              return <div key={`${i}${j}`} style={{ position: "absolute", left: m.x0 - 3, top: m.y - 1, width: w + 6, height: m.h + 2, borderRadius: 5, background: "#2f7fd0", mixBlendMode: "screen", transformOrigin: "0 50%", transform: `scaleX(${u})`, opacity: rest }} />;
+            });
+          })}
         </div>
       </div>
     </AbsoluteFill>
   );
 }
 
-const PARTS = [
-  { text: "Build", label: "What you do", a: T.tell },
-  { text: "a keyboard empire", label: "Where you are", a: T.where },
-  { text: "where every key is a machine", label: "What makes it special", a: T.special },
-  { text: "that makes coins", label: "", a: T.special },
-];
-/** the sentence in large type; its lines move apart while the voice explains them */
-function Sentence({ t }: { t: number }) {
-  if (t < T.starts - 0.1 || t > T.here + 0.3) return null;
-  const split = glide(t, T.tell - 0.6, T.tell + 0.5), k = lerp(1, 0.78, split), out = T.here - 0.62;
-  let first = 0;
-  const y = [0, 1, 2, 3].map((i) => lerp(236 + i * 142, [190, 410, 630, 738][i], split));
+/** big caption above the site while the voice explains the sentence */
+function Captions({ t }: { t: number }) {
+  if (t < T.starts || t > T.here + 0.5) return null;
+  const line = (words: string[], a: number, out: number) => (
+    <div key={words.join()} style={{ position: "absolute", left: 0, right: 0, top: 48, display: "flex", justifyContent: "center" }}>
+      <Line t={t} size={88} out={out} words={words.map((w, i) => [w, a + i * 0.08])} />
+    </div>
+  );
   return (
-    <AbsoluteFill style={{ transform: `scale(${1 + 0.006 * (t - T.starts)})` }}>
-      {PARTS.map((p, i) => {
-        const words = p.text.split(" ").map((w, j) => [w, T.starts + 0.6 + (first + j) * 0.07] as [string, number]);
-        first += words.length;
-        const on = lerp(1, lerp(0.22, 1, glide(t, p.a - 0.1, p.a + 0.45)), split);
-        const la = settle(t, p.a + (i ? 0.05 : 0.3), 1.1) * (1 - glide(t, out - 0.1, out + 0.3));
-        return (
-          <div key={i} style={{ position: "absolute", left: 0, top: y[i] }}>
-            <div style={{ position: "absolute", left: 150, top: 118 * 0.78 * 0.36, fontSize: 40, fontWeight: 500, color: SOFT, whiteSpace: "nowrap", letterSpacing: "-0.01em", opacity: la, transform: `translateX(${(1 - la) * -30}px)` }}>{p.label}</div>
-            <Line t={t} words={words} size={118} out={out} style={{ position: "absolute", left: 0, opacity: on, transformOrigin: "0 0", transform: `translateX(${lerp(210, 580, split)}px) scale(${k})` }} />
-          </div>
-        );
-      })}
-    </AbsoluteFill>
+    <>
+      {line(["It", "all", "starts", "with", "one", "sentence"], T.starts + 0.7, T.tell - 0.35)}
+      {PARTS.map((p, i) => line(p.label.split(" "), p.t + 0.08, i < 2 ? PARTS[i + 1].t - 0.35 : LEAVE - 0.2))}
+    </>
   );
 }
 
@@ -93,7 +107,7 @@ function Coins({ t }: { t: number }) {
   if (k <= 0 || o >= 1) return null;
   const n = Math.round(26 * clamp((t - at("key", 2) - 0.7) / 2.3)) * 10;
   return (
-    <div style={{ position: "absolute", left: 84, top: 72, height: 92, padding: "0 38px 0 20px", borderRadius: 46, background: "#fffdf8", display: "flex", alignItems: "center", gap: 20, color: INK, fontSize: 52, fontWeight: 650, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", boxShadow: "0 18px 40px -12px rgba(60,50,35,0.4)", opacity: k * (1 - o), transform: `translateY(${(1 - k) * -80 - o * 60}px)` }}>
+    <div style={{ position: "absolute", left: 84, top: 72, height: 92, padding: "0 38px 0 20px", borderRadius: 46, background: "#fffdf8", display: "flex", alignItems: "center", gap: 20, color: INK, fontSize: 52, fontWeight: 650, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", boxShadow: "0 18px 40px -12px rgba(10,50,90,0.45)", opacity: k * (1 - o), transform: `translateY(${(1 - k) * -80 - o * 60}px)` }}>
       <svg width={56} height={56} viewBox="0 0 56 56"><circle cx="28" cy="28" r="27" fill="#f3a51e" /><circle cx="28" cy="26" r="25" fill="#ffc53d" /><circle cx="28" cy="26" r="15.5" fill="#f3a51e" /></svg>
       <span style={{ minWidth: 92 }}>{n}</span>
     </div>
@@ -132,13 +146,11 @@ function Sound() {
 
 export const Keys: React.FC<{ sound: boolean }> = ({ sound }) => {
   const f = useCurrentFrame(), t = f / 60;
-  const plate = f <= HOLE[0] || f >= HOLE[1];
-  const seen = f <= HOLE[0] ? 1 - glide(t, T.starts - 0.15, T.starts + 0.75) : glide(t, T.here - 0.4, T.here + 0.25);
   const w = (s: string, n = 1) => at(s, n);
-  const note = settle(t, T.map, 1.2) * (1 - glide(t, T.starts - 0.2, T.starts + 0.3)) + settle(t, T.here + 0.3, 1.2);
+  const note = settle(t, T.map, 1.2) ;
   return (
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse 75% 90% at 32% 38%, #ebe4d8 0%, #d8d2c7 55%, #bdb8ae 100%)", fontFamily: SANS, color: INK }}>
-      {plate && <Img src={staticFile(`props/keys/k_${String(f).padStart(4, "0")}.jpg`)} style={{ position: "absolute", width: 1920, height: 1080, opacity: seen }} />}
+    <AbsoluteFill style={{ background: "#7cc4f4", fontFamily: SANS, color: INK }}>
+      <Img src={staticFile(`props/keys/k_${String(f).padStart(4, "0")}.jpg`)} style={{ position: "absolute", width: 1920, height: 1080 }} />
       <Site t={t} />
       <AbsoluteFill style={{ left: 110, top: 84 }}>
         <Line t={t} size={98} out={T.slab - 0.35} words={[["How", w("how") - 0.15], ["do", w("do")], ["you", w("you") - 0.03], ["build", w("build")], ["a", w("a")], ["full", w("full")], ["Roblox", w("roblox")], ["game", w("game")]]} />
@@ -149,12 +161,12 @@ export const Keys: React.FC<{ sound: boolean }> = ({ sound }) => {
       </AbsoluteFill>
       <AbsoluteFill style={{ left: 110, top: 84 }}>
         <Line t={t} size={92} out={T.starts - 0.1} words={[["Not", w("isnt")], ["out", w("out")], ["yet.", w("yet")]]} />
-        <Line t={t} size={92} out={T.starts - 0.05} style={{ color: SOFT }} words={[["This", w("this")], ["is", w("is", 2)], ["a", w("a", 4)], ["first", w("first")], ["look.", w("look")]]} />
+        <Line t={t} size={92} out={T.starts - 0.05} style={{ color: DEEP }} words={[["This", w("this")], ["is", w("is", 2)], ["a", w("a", 4)], ["first", w("first")], ["look.", w("look")]]} />
       </AbsoluteFill>
-      <Sentence t={t} />
+      <Captions t={t} />
       <Coins t={t} />
       <Clock t={t} />
-      <div style={{ position: "absolute", right: 60, bottom: 44, fontSize: 25, fontWeight: 500, color: "#fffdf8", background: "rgba(29,28,26,0.62)", borderRadius: 20, padding: "8px 18px", opacity: clamp(note) }}>Preview, not a real game yet</div>
+      <div style={{ position: "absolute", right: 60, bottom: 44, fontSize: 25, fontWeight: 500, color: "#fff", background: "rgba(12,38,66,0.62)", borderRadius: 20, padding: "8px 18px", opacity: clamp(note) }}>Preview, not a real game yet</div>
       {sound && <Sound />}
     </AbsoluteFill>
   );

@@ -185,7 +185,7 @@ def dip(t, a, down=0.045, hold=0.03, up=0.13):
 
 
 # ------------------------------------------------------------------ keyboard
-ALPHA, MOD, LIME, ORANGE, CASE = "#f5f1e9", "#43464d", "#9be84a", "#ff8a4c", "#dcd6ca"
+ALPHA, MOD, LIME, ORANGE, CASE = "#f5f1e9", "#43464d", "#9be84a", "#ff8a4c", "#f3efe6"
 ROWS = [
     [("esc", 1)] + [(c, 1) for c in "1234567890-="] + [("delete", 2)],
     [("tab", 1.5)] + [(c, 1) for c in "QWERTYUIOP[]"] + [("\\", 1.5)],
@@ -419,8 +419,8 @@ def hero(t):
     a, b, land = T_HERE - 0.25, T_STEP + 0.12, T_KEY + 0.05
     j = hx1 - 1.0
     if t < b:
-        u = (t - a) / (b - a)
-        return hx0 + (j - hx0) * u, 0.0, 0.055 * abs(math.sin(t * 13)), 1.0
+        u = cl((t - a) / (b - a))
+        return hx0 + (j - hx0) * u, 0.0, 0.055 * abs(math.sin(t * 13)) * glide(t, a - 0.05, a + 0.2), glide(t, a - 0.05, a + 0.2)
     u = cl((t - b) / (land - b))
     return j + 0.86 * u, -0.02 * u, 0.42 * 4 * u * (1 - u), 1 - u
 
@@ -441,10 +441,9 @@ CAMK = [  # time, azimuth, elevation, distance, target x y z, lens, fstop
     (T_MAP - 0.1, 3, 33, 20.6, 0.5, 0.0, 1.3, 44, 9),
     (T_SHOP, -13, 31, 20.8, 0.2, 0.1, 1.4, 44, 9),
     (T_SHOP + 2.4, -25, 28, 20.0, 0.1, 0.1, 1.5, 44, 8),
-    (at("starts") + 0.1, -34, 26, 20.4, 0.1, 0.1, 1.6, 44, 8),
-]
-CAMK2 = [
-    (T_HERE - 0.6, -33, 17, 6.0, -5.1, 0.0, 1.1, 46, 1.6),
+    (at("starts") + 0.4, -12, 37, 20.6, 0.1, 1.2, 3.3, 44, 9),
+    (at("what", 2) - 0.1, -19, 35, 20.0, -0.1, 1.2, 3.2, 44, 9),
+    (T_HERE + 0.1, -33, 17, 6.0, -5.1, 0.0, 1.1, 46, 1.6),
     (T_HERE + 1.0, -26, 19, 5.6, -2.8, 0.0, 1.05, 46, 1.6),
     (T_STEP, -21, 20, 5.0, 0.6, 0.0, 1.05, 46, 1.6),
     (T_KEY + 0.5, -14, 20, 4.3, 2.2, 0.0, 1.15, 46, 2.0),
@@ -482,7 +481,7 @@ def pchip(K, t):
 
 def cam_at(t):
     """spline through the keys, blurred over time (sigma 0.16 s): no visible start or stop"""
-    K = CAMK if t < T_HERE - 1.5 else CAMK2
+    K = CAMK
     s, ws = [0.0] * 8, 0.0
     for j in range(-9, 10):
         w = math.exp(-((j * 0.045) ** 2) / (2 * 0.16 ** 2))
@@ -578,7 +577,7 @@ def apply(t):
         back_ = glide(t, T_KEY + 0.1, T_KEY + 0.45)
         x, y = hxp - 0.0 * back_, hyp - 0.0
         jump = 0.12 * abs(math.sin((t - T_PRINT) * 7)) * cheer
-        pose(HERO, x, y - 0.28 * glide(t, T_STEP, T_KEY), surface(x, y) + hop + jump, math.pi / 2 - (math.pi / 2 + 0.25) * on, 0.95 * math.sin(t * 13) * running * (1 - on), 1, 2.6 * cheer + 0.5 * (1 - running) * (1 - cheer), 0.12 * running)
+        pose(HERO, x, y - 0.28 * glide(t, T_STEP, T_KEY), surface(x, y) + hop + jump, math.pi / 2 - (math.pi / 2 + 0.25) * on, 0.95 * math.sin(t * 13) * running * (1 - on), grow(t, T_HERE - 1.4), 2.6 * cheer + 0.5 * (1 - running) * (1 - cheer) * on, 0.12 * running)
         HERO["h"].rotation_euler = (0, 0, 0)
     else:
         pose(HERO, 0, 0, -5, 0, 0, 0)
@@ -624,12 +623,12 @@ light((-9, 7, 13), 5, 1900, (0, 0, 0), (1, 0.955, 0.9))
 light((10, -9, 9), 10, 700, (0, 0, 0), (0.92, 0.96, 1))
 bm = bmesh.new()
 bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=400)
-put(("floor",), lambda: bm, mat("#d3cec4", 0.95), (0, 0, -0.33), None)
+put(("floor",), lambda: bm, mat("#74bdf0", 0.95), (0, 0, -0.33), None)
 w = bpy.data.worlds.new("w")
 sc.world = w
 w.use_nodes = True
 bg = w.node_tree.nodes["Background"]
-bg.inputs[0].default_value, bg.inputs[1].default_value = (0.96, 0.975, 1, 1), 0.66
+bg.inputs[0].default_value, bg.inputs[1].default_value = (0.96, 0.975, 1, 1), 0.64
 r = sc.render
 r.engine, r.film_transparent, r.use_persistent_data = "CYCLES", False, True
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1920, 1080, PCT
@@ -647,8 +646,6 @@ os.makedirs(OUT, exist_ok=True)
 if __name__ == "__main__":
     import time
     for f in ([int(x) for x in os.environ['FRAMES'].split(',')] if os.environ.get('FRAMES') else range(F0, F1 + 1, STEP)):
-        if 1264 < f < 1564 and not os.environ.get("ALL"):  # the scene is covered by the sentence
-            continue
         t0 = time.time()
         sc.frame_set(1)
         apply(f / 60)

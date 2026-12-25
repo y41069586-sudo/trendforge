@@ -20,7 +20,7 @@ export const TYPED: number[] = (() => {
   return out;
 })();
 
-export const INK = "#1d1c1a", SOFT = "#6f6a61", SANS = '"Instrument Sans", sans-serif';
+export const INK = "#0d2238", DEEP = "#ffffff", SANS = '"Instrument Sans", sans-serif';
 export const clamp = (x: number) => Math.min(1, Math.max(0, x));
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 /** very soft start and stop */
