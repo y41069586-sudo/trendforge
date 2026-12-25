@@ -8,28 +8,8 @@ local Debris = game:GetService("Debris")
 local ContextActionService = game:GetService("ContextActionService")
 local player = Players.LocalPlayer
 local S = {} :: any
-type Piece = { part: BasePart, offset: CFrame, limb: number, color: Color3 }
-type View = {
-	node: Instance,
-	kind: any,
-	model: Model,
-	pieces: { Piece },
-	limbs: { any },
-	bar: any,
-	at: Vector3,
-	face: number,
-	phase: number,
-	since: number,
-	state: string,
-	flash: number,
-	lit: boolean,
-	from: Vector3,
-	legs: boolean,
-	shown: boolean,
-	veiled: boolean,
-}
+type View = { node: Instance, kind: any, body: any, bar: any, from: Vector3 }
 local views: { [Instance]: View } = {}
-local books: { [string]: { any } } = {}
 local red = Color3.fromRGB(255, 72, 54)
 local gold = Color3.fromRGB(255, 205, 64)
 local effects: Folder
@@ -109,172 +89,10 @@ local function make(node: Instance): View?
 	if not kind or not at then
 		return nil
 	end
-	local model = S.models:Make(kind.model, { plain = true, scale = kind.scale })
-	model.Name = kind.name
-	local limbs = books[kind.model] or S.rules.limbs(kind.limbs)
-	books[kind.model] = limbs
-	local root = model.PrimaryPart :: BasePart
-	local home = root.CFrame:Inverse()
-	local pieces: { Piece } = {}
-	local tall, legs = 3, false
-	for i, limb in limbs do
-		legs = legs or limb.name:match("^Leg") ~= nil
-		for n = limb.from, limb.to do
-			local part = model:FindFirstChild("P" .. n)
-			if part and part:IsA("BasePart") then
-				table.insert(pieces, { part = part, offset = home * part.CFrame, limb = i, color = part.Color })
-				tall = math.max(tall, part.Position.Y + part.Size.Y / 2)
-			end
-		end
-	end
-	model.Parent = effects
-	local view: View = {
-		node = node,
-		kind = kind,
-		model = model,
-		pieces = pieces,
-		limbs = limbs,
-		bar = head(model, kind, tall),
-		at = at,
-		face = 0,
-		phase = (node:GetAttribute("Kind") :: number) * 1.3 + at.X,
-		since = os.clock(),
-		state = (node:GetAttribute("State") :: string?) or "rest",
-		flash = 0,
-		lit = false,
-		from = at,
-		legs = legs,
-		shown = true,
-		veiled = false,
-	}
-	return view
-end
--- Turns of each limb in degrees and the pose of the whole body.
-local function pose(v: View, now: number): (CFrame, (string) -> CFrame)
-	local t = now - v.since
-	local boss = v.kind.boss
-	local swing = math.sin(v.phase)
-	local moving = v.state == "walk"
-	local lift, lean, squash = 0, 0, 0
-	local arms, spread = 0, 0
-	if moving then
-		lift = if v.legs then math.abs(swing) * 0.18 else math.abs(math.sin(v.phase * 0.6)) * 1.1
-		lean = -6
-	elseif v.state == "warn" then
-		-- Drawing back, faster and faster, tells everybody what comes.
-		local k = math.min(1, t / 0.7)
-		lean = 16 * k
-		arms = 165 * k
-		spread = 14 * k
-		squash = 0.05 * k
-		lift = math.sin(t * (18 + 22 * k)) * 0.06 * k
-	elseif v.state == "recover" then
-		local k = math.max(0, 1 - t / 0.5)
-		lean = -26 * k
-		arms = 70 * k
-		squash = -0.08 * k
-	elseif v.state == "hurt" then
-		local k = math.max(0, 1 - t / 0.3)
-		lean = 24 * k
-		arms = 40 * k
-		spread = 50 * k
-		lift = 0.7 * math.sin(math.min(1, t / 0.3) * math.pi)
-	else
-		lift = math.sin(now * 2 + v.phase) * 0.06
-	end
-	local scale = v.kind.scale or 1
-	local base = CFrame.new(v.at + Vector3.new(0, (lift + squash) * scale, 0)) * CFrame.Angles(0, v.face, 0) * CFrame.Angles(math.rad(lean), 0, 0)
-	return base, function(name: string): CFrame
-		local side = if name:sub(-1) == "L" then -1 else 1
-		local group = name:sub(1, -2)
-		if group == "Leg" then
-			local go = if moving then swing * side * 42 else 0
-			return CFrame.Angles(math.rad(go), 0, 0)
-		elseif group == "Arm" then
-			local go = if moving then -swing * side * 34 else math.sin(now * 2 + v.phase) * 4
-			return CFrame.Angles(math.rad(arms + go), 0, math.rad(spread * side))
-		elseif group == "Wing" then
-			return CFrame.Angles(0, math.rad(side * (18 + math.sin(now * (if moving then 13 else 7) + v.phase) * 32)), 0)
-		elseif name == "Head" then
-			return CFrame.Angles(math.rad(-lean * 0.6), math.rad(if moving then 0 else math.sin(now * 0.8 + v.phase) * 16), 0)
-		elseif name == "Tail" then
-			return CFrame.Angles(0, math.rad(math.sin(now * 4 + v.phase) * (if boss then 16 else 24)), 0)
-		end
-		return CFrame.identity
-	end
-end
-local function draw(v: View, now: number)
-	local base, turn = pose(v, now)
-	local scale = v.kind.scale or 1
-	local places: { CFrame } = {}
-	for i, limb in v.limbs do
-		local joint = CFrame.new(limb.x * scale, limb.y * scale, limb.z * scale)
-		places[i] = base * joint * turn(limb.name) * joint:Inverse()
-	end
-	local parts, frames = {}, {}
-	for i, piece in v.pieces do
-		parts[i] = piece.part
-		frames[i] = places[piece.limb] * piece.offset
-	end
-	table.insert(parts, v.model.PrimaryPart :: BasePart)
-	table.insert(frames, base)
-	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
-	local lit = now < v.flash
-	if lit ~= v.lit then
-		v.lit = lit
-		for _, piece in v.pieces do
-			piece.part.Color = if lit then piece.color:Lerp(Color3.new(1, 1, 1), 0.8) else piece.color
-		end
-	end
-end
--- Beaten enemies fall apart into their own blocks.
-local function shatter(v: View)
-	local n = 0
-	for _, piece in v.pieces do
-		if piece.part.Transparency < 1 and n < (if v.kind.boss then 40 else 14) then
-			n += 1
-			local bit = piece.part:Clone()
-			bit.Color = piece.color
-			bit.Parent = effects
-			local away = (piece.part.Position - v.at) * Vector3.new(1, 0, 1)
-			away = if away.Magnitude > 0.1 then away.Unit else Vector3.new(math.sin(n), 0, math.cos(n))
-			local far = (3 + n % 4) * (if v.kind.boss then 2.4 else 1)
-			gone(bit, 0.55 + n % 3 * 0.1, {
-				CFrame = piece.part.CFrame * CFrame.Angles(n, n * 2, 0) + away * far + Vector3.new(0, 2.5 - n % 5, 0),
-				Size = piece.part.Size * 0.25,
-			})
-		end
-	end
-end
-local function hide(v: View, hidden: boolean)
-	if v.shown == not hidden then
-		return
-	end
-	v.shown = not hidden
-	v.veiled = false
-	for _, piece in v.pieces do
-		piece.part.LocalTransparencyModifier = if hidden then 1 else 0
-	end
-	v.bar.gui.Enabled = not hidden
-end
-
--- A giant between the camera and the player turns to glass, or nobody sees a thing.
-local function veil(v: View)
-	local camera, me = workspace.CurrentCamera, position()
-	if not v.kind.boss or not camera or not me then
-		return
-	end
-	local from, way = camera.CFrame.Position, me - camera.CFrame.Position
-	local tall = math.max(way.Magnitude, 0.1)
-	local along = math.clamp((v.at + Vector3.new(0, 6, 0) - from):Dot(way.Unit), 0, tall)
-	local gap = ((from + way.Unit * along) - v.at) * Vector3.new(1, 0, 1)
-	local veiled = along < tall - 3 and gap.Magnitude < v.kind.size * 1.25
-	if veiled ~= v.veiled then
-		v.veiled = veiled
-		for _, piece in v.pieces do
-			piece.part.LocalTransparencyModifier = if veiled then 0.75 else 0
-		end
-	end
+	local body = S.body:Make(kind, at, kind.boss == true)
+	body.phase = (node:GetAttribute("Kind") :: number) * 1.3 + at.X
+	body.state = (node:GetAttribute("State") :: string?) or "rest"
+	return { node = node, kind = kind, body = body, bar = head(body.model, kind, body.tall), from = at }
 end
 
 -- Marked ground -----------------------------------------------------------
@@ -323,7 +141,7 @@ local function warn(data: any)
 	if v and v.kind.boss then
 		task.delay(data.seconds, function()
 			if S.feel then
-				S.feel:Cue("slam", v.at)
+				S.feel:Cue("slam", v.body.at)
 			end
 		end)
 	end
@@ -393,7 +211,7 @@ local function swung(data: any)
 	for _, hit in data.hits do
 		local v = views[S.folder:FindFirstChild("Foe" .. hit.foe)]
 		if v then
-			v.flash = os.clock() + 0.09
+			v.body.flash = os.clock() + 0.09
 			local tall = 2 + 2.4 * (v.kind.scale or 1)
 			local tone = S.tone(v.kind)
 			number(hit.at + Vector3.new(0, tall, 0), S.short(data.amount), if mine then color else Color3.fromRGB(190, 196, 206), data.strong and mine)
@@ -539,9 +357,9 @@ local function screen()
 	local close = not S.cfg.share
 	local boss: View? = nil
 	for _, v in views do
-		local far = (v.at - me).Magnitude
+		local far = (v.body.at - me).Magnitude
 		close = close or far < 90
-		if v.kind.boss and v.state ~= "down" and far < 75 then
+		if v.kind.boss and v.body.state ~= "down" and far < 75 then
 			boss = v
 		end
 	end
@@ -558,34 +376,6 @@ local function screen()
 end
 
 -- Windows -----------------------------------------------------------------
-local function picture(parent: Instance, model: string, size: UDim2, at: UDim2, flat: boolean)
-	local view = Instance.new("ViewportFrame")
-	view.Name = "Picture"
-	view.Size = size
-	view.Position = at
-	view.BackgroundTransparency = 1
-	view.Ambient = Color3.fromRGB(195, 198, 205)
-	local camera = Instance.new("Camera")
-	camera.FieldOfView = 34
-	camera.Parent = view
-	view.CurrentCamera = camera
-	local thing = S.models:Make(model, { plain = true })
-	local low, high = Vector3.new(99, 99, 99), Vector3.new(-99, -99, -99)
-	for _, part in thing:GetChildren() do
-		if part:IsA("BasePart") and part.Transparency < 1 then
-			local half = part.Size / 2
-			low = low:Min(part.Position - half)
-			high = high:Max(part.Position + half)
-		end
-	end
-	local middle, big = (low + high) / 2, (high - low).Magnitude
-	camera.CFrame = CFrame.lookAt(middle + (if flat then Vector3.new(0.9, 0.35, 0.25) else Vector3.new(0.5, 0.25, -1)).Unit * big * 1.75, middle)
-	if flat then
-		camera.CFrame *= CFrame.Angles(0, 0, math.rad(-40))
-	end
-	thing.Parent = view
-	view.Parent = parent
-end
 local function weapons(body: ScrollingFrame, window: any)
 	S.dock:List(body)
 	local at = (player:GetAttribute("Arm") :: number?) or 1
@@ -601,7 +391,7 @@ local function weapons(body: ScrollingFrame, window: any)
 		})
 		local old = row:FindFirstChildWhichIsA("ViewportFrame", true)
 		if old and old.Parent then
-			picture(old.Parent, class.model .. i, old.Size, old.Position, true);
+			S.models:Picture(old.Parent, class.model .. i, old.Size, old.Position, true);
 			(old :: ViewportFrame).Visible = false
 		end
 		if i == at + 1 then
@@ -639,7 +429,7 @@ local function classes(body: ScrollingFrame, window: any)
 		})
 		local old = row:FindFirstChildWhichIsA("ViewportFrame", true)
 		if old and old.Parent then
-			picture(old.Parent, class.model .. math.max(3, math.min(#S.cfg.weapons, (player:GetAttribute("Arm") :: number?) or 1)), old.Size, old.Position, true);
+			S.models:Picture(old.Parent, class.model .. math.max(3, math.min(#S.cfg.weapons, (player:GetAttribute("Arm") :: number?) or 1)), old.Size, old.Position, true);
 			(old :: ViewportFrame).Visible = false
 		end
 		if i == at then
@@ -655,41 +445,16 @@ local function classes(body: ScrollingFrame, window: any)
 	end
 end
 -- Gates open only for whoever earned it.
-local function gates()
-	local map = workspace:WaitForChild("Map")
-	local seen: { [string]: boolean } = {}
-	for _, kind in S.cfg.kinds do
-		local area = kind.area
-		if seen[area] then
-			continue
-		end
-		seen[area] = true
-		local room = map:WaitForChild(area)
-		local function update()
-			local open = player:GetAttribute("Open_" .. area) == true
-			for _, part in room:GetChildren() do
-				if part:IsA("BasePart") and part.Name:match("^Lock") then
-					part.CanCollide = not open and part.Name:match("^LockBar") ~= nil
-					part.Transparency = if open then 1 else 0
-					local gui = part:FindFirstChildOfClass("SurfaceGui")
-					if gui then
-						gui.Enabled = not open
-					end
-				end
-			end
-		end
-		player:GetAttributeChangedSignal("Open_" .. area):Connect(update)
-		update()
-	end
-end
 
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["npc/foes"]
 	S.net = ctx.systems["core/net"]
 	S.models = ctx.systems["world/models"]
+	S.body = ctx.systems["npc/body"]
 	S.style = ctx.systems["ui/style"]
 	S.dock = ctx.systems["ui/dock"]
+	S.locks = ctx.systems["world/locks"]
 	S.feel = ctx.systems["fx/feel"]
 	local hud = ctx.shared["ui/hud"]
 	S.short = if hud then hud.short else tostring
@@ -737,7 +502,9 @@ function S:Start()
 		offer()
 		arms:Refresh()
 	end)
-	task.spawn(gates)
+	for _, kind in S.cfg.kinds do
+		S.locks:Watch(kind.area)
+	end
 	local passed, slow = 0, 0
 	RunService.Heartbeat:Connect(function(dt)
 		passed += dt
@@ -749,41 +516,37 @@ function S:Start()
 		passed = 0
 		local now = os.clock()
 		for _, v in views do
+			local body = v.body
 			local state = (v.node:GetAttribute("State") :: string?) or "rest"
-			local at = (v.node:GetAttribute("At") :: Vector3?) or v.at
-			if state ~= v.state then
+			local at = (v.node:GetAttribute("At") :: Vector3?) or body.at
+			if state ~= body.state then
 				if state == "down" then
-					shatter(v)
-				elseif v.state == "down" then
-					v.at = at
+					S.body:Shatter(body)
+				elseif body.state == "down" then
+					body.at = at
 				end
-				v.from = v.at
-				v.state, v.since = state, now
+				v.from = body.at
+				body.state, body.since = state, now
 			end
 			local alive = state ~= "down"
-			hide(v, not alive)
+			S.body:Hide(body, not alive)
+			v.bar.gui.Enabled = alive
 			if not alive then
 				continue
 			end
-			local before = v.at
-			v.at = v.at:Lerp(at, 1 - math.exp(-step * (if state == "recover" then 16 else 11)))
+			local moved = S.body:Move(body, at, step, if state == "recover" then 16 else 11)
 			-- Leaping bodies fly in a bow.
 			local way = Vector3.new(at.X - v.from.X, 0, at.Z - v.from.Z).Magnitude
 			if state == "recover" and v.kind.attack == "leap" and way > 2 then
-				local done = 1 - math.clamp(Vector3.new(at.X - v.at.X, 0, at.Z - v.at.Z).Magnitude / way, 0, 1)
-				v.at = Vector3.new(v.at.X, at.Y + math.sin(done * math.pi) * 4, v.at.Z)
+				local done = 1 - math.clamp(Vector3.new(at.X - body.at.X, 0, at.Z - body.at.Z).Magnitude / way, 0, 1)
+				body.at = Vector3.new(body.at.X, at.Y + math.sin(done * math.pi) * 4, body.at.Z)
 			end
-			local moved = (v.at - before) * Vector3.new(1, 0, 1)
-			v.phase += moved.Magnitude * 1.5 / (v.kind.scale or 1)
 			local aim = v.node:GetAttribute("Aim") :: Vector3?
-			local look = if state == "rest" then moved else (aim or at) - v.at
-			if Vector3.new(look.X, 0, look.Z).Magnitude > 0.05 then
-				local face = math.atan2(-look.X, -look.Z)
-				local turn = (face - v.face + math.pi) % (2 * math.pi) - math.pi
-				v.face += turn * math.min(1, step * 9)
+			S.body:Turn(body, if state == "rest" then moved else (aim or at) - body.at, step)
+			S.body:Draw(body, now)
+			if v.kind.boss then
+				S.body:Veil(body, v.kind.size)
 			end
-			draw(v, now)
-			veil(v)
 			local health = (v.node:GetAttribute("Health") :: number?) or 1
 			v.bar.fill.Size = UDim2.fromScale(math.clamp(health, 0, 1), 1)
 			v.bar.back.Visible = health < 1
@@ -803,7 +566,7 @@ function S:Start()
 			if not v and far < 170 then
 				views[node] = make(node) :: any
 			elseif v and far > 200 then
-				v.model:Destroy()
+				v.body.model:Destroy()
 				views[node] = nil
 			end
 		end

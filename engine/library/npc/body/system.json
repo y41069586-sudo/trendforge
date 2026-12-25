@@ -1,0 +1,12 @@
+{
+  "id": "npc/body",
+  "title": "Moving bodies built of blocks",
+  "summary": "Models of world.site.models that walk, threaten, strike, stagger, flash and fall apart. A kind has model, scale and limbs, limbs are ranges of its parts with the point they turn around (\"ArmR 12-18 x,y,z;LegL 1-4 x,y,z\", also ArmL, LegR, WingL, WingR, Head, Tail, Body). Client :Make(kind, position, big) gives a body, then every frame :Move(body, position, step, quick), :Turn(body, direction, step) and :Draw(body, now). body.state is rest, walk, warn, recover or hurt with body.since, body.flash lights it until that time. :Shatter(body), :Hide(body, hidden), :Veil(body, size) turns a big one to glass while it hides the player. Used by npc/foes and npc/hunter.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "world/models"
+  ],
+  "config": {}
+}

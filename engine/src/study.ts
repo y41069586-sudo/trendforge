@@ -111,7 +111,8 @@ export const traits: Trait[] = [
     label: "Something chases the players",
     words:
       /\bchas(?:e|es|ed|ing)\b|run from|escape (?:the|from)|don'?t get caught|hunts? you/i,
-    system: "npc/agent",
+    system: "npc/hunter",
+    say: "a maze where players fetch coins while a monster chases them",
   },
   {
     id: "pets",
@@ -756,6 +757,7 @@ const kinds: Record<string, string> = {
   fly: "plane",
   fight: "battle arena",
   battle: "monster fighting",
+  chase: "escape",
   survive: "survival",
   story: "story",
   explore: "exploration",
@@ -771,6 +773,7 @@ const acts: Record<string, string> = {
   drive: "drive",
   fight: "fight",
   foes: "battle",
+  chase: "chase",
   survive: "survive",
 };
 /** Words Roblox can search for. Never the person's own text. */

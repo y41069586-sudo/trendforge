@@ -8,7 +8,7 @@
     "title": { "type": "string", "maxLength": 26, "default": "High scores", "description": "Heading of the board" },
     "stat": {
       "type": "enum",
-      "values": ["", "Earned", "Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes", "Steps", "Rebirths", "Secrets", "Places", "Defeats", "Bosses"],
+      "values": ["", "Earned", "Gathered", "Gates", "Runs", "Flights", "Launches", "Finds", "Wins", "Upgrades", "Rules", "Minutes", "Steps", "Rebirths", "Secrets", "Places", "Defeats", "Bosses", "Escapes"],
       "default": "",
       "description": "What the board compares, empty when custom code submits"
     },

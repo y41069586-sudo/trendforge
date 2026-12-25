@@ -1,3 +1,5 @@
+import { drawOutfitter, planHunt, type HuntPlan } from "./hunt.ts";
+import { mazeSize } from "./maze.ts";
 import { createHash } from "node:crypto";
 import { intent } from "./intent.ts";
 import {
@@ -48,7 +50,7 @@ import {
   planFoes,
   type FoePlan,
 } from "./foes.ts";
-import { fightsFoes } from "./interview.ts";
+import { chasesPlayers, fightsFoes } from "./interview.ts";
 import { calls, cover, modelOf, sight, sightsFor } from "./sights.ts";
 import { feeling, isFear, readTone } from "./style.ts";
 import { World } from "./world.ts";
@@ -71,6 +73,7 @@ export const activities = [
   "stride",
   "explore",
   "battle",
+  "chase",
 ] as const;
 export type Activity = (typeof activities)[number];
 /** Planning hints each activity answers. Others are reported as open. */
@@ -87,6 +90,7 @@ const covers: Record<Activity, string[]> = {
   stride: ["climb", "gate", "grow", "shop", "save", "transport", "race"],
   explore: ["gate", "save"],
   battle: ["combat", "defense", "gate", "grow", "shop", "save"],
+  chase: ["pursuit", "avoid", "hazard", "gate", "grow", "shop", "save", "cultivate"],
 };
 const always = ["team", "navigate"];
 /** Games with rules of their own. No activity plays them, so they stay open. */
@@ -135,6 +139,8 @@ const signals: Record<Activity, { ids: string[]; words: RegExp }> = {
   },
   // Against somebody the game brings. Players against players are a contest.
   battle: { ids: [], words: fightsFoes },
+  // Somebody comes after the players. Along a course it runs behind them instead.
+  chase: { ids: [], words: chasesPlayers },
 };
 
 type Theme = {
@@ -406,6 +412,7 @@ const endings: Record<Activity, string[]> = {
   stride: ["Dash", "Sprint", "Runners"],
   explore: ["Secrets", "Expedition", "Wilds"],
   battle: ["Slayers", "Legends", "Raid"],
+  chase: ["Escape", "Getaway", "Maze"],
 };
 
 const tint = (color: string, by: number) =>
@@ -438,6 +445,7 @@ type Tools = {
   launch?: LaunchPlan;
   stride?: StridePlan;
   foes?: FoePlan;
+  hunt?: HuntPlan;
 };
 const area = (
   id: string,
@@ -967,6 +975,73 @@ const layouts: Record<Activity, (t: Tools) => Plan> = {
     );
     return { rooms, routes, models };
   },
+  chase({ hunt, look, roll }) {
+    // One maze after the other along a path, the largest at its end.
+    const plan = hunt!;
+    const lights = blend(look.hub[0], "8a8f94", 0.3);
+    const walls = [
+      blend(look.accents[0], look.hub[0], 0.62),
+      blend(look.accents[1] ?? look.accents[0], look.hub[0], 0.62),
+      blend(look.accents[2] ?? look.accents[0], look.hub[0], 0.62),
+    ];
+    const floor = tint(look.ground.color, -0.1);
+    const s = roll() > 0.5 ? 1 : -1;
+    const rooms = plan.mazes.map((m, i) => {
+      const [wide, deep] = mazeSize(m.rows);
+      const at = [
+        [s * 9, -10],
+        [s * -10, -16],
+        [0, -33],
+      ][i];
+      return area(
+        m.area,
+        at[0],
+        at[1],
+        "maze",
+        i === 2 ? wide : deep,
+        i === 2 ? deep : wide,
+        {
+          turn: i === 2 ? 2 : at[0] < 0 ? 1 : 3,
+          color: i === 1 ? blend(floor, "ffffff", 0.08) : floor,
+          material: look.ground.material,
+          accent: look.accents[(i + 1) % look.accents.length],
+          maze: { rows: m.rows, wall: walls[i], trim: m.color },
+        },
+        { sign: m.sign },
+      );
+    });
+    rooms.push(
+      area(
+        "GearShop",
+        s * -7,
+        -4,
+        "landmark",
+        40,
+        40,
+        {
+          turn: s > 0 ? 1 : 3,
+          accent: look.accents[0],
+          color: lights,
+          opens: "Gear",
+          set: [{ model: "GearStand", at: [0, 9], y: 0, turn: 0, scale: 1 }],
+        },
+        { sign: "Escape gear" },
+      ),
+    );
+    return {
+      rooms,
+      routes: [
+        route("Dread", "trail", 12, [
+          [0, 0, 0],
+          [0, -25, 0],
+        ]),
+      ],
+      models: {
+        ...plan.models,
+        GearStand: drawOutfitter(look.accents[0], look.accents[1] ?? "57c785"),
+      },
+    };
+  },
   battle({ foes, look, roll }) {
     // A path from one kind of enemy to the next, at its end lives the boss.
     const plan = foes!;
@@ -1379,6 +1454,19 @@ export function readBrief(original: string) {
     const at = chosen.indexOf("contest");
     if (at >= 0) chosen.splice(at, 1);
   }
+  // What one fetches while being hunted lies in the maze and not on a field.
+  const drop = (a: Activity) => {
+    const at = chosen.indexOf(a);
+    if (at >= 0) chosen.splice(at, 1);
+  };
+  if (chosen.includes("chase") && !/verkauf|\bsell|\bfarm|\bfields?\b|felder/.test(asked))
+    drop("gather");
+  // On a course it comes from behind, that needs no maze.
+  const behind =
+    chosen.includes("chase") &&
+    (chosen.includes("climb") || chosen.includes("stride")) &&
+    !/labyrinth|\bmazes?\b/.test(asked);
+  if (behind) drop("chase");
   // Both run the one round every player sees, so the second one stays open.
   const second =
     chosen.includes("contest") && chosen.includes("survive")
@@ -1398,6 +1486,7 @@ export function readBrief(original: string) {
   // Enemies come at whoever enters their field, nobody is hunted elsewhere.
   if (
     chosen.includes("battle") &&
+    !chosen.includes("chase") &&
     !/verfolg|chas(?:e|ing)|(?:jag(?:t|en)|hunts?) (?:sie|dich|euch|uns|you|them|players?|spieler)/.test(
       text,
     )
@@ -1442,6 +1531,7 @@ export function readBrief(original: string) {
     ],
     launch,
     stride,
+    behind,
     look,
     tone,
     fear,
@@ -1474,6 +1564,18 @@ export function readBrief(original: string) {
 }
 
 /** The same seed always brings the same enemies, for the map and its rules. */
+const huntOf = (brief: ReturnType<typeof readBrief>, seed: number) =>
+  planHunt(
+    brief.asked,
+    brief.look.name,
+    brief.look.accents,
+    {
+      future: brief.tone.future > 0.45,
+      fear: brief.fear,
+      goods: brief.goods.name,
+    },
+    dice(seed, "hunt"),
+  );
 const foesOf = (brief: ReturnType<typeof readBrief>, seed: number) =>
   planFoes(
     brief.asked,
@@ -1498,6 +1600,7 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     ...(brief.launch ? { launch: planLaunch(brief.launch, seed, dice) } : {}),
     ...(brief.stride ? { stride: planStride(brief.level) } : {}),
     ...(brief.activities.includes("battle") ? { foes: foesOf(brief, seed) } : {}),
+    ...(brief.activities.includes("chase") ? { hunt: huntOf(brief, seed) } : {}),
   };
   if (brief.activities.length > 4)
     throw Error("An open world holds at most four activities");
@@ -1526,7 +1629,7 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     Object.assign(models, placed.models);
     scatter.push(...(placed.scatter ?? []));
     const edge = Math.floor(hubSize / 16);
-    const own = plan.routes.find((r) => ["Way", "Avenue", "Ramble", "March"].includes(r.id));
+    const own = plan.routes.find((r) => ["Way", "Avenue", "Ramble", "March", "Dread"].includes(r.id));
     const ends: Point[] = [
       [...spin(q, 0, -edge), 0],
       [...spin(q, 0, -Math.ceil(far) - (own ? 0 : 2)), 0],
@@ -1582,10 +1685,11 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
   }
   const goods =
     brief.activities.includes("gather") ||
-    brief.activities.includes("explore");
+    brief.activities.includes("explore") ||
+    brief.activities.includes("chase");
   // Behind a seal lies treasure, not what grows outside.
   if (goods)
-    models.Goods = brief.activities.includes("gather")
+    models.Goods = brief.activities.some((a) => a === "gather" || a === "chase")
       ? goodsModel(brief.goods.shape, brief.goods.color)
       : goodsModel("star", "ffc531");
   if (drifting) {
@@ -1652,6 +1756,7 @@ export const grammar: Record<Activity, string> = {
   stride: "Every step makes you faster through stages with bigger and bigger gaps",
   explore: "Players explore a wild land and find its hidden secrets",
   battle: "Players fight monsters and defeat the boss",
+  chase: "Players fetch coins out of a maze while a monster chases them",
 };
 /** A playable open world for a brief, without a model. */
 export function compileWorld(
@@ -1696,6 +1801,7 @@ export function compileWorld(
       "explore strange places, find what is hidden there and open the sealed one",
     battle:
       "fight stronger and stronger enemies with better weapons until the boss falls",
+    chase: `fetch ${brief.goods.name} out of mazes, get away from what hunts them there and bring out more at once each time`,
     stride:
       "get faster with every step, train on better machines and cross stages whose gaps need more and more speed",
     launch: brief.launch
@@ -1705,6 +1811,7 @@ export function compileWorld(
   const plan = brief.launch && planLaunch(brief.launch, world.seed!, dice);
   const strides = brief.stride && planStride(brief.level);
   const foes = has("battle") ? foesOf(brief, world.seed!) : undefined;
+  const hunt = has("chase") ? huntOf(brief, world.seed!) : undefined;
   const loop = brief.activities.map((a) => verbs[a]).join(", then ");
   const coins = brief.mechanics.rules.some((r) =>
     r.effects.some((e) => e.what === "Coins"),
@@ -1744,6 +1851,7 @@ export function compileWorld(
             stride: "simulator",
             explore: "adventure",
             battle: "rpg",
+            chase: "escape",
           })[a],
       ),
       pitch:
@@ -1815,6 +1923,13 @@ export function compileWorld(
             { metric: "foesDefeated", op: "gte", value: 30 },
             { metric: "bossesBeaten", op: "gte", value: 1 },
             { metric: "secondsToFirstDefeat", op: "lte", value: 60 },
+          ]
+        : []),
+      ...(has("chase")
+        ? [
+            { metric: "broughtOut", op: "gte", value: 20 },
+            { metric: "mazesOpened", op: "gte", value: 2 },
+            { metric: "secondsToFirstRescue", op: "lte", value: 90 },
           ]
         : []),
       ...(has("react")
@@ -1927,6 +2042,7 @@ export function compileWorld(
                   has("launch") ||
                   has("stride") ||
                   has("explore") ||
+                  has("chase") ||
                   has("battle")
                     ? ""
                     : brief.mechanics.goal,
@@ -1954,6 +2070,24 @@ export function compileWorld(
                 share: brief.activities.length > 1,
                 sealed: "Sanctum",
               } },
+          ]
+        : []),
+      ...(hunt
+        ? [
+            {
+              id: "npc/hunter",
+              config: {
+                mazes: hunt.mazes.map(({ area, need, value, hunter }) => ({
+                  area,
+                  need,
+                  value,
+                  hunter,
+                })),
+                goods: { ...hunt.goods, model: "Goods", scale: 1.15 },
+                gear: hunt.gear,
+                share: brief.activities.length > 1,
+              },
+            },
           ]
         : []),
       ...(foes

@@ -186,6 +186,7 @@ const honours: Record<string, [string, string, string]> = {
   Rules: ["Curious", "Machine expert", "gear"],
   Defeats: ["First blows", "Nobody is left standing", "sword"],
   Bosses: ["Giant slayer", "Living legend", "crown"],
+  Escapes: ["Narrow escape", "Nobody catches you", "shoe"],
   Secrets: ["Sharp eyes", "Nothing stays hidden", "key"],
 };
 /** Heading of the board, by what it compares. */
@@ -193,6 +194,7 @@ const boards: Record<string, string> = {
   Earned: "Most coins earned",
   Secrets: "Best explorers",
   Bosses: "Most bosses beaten",
+  Escapes: "Most escapes",
   Runs: "Most finishes",
   Gates: "Most checkpoints",
   Wins: "Most wins",
@@ -413,6 +415,23 @@ function income(spec: Draft) {
         stat: "Bosses",
         steps: [1, 5, 25],
         label: (n) => `Beat the ${boss?.name ?? "boss"}${n > 1 ? ` ${n} times` : ""}`,
+      },
+    );
+  }
+  const mazes = (get("npc/hunter")?.config?.mazes ?? []) as { value: number }[];
+  if (mazes.length) {
+    own(mazes[0].value * 9);
+    const goods = get("npc/hunter")?.config?.goods as { many: string };
+    stats.push(
+      {
+        stat: "Gathered",
+        steps: [10, 100, 1000],
+        label: (n) => `Bring out ${short(n)} ${goods.many}`,
+      },
+      {
+        stat: "Escapes",
+        steps: [3, 25, 200],
+        label: (n) => `Get away ${short(n)} times`,
       },
     );
   }
@@ -907,6 +926,8 @@ export function complete<
       ? "Secrets"
       : spec.systems.some((s) => s.id === "npc/foes")
         ? "Bosses"
+        : has("npc/hunter")
+          ? "Gathered"
         : earns ? "Earned" : stats[0].stat;
     const level = extras.levels || has("player/training");
     add("meta/leaderboard", {

@@ -25,7 +25,7 @@ type Foe = {
 	quiet: number,
 }
 local foes: { Foe } = {}
-type Fighter = { called: number, health: number, ready: number, since: number, special: number, chain: number, last: number, hit: number, safe: number, told: number }
+type Fighter = { health: number, ready: number, special: number, chain: number, last: number, hit: number, safe: number, told: number }
 local fighters: { [Player]: Fighter } = {}
 local fields: { [string]: any } = {}
 local shop: BasePart? = nil
@@ -46,7 +46,7 @@ end
 local function fighter(p: Player): Fighter
 	local f = fighters[p]
 	if not f then
-		f = { called = 0, since = os.clock(), health = 0, ready = 0, special = 0, chain = 0, last = 0, hit = 0, safe = 0, told = 0 }
+		f = { health = 0, ready = 0, special = 0, chain = 0, last = 0, hit = 0, safe = 0, told = 0 }
 		fighters[p] = f
 	end
 	return f
@@ -492,40 +492,8 @@ local function guide(p: Player)
 	if not d or not root then
 		return
 	end
-	local led = p:GetAttribute("Led")
-	if S.cfg.share then
-		-- Beside another main thing the fight speaks where it takes place, and
-		-- after a while of something else it calls. Nobody is called off a course
-		-- or out of a seat, and two never speak at once.
-		local me = fighter(p)
-		local _, human = body(p)
-		local busy = led == true or p:GetAttribute("Busy") ~= nil or root.Position.Y > 13 or human ~= nil and human.SeatPart ~= nil
-		local calls = not busy and os.clock() - math.max(me.last, me.since) > S.cfg.turn
-		-- Who does not come is not called on and on.
-		if calls and not fieldAt(root.Position) then
-			me.called = if me.called > 0 then me.called else os.clock()
-			if os.clock() - me.called > 40 then
-				me.since, me.called = os.clock(), 0
-			end
-		else
-			me.called = 0
-		end
-		if not fieldAt(root.Position) and not calls then
-			if led == "foes" then
-				p:SetAttribute("Led", nil)
-				-- Who leads here writes over it at once. If nobody does it goes.
-				local said = p:GetAttribute("Objective")
-				task.delay(1.5, function()
-					if p.Parent == Players and not p:GetAttribute("Led") and p:GetAttribute("Objective") == said then
-						for _, name in { "Objective", "Hint", "GoalAt" } do
-							p:SetAttribute(name, nil)
-						end
-					end
-				end)
-			end
-			return
-		end
-		p:SetAttribute("Led", "foes")
+	if S.cfg.share and not S.turns:Speaks(p, "foes", { here = fieldAt(root.Position) ~= nil, last = fighter(p).last, wait = S.cfg.turn }) then
+		return
 	end
 	local stage = S.rules.stage(d, S.cfg.kinds)
 	local kind = S.cfg.kinds[stage]
@@ -635,6 +603,7 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["npc/foes"]
 	S.save = ctx.systems["core/save"]
 	S.money = ctx.systems["economy/currency"]
+	S.turns = ctx.systems["core/turns"]
 	S.net = ctx.systems["core/net"]
 	S.models = ctx.systems["world/models"]
 	S.motion = ctx.systems["player/motion"]

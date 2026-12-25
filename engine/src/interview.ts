@@ -68,6 +68,10 @@ export const fightsFoes = new RegExp(
   "u",
 );
 
+/** Somebody of the game comes after the player, who has to get away. */
+export const chasesPlayers =
+  /verfolg\w*|\bgejagt|\bjagt (?:dich|euch|uns|sie|alle|die spieler|spieler)|\bjag(?:t|en)\b[^.!?]{0,20}\b(?:hinterher|die spieler)|\bfliehe?n?\b|\bflücht\w*|\bentkomm\w*|\bentwisch\w*|\bchas(?:e|es|ed|ing)\b(?! (?:(?:your|their|his|her|my|our|the|an?|new|more) )*(?:dreams?|goals?|high ?scores?|records?|points|coins|fame|money|cash|success|wins|trophies|waves?|sunsets?)\b)|\bhunts? (?:you|them|players?|us|everyone|the players?)\b|\bhunted\b|\bhunting (?:you|them|players?)\b|\brun(?:s|ning)? away from|\bflee(?:s|ing)?\b|\bget away from|\bescap(?:e|es|ing) from\b|\blabyrinth\w*|\bmazes?\b|\bcatches? (?:you|them|players)\b/u;
+
 const acts = {
   launch:
     /\b(?:throw|toss|hurl|yeet|kick|launch|shoot|fire|cast|drop)|\bw[ei]rf|\bwurf|\bschmei|\btritt|schleuder|katapult|\babschie|\bangel|fallen ?lassen|\blass\w* .*fallen/,
@@ -83,6 +87,7 @@ const acts = {
   fight:
     /\barena|teamkampf|team battle|erober|capture|\bpvp\b|\bkampf|kämpf|\bbattle|\bfight|deathmatch|\bduel/,
   battle: fightsFoes,
+  chase: chasesPlayers,
   survive: /überleb|survival|\bsurviv|durchhalten|\bshelter|zuflucht/,
   explore:
     /\bexplor|erkund|entdeck|schatzsuche|treasure hunt|\bsecrets\b|geheimnisse/,
@@ -200,6 +205,13 @@ const doings: Partial<Record<Act, Choice>> = {
     "Spieler besiegen Monster und am Ende einen riesigen Boss.",
     "Players defeat monsters and a giant boss at the end.",
   ),
+  chase: c(
+    "chase",
+    "Dinge aus einem Labyrinth holen, während ein Jäger umgeht",
+    "Fetch things out of a maze while a hunter is about",
+    "Ein Monster verfolgt die Spieler in einem Labyrinth, aus dem sie Münzen holen.",
+    "A monster chases the players in a maze from which they fetch coins.",
+  ),
   survive: c(
     "survive",
     "Gemeinsam einen Sturm überleben",
@@ -223,7 +235,8 @@ const pairs: Partial<Record<Act, Act[]>> = {
   fly: ["build", "gather", "drive"],
   fight: ["gather", "climb", "build"],
   survive: ["gather", "build", "climb"],
-  explore: ["battle", "gather", "climb", "drive"],
+  explore: ["battle", "chase", "gather", "climb", "drive"],
+  chase: ["battle", "explore", "climb"],
   battle: ["explore", "gather", "climb"],
 };
 const lookOf: [RegExp, Pair][] = [
@@ -261,6 +274,11 @@ const tails: Partial<Record<Act, Pair[]>> = {
     ["Jagd", "Slayers"],
     ["Legende", "Legends"],
     ["Schlacht", "Raid"],
+  ],
+  chase: [
+    ["Flucht", "Escape"],
+    ["Labyrinth", "Maze"],
+    ["Jagd", "Getaway"],
   ],
   climb: [
     ["Sprung", "Leap"],

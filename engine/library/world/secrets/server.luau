@@ -52,6 +52,10 @@ local function publish(p: Player)
 		p:SetAttribute("Open_" .. S.cfg.sealed, isOpen(d))
 	end
 end
+-- Other parts of a game may keep a place shut for somebody (npc/hunter, npc/foes).
+local function shut(p: Player, id: string): boolean
+	return p:GetAttribute("Open_" .. id) == false
+end
 local function guide(p: Player)
 	local d, at = S.save:Get(p), position(p)
 	if not d or not at then
@@ -63,7 +67,7 @@ local function guide(p: Player)
 	for _, other in places do
 		sealed = if other.sealed then other else sealed
 		local way = (other.at - at).Magnitude
-		if not other.spawn and not other.sealed and not (d.visited and d.visited[other.id]) and way < far then
+		if not other.spawn and not other.sealed and not shut(p, other.id) and not (d.visited and d.visited[other.id]) and way < far then
 			place, far = other, way
 		end
 	end
@@ -75,7 +79,7 @@ local function guide(p: Player)
 		local spot = spots[i]
 		if spot and f.tier == tier and not S.rules.found(d, f.name) then
 			local own = here ~= nil and here.id == f.area
-			local way = (spot.Position - at).Magnitude
+			local way = (spot.Position - at).Magnitude + if shut(p, f.area) then 1e6 else 0
 			if (own and not inside) or (own == inside and way < close) then
 				find, close, inside, thing = f, way, own, spot
 			end
@@ -126,7 +130,7 @@ local function guide(p: Player)
 	end
 	if S.cfg.share then
 		-- Whoever stands in a fight hears about the fight.
-		if p:GetAttribute("Led") == "foes" or p:GetAttribute("Busy") then
+		if type(p:GetAttribute("Led")) == "string" or p:GetAttribute("Busy") then
 			return
 		end
 		-- News first, the other thing one does here the rest of the time.

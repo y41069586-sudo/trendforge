@@ -1,0 +1,9 @@
+{
+  "id": "world/locks",
+  "title": "Gates only some may pass",
+  "summary": "Client :Watch(area) shuts the parts Lock... of an area for this player until the player attribute Open_<area> is true. LockBar parts block the way, LockPlate and LockBeam only show it. The server decides what counts behind the gate, npc/foes and npc/hunter do.",
+  "genres": [
+    "any"
+  ],
+  "config": {}
+}

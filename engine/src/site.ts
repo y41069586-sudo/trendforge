@@ -12,6 +12,7 @@ import {
 import { rgb } from "./places.ts";
 import { buildThing, buildWorkings, thingProblems } from "./things.ts";
 import { add, dot, unit, type Vec } from "./scene.ts";
+import { joined, mazeAt, mazeProblems, mazeSize } from "./maze.ts";
 import { blend, partsOf, pattern } from "./models.ts";
 
 /**
@@ -40,6 +41,7 @@ export const roles = [
   "training",
   "gear",
   "den",
+  "maze",
   "landmark",
   "scenery",
 ] as const;
@@ -102,6 +104,14 @@ export const Area = z.strictObject({
     .optional(),
   /** Id of a window of ui/dock (Shop, Rewards, Collection, Trade, Events) somebody opens at a plate here. */
   opens: key.optional(),
+  /** Corridors of a maze: rows of letters, see src/hunt.ts, and its two colours. */
+  maze: z
+    .strictObject({
+      rows: z.string().regex(/^[#.sohd/]{48,900}$/),
+      wall: hex,
+      trim: hex,
+    })
+    .optional(),
   /** Everything a designer places by hand, on top of what the role brings. */
   set: z.array(Placed).max(80).optional(),
 });
@@ -490,9 +500,11 @@ function reserved(a: NonNullable<Room["area"]>): [string, number[]][] {
   const free = a.role === "meeting" && a.round ? deep * 0.34 : deep / 2 - 1;
   // A landmark is looked at, only the spot where people arrive stays free.
   const out: [string, number[]][] =
-    a.role === "landmark"
-      ? [["the arrival", [0, 8 - deep / 2, 2, 2]]]
-      : [["the way in", [0, -deep / 2 + free / 2, 4, free / 2]]];
+    a.role === "maze"
+      ? [["the way in", [0, 4 - deep / 2, 6, 5]]]
+      : a.role === "landmark"
+        ? [["the arrival", [0, 8 - deep / 2, 2, 2]]]
+        : [["the way in", [0, -deep / 2 + free / 2, 4, free / 2]]];
   if (a.role === "launch") {
     out.push(["the way on", [0, deep / 4 + 1, 4, deep / 4]]);
     for (const [i, x] of padsAt(a).entries())
@@ -712,9 +724,21 @@ export function siteProblems(w: World): string[] {
   }
   const ids = [...w.rooms.map((r) => r.id), ...site.routes.map((r) => r.id)];
   if (new Set(ids).size !== ids.length)
-    out.push("Areas and routes need different ids");
+    out.push(`Areas and routes need different ids: ${ids.join()}`);
   out.push(...setProblems(site, areas));
   if (out.length) return out;
+  for (const { id, area: a } of areas) {
+    if ((a!.role === "maze") !== !!a!.maze) {
+      out.push(`Area ${id}: role maze and the field maze belong together`);
+      continue;
+    }
+    if (!a!.maze) continue;
+    out.push(...mazeProblems(a!.maze.rows).map((p) => `Area ${id}: ${p}`));
+    if (sidesOf(a!).join() !== mazeSize(a!.maze.rows).join())
+      out.push(
+        `Area ${id} must be ${mazeSize(a!.maze.rows).join(" by ")} studs for its maze`,
+      );
+  }
   areas.forEach((a, i) => {
     for (const b of areas.slice(i + 1)) {
       const p = rectOf(site, a),
@@ -2679,6 +2703,7 @@ const padTones: Record<(typeof roles)[number], [string, string]> = {
   training: ["c98a5a", "WoodPlanks"],
   gear: ["8f86b8", "Slate"],
   den: ["8c8f7a", "Slate"],
+  maze: ["8c8f7a", "Slate"],
   landmark: ["a39c8e", "Cobblestone"],
   scenery: ["7fae68", "Grass"],
 };
@@ -2886,6 +2911,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       "training",
       "gear",
       "den",
+      "maze",
     ].includes(a.role)
   )
     features[a.role]?.({
@@ -2959,6 +2985,7 @@ function trims(a: Look3, wide: number, deep: number, put: Put, top: number) {
       "training",
       "gear",
       "den",
+      "maze",
     ].includes(a.role) ||
     drawn(a)
   )
@@ -4681,6 +4708,283 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
     put("Hoard", [0, top + 1.2, 0], [7, 2.4, 5], "7a4e2d", "Wood");
     put("HoardLid", [0, top + 2.8, 0], [7.2, 0.9, 5.2], "f0c550", "Metal");
   },
+  // Corridors with walls nobody jumps over. Every quarter has its own trim, so one
+  // knows where one is, green pads are safe and lamps show the way back.
+  maze: ({ put, wide, deep, top, a, roll }) => {
+    const { rows, wall, trim } = a.maze!;
+    const cells = rows.split("/").map((r) => [...r]);
+    const [w, h] = [cells[0].length, cells.length];
+    const at = (n: number, i: number) => mazeAt(n, i);
+    const size = (i: number) => (i % 2 ? 12 : 4);
+    const quarters = [
+      trim,
+      blend(trim, "ffffff", 0.45),
+      blend(a.accent ?? "ffd23f", trim, 0.15),
+      a.accent ?? "ffd23f",
+    ];
+    const shut = (c: number, r: number) => cells[r]?.[c] === "#";
+    let n = 0;
+    let lamps = 0;
+    const span = (c0: number, c1: number, r0: number, r1: number) => {
+      const x0 = at(w, c0) - size(c0) / 2,
+        x1 = at(w, c1) + size(c1) / 2;
+      const z0 = at(h, r0) - size(r0) / 2,
+        z1 = at(h, r1) + size(r1) / 2;
+      const along = c1 > c0;
+      const long = along ? x1 - x0 : z1 - z0;
+      const [x, z] = [(x0 + x1) / 2, (z0 + z1) / 2];
+      const name = "Hedge" + n++;
+      const high = 13 + (n % 3) * 0.5;
+      // Stacked blocks: a broad foot, the wall, a bright cap with bumps.
+      const box = (
+        part: string,
+        y: number,
+        thick: number,
+        tall: number,
+        color: string,
+        more = 0,
+      ) =>
+        put(
+          name + part,
+          [x, top + y, z],
+          along ? [long + more, tall, thick] : [thick, tall, long + more],
+          color,
+          "Plastic",
+        );
+      box("", high / 2, 3.2, high, n % 2 ? wall : blend(wall, "ffffff", 0.07));
+      box("Foot", 0.7, 4, 1.4, blend(wall, "12101c", 0.28), 0.8);
+      const tone = quarters[(x < 0 ? 0 : 1) + (z < 0 ? 0 : 2)];
+      box("Band", 9.6, 3.6, 0.7, blend(wall, "ffffff", 0.22));
+      box("Cap", high + 0.4, 4, 0.9, tone, 0.8);
+      const steps = Math.floor(long / 14);
+      for (let i = 0; i < steps; i++) {
+        const k = ((i + 0.5) / steps - 0.5) * long + (roll() - 0.5) * 4;
+        const [bx, bz] = along ? [x + k, z] : [x, z + k];
+        // What hangs on a wall changes, nothing sticks out far enough to stop anybody.
+        const face = roll() > 0.5 ? 1 : -1;
+        const off = (d: number): [number, number] =>
+          along ? [bx, bz + face * d] : [bx + face * d, bz];
+        const flat = (l: number, d: number): [number, number] =>
+          along ? [l, d] : [d, l];
+        const kind = roll();
+        if (kind < 0.3 && lamps < 16) {
+          lamps++;
+          const [lx, lz] = off(1.9);
+          put(
+            `${name}Arm${i}`,
+            [lx, top + 6, lz],
+            [0.7, 1.6, 0.7],
+            "3a3440",
+            "Metal",
+            { solid: false },
+          );
+          put(
+            `${name}Lamp${i}`,
+            [lx, top + 7.2, lz],
+            [1.3, 1.3, 1.3],
+            "ffd98a",
+            "Neon",
+            { solid: false },
+          ).Glow = {
+            $className: "PointLight",
+            $properties: { Range: 26, Brightness: 1.3, Color: rgb("ffca7a") },
+          };
+        } else if (kind < 0.62) {
+          const [px, pz] = off(1.68);
+          const [pw, pd] = flat(4.4, 0.24);
+          put(
+            `${name}Board${i}`,
+            [px, top + 5, pz],
+            [pw, 3.4, pd],
+            tone,
+            "Plastic",
+            { solid: false },
+          );
+          const [qx, qz] = off(1.82);
+          const [qw, qd] = flat(2, 0.24);
+          put(
+            `${name}Mark${i}`,
+            [qx, top + 5, qz],
+            [qw, 1.4, qd],
+            blend(tone, "ffffff", 0.6),
+            "Plastic",
+            { solid: false },
+          );
+        } else {
+          put(
+            `${name}Block${i}`,
+            [bx, top + high + 1.5, bz],
+            [3, 1.4, 3],
+            blend(tone, "ffffff", 0.25),
+            "Plastic",
+          );
+        }
+      }
+    };
+    for (let r = 0; r < h; r += 2)
+      for (let c = 0; c < w; c++) {
+        if (!shut(c, r) || (c > 0 && shut(c - 1, r))) continue;
+        let end = c;
+        while (shut(end + 1, r)) end++;
+        // A post alone belongs to the walls that run the other way.
+        if (end > c) span(c, end, r, r);
+        else if (!shut(c, r - 1) && !shut(c, r + 1)) span(c, c, r, r);
+      }
+    for (let c = 0; c < w; c += 2)
+      for (let r = 1; r < h; r += 2) {
+        if (
+          !shut(c, r) ||
+          (r > 1 && shut(c, r - 2) && !joined(cells, c, r - 1))
+        )
+          continue;
+        let end = r;
+        while (shut(c, end + 2) && !joined(cells, c, end + 1)) end += 2;
+        const from = r - 1 >= 0 && !joined(cells, c, r - 1) ? r - 1 : r;
+        const to = end + 1 < h && !joined(cells, c, end + 1) ? end + 1 : end;
+        span(c, c, from, to);
+      }
+    let pads = 0;
+    let nests = 0;
+    for (let r = 1; r < h; r += 2)
+      for (let c = 1; c < w; c += 2) {
+        const [x, z] = [at(w, c), at(h, r)];
+        const what = cells[r][c];
+        if (what === "s") {
+          const id = "Safe" + ++pads;
+          put(
+            id + "Rim",
+            [x, top + 0.08, z],
+            [11.4, 0.16, 11.4],
+            "f4f2ea",
+            "Plastic",
+            { form: "round", solid: false },
+          );
+          put(id, [x, top + 0.16, z], [10, 0.16, 10], "4fe08a", "Neon", {
+            form: "round",
+            solid: false,
+          }).Glow = {
+            $className: "PointLight",
+            $properties: { Range: 22, Brightness: 1.4, Color: rgb("7dffb0") },
+          };
+          put(
+            id + "Core",
+            [x, top + 0.24, z],
+            [6.4, 0.16, 6.4],
+            "bff7d3",
+            "Plastic",
+            { form: "round", solid: false },
+          );
+          // Seen above the walls from everywhere in the maze.
+          put(id + "Beam", [x, top + 17, z], [0.5, 10, 0.5], "4fe08a", "Neon", {
+            solid: false,
+          });
+          put(
+            id + "Star",
+            [x, top + 23, z],
+            [2.6, 2.6, 2.6],
+            "8dffb8",
+            "Neon",
+            { solid: false, tilt: [45, 45, 0] },
+          );
+        } else if (what === "h") {
+          const id = "Nest" + ++nests;
+          put(id, [x, top + 0.08, z], [9, 0.16, 9], "3a2430", "Slate", {
+            form: "round",
+            solid: false,
+          });
+          put(
+            id + "Ring",
+            [x, top + 0.14, z],
+            [6.4, 0.16, 6.4],
+            "ff5a3c",
+            "Neon",
+            { form: "round", solid: false },
+          );
+          put(
+            id + "Core",
+            [x, top + 0.2, z],
+            [5.4, 0.16, 5.4],
+            "2a1a24",
+            "Slate",
+            { form: "round", solid: false },
+          );
+        } else if (what === "o")
+          put(
+            "Spot" + c + "x" + r,
+            [x, top + 0.05, z],
+            [5, 0.1, 5],
+            blend(a.color ?? "8c8f7a", "ffffff", 0.35),
+            "Plastic",
+            { form: "round", solid: false },
+          );
+      }
+    // The gate, shut until the maze before is done.
+    const front = -deep / 2 + 2;
+    for (const s of [-1, 1]) {
+      const id = s < 0 ? "L" : "R";
+      put(
+        "Post" + id,
+        [s * 8.2, top + 8, front],
+        [4.4, 16, 5],
+        blend(wall, "12101c", 0.12),
+        "Plastic",
+      );
+      put(
+        "PostFoot" + id,
+        [s * 8.2, top + 0.9, front],
+        [5.6, 1.8, 6.2],
+        blend(wall, "12101c", 0.35),
+        "Plastic",
+      );
+      put(
+        "PostCap" + id,
+        [s * 8.2, top + 16.5, front],
+        [5.4, 1, 6],
+        a.accent ?? "ffd23f",
+        "Plastic",
+      );
+      put(
+        "Bowl" + id,
+        [s * 8.2, top + 17.5, front],
+        [3, 1, 3],
+        "3a3440",
+        "Metal",
+        { form: "round" },
+      );
+      put(
+        "Fire" + id,
+        [s * 8.2, top + 18.9, front],
+        [1.8, 2.4, 1.8],
+        "ffb347",
+        "Neon",
+        { solid: false },
+      ).Glow = {
+        $className: "PointLight",
+        $properties: { Range: 40, Brightness: 2, Color: rgb("ffb866") },
+      };
+    }
+    put("Arch", [0, top + 14.6, front], [12, 2.6, 3.4], trim, "Plastic");
+    for (let i = 0; i < 4; i++)
+      put(
+        "LockBar" + (i + 1),
+        [(i - 1.5) * 3, top + 6.6, front],
+        [0.8, 13.2, 0.8],
+        "4a4452",
+        "Metal",
+      );
+    put("LockBeam", [0, top + 9.6, front], [11.8, 1, 1.2], "5a5364", "Metal", {
+      solid: false,
+    });
+    put(
+      "LockPlate",
+      [0, top + 5.2, front - 0.8],
+      [10.6, 4.4, 0.5],
+      "2b2430",
+      "Plastic",
+      { solid: false },
+    );
+    void wide;
+  },
   // Where enemies live. A low wall shows how far they come, bars shut the gate
   // for everybody who has not earned the way in, and torches mark it from afar.
   den: ({ put, wide, deep, top, a }) => {
@@ -4696,11 +5000,21 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
       const n = s < 0 ? "L" : "R";
       const [x, z] = [s * (wide / 2 - 5), deep / 2 - 5];
       put("Brazier" + n, [x, top + 2.5, z], [1.4, 5, 1.4], "4a4452", "Metal");
-      put("Coals" + n, [x, top + 5.4, z], [3.4, 1, 3.4], "3a3440", "Metal", { form: "round" });
-      put("Flame" + n, [x, top + 6.8, z], [2, 2.4, 2], "ffb347", "Neon", { solid: false }).Glow = glow;
+      put("Coals" + n, [x, top + 5.4, z], [3.4, 1, 3.4], "3a3440", "Metal", {
+        form: "round",
+      });
+      put("Flame" + n, [x, top + 6.8, z], [2, 2.4, 2], "ffb347", "Neon", {
+        solid: false,
+      }).Glow = glow;
     }
     const [w, d] = [wide / 2 - 1.5, deep / 2 - 1.5];
-    const wall = (name: string, x: number, z: number, long: number, along: boolean) => {
+    const wall = (
+      name: string,
+      x: number,
+      z: number,
+      long: number,
+      along: boolean,
+    ) => {
       const n = Math.max(1, Math.round(long / 11));
       for (let i = 0; i < n; i++) {
         const at = ((i + 0.5) / n - 0.5) * long;
@@ -4716,21 +5030,75 @@ const features: Partial<Record<(typeof roles)[number], Feature>> = {
     };
     for (const s of [-1, 1]) {
       const n = s < 0 ? "L" : "R";
-      wall("WallF" + n, s * (gate + (w - gate) / 2 + 1), -d, w - gate - 2, true);
+      wall(
+        "WallF" + n,
+        s * (gate + (w - gate) / 2 + 1),
+        -d,
+        w - gate - 2,
+        true,
+      );
       wall("WallS" + n, s * w, 0, deep - 3, false);
       put("Post" + n, [s * gate, top + 5, -d], [4, 10, 4], stone, "Plastic");
-      put("PostFoot" + n, [s * gate, top + 0.8, -d], [5.4, 1.6, 5.4], darker(stone, 0.15), "Plastic");
-      put("PostCap" + n, [s * gate, top + 10.5, -d], [5, 1, 5], accent, "Plastic");
-      put("Bowl" + n, [s * gate, top + 11.6, -d], [3, 1.2, 3], "3a3440", "Metal", { form: "round" });
-      const fire = put("Fire" + n, [s * gate, top + 13, -d], [1.8, 2.4, 1.8], "ffb347", "Neon", { solid: false });
+      put(
+        "PostFoot" + n,
+        [s * gate, top + 0.8, -d],
+        [5.4, 1.6, 5.4],
+        darker(stone, 0.15),
+        "Plastic",
+      );
+      put(
+        "PostCap" + n,
+        [s * gate, top + 10.5, -d],
+        [5, 1, 5],
+        accent,
+        "Plastic",
+      );
+      put(
+        "Bowl" + n,
+        [s * gate, top + 11.6, -d],
+        [3, 1.2, 3],
+        "3a3440",
+        "Metal",
+        { form: "round" },
+      );
+      const fire = put(
+        "Fire" + n,
+        [s * gate, top + 13, -d],
+        [1.8, 2.4, 1.8],
+        "ffb347",
+        "Neon",
+        { solid: false },
+      );
       fire.Glow = glow;
-      put("FireTip" + n, [s * gate, top + 14.2, -d], [1, 1.6, 1], "ffe08a", "Neon", { solid: false });
+      put(
+        "FireTip" + n,
+        [s * gate, top + 14.2, -d],
+        [1, 1.6, 1],
+        "ffe08a",
+        "Neon",
+        { solid: false },
+      );
     }
     wall("WallB", 0, d, wide - 5, true);
     for (let i = 0; i < 5; i++)
-      put("LockBar" + (i + 1), [(i - 2) * 2.9, top + 4.4, -d], [0.8, 8.8, 0.8], "4a4452", "Metal");
-    put("LockBeam", [0, top + 8.6, -d], [14.2, 1, 1.2], "5a5364", "Metal", { solid: false });
-    put("LockPlate", [0, top + 5.2, -d - 0.8], [13, 4.4, 0.5], "2b2430", "Plastic", { solid: false });
+      put(
+        "LockBar" + (i + 1),
+        [(i - 2) * 2.9, top + 4.4, -d],
+        [0.8, 8.8, 0.8],
+        "4a4452",
+        "Metal",
+      );
+    put("LockBeam", [0, top + 8.6, -d], [14.2, 1, 1.2], "5a5364", "Metal", {
+      solid: false,
+    });
+    put(
+      "LockPlate",
+      [0, top + 5.2, -d - 0.8],
+      [13, 4.4, 0.5],
+      "2b2430",
+      "Plastic",
+      { solid: false },
+    );
   },
   arena: ({ put, wide, deep, top, a, prop }) => {
     const r = Math.min(wide, deep) / 2;

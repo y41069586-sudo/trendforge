@@ -107,7 +107,7 @@ return function(world: any, config: any, map: any, spawn: any, evidence: { [stri
 	while (p:GetAttribute("Zone") or 1) < math.min(4, #zones) and guard < 400 do
 		world.run(1.1)
 		-- A call to something else on this map is declined, it stops by itself.
-		if p:GetAttribute("Led") == "foes" then
+		if type(p:GetAttribute("Led")) == "string" then
 			world.run(2)
 			continue
 		end

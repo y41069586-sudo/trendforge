@@ -53,6 +53,12 @@ const actions: Record<Kind, [string, RegExp][]> = {
       /monster|enem(?:y|ies)|boss|zombie|dungeon|slay/i,
     ],
   ],
+  chase: [
+    [
+      "a maze where players fetch {goods} while a monster chases them",
+      /chas|escape|\bmaze|labyrinth|run away|hunt/i,
+    ],
+  ],
   stride: [
     [
       "stages where every step makes players faster",

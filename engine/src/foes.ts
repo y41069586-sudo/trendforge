@@ -1568,6 +1568,42 @@ const bossTitle: Partial<Record<Family, string>> = {
   pirate: "Pirate king",
 };
 
+/** Enough others for every field, whoever is taken already. */
+const nativeOf = (place: string, fear: boolean): Family[] => [
+  ...new Set([
+    ...(fear ? locals.Gloom : (locals[place] ?? usual)),
+    ...usual,
+    ...(fear
+      ? (["mummy", "knight"] as const)
+      : (["mushroom", "spider"] as const)),
+  ]),
+];
+const guards =
+  /wächter\w*|wärter\w*|aufseher\w*|guards?\b|wardens?\b|polizist\w*|polizei|police\w*|\bcops?\b/;
+/** Who is named in a sentence, who lives there otherwise and what to call them. */
+export function foeWords(
+  text: string,
+  place: string,
+  more: { future: boolean; fear: boolean },
+) {
+  // "A giant guard" is a guard, "giants" are giants.
+  const t = text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/\bgiant (?=\p{L})|\briesen-?(?=\p{L})/gu, "");
+  const asked = named.filter(([w]) => w.test(t)).map((n) => n[1]);
+  // Somebody on guard is built like a knight, or like a robot in the future.
+  const guard: Family | undefined = guards.test(t)
+    ? more.future
+      ? "robot"
+      : "knight"
+    : undefined;
+  return {
+    asked: guard && !asked.includes(guard) ? [guard, ...asked] : asked,
+    native: nativeOf(place, more.fear),
+    called: (f: Family) => (f === guard ? "Guard" : label(f)[0]),
+  };
+}
 export type FoePlan = ReturnType<typeof planFoes>;
 export function planFoes(
   text: string,
@@ -1593,16 +1629,9 @@ export function planFoes(
   const asked = named.filter(([w]) => w.test(t)).map((n) => n[1]);
   // In the dark they have to be seen.
   accents = accents.map((c) => (fear ? blend(c, "ffffff", 0.18) : c));
-  // Enough others for every field, whoever is taken already.
-  const native = [
-    ...new Set([
-      ...(fear ? locals.Gloom : (locals[place] ?? usual)),
-      ...usual,
-      ...(fear
-        ? (["mummy", "knight"] as const)
-        : (["mushroom", "spider"] as const)),
-    ]),
-  ].filter((f) => !asked.includes(f) && f !== asBoss);
+  const native = nativeOf(place, fear).filter(
+    (f) => !asked.includes(f) && f !== asBoss,
+  );
   const giant = (f: Family) => (["golem", "dragon"].includes(f) ? 1 : 0);
   // One who is named fills all fields, in three forms. Several share them.
   const cast: { family: Family; rank: Rank }[] =

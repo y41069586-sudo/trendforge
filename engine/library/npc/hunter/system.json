@@ -1,0 +1,258 @@
+{
+  "id": "npc/hunter",
+  "title": "Being hunted in a maze",
+  "summary": "Players fetch things out of mazes in which a hunter roams, and bring them to green safe pads. The hunter stops and roars before it runs, sees nobody through walls or on a pad, loses whoever runs around corners long enough and gets out of breath. Being caught costs only what one carries, nobody dies. Carrying several at once pays better. Enough things out of one maze open the next. After the last one it goes on in steps of danger: noticed sooner, chased a little faster, paid better. A maze is an area with role maze, its rows are letters: # wall, . floor, s safe, o thing, h home of a hunter, d door, odd rows and columns are thin walls (src/hunt.ts lays them). Gear is bought in the window Gear (an area with opens Gear leads there): keys bag (carry more), soles (noticed later), sprint (longer). Bodies come from npc/body. With `lead` it guides each player with Objective, Hint and GoalAt. Server :List() of hunters, :Things(), :Safe(area), :Door(area), :Way(area, from, to), :Sprint(player), :Buy(player, key). Signals Spotted(player, hunter), Caught(player, hunter, lost), Lost(player, hunter), Escaped(player, hunter), Took(player, carried, position, full), Banked(player, number, coins, position), Record(player, number), Opened(player, area, name), Danger(player, level), Geared(player, name, level). Attributes Carried, Limit, Maze, Danger, Hunted, Sprint, SprintAt, Open_<area>, Gear_<key>.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/save",
+    "core/turns",
+    "economy/currency",
+    "world/models",
+    "world/locks",
+    "npc/body",
+    "ui/style",
+    "ui/dock",
+    "ui/hud",
+    "fx/feel"
+  ],
+  "config": {
+    "mazes": {
+      "type": "list",
+      "maxItems": 6,
+      "default": [],
+      "description": "In the order in which they open",
+      "items": {
+        "type": "object",
+        "description": "One maze",
+        "fields": {
+          "area": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Id of the area with role maze"
+          },
+          "need": {
+            "type": "integer",
+            "min": 1,
+            "max": 1000000,
+            "default": 8,
+            "description": "Things brought out that open the next maze"
+          },
+          "value": {
+            "type": "integer",
+            "min": 1,
+            "max": 1000000000,
+            "description": "Coins for one thing"
+          },
+          "hunter": {
+            "type": "object",
+            "description": "Who lives there",
+            "fields": {
+              "name": {
+                "type": "string",
+                "maxLength": 28,
+                "description": "Shown name"
+              },
+              "model": {
+                "type": "string",
+                "maxLength": 40,
+                "description": "Key of its model"
+              },
+              "limbs": {
+                "type": "string",
+                "maxLength": 600,
+                "description": "Limbs as ranges of parts with their joint"
+              },
+              "scale": {
+                "type": "number",
+                "min": 0.3,
+                "max": 8,
+                "default": 1,
+                "description": "Size of the model"
+              },
+              "size": {
+                "type": "number",
+                "min": 0.5,
+                "max": 10,
+                "default": 6,
+                "description": "Width in studs, corridors are 12 wide"
+              },
+              "speed": {
+                "type": "number",
+                "min": 4,
+                "max": 24,
+                "default": 14.5,
+                "description": "Studs per second while hunting, players run 16"
+              },
+              "sight": {
+                "type": "number",
+                "min": 12,
+                "max": 120,
+                "default": 44,
+                "description": "Studs it sees along a corridor"
+              }
+            }
+          }
+        }
+      }
+    },
+    "goods": {
+      "type": "object",
+      "default": {
+        "one": "thing",
+        "many": "things",
+        "model": "Goods",
+        "scale": 1
+      },
+      "description": "What is brought out",
+      "fields": {
+        "one": {
+          "type": "string",
+          "maxLength": 28,
+          "description": "Singular"
+        },
+        "many": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Plural"
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Key of the model"
+        },
+        "scale": {
+          "type": "number",
+          "min": 0.2,
+          "max": 4,
+          "default": 1,
+          "description": "Size of the model"
+        }
+      }
+    },
+    "gear": {
+      "type": "list",
+      "maxItems": 3,
+      "default": [],
+      "description": "What can be bought",
+      "items": {
+        "type": "object",
+        "description": "One kind of gear",
+        "fields": {
+          "key": {
+            "type": "enum",
+            "values": [
+              "bag",
+              "soles",
+              "sprint"
+            ],
+            "description": "What it changes"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Shown name"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "What it does"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 16,
+            "default": "bag",
+            "description": "Icon of ui/icon"
+          },
+          "prices": {
+            "type": "list",
+            "maxItems": 8,
+            "items": {
+              "type": "integer",
+              "min": 1,
+              "max": 1000000000,
+              "description": "Coins"
+            },
+            "description": "Price of each level"
+          }
+        }
+      }
+    },
+    "carry": {
+      "type": "integer",
+      "min": 1,
+      "max": 8,
+      "default": 3,
+      "description": "Things one carries without gear"
+    },
+    "warning": {
+      "type": "number",
+      "min": 0.4,
+      "max": 4,
+      "default": 0.9,
+      "description": "Seconds between being seen and being hunted"
+    },
+    "memory": {
+      "type": "number",
+      "min": 0.5,
+      "max": 12,
+      "default": 2.6,
+      "description": "Seconds out of sight until it gives up"
+    },
+    "breath": {
+      "type": "number",
+      "min": 5,
+      "max": 120,
+      "default": 16,
+      "description": "Seconds until it is out of breath"
+    },
+    "back": {
+      "type": "number",
+      "min": 1,
+      "max": 120,
+      "default": 7,
+      "description": "Seconds until a new thing lies there"
+    },
+    "sprint": {
+      "type": "number",
+      "min": 0.5,
+      "max": 10,
+      "default": 2.2,
+      "description": "Seconds of a sprint"
+    },
+    "rest": {
+      "type": "number",
+      "min": 1,
+      "max": 60,
+      "default": 8,
+      "description": "Seconds until the next sprint"
+    },
+    "boost": {
+      "type": "number",
+      "min": 1.1,
+      "max": 2.5,
+      "default": 1.45,
+      "description": "How much faster a sprint is"
+    },
+    "lead": {
+      "type": "boolean",
+      "default": true,
+      "description": "Guide players"
+    },
+    "turn": {
+      "type": "number",
+      "min": 5,
+      "max": 600,
+      "default": 80,
+      "description": "With share: seconds without it after which it calls players"
+    },
+    "share": {
+      "type": "boolean",
+      "default": false,
+      "description": "Another system guides too"
+    }
+  }
+}

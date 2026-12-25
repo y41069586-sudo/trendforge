@@ -238,6 +238,16 @@ export function extrasGate(result: BuildResult): GateResult {
   );
 }
 
+/** Brings things out of every maze, gets caught on purpose and tries to cheat. */
+export function huntGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "hunt",
+    "scripts/check-hunt.luau",
+    result.placeFile,
+    "RISEBRICK_HUNT ",
+  );
+}
+
 /** Fights its way from the first weapon to the boss and tries to cheat. */
 export function foesGate(result: BuildResult): GateResult {
   return runEvidenceGate(
@@ -380,6 +390,8 @@ export function runGates(result: BuildResult): GateResult[] {
     results.push(extrasGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/foes"))
     results.push(foesGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("npc/hunter"))
+    results.push(huntGate(result));
   if (results.every((g) => g.ok) && result.order.includes("core/rules"))
     results.push(mechanicsGate(result));
   if (results.every((g) => g.ok) && result.scenarios)

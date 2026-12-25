@@ -8,6 +8,7 @@ local serde = require("@lune/serde")
 local emulator = require("./emulator")
 local clients = require("./client")
 local duels = require("./duel")
+local flights = require("./flee")
 local eyes = require("./eye")
 local world = emulator.open(process.args[1])
 local r = emulator.roblox
@@ -94,6 +95,9 @@ local duel = duels(world, p, r, 0.5, function(special)
 	client.press(if special then "Special" else "Strike")
 	client.press(if special then "Special" else "Strike", true)
 end)
+local flight = flights(world, p, r, 0.7, function()
+	client.press("Sprint")
+end)
 local speed = 16
 local friends: { any } = {}
 local stuck = "nothing to do"
@@ -118,7 +122,7 @@ while world.now - begin < 180 and not second do
 		before = plain
 	end
 	stuck = text or "an unnamed place"
-	if duel and duel.step() then
+	if duel and duel.step() or flight and flight.step() then
 		uses += 1
 		continue
 	end
@@ -149,6 +153,9 @@ while world.now - begin < 180 and not second do
 			world.fly(p, h.SeatPart, p:GetAttribute("GoalAt"), 8)
 		end
 		continue
+	end
+	if flight and not p:GetAttribute("Flying") then
+		goal = flight.around(goal)
 	end
 	local way = goal - here
 	local left = way.Magnitude

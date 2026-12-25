@@ -432,6 +432,10 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 				local stroke = c:FindFirstChildOfClass("UIStroke")
 				local shade = c:FindFirstChildOfClass("UIGradient")
 				local tones = shade and shade.Color.Keypoints
+				-- A gradient without colours of its own leaves the colour below as it is.
+				if tones and tones[1].Value:ToHex():lower() == "ffffff" and tones[#tones].Value:ToHex():lower() == "ffffff" then
+					tones = nil
+				end
 				local words = (c:IsA("TextLabel") or c:IsA("TextButton")) and c.Text or ""
 				table.insert(out, {
 					name = c:GetFullName():gsub("^.-PlayerGui%.", ""),
@@ -459,7 +463,7 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 					turn = c.Rotation,
 					picture = if pictures and i.data[c].class == "ViewportFrame" and c.CurrentCamera then pieces(c) else nil,
 					clip = scroll,
-					veil = if pictures and shade and #shade.Transparency.Keypoints > 2 then { shade.Rotation, table.unpack(veils(shade)) } else nil,
+					veil = if pictures and shade and (#shade.Transparency.Keypoints > 2 or shade.Transparency.Keypoints[1].Value ~= shade.Transparency.Keypoints[2].Value) then { shade.Rotation, table.unpack(veils(shade)) } else nil,
 					slope = if shade then shade.Rotation else 90,
 					clear = c.BackgroundTransparency,
 					round = if corner then corner.CornerRadius.Offset + corner.CornerRadius.Scale * math.min(cw, ch) else 0,

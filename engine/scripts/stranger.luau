@@ -18,6 +18,7 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
 local duels = require("./duel")
+local flights = require("./flee")
 local clients = require("./client")
 local world = emulator.open(process.args[1])
 local r = emulator.roblox
@@ -300,6 +301,9 @@ local duel = duels(world, p, r, 0.6, function(special)
 	client.press(if special then "Special" else "Strike")
 	client.press(if special then "Special" else "Strike", true)
 end)
+local flight = flights(world, p, r, 0.7, function()
+	client.press("Sprint")
+end)
 local walked, waited, bought = 0, 0, 0
 local wallet: { number } = {}
 local goals: { { at: number, what: string } } = {}
@@ -340,6 +344,10 @@ while world.now - begin < longest do
 	end
 	if duel and not p:GetAttribute("Flying") and duel.step() then
 		did("fight")
+		continue
+	end
+	if flight and not p:GetAttribute("Flying") and flight.step() then
+		did("sneak")
 		continue
 	end
 	-- Whatever the game asks to press gets pressed, not always at the best moment.
@@ -388,6 +396,9 @@ while world.now - begin < longest do
 			continue
 		end
 	end
+	if flight and not p:GetAttribute("Flying") then
+		goal = flight.around(goal)
+	end
 	local way = goal - here
 	if way.Magnitude > 3 then
 		-- Paths bend, walking takes a fifth longer than the straight line.
@@ -426,6 +437,9 @@ while world.now - begin < longest do
 			world.run(0.4)
 			if duel and duel.buy(client) > 0 then
 				did("buy a weapon")
+			end
+			if flight and flight.buy(client) > 0 then
+				did("buy gear")
 			end
 			if coins() < before then
 				bought += 1

@@ -354,6 +354,48 @@ for name in wanted do
 		save_(name, true)
 	end
 end
+for name in wanted do
+	local field = name:match("^hunt:([%w_]+)$")
+	local hunter = world.system("npc/hunter")
+	if field and hunter then
+		save:Update(me, function(d: any)
+			d.out = {}
+			for _, maze in hunter.cfg.mazes do
+				d.out[maze.area] = maze.need
+			end
+			return true
+		end)
+		for _, maze in hunter.cfg.mazes do
+			me:SetAttribute("Open_" .. maze.area, true)
+		end
+		world.move(me, hunter:Safe(field)[1] + r.Vector3.new(0, 3.3, 0))
+		world.run(1)
+		local flight = require("./flee")(world, me, r, 0.4, function()
+			client.press("Sprint")
+		end)
+		flight.stay, flight.dare = true, 1
+		-- The best moment: it is close behind and the bag is not empty.
+		for i = 1, 900 do
+			flight.step()
+			local close = false
+			for _, h in hunter:List() do
+				close = close or h.target == me and h.state == "hunt" and (h.at - me.Character.PrimaryPart.Position).Magnitude < 26
+			end
+			if close and i > 20 and (me:GetAttribute("Carried") or 0) > 0 then
+				break
+			end
+		end
+		-- A look over the shoulder.
+		for _, h in hunter:List() do
+			if h.target == me then
+				local here = me.Character.PrimaryPart.Position
+				world.move(me, r.CFrame.lookAt(here, r.Vector3.new(h.at.X, here.Y, h.at.Z)))
+				world.run(0.1)
+			end
+		end
+		save_(name, true)
+	end
+end
 -- What players do in games without a launch, taken from their own scenarios.
 local acts: { [number]: { number } } = {}
 for name in wanted do

@@ -7,12 +7,6 @@ local kinds = {
 }
 local field = { x = 0, z = 0, w = 40, d = 40, stones = { { x = 0, z = 0, r = 6 } } }
 return function(t: any)
-	t.test("limbs are read from words", function()
-		local list = M.limbs("LegL 1-4 -0.6,2,0;ArmR 5-9 1.4,4.5,0.1")
-		t.expect(#list).toBe(2)
-		t.expect(list[1].x).toBe(-0.6)
-		t.expect(list[2].to).toBe(9)
-	end)
 	t.test("areas open one after the other", function()
 		local d = { foes = {} } :: any
 		t.expect(M.stage({}, kinds)).toBe(1)
