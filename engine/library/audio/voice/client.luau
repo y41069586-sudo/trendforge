@@ -9,6 +9,8 @@ local queue: { any } = {}
 local ready: { [string]: any } = {}
 local fetched: { string } = {}
 local ui: any = {}
+-- Subtitles keep the same short lines on every screen.
+local WIDE, SIZE = 480, 19
 local busy = false
 local serial = 0
 local out: Instance?
@@ -111,6 +113,12 @@ local function show(speaker: any, text: string)
 	ui.name.Visible = speaker.name ~= ""
 	ui.text.Text = text
 	ui.name.TextColor3 = Color3.fromHex(speaker.color)
+	local camera = workspace.CurrentCamera
+	local screen = if camera then camera.ViewportSize.X else 0
+	local wide = if screen > 0 then math.min(WIDE, screen - 24) else WIDE
+	local tall = S.rules.tall(text, wide - 28, SIZE)
+	ui.text.Size = UDim2.new(1, 0, 0, tall)
+	ui.plate.Size = UDim2.fromOffset(wide, tall + 14 + if ui.name.Visible then 20 else 0)
 	ui.gui.Enabled = true
 end
 local function speak(line: any)
@@ -200,8 +208,7 @@ local function build()
 	plate.Name = "Line"
 	plate.AnchorPoint = Vector2.new(0.5, 1)
 	plate.Position = UDim2.fromScale(0.5, 0.9)
-	plate.Size = UDim2.fromScale(0.56, 0)
-	plate.AutomaticSize = Enum.AutomaticSize.Y
+	plate.Size = UDim2.fromOffset(WIDE, 44)
 	plate.BackgroundColor3 = Color3.new(0, 0, 0)
 	plate.BackgroundTransparency = 0.45
 	plate.BorderSizePixel = 0
@@ -219,8 +226,7 @@ local function build()
 		l.Name = name
 		l.LayoutOrder = order
 		l.BackgroundTransparency = 1
-		l.Size = UDim2.new(1, 0, 0, size + 4)
-		l.AutomaticSize = Enum.AutomaticSize.Y
+		l.Size = UDim2.new(1, 0, 0, size + 5)
 		l.TextWrapped = true
 		l.Text = ""
 		S.style:Text(l, "body")
@@ -230,7 +236,7 @@ local function build()
 		return l
 	end
 	local name = label("Who", 1, 15)
-	local text = label("Text", 2, 20)
+	local text = label("Text", 2, SIZE)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	ui = { gui = gui, plate = plate, name = name, text = text }
 end

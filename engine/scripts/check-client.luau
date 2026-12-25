@@ -358,7 +358,25 @@ for _, scene in if stage then stage.cfg.scenes else {} do
 	stage:Play(scene.name, { name = about.name or "Somebody", text = "7", odds = "1 in 100", model = about.model, scale = about.scale, at = spot + r.Vector3.new(0, -3, -20) })
 	world.run(math.min(0.4, scene.seconds / 2))
 	measure(client, "during the scene " .. scene.name)
-	world.run(scene.seconds + 2)
+	for _ = 1, 6 do
+		world.run(scene.seconds / 6)
+		for _, cast in world.workspace.Scene:GetChildren() do
+			-- A sculpted figure leaves its simple parts far away on purpose.
+			local plain = cast.Name == "Cast" and cast.PrimaryPart and not cast:FindFirstChild("Figure")
+			for _, part in if plain then cast:GetChildren() else {} do
+				if part:IsA("BasePart") and part.Transparency < 1 and (part.Position - cast.PrimaryPart.Position).Magnitude > 200 then
+					complain(`{scene.name}: {part.Name} of somebody in the scene stays behind`)
+				end
+			end
+		end
+	end
+	world.run(2)
+	for _, part in p.Character:GetDescendants() do
+		if part:IsA("BasePart") and (part.LocalTransparencyModifier or 0) ~= 0 then
+			complain(`The player stays invisible after the scene {scene.name}`)
+			break
+		end
+	end
 	settled("scene " .. scene.name)
 	assert(stage.Count > before, "The scene " .. scene.name .. " never ends")
 	assert(p:GetAttribute("Watching") == nil, "The scene " .. scene.name .. " still runs")
@@ -415,6 +433,25 @@ if client.no_meshes then
 	assert(figures == 0 and (bare > 0 or shelf ~= nil), "Models need their parts where meshes are not allowed")
 elseif #client.meshes > 0 then
 	assert(figures > 0, "Meshes were made and never shown")
+end
+-- Under a smooth figure lie its simple parts. They stay hidden, also when somebody
+-- walks into a building that was not shown before.
+local where = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+local ground = world.workspace:FindFirstChild("Map")
+for _, area in if ground then ground:GetChildren() else {} do
+	local floor = area:FindFirstChild("Floor")
+	if where and floor and area:FindFirstChild("Plan") then
+		local before = where.CFrame
+		where.CFrame = floor.CFrame + r.Vector3.new(0, 4, 0)
+		world.run(1)
+		for _, part in area:GetDescendants() do
+			if part:IsA("BasePart") and part:GetAttribute("Covered") then
+				assert(part.LocalTransparencyModifier == 1, "Simple parts show through the figure of " .. part:GetFullName())
+			end
+		end
+		where.CFrame = before
+		world.run(1)
+	end
 end
 -- Studs lie on blocks of plastic only, and only where the pictures are allowed.
 local studs, plastic = 0, 0

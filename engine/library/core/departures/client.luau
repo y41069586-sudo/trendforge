@@ -3,6 +3,7 @@
 -- with the others, the number of seats, inviting friends and starting now.
 local Players = game:GetService("Players")
 local SocialService = game:GetService("SocialService")
+local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 local S = {} :: any
 local boards: { any } = {}
@@ -55,7 +56,7 @@ local function board(part: BasePart)
 		l.Parent = gui
 		return l
 	end
-	local row = { part = part, name = label("Name", "title", 0, 0.5), state = label("State", "body", 0.52, 0.4) }
+	local row = { part = part, gui = gui, name = label("Name", "title", 0, 0.5), state = label("State", "body", 0.52, 0.4) }
 	gui.Parent = part
 	table.insert(boards, row)
 end
@@ -144,6 +145,52 @@ local function build()
 	gui.Parent = player:WaitForChild("PlayerGui")
 	ui = { gui = gui, title = title, clock = clock, names = names, seats = seats, sizes = sizes, go = go, note = note }
 end
+-- Whoever waits in a van or a lift would only see its walls from behind their
+-- head. From the open side one sees who comes along.
+local held: CFrame? = nil
+local function outside(part: BasePart): CFrame?
+	local people = {}
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(people, p.Character)
+		end
+	end
+	local rules = RaycastParams.new()
+	rules.FilterType = Enum.RaycastFilterType.Exclude
+	rules.FilterDescendantsInstances = people
+	-- Spots mark the middle of somebody who stands there.
+	local at = part.Position + Vector3.new(0, 0.6, 0)
+	local best: CFrame?, most = nil, 9
+	for i = 0, 7 do
+		local way = (part.CFrame * CFrame.Angles(0, math.rad(45 * i), 0)).LookVector * 17 + Vector3.new(0, 2.6, 0)
+		local hit = workspace:Raycast(at, way, rules)
+		local free = if hit then (hit.Position - at).Magnitude - 1 else way.Magnitude
+		if free > most + 1 then
+			best, most = CFrame.lookAt(at + way.Unit * free, at), free
+		end
+	end
+	return best
+end
+local function watch(part: BasePart?)
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	if part and not held and camera.CameraType ~= Enum.CameraType.Scriptable then
+		local goal = outside(part)
+		if goal then
+			held = goal
+			camera.CameraType = Enum.CameraType.Scriptable
+			TweenService:Create(camera, TweenInfo.new(0.7, Enum.EasingStyle.Sine), { CFrame = goal }):Play()
+		end
+	elseif not part and held then
+		held = nil
+		-- A scene that began meanwhile keeps the camera, it gives it back itself.
+		if not player:GetAttribute("Watching") then
+			camera.CameraType = Enum.CameraType.Custom
+		end
+	end
+end
 local function refresh()
 	local now = workspace:GetServerTimeNow()
 	local mine = player:GetAttribute("Boarding")
@@ -179,6 +226,15 @@ local function refresh()
 		end
 	end
 	local open = mine ~= nil and not player:GetAttribute("Covered")
+	local place: BasePart? = nil
+	for _, row in boards do
+		place = if open and S.cfg.view and row.part:GetAttribute("Index") == mine then row.part else place
+	end
+	watch(place)
+	-- The card says the same, one of them is enough.
+	for _, row in boards do
+		row.gui.Enabled = not (open and row.part:GetAttribute("Index") == mine)
+	end
 	if ui.gui.Enabled ~= open then
 		ui.gui.Enabled = open
 		S:Tell("")

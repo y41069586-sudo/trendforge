@@ -77,7 +77,14 @@ function S:Start()
 		if bar then
 			local f = Instance.new("Frame")
 			f.Name = "Fill"
-			f.BackgroundColor3 = tones[key] or accent
+			-- A quiet game has no candy colours, its bars wear its own two tones.
+			local tone: Color3 = tones[key] or accent
+			if style.presence == "quiet" then
+				local own: Color3 = if key == "HP" then style.colors.second else accent
+				local panel: Color3 = style.colors.panel
+				tone = own:Lerp(panel, 0.45)
+			end
+			f.BackgroundColor3 = tone
 			f.BorderSizePixel = 0
 			f.Size = UDim2.fromScale(1, 1)
 			local round = Instance.new("UICorner")

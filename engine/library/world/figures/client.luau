@@ -288,6 +288,7 @@ function S:Dress(model: Instance, name: string, options: any): Rig?
 	end
 	for _, part in rig.old do
 		part.LocalTransparencyModifier = 1
+		part:SetAttribute("Covered", true)
 		part.CastShadow = false
 	end
 	if not rig.still then

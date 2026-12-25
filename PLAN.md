@@ -276,8 +276,8 @@ Reihenfolge nach Häufigkeit in den 500 Spielen (`npm run brain`). Immer als all
 | ~~Verfolgen~~ gebaut (25.12.) | vorher 80, jetzt 31 | Jäger im Labyrinth, Verfolger auf Strecken, faire Vorwarnung. Fangen mit Runden, Verfolgung im Auto und Fluten fehlen |
 | Treffpunkte | 74 | Sitzen, Emotes (101), gemeinsame Orte |
 | Rollenspiel | 65 | Rollen, Häuser, Berufe, Autos |
-| Verstecken | 54 | Suchen und Verstecken mit Runden |
-| Rätsel | 47 | Hinweise, Codes, Schalter, Zusammenarbeit |
+| Verstecken | 54 | Verstecke vor einem Verfolger gebaut (25.12.). Suchen und Verstecken mit Runden fehlt |
+| Rätsel | 47 | Hinweise, Codes, Schalter und Sammeln als Schritte einer Geschichte gebaut (25.12.). Rätsel als Hauptspiel fehlen |
 | Zerstören | 43 | Dinge zerlegen, Physik-Spaß (81) |
 | Verzieren, Bedienen, Sport, Anziehen, Verteidigen | 39 / 38 / 35 / 35 / 30 | danach |
 
@@ -292,6 +292,15 @@ Fast überall nützlich und klein, deshalb früh einschieben:
 Stand 25.12.: Erkunden allein (Zauberwald, Insel, Mond) und gemischt mit Sammeln, Klettern, Rennen, Fabrik, Fliegen und Arena bestehen alle lokalen Prüfungen, alle **ungesehen**. Zehn-Minuten-Test: Wald, Insel und Erkunden mit Sammeln ohne Leerlauf. Noch zu dünn: Auf dem Mond ist ein schneller Spieler nach gut fünf Minuten fertig, Erkunden mit Fabrik hat zweieinhalb Minuten Leerlauf, reines Sammeln und Klettern ebenfalls Lücken. Bild: `engine/bilder/etappe-8/orte.jpg` (Blender-Vorschau).
 
 Stand 25.12. abends: Kämpfen und Verfolgen bestehen in 23 Spielen alle lokalen Prüfungen, allein und gemischt mit Sammeln, Klettern, Erkunden, Fabrik und Tempo, hell und als Horror. Alle **ungesehen**, Klänge ungehört. 250 von 500 echten Hauptspielen sind ohne Modell planbar (vorher 234). Zehn-Minuten-Test: Golem mit Kristallen 101 Sekunden ohne Neues, Roboter im Tempo-Spiel 105 (vorher 319). Noch zu dünn: Obby mit Yeti 154 Sekunden, Labyrinth mit Erkunden 131, Tempo-Spiel ohne Verfolger 155. Bild: `engine/bilder/etappe-8/kampf-und-flucht.jpg` (Blender-Vorschau). Wer als Verfolger genannt wird und keinen Körper hat (Hai, Schwein, Lava, Tsunami), wird als offen gemeldet.
+
+Stand 25.12. nachts, ganzes Horrorspiel auf Wunsch des Owners („Don't Get Measured“, `engine/concepts/schneider/`): Dafür kamen allgemeine Bausteine dazu, die jedes Spiel nutzen kann.
+
+- [x] Lobby, in der man irgendwo einsteigt, Freunde einlädt und zusammen losfährt, danach ein Ladebild im Stil des Spiels
+- [x] Gebäude mit Räumen, Türen, Licht und Verstecken
+- [x] Drehbuch: Kapitel, Aufgaben, Stimme mit Untertiteln, Szenen, Schreckmomente, gefangen und befreit werden, Ende
+- [x] Verfolger, der sieht, hört, sucht und vor Verstecken stehen bleibt
+- [x] Automatischer Durchspiel-Test vom Einsteigen bis zum Ende, allein und zu zweit
+- [ ] In Roblox prüfen: Stimme anhören, Einladen, eigener Server für jede Gruppe, Leistung auf dem Handy, ob es wirklich gruselt
 
 Offene Reste: Schutz gegen Teleport-Cheats beim Klauen, Sätze im Befehlston wie „Angle Fische“.
 

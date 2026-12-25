@@ -83,10 +83,11 @@ const job = {
   samples: Number(process.env.SAMPLES ?? 14),
   sky: night ? air : "3fa9ff",
   horizon: air,
-  ambient: m.ambient ?? (night ? 0.75 : 0.85),
+  ambient: m.ambient ?? (night ? 0.75 * Math.min(2, (m.air.open ?? 0.73) / 0.73) : 0.85),
   sun: [-0.4, 0.8, 0.5],
   sunny: night ? 2 : 3.4,
   extra,
+  lamps: 28,
   shots: [
     {
       out: out + ".world.png",

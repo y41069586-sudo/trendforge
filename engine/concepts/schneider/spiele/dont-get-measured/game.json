@@ -1,0 +1,58 @@
+{
+ "title": "Don't Get Measured",
+ "said": [
+  "Bau mir ein komplettes Horrorspiel mit Story. Ein bestimmter Charakter jagt uns, er ist richtig länglich, dünn und scary. Am Anfang ist eine Lobby, da geht man in etwas rein und kann Freunde einladen, die dann zusammen mit ins Spiel kommen. Dann kommt ein Loading Screen, alles im Horrorstil. Dann wird man irgendwo hingebracht und die ganze Geschichte beginnt. Eine Stimme spricht mit den Spielern, mit Untertiteln, und gibt ihnen Aufgaben: geh dahin, mach das. Es gibt Jumpscares, Cutscenes, auch wenn das Monster kommt, und Plätze, wo man sich versteckt. Man muss alles durchspielen können, bis man gewinnt."
+ ],
+ "language": "de",
+ "current": 1,
+ "versions": [
+  {
+   "n": 1,
+   "title": "Don't Get Measured",
+   "base": "spec.json",
+   "numbers": {
+    "unit": "steps",
+    "repeat": 52,
+    "minutes": 20,
+    "slow": {
+     "progress": 1,
+     "coins": 0
+    },
+    "fast": {
+     "progress": 1.6,
+     "coins": 0
+    },
+    "why": "One round is one step of the story. Twenty-two steps with way, work and hiding take about twenty minutes, practised groups that split up need about twelve.",
+    "goals": [
+     {
+      "what": "Chapters done",
+      "by": "progress",
+      "values": [
+       9,
+       15,
+       22
+      ],
+      "again": false,
+      "gives": "The next floor, a new loading card, and at the end the morning",
+      "in": "story.steps"
+     },
+     {
+      "what": "Papers read",
+      "by": "progress",
+      "values": [
+       1,
+       4,
+       8,
+       12
+      ],
+      "again": false,
+      "gives": "What happened in 1974, and with all twelve one more scene",
+      "in": "story.finds"
+     }
+    ]
+   },
+   "digest": "04c1ae9703304d07"
+  }
+ ],
+ "kept": []
+}

@@ -35,6 +35,22 @@ type Shot = {
   tier?: number;
 };
 
+type Scene = { name: string; seconds: number; cast?: { model?: string }[] };
+/** The scenes of whoever this game is about, at two moments each. */
+function turns(spec: GameSpec): [Scene, number][] {
+  const scenes = (spec.systems.find((s) => s.id === "fx/scenes")?.config
+    ?.scenes ?? []) as Scene[];
+  const seen = new Map<string, number>();
+  for (const s of scenes)
+    for (const m of new Set(s.cast?.map((c) => c.model ?? "")))
+      if (m) seen.set(m, (seen.get(m) ?? 0) + 1);
+  const [star] = [...seen].sort((a, b) => b[1] - a[1])[0] ?? [];
+  return scenes
+    .filter((s) => s.cast?.some((c) => c.model === star))
+    .slice(0, 3)
+    .flatMap((s) => [45, 85].map((share): [Scene, number] => [s, share]));
+}
+
 /** What somebody has to have seen of a game before it is handed over. */
 export function shotsOf(spec: GameSpec): Shot[] {
   const out: Shot[] = [
@@ -49,7 +65,11 @@ export function shotsOf(spec: GameSpec): Shot[] {
       moment: "phone:play",
     },
   ];
-  if (spec.world?.rooms.length)
+  // Floors that lie far apart look like nothing from above.
+  if (
+    spec.world?.rooms.length &&
+    !spec.world.rooms.some((r) => r.area?.building)
+  )
     out.push({
       name: "top",
       shows: "The whole map from above, ways and empty corners show here",
@@ -60,8 +80,12 @@ export function shotsOf(spec: GameSpec): Shot[] {
     .filter((r) => r.area && r.area.role !== "start")
     .sort((a, b) => (b.area!.set?.length ?? 0) - (a.area!.set?.length ?? 0));
   const roles = new Set<string>();
+  let floors = 0;
   for (const r of areas) {
-    if (roles.size >= 4 || roles.has(r.area!.role)) continue;
+    // Every floor of a building is a place of its own.
+    if (r.area!.building) {
+      if (++floors > 3) continue;
+    } else if (roles.size >= 4 || roles.has(r.area!.role)) continue;
     roles.add(r.area!.role);
     out.push({
       name: "area-" + r.id,
@@ -69,6 +93,12 @@ export function shotsOf(spec: GameSpec): Shot[] {
       moment: `area:${r.id}@${r.area!.turn}`,
     });
   }
+  for (const [scene, share] of turns(spec))
+    out.push({
+      name: `scene-${scene.name}-${share}`,
+      shows: `The game's own scene ${scene.name}, ${share} percent into it`,
+      moment: `scene:${scene.name}@${Math.round((scene.seconds * share) / 10)}`,
+    });
   if (spec.systems.some((s) => s.id === "economy/shop"))
     out.push(
       { name: "shop", shows: "The shop window", moment: "window:Shop" },

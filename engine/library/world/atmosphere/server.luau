@@ -55,6 +55,22 @@ local PRESETS: { [string]: Preset } = {
 		exposure = 0,
 		bloom = 0.6,
 	},
+	-- The first light after a long night.
+	dawn = {
+		clockTime = 6.6,
+		brightness = 2.2,
+		ambient = Color3.fromRGB(86, 74, 78),
+		outdoorAmbient = Color3.fromRGB(150, 128, 122),
+		density = 0.34,
+		haze = 1.4,
+		glare = 0.5,
+		atmosphereColor = Color3.fromRGB(255, 205, 168),
+		decay = Color3.fromRGB(112, 128, 160),
+		saturation = 0.04,
+		contrast = 0.05,
+		exposure = 0,
+		bloom = 0.4,
+	},
 	dusk = {
 		clockTime = 17.8,
 		brightness = 2,
@@ -87,17 +103,19 @@ local PRESETS: { [string]: Preset } = {
 	},
 	horror = {
 		clockTime = 0.5,
-		brightness = 0.15,
-		ambient = Color3.fromRGB(8, 8, 10),
-		outdoorAmbient = Color3.fromRGB(18, 18, 22),
+		-- Dark enough for a flashlight, never so dark that a phone shows nothing.
+		brightness = 0.5,
+		ambient = Color3.fromRGB(16, 17, 22),
+		outdoorAmbient = Color3.fromRGB(36, 41, 54),
 		density = 0.62,
 		haze = 2.4,
 		glare = 0,
 		atmosphereColor = Color3.fromRGB(40, 42, 46),
 		decay = Color3.fromRGB(10, 10, 12),
-		saturation = -0.45,
-		contrast = 0.25,
-		exposure = -0.5,
+		-- More contrast would swallow everything dark, and most of it is dark here.
+		saturation = -0.28,
+		contrast = 0.06,
+		exposure = -0.2,
 		bloom = 0.35,
 	},
 	space = {
@@ -160,8 +178,13 @@ function System:Apply(presetName: string)
 
 	Lighting.ClockTime = preset.clockTime
 	Lighting.Brightness = preset.brightness * brightness
-	Lighting.Ambient = preset.ambient
-	Lighting.OutdoorAmbient = preset.outdoorAmbient
+	Lighting.Ambient = Color3.new():Lerp(preset.ambient, math.min(brightness, 1))
+	Lighting.OutdoorAmbient = Color3.new():Lerp(preset.outdoorAmbient, math.min(brightness, 1))
+	if brightness > 1 then
+		-- Brighter than the preset: the shadows open too, not only the moon.
+		Lighting.Ambient = preset.ambient:Lerp(Color3.new(1, 1, 1), (brightness - 1) * 0.12)
+		Lighting.OutdoorAmbient = preset.outdoorAmbient:Lerp(Color3.new(1, 1, 1), (brightness - 1) * 0.12)
+	end
 	Lighting.ExposureCompensation = preset.exposure
 	Lighting.GlobalShadows = true
 
@@ -181,6 +204,11 @@ function System:Apply(presetName: string)
 	bloom.Size = 24
 	-- Above 1 only glowing things spill, white walls stay calm.
 	bloom.Threshold = 1.4
+end
+
+-- Back to the light this game begins with.
+function System:Reset()
+	self:Apply(config.preset)
 end
 
 function System:Init(cfg: { [string]: any }, _ctx: any)

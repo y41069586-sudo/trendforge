@@ -131,6 +131,7 @@ export function sample(change: (config: any, area: any) => void = () => {}) {
           { spot: "Pad", kind: "slam", name: "One", say: ["Guide: The wind."] },
           { spot: "Left", kind: "glimpse", stage: "N3", seconds: 1 },
         ],
+        props: [{ spot: "Out", model: "Chest", from: 2, till: 3 }],
         finds: [
           {
             spot: "Sheet",

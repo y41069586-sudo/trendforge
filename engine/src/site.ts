@@ -14,6 +14,8 @@ import { buildThing, buildWorkings, thingProblems } from "./things.ts";
 import { add, dot, unit, type Vec } from "./scene.ts";
 import { joined, mazeAt, mazeProblems, mazeSize } from "./maze.ts";
 import {
+  boardFonts,
+  lettering,
   Building,
   buildingProblems,
   drawBuilding,
@@ -67,6 +69,8 @@ const Placed = z.strictObject({
   scale: z.number().min(0.2).max(16).default(1),
   /** Text on the front of the first part of the model. */
   sign: z.string().min(1).max(24).optional(),
+  /** A lamp, a fire, a lit window: its lightest Neon part lights this many studs around. */
+  shine: z.number().min(4).max(60).optional(),
 });
 /** Somewhere to land: its own ground with what stands on it, front at -z. */
 export const Stop = z.strictObject({
@@ -127,6 +131,26 @@ export const Area = z.strictObject({
   building: Building.optional(),
   /** Named places outside of buildings: x, z, studs above the ground, degrees. */
   spots: Building.shape.spots.removeDefault().optional(),
+  /** Words on walls, house fronts, vans: middle of the board, its front at -z. */
+  boards: z
+    .array(
+      z.strictObject({
+        text: z.string().min(1).max(60),
+        at: z.tuple([
+          z.number().min(-112).max(112),
+          z.number().min(0).max(80),
+          z.number().min(-112).max(112),
+        ]),
+        size: z.tuple([z.number().min(1).max(80), z.number().min(0.5).max(20)]),
+        turn: z.number().min(-360).max(360).default(0),
+        /** Without a colour only the letters are there. */
+        color: hex.optional(),
+        ink: hex.default("e9d9a8"),
+        font: z.enum(boardFonts).default("Merriweather"),
+      }),
+    )
+    .max(40)
+    .optional(),
   /** Everything a designer places by hand, on top of what the role brings. */
   set: z.array(Placed).max(240).optional(),
 });
@@ -274,6 +298,16 @@ const outward: Vec[] = [
   [-1, 0, 0],
 ];
 export const headingOf = (turn: number) => outward[turn];
+/**
+ * Where arriving players look, in quarter turns. A start without a road out of it
+ * is all there is to see, so they look into it and not through its entrance.
+ */
+export const facingOf = (w: World): number => {
+  if (w.facing !== undefined) return w.facing;
+  const turn = w.rooms.find((r) => r.id === w.spawn)?.area?.turn ?? 0;
+  const closed = w.rooms.length > 1 && !w.site?.routes.length;
+  return closed ? (turn + 2) % 4 : turn;
+};
 
 /** The center line of a route as evenly spaced points, bends rounded off. */
 export function sample(site: Site, route: Route, every = 6): Vec[] {
@@ -513,12 +547,17 @@ export function clearance(
 const sidesOf = (a: NonNullable<Room["area"]>) =>
   a.turn % 2 ? [a.depth, a.width] : [a.width, a.depth];
 /** Spots an area needs for its function: x, z, half width, half depth. */
-function reserved(a: NonNullable<Room["area"]>): [string, number[]][] {
+function reserved(
+  a: NonNullable<Room["area"]>,
+  roads = true,
+): [string, number[]][] {
   const [wide, deep] = sidesOf(a);
   // A plaza is walked around, so its middle may hold what the fountain would.
   const free = a.role === "meeting" && a.round ? deep * 0.34 : deep / 2 - 1;
   // Doors and named spots keep a building walkable, see buildingProblems.
   if (a.role === "building") return [];
+  // No road leads to this place, a story brings everybody to its spots.
+  if (!roads && a.spots) return [];
   // A landmark is looked at, only the spot where people arrive stays free.
   const out: [string, number[]][] =
     a.role === "maze"
@@ -588,10 +627,11 @@ export function blocks(
   lines: readonly string[],
   a: NonNullable<Room["area"]>,
   p: Placement,
+  roads = true,
 ): string {
   const [wide, deep] = sidesOf(a);
   const { scale: k = 1, y = 0, turn = 0 } = p;
-  const keep = reserved(a);
+  const keep = reserved(a, roads);
   const t = (turn * Math.PI) / 180;
   for (const part of partsOf(lines)) {
     const [w, h, d] = hull(part).map((v) => (v * k) / 2);
@@ -696,6 +736,7 @@ export function lineProblems(name: string, lines: unknown): string[] {
 }
 /** Models that are missing or stand where players need room. */
 function setProblems(site: Site, rooms: Room[]) {
+  const roads = site.routes.length > 0 || !rooms.some((r) => r.area?.building);
   const out: string[] = [];
   const models = site.models ?? {};
   const known = (name: string, where: string) => {
@@ -725,7 +766,7 @@ function setProblems(site: Site, rooms: Room[]) {
     for (const [i, p] of (r.area!.set ?? []).entries()) {
       const where = `Area ${r.id}, set entry ${i + 1} (${p.model})`;
       if (!known(p.model, where)) continue;
-      const hit = blocks(models[p.model], r.area!, p);
+      const hit = blocks(models[p.model], r.area!, p, roads);
       if (hit) out.push(`${where} blocks ${hit}, move or shrink it`);
     }
   return out;
@@ -1094,6 +1135,9 @@ function mark(m: Node, name: string, frame: Frame, key: string, scale: number) {
 }
 const rounded = (lines: readonly string[]) =>
   lines.filter((l) => /^(ball|egg)\|/.test(l)).length >= 3;
+/** Somebody sculpted it, or it is round enough to calculate a smooth skin. */
+const smoothed = (site: Site, key: string) =>
+  site.figures?.[key] !== undefined || rounded(site.models![key]);
 
 /** One thing to pick up. Its first part is touched, the others vanish with it. */
 function find(put: Put, name: string, parts: Parts, at: number[], k: number) {
@@ -1193,7 +1237,7 @@ export function buildSite(w: World, map: Node, tools: SiteTools) {
         s.scale,
         { solid: false },
       );
-      if (tools.skins && rounded(site.models![s.model]))
+      if (tools.skins && smoothed(site, s.model))
         mark(m, "Sky" + i, turned(flat(at), s.turn), s.model, s.scale);
     });
   }
@@ -2818,6 +2862,22 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   put("Camera", [0, 14, front - 8], [1, 1, 1], "ffffff", "Concrete", {
     ghost: true,
   });
+  a.boards?.forEach((s, i) => {
+    const board = builder(
+      m,
+      turned(flat(add(center, [s.at[0], top + s.at[1], s.at[2]])), s.turn),
+    )(
+      "Words" + i,
+      [0, 0, 0],
+      [s.size[0], s.size[1], 0.2],
+      s.color ?? "ffffff",
+      s.color ? "Wood" : "SmoothPlastic",
+      { solid: false },
+    );
+    if (!s.color)
+      Object.assign(board.$properties as object, { Transparency: 1 });
+    board.Words = lettering(s.text, s.size, s.ink, s.font);
+  });
   if (a.spots) spotMarks(a.spots, put as never, top);
   if (a.building) {
     const models = site.models ?? {};
@@ -2926,7 +2986,8 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     board.Reverse = turnedSign(tools.sign(r.sign));
   }
   // Studs are their own pattern, lines on them look like a sports ground.
-  if (site.ground.material !== "Plastic") trims(a, wide, deep, put, top);
+  if (site.ground.material !== "Plastic")
+    trims(a, wide, deep, put, top, site.routes.length > 0);
   border(
     a,
     wide,
@@ -3032,9 +3093,30 @@ function placeSet(
       s.scale,
       s.y > 12 || hidden.test(s.model) ? { solid: false } : {},
     );
-    if (tools.skins && rounded(site.models![s.model]))
+    if (tools.skins && smoothed(site, s.model))
       mark(m, name, turned({ ...base, at: spot }, s.turn), s.model, s.scale);
     if (s.sign) (m[name + "_P0"] as Node).Sign = tools.sign(s.sign);
+    if (!s.shine) return;
+    const pale = (part: Node) =>
+      (((part.$properties as Node).Color as number[]) ?? []).reduce(
+        (sum, v) => sum + v,
+        0,
+      );
+    const [lit] = Object.keys(m)
+      .filter((k) => k.startsWith(name + "_P"))
+      .map((k) => m[k] as Node)
+      .filter((part) => (part.$properties as Node).Material === "Neon")
+      .sort((p, q) => pale(q) - pale(p));
+    if (lit)
+      lit.Shine = {
+        $className: "PointLight",
+        $properties: {
+          Range: s.shine,
+          Brightness: 1.2,
+          Color: (lit.$properties as Node).Color,
+          Shadows: false,
+        },
+      };
   });
 }
 const turnedSign = (sign: Node): Node => ({
@@ -3047,7 +3129,14 @@ const hidden = /^Find\d+$/;
 const drawn = (a: Look3) =>
   !!a.set?.some((s) => s.model !== "Board" && !hidden.test(s.model));
 /** Paths, planters, lamps and lines that give a plain floor scale and direction. */
-function trims(a: Look3, wide: number, deep: number, put: Put, top: number) {
+function trims(
+  a: Look3 & { spots?: object },
+  wide: number,
+  deep: number,
+  put: Put,
+  top: number,
+  roads: boolean,
+) {
   const accent = a.accent ?? "d8a13b";
   const hard = !["Grass", "Sand", "Snow"].includes(
     a.material ?? padTones[a.role][1],
@@ -3068,7 +3157,8 @@ function trims(a: Look3, wide: number, deep: number, put: Put, top: number) {
       line(s < 0 ? "EdgeF" : "EdgeB", 0, s * (deep / 2 - 2.6), wide - 5.7, 0.5);
     }
   }
-  if (a.role !== "scenery")
+  // A path leads somewhere. A story brings everybody to its places instead.
+  if (a.role !== "scenery" && (roads || !a.spots))
     put(
       "Walk",
       [0, top + 0.01, -deep / 4 - 1],

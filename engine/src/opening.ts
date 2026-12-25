@@ -1,6 +1,6 @@
 import { firstGoal, centerOfRoom } from "./cameras.ts";
 import { add, Scene, sub, unit, type Part, type Vec } from "./scene.ts";
-import { headingOf, rectOf, siteBounds } from "./site.ts";
+import { facingOf, headingOf, rectOf, siteBounds } from "./site.ts";
 import type { Feeling } from "./style.ts";
 import { workspaceFor, type World } from "./world.ts";
 
@@ -162,7 +162,7 @@ export function planOpening(
   const w = spec.world!;
   const home = w.rooms.find((r) => r.id === w.spawn)!;
   const heading = (
-    w.site ? headingOf(w.facing ?? home.area!.turn) : headingOf(w.facing ?? 0)
+    w.site ? headingOf(facingOf(w)) : headingOf(w.facing ?? 0)
   ) as Vec;
   const base = centerOfRoom(w, home);
   const out = home.area

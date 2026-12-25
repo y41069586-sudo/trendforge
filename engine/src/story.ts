@@ -54,6 +54,7 @@ type Chapter = {
     from: number;
     till: number;
   }[];
+  props: { spot: string; model: string; from: number; till: number }[];
   finds: { spot: string; model: string; text: string }[];
 };
 export type Story = {
@@ -205,7 +206,7 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
       }
       const plan = plans.get(to.area);
       if (!plan) return;
-      const free = reached(plan, where.at[0], where.at[1], open);
+      const free = reached(plan, where.at[0], where.at[1], open, 2);
       if (!free.has(to.at[0], to.at[1], 2))
         out.push(
           `${what}: nobody gets from ${Math.round(where.at[0])}, ${Math.round(where.at[1])} to ${name}, shut are ${[...shut].join(", ") || "no doors"}`,
@@ -271,7 +272,7 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
         const house = world?.rooms.find((r) => r.id === where?.area);
         const plan = where && plans.get(where.area);
         const free =
-          plan && where && reached(plan, where.at[0], where.at[1], open);
+          plan && where && reached(plan, where.at[0], where.at[1], open, 2);
         const near = (house?.area?.building?.hides ?? []).filter((h) =>
           free?.has(h.at[0], h.at[1], 3),
         );
@@ -311,6 +312,12 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
       if (s.kind === "glimpse" && (!s.stage || !beast))
         author.push(`${at}: stage says where the creature stands`);
       lines(s.say, at);
+    }
+    for (const p of c.props) {
+      const at = `${here}, ${p.model || "thing"} at ${p.spot}`;
+      place(p.spot, at);
+      if (!p.model) author.push(`${at}: it needs a model`);
+      thing(p.model, at);
     }
     for (const f of c.finds) {
       const at = `${here}, thing to read at ${f.spot}`;
@@ -375,6 +382,8 @@ export function storyMap(systems: { id: string; config: unknown }[]) {
       add(s.stage, `${c.area}: where the surprise shows itself`);
       if (s.kind === "slam") doors.add(s.name);
     }
+    for (const p of c.props)
+      add(p.spot, `${c.area}: ${p.model} stands here from step ${p.from} on`);
     for (const f of c.finds)
       add(f.spot, `${c.area}: something to read lies here`);
     return {
@@ -427,6 +436,7 @@ export function storyModels(systems: { id: string; config: unknown }[]) {
       add(s.model, `players use it: ${s.text}`);
       add(s.placed, `appears once this is done: ${s.text}`);
     }
+    for (const p of c.props) add(p.model, "stands there during some steps");
     for (const f of c.finds) add(f.model, "lies there to be read");
   }
   return out;

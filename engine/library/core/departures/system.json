@@ -104,6 +104,11 @@
       "default": 9,
       "description": "Studs of the board above the spot"
     },
+    "view": {
+      "type": "boolean",
+      "default": true,
+      "description": "While waiting the camera looks in from the open side, so that one sees who comes along. Off for wide open places"
+    },
     "card": {
       "type": "string",
       "maxLength": 40,

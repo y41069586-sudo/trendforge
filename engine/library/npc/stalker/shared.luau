@@ -53,4 +53,8 @@ function M.dread(far: number, state: string, sure: number): number
 	end
 	return math.max(base * 0.55, sure * 0.8)
 end
+-- Hiding helps nobody who is watched while doing it: seen a moment ago, and near.
+function M.slipped(since: number, far: number): boolean
+	return since < 0.9 and far < 26
+end
 return M

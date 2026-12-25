@@ -11,6 +11,7 @@
 	the people and everything on the screen (1280 x 720):
 	  play  meter  flight  outline  reveal  after  window:<id>  area:<id>@<turn>
 	  top: the whole map from above  phone:play  phone:window:<id>: a small phone
+	  scene:<name>@<tenths>: a scene somebody wrote for this game.
 	  act:<n>@<tenths>: plays scenario n of the game up to its last action and
 	  shows what the first player sees so many tenths of a second later
 	Colours of the sky are in `air`. Roblox computes light, labels and avatars
@@ -68,6 +69,30 @@ local function pose(cf: any): { number }
 	end
 	return out
 end
+local client: any = nil
+-- The points of a sculpted mesh, moved to the size of a cube from -0.5 to 0.5.
+local function drawing(id: number): any
+	local shape = client.meshes[id]
+	local far = emulator.roblox.Vector3.new(0.01, 0.01, 0.01)
+	for _, v in shape.points do
+		far = far:Max(emulator.roblox.Vector3.new(math.abs(v.X), math.abs(v.Y), math.abs(v.Z)))
+	end
+	local out = { at = {}, normal = {}, color = {}, faces = {} }
+	local function add(list: { number }, a: number, b: number, c: number)
+		table.insert(list, math.round(a * 1e4) / 1e4)
+		table.insert(list, math.round(b * 1e4) / 1e4)
+		table.insert(list, math.round(c * 1e4) / 1e4)
+	end
+	for n, v in shape.points do
+		add(out.at, v.X / far.X / 2, v.Y / far.Y / 2, v.Z / far.Z / 2)
+		add(out.normal, shape.normals[n].X, shape.normals[n].Y, shape.normals[n].Z)
+		add(out.color, shape.colors[n].R, shape.colors[n].G, shape.colors[n].B)
+	end
+	for _, f in shape.faces do
+		add(out.faces, f[1] - 1, f[2] - 1, f[3] - 1)
+	end
+	return out
+end
 local map = world.workspace:FindFirstChild("Map")
 local people: { [string]: boolean } = {}
 for _, p in world.game:GetService("Players"):GetPlayers() do
@@ -89,7 +114,7 @@ local function number(name: string): number
 end
 -- What the client added to the world is only there for one player.
 local function read(): ({ any }, { any }, { any })
-	local parts, bodies, tags = {}, {}, {}
+	local parts, bodies, tags, lights = {}, {}, {}, {}
 	for _, item in world.workspace:GetDescendants() do
 		if item:IsA("BillboardGui") and item.Enabled then
 			local on = item.Adornee or item.Parent
@@ -107,6 +132,11 @@ local function read(): ({ any }, { any }, { any })
 		end
 		local clear = if item:IsA("BasePart") then 1 - (1 - item.Transparency) * (1 - (item.LocalTransparencyModifier or 0)) else 0
 		if not item:IsA("BasePart") or item:IsA("Terrain") or clear >= 1 and not item:FindFirstChildWhichIsA("SurfaceGui") then
+			-- A lamp nobody sees still lights what stands around it.
+			local light = if item:IsA("BasePart") then lamp(item) else nil
+			if light and light.bright > 0 then
+				table.insert(lights, { cframe = pose(item.CFrame), lamp = light })
+			end
 			continue
 		end
 		local owner = item.Parent
@@ -136,7 +166,7 @@ local function read(): ({ any }, { any }, { any })
 				continue
 			end
 		end
-		local color = item.Color
+		local color = item.Color or emulator.roblox.Color3.new(1, 1, 1)
 		local face = item:FindFirstChildWhichIsA("SurfaceGui")
 		local label = if face then face:FindFirstChildWhichIsA("TextLabel", true) else nil
 		table.insert(parts, {
@@ -153,11 +183,12 @@ local function read(): ({ any }, { any }, { any })
 			sign = if label then label.Text else nil,
 			ink = if label then label.TextColor3:ToHex() else nil,
 			shape = shape(item),
+			drawn = item:GetAttribute("Drawn"),
 			lamp = lamp(item),
 			relief = item:GetAttribute("Relief"),
 		})
 	end
-	return parts, bodies, tags
+	return parts, bodies, tags, lights
 end
 if not process.args[4] then
 	local parts = read()
@@ -168,8 +199,15 @@ end
 
 local r = emulator.roblox
 local me = world.game:GetService("Players"):GetPlayers()[1]
--- Without meshes: the smooth skin of a model hides its parts, a picture needs them.
-local client = require("./client").attach(world, me, true)
+-- Sculpted figures are drawn as they are. Everything else keeps its parts, the
+-- calculated skins over them would only cost time here.
+client = require("./client").attach(world, me)
+local skin = client.system("world/skin")
+if skin then
+	skin.rules.melt = function()
+		return nil
+	end
+end
 world.run(1)
 client.click("PLAY")
 client.settle()
@@ -179,7 +217,13 @@ local ahead = eyes.facing(me, r)
 -- Screen of the picture, a phone is held sideways.
 local wide, tall = 1280, 720
 local function save_(name: string, free: boolean?, from: any?, bare: boolean?)
-	local parts, bodies, tags = read()
+	local parts, bodies, tags, lights = read()
+	local drawings = {}
+	for _, p in parts do
+		if p.drawn and not drawings[tostring(p.drawn)] then
+			drawings[tostring(p.drawn)] = drawing(p.drawn)
+		end
+	end
 	local camera = world.workspace.CurrentCamera
 	local frame, fov = camera.CFrame, camera.FieldOfView
 	if free then
@@ -191,12 +235,16 @@ local function save_(name: string, free: boolean?, from: any?, bare: boolean?)
 	local grade = light:FindFirstChildOfClass("ColorCorrectionEffect")
 	fs.writeFile(target:gsub("%.json$", "") .. "-" .. name:gsub("[:@]", "-") .. ".json", serde.encode("json", {
 		parts = parts,
+		drawings = if next(drawings) then drawings else nil,
 		people = bodies,
 		tags = if bare then {} else tags,
+		lights = lights,
 		view = { wide, tall },
 		ahead = { ahead.X, ahead.Z },
 		camera = { at = pose(frame), fov = fov },
-		air = { color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime, saturation = grade and grade.Saturation or 0, exposure = light.ExposureCompensation, contrast = grade and grade.Contrast or 0 },
+		air = { color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime, saturation = grade and grade.Saturation or 0, exposure = light.ExposureCompensation, contrast = grade and grade.Contrast or 0,
+			-- How far shadows are open, measured against the colour of the air.
+			open = if air then (light.OutdoorAmbient.R + light.OutdoorAmbient.G + light.OutdoorAmbient.B) / math.max(0.05, air.Color.R + air.Color.G + air.Color.B) else nil },
 		screen = if bare then {} else client.rects(wide, tall, true),
 	}))
 	print(name, #parts)
@@ -270,7 +318,63 @@ for name in wanted do
 	local wing, turned = name:match("^area:([%w_]+)@?(%d*)$")
 	local area = map:FindFirstChild(wing or "")
 	local floor = area and area:FindFirstChild("Floor")
-	if floor then
+	local house = world.system("world/building")
+	local home = house and house.House and house:House(wing)
+	if home then
+		local squares, box = {}, {}
+		for z, row in home.plan.rooms do
+			for x, letter in row do
+				if letter ~= "#" and letter ~= "." then
+					local b = box[letter] or { x, z, x, z }
+					box[letter] = { math.min(b[1], x), math.min(b[2], z), math.max(b[3], x), math.max(b[4], z) }
+					squares[letter] = (squares[letter] or 0) + 1
+				end
+			end
+		end
+		local first = nil
+		for letter, n in squares do
+			first = if not first or n > squares[first] then letter else first
+		end
+		local b, p = box[first], home.plan
+		local plan = {
+			low = r.Vector3.new(p.x + (b[1] - 1) * 2, home.y, p.z + (b[2] - 1) * 2),
+			high = r.Vector3.new(p.x + b[3] * 2, home.y, p.z + b[4] * 2),
+		}
+		-- A house is seen from within: its largest room, from one end to the other,
+		-- at the height of somebody's eyes, with the lamps on.
+		house:Power(wing, "", true)
+		local across, deep = plan.high.X - plan.low.X, plan.high.Z - plan.low.Z
+		local along = if across > deep then r.Vector3.new(1, 0, 0) else r.Vector3.new(0, 0, 1)
+		local middle = (plan.low + plan.high) / 2
+		local half = math.max(across, deep) / 2
+		local best, open = nil, -1
+		-- Where most of the room lies free before the eye, across the whole picture.
+		for _, s in { -1, 1 } do
+			for _, off in { 0, 0.18, -0.18, 0.34, -0.34 } do
+				for _, back in { half - 3, half - 9 } do
+					local cross = r.Vector3.new(along.Z, 0, along.X) * math.min(across, deep) * off
+					local eye = middle + along * s * back + cross + r.Vector3.new(0, 8.5 - (middle.Y - plan.low.Y), 0)
+					local look = r.CFrame.lookAt(eye, middle - along * s * half * 0.4 + r.Vector3.new(0, 5 - (middle.Y - plan.low.Y), 0))
+					local far = 0
+					for _, angle in { -44, -30, -15, 0, 15, 30, 44 } do
+						local hit = world.ray(eye, (look * r.CFrame.Angles(0, math.rad(angle), 0)).LookVector * half * 1.6, nil)
+						far += math.min(if hit then (hit.Position - eye).Magnitude else half * 1.6, half)
+					end
+					if far > open + 2 then
+						best, open = look, far
+					end
+				end
+			end
+		end
+		-- Houses far away are not drawn for a player, so somebody has to be there.
+		local root = me.Character.HumanoidRootPart
+		local before = root.CFrame
+		root.CFrame = r.CFrame.new(middle.X, home.y + 3, middle.Z)
+		world.run(1.5)
+		save_(name, true, best, true)
+		root.CFrame = before
+		world.run(0.5)
+	elseif floor then
 		-- From its entrance, as high as the area is deep allows to see all of it.
 		-- Where a house or hedge stands in the way another side shows more.
 		local turns = (tonumber(turned) or 0)
@@ -473,7 +577,10 @@ for n, times in acts do
 			world.system("economy/currency"):Earn(p, "Coins", step.value)
 		elseif act == "go" or act == "use" or act == "touch" then
 			local goal = find(step.at)
-			world.move(p, goal.Position + r.Vector3.new(0, goal.Size.Y / 2 + 3, 0))
+			-- Somebody stands on a thing, but inside of a place that is only marked.
+			local marked = not goal.CanCollide and (goal.Transparency or 0) >= 1
+			local spot = marked and goal.Name:match("^Spot_") ~= nil
+			world.move(p, goal.Position + r.Vector3.new(0, if spot then 0 else goal.Size.Y / 2 * (if marked then -1 else 1) + 3, 0))
 			world.run(if i == last then 0.1 else 0.4)
 			if act == "use" then
 				world.use(p, goal)
@@ -490,6 +597,82 @@ for n, times in acts do
 		save_(`act:{n}@{t}`, world.workspace.CurrentCamera.CameraType ~= r.Enum.CameraType.Scriptable)
 	end
 	world.run(6)
+end
+-- scene:<name>@<tenths>: a scene of the game on its own stage, with its own camera.
+local shows = {}
+for name in wanted do
+	local which, tenths = name:match("^scene:(%w+)@(%d+)$")
+	if which then
+		shows[which] = shows[which] or {}
+		table.insert(shows[which], tonumber(tenths))
+	end
+end
+local stage = client.system("fx/scenes")
+local story = world.system("story/chapters")
+for which, times in if stage then shows else {} do
+	local mark = nil
+	for _, chapter in if story then story.cfg.chapters else {} do
+		for _, step in chapter.steps do
+			if step.scene == which then
+				mark = mark or step.stage
+			elseif step.close == which then
+				mark = mark or step.closeStage
+			end
+		end
+	end
+	local won = if story then story.cfg.win or {} else {}
+	mark = mark or if won.scene == which then won.stage elseif won.secret == which then won.secretStage else nil
+	-- What happens to somebody who is caught happens anywhere, here on the first way of the story.
+	for _, chapter in if story and not mark then story.cfg.chapters else {} do
+		for _, step in chapter.steps do
+			mark = mark or step.stage or step.closeStage or (step.creatureAt or {})[1]
+		end
+	end
+	local part = if mark then map:FindFirstChild("Spot_" .. mark, true) else nil
+	local root = me.Character.HumanoidRootPart
+	local before = root.CFrame
+	local rooms = world.system("world/building")
+	if part then
+		root.CFrame = part.CFrame
+		-- Players got here on foot, so the doors around the stage are open.
+		for id, door in if rooms then rooms:Doors() else {} do
+			if (door.mark.Position - part.Position).Magnitude < 14 then
+				rooms:Unlock(id)
+				rooms:Open(id, 0.1)
+			end
+		end
+		world.run(1.5)
+	end
+	local air = world.system("world/atmosphere")
+	local sky = if won.scene == which then won.sky or "" else ""
+	if air and sky ~= "" then
+		air:Apply(sky)
+	end
+	stage:Play(which, {
+		name = me.DisplayName,
+		stage = if part then r.CFrame.new(part.Position) * part.CFrame.Rotation else nil,
+		at = root.Position + r.Vector3.new(0, -3, -20),
+	})
+	table.sort(times)
+	local from = world.now
+	for _, t in times do
+		world.run(math.max(0, t / 10 - (world.now - from)))
+		save_(`scene:{which}@{t}`)
+	end
+	for _ = 1, 120 do
+		if me:GetAttribute("Watching") == nil then
+			break
+		end
+		world.run(0.5)
+	end
+	if rooms then
+		rooms:Reset()
+	end
+	if air and sky ~= "" then
+		air:Reset()
+	end
+	root.CFrame = before
+	world.run(0.5)
 end
 if pad and (wanted.meter or wanted.flight or wanted.outline or wanted.reveal or wanted.after) then
 	-- Strong enough to get somewhere.

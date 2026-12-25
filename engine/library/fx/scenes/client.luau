@@ -97,6 +97,32 @@ local function others(show: boolean)
 		end
 	end
 end
+-- Whoever stands where somebody of the cast plays is not seen meanwhile.
+local unseen: { [BasePart | Decal]: boolean } = {}
+local function aside(spots: { Vector3 }, reach: number)
+	local now: { [BasePart | Decal]: boolean } = {}
+	for _, p in Players:GetPlayers() do
+		local character = p.Character
+		local root = character and character.PrimaryPart
+		local close = false
+		for _, spot in if root then spots else {} do
+			local way = (root :: BasePart).Position - spot
+			close = close or math.abs(way.Y) < 9 and way.X * way.X + way.Z * way.Z < reach * reach
+		end
+		for _, piece in if close and character then character:GetDescendants() else {} do
+			if piece:IsA("BasePart") or piece:IsA("Decal") then
+				now[piece] = true
+				piece.LocalTransparencyModifier = 1
+			end
+		end
+	end
+	for piece in unseen do
+		if not now[piece] then
+			piece.LocalTransparencyModifier = 0
+		end
+	end
+	unseen = now
+end
 local function controls(on: boolean)
 	pcall(function()
 		local module = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule") :: ModuleScript) :: any
@@ -185,17 +211,21 @@ local function run(scene: any, o: any)
 		end
 		clock = t
 		local f = S.rules.grow(S.rules.at(ready, t, strength, words), large)
+		local spots: { Vector3 } = {}
 		for _, a in f.actors do
 			local actor = cast[a.who]
 			if not actor then
 				continue
 			end
 			local at = stage * CFrame.new(a.at[1], a.at[2], a.at[3]) * CFrame.Angles(0, math.rad(a.turn), math.rad(a.roll))
-			local model = actor.model
-			if model.PrimaryPart then
-				(model.PrimaryPart :: BasePart).CFrame = if a.shown then at else away
+			if a.shown then
+				table.insert(spots, at.Position)
 			end
+			local model = actor.model
 			if actor.rig then
+				if model.PrimaryPart then
+					(model.PrimaryPart :: BasePart).CFrame = if a.shown then at else away
+				end
 				actor.rig.scale = a.scale
 				S.figures:Draw(actor.rig, S.figures:Posed(actor.rig, a, t))
 				S.figures:Hide(actor.rig, if a.shown then 0 else 1)
@@ -204,6 +234,7 @@ local function run(scene: any, o: any)
 				model:PivotTo(if a.shown then at else away)
 			end
 		end
+		aside(spots, 3.4 * math.max(1, large))
 		draw(stage, f.bits)
 		if f.lamp then
 			local holder = lamp.Parent :: BasePart
@@ -224,7 +255,7 @@ local function run(scene: any, o: any)
 			if w then
 				label.Text = S.style:Words(w.text)
 				label.TextColor3 = Color3.fromHex(w.color)
-				label.Position = UDim2.fromScale(0.5, if w.place == "top" then 0.17 elseif w.place == "small" then 0.29 else 0.86)
+				label.Position = UDim2.fromScale(0.5, if w.place == "top" then 0.17 elseif w.place == "small" then 0.29 elseif S.speech then 0.66 else 0.86)
 				local big = if w.place == "top" then 0.14 else 0.09
 				label.Size = UDim2.fromScale(0.9, big)
 				ui.pops[i].Scale = math.clamp(w.k, 0.01, 1.3)
@@ -270,6 +301,7 @@ local function run(scene: any, o: any)
 end
 function S:Clear()
 	draw(CFrame.identity, {})
+	aside({}, 0)
 	lamp.Brightness = 0
 	grade.Brightness, grade.Contrast, grade.TintColor = 0, 0, Color3.new(1, 1, 1)
 	ui.flash.BackgroundTransparency = 1

@@ -294,6 +294,12 @@
                   "default": "",
                   "description": "Spot of that scene"
                 },
+                "sky": {
+                  "type": "enum",
+                  "values": ["", "day", "vivid", "dawn", "dusk", "night", "horror", "space", "underwater"],
+                  "default": "",
+                  "description": "Light of the whole world from here on, a preset of world/atmosphere. Empty keeps it"
+                },
                 "creature": {
                   "type": "enum",
                   "values": ["keep", "away", "still", "roam", "hunt", "pass"],
@@ -464,6 +470,44 @@
               }
             }
           },
+          "props": {
+            "type": "list",
+            "maxItems": 12,
+            "default": [],
+            "description": "Things that only stand there during some steps, such as somebody who waits in a room later on",
+            "items": {
+              "type": "object",
+              "description": "One of them",
+              "fields": {
+                "spot": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "default": "",
+                  "description": "Where it stands"
+                },
+                "model": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Model that stands there"
+                },
+                "from": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 40,
+                  "default": 1,
+                  "description": "From the beginning of this step on"
+                },
+                "till": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 40,
+                  "default": 0,
+                  "description": "Until this step is done, before its closing scene. 0 to the end of the chapter"
+                }
+              }
+            }
+          },
           "finds": {
             "type": "list",
             "maxItems": 12,
@@ -614,6 +658,12 @@
           "maxLength": 40,
           "default": "",
           "description": "Scene of the end"
+        },
+        "sky": {
+          "type": "enum",
+          "values": ["", "day", "vivid", "dawn", "dusk", "night", "horror", "space", "underwater"],
+          "default": "",
+          "description": "Light of the end, such as dawn after a long night. Empty keeps it. The secret scene has the light of the game again"
         },
         "stage": {
           "type": "string",

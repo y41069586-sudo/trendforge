@@ -70,7 +70,47 @@ local function open(path: string)
 	local world: any = { errors = {}, warnings = {}, sent = {}, prompts = {}, now = 0 }
 
 	-- Scheduler with virtual time.
-	local queue: { { at: number, order: number, thread: thread, args: { any } } } = {}
+	-- Whoever waits, as a heap: the next one is always on top. A big game has
+	-- hundreds of them, searching all for every step took most of the time.
+	type Waiting = { at: number, order: number, thread: thread, args: { any }, gone: boolean }
+	local queue: { Waiting } = {}
+	local rows: { [thread]: { Waiting } } = {}
+	local function sooner(a: Waiting, b: Waiting): boolean
+		return a.at < b.at or a.at == b.at and a.order < b.order
+	end
+	local function pop(): Waiting
+		local top = queue[1]
+		local last = table.remove(queue) :: Waiting
+		if #queue > 0 then
+			local i = 1
+			while true do
+				local child = i * 2
+				if child > #queue then
+					break
+				end
+				if child < #queue and sooner(queue[child + 1], queue[child]) then
+					child += 1
+				end
+				if not sooner(queue[child], last) then
+					break
+				end
+				queue[i] = queue[child]
+				i = child
+			end
+			queue[i] = last
+		end
+		local own = rows[top.thread]
+		if own then
+			local k = table.find(own, top)
+			if k then
+				table.remove(own, k)
+			end
+			if #own == 0 then
+				rows[top.thread] = nil
+			end
+		end
+		return top
+	end
 	local order = 0
 	local function resume(thread: thread, ...)
 		local ok, message = coroutine.resume(thread, ...)
@@ -80,7 +120,19 @@ local function open(path: string)
 	end
 	local function push(delay: number, thread: thread, ...)
 		order += 1
-		table.insert(queue, { at = world.now + math.max(0, delay), order = order, thread = thread, args = { ... } })
+		local row: Waiting = { at = world.now + math.max(0, delay), order = order, thread = thread, args = { ... }, gone = false }
+		local i = #queue + 1
+		while i > 1 and sooner(row, queue[i // 2]) do
+			queue[i] = queue[i // 2]
+			i //= 2
+		end
+		queue[i] = row
+		local own = rows[thread]
+		if own then
+			table.insert(own, row)
+		else
+			rows[thread] = { row }
+		end
 	end
 	local function threadOf(f: any): thread
 		return if type(f) == "thread" then f else coroutine.create(f)
@@ -108,11 +160,10 @@ local function open(path: string)
 		return thread
 	end
 	function task.cancel(thread: thread)
-		for i = #queue, 1, -1 do
-			if queue[i].thread == thread then
-				table.remove(queue, i)
-			end
+		for _, row in rows[thread] or {} do
+			row.gone = true
 		end
+		rows[thread] = nil
 	end
 
 	local function signal()
@@ -838,17 +889,13 @@ local function open(path: string)
 	local function advance(seconds: number)
 		local goal = world.now + seconds
 		while true do
-			local best: number? = nil
-			for i, row in queue do
-				local b = if best then queue[best] else nil
-				if not b or row.at < b.at or (row.at == b.at and row.order < b.order) then
-					best = i
-				end
-			end
-			if not best or queue[best].at > goal then
+			if not queue[1] or queue[1].at > goal then
 				break
 			end
-			local row = table.remove(queue, best) :: any
+			local row = pop()
+			if row.gone then
+				continue
+			end
 			world.now = math.max(world.now, row.at)
 			resume(row.thread, table.unpack(row.args))
 		end
@@ -1009,7 +1056,8 @@ local function open(path: string)
 			local map = services.Workspace:FindFirstChild("Map")
 			for _, part in if map then map:GetDescendants() else {} do
 				if part:IsA("BasePart") and part.CanQuery and part.Anchored then
-					table.insert(still :: any, { part = part, at = part.Position, reach = part.Size.Magnitude / 2 })
+					local at = part.Position
+					table.insert(still :: any, { part = part, x = at.X, y = at.Y, z = at.Z, reach = part.Size.Magnitude / 2 })
 				end
 			end
 		end
@@ -1023,6 +1071,8 @@ local function open(path: string)
 			return false
 		end
 		local long = way.Magnitude
+		local fx, fy, fz = from.X, from.Y, from.Z
+		local ux, uy, uz = way.X / long, way.Y / long, way.Z / long
 		local best, hit = 1, nil
 		local function try(part: any)
 			local share =
@@ -1032,9 +1082,11 @@ local function open(path: string)
 			end
 		end
 		for _, row in still :: any do
-			local a = row.at - from
-			local along = math.clamp(a:Dot(way) / long, 0, long)
-			if (a - way.Unit * along).Magnitude <= row.reach and row.part.CanQuery then
+			-- Plain numbers, a scene asks this for every part in every frame.
+			local ax, ay, az, reach = row.x - fx, row.y - fy, row.z - fz, row.reach
+			local along = math.clamp(ax * ux + ay * uy + az * uz, 0, long)
+			local bx, by, bz = ax - ux * along, ay - uy * along, az - uz * along
+			if bx * bx + by * by + bz * bz <= reach * reach and row.part.CanQuery then
 				try(row.part)
 			end
 		end

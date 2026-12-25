@@ -23,6 +23,7 @@ import {
   Site,
   areaCenter,
   buildSite,
+  facingOf,
   headingOf,
   siteProblems,
 } from "./site.ts";
@@ -501,7 +502,7 @@ export function workspaceFor(
       Map: map,
       SpawnLocation: spawnAt(
         [x + ox * out, y - 0.2, z + oz * out],
-        w.facing ?? area.turn,
+        facingOf(w),
       ),
     };
   }

@@ -6,7 +6,7 @@
   "config": {
     "preset": {
       "type": "enum",
-      "values": ["day", "vivid", "dusk", "night", "horror", "space", "underwater"],
+      "values": ["day", "vivid", "dawn", "dusk", "night", "horror", "space", "underwater"],
       "default": "day",
       "description": "Grundstimmung der Welt"
     },

@@ -23,7 +23,7 @@ os.makedirs(out, exist_ok=True)
 H = W * 9 // 16
 # The place around it: {"day": …, "low": …, "ground": …, "things": […]}
 site = film.get("site", {})
-scene = stage({"size": [W, H], "samples": samples, "ground": site.get("ground", "4cc936"), "sunny": 3.4, "ambient": 0.75})
+scene = stage({"size": [W, H], "samples": samples, "ground": None if site.get("place") else site.get("ground", "4cc936"), "sunny": 3.4, "ambient": 0.75})
 scene.render.use_persistent_data = True
 scene.cycles.transparent_max_bounces = 40
 scene.cycles.max_bounces = 3
@@ -32,6 +32,37 @@ scene.render.threads = int(os.environ.get("T", "4"))
 for thing in site.get("things", []):
     place(book, thing, scene)
 sun = scene.objects["Sun"]
+# "place": the real map from scripts/look.py. The stage stands in it at "at", turned by "turn".
+real = site.get("place")
+walls = set()
+if real:
+    stand = film.get("stage", {})
+    # The game turns a stage around the up axis like every part.
+    back_home = (UP @ frame_of([*stand.get("at", [0, 0, 0]), 0, stand.get("turn", 0), 0])).inverted()
+    with bpy.data.libraries.load(real) as (has, wants):
+        wants.objects = [k for k in has.objects if k not in ("Sun", "Camera")]
+    for o in wants.objects:
+        # What was just loaded only knows its own place, its place in the world comes later.
+        o.matrix_world = UP @ back_home @ o.matrix_basis
+        scene.collection.objects.link(o)
+        walls.add(o.name)
+
+
+def clear_view(eye, to):
+    """No wall stands in the picture, like in the game: the camera comes in front of it."""
+    a, b = UP @ Vector(to), UP @ Vector(eye)
+    way, start, tries = b - a, a.copy(), 0
+    while tries < 12:
+        hit, at, _, _, o, _ = scene.ray_cast(bpy.context.evaluated_depsgraph_get(), start, way.normalized(), distance=(b - start).length)
+        if not hit:
+            return eye
+        if o.name in walls:
+            v = UP.inverted() @ (a + (at - a) * 0.92)
+            return [v.x, v.y, v.z]
+        start, tries = at + way.normalized() * 0.02, tries + 1
+    return eye
+
+
 sky = scene.world.node_tree.nodes
 ramp = next(n for n in sky if n.type == "VALTORGB")
 back = sky["Background"]
@@ -89,6 +120,8 @@ def finish(path, f):
     # Neon glows in the game as well (Bloom).
     hot = np.clip((a - 0.74) / 0.26, 0, 1) * a
     a = 1 - (1 - a) * (1 - 0.4 * soft(hot, w / 160)) * (1 - 0.35 * soft(hot, w / 45))
+    if real:
+        a = np.clip(a * (1 + 0.12 * f["dark"]) - 0.42 * f["dark"], 0, 1)
     a = a + (np.array(hexed(f["flashColor"])) - a) * min(0.9, f["flash"]) * 0.85
     im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
     d = ImageDraw.Draw(im)
@@ -96,7 +129,7 @@ def finish(path, f):
         cy, size = {"top": (0.17, 0.115), "small": (0.29, 0.055)}.get(x["place"], (0.86, 0.055))
         size = int(h * size * min(1.3, x["k"]))
         if size > 3:
-            font = ImageFont.truetype(os.environ["FONTS"] + "/FredokaOne.woff2", size)
+            font = ImageFont.truetype(os.environ["FONTS"] + f"/{site.get('font', 'FredokaOne')}.woff2", size)
             s = max(2, int(size * 0.12))
             for dy, fill in ((s * 0.7, "#120a2a"), (0, "#" + x["color"])):
                 d.text((w / 2, h * cy + dy), x["text"], font=font, fill=fill, anchor="mm", stroke_width=s, stroke_fill="#120a2a")
@@ -149,25 +182,28 @@ for n in range(lo, min(hi, len(film["frames"])), step):
     lamps = []
     if f.get("lamp"):
         l = bpy.data.objects.new("L", bpy.data.lights.new("L", "POINT"))
-        l.data.energy = f["lamp"]["power"] * 900
+        # The same measure as the lamps of a place in look.py: brightness 3, range 38.
+        l.data.energy = f["lamp"]["power"] * (3 * 38**2 * 0.8 if real else 900)
         l.data.color = rgbl(f["lamp"]["color"])
         l.data.shadow_soft_size = 1.5
         x, y, z = f["lamp"]["at"]
-        l.location = (x, -(z - 3), y + 1)
+        l.location = (x, -z, y) if real else (x, -(z - 3), y + 1)
         scene.collection.objects.link(l)
         lamps.append(l)
     eye, to = f.get("eye") or [9, 7, -15], f.get("look") or [0, 3, 0]
     s = f["shake"] * 0.12
     to = [v + s * math.sin(n * k) for v, k in zip(to, (2.1, 2.7, 1.7))]
+    if real:
+        eye = clear_view(eye, to)
     look(scene, {"eye": eye, "at": to, "fov": f["fov"]})
-    d = min(1, 1.35 * f["dark"])
+    d = 0 if real else min(1, 1.35 * f["dark"])
     tint = rgbl(f["tint"]) if f["tint"] else np.ones(3) * 0.3
     for i, (day, night) in enumerate((("low", tint * 0.55), ("day", tint * 0.16))):
         c = rgbl(site.get(day, {"low": "c9ecff", "day": "3fa9ff"}[day]))
         ramp.color_ramp.elements[i].color = (*(c * (1 - d) + night * d), 1)
-    sun.data.energy = 3.4 * (1 - d) + 0.9 * d
+    sun.data.energy = site.get("sunny", 3.4) * (1 - d) + 0.9 * d
     sun.data.color = tuple(np.array([1, 0.95, 0.86]) * (1 - d) + (tint * 0.5 + 0.5) * d)
-    back.inputs[1].default_value = 0.75 * (1 - d) + 0.9 * d
+    back.inputs[1].default_value = site.get("ambient", 0.75) * (1 - d) + 0.9 * d
     scene.render.filepath = path + ".tmp.png"
     bpy.ops.render.render(write_still=True)
     finish(path + ".tmp.png", f)

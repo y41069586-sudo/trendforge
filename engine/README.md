@@ -852,3 +852,17 @@ After the map and the abilities stand, two more questions go to the model (`src/
     node scripts/film-scene.ts <spec.json> <info.json> <outdir> all 24 720 4
 
 films the scenes (it needs `bpy`, `FONTS`). `concepts/waschsalon/` holds a complete answer of both roles. These films are Blender previews. Whether meshes load fast enough, how many a phone can show and how it all feels is **not verified in Roblox**.
+
+## Games with a story and an end
+
+Nothing here knows a genre. The blueprint of a game may carry a story (`src/story.ts`), the same parts serve a haunted store, a school play or a bank job.
+
+- **Buildings** (`src/building.ts`, `world/building`): an area with the role `building` is a floor plan with rooms, doors, lamps, places to hide and named spots. The plan is refused if a room cannot be reached, a door has no room for somebody to walk through or things block the way.
+- **Story** (`story/chapters`): chapters with steps (reach, use, gather, code, hide, survive, choose, talk, watch), spoken lines, scenes, doors, lamps, surprises, papers to read, being caught, being freed by a friend, starting again from the last step and an end. `storyProblems` checks the script before anything is built: every spot, door, lamp, model, speaker and scene exists, nobody is sent through a door that is still shut, and a hiding place is always in reach.
+- **Hunter** (`npc/stalker`): sees with eyes in front, hears running and doors, warns, hunts, loses sight, searches. What it looks like comes from the sculptor of this game.
+- **Voice** (`audio/voice`): the free speech of Roblox with a filter per speaker, always with subtitles. Nobody has heard it yet.
+- **Lobby** (`core/departures`, `ui/loading`): players step into something, invite friends and leave together. While they wait the camera looks in from the open side, so that one sees who comes along. Published games send each group into a server of its own. **Teleports and invites cannot be tried without Roblox.**
+
+`lune run scripts/check-story.luau game.rbxlx [solo] [talk] [visit <minutes>]` plays the whole story to the end with two friends or alone, gets caught once on purpose and demands that every step can be done. `scripts/check-client.luau` walks into every building and plays every scene. The critic sees every floor from inside and the scenes of whoever the game is about at two moments each (`shotsOf` in `src/eyes.ts`).
+
+`concepts/schneider/spiele/dont-get-measured/` is a complete game made this way.

@@ -1,0 +1,1272 @@
+{
+  "theme": "A dead department store of 1974 and the tailor who still measures everybody",
+  "genres": [
+    "horror",
+    "story"
+  ],
+  "loop": "Follow Ada's voice and the red thread to the next task, work with your hands, hear the tape ratchet, stop in time and hide, then finish the task, further up in the house each time.",
+  "progression": [
+    "The great hall with the light on, a book to sign, then the dark and three fuses",
+    "The forty-first mannequin bends down: from here on Mr. Hemlock walks the ground floor",
+    "First floor: threads that make noise when cut, a blackout, and a second Ada who lies",
+    "The atelier under the roof: measurement cards, Ada's room, three master threads",
+    "A chase through dye room and back corridor, Ada's last thread, and a dawn outside"
+  ],
+  "sessionMinutes": 20,
+  "feedback": {
+    "body": "Hands hold a thing until it gives, a caught player is lifted to the linen face and turned like a doll",
+    "sound": "A tape measure ratchets before he comes, his waltz tells how far he is, and it stops when he has seen you",
+    "camera": "Through the eyes, a short kick when a door slams, scenes take the view for at most twenty seconds",
+    "numbers": "No numbers. Only the task above, the line of the voice below, and what he has already measured"
+  },
+  "decisions": [
+    {
+      "what": "A yard to meet in",
+      "choice": "Players begin in the delivery yard behind the store, in the rain at night. Three vans with open backs take up to four each, a board above counts 0/4, a telephone box invites friends, a punch clock starts the story anew.",
+      "because": "The customer wants a lobby one walks into something in and brings friends.",
+      "serves": [
+        "wish3",
+        "start",
+        "social"
+      ]
+    },
+    {
+      "what": "The way there",
+      "choice": "A black screen, a needle pulls a red thread across it, his outline stands behind, the title of the chapter and two sentences. Then a scene in front of the store.",
+      "because": "The loading is the first scare and hides the change of place.",
+      "serves": [
+        "wish4",
+        "start"
+      ]
+    },
+    {
+      "what": "Three floors, three chapters",
+      "choice": "Ground floor, first floor and attic are buildings of their own with 11 to 13 furnished rooms in loops, each chapter brings a new kind of task and ends with a way up.",
+      "because": "A house one gets to know and that gets narrower makes the story feel like climbing towards its reason.",
+      "serves": [
+        "place",
+        "wish1",
+        "today"
+      ]
+    },
+    {
+      "what": "Ada speaks",
+      "choice": "A voice from the store loudspeakers gives every task in spoken lines with subtitles. She has a rule: I will never tell you to hold still. In chapter two a second voice with her name breaks it.",
+      "because": "The customer wants a voice that tells players what to do, and trusting it has to be worth something.",
+      "serves": [
+        "wish5",
+        "fresh4",
+        "today"
+      ]
+    },
+    {
+      "what": "One hunter with one rule",
+      "choice": "Mr. Hemlock walks from room to room and hums a slow waltz. His tape ratchets, the humming stops when he has seen somebody, then he runs. He hears running, doors and cutting.",
+      "because": "Players can learn him with their ears, so skill is listening and not luck.",
+      "serves": [
+        "wish2",
+        "skill",
+        "fresh3",
+        "hero"
+      ]
+    },
+    {
+      "what": "Being measured instead of dying",
+      "choice": "Caught once: shoulders. Twice: arms. Three times: height, and the suit fits. Then one stands stiff until a friend cuts one loose, which he hears. If all are stiff only the step begins again.",
+      "because": "That is the special of the concept and it gives friends something to do for one another.",
+      "serves": [
+        "special",
+        "fresh1",
+        "fresh2",
+        "social"
+      ]
+    },
+    {
+      "what": "Places to hide",
+      "choice": "Wardrobes, cubicles, lockers, crates and toy chests stand in every room he walks through, two or more in reach before he first comes. Whoever hides while he looks is pulled out.",
+      "because": "Hiding is the second half of the core and needs to be fair.",
+      "serves": [
+        "wish7",
+        "core"
+      ]
+    },
+    {
+      "what": "The forty-first mannequin",
+      "choice": "In the hall stand real mannequins between the counters. One at the back is too tall. Its price tag has to be read, it carries the name of the reader, then it bends down.",
+      "because": "The surprise uses what everybody walked past for five minutes.",
+      "serves": [
+        "surprise",
+        "wish6",
+        "hero"
+      ]
+    },
+    {
+      "what": "Few frights, all different",
+      "choice": "A door, a lamp, a figure at the end of a corridor, a curtain, a voice. Each happens once and never while somebody reads. Turning points are scenes under twenty seconds.",
+      "because": "Rare frights stay frightening and leave room for the waltz.",
+      "serves": [
+        "wish6",
+        "mood"
+      ]
+    },
+    {
+      "what": "Twelve papers",
+      "choice": "Four in each chapter, off the way. They tell why a father sewed his daughter into the best day of his life. Whoever has read all sees one more scene.",
+      "because": "They answer the questions the voice avoids and are a reason to come back.",
+      "serves": [
+        "week",
+        "today"
+      ]
+    },
+    {
+      "what": "An end one reaches",
+      "choice": "Twenty-two steps, about twenty minutes. The end: the last thread is cut, he comes undone, morning in front of the store, credits, back to the yard. The chapter is saved.",
+      "because": "The customer wants to be able to play it through until one wins.",
+      "serves": [
+        "wish8",
+        "wish1",
+        "tomorrow"
+      ]
+    },
+    {
+      "what": "Through the eyes",
+      "choice": "From the first step into the store until the end the view is first person, in the yard it is free. Scenes borrow the view and give it back where it was.",
+      "because": "A corner one cannot look around is the cheapest and best fright, and friends still see each other in the yard.",
+      "serves": [
+        "camera",
+        "mood"
+      ]
+    },
+    {
+      "what": "Light",
+      "choice": "Almost black, single warm lamps, street light through the shop windows, dark green walls. Only threads are red and only his tape is yellow.",
+      "because": "Two colours that always mean something guide better than arrows.",
+      "serves": [
+        "light",
+        "colours",
+        "mood"
+      ]
+    }
+  ],
+  "ground": {
+    "from": "own",
+    "draw": "Five areas that never see each other, at least 60 studs apart. Yard (role start, 120 x 80): the delivery yard behind the store in the rain. High brick walls with lit windows, a gate with the sign HEMLOCK & DAUGHTER, DELIVERIES, three delivery vans side by side with open backs and ramps, spots Van1 to Van3 inside them, a red telephone box with spot PhoneBox, a punch clock with spot PunchClock, crates, lamps, puddles, demolition signs, a crane above the wall. Street (role scenery, 120 x 64): only for scenes, the front of the store with shop windows full of mannequins, awning, clock, the name in large letters, a wet road, lamps, spot StreetStage before the doors. Ground (role building, 136 x 100): vestibule, great hall 28 studs high with round counter, pillars and mannequins, perfume, shoes, fabrics and tea room around it in loops, behind them corridors, fuse room, staff room, storage, loading dock, lift at the back. Upper (role building): lift, long gallery, menswear, fitting rooms with cubicles, mannequin workshop, toys, portrait studio, returns, a red and a green door at the end. Attic (role building): stairs, atelier with a glass roof and three spools as tall as people, pattern archive, dye room, back corridor, cloth store, Ada's room with bed, microphone and the mannequin in the yellow dress. Doors 14 high because he is 15. Lamp words Hall, Sales, Staff below, Floor, Work above, Studio, Side in the attic. At least two hiding places in every larger room.",
+    "serves": [
+      "place",
+      "wish3",
+      "wish4"
+    ]
+  },
+  "systems": [
+    {
+      "id": "story/chapters",
+      "config": {
+        "view": "first",
+        "chapters": [
+          {
+            "title": "Closing Time",
+            "text": "Hemlock & Daughter. Your last night shift before they tear it down.",
+            "model": "Hemlock",
+            "seconds": 7,
+            "area": "Ground",
+            "spot": "GStart",
+            "on": [
+              "Hall",
+              "Sales",
+              "Staff"
+            ],
+            "steps": [
+              {
+                "kind": "reach",
+                "text": "Go into the great hall",
+                "hint": "Straight on, through the double doors",
+                "spots": [
+                  "HallIn"
+                ],
+                "range": 9,
+                "scene": "Arrival",
+                "stage": "StreetStage",
+                "say": [
+                  "Ada: Come in. Quickly, before the door changes its mind.",
+                  "Ada: I'm Ada. I'm the voice of this house. The loudspeakers are all I have."
+                ],
+                "guide": 30
+              },
+              {
+                "kind": "use",
+                "text": "Sign the night book",
+                "hint": "On the round counter in the middle of the hall",
+                "spots": [
+                  "Book"
+                ],
+                "label": "Sign",
+                "thing": "Night book",
+                "hold": 1.2,
+                "shuts": [
+                  "FrontDoor"
+                ],
+                "say": [
+                  "Ada: The night shift signs in. House rule."
+                ],
+                "after": [
+                  "Ada: Thank you. Nobody has signed that book since 1974.",
+                  "Ada: Oh no. Not the lights. Not so early."
+                ]
+              },
+              {
+                "kind": "gather",
+                "text": "Find 3 fuses in the dark",
+                "hint": "Perfume, tea room and staff room. F is your flashlight",
+                "spots": [
+                  "Fuse1",
+                  "Fuse2",
+                  "Fuse3"
+                ],
+                "label": "Take",
+                "thing": "Fuse",
+                "model": "Fuse",
+                "off": [
+                  "Hall",
+                  "Sales",
+                  "Staff"
+                ],
+                "say": [
+                  "Ada: Somebody pulled the fuses. They'll be lying around.",
+                  "Ada: Perfume. Tea room. Staff room. Mind the mannequins, they've been moved."
+                ],
+                "after": [
+                  "Ada: That's all three. The fuse box is behind the shoe department."
+                ]
+              },
+              {
+                "kind": "use",
+                "text": "Put the fuses in the box",
+                "hint": "Fuse room, behind Shoes",
+                "spots": [
+                  "Box"
+                ],
+                "label": "Push in",
+                "thing": "Fuse box",
+                "model": "FuseBox",
+                "hold": 2,
+                "noise": 30,
+                "after": [
+                  "Ada: Light. Good. Now count the mannequins in the hall for me."
+                ]
+              },
+              {
+                "kind": "use",
+                "text": "Read the price tag of the tall mannequin",
+                "hint": "In the great hall, at the back on the right",
+                "spots": [
+                  "TallOne"
+                ],
+                "label": "Read",
+                "thing": "Price tag",
+                "model": "Hemlock",
+                "hold": 1,
+                "on": [
+                  "Hall",
+                  "Staff"
+                ],
+                "say": [
+                  "Ada: There should be forty.",
+                  "Ada: Why do I count forty-one?"
+                ],
+                "close": "FirstSight",
+                "closeStage": "TallOne"
+              },
+              {
+                "kind": "hide",
+                "text": "Hide! In a wardrobe!",
+                "hint": "Hold still in there until his tape goes quiet",
+                "seconds": 12,
+                "off": [
+                  "Hall"
+                ],
+                "creatureAt": [
+                  "HallBack",
+                  "HallMid",
+                  "HallFront",
+                  "PerfMid"
+                ],
+                "say": [
+                  "Ada: Into a wardrobe. Now!"
+                ],
+                "after": [
+                  "Ada: That was Mr. Hemlock. He made every suit in this house.",
+                  "Ada: He doesn't hurt people. He measures them. Three times, then the suit fits."
+                ]
+              },
+              {
+                "kind": "gather",
+                "text": "Get the lift key from the shoe till",
+                "hint": "Listen: his tape ratchets before you see him",
+                "spots": [
+                  "Key"
+                ],
+                "label": "Take",
+                "thing": "Lift key",
+                "model": "LiftKey",
+                "hold": 1,
+                "creature": "roam",
+                "creatureAt": [
+                  "FarRight"
+                ],
+                "say": [
+                  "Ada: The lift takes you away from him. The key is in the shoe till.",
+                  "Ada: When you hear the tape, stop working and hide."
+                ],
+                "after": [
+                  "Ada: You're good at this. The last ones weren't."
+                ]
+              },
+              {
+                "kind": "use",
+                "text": "Turn the key at the lift",
+                "hint": "At the back of the great hall",
+                "spots": [
+                  "LiftSwitch"
+                ],
+                "label": "Turn",
+                "thing": "Lift",
+                "hold": 2,
+                "noise": 70,
+                "after": [
+                  "Ada: It is old. It is loud. He heard that."
+                ]
+              },
+              {
+                "kind": "reach",
+                "text": "Everybody into the lift!",
+                "hint": "Run. Shift to sprint",
+                "spots": [
+                  "LiftIn"
+                ],
+                "range": 5,
+                "together": true,
+                "opens": [
+                  "LiftDoor"
+                ],
+                "creature": "hunt",
+                "creatureAt": [
+                  "HallFront"
+                ],
+                "guide": 0,
+                "on": [
+                  "Hall"
+                ],
+                "say": [
+                  "Ada: Run!"
+                ],
+                "close": "LiftUp",
+                "closeStage": "LiftIn"
+              }
+            ],
+            "scares": [
+              {
+                "spot": "Fuse2",
+                "range": 9,
+                "kind": "slam",
+                "name": "TeaDoor",
+                "from": 3,
+                "till": 3
+              },
+              {
+                "spot": "PerfMid",
+                "range": 9,
+                "kind": "flicker",
+                "say": [
+                  "Ada: Did you move that one? I didn't think so."
+                ],
+                "from": 3,
+                "till": 3
+              },
+              {
+                "spot": "Box",
+                "range": 12,
+                "kind": "glimpse",
+                "stage": "CorrLeft",
+                "seconds": 1.6,
+                "from": 4,
+                "till": 4
+              },
+              {
+                "spot": "ShoeMid",
+                "range": 8,
+                "kind": "sound",
+                "name": "alert",
+                "from": 7,
+                "till": 7
+              }
+            ],
+            "props": [
+              {
+                "spot": "Box",
+                "model": "FuseBox",
+                "from": 1,
+                "till": 3
+              },
+              {
+                "spot": "Box",
+                "model": "FuseBoxOn",
+                "from": 5,
+                "till": 0
+              }
+            ],
+            "finds": [
+              {
+                "spot": "Note1",
+                "model": "Letter",
+                "title": "Staff notice, 1974",
+                "text": "The tailor is not to be spoken to while he measures. If he says HOLD STILL, please do NOT. Report to the floor manager instead. We have run out of floor managers."
+              },
+              {
+                "spot": "Note2",
+                "model": "Letter",
+                "title": "Order slip",
+                "text": "One dress, yellow. For my Ada, size 8. She turns nine on Sunday. I will make it a little larger. No. I will make it exactly right."
+              },
+              {
+                "spot": "Note3",
+                "model": "Letter",
+                "title": "Newspaper, 3 May 1974",
+                "text": "TAILOR'S DAUGHTER MISSING. Ada Hemlock, 8, was last seen in her father's department store. Her father says that she is at home and that she has not grown."
+              },
+              {
+                "spot": "Note4",
+                "model": "Letter",
+                "title": "Demolition order",
+                "text": "The building is to be empty by dawn. Remove all mannequins. Remark by the foreman: we counted them three times and got three numbers."
+              }
+            ]
+          },
+          {
+            "title": "Everything Must Fit",
+            "text": "First floor. Menswear, toys, fitting rooms. He knows your shoulders by now.",
+            "model": "Hemlock",
+            "seconds": 7,
+            "area": "Upper",
+            "spot": "UStart",
+            "on": [
+              "Floor"
+            ],
+            "steps": [
+              {
+                "kind": "reach",
+                "text": "Walk to the fitting rooms",
+                "hint": "Left of the long gallery, behind Menswear",
+                "spots": [
+                  "FitIn"
+                ],
+                "range": 8,
+                "opens": [
+                  "LiftUpper"
+                ],
+                "say": [
+                  "Ada: One rule for up here. Only one.",
+                  "Ada: I will never tell you to hold still. He does."
+                ],
+                "guide": 35
+              },
+              {
+                "kind": "use",
+                "text": "Look for the shears in the cubicles",
+                "hint": "One of the three curtains",
+                "spots": [
+                  "Cub1",
+                  "Cub2",
+                  "Cub3"
+                ],
+                "label": "Open curtain",
+                "thing": "Cubicle",
+                "hold": 0.8,
+                "say": [
+                  "Ada: His good shears. He leaves them where the last customer stood."
+                ],
+                "after": [
+                  "Ada: You have them. He will miss them soon."
+                ]
+              },
+              {
+                "kind": "use",
+                "text": "Cut the four red threads",
+                "hint": "Menswear, toys, portrait studio, workshop. Every cut is loud",
+                "spots": [
+                  "ThreadA",
+                  "ThreadB",
+                  "ThreadC",
+                  "ThreadD"
+                ],
+                "label": "Cut",
+                "thing": "Red thread",
+                "model": "RedThread",
+                "placed": "ThreadCut",
+                "hold": 2.2,
+                "noise": 55,
+                "creature": "roam",
+                "creatureAt": [
+                  "Workshop"
+                ],
+                "say": [
+                  "Ada: The red threads hold this floor together. They hold him, too.",
+                  "Ada: He hears every cut. Cut, then hide."
+                ],
+                "after": [
+                  "Ada: All four. He is not humming any more. That is not good."
+                ]
+              },
+              {
+                "kind": "survive",
+                "text": "Hold out until the light comes back",
+                "hint": "Hide. He is on this floor",
+                "seconds": 40,
+                "off": [
+                  "Floor",
+                  "Work"
+                ],
+                "creature": "roam",
+                "creatureAt": [
+                  "GalMid"
+                ],
+                "say": [
+                  "Ada: He has pulled the plug on me. Hide, all of you, I'll be ba..."
+                ],
+                "on": []
+              },
+              {
+                "kind": "choose",
+                "text": "Two voices. Which door is right?",
+                "hint": "Ada told you her one rule",
+                "spots": [
+                  "DoorRed",
+                  "DoorGreen"
+                ],
+                "choices": [
+                  "The red door",
+                  "The green door"
+                ],
+                "right": 2,
+                "on": [
+                  "Floor",
+                  "Work"
+                ],
+                "creature": "away",
+                "say": [
+                  "AdaX: There you are. Take the red door, all of you. And hold still for me.",
+                  "Ada: That is not me! Green. Take the green door!"
+                ],
+                "wrong": [
+                  "AdaX: Good. Arms out. Hold still.",
+                  "Ada: He has my voice. Remember my rule!"
+                ],
+                "creatureWrong": "GalMid"
+              },
+              {
+                "kind": "reach",
+                "text": "Up the stairs, all of you!",
+                "hint": "Through the green door",
+                "spots": [
+                  "StairIn"
+                ],
+                "range": 6,
+                "together": true,
+                "opens": [
+                  "GreenDoor"
+                ],
+                "creature": "hunt",
+                "creatureAt": [
+                  "GalFar"
+                ],
+                "guide": 0,
+                "say": [
+                  "Ada: Now he is angry. Run!"
+                ],
+                "after": [
+                  "Ada: You listened to me. Nobody has listened in fifty years."
+                ],
+                "close": "DoorBang",
+                "closeStage": "StairIn"
+              }
+            ],
+            "scares": [
+              {
+                "spot": "Cub2",
+                "range": 6,
+                "kind": "scene",
+                "name": "Curtain",
+                "stage": "Cub2",
+                "from": 2,
+                "till": 2
+              },
+              {
+                "spot": "ToyMid",
+                "range": 8,
+                "kind": "sound",
+                "name": "gate",
+                "say": [
+                  "Ada: The toys do that. They miss the children."
+                ],
+                "from": 3,
+                "till": 3
+              },
+              {
+                "spot": "GalFar",
+                "range": 10,
+                "kind": "glimpse",
+                "stage": "GalNear",
+                "seconds": 1.4,
+                "from": 2,
+                "till": 3
+              },
+              {
+                "spot": "ThreadC",
+                "range": 9,
+                "kind": "flicker",
+                "say": [
+                  "Ada: Do not look into the camera."
+                ],
+                "from": 3,
+                "till": 3
+              }
+            ],
+            "finds": [
+              {
+                "spot": "Note5",
+                "model": "Letter",
+                "title": "Page from a school notebook",
+                "text": "Papa measures me every morning. When the number is the same he is happy. So I bend my knees a little. Ada, 8 1/2"
+              },
+              {
+                "spot": "Note6",
+                "model": "Letter",
+                "title": "Behind a photograph",
+                "text": "Ada, May 1974. Yellow dress. Please hold still, my darling. Only one more minute."
+              },
+              {
+                "spot": "Note7",
+                "model": "Letter",
+                "title": "Workshop report",
+                "text": "We do not order mannequins any more. They are delivered on their own. They come with shoes on."
+              },
+              {
+                "spot": "Note8",
+                "model": "Letter",
+                "title": "Card in a coat pocket",
+                "text": "He let me go after the second time. My arms are still a little long. If you read this: the third time, the suit fits."
+              }
+            ]
+          },
+          {
+            "title": "The Atelier",
+            "text": "Under the roof. Here he began, and here he never stopped.",
+            "model": "Hemlock",
+            "seconds": 7,
+            "area": "Attic",
+            "spot": "AStart",
+            "on": [
+              "Studio",
+              "Side"
+            ],
+            "steps": [
+              {
+                "kind": "reach",
+                "text": "Find his cutting table",
+                "hint": "Through the door, under the glass roof",
+                "spots": [
+                  "TableA"
+                ],
+                "range": 9,
+                "say": [
+                  "Ada: This was his atelier. I used to sit under that table.",
+                  "Ada: My room is at the far end. He locked it with my measurements."
+                ],
+                "guide": 35
+              },
+              {
+                "kind": "code",
+                "text": "Open the door with Ada's measurements",
+                "hint": "Shoulders and arms in the archive, height in the dye room",
+                "spots": [
+                  "CardA",
+                  "CardB",
+                  "CardC"
+                ],
+                "model": "Card",
+                "thing": "Measurement card",
+                "label": "Read",
+                "notes": [
+                  "ADA HEMLOCK. Shoulders: # hands",
+                  "ADA HEMLOCK. Arms: # hands",
+                  "ADA HEMLOCK. Height, every single day: # feet"
+                ],
+                "order": "Shoulders, arms, height",
+                "at": "Pad",
+                "creature": "roam",
+                "creatureAt": [
+                  "FarBack"
+                ],
+                "say": [
+                  "Ada: Three cards. Shoulders, arms, height. They never changed."
+                ],
+                "after": [
+                  "Ada: Now you'll see me. Please don't be scared."
+                ]
+              },
+              {
+                "kind": "reach",
+                "text": "Go into Ada's room",
+                "hint": "The door on the right is open",
+                "spots": [
+                  "AdaRoomIn"
+                ],
+                "range": 7,
+                "opens": [
+                  "AdaDoor"
+                ],
+                "creature": "away",
+                "close": "Daughter",
+                "closeStage": "AdaStand",
+                "guide": 25
+              },
+              {
+                "kind": "use",
+                "text": "Cut the three master threads",
+                "hint": "In the atelier. Hide after every cut",
+                "spots": [
+                  "MasterA",
+                  "MasterB",
+                  "MasterC"
+                ],
+                "label": "Cut",
+                "thing": "Master thread",
+                "model": "MasterThread",
+                "placed": "MasterCut",
+                "hold": 3,
+                "noise": 80,
+                "creature": "roam",
+                "creatureAt": [
+                  "FarLeft3"
+                ],
+                "say": [
+                  "Ada: He wanted me never to outgrow this dress. So I never did.",
+                  "Ada: Three thick threads hold us both here. Cut them. Please."
+                ],
+                "after": [
+                  "Ada: He knows. He is coming through the front."
+                ]
+              },
+              {
+                "kind": "reach",
+                "text": "Run to Ada, the long way round!",
+                "hint": "Dye room, back corridor, cloth store. Follow the thread",
+                "spots": [
+                  "AdaBack"
+                ],
+                "range": 6,
+                "together": true,
+                "shuts": [
+                  "AdaDoor"
+                ],
+                "opens": [
+                  "DyeDoor",
+                  "BackDoor",
+                  "ClothDoor"
+                ],
+                "creature": "hunt",
+                "creatureAt": [
+                  "AtelierFront"
+                ],
+                "guide": 0,
+                "off": [
+                  "Studio"
+                ],
+                "say": [
+                  "Ada: My door is shut. Go round the back. Don't stop!"
+                ]
+              },
+              {
+                "kind": "use",
+                "text": "Let Ada go",
+                "hint": "Cut the last thread, it's the one on her wrist",
+                "spots": [
+                  "AdaThread"
+                ],
+                "label": "Cut the last thread",
+                "thing": "Ada",
+                "hold": 3,
+                "creature": "away",
+                "say": [
+                  "Ada: You came. It is the thin one, on my wrist.",
+                  "Ada: He is at the door. He won't come in. He never could watch me leave."
+                ],
+                "close": "Unravel",
+                "closeStage": "AdaStand"
+              },
+              {
+                "kind": "talk",
+                "text": "",
+                "say": [
+                  "Hemlock: You have grown.",
+                  "Ada: Yes, Papa. The doors are open. Go home, night shift."
+                ],
+                "sky": "dusk",
+                "on": [
+                  "Studio",
+                  "Side"
+                ],
+                "seconds": 2
+              }
+            ],
+            "scares": [
+              {
+                "spot": "CardB",
+                "range": 8,
+                "kind": "slam",
+                "name": "ArchiveDoor",
+                "from": 2,
+                "till": 2
+              },
+              {
+                "spot": "CardC",
+                "range": 9,
+                "kind": "glimpse",
+                "stage": "DyeBack",
+                "seconds": 1.5,
+                "from": 2,
+                "till": 2
+              },
+              {
+                "spot": "MasterB",
+                "range": 9,
+                "kind": "say",
+                "say": [
+                  "AdaX: Hold still.",
+                  "Ada: Don't you dare."
+                ],
+                "from": 4,
+                "till": 4
+              }
+            ],
+            "props": [
+              {
+                "spot": "AdaStand",
+                "model": "AdaDoll",
+                "from": 4,
+                "till": 6
+              }
+            ],
+            "finds": [
+              {
+                "spot": "Note9",
+                "model": "Letter",
+                "title": "Pattern no. 1",
+                "text": "For Ada, one year old. I had to make the sleeves longer three times this month. It frightens me how fast it goes."
+              },
+              {
+                "spot": "Note10",
+                "model": "Letter",
+                "title": "Pattern no. 97",
+                "text": "The dress fits. Today it fits perfectly. If only today would stay. I have thread enough to hold today."
+              },
+              {
+                "spot": "Note11",
+                "model": "Letter",
+                "title": "Tape from the loudspeaker room",
+                "text": "Good evening, dear customers. We are closing. Papa, I know you are listening. I am not cross with you. I only want to go outside."
+              },
+              {
+                "spot": "Note12",
+                "model": "Letter",
+                "title": "Letter without a stamp",
+                "text": "Dad, I outgrew the dress a long time ago. You are the one it still fits. Let us both take it off. Your Ada"
+              }
+            ]
+          }
+        ],
+        "strikes": 3,
+        "strikeText": [
+          "SHOULDERS: MEASURED",
+          "ARMS: MEASURED",
+          "HEIGHT: MEASURED. THE SUIT FITS."
+        ],
+        "caughtScene": "Measured",
+        "freeText": "Cut loose",
+        "heldText": "The suit fits. You cannot move. Call a friend to cut you loose!",
+        "holdSeconds": 60,
+        "lostTitle": "New in the window",
+        "lostText": "The shop window looks lovely tonight. Try again.",
+        "shutText": "It will not open. Not from this side.",
+        "fresh": "PunchClock",
+        "freshText": "Start a new shift",
+        "freshDone": "Clocked out. The next van goes to chapter 1.",
+        "glint": "#d9b13b",
+        "win": {
+          "sky": "dawn",
+          "scene": "Dawn",
+          "stage": "StreetStage",
+          "secret": "Letter",
+          "secretStage": "StreetStage",
+          "title": "You clocked out",
+          "text": "At 6:12 the house came down. The foreman counted the mannequins. There were none.",
+          "seconds": 14,
+          "credits": [
+            "Ada Hemlock, 1965 to this morning",
+            "Mr. Hemlock, tailor",
+            "The night shift: you",
+            "Hold still.",
+            "No. Go home."
+          ]
+        }
+      },
+      "serves": [
+        "wish1",
+        "wish8",
+        "special",
+        "core"
+      ]
+    },
+    {
+      "id": "core/departures",
+      "config": {
+        "places": [
+          {
+            "spot": "Van1",
+            "name": "VAN 1"
+          },
+          {
+            "spot": "Van2",
+            "name": "VAN 2"
+          },
+          {
+            "spot": "Van3",
+            "name": "VAN 3"
+          }
+        ],
+        "reach": 7,
+        "most": 4,
+        "seconds": 25,
+        "soon": 5,
+        "ownServer": true,
+        "invite": "PhoneBox",
+        "inviteText": "Call friends",
+        "inviteMessage": "The night shift is short of people. Who comes along?",
+        "goText": "Drive off",
+        "emptyText": "Get in",
+        "busyText": "On the night shift",
+        "boardHeight": 10,
+        "card": "On the way",
+        "cardText": "Wipers. Rain. Nobody says a word."
+      },
+      "serves": [
+        "wish3",
+        "social",
+        "start"
+      ]
+    },
+    {
+      "id": "ui/loading",
+      "config": {
+        "back": "#0b0d0c",
+        "glow": "#1f2a28",
+        "line": "#b3202c",
+        "point": "needle",
+        "figure": "Hemlock",
+        "shadow": true,
+        "seconds": 6,
+        "tips": [
+          "His tape ratchets before he comes.",
+          "When the humming stops, he has seen somebody.",
+          "Running is loud. Walking is not.",
+          "Three times measured and the suit fits.",
+          "Cutting a friend loose is loud.",
+          "Ada never says: hold still."
+        ]
+      },
+      "serves": [
+        "wish4",
+        "mood"
+      ]
+    },
+    {
+      "id": "audio/voice",
+      "config": {
+        "speakers": [
+          {
+            "key": "Ada",
+            "name": "Ada",
+            "voice": 2,
+            "pitch": 1,
+            "speed": 0.96,
+            "sound": "speaker",
+            "color": "#e8c65a"
+          },
+          {
+            "key": "AdaX",
+            "name": "Ada",
+            "voice": 2,
+            "pitch": -1,
+            "speed": 0.86,
+            "sound": "speaker",
+            "color": "#e8c65a"
+          },
+          {
+            "key": "Hemlock",
+            "name": "Mr. Hemlock",
+            "voice": 1,
+            "pitch": -5,
+            "speed": 0.7,
+            "sound": "whisper",
+            "color": "#c9b8a0"
+          }
+        ]
+      },
+      "serves": [
+        "wish5",
+        "fresh4"
+      ]
+    },
+    {
+      "id": "npc/stalker",
+      "config": {
+        "kind": {
+          "name": "Mr. Hemlock",
+          "model": "Hemlock",
+          "limbs": "Body 1-4 0,7,0;Head 5-8 0,12,0;ArmL 9-10 1,10.6,0;ArmR 11-12 -1,10.6,0;LegL 13-13 0.45,7,0;LegR 14-14 -0.45,7,0",
+          "scale": 1
+        },
+        "walk": 7,
+        "run": 17.5,
+        "sight": 44,
+        "hearing": 1,
+        "reach": 5,
+        "warn": 1.1,
+        "patience": 4,
+        "grace": 10,
+        "flicker": true,
+        "tune": "0 . 7 7 . . -1 . 7 7 . . 2 . 5 5 . . 0 . . . . .",
+        "beat": 0.4,
+        "heard": 95,
+        "loud": 0.4
+      },
+      "serves": [
+        "wish2",
+        "fresh3",
+        "hero",
+        "skill"
+      ]
+    },
+    {
+      "id": "world/building",
+      "config": {
+        "reach": 30
+      },
+      "serves": [
+        "place"
+      ]
+    },
+    {
+      "id": "world/hiding",
+      "config": {},
+      "serves": [
+        "wish7"
+      ]
+    },
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "horror",
+        "brightness": 1.1,
+        "fog": 0.42,
+        "tint": "#dfe9e2"
+      },
+      "serves": [
+        "light",
+        "mood"
+      ]
+    },
+    {
+      "id": "player/abilities",
+      "config": {
+        "capacity": 420,
+        "speed": 23
+      },
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "core/save",
+      "config": {},
+      "serves": [
+        "tomorrow"
+      ]
+    },
+    {
+      "id": "fx/feel",
+      "config": {
+        "mood": "tense",
+        "music": 0.16,
+        "voice": "dread",
+        "effects": 0.7,
+        "camera": 0.8
+      },
+      "serves": [
+        "mood"
+      ]
+    },
+    {
+      "id": "ui/hud",
+      "config": {
+        "accent": "#d9b13b"
+      },
+      "serves": [
+        "wish5"
+      ]
+    },
+    {
+      "id": "ui/menu",
+      "config": {},
+      "serves": [
+        "start"
+      ]
+    }
+  ],
+  "style": {
+    "title": "SpecialElite",
+    "body": "SpecialElite",
+    "panel": "#141a19",
+    "ink": "#efe6cf",
+    "soft": "#b9b29c",
+    "accent": "#d9b13b",
+    "second": "#e0525d",
+    "edge": "#5a5240",
+    "corner": 2,
+    "outline": 1,
+    "lettering": 0,
+    "solid": 0.86,
+    "motion": 0.1,
+    "depth": 0,
+    "gloss": 0,
+    "variety": 0,
+    "frame": "sheet",
+    "catalog": "book",
+    "surface": "none",
+    "presence": "quiet"
+  },
+  "extras": [],
+  "monetization": {
+    "gamePasses": [],
+    "products": []
+  },
+  "use": [],
+  "missing": [],
+  "numbers": {
+    "unit": "steps",
+    "repeat": 52,
+    "minutes": 20,
+    "slow": {
+      "progress": 1,
+      "coins": 0
+    },
+    "fast": {
+      "progress": 1.6,
+      "coins": 0
+    },
+    "why": "One round is one step of the story. Twenty-two steps with way, work and hiding take about twenty minutes, practised groups that split up need about twelve.",
+    "goals": [
+      {
+        "what": "Chapters done",
+        "by": "progress",
+        "values": [
+          9,
+          15,
+          22
+        ],
+        "again": false,
+        "gives": "The next floor, a new loading card, and at the end the morning",
+        "in": "story.steps"
+      },
+      {
+        "what": "Papers read",
+        "by": "progress",
+        "values": [
+          1,
+          4,
+          8,
+          12
+        ],
+        "again": false,
+        "gives": "What happened in 1974, and with all twelve one more scene",
+        "in": "story.finds"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Two friends get into a van and the story begins",
+      "steps": [
+        {
+          "do": "join",
+          "who": "Mia"
+        },
+        {
+          "do": "join",
+          "who": "Ben"
+        },
+        {
+          "do": "wait",
+          "seconds": 2
+        },
+        {
+          "do": "go",
+          "who": "Mia",
+          "at": "Yard/Spot_Van1"
+        },
+        {
+          "do": "go",
+          "who": "Ben",
+          "at": "Yard/Spot_Van1"
+        },
+        {
+          "do": "wait",
+          "seconds": 40
+        },
+        {
+          "do": "expect",
+          "who": "Mia",
+          "attribute": "InStory",
+          "op": "is",
+          "value": 1
+        },
+        {
+          "do": "expect",
+          "who": "Ben",
+          "attribute": "InStory",
+          "op": "is",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "proof": [
+    {
+      "point": "special",
+      "scenario": "Two friends get into a van and the story begins"
+    },
+    {
+      "point": "wish3",
+      "scenario": "Two friends get into a van and the story begins"
+    }
+  ],
+  "open": [
+    {
+      "point": "wish3",
+      "why": "Groups on servers of their own and the invite window only work in the published game, here they are checked against a rebuilt server."
+    },
+    {
+      "point": "fresh3",
+      "why": "Tape, waltz and voices are made of sounds and voices of Roblox. Nobody has listened to them yet."
+    }
+  ]
+}

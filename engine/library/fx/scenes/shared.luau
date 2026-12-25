@@ -311,6 +311,7 @@ function M.at(scene: Scene, t: number, strength: number, words: { [string]: stri
 		end
 	end
 	local later: { { c: Cue, t: number } } = {}
+	local lights: { { c: Cue, t: number } } = {}
 	local shots: { { c: Cue, share: number } } = {}
 	for _, c in scene.cues do
 		if t < c.at then
@@ -321,6 +322,10 @@ function M.at(scene: Scene, t: number, strength: number, words: { [string]: stri
 		if effects[c.what] then
 			if own <= c.long then
 				table.insert(later, { c = c, t = own })
+			end
+		elseif c.what == "light" then
+			if own <= c.long then
+				table.insert(lights, { c = c, t = own })
 			end
 		elseif c.what == "see" then
 			table.insert(shots, { c = c, share = eased(c, t) })
@@ -380,6 +385,11 @@ function M.at(scene: Scene, t: number, strength: number, words: { [string]: stri
 	local function spot(c: Cue): V
 		local a = actors[c.who]
 		return if a then { a.at[1] + c.to[1], a.at[2] + c.to[2], a.at[3] + c.to[3] } else c.to
+	end
+	-- There is one lamp. The last one lit counts, an effect that shines goes first.
+	for _, e in lights do
+		local c = e.c
+		f.lamp = { at = spot(c), color = c.color, power = c.size * fade(e.t, c.long, 0.12, 0.25) }
 	end
 	for i, e in later do
 		local c = e.c

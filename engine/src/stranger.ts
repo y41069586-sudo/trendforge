@@ -51,19 +51,38 @@ export const friendsIn = (spec: GameSpec) =>
       )
     : 0;
 
-function visit(place: string, friends: number, seed: number, minutes: number) {
+/** A story is played from its lobby to its last page, alone and with a friend. */
+const tells = (spec: GameSpec) =>
+  spec.systems.some((s) => s.id === "story/chapters");
+
+function visit(
+  place: string,
+  friends: number,
+  seed: number,
+  minutes: number,
+  story: boolean,
+) {
   return new Promise<Visit>((done, failed) => {
     const run = spawn(
       "lune",
-      [
-        "run",
-        "scripts/stranger.luau",
-        place,
-        String(minutes),
-        "follow",
-        String(seed),
-        String(friends),
-      ],
+      story
+        ? [
+            "run",
+            "scripts/check-story.luau",
+            place,
+            ...(seed === 1 ? ["solo"] : []),
+            "visit",
+            String(minutes),
+          ]
+        : [
+            "run",
+            "scripts/stranger.luau",
+            place,
+            String(minutes),
+            "follow",
+            String(seed),
+            String(friends),
+          ],
       { cwd: ENGINE_DIR, timeout: 240_000, killSignal: "SIGKILL" },
     );
     let out = "",
@@ -87,7 +106,9 @@ export const playTen = (
   minutes = patience.minutes,
 ) =>
   Promise.all(
-    [1, 2].map((seed) => visit(place, friendsIn(spec), seed, minutes)),
+    [1, 2].map((seed) =>
+      visit(place, friendsIn(spec), seed, minutes, tells(spec)),
+    ),
   );
 
 export type Gap = { from: number; to: number };

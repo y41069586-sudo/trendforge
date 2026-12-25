@@ -23,7 +23,10 @@ function S:Show(at: Vector3)
 				end
 			end
 			for _, part in h.mine do
-				part.LocalTransparencyModifier = if near then 0 else 1
+				-- What a smooth figure covers stays hidden, also when it came later.
+				if not part:GetAttribute("Covered") then
+					part.LocalTransparencyModifier = if near then 0 else 1
+				end
 			end
 			for _, light in h.lights do
 				light.Brightness = if near then light:GetAttribute("Own") or light.Brightness else 0
@@ -47,7 +50,7 @@ function S:Start()
 		local text = model:FindFirstChild("Plan")
 		local floor = model:FindFirstChild("Floor")
 		if text and floor and floor:IsA("BasePart") then
-			local h = { at = floor.Position, size = floor.Size, parts = {}, mine = {}, lights = {}, shown = true }
+			local h: any = { at = floor.Position, size = floor.Size, parts = {}, mine = {}, lights = {}, shown = true }
 			for _, node in model:GetDescendants() do
 				if node:IsA("BasePart") and node.Transparency < 1 then
 					table.insert(h.parts, node)
@@ -56,6 +59,15 @@ function S:Start()
 					table.insert(h.lights, node)
 				end
 			end
+			model.DescendantAdded:Connect(function(node)
+				if node:IsA("MeshPart") then
+					table.insert(h.parts, node)
+					if not h.shown then
+						table.insert(h.mine, node)
+						node.LocalTransparencyModifier = 1
+					end
+				end
+			end)
 			table.insert(houses, h)
 		end
 	end

@@ -3,7 +3,9 @@
 -- players: they walk around walls, use what the step asks for and hide when
 -- something hunts them. Then one is caught on purpose until a friend has to help,
 -- both are caught, and at the end the lobby takes the next group.
--- Args: place, optional "solo" to play alone, optional "talk" for a diary.
+-- Args: place, optional "solo" to play alone, optional "talk" for a diary,
+-- optional "visit" with minutes: writes down until the end what a stranger meets
+-- for the first time and when, like scripts/stranger.luau does for other games.
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
@@ -30,11 +32,48 @@ local house = world.system("world/building")
 local hiding = world.system("world/hiding")
 local beast = world.system("npc/stalker")
 local lobby = world.system("core/departures")
-local up = V.new(0, 3, 0)
 local flat = V.new(1, 0, 1)
 
 local seen = { lines = 0, scenes = 0, scares = 0, struck = 0, lost = 0, freed = 0, wrong = 0, finds = 0, hunted = 0, hid = 0 }
 local diary: { string } = {}
+-- For a visit: everything new, everything done, every task, with its second.
+local visit = table.find(process.args, "visit")
+local came = world.now
+local met: { [string]: boolean } = {}
+local news: { { at: number, kind: string, what: string } } = {}
+local deeds: { { at: number, what: string } } = {}
+local tasks: { { at: number, what: string } } = {}
+local still = { seconds = 0, goal = "", at = 0 }
+local answered, task_ = 0, "no goal"
+local function second(): number
+	return math.round((world.now - came) * 10) / 10
+end
+local function answer()
+	local now = second()
+	if now - answered > still.seconds then
+		still = { seconds = now - answered, goal = task_, at = answered }
+	end
+	answered = now
+end
+local function tell(kind: string, what: string)
+	answer()
+	if not met[kind .. what] then
+		met[kind .. what] = true
+		table.insert(news, { at = second(), kind = kind, what = what:sub(1, 80) })
+	end
+end
+do
+	local use = world.use
+	world.use = function(who: any, part: any): boolean
+		local ok = use(who, part)
+		if ok then
+			answer()
+			local prompt = part:FindFirstChildOfClass("ProximityPrompt")
+			table.insert(deeds, { at = second(), what = if prompt then prompt.ActionText else part.Name })
+		end
+		return ok
+	end
+end
 local function note(text: string)
 	table.insert(diary, string.format("%6.1f  %s", world.now, text))
 	if talk then
@@ -43,14 +82,17 @@ local function note(text: string)
 end
 story.Line:Connect(function(who, words)
 	seen.lines += 1
+	tell("message", words)
 	note(`{who}: {words}`)
 end)
 story.Scene:Connect(function(name)
 	seen.scenes += 1
+	tell("scene", name)
 	note(`scene {name}`)
 end)
 story.Scared:Connect(function(_, row)
 	seen.scares += 1
+	tell("message", row.name)
 	note(`surprise {row.kind} {row.name}`)
 end)
 story.Struck:Connect(function(who, n)
@@ -66,13 +108,25 @@ story.Freed:Connect(function(who)
 	note(`{who.Name} is free again`)
 end)
 story.Opened:Connect(function(i, title)
+	tell("place", title)
 	note(`CHAPTER {i} {title}`)
 end)
+-- What nobody read before the group left its floor.
+local unread: { [string]: boolean } = {}
 story.Began:Connect(function(_, n, step)
+	for _, part in world.workspace.Story:GetChildren() do
+		if part.Name:sub(1, 5) == "Read_" and unread[part.Name] == nil then
+			unread[part.Name] = true
+		end
+	end
+	tell("goal", step.text)
+	task_ = step.text
+	table.insert(tasks, { at = second(), what = step.text })
 	note(`step {n} {step.kind} {step.text}`)
 end)
 story.Found:Connect(function()
 	seen.finds += 1
+	tell("message", "something to read " .. seen.finds)
 end)
 if beast then
 	beast.Spotted:Connect(function(who)
@@ -140,7 +194,24 @@ end
 local function near(who: any, to: any, reach: number): boolean
 	return ((at(who) - to) * flat).Magnitude <= reach
 end
-local function hide(who: any): boolean
+-- Looking for a way is the dear part of this check: whoever runs for a hiding
+-- place keeps it for half a second, and a paper behind a door is asked for once a
+-- second.
+local chosen: { [any]: { h: any, at: number } } = {}
+local asked: { [any]: { ok: boolean, at: number } } = {}
+local function reachable(part: any): boolean
+	local old = asked[part]
+	if not old or world.now - old.at > 1 then
+		old = { ok = house:Way(at(p), part.Position) ~= nil, at = world.now }
+		asked[part] = old
+	end
+	return old.ok
+end
+local function closest(who: any): any
+	local old = chosen[who]
+	if old and world.now - old.at < 0.5 then
+		return old.h
+	end
 	-- The closest place nobody sits in.
 	local best, least = nil :: any, math.huge
 	for _, h in house:Hides() do
@@ -162,11 +233,17 @@ local function hide(who: any): boolean
 			end
 		end
 	end
+	chosen[who] = if best then { h = best, at = world.now } else nil
+	return best
+end
+local function hide(who: any): boolean
+	local best = closest(who)
 	if not best then
 		return false
 	end
 	if near(who, best.front, 4) then
 		local area = world.workspace.Map:FindFirstChild(best.area)
+		chosen[who] = nil
 		if world.use(who, area:FindFirstChild("Hide_" .. best.id)) then
 			seen.hid += 1
 			walkers[who] = nil
@@ -224,9 +301,8 @@ local function act(who: any, index: number)
 	if hiding:Hidden(who) then
 		local there = beast and beast:Where()
 		local calm = not there or (at(who) - there).Magnitude > 30 or beast:State() == "still"
-		if w.step.kind == "hide" then
-			calm = false
-		elseif there and beast:State() ~= "roam" and beast:State() ~= "still" and beast:State() ~= "recover" then
+		local busy_beast = there and beast:State() ~= "roam" and beast:State() ~= "still" and beast:State() ~= "recover"
+		if w.step.kind == "hide" or busy_beast then
 			calm = false
 		end
 		if calm or world.now - (idle[who] or 0) > 40 and w.step.kind ~= "hide" then
@@ -242,20 +318,25 @@ local function act(who: any, index: number)
 		end
 	end
 	local escaping = w.step.kind == "reach" and w.step.creature == "hunt"
-	if hunted(who) and not escaping then
-		hide(who)
-		return
-	elseif w.step.kind == "hide" then
+	if hunted(who) and not escaping or w.step.kind == "hide" then
 		hide(who)
 		return
 	end
 	local step = w.step
-	-- One of them reads everything that lies on the way.
-	if who == p and step.kind ~= "survive" and (not beast or beast:State() == "away" or beast:State() == "still") then
+	-- One of them reads everything that lies on the way, the other one waits for that.
+	local there = beast and beast:Where()
+	local quiet = not beast or beast:State() == "away" or beast:State() == "still"
+	if not quiet and there then
+		quiet = beast:State() == "roam" and (at(who) - there).Magnitude > 55
+	end
+	if quiet and step.kind ~= "survive" and step.kind ~= "talk" and p.Parent then
 		for _, part in world.workspace.Story:GetChildren() do
-			if part.Name:sub(1, 5) == "Read_" and not read[part] and house:Way(at(who), part.Position) then
+			if part.Name:sub(1, 5) == "Read_" and not read[part] and reachable(part) then
+				if who ~= p then
+					return
+				end
 				if near(who, part.Position, 5) then
-					read[part] = true
+					read[part], unread[part.Name] = true, false
 					assert(world.use(who, part), `{part.Name} cannot be read`)
 				else
 					go(who, part.Position)
@@ -346,6 +427,11 @@ local function play(limit: number, done: () -> boolean, what: string)
 		end
 		for _, who in group() do
 			tick(who, 0.1)
+			-- Whoever sits in a cupboard while it walks past has enough going on.
+			local there = beast and beast:Where()
+			if visit and there and hiding:Hidden(who) and (at(who) - there).Magnitude < 24 then
+				answer()
+			end
 		end
 		world.run(0.1)
 		if world.now - moved > 60 then
@@ -405,6 +491,24 @@ play(3600, function()
 	return won
 end, "The story")
 evidence.storySeconds = math.floor(world.now - begin)
+if visit then
+	answer()
+	assert(#world.errors == 0, tostring(world.errors[1]))
+	local walked = second()
+	local minutes = math.min(tonumber(process.args[visit + 1]) or 10, walked / 60)
+	print("RISEBRICK_STRANGER " .. serde.encode("json", {
+		minutes = minutes,
+		news = news,
+		stuck = still,
+		walking = 0,
+		waiting = 0,
+		purchases = 0,
+		coins = {},
+		deeds = deeds,
+		goals = tasks,
+	}))
+	process.exit(0)
+end
 evidence.storyChapters = #cfg.chapters
 evidence.storyLines, evidence.storyScenes, evidence.storySurprises = seen.lines, seen.scenes, seen.scares
 evidence.storyHunted, evidence.storyHid, evidence.storyStrikes = seen.hunted, seen.hid, seen.struck
@@ -416,7 +520,13 @@ local finds = 0
 for _, chapter in cfg.chapters do
 	finds += #chapter.finds
 end
-assert(seen.finds >= finds, `Only {seen.finds} of {finds} things to read can be reached`)
+local missed = {}
+for name, open in unread do
+	if open then
+		table.insert(missed, name:sub(6))
+	end
+end
+assert(seen.finds >= finds, `Only {seen.finds} of {finds} things to read can be reached, not {table.concat(missed, ", ")}`)
 world.run(cfg.win.seconds + 8)
 if lobby then
 	assert(not story:Running(), "The story does not end")

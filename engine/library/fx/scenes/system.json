@@ -172,6 +172,7 @@
                     "kick",
                     "dark",
                     "flash",
+                    "light",
                     "words",
                     "say",
                     "sound",
@@ -190,7 +191,7 @@
                     "cracks",
                     "chunks"
                   ],
-                  "description": "act: a movement of a figure. move, turn, grow, shake, show, hide: somebody of the cast. see: the camera. kick: the picture shakes. dark, flash: the light. words, sound. say: somebody of audio/voice speaks, with subtitles. Everything else is an effect"
+                  "description": "act: a movement of a figure. move, turn, grow, shake, show, hide: somebody of the cast. see: the camera. kick: the picture shakes. dark, flash: the whole picture. light: a lamp nobody sees that shines on faces and things around it. words, sound. say: somebody of audio/voice speaks, with subtitles. Everything else is an effect"
                 },
                 "who": {
                   "type": "string",
@@ -214,7 +215,7 @@
                   "min": 0,
                   "max": 120,
                   "default": 1,
-                  "description": "see: distance. grow: factor. shake: degrees. kick 0.1 to 3. dark and flash 0 to 1. Effects: reach in studs"
+                  "description": "see: distance. grow: factor. shake: degrees. kick 0.1 to 3. dark and flash 0 to 1. light 0.1 dim to 1 bright. Effects: reach in studs"
                 },
                 "turn": {
                   "type": "number",

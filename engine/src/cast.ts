@@ -541,6 +541,7 @@ export const sceneHow = [
   "Measures are those of the models. If the one it is about stands much larger in the game, the engine makes the whole stage as large, camera and effects included.",
   "Strength is set by the event. Write numbers for a middle one, the engine makes them smaller or larger.",
   "Whoever the moment is about stays visible in it: smoke, chunks and glow stand beside, behind (+z) or at the feet, never between camera and face. An effect of size 5 is ten studs wide, compare it with the figure. The last second still shows something: what is left, who won, a joke of this idea.",
+  "A dark place swallows its figures: light is a lamp nobody sees, a little in front of the face (-z) and beside it, 0.1 to 0.5. dark over 0.15 for more than a moment leaves nothing to see at night, keep it for the cut at the end.",
   "Colours come from look. Two effects at once are enough, seven are noise. Words are short, in the language of the game.",
 ];
 export const scenesRequest = (o: Idea, spec: GameSpec, last?: Last) => {

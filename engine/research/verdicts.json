@@ -84,6 +84,12 @@
       "said": "Do not make ready-made figures that simply come into every game.",
       "rule": "Figures and big moments are invented for this one idea or left out. Nothing comes from a stock, nothing greets, dances or jumps because figures usually do. A game without living things stays without them.",
       "for": ["concept", "things", "critic"]
+    },
+    {
+      "id": "people-are-sculpted",
+      "said": "The doll and so on looks too vibe coded. And her hair.",
+      "rule": "Everything shaped like a person is sculpted like a real one: right proportions, a modelled face, clothes in layers with folds, hands with fingers, hair in locks with a parting. Blocks with a ball for a head, flat stickers for eyes and hair like a helmet look thrown together, even on dolls and mannequins in the background.",
+      "for": ["things", "critic"]
     }
   ]
 }

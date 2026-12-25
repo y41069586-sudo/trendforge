@@ -39,6 +39,8 @@ export const Building = z.strictObject({
     .array(
       z.strictObject({
         id: key,
+        /** Name of a department or room, on a plate above every door into it. */
+        sign: z.string().min(1).max(24).optional(),
         /** x and z of the left front corner, then of the right back one. */
         box: z.tuple([even, even, even, even]),
         floor: hex,
@@ -297,6 +299,8 @@ export function reached(
   x: number,
   z: number,
   open: (id: string) => boolean,
+  /** Squares around the start that count, for things on a table. */
+  near = 0,
 ) {
   const pass = new Set<string>();
   for (const d of p.doors)
@@ -308,8 +312,11 @@ export function reached(
             : `${i},${d.line - 1}>${i},${d.line}`,
         );
   const [c0, r0] = cellOf(p, x, z);
-  const seen = new Set([`${c0},${r0}`]);
   const queue: [number, number][] = [[c0, r0]];
+  for (let dc = -near; dc <= near; dc++)
+    for (let dr = -near; dr <= near; dr++)
+      if (p.floor[r0 + dr]?.[c0 + dc] === ".") queue.push([c0 + dc, r0 + dr]);
+  const seen = new Set(queue.map(([c, r]) => `${c},${r}`));
   for (const [c, r] of queue)
     for (const [dc, dr] of [
       [1, 0],
@@ -475,6 +482,58 @@ type Put = (
   material?: string,
   look?: Look,
 ) => Record<string, unknown>;
+/** Words painted on a flat side of a part, as large as it allows. */
+export const boardFonts = [
+  "GothamBlack",
+  "Oswald",
+  "Merriweather",
+  "SpecialElite",
+  "Fondamento",
+  "PatrickHand",
+] as const;
+export function lettering(
+  text: string,
+  [w, h]: number[],
+  ink: string,
+  font: string,
+  face = "Front",
+) {
+  const fit = 50 * Math.min(1, 16 / Math.max(w, h));
+  return {
+    $className: "SurfaceGui",
+    $properties: {
+      Face: face,
+      LightInfluence: 0.7,
+      SizingMode: "FixedSize",
+      CanvasSize: [Math.round(w * fit), Math.round(h * fit)],
+    },
+    Words: {
+      $className: "TextLabel",
+      $properties: {
+        Size: {
+          UDim2: [
+            [0.92, 0],
+            [0.84, 0],
+          ],
+        },
+        Position: {
+          UDim2: [
+            [0.04, 0],
+            [0.08, 0],
+          ],
+        },
+        BackgroundTransparency: 1,
+        Text: text,
+        Font: font,
+        TextColor3: [0, 2, 4].map(
+          (i) => parseInt(ink.slice(i, i + 2), 16) / 255,
+        ),
+        TextScaled: true,
+        TextWrapped: true,
+      },
+    },
+  };
+}
 const shade = (c: string, k: number) =>
   [0, 2, 4]
     .map((i) =>
@@ -750,6 +809,36 @@ function door(b: Building, d: Door, put: Put, top: number) {
       stuff,
     );
   box(n + "_Head", 0, h + 0.2, 0, [w + 1.6, 0.8, 1.8], frame, stuff);
+  // Whoever stands before a door reads where it leads.
+  const [p, q] = d.between.map((id) => b.rooms.find((r) => r.id === id)!);
+  const middle = (r: Room) =>
+    across ? r.box[1] + r.box[3] : r.box[0] + r.box[2];
+  for (const [from, to] of [
+    [p, q],
+    [q, p],
+  ]) {
+    if (!to.sign || (from.high ?? b.high) < h + 2.6) continue;
+    const s = middle(from) < middle(to) ? -1 : 1;
+    const wide = Math.min(12, Math.max(6, to.sign.length * 0.62 + 1.4));
+    const v = s * 0.72;
+    const plate = put(
+      `${n}_Sign${s < 0 ? "A" : "B"}`,
+      across
+        ? [d.at, top + h + 1.7, span.line + v]
+        : [span.line + v, top + h + 1.7, d.at],
+      across ? [wide, 1.7, 0.3] : [0.3, 1.7, wide],
+      shade(b.trim, 0.55),
+      "Wood",
+      { solid: false },
+    );
+    plate.Words = lettering(
+      to.sign,
+      [wide, 1.7],
+      "e9d9a8",
+      "Merriweather",
+      across ? (s < 0 ? "Front" : "Back") : s < 0 ? "Left" : "Right",
+    );
+  }
   if (d.kind === "arch") {
     box(n + "_Key", 0, h + 0.3, 0, [1.4, 1.4, 2], shade(b.trim, 1.35), "Wood");
     return;

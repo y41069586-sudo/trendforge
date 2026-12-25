@@ -5,7 +5,7 @@
 geometry.json comes from scripts/geometry.luau. shots.json:
   { "size": [w, h], "samples": 32, "extra": [parts in the same form],
     "shots": [{ "out": "a.png", "eye": [x, y, z], "at": [x, y, z], "fov": 60 }],
-    "sky": "79c8ff", "sun": [0.5, 0.8, -0.4], "sunny": 3.2 }
+    "save": "place.blend", "sky": "79c8ff", "sun": [0.5, 0.8, -0.4], "sunny": 3.2 }
 It needs the free package `bpy`. The result is a Blender preview, never a Roblox screenshot.
 """
 import json
@@ -126,7 +126,11 @@ def relief(name):
 
 shapes = {None: block(), "Wedge": wedge(), "Cylinder": cylinder(), "Ball": ball(), "Egg": ball()}
 groups = {}
+drawings, sculpted = geometry.get("drawings", {}), []
 for p in geometry["parts"] + job.get("extra", []):
+    if str(p.get("drawn")) in drawings:
+        sculpted.append(p)
+        continue
     # Transparency in steps of a tenth, one surface for each. "lit" casts no shadow.
     groups.setdefault(("Relief " + p["relief"] if p.get("relief") else p.get("material", "SmoothPlastic"), round(p.get("clear") or 0, 1), bool(p.get("lit"))), []).append(p)
 
@@ -286,6 +290,39 @@ for (name, clear, lit), parts in groups.items():
         mesh.polygons.foreach_set("material_index", np.array(below, dtype=np.int32))
     scene.collection.objects.link(thing)
 
+# Sculpted figures, one mesh for all copies of the same one.
+moulds, paints = {}, {}
+for p in sculpted:
+    clear = round(p.get("clear") or 0, 1)
+    if clear >= 1:
+        continue
+    material = p.get("material", "SmoothPlastic")
+    key = (str(p["drawn"]), material, clear)
+    if key not in moulds:
+        d = drawings[key[0]]
+        at = np.array(d["at"], dtype=np.float32).reshape(-1, 3)
+        mould = bpy.data.meshes.new("Sculpted")
+        mould.from_pydata(at.tolist(), [], np.array(d["faces"], dtype=np.int32).reshape(-1, 3).tolist())
+        tone = np.array(d["color"], dtype=np.float32).reshape(-1, 3)
+        tone = np.where(tone <= 0.04045, tone / 12.92, ((tone + 0.055) / 1.055) ** 2.4).astype(np.float32)
+        layer = mould.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
+        layer.data.foreach_set("color", np.hstack([tone, np.ones((len(at), 1), dtype=np.float32)]).ravel())
+        mould.polygons.foreach_set("use_smooth", np.ones(len(mould.polygons), dtype=bool))
+        # Normals belong to the real size, the mould is squeezed into a cube.
+        normal = np.array(d["normal"], dtype=np.float32).reshape(-1, 3) * np.array(p["size"], dtype=np.float32)
+        length = np.linalg.norm(normal, axis=1, keepdims=True)
+        mould.normals_split_custom_set_from_vertices((normal / np.maximum(length, 1e-6)).tolist())
+        if (material, clear) not in paints:
+            paints[material, clear] = veiled(surface(material), clear)
+        mould.materials.append(paints[material, clear])
+        moulds[key] = mould
+    c = p["cframe"]
+    thing = bpy.data.objects.new("Sculpted", moulds[key])
+    pose = Matrix((c[3:6], c[6:9], c[9:12])).to_4x4() @ Matrix.Diagonal((*p["size"], 1))
+    pose.translation = Vector(c[:3])
+    thing.matrix_world = UP.to_4x4() @ pose
+    scene.collection.objects.link(thing)
+
 ink = bpy.data.materials.new("Ink")
 ink.use_nodes = True
 def glow(m, color, strength=0.9):
@@ -341,11 +378,11 @@ way = UP @ Vector(job.get("sun", [0.5, 0.8, -0.45]))
 sun.rotation_euler = way.to_track_quat("Z", "Y").to_euler()
 scene.collection.objects.link(sun)
 # Lamps of the game near the camera, so rooms are not darker than they will be.
-near = [UP @ Vector(s["eye"]) for s in job["shots"]]
-lamps = [(min((UP @ Vector(p["cframe"][:3]) - e).length for e in near), i, p) for i, p in enumerate(geometry["parts"]) if p.get("lamp")]
-for far, _, p in sorted(lamps)[:16]:
+near = [UP @ Vector(s["eye"]) for s in job["shots"]] or [Vector((0, 0, 0))]
+lamps = [(min((UP @ Vector(p["cframe"][:3]) - e).length for e in near), i, p) for i, p in enumerate(geometry["parts"] + (geometry.get("lights") or [])) if p.get("lamp")]
+for far, _, p in sorted(lamps)[: job.get("lamps", 16)]:
     lamp = p["lamp"]
-    if far > 220:
+    if far > 220 and job["shots"]:
         break
     light = bpy.data.lights.new("Lamp", "POINT")
     light.color = linear(hexed(lamp["color"]))[:3]
@@ -377,6 +414,9 @@ scene.cycles.max_bounces = 4
 scene.view_settings.view_transform = "Standard"
 scene.render.resolution_x, scene.render.resolution_y = job.get("size", [1280, 720])
 scene.render.image_settings.file_format = "PNG"
+if job.get("save"):
+    # The finished place for scripts/film-scene.py.
+    bpy.ops.wm.save_as_mainfile(filepath=job["save"])
 camera = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
 camera.data.clip_end = 6000
 scene.collection.objects.link(camera)

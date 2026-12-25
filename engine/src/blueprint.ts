@@ -20,6 +20,7 @@ import {
   applyChange,
   Change,
   reviewThings,
+  shownAgain,
   Things,
   type Wanted,
   wantedModels,
@@ -32,6 +33,7 @@ import {
   type Picture,
 } from "./eyes.ts";
 import { plainThings } from "./plain.ts";
+import { looseWords } from "./words.ts";
 import { unpackKit } from "./unpack.ts";
 import { areaCenter, lineProblems } from "./site.ts";
 import { GameSpec, parseSpec, Scenario, Tuned } from "./spec.ts";
@@ -771,6 +773,7 @@ function levelRequest(
       "Model lines: form|x,y,z|w,h,d|rrggbb|Material, optional |tiltx,tilty,tiltz. Forms: box, round (upright cylinder), roundX, roundZ, ball, egg, slope0 to slope3. Ground is y 0.",
       "Use the three colours of look with their exact hex on what matters.",
       "A figure is 5 studs tall and 4 wide. A seat has a seat to sit on, a door is 7 high, a counter 4. What turns or flies carries cabins, benches, handles, never bare balls or plates.",
+      "At night light makes the place: lamps, windows and signs with a Neon part get shine, the studs they light around them. Pools of light with dark between them, brightest where players should go.",
       "No wall shows an empty square of 9 studs, also not at its side or back: windows with frames and sills, beams, shelves, posters, plants. Every building has a path to its door and within 9 studs what its people use: fence, bench, crates, lamp, garden.",
       "People, animals and small stories bring a place to life. Shops and stands carry a name through sign.",
       "Bright, funny and busy games are built like most big Roblox games: ground and large blocks of the material Plastic, which shows studs, small details of SmoothPlastic, trees and hills of stacked blocks, strong plain colours, one calm green. Dark, quiet or realistic concepts use Wood, Brick, Slate and similar and no studs.",
@@ -781,7 +784,12 @@ function levelRequest(
       'Instead of lines a model may name something the engine draws well, in your colours: { "kit": { "kind": "house", … } }. Use it for what surrounds the special things, build the special things yourself.',
     ],
     kit: z.toJSONSchema(Kit, { io: "input" }),
-    ...(last ? { answer: last.world, findings: last.findings } : {}),
+    ...(last
+      ? {
+          answer: shownAgain(last.world, last.findings),
+          findings: last.findings,
+        }
+      : {}),
     schema: last
       ? {
           type: "object",
@@ -988,16 +996,28 @@ async function drawMap(
         last.findings = [...last.findings, "change: " + why.slice(0, 300)];
         continue;
       }
+    if (!drawn || typeof drawn !== "object") {
+      last = {
+        world: drawn ?? {},
+        findings: ["Return the map as world with rooms and site."],
+      };
+      continue;
+    }
     drawn = await drawThings(o, b, drawn);
     const world = unpackKit(drawn);
     const parsed = World.safeParse(world);
     const findings = parsed.success
-      ? [...(await stands(world)), ...plainThings(parsed.data)]
+      ? [
+          ...(await stands(world)),
+          ...plainThings(parsed.data),
+          ...looseWords(parsed.data),
+        ]
       : parsed.error.issues
           .slice(0, 16)
           .map((x) => x.path.join(".") + ": " + x.message);
     if (!findings.length) return { world, drawn };
     last = { world: drawn, findings: findings.slice(0, 16) };
+    o.save(`map-findings-${i + 1}.json`, findings);
   }
   throw Error("No playable map: " + last!.findings.slice(0, 3).join("; "));
 }

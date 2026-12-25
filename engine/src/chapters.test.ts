@@ -43,6 +43,7 @@ test("author and map each hear only what they can put right", () => {
   assert.deepEqual(wanted.chapters[0].openedLater, ["Two"]);
   assert.deepEqual(wanted.chapters[0].lamps, ["Hall", "Back"]);
   assert.deepEqual(Object.keys(storyModels(told.systems)).sort(), [
+    "Chest",
     "Keeper",
     "Key",
     "Sheet",

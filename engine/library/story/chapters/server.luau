@@ -173,7 +173,9 @@ local function scene(list: { Player }, name: string, stage: string, more: any?)
 		if S.stalker then
 			S.stalker:Spare(p, 3)
 		end
-		seconds = math.max(seconds, S.scenes:Play(p, name, o))
+		-- {name} in a scene is whoever watches it.
+		o.name = p.DisplayName
+		seconds = math.max(seconds, S.scenes:Play(p, name, table.clone(o)))
 	end
 	S.Scene:Fire(name)
 	if seconds > 0 then
@@ -402,11 +404,40 @@ local function scare(chapter: any, row: any, p: Player)
 	end
 end
 -- One step from its first line to its last. "done", "again" or "empty".
+-- What stands there only for a while: from the beginning of one step to the end of another.
+local function dress(chapter: any, done: boolean)
+	for _, row in chapter.props do
+		local there = S.Step >= row.from and (row.till == 0 or S.Step < row.till or S.Step == row.till and not done)
+		if there and not row.shown then
+			row.shown = S.models:Make(row.model, {})
+			row.shown.Name = "Prop_" .. row.model
+			row.shown:PivotTo(spot(row.spot))
+			row.shown.Parent = folder
+		elseif row.shown and not there then
+			row.shown:Destroy()
+			row.shown = nil
+		end
+	end
+end
+local function strip()
+	for _, chapter in S.cfg.chapters do
+		for _, row in chapter.props do
+			if row.shown then
+				row.shown:Destroy()
+				row.shown = nil
+			end
+		end
+	end
+end
 local function play(w: Work): string
 	local step = w.step
 	work, lost = w, false
+	dress(w.chapter, false)
 	S.Began:Fire(S.Chapter, S.Step, step)
 	if w.fresh then
+		if step.sky ~= "" and S.air then
+			S.air:Apply(step.sky)
+		end
 		scene(group, step.scene, step.stage)
 		lamps(w.chapter, step)
 		doors(step)
@@ -477,6 +508,7 @@ local function play(w: Work): string
 				letGo(p)
 			end
 		end
+		dress(w.chapter, true)
 		say(step.after)
 		if step.close ~= "" then
 			scene(group, step.close, step.closeStage)
@@ -533,6 +565,7 @@ local function remember(index: number, more: ((any) -> ())?)
 	end
 end
 local function prepare(chapter: any, index: number)
+	strip()
 	S.house:Reset()
 	S.house:Power(chapter.area, "", false)
 	for _, word in chapter.on do
@@ -565,8 +598,12 @@ local function again(w: Work)
 	end)
 end
 local function over()
+	if S.air then
+		S.air:Reset()
+	end
 	card("", "")
 	clean()
+	strip()
 	work = nil
 	if S.stalker then
 		S.stalker:Prey(nil)
@@ -583,10 +620,16 @@ end
 local function win(seconds: number)
 	local cfg = S.cfg.win
 	local all = S.rules.progress(S.found) >= S.total and S.total > 0
+	if cfg.sky ~= "" and S.air then
+		S.air:Apply(cfg.sky)
+	end
 	if cfg.scene ~= "" then
 		scene(group, cfg.scene, cfg.stage)
 	end
 	if cfg.secret ~= "" and all then
+		if cfg.sky ~= "" and S.air then
+			S.air:Reset()
+		end
 		scene(group, cfg.secret, cfg.secretStage)
 	end
 	remember(1, function(story)
@@ -619,6 +662,10 @@ function S:Begin(list: { Player }, from: number?)
 		local d = S.save:Get(p)
 		table.insert(reached, if d and d.story and d.story.at then d.story.at else 1)
 		p:SetAttribute("Strikes", 0)
+		-- What somebody read in an earlier chapter counts, even days later.
+		for key in if d and d.story and d.story.finds then d.story.finds else {} do
+			S.found[key] = true
+		end
 	end
 	local chapters = S.cfg.chapters
 	local index = from or S.rules.first(reached, #chapters)
@@ -631,6 +678,7 @@ function S:Begin(list: { Player }, from: number?)
 			for _, p in group do
 				p:SetAttribute("InStory", index)
 				letGo(p)
+				p:SetAttribute("Strikes", 0)
 			end
 			put(group, chapter.spot)
 		end)
@@ -690,6 +738,7 @@ function S:Init(cfg: any, ctx: any)
 	S.scenes = ctx.systems["fx/scenes"]
 	S.stalker = ctx.systems["npc/stalker"]
 	S.lobby = ctx.systems["core/departures"]
+	S.air = ctx.systems["world/atmosphere"]
 	S.dice = Random.new()
 	S.Chapter, S.Step = 0, 0
 	S.found, S.shelf = {}, {}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -23,7 +23,10 @@ import { load, needsModel, pick, round, store } from "./session.ts";
 
 const engine = fileURLToPath(new URL("..", import.meta.url));
 const at = (name: string) => load(join(engine, "concepts", name));
-const ideas = readdirSync(join(engine, "concepts"));
+// A folder without a set of concepts holds answers of other roles, like waschsalon.
+const ideas = readdirSync(join(engine, "concepts")).filter((name) =>
+  existsSync(join(engine, "concepts", name, "concepts.json")),
+);
 const copy = <T>(x: T) => structuredClone(x);
 const toast = at("toast");
 const [climb, hand, ants] = toast.concepts.map((c) => c.concept);
@@ -72,7 +75,7 @@ const empty = () => ({
 });
 
 test("every stored set still passes the checks it was made with", () => {
-  assert.equal(ideas.length, 7);
+  assert.equal(ideas.length, 8);
   // A named hit is one order. Its single concept was not chosen out of three.
   const order = at("wurf-ei");
   assert.equal(order.concepts.length, 1);

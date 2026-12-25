@@ -162,6 +162,7 @@ local function dress(thing: Instance)
 		local old = piece(i)
 		if old and not look.left[i] then
 			old.LocalTransparencyModifier = 1
+			old:SetAttribute("Covered", true)
 			old.CastShadow = false
 		end
 	end

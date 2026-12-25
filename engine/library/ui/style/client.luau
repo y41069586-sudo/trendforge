@@ -449,7 +449,11 @@ end
 local marks: { [string]: { value: any, at: number } } = {}
 function S:Quiet(key: string, value: any, urgent: boolean?): boolean
 	local mark = marks[key]
-	if not mark or mark.value ~= value then
+	if not mark then
+		-- What somebody starts with is no news.
+		mark = { value = value, at = -math.huge }
+		marks[key] = mark
+	elseif mark.value ~= value then
 		mark = { value = value, at = os.clock() }
 		marks[key] = mark
 	end

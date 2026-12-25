@@ -76,6 +76,18 @@ return function(t: any)
 		t.expect(b.bits[1].size[1]).toBeCloseTo(a.bits[1].size[1] * 3, 0.001)
 		t.expect(b.actors[1].scale).toBe(3)
 	end)
+	t.test("a light shines on somebody, goes along and shows nothing itself", function()
+		local s = scene({
+			cue({ at = 1, long = 2, what = "light", who = "it", to = { 1, 9, -3 }, size = 0.4, color = "ffcc88" }),
+			cue({ at = 0, long = 0, what = "move", who = "it", to = { 6, 0, 0 } }),
+		})
+		t.expect(M.at(s, 0.5, 3).lamp).toBeNil()
+		local f = M.at(s, 2, 3)
+		t.expect((f.lamp :: any).at[1]).toBeCloseTo(7, 0.001)
+		t.expect((f.lamp :: any).power).toBeCloseTo(0.4, 0.001)
+		t.expect(#f.bits).toBe(0)
+		t.expect(M.at(s, 3.5, 3).lamp).toBeNil()
+	end)
 	t.test("words take what the event says", function()
 		local s = scene({ cue({ what = "words", text = "{name} is here {odds}" }) })
 		t.expect(M.at(s, 0.5, 3, { name = "Grumb" }).words[1].text).toBe("Grumb is here ")

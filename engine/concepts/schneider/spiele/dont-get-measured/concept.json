@@ -1,0 +1,131 @@
+{
+  "title": "Don't Get Measured",
+  "pitch": "Ihr seid die Nachtschicht in einem leeren Kaufhaus, und sein alter Schneider nimmt bei jedem Maß: Dreimal gemessen, und ihr steht als Schaufensterpuppe da.",
+  "audience": "Zwei bis vier Freunde mit Kopfhörern, die abends zusammen erschrecken und danach lachen wollen",
+  "mood": "scary",
+  "act": "story",
+  "camera": "first-person",
+  "together": "helping",
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "core": {
+    "seconds": 45,
+    "action": "Einem roten Faden durch dunkle Abteilungen folgen, eine Aufgabe mit den Händen erledigen und beim Klang des Maßbands in den nächsten Schrank springen.",
+    "feels": "Das Ratschen des Maßbands kommt immer vor ihm. Jeder hört es, jeder weiß, was es heißt, und sucht mit den Augen schon den Schrank.",
+    "skill": "Wer geübt ist, hört an der Lautstärke, wie weit er weg ist, arbeitet bis zum letzten Moment weiter und kennt zu jeder Aufgabe den nächsten Schrank."
+  },
+  "start": [
+    {
+      "at": 0,
+      "what": "Regen im Lieferhof bei Nacht. Drei Lieferwagen stehen mit offenen Hecktüren da, über jedem steht 0/4."
+    },
+    {
+      "at": 6,
+      "what": "Du steigst in einen Wagen, deine Freunde steigen dazu, einer drückt auf Losfahren."
+    },
+    {
+      "at": 14,
+      "what": "Schwarzer Bildschirm: Eine Nadel zieht einen roten Faden quer durchs Bild, dahinter steht jemand sehr Dünnes."
+    },
+    {
+      "at": 22,
+      "what": "Ihr steht vor dem Kaufhaus. Ein Lautsprecher knackt, Ada sagt: Kommt rein, bevor die Tür es sich anders überlegt."
+    }
+  ],
+  "special": "Der dünne Schneider bringt dich nicht um, er nimmt Maß, und beim dritten Mal passt der Anzug und deine Freunde müssen dich losschneiden.",
+  "surprise": "Zwischen vierzig Schaufensterpuppen steht eine, die zu groß ist. Einer geht hin und liest das Preisschild, da steht sein eigener Name, und die Puppe beugt sich langsam herunter.",
+  "back": {
+    "today": "Jedes Kapitel endet mit einer offenen Frage: Woher kennt Ada das Haus, und warum sagt sie einmal genau seinen Satz?",
+    "tomorrow": "Euer Kapitel ist gespeichert. Ihr steigt morgen in denselben Wagen und beginnt genau dort.",
+    "week": "Zwölf Zettel erzählen, was 1974 geschah. Wer alle hat, sieht ein anderes Ende, das man nur mit Freunden wirklich absucht."
+  },
+  "social": "Wer dreimal gemessen wurde, steht fest und kann nur noch rufen. Ein Freund schneidet ihn los und macht dabei Lärm, den der Schneider hört.",
+  "look": {
+    "place": "Das Kaufhaus Hemlock & Daughter von 1974 kurz vor dem Abriss: Haupthalle mit Treppe, Herrenabteilung, Spielwaren, Umkleiden und unterm Dach das Atelier.",
+    "light": "Fast schwarz, einzelne warme Lampen, kaltes Straßenlicht durch die Schaufenster",
+    "colours": [
+      {
+        "name": "Fadenrot",
+        "hex": "#b3202c"
+      },
+      {
+        "name": "Maßbandgelb",
+        "hex": "#d9b13b"
+      },
+      {
+        "name": "Nachtgrün",
+        "hex": "#1f2a28"
+      }
+    ],
+    "hero": "Mr. Hemlock: viereinhalb Meter hoch, dünn wie eine Kleiderstange, Arme bis zum Boden, Scheren als Finger, ein Leinengesicht mit langer Naht.",
+    "icon": "Hemlock beugt sich durch einen dunklen Türrahmen, das gelbe Maßband spannt sich aus seiner Hand bis zum Betrachter."
+  },
+  "sale": null,
+  "distance": {
+    "taken": [
+      "Kurze Aufgaben oben im Bild führen durch ein Haus, das man langsam kennenlernt.",
+      "Man versteckt sich in Möbeln, wenn der Verfolger kommt."
+    ],
+    "fresh": [
+      "Gefangen werden heißt gemessen werden: Schultern, Arme, Länge, danach passt der Anzug.",
+      "Festgenähte Freunde schneidet man los, und das Geräusch lockt ihn an.",
+      "Das Maßband verrät ihn: Man hört es ratschen, bevor man ihn sieht.",
+      "Er ahmt die Stimme nach, der man bis dahin vertraut hat, und man muss sie an einem Satz erkennen."
+    ]
+  },
+  "risk": {
+    "what": "Wenn er zu oft kommt, nervt er, und wenn er zu selten kommt, ist es nur ein dunkles Haus.",
+    "test": "Nur das Erdgeschoss mit Sicherungen, ihm und zwei Schränken spielen lassen und zählen, wie oft jemand laut wird."
+  },
+  "engine": {
+    "has": [
+      "story/chapters",
+      "core/departures",
+      "ui/loading",
+      "audio/voice",
+      "npc/stalker",
+      "world/building",
+      "world/hiding",
+      "fx/scenes",
+      "world/atmosphere",
+      "core/save"
+    ],
+    "write": []
+  },
+  "wishes": [
+    {
+      "wish": "ein komplettes Horrorspiel mit Story",
+      "how": "Drei Kapitel und ein Ende: Erdgeschoss, Obergeschoss, Atelier. Es geht um Ada, die ihren Vater endlich loslassen will."
+    },
+    {
+      "wish": "Ein bestimmter Charakter jagt uns, er ist richtig länglich, dünn und scary",
+      "how": "Mr. Hemlock, der Schneider ohne Gesicht, viereinhalb Meter hoch und so dünn wie eine Kleiderstange."
+    },
+    {
+      "wish": "Am Anfang ist eine Lobby, da geht man in etwas rein und kann Freunde einladen, die dann zusammen mit ins Spiel kommen",
+      "how": "Ein Lieferhof im Regen. Man steigt in einen Lieferwagen, eine Telefonzelle lädt Freunde ein."
+    },
+    {
+      "wish": "Dann kommt ein Loading Screen, alles im Horrorstil. Dann wird man irgendwo hingebracht und die ganze Geschichte beginnt",
+      "how": "Eine Nadel zieht einen roten Faden durchs Schwarze, dahinter steht sein Schatten, dazu ein Satz zum Kapitel."
+    },
+    {
+      "wish": "Eine Stimme spricht mit den Spielern, mit Untertiteln, und gibt ihnen Aufgaben: geh dahin, mach das",
+      "how": "Ada spricht über die Kaufhauslautsprecher, jeder Satz steht als Untertitel da, die Aufgabe bleibt oben im Bild."
+    },
+    {
+      "wish": "Es gibt Jumpscares, Cutscenes, auch wenn das Monster kommt",
+      "how": "Vier Szenen an den Wendepunkten, darunter sein erster Auftritt, dazu wenige Schrecken, keiner zweimal gleich."
+    },
+    {
+      "wish": "Plätze, wo man sich versteckt",
+      "how": "Kleiderschränke, Umkleiden und Spielzeugkisten. In jedem Raum, in dem er jagt, stehen mindestens zwei."
+    },
+    {
+      "wish": "Man muss alles durchspielen können, bis man gewinnt",
+      "how": "Etwa 20 Minuten bis zum Morgen. Wer erwischt wird, beginnt den Schritt neu, nicht das Kapitel."
+    }
+  ]
+}

@@ -226,6 +226,9 @@ export function clientGate(result: BuildResult): GateResult {
     "scripts/check-client.luau",
     result.placeFile,
     "RISEBRICK_CLIENT ",
+    [],
+    // Ten scenes and every window on every screen take their time in a big game.
+    120_000,
   );
 }
 

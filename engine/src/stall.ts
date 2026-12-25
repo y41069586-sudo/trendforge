@@ -2,7 +2,14 @@ import { sculptor } from "./creatures.ts";
 import { blend, partsOf, type Line } from "./models.ts";
 import { sceneOf } from "./opening.ts";
 import { centerOf, reach } from "./scene.ts";
-import { areaCenter, blocks, headingOf, sample, siteProblems } from "./site.ts";
+import {
+  areaCenter,
+  blocks,
+  facingOf,
+  headingOf,
+  sample,
+  siteProblems,
+} from "./site.ts";
 import { hull } from "./shapes.ts";
 import { isFear, type Feeling } from "./style.ts";
 import type { World } from "./world.ts";
@@ -438,7 +445,7 @@ function placeModel(
     [0, 0],
   );
   const front = headingOf(a.turn);
-  const ahead = headingOf(world.facing ?? a.turn);
+  const ahead = headingOf(facingOf(world));
   // Between the first player and the camera behind them, see scripts/eye.luau.
   const edge = (front[0] ? a.width : a.depth) / 2 - 8;
   const sight = [0, 5, 10, 15, 20].map((back) => [

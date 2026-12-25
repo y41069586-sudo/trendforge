@@ -62,6 +62,30 @@ export function applyChange(drawn: unknown, answer: unknown): unknown {
   return w;
 }
 
+/**
+ * A map as it is shown again for a correction. A large one holds a hundred
+ * models, only those a finding names are needed in full. Nothing gets lost: the
+ * change is applied to the whole map.
+ */
+export function shownAgain(
+  drawn: unknown,
+  findings: string[],
+  room = 90000,
+): unknown {
+  const w = drawn as Drawn;
+  if (!w?.site?.models || JSON.stringify(w).length <= room) return drawn;
+  const said = findings.join("\n");
+  const models = Object.fromEntries(
+    Object.entries(w.site.models).map(([name, model]) => [
+      name,
+      new RegExp(`\\b${name}\\b`).test(said)
+        ? model
+        : `stays as it is, ${Array.isArray(model) ? model.length + " lines" : Object.keys(model as object)[0]}`,
+    ]),
+  );
+  return { ...w, site: { ...w.site, models } };
+}
+
 export type Wanted = {
   /** The place these things belong to. */
   place: string;

@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { sample } from "./story-sample.ts";
 import { fileURLToPath } from "node:url";
 import { type Design, lookAt, redraw, type Studio } from "./blueprint.ts";
 import {
@@ -65,6 +66,37 @@ test("the series shows the start, the areas, the shop and zones from low to high
   );
 });
 
+test("whoever the game is about is seen in its own scenes, every floor as a place", () => {
+  const story = sample();
+  const scene = (name: string, model?: string) => ({
+    name,
+    seconds: 10,
+    cast: model ? [{ model }] : [],
+  });
+  const shots = shotsOf({
+    ...story,
+    systems: [
+      ...story.systems,
+      {
+        id: "fx/scenes",
+        config: {
+          scenes: [
+            scene("Empty"),
+            scene("Once", "Bird"),
+            scene("First", "Tall"),
+            scene("Second", "Tall"),
+          ],
+        },
+      },
+    ],
+  } as unknown as GameSpec);
+  assert.deepEqual(
+    shots.filter((s) => s.name.startsWith("scene-")).map((s) => s.moment),
+    ["scene:First@45", "scene:First@85", "scene:Second@45", "scene:Second@85"],
+  );
+  assert.ok(shots.some((s) => s.name.startsWith("area-")));
+  assert.ok(!shots.some((s) => s.name === "top"));
+});
 test("a critic must point at a picture that exists and is asked again otherwise", async () => {
   const { concept, prompt } = chosenOf(egg, "1");
   const asked: { role: string; data: Record<string, unknown> }[] = [];

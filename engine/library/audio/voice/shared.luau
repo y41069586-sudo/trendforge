@@ -6,6 +6,20 @@ function M.long(text: string, speed: number): number
 	local marks = select(2, text:gsub("[%.%?!,:;%-]", ""))
 	return math.clamp((0.7 + #text / 15 + marks * 0.16) / math.clamp(speed, 0.5, 2), 1.3, 24)
 end
+-- How high a line stands once it is wrapped. A little generous, no word may hide.
+function M.tall(text: string, wide: number, size: number): number
+	local room = math.max(4, math.floor(wide / (size * 0.56)))
+	local lines, at = 1, 0
+	for word in text:gmatch("%S+") do
+		local long = utf8.len(word) or #word
+		if at > 0 and at + 1 + long > room then
+			lines += 1
+			at = 0
+		end
+		at += long + if at > 0 then 1 else 0
+	end
+	return math.ceil(lines * size * 1.22) + 2
+end
 -- Lines wait for each other. An important one throws out what waits.
 function M.push(queue: { any }, line: any, now: boolean)
 	if now then

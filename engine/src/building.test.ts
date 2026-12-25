@@ -1,0 +1,109 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  Building,
+  buildingProblems,
+  doorSpan,
+  drawBuilding,
+  planOf,
+  reached,
+  shared,
+} from "./building.ts";
+
+const models = {
+  Cupboard: ["block|0,4,0|4,8,3|5a3a26|WoodPlanks"],
+  Table: ["block|0,1.5,0|4,3,4|5a3a26|WoodPlanks"],
+};
+const room = (id: string, box: number[], more = {}) => ({
+  id,
+  box,
+  floor: "4a3a2a",
+  wall: "8a8070",
+  ...more,
+});
+/** Hall, store room on its right, a cellar behind the store. */
+const house = (change = {}) =>
+  Building.parse({
+    trim: "332211",
+    rooms: [
+      room("Hall", [-20, -20, 0, 20]),
+      room("Store", [0, -20, 20, 0], { sign: "Store room" }),
+      room("Cellar", [0, 0, 20, 20]),
+    ],
+    doors: [
+      { id: "ToStore", between: ["Hall", "Store"], at: -10 },
+      {
+        id: "ToCellar",
+        between: ["Store", "Cellar"],
+        at: 10,
+        locked: "It needs a key.",
+      },
+    ],
+    hides: [{ id: "Cup", model: "Cupboard", at: [-17, 10], turn: 90 }],
+    spots: { Start: [-10, 0], Key: [10, -10], End: [10, 10] },
+    ...change,
+  });
+const problems = (b: Building) =>
+  buildingProblems("House", b, [60, 60], models, []);
+
+test("two rooms share the wall between them, and only that", () => {
+  const b = house();
+  const [hall, store, cellar] = b.rooms;
+  assert.deepEqual(
+    [
+      shared(hall, store)?.line,
+      shared(hall, store)?.from,
+      shared(hall, store)?.to,
+    ],
+    [0, -20, 0],
+  );
+  assert.equal(shared(store, cellar)?.line, 0);
+  const span = doorSpan(b, b.doors[0])!;
+  assert.deepEqual([span.a, span.b], [-13, -7]);
+});
+test("a sound house has no findings", () => {
+  assert.deepEqual(problems(house()), []);
+});
+test("what lies behind a locked door is reached with the key only", () => {
+  const b = house();
+  const plan = planOf(b, models, []);
+  const shut = reached(plan, -10, 0, (id) => id !== "ToCellar");
+  const open = reached(plan, -10, 0, () => true);
+  assert.ok(shut.has(10, -10) && !shut.has(10, 10));
+  assert.ok(open.has(10, 10));
+  assert.ok(open.size > shut.size);
+});
+test("a room without a door, a door without a wall and a stolen hiding place are told", () => {
+  const walled = problems(house({ doors: [] })).join("\n");
+  assert.match(walled, /Store|Cellar/);
+  const nowhere = problems(
+    house({
+      doors: [
+        { id: "ToStore", between: ["Hall", "Store"], at: -10 },
+        { id: "Odd", between: ["Hall", "Cellar"], at: -14 },
+      ],
+    }),
+  ).join("\n");
+  assert.match(nowhere, /Odd/);
+  const gone = problems(
+    house({ hides: [{ id: "Cup", model: "Nothing", at: [-17, 10] }] }),
+  ).join("\n");
+  assert.match(gone, /Cup|Nothing/);
+});
+test("the sign of a room hangs in the finished house", () => {
+  const drawn = (b: Building) => {
+    const parts: Record<string, unknown>[] = [];
+    // Signs are fastened to a part after it was put down.
+    const put = (name: string) => {
+      const part: Record<string, unknown> = { name };
+      parts.push(part);
+      return part;
+    };
+    drawBuilding(b, put as unknown as Parameters<typeof drawBuilding>[1], 0);
+    return JSON.stringify(parts);
+  };
+  assert.match(drawn(house()), /Store room/i);
+  const plain = house();
+  delete plain.rooms[1].sign;
+  assert.doesNotMatch(drawn(plain), /Store room/i);
+});

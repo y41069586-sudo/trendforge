@@ -208,7 +208,9 @@ export const figureHow = [
   "Bones name what turns and where: Body first, then Head, Jaw, LegL, ArmL, WingL, TipL, Tail, Fluke, FinL, HornL, EarL, Prop or Halo with parent. A bone or a mirrored piece ending in L gets its twin in R by itself, +x is L. Legs hang on nothing or on Body. The engine walks, runs, flies, swims, hops, attacks, cheers and sleeps with these names, so use them.",
   "One soft piece per bone: its shapes flow into each other by melt (0.1 to 0.6), colours run from below to above when color is a list of three (darker, main, lighter). paints lie on the skin: patch for bellies and cheeks, bands with teeth for stripes, dots. A mouth is a shape with cut.",
   "Eyes decide if it is loved: kind eye, large (a fifth of the head or more), at the front (-z), a little below the middle of the head, mirrored. look bead for small animals, burn for evil ones.",
-  "A strong outline comes first: one part far too big (head, claws, wings, jaw), the rest small. 6 to 20 pieces, tris 2000 to 4000 for creatures, less for things. Neon only for what really glows. stiff true for things.",
+  "Whatever has the form of a person (people, dolls, mannequins, statues) is sculpted too, never blocks with a ball on top. Head 1/6 to 1/7 of an adult, 1/5 of a child, 1/3 only for toys. The face is form, not stickers: a brow, sockets cut out with a wide melt, cheeks, a nose of thin tubes, lips as fine lines. Slim arms bend at the elbow, hands have a palm and fingers and do something. Clothes are layers of their own: collar, lapels, belt, cuffs, a hem that is cut off, folds as thin tubes with a small melt. No two stand alike.",
+  "Hair is never a cap: a dark bed over the skull, over it 20 to 30 tubes from the parting to a pointed end, thick 0.15 to 0.03, melt 0.02, each in a slightly different tone, darker at both ends. A fringe is shorter tubes, a knot is tubes wound around each other. Such a piece may use cells 110 and 3000 to 4000 tris.",
+  "A strong outline comes first: one part far too big (head, claws, wings, jaw), the rest small. 6 to 20 pieces, tris 2000 to 4000 for creatures, 5000 to 11000 for people seen up close, less for things. Neon only for what really glows. stiff true for things.",
 ];
 /** One small creature, complete. Shows the order of things, not a look to copy. */
 export const figureExample = {
@@ -979,7 +981,22 @@ export function partsWithLimbs(recipe: Recipe): {
     const up = parent(name);
     return up && up !== "Body" ? limb(up) : name === "Shell" ? "Body" : name;
   };
-  const kept = all.filter((p) => pattern.test(p.line)).slice(0, 80);
+  // Locks, folds and stitches are for the mesh. As parts only what one sees from
+  // afar stays, and a thing that stands around dozens of times needs even less.
+  const most = recipe.stiff ? 40 : 80;
+  const right = all.filter((p) => pattern.test(p.line));
+  const seen = (p: { line: Line }) => {
+    const [a, b] = p.line
+      .split("|")[2]
+      .split(",")
+      .map(Number)
+      .sort((x, y) => y - x);
+    return a * b;
+  };
+  const large = new Set(
+    [...right].sort((a, b) => seen(b) - seen(a)).slice(0, most),
+  );
+  const kept = right.filter((p) => large.has(p));
   const names = [...new Set(kept.map((p) => limb(p.bone)))];
   const lines: Line[] = [];
   const limbs: string[] = [];

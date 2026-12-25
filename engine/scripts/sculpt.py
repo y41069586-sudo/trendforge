@@ -123,6 +123,11 @@ class Shape:
         c = c @ self.turn.T + self.at
         return c.min(0), c.max(0)
 
+    def beside(self, p):
+        """How far from its box, never more than the true distance of a tube."""
+        low, high = self.box()
+        return np.linalg.norm(np.maximum(0, np.maximum(low - p, p - high)), axis=1)
+
     def far(self, p):
         """Distance and how far along (0..1) for a colour that runs."""
         q = (p - self.at) @ self.turn
@@ -200,7 +205,18 @@ class Body:
         d = np.full(len(p), 1e6, dtype=F)
         tones = np.zeros((len(p), 3), dtype=F)
         for i, s in enumerate(self.add):
-            e, along = s.far(p)
+            if i and s.kind == "tube" and len(p) > 500:
+                # Hair and folds are many thin tubes: whoever is farther from the
+                # box of a tube than from the body so far is not touched by it.
+                gap = s.beside(p)
+                near = (gap <= 0) | (gap < d + max(1e-4, s.melt))
+                if not near.any():
+                    continue
+                e = np.full(len(p), 1e6, dtype=F)
+                along = np.zeros(len(p), dtype=F)
+                e[near], along[near] = s.far(p[near])
+            else:
+                e, along = s.far(p)
             if i == 0:
                 d = e
                 if color:

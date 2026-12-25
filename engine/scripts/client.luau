@@ -143,7 +143,10 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 			assert(not client.no_meshes, "Not allowed in this experience")
 			assert(content.mesh and #content.mesh.faces > 0, "The mesh is empty")
 			table.insert(client.meshes, content.mesh)
-			return i.make(nil, "MeshPart")
+			local part = i.make(nil, "MeshPart")
+			-- Copies of it keep the number, so a picture can draw them.
+			part:SetAttribute("Drawn", #client.meshes)
+			return part
 		end,
 	}
 	client.own = own

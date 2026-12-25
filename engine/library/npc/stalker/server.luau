@@ -17,6 +17,8 @@ local grace: { [Player]: number } = {}
 local hunted: { [Player]: boolean }? = nil
 local places = 0
 local stubborn = false
+-- When it saw somebody slip into a hiding place, 0 if it did not.
+local into: number? = nil
 local passing: (() -> ())? = nil
 local flat = Vector3.new(1, 0, 1)
 
@@ -277,7 +279,7 @@ local function think(dt: number)
 	local found = if now >= blind then look(dt) else nil
 	if state == "warn" then
 		if now >= till then
-			state, begun = "hunt", now
+			state, begun, into = "hunt", now, nil
 			seen = now
 		end
 		return
@@ -296,15 +298,18 @@ local function think(dt: number)
 		end
 		local far = ((root.Position - at) * flat).Magnitude
 		if hidden(p) then
-			if now - seen < 0.9 and far < 26 then
-				-- It saw where they went. A cupboard is no help then.
+			-- It saw where they went. A cupboard is no help then.
+			local slip = into or if S.rules.slipped(now - seen, far) then now else 0
+			if not into and slip > 0 then
+				head(S.house:Free(root.Position))
+			end
+			into = slip
+			if slip > 0 and now - slip < 6 then
 				if far < S.cfg.reach + 5 then
 					S.Dragged:Fire(p)
 					caught(p, root)
 					return
 				end
-				head(root.Position)
-				seen = now
 			elseif not stubborn or now - seen > 1.5 then
 				S.Lost:Fire(p)
 				stubborn = false
@@ -314,6 +319,7 @@ local function think(dt: number)
 				return
 			end
 		else
+			into = nil
 			if stubborn or sees(root.Position) then
 				seen, last = now, root.Position
 			end

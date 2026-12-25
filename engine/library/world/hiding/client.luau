@@ -46,7 +46,8 @@ function S:Init(_cfg: any, ctx: any)
 		g.Enabled = if pose then true else false
 		home = if pose then pose else nil
 		since = os.clock()
-		if camera then
+		-- A scene keeps the camera until it is over, S:Start takes it afterwards.
+		if camera and not Players.LocalPlayer:GetAttribute("Watching") then
 			camera.CameraType = if pose then Enum.CameraType.Scriptable else Enum.CameraType.Custom
 			if pose then
 				camera.CFrame = pose
@@ -57,8 +58,17 @@ end
 function S:Start()
 	RunService.RenderStepped:Connect(function()
 		local camera = workspace.CurrentCamera
-		if not home or not camera or Players.LocalPlayer:GetAttribute("Watching") then
+		if not camera or Players.LocalPlayer:GetAttribute("Watching") then
 			return
+		end
+		if gui and gui.Enabled ~= (home ~= nil) then
+			gui.Enabled = home ~= nil
+		end
+		if not home then
+			return
+		end
+		if camera.CameraType ~= Enum.CameraType.Scriptable then
+			camera.CameraType = Enum.CameraType.Scriptable
 		end
 		local t = os.clock() - since
 		local still = GuiService.ReducedMotionEnabled

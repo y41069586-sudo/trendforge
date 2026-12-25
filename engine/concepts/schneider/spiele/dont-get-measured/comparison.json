@@ -1,0 +1,237 @@
+{
+  "points": [
+    {
+      "point": "core",
+      "kept": "kept",
+      "where": [
+        "story/chapters",
+        "npc/stalker",
+        "world/hiding"
+      ],
+      "because": "Every task sits in a dark department, he roams while it is done, his tape ratchets before he comes and wardrobes stand within reach. The run through the whole story hides nine times."
+    },
+    {
+      "point": "skill",
+      "kept": "kept",
+      "where": [
+        "npc/stalker",
+        "story/chapters"
+      ],
+      "because": "His sounds come from where he is, cutting takes seconds and is loud, whoever knows the next wardrobe cuts until the last moment."
+    },
+    {
+      "point": "start",
+      "kept": "kept",
+      "where": [
+        "core/departures",
+        "ui/loading"
+      ],
+      "because": "Three vans with 0/4 in the rain, friends get in, one drives off, a needle pulls the red thread, then the front of the store and the voice of Ada."
+    },
+    {
+      "point": "special",
+      "kept": "kept",
+      "where": [
+        "story/chapters"
+      ],
+      "because": "Being caught means shoulders, arms, height, the third time one stands still and a friend cuts one loose. Both were played by the two test players."
+    },
+    {
+      "point": "surprise",
+      "kept": "kept",
+      "where": [
+        "story/chapters"
+      ],
+      "because": "Behind the price tag of the tall mannequin waits a scene with the name of whoever reads it, then he bends down."
+    },
+    {
+      "point": "today",
+      "kept": "kept",
+      "where": [
+        "story/chapters"
+      ],
+      "because": "The first chapter ends with him outside the gate, the second with him saying a name through the door, which nobody explains yet."
+    },
+    {
+      "point": "tomorrow",
+      "kept": "kept",
+      "where": [
+        "core/save",
+        "story/chapters",
+        "PunchClock"
+      ],
+      "because": "The chapter is saved per player, the next van goes there, a punch clock begins from the start."
+    },
+    {
+      "point": "week",
+      "kept": "changed",
+      "where": [
+        "story/chapters",
+        "Letter"
+      ],
+      "because": "Twelve papers and a second end are there. One can find them alone as well, friends are only faster."
+    },
+    {
+      "point": "social",
+      "kept": "kept",
+      "where": [
+        "story/chapters"
+      ],
+      "because": "Whoever was measured three times stands still until somebody cuts them loose, the noise goes to his ears."
+    },
+    {
+      "point": "camera",
+      "kept": "kept",
+      "where": [
+        "story/chapters"
+      ],
+      "because": "The story is seen through the own eyes, only scenes and the wait in the van look from outside."
+    },
+    {
+      "point": "mood",
+      "kept": "changed",
+      "where": [
+        "fx/feel",
+        "audio/voice"
+      ],
+      "because": "Everything for the fright is there, but nobody has heard the voice or the sounds yet and no group has played it."
+    },
+    {
+      "point": "place",
+      "kept": "kept",
+      "where": [
+        "Ground",
+        "Upper",
+        "Attic"
+      ],
+      "because": "Great hall with stairs, menswear, toys, fitting rooms and the work room under the roof, each furnished as a department."
+    },
+    {
+      "point": "light",
+      "kept": "kept",
+      "where": [
+        "world/atmosphere",
+        "world/building"
+      ],
+      "because": "Night, warm lamps that go out with the tasks, a flashlight, and dawn at the end."
+    },
+    {
+      "point": "colours",
+      "kept": "kept",
+      "where": [
+        "ui/style",
+        "RedThread"
+      ],
+      "because": "Thread red, tape yellow and night green in walls, cards and signs."
+    },
+    {
+      "point": "hero",
+      "kept": "kept",
+      "where": [
+        "Hemlock"
+      ],
+      "because": "Taller than every door, arms to the floor, shears for fingers, a linen face with a long seam and a tape around the neck."
+    },
+    {
+      "point": "fresh1",
+      "kept": "kept",
+      "where": [
+        "story/chapters"
+      ],
+      "because": "Shoulders, arms, height are written when he gets somebody, the third is the last."
+    },
+    {
+      "point": "fresh2",
+      "kept": "kept",
+      "where": [
+        "story/chapters"
+      ],
+      "because": "Cutting a friend loose takes time and makes a noise he walks to."
+    },
+    {
+      "point": "fresh3",
+      "kept": "changed",
+      "where": [
+        "npc/stalker"
+      ],
+      "because": "The tape comes from where he walks before he is seen and the humming stops when he has seen somebody. Nobody has listened to these sounds yet."
+    },
+    {
+      "point": "fresh4",
+      "kept": "kept",
+      "where": [
+        "story/chapters"
+      ],
+      "because": "Two voices named Ada call to two doors, the false one says hold still, which Ada promised never to say."
+    },
+    {
+      "point": "wish1",
+      "kept": "kept",
+      "where": [
+        "story/chapters"
+      ],
+      "because": "Three chapters, 22 steps and an end in which Ada lets her father go."
+    },
+    {
+      "point": "wish2",
+      "kept": "kept",
+      "where": [
+        "Hemlock",
+        "npc/stalker"
+      ],
+      "because": "Mr. Hemlock hunts, he is drawn for this game only and very long and thin."
+    },
+    {
+      "point": "wish3",
+      "kept": "changed",
+      "where": [
+        "core/departures"
+      ],
+      "because": "Vans, seats, invite and a telephone box are there. Inviting and a server for each group can only be tried on Roblox itself."
+    },
+    {
+      "point": "wish4",
+      "kept": "kept",
+      "where": [
+        "ui/loading"
+      ],
+      "because": "Needle, red thread, his shadow and a sentence for each chapter."
+    },
+    {
+      "point": "wish5",
+      "kept": "kept",
+      "where": [
+        "audio/voice",
+        "story/chapters"
+      ],
+      "because": "Ada speaks 48 lines with subtitles, the task stays at the top with a hint for whoever is stuck."
+    },
+    {
+      "point": "wish6",
+      "kept": "kept",
+      "where": [
+        "fx/scenes",
+        "story/chapters"
+      ],
+      "because": "Ten scenes with his first appearance, the gate, the door and the end, and eleven small frights that differ."
+    },
+    {
+      "point": "wish7",
+      "kept": "kept",
+      "where": [
+        "world/hiding",
+        "world/building"
+      ],
+      "because": "Wardrobes, cubicles and toy chests, the check refuses a hunt with fewer than two in reach."
+    },
+    {
+      "point": "wish8",
+      "kept": "changed",
+      "where": [
+        "story/chapters"
+      ],
+      "because": "It can be played to the end alone and with friends. The test player needs about ten minutes, people who look around will need longer, twenty are not proven."
+    }
+  ],
+  "missed": "Twenty minutes are promised, a fast player is through in ten. And the fright itself is a promise until somebody has heard the tape and the two voices with headphones."
+}
