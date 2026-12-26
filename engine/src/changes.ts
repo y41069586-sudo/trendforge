@@ -31,6 +31,7 @@ import { loadLibrary } from "./library.ts";
 import { follow, measures, standsAt } from "./measures.ts";
 import { sizeOfModel } from "./models.ts";
 import { Goal, Numbers, reviewNumbers } from "./pace.ts";
+import { roughThings } from "./detail.ts";
 import { plainThings } from "./plain.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
 import { craftFor } from "./techniques.ts";
@@ -554,6 +555,8 @@ export async function tryStep(
     findings.push(
       ...plainThings(World.parse(spec.world)).filter((p) => !known.includes(p)),
     );
+    const drafts = roughThings(before);
+    findings.push(...roughThings(spec).filter((p) => !drafts.includes(p)));
   }
   const numbers = numbersAfter(state, spec, step);
   for (const g of step.goals ?? []) {

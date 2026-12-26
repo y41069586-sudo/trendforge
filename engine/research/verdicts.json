@@ -120,6 +120,12 @@
       "said": "You wake up, get dressed, go to the car, drive to the place, walk in and get on. Not from outside.",
       "rule": "What a story promises is played and seen through the eyes of the player: every stage of the day is a real place one walks, drives or rides through, with something to do in it. A short scene may open a stage, it never replaces it. Large movements such as a start or a landing are felt inside: sound, shaking, light and instruments change with them.",
       "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "important-things-worked-out",
+      "said": "Everything important has to be completely detailed, nothing may look like a prototype. Like the cockpit of the plane, the car as well.",
+      "rule": "Whatever players sit in, hold, press, carry or walk up to is worked out completely before anybody sees it: the large form, the parts it is made of, then joints, screws, dials, seams and labels. A vehicle is as detailed inside as outside. Three boxes in the colours of a thing are a draft and never stay in the game.",
+      "for": ["concept", "map", "things", "critic"]
     }
   ]
 }

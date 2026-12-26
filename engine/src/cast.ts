@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { verdictsFor } from "./bar.ts";
+import { detailHow, lacks, starsOf } from "./detail.ts";
 import { craftFor } from "./techniques.ts";
 import {
   figureExample,
@@ -142,7 +143,31 @@ export type Living = {
   size: string;
   /** Comes from the planner of the engine and looks like in every other game. */
   stock: boolean;
+  /** A thing players come close to that still looks like a prototype: what it lacks. */
+  lacks?: string[];
 };
+/** Things in the hands, before the eyes or around players that are not worked out yet. */
+export function roughOf(spec: GameSpec): Living[] {
+  const models = (spec.world?.site?.models ?? {}) as Record<string, Line[]>;
+  return starsOf(spec).flatMap((s) => {
+    const missing = lacks(spec, s);
+    if (!missing.length) return [];
+    const { wide, high, deep } = sizeOfModel(models[s.name]);
+    return [
+      {
+        name: s.name,
+        used:
+          s.used +
+          (s.eyes
+            ? `. The eyes are at ${s.eyes.join(", ")}, looking to -z`
+            : ""),
+        size: `${wide} wide, ${high} high, ${deep} deep in studs`,
+        stock: false,
+        lacks: missing,
+      },
+    ];
+  });
+}
 /** Everybody who lives, is found or carried here, and who still looks like stock. */
 export function livingOf(spec: GameSpec, planned: boolean): Living[] {
   const site = spec.world?.site;
@@ -298,6 +323,8 @@ const Figures = z.strictObject({
 });
 /** At most so many figures in one answer. */
 export const troupe = 6;
+/** Things take more words each. */
+const handful = 4;
 export function reviewFigures(
   answer: unknown,
   asked: Living[],
@@ -335,10 +362,18 @@ export function reviewFigures(
       findings.push(`Figure ${name} has no eyes and is not stiff`);
   }
   for (const a of asked)
-    if (a.stock && !(a.name in parsed.data.figures))
+    if ((a.stock || a.lacks) && !(a.name in parsed.data.figures))
       findings.push(
-        `${a.name} still looks like in every other game, design it for this one`,
+        a.lacks
+          ? `${a.name} is still a prototype: ${a.lacks.join("; ")}`
+          : `${a.name} still looks like in every other game, design it for this one`,
       );
+  if (asked.some((a) => a.lacks)) {
+    const now = dress(spec, { figures, scenes: [] });
+    for (const star of starsOf(now))
+      if (figures[star.name] && asked.some((a) => a.name === star.name))
+        findings.push(...lacks(now, star).map((l) => `${star.name}: ${l}`));
+  }
   const { names } = parsed.data;
   for (const name of Object.keys(names))
     if (!asked.some((a) => a.name === name && a.stock))
@@ -358,19 +393,24 @@ export const figuresRequest = (
 ) => ({
   task: last
     ? "Correct the figures. The findings say what is wrong. Return all of them."
-    : "Design who lives in this game. Every figure is invented for this one idea: whoever sees it knows which game it is from. There is no stock and nothing is taken from another game.",
+    : asked.some((a) => a.lacks)
+      ? "Work out the things players use, hold or sit in. They are drafts now and become the best looking things of the game, every part of them drawn as the real one has it. Figure means the finished sculpted thing here, all of them are stiff."
+      : "Design who lives in this game. Every figure is invented for this one idea: whoever sees it knows which game it is from. There is no stock and nothing is taken from another game.",
   customer: o.said,
   idea: o.idea,
   ...(o.look ? { look: o.look } : {}),
-  figures: asked.map(({ name, used, size, stock }) => ({
+  figures: asked.map(({ name, used, size, stock, lacks }) => ({
     name,
     used,
     size,
-    ...(stock
-      ? { must: "Is a placeholder now" }
-      : { may: "Leave it out if it is good as it is" }),
+    ...(lacks
+      ? { must: "Is a prototype now: " + lacks.join("; ") }
+      : stock
+        ? { must: "Is a placeholder now" }
+        : { may: "Leave it out if it is good as it is" }),
   })),
   alreadyDesigned: Object.keys(done),
+  ...(asked.some((a) => a.lacks) ? { detail: detailHow } : {}),
   rules: [
     "First the family: what do all of them have in common because of this world (material, form language, colours of look, one repeated detail), and what makes each one different at first sight, also as a black outline.",
     "What a figure does must be seen in its body: who charges has a heavy head, who throws has long arms, who is slow is wide. The boss is not a larger small one, it is the idea of the game as a monster.",
@@ -611,6 +651,17 @@ export async function castGame(o: {
     );
     Object.assign(cast.figures, figures);
     cast.names = { ...cast.names, ...names };
+  }
+  // Then the things people come close to. What is still a draft is sculpted.
+  const rough = roughOf(dress(o.spec, cast));
+  for (let i = 0; i < rough.length; i += handful) {
+    const asked = rough.slice(i, i + handful);
+    const { figures } = await o.until(
+      (last) =>
+        o.ask("sculptor", figuresRequest(o.idea, asked, cast.figures, last)),
+      (answer) => reviewFigures(answer, asked, o.spec),
+    );
+    Object.assign(cast.figures, figures);
   }
   const dressed = dress(o.spec, cast);
   const { scenes } = await o.until(

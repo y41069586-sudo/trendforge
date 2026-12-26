@@ -32,6 +32,7 @@ import {
   type Critique,
   type Picture,
 } from "./eyes.ts";
+import { roughThings } from "./detail.ts";
 import { plainThings } from "./plain.ts";
 import { looseWords } from "./words.ts";
 import { unpackKit } from "./unpack.ts";
@@ -1264,6 +1265,7 @@ export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
     ...reviewGame(concept, b, spec, loadAbilities(o.folder)),
     ...(o.stage === "core" ? reviewPlace(spec) : []),
     ...(o.core ? lostFrom(o.core, spec) : []),
+    ...roughThings(spec),
   ];
   for (const l of design.lessons.filter((l) => !l.kept)) {
     const m = b.missing.find((x) => x.id === l.id);
