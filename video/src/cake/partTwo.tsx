@@ -51,10 +51,10 @@ function Bio({ t }: P) {
     <Bg c={C.lilac}>
       <Say t={t} show="Click the link / in my *bio.*" p="click the link in my bio" x={130} y={400} size={140} align="left" accent={HOT} />
       <Card x={1010} y={120} w={780} h={1100} r={56} style={{ transform: `translateY(${(1 - k) * 500}px) rotate(${(1 - k) * 8}deg)` }}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 270, borderRadius: "56px 56px 0 0", overflow: "hidden", background: C.pink }}><div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 44, background: "#7fd873" }} />{["bakery", "house", "castle"].map((n, i) => <Toy key={n} t={t} n={n} x={390 + i * 150} y={146} s={210} still shadow={0} />)}</div>
-        <div style={{ position: "absolute", left: 54, top: 160, width: 210, height: 210, borderRadius: "50%", background: NIGHT, border: "12px solid #fff", display: "grid", placeItems: "center" }}><Mark w={124} /></div>
-        <Txt x={60} y={404} size={84} weight={700} style={{ letterSpacing: "-0.045em" }}>Risebrick</Txt>
-        <Txt x={62} y={510} size={40} color="#81757c">@risebrick_official</Txt>
+        <Img src={staticFile("props/site/banner.png")} style={{ position: "absolute", left: 0, top: 0, width: 780, height: 270, objectFit: "cover", borderRadius: "56px 56px 0 0", borderBottom: "3px solid #ece8ee", boxSizing: "border-box" }} />
+        <Img src={staticFile("props/site/avatar.png")} style={{ position: "absolute", left: 54, top: 318, width: 220, height: 220, borderRadius: "50%", boxShadow: "0 0 0 4px #ece8ee" }} />
+        <Txt x={312} y={340} size={88} weight={700} style={{ letterSpacing: "-0.045em" }}>Risebrick</Txt>
+        <Txt x={316} y={452} size={40} color="#81757c">@risebrick_official</Txt>
         <Txt x={62} y={596} size={44} weight={550}>Make Roblox games with AI</Txt>
         <div style={{ position: "absolute", left: 44, top: 690, width: 640, height: 98, borderRadius: 24, background: LIME, transformOrigin: "0 50%", transform: `scaleX(${m})` }} />
         <svg viewBox="0 0 24 24" width={52} height={52} style={{ position: "absolute", left: 64, top: 714 }} fill="none" stroke={INK} strokeWidth={2.4} strokeLinecap="round"><path d="M10 14a4.500 4.500 0 0 0 6.400 0l3.200-3.200a4.500 4.500 0 0 0-6.400-6.400L12 5.600M14 10a4.500 4.500 0 0 0-6.400 0l-3.200 3.200a4.500 4.500 0 0 0 6.400 6.400L12 18.400" /></svg>
