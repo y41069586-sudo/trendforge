@@ -475,7 +475,7 @@ Diese Liste benutzen Konzept-Designer, Kritiker und Menschen beim Testen.
 
 ## 11 Technik für den Start einer Sitzung
 
-**Branch:** `claude/pensive-thompson-xc1jj1` ist der Standard-Branch mit dem neuesten Stand. Bekommt die Sitzung einen anderen Branch, von diesem abzweigen.
+**Branch:** Der neueste Stand liegt auf `claude/loving-volta-3ku7o9`, bis der Owner das Zusammenführen in den Standard-Branch `claude/pensive-thompson-xc1jj1` erlaubt. Bekommt die Sitzung einen anderen Branch, zuerst diesen Stand holen (Befehl in `UEBERGABE.md`).
 
 **Werkzeuge** (Rojo 7.7.1, Selene 0.33.0, Lune 0.11.2, luau-lsp 1.71.0, Node 22.18 oder neuer). Fehlen sie in der Sitzung, ein Befehl, rund 20 Sekunden:
 

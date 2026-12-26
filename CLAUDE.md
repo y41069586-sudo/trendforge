@@ -5,6 +5,7 @@
 Diese Datei wird in jeder Sitzung geladen: nur Regeln, Entscheidungen des Owners und Fallen, unter 25 KB halten. Ausführliche Fassung bis 23.12.2026: `git show 4eb4cd5:CLAUDE.md` (bei flachem Klon vorher `git fetch --unshallow`).
 
 ## Hier weitermachen
+- **Zuerst `UEBERGABE.md` lesen** (26.12.): neuester Stand liegt auf `claude/loving-volta-3ku7o9`.
 - **Plan:** `PLAN.md`. Pro Sitzung **eine** Etappe, nur deren Abschnitt lesen, Haken setzen. Vor der nächsten Etappe den Owner fragen. Reihenfolge 1 → 2 → 3 → 4 → 7, Studio (5) sofort, sobald ein PC da ist.
 - **Richtung (Owner, 23.12.):** KI-Entwicklerstudio. Claude entwirft, der Nutzer entscheidet, die Engine baut und prüft. Roblox besteht „aus Gedanken, Intelligenz und Design und dass den User gefällt“.
 - **Größte Lücke:** Noch kein Spiel wurde in Roblox Studio gesehen, kein bezahlter KI-Lauf, keine echten Dienste angeschlossen.
