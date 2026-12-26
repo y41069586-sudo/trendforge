@@ -1,0 +1,251 @@
+--!strict
+-- Shows what is broken where it is broken, bigger and louder the worse it gets,
+-- and what is left where somebody fixed it.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local player = Players.LocalPlayer
+local S = {} :: any
+type Shown = { model: Model?, holder: BasePart, tag: BillboardGui, label: TextLabel, bar: Frame, kind: any, bad: number, drawn: number, held: boolean, at: CFrame, from: number, spray: ParticleEmitter?, light: PointLight?, knock: number }
+local shown: { [number]: Shown } = {}
+local patches: { Instance } = {}
+local folder: Folder
+local red, amber = Color3.fromRGB(236, 66, 48), Color3.fromRGB(244, 176, 58)
+
+local function spot(name: string): BasePart?
+	local map = workspace:FindFirstChild("Map")
+	local found = map and map:FindFirstChild("Spot_" .. name, true)
+	return if found and found:IsA("BasePart") then found else nil
+end
+local looks: { [string]: any } = {
+	hiss = { color = Color3.fromRGB(238, 244, 250), rate = 34, speed = 16, size = 0.9, life = 0.5, light = nil },
+	crackle = { color = Color3.fromRGB(255, 138, 40), rate = 46, speed = 9, size = 2.2, life = 0.7, light = Color3.fromRGB(255, 140, 50) },
+	rattle = { color = Color3.fromRGB(190, 178, 156), rate = 8, speed = 5, size = 0.7, life = 0.6, light = nil },
+	alarm = { color = Color3.fromRGB(255, 226, 120), rate = 12, speed = 12, size = 0.5, life = 0.35, light = Color3.fromRGB(255, 70, 50) },
+	bang = { color = Color3.fromRGB(66, 62, 64), rate = 26, speed = 8, size = 2.6, life = 1.1, light = nil },
+	shout = { color = Color3.new(1, 1, 1), rate = 0, speed = 0, size = 0, life = 0.1, light = nil },
+}
+local function begin(row: any)
+	local kind = S.rules.find(S.cfg.kinds, row.kind)
+	local place = spot(row.spot)
+	if not kind or not place then
+		return
+	end
+	local look = looks[kind.sound] or looks.hiss
+	local holder = Instance.new("Part")
+	holder.Name = "Sign_" .. row.kind
+	holder.Size = Vector3.new(1, 1, 1)
+	holder.CFrame = place.CFrame
+	holder.Transparency = 1
+	holder.Anchored = true
+	holder.CanCollide, holder.CanQuery, holder.CanTouch = false, false, false
+	holder.Parent = folder
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Shout"
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Size = UDim2.fromOffset(150, 40)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 3.6, 0)
+	gui.AlwaysOnTop = true
+	gui.LightInfluence = 0
+	gui.MaxDistance = 400
+	gui.Adornee = holder
+	local label = Instance.new("TextLabel")
+	label.Name = "Name"
+	label.Size = UDim2.new(1, 0, 1, -9)
+	label.BackgroundTransparency = 1
+	label.TextSize = 19
+	label.Text = kind.name
+	S.style:Loose(label, "title")
+	label.Parent = gui
+	local back = Instance.new("Frame")
+	back.Name = "Back"
+	back.AnchorPoint = Vector2.new(0.5, 1)
+	back.Position = UDim2.fromScale(0.5, 1)
+	back.Size = UDim2.fromOffset(74, 7)
+	back.BackgroundColor3 = Color3.fromRGB(24, 22, 22)
+	back.BorderSizePixel = 0
+	back.Parent = gui
+	local bar = Instance.new("Frame")
+	bar.Name = "Bad"
+	bar.BorderSizePixel = 0
+	bar.Size = UDim2.fromScale(0.2, 1)
+	bar.Parent = back
+	gui.Parent = holder
+	local spray: ParticleEmitter? = nil
+	if look.rate > 0 then
+		local p = Instance.new("ParticleEmitter")
+		p.Color = ColorSequence.new(look.color)
+		p.LightEmission = if look.light then 0.7 else 0.1
+		p.Lifetime = NumberRange.new(look.life * 0.6, look.life)
+		p.Speed = NumberRange.new(look.speed * 0.6, look.speed)
+		p.SpreadAngle = Vector2.new(22, 22)
+		p.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, look.size), NumberSequenceKeypoint.new(1, 0) })
+		p.Rate = look.rate
+		p.Parent = holder
+		spray = p
+	end
+	local light: PointLight? = nil
+	if look.light then
+		local l = Instance.new("PointLight")
+		l.Color, l.Range, l.Brightness = look.light, 14, 2
+		l.Parent = holder
+		light = l
+	end
+	local model: Model? = nil
+	if kind.model ~= "" then
+		local m = S.models:Make(kind.model, { plain = true })
+		m.Name = "Wreck"
+		m:PivotTo(place.CFrame)
+		m.Parent = folder
+		model = m
+	end
+	shown[row.id] = { model = model, holder = holder, tag = gui, label = label, bar = bar, kind = kind, bad = row.bad, drawn = 1, held = row.held, at = place.CFrame, from = os.clock(), spray = spray, light = light, knock = 0 }
+	S.style:Pop(label, 1.8)
+	if S.feel then
+		S.feel:Cue("alert", place.Position)
+	end
+end
+local function stop(id: number)
+	local v = shown[id]
+	shown[id] = nil
+	if v then
+		v.holder:Destroy()
+		if v.model then
+			v.model:Destroy()
+		end
+	end
+end
+local function fixed(d: any)
+	local kind = S.rules.find(S.cfg.kinds, d.kind)
+	local place = spot(d.spot)
+	if not kind or not place then
+		return
+	end
+	if kind.after ~= "" then
+		local patch = S.models:Make(kind.after, { plain = true })
+		patch.Name = "Patch"
+		patch:PivotTo(place.CFrame * CFrame.Angles(0, 0, (#patches * 1.7) % 0.7 - 0.35))
+		patch.Parent = folder
+		table.insert(patches, patch)
+	end
+	if S.feel then
+		S.feel:Cue("reward", place.Position, if d.user == player.UserId then "Fixed!" else d.by)
+	end
+end
+-- One voice for everything that is broken, it falls silent bit by bit.
+local function noise(at: Vector3)
+	local worst, sum = nil :: Shown?, 0
+	for _, v in shown do
+		if not v.held then
+			sum += v.bad
+			if not worst or v.bad > worst.bad then
+				worst = v
+			end
+		end
+	end
+	S.hiss.Volume = math.clamp(sum * 0.11, 0, 0.42)
+	S.hiss.PlaybackSpeed = 1.5 + sum * 0.18
+	if worst and S.feel and os.clock() - S.knocked > 1.15 - worst.bad * 0.7 then
+		S.knocked = os.clock()
+		if worst.kind.sound == "rattle" or worst.kind.sound == "bang" then
+			S.feel:Press(worst.at.Position, { kind = "click", pitch = 0.5, volume = 0.5 * worst.bad, body = "thud" })
+		elseif worst.kind.sound == "alarm" then
+			S.feel:Tone(if math.floor(os.clock() * 2) % 2 == 0 then 12 else 7, 0.12, at)
+		end
+	end
+end
+function S:Init(cfg: any, ctx: any)
+	S.cfg = cfg
+	S.rules = ctx.shared["core/troubles"]
+	S.style = ctx.systems["ui/style"]
+	S.models = ctx.systems["world/models"]
+	S.feel = ctx.systems["fx/feel"]
+	S.notify = ctx.systems["ui/notify"]
+	S.knocked = 0
+	folder = Instance.new("Folder")
+	folder.Name = "Broken"
+	folder.Parent = workspace
+	ctx.systems["core/net"].Message:Connect(function(topic: string, d: any)
+		if topic == "troubles" then
+			local open: { [number]: boolean } = {}
+			for _, row in d do
+				open[row.id] = true
+				if not shown[row.id] then
+					begin(row)
+				end
+				local v = shown[row.id]
+				if v then
+					v.bad, v.held = row.bad, row.held
+				end
+			end
+			for id in table.clone(shown) do
+				if not open[id] then
+					stop(id)
+				end
+			end
+		elseif topic == "trouble-fixed" then
+			stop(d.id)
+			fixed(d)
+		elseif topic == "trouble-tool" then
+			if S.notify then
+				S.notify:Show("You need the " .. d.name, "subtitle")
+			end
+			if S.feel then
+				S.feel:Cue("deny")
+			end
+		elseif topic == "deck-home" then
+			for _, patch in patches do
+				patch:Destroy()
+			end
+			table.clear(patches)
+		end
+	end)
+end
+function S:Start()
+	local hiss = Instance.new("Sound")
+	hiss.Name = "Leaks"
+	-- The rush of falling, played faster it is air through a hole. Unheard so far.
+	hiss.SoundId = "rbxasset://sounds/action_falling.mp3"
+	hiss.Looped = true
+	hiss.Volume = 0
+	hiss.Parent = SoundService
+	S.hiss = hiss
+	RunService.RenderStepped:Connect(function(dt: number)
+		if next(shown) == nil then
+			if hiss.Playing then
+				hiss:Stop()
+			end
+			return
+		end
+		if not hiss.Playing then
+			hiss:Play()
+		end
+		local now = os.clock()
+		local camera = workspace.CurrentCamera
+		noise(if camera then camera.CFrame.Position else Vector3.zero)
+		for _, v in shown do
+			-- It grows and trembles, held down it lies still.
+			local want = if v.held then 0.55 else 0.6 + v.bad * 0.75
+			local size = v.drawn + (want - v.drawn) * math.min(1, dt * 3)
+			if v.model then
+				if math.abs(size - v.drawn) > 0.004 then
+					v.model:ScaleTo(size)
+					v.drawn = size
+				end
+				local wild = if v.held or S.style:Still() then 0 else v.bad
+				local flick = if v.kind.sound == "rattle" then 0.16 else 0.05
+				v.model:PivotTo(v.at * CFrame.Angles(math.sin(now * 23) * wild * flick, 0, math.sin(now * 31) * wild * flick))
+			end
+			v.bar.Size = UDim2.fromScale(math.clamp(v.bad, 0.06, 1), 1)
+			v.bar.BackgroundColor3 = if v.held then Color3.fromRGB(96, 214, 118) else amber:Lerp(red, v.bad)
+			if v.spray then
+				v.spray.Enabled = not v.held
+				v.spray.Rate = (looks[v.kind.sound] or looks.hiss).rate * (0.4 + v.bad)
+			end
+			if v.light then
+				v.light.Brightness = (1 + v.bad * 2) * (0.75 + 0.25 * math.sin(now * 17))
+			end
+		end
+	end)
+end
+return S

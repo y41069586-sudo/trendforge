@@ -1,0 +1,331 @@
+--!strict
+-- How a plane flies that people walk around in. Pure numbers: studs, seconds and
+-- degrees. `x` is the way along the route, `side` how far right of it, `y` the
+-- height of the wheels above the ground.
+local M = {}
+
+export type Effect = { lift: number?, drag: number?, roll: number?, pitch: number?, leak: number? }
+export type Strip = { name: string, kind: string, at: number, length: number, width: number }
+export type Engine = { on: boolean, broken: boolean, rpm: number }
+export type State = {
+	x: number, y: number, side: number, vx: number, vy: number,
+	pitch: number, roll: number, heading: number,
+	throttle: number, flaps: number, gear: number,
+	flapsWanted: number, gearWanted: number, brake: boolean,
+	engines: { Engine }, fuel: number,
+	ground: boolean, flown: boolean, phase: string, stall: boolean,
+	hardest: number, touch: Touch?, slip: number,
+}
+export type Touch = { sink: number, jolt: number, grade: string, kind: string, name: string, off: number, bounces: number }
+export type Input = { x: number, y: number, pilot: boolean, assist: number }
+export type Config = {
+	stall: number, cruise: number, power: number, ceiling: number, burn: number, strength: number, gravity: number,
+}
+-- What the ground does to wheels, to a belly, and how hard it is to hit.
+M.surfaces = {
+	runway = { roll = 0.5, belly = 13, hit = 1, rough = 0 },
+	road = { roll = 0.8, belly = 14, hit = 1.05, rough = 0 },
+	field = { roll = 5, belly = 9, hit = 1.15, rough = 0.15 },
+	river = { roll = 26, belly = 10, hit = 1, rough = 0 },
+	wild = { roll = 9, belly = 12, hit = 1.45, rough = 1 },
+} :: { [string]: { roll: number, belly: number, hit: number, rough: number } }
+
+function M.new(engines: number): State
+	local list: { Engine } = {}
+	for i = 1, engines do
+		list[i] = { on = false, broken = false, rpm = 0 }
+	end
+	return {
+		x = 0, y = 0, side = 0, vx = 0, vy = 0, pitch = 0, roll = 0, heading = 0,
+		throttle = 0, flaps = 0, gear = 1, flapsWanted = 0, gearWanted = 1, brake = true,
+		engines = list, fuel = 100, ground = true, flown = false, phase = "parked", stall = false,
+		hardest = 0, touch = nil, slip = 0,
+	}
+end
+-- The strip under the plane, or nil over open land.
+function M.over(strips: { Strip }, x: number, side: number): Strip?
+	for _, s in strips do
+		if x >= s.at and x <= s.at + s.length and math.abs(side) <= s.width / 2 then
+			return s
+		end
+	end
+	return nil
+end
+-- The next strip somebody could still reach.
+function M.ahead(strips: { Strip }, x: number): Strip?
+	local best: Strip? = nil
+	for _, s in strips do
+		if s.at + s.length * 0.5 > x and (not best or s.at < best.at) then
+			best = s
+		end
+	end
+	return best
+end
+-- Everything that is wrong or pulls, added up.
+function M.sum(list: { [any]: Effect }): Effect
+	local out = { lift = 0, drag = 0, roll = 0, pitch = 0, leak = 0 }
+	for _, e in list do
+		out.lift += e.lift or 0
+		out.drag += e.drag or 0
+		out.roll += e.roll or 0
+		out.pitch += e.pitch or 0
+		out.leak += e.leak or 0
+	end
+	return { lift = math.clamp(out.lift, 0, 0.75), drag = out.drag, roll = out.roll, pitch = out.pitch, leak = out.leak } :: Effect
+end
+-- Weight away from the middle pulls that side down. `spots` are places on board,
+-- `half` the distance from the middle to the wing tip.
+function M.balance(spots: { { number } }, half: number, each: number): Effect
+	local roll = 0
+	for _, p in spots do
+		-- People inside hardly matter, somebody out on the wing does.
+		local out = math.clamp(p[1] / half, -1, 1)
+		roll += out * math.abs(out) * each
+	end
+	return { roll = roll }
+end
+-- Turns lift into numbers: what a wing carries at an angle.
+function M.lift(alpha: number, flaps: number): (number, boolean)
+	local peak = 15 + flaps * 1.5
+	if alpha > peak then
+		return math.max(0.35, 0.25 + 0.075 * peak + 0.45 * flaps - (alpha - peak) * 0.13), true
+	end
+	return math.max(-0.5, 0.25 + 0.075 * alpha + 0.45 * flaps), false
+end
+-- The angle at which the wing carries exactly the plane.
+function M.level(speed: number, flaps: number, loss: number, c: Config): number
+	local q = math.max(0.2, (speed / c.stall) ^ 2)
+	return math.clamp((1 / (q * math.max(0.2, 1 - loss)) - 0.25 - 0.45 * flaps) / 0.075, -4, 14)
+end
+local function approach(v: number, to: number, most: number): number
+	return v + math.clamp(to - v, -most, most)
+end
+function M.thrust(s: State, c: Config): (number, number)
+	-- Total push and how much more the right side pushes than the left.
+	local n = #s.engines
+	local total, lean = 0, 0
+	for i, e in s.engines do
+		total += e.rpm / n
+		local at = if n == 1 then 0 else (i - 1) / (n - 1) * 2 - 1
+		lean += e.rpm * at / n
+	end
+	local thin = 1 - math.clamp((s.y - c.ceiling) / (c.ceiling * 0.4), 0, 1)
+	return total * c.power * math.max(0.2, 1 - 0.35 * s.vx / c.cruise) * thin, lean
+end
+function M.grade(jolt: number, c: Config): string
+	return if jolt < 6 * c.strength
+		then "soft"
+		elseif jolt < 12 * c.strength then "firm"
+		elseif jolt < 24 * c.strength then "hard"
+		else "crash"
+end
+local function land(s: State, strips: { Strip }, c: Config): Touch
+	local strip = M.over(strips, s.x, s.side)
+	local kind = if strip then strip.kind else "wild"
+	local surface = M.surfaces[kind] or M.surfaces.wild
+	local sink = math.max(0, -s.vy)
+	local jolt = sink * surface.hit
+	-- Wheels help everywhere but in water, a belly takes less.
+	if kind == "river" then
+		jolt *= if s.gear > 0.5 then 1.7 else 0.9
+	elseif s.gear < 0.9 then
+		jolt = jolt * 1.5 + 2
+	end
+	if math.abs(s.roll) > 14 then
+		jolt *= 1 + (math.abs(s.roll) - 14) / 30
+	end
+	if s.pitch < -5 then
+		jolt *= 1 + (-5 - s.pitch) / 12
+	end
+	local before = s.touch
+	return {
+		sink = sink,
+		jolt = jolt,
+		grade = M.grade(jolt, c),
+		kind = kind,
+		name = if strip then strip.name else "",
+		off = math.abs(s.side),
+		bounces = if before then before.bounces + 1 else 0,
+	}
+end
+-- One step. Returns "lifted", "touched", "stopped" or "crashed" when that happens.
+function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }, c: Config): string?
+	if s.phase == "crashed" or s.phase == "stopped" then
+		return nil
+	end
+	local event: string? = nil
+	s.gear = approach(s.gear, s.gearWanted, dt / 3)
+	s.flaps = approach(s.flaps, s.flapsWanted, dt / 2.5)
+	local burning = 0
+	for _, engine in s.engines do
+		local runs = engine.on and not engine.broken and s.fuel > 0
+		engine.rpm = approach(engine.rpm, if runs then 0.12 + 0.88 * s.throttle else 0, dt * (if runs then 0.45 else 0.7))
+		burning += engine.rpm
+	end
+	s.fuel = math.max(0, s.fuel - (burning / #s.engines * c.burn + (e.leak or 0)) * dt)
+
+	local speed = math.sqrt(s.vx ^ 2 + s.vy ^ 2)
+	local q = (speed / c.stall) ^ 2
+	local bite = math.clamp(q, 0, 1.25)
+	local path = if speed > 5 then math.deg(math.atan2(s.vy, math.max(1, s.vx))) else 0
+	local alpha = s.pitch - path
+	local loss = e.lift or 0
+	local cl, stalled = M.lift(alpha, s.flaps)
+	s.stall = stalled and not s.ground
+	local push, lean = M.thrust(s, c)
+	local up = c.gravity * q * cl * (1 - loss)
+	local resist = q * (1.25 * (1 + s.gear * 0.8 + s.flaps * 0.9 + (e.drag or 0)) + 0.8 * cl ^ 2)
+
+	-- Turning. Without a pilot only the pull of what is broken is left.
+	local x = if input.pilot then math.clamp(input.x, -1, 1) else 0
+	local y = if input.pilot then math.clamp(input.y, -1, 1) else 0
+	local pull = (e.roll or 0) - lean * 9
+	if s.ground then
+		s.roll = approach(s.roll, 0, dt * 30)
+		s.heading += (x * 13 + pull * 0.12) * math.clamp(s.vx / 25, 0, 1) * dt
+		s.heading -= s.heading * dt * input.assist * 0.5
+		-- The nose only comes up once the wing carries something.
+		local want = if q > 0.55 then math.max(0, y) * 13 else 0
+		s.pitch = approach(s.pitch, want, dt * 9)
+	else
+		s.roll += (x * 46 + pull) * bite * dt
+		if math.abs(x) < 0.1 then
+			s.roll -= s.roll * dt * (0.12 + 0.75 * input.assist)
+		end
+		s.roll = math.clamp(s.roll, -48, 48)
+		s.heading += math.deg(c.gravity * math.tan(math.rad(s.roll)) / math.max(speed, 30)) * dt
+		s.heading -= s.heading * dt * input.assist * 0.25
+		s.pitch += (y * 15 + (e.pitch or 0)) * bite * dt
+		if math.abs(y) < 0.1 then
+			s.pitch += (M.level(speed, s.flaps, loss, c) - s.pitch) * dt * 0.8 * input.assist
+		end
+		if s.stall then
+			s.pitch -= 16 * dt
+			s.roll += (if s.roll >= 0 then 1 else -1) * 9 * dt
+		end
+		s.pitch = math.clamp(s.pitch, -28, 24)
+	end
+	s.heading = math.clamp(s.heading, -40, 40)
+
+	-- Along the way of flight and across it.
+	local rise = math.rad(path)
+	local ax = (push * math.cos(math.rad(s.pitch)) - resist * math.cos(rise)) - up * math.sin(rise)
+	local ay = up * math.cos(rise) * math.cos(math.rad(s.roll)) + push * math.sin(math.rad(s.pitch)) - resist * math.sin(rise) - c.gravity
+	if s.ground then
+		local strip = M.over(strips, s.x, s.side)
+		local surface = M.surfaces[if strip then strip.kind else "wild"] or M.surfaces.wild
+		local weight = math.clamp(1 - up / c.gravity, 0, 1)
+		local hold = if s.gear > 0.5 then surface.roll + (if s.brake then 15 else 0) else surface.belly
+		s.slip = surface.rough * math.clamp(s.vx / 60, 0, 1.5)
+		if s.vx <= hold * weight * dt and push <= hold * weight then
+			s.vx = 0
+		else
+			s.vx = math.max(0, s.vx + (push - resist - hold * weight) * dt)
+		end
+		s.side += s.vx * math.sin(math.rad(s.heading)) * dt
+		if ay > 0 and s.pitch > 1 then
+			s.ground, s.vy, s.phase = false, 0, "flying"
+			if not s.flown then
+				event = "lifted"
+			end
+			s.flown = true
+		else
+			s.vy, s.y = 0, 0
+			if s.phase == "parked" and s.vx > 1 then
+				s.phase = "rolling"
+			end
+			if s.flown and s.vx < 0.6 then
+				s.phase = "stopped"
+				event = "stopped"
+			end
+		end
+	else
+		s.slip = 0
+		s.vx = math.max(8, s.vx + ax * dt)
+		s.vy = math.clamp(s.vy + ay * dt, -70, 60)
+		s.side += s.vx * math.sin(math.rad(s.heading)) * dt
+		s.y += s.vy * dt
+		if s.y <= 0 then
+			local touch = land(s, strips, c)
+			s.touch, s.y = touch, 0
+			s.hardest = math.max(s.hardest, touch.jolt)
+			event = "touched"
+			if touch.grade == "crash" then
+				s.phase, s.vx, s.vy, event = "crashed", s.vx * 0.2, 0, "crashed"
+			elseif touch.sink > 5 and touch.bounces < 3 then
+				-- A hard touch throws it up again.
+				s.vy = touch.sink * 0.28
+				s.y = 0.05
+			else
+				s.ground, s.vy, s.phase = true, 0, "landed"
+			end
+		end
+	end
+	s.x += s.vx * math.cos(math.rad(s.heading)) * dt
+	return event
+end
+-- Whoever flies past the last strip gets it once more, further on.
+function M.again(strips: { Strip }, x: number, far: number): boolean
+	local last = strips[#strips]
+	if last and x > last.at + last.length then
+		last.at = x + far
+		return true
+	end
+	return false
+end
+-- What the pilot should do now, in a few words.
+function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
+	local goal = strips[#strips]
+	local left = goal.at - s.x
+	if s.phase == "parked" or s.phase == "rolling" then
+		local running = false
+		for _, e in s.engines do
+			running = running or e.on
+		end
+		if not running then
+			return "Start the engines", "Press the engine switches"
+		elseif s.brake then
+			return "Release the brake", "Then push the throttle"
+		elseif s.throttle < 0.8 then
+			return "Full throttle", "Push the lever all the way"
+		elseif s.vx < c.stall * 0.95 then
+			return "Keep it straight", "Lift the nose when the speed turns green"
+		end
+		return "Lift the nose", "Pull up gently"
+	elseif s.stall then
+		return "Too slow!", "Nose down, more throttle"
+	elseif s.phase == "landed" then
+		return "Brake!", "Throttle off, hold the brake"
+	elseif left > 2600 then
+		if s.gearWanted > 0 and s.y > 40 then
+			return "Wheels up", "They slow you down"
+		elseif s.y < 160 then
+			return "Climb", "Get above the hills"
+		end
+		return "On course", goal.name .. " in " .. math.ceil(left / math.max(60, s.vx) / 10) * 10 .. " seconds"
+	end
+	local best = M.ahead(strips, s.x)
+	if best == goal then
+		if s.y > left * 0.3 + 60 then
+			return "Too high", "Less throttle, flaps down"
+		elseif s.gearWanted < 1 and goal.kind ~= "river" then
+			return "Wheels down", "The runway is ahead"
+		elseif s.flapsWanted < 0.9 then
+			return "Flaps down", "So it flies slowly"
+		elseif s.vy < -13 and s.y < 160 then
+			return "Sinking too fast", "Pull up, a little throttle"
+		end
+	end
+	return "Bring it in", "Touch down as softly as you can"
+end
+-- Stars for a flight: how it came down and what is still attached.
+function M.stars(touch: Touch?, whole: number, reached: boolean): number
+	if not touch or touch.grade == "crash" then
+		return 0
+	end
+	local n = 1
+	n += if reached and touch.grade ~= "hard" then 1 else 0
+	n += if whole >= 0.75 and touch.grade == "soft" or whole >= 0.95 and touch.grade == "firm" then 1 else 0
+	return n
+end
+return M

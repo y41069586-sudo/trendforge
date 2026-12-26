@@ -736,6 +736,17 @@ local function open(path: string)
 			return services[name]
 		end,
 	}
+	special.Seat = {
+		-- Somebody is put on it, the way a prompt does.
+		Sit = function(seat, h)
+			if seat.Occupant == nil then
+				if h.SeatPart then
+					h.SeatPart.Occupant = nil
+				end
+				h.SeatPart, h.Sit, seat.Occupant = seat, true, h
+			end
+		end,
+	}
 	special.Workspace = {
 		BulkMoveTo = function(_, list, frames)
 			assert(#list == #frames, "BulkMoveTo needs as many frames as parts")

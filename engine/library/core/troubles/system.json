@@ -1,0 +1,60 @@
+{
+  "id": "core/troubles",
+  "title": "Things that go wrong",
+  "summary": "A small crew against a lot at once: things break at named spots, get worse while nobody comes and stop once somebody has brought the right tool and held on long enough. For a falling plane, a sinking ship, a kitchen, a space station, a power plant. Each kind says where it can happen, which tool it needs (tools hang at spots of their own, one hand holds one tool), how long somebody holds, what it does to vehicle/deck, how fast it grows, whether it spreads, tears a part off, stops by itself, or has to be held down by the weight of somebody who stays (way stand). How many come at once follows `level` and the number of people, `script` sets fixed ones at a point of the way. Runs while vehicle/deck is on its way, without it from the first :Begin() until :Stop(). Server :Begin(), :Stop(), :Cause(kind, spot?), :Open() list, :Holding(player) tool. Signals Began(trouble), Fixed(player, trouble, seconds), Grew(trouble), Lost(trouble), Picked(player, tool), Refused(player, reason). Attributes Troubles and Mended on ReplicatedStorage.Trendforge, Fixes and Tool on players. The client draws every trouble at its place, louder the worse it is.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/net", "world/triggers", "world/models", "ui/style"],
+  "config": {
+    "level": { "type": "integer", "min": 1, "max": 6, "default": 2, "description": "Most troubles at once with two people. One less alone, one more with four" },
+    "every": { "type": "number", "min": 2, "max": 60, "default": 9, "description": "Seconds between two of them, faster towards the end" },
+    "quiet": { "type": "number", "min": 0, "max": 60, "default": 8, "description": "Seconds of peace at the start" },
+    "height": { "type": "number", "min": 0, "max": 500, "default": 40, "description": "With vehicle/deck: the height above which things start to break" },
+    "tools": {
+      "type": "list", "maxItems": 8, "default": [], "description": "What the crew carries",
+      "items": { "type": "object", "description": "Tool", "fields": {
+        "id": { "type": "string", "maxLength": 20, "description": "Id" },
+        "name": { "type": "string", "maxLength": 24, "description": "Name" },
+        "spot": { "type": "string", "maxLength": 40, "description": "Where it hangs" },
+        "model": { "type": "string", "maxLength": 40, "description": "Model of world.site.models, drawn as it lies in a hand" }
+      } }
+    },
+    "kinds": {
+      "type": "list", "minItems": 1, "maxItems": 16, "default": [{ "id": "leak", "name": "Leak", "do": "Close the leak", "spots": ["Leak1"], "tool": "", "way": "fix", "hold": 2, "grows": 20, "from": 0, "often": 1, "lift": 0, "drag": 0, "roll": 0, "pitch": 0, "leak": 0, "engine": false, "jams": "", "fades": 0, "spreads": 0, "tears": "", "model": "", "after": "", "sound": "hiss" }],
+      "description": "What can go wrong",
+      "items": { "type": "object", "description": "Trouble", "fields": {
+        "id": { "type": "string", "maxLength": 20, "description": "Id" },
+        "name": { "type": "string", "maxLength": 28, "description": "What somebody shouts" },
+        "do": { "type": "string", "maxLength": 28, "description": "What the prompt says" },
+        "spots": { "type": "list", "minItems": 1, "maxItems": 12, "description": "Where it can happen", "items": { "type": "string", "description": "Spot" } },
+        "tool": { "type": "string", "maxLength": 20, "default": "", "description": "Id of the tool, empty for bare hands" },
+        "way": { "type": "enum", "values": ["fix", "stand"], "default": "fix", "description": "fix: hold the prompt. stand: somebody has to stay on the spot, away from it it comes back" },
+        "hold": { "type": "number", "min": 0.2, "max": 15, "default": 2, "description": "Seconds to hold" },
+        "grows": { "type": "number", "min": 1, "max": 120, "default": 20, "description": "Seconds until it is at its worst" },
+        "from": { "type": "number", "min": 0, "max": 100, "default": 0, "description": "Percent of the way from which it comes" },
+        "often": { "type": "number", "min": 0, "max": 10, "default": 1, "description": "How often compared to the others, 0 only by script" },
+        "lift": { "type": "number", "min": 0, "max": 0.7, "default": 0, "description": "Share of the lift it takes at its worst" },
+        "drag": { "type": "number", "min": 0, "max": 3, "default": 0, "description": "How much it slows down at its worst" },
+        "roll": { "type": "number", "min": -40, "max": 40, "default": 0, "description": "Degrees per second it pulls to its own side of the deck at its worst" },
+        "pitch": { "type": "number", "min": -20, "max": 20, "default": 0, "description": "Degrees per second it pushes the nose up" },
+        "leak": { "type": "number", "min": 0, "max": 5, "default": 0, "description": "Percent of the tank it costs per second" },
+        "engine": { "type": "boolean", "default": false, "description": "The engine closest to the spot stands still until it is fixed" },
+        "jams": { "type": "string", "maxLength": 12, "default": "", "description": "Lever that is stuck: gear, flaps, throttle or brake" },
+        "fades": { "type": "number", "min": 0, "max": 120, "default": 0, "description": "Seconds after which it stops by itself, 0 never. A good crew lets those be" },
+        "spreads": { "type": "number", "min": 0, "max": 120, "default": 0, "description": "Seconds at its worst until it starts once more somewhere else, 0 never" },
+        "tears": { "type": "string", "maxLength": 40, "default": "", "description": "Loose part of vehicle/deck that flies off once it is at its worst" },
+        "model": { "type": "string", "maxLength": 40, "default": "", "description": "Model of world.site.models that shows it, grows with it" },
+        "after": { "type": "string", "maxLength": 40, "default": "", "description": "Model that stays where it was fixed, like a patch" },
+        "sound": { "type": "enum", "values": ["hiss", "crackle", "rattle", "alarm", "bang", "shout"], "default": "hiss", "description": "What one hears" }
+      } }
+    },
+    "script": {
+      "type": "list", "maxItems": 24, "default": [], "description": "What surely happens",
+      "items": { "type": "object", "description": "Moment", "fields": {
+        "at": { "type": "number", "min": 0, "max": 100, "default": 50, "description": "Percent of the way, or seconds without vehicle/deck" },
+        "kind": { "type": "string", "maxLength": 20, "description": "Id of the kind" },
+        "spot": { "type": "string", "maxLength": 40, "default": "", "description": "Spot, empty for any" },
+        "flight": { "type": "integer", "min": 0, "max": 99, "default": 0, "description": "Only on this flight, 0 on every one" }
+      } }
+    }
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "id": "vehicle/deck",
+  "title": "A plane people walk around in",
+  "summary": "A plane, airship or flying wreck whose crew walks around on board while it really flies: engines, throttle, flaps, wheels, brake, stick, stall, fuel, weight of people out on the wing, soft and hard landings, belly landings, emergency strips. The plane is one area with the role deck (turn 0, nose to -z, every part drawn by hand as set, its height is the length of its legs, so the wheels touch the ground). It stands still in the world, world/passing moves the land under it, so nobody jitters. Named spots of the areas: wheel (pilot seat), cabin (where people come in), board (a place on the airfield to get in), home (where everybody lands after the flight). Whoever falls off comes back by parachute. `goals` are the places a flight ends, one after the other, `strips` are places on the way where it can come down in need. `loose` are models of the deck that tear off after hard landings or when another system says so and stay gone until the flight is over. Server: :Push(key, {lift, drag, roll, pitch, leak} or nil) for whatever is broken, :Break(engine), :Restart(engine), :Drop(model), :Whole() 0-1, :Crew(), :Progress() 0-100, :Pilot(), :Flying(). Signals Lifted(crew), Touched(touch), Stopped(report), Reset(), Fell(player), Lost(model). Attributes Flight, Speed, Height, Progress on ReplicatedStorage.Trendforge, Flights and BestStars on players. The pilot sees a panel with levers for keys and touch, everybody else a strip with speed, height and the way ahead.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "world/triggers",
+    "world/models",
+    "ui/style",
+    "world/passing"
+  ],
+  "config": {
+    "deck": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Deck",
+      "description": "Id of the area with the role deck"
+    },
+    "home": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Home",
+      "description": "Spot where people stand after a flight"
+    },
+    "board": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Board",
+      "description": "Spot on the airfield to get in"
+    },
+    "cabin": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Cabin",
+      "description": "Spot on board where people come in"
+    },
+    "wheel": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Wheel",
+      "description": "Spot of the pilot seat"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "the plane",
+      "description": "What the crew calls it"
+    },
+    "engines": {
+      "type": "integer",
+      "min": 1,
+      "max": 6,
+      "default": 2,
+      "description": "Engines, from left to right"
+    },
+    "span": {
+      "type": "number",
+      "min": 8,
+      "max": 100,
+      "default": 26,
+      "description": "Studs from the middle to the tip of a wing"
+    },
+    "weight": {
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 16,
+      "description": "Degrees per second somebody on the tip of a wing pulls it down"
+    },
+    "stall": {
+      "type": "number",
+      "min": 30,
+      "max": 150,
+      "default": 70,
+      "description": "Slowest speed in studs per second"
+    },
+    "cruise": {
+      "type": "number",
+      "min": 60,
+      "max": 320,
+      "default": 160,
+      "description": "Speed on the way"
+    },
+    "power": {
+      "type": "number",
+      "min": 6,
+      "max": 40,
+      "default": 14,
+      "description": "Push of all engines together"
+    },
+    "ceiling": {
+      "type": "number",
+      "min": 150,
+      "max": 3000,
+      "default": 620,
+      "description": "Height above which the engines get weak"
+    },
+    "burn": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0.3,
+      "description": "Percent of the tank per second at full throttle"
+    },
+    "strength": {
+      "type": "number",
+      "min": 0.5,
+      "max": 4,
+      "default": 1.2,
+      "description": "How much of a hard landing it survives"
+    },
+    "assist": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "description": "How much it levels itself while somebody is at the wheel"
+    },
+    "alone": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "description": "The same while the only person on board is away from the wheel"
+    },
+    "distance": {
+      "type": "integer",
+      "min": 2000,
+      "max": 200000,
+      "default": 22000,
+      "description": "Studs to the end of a flight"
+    },
+    "goals": {
+      "type": "list",
+      "minItems": 1,
+      "maxItems": 24,
+      "default": [
+        {
+          "name": "the city runway",
+          "kind": "runway",
+          "length": 1500,
+          "width": 70
+        }
+      ],
+      "description": "Where flights end, one after the other",
+      "items": {
+        "type": "object",
+        "description": "End of a flight",
+        "fields": {
+          "name": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Name"
+          },
+          "kind": {
+            "type": "enum",
+            "values": [
+              "runway",
+              "road",
+              "field",
+              "river"
+            ],
+            "default": "runway",
+            "description": "What it is. A river wants no wheels"
+          },
+          "length": {
+            "type": "integer",
+            "min": 500,
+            "max": 6000,
+            "default": 1500,
+            "description": "Studs along"
+          },
+          "width": {
+            "type": "integer",
+            "min": 24,
+            "max": 400,
+            "default": 70,
+            "description": "Studs across"
+          },
+          "say": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "What the tower says when it comes in sight"
+          }
+        }
+      }
+    },
+    "strips": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Places on the way for an emergency",
+      "items": {
+        "type": "object",
+        "description": "Place",
+        "fields": {
+          "name": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Name"
+          },
+          "kind": {
+            "type": "enum",
+            "values": [
+              "runway",
+              "road",
+              "field",
+              "river"
+            ],
+            "default": "field",
+            "description": "What it is"
+          },
+          "from": {
+            "type": "number",
+            "min": 5,
+            "max": 95,
+            "default": 50,
+            "description": "Percent of the way"
+          },
+          "length": {
+            "type": "integer",
+            "min": 500,
+            "max": 6000,
+            "default": 1500,
+            "description": "Studs along"
+          },
+          "width": {
+            "type": "integer",
+            "min": 24,
+            "max": 400,
+            "default": 120,
+            "description": "Studs across"
+          }
+        }
+      }
+    },
+    "loose": {
+      "type": "list",
+      "maxItems": 16,
+      "default": [],
+      "description": "What can tear off, the first ones first",
+      "items": {
+        "type": "object",
+        "description": "Part",
+        "fields": {
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model in the set of the deck"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "What the crew calls it"
+          },
+          "drag": {
+            "type": "number",
+            "min": -1,
+            "max": 2,
+            "default": 0.1,
+            "description": "How much it slows the plane down once it is gone"
+          },
+          "roll": {
+            "type": "number",
+            "min": -20,
+            "max": 20,
+            "default": 0,
+            "description": "Degrees per second it then pulls, right is positive"
+          },
+          "lift": {
+            "type": "number",
+            "min": 0,
+            "max": 0.5,
+            "default": 0,
+            "description": "Share of the lift that goes with it"
+          }
+        }
+      }
+    },
+    "spin": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Model of the deck that turns with the engines, like a propeller. The first in the set belongs to the first engine"
+    },
+    "wheels": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Model of the deck that folds up with the wheels"
+    }
+  }
+}

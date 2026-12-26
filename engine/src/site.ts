@@ -57,6 +57,7 @@ export const roles = [
   "den",
   "maze",
   "building",
+  "deck",
   "landmark",
   "scenery",
 ] as const;
@@ -559,7 +560,7 @@ function reserved(
   // A plaza is walked around, so its middle may hold what the fountain would.
   const free = a.role === "meeting" && a.round ? deep * 0.34 : deep / 2 - 1;
   // Doors and named spots keep a building walkable, see buildingProblems.
-  if (a.role === "building") return [];
+  if (a.role === "building" || a.role === "deck") return [];
   // No road leads to this place, a story brings everybody to its spots.
   if (!roads && a.spots) return [];
   // A landmark is looked at, only the spot where people arrive stays free.
@@ -958,7 +959,12 @@ export function siteProblems(w: World): string[] {
       });
     });
   const ground = (r: Room) => r.area!.height <= 2 && site.surround !== "void";
-  const seen = new Set([start.id, ...(ground(start) ? [""] : [])]);
+  // Whoever brings people on board of a vehicle does it with a system.
+  const seen = new Set([
+    start.id,
+    ...(ground(start) ? [""] : []),
+    ...areas.filter((r) => r.area!.role === "deck").map((r) => r.id),
+  ]);
   for (let n = 0; n < seen.size; ) {
     n = seen.size;
     if (seen.has("")) for (const r of areas) if (ground(r)) seen.add(r.id);
@@ -2818,6 +2824,7 @@ const padTones: Record<(typeof roles)[number], [string, string]> = {
   den: ["8c8f7a", "Slate"],
   maze: ["8c8f7a", "Slate"],
   building: ["2a2622", "Concrete"],
+  deck: ["8f979e", "Metal"],
   landmark: ["a39c8e", "Cobblestone"],
   scenery: ["7fae68", "Grass"],
 };
@@ -2852,12 +2859,15 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     [a.width, 1.5, a.depth],
     a.color ?? paving?.base ?? tone,
     a.material ?? paving?.material ?? stuff,
-    a.round ? { form: "round" } : {},
+    // On a deck the drawn floor carries people, this only says where it is.
+    a.role === "deck" ? { ghost: true } : a.round ? { form: "round" } : {},
   );
   const laid =
     a.laid ?? pavedWith(site, a, a.material ?? paving?.material ?? stuff);
-  if (laid !== "none") (m.Floor as Node).$attributes = { Relief: laid };
-  if (a.height > 2 || site.surround === "void") support(site, a, world);
+  if (laid !== "none" && a.role !== "deck") (m.Floor as Node).$attributes = { Relief: laid };
+  if (a.role === "deck") {
+    // The floor of a vehicle: what carries and closes it is drawn by hand.
+  } else if (a.height > 2 || site.surround === "void") support(site, a, world);
   else if (site.surround !== "sea" || a.height < 1)
     world(
       "Rim",
@@ -2957,6 +2967,10 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       },
       $attributes: { X: center[0], Y: center[1] + top, Z: center[2] },
     };
+    return;
+  }
+  if (a.role === "deck") {
+    placeSet(site, a, m, tools, center, top);
     return;
   }
   // Round areas have no corners, so edge features move onto the circle.
@@ -3144,7 +3158,9 @@ function placeSet(
       [0, 0, 0],
       s.scale,
       s.scale,
-      s.y > 12 || hidden.test(s.model) ? { solid: false } : {},
+      (s.y > 12 && a.role !== "deck") || hidden.test(s.model)
+        ? { solid: false }
+        : {},
     );
     if (tools.skins && smoothed(site, s.model))
       mark(m, name, turned({ ...base, at: spot }, s.turn), s.model, s.scale);

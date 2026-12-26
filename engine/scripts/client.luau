@@ -205,6 +205,10 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 				Disable = function()
 					client.controls = false
 				end,
+				-- Keys, thumbstick or gamepad: right is +X, forward is -Z.
+				GetMoveVector = function()
+					return client.stick or r.Vector3.zero
+				end,
 			}
 		end,
 	}

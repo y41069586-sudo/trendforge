@@ -1,0 +1,120 @@
+{
+  "id": "world/passing",
+  "title": "Land that passes by",
+  "summary": "The world outside of a vehicle that stands still in Roblox: ground, water, strips, clouds, storm and models pass under and around it, tilt when it banks and fall away when it climbs. For planes, trains, ships, airships and lifts whose passengers walk around on board without jitter. Client only: :Open({at = CFrame on the ground below the vehicle looking the way it goes, high = studs from there to its middle, strips = {{name, kind, at, length, width}}, distance, keep = {ids of areas that stay}}) hides the map on this device and takes the places of the map along as the start, :Draw({x, y, side, heading, pitch, roll}, dt) every frame, :Close() brings the map back, :Leg() what lies below now. Used by vehicle/deck. What lies on the way is drawn with models of world.site.models.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/signal",
+    "world/models"
+  ],
+  "config": {
+    "legs": {
+      "type": "list",
+      "minItems": 1,
+      "maxItems": 10,
+      "default": [
+        {
+          "from": 0,
+          "ground": "#caa869",
+          "material": "Sand",
+          "sky": "#9fd3ee",
+          "haze": 0.28,
+          "clock": 14,
+          "models": [],
+          "each": 8,
+          "clouds": 4,
+          "storm": false
+        }
+      ],
+      "description": "What lies below, in the order of the way",
+      "items": {
+        "type": "object",
+        "description": "Land",
+        "fields": {
+          "from": {
+            "type": "number",
+            "min": 0,
+            "max": 99,
+            "default": 0,
+            "description": "Percent of the way"
+          },
+          "ground": {
+            "type": "color",
+            "default": "#caa869",
+            "description": "Colour of the land or the water"
+          },
+          "material": {
+            "type": "enum",
+            "values": [
+              "Sand",
+              "Grass",
+              "Snow",
+              "Rock",
+              "Water",
+              "Mud"
+            ],
+            "default": "Sand",
+            "description": "What it is"
+          },
+          "sky": {
+            "type": "color",
+            "default": "#9fd3ee",
+            "description": "Colour of the air"
+          },
+          "haze": {
+            "type": "number",
+            "min": 0,
+            "max": 0.8,
+            "default": 0.28,
+            "description": "How thick the air is"
+          },
+          "clock": {
+            "type": "number",
+            "min": 0,
+            "max": 24,
+            "default": 14,
+            "description": "Time of day"
+          },
+          "models": {
+            "type": "list",
+            "maxItems": 8,
+            "default": [],
+            "description": "Models of world.site.models that stand there",
+            "items": {
+              "type": "string",
+              "description": "Model"
+            }
+          },
+          "each": {
+            "type": "integer",
+            "min": 0,
+            "max": 24,
+            "default": 8,
+            "description": "Things per 700 studs"
+          },
+          "clouds": {
+            "type": "integer",
+            "min": 0,
+            "max": 14,
+            "default": 4,
+            "description": "Clouds per 700 studs"
+          },
+          "storm": {
+            "type": "boolean",
+            "default": false,
+            "description": "Gusts, lightning and rain"
+          }
+        }
+      }
+    },
+    "thin": {
+      "type": "integer",
+      "min": 2,
+      "max": 10,
+      "default": 6,
+      "description": "Pieces of 700 studs that exist at once. Fewer are lighter for phones"
+    }
+  }
+}
