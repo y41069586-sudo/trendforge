@@ -143,6 +143,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Impressum und Datenschutz:** Angaben zentral in `lib/legal.ts`, nicht deployen, solange `legalComplete` false ist. Der Text beschreibt den echten Stand (keine Cookies, keine Analyse). Abschnitte zu Konto, Roblox und Zahlung erscheinen nur auf der verbundenen Seite. Vor dem Start rechtlich prüfen lassen, AGB kommen mit Stripe.
 
 ## Stand (23.12.2026)
+- **Live-Schaltung:** Ein Push veröffentlicht nichts. Netlify (`trendforge-preview`) bekommt den Code per Upload über den Netlify-Connector (`deploy-site`, in der Cloud mit `NODE_USE_ENV_PROXY=1`). Stand online seit 26.12.: Commit `d399c0f` ohne `video/`, `engine/` und Doku, also die Website vom 19.12. plus `/skill`. Konten, Bau-Aufträge und Stripe aus dem Hauptstand sind **nicht** online. Wer den Hauptstand hochlädt, schaltet sie mit frei, vorher den Owner fragen.
 - **Live:** risebrick.com mit Warteliste. **Fertig, nur gegen nachgebaute Dienste geprüft:** Konten, Bau-Aufträge, Stripe, Roblox-Login, Veröffentlichen, Scanner, Montags-Mail.
 - **Engine:** baut ohne Modell, was die Wortregeln verstehen: 24 von 60 Katalog-Aufgaben, 190 von 500 echten Hauptspielen (38 %) planbar. Der Stil kommt aus Wortregeln, nicht aus Geschmack. Lernt fehlende Mechaniken über ein Modell (`engine/abilities/`). Alles nur lokal geprüft, 0 USD.
 - **Etappe 0 erledigt (23.12.):** diese Datei gekürzt, `PRODUCT.md` erneuert, Vorgaben aus `engine/HANDOFF.md` in `engine/README.md`, `npm run check:all`, `scripts/setup-tools.sh`.
