@@ -388,6 +388,11 @@ local roles: { [any]: string } = {}
 local idle: { [any]: number } = {}
 local read: { [any]: boolean } = {}
 -- What a player does this moment. careless ones do not run away.
+-- How often a scene took the screen of the first player.
+local frights = 0
+p:GetAttributeChangedSignal("Watching"):Connect(function()
+	frights += 1
+end)
 local function act(who: any, index: number)
 	if busy(who) then
 		return
@@ -498,21 +503,32 @@ local function act(who: any, index: number)
 		if step.kind == "choose" and part ~= w.open[step.right] then
 			seen.wrong += 1
 		end
+		local before = frights
 		assert(world.use(who, part), `{part.Name} cannot be used`)
 		if part == w.open[0] and w.step.kind == "code" then
 			local code = table.concat(w.code)
 			if who == p then
 				-- The digits are typed on the real keypad, once wrongly.
 				client.settle()
+				-- Caught in front of the door: a scene shut the pad, so it is opened again.
+				local function taken(): boolean
+					return frights > before and not p.PlayerGui:FindFirstChild("Keypad")
+				end
 				if evidence.storyTypedWrong == nil then
-					evidence.storyTypedWrong = 1
 					for i = 1, #w.code do
+						if taken() then
+							return
+						end
 						client.press_key(tostring(w.code[i] % 9 + 1))
 					end
 					world.run(0.3)
 					assert(story:Now() == w and not w.finished, "A wrong code opened it")
+					evidence.storyTypedWrong = 1
 				end
 				for i = 1, #w.code do
+					if taken() then
+						return
+					end
 					client.press_key(tostring(w.code[i]))
 				end
 				world.run(0.4)

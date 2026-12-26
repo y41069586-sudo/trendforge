@@ -99,6 +99,7 @@ const night = m.air.clock < 6.2 || m.air.clock > 18.8;
 const job = {
   size: [width, Math.round((width * H) / W)],
   samples: Number(process.env.SAMPLES ?? 14),
+  bounces: Number(process.env.BOUNCES ?? 4),
   sky: night ? air : "3fa9ff",
   horizon: air,
   ambient:
@@ -208,7 +209,32 @@ const boxes = m.screen
 const right = [c[3], c[6], c[9]],
   up = cross(right, ahead);
 const tall = 1 / Math.tan((m.camera.fov * Math.PI) / 360);
+/** Does something solid stand between the camera and a name? */
+const covered = (to) => {
+  const way = to.map((v, i) => v - eye[i]);
+  return m.parts.some(({ cframe: f, size, clear, drawn }) => {
+    if (!f || drawn || (clear ?? 0) > 0.3 || Math.max(...size) < 3)
+      return false;
+    let near = 0.02,
+      far = 0.97;
+    for (let k = 0; k < 3; k++) {
+      const axis = [f[3 + k], f[6 + k], f[9 + k]];
+      const from = axis.reduce((s, v, i) => s + v * (eye[i] - f[i]), 0);
+      const step = axis.reduce((s, v, i) => s + v * way[i], 0);
+      const half = size[k] / 2;
+      if (Math.abs(step) < 1e-9) {
+        if (Math.abs(from) > half) return false;
+        continue;
+      }
+      const [a, b] = [(-half - from) / step, (half - from) / step];
+      near = Math.max(near, Math.min(a, b));
+      far = Math.min(far, Math.max(a, b));
+    }
+    return near < far;
+  });
+};
 const tags = m.tags
+  .filter((t) => t.top || !covered(t.at))
   .map((t) => {
     const d = t.at.map((v, i) => v - eye[i]);
     const deep = d.reduce((s, v, i) => s + v * ahead[i], 0);

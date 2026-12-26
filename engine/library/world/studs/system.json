@@ -1,7 +1,7 @@
 {
   "id": "world/studs",
   "title": "Studs",
-  "summary": "Every block or wedge of the material Plastic shows classic studs, on the map and on things built while playing. The device draws one small tile itself, without uploads, and lays it only on faces near the camera. Needs the experience setting Allow Mesh / Image APIs, otherwise the blocks stay plain in their colour. A block with the attribute Relief = \"keys\" looks like a wall or floor of small keys of a keyboard, four studs each, in shades of its own colour: one part instead of hundreds. Relief also takes boards, parquet, tiles, checker, carpet, damask, stripes and cement: floors and wallpapers drawn in the colour of the part. Works by itself. SmoothPlastic stays smooth.",
+  "summary": "Every block or wedge of the material Plastic shows classic studs, on the map and on things built while playing. The device draws one small tile itself, without uploads, and lays it only on faces near the camera. Needs the experience setting Allow Mesh / Image APIs, otherwise the blocks stay plain in their colour. A block with the attribute Relief = \"keys\" looks like a wall or floor of small keys of a keyboard, four studs each, in shades of its own colour: one part instead of hundreds. Relief also takes boards, parquet, tiles, checker, cobbles, carpet, damask, stripes and cement: floors and wallpapers drawn in the colour of the part. Works by itself. SmoothPlastic stays smooth.",
   "genres": ["any"],
   "dependsOn": [],
   "config": {

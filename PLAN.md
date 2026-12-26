@@ -300,6 +300,8 @@ Stand 25.12. nachts, ganzes Horrorspiel auf Wunsch des Owners („Don't Get Meas
 - [x] Drehbuch: Kapitel, Aufgaben, Stimme mit Untertiteln, Szenen, Schreckmomente, gefangen und befreit werden, Ende
 - [x] Verfolger, der sieht, hört, sucht und vor Verstecken stehen bleibt
 - [x] Automatischer Durchspiel-Test vom Einsteigen bis zum Ende, allein und zu zweit
+- [x] Kritik „alles sieht zu ki und blockig aus“ (26.12.): Ein Tischler-Schritt (`src/craft.ts`) arbeitet jedes Möbel, jede Wand, Tür und Leiste jedes Spiels aus ihrem Material: Kassetten, Bretter, gedrechselte Beine, Säulen mit Rillen, hängender Stoff. Böden und Tapeten bekommen gezeichnete Muster, Schilder echte Wörter. Regeln dafür stehen in den Aufträgen an die KI und in `verdicts.json`
+- [ ] In Roblox prüfen: wie Materialien auf den neuen Meshes aussehen, wie lange das Laden dauert (Spieldatei 22 statt 15 MB)
 - [ ] In Roblox prüfen: Stimme anhören, Einladen, eigener Server für jede Gruppe, Leistung auf dem Handy, ob es wirklich gruselt
 
 Offene Reste: Schutz gegen Teleport-Cheats beim Klauen, Sätze im Befehlston wie „Angle Fische“.

@@ -386,6 +386,7 @@ for (name, clear, lit), parts in groups.items():
         mesh.polygons.foreach_set("material_index", np.array(below, dtype=np.int32))
     scene.collection.objects.link(thing)
 
+ruler = bpy.data.scenes.new("Ruler")
 # Sculpted figures, one mesh for all copies of the same one.
 moulds, paints = {}, {}
 for p in sculpted:
@@ -463,9 +464,12 @@ for p in geometry["parts"]:
         w, d = d, w
     face = turn @ Matrix(((-1, 0, 0), (0, 1, 0), (0, 0, -1)))
     thing.matrix_world = Matrix.Translation(UP @ Vector(c[:3]) + turn @ Vector((0, 0, -d / 2 - 0.05))) @ face.to_4x4()
-    scene.collection.objects.link(thing)
-    bpy.context.view_layer.update()
+    # Measured in a scene of its own, the large one would be worked out every time.
+    ruler.collection.objects.link(thing)
+    ruler.view_layers[0].update()
     k = min(w * 0.86 / max(0.1, thing.dimensions.x), h * 0.6 / max(0.1, thing.dimensions.y))
+    ruler.collection.objects.unlink(thing)
+    scene.collection.objects.link(thing)
     text.size *= k
     # The dark line around the letters.
     around = text.copy()
@@ -528,7 +532,7 @@ scene.world = sky
 scene.render.engine = "CYCLES"
 scene.cycles.samples = job.get("samples", 32)
 scene.cycles.use_denoising = True
-scene.cycles.max_bounces = 4
+scene.cycles.max_bounces = job.get("bounces", 4)
 scene.view_settings.view_transform = "Standard"
 scene.render.resolution_x, scene.render.resolution_y = job.get("size", [1280, 720])
 scene.render.image_settings.file_format = "PNG"

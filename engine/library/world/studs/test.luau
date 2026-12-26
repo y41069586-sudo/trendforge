@@ -51,7 +51,7 @@ return function(t: any)
 		t.expect(table.concat(M.faces("Wedge", 8, 6, 8, 2), " ")).toBe("Top Front Back Left Right")
 	end)
 	t.test("floors and wallpapers repeat without a seam", function()
-		for _, name in { "boards", "parquet", "tiles", "checker", "carpet", "damask", "stripes", "cement" } do
+		for _, name in { "boards", "parquet", "tiles", "checker", "cobbles", "carpet", "damask", "stripes", "cement" } do
 			t.expect(M.drawn(name)).toBe(true)
 			local size, tile = M.reliefs[name].size, M.relief(name)
 			t.expect(buffer.len(tile)).toBe(size * size * 4)

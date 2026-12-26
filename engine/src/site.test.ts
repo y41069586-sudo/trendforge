@@ -23,6 +23,27 @@ function project<T>(spec: GameSpec, run: (dir: string) => T): T {
 const world = (prompt: string) => compileWorld(prompt).world;
 
 describe("open worlds", { concurrency: true }, () => {
+  test("large squares outside are paved, studs and lawns stay as they are", () => {
+    const reliefs = (stuff: string, laid?: string): string[] => {
+      const { world: w, assets } = structuredClone(
+        compileWorld("Two teams capture rings in a lava arena"),
+      );
+      w.site!.ground.material = "Slate";
+      for (const r of w.rooms) {
+        r.area!.material = stuff as never;
+        r.area!.round = undefined;
+        if (laid) r.area!.laid = laid as never;
+      }
+      return (
+        JSON.stringify(workspaceFor(w, assets)).match(/"Relief":"[a-z]+"/g) ??
+        []
+      );
+    };
+    assert.ok(reliefs("Slate").includes('"Relief":"cobbles"'));
+    assert.ok(reliefs("Marble").includes('"Relief":"tiles"'));
+    assert.deepEqual(reliefs("Grass"), []);
+    assert.ok(!reliefs("Slate", "none").includes('"Relief":"cobbles"'));
+  });
   test("teams, survival and moving courses are read, foreign games stay open", () => {
     const arena = readBrief("Two teams capture rings in a lava arena");
     assert.deepEqual(

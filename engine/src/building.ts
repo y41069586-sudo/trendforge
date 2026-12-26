@@ -48,6 +48,7 @@ export const floors = [
   "parquet",
   "tiles",
   "checker",
+  "cobbles",
   "carpet",
   "cement",
 ] as const;

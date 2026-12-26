@@ -34,11 +34,16 @@ test("who arrives in a place without a way out looks into it", () => {
 test("a sculpted figure is shown even when its simple parts are only blocks", () => {
   const w = withThing([]);
   const model = Object.keys(w.site!.models!)[0];
+  // Pure light is nothing for the joiner (craft.ts), it stays a plain block.
+  const glow = structuredClone(w);
+  glow.site!.models![model] = ["box|0,1,0|2,2,2|ffe9b0|Neon"];
   const marked = (world: World) =>
     JSON.stringify(workspaceFor(world, [], undefined, true)).includes(
       `"Skin":"${model}"`,
     );
-  assert.equal(marked(w), false);
+  assert.equal(marked(glow), false);
+  // Everything of wood, metal or stone is made by the joiner, without a figure too.
+  assert.equal(marked(w), true);
   const figure = {
     stiff: true,
     bones: { Body: { at: [0, 1, 0] } },
@@ -52,6 +57,6 @@ test("a sculpted figure is shown even when its simple parts are only blocks", ()
       },
     ],
   };
-  const site = { ...w.site!, figures: { [model]: figure } };
-  assert.equal(marked(World.parse({ ...w, site })), true);
+  const site = { ...glow.site!, figures: { [model]: figure } };
+  assert.equal(marked(World.parse({ ...glow, site })), true);
 });

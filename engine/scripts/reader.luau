@@ -84,7 +84,7 @@ return function(world: any, emulator: any)
 				end
 				if on and on:IsA("BasePart") and #lines > 0 then
 					local at = on.Position + item.StudsOffset + item.StudsOffsetWorldSpace
-					table.insert(tags, { at = { round(at.X), round(at.Y), round(at.Z) }, lines = lines, w = item.Size.X.Scale, h = item.Size.Y.Scale, pixels = { item.Size.X.Offset, item.Size.Y.Offset }, far = item.MaxDistance })
+					table.insert(tags, { at = { round(at.X), round(at.Y), round(at.Z) }, lines = lines, w = item.Size.X.Scale, h = item.Size.Y.Scale, pixels = { item.Size.X.Offset, item.Size.Y.Offset }, far = item.MaxDistance, top = item.AlwaysOnTop or nil })
 				end
 				continue
 			end

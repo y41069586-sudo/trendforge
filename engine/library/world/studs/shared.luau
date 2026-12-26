@@ -127,6 +127,25 @@ local drawings: { [string]: Drawing } = {
 		local u, v = x - i * 2.5, y - j * 2.5
 		return joint(math.min(u, 2.5 - u, v, 2.5 - v), 0.03) + stone(x, y, hash(i, j) * 20) + (if (i + j) % 2 == 0 then -0.42 else 0.12)
 	end },
+	cobbles = { wide = 12, size = 512, at = function(x, y)
+		-- Setts in rows, rounded at their corners, none like the next one.
+		local j = math.floor(y)
+		local along = x + (j % 2) * 0.75 + hash(j, 7) * 0.4
+		local i = math.floor(along / 1.5)
+		local own = hash(i % 8, j % 12)
+		local u, v = along - i * 1.5 - 0.75, y - j - 0.5
+		local reach = 0.06 + own * 0.03
+		local round = 0.22
+		local du, dv = math.abs(u) - (0.75 - reach - round), math.abs(v) - (0.5 - reach - round)
+		local d = round - math.sqrt(math.max(du, 0) ^ 2 + math.max(dv, 0) ^ 2) - math.min(math.max(du, dv), 0)
+		local grit = (noise(x * 4, y * 4, 48, 48) - 0.5) * 0.18
+		if d < 0 then
+			return -0.55 + grit
+		end
+		-- The light comes from one side, the crown of a stone is worn.
+		local rim = math.max(0, 1 - d / 0.16)
+		return (own - 0.5) * 0.34 + grit + rim * (if u + v < 0 then 0.12 else -0.2)
+	end },
 	carpet = { wide = 8, size = 512, at = function(x, y)
 		-- Loops of wool, and a small figure in every second field.
 		local loop = math.sin(x * math.pi * 8) * math.sin(y * math.pi * 8) * 0.09

@@ -20,6 +20,7 @@ import {
   Building,
   buildingProblems,
   drawBuilding,
+  floors,
   markPlaces,
   planOf,
   planText,
@@ -99,6 +100,8 @@ export const Area = z.strictObject({
   height: z.int().min(0).max(160).default(0),
   color: hex.optional(),
   material: z.enum(materials).optional(),
+  /** How the ground is laid. Without it the material decides, see `pavedWith`. */
+  laid: z.enum(floors).optional(),
   border: z.enum(["none", "curb", "fence", "hedge", "wall"]).default("none"),
   /** Side of the entrance in quarter turns: 0 north, 1 east, 2 south, 3 west. */
   turn: z.int().min(0).max(3).default(2),
@@ -2818,6 +2821,23 @@ const padTones: Record<(typeof roles)[number], [string, string]> = {
   landmark: ["a39c8e", "Cobblestone"],
   scenery: ["7fae68", "Grass"],
 };
+/** Large plain squares look unfinished. Studs and nature bring their own surface. */
+const pavedWith = (
+  site: Site,
+  a: { round?: boolean; building?: object },
+  material: string,
+): (typeof floors)[number] =>
+  site.ground.material === "Plastic" || a.round || a.building
+    ? "none"
+    : material === "Slate" || material === "Cobblestone"
+      ? "cobbles"
+      : material === "Concrete"
+        ? "cement"
+        : material === "Marble"
+          ? "tiles"
+          : material === "WoodPlanks"
+            ? "boards"
+            : "none";
 function area(w: World, r: Room, m: Node, tools: SiteTools) {
   const site = w.site!,
     a = r.area!;
@@ -2834,6 +2854,9 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     a.material ?? paving?.material ?? stuff,
     a.round ? { form: "round" } : {},
   );
+  const laid =
+    a.laid ?? pavedWith(site, a, a.material ?? paving?.material ?? stuff);
+  if (laid !== "none") (m.Floor as Node).$attributes = { Relief: laid };
   if (a.height > 2 || site.surround === "void") support(site, a, world);
   else if (site.surround !== "sea" || a.height < 1)
     world(
