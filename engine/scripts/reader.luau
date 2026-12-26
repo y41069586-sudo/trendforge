@@ -139,6 +139,7 @@ return function(world: any, emulator: any)
 				collide = item.CanCollide,
 				lit = if item.CastShadow == false then true else nil,
 				sign = if label then label.Text else nil,
+				face = if face and face.Face.Name ~= "Front" then face.Face.Name else nil,
 				ink = if label then label.TextColor3:ToHex() else nil,
 				shape = shape(item),
 				drawn = item:GetAttribute("Drawn"),

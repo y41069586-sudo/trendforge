@@ -461,6 +461,7 @@ export const buildingRules = [
   "Give a building a plan somebody would really build: a hall that connects, rooms with a purpose of their own, a loop so nobody runs into a dead end, one large room as its heart, one long view down a corridor. Rooms are 14 to 60 studs, corridors at least 8 wide, ceilings high enough for whoever walks there.",
   "Furnish whole areas: a counter with till, bell, paper and stool, shelves along walls, racks in rows with aisles of 6 studs. Things stand at walls or in groups with a reason. Aisles, doors and spots stay free, the engine says what is blocked.",
   "Every spot of story.places has to exist by exactly that name in the area it names: [x, z], [x, z, studs above the floor] on a table or wall, or with degrees as fourth number, 0 looks to -z.",
+  "The material tells how a room is made: Fabric on the walls gives wallpaper with panels, rails and a cornice, Concrete and Brick a bare workshop, WoodPlanks on the floor boards, Wood parquet, Marble tiles, Fabric carpet. laid, print and joinery choose it by name. Neighbouring rooms differ in at least two of wall, floor and lamps.",
   "Hides are pieces of furniture somebody fits into: wardrobes, crates, curtains, 5 wide and 8 high, their front at -z turned into the room.",
   "Each chapter has its own area. Areas lie side by side with 40 studs between them, players are brought there by a loading screen.",
 ];

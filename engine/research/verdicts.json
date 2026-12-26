@@ -90,6 +90,12 @@
       "said": "The doll and so on looks too vibe coded. And her hair.",
       "rule": "Everything shaped like a person is sculpted like a real one: right proportions, a modelled face, clothes in layers with folds, hands with fingers, hair in locks with a parting. Blocks with a ball for a head, flat stickers for eyes and hair like a helmet look thrown together, even on dolls and mannequins in the background.",
       "for": ["things", "critic"]
+    },
+    {
+      "id": "nothing-looks-like-blocks",
+      "said": "Blocks, walls, floors, objects, wardrobes, shelves, simply everything one walks past looks too much like AI and too blocky.",
+      "rule": "Nobody ever sees a bare box. Walls have skirting, panels or a print, floors are laid in boards or tiles, doors have frames and panels, furniture has edges, legs and handles, goods are recognisable one by one, signs carry real words. Equal things next to each other differ. Look at every room from the height of a player before showing it.",
+      "for": ["concept", "map", "things", "critic"]
     }
   ]
 }

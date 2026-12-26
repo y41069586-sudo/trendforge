@@ -61,7 +61,124 @@ end
 -- Relief = "keys" looks like many small keys of a keyboard.
 -- `wide` studs one drawn tile covers, `cells` keys along each side of it. "caps"
 -- are larger ones to walk on, "night" are dark ones with letters of light.
-M.reliefs = { keys = { wide = 32, cells = 12, size = 576 }, caps = { wide = 32, cells = 10, size = 480 }, night = { wide = 32, cells = 12, size = 576 } }
+M.reliefs = { keys = { wide = 32, cells = 12, size = 576 }, caps = { wide = 32, cells = 10, size = 480 }, night = { wide = 32, cells = 12, size = 576 } } :: { [string]: { wide: number, cells: number, size: number } }
+-- What floors and walls of rooms are made of: a drawing of joints, grain and
+-- figures in light and shade over the colour of the block, never a colour itself.
+local function hash(x: number, y: number): number
+	local n = math.sin(x * 127.1 + y * 311.7) * 43758.5453
+	return n - math.floor(n)
+end
+-- Soft noise that repeats after `every` steps, so no seam shows between tiles.
+local function noise(x: number, y: number, ex: number, ey: number): number
+	local i, j = math.floor(x), math.floor(y)
+	local u, v = x - i, y - j
+	u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
+	local a, b = hash(i % ex, j % ey), hash((i + 1) % ex, j % ey)
+	local c, d = hash(i % ex, (j + 1) % ey), hash((i + 1) % ex, (j + 1) % ey)
+	return a + (b - a) * u + (c - a + (a - b - c + d) * u) * v
+end
+-- Every drawing answers for a place in studs: below zero darker, above lighter.
+type Drawing = { wide: number, size: number, at: (x: number, y: number) -> number }
+local function wood(x: number, y: number, own: number): number
+	-- Grain along y, every board from another tree.
+	local slow = noise(x * 3 + own * 31, y * 0.25, 48, 4)
+	return (hash(own * 7.3, own * 3.1) - 0.5) * 0.3 + (noise(x * 12 + slow * 3, y * 0.5 + own * 5, 192, 8) - 0.5) * 0.2 - (if slow > 0.8 then 0.08 else 0)
+end
+local function joint(d: number, wide: number): number
+	-- Dark in the gap, a thin light beside it where the edge is broken.
+	return if d < wide then -0.62 elseif d < wide * 2.2 then 0.1 else 0
+end
+local function stone(x: number, y: number, own: number): number
+	local bend = noise(x * 0.5, y * 0.5, 8, 8) * 3
+	local vein = math.abs(noise(x * 0.75 + bend + own * 9, y * 0.75 + bend, 1e6, 1e6) - 0.5)
+	return (hash(own * 5.1, own) - 0.5) * 0.12 + (noise(x * 2, y * 2, 32, 32) - 0.5) * 0.12 + (if vein < 0.018 then -0.2 elseif vein < 0.05 then -0.07 else 0)
+end
+local drawings: { [string]: Drawing } = {
+	boards = { wide = 16, size = 512, at = function(x, y)
+		local wide = 16 / 14
+		local n = math.floor(x / wide)
+		-- Boards end where their neighbours do not.
+		local long = (y + hash(n, 3) * 16) % 16
+		local cut = 6 + hash(n, 9) * 4
+		local part = if long < cut then 0 else 1
+		local across = x - n * wide
+		local d = math.min(across, wide - across, math.abs(long - cut) + 0.012, long + 0.012, 16 - long + 0.012)
+		local own = n * 2 + part
+		local nail = math.min(math.abs(long - cut), long)
+		return joint(d, 0.03) + wood(across, y, own) + (if nail > 0.16 and nail < 0.26 and math.abs(math.abs(across - wide / 2) - 0.36) < 0.045 then -0.4 else 0)
+	end },
+	parquet = { wide = 16, size = 512, at = function(x, y)
+		-- Herringbone: staves of one by four, turned against each other.
+		local i, j = math.floor(x), math.floor(y)
+		local k = (i - j) % 8
+		local flat = k < 4
+		local along = if flat then k + x - i else (7 - k) + y - j
+		local across = if flat then y - j else x - i
+		local own = if flat then hash((i - k) % 16, j) * 40 else hash(i, (j - (7 - k)) % 16) * 40 + 50
+		return joint(math.min(across, 1 - across, along, 4 - along), 0.026) + wood(across, along, own) * 0.9 + (if flat then 0.05 else -0.05)
+	end },
+	tiles = { wide = 15, size = 480, at = function(x, y)
+		local i, j = math.floor(x / 2.5), math.floor(y / 2.5)
+		local u, v = x - i * 2.5, y - j * 2.5
+		return joint(math.min(u, 2.5 - u, v, 2.5 - v), 0.035) + stone(x, y, hash(i, j) * 20)
+	end },
+	checker = { wide = 15, size = 480, at = function(x, y)
+		local i, j = math.floor(x / 2.5), math.floor(y / 2.5)
+		local u, v = x - i * 2.5, y - j * 2.5
+		return joint(math.min(u, 2.5 - u, v, 2.5 - v), 0.03) + stone(x, y, hash(i, j) * 20) + (if (i + j) % 2 == 0 then -0.42 else 0.12)
+	end },
+	carpet = { wide = 8, size = 512, at = function(x, y)
+		-- Loops of wool, and a small figure in every second field.
+		local loop = math.sin(x * math.pi * 8) * math.sin(y * math.pi * 8) * 0.09
+		local u, v = (x % 2) - 1, (y % 2) - 1
+		if (math.floor(x / 2) + math.floor(y / 2)) % 2 == 1 then
+			u, v = u * 0.55, v * 0.55
+		end
+		local d = math.abs(u) + math.abs(v)
+		local figure = if math.abs(d - 0.72) < 0.05 then 0.2 elseif d < 0.3 then 0.16 elseif math.abs(d - 0.45) < 0.03 then -0.16 else 0
+		return loop + figure + (noise(x * 2, y * 2, 16, 16) - 0.5) * 0.1
+	end },
+	damask = { wide = 8, size = 512, at = function(x, y)
+		-- An old wallpaper: a net of curved bands and a blossom in every field.
+		local column = math.floor(x / 2)
+		local u = (x % 2) - 1
+		local v = ((y + column * 2) % 4) / 2 - 1
+		local band = math.abs(math.abs(u) - (0.5 + 0.5 * math.cos(v * math.pi)) * 0.96)
+		local r, a = math.sqrt(u * u * 1.7 + v * v), math.atan2(u * 1.3, -v)
+		local petal = 0.42 + 0.16 * math.abs(math.cos(a * 2.5)) - 0.05 * math.cos(a * 10)
+		local bud = 0.2 + 0.06 * math.cos(a * 6)
+		local out = 0
+		if band < 0.045 then
+			out = 0.15
+		elseif band < 0.09 and math.sin(v * 40) > 0 then
+			out = 0.09
+		end
+		if r < bud then
+			out = if r < bud * 0.55 then -0.06 else 0.17
+		elseif r < petal then
+			out = if r > petal - 0.05 then 0.19 else 0.1 + 0.05 * math.cos(a * 25)
+		end
+		return out + math.sin(y * math.pi * 16) * 0.012 + (noise(x, y * 0.5, 8, 2) - 0.5) * 0.1
+	end },
+	stripes = { wide = 8, size = 256, at = function(x, y)
+		local u = x % 2
+		local edge = math.min(math.abs(u - 1), u, 2 - u)
+		return (if u < 1 then 0.07 else -0.05) + (if edge < 0.04 then 0.16 elseif edge > 0.12 and edge < 0.15 then 0.1 else 0) + (noise(x, y * 0.5, 8, 2) - 0.5) * 0.1
+	end },
+	cement = { wide = 24, size = 480, at = function(x, y)
+		local u, v = x % 12, y % 12
+		local crack = math.abs(noise(x * 0.35 + noise(x * 2, y * 2, 48, 48) * 0.4, y * 0.35, 1e6, 1e6) - 0.52)
+		local spot = noise(x * 0.25, y * 0.25, 6, 6)
+		return joint(math.min(u, 12 - u, v, 12 - v), 0.05) * 0.8 + (spot - 0.5) * 0.3 + (noise(x * 4, y * 4, 96, 96) - 0.5) * 0.14 + (if crack < 0.004 and spot > 0.45 then -0.3 else 0)
+	end },
+}
+for name, how in drawings do
+	M.reliefs[name] = { wide = how.wide, cells = 8, size = how.size }
+end
+-- Everything of a room keeps its own material where pictures are not allowed.
+function M.drawn(name: string): boolean
+	return drawings[name] ~= nil
+end
 -- Letters of five by seven dots, row by row from above.
 local font: { [string]: { number } } = {
 	A = { 14, 17, 17, 31, 17, 17, 17 },
@@ -140,6 +257,23 @@ function M.relief(name: string, rest: (() -> ())?): buffer
 	local how = (M.reliefs :: any)[name]
 	local size, cells = how.size, how.cells
 	local out = buffer.create(size * size * 4)
+	local drawing = drawings[name]
+	if drawing then
+		local stud = how.wide / size
+		for y = 0, size - 1 do
+			for x = 0, size - 1 do
+				local k = drawing.at((x + 0.5) * stud, (y + 0.5) * stud)
+				-- Light over a dark colour shows much more than shade does.
+				k = if k > 0 then math.min(k * 0.6, 0.4) else math.max(k, -0.8)
+				-- Shade is a warm black, light a warm white.
+				buffer.writeu32(out, (y * size + x) * 4, bit32.bor(if k < 0 then 0x060a10 else 0xe6f4ff, bit32.lshift(math.round(math.abs(k) * 255), 24)))
+			end
+			if rest and y % 4 == 3 then
+				rest()
+			end
+		end
+		return out
+	end
 	local step = size / cells
 	for y = 0, size - 1 do
 		for x = 0, size - 1 do

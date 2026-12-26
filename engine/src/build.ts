@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { productionRules } from "./workshop.ts";
 import { cargoRule } from "./formula.ts";
 import { addFigures, type Figures } from "./figures.ts";
+import type { Crafted } from "./craft.ts";
 import { storyProblems } from "./story.ts";
 import { workspaceFor, assetsFor } from "./world.ts";
 import { execFileSync } from "node:child_process";
@@ -225,8 +226,14 @@ export function writeProject(
     join(src, "shared", "Config.json"),
     JSON.stringify(config, null, 2),
   );
-  // Figures designed for this game. Without Blender the parts stay.
-  const figures = configs["world/figures"] ? addFigures(spec, projectDir) : undefined;
+  // What the joiner makes of walls and doors while the world is drawn.
+  const joined: Record<string, Crafted> = {};
+  const workspace = spec.world
+    ? workspaceFor(spec.world, spec.assets, configs["ui/style"]?.title as string, "world/skin" in configs, joined)
+    : undefined;
+  // Figures designed for this game, and everything else that stands in it. Without
+  // Blender the figures stay parts, the joiner needs nothing.
+  const figures = configs["world/figures"] ? addFigures(spec, projectDir, joined) : undefined;
 
   const project = {
     name: slugify(spec.meta.title),
@@ -237,9 +244,7 @@ export function writeProject(
       StarterPlayer: {
         StarterPlayerScripts: { Trendforge: { $path: "src/client" } },
       },
-      Workspace: spec.world
-        ? workspaceFor(spec.world, spec.assets, configs["ui/style"]?.title as string, "world/skin" in configs)
-        : {
+      Workspace: workspace ?? {
             Baseplate: {
               $className: "Part",
               $properties: {

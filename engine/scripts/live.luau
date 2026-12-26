@@ -77,6 +77,13 @@ world.run(1)
 client.click("PLAY")
 client.settle()
 world.run(3)
+-- A picture shows the game after everything has got its surface.
+for _ = 1, 240 do
+	if not skin or skin.failed or skin:Waiting() == 0 then
+		break
+	end
+	world.run(0.5)
+end
 local zoom = me:GetAttribute("StartZoom") or 0
 local ahead = eyes.facing(me, r)
 -- Screen of the picture, a phone is held sideways.

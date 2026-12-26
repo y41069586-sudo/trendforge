@@ -1,6 +1,17 @@
 import { z } from "zod";
 import { partsOf } from "./models.ts";
 import { hull, materials } from "./shapes.ts";
+import {
+  Bench,
+  finish,
+  framed,
+  moulding,
+  panels,
+  tint,
+  type Block,
+  type Crafted,
+  type Wall,
+} from "./craft.ts";
 
 /**
  * Buildings somebody can walk through, written as a floor plan: rooms as
@@ -30,6 +41,19 @@ export const doorKinds = [
   "shutter",
   "curtain",
 ] as const;
+/** How a floor is laid, drawn by library/world/studs. */
+export const floors = [
+  "none",
+  "boards",
+  "parquet",
+  "tiles",
+  "checker",
+  "carpet",
+  "cement",
+] as const;
+export const papers = ["none", "damask", "stripes", "cement"] as const;
+/** Panels, mouldings and beams, plain strips, or the walls of a workshop. */
+export const joineries = ["classic", "plain", "rough"] as const;
 export const Building = z.strictObject({
   /** Studs from floor to ceiling. Something tall needs a high ceiling. */
   high: z.int().min(9).max(36).default(12),
@@ -48,6 +72,10 @@ export const Building = z.strictObject({
         /** Upper part of the walls. */
         wall: hex,
         paper: z.enum(materials).default("Fabric"),
+        /** Without them the materials decide, see joineryOf. */
+        laid: z.enum(floors).optional(),
+        print: z.enum(papers).optional(),
+        joinery: z.enum(joineries).optional(),
         /** Lower part, up to the rail. Without it the wall is one piece. */
         panel: hex.optional(),
         ceiling: hex.default("3a3632"),
@@ -555,8 +583,219 @@ const light = (kind: string, color: string, range: number, power: number) => ({
   },
 });
 
+/** What the materials of a room ask for, unless its plan says otherwise. */
+export function joineryOf(r: Room) {
+  const rough = /Concrete|Brick|Metal|DiamondPlate|Slate|Cobblestone|Granite/;
+  const odd = [...r.id].reduce((s, c) => s + c.charCodeAt(0), 0) % 2;
+  const studs = (m: string) => m === "Plastic";
+  return {
+    laid:
+      r.laid ??
+      (studs(r.material)
+        ? "none"
+        : r.material === "WoodPlanks"
+          ? "boards"
+          : r.material === "Wood"
+            ? "parquet"
+            : r.material === "Marble"
+              ? odd
+                ? "tiles"
+                : "checker"
+              : r.material === "Fabric"
+                ? "carpet"
+                : r.material === "Concrete"
+                  ? "cement"
+                  : "none"),
+    print:
+      r.print ??
+      (r.paper === "Fabric"
+        ? odd
+          ? "stripes"
+          : "damask"
+        : r.paper === "Concrete"
+          ? "cement"
+          : "none"),
+    joinery:
+      r.joinery ??
+      (rough.test(r.paper)
+        ? "rough"
+        : /Fabric|Wood/.test(r.paper)
+          ? "classic"
+          : "plain"),
+  } as const;
+}
+/**
+ * Where the joiner takes over: `join` shows a mesh in place of the parts called
+ * `Crafted`, at the marker `name`. Without it the parts stay as they are.
+ */
+export type Joiner = (
+  name: string,
+  key: string,
+  at: number[],
+  make: () => Crafted,
+  /** The part itself is the marker, because it moves and the mesh with it. */
+  leaf?: Record<string, unknown>,
+) => void;
+const crafted = (part: Record<string, unknown>, key: string, of: string) => {
+  part.$attributes = {
+    ...(part.$attributes as object),
+    Crafted: key,
+    Of: of,
+  };
+};
+/** Skirting, panels, rail, frames and cornice of one wall, between its openings. */
+function trimmed(
+  bench: Bench,
+  r: Room,
+  trim: string,
+  high: number,
+  wall: Wall,
+  [from, to]: [number, number],
+  holes: { a: number; b: number; low: number; high: number }[],
+  rail: number,
+) {
+  const { joinery } = joineryOf(r);
+  const classic = joinery === "classic";
+  // Free pieces of wall at the floor, a window leaves the part below it.
+  const free: [number, number][] = [];
+  let at = from;
+  for (const k of holes.filter((h) => h.low < rail)) {
+    free.push([at, k.a]);
+    at = k.b;
+  }
+  free.push([at, to]);
+  const inner = 0.5;
+  for (const [a, e] of free) {
+    if (e - a < 0.05) continue;
+    const face = r.panel ? inner + 0.18 : inner;
+    if (joinery === "rough")
+      moulding(
+        bench,
+        wall,
+        [a, e],
+        [
+          [face + 0.22, 0],
+          [face + 0.22, 0.66],
+          [face + 0.14, 0.76],
+          [face, 0.76],
+        ],
+        trim,
+      );
+    else
+      moulding(
+        bench,
+        wall,
+        [a, e],
+        [
+          [face + 0.26, 0],
+          [face + 0.26, 0.22],
+          [face + 0.18, 0.28],
+          [face + 0.18, 0.72],
+          [face + 0.13, 0.78],
+          [face + 0.13, 0.84],
+          [face + 0.04, 0.98],
+          [face, 1],
+        ],
+        trim,
+      );
+    if (!r.panel) continue;
+    panels(
+      bench,
+      wall,
+      [a, e],
+      [0.7, rail - 0.1],
+      face,
+      r.panel,
+      classic ? 3.2 : 1.25,
+    );
+    moulding(
+      bench,
+      wall,
+      [a, e],
+      [
+        [face, rail - 0.3],
+        [face + 0.1, rail - 0.2],
+        [face + 0.1, rail - 0.08],
+        [face + 0.26, rail + 0.02],
+        [face + 0.26, rail + 0.16],
+        [face + 0.18, rail + 0.24],
+        [inner, rail + 0.28],
+      ],
+      trim,
+    );
+  }
+  if (joinery === "rough")
+    return moulding(
+      bench,
+      wall,
+      [from, to],
+      [
+        [inner, high - 0.7],
+        [inner + 0.3, high - 0.6],
+        [inner + 0.3, high],
+      ],
+      trim,
+    );
+  const c = Math.max(0.6, Math.min(1.35, high * 0.06)) * (classic ? 1 : 0.6);
+  const cove = Array.from({ length: 6 }, (_, i): [number, number] => {
+    const t = (i / 5) * (Math.PI / 2);
+    return [
+      inner + c * (0.22 + 0.78 * (1 - Math.cos(t))),
+      high - c * (1.15 - 0.85 * Math.sin(t)),
+    ];
+  });
+  moulding(
+    bench,
+    wall,
+    [from, to],
+    [
+      [inner, high - c * 1.5],
+      [inner + c * 0.12, high - c * 1.42],
+      [inner + c * 0.12, high - c * 1.26],
+      [inner + c * 0.22, high - c * 1.2],
+      ...cove,
+      [inner + c * 1.12, high - c * 0.28],
+      [inner + c * 1.12, high],
+    ],
+    trim,
+  );
+  // High walls are divided, otherwise they stand there empty.
+  const [low, up] = [(r.panel ? rail : 1) + 1.1, high - c * 1.5 - 1];
+  if (!classic || up - low < 7) return;
+  let start = from;
+  for (const k of [...holes, { a: to, b: to }]) {
+    const [a, e] = [start + 1.6, k.a - 1.6];
+    start = k.b;
+    if (e - a < 3) continue;
+    const n = Math.max(1, Math.round((e - a) / 8.5));
+    const wide = (e - a - (n - 1) * 1.2) / n;
+    for (let i = 0; i < n; i++)
+      framed(
+        bench,
+        wall,
+        [a + i * (wide + 1.2), a + i * (wide + 1.2) + wide],
+        [low, up],
+        inner,
+        tint(r.wall, 0.78),
+      );
+  }
+}
+/** How many lamps hang along both sides, beams run between them. */
+const lampRows = (r: Room) => {
+  const [x0, z0, x1, z1] = r.box;
+  const step = r.lamps === "chandelier" ? 40 : 18;
+  return [x1 - x0, z1 - z0].map((v) =>
+    Math.max(1, Math.min(4, Math.round(v / step))),
+  );
+};
+
 /** Draws a building. `top` is the height of the ground it stands on. */
-export function drawBuilding(b: Building, put: Put, top: number) {
+export function drawBuilding(
+  b: Building,
+  put: Put,
+  top: number,
+  join?: Joiner,
+) {
   const rail = 3.6;
   b.rooms.forEach((r) => {
     const [x0, z0, x1, z1] = r.box;
@@ -564,7 +803,19 @@ export function drawBuilding(b: Building, put: Put, top: number) {
     const [mx, mz] = [(x0 + x1) / 2, (z0 + z1) / 2];
     const high = r.high ?? b.high;
     const n = "R_" + r.id;
-    put(n + "_Floor", [mx, top + 0.05, mz], [w, 0.1, d], r.floor, r.material);
+    const { laid, print } = joineryOf(r);
+    const key = `Room_${r.id}_`;
+    const bench = new Bench();
+    const blocks: Block[] = [];
+    const floor = put(
+      n + "_Floor",
+      [mx, top + 0.05, mz],
+      [w, 0.1, d],
+      r.floor,
+      // The drawing brings its own boards, below it lies only grain.
+      laid === "boards" || laid === "parquet" ? "Wood" : r.material,
+    );
+    if (laid !== "none") floor.$attributes = { Relief: laid };
     put(
       n + "_Top",
       [mx, top + high + 0.4, mz],
@@ -627,7 +878,35 @@ export function drawBuilding(b: Building, put: Put, top: number) {
             : [off, top + (y0 + y1) / 2, (a + e) / 2];
         const size =
           s.along === "x" ? [e - a, y1 - y0, thick] : [thick, y1 - y0, e - a];
-        put(`${n}_W${s.side}_${count++}`, at, size, color, material, look);
+        const part = put(
+          `${n}_W${s.side}_${count++}`,
+          at,
+          size,
+          color,
+          material,
+          look,
+        );
+        if (join && color !== r.wall && material !== "Glass")
+          crafted(part, key, n);
+        else if (color === r.wall && print !== "none" && material === r.paper)
+          part.$attributes = { Relief: print };
+        return { at, size };
+      };
+      const wallAt: Wall = (a, y, out) =>
+        s.along === "x"
+          ? [a - mx, y, s.line + s.into * out - mz]
+          : [s.line + s.into * out - mx, y, a - mz];
+      // Bars and sills of a window, made like furniture.
+      const wooden = (...v: Parameters<typeof slab>) => {
+        const made = slab(...v);
+        if (made)
+          blocks.push({
+            at: [made.at[0] - mx, made.at[1] - top, made.at[2] - mz],
+            size: made.size,
+            color: v[4],
+            material: "Wood",
+            plain: true,
+          });
       };
       const wall = (a: number, e: number, y0: number, y1: number) => {
         if (r.panel && y0 < rail) {
@@ -650,15 +929,23 @@ export function drawBuilding(b: Building, put: Put, top: number) {
         if (k.glow) {
           slab(k.a, k.b, k.low, k.high, k.glow, "Glass", 0.2);
           // Frame and bars.
-          slab(k.a - 0.3, k.b + 0.3, k.low - 0.4, k.low, b.trim, "Wood", 0.9);
-          slab(k.a - 0.3, k.b + 0.3, k.high, k.high + 0.4, b.trim, "Wood", 0.8);
+          wooden(k.a - 0.3, k.b + 0.3, k.low - 0.4, k.low, b.trim, "Wood", 0.9);
+          wooden(
+            k.a - 0.3,
+            k.b + 0.3,
+            k.high,
+            k.high + 0.4,
+            b.trim,
+            "Wood",
+            0.8,
+          );
           for (let i = 0; i <= Math.max(1, Math.round((k.b - k.a) / 4)); i++) {
             const at =
               k.a +
               ((k.b - k.a) * i) / Math.max(1, Math.round((k.b - k.a) / 4));
-            slab(at - 0.17, at + 0.17, k.low, k.high, b.trim, "Wood", 0.7);
+            wooden(at - 0.17, at + 0.17, k.low, k.high, b.trim, "Wood", 0.7);
           }
-          slab(
+          wooden(
             k.a,
             k.b,
             (k.low + k.high) / 2 - 0.14,
@@ -674,18 +961,36 @@ export function drawBuilding(b: Building, put: Put, top: number) {
       slab(s.from, s.to, high - 0.7, high, b.trim, "Wood", 0.9, {
         solid: false,
       });
+      if (join)
+        trimmed(bench, r, b.trim, high, wallAt, [s.from, s.to], holes, rail);
     });
+    if (join) {
+      if (joineryOf(r).joinery === "classic" && high >= 14) {
+        const [nx, nz] = lampRows(r);
+        const beam = (at: number[], size: number[]) =>
+          blocks.push({
+            at,
+            size,
+            color: b.trim,
+            material: "Wood",
+            plain: true,
+          });
+        for (let i = 1; i < nx; i++)
+          beam([(i / nx - 0.5) * w, high - 0.45, 0], [1.1, 0.9, d]);
+        for (let i = 1; i < nz; i++)
+          beam([0, high - 0.4, (i / nz - 0.5) * d], [w, 0.8, 1]);
+      }
+      join(n, key, [mx, top, mz], () => finish(bench, blocks, true));
+    }
     lamps(r, high, put, top);
   });
-  for (const d of b.doors) door(b, d, put, top);
+  for (const d of b.doors) door(b, d, put, top, join);
 }
 function lamps(r: Room, high: number, put: Put, top: number) {
   if (r.lamps === "none") return;
   const [x0, z0, x1, z1] = r.box;
   const step = r.lamps === "chandelier" ? 40 : 18;
-  const [nx, nz] = [x1 - x0, z1 - z0].map((v) =>
-    Math.max(1, Math.min(4, Math.round(v / step))),
-  );
+  const [nx, nz] = lampRows(r);
   let i = 0;
   for (let a = 0; a < nx; a++)
     for (let c = 0; c < nz; c++) {
@@ -769,10 +1074,31 @@ function lamps(r: Room, high: number, put: Put, top: number) {
       }
     }
 }
-function door(b: Building, d: Door, put: Put, top: number) {
+function door(b: Building, d: Door, put: Put, top: number, join?: Joiner) {
   const span = doorSpan(b, d)!;
   const n = "Door_" + d.id;
   const across = span.along === "x";
+  // Doors that look the same share one mesh.
+  const same = [d.kind, d.wide, d.high, d.color, b.trim, across ? "x" : "z"]
+    .join("_")
+    .replace(/\./g, "p");
+  const middleAt = across ? [d.at, top, span.line] : [span.line, top, d.at];
+  const frameKey = "Frame_" + same;
+  const own = (
+    u: number,
+    y: number,
+    v: number,
+    [sw, sh, sd]: number[],
+    color: string,
+    material: string,
+    look: Partial<Block> = {},
+  ): Block => ({
+    at: across ? [u, y, v] : [v, y, u],
+    size: across ? [sw, sh, sd] : [sd, sh, sw],
+    color,
+    material,
+    ...look,
+  });
   // u runs along the wall, v through it.
   const box = (
     name: string,
@@ -798,17 +1124,91 @@ function door(b: Building, d: Door, put: Put, top: number) {
   const metal = d.kind === "lift" || d.kind === "shutter";
   const frame = metal ? "6d7276" : b.trim;
   const stuff = metal ? "Metal" : "Wood";
+  const parts: Block[] = [];
+  const framePart = (
+    name: string,
+    u: number,
+    y: number,
+    size: number[],
+    color: string,
+  ) => {
+    crafted(box(name, u, y, 0, size, color, stuff), frameKey, n);
+    parts.push(own(u, y, 0, size, color, stuff));
+  };
   for (const s of [-1, 1])
-    box(
+    framePart(
       `${n}_Post${s < 0 ? "L" : "R"}`,
       s * (w / 2 + 0.05),
       h / 2,
-      0,
       [0.7, h, 1.7],
       frame,
-      stuff,
     );
-  box(n + "_Head", 0, h + 0.2, 0, [w + 1.6, 0.8, 1.8], frame, stuff);
+  framePart(n + "_Head", 0, h + 0.2, [w + 1.6, 0.8, 1.8], frame);
+  if (d.kind === "arch")
+    crafted(
+      box(
+        n + "_Key",
+        0,
+        h + 0.3,
+        0,
+        [1.4, 1.4, 2],
+        shade(b.trim, 1.35),
+        "Wood",
+      ),
+      frameKey,
+      n,
+    );
+  // The casing: foot, two steps up the sides, a cornice above.
+  if (!metal)
+    for (const v of [-1, 1]) {
+      for (const u of [-1, 1]) {
+        const at = u * (w / 2 + 0.55);
+        const strip = (x: number, wide: number, deep: number) =>
+          parts.push(
+            own(
+              at + u * x,
+              h / 2 + 0.55,
+              v * (0.72 + deep / 2),
+              [wide, h - 1.1, deep],
+              frame,
+              "Wood",
+              { plain: true },
+            ),
+          );
+        strip(0.05, 1.1, 0.24);
+        strip(0.46, 0.28, 0.4);
+        strip(-0.4, 0.14, 0.32);
+        parts.push(
+          own(at + u * 0.1, 0.58, v * 0.94, [1.36, 1.16, 0.48], frame, "Wood"),
+        );
+      }
+      parts.push(
+        own(0, h + 0.3, v * 0.9, [w + 2.5, 0.7, 0.4], frame, "Wood", {
+          plain: true,
+        }),
+        own(
+          0,
+          h + 0.7,
+          v * 0.98,
+          [w + 2.9, 0.2, 0.62],
+          shade(frame, 1.15),
+          "Wood",
+          { plain: true },
+        ),
+      );
+      if (d.kind === "arch")
+        parts.push(
+          own(
+            0,
+            h + 0.28,
+            v * 1.05,
+            [1.1, 1.15, 0.5],
+            shade(b.trim, 1.35),
+            "Wood",
+          ),
+        );
+    }
+  join?.(n, frameKey, middleAt, () => finish(new Bench(), parts));
   // Whoever stands before a door reads where it leads.
   const [p, q] = d.between.map((id) => b.rooms.find((r) => r.id === id)!);
   const middle = (r: Room) =>
@@ -839,10 +1239,7 @@ function door(b: Building, d: Door, put: Put, top: number) {
       across ? (s < 0 ? "Front" : "Back") : s < 0 ? "Left" : "Right",
     );
   }
-  if (d.kind === "arch") {
-    box(n + "_Key", 0, h + 0.3, 0, [1.4, 1.4, 2], shade(b.trim, 1.35), "Wood");
-    return;
-  }
+  if (d.kind === "arch") return;
   const mark = put(
     n + "_Mark",
     across ? [d.at, top + 3.6, span.line] : [span.line, top + 3.6, d.at],
@@ -859,45 +1256,152 @@ function door(b: Building, d: Door, put: Put, top: number) {
     High: h,
     Locked: d.locked ?? "",
   };
+  /** A leaf of a door the way it is joined: stiles, rails, panels or panes. */
+  const leaf = (i: number, wide: number): Block[] => {
+    const tall = h - 0.3;
+    const [lw, dark] = [wide - 0.06, shade(d.color, 0.8)];
+    const side = d.kind === "door" ? 1 : i ? -1 : 1;
+    const out: Block[] = [];
+    const wood = (
+      u: number,
+      y: number,
+      sw: number,
+      sh: number,
+      deep: number,
+      color = d.color,
+      plain = true,
+    ) => out.push(own(u, y, 0, [sw, sh, deep], color, "Wood", { plain }));
+    if (d.kind === "double") {
+      // Panes above, panels below.
+      const [stile, low] = [Math.min(0.7, lw * 0.2), tall * 0.42];
+      for (const q of [-1, 1])
+        wood(q * (lw / 2 - stile / 2), 0, stile, tall, 0.44);
+      wood(0, tall / 2 - 0.35, lw - stile * 2, 0.7, 0.44);
+      out.push(
+        own(
+          0,
+          -tall / 2 + low / 2,
+          0,
+          [lw - stile * 2, low, 0.4],
+          d.color,
+          "Wood",
+        ),
+      );
+      const [from, to] = [-tall / 2 + low, tall / 2 - 0.7];
+      out.push(
+        own(
+          0,
+          (from + to) / 2,
+          0,
+          [lw - stile * 2, to - from, 0.08],
+          "93a7a3",
+          "Glass",
+        ),
+      );
+      wood(0, (from + to) / 2, 0.16, to - from, 0.26, dark);
+      for (const q of [1 / 3, 2 / 3])
+        wood(0, from + (to - from) * q, lw - stile * 2, 0.16, 0.26, dark);
+    } else out.push(own(0, 0, 0, [lw, tall, 0.44], d.color, "Wood"));
+    const at = side * (wide / 2 - 0.5);
+    for (const v of [-1, 1]) {
+      out.push(
+        own(
+          at,
+          h * 0.44 - h / 2,
+          v * 0.24,
+          [0.34, 1.1, 0.06],
+          "8a6d33",
+          "Metal",
+          { plain: true },
+        ),
+      );
+      if (d.kind === "double")
+        out.push(
+          own(
+            at,
+            h * 0.44 - h / 2,
+            v * 0.48,
+            [0.16, 1.9, 0.16],
+            "b08d45",
+            "Metal",
+            { form: "round" },
+          ),
+        );
+      else
+        out.push(
+          own(
+            at,
+            h * 0.44 - h / 2,
+            v * 0.5,
+            [0.42, 0.42, 0.42],
+            "b08d45",
+            "Metal",
+            { form: "ball" },
+          ),
+        );
+    }
+    return out;
+  };
   if (d.kind === "door" || d.kind === "double") {
     const leaves = d.kind === "door" ? 1 : 2;
     const wide = (w - 0.7) / leaves;
     for (let i = 0; i < leaves; i++) {
       const u = leaves === 1 ? 0 : (i ? 1 : -1) * (wide / 2);
       const l = `${n}_L${i + 1}`;
-      box(l, u, h / 2 - 0.05, 0, [wide - 0.06, h - 0.3, 0.44], d.color, "Wood");
+      const key = `Leaf_${same}_${i + 1}`;
+      const root = box(
+        l,
+        u,
+        h / 2 - 0.05,
+        0,
+        [wide - 0.06, h - 0.3, 0.44],
+        d.color,
+        "Wood",
+      );
+      crafted(root, key, l);
+      join?.(l, key, [], () => finish(new Bench(), leaf(i, wide)), root);
       for (const v of [-1, 1]) {
         for (const [k, y, tall] of [
           [0, h * 0.27, h * 0.34],
           [1, h * 0.7, h * 0.42],
         ])
-          box(
-            `${l}_Panel${k}${v < 0 ? "A" : "B"}`,
-            u,
-            y,
-            v * 0.25,
-            [wide - 1.5, tall, 0.12],
-            d.kind === "double" && k === 1 ? "93a7a3" : shade(d.color, 0.78),
-            d.kind === "double" && k === 1 ? "Glass" : "Wood",
-            { solid: false },
+          crafted(
+            box(
+              `${l}_Panel${k}${v < 0 ? "A" : "B"}`,
+              u,
+              y,
+              v * 0.25,
+              [wide - 1.5, tall, 0.12],
+              d.kind === "double" && k === 1 ? "93a7a3" : shade(d.color, 0.78),
+              d.kind === "double" && k === 1 ? "Glass" : "Wood",
+              { solid: false },
+            ),
+            key,
+            l,
           );
         const side = leaves === 1 ? 1 : i ? -1 : 1;
-        box(
-          `${l}_Knob${v < 0 ? "A" : "B"}`,
-          u + side * (wide / 2 - 0.55),
-          h * 0.44,
-          v * 0.5,
-          [0.45, d.kind === "double" ? 1.8 : 0.45, 0.45],
-          "b08d45",
-          "Metal",
-          { solid: false, form: "ball" },
+        crafted(
+          box(
+            `${l}_Knob${v < 0 ? "A" : "B"}`,
+            u + side * (wide / 2 - 0.55),
+            h * 0.44,
+            v * 0.5,
+            [0.45, d.kind === "double" ? 1.8 : 0.45, 0.45],
+            "b08d45",
+            "Metal",
+            { solid: false, form: "ball" },
+          ),
+          key,
+          l,
         );
       }
     }
   } else if (d.kind === "lift") {
     for (const s of [-1, 1]) {
       const l = `${n}_L${s < 0 ? 1 : 2}`;
-      box(
+      const key = `Leaf_${same}_1`;
+      const size = [(w - 0.7) / 2 - 0.04, h - 0.1, 0.5];
+      const root = box(
         l,
         (s * (w - 0.7)) / 4,
         h / 2,
@@ -906,15 +1410,39 @@ function door(b: Building, d: Door, put: Put, top: number) {
         d.color,
         "Metal",
       );
-      box(
-        l + "_Line",
-        (s * (w - 0.7)) / 4,
-        h / 2,
-        0,
-        [0.3, h - 1.6, 0.62],
-        shade(d.color, 0.7),
-        "DiamondPlate",
-        { solid: false },
+      crafted(root, key, l);
+      join?.(
+        l,
+        key,
+        [],
+        () =>
+          finish(new Bench(), [
+            own(0, 0, 0, size, d.color, "Metal"),
+            own(0, 0.4, 0, [0.16, h - 2.4, 0.62], shade(d.color, 0.7), "Metal"),
+            own(
+              0,
+              -h * 0.36,
+              0,
+              [size[0] - 0.3, 0.22, 0.6],
+              shade(d.color, 0.85),
+              "Metal",
+            ),
+          ]),
+        root,
+      );
+      crafted(
+        box(
+          l + "_Line",
+          (s * (w - 0.7)) / 4,
+          h / 2,
+          0,
+          [0.3, h - 1.6, 0.62],
+          shade(d.color, 0.7),
+          "DiamondPlate",
+          { solid: false },
+        ),
+        l && key,
+        l,
       );
     }
   } else if (d.kind === "shutter") {
@@ -933,17 +1461,37 @@ function door(b: Building, d: Door, put: Put, top: number) {
   } else {
     // A curtain can be walked through, but nobody sees through it.
     const folds = Math.max(4, Math.round(w / 0.9));
+    const key = "Cloth_" + same;
     for (let i = 0; i < folds; i++)
-      box(
-        `${n}_Fold${i}`,
-        ((i + 0.5) / folds - 0.5) * (w - 0.4),
-        h / 2 - 0.1,
-        i % 2 ? 0.16 : -0.16,
-        [(w - 0.4) / folds + 0.12, h - 0.5, 0.32],
-        i % 2 ? d.color : shade(d.color, 0.8),
-        "Fabric",
-        { solid: false },
+      crafted(
+        box(
+          `${n}_Fold${i}`,
+          ((i + 0.5) / folds - 0.5) * (w - 0.4),
+          h / 2 - 0.1,
+          i % 2 ? 0.16 : -0.16,
+          [(w - 0.4) / folds + 0.12, h - 0.5, 0.32],
+          i % 2 ? d.color : shade(d.color, 0.8),
+          "Fabric",
+          { solid: false },
+        ),
+        key,
+        n + "_Cloth",
       );
+    join?.(n + "_Cloth", key, middleAt, () =>
+      finish(new Bench(), [
+        own(0, h / 2 - 0.1, 0, [w - 0.4, h - 0.5, 0.22], d.color, "Fabric"),
+        ...Array.from({ length: folds }, (_, i) =>
+          own(
+            ((i + 0.5) / folds - 0.5) * (w - 0.4),
+            h - 0.2,
+            0,
+            [0.12, 0.46, 0.46],
+            "b08d45",
+            "Metal",
+          ),
+        ),
+      ]),
+    );
     box(n + "_Rod", 0, h - 0.2, 0, [w, 0.3, 0.3], "b08d45", "Metal", {
       solid: false,
     });

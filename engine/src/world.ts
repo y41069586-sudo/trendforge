@@ -1,3 +1,4 @@
+import type { Crafted } from "./craft.ts";
 import { layouts, styles } from "./architecture.ts";
 import { activities, activityAssets, destinations } from "./activities.ts";
 import { districtAssets } from "./district.ts";
@@ -482,12 +483,14 @@ export function workspaceFor(
   keys: string[],
   font?: string,
   skins = false,
+  joined?: Record<string, Crafted>,
 ) {
   const catalog = validateWorld(w, keys);
   const map: Node = { $className: "Folder" };
   if (w.site) {
     buildSite(w, map, {
       skins,
+      joined,
       assets: catalog,
       sign: (text) => boardText(text, font),
       furnishings: (r) => furnishings(w, r, catalog),

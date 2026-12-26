@@ -48,6 +48,15 @@ local function load(name: string): any
 	end
 	return figures[name]
 end
+-- Parts of a model that stay what they are, next to its mesh.
+function S:Left(name: string): { [number]: boolean }
+	local module = store and store:FindFirstChild(name)
+	local out = {}
+	for _, i in if module then (require(module :: ModuleScript) :: any).left or {} else {} do
+		out[i] = true
+	end
+	return out
+end
 S.Load = function(_, name: string)
 	return load(name)
 end
@@ -80,9 +89,23 @@ local function shaped(mesh: any, coat: string?, low: number, high: number): (Mes
 			rest()
 		end
 	end
-	local part = AssetService:CreateMeshPartAsync((Content :: any).fromObject(shape), {
+	-- Meshes that can still be changed fill a small budget of the device. This one
+	-- is finished: a fixed copy of it does not count, and the original goes.
+	local content = (Content :: any).fromObject(shape)
+	local solid = false
+	for _, answer in { pcall(function()
+		return (AssetService :: any):CreateDataModelContentAsync(content)
+	end) } do
+		if typeof(answer) == "Content" then
+			content, solid = answer, true
+		end
+	end
+	local part = AssetService:CreateMeshPartAsync(content, {
 		CollisionFidelity = Enum.CollisionFidelity.Box,
 	})
+	if solid then
+		shape:Destroy()
+	end
 	return part, CFrame.new(center), hi - lo
 end
 local function mastersOf(name: string, coat: string?): { Master }?
@@ -104,6 +127,12 @@ local function mastersOf(name: string, coat: string?): { Master }?
 				end
 			end
 			figure.tall = math.max(0.5, high :: number)
+			figure.wide = 0
+			for _, mesh in figure.meshes do
+				for i = 1, #mesh.at do
+					figure.wide = math.max(figure.wide, math.abs(mesh.at[i]))
+				end
+			end
 			local list: { Master } = {}
 			for _, mesh in figure.meshes do
 				local part, center, size = shaped(mesh, coat, low :: number, high :: number)
@@ -290,6 +319,11 @@ function S:Dress(model: Instance, name: string, options: any): Rig?
 		part.LocalTransparencyModifier = 1
 		part:SetAttribute("Covered", true)
 		part.CastShadow = false
+		-- Words on it stand in front of the mesh, not inside of it.
+		local words = part:FindFirstChildWhichIsA("SurfaceGui")
+		if words then
+			words.ZOffset = 0.2
+		end
 	end
 	if not rig.still then
 		rigs[o.key or model] = rig
@@ -349,7 +383,7 @@ function S:Start()
 			end
 			local to = rig.root.Position - eye
 			local far = to.Magnitude
-			local size = rig.tall * rig.scale
+			local size = math.max(rig.tall, rig.figure.wide or 0) * rig.scale
 			local behind = to:Dot(look) < -size * 1.5
 			-- Every so often is enough for what nobody looks at.
 			local every = if behind then 12 elseif far < S.cfg.near + size * 4 then (if calm then 2 else 1) elseif far < S.cfg.far + size * 6 then 3 else 12

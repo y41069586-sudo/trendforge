@@ -50,4 +50,32 @@ return function(t: any)
 		t.expect(#M.faces("Ball", 10, 10, 10, 2)).toBe(0)
 		t.expect(table.concat(M.faces("Wedge", 8, 6, 8, 2), " ")).toBe("Top Front Back Left Right")
 	end)
+	t.test("floors and wallpapers repeat without a seam", function()
+		for _, name in { "boards", "parquet", "tiles", "checker", "carpet", "damask", "stripes", "cement" } do
+			t.expect(M.drawn(name)).toBe(true)
+			local size, tile = M.reliefs[name].size, M.relief(name)
+			t.expect(buffer.len(tile)).toBe(size * size * 4)
+			-- Light and shade of a pixel, shade is negative.
+			local function at(x: number, y: number): number
+				local o = (y * size + x) * 4
+				return buffer.readu8(tile, o + 3) * (if buffer.readu8(tile, o) < 128 then -1 else 1)
+			end
+			local function step(from: number, to: number, across: boolean): number
+				local sum = 0
+				for i = 0, size - 1, 4 do
+					sum += math.abs(if across then at(from, i) - at(to, i) else at(i, from) - at(i, to))
+				end
+				return sum
+			end
+			for _, across in { true, false } do
+				local most = 0
+				for n = 0, size - 2 do
+					most = math.max(most, step(n, n + 1, across))
+				end
+				t.expect(step(size - 1, 0, across) <= most * 1.05).toBe(true)
+				t.expect(most > 0).toBe(true)
+			end
+		end
+		t.expect(M.drawn("keys")).toBe(false)
+	end)
 end

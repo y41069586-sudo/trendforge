@@ -809,7 +809,7 @@ local function open(path: string)
 			date = os.date,
 		}),
 		typeof = function(value: any)
-			return if data[value] then "Instance" else typeof(value)
+			return if data[value] then "Instance" elseif type(value) == "table" and rawget(value, "content") then "Content" else typeof(value)
 		end,
 	}
 	for name in

@@ -26,7 +26,9 @@ local function carve(part: BasePart)
 		return
 	end
 	reliefs[part] = true
-	if tile == "none" then
+	if tile == "none" and S.rules.drawn(name) then
+		return
+	elseif tile == "none" then
 		part.Material = Enum.Material.CeramicTiles
 		return
 	end

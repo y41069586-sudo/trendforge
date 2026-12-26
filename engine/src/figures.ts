@@ -14,13 +14,16 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { line, pattern, type Line } from "./models.ts";
+import { blocksOf, craft, craftable, type Crafted } from "./craft.ts";
 import type { GameSpec } from "./spec.ts";
 
 /**
  * Sculpted figures. A recipe is data: bones and the forms on them. Blender turns
  * it into meshes (scripts/sculpt.py), the game loads them (library/world/figures).
  * A game only gets figures somebody designed for this very idea, there is no stock
- * and nothing is converted by itself. Without Blender the line models stay.
+ * and no figure is made up here. Things made of lines (furniture, props) go through
+ * the joiner in craft.ts instead, which needs no Blender. Without Blender only
+ * figures stay the simple parts they were.
  */
 const n = z.number().finite();
 const spot = z.tuple([
@@ -204,7 +207,7 @@ type V = [number, number, number];
 
 /** What a model has to know to sculpt. */
 export const figureHow = [
-  'Whatever lives, is carried, hatches, fights or is the star of the game is sculpted: instead of lines the model is { "figure": { "bones": …, "pieces": … } }. Houses, blocks, tiles and ground stay lines.',
+  'Whatever lives, is carried, hatches, fights or is the star of the game is sculpted: instead of lines the model is { "figure": { "bones": …, "pieces": … } }. Furniture, houses, blocks, tiles and ground stay lines.',
   "Bones name what turns and where: Body first, then Head, Jaw, LegL, ArmL, WingL, TipL, Tail, Fluke, FinL, HornL, EarL, Prop or Halo with parent. A bone or a mirrored piece ending in L gets its twin in R by itself, +x is L. Legs hang on nothing or on Body. The engine walks, runs, flies, swims, hops, attacks, cheers and sleeps with these names, so use them.",
   "One soft piece per bone: its shapes flow into each other by melt (0.1 to 0.6), colours run from below to above when color is a list of three (darker, main, lighter). paints lie on the skin: patch for bellies and cheeks, bands with teeth for stripes, dots. A mouth is a shape with cut.",
   "Eyes decide if it is loved: kind eye, large (a fifth of the head or more), at the front (-z), a little below the middle of the head, mirrored. look bead for small animals, burn for evil ones.",
@@ -1149,14 +1152,24 @@ export type Figures = {
 };
 const chunk = 180_000;
 /** Puts the figures of a game into its project, next to its other data. */
-export function addFigures(spec: GameSpec, projectDir: string): Figures {
+export function addFigures(
+  spec: GameSpec,
+  projectDir: string,
+  joined: Record<string, Crafted> = {},
+): Figures {
   const { recipes, drawn } = figuresOf(spec);
   const { figures, missing } =
     process.env.RISEBRICK_FIGURES === "off"
       ? { figures: {}, missing: "switched off" }
       : sculptAll(recipes);
+  // Everything nobody sculpted is made by the joiner from its own lines.
+  const things: Record<string, Crafted> = {};
+  if (process.env.RISEBRICK_FIGURES !== "off")
+    for (const [name, lines] of Object.entries(spec.world?.site?.models ?? {}))
+      if (!figures[name] && craftable(lines))
+        things[name] = craft(blocksOf(lines));
   return {
-    ...writeFigures(figures, projectDir),
+    ...writeFigures({ ...things, ...joined, ...figures }, projectDir),
     drawn,
     ...(missing ? { missing } : {}),
   };

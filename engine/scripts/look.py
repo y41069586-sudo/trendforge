@@ -124,6 +124,35 @@ def relief(name):
     return image
 
 
+def drawn(name):
+    """Reliefs come from the very lines the game draws them with (scripts/reliefs.luau)."""
+    import glob
+    import hashlib
+    import os
+    import subprocess
+    import tempfile
+
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    own = hashlib.sha256(open(os.path.join(root, "library/world/studs/shared.luau"), "rb").read()).hexdigest()[:16]
+    shelf = os.path.join(tempfile.gettempdir(), "reliefs-" + own)
+    os.makedirs(shelf, exist_ok=True)
+    found = glob.glob(os.path.join(shelf, name + "-*.rgba"))
+    if not found:
+        # Whole or not at all, other pictures read here too.
+        half = tempfile.mkdtemp()
+        subprocess.run(["lune", "run", "scripts/reliefs.luau", half, name], cwd=root, check=True, capture_output=True)
+        file = os.listdir(half)[0]
+        os.replace(os.path.join(half, file), os.path.join(shelf, file))
+        found = [os.path.join(shelf, file)]
+    wide, size = os.path.basename(found[0])[:-5].split("-")[1:]
+    out = np.frombuffer(open(found[0], "rb").read(), dtype=np.uint8).reshape(int(size), int(size), 4).astype(np.float32) / 255
+    image = bpy.data.images.new("Relief " + name, int(size), int(size), alpha=True)
+    image.pixels.foreach_set(out[::-1].ravel())
+    image.alpha_mode = "CHANNEL_PACKED"
+    image.pack()
+    return image, float(wide)
+
+
 shapes = {None: block(), "Wedge": wedge(), "Cylinder": cylinder(), "Ball": ball(), "Egg": ball()}
 groups = {}
 drawings, sculpted = geometry.get("drawings", {}), []
@@ -132,10 +161,15 @@ for p in geometry["parts"] + job.get("extra", []):
         sculpted.append(p)
         continue
     # Transparency in steps of a tenth, one surface for each. "lit" casts no shadow.
-    groups.setdefault(("Relief " + p["relief"] if p.get("relief") else p.get("material", "SmoothPlastic"), round(p.get("clear") or 0, 1), bool(p.get("lit"))), []).append(p)
+    groups.setdefault((f'Relief {p["relief"]} {p.get("material", "SmoothPlastic")}' if p.get("relief") else p.get("material", "SmoothPlastic"), round(p.get("clear") or 0, 1), bool(p.get("lit"))), []).append(p)
 
 
 def surface(name):
+    # Roblox draws its own pictures for materials. These are drawn after their
+    # description, so a board has grain and a wall is never one flat colour.
+    carved = name.split(" ")[1] if name.startswith("Relief ") else None
+    if carved:
+        name = name.split(" ")[2]
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
@@ -150,7 +184,9 @@ def surface(name):
         l.new(glow.outputs[0], out.inputs[0])
         return m
     body = n.new("ShaderNodeBsdfPrincipled")
-    body.inputs["Roughness"].default_value = 0.2 if name in ("Glass", "Metal", "Ice") else 0.55 if "Plastic" in name else 0.9
+    body.inputs["Roughness"].default_value = 0.12 if name in ("Glass", "Ice") else 0.34 if name in ("Metal", "DiamondPlate", "Marble") else 0.5 if "Plastic" in name else 0.62 if name.startswith("Wood") else 0.92
+    if name in ("Metal", "DiamondPlate"):
+        body.inputs["Metallic"].default_value = 0.35
     l.new(body.outputs[0], out.inputs[0])
     last = color.outputs[0]
 
@@ -178,21 +214,42 @@ def surface(name):
     uv.uv_map = "UV"
     split = n.new("ShaderNodeSeparateXYZ")
     l.new(uv.outputs[0], split.inputs[0])
-    if name.startswith("Relief "):
+    def noise(sx, sy, detail=2, bend=0.0, scale=1.0):
+        """Between 0 and 1, stretched along the two sides of a face, in studs."""
+        k = n.new("ShaderNodeVectorMath")
+        k.operation = "MULTIPLY"
+        k.inputs[1].default_value = (sx, sy, 1)
+        l.new(uv.outputs[0], k.inputs[0])
+        t = n.new("ShaderNodeTexNoise")
+        t.inputs["Scale"].default_value = scale
+        t.inputs["Detail"].default_value = detail
+        t.inputs["Distortion"].default_value = bend
+        l.new(k.outputs[0], t.inputs["Vector"])
+        return t.outputs[0]
+
+    def around(value, by):
+        """Brightness around one."""
+        return math_("ADD", 1 - by / 2, math_("MULTIPLY", value, by))
+
+    def rough(value, deep):
+        k = n.new("ShaderNodeBump")
+        k.inputs["Strength"].default_value = 0.55
+        k.inputs["Distance"].default_value = deep
+        l.new(value, k.inputs["Height"])
+        l.new(k.outputs[0], body.inputs["Normal"])
+
+    if carved:
         tile = n.new("ShaderNodeTexImage")
-        tile.image = relief(name[7:])
+        if carved in RELIEFS:
+            tile.image, wide = relief(carved), RELIEFS[carved][0]
+        else:
+            tile.image, wide = drawn(carved)
         size = n.new("ShaderNodeVectorMath")
         size.operation = "SCALE"
-        size.inputs["Scale"].default_value = 1 / RELIEFS[name[7:]][0]
+        size.inputs["Scale"].default_value = 1 / wide
         l.new(uv.outputs[0], size.inputs[0])
         l.new(size.outputs[0], tile.inputs[0])
-        over = n.new("ShaderNodeMix")
-        over.data_type = "RGBA"
-        l.new(tile.outputs[1], over.inputs[0])
-        l.new(last, over.inputs[6])
-        l.new(tile.outputs[0], over.inputs[7])
-        last = over.outputs[2]
-    elif name == "Plastic":
+    if name == "Plastic":
         # The same stud the game draws in library/world/studs, two studs wide.
         u = math_("SUBTRACT", math_("FRACT", math_("DIVIDE", split.outputs[0], 2)), 0.5)
         v = math_("SUBTRACT", math_("FRACT", math_("DIVIDE", split.outputs[1], 2)), 0.5)
@@ -202,14 +259,53 @@ def surface(name):
         inside = math_("LESS_THAN", r, 0.28)
         fac = math_("ADD", math_("ADD", 0.97, math_("MULTIPLY", rim, math_("MULTIPLY", side, 0.3))), math_("MULTIPLY", inside, 0.07))
         times(fac)
-    elif name in ("Grass", "Sand", "Fabric", "Concrete", "Slate", "Cobblestone", "Wood", "WoodPlanks", "Brick", "Plaster", "ClayRoofTiles"):
-        noise = n.new("ShaderNodeTexNoise")
-        noise.inputs["Scale"].default_value = 1.6
-        l.new(uv.outputs[0], noise.inputs["Vector"])
-        times(math_("ADD", 0.82, math_("MULTIPLY", noise.outputs[0], 0.36)))
-        if name in ("WoodPlanks", "Brick", "ClayRoofTiles"):
-            line = math_("GREATER_THAN", math_("FRACT", split.outputs[1]), 0.12)
-            times(math_("ADD", 0.72, math_("MULTIPLY", line, 0.28)))
+    elif name in ("Wood", "WoodPlanks"):
+        grain = noise(7, 0.35, 4, 0.8)
+        times(around(grain, 0.55))
+        times(around(noise(0.5, 0.2, 1), 0.3))
+        deep = grain
+        if name == "WoodPlanks" and not carved:
+            gap = math_("GREATER_THAN", math_("FRACT", split.outputs[1]), 0.05)
+            times(math_("ADD", 0.45, math_("MULTIPLY", gap, 0.55)))
+            deep = math_("ADD", grain, gap)
+        rough(deep, 0.03)
+    elif name == "Fabric":
+        a = math_("SINE", math_("MULTIPLY", split.outputs[0], 75))
+        b = math_("SINE", math_("MULTIPLY", split.outputs[1], 75))
+        weave = math_("MULTIPLY", a, b)
+        times(math_("ADD", 0.97, math_("MULTIPLY", weave, 0.05)))
+        times(around(noise(0.9, 0.9, 4), 0.35))
+        rough(weave, 0.004)
+    elif name in ("Metal", "DiamondPlate"):
+        times(around(noise(9, 0.6, 2), 0.12))
+        times(around(noise(0.6, 0.6, 5), 0.5))
+    elif name == "Marble":
+        vein = math_("ABSOLUTE", math_("SUBTRACT", noise(0.45, 0.45, 5, 1.6), 0.5))
+        times(math_("ADD", 0.72, math_("MINIMUM", math_("MULTIPLY", vein, 5), 0.3)))
+    elif name in ("Concrete", "Slate", "Granite", "Cobblestone", "Plaster", "Sand", "Grass", "Snow"):
+        grit = noise(5, 5, 4)
+        times(around(grit, 0.45 if name in ("Granite", "Grass") else 0.25))
+        times(around(noise(0.25, 0.25, 4), 0.4))
+        rough(grit, 0.04)
+    elif name in ("Brick", "ClayRoofTiles"):
+        t = n.new("ShaderNodeTexBrick")
+        t.inputs["Scale"].default_value = 1
+        for key, v in (("Brick Width", 1.6), ("Row Height", 0.6), ("Mortar Size", 0.04), ("Bias", 0)):
+            t.inputs[key].default_value = v
+        t.inputs["Color1"].default_value, t.inputs["Color2"].default_value, t.inputs["Mortar"].default_value = (0.72, 0.72, 0.72, 1), (1.1, 1.1, 1.1, 1), (0.5, 0.5, 0.5, 1)
+        l.new(uv.outputs[0], t.inputs["Vector"])
+        bw = n.new("ShaderNodeRGBToBW")
+        l.new(t.outputs["Color"], bw.inputs[0])
+        times(bw.outputs[0])
+        times(around(noise(3, 3, 4), 0.4))
+        rough(bw.outputs[0], 0.06)
+    if carved:
+        over = n.new("ShaderNodeMix")
+        over.data_type = "RGBA"
+        l.new(tile.outputs[1], over.inputs[0])
+        l.new(last, over.inputs[6])
+        l.new(tile.outputs[0], over.inputs[7])
+        last = over.outputs[2]
     l.new(last, body.inputs["Base Color"])
     return m
 
@@ -286,7 +382,7 @@ for (name, clear, lit), parts in groups.items():
     thing.visible_shadow = not lit
     mesh.materials.append(veiled(surface(name), clear))
     if name.startswith("Relief "):
-        mesh.materials.append(veiled(surface("SmoothPlastic"), clear))
+        mesh.materials.append(veiled(surface(name.split(" ")[2]), clear))
         mesh.polygons.foreach_set("material_index", np.array(below, dtype=np.int32))
     scene.collection.objects.link(thing)
 
@@ -307,6 +403,12 @@ for p in sculpted:
         tone = np.where(tone <= 0.04045, tone / 12.92, ((tone + 0.055) / 1.055) ** 2.4).astype(np.float32)
         layer = mould.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
         layer.data.foreach_set("color", np.hstack([tone, np.ones((len(at), 1), dtype=np.float32)]).ravel())
+        # Materials lie on a mesh by its own sides, in studs.
+        size = np.array(p["size"], dtype=np.float32)
+        real = (at * size)[np.array(d["faces"], dtype=np.int32).reshape(-1, 3)]
+        axis = np.abs(np.cross(real[:, 1] - real[:, 0], real[:, 2] - real[:, 0])).argmax(1)
+        spots = np.stack([np.take_along_axis(real, np.array(k)[axis][:, None, None].repeat(3, 1), 2)[:, :, 0] for k in ([2, 0, 0], [1, 2, 1])], axis=2)
+        mould.uv_layers.new(name="UV").data.foreach_set("uv", spots.astype(np.float32).ravel())
         mould.polygons.foreach_set("use_smooth", np.ones(len(mould.polygons), dtype=bool))
         # Normals belong to the real size, the mould is squeezed into a cube.
         normal = np.array(d["normal"], dtype=np.float32).reshape(-1, 3) * np.array(p["size"], dtype=np.float32)
@@ -354,6 +456,11 @@ for p in geometry["parts"]:
     text.materials.append(inked(p.get("ink")))
     turn = UP @ Matrix((c[3:6], c[6:9], c[9:12]))
     thing = bpy.data.objects.new("Sign", text)
+    # Which side of the part carries it, front when nothing is said.
+    quarter = {"Back": math.pi, "Left": math.pi / 2, "Right": -math.pi / 2}.get(p.get("face"), 0)
+    turn = turn @ Matrix.Rotation(quarter, 3, "Y")
+    if p.get("face") in ("Left", "Right"):
+        w, d = d, w
     face = turn @ Matrix(((-1, 0, 0), (0, 1, 0), (0, 0, -1)))
     thing.matrix_world = Matrix.Translation(UP @ Vector(c[:3]) + turn @ Vector((0, 0, -d / 2 - 0.05))) @ face.to_4x4()
     scene.collection.objects.link(thing)

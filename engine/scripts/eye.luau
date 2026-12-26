@@ -14,6 +14,11 @@ local function boxes(world: any, middle: any, reach: number, people: { [string]:
 		if not item:IsA("BasePart") or item:IsA("Terrain") or (item.Transparency or 0) >= 1 then
 			continue
 		end
+		-- The box around a mesh is mostly air. The parts it was made from lie under it
+		-- and say exactly where something stands.
+		if item.Name == "Figure" and item:IsA("MeshPart") then
+			continue
+		end
 		local size = item.Size.Magnitude / 2
 		if (item.Position - middle).Magnitude - size > reach then
 			continue

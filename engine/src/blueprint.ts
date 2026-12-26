@@ -772,6 +772,9 @@ function levelRequest(
       "In an area x and z start at its middle, the front (entrance) is -z. set places models by at [x, z], y, turn, scale. The way in from the front to the middle stays free.",
       "Model lines: form|x,y,z|w,h,d|rrggbb|Material, optional |tiltx,tilty,tiltz. Forms: box, round (upright cylinder), roundX, roundZ, ball, egg, slope0 to slope3. Ground is y 0.",
       "Use the three colours of look with their exact hex on what matters.",
+      "A joiner works on the lines before anybody sees them, by their material: Wood gets bevelled edges, large faces of it a frame with panels, WoodPlanks single boards. A round of Wood taller than wide is a turned leg, of Marble a fluted column, of WoodPlanks a barrel, of Metal it gets rims. A flat upright box of Fabric hangs in folds or as a garment, a low one is a cushion, a round of Fabric a wound roll. So give every line the material it really has. SmoothPlastic only gets its edges broken, use it for paint, paper and porcelain. Neon and Plastic stay blocks.",
+      "Draw the thing, not a sign for it: a bottle has body, neck, stopper and label, a shoe toe, shaft, heel and sole, a chair legs, rungs and a back that leans. A row of equal boxes on a shelf is no goods. Things of one kind differ in form, size and colour, gaps belong to it.",
+      "Never paint bars that pretend to be writing. What carries words gets them through sign: up to 24 letters on the front of the first line of the model, so that line is the board, clearly wider than high.",
       "A figure is 5 studs tall and 4 wide. A seat has a seat to sit on, a door is 7 high, a counter 4. What turns or flies carries cabins, benches, handles, never bare balls or plates.",
       "At night light makes the place: lamps, windows and signs with a Neon part get shine, the studs they light around them. Pools of light with dark between them, brightest where players should go.",
       "No wall shows an empty square of 9 studs, also not at its side or back: windows with frames and sills, beams, shelves, posters, plants. Every building has a path to its door and within 9 studs what its people use: fence, bench, crates, lamp, garden.",
@@ -831,7 +834,7 @@ function thingsRequest(
     ...craftFor("things", said),
     ...hitsOf(bar),
     how: [
-      ...how.slice(2, 8),
+      ...how.slice(2, 11),
       how.at(-1),
       "At most 90 lines for one thing. The largest thing of a place deserves most of them, small ones need 5 to 20.",
       "Creatures have a face with two eyes at the front (-z), feet on the ground and one thing nobody else has.",

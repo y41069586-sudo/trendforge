@@ -394,7 +394,7 @@ h.Health = 40
 world.run(1)
 settled("damage")
 -- A smooth skin hides exactly the parts it replaces. Without it all of them show.
-local skins, bare, figures = 0, 0, 0
+local skins, bare, figures, made = 0, 0, 0, 0
 for _, model in world.workspace:GetDescendants() do
 	if model:IsA("Model") and model:GetAttribute("Skin") then
 		local covered = 0
@@ -403,7 +403,12 @@ for _, model in world.workspace:GetDescendants() do
 				covered += 1
 			end
 		end
-		if model:FindFirstChild("Skinned") then
+		local mesh = model:FindFirstChild("Figure")
+		if mesh and mesh:IsA("MeshPart") then
+			-- Sculpted, or made by the joiner: some of its parts may stay on purpose.
+			made += 1
+			assert(covered >= 1, model:GetFullName() .. " has a mesh over parts that still show")
+		elseif model:FindFirstChild("Skinned") then
 			skins += 1
 			assert(covered >= 2, model:GetFullName() .. " has a skin over parts that still show")
 		else
@@ -413,6 +418,12 @@ for _, model in world.workspace:GetDescendants() do
 	end
 	if model:IsA("BasePart") and model.Name:sub(-7) == "Skinned" then
 		figures += 1
+	end
+	-- Walls, frames and doors the joiner made: hidden blocks have their mesh.
+	if model:IsA("BasePart") and model:GetAttribute("Crafted") and model:GetAttribute("Covered") then
+		local mesh = model.Parent and model.Parent:FindFirstChild("Figure")
+		assert(mesh and mesh:IsA("MeshPart"), model:GetFullName() .. " is hidden and nothing stands there")
+		made += 1
 	end
 end
 -- Figures somebody sculpted for this game are seen, or their simple parts are.
@@ -432,7 +443,7 @@ end
 if client.no_meshes then
 	assert(figures == 0 and (bare > 0 or shelf ~= nil), "Models need their parts where meshes are not allowed")
 elseif #client.meshes > 0 then
-	assert(figures > 0, "Meshes were made and never shown")
+	assert(figures + made > 0 or sculpted > 0, "Meshes were made and never shown")
 end
 -- Under a smooth figure lie its simple parts. They stay hidden, also when somebody
 -- walks into a building that was not shown before.

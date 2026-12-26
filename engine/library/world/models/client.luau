@@ -18,8 +18,9 @@ function S:Pose(model: Model, name: string)
 	end
 	task.spawn(function()
 		local old = {}
+		local left = S.figures:Left(name)
 		for _, part in model:GetChildren() do
-			if part:IsA("BasePart") and part.Name ~= "Root" then
+			if part:IsA("BasePart") and part.Name ~= "Root" and not left[tonumber(part.Name:match("^P(%d+)$")) or 0] then
 				old[#old + 1] = part
 			end
 		end

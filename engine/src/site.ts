@@ -10,6 +10,7 @@ import {
   type Tilt,
 } from "./shapes.ts";
 import { rgb } from "./places.ts";
+import { craftable, type Crafted } from "./craft.ts";
 import { buildThing, buildWorkings, thingProblems } from "./things.ts";
 import { add, dot, unit, type Vec } from "./scene.ts";
 import { joined, mazeAt, mazeProblems, mazeSize } from "./maze.ts";
@@ -1135,9 +1136,11 @@ function mark(m: Node, name: string, frame: Frame, key: string, scale: number) {
 }
 const rounded = (lines: readonly string[]) =>
   lines.filter((l) => /^(ball|egg)\|/.test(l)).length >= 3;
-/** Somebody sculpted it, or it is round enough to calculate a smooth skin. */
+/** Somebody sculpted it, the joiner makes it, or it is round enough to calculate a smooth skin. */
 const smoothed = (site: Site, key: string) =>
-  site.figures?.[key] !== undefined || rounded(site.models![key]);
+  site.figures?.[key] !== undefined ||
+  rounded(site.models![key]) ||
+  craftable(site.models![key]);
 
 /** One thing to pick up. Its first part is touched, the others vanish with it. */
 function find(put: Put, name: string, parts: Parts, at: number[], k: number) {
@@ -1156,6 +1159,8 @@ function find(put: Put, name: string, parts: Parts, at: number[], k: number) {
 export type SiteTools = {
   /** The game brings world/skin along. */
   skins?: boolean;
+  /** Meshes the joiner made of walls, frames and doors, by their name. */
+  joined?: Record<string, Crafted>;
   assets: Record<string, { parts?: Parts }>;
   /** Sign text on the front of a part. */
   sign: (text: string) => Node;
@@ -1244,8 +1249,11 @@ export function buildSite(w: World, map: Node, tools: SiteTools) {
   const houses = new Set(
     w.rooms.filter((r) => r.area?.building).map((r) => r.id),
   );
+  // Markers that only tell where a mesh belongs are no parts anybody draws.
   const size = (m: unknown) =>
-    typeof m === "object" ? Object.keys(m as Node).length - 1 : 0;
+    typeof m === "object"
+      ? Object.keys(m as Node).filter((k) => !k.endsWith("_Skin")).length - 1
+      : 0;
   for (const id of houses)
     if (size(map[id]) > buildingBudget)
       throw Error(
@@ -2883,20 +2891,42 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     const models = site.models ?? {};
     // Its lamps hang in the rooms, this one only marks the area like everywhere.
     put("Lamp", [0, 1, 0], [1, 1, 1], "ffffff", "Concrete", { ghost: true });
-    drawBuilding(a.building, put as never, top);
+    const { joined } = tools;
+    drawBuilding(
+      a.building,
+      put as never,
+      top,
+      tools.skins && joined
+        ? (name, key, at, make, leaf) => {
+            // Rooms are their own, doors that look alike share a mesh.
+            const id = key.startsWith("Room_") ? key + r.id : key;
+            joined[id] ??= make();
+            const marker = (leaf ??
+              put(name + "_Skin", at, [1, 1, 1], "ffffff", "Concrete", {
+                ghost: true,
+              })) as Node;
+            Object.assign(marker.$properties as Node, { Tags: ["Skin"] });
+            marker.$attributes = {
+              ...(marker.$attributes as Node),
+              Skin: id,
+              Joined: name,
+              ...(leaf ? { Moves: true } : {}),
+            };
+          }
+        : undefined,
+    );
     markPlaces(a.building, models, put as never, top);
     placeSet(site, a, m, tools, center, top);
-    a.building.hides.forEach((h) =>
-      model(
-        builder(
-          m,
-          turned(flat(add(center, [h.at[0], top + 0.1, h.at[1]])), h.turn),
-        ),
-        "HideBox_" + h.id,
-        partsOf(models[h.model]),
-        [0, 0, 0],
-      ),
-    );
+    for (const h of a.building.hides) {
+      const name = "HideBox_" + h.id;
+      const frame = turned(
+        flat(add(center, [h.at[0], top + 0.1, h.at[1]])),
+        h.turn,
+      );
+      model(builder(m, frame), name, partsOf(models[h.model]), [0, 0, 0]);
+      if (tools.skins && smoothed(site, h.model))
+        mark(m, name, frame, h.model, 1);
+    }
     m.Plan = {
       $className: "StringValue",
       $properties: {

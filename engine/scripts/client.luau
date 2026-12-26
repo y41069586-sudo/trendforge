@@ -123,7 +123,17 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 					end
 				end
 			end
+			function shape.Destroy()
+				-- Whoever still shows it would show nothing from now on.
+				shape.gone = true
+			end
 			return shape
+		end,
+		-- A finished copy, the original may go afterwards.
+		CreateDataModelContentAsync = function(_, content)
+			i.task.wait(0.005)
+			assert(content.mesh and not content.mesh.gone, "Only meshes and pictures can be fixed")
+			return own.Content.fromObject(table.clone(content.mesh))
 		end,
 		-- A picture drawn at run time, with the size limit of the documentation.
 		CreateEditableImage = function(_, options)
@@ -207,7 +217,7 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 					assert(mesh.drawn, "An empty picture")
 					return r.Content.fromUri("rbxasset://drawn-while-playing")
 				end
-				return { mesh = mesh }
+				return { mesh = mesh, content = true }
 			end,
 		},
 		require = function(script: any)

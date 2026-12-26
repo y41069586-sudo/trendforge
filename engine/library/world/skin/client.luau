@@ -112,6 +112,20 @@ end
 local function dress(thing: Instance)
 	local name = thing:GetAttribute("Skin")
 	local lines = type(name) == "string" and S.book[name]
+	if type(name) == "string" and thing:GetAttribute("Joined") then
+		-- Walls, frames and leaves of doors: many parts, one mesh in their place.
+		local house = thing.Parent
+		if house and S.figures and S.figures:Has(name) then
+			local old = {}
+			for _, part in house:GetChildren() do
+				if part:GetAttribute("Crafted") == name and part:GetAttribute("Of") == thing:GetAttribute("Joined") then
+					old[#old + 1] = part
+				end
+			end
+			S.figures:Dress(house, name, { key = thing, root = thing, old = old, scale = 1, fixed = not thing:GetAttribute("Moves") })
+		end
+		return
+	end
 	local model = if thing:IsA("Model") then thing else thing.Parent
 	local root = if thing:IsA("Model") then thing:WaitForChild("Root", 5) else thing
 	if not lines or not model or not root or not root:IsA("BasePart") then
@@ -132,8 +146,9 @@ local function dress(thing: Instance)
 	if S.figures and S.figures:Has(name) then
 		-- Somebody sculpted it, that beats every calculated skin.
 		local old = {}
+		local left = S.figures:Left(name)
 		for i in lines do
-			old[#old + 1] = piece(i)
+			old[#old + 1] = if left[i] then nil else piece(i)
 		end
 		local size = thing:GetAttribute("SkinScale")
 		S.figures:Dress(model, name, { key = thing, root = root, old = old, coat = finish, scale = if type(size) == "number" then size else 1, fixed = own ~= "" })
@@ -167,6 +182,10 @@ local function dress(thing: Instance)
 		end
 	end
 end
+-- How many models still wait for their surface.
+function S:Waiting(): number
+	return #queue + (if S.busy then 1 else 0)
+end
 function S:Start()
 	for _, model in CollectionService:GetTagged("Skin") do
 		table.insert(queue, model)
@@ -175,10 +194,23 @@ function S:Start()
 		table.insert(queue, model)
 	end)
 	while true do
-		local model = table.remove(queue, 1)
+		-- What stands near is made first.
+		local camera = workspace.CurrentCamera
+		local eye = if camera then camera.CFrame.Position else Vector3.zero
+		local first, least = 1, math.huge
+		for i, thing in queue do
+			local at = if thing:IsA("Model") then thing:GetPivot().Position elseif thing:IsA("BasePart") then thing.Position else eye
+			local far = (at - eye).Magnitude
+			if far < least then
+				first, least = i, far
+			end
+		end
+		local model = table.remove(queue, first)
 		if model then
 			S.since = os.clock()
+			S.busy = true
 			local ok, why = pcall(dress, model)
+			S.busy = false
 			if not ok then
 				-- Not allowed in this experience or on this device: parts stay.
 				S.reason = tostring(why)

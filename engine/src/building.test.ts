@@ -5,10 +5,12 @@ import {
   buildingProblems,
   doorSpan,
   drawBuilding,
+  joineryOf,
   planOf,
   reached,
   shared,
 } from "./building.ts";
+import type { Crafted } from "./craft.ts";
 
 const models = {
   Cupboard: ["block|0,4,0|4,8,3|5a3a26|WoodPlanks"],
@@ -106,4 +108,65 @@ test("the sign of a room hangs in the finished house", () => {
   const plain = house();
   delete plain.rooms[1].sign;
   assert.doesNotMatch(drawn(plain), /Store room/i);
+});
+
+/** What the joiner is asked for, and the parts it stands for. */
+function joinedHouse(change = {}) {
+  const parts: Record<string, Record<string, unknown>> = {};
+  const asked: { name: string; key: string; mesh: Crafted; leaf: boolean }[] =
+    [];
+  const put = (name: string, at: number[], size: number[]) =>
+    (parts[name] = { $properties: { Size: size }, at });
+  drawBuilding(house(change), put as never, 0, (name, key, _, make, leaf) =>
+    asked.push({ name, key, mesh: make(), leaf: !!leaf }),
+  );
+  return { parts, asked };
+}
+test("every room is made by the joiner, its blocks stay to walk against", () => {
+  const { parts, asked } = joinedHouse();
+  for (const id of ["Hall", "Store", "Cellar"])
+    assert.ok(
+      asked.some((a) => a.key === `Room_${id}_`),
+      id,
+    );
+  for (const { name, key, mesh } of asked) {
+    assert.ok(mesh.meshes.length > 0, name);
+    for (const m of mesh.meshes) assert.ok(m.faces <= 20_000, name);
+    // A mesh that hides nothing would stand in front of the old blocks.
+    if (key.startsWith("Leaf_") || key.startsWith("Frame_"))
+      assert.ok(
+        Object.values(parts).some(
+          (p) =>
+            (p.$attributes as Record<string, unknown>)?.Crafted &&
+            (p.$attributes as Record<string, unknown>)?.Of === name,
+        ),
+        name,
+      );
+  }
+  assert.ok(asked.some((a) => a.leaf));
+});
+test("materials choose floor and walls, words of the plan win", () => {
+  const of = (more = {}) =>
+    joineryOf(
+      house({
+        rooms: [room("Hall", [0, 0, 20, 20], more)],
+        doors: [],
+        hides: [],
+        spots: {},
+      }).rooms[0],
+    );
+  assert.equal(of({ material: "WoodPlanks" }).laid, "boards");
+  assert.equal(of({ material: "Fabric" }).laid, "carpet");
+  assert.equal(of({ paper: "Fabric" }).joinery, "classic");
+  assert.equal(of({ paper: "Concrete" }).joinery, "rough");
+  const own = of({
+    paper: "Fabric",
+    joinery: "plain",
+    print: "none",
+    laid: "tiles",
+  });
+  assert.deepEqual(
+    [own.joinery, own.print, own.laid],
+    ["plain", "none", "tiles"],
+  );
 });
