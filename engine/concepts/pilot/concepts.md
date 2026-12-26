@@ -55,7 +55,7 @@ Die ersten 30 Sekunden:
 - 10 s: Am Schalter stehen acht sehr verschiedene Leute, einer trägt Handschuhe.
 - 22 s: An der Maschine fehlt eine Schraube, sie liegt noch warm auf dem Rad.
 
-## 3. Keep It Flying!
+## 3. Keep It Flying! (gewählt)
 
 **Vier Leute, ein uraltes Flugzeug und immer drei Dinge gleichzeitig kaputt: Haltet die Kiste oben, bis die Landebahn kommt.**
 
