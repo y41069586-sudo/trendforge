@@ -89,7 +89,7 @@ function Upload({ t }: P) {
           <div style={{ display: "flex", gap: 20, marginTop: 34, fontSize: 40, fontWeight: 650, letterSpacing: "-0.03em" }}><div style={{ padding: "14px 34px 18px", borderRadius: 22, background: t > A.sk ? INK : "#ece5d6", color: t > A.sk ? "#fff" : INK }}>Skills</div><div style={{ padding: "14px 34px 18px", borderRadius: 22, background: "#ece5d6", color: "#8b8172" }}>Connectors</div></div>
           <div style={{ position: "absolute", left: 0, right: 0, top: 270, height: 490, borderRadius: 34, border: on > 0.02 ? "4px solid #e8e2d4" : `5px dashed ${t > A.up - 0.2 ? GREEN : "#cfc5b2"}`, boxSizing: "border-box", opacity: pane, transform: `translateY(${(1 - pane) * 60}px)` }}>
             {on < 0.02 ? <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 50, fontWeight: 600, color: "#9b907f", letterSpacing: "-0.03em" }}>Upload a skill</div>
-              : <div style={{ position: "absolute", left: 44, right: 44, top: 150, height: 190, borderRadius: 34, background: "#fff", boxShadow: "0 16px 34px -14px rgba(60,40,20,0.3)", display: "flex", alignItems: "center", gap: 34, padding: "0 44px", transform: `scale(${lerp(0.9, 1, on)})` }}><Img src={staticFile("props/toys/cake.webp")} style={{ width: 130 }} /><div style={{ flex: 1 }}><div style={{ fontSize: 54, fontWeight: 700, letterSpacing: "-0.04em" }}>roblox-game</div><div style={{ fontSize: 32, color: "#8b8172", fontWeight: 550 }}>Plans and builds a small Roblox game</div></div><Toggle on={settle(t, drop + 0.6, 0.4)} s={1.4} /></div>}
+              : <div style={{ position: "absolute", left: 44, right: 44, top: 150, height: 190, borderRadius: 34, background: "#fff", boxShadow: "0 16px 34px -14px rgba(60,40,20,0.3)", display: "flex", alignItems: "center", gap: 34, padding: "0 44px", transform: `scale(${lerp(0.9, 1, on)})` }}><Img src={staticFile("props/toys/cake.webp")} style={{ width: 130 }} /><div style={{ flex: 1 }}><div style={{ fontSize: 54, fontWeight: 700, letterSpacing: "-0.04em" }}>roblox-game</div><div style={{ fontSize: 32, color: "#8b8172", fontWeight: 550 }}>Plans and builds a small Roblox game</div></div><Toggle on={settle(t, drop + 0.32, 0.3)} s={1.4} /></div>}
           </div>
         </div>
       </Card>
@@ -106,10 +106,10 @@ function Inside({ t }: P) {
   return (
     <Bg c={C.mint}>
       <Say t={t} show="What's *inside* that file?" y={130} size={138} />
-      <Halo x={960} y={680} r={330} k={spring(t, I.a - 0.3)} />
+      <Halo x={960} y={600} r={320} k={spring(t, I.a - 0.3)} />
       {["house", "bakery", "coin"].map((n, i) => { const k = settle(t, I.in + 0.05 + i * 0.12, 1); return <Toy key={n} t={t} n={n} x={960 + (i - 1) * 560 * k} y={lerp(720, [600, 470, 600][i], k)} s={[330, 0, 230][i] || 10} a={I.in + i * 0.12} shadow={0} />; })}
-      <Lift style={{ left: 960 - 204, top: 420, transform: `translateY(${(1 - settle(t, I.a - 0.4, 1)) * 700}px) scale(${1 + 0.05 * o})` }}><SkillFile s={1.2} /></Lift>
-      <Pill x={960} y={960} k={spring(t, say("three rules") - 0.08)} bg={INK} c="#fff" size={66}>Three rules</Pill>
+      <Lift style={{ left: 960 - 204, top: 330, transform: `translateY(${(1 - settle(t, I.a - 0.4, 1)) * 700}px) scale(${1 + 0.05 * o})` }}><SkillFile s={1.2} /></Lift>
+      <Pill x={960} y={968} k={spring(t, say("three rules") - 0.08)} bg={INK} c="#fff" size={66}>Three rules</Pill>
     </Bg>
   );
 }
@@ -167,7 +167,7 @@ function BigMap({ t }: P) {
 }
 
 /* ---------------------------------------------------------------- step 2 */
-export const B = { a: say("step 2 connect"), c: say("connect claude to roblox"), base: say("open an empty baseplate", 2), as: say("and click assistant", 2), dots: say("click the three dots", 2), man: say("then manage mcp servers", 1), on: say("and turn this on", 2), pick: say("now pick claude", 1), gr: say("when it turns green", 3), b: say("claude can build in"), w: say("while you watch") };
+export const B = { a: say("step 2 connect"), c: say("connect claude to roblox"), base: say("open an empty baseplate", 2), as: say("and click assistant", 2), dots: say("click the three dots", 2), man: say("then manage mcp servers", 1), on: say("and turn this on", 2), pick: say("now pick claude", 1), gr: say("when it turns green", 1), b: say("claude can build in"), w: say("while you watch") };
 function Studio({ t }: P) {
   const dot = (x: number) => <circle cx={x} cy={12} r={3.4} fill="#fff" />;
   const panel = settle(t, B.as + 0.22, 0.8), menu = settle(t, B.dots + 0.2, 0.5) * (1 - glide(t, B.man + 0.75, B.man + 0.95)), dlg = settle(t, B.man + 0.85, 0.8), on = settle(t, B.on + 0.42, 0.35), gr = settle(t, B.gr, 0.5), pk = t > B.pick + 0.2;
@@ -257,7 +257,7 @@ function Ten({ t }: P) {
     </Bg>
   );
 }
-const Mini = ({ t, a, b, big, small, c, accent, children }: P & { a: number; b: number; big: string; small: string; c: string; accent: string; children: React.ReactNode }) => <Bg c={c}>{children}<Say t={t} show={small} a={a} y={78} size={124} /><Say t={t} show={big} a={b} y={900} size={112} accent={accent} /></Bg>;
+const Mini = ({ t, a, b, big, small, c, accent, children, out }: P & { out?: number; a: number; b: number; big: string; small: string; c: string; accent: string; children: React.ReactNode }) => <Bg c={c}>{children}<Say t={t} show={small} a={a} y={78} size={124} out={out} /><Say t={t} show={big} a={b} y={900} size={112} accent={accent} /></Bg>;
 function Dog({ t }: P) {
   const g = glide(t, D.bus + 0.1, D.bus + 1.25), w = Math.sin(t * 9), x = lerp(560, 780, g);
   return (
@@ -271,7 +271,7 @@ function Dog({ t }: P) {
 function Seed({ t }: P) {
   const u = clamp((t - D.roc - 0.62) / 1.25), y = 1500 * u * u, sh = t > D.roc && u === 0 ? Math.sin(t * 60) * 5 : 0;
   return (
-    <Mini t={t} a={D.seed} b={D.roc} small="You plant a seed," big="it grows into a *rocket*" c={C.lemon} accent={HOT}>
+    <Mini t={t} a={D.seed} b={D.roc} out={D.roc + 0.35} small="You plant a seed," big="it grows into a *rocket*" c={C.lemon} accent={HOT}>
       <Halo x={960} y={540} r={330} />
       {t > D.roc + 0.5 && Array.from({ length: 14 }, (_, i) => { const q = clamp((t - D.roc - 0.55 - i * 0.03) / 1.1), an = (i / 14) * Math.PI * 2; return <div key={i} style={{ position: "absolute", left: 960 + Math.cos(an) * 420 * settle(q, 0, 1) - 90, top: 760 + Math.sin(an) * 70 - 90, width: 180, height: 180, borderRadius: "50%", background: "#fff", transform: `scale(${Math.sin(Math.PI * Math.min(1, q * 1.1)) * 1.1})` }} />; })}
       <Toy t={t} n="seed" x={960} y={600} s={460} a={D.seed - 0.3} b={D.roc - 0.08} sq={0.14 * bump(t, D.roc - 0.4, 0.4)} />
@@ -299,7 +299,7 @@ function Pick({ t }: P) {
   return (
     <Bg c={C.lilac}>
       <div style={{ position: "absolute", inset: 0, transformOrigin: "960px 540px", transform: `translateY(${z * 45}px) scale(${1 + 0.25 * z})`, opacity: 1 - glide(t, D.every - 0.25, D.every + 0.1) }}>
-        <div style={{ position: "absolute", left: 370, top: 110 - sc, width: 1180 }}>{IDEAS.map((_, i) => <Row key={i} i={i} t={t} a={-9} s={1} u={1} hot={i === f && t > D.four - 0.1 ? chosen : undefined} dim={i === f ? 1 : lerp(t > D.four - 0.4 ? 1 : lerp(0.5, 1, clamp(1.4 - Math.abs(i - eye))), 0.28, z)} />)}</div>
+        <div style={{ position: "absolute", left: 370, top: 110 - sc, width: 1180 }}>{IDEAS.map((_, i) => <Row key={i} i={i} t={t} a={-9} s={1} u={1} hot={i === f && t > D.four - 0.1 ? chosen : undefined} dim={i === f && t > D.four - 0.1 ? 1 : lerp(t > D.four - 0.4 ? 1 : lerp(0.5, 1, clamp(1.4 - Math.abs(i - eye))), 0.28, z)} />)}</div>
       </div>
       <Say t={t} show="Every cake / grows into a *house.*" y={150} size={150} accent={HOT} />
       <Toy t={t} n="cake" x={560} y={760} s={300} a={D.every + 0.1} /><Toy t={t} n="house" x={1290} y={720} s={560} a={say("every cake grows into a house", 5) - 0.1} from={0.3} />

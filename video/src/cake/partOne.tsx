@@ -119,7 +119,7 @@ function Why({ t }: P) {
       {GAMES.map((g, i) => (
         <div key={g.n} style={{ position: "absolute", left: 960 - 330, top: 520, width: 660, height: 372, borderRadius: 34, overflow: "hidden", transform: `translate(${(i - 1) * lerp(500, 720, z)}px, ${Math.abs(i - 1) * 34 + (1 - settle(t, Y.a - 0.2 + i * 0.1)) * 700}px) rotate(${(i - 1) * 7}deg) scale(${1 + 0.32 * z})`, zIndex: i === 1 ? 2 : 1, boxShadow: "0 40px 80px rgba(0,25,10,0.45)" }}><Shots n={g.n} t={0} a={0} count={1} /></div>
       ))}
-      <Say t={t} show="Why do these / games *work?*" y={120} size={150} color="#fff" accent={LIME} out={Y.look - 0.15} />
+      <Say t={t} show="Why do these / games *work?*" y={120} size={150} color="#fff" accent={LIME} out={Y.look - 0.5} />
       <Say t={t} show="Look *closely.*" y={190} size={150} color="#fff" accent={LIME} />
     </Bg>
   );
@@ -141,7 +141,7 @@ function Verbs({ t, n, words, a, c }: P & { n: string; words: string[]; a: numbe
 export const R = { ag: say("again and again"), p1: say("thats part one", 1), p2: say("part two is the surprise"), sur: say("part two is the surprise", 4), egg: say("an egg is normal"), sp: say("an egg in space"), eq: say("one small thing plus one"), plus: say("plus one surprise"), sur2: say("plus one surprise", 2), rec: say("thats the whole recipe"), know: say("and the skill already") };
 export const Loop = ({ t, a, x, y, r, c = GREEN }: { t: number; a: number[]; x: number; y: number; r: number; c?: string }) => {
   const turn = a.reduce((q, s) => q + glide(t, s - 0.15, s + 0.75), 0), k = settle(t, a[0] - 0.7, 1.1), len = 2 * Math.PI * r;
-  return <svg width={r * 2 + 120} height={r * 2 + 120} viewBox={`${-r - 60} ${-r - 60} ${r * 2 + 120} ${r * 2 + 120}`} style={{ position: "absolute", left: x - r - 60, top: y - r - 60, transform: `rotate(${turn * 360 - 60}deg)` }}><circle r={r} fill="none" stroke={c} strokeWidth={30} strokeLinecap="round" strokeDasharray={`${len * 0.84 * k} ${len}`} /><path d="M-46 -34 L6 6 L-46 46" fill="none" stroke={c} strokeWidth={30} strokeLinecap="round" strokeLinejoin="round" transform={`rotate(${302 * k}) translate(${r} 0) rotate(90)`} opacity={clamp(k * 3)} /></svg>;
+  return <svg width={r * 2 + 120} height={r * 2 + 120} viewBox={`${-r - 60} ${-r - 60} ${r * 2 + 120} ${r * 2 + 120}`} style={{ position: "absolute", left: x - r - 60, top: y - r - 60, transform: `rotate(${turn * 360 - 60}deg)` }}><circle r={r} fill="none" stroke={c} strokeWidth={30} strokeLinecap="round" strokeDasharray={`${len * 0.84 * k} ${len}`} opacity={k > 0.015 ? 1 : 0} /><path d="M-46 -34 L6 6 L-46 46" fill="none" stroke={c} strokeWidth={30} strokeLinecap="round" strokeLinejoin="round" transform={`rotate(${302 * k}) translate(${r} 0) rotate(90)`} opacity={clamp(k * 3)} /></svg>;
 };
 function PartOne({ t }: P) {
   const swap = glide(t, R.p2 - 0.35, R.p2 + 0.35), b = Math.max(0, Math.sin((t - R.p2) * 9)) * (t > R.p2 && t < R.sur ? 1 : 0);
