@@ -2,11 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   async redirects() {
-    return ["/", "/skill", "/login", "/signup", "/impressum", "/datenschutz", "/dashboard/:path*", "/warteliste/:path*"].map(source => ({
+    return [{ source: "/de/skill", destination: "/en/skill", permanent: false }, ...["/", "/skill", "/login", "/signup", "/impressum", "/datenschutz", "/dashboard/:path*", "/warteliste/:path*"].map(source => ({
       source,
       destination: source === "/" ? "/en" : "/en" + source,
       permanent: false,
-    }));
+    }))];
   },
   cacheComponents: true,
   partialPrefetching: true,

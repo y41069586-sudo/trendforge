@@ -4,47 +4,27 @@ const SOFT = "#5d4f5a";
 const FILE = "https://risebrick.com/skill/roblox-game.zip";
 const font = "font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
-export function skillEmail({ de }: { de: boolean }) {
-  const guide = `https://risebrick.com/${de ? "de" : "en"}/skill#install`;
-  const t = de
-    ? {
-        subject: "Hier ist dein Roblox-Skill für Claude",
-        pre: "Lade die Datei am Computer herunter, dann in Claude hochladen.",
-        intro: "Mit dieser Datei plant, baut und testet Claude dein Roblox-Spiel mit dir. Öffne die E-Mail am besten am Computer.",
-        button: "Datei herunterladen",
-        how: "So kommt sie in Claude",
-        steps: [
-          ["Nicht entpacken", "Claude braucht die ZIP-Datei, so wie sie ist."],
-          ["Bei Claude hochladen", `Öffne <a href="https://claude.ai/customize/skills" style="color:${INK};font-weight:600;">Customize, Skills</a>, klick auf Plus, dann Create skill, Upload a skill. Steht links stattdessen Plugins? Dann <a href="https://claude.ai/plugins" style="color:${INK};font-weight:600;">Plugins</a>, Add, Upload plugin.`],
-          ["Neuen Chat starten und schreiben", "make me a Roblox game"],
-        ],
-        more: "Alles grau, oder willst du Roblox Studio verbinden?",
-        guide: "Zur ganzen Anleitung",
-        list: "Du stehst auch auf der Risebrick-Warteliste. Wir melden uns, sobald dein Zugang bereit ist.",
-        wrong: "Du hast die Datei nicht angefordert oder möchtest von der Liste? Antworte einfach auf diese E-Mail.",
-        leave: "Von der Warteliste abmelden",
-        note: "Risebrick gehört nicht zu Roblox oder Anthropic.",
-        alt: "Die Datei roblox-game.zip von Risebrick",
-      }
-    : {
-        subject: "Here’s your Roblox skill for Claude",
-        pre: "Download the file on your computer, then upload it to Claude.",
-        intro: "With this file, Claude plans, builds and tests your Roblox game with you. It’s best to open this email on your computer.",
-        button: "Download roblox-game.zip",
-        how: "How to add it to Claude",
-        steps: [
-          ["Don’t unzip it", "Claude wants the ZIP file exactly as it is."],
-          ["Upload it to Claude", `Open <a href="https://claude.ai/customize/skills" style="color:${INK};font-weight:600;">Customize, Skills</a>, click the plus button, then Create skill, Upload a skill. Your sidebar says Plugins instead? Open <a href="https://claude.ai/plugins" style="color:${INK};font-weight:600;">Plugins</a>, then Add, Upload plugin.`],
-          ["Start a new chat and write", "make me a Roblox game"],
-        ],
-        more: "Everything greyed out, or want to connect Roblox Studio?",
-        guide: "Read the full guide",
-        list: "You’re also on the Risebrick waitlist. We’ll email you as soon as your access is ready.",
-        wrong: "Didn’t ask for this file, or want to leave the list? Just reply to this email.",
-        leave: "Leave the waitlist",
-        note: "Risebrick is not affiliated with Roblox or Anthropic.",
-        alt: "The file roblox-game.zip by Risebrick",
-      };
+export function skillEmail() {
+  const guide = "https://risebrick.com/en/skill#install";
+  const t = {
+    subject: "Here’s your Roblox skill for Claude",
+    pre: "Download the file on your computer, then upload it to Claude.",
+    intro: "With this file, Claude plans, builds and tests your Roblox game with you. It’s best to open this email on your computer.",
+    button: "Download roblox-game.zip",
+    how: "How to add it to Claude",
+    steps: [
+      ["Don’t unzip it", "Claude wants the ZIP file exactly as it is."],
+      ["Upload it to Claude", `Open <a href="https://claude.ai/customize/skills" style="color:${INK};font-weight:600;">Customize, Skills</a>, click the plus button, then Create skill, Upload a skill. Your sidebar says Plugins instead? Open <a href="https://claude.ai/plugins" style="color:${INK};font-weight:600;">Plugins</a>, then Add, Upload plugin.`],
+      ["Start a new chat and write", "make me a Roblox game"],
+    ],
+    more: "Everything greyed out, or want to connect Roblox Studio?",
+    guide: "Read the full guide",
+    list: "You’re also on the Risebrick waitlist. We’ll email you as soon as your access is ready.",
+    wrong: "Didn’t ask for this file, or want to leave the list? Just reply to this email.",
+    leave: "Leave the waitlist",
+    note: "Risebrick is not affiliated with Roblox or Anthropic.",
+    alt: "The file roblox-game.zip by Risebrick",
+  };
   const removeUrl = "mailto:contact@risebrick.com?subject=" + encodeURIComponent(t.leave);
 
   const step = ([title, text]: string[], i: number) => `
@@ -59,7 +39,7 @@ export function skillEmail({ de }: { de: boolean }) {
             </tr>`;
 
   const html = `<!DOCTYPE html>
-<html lang="${de ? "de" : "en"}" xmlns="http://www.w3.org/1999/xhtml">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

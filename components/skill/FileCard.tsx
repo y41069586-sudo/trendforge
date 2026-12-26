@@ -2,13 +2,11 @@
 
 import Image from "next/image";
 import { LogoMark } from "@/components/ui/Logo";
-import { useLanguage } from "@/lib/use-language";
 import { useJoined } from "@/lib/waitlist-ui";
 import s from "./skill.module.css";
 
 /** The file from the video. Once it is yours, the cake on it grows into a house. */
 export function FileCard() {
-  const de = useLanguage() === "de";
   const joined = useJoined();
   return (
     <div className={s.fileWrap}>
@@ -20,7 +18,7 @@ export function FileCard() {
         <p className={s.fileName}>roblox-game.zip</p>
         <p className={s.fileBy}>
           <LogoMark className="h-[18px] w-[22px]" />
-          {de ? "Skill für Claude, 7 KB" : "Skill for Claude, 7 KB"}
+          Skill for Claude, 7 KB
         </p>
       </div>
     </div>

@@ -10,7 +10,7 @@ export async function enroll(email: string, plan: PlanId, de: boolean, source?: 
   const result = await addToWaitlist(email);
   const skill = source === "skill" || !!source?.startsWith("skill-");
   const key = (kind: string) => createHash("sha256").update(kind + "|" + email).digest("hex");
-  const skillMail = () => sendEmail({ to: email, ...skillEmail({ de }), idempotencyKey: key(de ? "skill-de" : "skill-en"), type: "skill_file" });
+  const skillMail = () => sendEmail({ to: email, ...skillEmail(), idempotencyKey: key("skill-en"), type: "skill_file" });
 
   // Someone who is already on the list still gets the file they asked for (Resend drops repeats within a day).
   if (result === "member" && skill) await skillMail().catch(() => console.error("[waitlist] skill delivery failed"));
