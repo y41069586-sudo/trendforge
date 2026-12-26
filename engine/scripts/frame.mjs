@@ -262,7 +262,9 @@ const tags = m.tags
   .sort((a, b) => b.deep - a.deep)
   .map((t) => {
     const lines = t.lines.reduce((n, l) => n + l.text.split("\n").length, 0);
-    return `<div style="left:${t.x - t.w / 2}px;top:${t.y - t.h / 2}px;width:${t.w}px;height:${t.h}px"><b data-fit="${t.h}" style="font-family:'${fonts[0] ?? ""}','DejaVu Sans';color:#${t.lines[0].color};-webkit-text-stroke:${Math.max(2, (t.h / lines) * 0.16)}px #14181f;paint-order:stroke fill"><span>${t.lines.map((l) => esc(l.text)).join("<br>")}</span></b></div>`;
+    // Letters that do not grow with their box keep the size they have.
+    const fixed = t.lines.every((l) => l.size) ? t.lines[0].size : 0;
+    return `<div style="left:${t.x - t.w / 2}px;top:${t.y - t.h / 2}px;width:${t.w}px;height:${t.h}px"><b data-fit="${fixed ? 0 : t.h}" style="font-family:'${fonts[0] ?? ""}','DejaVu Sans';font-size:${fixed || 16}px;color:#${t.lines[0].color};-webkit-text-stroke:${Math.max(2, (fixed || t.h / lines) * 0.16)}px #14181f;paint-order:stroke fill"><span>${t.lines.map((l) => esc(l.text)).join("<br>")}</span></b></div>`;
   })
   .join("");
 /** Draws the small models of a ViewportFrame, far parts first. Runs in the page. */

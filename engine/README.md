@@ -868,3 +868,17 @@ Nothing here knows a genre. The blueprint of a game may carry a story (`src/stor
 `lune run scripts/check-story.luau game.rbxlx [solo] [talk] [visit <minutes>]` plays the whole story to the end with two friends or alone, gets caught once on purpose and demands that every step can be done. `film <folder> <from-to,…>` makes the same run write ten pictures a second as the player sees them (first person with flashlight, out of a hiding place, in a scene), `frame.mjs` draws them. Show this to people, not only the scenes. `scripts/check-client.luau` walks into every building and plays every scene. The critic sees every floor from inside and the scenes of whoever the game is about at two moments each (`shotsOf` in `src/eyes.ts`).
 
 `concepts/schneider/spiele/dont-get-measured/` is a complete game made this way.
+
+## Flying together
+
+People walk about on a vehicle that flies, one steers, the others keep it whole. The same parts serve a plane, an airship or a spaceship.
+
+- **Deck** (`vehicle/deck`): an area with the role `deck` is the inside of a vehicle, drawn by hand, with named spots. The vehicle stands still and the world moves past, so nobody falls through a moving floor. One pilot has throttle, engines, flaps, wheels, brake and a horizon. Lift, stall, drag, fuel and weight are computed on the server, somebody out on a wing pulls that side down. Parts tear off, a report says what is still attached. `goals` are places to land, `rough` stretches of bad air.
+- **Troubles** (`core/troubles`): what breaks, where, how it is mended (hold, stand on it, fetch a tool), how bad it gets and what it does to the vehicle. Everybody gets a trouble of their own. Without `vehicle/deck` it works by the clock, in a kitchen or a submarine.
+- **Passing** (`world/passing`): the land below in stretches with own colours, sky and things, built ahead and taken away behind.
+
+A scenario can press what is on the screen with `send` (`at` is the topic, `data` what is said).
+
+`lune run scripts/check-flight.luau game.rbxlx [team|alone|idle]` flies three crews by their own controls (`scripts/crew.luau`): three who mend, one alone, three who do nothing. The first two have to land, the last one has to do worse. It is a gate of every game with a deck. `film <folder> <from-to,…> <viewer> [seed]` writes ten pictures a second for `frame.mjs`. **How it feels in Roblox, on a phone and with a slow connection nobody has seen.**
+
+`concepts/pilot/spiele/keep-it-flying-kern/` is the core of a game made this way.

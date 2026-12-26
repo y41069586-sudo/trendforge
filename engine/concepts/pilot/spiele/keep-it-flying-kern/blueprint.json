@@ -1,0 +1,923 @@
+{
+  "theme": "A scrap plane that must not fall apart before it lands",
+  "genres": [
+    "co-op survival",
+    "flight"
+  ],
+  "loop": "Hear what is loudest, run there with the right tool, hold on until it is quiet, shout for the next one, while somebody flies and in the end lands what is left of the plane.",
+  "progression": [
+    "First flight: a real runway at the end, one hole, one dead engine, stuck wheels",
+    "Second flight ends on a motorway, the third in a wheat field, the fourth on a river with the wheels up",
+    "Stars for a soft touch and for parts that are still attached",
+    "Practised crews split by tool and let small things rattle"
+  ],
+  "sessionMinutes": 20,
+  "feedback": {
+    "body": "The plane banks, everybody slides downhill, somebody who repairs leans on the spot and holds on.",
+    "sound": "Every trouble hisses, crackles or bangs louder the worse it gets and falls silent the moment it is fixed.",
+    "camera": "The view tilts with the plane, jolts at a touchdown and shakes when a part tears off.",
+    "numbers": "A bar over each trouble shows how bad it is, Fixed! pops up, after landing stars and the share of the plane that is left."
+  },
+  "decisions": [
+    {
+      "what": "What moves",
+      "choice": "Betty stands still in the world and flies in numbers, the land passes under her on every device.",
+      "because": "Four people can run about on a tilting plane without jitter, which is the whole joke of the concept.",
+      "serves": [
+        "core",
+        "fresh1",
+        "hero"
+      ]
+    },
+    {
+      "what": "Shape of the plane",
+      "choice": "A fat low wing sheet metal plane without a roof, ribs only, the floor one level with the wings.",
+      "because": "The camera sees everybody at work and one step through the door leads out onto the wing.",
+      "serves": [
+        "hero",
+        "camera",
+        "special"
+      ]
+    },
+    {
+      "what": "What the pilot sits in",
+      "choice": "The seat of the pilot is a bathtub bolted into the nose, throttle, wheels, flaps and brake are single levers.",
+      "because": "One look says that this plane should not fly, and still every lever does what it does in a real one.",
+      "serves": [
+        "hero",
+        "wish7",
+        "mood"
+      ]
+    },
+    {
+      "what": "How things break",
+      "choice": "Eight kinds of trouble with places of their own, two at once for two people, each louder and bigger until somebody holds on long enough.",
+      "because": "Running to the loudest one and hearing it go quiet is the action people repeat every twelve seconds.",
+      "serves": [
+        "core",
+        "skill"
+      ]
+    },
+    {
+      "what": "Three tools, one hand",
+      "choice": "Tape, a wrench and a foam bottle hang in different corners of the cabin, everybody carries one.",
+      "because": "Crews split up by tool without a word, that is what practice looks like here.",
+      "serves": [
+        "skill",
+        "social"
+      ]
+    },
+    {
+      "what": "Something to ignore",
+      "choice": "Rattling pots stop by themselves after eleven seconds and cost almost nothing.",
+      "because": "Whoever learns to leave small things alone has time for the wing.",
+      "serves": [
+        "skill"
+      ]
+    },
+    {
+      "what": "Weight counts",
+      "choice": "People out on a wing pull it down. A wing that bends up is held level only by somebody who stays on it.",
+      "because": "It is the scene people tell their friends about and it needs no explanation once seen.",
+      "serves": [
+        "surprise",
+        "fresh2",
+        "special"
+      ]
+    },
+    {
+      "what": "What is lost stays lost",
+      "choice": "Six parts can tear off after hard landings or when nobody cares, the last picture shows what is left.",
+      "because": "The end is a picture of the evening and not a number.",
+      "serves": [
+        "fresh3",
+        "wish11",
+        "social"
+      ]
+    },
+    {
+      "what": "Where flights end",
+      "choice": "Runway, motorway, wheat field and river take turns, the river wants the wheels up.",
+      "because": "Every landing is another question for the pilot while the levers stay the same.",
+      "serves": [
+        "wish9",
+        "wish11",
+        "today"
+      ]
+    }
+  ],
+  "ground": {
+    "from": "own",
+    "draw": "Three areas in one line, step 8, ground sand d9a858, dusty desert edge far away. 1) Airfield, role start, 128 wide x 144 deep, west of the plane: concrete apron with oil stains, on its west side one open tin hangar with a rounded roof on ribs, inside a workbench, barrels, a half built wing on trestles and four bunk beds, a painted sign KEEP IT FLYING! on the front. North a small wooden control tower with a striped windsock, a fuel cart with a hose near the plane, crates and suitcases in a group, one small neat yellow biplane at the south as the better neighbour, a bench with a water cooler. Clear way of 16 studs from the spawn to the steps. Spots: Home in front of the hangar looking at the plane, Board at the foot of wooden steps that end at the front door of Betty. 2) Betty, role deck, 80 wide x 80 deep, height 8, directly east of Airfield, turn 0, nose to -z: everything of the plane as set models: Hull (floor of planks, rusty sheet walls 4 studs high with round windows, ribs, belly), Nose with the bathtub, WingLeft and WingRight as walkable plates level with the floor from x 7 to x 32, TipLeft, TipRight, Propeller twice, Wheels, Tail, FinTop, FrontDoor (a red house door), Awning, Stove with Stovepipe, seats, luggage. Spots Wheel, Cabin, DoorGap, Hole1 to Hole6 along the walls, FireLeft, FireRight, MotorLeft, MotorRight at the engines, WingLeft and WingRight near the tips, PipeLeft and PipeRight on the wings, Kitchen, Luggage, GearBox, RackTape, RackWrench, RackFoam. 3) Runway, role scenery, 80 x 144, north of Betty: worn asphalt with a centre line, edge lamps, tyre marks, nothing tall. Models for the way: Cactus, Mesa, DesertRock, RoadsideDiner, Pine, PineGroup, Peak, Cabin, Trawler, LightRock, SeaStack, DustHouse, WaterTower, Billboard. Models for troubles: HoleWind, TapePatch, EngineFire, Soot, LooseDoor, DeadEngine, BentSpar, FuelSpray, Rattle, StuckGear, tools TapeRoll, BigWrench, FoamBottle.",
+    "serves": [
+      "place",
+      "hero",
+      "colours"
+    ]
+  },
+  "systems": [
+    {
+      "id": "vehicle/deck",
+      "config": {
+        "deck": "Betty",
+        "home": "Home",
+        "board": "Board",
+        "cabin": "Cabin",
+        "wheel": "Wheel",
+        "name": "Betty",
+        "engines": 2,
+        "span": 34,
+        "weight": 15,
+        "stall": 68,
+        "cruise": 165,
+        "power": 15,
+        "ceiling": 560,
+        "burn": 0.32,
+        "strength": 1.25,
+        "assist": 0.85,
+        "alone": 0.6,
+        "distance": 24000,
+        "goals": [
+          {
+            "name": "Dust City runway",
+            "kind": "runway",
+            "length": 1700,
+            "width": 80,
+            "say": "Betty, runway one is yours. Please bring all of her."
+          },
+          {
+            "name": "the motorway",
+            "kind": "road",
+            "length": 2200,
+            "width": 56,
+            "say": "No airport left, Betty. The motorway is empty, take that."
+          },
+          {
+            "name": "the wheat field",
+            "kind": "field",
+            "length": 1700,
+            "width": 240,
+            "say": "Farmer Joe says his field is flat. Mostly."
+          },
+          {
+            "name": "the wide river",
+            "kind": "river",
+            "length": 2400,
+            "width": 150,
+            "say": "Wheels up, Betty! You are landing on the river."
+          }
+        ],
+        "strips": [
+          {
+            "name": "the dry lake",
+            "kind": "field",
+            "from": 30,
+            "length": 1700,
+            "width": 260
+          },
+          {
+            "name": "the mountain road",
+            "kind": "road",
+            "from": 46,
+            "length": 1500,
+            "width": 50
+          },
+          {
+            "name": "the sand bank",
+            "kind": "field",
+            "from": 66,
+            "length": 1500,
+            "width": 200
+          }
+        ],
+        "loose": [
+          {
+            "model": "Awning",
+            "name": "The sun roof",
+            "drag": 0.05
+          },
+          {
+            "model": "FrontDoor",
+            "name": "The front door",
+            "drag": 0.14,
+            "roll": 1.5
+          },
+          {
+            "model": "Stovepipe",
+            "name": "The stove pipe",
+            "drag": -0.02
+          },
+          {
+            "model": "TipLeft",
+            "name": "The left wing tip",
+            "drag": 0.05,
+            "roll": -4,
+            "lift": 0.06
+          },
+          {
+            "model": "TipRight",
+            "name": "The right wing tip",
+            "drag": 0.05,
+            "roll": 4,
+            "lift": 0.06
+          },
+          {
+            "model": "FinTop",
+            "name": "Half of the tail",
+            "drag": 0.1,
+            "roll": 1
+          }
+        ],
+        "spin": "Propeller",
+        "wheels": "Wheels",
+        "rough": [
+          {
+            "from": 51,
+            "to": 71,
+            "strength": 26
+          }
+        ]
+      },
+      "serves": [
+        "core",
+        "special",
+        "skill",
+        "hero"
+      ]
+    },
+    {
+      "id": "core/troubles",
+      "config": {
+        "level": 2,
+        "every": 9,
+        "quiet": 6,
+        "height": 45,
+        "tools": [
+          {
+            "id": "tape",
+            "name": "tape",
+            "spot": "RackTape",
+            "model": "TapeRoll"
+          },
+          {
+            "id": "wrench",
+            "name": "big wrench",
+            "spot": "RackWrench",
+            "model": "BigWrench"
+          },
+          {
+            "id": "foam",
+            "name": "foam bottle",
+            "spot": "RackFoam",
+            "model": "FoamBottle"
+          }
+        ],
+        "kinds": [
+          {
+            "id": "hole",
+            "name": "A hole!",
+            "do": "Tape it shut",
+            "spots": [
+              "Hole1",
+              "Hole2",
+              "Hole3",
+              "Hole4",
+              "Hole5",
+              "Hole6"
+            ],
+            "tool": "tape",
+            "hold": 2.2,
+            "grows": 20,
+            "often": 3,
+            "lift": 0.05,
+            "drag": 0.3,
+            "spreads": 16,
+            "model": "HoleWind",
+            "after": "TapePatch",
+            "sound": "hiss",
+            "kick": 7
+          },
+          {
+            "id": "fire",
+            "name": "Engine on fire!",
+            "do": "Put it out",
+            "spots": [
+              "FireLeft",
+              "FireRight"
+            ],
+            "tool": "foam",
+            "hold": 3,
+            "grows": 18,
+            "often": 1.2,
+            "from": 14,
+            "lift": 0.08,
+            "drag": 0.25,
+            "roll": 6,
+            "spreads": 20,
+            "model": "EngineFire",
+            "after": "Soot",
+            "sound": "crackle",
+            "kick": 12
+          },
+          {
+            "id": "door",
+            "name": "The door is coming off!",
+            "do": "Push it shut",
+            "spots": [
+              "DoorGap"
+            ],
+            "hold": 3.4,
+            "grows": 16,
+            "often": 1.4,
+            "drag": 0.35,
+            "roll": 7,
+            "tears": "FrontDoor",
+            "model": "LooseDoor",
+            "sound": "rattle",
+            "kick": 14
+          },
+          {
+            "id": "engine",
+            "name": "Engine out!",
+            "do": "Get it going",
+            "spots": [
+              "MotorLeft",
+              "MotorRight"
+            ],
+            "tool": "wrench",
+            "hold": 4,
+            "grows": 12,
+            "often": 0.7,
+            "from": 35,
+            "engine": true,
+            "model": "DeadEngine",
+            "after": "",
+            "sound": "bang",
+            "kick": 24
+          },
+          {
+            "id": "wing",
+            "name": "The wing bends up!",
+            "do": "Stand on it",
+            "spots": [
+              "WingLeft",
+              "WingRight"
+            ],
+            "way": "stand",
+            "hold": 9,
+            "grows": 14,
+            "often": 0.9,
+            "from": 25,
+            "roll": -15,
+            "lift": 0.06,
+            "model": "BentSpar",
+            "after": "TapeFlat",
+            "sound": "alarm",
+            "kick": 20,
+            "bends": [
+              "TipLeft",
+              "TipRight"
+            ]
+          },
+          {
+            "id": "leak",
+            "name": "Fuel leak!",
+            "do": "Tape the pipe",
+            "spots": [
+              "PipeLeft",
+              "PipeRight"
+            ],
+            "tool": "tape",
+            "hold": 2.2,
+            "grows": 14,
+            "often": 1,
+            "from": 20,
+            "leak": 1.1,
+            "model": "FuelSpray",
+            "after": "TapeFlat",
+            "sound": "hiss"
+          },
+          {
+            "id": "shelf",
+            "name": "The kitchen rattles",
+            "do": "Hold the pots",
+            "spots": [
+              "Kitchen",
+              "Luggage"
+            ],
+            "hold": 3,
+            "grows": 10,
+            "often": 1.8,
+            "fades": 11,
+            "drag": 0.04,
+            "model": "Rattle",
+            "sound": "rattle"
+          },
+          {
+            "id": "gear",
+            "name": "The wheels are stuck!",
+            "do": "Hit it hard",
+            "spots": [
+              "GearBox"
+            ],
+            "tool": "wrench",
+            "hold": 3,
+            "grows": 20,
+            "often": 0,
+            "jams": "gear",
+            "model": "StuckGear",
+            "sound": "alarm"
+          }
+        ],
+        "script": [
+          {
+            "at": 6,
+            "kind": "hole",
+            "spot": "Hole1"
+          },
+          {
+            "at": 45,
+            "kind": "engine",
+            "spot": "MotorRight"
+          },
+          {
+            "at": 60,
+            "kind": "wing",
+            "spot": "WingLeft"
+          },
+          {
+            "at": 74,
+            "kind": "gear",
+            "spot": "GearBox"
+          }
+        ]
+      },
+      "serves": [
+        "core",
+        "special",
+        "skill",
+        "surprise"
+      ]
+    },
+    {
+      "id": "world/passing",
+      "config": {
+        "legs": [
+          {
+            "from": 0,
+            "ground": "#d9a858",
+            "material": "Sand",
+            "sky": "#a9dcf2",
+            "haze": 0.24,
+            "clock": 13.2,
+            "models": [
+              "Cactus",
+              "Mesa",
+              "DesertRock",
+              "RoadsideDiner"
+            ],
+            "each": 8,
+            "clouds": 3
+          },
+          {
+            "from": 26,
+            "ground": "#7f9a4e",
+            "material": "Grass",
+            "sky": "#9ccfec",
+            "haze": 0.3,
+            "clock": 14,
+            "models": [
+              "Pine",
+              "Peak",
+              "Cabin",
+              "PineGroup"
+            ],
+            "each": 11,
+            "clouds": 6
+          },
+          {
+            "from": 50,
+            "ground": "#2f7f94",
+            "material": "Water",
+            "sky": "#8b86b8",
+            "haze": 0.38,
+            "clock": 17.4,
+            "models": [
+              "Trawler",
+              "LightRock",
+              "SeaStack"
+            ],
+            "each": 4,
+            "clouds": 8,
+            "storm": true
+          },
+          {
+            "from": 72,
+            "ground": "#d3a45c",
+            "material": "Sand",
+            "sky": "#f4c892",
+            "haze": 0.26,
+            "clock": 16.4,
+            "models": [
+              "DustHouse",
+              "WaterTower",
+              "Cactus",
+              "Billboard"
+            ],
+            "each": 12,
+            "clouds": 3
+          }
+        ],
+        "thin": 6
+      },
+      "serves": [
+        "place",
+        "light",
+        "fresh1"
+      ]
+    },
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "day",
+        "brightness": 1.1,
+        "fog": 0.12,
+        "tint": "#fff4e0"
+      },
+      "serves": [
+        "light",
+        "mood"
+      ]
+    },
+    {
+      "id": "world/triggers",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "world/models",
+      "config": {},
+      "serves": [
+        "hero",
+        "core"
+      ]
+    },
+    {
+      "id": "player/motion",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "fx/feel",
+      "config": {
+        "mood": "drive",
+        "voice": "toy",
+        "music": 0.3,
+        "effects": 0.7,
+        "camera": 0.7
+      },
+      "serves": [
+        "core",
+        "mood"
+      ]
+    },
+    {
+      "id": "ui/hud",
+      "config": {},
+      "serves": [
+        "core",
+        "skill"
+      ]
+    },
+    {
+      "id": "ui/notify",
+      "config": {
+        "seconds": 3,
+        "capacity": 3
+      },
+      "serves": [
+        "core",
+        "special"
+      ]
+    },
+    {
+      "id": "ui/guide",
+      "config": {
+        "delay": 8,
+        "first": true,
+        "color": "#e8b04a"
+      },
+      "serves": [
+        "start",
+        "core"
+      ]
+    }
+  ],
+  "style": {},
+  "extras": [],
+  "monetization": {
+    "gamePasses": [],
+    "products": []
+  },
+  "use": [],
+  "missing": [],
+  "numbers": {
+    "unit": "repairs",
+    "repeat": 12,
+    "minutes": 20,
+    "slow": {
+      "progress": 1,
+      "coins": 0
+    },
+    "fast": {
+      "progress": 3,
+      "coins": 0
+    },
+    "why": "Something new breaks every nine seconds at level two. Alone somebody mends one in about twelve seconds, a crew of four with split tools about three.",
+    "goals": [
+      {
+        "what": "The fixed emergencies of a flight",
+        "by": "repeats",
+        "values": [
+          6,
+          45,
+          60,
+          74
+        ],
+        "again": false,
+        "gives": "A first hole, then a dead engine, a bending wing and stuck wheels, always at the same place on the way",
+        "in": "core/troubles.script"
+      },
+      {
+        "what": "New kinds of trouble on the way",
+        "by": "progress",
+        "values": [
+          14,
+          20,
+          25,
+          35
+        ],
+        "again": false,
+        "gives": "Fire, a leak, a bending wing and dead engines join in",
+        "in": "core/troubles.kinds"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "One flies, one stands on the wing, one tapes the hole",
+      "steps": [
+        {
+          "do": "join",
+          "who": "Ann"
+        },
+        {
+          "do": "join",
+          "who": "Ben"
+        },
+        {
+          "do": "join",
+          "who": "Cem"
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Airfield/Spot_Board"
+        },
+        {
+          "do": "use",
+          "who": "Ben",
+          "at": "Airfield/Spot_Board"
+        },
+        {
+          "do": "use",
+          "who": "Cem",
+          "at": "Airfield/Spot_Board"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.6
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "Aboard",
+          "value": true
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Betty/Spot_Wheel"
+        },
+        {
+          "do": "send",
+          "who": "Ann",
+          "at": "deck",
+          "data": {
+            "what": "engine",
+            "value": 1
+          }
+        },
+        {
+          "do": "send",
+          "who": "Ann",
+          "at": "deck",
+          "data": {
+            "what": "engine",
+            "value": 2
+          }
+        },
+        {
+          "do": "send",
+          "who": "Ann",
+          "at": "deck",
+          "data": {
+            "what": "brake",
+            "value": 0
+          }
+        },
+        {
+          "do": "send",
+          "who": "Ann",
+          "at": "deck",
+          "data": {
+            "what": "throttle",
+            "value": 1
+          }
+        },
+        {
+          "do": "use",
+          "who": "Cem",
+          "at": "Betty/Spot_RackTape"
+        },
+        {
+          "do": "expect",
+          "who": "Cem",
+          "attribute": "Tool",
+          "value": "tape"
+        },
+        {
+          "do": "wait",
+          "seconds": 7
+        },
+        {
+          "do": "send",
+          "who": "Ann",
+          "at": "stick",
+          "data": {
+            "x": 0,
+            "y": 1
+          }
+        },
+        {
+          "do": "wait",
+          "seconds": 9
+        },
+        {
+          "do": "send",
+          "who": "Ann",
+          "at": "stick",
+          "data": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "do": "expect",
+          "attribute": "Flight",
+          "value": "flying"
+        },
+        {
+          "do": "wait",
+          "seconds": 8
+        },
+        {
+          "do": "expect",
+          "attribute": "Troubles",
+          "op": "min",
+          "value": 1
+        },
+        {
+          "do": "expect",
+          "who": "Cem",
+          "attribute": "Fixes",
+          "op": "remember"
+        },
+        {
+          "do": "go",
+          "who": "Ben",
+          "at": "Betty/Spot_WingLeft"
+        },
+        {
+          "do": "use",
+          "who": "Cem",
+          "at": "Workspace/Troubles/Trouble_hole"
+        },
+        {
+          "do": "expect",
+          "who": "Cem",
+          "attribute": "Fixes",
+          "op": "changed"
+        },
+        {
+          "do": "expect",
+          "attribute": "Mended",
+          "op": "min",
+          "value": 1
+        },
+        {
+          "do": "expect",
+          "who": "Ben",
+          "attribute": "Aboard",
+          "value": true
+        },
+        {
+          "do": "expect",
+          "attribute": "Height",
+          "op": "min",
+          "value": 40
+        }
+      ]
+    }
+  ],
+  "proof": [
+    {
+      "point": "special",
+      "scenario": "One flies, one stands on the wing, one tapes the hole"
+    },
+    {
+      "point": "core",
+      "scenario": "One flies, one stands on the wing, one tapes the hole"
+    },
+    {
+      "point": "skill",
+      "scenario": "One flies, one stands on the wing, one tapes the hole"
+    }
+  ],
+  "open": [
+    {
+      "point": "start",
+      "why": "The bunks, the siren and the run across the field come with the build-out, the core starts beside the plane."
+    },
+    {
+      "point": "wish2",
+      "why": "Waking up in the hangar is the opening of the full game."
+    },
+    {
+      "point": "wish3",
+      "why": "The car across the field belongs to the ninety seconds before the start."
+    },
+    {
+      "point": "wish4",
+      "why": "Better planes overhead come with the airport."
+    },
+    {
+      "point": "wish5",
+      "why": "Check in, stamps and suitcases come with the airport."
+    },
+    {
+      "point": "wish8",
+      "why": "Hungry passengers and buns come next, core/troubles can carry them as another kind."
+    },
+    {
+      "point": "wish10",
+      "why": "Refuelling outside in the air needs the tanker plane."
+    },
+    {
+      "point": "wish12",
+      "why": "The twelve orders and the museum director come with the story."
+    },
+    {
+      "point": "wish13",
+      "why": "The hangar with the board as lobby comes with the build-out."
+    },
+    {
+      "point": "wish14",
+      "why": "Easy, Medium and Hard are values of core/troubles, the choice comes with the lobby. This is Medium."
+    },
+    {
+      "point": "tomorrow",
+      "why": "Other scrap planes are other decks, later."
+    },
+    {
+      "point": "week",
+      "why": "A weekly route needs saved results, later."
+    },
+    {
+      "point": "sale",
+      "why": "Nothing is sold in the core."
+    },
+    {
+      "point": "wish1",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish6",
+      "why": "Comes with the build-out after the core is approved."
+    }
+  ]
+}

@@ -7,7 +7,8 @@
 -- without sitting at them.
 --   ... <game.rbxlx> film <folder> <from-to,from-to> <1|2>
 -- writes ten pictures for every second between, as the pilot (1) or somebody of the
--- crew (2) sees them, for scripts/frame.mjs.
+-- crew (2) sees them, for scripts/frame.mjs. A sixth word "phone" behind the seed
+-- shows it on a small screen with thumbs.
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
@@ -23,6 +24,8 @@ local function camera(world: any, viewer: any)
 	local reader = require("./reader")(world, emulator)
 	local eyes = require("./eye")
 	local folder, parts, last = process.args[3], {}, 0
+	local size = if process.args[7] == "phone" then r.Vector2.new(844, 390) else r.Vector2.new(1280, 720)
+	client.rects(size.X, size.Y)
 	for from, to in process.args[4]:gmatch("([%d%.]+)%-([%d%.]+)") do
 		table.insert(parts, { tonumber(from) :: number, tonumber(to) :: number })
 		last = math.max(last, tonumber(to) :: number)
@@ -65,7 +68,7 @@ local function camera(world: any, viewer: any)
 			for _, wanted in parts do
 				if world.now >= wanted[1] and world.now < wanted[2] then
 					reader.write(string.format("%s/%05d.json", folder, math.round(world.now * 10)), {
-						client = client, wide = 1280, tall = 720, frame = frame, fov = fov, ahead = ahead, first = false,
+						client = client, wide = size.X, tall = size.Y, frame = frame, fov = fov, ahead = ahead, first = false,
 						strides = { if walked > 0.3 then math.sin(step) * 0.7 else 0 },
 					})
 					break

@@ -79,7 +79,7 @@ return function(world: any, emulator: any)
 				local lines = {}
 				for _, l in item:GetDescendants() do
 					if l:IsA("TextLabel") and l.Visible and l.Text ~= "" then
-						table.insert(lines, { text = l.Text, color = l.TextColor3:ToHex() })
+						table.insert(lines, { text = l.Text, color = l.TextColor3:ToHex(), size = if l.TextScaled then nil else l.TextSize })
 					end
 				end
 				if on and on:IsA("BasePart") and #lines > 0 then

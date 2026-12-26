@@ -130,7 +130,7 @@ local function build()
 	local function dial(name: string, x: number): (TextLabel, Frame)
 		local box = frame(dash, name, UDim2.fromOffset(94, 72), UDim2.fromOffset(x, 10))
 		box.BackgroundTransparency = 1
-		local top = words(box, "Name", UDim2.new(1, 0, 0, 15), UDim2.fromOffset(0, 0), 13, "soft")
+		local top = words(box, "Title", UDim2.new(1, 0, 0, 15), UDim2.fromOffset(0, 0), 13, "soft")
 		top.Text = name
 		local value = words(box, "Value", UDim2.new(1, 0, 0, 34), UDim2.fromOffset(0, 16), 30, "value")
 		local bar = frame(box, "Bar", UDim2.new(1, -8, 0, 7), UDim2.fromOffset(4, 58))
@@ -159,6 +159,26 @@ local function build()
 	ui.earth, ui.glass = earth, glass
 	ui.sink = words(glass, "Sink", UDim2.new(1, -8, 0, 15), UDim2.fromOffset(4, 57), 13, "value")
 	ui.sink.TextColor3 = Color3.new(1, 1, 1)
+	-- A phone in the hand is low, there the panel is a strip, or it hides the plane.
+	local eye = workspace.CurrentCamera
+	local function fit()
+		local low = eye.ViewportSize.Y < 500
+		ui.tall = if low then 32 else 74
+		dash.Size = UDim2.fromOffset(330, if low then 42 else 92)
+		glass.Size, glass.Position = UDim2.fromOffset(104, ui.tall), UDim2.fromOffset(113, if low then 5 else 9)
+		ui.sink.Visible = not low
+		for _, box in { dash:FindFirstChild("Speed") :: any, dash:FindFirstChild("Height") :: any } do
+			local title, value = box.Title, box.Value
+			box.Position = UDim2.fromOffset(box.Position.X.Offset, if low then 5 else 10)
+			box.Size = UDim2.fromOffset(94, if low then 32 else 72)
+			title.Size, title.Position = if low then UDim2.fromOffset(44, 22) else UDim2.new(1, 0, 0, 15), UDim2.new()
+			value.Size, value.Position = if low then UDim2.fromOffset(48, 22) else UDim2.new(1, 0, 0, 34), if low then UDim2.fromOffset(45, 0) else UDim2.fromOffset(0, 16)
+			value.TextSize = if low then 20 else 30
+			box.Bar.Size, box.Bar.Position = UDim2.new(1, -8, 0, if low then 5 else 7), UDim2.fromOffset(4, if low then 26 else 58)
+		end
+	end
+	fit()
+	eye:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 
 	-- Levers at the right edge, above the jump button of a phone.
 	local side = frame(gui, "Levers", UDim2.fromOffset(176, 214), UDim2.new(1, -12, 0.42, 0), Vector2.new(1, 0.5))
@@ -401,7 +421,7 @@ local function numbers()
 	ui.heightBar.BackgroundColor3 = if s.y < 60 and s.vy < -14 then red else S.style.colors.accent
 	local slope = math.tan(math.rad(at.roll))
 	for i, strip in ui.earth do
-		strip.Size = UDim2.fromOffset(4, math.clamp(math.round(37 - at.pitch * 1.7 + (i - 13.5) * 4 * slope), 0, 74))
+		strip.Size = UDim2.fromOffset(4, math.clamp(math.round(ui.tall * (0.5 - at.pitch * 0.023) + (i - 13.5) * 4 * slope), 0, ui.tall))
 	end
 	ui.sink.Text = if s.phase == "flying" then (if s.vy >= 0 then "+" else "") .. math.round(s.vy) else ""
 	local throttle = hand or s.throttle

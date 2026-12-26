@@ -54,7 +54,7 @@ local function begin(row: any)
 	label.Name = "Name"
 	label.Size = UDim2.new(1, 0, 1, -9)
 	label.BackgroundTransparency = 1
-	label.TextSize = 19
+	label.TextSize = if workspace.CurrentCamera.ViewportSize.Y < 500 then 15 else 19
 	label.Text = kind.name
 	S.style:Loose(label, "title")
 	label.Parent = gui
