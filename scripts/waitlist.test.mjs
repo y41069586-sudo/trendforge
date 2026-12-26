@@ -118,6 +118,8 @@ test("skill page signup sends the file link and tells the owner the source", asy
   assert.equal((await signup({ source: "skill-cake" })).status, 200);
   assert.match(calls[2].body.html + calls[2].body.text, /risebrick\.com\/skill\/roblox-game\.zip/);
   assert.match(calls[3].body.text, /Quelle: skill-cake/);
+  assert.match(calls[3].body.subject, /über den Skill/);
+  assert.match(calls[3].body.html, /Kuchen-Video/);
 });
 test("someone already on the list still gets the skill file, but only on the skill page", async t => {
   const calls = simulate(t, [200, contact], [200, { data: [{ id: segment }] }], [200], [200, contact], [200, { data: [{ id: segment }] }]);
