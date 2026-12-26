@@ -22,6 +22,8 @@ export type Actor = {
 export type Frame = {
 	actors: { Actor }, bits: { Bit },
 	eye: V?, look: V?, fov: number, share: number,
+	-- Seen through somebody's own eyes, how the head leans, how far the lids are shut.
+	own: boolean, lean: number, lids: number,
 	dark: number, tint: string, flash: number, flashColor: string, shake: number,
 	words: { { text: string, k: number, color: string, place: string } },
 	lamp: { at: V, color: string, power: number }?,
@@ -303,7 +305,7 @@ function M.at(scene: Scene, t: number, strength: number, words: { [string]: stri
 		table.insert(list, a)
 	end
 	local f: Frame = {
-		actors = list, bits = {}, fov = 60, share = 0, dark = 0, tint = "", flash = 0, flashColor = "ffffff", shake = 0, words = {},
+		actors = list, bits = {}, fov = 60, share = 0, own = false, lean = 0, lids = 0, dark = 0, tint = "", flash = 0, flashColor = "ffffff", shake = 0, words = {},
 	}
 	local function put(form: string, at: V, turn: V, size: V, color: string, clear: number, glow: boolean)
 		if #f.bits < M.most and clear < 0.99 then
@@ -313,6 +315,7 @@ function M.at(scene: Scene, t: number, strength: number, words: { [string]: stri
 	local later: { { c: Cue, t: number } } = {}
 	local lights: { { c: Cue, t: number } } = {}
 	local shots: { { c: Cue, share: number } } = {}
+	local views: { { c: Cue, share: number } } = {}
 	for _, c in scene.cues do
 		if t < c.at then
 			break
@@ -329,6 +332,12 @@ function M.at(scene: Scene, t: number, strength: number, words: { [string]: stri
 			end
 		elseif c.what == "see" then
 			table.insert(shots, { c = c, share = eased(c, t) })
+			f.own = false
+		elseif c.what == "eyes" then
+			table.insert(views, { c = c, share = eased(c, t) })
+			f.own = true
+		elseif c.what == "lids" then
+			f.lids += (clamp(c.size, 0, 1) - f.lids) * eased(c, t)
 		elseif c.what == "kick" then
 			if own <= c.long then
 				f.shake += c.size * large * (1 - own / c.long) ^ 2
@@ -423,6 +432,21 @@ function M.at(scene: Scene, t: number, strength: number, words: { [string]: stri
 		f.look = { now.x, now.y, now.z }
 		f.eye = { now.x + sin(a) * now.far, now.y + now.high, now.z - cos(a) * now.far }
 		f.fov = now.fov
+	end
+	if f.own then
+		local v: { number } = {}
+		for i, shot in views do
+			local c = shot.c
+			local p = spot(c)
+			local new = { p[1], p[2], p[3], c.turn, c.high, if c.count > 0 then c.count else 70, c.size }
+			for k = 1, 7 do
+				v[k] = if i == 1 then new[k] else v[k] + (new[k] - v[k]) * shot.share
+			end
+		end
+		local yaw, up = rad(v[4]), rad(v[5])
+		f.eye = { v[1], v[2], v[3] }
+		f.look = { v[1] + sin(yaw) * cos(up) * 10, v[2] + sin(up) * 10, v[3] - cos(yaw) * cos(up) * 10 }
+		f.fov, f.lean, f.share = v[6], v[7], 1
 	end
 	return f
 end

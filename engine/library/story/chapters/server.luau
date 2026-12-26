@@ -195,7 +195,7 @@ local function card(text: string, hint: string)
 end
 
 -- Steps -----------------------------------------------------------------------
-type Work = { step: any, chapter: any, done: { [number]: boolean }, open: { [number]: BasePart }, finished: boolean, code: { number }, left: number?, fresh: boolean }
+type Work = { step: any, chapter: any, done: { [number]: boolean }, open: { [number]: BasePart }, finished: boolean, code: { number }, left: number?, fresh: boolean, ear: any? }
 local work: Work? = nil
 function S:Now(): any
 	return work
@@ -336,6 +336,25 @@ local function arrived(w: Work): boolean
 	end
 	return n > 0 and (n == #list or not w.step.together)
 end
+-- Another system says when it is done: somebody got into the car, a plane landed.
+function kinds.wait(w: Work)
+	local step = w.step
+	local system = assert(S.systems[step.system], "No system " .. step.system)
+	local signal = assert(system[step.signal], `{step.system} has no signal {step.signal}`)
+	w.ear = signal:Connect(function(...)
+		local fits = step.only == ""
+		for _, v in { ... } do
+			if type(v) == "table" and v.crashed == true then
+				lost = true
+				return
+			end
+			fits = fits or tostring(v) == step.only
+		end
+		if fits and work == w then
+			w.finished = true
+		end
+	end)
+end
 local function passes(w: Work)
 	-- First there is time to hide, then it walks by.
 	local step = w.step
@@ -474,7 +493,10 @@ local function play(w: Work): string
 		if w.finished then
 			break
 		end
-		card(S.rules.card(step, S.rules.progress(w.done), w.left), step.hint)
+		-- Without words of its own the other system tells what to do.
+		if step.kind ~= "wait" or step.text ~= "" then
+			card(S.rules.card(step, S.rules.progress(w.done), w.left), step.hint)
+		end
 		-- Nobody hangs forever while the others are far away.
 		for p, h in held do
 			if #group > 1 and os.clock() - h.since > S.cfg.holdSeconds then
@@ -496,9 +518,18 @@ local function play(w: Work): string
 		task.wait(0.1)
 	end
 	work = nil
+	if w.ear then
+		w.ear:Disconnect()
+		w.ear = nil
+	end
 	clean()
 	card("", "")
 	if result == "done" then
+		if step.wear ~= "" and S.outfit then
+			for _, p in group do
+				S.outfit:Wear(p, step.wear)
+			end
+		end
 		-- Whoever finished a chapter has got away. Nobody is caught in the last picture.
 		if S.Step == #w.chapter.steps then
 			if S.stalker then
@@ -611,6 +642,9 @@ local function over()
 	end
 	for _, p in group do
 		letGo(p)
+		if S.outfit then
+			S.outfit:Wear(p, "off")
+		end
 		p:SetAttribute("InStory", nil)
 		p:SetAttribute("GoalAt", nil)
 		p:SetAttribute("Strikes", nil)
@@ -739,6 +773,8 @@ function S:Init(cfg: any, ctx: any)
 	S.stalker = ctx.systems["npc/stalker"]
 	S.lobby = ctx.systems["core/departures"]
 	S.air = ctx.systems["world/atmosphere"]
+	S.outfit = ctx.systems["player/outfit"]
+	S.systems = ctx.systems
 	S.dice = Random.new()
 	S.Chapter, S.Step = 0, 0
 	S.found, S.shelf = {}, {}
@@ -812,8 +848,8 @@ function S:Goal(p: Player): Vector3?
 		return nil
 	end
 	local step = w.step
-	if step.kind == "reach" then
-		return spot(step.spots[1]).Position
+	if step.kind == "reach" or step.kind == "wait" then
+		return if step.spots[1] then spot(step.spots[1]).Position else nil
 	elseif step.kind == "hide" then
 		local best, least = nil :: Vector3?, math.huge
 		for _, h in S.house:Hides(w.chapter.area) do
@@ -853,7 +889,10 @@ local function guide()
 		end
 		for _, p in group do
 			local goal = S:Goal(p)
-			p:SetAttribute("GoalAt", goal)
+			-- A step that waits for another system leaves the goal to it.
+			if goal or not w or w.step.kind ~= "wait" then
+				p:SetAttribute("GoalAt", goal)
+			end
 			moved[p] = moved[p] or now
 			local root = rootOf(p)
 			local show = goal ~= nil and root ~= nil and w ~= nil and w.step.guide >= 0 and now - moved[p] >= w.step.guide

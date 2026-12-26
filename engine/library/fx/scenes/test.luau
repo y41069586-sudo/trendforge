@@ -105,4 +105,25 @@ return function(t: any)
 		t.expect(M.choose(list, "C", "").name).toBe("C")
 		t.expect(M.choose(list, "level", "")).toBeNil()
 	end)
+	t.test("a scene through somebody's own eyes", function()
+		local function cue(more: any): any
+			local c = { at = 0, long = 0, what = "eyes", who = "", act = "", to = { 0, 2, 0 }, size = 0, turn = 0, high = 0, count = 0, color = "ffffff", text = "" }
+			for k, v in more do
+				(c :: any)[k] = v
+			end
+			return c
+		end
+		local scene = M.ready({ name = "wake", seconds = 6, cast = {}, cues = {
+			cue({ what = "lids", size = 1 }),
+			cue({ high = 80, size = 30 }),
+			cue({ at = 1, long = 1, what = "lids", size = 0.5 }),
+			cue({ at = 2, long = 2, act = "even", to = { 0, 4, 0 }, turn = 90 }),
+		} })
+		local f = M.at(scene, 0.5, 3)
+		assert(f.own and f.lids == 1 and f.lean == 30 and f.eye[2] == 2 and f.look[2] > 10, "Eyes shut, looking at the ceiling")
+		f = M.at(scene, 1.9, 3)
+		assert(f.lids > 0.45 and f.lids < 0.6, "Half open")
+		f = M.at(scene, 5, 3)
+		assert(math.abs(f.look[1] - 10) < 0.01 and f.eye[2] == 4 and f.lean == 0, "Up, looking to the right")
+	end)
 end

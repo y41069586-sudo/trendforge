@@ -1,0 +1,46 @@
+{
+  "id": "player/outfit",
+  "title": "Clothes that change",
+  "summary": "Dresses a player for a role: a uniform, work clothes, armour, a costume. An outfit colours sleeves, trousers, gloves and shoes with a second skin over any avatar and adds models of world.site.models, such as a cap, a tie, stripes, a badge, a rucksack. Their own clothes come back with Wear(player, \"off\"). Stays on after a reset. Server :Wear(player, name), :Now(player), signal Worn(player, name). Attribute Outfit on players. A step of story/chapters may dress everybody with wear.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "world/models"],
+  "config": {
+    "outfits": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "What there is to wear",
+      "items": {
+        "type": "object",
+        "description": "One outfit",
+        "fields": {
+          "name": { "type": "string", "maxLength": 30, "default": "", "description": "Name to wear it by" },
+          "top": { "type": "string", "maxLength": 7, "default": "", "description": "Colour of body and sleeves as hex, empty: stays" },
+          "bottom": { "type": "string", "maxLength": 7, "default": "", "description": "Colour of the trousers" },
+          "shoes": { "type": "string", "maxLength": 7, "default": "", "description": "Colour of the shoes" },
+          "gloves": { "type": "string", "maxLength": 7, "default": "", "description": "Colour of the hands" },
+          "bald": { "type": "boolean", "default": false, "description": "Hats of the avatar go away, for a cap or a helmet" },
+          "pieces": {
+            "type": "list",
+            "maxItems": 12,
+            "default": [],
+            "description": "Things on it. Their models are drawn around the middle of the part of the body, front is -z, for a head of 1.2 and a body of 2 by 2 by 1 studs",
+            "items": {
+              "type": "object",
+              "description": "One thing",
+              "fields": {
+                "model": { "type": "string", "maxLength": 40, "default": "", "description": "Model of world.site.models" },
+                "on": {
+                  "type": "enum",
+                  "values": ["head", "body", "leftArm", "rightArm", "leftHand", "rightHand"],
+                  "default": "body",
+                  "description": "Where it sits"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

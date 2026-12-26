@@ -36,6 +36,7 @@ for _, item in game.Workspace:GetDescendants() do
 	end
 	local color = item.Color
 	local label = item:FindFirstChildWhichIsA("TextLabel", true)
+	local face = item:FindFirstChildWhichIsA("SurfaceGui")
 	table.insert(parts, {
 		room = if owner then owner.Name else "",
 		name = item.Name,
@@ -45,6 +46,10 @@ for _, item in game.Workspace:GetDescendants() do
 		material = item.Material.Name,
 		collide = item.CanCollide,
 		sign = if label then label.Text else nil,
+		face = if face and face.Face.Name ~= "Front" then face.Face.Name else nil,
+		ink = if label then label.TextColor3:ToHex() else nil,
+		relief = item:GetAttribute("Relief"),
+		clear = if item.Transparency > 0 then round(item.Transparency) else nil,
 		shape = if item:FindFirstChildWhichIsA("SpecialMesh") then "Egg" elseif item:IsA("Part") and item.Shape.Name ~= "Block" then item.Shape.Name else nil,
 	})
 end

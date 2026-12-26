@@ -28,6 +28,13 @@ import {
 } from "./building.ts";
 import { Recipe, recipeProblems } from "./figures.ts";
 import { blend, partsOf, pattern } from "./models.ts";
+import {
+  buildCity,
+  City,
+  cityBudget,
+  cityProblems,
+  plan as cityPlan,
+} from "./city.ts";
 
 /**
  * Open worlds without rooms. An area is a room of the world plan with a size of
@@ -211,6 +218,8 @@ export const Site = z.strictObject({
     .default("hills"),
   /** Tall houses that look over the edge, in tones of this colour. */
   skyline: hex.optional(),
+  /** Streets with houses and shops around the places of the map, see city.ts. */
+  city: City.optional(),
   water: hex.default("2f8fb0"),
   /** Models spread over free ground. */
   scatter: z.array(key).max(6).default([]),
@@ -797,6 +806,22 @@ export function siteProblems(w: World): string[] {
   if (new Set(ids).size !== ids.length)
     out.push(`Areas and routes need different ids: ${ids.join()}`);
   out.push(...setProblems(site, areas));
+  if (site.city) {
+    if (ids.includes("City"))
+      out.push(
+        "City is the name of the streets, call the area or route otherwise",
+      );
+    out.push(
+      ...cityProblems(
+        site.city,
+        site.step,
+        areas.map((r) => ({ id: r.id, rect: rectOf(site, r) })),
+      ),
+    );
+    const c = site.city;
+    for (const k of [c.lamp, c.tree, ...c.cars, ...c.things, ...c.roofs])
+      if (k && !site.models?.[k]) out.push(`City: no model ${k}`);
+  }
   if (out.length) return out;
   for (const { id, area: a } of areas) {
     if ((a!.role === "maze") !== !!a!.maze) {
@@ -1208,6 +1233,11 @@ export function siteBounds(w: World) {
   }
   for (const r of site.routes)
     for (const p of sample(site, r)) grow(p[0], p[2], r.width / 2 + 4);
+  if (site.city) {
+    const c = cityPlan(site.city, site.step).bounds;
+    grow(c.x - c.w / 2, c.z - c.d / 2, 0);
+    grow(c.x + c.w / 2, c.z + c.d / 2, 0);
+  }
   const margin = ["cliffs", "walls"].includes(site.surround) ? 14 : 44;
   return {
     x: (x0 + x1) / 2,
@@ -1235,6 +1265,31 @@ export function buildSite(w: World, map: Node, tools: SiteTools) {
     const m: Node = { $className: "Model" };
     map[r.id] = m;
     area(w, r, m, tools);
+  }
+  if (site.city) {
+    const m: Node = { $className: "Model" };
+    map.City = m;
+    const put = builder(m, flat([0, 0, 0]));
+    buildCity(
+      site.city,
+      site.step,
+      w.rooms.map((r) => rectOf(site, r)),
+      {
+        put,
+        roll: dice(seed, "city"),
+        sign: tools.sign,
+        place: (name, key, at, turn) => {
+          const f = turned(flat(at as Vec), turn);
+          model(builder(m, f), name, partsOf(site.models![key]), [0, 0, 0]);
+          if (tools.skins && smoothed(site, key)) mark(m, name, f, key, 1);
+        },
+      },
+    );
+    const n = Object.keys(m).filter((k) => !k.endsWith("_Skin")).length - 1;
+    if (n > cityBudget)
+      throw Error(
+        `City uses ${n} parts of ${cityBudget}, give it fewer blocks or simpler models on the pavement`,
+      );
   }
   if (site.sky?.length) {
     const m: Node = { $className: "Model" };
@@ -1269,7 +1324,8 @@ export function buildSite(w: World, map: Node, tools: SiteTools) {
         `Building ${id} uses ${size(map[id])} parts of ${buildingBudget}, place less furniture`,
       );
   let count = Object.entries(map).reduce(
-    (n: number, [id, m]) => n + (houses.has(id) ? 0 : size(m)),
+    (n: number, [id, m]) =>
+      n + (houses.has(id) || (site.city && id === "City") ? 0 : size(m)),
     0,
   );
   // Trees that only fill the land step back for what was placed on purpose.
@@ -2864,7 +2920,8 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   );
   const laid =
     a.laid ?? pavedWith(site, a, a.material ?? paving?.material ?? stuff);
-  if (laid !== "none" && a.role !== "deck") (m.Floor as Node).$attributes = { Relief: laid };
+  if (laid !== "none" && a.role !== "deck")
+    (m.Floor as Node).$attributes = { Relief: laid };
   if (a.role === "deck") {
     // The floor of a vehicle: what carries and closes it is drawn by hand.
   } else if (a.height > 2 || site.surround === "void") support(site, a, world);

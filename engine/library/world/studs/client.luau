@@ -36,6 +36,9 @@ local function carve(part: BasePart)
 		reliefs[part] = nil
 	end)
 	for _, face in S.rules.faces("Block", part.Size.X, part.Size.Y, part.Size.Z, how.wide / how.cells) do
+		if how.upright and face == "Top" then
+			continue
+		end
 		local texture = Instance.new("Texture")
 		texture.Name = "Relief"
 		texture.Face = (Enum.NormalId :: any)[face]

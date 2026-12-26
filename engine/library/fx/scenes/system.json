@@ -169,6 +169,8 @@
                     "show",
                     "hide",
                     "see",
+                    "eyes",
+                    "lids",
                     "kick",
                     "dark",
                     "flash",
@@ -191,7 +193,7 @@
                     "cracks",
                     "chunks"
                   ],
-                  "description": "act: a movement of a figure. move, turn, grow, shake, show, hide: somebody of the cast. see: the camera. kick: the picture shakes. dark, flash: the whole picture. light: a lamp nobody sees that shines on faces and things around it. words, sound. say: somebody of audio/voice speaks, with subtitles. Everything else is an effect"
+                  "description": "act: a movement of a figure. move, turn, grow, shake, show, hide: somebody of the cast. see: the camera. eyes: the camera looks through somebody's own eyes: to is where the eyes are, turn where they look (0 to -z of the stage, 90 to its right), high degrees up, count the field of view, size how far the head leans in degrees, act and long how it gets there from the cue before. lids: how far the lids are shut, size 0 to 1, for waking up, fainting, falling asleep. kick: the picture shakes. dark, flash: the whole picture. light: a lamp nobody sees that shines on faces and things around it. words, sound. say: somebody of audio/voice speaks, with subtitles. Everything else is an effect"
                 },
                 "who": {
                   "type": "string",

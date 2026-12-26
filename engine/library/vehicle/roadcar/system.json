@@ -1,0 +1,50 @@
+{
+  "id": "vehicle/roadcar",
+  "title": "A car seen from the driver's seat",
+  "summary": "Cars to get into and drive through a town, seen through the driver's eyes: dashboard, turning steering wheel, a head that leans in curves, friends on the other seats. No physics that tips over: the server moves the car by the inputs of the driver and stops it at walls, the device of the driver shows it at once. Cars are models of world.site.models with the front at -z and room for people inside, they stand at named spots. A way to a goal is drawn as arrows on the road. Works for cars, taxis, trucks, boats on flat water and golf carts. Server signals Entered(player, name), Left(player, name), Arrived(player, name), Bumped(player, speed). :Home(name) puts a car back, :Seated(player). Attributes Driving and CarSpeed on players.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/net", "world/triggers", "world/models", "ui/style", "ui/gauges"],
+  "config": {
+    "cars": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Cars on the map",
+      "items": {
+        "type": "object",
+        "description": "One car",
+        "fields": {
+          "name": { "type": "string", "maxLength": 24, "default": "Car", "description": "What it is called" },
+          "spot": { "type": "string", "maxLength": 40, "default": "", "description": "Named spot of an area where it stands, its front looks the way of the spot" },
+          "model": { "type": "string", "maxLength": 40, "default": "", "description": "Model of world.site.models" }
+        }
+      }
+    },
+    "seats": {
+      "type": "list",
+      "minItems": 1,
+      "maxItems": 6,
+      "default": [[-1.2, 1.6, 0], [1.2, 1.6, 0]],
+      "description": "Seats in studs from the middle of the model on the ground, the driver first",
+      "items": { "type": "vector3", "description": "x, y, z" }
+    },
+    "eyes": { "type": "number", "min": 0.5, "max": 5, "default": 2.2, "description": "Height of the eyes above the seat" },
+    "steering": { "type": "string", "maxLength": 40, "default": "", "description": "Model of the steering wheel, drawn upright around its middle, empty for none" },
+    "steeringAt": { "type": "vector3", "default": [-1.2, 3, -1.7], "description": "Where it sits in the car" },
+    "steeringTilt": { "type": "number", "min": -90, "max": 90, "default": -24, "description": "Degrees it leans" },
+    "long": { "type": "number", "min": 2, "max": 60, "default": 13, "description": "Studs from bumper to bumper" },
+    "wide": { "type": "number", "min": 1, "max": 30, "default": 5.6, "description": "Width" },
+    "top": { "type": "number", "min": 10, "max": 200, "default": 64, "description": "Fastest speed in studs per second" },
+    "pull": { "type": "number", "min": 4, "max": 80, "default": 20, "description": "How quickly it gets faster" },
+    "goal": { "type": "string", "maxLength": 40, "default": "", "description": "Named spot to drive to, empty for none" },
+    "near": { "type": "number", "min": 6, "max": 80, "default": 24, "description": "Studs from the goal that count as there" },
+    "route": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Corners of the way from the car to the goal, drawn as arrows on the road",
+      "items": { "type": "vector3", "description": "x, y, z in the world" }
+    },
+    "enter": { "type": "string", "maxLength": 24, "default": "Get in", "description": "What stands at the door" }
+  }
+}

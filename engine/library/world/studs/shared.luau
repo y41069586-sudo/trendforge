@@ -61,7 +61,7 @@ end
 -- Relief = "keys" looks like many small keys of a keyboard.
 -- `wide` studs one drawn tile covers, `cells` keys along each side of it. "caps"
 -- are larger ones to walk on, "night" are dark ones with letters of light.
-M.reliefs = { keys = { wide = 32, cells = 12, size = 576 }, caps = { wide = 32, cells = 10, size = 480 }, night = { wide = 32, cells = 12, size = 576 } } :: { [string]: { wide: number, cells: number, size: number } }
+M.reliefs = { keys = { wide = 32, cells = 12, size = 576 }, caps = { wide = 32, cells = 10, size = 480 }, night = { wide = 32, cells = 12, size = 576 } } :: { [string]: { wide: number, cells: number, size: number, upright: boolean? } }
 -- What floors and walls of rooms are made of: a drawing of joints, grain and
 -- figures in light and shade over the colour of the block, never a colour itself.
 local function hash(x: number, y: number): number
@@ -191,12 +191,128 @@ local drawings: { [string]: Drawing } = {
 		return joint(math.min(u, 12 - u, v, 12 - v), 0.05) * 0.8 + (spot - 0.5) * 0.3 + (noise(x * 4, y * 4, 96, 96) - 0.5) * 0.14 + (if crack < 0.004 and spot > 0.45 then -0.3 else 0)
 	end },
 }
+-- Fronts of houses: four windows beside and four floors above each other, twelve
+-- studs each, none like the next one. They bring colours of their own, the wall
+-- between them keeps the colour of the block.
+type Front = { wide: number, size: number, at: (x: number, y: number) -> (number, number, number, number) }
+local function clean(a: number, b: number, v: number): number
+	local t = math.clamp((v - a) / (b - a), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+-- What one sees in a window by day: the sky on top, dark rooms below, blinds,
+-- curtains and here and there a lamp.
+local function pane(u: number, v: number, own: number): (number, number, number)
+	local sky = 1 - clean(0, 0.9, v)
+	local r, g, b = 38 + 92 * sky, 56 + 108 * sky, 70 + 122 * sky
+	if own > 0.86 then
+		local k = 1 - math.abs(u - 0.5) * 0.7
+		r, g, b = 214 * k + 30, 170 * k + 24, 96 * k + 16
+	end
+	-- The house opposite as a dark step, and two streaks of light.
+	if v > 0.45 + 0.25 * hash(math.floor(u * 5), own * 31) and own <= 0.86 then
+		r, g, b = r * 0.66, g * 0.7, b * 0.76
+	end
+	local streak = (u + v * 0.6 + own * 2) % 1
+	if streak > 0.42 and streak < 0.5 or streak > 0.54 and streak < 0.57 then
+		r, g, b = r + 26, g + 28, b + 30
+	end
+	local kind = (own * 7.3) % 1
+	if kind < 0.26 and v < 0.2 + kind * 2.2 then
+		-- A blind, not all the way down.
+		local slat = if (v * 26) % 1 < 0.3 then 0.8 else 1
+		r, g, b = 206 * slat, 200 * slat, 184 * slat
+	elseif kind < 0.44 and math.abs(u - 0.5) > 0.3 then
+		local fold = 0.86 + 0.14 * math.sin(u * 70)
+		r, g, b = 196 * fold, 178 * fold, 156 * fold
+	end
+	return r, g, b
+end
+local facades: { [string]: Front } = {
+	sash = { wide = 48, size = 640, at = function(x, y)
+		-- Brick with tall windows, a stone sill below and a lintel above.
+		local i, j = math.floor(x / 12), math.floor(y / 12)
+		local u, v = x - i * 12 - 6, y - j * 12
+		local own = hash(i + 3, j + 7)
+		local au = math.abs(u)
+		if au < 2.5 and v > 2.4 and v < 9.4 then
+			if au > 2.16 or v < 2.72 or v > 9.1 or math.abs(v - 5.9) < 0.17 or au < 0.1 then
+				return 236, 232, 222, 1
+			end
+			local r, g, b = pane((u + 2.2) / 4.4, (v - 2.7) / 6.4, own)
+			local shade = 1 - 0.45 * (1 - clean(0, 0.7, v - 2.72))
+			return r * shade, g * shade, b * shade, 1
+		elseif au < 3.1 and v >= 9.4 and v < 10.05 then
+			return 222, 214, 198, if v > 9.9 then 0.6 else 0.95
+		elseif au < 3 and v > 1.3 and v <= 2.4 then
+			return 222, 214, 198, 0.8
+		elseif au < 2.9 and v >= 10.05 and v < 10.5 then
+			return 10, 8, 6, 0.4
+		end
+		-- Bricks, one course bound over the other.
+		local row = math.floor(y / 0.5)
+		local along = (x + (row % 2) * 0.6) / 1.2
+		local n = math.floor(along)
+		local across, up = along - n, y / 0.5 - row
+		if across < 0.07 or up < 0.14 then
+			return 226, 214, 196, 0.3
+		end
+		local tint = hash(n % 40, row % 96)
+		return (if tint > 0.5 then 255 else 20), (if tint > 0.5 then 220 else 10), (if tint > 0.5 then 190 else 8), math.abs(tint - 0.5) * 0.34
+	end },
+	office = { wide = 48, size = 640, at = function(x, y)
+		-- Bands of windows, thin posts, a rough strip of wall for every floor.
+		local i, j = math.floor(x / 6), math.floor(y / 12)
+		local u, v = x - i * 6, y - j * 12
+		if v > 3.2 and v < 10.2 then
+			local side = math.min(u, 6 - u)
+			if side < 0.34 or v < 3.5 or v > 9.9 then
+				return 52, 58, 64, 0.95
+			end
+			local r, g, b = pane(u / 6, (v - 3.5) / 6.4, hash(i + 1, j + 11))
+			local shade = 1 - 0.5 * (1 - clean(0, 1, v - 3.5))
+			return r * shade, g * shade, b * shade, 1
+		elseif v >= 10.2 and v < 10.8 then
+			return 0, 0, 0, 0.32
+		end
+		local seam = math.min(x % 12, 12 - x % 12)
+		if seam < 0.07 then
+			return 0, 0, 0, 0.4
+		end
+		local grit = noise(x * 2, y * 2, 96, 96) - 0.5
+		return (if grit > 0 then 255 else 0), (if grit > 0 then 250 else 0), (if grit > 0 then 240 else 0), math.abs(grit) * 0.24
+	end },
+	curtainwall = { wide = 48, size = 640, at = function(x, y)
+		-- Nothing but glass between thin lines of metal, one dark strip a floor.
+		local i, j = math.floor(x / 6), math.floor(y / 12)
+		local u, v = x - i * 6, y - j * 12
+		local side = math.min(u, 6 - u)
+		if side < 0.16 or v < 0.2 then
+			return 214, 224, 232, 0.9
+		elseif v > 9.6 then
+			return 34, 48, 58, if v < 9.8 then 0.95 else 0.72
+		end
+		local own = hash(i + 5, j + 2)
+		-- The sky mirrors over the whole front, every pane a little askew.
+		local wave = noise(x / 12 + own * 0.35, y / 16 + own * 0.3, 4, 3)
+		local cloud = clean(0.52, 0.8, wave)
+		local r, g, b = 74 + 120 * cloud + own * 18, 122 + 96 * cloud + own * 16, 158 + 78 * cloud + own * 12
+		if own > 0.9 then
+			r, g, b = 236, 204, 140
+		elseif own < 0.12 then
+			r, g, b = r * 0.55, g * 0.6, b * 0.66
+		end
+		return r, g, b, 0.88
+	end },
+}
+for name, how in facades do
+	M.reliefs[name] = { wide = how.wide, cells = 8, size = how.size, upright = true }
+end
 for name, how in drawings do
 	M.reliefs[name] = { wide = how.wide, cells = 8, size = how.size }
 end
 -- Everything of a room keeps its own material where pictures are not allowed.
 function M.drawn(name: string): boolean
-	return drawings[name] ~= nil
+	return drawings[name] ~= nil or facades[name] ~= nil
 end
 -- Letters of five by seven dots, row by row from above.
 local font: { [string]: { number } } = {
@@ -288,6 +404,23 @@ function M.relief(name: string, rest: (() -> ())?): buffer
 				buffer.writeu32(out, (y * size + x) * 4, bit32.bor(if k < 0 then 0x060a10 else 0xe6f4ff, bit32.lshift(math.round(math.abs(k) * 255), 24)))
 			end
 			if rest and y % 4 == 3 then
+				rest()
+			end
+		end
+		return out
+	end
+	local front = facades[name]
+	if front then
+		local stud = how.wide / size
+		for y = 0, size - 1 do
+			for x = 0, size - 1 do
+				local r, g, b, a = front.at((x + 0.5) * stud, (y + 0.5) * stud)
+				local function byte(v: number): number
+					return math.clamp(math.round(v), 0, 255)
+				end
+				buffer.writeu32(out, (y * size + x) * 4, bit32.bor(byte(r), bit32.lshift(byte(g), 8), bit32.lshift(byte(b), 16), bit32.lshift(byte(a * 255), 24)))
+			end
+			if rest and y % 2 == 1 then
 				rest()
 			end
 		end

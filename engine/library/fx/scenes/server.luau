@@ -24,7 +24,7 @@ function S:Play(target: Player | "all", name: string, more: any?): number
 	end
 	local seen = false
 	for _, c in scene.cues do
-		seen = seen or c.what == "see"
+		seen = seen or c.what == "see" or c.what == "eyes"
 	end
 	for _, p in if target == "all" then Players:GetPlayers() else { target :: Player } do
 		local mine = since[p] or {}

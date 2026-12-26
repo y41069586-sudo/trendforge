@@ -14,6 +14,7 @@ local pool: { [string]: { Part } } = { block = {}, ball = {}, can = {} }
 local folder: Folder
 local lamp: PointLight
 local grade: ColorCorrectionEffect
+local blur: BlurEffect
 local ui: any = {}
 local last: { [string]: number } = {}
 local forms = { block = Enum.PartType.Block, ball = Enum.PartType.Ball, can = Enum.PartType.Cylinder }
@@ -141,7 +142,7 @@ local function run(scene: any, o: any)
 	local camera = workspace.CurrentCamera :: Camera
 	local sees = false
 	for _, c in ready.cues do
-		sees = sees or c.what == "see"
+		sees = sees or c.what == "see" or c.what == "eyes"
 	end
 	local words = { name = tostring(o.name or ""), text = tostring(o.text or ""), odds = tostring(o.odds or "") }
 	local large = math.clamp(tonumber(o.scale) or 1, 0.2, 12)
@@ -234,7 +235,12 @@ local function run(scene: any, o: any)
 				model:PivotTo(if a.shown then at else away)
 			end
 		end
+		if f.own and f.eye then
+			-- Nobody sees their own head from inside.
+			table.insert(spots, stage * Vector3.new(f.eye[1], f.eye[2], f.eye[3]))
+		end
 		aside(spots, 3.4 * math.max(1, large))
+		S:Lids(f.lids)
 		draw(stage, f.bits)
 		if f.lamp then
 			local holder = lamp.Parent :: BasePart
@@ -263,16 +269,16 @@ local function run(scene: any, o: any)
 		end
 		if sees and f.eye and f.look then
 			local eye, look = stage * Vector3.new(f.eye[1], f.eye[2], f.eye[3]), stage * Vector3.new(f.look[1], f.look[2], f.look[3])
-			local hit = workspace:Raycast(look, eye - look, walls)
+			local hit = not f.own and workspace:Raycast(look, eye - look, walls)
 			if hit then
 				-- No wall stands in the picture.
 				eye = look + (hit.Position - look) * 0.92
 			end
-			local goal = CFrame.lookAt(eye, look)
+			local goal = CFrame.lookAt(eye, look) * CFrame.Angles(0, 0, math.rad(-f.lean))
 			local share = if calm then 1 else f.share
 			local left = scene.seconds - t
 			-- From another place of the map nobody flies home, the picture cuts.
-			if left < 0.35 and not calm and (goal.Position - before.frame.Position).Magnitude < 70 then
+			if left < 0.35 and not calm and not f.own and (goal.Position - before.frame.Position).Magnitude < 70 then
 				share = math.min(share, left / 0.35)
 			end
 			if not calm and f.shake > 0 then
@@ -299,7 +305,16 @@ local function run(scene: any, o: any)
 		others(true)
 	end
 end
+-- Two lids with a soft edge, and a blurred view while they are heavy.
+function S:Lids(k: number)
+	for i, lid in ui.lids do
+		lid.Visible = k > 0.01
+		lid.Position = UDim2.fromScale(0, if i == 1 then -0.72 + 0.72 * k else 1 - 0.72 * k + 0.02)
+	end
+	blur.Size = 26 * k
+end
 function S:Clear()
+	S:Lids(0)
 	draw(CFrame.identity, {})
 	aside({}, 0)
 	lamp.Brightness = 0
@@ -398,6 +413,25 @@ function S:Init(cfg: any, ctx: any)
 	flash.Size = UDim2.fromScale(1, 1)
 	flash.BorderSizePixel, flash.BackgroundTransparency = 0, 1
 	flash.Parent = gui
+	blur = Instance.new("BlurEffect")
+	blur.Name = "SceneBlur"
+	blur.Size = 0
+	blur.Parent = Lighting
+	local lids = {}
+	for i = 1, 2 do
+		local lid = Instance.new("Frame")
+		lid.Name = "Lid" .. i
+		lid.Size = UDim2.fromScale(1, 0.72)
+		lid.BackgroundColor3 = Color3.fromRGB(9, 5, 5)
+		lid.BorderSizePixel = 0
+		lid.Visible = false
+		local edge = Instance.new("UIGradient")
+		edge.Rotation = if i == 1 then 90 else -90
+		edge.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.72, 0), NumberSequenceKeypoint.new(1, 1) })
+		edge.Parent = lid
+		lid.Parent = gui
+		lids[i] = lid
+	end
 	local labels, pops = {}, {}
 	for i = 1, 3 do
 		local label = Instance.new("TextLabel")
@@ -430,7 +464,7 @@ function S:Init(cfg: any, ctx: any)
 	end)
 	skip.Parent = gui
 	gui.Parent = player:WaitForChild("PlayerGui")
-	ui = { gui = gui, flash = flash, words = labels, pops = pops, skip = skip }
+	ui = { gui = gui, flash = flash, lids = lids, words = labels, pops = pops, skip = skip }
 	S.net.Message:Connect(function(topic, data)
 		if topic == "scene" and type(data) == "table" then
 			S:Play(data.scene, data)

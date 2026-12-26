@@ -74,6 +74,10 @@ def ball(n=16):
 RELIEFS = {"keys": (32, 12, 576), "caps": (32, 10, 480), "night": (32, 12, 576)}
 
 
+# Fronts of houses, the game leaves the roof of such a block plain.
+FRONTS = ("sash", "office", "curtainwall")
+
+
 def relief(name):
     import os
     import re
@@ -385,7 +389,7 @@ for (name, clear, lit), parts in groups.items():
             axis = max(range(3), key=lambda k: abs(normal[k]))
             a, b = [(2, 1), (0, 2), (0, 1)][axis]
             # The game draws nothing on the bottom of a block.
-            below.append(axis == 1 and sum(local, Vector((0, 0, 0)))[1] < 0)
+            below.append(axis == 1 and (sum(local, Vector((0, 0, 0)))[1] < 0 or name.split(" ")[1:2] and name.split(" ")[1] in FRONTS))
             verts += world
             sizes.append(len(world))
             cols += [tone] * len(world)
@@ -394,7 +398,7 @@ for (name, clear, lit), parts in groups.items():
                 sign = 1 if sum(local, Vector((0, 0, 0)))[axis] > 0 else -1
                 right = [Vector((0, 0, -sign)), Vector((1, 0, 0)), Vector((sign, 0, 0))][axis]
                 up = Vector((0, 0, -sign)) if axis == 1 else Vector((0, 1, 0))
-                uvs += [(q.dot(right) + sum(half), q.dot(up) - half[2 if axis == 1 else 1]) for q in local]
+                uvs += [(q.dot(right) + half[2 if axis == 0 else 0], q.dot(up) - half[2 if axis == 1 else 1]) for q in local]
             else:
                 uvs += [(q[a] + half[a], q[b] + half[b]) for q in local]
             smooth.append(soft and len(world) == 4)

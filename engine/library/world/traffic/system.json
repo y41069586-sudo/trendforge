@@ -1,0 +1,15 @@
+{
+  "id": "world/traffic",
+  "title": "Life in the streets",
+  "summary": "Cars that drive around the blocks of world.site.city, stop for whoever stands in the road and keep their distance, and people who walk on the pavements. Drawn by every device for itself and only around the camera, so it costs the server nothing. Figures of world.site.figures walk with moving legs. Without a city it does nothing. Client :Count().",
+  "genres": ["any"],
+  "dependsOn": ["world/models", "world/figures"],
+  "config": {
+    "cars": { "type": "list", "maxItems": 12, "default": [], "description": "Models that drive, front at -z", "items": { "type": "string", "maxLength": 40, "description": "Model of world.site.models" } },
+    "people": { "type": "list", "maxItems": 12, "default": [], "description": "Models or figures that walk on the pavements", "items": { "type": "string", "maxLength": 40, "description": "Model of world.site.models" } },
+    "busy": { "type": "number", "min": 0, "max": 6, "default": 2, "description": "Cars around every block" },
+    "crowd": { "type": "number", "min": 0, "max": 8, "default": 2, "description": "People around every block" },
+    "reach": { "type": "number", "min": 80, "max": 600, "default": 300, "description": "Studs from the camera where cars are drawn, people appear at half of it" },
+    "speed": { "type": "number", "min": 4, "max": 80, "default": 24, "description": "Speed of the cars" }
+  }
+}

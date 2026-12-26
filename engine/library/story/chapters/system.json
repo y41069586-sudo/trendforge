@@ -1,7 +1,7 @@
 {
   "id": "story/chapters",
   "title": "A story to play through",
-  "summary": "Plays a whole story for a group: chapters with steps, spoken lines, scenes, doors, lamps, a creature, small surprises, things to read, being caught, starting again from the last step and an end with credits. Everything is written in the config, the map brings buildings of world.site with named spots (area.building.spots, area.spots). Steps: reach, use, gather, code, hide, survive, choose, talk, watch. Begins with the group of core/departures, without it with everybody who pressed Play. Progress is saved per chapter. Being caught by npc/stalker counts strikes, at the last one a player is held until a friend frees them, when all are held the step begins again. A thread on the floor leads whoever is stuck. Server :Begin(players, chapter?), :Now(), :Goal(player), signals Began(chapter, step), Done, Opened(chapter, title), Did(player, step, index, position), Scared, Found(player, key, found, total), Struck(player, strikes, left), Lost, Freed, Won(players, seconds, foundAll).",
+  "summary": "Plays a whole story for a group: chapters with steps, spoken lines, scenes, doors, lamps, a creature, small surprises, things to read, being caught, starting again from the last step and an end with credits. Everything is written in the config, the map brings buildings of world.site with named spots (area.building.spots, area.spots). Steps: reach, use, gather, code, hide, survive, choose, talk, watch, wait (for any signal of another system). A step can dress everybody with player/outfit. Begins with the group of core/departures, without it with everybody who pressed Play. Progress is saved per chapter. Being caught by npc/stalker counts strikes, at the last one a player is held until a friend frees them, when all are held the step begins again. A thread on the floor leads whoever is stuck. Server :Begin(players, chapter?), :Now(), :Goal(player), signals Began(chapter, step), Done, Opened(chapter, title), Did(player, step, index, position), Scared, Found(player, key, found, total), Struck(player, strikes, left), Lost, Freed, Won(players, seconds, foundAll).",
   "genres": ["any"],
   "dependsOn": [
     "core/signal",
@@ -98,10 +98,11 @@
                     "survive",
                     "choose",
                     "talk",
-                    "watch"
+                    "watch",
+                    "wait"
                   ],
                   "default": "reach",
-                  "description": "reach: go there. use: use every spot, such as fuse boxes or threads to cut. gather: take things. code: digits stand on notes, then a keypad. hide: time to hide, then the creature walks by. survive: hold out. choose: one of several is right. talk: somebody speaks and nobody has to do anything. watch: only the scene"
+                  "description": "reach: go there. use: use every spot, such as fuse boxes or threads to cut. gather: take things. code: digits stand on notes, then a keypad. hide: time to hide, then the creature walks by. survive: hold out. choose: one of several is right. talk: somebody speaks and nobody has to do anything. watch: only the scene. wait: until another system of the game reports something, such as Entered of vehicle/roadcar or Stopped of vehicle/deck, spots may name where to go"
                 },
                 "text": {
                   "type": "string",
@@ -258,6 +259,30 @@
                     "maxLength": 200,
                     "description": "Speaker and line: Ada: Do not run"
                   }
+                },
+                "system": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "wait: id of the system"
+                },
+                "signal": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "default": "",
+                  "description": "wait: name of its signal. If it brings a report with crashed = true, everybody tries again from the last place"
+                },
+                "only": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "wait: counts only if one of the values of the signal is this word"
+                },
+                "wear": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "default": "",
+                  "description": "What everybody wears from the end of this step on, a name of player/outfit, off for their own clothes"
                 },
                 "after": {
                   "type": "list",
