@@ -1,6 +1,6 @@
 import s from "./skill.module.css";
 
-function Spark() {
+export function Spark() {
   return (
     <svg viewBox="0 0 100 100" className={s.spark} aria-hidden>
       {Array.from({ length: 10 }, (_, i) => (

@@ -7,6 +7,7 @@ import { ClaudeChat } from "@/components/skill/ClaudeChat";
 import { Copy } from "@/components/skill/Copy";
 import { FileCard } from "@/components/skill/FileCard";
 import { SkillForm } from "@/components/skill/SkillForm";
+import { DownloadArt, StudioScene, SwitchArt, UploadArt, WriteArt } from "@/components/skill/StepArt";
 import s from "@/components/skill/skill.module.css";
 import { LogoMark } from "@/components/ui/Logo";
 
@@ -104,10 +105,12 @@ export default function SkillPage() {
           <p className={s.sub}>It takes about two minutes. Use a computer, because Roblox Studio doesn’t run on a phone.</p>
           <ol className={s.steps}>
             <li>
+              <DownloadArt />
               <h3>Download roblox-game.zip</h3>
               <p>Don’t unzip it. Claude wants the ZIP file exactly as it is.</p>
             </li>
             <li>
+              <UploadArt />
               <h3>Upload it to Claude</h3>
               <p>
                 If your sidebar says <b>Customize</b>: open Customize, then Skills, the plus button, Create skill, Upload a skill.
@@ -121,10 +124,12 @@ export default function SkillPage() {
               </p>
             </li>
             <li>
+              <SwitchArt />
               <h3>Switch it on</h3>
               <p>Everything greyed out? In Settings, open Capabilities and turn on “Code execution and file creation”. Some accounts call it “Create and edit files”.</p>
             </li>
             <li>
+              <WriteArt text={PROMPT} />
               <h3>Start a new chat and write</h3>
               <Copy text={PROMPT} />
             </li>
@@ -133,9 +138,10 @@ export default function SkillPage() {
       </section>
 
       <section className={s.studio}>
-        <div className={`${s.wrap} ${s.studioGrid}`}>
+        <div className={s.wrap}>
           <h2>Let Claude build right inside Roblox Studio</h2>
-          <div>
+          <StudioScene />
+          <div className={s.studioGrid}>
             <ol>
               <li>Install the Claude desktop app and Roblox Studio.</li>
               <li>In Studio, open an empty Baseplate.</li>
@@ -143,8 +149,11 @@ export default function SkillPage() {
               <li>Turn on <b>Enable Studio as MCP server</b> and pick Claude under quick connect.</li>
               <li>Restart Claude. A green light in Studio means it’s connected.</li>
             </ol>
+            <div>
             <p>If that doesn’t work for you, Claude gives you each piece as a script to paste and tells you where it goes.</p>
             <p><a href="https://create.roblox.com/docs/studio/mcp" target="_blank" rel="noreferrer">Roblox’s official guide</a></p>
+            <p className={s.small}>The picture is drawn. Your game will look different.</p>
+            </div>
           </div>
         </div>
       </section>
