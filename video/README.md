@@ -180,3 +180,16 @@ Bewusst anderer Stil als alle Clips davor: himmelblaues Studio, eine 3D-Tastatur
 - Die Stunde (ab Sekunde 36): Zeiten über `b2()` (zählt Wörter ab „now.“) in `kit.ts` und `keyboard.py`, Einblendungen in `src/keys/Hour.tsx`. `show(o, t, s, b, out)` = Objekt wächst bei `t`, verschwindet zu Beginn der Stunde, kommt bei `b` wieder und geht bei `out`.
 - Warteliste: `node scripts/keys-waitlist.cjs` fotografiert die echte Startseite mit getippter Beispieladresse (schickt nichts ab).
 - Stimme: `public/voiceover/keyboard.mp3` (ElevenLabs, nicht eingecheckt).
+
+## YouTube-Video „How to Make Roblox Games With Claude“ (`CakeStreet`, 1920×1080, 60 fps, 5:25)
+
+Kein Umschnitt der alten Videos: Bonbonfarben, Instrument Sans plus ein kursives Serifenwort, 3D-Objekte statt Kästchen, eine Bewegung nach der anderen. Der 3D-Film läuft nur in fünf kurzen Stellen.
+
+- `src/cake/words.json` = Wortzeiten der Stimme. Jede Szene holt ihre Zeit mit `say("gesprochene wörter", k)`; `mascot/cake.py` benutzt dieselbe Regel, so passen 3D und Schnitt immer zusammen.
+- `kit.tsx` (Bühne mit Übergängen, `Say` = Text Wort für Wort zur Stimme, `Toy` = 3D-Objekt, `SkillFile`, `Chat`), Szenen in `partOne.tsx` bis `partFour.tsx`, Reihenfolge in den Listen `ONE` bis `FOUR`.
+- 3D-Objekte: `mascot/toys.py` → `public/props/toys/*.webp`; `src/cake/toys.json` = wo das Objekt im Bild steht (für den Schatten).
+- 3D-Film: `.github/workflows/cake-render.yml` startet beim Push von `mascot/cake.py`, Artefakte nach `public/props/cake/`.
+- Seite im Bild: echte Fotos von `/skill` in `public/props/site/`.
+- Testbilder: `node scripts/cake-stills.mjs <ordner> public 0.5 12,30.5`; Rendern in Teilen: `node scripts/cake-render.mjs <ordner> public no3d` und `… 3d`.
+- Ton: `node scripts/cake-sound.mjs > events.json`, dann `python3 scripts/cake-mix.py events.json ton.wav` (Stimme `public/voiceover/cake.wav`, keine Musik).
+- Thumbnails: `CakeThumb`, Bild 0 bis 2.
