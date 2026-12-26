@@ -3,7 +3,7 @@
 local M = {}
 export type Kind = {
 	id: string, name: string, spots: { string }, tool: string, way: string, hold: number, grows: number, from: number, often: number,
-	lift: number, drag: number, roll: number, pitch: number, leak: number, engine: boolean, jams: string, fades: number, spreads: number, tears: string,
+	lift: number, drag: number, roll: number, pitch: number, leak: number, engine: boolean, jams: string, fades: number, spreads: number, tears: string, kick: number?, bends: { string }?,
 }
 export type Trouble = { id: number, kind: Kind, spot: string, age: number, worst: number, held: boolean, torn: boolean }
 export type State = { open: { Trouble }, count: number, wait: number, time: number, last: { string }, done: { [number]: boolean }, mended: number }
@@ -125,8 +125,9 @@ function M.next(s: State, dt: number, people: number, way: number, cfg: any): bo
 	s.wait -= dt
 	local loud = 0
 	for _, t in s.open do
-		-- What somebody holds down does not count against the crew.
-		loud += if t.held then 0 else 1
+		-- What somebody holds down does not count against the crew, and what nobody
+		-- cares about does not keep the next one away.
+		loud += if t.held or M.bad(t) >= 1 then 0 else 1
 	end
 	if s.wait > 0 or loud >= M.most(cfg.level, people) then
 		return false
@@ -160,10 +161,10 @@ function M.effect(t: Trouble, side: number): any
 	return { lift = k.lift * bad, drag = k.drag * bad, roll = k.roll * bad * side, pitch = k.pitch * bad, leak = k.leak * bad }
 end
 -- The one somebody should run to: bad, close, and with the tool in their hand.
-function M.best(s: State, tool: string?, near: (string) -> number): Trouble?
+function M.best(s: State, tool: string?, near: (string) -> number, elsewhere: { [number]: boolean }?): Trouble?
 	local best: Trouble?, most = nil, -math.huge
 	for _, t in s.open do
-		if t.held then
+		if t.held or elsewhere and elsewhere[t.id] then
 			continue
 		end
 		local worth = M.bad(t) * 40 - near(t.spot) * 0.5 + (if t.kind.tool ~= "" and t.kind.tool == tool then 14 else 0)

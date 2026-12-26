@@ -42,6 +42,17 @@ return function(t: any)
 		t.expect(s.vx > 10).toBe(true)
 		t.expect(s.ground).toBe(true)
 	end)
+	t.test("a hop while taking off ends nothing", function()
+		local s, list = ready(), strips()
+		run(s, list, 9)
+		while s.ground do
+			run(s, list, 0.05, { x = 0, y = 1, pilot = true, assist = 1 })
+		end
+		local events = run(s, list, 3, { x = 0, y = -1, pilot = true, assist = 1 })
+		t.expect(events[1]).toBe("hopped")
+		t.expect(s.phase).toBe("rolling")
+		t.expect(s.touch).toBe(nil)
+	end)
 	t.test("without engines nothing happens", function()
 		local s, list = ready(), strips()
 		s.engines[1].on, s.engines[2].on = false, false
@@ -195,5 +206,21 @@ return function(t: any)
 		s = lifted()
 		s.y = 100
 		t.expect((M.advice(s, list, c))).toBe("Wheels up")
+	end)
+	t.test("bad air only blows on its stretch and to both sides", function()
+		local list = { { from = 40, to = 60, strength = 20 } }
+		t.expect(M.gust(list, 30, 3).roll).toBe(nil)
+		local low, high = 0, 0
+		for i = 1, 400 do
+			local roll = M.gust(list, 50, i / 10).roll :: number
+			low, high = math.min(low, roll), math.max(high, roll)
+		end
+		t.expect(low < -12 and high > 12).toBe(true)
+		t.expect(low >= -20 and high <= 20).toBe(true)
+	end)
+	t.test("over the runway nobody is told to be too high", function()
+		local s, list = M.new(2), strips()
+		s.phase, s.ground, s.flown, s.x, s.y, s.vx, s.flapsWanted = "flying", false, true, 9010, 20, 90, 1
+		t.expect((M.advice(s, list, c))).toBe("Bring it in")
 	end)
 end

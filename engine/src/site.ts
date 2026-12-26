@@ -2890,7 +2890,9 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   // The front half stays free of tall features, so people arrive in the open.
   const front = -(deep / 2 - 8);
   // In a building the middle of the front may be a wall, the first spot is free.
-  const [first] = Object.values(a.building?.spots ?? {});
+  const [first] = Object.values(
+    a.building?.spots ?? (a.role === "deck" ? a.spots : undefined) ?? {},
+  );
   put(
     "Waypoint",
     first ? [first[0], 3 + top, first[1]] : [0, 3 + top, front],
@@ -2970,6 +2972,16 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     return;
   }
   if (a.role === "deck") {
+    put("Lamp", [0, 1, 0], [1, 1, 1], "ffffff", "Concrete", { ghost: true });
+    // What it stands on until it leaves, world/passing takes it away then.
+    if (a.height > 0)
+      world(
+        "Apron",
+        [0, top - a.height - 0.75, 0],
+        [a.width, 1.5, a.depth],
+        a.accent ?? "5c5754",
+        "Concrete",
+      );
     placeSet(site, a, m, tools, center, top);
     return;
   }

@@ -14,7 +14,7 @@ export type State = {
 	flapsWanted: number, gearWanted: number, brake: boolean,
 	engines: { Engine }, fuel: number,
 	ground: boolean, flown: boolean, phase: string, stall: boolean,
-	hardest: number, touch: Touch?, slip: number,
+	hardest: number, touch: Touch?, slip: number, top: number,
 }
 export type Touch = { sink: number, jolt: number, grade: string, kind: string, name: string, off: number, bounces: number }
 export type Input = { x: number, y: number, pilot: boolean, assist: number }
@@ -39,7 +39,7 @@ function M.new(engines: number): State
 		x = 0, y = 0, side = 0, vx = 0, vy = 0, pitch = 0, roll = 0, heading = 0,
 		throttle = 0, flaps = 0, gear = 1, flapsWanted = 0, gearWanted = 1, brake = true,
 		engines = list, fuel = 100, ground = true, flown = false, phase = "parked", stall = false,
-		hardest = 0, touch = nil, slip = 0,
+		hardest = 0, touch = nil, slip = 0, top = 0,
 	}
 end
 -- The strip under the plane, or nil over open land.
@@ -83,6 +83,18 @@ function M.balance(spots: { { number } }, half: number, each: number): Effect
 		roll += out * math.abs(out) * each
 	end
 	return { roll = roll }
+end
+-- What bad air does at this point of the way: long rolls with short knocks on top,
+-- swelling at both ends of the stretch.
+function M.gust(list: { { from: number, to: number, strength: number } }, way: number, time: number): Effect
+	for _, g in list do
+		if way >= g.from and way <= g.to then
+			local swell = math.clamp(math.min(way - g.from, g.to - way) / 3, 0, 1)
+			local wave = 0.62 * math.sin(time * 0.75) + 0.28 * math.sin(time * 1.9 + 1) + 0.1 * math.sin(time * 5.3)
+			return { roll = wave * g.strength * swell, pitch = math.sin(time * 1.3 + 2) * g.strength * 0.16 * swell }
+		end
+	end
+	return {}
 end
 -- Turns lift into numbers: what a wing carries at an angle.
 function M.lift(alpha: number, flaps: number): (number, boolean)
@@ -148,7 +160,8 @@ local function land(s: State, strips: { Strip }, c: Config): Touch
 		bounces = if before then before.bounces + 1 else 0,
 	}
 end
--- One step. Returns "lifted", "touched", "stopped" or "crashed" when that happens.
+-- One step. Returns "lifted", "hopped", "touched", "stopped"
+-- or "crashed" when that happens.
 function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }, c: Config): string?
 	if s.phase == "crashed" or s.phase == "stopped" then
 		return nil
@@ -245,8 +258,16 @@ function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }
 		s.vy = math.clamp(s.vy + ay * dt, -70, 60)
 		s.side += s.vx * math.sin(math.rad(s.heading)) * dt
 		s.y += s.vy * dt
+		s.top = math.max(s.top, s.y)
 		if s.y <= 0 then
 			local touch = land(s, strips, c)
+			local first = strips[1]
+			if s.top < 25 and touch.kind == "runway" and s.gear > 0.9 and touch.grade ~= "crash" and first and s.x < first.at + first.length then
+				-- A hop while taking off is no landing yet.
+				s.ground, s.flown, s.vy, s.y, s.phase = true, false, 0, 0, "rolling"
+				s.x += s.vx * dt
+				return "hopped"
+			end
 			s.touch, s.y = touch, 0
 			s.hardest = math.max(s.hardest, touch.jolt)
 			event = "touched"
@@ -306,7 +327,8 @@ function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
 	end
 	local best = M.ahead(strips, s.x)
 	if best == goal then
-		if s.y > left * 0.3 + 60 then
+		-- Too high for the runway that is left, not only for its beginning.
+		if s.y > math.max(0, left + goal.length * 0.4) * 0.3 + 40 then
 			return "Too high", "Less throttle, flaps down"
 		elseif s.gearWanted < 1 and goal.kind ~= "river" then
 			return "Wheels down", "The runway is ahead"

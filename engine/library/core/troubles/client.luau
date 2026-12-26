@@ -6,7 +6,7 @@ local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local player = Players.LocalPlayer
 local S = {} :: any
-type Shown = { model: Model?, holder: BasePart, tag: BillboardGui, label: TextLabel, bar: Frame, kind: any, bad: number, drawn: number, held: boolean, at: CFrame, from: number, spray: ParticleEmitter?, light: PointLight?, knock: number }
+type Shown = { spot: string, model: Model?, holder: BasePart, tag: BillboardGui, label: TextLabel, bar: Frame, kind: any, bad: number, drawn: number, held: boolean, at: CFrame, from: number, spray: ParticleEmitter?, light: PointLight?, knock: number }
 local shown: { [number]: Shown } = {}
 local patches: { Instance } = {}
 local folder: Folder
@@ -17,7 +17,8 @@ local function spot(name: string): BasePart?
 	local found = map and map:FindFirstChild("Spot_" .. name, true)
 	return if found and found:IsA("BasePart") then found else nil
 end
-local looks: { [string]: any } = {
+type Look = { color: Color3, rate: number, speed: number, size: number, life: number, light: Color3? }
+local looks: { [string]: Look } = {
 	hiss = { color = Color3.fromRGB(238, 244, 250), rate = 34, speed = 16, size = 0.9, life = 0.5, light = nil },
 	crackle = { color = Color3.fromRGB(255, 138, 40), rate = 46, speed = 9, size = 2.2, life = 0.7, light = Color3.fromRGB(255, 140, 50) },
 	rattle = { color = Color3.fromRGB(190, 178, 156), rate = 8, speed = 5, size = 0.7, life = 0.6, light = nil },
@@ -74,7 +75,8 @@ local function begin(row: any)
 	local spray: ParticleEmitter? = nil
 	if look.rate > 0 then
 		local p = Instance.new("ParticleEmitter")
-		p.Color = ColorSequence.new(look.color)
+		local tone: Color3 = look.color
+		p.Color = ColorSequence.new(tone)
 		p.LightEmission = if look.light then 0.7 else 0.1
 		p.Lifetime = NumberRange.new(look.life * 0.6, look.life)
 		p.Speed = NumberRange.new(look.speed * 0.6, look.speed)
@@ -99,16 +101,26 @@ local function begin(row: any)
 		m.Parent = folder
 		model = m
 	end
-	shown[row.id] = { model = model, holder = holder, tag = gui, label = label, bar = bar, kind = kind, bad = row.bad, drawn = 1, held = row.held, at = place.CFrame, from = os.clock(), spray = spray, light = light, knock = 0 }
+	shown[row.id] = { spot = row.spot, model = model, holder = holder, tag = gui, label = label, bar = bar, kind = kind, bad = row.bad, drawn = 1, held = row.held, at = place.CFrame, from = os.clock(), spray = spray, light = light, knock = 0 }
 	S.style:Pop(label, 1.8)
 	if S.feel then
 		S.feel:Cue("alert", place.Position)
 	end
 end
+-- The part of the vehicle that folds up at this spot.
+local function bent(v: Shown): string?
+	local list = v.kind.bends
+	local i = list and table.find(v.kind.spots, v.spot)
+	return if i and S.deck then list[i] else nil
+end
 local function stop(id: number)
 	local v = shown[id]
 	shown[id] = nil
 	if v then
+		local part = bent(v)
+		if part then
+			S.deck:Bend(part, 0)
+		end
 		v.holder:Destroy()
 		if v.model then
 			v.model:Destroy()
@@ -124,7 +136,11 @@ local function fixed(d: any)
 	if kind.after ~= "" then
 		local patch = S.models:Make(kind.after, { plain = true })
 		patch.Name = "Patch"
-		patch:PivotTo(place.CFrame * CFrame.Angles(0, 0, (#patches * 1.7) % 0.7 - 0.35))
+		-- What lies flat goes down onto the surface, what covers a wall stays there.
+		local flat = patch:GetExtentsSize().Y < 0.8
+		local below = if flat then workspace:Raycast(place.Position + Vector3.new(0, 1, 0), Vector3.new(0, -7, 0)) else nil
+		local turn = (#patches * 1.7) % 0.7 - 0.35
+		patch:PivotTo(if below then CFrame.new(below.Position) * CFrame.Angles(0, turn, 0) else place.CFrame * CFrame.Angles(0, 0, turn))
 		patch.Parent = folder
 		table.insert(patches, patch)
 	end
@@ -161,6 +177,7 @@ function S:Init(cfg: any, ctx: any)
 	S.models = ctx.systems["world/models"]
 	S.feel = ctx.systems["fx/feel"]
 	S.notify = ctx.systems["ui/notify"]
+	S.deck = ctx.systems["vehicle/deck"]
 	S.knocked = 0
 	folder = Instance.new("Folder")
 	folder.Name = "Broken"
@@ -188,7 +205,7 @@ function S:Init(cfg: any, ctx: any)
 			fixed(d)
 		elseif topic == "trouble-tool" then
 			if S.notify then
-				S.notify:Show("You need the " .. d.name, "subtitle")
+				S.notify:Show("You need the " .. d.name, "info")
 			end
 			if S.feel then
 				S.feel:Cue("deny")
@@ -236,6 +253,11 @@ function S:Start()
 				local flick = if v.kind.sound == "rattle" then 0.16 else 0.05
 				v.model:PivotTo(v.at * CFrame.Angles(math.sin(now * 23) * wild * flick, 0, math.sin(now * 31) * wild * flick))
 			end
+			local part = bent(v)
+			if part then
+				S.deck:Bend(part, 32 * math.clamp((size - 0.55) / 0.8, 0, 1))
+			end
+			v.tag.Enabled = not v.held
 			v.bar.Size = UDim2.fromScale(math.clamp(v.bad, 0.06, 1), 1)
 			v.bar.BackgroundColor3 = if v.held then Color3.fromRGB(96, 214, 118) else amber:Lerp(red, v.bad)
 			if v.spray then

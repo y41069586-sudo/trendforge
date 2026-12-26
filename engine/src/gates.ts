@@ -252,6 +252,16 @@ export function huntGate(result: BuildResult): GateResult {
   );
 }
 
+/** Whole flights: a crew that mends, somebody alone, and a crew that does nothing. */
+export function flightGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "flight",
+    "scripts/check-flight.luau",
+    result.placeFile,
+    "RISEBRICK_FLIGHT ",
+  );
+}
+
 /** Plays a written story from the lobby to the end, then loses it on purpose. */
 export function storyGate(result: BuildResult, solo = false): GateResult {
   return runEvidenceGate(
@@ -418,6 +428,8 @@ export function runGates(result: BuildResult): GateResult[] {
     results.push(foesGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/hunter"))
     results.push(huntGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("vehicle/deck"))
+    results.push(flightGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/giant"))
     results.push(giantGate(result));
   if (results.every((g) => g.ok) && result.order.includes("story/chapters"))

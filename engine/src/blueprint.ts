@@ -714,7 +714,8 @@ export function blueprintRequest(
     rules: [
       ...rules,
       ...(o.stage === "core" ? coreRules : o.core ? growRules : []),
-      ...(wantsStory(said) ? storyRules : []),
+      // The core is one small place without chapters, its story comes with the rest.
+      ...(o.stage !== "core" && wantsStory(said) ? storyRules : []),
     ],
     ...craftFor("lead", said),
     ...(o.core ? { core: { blueprint: o.core.blueprint } } : {}),

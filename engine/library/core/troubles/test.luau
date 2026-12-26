@@ -111,4 +111,12 @@ return function(t: any)
 		t.expect(s.mended).toBe(1)
 		t.expect(M.fix(s, fire.id)).toBeNil()
 	end)
+	t.test("ignoring everything does not keep the next one away", function()
+		local s = M.new(0)
+		local slow = M.open(s, { grows = 10 } :: any, "a")
+		local cfg = { level = 1, every = 5 }
+		t.expect(M.next(s, 1, 2, 0, cfg)).toBe(false)
+		slow.age = 10
+		t.expect(M.next(s, 1, 2, 0, cfg)).toBe(true)
+	end)
 end

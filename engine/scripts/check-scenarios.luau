@@ -100,6 +100,9 @@ local function play(s: any, without: string?): (boolean, string)
 						assert((money:Balance(p, what) or 0) >= step.value, what .. " was not given")
 					end
 					world.run(0.1)
+				elseif act == "send" then
+					world.tell(p, step.at, step.data)
+					world.run(0.1)
 				elseif act == "hurt" then
 					local h = p.Character:FindFirstChildOfClass("Humanoid")
 					h.Health = math.max(0, h.Health - (step.value or 10))

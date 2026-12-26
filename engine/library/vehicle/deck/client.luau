@@ -36,13 +36,10 @@ local function words(parent: Instance, name: string, size: UDim2, position: UDim
 	l.Name = name
 	l.Size, l.Position = size, position
 	l.BackgroundTransparency = 1
-	l.TextScaled = true
-	l.TextWrapped = true
+	l.TextSize = big
+	l.TextWrapped = big > 15
 	l.Text = ""
 	S.style:Text(l, role or "body")
-	local cap = Instance.new("UITextSizeConstraint")
-	cap.MinTextSize, cap.MaxTextSize = math.min(11, big), big
-	cap.Parent = l
 	l.Parent = parent
 	return l
 end
@@ -148,10 +145,13 @@ local function build()
 	-- Earth and sky the way the plane sees them.
 	local glass = frame(dash, "Horizon", UDim2.fromOffset(104, 74), UDim2.fromOffset(113, 9))
 	glass.BackgroundColor3 = Color3.fromRGB(94, 168, 214)
-	glass.ClipsDescendants = true
-	round(glass, math.min(10, style.cfg.corner))
-	local earth = frame(glass, "Earth", UDim2.fromOffset(240, 160), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0))
-	earth.BackgroundColor3 = Color3.fromRGB(150, 98, 52)
+	-- Thin strips of ground, because Roblox does not cut off what is turned.
+	local earth = {}
+	for i = 1, 26 do
+		local strip = frame(glass, "Earth", UDim2.new(0, 4, 0.5, 0), UDim2.new(0, (i - 1) * 4, 1, 0), Vector2.new(0, 1))
+		strip.BackgroundColor3 = Color3.fromRGB(150, 98, 52)
+		earth[i] = strip
+	end
 	local wing = frame(glass, "Wing", UDim2.fromOffset(54, 4), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
 	wing.BackgroundColor3 = Color3.fromRGB(255, 236, 170)
 	local nose = frame(glass, "Nose", UDim2.fromOffset(8, 8), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
@@ -167,7 +167,7 @@ local function build()
 	ui.levers = {}
 	local slot = Instance.new("TextButton")
 	slot.Name = "Throttle"
-	slot.Size, slot.Position = UDim2.fromOffset(50, 160), UDim2.fromOffset(10, 30)
+	slot.Size, slot.Position = UDim2.fromOffset(50, 148), UDim2.fromOffset(10, 32)
 	slot.BackgroundColor3 = style.colors.ink:Lerp(style.colors.panel, 0.82)
 	slot.Text = ""
 	slot.AutoButtonColor = false
@@ -233,9 +233,12 @@ local function build()
 	ui.stars = {}
 	for i = 1, 3 do
 		local star = frame(card, "Star" .. i, UDim2.fromOffset(34, 34), UDim2.fromOffset(18 + (i - 1) * 42, 60))
-		star.Rotation = 45
 		star.Size = UDim2.fromOffset(24, 24)
-		round(star, 4)
+		round(star, 3)
+		-- Two plates across each other make the points.
+		local cross = frame(star, "Points", UDim2.fromScale(1, 1), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+		cross.Rotation = 45
+		round(cross, 3)
 		ui.stars[i] = star
 	end
 	local list = frame(card, "Parts", UDim2.new(1, -32, 0, 136), UDim2.fromOffset(16, 150))
@@ -253,6 +256,7 @@ local function show(r: any)
 	ui.line2.Text = `{r.place}. {grades[r.grade] or ""}, {r.sink} studs a second. {r.whole}% still attached.`
 	for i, star in ui.stars do
 		star.BackgroundColor3 = if i <= r.stars then amber else S.style.colors.ink:Lerp(S.style.colors.panel, 0.75)
+		star.Points.BackgroundColor3 = star.BackgroundColor3
 		if i <= r.stars then
 			S.style:Pop(star, 1.6)
 		end
@@ -274,6 +278,8 @@ local function show(r: any)
 		l.Text = p.name .. (if p.left then "" else " is gone")
 		l.TextTransparency = if p.left then 0 else 0.35
 	end
+	-- The card is as long as the list.
+	ui.card.Size = UDim2.fromOffset(372, 164 + math.ceil(#r.parts / 2) * 28)
 	ui.card.Visible = true
 	S.style:Pop(ui.card, 1.1)
 	if S.feel then
@@ -370,6 +376,7 @@ local function look()
 	local ahead = camera.CFrame.LookVector:Dot(base.LookVector)
 	local across = camera.CFrame.LookVector:Dot(base.RightVector)
 	local lean = math.rad(at.roll * ahead - at.pitch * across) * 0.72
+	S.lean = lean
 	local jolt = shake * 0.012
 	camera.CFrame *= CFrame.Angles(math.sin(os.clock() * 41) * jolt, math.sin(os.clock() * 37) * jolt, lean)
 end
@@ -392,8 +399,10 @@ local function numbers()
 	ui.height.Text = tostring(math.round(s.y))
 	ui.heightBar.Size = UDim2.fromScale(math.clamp(s.y / S.cfg.ceiling, 0, 1), 1)
 	ui.heightBar.BackgroundColor3 = if s.y < 60 and s.vy < -14 then red else S.style.colors.accent
-	ui.earth.Rotation = -at.roll
-	ui.earth.Position = UDim2.new(0.5, 0, 0.5, at.pitch * 1.7)
+	local slope = math.tan(math.rad(at.roll))
+	for i, strip in ui.earth do
+		strip.Size = UDim2.fromOffset(4, math.clamp(math.round(37 - at.pitch * 1.7 + (i - 13.5) * 4 * slope), 0, 74))
+	end
 	ui.sink.Text = if s.phase == "flying" then (if s.vy >= 0 then "+" else "") .. math.round(s.vy) else ""
 	local throttle = hand or s.throttle
 	ui.fill.Size = UDim2.fromScale(1, throttle)
@@ -485,10 +494,30 @@ local function bind(on: boolean)
 		end
 	end
 	if on and not UserInputService.TouchEnabled and S.notify then
-		S.notify:Show("WASD steers, E and Q throttle, G wheels, F flaps, B brake, V view", "subtitle")
+		S.notify:Show("WASD steers, E and Q throttle, G wheels, F flaps, B brake, V view", "info")
 	end
 end
 
+-- Folds a model of the deck up around its inner edge, 0 puts it back.
+function S:Bend(name: string, degrees: number)
+	local pieces = S.parts and S.parts[name]
+	if not pieces or #pieces == 0 then
+		return
+	end
+	local edge: Vector3? = nil
+	for _, piece in pieces do
+		local x = S.base:PointToObjectSpace(piece.home.Position)
+		if not edge or math.abs(x.X) < math.abs(edge.X) then
+			edge = x
+		end
+	end
+	local hinge = S.base * CFrame.new(edge :: Vector3)
+	local side = math.sign((edge :: Vector3).X)
+	local turn = hinge * CFrame.Angles(0, 0, math.rad(degrees) * side) * hinge:Inverse()
+	for _, piece in pieces do
+		piece.part.CFrame = turn * piece.home
+	end
+end
 -- What leaves the plane tumbles away behind it.
 local function lose(name: string)
 	local pieces = S.parts[name]
@@ -599,7 +628,7 @@ function S:Init(cfg: any, ctx: any)
 		elseif topic == "deck-lost" and S.aboard then
 			lose(d.model)
 			if S.notify then
-				S.notify:Show(d.name .. " is gone!", "subtitle")
+				S.notify:Show(d.name .. " is gone!", "info")
 			end
 			if S.feel then
 				S.feel:Cue("alert")
@@ -610,12 +639,24 @@ function S:Init(cfg: any, ctx: any)
 			if S.feel then
 				S.feel:Cue(if d.grade == "soft" then "gate" elseif d.grade == "firm" then "step" else "hurt")
 			end
+		elseif topic == "deck-kick" and S.aboard then
+			shake = math.max(shake, math.abs(d.roll) / 14)
+			if S.feel then
+				S.feel:Cue("step")
+			end
+		elseif topic == "deck-up" and S.aboard then
+			if S.notify then
+				S.notify:Show("She flies!", "info")
+			end
+			if S.feel then
+				S.feel:Cue("gate")
+			end
 		elseif topic == "deck-tower" and S.aboard and S.notify then
-			S.notify:Show(d.text, "subtitle")
+			S.notify:Show(d.text, "info")
 		elseif topic == "deck-fell" then
 			falling = d.back
 			if S.notify then
-				S.notify:Show("Overboard! Your parachute brings you back", "subtitle")
+				S.notify:Show("Overboard! Your parachute brings you back", "info")
 			end
 		elseif topic == "deck-report" then
 			S.stopped = os.clock()

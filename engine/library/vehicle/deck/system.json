@@ -1,7 +1,7 @@
 {
   "id": "vehicle/deck",
   "title": "A plane people walk around in",
-  "summary": "A plane, airship or flying wreck whose crew walks around on board while it really flies: engines, throttle, flaps, wheels, brake, stick, stall, fuel, weight of people out on the wing, soft and hard landings, belly landings, emergency strips. The plane is one area with the role deck (turn 0, nose to -z, every part drawn by hand as set, its height is the length of its legs, so the wheels touch the ground). It stands still in the world, world/passing moves the land under it, so nobody jitters. Named spots of the areas: wheel (pilot seat), cabin (where people come in), board (a place on the airfield to get in), home (where everybody lands after the flight). Whoever falls off comes back by parachute. `goals` are the places a flight ends, one after the other, `strips` are places on the way where it can come down in need. `loose` are models of the deck that tear off after hard landings or when another system says so and stay gone until the flight is over. Server: :Push(key, {lift, drag, roll, pitch, leak} or nil) for whatever is broken, :Break(engine), :Restart(engine), :Drop(model), :Whole() 0-1, :Crew(), :Progress() 0-100, :Pilot(), :Flying(). Signals Lifted(crew), Touched(touch), Stopped(report), Reset(), Fell(player), Lost(model). Attributes Flight, Speed, Height, Progress on ReplicatedStorage.Trendforge, Flights and BestStars on players. The pilot sees a panel with levers for keys and touch, everybody else a strip with speed, height and the way ahead.",
+  "summary": "A plane, airship or flying wreck whose crew walks around on board while it really flies: engines, throttle, flaps, wheels, brake, stick, stall, fuel, weight of people out on the wing, soft and hard landings, belly landings, emergency strips. The plane is one area with the role deck (turn 0, nose to -z, every part drawn by hand as set, its height is the length of its legs, so the wheels touch the ground). It stands still in the world, world/passing moves the land under it, so nobody jitters. Named spots of the areas: wheel (pilot seat), cabin (where people come in), board (a place on the airfield to get in), home (where everybody lands after the flight). Whoever falls off comes back by parachute. `goals` are the places a flight ends, one after the other, `strips` are places on the way where it can come down in need. `loose` are models of the deck that tear off after hard landings or when another system says so and stay gone until the flight is over. Server: :Push(key, {lift, drag, roll, pitch, leak} or nil) for whatever is broken, :Kick(degrees) for a jerk to one side, :Break(engine), :Restart(engine), :Drop(model), :Whole() 0-1, :Crew(), :Progress() 0-100, :Pilot(), :Flying(). Signals Lifted(crew), Touched(touch), Stopped(report), Reset(), Fell(player), Lost(model). Attributes Flight, Speed, Height, Progress on ReplicatedStorage.Trendforge, Flights and BestStars on players. The pilot sees a panel with levers for keys and touch, everybody else a strip with speed, height and the way ahead.",
   "genres": [
     "any"
   ],
@@ -235,6 +235,39 @@
             "max": 400,
             "default": 120,
             "description": "Studs across"
+          }
+        }
+      }
+    },
+    "rough": {
+      "type": "list",
+      "maxItems": 8,
+      "default": [],
+      "description": "Stretches of bad air that throw the plane about, so everybody on board has to hold on",
+      "items": {
+        "type": "object",
+        "description": "Stretch",
+        "fields": {
+          "from": {
+            "type": "number",
+            "min": 0,
+            "max": 95,
+            "default": 40,
+            "description": "Percent of the way"
+          },
+          "to": {
+            "type": "number",
+            "min": 1,
+            "max": 95,
+            "default": 60,
+            "description": "Percent of the way"
+          },
+          "strength": {
+            "type": "number",
+            "min": 1,
+            "max": 40,
+            "default": 14,
+            "description": "Degrees per second it rolls the plane at most"
           }
         }
       }

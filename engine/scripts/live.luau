@@ -421,6 +421,8 @@ for n, times in acts do
 			world.run(0.3)
 		elseif act == "wait" then
 			world.run(step.seconds or 1)
+		elseif act == "send" then
+			world.tell(p, step.at, step.data)
 		elseif act == "give" and step.attribute == "Coins" then
 			world.system("economy/currency"):Earn(p, "Coins", step.value)
 		elseif act == "go" or act == "use" or act == "touch" then

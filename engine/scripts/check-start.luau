@@ -10,6 +10,7 @@ local clients = require("./client")
 local duels = require("./duel")
 local flights = require("./flee")
 local eyes = require("./eye")
+local crews = require("./crew")
 local world = emulator.open(process.args[1])
 local r = emulator.roblox
 local function done(result: any)
@@ -98,6 +99,8 @@ end)
 local flight = flights(world, p, r, 0.7, function()
 	client.press("Sprint")
 end)
+-- A plane with a crew: whoever sits at the wheel uses its levers.
+local crew = crews(world, r)
 local speed = 16
 local friends: { any } = {}
 local stuck = "nothing to do"
@@ -124,6 +127,11 @@ while world.now - begin < 180 and not second do
 	stuck = text or "an unnamed place"
 	if duel and duel.step() or flight and flight.step() then
 		uses += 1
+		continue
+	end
+	if crew and crew.deck:Pilot() == p then
+		crew.steer(p)
+		world.run(0.25)
 		continue
 	end
 	local goal, prompt, through = target()

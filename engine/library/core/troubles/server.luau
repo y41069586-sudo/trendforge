@@ -3,7 +3,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local S = {} :: any
-type Row = { trouble: any, part: BasePart, prompt: ProximityPrompt?, side: number, engine: number? }
+type Row = { trouble: any, part: BasePart, prompt: ProximityPrompt?, side: number, engine: number?, stood: number }
 local rows: { [number]: Row } = {}
 local spots: { [string]: BasePart } = {}
 local step = 0.25
@@ -104,6 +104,9 @@ local function fixed(p: Player, id: number)
 		tell(p, need)
 		return
 	end
+	S:Mend(p, id)
+end
+function S:Mend(p: Player, id: number)
 	local t = S.rules.fix(S.run, id)
 	if not t then
 		return
@@ -131,7 +134,7 @@ function S:Cause(id: string, where: string?): any
 	part.Transparency = 1
 	part.Anchored, part.CanCollide, part.CanQuery = true, false, false
 	part.Parent = S.folder
-	local row: Row = { trouble = t, part = part, prompt = nil, side = 0, engine = nil }
+	local row: Row = { trouble = t, part = part, prompt = nil, side = 0, engine = nil, stood = 0 }
 	if kind.way == "fix" then
 		local prompt = S.zones:Prompt(part, kind["do"], function(p: Player)
 			fixed(p, t.id)
@@ -154,6 +157,9 @@ function S:Cause(id: string, where: string?): any
 			local n = S.deck.cfg.engines
 			row.engine = math.clamp(math.round((x / S.deck.cfg.span + 1) / 2 * (n - 1)) + 1, 1, n)
 			S.deck:Break(row.engine)
+		end
+		if (kind.kick or 0) > 0 then
+			S.deck:Kick((if row.side == 0 then (if t.id % 2 == 0 then 1 else -1) else row.side) * kind.kick)
 		end
 		if kind.jams ~= "" then
 			S.deck:Jam(kind.jams, true)
@@ -179,31 +185,77 @@ function S:Stop()
 	table.clear(S.run.open)
 	publish()
 end
-local function stands(at: BasePart): boolean
+local function on(p: Player, at: BasePart): boolean
+	local root = rootOf(p)
+	if not root then
+		return false
+	end
+	local d = root.Position - at.Position
+	return Vector3.new(d.X, 0, d.Z).Magnitude < 4.5 and math.abs(d.Y) < 7
+end
+local function stands(at: BasePart): Player?
 	for _, p in people() do
-		local root = rootOf(p)
-		if root then
-			local d = root.Position - at.Position
-			if Vector3.new(d.X, 0, d.Z).Magnitude < 4.5 and math.abs(d.Y) < 7 then
-				return true
-			end
+		if on(p, at) then
+			return p
 		end
 	end
-	return false
+	return nil
 end
-local function guide()
-	for _, p in people() do
+-- What this person holds down with their own weight.
+function S:Stands(p: Player): any
+	for _, row in rows do
+		if row.trouble.held and on(p, row.part) then
+			return row.trouble
+		end
+	end
+	return nil
+end
+-- Everybody gets something of their own to run to: what one is on already, the
+-- others leave alone while there is more to do.
+local function share(list: { Player }): { [Player]: any }
+	local taken: { [any]: boolean } = {}
+	local out: { [Player]: any } = {}
+	for _, p in list do
+		local mine = S.mine[p]
+		if mine and rows[mine] and not rows[mine].trouble.held then
+			out[p] = rows[mine].trouble
+			taken[mine] = true
+		end
+	end
+	for _, p in list do
 		local root = rootOf(p)
-		if not root or (S.deck and S.deck:Pilot() == p) then
+		if out[p] or not root then
 			continue
 		end
-		local tool = S:Holding(p)
-		local best = S.rules.best(S.run, tool, function(spot: string): number
+		out[p] = S.rules.best(S.run, S:Holding(p), function(spot: string): number
 			return (spots[spot].Position - root.Position).Magnitude
-		end)
-		S.led[p] = best ~= nil
-		if best then
-			local need = S.rules.refuse(best.kind, tool)
+		end, taken)
+		if out[p] then
+			taken[out[p].id] = true
+		end
+	end
+	return out
+end
+local function guide()
+	local list: { Player } = {}
+	for _, p in people() do
+		if rootOf(p) and not (S.deck and S.deck:Pilot() == p) then
+			table.insert(list, p)
+		end
+	end
+	local jobs = share(list)
+	table.clear(S.mine)
+	for _, p in list do
+		local best = jobs[p]
+		local holding = S:Stands(p)
+		S.led[p] = best ~= nil or holding ~= nil
+		S.mine[p] = best and best.id
+		if holding then
+			p:SetAttribute("Objective", holding.kind.name)
+			p:SetAttribute("Hint", "Your weight holds it, stay there")
+			p:SetAttribute("GoalAt", nil)
+		elseif best then
+			local need = S.rules.refuse(best.kind, S:Holding(p))
 			local wanted = need and toolOf(need)
 			p:SetAttribute("Objective", best.kind.name)
 			if wanted then
@@ -229,13 +281,13 @@ function S:Init(cfg: any, ctx: any)
 	S.deck = ctx.systems["vehicle/deck"]
 	S.run = S.rules.new(cfg.quiet)
 	S.runs = false
-	S.led = {}
+	S.led, S.mine = {}, {}
 	local signal = ctx.shared["core/signal"]
 	for _, name in { "Began", "Fixed", "Grew", "Lost", "Picked", "Refused" } do
 		S[name] = signal.new()
 	end
 	Players.PlayerRemoving:Connect(function(p)
-		S.led[p] = nil
+		S.led[p], S.mine[p] = nil, nil
 	end)
 end
 function S:Start()
@@ -266,7 +318,7 @@ function S:Start()
 	end
 	local deck = S.deck
 	if deck then
-		deck.busy = function(p: Player): boolean
+		deck.Busy = function(_, p: Player): boolean
 			return S.led[p] == true
 		end
 		deck.Lifted:Connect(function()
@@ -275,6 +327,7 @@ function S:Start()
 		deck.Stopped:Connect(function()
 			S:Stop()
 			table.clear(S.led)
+			table.clear(S.mine)
 		end)
 		deck.Reset:Connect(function()
 			for _, p in Players:GetPlayers() do
@@ -292,7 +345,13 @@ function S:Start()
 		local way = if deck then deck:Progress() else run.time
 		for _, row in rows do
 			if row.trouble.kind.way == "stand" then
-				row.trouble.held = stands(row.part)
+				local who = stands(row.part)
+				row.trouble.held = who ~= nil
+				-- A big crew can spare one until the end, a small one cannot.
+				row.stood += if who then step else 0
+				if who and row.stood >= row.trouble.kind.hold and #people() <= 2 then
+					S:Mend(who, row.trouble.id)
+				end
 			end
 		end
 		for _, change in S.rules.step(run, step) do

@@ -1219,6 +1219,12 @@ local function open(path: string)
 		at(1, rest, roblox.Vector3.zero)
 		world.run(0.6)
 	end
+	-- What the screen of a player sends through core/net.
+	local serials: { [any]: number } = {}
+	function world.tell(p: any, topic: string, what: any)
+		serials[p] = (serials[p] or 0) + 1
+		world.game:GetService("ReplicatedStorage"):FindFirstChild("Trendforge"):FindFirstChild("RisebrickBus").OnServerEvent.fire(p, serials[p], topic, what)
+	end
 	function world.touch(part: any, p: any)
 		part.Touched.fire(p.Character.PrimaryPart)
 		world.run(0.05)

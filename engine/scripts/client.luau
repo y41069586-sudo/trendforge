@@ -362,7 +362,7 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 			-- Only a part of a list is on the screen, the rest is reached by scrolling.
 			if i.data[node].class == "ScrollingFrame" then
 				scroll = { y, y + h, x, x + w }
-			elseif pictures and node:IsA("GuiObject") and node.ClipsDescendants then
+			elseif node:IsA("GuiObject") and node.ClipsDescendants then
 				local o = scroll or { y, y + h, x, x + w }
 				scroll = { math.max(y, o[1]), math.min(y + h, o[2]), math.max(x, o[3]), math.min(x + w, o[4]) }
 			end

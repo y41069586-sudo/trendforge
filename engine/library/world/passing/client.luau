@@ -105,7 +105,7 @@ local function make(index: number): Piece
 	local ground = Color3.fromHex(leg.ground)
 	local water = leg.material == "Water"
 	local material = if water then Enum.Material.Glass else (Enum.Material :: any)[leg.material]
-	block(model, "Ground", Vector3.new(5200, 6, long + 2), CFrame.new(0, -3.3, -(start + long / 2)), ground, material)
+	block(model, "Ground", Vector3.new(5200, 6, long + 2), CFrame.new(0, -3.3 - (index % 2) * 0.05, -(start + long / 2)), ground, material)
 	if not water then
 		-- Large patches in close tones show how fast the ground runs by.
 		local roll = S.rules.dice(index * 17 + 3)
@@ -194,6 +194,12 @@ function S:Open(o: any)
 	local model = container("Start")
 	for _, child in map:GetChildren() do
 		if table.find(o.keep, child.Name) then
+			-- What the vehicle stood on stays behind.
+			local apron = child:FindFirstChild("Apron")
+			if apron then
+				hidden[apron] = child
+				apron.Parent = nil
+			end
 			continue
 		end
 		if not child:IsA("BasePart") and child:FindFirstChild("Floor") then

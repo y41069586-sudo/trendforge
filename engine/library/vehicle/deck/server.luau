@@ -45,10 +45,14 @@ function S:Crew(): { Player }
 	for p in crew do
 		table.insert(list, p)
 	end
-	table.sort(list, function(a, b)
+	table.sort(list, function(a: Player, b: Player)
 		return a.UserId < b.UserId
 	end)
 	return list
+end
+-- Another system tells this person what to do, see core/troubles.
+function S:Busy(_p: Player): boolean
+	return false
 end
 function S:Aboard(p: Player): boolean
 	return crew[p] ~= nil
@@ -58,6 +62,14 @@ function S:Progress(): number
 end
 function S:Push(key: string, effect: any?)
 	effects[key] = effect
+end
+-- Something hits it from one side, everybody feels that at once.
+function S:Kick(degrees: number)
+	local f = S.fly
+	if f.phase == "flying" and f.y > 25 then
+		f.roll = math.clamp(f.roll + degrees, -48, 48)
+		S.net:Send("all", "deck-kick", { roll = degrees })
+	end
 end
 function S:Break(index: number)
 	local e = S.fly.engines[index]
@@ -200,8 +212,9 @@ local function finish(crashed: boolean)
 	S.over = true
 	local f = S.fly
 	local strip = S.rules.over(S.strips, f.x, f.side)
-	local reached = strip ~= nil and strip.at == S.goal.at
 	local touch = if f.touch then table.clone(f.touch) else nil
+	-- Where it came down counts, not how far it rolled.
+	local reached = touch ~= nil and touch.name == S.goal.name
 	if touch then
 		touch.grade = S.rules.grade(f.hardest, S.cfg)
 	end
@@ -213,7 +226,7 @@ local function finish(crashed: boolean)
 		stars = if crashed then 0 else S.rules.stars(touch, S:Whole(), reached),
 		crashed = crashed,
 		reached = reached,
-		place = if strip then strip.name else "the middle of nowhere",
+		place = if touch and touch.name ~= "" then touch.name elseif strip then strip.name else "the middle of nowhere",
 		sink = if touch then math.round(touch.sink) else 0,
 		grade = if touch then touch.grade else "crash",
 		whole = math.round(S:Whole() * 100),
@@ -261,14 +274,15 @@ local function guide()
 			p:SetAttribute("Objective", if S:Under() then "Nobody is flying!" else "Take the wheel")
 			p:SetAttribute("Hint", "The seat in the nose is free")
 			p:SetAttribute("GoalAt", S.wheel.Position)
-		elseif not S.busy or not S.busy(p) then
+		elseif not S:Busy(p) then
 			p:SetAttribute("Objective", if S:Under() then "Keep " .. S.cfg.name .. " together" else "Hold on")
 			p:SetAttribute("Hint", if S:Under() then "Run to whatever breaks" else pilot.DisplayName .. " starts the engines")
 			p:SetAttribute("GoalAt", nil)
 		end
 	end
 end
-local wants: { [string]: ((any, number) -> boolean)? } = {
+local known = { engine = true, throttle = true, flaps = true, gear = true, brake = true } :: { [string]: boolean }
+local wants: { [string]: (any, number) -> boolean } = {
 	engine = function(f: any, value: number): boolean
 		local e = f.engines[value]
 		if not e or e.broken then
@@ -299,11 +313,10 @@ local wants: { [string]: ((any, number) -> boolean)? } = {
 	end,
 }
 local function drive(p: Player, d: any): boolean
-	local want = wants[d.what]
-	if want == nil or S:Pilot() ~= p or S.over or S.jammed[d.what] then
+	if not known[d.what] or S:Pilot() ~= p or S.over or S.jammed[d.what] then
 		return false
 	end
-	local done = want(S.fly, d.value)
+	local done = wants[d.what](S.fly, d.value)
 	if done then
 		S.Moved:Fire(p, d.what, d.value)
 		publish()
@@ -406,12 +419,16 @@ function S:Start()
 		local f = S.fly
 		local pilot = S:Pilot() ~= nil
 		local lone = not pilot and #S:Crew() == 1
+		S:Push("gust", if f.phase == "flying" then S.rules.gust(S.cfg.rough, S:Progress(), passed) else nil)
 		local event = S.rules.step(f, tick, {
 			x = stick.x, y = stick.y, pilot = pilot, assist = if pilot then S.cfg.assist elseif lone then S.cfg.alone else 0,
 		}, S.rules.sum(effects), S.strips, S.cfg)
 		if event == "lifted" then
 			told = false
+			S.net:Send("all", "deck-up", {})
 			S.Lifted:Fire(S:Crew())
+		elseif event == "hopped" then
+			S.net:Send("all", "deck-touch", { grade = "soft", jolt = 5, sink = 1, kind = "runway", name = "" })
 		elseif event == "touched" then
 			local touch = f.touch
 			if touch.grade == "hard" then
