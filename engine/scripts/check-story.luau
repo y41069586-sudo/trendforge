@@ -6,6 +6,8 @@
 -- Args: place, optional "solo" to play alone, optional "talk" for a diary,
 -- optional "visit" with minutes: writes down until the end what a stranger meets
 -- for the first time and when, like scripts/stranger.luau does for other games.
+-- "film <folder> <from-to,from-to>" writes ten pictures for every second between,
+-- as p sees them: over the shoulder, out of a hiding place or in a scene.
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
@@ -33,6 +35,7 @@ local hiding = world.system("world/hiding")
 local beast = world.system("npc/stalker")
 local lobby = world.system("core/departures")
 local flat = V.new(1, 0, 1)
+local film = table.find(process.args, "film")
 
 local seen = { lines = 0, scenes = 0, scares = 0, struck = 0, lost = 0, freed = 0, wrong = 0, finds = 0, hunted = 0, hid = 0 }
 local diary: { string } = {}
@@ -188,6 +191,125 @@ local function tick(who: any, dt: number)
 		else
 			world.move(who, r.CFrame.new(here + gap.Unit * far))
 			far = 0
+		end
+	end
+end
+if film then
+	local reader = require("./reader")(world, emulator)
+	local eyes = require("./eye")
+	local skin = client.system("world/skin")
+	if skin then
+		-- Sculpted figures are drawn as they are, skins over blocks only cost time.
+		skin.rules.melt = function()
+			return nil
+		end
+	end
+	local folder, parts = process.args[film + 1], {}
+	for from, to in process.args[film + 2]:gmatch("([%d%.]+)%-([%d%.]+)") do
+		table.insert(parts, { tonumber(from) :: number, tonumber(to) :: number })
+	end
+	local last = 0
+	for _, part in parts do
+		last = math.max(last, part[2])
+	end
+	local move, run = world.move, world.run
+	local look, ahead, step = V.new(0, 0, -1), V.new(0, 0, -1), 0
+	local walked, was = 0, at(p)
+	world.move = function(who: any, to: any): any
+		local gap = (to.Position - at(who)) * flat
+		if who ~= p or gap.Magnitude > 4 then
+			return move(who, to)
+		end
+		if gap.Magnitude > 0.05 then
+			look = look:Lerp(gap.Unit, 0.5)
+			look = if look.Magnitude < 0.1 then gap.Unit else look.Unit
+		end
+		return move(who, r.CFrame.lookAt(to.Position, to.Position + look))
+	end
+	local spotted = -10
+	if beast then
+		beast.Spotted:Connect(function()
+			spotted = world.now
+		end)
+	end
+	local function shoot()
+		local camera = world.workspace.CurrentCamera
+		local frame, fov, own = camera.CFrame, camera.FieldOfView, false
+		if camera.CameraType ~= r.Enum.CameraType.Scriptable then
+			fov, own = 70, p.CameraMode == r.Enum.CameraMode.LockFirstPerson
+			if own then
+				-- Through their own eyes, with the small sway of a walk.
+				local eye = at(p) + V.new(0, 1.5 + (if walked > 0.3 then math.sin(step * 2) * 0.12 else 0), 0)
+				frame = r.CFrame.lookAt(eye, eye + ahead * 10 - V.new(0, 0.9, 0))
+				-- Their flashlight hangs on the camera.
+				camera.CFrame = frame
+			end
+		end
+		local wanted = false
+		for _, part in parts do
+			wanted = wanted or world.now >= part[1] and world.now < part[2]
+		end
+		if not wanted then
+			return
+		end
+		if not own and camera.CameraType ~= r.Enum.CameraType.Scriptable then
+			frame = eyes.follow(world, p, r, p:GetAttribute("StartZoom") or 0, ahead).frame
+		end
+		reader.write(string.format("%s/%05d.json", folder, math.round(world.now * 10)), {
+			client = client,
+			wide = 1280,
+			tall = 720,
+			frame = frame,
+			fov = fov,
+			ahead = ahead,
+			first = own,
+			strides = { if walked > 0.3 then math.sin(step) * 0.7 else 0 },
+		})
+	end
+	-- Nobody walks on with a paper before their eyes.
+	local open: any, opened, lit = nil, 0, 0
+	local function putAway()
+		local button: any = nil
+		for _, node in p.PlayerGui:GetDescendants() do
+			if node:IsA("TextButton") and node.Name == "Shut" and node.Visible then
+				local screen = node:FindFirstAncestorOfClass("ScreenGui")
+				button = if screen and screen.Enabled then node else button
+			end
+		end
+		if button ~= open then
+			open, opened = button, world.now
+		elseif open and world.now - opened > 2 then
+			open.Activated.fire()
+		end
+	end
+	world.run = function(seconds: number)
+		while seconds > 0.001 do
+			putAway()
+			-- With a flashlight, but not where its beam would give them away.
+			local torch = client.bindings.RisebrickLight
+			local dark = hiding:Hidden(p) or p:GetAttribute("Watching") == true
+			if torch and story:Now() and (p:GetAttribute("Light") == true) == dark and world.now - lit > 0.5 then
+				lit = world.now
+				torch.fn("RisebrickLight", r.Enum.UserInputState.Begin, {})
+			end
+			local part = math.min(seconds, 0.1)
+			run(part)
+			seconds -= part
+			walked = ((at(p) - was) * flat).Magnitude
+			was = at(p)
+			step += if walked < 4 then walked * 0.55 else 0
+			-- Who is hunted looks back for a moment.
+			local there = beast and world.now - spotted < 1.4 and beast:Where()
+			local goal = if there then (there - was) * flat else look
+			if goal.Magnitude > 0.1 then
+				ahead = ahead:Lerp(goal.Unit, if there then 0.35 else 0.16)
+				ahead = if ahead.Magnitude < 0.05 then goal.Unit else ahead.Unit
+			end
+			shoot()
+			if world.now > last + 1 then
+				print("RISEBRICK_FILM")
+				process.exit(0)
+			end
 		end
 	end
 end

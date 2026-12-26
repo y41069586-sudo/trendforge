@@ -70,6 +70,10 @@ function S:Start()
 				continue
 			end
 			s.moving = s.h.MoveDirection.Magnitude > 0.1
+			-- In a hiding place the flashlight rests and comes back afterwards.
+			local on = s.light
+			local resting = p:GetAttribute("Hidden") == true
+			s.light = on and not resting
 			S.rules.tick(s, dt, s.h.FloorMaterial ~= Enum.Material.Air, s.moving)
 			s.h.WalkSpeed = if s.sprint then S.cfg.speed elseif s.crouch then 8 else 16
 			s.lamp.Enabled = s.light
@@ -77,6 +81,7 @@ function S:Start()
 			p:SetAttribute("Stamina", math.floor(s.stamina))
 			p:SetAttribute("Crouching", s.crouch)
 			p:SetAttribute("Light", s.light)
+			s.light = s.light or on and resting
 		end
 	end
 end

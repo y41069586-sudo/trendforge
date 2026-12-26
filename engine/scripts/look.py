@@ -384,13 +384,24 @@ for far, _, p in sorted(lamps)[: job.get("lamps", 16)]:
     lamp = p["lamp"]
     if far > 220 and job["shots"]:
         break
-    light = bpy.data.lights.new("Lamp", "POINT")
+    # The beam of a flashlight goes where its part looks.
+    beam = lamp.get("angle")
+    light = bpy.data.lights.new("Lamp", "SPOT" if beam else "POINT")
+    if beam:
+        light.spot_size, light.spot_blend = math.radians(beam), 0.45
+        # Beams in Roblox fade slowly, they do not burn a hole into the next wall.
+        light.use_nodes = True
+        nodes = light.node_tree.nodes
+        fade = nodes.new("ShaderNodeLightFalloff")
+        fade.inputs["Strength"].default_value = 0.09
+        light.node_tree.links.new(fade.outputs["Linear"], nodes["Emission"].inputs["Strength"])
     light.color = linear(hexed(lamp["color"]))[:3]
     light.energy = lamp["bright"] * lamp["range"] ** 2 * 0.8
-    light.shadow_soft_size = 2
+    light.shadow_soft_size = 0.2 if beam else 2
     light.use_shadow = bool(lamp["shadows"])
     thing = bpy.data.objects.new("Lamp", light)
-    thing.location = UP @ Vector(p["cframe"][:3])
+    c = p["cframe"]
+    thing.matrix_world = UP.to_4x4() @ Matrix(((c[3], c[4], c[5], c[0]), (c[6], c[7], c[8], c[1]), (c[9], c[10], c[11], c[2]), (0, 0, 0, 1))) if beam else Matrix.Translation(UP @ Vector(c[:3]))
     scene.collection.objects.link(thing)
 sky = bpy.data.worlds.new("Sky")
 sky.use_nodes = True

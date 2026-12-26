@@ -48,10 +48,28 @@ const people = m.figures ?? (m.people ?? []).map((at) => ({ at }));
 const extra = people.flatMap(({ at, big = 1, waves = false }, i) =>
   partsOf(drawKit({ kind: "figure", waves, ...looks[i % looks.length] })).map(
     (p) => {
-      const r = at.slice(3);
+      // Whoever walks swings a leg and the arm of the other side.
+      const side = Math.sign(p.offset[0]);
+      const limb = p.offset[1] < 2 ? 2 : Math.abs(p.offset[0]) > 1.2 ? 4 : 0;
+      const lean = limb
+        ? (m.strides?.[i] ?? 0) * side * (limb === 2 ? 1 : -1)
+        : 0;
+      const [cos, sin] = [Math.cos(lean), Math.sin(lean)];
+      const body = at.slice(3);
+      const r = [0, 1, 2].flatMap((k) => [
+        body[k * 3],
+        body[k * 3 + 1] * cos + body[k * 3 + 2] * sin,
+        body[k * 3 + 2] * cos - body[k * 3 + 1] * sin,
+      ]);
+      const [x, y, z] = p.offset;
+      const swung = [
+        x,
+        limb + (y - limb) * cos - z * sin,
+        (y - limb) * sin + z * cos,
+      ];
       const spot = mul(
-        r,
-        p.offset.map((v) => v * big),
+        body,
+        swung.map((v) => v * big),
       ).map((v, k) => v + at[k] - (k === 1 ? 3 * big : 0));
       const {
         shape,
