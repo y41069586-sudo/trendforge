@@ -11,6 +11,7 @@ import { LAVA_DURATION, LavaObby } from "./lava/LavaObby";
 import { HORROR_DURATION, HorrorGame } from "./horror/HorrorGame";
 import { STEAL_DURATION, StealDragon } from "./steal/StealDragon";
 import { FIRST_DURATION, FirstGame } from "./first/FirstGame";
+import { FILE_DURATION, FreeFile } from "./file/FreeFile";
 import { VOLCANO_SECONDS, Volcano } from "./volcano/Volcano";
 import { VolcanoThumb } from "./volcano/Thumb";
 import { TRAIN_DURATION, TrainGame } from "./train/TrainGame";
@@ -120,6 +121,7 @@ export function RemotionRoot() {
       <Composition id="HorrorGame" component={HorrorGame} durationInFrames={HORROR_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="StealDragon" component={StealDragon} durationInFrames={STEAL_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="FirstGame" component={FirstGame} durationInFrames={FIRST_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="FreeFile" component={FreeFile} durationInFrames={FILE_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="Volcano" component={Volcano} durationInFrames={Math.round(VOLCANO_SECONDS * 60)} fps={60} width={1920} height={1080} />
       <Composition id="KeyboardEmpire" component={Keys} durationInFrames={KEYS_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true }} />
       <Composition id="CakeThumb" component={CakeThumb} durationInFrames={3} fps={30} width={1920} height={1080} />

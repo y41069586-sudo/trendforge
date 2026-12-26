@@ -157,6 +157,10 @@ Eigene Geschichte in `src/steal/`, Titelwörter und Bildreihen kommen aus `src/h
 
 Eigene Geschichte in `src/first/`. Laden, Pizza und Theke sind SVG im Code, die Blockfiguren kommen aus `src/steal/StealDragon.tsx` (`Guy`). Stimme `public/voiceover/first-game.mp3` (nicht eingecheckt), keine Musik. Figur mit `--end 29.8`. Video mit `node scripts/two-render.mjs <out> FirstGame first 6`.
 
+## „This free file teaches Claude how to make Roblox games“ (`FreeFile`, 1080×1920, 60 fps, 44,4 s)
+
+Eigene Geschichte in `src/file/`. Bilder nach `public/props/skill/` kopieren: `cp ../public/skill/art/*.webp public/props/skill/`, dazu `page.webp` (Foto von `risebrick.com/en/skill`, 430×900, 2x). Stimme `public/voiceover/free-file.mp3` (nicht eingecheckt, ElevenLabs „James“, auf −15 LUFS), keine Musik. Figur mit `--end 44.4`. Video mit `node scripts/two-render.mjs <out> FreeFile file 24`.
+
 ## „How to create a Roblox game with AI“ (`TrainGame`, 1080×1920, 60 fps, 31,4 s)
 
 Wüstenzug in `src/train/`, Zeichnungen (Zug, Gleise, Wüste, Kalender, Code-Wand) in `art.tsx`. Stimme `public/voiceover/train-game.mp3` (nicht eingecheckt), keine Musik. Figur mit `--end 32.4`. Video mit `node scripts/two-render.mjs <out> TrainGame train 6`.
