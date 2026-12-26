@@ -24,6 +24,7 @@ local bases: { [string]: { string } } = {
 	Workspace = { "Model", "PVInstance" },
 	Frame = { "GuiObject" },
 	ScrollingFrame = { "GuiObject" },
+	CanvasGroup = { "GuiObject" },
 	TextLabel = { "GuiObject" },
 	ImageLabel = { "GuiObject" },
 	TextBox = { "GuiObject" },

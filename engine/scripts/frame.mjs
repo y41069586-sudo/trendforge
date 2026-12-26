@@ -83,7 +83,9 @@ const job = {
   samples: Number(process.env.SAMPLES ?? 14),
   sky: night ? air : "3fa9ff",
   horizon: air,
-  ambient: m.ambient ?? (night ? 0.75 * Math.min(2, (m.air.open ?? 0.73) / 0.73) : 0.85),
+  ambient:
+    m.ambient ??
+    (night ? 0.75 * Math.min(2, (m.air.open ?? 0.73) / 0.73) : 0.85),
   sun: [-0.4, 0.8, 0.5],
   sunny: night ? 2 : 3.4,
   extra,
@@ -124,6 +126,13 @@ const faces = fonts
   })
   .join("");
 const pictures = [];
+/** The sculpted meshes this small picture needs. */
+const drawn = (picture) =>
+  Object.fromEntries(
+    picture.parts
+      .filter((p) => p.drawn && m.drawings?.[p.drawn])
+      .map((p) => [p.drawn, m.drawings[p.drawn]]),
+  );
 const boxes = m.screen
   .map((r) => {
     const gone =
@@ -166,7 +175,12 @@ const boxes = m.screen
     }
     let canvas = "";
     if (r.picture) {
-      pictures.push({ ...r.picture, w: r.w, h: r.h });
+      pictures.push({
+        ...r.picture,
+        w: r.w,
+        h: r.h,
+        drawings: drawn(r.picture),
+      });
       canvas = `<canvas id="p${pictures.length - 1}" width="${Math.ceil(r.w * 2)}" height="${Math.ceil(r.h * 2)}"></canvas>`;
     }
     return `<div title="${esc(r.name)}" style="${css.join(";")}">${fill}${canvas}${words}</div>`;
@@ -216,6 +230,27 @@ function paint(list) {
     const v = p.camera,
       lens = 1 / Math.tan((p.fov * Math.PI) / 360);
     const quads = [];
+    const tint = (hex) =>
+      [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    // In a dark window only the outline of somebody is seen.
+    const dark = tint(p.ambient ?? "ffffff").every((v) => v < 0.35);
+    const shone = (no) =>
+      Math.max(
+        0,
+        -no.reduce((s, q, i) => s + q * p.from[i], 0) /
+          (Math.hypot(...p.from) || 1),
+      );
+    const see = (q) => {
+      const d = q.map((s, i) => s - v[i]);
+      const x = d[0] * v[3] + d[1] * v[6] + d[2] * v[9],
+        y = d[0] * v[4] + d[1] * v[7] + d[2] * v[10],
+        z = -(d[0] * v[5] + d[1] * v[8] + d[2] * v[11]);
+      return [
+        p.w / 2 + ((x / z) * lens * p.h) / 2,
+        p.h / 2 - ((y / z) * lens * p.h) / 2,
+        z,
+      ];
+    };
     const ring = (k, count) => {
       const a = (2 * Math.PI * k) / count;
       return [Math.cos(a), Math.sin(a)];
@@ -294,6 +329,57 @@ function paint(list) {
     };
     for (const part of p.parts) {
       if (part.clear >= 1) continue;
+      const shape = p.drawings[part.drawn];
+      if (shape) {
+        const a = part.at;
+        const turn = (u) =>
+          [0, 1, 2].map(
+            (i) =>
+              a[3 + i * 3] * u[0] + a[4 + i * 3] * u[1] + a[5 + i * 3] * u[2],
+          );
+        const three = (list, n) => list.slice(n * 3, n * 3 + 3);
+        const low = tint(p.ambient),
+          high = tint(p.light);
+        for (let k = 0; k < shape.faces.length; k += 3) {
+          const own = shape.faces.slice(k, k + 3);
+          const no = turn(
+            [0, 1, 2].map((i) =>
+              own.reduce((s, n) => s + shape.normal[n * 3 + i] / 3, 0),
+            ),
+          );
+          const spots = own.map((n) =>
+            see(
+              turn(three(shape.at, n).map((s, i) => s * part.size[i])).map(
+                (s, i) => s + a[i],
+              ),
+            ),
+          );
+          const shade = part.glow
+            ? [1, 1, 1]
+            : low.map((s, i) => s + high[i] * shone(no) * (dark ? 1 : 0.35));
+          quads.push([
+            (spots[0][2] + spots[1][2] + spots[2][2]) / 3,
+            spots,
+            shade
+              .map((s, i) =>
+                Math.min(
+                  255,
+                  Math.round(
+                    s *
+                      255 *
+                      own.reduce((t, n) => t + shape.color[n * 3 + i] / 3, 0),
+                  ),
+                )
+                  .toString(16)
+                  .padStart(2, "0"),
+              )
+              .join(""),
+            1,
+            part.clear,
+          ]);
+        }
+        continue;
+      }
       const form =
         part.mesh === "Sphere" || part.shape === "Ball"
           ? "ball"

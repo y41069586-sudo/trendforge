@@ -224,6 +224,14 @@ local function save_(name: string, free: boolean?, from: any?, bare: boolean?)
 			drawings[tostring(p.drawn)] = drawing(p.drawn)
 		end
 	end
+	local screen = if bare then {} else client.rects(wide, tall, true)
+	for _, rect in screen do
+		for _, p in if rect.picture then rect.picture.parts else {} do
+			if p.drawn and not drawings[tostring(p.drawn)] then
+				drawings[tostring(p.drawn)] = drawing(p.drawn)
+			end
+		end
+	end
 	local camera = world.workspace.CurrentCamera
 	local frame, fov = camera.CFrame, camera.FieldOfView
 	if free then
@@ -245,7 +253,7 @@ local function save_(name: string, free: boolean?, from: any?, bare: boolean?)
 		air = { color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime, saturation = grade and grade.Saturation or 0, exposure = light.ExposureCompensation, contrast = grade and grade.Contrast or 0,
 			-- How far shadows are open, measured against the colour of the air.
 			open = if air then (light.OutdoorAmbient.R + light.OutdoorAmbient.G + light.OutdoorAmbient.B) / math.max(0.05, air.Color.R + air.Color.G + air.Color.B) else nil },
-		screen = if bare then {} else client.rects(wide, tall, true),
+		screen = screen,
 	}))
 	print(name, #parts)
 end

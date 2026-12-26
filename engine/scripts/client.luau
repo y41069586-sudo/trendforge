@@ -291,7 +291,9 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 					mesh = if mesh then mesh.MeshType.Name else "",
 					size = { part.Size.X, part.Size.Y, part.Size.Z },
 					at = { part.CFrame:GetComponents() },
-					color = part.Color:ToHex(),
+					-- A sculpted mesh brings its colours in its corners.
+					color = if part.Color then part.Color:ToHex() else "ffffff",
+					drawn = part:GetAttribute("Drawn"),
 					glow = part.Material == r.Enum.Material.Neon,
 					clear = part.Transparency,
 				})
@@ -334,7 +336,15 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 			end
 			return x + at.X.Scale * w + at.X.Offset - anchor.X * nw, y + at.Y.Scale * h + at.Y.Offset - anchor.Y * nh, nw, nh, clip
 		end
-		local function visit(node: any, x: number, y: number, w: number, h: number, layer: number, scroll: any)
+		local function visit(node: any, x: number, y: number, w: number, h: number, layer: number, scroll: any, faded: number?)
+			-- What lies in a group fades with it.
+			local seen = faded or 1
+			if i.data[node].class == "CanvasGroup" then
+				seen *= 1 - (node.GroupTransparency or 0)
+			end
+			if seen <= 0 then
+				return
+			end
 			-- Only a part of a list is on the screen, the rest is reached by scrolling.
 			if i.data[node].class == "ScrollingFrame" then
 				scroll = { y, y + h, x, x + w }
@@ -440,6 +450,11 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 					tones = nil
 				end
 				local words = (c:IsA("TextLabel") or c:IsA("TextButton")) and c.Text or ""
+				if pictures and words ~= "" and (c.MaxVisibleGraphemes or -1) >= 0 then
+					local till = utf8.offset(words, c.MaxVisibleGraphemes + 1)
+					words = if till then words:sub(1, till - 1) else words
+				end
+				local solid = if i.data[c].class == "CanvasGroup" then seen * (1 - (c.GroupTransparency or 0)) else seen
 				table.insert(out, {
 					name = c:GetFullName():gsub("^.-PlayerGui%.", ""),
 					class = c.ClassName,
@@ -459,7 +474,7 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 					align = words ~= "" and c.TextXAlignment.Name or "Center",
 					bold = if i.data[c].props.Font then c.Font.Name else "",
 					textColor = words ~= "" and c.TextColor3:ToHex() or "",
-					textClear = words ~= "" and c.TextTransparency or 0,
+					textClear = if words ~= "" then 1 - (1 - c.TextTransparency) * solid else 0,
 					-- A gradient is measured in its middle, where text lies.
 					color = if tones then tones[math.ceil(#tones / 2)].Value:ToHex() else c.BackgroundColor3:ToHex(),
 					tones = if tones and pictures then { tones[1].Value:ToHex(), tones[#tones].Value:ToHex() } else nil,
@@ -468,14 +483,14 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 					clip = scroll,
 					veil = if pictures and shade and (#shade.Transparency.Keypoints > 2 or shade.Transparency.Keypoints[1].Value ~= shade.Transparency.Keypoints[2].Value) then { shade.Rotation, table.unpack(veils(shade)) } else nil,
 					slope = if shade then shade.Rotation else 90,
-					clear = c.BackgroundTransparency,
+					clear = 1 - (1 - c.BackgroundTransparency) * solid,
 					round = if corner then corner.CornerRadius.Offset + corner.CornerRadius.Scale * math.min(cw, ch) else 0,
 					letters = if c:FindFirstChild("Letters") then c.Letters.Thickness else 0,
 					stroke = if stroke and stroke.Transparency < 1 then stroke.Color:ToHex() else "",
 					strokeSize = if stroke then stroke.Thickness else 0,
 					image = c:IsA("ImageLabel") and c.Image or "",
 				})
-				visit(c, cx, cy, cw, ch, layer + (c.ZIndex or 1), scroll)
+				visit(c, cx, cy, cw, ch, layer + (c.ZIndex or 1), scroll, seen)
 			end
 		end
 		for _, s in gui:GetChildren() do
