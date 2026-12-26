@@ -220,7 +220,7 @@ local function finish(crashed: boolean)
 	end
 	local list = {}
 	for _, l in S.cfg.loose do
-		table.insert(list, { name = l.name, left = not gone[l.model] })
+		table.insert(list, { name = l.name, model = l.model, left = not gone[l.model] })
 	end
 	local report = {
 		stars = if crashed then 0 else S.rules.stars(touch, S:Whole(), reached),

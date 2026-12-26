@@ -1,7 +1,7 @@
 {
   "id": "world/passing",
   "title": "Land that passes by",
-  "summary": "The world outside of a vehicle that stands still in Roblox: ground, water, strips, clouds, storm and models pass under and around it, tilt when it banks and fall away when it climbs. For planes, trains, ships, airships and lifts whose passengers walk around on board without jitter. Client only: :Open({at = CFrame on the ground below the vehicle looking the way it goes, high = studs from there to its middle, strips = {{name, kind, at, length, width}}, distance, keep = {ids of areas that stay}}) hides the map on this device and takes the places of the map along as the start, :Draw({x, y, side, heading, pitch, roll}, dt) every frame, :Close() brings the map back, :Leg() what lies below now. Used by vehicle/deck. What lies on the way is drawn with models of world.site.models.",
+  "summary": "The world outside of a vehicle that stands still in Roblox: shaped land (mountains, mesas, dunes, islands), water, strips, a layer of clouds to climb through, storm and models pass under and around it, tilt when it banks and fall away when it climbs. For planes, trains, ships, airships and lifts whose passengers walk around on board without jitter. Client only: :Open({at = CFrame on the ground below the vehicle looking the way it goes, high = studs from there to its middle, strips = {{name, kind, at, length, width}}, distance, keep = {ids of areas that stay}}) hides the map on this device and takes the places of the map along as the start, :Draw({x, y, side, heading, pitch, roll}, dt) every frame, :Close() brings the map back, :Leg() what lies below now. Used by vehicle/deck. What lies on the way is drawn with models of world.site.models.",
   "genres": [
     "any"
   ],
@@ -25,7 +25,9 @@
           "models": [],
           "each": 8,
           "clouds": 4,
-          "storm": false
+          "storm": false,
+          "relief": "flat",
+          "cover": 0
         }
       ],
       "description": "What lies below, in the order of the way",
@@ -105,6 +107,26 @@
             "type": "boolean",
             "default": false,
             "description": "Gusts, lightning and rain"
+          },
+          "relief": {
+            "type": "enum",
+            "values": [
+              "flat",
+              "dunes",
+              "hills",
+              "mountains",
+              "mesas",
+              "islands"
+            ],
+            "default": "flat",
+            "description": "Shape of the land beside the way: flat fields, dunes, hills, mountains with snow, tables of red rock, or a sea with islands (ground is then the colour of the water). Around strips it is always level"
+          },
+          "cover": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "description": "How closed the layer of clouds is one climbs through. 0 none, 0.5 many holes, 1 closed like over a storm"
           }
         }
       }
@@ -115,6 +137,13 @@
       "max": 10,
       "default": 6,
       "description": "Pieces of 700 studs that exist at once. Fewer are lighter for phones"
+    },
+    "layer": {
+      "type": "number",
+      "min": 0,
+      "max": 900,
+      "default": 340,
+      "description": "Where the layer of clouds lies, in studs as one sees them. 340 is reached at a height of about 180 on the instruments"
     }
   }
 }

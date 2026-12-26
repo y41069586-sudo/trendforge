@@ -42,4 +42,69 @@ return function(t: any)
 		t.expect({ M.part(s, 2) }).toEqual({ 1400, 1900 })
 		t.expect((M.part(s, 3))).toBeNil()
 	end)
+	t.test("mountains rise beside the way and never on a strip", function()
+		local legs = { leg(0, { relief = "mountains" }) }
+		local strips = { { name = "Home", kind = "runway", at = 0, length = 1400, width = 80 } }
+		local top = 0
+		for x = 0, 9000, 90 do
+			for side = -900, 900, 60 do
+				local h = M.high(legs, strips, 20000, x, side)
+				top = math.max(top, h)
+				if x <= 1400 and math.abs(side) <= 60 then
+					t.expect(math.abs(h) < 0.01).toBe(true)
+				elseif math.abs(side) <= 60 then
+					t.expect(h < 45).toBe(true)
+				end
+			end
+		end
+		t.expect(top > 240).toBe(true)
+	end)
+	t.test("every land has a shape without cracks between two pieces", function()
+		for name in M.reliefs do
+			local legs = { leg(0, { relief = name }), leg(12, { relief = "islands", ground = "2f7f94" }) }
+			local o = { legs = legs, strips = {}, distance = 20000, index = 2, from = -1000, to = 1000 }
+			local a = M.land(o)
+			o.index = 3
+			local b = M.land(o)
+			local n = #a.at / 3
+			t.expect(#a.normal).toBe(#a.at)
+			t.expect(#a.color).toBe(#a.at)
+			t.expect(n < 1500).toBe(true)
+			local cols = n / 21
+			for c = 1, cols do
+				t.expect(math.abs(a.at[(20 * cols + c) * 3 - 1] - b.at[c * 3 - 1]) < 0.001).toBe(true)
+			end
+			for _, f in a.faces do
+				t.expect(f >= 1 and f <= n).toBe(true)
+			end
+			for _, v in a.color do
+				t.expect(v >= -0.001 and v <= 1.001).toBe(true)
+			end
+		end
+	end)
+	t.test("the layer of clouds follows the cover and closes over a storm", function()
+		local function count(cover: number): number
+			return #M.layer({ legs = { leg(0, { cover = cover }) }, distance = 20000, index = 4, from = -1000, to = 1000 }).faces
+		end
+		t.expect(count(0)).toBe(0)
+		t.expect(count(0.75) > 0 and count(0.75) < count(1)).toBe(true)
+		t.expect(M.inside(400, 400, 0.8) > 0.9).toBe(true)
+		t.expect(M.inside(600, 400, 0.8)).toBe(0)
+		t.expect(M.inside(400, 0, 0.8)).toBe(0)
+	end)
+	t.test("a cloud is closed, round above and flat below", function()
+		local a = M.puff(3)
+		local low, high = 0, 0
+		for i = 2, #a.at, 3 do
+			low, high = math.min(low, a.at[i]), math.max(high, a.at[i])
+		end
+		t.expect(high > 0.5 and low > -0.45).toBe(true)
+		t.expect(#a.faces / 3 > 800).toBe(true)
+	end)
+	t.test("the land falls away faster the higher one is", function()
+		t.expect(M.tall(40)).toBe(40)
+		t.expect(M.tall(60)).toBe(60)
+		t.expect(M.tall(400) > 500).toBe(true)
+		t.expect(M.tall(200) < M.tall(210)).toBe(true)
+	end)
 end

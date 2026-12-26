@@ -150,9 +150,19 @@ function S:Start()
 	mark.BackgroundColor3 = accent
 	mark.BorderSizePixel = 0
 	mark.Parent = goal
-	local title = words(goal, UDim2.new(1, -34, 0.56, -6), UDim2.fromOffset(22, 6), 18)
+	local from = 22
+	if style:Painted() then
+		-- A sign one recognises at once instead of a line.
+		mark.Visible = false
+		from = 58
+		local badge = style:Badge(goal, "flag", accent)
+		badge.AnchorPoint = Vector2.new(0, 0.5)
+		badge.Position = UDim2.new(0, 10, 0.5, 0)
+		badge.Size = UDim2.fromOffset(40, 40)
+	end
+	local title = words(goal, UDim2.new(1, -12 - from, 0.56, -6), UDim2.fromOffset(from, 6), 18)
 	title.Name = "Title"
-	local hint = words(goal, UDim2.new(1, -34, 0.44, -4), UDim2.new(0, 22, 0.56, 0), 13)
+	local hint = words(goal, UDim2.new(1, -12 - from, 0.44, -4), UDim2.new(0, from, 0.56, 0), 13)
 	hint.Name = "Hint"
 	hint.TextColor3 = style.colors.soft
 
@@ -295,9 +305,9 @@ function S:Start()
 		local long = #text > 34 or #more > 38
 		goal.Size = UDim2.new(0.44, 0, 0, if #more > 90 then 90 elseif long then 74 else 58)
 		local share = if #more > 90 then 0.38 elseif #more > 38 then 0.46 else 0.56
-		title.Size = if more ~= "" then UDim2.new(1, -34, share, -6) else UDim2.new(1, -34, 1, -12)
-		hint.Size = UDim2.new(1, -34, 1 - share, -4)
-		hint.Position = UDim2.new(0, 22, share, 0)
+		title.Size = if more ~= "" then UDim2.new(1, -12 - from, share, -6) else UDim2.new(1, -12 - from, 1, -12)
+		hint.Size = UDim2.new(1, -12 - from, 1 - share, -4)
+		hint.Position = UDim2.new(0, from, share, 0)
 		goal.Visible = text ~= "" and style:Quiet("Goal", text .. more)
 		task.wait(S.cfg.refresh)
 	end

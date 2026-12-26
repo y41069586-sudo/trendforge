@@ -321,7 +321,7 @@ function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
 		if s.gearWanted > 0 and s.y > 40 then
 			return "Wheels up", "They slow you down"
 		elseif s.y < 160 then
-			return "Climb", "Get above the hills"
+			return "Climb", "Up through the clouds into clear air"
 		end
 		return "On course", goal.name .. " in " .. math.ceil(left / math.max(60, s.vx) / 10) * 10 .. " seconds"
 	end

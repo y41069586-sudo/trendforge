@@ -1,6 +1,7 @@
 --!strict
 -- Moves the land past a vehicle that stands still. The map of the game rests
 -- while somebody travels, only on their own device.
+local AssetService = game:GetService("AssetService")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
 local S = {} :: any
@@ -13,6 +14,9 @@ local open: any = nil
 local now = 0
 local flash = 0
 local folder: Folder
+local puffs: { any } = {}
+local far: any = nil
+local since = 0
 
 local function block(parent: Instance, name: string, size: Vector3, at: CFrame, color: Color3, material: Enum.Material): Part
 	local part = Instance.new("Part")
@@ -86,15 +90,128 @@ local function strip(model: Model, s: any, a: number, b: number)
 		end
 	end
 end
-local function cloud(model: Model, thing: any)
-	local base = CFrame.new(thing.side, thing.y, -thing.x) * CFrame.Angles(0, math.rad(thing.turn), 0)
-	for i, spot in { { 0, 0, 0, 92, 26, 54 }, { -34, -5, 8, 58, 18, 42 }, { 38, -4, -6, 66, 20, 44 }, { 8, 12, 4, 46, 22, 34 } } do
-		local part = block(model, "Cloud", Vector3.new(spot[4], spot[5], spot[6]) * thing.scale, base * CFrame.new(spot[1] * thing.scale, spot[2] * thing.scale, spot[3] * thing.scale), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
-		part.Transparency = if i == 1 then 0.12 else 0.2
-		local mesh = Instance.new("SpecialMesh")
-		mesh.MeshType = Enum.MeshType.Sphere
-		mesh.Parent = part
+local function rest()
+	-- Never more than a few milliseconds of a frame.
+	if os.clock() - since > 0.004 then
+		task.wait()
+		since = os.clock()
 	end
+end
+-- Turns points into a mesh and says where its middle lies. Nil where the
+-- experience does not allow meshes at run time.
+local function mould(sheet: any): (any, Vector3)
+	if S.plain or #sheet.faces == 0 then
+		return nil, Vector3.zero
+	end
+	local lo: any, hi: any = Vector3.new(1e9, 1e9, 1e9), Vector3.new(-1e9, -1e9, -1e9)
+	for i = 1, #sheet.at, 3 do
+		local v = Vector3.new(sheet.at[i], sheet.at[i + 1], sheet.at[i + 2])
+		lo, hi = lo:Min(v), hi:Max(v)
+	end
+	local center: Vector3 = (lo + hi) / 2
+	local ok, made = pcall(function()
+		local shape = assert(AssetService:CreateEditableMesh(), "No memory for a mesh")
+		local points, normals, colors = {}, {}, {}
+		for i = 1, #sheet.at, 3 do
+			table.insert(points, shape:AddVertex(Vector3.new(sheet.at[i], sheet.at[i + 1], sheet.at[i + 2]) - center))
+			table.insert(normals, shape:AddNormal(Vector3.new(sheet.normal[i], sheet.normal[i + 1], sheet.normal[i + 2])))
+			table.insert(colors, shape:AddColor(Color3.new(math.clamp(sheet.color[i], 0, 1), math.clamp(sheet.color[i + 1], 0, 1), math.clamp(sheet.color[i + 2], 0, 1)), 1))
+			if i % 150 == 1 then
+				rest()
+			end
+		end
+		for i = 1, #sheet.faces, 3 do
+			local a, b, c = sheet.faces[i], sheet.faces[i + 1], sheet.faces[i + 2]
+			local face = shape:AddTriangle(points[a], points[b], points[c])
+			shape:SetFaceNormals(face, { normals[a], normals[b], normals[c] })
+			shape:SetFaceColors(face, { colors[a], colors[b], colors[c] })
+			if i % 300 == 1 then
+				rest()
+			end
+		end
+		-- A fixed copy does not count against the small budget of the device.
+		local content = (Content :: any).fromObject(shape)
+		local solid, answer = pcall(function()
+			return (AssetService :: any):CreateDataModelContentAsync(content)
+		end)
+		local part = AssetService:CreateMeshPartAsync(if solid and answer then answer else content, { CollisionFidelity = Enum.CollisionFidelity.Box })
+		if solid and answer then
+			shape:Destroy()
+		end
+		part.Anchored = true
+		-- Smooth, or land and clouds would show the grain of plastic.
+		part.Material = Enum.Material.SmoothPlastic
+		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+		part.CastShadow = false
+		return part
+	end)
+	if not ok then
+		S.plain = true
+		S.reason = tostring(made)
+		return nil, center
+	end
+	return made :: MeshPart, center
+end
+local function round(model: Model, name: string, size: Vector3, at: CFrame, color: Color3, clear: number)
+	local part = block(model, name, size, at, color, Enum.Material.SmoothPlastic)
+	part.Transparency = clear
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = part
+end
+-- Where a thing of a piece belongs right now, the piece may have moved on.
+local function join(piece: Piece, part: BasePart, at: CFrame)
+	part.CFrame = (piece.model.PrimaryPart :: BasePart).CFrame * piece.at:Inverse() * at
+	part.Parent = piece.model
+end
+local function cloud(piece: Piece, thing: any)
+	local at = CFrame.new(thing.side, thing.y, -thing.x) * CFrame.Angles(0, math.rad(thing.turn), 0)
+	local kind = thing.pick
+	if puffs[kind] == nil then
+		puffs[kind] = false
+		puffs[kind] = mould(S.rules.puff(kind)) or false
+	end
+	local master = puffs[kind]
+	if master then
+		local part = master:Clone()
+		part.Name = "Cloud"
+		part.Size = master.Size * 78 * thing.scale
+		part.CastShadow = false
+		join(piece, part, at)
+		return
+	end
+	local model = container("Cloud")
+	for i, spot in { { 0, 0, 0, 92, 26, 54 }, { -34, -5, 8, 58, 18, 42 }, { 38, -4, -6, 66, 20, 44 }, { 8, 12, 4, 46, 22, 34 } } do
+		round(model, "Cloud", Vector3.new(spot[4], spot[5], spot[6]) * thing.scale, CFrame.new(spot[1] * thing.scale, spot[2] * thing.scale, spot[3] * thing.scale), Color3.new(1, 1, 1), if i == 1 then 0.12 else 0.2)
+	end
+	model:PivotTo((piece.model.PrimaryPart :: BasePart).CFrame * piece.at:Inverse() * at)
+	model.Parent = piece.model
+end
+-- Land without meshes: level ground, patches and round hills.
+local function simple(piece: Piece, index: number, leg: any)
+	local long: number = S.rules.long
+	local start = index * long
+	local color = Color3.fromHex(leg.ground)
+	local wet = leg.relief == "islands" or leg.material == "Water"
+	local material = if wet then Enum.Material.Glass else (Enum.Material :: any)[leg.material]
+	local model = container("Plain")
+	for i = -1, 1 do
+		block(model, "Ground", Vector3.new(2000, 6, long + 2), CFrame.new(i * 2000, -3.4 - (index % 2) * 0.05, -(start + long / 2)), color, material)
+	end
+	local roll = S.rules.dice(index * 17 + 3)
+	for i = 1, 7 do
+		local shade = color:Lerp(if i % 2 == 0 then Color3.new(0, 0, 0) else Color3.new(1, 1, 1), 0.07 + roll() * 0.06)
+		block(model, "Patch", Vector3.new(60 + roll() * 260, 0.3, 50 + roll() * 170), CFrame.new((roll() - 0.5) * 1500, -0.4, -(start + roll() * long)) * CFrame.Angles(0, roll() * 0.5, 0), shade, material)
+	end
+	for i = 1, 10 do
+		local x, side = start + roll() * long, (if i % 2 == 0 then 1 else -1) * (260 + roll() * 1300)
+		local high = S.rules.high(S.cfg.legs, open.strips, open.distance, x, side)
+		if high > 24 then
+			round(model, "Hill", Vector3.new(high * 3.4, high * 2, high * 3.4), CFrame.new(side, -2, -x), color:Lerp(Color3.new(0, 0, 0), 0.12 + roll() * 0.12), 0)
+		end
+	end
+	model:PivotTo((piece.model.PrimaryPart :: BasePart).CFrame * piece.at:Inverse())
+	model.Parent = piece.model
 end
 local function make(index: number): Piece
 	local long: number = S.rules.long
@@ -102,23 +219,16 @@ local function make(index: number): Piece
 	-- Everything of a piece is drawn from its own beginning, so numbers stay small.
 	local start = index * long
 	local leg = S.cfg.legs[S.rules.leg(S.cfg.legs, start / open.distance * 100)]
-	local ground = Color3.fromHex(leg.ground)
-	local water = leg.material == "Water"
-	local material = if water then Enum.Material.Glass else (Enum.Material :: any)[leg.material]
-	block(model, "Ground", Vector3.new(5200, 6, long + 2), CFrame.new(0, -3.3 - (index % 2) * 0.05, -(start + long / 2)), ground, material)
-	if not water then
-		-- Large patches in close tones show how fast the ground runs by.
-		local roll = S.rules.dice(index * 17 + 3)
-		for i = 1, 7 do
-			local wide, deep = 60 + roll() * 260, 50 + roll() * 170
-			local shade = ground:Lerp(if i % 2 == 0 then Color3.new(0, 0, 0) else Color3.new(1, 1, 1), 0.07 + roll() * 0.06)
-			local side = (roll() - 0.5) * 1500
-			block(model, "Patch", Vector3.new(wide, 0.3, deep), CFrame.new(side, -0.3, -(start + roll() * long)) * CFrame.Angles(0, roll() * 0.5, 0), shade, material)
+	local wet = S.rules.sea(S.cfg.legs, index, open.distance)
+	if wet or leg.material == "Water" then
+		local color = Color3.fromHex(wet or leg.ground)
+		for i = -1, 1 do
+			block(model, "Sea", Vector3.new(2000, 2, long + 1), CFrame.new(i * 2000, -2.4 - (index % 2) * 0.05, -(start + long / 2)), color, Enum.Material.Glass)
 		end
-	else
 		local roll = S.rules.dice(index * 17 + 5)
-		for _ = 1, 9 do
-			block(model, "Wave", Vector3.new(40 + roll() * 70, 0.3, 3 + roll() * 3), CFrame.new((roll() - 0.5) * 1100, -0.2, -(start + roll() * long)), ground:Lerp(Color3.new(1, 1, 1), 0.28), Enum.Material.SmoothPlastic)
+		for _ = 1, 16 do
+			local wide = 30 + roll() * 70
+			block(model, "Wave", Vector3.new(wide, 0.3, 2 + roll() * 3), CFrame.new((roll() - 0.5) * 1300, -1.35, -(start + roll() * long)) * CFrame.Angles(0, roll() * 0.4 - 0.2, 0), color:Lerp(Color3.new(1, 1, 1), 0.3 + roll() * 0.25), Enum.Material.SmoothPlastic)
 		end
 	end
 	for _, s in open.strips do
@@ -127,16 +237,51 @@ local function make(index: number): Piece
 			strip(model, s, a, b)
 		end
 	end
-	for _, thing in S.rules.clouds(index, leg) do
-		if thing.x > 1400 then
-			cloud(model, thing)
-		end
-	end
 	model.Parent = folder
 	local piece = { model = model, at = CFrame.new(0, 0, -start) }
 	;(model.PrimaryPart :: BasePart).CFrame = piece.at
-	-- Things stand up a few per frame, so the flight stays smooth.
+	local o = { legs = S.cfg.legs, strips = open.strips, distance = open.distance, index = index, from = 0, to = 0, rest = rest }
+	local shift = CFrame.new(0, 0, -start)
+	-- Land, clouds and things come over many frames, so the flight stays smooth.
 	task.spawn(function()
+		local function gone(): boolean
+			return not model.Parent or not open
+		end
+		local layers = {}
+		-- No side of a part may be longer than 2048 studs.
+		for _, side in { { -1000, 1000 }, { -3000, -1000 }, { 1000, 3000 } } do
+			o.from, o.to = side[1], side[2]
+			local part, center = mould(S.rules.land(o))
+			if gone() then
+				return
+			elseif not part then
+				simple(piece, index, leg)
+				break
+			end
+			part.Name = "Land"
+			part.Material = if leg.relief == "islands" or leg.material == "Water" then Enum.Material.Sand else (Enum.Material :: any)[leg.material]
+			join(piece, part, shift * CFrame.new(center) * CFrame.new(0, -0.35, 0))
+			table.insert(layers, side)
+		end
+		local low = if S.cfg.layer > 0 then S.cfg.layer else 0
+		for _, side in if low > 0 then layers else {} do
+			o.from, o.to = side[1], side[2]
+			local part, center = mould(S.rules.layer(o))
+			if gone() then
+				return
+			elseif part then
+				part.Name = "Layer"
+				join(piece, part, shift * CFrame.new(center) * CFrame.new(0, low, 0))
+			end
+		end
+		for _, thing in S.rules.clouds(index, leg, low) do
+			if thing.x > 1400 then
+				cloud(piece, thing)
+				if gone() then
+					return
+				end
+			end
+		end
 		for i, thing in S.rules.things(index, leg, open.strips) do
 			if thing.x < 1300 and home then
 				continue
@@ -144,7 +289,7 @@ local function make(index: number): Piece
 			if i % 3 == 0 then
 				task.wait()
 			end
-			if not model.Parent then
+			if gone() then
 				return
 			end
 			local made = S.models:Make(leg.models[thing.pick], { plain = true, scale = thing.scale })
@@ -153,8 +298,8 @@ local function make(index: number): Piece
 					part.CastShadow = false
 				end
 			end
-			local root = model.PrimaryPart :: BasePart
-			made:PivotTo(root.CFrame * piece.at:Inverse() * CFrame.new(thing.side, -0.2, -thing.x) * CFrame.Angles(0, math.rad(thing.turn), 0))
+			local y = math.max(-1.5, S.rules.high(S.cfg.legs, open.strips, open.distance, thing.x, thing.side))
+			made:PivotTo((model.PrimaryPart :: BasePart).CFrame * piece.at:Inverse() * CFrame.new(thing.side, y - 0.4, -thing.x) * CFrame.Angles(0, math.rad(thing.turn), 0))
 			made.Parent = model
 		end
 	end)
@@ -170,9 +315,32 @@ local function air(): Atmosphere
 end
 local function mood(leg: any, seconds: number)
 	local color = Color3.fromHex(leg.sky)
-	local info = TweenInfo.new(seconds)
-	TweenService:Create(air(), info, { Color = color, Decay = color:Lerp(Color3.new(0, 0, 0), 0.3), Density = leg.haze, Haze = 1.2 }):Play()
-	TweenService:Create(Lighting, info, { ClockTime = leg.clock, OutdoorAmbient = color:Lerp(Color3.new(1, 1, 1), 0.4) }):Play()
+	-- The air itself is mixed every frame, see `weather`.
+	S.to = { color = color, haze = leg.haze, cover = leg.cover or 0, seconds = seconds }
+	S.air = S.air or { color = color, haze = leg.haze, cover = leg.cover or 0 }
+	TweenService:Create(Lighting, TweenInfo.new(seconds), { ClockTime = leg.clock }):Play()
+end
+-- Thick air near the ground, white inside of the clouds, clear and dark blue above.
+local function weather(tall: number, dt: number)
+	local to, now_ = S.to, S.air
+	local k = math.clamp(dt * 3 / math.max(0.5, to.seconds), 0, 1)
+	now_.color = now_.color:Lerp(to.color, k)
+	now_.haze += (to.haze - now_.haze) * k
+	now_.cover += (to.cover - now_.cover) * k
+	local layer = S.cfg.layer
+	local inside = S.rules.inside(tall, layer, now_.cover)
+	local above = math.clamp((tall - layer - 40) / 260, 0, 1) * (if layer > 0 then 1 else 0)
+	local storm = S.cfg.legs[now].storm
+	local clean = now_.color:Lerp(Color3.fromRGB(150, 199, 240), above * 0.75)
+	local mist = if storm and tall < layer then Color3.fromRGB(150, 156, 170) else Color3.fromRGB(236, 241, 247)
+	local color = clean:Lerp(mist, inside)
+	local a = air()
+	a.Color = color
+	a.Decay = color:Lerp(Color3.fromRGB(62, 96, 150), 0.35 * (1 - inside))
+	a.Density = now_.haze * (1 - 0.35 * above) + (0.93 - now_.haze) * inside
+	a.Haze = 1.2 * (1 - above * 0.6) + 6 * inside
+	Lighting.OutdoorAmbient = color:Lerp(Color3.new(1, 1, 1), 0.4)
+	S.inside = inside
 end
 function S:Leg(): any
 	return S.cfg.legs[now]
@@ -191,6 +359,20 @@ function S:Open(o: any)
 	local a = air()
 	S.before = { clock = Lighting.ClockTime, ambient = Lighting.OutdoorAmbient, exposure = Lighting.ExposureCompensation, air = { Color = a.Color, Decay = a.Decay, Density = a.Density, Haze = a.Haze } }
 	local map = workspace:WaitForChild("Map")
+	-- Behind everything lies plain ground up to the haze.
+	far = block(folder, "Far", Vector3.new(2000, 2, 2000), CFrame.identity, Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
+	local stretch = Instance.new("SpecialMesh")
+	stretch.MeshType = Enum.MeshType.Brick
+	stretch.Scale = Vector3.new(9, 1, 9)
+	stretch.Parent = far
+	S.sky = Lighting:FindFirstChildOfClass("Sky")
+	if not S.sky then
+		S.sky = Instance.new("Sky")
+		S.sky.Parent = Lighting
+		S.lent = true
+	end
+	S.turned = S.sky.SkyboxOrientation
+	S.air = nil
 	local model = container("Start")
 	for _, child in map:GetChildren() do
 		if table.find(o.keep, child.Name) then
@@ -238,6 +420,13 @@ function S:Close()
 		w.part:Destroy()
 	end
 	table.clear(wisps)
+	far:Destroy()
+	if S.lent then
+		S.sky:Destroy()
+		S.lent = nil
+	else
+		S.sky.SkyboxOrientation = S.turned
+	end
 	for child, parent in hidden do
 		child.Parent = parent
 	end
@@ -252,11 +441,17 @@ function S:Draw(p: any, dt: number)
 		return
 	end
 	local middle: CFrame = o.at * CFrame.new(0, o.high, 0)
-	local own = CFrame.new(p.side, p.y + o.high, -p.x)
+	local tall = S.rules.tall(p.y)
+	-- The land falls away faster than the numbers say, so the nose shows more, too.
+	local steep = math.deg(math.atan2(p.climb or 0, math.max(40, p.speed or 0)))
+	local shown = math.deg(math.atan2((p.climb or 0) * S.rules.slope(p.y), math.max(40, p.speed or 0)))
+	S.extra = (S.extra or 0) + (math.clamp((shown * 1.9 - steep) * 0.85, -8, 13) - (S.extra or 0)) * (1 - math.exp(-dt * 2.2))
+	local own = CFrame.new(p.side, tall + o.high, -p.x)
 		* CFrame.Angles(0, -math.rad(p.heading), 0)
-		* CFrame.Angles(math.rad(p.pitch), 0, 0)
+		* CFrame.Angles(math.rad(p.pitch + S.extra), 0, 0)
 		* CFrame.Angles(0, 0, -math.rad(p.roll))
 	local world = middle * own:Inverse()
+	S.world = world
 	local from, to = S.rules.near(p.x, S.cfg.thin)
 	for index, piece in pieces do
 		if index < from or index > to then
@@ -287,12 +482,19 @@ function S:Draw(p: any, dt: number)
 		mood(S.cfg.legs[leg], if now == 0 then 0.5 else 7)
 		now = leg
 	end
+	weather(tall, dt)
+	-- The sky leans with the land, otherwise two horizons would cross each other.
+	local rx, ry, rz = (world.Rotation * o.at.Rotation:Inverse()):ToEulerAnglesYXZ()
+	S.sky.SkyboxOrientation = Vector3.new(math.deg(rx), math.deg(ry), math.deg(rz))
+	far.CFrame = world * CFrame.new(0, -46, -p.x)
+	local below = S.cfg.legs[now]
+	far.Color = Color3.fromHex(below.ground):Lerp(S.air.color, 0.45)
 	local quick = p.speed or 0
 	for _, w in wisps do
 		local z = w.at.Z + quick * w.quick * dt * 1.6
 		w.at = Vector3.new(w.at.X, w.at.Y, if z > 200 then z - 400 else z)
 		w.part.CFrame = middle * CFrame.new(w.at)
-		w.part.Transparency = if quick > 60 and p.y > 30 then 0.55 + math.abs(w.at.Z) / 450 else 1
+		w.part.Transparency = if quick > 60 and p.y > 30 then 0.72 - 0.35 * S.inside + math.abs(w.at.Z) / 450 else 1
 	end
 	if S.cfg.legs[now].storm and p.y > 5 then
 		flash -= dt

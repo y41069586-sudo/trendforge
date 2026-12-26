@@ -102,6 +102,8 @@ const job = {
   bounces: Number(process.env.BOUNCES ?? 4),
   sky: night ? air : "3fa9ff",
   horizon: air,
+  density: m.air.density,
+  lean: m.air.lean,
   ambient:
     m.ambient ??
     (night ? 0.75 * Math.min(2, (m.air.open ?? 0.73) / 0.73) : 0.85),
@@ -152,8 +154,23 @@ const drawn = (picture) =>
       .filter((p) => p.drawn && m.drawings?.[p.drawn])
       .map((p) => [p.drawn, m.drawings[p.drawn]]),
   );
-const boxes = m.screen
-  .map((r) => {
+/** Pictures the game painted itself, as the browser wants them, with their tint. */
+const sheets = new Map();
+for (const { sheet: s } of [...m.screen, ...m.tags.flatMap((t) => t.boxes ?? [])]) {
+  if (!s?.file) continue;
+  s.key = s.file + s.tint;
+  if (sheets.has(s.key)) continue;
+  const raw = Buffer.from(readFileSync(s.file));
+  const tint = [0, 2, 4].map((i) => parseInt(s.tint.slice(i, i + 2), 16) / 255);
+  if (tint.some((v) => v < 1))
+    for (let i = 0; i < raw.length; i++)
+      if (i % 4 < 3) raw[i] = Math.round(raw[i] * tint[i % 4]);
+  const png = await sharp(raw, { raw: { width: s.w, height: s.h, channels: 4 } })
+    .png()
+    .toBuffer();
+  sheets.set(s.key, `data:image/png;base64,${png.toString("base64")}`);
+}
+const box = (r) => {
     const gone =
       r.clip &&
       (r.y > r.clip[1] ||
@@ -166,7 +183,17 @@ const boxes = m.screen
       css.push(`border-radius:${Math.min(r.round, r.w / 2, r.h / 2)}px`);
     if (r.turn) css.push(`transform:rotate(${r.turn}deg)`);
     let fill = "";
-    if (r.clear < 1) {
+    if (r.sheet?.key) {
+      const at = sheets.get(r.sheet.key);
+      const [cut, k] = r.sheet.slice ?? [];
+      // Corners shrink together where a plate is smaller than both of them.
+      const wide = cut
+        ? Math.round(Math.min(cut * k, r.w / 2, r.h / 2))
+        : 0;
+      fill = cut
+        ? `<i style="border:${wide}px solid transparent;border-image:url(${at}) ${cut} fill stretch;opacity:${1 - r.sheet.clear}"></i>`
+        : `<i style="background:url(${at}) 0 0/100% 100%;opacity:${1 - r.sheet.clear}"></i>`;
+    } else if (r.clear < 1 && !r.painted) {
       const paint = r.tones
         ? `linear-gradient(${r.slope + 90}deg,#${r.tones[0]},#${r.tones[1]})`
         : "#" + r.color;
@@ -179,7 +206,7 @@ const boxes = m.screen
         : "";
       fill = `<i style="background:${paint};opacity:${1 - r.clear};${mask}"></i>`;
     }
-    if (r.stroke && r.strokeSize && (r.clear < 1 || r.class !== "TextLabel"))
+    if (r.stroke && r.strokeSize && !r.painted && (r.clear < 1 || r.class !== "TextLabel"))
       css.push(`box-shadow:0 0 0 ${r.strokeSize}px #${r.stroke}`);
     if (r.clip) {
       const [t, b, l, rr] = r.clip;
@@ -203,8 +230,8 @@ const boxes = m.screen
       canvas = `<canvas id="p${pictures.length - 1}" width="${Math.ceil(r.w * 2)}" height="${Math.ceil(r.h * 2)}"></canvas>`;
     }
     return `<div title="${esc(r.name)}" style="${css.join(";")}">${fill}${canvas}${words}</div>`;
-  })
-  .join("");
+};
+const boxes = m.screen.map(box).join("");
 // Names above finds and players hang in the world.
 const right = [c[3], c[6], c[9]],
   up = cross(right, ahead);
@@ -253,6 +280,7 @@ const tags = m.tags
       h: t.h * scale + t.pixels[1],
       deep,
       lines: t.lines,
+      boxes: t.boxes,
     };
   })
   .filter(
@@ -261,6 +289,8 @@ const tags = m.tags
   )
   .sort((a, b) => b.deep - a.deep)
   .map((t) => {
+    if (t.boxes)
+      return `<div style="left:${t.x - t.w / 2}px;top:${t.y - t.h / 2}px;width:${t.w}px;height:${t.h}px">${t.boxes.map(box).join("")}</div>`;
     const lines = t.lines.reduce((n, l) => n + l.text.split("\n").length, 0);
     // Letters that do not grow with their box keep the size they have.
     const fixed = t.lines.every((l) => l.size) ? t.lines[0].size : 0;

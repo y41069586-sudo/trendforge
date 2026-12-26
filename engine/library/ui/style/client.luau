@@ -10,6 +10,7 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["ui/style"]
 	S.presence = cfg.presence
 	S.size = S.rules.size(cfg.presence)
+	S.paint = ctx.systems["ui/paint"]
 	S.colors = {}
 	S.Acted = Instance.new("BindableEvent")
 	for _, key in { "panel", "ink", "soft", "accent", "second", "edge" } do
@@ -42,6 +43,80 @@ end
 function S:On(color: Color3): Color3
 	return if S.rules.light(color.R, color.G, color.B) then Color3.new(1, 1, 1) else Color3.fromRGB(14, 16, 20)
 end
+-- What everything is made of in this game. Nothing for plain ones, for lists and
+-- padded nodes, there a picture would become one of the rows.
+function S:Painted(): boolean
+	return S.paint ~= nil and not S.paint.off and S.paint.rules.plates[S.cfg.material] ~= nil
+end
+local function look(color: Color3): any
+	local function hue(c: Color3): { number }
+		return { c.R, c.G, c.B }
+	end
+	return { panel = hue(color), ink = hue(S.colors.ink), accent = hue(S.colors.accent), second = hue(S.colors.second), edge = hue(S.colors.edge), corner = S.cfg.corner }
+end
+local function plated(frame: any)
+	if not frame.Parent or frame.BackgroundTransparency >= 0.99 or frame:GetAttribute("Painted") then
+		return
+	end
+	for _, c in frame:GetChildren() do
+		if c:IsA("UIGridStyleLayout") or c:IsA("UIPadding") then
+			return
+		end
+	end
+	local shade = frame:FindFirstChildOfClass("UIGradient")
+	local color: any = frame.BackgroundColor3
+	if shade then
+		local points = shade.Color.Keypoints
+		color = points[math.ceil(#points / 2)].Value
+	end
+	local rules, kind = S.paint.rules, S.cfg.material
+	local sheet = Instance.new("ImageLabel")
+	sheet.Name = "Skin"
+	sheet.BackgroundTransparency = 1
+	sheet.BorderSizePixel = 0
+	sheet.Active = false
+	sheet.ZIndex = 0
+	sheet.AnchorPoint = Vector2.new(0.5, 0.5)
+	sheet.Position = UDim2.fromScale(0.5, 0.5)
+	sheet.ScaleType = Enum.ScaleType.Slice
+	sheet.SliceCenter = Rect.new(rules.slice, rules.slice, rules.side - rules.slice, rules.side - rules.slice)
+	-- Small plates have small rivets and a narrow rim.
+	local function fit()
+		local least = math.min(frame.AbsoluteSize.X, frame.AbsoluteSize.Y)
+		local k = math.clamp((if least > 0 then least else 88) / ((rules.slice - rules.room) * 2 + 8), 0.12, 0.5)
+		sheet.SliceScale = k
+		sheet.Size = UDim2.new(1, rules.room * 2 * k, 1, rules.room * 2 * k)
+	end
+	fit()
+	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	sheet.Parent = frame
+	S.paint:Fill(sheet, `plate {kind} {color:ToHex()}`, function()
+		return rules.plate(kind, look(color), S.paint.rest)
+	end, function(ok)
+		if not ok then
+			sheet:Destroy()
+			return
+		end
+		frame:SetAttribute("Painted", true)
+		frame.BackgroundTransparency = 1
+		if shade then
+			shade.Enabled = false
+		end
+		local edge = frame:FindFirstChild("Edge")
+		if edge and edge:IsA("UIStroke") then
+			edge.Transparency = 1
+		end
+	end)
+end
+-- A round sign that is painted: a flag, a drop, a flame, see ui/paint.
+function S:Badge(parent: Instance, sign: string, color: Color3, share: number?): ImageLabel
+	local l = S.paint:Label(parent, "Badge")
+	local part = math.floor(math.clamp(share or 1, 0, 1) * 12 + 0.5) / 12
+	S.paint:Fill(l, `badge {sign} {color:ToHex()} {part}`, function()
+		return S.paint.rules.badge(96, sign, part, { color.R, color.G, color.B }, S.paint.rest)
+	end)
+	return l
+end
 function S:Panel(frame: any, role: string?)
 	local cfg = S.cfg
 	frame.BackgroundColor3 = S.colors.panel
@@ -49,6 +124,10 @@ function S:Panel(frame: any, role: string?)
 	frame.BorderSizePixel = 0
 	child(frame, "UICorner").CornerRadius = UDim.new(0, cfg.corner)
 	border(frame, 0.6)
+	if S:Painted() and frame:IsA("Frame") then
+		-- Whoever builds it may still give it another colour first.
+		task.defer(plated, frame)
+	end
 end
 function S:Text(label: any, role: string?)
 	label.Font = if role == "title" or role == "value" then fonts.title else fonts.body
@@ -128,7 +207,8 @@ end
 -- Toy bricks, stripes, boards or a screen: the relief of all larger surfaces.
 function S:Skin(node: any, size: Vector2, gap: number?, strength: number?)
 	local kind: string = S.cfg.surface
-	if kind == "none" then
+	-- Real material has a relief of its own, only toys keep their studs.
+	if kind == "none" or S:Painted() and S.cfg.material ~= "toy" then
 		return
 	end
 	local skin = Instance.new("Frame")
@@ -138,8 +218,9 @@ function S:Skin(node: any, size: Vector2, gap: number?, strength: number?)
 	skin.ClipsDescendants = true
 	skin.Active = false
 	local amount = strength or 1
-	local bright = S.rules.light(S.colors.panel.R, S.colors.panel.G, S.colors.panel.B)
-	for _, spot in S.rules.relief(kind, size.X, size.Y, gap or 40) do
+	local own: any = S
+	local bright = own.rules.light(own.colors.panel.R, own.colors.panel.G, own.colors.panel.B)
+	for _, spot in own.rules.relief(kind, size.X, size.Y, gap or 40) do
 		local bump = Instance.new("Frame")
 		bump.Name = "Bump"
 		bump.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -157,13 +238,13 @@ function S:Skin(node: any, size: Vector2, gap: number?, strength: number?)
 			shade.Color = ColorSequence.new(white, black)
 			shade.Parent = bump
 		elseif kind == "grid" then
-			bump.BackgroundColor3 = S.colors.accent
+			bump.BackgroundColor3 = own.colors.accent
 			bump.BackgroundTransparency = 1 - 0.09 * amount
 		elseif kind == "planks" then
 			bump.BackgroundColor3 = black
 			bump.BackgroundTransparency = 1 - 0.3 * amount
 		else
-			bump.BackgroundColor3 = if bright then white else S.colors.edge
+			bump.BackgroundColor3 = if bright then white else own.colors.edge
 			bump.BackgroundTransparency = 1 - 0.07 * amount
 		end
 		if kind == "studs" or kind == "dots" then
@@ -250,6 +331,7 @@ function S:Button(button: any, main: boolean?, tone: Color3?)
 	local solid = main or tone ~= nil
 	local flat = cfg.depth == 0
 	local face: any = button
+	local keycap: ImageLabel? = nil
 	button:SetAttribute("Styled", true)
 	button.AutoButtonColor = false
 	button.BorderSizePixel = 0
@@ -269,6 +351,25 @@ function S:Button(button: any, main: boolean?, tone: Color3?)
 		face.Active = false
 		S:Round(face)
 		S:Raise(face, color)
+		if S:Painted() then
+			local rules, kind = S.paint.rules, cfg.material
+			local cap = S.paint:Label(face, "Skin")
+			cap.ScaleType = Enum.ScaleType.Slice
+			cap.SliceCenter = Rect.new(rules.keySlice, rules.keySlice, rules.keySide - rules.keySlice, rules.keySide - rules.keySlice)
+			cap.SliceScale = 0.5
+			cap.ImageColor3 = color:Lerp(white, 0.12)
+			S.paint:Fill(cap, `key {kind}`, function()
+				return rules.key(kind, cfg.corner, S.paint.rest)
+			end, function(ok)
+				if ok then
+					keycap = cap
+					face.BackgroundTransparency = 1
+					cap.ImageColor3 = color:Lerp(white, 0.12)
+				else
+					cap:Destroy()
+				end
+			end)
+		end
 	end
 	-- The words lie on the face and move with it. Inset leaves room for a picture.
 	local label = child(button, "TextLabel", "Say")
@@ -308,6 +409,9 @@ function S:Button(button: any, main: boolean?, tone: Color3?)
 		else
 			button.BackgroundColor3 = color:Lerp(black, 0.45)
 			S:Raise(face, color)
+			if keycap then
+				keycap.ImageColor3 = color:Lerp(white, 0.12)
+			end
 		end
 		S:Over(label, color)
 	end)
@@ -422,6 +526,7 @@ function S:Fade(node: Instance, shown: boolean, seconds: number)
 		local props: { string } = if n:IsA("UIStroke")
 			then { "Transparency" }
 			elseif n:IsA("TextLabel") or n:IsA("TextButton") then clear
+			elseif n:IsA("ImageLabel") then { "ImageTransparency" }
 			elseif n:IsA("GuiObject") then { "BackgroundTransparency" }
 			else {}
 		if #props == 0 then
@@ -437,6 +542,9 @@ function S:Fade(node: Instance, shown: boolean, seconds: number)
 		end
 		local goal: { [string]: any } = {}
 		for key, value in was do
+			if key == "BackgroundTransparency" and n:GetAttribute("Painted") then
+				value = 1
+			end
 			goal[key] = if shown then value else 1
 			if shown then
 				(n :: any)[key] = 1

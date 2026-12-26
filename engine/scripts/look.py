@@ -310,7 +310,42 @@ def surface(name):
     return m
 
 
+def hazed(m):
+    """Air between the camera and a thing. How thick Roblox draws it is a guess."""
+    thick = job.get("density")
+    if not thick or m.get("Hazed"):
+        return m
+    m["Hazed"] = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    out = next(k for k in n if k.type == "OUTPUT_MATERIAL")
+    if not out.inputs[0].links:
+        return m
+    last = out.inputs[0].links[0].from_socket
+    view = n.new("ShaderNodeCameraData")
+    far, fade, mix, air = n.new("ShaderNodeMath"), n.new("ShaderNodeMath"), n.new("ShaderNodeMixShader"), n.new("ShaderNodeEmission")
+    far.operation, fade.operation = "MULTIPLY", "SUBTRACT"
+    # Thin air reaches far, thick air closes within a street.
+    far.inputs[1].default_value = -(thick * 0.0011 + max(0, thick - 0.55) * 0.04)
+    l.new(view.outputs["View Distance"], far.inputs[0])
+    power = n.new("ShaderNodeMath")
+    power.operation = "EXPONENT"
+    l.new(far.outputs[0], power.inputs[0])
+    fade.inputs[0].default_value = 1
+    l.new(power.outputs[0], fade.inputs[1])
+    air.inputs[0].default_value = (*linear(hexed(job.get("horizon", "c9ecff"))), 1)
+    air.inputs[1].default_value = job.get("ambient", 0.85)
+    l.new(fade.outputs[0], mix.inputs[0])
+    l.new(last, mix.inputs[1])
+    l.new(air.outputs[0], mix.inputs[2])
+    l.new(mix.outputs[0], out.inputs[0])
+    return m
+
+
 def veiled(m, clear):
+    return hazed(faded(m, clear))
+
+
+def faded(m, clear):
     if clear <= 0:
         return m
     n, l = m.node_tree.nodes, m.node_tree.links
@@ -424,6 +459,7 @@ for p in sculpted:
     pose = Matrix((c[3:6], c[6:9], c[9:12])).to_4x4() @ Matrix.Diagonal((*p["size"], 1))
     pose.translation = Vector(c[:3])
     thing.matrix_world = UP.to_4x4() @ pose
+    thing.visible_shadow = not p.get("lit")
     scene.collection.objects.link(thing)
 
 ink = bpy.data.materials.new("Ink")
@@ -521,7 +557,18 @@ back = n["Background"]
 back.inputs[1].default_value = job.get("ambient", 0.85)
 coord, split, ramp = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeSeparateXYZ"), n.new("ShaderNodeValToRGB")
 l.new(coord.outputs["Generated"], split.inputs[0])
-l.new(split.outputs[2], ramp.inputs[0])
+lean = job.get("lean")
+if lean and any(lean):
+    # The sky leans with the land. Y first, then X, then Z, as Roblox turns it.
+    a, b, c = (math.radians(v) for v in lean)
+    turned = Matrix.Rotation(b, 3, "Y") @ Matrix.Rotation(a, 3, "X") @ Matrix.Rotation(c, 3, "Z")
+    up = n.new("ShaderNodeVectorMath")
+    up.operation = "DOT_PRODUCT"
+    up.inputs[1].default_value = UP @ (turned @ Vector((0, 1, 0)))
+    l.new(coord.outputs["Generated"], up.inputs[0])
+    l.new(up.outputs["Value"], ramp.inputs[0])
+else:
+    l.new(split.outputs[2], ramp.inputs[0])
 top = linear(hexed(job.get("sky", "3fa9ff")))
 low = linear(hexed(job.get("horizon", "c9ecff")))
 ramp.color_ramp.elements[0].color = (*low, 1)
@@ -540,7 +587,7 @@ if job.get("save"):
     # The finished place for scripts/film-scene.py.
     bpy.ops.wm.save_as_mainfile(filepath=job["save"])
 camera = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
-camera.data.clip_end = 6000
+camera.data.clip_end = 16000
 scene.collection.objects.link(camera)
 scene.camera = camera
 for shot in job["shots"]:

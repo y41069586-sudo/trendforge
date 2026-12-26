@@ -12,7 +12,7 @@ local ui: any = {}
 local plan: any = nil
 local state: any = nil
 -- Where the plane is drawn, always a little behind the numbers of the server.
-local at = { x = 0, y = 0, side = 0, heading = 0, pitch = 0, roll = 0, speed = 0 }
+local at = { x = 0, y = 0, side = 0, heading = 0, pitch = 0, roll = 0, speed = 0, climb = 0 }
 local seen = 0
 local report: any = nil
 local spins: { { parts: { any }, at: CFrame, turn: number, index: number } } = {}
@@ -43,12 +43,8 @@ local function words(parent: Instance, name: string, size: UDim2, position: UDim
 	l.Parent = parent
 	return l
 end
-local function round(f: Instance, by: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, by)
-	c.Parent = f
-end
 local green, red, amber = Color3.fromRGB(96, 214, 118), Color3.fromRGB(232, 74, 58), Color3.fromRGB(240, 176, 66)
+local chalk = Color3.fromRGB(244, 241, 226)
 
 local function ask(what: string, value: number)
 	S.net:Ask("deck", { what = what, value = value }, function(ok)
@@ -57,8 +53,9 @@ local function ask(what: string, value: number)
 			return
 		end
 		S.style:Act("deny")
-		if ui.levers[what] then
-			S.style:Shake(ui.levers[what])
+		local lever = if what == "brake" then ui.brake elseif ui.levers[what] then ui.levers[what].frame else nil
+		if lever then
+			S.style:Shake(lever)
 		end
 	end)
 end
@@ -81,21 +78,33 @@ local function push(value: number)
 	hand = math.clamp(value, 0, 1)
 end
 
-local function button(parent: Instance, name: string, size: UDim2, position: UDim2, done: () -> ()): TextButton
-	local b = Instance.new("TextButton")
-	b.Name = name
-	b.Size, b.Position = size, position
-	b.TextSize = 15
-	b.Text = name
-	b.Parent = parent
-	S.style:Button(b, false)
-	b.Activated:Connect(function()
-		done()
+-- The strip with the way ahead: where from, where to, and what lies between.
+local function route(gui: Instance)
+	local style, gauges = S.style, S.gauges
+	local way = gauges:Board(gui, "Way", 420, 36)
+	way.frame.AnchorPoint = Vector2.new(0.5, 1)
+	way.frame.Position = UDim2.new(0.5, 0, 1, -6)
+	local line = frame(way.frame, "Line", UDim2.new(1, -104, 0, 4), UDim2.new(0, 22, 0.5, 0), Vector2.new(0, 0.5))
+	line.BackgroundColor3 = style.colors.ink:Lerp(style.colors.panel, 0.6)
+	local done = frame(line, "Done", UDim2.fromScale(0, 1), UDim2.new())
+	done.BackgroundColor3 = style.colors.accent
+	local mark = frame(line, "Mark", UDim2.fromOffset(26, 26), UDim2.fromScale(0, 0.5), Vector2.new(0.5, 0.5))
+	mark.BackgroundColor3 = style.colors.ink
+	mark.ZIndex = 3
+	local ink: Color3 = style.colors.ink
+	S.paint:Fill(S.paint:Label(mark, "Plane"), `mark plane {ink:ToHex()}`, function()
+		return S.paint.rules.mark(64, "plane", { ink.R, ink.G, ink.B }, S.paint.rest)
+	end, function(ok)
+		mark.BackgroundTransparency = if ok then 1 else 0
+		if not ok then
+			mark.Size = UDim2.fromOffset(12, 12)
+		end
 	end)
-	return b
+	ui.way, ui.line, ui.done, ui.mark, ui.stops = way, line, done, mark, {}
+	ui.left = gauges:Words(way, "Left", 342, 4, 64, 28, 15, "value")
 end
 local function build()
-	local style = S.style
+	local style, gauges = S.style, S.gauges
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Deck"
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -105,109 +114,83 @@ local function build()
 	gui.Enabled = false
 	gui.Parent = player:WaitForChild("PlayerGui")
 	ui.gui = gui
-	-- The way: where from, where to, and what lies between.
-	local way = frame(gui, "Way", UDim2.new(0.34, 0, 0, 34), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1))
-	local least = Instance.new("UISizeConstraint")
-	least.MinSize, least.MaxSize = Vector2.new(230, 34), Vector2.new(430, 34)
-	least.Parent = way
-	style:Panel(way)
-	local line = frame(way, "Line", UDim2.new(1, -96, 0, 6), UDim2.new(0, 16, 0.5, 0), Vector2.new(0, 0.5))
-	line.BackgroundColor3 = style.colors.ink:Lerp(style.colors.panel, 0.65)
-	round(line, 3)
-	local done = frame(line, "Done", UDim2.fromScale(0, 1), UDim2.new())
-	done.BackgroundColor3 = style.colors.accent
-	round(done, 3)
-	local mark = frame(line, "Mark", UDim2.fromOffset(12, 18), UDim2.fromScale(0, 0.5), Vector2.new(0.5, 0.5))
-	mark.BackgroundColor3 = style.colors.ink
-	round(mark, 4)
-	ui.line, ui.done, ui.mark, ui.stops = line, done, mark, {}
-	ui.left = words(way, "Left", UDim2.new(0, 66, 1, -10), UDim2.new(1, -72, 0, 5), 15, "value")
+	route(gui)
 
-	-- The panel in front of the pilot.
-	local dash = frame(gui, "Dash", UDim2.fromOffset(330, 92), UDim2.new(0.5, 0, 1, -50), Vector2.new(0.5, 1))
-	style:Panel(dash, "main")
-	ui.dash = dash
-	local function dial(name: string, x: number): (TextLabel, Frame)
-		local box = frame(dash, name, UDim2.fromOffset(94, 72), UDim2.fromOffset(x, 10))
-		box.BackgroundTransparency = 1
-		local top = words(box, "Title", UDim2.new(1, 0, 0, 15), UDim2.fromOffset(0, 0), 13, "soft")
-		top.Text = name
-		local value = words(box, "Value", UDim2.new(1, 0, 0, 34), UDim2.fromOffset(0, 16), 30, "value")
-		local bar = frame(box, "Bar", UDim2.new(1, -8, 0, 7), UDim2.fromOffset(4, 58))
-		bar.BackgroundColor3 = style.colors.ink:Lerp(style.colors.panel, 0.72)
-		round(bar, 3)
-		local fill = frame(bar, "Fill", UDim2.fromScale(0, 1), UDim2.new())
-		round(fill, 3)
-		return value, fill
-	end
-	ui.speed, ui.speedBar = dial("Speed", 10)
-	ui.height, ui.heightBar = dial("Height", 226)
-	-- Earth and sky the way the plane sees them.
-	local glass = frame(dash, "Horizon", UDim2.fromOffset(104, 74), UDim2.fromOffset(113, 9))
-	glass.BackgroundColor3 = Color3.fromRGB(94, 168, 214)
-	-- Thin strips of ground, because Roblox does not cut off what is turned.
-	local earth = {}
-	for i = 1, 26 do
-		local strip = frame(glass, "Earth", UDim2.new(0, 4, 0.5, 0), UDim2.new(0, (i - 1) * 4, 1, 0), Vector2.new(0, 1))
-		strip.BackgroundColor3 = Color3.fromRGB(150, 98, 52)
-		earth[i] = strip
-	end
-	local wing = frame(glass, "Wing", UDim2.fromOffset(54, 4), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
-	wing.BackgroundColor3 = Color3.fromRGB(255, 236, 170)
-	local nose = frame(glass, "Nose", UDim2.fromOffset(8, 8), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
-	nose.BackgroundColor3 = Color3.fromRGB(255, 236, 170)
-	ui.earth, ui.glass = earth, glass
-	ui.sink = words(glass, "Sink", UDim2.new(1, -8, 0, 15), UDim2.fromOffset(4, 57), 13, "value")
-	ui.sink.TextColor3 = Color3.new(1, 1, 1)
-	-- A phone in the hand is low, there the panel is a strip, or it hides the plane.
-	local eye = workspace.CurrentCamera
-	local function fit()
-		local low = eye.ViewportSize.Y < 500
-		ui.tall = if low then 32 else 74
-		dash.Size = UDim2.fromOffset(330, if low then 42 else 92)
-		glass.Size, glass.Position = UDim2.fromOffset(104, ui.tall), UDim2.fromOffset(113, if low then 5 else 9)
-		ui.sink.Visible = not low
-		for _, box in { dash:FindFirstChild("Speed") :: any, dash:FindFirstChild("Height") :: any } do
-			local title, value = box.Title, box.Value
-			box.Position = UDim2.fromOffset(box.Position.X.Offset, if low then 5 else 10)
-			box.Size = UDim2.fromOffset(94, if low then 32 else 72)
-			title.Size, title.Position = if low then UDim2.fromOffset(44, 22) else UDim2.new(1, 0, 0, 15), UDim2.new()
-			value.Size, value.Position = if low then UDim2.fromOffset(48, 22) else UDim2.new(1, 0, 0, 34), if low then UDim2.fromOffset(45, 0) else UDim2.fromOffset(0, 16)
-			value.TextSize = if low then 20 else 30
-			box.Bar.Size, box.Bar.Position = UDim2.new(1, -8, 0, if low then 5 else 7), UDim2.fromOffset(4, if low then 26 else 58)
+	-- In front of the pilot: how fast, how high, and how it lies in the air.
+	local stall: number, cruise: number = S.cfg.stall, S.cfg.cruise
+	local fast = math.ceil(cruise * 1.5 / 50) * 50
+	local high = math.ceil(S.cfg.ceiling * 1.05 / 100) * 100
+	local n: number = S.cfg.engines
+	-- A phone in the hand is low, there only the three that matter are left.
+	local function dials(low: boolean)
+		if ui.dash then
+			ui.dash.frame:Destroy()
+			ui.power = nil
 		end
+		local size, middle, left = 112, 140, if low then 12 else 104
+		local board = gauges:Board(gui, "Dash", if low then 388 else 572, if low then 156 else 172, "main")
+		board.frame.AnchorPoint = Vector2.new(0.5, 1)
+		local y = if low then 72 else 79
+		ui.speed = gauges:Dial(board, "Speed", left, y - size / 2, size, {
+			to = fast, big = fast // 50, small = 5, title = "Speed",
+			zones = { { from = 0, to = stall, color = red }, { from = stall, to = stall * 1.15, color = amber }, { from = stall * 1.15, to = cruise * 1.2, color = green }, { from = cruise * 1.2, to = fast, color = amber } },
+		})
+		ui.horizon = gauges:Horizon(board, "Horizon", left + size + 6, y - middle / 2, middle)
+		ui.height = gauges:Dial(board, "Height", left + size + middle + 12, y - size / 2, size, {
+			to = high, big = if high % 300 == 0 then 6 else 5, small = 5, title = "Height",
+			zones = { { from = 0, to = 60, color = amber } },
+		})
+		if not low then
+			ui.power = gauges:Dial(board, "Engines", 14, 56, 86, {
+				to = 100, big = 4, small = 5, title = "Power", needle = chalk,
+				zones = { { from = 30, to = 92, color = green }, { from = 92, to = 100, color = amber } },
+			})
+			ui.fuel = gauges:Dial(board, "Fuel", 472, 56, 86, {
+				to = 100, big = 4, small = 2, title = "Fuel", needle = chalk,
+				zones = { { from = 0, to = 20, color = red } },
+			})
+			-- Lamps over the small ones: every engine, too slow, wheels.
+			ui.lamps = {}
+			for i = 1, n do
+				ui.lamps[i] = gauges:Lamp(board, "Engine" .. i, 57 - n * 13 + (i - 1) * 26, 22, 26, green)
+			end
+			ui.slow = gauges:Lamp(board, "Slow", 477, 13, 26, red)
+			ui.down = gauges:Lamp(board, "Down", 527, 13, 26, green)
+			gauges:Words(board, "SlowName", 466, 39, 48, 16, 12).Text = "Slow"
+			gauges:Words(board, "DownName", 516, 39, 48, 16, 12).Text = "Gear"
+		end
+		ui.dash = board
 	end
-	fit()
-	eye:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 
 	-- Levers at the right edge, above the jump button of a phone.
-	local side = frame(gui, "Levers", UDim2.fromOffset(176, 214), UDim2.new(1, -12, 0.42, 0), Vector2.new(1, 0.5))
-	style:Panel(side, "main")
-	ui.side = side
-	ui.levers = {}
-	local slot = Instance.new("TextButton")
-	slot.Name = "Throttle"
-	slot.Size, slot.Position = UDim2.fromOffset(50, 148), UDim2.fromOffset(10, 32)
-	slot.BackgroundColor3 = style.colors.ink:Lerp(style.colors.panel, 0.82)
-	slot.Text = ""
-	slot.AutoButtonColor = false
-	slot.BorderSizePixel = 0
-	round(slot, math.min(10, style.cfg.corner))
-	slot.Parent = side
-	local fuel = frame(slot, "Fill", UDim2.fromScale(1, 0), UDim2.fromScale(0, 1), Vector2.new(0, 1))
-	fuel.BackgroundColor3 = style.colors.accent
-	round(fuel, math.min(10, style.cfg.corner))
-	local knob = frame(slot, "Knob", UDim2.new(1, 8, 0, 18), UDim2.fromScale(0.5, 1), Vector2.new(0.5, 0.5))
-	knob.BackgroundColor3 = style.colors.ink
-	round(knob, 5)
-	ui.fill, ui.knob = fuel, knob
-	local over = words(side, "Power", UDim2.fromOffset(60, 16), UDim2.fromOffset(5, 9), 13, "soft")
-	over.Text = "Throttle"
-	ui.tank = words(side, "Tank", UDim2.fromOffset(60, 16), UDim2.fromOffset(5, 193), 13, "value")
+	local side = gauges:Board(gui, "Levers", 232, 246, "main")
+	side.frame.AnchorPoint = Vector2.new(1, 0.5)
+	side.frame.Position = UDim2.new(1, -12, 0.42, 0)
+	ui.side, ui.levers = side, {}
+	local typed = not UserInputService.TouchEnabled
+	for i, l in {
+		{ id = "throttle", name = "Throttle", key = "E / Q", grip = "ball", notches = 5, color = Color3.fromRGB(208, 52, 40) },
+		{ id = "gear", name = "Wheels", key = "G", grip = "wheel", notches = 2, color = Color3.fromRGB(206, 204, 196) },
+		{ id = "flaps", name = "Flaps", key = "F", grip = "wing", notches = 3, color = Color3.fromRGB(222, 164, 58) },
+	} do
+		local x = 16 + (i - 1) * 68
+		local tall = if typed then 118 else 134
+		gauges:Words(side, l.name .. "Name", x - 5, 16, 74, 16, 13).Text = l.name
+		ui.levers[l.id] = gauges:Lever(side, l.name, x, 36, 64, tall, { grip = l.grip, notches = l.notches, color = l.color, size = if l.id == "throttle" then 0.66 else 0.84 })
+		if typed then
+			gauges:Words(side, l.name .. "Key", x, 155, 64, 16, 13).Text = l.key
+		end
+		if l.id ~= "throttle" then
+			ui.levers[l.id].frame.Activated:Connect(function()
+				S:Pull(l.id)
+			end)
+		end
+	end
+	local slot = ui.levers.throttle.frame
 	local holding = false
 	local function follow(input: any)
-		local y = (input.Position.Y - slot.AbsolutePosition.Y) / math.max(1, slot.AbsoluteSize.Y)
-		push(1 - y)
+		local down = (input.Position.Y - slot.AbsolutePosition.Y) / math.max(1, slot.AbsoluteSize.Y)
+		push(1 - (down - 0.14) / 0.72)
 	end
 	slot.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -225,81 +208,118 @@ local function build()
 			holding = false
 		end
 	end)
-	for i, row in { { "gear", "Wheels" }, { "flaps", "Flaps" }, { "brake", "Brake" } } do
-		ui.levers[row[1]] = button(side, row[2], UDim2.fromOffset(98, 42), UDim2.fromOffset(70, 10 + (i - 1) * 48), function()
-			S:Pull(row[1])
+	-- Keys below: the brake and one switch for every engine.
+	local function key(name: string, x: number, wide: number, done: () -> ()): TextButton
+		local b = Instance.new("TextButton")
+		b.Name, b.Text = name, name
+		b.TextSize = 15
+		gauges:Put(b, side, x, 180, wide, 48)
+		b.Parent = side.frame
+		style:Button(b, false)
+		b.Activated:Connect(function()
+			done()
 		end)
+		return b
 	end
+	ui.brake = key("Brake", 16, 92, function()
+		S:Pull("brake")
+	end)
 	ui.engines = {}
-	local n: number = S.cfg.engines
+	local each = (108 - (n - 1) * 4) / n
 	for i = 1, n do
-		local wide = (98 - (n - 1) * 4) / n
-		local b = button(side, tostring(i), UDim2.fromOffset(wide, 42), UDim2.fromOffset(70 + (i - 1) * (wide + 4), 160), function()
+		ui.engines[i] = key(tostring(i), 112 + (i - 1) * (each + 4), each, function()
 			ask("engine", i)
 		end)
-		ui.engines[i] = b
 	end
 
+	-- The whole thing from above, with a sign wherever something is wrong.
+	local parts = {}
+	for name, list in S.parts do
+		for _, piece in list do
+			table.insert(parts, { part = piece.part, home = piece.home, clear = piece.clear, model = name })
+		end
+	end
+	ui.all = parts
+	local chart = gauges:Board(gui, "Chart", 168, 168)
+	ui.chart = chart
+	ui.plan = gauges:Plan(chart.frame, "Plan", parts, S.base, 288, 288, "plan")
+	gauges:Put(ui.plan.frame, chart, 12, 12, 144, 144)
+
+	local was: boolean? = nil
+	local function fit()
+		local tall = workspace.CurrentCamera.ViewportSize.Y
+		local k = math.clamp(tall / 860, 0.72, 1.15)
+		local low = tall < 500
+		if low ~= was then
+			was = low
+			dials(low)
+		end
+		local board = ui.dash
+		board.Scale(if low then 0.62 else k)
+		side.Scale(if low then 0.84 else k)
+		ui.way.Scale(if low then 0.72 else math.max(0.85, k))
+		chart.Scale(if low then 0.62 else k)
+		board.frame.Position = UDim2.new(0.5, 0, 1, -10 - ui.way.frame.Size.Y.Offset)
+		chart.frame.Position = UDim2.fromOffset(12, if low then 52 else 64)
+	end
+	fit()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+
 	-- After the flight: what is still attached.
-	local card = frame(gui, "Report", UDim2.fromOffset(372, 300), UDim2.new(1, -28, 0.5, 0), Vector2.new(1, 0.5))
+	local card = frame(gui, "Report", UDim2.fromOffset(400, 330), UDim2.new(1, -28, 0.5, 0), Vector2.new(1, 0.5))
 	style:Panel(card, "main")
 	card.Visible = false
 	ui.card = card
 	ui.title = words(card, "Title", UDim2.new(1, -32, 0, 40), UDim2.fromOffset(16, 14), 30, "title")
 	ui.title.TextXAlignment = Enum.TextXAlignment.Left
-	ui.line2 = words(card, "Line", UDim2.new(1, -32, 0, 40), UDim2.fromOffset(16, 100), 16, "body")
+	ui.line2 = words(card, "Line", UDim2.new(0.46, -16, 0, 44), UDim2.fromOffset(16, 112), 16, "body")
 	ui.line2.TextXAlignment = Enum.TextXAlignment.Left
 	ui.line2.TextYAlignment = Enum.TextYAlignment.Top
 	ui.stars = {}
 	for i = 1, 3 do
-		local star = frame(card, "Star" .. i, UDim2.fromOffset(34, 34), UDim2.fromOffset(18 + (i - 1) * 42, 60))
-		star.Size = UDim2.fromOffset(24, 24)
-		round(star, 3)
-		-- Two plates across each other make the points.
-		local cross = frame(star, "Points", UDim2.fromScale(1, 1), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
-		cross.Rotation = 45
-		round(cross, 3)
-		ui.stars[i] = star
+		ui.stars[i] = frame(card, "Star" .. i, UDim2.fromOffset(46, 46), UDim2.fromOffset(16 + (i - 1) * 52, 58))
+		ui.stars[i].BackgroundTransparency = 1
 	end
-	local list = frame(card, "Parts", UDim2.new(1, -32, 0, 136), UDim2.fromOffset(16, 150))
-	list.BackgroundTransparency = 1
-	local grid = Instance.new("UIGridLayout")
-	grid.CellSize, grid.CellPadding = UDim2.new(0.5, -4, 0, 24), UDim2.fromOffset(8, 4)
-	grid.SortOrder = Enum.SortOrder.LayoutOrder
-	grid.Parent = list
-	ui.parts = list
+	ui.lost = words(card, "Lost", UDim2.new(0.42, -8, 0, 150), UDim2.fromOffset(16, 158), 15, "soft")
+	ui.lost.TextXAlignment, ui.lost.TextYAlignment = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
+	-- What came home, seen from above.
+	ui.home = S.gauges:Plan(card, "Home", ui.all, S.base, 400, 400, "large")
+	ui.home.frame.Size, ui.home.frame.Position = UDim2.fromOffset(200, 200), UDim2.new(1, -216, 0, 112)
 end
 local grades = { soft = "Soft as butter", firm = "A firm landing", hard = "That was hard", crash = "Nothing held" }
 local function show(r: any)
 	report = r
 	ui.title.Text = if r.crashed then "Down the hard way" elseif r.reached then "You made it" else "Down in one piece"
-	ui.line2.Text = `{r.place}. {grades[r.grade] or ""}, {r.sink} studs a second. {r.whole}% still attached.`
+	ui.line2.Text = `{r.place}. {grades[r.grade] or ""}.`
+	local gold = Color3.fromRGB(255, 196, 64)
 	for i, star in ui.stars do
-		star.BackgroundColor3 = if i <= r.stars then amber else S.style.colors.ink:Lerp(S.style.colors.panel, 0.75)
-		star.Points.BackgroundColor3 = star.BackgroundColor3
-		if i <= r.stars then
+		star:ClearAllChildren()
+		local won = i <= r.stars
+		S.paint:Fill(S.paint:Label(star, "Tin"), `star {won}`, function()
+			return S.paint.rules.star(96, { gold.R, gold.G, gold.B }, won, S.paint.rest)
+		end, function(ok)
+			if not ok then
+				star.BackgroundTransparency = 0
+				star.BackgroundColor3 = if won then gold else S.style.colors.ink:Lerp(S.style.colors.panel, 0.75)
+			end
+		end)
+		if won then
 			S.style:Pop(star, 1.6)
 		end
 	end
-	for _, old in ui.parts:GetChildren() do
-		if old:IsA("GuiObject") then
-			old:Destroy()
+	local gone, names = {}, {}
+	for _, p in r.parts do
+		if not p.left then
+			gone[p.model] = true
+			table.insert(names, p.name)
 		end
 	end
-	for i, p in r.parts do
-		local row = frame(ui.parts, "Part", UDim2.new(), UDim2.new())
-		row.LayoutOrder = i
-		row.BackgroundTransparency = 1
-		local dot = frame(row, "Dot", UDim2.fromOffset(12, 12), UDim2.fromScale(0, 0.5), Vector2.new(0, 0.5))
-		dot.BackgroundColor3 = if p.left then green else red
-		round(dot, 3)
-		local l = words(row, "Name", UDim2.new(1, -20, 1, 0), UDim2.fromOffset(20, 0), 15, "body")
-		l.TextXAlignment = Enum.TextXAlignment.Left
-		l.Text = p.name .. (if p.left then "" else " is gone")
-		l.TextTransparency = if p.left then 0 else 0.35
+	local list = {}
+	for _, p in ui.all do
+		table.insert(list, { part = p.part, home = p.home, clear = p.clear, gone = gone[p.model] })
 	end
-	-- The card is as long as the list.
-	ui.card.Size = UDim2.fromOffset(372, 164 + math.ceil(#r.parts / 2) * 28)
+	ui.home.Draw(list, table.concat(names, " "))
+	ui.lost.Text = if #names == 0 then "Every part came home." else `{r.whole}% came home. Lost on the way:\n` .. table.concat(names, "\n")
 	ui.card.Visible = true
 	S.style:Pop(ui.card, 1.1)
 	if S.feel then
@@ -336,6 +356,7 @@ local function follow(dt: number)
 	at.pitch += (s.pitch - at.pitch) * quick
 	at.roll += (s.roll - at.roll) * quick
 	at.speed = s.vx
+	at.climb += (s.vy - at.climb) * quick
 end
 local function turnParts(dt: number)
 	for _, spin in spins do
@@ -385,9 +406,24 @@ local function look()
 	end
 	if flies() and view == "outside" then
 		camera.CameraType = Enum.CameraType.Scriptable
-		local eye = base * CFrame.new(0, S.size * 0.44, S.size * 0.98)
-		camera.CFrame = CFrame.lookAt(eye.Position, (base * CFrame.new(0, 0, -S.size * 0.9)).Position)
+		-- It hangs behind the plane and stays level with the land, a little late.
+		-- So one sees the nose rise, the wings bank and the whole plane swing.
+		local k = 1 - math.exp(-(1 / 60) * 3.2)
+		S.trail = S.trail or { pitch = 0, roll = 0, sink = 0 }
+		local trail = S.trail
+		local nose: number = at.pitch + (S.passing.extra or 0)
+		trail.pitch += (nose - trail.pitch) * k
+		trail.roll += (at.roll - trail.roll) * k
+		trail.sink += (state.vy - trail.sink) * k
+		local level = base
+			* CFrame.Angles(0, 0, math.rad(at.roll - trail.roll * 0.12))
+			* CFrame.Angles(-math.rad(nose - trail.pitch * 0.2), 0, 0)
+		local eye = level * CFrame.new(-trail.roll * S.size * 0.008, S.size * (0.36 - math.clamp(trail.sink * 0.012, -0.16, 0.2)), S.size * 1.02)
+		camera.CFrame = CFrame.lookAt(eye.Position, (level * CFrame.new(0, S.size * (trail.sink * 0.004 - 0.1), -S.size * 0.9)).Position, level.UpVector)
 		S.mine = true
+		local jolt = shake * 0.012
+		camera.CFrame *= CFrame.Angles(math.sin(os.clock() * 41) * jolt, math.sin(os.clock() * 37) * jolt, 0)
+		return
 	elseif S.mine then
 		S.mine = false
 		camera.CameraType = Enum.CameraType.Custom
@@ -400,42 +436,54 @@ local function look()
 	local jolt = shake * 0.012
 	camera.CFrame *= CFrame.Angles(math.sin(os.clock() * 41) * jolt, math.sin(os.clock() * 37) * jolt, lean)
 end
+local people = 0
 local function numbers()
 	local s = state
-	ui.done.Size = UDim2.fromScale(math.clamp(at.x / plan.distance, 0, 1), 1)
-	ui.mark.Position = UDim2.fromScale(math.clamp(at.x / plan.distance, 0, 1), 0.5)
-	ui.mark.Rotation = -math.clamp(s.vy * 1.6, -40, 40) + 90
+	local way = math.clamp(at.x / plan.distance, 0, 1)
+	ui.done.Size = UDim2.fromScale(way, 1)
+	ui.mark.Position = UDim2.fromScale(way, 0.5)
+	ui.mark.Rotation = -math.clamp(s.vy * 1.6, -40, 40)
 	local left = math.max(0, plan.strips[#plan.strips].at - at.x) / math.max(60, s.vx)
 	ui.left.Text = if s.phase == "flying" then math.ceil(left) .. " s" else ""
 	local flying = flies() and not report
-	ui.dash.Visible, ui.side.Visible = flying, flying
+	ui.dash.frame.Visible, ui.side.frame.Visible = flying, flying
+	ui.way.frame.Visible, ui.chart.frame.Visible = not report, not report
+	-- Where everybody is, a few times a second.
+	if os.clock() - people > 0.12 then
+		people = os.clock()
+		for _, p in Players:GetPlayers() do
+			local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") and p:GetAttribute("Aboard") then
+				ui.plan.Dot(p, root.Position, if p == player then Color3.fromRGB(255, 214, 66) else chalk, if p == player then 11 else 9)
+			else
+				ui.plan.Clear(p)
+			end
+		end
+	end
 	if not flying then
 		return
 	end
 	local stall: number = S.cfg.stall
-	ui.speed.Text = tostring(math.round(s.vx))
-	ui.speedBar.Size = UDim2.fromScale(math.clamp(s.vx / (S.cfg.cruise * 1.25), 0, 1), 1)
-	ui.speedBar.BackgroundColor3 = if s.vx < stall then red elseif s.vx < stall * 1.15 then amber else green
-	ui.height.Text = tostring(math.round(s.y))
-	ui.heightBar.Size = UDim2.fromScale(math.clamp(s.y / S.cfg.ceiling, 0, 1), 1)
-	ui.heightBar.BackgroundColor3 = if s.y < 60 and s.vy < -14 then red else S.style.colors.accent
-	local slope = math.tan(math.rad(at.roll))
-	for i, strip in ui.earth do
-		strip.Size = UDim2.fromOffset(4, math.clamp(math.round(ui.tall * (0.5 - at.pitch * 0.023) + (i - 13.5) * 4 * slope), 0, ui.tall))
+	ui.speed.Set(s.vx, tostring(math.round(s.vx)), if s.vx < stall and s.phase == "flying" then red else nil)
+	ui.height.Set(s.y, tostring(math.round(s.y)), if s.y < 60 and s.vy < -14 then red else nil)
+	ui.horizon.Set(at.pitch + (S.passing.extra or 0), at.roll)
+	if ui.power then
+		local rpm = 0
+		for i, v in s.rpm do
+			rpm += v / #s.rpm
+			ui.lamps[i].Set(if s.on[i] == 2 then (if os.clock() % 0.6 < 0.3 then red else nil) elseif s.on[i] == 1 then green else nil)
+		end
+		ui.power.Set(rpm)
+		ui.fuel.Set(s.fuel, tostring(math.ceil(s.fuel)), if s.fuel < 20 then red else nil)
+		ui.slow.Set(if s.stall and os.clock() % 0.4 < 0.2 then red else nil)
+		ui.down.Set(if s.gear > 0.95 then green elseif s.gear > 0.05 then amber else nil)
 	end
-	ui.sink.Text = if s.phase == "flying" then (if s.vy >= 0 then "+" else "") .. math.round(s.vy) else ""
-	local throttle = hand or s.throttle
-	ui.fill.Size = UDim2.fromScale(1, throttle)
-	ui.knob.Position = UDim2.fromScale(0.5, 1 - throttle)
-	ui.tank.Text = "Fuel " .. math.ceil(s.fuel)
-	ui.tank.TextColor3 = if s.fuel < 20 then red else S.style.colors.ink
-	local base: Color3 = S.style.colors.panel:Lerp(S.style.colors.ink, 0.12)
-	ui.levers.gear.Text = if s.wheels > 0.5 then (if s.gear > 0.95 then "Wheels down" else "Wheels...") else "Wheels up"
-	ui.levers.gear:SetAttribute("Tone", if s.gear > 0.95 then green elseif s.gear < 0.05 then base else amber)
-	ui.levers.flaps.Text = "Flaps " .. math.round(s.flaps * 2)
-	ui.levers.flaps:SetAttribute("Tone", if s.flaps > 0 then amber else base)
-	ui.levers.brake.Text = if s.brake then "Brake on" else "Brake off"
-	ui.levers.brake:SetAttribute("Tone", if s.brake then red else base)
+	ui.levers.throttle.Set(hand or s.throttle)
+	ui.levers.gear.Set(1 - s.wheels)
+	ui.levers.flaps.Set(1 - s.flaps)
+	local base: Color3 = S.style.colors.panel:Lerp(S.style.colors.ink, 0.16)
+	ui.brake.Text = if s.brake then "Brake on" else "Brake"
+	ui.brake:SetAttribute("Tone", if s.brake then red else base)
 	for i, b in ui.engines do
 		b:SetAttribute("Tone", if s.on[i] == 2 then red elseif s.on[i] == 1 then green else base)
 	end
@@ -518,6 +566,17 @@ local function bind(on: boolean)
 	end
 end
 
+-- A sign on the plan where something is wrong, `size` in pixels.
+function S:Mark(id: any, position: Vector3, sign: string, color: Color3, share: number)
+	if ui.plan and S.aboard then
+		ui.plan.Mark(id, position, sign, color, share, if ui.chart.scale < 0.7 then 22 else 28)
+	end
+end
+function S:Unmark(id: any)
+	if ui.plan then
+		ui.plan.Clear(id)
+	end
+end
 -- Folds a model of the deck up around its inner edge, 0 puts it back.
 function S:Bend(name: string, degrees: number)
 	local pieces = S.parts and S.parts[name]
@@ -577,6 +636,18 @@ local function lose(name: string)
 		end
 	end)
 end
+-- The plan without what is already gone.
+local function chart()
+	local list, names = {}, {}
+	for _, p in ui.all do
+		table.insert(list, { part = p.part, home = p.home, clear = p.clear, gone = S.missing[p.model] })
+	end
+	for name in S.missing do
+		table.insert(names, name)
+	end
+	table.sort(names)
+	ui.plan.Draw(list, table.concat(names, " "))
+end
 local function hum()
 	-- Wind and engines are one endless sound of Roblox that rises with the speed.
 	-- Unproven: nobody has heard it in Studio yet.
@@ -597,9 +668,13 @@ local function aboard(on: boolean)
 		end
 		table.clear(ui.stops)
 		for _, s in plan.strips do
-			local stop = frame(ui.line, "Stop", UDim2.fromOffset(5, 14), UDim2.fromScale(math.clamp(s.at / plan.distance, 0, 1), 0.5), Vector2.new(0.5, 0.5))
-			stop.BackgroundColor3 = if s.kind == "runway" then green else amber
-			round(stop, 2)
+			local last = s == plan.strips[#plan.strips]
+			local stop = frame(ui.line, "Stop", if last then UDim2.fromOffset(22, 22) else UDim2.fromOffset(4, 12), UDim2.fromScale(math.clamp(s.at / plan.distance, 0, 1), 0.5), Vector2.new(0.5, 0.5))
+			stop.BackgroundColor3 = if last then green else amber
+			if last and S.style:Painted() then
+				stop.BackgroundTransparency = 1
+				S.style:Badge(stop, "flag", green:Lerp(Color3.new(), 0.25))
+			end
 			table.insert(ui.stops, stop)
 		end
 		if not S.wind.Playing then
@@ -623,11 +698,13 @@ function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.style = ctx.systems["ui/style"]
 	S.net = ctx.systems["core/net"]
+	S.gauges = ctx.systems["ui/gauges"]
+	S.paint = ctx.systems["ui/paint"]
 	S.passing = ctx.systems["world/passing"]
 	S.notify = ctx.systems["ui/notify"]
 	S.feel = ctx.systems["fx/feel"]
 	S.world = ctx.world
-	S.aboard, S.mine, S.stopped = false, false, 0
+	S.aboard, S.mine, S.stopped, S.missing = false, false, 0, {}
 	S.net.Message:Connect(function(topic: string, d: any)
 		if topic == "deck-state" then
 			state, seen = d, os.clock()
@@ -640,13 +717,19 @@ function S:Init(cfg: any, ctx: any)
 			if S.aboard then
 				aboard(false)
 			end
+			if next(S.missing) then
+				S.missing = {}
+				chart()
+			end
 			plan, state = nil, nil
-			at.x, at.y, at.side, at.heading, at.pitch, at.roll, at.speed = 0, 0, 0, 0, 0, 0, 0
+			at.x, at.y, at.side, at.heading, at.pitch, at.roll, at.speed, at.climb = 0, 0, 0, 0, 0, 0, 0, 0
 			for _, piece in wheels do
 				piece.part.CFrame = piece.home
 			end
 		elseif topic == "deck-lost" and S.aboard then
 			lose(d.model)
+			S.missing[d.model] = true
+			chart()
 			if S.notify then
 				S.notify:Show(d.name .. " is gone!", "info")
 			end

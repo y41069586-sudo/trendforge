@@ -59,6 +59,9 @@ local runtime: { [string]: any } = {
 	TimeLength = 1,
 	OnServerInvoke = false,
 	TextFits = true,
+	-- Nothing has a size on the screen before it was laid out.
+	AbsoluteSize = roblox.Vector2.zero,
+	AbsolutePosition = roblox.Vector2.zero,
 }
 local defaults: { [string]: { [string]: any } } = {
 	Humanoid = { Health = 100, MaxHealth = 100, WalkSpeed = 16, JumpPower = 50, JumpHeight = 7.2, Sit = false },

@@ -6,11 +6,14 @@ local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local player = Players.LocalPlayer
 local S = {} :: any
-type Shown = { spot: string, model: Model?, holder: BasePart, tag: BillboardGui, label: TextLabel, bar: Frame, kind: any, bad: number, drawn: number, held: boolean, at: CFrame, from: number, spray: ParticleEmitter?, light: PointLight?, knock: number }
+type Shown = { spot: string, model: Model?, holder: BasePart, tag: BillboardGui, label: TextLabel, seal: Frame, look: string, kind: any, bad: number, drawn: number, held: boolean, at: CFrame, from: number, spray: ParticleEmitter?, light: PointLight?, knock: number }
 local shown: { [number]: Shown } = {}
 local patches: { Instance } = {}
 local folder: Folder
-local red, amber = Color3.fromRGB(236, 66, 48), Color3.fromRGB(244, 176, 58)
+local red, amber, green = Color3.fromRGB(236, 66, 48), Color3.fromRGB(244, 176, 58), Color3.fromRGB(96, 214, 118)
+
+-- The sign that tells from far away what is wrong.
+local signs: { [string]: string } = { hiss = "wind", crackle = "flame", rattle = "wrench", alarm = "alert", bang = "smoke", shout = "alert" }
 
 local function spot(name: string): BasePart?
 	local map = workspace:FindFirstChild("Map")
@@ -44,33 +47,28 @@ local function begin(row: any)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Shout"
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	gui.Size = UDim2.fromOffset(150, 40)
+	gui.Size = UDim2.fromOffset(150, 74)
 	gui.StudsOffsetWorldSpace = Vector3.new(0, 3.6, 0)
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
 	gui.MaxDistance = 400
 	gui.Adornee = holder
+	local seal = Instance.new("Frame")
+	seal.Name = "Seal"
+	seal.AnchorPoint = Vector2.new(0.5, 1)
+	seal.Position = UDim2.fromScale(0.5, 1)
+	seal.Size = UDim2.fromOffset(46, 46)
+	seal.BackgroundTransparency = 1
+	seal.BorderSizePixel = 0
+	seal.Parent = gui
 	local label = Instance.new("TextLabel")
 	label.Name = "Name"
-	label.Size = UDim2.new(1, 0, 1, -9)
+	label.Size = UDim2.new(1, 0, 0, 24)
 	label.BackgroundTransparency = 1
-	label.TextSize = if workspace.CurrentCamera.ViewportSize.Y < 500 then 15 else 19
+	label.TextSize = if workspace.CurrentCamera.ViewportSize.Y < 500 then 15 else 18
 	label.Text = kind.name
 	S.style:Loose(label, "title")
 	label.Parent = gui
-	local back = Instance.new("Frame")
-	back.Name = "Back"
-	back.AnchorPoint = Vector2.new(0.5, 1)
-	back.Position = UDim2.fromScale(0.5, 1)
-	back.Size = UDim2.fromOffset(74, 7)
-	back.BackgroundColor3 = Color3.fromRGB(24, 22, 22)
-	back.BorderSizePixel = 0
-	back.Parent = gui
-	local bar = Instance.new("Frame")
-	bar.Name = "Bad"
-	bar.BorderSizePixel = 0
-	bar.Size = UDim2.fromScale(0.2, 1)
-	bar.Parent = back
 	gui.Parent = holder
 	local spray: ParticleEmitter? = nil
 	if look.rate > 0 then
@@ -101,8 +99,8 @@ local function begin(row: any)
 		m.Parent = folder
 		model = m
 	end
-	shown[row.id] = { spot = row.spot, model = model, holder = holder, tag = gui, label = label, bar = bar, kind = kind, bad = row.bad, drawn = 1, held = row.held, at = place.CFrame, from = os.clock(), spray = spray, light = light, knock = 0 }
-	S.style:Pop(label, 1.8)
+	shown[row.id] = { spot = row.spot, model = model, holder = holder, tag = gui, label = label, seal = seal, look = "", kind = kind, bad = row.bad, drawn = 1, held = row.held, at = place.CFrame, from = os.clock(), spray = spray, light = light, knock = 0 }
+	S.style:Pop(seal, 1.8)
 	if S.feel then
 		S.feel:Cue("alert", place.Position)
 	end
@@ -120,6 +118,9 @@ local function stop(id: number)
 		local part = bent(v)
 		if part then
 			S.deck:Bend(part, 0)
+		end
+		if S.deck then
+			S.deck:Unmark(id)
 		end
 		v.holder:Destroy()
 		if v.model then
@@ -146,6 +147,37 @@ local function fixed(d: any)
 	end
 	if S.feel then
 		S.feel:Cue("reward", place.Position, if d.user == player.UserId then "Fixed!" else d.by)
+	end
+end
+-- Its ring fills the worse it gets, held down it turns green.
+local function seal(id: number, v: Shown, near: boolean)
+	local share = math.floor(math.clamp(v.bad, 0.08, 1) * 12 + 0.5) / 12
+	local tone = if v.held then green else amber:Lerp(red, math.floor(share * 3 + 0.5) / 3)
+	local sign = signs[v.kind.sound] or "alert"
+	local look = `{sign} {tone:ToHex()} {share}`
+	if look ~= v.look then
+		v.look = look
+		v.seal:ClearAllChildren()
+		if S.style:Painted() then
+			S.style:Badge(v.seal, sign, tone, share)
+		else
+			local dot = Instance.new("Frame")
+			dot.Name = "Dot"
+			dot.AnchorPoint = Vector2.new(0.5, 0.5)
+			dot.Position = UDim2.fromScale(0.5, 0.6)
+			dot.Size = UDim2.fromScale(0.36 + share * 0.3, 0.36 + share * 0.3)
+			dot.BackgroundColor3 = tone
+			dot.BorderSizePixel = 0
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0.5, 0)
+			corner.Parent = dot
+			dot.Parent = v.seal
+		end
+	end
+	-- The words only where one can do something about it.
+	v.label.Visible = near
+	if S.deck then
+		S.deck:Mark(id, v.at.Position, sign, tone, share)
 	end
 end
 -- One voice for everything that is broken, it falls silent bit by bit.
@@ -240,7 +272,8 @@ function S:Start()
 		local now = os.clock()
 		local camera = workspace.CurrentCamera
 		noise(if camera then camera.CFrame.Position else Vector3.zero)
-		for _, v in shown do
+		local eye = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		for id, v in shown do
 			-- It grows and trembles, held down it lies still.
 			local want = if v.held then 0.55 else 0.6 + v.bad * 0.75
 			local size = v.drawn + (want - v.drawn) * math.min(1, dt * 3)
@@ -258,8 +291,7 @@ function S:Start()
 				S.deck:Bend(part, 32 * math.clamp((size - 0.55) / 0.8, 0, 1))
 			end
 			v.tag.Enabled = not v.held
-			v.bar.Size = UDim2.fromScale(math.clamp(v.bad, 0.06, 1), 1)
-			v.bar.BackgroundColor3 = if v.held then Color3.fromRGB(96, 214, 118) else amber:Lerp(red, v.bad)
+			seal(id, v, eye ~= nil and (eye.Position - v.at.Position).Magnitude < 15)
 			if v.spray then
 				v.spray.Enabled = not v.held
 				v.spray.Rate = (looks[v.kind.sound] or looks.hiss).rate * (0.4 + v.bad)

@@ -56,17 +56,19 @@ return function(world: any, r: any)
 			local left = goal.at + math.min(300, goal.length * 0.2) - f.x
 			local near = left < 3000
 			local want = math.clamp(left * 0.11, 0, 260)
-			local climb = if f.y > 26 then math.clamp((want - f.y) * 0.25, -14, 12) else -3
+			local climb = if f.y > 26 then math.clamp((want - f.y) * 0.25, -14, 17) else -3
 			if not near and f.y < 60 then
 				-- Away from the ground first, gently.
-				climb = 4
+				climb = if f.vx > c.stall * 1.5 then 9 else 4
 			elseif f.vx < c.stall * 1.12 then
 				climb = math.min(climb, -4)
+			elseif f.vx < c.stall * 1.45 then
+				climb = math.min(climb, 6)
 			end
 			y = math.clamp((climb - f.vy) * 0.14, -1, 1)
 			lever(p, "gear", if near and goal.kind ~= "river" then 1 else 0)
 			lever(p, "flaps", if near then 1 else 0)
-			local quick = if near then c.stall * 1.32 else c.cruise * 0.92
+			local quick = if near then c.stall * 1.32 else c.cruise * (if climb > 6 then 1.2 else 0.92)
 			lever(p, "throttle", math.clamp(math.round((0.55 + (quick - f.vx) * 0.04) * 10) / 10, 0, 1))
 			local aim = math.clamp(-(f.side) * 0.12 - f.heading * 1.6, -22, 22)
 			x = math.clamp((aim - f.roll) / 14, -1, 1)

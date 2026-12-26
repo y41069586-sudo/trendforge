@@ -88,7 +88,7 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		SetImage = function() end,
 	}
 	-- Meshes made at run time: only what the documentation promises, with its limits.
-	client.meshes = {}
+	client.meshes, client.pictures = {}, {}
 	own.AssetService = {
 		CreateEditableMesh = function()
 			local shape: any = { points = {}, normals = {}, colors = {}, faces = {} }
@@ -132,6 +132,13 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		-- A finished copy, the original may go afterwards.
 		CreateDataModelContentAsync = function(_, content)
 			i.task.wait(0.005)
+			local number = not content.mesh and tostring(content.Uri):match("^rbxasset://drawn%-while%-playing/(%d+)$")
+			if number then
+				local copy = table.clone(client.pictures[tonumber(number)])
+				assert(not copy.gone, "This picture was thrown away")
+				copy.bytes = buffer.fromstring(buffer.tostring(copy.bytes))
+				return own.Content.fromObject(copy)
+			end
 			assert(content.mesh and not content.mesh.gone, "Only meshes and pictures can be fixed")
 			return own.Content.fromObject(table.clone(content.mesh))
 		end,
@@ -140,11 +147,19 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 			assert(not client.no_meshes, "Not allowed in this experience")
 			local size = options.Size
 			assert(size.X >= 1 and size.Y >= 1 and size.X <= 1024 and size.Y <= 1024, "Bad picture size")
-			local picture: any = { size = size }
+			local picture: any = { size = size, bytes = buffer.create(size.X * size.Y * 4), turn = 0 }
 			function picture.WritePixelsBuffer(_, at, area, bytes)
 				assert(at.X + area.X <= size.X and at.Y + area.Y <= size.Y, "Outside of the picture")
 				assert(buffer.len(bytes) == area.X * area.Y * 4, "Four bytes per pixel")
+				assert(not picture.gone, "This picture was thrown away")
+				for y = 0, area.Y - 1 do
+					buffer.copy(picture.bytes, ((at.Y + y) * size.X + at.X) * 4, bytes, y * area.X * 4, area.X * 4)
+				end
 				picture.drawn = true
+				picture.turn += 1
+			end
+			function picture.Destroy()
+				picture.gone = true
 			end
 			return picture
 		end,
@@ -154,6 +169,11 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 			assert(content.mesh and #content.mesh.faces > 0, "The mesh is empty")
 			table.insert(client.meshes, content.mesh)
 			local part = i.make(nil, "MeshPart")
+			local lo, hi = r.Vector3.new(1e9, 1e9, 1e9), r.Vector3.new(-1e9, -1e9, -1e9)
+			for _, v in content.mesh.points do
+				lo, hi = lo:Min(v), hi:Max(v)
+			end
+			part.Size, part.Material = hi - lo, i.env.Enum.Material.Plastic
 			-- Copies of it keep the number, so a picture can draw them.
 			part:SetAttribute("Drawn", #client.meshes)
 			return part
@@ -219,7 +239,8 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 			fromObject = function(mesh)
 				if mesh.WritePixelsBuffer then
 					assert(mesh.drawn, "An empty picture")
-					return r.Content.fromUri("rbxasset://drawn-while-playing")
+					table.insert(client.pictures, mesh)
+					return r.Content.fromUri(`rbxasset://drawn-while-playing/{#client.pictures}`)
 				end
 				return { mesh = mesh, content = true }
 			end,
@@ -331,12 +352,15 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		return out
 	end
 	-- Rectangles. Lists and grids are laid out in order, other layouts are not.
-	local function rects(width: number, height: number, pictures: boolean?): { any }
+	-- With `only` one sign in the world is laid out instead of the screen.
+	local function rects(width: number, height: number, pictures: boolean?, only: any): { any }
 		local out = {}
 		-- Interfaces may follow the size of the screen.
 		local eye = i.data[camera]
-		eye.props.ViewportSize = r.Vector2.new(width, height)
-		if eye.watch["p:ViewportSize"] then
+		if not only then
+			eye.props.ViewportSize = r.Vector2.new(width, height)
+		end
+		if not only and eye.watch["p:ViewportSize"] then
 			eye.watch["p:ViewportSize"].fire()
 		end
 		local function child(node: any, x: number, y: number, w: number, h: number, clip: any)
@@ -454,6 +478,20 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 				else
 					cx, cy, cw, ch = child(c, x, y, w, h)
 				end
+				-- Whoever follows the size of a node hears about it here.
+				local known = i.data[c]
+				local real = known.props.AbsoluteSize
+				known.props.AbsolutePosition = r.Vector2.new(cx, cy)
+				if not real or real.X ~= cw or real.Y ~= ch then
+					known.props.AbsoluteSize = r.Vector2.new(cw, ch)
+					if known.watch["p:AbsoluteSize"] then
+						known.watch["p:AbsoluteSize"].fire()
+					end
+				end
+				-- A plate that was painted counts as solid, though its frame is clear.
+				local under = c:FindFirstChild("Skin")
+				local paint = if under and i.data[under].class == "ImageLabel" and i.data[under].props.ImageContent then under else nil
+				local drawing = if i.data[c].class == "ImageLabel" then i.data[c].props.ImageContent else nil
 				local corner = c:FindFirstChildOfClass("UICorner")
 				local cap = c:FindFirstChildOfClass("UITextSizeConstraint")
 				local stroke = c:FindFirstChildOfClass("UIStroke")
@@ -497,17 +535,27 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 					clip = scroll,
 					veil = if pictures and shade and (#shade.Transparency.Keypoints > 2 or shade.Transparency.Keypoints[1].Value ~= shade.Transparency.Keypoints[2].Value) then { shade.Rotation, table.unpack(veils(shade)) } else nil,
 					slope = if shade then shade.Rotation else 90,
-					clear = 1 - (1 - c.BackgroundTransparency) * solid,
+					clear = 1 - (1 - (if paint then paint.ImageTransparency or 0 else c.BackgroundTransparency)) * solid,
+					painted = paint ~= nil or nil,
+					sheet = if pictures and drawing then {
+						id = tonumber(tostring(drawing.Uri):match("(%d+)$")),
+						clear = 1 - (1 - (c.ImageTransparency or 0)) * solid,
+						tint = (c.ImageColor3 or r.Color3.new(1, 1, 1)):ToHex(),
+						slice = if c.ScaleType == r.Enum.ScaleType.Slice then { c.SliceCenter.Min.X, c.SliceScale or 1 } else nil,
+					} else nil,
 					round = if corner then corner.CornerRadius.Offset + corner.CornerRadius.Scale * math.min(cw, ch) else 0,
-					letters = if c:FindFirstChild("Letters") then c.Letters.Thickness else 0,
+					letters = if c:FindFirstChild("Letters") then c.Letters.Thickness elseif (known.props.TextStrokeTransparency or 1) < 0.8 then 1 else 0,
 					stroke = if stroke and stroke.Transparency < 1 then stroke.Color:ToHex() else "",
 					strokeSize = if stroke then stroke.Thickness else 0,
-					image = c:IsA("ImageLabel") and c.Image or "",
+					image = c:IsA("ImageLabel") and not drawing and c.Image or "",
 				})
 				visit(c, cx, cy, cw, ch, layer + (c.ZIndex or 1), scroll, seen)
 			end
 		end
-		for _, s in gui:GetChildren() do
+		if only then
+			visit(only, 0, 0, width, height, 0, nil)
+		end
+		for _, s in if only then {} else gui:GetChildren() do
 			if i.data[s].class == "ScreenGui" and s.Enabled then
 				local top = if i.data[s].props.IgnoreGuiInset then 0 else 58 * height / 720
 				visit(s, 0, top, width, height - top, s.DisplayOrder * 1000, nil)

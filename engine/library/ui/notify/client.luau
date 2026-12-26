@@ -17,35 +17,42 @@ local spots: { [string]: { y: number, wide: number, high: number, size: number }
 	info = { y = 0.27, wide = 0.42, high = 0.1, size = 18 },
 }
 local S = {} :: any
-local function label(gui: ScreenGui, style: string): TextLabel
+local function label(gui: ScreenGui, style: string, text: string): Frame
 	local spot = spots[style] or spots.info
+	local plate = Instance.new("Frame")
+	plate.Name = "Plate"
+	plate.AnchorPoint = Vector2.new(0.5, 0)
+	plate.Position = UDim2.fromScale(0.5, spot.y + 0.03)
+	plate.Size = UDim2.fromScale(spot.wide, spot.high)
+	S.style:Panel(plate, "main")
+	plate.BackgroundTransparency = if style == "chapter" then 0.45 else 1 - S.style.cfg.solid * 0.9
+	-- As wide as its words, a long empty plate only hides the view.
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(math.max(180, 48 + (utf8.len(text) :: number) * spot.size * 0.62), math.max(spot.size * 2.1, 54) + (if style == "chapter" then 40 else 12))
+	-- Long words need two or three lines on a phone.
+	limit.MinSize = Vector2.new(160, if utf8.len(text) :: number > 34 then 54 else 30)
+	limit.Parent = plate
 	local l = Instance.new("TextLabel")
-	l.AnchorPoint = Vector2.new(0.5, 0)
-	l.Position = UDim2.fromScale(0.5, spot.y + 0.03)
-	l.Size = UDim2.fromScale(spot.wide, spot.high)
-	S.style:Panel(l, "main")
+	l.Name = "Words"
+	l.Position = UDim2.fromOffset(14, 5)
+	l.Size = UDim2.new(1, -28, 1, -10)
+	l.BackgroundTransparency = 1
 	S.style:Text(l, if style == "chapter" then "title" else "body")
-	l.BackgroundTransparency = if style == "chapter" then 0.45 else 1 - S.style.cfg.solid * 0.9
 	l.TextWrapped = true
 	l.TextScaled = true
-	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft = UDim.new(0, 12)
-	pad.PaddingRight = UDim.new(0, 12)
-	pad.PaddingTop = UDim.new(0, 5)
-	pad.PaddingBottom = UDim.new(0, 5)
-	pad.Parent = l
 	local cap = Instance.new("UITextSizeConstraint")
 	cap.MaxTextSize = spot.size
 	cap.MinTextSize = 12
 	cap.Parent = l
-	l.Text = ""
-	l.Parent = gui
+	l.Text = text
+	l.Parent = plate
+	plate.Parent = gui
 	local info = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	TweenService:Create(l, info, {
+	TweenService:Create(plate, info, {
 		Position = UDim2.fromScale(0.5, spot.y),
 	}):Play()
-	S.style:Fade(l, true, 0.22)
-	return l
+	S.style:Fade(plate, true, 0.22)
+	return plate
 end
 local queue: { any } = {}
 local busy = false
@@ -69,8 +76,7 @@ function S:Show(text: string, style: string)
 		local gui = screen("Notifications")
 		while #queue > 0 do
 			local msg = table.remove(queue, 1)
-			local l = label(gui, msg.style)
-			l.Text = msg.text
+			local l = label(gui, msg.style, msg.text)
 			task.wait(S.cfg.seconds)
 			S.style:Fade(l, false, 0.18)
 			task.wait(0.2)

@@ -1,9 +1,9 @@
 {
   "id": "ui/style",
   "title": "Look of the interface",
-  "summary": "One look for every interface of a game: fonts, colors, corners, outlines, motion and how much is shown. Choose it from the mood of the idea, never the same for every game: horror is dark, bare and presence quiet, a silly game is loud, thick and colorful, a castle writes on parchment. Client :Panel(frame, role?) with role plain, main or bare, :Text(label, role?) with role title, body, value or soft, :Button(button, main?, color?) which presses in, shines and answers with a sound, :Field(box) for typing, :Tile(n) gives the n-th card its colour, :Over(label, color) keeps text readable on it, :Raise(frame, color) shades a surface, :Skin(frame, size, gap?, strength?) puts the relief of the game on it, :Rays(frame, at, size, color?) a burst of light behind a picture, :Pop(node, amount), :Quiet(key, value, urgent?) tells whether a value shows now, quiet games hide what does not change, colors in .colors, .presence. Server :Sign(label) for text in the world. Custom interfaces should use these instead of own colors.",
+  "summary": "One look for every interface of a game: fonts, colors, corners, outlines, motion and how much is shown. Choose it from the mood of the idea, never the same for every game: horror is dark, bare and presence quiet, a silly game is loud, thick and colorful, a castle writes on parchment. Client :Panel(frame, role?) with role plain, main or bare, :Text(label, role?) with role title, body, value or soft, :Button(button, main?, color?) which presses in, shines and answers with a sound, :Field(box) for typing, :Tile(n) gives the n-th card its colour, :Over(label, color) keeps text readable on it, :Raise(frame, color) shades a surface, :Skin(frame, size, gap?, strength?) puts the relief of the game on it, :Rays(frame, at, size, color?) a burst of light behind a picture, :Pop(node, amount), :Quiet(key, value, urgent?) tells whether a value shows now, quiet games hide what does not change, colors in .colors, .presence, :Badge(parent, sign, color, share?) a painted round sign. Server :Sign(label) for text in the world. Custom interfaces should use these instead of own colors.",
   "genres": ["any"],
-  "dependsOn": [],
+  "dependsOn": ["ui/paint"],
   "config": {
     "title": {
       "type": "enum",
@@ -48,6 +48,12 @@
       "values": ["none", "studs", "dots", "stripes", "grid", "planks"],
       "default": "none",
       "description": "Relief on windows and large buttons: studs like toy bricks, dots soft and cute, stripes for speed, grid for screens, planks for old wood"
+    },
+    "material": {
+      "type": "enum",
+      "values": ["plain", "metal", "paper", "wood", "toy", "glass", "cloth"],
+      "default": "plain",
+      "description": "What windows, cards and buttons are made of, painted at the start of the game. Take what the world of the game is made of: metal with rivets (machines, planes, factories, workshops), paper with torn edges (letters, maps, detectives, old worlds), wood (farms, pirates, taverns), toy (glossy moulded plastic for loud, funny games), glass (future, space, hackers), cloth with a hem (cosy, cute, pets). plain only where nothing should show: horror and very minimal games"
     },
     "caps": { "type": "boolean", "default": false, "description": "Titles in capitals" },
     "presence": {

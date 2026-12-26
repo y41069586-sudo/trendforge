@@ -58,7 +58,9 @@ return function(world: any, emulator: any)
 	end
 	local function shape(item: any): string?
 		local mesh = item:FindFirstChildWhichIsA("SpecialMesh")
-		if mesh then
+		if mesh and mesh.MeshType.Name == "Brick" then
+			return nil
+		elseif mesh then
 			return "Egg"
 		elseif item:IsA("Part") and item.Shape.Name ~= "Block" then
 			return item.Shape.Name
@@ -82,9 +84,15 @@ return function(world: any, emulator: any)
 						table.insert(lines, { text = l.Text, color = l.TextColor3:ToHex(), size = if l.TextScaled then nil else l.TextSize })
 					end
 				end
-				if on and on:IsA("BasePart") and #lines > 0 then
+				-- A sign with painted pictures is drawn the way it is built.
+				local boxes = if client and item.Size.X.Scale == 0 then client.rects(item.Size.X.Offset, item.Size.Y.Offset, true, item) else {}
+				local painted = false
+				for _, b in boxes do
+					painted = painted or b.sheet ~= nil
+				end
+				if on and on:IsA("BasePart") and (#lines > 0 or painted) then
 					local at = on.Position + item.StudsOffset + item.StudsOffsetWorldSpace
-					table.insert(tags, { at = { round(at.X), round(at.Y), round(at.Z) }, lines = lines, w = item.Size.X.Scale, h = item.Size.Y.Scale, pixels = { item.Size.X.Offset, item.Size.Y.Offset }, far = item.MaxDistance, top = item.AlwaysOnTop or nil })
+					table.insert(tags, { boxes = if painted then boxes else nil, at = { round(at.X), round(at.Y), round(at.Z) }, lines = lines, w = item.Size.X.Scale, h = item.Size.Y.Scale, pixels = { item.Size.X.Offset, item.Size.Y.Offset }, far = item.MaxDistance, top = item.AlwaysOnTop or nil })
 				end
 				continue
 			end
@@ -127,14 +135,17 @@ return function(world: any, emulator: any)
 			local color = item.Color or emulator.roblox.Color3.new(1, 1, 1)
 			local face = item:FindFirstChildWhichIsA("SurfaceGui")
 			local label = if face then face:FindFirstChildWhichIsA("TextLabel", true) else nil
+			-- A block may be drawn larger than a part can be.
+			local stretch = item:FindFirstChildWhichIsA("SpecialMesh")
+			local wide = if stretch and stretch.MeshType.Name == "Brick" then stretch.Scale else emulator.roblox.Vector3.one
 			table.insert(parts, {
 				room = if owner then owner.Name else "",
 				thing = thing,
 				name = item.Name,
-				size = { round(item.Size.X), round(item.Size.Y), round(item.Size.Z) },
+				size = { round(item.Size.X * wide.X), round(item.Size.Y * wide.Y), round(item.Size.Z * wide.Z) },
 				cframe = pose(item.CFrame),
 				color = if dark then { 0, 0, 0 } else { round(color.R), round(color.G), round(color.B) },
-				material = if dark then "Neon" else item.Material.Name,
+				material = if dark then "Neon" elseif item.Material then item.Material.Name else "Plastic",
 				clear = if clear > 0 then round(clear) else nil,
 				collide = item.CanCollide,
 				lit = if item.CastShadow == false then true else nil,
@@ -149,6 +160,19 @@ return function(world: any, emulator: any)
 		end
 		return parts, bodies, tags, lights
 	end
+	-- Bytes of a painted picture as it looks right now, once per state.
+	local function store(file: string, rect: any)
+		local sheet = rect.sheet
+		local own = sheet and client.pictures[sheet.id]
+		if own then
+			assert(not own.gone, "A label shows a picture that was thrown away")
+			local name = `{(file:gsub("[^/]+$", ""))}sheet-{sheet.id}-{own.turn}.raw`
+			if not fs.isFile(name) then
+				fs.writeFile(name, buffer.tostring(own.bytes))
+			end
+			sheet.file, sheet.w, sheet.h = name, own.size.X, own.size.Y
+		end
+	end
 	local function write(file: string, shot: Shot): number
 		client = shot.client
 		local wide, tall, bare, frame, fov, ahead = shot.wide, shot.tall, shot.bare, shot.frame, shot.fov, shot.ahead
@@ -159,8 +183,14 @@ return function(world: any, emulator: any)
 				drawings[tostring(p.drawn)] = drawing(p.drawn)
 			end
 		end
+		for _, t in tags do
+			for _, rect in t.boxes or {} do
+				store(file, rect)
+			end
+		end
 		local screen = if bare then {} else client.rects(wide, tall, true)
 		for _, rect in screen do
+			store(file, rect)
 			for _, p in if rect.picture then rect.picture.parts else {} do
 				if p.drawn and not drawings[tostring(p.drawn)] then
 					drawings[tostring(p.drawn)] = drawing(p.drawn)
@@ -170,6 +200,8 @@ return function(world: any, emulator: any)
 		local light = world.game:GetService("Lighting")
 		local air = light:FindFirstChildOfClass("Atmosphere")
 		local grade = light:FindFirstChildOfClass("ColorCorrectionEffect")
+		local sky = light:FindFirstChildOfClass("Sky")
+		local lean = if sky then sky.SkyboxOrientation else nil
 		fs.writeFile(file, serde.encode("json", {
 			parts = parts,
 			drawings = if next(drawings) then drawings else nil,
@@ -180,7 +212,7 @@ return function(world: any, emulator: any)
 			view = { wide, tall },
 			ahead = { ahead.X, ahead.Z },
 			camera = { at = pose(frame), fov = fov },
-			air = { color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime, saturation = grade and grade.Saturation or 0, exposure = light.ExposureCompensation, contrast = grade and grade.Contrast or 0,
+			air = { density = if air then air.Density else nil, lean = if lean then { lean.X, lean.Y, lean.Z } else nil, color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime, saturation = grade and grade.Saturation or 0, exposure = light.ExposureCompensation, contrast = grade and grade.Contrast or 0,
 				-- How far shadows are open, measured against the colour of the air.
 				open = if air then (light.OutdoorAmbient.R + light.OutdoorAmbient.G + light.OutdoorAmbient.B) / math.max(0.05, air.Color.R + air.Color.G + air.Color.B) else nil },
 			screen = screen,
