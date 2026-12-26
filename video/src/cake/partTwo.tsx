@@ -20,7 +20,7 @@ export function Step({ t, n, a, title, p, ta, c, accent = HOT, toy, ts = 560 }: 
 }
 
 /* ---------------------------------------------------------------- step 1 */
-const A = { a: say("step 1 get"), link: say("its the first link"), first: say("its the first link", 2), type: say("type in your email", 0), file: say("and the file is yours", 2), wait: say("that also puts you"), rb: say("on the waitlist for risebrick", 4), end: say("and at the end ill", 3), open: say("now open claude"), cu: say("go to customize then", 2), sk: say("then skills and", 1), up: say("and upload the file", 1) };
+export const A = { a: say("step 1 get"), link: say("its the first link"), first: say("its the first link", 2), type: say("type in your email", 0), file: say("and the file is yours", 2), wait: say("that also puts you"), rb: say("on the waitlist for risebrick", 4), end: say("and at the end ill", 3), open: say("now open claude"), cu: say("go to customize then", 2), sk: say("then skills and", 1), up: say("and upload the file", 1) };
 function Description({ t }: P) {
   const z = glide(t, A.first - 0.5, A.first + 0.4), m = settle(t, A.first, 0.6);
   return (
@@ -100,7 +100,7 @@ function Upload({ t }: P) {
 }
 
 /* ---------------------------------------------------------------- inside the file */
-const I = { a: say("so whats inside that file"), in: say("whats inside that file", 1), r1: say("rule one the idea"), id: say("the idea comes first"), code: say("not the code"), r2: say("rule two build"), b: say("build one small piece"), r3: say("rule three play"), pl: say("play it before you"), more: say("before you build more"), w: say("without rules like these"), map: say("you often get a big", 3), no: say("with nothing to do") };
+export const I = { a: say("so whats inside that file"), in: say("whats inside that file", 1), r1: say("rule one the idea"), id: say("the idea comes first"), code: say("not the code"), r2: say("rule two build"), b: say("build one small piece"), r3: say("rule three play"), pl: say("play it before you"), more: say("before you build more"), w: say("without rules like these"), map: say("you often get a big", 3), no: say("with nothing to do") };
 function Inside({ t }: P) {
   const o = settle(t, I.in - 0.1, 1.2);
   return (
@@ -167,7 +167,7 @@ function BigMap({ t }: P) {
 }
 
 /* ---------------------------------------------------------------- step 2 */
-const B = { a: say("step 2 connect"), c: say("connect claude to roblox"), base: say("open an empty baseplate", 2), as: say("and click assistant", 2), dots: say("click the three dots", 2), man: say("then manage mcp servers", 1), on: say("and turn this on", 2), pick: say("now pick claude", 1), gr: say("when it turns green", 3), b: say("claude can build in"), w: say("while you watch") };
+export const B = { a: say("step 2 connect"), c: say("connect claude to roblox"), base: say("open an empty baseplate", 2), as: say("and click assistant", 2), dots: say("click the three dots", 2), man: say("then manage mcp servers", 1), on: say("and turn this on", 2), pick: say("now pick claude", 1), gr: say("when it turns green", 3), b: say("claude can build in"), w: say("while you watch") };
 function Studio({ t }: P) {
   const dot = (x: number) => <circle cx={x} cy={12} r={3.4} fill="#fff" />;
   const panel = settle(t, B.as + 0.22, 0.8), menu = settle(t, B.dots + 0.2, 0.5) * (1 - glide(t, B.man + 0.75, B.man + 0.95)), dlg = settle(t, B.man + 0.85, 0.8), on = settle(t, B.on + 0.42, 0.35), gr = settle(t, B.gr, 0.5), pk = t > B.pick + 0.2;
@@ -218,7 +218,7 @@ function Cable({ t }: P) {
 }
 
 /* ---------------------------------------------------------------- step 3 */
-const D = { a: say("step 3 the"), id: say("the idea write"), wr: say("write make me"), mk: say("make me a roblox"), end: say("make me a roblox game", 4), ten: say("claude gives you ten"), sm: say("has the small thing", 2), su: say("and the surprise like", 2), like: say("like this"), dog: say("you walk a dog"), bus: say("and it gets as big"), seed: say("you plant a seed"), roc: say("it grows into a rocket", 1), hole: say("you dig a hole"), fall: say("and you fall into", 2), read: say("read them slowly"), pick: say("and pick the one", 1), four: say("im taking number 4", 2), every: say("every cake grows") };
+export const D = { a: say("step 3 the"), id: say("the idea write"), wr: say("write make me"), mk: say("make me a roblox"), end: say("make me a roblox game", 4), ten: say("claude gives you ten"), sm: say("has the small thing", 2), su: say("and the surprise like", 2), like: say("like this"), dog: say("you walk a dog"), bus: say("and it gets as big"), seed: say("you plant a seed"), roc: say("it grows into a rocket", 1), hole: say("you dig a hole"), fall: say("and you fall into", 2), read: say("read them slowly"), pick: say("and pick the one", 1), four: say("im taking number 4", 2), every: say("every cake grows") };
 const IDEAS: [string, string][] = [["You walk a dog,", "it gets as big as a bus"], ["You plant a seed,", "it grows into a rocket"], ["You dig a hole,", "you fall into a candy world"], ["You bake a cake,", "it grows into a house"], ["You pour tea,", "the cup becomes a lake"], ["You stack pillows,", "they reach the moon"], ["You feed a fish,", "it learns to fly"], ["You brush a cat,", "it splits into two"], ["You mow a lawn,", "a dinosaur wakes up"], ["You wash a car,", "it turns into a robot"]];
 const TICONS = ["dog", "seed", "hole", "cake", "", "", "", "", "lawn", "car"];
 function Ask({ t }: P) {
@@ -251,7 +251,7 @@ function Ten({ t }: P) {
     <Bg c={C.lilac}>
       <div style={{ position: "absolute", left: 640, top: 130 - sc, width: 1180 }}>{IDEAS.map((_, i) => <Row key={i} i={i} t={t} a={D.ten - 0.1 + i * 0.09} s={settle(t, D.sm - 0.1 + i * 0.03, 0.6)} u={settle(t, D.su - 0.1 + i * 0.03, 0.6)} />)}</div>
       <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 590, background: C.lilac }}>
-        <Txt x={110} y={250} size={440} weight={700} style={{ letterSpacing: "-0.08em", lineHeight: 1, transform: `scale(${spring(t, D.ten + 0.45)})`, transformOrigin: "0 100%" }}>10</Txt>
+        <Txt x={110} y={250} size={440} weight={700} style={{ letterSpacing: "-0.03em", lineHeight: 1, transform: `scale(${spring(t, D.ten + 0.45)})`, transformOrigin: "0 100%" }}>10</Txt>
         <Txt x={124} y={690} size={92} weight={650} o={clamp((t - D.ten - 0.7) * 5)}>ideas</Txt>
       </div>
     </Bg>
@@ -309,7 +309,7 @@ function Pick({ t }: P) {
 }
 
 /* ---------------------------------------------------------------- the plan */
-const E = { a: say("then you get a plan"), q1: say("what do you do"), r1: say("you bake what", 1), q2: say("what do you earn"), r2: say("rent and why"), q3: say("and why do you come", 1), r3: say("because your street"), bore: say("if one answer sounds"), ch: say("change it now"), now: say("right now it costs"), cost: say("it costs you one sentence", 3) };
+export const E = { a: say("then you get a plan"), q1: say("what do you do"), r1: say("you bake what", 1), q2: say("what do you earn"), r2: say("rent and why"), q3: say("and why do you come", 1), r3: say("because your street"), bore: say("if one answer sounds"), ch: say("change it now"), now: say("right now it costs"), cost: say("it costs you one sentence", 3) };
 function Plan({ t }: P) {
   const col = (i: number, a: number, b: number, q: string, ans: string, c: string, el: React.ReactNode) => (
     <div style={{ position: "absolute", left: 110 + i * 580, top: 250, width: 540, height: 720, borderRadius: 60, background: c, transform: `translateY(${(1 - settle(t, a - 0.35, 1)) * 900}px) rotate(${i === 1 ? 2.5 * Math.sin(t * 34) * bump(t, E.bore + 0.35, 0.7) : 0}deg)`, boxShadow: "0 40px 70px -30px rgba(50,15,45,0.35)" }}>
@@ -321,6 +321,7 @@ function Plan({ t }: P) {
   return (
     <Bg c={C.cream}>
       <Say t={t} show="Then you get a *plan.*" y={78} size={124} accent={HOT} />
+      {[0, 1, 2].map((i) => <div key={i} style={{ position: "absolute", left: 110 + i * 580, top: 250, width: 540, height: 720, borderRadius: 60, border: "7px dashed #e3cfae", boxSizing: "border-box", display: "grid", placeItems: "center", fontSize: 260, fontWeight: 700, color: "#ecd9b9", transform: `scale(${spring(t, E.a + 0.1 + i * 0.12)})` }}>?</div>)}
       {col(0, E.q1, E.r1, "What do you do?", "You bake", C.pink, <Toy t={t} n="cake" x={270} y={215} s={340} a={E.r1 - 0.12} />)}
       {col(1, E.q2, E.r2, "What do you earn?", "Rent", C.lemon, <Toy t={t} n="coin" x={270} y={210} s={300} a={E.r2 - 0.12} />)}
       {col(2, E.q3, E.r3, "Why do you come back?", "It keeps growing", C.mint, [0, 1, 2].map((i) => <Toy key={i} t={t} n={["house", "tower", "castle"][i]} x={105 + i * 165} y={[290, 230, 210][i]} s={[180, 290, 300][i]} a={E.r3 + 0.15 + i * 0.42} from={0.2} />))}
@@ -360,13 +361,13 @@ export const TWO: Shot[] = [
   { a: B.b - 0.25, C: Cable, tr: "zoom" },
   { a: D.a - 0.3, C: ({ t }) => <Step t={t} n={3} a={D.a} title="The / *idea*" c={C.mint} ts={620} toy={<><Toy t={t} n="cake" x={150} y={330} s={330} a={D.id + 0.1} /><Toy t={t} n="house" x={520} y={280} s={430} a={D.id + 0.4} from={0.3} /></>} />, tr: "left" },
   { a: D.wr - 0.3, C: Ask, tr: "up", d: 0.7 },
-  { a: D.ten - 0.25, C: Ten, tr: "up" },
+  { a: D.ten - 0.2, C: Ten, tr: "up", d: 0.7 },
   { a: D.like - 0.2, C: ({ t }) => <Bg c={DEEP}><Say t={t} show="Like *this.*" y={420} size={210} color="#fff" accent={LIME} />{["dog", "seed", "hole"].map((n, i) => <Toy key={n} t={t} n={n} x={[330, 960, 1590][i]} y={[260, 860, 830][i]} s={330} a={D.like + 0.05 + i * 0.1} shadow={0} />)}</Bg>, tr: "left", d: 0.6 },
   { a: D.dog - 0.25, C: Dog, tr: "left", d: 0.7 },
   { a: D.seed - 0.3, C: Seed, tr: "left" },
   { a: D.hole - 0.3, C: Hole, tr: "left" },
   { a: D.read - 0.3, C: Pick, tr: "up" },
-  { a: E.a - 0.3, C: Plan, tr: "left" },
+  { a: E.a - 0.1, C: Plan, tr: "left", d: 0.7 },
   { a: E.bore + 1.35, C: Cheap, tr: "up" },
 ];
 export { Shots };

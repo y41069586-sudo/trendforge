@@ -15,7 +15,7 @@ export const Shots = ({ n, t, a, count = 3, each = 1.7, zoom = 0.02 }: { n: stri
 );
 
 /* ---------------------------------------------------------------- real games */
-const H = { egg: say("in this one you throw"), wing: say("and here you just"), none: say("none of these ideas") };
+export const H = { egg: say("in this one you throw"), wing: say("and here you just"), none: say("none of these ideas") };
 const GAMES = [
   { n: "pool", a: 0, count: 3, show: "Clean / *a pool*", v: 18312682, va: say("18 million visits") },
   { n: "egg", a: H.egg, count: 3, show: "Throw an egg / *into space*", v: 71805956, va: say("71 million") },
@@ -47,7 +47,7 @@ function Hook({ t }: P) {
 }
 
 /* ---------------------------------------------------------------- your own */
-const O = { a: say("so today youll make"), cl: say("with claude from", 1), map: say("from an empty map", 1), game: say("to a game your friends", 2), fr: say("your friends can play", 1), code: say("and you wont write"), one: say("one line of code") };
+export const O = { a: say("so today youll make"), cl: say("with claude from", 1), map: say("from an empty map", 1), game: say("to a game your friends", 2), fr: say("your friends can play", 1), code: say("and you wont write"), one: say("one line of code") };
 function Own({ t }: P) {
   const go = glide(t, O.map - 0.35, O.map + 0.4), line = glide(t, O.map + 0.5, O.game + 0.1);
   return (
@@ -86,7 +86,7 @@ function NoCode({ t }: P) {
 const Film = ({ t }: P) => <Bg c={C.pink}><Plate t={t} span="hook" /><Preview o={clamp((t - 25) * 3)} /></Bg>;
 
 /* ---------------------------------------------------------------- three things */
-const N3 = { a: say("you need three things"), c: say("claude roblox studio and"), s: say("roblox studio and this skill"), k: say("and this skill the skill", 2), free: say("the skill is free", 3), one: say("you get it in step", 4) };
+export const N3 = { a: say("you need three things"), c: say("claude roblox studio and"), s: say("roblox studio and this skill"), k: say("and this skill the skill", 2), free: say("the skill is free", 3), one: say("you get it in step", 4) };
 function Three({ t }: P) {
   const z = glide(t, N3.free - 0.95, N3.free - 0.05), off = (d: number) => `translateX(${d * z * 1300}px) scale(${1 - 0.2 * z})`;
   const item = (a: number, x: number, d: number, name: string, el: React.ReactNode) => (
@@ -103,6 +103,7 @@ function Three({ t }: P) {
       {item(N3.s, 960, -1, "Roblox Studio", <StudioIcon size={290} />)}
       <div style={{ position: "absolute", left: lerp(1480, 960, z), top: 570, transform: `translate(-50%, -50%) scale(${spring(t, N3.k - 0.12) * lerp(0.9, 1.5, z)}) rotate(${lerp(4, -3, z) + Math.sin(t * 1.3) * 1.2}deg)` }}><div style={{ filter: "drop-shadow(0 34px 38px rgba(50,15,45,0.28))" }}><SkillFile /></div></div>
       <Txt x={1220} y={800} w={520} align="center" size={58} weight={650} o={clamp((t - N3.k) * 5) * (1 - z)}>This skill</Txt>
+      <Txt x={1220} y={878} w={520} align="center" size={38} color="#75696f" o={clamp((t - N3.k - 0.25) * 5) * (1 - z)}>a file that teaches Claude</Txt>
       <Pill x={1290} y={300} k={spring(t, N3.free - 0.05)} bg={LIME} size={92} rot={8}>Free</Pill>
       <Pill x={610} y={820} k={spring(t, N3.one - 0.05)} size={62} rot={-6}>You get it in Step 1</Pill>
     </Bg>
@@ -110,7 +111,7 @@ function Three({ t }: P) {
 }
 
 /* ---------------------------------------------------------------- why they work */
-const Y = { a: say("why do these games work"), look: say("look closely"), sc: say("scoop scrub clean"), th: say("throw land hatch"), one: say("you do one small thing") };
+export const Y = { a: say("why do these games work"), look: say("look closely"), sc: say("scoop scrub clean"), th: say("throw land hatch"), one: say("you do one small thing") };
 function Why({ t }: P) {
   const z = glide(t, Y.look - 0.1, Y.look + 0.9);
   return (
@@ -137,7 +138,7 @@ function Verbs({ t, n, words, a, c }: P & { n: string; words: string[]; a: numbe
 }
 
 /* ---------------------------------------------------------------- the recipe */
-const R = { ag: say("again and again"), p1: say("thats part one", 1), p2: say("part two is the surprise"), sur: say("part two is the surprise", 4), egg: say("an egg is normal"), sp: say("an egg in space"), eq: say("one small thing plus one"), plus: say("plus one surprise"), sur2: say("plus one surprise", 2), rec: say("thats the whole recipe"), know: say("and the skill already") };
+export const R = { ag: say("again and again"), p1: say("thats part one", 1), p2: say("part two is the surprise"), sur: say("part two is the surprise", 4), egg: say("an egg is normal"), sp: say("an egg in space"), eq: say("one small thing plus one"), plus: say("plus one surprise"), sur2: say("plus one surprise", 2), rec: say("thats the whole recipe"), know: say("and the skill already") };
 export const Loop = ({ t, a, x, y, r, c = GREEN }: { t: number; a: number[]; x: number; y: number; r: number; c?: string }) => {
   const turn = a.reduce((q, s) => q + glide(t, s - 0.15, s + 0.75), 0), k = settle(t, a[0] - 0.7, 1.1), len = 2 * Math.PI * r;
   return <svg width={r * 2 + 120} height={r * 2 + 120} viewBox={`${-r - 60} ${-r - 60} ${r * 2 + 120} ${r * 2 + 120}`} style={{ position: "absolute", left: x - r - 60, top: y - r - 60, transform: `rotate(${turn * 360 - 60}deg)` }}><circle r={r} fill="none" stroke={c} strokeWidth={30} strokeLinecap="round" strokeDasharray={`${len * 0.84 * k} ${len}`} /><path d="M-46 -34 L6 6 L-46 46" fill="none" stroke={c} strokeWidth={30} strokeLinecap="round" strokeLinejoin="round" transform={`rotate(${302 * k}) translate(${r} 0) rotate(90)`} opacity={clamp(k * 3)} /></svg>;
@@ -200,7 +201,7 @@ function Recipe({ t }: P) {
 }
 
 /* ---------------------------------------------------------------- test */
-const Z = { a: say("lets test it"), l: say("you mow a lawn thats"), n: say("thats normal"), l2: say("you mow a lawn and"), d: say("you find a dinosaur", 2), g: say("thats a game you"), c: say("you wash a car normal"), n2: say("normal you wash"), r: say("it turns into a robot", 1), g2: say("thats a game too"), s: say("if you can say it"), one: say("in one sentence people", 1), sec: say("get it in one second", 2), sec2: say("in one second", 1) };
+export const Z = { a: say("lets test it"), l: say("you mow a lawn thats"), n: say("thats normal"), l2: say("you mow a lawn and"), d: say("you find a dinosaur", 2), g: say("thats a game you"), c: say("you wash a car normal"), n2: say("normal you wash"), r: say("it turns into a robot", 1), g2: say("thats a game too"), s: say("if you can say it"), one: say("in one sentence people", 1), sec: say("get it in one second", 2), sec2: say("in one second", 1) };
 const Verdict = ({ t, n, g, d, x = 960, y = 950 }: P & { n: number; g: number; d: number; x?: number; y?: number }) => <><Pill x={x} y={y} k={spring(t, n - 0.08) * (1 - glide(t, d - 0.5, d - 0.15))} bg="#fff" c="#81757c" size={64}>Normal</Pill><Pill x={x} y={y} k={spring(t, g - 0.08)} bg={GREEN} c="#fff" size={72}><Tick size={72} c="#0f7a37" k={settle(t, g, 0.6)} />That&apos;s a game</Pill></>;
 function Lawn({ t }: P) {
   const up = settle(t, Z.d + 0.05, 1.1), sh = 5 * Math.sin(t * 40) * clamp((t - Z.d + 0.5) * 3) * (1 - up);

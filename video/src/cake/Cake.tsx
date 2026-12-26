@@ -4,10 +4,12 @@ import { loadFonts } from "../fonts";
 import { LAST, Stage, VO } from "./kit";
 import { ONE } from "./partOne";
 import { TWO } from "./partTwo";
+import { THREE } from "./partThree";
+import { FOUR } from "./partFour";
 
 loadFonts();
 export const CAKE_DURATION = Math.round((LAST + 5.9) * 60);
-const SHOTS = [...ONE, ...TWO];
+const SHOTS = [...ONE, ...TWO, ...THREE, ...FOUR];
 export function Cake({ sound }: { sound: boolean }) {
   const t = useCurrentFrame() / 60;
   return (

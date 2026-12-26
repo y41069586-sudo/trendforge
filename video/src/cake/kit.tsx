@@ -56,8 +56,8 @@ export function Stage({ t, shots }: { t: number; shots: Shot[] }) {
           if (tr === "left") s.borderRadius = `${lerp(80, 0, k)}px 0 0 ${lerp(80, 0, k)}px`;
         }
         if (o > 0) {
-          if (nt === "up") tf += `translateY(${-o * 22}%) scale(${1 - 0.05 * o})`;
-          if (nt === "down") tf += `translateY(${o * 22}%) scale(${1 - 0.05 * o})`;
+          if (nt === "up") tf += `translateY(${-o * 22}%)`;
+          if (nt === "down") tf += `translateY(${o * 22}%)`;
           if (nt === "left") tf += `translateX(${-o * 26}%)`;
           if (nt === "zoom") tf += `scale(${1 + 0.5 * o})`;
         }
@@ -95,6 +95,10 @@ export const Txt = ({ children, x, y, size, color = INK, weight = 600, w, align 
 );
 
 /* ------------------------------------------------------------ objects */
+const Pic = ({ n, style }: { n: string; style: React.CSSProperties }) => n !== "coin" ? <Img src={staticFile(`props/toys/${n}.webp`)} style={style} /> : (
+  <svg viewBox="0 0 100 100" style={style}><defs><linearGradient id="coin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe873" /><stop offset="1" stopColor="#ffbf1f" /></linearGradient></defs>
+    <circle cx={56} cy={52} r={39} fill="#d98a0c" /><circle cx={49} cy={50} r={39} fill="url(#coin)" /><circle cx={49} cy={50} r={29} fill="none" stroke="#e79a12" strokeWidth={4} /><path d="M33 48 49 34 65 48V63H33Z" fill="#e79a12" stroke="#e79a12" strokeWidth={4} strokeLinejoin="round" /><rect x={45} y={52} width={9} height={13} rx={2} fill="#ffd84a" /><path d="M20 36A32 32 0 0 1 36 21" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" opacity={0.75} /></svg>
+);
 /** 3D object: drops in with a squash, breathes, leaves small. x, y = centre */
 export function Toy({ t, n, x, y, s, a = -9, b = 1e9, rot = 0, sq = 0, from = 0, still, shadow = 0.2, flip, z }: { t: number; n: string; x: number; y: number; s: number; a?: number; b?: number; rot?: number; sq?: number; from?: number; still?: boolean; shadow?: number; flip?: boolean; z?: number }) {
   if (t < a || t > b + 0.4) return null;
@@ -104,7 +108,7 @@ export function Toy({ t, n, x, y, s, a = -9, b = 1e9, rot = 0, sq = 0, from = 0,
   return (
     <div style={{ position: "absolute", left: x - s / 2, top: y - s / 2, width: s, height: s, zIndex: z }}>
       {shadow > 0 && <div style={{ position: "absolute", left: l * s + wd * 0.04, width: wd * 0.92, top: bo * s - wd * 0.1, height: wd * 0.16, borderRadius: "50%", background: "radial-gradient(closest-side, rgba(40,15,35,0.55), rgba(40,15,35,0))", opacity: shadow * 2 * clamp(k) * (1 - o), transform: `scale(${sc * (1 - 0.03 * life)})` }} />}
-      <Img src={staticFile(`props/toys/${n}.webp`)} style={{ position: "absolute", inset: 0, width: s, height: s, transformOrigin: `50% ${bo * 100}%`, transform: `translateY(${life * -s * 0.008}px) rotate(${rot + life * 0.7}deg) scale(${sc * (1 + q * 0.6) * (flip ? -1 : 1)}, ${sc * (1 - q)})` }} />
+      <Pic n={n} style={{ position: "absolute", inset: 0, width: s, height: s, transformOrigin: `50% ${bo * 100}%`, transform: `translateY(${life * -s * 0.008}px) rotate(${rot + life * 0.7}deg) scale(${sc * (1 + q * 0.6) * (flip ? -1 : 1)}, ${sc * (1 - q)})` }} />
     </div>
   );
 }
@@ -130,7 +134,7 @@ export function Plate({ t, span, style }: { t: number; span: keyof typeof SPAN; 
 export const Card = ({ x, y, w, h, r = 40, children, style }: { x: number; y: number; w: number; h: number; r?: number; children?: React.ReactNode; style?: React.CSSProperties }) => (
   <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: r, overflow: "hidden", background: "#fff", boxShadow: "0 50px 90px -30px rgba(50,15,45,0.38), 0 10px 26px rgba(50,15,45,0.1)", ...style }}>{children}</div>
 );
-export const Preview = ({ o = 1 }: { o?: number }) => <div style={{ position: "absolute", left: 44, bottom: 38, padding: "11px 20px 12px", borderRadius: 14, background: "rgba(255,255,255,0.9)", color: INK, fontFamily: SANS, fontSize: 25, fontWeight: 600, letterSpacing: "-0.02em", opacity: o }}>Preview, not a real game yet</div>;
+export const Preview = ({ o = 1, top }: { o?: number; top?: boolean }) => <div style={{ position: "absolute", left: 44, ...(top ? { top: 38 } : { bottom: 38 }), padding: "11px 20px 12px", borderRadius: 14, background: "rgba(255,255,255,0.9)", color: INK, fontFamily: SANS, fontSize: 25, fontWeight: 600, letterSpacing: "-0.02em", opacity: o }}>Preview, not a real game yet</div>;
 export const Tick = ({ size = 48, k = 1, c = GREEN }: { size?: number; k?: number; c?: string }) => (
   <svg width={size} height={size} viewBox="0 0 48 48" style={{ flexShrink: 0, transform: `scale(${Math.min(1.15, k)})` }}><circle cx={24} cy={24} r={24} fill={c} /><path d="M13.500 25 21 32.500 35 17" fill="none" stroke="#fff" strokeWidth={5.4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={32} strokeDashoffset={32 * (1 - clamp(k))} /></svg>
 );
@@ -152,7 +156,7 @@ export function SkillFile({ s = 1, open = 0 }: { s?: number; open?: number }) {
       <div style={{ position: "absolute", left: 40 * s, top: 52 * s, transform: `translateY(${-open * 90 * s}px) scale(${1 + 0.2 * open})` }}><Img src={staticFile("props/toys/cake.webp")} style={{ width: 190 * s, height: 190 * s }} /></div>
       <div style={{ position: "absolute", left: 38 * s, right: 20 * s, bottom: 40 * s }}>
         <div style={{ fontSize: 42 * s, fontWeight: 700, letterSpacing: "-0.04em", color: INK, lineHeight: 1.1 }}>roblox-game</div>
-        <div style={{ fontSize: 27 * s, fontWeight: 600, color: "#8b7f88", marginTop: 6 * s }}>Skill for Claude</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 9 * s, fontSize: 27 * s, fontWeight: 600, color: "#75696f", marginTop: 8 * s, letterSpacing: "-0.025em" }}><Mark w={34 * s} />by Risebrick</div>
       </div>
     </div>
   );
