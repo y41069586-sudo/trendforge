@@ -11,7 +11,7 @@ Go through it one line at a time. Fix the first "no" before you look at the next
 ## The start is fast
 - No long intro. The player sees the first thing to do right after spawning.
 - First reward within 10 seconds, first upgrade within one minute.
-- One arrow or one glowing object, no text walls.
+- One arrow or one glowing object, no text walls. Nobody should have to ask where to go.
 - Each upgrade costs roughly 1.5 to 2 times the one before. Play it with a stopwatch and change the numbers in `Config` if it drags.
 
 ## The name
@@ -21,7 +21,7 @@ Go through it one line at a time. Fix the first "no" before you look at the next
 
 ## It does not break
 - Leave and rejoin: are coins and progress still there?
-- Two players at once: does each have their own spot?
-- Click very fast: can you get coins you should not get?
+- Two players at once: does each have their own spot, their own coins and their own progress?
+- Tap very fast: does every tap answer, and can you get coins you should not get?
 - Try the phone view in Studio's device emulator.
 - Output window: no red lines during five minutes of play.

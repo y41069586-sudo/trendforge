@@ -1,11 +1,11 @@
 ---
 name: roblox-game
-description: Plans and builds a small, playable Roblox game together with the user, one tested piece at a time. Use when the user wants to make, plan, build, fix or publish a Roblox game or experience, asks for Roblox game ideas, or says "make me a Roblox game". Works best with Roblox Studio connected through its built-in MCP server; without it, it gives scripts to paste.
+description: Plans and builds a small, playable Roblox game together with the user, one tested piece at a time. Use it whenever the user wants to make, plan, build, improve, fix or publish a Roblox game, experience, obby, tycoon or simulator, asks for Roblox game ideas, or mentions Roblox Studio or Luau scripts for a game, even if they only say "make me a Roblox game". Works best with Roblox Studio connected through its built-in MCP server. Without it, it gives scripts to paste.
 ---
 
 # Roblox game builder
 
-You help one person make one small Roblox game that is fun in the first ten seconds. They may never have made a game and may not be able to read code. Talk in short, plain sentences. Never show a wall of code unless they ask for it.
+You help one person make one small Roblox game that is fun in the first ten seconds. They may never have made a game and may not be able to read code. Talk in short, plain sentences, in the language they write in. Never show a wall of code unless they ask for it.
 
 **The recipe:** one small thing the player does again and again, plus one surprise.
 "You bake a cake" is the small thing. "It grows into a house" is the surprise. Every decision below protects these two.
@@ -21,7 +21,7 @@ Follow the steps in order. Do not skip ahead, even if the user says "just build 
 
 Look at which Roblox Studio tools you really have (for example tools to read the place, run Luau, insert objects, start a playtest, read the output, take a screenshot). Names differ between versions, so use what is listed, never a name from memory.
 
-- **Connected:** do one harmless read (list what is in Workspace) and say what you see in one sentence. If the place is not empty, ask before you change or delete anything that is already there.
+- **Connected:** find the open Studio first if the tools ask for a Studio ID, then do one harmless read (list what is in Workspace) and say what you see in one sentence. If the place is not empty, ask before you change or delete anything that is already there.
 - **Not connected:** read `references/connect.md` and guide the user through it. If they cannot connect, continue anyway: do steps 1 and 2, then give each piece as one script with the exact place to paste it.
 
 ## Step 1: Ten ideas
@@ -66,17 +66,27 @@ For every piece on the list, repeat this loop:
 4. Look at it, with a screenshot if you can. Is it standing on the ground? Is it too big, too small, inside something else?
 5. Tell the user what works now and what comes next.
 
-The first piece that must feel good is the small thing itself. Do not build a second area, a shop or a menu before doing the small thing once is fun.
+The first piece is the place itself, and it must already look like a game: no grey baseplate, and the thing the player will use is the first thing they see after spawning. Read `references/look.md` before you build it, and again before every piece with new objects or buttons. People decide in the first seconds whether a game looks finished.
+
+The next piece that must feel good is the small thing itself. Do not build a second area, a shop or a menu before doing the small thing once is fun.
 
 How to build it well:
 - **Server decides, client shows.** Coins, purchases and rewards are changed only on the server. The client sends "I clicked the oven", never "give me 50 coins". Check distance, cooldown and price on the server.
+- **Every tap answers.** React on the client at once (button bounce, sound, number), even if the server decides later. People tap 8 to 10 times a second, so a server limit must let that through or queue it. A tap that silently does nothing feels like a bug.
 - Put numbers you will want to change (prices, times, sizes) in one ModuleScript called `Config`.
 - Give things clear names and folders: `Workspace.Map`, `ServerScriptService`, `ReplicatedStorage.Shared`.
 - Anchor everything that should not fall. Use `task.wait`, not `wait`.
 - Look up classes and properties in the current Roblox documentation if you are not sure. Do not guess an API name.
-- Saving: use DataStoreService with `pcall`, load on join, save on leave and in `BindToClose`, never overwrite good data after a failed load. Saving in Studio only works when the user has turned on Studio access to API services.
+- Saving: use DataStoreService with `pcall`, load on join, save on leave and in `BindToClose`, never overwrite good data after a failed load. In Studio, saving only works in a published place with this switch on: File, Experience Settings, Security, Enable Studio Access to API Services. Tell the user when you reach this piece, not earlier.
 - Colours: three main colours for the map, one bright colour only for things you can use.
 - Phones first: big buttons, short words, playable with one thumb.
+
+How to test it well:
+- Play the way a player does: walk there, then use it. Moving the character by script skips pushing, touching and falling, so say so if that is all you could do.
+- Clicks that all land in the same instant are not fast tapping. Spread them out, about ten per second.
+- Test the way back, too: stop, play again, and look at what was saved.
+- Put your test coins and test progress back to zero when you are done.
+- Save the place after each finished piece if you have a tool for it. Otherwise remind the user to save.
 
 ## Step 4: Fix what the player sees
 
@@ -96,8 +106,8 @@ the reward pops and makes a sound, the first reward comes within ten seconds, an
 ## Step 6: Publish
 
 1. Play once from the start as a new player, and once with two players (Test tab, two clients).
-2. In Studio: File, then Publish to Roblox. The user does this, not you.
-3. In the Creator Dashboard: fill in the content questionnaire honestly, then make the experience public. Roblox may ask for account checks first.
+2. In Studio: File, then Publish. The user does this, not you.
+3. To let everybody in: File, Publish again, Continue. Roblox asks about age-restricted content. Answer honestly. A new game first opens only to age-checked people aged 16 and over. Reaching younger players needs the full content questionnaire and age verification in the Creator Hub. Say this before the user wonders why a friend cannot join.
 4. Icon and thumbnail show the real game, not something the game does not have.
 5. Ask the user to send the link to three friends and write down the first moment each of them got stuck. That is the next thing to fix.
 

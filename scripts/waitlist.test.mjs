@@ -119,6 +119,14 @@ test("skill page signup sends the file link and tells the owner the source", asy
   assert.match(calls[2].body.html + calls[2].body.text, /risebrick\.com\/skill\/roblox-game\.zip/);
   assert.match(calls[3].body.text, /Quelle: skill-cake/);
 });
+test("someone already on the list still gets the skill file, but only on the skill page", async t => {
+  const calls = simulate(t, [200, contact], [200, { data: [{ id: segment }] }], [200], [200, contact], [200, { data: [{ id: segment }] }]);
+  assert.equal((await signup({ source: "skill" })).status, 200);
+  assert.deepEqual(calls[2].body.to, [email]);
+  assert.match(calls[2].body.html, /risebrick\.com\/skill\/roblox-game\.zip/);
+  assert.equal((await signup()).status, 200);
+  assert.equal(calls.length, 5);
+});
 test("a strange source is ignored and normal signups get no file", async t => {
   const calls = simulate(t, ...added);
   assert.equal((await signup({ source: "<b>x</b>" })).status, 200);

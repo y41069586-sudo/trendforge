@@ -72,6 +72,10 @@ Everything is a solid block with a **hard bottom edge** (box-shadow `0 Npx 0 <da
 - Status is a word (Updaten / Behalten / Einstellen) in its color. "Einstellen" is neutral grey, never alarm red.
 - Example data is labelled once per component, as a plain caption ("Beispiel mit drei erfundenen Spielen"), not as a badge.
 
+## Exception: `/skill`
+
+The free file page and its email use the look of the cake street video instead of the dark game look: pink, white, lemon and green areas, Instrument Sans, 3D toys, near-black `#1c1420` text and buttons, one file card as the hero. Its styles live in `components/skill/skill.module.css` and must not leak into other pages. Pictures of built games are real test results and say so.
+
 ## Checks
 
 - Design detector: `.claude/skills/impeccable/scripts/impeccable detect http://localhost:3100/` (in the cloud container: `IMPECCABLE_BROWSER=scripts/chromium-no-sandbox.sh`). The project hook runs it on every UI edit.

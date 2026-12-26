@@ -3,10 +3,9 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Honeypot } from "@/components/landing/Honeypot";
-import { AgeCheckbox } from "@/components/ui/AgeCheckbox";
-import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/lib/use-language";
 import { joinWaitlist, markJoined, useJoined } from "@/lib/waitlist-ui";
+import s from "./skill.module.css";
 
 const FILE = "/skill/roblox-game.zip";
 
@@ -54,39 +53,56 @@ export function SkillForm() {
 
   if (joined)
     return (
-      <div role="status" className="flex flex-col gap-4">
-        <p className="text-display text-[22px] font-black text-fg">{de ? "Die Datei gehört dir" : "The file is yours"}</p>
-        <p className="text-[15px] leading-relaxed text-fg-2">
-          {de ? "Falls der Download nicht von selbst startet, nimm den Knopf. Du stehst außerdem auf der Risebrick-Warteliste." : "If the download doesn’t start by itself, use the button. You’re on the Risebrick waitlist, too."}
+      <div role="status" className={s.done}>
+        <p className={s.doneTitle}>{de ? "Die Datei gehört dir" : "The file is yours"}</p>
+        <p>
+          {fresh
+            ? de
+              ? "Wir haben dir den Link auch per E-Mail geschickt, falls du gerade am Handy bist. Du stehst außerdem auf der Risebrick-Warteliste."
+              : "We’ve emailed you the link, too, in case you’re on your phone. You’re also on the Risebrick waitlist."
+            : de
+              ? "Am besten lädst du sie an dem Computer herunter, an dem du dein Spiel baust."
+              : "It’s best to download it on the computer you build your game on."}
         </p>
-        <a ref={link} href={FILE} download className="btn-game text-display inline-flex h-[52px] items-center justify-center rounded-[14px] bg-[linear-gradient(180deg,#b9ff70,#9cf242)] px-7 text-[15px] font-extrabold text-[#0a1404] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+        <a ref={link} href={FILE} download className={s.button}>
           {de ? "roblox-game.zip herunterladen" : "Download roblox-game.zip"}
+        </a>
+        <a href="#install" className={s.next}>
+          {de ? "So kommt sie in Claude" : "How to add it to Claude"}
         </a>
       </div>
     );
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <label htmlFor="skill-email" className="text-[15px] font-medium text-fg">
-        {de ? "Wohin sollen wir den Link schicken?" : "Where should we send the link?"}
-      </label>
-      <input
-        ref={input}
-        id="skill-email"
-        type="email"
-        required
-        autoComplete="email"
-        placeholder={de ? "deine@email.de" : "you@example.com"}
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className="input-game h-[54px] w-full px-5 text-[16px] text-fg placeholder:text-subtle"
-      />
+    <form onSubmit={submit} noValidate className={s.form}>
+      <label htmlFor="skill-email">{de ? "Wohin sollen wir die Datei schicken?" : "Where should we send the file?"}</label>
+      <div className={s.row}>
+        <input
+          ref={input}
+          id="skill-email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder={de ? "deine@email.de" : "you@example.com"}
+          aria-invalid={!!error}
+          aria-describedby={error ? "skill-error" : undefined}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <button type="submit" disabled={loading} className={s.button}>
+          {loading ? (de ? "Moment …" : "One moment …") : de ? "Datei holen" : "Get the file"}
+        </button>
+      </div>
       <Honeypot id="skill-website" value={website} onChange={setWebsite} />
-      <AgeCheckbox waitlist id="skill-age" checked={adult} onChange={setAdult} />
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <Button type="submit" size="lg" disabled={loading}>
-        {loading ? (de ? "Moment …" : "One moment …") : de ? "Skill holen" : "Get the skill"}
-      </Button>
+      <label htmlFor="skill-age" className={s.check}>
+        <input id="skill-age" type="checkbox" required checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+        <span>
+          {de
+            ? "Ich bin mindestens 18 und möchte die Datei und E-Mails zu meinem Risebrick-Zugang bekommen."
+            : "I’m 18 or older and want the file and email updates about my Risebrick access."}
+        </span>
+      </label>
+      {error && <p id="skill-error" role="alert" className={s.error}>{error}</p>}
     </form>
   );
 }
