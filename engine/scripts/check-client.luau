@@ -362,9 +362,26 @@ for _, scene in if stage then stage.cfg.scenes else {} do
 			hidden[part] = true
 		end
 	end
+	-- The scene has to hide them itself, not whatever ran before it.
+	for part in hidden do
+		part.LocalTransparencyModifier = 0
+	end
 	stage:Play(scene.name, { name = about.name or "Somebody", text = "7", odds = "1 in 100", model = about.model, scale = about.scale, at = spot + r.Vector3.new(0, -3, -20) })
 	world.run(math.min(0.4, scene.seconds / 2))
 	measure(client, "during the scene " .. scene.name)
+	-- Through their own eyes nobody sees themselves standing in the room.
+	local own = false
+	for _, c in scene.cues do
+		if c.at == 0 and (c.what == "eyes" or c.what == "see") then
+			own = c.what == "eyes"
+		end
+	end
+	for _, part in if own then p.Character:GetDescendants() else {} do
+		if part:IsA("BasePart") and part.Transparency < 1 and (part.LocalTransparencyModifier or 0) < 1 then
+			complain(`{scene.name}: players see themselves although it plays in their own eyes`)
+			break
+		end
+	end
 	for _ = 1, 6 do
 		world.run(scene.seconds / 6)
 		for _, cast in world.workspace.Scene:GetChildren() do

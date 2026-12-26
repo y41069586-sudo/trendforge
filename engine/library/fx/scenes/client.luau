@@ -98,14 +98,15 @@ local function others(show: boolean)
 		end
 	end
 end
--- Whoever stands where somebody of the cast plays is not seen meanwhile.
+-- Whoever stands where somebody of the cast plays is not seen meanwhile. Through
+-- their own eyes nobody sees themselves or the friends waiting in the same room.
 local unseen: { [BasePart | Decal]: boolean } = {}
-local function aside(spots: { Vector3 }, reach: number)
+local function aside(spots: { Vector3 }, reach: number, eye: Vector3?)
 	local now: { [BasePart | Decal]: boolean } = {}
 	for _, p in Players:GetPlayers() do
 		local character = p.Character
 		local root = character and character.PrimaryPart
-		local close = false
+		local close = root ~= nil and eye ~= nil and (p == player or (root.Position - eye).Magnitude < 26)
 		for _, spot in if root then spots else {} do
 			local way = (root :: BasePart).Position - spot
 			close = close or math.abs(way.Y) < 9 and way.X * way.X + way.Z * way.Z < reach * reach
@@ -235,11 +236,8 @@ local function run(scene: any, o: any)
 				model:PivotTo(if a.shown then at else away)
 			end
 		end
-		if f.own and f.eye then
-			-- Nobody sees their own head from inside.
-			table.insert(spots, stage * Vector3.new(f.eye[1], f.eye[2], f.eye[3]))
-		end
-		aside(spots, 3.4 * math.max(1, large))
+		local own = if f.own and f.eye then stage * Vector3.new(f.eye[1], f.eye[2], f.eye[3]) else nil
+		aside(spots, 3.4 * math.max(1, large), own)
 		S:Lids(f.lids)
 		draw(stage, f.bits)
 		if f.lamp then
