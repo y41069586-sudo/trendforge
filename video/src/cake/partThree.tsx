@@ -109,7 +109,7 @@ function FixChat({ t }: P) {
 }
 const Bubble = ({ t, a, x, children }: P & { a: number; x: number; children: React.ReactNode }) => { const k = spring(t, a - 0.1); return <div style={{ position: "absolute", left: x, top: 120, width: 1920, display: "flex", justifyContent: "center", transform: `scale(${k})`, transformOrigin: "50% 100%" }}><div style={{ position: "relative", background: "#fff", borderRadius: 60, padding: "36px 64px 44px", fontFamily: SANS, fontWeight: 650, fontSize: 104, letterSpacing: "-0.05em", boxShadow: "0 30px 60px -24px rgba(50,15,45,0.35)" }}>{children}<div style={{ position: "absolute", left: "46%", bottom: -40, borderLeft: "30px solid transparent", borderRight: "50px solid transparent", borderTop: "54px solid #fff" }} /></div></div>; };
 function Talk({ t }: P) {
-  const x = (glide(t, F.s2 - 0.4, F.s2 + 0.35) + glide(t, F.s3 - 0.4, F.s3 + 0.35)) * -1920, big = spring(t, F.sm + 0.55), arrow = settle(t, F.q2 + 0.75, 0.7), push = F.q3 + 0.35, works = spring(t, F.q3 + 1.05);
+  const x = (glide(t, F.s2 - 0.4, F.s2 + 0.35) + glide(t, F.s3 - 0.4, F.s3 + 0.35)) * -1920, big = spring(t, F.sm + 0.02), arrow = settle(t, F.q2 + 0.75, 0.7), push = F.q3 + 0.35, works = spring(t, F.q3 + 1.05);
   const walk = glide(t, F.q2 + 0.85, F.q2 + 1.9);
   return (
     <Bg c={C.pink}>
@@ -178,7 +178,7 @@ export const THREE: Shot[] = [
   { a: S.st - 0.35, C: BuildList, tr: "up" },
   { a: S.af - 0.1, C: CheckStep, tr: "left" },
   { a: S.bec - 0.25, C: AllBugs, tr: "up" },
-  { a: F.a - 0.3, C: ({ t }) => <Step t={t} n={5} a={F.a} title="Something / *breaks*" ta={F.a + 0.35} c={C.lemon} ts={560} toy={<><Toy t={t} n="house" x={280} y={330} s={440} a={F.a + 0.2} /><Toy t={t} n="house" x={330} y={70} s={440} a={F.a + 0.75} rot={9} shadow={0} /></>} />, tr: "left", d: 0.6 },
+  { a: F.a - 0.3, C: ({ t }) => <Step t={t} n={5} a={F.a} title="Something / *breaks*" ta={F.a + 0.35} c={C.lemon} ts={560} toy={<><Toy t={t} n="house" x={420} y={390} s={390} a={F.a + 0.2} /><Toy t={t} n="house" x={465} y={165} s={390} a={F.a + 0.75} rot={9} shadow={0} /></>} />, tr: "left", d: 0.6 },
   { a: F.here - 0.45, C: BugFilm, tr: "zoom" },
   { a: F.dont - 0.1, C: NoOpen, tr: "up", d: 0.7 },
   { a: F.h - 0.35, C: FixChat, tr: "left" },

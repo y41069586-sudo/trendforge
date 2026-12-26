@@ -105,7 +105,7 @@ function Three({ t }: P) {
       <Txt x={1220} y={800} w={520} align="center" size={58} weight={650} o={clamp((t - N3.k) * 5) * (1 - z)}>This skill</Txt>
       <Txt x={1220} y={878} w={520} align="center" size={38} color="#75696f" o={clamp((t - N3.k - 0.25) * 5) * (1 - z)}>a file that teaches Claude</Txt>
       <Pill x={1290} y={300} k={spring(t, N3.free - 0.05)} bg={LIME} size={92} rot={8}>Free</Pill>
-      <Pill x={610} y={820} k={spring(t, N3.one - 0.05)} size={62} rot={-6}>You get it in Step 1</Pill>
+      <Pill x={960} y={962} k={spring(t, N3.one - 0.05)} size={62}>You get it in Step 1</Pill>
     </Bg>
   );
 }
