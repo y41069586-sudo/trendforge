@@ -6,9 +6,9 @@ local M = {}
 local sin, cos, abs, max, min, exp, floor = math.sin, math.cos, math.abs, math.max, math.min, math.exp, math.floor
 local PI, TAU = math.pi, math.pi * 2
 
-export type Bone = { name: string, parent: number, at: { number }, side: number, role: string, back: boolean }
+export type Bone = { name: string, parent: number, at: { number }, side: number, role: string, back: boolean, posed: boolean? }
 export type Mesh = {
-	bone: number, material: string, clear: number,
+	bone: number, material: string, clear: number, thin: boolean,
 	at: { number }, normal: { number }, color: { number }, faces: { number },
 }
 export type Figure = { bones: { Bone }, meshes: { Mesh }, moves: { any }, stiff: boolean }
@@ -77,7 +77,7 @@ function M.read(data: buffer, head: any, rest: (() -> ())?): Figure
 		table.insert(bones, {
 			name = b[1], parent = b[2], at = { b[3], b[4], b[5] },
 			side = if b[3] > 0.01 then 1 elseif b[3] < -0.01 then -1 else 0,
-			role = role, back = back,
+			role = role, back = back, posed = head.posed == true or nil,
 		})
 	end
 	local meshes: { Mesh } = {}
@@ -85,7 +85,7 @@ function M.read(data: buffer, head: any, rest: (() -> ())?): Figure
 	for _, m in head.meshes do
 		local n, count = m.points, m.faces
 		local mesh: Mesh = {
-			bone = m.bone, material = m.material, clear = m.clear or 0,
+			bone = m.bone, material = m.material, clear = m.clear or 0, thin = m.thin == true,
 			at = table.create(n * 3) :: { number }, normal = table.create(n * 3) :: { number },
 			color = table.create(n * 3) :: { number }, faces = table.create(count * 3) :: { number },
 		}
@@ -393,8 +393,10 @@ function M.pose(bones: { Bone }, moves: { any }, m: Moment): Pose
 			end
 		elseif b.role == "arm" then
 			local go = if going then -sin(step + (if side > 0 then 0 else PI)) * (if act == "run" then 58 else 30) else 0
-			f[4] = arms + go
-			f[6] = side * (4 + spread)
+			-- Arms that were sculpted in a pose hold or lean on something.
+			local calm = b.posed and not going and spread == 0
+			f[4] = (if calm then arms * 0.3 else arms) + go
+			f[6] = if calm then 0 else side * (4 + spread)
 			if act == "wave" and side > 0 then
 				f[4], f[6] = 0, 150 * smooth(0, 0.15, k) * (1 - smooth(0.85, 1, k)) + 22 * sin(t * 13)
 			elseif act == "attack" and side < 0 then

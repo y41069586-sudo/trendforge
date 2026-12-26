@@ -736,6 +736,254 @@ def shards(piece):
     return out, part_of
 
 
+def spline(rows, t):
+    """Smooth way through all rows, t counts them."""
+    k = np.clip(np.floor(t).astype(int), 0, len(rows) - 2)
+    u = (t - k)[:, None]
+    p = np.vstack([2 * rows[0] - rows[1], rows, 2 * rows[-1] - rows[-2]])
+    a, b, c, d = p[k], p[k + 1], p[k + 2], p[k + 3]
+    # A slope never larger than three times the smaller step: no waves between rows.
+    def slope(x, y, z):
+        l, r = y - x, z - y
+        m = (l + r) / 2
+        cap = 3 * np.minimum(np.abs(l), np.abs(r))
+        return np.where(l * r <= 0, 0, np.clip(m, -cap, cap))
+    m0, m1 = slope(a, b, c), slope(b, c, d)
+    first, last = (k == 0)[:, None], (k == len(rows) - 2)[:, None]
+    m0, m1 = np.where(first, c - b, m0), np.where(last, c - b, m1)
+    return b * (2 * u**3 - 3 * u**2 + 1) + m0 * (u**3 - 2 * u**2 + u) + c * (3 * u**2 - 2 * u**3) + m1 * (u**3 - u**2)
+
+
+class Skin:
+    """The surface of a hull: rings [z, y, half width, up, down, x?], angle 0 is right (+x), 90 above."""
+
+    def __init__(self, piece):
+        self.rows = np.array([[*r, 0][:6] for r in piece["rings"]], dtype=np.float64)
+        self.full = piece.get("full", 2)
+        t = np.linspace(0, len(self.rows) - 1, 4000)
+        r = spline(self.rows, t)
+        step = np.sqrt(np.diff(r[:, 0]) ** 2 + np.diff((r[:, 2] * 2 + r[:, 3] + r[:, 4]) / 4) ** 2 + np.diff(r[:, 1]) ** 2 + np.diff(r[:, 5]) ** 2)
+        self.t, self.s, self.r = t, np.concatenate([[0], np.cumsum(step)]), r
+        self.wide = np.max(r[:, 2:5]) * math.pi / 180  # studs of one degree where it is widest
+
+    def ring(self, s):
+        return spline(self.rows, np.interp(s, self.s, self.t))
+
+    def at(self, s, a):
+        r = self.ring(s)
+        c, d = np.cos(np.radians(a)), np.sin(np.radians(a))
+        e = 2 / self.full
+        x = r[:, 5] + r[:, 2] * np.sign(c) * np.abs(c) ** e
+        y = r[:, 1] + np.where(d > 0, r[:, 3], r[:, 4]) * np.sign(d) * np.abs(d) ** e
+        return np.stack([x, y, r[:, 0]], axis=1)
+
+    def normal(self, s, a):
+        h, g = 0.02, 0.3
+        end = self.s[-1]
+        ds = self.at(np.minimum(s + h, end), a) - self.at(np.maximum(s - h, 0), a)
+        da = self.at(s, a + g) - self.at(s, a - g)
+        n = np.cross(da, ds)
+        long = np.linalg.norm(n, axis=1)
+        out = n / np.maximum(long, 1e-12)[:, None]
+        for tip, way in ((s < 0.03, -1), (s > end - 0.03, 1)):
+            r = self.ring(s)[:, 2]
+            out[tip & (r < 0.05)] = (0, 0, way)
+        # Where rings meet in a point the numbers are too small to tell.
+        lost = long < 1e-7
+        out[lost] = np.where((s[lost] < end / 2)[:, None], (0, 0, -1), (0, 0, 1))
+        return out
+
+    def place(self, view, p, left):
+        """Where a point of a drawing lies on the skin: seen from the side [z, y], from
+        the front or from behind [x, y], or as [z, angle]."""
+        if view in ("front", "back"):
+            x, y = abs(p[0]), p[1]
+            r = self.r if view == "front" else self.r[::-1]
+            s = self.s if view == "front" else self.s[::-1]
+            dy = y - r[:, 1]
+            inside = (x / np.maximum(r[:, 2], 1e-6)) ** self.full + (np.abs(dy) / np.maximum(np.where(dy > 0, r[:, 3], r[:, 4]), 1e-6)) ** self.full
+            hit = np.nonzero(inside <= 1)[0]
+            k = hit[0] if len(hit) else len(r) - 1
+            e = self.full / 2
+            up = r[k, 3] if dy[k] > 0 else r[k, 4]
+            a = math.degrees(math.atan2(math.copysign((abs(dy[k]) / up) ** e, dy[k]), (x / r[k, 2]) ** e))
+            return s[k], a if p[0] >= 0 else 180 - a
+        order = np.argsort(self.r[:, 0], kind="stable")
+        s = float(np.interp(p[0], self.r[order, 0], self.s[order]))
+        if view == "skin":
+            return s, 180 - p[1] if left else p[1]
+        r = self.ring(np.array([s]))[0]
+        d = p[1] - r[1]
+        v = min(1, abs(d) / (r[3] if d > 0 else r[4])) ** (self.full / 2)
+        a = math.degrees(math.asin(v)) * (1 if d > 0 else -1)
+        return s, 180 - a if left else a
+
+
+def rounded(points, r):
+    """Corners become arcs, never longer than half of a side."""
+    if not r:
+        return points
+    out, n = [], len(points)
+    for i in range(n):
+        p, a, b = points[i], points[i - 1] - points[i], points[(i + 1) % n] - points[i]
+        la, lb = np.linalg.norm(a), np.linalg.norm(b)
+        if min(la, lb) < 1e-6:
+            continue
+        k = min(r, la * 0.48, lb * 0.48)
+        q0, q1 = p + a / la * k, p + b / lb * k
+        for u in (0, 0.25, 0.5, 0.75, 1):
+            out.append(q0 * (1 - u) ** 2 + p * 2 * u * (1 - u) + q1 * u * u)
+    return np.array(out)
+
+
+def within(points, ring):
+    x, y = points[:, 0], points[:, 1]
+    inside = np.zeros(len(points), dtype=bool)
+    for (ax, ay), (bx, by) in zip(ring, np.roll(ring, -1, axis=0)):
+        if ay == by:
+            continue
+        inside ^= ((ay > y) != (by > y)) & (x < (bx - ax) * (y - ay) / (by - ay) + ax)
+    return inside
+
+
+def widened(ring, by):
+    a, b = ring - np.roll(ring, 1, axis=0), np.roll(ring, -1, axis=0) - ring
+    n = lambda v: np.stack([v[:, 1], -v[:, 0]], axis=1) / np.maximum(np.linalg.norm(v, axis=1), 1e-9)[:, None]
+    m = n(a) + n(b)
+    m /= np.maximum(np.linalg.norm(m, axis=1), 1e-9)[:, None]
+    m /= np.maximum(0.5, (m * n(a)).sum(1))[:, None]
+    x, y = ring[:, 0], ring[:, 1]
+    way = np.sign((x * np.roll(y, -1) - np.roll(x, -1) * y).sum())
+    return ring + m * by * way
+
+
+def hull(piece):
+    """One smooth skin through its rings with exact openings, panes and paint.
+    Returns [(material, clear, thin mesh)]."""
+    from mathutils import Vector
+    from mathutils.geometry import delaunay_2d_cdt
+
+    skin = Skin(piece)
+    long, k = skin.s[-1], skin.wide
+    areas = []
+    for area in piece.get("areas", []):
+        for i in range(area.get("count", 1)):
+            for left in {1: (False,), -1: (True,)}.get(area.get("side", 0), (False, True)):
+                move = i * area.get("every", 0)
+                view = area.get("view", "side")
+                flip = -1 if left and view in ("front", "back") else 1
+                p = [(q[0] * flip, q[1]) if view in ("front", "back") else (q[0] + move, q[1]) for q in area["outline"]]
+                # Long sides follow the curve of the skin.
+                fine = []
+                for a, b in zip(p, p[1:] + p[:1]):
+                    m = max(1, int(math.dist(a, b) / 2.5)) if view != "skin" else max(1, int(abs(b[0] - a[0]) / 3), int(abs(b[1] - a[1]) / 12))
+                    fine += [(a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m) for j in range(m)] if not area.get("round") else [a]
+                ring = np.array([skin.place(view, q, left) for q in fine]) * (1, k)
+                ring = rounded(ring, area.get("round", 0))
+                if area.get("edge"):
+                    areas.append((widened(ring, area["edge"][0]), {"color": area["edge"][1]}))
+                areas.append((ring, area))
+    # Points of the skin, fewer where it grows thin.
+    n = piece.get("sides", 36)
+    gap = 360 * k / n
+    rows = max(8, int(long / (gap * piece.get("stretch", 1.6))))
+    line = np.linspace(0, long, rows + 1)
+    bend = piece.get("fine", 0)
+    if bend:
+        line = np.unique(np.concatenate([line, np.linspace(0, bend, int(bend / gap * 1.3))]))
+    points = []
+    for i, s in enumerate(line):
+        r = skin.ring(np.array([s]))[0]
+        m = max(8, int(round(n * max(r[2], (r[3] + r[4]) / 2) / (k * 180 / math.pi))))
+        # Thin rings close together need company, or triangles skip rows and a nose
+        # gets the creases of a star.
+        apart = min(abs(line[j] - s) for j in (i - 1, i + 1) if 0 <= j < len(line))
+        m = max(m, min(n, math.ceil(360 * k / (2 * apart))))
+        a = np.linspace(-90, 270, m + 1)
+        if i % 2 and 0 < i < len(line) - 1:
+            a = np.concatenate([[-90], (a[1:] + a[:-1]) / 2, [270]])
+        points += [(s, v * k) for v in a]
+    points = np.array(points)
+    low, high = -90 * k, 270 * k
+    keep = np.ones(len(points), dtype=bool)
+    border = (points[:, 0] <= 0) | (points[:, 0] >= long) | (points[:, 1] <= low + 1e-6) | (points[:, 1] >= high - 1e-6)
+    verts, edges = [], []
+    for ring, _ in areas:
+        ring[:, 0], ring[:, 1] = np.clip(ring[:, 0], 0, long), np.clip(ring[:, 1], low, high)
+        for a, b in zip(ring, np.roll(ring, -1, axis=0)):
+            w = b - a
+            t = np.clip(((points - a) @ w) / max(1e-9, w @ w), 0, 1)
+            keep &= (np.linalg.norm(points - a - t[:, None] * w, axis=1) > gap * 0.3) | border
+    points = points[keep]
+    verts = [Vector(p) for p in points]
+    for ring, _ in areas:
+        base = len(verts)
+        verts += [Vector(p) for p in ring]
+        edges += [(base + i, base + (i + 1) % len(ring)) for i in range(len(ring))]
+    flat, _, faces, *_ = delaunay_2d_cdt(verts, edges, [], 0, 1e-4, False)
+    flat = np.array([v[:] for v in flat], dtype=np.float64)
+    faces = np.array([f for f in faces if len(f) == 3])
+    middle = flat[faces].mean(1)
+    tag = np.full(len(faces), -1)
+    for i, (ring, _) in enumerate(areas):
+        tag[within(middle, ring)] = i
+    s, a = np.clip(flat[:, 0], 0, long), flat[:, 1] / k
+    at, normal = skin.at(s, a), skin.normal(s, a)
+    # Every face looks outwards.
+    p = at[faces]
+    wrong = (np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]) * normal[faces].sum(1)).sum(1) < 0
+    faces[wrong] = faces[wrong][:, ::-1]
+    base = {"color": piece["color"]}
+    groups = {}
+    for i in sorted(set(tag)):
+        area = areas[i][1] if i >= 0 else base
+        if area.get("open"):
+            continue
+        f = faces[tag == i]
+        clear = area.get("clear", 0)
+        key = (area.get("material", "Glass" if clear else piece.get("material", "SmoothPlastic")), clear)
+        tone = np.broadcast_to(rgb(area.get("color", piece["color"])), (len(f), 3, 3)).copy()
+        if not clear:
+            tone *= 1 - 0.09 * np.maximum(0, -normal[f][:, :, 1:2])
+        groups.setdefault(key, []).append((at[f].reshape(-1, 3), np.arange(len(f) * 3).reshape(-1, 3), normal[f], tone))
+    # How thick the wall is shows in every opening.
+    for ring, area in areas:
+        deep = area.get("deep")
+        if not deep:
+            continue
+        s, a = ring[:, 0], ring[:, 1] / k
+        p, q = skin.at(s, a), skin.normal(s, a)
+        inner, heart = p - q * deep, p.mean(0)
+        v, f, m = [], [], []
+        for i in range(len(p)):
+            j = (i + 1) % len(p)
+            quad = [p[i], p[j], inner[j], inner[i]]
+            face = np.cross(quad[1] - quad[0], quad[3] - quad[0])
+            face /= max(1e-9, np.linalg.norm(face))
+            if face @ (heart - p[i]) < 0:
+                quad, face = quad[::-1], -face
+            f += [[len(v), len(v) + 1, len(v) + 2], [len(v), len(v) + 2, len(v) + 3]]
+            v += quad
+            m += [[face] * 3] * 2
+        tone = np.broadcast_to(rgb(area.get("wall", piece["color"])) * 0.86, (len(f), 3, 3))
+        groups.setdefault((piece.get("material", "SmoothPlastic"), 0), []).append((np.array(v), np.array(f), np.array(m), tone))
+    # What one sees from the seats: the same skin a little further in.
+    if piece.get("inside"):
+        tone, by = piece["inside"]
+        gone = [i for i, (_, area) in enumerate(areas) if area.get("open") or area.get("clear")]
+        f = faces[~np.isin(tag, gone)]
+        inner = at - normal * by
+        shade = rgb(tone) * (1 - 0.1 * np.maximum(0, normal[f][:, :, 1:2]))
+        groups.setdefault((piece.get("lining", "SmoothPlastic"), 0), []).append((inner[f].reshape(-1, 3), np.arange(len(f) * 3).reshape(-1, 3)[:, ::-1], -normal[f][:, ::-1], np.broadcast_to(shade, (len(f), 3, 3))[:, ::-1]))
+    out = []
+    spin, move = turn(piece.get("tilt", [0, 0, 0])), np.array(piece.get("at", [0, 0, 0]), dtype=F)
+    for (material, clear), parts in groups.items():
+        parts = [(np.asarray(v) @ spin.T + move, f, np.asarray(m) @ spin.T, c) for v, f, m, c in parts]
+        made = [welded(*[np.asarray(x, dtype=np.int64 if j == 1 else F) for j, x in enumerate(p)]) for p in parts]
+        out.append((material, clear, made))
+    return out
+
+
 def mirrored(piece):
     """The same piece on the other side, bones ending in L become R."""
     p = json.loads(json.dumps(piece))
@@ -761,12 +1009,40 @@ def mirrored(piece):
             d["gaze"][0] = -d["gaze"][0]
 
     flip(p)
+    for r in p.get("rings", []):
+        if len(r) > 5:
+            r[5] = -r[5]
+    for area in p.get("areas", []):
+        area["side"] = -area.get("side", 0)
     for d in p.get("shapes", []) + p.get("paints", []):
         flip(d)
     return p
 
 
+def born(recipe):
+    """A person becomes ready meshes and eyes, everything else stays a piece."""
+    from human import person
+
+    who = next((p for p in recipe["pieces"] if p["kind"] == "person"), None)
+    if not who:
+        return recipe, []
+    want = recipe.get("tris", 12000)
+    # Around 13,500 when nobody saves, a good guess spares the second try.
+    who = {**who, "share": min(1, (want / 13500) ** 1.2)}
+    for _ in range(2):
+        made, spots = person(who, (nets, thin, split_along, welded, light))
+        got = sum(len(m[3]) for *_, m in made)
+        if got <= want * 1.08:
+            break
+        # Seams cost triangles nobody asked for, so the second try is told to save.
+        who = {**who, "share": who.get("share", 1) * (want / got) ** 1.25}
+    bones = {k: {"at": at, **({"parent": "Body"} if k in ("Head", "ArmL", "ArmR") else {})} for k, at in spots.items()}
+    pieces = [p for p in recipe["pieces"] if p["kind"] != "person"]
+    return {**recipe, "bones": {**bones, **recipe["bones"]}, "pieces": pieces, "tris": 1e9}, made
+
+
 def sculpt(recipe):
+    recipe, ready = born(recipe)
     bones = {k: dict(v) for k, v in recipe["bones"].items()}
     for k, b in list(bones.items()):
         if k.endswith("L") and k[:-1] + "R" not in bones:
@@ -782,6 +1058,8 @@ def sculpt(recipe):
     everything = [s for p in pieces if p["kind"] == "soft" and p.get("material") != "Neon" for s in p["shapes"] if not s.get("cut")]
     whole = Body([{**s, "melt": 0.05} for s in everything]) if everything else None
     groups = {}
+    for bone, material, clear, m in ready:
+        groups.setdefault((bone, material, clear, False), []).append(m)
     part_of = None
     for p in pieces:
         if p["kind"] != "shell":
@@ -791,7 +1069,7 @@ def sculpt(recipe):
             if m:
                 v, n, c, f = welded(*m)
                 bones[f"Shell{k}"] = {"at": np.round((v.min(0) + v.max(0)) / 2 * (1 if k else 0) + (0 if k else np.array(p["at"])), 3).tolist(), "parent": p["bone"]}
-                groups.setdefault((f"Shell{k}", p.get("material", "SmoothPlastic"), 0), []).append((v, n, c, f))
+                groups.setdefault((f"Shell{k}", p.get("material", "SmoothPlastic"), 0, False), []).append((v, n, c, f))
     for p in pieces:
         if p["kind"] == "shell":
             continue
@@ -799,6 +1077,10 @@ def sculpt(recipe):
             # What decorates the shell flies away with the part it sits on.
             spot = p.get("at") or p["shapes"][0].get("at") or p["shapes"][0]["path"][0][:3]
             p = {**p, "bone": f"Shell{int(part_of(np.array([spot], dtype=F))[0])}"}
+        if p["kind"] == "hull":
+            for material, clear, made in hull(p):
+                groups.setdefault((p["bone"], material, clear, bool(p.get("thin"))), []).extend(made)
+            continue
         near = lambda q: abs(float(Body(q["shapes"]).far(np.array([p["at"]], dtype=F))[0]))
         heads = [q for q in pieces if p["kind"] == "eye" and q["kind"] == "soft" and q["bone"] == p["bone"]]
         face = Body(min(heads, key=near)["shapes"]) if heads else None
@@ -806,9 +1088,9 @@ def sculpt(recipe):
         v, n, c, f = welded(*made)
         if p["kind"] in ("block", "gem", "lathe", "can", "wedge") and whole is not None and p.get("material") != "Neon":
             c = np.clip(c * light(v, n, whole, p), 0, 1)
-        groups.setdefault((p["bone"], p.get("material", "SmoothPlastic"), p.get("clear", 0)), []).append((v, n, c, f))
+        groups.setdefault((p["bone"], p.get("material", "SmoothPlastic"), p.get("clear", 0), bool(p.get("thin"))), []).append((v, n, c, f))
     meshes = []
-    for (bone, material, clear), made in groups.items():
+    for (bone, material, clear, slim), made in groups.items():
         base, faces = 0, []
         for v, *_, f in made:
             faces.append(f + base)
@@ -819,6 +1101,7 @@ def sculpt(recipe):
                 "bone": bone,
                 "material": material,
                 "clear": clear,
+                **({"thin": True} if slim else {}),
                 "at": np.round(np.concatenate([m[0] for m in made]) - at, 3).ravel().tolist(),
                 "normal": np.round(np.concatenate([m[1] for m in made]), 3).ravel().tolist(),
                 "color": np.round(np.concatenate([m[2] for m in made]) * 255).astype(int).ravel().tolist(),
@@ -855,9 +1138,9 @@ def packed(model, recipe):
         faces = np.array(m["faces"], dtype="<u2")
         assert len(at) < 65536, "Too many points in one mesh"
         data += [row.tobytes(), faces.tobytes()]
-        meshes.append({"bone": names.index(m["bone"]) + 1, "material": m["material"], "clear": m["clear"], "low": np.round(low, 4).tolist(), "high": np.round(low + wide, 4).tolist(), "points": len(at), "faces": len(faces) // 3})
+        meshes.append({"bone": names.index(m["bone"]) + 1, "material": m["material"], "clear": m["clear"], **({"thin": True} if m.get("thin") else {}), "low": np.round(low, 4).tolist(), "high": np.round(low + wide, 4).tolist(), "points": len(at), "faces": len(faces) // 3})
     bones = [[n, names.index(model["bones"][n]["parent"]) + 1 if model["bones"][n].get("parent") else 0, *model["bones"][n]["at"]] for n in names]
-    return {"bones": bones, "meshes": meshes, "moves": recipe.get("moves", []), "stiff": recipe.get("stiff", False), "data": base64.b64encode(b"".join(data)).decode()}
+    return {"bones": bones, "meshes": meshes, "moves": recipe.get("moves", []), "stiff": recipe.get("stiff", False), **({"posed": True} if any(p["kind"] == "person" for p in recipe["pieces"]) else {}), "data": base64.b64encode(b"".join(data)).decode()}
 
 
 def split(jobs):

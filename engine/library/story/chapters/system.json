@@ -276,9 +276,10 @@
                   "type": "string",
                   "maxLength": 40,
                   "default": "",
-                  "description": "wait: counts only if one of the values of the signal is this word"
+                  "description": "wait: counts only if one of the values of the signal is this word, or something with this id, name or kind. Of several waits in a row the one that comes first counts"
                 },
-                "wear": {
+                "goes": { "type": "string", "maxLength": 30, "default": "", "description": "Spot where everybody stands once the step is done, such as behind a door or down in the street. The picture goes dark for a moment" },
+          "wear": {
                   "type": "string",
                   "maxLength": 30,
                   "default": "",

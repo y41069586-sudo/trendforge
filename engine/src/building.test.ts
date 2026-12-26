@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { gaps } from "./city.ts";
 import test from "node:test";
 import {
   Building,
@@ -180,7 +181,7 @@ test("a window can be one clear pane or an open way out", () => {
     });
     const parts: {
       color: string;
-      material: string;
+      material?: string;
       look?: { clear?: number };
     }[] = [];
     drawBuilding(
@@ -197,4 +198,26 @@ test("a window can be one clear pane or an open way out", () => {
   assert.equal(drawn("view").length, 1);
   assert.ok((drawn("view")[0].look?.clear ?? 0) > 0.8);
   assert.equal(drawn("window")[0].look?.clear, undefined);
+});
+
+test("houses of a city make room for what stands in their row", () => {
+  const spans = (taken: Parameters<typeof gaps>[2]) =>
+    gaps(0, 200, taken).map(([, a, b]) => [a, b]);
+  assert.deepEqual(spans([]), [[0, 200]]);
+  assert.deepEqual(spans([{ x: 100, z: 0, w: 40, d: 40 }]), [
+    [0, 80],
+    [120, 200],
+  ]);
+  // Overlapping, out of order and over the end.
+  assert.deepEqual(
+    spans([
+      { x: 190, z: 0, w: 40, d: 40 },
+      { x: 60, z: 0, w: 40, d: 40 },
+      { x: 40, z: 0, w: 40, d: 40 },
+    ]),
+    [
+      [0, 20],
+      [80, 170],
+    ],
+  );
 });

@@ -58,4 +58,22 @@ function M.card(step: any, done: number, left: number?): string
 	end
 	return step.text
 end
+-- Whether what a signal brought is what a step waits for: a word, a number, or
+-- something with that id, name or kind.
+function M.meant(only: string, brought: { any }): boolean
+	if only == "" then
+		return true
+	end
+	for _, v in brought do
+		if type(v) == "table" then
+			local kind = v.kind
+			if v.id == only or v.name == only or kind == only or type(kind) == "table" and kind.id == only then
+				return true
+			end
+		elseif tostring(v) == only then
+			return true
+		end
+	end
+	return false
+end
 return M

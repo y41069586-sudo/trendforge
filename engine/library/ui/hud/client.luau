@@ -309,6 +309,11 @@ function S:Start()
 		hint.Size = UDim2.new(1, -12 - from, 1 - share, -4)
 		hint.Position = UDim2.new(0, from, share, 0)
 		goal.Visible = text ~= "" and style:Quiet("Goal", text .. more)
+		-- Whoever looks through a windscreen needs the middle of the view.
+		local aside = player:GetAttribute("EyesAhead") == true
+		goal.AnchorPoint = Vector2.new(if aside then 0 else 0.5, 0)
+		goal.Position = if aside then UDim2.fromOffset(12, 8) else UDim2.new(0.5, 0, 0, 8)
+		goal.Size = if aside then UDim2.new(0.3, 0, 0, goal.Size.Y.Offset) else goal.Size
 		task.wait(S.cfg.refresh)
 	end
 end

@@ -9,6 +9,9 @@ import type { GameSpec } from "./spec.ts";
  */
 const id = "story/chapters";
 type Step = {
+  system: string;
+  signal: string;
+  goes: string;
   kind: string;
   text: string;
   spots: string[];
@@ -158,6 +161,13 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
     ).map((s) => s.name),
   );
   const beast = has.has("npc/stalker");
+  // Areas that are one place, such as the halls of an airport: people walk on.
+  const one = new Set(
+    (world?.rooms ?? []).filter((r) => r.area?.adjoins).map((r) => r.id),
+  );
+  const together = (a: string, b: string) =>
+    a === b || (one.has(a) && one.has(b));
+  const drive = config<{ goal: string }>(spec, "vehicle/roadcar")?.goal;
 
   story.chapters.forEach((c, i) => {
     const here = `story, chapter ${i + 1}`;
@@ -186,8 +196,9 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
         if (!words.get(c.area)?.has(w))
           out.push(`${what}: area ${c.area} has no lamps of the word ${w}`);
     };
-    if (!plans.has(c.area))
-      out.push(`${here}: area ${c.area || "without a name"} is no building`);
+    // Without an area nothing has lamps or doors, a story under the open sky.
+    if (c.area && !plans.has(c.area))
+      out.push(`${here}: area ${c.area} is no building`);
     lamps(c.on, here);
     // The doors as the group finds them, step by step.
     const shut = new Set(
@@ -198,12 +209,13 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
     const gets = (name: string, what: string) => {
       const to = spots.get(name);
       if (!to || !where) return;
-      if (to.area !== where.area) {
+      if (!together(to.area, where.area)) {
         author.push(
-          `${what}: ${name} lies in ${to.area}, the group is in ${where.area}. Another area is another chapter`,
+          `${what}: ${name} lies in ${to.area}, the group is in ${where.area}. Another area is another chapter, a step that goes there or a drive`,
         );
         return;
       }
+      if (to.area !== where.area) return;
       const plan = plans.get(to.area);
       if (!plan) return;
       const free = reached(plan, where.at[0], where.at[1], open, 2);
@@ -218,7 +230,7 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
         s.kind,
       );
       if (need && !s.spots.length) author.push(`${at}: it needs spots`);
-      if (!s.text && !["talk", "watch"].includes(s.kind))
+      if (!s.text && !["talk", "watch", "wait"].includes(s.kind))
         author.push(`${at}: the task needs a text`);
       for (const [list, name] of [
         [s.opens, "opens"],
@@ -236,11 +248,14 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
         place(spot, at);
         gets(spot, at);
       }
+      if (s.kind === "wait" && !has.has(s.system))
+        author.push(`${at}: there is no system ${s.system || "to wait for"}`);
+      if (s.goes) place(s.goes, at);
       if (s.stage) place(s.stage, at);
       if (s.closeStage) place(s.closeStage, at);
       if (s.back) {
         place(s.back, at);
-        gets(s.back, at);
+        if (s.kind !== "wait") gets(s.back, at);
       }
       thing(s.model, at);
       thing(s.placed, at);
@@ -301,6 +316,9 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
       const last =
         s.kind === "code" ? s.at : need ? s.spots[s.spots.length - 1] : "";
       where = spots.get(last) ?? where;
+      if (s.system === "vehicle/roadcar" && s.signal === "Arrived" && drive)
+        where = spots.get(drive) ?? where;
+      where = spots.get(s.goes) ?? where;
     });
     for (const s of c.scares) {
       const at = `${here}, surprise at ${s.spot}`;
@@ -373,6 +391,7 @@ export function storyMap(systems: { id: string; config: unknown }[]) {
       add(s.stage, `${at}, middle of the scene ${s.scene}`);
       add(s.closeStage, `${at}, middle of the scene ${s.close}`);
       add(s.back, `${at}, the next try begins here`);
+      add(s.goes, `${at}, everybody stands here afterwards`);
       s.creatureAt.forEach((n) => add(n, `${c.area}: the creature`));
       add(s.creatureWrong, `${c.area}: the creature after a wrong choice`);
       [...s.opens, ...s.shuts, ...s.unlocks].forEach((d) => doors.add(d));

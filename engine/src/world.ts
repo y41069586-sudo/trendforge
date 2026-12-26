@@ -36,7 +36,7 @@ import { z } from "zod";
 import { Thing } from "./things.ts";
 import { type Openings, arrange, dressing, yardMast } from "./layout.ts";
 const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
-const grid = z.int().min(-96).max(96);
+const grid = z.int().min(-240).max(240);
 const vec = z.tuple([z.number(), z.number(), z.number()]);
 const asset = z.object({
   key,

@@ -128,7 +128,8 @@ local function begin()
 	local n = #S.cfg.goals
 	local goal = S.cfg.goals[S.flight % n + 1]
 	S.goalInfo = goal
-	S.goal = { name = goal.name, kind = goal.kind, at = S.cfg.distance, length = goal.length, width = goal.width }
+	-- Nobody knows yet that the flight ends elsewhere, the tower tells it.
+	S.goal = { name = if goal.bound ~= "" then goal.bound else goal.name, kind = goal.kind, at = S.cfg.distance, length = goal.length, width = goal.width }
 	S.strips = { { name = "the airfield", kind = "runway", at = -200, length = 1500, width = 70 } }
 	for _, s in S.cfg.strips do
 		table.insert(S.strips, { name = s.name, kind = s.kind, at = S.cfg.distance * s.from / 100, length = s.length, width = s.width, stop = s.stop })
@@ -194,6 +195,7 @@ local function count(now: number)
 			if not S:Under() or S.fly.vx < 12 then
 				crew[p] = nil
 				p:SetAttribute("Aboard", nil)
+				S.net:Send(p, "deck-left", {})
 			elseif not row.fallen then
 				row.fallen = now
 				S.net:Send(p, "deck-fell", { back = 2.4 })
@@ -257,6 +259,34 @@ local function finish(crashed: boolean)
 		publish()
 	end)
 end
+-- The hose from the truck to the tank. It lies on the ground in between.
+local function hose(from: Vector3, to: Vector3, ground: number)
+	local yard = S.yard
+	if not yard then
+		return
+	end
+	local steps = 14
+	local last = from
+	for i = 1, steps do
+		local t = i / steps
+		local flat = from:Lerp(to, t)
+		local high = if t < 0.5 then from.Y - ground else to.Y - ground
+		-- It hangs at both ends and swings to the side where it lies.
+		local lift = high * math.abs(2 * t - 1) ^ 3
+		local swing = math.sin(t * math.pi) * 3
+		local along = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+		local side = if along.Magnitude > 0.1 then Vector3.new(-along.Z, 0, along.X).Unit * swing else Vector3.zero
+		local at = Vector3.new(flat.X, ground + 0.25 + lift, flat.Z) + side
+		local piece = Instance.new("Part")
+		piece.Name, piece.Shape = "Hose", Enum.PartType.Cylinder
+		piece.Anchored, piece.CanCollide, piece.CanTouch, piece.CanQuery = true, false, false, false
+		piece.Color, piece.Material = Color3.fromHex("1d2124"), Enum.Material.SmoothPlastic
+		piece.Size = Vector3.new((at - last).Magnitude + 0.2, 0.5, 0.5)
+		piece.CFrame = CFrame.lookAt((at + last) / 2, at) * CFrame.Angles(0, math.pi / 2, 0)
+		piece.Parent = yard
+		last = at
+	end
+end
 -- A stop on the way: ground to stand on, a pump, a hose to carry over.
 local function yard(on: boolean)
 	if S.yard then
@@ -311,7 +341,7 @@ local function yard(on: boolean)
 				return
 			end
 			S.halt.filling = p
-			S.Filled:Fire(p)
+			hose(S.pump.Position, fill.Position, base.Position.Y)
 		end, 14, 1)
 	end
 	folder.Parent = workspace
@@ -336,6 +366,7 @@ local function pumping(dt: number)
 		S:Fuel(dt * 11)
 		if S.fly.fuel >= 100 then
 			h.full = true
+			S.Filled:Fire(h.filling)
 			for _, p in Players:GetPlayers() do
 				p:SetAttribute("Hose", nil)
 			end
@@ -346,6 +377,11 @@ local function pumping(dt: number)
 		S.halt = nil
 		yard(false)
 	end
+end
+-- At a stop the tank comes before everything that rattles on board.
+function S:Refuels(p: Player): boolean
+	local root = rootOf(p)
+	return S.halt ~= nil and (not S.halt.full or root ~= nil and S.floor.CFrame:PointToObjectSpace(root.Position).Y <= 0)
 end
 -- Around the plane at a stop: where the next step is for this person.
 local function outside(p: Player, pilot: Player?): boolean
@@ -399,7 +435,10 @@ local function guide()
 	local pilot = S:Pilot()
 	local title, hint = S.rules.advice(S.fly, S.strips, S.cfg)
 	for _, p in Players:GetPlayers() do
-		if S.over then
+		-- A story leads to the plane itself, and whoever waits in the lobby is not meant.
+		if p:GetAttribute("Told") or S.story and not p:GetAttribute("InStory") then
+			continue
+		elseif S.over then
 			p:SetAttribute("Objective", "Down again")
 			p:SetAttribute("Hint", "")
 			p:SetAttribute("GoalAt", nil)
@@ -417,6 +456,9 @@ local function guide()
 			p:SetAttribute("Objective", "Get on board")
 			p:SetAttribute("Hint", if S:Under() then "They are already in the air, drop in" else "Use the steps into " .. S.cfg.name)
 			p:SetAttribute("GoalAt", if S.board then S.board.Position else S.cabin.Position)
+		elseif not pilot and #S:Crew() == 1 and S:Busy(p) and S:Under() and S.rules.calm(S.fly, S.strips, S.goal.at) then
+			-- Alone on board: what is broken comes first, the wheel after that.
+			continue
 		elseif not pilot then
 			p:SetAttribute("Objective", if S:Under() then "Nobody is flying!" else "Take the wheel")
 			p:SetAttribute("Hint", "The seat in the nose is free")
@@ -480,6 +522,7 @@ end
 -- A lever that does not move until somebody has freed it.
 function S:Jam(what: string, on: boolean)
 	S.jammed[what] = if on then true else nil
+	S.fly.stuck = S.jammed.gear == true and S.fly.gearWanted < 1
 end
 
 function S:Init(cfg: any, ctx: any)
@@ -488,6 +531,7 @@ function S:Init(cfg: any, ctx: any)
 	S.net = ctx.systems["core/net"]
 	S.zones = ctx.systems["world/triggers"]
 	S.world = ctx.world
+	S.story = ctx.systems["story/chapters"] ~= nil
 	S.rest = 12
 	S.flight = 0
 	S.jammed, S.pieces, S.prompts, S.at = {}, {}, {}, {}
@@ -651,6 +695,10 @@ function S:Start()
 		end
 		if not told and S:Under() and S.goal.at - f.x < 3600 then
 			told = true
+			if S.goal.name ~= S.goalInfo.name then
+				S.goal.name = S.goalInfo.name
+				S.net:Send("all", "deck-plan", plan())
+			end
 			if S.goalInfo.say ~= "" then
 				S.net:Send("all", "deck-tower", { text = S.goalInfo.say })
 			end

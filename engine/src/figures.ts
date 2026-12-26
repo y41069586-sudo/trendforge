@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { line, pattern, type Line } from "./models.ts";
+import { spin } from "./shapes.ts";
 import { blocksOf, craft, craftable, type Crafted } from "./craft.ts";
 import type { GameSpec } from "./spec.ts";
 
@@ -27,9 +28,9 @@ import type { GameSpec } from "./spec.ts";
  */
 const n = z.number().finite();
 const spot = z.tuple([
-  n.min(-40).max(40),
-  n.min(-40).max(60),
-  n.min(-40).max(40),
+  n.min(-300).max(300),
+  n.min(-300).max(300),
+  n.min(-300).max(300),
 ]);
 const size = z.tuple([
   n.min(0.02).max(60),
@@ -105,7 +106,181 @@ const common = {
   plain: z.boolean().optional(),
 };
 const tris = z.int().min(40).max(6000).optional();
+const far_ = n.min(-300).max(300);
+/** A field on a hull: an opening, a pane or paint, drawn as one sees it. */
+const Area = z.strictObject({
+  /** side [z,y], front and back [x,y], skin [z,degrees], 0 right and 90 above. */
+  view: z.enum(["side", "front", "back", "skin"]).optional(),
+  outline: z
+    .array(z.tuple([far_, far_]))
+    .min(3)
+    .max(40),
+  /** 1 right (+x), -1 left, 0 both. */
+  side: z.union([z.literal(-1), z.literal(0), z.literal(1)]).optional(),
+  count: z.int().min(1).max(60).optional(),
+  every: n.min(-60).max(60).optional(),
+  round: n.min(0).max(10).optional(),
+  color: hex.optional(),
+  clear: n.min(0).max(0.95).optional(),
+  material: z.enum(materials).optional(),
+  open: z.boolean().optional(),
+  /** A frame around it: how wide, which colour. */
+  edge: z.tuple([n.min(0.02).max(5), hex]).optional(),
+  /** How far the wall shows inside of an opening. */
+  deep: n.min(0.05).max(5).optional(),
+  wall: hex.optional(),
+});
+const poses = [
+  "stand",
+  "phone",
+  "case",
+  "caller",
+  "desk",
+  "hips",
+  "ease",
+  "wave",
+  "greet",
+  "cross",
+  "point",
+  "sit",
+  "drive",
+] as const;
+const unit = n.min(0).max(1);
+/** Somebody real: said in words and colours, the kit in scripts/human.py does the
+ * body, the face, the hands and the seams of the clothes. */
+const Person = z.strictObject({
+  kind: z.literal("person"),
+  /** Decides the small things nobody named: another number is somebody else. */
+  seed: z.int().min(1).max(9999),
+  skin: hex,
+  /** 0 straight to 1 curvy. */
+  curvy: unit.optional(),
+  wide: n.min(0.8).max(1.45).optional(),
+  belly: n.min(0).max(0.4).optional(),
+  /** Height in studs, a grown up is 5.6. */
+  tall: n.min(2).max(9).optional(),
+  young: unit.optional(),
+  pose: z.enum(poses).optional(),
+  /** Where the head looks: aside, down, tilted, in degrees. */
+  look: z
+    .tuple([n.min(-40).max(40), n.min(-25).max(25), n.min(-20).max(20)])
+    .optional(),
+  hair: z
+    .strictObject({
+      cut: z.enum([
+        "short",
+        "crop",
+        "bob",
+        "long",
+        "waves",
+        "bun",
+        "tail",
+        "curly",
+        "afro",
+        "bald",
+      ]),
+      color: hex,
+      full: n.min(0.6).max(1.6).optional(),
+      part: n.min(0).max(0.6).optional(),
+      fringe: z.boolean().optional(),
+    })
+    .optional(),
+  beard: n.min(0.4).max(3).optional(),
+  iris: hex.optional(),
+  eyes: n.min(0.7).max(1.5).optional(),
+  brows: n.min(0.5).max(2).optional(),
+  nose: unit.optional(),
+  jaw: unit.optional(),
+  cheeks: unit.optional(),
+  lips: hex.optional(),
+  smile: n.min(-1).max(1).optional(),
+  glasses: hex.optional(),
+  wear: z
+    .array(
+      z.strictObject({
+        wear: z.enum([
+          "jacket",
+          "coat",
+          "uniform",
+          "hoodie",
+          "sweater",
+          "tee",
+          "shirt",
+          "blouse",
+          "dress",
+          "trousers",
+          "jeans",
+          "shorts",
+          "skirt",
+          "shoes",
+          "sneakers",
+          "boots",
+          "heels",
+        ]),
+        color: hex,
+        trim: hex.optional(),
+        /** The shirt in a jacket. */
+        under: hex.optional(),
+        stripes: hex.optional(),
+        sleeves: z.enum(["long", "rolled", "short", "none"]).optional(),
+        tucked: z.boolean().optional(),
+        flare: n.min(0).max(0.7).optional(),
+        /** How far down it goes, in studs above the ground. */
+        hem: n.min(0.5).max(3.3).optional(),
+        /** Where a jacket closes. */
+        open: n.min(3.2).max(4.3).optional(),
+        rings: z.int().min(0).max(4).optional(),
+      }),
+    )
+    .min(2)
+    .max(5),
+  tie: hex.optional(),
+  scarf: hex.optional(),
+  belt: hex.optional(),
+  tights: hex.optional(),
+  hat: z
+    .strictObject({
+      kind: z.enum(["cap", "officer", "beanie"]),
+      color: hex,
+      trim: hex.optional(),
+    })
+    .optional(),
+});
+type Person = z.infer<typeof Person>;
 const Piece = z.discriminatedUnion("kind", [
+  Person,
+  z.strictObject({
+    bone: boneName,
+    material: z.enum(materials).optional(),
+    kind: z.literal("hull"),
+    /** From the front to the back: z, y, half width, up and down from y, x. */
+    rings: z
+      .array(
+        z
+          .array(far_)
+          .min(5)
+          .max(6)
+          .refine((r) => r.slice(2, 5).every((v) => v >= 0), "no size below 0"),
+      )
+      .min(3)
+      .max(40),
+    color: hex,
+    /** 2 is an ellipse, 3 a train, 5 nearly a box. */
+    full: n.min(1.5).max(8).optional(),
+    sides: z.int().min(12).max(72).optional(),
+    stretch: n.min(0.5).max(6).optional(),
+    /** Finer cells over so many studs at the front. */
+    fine: n.min(0).max(80).optional(),
+    areas: z.array(Area).max(60).optional(),
+    /** What is seen from inside: colour and how thick the wall is. */
+    inside: z.tuple([hex, n.min(0.05).max(5)]).optional(),
+    lining: z.enum(materials).optional(),
+    at: z.tuple([far_, far_, far_]).optional(),
+    tilt: tilt.optional(),
+    mirror: z.boolean().optional(),
+    /** Seen from outside only, light passes through. */
+    thin: z.boolean().optional(),
+  }),
   z.strictObject({
     ...common,
     kind: z.literal("soft"),
@@ -118,6 +293,7 @@ const Piece = z.discriminatedUnion("kind", [
   z.strictObject({
     ...common,
     kind: z.enum(["block", "wedge", "can"]),
+    thin: z.boolean().optional(),
     at: spot,
     size,
     tilt: tilt.optional(),
@@ -177,10 +353,10 @@ const Piece = z.discriminatedUnion("kind", [
   }),
 ]);
 export const Recipe = z.strictObject({
-  bones: z.record(
-    boneName,
-    z.strictObject({ at: spot, parent: boneName.optional() }),
-  ),
+  /** A person brings Body, Head, ArmL, ArmR, LegL and LegR along. */
+  bones: z
+    .record(boneName, z.strictObject({ at: spot, parent: boneName.optional() }))
+    .default({}),
   pieces: z.array(Piece).min(1).max(70),
   /** Habits of its own, on top of walking, flying and so on. */
   moves: z
@@ -211,9 +387,10 @@ export const figureHow = [
   "Bones name what turns and where: Body first, then Head, Jaw, LegL, ArmL, WingL, TipL, Tail, Fluke, FinL, HornL, EarL, Prop or Halo with parent. A bone or a mirrored piece ending in L gets its twin in R by itself, +x is L. Legs hang on nothing or on Body. The engine walks, runs, flies, swims, hops, attacks, cheers and sleeps with these names, so use them.",
   "One soft piece per bone: its shapes flow into each other by melt (0.1 to 0.6), colours run from below to above when color is a list of three (darker, main, lighter). paints lie on the skin: patch for bellies and cheeks, bands with teeth for stripes, dots. A mouth is a shape with cut.",
   "Eyes decide if it is loved: kind eye, large (a fifth of the head or more), at the front (-z), a little below the middle of the head, mirrored. look bead for small animals, burn for evil ones.",
-  "Whatever has the form of a person (people, dolls, mannequins, statues) is sculpted too, never blocks with a ball on top. Head 1/6 to 1/7 of an adult, 1/5 of a child, 1/3 only for toys. The face is form, not stickers: a brow, sockets cut out with a wide melt, cheeks, a nose of thin tubes, lips as fine lines. Slim arms bend at the elbow, hands have a palm and fingers and do something. Clothes are layers of their own: collar, lapels, belt, cuffs, a hem that is cut off, folds as thin tubes with a small melt. No two stand alike.",
-  "Hair is never a cap: a dark bed over the skull, over it 20 to 30 tubes from the parting to a pointed end, thick 0.15 to 0.03, melt 0.02, each in a slightly different tone, darker at both ends. A fringe is shorter tubes, a knot is tubes wound around each other. Such a piece may use cells 110 and 3000 to 4000 tris.",
-  "A strong outline comes first: one part far too big (head, claws, wings, jaw), the rest small. 6 to 20 pieces, tris 2000 to 4000 for creatures, 5000 to 11000 for people seen up close, less for things. Neon only for what really glows. stiff true for things.",
+  'People are never put together from forms. A real person is one piece { "kind": "person", "seed": 7, "skin": …, "curvy": 0 to 1, "wide": …, "pose": …, "hair": { "cut": …, "color": … }, "iris": …, "wear": [ { "wear": "jacket", "color": …, "under": … }, { "wear": "trousers", … }, { "wear": "shoes", … } ] } without bone and without bones: body, face, hands with fingers and the seams of the clothes come from the kit. Say who it is: age, build, hair, clothes and colours that fit the job and this world, a pose that does something. No two alike, seed is another number for each. Further pieces on Head, Body, ArmL or LegL add what only this one has (a mask, a badge, a tool), the ground is y 0, an adult 5.6 high.',
+  "Dolls, mannequins, statues and beings with only the shape of a person are sculpted, never blocks with a ball on top: head 1/6 to 1/7 of the height, 1/3 only for toys, a brow, sockets cut out with a wide melt, a nose, slim arms that bend, hands with fingers. Hair as a dark bed with 20 to 30 tubes over it, thick 0.15 to 0.03, melt 0.02, each in another tone. Such a piece may use cells 110 and 3000 to 4000 tris.",
+  "The body of a plane, ship, train, car, rocket or submarine is one piece of kind hull: rings from the front to the back [z, y, half width, up, down] with many rings where it curves (a nose ends in a ring of width 0, the three before it 0.5, 2 and 5 studs behind it), areas for windows (clear 0.4 to 0.9, edge as frame, deep as thickness), doors (open), paint and stripes, drawn as seen from side, front or back, repeated with count and every. inside [colour, thickness] if somebody is in it. A wing, fin or blade is a hull too: rings along its length, a sixth number moves the middle sideways for the sweep, tilt [0,90,0] lays its length to +x (its front is then +x of the drawing), mirror makes the other one. Look at how real ones are built: windows are small against the body, noses round and lower than the middle.",
+  "A strong outline comes first: one part far too big (head, claws, wings, jaw), the rest small. 6 to 20 pieces, tris 2000 to 4000 for creatures, 12000 for people seen up close and 6000 for a crowd, less for things. Neon only for what really glows. stiff true for things.",
 ];
 /** One small creature, complete. Shows the order of things, not a look to copy. */
 export const figureExample = {
@@ -336,8 +513,14 @@ export function recipeProblems(name: string, value: unknown): string[] {
       .map((i) => `Figure ${name}: ${i.path.join(".")} ${i.message}`);
   const { bones, pieces, moves } = parsed.data;
   const out: string[] = [];
-  const known = new Set(Object.keys(bones));
-  for (const b of Object.keys(bones))
+  const people = pieces.filter((p) => p.kind === "person");
+  const known = new Set([
+    ...Object.keys(bones),
+    ...(people.length ? ["Body", "Head", "ArmL", "LegL"] : []),
+  ]);
+  if (people.length > 1)
+    out.push(`Figure ${name}: one person each, two are two figures`);
+  for (const b of [...known])
     if (b.endsWith("L")) known.add(b.slice(0, -1) + "R");
   for (const [b, v] of Object.entries(bones)) {
     let at: string | undefined = v.parent;
@@ -351,6 +534,27 @@ export function recipeProblems(name: string, value: unknown): string[] {
   const shell = pieces.some((p) => p.kind === "shell");
   pieces.forEach((p, i) => {
     const where = `Figure ${name}: piece ${i + 1}`;
+    if (p.kind === "person") {
+      const has = (...all: string[]) =>
+        p.wear.some((w) => all.includes(w.wear));
+      if (!has("trousers", "jeans", "shorts", "skirt", "dress"))
+        out.push(`${where} wears nothing on the legs`);
+      if (
+        !has(
+          "jacket",
+          "coat",
+          "uniform",
+          "hoodie",
+          "sweater",
+          "tee",
+          "shirt",
+          "blouse",
+          "dress",
+        )
+      )
+        out.push(`${where} wears nothing above`);
+      return;
+    }
     if (!known.has(p.bone) && !(shell && p.bone === "Shell"))
       out.push(`${where} sits on the unknown bone ${p.bone}`);
     for (const s of p.kind === "soft" ? p.shapes : []) {
@@ -823,6 +1027,95 @@ export function recipeOf(lines: readonly Line[], limbs?: string): Recipe {
   };
 }
 
+/** Somebody from afar, or where meshes are not allowed. */
+function roughPerson(p: Person): { bone: string; line: Line }[] {
+  const k = (p.tall ?? 5.6) / 5.6;
+  const sit = p.pose === "sit" || p.pose === "drive";
+  const dy = sit ? -0.88 : 0;
+  const wide = p.wide ?? 1;
+  const worn = (...all: string[]) => p.wear.find((w) => all.includes(w.wear));
+  const top =
+    worn("jacket", "coat", "uniform") ??
+    worn("hoodie", "sweater", "tee", "shirt", "blouse", "dress");
+  const low = worn("trousers", "jeans", "shorts", "skirt", "dress");
+  const shoe = worn("shoes", "sneakers", "boots", "heels")?.color ?? "22262d";
+  const above = top?.color ?? "5a6472";
+  const below = low?.color ?? "2c3442";
+  const out: { bone: string; line: Line }[] = [];
+  const add = (bone: string, form: string, at: V, size: V, color: string) =>
+    out.push({
+      bone,
+      line: line(
+        form as Parameters<typeof line>[0],
+        at.map((v) => v * k) as V,
+        size.map((v) => v * k) as V,
+        color,
+        "SmoothPlastic",
+      ),
+    });
+  add("Body", "egg", [0, 3.7 + dy, 0], [1.2 * wide, 2, 0.8], above);
+  add("Body", "egg", [0, 2.95 + dy, 0], [1.05 * wide, 0.9, 0.75], below);
+  add("Head", "egg", [0, 5.25 + dy, -0.05], [0.78, 1.05, 0.88], p.skin);
+  if (p.hair && p.hair.cut !== "bald")
+    add(
+      "Head",
+      "egg",
+      [0, 5.42 + dy, 0.1],
+      [0.9, 0.85, 0.86],
+      p.hat?.color ?? p.hair.color,
+    );
+  for (const s of [1, -1]) {
+    const side = s > 0 ? "L" : "R";
+    add(
+      "Arm" + side,
+      "egg",
+      [s * 0.72 * wide, 3.65 + dy, 0],
+      [0.34, 1.7, 0.36],
+      above,
+    );
+    if (sit) {
+      add("Leg" + side, "box", [s * 0.27, 1.8, -0.5], [0.44, 0.42, 1.4], below);
+      add(
+        "Leg" + side,
+        "round",
+        [s * 0.3, 0.9, -1.1],
+        [0.34, 1.6, 0.34],
+        below,
+      );
+      add(
+        "Leg" + side,
+        "box",
+        [s * 0.3, 0.12, -1.25],
+        [0.28, 0.22, 0.75],
+        shoe,
+      );
+    } else {
+      add("Leg" + side, "round", [s * 0.27, 1.4, 0], [0.42, 2.6, 0.44], below);
+      add(
+        "Leg" + side,
+        "box",
+        [s * 0.29, 0.12, -0.12],
+        [0.28, 0.22, 0.75],
+        shoe,
+      );
+    }
+  }
+  return out;
+}
+/** Where a person turns, the same places scripts/human.py uses. */
+const jointsOfPerson = (p: Person): Recipe["bones"] => {
+  const k = (p.tall ?? 5.6) / 5.6;
+  const dy = p.pose === "sit" || p.pose === "drive" ? -0.88 : 0;
+  const at = (x: number, y: number, z: number): V =>
+    [x * k, (y + dy) * k, z * k].map(r2) as V;
+  return {
+    Body: { at: at(0, 2.9, 0) },
+    Head: { at: at(0, 4.72, 0.02), parent: "Body" },
+    ArmL: { at: at(0.57, 4.32, 0.03), parent: "Body" },
+    LegL: { at: at(0.25, 2.78, 0.02) },
+  };
+};
+
 /** The other way round: parts for wherever meshes are not allowed. */
 export const linesOf = (recipe: Recipe): Line[] => partsWithLimbs(recipe).lines;
 /** The same parts sorted by bone, with the joints older systems move them by. */
@@ -837,7 +1130,13 @@ export function partsWithLimbs(recipe: Recipe): {
     Array.isArray(c) ? c[Math.floor(c.length / 2)] : (c ?? "ffffff");
   const legal = (m?: string) =>
     m === "Metal" || m === "Neon" || m === "Glass" ? m : "SmoothPlastic";
-  for (const p of recipe.pieces)
+  const who = recipe.pieces.find((p) => p.kind === "person");
+  if (who) {
+    recipe = { ...recipe, bones: { ...jointsOfPerson(who), ...recipe.bones } };
+    all.push(...roughPerson(who));
+  }
+  for (const p of recipe.pieces) {
+    if (p.kind === "person") continue;
     for (const s of p.mirror ? [1, -1] : [1]) {
       bone = s < 0 && p.bone.endsWith("L") ? p.bone.slice(0, -1) + "R" : p.bone;
       const at = (v: readonly number[] = [0, 0, 0]) => [v[0] * s, v[1], v[2]];
@@ -929,6 +1228,48 @@ export function partsWithLimbs(recipe: Recipe): {
               p.dark ?? "15131f",
             ),
           );
+      } else if (p.kind === "hull") {
+        // A few rough pieces along its length, without its openings.
+        const [mx, my, mz] = p.at ?? [0, 0, 0];
+        const R = p.tilt ? spin(p.tilt) : undefined;
+        const cuts = Math.min(8, p.rings.length - 1);
+        for (let i = 0; i < cuts; i++) {
+          const [a, b] = [i, i + 1].map(
+            (k) => p.rings[Math.round((k / cuts) * (p.rings.length - 1))],
+          );
+          const half = (k: number) => (a[k] + b[k]) / 2;
+          const [up, down] = [half(3), half(4)];
+          const size: V = [
+            Math.max(0.05, half(2) * 2),
+            Math.max(0.05, up + down),
+            Math.max(0.05, b[0] - a[0]),
+          ];
+          const mid = [
+            ((a[5] ?? 0) + (b[5] ?? 0)) / 2,
+            half(1) + (up - down) / 2,
+            half(0),
+          ];
+          const [x, y, z] = R
+            ? [0, 1, 2].map(
+                (r) =>
+                  R[r * 3] * mid[0] +
+                  R[r * 3 + 1] * mid[1] +
+                  R[r * 3 + 2] * mid[2],
+              )
+            : mid;
+          const flat =
+            Math.max(size[0], size[1]) > Math.min(size[0], size[1]) * 2;
+          out.push(
+            line(
+              flat ? "box" : "roundZ",
+              at([mx + x, my + y, mz + z]),
+              size,
+              first(p.color),
+              m,
+              lean(p.tilt),
+            ),
+          );
+        }
       } else if (p.kind === "lathe") {
         const wide = Math.max(...p.profile.map((v) => v[0])) * 2;
         const [a, b] = [p.profile[0][1], p.profile.at(-1)![1]];
@@ -966,6 +1307,7 @@ export function partsWithLimbs(recipe: Recipe): {
           ),
         );
     }
+  }
   const twin = (name: string) => name.slice(0, -1) + "L";
   const at = (name: string): V => {
     const own = recipe.bones[name];
@@ -1027,6 +1369,8 @@ export type Packed = {
   }[];
   moves: unknown[];
   stiff: boolean;
+  /** The arms already hold something or rest, so they hardly sway. */
+  posed?: boolean;
   data: string;
 };
 /** Back to points and faces, for pictures of what the game would show. */
@@ -1067,14 +1411,18 @@ export function unpack(p: Packed) {
   return { bones, meshes };
 }
 const script = fileURLToPath(new URL("../scripts/sculpt.py", import.meta.url));
+const human = fileURLToPath(new URL("../scripts/human.py", import.meta.url));
 const shelf = () =>
   process.env.RISEBRICK_FIGURES ??
   fileURLToPath(new URL("../out/figures/", import.meta.url));
 let tool: string | undefined;
+let kit: string | undefined;
 const keyOf = (recipe: Recipe) => {
   tool ??= readFileSync(script, "utf8");
+  kit ??= readFileSync(human, "utf8");
   return createHash("sha256")
     .update(tool)
+    .update(recipe.pieces.some((p) => p.kind === "person") ? kit : "")
     .update(JSON.stringify(recipe))
     .digest("hex")
     .slice(0, 24);

@@ -29,9 +29,14 @@ end
 function S:Has(name: string): boolean
 	return store ~= nil and store:FindFirstChild(name) ~= nil
 end
+-- Seconds of a frame there are for new surfaces. Behind a loading screen nobody
+-- sees a slow frame, so it does most of the work.
+function S:Share(): number
+	return S.cfg.budget / 1000 * (if Players.LocalPlayer:GetAttribute("Covered") then 6 else 1)
+end
 local since = 0
 local function rest()
-	if os.clock() - since > S.cfg.budget / 1000 then
+	if os.clock() - since > S:Share() then
 		task.wait()
 		since = os.clock()
 	end
@@ -142,6 +147,8 @@ local function mastersOf(name: string, coat: string?): { Master }?
 				part.Anchored = true
 				part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 				part.Massless = true
+				-- Panes and thin skins let the sun through.
+				part.CastShadow = not mesh.thin and mesh.clear < 0.5
 				table.insert(list, { bone = mesh.bone, part = part, center = center, size = size })
 			end
 			return list

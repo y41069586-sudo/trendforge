@@ -843,6 +843,8 @@ After the map and the abilities stand, two more questions go to the model (`src/
 
 **Recipes** (`src/figures.ts`) are data: bones and forms that melt into each other, leaves, turned and bevelled forms, crystals, eyes. `scripts/sculpt.py` turns them into meshes with one mesh per bone and material and colours in the corners. Results are kept in `out/figures` (or `RISEBRICK_FIGURES`) by the hash of the recipe. It needs `bpy` for the Python in use. Without it, and on devices without permission for meshes, the simple parts derived from the recipe stay visible. `src/sculptures.ts` holds hand-made recipes as a yardstick, no game uses them.
 
+**People** are one piece of kind `person`: age, build, hair, clothes, pose and colours as data. `scripts/human.py` turns that into a body with real proportions, clothes as layers of their own with cut hems, a face with eyeballs behind lids, and hands with fingers. Seams are cut before the mesh gets thinner, so 9,000 to 12,000 triangles stay smooth. One person takes about 20 seconds, once. Dolls, statues and monsters are still sculpted from forms.
+
 **The joiner** (`src/craft.ts`) makes everything else that is written as lines: furniture, props, and from `src/building.ts` the panels, mouldings, frames, beams and door leaves of rooms. It is pure TypeScript, needs no Blender and gives the same mesh for the same lines. The material decides: boards, frame and panel, turned legs, fluted columns, hanging cloth, cushions, chipped stone, with soft shadows in the corner colours. The blocks stay in the game for collision and as fallback, the device hides them when their mesh stands. Neon, `Plastic` with studs, ground and large panes stay parts. Floors and wallpapers are reliefs drawn by `world/studs`. Finished meshes are turned into fixed content (`CreateDataModelContentAsync`) so they leave the small budget for editable ones. How that behaves on phones, and how materials lie on such meshes, is **not verified in Roblox**.
 
 **In the game** `world/figures` loads the meshes and moves the bones by their names: walking, running, hopping, flying and swimming come from the speed, other movements from `Act`. Nothing greets or dances by itself.
@@ -881,4 +883,12 @@ A scenario can press what is on the screen with `send` (`at` is the topic, `data
 
 `lune run scripts/check-flight.luau game.rbxlx [team|alone|idle]` flies three crews by their own controls (`scripts/crew.luau`): three who mend, one alone, three who do nothing. The first two have to land, the last one has to do worse. It is a gate of every game with a deck. `film <folder> <from-to,…> <viewer> [seed]` writes ten pictures a second for `frame.mjs`. **How it feels in Roblox, on a phone and with a slow connection nobody has seen.**
 
-`concepts/pilot/spiele/keep-it-flying-kern/` is the core of a game made this way.
+- **Seat and instruments** (`vehicle/screens`): with `view: inside` the pilot looks out of the nose. Displays, levers, knobs and lights named in the config of the deck show and move what the computed flight does. A strip with `stop` is a landing for fuel: out of the door, hose from the truck, back on board. `checks` are the list before the start. A goal with `bound` keeps the name everybody believes in until the tower speaks, so an emergency landing is not given away.
+
+## A journey from one place to the next
+
+- **City** (`site.city`): blocks, streets, houses with fronts, shops, parks and parked cars around places kept `free`. Areas with `adjoins` touch and count as one place, such as the halls of a station. `world/traffic` and `vehicle/roadcar` use its streets.
+- **Story over systems** (`story/chapters`): a step `wait` ends with a signal of another system (somebody got into the car, a plane landed). All waits in a row are listened to from the first on, the latest that came counts, a crash begins the step again. `goes` takes the group through a door to a named spot.
+- `check-story` walks such a journey with feet: `scripts/feet.luau` finds the way over floors and stairs and around walls, gets into the car, drives the route, flies like `check-flight` and leaves the wheel for what breaks.
+
+`concepts/pilot/spiele/keep-it-flying-kern/` is the core of a game made this way, `keep-it-flying/` the whole one: bed, city, airport, flight, fuel stop, emergency landing. **Unseen in Roblox**, driving and stairs on a phone too.

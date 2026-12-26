@@ -7,7 +7,7 @@ local CollectionService = game:GetService("CollectionService")
 local S = {} :: any
 type Cover = { mesh: MeshPart, center: Vector3, size: Vector3, left: { [number]: boolean } }
 local covers: { [string]: Cover | false } = {}
-local queue: { Instance } = {}
+local queue: { { thing: Instance, reach: number } } = {}
 
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
@@ -15,6 +15,19 @@ function S:Init(cfg: any, ctx: any)
 	S.models = ctx.shared["world/models"] :: any
 	S.book = ctx.world and ctx.world.site and ctx.world.site.models or {}
 	S.figures = ctx.systems["world/figures"]
+end
+local spans: { [string]: number } = {}
+local function line(thing: Instance)
+	local name = thing:GetAttribute("Skin")
+	local lines = if type(name) == "string" then S.book[name] else nil
+	local scale = thing:GetAttribute("SkinScale")
+	if lines and not spans[name :: string] then
+		spans[name :: string] = S.models.span(lines)
+	end
+	-- Walls and frames have no lines of their own. They look right without a
+	-- surface too, a person or an animal does not: figures go first.
+	local reach = if not lines then 4 elseif S.figures and S.figures:Has(name) then spans[name :: string] * 2 else spans[name :: string] / 2
+	table.insert(queue, { thing = thing, reach = reach * (if type(scale) == "number" then scale else 1) })
 end
 function S:Mark(model: Model, name: string, options: any)
 	local o = options or {}
@@ -24,11 +37,11 @@ function S:Mark(model: Model, name: string, options: any)
 	model:SetAttribute("Skin", name)
 	model:SetAttribute("SkinCoat", o.coat)
 	model:SetAttribute("SkinScale", o.scale or 1)
-	table.insert(queue, model)
+	line(model)
 end
 local function rest()
 	-- Never more than a few milliseconds of a frame.
-	if os.clock() - S.since > S.cfg.budget / 1000 then
+	if os.clock() - S.since > (if S.figures then S.figures:Share() else S.cfg.budget / 1000) then
 		task.wait()
 		S.since = os.clock()
 	end
@@ -75,8 +88,8 @@ local function cover(name: string, coat: string?): Cover?
 		local pieces: { any } = {}
 		local material = "SmoothPlastic"
 		local lines = S.book[name] or {}
-		for _, line in lines do
-			pieces[#pieces + 1] = S.models.parse(line)
+		for _, text in lines do
+			pieces[#pieces + 1] = S.models.parse(text)
 		end
 		local soft = S.rules.soft(pieces)
 		for i, piece in pieces do
@@ -188,24 +201,24 @@ function S:Waiting(): number
 end
 function S:Start()
 	for _, model in CollectionService:GetTagged("Skin") do
-		table.insert(queue, model)
+		line(model)
 	end
-	CollectionService:GetInstanceAddedSignal("Skin"):Connect(function(model)
-		table.insert(queue, model)
-	end)
+	CollectionService:GetInstanceAddedSignal("Skin"):Connect(line)
 	while true do
-		-- What stands near is made first.
+		-- What fills most of the picture is made first.
 		local camera = workspace.CurrentCamera
 		local eye = if camera then camera.CFrame.Position else Vector3.zero
 		local first, least = 1, math.huge
-		for i, thing in queue do
+		for i, row in queue do
+			local thing = row.thing
 			local at = if thing:IsA("Model") then thing:GetPivot().Position elseif thing:IsA("BasePart") then thing.Position else eye
-			local far = (at - eye).Magnitude
-			if far < least then
-				first, least = i, far
+			local turn = S.rules.turn((at - eye).Magnitude, row.reach)
+			if turn < least then
+				first, least = i, turn
 			end
 		end
-		local model = table.remove(queue, first)
+		local next_ = table.remove(queue, first)
+		local model = next_ and next_.thing
 		if model then
 			S.since = os.clock()
 			S.busy = true

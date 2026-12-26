@@ -157,6 +157,31 @@ def drawn(name):
     return image, float(wide)
 
 
+def counts(parts):
+    """Leaves out what no picture shows: smaller than a dot, or small and behind the camera."""
+    if job.get("save") or not job["shots"] or not parts:
+        return parts
+    at = np.array([p["cframe"][:3] for p in parts], dtype=np.float32)
+    wide = np.linalg.norm(np.array([p["size"] for p in parts], dtype=np.float32), axis=1)
+    keep = np.array([bool(p.get("lamp")) for p in parts])
+    w, h = job.get("size", [1280, 720])
+    for shot in job["shots"]:
+        eye = np.array(shot["eye"], dtype=np.float32)
+        ahead = np.array(shot["at"], dtype=np.float32) - eye
+        ahead /= np.linalg.norm(ahead)
+        way = at - eye
+        far = np.maximum(0.1, np.linalg.norm(way, axis=1) - wide / 2)
+        tall = math.tan(math.radians(shot.get("fov", 60)) / 2)
+        # Half the picture from corner to corner, and a little for shadows.
+        half = min(1.5, math.atan(tall * math.hypot(1, w / h)) + 0.12)
+        side = np.arccos(np.clip(way @ ahead / np.maximum(1e-3, np.linalg.norm(way, axis=1)), -1, 1)) - np.arctan2(wide / 2, far)
+        keep |= (side < half) & (wide / far > tall * 2 / h * 1.2)
+        # Walls and roofs behind one's back still throw shadows and light.
+        keep |= (far < 45) | (wide > far * 0.35)
+    return [p for p, k in zip(parts, keep) if k]
+
+
+geometry["parts"] = counts(geometry["parts"])
 shapes = {None: block(), "Wedge": wedge(), "Cylinder": cylinder(), "Ball": ball(), "Egg": ball()}
 groups = {}
 drawings, sculpted = geometry.get("drawings", {}), []
@@ -363,6 +388,19 @@ def faded(m, clear):
     return m
 
 
+def seen_outside(m):
+    """Roblox draws only the front of a face: whoever sits in a thin hull looks out."""
+    n, l = m.node_tree.nodes, m.node_tree.links
+    out = next(k for k in n if k.type == "OUTPUT_MATERIAL")
+    last = out.inputs[0].links[0].from_socket
+    mix, through, side = n.new("ShaderNodeMixShader"), n.new("ShaderNodeBsdfTransparent"), n.new("ShaderNodeNewGeometry")
+    l.new(side.outputs["Backfacing"], mix.inputs[0])
+    l.new(last, mix.inputs[1])
+    l.new(through.outputs[0], mix.inputs[2])
+    l.new(mix.outputs[0], out.inputs[0])
+    return m
+
+
 for (name, clear, lit), parts in groups.items():
     if clear >= 1:
         continue
@@ -433,7 +471,8 @@ for p in sculpted:
     if clear >= 1:
         continue
     material = p.get("material", "SmoothPlastic")
-    key = (str(p["drawn"]), material, clear)
+    slim = bool(p.get("lit"))
+    key = (str(p["drawn"]), material, clear, slim)
     if key not in moulds:
         d = drawings[key[0]]
         at = np.array(d["at"], dtype=np.float32).reshape(-1, 3)
@@ -454,9 +493,10 @@ for p in sculpted:
         normal = np.array(d["normal"], dtype=np.float32).reshape(-1, 3) * np.array(p["size"], dtype=np.float32)
         length = np.linalg.norm(normal, axis=1, keepdims=True)
         mould.normals_split_custom_set_from_vertices((normal / np.maximum(length, 1e-6)).tolist())
-        if (material, clear) not in paints:
-            paints[material, clear] = veiled(surface(material), clear)
-        mould.materials.append(paints[material, clear])
+        if (material, clear, slim) not in paints:
+            made = veiled(surface(material), clear)
+            paints[material, clear, slim] = seen_outside(made) if slim else made
+        mould.materials.append(paints[material, clear, slim])
         moulds[key] = mould
     c = p["cframe"]
     thing = bpy.data.objects.new("Sculpted", moulds[key])
@@ -521,6 +561,39 @@ for p in geometry["parts"]:
     behind.matrix_world.translation += turn @ Vector((0, 0, 0.03))
     scene.collection.objects.link(behind)
 
+for p in job.get("panels", []):
+    # A painted surface on the front of a part. It glows by itself and takes only
+    # as much of the light around it as the game says.
+    c, (w, h, d) = p["at"], p["size"]
+    m = bpy.data.materials.new("Panel")
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.clear()
+    tile = n.new("ShaderNodeTexImage")
+    tile.image = bpy.data.images.load(p["png"])
+    own, body, taken, clear, through, out = (n.new("ShaderNode" + k) for k in ("Emission", "BsdfDiffuse", "MixShader", "MixShader", "BsdfTransparent", "OutputMaterial"))
+    own.inputs[1].default_value = p.get("bright") or 1
+    taken.inputs[0].default_value = 1 if p.get("taken") is None else p["taken"]
+    for k in (own, body):
+        l.new(tile.outputs[0], k.inputs[0])
+    l.new(own.outputs[0], taken.inputs[1])
+    l.new(body.outputs[0], taken.inputs[2])
+    l.new(tile.outputs[1], clear.inputs[0])
+    l.new(through.outputs[0], clear.inputs[1])
+    l.new(taken.outputs[0], clear.inputs[2])
+    l.new(clear.outputs[0], out.inputs[0])
+    mesh = bpy.data.meshes.new("Panel")
+    z = -d / 2 - 0.015
+    # Its left is +x, because it looks at whoever stands in front of it.
+    corners = [(w / 2, -h / 2, z), (-w / 2, -h / 2, z), (-w / 2, h / 2, z), (w / 2, h / 2, z)]
+    turn = UP @ Matrix((c[3:6], c[6:9], c[9:12]))
+    mesh.from_pydata([tuple(turn @ Vector(v) + UP @ Vector(c[:3])) for v in corners], [], [(0, 1, 2, 3)])
+    mesh.uv_layers.new(name="UV").data.foreach_set("uv", [0, 0, 1, 0, 1, 1, 0, 1])
+    mesh.materials.append(m)
+    thing = bpy.data.objects.new("Panel", mesh)
+    thing.visible_shadow = False
+    scene.collection.objects.link(thing)
+
 sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN"))
 sun.data.energy = job.get("sunny", 3.4)
 sun.data.angle = 0.02
@@ -578,12 +651,31 @@ low = linear(hexed(job.get("horizon", "c9ecff")))
 ramp.color_ramp.elements[0].color = (*low, 1)
 ramp.color_ramp.elements[1].color = (*top, 1)
 ramp.color_ramp.elements[1].position = 0.45
-l.new(ramp.outputs[0], back.inputs[0])
+# What the sky throws into shadows is nearly grey in the game (OutdoorAmbient), only
+# whoever looks up sees it blue.
+seen, pale, picked = n.new("ShaderNodeLightPath"), n.new("ShaderNodeMix"), n.new("ShaderNodeMix")
+pale.data_type = picked.data_type = "RGBA"
+grey = n.new("ShaderNodeRGBToBW")
+l.new(ramp.outputs[0], grey.inputs[0])
+pale.inputs[0].default_value = 0.65
+l.new(ramp.outputs[0], pale.inputs[6])
+l.new(grey.outputs[0], pale.inputs[7])
+l.new(seen.outputs["Is Diffuse Ray"], picked.inputs[0])
+l.new(ramp.outputs[0], picked.inputs[6])
+l.new(pale.outputs[2], picked.inputs[7])
+l.new(picked.outputs[2], back.inputs[0])
 scene.world = sky
 scene.render.engine = "CYCLES"
 scene.cycles.samples = job.get("samples", 32)
 scene.cycles.use_denoising = True
 scene.cycles.max_bounces = job.get("bounces", 4)
+if job.get("inside"):
+    # Rooms are never darker than the game's own light for them, however far the window.
+    scene.cycles.use_fast_gi = True
+    scene.cycles.fast_gi_method = "REPLACE"
+    scene.cycles.ao_bounces_render = 1
+    sky.light_settings.distance = 14
+    sky.light_settings.ao_factor = job["inside"] * job.get("indoors", 2)
 scene.view_settings.view_transform = "Standard"
 scene.render.resolution_x, scene.render.resolution_y = job.get("size", [1280, 720])
 scene.render.image_settings.file_format = "PNG"

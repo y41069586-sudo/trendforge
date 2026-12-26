@@ -19,6 +19,11 @@ local own = { Neon = true, Glass = true, Metal = true, ForceField = true, Diamon
 local function hard(p: Piece): boolean
 	return own[p.material] or p.color == "ffffff" or p.color == "14181f"
 end
+-- Whatever fills most of the picture gets its surface first: a plane at the end
+-- of the hall comes before a suitcase on the floor. The smallest number wins.
+function M.turn(far: number, reach: number): number
+	return max(far - reach, 1) / max(reach, 1)
+end
 -- What melts: everything round with a body. Wings, patches, brows, crowns and
 -- whatever holds an eye stay crisp, and so does everything built from blocks.
 function M.soft(pieces: { Piece }): { boolean }

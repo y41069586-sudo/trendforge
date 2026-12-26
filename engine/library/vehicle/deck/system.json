@@ -1,7 +1,7 @@
 {
   "id": "vehicle/deck",
   "title": "A plane people walk around in",
-  "summary": "A plane, airship or flying wreck whose crew walks around on board while it really flies: engines, throttle, flaps, wheels, brake, stick, stall, fuel, weight of people out on the wing, soft and hard landings, belly landings, emergency strips. The plane is one area with the role deck (turn 0, nose to -z, every part drawn by hand as set, its height is the length of its legs, so the wheels touch the ground). It stands still in the world, world/passing moves the land under it, so nobody jitters. Named spots of the areas: wheel (pilot seat), cabin (where people come in), board (a place on the airfield to get in), home (where everybody lands after the flight). Whoever falls off comes back by parachute. `goals` are the places a flight ends, one after the other, `strips` are places on the way where it can come down in need. `loose` are models of the deck that tear off after hard landings or when another system says so and stay gone until the flight is over. Server: :Push(key, {lift, drag, roll, pitch, leak} or nil) for whatever is broken, :Kick(degrees) for a jerk to one side, :Break(engine), :Restart(engine), :Drop(model), :Whole() 0-1, :Crew(), :Progress() 0-100, :Pilot(), :Flying(). It can start from a real airport (stay), be flown through the pilot's own eyes from a cockpit with working instruments and levers (view inside, panel, moves), ask for a checklist before the engines run (checks) and need a fuel stop on the way (strips with stop, pump, tank, door). Signals Checked(player, number), Halted(name), Filled(player), Lifted(crew), Touched(touch), Stopped(report), Reset(), Fell(player), Lost(model). Attributes Flight, Speed, Height, Progress on ReplicatedStorage.Trendforge, Flights and BestStars on players. The pilot sees round instruments and levers for keys and touch, everybody sees the way ahead and the whole plane from above. Client :Mark(id, position, sign, color, share) puts a sign on that plan, :Unmark(id) takes it away.",
+  "summary": "A plane, airship or flying wreck whose crew walks around on board while it really flies: engines, throttle, flaps, wheels, brake, stick, stall, fuel, weight of people out on the wing, soft and hard landings, belly landings, emergency strips. The plane is one area with the role deck (turn 0, nose to -z, every part drawn by hand as set, its height is the length of its legs, so the wheels touch the ground). It stands still in the world, world/passing moves the land under it, so nobody jitters. Named spots of the areas: wheel (pilot seat), cabin (where people come in), board (a place on the airfield to get in), home (where everybody lands after the flight). Whoever falls off comes back by parachute. `goals` are the places a flight ends, one after the other, `strips` are places on the way where it can come down in need. `loose` are models of the deck that tear off after hard landings or when another system says so and stay gone until the flight is over. Server: :Push(key, {lift, drag, roll, pitch, leak} or nil) for whatever is broken, :Kick(degrees) for a jerk to one side, :Break(engine), :Restart(engine), :Drop(model), :Whole() 0-1, :Crew(), :Progress() 0-100, :Pilot(), :Flying(). It can start from a real airport (stay), be flown through the pilot's own eyes from a cockpit with live screens, printed panels, lamps and levers (view inside, screens, lights, moves, or one simple panel), ask for a checklist before the engines run (checks) and need a fuel stop on the way (strips with stop, pump, tank, door). Signals Checked(player, number), Halted(name), Filled(player), Lifted(crew), Touched(touch), Stopped(report), Reset(), Fell(player), Lost(model). Attributes Flight, Speed, Height, Progress on ReplicatedStorage.Trendforge, Flights and BestStars on players. The pilot sees round instruments and levers for keys and touch, everybody sees the way ahead and the whole plane from above. Client :Mark(id, position, sign, color, share) puts a sign on that plan, :Unmark(id) takes it away.",
   "genres": [
     "any"
   ],
@@ -13,7 +13,8 @@
     "ui/style",
     "ui/paint",
     "ui/gauges",
-    "world/passing"
+    "world/passing",
+    "vehicle/screens"
   ],
   "config": {
     "deck": {
@@ -188,6 +189,12 @@
             "maxLength": 90,
             "default": "",
             "description": "What the tower says when it comes in sight"
+          },
+          "bound": {
+            "type": "string",
+            "maxLength": 32,
+            "default": "",
+            "description": "Where everybody thinks they fly until the tower speaks, if the flight ends somewhere else"
           }
         }
       }
@@ -358,6 +365,41 @@
     },
     "panelTilt": { "type": "number", "min": -90, "max": 90, "default": 0, "description": "Degrees the instruments lean back" },
     "panelWide": { "type": "number", "min": 1, "max": 20, "default": 5.2, "description": "Width of the instruments in studs" },
+    "screens": {
+      "type": "list",
+      "maxItems": 32,
+      "default": [],
+      "description": "Live screens and printed panels of the cockpit, see vehicle/screens. The model of the cockpit leaves room for them",
+      "items": {
+        "type": "object",
+        "description": "One",
+        "fields": {
+          "show": { "type": "enum", "values": ["flight", "map", "engines", "list", "numbers", "glass", "mode", "side", "computer", "radio", "ceiling", "fuses"], "default": "flight", "description": "What it shows" },
+          "at": { "type": "vector3", "default": [0, 3, 0], "description": "Its middle, from the middle of the floor of the deck like the models of its set" },
+          "wide": { "type": "number", "min": 0.3, "max": 12, "default": 2, "description": "Studs" },
+          "tall": { "type": "number", "min": 0.3, "max": 12, "default": 2, "description": "Studs" },
+          "tilt": { "type": "number", "min": -180, "max": 180, "default": 0, "description": "Degrees it leans back: 90 lies like a table, -90 hangs under the ceiling" },
+          "turn": { "type": "number", "min": -180, "max": 180, "default": 0, "description": "0 looks to the tail, so at the pilot, 180 to the nose, 90 to the left" },
+          "density": { "type": "integer", "min": 40, "max": 400, "default": 150, "description": "Pixels per stud, more makes everything on it smaller" }
+        }
+      }
+    },
+    "lights": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Lamps on board, dim until the first check is done",
+      "items": {
+        "type": "object",
+        "description": "One",
+        "fields": {
+          "at": { "type": "vector3", "default": [0, 7, 0], "description": "From the middle of the floor of the deck" },
+          "color": { "type": "string", "maxLength": 6, "default": "fff2dc", "description": "As hex" },
+          "bright": { "type": "number", "min": 0.1, "max": 6, "default": 1.4, "description": "Brightness" },
+          "range": { "type": "number", "min": 3, "max": 60, "default": 16, "description": "Studs" }
+        }
+      }
+    },
     "moves": {
       "type": "list",
       "maxItems": 16,
@@ -371,6 +413,23 @@
           "by": { "type": "enum", "values": ["turn", "pull", "throttle", "gear", "flaps", "brake"], "default": "throttle", "description": "What moves it. Levers can be clicked" },
           "way": { "type": "enum", "values": ["tilt", "spin", "slide"], "default": "tilt", "description": "tilt: back and forth around the middle of the model, spin: like a steering wheel, slide: towards the pilot" },
           "most": { "type": "number", "min": -180, "max": 180, "default": 40, "description": "Degrees or tenths of a stud at the most" }
+        }
+      }
+    },
+    "aside": {
+      "type": "list",
+      "maxItems": 6,
+      "default": [],
+      "description": "What stands at the plane and turns away before it rolls, once the first check is done, such as the bridge to the terminal",
+      "items": {
+        "type": "object",
+        "description": "One",
+        "fields": {
+          "area": { "type": "string", "maxLength": 40, "default": "", "description": "Id of the area whose set it is in" },
+          "part": { "type": "string", "maxLength": 40, "default": "", "description": "Its model" },
+          "hinge": { "type": "vector3", "default": [0, 0, 0], "description": "What it turns around, from the middle of the model" },
+          "turn": { "type": "number", "min": -180, "max": 180, "default": 30, "description": "Degrees like the turn of a model in a set" },
+          "seconds": { "type": "number", "min": 1, "max": 30, "default": 9, "description": "How long it takes" }
         }
       }
     },

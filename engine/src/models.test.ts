@@ -80,3 +80,16 @@ test("sight passes the corner of an egg and ends at its curve", () => {
   assert.ok(hit && Math.abs(hit.distance - 18) < 1e-6);
   assert.equal(scene.cast([1.8, 3.8, -20], [0, 0, 1]), undefined);
 });
+
+test("glass says how clear it is and a tilt may have one decimal", () => {
+  const [pane, plain] = partsOf([
+    "box|0,1,0|2,2,0.1|a9dcf2|Glass70|12.5,0,-3.4",
+    "box|0,1,0|2,2,0.1|a9dcf2|Glass",
+  ]);
+  assert.equal(pane.material, "Glass");
+  assert.equal(pane.clear, 0.7);
+  assert.deepEqual(pane.tilt, [12.5, 0, -3.4]);
+  assert.equal(plain.clear, undefined);
+  assert.ok(pattern.test("box|0,1,0|2,2,0.1|a9dcf2|Glass70|12.5,0,-3.4"));
+  assert.ok(!pattern.test("box|0,1,0|2,2,0.1|a9dcf2|Glass7"));
+});

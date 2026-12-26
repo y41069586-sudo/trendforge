@@ -466,8 +466,11 @@ local function open(path: string)
 			data[copy].props[k] = v
 		end
 		if d.real and d.cframe then
-			for _, k in { "CFrame", "Size", "Anchored", "CanCollide", "Transparency", "Color" } do
+			for _, k in { "CFrame", "Size", "Anchored", "CanCollide", "Transparency", "Color", "Material", "CastShadow" } do
 				data[copy].props[k] = self[k]
+			end
+			if d.class == "Part" then
+				data[copy].props.Shape = self.Shape
 			end
 		end
 		data[copy].attributes = table.clone(d.attributes)
@@ -916,7 +919,21 @@ local function open(path: string)
 		end
 		world.now = goal
 	end
+	-- Whoever sits is carried along by the seat, and who stands up leaves it free.
+	local function seated()
+		for _, p in services.Players:GetPlayers() do
+			local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+			local seat = h and h.SeatPart
+			if seat and h.Sit then
+				p.Character:PivotTo(seat.CFrame * roblox.CFrame.new(0, 2, 0))
+			elseif seat then
+				seat.Occupant = nil
+				h.SeatPart = nil
+			end
+		end
+	end
 	function world.run(seconds: number)
+		seated()
 		if world.frame then
 			-- With a screen attached, time passes in frames.
 			local left = seconds
@@ -1004,6 +1021,12 @@ local function open(path: string)
 		world.run(0.3)
 	end
 	function world.move(p: any, at: any)
+		-- A seat holds on to its body, so whoever is put elsewhere stands up first.
+		local h = p.Character:FindFirstChildOfClass("Humanoid")
+		if h and h.SeatPart then
+			h.SeatPart.Occupant = nil
+			h.SeatPart, h.Sit = nil, false
+		end
 		p.Character:PivotTo(if typeof(at) == "CFrame" then at else roblox.CFrame.new(at))
 	end
 	-- Uses a prompt as a player would: only when it is on and close enough.

@@ -185,7 +185,8 @@ function S:Cue(name: string, at: Vector3?, text: string?, part: Instance?)
 	if look.extra then
 		play(S.rules[look.extra], look.speed or 1, 0.5 * S.cfg.effects)
 	end
-	local color = Color3.fromHex(look.color)
+	-- Without a colour of its own a moment takes the one of the game.
+	local color = if look.color == "" then S.style.colors.accent else Color3.fromHex(look.color)
 	if at and look.burst > 0 then
 		burst(at, color, look.burst)
 	end

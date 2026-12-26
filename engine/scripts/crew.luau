@@ -50,13 +50,15 @@ return function(world: any, r: any)
 			x = math.clamp(-f.heading / 6 - f.side / 60, -1, 1)
 		else
 			local goal = deck.goal
+			-- Somewhere on the way there is fuel, and the tank wants it.
+			goal = deck.rules.pump(f, deck.strips) or goal
 			if sound == 0 or f.fuel <= 0 then
 				goal = deck.rules.ahead(deck.strips, f.x) or goal
 			end
-			local left = goal.at + math.min(300, goal.length * 0.2) - f.x
+			local left = goal.at + math.min(120, goal.length * 0.1) - f.x
 			local near = left < 3000
 			local want = math.clamp(left * 0.11, 0, 260)
-			local climb = if f.y > 26 then math.clamp((want - f.y) * 0.25, -14, 17) else -3
+			local climb = if f.y > 15 then math.clamp((want - f.y) * 0.25, -14, 17) elseif f.y > 7 then -5 else -3
 			if not near and f.y < 60 then
 				-- Away from the ground first, gently.
 				climb = if f.vx > c.stall * 1.5 then 9 else 4
@@ -77,6 +79,56 @@ return function(world: any, r: any)
 		if stick ~= `{x} {y}` then
 			stick = `{x} {y}`
 			world.tell(p, "stick", { x = x, y = y })
+		end
+	end
+	-- Whoever flies: through the checklist, into the air, down for fuel, home. Alone
+	-- they leave the wheel for whatever breaks, with air below and nothing ahead.
+	function crew.pilot(p: any, dt: number, alone: boolean, mend: boolean)
+		local f, seated = deck.fly, deck:Pilot() == p
+		local function wheel()
+			local before = p:GetAttribute("GoalAt")
+			p:SetAttribute("GoalAt", deck.wheel.Position)
+			crew.help(p, dt)
+			p:SetAttribute("GoalAt", before)
+		end
+		if f.phase == "parked" then
+			local check = if deck.halt then nil else deck.cfg.checks[deck.checked + 1]
+			if deck.halt and not deck.halt.full then
+				if seated then
+					world.sit(p, nil)
+				end
+				crew.fresh()
+				crew.help(p, dt)
+			elseif deck.halt and p:GetAttribute("GoalAt") and not seated and (p.Character.PrimaryPart.Position - deck.floor.Position).Y < 0 then
+				crew.help(p, dt)
+			elseif check and check.spot ~= "" then
+				if alone then
+					local before = p:GetAttribute("GoalAt")
+					p:SetAttribute("GoalAt", deck.at[check.spot].Position)
+					crew.help(p, dt)
+					p:SetAttribute("GoalAt", before)
+				end
+			elseif not seated then
+				wheel()
+			elseif check then
+				world.tell(p, "deck", { what = "check", value = deck.checked + 1 })
+			else
+				crew.steer(p)
+			end
+			return
+		end
+		local troubles = world.system("core/troubles")
+		local open = if alone and mend and troubles then #troubles:Open() else 0
+		local calm = f.phase == "flying" and deck.rules.calm(f, deck.strips, deck.goal.at)
+		if open > 0 and calm and (not seated or f.y > 130 and math.abs(f.roll) < 14 and f.vx > deck.cfg.stall * 1.25) then
+			if seated then
+				world.sit(p, nil)
+			end
+			crew.help(p, dt)
+		elseif seated then
+			crew.steer(p)
+		else
+			wheel()
 		end
 	end
 	-- Forgets what the levers were set to, for the next flight.

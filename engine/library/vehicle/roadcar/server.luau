@@ -60,9 +60,11 @@ local function out(car: Car, p: Player)
 	S.net:Send(p, "car-out", {})
 	S.Left:Fire(p, car.name)
 	local character = p.Character
-	if character and character.PrimaryPart then
+	local root = character and character.PrimaryPart
+	-- Whom the game has taken elsewhere stays there.
+	if character and root and (root.Position - turned(car.state).Position).Magnitude < 30 then
 		-- Beside the door, on the pavement or the road, never on the roof.
-		local side = if turned(car.state):PointToObjectSpace((character.PrimaryPart :: BasePart).Position).X < 0 then -1 else 1
+		local side = if turned(car.state):PointToObjectSpace(root.Position).X < 0 then -1 else 1
 		task.delay(0.1, function()
 			if character.Parent then
 				character:PivotTo(turned(car.state) * CFrame.new(side * (S.cfg.wide / 2 + 2.4), 3.2, 0))

@@ -8,7 +8,7 @@ import { z } from "zod";
  */
 const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
 const hex = z.string().regex(/^[0-9a-f]{6}$/);
-const cell = z.int().min(-120).max(120);
+const cell = z.int().min(-240).max(240);
 /** Fronts of houses drawn by world/studs, four columns by four floors a tile. */
 export const fronts = ["sash", "office", "curtainwall"] as const;
 export const City = z.strictObject({
@@ -140,6 +140,19 @@ const mix = (a: string, b: string, t: number) =>
         .padStart(2, "0"),
     )
     .join("");
+/** What is left of a row of houses beside the areas that stand in it. */
+export function gaps(from: number, to: number, taken: Rect[]) {
+  const out: [number, number, number][] = [];
+  let at = from;
+  for (const r of [...taken].sort((p, q) => p.x - q.x)) {
+    const [a, b] = [r.x - r.w / 2, r.x + r.w / 2];
+    if (b <= at || a >= to) continue;
+    if (a > at) out.push([out.length, at, a]);
+    at = Math.max(at, b);
+  }
+  if (at < to) out.push([out.length, at, to]);
+  return out;
+}
 const awnings = ["b5402e", "2f6f5e", "2c4f7c", "c98a2b", "7a3b4e", "3f4a57"];
 
 export function buildCity(c: City, step: number, taken: Rect[], t: Tools) {
@@ -316,32 +329,41 @@ export function buildCity(c: City, step: number, taken: Rect[], t: Tools) {
         (j - c.centre[1]) / Math.max(1, c.rows.length / 2),
       );
       const deep = Math.floor((d - 2 * walk - 6) / 2 / floor) * floor;
-      for (const row of [-1, 1]) {
-        let left = w - 2 * walk;
-        const widths: number[] = [];
-        while (left >= 36) {
-          const next =
-            left < 72
-              ? Math.floor(left / floor) * floor
-              : pick([36, 48, 48, 60]);
-          widths.push(Math.min(next, 72));
-          left -= widths.at(-1)!;
+      for (const row of [-1, 1])
+        for (const [k0, a0, a1] of gaps(
+          x0 + walk,
+          x1 - walk,
+          taken.filter(
+            (r) =>
+              Math.abs(z + row * (d / 2 - walk - deep / 2) - r.z) <
+              deep / 2 + r.d / 2,
+          ),
+        )) {
+          let left = a1 - a0;
+          const widths: number[] = [];
+          while (left >= 36) {
+            const next =
+              left < 72
+                ? Math.floor(left / floor) * floor
+                : pick([36, 48, 48, 60]);
+            widths.push(Math.min(next, 72));
+            left -= widths.at(-1)!;
+          }
+          const gap = left / Math.max(1, widths.length);
+          let at = a0 + gap / 2;
+          widths.forEach((wide, k) => {
+            house(
+              `${name}_H${row < 0 ? "N" : "S"}${k0 ? k0 + "_" : ""}${k}`,
+              at + wide / 2,
+              z + row * (d / 2 - walk - deep / 2),
+              wide,
+              deep,
+              row,
+              far,
+            );
+            at += wide + gap;
+          });
         }
-        const gap = left / Math.max(1, widths.length);
-        let at = x0 + walk + gap / 2;
-        widths.forEach((wide, k) => {
-          house(
-            `${name}_H${row < 0 ? "N" : "S"}${k}`,
-            at + wide / 2,
-            z + row * (d / 2 - walk - deep / 2),
-            wide,
-            deep,
-            row,
-            far,
-          );
-          at += wide + gap;
-        });
-      }
     }),
   );
 

@@ -59,6 +59,58 @@ return function(t: any)
 		end
 		t.expect(top > 240).toBe(true)
 	end)
+	t.test("no hill comes up through the floors of the start", function()
+		local legs = { leg(0, { relief = "mountains" }) }
+		local place = M.place({ { 0, -350, 90 }, { 100, -110, 112 }, { -140, 0, 60 } })
+		t.expect({ place.at, place.length, place.width }).toEqual({ -200, 412, 880 })
+		local strips = { { name = "Goal", kind = "runway", at = 9000, length = 900, width = 60 } }
+		local land = M.around(strips, place)
+		t.expect(#land).toBe(2)
+		t.expect(#strips).toBe(1)
+		local bare = 0
+		for x = -200, 210, 30 do
+			for side = -440, 440, 40 do
+				t.expect(math.abs(M.high(legs, land, 20000, x, side)) < 0.01).toBe(true)
+				bare = math.max(bare, math.abs(M.high(legs, strips, 20000, x, side)))
+			end
+		end
+		t.expect(bare > 1).toBe(true)
+		t.expect((M.place({}))).toBeNil()
+		t.expect(#M.around(strips, nil)).toBe(1)
+	end)
+	t.test("a strip in the middle of the sea lies on an island with a beach", function()
+		local legs = { leg(0, { relief = "islands", ground = "2f7f94" }) }
+		local strip = { name = "Gull Island", kind = "runway", at = 9000, length = 1800, width = 90 }
+		local wet, sand = 0, 0
+		for side = -1400, 1400, 50 do
+			local h = M.high(legs, { strip }, 20000, 9800, side)
+			if math.abs(side) <= 130 then
+				t.expect(math.abs(h) < 0.01).toBe(true)
+			end
+			wet += if h < -1.4 then 1 else 0
+			sand += if h > -1.4 then 1 else 0
+		end
+		t.expect(wet > 8 and sand > 12).toBe(true)
+		local index = math.floor(9800 / M.long)
+		local land = M.land({ legs = legs, strips = { strip }, distance = 20000, index = index, from = -1000, to = 1000 })
+		local warm = 0
+		for i = 1, #land.at, 3 do
+			if math.abs(land.at[i]) < 120 then
+				-- Beach or grass, never the blue of shallow water.
+				warm += if land.color[i + 2] > land.color[i] + 0.05 then 1 else 0
+			end
+		end
+		t.expect(warm).toBe(0)
+	end)
+	t.test("a boat looks for open water and stays away where there is none", function()
+		local function coast(side: number): number
+			return if side > 500 then -8 else 2
+		end
+		local at = M.afloat(coast, 80) :: number
+		t.expect(at > 560 and at < 800).toBe(true)
+		t.expect(M.afloat(coast, 700)).toBe(700)
+		t.expect(M.afloat(coast, -80)).toBeNil()
+	end)
 	t.test("every land has a shape without cracks between two pieces", function()
 		for name in M.reliefs do
 			local legs = { leg(0, { relief = name }), leg(12, { relief = "islands", ground = "2f7f94" }) }

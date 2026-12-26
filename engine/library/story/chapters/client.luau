@@ -260,6 +260,24 @@ local function eyes()
 	local first = S.cfg.view == "first" and player:GetAttribute("InStory") ~= nil
 	player.CameraMode = if first then Enum.CameraMode.LockFirstPerson else Enum.CameraMode.Classic
 end
+-- The eyes shut for a moment while everybody is brought somewhere else.
+local function blink(seconds: number)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "StoryBlink"
+	gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = true, false, 90
+	local dark = Instance.new("Frame")
+	dark.Size = UDim2.fromScale(1, 1)
+	dark.BorderSizePixel, dark.BackgroundColor3, dark.BackgroundTransparency = 0, Color3.new(), 1
+	dark.Parent = gui
+	gui.Parent = player:WaitForChild("PlayerGui")
+	TweenService:Create(dark, TweenInfo.new(0.35), { BackgroundTransparency = 0 }):Play()
+	task.delay(seconds, function()
+		local lift = TweenService:Create(dark, TweenInfo.new(0.7), { BackgroundTransparency = 1 })
+		lift:Play()
+		lift.Completed:Wait()
+		gui:Destroy()
+	end)
+end
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.net = ctx.systems["core/net"]
@@ -287,6 +305,8 @@ function S:Init(cfg: any, ctx: any)
 			lead(d)
 		elseif topic == "story-did" then
 			S.feel:Press(d.at, { kind = "click", body = "thud", note = -7, volume = 0.9 })
+		elseif topic == "story-blink" then
+			blink(d.seconds)
 		elseif topic == "story-end" then
 			S:Final(d)
 		end

@@ -44,7 +44,7 @@ import {
  */
 const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
 const hex = z.string().regex(/^[0-9a-f]{6}$/);
-const cell = z.int().min(-120).max(120);
+const cell = z.int().min(-240).max(240);
 export const roles = [
   "start",
   "finish",
@@ -106,6 +106,17 @@ export const Area = z.strictObject({
   round: z.boolean().optional(),
   /** Studs above the ground. */
   height: z.int().min(0).max(160).default(0),
+  /**
+   * drawn: a floor high up in a house. What carries it is drawn by hand as
+   * `set`, and a system such as the story brings people there. In a block of
+   * the city it takes the place of the houses it covers.
+   */
+  stands: z.enum(["ground", "drawn"]).optional(),
+  /**
+   * One of several areas that are one place, such as the forecourt, the halls
+   * and the field of an airport: its edge may lie against another one of them.
+   */
+  adjoins: z.boolean().optional(),
   color: hex.optional(),
   material: z.enum(materials).optional(),
   /** How the ground is laid. Without it the material decides, see `pavedWith`. */
@@ -159,9 +170,11 @@ export const Area = z.strictObject({
         color: hex.optional(),
         ink: hex.default("e9d9a8"),
         font: z.enum(boardFonts).default("Merriweather"),
+        /** Columns of a timetable begin at one side, lines are parted by \\n. */
+        side: z.enum(["left", "right"]).optional(),
       }),
     )
-    .max(40)
+    .max(80)
     .optional(),
   /** Everything a designer places by hand, on top of what the role brings. */
   set: z.array(Placed).max(240).optional(),
@@ -282,8 +295,11 @@ type Parts = {
   material?: string;
   form?: Form;
   tilt?: Tilt;
+  clear?: number;
 }[];
 export const partBudget = 6000;
+/** What is placed by hand may go beyond, trees that fill the land may not. */
+export const partLimit = 10500;
 /** Buildings are shown one at a time (library/world/building). */
 export const buildingBudget = 4200;
 
@@ -571,7 +587,7 @@ function reserved(
   // Doors and named spots keep a building walkable, see buildingProblems.
   if (a.role === "building" || a.role === "deck") return [];
   // No road leads to this place, a story brings everybody to its spots.
-  if (!roads && a.spots) return [];
+  if (!roads && (a.spots || a.role === "scenery")) return [];
   // A landmark is looked at, only the spot where people arrive stays free.
   const out: [string, number[]][] =
     a.role === "maze"
@@ -657,7 +673,11 @@ export function blocks(
       z = p.at[1] + ox * Math.sin(t) + oz * Math.cos(t);
     const hw = Math.abs(w * Math.cos(t)) + Math.abs(d * Math.sin(t)),
       hd = Math.abs(w * Math.sin(t)) + Math.abs(d * Math.cos(t));
-    if (Math.abs(x) + hw > wide / 2 + 3 || Math.abs(z) + hd > deep / 2 + 3)
+    // A bridge or a balcony may reach out of a floor high up.
+    if (
+      a.stands !== "drawn" &&
+      (Math.abs(x) + hw > wide / 2 + 3 || Math.abs(z) + hd > deep / 2 + 3)
+    )
       return "the edge of the area";
     const block = keep.find(
       ([, [kx, kz, kw, kd]]) =>
@@ -750,7 +770,9 @@ export function lineProblems(name: string, lines: unknown): string[] {
 }
 /** Models that are missing or stand where players need room. */
 function setProblems(site: Site, rooms: Room[]) {
-  const roads = site.routes.length > 0 || !rooms.some((r) => r.area?.building);
+  const roads =
+    site.routes.length > 0 ||
+    !rooms.some((r) => r.area?.building || r.area?.stands === "drawn");
   const out: string[] = [];
   const models = site.models ?? {};
   const known = (name: string, where: string) => {
@@ -815,7 +837,9 @@ export function siteProblems(w: World): string[] {
       ...cityProblems(
         site.city,
         site.step,
-        areas.map((r) => ({ id: r.id, rect: rectOf(site, r) })),
+        areas
+          .filter((r) => r.area!.stands !== "drawn")
+          .map((r) => ({ id: r.id, rect: rectOf(site, r) })),
       ),
     );
     const c = site.city;
@@ -867,7 +891,8 @@ export function siteProblems(w: World): string[] {
         Math.abs(p.x - q.x) - (p.w + q.w) / 2,
         Math.abs(p.z - q.z) - (p.d + q.d) / 2,
       );
-      if (apart < 4)
+      const touch = a.area!.adjoins && b.area!.adjoins;
+      if (apart < (touch ? 0 : 4))
         out.push(
           `Areas ${a.id} and ${b.id} are ${Math.round(apart)} studs apart, move one by ${Math.ceil((8 - apart) / site.step)} grid steps`,
         );
@@ -988,7 +1013,9 @@ export function siteProblems(w: World): string[] {
   const seen = new Set([
     start.id,
     ...(ground(start) ? [""] : []),
-    ...areas.filter((r) => r.area!.role === "deck").map((r) => r.id),
+    ...areas
+      .filter((r) => r.area!.role === "deck" || r.area!.stands === "drawn")
+      .map((r) => r.id),
   ]);
   for (let n = 0; n < seen.size; ) {
     n = seen.size;
@@ -1147,7 +1174,7 @@ function model(
       p.size.map((v, i) => v * (i === 1 ? tall : k)),
       p.color,
       p.material ?? "Metal",
-      { ...look, form: p.form, tilt: p.tilt },
+      { ...look, form: p.form, tilt: p.tilt, clear: p.clear },
     );
 }
 
@@ -1185,7 +1212,12 @@ function find(put: Put, name: string, parts: Parts, at: number[], k: number) {
       p.size.map((v) => v * k),
       p.color,
       p.material ?? "SmoothPlastic",
-      { form: p.form, tilt: p.tilt, ...(i ? { solid: false } : {}) },
+      {
+        form: p.form,
+        tilt: p.tilt,
+        clear: p.clear,
+        ...(i ? { solid: false } : {}),
+      },
     ),
   );
 }
@@ -1343,9 +1375,9 @@ export function buildSite(w: World, map: Node, tools: SiteTools) {
       count--;
     }
   }
-  if (count > partBudget)
+  if (count > partLimit)
     throw Error(
-      `Site uses ${count} parts of ${partBudget}, lower density or remove routes`,
+      `Site uses ${count} parts of ${partLimit}, lower density or remove routes`,
     );
 }
 
@@ -2924,6 +2956,8 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     (m.Floor as Node).$attributes = { Relief: laid };
   if (a.role === "deck") {
     // The floor of a vehicle: what carries and closes it is drawn by hand.
+  } else if (a.stands === "drawn") {
+    // Its house is a model of its own.
   } else if (a.height > 2 || site.surround === "void") support(site, a, world);
   else if (site.surround !== "sea" || a.height < 1)
     world(
@@ -2976,7 +3010,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     );
     if (!s.color)
       Object.assign(board.$properties as object, { Transparency: 1 });
-    board.Words = lettering(s.text, s.size, s.ink, s.font);
+    board.Words = lettering(s.text, s.size, s.ink, s.font, "Front", s.side);
   });
   if (a.spots) spotMarks(a.spots, put as never, top);
   if (a.building) {

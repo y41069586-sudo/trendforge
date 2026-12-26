@@ -842,6 +842,7 @@ export const stays = (p: { material: string; size: number[] }) =>
   ["Neon", "ForceField", "Plastic", "Grass", "Snow", "Sand"].includes(
     p.material,
   ) ||
+  /^Glass\d\d/.test(p.material) ||
   (p.material === "Glass" && Math.max(...p.size) > 1.6);
 const known = new Set<string>(["box", ...forms]);
 export function blocksOf(lines: readonly string[]): Block[] {
@@ -918,33 +919,107 @@ function shadows(b: Bench, blocks: Block[], ground: boolean) {
       return x === -1 || x !== y || y !== z;
     });
   }
+  /** How much light reaches a point, 1 is all of it. */
+  const light = (p: V, n: V, own: number) => {
+    let open = 1;
+    for (const [far, weight] of [
+      [0.18, 0.2],
+      [0.5, 0.17],
+      [1, 0.12],
+    ]) {
+      const [x, y, z] = add(p, n, far);
+      let d = ground ? Math.max(0, y) : far;
+      for (let k = 0; k < all.length && d > 0; k++)
+        if (k !== own && solid_[k]) d = Math.min(d, all[k](x, y, z));
+      open -= clamp(1 - d / far, 0, 1) * weight;
+    }
+    return open;
+  };
   for (const [material, h] of b.heaps) {
     if (material === "Glass") continue;
+    const open = h.at.map((p, i) => light(p, h.normal[i], h.own[i]));
+    fade(h, open, light);
     for (let i = 0; i < h.at.length; i++) {
-      const [p, n, own] = [h.at[i], h.normal[i], h.own[i]];
-      let open = 1;
-      for (const [far, weight] of [
-        [0.18, 0.2],
-        [0.5, 0.17],
-        [1, 0.12],
-      ]) {
-        const [x, y, z] = add(p, n, far);
-        let d = ground ? Math.max(0, y) : far;
-        for (let k = 0; k < all.length && d > 0; k++)
-          if (k !== own && solid_[k]) d = Math.min(d, all[k](x, y, z));
-        open -= clamp(1 - d / far, 0, 1) * weight;
-      }
+      const n = h.normal[i];
       const up = 1 + 0.05 * Math.max(0, n[1]) - 0.12 * Math.max(0, -n[1]);
-      const dark = 1 - open;
+      const dark = 1 - open[i];
       const c = h.color[i];
       // Shadows keep their colour instead of turning grey.
       h.color[i] = [
-        clamp(c[0] * (open * up + dark * 0.06), 0, 1),
-        clamp(c[1] * open * up, 0, 1),
-        clamp(c[2] * (open * up + dark * 0.02), 0, 1),
+        clamp(c[0] * (open[i] * up + dark * 0.06), 0, 1),
+        clamp(c[1] * open[i] * up, 0, 1),
+        clamp(c[2] * (open[i] * up + dark * 0.02), 0, 1),
       ];
     }
   }
+}
+/**
+ * A shadow reaches one stud. On a long side without points in between it would
+ * run to the other end, a mast of 40 studs would be grey up to half its height.
+ */
+function fade(
+  h: Heap,
+  open: number[],
+  light: (p: V, n: V, own: number) => number,
+) {
+  const reach = 1.2;
+  const cuts = new Map<string, number>();
+  // Two dark corners would cut each other's sides for ever, closer and closer to
+  // the side between them. A point that came from two cuts makes no more.
+  const born: number[] = h.at.map(() => 0);
+  /** The point where the shadow of the end i is over, -1 if there is none. */
+  const cut = (i: number, j: number) => {
+    const key = i + "," + j;
+    const known = cuts.get(key);
+    if (known !== undefined) return known;
+    let id = -1;
+    const long = Math.hypot(...sub(h.at[j], h.at[i]));
+    const age = Math.max(born[i], born[j]);
+    if (long > reach * 3 && age < 2) {
+      const t = reach / long;
+      const between = (a: V, c: V) => add(a, sub(c, a), t);
+      const at = between(h.at[i], h.at[j]);
+      const n = unit(between(h.normal[i], h.normal[j]));
+      const lit = light(at, n, h.own[i]);
+      if (lit - open[i] > 0.05) {
+        id = h.at.push(at) - 1;
+        h.normal.push(n);
+        h.color.push(between(h.color[i], h.color[j]));
+        h.own.push(h.own[i]);
+        open.push(lit);
+        born.push(age + 1);
+      }
+    }
+    cuts.set(key, id);
+    return id;
+  };
+  const todo = h.faces;
+  const done: number[] = [];
+  while (todo.length) {
+    const [c, b, a] = [todo.pop()!, todo.pop()!, todo.pop()!];
+    let best: number[] | undefined;
+    let longest = 0;
+    for (const [i, j, k] of [
+      [a, b, c],
+      [b, c, a],
+      [c, a, b],
+    ]) {
+      const long = Math.hypot(...sub(h.at[j], h.at[i]));
+      if (long <= longest) continue;
+      const id = cut(i, j);
+      const other = id < 0 ? cut(j, i) : -1;
+      if (id < 0 && other < 0) continue;
+      longest = long;
+      best = [i, j, k, id < 0 ? other : id];
+    }
+    if (!best) {
+      done.push(a, b, c);
+      continue;
+    }
+    const [i, j, k, m] = best;
+    todo.push(i, m, k, m, j, k);
+  }
+  h.faces = done;
 }
 export type Crafted = Packed & { left?: number[] };
 /** Few bytes for the game, in the order library/world/figures reads. */

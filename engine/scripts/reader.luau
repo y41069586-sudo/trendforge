@@ -207,7 +207,7 @@ return function(world: any, emulator: any)
 				for _, rect in boxes do
 					store(file, rect)
 				end
-				table.insert(panels, { boxes = boxes, w = gui.CanvasSize.X, h = gui.CanvasSize.Y, at = pose(on.CFrame), size = { on.Size.X, on.Size.Y, on.Size.Z } })
+				table.insert(panels, { boxes = boxes, w = gui.CanvasSize.X, h = gui.CanvasSize.Y, at = pose(on.CFrame), size = { on.Size.X, on.Size.Y, on.Size.Z }, bright = gui.Brightness, taken = gui.LightInfluence })
 			end
 		end
 		local light = world.game:GetService("Lighting")
@@ -226,7 +226,7 @@ return function(world: any, emulator: any)
 			view = { wide, tall },
 			ahead = { ahead.X, ahead.Z },
 			camera = { at = pose(frame), fov = fov },
-			air = { density = if air then air.Density else nil, lean = if lean then { lean.X, lean.Y, lean.Z } else nil, color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime, saturation = grade and grade.Saturation or 0, exposure = light.ExposureCompensation, contrast = grade and grade.Contrast or 0,
+			air = { density = if air then air.Density else nil, lean = if lean then { lean.X, lean.Y, lean.Z } else nil, color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime, saturation = grade and grade.Saturation or 0, inside = (light.Ambient.R + light.Ambient.G + light.Ambient.B) / 3, exposure = light.ExposureCompensation, contrast = grade and grade.Contrast or 0,
 				-- How far shadows are open, measured against the colour of the air.
 				open = if air then (light.OutdoorAmbient.R + light.OutdoorAmbient.G + light.OutdoorAmbient.B) / math.max(0.05, air.Color.R + air.Color.G + air.Color.B) else nil },
 			screen = screen,

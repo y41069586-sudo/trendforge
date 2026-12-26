@@ -96,6 +96,24 @@
       "said": "Blocks, walls, floors, objects, wardrobes, shelves, simply everything one walks past looks too much like AI and too blocky.",
       "rule": "Nobody ever sees a bare box. Walls have skirting, panels or a print, floors are laid in boards or tiles, doors have frames and panels, furniture has edges, legs and handles, goods are recognisable one by one, signs carry real words. Equal things next to each other differ. Look at every room from the height of a player before showing it.",
       "for": ["concept", "map", "things", "critic"]
+    },
+    {
+      "id": "people-from-one-kit",
+      "said": "The figures are built angular and round, so strangely. Build them really well with Blender.",
+      "rule": "A person is never assembled from balls, boxes and tubes. One body with real proportions, clothes that lie on it with cut hems, eyes behind lids, hands with fingers: use the kind person and spend the thought on who it is. Everybody in one place has another build, hair, outfit and pose.",
+      "for": ["things", "critic"]
+    },
+    {
+      "id": "real-kinds-of-places",
+      "said": "Build a complete airport, really, as if you were rebuilding a real one.",
+      "rule": "A real kind of place (airport, hospital, station, school) is built after how such places are planned: every station a visitor passes from the street to the goal, in the right order, with the staff, signs, queues and machines that belong there. Look at real ones first, take the plan and never the name, brand or exact building.",
+      "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "seat-of-who-steers",
+      "said": "First person in the cockpit, not from outside. Make it completely detailed.",
+      "rule": "Who steers something sits inside it and sees out. That seat is the showpiece of the game: real instruments that show true values, switches one can press, every one with an answer. From outside a vehicle has the lines of a real one, seen from the front as well.",
+      "for": ["concept", "things", "critic"]
     }
   ]
 }

@@ -51,6 +51,12 @@ local function put(list: { Player }, name: string)
 		local character = p.Character
 		if character and character.PrimaryPart then
 			(character.PrimaryPart :: BasePart).AssemblyLinearVelocity = Vector3.zero
+			-- Whoever sits in a car stays behind with it otherwise.
+			local human = character:FindFirstChildOfClass("Humanoid")
+			if human and human.SeatPart then
+				human.Sit = false
+				task.wait(0.2)
+			end
 			local side = (i - 1) - (#list - 1) / 2
 			character:PivotTo(at * CFrame.new(side * 2.6, 3.2, 0))
 		end
@@ -190,12 +196,14 @@ end
 local function card(text: string, hint: string)
 	for _, p in group do
 		p:SetAttribute("Objective", if text ~= "" then text else nil)
+		-- Other systems keep quiet while the story says what to do.
+		p:SetAttribute("Told", if text ~= "" then true else nil)
 		p:SetAttribute("Hint", if text ~= "" and hint ~= "" then hint else nil)
 	end
 end
 
 -- Steps -----------------------------------------------------------------------
-type Work = { step: any, chapter: any, done: { [number]: boolean }, open: { [number]: BasePart }, finished: boolean, code: { number }, left: number?, fresh: boolean, ear: any? }
+type Work = { step: any, chapter: any, done: { [number]: boolean }, open: { [number]: BasePart }, finished: boolean, code: { number }, left: number?, fresh: boolean }
 local work: Work? = nil
 function S:Now(): any
 	return work
@@ -337,23 +345,40 @@ local function arrived(w: Work): boolean
 	return n > 0 and (n == #list or not w.step.together)
 end
 -- Another system says when it is done: somebody got into the car, a plane landed.
-function kinds.wait(w: Work)
-	local step = w.step
-	local system = assert(S.systems[step.system], "No system " .. step.system)
-	local signal = assert(system[step.signal], `{step.system} has no signal {step.signal}`)
-	w.ear = signal:Connect(function(...)
-		local fits = step.only == ""
-		for _, v in { ... } do
-			if type(v) == "table" and v.crashed == true then
-				lost = true
-				return
+-- All waits in a row are listened to from the first one on, also while a scene runs
+-- or somebody talks. The latest that came counts, so nobody has to do again what is
+-- done, and a stop somebody flew past does not hold up the landing.
+local ears: { any } = {}
+local latest = 0
+local function deaf()
+	for _, ear in ears do
+		ear:Disconnect()
+	end
+	ears, latest = {}, 0
+end
+local function listen(w: Work)
+	if #ears > 0 then
+		return
+	end
+	for i = S.Step, #w.chapter.steps do
+		local step = w.chapter.steps[i]
+		if step.kind ~= "wait" then
+			break
+		end
+		local system = assert(S.systems[step.system], "No system " .. step.system)
+		local signal = assert(system[step.signal], `{step.system} has no signal {step.signal}`)
+		ears[#ears + 1] = signal:Connect(function(...)
+			for _, v in { ... } do
+				if type(v) == "table" and v.crashed == true then
+					lost = true
+					return
+				end
 			end
-			fits = fits or tostring(v) == step.only
-		end
-		if fits and work == w then
-			w.finished = true
-		end
-	end)
+			if i >= S.Step and S.rules.meant(step.only, { ... }) then
+				latest = math.max(latest, i)
+			end
+		end)
+	end
 end
 local function passes(w: Work)
 	-- First there is time to hide, then it walks by.
@@ -450,9 +475,16 @@ local function strip()
 end
 local function play(w: Work): string
 	local step = w.step
-	work, lost = w, false
+	work = w
+	-- A crash while somebody still talked is not forgotten.
+	lost = lost and #ears > 0
 	dress(w.chapter, false)
 	S.Began:Fire(S.Chapter, S.Step, step)
+	if step.kind == "wait" then
+		listen(w)
+	else
+		deaf()
+	end
 	if w.fresh then
 		if step.sky ~= "" and S.air then
 			S.air:Apply(step.sky)
@@ -489,6 +521,10 @@ local function play(w: Work): string
 			w.finished = os.clock() - begin >= talk + step.seconds
 		elseif step.kind == "watch" then
 			w.finished = true
+		elseif step.kind == "wait" and latest >= S.Step then
+			S.Step = latest
+			step = w.chapter.steps[latest]
+			w.step, w.finished = step, true
 		end
 		if w.finished then
 			break
@@ -518,9 +554,8 @@ local function play(w: Work): string
 		task.wait(0.1)
 	end
 	work = nil
-	if w.ear then
-		w.ear:Disconnect()
-		w.ear = nil
+	if result ~= "done" then
+		deaf()
 	end
 	clean()
 	card("", "")
@@ -543,6 +578,14 @@ local function play(w: Work): string
 		say(step.after)
 		if step.close ~= "" then
 			scene(group, step.close, step.closeStage)
+		end
+		if step.goes ~= "" then
+			-- Through a door, out of a lift: dark for a moment, then somewhere else.
+			for _, p in group do
+				S.net:Send(p, "story-blink", { seconds = 0.9 })
+			end
+			task.wait(0.45)
+			put(group, step.goes)
 		end
 		S.Done:Fire(S.Chapter, S.Step)
 	end
@@ -634,6 +677,7 @@ local function over()
 	end
 	card("", "")
 	clean()
+	deaf()
 	strip()
 	work = nil
 	if S.stalker then
@@ -647,6 +691,7 @@ local function over()
 		end
 		p:SetAttribute("InStory", nil)
 		p:SetAttribute("GoalAt", nil)
+		p:SetAttribute("Told", nil)
 		p:SetAttribute("Strikes", nil)
 	end
 	S.house:Reset()

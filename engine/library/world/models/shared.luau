@@ -8,6 +8,7 @@ export type Piece = {
 	color: string,
 	material: string,
 	tilt: { number }?,
+	clear: number,
 }
 local function three(text: string): { number }
 	local out = {}
@@ -25,7 +26,9 @@ function M.parse(line: string): Piece
 		at = three(f[2]),
 		size = three(f[3]),
 		color = f[4],
-		material = f[5],
+		-- Glass70 is glass, 0.7 clear.
+		material = (f[5]:gsub("%d", "")),
+		clear = (tonumber(f[5]:match("%d%d$") or "0") :: number) / 100,
 		tilt = if f[6] then three(f[6]) else nil,
 	}
 end
@@ -116,6 +119,7 @@ function M.build(lines: { string }, options: Options?): Model
 			* CFrame.Angles(0, math.rad(yaw), math.rad(roll))
 		part.Color = if type(color) == "number" then Color3.fromHSV(color, 0.6, 1) else Color3.fromHex(color)
 		part.Material = (Enum.Material :: any)[material]
+		part.Transparency = piece.clear
 		part.TopSurface = Enum.SurfaceType.Smooth
 		part.BottomSurface = Enum.SurfaceType.Smooth
 		part.CanCollide = false

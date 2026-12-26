@@ -71,4 +71,11 @@ return function(t: any)
 	t.test("a single body needs no skin", function()
 		t.expect(M.melt({ body, eye }, 20)).toBe(nil)
 	end)
+	t.test("what fills the picture comes first", function()
+		local plane, case, tree = M.turn(90, 40), M.turn(12, 1), M.turn(60, 6)
+		t.expect(plane < tree and tree < case).toBe(true)
+		-- Alike in size, the near one wins. Whoever stands inside waits for nothing.
+		t.expect(M.turn(10, 3) < M.turn(20, 3)).toBe(true)
+		t.expect(M.turn(5, 40) < M.turn(4, 3)).toBe(true)
+	end)
 end

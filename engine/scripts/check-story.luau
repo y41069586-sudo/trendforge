@@ -35,6 +35,9 @@ local hiding = world.system("world/hiding")
 local beast = world.system("npc/stalker")
 local lobby = world.system("core/departures")
 local flat = V.new(1, 0, 1)
+local feet = require("./feet")(world, r)
+local crew = require("./crew")(world, r)
+local road = world.system("vehicle/roadcar")
 local film = table.find(process.args, "film")
 
 local seen = { lines = 0, scenes = 0, scares = 0, struck = 0, lost = 0, freed = 0, wrong = 0, finds = 0, hunted = 0, hid = 0 }
@@ -168,7 +171,10 @@ local function go(who: any, to: any, fast: boolean?)
 	local from = at(who)
 	local path = house:Way(from, to)
 	if not path then
-		path = { to }
+		-- Outside of buildings and through halls drawn by hand.
+		local way, stuck = feet.way(from, to)
+		assert(way or house:At(from), `Nobody can walk from {from} to {to}, the way ends at {stuck}`)
+		path = way or { to }
 	end
 	walkers[who] = { to = to, path = path, fast = fast }
 end
@@ -184,12 +190,14 @@ local function tick(who: any, dt: number)
 	while far > 0 and w.path[1] do
 		local here = at(who)
 		local gap = (w.path[1] - here) * flat
+		-- Buildings have one floor, a way on foot also climbs.
+		local rise = if house:At(here) then 0 else w.path[1].Y - here.Y
 		if gap.Magnitude <= far then
-			world.move(who, r.CFrame.new(w.path[1].X, here.Y, w.path[1].Z))
+			world.move(who, r.CFrame.new(w.path[1].X, here.Y + rise, w.path[1].Z))
 			far -= gap.Magnitude
 			table.remove(w.path, 1)
 		else
-			world.move(who, r.CFrame.new(here + gap.Unit * far))
+			world.move(who, r.CFrame.new(here + gap.Unit * far + V.new(0, rise * far / gap.Magnitude, 0)))
 			far = 0
 		end
 	end
@@ -393,6 +401,37 @@ local frights = 0
 p:GetAttributeChangedSignal("Watching"):Connect(function()
 	frights += 1
 end)
+-- Gets into the car and drives along the arrows to the goal, slower in corners.
+local function drive(who: any)
+	local name, seat = road:Seated(who)
+	if not name then
+		local door = world.workspace.Cars.Car1.Door
+		if near(who, door.Position, 7) then
+			world.use(who, door)
+			walkers[who] = nil
+		else
+			go(who, door.Position)
+		end
+		return
+	elseif seat ~= 1 then
+		-- Whoever got in first has the wheel, the other one looks out of the window.
+		return
+	end
+	local s, path = road:State(name), road:Path()
+	local along = road.rules.along(path, s.x, s.z)
+	local ax, az = road.rules.on(path, math.min(path.all, along + 10 + s.v * 0.35))
+	local bx, bz = road.rules.on(path, math.min(path.all, along + 34 + s.v * 0.7))
+	local function turn(x: number, z: number): number
+		local want = math.atan2(x - s.x, -(z - s.z)) - s.yaw
+		return (want + math.pi) % (2 * math.pi) - math.pi
+	end
+	local want = math.min(56, math.max(9, (path.all - along) * 0.7), if math.abs(turn(bx, bz)) > 0.3 then 17 else 56)
+	local x, y = math.clamp(turn(ax, az) * 2.6, -1, 1), math.clamp((want - s.v) * 0.25, -1, 1)
+	if path.all - along < 6 then
+		y = if s.v > 1 then -1 else 0
+	end
+	world.tell(who, "car", { x = math.round(x * 10) / 10, y = math.round(y * 10) / 10 })
+end
 local function act(who: any, index: number)
 	if busy(who) then
 		return
@@ -473,7 +512,23 @@ local function act(who: any, index: number)
 		end
 	end
 	-- Two share the work: the second one starts from the other end.
-	if step.kind == "reach" then
+	if step.kind == "reach" and who.Character:FindFirstChildOfClass("Humanoid").SeatPart then
+		world.sit(who, nil)
+		return
+	elseif step.kind == "wait" and step.system == "vehicle/roadcar" then
+		drive(who)
+		return
+	elseif step.kind == "wait" and who:GetAttribute("Watching") then
+		return
+	elseif step.kind == "wait" and crew then
+		-- Whoever got to the wheel first flies, the other one runs.
+		if who == (crew.deck:Pilot() or p) then
+			crew.pilot(who, 0.1, q == nil, true)
+		else
+			crew.help(who, 0.1)
+		end
+		return
+	elseif step.kind == "reach" then
 		go(who, house:Spot(step.spots[1]).Position, escaping)
 		return
 	elseif step.kind == "survive" or step.kind == "talk" or step.kind == "watch" then

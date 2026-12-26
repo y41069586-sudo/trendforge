@@ -309,7 +309,10 @@ end
 function S:Lids(k: number)
 	for i, lid in ui.lids do
 		lid.Visible = k > 0.01
-		lid.Position = UDim2.fromScale(0, if i == 1 then -0.72 + 0.72 * k else 1 - 0.72 * k + 0.02)
+		-- They grow in from the edge, so nothing ever hangs outside of the screen.
+		local high = 0.72 * math.clamp(k, 0, 1)
+		lid.Size = UDim2.fromScale(1, high)
+		lid.Position = UDim2.fromScale(0, if i == 1 then 0 else 1 - high)
 	end
 	blur.Size = 26 * k
 end

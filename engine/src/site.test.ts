@@ -267,6 +267,36 @@ describe("open worlds", { concurrency: true }, () => {
     );
   });
 
+  test("areas that are one place may touch, all others keep a distance", () => {
+    const w = structuredClone(world("Obby over lava"));
+    const [a, b] = w.rooms;
+    // Edge to edge: the second one begins where the first one ends.
+    b.x = a.x + (a.area!.width + b.area!.width) / 2 / w.site!.step;
+    b.z = a.z;
+    const close = () =>
+      siteProblems(w).filter((p) => p.includes(`${a.id} and ${b.id} are`));
+    assert.equal(close().length, 1);
+    a.area!.adjoins = true;
+    assert.equal(close().length, 1, "One alone decides nothing");
+    b.area!.adjoins = true;
+    assert.deepEqual(close(), []);
+    b.x -= 1;
+    assert.equal(close().length, 1, "Even one place never lies in itself");
+  });
+  test("a floor high up may have a bridge, the ground may not", () => {
+    const w = structuredClone(world("Obby over lava"));
+    const goal = w.rooms.at(-1)!.area!;
+    w.site!.models = {
+      ...w.site!.models,
+      Bridge: ["box|0,1,0|8,1,40|c9cdce|Metal"],
+    };
+    goal.set = [{ model: "Bridge", at: [0, goal.depth / 2] }] as never;
+    const edge = () =>
+      siteProblems(w).filter((p) => p.includes("edge of the area")).length;
+    assert.equal(edge(), 1);
+    goal.stands = "drawn";
+    assert.equal(edge(), 0);
+  });
   test("mixed worlds pass every gate and stay in budget", () => {
     const spec = parseSpec(
       compileWorld(

@@ -6,7 +6,8 @@ import { forms, type Form, type Tilt } from "./shapes.ts";
  * optionally followed by `|x,y,z` degrees of tilt.
  * The same lines build the statues on the map here and moving things inside the
  * game (library/world/models), so a preview shows what players will see.
- * Front is -z, the ground is y = 0.
+ * Front is -z, the ground is y = 0. `Glass70` is glass one sees through, two
+ * digits say how clear it is.
  */
 export type Line = string;
 const n2 = (v: number) => String(Math.round(v * 100) / 100 + 0);
@@ -30,10 +31,16 @@ export function line(
   ].join("|");
 }
 export const pattern =
-  /^(box|round|roundX|roundZ|ball|egg|slope[0-3])\|-?[\d.]+,-?[\d.]+,-?[\d.]+\|[\d.]+,[\d.]+,[\d.]+\|[0-9a-f]{6}\|[A-Za-z]+(\|-?\d{1,3},-?\d{1,3},-?\d{1,3})?$/;
+  /^(box|round|roundX|roundZ|ball|egg|slope[0-3])\|-?[\d.]+,-?[\d.]+,-?[\d.]+\|[\d.]+,[\d.]+,[\d.]+\|[0-9a-f]{6}\|[A-Za-z]+(\d\d)?(\|-?\d{1,3}(\.\d)?,-?\d{1,3}(\.\d)?,-?\d{1,3}(\.\d)?)?$/;
+/** "Glass70" is glass, 0.7 clear. */
+export function stuffOf(text: string): [string, number] {
+  const digits = /\d\d$/.exec(text)?.[0];
+  return digits ? [text.slice(0, -2), Number(digits) / 100] : [text, 0];
+}
 export function partsOf(lines: readonly Line[]) {
   return lines.map((text, i) => {
-    const [form, at, size, color, material, tilt] = text.split("|");
+    const [form, at, size, color, stuff, tilt] = text.split("|");
+    const [material, clear] = stuffOf(stuff);
     return {
       name: "P" + i,
       offset: at.split(",").map(Number),
@@ -41,6 +48,7 @@ export function partsOf(lines: readonly Line[]) {
       color: rgb(color),
       material,
       form: forms.find((f) => f === form),
+      ...(clear ? { clear } : {}),
       ...(tilt ? { tilt: tilt.split(",").map(Number) } : {}),
     };
   });

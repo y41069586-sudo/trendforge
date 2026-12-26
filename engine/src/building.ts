@@ -143,17 +143,20 @@ export const Building = z.strictObject({
     )
     .max(40)
     .default([]),
-  /** Named places the game speaks of: x, z, studs above the floor, degrees. */
+  /**
+   * Named places the game speaks of: x, z, studs above the floor, degrees. Below
+   * the floor is the street under a flat high up.
+   */
   spots: z
     .record(
       key,
       z.union([
         z.tuple([small, small]),
-        z.tuple([small, small, z.number().min(0).max(30)]),
+        z.tuple([small, small, z.number().min(-160).max(30)]),
         z.tuple([
           small,
           small,
-          z.number().min(0).max(30),
+          z.number().min(-160).max(30),
           z.number().min(-360).max(360),
         ]),
       ]),
@@ -531,6 +534,7 @@ export function lettering(
   ink: string,
   font: string,
   face = "Front",
+  side?: "left" | "right",
 ) {
   const fit = 50 * Math.min(1, 16 / Math.max(w, h));
   return {
@@ -564,6 +568,7 @@ export function lettering(
         ),
         TextScaled: true,
         TextWrapped: true,
+        ...(side ? { TextXAlignment: side === "left" ? "Left" : "Right" } : {}),
       },
     },
   };

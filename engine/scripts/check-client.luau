@@ -355,6 +355,13 @@ for _, scene in if stage then stage.cfg.scenes else {} do
 		about = if k.boss then { model = k.model, scale = k.scale, name = k.name } else about
 	end
 	local spot = p.Character.PrimaryPart.Position
+	-- Whoever sits at a wheel in the first person does not see themselves anyway.
+	local hidden: { [any]: boolean } = {}
+	for _, part in p.Character:GetDescendants() do
+		if part:IsA("BasePart") and (part.LocalTransparencyModifier or 0) ~= 0 then
+			hidden[part] = true
+		end
+	end
 	stage:Play(scene.name, { name = about.name or "Somebody", text = "7", odds = "1 in 100", model = about.model, scale = about.scale, at = spot + r.Vector3.new(0, -3, -20) })
 	world.run(math.min(0.4, scene.seconds / 2))
 	measure(client, "during the scene " .. scene.name)
@@ -372,7 +379,7 @@ for _, scene in if stage then stage.cfg.scenes else {} do
 	end
 	world.run(2)
 	for _, part in p.Character:GetDescendants() do
-		if part:IsA("BasePart") and (part.LocalTransparencyModifier or 0) ~= 0 then
+		if part:IsA("BasePart") and (part.LocalTransparencyModifier or 0) ~= 0 and not hidden[part] then
 			complain(`The player stays invisible after the scene {scene.name}`)
 			break
 		end
@@ -395,8 +402,11 @@ world.run(1)
 settled("damage")
 -- A smooth skin hides exactly the parts it replaces. Without it all of them show.
 local skins, bare, figures, made = 0, 0, 0, 0
+-- At a wheel in the first person somebody is hidden with all that they carry.
+local torso = p.Character.PrimaryPart
+local unseen = torso ~= nil and torso.LocalTransparencyModifier == 1
 for _, model in world.workspace:GetDescendants() do
-	if model:IsA("Model") and model:GetAttribute("Skin") then
+	if model:IsA("Model") and model:GetAttribute("Skin") and not (unseen and model:IsDescendantOf(p.Character)) then
 		local covered = 0
 		for _, part in model:GetChildren() do
 			if part:IsA("BasePart") and part.LocalTransparencyModifier == 1 then
@@ -479,6 +489,36 @@ if client.no_meshes then
 	assert(studs == 0, "Studs without permission")
 elseif plastic > 200 and world.game:GetService("ReplicatedStorage"):FindFirstChild("studs", true) then
 	assert(studs > 0, "Blocks of plastic show no studs")
+end
+-- What stands at a plane turns away once its door is shut, and comes back.
+local plane = world.system("vehicle/deck")
+if plane and #plane.cfg.aside > 0 then
+	-- Only who is on board shuts its door. The walk before may have shut it already.
+	world.move(p, plane.cabin.Position + r.Vector3.new(0, 3, 0))
+	plane.checked = 0
+	world.run(12)
+end
+for _, row in if plane then plane.cfg.aside else {} do
+	local place = ground:FindFirstChild(row.area)
+	local before: { [any]: any } = {}
+	for _, part in if place then place:GetDescendants() else {} do
+		if part:IsA("BasePart") then
+			before[part] = part.CFrame
+		end
+	end
+	local function moved(): number
+		local n = 0
+		for part, frame in before do
+			n += if (part.Position - frame.Position).Magnitude > 2 then 1 else 0
+		end
+		return n
+	end
+	plane.checked = 1
+	world.run(row.seconds + 2)
+	assert(moved() > 0, `{row.part} stays at the plane`)
+	plane.checked = 0
+	world.run(row.seconds + 2)
+	assert(moved() == 0, `{row.part} does not come back to the plane`)
 end
 assert(#findings == 0, table.concat(findings, "\n"))
 print(

@@ -159,26 +159,8 @@ local function flight(people: number, mend: boolean): any
 	local began = world.now
 	while not report and world.now - began < 420 do
 		for i, p in all do
-			if i == 1 and people > 1 then
-				crew.steer(p)
-			elseif i == 1 then
-				-- Alone: only leave the wheel with air below and nothing ahead.
-				local f = deck.fly
-				local calm = f.phase == "flying" and f.y > 130 and deck.goal.at - f.x > 3400 and math.abs(f.roll) < 14 and f.vx > deck.cfg.stall * 1.25
-				local open = if troubles then #troubles:Open() else 0
-				if mend and open > 0 and (calm or not deck:Pilot() and f.y > 80) then
-					if deck:Pilot() then
-						world.sit(p, nil)
-					end
-					crew.help(p, dt)
-				elseif deck:Pilot() then
-					crew.steer(p)
-				else
-					local before = p:GetAttribute("GoalAt")
-					p:SetAttribute("GoalAt", deck.wheel.Position)
-					crew.help(p, dt)
-					p:SetAttribute("GoalAt", before)
-				end
+			if i == 1 then
+				crew.pilot(p, dt, people == 1, mend)
 			elseif mend then
 				crew.help(p, dt)
 			end

@@ -250,7 +250,11 @@ local function guide()
 		local holding = S:Stands(p)
 		S.led[p] = best ~= nil or holding ~= nil
 		S.mine[p] = best and best.id
-		if holding then
+		if p:GetAttribute("Told") then
+			continue
+		elseif S.deck and S.deck:Refuels(p) then
+			S.led[p] = false
+		elseif holding then
 			p:SetAttribute("Objective", holding.kind.name)
 			p:SetAttribute("Hint", "Your weight holds it, stay there")
 			p:SetAttribute("GoalAt", nil)

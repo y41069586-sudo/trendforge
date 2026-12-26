@@ -241,7 +241,26 @@ return function(t: any)
 		t.expect((M.advice(s, list, c))).toBe("Fuel is low")
 		s.x, s.y = 6200, 100
 		t.expect((M.advice(s, list, c))).toBe("Wheels down")
+		-- Just above the ground nobody is sent up again while there is runway left.
+		s.x, s.y, s.gearWanted, s.flapsWanted = 7900, 12, 1, 1
+		t.expect((M.advice(s, list, c))).toBe("Set it down now")
+		s.gearWanted, s.stuck = 0, true
+		t.expect((M.advice(s, list, c))).toBe("The wheels are stuck")
+		s.y = 200
+		t.expect(M.pump(s, list)).toBe(nil)
 		s.x = 8600
 		t.expect((M.advice(s, list, c)) == "Fuel is low").toBe(false)
+	end)
+	t.test("alone on board the wheel may be left only high up and far from any ground to land on", function()
+		local s, list = lifted()
+		s.x, s.y, s.roll = 2000, 200, 0
+		t.expect(M.calm(s, list, 20000)).toBe(true)
+		t.expect(M.calm(s, list, 4000)).toBe(false)
+		table.insert(list, { name = "Dust Field", kind = "field", at = 4500, length = 1500, width = 120, stop = true })
+		t.expect(M.calm(s, list, 20000)).toBe(true)
+		s.fuel = 30
+		t.expect(M.calm(s, list, 20000)).toBe(false)
+		s.fuel, s.y = 90, 50
+		t.expect(M.calm(s, list, 20000)).toBe(false)
 	end)
 end

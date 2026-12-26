@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { blocksOf, craft, craftable } from "./craft.ts";
+import { Bench, blocksOf, craft, craftable, finish } from "./craft.ts";
 import { unpack } from "./figures.ts";
 
 const made = (...lines: string[]) => craft(blocksOf(lines));
@@ -100,6 +100,67 @@ test("corners lie in shadow, the middle of a face does not", () => {
   );
   const least = (m: { color: number[] }) => Math.min(...m.color);
   assert.ok(least(crowded) < least(alone));
+});
+test("a shadow ends after a stud, however long the thing is", () => {
+  for (const form of ["round", "box"]) {
+    const [mast] = meshes(`${form}|0,20,0|1.3,40,1.3|f4f6f7|SmoothPlastic`);
+    const { at, color, faces } = mast;
+    // The light halfway up, read from the triangles that pass there.
+    for (const height of [3, 10, 20]) {
+      let seen = 0;
+      for (let f = 0; f < faces.length; f += 3)
+        for (let e = 0; e < 3; e++) {
+          const [i, j] = [faces[f + e], faces[f + ((e + 1) % 3)]];
+          const [low, high] = [at[i * 3 + 1], at[j * 3 + 1]];
+          if (low > height || high <= height) continue;
+          const t = (height - low) / (high - low);
+          const c = color[i * 3] * (1 - t) + color[j * 3] * t;
+          assert.ok(c > 220, `${form} at ${height}: ${c}`);
+          seen++;
+        }
+      assert.ok(seen > 0);
+    }
+    assert.ok(Math.min(...color) < 170, "the foot lies in shadow");
+  }
+});
+test("a door frame ends in few triangles, dark corners do not cut each other for ever", () => {
+  const rows: [number[], number[], boolean][] = [
+    [[-4.05, 7, 0], [0.7, 14, 1.7], false],
+    [[4.05, 7, 0], [0.7, 14, 1.7], false],
+    [[0, 14.2, 0], [9.6, 0.8, 1.8], false],
+    [[-4.6, 7.55, -0.84], [1.1, 12.9, 0.24], true],
+    [[-5.01, 7.55, -0.92], [0.28, 12.9, 0.4], true],
+    [[-4.15, 7.55, -0.88], [0.14, 12.9, 0.32], true],
+    [[-4.65, 0.58, -0.94], [1.36, 1.16, 0.48], false],
+    [[4.6, 7.55, -0.84], [1.1, 12.9, 0.24], true],
+    [[5.01, 7.55, -0.92], [0.28, 12.9, 0.4], true],
+    [[4.15, 7.55, -0.88], [0.14, 12.9, 0.32], true],
+    [[4.65, 0.58, -0.94], [1.36, 1.16, 0.48], false],
+    [[0, 14.3, -0.9], [10.5, 0.7, 0.4], true],
+    [[0, 14.7, -0.98], [10.9, 0.2, 0.62], true],
+    [[-4.6, 7.55, 0.84], [1.1, 12.9, 0.24], true],
+    [[-5.01, 7.55, 0.92], [0.28, 12.9, 0.4], true],
+    [[-4.15, 7.55, 0.88], [0.14, 12.9, 0.32], true],
+    [[-4.65, 0.58, 0.94], [1.36, 1.16, 0.48], false],
+    [[4.6, 7.55, 0.84], [1.1, 12.9, 0.24], true],
+    [[5.01, 7.55, 0.92], [0.28, 12.9, 0.4], true],
+    [[4.15, 7.55, 0.88], [0.14, 12.9, 0.32], true],
+    [[4.65, 0.58, 0.94], [1.36, 1.16, 0.48], false],
+    [[0, 14.3, 0.9], [10.5, 0.7, 0.4], true],
+    [[0, 14.7, 0.98], [10.9, 0.2, 0.62], true],
+  ];
+  const frame = rows.map(([at, size, plain]) => ({
+    at,
+    size,
+    color: "33241b",
+    material: "Wood",
+    ...(plain ? { plain } : {}),
+  }));
+  const { meshes: all } = finish(
+    new Bench(),
+    frame as Parameters<typeof finish>[1],
+  );
+  assert.ok(all.reduce((n, m) => n + m.faces, 0) < 12_000);
 });
 test("the same lines give the same mesh, within what a device can take", () => {
   assert.deepEqual(made(...cupboard), made(...cupboard));

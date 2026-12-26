@@ -287,7 +287,7 @@ local function build()
 		ui.way.Scale(if low then 0.72 else math.max(0.85, k))
 		chart.Scale(if low then 0.62 else k)
 		board.frame.Position = if S.glass then UDim2.new() else UDim2.new(0.5, 0, 1, -10 - ui.way.frame.Size.Y.Offset)
-		chart.frame.Position = UDim2.fromOffset(12, if low then 52 else 64)
+		chart.frame.Position = UDim2.fromOffset(12, if low then 60 else 76)
 	end
 	fit()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
@@ -448,7 +448,7 @@ local function look()
 		camera.CFrame = S.eye
 			* CFrame.new(head.lean * 0.03, -head.nod * 0.03, 0)
 			* CFrame.Angles(0, -math.rad(head.yaw), 0)
-			* CFrame.Angles(math.rad(head.up - 6) + math.sin(t * 41) * jolt, 0, math.sin(t * 37) * jolt - math.rad(head.lean * 0.4))
+			* CFrame.Angles(math.rad(head.up - 9) + math.sin(t * 41) * jolt, 0, math.sin(t * 37) * jolt - math.rad(head.lean * 0.4))
 		camera.FieldOfView = 74
 		if t - (S.hid or 0) > 0.5 then
 			S.hid = t
@@ -492,6 +492,10 @@ end
 local people = 0
 local function numbers()
 	local s = state
+	local through = if flies() and view == "inside" and not report then true else nil
+	if player:GetAttribute("EyesAhead") ~= through then
+		player:SetAttribute("EyesAhead", through)
+	end
 	local way = math.clamp(at.x / plan.distance, 0, 1)
 	ui.done.Size = UDim2.fromScale(way, 1)
 	ui.mark.Position = UDim2.fromScale(way, 0.5)
@@ -500,11 +504,13 @@ local function numbers()
 	ui.left.Text = if s.phase == "flying" then math.ceil(left) .. " s" else ""
 	local flying = flies() and not report
 	-- Real levers in the cockpit need no second ones on the screen, thumbs do.
-	ui.dash.frame.Visible = flying or S.glass ~= nil
+	ui.dash.frame.Visible = flying and (#S.screens == 0 or view == "outside") or S.glass ~= nil
 	ui.side.frame.Visible = flying and (#moves == 0 or UserInputService.TouchEnabled)
-	ui.keys.Visible = flying and #moves > 0 and not UserInputService.TouchEnabled and s.phase ~= "parked"
+	-- Until it flies the keys stand there, afterwards the hands know them.
+	ui.keys.Visible = flying and #moves > 0 and not UserInputService.TouchEnabled and s.phase ~= "parked" and (#S.screens == 0 or s.phase ~= "flying")
 	local under = s.phase ~= "parked" and not report
-	ui.way.frame.Visible = under
+	-- The map in the cockpit shows the way already.
+	ui.way.frame.Visible = under and not (flying and view == "inside" and #S.screens > 0)
 	ui.chart.frame.Visible = under and (view == "outside" or not flying or next(marks) ~= nil)
 	local row = S.cfg.checks[(s.checked or 0) + 1]
 	local due = flying and s.phase == "parked" and not s.halt and row ~= nil and row.spot == ""
@@ -630,7 +636,9 @@ local function bind(on: boolean)
 			actions:UnbindAction("Deck" .. name)
 		end
 	end
-	if on and not UserInputService.TouchEnabled and S.notify then
+	if on and not S.told and not UserInputService.TouchEnabled and S.notify then
+		-- Once is enough, whoever flies alone sits down often.
+		S.told = true
 		S.notify:Show(if S.cfg.view == "inside" then "Right mouse button looks around" else "WASD steers, E and Q throttle, G wheels, F flaps, B brake, V view", "info")
 	end
 end
@@ -666,6 +674,22 @@ function S:Bend(name: string, degrees: number)
 	local turn = hinge * CFrame.Angles(0, 0, math.rad(degrees) * side) * hinge:Inverse()
 	for _, piece in pieces do
 		piece.part.CFrame = turn * piece.home
+	end
+end
+-- The bridge to the terminal turns away once the door is closed.
+local bridges: { any } = {}
+local function swing(dt: number, done: boolean?)
+	local off = state ~= nil and ((state.checked or 0) > 0 or state.phase ~= "parked")
+	for _, b in bridges do
+		local goal = if off then 1 else 0
+		if b.now == goal then
+			continue
+		end
+		b.now = if done then goal else math.clamp(b.now + (if off then dt else -dt) / b.seconds, 0, 1)
+		local turn = b.hinge * CFrame.Angles(0, -math.rad(b.turn) * (b.now * b.now * (3 - 2 * b.now)), 0) * b.hinge:Inverse()
+		for _, piece in b.list do
+			piece.part.CFrame = turn * piece.home
+		end
 	end
 end
 -- What leaves the plane tumbles away behind it.
@@ -733,9 +757,117 @@ end
 -- The land takes over from the map, at once or when the plane begins to roll.
 local function depart()
 	S.away = true
+	swing(0, true)
 	S.passing:Open({ at = S.base, high = S.high, strips = plan.strips, distance = plan.distance, keep = { S.cfg.deck } })
 end
 -- Levers and the wheel follow the numbers, a click on a lever moves it.
+-- Screens and printed panels of the cockpit, all from the same numbers.
+local shown = 0
+local function screens()
+	local camera = workspace.CurrentCamera
+	local near = camera and (camera.CFrame.Position - S.eye.Position).Magnitude < 40
+	local now = os.clock()
+	if not near or now - shown < (if flies() then 1 / 24 else 0.25) then
+		return
+	end
+	shown = now
+	local s = state
+	local awake = #S.cfg.checks == 0 or (s.checked or 0) > 0 or s.phase ~= "parked"
+	for _, lamp in S.lamps do
+		lamp.light.Brightness = if awake then lamp.bright else lamp.bright * 0.25
+	end
+	local notes, tasks = {}, {}
+	for i, v in s.on do
+		if v == 2 then
+			table.insert(notes, { text = `ENGINE {i} FAILED`, tone = "red" })
+		end
+	end
+	if s.stall then
+		table.insert(notes, { text = "TOO SLOW, NOSE DOWN", tone = "red" })
+	end
+	if s.fuel < 20 then
+		table.insert(notes, { text = "FUEL LOW", tone = if s.fuel < 8 then "red" else "amber" })
+	end
+	if s.phase == "flying" and s.wheels < 0.5 and s.y < 160 and s.vy < 0 then
+		table.insert(notes, { text = "WHEELS ARE UP", tone = "amber" })
+	end
+	for _, name in S.gone do
+		table.insert(notes, { text = string.upper(name) .. " LOST", tone = "amber" })
+	end
+	-- Before the start the list of the game, in the air what always counts.
+	if s.phase == "parked" and #S.cfg.checks > 0 then
+		for i, row in S.cfg.checks do
+			table.insert(tasks, { text = row.name, done = (s.checked or 0) >= i })
+		end
+		table.insert(tasks, { text = "Throttle", done = s.throttle > 0.2 })
+	elseif s.phase == "landed" or s.phase == "stopped" then
+		tasks = { { text = "On the ground", done = true }, { text = "Throttle off", done = s.throttle < 0.1 }, { text = "Brake to a stop", done = s.vx < 3 } }
+	else
+		local coming = false
+		for _, place in S.places do
+			local wanted = place.last or place.stop and s.fuel < 60
+			-- Above the runway itself it still is a landing, until somebody goes around.
+			local ahead = place.at > at.x or s.phase == "flying" and s.y < 60 and s.vy < 3 and place.at + place.length > at.x
+			coming = coming or wanted and ahead and place.at - at.x < 4500
+		end
+		if coming then
+			tasks = { { text = "Flaps out", done = s.flaps > 0.4 }, { text = "Wheels down", done = s.gear > 0.95 }, { text = "Slow and level", done = s.vx < S.cfg.stall * 1.6 and math.abs(s.roll) < 6 } }
+		else
+			tasks = { { text = "Off the ground", done = s.phase == "flying" }, { text = "Wheels up", done = s.wheels < 0.5 }, { text = "Flaps in", done = s.flaps < 0.1 } }
+		end
+	end
+	local due = 0
+	for i, t in tasks do
+		if not t.done and due == 0 then
+			due = i
+		end
+	end
+	local stall: number = S.cfg.stall
+	local data = {
+		speed = s.vx, height = at.y, climb = at.climb, pitch = at.pitch, roll = at.roll, heading = at.heading,
+		power = s.rpm, on = s.on, fuel = s.fuel, gear = s.gear, flaps = s.flaps, brake = s.brake, throttle = s.throttle,
+		x = at.x, side = at.side, places = S.places, rough = S.storms, warnings = notes, list = tasks, now = due, awake = awake, stall = s.stall,
+		mode = if s.phase == "parked" then "PARKED" elseif s.phase ~= "flying" then "ROLL" elseif at.climb > 6 then "CLIMB" elseif at.climb < -6 then "DESCENT" else "CRUISE",
+		advice = if s.stall then "NOSE DOWN" elseif s.phase == "flying" or s.phase == "stopped" then "" elseif s.phase == "landed" then (if s.vx > 3 then "BRAKE" else "") elseif s.vx > stall * 1.12 then "PULL UP" elseif s.vx > 20 then "FULL POWER" else "",
+	}
+	for _, screen in S.screens do
+		screen.Set(data)
+	end
+end
+-- Hangs one of them where the layout of the cockpit says.
+local function mount(deck: Instance, floor: BasePart)
+	local origin = floor.CFrame * CFrame.new(0, floor.Size.Y / 2, 0)
+	for i, row in S.cfg.screens do
+		local pane = Instance.new("Part")
+		pane.Name = "Screen" .. i
+		pane.Anchored, pane.CanCollide, pane.CanQuery, pane.CanTouch, pane.CastShadow = true, false, false, false, false
+		pane.Size = Vector3.new(row.wide, row.tall, 0.04)
+		pane.Color = Color3.fromRGB(12, 14, 16)
+		pane.Transparency = if row.show == "glass" then 1 else 0
+		pane.CFrame = origin * CFrame.new(row.at[1], row.at[2], row.at[3]) * CFrame.Angles(0, math.pi - math.rad(row.turn), 0) * CFrame.Angles(math.rad(row.tilt), 0, 0)
+		pane.Parent = deck
+		local options: any = { density = row.density, stall = S.cfg.stall, engines = S.cfg.engines }
+		if row.show == "glass" then
+			-- Its lines lie on the real horizon, seen from the seat.
+			local eye = pane.CFrame:PointToObjectSpace(S.eye.Position)
+			options.far, options.level = math.max(0.5, -eye.Z), 0.5 - eye.Y / row.tall
+		end
+		local screen: any = S.panes:Make(pane, row.show, options)
+		table.insert(S.screens, screen)
+	end
+	for i, row in S.cfg.lights do
+		local base = Instance.new("Part")
+		base.Name = "CabinLight" .. i
+		base.Anchored, base.CanCollide, base.CanQuery, base.CanTouch, base.CastShadow = true, false, false, false, false
+		base.Size, base.Transparency = Vector3.one * 0.2, 1
+		base.CFrame = origin * CFrame.new(row.at[1], row.at[2], row.at[3])
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness, light.Shadows = Color3.fromHex(row.color), row.range, row.bright, false
+		light.Parent = base
+		base.Parent = deck
+		table.insert(S.lamps, { light = light, bright = row.bright })
+	end
+end
 local function animate(dt: number)
 	local s = state
 	local k = 1 - math.exp(-dt * 9)
@@ -798,6 +930,7 @@ local function aboard(on: boolean)
 	else
 		S.passing:Close()
 		S.wind:Stop()
+		player:SetAttribute("EyesAhead", nil)
 		report = nil
 		ui.card.Visible = false
 		bind(false)
@@ -820,23 +953,43 @@ function S:Init(cfg: any, ctx: any)
 	S.paint = ctx.systems["ui/paint"]
 	S.passing = ctx.systems["world/passing"]
 	S.notify = ctx.systems["ui/notify"]
+	-- With a speaker called Tower the radio has a voice.
+	S.radio = ctx.systems["audio/voice"]
 	S.feel = ctx.systems["fx/feel"]
+	S.panes = ctx.systems["vehicle/screens"]
 	S.world = ctx.world
+	S.screens, S.lamps, S.places, S.storms, S.gone = {}, {}, {}, {}, {}
 	S.aboard, S.mine, S.stopped, S.missing = false, false, 0, {}
 	S.net.Message:Connect(function(topic: string, d: any)
 		if topic == "deck-state" then
 			state, seen = d, os.clock()
 		elseif topic == "deck-plan" then
+			-- Only the name of the end has changed: the land stays as it is.
+			local same = plan ~= nil and plan.flight == d.flight and #plan.strips == #d.strips and plan.strips[#plan.strips].at == d.strips[#d.strips].at
 			plan = d
-			if S.ready then
+			S.places, S.storms = {}, {}
+			for _, patch in S.cfg.rough do
+				table.insert(S.storms, { from = patch.from / 100 * d.distance, to = patch.to / 100 * d.distance })
+			end
+			for i, strip in d.strips do
+				table.insert(S.places, { name = strip.name or "Runway", at = strip.at, length = strip.length, stop = strip.stop, last = i == #d.strips })
+			end
+			if S.ready and not (same and S.aboard) then
 				aboard(true)
 			end
+		elseif topic == "deck-left" then
+			-- Stepped out again at the gate: no instruments out there.
+			if S.aboard then
+				aboard(false)
+			end
+			plan = nil
 		elseif topic == "deck-home" then
 			if S.aboard then
 				aboard(false)
 			end
 			if next(S.missing) then
 				S.missing = {}
+				table.clear(S.gone)
 				chart()
 			end
 			plan, state = nil, nil
@@ -847,6 +1000,7 @@ function S:Init(cfg: any, ctx: any)
 		elseif topic == "deck-lost" and S.aboard then
 			lose(d.model)
 			S.missing[d.model] = true
+			table.insert(S.gone, d.name)
 			chart()
 			if S.notify then
 				S.notify:Show(d.name .. " is gone!", "info")
@@ -872,6 +1026,8 @@ function S:Init(cfg: any, ctx: any)
 			if S.feel then
 				S.feel:Cue("gate")
 			end
+		elseif topic == "deck-tower" and S.aboard and S.radio and S.radio:Knows("Tower") then
+			S.radio:Say("Tower", d.text)
 		elseif topic == "deck-tower" and S.aboard and S.notify then
 			S.notify:Show(d.text, "info")
 		elseif topic == "deck-fell" then
@@ -950,6 +1106,29 @@ function S:Start()
 		screen.Parent = player:WaitForChild("PlayerGui")
 		S.glass = screen
 	end
+	for _, row in S.cfg.aside do
+		local place = map:WaitForChild(row.area)
+		local ground = place:WaitForChild("Floor") :: BasePart
+		local found = false
+		for _, room in S.world.rooms do
+			for i, placed in if room.id == row.area then room.area.set or {} else {} do
+				if placed.model ~= row.part then
+					continue
+				end
+				found = true
+				local spot = ground.CFrame * CFrame.new(placed.at[1], ground.Size.Y / 2 + (placed.y or 0), placed.at[2]) * CFrame.Angles(0, -math.rad(placed.turn or 0), 0)
+				local bridge = { hinge = spot * CFrame.new(row.hinge[1], row.hinge[2], row.hinge[3]), turn = row.turn, seconds = row.seconds, now = 0, list = {} }
+				for _, part in place:GetChildren() do
+					if part:IsA("BasePart") and part.Name:match("^Set" .. (i - 1) .. "_P") then
+						table.insert(bridge.list, { part = part, home = part.CFrame })
+					end
+				end
+				table.insert(bridges, bridge)
+			end
+		end
+		assert(found, `vehicle/deck cannot find {row.part} in {row.area}`)
+	end
+	mount(deck, floor)
 	local groups: { [string]: any } = {}
 	for _, row in S.cfg.moves do
 		local group = groups[row.part]
@@ -1018,6 +1197,9 @@ function S:Start()
 		aboard(true)
 	end
 	RunService:BindToRenderStep("RisebrickDeck", Enum.RenderPriority.Camera.Value + 2, function(dt: number)
+		if not S.away then
+			swing(dt)
+		end
 		if not S.aboard or not state or not plan then
 			return
 		end
@@ -1046,6 +1228,9 @@ function S:Start()
 			hand = nil
 		end
 		numbers()
+		if #S.screens > 0 then
+			screens()
+		end
 		look()
 		local rpm = 0
 		for _, v in state.rpm do

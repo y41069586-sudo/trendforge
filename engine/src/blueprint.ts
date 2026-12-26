@@ -769,7 +769,7 @@ function levelRequest(
     ...craftFor("map", said),
     ...hitsOf(bar),
     how: [
-      "Position in studs is grid x or z times site.step, the grid goes from -120 to 120. Areas keep 8 studs between their edges and stay off the routes.",
+      "Position in studs is grid x or z times site.step, the grid goes from -240 to 240. Areas keep 8 studs between their edges and stay off the routes.",
       "In an area x and z start at its middle, the front (entrance) is -z. set places models by at [x, z], y, turn, scale. The way in from the front to the middle stays free.",
       "Model lines: form|x,y,z|w,h,d|rrggbb|Material, optional |tiltx,tilty,tiltz. Forms: box, round (upright cylinder), roundX, roundZ, ball, egg, slope0 to slope3. Ground is y 0.",
       "Use the three colours of look with their exact hex on what matters.",

@@ -205,7 +205,7 @@ local function simple(piece: Piece, index: number, leg: any)
 	end
 	for i = 1, 10 do
 		local x, side = start + roll() * long, (if i % 2 == 0 then 1 else -1) * (260 + roll() * 1300)
-		local high = S.rules.high(S.cfg.legs, open.strips, open.distance, x, side)
+		local high = S.rules.high(S.cfg.legs, open.land, open.distance, x, side)
 		if high > 24 then
 			round(model, "Hill", Vector3.new(high * 3.4, high * 2, high * 3.4), CFrame.new(side, -2, -x), color:Lerp(Color3.new(0, 0, 0), 0.12 + roll() * 0.12), 0)
 		end
@@ -240,7 +240,7 @@ local function make(index: number): Piece
 	model.Parent = folder
 	local piece = { model = model, at = CFrame.new(0, 0, -start) }
 	;(model.PrimaryPart :: BasePart).CFrame = piece.at
-	local o = { legs = S.cfg.legs, strips = open.strips, distance = open.distance, index = index, from = 0, to = 0, rest = rest }
+	local o = { legs = S.cfg.legs, strips = open.land, distance = open.distance, index = index, from = 0, to = 0, rest = rest }
 	local shift = CFrame.new(0, 0, -start)
 	-- Land, clouds and things come over many frames, so the flight stays smooth.
 	task.spawn(function()
@@ -282,7 +282,7 @@ local function make(index: number): Piece
 				end
 			end
 		end
-		for i, thing in S.rules.things(index, leg, open.strips) do
+		for i, thing in S.rules.things(index, leg, open.land) do
 			if thing.x < 1300 and home then
 				continue
 			end
@@ -292,14 +292,25 @@ local function make(index: number): Piece
 			if gone() then
 				return
 			end
-			local made = S.models:Make(leg.models[thing.pick], { plain = true, scale = thing.scale })
+			local function high(side: number): number
+				return S.rules.high(S.cfg.legs, open.land, open.distance, thing.x, side)
+			end
+			local name = leg.models[thing.pick]
+			local side: number? = thing.side
+			if table.find(leg.afloat or {}, name) then
+				side = S.rules.afloat(high, thing.side)
+			end
+			if not side then
+				continue
+			end
+			local made = S.models:Make(name, { plain = true, scale = thing.scale })
 			for _, part in made:GetDescendants() do
 				if part:IsA("BasePart") then
 					part.CastShadow = false
 				end
 			end
-			local y = math.max(-1.5, S.rules.high(S.cfg.legs, open.strips, open.distance, thing.x, thing.side))
-			made:PivotTo((model.PrimaryPart :: BasePart).CFrame * piece.at:Inverse() * CFrame.new(thing.side, y - 0.4, -thing.x) * CFrame.Angles(0, math.rad(thing.turn), 0))
+			local y = math.max(-1.5, high(side))
+			made:PivotTo((model.PrimaryPart :: BasePart).CFrame * piece.at:Inverse() * CFrame.new(side, y - 0.4, -thing.x) * CFrame.Angles(0, math.rad(thing.turn), 0))
 			made.Parent = model
 		end
 	end)
@@ -376,6 +387,7 @@ end
 function S:Open(o: any)
 	if open then
 		open.strips, open.distance = o.strips, o.distance
+		open.land = S.rules.around(o.strips, S.place)
 		-- A strip may have moved, so the land ahead is drawn anew.
 		for index, piece in pieces do
 			piece.model:Destroy()
@@ -384,6 +396,7 @@ function S:Open(o: any)
 		return
 	end
 	open = o
+	S.place, open.land = nil, o.strips
 	local a = air()
 	S.before = { clock = Lighting.ClockTime, ambient = Lighting.OutdoorAmbient, exposure = Lighting.ExposureCompensation, air = { Color = a.Color, Decay = a.Decay, Density = a.Density, Haze = a.Haze } }
 	local map = workspace:WaitForChild("Map")
@@ -402,6 +415,7 @@ function S:Open(o: any)
 	S.turned = S.sky.SkyboxOrientation
 	S.air = nil
 	local model = container("Start")
+	local rooms: { { number } } = {}
 	for _, child in map:GetChildren() do
 		if table.find(o.keep, child.Name) then
 			-- What the vehicle stood on stays behind.
@@ -417,10 +431,19 @@ function S:Open(o: any)
 		elseif not child:IsA("BasePart") and child:FindFirstChild("Floor") then
 			local copy = child:Clone()
 			copy.Parent = model
+			local floor = child:FindFirstChild("Floor")
+			if floor and floor:IsA("BasePart") then
+				local at = o.at:PointToObjectSpace(floor.Position)
+				local reach = math.max(floor.Size.X, floor.Size.Z) / 2
+				table.insert(rooms, { -at.Z, at.X, reach })
+			end
 		end
 		hidden[child] = map
 		child.Parent = nil
 	end
+	-- No hill may come up through the floors of the place it starts from.
+	S.place = S.rules.place(rooms)
+	open.land = S.rules.around(o.strips, S.place)
 	;(model.PrimaryPart :: BasePart).CFrame = o.at
 	model.Parent = folder
 	home = { model = model, at = CFrame.identity }

@@ -14,7 +14,7 @@ export type State = {
 	flapsWanted: number, gearWanted: number, brake: boolean,
 	engines: { Engine }, fuel: number,
 	ground: boolean, flown: boolean, phase: string, stall: boolean,
-	hardest: number, touch: Touch?, slip: number, top: number,
+	hardest: number, touch: Touch?, slip: number, top: number, stuck: boolean?,
 }
 export type Touch = { sink: number, jolt: number, grade: string, kind: string, name: string, off: number, bounces: number }
 export type Input = { x: number, y: number, pilot: boolean, assist: number }
@@ -101,6 +101,26 @@ function M.gust(list: { { from: number, to: number, strength: number } }, way: n
 	end
 	return {}
 end
+-- The next place with fuel if the tank wants it. Close above the ground a pilot may
+-- use nearly all of it, higher up half of it is too late to begin.
+function M.pump(s: State, strips: { Strip }): Strip?
+	if s.fuel >= 60 then
+		return nil
+	end
+	for _, strip in strips do
+		if strip.stop and strip.at + strip.length * (if s.y < 60 then 0.8 else 0.5) > s.x then
+			return strip
+		end
+	end
+	return nil
+end
+-- Whether the only person on board may leave the wheel for a while: high enough,
+-- level, and nothing to land on yet.
+function M.calm(s: State, strips: { Strip }, goal: number): boolean
+	local pump = M.pump(s, strips)
+	local near = if pump then math.min(goal, pump.at) else goal
+	return s.y > 80 and near - s.x > 3200 and not s.stall and math.abs(s.roll) < 30
+end
 -- Turns lift into numbers: what a wing carries at an angle.
 function M.lift(alpha: number, flaps: number): (number, boolean)
 	local peak = 15 + flaps * 1.5
@@ -180,7 +200,8 @@ function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }
 		engine.rpm = approach(engine.rpm, if runs then 0.12 + 0.88 * s.throttle else 0, dt * (if runs then 0.45 else 0.7))
 		burning += engine.rpm
 	end
-	s.fuel = math.max(0, s.fuel - (burning / #s.engines * c.burn + (e.leak or 0)) * dt)
+	-- A leak only runs while the engines pull on the line, not at a stop.
+	s.fuel = math.max(0, s.fuel - (burning / #s.engines * c.burn + (if burning > 0 then e.leak or 0 else 0)) * dt)
 
 	local speed = math.sqrt(s.vx ^ 2 + s.vy ^ 2)
 	local q = (speed / c.stall) ^ 2
@@ -299,6 +320,13 @@ function M.again(strips: { Strip }, x: number, far: number): boolean
 	end
 	return false
 end
+-- A lever that is stuck is said, not asked for again and again.
+local function wheels(s: State, where: string): (string, string)
+	if s.stuck then
+		return "The wheels are stuck", "Crank them down by hand, or slide in on the belly"
+	end
+	return "Wheels down", where:sub(1, 1):upper() .. where:sub(2) .. " is ahead"
+end
 -- What the pilot should do now, in a few words.
 function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
 	local goal = strips[#strips]
@@ -324,20 +352,21 @@ function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
 		return "Brake!", "Throttle off, hold the brake"
 	end
 	-- A stop on the way comes before the end of it.
-	for _, strip in strips do
-		if strip.stop and s.fuel < 60 and strip.at + strip.length * 0.5 > s.x then
-			local far = strip.at - s.x
-			if far > 3200 then
-				return "Fuel is low", strip.name .. " in " .. math.ceil(far / math.max(60, s.vx) / 10) * 10 .. " seconds"
-			elseif s.y > math.max(0, far + strip.length * 0.4) * 0.3 + 40 then
-				return "Down to " .. strip.name, "Less throttle, nose down a little"
-			elseif s.gearWanted < 1 and strip.kind ~= "river" then
-				return "Wheels down", strip.name .. " is ahead"
-			elseif s.flapsWanted < 0.9 then
-				return "Flaps down", "So it flies slowly"
-			end
-			return "Land at " .. strip.name, "Softly, then brake"
+	local pump = M.pump(s, strips)
+	if pump then
+		local far = pump.at - s.x
+		if far > 3200 then
+			return "Fuel is low", pump.name .. " in " .. math.ceil(far / math.max(60, s.vx) / 10) * 10 .. " seconds"
+		elseif s.y > math.max(0, far + pump.length * 0.4) * 0.3 + 40 then
+			return "Down to " .. pump.name, "Less throttle, nose down a little"
+		elseif s.gearWanted < 1 and pump.kind ~= "river" then
+			return wheels(s, pump.name)
+		elseif s.flapsWanted < 0.9 then
+			return "Flaps down", "So it flies slowly"
+		elseif far < -pump.length * 0.15 and s.y > 5 then
+			return "Set it down now", "Throttle off, half of the runway is left"
 		end
+		return "Land at " .. pump.name, "Softly, then brake"
 	end
 	if left > 2600 then
 		if s.gearWanted > 0 and s.y > 40 then
@@ -353,7 +382,7 @@ function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
 		if s.y > math.max(0, left + goal.length * 0.4) * 0.3 + 40 then
 			return "Too high", "Less throttle, flaps down"
 		elseif s.gearWanted < 1 and goal.kind ~= "river" then
-			return "Wheels down", "The runway is ahead"
+			return wheels(s, if goal.kind == "runway" then "The runway" else goal.name)
 		elseif s.flapsWanted < 0.9 then
 			return "Flaps down", "So it flies slowly"
 		elseif s.vy < -13 and s.y < 160 then

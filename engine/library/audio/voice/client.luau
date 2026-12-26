@@ -190,6 +190,10 @@ function S:Say(who: string, text: string, now: boolean?)
 	S.rules.push(queue, { who = who, text = text }, now == true)
 	work()
 end
+-- Whether this game has a speaker of that name.
+function S:Knows(who: string): boolean
+	return S.rules.find(S.cfg.speakers, who) ~= nil
+end
 function S:Hush()
 	table.clear(queue)
 	serial += 1

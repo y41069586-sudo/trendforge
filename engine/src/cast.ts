@@ -328,7 +328,10 @@ export function reviewFigures(
       findings.push(
         `Figure ${name} is ${now} studs high, the game counts on about ${before}`,
       );
-    if (!recipe.stiff && !recipe.pieces.some((p) => p.kind === "eye"))
+    if (
+      !recipe.stiff &&
+      !recipe.pieces.some((p) => p.kind === "eye" || p.kind === "person")
+    )
       findings.push(`Figure ${name} has no eyes and is not stiff`);
   }
   for (const a of asked)

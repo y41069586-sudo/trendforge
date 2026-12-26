@@ -19,7 +19,8 @@ import { pose } from "../src/shapes.ts";
 const [file, out, wide = "1280"] = process.argv.slice(2);
 const m = JSON.parse(readFileSync(file, "utf8"));
 // An empty table of Luau arrives as an object.
-for (const list of ["screen", "tags", "panels"]) m[list] = Object.values(m[list] ?? {});
+for (const list of ["screen", "tags", "panels"])
+  m[list] = Object.values(m[list] ?? {});
 const [W, H] = m.view ?? [1280, 720];
 const width = +wide;
 const phone = W < 900;
@@ -107,6 +108,7 @@ const job = {
   ambient:
     m.ambient ??
     (night ? 0.75 * Math.min(2, (m.air.open ?? 0.73) / 0.73) : 0.85),
+  inside: m.air.inside,
   sun: [-0.4, 0.8, 0.5],
   sunny: night ? 2 : 3.4,
   extra,
@@ -120,22 +122,16 @@ const job = {
     },
   ],
 };
-writeFileSync(out + ".job.json", JSON.stringify(job));
-const world = new Promise((done, fail) => {
-  const run = spawn("python3", ["scripts/look.py", file, out + ".job.json"], {
-    stdio: ["ignore", "ignore", "pipe"],
-  });
-  let said = "";
-  run.stderr.on("data", (d) => (said += d));
-  run.on("close", (code) => (code ? fail(Error(said.slice(-600))) : done()));
-});
-
 // ---------------------------------------------------------------- interface
 const esc = (t) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>");
 const fonts = [
   ...new Set(
-    [...(m.fonts ?? []), ...m.screen.map((r) => r.bold)].filter(Boolean),
+    [
+      ...(m.fonts ?? []),
+      ...m.screen.map((r) => r.bold),
+      ...m.panels.flatMap((p) => Object.values(p.boxes).map((r) => r.bold)),
+    ].filter(Boolean),
   ),
 ];
 const faces = fonts
@@ -156,7 +152,11 @@ const drawn = (picture) =>
   );
 /** Pictures the game painted itself, as the browser wants them, with their tint. */
 const sheets = new Map();
-for (const { sheet: s } of [...m.screen, ...m.tags.flatMap((t) => t.boxes ?? []), ...m.panels.flatMap((p) => Object.values(p.boxes))]) {
+for (const { sheet: s } of [
+  ...m.screen,
+  ...m.tags.flatMap((t) => t.boxes ?? []),
+  ...m.panels.flatMap((p) => Object.values(p.boxes)),
+]) {
   if (!s?.file) continue;
   s.key = s.file + s.tint;
   if (sheets.has(s.key)) continue;
@@ -165,71 +165,82 @@ for (const { sheet: s } of [...m.screen, ...m.tags.flatMap((t) => t.boxes ?? [])
   if (tint.some((v) => v < 1))
     for (let i = 0; i < raw.length; i++)
       if (i % 4 < 3) raw[i] = Math.round(raw[i] * tint[i % 4]);
-  const png = await sharp(raw, { raw: { width: s.w, height: s.h, channels: 4 } })
+  const png = await sharp(raw, {
+    raw: { width: s.w, height: s.h, channels: 4 },
+  })
     .png()
     .toBuffer();
   sheets.set(s.key, `data:image/png;base64,${png.toString("base64")}`);
 }
 const box = (r) => {
-    const gone =
-      r.clip &&
-      (r.y > r.clip[1] ||
-        r.y + r.h < r.clip[0] ||
-        r.x > r.clip[3] ||
-        r.x + r.w < r.clip[2]);
-    if (gone || r.w < 1 || r.h < 1) return "";
-    const css = [`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`];
-    if (r.round)
-      css.push(`border-radius:${Math.min(r.round, r.w / 2, r.h / 2)}px`);
-    if (r.turn) css.push(`transform:rotate(${r.turn}deg)`);
-    let fill = "";
-    if (r.sheet?.key) {
-      const at = sheets.get(r.sheet.key);
-      const [cut, k] = r.sheet.slice ?? [];
-      // Corners shrink together where a plate is smaller than both of them.
-      const wide = cut
-        ? Math.round(Math.min(cut * k, r.w / 2, r.h / 2))
-        : 0;
-      fill = cut
-        ? `<i style="border:${wide}px solid transparent;border-image:url(${at}) ${cut} fill stretch;opacity:${1 - r.sheet.clear}"></i>`
-        : `<i style="background:url(${at}) 0 0/100% 100%;opacity:${1 - r.sheet.clear}"></i>`;
-    } else if (r.clear < 1 && !r.painted) {
-      const paint = r.tones
-        ? `linear-gradient(${r.slope + 90}deg,#${r.tones[0]},#${r.tones[1]})`
-        : "#" + r.color;
-      // A veil is a band of light, only its middle shows.
-      const mask = r.veil
-        ? `-webkit-mask-image:linear-gradient(${r.veil[0] + 90}deg,${r.veil
-            .slice(1)
-            .map(([t, v]) => `rgba(0,0,0,${1 - v}) ${t * 100}%`)
-            .join(",")});`
-        : "";
-      fill = `<i style="background:${paint};opacity:${1 - r.clear};${mask}"></i>`;
-    }
-    if (r.stroke && r.strokeSize && !r.painted && (r.clear < 1 || r.class !== "TextLabel"))
-      css.push(`box-shadow:0 0 0 ${r.strokeSize}px #${r.stroke}`);
-    if (r.clip) {
-      const [t, b, l, rr] = r.clip;
-      css.push(
-        `clip-path:inset(${t - r.y}px ${r.x + r.w - rr}px ${r.y + r.h - b}px ${l - r.x}px)`,
-      );
-    }
-    let words = "";
-    if (r.text && r.textClear < 1) {
-      const size = r.scaled ? 0 : r.textSize;
-      words = `<b data-fit="${r.scaled ? Math.min(r.maxText, r.h) : 0}" style="font-family:'${r.bold}','DejaVu Sans',sans-serif;font-size:${size}px;color:#${r.textColor};opacity:${1 - r.textClear};text-align:${r.align.toLowerCase()};justify-content:${{ Left: "flex-start", Right: "flex-end" }[r.align] ?? "center"};${r.letters ? `-webkit-text-stroke:${r.letters * 2}px #14181f;paint-order:stroke fill;` : ""}"><span>${esc(r.text)}</span></b>`;
-    }
-    let canvas = "";
-    if (r.picture) {
-      pictures.push({
-        ...r.picture,
-        w: r.w,
-        h: r.h,
-        drawings: drawn(r.picture),
-      });
-      canvas = `<canvas id="p${pictures.length - 1}" width="${Math.ceil(r.w * 2)}" height="${Math.ceil(r.h * 2)}"></canvas>`;
-    }
-    return `<div title="${esc(r.name)}" style="${css.join(";")}">${fill}${canvas}${words}</div>`;
+  const gone =
+    r.clip &&
+    (r.y > r.clip[1] ||
+      r.y + r.h < r.clip[0] ||
+      r.x > r.clip[3] ||
+      r.x + r.w < r.clip[2]);
+  if (gone || r.w < 1 || r.h < 1) return "";
+  const css = [`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`];
+  if (r.round)
+    css.push(`border-radius:${Math.min(r.round, r.w / 2, r.h / 2)}px`);
+  if (r.turn) css.push(`transform:rotate(${r.turn}deg)`);
+  let fill = "";
+  if (r.sheet?.key) {
+    const at = sheets.get(r.sheet.key);
+    const [cut, k] = r.sheet.slice ?? [];
+    // Corners shrink together where a plate is smaller than both of them.
+    const wide = cut ? Math.round(Math.min(cut * k, r.w / 2, r.h / 2)) : 0;
+    fill = cut
+      ? `<i style="border:${wide}px solid transparent;border-image:url(${at}) ${cut} fill stretch;opacity:${1 - r.sheet.clear}"></i>`
+      : `<i style="background:url(${at}) 0 0/100% 100%;opacity:${1 - r.sheet.clear}"></i>`;
+  } else if (r.clear < 1 && !r.painted) {
+    const paint = r.tones
+      ? `linear-gradient(${r.slope + 90}deg,#${r.tones[0]},#${r.tones[1]})`
+      : "#" + r.color;
+    // A veil is a band of light, only its middle shows.
+    const mask = r.veil
+      ? `-webkit-mask-image:linear-gradient(${r.veil[0] + 90}deg,${r.veil
+          .slice(1)
+          .map(([t, v]) => `rgba(0,0,0,${1 - v}) ${t * 100}%`)
+          .join(",")});`
+      : "";
+    fill = `<i style="background:${paint};opacity:${1 - r.clear};${mask}"></i>`;
+  }
+  if (
+    r.stroke &&
+    r.strokeSize &&
+    !r.painted &&
+    (r.clear < 1 || r.class !== "TextLabel")
+  )
+    css.push(`box-shadow:0 0 0 ${r.strokeSize}px #${r.stroke}`);
+  if (r.clip && !r.turn) {
+    const [t, b, l, rr] = r.clip;
+    css.push(
+      `clip-path:inset(${t - r.y}px ${r.x + r.w - rr}px ${r.y + r.h - b}px ${l - r.x}px)`,
+    );
+  }
+  let words = "";
+  if (r.text && r.textClear < 1) {
+    const size = r.scaled ? 0 : r.textSize;
+    words = `<b data-fit="${r.scaled ? Math.min(r.maxText, r.h) : 0}" style="font-family:'${r.bold}','DejaVu Sans',sans-serif;font-size:${size}px;color:#${r.textColor};opacity:${1 - r.textClear};text-align:${r.align.toLowerCase()};justify-content:${{ Left: "flex-start", Right: "flex-end" }[r.align] ?? "center"};${r.letters ? `-webkit-text-stroke:${r.letters * 2}px #14181f;paint-order:stroke fill;` : ""}"><span>${esc(r.text)}</span></b>`;
+  }
+  let canvas = "";
+  if (r.picture) {
+    pictures.push({
+      ...r.picture,
+      w: r.w,
+      h: r.h,
+      drawings: drawn(r.picture),
+    });
+    canvas = `<canvas id="p${pictures.length - 1}" width="${Math.ceil(r.w * 2)}" height="${Math.ceil(r.h * 2)}"></canvas>`;
+  }
+  if (r.clip && r.turn) {
+    // The window stays straight when what is seen through it turns.
+    const [t, b, l, rr] = r.clip;
+    css[0] = `left:${r.x - l}px;top:${r.y - t}px;width:${r.w}px;height:${r.h}px`;
+    return `<div style="left:${l}px;top:${t}px;width:${rr - l}px;height:${b - t}px;overflow:hidden"><div title="${esc(r.name)}" style="${css.join(";")}">${fill}${canvas}${words}</div></div>`;
+  }
+  return `<div title="${esc(r.name)}" style="${css.join(";")}">${fill}${canvas}${words}</div>`;
 };
 const boxes = m.screen.map(box).join("");
 // Names above finds and players hang in the world.
@@ -297,32 +308,37 @@ const tags = m.tags
     return `<div style="left:${t.x - t.w / 2}px;top:${t.y - t.h / 2}px;width:${t.w}px;height:${t.h}px"><b data-fit="${fixed ? 0 : t.h}" style="font-family:'${fonts[0] ?? ""}','DejaVu Sans';font-size:${fixed || 16}px;color:#${t.lines[0].color};-webkit-text-stroke:${Math.max(2, (fixed || t.h / lines) * 0.16)}px #14181f;paint-order:stroke fill"><span>${t.lines.map((l) => esc(l.text)).join("<br>")}</span></b></div>`;
   })
   .join("");
-// Instruments on a part of the world lie on its front, as the eye sees them.
-const panels = m.panels
-  .map((p) => {
-    const f = p.at;
-    const axis = (k) => [f[3 + k], f[6 + k], f[9 + k]];
-    const [x, y, z] = [axis(0), axis(1), axis(2)];
-    const corner = [0, 1, 2].map(
-      (i) =>
-        f[i] - (z[i] * p.size[2]) / 2 + (x[i] * p.size[0]) / 2 + (y[i] * p.size[1]) / 2,
-    );
-    const lens = (tall * H) / 2;
-    // Pixels of the panel to pixels of the picture, straight through the lens.
-    const seen = (v) => {
-      const [a, b, d] = [right, up, ahead].map((n) =>
-        v.reduce((s, q, i) => s + q * n[i], 0),
-      );
-      return [(W / 2) * d + lens * a, (H / 2) * d - lens * b, d];
-    };
-    const u = seen(x.map((q) => (-q * p.size[0]) / p.w)),
-      v = seen(y.map((q) => (-q * p.size[1]) / p.h)),
-      o = seen(corner.map((q, i) => q - eye[i]));
-    if (o[2] < 0.05) return "";
-    const n = [...u, ...v, ...o].map((q) => q / o[2]);
-    return `<div style="left:0;top:0;width:${p.w}px;height:${p.h}px;transform-origin:0 0;transform:matrix3d(${n[0]},${n[1]},0,${n[2]},${n[3]},${n[4]},0,${n[5]},0,0,1,0,${n[6]},${n[7]},0,1)">${Object.values(p.boxes).map(box).join("")}</div>`;
-  })
-  .join("");
+// Instruments on a part of the world are painted first and hang in it as a
+// picture, so whatever stands in front of them covers them.
+const { chromium } = createRequire(import.meta.url)("playwright");
+const browser = await chromium.launch();
+const reset = `${faces}*{box-sizing:border-box;margin:0}div{position:absolute}i,canvas,b{position:absolute;inset:0;width:100%;height:100%}i{border-radius:inherit}b{display:flex;align-items:center;font-weight:400;line-height:1.05;white-space:pre-wrap;text-align:center;justify-content:center}`;
+const hung = [];
+for (const [i, p] of m.panels.entries()) {
+  const page = await browser.newPage({
+    viewport: { width: Math.ceil(p.w), height: Math.ceil(p.h) },
+    deviceScaleFactor: 2,
+  });
+  await page.setContent(
+    `<meta charset=utf-8><style>${reset}body{overflow:hidden;position:relative;width:${p.w}px;height:${p.h}px}</style>${Object.values(p.boxes).map(box).join("")}`,
+  );
+  await page.evaluate(() => document.fonts.ready);
+  const png = `${out}.panel${i}.png`;
+  await page.screenshot({ path: png, omitBackground: true });
+  await page.close();
+  hung.push({ png, at: p.at, size: p.size, bright: p.bright, taken: p.taken });
+}
+job.panels = hung;
+writeFileSync(out + ".job.json", JSON.stringify(job));
+const world = new Promise((done, fail) => {
+  const run = spawn("python3", ["scripts/look.py", file, out + ".job.json"], {
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  let said = "";
+  run.stderr.on("data", (d) => (said += d));
+  run.on("close", (code) => (code ? fail(Error(said.slice(-600))) : done()));
+});
+
 /** Draws the small models of a ViewportFrame, far parts first. Runs in the page. */
 function paint(list) {
   list.forEach((p, n) => {
@@ -641,9 +657,7 @@ const fit = `() => {
     g.setAttribute("transform", g.getAttribute("transform") + " translate(" + x * (1 - k) + " " + y * (1 - k) + ") scale(" + k + ")");
   }
 }`;
-const html = `<meta charset=utf-8><style>${faces}*{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;position:relative;background:url(data:image/png;base64,${back}) 0 0/100% 100%}div{position:absolute}i,canvas,b{position:absolute;inset:0;width:100%;height:100%}i{border-radius:inherit}b{display:flex;align-items:center;font-weight:400;line-height:1.05;white-space:pre-wrap;text-align:center;justify-content:center}</style>${panels}${tags}${boxes}${thumbs}${m.title ?? ""}<script>${paint};document.fonts.ready.then(()=>{paint(${JSON.stringify(pictures)});(${fit})();document.title="done"})</script>`;
-const { chromium } = createRequire(import.meta.url)("playwright");
-const browser = await chromium.launch();
+const html = `<meta charset=utf-8><style>${faces}*{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;position:relative;background:url(data:image/png;base64,${back}) 0 0/100% 100%}div{position:absolute}i,canvas,b{position:absolute;inset:0;width:100%;height:100%}i{border-radius:inherit}b{display:flex;align-items:center;font-weight:400;line-height:1.05;white-space:pre-wrap;text-align:center;justify-content:center}</style>${tags}${boxes}${thumbs}${m.title ?? ""}<script>${paint};document.fonts.ready.then(()=>{paint(${JSON.stringify(pictures)});(${fit})();document.title="done"})</script>`;
 const page = await browser.newPage({
   viewport: { width: W, height: H },
   deviceScaleFactor: width / W,
@@ -653,3 +667,4 @@ await page.waitForFunction(() => document.title === "done");
 await page.screenshot({ path: out });
 await browser.close();
 for (const end of [".world.png", ".job.json"]) rmSync(out + end);
+for (const p of hung) rmSync(p.png);

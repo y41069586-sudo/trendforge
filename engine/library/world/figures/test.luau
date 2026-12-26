@@ -101,6 +101,18 @@ return function(t: any)
 		t.expect(M.mix(a, b, 1)).toBe(b)
 		t.expect(M.mix(nil, b, 0)).toBe(b)
 	end)
+	t.test("arms that hold something stay where they were put", function()
+		local free = { { name = "ArmL", parent = 0, at = { 0.6, 4, 0 }, side = 1, role = "arm", back = false } }
+		local held = { { name = "ArmL", parent = 0, at = { 0.6, 4, 0 }, side = 1, role = "arm", back = false, posed = true } }
+		local function arm(own: any, act: string)
+			return M.pose(own, {}, { act = act, t = 0.68, since = 0.4, step = 1, fast = 0.5 }).bones.ArmL
+		end
+		t.expect(math.abs(arm(free, "idle")[6]) > 3).toBe(true)
+		t.expect(arm(held, "idle")[6]).toBe(0)
+		t.expect(math.abs(arm(held, "idle")[4]) < 1.3).toBe(true)
+		-- Whoever walks swings them all the same.
+		t.expect(arm(held, "walk")).toEqual(arm(free, "walk"))
+	end)
 	t.test("own habits come on top", function()
 		local p = at("idle", 0, { moves = { { bone = "Tail", kind = "spin", axis = 3, speed = 90 } }, t = 1 })
 		t.expect(p.bones.Tail[6]).toBeCloseTo(90, 0.001)

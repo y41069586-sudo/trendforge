@@ -501,6 +501,11 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 				if tones and tones[1].Value:ToHex():lower() == "ffffff" and tones[#tones].Value:ToHex():lower() == "ffffff" then
 					tones = nil
 				end
+				-- A course of colours is multiplied with the colour under it.
+				local function mixed(k: number): string
+					local a, b = tones[k].Value, c.BackgroundColor3
+					return r.Color3.new(a.R * b.R, a.G * b.G, a.B * b.B):ToHex()
+				end
 				local words = (c:IsA("TextLabel") or c:IsA("TextButton")) and c.Text or ""
 				if pictures and words ~= "" and (c.MaxVisibleGraphemes or -1) >= 0 then
 					local till = utf8.offset(words, c.MaxVisibleGraphemes + 1)
@@ -528,8 +533,8 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 					textColor = words ~= "" and c.TextColor3:ToHex() or "",
 					textClear = if words ~= "" then 1 - (1 - c.TextTransparency) * solid else 0,
 					-- A gradient is measured in its middle, where text lies.
-					color = if tones then tones[math.ceil(#tones / 2)].Value:ToHex() else c.BackgroundColor3:ToHex(),
-					tones = if tones and pictures then { tones[1].Value:ToHex(), tones[#tones].Value:ToHex() } else nil,
+					color = if tones then mixed(math.ceil(#tones / 2)) else c.BackgroundColor3:ToHex(),
+					tones = if tones and pictures then { mixed(1), mixed(#tones) } else nil,
 					turn = c.Rotation,
 					picture = if pictures and i.data[c].class == "ViewportFrame" and c.CurrentCamera then pieces(c) else nil,
 					clip = scroll,

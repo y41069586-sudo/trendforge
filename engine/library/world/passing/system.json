@@ -89,6 +89,16 @@
               "description": "Model"
             }
           },
+          "afloat": {
+            "type": "list",
+            "maxItems": 8,
+            "default": [],
+            "description": "Those of the models that swim, like boats and buoys. They only stand where there is open water",
+            "items": {
+              "type": "string",
+              "description": "Model"
+            }
+          },
           "each": {
             "type": "integer",
             "min": 0,

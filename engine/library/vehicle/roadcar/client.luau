@@ -28,7 +28,7 @@ local function build()
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.Enabled = false
 	gui.Parent = player:WaitForChild("PlayerGui")
-	local board = S.gauges:Board(gui, "Speedo", 150, 150, "main")
+	local board = S.gauges:Board(gui, "Speedo", 150, 166, "main")
 	board.frame.AnchorPoint = Vector2.new(0, 1)
 	board.frame.Position = UDim2.new(0, 14, 1, -14)
 	local top = math.ceil(S.cfg.top * 1.5 / 30) * 30
