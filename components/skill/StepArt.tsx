@@ -52,9 +52,9 @@ export const WriteArt = ({ text }: { text: string }) => (
   </Stage>
 );
 
-/** Claude plugs into Roblox Studio, the light turns green, and the house from the video drops in. */
+/** Claude plugs into Roblox Studio, the light turns green, and the house from the video is stacked layer by layer
+ * (real 3D layers from video/mascot/house_parts.py, the whole picture with its shadows fades in last). */
 export function StudioScene() {
-  const house = ["inset(64% 0 0 0)", "inset(34% 0 35.500% 0)", "inset(0 0 65.500% 0)"];
   return (
     <InView amount={0.35}>
       <div className={s.scene} aria-hidden>
@@ -83,9 +83,10 @@ export function StudioScene() {
           <div className={s.view}>
             <div className={s.plate} />
             <div className={s.build}>
-              {house.map((clipPath, i) => (
-                <Image key={clipPath} src="/skill/art/house.webp" alt="" width={643} height={720} sizes="(max-width: 900px) 50vw, 340px" style={{ clipPath, animationDelay: `${1.5 + i * 0.45}s` }} />
+              {Array.from({ length: 10 }, (_, i) => (
+                <Image key={i} src={`/skill/art/house-${i}.webp`} alt="" fill unoptimized loading="eager" fetchPriority="low" style={{ animationDelay: `${1.3 + i * 0.17}s` }} />
               ))}
+              <Image src="/skill/art/house.webp" alt="" fill sizes="(max-width: 900px) 50vw, 340px" className={s.whole} />
             </div>
             <Image src="/skill/art/chef.webp" alt="" width={485} height={720} sizes="100px" className={s.viewChef} />
             <Image src="/skill/art/kid1.webp" alt="" width={621} height={720} sizes="110px" className={s.viewKid} />
