@@ -190,6 +190,18 @@ function resolveField(def: FieldDef, value: unknown, path: string): unknown {
   }
 }
 
+/** Every model a config names, as far as its manifest says that the field is one. */
+export function namedModels(def: FieldDef, value: unknown, path: string): { path: string; name: string }[] {
+  if (def.type === "list" && Array.isArray(value))
+    return value.flatMap((v, i) => namedModels(def.items, v, `${path}[${i}]`));
+  if (def.type === "object" && value && typeof value === "object")
+    return Object.entries(def.fields).flatMap(([k, f]) =>
+      namedModels(f, (value as Record<string, unknown>)[k], `${path}.${k}`),
+    );
+  const own = def.type === "string" && /^(Model of|Key in) world\.site\.models/.test(def.description);
+  return own && typeof value === "string" && value ? [{ path, name: value }] : [];
+}
+
 export class ConfigError extends Error {
   override name = "ConfigError";
 }

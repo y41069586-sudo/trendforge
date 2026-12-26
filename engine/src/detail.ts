@@ -125,7 +125,9 @@ export function starsOf(spec: GameSpec): Star[] {
     else if (v && typeof v === "object") {
       const o = v as Row;
       const said = String(o.text ?? o.name ?? words);
-      for (const [k, x] of Object.entries(o)) search(x, from, k, said);
+      // A needle is one stroke, the dial around it belongs to the vehicle.
+      for (const [k, x] of Object.entries(o))
+        if (k !== "needles") search(x, from, k, said);
     }
   };
   for (const s of spec.systems)

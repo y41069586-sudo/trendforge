@@ -32,7 +32,7 @@ import {
 import { join } from "node:path";
 import {
   loadLibrary,
-  resolveConfig,
+  namedModels, resolveConfig,
   resolveOrder,
   type LibrarySystem,
 } from "./library.ts";
@@ -85,6 +85,14 @@ export function writeProject(
     const system = library.get(id) as LibrarySystem;
     configs[id] = resolveConfig(system.config, requested.get(id) ?? {}, id);
   }
+
+  // A name without a model stops the system in the middle of the game.
+  const drawn = spec.world?.site?.models ?? {};
+  const missing = order.flatMap((id) =>
+    namedModels({ type: "object", fields: (library.get(id) as LibrarySystem).config, description: "" }, configs[id], id),
+  ).filter((m) => !drawn[m.name]);
+  if (missing.length)
+    throw Error(missing.slice(0, 12).map((m) => `${m.path}: no model ${m.name} in world.site.models`).join("; "));
 
   const untold = storyProblems(spec);
   if (untold.length) throw Error(untold.slice(0, 12).join("; "));

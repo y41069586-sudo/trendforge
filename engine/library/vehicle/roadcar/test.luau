@@ -32,6 +32,13 @@ return function(t: any)
 			M.step(s, 1 / 30, 0, -1, c, open)
 		end
 		assert(s.v < 0, "It can back out again")
+		-- The dials show what the car does.
+		assert(M.shown("speed", 0, 60, 0) == 0 and M.shown("speed", -30, 60, 0) == 0.5 and M.shown("speed", 90, 60, 0) == 1, "Speed")
+		assert(M.shown("revs", 14, 60, 0) > M.shown("revs", 16, 60, 0), "The next gear lets the revs fall")
+		for v = 0, 80 do
+			local revs = M.shown("revs", v, 60, v)
+			assert(revs >= 0 and revs <= 1, "Revs stay on the dial")
+		end
 		-- A careful driver follows a way around corners to its end.
 		local path = M.path({ { 0, 0, 0 }, { 0, 0, -200 }, { 240, 0, -200 }, { 240, 0, 60 } })
 		assert(math.abs(path.all - 700) < 0.01, "The length of the way")

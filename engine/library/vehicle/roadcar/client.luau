@@ -15,6 +15,8 @@ local ui: any = {}
 local arrows: { { Part } } = {}
 local folder: Folder
 local steering: Model? = nil
+local needles: { Model } = {}
+local glow: Part? = nil
 local sentAt, sentKey = 0, ""
 
 local function pose(s: any): CFrame
@@ -115,6 +117,14 @@ local function leave()
 		steering:Destroy()
 		steering = nil
 	end
+	for _, needle in needles do
+		needle:Destroy()
+	end
+	table.clear(needles)
+	if glow then
+		glow:Destroy()
+		glow = nil
+	end
 	local camera = workspace.CurrentCamera
 	if camera and camera.CameraType == Enum.CameraType.Scriptable then
 		camera.CameraType = Enum.CameraType.Custom
@@ -166,6 +176,50 @@ local function step(dt: number)
 		model:PivotTo(pose(s))
 	end
 end
+-- What moves before the eyes is as finely made as the rest of the car.
+local function own(name: string): Model
+	local made: Model = S.models:Make(name, { plain = true })
+	made.Parent = folder
+	S.models:Pose(made, name)
+	return made
+end
+-- Wheel, needles and a soft light under the roof belong to whoever sits inside.
+local function cabin(s: any, seat: any, speed: number)
+	local at = pose(s)
+	if S.cfg.steering ~= "" and not steering then
+		steering = own(S.cfg.steering)
+	end
+	if steering then
+		local to = S.cfg.steeringAt
+		steering:PivotTo(at * CFrame.new(to[1], to[2], to[3]) * CFrame.Angles(math.rad(S.cfg.steeringTilt), 0, 0) * CFrame.Angles(0, 0, -s.steer * 4.2))
+	end
+	for i, row in S.cfg.needles do
+		if not needles[i] then
+			needles[i] = own(row.model)
+		end
+		local share = S.rules.shown(row.shows, speed, S.cfg.top, os.clock())
+		local turn = row.from + (row.to - row.from) * share
+		needles[i]:PivotTo(at * CFrame.new(row.at[1], row.at[2], row.at[3]) * CFrame.Angles(math.rad(row.tilt), 0, 0) * CFrame.Angles(0, 0, -math.rad(turn)))
+	end
+	if S.cfg.light > 0 then
+		local lamp: Part = glow or Instance.new("Part")
+		if not glow then
+			lamp.Name = "CabinLight"
+			lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch, lamp.CastShadow = true, false, false, false, false
+			lamp.Transparency = 1
+			lamp.Size = Vector3.new(0.2, 0.2, 0.2)
+			local shine = Instance.new("PointLight")
+			shine.Color = Color3.fromRGB(255, 236, 208)
+			shine.Range = 9
+			shine.Brightness = S.cfg.light
+			shine.Shadows = false
+			shine.Parent = lamp
+			lamp.Parent = folder
+			glow = lamp
+		end
+		lamp.CFrame = at * CFrame.new(0, seat[2] + S.cfg.eyes + 0.3, seat[3] - 0.6)
+	end
+end
 local function look(dt: number)
 	local me = mine
 	local s = me and shown[me.index]
@@ -197,15 +251,7 @@ local function look(dt: number)
 		* CFrame.Angles(0, 0, -math.rad(head.lean))
 	camera.CFrame = eye
 	camera.FieldOfView = 72 + 8 * math.min(1, speed / S.cfg.top)
-	if S.cfg.steering ~= "" and not steering then
-		local made: Model = S.models:Make(S.cfg.steering, { plain = true })
-		made.Parent = folder
-		steering = made
-	end
-	if steering then
-		local at = S.cfg.steeringAt
-		steering:PivotTo(pose(s) * CFrame.new(at[1], at[2], at[3]) * CFrame.Angles(math.rad(S.cfg.steeringTilt), 0, 0) * CFrame.Angles(0, 0, -s.steer * 4.2))
-	end
+	cabin(s, seat, speed)
 	ui.speed.Set(speed * 1.5, tostring(math.round(speed * 1.5)))
 	S.hum.Volume = 0.05 + math.min(0.2, speed / 300)
 	S.hum.PlaybackSpeed = 0.5 + speed / S.cfg.top * 0.7

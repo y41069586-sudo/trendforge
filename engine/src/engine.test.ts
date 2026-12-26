@@ -62,6 +62,17 @@ test("dependencies load first, unknown ids and cycles fail", () => {
   assert.throws(() => resolveOrder(["b/x"], library), /Zyklische/);
 });
 
+test("a system that names a model nobody drew is refused before the build", () => {
+  const dir = join(mkdtempSync(join(tmpdir(), "tf-engine-")), "game");
+  const car = (model: string) =>
+    parseSpec({
+      ...example,
+      systems: [{ id: "vehicle/roadcar", config: { needles: [{ model }] } }],
+    });
+  assert.throws(() => writeProject(car("Nadel"), dir), /needles\[0\]\.model: no model Nadel/);
+  assert.doesNotThrow(() => writeProject(car(""), dir));
+});
+
 test("project layout matches the runtime contract", () => {
   const dir = join(mkdtempSync(join(tmpdir(), "tf-engine-")), "game");
   const spec = parseSpec({

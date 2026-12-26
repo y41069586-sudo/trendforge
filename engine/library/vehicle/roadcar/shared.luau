@@ -101,4 +101,17 @@ function M.follow(p: Path, s: State, c: Config): (number, number)
 	quick = math.min(quick, math.max(0, p.all - far - 3) * 0.6)
 	return math.clamp(gap * 2.6, -1, 1), math.clamp((quick - s.v) * 0.25, -1, 1)
 end
+-- How far a needle of the dials stands, 0 to 1. Revs climb within a gear and
+-- fall back when the next one is in.
+function M.shown(what: string, speed: number, top: number, now: number): number
+	local share = math.clamp(math.abs(speed) / math.max(1, top), 0, 1)
+	if what == "revs" then
+		local gears = 4
+		local climb = if share >= 1 then 1 else share * gears % 1
+		return math.clamp(0.14 + climb * 0.6 + (if share < 0.01 then math.sin(now * 9) * 0.008 else 0), 0, 1)
+	elseif what == "fuel" then
+		return 0.7
+	end
+	return share
+end
 return M

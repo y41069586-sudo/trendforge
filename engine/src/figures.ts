@@ -52,7 +52,7 @@ export const materials = [
   "Wood",
 ] as const;
 const path = z
-  .array(z.tuple([n, n, n, n.min(0.02).max(30)]))
+  .array(z.tuple([n, n, n, n.min(0.004).max(30)]))
   .min(2)
   .max(12);
 const outline = z
