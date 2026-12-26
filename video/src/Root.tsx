@@ -120,7 +120,7 @@ export function RemotionRoot() {
       <Composition id="FirstGame" component={FirstGame} durationInFrames={FIRST_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="Volcano" component={Volcano} durationInFrames={Math.round(VOLCANO_SECONDS * 60)} fps={60} width={1920} height={1080} />
       <Composition id="KeyboardEmpire" component={Keys} durationInFrames={KEYS_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true }} />
-      <Composition id="VolcanoThumb" component={VolcanoThumb} durationInFrames={2} fps={60} width={1920} height={1080} />
+      <Composition id="VolcanoThumb" component={VolcanoThumb} durationInFrames={4} fps={60} width={1920} height={1080} />
       <Composition id="TrainGame" component={TrainGame} durationInFrames={TRAIN_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="CreateWithAi" component={CreateWithAi} durationInFrames={AI_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="StopScripting" component={StopScripting} durationInFrames={STOP_DURATION} fps={60} width={1080} height={1920} />

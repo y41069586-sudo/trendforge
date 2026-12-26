@@ -167,7 +167,7 @@ Eigene Geschichte in `src/volcano/`: `island.ts` zeichnet die Insel auf Canvas, 
 
 - Figur: 40 Teile über `mascot-render.yml` (`src/volcano/anim.json`, `segments.json`), Bilder nach `public/mascot/volcano`.
 - Video: `node scripts/volcano-render.mjs <out> 60`, Ton mit `… 60 sound`, danach zusammenfügen und auf −14 LUFS bringen.
-- Thumbnails: `COMP=VolcanoThumb node scripts/two-stills.mjs <out> 1 1 2`.
+- Thumbnails: `COMP=VolcanoThumb node scripts/two-stills.mjs <out> 1 1 2`. Bild 2 („FREE PROMPTS“) und Bild 3 („NO CODE“) schnell rendern: `npx remotion bundle --public-dir=<Ordner nur mit fonts und den genutzten m_*.webp>` (sonst werden über 7 GB `public/` kopiert), dann `npx remotion still <bundle> VolcanoThumb out.png --frame=2`.
 
 ## YouTube-Video „Keyboard Empire“ (`KeyboardEmpire`, 1920×1080, 60 fps, 2:35)
 
