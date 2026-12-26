@@ -20,7 +20,7 @@ export function Step({ t, n, a, title, p, ta, c, accent = HOT, toy, ts = 560 }: 
 }
 
 /* ---------------------------------------------------------------- step 1 */
-export const A = { a: say("step 1 get"), link: say("its the first link"), first: say("its the first link", 2), type: say("type in your email", 0), file: say("and the file is yours", 2), wait: say("that also puts you"), rb: say("on the waitlist for risebrick", 4), end: say("and at the end ill", 3), open: say("now open claude"), cu: say("go to customize then", 2), sk: say("then skills and", 1), up: say("and upload the file", 1) };
+export const A = { a: say("step 1 get"), link: say("its the first link"), first: say("its the first link", 2), bio: say("or click the link in"), bl: say("or click the link in", 3), type: say("type in your email", 0), file: say("and the file is yours", 2), wait: say("that also puts you"), rb: say("on the waitlist for risebrick", 4), end: say("and at the end ill", 3), open: say("now open claude"), cu: say("go to customize then", 2), sk: say("then skills and", 1), up: say("and upload the file", 1) };
 function Description({ t }: P) {
   const z = glide(t, A.first - 0.5, A.first + 0.4), m = settle(t, A.first, 0.6);
   return (
@@ -40,24 +40,44 @@ function Description({ t }: P) {
           </div>
         </Card>
       </div>
-      <Cursor t={t} size={86} path={[[A.link, 1500, 1000], [A.first + 0.75, 1090, 670], [A.type - 0.38, 1090, 670, true]]} />
+      <Cursor t={t} size={86} path={[[A.link, 1500, 1000], [A.first + 0.75, 1090, 670]]} />
+    </Bg>
+  );
+}
+/** the same link sits on the channel page */
+function Bio({ t }: P) {
+  const k = settle(t, A.bio - 0.3, 1.1), m = settle(t, A.bl, 0.6);
+  return (
+    <Bg c={C.lilac}>
+      <Say t={t} show="Click the link / in my *bio.*" p="click the link in my bio" x={130} y={400} size={140} align="left" accent={HOT} />
+      <Card x={1010} y={120} w={780} h={1100} r={56} style={{ transform: `translateY(${(1 - k) * 500}px) rotate(${(1 - k) * 8}deg)` }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 270, borderRadius: "56px 56px 0 0", overflow: "hidden", background: C.pink }}><div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 44, background: "#7fd873" }} />{["bakery", "house", "castle"].map((n, i) => <Toy key={n} t={t} n={n} x={390 + i * 150} y={146} s={210} still shadow={0} />)}</div>
+        <div style={{ position: "absolute", left: 54, top: 160, width: 210, height: 210, borderRadius: "50%", background: NIGHT, border: "12px solid #fff", display: "grid", placeItems: "center" }}><Mark w={124} /></div>
+        <Txt x={60} y={404} size={84} weight={700} style={{ letterSpacing: "-0.045em" }}>Risebrick</Txt>
+        <Txt x={62} y={510} size={40} color="#81757c">@risebrick_official</Txt>
+        <Txt x={62} y={596} size={44} weight={550}>Make Roblox games with AI</Txt>
+        <div style={{ position: "absolute", left: 44, top: 690, width: 640, height: 98, borderRadius: 24, background: LIME, transformOrigin: "0 50%", transform: `scaleX(${m})` }} />
+        <svg viewBox="0 0 24 24" width={52} height={52} style={{ position: "absolute", left: 64, top: 714 }} fill="none" stroke={INK} strokeWidth={2.4} strokeLinecap="round"><path d="M10 14a4.500 4.500 0 0 0 6.400 0l3.200-3.200a4.500 4.500 0 0 0-6.400-6.400L12 5.600M14 10a4.500 4.500 0 0 0-6.400 0l-3.200 3.200a4.500 4.500 0 0 0 6.400 6.400L12 18.400" /></svg>
+        <Txt x={132} y={706} size={54} weight={700} color="#0b57d0">risebrick.com/skill</Txt>
+      </Card>
+      <Cursor t={t} size={86} path={[[A.bio, 1880, 1060], [A.type - 0.38, 1560, 890, true]]} />
     </Bg>
   );
 }
 function Site({ t }: P) {
   const mail = "you@example.com", n = Math.round(clamp((t - A.type - 0.15) / 0.95) * mail.length), chk = A.file - 0.42, clk = A.file + 0.02, z = glide(t, A.type - 0.35, A.type + 0.6), out = spring(t, clk + 0.25);
-  const s = lerp(1.14, 2.05, z), fx = lerp(720, 985, z), fy = lerp(400, 265, z), img = t > clk + 0.12 ? 3 : t > chk ? 2 : 0;
+  const s = lerp(1.14, 2, z), fx = lerp(720, 430, z), fy = lerp(400, 500, z), img = t > clk + 0.12 ? 3 : t > chk ? 2 : 0;
   return (
     <Bg c={C.cream}>
-      <Card x={140} y={70} w={1640} h={940} r={44} style={{ background: "#0a0b0d" }}>
+      <Card x={140} y={70} w={1640} h={940} r={44} style={{ background: C.pink }}>
         <div style={{ position: "absolute", width: 1440, height: 810, transformOrigin: "0 0", transform: `translate(${820 - fx * s}px, ${470 - fy * s}px) scale(${s})` }}>
           <Img src={staticFile(`props/site/p${img}.jpg`)} style={{ width: 1440, height: 810, display: "block" }} />
-          {img < 3 && n > 0 && <div style={{ position: "absolute", left: 839, top: 207, width: 380, height: 47, borderRadius: 10, background: "#0f1409", display: "flex", alignItems: "center", paddingLeft: 17, boxSizing: "border-box", fontFamily: "Geist", fontSize: 16, color: "#eceef1" }}>{mail.slice(0, n)}<span style={{ width: 1.6, height: 21, background: LIME, marginLeft: 2, opacity: n < mail.length ? 1 : 0 }} /></div>}
+          {img < 3 && n > 0 && <div style={{ position: "absolute", left: 150, top: 512, width: 403, height: 56, borderRadius: 14, background: "#fff", display: "flex", alignItems: "center", paddingLeft: 18, boxSizing: "border-box", fontFamily: SANS, fontSize: 18, color: INK }}>{mail.slice(0, n)}<span style={{ width: 1.6, height: 22, background: HOT, marginLeft: 2, opacity: n < mail.length ? 1 : 0 }} /></div>}
         </div>
       </Card>
-      <Cursor t={t} size={80} path={[[A.type - 0.1, 1500, 980], [chk, 672, 555, true], [clk, 1010, 690, true]]} />
-      <Lift style={{ left: 1290, top: lerp(700, 330, clamp(out)), transform: `scale(${out * 1.08}) rotate(${lerp(-24, 6, clamp(out))}deg)` }}><SkillFile /></Lift>
-      <Sprinkles t={t} a={clk + 0.35} x={1470} y={560} r={420} />
+      <Cursor t={t} size={80} path={[[A.type - 0.1, 1500, 980], [chk, 424, 738, true], [clk, 1372, 622, true]]} />
+      <Lift style={{ left: 1410, top: lerp(700, 330, clamp(out)), transform: `scale(${out * 1.08}) rotate(${lerp(-24, 6, clamp(out))}deg)` }}><SkillFile /></Lift>
+      <Sprinkles t={t} a={clk + 0.35} x={1590} y={560} r={420} />
     </Bg>
   );
 }
@@ -348,6 +368,7 @@ function Cheap({ t }: P) {
 export const TWO: Shot[] = [
   { a: A.a - 0.3, C: ({ t }) => <Step t={t} n={1} a={A.a} title="Get the / *skill*" c={C.lemon} toy={<Lift style={{ left: 95, top: 40, transform: `translateY(${(1 - settle(t, A.a + 0.7, 1)) * 800}px) rotate(5deg)` }}><SkillFile s={1.1} /></Lift>} />, tr: "left" },
   { a: A.link - 0.25, C: Description, tr: "up" },
+  { a: A.bio - 0.25, C: Bio, tr: "left" },
   { a: A.type - 0.25, C: Site, tr: "zoom", d: 0.7 },
   { a: A.wait - 0.15, C: Tool, tr: "up" },
   { a: A.open - 0.35, C: Upload, tr: "left" },

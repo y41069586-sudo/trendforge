@@ -2,7 +2,7 @@
 import json, sys, wave
 import numpy as np
 
-R, DUR = 48000, 19471 / 60
+R, DUR = 48000, 19573 / 60
 def rd(p):
     w = wave.open(p); r = w.getframerate(); d = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32).reshape(-1, w.getnchannels()) / 32768
     if d.shape[1] == 1: d = np.repeat(d, 2, 1)

@@ -181,13 +181,14 @@ Bewusst anderer Stil als alle Clips davor: himmelblaues Studio, eine 3D-Tastatur
 - Warteliste: `node scripts/keys-waitlist.cjs` fotografiert die echte Startseite mit getippter Beispieladresse (schickt nichts ab).
 - Stimme: `public/voiceover/keyboard.mp3` (ElevenLabs, nicht eingecheckt).
 
-## YouTube-Video „How to Make Roblox Games With Claude“ (`CakeStreet`, 1920×1080, 60 fps, 5:25)
+## YouTube-Video „How to Make Roblox Games With Claude“ (`CakeStreet`, 1920×1080, 60 fps, 5:26)
 
 Kein Umschnitt der alten Videos: Bonbonfarben, Instrument Sans plus ein kursives Serifenwort, 3D-Objekte statt Kästchen, eine Bewegung nach der anderen. Der 3D-Film läuft nur in fünf kurzen Stellen.
 
 - `src/cake/words.json` = Wortzeiten der Stimme. Jede Szene holt ihre Zeit mit `say("gesprochene wörter", k)`; `mascot/cake.py` benutzt dieselbe Regel, so passen 3D und Schnitt immer zusammen.
 - `kit.tsx` (Bühne mit Übergängen, `Say` = Text Wort für Wort zur Stimme, `Toy` = 3D-Objekt, `SkillFile`, `Chat`), Szenen in `partOne.tsx` bis `partFour.tsx`, Reihenfolge in den Listen `ONE` bis `FOUR`.
 - 3D-Objekte: `mascot/toys.py` → `public/props/toys/*.webp`; `src/cake/toys.json` = wo das Objekt im Bild steht (für den Schatten).
+- Nur ein Stück neu rendern: `node scripts/cake-render.mjs <ordner> public 4800-6101`. Am 26.12. kam bei 1:25 „Or click the link in my bio.“ dazu, alles danach liegt 102 Frames später. Schon gerenderte 3D-Bilder tragen noch die alten Nummern.
 - 3D-Film: `.github/workflows/cake-render.yml` startet beim Push von `mascot/cake.py`, Artefakte nach `public/props/cake/`.
 - Seite im Bild: echte Fotos von `/skill` in `public/props/site/`.
 - Testbilder: `node scripts/cake-stills.mjs <ordner> public 0.5 12,30.5`; Rendern in Teilen: `node scripts/cake-render.mjs <ordner> public no3d` und `… 3d`.
