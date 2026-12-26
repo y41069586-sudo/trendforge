@@ -114,6 +114,12 @@
       "said": "First person in the cockpit, not from outside. Make it completely detailed.",
       "rule": "Who steers something sits inside it and sees out. That seat is the showpiece of the game: real instruments that show true values, switches one can press, every one with an answer. From outside a vehicle has the lines of a real one, seen from the front as well.",
       "for": ["concept", "things", "critic"]
+    },
+    {
+      "id": "the-way-is-played",
+      "said": "You wake up, get dressed, go to the car, drive to the place, walk in and get on. Not from outside.",
+      "rule": "What a story promises is played and seen through the eyes of the player: every stage of the day is a real place one walks, drives or rides through, with something to do in it. A short scene may open a stage, it never replaces it. Large movements such as a start or a landing are felt inside: sound, shaking, light and instruments change with them.",
+      "for": ["concept", "map", "critic"]
     }
   ]
 }
