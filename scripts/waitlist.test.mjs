@@ -113,3 +113,15 @@ test("legacy links remain valid and redirect without forwarding their tokens", a
   assert.equal((await open(token)).headers.get("location"), "/en/warteliste/bestaetigt?ok=1");
   assert.equal(calls.length, 4);
 });
+test("skill page signup sends the file link and tells the owner the source", async t => {
+  const calls = simulate(t, ...added);
+  assert.equal((await signup({ source: "skill-cake" })).status, 200);
+  assert.match(calls[2].body.html + calls[2].body.text, /risebrick\.com\/skill\/roblox-game\.zip/);
+  assert.match(calls[3].body.text, /Quelle: skill-cake/);
+});
+test("a strange source is ignored and normal signups get no file", async t => {
+  const calls = simulate(t, ...added);
+  assert.equal((await signup({ source: "<b>x</b>" })).status, 200);
+  assert.doesNotMatch(calls[2].body.html, /roblox-game/);
+  assert.doesNotMatch(calls[3].body.text + calls[3].body.html, /Quelle|<b>x/);
+});

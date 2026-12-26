@@ -45,7 +45,7 @@ export function useJoined() {
 }
 
 /** Marks this tab as joined only after the server saves the signup. */
-export async function joinWaitlist(input: { locale: "de" | "en"; email: string; plan: PlanId; adult: boolean; website?: string }) {
+export async function joinWaitlist(input: { locale: "de" | "en"; email: string; plan: PlanId; adult: boolean; website?: string; source?: string }) {
   const res = await fetch("/api/waitlist", {
     method: "POST",
     headers: { "content-type": "application/json" },

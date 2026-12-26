@@ -10,12 +10,15 @@ const MUTED = "#8b9199";
 const font = "font-family:Montserrat,'Arial Black','Helvetica Neue',Arial,sans-serif";
 const body = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
-export function waitlistWelcomeEmail({ de }: { de: boolean }) {
+export function waitlistWelcomeEmail({ de, skill = false }: { de: boolean; skill?: boolean }) {
   const subject = de ? "Du stehst auf der Risebrick-Warteliste!" : "You’re on the Risebrick waitlist!";
   const intro = de
     ? "Dein Platz ist gesichert. Wir schicken dir eine E-Mail, sobald dein Zugang zu Risebrick bereit ist."
     : "Your spot is saved. We’ll email you as soon as your Risebrick access is ready.";
   const preheader = de ? "Du musst nichts weiter tun." : "You’re all set. No further action needed.";
+  // People often sign up on their phone and need the file on their computer.
+  const file = "https://risebrick.com/skill/roblox-game.zip";
+  const fileText = de ? "Dein Roblox-Skill für Claude" : "Your Roblox skill for Claude";
   const footer = de
     ? "Du hast dich nicht angemeldet oder möchtest von der Liste? Antworte einfach auf diese E-Mail."
     : "Didn’t sign up or want to leave the waitlist? Just reply to this email.";
@@ -56,7 +59,8 @@ export function waitlistWelcomeEmail({ de }: { de: boolean }) {
           </td></tr>
 
           <tr><td class="px" style="padding:22px 40px 36px;">
-            <p style="margin:0;${body};font-size:15px;font-weight:700;line-height:22px;color:${LIME};">&#10003;&nbsp; ${preheader}</p>
+            <p style="margin:0;${body};font-size:15px;font-weight:700;line-height:22px;color:${LIME};">&#10003;&nbsp; ${preheader}</p>${skill ? `
+            <p style="margin:18px 0 0;${body};font-size:15px;line-height:24px;color:${FG2};">${fileText}: <a href="${file}" style="color:${FG};text-decoration:underline;">roblox-game.zip</a></p>` : ""}
           </td></tr>
         </table>
       </td></tr>
@@ -71,7 +75,7 @@ export function waitlistWelcomeEmail({ de }: { de: boolean }) {
 </body>
 </html>`;
 
-  const text = [subject, intro, preheader, footer, "contact@risebrick.com"].join("\n\n");
+  const text = [subject, intro, preheader, ...(skill ? [`${fileText}: ${file}`] : []), footer, "contact@risebrick.com"].join("\n\n");
 
   return { subject, html, text };
 }

@@ -1,3 +1,4 @@
+import { CAKE_DURATION, Cake } from "./cake/Cake";
 import { Keys, KEYS_DURATION } from "./keys/Keys";
 import { Composition, type CalculateMetadataFunction } from "remotion";
 import { Guide, GUIDE_DURATION, GUIDE_FPS } from "./guide/Guide";
@@ -120,6 +121,7 @@ export function RemotionRoot() {
       <Composition id="FirstGame" component={FirstGame} durationInFrames={FIRST_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="Volcano" component={Volcano} durationInFrames={Math.round(VOLCANO_SECONDS * 60)} fps={60} width={1920} height={1080} />
       <Composition id="KeyboardEmpire" component={Keys} durationInFrames={KEYS_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true }} />
+      <Composition id="CakeStreet" component={Cake} durationInFrames={CAKE_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true }} />
       <Composition id="VolcanoThumb" component={VolcanoThumb} durationInFrames={4} fps={60} width={1920} height={1080} />
       <Composition id="TrainGame" component={TrainGame} durationInFrames={TRAIN_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="CreateWithAi" component={CreateWithAi} durationInFrames={AI_DURATION} fps={60} width={1080} height={1920} />
