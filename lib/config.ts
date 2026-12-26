@@ -2,7 +2,7 @@
  * Media configuration.
  *
  * Keep these `null` until real assets exist. The UI shows clearly marked
- * placeholders instead – never fake gameplay (see CLAUDE.md, Phase 1/2).
+ * placeholders instead – never fake gameplay (see CLAUDE.md, "Videos und Bilder").
  */
 export const media = {
   /** Phase-2 Remotion launch video (16:9, muted loop). e.g. "/video/launch-16x9.mp4" */

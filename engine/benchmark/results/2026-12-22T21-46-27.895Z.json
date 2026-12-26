@@ -1,0 +1,1925 @@
+{
+  "date": "2026-12-22T21:46:27.895Z",
+  "mode": "offline",
+  "weekly": {
+    "2026-12-14": {
+      "built": 3,
+      "passed": 4,
+      "measured": 4,
+      "total": 180,
+      "rate": 1,
+      "cost": 0,
+      "repairs": null
+    },
+    "2026-12-21": {
+      "built": 24,
+      "passed": 69,
+      "measured": 71,
+      "total": 180,
+      "rate": 0.971830985915493,
+      "cost": 0,
+      "repairs": 0
+    }
+  },
+  "evidence": "Emulated server and client without physics, collision or rendering. Not Roblox Studio.",
+  "since": {
+    "date": "2026-12-22T19:48:36.459Z",
+    "better": [
+      "tycoon-02"
+    ],
+    "worse": []
+  },
+  "gaps": [
+    {
+      "skill": "no known activity",
+      "blocks": [
+        "mixed-03",
+        "roleplay-05",
+        "simulator-02",
+        "simulator-03",
+        "simulator-04",
+        "tycoon-05"
+      ],
+      "alone": [
+        "mixed-03",
+        "roleplay-05",
+        "simulator-02",
+        "simulator-03",
+        "simulator-04",
+        "tycoon-05"
+      ]
+    },
+    {
+      "skill": "social",
+      "blocks": [
+        "roleplay-01",
+        "roleplay-02",
+        "roleplay-03",
+        "roleplay-04"
+      ],
+      "alone": [
+        "roleplay-01",
+        "roleplay-03",
+        "roleplay-04"
+      ]
+    },
+    {
+      "skill": "escort",
+      "blocks": [
+        "simulator-05",
+        "survival-03",
+        "survival-04"
+      ],
+      "alone": [
+        "simulator-05",
+        "survival-03",
+        "survival-04"
+      ]
+    },
+    {
+      "skill": "avoid",
+      "blocks": [
+        "horror-02",
+        "horror-03",
+        "horror-04"
+      ],
+      "alone": [
+        "horror-02",
+        "horror-04"
+      ]
+    },
+    {
+      "skill": "solve",
+      "blocks": [
+        "mixed-02",
+        "mixed-05",
+        "puzzle-01",
+        "puzzle-02",
+        "puzzle-04",
+        "puzzle-05"
+      ],
+      "alone": [
+        "puzzle-05"
+      ]
+    },
+    {
+      "skill": "restore",
+      "blocks": [
+        "horror-05",
+        "mixed-01",
+        "mixed-02",
+        "mixed-04",
+        "mixed-05"
+      ],
+      "alone": [
+        "mixed-04"
+      ]
+    },
+    {
+      "skill": "gate",
+      "blocks": [
+        "puzzle-01",
+        "puzzle-02",
+        "puzzle-03",
+        "puzzle-04"
+      ],
+      "alone": [
+        "puzzle-03"
+      ]
+    },
+    {
+      "skill": "delivery",
+      "blocks": [
+        "flight-05",
+        "mixed-05"
+      ],
+      "alone": [
+        "flight-05"
+      ]
+    },
+    {
+      "skill": "game: relay",
+      "blocks": [
+        "sports-01",
+        "sports-04"
+      ],
+      "alone": [
+        "sports-04"
+      ]
+    },
+    {
+      "skill": "rule",
+      "blocks": [
+        "horror-05",
+        "obby-03"
+      ],
+      "alone": [
+        "obby-03"
+      ]
+    },
+    {
+      "skill": "defense",
+      "blocks": [
+        "arena-04"
+      ],
+      "alone": [
+        "arena-04"
+      ]
+    },
+    {
+      "skill": "game: disc golf",
+      "blocks": [
+        "sports-02"
+      ],
+      "alone": [
+        "sports-02"
+      ]
+    },
+    {
+      "skill": "game: dodge",
+      "blocks": [
+        "arena-03"
+      ],
+      "alone": [
+        "arena-03"
+      ]
+    },
+    {
+      "skill": "game: rowers",
+      "blocks": [
+        "sports-05"
+      ],
+      "alone": [
+        "sports-05"
+      ]
+    },
+    {
+      "skill": "game: tag",
+      "blocks": [
+        "arena-02"
+      ],
+      "alone": [
+        "arena-02"
+      ]
+    },
+    {
+      "skill": "game: volleyball",
+      "blocks": [
+        "sports-03"
+      ],
+      "alone": [
+        "sports-03"
+      ]
+    },
+    {
+      "skill": "game: baton",
+      "blocks": [
+        "sports-01"
+      ],
+      "alone": []
+    },
+    {
+      "skill": "hide",
+      "blocks": [
+        "horror-05"
+      ],
+      "alone": []
+    },
+    {
+      "skill": "orders",
+      "blocks": [
+        "roleplay-02"
+      ],
+      "alone": []
+    },
+    {
+      "skill": "shop",
+      "blocks": [
+        "mixed-02"
+      ],
+      "alone": []
+    },
+    {
+      "skill": "story",
+      "blocks": [
+        "mixed-01"
+      ],
+      "alone": []
+    },
+    {
+      "skill": "submerged",
+      "blocks": [
+        "horror-03"
+      ],
+      "alone": []
+    }
+  ],
+  "budgetUsd": 0,
+  "tokenUsage": "reported",
+  "spent": 0,
+  "used": 0,
+  "unconfirmed": 0,
+  "byMetric": {
+    "system": {
+      "passed": 22,
+      "measured": 24,
+      "total": 60,
+      "rate": 0.9166666666666666
+    },
+    "roundsCompleted": {
+      "passed": 2,
+      "measured": 2,
+      "total": 5,
+      "rate": 1
+    },
+    "readableHUD": {
+      "passed": 24,
+      "measured": 24,
+      "total": 60,
+      "rate": 1
+    },
+    "safeLandings": {
+      "passed": 4,
+      "measured": 4,
+      "total": 5,
+      "rate": 1
+    },
+    "warningSeconds": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "chapters": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "checkpointRespawns": {
+      "passed": 4,
+      "measured": 4,
+      "total": 5,
+      "rate": 1
+    },
+    "locksOpened": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "lapsCompleted": {
+      "passed": 5,
+      "measured": 5,
+      "total": 5,
+      "rate": 1
+    },
+    "branchesCompleted": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "firstRewardSeconds": {
+      "passed": 1,
+      "measured": 1,
+      "total": 5,
+      "rate": 1
+    },
+    "teamScores": {
+      "passed": 0,
+      "measured": 0,
+      "total": 5,
+      "rate": null
+    },
+    "survivalSeconds": {
+      "passed": 3,
+      "measured": 3,
+      "total": 5,
+      "rate": 1
+    },
+    "firstUpgradeSeconds": {
+      "passed": 4,
+      "measured": 4,
+      "total": 5,
+      "rate": 1
+    }
+  },
+  "table": [
+    {
+      "genre": "arena",
+      "prompts": 5,
+      "built": 2,
+      "passed": 4,
+      "failed": 2,
+      "pending": 9,
+      "usd": 0
+    },
+    {
+      "genre": "flight",
+      "prompts": 5,
+      "built": 4,
+      "passed": 12,
+      "failed": 0,
+      "pending": 3,
+      "usd": 0
+    },
+    {
+      "genre": "horror",
+      "prompts": 5,
+      "built": 1,
+      "passed": 2,
+      "failed": 0,
+      "pending": 13,
+      "usd": 0
+    },
+    {
+      "genre": "mixed",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "obby",
+      "prompts": 5,
+      "built": 4,
+      "passed": 12,
+      "failed": 0,
+      "pending": 3,
+      "usd": 0
+    },
+    {
+      "genre": "puzzle",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "racing",
+      "prompts": 5,
+      "built": 5,
+      "passed": 15,
+      "failed": 0,
+      "pending": 0,
+      "usd": 0
+    },
+    {
+      "genre": "roleplay",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "simulator",
+      "prompts": 5,
+      "built": 1,
+      "passed": 3,
+      "failed": 0,
+      "pending": 12,
+      "usd": 0
+    },
+    {
+      "genre": "sports",
+      "prompts": 5,
+      "built": 0,
+      "passed": 0,
+      "failed": 0,
+      "pending": 15,
+      "usd": 0
+    },
+    {
+      "genre": "survival",
+      "prompts": 5,
+      "built": 3,
+      "passed": 9,
+      "failed": 0,
+      "pending": 6,
+      "usd": 0
+    },
+    {
+      "genre": "tycoon",
+      "prompts": 5,
+      "built": 4,
+      "passed": 12,
+      "failed": 0,
+      "pending": 3,
+      "usd": 0
+    }
+  ],
+  "rows": [
+    {
+      "id": "arena-01",
+      "genre": "arena",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "fail"
+        },
+        {
+          "metric": "roundsCompleted",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "arena-02",
+      "genre": "arena",
+      "local": "needs-model",
+      "missing": [
+        "game: tag"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "roundsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "arena-03",
+      "genre": "arena",
+      "local": "needs-model",
+      "missing": [
+        "game: dodge"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "roundsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "arena-04",
+      "genre": "arena",
+      "local": "needs-model",
+      "missing": [
+        "defense"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "roundsCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "arena-05",
+      "genre": "arena",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "fail"
+        },
+        {
+          "metric": "roundsCompleted",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "flight-01",
+      "genre": "flight",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "safeLandings",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "flight-02",
+      "genre": "flight",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "safeLandings",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "flight-03",
+      "genre": "flight",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "safeLandings",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "flight-04",
+      "genre": "flight",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "safeLandings",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "flight-05",
+      "genre": "flight",
+      "local": "needs-model",
+      "missing": [
+        "delivery"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "safeLandings",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "horror-01",
+      "genre": "horror",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "warningSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "horror-02",
+      "genre": "horror",
+      "local": "needs-model",
+      "missing": [
+        "avoid"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "warningSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "horror-03",
+      "genre": "horror",
+      "local": "needs-model",
+      "missing": [
+        "avoid",
+        "submerged"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "warningSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "horror-04",
+      "genre": "horror",
+      "local": "needs-model",
+      "missing": [
+        "avoid"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "warningSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "horror-05",
+      "genre": "horror",
+      "local": "needs-model",
+      "missing": [
+        "restore",
+        "hide",
+        "rule: Four staff restore power to an empty planetarium while hiding from a guide"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "warningSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "mixed-01",
+      "genre": "mixed",
+      "local": "needs-model",
+      "missing": [
+        "restore",
+        "story"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "chapters",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "mixed-02",
+      "genre": "mixed",
+      "local": "needs-model",
+      "missing": [
+        "restore",
+        "solve",
+        "shop"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "chapters",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "mixed-03",
+      "genre": "mixed",
+      "local": "needs-model",
+      "missing": [
+        "no known activity"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "chapters",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "mixed-04",
+      "genre": "mixed",
+      "local": "needs-model",
+      "missing": [
+        "restore"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "chapters",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "mixed-05",
+      "genre": "mixed",
+      "local": "needs-model",
+      "missing": [
+        "restore",
+        "solve",
+        "delivery"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "chapters",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "obby-01",
+      "genre": "obby",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "checkpointRespawns",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "obby-02",
+      "genre": "obby",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "checkpointRespawns",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "obby-03",
+      "genre": "obby",
+      "local": "needs-model",
+      "missing": [
+        "rule: Scale a clock while two players freeze gears"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "checkpointRespawns",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "obby-04",
+      "genre": "obby",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "checkpointRespawns",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "obby-05",
+      "genre": "obby",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "checkpointRespawns",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "puzzle-01",
+      "genre": "puzzle",
+      "local": "needs-model",
+      "missing": [
+        "gate",
+        "solve"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "locksOpened",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "puzzle-02",
+      "genre": "puzzle",
+      "local": "needs-model",
+      "missing": [
+        "gate",
+        "solve"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "locksOpened",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "puzzle-03",
+      "genre": "puzzle",
+      "local": "needs-model",
+      "missing": [
+        "gate"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "locksOpened",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "puzzle-04",
+      "genre": "puzzle",
+      "local": "needs-model",
+      "missing": [
+        "gate",
+        "solve"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "locksOpened",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "puzzle-05",
+      "genre": "puzzle",
+      "local": "needs-model",
+      "missing": [
+        "solve"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "locksOpened",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "racing-01",
+      "genre": "racing",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "lapsCompleted",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "racing-02",
+      "genre": "racing",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "lapsCompleted",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "racing-03",
+      "genre": "racing",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "lapsCompleted",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "racing-04",
+      "genre": "racing",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "lapsCompleted",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "racing-05",
+      "genre": "racing",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "lapsCompleted",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "roleplay-01",
+      "genre": "roleplay",
+      "local": "needs-model",
+      "missing": [
+        "social"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "branchesCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "roleplay-02",
+      "genre": "roleplay",
+      "local": "needs-model",
+      "missing": [
+        "social",
+        "orders"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "branchesCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "roleplay-03",
+      "genre": "roleplay",
+      "local": "needs-model",
+      "missing": [
+        "social"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "branchesCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "roleplay-04",
+      "genre": "roleplay",
+      "local": "needs-model",
+      "missing": [
+        "social"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "branchesCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "roleplay-05",
+      "genre": "roleplay",
+      "local": "needs-model",
+      "missing": [
+        "no known activity"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "branchesCompleted",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "simulator-01",
+      "genre": "simulator",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "firstRewardSeconds",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "simulator-02",
+      "genre": "simulator",
+      "local": "needs-model",
+      "missing": [
+        "no known activity"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstRewardSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "simulator-03",
+      "genre": "simulator",
+      "local": "needs-model",
+      "missing": [
+        "no known activity"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstRewardSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "simulator-04",
+      "genre": "simulator",
+      "local": "needs-model",
+      "missing": [
+        "no known activity"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstRewardSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "simulator-05",
+      "genre": "simulator",
+      "local": "needs-model",
+      "missing": [
+        "escort"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstRewardSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "sports-01",
+      "genre": "sports",
+      "local": "needs-model",
+      "missing": [
+        "game: relay",
+        "game: baton"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "teamScores",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "sports-02",
+      "genre": "sports",
+      "local": "needs-model",
+      "missing": [
+        "game: disc golf"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "teamScores",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "sports-03",
+      "genre": "sports",
+      "local": "needs-model",
+      "missing": [
+        "game: volleyball"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "teamScores",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "sports-04",
+      "genre": "sports",
+      "local": "needs-model",
+      "missing": [
+        "game: relay"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "teamScores",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "sports-05",
+      "genre": "sports",
+      "local": "needs-model",
+      "missing": [
+        "game: rowers"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "teamScores",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "survival-01",
+      "genre": "survival",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "survivalSeconds",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "survival-02",
+      "genre": "survival",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "survivalSeconds",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "survival-03",
+      "genre": "survival",
+      "local": "needs-model",
+      "missing": [
+        "escort"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "survivalSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "survival-04",
+      "genre": "survival",
+      "local": "needs-model",
+      "missing": [
+        "escort"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "survivalSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "survival-05",
+      "genre": "survival",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "survivalSeconds",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "tycoon-01",
+      "genre": "tycoon",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "firstUpgradeSeconds",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "tycoon-02",
+      "genre": "tycoon",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "firstUpgradeSeconds",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "tycoon-03",
+      "genre": "tycoon",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "firstUpgradeSeconds",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "tycoon-04",
+      "genre": "tycoon",
+      "local": "local-pass",
+      "missing": [],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pass"
+        },
+        {
+          "metric": "firstUpgradeSeconds",
+          "result": "pass"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pass"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    },
+    {
+      "id": "tycoon-05",
+      "genre": "tycoon",
+      "local": "needs-model",
+      "missing": [
+        "no known activity"
+      ],
+      "checks": [
+        {
+          "metric": "system",
+          "result": "pending"
+        },
+        {
+          "metric": "firstUpgradeSeconds",
+          "result": "pending"
+        },
+        {
+          "metric": "readableHUD",
+          "result": "pending"
+        }
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "repairs": 0
+    }
+  ]
+}

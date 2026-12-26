@@ -88,8 +88,17 @@ export function frontage(
       dz,
       -dx,
     );
-  piece("Walk", 0, 0.04, -r.pad! / 4, 14, 0.08, r.pad! / 2, ivory).CanCollide =
-    false;
+  // Ends just short of the road so both front edges do not flicker.
+  piece(
+    "Walk",
+    0,
+    0.04,
+    -r.pad! / 4,
+    14,
+    0.08,
+    r.pad! / 2 - 0.1,
+    ivory,
+  ).CanCollide = false;
   piece("Back", 0, eaves / 2, depth, 2 * wide, eaves, 1, ivory);
   piece("Header", 0, eaves - 2, 1, 2 * wide, 4, 1, accent);
   piece("Canopy", 0, 10.5, -2, 19, 0.7, 7, accent, "Metal");
@@ -147,7 +156,7 @@ export function frontage(
           "Metal",
         );
     } else {
-      piece("Post" + key, x, eaves / 2, 1, 1, eaves, 1, ivory);
+      piece("Post" + key, x, eaves / 2, 1, 0.94, eaves, 0.94, ivory);
       piece("PostRear" + key, x, eaves / 2, depth - 1, 1, eaves, 1, ivory);
     }
     piece("Edge" + key, x, eaves + 1.5, depth / 2, 1, 1, depth + 4, accent);

@@ -1,0 +1,122 @@
+{
+  "checked": "2026-12-22",
+  "evidence": "official-documentation",
+  "note": "Own summaries of public Roblox creator documentation. They describe the platform, not results of Risebrick games. A wish in the prompt always wins.",
+  "principles": [
+    {
+      "id": "early-fun",
+      "topic": "tutorial",
+      "claim": "Leaving a first session within one minute, and again within three, counts against a game in recommendations.",
+      "advice": "Let the first action pay off within one minute and show a second kind of result within three. Put menus, long intros and long walks after that.",
+      "source": "https://create.roblox.com/docs/production/promotion/discovery",
+      "check": "firstRewardSeconds"
+    },
+    {
+      "id": "show-not-tell",
+      "topic": "tutorial",
+      "claim": "Arrows, highlights and trails are harder to miss than text, need no translation and work on small screens.",
+      "advice": "Lead to the first goal with a visible trail or marker and keep the instruction to one short line.",
+      "source": "https://create.roblox.com/docs/production/game-design/onboarding-techniques",
+      "check": "firstGoalSeconds"
+    },
+    {
+      "id": "help-when-stuck",
+      "topic": "tutorial",
+      "claim": "Hints can wait until most players would have solved the step and should not repeat for those who understood.",
+      "advice": "Explain a feature when it is first used. After the first goal show the way again only without progress.",
+      "source": "https://create.roblox.com/docs/production/game-design/onboarding-techniques",
+      "check": "playtest"
+    },
+    {
+      "id": "three-part-loop",
+      "topic": "progress",
+      "claim": "A core loop has constant small actions, one most repeated action set and a progression engine.",
+      "advice": "Name all three parts. Make the most repeated action feel good before adding more systems.",
+      "source": "https://create.roblox.com/docs/production/game-design/core-loops",
+      "check": "playtest"
+    },
+    {
+      "id": "goal-horizons",
+      "topic": "progress",
+      "claim": "Returning players and total play days weigh strongly in recommendations.",
+      "advice": "Offer something to finish in this minute, in this session and over several days. Show the next one before the current one ends.",
+      "source": "https://create.roblox.com/docs/production/promotion/discovery",
+      "check": "playtest"
+    },
+    {
+      "id": "clear-quests",
+      "topic": "progress",
+      "when": ["cultivate", "gate", "combat", "transport", "delivery", "orders"],
+      "claim": "A quest consists of an objective, a quantity and a reward.",
+      "advice": "State what, how many and what for in one line. Vary the objective, not only the number.",
+      "source": "https://create.roblox.com/docs/production/game-design/introduction-to-quest-design",
+      "check": "playtest"
+    },
+    {
+      "id": "currency-sinks",
+      "topic": "economy",
+      "when": ["produce", "cultivate", "shop", "grow", "transport", "hire"],
+      "claim": "Every source of currency needs something that removes it again, planned by expected value.",
+      "advice": "Pair each income with a purchase that stays useful. Keep the first purchase reachable within the first minutes.",
+      "source": "https://create.roblox.com/docs/production/game-design/balance-virtual-economies",
+      "check": "simulation"
+    },
+    {
+      "id": "purchase-context",
+      "topic": "shop",
+      "when": ["shop", "produce", "cultivate", "combat"],
+      "claim": "Offers work where a player already feels the need for them.",
+      "advice": "Place an offer at the moment it helps, keep it dismissible and never block the free path with it.",
+      "source": "https://create.roblox.com/docs/production/monetization/contextual-purchases",
+      "check": "playtest"
+    },
+    {
+      "id": "play-together",
+      "topic": "social",
+      "claim": "Days on which users deliberately play with friends are a recommendation signal, and many come to spend time together.",
+      "advice": "Give two people a reason to stand next to each other. Let a friend join late without spoiling the round.",
+      "source": "https://create.roblox.com/docs/production/promotion/discovery",
+      "check": "playtest"
+    },
+    {
+      "id": "keep-avatars",
+      "topic": "avatar",
+      "claim": "Users invest in their avatars and expect others to see them.",
+      "advice": "Keep the player's own avatar visible. Replace it only when the role is the point of the game.",
+      "source": "https://create.roblox.com/docs/production/game-design/design-for-roblox",
+      "check": "playtest"
+    },
+    {
+      "id": "phone-first",
+      "topic": "interface",
+      "claim": "Most users play on phones.",
+      "advice": "Lay out for a small landscape screen first, with few buttons and free thumb areas.",
+      "source": "https://create.roblox.com/docs/production/game-design/design-for-roblox",
+      "check": "client-layout"
+    },
+    {
+      "id": "one-visual-language",
+      "topic": "interface",
+      "claim": "Consistent colors, shapes and disabled states let players read an interface without explanation.",
+      "advice": "One accent for usable things, one look for locked or unaffordable things, everywhere.",
+      "source": "https://create.roblox.com/docs/production/game-design/ui-ux-design",
+      "check": "playtest"
+    },
+    {
+      "id": "strange-is-welcome",
+      "topic": "originality",
+      "claim": "Odd and inventive ideas are part of the platform culture next to refined known designs.",
+      "advice": "Keep one familiar action so no explanation is needed and make one rule, place or consequence that players have not seen.",
+      "source": "https://create.roblox.com/docs/production/game-design/design-for-roblox",
+      "check": "playtest"
+    },
+    {
+      "id": "weak-devices",
+      "topic": "performance",
+      "claim": "The audience is sensitive to performance on weaker devices.",
+      "advice": "Spend parts and effects where players look. Prefer repeated simple shapes over many unique details far away.",
+      "source": "https://create.roblox.com/docs/production/game-design/design-for-roblox",
+      "check": "studio"
+    }
+  ]
+}

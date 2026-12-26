@@ -162,6 +162,8 @@ export function landscape(input: z.input<typeof TerrainRequest>) {
         ? [
             { id: "world/triggers", config: { stations: true } },
             { id: "ui/hud", config: {} },
+            { id: "fx/feel", config: { mood: "bright" } },
+            { id: "ui/guide", config: {} },
           ]
         : []),
     ],

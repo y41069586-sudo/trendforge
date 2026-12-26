@@ -15,6 +15,7 @@ export function fixture(spec: GameSpec): Model {
     world,
     custom,
     assets,
+    scenarios,
   } = spec;
   const answers = {
     designer: { meta, design },
@@ -27,7 +28,7 @@ export function fixture(spec: GameSpec): Model {
       mechanics: [],
     },
     "level-builder": { world },
-    programmer: { systems, custom },
+    programmer: { systems, custom, ...(scenarios ? { scenarios } : {}) },
     "asset-curator": { assets },
   };
   const tasks: Record<Role, [string, unknown][]> = {
@@ -35,6 +36,7 @@ export function fixture(spec: GameSpec): Model {
     architect: [
       ["search_library", { query: systems[0].id }],
       ["search_docs", { query: "assets" }],
+      ["read_library", { id: "core/signal", side: "shared" }],
     ],
     "level-builder": [
       ["write_file", { path: "draft.json", content: JSON.stringify(spec) }],

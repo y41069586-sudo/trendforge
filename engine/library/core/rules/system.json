@@ -1,0 +1,64 @@
+{
+  "id": "core/rules",
+  "title": "Declared mechanics",
+  "summary": "Runs new mechanics from data on the server, without generated code. A rule has an event `on` (use, stand, leave, every, join, change), conditions `when` and effects `effects`. `thing` names a part of rooms[].things or an exported part as Room/Part. stand fires once `count` players (0 = everybody present) stand on the thing for `seconds`, leave when fewer remain. every repeats each `seconds`. change runs when a world value changes. Values are numbers per player or for the whole world and appear as attributes on the Player or on ReplicatedStorage.Trendforge. Player value Coins uses economy/currency when that system is installed. Effects: add, set (of, what, value), open, close (thing, optional `seconds` until it reverts), raise (thing by value studs, reverts after seconds), send (player to thing), launch (upward speed), speed (walk speed for seconds), heal, hurt, say (text). Server signal Fired(ruleId, players), fired before the effects. Values are per session, not saved. Use a custom module for behavior these rules cannot express.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "world/triggers"],
+  "config": {
+    "goal": { "type": "string", "maxLength": 120, "default": "", "description": "Shared objective shown in ui/hud. Leave empty when another system owns the objective" },
+    "rules": {
+      "type": "list",
+      "maxItems": 32,
+      "description": "Rules",
+      "items": {
+        "type": "object",
+        "description": "One rule",
+        "fields": {
+          "id": { "type": "string", "maxLength": 40, "description": "Unique name" },
+          "on": { "type": "enum", "values": ["use", "stand", "leave", "every", "join", "change"], "description": "Event" },
+          "thing": { "type": "string", "maxLength": 80, "default": "", "description": "Thing for use, stand and leave" },
+          "label": { "type": "string", "maxLength": 40, "default": "Use", "description": "Prompt text for use" },
+          "count": { "type": "integer", "min": 0, "max": 20, "default": 1, "description": "Players needed on the thing, 0 for everybody" },
+          "seconds": { "type": "number", "min": 0, "max": 600, "default": 0, "description": "Interval of every, holding time of stand" },
+          "cooldown": { "type": "number", "min": 0, "max": 600, "default": 1, "description": "Seconds before the rule can fire again" },
+          "limit": { "type": "enum", "values": ["none", "player", "world"], "default": "none", "description": "Once per player or once for the server" },
+          "when": {
+            "type": "list",
+            "maxItems": 6,
+            "default": [],
+            "description": "Conditions, all must hold",
+            "items": {
+              "type": "object",
+              "description": "Condition",
+              "fields": {
+                "of": { "type": "enum", "values": ["player", "world"], "default": "world", "description": "Owner of the value" },
+                "what": { "type": "string", "maxLength": 40, "description": "Value name" },
+                "op": { "type": "enum", "values": ["min", "max", "is"], "default": "min", "description": "Comparison" },
+                "value": { "type": "number", "description": "Compared with" }
+              }
+            }
+          },
+          "effects": {
+            "type": "list",
+            "maxItems": 8,
+            "description": "Effects in order",
+            "items": {
+              "type": "object",
+              "description": "Effect",
+              "fields": {
+                "act": { "type": "enum", "values": ["add", "set", "open", "close", "raise", "send", "launch", "speed", "heal", "hurt", "say"], "description": "What happens" },
+                "of": { "type": "enum", "values": ["player", "world"], "default": "player", "description": "Owner of the value for add and set" },
+                "what": { "type": "string", "maxLength": 40, "default": "", "description": "Value name for add and set" },
+                "thing": { "type": "string", "maxLength": 80, "default": "", "description": "Target for open, close, raise and send" },
+                "value": { "type": "number", "min": -10000, "max": 10000, "default": 0, "description": "Amount" },
+                "seconds": { "type": "number", "min": 0, "max": 600, "default": 0, "description": "Time until the effect reverts, 0 to keep it" },
+                "all": { "type": "boolean", "default": false, "description": "Player effects reach everybody instead of only who triggered the rule" },
+                "text": { "type": "string", "maxLength": 80, "default": "", "description": "Message for say" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

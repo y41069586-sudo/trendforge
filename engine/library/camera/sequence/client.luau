@@ -17,6 +17,7 @@ local Workspace = game:GetService("Workspace")
 local System = {}
 
 local Timeline: any
+local style: any
 local cutscenes: { [string]: any } = {}
 local skipText = "Skip"
 local cueListeners: { (string) -> () } = {}
@@ -56,6 +57,7 @@ end
 
 local function buildGui(cutscene: any): (ScreenGui, TextLabel, TextButton?, { Frame })
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "TrendforgeCutscene"
 	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false
@@ -82,11 +84,9 @@ local function buildGui(cutscene: any): (ScreenGui, TextLabel, TextButton?, { Fr
 	subtitle.Position = UDim2.fromScale(0.5, 0.86)
 	subtitle.Size = UDim2.new(0.8, 0, 0, 60)
 	subtitle.BackgroundTransparency = 1
-	subtitle.Font = Enum.Font.GothamBold
+	style:Loose(subtitle)
 	subtitle.TextSize = 24
 	subtitle.TextWrapped = true
-	subtitle.TextColor3 = Color3.new(1, 1, 1)
-	subtitle.TextStrokeTransparency = 0.4
 	subtitle.Text = ""
 	subtitle.Visible = false
 	subtitle.Parent = gui
@@ -98,15 +98,9 @@ local function buildGui(cutscene: any): (ScreenGui, TextLabel, TextButton?, { Fr
 		button.AnchorPoint = Vector2.new(1, 0)
 		button.Position = UDim2.new(1, -24, 0, 24)
 		button.Size = UDim2.fromOffset(110, 40)
-		button.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
-		button.BackgroundTransparency = 0.2
-		button.Font = Enum.Font.GothamBold
 		button.TextSize = 18
-		button.TextColor3 = Color3.new(1, 1, 1)
 		button.Text = skipText
-		local corner = Instance.new("UICorner")
-		corner.CornerRadius = UDim.new(0, 8)
-		corner.Parent = button
+		style:Button(button, false)
 		button.Parent = gui
 		skip = button
 	end
@@ -167,6 +161,14 @@ function System:Play(name: string, token: number?, startAt: number?): boolean
 	camera.CameraType = Enum.CameraType.Scriptable
 	setControls(false)
 
+	-- A scene has no meters and buttons on it. They come back afterwards.
+	local hidden: { ScreenGui } = {}
+	for _, other in player:WaitForChild("PlayerGui"):GetChildren() do
+		if other:IsA("ScreenGui") and other.Enabled then
+			other.Enabled = false
+			table.insert(hidden, other)
+		end
+	end
 	local gui, subtitleLabel, skip, bars = buildGui(cutscene)
 	for _, bar in bars do
 		TweenService:Create(bar, TweenInfo.new(0.4, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(1, 0.11) }):Play()
@@ -246,6 +248,11 @@ function System:Play(name: string, token: number?, startAt: number?): boolean
 	end
 	finished:Destroy()
 	gui:Destroy()
+	for _, other in hidden do
+		if other.Parent then
+			other.Enabled = true
+		end
+	end
 	camera.FieldOfView = previousFov
 	camera.CameraType = if previousType == Enum.CameraType.Scriptable then Enum.CameraType.Custom else previousType
 	local character = player.Character
@@ -281,6 +288,7 @@ end
 
 function System:Init(cfg: { [string]: any }, ctx: any)
 	Timeline = ctx.shared["camera/sequence"]
+	style = ctx.systems["ui/style"]
 	skipText = cfg.skipText
 	for _, cutscene in cfg.cutscenes do
 		cutscenes[cutscene.name] = cutscene

@@ -1,0 +1,29 @@
+{
+  "checked": "2026-12-22",
+  "evidence": "public-guides",
+  "games": [
+    {
+      "title": "Throw An Egg Into Space",
+      "aliases": ["throw an egg", "throw a egg", "throw an egg into space", "wirf ein ei ins weltall"],
+      "sources": [
+        "https://allthings.how/throw-an-egg-into-space-starter-guide-roblox/",
+        "https://allthings.how/throw-an-egg-into-space-zones-and-luck-multipliers-through-the-crimson-verse/"
+      ],
+      "play": "Throw an egg into space, hatch a pet from the zone it reaches, bring it home where it earns coins, train strength to throw further",
+      "parts": [
+        { "part": "Launch pad with a timing meter", "system": "player/launch" },
+        { "part": "Camera follows through sky zones with name and distance", "system": "player/launch" },
+        { "part": "One find per launch, rarer in farther zones", "system": "player/launch" },
+        { "part": "Finds are carried to an own pen and earn coins", "system": "economy/collection" },
+        { "part": "Pen slots and earnings while away", "system": "economy/collection" },
+        { "part": "Rare finishes that multiply earnings", "system": "economy/collection" },
+        { "part": "Strength training with better equipment", "system": "player/training" },
+        { "part": "Trails that multiply distance", "system": "player/launch" },
+        { "part": "Rewards for a complete index" },
+        { "part": "Trading between players" },
+        { "part": "Codes, timed events and paid passes" }
+      ],
+      "unknown": ["Exact map layout and part count", "Body animations", "Exact prices and odds"]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "core/events",
+  "title": "Timed events",
+  "summary": "Short events for everybody at the same time on every server, taken from the clock instead of messages. Each event has a name, an effect (coins, luck, power) and a factor, and takes effect in the installed systems by itself. Attributes on ReplicatedStorage.Trendforge: EventName, EventText, EventEnds, EventNext (server time). Signals Began(event), Ended(event). The client shows a countdown on its button and tints the world. Leave it out where a game lives from calm or fear.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "ui/style", "ui/dock", "ui/notify"],
+  "config": {
+    "every": { "type": "integer", "min": 5, "max": 240, "default": 15, "description": "Minutes from one event to the next" },
+    "minutes": { "type": "integer", "min": 1, "max": 30, "default": 3, "description": "Length of an event" },
+    "list": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [{ "name": "Coin rain", "effect": "coins", "factor": 2 }],
+      "description": "Events in turn",
+      "items": {
+        "type": "object",
+        "description": "One event",
+        "fields": {
+          "name": { "type": "string", "maxLength": 28, "description": "Shown name" },
+          "effect": { "type": "enum", "values": ["coins", "luck", "power"], "description": "What gets better" },
+          "factor": { "type": "number", "min": 1.1, "max": 5, "default": 2, "description": "By how much" },
+          "color": { "type": "string", "maxLength": 6, "default": "ffd23f", "description": "Tint of the world as hex" }
+        }
+      }
+    }
+  }
+}

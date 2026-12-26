@@ -8,6 +8,8 @@ import { createHash } from "node:crypto";
 import { landscape } from "./landscape.ts";
 import { destinations, interpretBrief } from "./activities.ts";
 import { parseSpec } from "./spec.ts";
+import { complete } from "./complete.ts";
+import { dress } from "./style.ts";
 
 const cargoNames = new Map([
   ["batterien", "batteries"],
@@ -218,6 +220,7 @@ export function compileDelivery(prompt: string) {
     { id: "world/atmosphere", config: { preset: "day" } },
     ...(seriesSeconds ? [{ id: "core/state", config: { seriesSeconds } }] : []),
     { id: "economy/logistics", config },
+    { id: "fx/feel", config: { mood: "drive" } },
   ];
   if (seriesSeconds)
     spec.design.progression.push(
@@ -225,5 +228,5 @@ export function compileDelivery(prompt: string) {
         seriesSeconds +
         " seconds for one team star. Start each round with fresh supplies and upgrades.",
     );
-  return parseSpec(spec);
+  return parseSpec(complete(dress(spec, prompt, true), prompt));
 }

@@ -183,7 +183,7 @@ export function TrendsList({ lists }: { lists: Record<TrendSortId, TrendRiser[]>
                           {r.mechanic.mechanic_tag}
                         </span>
                       ) : (
-                        <span className="text-[13.5px] text-subtle">{de ? "Wird noch analysiert" : "Analysis in progress"}</span>
+                        <span className="text-[13.5px] text-subtle">{de ? "Noch nicht analysiert" : "Not analyzed yet"}</span>
                       )}
                     </div>
 
@@ -201,7 +201,7 @@ export function TrendsList({ lists }: { lists: Record<TrendSortId, TrendRiser[]>
                     </span>
 
                     <div className="col-span-3 flex items-center justify-between gap-3 md:col-span-1 md:justify-end">
-                      <span className="min-w-0 truncate text-[13.5px] text-fg-2 md:hidden">{r.mechanic ? r.mechanic.mechanic_tag : <span className="text-subtle">{de ? "Wird noch analysiert" : "Analysis in progress"}</span>}</span>
+                      <span className="min-w-0 truncate text-[13.5px] text-fg-2 md:hidden">{r.mechanic ? r.mechanic.mechanic_tag : <span className="text-subtle">{de ? "Noch nicht analysiert" : "Not analyzed yet"}</span>}</span>
                       {r.mechanic ? (
                         <ButtonLink href={(de ? `/de/dashboard/generate?mechanic=${r.mechanic.id}` : `/en/dashboard/generate?mechanic=${r.mechanic.id}`)} size="sm" variant="secondary" className="shrink-0 hover:!border-accent/60 hover:!text-accent md:w-[140px]">
                           {de ? "Daraus bauen" : "Build from this"}

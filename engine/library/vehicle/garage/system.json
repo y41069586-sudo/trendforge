@@ -1,0 +1,11 @@
+{
+  "id": "vehicle/garage",
+  "title": "Ready vehicles",
+  "summary": "Parks original cars on the start grid of every track in world.site and planes at the start of every runway. A vehicle that was left behind, tipped over or fell returns to its slot. Uses vehicle/car and vehicle/aircraft for control. Server :Build(kind, cframe, color) returns a model with a Seat for own spawns.",
+  "genres": ["any"],
+  "dependsOn": ["vehicle/car", "vehicle/aircraft"],
+  "config": {
+    "slots": { "type": "integer", "min": 1, "max": 12, "default": 6, "description": "Vehicles per route" },
+    "idle": { "type": "number", "min": 5, "max": 300, "default": 20, "description": "Seconds an abandoned vehicle stays away from its slot" }
+  }
+}

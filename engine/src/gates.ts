@@ -16,6 +16,7 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { rojoBuild, type BuildResult } from "./build.ts";
+import { lookupApi } from "./reference.ts";
 
 export type GateResult = {
   evidence?: Record<string, number | number[]>;
@@ -24,7 +25,7 @@ export type GateResult = {
   findings: string[];
 };
 
-const ENGINE_DIR = fileURLToPath(new URL("../", import.meta.url));
+export const ENGINE_DIR = fileURLToPath(new URL("../", import.meta.url));
 
 export function seleneGate(projectDir: string): GateResult {
   // roblox.yml is generated from Roblox's own API dump (see engine/README.md),
@@ -184,6 +185,90 @@ export function entryGate(result: BuildResult): GateResult {
   );
 }
 
+/**
+ * Runs the whole server side in a stand-in for Roblox. A member that Roblox has
+ * and the stand-in lacks says nothing about the game, so it is not a failure.
+ */
+export function bootGate(result: BuildResult): GateResult {
+  const gate = runEvidenceGate(
+    "boot",
+    "scripts/check-boot.luau",
+    result.placeFile,
+    "RISEBRICK_BOOT ",
+  );
+  const [, member, name] =
+    /(\w+) is not a valid member of (\w+)/.exec(gate.findings.join()) ?? [];
+  return !gate.ok && member && lookupApi(name, member)
+    ? {
+        gate: "boot",
+        ok: true,
+        evidence: { bootUnsupported: 1 },
+        findings: [`Not simulated: ${name}.${member}`],
+      }
+    : gate;
+}
+
+/** Plays the routes and area roles of an open world with its exported code. */
+export function siteGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "site",
+    "scripts/check-site.luau",
+    result.placeFile,
+    "RISEBRICK_SITE ",
+  );
+}
+
+/** Runs the client code for one player and measures the interface. */
+export function clientGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "client",
+    "scripts/check-client.luau",
+    result.placeFile,
+    "RISEBRICK_CLIENT ",
+  );
+}
+
+/** Tries every reward, purchase, code, event and trade of a complete game. */
+export function extrasGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "extras",
+    "scripts/check-extras.luau",
+    result.placeFile,
+    "RISEBRICK_EXTRAS ",
+  );
+}
+
+/** Lets a newcomer follow only what the game shows and times the first reward. */
+export function startGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "start",
+    "scripts/check-start.luau",
+    result.placeFile,
+    "RISEBRICK_START ",
+  );
+}
+
+/** Plays every rule of core/rules with simulated players. */
+export function mechanicsGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "mechanics",
+    "scripts/check-rules.luau",
+    result.placeFile,
+    "RISEBRICK_RULES ",
+  );
+}
+
+/** Plays authored scenarios and repeats them without the module they prove. */
+export function scenarioGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "scenario",
+    "scripts/check-scenarios.luau",
+    result.placeFile,
+    "RISEBRICK_SCENARIO ",
+    [result.scenarios!, join(result.projectDir, "src/shared/Config.json")],
+  );
+}
+
 export function deliveryGate(result: BuildResult): GateResult {
   return runEvidenceGate(
     "delivery",
@@ -252,6 +337,21 @@ export function runGates(result: BuildResult): GateResult[] {
   if (results.every((g) => g.ok)) results.push(entryGate(result));
   if (results.every((g) => g.ok)) results.push(customGate(result, true));
   if (results.every((g) => g.ok)) results.push(rulesGate(result));
+  if (results.every((g) => g.ok)) results.push(bootGate(result));
+  if (results.every((g) => g.ok)) results.push(clientGate(result));
+  if (results.every((g) => g.ok)) results.push(startGate(result));
+  if (results.every((g) => g.ok) && result.site) results.push(siteGate(result));
+  if (
+    results.every((g) => g.ok) &&
+    ["economy/rewards", "player/perks", "core/events", "economy/trade"].some(
+      (id) => result.order.includes(id),
+    )
+  )
+    results.push(extrasGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("core/rules"))
+    results.push(mechanicsGate(result));
+  if (results.every((g) => g.ok) && result.scenarios)
+    results.push(scenarioGate(result));
   if (results.every((g) => g.ok) && result.order.includes("economy/logistics"))
     results.push(deliveryGate(result));
   return results;
@@ -289,8 +389,7 @@ type LuauResults = {
   passed: number;
   failed: number;
   failures:
-    | { system: string; test: string; error: string }[]
-    | Record<string, never>;
+    { system: string; test: string; error: string }[] | Record<string, never>;
 };
 
 /** Runs every library test.luau with Lune and reads the machine-readable summary. */

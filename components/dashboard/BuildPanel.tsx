@@ -9,7 +9,10 @@ import { BlockScene, type BlockSceneTheme } from "@/components/pipeline/BlockSce
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { IconCheck } from "@/components/ui/icons";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
+import type { Build } from "@/lib/types";
 import { cn, formatTimer } from "@/lib/utils";
+import { cancelBuild } from "@/app/[lang]/dashboard/actions";
+import { buildError } from "./buildError";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 /** Demo run length (accelerated) and the example build time it counts up to. */
@@ -23,6 +26,38 @@ const DROP_SPAN = 5.2;
 export interface BuildRun {
   id: number;
   title: string;
+  /** Id of a real build. Without it the panel plays the labelled demo. */
+  build?: string;
+}
+
+/** Follows a real build until it ends. */
+function useBuild(id: string | undefined) {
+  const [build, setBuild] = useState<Build | null>(null);
+  const [now, setNow] = useState(0);
+  const over = build !== null && build.status !== "queued" && build.status !== "running";
+  useEffect(() => {
+    if (!id || over) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const ask = async () => {
+      try {
+        const res = await fetch(`/api/builds/${id}`, { cache: "no-store" });
+        if (res.ok && !stopped) setBuild(await res.json());
+      } catch {
+        // Offline for a moment. The build does not depend on this page.
+      }
+      if (!stopped) timer = setTimeout(ask, document.hidden ? 15000 : 2500);
+    };
+    void ask();
+    const clock = setInterval(() => setNow(Date.now()), 1000);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      clearInterval(clock);
+    };
+  }, [id, over]);
+  const end = build?.finished_at ? Date.parse(build.finished_at) : now;
+  return { build, seconds: build ? Math.max(0, Math.round((end - Date.parse(build.created_at)) / 1000)) : 0 };
 }
 
 type Preview = { src: string | null; scene: BlockSceneTheme };
@@ -32,11 +67,12 @@ type Preview = { src: string | null; scene: BlockSceneTheme };
  * Idle: the world you are describing, dimmed; it changes as you type.
  * Running: the world drops in block by block, bottom row first, while the
  * steps tick off. Done: ready to publish.
- * Demo only: nothing is generated yet; all of it is labelled as such.
+ * With `run.build` all of it follows the real build. Without it this is a demo
+ * and labelled as such.
  */
 export function BuildPanel({
   run,
-  steps,
+  steps: demoSteps,
   summary,
   preview,
   idleHint,
@@ -52,6 +88,12 @@ export function BuildPanel({
   const locale = useLanguage();
   const de = locale === "de";
   const reduced = usePrefersReducedMotion();
+  const { build, seconds } = useBuild(run?.build);
+  const live = Boolean(run?.build);
+  // Only what the engine really does. Icons and a look by a person are not part of it yet.
+  const steps = live
+    ? (de ? ["Idee verstanden", "Karte und Regeln geplant", "Spiel gebaut", "Automatisch geprüft"] : ["Idea understood", "Map and rules planned", "Game built", "Checked automatically"])
+    : demoSteps;
   const [progress, setProgress] = useState(0);
   // The panel is re-mounted per run, so this holds the world the run started with.
   const [locked] = useState(preview);
@@ -61,7 +103,7 @@ export function BuildPanel({
   const [tiles, setTiles] = useState<{ list: Tile[]; url: string } | null>(null);
 
   useEffect(() => {
-    if (!run) return;
+    if (!run || run.build) return;
     const start = performance.now();
     const total = reduced ? 600 : DEMO_MS;
     let raf = 0;
@@ -76,7 +118,7 @@ export function BuildPanel({
 
   // Cut the world into blocks once its image is there.
   useEffect(() => {
-    if (!run || reduced || !view.src) return;
+    if (!run || run.build || reduced || !view.src) return;
     const el = stage.current;
     const im = img.current;
     if (!el || !im) return;
@@ -92,10 +134,11 @@ export function BuildPanel({
     return () => im.removeEventListener("load", cut);
   }, [run, reduced, view.src]);
 
-  const p = run ? progress : 0;
-  const state: "idle" | "running" | "done" = !run ? "idle" : p >= 1 ? "done" : "running";
+  const p = !run ? 0 : live ? (build?.progress ?? 0) / 100 : progress;
+  const failed = live && (build?.status === "failed" || build?.status === "cancelled");
+  const state: "idle" | "running" | "done" = !run || failed ? "idle" : (live ? build?.status === "done" : p >= 1) ? "done" : "running";
   const active = Math.min(steps.length - 1, Math.floor(p * steps.length));
-  const curtain = state === "running" && !reduced && !view.src;
+  const curtain = state === "running" && !reduced && (live || !view.src);
 
   return (
     <div
@@ -150,7 +193,7 @@ export function BuildPanel({
 
         {/* No render for this world: a curtain lifts from the bottom instead */}
         {curtain && (
-          <div aria-hidden className="studs absolute inset-0 origin-top bg-[#0c0e12]" style={{ transform: `scaleY(${1 - p})` }}>
+          <div aria-hidden className={cn("studs absolute inset-0 origin-top bg-[#0c0e12]", live && "transition-transform duration-1000")} style={{ transform: `scaleY(${1 - p})` }}>
             <div className="absolute inset-x-0 bottom-0 h-[3px] bg-accent" />
           </div>
         )}
@@ -161,7 +204,7 @@ export function BuildPanel({
         {state !== "idle" && (
           <span className="tile-dark absolute top-3 left-3 !bg-[rgb(14_16_20/0.88)] px-3 py-1.5">
             <span className="sr-only">{de ? "Bauzeit" : "Build time"} </span>
-            <span className="text-display text-[15px] font-black text-fg tabular-nums">{formatTimer(p * EXAMPLE_SECONDS)}</span>
+            <span className="text-display text-[15px] font-black text-fg tabular-nums">{formatTimer(live ? seconds : p * EXAMPLE_SECONDS)}</span>
           </span>
         )}
 
@@ -175,7 +218,7 @@ export function BuildPanel({
               transition={{ duration: 0.35, ease: EASE }}
               className="tile-dark absolute inset-x-4 bottom-4 mx-auto max-w-[340px] !bg-[rgb(14_16_20/0.9)] px-4 py-2.5 text-center text-[14px] text-fg-2"
             >
-              {idleHint}
+              {failed ? buildError(build!, de) : idleHint}
             </m.p>
           )}
           {state === "running" && (
@@ -199,7 +242,7 @@ export function BuildPanel({
                       transition={{ duration: 0.35, ease: EASE }}
                       className="absolute inset-0 truncate text-[14px] font-semibold text-fg"
                     >
-                      {steps[active]}
+                      {live && (!build || build.status === "queued") ? (de ? "Wartet auf einen freien Platz" : "Waiting for a free slot") : steps[active]}
                     </m.span>
                   </AnimatePresence>
                 </span>
@@ -236,7 +279,7 @@ export function BuildPanel({
       </div>
 
       <div className="px-3.5 pt-5 pb-3 sm:px-4">
-        <p className="text-[13px] text-muted">{state === "idle" ? (de ? "Dein Spiel" : "Your game") : state === "running" ? (de ? "Wird gebaut" : "Building") : (de ? "Bereit zum Veröffentlichen" : "Ready to publish")}</p>
+        <p className="text-[13px] text-muted">{failed ? (de ? "Nicht fertig geworden" : "Not finished") : state === "idle" ? (de ? "Dein Spiel" : "Your game") : state === "running" ? (de ? "Wird gebaut" : "Building") : live ? (de ? "Automatisch geprüft, noch nicht von einem Menschen gespielt" : "Checked automatically, not played by a person yet") : (de ? "Bereit zum Veröffentlichen" : "Ready to publish")}</p>
         <p className="text-display mt-0.5 truncate text-[23px] font-black text-fg">{run?.title ?? (de ? "Noch ohne Namen" : "Untitled")}</p>
 
         <ol className="mt-5 grid gap-2 sm:grid-cols-2 sm:gap-x-5" aria-live="polite">
@@ -274,9 +317,13 @@ export function BuildPanel({
           {state === "done" && (
             <m.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: EASE }}>
               <div className="flex flex-wrap items-center gap-3 pt-5">
-                <Button disabled title={de ? "Kommt, sobald Roblox verbunden ist" : "Available once Roblox is connected"}>
-                  {de ? "Veröffentlichen" : "Publish"}
-                </Button>
+                {live ? (
+                  <ButtonLink href={`/api/builds/${run!.build}/file`}>{de ? "Datei laden" : "Download file"}</ButtonLink>
+                ) : (
+                  <Button disabled title={de ? "Kommt, sobald Roblox verbunden ist" : "Available once Roblox is connected"}>
+                    {de ? "Veröffentlichen" : "Publish"}
+                  </Button>
+                )}
                 <ButtonLink href={de ? "/de/dashboard/games" : "/en/dashboard/games"} variant="secondary">
                   {de ? "Meine Spiele" : "My games"}
                 </ButtonLink>
@@ -288,7 +335,22 @@ export function BuildPanel({
           )}
         </AnimatePresence>
 
-        <p className="mt-4 text-[12.5px] leading-relaxed text-subtle">{de ? "Demo: beschleunigt, es wird noch nichts gebaut oder veröffentlicht. Die Bauzeit ist ein Beispielwert." : "Accelerated demo. Nothing is built or published yet. Build time is illustrative."}</p>
+        {live && state === "done" && Boolean(build?.report?.notes?.length) && (
+          <ul className="mt-4 grid gap-1.5 text-[13.5px] leading-relaxed text-muted">
+            {build!.report!.notes!.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        )}
+        {(failed || (live && state === "running")) && (
+          <div className="pt-5">
+            <Button variant="secondary" onClick={() => (failed ? onReset() : void cancelBuild(run!.build!))}>
+              {failed ? (de ? "Idee ändern" : "Change the idea") : (de ? "Abbrechen" : "Cancel")}
+            </Button>
+          </div>
+        )}
+
+        <p className="mt-4 text-[12.5px] leading-relaxed text-subtle">{live && state !== "running" ? (de ? "Alle Spiele findest du unter Meine Spiele." : "You’ll find all of them under My games.") : live ? (de ? "Du kannst die Seite schließen, der Bau läuft weiter. Du findest ihn unter Meine Spiele." : "You can close this page. The build keeps running and shows up under My games.") : de ? "Demo: beschleunigt, es wird noch nichts gebaut oder veröffentlicht. Die Bauzeit ist ein Beispielwert." : "Accelerated demo. Nothing is built or published yet. Build time is illustrative."}</p>
       </div>
     </div>
   );

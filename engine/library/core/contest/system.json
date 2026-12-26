@@ -1,0 +1,15 @@
+{
+  "id": "core/contest",
+  "title": "Team contest",
+  "summary": "Two balanced teams hold rings in areas with the role arena. Whoever stands alone in a ring captures it, held rings score every second, the round ends at the goal or when time is up, then a new one starts. Entering the arena joins a team, leaving it ends the fight for that player. With player/combat installed players inside can also knock each other out and return at the base of their team. Server signals Joined(player,team), Captured(player,ring,team), Won(team or nil, players). Attributes Team and Wins on players, Score1, Score2, Team1, Team2, RoundNumber, RoundState and RoundTimeLeft on ReplicatedStorage.Trendforge. Do not combine with core/state rounds or core/survive.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal"],
+  "config": {
+    "seconds": { "type": "integer", "min": 30, "max": 900, "default": 150, "description": "Length of a round" },
+    "pause": { "type": "integer", "min": 3, "max": 60, "default": 10, "description": "Break before the next round" },
+    "goal": { "type": "integer", "min": 10, "max": 1000, "default": 100, "description": "Points that win a round early" },
+    "capture": { "type": "number", "min": 0.5, "max": 15, "default": 3, "description": "Seconds alone in a ring until it changes hands" },
+    "prize": { "type": "integer", "min": 0, "max": 1000, "default": 25, "description": "Coins for each winner when economy/currency is installed" },
+    "teams": { "type": "list", "maxItems": 2, "default": ["Blue", "Red"], "description": "Names of the two teams", "items": { "type": "string", "maxLength": 12, "description": "Name" } }
+  }
+}

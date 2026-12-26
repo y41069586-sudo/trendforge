@@ -1,9 +1,10 @@
 --!strict
-local S = {}
+local S = {} :: any
 local names: { [string]: string } =
 	{ care = "Clinic", repair = "Workshop", rest = "Lounge", travel = "Terminal", research = "Research" }
 local function marker(station: BasePart, title: string)
 	local tag = Instance.new("BillboardGui")
+	tag.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	tag.Size = UDim2.fromOffset(150, 29)
 	tag.AlwaysOnTop = true
 	tag.Enabled = false
@@ -11,7 +12,7 @@ local function marker(station: BasePart, title: string)
 	local text = Instance.new("TextLabel")
 	text.Size = UDim2.fromScale(1, 1)
 	text.Text = title
-	text.Font = Enum.Font.GothamBold
+	S.style:Sign(text)
 	text.TextScaled = true
 	text.BackgroundColor3 = Color3.fromRGB(20, 29, 44)
 	text.TextColor3 = Color3.fromRGB(255, 215, 100)
@@ -20,6 +21,8 @@ local function marker(station: BasePart, title: string)
 	return tag
 end
 function S:Init(cfg: any, ctx: any)
+	S.style = ctx.systems["ui/style"]
+	S.Delivered = ctx.shared["core/signal"].new()
 	local map = workspace:WaitForChild("Map") :: any
 	local root = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge")
 	local stops: { any } = {}
@@ -113,11 +116,16 @@ function S:Init(cfg: any, ctx: any)
 			elseif i > loop.sink then "Upgrade (-2)"
 			else "Process (+1)"
 		stop.tag = marker(stop.plot.House_Station, stop.name .. " / " .. label)
-		stop.prompt = ctx.systems["world/triggers"]:Prompt(stop.plot.House_Station, label, function()
+		stop.prompt = ctx.systems["world/triggers"]:Prompt(stop.plot.House_Station, label, function(p: Player)
 			if series and not series.playable() then
 				return
 			end
+			local before = loop.snapshot().score
 			if loop.advance(i) then
+				local gained = loop.snapshot().score - before
+				if gained > 0 then
+					S.Delivered:Fire(p, gained)
+				end
 				if series and loop.snapshot().done then
 					series.win(roundId)
 					return

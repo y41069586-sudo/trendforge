@@ -1,5 +1,7 @@
 # Risebrick Engine: Übergabe und Bauauftrag (Phase 5)
 
+> **Veraltet.** Was noch gilt, steht in `engine/README.md` („Rules for systems and games“), der Plan in `PLAN.md`. Diese Datei nicht mehr als Auftrag benutzen.
+
 Stand: 15.12.2026, Branch `claude/pensive-thompson-xc1jj1`.
 
 Diese Datei hat zwei Teile:

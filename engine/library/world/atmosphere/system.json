@@ -1,7 +1,7 @@
 {
   "id": "world/atmosphere",
   "title": "Atmosphäre und Licht",
-  "summary": "Setzt Tageszeit, Licht, Nebel, Farbstimmung und Himmel der ganzen Welt über ein Preset. Für jedes Spiel sinnvoll; für Horror mit preset=horror (dunkel, dichter Nebel, entsättigt). Andere Systeme können die Stimmung zur Laufzeit wechseln (z. B. Cutscene oder Kapitel) über ctx.systems[\"world/atmosphere\"]:Apply(presetName).",
+  "summary": "Sets time of day, light, fog, color mood and sky of the whole world from a preset. Useful in every game, preset=horror is dark, foggy and pale. Others can change the mood while playing with ctx.systems[\"world/atmosphere\"]:Apply(presetName), for example in a cutscene or a new chapter.",
   "genres": ["any"],
   "config": {
     "preset": {

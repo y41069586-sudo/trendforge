@@ -1,0 +1,55 @@
+{
+  "id": "player/perks",
+  "title": "Lasting advantages",
+  "summary": "Gives bought things their effect. Shop upgrades, game passes and products are listed with an effect: coins (factor on earnings), speed (factor on walking), bag (extra units for world/areas), trail (colour behind the player). Upgrades of one kind replace each other, passes multiply on top. Products pay coins once per purchase and are credited exactly once. Effects survive respawning and rejoining. Do not combine speed with player/abilities, which owns the walking speed.",
+  "genres": ["any"],
+  "dependsOn": ["core/save", "economy/currency", "economy/shop", "monetization/passes", "monetization/products"],
+  "config": {
+    "upgrades": {
+      "type": "list",
+      "maxItems": 30,
+      "default": [],
+      "description": "Effects of shop offers with the kind upgrade, by key",
+      "items": {
+        "type": "object",
+        "description": "One effect",
+        "fields": {
+          "key": { "type": "string", "maxLength": 40, "description": "Key of the offer" },
+          "effect": { "type": "enum", "values": ["coins", "speed", "bag", "trail"], "description": "What it does" },
+          "value": { "type": "number", "min": 0, "max": 100, "default": 1, "description": "Factor for coins and speed, units for bag" },
+          "color": { "type": "string", "maxLength": 6, "default": "ffd23f", "description": "Colour of a trail as hex" }
+        }
+      }
+    },
+    "passes": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "Effects of game passes by key",
+      "items": {
+        "type": "object",
+        "description": "One effect",
+        "fields": {
+          "key": { "type": "string", "maxLength": 40, "description": "Key of the pass" },
+          "effect": { "type": "enum", "values": ["coins", "speed", "bag", "trail"], "description": "What it does" },
+          "value": { "type": "number", "min": 0, "max": 100, "default": 1, "description": "Factor for coins and speed, units for bag" },
+          "color": { "type": "string", "maxLength": 6, "default": "ffd23f", "description": "Colour of a trail as hex" }
+        }
+      }
+    },
+    "products": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "Coins per purchase of a product",
+      "items": {
+        "type": "object",
+        "description": "One bundle",
+        "fields": {
+          "key": { "type": "string", "maxLength": 40, "description": "Key of the product" },
+          "coins": { "type": "integer", "min": 1, "max": 1000000000, "description": "Coins" }
+        }
+      }
+    }
+  }
+}

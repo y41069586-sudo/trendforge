@@ -1,5 +1,6 @@
 import { forecast, rates } from "./forecast.ts";
 import { learn, recall, guidance } from "./memory.ts";
+import { factsOf, prepare, type Looking, type Prepared } from "./prepare.ts";
 import {
   direct,
   storyboard,
@@ -16,31 +17,61 @@ import { compileDelivery, isDelivery } from "./delivery.ts";
 import { synthesize } from "./ownership.ts";
 import { intent, compareIntent, type Intent } from "./intent.ts";
 import { compileRoute } from "./route.ts";
-import { composeDraft } from "./room-plan.ts";
+import { complete } from "./complete.ts";
+import { dress, feeling } from "./style.ts";
+import { compileWorld, readBrief } from "./world-plan.ts";
+import { composeDraft, unknownPlaces } from "./room-plan.ts";
+import { loadPlaces } from "./places.ts";
+import {
+  designRequest,
+  keepPlace,
+  maxAttempts,
+  maxDesigns,
+  reviewDesign,
+} from "./place-design.ts";
 import { breakdown } from "./economics.ts";
 import { trendBrief, repeatedLoop } from "./trends.ts";
 import { knowledge } from "./knowledge.ts";
+import { platform } from "./principles.ts";
 import { direction, specialty } from "./direction.ts";
 import { reviewExperience } from "./experience-review.ts";
+import { adopt, measureWorld, readScene } from "./measure.ts";
+import { pictures } from "./world-pictures.ts";
+import { reviewWorld, type Finding as WorldFinding } from "./world-review.ts";
+import { repairWorld, type Attempt } from "./world-repair.ts";
 import { decision, audit, rubric } from "./quality.ts";
-import { manifest as available } from "./world.ts";
+import { World, manifest as available } from "./world.ts";
 import { clusters } from "./furnish.ts";
 import {
   appendFileSync,
   mkdirSync,
   readFileSync,
   readdirSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { converse, roles, owner, type Role } from "./agents.ts";
+import {
+  converse,
+  owner,
+  roles,
+  roleSchema,
+  withoutPlaces,
+  type Role,
+} from "./agents.ts";
 import { workspace } from "./tools.ts";
 import { deadline as clock } from "./deadline.ts";
 import { Rejected, type Model } from "./llm.ts";
-import { Contracts, CustomModule, GameSpec, parseSpec } from "./spec.ts";
+import {
+  Contracts,
+  CustomModule,
+  GameSpec,
+  parseSpec,
+  type Scenario,
+} from "./spec.ts";
 import { writeProject, slugify } from "./build.ts";
 import {
   libraryTestGate,
@@ -50,6 +81,7 @@ import {
   type GateResult,
 } from "./gates.ts";
 import { remember, searchSkills, reuse, reusableMechanic } from "./skills.ts";
+import { compileWith, inventGame, recallGame, type Lesson } from "./invent.ts";
 import { simulate } from "./simulation.ts";
 import { loadLibrary } from "./library.ts";
 import { searchLibrary, searchDocs } from "./reference.ts";
@@ -110,6 +142,11 @@ function finding(rule: string, line: string): Finding {
           selene: "Correct the reported Luau diagnostic",
           "luau-lsp": "Check Roblox types and narrow optionals",
           custom: "Fix the failing module without modifying its checks",
+          scenario:
+            "Fix the module or correct the route of the players. Keep every expectation",
+          mechanics:
+            "Correct the rule, its conditions or the thing it names so it can fire",
+          boot: "Fix the server code named in the trace",
           simulation: line.startsWith("simulatedAnimatedRooms")
             ? "Check server cue triggers, cooldown, client animation and cleanup"
             : "Correct objective order or progression",
@@ -135,10 +172,16 @@ type Event = {
 export type Options = {
   loop?: boolean;
   route?: boolean;
+  /** Builds an open world from the activities in the prompt, without a model. */
+  world?: boolean;
   model?: Model;
   signal?: AbortSignal;
   replayOnly?: boolean;
   specialists?: boolean;
+  /** Lets a model write missing abilities into a planned game instead of designing everything. On for real models. */
+  learn?: boolean;
+  /** Checks the exported world from planned viewpoints and tries local repairs. "full" also draws them. */
+  visual?: "quick" | "full";
   base?: string;
   onCost?: (cost: {
     usd: number;
@@ -146,6 +189,8 @@ export type Options = {
     outputTokens: number;
     unconfirmedUsd: number;
   }) => void;
+  /** Study real games first and build from the completed idea. */
+  look?: Looking;
   onStage?: (stage: string) => void;
 };
 type BuildRequest = z.output<typeof Request>;
@@ -153,7 +198,7 @@ const stripEntry = (prompt: string) =>
   prompt.replace(/^(?:lobby|ohne lobby|no lobby|without lobby)\s*:\s*/i, "");
 function classify(
   req: BuildRequest,
-  options: Pick<Options, "loop" | "route" | "replayOnly">,
+  options: Pick<Options, "loop" | "route" | "world" | "replayOnly">,
   model: boolean,
 ) {
   if (
@@ -165,6 +210,16 @@ function classify(
     );
   if (options.route && (req.trend || req.twist || model || options.replayOnly))
     throw Error("Route composition is offline only");
+  if (
+    options.world &&
+    (options.loop ||
+      options.route ||
+      req.trend ||
+      req.twist ||
+      model ||
+      options.replayOnly)
+  )
+    throw Error("World composition is offline only");
   const brief = stripEntry(req.prompt);
   const delivery =
     options.loop ??
@@ -172,9 +227,55 @@ function classify(
       !req.twist &&
       !model &&
       !options.route &&
+      !options.world &&
       !options.replayOnly &&
       isDelivery(brief));
   return { brief, delivery };
+}
+/** Repairs may correct where players go, never what a scenario demands. */
+function keepsExpectations(
+  before: Scenario,
+  after: Scenario[] | undefined,
+): boolean {
+  const demands = (s: Scenario) =>
+    JSON.stringify([
+      s.covers,
+      s.steps
+        .filter((t) => t.do === "expect")
+        .map(({ attribute, op, value }) => [attribute, op, value]),
+    ]);
+  const match = after?.find((s) => s.name === before.name);
+  return !!match && demands(match) === demands(before);
+}
+/** What a study found out about the game a prompt names. */
+const referenceOf = (prepared?: Prepared) =>
+  prepared?.reference?.parts.length
+    ? {
+        title: prepared.reference.title,
+        parts: prepared.reference.parts,
+        asked: prepared.reference.asked,
+      }
+    : undefined;
+/** A valid open layout for the actions of a brief, as a start for the model. */
+function outline(prompt: string) {
+  try {
+    const world = structuredClone(compileWorld(prompt).world) as World;
+    // The layout is the help. Hundreds of model parts would fill the whole context.
+    if (world.site) delete world.site.models;
+    for (const room of world.rooms) if (room.area) delete room.area.set;
+    return world;
+  } catch {
+    return undefined;
+  }
+}
+/** Whether the offline planner can answer everything a brief asks for. */
+export function buildable(
+  req: Pick<BuildRequest, "trend" | "twist">,
+  brief: string,
+) {
+  if (req.trend || req.twist) return false;
+  const { activities, open } = readBrief(brief);
+  return activities.length > 0 && !open.length;
 }
 function analyze(req: BuildRequest, analysis?: ReturnType<typeof trendBrief>) {
   return intent(
@@ -202,6 +303,7 @@ export function estimate(
   options: {
     base?: string;
     route?: boolean;
+    world?: boolean;
     loop?: boolean;
     paid?: boolean;
     fixture?: boolean;
@@ -236,8 +338,13 @@ export function estimate(
       compileRoute(brief);
       return "local-route";
     }
+    if (options.world) {
+      compileWorld(brief);
+      return "local-world";
+    }
     if (example(req.prompt)) return "example";
     if (reuse(skills, req.prompt)) return "skill-replay";
+    if (buildable(req, brief)) return "local-world";
     return "model";
   }
   const selected = route();
@@ -265,11 +372,22 @@ export async function generate(
   input: z.input<typeof Request>,
   options: Options = {},
 ) {
-  const req = Request.parse(input);
+  const asked = Request.parse(input);
   const { model } = options;
+  const prepared =
+    options.look && !asked.trend
+      ? await prepare(asked.prompt, {
+          ...options.look,
+          dir: join(options.base ?? root, "skills", "studies"),
+        })
+      : undefined;
+  const req = {
+    ...asked,
+    prompt: prepared?.brief.slice(0, 4000) ?? asked.prompt,
+  };
   const start = Date.now(),
     deadline = start + req.maxHours * 3600000;
-  const id = slugify(req.prompt).slice(0, 42) + "-" + randomUUID();
+  const id = slugify(asked.prompt).slice(0, 42) + "-" + randomUUID();
   const skills = join(options.base ?? root, "skills");
   const dir = join(options.base ?? join(root, "out"), id);
   mkdirSync(dir, { recursive: true });
@@ -362,6 +480,16 @@ export async function generate(
   const implementation = CustomModule.pick({ source: true }).strict();
   const mechanics: { name: string; origin: string; digest?: string }[] = [];
   const ledgerSources = new Map<string, string>();
+  // Designs this build may use. The world attaches the ones it names, agents
+  // only ever read their ids.
+  const placeDir = join(skills, "places");
+  let places = loadPlaces(placeDir);
+  const designs: {
+    label: string;
+    id?: string;
+    attempts: number;
+    findings: string[];
+  }[] = [];
   const memoryDir = join(skills, "memory");
   const drafts = new Map<number, GameSpec>();
   let memory: ReturnType<typeof recall> = { hits: [], ignored: 0 };
@@ -377,6 +505,46 @@ export async function generate(
   const notes: Record<string, z.infer<typeof specialty>> = {};
   let profile: ReturnType<typeof rubric> | undefined;
   let inspection: ReturnType<typeof audit> | undefined;
+  /** Lets the model design kinds of places the library does not know. */
+  async function designPlaces(level: unknown, theme: string) {
+    const world = World.safeParse((level as { world?: unknown }).world);
+    if (!model?.protocol || !world.success) return;
+    const open = unknownPlaces(world.data, places);
+    for (const task of open.slice(maxDesigns))
+      designs.push({ label: task.label, attempts: 0, findings: ["Limit"] });
+    for (const task of open.slice(0, maxDesigns)) {
+      const entry: (typeof designs)[number] = {
+        label: task.label,
+        attempts: 0,
+        findings: [],
+      };
+      designs.push(entry);
+      let last: { design: unknown; findings: string[] } | undefined;
+      while (entry.attempts < maxAttempts) {
+        entry.attempts++;
+        const answer = await ask(
+          "place-designer",
+          designRequest(task, theme, places, last),
+        );
+        const { findings, place, measured } = await local("place-check", () =>
+          reviewDesign(task, answer, places),
+        );
+        entry.findings = findings;
+        if (place) {
+          entry.id = place.id;
+          keepPlace(placeDir, place, {
+            build: id,
+            attempts: entry.attempts,
+            measured,
+          });
+          places = [...places, place];
+          break;
+        }
+        last = { design: answer, findings: findings.slice(0, 12) };
+      }
+      save("places.json", designs);
+    }
+  }
   async function ask(
     agent: string,
     data: unknown,
@@ -386,7 +554,16 @@ export async function generate(
       throw Error(
         "New prompt requires owner-approved model access. No paid call made.",
       );
-    if (directionPlan && agent !== "mechanic" && agent !== "asset-curator") {
+    if (
+      directionPlan &&
+      ![
+        "mechanic",
+        "asset-curator",
+        "place-designer",
+        "reader",
+        "inventor",
+      ].includes(agent)
+    ) {
       data = {
         ...(data as object),
         direction: brief(
@@ -587,6 +764,8 @@ export async function generate(
         return notes[agent];
       }
       if (agent === "mechanic") return implementation.parse(answer);
+      if (["place-designer", "reader", "inventor"].includes(agent))
+        return answer;
       const shape = roles[agent as Role].shape;
       const fields = z.record(z.string(), z.unknown()).parse(answer);
       if (
@@ -618,6 +797,22 @@ export async function generate(
   let gates: GateResult[] = [],
     issues: Finding[] = [],
     simulation: ReturnType<typeof simulate> | undefined;
+  let world:
+    | {
+        mode: string;
+        status: "repaired" | "rejected" | "kept";
+        source: string;
+        studio: string;
+        views: number;
+        attempts: Attempt[];
+        failures: string[];
+        open: WorldFinding[];
+      }
+    | undefined;
+  const learned: { used: string[]; lessons: Lesson[] } = {
+    used: [],
+    lessons: [],
+  };
   const history: Finding[][] = [];
   const reviews: Array<
     ReturnType<typeof reviewExperience> & { round: number }
@@ -632,11 +827,18 @@ export async function generate(
     const source = trend
       ? { kind: "trend", universeId: trend, mechanic: mechanic(trend) }
       : { kind: "prompt", prompt };
-    save("request.json", req);
+    save("request.json", asked);
+    if (prepared) save("study.json", prepared);
     save("guidance.json", knowledge(prompt));
     plan = await local("mechanic-planning", () => analyze(req, analysis));
     experts.push(...roster(req, plan, analysis));
     save("intent.json", plan);
+    const understood = readBrief(localBrief);
+    if (understood.homage || understood.notes.length)
+      save("reference.json", {
+        ...understood.homage,
+        choices: understood.notes,
+      });
     directionPlan = direct([prompt, twist].filter(Boolean).join(". "), plan);
     save("director.json", {
       ...directionPlan,
@@ -648,6 +850,11 @@ export async function generate(
       recall(memoryDir, current, treatment, [prompt, twist].join(" ")),
     );
     const play = plan.experience.play;
+    const roblox = platform(
+      [prompt, twist].filter(Boolean).join(". "),
+      plan.mechanics.map((m) => m.id),
+    );
+    save("platform.json", roblox);
     if (plan.flow) {
       const { checked, evidence, games } = references();
       const topics = new Set(plan.flow.options.map((option) => option.genre));
@@ -663,33 +870,60 @@ export async function generate(
       });
     }
     if (options.route) mode = "local-route";
+    if (options.world) mode = "local-world";
     if (delivery) mode = "local-delivery";
     let draft: unknown = delivery
       ? await local("delivery", () => compileDelivery(localBrief))
       : options.route
         ? await local("route", () => compileRoute(localBrief))
-        : await local("reference", () =>
-            trend || model?.protocol || options.replayOnly
-              ? undefined
-              : example(prompt),
-          );
+        : options.world
+          ? await local("world", () => compileWorld(localBrief))
+          : await local("reference", () =>
+              trend || model?.protocol || options.replayOnly
+                ? undefined
+                : example(prompt),
+            );
     if (!draft && !trend && !model?.protocol) {
       draft = reuse(skills, prompt);
       if (draft) mode = "skill-replay";
     }
     if (!draft && options.replayOnly)
       throw Error("No matching verified skill digest");
+    // What the engine learned before counts like a building block.
+    const abilityDir = join(skills, "abilities");
+    const recalled =
+      !draft && !options.replayOnly && !trend
+        ? await local("ability-search", () =>
+            recallGame(
+              abilityDir,
+              localBrief,
+              [asked.prompt, twist].filter(Boolean).join(". "),
+              referenceOf(prepared),
+            ),
+          )
+        : undefined;
+    if (recalled && !recalled.open.length && !twist) {
+      draft = await local("world", () =>
+        compileWith(recalled.base, recalled.use),
+      );
+      mode = "local-world";
+      learned.used = recalled.use.map((a) => a.id);
+    }
+    if (!draft && !model && !prepared?.blocked && buildable(req, localBrief)) {
+      draft = await local("world", () => compileWorld(localBrief));
+      mode = "local-world";
+    }
     const route = delivery
       ? "local-delivery"
-      : options.route
-        ? "local-route"
-        : mode === "skill-replay"
-          ? "skill-replay"
-          : draft
-            ? "example"
-            : model?.fixture
-              ? "test-model"
-              : "model";
+      : mode === "local-route" ||
+          mode === "local-world" ||
+          mode === "skill-replay"
+        ? mode
+        : draft
+          ? "example"
+          : model?.fixture
+            ? "test-model"
+            : "model";
     estimateBeforeBuild = forecast(
       req,
       route,
@@ -701,12 +935,38 @@ export async function generate(
       Buffer.byteLength([prompt, twist].filter(Boolean).join(". ")),
     );
     save("estimate.json", estimateBeforeBuild);
+    if (
+      !draft &&
+      model?.protocol &&
+      (options.learn ?? !model.fixture) &&
+      !trend
+    ) {
+      const game = await inventGame({
+        prompt: [asked.prompt, twist].filter(Boolean).join(". "),
+        reference: referenceOf(prepared)?.title,
+        facts: prepared && factsOf(prepared),
+        folder: abilityDir,
+        dir,
+        build: id,
+        ask,
+        local,
+        save,
+      });
+      if (game) {
+        draft = game.spec;
+        mode = "local-world";
+        learned.used = game.use.map((a) => a.id);
+        learned.lessons = game.lessons;
+      }
+    }
     if (!draft) {
       mode = model?.fixture ? "test-model" : "model";
       const design = await ask("designer", {
         play,
         flow: plan.flow,
         guidance: knowledge(prompt),
+        platform: roblox,
+        reference: prepared && factsOf(prepared),
         constraints: {
           excluded: plan.excluded,
           conflicts: plan.conflicts,
@@ -723,15 +983,18 @@ export async function generate(
         controls: play.controls,
         feedback: play.feedback,
         exclusions: plan.excluded,
+        platform: roblox,
+        reference: prepared && factsOf(prepared),
         flow: plan.flow,
         prompt,
         twist,
-        task: "Choose systems, monetization, multiplayer, story and measurable tests. Plan playable spaces around the mechanics. Hints are tentative. Preserve the full prompt, including unrecognized requests and exclusions. For each missing deterministic gameplay rule, define a reusable mechanics contract with stable name and purpose, and ordered scalar call checks including success, denial and boundary cases. Cover novel mechanics outside the hints. These modules own server state and accept validated inputs. For exclusive ownership, set strategy to ownership with methods (resource string, actor number) returning boolean. Include contention, invalid release, valid release and reacquisition. For a pure integer formula set strategy to formula. Provide a single method with 1 or 2 integer inputs and integer outputs. Cover every tuple in a contiguous range with each axis varying and at most 32 checks. For a per-account session balance starting at zero with one permanent session unlock, use strategy ledger. Give 2-4 commands (server-selected account string, positive integer amount) returning the new balance or -1 on denial. Include earning before and after unlock (optionally doubled), insufficient funds, a successful and a duplicate unlock, and any ordinary or unlock-only spending or earning. Demonstrate success for each command and account isolation. Omit strategy for all other behaviors. Use an empty list only when no standalone logic is needed.",
+        task: "Choose systems, monetization, multiplayer, story and measurable tests. Install fx/feel in every game with the mood that fits the setting, it answers events of the other systems with sound, music, particles and camera on its own. Install ui/style in every game with an interface. look is a suggestion read from the prompt. Change it until every font, color and the presence fit this one idea, no two games should look alike and a horror game never gets a loud display. Install ui/guide when players follow goals, with first false for games about searching. Plan playable spaces around the mechanics. Hints are tentative. Preserve the full prompt, including unrecognized requests and exclusions. For each missing deterministic gameplay rule, define a reusable mechanics contract with stable name and purpose, and ordered scalar call checks including success, denial and boundary cases. Cover novel mechanics outside the hints. These modules own server state and accept validated inputs. For exclusive ownership, set strategy to ownership with methods (resource string, actor number) returning boolean. Include contention, invalid release, valid release and reacquisition. For a pure integer formula set strategy to formula. Provide a single method with 1 or 2 integer inputs and integer outputs. Cover every tuple in a contiguous range with each axis varying and at most 32 checks. For a per-account session balance starting at zero with one permanent session unlock, use strategy ledger. Give 2-4 commands (server-selected account string, positive integer amount) returning the new balance or -1 on denial. Include earning before and after unlock (optionally doubled), insufficient funds, a successful and a duplicate unlock, and any ordinary or unlock-only spending or earning. Demonstrate success for each command and account isolation. Omit strategy for all other behaviors. Use an empty list only when no standalone logic is needed.",
         hints: plan.mechanics.map(({ id, systems, check }) => ({
           id,
           systems,
           check,
         })),
+        look: feeling([prompt, twist].filter(Boolean).join(". ")),
         economyHypothesis: plan.production?.assumptions,
         design,
         systems: [...library.values()].map((s) => s.id),
@@ -814,19 +1077,28 @@ export async function generate(
       const manifest = available
         .filter((a) => a.verified)
         .map(({ key, type, mount }) => ({ key, type, mount }));
-      const level = await ask("level-builder", {
-        entry: plan.flow?.start,
-        spawn: play.spawn,
-        staging: play.staging,
-        exclusions: plan.excluded,
-        spaces: plan.spaces,
-        task: "Design the playable footprint around the requested actions. For outdoor networks set world.outdoor, use bare adjacent yard cells with no openAir, lift, lock, furniture, props or pickups. Use pad 64–96 for terminal plots with optional building (studio, workshop, pavilion). Choose layout hall, left, right or court for zero, one or two furnished side rooms accessed from the forecourt, and architecture timber, moderne or foundry independently. For functional interiors add activity (care, repair, research, travel, rest) to a building. For a shared station restoration objective include world/triggers with stations true and ui/hud, without story/objectives. For natural relief use natural true and spacing 192. Only level links at that spacing can use bend from -12 to 12. Other cells form road junctions. Keep slopes at most 25 percent and one floor per step with spacing 160. For a single airport use openAir instead. Do not invent rooms for outdoor traversal. For interiors, describe the purpose of each room and choose functional dressing.groups or individual mounted items. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
-        manifest,
-        clusters,
-        architecture,
-        design,
-        schema: z.toJSONSchema(roles["level-builder"]),
-      });
+      const level = withoutPlaces(
+        await ask("level-builder", {
+          outline: outline(prompt),
+          entry: plan.flow?.start,
+          spawn: play.spawn,
+          staging: play.staging,
+          exclusions: plan.excluded,
+          spaces: plan.spaces,
+          task: "Design the playable footprint around the requested actions. When play happens in the open (racing, flying, jump courses, collecting, plots), use world.site: rooms are plain yards with an area (role, size, turn towards the arriving player) and routes carry the play with ordered gates. world/checkpoints runs gated routes, world/areas runs the roles collect, sell, shop, unlock, plot and finish, vehicle/garage parks cars on tracks and planes on runways. Keep areas 8 studs apart and off the routes, end trails and courses at an area's edge and height. outline is a checked layout for these actions. Start from it and change what the prompt asks for, or omit site for interiors. For outdoor networks set world.outdoor, use bare adjacent yard cells with no openAir, lift, lock, furniture, props or pickups. Use pad 64–96 for terminal plots with optional building (studio, workshop, pavilion). Choose layout hall, left, right or court for zero, one or two furnished side rooms accessed from the forecourt, and architecture timber, moderne or foundry independently. For functional interiors add activity (care, repair, research, travel, rest) to a building. For a shared station restoration objective include world/triggers with stations true and ui/hud, without story/objectives. For natural relief use natural true and spacing 192. Only level links at that spacing can use bend from -12 to 12. Other cells form road junctions. Keep slopes at most 25 percent and one floor per step with spacing 160. For a single airport use openAir instead. Do not invent rooms for outdoor traversal. For interiors, describe the purpose of each room and set dressing.scheme to composed with dressing.groups naming its main use first and an optional second use (waiting, study, care, rest, sterile, supplies, power, industrial, storage, lounge, transit, dispatch, approach for yards). This places complete working areas. When a room is another kind of place, set groups to the id of a fitting entry in places. If none fits, omit groups and state the purpose, a designer then creates that place. Add individual items only for story clues. Reserve a 6 stud cross through the middle. Use emptyReason for intentional negative space. Return world using only approved manifest keys. If no map is needed, omit world.",
+          manifest,
+          places: places.map(({ id, purpose, open }) => ({
+            id,
+            purpose,
+            open,
+          })),
+          clusters,
+          architecture,
+          design,
+          schema: roleSchema("level-builder"),
+        }),
+      );
+      await designPlaces(level, (design as GameSpec).meta?.theme ?? "");
       const glue = await ask("programmer", {
         camera: play.camera,
         narrative: play.narrative,
@@ -841,7 +1113,7 @@ export async function generate(
         implementationHints: plan.mechanics
           .filter((m) => m.custom)
           .map(({ id, custom, check }) => ({ id, custom, check })),
-        task: "Return custom modules and configured systems. Use ctx.systems and ctx.shared inside Init(self,cfg,ctx). Use search_library with each exact system id to check method signatures and signals on the correct side before calling them. Provide playable original glue. For ordered story goals, use story/objectives with world/triggers, Card pickup prompts, world/doors and room zones. Fire the named scenes for the declared audience. Include checks for every module. Use call for pure exported functions (dot notation), count for library method calls by Init or Start.",
+        task: "Return custom modules and configured systems. Use ctx.systems and ctx.shared inside Init(self,cfg,ctx). Use search_library with each exact system id to check method signatures and signals on the correct side before calling them. Provide playable original glue. For ordered story goals, use story/objectives with world/triggers, Card pickup prompts, world/doors and room zones. Fire the named scenes for the declared audience. Include checks for every module. Use call for pure exported functions (dot notation), count for library method calls by Init or Start. Prefer core/rules over new code when its events and effects express the behavior, and place things for it in world.site areas. For every server module add a scenario that covers it: players join, act on real parts of the level and expect the resulting attributes. Publish important state as attributes so it can be observed. Include a refused action. A scenario must fail when its module is switched off.",
         architecture,
         level,
         pitch: (design as GameSpec).meta?.pitch,
@@ -851,7 +1123,7 @@ export async function generate(
           const s = library.get(u.id);
           return [u.id, s?.summary, s?.config];
         }),
-        schema: z.toJSONSchema(GameSpec.pick({ custom: true, systems: true })),
+        schema: roleSchema("programmer"),
       });
       const curated = model?.protocol
         ? await ask("asset-curator", {
@@ -877,6 +1149,9 @@ export async function generate(
           version: 3,
         },
       ) as GameSpec;
+      // A forgotten look follows the idea instead of a house style.
+      if (Array.isArray(combined.systems))
+        dress(combined, [prompt, twist].filter(Boolean).join(". "));
       draft = modules.length
         ? { ...combined, custom: [...modules, ...(combined.custom ?? [])] }
         : combined;
@@ -889,18 +1164,66 @@ export async function generate(
       gates = [];
       let spec: GameSpec | undefined;
       try {
-        if (options.route || mode === "model" || mode === "test-model") {
-          const plan = await local("room-planning", () => composeDraft(draft));
-          if (plan?.changes.length) {
+        if (
+          options.route ||
+          mode === "local-world" ||
+          mode === "model" ||
+          mode === "test-model"
+        ) {
+          const plan = await local("room-planning", () =>
+            composeDraft(draft, places),
+          );
+          if (plan?.changes.length || plan?.attached) {
             save("room-plan-" + round + ".json", plan.changes);
             draft = plan.draft;
           }
         }
         spec = await local("validation", () => parseSpec(draft));
+        let incomplete = "";
+        // Roles plan the mechanic. What a whole game also needs is added here,
+        // and the opening flight follows every change of the world.
+        if (
+          options.route ||
+          mode === "local-world" ||
+          mode === "model" ||
+          mode === "test-model"
+        ) {
+          const valid = spec;
+          const whole = await local("completion", () => {
+            try {
+              const next = complete(
+                structuredClone(valid),
+                [prompt, twist].filter(Boolean).join(". "),
+              );
+              return parseSpec(next);
+            } catch (error) {
+              // The game as designed still counts, the report names what it lacks.
+              incomplete = (error as Error).message;
+              return valid;
+            }
+          });
+          draft = spec = whole;
+        }
         if (model?.protocol && !spec.tests.length)
           throw Error("Architect must provide acceptance tests");
-        if (model?.protocol && spec.custom.some((m) => !m.checks?.length))
+        if (
+          model?.protocol &&
+          mode !== "local-world" &&
+          spec.custom.some((m) => !m.checks?.length)
+        )
           throw Error("Custom module missing checks");
+        const unplayed = spec.custom.find(
+          (m) =>
+            m.side === "server" &&
+            !m.isolated &&
+            !spec!.scenarios?.some((s) => s.covers === m.name),
+        );
+        if (model?.protocol && !model.fixture && unplayed)
+          throw Error(
+            "Server module " +
+              unplayed.name +
+              " needs a scenario that covers it",
+          );
         if (delivery) {
           const config = spec.systems.find(
             (s) => s.id === "economy/logistics",
@@ -996,6 +1319,12 @@ export async function generate(
           simulate(spec!, {
             ...gates.find((g) => g.gate === "rules")?.evidence,
             ...gates.find((g) => g.gate === "custom")?.evidence,
+            ...gates.find((g) => g.gate === "boot")?.evidence,
+            ...gates.find((g) => g.gate === "site")?.evidence,
+            ...gates.find((g) => g.gate === "mechanics")?.evidence,
+            ...gates.find((g) => g.gate === "client")?.evidence,
+            ...gates.find((g) => g.gate === "start")?.evidence,
+            ...gates.find((g) => g.gate === "scenario")?.evidence,
           }),
         );
         gates.push(simulation.gate);
@@ -1003,7 +1332,14 @@ export async function generate(
         save("layout-" + round + ".json", inspection);
         for (const issue of inspection.findings)
           issues.push(finding("world", issue));
-        const review = { round, ...reviewExperience(spec, inspection) };
+        const review = {
+          round,
+          ...reviewExperience(
+            spec,
+            inspection,
+            gates.find((g) => g.gate === "start")?.evidence,
+          ),
+        };
         reviews.push(review);
         save("experience-review-" + round + ".json", review);
         const concerns = review.notes.filter((n) => n.severity === "review");
@@ -1021,11 +1357,17 @@ export async function generate(
           "Studio playthrough and screenshots",
           "originality review",
         ];
+        for (const l of learned.lessons.filter((l) => !l.kept))
+          pending.push("Not learned yet: " + l.title);
+        if (incomplete)
+          pending.push("Not completed as a whole game: " + incomplete);
         if (mode === "model" || mode === "test-model") {
           pending.push(
             "First interaction playtest: " + plan.experience.play.check,
           );
           if (plan.review) pending.push("Unresolved prompt interpretation");
+          for (const d of designs.filter((d) => !d.id))
+            pending.push("Place without a design: " + d.label);
           for (const row of coverage)
             pending.push("Mechanic playtest: " + row.id);
         }
@@ -1054,6 +1396,86 @@ export async function generate(
             ...finding(note.rule, note.path + ": " + note.evidence),
             suggestion: note.suggestion,
           });
+        }
+        if (!issues.length && options.visual && spec.world) {
+          const checked = spec;
+          const repair = await local("world-review", () =>
+            repairWorld(checked, measureWorld),
+          );
+          const folder = join(dir, "project");
+          // Measured geometry is not enough. The changed world has to pass the
+          // same gates and simulation before it replaces the working build.
+          const next = repair.changed
+            ? await local("world-gates", () => adopt(dir, repair.spec))
+            : undefined;
+          const accepted = !!next?.accepted;
+          if (next?.accepted) {
+            const names = new Set(next.gates.map((g) => g.gate));
+            gates = [...next.gates, ...gates.filter((g) => !names.has(g.gate))];
+            simulation = next.simulation;
+            inspection = next.layout;
+            reviews[reviews.length - 1] = { round, ...next.review };
+            spec = repair.spec;
+            drafts.set(round, spec);
+            save("spec.json", spec);
+            save("layout-" + round + ".json", inspection);
+            save("experience-review-" + round + ".json", reviews.at(-1));
+          }
+          const open = accepted ? repair.open : repair.before.findings;
+          world = {
+            mode: options.visual,
+            status: accepted
+              ? "repaired"
+              : repair.changed
+                ? "rejected"
+                : "kept",
+            source: "exported geometry",
+            studio: "ungesehen",
+            views: repair.before.stats.length,
+            attempts: repair.attempts,
+            failures: next?.failures.slice(0, 10) ?? [],
+            open,
+          };
+          save("world-review.json", world);
+          pending.push(
+            ...open.map(
+              (f) =>
+                "World " +
+                f.rule +
+                " " +
+                (f.room || f.subject) +
+                ": " +
+                f.evidence,
+            ),
+          );
+          if (options.visual === "full") {
+            const versions = accepted
+              ? [
+                  { dir: join(dir, "project-before"), spec: checked },
+                  { dir: folder, spec },
+                ]
+              : [{ dir: folder, spec: checked }];
+            const drawn = await local("world-pictures", () =>
+              versions.map((v) => {
+                const scene = readScene(
+                  join(v.dir, "game.rbxlx"),
+                  join(v.dir, "geometry.json"),
+                );
+                const review = reviewWorld(v.spec, scene, audit(v.spec));
+                return { dir: v.dir, scene, review };
+              }),
+            );
+            await pictures(
+              drawn,
+              accepted
+                ? repair.attempts
+                    .filter((a) => a.accepted)
+                    .map((a) => a.finding)
+                : open,
+              6,
+              join(dir, "world.png"),
+            );
+          }
         }
         if (!issues.length) {
           if (!trend && !options.route && !delivery)
@@ -1169,10 +1591,10 @@ export async function generate(
           fields: Object.fromEntries(
             Object.keys(fields.shape).map((k) => [
               k,
-              previous[k as keyof GameSpec],
+              (withoutPlaces(previous) as GameSpec)[k as keyof GameSpec],
             ]),
           ),
-          schema: z.toJSONSchema(fields),
+          schema: roleSchema(role),
           issues: issues
             .filter((i) => i.rule !== "unfinished-copy" && owner(i) === role)
             .slice(0, 10),
@@ -1182,12 +1604,15 @@ export async function generate(
             systems: previous.systems?.map((s) => s.id),
           },
         });
-        const next = Object.assign({}, previous, patch);
+        const next = Object.assign({}, previous, withoutPlaces(patch));
         if (
           previous.tests?.length &&
           JSON.stringify(next.tests) !== JSON.stringify(previous.tests)
         )
           throw Error("Changed acceptance tests");
+        for (const s of previous.scenarios ?? [])
+          if (!keepsExpectations(s, next.scenarios))
+            throw Error("Changed scenario expectations");
         for (const m of previous.custom ?? []) {
           if (!m.checks?.length) continue;
           const match = next.custom?.find(
@@ -1247,6 +1672,7 @@ export async function generate(
     place,
     coverage,
     mechanics,
+    learned,
     quality: profile
       ? decision(
           id,
@@ -1262,6 +1688,7 @@ export async function generate(
     pending,
     history,
     reviews,
+    world,
     gates,
     issues,
     simulation,

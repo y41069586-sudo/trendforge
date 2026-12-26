@@ -18,6 +18,7 @@ const normalize = (s: string) => s.trim().replace(/\s+/gu, " ").toLowerCase();
 export function reviewExperience(
   spec: GameSpec,
   layout: ReturnType<typeof audit>,
+  newcomer: Record<string, unknown> = {},
 ) {
   const notes: Note[] = [];
   function copy(path: string, value: string, owner: Role) {
@@ -116,5 +117,35 @@ export function reviewExperience(
       suggestion:
         "Compare the first and last cycle in play. Verify that a choice, challenge or reward changes.",
     });
+  // Measured with a simulated newcomer. A sandbox may do without a goal, so
+  // these stay questions for the playtest.
+  if (newcomer.newcomerMeasured === 1) {
+    const goal = Number(newcomer.firstGoalSeconds);
+    const reward = Number(newcomer.firstRewardSeconds);
+    const note = (evidence: string, suggestion: string) =>
+      notes.push({
+        owner: "designer",
+        path: "design.coreLoop",
+        severity: "review",
+        rule: "first-minute",
+        evidence,
+        suggestion,
+      });
+    if (goal < 0 && reward < 0)
+      note(
+        "No goal on screen and no reaction in three minutes of simulated play",
+        "State one first goal or confirm that this is a sandbox without goals.",
+      );
+    else if (reward < 0 || reward > 60)
+      note(
+        `First result after ${reward < 0 ? "more than 180" : reward} simulated seconds`,
+        "Move the first rewarding action closer to the spawn. Early exits count against a game on Roblox.",
+      );
+    if (newcomer.newcomerNeededTeam === 1 && reward >= 0)
+      note(
+        "A single player got no result until others joined",
+        "Give players who arrive first something to do alone, or gather them before the start.",
+      );
+  }
   return { objectives: spec.story.length, longestRun, notes };
 }

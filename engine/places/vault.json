@@ -1,0 +1,208 @@
+{
+ "open": false,
+ "id": "Vault",
+ "words": [
+  "vault",
+  "bank vault",
+  "strongroom",
+  "treasury",
+  "tresor",
+  "tresorraum",
+  "schatzkammer"
+ ],
+ "purpose": "Strongroom where money, gold and deposit boxes are stored and guarded",
+ "models": [
+  {
+   "key": "DepositWall",
+   "mount": "floor",
+   "parts": [
+    "0 3.8 0 6.2 7.6 1.2 4d565e Metal",
+    "-2.25 1.1 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "-1.89 1.1 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "-0.75 1.1 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "-0.39 1.1 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "0.75 1.1 0.66 1.34 1.6 0.16 b08d3c Metal",
+    "1.11 1.1 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "2.25 1.1 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "2.61 1.1 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "-2.25 2.9 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "-1.89 2.9 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "-0.75 2.9 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "-0.39 2.9 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "0.75 2.9 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "1.11 2.9 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "2.25 2.9 0.66 1.34 1.6 0.16 b08d3c Metal",
+    "2.61 2.9 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "-2.25 4.7 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "-1.89 4.7 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "-0.75 4.7 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "-0.39 4.7 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "0.75 4.7 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "1.11 4.7 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "2.25 4.7 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "2.61 4.7 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "-2.25 6.5 0.66 1.34 1.6 0.16 b08d3c Metal",
+    "-1.89 6.5 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "-0.75 6.5 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "-0.39 6.5 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "0.75 6.5 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "1.11 6.5 0.8 0.28 0.28 0.16 2b333b Metal roundZ",
+    "2.25 6.5 0.66 1.34 1.6 0.16 9aa4ab Metal",
+    "2.61 6.5 0.8 0.28 0.28 0.16 2b333b Metal roundZ"
+   ]
+  },
+  {
+   "key": "VaultGate",
+   "mount": "floor",
+   "parts": [
+    "0 4.6 0 9.4 9.2 0.7 5b656d Metal",
+    "0 4.7 0.6 7.6 7.6 0.7 97a1a8 Metal roundZ",
+    "0 4.7 1.05 6 6 0.4 6f7a82 Metal roundZ",
+    "0 4.7 1.35 2 2 0.4 e3b23c Metal roundZ",
+    "0 4.7 1.5 4.2 0.34 0.3 e3b23c Metal",
+    "0 4.7 1.52 0.34 4.2 0.32 e3b23c Metal",
+    "-3.2 2.2 0.55 0.8 0.8 0.6 2b333b Metal roundZ",
+    "3.2 2.2 0.55 0.8 0.8 0.6 2b333b Metal roundZ",
+    "-3.2 7.2 0.55 0.8 0.8 0.6 2b333b Metal roundZ",
+    "3.2 7.2 0.55 0.8 0.8 0.6 2b333b Metal roundZ"
+   ]
+  },
+  {
+   "key": "GoldPallet",
+   "mount": "floor",
+   "parts": [
+    "0 0.3 0 4.6 0.6 3.4 7a4e2d Wood",
+    "-1.53 0.95 -0.75 0.94 0.6 1.4 e3b23c Metal",
+    "-1.53 0.95 0.75 0.94 0.6 1.4 e3b23c Metal",
+    "-0.51 0.95 -0.75 0.94 0.6 1.4 e3b23c Metal",
+    "-0.51 0.95 0.75 0.94 0.6 1.4 e3b23c Metal",
+    "0.51 0.95 -0.75 0.94 0.6 1.4 e3b23c Metal",
+    "0.51 0.95 0.75 0.94 0.6 1.4 e3b23c Metal",
+    "1.53 0.95 -0.75 0.94 0.6 1.4 e3b23c Metal",
+    "1.53 0.95 0.75 0.94 0.6 1.4 e3b23c Metal",
+    "-1.02 1.57 -0.75 0.94 0.6 1.4 f0c550 Metal",
+    "-1.02 1.57 0.75 0.94 0.6 1.4 f0c550 Metal",
+    "0 1.57 -0.75 0.94 0.6 1.4 f0c550 Metal",
+    "0 1.57 0.75 0.94 0.6 1.4 f0c550 Metal",
+    "1.02 1.57 -0.75 0.94 0.6 1.4 f0c550 Metal",
+    "1.02 1.57 0.75 0.94 0.6 1.4 f0c550 Metal",
+    "-0.51 2.19 -0.75 0.94 0.6 1.4 e3b23c Metal",
+    "-0.51 2.19 0.75 0.94 0.6 1.4 e3b23c Metal",
+    "0.51 2.19 -0.75 0.94 0.6 1.4 e3b23c Metal",
+    "0.51 2.19 0.75 0.94 0.6 1.4 e3b23c Metal"
+   ]
+  },
+  {
+   "key": "CashBlock",
+   "mount": "floor",
+   "parts": [
+    "-1.2 0.55 -0.75 1.12 1.06 1.4 5c8a55 SmoothPlastic",
+    "-1.2 0.55 -0.75 0.3 1.1 1.44 efe4c6",
+    "-1.2 0.55 0.75 1.12 1.06 1.4 5c8a55 SmoothPlastic",
+    "-1.2 0.55 0.75 0.3 1.1 1.44 efe4c6",
+    "0 0.55 -0.75 1.12 1.06 1.4 5c8a55 SmoothPlastic",
+    "0 0.55 -0.75 0.3 1.1 1.44 efe4c6",
+    "0 0.55 0.75 1.12 1.06 1.4 5c8a55 SmoothPlastic",
+    "0 0.55 0.75 0.3 1.1 1.44 efe4c6",
+    "1.2 0.55 -0.75 1.12 1.06 1.4 5c8a55 SmoothPlastic",
+    "1.2 0.55 -0.75 0.3 1.1 1.44 efe4c6",
+    "1.2 0.55 0.75 1.12 1.06 1.4 5c8a55 SmoothPlastic",
+    "1.2 0.55 0.75 0.3 1.1 1.44 efe4c6",
+    "-1.2 1.67 -0.75 1.12 1.06 1.4 6f9a63 SmoothPlastic",
+    "-1.2 1.67 -0.75 0.3 1.1 1.44 efe4c6",
+    "-1.2 1.67 0.75 1.12 1.06 1.4 6f9a63 SmoothPlastic",
+    "-1.2 1.67 0.75 0.3 1.1 1.44 efe4c6",
+    "0 1.67 -0.75 1.12 1.06 1.4 6f9a63 SmoothPlastic",
+    "0 1.67 -0.75 0.3 1.1 1.44 efe4c6",
+    "0 1.67 0.75 1.12 1.06 1.4 6f9a63 SmoothPlastic",
+    "0 1.67 0.75 0.3 1.1 1.44 efe4c6",
+    "1.2 1.67 -0.75 1.12 1.06 1.4 6f9a63 SmoothPlastic",
+    "1.2 1.67 -0.75 0.3 1.1 1.44 efe4c6",
+    "1.2 1.67 0.75 1.12 1.06 1.4 6f9a63 SmoothPlastic",
+    "1.2 1.67 0.75 0.3 1.1 1.44 efe4c6"
+   ]
+  },
+  {
+   "key": "DialSafe",
+   "mount": "floor",
+   "parts": [
+    "0 1.9 0 3 3.4 2.6 3b464f Metal",
+    "0 1.9 1.36 2.5 2.9 0.2 54616b Metal",
+    "-0.4 2.2 1.5 0.9 0.9 0.2 c9ced2 Metal roundZ",
+    "0.6 1.7 1.5 0.8 0.2 0.2 e3b23c Metal",
+    "-1.2 0.12 -1 0.3 0.24 0.3 2b333b Metal",
+    "1.2 0.12 -1 0.3 0.24 0.3 2b333b Metal",
+    "-1.2 0.12 1 0.3 0.24 0.3 2b333b Metal",
+    "1.2 0.12 1 0.3 0.24 0.3 2b333b Metal"
+   ]
+  },
+  {
+   "key": "TellerGlass",
+   "mount": "floor",
+   "parts": [
+    "0 1.6 0 8 3.2 2 6b4a34 Wood",
+    "0 3.3 0 8.4 0.24 2.4 d9d2c2 Marble",
+    "-2.7 4.9 0.3 2.3 3 0.12 9cc7cf Glass",
+    "-3.98 4.9 0.3 0.2 3 0.3 e3b23c Metal",
+    "0 4.9 0.3 2.3 3 0.12 9cc7cf Glass",
+    "-1.33 4.9 0.3 0.2 3 0.3 e3b23c Metal",
+    "2.7 4.9 0.3 2.3 3 0.12 9cc7cf Glass",
+    "1.32 4.9 0.3 0.2 3 0.3 e3b23c Metal",
+    "3.97 4.9 0.3 0.2 3 0.3 e3b23c Metal",
+    "0 6.5 0.3 8.2 0.24 0.36 e3b23c Metal"
+   ]
+  },
+  {
+   "key": "BeamFence",
+   "mount": "floor",
+   "parts": [
+    "-2.9 2.6 0 0.4 5.2 0.4 2b333b Metal",
+    "2.9 2.6 0 0.4 5.2 0.4 2b333b Metal",
+    "0 0.9 0 5.5 0.1 0.1 ff3b30 Neon",
+    "0 2.1 0 5.5 0.1 0.1 ff3b30 Neon",
+    "0 3.3 0 5.5 0.1 0.1 ff3b30 Neon",
+    "0 4.5 0 5.5 0.1 0.1 ff3b30 Neon"
+   ]
+  },
+  {
+   "key": "RopeLine",
+   "mount": "floor",
+   "parts": [
+    "-2.4 0.12 0 1.1 0.24 1.1 e3b23c Metal round",
+    "-2.4 1.6 0 0.24 3 0.24 e3b23c Metal round",
+    "-2.4 3.2 0 0.46 0.46 0.46 e3b23c Metal ball",
+    "2.4 0.12 0 1.1 0.24 1.1 e3b23c Metal round",
+    "2.4 1.6 0 0.24 3 0.24 e3b23c Metal round",
+    "2.4 3.2 0 0.46 0.46 0.46 e3b23c Metal ball",
+    "0 2.55 0 4.6 0.3 0.3 a83232 Fabric"
+   ]
+  },
+  {
+   "key": "BillCounter",
+   "mount": "surface",
+   "parts": [
+    "0 0.5 0 1.7 1 1.2 d3d6d4",
+    "0 1.12 -0.2 1.2 0.3 0.7 6f9a63",
+    "0.3 0.62 0.62 0.8 0.3 0.08 87f4a0 Neon"
+   ]
+  }
+ ],
+ "zones": [
+  "DepositWall 3.4 .8 0; DepositWall 9.7 .8 0; GoldPallet 3.4 5 0; CashBlock 9 5 0; Trolley 5.6 9 1; DialSafe 1.6 9 3; PanelLight 6 6 1; CareChart 0 5 3 5; HazardMat 6 7.6 0",
+  "TellerGlass 6 6 0; SwivelChair 3.6 3.4 0; SwivelChair 8 3.4 0; FileCabinets 4 1.2 0; +BillCounter -1.6 0; KeyRack 9.6 0 0 5; Clock 0 5 3 7; WallScreen 4.4 0 0 7.4; PanelLight 6 6 1; RopeLine 6 10.4 0",
+  "DialSafe 2 1.6 0; DialSafe 5.6 1.6 0; DialSafe 9.2 1.6 0; WritingDesk 7 7 2; +BillCounter -1 0; +DeskLight 1.4 0; SwivelChair 7 4.6 0; CashBlock 1.9 7 3; Alarm 0 10.4 3 7; Telemetry 5.6 0 0 6.6; PanelLight 6 6 1",
+  "BeamFence 6 9.8 0; GoldPallet 3 3 0; GoldPallet 8.8 3 0; DepositWall .8 0 3; CashBlock 6 6.6 0; Extinguisher 10.6 0 0 4.4; WallScreen 6 0 0 6.2; PanelLight 6 6 1; HazardMat 6 7.6 0; StripLight 6 2 0"
+ ],
+ "edge": "DialSafe 6 1.5 0; Telemetry 6 0 0 6; CashBlock 10 2 0; Alarm 0 6 3 7; Trolley 1.4 7 3; PanelLight 5 8 1",
+ "focus": [
+  "VaultGate 0 .9 0",
+  "DepositWall 0 .8 0; Alarm 0 0 0 9"
+ ],
+ "floor": {
+  "material": "Marble",
+  "base": "3a4046",
+  "aisle": "6d7378",
+  "wall": "7d8489",
+  "dado": "5a4a2a"
+ }
+}

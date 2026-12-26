@@ -1,0 +1,170 @@
+{
+ "open": false,
+ "id": "ThroneHall",
+ "words": [
+  "throne room",
+  "throne hall",
+  "throne",
+  "castle",
+  "palace",
+  "great hall",
+  "thronsaal",
+  "schloss",
+  "burg",
+  "rittersaal",
+  "palast"
+ ],
+ "purpose": "Royal hall with throne, columns, banners and a feast table",
+ "models": [
+  {
+   "key": "RoyalThrone",
+   "mount": "floor",
+   "parts": [
+    "0 0.4 0.6 5.6 0.8 5.4 8f8a80 Marble",
+    "0 1.1 0.2 5 0.6 4 a8a297 Marble",
+    "0 2.4 0.2 3.2 2 2.6 7a1f2b Fabric",
+    "0 5.8 -1.3 3.6 6.4 0.6 e3b23c Metal",
+    "0 5.6 -0.95 2.8 5.2 0.2 8d2433 Fabric",
+    "-1.85 3 0.2 0.6 1.8 2.8 e3b23c Metal",
+    "-1.85 4.1 1.3 0.8 0.8 0.8 f3cf63 Metal ball",
+    "-1.6 9.3 -1.3 0.7 0.9 0.7 f3cf63 Metal ball",
+    "1.85 3 0.2 0.6 1.8 2.8 e3b23c Metal",
+    "1.85 4.1 1.3 0.8 0.8 0.8 f3cf63 Metal ball",
+    "1.6 9.3 -1.3 0.7 0.9 0.7 f3cf63 Metal ball",
+    "0 9.3 -1.3 1.2 1.2 0.5 c8324a Glass ball"
+   ]
+  },
+  {
+   "key": "StoneColumn",
+   "mount": "floor",
+   "parts": [
+    "0 0.4 0 3 0.8 3 8f8a80 Marble",
+    "0 1 0 2.6 0.5 2.6 b5afa3 Marble round",
+    "0 5.6 0 2 9 2 c4beb1 Marble round",
+    "0 10.1 0 2.6 0.5 2.6 b5afa3 Marble round",
+    "0 10.6 0 3 0.6 3 8f8a80 Marble"
+   ]
+  },
+  {
+   "key": "RoyalBanner",
+   "mount": "wall",
+   "parts": [
+    "0 7 0.2 3.4 0.3 0.3 e3b23c Metal roundX",
+    "0 3.9 0.1 2.8 6 0.12 7a1f2b Fabric",
+    "0 3.9 0.18 2 5.4 0.06 97303f Fabric",
+    "0 4.6 0.24 1.3 1.3 0.1 e3b23c Metal roundZ",
+    "0 4.6 0.3 0.7 0.7 0.08 7a1f2b Fabric roundZ",
+    "0 0.8 0.12 2.8 0.24 0.18 e3b23c Metal"
+   ]
+  },
+  {
+   "key": "KnightArmor",
+   "mount": "floor",
+   "parts": [
+    "0 0.3 0 2.2 0.6 2 6b655c Marble",
+    "-0.45 1.7 0 0.6 2.3 0.7 9aa4ab Metal round",
+    "0.45 1.7 0 0.6 2.3 0.7 9aa4ab Metal round",
+    "0 3.8 0 1.8 2 1.1 a9b3ba Metal",
+    "0 5.4 0 1 1.2 1 9aa4ab Metal ball",
+    "0 5.4 0.46 0.8 0.16 0.2 16191d",
+    "-1.1 4.5 0 0.8 0.8 0.9 8b959c Metal ball",
+    "-1.1 3.4 0.1 0.46 1.8 0.5 9aa4ab Metal round",
+    "1.1 4.5 0 0.8 0.8 0.9 8b959c Metal ball",
+    "1.1 3.4 0.1 0.46 1.8 0.5 9aa4ab Metal round",
+    "1.1 3.6 0.7 0.16 6 0.16 7a4e2d Wood round",
+    "1.1 6.9 0.7 0.5 1 0.14 c9ced2 Metal",
+    "0 6.2 0 0.3 0.6 0.9 a83232 Fabric"
+   ]
+  },
+  {
+   "key": "FeastTable",
+   "mount": "floor",
+   "parts": [
+    "-2.8 1.3 0 0.7 2.6 2 7a4e2d Wood",
+    "2.8 1.3 0 0.7 2.6 2 7a4e2d Wood",
+    "0 2.75 0 8 0.3 3 a06a3c Wood",
+    "0 2.94 0 8.04 0.08 1.2 7a1f2b Fabric",
+    "0 3.2 0 1.6 0.4 1 e3b23c Metal round",
+    "0 3.6 0 0.9 0.9 0.9 b5562f SmoothPlastic ball",
+    "-2.6 3.05 0.9 0.9 0.14 0.9 c9ced2 Metal round",
+    "-2.6 3.4 -0.7 0.36 0.8 0.36 e3b23c Metal round",
+    "2.6 3.05 0.9 0.9 0.14 0.9 c9ced2 Metal round",
+    "2.6 3.4 -0.7 0.36 0.8 0.36 e3b23c Metal round",
+    "0 1.3 -2.5 7 0.3 1.1 7a4e2d Wood",
+    "0 1.3 2.5 7 0.3 1.1 7a4e2d Wood",
+    "-2.6 0.6 -2.5 0.5 1.2 0.9 7a4e2d Wood",
+    "2.6 0.6 -2.5 0.5 1.2 0.9 7a4e2d Wood",
+    "-2.6 0.6 2.5 0.5 1.2 0.9 7a4e2d Wood",
+    "2.6 0.6 2.5 0.5 1.2 0.9 7a4e2d Wood"
+   ]
+  },
+  {
+   "key": "CandleTree",
+   "mount": "floor",
+   "parts": [
+    "0 0.12 0 2 0.24 2 e3b23c Metal round",
+    "0 2.8 0 0.3 5.4 0.3 e3b23c Metal round",
+    "0 4.6 0 2.8 0.2 0.2 e3b23c Metal",
+    "-1.3 4.95 0 0.36 0.6 0.36 e8dcc0 SmoothPlastic round",
+    "-1.3 5.4 0 0.26 0.34 0.26 ffba54 Neon ball",
+    "0 5.75 0 0.36 0.6 0.36 e8dcc0 SmoothPlastic round",
+    "0 6.2 0 0.26 0.34 0.26 ffba54 Neon ball",
+    "1.3 4.95 0 0.36 0.6 0.36 e8dcc0 SmoothPlastic round",
+    "1.3 5.4 0 0.26 0.34 0.26 ffba54 Neon ball"
+   ]
+  },
+  {
+   "key": "RoseWindow",
+   "mount": "wall",
+   "parts": [
+    "0 3 0 6 6 0.4 8f8a80 Marble roundZ",
+    "0 3 0.12 5.2 5.2 0.3 27406e Glass roundZ",
+    "1.7 3 0.2 1.4 1.4 0.3 c8324a Glass roundZ",
+    "0.85 4.472 0.2 1.4 1.4 0.3 e0a83a Glass roundZ",
+    "-0.85 4.472 0.2 1.4 1.4 0.3 3f8f6d Glass roundZ",
+    "-1.7 3 0.2 1.4 1.4 0.3 c8324a Glass roundZ",
+    "-0.85 1.528 0.2 1.4 1.4 0.3 e0a83a Glass roundZ",
+    "0.85 1.528 0.2 1.4 1.4 0.3 3f8f6d Glass roundZ",
+    "0 3 0.24 1.5 1.5 0.3 f3cf63 Neon roundZ"
+   ]
+  },
+  {
+   "key": "FireBowl",
+   "mount": "floor",
+   "parts": [
+    "0 0.5 0 1.8 1 1.8 4a4640 Slate round",
+    "0 1.7 0 0.8 1.6 0.8 5c574f Slate round",
+    "0 2.8 0 2.8 0.8 2.8 4a4640 Metal round",
+    "0 3.5 0 1.8 1.4 1.8 ff8a2b Neon ball",
+    "0.2 4.1 0.1 1 1 1 ffd257 Neon ball"
+   ]
+  },
+  {
+   "key": "RoyalCarpet",
+   "mount": "decal",
+   "parts": [
+    "0 0.03 0 5 0.06 11 7a1f2b Fabric",
+    "-2.3 0.05 0 0.3 0.06 11 e3b23c Fabric",
+    "2.3 0.05 0 0.3 0.06 11 e3b23c Fabric"
+   ]
+  }
+ ],
+ "zones": [
+  "RoyalThrone 6 4 0; RoyalBanner 1.8 0 0 4; RoyalBanner 10 0 0 4; KnightArmor 1.3 5 3; KnightArmor 10.6 5 1; CandleTree 1.4 8.4 3; FireBowl 10 9.6 0; RoyalCarpet 6 6.2 0",
+  "FeastTable 6.8 7.2 0; StoneColumn 1.6 1.6 0; RoseWindow 6 0 0 4.6; CandleTree 10.4 1.8 0; RoyalBanner 0 6 3 4; FireBowl 6 1.8 0; WarmPendant 6.8 7.2 0; KnightArmor 1.3 8 3",
+  "StoneColumn 2 2 0; KnightArmor 5.6 1.4 0; KnightArmor 9 1.4 0; RoyalBanner 7.4 0 0 4.6; FireBowl 6 6 0; WaitingBench 1.4 7 3; CandleTree 2 10.6 0; FramedPicture 0 7 3 6; StoneColumn 9.8 9.8 0; AreaRug 6 6.4 0",
+  "LibraryShelf 2.6 .9 0; LibraryShelf 7.4 .9 0; CandleTree 10.8 1.4 0; Sofa 1.8 6 3; WritingDesk 6.4 6 2; +Ledger -1 0; +Candle 1.4 0; VisitorChair 6.4 3.6 0; RoyalBanner 0 9.6 3 4; AreaRug 6 6.4 0; WarmPendant 6 6 0; FireBowl 1.7 10 0"
+ ],
+ "edge": "StoneColumn 5.4 1.8 0; CandleTree 1.4 1.4 0; RoyalBanner 9 0 0 4; KnightArmor 1.4 6 3; RoyalBanner 0 9 3 4; FireBowl 10 1.8 0",
+ "focus": [
+  "RoseWindow 0 0 0 5; WaitingBench 0 1.4 0",
+  "RoyalBanner 0 0 0 4; KnightArmor -2.6 1.4 0; KnightArmor 2.6 1.4 0"
+ ],
+ "floor": {
+  "material": "Marble",
+  "base": "6d665c",
+  "aisle": "8d1f30",
+  "wall": "9b9384",
+  "dado": "5b4a35"
+ }
+}

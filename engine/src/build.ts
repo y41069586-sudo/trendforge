@@ -44,6 +44,10 @@ export type BuildResult = {
   rewardSource?: string;
   accountSource?: string;
   ready?: { minimum: number; capacity: number };
+  /** An open world with areas and routes. */
+  site?: boolean;
+  /** File with the scenarios to play. */
+  scenarios?: string;
 };
 
 export function slugify(title: string): string {
@@ -171,6 +175,10 @@ export function writeProject(
         name,
         side,
         checks: checks ?? [],
+        // Its scenario runs Start on the full emulated server instead of stubs.
+        // Nothing to assert here: scenarios and the client gate run it in full.
+        covered: !checks?.length && !isolated && (side === "client" || !!spec.scenarios?.some((s) => s.covers === name)),
+        played: !checks?.some((c) => c.kind === "count") && !!spec.scenarios?.some((s) => s.covers === name),
       })),
     ),
   );
@@ -215,7 +223,7 @@ export function writeProject(
         StarterPlayerScripts: { Trendforge: { $path: "src/client" } },
       },
       Workspace: spec.world
-        ? workspaceFor(spec.world, spec.assets)
+        ? workspaceFor(spec.world, spec.assets, configs["ui/style"]?.title as string, "world/skin" in configs)
         : {
             Baseplate: {
               $className: "Part",
@@ -245,13 +253,17 @@ export function writeProject(
     JSON.stringify(project, null, 2),
   );
 
+  const scenarios = spec.scenarios?.length ? join(projectDir, "scenarios.json") : undefined;
+  if (scenarios) writeFileSync(scenarios, JSON.stringify(spec.scenarios, null, 2));
   return {
+    scenarios,
     projectDir,
     placeFile: join(projectDir, "game.rbxlx"),
     order: fullOrder,
     rewardSource,
     accountSource,
     ready,
+    site: !!spec.world?.site,
   };
 }
 

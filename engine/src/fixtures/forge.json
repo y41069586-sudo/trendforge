@@ -1,0 +1,105 @@
+{
+ "open": false,
+ "id": "Forge",
+ "words": [
+  "blacksmith",
+  "forge",
+  "smithy",
+  "schmiede"
+ ],
+ "purpose": "Smithy where iron is heated, hammered and quenched",
+ "models": [
+  {
+   "key": "ForgeHearth",
+   "mount": "floor",
+   "parts": [
+    "0 1.4 0 5.6 2.8 4.2 6b5a4e Brick",
+    "0 2.95 0.1 4.2 0.3 3 2b2320 Slate",
+    "0 3.2 0.1 3.4 0.4 2.2 ff7a26 Neon",
+    "0 6.6 -1.2 5.2 7.2 1.6 6b5a4e Brick",
+    "0 5.4 0.3 5.4 1 3 5a4a40 Brick"
+   ]
+  },
+  {
+   "key": "AnvilStump",
+   "mount": "floor",
+   "parts": [
+    "0 0.9 0 2.2 1.8 2.2 6b4629 Wood round",
+    "0 2.1 0 1 0.7 0.9 4a5157 Metal",
+    "0 2.7 0 2.8 0.6 1.1 5b636a Metal",
+    "-1.8 2.75 0 1 0.46 0.6 5b636a Metal roundX"
+   ]
+  },
+  {
+   "key": "QuenchBarrel",
+   "mount": "floor",
+   "parts": [
+    "0 1.4 0 2.4 2.8 2.4 7a4e2d Wood round",
+    "0 2.84 0 2 0.1 2 3f7f99 Glass round",
+    "0 0.6 0 2.54 0.24 2.54 3a3f44 Metal round",
+    "0 2.2 0 2.54 0.24 2.54 3a3f44 Metal round"
+   ]
+  },
+  {
+   "key": "SwordRack",
+   "mount": "wall",
+   "parts": [
+    "0 1.7 0 5 3.4 0.24 5a3a22 Wood",
+    "-1.8 2 0.24 0.24 2.4 0.12 c9ced2 Metal",
+    "-1.8 0.75 0.24 0.8 0.2 0.24 e3b23c Metal",
+    "-0.6 2 0.24 0.24 2.4 0.12 c9ced2 Metal",
+    "-0.6 0.75 0.24 0.8 0.2 0.24 e3b23c Metal",
+    "0.6 2 0.24 0.24 2.4 0.12 c9ced2 Metal",
+    "0.6 0.75 0.24 0.8 0.2 0.24 e3b23c Metal",
+    "1.8 2 0.24 0.24 2.4 0.12 c9ced2 Metal",
+    "1.8 0.75 0.24 0.8 0.2 0.24 e3b23c Metal"
+   ]
+  },
+  {
+   "key": "BellowsFrame",
+   "mount": "floor",
+   "parts": [
+    "-0.9 1.2 -1.5 0.3 2.4 0.3 5a3a22 Wood",
+    "0.9 1.2 -1.5 0.3 2.4 0.3 5a3a22 Wood",
+    "-0.9 1.2 1.5 0.3 2.4 0.3 5a3a22 Wood",
+    "0.9 1.2 1.5 0.3 2.4 0.3 5a3a22 Wood",
+    "0 2.5 0 2.4 0.3 3.8 7a4e2d Wood",
+    "0 3.1 0 2 1 3.2 8a5630 Fabric",
+    "0 3.7 0 2.4 0.3 3.8 7a4e2d Wood",
+    "0 2.9 2.2 0.4 0.4 1 3a3f44 Metal roundZ"
+   ]
+  },
+  {
+   "key": "HammerRail",
+   "mount": "wall",
+   "parts": [
+    "0 1.6 0 4.4 0.4 0.3 5a3a22 Wood",
+    "-1.5 0.8 0.2 0.2 1.9 0.2 a06a3c Wood",
+    "-1.5 -0.2 0.2 0.8 0.5 0.4 5b636a Metal",
+    "-0.5 0.8 0.2 0.2 1.9 0.2 a06a3c Wood",
+    "-0.5 -0.2 0.2 0.8 0.5 0.4 5b636a Metal",
+    "0.5 0.8 0.2 0.2 1.9 0.2 a06a3c Wood",
+    "0.5 -0.2 0.2 0.8 0.5 0.4 5b636a Metal",
+    "1.5 0.8 0.2 0.2 1.9 0.2 a06a3c Wood",
+    "1.5 -0.2 0.2 0.8 0.5 0.4 5b636a Metal"
+   ]
+  }
+ ],
+ "zones": [
+  "ForgeHearth 6 2.4 0; BellowsFrame 1.6 3 0; HammerRail 10 0 0 5; QuenchBarrel 10.2 2 0; AnvilStump 6 8 0; WarmPendant 6 8 0",
+  "WritingDesk 5 1.6 0; +Ledger 0 0; SwordRack 5 0 0 5.4; Crate 10 2 0; QuenchBarrel 1.6 7 0; Stool 5 5 0; WarmPendant 6 6 0; HammerRail 0 7 3 6",
+  "AnvilStump 6 6 0; ToolTower 2 1.4 0; SwordRack 7 0 0 5; Pallet 7 2 0; +BoxPile 0 0; BellowsFrame 2 7 0; WarmPendant 6 6 0",
+  "LibraryShelf 3 .9 0; Crate 7.4 1.8 0; Crate 10.2 1.8 0; SwordRack 0 6 3 5; QuenchBarrel 1.8 9.6 0; WaitingBench 6 6 0; WarmPendant 6 6 0"
+ ],
+ "edge": "QuenchBarrel 1.6 1.6 0; SwordRack 6 0 0 5; Crate 9 1.8 0; HammerRail 0 6 3 6",
+ "focus": [
+  "SwordRack 0 0 0 5; AnvilStump 0 2 0"
+ ],
+ "floor": {
+  "material": "Cobblestone",
+  "base": "4b4541",
+  "aisle": "6a625b",
+  "wall": "7f7062",
+  "dado": "4a3426"
+ }
+}

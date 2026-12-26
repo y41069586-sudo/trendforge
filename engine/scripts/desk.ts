@@ -1,0 +1,165 @@
+/**
+ * Lets a person or an assistant answer the questions of the engine through
+ * files, so a full model build can be tried without an API key:
+ *
+ *   npm run desk -- start <folder> "<idea>"     runs the build, keep it open
+ *   npm run desk -- next <folder>               prints the next open question
+ *   npm run desk -- next <folder> answer.json   answers it, prints the next one
+ *
+ * An answer is {"final": …} or {"tools": [{"name", "input"}]}. The engine checks
+ * it exactly like the answer of a paid model. Nothing here uses a paid API.
+ */
+import { createHash } from "node:crypto";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { join, resolve } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { type Model, type Turn, sizeOf } from "../src/llm.ts";
+import { generate } from "../src/pipeline.ts";
+
+const tokens = (text: string) => Math.ceil(Buffer.byteLength(text) / 3.6);
+/** Readers must never see half a file. */
+function put(file: string, text: string) {
+  writeFileSync(file + ".part", text);
+  renameSync(file + ".part", file);
+}
+type Answer = { final?: unknown; tools?: { name: string; input: unknown }[] };
+function parse(text: string): Answer {
+  const answer = JSON.parse(text) as Answer | null;
+  if (!answer || (!("final" in answer) && !Array.isArray(answer.tools)))
+    throw Error('Expected {"final": …} or {"tools": [{"name", "input"}]}');
+  return answer;
+}
+
+export function desk(folder: string, note: (line: string) => void): Model {
+  return {
+    name: "answered-through-files",
+    protocol: "messages",
+    reserve(text: string) {
+      const input = Buffer.byteLength(text) + 4096;
+      if (input > sizeOf(JSON.parse(text) as Turn).context)
+        throw Error("Context limit");
+      return { tokens: input + 40000, usd: 0 };
+    },
+    async complete(text: string, signal: AbortSignal) {
+      const { system, messages, tools } = JSON.parse(text) as Turn;
+      const first = String(messages[0].content);
+      const agent = (JSON.parse(first) as { agent: string }).agent;
+      const id = createHash("sha256").update(first).digest("hex").slice(0, 6);
+      const talk = `${agent.replace(/[^\w-]/g, "_")}-${id}`;
+      const n = (messages.length + 1) / 2;
+      const last = messages.at(-1)!.content;
+      mkdirSync(join(folder, talk), { recursive: true });
+      put(
+        join(folder, talk, `${n}.request.json`),
+        JSON.stringify(
+          n === 1
+            ? { system, tools, message: JSON.parse(first) }
+            : { tool_results: last },
+          null,
+          1,
+        ),
+      );
+      note(`question ${talk} ${n}`);
+      const file = join(folder, talk, `${n}.answer.json`);
+      while (!existsSync(file)) {
+        signal.throwIfAborted();
+        await sleep(300);
+      }
+      const answer = parse(readFileSync(file, "utf8"));
+      const content = answer.tools
+        ? answer.tools.map((tool, i) => ({
+            type: "tool_use" as const,
+            id: `${talk}-${n}-${i}`,
+            name: tool.name,
+            input: tool.input,
+          }))
+        : [{ type: "text" as const, text: JSON.stringify(answer.final) }];
+      return {
+        text: answer.tools ? "" : JSON.stringify(answer.final),
+        content,
+        stop: answer.tools ? "tool_use" : "end_turn",
+        input: tokens(text),
+        output: tokens(JSON.stringify(content)),
+        usd: 0,
+      };
+    },
+  } as Model;
+}
+
+/** The newest question nobody has answered yet. */
+export function open(folder: string) {
+  if (!existsSync(folder)) return undefined;
+  return readdirSync(folder)
+    .flatMap((talk) =>
+      readdirSync(join(folder, talk))
+        .filter((name) => /^\d+\.request\.json$/.test(name))
+        .map((name) => join(folder, talk, name)),
+    )
+    .filter((file) => !existsSync(file.replace(".request.", ".answer.")))
+    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
+}
+export function answer(folder: string, text: string) {
+  const question = open(folder);
+  if (!question) throw Error("There is no open question");
+  parse(text);
+  put(question.replace(".request.", ".answer."), text);
+}
+
+async function main([command, target, extra]: string[]) {
+  if (!target || !["start", "next"].includes(command))
+    throw Error('Use: start <folder> "<idea>" or next <folder> [answer.json]');
+  const base = resolve(target);
+  const box = join(base, "questions");
+  const log = join(base, "events.log");
+  if (command === "start") {
+    if (!extra) throw Error("Which game should be built?");
+    if (existsSync(log)) throw Error("This folder was used before");
+    mkdirSync(box, { recursive: true });
+    const note = (line: string) => {
+      appendFileSync(log, line + "\n");
+      console.log(line);
+    };
+    try {
+      const { dir, report } = await generate(
+        { prompt: extra, maxTokens: 2_000_000, maxHours: 6, repairs: 3 },
+        {
+          base,
+          model: desk(box, note),
+          specialists: true,
+          onStage: (stage) => note(`stage ${stage}`),
+        },
+      );
+      note(`END ${report.status} ${dir}`);
+    } catch (error) {
+      note(`END failed: ${(error as Error).message}`);
+      process.exitCode = 1;
+    }
+    return;
+  }
+  if (extra) answer(box, readFileSync(extra, "utf8"));
+  const until = Date.now() + 90_000;
+  for (;;) {
+    const question = open(box);
+    if (question)
+      return console.log(`${question}\n${readFileSync(question, "utf8")}`);
+    const line = existsSync(log)
+      ? readFileSync(log, "utf8").trim().split("\n").at(-1)!
+      : "not started";
+    if (line.startsWith("END ")) return console.log(line);
+    if (Date.now() > until)
+      return console.log(`Still working (${line}). Call this again.`);
+    await sleep(300);
+  }
+}
+if (process.argv[1] === fileURLToPath(import.meta.url))
+  await main(process.argv.slice(2));

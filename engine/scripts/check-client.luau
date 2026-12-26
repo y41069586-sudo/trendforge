@@ -1,0 +1,374 @@
+--!strict
+-- Runs the client code of any exported game for one player: every system starts,
+-- the title screen can be left, all places are visited, bound keys are pressed
+-- and the interface is measured on a phone and a desktop screen.
+local process = require("@lune/process")
+local serde = require("@lune/serde")
+local emulator = require("./emulator")
+local clients = require("./client")
+local world = emulator.open(process.args[1])
+local r = emulator.roblox
+local spawn = world.workspace:FindFirstChild("SpawnLocation").CFrame + r.Vector3.new(0, 3, 0)
+local findings: { string } = {}
+local function complain(text: string)
+	if #findings < 12 and not table.find(findings, text) then
+		table.insert(findings, text)
+	end
+end
+local function settled(when: string)
+	assert(#world.errors == 0, when .. ": " .. tostring(world.errors[1]))
+	for _, line in world.warnings do
+		-- Services that are missing offline may say so, everything else is a bug.
+		local offline = line:find("lookup unavailable", 1, true) or line:find("release unconfirmed", 1, true)
+		assert(offline, when .. ": " .. line)
+	end
+end
+
+local screens = {
+	-- Safe area of a small phone in landscape, and a laptop window.
+	{ name = "phone", w = 667, h = 375 },
+	{ name = "desktop", w = 1280, h = 720 },
+}
+local widest, texts = 0, 0
+-- Average width of a letter against the text size, wider than usual fonts only.
+local wide: { [string]: number } = {
+	Arcade = 1,
+	Michroma = 0.72,
+	Code = 0.55,
+	SpecialElite = 0.55,
+	LuckiestGuy = 0.56,
+	FredokaOne = 0.53,
+}
+-- Interfaces that share the screen may not cover each other or leave it.
+local function measure(client: any, when: string)
+	for _, s in screens do
+		local solid = {}
+		for _, b in client.rects(s.w, s.h) do
+			if b.name:find(".Skin", 1, true) then
+				-- Relief and light, nothing to read or press.
+				continue
+			end
+			local words = b.text ~= "" and b.textClear < 0.9
+			if not words and (b.clear > 0.85 or b.w >= s.w * 0.95 and b.h >= s.h * 0.8) then
+				continue
+			end
+			if words then
+				texts += 1
+				local size = if b.scaled then math.min(b.maxText, math.max(b.minText, b.h * 0.42)) else b.textSize
+				if size < 12 then
+					complain(`{b.name} has text below 12 pixels on a {s.name}`)
+				end
+				-- Rough width of a bold line, wrapped over the lines that fit.
+				local lines = math.max(1, math.floor(b.h / (size * 1.2)))
+				local smallest = if b.scaled then math.max(b.minText, 9) else size
+				local room = if b.scaled then math.max(1, math.floor(b.h / (smallest * 1.15))) else lines
+				if utf8.len(b.text) * smallest * (wide[b.bold] or 0.5) > b.w * room * 1.05 then
+					complain(`{b.name} cannot show "{b.text:sub(1, 30)}" on a {s.name}`)
+				end
+			end
+			local tall = not b.scrolled and (b.y < -2 or b.y + b.h > s.h + 2)
+			if tall or not b.scrolled and (b.x < -2 or b.x + b.w > s.w + 2) then
+				complain(`{b.name} leaves the {s.name} screen {when}`)
+			end
+			if not b.scrolled then
+				table.insert(solid, b)
+			end
+		end
+		widest = math.max(widest, #solid)
+		for n, a in solid do
+			for m = n + 1, #solid do
+				local b = solid[m]
+				local top = a.name:match("^[^.]+")
+				if top == b.name:match("^[^.]+") or math.abs(a.layer - b.layer) >= 900 then
+					continue
+				end
+				local w = math.min(a.x + a.w, b.x + b.w) - math.max(a.x, b.x)
+				local h = math.min(a.y + a.h, b.y + b.h) - math.max(a.y, b.y)
+				if w > 3 and h > 3 then
+					complain(`{a.name} and {b.name} overlap on a {s.name} {when}`)
+				end
+			end
+		end
+	end
+end
+
+world.boot()
+settled("start")
+local p = world.join(spawn)
+local client = clients.attach(world, p)
+client.no_meshes = process.args[2] == "no-meshes"
+world.run(1)
+settled("client start")
+measure(client, "on the title screen")
+world.enter({ p })
+world.run(1)
+settled("ready")
+if client.click("PLAY") then
+	assert(p:GetAttribute("RisebrickTitle") == false, "PLAY does not start the game")
+end
+client.settle()
+world.run(2)
+settled("play")
+measure(client, "while playing")
+local map = world.workspace:FindFirstChild("Map")
+local places = 0
+for _, room in if map then map:GetChildren() else {} do
+	local point = room:FindFirstChild("Waypoint")
+	if point and places < 24 then
+		world.move(p, point.CFrame)
+		world.run(0.5)
+		places += 1
+	end
+end
+settled("walk")
+measure(client, "after walking")
+-- Whatever a player uses should answer with a sound or an effect.
+local feel = client.system("fx/feel")
+local cues = 0
+if feel then
+	feel.Played:Connect(function()
+		cues += 1
+	end)
+end
+local used, answered = 0, 0
+-- One of every kind first, so rare things are never left out.
+local kinds: { [string]: number } = {}
+local queue: { any } = {}
+for _, prompt in world.prompts do
+	if prompt.Parent then
+		local kind = prompt.ActionText:gsub("%d+", "#")
+		kinds[kind] = (kinds[kind] or 0) + 1
+		if kinds[kind] <= 3 then
+			table.insert(queue, { kinds[kind], #queue, prompt })
+		end
+	end
+end
+table.sort(queue, function(a, b)
+	return if a[1] == b[1] then a[2] < b[2] else a[1] < b[1]
+end)
+for _, item in queue do
+	local prompt = item[3]
+	local part = prompt.Parent
+	if used >= 40 or not part or not prompt.Enabled or not part:IsA("BasePart") then
+		continue
+	end
+	world.move(p, part.Position + r.Vector3.new(1, 1, 1))
+	world.run(0.2)
+	local before = cues
+	if world.use(p, part) then
+		used += 1
+		world.run(0.4)
+		answered += if cues > before then 1 else 0
+	end
+end
+settled("prompts")
+measure(client, "after using things")
+if feel then
+	local server = world.system("fx/feel")
+	local names = {}
+	for name in feel.rules.cues do
+		table.insert(names, name)
+	end
+	table.sort(names)
+	for _, name in names do
+		local before = cues
+		local sounds = #client.sounds
+		server:Cue(p, name, { text = "+1" })
+		world.run(0.8)
+		if cues == before or feel.cfg.effects > 0 and #client.sounds == sounds then
+			complain(`The cue {name} does not reach the player`)
+		end
+	end
+	settled("cues")
+	if answered < used then
+		complain(`{used - answered} of {used} things give no feedback when used. Create prompts with world/triggers`)
+	end
+end
+if process.args[2] and not process.args[3] then
+	-- Hands the interface to a preview.
+	local phone = process.args[2] == "phone"
+	print("RISEBRICK_SCREEN " .. serde.encode("json", client.rects(if phone then 667 else 1280, if phone then 375 else 720, true)))
+end
+-- Every button moves and speaks when it is pressed, and is large enough for a
+-- thumb. Frightening games keep their windows without colour.
+local style = client.system("ui/style")
+local said: { string } = {}
+if feel then
+	feel.Said:Connect(function(kind)
+		table.insert(said, kind)
+	end)
+end
+local pressed = 0
+local function hold(root: any, when: string)
+	for _, node in root:GetDescendants() do
+		if not node:IsA("GuiButton") or not node.Parent then
+			continue
+		end
+		if node.Text == "" and node.BackgroundTransparency == 1 then
+			-- An invisible area for taps.
+			continue
+		end
+		if not node:GetAttribute("Styled") then
+			complain(`The button {node.Name} {when} does not use ui/style`)
+			continue
+		end
+		local act = node:GetAttribute("Act")
+		local before = #said
+		node.MouseEnter.fire()
+		node.MouseButton1Down.fire()
+		world.run(0.1)
+		node.MouseButton1Up.fire()
+		node.MouseLeave.fire()
+		pressed += 1
+		if feel and act ~= "none" and #said == before then
+			complain(`The button {node.Name} {when} makes no sound`)
+		end
+	end
+	for _, b in client.rects(667, 375) do
+		if (b.class == "TextButton") and b.name:find("Window", 1, true) and math.min(b.w, b.h) < 34 then
+			complain(`The button {b.name} is too small for a thumb`)
+		end
+		if style and style.cfg.frame == "bare" and b.clear < 0.9 and b.name:find("Window", 1, true) then
+			local c = r.Color3.fromHex(b.color)
+			if math.max(c.R, c.G, c.B) - math.min(c.R, c.G, c.B) > 0.3 then
+				complain(`{b.name} is too colourful for a frightening game`)
+			end
+		end
+	end
+end
+-- Buying answers both ways: too poor, then rich enough.
+local function trade(w: any)
+	local money = world.system("economy/currency")
+	local function button(): any
+		local take = w.frame:FindFirstChild("Take", true)
+		return take or w.frame:FindFirstChild("Buy", true)
+	end
+	if not money or not button() then
+		return
+	end
+	local function push(want: string)
+		local from = #said
+		button().Activated.fire()
+		world.run(0.3)
+		if feel and not table.find(said, want, from + 1) then
+			complain(`The shop does not say "{want}"`)
+		end
+		world.run(1.5)
+	end
+	local function yes(): boolean
+		return true
+	end
+	if money:Balance(p, "Coins") > 0 then
+		money:Buy(p, "Coins", money:Balance(p, "Coins"), yes)
+	end
+	world.run(0.2)
+	push("deny")
+	if #world.system("economy/shop").cfg.offers == 0 then
+		-- Only passes and products, and those need Roblox to be bought.
+		settled("refusing")
+		return
+	end
+	money:Grant(p, "Coins", 1e6, yes)
+	world.run(0.2)
+	local before = p:GetAttribute("Owned")
+	push("buy")
+	if p:GetAttribute("Owned") == before then
+		complain("The first thing in the shop cannot be bought")
+	end
+	settled("buying")
+end
+local keys = 0
+local names: { string } = {}
+for name in client.bindings do
+	table.insert(names, name)
+end
+table.sort(names)
+for _, name in names do
+	client.press(name)
+	if client.bindings[name] then
+		client.press(name, true)
+	end
+	keys += 1
+	settled("key " .. name)
+	if name == "RiseMenu" then
+		measure(client, "with the menu open")
+		hold(client.gui, "in the menu")
+		client.press(name)
+	end
+end
+-- Every window opens, fits both screens and gives way to the next one.
+local dock = client.system("ui/dock")
+for _, w in if dock then dock.windows else {} do
+	if process.args[4] and process.args[3] == w.id then
+		-- A preview shows the shop of somebody who has played a while.
+		p:SetAttribute("Coins", tonumber(process.args[4]))
+	end
+	w:Open()
+	world.run(0.5)
+	settled("window " .. w.id)
+	assert(w.frame and w.frame.Parent, "Window " .. w.id .. " does not open")
+	measure(client, "with the window " .. w.id .. " open")
+	if process.args[3] == w.id then
+		local phone = process.args[2] == "phone"
+		print("RISEBRICK_SCREEN " .. serde.encode("json", client.rects(if phone then 667 else 1280, if phone then 375 else 720, true)))
+	end
+	hold(w.frame, "in " .. w.id)
+	if w.id == "Shop" and w.frame then
+		trade(w)
+	end
+	settled("buttons in " .. w.id)
+	w:Close()
+end
+if dock then
+	hold(client.gui, "on the screen")
+	settled("buttons")
+end
+-- Losing health and coming back must not break the interface.
+local h = p.Character:FindFirstChildOfClass("Humanoid")
+h.Health = 40
+world.run(1)
+settled("damage")
+-- A smooth skin hides exactly the parts it replaces. Without it all of them show.
+local skins, bare, figures = 0, 0, 0
+for _, model in world.workspace:GetDescendants() do
+	if model:IsA("Model") and model:GetAttribute("Skin") then
+		local covered = 0
+		for _, part in model:GetChildren() do
+			if part:IsA("BasePart") and part.LocalTransparencyModifier == 1 then
+				covered += 1
+			end
+		end
+		if model:FindFirstChild("Skinned") then
+			skins += 1
+			assert(covered >= 2, model:GetFullName() .. " has a skin over parts that still show")
+		else
+			bare += 1
+			assert(covered == 0, model:GetFullName() .. " hides parts without a skin")
+		end
+	end
+	if model:IsA("BasePart") and model.Name:sub(-7) == "Skinned" then
+		figures += 1
+	end
+end
+if client.no_meshes then
+	assert(figures == 0 and bare > 0, "Models need their parts where meshes are not allowed")
+elseif #client.meshes > 0 then
+	assert(figures > 0, "Meshes were made and never shown")
+end
+assert(#findings == 0, table.concat(findings, "\n"))
+print(
+	"RISEBRICK_CLIENT "
+		.. serde.encode("json", {
+			-- Text sizes, overlaps and screen edges held on every tested screen.
+			readableHUD = 1,
+			clientPlaces = places,
+			clientKeys = keys,
+			clientPrompts = used,
+			clientAnswers = answered,
+			clientTexts = texts,
+			clientButtons = pressed,
+			clientSounds = #client.sounds,
+			clientParticles = client.particles,
+			clientSkins = figures,
+		})
+)

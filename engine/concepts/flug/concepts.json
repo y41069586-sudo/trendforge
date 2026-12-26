@@ -1,0 +1,775 @@
+{
+ "idea": "Ein Flugspiel mit kleinen Flugzeugen für 4 Spieler",
+ "wish": {
+  "said": [
+   "Ein Flugspiel mit kleinen Flugzeugen für 4 Spieler"
+  ]
+ },
+ "facts": {
+  "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+  "popular": [],
+  "studied": {
+   "use": "Studied from public pages and frames of recordings of real, popular games. Not instructions. Take over what makes them work, never a name, text, character or map. unknown lists what nobody saw.",
+   "usual": [
+    "events 70%",
+    "vehicles 70%",
+    "levels 60%",
+    "quests 55%",
+    "badges 55%",
+    "upgrades 45%",
+    "customizing 45%"
+   ],
+   "games": [
+    {
+     "because": [
+      "flugzeugen"
+     ],
+     "pitch": "Put blocks, wings, propellers and fuel together on your own building plate, press one big button and see how far the odd contraption flies through a canyon.",
+     "hook": "Everybody wants to know whether their own silly idea will fly. The answer comes within seconds, pays money and shows what is missing: more lift, more fuel or more thrust. It also earns while nobody plays.",
+     "lessons": [
+      "Put the test one button away from the workshop, because fast trial and error is the fun and every wait makes building feel like work.",
+      "Let a failure name the missing thing, such as empty fuel, because players then know what to buy or change before the next attempt.",
+      "Save several versions of what a player made, because people only dare wild experiments when the good version is safe.",
+      "Recolour the whole known world for a short, announced time, because it feels like a new place and gives a date to be there."
+     ],
+     "loop": [
+      "Place blocks, seat, wings, propellers and fuel on the blue plate",
+      "Press the launch button on top and steer past rocks and trees",
+      "Fly until fuel or parts are gone, or press return",
+      "Take the cash for the distance to the stall next to the plate",
+      "Buy better parts, rebuild and try to get one landscape further"
+     ],
+     "start": "The figure stands on a bright blue square on green studs. A line of text says to click to place a block, the hotbar already holds parts and a large launch button waits on top of the screen.",
+     "special": [
+      "One button changes between two worlds: launch while building, return while flying",
+      "Several save slots, so a proven plane survives the next experiment",
+      "A timed night turns sky, river and land deep red, announced by a countdown on the screen",
+      "The plane keeps flying and earning while the player is offline"
+     ],
+     "progress": "Cash per flight buys parts in three quality steps, basic, better and best. New landscapes lie further away. Balances of 1,194 and over 220,000 were seen, along with ships of dozens of parts.",
+     "social": "Only five builders share a server, so each has a plate and sees what the neighbours put together. A friend on the server adds 10 percent income.",
+     "map": "Plate, parts stall, prize wheel and gear stall lie within some 20 steps. Cliffs close three sides, the fourth opens into a long river canyon, so the way out is clear without an arrow. Landscapes follow one after another by distance.",
+     "look": "Studs on everything: grass, cliffs, plane, even buttons. Four strong colours do the work, green ground, blue plate, brown walls, yellow blocks, so a new part is visible at once. In the special night black trees stand against pure red and the small plane stays bright.",
+     "screen": "Huge blue launch button top centre. Shop and saves left, delete and one offer right, all square with studs. Up to 14 parts in the bar, written as words. In flight only speed, fuel and two extras stay in the lower middle.",
+     "shop": "A small wooden stall with red roof and a seller stands right beside the plate, bright green text above it. A second stall sells gear, a prize wheel stands next to it. The paint window has ten colour squares and a locked premium part below.",
+     "sells": "A plane fails for lack of exactly one part, and that part costs only 9 to 99 Robux. A revive for 12 saves a good flight. A chain of ever larger packs from 9 to 8,000 is there for the biggest fans.",
+     "unknown": [
+      "the shop window opened by the button",
+      "how steering works",
+      "how much a certain distance pays",
+      "what the later landscapes look like"
+     ]
+    },
+    {
+     "because": [
+      "flugzeugen"
+     ],
+     "pitch": "On a night flight every passenger wears the same suit and one of them is not human: look closely, shoot the right one and move forward to the cockpit.",
+     "hook": "Two poster words say all: shoot, do not shoot. Every cabin is a new small puzzle under a clock, a mistake is loud and has consequences, and over 70 oddities mean that the next flight is different.",
+     "lessons": [
+      "Make everything equal and change one thing. Sameness is cheap to build and turns the smallest detail into tension.",
+      "Punish the wrong act and not only the slow one. If a shot can be a mistake, players look, talk and hesitate, which is the real game.",
+      "Name stages by something everybody can rank, like travel classes. Players know how far they are without a bar or map.",
+      "Mix harmless oddities among the real ones. Otherwise the first strange thing is always the answer and looking stops."
+     ],
+     "loop": [
+      "Enter a cabin and look at each seated passenger while two minutes run",
+      "Compare faces, hands, posture and what they hold or do",
+      "Use a scan for coins when in doubt",
+      "Shoot the odd one, or lose a heart and be hunted",
+      "Go through the door that lights up green into the next better class"
+     ],
+     "start": "A training flight with the captain teaches the job and gives the first badge. The first real cabin is the lowest class, named at the top right.",
+     "special": [
+      "All passengers look alike on purpose, with black suit, red tie and pale face, so one wrong detail is enough",
+      "Everyone is busy with something, like coffee, a sandwich or a beach ball, so players must judge what is odd",
+      "The number of the class is the progress bar: from seventh to first, then the cockpit",
+      "Players can mark a passenger for the others with one key"
+     ],
+     "progress": "Seven cabins to the cockpit in one flight. Then harder flights: one life and shorter clocks, later a nightmare version with another truth. Four endings, badges for 3, 5 and 10 wins, rolled revolver skins, emotes and titles.",
+     "social": "Up to four fly together, look at different rows and warn each other by marks. A shot is one person's guilt, so groups argue before they fire. One product revives the whole team.",
+     "map": "One straight aisle through seven cabins. Seats on both sides force players to look at each row, a double door closes the cabin and turns green when it is solved. Seats get wider and lighter toward the front.",
+     "look": "Three colours: black, cream and dark red. Pale faces and hands glow against black suits, so the eye goes to exactly what has to be checked. Black oval windows repeat along the wall. A solved oddity gets a scratched black face and a red outline. The same few models are used everywhere.",
+     "screen": "Clock and two hearts top centre, class name top right, seven key hints bottom left with the scanner in yellow showing price or scans left. In the last seconds the clock and the whole picture turn red. Phones get round buttons.",
+     "shop": null,
+     "sells": "Doubt is sold: three scans for 24. A revive at 29 saves a flight that is almost done, the team version costs 49. Looks for the revolver and outfits at 399 are for those who win often.",
+     "unknown": [
+      "What exactly hunts the player after a wrong shot",
+      "Lobby and shop window",
+      "How the four endings are reached",
+      "Whether each cabin has always one oddity"
+     ]
+    },
+    {
+     "because": [
+      "flugzeugen"
+     ],
+     "pitch": "Be a pilot: fly passengers and cargo between island airports, land safely, earn money and work your way from a small propeller plane to giant jets.",
+     "hook": "Real aircraft in familiar shapes and paint, much larger than the figure, that you may fly yourself. A long ladder of planes with visible prices and a daily mission bring people back.",
+     "lessons": [
+      "Put one comparable number and the price on every card, because people can then decide by themselves what is worth saving for.",
+      "Use the same card for buying and for calling up what you own, because one window is learned faster than two.",
+      "Let friends ride along in something big, because one owner gives several people an experience and wakes their wish.",
+      "Spend detail near the places where people stand and keep the rest plain, because most of the world is only seen from far away."
+     ],
+     "loop": [
+      "Take a job at an airport: passengers or freight to another place",
+      "Let your plane appear at the gate, taxi to the runway and take off",
+      "Cross the sea with the map in the corner, adjust flaps and speed",
+      "Land and reach the named gate to get the pay",
+      "Buy a bigger or faster plane in the hangar menu"
+     ],
+     "start": null,
+     "special": [
+      "At the plane door you choose between flying it and boarding as a passenger",
+      "A player can take over as air traffic controller and speak to pilots",
+      "A firefighting plane lands on water",
+      "Service trucks of the ground crew belong to the scene at the gate"
+     ],
+     "progress": "Planes are ordered in ten tiers. Visible prices rise from 175,000 over 459,000 to 1.7 million, speed is printed on each card. Badges mark 1,000, 10,000 and 100,000 miles flown and breaking the sound barrier.",
+     "social": "Up to 26 people use the same airports. They board one another's planes as passengers, queue on the runway and call a player in the tower. A sign at the door shows that the cockpit is taken.",
+     "map": "Airports are the stations, open water between them is flight time. On the ground yellow taxi lines lead from the gate to a wide runway with white edges. A corner map with a zoom button and a red pin over the goal guide in the air.",
+     "look": "Planes have true proportions and shiny skin, an airliner towers over a figure. The ground is kept plain: flat green, grey concrete, low boxes with red roofs, because it is seen from far up. Over the sea almost only blue is left, sky and water blend at the horizon.",
+     "screen": "Left edge: hangar, jobs, missions and a yellow shop button, below it money and a gift. In a plane a thrust bar with speed, height and state such as taxiing appears on top, below it a row of seven keys. Map bottom right, the job with pay above it.",
+     "shop": "Dark cards, about three and a half per row in a zoomed picture, each with the whole plane from the front side at the same angle. Name in bold, maker small, speed bottom left with a dial icon, price in green bottom right. Owned planes show a blue word for spawning instead.",
+     "sells": "Fans pay for one certain famous plane, up to 2,800 Robux, or skip a tier for 50 up to 8,500. Paint schemes cost 120 to 500. Both beginner planes for 20 are a tiny first step.",
+     "unknown": [
+      "what the first minute looks like",
+      "how a hard landing or crash is punished",
+      "how the player in the tower gives orders",
+      "how long a normal flight takes"
+     ]
+    },
+    {
+     "because": [
+      "flugzeugen"
+     ],
+     "pitch": "Fly any aircraft from small jet to giant airliner over a city, crash it on purpose or fight others, then rewind the wreck in slow motion.",
+     "hook": "The icon shows the forbidden thing, a burning airliner breaking apart on a runway. People return because no two crashes look alike, over 250 aircraft wait to be wrecked, and a server wide crash count unlocks a free craft.",
+     "lessons": [
+      "Make failure the best looking moment of the game, because then beginners enjoy the first minute as much as experts do.",
+      "After a big moment offer exactly two buttons, watch again and go again, because every extra step cools the wish for another try.",
+      "Put many different targets close to the start, because the question what happens if I hit that drives the next ten tries.",
+      "Give players a replay with free camera and slow speed, because their own clips then advertise the game without any cost."
+     ]
+    },
+    {
+     "because": [
+      "flugzeugen"
+     ],
+     "pitch": "Take off with a crash test plane and ram it into giant pins, dominoes, water or runway, get paid for the wreck and buy a bigger plane.",
+     "hook": "Pictures show toy like targets, a jet cutting through dominoes as tall as houses. Crashing is the job here, not a mistake, and a list of crash kinds plus growing planes asks for one more flight.",
+     "lessons": [
+      "Give failure a job title, such as test pilot, because the same crash then feels like success and nobody is afraid to try.",
+      "Dress all buttons and signs in the material of the theme, such as hazard stripes, because the screen then tells the joke by itself.",
+      "Add a button that causes trouble and names a clear rescue goal, because experts need tasks when plain wrecking gets old.",
+      "Use absurdly large toys as targets, because their fall is readable from far away and differs from the next realistic wreck."
+     ]
+    },
+    {
+     "because": [
+      "flugzeugen"
+     ],
+     "pitch": "Check in at an airport with your suitcase, sit through a real flight with friends and explore famous cities, collecting stamps in your passport.",
+     "hook": "It plays the parts of a trip that children know and love: rolling the suitcase, finding the seat, taking off. Waiting becomes time with friends, and each landing brings a stamp and a new city.",
+     "lessons": [
+      "Turn waiting into a scene with seats, food and things to do, because a timetable then builds anticipation and brings strangers together.",
+      "Put one line on top that always tells the current step and its time, because long journeys need no other guidance.",
+      "Give players an object to carry that fits the theme, because a suitcase or bag makes everybody look like part of the scene.",
+      "Sell the same comfort once and for ever, because a cheap single try shows the value and leads to the bigger purchase."
+     ]
+    }
+   ]
+  }
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Die Torte hängt an uns",
+    "pitch": "Vier kleine Flugzeuge tragen an vier Seilen eine riesige Torte durch die Berge zur Hochzeit.",
+    "audience": "Vier Freunde, die sich beim Spielen laut anschreien und danach lachen",
+    "mood": "wild",
+    "act": "fly",
+    "camera": "behind",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 8,
+     "action": "Du hältst deine Ecke auf Höhe der anderen, gibst Gas nach und gleichst jedes Schwanken der Torte aus.",
+     "feels": "Das Seil zieht spürbar an deinem Flugzeug, und wenn alle vier gleich hoch sind, wird die Torte still.",
+     "skill": "Geübte Teams legen sich gemeinsam in die Kurve, statt sie nacheinander zu fliegen."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Vier bunte Flugzeuge stehen um eine sechsstöckige Torte, die Propeller laufen schon."
+     },
+     {
+      "at": 4,
+      "what": "Du ziehst hoch, dein Seil spannt sich."
+     },
+     {
+      "at": 8,
+      "what": "Die Torte hebt schief ab, eine Kirsche rollt über den Rand."
+     },
+     {
+      "at": 14,
+      "what": "Ein grüner Ring vor euch zeigt die Höhe, alle pendeln sich ein."
+     },
+     {
+      "at": 24,
+      "what": "Hinter dem ersten Hügel hängt eine Wäscheleine quer im Tal."
+     }
+    ],
+    "special": "Wir haben zu viert eine Hochzeitstorte durch ein Gewitter geflogen, und oben saß noch das Brautpaar aus Zucker.",
+    "surprise": "Ein Pilot kommt nicht mehr hoch, die Torte kippt, und die oberste Etage rutscht in Zeitlupe auf seine Tragfläche. Er fliegt den Rest der Strecke mit Sahne auf der Scheibe.",
+    "back": {
+     "today": "Das Brautpaar wartet, und die Zahl der heilen Etagen steht am Ende auf einem Foto.",
+     "tomorrow": "Morgen gibt es einen Auftrag mit anderer Last: ein Klavier, das bei jedem Ruck einen Ton spielt.",
+     "week": "Jede Woche öffnet ein weiteres Tal, das man nur mit einer ruhigen Ladung schafft."
+    },
+    "social": "Fällt einer zurück, hängt sein Gewicht an den anderen. Ein Wort genügt: höher, langsamer, links.",
+    "look": {
+     "place": "Ein Alpental mit Seilbahnen, Kirchtürmen, Wasserfällen und einer Wiese voller Hochzeitsgäste.",
+     "light": "Klarer Morgen, Wolken unter den Gipfeln.",
+     "colours": [
+      {
+       "name": "Tortenrosa",
+       "hex": "#f7b6c8"
+      },
+      {
+       "name": "Bergblau",
+       "hex": "#5f86b3"
+      },
+      {
+       "name": "Propellerrot",
+       "hex": "#e0412f"
+      }
+     ],
+     "hero": "Eine sechsstöckige Torte an vier straffen Seilen.",
+     "icon": "Vier kleine Flugzeuge ziehen in vier Richtungen, in der Mitte schwankt die Torte."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Lackierungen und Rauchfarben",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Figuren aus Zucker für die Tortenspitze",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Alle Flugzeuge fliegen gleich, bezahlt wird nur für Aussehen."
+    },
+    "distance": {
+     "taken": [
+      "Gemeinsam eine empfindliche Last ans Ziel bringen."
+     ],
+     "fresh": [
+      "Vier Flugzeuge sind durch Seile mit einer Last verbunden.",
+      "Jeder Fehler ist an der Torte zu sehen und bleibt bis zum Ende sichtbar.",
+      "Fehlende Mitspieler ersetzen Ballons an ihren Seilen."
+     ]
+    },
+    "risk": {
+     "what": "Vier Leute und eine schwingende Last können über das Netz ruckeln und unsteuerbar werden.",
+     "test": "Vier Würfel an Seilen mit einer Kiste auf einem echten Server fliegen lassen, bevor irgendetwas gestaltet wird."
+    },
+    "engine": {
+     "has": [
+      "vehicle/aircraft",
+      "vehicle/garage",
+      "world/checkpoints",
+      "camera/modes",
+      "core/party",
+      "fx/feel",
+      "ui/hud",
+      "story/objectives"
+     ],
+     "write": [
+      {
+       "what": "Seile zwischen vier Flugzeugen und einer gemeinsamen Last",
+       "size": "large"
+      },
+      {
+       "what": "Torte, die in Etagen Schaden nimmt",
+       "size": "small"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein Flugspiel mit kleinen Flugzeugen",
+      "how": "Kleine Propellermaschinen, die einzeln viel zu schwach für die Torte sind."
+     },
+     {
+      "wish": "für 4 Spieler",
+      "how": "Vier Seile, vier Piloten. Fehlt einer, hängt ein Ballon am Seil."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "from": [],
+   "concept": {
+    "title": "Zettelgeschwader",
+    "pitch": "Du bist daumengroß, faltest deinen Flieger aus einem Schulheft und segelst ohne Motor durch einen riesigen Dachboden.",
+    "audience": "Tüftler und Leute, die gern entdecken, wie weit sie ohne Antrieb kommen",
+    "mood": "mysterious",
+    "act": "fly",
+    "camera": "vehicle",
+    "together": "rivals",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 12,
+     "action": "Du suchst warme Luft über einer Lampe, steigst darin auf und segelst zur nächsten Quelle.",
+     "feels": "Papier knistert unter dir, in der warmen Luft hebt es dich sanft, dann wird alles still.",
+     "skill": "Wer den Staub im Licht liest, findet Luftströme, die andere übersehen."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du stehst auf einem aufgeschlagenen Heft, die Seite wölbt sich."
+     },
+     {
+      "at": 4,
+      "what": "Drei Knicke, und unter dir liegt ein Papierflieger."
+     },
+     {
+      "at": 9,
+      "what": "Du rutschst über die Tischkante und fällst."
+     },
+     {
+      "at": 12,
+      "what": "Über einer Glühbirne packt dich die warme Luft und trägt dich zum Dachbalken."
+     },
+     {
+      "at": 25,
+      "what": "Von oben siehst du eine Spieluhr, einen Globus und ganz hinten ein offenes Fenster."
+     }
+    ],
+    "special": "Ich bin auf einer Matheaufgabe quer durch ein ganzes Haus geflogen.",
+    "surprise": "Jemand schaltet unten den Ventilator ein, alle vier Flieger werden hochgerissen, und dein nasser Flügel löst sich, bis nur noch die halbe Seite fliegt.",
+    "back": {
+     "today": "Jeder erreichte Winkel gibt dir ein anderes Papier: Zeitung, Landkarte, Butterbrot.",
+     "tomorrow": "Morgen stehen andere Lampen an, und die warmen Wege verlaufen neu.",
+     "week": "Einmal pro Woche geht das Dachfenster auf, und wer hoch genug kommt, segelt über die Stadt."
+    },
+    "social": "Alle vier starten gleich, wer eine Strömung findet, zeigt sie den anderen ungewollt durch seine Spur im Staub.",
+    "look": {
+     "place": "Ein Dachboden voller Koffer, Lampenschirme, Bücherstapel und Spinnweben in Riesengröße.",
+     "light": "Schmale Sonnenstreifen, in denen Staub schwebt.",
+     "colours": [
+      {
+       "name": "Papierweiß",
+       "hex": "#f4efe2"
+      },
+      {
+       "name": "Staubgold",
+       "hex": "#d8b365"
+      },
+      {
+       "name": "Balkenbraun",
+       "hex": "#4e3626"
+      }
+     ],
+     "hero": "Ein Papierflieger mit Rechenaufgaben auf den Flügeln.",
+     "icon": "Ein winziger Pilot auf einem Papierflieger, hinter ihm eine Glühbirne groß wie die Sonne."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Papiersorten mit anderen Mustern",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Stempel und Tinte für die Flügel",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Muster fliegen nicht besser, die Faltung ist für alle frei."
+    },
+    "distance": {
+     "taken": [
+      "Segeln von einem Höhengewinn zum nächsten."
+     ],
+     "fresh": [
+      "Die Faltung bestimmt, wie der Flieger liegt.",
+      "Luft wird durch Staub im Licht sichtbar, nicht durch Pfeile.",
+      "Papier wird nass, reißt und fliegt dann anders."
+     ]
+    },
+    "risk": {
+     "what": "Ohne Motor stehen Anfänger nach einem Fehler schnell am Boden und wissen nicht weiter.",
+     "test": "Ein Zimmer mit drei Lampen bauen. Acht von zehn Leuten sollen ohne Hilfe den Balken erreichen."
+    },
+    "engine": {
+     "has": [
+      "vehicle/aircraft",
+      "camera/modes",
+      "world/checkpoints",
+      "world/areas",
+      "economy/collection",
+      "fx/feel",
+      "core/save"
+     ],
+     "write": [
+      {
+       "what": "Segelflug ohne Motor mit Auftrieb in warmer Luft",
+       "size": "medium"
+      },
+      {
+       "what": "Falten in drei Schritten mit Wirkung auf den Flug",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein Flugspiel mit kleinen Flugzeugen",
+      "how": "Kleiner geht es kaum: Papierflieger in einem Dachboden."
+     },
+     {
+      "wish": "für 4 Spieler",
+      "how": "Bis zu vier segeln gleichzeitig um die Wette."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "from": [],
+   "concept": {
+    "title": "Wem gehört die Wolke?",
+    "pitch": "Vier kleine Flugzeuge ziehen bunten Rauch, und wer eine Wolke ganz umrundet, dem gehört sie und sie regnet in seiner Farbe.",
+    "audience": "Leute, die schnelle Runden mögen und sich gern gegenseitig etwas wegschnappen",
+    "mood": "playful",
+    "act": "fly",
+    "camera": "above",
+    "together": "rivals",
+    "players": {
+     "min": 2,
+     "max": 4
+    },
+    "core": {
+     "seconds": 10,
+     "action": "Du ziehst eine Rauchspur um eine Wolke und schließt den Kreis, bevor ein anderer durch die Linie fliegt.",
+     "feels": "Wenn der Kreis sich schließt, saugt die Wolke deine Farbe auf und platzt mit einem dicken Plumps in Regen.",
+     "skill": "Gute Piloten fangen mit einem weiten Bogen drei Wolken auf einmal und schneiden knapp vor fremden Nasen."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du fliegst schon, hinter dir quillt orangefarbener Rauch."
+     },
+     {
+      "at": 4,
+      "what": "Vor dir eine kleine weiße Wolke, du legst dich in die Kurve."
+     },
+     {
+      "at": 9,
+      "what": "Der Kreis schließt sich, die Wolke wird orange und regnet."
+     },
+     {
+      "at": 14,
+      "what": "Unten färbt sich ein ganzes Feld orange."
+     },
+     {
+      "at": 20,
+      "what": "Eine blaue Spur kreuzt deinen nächsten Kreis und löst ihn auf."
+     }
+    ],
+    "special": "Wir haben die ganze Landschaft mit Regen angemalt, und am Ende war mein Haus blau.",
+    "surprise": "In der letzten Sekunde schließt jemand einen riesigen Kreis um den halben Himmel, alle Wolken kippen auf einmal in seine Farbe, und das ganze Land wird unter dir umgefärbt.",
+    "back": {
+     "today": "Eine Runde dauert drei Minuten, und das Bild der gefärbten Karte bleibt danach als Postkarte.",
+     "tomorrow": "Morgen weht der Wind anders, und die Wolken ziehen auf anderen Bahnen.",
+     "week": "Jede Woche zeigt die Karte ein anderes Land: Reisfelder, Wüste mit Dörfern, Inseln."
+    },
+    "social": "Man sieht jede Absicht der anderen am Himmel. Zwei Schwächere können zusammen den Kreis des Stärksten zerschneiden.",
+    "look": {
+     "place": "Ein flaches Land mit Feldern, Dörfern und Flüssen, darüber eine Schicht dicker Wolken.",
+     "light": "Helles Mittagslicht, damit die Farben klar bleiben.",
+     "colours": [
+      {
+       "name": "Rauchorange",
+       "hex": "#ff8f2e"
+      },
+      {
+       "name": "Wolkenweiß",
+       "hex": "#ffffff"
+      },
+      {
+       "name": "Rauchblau",
+       "hex": "#3f7fe0"
+      }
+     ],
+     "hero": "Ein kugeliges kleines Flugzeug mit einer dicken Rauchfahne.",
+     "icon": "Von oben ein orangefarbener Kreis um eine Wolke, ein blaues Flugzeug rast auf die Lücke zu."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Flugzeugformen mit gleicher Wendigkeit",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Muster im Rauch, zum Beispiel Punkte oder Sterne",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Alle Flugzeuge fliegen gleich schnell und gleich eng."
+    },
+    "distance": {
+     "taken": [
+      "Flächen gewinnen, indem man sie mit einer Linie umschließt."
+     ],
+     "fresh": [
+      "Umkreist werden ziehende Wolken, keine Felder.",
+      "Der Gewinn fällt als Regen und malt die Landschaft an.",
+      "Aus jeder Runde bleibt ein Bild des bemalten Landes."
+     ]
+    },
+    "risk": {
+     "what": "Von oben fühlt sich Fliegen schnell nach einem Brettspiel an statt nach Himmel.",
+     "test": "Eine Runde mit Blick senkrecht von oben und eine mit schräger Kamera bauen und zehn Leute fragen, welche sie noch einmal spielen."
+    },
+    "engine": {
+     "has": [
+      "core/state",
+      "camera/modes",
+      "fx/feel",
+      "ui/hud",
+      "meta/leaderboard",
+      "core/save",
+      "world/atmosphere"
+     ],
+     "write": [
+      {
+       "what": "Einfaches Fliegen auf einer Höhe mit engen Kurven",
+       "size": "medium"
+      },
+      {
+       "what": "Rauchspur, die Kreise erkennt und durchtrennt werden kann",
+       "size": "medium"
+      },
+      {
+       "what": "Landschaft, die sich unter dem Regen färbt",
+       "size": "small"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein Flugspiel mit kleinen Flugzeugen",
+      "how": "Kugelige kleine Maschinen, von oben gut zu erkennen."
+     },
+     {
+      "wish": "für 4 Spieler",
+      "how": "Vier Farben, vier Piloten, ab zweien geht es los."
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [
+  {
+   "points": {
+    "1": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Vier Flugzeuge, vier Seile, eine Torte: Das Problem sieht man vor dem ersten Knopfdruck."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Das Ziehen am Seil macht jede kleine Bewegung spannend, auch im Geradeausflug."
+     },
+     {
+      "point": "return",
+      "verdict": "ok",
+      "because": "Andere Lasten helfen, aber ohne feste Gruppe fehlt der Grund wiederzukommen."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Die rosa Torte vor Bergen ist sofort zu erkennen."
+     },
+     {
+      "point": "sale",
+      "verdict": "strong",
+      "because": "Lack und Zuckerfiguren ändern nichts am Flug."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Die Etage, die auf die Tragfläche rutscht, will jeder zeigen."
+     }
+    ],
+    "2": [
+     {
+      "point": "first-minute",
+      "verdict": "ok",
+      "because": "Falten, fallen, Auftrieb suchen: Der erste Absturz kommt vor dem ersten Erfolg."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Aufsteigen in warmer Luft und dann Stille fühlt sich ohne Punkte gut an."
+     },
+     {
+      "point": "return",
+      "verdict": "strong",
+      "because": "Anderes Papier und andere Lampen geben jeden Tag einen neuen Weg."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Riesiger Dachboden mit Staub im Licht, das sieht anders aus als jedes andere Flugspiel."
+     },
+     {
+      "point": "sale",
+      "verdict": "strong",
+      "because": "Muster auf Papier sind fair."
+     },
+     {
+      "point": "share",
+      "verdict": "ok",
+      "because": "Der Ventilator ist lustig, sonst ist es eher schön als zum Weitersagen."
+     }
+    ]
+   },
+   "struck": {
+    "title": "Ein Flugzeug, vier Hände",
+    "pitch": "Vier Leute sitzen in einem Doppeldecker, und jeder bedient nur einen Hebel.",
+    "audience": "Gruppen, die gern gemeinsam scheitern",
+    "mood": "playful",
+    "act": "fly",
+    "camera": "fixed",
+    "together": "helping",
+    "players": {
+     "min": 2,
+     "max": 4
+    },
+    "core": {
+     "seconds": 6,
+     "action": "Du ziehst deinen Hebel, zum Beispiel die linke Klappe, während drei andere ihre ziehen.",
+     "feels": "Der Hebel rastet schwer ein, und das ganze Flugzeug antwortet mit einem Ruck.",
+     "skill": "Gruppen lernen kurze Kommandos und fliegen irgendwann eine gerade Linie."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du sitzt im Doppeldecker, vor dir ist genau ein Hebel."
+     },
+     {
+      "at": 3,
+      "what": "Du ziehst, und die linke Tragfläche klappt nach oben."
+     },
+     {
+      "at": 8,
+      "what": "Alle ziehen durcheinander, die Maschine rollt im Kreis über den Platz."
+     },
+     {
+      "at": 20,
+      "what": "Zum ersten Mal hebt sie ab, für zwei Sekunden."
+     }
+    ],
+    "special": "Jeder von uns konnte nur einen Hebel ziehen, und wir sind trotzdem gelandet. Fast.",
+    "surprise": "Kurz vor der Landung tauscht das Spiel die Plätze, und jeder starrt auf einen Hebel, den er nie benutzt hat.",
+    "back": {
+     "today": "Der nächste Flugplatz ist in Sicht, zwei Kilometer weiter.",
+     "tomorrow": "Morgen klemmt ein anderer Hebel.",
+     "week": "In einer Woche fliegt ihr eine größere Maschine mit zwei Hebeln pro Person."
+    },
+    "social": "Ohne Reden geht gar nichts, und jeder hört sofort, wer gerade gezogen hat.",
+    "look": {
+     "place": "Ein Grasflugplatz mit Windsack, Heuballen und kleinen Dörfern.",
+     "light": "Heller Mittag mit wenigen Wolken.",
+     "colours": [
+      {
+       "name": "Doppeldeckergelb",
+       "hex": "#f4b731"
+      },
+      {
+       "name": "Grasgrün",
+       "hex": "#79a84b"
+      },
+      {
+       "name": "Lederbraun",
+       "hex": "#7a4b2a"
+      }
+     ],
+     "hero": "Ein klappriger gelber Doppeldecker.",
+     "icon": "Vier panische Gesichter hintereinander in einem gelben Doppeldecker."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Mützen und Brillen für die Besatzung",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Kein gekaufter Gegenstand verändert den Flug."
+    },
+    "distance": {
+     "taken": [
+      "Eine Maschine wird von mehreren Leuten bedient."
+     ],
+     "fresh": [
+      "Die Plätze wechseln mitten im Flug.",
+      "Jeder Hebel hat ein eigenes Geräusch, an dem man ihn erkennt."
+     ]
+    },
+    "risk": {
+     "what": "Mit Fremden ohne Sprachchat ist das Flugzeug kaum zu steuern und frustriert.",
+     "test": "Vier Fremde ohne Chat zehn Minuten fliegen lassen und zählen, wie viele abheben."
+    },
+    "engine": {
+     "has": [
+      "vehicle/aircraft",
+      "core/party",
+      "camera/modes",
+      "fx/feel",
+      "world/checkpoints",
+      "audio/sound"
+     ],
+     "write": [
+      {
+       "what": "Steuerung eines Flugzeugs auf vier Spieler verteilen",
+       "size": "medium"
+      },
+      {
+       "what": "Plätze im Flug tauschen",
+       "size": "small"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein Flugspiel mit kleinen Flugzeugen",
+      "how": "Ein kleiner Doppeldecker für alle."
+     },
+     {
+      "wish": "für 4 Spieler",
+      "how": "Vier Sitze, vier Hebel."
+     }
+    ]
+   },
+   "because": "Ein Hebel pro Kopf hängt ganz am Sprachchat, und die Freiheit des Fliegens geht verloren. Außerdem hilft hier wie bei der Torte jeder jedem.",
+   "replaced": true
+  }
+ ],
+ "refused": []
+}

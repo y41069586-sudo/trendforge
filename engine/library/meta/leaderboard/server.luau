@@ -24,6 +24,7 @@ local function name(id: number): string?
 end
 function S:Board(part: BasePart)
 	local gui = Instance.new("BillboardGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Size = UDim2.fromOffset(210, 240)
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)

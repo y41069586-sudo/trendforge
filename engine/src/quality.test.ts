@@ -60,7 +60,16 @@ test("quality profiles normalize and flag rooms with a single repeated asset", (
   assert.match(audit(h).findings.join(" "), /Sparse room Lobby/);
 });
 test("hospital flowers stay beside the bed, supported and clear of the chair", () => {
-  const room = audit(example("hospital")).rooms.find(
+  const plain = parseSpec({
+    ...example("hospital"),
+    world: JSON.parse(
+      readFileSync(
+        new URL("./fixtures/plain-hospital-world.json", import.meta.url),
+        "utf8",
+      ),
+    ),
+  });
+  const room = audit(plain).rooms.find(
     (r) => r.id === "Recovery",
   )!;
   const at = (key: string) => room.positions.find((p) => p.id === key)!.box;

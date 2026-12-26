@@ -1,75 +1,259 @@
 --!strict
 local player = game:GetService("Players").LocalPlayer
-local function screen(name: string): ScreenGui
-	local gui = Instance.new("ScreenGui")
-	gui.Name = name
-	gui.ResetOnSpawn = false
-	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
-	gui.Parent = player:WaitForChild("PlayerGui")
-	return gui
+local TweenService = game:GetService("TweenService")
+local S = {} :: any
+local tones: { [string]: Color3 } = {
+	HP = Color3.fromRGB(255, 92, 82),
+	Stamina = Color3.fromRGB(95, 208, 255),
+	Battery = Color3.fromRGB(255, 210, 63),
+	Coins = Color3.fromRGB(255, 200, 48),
+	Rate = Color3.fromRGB(140, 224, 74),
+	Power = Color3.fromRGB(255, 122, 92),
+	Stars = Color3.fromRGB(255, 255, 255),
+}
+
+local pictures = { Coins = "coin", Rate = "coins", Power = "dumbbell", Bag = "bag", Stars = "star" }
+
+local function plate(parent: Instance, size: UDim2, position: UDim2, anchor: Vector2?): Frame
+	local f = Instance.new("Frame")
+	f.Size = size
+	f.Position = position
+	f.AnchorPoint = anchor or Vector2.zero
+	S.style:Panel(f)
+	f.Parent = parent
+	return f
 end
-local function label(gui: ScreenGui, y: number): TextLabel
+local function words(parent: Instance, size: UDim2, position: UDim2, max: number, heavy: boolean?): TextLabel
 	local l = Instance.new("TextLabel")
-	l.AnchorPoint = Vector2.new(0.5, 0)
-	l.Position = UDim2.fromScale(0.5, y)
-	l.Size = UDim2.fromScale(0.84, 0.085)
-	l.BackgroundColor3 = Color3.fromRGB(16, 19, 23)
-	l.BackgroundTransparency = 0.15
-	l.TextColor3 = Color3.fromRGB(236, 238, 241)
-	l.Font = Enum.Font.GothamBold
-	l.TextWrapped = true
+	l.Size = size
+	l.Position = position
+	l.BackgroundTransparency = 1
+	S.style:Text(l, if heavy then "value" else "body")
+	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextScaled = true
-	local cap = Instance.new("UITextSizeConstraint")
-	cap.MaxTextSize = 19
-	cap.MinTextSize = 12
-	cap.Parent = l
+	l.TextWrapped = true
 	l.Text = ""
-	l.Parent = gui
+	local cap = Instance.new("UITextSizeConstraint")
+	cap.MinTextSize = 12
+	cap.MaxTextSize = max
+	cap.Parent = l
+	l.Parent = parent
 	return l
 end
-local S = {} :: any
+
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["ui/hud"]
+	S.style = ctx.systems["ui/style"]
+	S.icons = ctx.systems["ui/icon"]
 end
 function S:Start()
-	local gui = screen("Status")
-	local bar = label(gui, 0.01)
-	local objective = label(gui, 0.1)
+	local accent = Color3.fromHex(S.cfg.accent)
+	local style = S.style
+	local size: number = style.size
+	-- Loud games carry their numbers large and free over the world.
+	local free = style.presence == "loud"
+	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Name = "Status"
+	gui.ResetOnSpawn = false
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	gui.Parent = player:WaitForChild("PlayerGui")
+
+	-- One row per value, stacked in the upper left, away from touch controls.
+	local rows: { [string]: { frame: Frame, fill: Frame?, text: TextLabel, last: number } } = {}
+	local function row(key: string, bar: boolean)
+		local high = math.floor((if bar then 24 else 32) * size)
+		local frame = plate(gui, UDim2.fromOffset(math.floor((if bar then 158 else 112) * size), high), UDim2.fromOffset(12, 8))
+		local corner = UDim.new(0, math.min(style.cfg.corner, high / 2))
+		local shape = frame:FindFirstChildOfClass("UICorner")
+		if shape then
+			shape.CornerRadius = corner
+		end
+		frame.Name = key
+		local fill: Frame? = nil
+		if bar then
+			local f = Instance.new("Frame")
+			f.Name = "Fill"
+			f.BackgroundColor3 = tones[key] or accent
+			f.BorderSizePixel = 0
+			f.Size = UDim2.fromScale(1, 1)
+			local round = Instance.new("UICorner")
+			round.CornerRadius = corner
+			round.Parent = f
+			f.Parent = frame
+			fill = f
+		elseif S.icons and pictures[key] and style.cfg.gloss > 0 then
+			-- Strength can be speed, luck or anything else a game trains.
+			local name = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge"):GetAttribute("PowerName")
+			local view = S.icons:Make(frame, if key == "Power" and name then S.icons.rules.face(name, "dumbbell") else pictures[key])
+			view.AnchorPoint = Vector2.new(0, 0.5)
+			view.Position = UDim2.fromScale(0, 0.5)
+			view.Size = UDim2.fromOffset(high + 6, high + 6)
+		else
+			-- A little stack of bricks instead of an uploaded icon.
+			for i = 0, 1 do
+				local brick = Instance.new("Frame")
+				brick.Name = "Brick" .. i
+				brick.Size = UDim2.fromOffset(14 - i * 4, 6)
+				brick.Position = UDim2.fromOffset(10 + i * 2, high / 2 + 1 - i * 7)
+				brick.BackgroundColor3 = tones[key] or accent
+				brick.BorderSizePixel = 0
+				brick.Parent = frame
+			end
+		end
+		local text = words(
+			frame,
+			if bar then UDim2.new(1, -16, 1, -8) else UDim2.new(1, -42, 1, -10),
+			if bar then UDim2.fromOffset(8, 4) else UDim2.fromOffset(math.max(34, high + 9), 5),
+			if bar then 14 else math.floor(20 * size),
+			not bar
+		)
+		if free and not bar then
+			frame.BackgroundTransparency = 1
+			local edge = frame:FindFirstChildOfClass("UIStroke")
+			if edge then
+				edge:Destroy()
+			end
+			style:Loose(text, "value")
+			text.TextColor3 = tones[key] or text.TextColor3
+		end
+		if bar then
+			style:Loose(text)
+		end
+		rows[key] = { frame = frame, fill = fill, text = text, last = -1 }
+		return rows[key]
+	end
+
+	local goal = plate(gui, UDim2.new(0.44, 0, 0, 58), UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
+	goal.Name = "Goal"
+	local widest = Instance.new("UISizeConstraint")
+	widest.MaxSize = Vector2.new(460, 90)
+	widest.Parent = goal
+	local mark = Instance.new("Frame")
+	mark.Name = "Mark"
+	mark.Size = UDim2.new(0, 4, 1, -16)
+	mark.Position = UDim2.fromOffset(9, 8)
+	mark.BackgroundColor3 = accent
+	mark.BorderSizePixel = 0
+	mark.Parent = goal
+	local title = words(goal, UDim2.new(1, -34, 0.56, -6), UDim2.fromOffset(22, 6), 18)
+	title.Name = "Title"
+	local hint = words(goal, UDim2.new(1, -34, 0.44, -4), UDim2.new(0, 22, 0.56, 0), 13)
+	hint.Name = "Hint"
+	hint.TextColor3 = style.colors.soft
+
+	local round = plate(gui, UDim2.fromOffset(196, 30), UDim2.new(1, -12, 0, 8), Vector2.new(1, 0))
+	round.Name = "Round"
+	local clock = words(round, UDim2.new(1, -20, 1, -8), UDim2.fromOffset(10, 4), 15)
+
+	local score = plate(gui, UDim2.fromOffset(196, 30), UDim2.new(1, -12, 0, 44), Vector2.new(1, 0))
+	score.Name = "Score"
+	local points = words(score, UDim2.new(1, -20, 1, -8), UDim2.fromOffset(10, 4), 15)
+
 	local root = game:GetService("ReplicatedStorage"):WaitForChild("Trendforge")
 	while gui.Parent do
 		local character = player.Character
 		local h = character and character:FindFirstChildOfClass("Humanoid")
-		bar.Text = S.rules.line({
-			HP = h and h.Health,
+		local values = {
+			-- Full health is no news and would only cover the view.
+			HP = if h and h.Health < h.MaxHealth - 0.5 then h.Health else nil,
+			HPMax = h and h.MaxHealth,
+			Charge = root:GetAttribute("Charge"),
 			Stamina = player:GetAttribute("Stamina"),
 			Battery = player:GetAttribute("Battery"),
 			Coins = player:GetAttribute("Coins"),
-		})
-		local round = root:GetAttribute("RoundNumber")
-		if round then
+			Rate = player:GetAttribute("Rate"),
+			Power = player:GetAttribute("Power"),
+			Bag = player:GetAttribute("Bag"),
+			Stars = root:GetAttribute("TeamStars"),
+		}
+		local y = 8
+		local seen = {}
+		for _, v in S.rules.rows(values) do
+			local r = rows[v.key] or row(v.key, v.share ~= nil)
+			seen[v.key] = true
+			-- A quiet game shows a value while it moves, or when it runs low.
+			r.frame.Visible = style:Quiet(v.key, math.floor(v.value), v.share ~= nil and v.share < 0.35)
+			if not r.frame.Visible then
+				r.last = v.value
+				continue
+			end
+			r.frame.Position = UDim2.fromOffset(12, y)
+			y += r.frame.Size.Y.Offset + 6
+			if v.share then
+				local name = if v.key == "Charge" then S.rules.title(root:GetAttribute("ChargeName")) else v.key
+				r.text.Text = name .. " " .. math.floor(v.value)
+				if r.fill and r.last ~= v.value then
+					TweenService:Create(r.fill, TweenInfo.new(0.25), { Size = UDim2.fromScale(v.share, 1) }):Play()
+				end
+			else
+				r.text.Text = if v.key == "Coins"
+					then S.rules.short(v.value)
+					elseif v.key == "Rate" then `+{S.rules.short(v.value)}/s`
+					elseif S.icons and pictures[v.key] then S.rules.short(v.value)
+					else v.key .. " " .. S.rules.short(v.value)
+				if v.value > r.last and r.last >= 0 then
+					style:Pop(r.frame, 1.16)
+				end
+			end
+			r.last = v.value
+		end
+		for key, r in rows do
+			if not seen[key] then
+				r.frame.Visible = false
+			end
+		end
+
+		local number = root:GetAttribute("RoundNumber")
+		round.Visible = number ~= nil and style.presence ~= "none"
+		if number then
 			local phase = tostring(root:GetAttribute("RoundState"))
-			local title = if root:GetAttribute("RoundPaused")
+			local state = if root:GetAttribute("RoundPaused")
 				then "Waiting for team"
 				elseif phase == "Won" then "Victory"
 				elseif phase == "Lost" then "Time up"
+				elseif phase == "Draw" then "Draw"
 				elseif phase == "Reward" then "+1 team star"
 				elseif phase == "Intermission" then "Next round"
 				elseif phase == "Intro" then "Get ready"
-				else "Playing"
-			bar.Text = "Round "
-				.. tostring(round)
-				.. "   |   "
-				.. title
-				.. "   "
-				.. tostring(root:GetAttribute("RoundTimeLeft"))
-				.. "s   |   Stars "
-				.. tostring(root:GetAttribute("TeamStars"))
+				else "Round " .. tostring(number)
+			local left = tonumber(root:GetAttribute("RoundTimeLeft")) or 0
+			clock.Text = state .. "  " .. S.rules.clock(left)
+			clock.TextColor3 = if phase == "Playing" and left <= 10 then tones.HP else style.colors.ink
 		end
-		bar.Visible = bar.Text ~= ""
-		local hint = tostring(root:GetAttribute("Hint") or "")
-		objective.Text = tostring(root:GetAttribute("Objective") or "") .. (if hint == "" then "" else "\n" .. hint)
-		objective.Visible = objective.Text ~= ""
+
+		local standing = S.rules.score(
+			root:GetAttribute("Team1"),
+			root:GetAttribute("Team2"),
+			root:GetAttribute("Score1"),
+			root:GetAttribute("Score2")
+		)
+		score.Visible = standing ~= nil and number ~= nil
+		points.Text = standing or ""
+
+		-- A personal goal wins over the goal of the whole server.
+		local own = player:GetAttribute("Objective")
+		local source: Instance = if type(own) == "string" and own ~= "" then player else root
+		-- Something urgent takes the card for a while without fighting over it.
+		local focus = player:GetAttribute("Focus")
+		local urgent = type(focus) == "string" and focus ~= ""
+		local text = if urgent then focus :: string else tostring(source:GetAttribute("Objective") or "")
+		local more = tostring((if urgent then player:GetAttribute("FocusHint") else source:GetAttribute("Hint")) or "")
+		if text ~= title.Text and text ~= "" then
+			style:Pop(goal, 1.06)
+		end
+		title.Text = text
+		hint.Text = more
+		hint.Visible = more ~= ""
+		-- Long goals get a taller card instead of tiny letters.
+		local long = #text > 34 or #more > 38
+		goal.Size = UDim2.new(0.44, 0, 0, if #more > 90 then 90 elseif long then 74 else 58)
+		local share = if #more > 90 then 0.38 elseif #more > 38 then 0.46 else 0.56
+		title.Size = if more ~= "" then UDim2.new(1, -34, share, -6) else UDim2.new(1, -34, 1, -12)
+		hint.Size = UDim2.new(1, -34, 1 - share, -4)
+		hint.Position = UDim2.new(0, 22, share, 0)
+		goal.Visible = text ~= "" and style:Quiet("Goal", text .. more)
 		task.wait(S.cfg.refresh)
 	end
 end

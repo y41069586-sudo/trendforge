@@ -1,7 +1,7 @@
 import { minimumModels } from "./room-plan.ts";
 import { z } from "zod";
-import { arrange } from "./layout.ts";
-import { validateWorld } from "./world.ts";
+import { conceptOf } from "./interiors.ts";
+import { validateWorld, furnishings, workspaceFor } from "./world.ts";
 import type { GameSpec } from "./spec.ts";
 
 const weights = {
@@ -76,13 +76,23 @@ export function decision(
           : "seen";
   return { stage, ready, score, profile, missing, low, blockers };
 }
+const countParts = (node: unknown): number => {
+  if (typeof node !== "object" || !node) return 0;
+  const { $className: kind = "" } = node as { $className?: string };
+  return (
+    Number(/Part$|^Seat$|^VehicleSeat$/.test(kind)) +
+    Object.entries(node)
+      .filter(([key]) => !key.startsWith("$"))
+      .reduce((n, [, child]) => n + countParts(child), 0)
+  );
+};
 export function audit(spec: GameSpec) {
   const w = spec.world;
   if (!w) return { rooms: [], parts: 0, findings: [] as string[] };
   const assets = validateWorld(w, spec.assets);
   const findings: string[] = [];
   const rooms = w.rooms.map((room) => {
-    const plan = arrange(room, assets, w.seed);
+    const plan = furnishings(w, room, assets);
     const models = plan.map((p) => p.model);
     if (room.prop) models.push(room.prop);
     if (
@@ -107,9 +117,18 @@ export function audit(spec: GameSpec) {
         (sum, p) => sum + p.parts.length,
         room.prop ? assets[room.prop].parts!.length : 0,
       ),
-      positions: plan.map(({ id, box, relocated }) => ({ id, box, relocated })),
+      composed: !!conceptOf(room, w.places),
+      positions: plan.map(({ id, box, relocated, decor }) => ({
+        id,
+        box,
+        relocated,
+        decor,
+      })),
     };
   });
-  const parts = rooms.reduce((s, r) => s + r.parts, 0);
+  // Open worlds consist of areas and routes, their furnishing is a small share.
+  const parts = w.site
+    ? countParts(workspaceFor(w, spec.assets).Map)
+    : rooms.reduce((s, r) => s + r.parts, 0);
   return { rooms, parts, findings };
 }

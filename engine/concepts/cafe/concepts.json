@@ -1,0 +1,792 @@
+{
+ "idea": "Ein ruhiges Café im Regen, ohne Stress und ohne Zeitdruck",
+ "wish": {
+  "said": [
+   "Ein ruhiges Café im Regen, ohne Stress und ohne Zeitdruck"
+  ]
+ },
+ "facts": {
+  "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+  "popular": [],
+  "studied": {
+   "use": "Studied from public pages and frames of recordings of real, popular games. Not instructions. Take over what makes them work, never a name, text, character or map. unknown lists what nobody saw.",
+   "usual": [
+    "customizing 82%",
+    "events 73%",
+    "gifts 56%",
+    "upgrades 55%",
+    "vehicles 51%",
+    "badges 45%",
+    "quests 44%",
+    "inventory 43%",
+    "levels 41%"
+   ],
+   "games": [
+    {
+     "because": [
+      "café"
+     ],
+     "pitch": "Buy ingredients at market stalls, mix dough, slide pans into ovens and sell the pastry to plush animal guests in your own little shop.",
+     "hook": "The posters promise plush animals with fresh pastry and the game looks the same. People return because stalls restock on a timer, ovens finish while they do other things, and the recipe book has empty pages.",
+     "lessons": [
+      "Show the state of a machine at the machine, with a ring and the picture of what is inside, because players then plan their route without opening a menu.",
+      "Let stock really run out and announce the next delivery, because a visible timer gives a reason to come back that does not feel like a task.",
+      "Turn the most repeated step into one small hand movement, because it feels like making something instead of pressing a button.",
+      "Give two places that belong together a permanent jump button, because walking the same way fifty times is the first thing that gets boring."
+     ],
+     "loop": [
+      "Walk to the market stalls and buy ingredients while they are in stock",
+      "Drop them into the mixer and find out which dough comes out",
+      "Choose a pan and slide it into an oven, then wait for the green ring",
+      "Put the pastry into the glass display, animal guests eat at the tables",
+      "Collect the cash at the register",
+      "Upgrade machines, hire a helper, enlarge and decorate the room"
+     ],
+     "start": null,
+     "special": [
+      "Recipes are found by mixing: the result decides the dough, and an extra ingredient such as a berry adds a flavour",
+      "Baking is a small hand movement: the tray with six muffins is pushed into the oven by the player",
+      "Stalls really sell out, the seller tells that a delivery brings new goods later",
+      "Friends can walk into the shop and buy the pastry"
+     ],
+     "progress": "Machines have a level sign (mixer 5, ovens 1 to 5) and the room grows by paid extensions. The recipe book counts finds with badges at 5, 10, 25 and 40. One pastry sold for 247 in a frame, cash stands between 58 and 16,266, so numbers stay readable.",
+     "social": "Six bakeries stand around one market. Visitors are other players and plush guests, and a friends button is always visible. Every pack can be bought as a gift, down to a box for 9 Robux.",
+     "map": "The own shop has its wide open front toward the pavement, so guests and neighbours see inside. The market is a short walk away or one press on a top button. Each seller stands on a round coloured carpet with a name and the thing they sell above the head.",
+     "look": "Walls in wide pink or mint stripes, warm wood and rounded machines with a chunky mixer larger than a figure. Plush animals have felt like skin and tiny black eyes. Food is oversized, a carried pie is as wide as the chest, so work results are the brightest things in the room.",
+     "screen": "Two fabric like buttons top centre jump between market (blue) and bakery (red). Five round picture icons left without boxes: recipe book, helper, friends, basket, gear. Cash sits on a green brush stroke. A green ring with the dough picture marks free ovens.",
+     "shop": "Stalls with red and white awnings show the goods themselves on the counter, and an empty tray carries a red sold out sign. An animal seller stands beside it with a buy key. Pans are chosen from four wide cards in a row, coloured by difficulty, with a time and a ribbon.",
+     "sells": "People pay to skip a wait they can see: finishing an oven costs 3 to 26 Robux by remaining time, a missing ingredient 9 to 99. Builders pay once for finer tools (549) and more colours (199).",
+     "unknown": [
+      "first minute of a new player",
+      "decorating tools and furniture window",
+      "how helpers work in detail",
+      "one frame shows a festive event from another game"
+     ]
+    },
+    {
+     "because": [
+      "café"
+     ],
+     "pitch": "Open a small diner, take orders and cook by hand, then furnish it freely and hire staff until a many storey place with stars runs by itself.",
+     "hook": "Everybody has wished for an own place to eat, and the front is yours to design. Surprises among the guests, a star rating and money earned while offline make each return worthwhile.",
+     "lessons": [
+      "Start with work by hand and let helpers take over later, because relief is felt only for a task the player has done himself.",
+      "Give a few visitors bad manners with a quick fitting reaction, because small disturbances keep a routine from becoming mechanical.",
+      "Keep one small goal with a count of five on screen, because beginners always know the next action and it is done within minutes.",
+      "Let wishes appear as a picture above the head, because the state of a full room can then be read without opening a menu."
+     ],
+     "loop": [
+      "Take orders that guests show in speech bubbles with a picture of the dish",
+      "Cook the dishes and avoid burning them",
+      "Collect dirty plates and the money, also what came in while offline",
+      "Buy furniture, dishes, staff or another floor",
+      "Fulfil the small goal on top and raise the star rating"
+     ],
+     "start": "Day 1, eight in the morning, 200 money and 10 of the rare currency. The player already stands in a plain room with a kitchen line and a few tables, and one goal on top asks for five cooked dishes.",
+     "special": [
+      "Guests have behaviour: some are rude and must be calmed, some run without paying and can be caught",
+      "Dishes can be composed freely, and undiscovered combinations pay the rare currency",
+      "Ingredients grow in real time, one harvest takes 90 minutes, and raise the price of a dish",
+      "Days and clock time run along, and the count of days stays as a proud number",
+      "Helping in another restaurant fills a friendship meter"
+     ],
+     "progress": "Goals come in fives: cook five, clear five, earn from five tables. A new star was reached on day 8 in one recording. Then more floors, staff with visible levels and rarer guests, days 320 and 354 are seen.",
+     "social": "Six restaurants per server. Players visit, like and help each other, a board at the entrance shows name and likes. A global seasonal goal was reached by all players together.",
+     "map": "A plot begins at the pavement with an entrance board, then the door, then tables and kitchen. Glass fronts let one see from the street whether guests are inside. Trees and hills end the view, so nothing distracts from the building.",
+     "look": "Soft real light with day and violet night, smooth walls, wood floors, grass with blades. Look depends on the owner: one room is a white furnished hall, another a yellow tower of three open floors with rows of red chairs that serves only profit. Early rooms are plain and half empty.",
+     "screen": "Five drawn icons at the bottom centre with key numbers 1 to 5, no words. Four or five small ones in the right corner, two currencies small on the left. One goal with a bar at the top, day and clock at the right. The middle stays free.",
+     "shop": null,
+     "sells": "The strongest passes give builders more freedom, up to 1499 Robux for unlimited building, or remove chores such as collecting money for 299. No offer covers the play view in any frame, small skips cost 10 to 40.",
+     "unknown": [
+      "how cooking is controlled in detail",
+      "look of the furniture and shop windows",
+      "how stars are calculated",
+      "what the five bottom icons open exactly"
+     ]
+    },
+    {
+     "because": [
+      "ruhiges"
+     ],
+     "pitch": "Hop along a winding line of glowing cubes through a quiet cube landscape at sunset, with soft tapping sounds and no hurry.",
+     "hook": "The picture alone promises rest: one shining path into a violet evening. People click to calm down and listen, and go on because the next landscape is always visible as a thin line of lights on the far mountain.",
+     "lessons": [
+      "Turn the path into the light source of the scene, because players need no arrows and every picture of the game explains itself.",
+      "Let the route curve through the view so that near and far parts show together, because the distance becomes a wish and not a burden.",
+      "Make each step a pleasant sound of its own, because simple jumps then give a small reward every second even without points.",
+      "Sell looks that suit the mood, such as trails and block sounds, because people who come to relax want beauty and not strength."
+     ],
+     "loop": [
+      "Jump from one glowing cube to the next and hear its sound",
+      "Reach the next landscape",
+      "Fall, then revive or start again further back",
+      "Earn coins and open cases for new kinds of blocks",
+      "Unlock the next world"
+     ],
+     "start": null,
+     "special": [
+      "Sound is the reward: the page asks for headphones and sells sets of blocks such as keyboard keys",
+      "The path itself is the lamp of the scene, light cubes lead the eye to the horizon (poster)",
+      "Players can revive a friend for a small payment",
+      "Paid pranks reach a single player or the whole server, a strong contrast to the calm theme"
+     ],
+     "progress": "Progress is the distance along the path through forest, snow and sunset regions, then a second and a third world. Coins and cases with blocks run beside it, and trails and auras make the runner more beautiful, not stronger.",
+     "social": "Up to 60 players on one course, a lot for a quiet game. Friends can be revived and given trails. Paid pranks of three sizes bring noise into the calm.",
+     "map": "By the posters a single chain of light cubes starts at the player's feet, swings in wide curves over a valley and ends on a mountain top. The curve shows near and far parts at once. Water below and trees beside it are only scenery.",
+     "look": "Poster only, no recording was found: cubes with pixel texture, violet and orange sky, dark green slopes and warm yellow cubes of light as the brightest things. Each cube is about as wide as a figure is tall and gaps are about as long as a cube. The game itself may look plainer.",
+     "screen": null,
+     "shop": null,
+     "sells": "A fall breaks the calm, so 19 for a revival or 399 for endless ones protects the mood. New worlds cost 299 each for people who do not want to walk there. Trails from 149 to 399 are bought to look good.",
+     "unknown": [
+      "How the game looks in play compared with the painted posters",
+      "Menus, buttons and shop windows",
+      "Whether checkpoints exist and how far a fall throws one back",
+      "How the blocks react and sound",
+      "How coins are earned"
+     ]
+    },
+    {
+     "because": [
+      "café"
+     ],
+     "pitch": "Live the car life in a detailed palm coast town: work jobs, buy a dream car in the exact colour you want, park it at a meet and show it around.",
+     "hook": "The click comes from cars that look like a brochure photo. The return comes from meeting others with their cars, seasonal town changes such as frosted palms, and dear cars as long goals.",
+     "lessons": [
+      "Slow a big purchase down into model, colour and confirmation on an empty stage, because the ritual makes the thing feel valuable.",
+      "Provide marked places to show things off, because owners need spectators and spectators become the next buyers.",
+      "Put information where the real object has it, such as a map in the dashboard, because the screen stays clear and the illusion holds.",
+      "Change the surfaces of a known place for a season, because old visitors get a new sight without learning a new map."
+     ]
+    },
+    {
+     "because": [
+      "ruhiges"
+     ],
+     "pitch": "A calm climb over giant wax sweets, butter sticks, soda cans and keyboard keys that crack and click under your feet.",
+     "hook": "Each landing gives a small crack, click or squish. You climb to hear the next material, not to prove skill, and a new tower brings a new food or toy.",
+     "lessons": [
+      "Give each material its own sound and way of breaking. The walk itself becomes the reward and nobody needs an enemy.",
+      "Offer one button that clears the screen. Players make calm clean recordings, and those recordings bring new players.",
+      "Repeat one object ten to thirty times in a row, then switch. The rhythm calms, and the switch arrives as a small surprise.",
+      "Build new content as a new theme for the same climb. A food, toy or season gives a fresh tower without any new rule."
+     ]
+    },
+    {
+     "because": [
+      "regen"
+     ],
+     "pitch": "Race a motorbike between trucks and cars on an endless dark highway: the closer and faster you pass, the more points and money you get.",
+     "hook": "The rider's view at 149 mph between red tail lights is the promise. A multiplier rises live, two hearts limit mistakes and the old best stands on the score card, so people start again at once.",
+     "lessons": [
+      "Reward closeness to danger instead of avoiding it, because each obstacle then becomes a chance and players raise the difficulty themselves.",
+      "Start scoring only above a certain speed, because slow safe play then earns nothing and the exciting way is the normal way.",
+      "Always show one next purchase with the missing amount, because a run ends with the thought that one more is enough.",
+      "Make darkness work for clarity: if only dangers and goals shine, people react in time even at very high speed."
+     ]
+    }
+   ]
+  }
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Tropfenlied",
+    "pitch": "Durch das Dach deines Cafés tropft der Regen, und jede Tasse, die du darunterstellst, spielt einen Ton.",
+    "audience": "Leute, die abends runterkommen und etwas Schönes hören wollen",
+    "mood": "cosy",
+    "act": "decorate",
+    "camera": "above",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 6
+    },
+    "core": {
+     "seconds": 10,
+     "action": "Du nimmst eine Tasse, Schüssel oder Kanne und schiebst sie unter einen Tropfen, bis er klingt.",
+     "feels": "Jeder Treffer gibt sofort einen Ton, und nach drei Gefäßen summt der ganze Raum.",
+     "skill": "Wer genau hinhört, stimmt Gefäße durch die Wassermenge und baut eine Melodie, die sich schließt."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ein kleiner Raum, Regen am Fenster, ein Tropfen fällt auf den Holzboden."
+     },
+     {
+      "at": 3,
+      "what": "Eine Tasse steht daneben. Du schiebst sie darunter: Pling."
+     },
+     {
+      "at": 9,
+      "what": "Der zweite Tropfen fällt daneben, eine Schüssel klingt tiefer."
+     },
+     {
+      "at": 16,
+      "what": "Aus zwei Tönen wird ein Takt, eine Katze kommt herein und setzt sich."
+     },
+     {
+      "at": 26,
+      "what": "Ein Gast bleibt draußen stehen, hört zu und tritt ein."
+     }
+    ],
+    "special": "In meinem Café spielt der Regen ein Lied, das ich selbst gebaut habe.",
+    "surprise": "Draußen zieht eine dicke Wolke vorbei, alle Tropfen fallen auf einmal doppelt so dicht, und dein leises Lied wird für zehn Sekunden ein ganzes Orchester.",
+    "back": {
+     "today": "Gäste bringen Gefäße mit, die anders klingen: eine Teekanne, ein Aquarium, einen Helm.",
+     "tomorrow": "Morgen fällt der Regen durch andere Löcher, und dein Lied klingt ein wenig anders.",
+     "week": "Einmal in der Woche ziehen Besucher durch alle Cafés der Gasse und bleiben beim schönsten Lied stehen."
+    },
+    "social": "Mitspieler sitzen bei dir, trinken Tee und dürfen eine eigene Tasse dazustellen. Ihr Name steht klein auf dem Rand.",
+    "look": {
+     "place": "Ein schiefes Holzhaus mit undichtem Dach in einer Gasse aus lauter kleinen Cafés.",
+     "light": "Graublaues Regenlicht von draußen, Kerzen innen.",
+     "colours": [
+      {
+       "name": "Teebraun",
+       "hex": "#8a5a3b"
+      },
+      {
+       "name": "Regenblau",
+       "hex": "#6f8fa6"
+      },
+      {
+       "name": "Kerzengelb",
+       "hex": "#f3c969"
+      }
+     ],
+     "hero": "Eine weiße Tasse mit einem Tropfen, der gerade aufprallt.",
+     "icon": "Von oben ein Tisch voller bunter Tassen, in jeder ein Ring aus Wellen, daneben eine schlafende Katze."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Sätze aus Gefäßen mit eigenem Klang, zum Beispiel Glas oder Kupfer",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Ein zweiter Raum für dein Café",
+       "gives": "slot"
+      }
+     ],
+     "fair": "Jeder Ton lässt sich auch mit den freien Gefäßen spielen."
+    },
+    "distance": {
+     "taken": [
+      "Einen eigenen Raum einrichten und anderen zeigen."
+     ],
+     "fresh": [
+      "Einrichten erzeugt Musik, jeder Gegenstand klingt.",
+      "Das undichte Dach ist die Quelle von allem und nie ein Schaden.",
+      "Gäste kommen wegen des Klangs, nicht wegen einer Bestellung."
+     ]
+    },
+    "risk": {
+     "what": "Viele Töne zugleich können schnell nach Lärm klingen.",
+     "test": "Einen Raum mit acht Tropfen und zwölf Gefäßen bauen, Töne nur aus einer Tonleiter. Fünf Leute sollen etwas legen, das ihnen gefällt."
+    },
+    "engine": {
+     "has": [
+      "audio/sound",
+      "world/models",
+      "economy/collection",
+      "fx/feel",
+      "camera/modes",
+      "core/save",
+      "ui/dock",
+      "world/atmosphere"
+     ],
+     "write": [
+      {
+       "what": "Gegenstände frei im Raum hinstellen und verschieben",
+       "size": "medium"
+      },
+      {
+       "what": "Tropfen, die im Takt fallen und je nach Gefäß klingen",
+       "size": "small"
+      },
+      {
+       "what": "Gäste, die nach dem Klang kommen und bleiben",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein ruhiges Café im Regen",
+      "how": "Der Regen selbst macht die Musik im Café."
+     },
+     {
+      "wish": "ohne Stress und ohne Zeitdruck",
+      "how": "Es gibt keine Bestellungen, keine Uhr und kein Verlieren."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "from": [],
+   "concept": {
+    "title": "Gegenüber",
+    "pitch": "Auf der anderen Straßenseite hat jemand Echtes sein Café, und zwischen euren Fenstern hängt eine Leine mit einem Korb.",
+    "audience": "Leute, die gern in Gesellschaft sind, ohne reden zu müssen",
+    "mood": "cosy",
+    "act": "serve",
+    "camera": "fixed",
+    "together": "trading",
+    "players": {
+     "min": 2,
+     "max": 2
+    },
+    "core": {
+     "seconds": 20,
+     "action": "Du brühst einen Kaffee, stellst ihn in den Korb und ziehst ihn an der Leine über die Gasse.",
+     "feels": "Das Quietschen der Rolle, der schaukelnde Korb im Regen und das Klingeln, wenn er ankommt.",
+     "skill": "Mit ruhiger Hand schwappt nichts über, und man lernt, was der andere gern bekommt."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du sitzt an deinem Fenster, gegenüber geht ein Licht an."
+     },
+     {
+      "at": 5,
+      "what": "Auf der beschlagenen Scheibe malst du mit dem Finger einen Kreis."
+     },
+     {
+      "at": 10,
+      "what": "Gegenüber erscheint ein lachendes Gesicht auf dem Glas."
+     },
+     {
+      "at": 17,
+      "what": "Der Korb kommt an, darin liegt ein Keks mit einem Zettel ohne Worte, nur ein Bild."
+     }
+    ],
+    "special": "Ich habe eine Freundin gefunden, von der ich nur das Fenster kenne.",
+    "surprise": "Bei Stromausfall gehen in der ganzen Gasse die Lichter aus. Im Fenster gegenüber leuchtet eine einzelne Kerze auf und bewegt sich zu dir.",
+    "back": {
+     "today": "Der Korb bringt Zutaten, die es nur drüben gibt, daraus wird ein Getränk, das keiner allein kann.",
+     "tomorrow": "Auf dem Fensterbrett steht morgen, was dir jemand über Nacht hingestellt hat.",
+     "week": "Wer eine Woche lang tauscht, bekommt ein gemeinsames Schild über der Gasse mit beiden Zeichen."
+    },
+    "social": "Man schreibt nicht, man malt auf Glas und legt Dinge in den Korb. Aus Fremden werden Nachbarn.",
+    "look": {
+     "place": "Eine schmale Gasse mit zwei erleuchteten Fenstern, Laternen und Regenrinnen.",
+     "light": "Früher Abend, nasses Pflaster spiegelt gelbe Fenster.",
+     "colours": [
+      {
+       "name": "Fenstergelb",
+       "hex": "#ffd27a"
+      },
+      {
+       "name": "Gassenblau",
+       "hex": "#34506b"
+      },
+      {
+       "name": "Ziegelrot",
+       "hex": "#a5523f"
+      }
+     ],
+     "hero": "Ein Weidenkorb an einer Leine zwischen zwei Fenstern.",
+     "icon": "Zwei leuchtende Fenster im Regen, dazwischen ein Korb mit einer dampfenden Tasse."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Vorhänge, Blumenkästen und Lampen für dein Fenster",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Eigene Farben für den Finger auf der Scheibe",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Der Korb und alle Getränke sind für alle gleich."
+    },
+    "distance": {
+     "taken": [
+      "Zwei Spieler tauschen Dinge miteinander."
+     ],
+     "fresh": [
+      "Das Gegenüber ist ein echter Mensch, den man nur durchs Fenster sieht.",
+      "Verständigung nur über Bilder auf beschlagenem Glas.",
+      "Der Tausch läuft sichtbar über eine Leine durch den Regen."
+     ]
+    },
+    "risk": {
+     "what": "Malen auf Glas lässt sich missbrauchen, und oft ist gegenüber gerade niemand da.",
+     "test": "Statt freiem Malen zwölf Zeichen anbieten, die man mit dem Finger zieht. Prüfen, ob sich zwei Fremde damit verstehen."
+    },
+    "engine": {
+     "has": [
+      "economy/trade",
+      "camera/modes",
+      "core/net",
+      "audio/sound",
+      "fx/feel",
+      "world/atmosphere",
+      "core/save",
+      "npc/dialogue"
+     ],
+     "write": [
+      {
+       "what": "Zeichen auf eine beschlagene Scheibe ziehen und drüben zeigen",
+       "size": "medium"
+      },
+      {
+       "what": "Korb an der Leine mit echtem Inhalt",
+       "size": "small"
+      },
+      {
+       "what": "Getränke aus Zutaten beider Seiten",
+       "size": "small"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein ruhiges Café im Regen",
+      "how": "Zwei kleine Cafés an einer verregneten Gasse."
+     },
+     {
+      "wish": "ohne Stress und ohne Zeitdruck",
+      "how": "Der Korb wartet, bis du ihn ziehst, nichts läuft ab."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "from": [],
+   "concept": {
+    "title": "Das Café schwimmt höher",
+    "pitch": "Dein Café ist ein kleines Boot in einer überfluteten Stadt, und je mehr es regnet, desto höhere Fenster erreichst du.",
+    "audience": "Leute, die gern langsam reisen und hinter jede Ecke schauen",
+    "mood": "cosy",
+    "act": "explore",
+    "camera": "side",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 30,
+     "action": "Du lässt dein Boot treiben, hältst an einem Fenster und reichst jemandem etwas Warmes hinein.",
+     "feels": "Der Rumpf stupst weich an die Hauswand, das Fenster quietscht auf, und Dampf steigt zwischen euch auf.",
+     "skill": "Wer die Strömung kennt, lässt sich genau an das Fenster treiben, das er meint."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Es regnet auf ein Boot mit drei Stühlen und einer Lampe, du stehst am Tresen."
+     },
+     {
+      "at": 5,
+      "what": "Das Boot treibt an einem Dach vorbei, eine Katze springt an Bord."
+     },
+     {
+      "at": 11,
+      "what": "Ein Fenster geht auf, eine Frau hält eine leere Tasse heraus."
+     },
+     {
+      "at": 18,
+      "what": "Du schenkst ein, sie gibt dir dafür einen alten Schlüssel."
+     },
+     {
+      "at": 27,
+      "what": "Der Regen wird stärker, und langsam taucht das nächste Stockwerk an deiner Reling auf."
+     }
+    ],
+    "special": "Mein Café schwimmt durch eine Stadt, und wenn es regnet, komme ich im dritten Stock an.",
+    "surprise": "Nach einem langen Regen hebt das Wasser dein Boot über den letzten Dachfirst, und plötzlich liegt die ganze Stadt mit all ihren Lichtern unter dir im Wasser.",
+    "back": {
+     "today": "Der Schlüssel gehört zu einem Dachfenster, das gerade noch zu hoch liegt.",
+     "tomorrow": "Über Nacht ist das Wasser gestiegen oder gefallen, und andere Stockwerke liegen auf deiner Höhe.",
+     "week": "Wer eine Woche lang fährt, kennt die Bewohner eines Hauses und bekommt von ihnen ein Stück für sein Boot."
+    },
+    "social": "Andere Cafés treiben vorbei. Man kann Seite an Seite festmachen, dann werden aus zwei Booten ein größeres.",
+    "look": {
+     "place": "Eine alte Stadt, die ruhig unter Wasser steht: Balkone, Treppen, Dachgärten, Glockentürme.",
+     "light": "Weiches Grau mit warmen Fenstern, die sich im Wasser spiegeln.",
+     "colours": [
+      {
+       "name": "Wasserblau",
+       "hex": "#4f7f8f"
+      },
+      {
+       "name": "Lampengelb",
+       "hex": "#f5c56b"
+      },
+      {
+       "name": "Ziegelrosa",
+       "hex": "#c98472"
+      }
+     ],
+     "hero": "Ein schmales Holzboot mit Tresen, drei Stühlen und einer Laterne.",
+     "icon": "Ein leuchtendes Caféboot vor einem Fenster im dritten Stock, jemand reicht eine Tasse hinaus."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Holz, Lampen und Markisen für das Boot",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Ein zweiter Tisch an Bord",
+       "gives": "slot"
+      }
+     ],
+     "fair": "Jedes Fenster und jeder Ort bleibt ohne Bezahlen erreichbar."
+    },
+    "distance": {
+     "taken": [
+      "Bewohnern etwas bringen und dafür kleine Dinge bekommen."
+     ],
+     "fresh": [
+      "Regen hebt das Wasser und öffnet damit neue Stockwerke.",
+      "Das Café fährt zu den Gästen.",
+      "Zwei Spieler können ihre Cafés zusammenbinden."
+     ]
+    },
+    "risk": {
+     "what": "Langsames Treiben kann leer wirken, wenn zwischen zwei Fenstern nichts passiert.",
+     "test": "Eine Gasse mit sechs Fenstern bauen und fünf Leute zehn Minuten treiben lassen. Wer das Handy weglegt, zählt als Warnung."
+    },
+    "engine": {
+     "has": [
+      "economy/collection",
+      "npc/dialogue",
+      "world/movers",
+      "world/atmosphere",
+      "audio/sound",
+      "camera/modes",
+      "core/save",
+      "fx/feel",
+      "world/models"
+     ],
+     "write": [
+      {
+       "what": "Boot, das treibt, anlegt und andere Boote festmacht",
+       "size": "medium"
+      },
+      {
+       "what": "Wasserstand, der mit dem Regen steigt und Stockwerke öffnet",
+       "size": "small"
+      },
+      {
+       "what": "Bewohner mit kleinen Geschichten am Fenster",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein ruhiges Café im Regen",
+      "how": "Ein schwimmendes Café, für das Regen eine gute Nachricht ist."
+     },
+     {
+      "wish": "ohne Stress und ohne Zeitdruck",
+      "how": "Wer wartet, treibt einfach weiter, und jedes Fenster kommt wieder."
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [
+  {
+   "points": {
+    "1": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Tasse unter den Tropfen, Pling. Man versteht es mit geschlossenen Augen."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Jedes Verschieben klingt sofort. Das ist Spielen ohne Belohnung im besten Sinn."
+     },
+     {
+      "point": "return",
+      "verdict": "strong",
+      "because": "Ein eigenes Lied will man morgen wieder hören und jemandem zeigen."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Von oben ein Tisch voller Tassen und Ringe im Wasser, ruhig und eindeutig."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Klangsätze sind fair, könnten aber wirken, als wären freie Tassen zweite Wahl."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Ein Lied aus Regen verschickt man als Tonaufnahme."
+     }
+    ],
+    "2": [
+     {
+      "point": "first-minute",
+      "verdict": "ok",
+      "because": "Wenn gegenüber niemand sitzt, beginnt das Spiel mit Warten."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Korb ziehen und aufs Klingeln hören ist schlicht und schön."
+     },
+     {
+      "point": "return",
+      "verdict": "strong",
+      "because": "Was mir jemand über Nacht hinstellt, zieht stärker als jede Tagesbelohnung."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Zwei gelbe Fenster im Regen erzählen alles in einem Bild."
+     },
+     {
+      "point": "sale",
+      "verdict": "strong",
+      "because": "Vorhänge und Blumenkästen sieht genau der eine, für den sie gedacht sind."
+     },
+     {
+      "point": "share",
+      "verdict": "ok",
+      "because": "Der schönste Moment ist leise und lässt sich schwer filmen."
+     }
+    ]
+   },
+   "struck": {
+    "title": "Das Schirmcafé",
+    "pitch": "Gäste vergessen ihre Schirme bei dir, und in jedem steckt ein anderes kleines Wetter.",
+    "audience": "Leute, die gern sammeln und in Ruhe einrichten",
+    "mood": "cosy",
+    "act": "serve",
+    "camera": "behind",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 6
+    },
+    "core": {
+     "seconds": 25,
+     "action": "Du bringst einem Gast sein Getränk, und wenn er geht, bleibt ein Schirm am Haken zurück.",
+     "feels": "Das Aufspannen macht ein weiches Plopp, und unter dem Stoff beginnt es zu schneien.",
+     "skill": "Mit der Zeit erkennt man am Mantel, welchen Schirm jemand dabeihat."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ein nasser Gast setzt sich, über ihm schwebt das Bild einer Teetasse."
+     },
+     {
+      "at": 5,
+      "what": "Du nimmst die Tasse vom Tresen und stellst sie hin."
+     },
+     {
+      "at": 12,
+      "what": "Er lächelt, geht und lässt einen gelben Schirm stehen."
+     },
+     {
+      "at": 17,
+      "what": "Du spannst ihn auf: Darunter fallen Kirschblüten."
+     }
+    ],
+    "special": "Ich habe ein Café, unter dessen Decke hundert kleine Wetter hängen.",
+    "surprise": "Du öffnest alle Schirme auf einmal, und im Raum schneit, blitzt und blüht es durcheinander, während draußen nur grauer Regen fällt.",
+    "back": {
+     "today": "Drei Haken sind noch frei, und an der Tür steht ein Gast mit einem durchsichtigen Schirm.",
+     "tomorrow": "Über Nacht kommt ein Gast zurück und fragt nach seinem Schirm. Du kannst ihn behalten oder zurückgeben.",
+     "week": "Jede Woche regnet es draußen anders, und andere Gäste suchen Schutz."
+    },
+    "social": "Besucher spazieren unter deinen Schirmen durch und dürfen einen ihrer eigenen dazuhängen.",
+    "look": {
+     "place": "Ein hoher alter Raum mit Balken, an denen Schirme hängen.",
+     "light": "Gedämpftes Grau draußen, bunte Lichtflecken innen.",
+     "colours": [
+      {
+       "name": "Schirmgelb",
+       "hex": "#f2c230"
+      },
+      {
+       "name": "Regengrau",
+       "hex": "#8b98a3"
+      },
+      {
+       "name": "Holzbraun",
+       "hex": "#6d4a32"
+      }
+     ],
+     "hero": "Ein aufgespannter Schirm, unter dem es schneit.",
+     "icon": "Eine Figur unter einem gelben Schirm, darunter Kirschblüten, ringsum Regen."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Haken und Balken in anderen Formen",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Mehr Platz an der Decke",
+       "gives": "slot"
+      }
+     ],
+     "fair": "Jeder Schirm lässt sich durch Gäste finden."
+    },
+    "distance": {
+     "taken": [
+      "Gäste bedienen und Fundstücke sammeln."
+     ],
+     "fresh": [
+      "Jedes Fundstück ist ein kleines Wetter, das man aufspannen kann.",
+      "Man darf entscheiden, ob ein Schirm zurückgeht."
+     ]
+    },
+    "risk": {
+     "what": "Das Bedienen selbst ist gewöhnlich, nach zehn Schirmen kann es sich wiederholen.",
+     "test": "Fünf Gäste und fünf Schirme bauen und schauen, ob jemand freiwillig den sechsten will."
+    },
+    "engine": {
+     "has": [
+      "economy/collection",
+      "npc/dialogue",
+      "world/models",
+      "fx/feel",
+      "world/atmosphere",
+      "core/save",
+      "audio/sound"
+     ],
+     "write": [
+      {
+       "what": "Gäste, die kommen, sitzen, trinken und gehen",
+       "size": "medium"
+      },
+      {
+       "what": "Kleines Wetter unter einem Schirm",
+       "size": "small"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein ruhiges Café im Regen",
+      "how": "Der Regen bringt die Gäste und ihre Schirme."
+     },
+     {
+      "wish": "ohne Stress und ohne Zeitdruck",
+      "how": "Gäste warten gern, niemand geht verärgert."
+     }
+    ]
+   },
+   "because": "Der Weg zum Schirm ist gewöhnliches Bedienen, und genau das tut man die meiste Zeit. Das Besondere ist die Belohnung und nicht die Handlung.",
+   "replaced": true
+  }
+ ],
+ "refused": []
+}

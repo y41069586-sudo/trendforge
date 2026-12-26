@@ -49,6 +49,7 @@ function S:Try(p: Player, id: string, code: string): boolean
 	end
 	last[p] = os.clock() + S.cfg.cooldown
 	if not S.rules.unlock(d, S.rules.ring(rings, p, S.cfg.teamKeys), levers, code) then
+		S.Locked:Fire(id, p)
 		return false
 	end
 	d.part.CanCollide = false
@@ -88,6 +89,7 @@ function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.zones = ctx.systems["world/triggers"]
 	S.rules = ctx.shared["world/doors"]
+	S.Locked = ctx.shared["core/signal"].new()
 	S.Opened = ctx.shared["core/signal"].new()
 	game:GetService("Players").PlayerRemoving:Connect(function(p)
 		rings[p] = nil

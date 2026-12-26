@@ -25,6 +25,7 @@ type Limits = {
 };
 type Route =
   | "local-route"
+  | "local-world"
   | "local-delivery"
   | "example"
   | "skill-replay"

@@ -12,4 +12,14 @@ function M.change(d: any, key: string, n: number, factor: number, cfg: any, spen
 	d.wallet[key] = balance
 	return true
 end
+-- All sources multiply, up to a ceiling.
+function M.factor(base: number, lists: { { [string]: number } }, most: number): number
+	local total = base
+	for _, list in lists do
+		for _, factor in list do
+			total *= factor
+		end
+	end
+	return math.clamp(total, 1, most)
+end
 return M

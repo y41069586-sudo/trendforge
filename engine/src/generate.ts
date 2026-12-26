@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import type { Answers } from "./interview.ts";
+import { askBack } from "./terminal.ts";
 import { fixture } from "./fixture.ts";
 import { generate, example, estimate } from "./pipeline.ts";
 import { anthropic } from "./llm.ts";
@@ -16,11 +19,18 @@ const { values: v, positionals } = parseArgs({
     paid: { type: "boolean" },
     loop: { type: "boolean" },
     route: { type: "boolean" },
+    world: { type: "boolean" },
+    visual: { type: "string" },
+    ask: { type: "boolean" },
+    answers: { type: "string" },
+    offline: { type: "boolean" },
   },
 });
 if (positionals.length !== 1) throw Error('npm run engine -- "<prompt>"');
 if (v["test-model"] && (v.paid || v.trend))
   throw Error("Test model only supports offline reference prompts");
+if (v.visual !== undefined && v.visual !== "quick" && v.visual !== "full")
+  throw Error("--visual quick or --visual full");
 const reference = v["test-model"] ? example(positionals[0]) : undefined;
 if (v["test-model"] && !reference) throw Error("Unknown fixture");
 const request = {
@@ -32,12 +42,21 @@ const request = {
   maxTokens: Number(v["max-tokens"] ?? 200000),
   repairs: Number(v.repairs ?? 2),
 };
+// Looks at real games first. Fixed offline formats describe themselves.
+const looks = !v.offline && !reference && !v.loop && !v.route;
+let answers: Answers | undefined = v.answers
+  ? (JSON.parse(readFileSync(v.answers, "utf8")) as Answers)
+  : undefined;
+if (v.ask && looks && !v.estimate) {
+  answers = await askBack(request.prompt, answers);
+}
 if (v.estimate) {
   console.log(
     JSON.stringify(
       estimate(request, {
         loop: v.loop,
         route: v.route,
+        world: v.world,
         paid: v.paid,
         fixture: v["test-model"],
       }),
@@ -49,7 +68,10 @@ if (v.estimate) {
   const { dir, report } = await generate(request, {
     loop: v.loop,
     route: v.route,
+    world: v.world,
     specialists: true,
+    visual: v.visual,
+    ...(looks ? { look: { answers } } : {}),
     model: v.paid ? anthropic() : reference ? fixture(reference) : undefined,
   });
   console.log(
@@ -60,6 +82,15 @@ if (v.estimate) {
     report.cost.usd,
     "USD",
   );
+  if (report.world)
+    console.log(
+      "World",
+      report.world.status,
+      report.world.attempts.filter((a) => a.accepted).length,
+      "changes kept,",
+      report.world.open.length,
+      "findings open",
+    );
   if (report.status !== "local-pass") {
     console.error(report.issues[0]?.text);
     process.exitCode = 1;

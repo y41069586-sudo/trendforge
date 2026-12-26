@@ -1,0 +1,71 @@
+import { connected, rpc, serviceClient } from "@/lib/backend/server";
+import { carries, mechanicPrompt } from "@/lib/backend/worker";
+
+interface Job {
+  id: string;
+  prompt: string;
+  theme: string;
+  mechanic: { core_loop: string } | null;
+}
+
+const json = (value: unknown, status = 200) => Response.json(value, { status, headers: { "Cache-Control": "no-store" } });
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : 0);
+
+/**
+ * The engine asks here for work, so its machine needs no open port and no
+ * database key. It may only touch the build it has claimed.
+ */
+export async function POST(request: Request, { params }: { params: Promise<{ action: string }> }) {
+  const { action } = await params;
+  if (!connected || !carries(request, "WORKER_TOKEN")) return json({ error: "Unauthorized" }, 401);
+  const raw = await request.text();
+  if (raw.length > 200_000) return json({ error: "Too large" }, 413);
+  let body: Record<string, unknown>;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return json({ error: "Invalid JSON" }, 400);
+  }
+  const worker = typeof body.worker === "string" ? body.worker : "";
+  const id = typeof body.id === "string" ? body.id : "";
+  if (!/^[\w-]{3,60}$/.test(worker) || (action !== "claim" && !/^[\da-f-]{36}$/.test(id))) return json({ error: "Invalid request" }, 400);
+  const db = serviceClient();
+  try {
+    if (action === "claim") {
+      const job = await rpc<Job | null>(db, "claim_generation", { p_worker: worker });
+      return json({ job: job && { id: job.id, theme: job.theme, prompt: job.mechanic ? mechanicPrompt(job.mechanic.core_loop, job.prompt) : job.prompt } });
+    }
+    if (action === "report") {
+      const go = await rpc<boolean>(db, "report_generation", { p_id: id, p_worker: worker, p_stage: String(body.stage ?? ""), p_progress: Math.round(num(body.progress)) });
+      return json({ go });
+    }
+    // A cancelled or failed build still reports what it cost, so only a file needs the claim.
+    const wantsFile = action === "upload" || (action === "finish" && body.ok === true);
+    const path = wantsFile ? await rpc<string | null>(db, "build_path", { p_id: id, p_worker: worker }) : null;
+    if (wantsFile && !path) return json({ error: "Not your build" }, 409);
+    if (action === "upload") {
+      const { data, error } = await db.storage.from("builds").createSignedUploadUrl(path!, { upsert: true });
+      return error ? json({ error: "Storage failed" }, 502) : json({ url: data.signedUrl });
+    }
+    if (action === "finish") {
+      const ok = body.ok === true;
+      if (ok && !(await db.storage.from("builds").exists(path!)).data) return json({ error: "The file is missing" }, 409);
+      const done = await rpc<boolean>(db, "finish_generation", {
+        p_id: id,
+        p_worker: worker,
+        p_ok: ok,
+        p_path: ok ? path : null,
+        p_report: body.report ?? {},
+        p_error: typeof body.error === "string" ? body.error : null,
+        p_usd: num(body.usd),
+        p_unconfirmed: num(body.unconfirmed),
+        p_tokens: Math.round(num(body.tokens)),
+      });
+      return json({ done });
+    }
+    return json({ error: "Unknown action" }, 404);
+  } catch (e) {
+    console.error("[worker]", action, (e as Error).message);
+    return json({ error: "Database error" }, 502);
+  }
+}

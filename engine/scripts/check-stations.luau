@@ -94,6 +94,7 @@ local function read(side, id: string?)
 	local systems = root.Trendforge.Systems
 	local source = if system == "core/state"
 		then systems.core.state.Source
+		elseif system == "ui/style" then systems.ui.style.Source
 		elseif id then systems.economy.logistics.Source
 		else systems.world.triggers.Source
 	assert(
@@ -102,13 +103,14 @@ local function read(side, id: string?)
 	)
 	return luau.load(source, { environment = env, injectGlobals = false })()
 end
+local signals = {
+	new = function()
+		return { Fire = function() end }
+	end,
+}
 local S = read("server")
 S:Init(config.systems["world/triggers"], {
-	shared = { ["world/triggers"] = read("shared"), ["core/signal"] = {
-		new = function()
-			return {}
-		end,
-	} },
+	shared = { ["world/triggers"] = read("shared"), ["core/signal"] = signals },
 	world = config.world,
 })
 local function player(pos, health)
@@ -169,12 +171,15 @@ if delivery then
 				{ multiplayer = config.multiplayer, shared = { ["core/state"] = read("shared", "core/state") } }
 			)
 		end
+		local style = read("server", "ui/style")
+		style:Init(config.systems["ui/style"], {})
 		local system = read("server", "economy/logistics")
 		system:Init(delivery, {
-			shared = { ["economy/logistics"] = read("shared", "economy/logistics") },
+			shared = { ["core/signal"] = signals, ["economy/logistics"] = read("shared", "economy/logistics") },
 			systems = {
 				["core/state"] = state,
 				["world/triggers"] = S,
+				["ui/style"] = style,
 				["custom/CargoValue"] = rule,
 				["custom/TradeAccount"] = account,
 			},

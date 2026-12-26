@@ -1,0 +1,7 @@
+{
+  "id": "player/motion",
+  "title": "Character motions",
+  "summary": "Moves the arms, legs and waist of characters in code, without uploaded animations. Server :Play(player, name, loop) shows a motion to everybody, :Stop(player) ends it. Motions: windup, throw, kick, cast, drop, press, lift, carry, cheer, watch. Works with the 15-part Roblox character, other bodies keep their normal animation. Fits any action that would otherwise look stiff.",
+  "genres": ["any"],
+  "config": {}
+}

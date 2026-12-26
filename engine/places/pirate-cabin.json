@@ -1,0 +1,183 @@
+{
+ "open": false,
+ "id": "PirateCabin",
+ "words": [
+  "pirate cabin",
+  "pirate ship",
+  "pirate",
+  "ship cabin",
+  "captain cabin",
+  "captains quarters",
+  "kajüte",
+  "piratenkajüte",
+  "piratenschiff",
+  "kapitänskajüte",
+  "schiff",
+  "galleon"
+ ],
+ "purpose": "Captain's cabin of a pirate ship with charts, loot, cannons and hammocks",
+ "models": [
+  {
+   "key": "ChartTable",
+   "mount": "floor",
+   "parts": [
+    "-2.3 1.4 -1.3 0.4 2.8 0.4 7a4e2d Wood",
+    "2.3 1.4 -1.3 0.4 2.8 0.4 7a4e2d Wood",
+    "-2.3 1.4 1.3 0.4 2.8 0.4 7a4e2d Wood",
+    "2.3 1.4 1.3 0.4 2.8 0.4 7a4e2d Wood",
+    "0 2.95 0 5.4 0.3 3.4 a06a3c Wood",
+    "-0.4 3.13 0 3.6 0.06 2.6 efe4c6",
+    "-0.9 3.18 0.4 1.4 0.04 0.9 8fb7a4",
+    "0.7 3.18 -0.4 1 0.04 0.7 8fb7a4",
+    "1.9 3.5 0.8 0.3 0.8 0.3 e3b23c Metal round",
+    "1.9 4 0.8 0.2 0.3 0.2 ffba54 Neon ball",
+    "2 3.2 -0.7 0.9 0.2 0.9 e3b23c Metal round"
+   ]
+  },
+  {
+   "key": "DeckCannon",
+   "mount": "floor",
+   "parts": [
+    "0 1 -0.4 2.2 0.7 4.6 7a4e2d Wood",
+    "-1.3 0.7 1.1 0.4 1.4 1.4 4a2f1c Wood roundX",
+    "-1.3 0.7 -1.8 0.4 1.4 1.4 4a2f1c Wood roundX",
+    "1.3 0.7 1.1 0.4 1.4 1.4 4a2f1c Wood roundX",
+    "1.3 0.7 -1.8 0.4 1.4 1.4 4a2f1c Wood roundX",
+    "0 2 0.3 1.5 1.5 5.6 30363c Metal roundZ",
+    "0 2 3.2 1.8 1.8 0.4 3d454c Metal roundZ",
+    "0 2 3.42 0.9 0.9 0.1 0a0a0a SmoothPlastic roundZ",
+    "0 2 -2.8 0.7 0.7 0.7 3d454c Metal ball"
+   ]
+  },
+  {
+   "key": "LootChest",
+   "mount": "floor",
+   "parts": [
+    "0 1 0 3.8 2 2.4 7a4e2d Wood",
+    "0 2.7 -1.2 3.8 1.6 0.5 8d5a34 Wood",
+    "-1.5 1 0 0.3 2.06 2.5 e3b23c Metal",
+    "1.5 1 0 0.3 2.06 2.5 e3b23c Metal",
+    "0 1.4 1.25 0.7 0.8 0.2 e3b23c Metal",
+    "0 2.1 0 3.3 0.5 1.9 f0c550 Metal",
+    "-0.8 2.35 0.1 1 1 1 f6d36b Metal ball",
+    "0.5 2.4 -0.1 1.1 1.1 1.1 f0c550 Metal ball",
+    "1.2 2.4 0.4 0.5 0.5 0.5 c8324a Glass ball"
+   ]
+  },
+  {
+   "key": "RumBarrel",
+   "mount": "floor",
+   "parts": [
+    "0 1.6 0 2.3 3.2 2.3 8a5630 Wood round",
+    "0 0.5 0 2.46 0.26 2.46 3a3f44 Metal round",
+    "0 2.7 0 2.46 0.26 2.46 3a3f44 Metal round",
+    "0 3.22 0 1.9 0.1 1.9 6d4325 Wood round"
+   ]
+  },
+  {
+   "key": "HammockRig",
+   "mount": "floor",
+   "parts": [
+    "-4 3 0 0.5 6 0.5 7a4e2d Wood round",
+    "4 3 0 0.5 6 0.5 7a4e2d Wood round",
+    "-3.2 3.5 0 1.4 0.2 0.3 efe4c6 Fabric",
+    "3.2 3.5 0 1.4 0.2 0.3 efe4c6 Fabric",
+    "0 3 0 5.4 0.3 2.4 d8c9a2 Fabric",
+    "0 3.4 -1.15 5.2 0.6 0.16 c7b58a Fabric",
+    "0 3.4 1.15 5.2 0.6 0.16 c7b58a Fabric",
+    "-2 3.4 0 1 0.5 1.7 b04538 Fabric"
+   ]
+  },
+  {
+   "key": "HelmStand",
+   "mount": "floor",
+   "parts": [
+    "0 0.3 0 2.6 0.6 2 7a4e2d Wood",
+    "0 1.9 -0.3 1 2.8 1 a06a3c Wood",
+    "0 4 0.4 3.4 3.4 0.24 8d5a34 Wood roundZ",
+    "0 4 0.55 2.5 2.5 0.12 3f2817 Wood roundZ",
+    "0 4 0.62 4.8 0.26 0.24 a06a3c Wood",
+    "0 4 0.62 0.26 4.8 0.26 a06a3c Wood",
+    "0 4 0.8 0.8 0.8 0.3 e3b23c Metal roundZ",
+    "0 3.4 -0.05 0.6 0.6 0.6 7a4e2d Wood"
+   ]
+  },
+  {
+   "key": "SternWindow",
+   "mount": "wall",
+   "parts": [
+    "0 2.6 0 8.4 5.2 0.5 7a4e2d Wood",
+    "-3 1.45 0.28 1.7 2 0.1 e39a45 Glass",
+    "-1 1.45 0.28 1.7 2 0.1 f2c56b Glass",
+    "1 1.45 0.28 1.7 2 0.1 f2c56b Glass",
+    "3 1.45 0.28 1.7 2 0.1 e39a45 Glass",
+    "-3 3.75 0.28 1.7 2 0.1 f2c56b Glass",
+    "-1 3.75 0.28 1.7 2 0.1 f2c56b Glass",
+    "1 3.75 0.28 1.7 2 0.1 e39a45 Glass",
+    "3 3.75 0.28 1.7 2 0.1 f2c56b Glass",
+    "0 5.4 0.1 9 0.4 0.8 a06a3c Wood",
+    "0 -0.1 0.2 9 0.4 1 a06a3c Wood"
+   ]
+  },
+  {
+   "key": "ShipLantern",
+   "mount": "ceiling",
+   "parts": [
+    "0 -0.6 0 0.1 1.2 0.1 2b333b Metal",
+    "0 -1.3 0 1.2 0.24 1.2 e3b23c Metal round",
+    "0 -1.95 0 0.9 1.1 0.9 ffba54 Neon round",
+    "0 -2.6 0 1.2 0.24 1.2 e3b23c Metal round"
+   ]
+  },
+  {
+   "key": "RopeCoil",
+   "mount": "floor",
+   "parts": [
+    "0 0.25 0 2.6 0.44 2.6 c9ad75 Fabric round",
+    "0 0.7 0 2.2 0.44 2.2 b89a63 Fabric round",
+    "0 1.15 0 1.8 0.44 1.8 c9ad75 Fabric round"
+   ]
+  },
+  {
+   "key": "TatteredFlag",
+   "mount": "wall",
+   "parts": [
+    "0 3.9 0.1 5.4 0.2 0.2 7a4e2d Wood",
+    "0 2.2 0 5 3.3 0.12 16191d Fabric",
+    "0 2.6 0.1 1.3 1.3 0.2 e9e4d4 SmoothPlastic roundZ",
+    "0 1.85 0.1 0.8 0.5 0.2 e9e4d4",
+    "-0.3 2.6 0.22 0.3 0.36 0.1 16191d",
+    "0.3 2.6 0.22 0.3 0.36 0.1 16191d",
+    "0 1.35 0.1 2.6 0.24 0.16 e9e4d4"
+   ]
+  },
+  {
+   "key": "Spyglass",
+   "mount": "surface",
+   "parts": [
+    "0 0.35 0 1.8 0.4 0.4 e3b23c Metal roundX",
+    "-0.8 0.35 0 0.5 0.6 0.6 7a4e2d Wood roundX",
+    "0 0.08 0 0.5 0.16 0.5 2b333b Metal"
+   ]
+  }
+ ],
+ "zones": [
+  "ChartTable 6 6 0; +Spyglass -.4 .9; VisitorChair 6 9.6 2; TatteredFlag 6 0 0 5.6; LootChest 3.2 1.5 0; RumBarrel 9.4 1.5 0; RumBarrel 10.4 4 0; ShipLantern 6 5 0; WallShelf 0 6 3 5; RopeCoil 1.6 10 0; AreaRug 6 6.4 0",
+  "HammockRig 6 3 0; LootChest 1.6 7.4 3; RumBarrel 10.2 6.6 0; +Mug 0 0; Hooks 6 0 0 6.4; ShipLantern 5 7 0; TatteredFlag 0 7 3 5.6; RopeCoil 7.4 8.6 0; Stool 4.8 8.6 0; LooseSheets 6 10.6 0",
+  "DeckCannon 3.4 4 0; DeckCannon 8.6 4 0; RopeCoil 6 1.6 0; RumBarrel 1.4 9.8 0; Crate 9.8 9.8 0; ShipLantern 6 7 0; WallShelf 0 4.6 3 6; Hooks 6 0 0 5.6; Pallet 5.4 9.8 0; +BoxPile 0 0",
+  "HelmStand 6 6 0; LibraryShelf 2.6 .9 0; LibraryShelf 8.6 .9 0; RumBarrel 1.4 5 0; ShipLantern 6 3.4 0; FramedPicture 0 7 3 5.6; LootChest 1.6 9 3; Luggage 10.4 6 0; AreaRug 6 6 0",
+  "WritingDesk 6 5 2; +Ledger -1.4 0; +Candle 1.6 .2; +Spyglass .3 .4; VisitorChair 6 2.4 0; SternWindow 6 0 0 4.4; RumBarrel 1.5 1.5 0; LootChest 9.8 8 1; ShipLantern 6 8 0; RecordsRack 0 5 3 5; AreaRug 6 6 0; RopeCoil 1.6 9.4 0"
+ ],
+ "edge": "RumBarrel 1.5 1.5 0; RumBarrel 4.2 1.5 0; Hooks 7 0 0 5.6; RopeCoil 9.6 1.6 0; Crate 1.8 6 0; TatteredFlag 0 8 3 5.6; ShipLantern 5 8 0",
+ "focus": [
+  "SternWindow 0 0 0 4; LootChest 0 1.6 0",
+  "TatteredFlag 0 0 0 5.4; RumBarrel -2.4 1.4 0; RumBarrel 2.4 1.4 0; RopeCoil 0 1.4 0"
+ ],
+ "floor": {
+  "material": "WoodPlanks",
+  "base": "5a3a22",
+  "aisle": "74502f",
+  "wall": "6b4629",
+  "dado": "3d2817"
+ }
+}

@@ -93,8 +93,9 @@ export function exterior(
     sz: number,
     color: number[],
     material = "SmoothPlastic",
+    y = 0.025,
   ) => {
-    const part = box(name, [x, 0.025, z], [sx, 0.05, sz], color, material);
+    const part = box(name, [x, y, z], [sx, 0.05, sz], color, material);
     (part.$properties as Node).CanCollide = false;
   };
   box(
@@ -255,8 +256,9 @@ export function exterior(
       }
       if (plot) {
         const k = half - 10;
-        surface("CornerX" + index, i * (k - 3), j * k, 6, 0.45, amber);
-        surface("CornerZ" + index, i * k, j * (k - 3), 0.45, 6, amber);
+        // Below the floor of a side wing that covers the corner.
+        surface("CornerX" + index, i * (k - 3), j * k, 6, 0.45, amber, undefined, 0.01);
+        surface("CornerZ" + index, i * k, j * (k - 3), 0.45, 6, amber, undefined, 0.01);
       }
     }
   for (const l of w.links.filter((l) => l.from === r.id)) {

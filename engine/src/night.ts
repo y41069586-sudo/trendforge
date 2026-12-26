@@ -4,17 +4,28 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { z } from "zod";
 import { generate } from "./pipeline.ts";
+import { ideas } from "./ideas.ts";
 import { anthropic, type Model } from "./llm.ts";
 const limits = z.object({
   usd: z.number().min(0).max(1000),
   tokens: z.int().min(0).max(2000000),
   perBuild: z.number().min(0).max(1000),
   count: z.int().min(1).max(20),
+  /** Own ideas built by the local planner. They cost nothing but time. */
+  local: z.int().min(0).max(200).default(0),
+  minutes: z.number().min(1).max(600).default(60),
 });
+type Local = {
+  prompt: string;
+  build: string;
+  status: string;
+  issues: string[];
+};
 export async function night(
   dir: string,
-  caps: z.infer<typeof limits>,
+  caps: z.input<typeof limits>,
   model?: Model,
+  base?: string,
 ) {
   const cap = limits.parse(caps);
   mkdirSync(dir, { recursive: true });
@@ -23,9 +34,10 @@ export async function night(
     .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
     .sort()
     .at(-1);
-  const retry: number[] = previous
-    ? JSON.parse(readFileSync(join(dir, previous), "utf8")).retry
-    : [];
+  const before = previous
+    ? JSON.parse(readFileSync(join(dir, previous), "utf8"))
+    : {};
+  const retry: number[] = before.retry ?? [];
   const items: { universe_id: number }[] = JSON.parse(
     readFileSync(
       new URL("../../lib/data/roblox-mechanics.json", import.meta.url),
@@ -53,6 +65,10 @@ export async function night(
       issues: string[];
       pending: string[];
     }[],
+    /** Failed local ideas come first in the next night. */
+    retryIdeas: [] as string[],
+    ideas: [] as Local[],
+    failures: {} as Record<string, number>,
     finished: false,
   };
   const file = join(dir, day + ".json");
@@ -91,12 +107,41 @@ export async function night(
     writeFileSync(file, save());
     if (report.reserved > 0) break;
   }
+  if (cap.local) {
+    const end = Date.now() + cap.minutes * 60000;
+    const open: string[] = before.retryIdeas ?? [];
+    const fresh = ideas(cap.local, Math.floor(Date.parse(day) / 86400000));
+    const prompts = [...new Set([...open, ...fresh.map((i) => i.prompt)])];
+    report.retryIdeas = open;
+    for (const prompt of prompts.slice(0, cap.local)) {
+      if (Date.now() > end) break;
+      const { report: r } = await generate(
+        { prompt, budgetUsd: 0, maxTokens: 0 },
+        { base },
+      );
+      const issues = [
+        ...new Set([
+          ...r.issues.map((i) => i.rule),
+          ...r.gates.filter((g) => !g.ok).map((g) => g.gate),
+        ]),
+      ];
+      report.ideas.push({ prompt, build: r.id, status: r.status, issues });
+      report.retryIdeas = report.retryIdeas.filter((p) => p !== prompt);
+      if (r.status !== "local-pass") {
+        report.retryIdeas.push(prompt);
+        for (const rule of issues)
+          report.failures[rule] = (report.failures[rule] ?? 0) + 1;
+      }
+      writeFileSync(file, save());
+    }
+  }
   report.finished = true;
   writeFileSync(file, save());
   return report;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const paid = process.argv.includes("--paid");
+  const at = process.argv.indexOf("--local");
   const run = await night(
     "out/nights",
     {
@@ -104,8 +149,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       tokens: paid ? Number(process.env.RISEBRICK_NIGHT_TOKENS) : 0,
       perBuild: paid ? Number(process.env.RISEBRICK_JOB_USD) : 0,
       count: 5,
+      local: at > 0 ? Number(process.argv[at + 1]) : 0,
+      minutes: Number(process.env.RISEBRICK_NIGHT_MINUTES ?? 60),
     },
     paid ? anthropic() : undefined,
   );
-  console.log(JSON.stringify(run));
+  console.log(
+    JSON.stringify({
+      day: run.day,
+      usd: run.usd,
+      queued: run.retry.length,
+      ideas: run.ideas.length,
+      passed: run.ideas.filter((i) => i.status === "local-pass").length,
+      failures: run.failures,
+    }),
+  );
 }

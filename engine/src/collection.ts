@@ -1,54 +1,10 @@
+import { fittings } from "./fittings.ts";
+import { hull } from "./shapes.ts";
+import { nature } from "./nature.ts";
+import { b, row, shift, type Mount, type Parts, type Tone } from "./shapes.ts";
+
 // Original box-built scenery. Models face +Z. The layout solver measures actual
 // bounds, so connectors and protruding handles are included in clearance.
-type Mount = "floor" | "wall" | "ceiling" | "surface";
-const palette = {
-  steel: "758b91",
-  black: "182633",
-  oak: "9e6441",
-  paper: "f5eacb",
-  sea: "236563",
-  red: "b04538",
-  leaf: "427d53",
-  lime: "95ae5a",
-  rose: "eb9679",
-  gold: "eda83f",
-  glass: "5898a7",
-  cloth: "627995",
-  chalk: "c6ddd6",
-  ice: "87f4ef",
-  amber: "ffba54",
-  signal: "fb503a",
-};
-type Tone = keyof typeof palette;
-function b(
-  x: number,
-  y: number,
-  z: number,
-  w: number,
-  h: number,
-  d: number,
-  t: Tone = "steel",
-) {
-  const color = palette[t].match(/../g)!.map((k) => parseInt(k, 16) / 255);
-  const material =
-    t === "oak"
-      ? "Wood"
-      : t === "cloth"
-        ? "Fabric"
-        : ["ice", "amber", "signal"].includes(t)
-          ? "Neon"
-          : ["steel", "black"].includes(t)
-            ? "Metal"
-            : "SmoothPlastic";
-  return { offset: [x, y, z], size: [w, h, d], color, material };
-}
-type Parts = ReturnType<typeof b>[];
-const shift = (p: Parts, x: number, y: number, z: number) =>
-  p.map((a) => ({ ...a, offset: a.offset.map((v, i) => v + [x, y, z][i]) }));
-const row = (p: Parts, count: number, dx: number, dy = 0, dz = 0) =>
-  Array.from({ length: count }, (_, i) =>
-    shift(p, dx * i, dy * i, dz * i),
-  ).flat();
 const legs = (x: number, z: number, h: number) =>
   [-x, x].flatMap((a) => [-z, z].map((c) => b(a, h / 2, c, 0.17, h, 0.17)));
 const table = (w: number, h: number, d: number, color: Tone = "oak") => [
@@ -311,6 +267,7 @@ add(
   [
     b(0, 0.22, 0, 3, 0.44, 5),
     b(0, 1.8, 0, 1.42, 3.3, 2, "chalk"),
+    b(0, 3.36, 0, 3.1, 0.2, 7, "steel"),
     ...row([b(0, 3.6, -2.5, 3.5, 0.5, 2.35, "sea")], 3, 0, 0, 2.5),
   ],
   "floor",
@@ -538,7 +495,7 @@ const ceiling: Record<string, Parts> = {
   ],
   Duct: [
     b(0, 0, 0, 1.64, 0.9, 7),
-    ...row([b(0, 0, -3, 1.8, 1, 0.13, "black")], 3, 0, 3),
+    ...row([b(0, 0, -3, 1.8, 1, 0.13, "black")], 3, 0, 0, 3),
   ],
   Sprinkler: [
     b(0, 0, 0, 0.62, 0.18, 0.62),
@@ -576,7 +533,7 @@ const rail = [
 ];
 const van = [
   b(0, 1.73, 0, 4.6, 1.94, 8, "chalk"),
-  b(0, 3.4, -1.45, 4.6, 2.5, 5.1, "paper"),
+  b(0, 3.4, -1.45, 4.52, 2.5, 5.1, "paper"),
   b(0, 3.3, 1.79, 4.18, 1.29, 1.7, "glass"),
   b(0, 4, 1.79, 4.4, 0.22, 1.8, "paper"),
   b(0, 4.8, 0, 2.56, 0.36, 0.61, "signal"),
@@ -627,7 +584,7 @@ const fixtures: Record<string, Parts> = {
   CrateStack: [...row(crate, 2, 3.2), ...shift(crate, 1.6, 2.71, 0)],
   Pallet: [
     ...row([b(-1.9, 0.37, 0, 0.44, 0.74, 3.5, "oak")], 3, 1.9),
-    ...row([b(0, 0.81, -1.59, 4.6, 0.17, 0.5, "oak")], 5, 0, 0.79),
+    ...row([b(0, 0.81, -1.59, 4.6, 0.17, 0.5, "oak")], 5, 0, 0, 0.79),
   ],
   Generator: [
     b(0, 0.24, 0, 5, 0.48, 3, "black"),
@@ -723,6 +680,10 @@ const fixtures: Record<string, Parts> = {
 };
 for (const [k, v] of Object.entries(fixtures))
   add(k, v, "floor", "environment");
+for (const [k, [mount, tag, parts]] of Object.entries(fittings))
+  add(k, parts, mount, tag);
+for (const n of nature)
+  models.push({ ...n, parts: n.parts as Parts, tags: [n.mount, ...n.tags] });
 export const collection = models.map(({ key, mount, tags, parts }) => ({
   key,
   id: "local:" + key.toLowerCase(),
@@ -737,8 +698,8 @@ export const collection = models.map(({ key, mount, tags, parts }) => ({
   partCount: parts.length,
   size: [0, 1, 2].map(
     (i) =>
-      Math.max(...parts.map((p) => p.offset[i] + p.size[i] / 2)) -
-      Math.min(...parts.map((p) => p.offset[i] - p.size[i] / 2)),
+      Math.max(...parts.map((p) => p.offset[i] + hull(p)[i] / 2)) -
+      Math.min(...parts.map((p) => p.offset[i] - hull(p)[i] / 2)),
   ),
   parts: parts.map((p, i) => ({ ...p, name: "P" + i })),
 }));

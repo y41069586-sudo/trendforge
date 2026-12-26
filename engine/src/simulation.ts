@@ -90,7 +90,8 @@ export function simulate(
     }
   }
   for (const [k, v] of Object.entries(evidence))
-    if (typeof v === "number") metrics[k] = v;
+    // Checks report -1 when something never happened. That is not a measurement.
+    if (typeof v === "number" && v >= 0) metrics[k] = v;
   const pending: string[] = [];
   for (const test of spec.tests) {
     const { metric, op, value } = test;

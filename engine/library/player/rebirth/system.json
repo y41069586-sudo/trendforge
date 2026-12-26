@@ -1,0 +1,13 @@
+{
+  "id": "player/rebirth",
+  "title": "Start over for a lasting bonus",
+  "summary": "Players give up their strength of player/training and gain strength faster from then on. Each new start asks for more. Coins, stations and everything bought stay. Opens from a window of ui/dock. Server :Count(player), :Need(player), :Factor(player, more) and :Try(player). Other systems add functions to .Resets(data) to clear their own progress in the same save. Signal Reborn(player, count). Attributes Rebirths and RebirthNeed on players. Saved.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/net", "core/save", "player/training", "ui/dock"],
+  "config": {
+    "need": { "type": "integer", "min": 10, "max": 1000000000000, "default": 2000, "description": "Strength for the first new start" },
+    "growth": { "type": "number", "min": 1, "max": 20, "default": 4, "description": "Factor on the price of each next one" },
+    "bonus": { "type": "number", "min": 0.1, "max": 10, "default": 1, "description": "Added to the strength factor each time" },
+    "word": { "type": "string", "maxLength": 14, "default": "Rebirth", "description": "Name on the button" }
+  }
+}

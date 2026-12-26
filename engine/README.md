@@ -1,6 +1,6 @@
 # Risebrick Engine (Phase 5)
 
-The engine builds Roblox places from validated specs. General generation and publishable game quality are still under evaluation. The rules are in `CLAUDE.md`, Phase 5. This README covers the code.
+The engine builds Roblox places from validated specs. General generation and publishable game quality are still under evaluation. The rules are in `CLAUDE.md` under "Engine", the next steps in `PLAN.md`. This README covers the code.
 
 ## Idea
 
@@ -16,7 +16,7 @@ Prompt/Trend → agents (designer, architect, programmer, level builder, tester)
 
 ## Status
 
-The design in Phase 5 of `CLAUDE.md` uses five shared components.
+The design uses five shared components.
 - hand-built, genre-neutral building blocks,
 - a loop of build → run → check → repair,
 - a skill library that fills itself,
@@ -31,7 +31,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | Rojo build → `game.rbxlx` | done |
 | Game gates: Selene, Rojo, place structure (Lune reads the place) | done |
 | Library gates: Selene without warnings + Luau tests with Lune | done |
-| M1 • 34 systems from HANDOFF §4 | 70 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
+| M1 • 34 systems of the first catalogue | 70 shared-logic tests, Selene and offline Luau analysis passed. Runtime behavior, multiplayer, devices, persistence, receipts and physics are unseen in Studio. |
 | M1 • example builds | Three horror examples including The Ninth Pulse, Prism Works (tycoon) and Tangerine Runway (flight) pass local gates. These are engineering fixtures. |
 | M2 • v3 spec and modular level | Hospital with 15 areas across three elevations passes graph, key, spawn, exported clearance and 30 destination sign checks. Original monitor, procedural arm motion and two code-driven overlays. Audio, scare image and Studio navigation await owner validation. |
 | M2 • hospital staging | Hollow lockers with avatar and camera clearance checks. Original reception, archive and lift models. Four offline camera previews inspected. Studio pending. |
@@ -42,6 +42,7 @@ The design in Phase 5 of `CLAUDE.md` uses five shared components.
 | P8/P11 • seating and sightlines | Paired chair placement and local export checks for desk and café groups, primary workbench and station visibility. Studio pending. |
 | P8–P10 • activity interiors | Five activity profiles, fitted furniture groups, wall details and signs. Optional shared objective with export checks and a simulated server interaction test. Studio pending. |
 | P8/P9 • outdoor districts | Optional curved roads, coastal outcrops and three configurable building types. Lune checks segments and entrances. Blender preview only, Roblox Studio pending. |
+| B • open worlds | Areas and routes with offline planning for five combinable activities. 48 briefs give valid, different layouts. Exported server code played in a stand-in. Physics and Studio pending. |
 | P8 • open landscapes | Seeded road networks, branching and loop budgets, elevated junctions, flat expansion sites, terraced coastal or floating scenery. Lune inspects deck alignment in Rojo exports. |
 | P11–12 • mechanic implementation | Architect call contracts, bounded local ownership synthesis, model source generation, server integration checks and exact contract reuse. Verified offline only. |
 | P11 • mechanic planning | 32 bilingual rules, role-specific hints, dependency resolution, suggested playtests and an abstract resource search. Matched systems are unverified until individually tested. |
@@ -75,8 +76,8 @@ Examples:
 - `examples/horror-intro.json`: horror with an intro cutscene (camera moves, subtitles, a jumpscare event), chapter flow, dark atmosphere, and a glue module (`custom/IntroScare`) that turns the cutscene event into a camera shake.
 - `examples/horror-atmosphaere.json`: atmosphere only.
 
-- `examples/tycoon.json` uses production plots, conveyor belts and pooled crystals. Persistence needs a separate published test experience with Studio API access.
-- `examples/flight.json` uses a seat with server-controlled forces. Arrow keys drive, R and F control pitch. Check landing and network ownership in Studio.
+- `examples/tycoon.json` (Prism Works) and `examples/flight.json` (Tangerine Runway) are unedited output of the local world compiler plus test limits, not hand-built scenes. Plots are production lines: each of seven upgrades adds another machine that visibly changes the goods. Flights carry cargo between two fields and pay for gentle landings. Persistence needs a separate published test experience with Studio API access.
+- `vehicle/flights` is checked in the emulator with ground contact but without flight physics. Handling, take-off distance and network ownership need Studio.
 
 ## Commands
 
@@ -90,9 +91,13 @@ npm run build-game -- examples/horror-intro.json   # → out/<slug>/game.rbxlx (
 npm run check-library                              # building blocks: lint + Luau tests
 npm test                                           # TypeScript tests
 npm run check                                      # TypeScript types
+npm run desk -- start <folder> "<idea>"            # full model build without an API key
+npm run desk -- next <folder> [answer.json]        # read a question, answer it through a file
 ```
 
-You need `rojo` (7.x), `selene` (0.33+) and `lune` (0.11+) on your PATH: `cargo install rojo selene lune --locked`. On Windows or Mac you can use Rokit/Aftman instead.
+`desk` stands in for the paid model: every question the engine would send to the API becomes a file, and an assistant or a person answers it with a file. The answers go through the same checks and repairs. Set RISEBRICK_TYPES first, model builds need the type gate.
+
+Run `bash scripts/setup-tools.sh` in the repository root once. It installs all tools, the type definitions and the packages. `npm run check:all -- engine` then runs every engine check at the same time. Where GitHub downloads are blocked, use `cargo install rojo selene lune --locked`. On Windows or Mac you can use Rokit/Aftman instead.
 
 You can open `out/<slug>/game.rbxlx` directly in Roblox Studio. You can also run `rojo serve` in `out/<slug>/` and connect with the Rojo plugin.
 
@@ -115,6 +120,42 @@ library/<category>/<name>/
   - `ctx.systems[id]` gives access to other systems on the same side, e.g. `ctx.systems["world/atmosphere"]:Apply("horror")`.
 - Config field types: `number`, `integer`, `string`, `boolean`, `enum`, `color` (`#rrggbb`), `vector3` (`[x, y, z]`), `list`, `object`. Use `min`/`max`/`default` to set limits the agents cannot break.
 - Use `--!strict` and tabs. Never make HTTP calls in the game. Never write to the DataStore yourself, use the save system.
+
+## Rules for systems and games
+
+Taken over from the first build order of 15 December 2026. They still apply.
+
+**Systems**
+- The `summary` in `system.json` must let an agent use the system correctly without reading its code.
+- The server decides, the client only shows and sends input. Every client input is validated and rate limited.
+- Works with 1 to 50 players. `task.wait` instead of `wait()`, no `spawn`. Connections are cleaned up.
+- No per-frame loops on the server without a reason, NPC updates are throttled. Parts, lights and particles stay limited for weak phones.
+- The save system handles session locking, versions and migration, autosave, saving on leave and shutdown, retries. It stores no foreign data.
+- Network ownership of vehicles and physical objects is set on purpose. Input covers PC, touch with safe areas, and controller.
+
+**Co-op**
+- Test each game with 1, 2 and 4 players, within the player count of its spec.
+- Cutscenes run for everybody in sync or per player, as the spec says. Goals count for the team.
+- Late joiners get the current state. A player who leaves blocks nothing. Death leads to spectating, then revival or a checkpoint.
+- An NPC is never unfair: there is a way out and a warning.
+
+**Levels**
+- Everything is reachable, nothing overlaps, the spawn is safe, NPCs have paths. No placeholder texts, no broken UI, no errors in the output.
+
+**Agents and checks**
+- Checks run from cheap to expensive: lint, types, build, structure, logic, simulation, server, playtest. A finding names file, line, rule, text and a suggestion.
+- Each agent gets only the part of the spec, files and findings it needs. The model sits behind `src/llm.ts` and can be swapped. Agents write only inside the project folder of their build.
+- When a limit is reached, the result is an honest failure report, never half a game marked as finished.
+- `cost.json` records agent, model, tokens in and out, duration and result per call, plus a sum, so that it fits the build orders in the database.
+- A learned skill keeps its code, description with limits, tests, origin (build, prompt, date) and check status. Failures are stored with cause and fix.
+- Benchmark criteria can be checked by a machine where possible, e.g. "buying the same receipt twice has one effect". The categories are spread evenly.
+- Never invent a Roblox API. Check classes and members in the API dump and every Open Cloud call in the current documentation, otherwise mark it as unchecked.
+
+**Assets**
+- Only assets from the manifest go into games, each with id, type, tags, license, source, check status, preview and size. Sounds are matched in loudness.
+- Until animation ownership is settled, movement comes from code, default animations and camera work.
+
+**Still to be checked with Roblox:** playback of uploaded animations in a customer's game, price and hard limits of Luau execution, creating passes and products through OAuth, several clients through the Studio MCP server, license of Cube results, and the content questionnaire for horror with jumpscares.
 
 ## Selene and `roblox.yml`
 
@@ -166,6 +207,220 @@ Run `npm run plan -- "Wir werfen Planeten in schwarze Löcher und verändern die
 Builds save `director.json`. Local rules combine recognized actions with the requested atmosphere, entry, story and camera constraints. Unknown actions may receive generic suggestions. The existing Messages designer turn requests a bounded treatment and can refine its seven fields. It is validated separately from GameSpec. Check `origin` for local or designer output. Architects, world builders, programmers and their specialists receive relevant excerpts. No additional model round trip is required. Extra text still consumes tokens on paid runs.
 
 Review `director-review-<round>.json` for potential mismatches involving story data, camera sequences or shop inclusion. These structural checks leave findings pending for human review because a custom implementation may use other systems. The playtest remains open even without flags. Recorded responses verify routing only. The 72 planning cases check transition destinations and reset structure, without executing the proposed loops.
+
+## Composed rooms
+
+`dressing.scheme: "composed"` furnishes a room with complete working areas instead of single objects. `dressing.groups` names the main use first and an optional second use that lends areas, for example `["care", "sterile"]` for intensive care. Without `scheme` nothing changes.
+
+`src/interiors.ts` holds the concepts. Each has several areas of about 12 by 12 studs, one per corner, plus alternatives for walls without a door, a finish for corners that already hold a hiding place, pickup or prop, and floor and wall colors. A bed bay consists of the bed, service panel, monitor, drip, bedside table with lamp, table, chair, chart, curtain and floor marking. The first object is the reason for the area. If it does not fit, the whole area is skipped and the next one is tried. Companions may move up to 1.5 studs, otherwise they are left out. Authored items keep their place. The walkway between the doors stays free, and nothing tall stands between an entrance and a locked door or pickup. `condition` with a word such as abandoned adds loose paper and ceiling debris.
+
+`src/fittings.ts` adds 59 original box models for walls, floors and ceilings. A new use needs a list of areas in `concepts`, no new code. Generated room plans and `--route` use composed rooms for recognized purposes.
+
+Measured on `examples/hospital.json` from all 26 entrances: 26 objects in view on average instead of 10, at least 15 instead of 2. The export grew from 2,414 to 6,980 parts, and the furnishing budget from 3,500 to 9,000. Frame rate on phones and in Studio is not measured.
+
+## Open worlds
+
+`npm run engine -- "Tycoon mit Rennstrecke in einer Neonstadt"` plans and builds an outdoor world without a model when every recognized action is covered. `--world` forces it.
+
+- `world.site` (`src/site.ts`) replaces the room grid. **Areas** have a role (start, finish, meeting, shop, plot, collect, sell, unlock, arena, landmark, scenery, launch, training, pen, gear), a size, a height and an entrance side. **Routes** are trails, roads, race tracks, runways, rivers, jump courses and ring flights with ordered gates. `surround: "cliffs"` closes a compact map with layered rock walls and puts enlarged plants of the same world behind them, `ground.checker` tiles the floor. The planner uses both when a prompt asks for one activity on foot. The rule comes from watching public still frames of popular games: short ways, a calm bright floor, colour only on finds and gear, very large things at the edge.
+- `siteProblems` rejects overlaps, routes through areas, steep or sharp roads, self-crossing tracks, impossible jumps and areas nobody can reach. Each message names the entry and the change.
+- `src/world-plan.ts` reads activities (drive, fly, climb, gather, produce, contest, survive, react, launch) and a setting from a German or English prompt. Activities combine on one map. Recognized actions outside this list are reported as open, and the prompt then needs a model. Model runs receive the checked layout as a starting point.
+- Two teams hold rings in `core/contest` (areas with the role `arena`), swords and hits are only added when the prompt mentions fighting. `core/survive` drains a heart that players feed with supplies while storms strike marked spots outside the refuge (roles `refuge` and `supply`). `scripts/check-rounds.luau` plays both to the end: a draw of rings, contested rings, attacks inside and outside the arena, two full rounds, a neglected heart that must go out and a single runner who must be able to hold out at walking speed. Both use the one shared round, so a world has one of them. `moving` on a course makes most of its steps move.
+- Three more systems run these worlds. `world/checkpoints` handles ordered gates, laps, timing, falls and moving steps. `world/areas` handles collecting, selling, unlocking, bag upgrades and plots. `vehicle/garage` builds original cars and planes.
+
+`scripts/emulator.luau` stands in for a Roblox server. It loads the exported place and runs its real Boot script in virtual time.
+- The `boot` gate starts **every** generated game, lets two players join, visits each place and leave.
+- The `site` gate plays each gated route, falls off courses, fills and sells a bag, pays for a locked area, claims and upgrades a plot and checks that a second player cannot take it.
+
+There is no physics, collision, replication, rendering or client code in the stand-in. Driving feel, jump comfort and performance still need Roblox. Combat arenas have geometry only.
+
+## Launch and collect worlds, named games
+
+`npm run engine -- "Throw a snowball over the mountains and collect penguins"` needs no model. Nothing here belongs to one genre or one game. Five building blocks can be used alone:
+- `player/launch`: pad, timing meter, body motion, camera flight through zones, find, carry home. Throw, kick, cast, drop and press differ in motion and words, the way is up, across or down. The server decides timing, distance and finds.
+- `player/training` and `economy/collection`: stations that raise a value, pens with slots, income, earnings while away, rare finishes and a book of finds.
+- `player/motion`: ten body motions as joint angles in code, so no animation has to be uploaded.
+- `world/models`: models written as short lines of parts in `world.site.models`. Creatures, scenery and projectiles come from `src/models.ts`, but a model run can write its own. `area.set` places them, `site.sky` hangs them in the air, `site.zones` describes what a flight passes. Forms are box, ball, cylinder and slope, plus `egg`, a freely stretched ball, and an optional tilt in degrees. `src/creatures.ts` holds the modelling tools that place eyes, bellies, wings and spikes by angle on a curved body, `src/scenery.ts` and `src/nature.ts` use the same tools.
+
+`src/launch.ts` turns a brief into zones, 32 creatures, prices and a map. `rehearse` simulates a patient player: eight zones after 0.5, 1.6, 4, 8, 14, 23, 35 and 52 minutes. `settle` shrinks or drops decoration that would block a pad. An object without a model of its own flies as a crate, and `reference.json` says so.
+
+**"Recreate <game>".** `src/homage.ts` looks the title up in `research/references.json` (public guides, own words, sources) and `research/listings.json`. Only what players do is used. Name, world, creatures, prices and code are new, and words in the prompt win over the reference. `reference.json` lists what was built, what is open and what is not documented, such as the exact map of the original. An unknown title is reported and never guessed.
+
+`scripts/check-launch.luau` plays every such world in the emulated server: good and poor timing, carrying, income, training, following only the shown goals to zone four, a second player and a player who leaves. The `client` gate runs whole flights. Trails, body motion and pacing are unseen in Roblox. Forged releases are only refused by the server's own time window. Missing compared with the game family: index rewards, trading, codes, timed events and paid passes.
+
+## Every step makes you faster
+
+`src/stride.ts` plans games of the "+1 speed" kind as data: six stages whose gaps need more and more walking speed, what a step on them is worth, machines to train on and a rebirth. `library/player/stride` counts real ground distance on the server, so a step is worth something only when it was walked. The plan and the running game share one speed curve, which is why a gate can say "Speed 1.7K" and mean it. The mechanic combines with others (a field to collect on, own rules, plots) and takes any theme.
+
+Lanes are troughs with walls, a glowing floor that sends players back to the last checkpoint, pillars and one colour per stage. Shops sell a factor per step, never a jump over a stage.
+
+`scripts/check-stride.luau` plays the exported place: every gap must be possible at the needed speed and impossible with the speed of the stage before, training, travel and a rebirth must work, a second player must keep an own progress. It does not simulate Roblox physics or walls. A chaser is not part of it and is reported as open.
+
+## Looking at real games and asking back
+
+**Knowledge of real games.** `research/games.json` holds what readers wrote down about real Roblox games of ten kinds: what players do, why people come back, first minute, parts, look, screen, shop, what is sold, and lessons with a reason. The readers saw the public page, posters and stills from public recordings. Nobody played the games. `seen` in each record says how much was visible, and shop windows rarely were. Records are in our own words and never carry texts, characters or maps. `src/brain.ts` finds the games closest to an idea in German or English and says nothing when none is close. They decide what the words leave open: the usual activity when the idea names none (at least three relatives), look and amount of display, order of suggestions in the interview. A model gets the closest lessons as facts, without titles. A studied game that is named in the prompt needs no network. If its main play is not in the library, the build stops with "needs a model" instead of making something else.
+
+```bash
+npm run brain                                  # what real games have and the library does not
+npm run brain -- "Ein Horrorspiel in der Schule" # closest games and their lessons
+```
+
+Before a build, `src/prepare.ts` looks at public pages. A named game is read from its Roblox page, its passes, products and badges, the community wiki and YouTube search results (`src/study.ts`). An own idea is compared with up to three of the most played games of its kind. Only search words go out, never the text of the user. Every finding carries its proof and counts as sure only when the maker or the wiki says so, or two kinds of source agree. A finding that maps to something the planner can build becomes a sentence of the brief, so the reference decides mechanics, structure and pacing. Names, characters, assets, texts and code stay our own. Studies are kept for a week in `skills/studies/` (not in git). A failed request never stops a build. `study.json` in the output lists findings, sources and what is missing.
+
+Limits: pictures are only measured (brightness, colour). What they show is not understood without a model. Maps and exact numbers of a reference are not copied.
+
+`src/interview.ts` turns an idea into questions with suggested answers: play, place, mood, what is found or sold, a special rule, difficulty, time, players, extras, opening, amount of screen elements, name. Questions the idea already answers are left out, and a new question can follow from an answer. Every answer is a sentence the planner understands, and a test checks the effect of each one in German and English. The dashboard uses the same file.
+
+```sh
+npm run engine -- "Recreate Grow a Garden on the moon" --ask     # asks in the terminal
+npm run engine -- "..." --answers answers.json                   # {"mood":{"picks":["fun"]},"name":{"own":"Moon Sprouts"}}
+npm run engine -- "..." --offline                                # no look at real games
+```
+
+`RISEBRICK_LOOK=off` turns the look off for the worker.
+
+## Three concepts before a build
+
+An idea becomes three different games on paper before anything is built. The customer chooses, mixes or asks for more.
+
+```sh
+npm run concepts -- start <folder> "<idea>" --desk     # or --paid with an approved budget, --ask to ask back first
+npm run concepts -- show <folder>
+npm run concepts -- pick <folder> 2                      # needs no model
+npm run concepts -- pick <folder> "mische 1 und 3" --desk
+npm run concepts -- pick <folder> "drei neue, aber gruseliger" --desk
+```
+
+`src/concept.ts` holds the format, the two roles and the checks, `src/session.ts` the talk in `<folder>/concepts.json` (and `concepts.md` to read). Numbers only grow, so "2" keeps its meaning.
+
+1. The designer gets the words of the customer, the answers of the interview, findings and lessons without titles, and the list of building blocks. It returns three concepts.
+2. The checks refuse: two concepts with the same act, camera and relation, or mostly the same words (`tooAlike`), a word of the customer that no quoted wish covers, anything the customer ruled out, a wrong number of players, a start slower than ten seconds, empty phrases, selling power, unknown building blocks, and a main play the library lacks without naming the work. Up to four answers, then it stops.
+3. The critic judges six points and strikes the weakest. Its replacement is checked against the other two and the struck one. It carries no verdict, because nobody judged it. If no replacement passes, the struck one stays.
+
+Without a model there are no concepts, and the command says so. Templates would not be ideas.
+
+`concepts/` holds five sets (throwing, horror for two, café, planes, toast). They were written through `desk` during development, not by a paid model call, and the same writer judged them, so the verdicts are not independent. A test runs all of them through the checks.
+
+Limits: the checks find missing, copied and contradictory parts, they cannot tell whether an idea is good. Names are compared with the 500 studied Roblox games only, so a likeness to a game elsewhere has to be noticed by the critic or a person. A chosen concept is not yet used by a build.
+
+## Learning a mechanic the engine does not know
+
+The planner knows ten activities. Whatever an idea needs beyond them is learned once and kept (`src/invent.ts`, `src/abilities.ts`):
+1. **Reading.** The `reader` role gets the prompt, the study of the named game, what each activity really brings and the abilities learned so far. It answers with sentences the planner understands and with what is missing.
+2. **Writing.** The planner builds that game. The `inventor` role gets its areas, part names and the methods of installed systems, reads library sources itself and writes an ability: rules, code, models, areas, creatures and scenarios with several players.
+3. **Playing.** Every answer is installed, built and run through all gates. Each scenario has to pass and has to fail with the module switched off. Findings go back, at most five tries. A repair may not drop or weaken a scenario.
+4. **Proof elsewhere.** The ability must pass in a second, different game. Then it goes to `skills/abilities/`, and a named game also keeps its reading.
+5. **Reuse.** From then on words or the name of the game are enough. The planner installs it without a model, in any theme.
+
+`abilities/` is the reviewed shelf that comes with the repository. `src/abilities.test.ts` plays everything on it in games it was not written for, so a change in the library cannot break it unnoticed. The first entry, `pen-raids` (steal creatures, run home, get caught, shield button, protection for newcomers), was written for "Mach ein Spiel wie Steal an Egg nach" by a Claude helper that answered the questions of the engine through files, with one repair. Nobody edited its code by hand. During the review only its search words were extended. No API model has run this yet, and nobody has played it in Studio. The server trusts the position of a thief, so a teleport cheat could win a raid. A player alone on a server has nobody to rob.
+
+## Smooth figures
+
+`world/skin` lays one closed surface over models made of round parts. The player's device calculates it from the same text lines (a distance field, smooth union, surface nets) in slices of a few milliseconds and shares one mesh between all copies of a kind and finish. Eyes, wings, crowns, glowing parts and everything built from blocks stay as they are. No upload is needed, but the owner of the game has to switch on "Allow Mesh / Image APIs" in the experience settings. Without it the parts simply stay visible, and the `client` gate plays both cases in the emulated client. How it looks and performs in Roblox is unmeasured.
+
+## New mechanics
+
+Behavior that no building block covers has two ways into a game.
+
+**Rules from sentences.** `npm run engine -- "Wenn 3 Spieler auf der Waage stehen, öffnet sich der Tresor. Alle 30 Sekunden steigt die Lava."` needs no model. `src/rules.ts` reads event and effect in German and English, with free nouns, and writes rules for `core/rules` plus the things they need (`src/things.ts`: plate, lever, button, orb, block, gate, lift, pool, pad). Colored floor lines join each trigger to its result.
+- Events: stand on, leave, use, every N seconds, join, a shared count reached. Conditions compare player or world values. Effects: open, close, raise, send, launch, speed, heal, hurt, add, set, say.
+- `ruleProblems` rejects unknown things and rules that can never fire because nothing changes their condition.
+- The `mechanics` gate plays **every** rule in the emulated server with enough players. It checks the conditions independently, tries group rules with one player too few and confirms that each effect shows in the world.
+- A sentence that cannot be read is listed as open and never guessed. On 24 sentences written after the reader, it read 15, one of them wrongly. After fixing that and two gaps it reads 17 of the same 24. These sentences are no longer unseen.
+
+**Generated code.** Everything else is written by the programmer role. `scenarios` in the GameSpec prove it in play: players join, go, use, touch, get hurt, leave or wait, and an `expect` reads attributes, health, speed, height or collision.
+- The `scenario` gate runs each scenario in a fresh server. It then switches off the module the scenario `covers` and runs it again. If it still passes, it proves nothing and is rejected.
+- Failures go to the programmer with the step that failed. Repairs may change code and walking routes but no expectation.
+- Model runs must cover every generated server module. The offline test builds a balance scale whose code passes its unit checks but fails in play, and repairs it once. A second run that weakens the expectation instead is refused.
+
+No API model has written such a module yet, a Claude helper has (see "Learning a mechanic the engine does not know"). The stand-in has no physics, so throwing, balancing objects and collisions still need Roblox.
+
+## One look per idea
+
+`src/style.ts` reads five feelings from the words of an idea (playful, dread, future, old, pace) and from its activities. From them follow fonts, colours, panel shape, outline, movement, how much interface is on screen (`none` to `loud`), light, music mood and how much help a player gets. A horror game gets clear plates, typewriter letters and no marker that shouts, a throwing game gets thick outlines and big numbers. "Without horror" removes a feeling, explicit wishes such as "minimal HUD" or "pink HUD" win. Colours are moved until text is readable.
+- `ui/style` is the only place that knows the look. HUD, notes, menu, shop, dock, signs and launch screens ask it. `ui/dock` holds the windows of all systems.
+- **Shop, buttons and clicks** follow the same feeling, after studying the shops of current hits and of well-known horror games on public still frames. `economy/shop` has four layouts: a shelf of tall poster cards with rarity, picture, effect and a price button that fills up while a player saves, calm coloured cards, a book with a detail page, and a dark two-column board for fearful games. `ui/style` also decides the relief on windows (studs, dots, stripes, grid, planks), window frames, button depth, gloss and colour variety. In colourful games every window has a colour of its own. Every button sinks or lights up, and `fx/feel` gives it one of six voices (toy, tap, beep, page, soft, dread). The recordings are free Creator Store audio from Roblox and Pro Sound Effects with built-in tones as fallback. They were chosen by name, tag and length, **nobody has listened to them yet**.
+- **The shop is also a place** (`src/stall.ts`). On open maps a counter stands beside the start: a striped market stall with a round friend, a timber stall with a bearded trader, a metal counter with a robot, or a dark booth where only two eyes and the candle-lit goods can be seen. The goods lie on cushions with their price and are bought right there. Gate `extras` walks up to the counter, is refused without coins and buys every item. Each kind of place sells its own goods (moon boots, sea foam trail, pharaoh's seal). Room-based games keep the window only.
+- `ui/icon` holds 50 small 3D pictures made of parts, no uploads. `guess(text)` finds one from the words of an offer in English or German, a game can bring its own.
+- Gate `client` presses every button on both screens, wants a sound for each, a size a thumb can hit, no bright colours in fearful windows, a refusal when a player is too poor and an owned item after buying.
+- `src/decor.ts` reads what players collect from the sentence ("lost dolls", "alte Schriftrollen") and builds that thing. An unknown thing becomes a sack with its own name. The middle of the map fits the place: anchor, idol, planet, windmill, graveyard. A serious threat also changes the ground, trees and rocks.
+- The rules are word lists, not taste. An idea without a telling word gets a calm default. Gate `client` opens every window on phone and desktop and measures letters, edges and overlaps.
+
+## A whole game around the mechanic
+
+`src/complete.ts` runs after the mechanic is planned, for local worlds, `--route`, deliveries and AI-written specs alike. It adds what a finished game also needs and only where it fits the idea:
+
+- **Opening.** `src/opening.ts` rebuilds the generated map as geometry and searches free camera poses: the whole place, the thing to do first, then the start. No pose touches a wall or has something right at the lens. Fearful games skip the overview. While `camera/sequence` plays, the interface is hidden.
+- **Shop with effects.** Offers come from the way a game pays. `player/perks` gives every upgrade, pass and product its effect (coins, speed, bag, trail) and credits a product once. Passes and products without real IDs are shown as not on sale yet.
+- **Reasons to return.** `economy/rewards` (goals, daily gift, codes), `core/events` (the same event on all servers, by the clock) and `economy/trade` (two-sided, checked on the server, only where Roblox policy allows it for the player).
+- **What stays out.** Horror gets no events, codes, goals or passes. Calm games get no events. Stories and delivery rounds get the opening only. "Ohne Shop, Codes oder Events" and similar wishes win. Parts that a spec already has are never replaced.
+
+Gate `extras` plays it in the emulated server: gift and codes twice, every goal just before and at its number, every offer before and after buying, each product twice, the start and end of every event and one complete trade including an outdated confirmation and a player who leaves. The clock jumps in short steps between two events. Codes and prices are part of the replicated config, so a curious player can read them. Real purchases, real trades and the look of the flight in Studio are unverified.
+
+## Game feel and client code
+
+`fx/feel` answers what happens in a game with sound, music, particles, floating numbers, a short highlight and camera kicks. It listens to the signals of installed systems, so no game wires it by hand. Every prompt created through `world/triggers` gets at least a small answer, and refusals name the reason (coins missing, bag full, locked). Custom code can call `:Cue(playerOrAll, name, {at, text})`.
+- It uses four sound files that ship with the Roblox client, so nothing is uploaded or licensed. Notes are one tone at different speeds. Five moods define scale, chords and tempo, and `Heat` adds notes while much is going on.
+- Camera kicks are off for players who prefer reduced motion and during cutscenes.
+- `ui/hud` shows bars, counters, a goal card and a round pill instead of one text line.
+
+`scripts/client.luau` adds one player's LocalScripts to the emulated server: own modules, PlayerGui, key bindings, camera, frames and remotes in both directions. The `client` gate runs on **every** game. It starts all client code, presses PLAY, walks through the places, uses up to three prompts of every kind, presses every bound key and fires every cue. It fails on
+- any error or warning, on server or client,
+- interfaces that overlap, leave the screen or have unreadable text on a 667×375 phone or a 1280×720 window,
+- a prompt without feedback or a cue that does not arrive.
+
+Text width is an estimate, the world is shared without replication delay, and nothing is heard or drawn. How it feels in Roblox is unknown until a playtest.
+
+## Designing unknown places
+
+The engine does not need a built-in concept for every location. A place design (`src/places.ts`) is one JSON file with original models, working areas, colors and the labels it answers to. `engine/places/` holds ten reviewed designs (vault, pirate cabin, classroom, star bridge, throne hall, restaurant, cell block, arcade, submarine, market square). They were written during development, not by a paid model call.
+
+1. `planRooms` first looks for a built-in use, then for a design whose label occurs in the sign, id or purpose of the room.
+2. Rooms that match neither go to the `place-designer` role, at most four kinds per build. It gets the label, purpose, theme, rules, one example design and the sizes of all library models.
+3. `checkPlace` measures the answer without building a place file: size limits, parts that touch nothing, faces that flicker, unknown or unused models, every area alone and the full room in four rotations. Each finding names the entry and what to change. Two corrections are allowed.
+4. An accepted design is stored in `skills/places/` with its origin and is found again by later builds. A world carries the designs it uses, so a stored spec still builds later.
+
+Parts can be blocks, cylinders, balls and wedges (`round`, `roundX`, `roundZ`, `ball`, `slope0` to `slope3`). They become native Roblox part shapes, and the review measures the real surface. Agents never write `world.places` themselves. A place that stays unsolved is listed under `pending`.
+
+```bash
+npm run engine -- "Library → Pirate Cabin → Bank Vault" --route --max-tokens 0
+```
+
+The offline test designs a smithy from a recorded answer with a deliberate mistake, corrects it once and reuses it in a second build. No real model has written a design yet, and nobody has seen these rooms in Roblox Studio.
+
+## Reviewing a whole world
+
+```bash
+npm run world-review -- examples/hospital.json --fix
+npm run engine -- "Lobby → Archive → Workshop → Power → Library" --route --max-tokens 0 --visual full
+```
+
+The first command inspects any GameSpec with a world plan. Without `--fix` it only reports. The second adds the same step to a generation run once all existing gates pass. `--visual quick` measures and repairs, `--visual full` also draws the planned views. Without `--visual` nothing changes. No model calls are made in either mode.
+
+`src/cameras.ts` derives viewpoints from links, story, target parts, buildings and cutscenes, so no genre or room name is listed. `scripts/geometry.luau` reads the parts back from `game.rbxlx` and `src/scene.ts` casts rays against them.
+
+| Finding | Measured on the export | Local repair |
+| --- | --- | --- |
+| `spawn-misses-goal` | route to the first goal outside the first view | `world.facing` |
+| `hidden-target`, `missing-target` | nine sight lines from the center and every entrance, seven must be free, six for a door | `clearPickupView`, `keepClear`, `variant` |
+| `repeated-room` | same furnishings under rotation or mirroring | `variant` |
+| `bare-view` | under 3% of the view or fewer than three objects on entering, in composed rooms under 8% or fewer than ten | another matching group |
+| `hidden-exit`, `blocked-view`, `empty-surroundings` | obstructed doorway, object at the camera, empty horizon | none, reported to the role |
+| `floating`, `flicker` | detached parts, two colors in one plane | none, fix the generator or model |
+| `camera-in-wall`, `hidden-subject` | cutscene paths at five points per shot | none, reported to the role |
+
+`src/world-repair.ts` changes one field at a time, rebuilds and measures again. A change stays only if its finding disappears, no other finding appears or grows, no target loses required visibility, no authored object is removed and the routes, story and code are identical. At most eight attempts run. Rooms with `emptyReason` and authored item positions are left alone. The result must then pass every place gate and the simulation before it replaces the project folder. The earlier build stays in `project-before`, or in `before` for the command. Open findings are listed under `pending` in `report.json` and in `world-review.json`.
+
+`sheet.png` and `world.png` are drawn by the ray caster with neutral light. They are geometry previews, not Roblox screenshots. Add `--blender` for slower Blender previews of the same views, about 20 seconds each. Pick the number of views with `--views`.
+
+Limits: parts are treated as boxes. Objects that scripts create at runtime, lighting, fog, sound and particle effects are not measured, so machines in the tycoon and aircraft in the flight example are missing from the pictures. The turned spawn sets the part's orientation. Whether every client starts with that camera heading needs a Studio check. Passing the review says nothing about taste or fun.
+
+## Roblox conventions, first minute and new ideas
+
+- `research/principles.json` holds 14 notes in our own words from the public Roblox creator documentation, each with its page and how it is checked. `src/principles.ts` picks those that fit the mechanics and passes them to designer and architect (`platform.json` in a run). A prompt such as "ohne Tutorial" or "no shop" removes them. The prompt always wins.
+- `ui/guide` leads to the current goal with a trail and a marker: at once for the first goal, later only without progress for `delay` seconds. It reads the attribute `GoalAt`, which `world/areas`, `economy/tycoon`, `core/rules`, `story/objectives` and stations set. Set `first: false` for games about searching.
+- Gate `start` plays the first three minutes as a newcomer who only follows what the screen shows, at walking speed, and measures `firstGoalSeconds`, `firstRewardSeconds` and `secondRewardSeconds`. If nothing happens within a minute, three friends join. A stated goal that never reacts fails. A slow start or a game without a goal is a question in the experience review. Without physics and walls these are lower bounds, not playtimes.
+- `npm run ideas -- 8 1` prints new prompts the engine can build without a model. Each crosses two activities, a setting and a rule, and counts how many of the 125 checked public games mention that cross in title or description. A low number means rare in this sample, not proven new or fun.
 
 ## Checking a pickup in Blender
 
@@ -421,7 +676,7 @@ The new index contains categorical metadata, provenance and local gate names. It
 
 A passing local run with custom code and acceptance criteria saves a **candidate** in the ignored skills directory. Each includes the source modules, spec, tests, build origin, date, limits and prior failed findings. BM25 finds related descriptions. Exact replay checks the stored digest and repeats the gates. The injected-model regression saves one repair and 165 simulated tokens on the second run. It measures identical input only. No candidate becomes a library module automatically.
 
-Run `npm run benchmark` weekly to append a dated offline report in benchmark/results. The baseline uses three reference builds. 57 cases require new designs. Pending checks are excluded from passes. No recurring schedule or model spend was enabled. A budgeted run also requires explicit owner approval, the model environment above, RISEBRICK_JOB_USD per build, RISEBRICK_BENCHMARK_USD and RISEBRICK_BENCHMARK_TOKENS for the batch, then `npm run benchmark -- --paid`. Unconfirmed spend stops new model calls.
+Run `npm run benchmark` weekly to append a dated report in benchmark/results. Without a model it now builds every task the local world planner reads completely, four at a time in separate processes, and measures laps, landings, checkpoint falls, first reward and interface readability in the emulated server and client. On 2026-12-22 it built 24 of 60 tasks and passed 69 of 180 criteria, 2 failed, 109 are pending. Tasks about golf, volleyball, relays, tag or similar games with rules of their own count as open, because a generic arena would not be what was asked for. The report ranks the missing skills by how many tasks they alone block and lists what got better or worse since the last comparable run. None of this was seen in Studio. No recurring schedule or model spend was enabled. A budgeted run also requires explicit owner approval, the model environment above, RISEBRICK_JOB_USD per build, RISEBRICK_BENCHMARK_USD and RISEBRICK_BENCHMARK_TOKENS for the batch, then `npm run benchmark -- --paid`. Unconfirmed spend stops new model calls.
 
 Run `npm run benchmark -- --compare-reuse` for two builds per available reference in a fresh directory. The first uses fixed test responses. The second requires an exact skill match and matching digest, with no example fallback. It reruns the gates, compares spec bytes and simulation outcomes, and counts model requests and serialized request bytes. On 2026-12-18 all three pairs matched. Requests fell from 30 to zero. The 1,800 first-pass tokens are synthetic. No API cost reduction or transfer to new prompts is proven. Without a paid model 57 cases remain unbuilt. See benchmark/results/2026-12-18T23-02-04.703Z.json for per-genre and criterion results.
 
@@ -431,11 +686,21 @@ Reviewed the [official OpenAPI document](https://github.com/Roblox/creator-docs/
 
 1. Use a disposable, access-restricted test experience. Set ROBLOX_TEST_UNIVERSE, ROBLOX_TEST_PLACE and ROBLOX_API_KEY in the owner environment. Grant universe.place.luau-execution-session:write for that universe. Read queries also support the read scope. Task creation, polling and logs are limited to 5, 200 and 45 requests per minute respectively per key owner and IP. Serialize runs.
 2. After owner authorization set RISEBRICK_TEST_CLOUD=approved and ROBLOX_TEST_VERSION to the existing test version. Run `npm run server-check`. Alternatively leave version empty, grant universe-places:write for the test experience and run `npm run server-check -- --save-test-version out/the-ninth-pulse/game.rbxlx`. This saves an unpublished asset version via PATCH and polls its operation. No publish permission is needed.
-3. The version-specific task checks hospital markers and the production receipt handler with synthetic inputs across lease changes. It fails on missing output, errors and warnings. This does not prove MarketplaceService delivery or actual DataStore persistence. Test those separately with repeat delivery before enabling purchases. Raw remote logs are discarded.
+3. The version-specific task loads every shared system, checks the places of the plan and, if the game sells products, the production receipt handler with synthetic inputs across lease changes. It fails on missing output, errors and warnings. This does not prove MarketplaceService delivery or actual DataStore persistence. Test those separately with repeat delivery before enabling purchases. Raw remote logs are discarded.
 
 The current spec lists OAuth creation scopes game-pass:write and developer-product:write. No product creation is implemented or attempted. The [asset guide](https://create.roblox.com/docs/cloud/guides/usage-assets) accepts one animation per upload in rbxm/rbxmx up to 20 MB. Use Studio exports. Ownership follows creationContext (user or group). The [Animation Editor guide](https://create.roblox.com/docs/animation/editor) requires selecting the group as Creator for group-owned games. Reviewed 2026-12-17. Verify moderation, permission for the target experience and actual playback before marking any entry verified. Cross-owner playback, Cube licensing and the final fear questionnaire remain unverified. Keep these out of release automation.
 
 ## Studio checks • waiting for owner
+
+Start with the test copy. It needs Roblox Studio and nothing else, and works for any built game:
+
+1. `npm run studio-check -- out/<game>/game.rbxlx` writes `check.rbxlx` next to it. `game.rbxlx` stays untouched.
+2. Open `check.rbxlx` in Studio, press F5, click PLAY in the game if there is a title screen, then the green button "Prüfung starten".
+3. The figure walks to up to 24 places for at most about two and a half minutes. Afterwards click into the report, Ctrl+A, Ctrl+C.
+
+The report lists blocked ways, places where the figure falls through the ground, loose parts that dropped, frame rate, the longest stutter, sounds that did not load, texts that do not fit and all errors and warnings. Player names are replaced. It does not use prompts, drive or fly, and it does not judge how the game looks or feels. A locked place is reported as blocked as well. `src/studio-check.test.ts` runs the check offline with a wall and a hole, so that the check itself works. It proves nothing about a game.
+
+The steps below drive the reference hospital through the Studio MCP server and take screenshots.
 
 Use the [built-in Studio MCP server](https://create.roblox.com/docs/studio/mcp) on the owner's Windows or Mac test machine. Reviewed 2026-12-17. The manual documents play control, multiple Studio instances, navigation, keyboard/mouse actions, viewport captures and console output. A single command to launch multiple clients in one session remains unverified.
 
@@ -471,4 +736,6 @@ Set RISEBRICK_JOB_TOKEN to a private random value of at least 24 characters. Run
 
 Send Authorization with the Bearer token. POST /jobs accepts JSON with prompt, optional trend and twist, budgetUsd, maxHours, maxTokens and repairs. GET /jobs/&lt;id&gt; returns status, stage, estimated progress, costs, logs, build ID and screenshot list. DELETE cancels an active or queued job. Screenshots require separate Studio testing and are not linked automatically. An interrupted paid request may incur costs. Reconcile with the provider before retrying. The worker cap RISEBRICK_JOB_USD defaults to zero. A nonzero request also needs model authorization and price ceilings.
 
-`npm run night` creates one UTC-dated report per day in out/nights, using chart-derived mechanics and outstanding retries. Zero spend prepares a queue only. After separate permission for paid nights, configure RISEBRICK_NIGHT_USD, RISEBRICK_NIGHT_TOKENS and RISEBRICK_JOB_USD, then run `npm run night -- --paid` from the worker directory. The UTC date lock also applies to dry runs. No scheduler, server provisioning, Supabase or dashboard integration is active.
+`npm run night` creates one UTC-dated report per day in out/nights, using chart-derived mechanics and outstanding retries. Zero spend prepares a queue only. After separate permission for paid nights, configure RISEBRICK_NIGHT_USD, RISEBRICK_NIGHT_TOKENS and RISEBRICK_JOB_USD, then run `npm run night -- --paid` from the worker directory. The UTC date lock also applies to dry runs. `npm run night -- --local 40` additionally builds up to 40 own ideas with the local planner at no cost, within RISEBRICK_NIGHT_MINUTES (60). Failed ideas come first the next night and the report counts failures per check. No scheduler or server provisioning is active.
+
+`npm run remote` connects this machine to the website instead of a local port. Set RISEBRICK_SITE and RISEBRICK_WORKER_TOKEN. It asks for one waiting build at a time, reports the stage every 20 seconds, stops within seconds after a cancellation, uploads the place through a link that fits this one file and reports the cost, also for failed and cancelled builds. Only builds with status local-pass are handed over. Every build gets its own empty folder that is removed afterwards. If the machine disappears, the build is offered again after five minutes and gives up after the second attempt. RISEBRICK_JOB_USD is the ceiling per build and defaults to zero, then no model is called and ideas the local planner cannot read end as needs_model. Several machines can run side by side, one build per customer at a time.

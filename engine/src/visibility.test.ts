@@ -21,6 +21,12 @@ function fixture() {
   const raw = JSON.parse(
     readFileSync(new URL("../examples/hospital.json", import.meta.url), "utf8"),
   );
+  raw.world = JSON.parse(
+    readFileSync(
+      new URL("./fixtures/plain-hospital-world.json", import.meta.url),
+      "utf8",
+    ),
+  );
   const game = parseSpec(raw);
   game
     .world!.rooms.find((r) => r.id === "Records")!

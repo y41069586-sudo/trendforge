@@ -1,0 +1,10 @@
+{
+  "id": "world/skin",
+  "title": "Smooth skin for models",
+  "summary": "Players see models of world/models as one smooth body with soft color changes instead of stacked parts. Eyes, wings, crowns and glowing parts stay crisp. Calculated on the device from the same lines, without uploads. Needs the experience setting Allow Mesh / Image APIs, otherwise the parts stay visible. Works by itself. Server and client :Mark(model, name, options) adds it to a model built elsewhere, options.plain keeps the parts, for example to recolor them.",
+  "genres": ["any"],
+  "config": {
+    "detail": { "type": "integer", "min": 14, "max": 48, "default": 30, "description": "Cells along the longest side" },
+    "budget": { "type": "number", "min": 1, "max": 12, "default": 3, "description": "Milliseconds per frame for new skins" }
+  }
+}

@@ -1,0 +1,166 @@
+{
+ "open": true,
+ "id": "MarketSquare",
+ "words": [
+  "market",
+  "market square",
+  "village square",
+  "bazaar",
+  "town square",
+  "marktplatz",
+  "markt",
+  "dorfplatz",
+  "basar",
+  "village",
+  "dorf"
+ ],
+ "purpose": "Open market square with stalls, fountain, carts and lanterns",
+ "models": [
+  {
+   "key": "FruitStall",
+   "mount": "floor",
+   "parts": [
+    "-3.2 3.1 -1.6 0.36 6.2 0.36 7a4e2d Wood",
+    "3.2 3.1 -1.6 0.36 6.2 0.36 7a4e2d Wood",
+    "-3.2 3.1 1.6 0.36 6.2 0.36 7a4e2d Wood",
+    "3.2 3.1 1.6 0.36 6.2 0.36 7a4e2d Wood",
+    "0 1.6 0.6 7 3 2.6 a06a3c Wood",
+    "0 3.3 0.6 7.12 0.6 2.8 8d5a34 Wood slope2",
+    "-2.6 3.75 0.1 0.7 0.7 0.7 c8324a SmoothPlastic ball",
+    "-1.95 3.75 0.8 0.7 0.7 0.7 c8324a SmoothPlastic ball",
+    "-1.3 3.75 0.1 0.7 0.7 0.7 c8324a SmoothPlastic ball",
+    "-0.65 3.75 0.8 0.7 0.7 0.7 e0a83a SmoothPlastic ball",
+    "0 3.75 0.1 0.7 0.7 0.7 e0a83a SmoothPlastic ball",
+    "0.65 3.75 0.8 0.7 0.7 0.7 e0a83a SmoothPlastic ball",
+    "1.3 3.75 0.1 0.7 0.7 0.7 6aa84f SmoothPlastic ball",
+    "1.95 3.75 0.8 0.7 0.7 0.7 6aa84f SmoothPlastic ball",
+    "2.6 3.75 0.1 0.7 0.7 0.7 6aa84f SmoothPlastic ball",
+    "0 6.9 -1.2 7.4 1.4 2.4 c0463c Fabric slope0",
+    "0 6.9 1.2 7.4 1.4 2.4 efe4c6 Fabric slope2"
+   ]
+  },
+  {
+   "key": "ClothStall",
+   "mount": "floor",
+   "parts": [
+    "-3.2 3.1 -1.6 0.36 6.2 0.36 7a4e2d Wood",
+    "3.2 3.1 -1.6 0.36 6.2 0.36 7a4e2d Wood",
+    "-3.2 3.1 1.6 0.36 6.2 0.36 7a4e2d Wood",
+    "3.2 3.1 1.6 0.36 6.2 0.36 7a4e2d Wood",
+    "0 1.4 0.4 6.8 2.8 2 7a4e2d Wood",
+    "-2.4 3.05 0.4 1.3 0.5 1.7 8a5aa0 Fabric",
+    "-0.8 3.05 0.4 1.3 0.5 1.7 4f7fb0 Fabric",
+    "0.8 3.05 0.4 1.3 0.5 1.7 e0a83a Fabric",
+    "2.4 3.05 0.4 1.3 0.5 1.7 3f7f6d Fabric",
+    "-2 4.6 -1.5 1.7 2.8 0.14 c0463c Fabric",
+    "0 4.6 -1.5 1.7 2.8 0.14 efe4c6 Fabric",
+    "2 4.6 -1.5 1.7 2.8 0.14 3f7f6d Fabric",
+    "0 6.05 -1.5 6.6 0.2 0.2 7a4e2d Wood",
+    "0 6.9 -1.2 7.4 1.4 2.4 3f7f6d Fabric slope0",
+    "0 6.9 1.2 7.4 1.4 2.4 efe4c6 Fabric slope2"
+   ]
+  },
+  {
+   "key": "TownFountain",
+   "mount": "floor",
+   "parts": [
+    "0 0.6 0 8 1.2 8 9b9384 Cobblestone round",
+    "0 1.24 0 7 0.1 7 4fa6c4 Glass round",
+    "0 2.2 0 1.4 3 1.4 b5afa3 Marble round",
+    "0 3.8 0 3.8 0.5 3.8 b5afa3 Marble round",
+    "0 4.1 0 3.2 0.1 3.2 4fa6c4 Glass round",
+    "0 4.8 0 0.7 1.6 0.7 b5afa3 Marble round",
+    "0 5.8 0 1 1 1 7fd0e6 Glass ball"
+   ]
+  },
+  {
+   "key": "HayCart",
+   "mount": "floor",
+   "parts": [
+    "0 1.9 0 3.4 0.4 5.6 a06a3c Wood",
+    "-1.6 2.7 0 0.2 1.4 5.6 7a4e2d Wood",
+    "-1.95 1.2 0.8 0.36 2.4 2.4 4a2f1c Wood roundX",
+    "1.6 2.7 0 0.2 1.4 5.6 7a4e2d Wood",
+    "1.95 1.2 0.8 0.36 2.4 2.4 4a2f1c Wood roundX",
+    "0 2.9 -0.2 2.9 1.8 4.6 d9b34a Grass roundZ",
+    "0 1.6 3.6 0.24 0.24 2.4 7a4e2d Wood",
+    "0 0.75 -2.4 0.3 1.9 0.3 7a4e2d Wood"
+   ]
+  },
+  {
+   "key": "StreetLantern",
+   "mount": "floor",
+   "parts": [
+    "0 0.3 0 1.4 0.6 1.4 4a4640 Slate round",
+    "0 4 0 0.36 7 0.36 2b333b Metal round",
+    "0 7.6 0 1.1 0.24 1.1 2b333b Metal",
+    "0 8.2 0 0.8 1.1 0.8 ffba54 Neon",
+    "0 8.95 0 1.3 0.5 1.3 2b333b Metal round"
+   ]
+  },
+  {
+   "key": "BreadStand",
+   "mount": "floor",
+   "parts": [
+    "0 1.5 0 4.4 3 2.2 8d5a34 Wood",
+    "0 3.12 0 4.7 0.24 2.5 e8dcc0 Fabric",
+    "-1.4 3.5 0.2 1.1 0.7 1.7 c98a45 SmoothPlastic roundZ",
+    "0 3.5 0.2 1.1 0.7 1.7 c98a45 SmoothPlastic roundZ",
+    "1.4 3.5 0.2 1.1 0.7 1.7 c98a45 SmoothPlastic roundZ",
+    "0 2 1.14 2.4 1 0.1 1e2b28 Slate"
+   ]
+  },
+  {
+   "key": "WineBarrels",
+   "mount": "floor",
+   "parts": [
+    "-1.2 1.2 0 2.2 2.2 3 8a5630 Wood roundZ",
+    "-1.2 1.2 -1 2.34 2.34 0.24 3a3f44 Metal roundZ",
+    "-1.2 1.2 1 2.34 2.34 0.24 3a3f44 Metal roundZ",
+    "1.2 1.2 0 2.2 2.2 3 8a5630 Wood roundZ",
+    "1.2 1.2 -1 2.34 2.34 0.24 3a3f44 Metal roundZ",
+    "1.2 1.2 1 2.34 2.34 0.24 3a3f44 Metal roundZ",
+    "0 3 0 2.2 2.2 2.86 9a6238 Wood roundZ",
+    "0 3 -1 2.34 2.34 0.24 3a3f44 Metal roundZ",
+    "0 3 1 2.34 2.34 0.24 3a3f44 Metal roundZ"
+   ]
+  },
+  {
+   "key": "FlagPole",
+   "mount": "floor",
+   "parts": [
+    "0 0.4 0 1.6 0.8 1.6 9b9384 Cobblestone round",
+    "0 5.4 0 0.3 9.6 0.3 7a4e2d Wood round",
+    "1.4 8.6 0 2.6 2.2 0.12 c0463c Fabric",
+    "1.4 8.6 0 2.62 0.5 0.16 efe4c6 Fabric",
+    "0 10.4 0 0.6 0.6 0.6 e3b23c Metal ball"
+   ]
+  },
+  {
+   "key": "CobbleRing",
+   "mount": "decal",
+   "parts": [
+    "0 0.05 0 11 0.1 11 7d776c Cobblestone round"
+   ]
+  }
+ ],
+ "zones": [
+  "TownFountain 6 6 0; CobbleRing 5.8 5.8 0; StreetLantern 1.2 1.2 0; FlowerBox 10 1 0; WaitingBench 5.6 1 0; Planter 1 9.6 0",
+  "FruitStall 4.4 3 0; BreadStand 9.6 8 1; Crate 9.8 2 0; WineBarrels 2.6 8.6 0; StreetLantern 6.4 8.4 0; Crate 9.8 5 0; WasteBin 6.4 10.8 0",
+  "ClothStall 4 3 0; HayCart 4 9 1; StreetLantern 9.4 1.2 0; Crate 10 4.6 0; BoxPile 9.8 7.6 0; FlagPole 10 10.6 0",
+  "BreadStand 3 1.6 0; WineBarrels 8.6 2 0; HayCart 2.2 7.6 0; Boulder 8 6.6 0; StreetLantern 6 1.2 0; Planter 10.8 6 0; Hedge 8 10.4 0"
+ ],
+ "edge": "WineBarrels 6 2 0; StreetLantern 1.2 1.2 0; Crate 9.6 1.8 0; Planter 1 6 0; FlowerBox 1.2 9 3",
+ "focus": [
+  "FruitStall 0 2.6 0",
+  "WineBarrels -2.6 1.7 0; BreadStand 1.8 1.4 0; WallLight 0 0 0 7",
+  "FlagPole 0 2.2 0"
+ ],
+ "floor": {
+  "material": "Cobblestone",
+  "base": "6f6a60",
+  "aisle": "8f887a",
+  "wall": "b39a78",
+  "dado": "6b4c35"
+ }
+}

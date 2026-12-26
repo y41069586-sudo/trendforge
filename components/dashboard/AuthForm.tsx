@@ -4,10 +4,10 @@ import { useLanguage } from "@/lib/use-language";
 import { m } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useActionState, useState } from "react";
+import { forgotPassword, signIn, signUp, withGoogle } from "@/app/[lang]/(auth)/actions";
 import { AgeCheckbox } from "@/components/ui/AgeCheckbox";
 import { Button } from "@/components/ui/Button";
-import { mockSignIn } from "@/lib/mock/api";
 
 const input = "input-game h-12 w-full px-4 text-[15px]";
 
@@ -19,29 +19,24 @@ function GoogleIcon() {
   );
 }
 
-/** Login/Signup UI. Phase 3 wires this to Supabase Auth. */
-export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+/** Log in and sign up. Without a database both lead into the demo. */
+export function AuthForm({ mode, live = false, expired = false }: { mode: "login" | "signup"; live?: boolean; expired?: boolean }) {
   const locale = useLanguage();
   const de = locale === "de";
-  const router = useRouter();
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [adult, setAdult] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const isSignup = mode === "signup";
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (isSignup && !adult) {
-      setError((de ? "Risebrick ist nur für Entwickler ab 18 Jahren." : "Risebrick is for developers aged 18 and up."));
-      return;
-    }
-    setError(null);
-    setLoading(true);
-    await mockSignIn();
-    router.push((de ? "/de/dashboard" : "/en/dashboard"));
-  }
+  const router = useRouter();
+  // The demo keeps what is typed in the browser, as the privacy policy says.
+  const demo = live
+    ? undefined
+    : (e: React.FormEvent) => {
+        e.preventDefault();
+        router.push(de ? "/de/dashboard" : "/en/dashboard");
+      };
+  const [result, submit, loading] = useActionState(isSignup ? signUp : signIn, expired ? { error: de ? "Dieser Link ist abgelaufen. Melde dich an oder fordere einen neuen an." : "This link has expired. Log in or request a new one." } : {});
+  const [reset, forgot, sending] = useActionState(forgotPassword, {});
+  const notice = result.notice ?? reset.notice;
 
   return (
     <m.div
@@ -63,10 +58,13 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       </h1>
       <p className="mt-1.5 text-[15px] text-muted">{isSignup ? (de ? "Dein erstes Spiel ist einen Satz entfernt." : "Your first game is one sentence away.") : (de ? "Melde dich bei Risebrick an." : "Log in to Risebrick.")}</p>
 
-      <Button variant="secondary" size="lg" className="mt-7 w-full" type="button" onClick={() => router.push((de ? "/de/dashboard" : "/en/dashboard"))}>
-        <GoogleIcon />
-        {de ? "Mit Google fortfahren" : "Continue with Google"}
-      </Button>
+      <form action={withGoogle} onSubmit={demo} className="mt-7">
+        <input type="hidden" name="locale" value={locale} />
+        <Button variant="secondary" size="lg" className="w-full" type="submit">
+          <GoogleIcon />
+          {de ? "Mit Google fortfahren" : "Continue with Google"}
+        </Button>
+      </form>
 
       <div className="my-6 flex items-center gap-3 text-xs text-subtle">
         <span className="h-px flex-1 bg-line" />
@@ -74,12 +72,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <span className="h-px flex-1 bg-line" />
       </div>
 
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form action={submit} onSubmit={demo} className="flex flex-col gap-4">
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="adult" value={adult ? "yes" : ""} />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="email" className="text-[14px] font-medium text-fg-2">
             {de ? "E-Mail" : "Email"}
           </label>
-          <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} placeholder={de ? "du@studio.dev" : "you@studio.dev"} />
+          <input id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} placeholder={de ? "du@studio.dev" : "you@studio.dev"} />
         </div>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
@@ -87,25 +87,28 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               {de ? "Passwort" : "Password"}
             </label>
             {!isSignup && (
-              <a href="#" className="text-xs text-subtle hover:text-muted">
+              <button type="submit" formAction={forgot} formNoValidate disabled={sending || !email} title={email ? undefined : de ? "Schreib zuerst deine E-Mail-Adresse" : "Enter your email address first"} className="text-xs text-muted hover:text-fg disabled:text-subtle">
                 {de ? "Vergessen?" : "Forgot password?"}
-              </a>
+              </button>
             )}
           </div>
           <input
             id="password"
+            name="password"
             type="password"
             autoComplete={isSignup ? "new-password" : "current-password"}
             required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            minLength={isSignup ? 8 : undefined}
             className={input}
             placeholder={de ? "Mindestens 8 Zeichen" : "At least 8 characters"}
           />
         </div>
         {isSignup && <AgeCheckbox id="signup-age" checked={adult} onChange={setAdult} />}
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {notice ? (
+          <p role="status" className="tile-dark p-3.5 text-[14px] leading-relaxed text-fg">{notice}</p>
+        ) : (
+          result.error && <p role="alert" className="text-sm text-danger">{result.error}</p>
+        )}
         <Button type="submit" size="lg" className="mt-1" disabled={loading}>
           {loading ? (de ? "Einen Moment …" : "Just a moment …") : isSignup ? (de ? "Konto erstellen" : "Create account") : (de ? "Anmelden" : "Log in")}
         </Button>
@@ -117,7 +120,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {isSignup ? (de ? "Anmelden" : "Log in") : (de ? "Registrieren" : "Sign up")}
         </Link>
       </p>
-      <p className="mt-4 text-center text-[12.5px] text-subtle">{de ? "Demo: Anmelden speichert noch nichts." : "Demo. Login details are not saved."}</p>
+      {!live && <p className="mt-4 text-center text-[12.5px] text-subtle">{de ? "Demo: Anmelden speichert noch nichts." : "Demo. Login details are not saved."}</p>}
     </m.div>
   );
 }

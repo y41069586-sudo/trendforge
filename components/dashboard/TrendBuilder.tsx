@@ -5,9 +5,12 @@ import { useLanguage } from "@/lib/use-language";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
-import { BuildPanel, type BuildRun } from "@/components/dashboard/BuildPanel";
+import { useBuildRun } from "@/components/dashboard/useBuildRun";
+import { BuildPanel } from "@/components/dashboard/BuildPanel";
 import { BuildSteps } from "@/components/dashboard/BuildSteps";
 import { PageHeader } from "@/components/dashboard/PageHeader";
+import { Interview } from "@/components/dashboard/Interview";
+import { useInterview } from "@/components/dashboard/useInterview";
 import { TypingField } from "@/components/dashboard/TypingField";
 import { gameArt } from "@/components/dashboard/verdict";
 import { Button } from "@/components/ui/Button";
@@ -69,7 +72,7 @@ const WORLD_NAMESByLanguage = localized((de): Array<[RegExp, string]> => ([
   [/dschungel|jungle/i, (de ? "Dschungel" : "Jungle")],
 ]));
 
-export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; sources: Record<string, MechanicSource> }) {
+export function TrendBuilder({ mechanics, sources, live = false }: { mechanics: Mechanic[]; sources: Record<string, MechanicSource>; live?: boolean }) {
   const locale = useLanguage();
   const de = locale === "de";
   const STEPS = STEPSByLanguage[locale];
@@ -85,8 +88,9 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
   const [twist, setTwist] = useState("");
   const [proposal, setProposal] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [run, setRun] = useState<BuildRun | null>(null);
+  const { run, start: begin, reset, busy, error: refused } = useBuildRun(live);
   const panel = useRef<HTMLDivElement>(null);
+  const ask = useInterview();
 
   if (!mechanic) return <p className="text-muted">{de ? "Gerade ist kein analysierter Trend verfügbar." : "No analyzed trends are available right now."}</p>;
 
@@ -99,14 +103,18 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
     setError(null);
   }
 
-  function start(e: React.FormEvent) {
+  function questions(e: React.FormEvent) {
     e.preventDefault();
     if (twistText.length < 4) return setError((de ? "Schreib kurz deinen Dreh oder hol dir einen Vorschlag." : "Describe your twist or try a suggestion."));
     setError(null);
+    ask.start(twistText, { universe: mechanic!.universe_id, loop: mechanic!.core_loop });
+  }
+  async function start() {
+    if (busy) return;
     // Working title: a known world, else the twist's setting, else the game type.
     const world = WORLD_NAMES.find(([re]) => re.test(twistText))?.[1];
     const place = twistText.match(/(?:im|in einem|in einer|auf dem|auf der)\s+([A-ZÄÖÜ][\wÄÖÜäöüß-]+)/)?.[1];
-    setRun({ id: Date.now(), title: world ? `${kind}: ${world}` : place ? `${kind}: ${place}` : kind });
+    if (!(await begin({ title: world ? `${kind}: ${world}` : place ? `${kind}: ${place}` : kind, text: ask.active ? ask.text : twistText, mechanic: mechanic!.id }))) return;
     // Stacked layout: bring the build into view.
     if (!window.matchMedia("(min-width: 1280px)").matches)
       requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -125,7 +133,10 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
       />
 
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] xl:items-start">
-        <form onSubmit={start} className="flex min-w-0 flex-col gap-7" noValidate>
+        {ask.active ? (
+          <Interview on={ask} idea={twistText} busy={busy} refused={refused} onBuild={start} />
+        ) : (
+        <form onSubmit={questions} className="flex min-w-0 flex-col gap-7" noValidate>
           {/* The original, small: it is only the starting point */}
           <div className="tile-dark flex items-center gap-3.5 !rounded-[16px] p-3 pr-4">
             <GameIcon src={src?.icon_url ?? null} name={name} size={48} eager />
@@ -175,14 +186,14 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
                     <IconSparkle className="size-4 text-accent" />
                     {proposal === 0 ? (de ? "Vorschlag" : "Suggestion") : (de ? "Noch einer" : "Another one")}
                   </button>
-                  <Button type="submit" className="min-w-[112px]">
-                    {run ? (de ? "Neu bauen" : "Rebuild") : (de ? "Bauen" : "Build")}
+                  <Button type="submit" disabled={busy} className="min-w-[112px]">
+                    {de ? "Weiter" : "Next"}
                   </Button>
                 </>
               }
             />
-            <p role={error ? "alert" : undefined} className={cn("mt-2.5 text-[13.5px]", error ? "font-semibold text-danger" : "text-subtle")}>
-              {error ?? (de ? "Veröffentlicht wird erst, wenn du es freigibst." : "Nothing goes live until you approve it.")}
+            <p role={error || refused ? "alert" : undefined} className={cn("mt-2.5 text-[13.5px]", error || refused ? "font-semibold text-danger" : "text-subtle")}>
+              {error ?? refused ?? (de ? "Veröffentlicht wird erst, wenn du es freigibst." : "Nothing goes live until you approve it.")}
             </p>
           </section>
 
@@ -209,7 +220,7 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
                 <Row done={twistText.length >= 4} delay={0}>
                   {twistText.length >= 4 ? <span className="line-clamp-2 text-fg">{twistText}</span> : <span className="text-subtle">{de ? "Dein Dreh" : "Your twist"}</span>}
                 </Row>
-                {ALWAYS_NEW.map(([label], i) => (
+                {ALWAYS_NEW.slice(0, live ? -1 : undefined).map(([label], i) => (
                   <Row key={label} delay={0.12 + i * 0.08}>
                     {label}
                   </Row>
@@ -221,19 +232,20 @@ export function TrendBuilder({ mechanics, sources }: { mechanics: Mechanic[]; so
             </p>
           </section>
         </form>
+        )}
 
         <div ref={panel} className="scroll-mt-20 xl:sticky xl:top-6">
           <BuildPanel
             key={run?.id ?? "idle"}
             run={run}
             steps={STEPS}
-            preview={gameArt(twistText)}
-            idleHint={twistText ? (de ? "Drück auf Bauen." : "Press Build.") : (de ? "Schreib deinen Dreh." : "Describe your twist.")}
+            preview={gameArt(ask.active ? ask.text : twistText)}
+            idleHint={twistText ? ask.active ? (de ? "Beantworte die Fragen oder bau direkt." : "Answer the questions or build right away.") : (de ? "Drück auf Weiter." : "Press Next.") : (de ? "Schreib deinen Dreh." : "Describe your twist.")}
             summary={[
               [(de ? "Mechanik" : "Mechanic"), mechanic.mechanic_tag],
               [(de ? "Dein Dreh" : "Your twist"), twistText || null],
             ]}
-            onReset={() => setRun(null)}
+            onReset={reset}
           />
         </div>
       </div>
