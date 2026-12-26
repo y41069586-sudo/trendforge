@@ -121,6 +121,15 @@ function M.step(s: State, dt: number): { Change }
 	return out
 end
 -- Whether it is time for a new one. Towards the end they come faster.
+-- Easy (1) and hard (3) change how much comes at once and how soon.
+function M.hard(cfg: any, level: any): any
+	if level == 1 then
+		return { level = math.max(1, cfg.level - 1), every = cfg.every * 1.5 }
+	elseif level == 3 then
+		return { level = cfg.level + 1, every = cfg.every * 0.7 }
+	end
+	return cfg
+end
 function M.next(s: State, dt: number, people: number, way: number, cfg: any): boolean
 	s.wait -= dt
 	local loud = 0

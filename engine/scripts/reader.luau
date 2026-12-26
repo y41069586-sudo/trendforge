@@ -197,7 +197,21 @@ return function(world: any, emulator: any)
 				end
 			end
 		end
+		-- Instruments that hang on a part of the world, painted in their own pixels.
+		local panels = {}
+		local own = if bare or not world.local_player then nil else world.local_player:FindFirstChild("PlayerGui")
+		for _, gui in if own then own:GetChildren() else {} do
+			local on = if gui:IsA("SurfaceGui") then gui.Adornee else nil
+			if on and on.Parent then
+				local boxes = client.rects(gui.CanvasSize.X, gui.CanvasSize.Y, true, gui)
+				for _, rect in boxes do
+					store(file, rect)
+				end
+				table.insert(panels, { boxes = boxes, w = gui.CanvasSize.X, h = gui.CanvasSize.Y, at = pose(on.CFrame), size = { on.Size.X, on.Size.Y, on.Size.Z } })
+			end
+		end
 		local light = world.game:GetService("Lighting")
+		local blur = light:FindFirstChildOfClass("BlurEffect")
 		local air = light:FindFirstChildOfClass("Atmosphere")
 		local grade = light:FindFirstChildOfClass("ColorCorrectionEffect")
 		local sky = light:FindFirstChildOfClass("Sky")
@@ -216,6 +230,8 @@ return function(world: any, emulator: any)
 				-- How far shadows are open, measured against the colour of the air.
 				open = if air then (light.OutdoorAmbient.R + light.OutdoorAmbient.G + light.OutdoorAmbient.B) / math.max(0.05, air.Color.R + air.Color.G + air.Color.B) else nil },
 			screen = screen,
+			panels = panels,
+			blur = blur and blur.Size or 0,
 		}))
 		return #parts
 	end

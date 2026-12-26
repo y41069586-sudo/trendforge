@@ -223,4 +223,25 @@ return function(t: any)
 		s.phase, s.ground, s.flown, s.x, s.y, s.vx, s.flapsWanted = "flying", false, true, 9010, 20, 90, 1
 		t.expect((M.advice(s, list, c))).toBe("Bring it in")
 	end)
+	t.test("easy is calmer and hard is rougher than medium", function()
+		t.expect(M.hard(1) < M.hard(2) and M.hard(2) < M.hard(3)).toBe(true)
+		t.expect(M.hard(nil)).toBe(1)
+		local list = { { from = 40, to = 60, strength = 20 } }
+		local soft = M.gust(list, 50, 2, M.hard(1)).roll :: number
+		local wild = M.gust(list, 50, 2, M.hard(3)).roll :: number
+		t.expect(math.abs(soft) < math.abs(wild)).toBe(true)
+	end)
+	t.test("a pilot low on fuel is sent to the stop on the way, a full one is not", function()
+		local s, list = lifted()
+		s.x, s.y, s.gearWanted, s.flapsWanted = 2000, 200, 0, 0
+		table.insert(list, 2, { name = "Dust Field", kind = "field", at = 7000, length = 1500, width = 120, stop = true })
+		s.fuel = 90
+		t.expect((M.advice(s, list, c))).toBe("On course")
+		s.fuel = 30
+		t.expect((M.advice(s, list, c))).toBe("Fuel is low")
+		s.x, s.y = 6200, 100
+		t.expect((M.advice(s, list, c))).toBe("Wheels down")
+		s.x = 8600
+		t.expect((M.advice(s, list, c)) == "Fuel is low").toBe(false)
+	end)
 end

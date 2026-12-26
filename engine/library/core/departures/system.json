@@ -24,6 +24,13 @@
             "type": "string",
             "maxLength": 28,
             "description": "What stands above it"
+          },
+          "level": {
+            "type": "integer",
+            "min": 0,
+            "max": 3,
+            "default": 0,
+            "description": "How hard it gets from here: 1 easy, 2 medium, 3 hard. Sets the attribute Level that vehicle/deck and core/troubles read. 0: does not matter"
           }
         }
       }

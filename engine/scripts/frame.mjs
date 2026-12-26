@@ -19,7 +19,7 @@ import { pose } from "../src/shapes.ts";
 const [file, out, wide = "1280"] = process.argv.slice(2);
 const m = JSON.parse(readFileSync(file, "utf8"));
 // An empty table of Luau arrives as an object.
-for (const list of ["screen", "tags"]) m[list] = Object.values(m[list] ?? {});
+for (const list of ["screen", "tags", "panels"]) m[list] = Object.values(m[list] ?? {});
 const [W, H] = m.view ?? [1280, 720];
 const width = +wide;
 const phone = W < 900;
@@ -156,7 +156,7 @@ const drawn = (picture) =>
   );
 /** Pictures the game painted itself, as the browser wants them, with their tint. */
 const sheets = new Map();
-for (const { sheet: s } of [...m.screen, ...m.tags.flatMap((t) => t.boxes ?? [])]) {
+for (const { sheet: s } of [...m.screen, ...m.tags.flatMap((t) => t.boxes ?? []), ...m.panels.flatMap((p) => Object.values(p.boxes))]) {
   if (!s?.file) continue;
   s.key = s.file + s.tint;
   if (sheets.has(s.key)) continue;
@@ -295,6 +295,32 @@ const tags = m.tags
     // Letters that do not grow with their box keep the size they have.
     const fixed = t.lines.every((l) => l.size) ? t.lines[0].size : 0;
     return `<div style="left:${t.x - t.w / 2}px;top:${t.y - t.h / 2}px;width:${t.w}px;height:${t.h}px"><b data-fit="${fixed ? 0 : t.h}" style="font-family:'${fonts[0] ?? ""}','DejaVu Sans';font-size:${fixed || 16}px;color:#${t.lines[0].color};-webkit-text-stroke:${Math.max(2, (fixed || t.h / lines) * 0.16)}px #14181f;paint-order:stroke fill"><span>${t.lines.map((l) => esc(l.text)).join("<br>")}</span></b></div>`;
+  })
+  .join("");
+// Instruments on a part of the world lie on its front, as the eye sees them.
+const panels = m.panels
+  .map((p) => {
+    const f = p.at;
+    const axis = (k) => [f[3 + k], f[6 + k], f[9 + k]];
+    const [x, y, z] = [axis(0), axis(1), axis(2)];
+    const corner = [0, 1, 2].map(
+      (i) =>
+        f[i] - (z[i] * p.size[2]) / 2 + (x[i] * p.size[0]) / 2 + (y[i] * p.size[1]) / 2,
+    );
+    const lens = (tall * H) / 2;
+    // Pixels of the panel to pixels of the picture, straight through the lens.
+    const seen = (v) => {
+      const [a, b, d] = [right, up, ahead].map((n) =>
+        v.reduce((s, q, i) => s + q * n[i], 0),
+      );
+      return [(W / 2) * d + lens * a, (H / 2) * d - lens * b, d];
+    };
+    const u = seen(x.map((q) => (-q * p.size[0]) / p.w)),
+      v = seen(y.map((q) => (-q * p.size[1]) / p.h)),
+      o = seen(corner.map((q, i) => q - eye[i]));
+    if (o[2] < 0.05) return "";
+    const n = [...u, ...v, ...o].map((q) => q / o[2]);
+    return `<div style="left:0;top:0;width:${p.w}px;height:${p.h}px;transform-origin:0 0;transform:matrix3d(${n[0]},${n[1]},0,${n[2]},${n[3]},${n[4]},0,${n[5]},0,0,1,0,${n[6]},${n[7]},0,1)">${Object.values(p.boxes).map(box).join("")}</div>`;
   })
   .join("");
 /** Draws the small models of a ViewportFrame, far parts first. Runs in the page. */
@@ -583,6 +609,15 @@ if (saturation || contrast || exposure) {
     .toBuffer();
   writeFileSync(shot, graded);
 }
+// Heavy eyes see everything soft.
+if (m.blur > 0.5)
+  writeFileSync(
+    out + ".world.png",
+    await sharp(readFileSync(out + ".world.png"))
+      .blur(0.3 + (m.blur * width) / 2600)
+      .png()
+      .toBuffer(),
+  );
 const back = readFileSync(out + ".world.png", "base64");
 // Roblox puts its own stick and jump button on every phone.
 const thumbs = phone
@@ -606,7 +641,7 @@ const fit = `() => {
     g.setAttribute("transform", g.getAttribute("transform") + " translate(" + x * (1 - k) + " " + y * (1 - k) + ") scale(" + k + ")");
   }
 }`;
-const html = `<meta charset=utf-8><style>${faces}*{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;position:relative;background:url(data:image/png;base64,${back}) 0 0/100% 100%}div{position:absolute}i,canvas,b{position:absolute;inset:0;width:100%;height:100%}i{border-radius:inherit}b{display:flex;align-items:center;font-weight:400;line-height:1.05;white-space:pre-wrap;text-align:center;justify-content:center}</style>${tags}${boxes}${thumbs}${m.title ?? ""}<script>${paint};document.fonts.ready.then(()=>{paint(${JSON.stringify(pictures)});(${fit})();document.title="done"})</script>`;
+const html = `<meta charset=utf-8><style>${faces}*{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;position:relative;background:url(data:image/png;base64,${back}) 0 0/100% 100%}div{position:absolute}i,canvas,b{position:absolute;inset:0;width:100%;height:100%}i{border-radius:inherit}b{display:flex;align-items:center;font-weight:400;line-height:1.05;white-space:pre-wrap;text-align:center;justify-content:center}</style>${panels}${tags}${boxes}${thumbs}${m.title ?? ""}<script>${paint};document.fonts.ready.then(()=>{paint(${JSON.stringify(pictures)});(${fit})();document.title="done"})</script>`;
 const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch();
 const page = await browser.newPage({

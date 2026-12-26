@@ -131,11 +131,11 @@ local function begin()
 	S.goal = { name = goal.name, kind = goal.kind, at = S.cfg.distance, length = goal.length, width = goal.width }
 	S.strips = { { name = "the airfield", kind = "runway", at = -200, length = 1500, width = 70 } }
 	for _, s in S.cfg.strips do
-		table.insert(S.strips, { name = s.name, kind = s.kind, at = S.cfg.distance * s.from / 100, length = s.length, width = s.width })
+		table.insert(S.strips, { name = s.name, kind = s.kind, at = S.cfg.distance * s.from / 100, length = s.length, width = s.width, stop = s.stop })
 	end
 	table.insert(S.strips, S.goal)
 	S.fly = S.rules.new(S.cfg.engines)
-	S.over = false
+	S.over, S.checked, S.halt = false, 0, nil
 	table.clear(effects)
 	for name in gone do
 		show(name, true)
@@ -157,6 +157,7 @@ local function state(): any
 		x = r(f.x), y = r(f.y), side = r(f.side), vx = r(f.vx), vy = r(f.vy), pitch = r(f.pitch), roll = r(f.roll), heading = r(f.heading),
 		throttle = r(f.throttle), flaps = f.flapsWanted, gear = r(f.gear), wheels = f.gearWanted, brake = f.brake,
 		rpm = rpm, on = on, fuel = r(f.fuel), phase = f.phase, stall = f.stall, ground = f.ground, slip = r(f.slip),
+		checked = S.checked, halt = S.halt ~= nil and not S.halt.full,
 		flight = S.flight + 1, pilot = (S:Pilot() :: any) and (S:Pilot() :: Player).UserId or 0,
 	}
 end
@@ -181,7 +182,9 @@ local function count(now: number)
 			continue
 		end
 		local at = floor.CFrame:PointToObjectSpace(root.Position)
-		local inside = math.abs(at.X) < floor.Size.X / 2 + 4 and math.abs(at.Z) < floor.Size.Z / 2 + 6 and at.Y > -2 and at.Y < 60
+		-- While it waits for fuel the ground around it belongs to it.
+		local around = S.halt ~= nil and S.fly.phase == "parked" and math.abs(at.X) < 120 and math.abs(at.Z) < 120 and at.Y > -S.high - 6
+		local inside = around or math.abs(at.X) < floor.Size.X / 2 + 4 and math.abs(at.Z) < floor.Size.Z / 2 + 6 and at.Y > -2 and at.Y < 60
 		local row = crew[p]
 		if inside and not row then
 			crew[p] = {}
@@ -254,7 +257,145 @@ local function finish(crashed: boolean)
 		publish()
 	end)
 end
+-- A stop on the way: ground to stand on, a pump, a hose to carry over.
+local function yard(on: boolean)
+	if S.yard then
+		S.yard:Destroy()
+		S.yard = nil
+	end
+	if S.out then
+		S.out.Enabled = on
+	end
+	for _, p in Players:GetPlayers() do
+		p:SetAttribute("Hose", nil)
+	end
+	if not on then
+		return
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "Stop"
+	S.yard = folder
+	local base: CFrame = S.floor.CFrame * CFrame.new(0, S.floor.Size.Y / 2 - S.high, 0)
+	local function part(name: string, size: Vector3, at: CFrame, solid: boolean): Part
+		local b = Instance.new("Part")
+		b.Name = name
+		b.Anchored, b.CanCollide, b.CanTouch = true, solid, false
+		b.Transparency = 1
+		b.Size, b.CFrame = size, at
+		b.Parent = folder
+		return b
+	end
+	part("Ground", Vector3.new(260, 2, 260), base * CFrame.new(0, -1, 0), true)
+	local door = S.door and S.floor.CFrame:PointToObjectSpace(S.door.Position) or Vector3.new(-6, 0, 0)
+	S.foot = part("Foot", Vector3.new(3, 3, 3), base * CFrame.new(door.X + math.sign(door.X) * 5, 3, door.Z), false)
+	S.zones:Prompt(S.foot, "Climb in", function(p: Player)
+		put(p, S.cabin.CFrame * aside(#S:Crew()))
+	end, 10, 0)
+	local at = S.cfg.pumpAt
+	S.pump = part("Pump", Vector3.new(3, 3, 3), base * CFrame.new(at[1], 3, at[3]) * CFrame.new(-math.sign(at[1]) * 5.5, 0, 0), false)
+	if S.cfg.pump ~= "" then
+		local model = S.models:Make(S.cfg.pump, {})
+		model:PivotTo(base * CFrame.new(at[1], 0, at[3]))
+		model.Parent = folder
+	end
+	S.zones:Prompt(S.pump, "Take the hose", function(p: Player)
+		p:SetAttribute("Hose", true)
+	end, 10, 0.3)
+	if S.tank then
+		local fill = part("Fill", Vector3.new(1, 1, 1), S.tank.CFrame, false)
+		S.zones:Prompt(fill, "Fill the tank", function(p: Player)
+			if not S.halt or S.halt.filling then
+				return
+			elseif not p:GetAttribute("Hose") then
+				S.net:Send(p, "deck-tower", { text = "Take the hose from the truck first" })
+				return
+			end
+			S.halt.filling = p
+			S.Filled:Fire(p)
+		end, 14, 1)
+	end
+	folder.Parent = workspace
+end
+local function halt(strip: any)
+	local f = S.fly
+	f.phase, f.flown, f.touch, f.top = "parked", false, nil, 0
+	f.vx, f.vy, f.throttle, f.flapsWanted, f.gearWanted, f.brake = 0, 0, 0, 0, 1, true
+	for _, e in f.engines do
+		e.on = false
+	end
+	S.halt = { name = strip.name, full = f.fuel > 90 }
+	if not S.halt.full then
+		yard(true)
+	end
+	S.net:Send("all", "deck-tower", { text = "Down at " .. strip.name .. ". Fill her up!" })
+	S.Halted:Fire(strip.name)
+end
+local function pumping(dt: number)
+	local h = S.halt
+	if h and h.filling and not h.full then
+		S:Fuel(dt * 11)
+		if S.fly.fuel >= 100 then
+			h.full = true
+			for _, p in Players:GetPlayers() do
+				p:SetAttribute("Hose", nil)
+			end
+			S.net:Send("all", "deck-tower", { text = "The tank is full. Everybody back on board!" })
+		end
+	end
+	if S.halt and S.fly.phase ~= "parked" then
+		S.halt = nil
+		yard(false)
+	end
+end
+-- Around the plane at a stop: where the next step is for this person.
+local function outside(p: Player, pilot: Player?): boolean
+	local h = S.halt
+	local root = rootOf(p)
+	if not h or not root or not S.foot then
+		return false
+	end
+	local on = S.floor.CFrame:PointToObjectSpace(root.Position).Y > 0
+	local function say(title: string, hint: string, at: Vector3?)
+		p:SetAttribute("Objective", title)
+		p:SetAttribute("Hint", hint)
+		p:SetAttribute("GoalAt", at)
+	end
+	if h.full then
+		if on then
+			return false
+		end
+		say("Back on board", "The tank is full", S.foot.Position)
+	elseif h.filling then
+		say("Filling up", `{math.floor(S.fly.fuel)} of 100`, nil)
+	elseif on then
+		say("Fuel stop", if p == pilot then "Stand up and climb out" else "Climb out", if S.door then S.door.Position else nil)
+	elseif p:GetAttribute("Hose") then
+		say("Bring the hose to the wing", "Hold the button at the tank", if S.tank then S.tank.Position else nil)
+	else
+		say("Take the hose", "It hangs on the truck", S.pump.Position)
+	end
+	return true
+end
+local function next_(): any
+	return if S.fly.phase == "parked" and not S.halt then S.cfg.checks[S.checked + 1] else nil
+end
+function S:Check(p: Player, index: number): boolean
+	local row = S.cfg.checks[index]
+	if not row or index ~= S.checked + 1 or S.fly.phase ~= "parked" then
+		return false
+	end
+	S.checked = index
+	for i, prompt in S.prompts do
+		prompt.Enabled = i == S.checked + 1
+	end
+	if row.shut then
+		show(row.part, true)
+	end
+	S.Checked:Fire(p, index)
+	return true
+end
 local function guide()
+	local check = next_()
 	local pilot = S:Pilot()
 	local title, hint = S.rules.advice(S.fly, S.strips, S.cfg)
 	for _, p in Players:GetPlayers() do
@@ -262,6 +403,12 @@ local function guide()
 			p:SetAttribute("Objective", "Down again")
 			p:SetAttribute("Hint", "")
 			p:SetAttribute("GoalAt", nil)
+		elseif crew[p] and outside(p, pilot) then
+			continue
+		elseif crew[p] and check and (check.spot ~= "" or p == pilot) then
+			p:SetAttribute("Objective", check.name)
+			p:SetAttribute("Hint", check["do"])
+			p:SetAttribute("GoalAt", if S.at[check.spot] then S.at[check.spot].Position else nil)
 		elseif p == pilot then
 			p:SetAttribute("Objective", title)
 			p:SetAttribute("Hint", hint)
@@ -269,7 +416,7 @@ local function guide()
 		elseif not crew[p] then
 			p:SetAttribute("Objective", "Get on board")
 			p:SetAttribute("Hint", if S:Under() then "They are already in the air, drop in" else "Use the steps into " .. S.cfg.name)
-			p:SetAttribute("GoalAt", S.board.Position)
+			p:SetAttribute("GoalAt", if S.board then S.board.Position else S.cabin.Position)
 		elseif not pilot then
 			p:SetAttribute("Objective", if S:Under() then "Nobody is flying!" else "Take the wheel")
 			p:SetAttribute("Hint", "The seat in the nose is free")
@@ -281,11 +428,12 @@ local function guide()
 		end
 	end
 end
-local known = { engine = true, throttle = true, flaps = true, gear = true, brake = true } :: { [string]: boolean }
+local known = { check = true, engine = true, throttle = true, flaps = true, gear = true, brake = true } :: { [string]: boolean }
 local wants: { [string]: (any, number) -> boolean } = {
 	engine = function(f: any, value: number): boolean
 		local e = f.engines[value]
-		if not e or e.broken then
+		-- First the checklist, first the fuel.
+		if not e or e.broken or S.checked < #S.cfg.checks or S.halt and not S.halt.full then
 			return false
 		end
 		e.on = not e.on
@@ -316,6 +464,12 @@ local function drive(p: Player, d: any): boolean
 	if not known[d.what] or S:Pilot() ~= p or S.over or S.jammed[d.what] then
 		return false
 	end
+	if d.what == "check" then
+		local row = S.cfg.checks[d.value]
+		local ok = row ~= nil and row.spot == "" and S:Check(p, d.value)
+		publish()
+		return ok
+	end
 	local done = wants[d.what](S.fly, d.value)
 	if done then
 		S.Moved:Fire(p, d.what, d.value)
@@ -336,9 +490,10 @@ function S:Init(cfg: any, ctx: any)
 	S.world = ctx.world
 	S.rest = 12
 	S.flight = 0
-	S.jammed, S.pieces = {}, {}
+	S.jammed, S.pieces, S.prompts, S.at = {}, {}, {}, {}
+	S.models = ctx.systems["world/models"]
 	local signal = ctx.shared["core/signal"]
-	for _, name in { "Lifted", "Touched", "Stopped", "Reset", "Fell", "Lost", "Moved" } do
+	for _, name in { "Lifted", "Touched", "Stopped", "Reset", "Fell", "Lost", "Moved", "Checked", "Halted", "Filled" } do
 		S[name] = signal.new()
 	end
 	begin()
@@ -361,9 +516,12 @@ function S:Start()
 	end
 	local deck = map:WaitForChild(S.cfg.deck)
 	S.floor = deck:WaitForChild("Floor")
-	S.home, S.board, S.cabin, S.wheel = spot(S.cfg.home), spot(S.cfg.board), spot(S.cfg.cabin), spot(S.cfg.wheel)
+	S.home, S.board, S.cabin, S.wheel = spot(S.cfg.home), if S.cfg.board ~= "" then spot(S.cfg.board) else nil, spot(S.cfg.cabin), spot(S.cfg.wheel)
+	S.door, S.tank = if S.cfg.door ~= "" then spot(S.cfg.door) else nil, if S.cfg.tank ~= "" then spot(S.cfg.tank) else nil
+	S.high = 2
 	for _, room in S.world.rooms do
 		if room.id == S.cfg.deck then
+			S.high = math.max(2, room.area.height)
 			for i, placed in room.area.set or {} do
 				for _, part in deck:GetChildren() do
 					if part:IsA("BasePart") and part.Name:match("^Set" .. (i - 1) .. "_") then
@@ -400,9 +558,43 @@ function S:Start()
 		stick.x, stick.y = 0, 0
 		publish()
 	end)
-	S.zones:Prompt(S.board, "Get on board", function(p: Player)
-		put(p, S.cabin.CFrame * aside(#S:Crew() + 1))
-	end, 10, 0)
+	if S.board then
+		S.zones:Prompt(S.board, "Get on board", function(p: Player)
+			put(p, S.cabin.CFrame * aside(#S:Crew() + 1))
+		end, 10, 0)
+	end
+	for i, row in S.cfg.checks do
+		if row.shut then
+			assert(S.pieces[row.part], "vehicle/deck cannot find the part " .. row.part)
+		end
+		if row.spot ~= "" then
+			S.at[row.spot] = spot(row.spot)
+			S.prompts[i] = S.zones:Prompt(S.at[row.spot], row["do"], function(p: Player)
+				S:Check(p, i)
+			end, 9, 0.4)
+		end
+	end
+	if S.door then
+		S.out = S.zones:Prompt(S.door, "Climb out", function(p: Player)
+			if S.foot and S.yard then
+				put(p, S.foot.CFrame * aside(#S:Crew()))
+			end
+		end, 9, 0)
+		S.out.Enabled = false
+	end
+	local function ready()
+		yard(false)
+		for i, prompt in S.prompts do
+			prompt.Enabled = i == 1
+		end
+		for _, row in S.cfg.checks do
+			if row.shut then
+				show(row.part, false)
+			end
+		end
+	end
+	ready()
+	S.Reset:Connect(ready)
 	local passed, sent, led = 0, 0, 0
 	local told = false
 	while true do
@@ -419,7 +611,10 @@ function S:Start()
 		local f = S.fly
 		local pilot = S:Pilot() ~= nil
 		local lone = not pilot and #S:Crew() == 1
-		S:Push("gust", if f.phase == "flying" then S.rules.gust(S.cfg.rough, S:Progress(), passed) else nil)
+		pumping(tick)
+		-- Easy, medium or hard, chosen in the lobby.
+		local hard = S.rules.hard(ReplicatedStorage:WaitForChild("Trendforge"):GetAttribute("Level"))
+		S:Push("gust", if f.phase == "flying" then S.rules.gust(S.cfg.rough, S:Progress(), passed, hard) else nil)
 		local event = S.rules.step(f, tick, {
 			x = stick.x, y = stick.y, pilot = pilot, assist = if pilot then S.cfg.assist elseif lone then S.cfg.alone else 0,
 		}, S.rules.sum(effects), S.strips, S.cfg)
@@ -439,7 +634,12 @@ function S:Start()
 			S.net:Send("all", "deck-touch", touch)
 			S.Touched:Fire(touch)
 		elseif event == "stopped" then
-			finish(false)
+			local strip = S.rules.over(S.strips, f.x, f.side)
+			if strip and strip.stop then
+				halt(strip)
+			else
+				finish(false)
+			end
 		elseif event == "crashed" then
 			shake(99)
 			S.net:Send("all", "deck-touch", f.touch)

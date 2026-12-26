@@ -1,7 +1,7 @@
 {
   "id": "vehicle/deck",
   "title": "A plane people walk around in",
-  "summary": "A plane, airship or flying wreck whose crew walks around on board while it really flies: engines, throttle, flaps, wheels, brake, stick, stall, fuel, weight of people out on the wing, soft and hard landings, belly landings, emergency strips. The plane is one area with the role deck (turn 0, nose to -z, every part drawn by hand as set, its height is the length of its legs, so the wheels touch the ground). It stands still in the world, world/passing moves the land under it, so nobody jitters. Named spots of the areas: wheel (pilot seat), cabin (where people come in), board (a place on the airfield to get in), home (where everybody lands after the flight). Whoever falls off comes back by parachute. `goals` are the places a flight ends, one after the other, `strips` are places on the way where it can come down in need. `loose` are models of the deck that tear off after hard landings or when another system says so and stay gone until the flight is over. Server: :Push(key, {lift, drag, roll, pitch, leak} or nil) for whatever is broken, :Kick(degrees) for a jerk to one side, :Break(engine), :Restart(engine), :Drop(model), :Whole() 0-1, :Crew(), :Progress() 0-100, :Pilot(), :Flying(). Signals Lifted(crew), Touched(touch), Stopped(report), Reset(), Fell(player), Lost(model). Attributes Flight, Speed, Height, Progress on ReplicatedStorage.Trendforge, Flights and BestStars on players. The pilot sees round instruments and levers for keys and touch, everybody sees the way ahead and the whole plane from above. Client :Mark(id, position, sign, color, share) puts a sign on that plan, :Unmark(id) takes it away.",
+  "summary": "A plane, airship or flying wreck whose crew walks around on board while it really flies: engines, throttle, flaps, wheels, brake, stick, stall, fuel, weight of people out on the wing, soft and hard landings, belly landings, emergency strips. The plane is one area with the role deck (turn 0, nose to -z, every part drawn by hand as set, its height is the length of its legs, so the wheels touch the ground). It stands still in the world, world/passing moves the land under it, so nobody jitters. Named spots of the areas: wheel (pilot seat), cabin (where people come in), board (a place on the airfield to get in), home (where everybody lands after the flight). Whoever falls off comes back by parachute. `goals` are the places a flight ends, one after the other, `strips` are places on the way where it can come down in need. `loose` are models of the deck that tear off after hard landings or when another system says so and stay gone until the flight is over. Server: :Push(key, {lift, drag, roll, pitch, leak} or nil) for whatever is broken, :Kick(degrees) for a jerk to one side, :Break(engine), :Restart(engine), :Drop(model), :Whole() 0-1, :Crew(), :Progress() 0-100, :Pilot(), :Flying(). It can start from a real airport (stay), be flown through the pilot's own eyes from a cockpit with working instruments and levers (view inside, panel, moves), ask for a checklist before the engines run (checks) and need a fuel stop on the way (strips with stop, pump, tank, door). Signals Checked(player, number), Halted(name), Filled(player), Lifted(crew), Touched(touch), Stopped(report), Reset(), Fell(player), Lost(model). Attributes Flight, Speed, Height, Progress on ReplicatedStorage.Trendforge, Flights and BestStars on players. The pilot sees round instruments and levers for keys and touch, everybody sees the way ahead and the whole plane from above. Client :Mark(id, position, sign, color, share) puts a sign on that plan, :Unmark(id) takes it away.",
   "genres": [
     "any"
   ],
@@ -32,7 +32,7 @@
       "type": "string",
       "maxLength": 40,
       "default": "Board",
-      "description": "Spot on the airfield to get in"
+      "description": "Spot on the airfield to get in. Empty: real stairs lead on board"
     },
     "cabin": {
       "type": "string",
@@ -237,6 +237,11 @@
             "max": 400,
             "default": 120,
             "description": "Studs across"
+          },
+          "stop": {
+            "type": "boolean",
+            "default": false,
+            "description": "A stop on the way: whoever comes to a stand here gets out, fills the tank from the pump and flies on"
           }
         }
       }
@@ -317,6 +322,62 @@
         }
       }
     },
+    "view": {
+      "type": "enum",
+      "values": ["outside", "inside"],
+      "default": "outside",
+      "description": "Where the pilot sees from. inside: only through their own eyes in the cockpit, outside: from behind the plane, V changes it"
+    },
+    "stay": {
+      "type": "boolean",
+      "default": false,
+      "description": "The real map stays around the plane until it rolls, so people walk in from the terminal and see it through the windows. The plane has to stand at the head of its runway"
+    },
+    "checks": {
+      "type": "list",
+      "maxItems": 10,
+      "default": [],
+      "description": "What has to be done before the engines start, one after the other",
+      "items": {
+        "type": "object",
+        "description": "One check",
+        "fields": {
+          "name": { "type": "string", "maxLength": 30, "default": "Battery", "description": "What it is, for the goal on the screen" },
+          "do": { "type": "string", "maxLength": 28, "default": "Switch it on", "description": "What stands on the button" },
+          "spot": { "type": "string", "maxLength": 40, "default": "", "description": "Spot on board where somebody does it, such as the door. Empty: a switch in the cockpit, for the pilot" },
+          "part": { "type": "string", "maxLength": 40, "default": "", "description": "Model of the deck that shows it, a click on it does it too" },
+          "shut": { "type": "boolean", "default": false, "description": "part is only there once it is done, like a door that is closed" }
+        }
+      }
+    },
+    "panel": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Spot in the cockpit where the instruments sit, its front looks at the pilot. Empty: they lie flat on the screen"
+    },
+    "panelTilt": { "type": "number", "min": -90, "max": 90, "default": 0, "description": "Degrees the instruments lean back" },
+    "panelWide": { "type": "number", "min": 1, "max": 20, "default": 5.2, "description": "Width of the instruments in studs" },
+    "moves": {
+      "type": "list",
+      "maxItems": 16,
+      "default": [],
+      "description": "Models of the deck that move with something, such as the wheel in front of the pilot and the levers",
+      "items": {
+        "type": "object",
+        "description": "One",
+        "fields": {
+          "part": { "type": "string", "maxLength": 40, "default": "", "description": "Model in the set of the deck" },
+          "by": { "type": "enum", "values": ["turn", "pull", "throttle", "gear", "flaps", "brake"], "default": "throttle", "description": "What moves it. Levers can be clicked" },
+          "way": { "type": "enum", "values": ["tilt", "spin", "slide"], "default": "tilt", "description": "tilt: back and forth around the middle of the model, spin: like a steering wheel, slide: towards the pilot" },
+          "most": { "type": "number", "min": -180, "max": 180, "default": 40, "description": "Degrees or tenths of a stud at the most" }
+        }
+      }
+    },
+    "door": { "type": "string", "maxLength": 40, "default": "", "description": "Spot on board where people climb out at a stop" },
+    "pump": { "type": "string", "maxLength": 40, "default": "", "description": "Model that stands beside the plane at a stop, such as a fuel truck" },
+    "pumpAt": { "type": "vector3", "default": [30, 0, 24], "description": "Where it stands, from the middle of the plane on the ground" },
+    "tank": { "type": "string", "maxLength": 40, "default": "", "description": "Spot of the plane where the hose goes in" },
     "spin": {
       "type": "string",
       "maxLength": 40,

@@ -119,4 +119,11 @@ return function(t: any)
 		slow.age = 10
 		t.expect(M.next(s, 1, 2, 0, cfg)).toBe(true)
 	end)
+	t.test("easy leaves more time between two troubles than hard", function()
+		local cfg = { level = 2, every = 20 }
+		t.expect(M.hard(cfg, 1).every > M.hard(cfg, 2).every).toBe(true)
+		t.expect(M.hard(cfg, 3).every < M.hard(cfg, 2).every).toBe(true)
+		t.expect(M.hard(cfg, 1).level).toBe(1)
+		t.expect(M.hard(cfg, 3).level).toBe(3)
+	end)
 end

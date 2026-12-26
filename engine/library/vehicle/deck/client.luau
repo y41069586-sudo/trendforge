@@ -19,6 +19,10 @@ local spins: { { parts: { any }, at: CFrame, turn: number, index: number } } = {
 local wheels: { any } = {}
 local keys = { up = 0, down = 0 }
 local view = "outside"
+-- Where the pilot looks when they turn their head.
+local head = { yaw = 0, up = 0, since = 0, lean = 0, nod = 0 }
+local moves: { any } = {}
+local marks: { [any]: boolean } = {}
 local falling = 0
 local shake = 0
 
@@ -58,6 +62,12 @@ local function ask(what: string, value: number)
 			S.style:Shake(lever)
 		end
 	end)
+end
+local function check()
+	local row = state and S.cfg.checks[state.checked + 1]
+	if row and row.spot == "" and state.phase == "parked" and not state.halt then
+		ask("check", state.checked + 1)
+	end
 end
 function S:Pull(what: string)
 	if not state then
@@ -122,14 +132,16 @@ local function build()
 	local high = math.ceil(S.cfg.ceiling * 1.05 / 100) * 100
 	local n: number = S.cfg.engines
 	-- A phone in the hand is low, there only the three that matter are left.
-	local function dials(low: boolean)
+	local function dials(small: boolean)
+		local low = small and not S.glass
 		if ui.dash then
 			ui.dash.frame:Destroy()
 			ui.power = nil
 		end
 		local size, middle, left = 112, 140, if low then 12 else 104
-		local board = gauges:Board(gui, "Dash", if low then 388 else 572, if low then 156 else 172, "main")
-		board.frame.AnchorPoint = Vector2.new(0.5, 1)
+		local real = S.glass
+		local board = gauges:Board(real or gui, "Dash", if low then 388 else 572, if low then 156 else 172, "main")
+		board.frame.AnchorPoint = if real then Vector2.zero else Vector2.new(0.5, 1)
 		local y = if low then 72 else 79
 		ui.speed = gauges:Dial(board, "Speed", left, y - size / 2, size, {
 			to = fast, big = fast // 50, small = 5, title = "Speed",
@@ -166,6 +178,21 @@ local function build()
 	local side = gauges:Board(gui, "Levers", 232, 246, "main")
 	side.frame.AnchorPoint = Vector2.new(1, 0.5)
 	side.frame.Position = UDim2.new(1, -12, 0.42, 0)
+	-- The next step of the checklist, one button in the middle.
+	local step = Instance.new("TextButton")
+	step.Name = "Check"
+	step.Text, step.TextSize = "", 19
+	step.Size = UDim2.fromOffset(250, 52)
+	step.AnchorPoint = Vector2.new(0.5, 1)
+	step.Position = UDim2.new(0.5, 0, 1, -64)
+	step.Visible = false
+	step.Parent = gui
+	style:Button(step, true)
+	step.Activated:Connect(check)
+	ui.check = step
+	ui.keys = words(gui, "Keys", UDim2.fromOffset(560, 20), UDim2.new(0.5, 0, 1, -44), 14, "soft")
+	ui.keys.AnchorPoint = Vector2.new(0.5, 1)
+	ui.keys.Text = "WASD steer   E Q throttle   G wheels   F flaps   B brake"
 	ui.side, ui.levers = side, {}
 	local typed = not UserInputService.TouchEnabled
 	for i, l in {
@@ -255,11 +282,11 @@ local function build()
 			dials(low)
 		end
 		local board = ui.dash
-		board.Scale(if low then 0.62 else k)
+		board.Scale(if S.glass then 1 elseif low then 0.62 else k)
 		side.Scale(if low then 0.84 else k)
 		ui.way.Scale(if low then 0.72 else math.max(0.85, k))
 		chart.Scale(if low then 0.62 else k)
-		board.frame.Position = UDim2.new(0.5, 0, 1, -10 - ui.way.frame.Size.Y.Offset)
+		board.frame.Position = if S.glass then UDim2.new() else UDim2.new(0.5, 0, 1, -10 - ui.way.frame.Size.Y.Offset)
 		chart.frame.Position = UDim2.fromOffset(12, if low then 52 else 64)
 	end
 	fit()
@@ -404,7 +431,31 @@ local function look()
 		camera.CFrame = CFrame.lookAt(eye.Position, (base * CFrame.new(0, 2, 0)).Position) * CFrame.new(S.size * 0.26, 0, 0)
 		return
 	end
-	if flies() and view == "outside" then
+	if flies() and view == "inside" then
+		camera.CameraType = Enum.CameraType.Scriptable
+		S.mine = true
+		-- Through the pilot's own eyes. The cockpit stands still around them, the
+		-- land tilts, and the body is pressed into the seat and out of it.
+		local k = 1 - math.exp(-(1 / 60) * 3)
+		head.lean += (math.clamp(at.roll * 0.12, -4, 4) - head.lean) * k
+		head.nod += (math.clamp(state.vy * 0.06, -1.6, 1.6) - head.nod) * k
+		if os.clock() - head.since > 1.6 then
+			head.yaw -= head.yaw * k * 0.8
+			head.up -= head.up * k * 0.8
+		end
+		local jolt = shake * 0.01 + math.min(1, at.speed / 200) * 0.0012
+		local t = os.clock()
+		camera.CFrame = S.eye
+			* CFrame.new(head.lean * 0.03, -head.nod * 0.03, 0)
+			* CFrame.Angles(0, -math.rad(head.yaw), 0)
+			* CFrame.Angles(math.rad(head.up - 6) + math.sin(t * 41) * jolt, 0, math.sin(t * 37) * jolt - math.rad(head.lean * 0.4))
+		camera.FieldOfView = 74
+		if t - (S.hid or 0) > 0.5 then
+			S.hid = t
+			S:Hide(true)
+		end
+		return
+	elseif flies() and view == "outside" then
 		camera.CameraType = Enum.CameraType.Scriptable
 		-- It hangs behind the plane and stays level with the land, a little late.
 		-- So one sees the nose rise, the wings bank and the whole plane swing.
@@ -427,6 +478,8 @@ local function look()
 	elseif S.mine then
 		S.mine = false
 		camera.CameraType = Enum.CameraType.Custom
+		camera.FieldOfView = 70
+		S:Hide(false)
 	end
 	-- The horizon stays almost level, so the plane is what tilts.
 	local ahead = camera.CFrame.LookVector:Dot(base.LookVector)
@@ -446,8 +499,19 @@ local function numbers()
 	local left = math.max(0, plan.strips[#plan.strips].at - at.x) / math.max(60, s.vx)
 	ui.left.Text = if s.phase == "flying" then math.ceil(left) .. " s" else ""
 	local flying = flies() and not report
-	ui.dash.frame.Visible, ui.side.frame.Visible = flying, flying
-	ui.way.frame.Visible, ui.chart.frame.Visible = not report, not report
+	-- Real levers in the cockpit need no second ones on the screen, thumbs do.
+	ui.dash.frame.Visible = flying or S.glass ~= nil
+	ui.side.frame.Visible = flying and (#moves == 0 or UserInputService.TouchEnabled)
+	ui.keys.Visible = flying and #moves > 0 and not UserInputService.TouchEnabled and s.phase ~= "parked"
+	local under = s.phase ~= "parked" and not report
+	ui.way.frame.Visible = under
+	ui.chart.frame.Visible = under and (view == "outside" or not flying or next(marks) ~= nil)
+	local row = S.cfg.checks[(s.checked or 0) + 1]
+	local due = flying and s.phase == "parked" and not s.halt and row ~= nil and row.spot == ""
+	ui.check.Visible = due
+	if due then
+		ui.check.Text = row["do"]
+	end
 	-- Where everybody is, a few times a second.
 	if os.clock() - people > 0.12 then
 		people = os.clock()
@@ -460,7 +524,7 @@ local function numbers()
 			end
 		end
 	end
-	if not flying then
+	if not flying and not S.glass then
 		return
 	end
 	local stall: number = S.cfg.stall
@@ -539,9 +603,14 @@ local function bind(on: boolean)
 	lever("Brake", function()
 		S:Pull("brake")
 	end, Enum.KeyCode.B, Enum.KeyCode.ButtonB)
-	lever("View", function()
-		view = if view == "outside" then "inside" else "outside"
-	end, Enum.KeyCode.V, Enum.KeyCode.DPadUp)
+	if S.cfg.view ~= "inside" then
+		lever("View", function()
+			view = if view == "outside" then "inside" else "outside"
+		end, Enum.KeyCode.V, Enum.KeyCode.DPadUp)
+	end
+	if #S.cfg.checks > 0 then
+		lever("Check", check, Enum.KeyCode.R, Enum.KeyCode.ButtonR1)
+	end
 	local numbered = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six }
 	for i = 1, S.cfg.engines do
 		lever("Engine" .. i, function()
@@ -562,17 +631,19 @@ local function bind(on: boolean)
 		end
 	end
 	if on and not UserInputService.TouchEnabled and S.notify then
-		S.notify:Show("WASD steers, E and Q throttle, G wheels, F flaps, B brake, V view", "info")
+		S.notify:Show(if S.cfg.view == "inside" then "Right mouse button looks around" else "WASD steers, E and Q throttle, G wheels, F flaps, B brake, V view", "info")
 	end
 end
 
 -- A sign on the plan where something is wrong, `size` in pixels.
 function S:Mark(id: any, position: Vector3, sign: string, color: Color3, share: number)
+	marks[id] = true
 	if ui.plan and S.aboard then
 		ui.plan.Mark(id, position, sign, color, share, if ui.chart.scale < 0.7 then 22 else 28)
 	end
 end
 function S:Unmark(id: any)
+	marks[id] = nil
 	if ui.plan then
 		ui.plan.Clear(id)
 	end
@@ -659,10 +730,54 @@ local function hum()
 	sound.Parent = SoundService
 	S.wind = sound
 end
+-- The land takes over from the map, at once or when the plane begins to roll.
+local function depart()
+	S.away = true
+	S.passing:Open({ at = S.base, high = S.high, strips = plan.strips, distance = plan.distance, keep = { S.cfg.deck } })
+end
+-- Levers and the wheel follow the numbers, a click on a lever moves it.
+local function animate(dt: number)
+	local s = state
+	local k = 1 - math.exp(-dt * 9)
+	local move = if S.controls and flies() and not report then S.controls:GetMoveVector() else Vector3.zero
+	for _, m in moves do
+		local to = if m.by == "turn" then move.X
+			elseif m.by == "pull" then -move.Z
+			elseif m.by == "throttle" then (hand or s.throttle)
+			elseif m.by == "gear" then 1 - s.wheels
+			elseif m.by == "flaps" then s.flaps
+			else (if s.brake then 1 else 0)
+		m.now += (to - m.now) * k
+		-- Two rows may move the same part, like a wheel that turns and slides.
+		m.group.move *= if m.way == "slide" then CFrame.new(0, 0, m.most * 0.1 * m.now)
+			elseif m.way == "spin" then CFrame.Angles(0, 0, -math.rad(m.most * m.now))
+			else CFrame.Angles(-math.rad(m.most * m.now), 0, 0)
+	end
+	for _, m in moves do
+		local g = m.group
+		if g.move then
+			for _, piece in g.list do
+				piece.part.CFrame = g.hub * g.move * piece.offset
+			end
+			g.move = nil
+		end
+	end
+end
+function S:Hide(on: boolean)
+	local character = player.Character
+	for _, part in if character then character:GetDescendants() else {} do
+		if part:IsA("BasePart") or part:IsA("Decal") then
+			part.LocalTransparencyModifier = if on then 1 else 0
+		end
+	end
+end
 local function aboard(on: boolean)
 	ui.gui.Enabled = on
 	if on then
-		S.passing:Open({ at = S.base, high = S.high, strips = plan.strips, distance = plan.distance, keep = { S.cfg.deck } })
+		S.away = false
+		if not S.cfg.stay or state and (state.phase ~= "parked" or state.x > 30) then
+			depart()
+		end
 		for _, old in ui.stops do
 			old:Destroy()
 		end
@@ -689,13 +804,16 @@ local function aboard(on: boolean)
 		local camera = workspace.CurrentCamera
 		if camera then
 			camera.CameraType = Enum.CameraType.Custom
+			camera.FieldOfView = 70
 		end
+		S:Hide(false)
 		S.mine = false
 	end
 	S.aboard = on
 end
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
+	view = cfg.view
 	S.style = ctx.systems["ui/style"]
 	S.net = ctx.systems["core/net"]
 	S.gauges = ctx.systems["ui/gauges"]
@@ -808,6 +926,85 @@ function S:Start()
 			end
 		end
 	end
+	local where = map:FindFirstChild("Spot_" .. S.cfg.wheel, true) :: BasePart
+	-- Eyes of somebody who sits there.
+	S.eye = where.CFrame * CFrame.new(0, 1.15, 0.1)
+	if S.cfg.panel ~= "" then
+		local spot = map:FindFirstChild("Spot_" .. S.cfg.panel, true) :: BasePart
+		local wide: number = S.cfg.panelWide
+		local glass = Instance.new("Part")
+		glass.Name = "Instruments"
+		glass.Anchored, glass.CanCollide, glass.CanQuery, glass.CanTouch = true, false, false, false
+		glass.Size = Vector3.new(wide, wide * 172 / 572, 0.06)
+		glass.Color = Color3.fromRGB(16, 17, 19)
+		glass.CFrame = spot.CFrame * CFrame.Angles(math.rad(S.cfg.panelTilt), 0, 0)
+		glass.Parent = deck
+		local screen = Instance.new("SurfaceGui")
+		screen.Name = "InstrumentScreen"
+		screen.Adornee = glass
+		screen.Face = Enum.NormalId.Front
+		screen.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+		screen.CanvasSize = Vector2.new(572, 172)
+		screen.LightInfluence = 0.35
+		screen.ResetOnSpawn = false
+		screen.Parent = player:WaitForChild("PlayerGui")
+		S.glass = screen
+	end
+	local groups: { [string]: any } = {}
+	for _, row in S.cfg.moves do
+		local group = groups[row.part]
+		if not group then
+			local list = assert(S.parts[row.part], "vehicle/deck cannot find the part " .. row.part)
+			for _, placed in area.set do
+				if placed.model == row.part then
+					local hub = floor.CFrame * CFrame.new(placed.at[1], floor.Size.Y / 2 + placed.y, placed.at[2]) * CFrame.Angles(0, -math.rad(placed.turn or 0), 0)
+					group = { list = {}, hub = hub, move = nil }
+					for _, piece in list do
+						table.insert(group.list, { part = piece.part, offset = hub:ToObjectSpace(piece.home) })
+					end
+				end
+			end
+			groups[row.part] = group
+		end
+		if row.by ~= "turn" and row.by ~= "pull" then
+			for _, piece in group.list do
+				local click = Instance.new("ClickDetector")
+				click.MaxActivationDistance = 9
+				click.Parent = piece.part
+				click.MouseClick:Connect(function()
+					if not flies() or not state then
+						return
+					elseif row.by == "throttle" then
+						push(if state.throttle > 0.95 then 0 else state.throttle + 0.25)
+					else
+						S:Pull(row.by)
+					end
+				end)
+			end
+		end
+		table.insert(moves, { group = group, by = row.by, way = row.way, most = row.most, now = 0 })
+	end
+	for i, row in S.cfg.checks do
+		for _, piece in if row.spot == "" and S.parts[row.part] then S.parts[row.part] else {} do
+			local click = Instance.new("ClickDetector")
+			click.MaxActivationDistance = 9
+			click.Parent = piece.part
+			click.MouseClick:Connect(function()
+				if state and state.checked == i - 1 then
+					check()
+				end
+			end)
+		end
+	end
+	UserInputService.InputChanged:Connect(function(input: InputObject, taken: boolean)
+		local drag = input.UserInputType == Enum.UserInputType.Touch and not taken
+			or input.UserInputType == Enum.UserInputType.MouseMovement and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
+		if S.aboard and drag and view == "inside" and flies() then
+			head.yaw = math.clamp(head.yaw + input.Delta.X * 0.25, -120, 120)
+			head.up = math.clamp(head.up - input.Delta.Y * 0.2, -50, 45)
+			head.since = os.clock()
+		end
+	end)
 	build()
 	hum()
 	task.spawn(function()
@@ -830,7 +1027,16 @@ function S:Start()
 		if state.stall then
 			shake = math.max(shake, 0.5)
 		end
-		S.passing:Draw(at, dt)
+		if not S.away and state.phase ~= "parked" then
+			depart()
+		end
+		if S.away then
+			S.passing:Draw(at, dt)
+		end
+		for _, m in moves do
+			m.group.move = CFrame.identity
+		end
+		animate(dt)
 		turnParts(dt)
 		slide(dt)
 		bind(flies() and not report)

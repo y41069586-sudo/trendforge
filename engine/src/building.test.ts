@@ -170,3 +170,31 @@ test("materials choose floor and walls, words of the plan win", () => {
     ["plain", "none", "tiles"],
   );
 });
+
+test("a window can be one clear pane or an open way out", () => {
+  const drawn = (look: string) => {
+    const b = house({
+      windows: [
+        { room: "Hall", side: 3, at: 0, wide: 18, y: 0, high: 8, look },
+      ],
+    });
+    const parts: {
+      color: string;
+      material: string;
+      look?: { clear?: number };
+    }[] = [];
+    drawBuilding(
+      b,
+      (_n, _at, _size, color, material, more) => {
+        parts.push({ color, material, look: more });
+        return {};
+      },
+      0,
+    );
+    return parts.filter((p) => p.material === "Glass" && p.color === "2c3a55");
+  };
+  assert.equal(drawn("open").length, 0);
+  assert.equal(drawn("view").length, 1);
+  assert.ok((drawn("view")[0].look?.clear ?? 0) > 0.8);
+  assert.equal(drawn("window")[0].look?.clear, undefined);
+});

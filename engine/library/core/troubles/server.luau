@@ -322,7 +322,10 @@ function S:Start()
 			return S.led[p] == true
 		end
 		deck.Lifted:Connect(function()
-			S:Begin()
+			-- After a stop on the way it goes on where it was.
+			if not S.runs then
+				S:Begin()
+			end
 		end)
 		deck.Stopped:Connect(function()
 			S:Stop()
@@ -373,7 +376,9 @@ function S:Start()
 			for _, m in S.rules.due(run, S.cfg.script, way, if deck then deck.flight + 1 else 1) do
 				S:Cause(m.kind, m.spot)
 			end
-			if S.rules.next(run, step, #people(), if deck then way else math.min(100, run.time / 3), S.cfg) then
+			-- Easy, medium or hard, chosen in the lobby.
+			local level = ReplicatedStorage:WaitForChild("Trendforge"):GetAttribute("Level")
+			if S.rules.next(run, step, #people(), if deck then way else math.min(100, run.time / 3), S.rules.hard(S.cfg, level)) then
 				local kind, spotName = S.rules.choose(run, S.cfg.kinds, way, math.random)
 				if kind then
 					S:Cause(kind.id, spotName)

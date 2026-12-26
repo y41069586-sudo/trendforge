@@ -345,6 +345,34 @@ end
 function S:Leg(): any
 	return S.cfg.legs[now]
 end
+-- A city beside the start comes along as well: its large houses only, moved in one
+-- go, until it is far behind.
+local function town(city: Instance, at: CFrame)
+	local parts: { BasePart }, offsets: { CFrame } = {}, {}
+	local holder = Instance.new("Folder")
+	holder.Name = "Town"
+	for _, node in city:GetDescendants() do
+		if node:IsA("BasePart") and node.Transparency < 0.5 then
+			local s = node.Size
+			local large = s.X * s.Y * s.Z > 9000 or s.Y > 40
+			if large and #parts < 900 then
+				local copy = node:Clone() :: BasePart
+				copy.CanCollide, copy.CanQuery, copy.CanTouch, copy.CastShadow = false, false, false, false
+				copy.Parent = holder
+				table.insert(parts, copy)
+				table.insert(offsets, at:ToObjectSpace(node.CFrame) :: CFrame)
+			end
+		end
+	end
+	holder.Parent = folder
+	S.town = { holder = holder, parts = parts, offsets = offsets }
+end
+local function leaveTown()
+	if S.town then
+		S.town.holder:Destroy()
+		S.town = nil
+	end
+end
 function S:Open(o: any)
 	if open then
 		open.strips, open.distance = o.strips, o.distance
@@ -384,7 +412,9 @@ function S:Open(o: any)
 			end
 			continue
 		end
-		if not child:IsA("BasePart") and child:FindFirstChild("Floor") then
+		if child.Name == "City" then
+			town(child, o.at)
+		elseif not child:IsA("BasePart") and child:FindFirstChild("Floor") then
 			local copy = child:Clone()
 			copy.Parent = model
 		end
@@ -412,6 +442,7 @@ function S:Close()
 		piece.model:Destroy()
 		pieces[index] = nil
 	end
+	leaveTown()
 	if home then
 		home.model:Destroy()
 		home = nil
@@ -475,6 +506,18 @@ function S:Draw(p: any, dt: number)
 			home = nil
 		else
 			home.model:PivotTo(world)
+		end
+	end
+	local city = S.town
+	if city then
+		if p.x > 7000 then
+			leaveTown()
+		else
+			local frames: { CFrame } = {}
+			for i, offset in city.offsets do
+				frames[i] = world * offset
+			end
+			workspace:BulkMoveTo(city.parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 		end
 	end
 	local leg = S.rules.leg(S.cfg.legs, p.x / o.distance * 100)

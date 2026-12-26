@@ -5,7 +5,7 @@
 local M = {}
 
 export type Effect = { lift: number?, drag: number?, roll: number?, pitch: number?, leak: number? }
-export type Strip = { name: string, kind: string, at: number, length: number, width: number }
+export type Strip = { name: string, kind: string, at: number, length: number, width: number, stop: boolean? }
 export type Engine = { on: boolean, broken: boolean, rpm: number }
 export type State = {
 	x: number, y: number, side: number, vx: number, vy: number,
@@ -84,14 +84,19 @@ function M.balance(spots: { { number } }, half: number, each: number): Effect
 	end
 	return { roll = roll }
 end
+-- What easy (1), medium (2) and hard (3) do to everything that shakes and breaks.
+function M.hard(level: any): number
+	return if level == 1 then 0.55 elseif level == 3 then 1.4 else 1
+end
 -- What bad air does at this point of the way: long rolls with short knocks on top,
 -- swelling at both ends of the stretch.
-function M.gust(list: { { from: number, to: number, strength: number } }, way: number, time: number): Effect
+function M.gust(list: { { from: number, to: number, strength: number } }, way: number, time: number, hard: number?): Effect
 	for _, g in list do
 		if way >= g.from and way <= g.to then
 			local swell = math.clamp(math.min(way - g.from, g.to - way) / 3, 0, 1)
 			local wave = 0.62 * math.sin(time * 0.75) + 0.28 * math.sin(time * 1.9 + 1) + 0.1 * math.sin(time * 5.3)
-			return { roll = wave * g.strength * swell, pitch = math.sin(time * 1.3 + 2) * g.strength * 0.16 * swell }
+			local k = g.strength * swell * (hard or 1)
+			return { roll = wave * k, pitch = math.sin(time * 1.3 + 2) * k * 0.16 }
 		end
 	end
 	return {}
@@ -317,7 +322,24 @@ function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
 		return "Too slow!", "Nose down, more throttle"
 	elseif s.phase == "landed" then
 		return "Brake!", "Throttle off, hold the brake"
-	elseif left > 2600 then
+	end
+	-- A stop on the way comes before the end of it.
+	for _, strip in strips do
+		if strip.stop and s.fuel < 60 and strip.at + strip.length * 0.5 > s.x then
+			local far = strip.at - s.x
+			if far > 3200 then
+				return "Fuel is low", strip.name .. " in " .. math.ceil(far / math.max(60, s.vx) / 10) * 10 .. " seconds"
+			elseif s.y > math.max(0, far + strip.length * 0.4) * 0.3 + 40 then
+				return "Down to " .. strip.name, "Less throttle, nose down a little"
+			elseif s.gearWanted < 1 and strip.kind ~= "river" then
+				return "Wheels down", strip.name .. " is ahead"
+			elseif s.flapsWanted < 0.9 then
+				return "Flaps down", "So it flies slowly"
+			end
+			return "Land at " .. strip.name, "Softly, then brake"
+		end
+	end
+	if left > 2600 then
 		if s.gearWanted > 0 and s.y > 40 then
 			return "Wheels up", "They slow you down"
 		elseif s.y < 160 then

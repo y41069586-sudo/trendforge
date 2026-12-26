@@ -3,13 +3,20 @@
 -- on the same map in Studio or if that fails.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TeleportService = game:GetService("TeleportService")
 local S = {} :: any
-type Place = { index: number, name: string, at: Vector3, part: BasePart, pad: any, note: string }
+type Place = { index: number, name: string, at: Vector3, part: BasePart, pad: any, note: string, level: number }
 local places: { Place } = {}
 local playing: { Player } = {}
 
+-- How hard it gets, for every system that reads it.
+local function grade(level: number)
+	if level > 0 then
+		ReplicatedStorage:WaitForChild("Trendforge"):SetAttribute("Level", math.clamp(math.floor(level), 1, 3))
+	end
+end
 local function near(p: Player, at: Vector3, reach: number): boolean
 	local root = p.Character and p.Character.PrimaryPart
 	if not root or p:GetAttribute("Loading") or p:GetAttribute("RisebrickTitle") then
@@ -34,7 +41,7 @@ local function publish(place: Place)
 	end
 end
 -- A server that only this group can enter.
-local function away(list: { Player }): boolean
+local function away(list: { Player }, level: number): boolean
 	if not S.cfg.ownServer or RunService:IsStudio() or game.PlaceId == 0 then
 		return false
 	end
@@ -44,7 +51,7 @@ local function away(list: { Player }): boolean
 	end
 	local options = Instance.new("TeleportOptions")
 	options.ReservedServerId = HttpService:GenerateGUID(false)
-	options:SetTeleportData({ group = ids })
+	options:SetTeleportData({ group = ids, level = level })
 	for try = 1, 3 do
 		local ok, why = pcall(function()
 			TeleportService:TeleportAsync(game.PlaceId, list, options)
@@ -95,8 +102,9 @@ local function depart(place: Place)
 			S.net:Send(p, "loading-keep", true)
 		end
 	end
-	if not away(list) then
+	if not away(list, place.level) then
 		playing = list
+		grade(place.level)
 		S.Left:Fire(list, place.name)
 	end
 	place.pad = S.rules.new(S.cfg.most)
@@ -145,6 +153,9 @@ local function arrive()
 			local data: any = p:GetJoinData().TeleportData
 			if type(data) == "table" and type(data.group) == "table" then
 				wanted = math.clamp(#data.group, wanted, S.cfg.most)
+				if type(data.level) == "number" then
+					grade(data.level)
+				end
 			end
 			if not p:GetAttribute("Loading") and S.loading then
 				S.loading:Open({ p }, { title = S.cfg.card, text = S.cfg.cardText, seconds = 8 })
@@ -201,7 +212,7 @@ function S:Start()
 	for i, row in S.cfg.places do
 		local part = map:FindFirstChild("Spot_" .. row.spot, true)
 		assert(part and part:IsA("BasePart"), "No spot " .. row.spot)
-		local place: Place = { index = i, name = row.name, at = part.Position, part = part, pad = S.rules.new(S.cfg.most), note = "" }
+		local place: Place = { index = i, name = row.name, at = part.Position, part = part, pad = S.rules.new(S.cfg.most), note = "", level = row.level or 0 }
 		places[i] = place
 		part:SetAttribute("Departure", row.name)
 		part:SetAttribute("Index", i)

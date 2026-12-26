@@ -120,6 +120,11 @@ export const Building = z.strictObject({
         high: z.number().min(2).max(24).default(5),
         /** What shines in from outside. */
         glow: hex.default("2c3a55"),
+        /**
+         * window: bars and tinted glass. view: one clear pane, for a look over a
+         * city or a runway. open: no glass, the way out if y is 0.
+         */
+        look: z.enum(["window", "view", "open"]).default("window"),
       }),
     )
     .max(40)
@@ -847,7 +852,16 @@ export function drawBuilding(
           .flatMap((k) => {
             const span = doorSpan(b, k)!;
             return span.along === s.along && span.line === s.line
-              ? [{ a: span.a, b: span.b, low: 0, high: k.high, glow: "" }]
+              ? [
+                  {
+                    a: span.a,
+                    b: span.b,
+                    low: 0,
+                    high: k.high,
+                    glow: "",
+                    view: false,
+                  },
+                ]
               : [];
           }),
         ...b.windows
@@ -857,7 +871,8 @@ export function drawBuilding(
             b: k.at + k.wide / 2,
             low: k.y,
             high: k.y + k.high,
-            glow: k.glow,
+            glow: k.look === "open" ? "" : k.glow,
+            view: k.look === "view",
           })),
       ].sort((p, q) => p.a - q.a);
       let count = 0;
@@ -928,7 +943,16 @@ export function drawBuilding(
         if (k.low) wall(k.a, k.b, 0, k.low);
         slab(k.a, k.b, k.high, high, r.wall, r.paper);
         if (k.glow) {
-          slab(k.a, k.b, k.low, k.high, k.glow, "Glass", 0.2);
+          slab(
+            k.a,
+            k.b,
+            k.low,
+            k.high,
+            k.glow,
+            "Glass",
+            0.2,
+            k.view ? { clear: 0.86 } : {},
+          );
           // Frame and bars.
           wooden(k.a - 0.3, k.b + 0.3, k.low - 0.4, k.low, b.trim, "Wood", 0.9);
           wooden(
@@ -940,21 +964,21 @@ export function drawBuilding(
             "Wood",
             0.8,
           );
-          for (let i = 0; i <= Math.max(1, Math.round((k.b - k.a) / 4)); i++) {
-            const at =
-              k.a +
-              ((k.b - k.a) * i) / Math.max(1, Math.round((k.b - k.a) / 4));
+          const bars = Math.max(1, Math.round((k.b - k.a) / (k.view ? 9 : 4)));
+          for (let i = 0; i <= bars; i++) {
+            const at = k.a + ((k.b - k.a) * i) / bars;
             wooden(at - 0.17, at + 0.17, k.low, k.high, b.trim, "Wood", 0.7);
           }
-          wooden(
-            k.a,
-            k.b,
-            (k.low + k.high) / 2 - 0.14,
-            (k.low + k.high) / 2 + 0.14,
-            b.trim,
-            "Wood",
-            0.62,
-          );
+          if (!k.view)
+            wooden(
+              k.a,
+              k.b,
+              (k.low + k.high) / 2 - 0.14,
+              (k.low + k.high) / 2 + 0.14,
+              b.trim,
+              "Wood",
+              0.62,
+            );
         }
         from = k.b;
       }
