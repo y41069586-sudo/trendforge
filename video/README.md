@@ -194,3 +194,15 @@ Kein Umschnitt der alten Videos: Bonbonfarben, Instrument Sans plus ein kursives
 - Testbilder: `node scripts/cake-stills.mjs <ordner> public 0.5 12,30.5`; Rendern in Teilen: `node scripts/cake-render.mjs <ordner> public no3d` und `… 3d`.
 - Ton: `node scripts/cake-sound.mjs > events.json`, dann `python3 scripts/cake-mix.py events.json ton.wav` (Stimme `public/voiceover/cake.wav`, keine Musik).
 - Thumbnails: `CakeThumb`, Bild 0 bis 2.
+
+## YouTube-Video „How to Make Roblox Games With Claude (FREE SKILL)“ (`Dog`, 1920×1080, 60 fps, 3:57)
+
+Ruhige Flächen in Fast-Schwarz, Creme und Limette, Nunito 900, ein Gedanke pro Bild. Der Hund wächst nach jedem Schritt, die nächste Größe bleibt „???“.
+
+- `scripts/dog-voice.py` setzt die Pausen und schreibt `src/dog/words.json` (Wortzeiten). `say("gesprochene wörter", k)` in Schnitt, 3D und Ton benutzt dieselben Zeiten.
+- `src/dog/kit.tsx` (Bausteine: `Say`, `Block`, `Pup`, `Plate`, `Reveal`, `Scene`), Szenen in `partA.tsx` (Hook, Risebrick, Schritt 1 und 2) und `partB.tsx` (Schritt 3 bis Ende).
+- 3D: `mascot/dog.py`. Was gerendert wird, steht in `mascot/dog-job.json`, ein Push dieser Datei startet `.github/workflows/dog-render.yml`. Die Artefakte `dog-*` nach `public/props/dog3d/`. `half` „0“ sind die geraden Bilder (30 pro Sekunde), „1“ die ungeraden, leer alle. `EVERY` in `kit.tsx` ist 2, solange nur gerade da sind, sonst 1.
+- Einzelne Objekte und Hundeschleife: `SPRITES=1 python mascot/dog.py <ordner>` → `public/props/dog/`.
+- Testbilder: `node scripts/dog-stills.mjs <ordner> <public> 0.4 12,30.5`. Schnelle Übersicht über alles: `node scripts/dog-render.mjs <ordner> <public> 0-23 15 0.25`, danach mit ffmpeg `tile` zusammenlegen. Fertig rendern: ohne die letzten beiden Zahlen.
+- Ton: `python3 scripts/dog-mix.py ton.wav 0.24 1.1`. Musik und die meisten Geräusche entstehen dort im Code, also ohne fremde Lizenz. Die Musik hält beim Fehler und bei „And the dog?“ an.
+- Stimme: `public/voiceover/dog.wav` (ElevenLabs, nicht eingecheckt).
