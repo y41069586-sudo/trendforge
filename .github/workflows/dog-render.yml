@@ -9,8 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: dog-render
-  cancel-in-progress: true
+  group: dog-render-${{ github.sha }}
 jobs:
   render:
     runs-on: ubuntu-24.04

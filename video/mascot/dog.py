@@ -196,13 +196,19 @@ _lc.materials.append(LIME)
 sc.collection.objects.link(LEASH)
 
 
-def leash(p0, p1, sag, r=0.028, sway=0.0):
+def leash(p0, p1, sag, r=0.028, sway=0.0, beside=None):
+    """beside: a dog whose body the leash passes on the side the camera sees, never through it"""
     p0, p1 = Vector(p0), Vector(p1)
     for i, p in enumerate(_ls.points):
         u = i / 11
         q = p0.lerp(p1, u)
         q.z -= sag * 4 * u * (1 - u)
         q.y += sway * math.sin(math.pi * u)
+        if beside:
+            m = beside["b"].matrix_world
+            l_ = m.inverted() @ q
+            l_.y = min(l_.y, lerp(l_.y, -0.6, glide(l_.x, -1.75, -1.0)))
+            q = m @ l_
         p.co = (*q, 1)
     _lc.bevel_depth = r
 
@@ -506,7 +512,7 @@ def shot_hook(t):
     dx = x + 1.35 + 1.9 * s
     dog(DOG, dx, -0.15, 0.04, -0.12, s, t * V / (STRIDE * s) * 0.72, 1.0, t, 1.0, (0, -6, -10 - 8 * math.sin(t * 1.3)), -0.16 * pulse)
     bpy.context.view_layer.update()
-    leash(grip("R"), world(DOG["ring"], RING), 0.16, 0.026)
+    leash(grip("R"), world(DOG["ring"], RING), 0.16, 0.026, beside=DOG)
     a, b = T_CAN, T_WATCH
     K = [(0, -4, 7, 9.6, 1.05, 0, 1.75, 50, 6), (say("thats a whole roblox game"), 8, 6, 8.7, 1.0, 0, 1.7, 50, 6), (a, 14, 9, 9.6, 1.1, 0, 1.75, 50, 7), (a + 1.2, 6, 14, 13.4, 1.2, 0.6, 2.05, 50, 9),
          (b - 0.25, 2, 13, 13.4, 1.4, 0.6, 2.05, 50, 9), (b + 0.45, 24, 5, 4.7, 1.9, 0, 0.72, 50, 4), (T_RIGHT, 30, 6, 5.4, 2.1, 0, 0.92, 50, 4)]
