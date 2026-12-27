@@ -31,7 +31,7 @@ import {
 import type { Blueprint } from "../src/blueprint.ts";
 import { approveCore, growGame, read } from "../src/core.ts";
 import { slugify } from "../src/build.ts";
-import { canSee, photograph } from "../src/eyes.ts";
+import { openEyes, photograph } from "../src/eyes.ts";
 import { gatherBar } from "../src/bar.ts";
 import { makeCover } from "../src/cover.ts";
 import { ideaIn, improveGame, playGame } from "../src/improve.ts";
@@ -166,7 +166,7 @@ async function main([target, words]: string[]) {
     return note(`END version ${after.current}`);
   }
   if (v.look || v.cover) {
-    if (!canSee())
+    if (!(await openEyes()))
       throw Error(
         "Zum Anschauen braucht es bpy und Playwright, dann RISEBRICK_EYES=1 setzen.",
       );
@@ -246,7 +246,7 @@ async function main([target, words]: string[]) {
     saveGame(folder, after);
     console.log("\n" + say);
     const made = after.versions.find((x) => x.n === after.current)!;
-    if (spec && made.picture && canSee()) {
+    if (spec && made.picture && (await openEyes())) {
       const old = specOf(folder, after, made.from);
       const sides = [
         ["vorher", old, built(old, `v${made.from}`).dir],

@@ -3,7 +3,8 @@ import { parseArgs } from "node:util";
 import type { Answers } from "./interview.ts";
 import { askBack } from "./terminal.ts";
 import { fixture } from "./fixture.ts";
-import { generate, example, estimate } from "./pipeline.ts";
+import { example, estimate } from "./pipeline.ts";
+import { buildSentence } from "./sentence.ts";
 import { anthropic } from "./llm.ts";
 import { chosenOf } from "./session.ts";
 const { values: v, positionals } = parseArgs({
@@ -72,7 +73,7 @@ if (v.estimate) {
     ),
   );
 } else {
-  const { dir, report } = await generate(request, {
+  const { dir, report } = await buildSentence(request, {
     loop: v.loop,
     route: v.route,
     world: v.world,
@@ -98,6 +99,13 @@ if (v.estimate) {
       "changes kept,",
       report.world.open.length,
       "findings open",
+    );
+  if (report.look)
+    console.log(
+      report.ready
+        ? "Looked at and good"
+        : "DRAFT, not finished (" + report.look + ")",
+      ...(report.flaws ?? []).map((f) => "\n- " + f),
     );
   if (report.status !== "local-pass") {
     console.error(report.issues[0]?.text);

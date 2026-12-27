@@ -12,13 +12,14 @@ import { z } from "zod";
 import type { Concept } from "./concept.ts";
 import { pointsOf } from "./blueprint.ts";
 import { fileURLToPath } from "node:url";
-import { barRule, verdictsFor, type Bar } from "./bar.ts";
+import { barRule, verdicts, type Bar } from "./bar.ts";
+import { thingAt } from "./detail.ts";
 import type { GameSpec } from "./spec.ts";
 
 const engineRoot = fileURLToPath(new URL("..", import.meta.url));
 const run = promisify(execFile);
 /** Rounds of changes after looking at it. More rarely makes it better. */
-export const maxLooks = 2;
+export const maxLooks = 3;
 export type Picture = {
   name: string;
   shows: string;
@@ -50,6 +51,62 @@ function turns(spec: GameSpec): [Scene, number][] {
     .slice(0, 3)
     .flatMap((s) => [45, 85].map((share): [Scene, number] => [s, share]));
 }
+
+/**
+ * What players see from close, with their own eyes: the seat of whoever steers
+ * and the spots where a step of the story asks them to do something.
+ */
+export function closeShots(spec: GameSpec): Shot[] {
+  const out: Shot[] = [];
+  const deck = spec.systems.find((s) => s.id === "vehicle/deck")?.config;
+  if (deck?.view === "inside" && deck.wheel)
+    out.push({
+      name: "seat",
+      shows:
+        "What whoever steers sees from the seat, most of the game is played in this picture",
+      moment: `seat:${deck.wheel}`,
+    });
+  const seen = new Set<string>();
+  const steps = (
+    (spec.systems.find((s) => s.id === "story/chapters")?.config?.chapters ??
+      []) as { steps?: { text?: string; spots?: string[] }[]; area?: string }[]
+  ).flatMap((c) => (c.steps ?? []).map((s) => ({ ...s, area: c.area ?? "" })));
+  const close = steps.flatMap(({ text = "", spots = [], area }) => {
+    const [spot] = spots;
+    if (!spot || seen.has(spot)) return [];
+    seen.add(spot);
+    const thing = thingAt(spec, area, spot);
+    // Without a thing there is a door or a way, areas show those.
+    return thing
+      ? [
+          {
+            name: "at-" + spot,
+            shows: `Players walk up to ${thing.name} here: "${text}"`,
+            moment: `at:${spot}@${thing.side}`,
+          },
+        ]
+      : [];
+  });
+  // Without a story people still walk up to things and use them.
+  if (!close.length)
+    for (const room of spec.world?.rooms ?? [])
+      for (const spot of Object.keys(room.area?.spots ?? {})) {
+        const thing = thingAt(spec, room.id, spot);
+        if (!thing || close.some((s) => s.shows.includes(` ${thing.name} `)))
+          continue;
+        close.push({
+          name: "at-" + spot,
+          shows: `Players walk up to ${thing.name} here and use it`,
+          moment: `at:${spot}@${thing.side}`,
+        });
+      }
+  // Spread over the whole game when there are more than fit.
+  const n = Math.min(maxClose, close.length);
+  for (let i = 0; i < n; i++)
+    out.push(close[Math.floor((i * close.length) / n)]);
+  return out;
+}
+export const maxClose = 6;
 
 /** What somebody has to have seen of a game before it is handed over. */
 export function shotsOf(spec: GameSpec): Shot[] {
@@ -93,6 +150,7 @@ export function shotsOf(spec: GameSpec): Shot[] {
       moment: `area:${r.id}@${r.area!.turn}`,
     });
   }
+  out.push(...closeShots(spec));
   for (const [scene, share] of turns(spec))
     out.push({
       name: `scene-${scene.name}-${share}`,
@@ -163,6 +221,26 @@ export function shotsOf(spec: GameSpec): Shot[] {
 /** RISEBRICK_EYES=1 says that python3 has bpy and Playwright is there. */
 export const canSee = () => process.env.RISEBRICK_EYES === "1";
 
+/**
+ * Looking is the rule, not a switch somebody has to know: where the tools are,
+ * they are used. RISEBRICK_EYES=0 keeps them closed.
+ */
+export async function openEyes(): Promise<boolean> {
+  if (process.env.RISEBRICK_EYES === undefined) {
+    const there = async (command: string, args: string[]) =>
+      run(command, args, { cwd: engineRoot, timeout: 60_000 }).then(
+        () => true,
+        () => false,
+      );
+    const [blender, browser] = await Promise.all([
+      there(process.env.RISEBRICK_PYTHON ?? "python3", ["-c", "import bpy"]),
+      there("node", ["-e", "require('playwright')"]),
+    ]);
+    process.env.RISEBRICK_EYES = blender && browser ? "1" : "0";
+  }
+  return canSee();
+}
+
 /** Runs the exported game and takes the pictures, three at the same time. */
 export async function photograph(
   place: string,
@@ -195,6 +273,7 @@ export async function photograph(
     ...shots.filter((s) => s.zone).map((s) => [s]),
   ].filter((g) => g.length);
   const drawn: (() => Promise<void>)[] = [];
+  let broken = "";
   const queue = groups.map((group, i) => async () => {
     const base = join(dir, `run${i}.json`);
     await run(
@@ -217,7 +296,10 @@ export async function photograph(
           ...(group[0].tier ? { TIER: String(group[0].tier) } : {}),
         },
       },
-    );
+    ).catch((error: Error & { stderr?: string }) => {
+      // One moment that breaks must not cost the others their picture.
+      broken = (error.stderr || error.message).trim().split("\n")[0];
+    });
     for (const s of group)
       drawn.push(async () => {
         const seen = join(
@@ -243,9 +325,11 @@ export async function photograph(
   };
   await work(queue);
   await work(drawn);
+  if (broken && !pictures.length) throw Error(broken);
   const order = shots.map((s) => s.name);
   pictures.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
-  if (!only) writeFileSync(list, JSON.stringify({ digest, pictures }));
+  if (!only && !broken)
+    writeFileSync(list, JSON.stringify({ digest, pictures }));
   return pictures;
 }
 
@@ -288,6 +372,10 @@ export function afterLook<D>(
   };
 }
 
+/** Rules a critic answers one by one, learned from what people did not like. */
+export const taught = verdicts
+  .filter((v) => v.for.includes("critic"))
+  .map((v) => v.id);
 const text = z.string().trim().min(12).max(400);
 export const Critique = z.strictObject({
   /** Only from the second look on: which version is better as a whole. */
@@ -312,9 +400,24 @@ export const Critique = z.strictObject({
         /** The exact change: which model, area or zone gets what. */
         change: text,
         weight: z.enum(["must", "nice"]),
+        /** Who can mend it. Without a word it is the map. */
+        part: z.enum(["map", "thing", "screen", "play"]).optional(),
+        /** The model that is badly made itself, when part is thing. */
+        thing: z.string().max(60).optional(),
       }),
     )
     .max(8),
+  /** Every rule people taught us, held against the pictures one by one. */
+  rules: z
+    .array(
+      z.strictObject({
+        rule: z.string(),
+        holds: z.enum(["yes", "no", "not here"]),
+        picture: z.string(),
+        seen: text,
+      }),
+    )
+    .optional(),
 });
 export type Critique = z.infer<typeof Critique>;
 
@@ -348,7 +451,8 @@ export function critiqueRequest(
       "must: empty, unclear, ugly, cut off, covered, two things in one place, words nobody can read, a thing that does not say what it is for, a landmark that misleads about what to do. nice: everything else.",
       "change names the model, area or zone by its id and what exactly it gets, so the level builder can do it without the picture.",
       "No finding is a good answer when nothing hurts.",
-      ...verdictsFor("critic"),
+      "part says who can mend it. map: what stands where, ground, buildings, light. thing: a model is badly made itself, then thing is its name from models. screen: windows, texts, buttons and numbers on the screen. play: how something behaves.",
+      "rules in your answer: hold every entry of learned against the pictures, one by one. yes names the picture that proves it. no needs a finding with weight must about it. not here only if this game has nothing of the kind.",
       ...(bar?.hits.length
         ? [
             barRule,
@@ -359,6 +463,11 @@ export function critiqueRequest(
       "The pictures are previews. Light, avatars and fonts look different in Roblox, do not judge those.",
     ],
     idea,
+    learned: Object.fromEntries(
+      verdicts
+        .filter((v) => v.for.includes("critic"))
+        .map((v) => [v.id, v.rule]),
+    ),
     ids: {
       areas: spec.world?.rooms.map((r) => r.id),
       zones: site?.zones?.map((v) => v.name),
@@ -379,6 +488,10 @@ export function reviewCritique(
   pictures: Picture[],
   again: boolean,
   compared = false,
+  /** Ids of the rules that have to be answered one by one. */
+  rules: string[] = [],
+  /** Models that can be sculpted anew. */
+  models?: string[],
 ): { findings: string[]; critique?: Critique } {
   const parsed = Critique.safeParse(answer);
   if (!parsed.success)
@@ -395,6 +508,27 @@ export function reviewCritique(
     findings.push(
       "better: say whether this version or the one before is better",
     );
+  for (const f of parsed.data.findings)
+    if (f.part === "thing" && models && !models.includes(f.thing ?? ""))
+      findings.push(
+        `${f.picture}: part thing needs the name of the model, ${f.thing ?? "nothing"} is none`,
+      );
+  if (rules.length) {
+    const said = parsed.data.rules ?? [];
+    const open = rules.filter((r) => !said.some((s) => s.rule === r));
+    if (open.length) findings.push(`rules: not answered: ${open.join(", ")}`);
+    for (const s of said)
+      if (s.holds !== "not here" && !names.includes(s.picture))
+        findings.push(`rules ${s.rule}: there is no picture ${s.picture}`);
+    // Whoever says a rule is broken has to say what to do about it.
+    if (
+      said.some((s) => s.holds === "no") &&
+      !parsed.data.findings.some((f) => f.weight === "must")
+    )
+      findings.push(
+        "findings: a rule does not hold, name as a must what changes that",
+      );
+  }
   if (compared) {
     const { beside = [], findings: found } = parsed.data;
     for (const p of pictures)

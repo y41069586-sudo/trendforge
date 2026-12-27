@@ -69,7 +69,7 @@ export function detailsOf(spec: GameSpec, name: string): Detail[] {
 }
 
 /** What the map placed where a step of the story happens. */
-function thingAt(spec: GameSpec, area: string, spot: string) {
+export function thingAt(spec: GameSpec, area: string, spot: string) {
   const rooms = spec.world?.rooms ?? [];
   const at = (r: (typeof rooms)[number]) =>
     (r.area?.spots as Record<string, number[]> | undefined)?.[spot];
@@ -77,7 +77,7 @@ function thingAt(spec: GameSpec, area: string, spot: string) {
   const here = room && at(room);
   if (!here) return;
   const models = modelsOf(spec);
-  let best: { name: string; far: number } | undefined;
+  let best: { name: string; far: number; side: number } | undefined;
   for (const p of (room.area?.set ?? []) as Placed[]) {
     const lines = models[p.model];
     if (!lines) continue;
@@ -87,9 +87,18 @@ function thingAt(spec: GameSpec, area: string, spot: string) {
     const far =
       Math.hypot(p.at[0] - here[0], p.at[1] - here[1]) -
       Math.min(wide, deep) / 2;
-    if (far < 3.5 && (!best || far < best.far)) best = { name: p.model, far };
+    if (far < 3.5 && (!best || far < best.far))
+      best = {
+        name: p.model,
+        far,
+        // Degrees to the right of where the spot itself looks.
+        side: Math.round(
+          (Math.atan2(p.at[0] - here[0], here[1] - p.at[1]) * 180) / Math.PI -
+            (here[3] ?? 0),
+        ),
+      };
   }
-  return best?.name;
+  return best;
 }
 
 /** The things of a game players come close to, whatever kind of game it is. */
@@ -137,7 +146,7 @@ export function starsOf(spec: GameSpec): Star[] {
       for (const c of list((s.config as Row).chapters))
         for (const step of list(c.steps))
           for (const spot of list(step.spots) as unknown as string[]) {
-            const name = thingAt(spec, String(c.area ?? ""), spot);
+            const name = thingAt(spec, String(c.area ?? ""), spot)?.name;
             if (name)
               add({
                 name,
@@ -252,6 +261,6 @@ export const detailHow = [
   "Three layers, all of them: the large form with a clear outline, then the parts it is made of (doors, lids, frames, handles, feet, hinges), then what makes it real (joints between panels, screws, dials with marks and needles, seams, labels, vents, wear at the edges).",
   "What people sit in is one hull with areas for panes, doors, paint and trim, inside in a light colour so that it is not dark, plus everything around the seats: dashboard with cowl, dials, knobs, vents, radio, gear lever, pedals, mirror, seats with side bolsters and headrests, door panels with handles. The eyes named at the thing look at all of it from half a metre away.",
   "A room people travel in (cabin, cockpit, compartment) is one soft shell in a light colour: walls bend into the ceiling, windows have deep rounded rims, light runs along the edges, seats are padded with wings at the head, lockers are rounded. Know which kind it is: an airliner has two seats, a broad hood, screens side by side, a pedestal between and a panel above, never the narrow tub and the green glass of a fighter jet. Whatever looks like a switch can be pressed.",
-  "What turns round is round: rims as form ring, bodies as lathe or can with 28 sides or more, edges of blocks with round. A ring of boxes is no wheel.",
+  "What turns round is round: rims as form ring, bodies as lathe or can with 28 sides or more, edges of blocks with round. A ring of boxes is no wheel. A can, block or lathe stands upright along y, a ring stands up too and its hole looks along z (size: outer width, thickness of the tube), tilt [90,0,0] lays it flat.",
   "Nothing floats, nothing sticks through a wall or a pane. stiff true. Keep the place where it is used, its size and its front (-z).",
 ];

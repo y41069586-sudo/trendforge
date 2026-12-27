@@ -4,6 +4,7 @@
 
 scene.json: { "size": [w, h], "samples": 32, "sky": "3fa9ff", "horizon": "c9ecff", "ground": "4fd63a",
   "things": [{ "model": "Chick", "at": [x, y, z], "turn": 0, "scale": 1, "pose": { "Head": [x,y,z, tx,ty,tz, sx,sy,sz] } }],
+  "lamp": { "at": [x, y, z], "watts": 200 },
   "shots": [{ "out": "a.png", "eye": [], "at": [], "fov": 40 }] }
 """
 
@@ -129,6 +130,12 @@ def stage(job):
         m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.7
         g.materials.append(m)
         scene.collection.objects.link(bpy.data.objects.new("Ground", g))
+    if job.get("lamp"):
+        # Soft light behind the eyes, so that an inside is not a black hole.
+        lamp = bpy.data.objects.new("Lamp", bpy.data.lights.new("Lamp", "POINT"))
+        lamp.data.energy, lamp.data.shadow_soft_size = job["lamp"]["watts"], 1.5
+        lamp.location = UP @ Vector(job["lamp"]["at"])
+        scene.collection.objects.link(lamp)
     scene.render.engine = "CYCLES"
     scene.cycles.samples = job.get("samples", 32)
     scene.cycles.use_denoising = True

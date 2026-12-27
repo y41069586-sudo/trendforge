@@ -11,7 +11,9 @@ import {
   type Looked,
   afterLook,
   maxLooks,
+  reviewCritique,
   shotsOf,
+  taught,
 } from "./eyes.ts";
 import { type Turn, picturesOf, showPictures } from "./llm.ts";
 import { plainThings } from "./plain.ts";
@@ -29,6 +31,54 @@ const must = (picture: string, weight: "must" | "nice" = "must") => ({
   why: "Nobody understands what it is there for",
   change: "Shop gets an awning, goods and a keeper",
   weight,
+});
+/** Every rule people taught us, answered. */
+const held = () =>
+  taught.map((rule) => ({
+    rule,
+    holds: "yes" as const,
+    picture: "start",
+    seen: "It can be seen in the middle of the picture",
+  }));
+
+test("the critic answers every rule by itself and a broken one becomes a must", () => {
+  const pictures = [{ name: "start", shows: "The start", file: "a.png" }];
+  const check = (answer: object) =>
+    reviewCritique(answer, pictures, false, false, taught, ["Desk"]).findings;
+  assert.ok(taught.includes("seat-of-who-steers"));
+  assert.deepEqual(check({ findings: [], rules: held() }), []);
+  assert.match(check({ findings: [] }).join(), /not answered: .*seat-of-who/);
+  const broken = held().map((r, i) => (i ? r : { ...r, holds: "no" }));
+  assert.match(check({ findings: [], rules: broken }).join(), /as a must/);
+  assert.deepEqual(check({ findings: [must("start")], rules: broken }), []);
+  const lie = held().map((r, i) => (i ? r : { ...r, picture: "moon" }));
+  assert.match(check({ findings: [], rules: lie }).join(), /no picture moon/);
+  const thing = (name?: string) => ({
+    rules: held(),
+    findings: [{ ...must("start"), part: "thing", thing: name }],
+  });
+  assert.match(check(thing("Chair")).join(), /name of the model/);
+  assert.deepEqual(check(thing("Desk")), []);
+});
+
+test("eyes go where players go: into the seat and up to what a step asks for", () => {
+  const plane = JSON.parse(
+    readFileSync(
+      fileURLToPath(
+        new URL(
+          "../concepts/pilot/spiele/keep-it-flying/spec.json",
+          import.meta.url,
+        ),
+      ),
+      "utf8",
+    ),
+  ) as GameSpec;
+  const shots = shotsOf(plane);
+  assert.match(shots.find((s) => s.name === "seat")!.moment, /^seat:\w+/);
+  const close = shots.filter((s) => s.name.startsWith("at-"));
+  assert.ok(close.length >= 4 && close.length <= 6, `${close.length} close`);
+  for (const s of close) assert.match(s.moment, /^at:\w+@-?\d+$/);
+  assert.equal(new Set(shots.map((s) => s.name)).size, shots.length);
 });
 
 test("the series shows the start, the areas, the shop and zones from low to high", () => {
@@ -101,10 +151,10 @@ test("a critic must point at a picture that exists and is asked again otherwise"
   const { concept, prompt } = chosenOf(egg, "1");
   const asked: { role: string; data: Record<string, unknown> }[] = [];
   const answers: unknown[] = [
-    { findings: [must("moon")] },
-    { findings: [must("start")] },
-    { findings: [] },
-    { better: "now", findings: [] },
+    { findings: [must("moon")], rules: held() },
+    { findings: [must("start")], rules: held() },
+    { findings: [], rules: held() },
+    { better: "now", findings: [], rules: held() },
   ];
   const studio = {
     concept,

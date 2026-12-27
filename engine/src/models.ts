@@ -75,6 +75,18 @@ export const blend = (a: string, b: string, t: number) => {
     .join("");
 };
 
+/** How far a turned block reaches along each side, in the order y, x, z. */
+function reach(half: number[], tilt?: number[]): number[] {
+  if (!tilt?.some(Boolean)) return half;
+  const [a, b, c] = tilt.map((v) => (v * Math.PI) / 180);
+  const [sa, sb, sc] = [a, b, c].map(Math.sin);
+  const [ca, cb, cc] = [a, b, c].map(Math.cos);
+  return [
+    [cb * cc + sb * sa * sc, -cb * sc + sb * sa * cc, sb * ca],
+    [ca * sc, ca * cc, -sa],
+    [-sb * cc + cb * sa * sc, sb * sc + cb * sa * cc, cb * ca],
+  ].map((row) => row.reduce((sum, v, i) => sum + Math.abs(v) * half[i], 0));
+}
 /** Parts and size of a model, from the lines it is drawn with. */
 export function sizeOfModel(lines: readonly string[]) {
   const [low, high] = [
@@ -82,11 +94,17 @@ export function sizeOfModel(lines: readonly string[]) {
     [-Infinity, -Infinity, -Infinity],
   ];
   for (const l of lines) {
-    const [, at, size] = l.split("|").map((v) => v.split(",").map(Number));
+    const [, at, size, , , tilt] = l
+      .split("|")
+      .map((v) => v.split(",").map(Number));
     if (!at || !size) continue;
+    const halves = reach(
+      [0, 1, 2].map((k) => (size[k] ?? size[0] ?? 0) / 2),
+      tilt,
+    );
     for (const k of [0, 1, 2]) {
       const c = at[k] ?? 0;
-      const half = (size[k] ?? size[0] ?? 0) / 2;
+      const half = halves[k];
       low[k] = Math.min(low[k], c - half);
       high[k] = Math.max(high[k], c + half);
     }
@@ -94,5 +112,12 @@ export function sizeOfModel(lines: readonly string[]) {
   const [wide, high_, deep] = high.map(
     (h, k) => Math.round((h - low[k]) * 10) / 10,
   );
-  return { parts: lines.length, wide, high: high_, deep };
+  return {
+    parts: lines.length,
+    wide,
+    high: high_,
+    deep,
+    /** Where its middle is, seen from the point it is placed at. */
+    middle: high.map((h, k) => Math.round((h + low[k]) * 5) / 10),
+  };
 }

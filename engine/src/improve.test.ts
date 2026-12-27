@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { goTo, openGame, specOf, type Game } from "./changes.ts";
-import type { Critique } from "./eyes.ts";
+import { type Critique, taught } from "./eyes.ts";
 import { type Eyes, ideaIn, improveGame, wishOf } from "./improve.ts";
 import { tryGame, type Trial } from "./invent.ts";
 import type { GameSpec } from "./spec.ts";
@@ -34,6 +34,13 @@ function room() {
   cpSync(castle, folder, { recursive: true });
   return folder;
 }
+/** Every rule people taught us, answered. */
+const rules = taught.map((rule) => ({
+  rule,
+  holds: "yes",
+  picture: "start",
+  seen: "It can be seen in the middle of the picture",
+}));
 function tools(critiques: Critique[], changes: unknown[]) {
   const seen: { role: string; data: Record<string, unknown> }[] = [];
   const shot: string[] = [];
@@ -41,7 +48,7 @@ function tools(critiques: Critique[], changes: unknown[]) {
     ask: async (role: string, data: unknown) => {
       seen.push({ role, data: data as Record<string, unknown> });
       return structuredClone(
-        role === "critic" ? critiques.shift() : changes.shift(),
+        role === "critic" ? { rules, ...critiques.shift() } : changes.shift(),
       );
     },
     build: (): Trial =>

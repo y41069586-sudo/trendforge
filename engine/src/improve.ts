@@ -17,6 +17,7 @@ import {
   maxLooks,
   type Picture,
   reviewCritique,
+  taught,
 } from "./eyes.ts";
 import type { GameSpec } from "./spec.ts";
 import { dullWish, longest, reviewVisits, type Visit } from "./stranger.ts";
@@ -130,7 +131,7 @@ export async function improveGame(
           ...craftFor("critic", game.said),
           ...(failed ?? {}),
         }),
-      (answer) => reviewCritique(answer, pictures, !!before, compared),
+      (answer) => reviewCritique(answer, pictures, !!before, compared, taught),
     );
     rounds.push({ version: game.current, pictures, critique: critique! });
     if (last && critique!.better === "before") {

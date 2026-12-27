@@ -60,6 +60,11 @@ export function sizeOf(turn: Turn) {
   if (agent === "inventor") return { context: 480000, output: 24000 };
   // Three whole concepts are a long answer.
   if (agent === "concept-designer") return { context: 200000, output: 16000 };
+  // A thing worked out in every part is a long recipe, and it comes twice.
+  if (agent === "sculptor") return { context: 240000, output: 24000 };
+  // Every picture and every rule gets an answer.
+  if (agent === "critic") return { context: 160000, output: 12000 };
+  if (agent === "changer") return { context: 240000, output: 16000 };
   // A blueprint and a map with its own models are longer than one role's fields.
   if (agent === "lead") return { context: 240000, output: 16000 };
   if (agent === "level-builder" && /"draw":/.test(String(first).slice(0, 4000)))
@@ -71,22 +76,34 @@ const pictureTokens = 1200;
 type Shown = { name: string; file: string };
 /**
  * Pictures the engine took or gathered itself. The critic sees the game, the
- * level builder only what good games of the kind look like. Nobody else may
- * name files.
+ * level builder only what good games of the kind look like, the sculptor photos
+ * of the real thing and what they made so far. Nobody else may name files.
  */
 export function picturesOf(turn: Turn): Shown[] {
   const first = turn.messages[0]?.content;
   if (typeof first !== "string") return [];
-  const critic = /^\{"agent":"(critic|artist)"/.test(first);
+  const critic = /^\{"agent":"(critic|artist|sculptor)"/.test(first);
   if (!critic && !first.startsWith('{"agent":"level-builder"')) return [];
   const { data } = JSON.parse(first) as {
     data: {
       hits?: Shown[];
+      photos?: (Shown & { of?: string })[];
       pictures?: Shown[];
       before?: { pictures?: Shown[] };
     };
   };
-  return [...(data.hits ?? []), ...(critic ? ownOf(data) : [])];
+  return [
+    ...(data.hits ?? []),
+    ...(critic
+      ? [
+          ...(data.photos ?? []).map((p) => ({
+            name: `photo for ${p.of}, ${p.name}`,
+            file: p.file,
+          })),
+          ...ownOf(data),
+        ]
+      : []),
+  ];
 }
 const ownOf = (data: {
   pictures?: Shown[];

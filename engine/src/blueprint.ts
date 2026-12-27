@@ -13,6 +13,15 @@ import {
 } from "./invent.ts";
 import { loadLibrary, resolveConfig, resolveOrder } from "./library.ts";
 import { castGame, castOf, dress, type Cast } from "./cast.ts";
+import type { Edit } from "./edits.ts";
+import {
+  fitThings,
+  gatherPhotos,
+  photosFor,
+  type Room,
+  thingsOf,
+} from "./fitting.ts";
+import type { Photo } from "./photos.ts";
 import { figureExample, figureHow, Recipe, recipeProblems } from "./figures.ts";
 import { Kit } from "./kit.ts";
 import { Numbers, reviewNumbers, type Week } from "./pace.ts";
@@ -29,6 +38,7 @@ import {
   critiqueRequest,
   ideaOf,
   reviewCritique,
+  taught,
   type Critique,
   type Picture,
 } from "./eyes.ts";
@@ -926,12 +936,20 @@ export type Studio = {
       | "keeper"
       | "critic"
       | "artist"
+      | "changer"
       | "sculptor"
       | "animator",
     data: unknown,
   ) => Promise<unknown>;
   local: <T>(stage: string, fn: () => T) => Promise<T>;
   save: (file: string, data: unknown) => void;
+  /** Whether pictures can be made here, then every thing is looked at alone. */
+  eyes?: boolean;
+  /** Photos of the real things, by the name of the thing. */
+  photos?: Record<string, Photo[]>;
+  /** Why there are none. */
+  noPhotos?: string;
+  shoot?: Room["shoot"];
 };
 export type Design = {
   blueprint: Blueprint;
@@ -941,6 +959,10 @@ export type Design = {
   use: string[];
   /** Figures and scenes designed for this game. */
   cast?: Cast;
+  /** Small changes after somebody looked at it, applied last. */
+  polish?: Edit[][];
+  /** Things that were still rough after the last fitting. */
+  rough?: string[];
   lessons: Lesson[];
   weeks?: Record<string, Week>;
   spec: GameSpec;
@@ -1058,7 +1080,15 @@ export async function lookAt(
         ...craftFor("critic", o.said),
         ...(last ?? {}),
       }),
-    (answer) => reviewCritique(answer, pictures, !!before, compared),
+    (answer) =>
+      reviewCritique(
+        answer,
+        pictures,
+        !!before,
+        compared,
+        taught,
+        Object.keys(spec.world?.site?.models ?? {}),
+      ),
   );
   return critique!;
 }
@@ -1236,14 +1266,38 @@ export async function designGame(
     make(o, b, use, prompt, world),
   );
   // Last, when it is known who lives here and which moments there are.
-  const cast = await castGame({
-    idea: { said, idea: pointsOf(concept), look: concept.look },
+  const idea = { said, idea: pointsOf(concept), look: concept.look };
+  const room: Room = { idea, dir: o.dir, ask: o.ask, until };
+  if (o.eyes && !o.photos) {
+    const { photos, missing } = await gatherPhotos(room, thingsOf(spec));
+    o.photos = photos;
+    if (missing) {
+      o.noPhotos = missing;
+      o.save("photos.json", { missing });
+    }
+  }
+  room.photos = o.photos;
+  let cast = await castGame({
+    idea,
     spec,
     planned: b.ground.from === "planner",
     ask: o.ask,
     until,
     before: before?.design.cast ?? castOf(o.core?.spec),
+    ...(o.photos ? { photos: (names) => photosFor(room, names) } : {}),
   });
+  let rough: string[] = [];
+  // Before anything of it goes into the game it has to pass alone.
+  if (o.eyes) {
+    const fitted = await fitThings(
+      { ...room, ...(o.shoot ? { shoot: o.shoot } : {}) },
+      spec,
+      cast,
+    );
+    cast = fitted.cast;
+    rough = fitted.open;
+    o.save("fitting.json", { rounds: fitted.rounds, open: rough });
+  }
   o.save("cast.json", cast);
   return {
     blueprint: b,
@@ -1253,6 +1307,7 @@ export async function designGame(
     lessons,
     weeks,
     cast,
+    ...(rough.length ? { rough } : {}),
     spec: dress(spec, cast),
   };
 }

@@ -1,3 +1,4 @@
+import { mend } from "./mend.ts";
 import { forecast, rates } from "./forecast.ts";
 import { learn, recall, guidance } from "./memory.ts";
 import { factsOf, prepare, type Looking, type Prepared } from "./prepare.ts";
@@ -22,7 +23,6 @@ import {
   compareGame,
   designGame,
   lookAt,
-  redraw,
   moodOf,
   wishes,
   type Design,
@@ -51,13 +51,7 @@ import { direction, specialty } from "./direction.ts";
 import { reviewExperience } from "./experience-review.ts";
 import { adopt, measureWorld, readScene } from "./measure.ts";
 import { pictures } from "./world-pictures.ts";
-import {
-  canSee,
-  afterLook,
-  photograph,
-  shotsOf,
-  type Looked,
-} from "./eyes.ts";
+import { canSee, afterLook, photograph, shotsOf, type Looked } from "./eyes.ts";
 import { afterPlay, cure, playTen, reviewVisits } from "./stranger.ts";
 import { reviewWorld, type Finding as WorldFinding } from "./world-review.ts";
 import { repairWorld, type Attempt } from "./world-repair.ts";
@@ -805,9 +799,17 @@ export async function generate(
       }
       if (agent === "mechanic") return implementation.parse(answer);
       if (
-        ["place-designer", "reader", "inventor", "lead", "keeper", "critic", "sculptor", "animator"].includes(
-          agent,
-        )
+        [
+          "place-designer",
+          "reader",
+          "inventor",
+          "lead",
+          "keeper",
+          "critic",
+          "changer",
+          "sculptor",
+          "animator",
+        ].includes(agent)
       )
         return answer;
       // The blueprint flow draws in parts and checks every part itself.
@@ -844,6 +846,8 @@ export async function generate(
   }
   let design: Design | undefined;
   let looked: Looked<Design> = { rounds: 0, done: false, open: [] };
+  /** What a look asked for and nobody could do. */
+  let unmended: string[] = [];
   /** Ten minutes of a stranger, repeated once after a repair. */
   let played: { dull: string[] } | undefined;
   let verdict: Verdict | undefined;
@@ -858,6 +862,7 @@ export async function generate(
     ask,
     local,
     save,
+    eyes: canSee(),
   };
   let blind: string | undefined;
   let pending: string[] = [];
@@ -1551,11 +1556,13 @@ export async function generate(
             save("critique-" + round + ".json", critique);
             const next = afterLook(looked, design, seen, critique);
             looked = next.looked;
-            design = next.change.length
-              ? await redraw(studio, design, next.change)
-              : next.design;
-            if (design.spec !== draft) {
-              draft = design.spec;
+            if (next.change.length) {
+              const mended = await mend(studio, design, next.change);
+              design = mended.design;
+              unmended = mended.open;
+            } else design = next.design;
+            if (design!.spec !== draft) {
+              draft = design!.spec;
               looked.rounds++;
               round++;
               continue;
@@ -1563,8 +1570,16 @@ export async function generate(
           }
         }
         if (blind) pending.push(blind);
+        if (studio?.noPhotos)
+          pending.push(
+            "Drawn without photos of the real things: " + studio.noPhotos,
+          );
         for (const f of looked.open)
           pending.push(`Seen in ${f.picture}, still open: ${f.seen}`);
+        for (const what of unmended)
+          pending.push("Could not be mended: " + what);
+        for (const what of design?.rough ?? [])
+          pending.push("Still rough from close: " + what);
         // A game that runs is not done as long as its idea is not in it.
         if (studio && design && !issues.length) {
           const result = await compareGame(studio, design, spec);
@@ -1860,11 +1875,27 @@ export async function generate(
     training: false,
   };
   save("memory.json", memoryReport);
+  // Checks say that it runs. Whether it is good enough to show somebody is
+  // only known after a look, and only if nothing important was left open.
+  const flaws = [
+    ...looked.open.filter((f) => f.weight === "must").map((f) => f.seen),
+    ...(design?.rough ?? []),
+  ];
+  const look = !concept
+    ? undefined
+    : !looked.last
+      ? ("unseen" as const)
+      : flaws.length
+        ? ("flawed" as const)
+        : ("good" as const);
   const report = {
     id,
     memory: memoryReport,
     routing,
     status,
+    /** Whether a customer may get it as finished. Otherwise it is a draft. */
+    ready: status === "local-pass" && (!look || look === "good"),
+    ...(look ? { look, flaws } : {}),
     mode,
     place,
     coverage,

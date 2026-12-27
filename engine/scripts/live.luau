@@ -12,6 +12,9 @@
 	  play  meter  flight  outline  reveal  after  window:<id>  area:<id>@<turn>
 	  top: the whole map from above  phone:play  phone:window:<id>: a small phone
 	  scene:<name>@<tenths>: a scene somebody wrote for this game.
+	  seat:<spot>: what somebody sees who sits there and steers
+	  at:<spot>@<degrees>: what somebody sees who walked up to that spot, the thing
+	  it is about lies in this direction, 0 is where the spot itself looks
 	  act:<n>@<tenths>: plays scenario n of the game up to its last action and
 	  shows what the first player sees so many tenths of a second later
 	Colours of the sky are in `air`. Roblox computes light, labels and avatars
@@ -88,14 +91,14 @@ local zoom = me:GetAttribute("StartZoom") or 0
 local ahead = eyes.facing(me, r)
 -- Screen of the picture, a phone is held sideways.
 local wide, tall = 1280, 720
-local function save_(name: string, free: boolean?, from: any?, bare: boolean?)
+local function save_(name: string, free: boolean?, from: any?, bare: boolean?, first: boolean?)
 	local camera = world.workspace.CurrentCamera
 	local frame, fov = camera.CFrame, camera.FieldOfView
 	if free then
 		frame, fov = eyes.follow(world, me, r, zoom, ahead).frame, 70
 	end
 	local file = target:gsub("%.json$", "") .. "-" .. name:gsub("[:@]", "-") .. ".json"
-	print(name, reader.write(file, { client = client, wide = wide, tall = tall, frame = from or frame, fov = fov, ahead = ahead, bare = bare }))
+	print(name, reader.write(file, { client = client, wide = wide, tall = tall, frame = from or frame, fov = fov, ahead = ahead, bare = bare, first = first }))
 end
 local function until_(ready: () -> boolean, longest: number)
 	local from = world.now
@@ -384,6 +387,51 @@ for name in wanted do
 		save_(name, true)
 	end
 end
+-- Close to what players sit in and touch: from the eyes, never from above.
+for name in wanted do
+	local how, spot, side = name:match("^(%l+):([%w_]+)@?(%-?%d*)$")
+	local mark = if how == "seat" or how == "at" then map:FindFirstChild("Spot_" .. spot, true) else nil
+	if mark then
+		local root = me.Character.HumanoidRootPart
+		local before = root.CFrame
+		-- Spots hang three studs above the ground, turned like their area.
+		root.CFrame = mark.CFrame
+		world.run(1.5)
+		local eye = mark.Position + r.Vector3.new(0, 1.15, 0)
+		local frame = r.CFrame.lookAt(eye, eye + mark.CFrame.Rotation * r.Vector3.new(0, -0.2, -1))
+		if how == "seat" then
+			-- Screens and levers only live once somebody sits there.
+			pcall(world.use, me, mark)
+			world.run(1.5)
+			local camera = world.workspace.CurrentCamera
+			frame = if camera.CameraType == r.Enum.CameraType.Scriptable then camera.CFrame else frame
+		elseif tonumber(side) then
+			local way = mark.CFrame.Rotation * r.CFrame.Angles(0, -math.rad(tonumber(side) :: number), 0) * r.Vector3.new(0, 0, 1)
+			local hit = world.ray(mark.Position, way * 8, nil)
+			local back = if hit then (hit.Position - mark.Position).Magnitude else 8
+			frame = r.CFrame.lookAt(eye + way * math.clamp(back - 1, 2, 5) + r.Vector3.new(0, 0.4, 0), mark.Position + r.Vector3.new(0, 0.2, 0) - way * 4)
+		else
+			-- Free behind the eyes and something close before them: there one stands.
+			local best = -math.huge
+			local function free(way: any): number
+				local hit = world.ray(mark.Position, way * 12, nil)
+				return if hit then (hit.Position - mark.Position).Magnitude else 12
+			end
+			for i = 0, 15 do
+				local way = mark.CFrame.Rotation * r.CFrame.Angles(0, i * math.pi / 8, 0) * r.Vector3.new(0, 0, 1)
+				local back = free(way)
+				local score = math.min(back, 7) - free(-way)
+				if back > 2 and score > best then
+					best = score
+					frame = r.CFrame.lookAt(eye + way * math.clamp(back - 1, 2, 5) + r.Vector3.new(0, 0.4, 0), mark.Position + r.Vector3.new(0, 0.2, 0) - way * 4)
+				end
+			end
+		end
+		save_(name, false, frame, true, true)
+		root.CFrame = before
+		world.run(0.5)
+	end
+end
 -- What players do in games without a launch, taken from their own scenarios.
 local acts: { [number]: { number } } = {}
 for name in wanted do
@@ -407,6 +455,15 @@ for n, times in acts do
 		end
 	end
 	local others = world.game:GetService("Players"):GetPlayers()
+	-- All screens share this one world. What one of them puts away when a plane
+	-- leaves is still needed by whoever boards after them.
+	local known: { [string]: any } = {}
+	for _, step in scenario.steps do
+		if type(step.at) == "string" and not known[step.at] then
+			local ok, goal = pcall(find, step.at)
+			known[step.at] = if ok then goal else nil
+		end
+	end
 	for i, step in scenario.steps do
 		if i > last then
 			break
@@ -426,7 +483,7 @@ for n, times in acts do
 		elseif act == "give" and step.attribute == "Coins" then
 			world.system("economy/currency"):Earn(p, "Coins", step.value)
 		elseif act == "go" or act == "use" or act == "touch" then
-			local goal = find(step.at)
+			local goal = known[step.at] or find(step.at)
 			-- Somebody stands on a thing, but inside of a place that is only marked.
 			local marked = not goal.CanCollide and (goal.Transparency or 0) >= 1
 			local spot = marked and goal.Name:match("^Spot_") ~= nil

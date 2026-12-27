@@ -145,6 +145,10 @@ export type Living = {
   stock: boolean;
   /** A thing players come close to that still looks like a prototype: what it lacks. */
   lacks?: string[];
+  /** The lines it is made of now: where it sits and what belongs to it. */
+  now?: Line[];
+  /** Somebody looked at it from close: what has to change on it. */
+  again?: string[];
 };
 /** Things in the hands, before the eyes or around players that are not worked out yet. */
 export function roughOf(spec: GameSpec): Living[] {
@@ -152,7 +156,7 @@ export function roughOf(spec: GameSpec): Living[] {
   return starsOf(spec).flatMap((s) => {
     const missing = lacks(spec, s);
     if (!missing.length) return [];
-    const { wide, high, deep } = sizeOfModel(models[s.name]);
+    const lines = models[s.name];
     return [
       {
         name: s.name,
@@ -161,12 +165,18 @@ export function roughOf(spec: GameSpec): Living[] {
           (s.eyes
             ? `. The eyes are at ${s.eyes.join(", ")}, looking to -z`
             : ""),
-        size: `${wide} wide, ${high} high, ${deep} deep in studs`,
+        size: placeOf(lines),
+        now: lines.slice(0, 60),
         stock: false,
         lacks: missing,
       },
     ];
   });
+}
+/** How large a thing is and where it sits, a panel may be far from its origin. */
+export function placeOf(lines: readonly Line[]) {
+  const { wide, high, deep, middle } = sizeOfModel(lines);
+  return `${wide} wide, ${high} high, ${deep} deep in studs, its middle at ${middle.join(", ")}`;
 }
 /** Everybody who lives, is found or carried here, and who still looks like stock. */
 export function livingOf(spec: GameSpec, planned: boolean): Living[] {
@@ -349,8 +359,21 @@ export function reviewFigures(
     if (problems.length) continue;
     const recipe = Recipe.parse(value);
     figures[name] = recipe;
-    const now = sizeOfModel(partsWithLimbs(recipe).lines).high;
-    const before = sizeOfModel(models[name]).high;
+    const made = sizeOfModel(partsWithLimbs(recipe).lines);
+    const old = sizeOfModel(models[name]);
+    const now = made.high;
+    const before = old.high;
+    // A part of something larger stays where it was, or it floats beside it.
+    const sides = [old.wide, old.high, old.deep];
+    if (
+      asked.find((a) => a.name === name)?.now &&
+      made.middle.some(
+        (v, k) => Math.abs(v - old.middle[k]) > Math.max(0.6, sides[k] * 0.3),
+      )
+    )
+      findings.push(
+        `Figure ${name} has its middle at ${made.middle.join(", ")}, it belongs at ${old.middle.join(", ")}`,
+      );
     if (now < before * 0.55 || now > before * 1.8)
       findings.push(
         `Figure ${name} is ${now} studs high, the game counts on about ${before}`,
@@ -362,11 +385,13 @@ export function reviewFigures(
       findings.push(`Figure ${name} has no eyes and is not stiff`);
   }
   for (const a of asked)
-    if ((a.stock || a.lacks) && !(a.name in parsed.data.figures))
+    if ((a.stock || a.lacks || a.again) && !(a.name in parsed.data.figures))
       findings.push(
-        a.lacks
-          ? `${a.name} is still a prototype: ${a.lacks.join("; ")}`
-          : `${a.name} still looks like in every other game, design it for this one`,
+        a.again
+          ? `${a.name} is missing, it has to change: ${a.again.join("; ")}`
+          : a.lacks
+            ? `${a.name} is still a prototype: ${a.lacks.join("; ")}`
+            : `${a.name} still looks like in every other game, design it for this one`,
       );
   if (asked.some((a) => a.lacks)) {
     const now = dress(spec, { figures, scenes: [] });
@@ -393,29 +418,34 @@ export const figuresRequest = (
 ) => ({
   task: last
     ? "Correct the figures. The findings say what is wrong. Return all of them."
-    : asked.some((a) => a.lacks)
-      ? "Work out the things players use, hold or sit in. They are drafts now and become the best looking things of the game, every part of them drawn as the real one has it. Figure means the finished sculpted thing here, all of them are stiff."
-      : "Design who lives in this game. Every figure is invented for this one idea: whoever sees it knows which game it is from. There is no stock and nothing is taken from another game.",
+    : asked.some((a) => a.again)
+      ? "These things were drawn large and looked at from close. pictures shows them as they are now, photos the real ones, answer the recipes behind them. Work over what must change. Keep what is good, but draw a part anew when mending it would leave it crooked. Return each one whole."
+      : asked.some((a) => a.lacks)
+        ? "Work out the things players use, hold or sit in. They are drafts now and become the best looking things of the game, every part of them drawn as the real one has it. Figure means the finished sculpted thing here, all of them are stiff."
+        : "Design who lives in this game. Every figure is invented for this one idea: whoever sees it knows which game it is from. There is no stock and nothing is taken from another game.",
   customer: o.said,
   idea: o.idea,
   ...(o.look ? { look: o.look } : {}),
-  figures: asked.map(({ name, used, size, stock, lacks }) => ({
+  figures: asked.map(({ name, used, size, now, stock, lacks, again }) => ({
     name,
     used,
     size,
-    ...(lacks
-      ? { must: "Is a prototype now: " + lacks.join("; ") }
-      : stock
-        ? { must: "Is a placeholder now" }
-        : { may: "Leave it out if it is good as it is" }),
+    ...(now ? { now } : {}),
+    ...(again
+      ? { must: again }
+      : lacks
+        ? { must: "Is a prototype now: " + lacks.join("; ") }
+        : stock
+          ? { must: "Is a placeholder now" }
+          : { may: "Leave it out if it is good as it is" }),
   })),
   alreadyDesigned: Object.keys(done),
-  ...(asked.some((a) => a.lacks) ? { detail: detailHow } : {}),
+  ...(asked.some((a) => a.lacks || a.again) ? { detail: detailHow } : {}),
   rules: [
     "First the family: what do all of them have in common because of this world (material, form language, colours of look, one repeated detail), and what makes each one different at first sight, also as a black outline.",
     "What a figure does must be seen in its body: who charges has a heavy head, who throws has long arms, who is slow is wide. The boss is not a larger small one, it is the idea of the game as a monster.",
     "names: a placeholder also has a word of the engine for a name. Give it one that belongs to this world, with many for several of them.",
-    "Keep key, use and size. Draw only who is in figures.",
+    "Keep key, use, size and place. now shows the lines it is made of today: it sits exactly there, everything in it that players know by comes back worked out. Draw only who is in figures.",
     "Customer wishes win over everything, also style words like scary, cute or serious.",
   ],
   how: figureHow,
@@ -633,6 +663,8 @@ export async function castGame(o: {
     check: (answer: unknown) => { findings: string[] } & T,
   ) => Promise<{ findings: string[] } & T>;
   before?: Cast;
+  /** Photos of the real things, seen before the first line is drawn. */
+  photos?: (names: string[]) => object;
 }): Promise<Cast> {
   const cast: Cast = {
     figures: { ...o.before?.figures },
@@ -646,7 +678,10 @@ export async function castGame(o: {
     const asked = open.slice(i, i + troupe);
     const { figures, names } = await o.until(
       (last) =>
-        o.ask("sculptor", figuresRequest(o.idea, asked, cast.figures, last)),
+        o.ask("sculptor", {
+          ...figuresRequest(o.idea, asked, cast.figures, last),
+          ...o.photos?.(asked.map((a) => a.name)),
+        }),
       (answer) => reviewFigures(answer, asked, o.spec),
     );
     Object.assign(cast.figures, figures);
@@ -658,7 +693,10 @@ export async function castGame(o: {
     const asked = rough.slice(i, i + handful);
     const { figures } = await o.until(
       (last) =>
-        o.ask("sculptor", figuresRequest(o.idea, asked, cast.figures, last)),
+        o.ask("sculptor", {
+          ...figuresRequest(o.idea, asked, cast.figures, last),
+          ...o.photos?.(asked.map((a) => a.name)),
+        }),
       (answer) => reviewFigures(answer, asked, o.spec),
     );
     Object.assign(cast.figures, figures);

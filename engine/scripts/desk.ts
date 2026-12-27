@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { coreOf } from "../src/core.ts";
 import { type Model, type Turn, sizeOf } from "../src/llm.ts";
-import { generate } from "../src/pipeline.ts";
+import { buildSentence } from "../src/sentence.ts";
 import { chosenOf } from "../src/session.ts";
 
 const tokens = (text: string) => Math.ceil(Buffer.byteLength(text) / 3.6);
@@ -145,7 +145,7 @@ async function main(args: string[]) {
       console.log(line);
     };
     try {
-      const { dir, report } = await generate(
+      const { dir, report } = await buildSentence(
         {
           prompt: chosen?.prompt ?? extra,
           maxTokens: 2_000_000,
@@ -156,13 +156,15 @@ async function main(args: string[]) {
           base,
           model: desk(box, note),
           specialists: true,
-          concept: chosen?.concept,
+          ...(chosen ? { concept: chosen.concept } : { look: {} }),
           ...(v.core ? { stage: "core" as const } : {}),
           ...(v.on ? { core: coreOf(resolve(v.on)) } : {}),
           onStage: (stage) => note(`stage ${stage}`),
         },
       );
-      note(`END ${report.status} ${dir}`);
+      note(
+        `END ${report.status}${report.ready ? "" : " as a draft, " + (report.look ?? "not finished")} ${dir}`,
+      );
     } catch (error) {
       note(`END failed: ${(error as Error).message}`);
       process.exitCode = 1;
