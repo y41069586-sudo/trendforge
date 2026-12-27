@@ -7,8 +7,9 @@
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
 
-export type Shot = { client: any, wide: number, tall: number, frame: any, fov: number, ahead: any, bare: boolean?, strides: { number }?, first: boolean? }
+export type Shot = { client: any, wide: number, tall: number, frame: any, fov: number, ahead: any, bare: boolean?, strides: { number }?, first: boolean?, film: boolean? }
 return function(world: any, emulator: any)
+	local printed: { any } = {}
 	local client: any = nil
 	local function round(n: number): number
 		return math.round(n * 1e4) / 1e4
@@ -51,6 +52,19 @@ return function(world: any, emulator: any)
 		end
 		return out
 	end
+	-- Meshes stay the same for a whole film: they lie once beside its pictures,
+	-- a picture only names them. Otherwise every one would weigh 50 MB.
+	local laid: { [string]: string } = {}
+	local function shared(file: string, id: number): string
+		local folder = file:match("^(.*)/[^/]*$") or "."
+		local key = `{folder}/shapes/{id}.json`
+		if not laid[key] then
+			fs.writeDir(folder .. "/shapes")
+			fs.writeFile(key, serde.encode("json", drawing(id)))
+			laid[key] = `shapes/{id}.json`
+		end
+		return laid[key]
+	end
 	local map = world.workspace:FindFirstChild("Map")
 	local people: { [string]: boolean } = {}
 	for _, p in world.game:GetService("Players"):GetPlayers() do
@@ -75,6 +89,7 @@ return function(world: any, emulator: any)
 	-- What the client added to the world is only there for one player.
 	local function read(): ({ any }, { any }, { any })
 		local parts, bodies, tags, lights = {}, {}, {}, {}
+		printed = {}
 		for _, item in world.workspace:GetDescendants() do
 			if item:IsA("BillboardGui") and item.Enabled then
 				local on = item.Adornee or item.Parent
@@ -134,6 +149,11 @@ return function(world: any, emulator: any)
 			end
 			local color = item.Color or emulator.roblox.Color3.new(1, 1, 1)
 			local face = item:FindFirstChildWhichIsA("SurfaceGui")
+			-- Print on small keys is painted in its own pixels, like a screen.
+			if face and face.Name == "Print" and client then
+				table.insert(printed, face)
+				face = nil
+			end
 			local label = if face then face:FindFirstChildWhichIsA("TextLabel", true) else nil
 			-- A block may be drawn larger than a part can be.
 			local stretch = item:FindFirstChildWhichIsA("SpecialMesh")
@@ -180,7 +200,7 @@ return function(world: any, emulator: any)
 		local drawings = {}
 		for _, p in parts do
 			if p.drawn and not drawings[tostring(p.drawn)] then
-				drawings[tostring(p.drawn)] = drawing(p.drawn)
+				drawings[tostring(p.drawn)] = if shot.film then shared(file, p.drawn) else drawing(p.drawn)
 			end
 		end
 		for _, t in tags do
@@ -193,14 +213,18 @@ return function(world: any, emulator: any)
 			store(file, rect)
 			for _, p in if rect.picture then rect.picture.parts else {} do
 				if p.drawn and not drawings[tostring(p.drawn)] then
-					drawings[tostring(p.drawn)] = drawing(p.drawn)
+					drawings[tostring(p.drawn)] = if shot.film then shared(file, p.drawn) else drawing(p.drawn)
 				end
 			end
 		end
 		-- Instruments that hang on a part of the world, painted in their own pixels.
 		local panels = {}
 		local own = if bare or not world.local_player then nil else world.local_player:FindFirstChild("PlayerGui")
-		for _, gui in if own then own:GetChildren() else {} do
+		local hung = if own then own:GetChildren() else {}
+		for _, gui in printed do
+			table.insert(hung, gui)
+		end
+		for _, gui in hung do
 			local on = if gui:IsA("SurfaceGui") then gui.Adornee else nil
 			if on and on.Parent then
 				local boxes = client.rects(gui.CanvasSize.X, gui.CanvasSize.Y, true, gui)

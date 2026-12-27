@@ -10,6 +10,7 @@ It needs the free package `bpy`. The result is a Blender preview, never a Roblox
 """
 import json
 import math
+import os
 import sys
 
 import bpy
@@ -17,6 +18,11 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 geometry = json.load(open(sys.argv[1]))
+# In a film the meshes lie once beside all pictures.
+for key, shape in dict(geometry.get("drawings") or {}).items():
+    if isinstance(shape, str):
+        beside = os.path.join(os.path.dirname(sys.argv[1]), shape)
+        geometry["drawings"][key] = json.load(open(beside))
 job = json.load(open(sys.argv[2]))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene

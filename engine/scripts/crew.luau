@@ -12,6 +12,7 @@ return function(world: any, r: any)
 	local holds: { [any]: { prompt: any, left: number } } = {}
 	local sent: { [string]: number } = {}
 	local stick = ""
+	local pressed = 0
 	local function lever(p: any, what: string, value: number)
 		if sent[what] ~= value then
 			sent[what] = value
@@ -111,7 +112,17 @@ return function(world: any, r: any)
 			elseif not seated then
 				wheel()
 			elseif check then
-				world.tell(p, "deck", { what = "check", value = deck.checked + 1 })
+				-- With buttons a hand presses them, one after the other.
+				local key
+				for i, row in deck.cfg.buttons do
+					key = if row.check == deck.checked + 1 then i else key
+				end
+				if not key then
+					world.tell(p, "deck", { what = "check", value = deck.checked + 1 })
+				elseif world.now - pressed > 1.8 then
+					world.tell(p, "deck-press", { index = key, way = 1 })
+					pressed = world.now
+				end
 			else
 				crew.steer(p)
 			end
@@ -122,6 +133,14 @@ return function(world: any, r: any)
 		local calm = f.phase == "flying" and deck.rules.calm(f, deck.strips, deck.goal.at)
 		if open > 0 and calm and (not seated or f.y > 130 and math.abs(f.roll) < 14 and f.vx > deck.cfg.stall * 1.25) then
 			if seated then
+				-- Who has an autopilot lets it fly meanwhile.
+				for i, row in deck.cfg.buttons do
+					if row.does == "auto" and not f.auto.on then
+						world.tell(p, "stick", { x = 0, y = 0 })
+						stick = "0 0"
+						world.tell(p, "deck-press", { index = i, way = 1 })
+					end
+				end
 				world.sit(p, nil)
 			end
 			crew.help(p, dt)

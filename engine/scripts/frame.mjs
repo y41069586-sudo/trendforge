@@ -11,6 +11,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import sharp from "sharp";
 import { drawKit } from "../src/kit.ts";
 import { partsOf } from "../src/models.ts";
@@ -18,6 +19,12 @@ import { pose } from "../src/shapes.ts";
 
 const [file, out, wide = "1280"] = process.argv.slice(2);
 const m = JSON.parse(readFileSync(file, "utf8"));
+// In a film the meshes lie once beside all pictures.
+for (const [id, shape] of Object.entries(m.drawings ?? {}))
+  if (typeof shape === "string")
+    m.drawings[id] = JSON.parse(
+      readFileSync(join(dirname(file), shape), "utf8"),
+    );
 // An empty table of Luau arrives as an object.
 for (const list of ["screen", "tags", "panels"])
   m[list] = Object.values(m[list] ?? {});

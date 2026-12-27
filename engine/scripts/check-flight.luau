@@ -68,7 +68,7 @@ local function camera(world: any, viewer: any)
 			for _, wanted in parts do
 				if world.now >= wanted[1] and world.now < wanted[2] then
 					reader.write(string.format("%s/%05d.json", folder, math.round(world.now * 10)), {
-						client = client, wide = size.X, tall = size.Y, frame = frame, fov = fov, ahead = ahead, first = false,
+						client = client, wide = size.X, tall = size.Y, frame = frame, fov = fov, ahead = ahead, first = false, film = true,
 						strides = { if walked > 0.3 then math.sin(step) * 0.7 else 0 },
 					})
 					break
@@ -100,7 +100,7 @@ local function flight(people: number, mend: boolean): any
 		end
 	end
 	world.run(1)
-	local out = { seconds = 0, high = 0, lost = 0, mended = 0, broke = 0, aboard = 0, worst = 0, seen = {} :: { [string]: number } }
+	local out = { seconds = 0, high = 0, lost = 0, mended = 0, broke = 0, aboard = 0, worst = 0, keys = 0, hands = 0, seen = {} :: { [string]: number } }
 	local report: any = nil
 	deck.Stopped:Connect(function(x)
 		report = x
@@ -155,6 +155,60 @@ local function flight(people: number, mend: boolean): any
 		world.tell(all[2], "stick", { x = 1, y = 1 })
 		world.run(0.2)
 		assert(not deck.fly.engines[1].on, "Somebody without the wheel starts an engine")
+		if #deck.cfg.buttons > 0 then
+			local before = serde.encode("json", deck.flags)
+			for i in deck.cfg.buttons do
+				world.tell(all[2], "deck-press", { index = i, way = 1 })
+				world.run(0.1)
+			end
+			assert(serde.encode("json", deck.flags) == before, "Somebody without the wheel presses buttons")
+		end
+	end
+	-- Up there every key gets pressed once and once more, then nobody holds the wheel.
+	local function keys()
+		local f, row = deck.fly, {}
+		local function press(i: number, way: number?)
+			world.tell(pilot, "deck-press", { index = i, way = way or 1 })
+			world.run(0.12)
+		end
+		for i, b in deck.cfg.buttons do
+			row[b.does] = row[b.does] or i
+			if b.does ~= "fire" and b.does ~= "engine" and b.does ~= "auto" then
+				local was = deck.flags[i]
+				press(i)
+				press(i, -1)
+				assert(deck.flags[i] == was, `The button {b.name} does not go back`)
+				out.keys += 1
+			end
+		end
+		if row.reverse then
+			assert(not f.reverse, "The engines push backwards in the air")
+		end
+		if not row.auto then
+			return
+		end
+		world.tell(pilot, "stick", { x = 0, y = 0 })
+		world.run(1)
+		press(row.auto)
+		assert(f.auto.on, "The autopilot does not switch on")
+		if row.thrust and not f.auto.thrust then
+			press(row.thrust)
+		end
+		local broke = out.broke
+		for _ = 1, 40 do
+			world.run(dt)
+			if out.broke > broke or not f.auto.on or f.phase ~= "flying" then
+				break
+			end
+			out.hands += dt
+		end
+		assert(out.broke > broke or f.auto.on and math.abs(f.y - f.auto.height) < 30 and math.abs(f.roll) < 30, `The autopilot does not hold the plane: height {f.y} of {f.auto.height}, roll {f.roll}`)
+		world.tell(pilot, "stick", { x = 0.8, y = 0 })
+		world.run(0.2)
+		assert(not f.auto.on, "The autopilot does not let go when the pilot takes the wheel")
+		if f.auto.thrust and row.thrust then
+			press(row.thrust)
+		end
 	end
 	local began = world.now
 	while not report and world.now - began < 420 do
@@ -164,6 +218,9 @@ local function flight(people: number, mend: boolean): any
 			elseif mend then
 				crew.help(p, dt)
 			end
+		end
+		if people == 1 and mend and out.keys == 0 and #deck.cfg.buttons > 0 and deck.fly.phase == "flying" and deck.fly.y > 120 and deck:Progress() > 12 and deck:Pilot() == pilot then
+			keys()
 		end
 		out.high = math.max(out.high, deck.fly.y)
 		out.worst = math.max(out.worst, math.abs(deck.fly.roll))
@@ -235,6 +292,8 @@ print("RISEBRICK_FLIGHT " .. serde.encode("json", {
 	aloneStars = if lone then lone.report.stars else -1,
 	aloneWhole = if lone then lone.report.whole else -1,
 	aloneSeconds = n(lone, "seconds"),
+	aloneKeys = n(lone, "keys"),
+	aloneHands = n(lone, "hands"),
 	idleShare = n(idle, "share"),
 	idleStars = if idle and idle.report then idle.report.stars else 0,
 }))

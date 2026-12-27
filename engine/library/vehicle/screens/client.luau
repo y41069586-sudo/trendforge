@@ -777,19 +777,23 @@ function kinds.mode(root: Instance, w: number, h: number, o: any)
 		end
 	end
 	local y = 21 + h * 0.27 + 6
-	local bars = {}
-	for i, name in { "A/THR", "LOC", "AP 1", "AP 2", "APPR" } do
+	local bars: { [string]: any } = {}
+	for i, name in if o.bare then {} else { "A/THR", "LOC", "AP 1", "AP 2", "APPR" } do
 		bars[name] = key(root, w * (i - 0.5) / 5 - 22, h - 34, 44, 28, name, "")
 	end
-	for i = 1, 4 do
+	for i = 1, if o.bare then 0 else 4 do
 		knob(root, each * (i - 0.5) + 26, y + 14, 12, nil, i * 40 - 90, 0)
 	end
 	return function(s: any)
-		say(cells[1], string.format("%03d", math.clamp(s.speed or 0, 0, 999)))
-		say(cells[2], string.format("%03d", S.rules.compass(s.heading or 0)))
-		say(cells[3], string.format("%04d", math.clamp(s.height or 0, 0, 9999)))
+		-- What somebody told the autopilot stands there in white, else what is.
+		local told = s.told or {}
+		say(cells[1], string.format("%03d", math.clamp(told.speed or s.speed or 0, 0, 999)), if told.speed then ink.white else ink.amber)
+		say(cells[2], string.format("%03d", S.rules.compass(told.heading or s.heading or 0)), if told.heading then ink.white else ink.amber)
+		say(cells[3], string.format("%04d", math.clamp(told.height or s.height or 0, 0, 9999)), if told.height then ink.white else ink.amber)
 		say(cells[4], string.format("%+03d", math.clamp(s.climb or 0, -99, 99)))
-		say(bars["A/THR"], if (s.throttle or 0) > 0.1 then "ON" else "")
+		if bars["A/THR"] then
+			say(bars["A/THR"], if (s.throttle or 0) > 0.1 then "ON" else "")
+		end
 	end
 end
 
@@ -797,8 +801,8 @@ end
 function kinds.side(root: Instance, w: number, h: number, o: any)
 	field(root, 0, 0, w, h, nil, o)
 	local size = math.min(w * 0.44, 46)
-	local red = key(root, w * 0.27 - size / 2, 12, size, size * 0.8, "MASTER", "WARN", ink.red)
-	local amber = key(root, w * 0.73 - size / 2, 12, size, size * 0.8, "MASTER", "CAUT", ink.amber)
+	local red = if o.bare then nil else key(root, w * 0.27 - size / 2, 12, size, size * 0.8, "MASTER", "WARN", ink.red)
+	local amber = if o.bare then nil else key(root, w * 0.73 - size / 2, 12, size, size * 0.8, "MASTER", "CAUT", ink.amber)
 	local r = math.min(w * 0.3, h * 0.13)
 	local cy = 24 + size * 0.8 + r
 	local face = rod(root, r * 2, r * 2, ink.back, 3)
@@ -812,9 +816,11 @@ function kinds.side(root: Instance, w: number, h: number, o: any)
 	end
 	local hand = rod(root, 2, r * 0.7, ink.amber, 6)
 	local ky = cy + r + 26
-	knob(root, w * 0.27, ky + 6, 12, "ND", 20)
-	knob(root, w * 0.73, ky + 6, 12, "PFD", 70)
-	local top = ky + 46
+	if not o.bare then
+		knob(root, w * 0.27, ky + 6, 12, "ND", 20)
+		knob(root, w * 0.73, ky + 6, 12, "PFD", 70)
+	end
+	local top = if o.bare then ky - 10 else ky + 46
 	-- Holes of a loudspeaker.
 	local n = 6
 	local gap = math.min((w - 24) / n, (h - top - 10) / n)
@@ -829,14 +835,21 @@ function kinds.side(root: Instance, w: number, h: number, o: any)
 			bad = bad or m.tone == "red"
 			warned = warned or m.tone ~= "red" and m.tone ~= "green"
 		end
-		red.TextTransparency = if bad then 0 else 0.75
-		amber.TextTransparency = if warned then 0 else 0.75
+		if red then
+			red.TextTransparency = if bad then 0 else 0.75
+			amber.TextTransparency = if warned then 0 else 0.75
+		end
 		local a = os.clock() % 60 * 6
 		at(hand, w / 2 + math.sin(math.rad(a)) * r * 0.35, cy - math.cos(math.rad(a)) * r * 0.35)
 		hand.Rotation = a
 	end
 end
 
+-- One field with its title, a place for keys somebody can really touch.
+function kinds.plate(root: Instance, w: number, h: number, o: any)
+	field(root, 0, 0, w, h, o.title, o)
+	return function() end
+end
 -- Rows of fuses on the wall behind the seats.
 function kinds.fuses(root: Instance, w: number, h: number, o: any)
 	field(root, 0, 0, w, h, "CIRCUIT BREAKERS", o)
@@ -877,7 +890,7 @@ function kinds.list(root: Instance, w: number, h: number, o: any)
 	end
 end
 
-S.printed = { ceiling = true, radio = true, computer = true, mode = true, side = true, fuses = true }
+S.printed = { ceiling = true, radio = true, computer = true, mode = true, side = true, fuses = true, plate = true }
 function S:Make(part: BasePart, kind: string, options: any?): any
 	local o = options or {}
 	local draw = assert(kinds[kind], "vehicle/screens has no screen called " .. kind)

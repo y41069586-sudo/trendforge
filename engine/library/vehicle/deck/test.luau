@@ -263,4 +263,113 @@ return function(t: any)
 		s.fuel, s.y = 90, 50
 		t.expect(M.calm(s, list, 20000)).toBe(false)
 	end)
+	t.test("it is heavy: the wing swings in and swings out", function()
+		local s, list = lifted()
+		run(s, list, 12)
+		run(s, list, 0.2, { x = 1, y = 0, pilot = true, assist = 1 })
+		local early = s.turn
+		run(s, list, 0.8, { x = 1, y = 0, pilot = true, assist = 1 })
+		t.expect(early > 5 and s.turn > early * 1.4).toBe(true)
+		local roll = s.roll
+		run(s, list, 0.15)
+		t.expect(s.roll > roll).toBe(true)
+		run(s, list, 8)
+		t.expect(math.abs(s.roll) < 2).toBe(true)
+	end)
+	t.test("the autopilot goes to its height and speed and back to the way", function()
+		local s, list = lifted()
+		s.gearWanted, s.throttle = 0, 0.8
+		run(s, list, 14)
+		s.side = 180
+		s.auto.on, s.auto.thrust, s.auto.height, s.auto.speed = true, true, 420, 150
+		run(s, list, 90, { x = 0, y = 0, pilot = false, assist = 1 })
+		t.expect(math.abs(s.y - 420) < 12).toBe(true)
+		t.expect(math.abs(s.vx - 150) < 8).toBe(true)
+		t.expect(math.abs(s.side) < 25).toBe(true)
+		s.auto.route, s.auto.heading, s.auto.height = false, 12, 300
+		run(s, list, 40, { x = 0, y = 0, pilot = false, assist = 1 })
+		t.expect(math.abs(s.heading - 12) < 4).toBe(true)
+		t.expect(math.abs(s.y - 300) < 12).toBe(true)
+	end)
+	t.test("it never climbs itself into a stall", function()
+		local s, list = lifted()
+		s.gearWanted, s.throttle = 0, 0.8
+		run(s, list, 14)
+		s.auto.on, s.auto.height = true, 690
+		s.throttle = 0.1
+		local fell = false
+		for _ = 1, 20 * 40 do
+			M.step(s, 0.05, { x = 0, y = 0, pilot = true, assist = 1 }, {}, list, c)
+			fell = fell or s.stall
+		end
+		t.expect(fell).toBe(false)
+	end)
+	t.test("spoilers, brake and reverse make the way out shorter", function()
+		local function out(plan: (any) -> ()): number
+			local list = { { name = "Long", kind = "runway", at = 0, length = 9000, width = 100 } }
+			local s = ready()
+			s.x, s.y, s.vx, s.vy, s.ground, s.flown, s.phase, s.throttle = 100, 0.1, 95, -3, false, true, "flying", 0
+			s.top = 400
+			for _ = 1, 20 * 60 do
+				if s.ground then
+					plan(s)
+				end
+				M.step(s, 0.05, calm, {}, list, c)
+			end
+			t.expect(s.phase).toBe("stopped")
+			return s.x
+		end
+		local brake = out(function(s)
+			s.brake, s.spoilersWanted = true, 0
+		end)
+		local wings = out(function(s)
+			s.brake = true
+		end)
+		local all = out(function(s)
+			s.brake = true
+			s.reverse = s.vx > 20
+			s.throttle = if s.reverse then 0.8 else 0
+		end)
+		t.expect(wings < brake).toBe(true)
+		t.expect(all < wings).toBe(true)
+	end)
+	t.test("the last studs above the ground carry", function()
+		local function sink(height: number): number
+			local s, list = ready(), strips()
+			s.x, s.y, s.vx, s.vy, s.ground, s.flown, s.phase = 9100, height, 90, 0, false, true, "flying"
+			s.pitch = 4
+			M.step(s, 0.05, { x = 0, y = 0, pilot = false, assist = 0 }, {}, list, c)
+			return s.vy
+		end
+		t.expect(sink(3) > sink(300)).toBe(true)
+	end)
+	t.test("still air moves a little and never throws anybody", function()
+		for i = 1, 300 do
+			local e = M.air(i / 5, 160)
+			t.expect(math.abs(e.roll :: number) < 2.2 and math.abs(e.pitch :: number) < 0.6).toBe(true)
+		end
+	end)
+	t.test("the autopilot says no with a reason and lets go when it gets rough", function()
+		local s = ready()
+		s.x, s.y, s.vx, s.ground, s.flown, s.phase = 3000, 300, 150, false, true, "flying"
+		for _, e in s.engines do
+			e.on = true
+		end
+		t.expect(M.refuse(s, c)).toBe(nil)
+		t.expect(M.release(s)).toBe(nil)
+		s.engines[1].on, s.engines[1].broken = false, true
+		t.expect(M.refuse(s, c) ~= nil).toBe(true)
+		t.expect(M.release(s) ~= nil).toBe(true)
+		s.engines[1].on, s.engines[1].broken = true, false
+		s.roll = 44
+		t.expect(M.release(s) ~= nil).toBe(true)
+		s.roll, s.y = 0, 20
+		t.expect(M.refuse(s, c) ~= nil).toBe(true)
+	end)
+	t.test("a knob stops at what the plane can do", function()
+		t.expect(M.told("height", 0, -1, c)).toBe(60)
+		t.expect(M.told("height", 99999, 1, c)).toBe(c.ceiling)
+		t.expect(M.told("heading", 38, 1, c)).toBe(38)
+		t.expect(M.told("speed", 0, -1, c) > c.stall).toBe(true)
+	end)
 end

@@ -193,7 +193,8 @@ function cockpit(spec: GameSpec): string[] {
     String(c.wheel)
   ];
   if (!area || !seat) return [];
-  let seen = [c.lights, c.checks].reduce<number>(
+  const out: string[] = [];
+  let seen = [c.lights, c.checks, c.buttons].reduce<number>(
     (n, v) => n + list(v).length,
     0,
   );
@@ -206,11 +207,34 @@ function cockpit(spec: GameSpec): string[] {
       ({ at }) => Math.hypot(at[0] + x, at[2] + z) < 9,
     ).length;
   }
-  return seen < 140
-    ? [
-        `The cockpit around ${String(c.wheel)} shows ${seen} details, 140 or more belong there: screens, rows of switches, levers, overhead panel, seats, frames of the windows`,
-      ]
-    : [];
+  if (seen < 140)
+    out.push(
+      `The cockpit around ${String(c.wheel)} shows ${seen} details, 140 or more belong there: screens, rows of switches, levers, overhead panel, seats, frames of the windows`,
+    );
+  // What looks like a switch has to be one.
+  const keys = list(c.buttons).length;
+  if (keys < 12)
+    out.push(
+      `${keys} buttons in the cockpit can be touched, 12 or more belong there: battery, pumps, lights, seat belt signs, autopilot, calls (buttons of vehicle/deck)`,
+    );
+  const about = JSON.stringify([spec.meta, spec.design]);
+  if (
+    list(c.screens).some((s) => s.show === "glass") &&
+    !/fighter|dogfight|combat|air force|military|war\b/i.test(about)
+  )
+    out.push(
+      "A green glass with marks before the eyes turns the seat into a fighter jet, this vehicle is none: leave the screen glass away",
+    );
+  // Everybody on board lives in here, plain boxes look like a draft.
+  const figures = figuresOf(spec);
+  const boxes = [
+    ...new Set(((area.set ?? []) as Placed[]).map((p) => p.model)),
+  ].filter((m) => !figures[m]);
+  if (boxes.length > 3)
+    out.push(
+      `Inside the vehicle still stand plain blocks: ${boxes.slice(0, 8).join(", ")}. Seats, walls, ceiling, doors and kitchen are soft and rounded, sculpt them`,
+    );
+  return out;
 }
 /** Things players come close to that still look like a first try. */
 export const roughThings = (spec: GameSpec): string[] => [
@@ -227,6 +251,7 @@ export const detailHow = [
   "These things carry the game, players stand before them, hold them or sit in them. Look at how the real one is built before you draw: which parts it is assembled from, in which order, what is round, what is folded, what is screwed on, what one touches.",
   "Three layers, all of them: the large form with a clear outline, then the parts it is made of (doors, lids, frames, handles, feet, hinges), then what makes it real (joints between panels, screws, dials with marks and needles, seams, labels, vents, wear at the edges).",
   "What people sit in is one hull with areas for panes, doors, paint and trim, inside in a light colour so that it is not dark, plus everything around the seats: dashboard with cowl, dials, knobs, vents, radio, gear lever, pedals, mirror, seats with side bolsters and headrests, door panels with handles. The eyes named at the thing look at all of it from half a metre away.",
+  "A room people travel in (cabin, cockpit, compartment) is one soft shell in a light colour: walls bend into the ceiling, windows have deep rounded rims, light runs along the edges, seats are padded with wings at the head, lockers are rounded. Know which kind it is: an airliner has two seats, a broad hood, screens side by side, a pedestal between and a panel above, never the narrow tub and the green glass of a fighter jet. Whatever looks like a switch can be pressed.",
   "What turns round is round: rims as form ring, bodies as lathe or can with 28 sides or more, edges of blocks with round. A ring of boxes is no wheel.",
   "Nothing floats, nothing sticks through a wall or a pane. stiff true. Keep the place where it is used, its size and its front (-z).",
 ];

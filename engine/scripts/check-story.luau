@@ -265,6 +265,7 @@ if film then
 		end
 		reader.write(string.format("%s/%05d.json", folder, math.round(world.now * 10)), {
 			client = client,
+			film = true,
 			wide = 1280,
 			tall = 720,
 			frame = frame,

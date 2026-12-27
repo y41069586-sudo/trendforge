@@ -34,9 +34,9 @@ const spot = z.tuple([
 ]);
 const size = z.tuple([
   // Fine enough for a mark on a dial.
-  n.min(0.004).max(60),
-  n.min(0.004).max(60),
-  n.min(0.004).max(60),
+  n.min(0.004).max(120),
+  n.min(0.004).max(120),
+  n.min(0.004).max(120),
 ]);
 const tilt = z.tuple([n, n, n]);
 const hex = z.string().regex(/^[0-9a-f]{6}$/);
@@ -269,7 +269,7 @@ const Piece = z.discriminatedUnion("kind", [
     /** 2 is an ellipse, 3 a train, 5 nearly a box. */
     full: n.min(1.5).max(8).optional(),
     sides: z.int().min(12).max(72).optional(),
-    stretch: n.min(0.5).max(6).optional(),
+    stretch: n.min(0.5).max(40).optional(),
     /** Finer cells over so many studs at the front. */
     fine: n.min(0).max(80).optional(),
     areas: z.array(Area).max(60).optional(),
@@ -358,7 +358,7 @@ export const Recipe = z.strictObject({
   bones: z
     .record(boneName, z.strictObject({ at: spot, parent: boneName.optional() }))
     .default({}),
-  pieces: z.array(Piece).min(1).max(120),
+  pieces: z.array(Piece).min(1).max(200),
   /** Habits of its own, on top of walking, flying and so on. */
   moves: z
     .array(
@@ -391,6 +391,7 @@ export const figureHow = [
   'People are never put together from forms. A real person is one piece { "kind": "person", "seed": 7, "skin": …, "curvy": 0 to 1, "wide": …, "pose": …, "hair": { "cut": …, "color": … }, "iris": …, "wear": [ { "wear": "jacket", "color": …, "under": … }, { "wear": "trousers", … }, { "wear": "shoes", … } ] } without bone and without bones: body, face, hands with fingers and the seams of the clothes come from the kit. Say who it is: age, build, hair, clothes and colours that fit the job and this world, a pose that does something. No two alike, seed is another number for each. Further pieces on Head, Body, ArmL or LegL add what only this one has (a mask, a badge, a tool), the ground is y 0, an adult 5.6 high.',
   "Dolls, mannequins, statues and beings with only the shape of a person are sculpted, never blocks with a ball on top: head 1/6 to 1/7 of the height, 1/3 only for toys, a brow, sockets cut out with a wide melt, a nose, slim arms that bend, hands with fingers. Hair as a dark bed with 20 to 30 tubes over it, thick 0.15 to 0.03, melt 0.02, each in another tone. Such a piece may use cells 110 and 3000 to 4000 tris.",
   "The body of a plane, ship, train, car, rocket or submarine is one piece of kind hull: rings from the front to the back [z, y, half width, up, down] with many rings where it curves (a nose ends in a ring of width 0, the three before it 0.5, 2 and 5 studs behind it), areas for windows (clear 0.4 to 0.9, edge as frame, deep as thickness), doors (open), paint and stripes, drawn as seen from side, front or back, repeated with count and every. inside [colour, thickness] if somebody is in it. A wing, fin or blade is a hull too: rings along its length, a sixth number moves the middle sideways for the sweep, tilt [0,90,0] lays its length to +x (its front is then +x of the drawing), mirror makes the other one. Look at how real ones are built: windows are small against the body, noses round and lower than the middle.",
+  "A wall, table or panel with a hole is one flat soft form with a cut form in it (cells 100 or more, plain true), never strips side by side: pieces that share a plane flicker and turn black where they overlap.",
   "A strong outline comes first: one part far too big (head, claws, wings, jaw), the rest small. 6 to 20 pieces for creatures and up to 120 for a thing people sit in, tris 2000 to 4000 for creatures, 12000 for people seen up close and 6000 for a crowd, less for things. Neon only for what really glows. stiff true for things.",
 ];
 /** One small creature, complete. Shows the order of things, not a look to copy. */

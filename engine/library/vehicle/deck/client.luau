@@ -20,9 +20,15 @@ local wheels: { any } = {}
 local keys = { up = 0, down = 0 }
 local view = "outside"
 -- Where the pilot looks when they turn their head.
-local head = { yaw = 0, up = 0, since = 0, lean = 0, nod = 0 }
+local head = { yaw = 0, up = 0, since = 0, lean = 0, nod = 0, back = 0, speed = 0 }
 local moves: { any } = {}
 local marks: { [any]: boolean } = {}
+-- Keys, switches and knobs in the cockpit, and the lights they switch.
+local buttons: { any } = {}
+local flares: { any } = {}
+local lit: { [string]: boolean } = {}
+local quiet, warned = "", ""
+local asked: { [number]: number } = {}
 local falling = 0
 local shake = 0
 
@@ -79,6 +85,10 @@ function S:Pull(what: string)
 		ask("flaps", if state.flaps >= 1 then 0 else state.flaps + 0.5)
 	elseif what == "brake" then
 		ask("brake", if state.brake then 0 else 1)
+	elseif what == "spoilers" then
+		ask("spoilers", if state.wings >= 1 then 0 else state.wings + 0.5)
+	elseif what == "reverse" then
+		ask("reverse", if state.reverse then 0 else 1)
 	end
 end
 local hand: number? = nil
@@ -448,17 +458,31 @@ local function look()
 		local k = 1 - math.exp(-(1 / 60) * 3)
 		head.lean += (math.clamp(at.roll * 0.12, -4, 4) - head.lean) * k
 		head.nod += (math.clamp(state.vy * 0.06, -1.6, 1.6) - head.nod) * k
+		-- Engines press into the seat, brakes push out of it.
+		local gain = math.clamp((at.speed - head.speed) * 60 * 0.02, -0.22, 0.16)
+		head.speed = at.speed
+		head.back += (gain - head.back) * k * 0.5
 		if os.clock() - head.since > 1.6 then
-			head.yaw -= head.yaw * k * 0.8
-			head.up -= head.up * k * 0.8
+			-- Back to the window, or to the button that is due.
+			local yaw, up = 0, 0
+			local check_ = if state.phase == "parked" and not state.halt then (state.checked or 0) + 1 else 0
+			for _, b in buttons do
+				if check_ > 0 and b.row.check == check_ and S.cfg.checks[check_] then
+					local to = S.eye:PointToObjectSpace(b.at)
+					yaw = math.deg(math.atan2(to.X, -to.Z)) - S.cfg.gaze
+					up = math.deg(math.atan2(to.Y, math.sqrt(to.X * to.X + to.Z * to.Z))) - S.cfg.nod
+				end
+			end
+			head.yaw += (math.clamp(yaw, -110, 110) - head.yaw) * k * 0.8
+			head.up += (math.clamp(up, -50, 60) - head.up) * k * 0.8
 		end
 		local jolt = shake * 0.01 + math.min(1, at.speed / 200) * 0.0012
 		local t = os.clock()
 		camera.CFrame = S.eye
-			* CFrame.new(head.lean * 0.03, -head.nod * 0.03, 0)
-			* CFrame.Angles(0, -math.rad(head.yaw), 0)
-			* CFrame.Angles(math.rad(head.up - 9) + math.sin(t * 41) * jolt, 0, math.sin(t * 37) * jolt - math.rad(head.lean * 0.4))
-		camera.FieldOfView = 74
+			* CFrame.new(head.lean * 0.03, -head.nod * 0.03, head.back)
+			* CFrame.Angles(0, -math.rad(head.yaw + S.cfg.gaze), 0)
+			* CFrame.Angles(math.rad(head.up + S.cfg.nod) + math.sin(t * 41) * jolt, 0, math.sin(t * 37) * jolt - math.rad(head.lean * 0.4))
+		camera.FieldOfView = S.cfg.lens
 		if t - (S.hid or 0) > 0.5 then
 			S.hid = t
 			S:Hide(true)
@@ -523,6 +547,10 @@ local function numbers()
 	ui.chart.frame.Visible = under and (view == "outside" or not flying or next(marks) ~= nil)
 	local row = S.cfg.checks[(s.checked or 0) + 1]
 	local due = flying and s.phase == "parked" and not s.halt and row ~= nil and row.spot == ""
+	-- A real button lights up for this step, the screen needs no second one.
+	for _, b in S.cfg.buttons do
+		due = due and b.check ~= (s.checked or 0) + 1
+	end
 	ui.check.Visible = due
 	if due then
 		ui.check.Text = row["do"]
@@ -618,6 +646,18 @@ local function bind(on: boolean)
 	lever("Brake", function()
 		S:Pull("brake")
 	end, Enum.KeyCode.B, Enum.KeyCode.ButtonB)
+	for i, row in S.cfg.buttons do
+		if row.does == "auto" then
+			lever("Auto", function()
+				S.net:Request("deck-press", { index = i, way = 1 })
+			end, Enum.KeyCode.T)
+		end
+	end
+	if #S.cfg.buttons > 0 then
+		lever("Reverse", function()
+			S:Pull("reverse")
+		end, Enum.KeyCode.X)
+	end
 	if S.cfg.view ~= "inside" then
 		lever("View", function()
 			view = if view == "outside" then "inside" else "outside"
@@ -645,10 +685,10 @@ local function bind(on: boolean)
 			actions:UnbindAction("Deck" .. name)
 		end
 	end
-	if on and not S.told and not UserInputService.TouchEnabled and S.notify then
+	if on and not S.told and (state.phase ~= "parked" or S.cfg.checks[(state.checked or 0) + 1] == nil) and not UserInputService.TouchEnabled and S.notify then
 		-- Once is enough, whoever flies alone sits down often.
 		S.told = true
-		S.notify:Show(if S.cfg.view == "inside" then "Right mouse button looks around" else "WASD steers, E and Q throttle, G wheels, F flaps, B brake, V view", "info")
+		S.notify:Show(if S.cfg.view == "inside" then (if #S.cfg.buttons > 0 then "Touch the buttons. Right mouse button looks around" else "Right mouse button looks around") else "WASD steers, E and Q throttle, G wheels, F flaps, B brake, V view", "info")
 	end
 end
 
@@ -783,7 +823,8 @@ local function screens()
 	local s = state
 	local awake = #S.cfg.checks == 0 or (s.checked or 0) > 0 or s.phase ~= "parked"
 	for _, lamp in S.lamps do
-		lamp.light.Brightness = if awake then lamp.bright else lamp.bright * 0.25
+		local on = lamp.by == "" or lit[lamp.by]
+		lamp.light.Brightness = if not on then 0 elseif awake then lamp.bright else lamp.bright * 0.25
 	end
 	local notes, tasks = {}, {}
 	for i, v in s.on do
@@ -799,6 +840,11 @@ local function screens()
 	end
 	if s.phase == "flying" and s.wheels < 0.5 and s.y < 160 and s.vy < 0 then
 		table.insert(notes, { text = "WHEELS ARE UP", tone = "amber" })
+	end
+	for i, row in S.cfg.buttons do
+		if row.does == "system" and s.flags[i] ~= true and s.phase ~= "parked" then
+			table.insert(notes, { text = string.upper(row.name) .. " OFF", tone = "amber" })
+		end
 	end
 	for _, name in S.gone do
 		table.insert(notes, { text = string.upper(name) .. " LOST", tone = "amber" })
@@ -839,8 +885,86 @@ local function screens()
 		mode = if s.phase == "parked" then "PARKED" elseif s.phase ~= "flying" then "ROLL" elseif at.climb > 6 then "CLIMB" elseif at.climb < -6 then "DESCENT" else "CRUISE",
 		advice = if s.stall then "NOSE DOWN" elseif s.phase == "flying" or s.phase == "stopped" then "" elseif s.phase == "landed" then (if s.vx > 3 then "BRAKE" else "") elseif s.vx > stall * 1.12 then "PULL UP" elseif s.vx > 20 then "FULL POWER" else "",
 	}
+	if s.auto.on or s.auto.thrust then
+		data.told = {
+			speed = if s.auto.thrust then s.auto.speed else nil,
+			heading = if s.auto.on and not s.auto.route then s.auto.heading else nil,
+			height = if s.auto.on then s.auto.height else nil,
+		}
+		data.mode = if s.auto.on then "AUTO " .. data.mode else data.mode
+	end
 	for _, screen in S.screens do
 		screen.Set(data)
+	end
+	-- What every key says: lit when it runs, amber when it is due or off.
+	local bad, some = false, ""
+	for _, note in notes do
+		bad = bad or note.tone == "red"
+		some ..= note.text
+	end
+	if some ~= warned then
+		-- Something new rings once, the lamp stays until somebody takes note of it.
+		if some ~= "" and #some > #warned and flies() and S.feel and #buttons > 0 then
+			S.feel:Cue(if bad then "alert" else "deny")
+		end
+		warned, quiet = some, if some == "" then "" else quiet
+	end
+	local wink = now % 1 < 0.6
+	for i, b in buttons do
+		local row = b.row
+		local does, on = row.does, s.flags[i] == true
+		local waits = row.check > (s.checked or 0) and S.cfg.checks[row.check] ~= nil and s.phase == "parked"
+		local set: any = { on = on }
+		if waits then
+			set.on = false
+			if row.check == (s.checked or 0) + 1 and wink then
+				set.says, set.tone, set.solid = "PRESS", "amber", true
+			end
+		elseif does == "system" then
+			set.says, set.tone = if on then "" else "OFF", "amber"
+		elseif does == "lamp" or does == "sign" or does == "wipers" then
+			set.says, set.tone = if on then "ON" else "", "cyan"
+		elseif does == "engine" then
+			set.on = s.on[row.index] == 1
+			set.says, set.tone = if s.on[row.index] == 2 then "FAULT" else "", "amber"
+		elseif does == "fire" then
+			set.says, set.tone, set.solid = if s.on[row.index] == 2 then "FIRE" else "", "red", true
+		elseif does == "auto" or does == "thrust" then
+			set.says = if s.auto[if does == "auto" then "on" else "thrust"] then "ON" else ""
+		elseif does == "route" then
+			set.says = if s.auto.on and s.auto.route then "ON" else ""
+		elseif does == "speed" or does == "heading" or does == "height" then
+			set.turned = if does == "speed" then s.auto.speed * 4 elseif does == "heading" then s.auto.heading * 7 else s.auto.height * 0.9
+		elseif does == "reverse" then
+			set.says, set.tone = if s.reverse then "REV" else "", "amber"
+		elseif does == "quiet" then
+			set.says, set.tone, set.solid = if some == "" or quiet == some and not wink then "" elseif bad then "WARN" else "CAUTION", if bad then "red" else "amber", quiet ~= some
+			set.says = if quiet == some then "" else set.says
+		elseif now - (asked[i] or -9) < 2.5 then
+			set.says, set.tone = "CALL", "cyan"
+		end
+		b.Set(set)
+	end
+end
+-- Lights of the plane itself and the signs in the cabin, whoever looks at them.
+local function shine()
+	local now = os.clock()
+	for _, f in flares do
+		local on = lit[f.row.by] == true
+		if f.row.way == "blink" then
+			on = on and now % 1.3 < 0.16
+		elseif f.row.way == "flash" then
+			local t = now % 1.7
+			on = on and (t < 0.05 or t > 0.14 and t < 0.19)
+		end
+		if on ~= f.on then
+			f.on = on
+			f.bulb.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			f.bulb.Color = if on then f.color else f.color:Lerp(Color3.fromRGB(150, 156, 160), 0.7)
+			if f.light then
+				f.light.Enabled = on
+			end
+		end
 	end
 end
 -- Hangs one of them where the layout of the cockpit says.
@@ -855,7 +979,7 @@ local function mount(deck: Instance, floor: BasePart)
 		pane.Transparency = if row.show == "glass" then 1 else 0
 		pane.CFrame = origin * CFrame.new(row.at[1], row.at[2], row.at[3]) * CFrame.Angles(0, math.pi - math.rad(row.turn), 0) * CFrame.Angles(math.rad(row.tilt), 0, 0)
 		pane.Parent = deck
-		local options: any = { density = row.density, stall = S.cfg.stall, engines = S.cfg.engines }
+		local options: any = { density = row.density, title = row.title, bare = row.bare, stall = S.cfg.stall, engines = S.cfg.engines }
 		if row.show == "glass" then
 			-- Its lines lie on the real horizon, seen from the seat.
 			local eye = pane.CFrame:PointToObjectSpace(S.eye.Position)
@@ -863,6 +987,46 @@ local function mount(deck: Instance, floor: BasePart)
 		end
 		local screen: any = S.panes:Make(pane, row.show, options)
 		table.insert(S.screens, screen)
+	end
+	for i, row in S.cfg.buttons do
+		local at_ = origin * CFrame.new(row.at[1], row.at[2], row.at[3]) * CFrame.Angles(0, math.pi - math.rad(row.turn), 0) * CFrame.Angles(math.rad(row.tilt), 0, 0)
+		local made = S.keyset:Make(deck, at_, { kind = row.kind, name = row.name, tip = row.tip, wide = row.wide, tall = row.tall, color = row.color }, function(way: number)
+			if not flies() then
+				return
+			elseif row.does == "quiet" then
+				quiet = warned
+			elseif row.does == "test" then
+				S.keyset:Test(2)
+			else
+				asked[i] = os.clock()
+			end
+			S.net:Request("deck-press", { index = i, way = way })
+		end)
+		buttons[i] = { row = row, at = at_.Position, Set = made.Set }
+	end
+	for i, row in S.cfg.flares do
+		local bulb = Instance.new("Part")
+		bulb.Name = "Flare" .. i
+		bulb.Anchored, bulb.CanCollide, bulb.CanQuery, bulb.CanTouch, bulb.CastShadow = true, false, false, false, false
+		bulb.Shape = if row.round then Enum.PartType.Ball else Enum.PartType.Block
+		bulb.Size = Vector3.new(row.size[1], row.size[2], row.size[3])
+		bulb.CFrame = origin * CFrame.new(row.at[1], row.at[2], row.at[3])
+		bulb.Material = Enum.Material.SmoothPlastic
+		local color = Color3.fromHex(row.color)
+		local light: any = nil
+		if row.way == "beam" then
+			light = Instance.new("SpotLight")
+			light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Front, 46, 60, 4
+		elseif row.way ~= "steady" then
+			light = Instance.new("PointLight")
+			light.Range, light.Brightness = 18, 3
+		end
+		if light then
+			light.Color, light.Enabled, light.Shadows = color, false, false
+			light.Parent = bulb
+		end
+		bulb.Parent = deck
+		table.insert(flares, { row = row, bulb = bulb, light = light, color = color, on = nil })
 	end
 	for i, row in S.cfg.lights do
 		local base = Instance.new("Part")
@@ -874,7 +1038,7 @@ local function mount(deck: Instance, floor: BasePart)
 		light.Color, light.Range, light.Brightness, light.Shadows = Color3.fromHex(row.color), row.range, row.bright, false
 		light.Parent = base
 		base.Parent = deck
-		table.insert(S.lamps, { light = light, bright = row.bright })
+		table.insert(S.lamps, { light = light, bright = row.bright, by = row.by })
 	end
 end
 local function animate(dt: number)
@@ -887,18 +1051,23 @@ local function animate(dt: number)
 			elseif m.by == "throttle" then (hand or s.throttle)
 			elseif m.by == "gear" then 1 - s.wheels
 			elseif m.by == "flaps" then s.flaps
+			elseif m.by == "spoilers" then s.spoilers
+			elseif m.by == "reverse" then (if s.reverse then 1 else 0)
+			elseif m.by == "trim" then at.pitch / 20
+			elseif m.by == "bank" then (if flies() then move.X else math.clamp((s.roll - at.roll) * 0.12, -1, 1))
+			elseif m.by == "wipers" then (if lit.wipers then 0.5 - 0.5 * math.cos(os.clock() * 4.2) else 0)
 			else (if s.brake then 1 else 0)
 		m.now += (to - m.now) * k
 		-- Two rows may move the same part, like a wheel that turns and slides.
 		m.group.move *= if m.way == "slide" then CFrame.new(0, 0, m.most * 0.1 * m.now)
-			elseif m.way == "spin" then CFrame.Angles(0, 0, -math.rad(m.most * m.now))
+			elseif m.way == "spin" then m.lean * CFrame.Angles(0, 0, -math.rad(m.most * m.now)) * m.lean:Inverse()
 			else CFrame.Angles(-math.rad(m.most * m.now), 0, 0)
 	end
 	for _, m in moves do
 		local g = m.group
 		if g.move then
 			for _, piece in g.list do
-				piece.part.CFrame = g.hub * g.move * piece.offset
+				piece.part.CFrame = piece.hub * g.move * piece.offset
 			end
 			g.move = nil
 		end
@@ -967,12 +1136,18 @@ function S:Init(cfg: any, ctx: any)
 	S.radio = ctx.systems["audio/voice"]
 	S.feel = ctx.systems["fx/feel"]
 	S.panes = ctx.systems["vehicle/screens"]
+	S.keyset = ctx.systems["vehicle/controls"]
 	S.world = ctx.world
 	S.screens, S.lamps, S.places, S.storms, S.gone = {}, {}, {}, {}, {}
 	S.aboard, S.mine, S.stopped, S.missing = false, false, 0, {}
 	S.net.Message:Connect(function(topic: string, d: any)
 		if topic == "deck-state" then
 			state, seen = d, os.clock()
+			for i, row in cfg.buttons do
+				if row.id ~= "" then
+					lit[row.id] = d.flags[i] == true
+				end
+			end
 		elseif topic == "deck-plan" then
 			-- Only the name of the end has changed: the land stays as it is.
 			local same = plan ~= nil and plan.flight == d.flight and #plan.strips == #d.strips and plan.strips[#plan.strips].at == d.strips[#d.strips].at
@@ -1036,6 +1211,35 @@ function S:Init(cfg: any, ctx: any)
 			if S.feel then
 				S.feel:Cue("gate")
 			end
+		elseif topic == "deck-no" and S.aboard then
+			if S.feel then
+				S.feel:Cue("deny")
+			end
+			if S.notify then
+				S.notify:Show(d.text, "info")
+			end
+		elseif topic == "deck-off" and S.aboard then
+			if S.feel then
+				S.feel:Cue("alert")
+			end
+			if S.notify then
+				S.notify:Show(d.text, "info")
+			end
+		elseif topic == "deck-chime" and S.aboard then
+			-- The two notes everybody knows from a cabin.
+			if S.feel then
+				S.feel:Note(9, 0.5)
+				task.delay(0.45, function()
+					S.feel:Note(5, 0.5)
+				end)
+			end
+			if S.notify and d.on then
+				S.notify:Show("Fasten your seat belts", "info")
+			end
+		elseif topic == "deck-cabin" and S.aboard and S.radio and S.radio:Knows("Cabin") then
+			S.radio:Say("Cabin", d.text)
+		elseif topic == "deck-cabin" and S.aboard and S.notify then
+			S.notify:Show("Cabin: " .. d.text, "info")
 		elseif topic == "deck-tower" and S.aboard and S.radio and S.radio:Knows("Tower") then
 			S.radio:Say("Tower", d.text)
 		elseif topic == "deck-tower" and S.aboard and S.notify then
@@ -1144,18 +1348,27 @@ function S:Start()
 		local group = groups[row.part]
 		if not group then
 			local list = assert(S.parts[row.part], "vehicle/deck cannot find the part " .. row.part)
+			-- The same model may stand twice, like two wheels: every piece turns
+			-- around the middle of its own one.
+			local hubs: { CFrame } = {}
 			for _, placed in area.set do
 				if placed.model == row.part then
-					local hub = floor.CFrame * CFrame.new(placed.at[1], floor.Size.Y / 2 + placed.y, placed.at[2]) * CFrame.Angles(0, -math.rad(placed.turn or 0), 0)
-					group = { list = {}, hub = hub, move = nil }
-					for _, piece in list do
-						table.insert(group.list, { part = piece.part, offset = hub:ToObjectSpace(piece.home) })
+					table.insert(hubs, floor.CFrame * CFrame.new(placed.at[1], floor.Size.Y / 2 + placed.y, placed.at[2]) * CFrame.Angles(0, -math.rad(placed.turn or 0), 0))
+				end
+			end
+			group = { list = {}, move = CFrame.identity }
+			for _, piece in list do
+				local hub = hubs[1]
+				for _, other in hubs do
+					if (other.Position - piece.home.Position).Magnitude < (hub.Position - piece.home.Position).Magnitude then
+						hub = other
 					end
 				end
+				table.insert(group.list, { part = piece.part, hub = hub, offset = hub:ToObjectSpace(piece.home) })
 			end
 			groups[row.part] = group
 		end
-		if row.by ~= "turn" and row.by ~= "pull" then
+		if row.by == "throttle" or row.by == "gear" or row.by == "flaps" or row.by == "brake" or row.by == "spoilers" or row.by == "reverse" then
 			for _, piece in group.list do
 				local click = Instance.new("ClickDetector")
 				click.MaxActivationDistance = 9
@@ -1171,7 +1384,7 @@ function S:Start()
 				end)
 			end
 		end
-		table.insert(moves, { group = group, by = row.by, way = row.way, most = row.most, now = 0 })
+		table.insert(moves, { group = group, by = row.by, way = row.way, most = row.most, lean = CFrame.Angles(math.rad(row.lean), 0, 0), now = 0 })
 	end
 	for i, row in S.cfg.checks do
 		for _, piece in if row.spot == "" and S.parts[row.part] then S.parts[row.part] else {} do
@@ -1190,7 +1403,7 @@ function S:Start()
 			or input.UserInputType == Enum.UserInputType.MouseMovement and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
 		if S.aboard and drag and view == "inside" and flies() then
 			head.yaw = math.clamp(head.yaw + input.Delta.X * 0.25, -120, 120)
-			head.up = math.clamp(head.up - input.Delta.Y * 0.2, -50, 45)
+			head.up = math.clamp(head.up - input.Delta.Y * 0.2, -50, 60)
 			head.since = os.clock()
 		end
 	end)
@@ -1210,6 +1423,7 @@ function S:Start()
 		if not S.away then
 			swing(dt)
 		end
+		shine()
 		if not S.aboard or not state or not plan then
 			return
 		end

@@ -67,7 +67,8 @@ end
 function S:Kick(degrees: number)
 	local f = S.fly
 	if f.phase == "flying" and f.y > 25 then
-		f.roll = math.clamp(f.roll + degrees, -48, 48)
+		-- A knock turns it, it does not stand in another place at once.
+		f.turn = math.clamp(f.turn + degrees * 2.6, -90, 90)
 		S.net:Send("all", "deck-kick", { roll = degrees })
 	end
 end
@@ -137,6 +138,10 @@ local function begin()
 	table.insert(S.strips, S.goal)
 	S.fly = S.rules.new(S.cfg.engines)
 	S.over, S.checked, S.halt = false, 0, nil
+	S.flags = {}
+	for i, row in S.cfg.buttons do
+		S.flags[i] = if row.check > 0 and row.check <= #S.cfg.checks then false elseif row.does == "system" then true else row.on
+	end
 	table.clear(effects)
 	for name in gone do
 		show(name, true)
@@ -158,6 +163,9 @@ local function state(): any
 		x = r(f.x), y = r(f.y), side = r(f.side), vx = r(f.vx), vy = r(f.vy), pitch = r(f.pitch), roll = r(f.roll), heading = r(f.heading),
 		throttle = r(f.throttle), flaps = f.flapsWanted, gear = r(f.gear), wheels = f.gearWanted, brake = f.brake,
 		rpm = rpm, on = on, fuel = r(f.fuel), phase = f.phase, stall = f.stall, ground = f.ground, slip = r(f.slip),
+		spoilers = r(f.spoilers), wings = f.spoilersWanted, reverse = f.reverse,
+		auto = { on = f.auto.on, thrust = f.auto.thrust, route = f.auto.route, heading = f.auto.heading, height = f.auto.height, speed = f.auto.speed },
+		flags = S.flags,
 		checked = S.checked, halt = S.halt ~= nil and not S.halt.full,
 		flight = S.flight + 1, pilot = (S:Pilot() :: any) and (S:Pilot() :: Player).UserId or 0,
 	}
@@ -350,6 +358,7 @@ local function halt(strip: any)
 	local f = S.fly
 	f.phase, f.flown, f.touch, f.top = "parked", false, nil, 0
 	f.vx, f.vy, f.throttle, f.flapsWanted, f.gearWanted, f.brake = 0, 0, 0, 0, 1, true
+	f.spoilersWanted, f.reverse, f.auto.on, f.auto.thrust = 0, false, false, false
 	for _, e in f.engines do
 		e.on = false
 	end
@@ -421,6 +430,9 @@ function S:Check(p: Player, index: number): boolean
 		return false
 	end
 	S.checked = index
+	for i, other in S.cfg.buttons do
+		S.flags[i] = S.flags[i] or other.check == index
+	end
 	for i, prompt in S.prompts do
 		prompt.Enabled = i == S.checked + 1
 	end
@@ -459,6 +471,10 @@ local function guide()
 		elseif not pilot and #S:Crew() == 1 and S:Busy(p) and S:Under() and S.rules.calm(S.fly, S.strips, S.goal.at) then
 			-- Alone on board: what is broken comes first, the wheel after that.
 			continue
+		elseif not pilot and S.fly.auto.on and not S:Busy(p) then
+			p:SetAttribute("Objective", "The autopilot flies")
+			p:SetAttribute("Hint", "Somebody has to land it, the seat in the nose is free")
+			p:SetAttribute("GoalAt", S.wheel.Position)
 		elseif not pilot then
 			p:SetAttribute("Objective", if S:Under() then "Nobody is flying!" else "Take the wheel")
 			p:SetAttribute("Hint", "The seat in the nose is free")
@@ -470,7 +486,7 @@ local function guide()
 		end
 	end
 end
-local known = { check = true, engine = true, throttle = true, flaps = true, gear = true, brake = true } :: { [string]: boolean }
+local known = { check = true, engine = true, throttle = true, flaps = true, gear = true, brake = true, spoilers = true, reverse = true } :: { [string]: boolean }
 local wants: { [string]: (any, number) -> boolean } = {
 	engine = function(f: any, value: number): boolean
 		local e = f.engines[value]
@@ -482,7 +498,8 @@ local wants: { [string]: (any, number) -> boolean } = {
 		return true
 	end,
 	throttle = function(f: any, value: number): boolean
-		f.throttle = math.clamp(value, 0, 1)
+		-- A hand on the levers takes them over.
+		f.throttle, f.auto.thrust = math.clamp(value, 0, 1), false
 		return true
 	end,
 	flaps = function(f: any, value: number): boolean
@@ -499,6 +516,18 @@ local wants: { [string]: (any, number) -> boolean } = {
 	end,
 	brake = function(f: any, value: number): boolean
 		f.brake = value >= 0.5
+		return true
+	end,
+	spoilers = function(f: any, value: number): boolean
+		f.spoilersWanted = math.clamp(math.round(value * 2) / 2, 0, 1)
+		return true
+	end,
+	reverse = function(f: any, value: number): boolean
+		local on = value >= 0.5
+		if on and (not f.ground or f.vx < 24) then
+			return false
+		end
+		f.reverse, f.throttle = on, if on then 0.8 else 0
 		return true
 	end,
 }
@@ -519,6 +548,107 @@ local function drive(p: Player, d: any): boolean
 	end
 	return done
 end
+-- Keys, switches and knobs of the cockpit. Whoever presses one that cannot do
+-- anything now hears why.
+local function tell(p: Player, text: string)
+	S.net:Send(p, "deck-no", { text = text })
+end
+local function all(topic: string, d: any)
+	for p in crew do
+		S.net:Send(p, topic, d)
+	end
+end
+local function auto(what: string, way: number): (boolean, string?)
+	local f = S.fly
+	local a = f.auto
+	if what == "auto" then
+		if a.on then
+			a.on = false
+			return true, nil
+		end
+		local no = S.rules.refuse(f, S.cfg)
+		if no then
+			return false, no
+		end
+		a.on = true
+		a.height = math.clamp(math.round(math.max(80, f.y + f.vy * 2) / 20) * 20, 60, S.cfg.ceiling)
+		a.heading = math.round(f.heading / 2) * 2
+	elseif what == "thrust" then
+		if f.ground then
+			return false, "Only in the air, on the ground your hand has the throttle"
+		end
+		a.thrust = not a.thrust
+		a.speed = S.rules.told("speed", f.vx, 0, S.cfg)
+	elseif what == "route" then
+		a.route = not a.route
+		a.heading = math.round(f.heading / 2) * 2
+	else
+		if what == "heading" then
+			a.heading = S.rules.told(what, if a.route then f.heading else a.heading, way, S.cfg)
+			a.route = false
+		else
+			a[what] = S.rules.told(what, if a[what] == 0 then (if what == "height" then f.y else f.vx) else a[what], way, S.cfg)
+		end
+	end
+	return true, nil
+end
+local function button(p: Player, d: any): boolean
+	local row = S.cfg.buttons[d.index]
+	if not row or S:Pilot() ~= p or S.over then
+		return false
+	end
+	local f = S.fly
+	local ok, why = true, nil :: string?
+	if row.check > S.checked and S.cfg.checks[row.check] and f.phase == "parked" and not S.halt then
+		if row.check ~= S.checked + 1 then
+			tell(p, "First: " .. S.cfg.checks[S.checked + 1].name)
+			return false
+		end
+		ok = S:Check(p, row.check)
+		S.flags[d.index] = ok
+	elseif row.does == "system" or row.does == "lamp" or row.does == "wipers" or row.does == "sign" then
+		S.flags[d.index] = not S.flags[d.index]
+	elseif row.does == "engine" then
+		ok = wants.engine(f, row.index)
+		if not ok then
+			local broken = f.engines[row.index] and f.engines[row.index].broken
+			local check = S.cfg.checks[S.checked + 1]
+			why = if broken then "This engine is broken" elseif check then "First: " .. check.name else "First the fuel"
+		end
+	elseif row.does == "fire" then
+		local e = f.engines[row.index]
+		ok = e ~= nil and e.on
+		if ok then
+			e.on = false
+		else
+			why = "This engine is already off"
+		end
+	elseif row.does == "reverse" then
+		ok = wants.reverse(f, if f.reverse then 0 else 1)
+		why = if ok then nil else "Only on the runway while it still rolls fast"
+	elseif row.does == "call" then
+		local belts = false
+		for i, other in S.cfg.buttons do
+			belts = belts or other.does == "sign" and S.flags[i]
+		end
+		S.net:Send(p, "deck-cabin", { text = S.rules.cabin(f, belts) })
+	elseif row.does == "tower" then
+		S.net:Send(p, "deck-tower", { text = S.rules.ground(f, S.strips) })
+	elseif row.does ~= "quiet" and row.does ~= "test" then
+		ok, why = auto(row.does, if d.way < 0 then -1 else 1)
+	end
+	if why then
+		tell(p, why)
+	end
+	if ok then
+		if row.does == "sign" then
+			all("deck-chime", { on = S.flags[d.index] })
+		end
+		S.Pressed:Fire(p, row, S.flags[d.index])
+		publish()
+	end
+	return ok
+end
 -- A lever that does not move until somebody has freed it.
 function S:Jam(what: string, on: boolean)
 	S.jammed[what] = if on then true else nil
@@ -537,16 +667,22 @@ function S:Init(cfg: any, ctx: any)
 	S.jammed, S.pieces, S.prompts, S.at = {}, {}, {}, {}
 	S.models = ctx.systems["world/models"]
 	local signal = ctx.shared["core/signal"]
-	for _, name in { "Lifted", "Touched", "Stopped", "Reset", "Fell", "Lost", "Moved", "Checked", "Halted", "Filled" } do
+	for _, name in { "Lifted", "Touched", "Stopped", "Reset", "Fell", "Lost", "Moved", "Checked", "Halted", "Filled", "Pressed" } do
 		S[name] = signal.new()
 	end
 	begin()
 	S.net:Bind("deck", { what = { kind = "string", max = 12 }, value = { kind = "number", min = 0, max = 12 } }, drive)
+	S.net:Bind("deck-press", { index = { kind = "number", min = 1, max = 64 }, way = { kind = "number", min = -1, max = 1 } }, button)
 	S.net:Bind("stick", { x = { kind = "number", min = -1, max = 1 }, y = { kind = "number", min = -1, max = 1 } }, function(p, d)
 		if S:Pilot() ~= p then
 			return false
 		end
 		stick.x, stick.y = d.x, d.y
+		if S.fly.auto.on and math.max(math.abs(d.x), math.abs(d.y)) > 0.5 then
+			-- Whoever takes the wheel flies himself.
+			S.fly.auto.on = false
+			S.net:Send(p, "deck-off", { text = "Autopilot off: you fly" })
+		end
 		return true
 	end)
 	Players.PlayerRemoving:Connect(function(p)
@@ -659,6 +795,16 @@ function S:Start()
 		-- Easy, medium or hard, chosen in the lobby.
 		local hard = S.rules.hard(ReplicatedStorage:WaitForChild("Trendforge"):GetAttribute("Level"))
 		S:Push("gust", if f.phase == "flying" then S.rules.gust(S.cfg.rough, S:Progress(), passed, hard) else nil)
+		S:Push("air", if f.phase == "flying" then S.rules.air(passed, f.vx) else nil)
+		if f.auto.on then
+			local off = S.rules.release(f)
+			if off then
+				f.auto.on = false
+				if off ~= "" then
+					all("deck-off", { text = off })
+				end
+			end
+		end
 		local event = S.rules.step(f, tick, {
 			x = stick.x, y = stick.y, pilot = pilot, assist = if pilot then S.cfg.assist elseif lone then S.cfg.alone else 0,
 		}, S.rules.sum(effects), S.strips, S.cfg)

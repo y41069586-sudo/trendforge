@@ -461,7 +461,22 @@ def soft(piece, whole):
         h = np.clip((verts[faces][:, :, 1:2] - low) / (high - low), 0, 1)
         corner = np.where((tag == i + 1)[:, None, None], c[0] + (c[-1] - c[0]) * h, corner)
     shade = light(verts, n, whole or body, piece)
-    return verts, faces, n[faces], corner * shade[faces]
+    return verts, faces, level(body, verts, faces, n[faces]), corner * shade[faces]
+
+
+def level(body, verts, faces, corners):
+    """Where a form is truly flat, its light is flat too: a rounded edge does not
+    bleed into a wall or a table top across long triangles."""
+    a, b, c = (verts[faces[:, i]] for i in range(3))
+    way = np.cross(b - a, c - a)
+    far = np.linalg.norm(way, axis=1)
+    way = way / np.maximum(far, 1e-9)[:, None]
+    calm = far > 1e-6
+    # In the middle and towards each corner the form has to look the same way.
+    for w in ((1, 1, 1), (3, 1, 1), (1, 3, 1), (1, 1, 3)):
+        there = body.slope((a * w[0] + b * w[1] + c * w[2]) / sum(w))
+        calm &= (there * way).sum(1) > 0.9996
+    return np.where(calm[:, None, None], way[:, None, :], corners).astype(F)
 
 
 def light(verts, normals, body, piece):

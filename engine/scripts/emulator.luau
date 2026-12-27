@@ -39,7 +39,7 @@ local bases: { [string]: { string } } = {
 local events = {}
 for name in
 	string.gmatch(
-		"Touched TouchEnded Triggered PromptButtonHoldBegan PromptButtonHoldEnded TriggerEnded PromptShown Changed PlayerAdded PlayerRemoving CharacterAdded CharacterRemoving Died HealthChanged OnServerEvent Heartbeat Stepped ChildAdded ChildRemoved DescendantAdded Destroying AncestryChanged Completed Ended PromptGamePassPurchaseFinished PromptProductPurchaseFinished MouseClick Seated MoveToFinished StateChanged Running Jumping OnClientEvent RenderStepped PreRender PreSimulation Activated MouseButton1Click MouseButton1Down MouseButton1Up MouseEnter MouseLeave InputBegan InputEnded InputChanged JumpRequest Event FocusLost LastInputTypeChanged",
+		"Touched TouchEnded Triggered PromptButtonHoldBegan PromptButtonHoldEnded TriggerEnded PromptShown Changed PlayerAdded PlayerRemoving CharacterAdded CharacterRemoving Died HealthChanged OnServerEvent Heartbeat Stepped ChildAdded ChildRemoved DescendantAdded Destroying AncestryChanged Completed Ended PromptGamePassPurchaseFinished PromptProductPurchaseFinished MouseClick MouseHoverEnter MouseHoverLeave Seated MoveToFinished StateChanged Running Jumping OnClientEvent RenderStepped PreRender PreSimulation Activated MouseButton1Click MouseButton1Down MouseButton1Up MouseEnter MouseLeave InputBegan InputEnded InputChanged JumpRequest Event FocusLost LastInputTypeChanged",
 		"%w+"
 	)
 do

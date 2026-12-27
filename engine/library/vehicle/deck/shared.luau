@@ -15,11 +15,17 @@ export type State = {
 	engines: { Engine }, fuel: number,
 	ground: boolean, flown: boolean, phase: string, stall: boolean,
 	hardest: number, touch: Touch?, slip: number, top: number, stuck: boolean?,
+	-- How fast it rolls and how fast the nose moves, in degrees per second.
+	turn: number, nod: number, gain: number,
+	spoilers: number, spoilersWanted: number, reverse: boolean, auto: Auto,
 }
+-- What the autopilot was told: `route` follows the way, without it the heading counts.
+export type Auto = { on: boolean, thrust: boolean, route: boolean, heading: number, height: number, speed: number }
 export type Touch = { sink: number, jolt: number, grade: string, kind: string, name: string, off: number, bounces: number }
 export type Input = { x: number, y: number, pilot: boolean, assist: number }
 export type Config = {
 	stall: number, cruise: number, power: number, ceiling: number, burn: number, strength: number, gravity: number,
+	span: number?,
 }
 -- What the ground does to wheels, to a belly, and how hard it is to hit.
 M.surfaces = {
@@ -40,6 +46,8 @@ function M.new(engines: number): State
 		throttle = 0, flaps = 0, gear = 1, flapsWanted = 0, gearWanted = 1, brake = true,
 		engines = list, fuel = 100, ground = true, flown = false, phase = "parked", stall = false,
 		hardest = 0, touch = nil, slip = 0, top = 0,
+		turn = 0, nod = 0, gain = 0, spoilers = 0, spoilersWanted = 0, reverse = false,
+		auto = { on = false, thrust = false, route = true, heading = 0, height = 0, speed = 0 },
 	}
 end
 -- The strip under the plane, or nil over open land.
@@ -100,6 +108,32 @@ function M.gust(list: { { from: number, to: number, strength: number } }, way: n
 		end
 	end
 	return {}
+end
+-- Air is never quite still. Small and slow, one feels it rather than steers against it.
+function M.air(time: number, speed: number): Effect
+	local k = math.clamp(speed / 160, 0, 1.2)
+	return {
+		roll = (math.sin(time * 0.61) + 0.6 * math.sin(time * 1.43 + 2)) * 0.9 * k,
+		pitch = (math.sin(time * 0.83 + 1) + 0.5 * math.sin(time * 2.1)) * 0.22 * k,
+	}
+end
+-- Hands of the autopilot: what it does with the stick, and with the throttle if that
+-- is its job too. It banks gently and never climbs away from its speed.
+function M.steer(s: State, dt: number, c: Config): (number, number)
+	local a = s.auto
+	if a.thrust then
+		s.throttle = math.clamp(s.throttle + ((a.speed - s.vx) * 0.02 - s.gain * 0.09) * dt, 0, 1)
+	end
+	if not a.on then
+		return 0, 0
+	end
+	local way = if a.route then math.clamp(-s.side * 0.09, -22, 22) else a.heading
+	local bank = math.clamp((way - s.heading) * 1.7, -24, 24)
+	local climb = math.clamp((a.height - s.y) * 0.16, -11, 11)
+	if s.vx < c.stall * 1.18 then
+		climb = math.min(climb, (s.vx / c.stall - 1.1) * 60)
+	end
+	return math.clamp((bank - s.roll) * 0.07 - s.turn * 0.03, -1, 1), math.clamp((climb - s.vy) * 0.11 - s.nod * 0.09, -0.8, 0.8)
 end
 -- The next place with fuel if the tank wants it. Close above the ground a pilot may
 -- use nearly all of it, higher up half of it is too late to begin.
@@ -194,10 +228,18 @@ function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }
 	local event: string? = nil
 	s.gear = approach(s.gear, s.gearWanted, dt / 3)
 	s.flaps = approach(s.flaps, s.flapsWanted, dt / 2.5)
+	if s.ground and s.throttle > 0.6 and not s.reverse then
+		-- Whoever pushes the levers forward wants to fly.
+		s.spoilersWanted = 0
+	end
+	s.spoilers = approach(s.spoilers, s.spoilersWanted, dt / 0.7)
+	if s.reverse and (not s.ground or s.vx < 16) then
+		s.reverse, s.throttle = false, 0
+	end
 	local burning = 0
 	for _, engine in s.engines do
 		local runs = engine.on and not engine.broken and s.fuel > 0
-		engine.rpm = approach(engine.rpm, if runs then 0.12 + 0.88 * s.throttle else 0, dt * (if runs then 0.45 else 0.7))
+		engine.rpm = approach(engine.rpm, if runs then 0.12 + 0.88 * s.throttle else 0, dt * (if runs then 0.12 + 0.44 * engine.rpm else 0.35))
 		burning += engine.rpm
 	end
 	-- A leak only runs while the engines pull on the line, not at a stop.
@@ -212,43 +254,68 @@ function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }
 	local cl, stalled = M.lift(alpha, s.flaps)
 	s.stall = stalled and not s.ground
 	local push, lean = M.thrust(s, c)
-	local up = c.gravity * q * cl * (1 - loss)
-	local resist = q * (1.25 * (1 + s.gear * 0.8 + s.flaps * 0.9 + (e.drag or 0)) + 0.8 * cl ^ 2)
+	if s.reverse then
+		push *= -0.55
+	end
+	-- Close above the ground the air cushions the wing: it carries more and floats.
+	local cushion = 1 - math.clamp(s.y / ((c.span or 26) * 0.9), 0, 1)
+	local up = c.gravity * q * cl * (1 - loss) * (1 - 0.55 * s.spoilers) * (1 + 0.05 * cushion)
+	local resist = q * (1.25 * (1 + s.gear * 0.8 + s.flaps * 0.9 + s.spoilers * 0.9 + (e.drag or 0)) + 0.8 * cl ^ 2 * (1 - 0.4 * cushion))
 
 	-- Turning. Without a pilot only the pull of what is broken is left.
 	local x = if input.pilot then math.clamp(input.x, -1, 1) else 0
 	local y = if input.pilot then math.clamp(input.y, -1, 1) else 0
+	local handsOn = math.abs(x) >= 0.1 or math.abs(y) >= 0.1
+	if s.auto.on or s.auto.thrust then
+		local ax, ay = M.steer(s, dt, c)
+		if s.auto.on and not s.ground and not handsOn then
+			x, y = ax, ay
+		end
+	end
 	local pull = (e.roll or 0) - lean * 9
 	if s.ground then
 		s.roll = approach(s.roll, 0, dt * 30)
+		s.turn, s.nod = 0, 0
 		s.heading += (x * 13 + pull * 0.12) * math.clamp(s.vx / 25, 0, 1) * dt
 		s.heading -= s.heading * dt * input.assist * 0.5
 		-- The nose only comes up once the wing carries something.
 		local want = if q > 0.55 then math.max(0, y) * 13 else 0
-		s.pitch = approach(s.pitch, want, dt * 9)
+		s.pitch = approach(s.pitch, want, dt * (if s.pitch > want then 5 else 7))
 	else
-		s.roll += (x * 46 + pull) * bite * dt
+		-- Something this heavy does not jump: the stick asks for a speed of turning,
+		-- the body follows and swings out.
+		local turn = (x * 40 + pull) * bite
 		if math.abs(x) < 0.1 then
-			s.roll -= s.roll * dt * (0.12 + 0.75 * input.assist)
-		end
-		s.roll = math.clamp(s.roll, -48, 48)
-		s.heading += math.deg(c.gravity * math.tan(math.rad(s.roll)) / math.max(speed, 30)) * dt
-		s.heading -= s.heading * dt * input.assist * 0.25
-		s.pitch += (y * 15 + (e.pitch or 0)) * bite * dt
-		if math.abs(y) < 0.1 then
-			s.pitch += (M.level(speed, s.flaps, loss, c) - s.pitch) * dt * 0.8 * input.assist
+			turn -= s.roll * (0.12 + 0.75 * input.assist)
 		end
 		if s.stall then
-			s.pitch -= 16 * dt
-			s.roll += (if s.roll >= 0 then 1 else -1) * 9 * dt
+			turn += (if s.roll >= 0 then 1 else -1) * 9
 		end
-		s.pitch = math.clamp(s.pitch, -28, 24)
+		s.turn += (turn - s.turn) * math.min(1, dt * 3)
+		s.roll = math.clamp(s.roll + s.turn * dt, -48, 48)
+		if math.abs(s.roll) >= 48 then
+			s.turn = 0
+		end
+		s.heading += math.deg(c.gravity * math.tan(math.rad(s.roll)) / math.max(speed, 30)) * dt
+		if not s.auto.on then
+			s.heading -= s.heading * dt * input.assist * 0.25
+		end
+		local nod = (y * 14 + (e.pitch or 0)) * bite
+		if math.abs(y) < 0.1 then
+			nod += (M.level(speed, s.flaps, loss, c) - s.pitch) * 0.8 * input.assist
+		end
+		if s.stall then
+			nod -= 16
+		end
+		s.nod += (nod - s.nod) * math.min(1, dt * 3.4)
+		s.pitch = math.clamp(s.pitch + s.nod * dt, -28, 24)
 	end
 	s.heading = math.clamp(s.heading, -40, 40)
 
 	-- Along the way of flight and across it.
 	local rise = math.rad(path)
 	local ax = (push * math.cos(math.rad(s.pitch)) - resist * math.cos(rise)) - up * math.sin(rise)
+	s.gain = ax
 	local ay = up * math.cos(rise) * math.cos(math.rad(s.roll)) + push * math.sin(math.rad(s.pitch)) - resist * math.sin(rise) - c.gravity
 	if s.ground then
 		local strip = M.over(strips, s.x, s.side)
@@ -304,7 +371,8 @@ function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }
 				s.vy = touch.sink * 0.28
 				s.y = 0.05
 			else
-				s.ground, s.vy, s.phase = true, 0, "landed"
+				-- The flaps on top of the wing come up by themselves and press it down.
+				s.ground, s.vy, s.phase, s.spoilersWanted = true, 0, "landed", 1
 			end
 		end
 	end
@@ -349,7 +417,7 @@ function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
 	elseif s.stall then
 		return "Too slow!", "Nose down, more throttle"
 	elseif s.phase == "landed" then
-		return "Brake!", "Throttle off, hold the brake"
+		return "Brake!", "Throttle off, brake and reverse"
 	end
 	-- A stop on the way comes before the end of it.
 	local pump = M.pump(s, strips)
@@ -400,5 +468,71 @@ function M.stars(touch: Touch?, whole: number, reached: boolean): number
 	n += if reached and touch.grade ~= "hard" then 1 else 0
 	n += if whole >= 0.75 and touch.grade == "soft" or whole >= 0.95 and touch.grade == "firm" then 1 else 0
 	return n
+end
+local function limps(s: State): boolean
+	for _, e in s.engines do
+		if e.broken or not e.on then
+			return true
+		end
+	end
+	return false
+end
+-- Why the autopilot will not take over right now, nil if it will.
+function M.refuse(s: State, c: Config): string?
+	if s.ground then
+		return "The autopilot only works in the air"
+	elseif s.stall or s.vx < c.stall * 1.1 then
+		return "Too slow for the autopilot"
+	elseif s.y < 45 then
+		return "Too low for the autopilot"
+	elseif math.abs(s.roll) > 32 then
+		return "Level the wings first"
+	elseif limps(s) then
+		return "The autopilot needs every engine"
+	end
+	return nil
+end
+-- When it gives the plane back: close above the ground a pilot has to land.
+function M.release(s: State): string?
+	if s.ground then
+		return ""
+	elseif s.stall then
+		return "Autopilot off: too slow!"
+	elseif limps(s) then
+		return "Autopilot off: an engine is out!"
+	elseif math.abs(s.roll) > 40 then
+		return "Autopilot off: too rough!"
+	elseif s.y < 45 and s.vy < 0 then
+		return "Autopilot off: your landing"
+	end
+	return nil
+end
+-- What a knob of the autopilot may be turned to.
+function M.told(what: string, value: number, way: number, c: Config): number
+	local step = if what == "height" then 20 elseif what == "speed" then 5 else 2
+	local least = if what == "height" then 60 elseif what == "speed" then math.ceil(c.stall * 1.2 / 5) * 5 else -38
+	local most = if what == "height" then c.ceiling elseif what == "speed" then c.cruise * 1.3 else 38
+	return math.clamp(math.round(value / step + way) * step, least, most)
+end
+-- What the cabin answers when the pilot calls.
+function M.cabin(s: State, belts: boolean): string
+	if s.ground then
+		return "Cabin is ready, Captain"
+	elseif s.stall or math.abs(s.roll) > 25 or math.abs(s.vy) > 22 then
+		return "Captain, everybody back here is screaming!"
+	elseif not belts then
+		return "All calm. May we serve the food?"
+	end
+	return "Everybody is strapped in, Captain"
+end
+-- And what the ground answers.
+function M.ground(s: State, strips: { Strip }): string
+	local to = strips[#strips]
+	if s.ground then
+		return "Runway is clear. Have a good flight"
+	end
+	local pump = M.pump(s, strips) or to
+	local far = math.max(0, pump.at - s.x)
+	return `{pump.name} is {string.format("%.1f", far / 1000)} kilometres ahead`
 end
 return M

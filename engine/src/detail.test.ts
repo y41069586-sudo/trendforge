@@ -62,6 +62,22 @@ test("a cockpit without its screens and levers is noticed", () => {
   assert.match(roughThings(bare).join(), /cockpit around/);
 });
 
+test("a cockpit needs buttons that work, soft shapes and no glass of a fighter", () => {
+  const spec = structuredClone(pilot);
+  const deck = spec.systems.find((s) => s.id === "vehicle/deck")!.config!;
+  assert.deepEqual(roughThings(spec), []);
+  (deck.screens as object[]).push({ show: "glass", at: [0, 5, -57] });
+  deck.buttons = [];
+  for (const name of ["SeatRow", "CabinLining", "Galley", "PilotSeat"])
+    delete spec.world!.site!.figures![name];
+  const found = roughThings(spec).join("\n");
+  assert.match(found, /0 buttons in the cockpit/);
+  assert.match(found, /fighter jet/);
+  assert.match(found, /plain blocks: .*SeatRow/);
+  spec.meta.pitch = "Fly a fighter through the canyon";
+  assert.doesNotMatch(roughThings(spec).join(), /green glass/);
+});
+
 test("drafts are handed to the sculptor and only worked out things come back", async () => {
   const spec = draft("CoffeeCup", "CarWheel");
   const asked = roughOf(spec);
