@@ -1,5 +1,5 @@
 # Renders the 3D shots of the "Dog" video (video/mascot/dog.py) on free runners (public repo).
-# video/mascot/dog-job.json says what to render: {"half": "0" | "1" | "", "only": "" | "hook,bug"} (see HALF and ONLY in dog.py).
+# video/mascot/dog-job.json says what to render: {"half": "0" | "1" | "", "only": "" | "hook,bug", "frames": "" | "854,5872"} (see HALF, ONLY and FRAMES in dog.py).
 name: Dog render
 on:
   push:
@@ -30,9 +30,12 @@ jobs:
       - run: |
           export HALF=$(python -c "import json;print(json.load(open('video/mascot/dog-job.json'))['half'])")
           export ONLY=$(python -c "import json;print(json.load(open('video/mascot/dog-job.json'))['only'])")
+          export FRAMES=$(python -c "import json;print(json.load(open('video/mascot/dog-job.json')).get('frames', ''))")
+          set -o pipefail
           python video/mascot/dog.py frames ${{ matrix.shard }} 40 | grep -E "FRAME|rror"
           rm -rf frames/_faces
       - uses: actions/upload-artifact@v6
+        if: always()
         with:
           name: dog-${{ matrix.shard }}
           path: frames

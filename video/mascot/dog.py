@@ -968,7 +968,7 @@ if __name__ == "__main__":
                 cam_to(30, 10, 9.6, 0.02, 0, 1.24, 80)
                 shoot(os.path.join(OUT, f"dog_{i:02d}.webp"), 92)
         sys.exit(0)
-    todo = [int(float(x) * 60) if "." in x else int(x) for x in os.environ["FRAMES"].split(",")] if os.environ.get("FRAMES") else ALL[SHARD::SHARDS]
+    todo = [int(float(x) * 60) if "." in x else int(x) for x in os.environ["FRAMES"].split(",")][SHARD::SHARDS] if os.environ.get("FRAMES") else ALL[SHARD::SHARDS]
     print("SHOTS", [(n, round(a, 2), round(b, 2)) for n, a, b, _ in SHOTS], len(ALL), "frames", flush=True)
     for f in todo:
         t, t0 = f / 60, time.time()
