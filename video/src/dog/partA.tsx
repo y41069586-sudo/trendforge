@@ -188,7 +188,7 @@ export function StepTwo({ t }: P) {
             {t < or + 0.35 && <Mid style={{ fontSize: 300, opacity: 1 - clamp((t - or - 0.15) * 8), background: "#ffffff", zIndex: 3 }}>?</Mid>}
             {t < click + 0.2 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 40, textAlign: "center", fontWeight: 900, fontSize: 74, whiteSpace: "nowrap", lineHeight: 1.05, letterSpacing: "-0.035em", color: INK, opacity: 1 - glide(t, click, click + 0.2) }}>Walk a dog until he’s<br />bigger than a bus</div>}
             <Obj n="bus" x={cr[2] * 0.5 + 190} y={lerp(218, 420, settle(t, click + 0.15, 0.7))} s={lerp(330, 470, settle(t, click + 0.15, 0.7))} k={1 - 0.0 * exp} />
-            <Pup t={t} x={cr[2] * 0.5 - 150 - 40 * exp} y={lerp(330, 592, settle(t, click + 0.15, 0.7))} h={lerp(lerp(120, 300, glide(t, walk + 0.3, q0)), 190, settle(t, click + 0.2, 0.6)) + 400 * exp} sq={-0.1 * bump(t, weird + 0.3, 0.4)} />
+            <Pup t={t} x={cr[2] * 0.5 - 150 - 40 * exp} y={lerp(330, 592, settle(t, click + 0.15, 0.7))} h={lerp(lerp(120, 300, glide(t, walk + 0.3, q0)), 190, settle(t, click + 0.2, 0.6)) + 330 * exp} sq={-0.1 * bump(t, weird + 0.3, 0.4)} />
           </Block>
           <Ring x={960} y={565} r={118} k={1 - (t - q0) / (click - q0 - 0.08)} s={spring(t, or - 0.02) * (1 - glide(t, click - 0.05, click + 0.15))} bg="#ffffff" w={20}><div style={{ position: "absolute", inset: 18, borderRadius: "50%", background: LIME, display: "grid", placeItems: "center", fontSize: 84 }}>or</div></Ring>
           <Say t={t} show="You know what to do." a={know} gap={0.17} y={118} size={96} out={weird - 0.12} />
