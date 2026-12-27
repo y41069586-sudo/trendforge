@@ -5,10 +5,12 @@
  *   npm run change -- <folder> "zurück"            needs no model, like "2", "ja", "Version 3"
  *   npm run change -- <folder>                     shows every version
  *   npm run change -- <folder> --approve           the core is good, nothing changes it any more
+ *                                                  (a shut gate needs --anyway as well)
  *   npm run change -- <folder> --grow <build>      adds the build made on top of the approved core
  *   npm run change -- <folder> --list --desk       says the ten typical wishes of its wishes.json and judges the answers
  *   npm run change -- <folder> --look --desk       takes pictures, lets a critic judge them and mends what hurts (RISEBRICK_EYES=1)
  *   npm run change -- <folder> --bench --desk      the director works on it in small steps with pictures and measures
+ *   npm run change -- <folder> --gate --desk       a core has to pass seven conditions, the director works on what fails (RISEBRICK_EYES=1)
  *   npm run change -- <folder> --play --desk       a stranger plays ten minutes of it, what bores them is changed
  *   npm run change -- <folder> --cover --desk      icon and thumbnail out of the running game (RISEBRICK_EYES=1)
  *   npm run change -- <folder> --place             builds the current version as .rbxlx
@@ -17,7 +19,7 @@
  * into the game folder. With --desk an assistant answers through files
  * (npm run desk -- next <out> [answer.json]), --paid uses the approved model.
  */
-import { appendFileSync, existsSync, mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -30,13 +32,22 @@ import {
   specOf,
 } from "../src/changes.ts";
 import type { Blueprint } from "../src/blueprint.ts";
-import { approveCore, growGame, read } from "../src/core.ts";
+import { approveCore, growGame, read, sheetOf } from "../src/core.ts";
+import { pageOf } from "../src/stylesheet.ts";
 import { slugify } from "../src/build.ts";
 import { openEyes, photograph } from "../src/eyes.ts";
 import { playerView } from "../src/player-view.ts";
 import { gatherBar } from "../src/bar.ts";
 import { makeCover } from "../src/cover.ts";
-import { benchGame, ideaIn, improveGame, playGame } from "../src/improve.ts";
+import { goThrough, type Passed, tellGate } from "../src/gate.ts";
+import type { Concept } from "../src/concept.ts";
+import {
+  benchGame,
+  gateGame,
+  ideaIn,
+  improveGame,
+  playGame,
+} from "../src/improve.ts";
 import { tryGame } from "../src/invent.ts";
 import { anthropic } from "../src/llm.ts";
 import { meter } from "../src/meter.ts";
@@ -54,11 +65,13 @@ const { values: v, positionals } = parseArgs({
     "budget-usd": { type: "string" },
     out: { type: "string" },
     approve: { type: "boolean" },
+    anyway: { type: "boolean" },
     grow: { type: "string" },
     place: { type: "boolean" },
     list: { type: "boolean" },
     look: { type: "boolean" },
     bench: { type: "boolean" },
+    gate: { type: "boolean" },
     rounds: { type: "string" },
     cover: { type: "boolean" },
     play: { type: "boolean" },
@@ -81,6 +94,12 @@ async function main([target, words]: string[]) {
     return { dir, ...tryGame(() => spec, dir) };
   };
   if (v.approve) {
+    // A shut gate is no matter of taste. A person may still decide it, by name.
+    const gate = read(folder, "gate.json") as { open?: boolean } | undefined;
+    if (gate?.open === false && !v.anyway)
+      throw Error(
+        "Das Tor ist noch zu (siehe gate.md). Erst beheben, oder bewusst freigeben: --approve --anyway",
+      );
     saveGame(
       folder,
       approveCore(
@@ -102,7 +121,15 @@ async function main([target, words]: string[]) {
     if (findings.length) throw Error(findings.join("\n"));
     return console.log(dir);
   }
-  if (!words && !v.list && !v.look && !v.bench && !v.cover && !v.play)
+  if (
+    !words &&
+    !v.list &&
+    !v.look &&
+    !v.bench &&
+    !v.gate &&
+    !v.cover &&
+    !v.play
+  )
     return console.log(describeGame(game));
 
   mkdirSync(out, { recursive: true });
@@ -173,6 +200,7 @@ async function main([target, words]: string[]) {
     if (!(await openEyes()))
       throw Error("Zum Anschauen braucht es bpy und Playwright.");
     const dir = dirOf("bench");
+    const { sheet: page } = sheetOf(folder);
     const {
       game: after,
       diary,
@@ -180,6 +208,7 @@ async function main([target, words]: string[]) {
     } = await benchGame(folder, game, {
       ...tools,
       dir,
+      ...(page ? { sheet: pageOf(page) } : {}),
       ...(v.rounds ? { rounds: Number(v.rounds) } : {}),
       ...(words ? { wanted: [words] } : {}),
     });
@@ -187,6 +216,69 @@ async function main([target, words]: string[]) {
     note(`${diary.length} Runden, Bautagebuch: ${join(dir, "diary.md")}`);
     if (findings.length)
       note("Nicht übernommen, weil es kaputtging:\n" + findings.join("\n"));
+    return note(`END version ${after.current}`);
+  }
+  if (v.gate) {
+    if (!(await openEyes()))
+      throw Error("Zum Anschauen braucht es bpy und Playwright.");
+    const concept = read(folder, "concept.json") as Concept | undefined;
+    if (!concept)
+      throw Error("Ohne concept.json weiß niemand, was versprochen war.");
+    const dir = dirOf("gate");
+    const { sheet: page } = sheetOf(folder);
+    const b = read(folder, "blueprint.json") as Blueprint | undefined;
+    const bar = await gatherBar(
+      [...game.said, specOf(folder, game).meta.pitch].join("\n"),
+      join(out, "vorbilder"),
+    ).catch(() => undefined);
+    if (!bar?.hits.length) note("Keine Bilder echter Spiele zum Vergleichen");
+    const report = (all: Passed[]) => {
+      writeFileSync(
+        join(folder, "gate.json"),
+        JSON.stringify({ open: all.at(-1)!.open, rounds: all }, null, 1) + "\n",
+      );
+      writeFileSync(join(folder, "gate.md"), tellGate(all, true) + "\n");
+    };
+    const { game: after, all } = await gateGame(
+      folder,
+      game,
+      {
+        ...tools,
+        dir: join(dir, "bench"),
+        ...(page ? { sheet: pageOf(page) } : {}),
+        ...(v.rounds ? { rounds: Number(v.rounds) } : {}),
+        pass: (spec, round) =>
+          goThrough(
+            {
+              concept,
+              bar,
+              dir,
+              ask: tools.ask,
+              local: async (stage, fn) => (note("stage " + stage), fn()),
+              save: (file, data) =>
+                writeFileSync(join(dir, file), JSON.stringify(data, null, 1)),
+            },
+            {
+              place: join(
+                places.get(JSON.stringify(spec)) ??
+                  built(spec, `v${round}`).dir,
+                "game.rbxlx",
+              ),
+              spec,
+              scenario: b?.missing.find((m) => m.serves.includes("core"))
+                ?.scenarios[0],
+            },
+            round,
+          ),
+      },
+      (going, all) => {
+        saveGame(folder, going);
+        report(all);
+      },
+      ((read(folder, "gate.json") as { rounds?: Passed[] } | undefined)
+        ?.rounds ?? []) as Passed[],
+    );
+    note(tellGate(all, true));
     return note(`END version ${after.current}`);
   }
   if (v.look || v.cover) {

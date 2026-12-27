@@ -1,0 +1,244 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import type { Concept } from "./concept.ts";
+import {
+  filmOf,
+  judge,
+  judgeRequest,
+  lineup,
+  type Looks,
+  maxRounds,
+  type Passed,
+  tellGate,
+  twentieth,
+  viewerRequest,
+  worst,
+} from "./gate.ts";
+import { openGame } from "./changes.ts";
+import { gateGame } from "./improve.ts";
+import { parseSpec } from "./spec.ts";
+import type { Visit } from "./stranger.ts";
+
+const folder = new URL(
+  "../concepts/pilot/spiele/keep-it-flying-kern/",
+  import.meta.url,
+).pathname;
+const spec = parseSpec(JSON.parse(readFileSync(folder + "spec.json", "utf8")));
+const concept = JSON.parse(
+  readFileSync(folder + "concept.json", "utf8"),
+) as Concept;
+const yes = {
+  holds: true,
+  because: "They named it in their own words",
+  change: "nothing at all",
+};
+const no = (change: string) => ({
+  holds: false,
+  because: "They said something else",
+  change,
+});
+const viewer: NonNullable<Looks["viewer"]> = {
+  doing: "Somebody mends a plane that flies",
+  why: "So that it does not fall down",
+  feeling: ["hectic"],
+  next: "Run to the smoke on the wing",
+  lost: "nowhere",
+  blocks: [],
+  usable: [],
+  way: { seen: true, because: "A light leads to the steps" },
+};
+const fine: Looks = {
+  viewer,
+  judged: { doing: yes, why: yes, feeling: yes, way: yes },
+  place: {
+    at: 3,
+    of: 6,
+    because: "Clear colours, one sees the plane",
+    lift: "More light on the plane and less grey",
+  },
+};
+const visit = (deeds: number[], news: number[]): Visit => ({
+  minutes: 5,
+  deeds: deeds.map((at) => ({ at, what: "Mend" })),
+  news: news.map((at) => ({ at, what: "new at " + at, kind: "place" })),
+  goals: [],
+  stuck: { seconds: 0, goal: "", at: 0 },
+  purchases: 0,
+  walking: 0,
+  waiting: 0,
+  coins: [],
+});
+const often = Array.from({ length: 22 }, (_, i) => 5 + i * 12);
+const counted = {
+  round: 1,
+  visits: [visit(often, [10, 150, 200])],
+  dead: [] as string[],
+};
+
+test("the film shows ten seconds of the scenario that proves the core", () => {
+  const film = filmOf(spec, spec.scenarios![0].name);
+  assert.equal(film.length, 10);
+  assert.equal(film[0].moment, "film:1@0");
+  assert.equal(film[9].moment, "film:1@99");
+});
+
+test("whoever looks first gets no hint, whoever judges sees no picture", () => {
+  const asked = viewerRequest([
+    { name: "film-1", shows: "The crew mends the wing", file: "a.png" },
+  ]);
+  const text = JSON.stringify(asked);
+  for (const word of [concept.title, concept.pitch, "mends the wing"])
+    assert.ok(!text.includes(word), word);
+  const judged = JSON.stringify(judgeRequest(concept, viewer));
+  assert.ok(judged.includes(concept.core.action));
+  assert.ok(!judged.includes(".png"));
+});
+
+test("only all seven open the gate, an unknown is no yes", () => {
+  const p = judge(spec, fine, counted);
+  // This core still has rough things of its own, the rest holds.
+  assert.deepEqual(
+    p.rows.filter((r) => !r.holds).map((r) => r.n),
+    [5],
+  );
+  assert.equal(p.open, false);
+  const clean = { ...spec, world: undefined, systems: [], custom: [] };
+  assert.equal(judge(clean as typeof spec, fine, counted).open, true);
+  const blind = judge(clean as typeof spec, {}, counted);
+  assert.equal(blind.open, false);
+  assert.equal(blind.rows[0].holds, undefined);
+});
+
+test("every condition falls by itself and names its reason", () => {
+  const falls = (
+    looks: Partial<Looks>,
+    more: object,
+    n: number,
+    why: RegExp,
+  ) => {
+    const row = judge(spec, { ...fine, ...looks }, { ...counted, ...more })
+      .rows[n - 1];
+    assert.equal(row.holds, false, row.what);
+    assert.match(row.because + row.change.join(), why);
+  };
+  const judged = fine.judged!;
+  falls(
+    { judged: { ...judged, why: no("Show the leak first") } },
+    {},
+    1,
+    /Show the leak/,
+  );
+  falls({}, { visits: [visit(often, [10])] }, 2, /22 times, nothing new/);
+  // A good toy does not excuse a game in which nothing changes.
+  falls(
+    {},
+    { visits: [visit(often, [10])], tried: "practice 0.9" },
+    2,
+    /practice 0.9/,
+  );
+  falls({ place: { ...fine.place!, at: 6 } }, {}, 3, /More light on the plane/);
+  falls({}, { dead: ["Cooler in Airfield cannot be opened"] }, 4, /Cooler/);
+  falls(
+    {
+      viewer: {
+        ...viewer,
+        blocks: [{ picture: "film-2", thing: "a box as a cow" }],
+      },
+    },
+    {},
+    5,
+    /box as a cow \(film-2\)/,
+  );
+  falls(
+    { judged: { ...judged, way: no("Light the steps") } },
+    {},
+    6,
+    /Light the steps/,
+  );
+  falls(
+    { judged: { ...judged, feeling: no("Let it shake") } },
+    {},
+    7,
+    /Let it shake/,
+  );
+});
+
+test("the three worst go on, understanding before looks", () => {
+  const p = judge(
+    spec,
+    {
+      ...fine,
+      judged: {
+        doing: yes,
+        why: no("Show the leak"),
+        way: no("Light the steps"),
+        feeling: no("Let it shake"),
+      },
+      place: { ...fine.place!, at: 6 },
+    },
+    { ...counted, dead: ["Cooler does nothing"] },
+  );
+  const three = worst(p);
+  assert.equal(three.length, 3);
+  assert.match(three[0], /Show the leak/);
+  assert.match(three[1], /Let it shake/);
+  assert.match(three[2], /Light the steps/);
+});
+
+test("nobody can tell which picture is ours", () => {
+  const dir = mkdtempSync(join(tmpdir(), "gate-"));
+  const files = ["ours", "a", "b", "c"].map((n) => {
+    writeFileSync(join(dir, n + ".png"), n);
+    return join(dir, n + ".png");
+  });
+  const row = lineup(
+    files[0],
+    { hits: files.slice(1).map((file) => ({ file })) } as never,
+    join(dir, "beside"),
+    1,
+  );
+  assert.equal(row.filter((p) => p.own).length, 1);
+  assert.ok(row.every((p) => !p.file.includes("ours")));
+});
+
+test("nothing new between the 11th and the 20th time is not good enough", () => {
+  assert.equal(twentieth([visit(often, [150, 200])]).holds, true);
+  assert.equal(twentieth([visit(often, [10, 20, 290])]).holds, false);
+  assert.equal(twentieth([]).holds, false);
+});
+
+test("six rounds, then the report says what does not hold and the bar stays", async () => {
+  const shut = judge(
+    spec,
+    { ...fine, judged: { ...fine.judged!, why: no("Show the leak") } },
+    counted,
+  );
+  const tools = {
+    ask: async () => ({}),
+    build: async () => ({ findings: [] }),
+    dir: mkdtempSync(join(tmpdir(), "gate-")),
+  };
+  const round = (n: number): Passed => ({ ...shut, round: n });
+  let asked = 0;
+  const { all } = await gateGame(
+    folder,
+    openGame(folder),
+    {
+      ...tools,
+      pass: async (_: unknown, n: number) => (asked++, round(n)),
+    } as never,
+    () => {},
+    Array.from({ length: maxRounds - 1 }, (_, i) => round(i + 1)),
+  );
+  assert.equal(asked, 1);
+  assert.equal(all.length, maxRounds);
+  const told = tellGate(all, true);
+  assert.match(
+    told,
+    /Das Tor bleibt zu, nach 6 Runden\. Die Latte wurde nicht gesenkt/,
+  );
+  assert.match(told, /was man tut und warum \| nein \| nein/);
+});

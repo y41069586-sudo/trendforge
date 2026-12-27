@@ -596,7 +596,8 @@ const light = (kind: string, color: string, range: number, power: number) => ({
 
 /** What the materials of a room ask for, unless its plan says otherwise. */
 export function joineryOf(r: Room) {
-  const rough = /Concrete|Brick|Metal|DiamondPlate|Slate|Cobblestone|Granite/;
+  const rough =
+    /Concrete|Brick|Metal|DiamondPlate|Slate|Cobblestone|Granite|Rock|Limestone|Sandstone|Pavement|Asphalt/;
   const odd = [...r.id].reduce((s, c) => s + c.charCodeAt(0), 0) % 2;
   const studs = (m: string) => m === "Plastic";
   return {
@@ -1338,15 +1339,9 @@ function door(b: Building, d: Door, put: Put, top: number, join?: Joiner) {
     const at = side * (wide / 2 - 0.5);
     for (const v of [-1, 1])
       out.push(
-        own(
-          at,
-          grip - h / 2,
-          v * 0.24,
-          [0.34, 1.1, 0.06],
-          "8a6d33",
-          "Metal",
-          { plain: true },
-        ),
+        own(at, grip - h / 2, v * 0.24, [0.34, 1.1, 0.06], "8a6d33", "Metal", {
+          plain: true,
+        }),
       );
     return out;
   };

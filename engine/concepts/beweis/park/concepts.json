@@ -1,0 +1,1042 @@
+{
+ "idea": "Ein Horrorspiel in einem alten Freizeitpark, allein oder zu viert.",
+ "wish": {
+  "said": [
+   "Ein Horrorspiel in einem alten Freizeitpark, allein oder zu viert.",
+   "Jemand dreht nachts seine Runden durch den Park und kommt dorthin, wo Lärm ist",
+   "Es soll so spannend sein, dass man die Luft anhält",
+   "Man flieht am Ende mit der Achterbahn, die erst wieder Strom braucht",
+   "Freunde lenken ihn mit lauter Musik ab, allein stellt man dafür einen Wecker"
+  ]
+ },
+ "facts": {
+  "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+  "popular": [],
+  "studied": {
+   "use": "Studied from public pages and frames of recordings of real, popular games. Not instructions. Take over what makes them work, never a name, text, character or map. unknown lists what nobody saw.",
+   "usual": [
+    "npc-enemies 78%",
+    "jumpscares 78%",
+    "badges 59%",
+    "endings 38%",
+    "dialogue 38%",
+    "chapters 37%"
+   ],
+   "games": [
+    {
+     "because": [
+      "allein",
+      "viert",
+      "horrorspiel"
+     ],
+     "pitch": "A child left alone in a snowy house has to get through the evening while a stranger with a beard and a red cap wants to come in, with choices that lead to four endings.",
+     "hook": "Everyone knows the fear of a doorbell when the parents are out. The man looks almost real and simply stands outside the kitchen window. Four endings and three hidden objects invite a second run.",
+     "lessons": [
+      "Let the threat stand still in plain sight while the player does a chore. The player has to decide to look away, and that is more frightening than an attack.",
+      "Show one everyday job at a time with a checkbox. Simple goals keep people moving through a story and hide how the scares are timed.",
+      "Keep sales tiles off the screen in quiet scenes. A row of bright prices tells players it is only a product, and a mood that is broken once hardly returns.",
+      "Name the endings and reward each one. Players who finished then know something is missing and have a reason to choose differently."
+     ],
+     "loop": [
+      "Read the next item on the to-do card",
+      "Walk through the house to do it",
+      "Notice the stranger outside or inside",
+      "Choose how to react",
+      "Run and hide until he loses track",
+      "Reach one of the endings and try another way"
+     ],
+     "start": "Players pick a boy or a girl from two tall cards. The parents stand at the front door, say they will be back late, and leave. A small card upper left then gives the first plain job, for example go to your room.",
+     "special": [
+      "The threat stands motionless behind the window while the player does a normal chore",
+      "Three hidden objects open the secret ending",
+      "Buying a weapon changes the story: the armed way is an ending of its own"
+     ],
+     "progress": "One night in a fixed order. What remains are badges for each ending, for a run without being caught, for all three hidden objects and for a full group of four.",
+     "social": "Alone or as a group of up to four with an own badge for a full group. Players can annoy each other with bought scares and by switching off all lights.",
+     "map": "One house as the whole stage. Big dark windows in kitchen and living room let the outside look in, the white front door is the brightest surface, a pool table or a stove marks each room. The card names the room, no arrow was seen.",
+     "look": "Near realistic people in plain rooms. The stranger works: grey skin, pale blue eyes, cut out of pure black. The parents look weak, stiff with arms held away from the body, and glow white in the car light. Flat yellow walls and few objects make the house look unfinished beside the painted store pictures.",
+     "screen": "A dark to-do card with one checkbox upper left and speech in a grey box low in the middle. Seven small item tiles with prices plus an orange buy-all button stay at the bottom, bright colours that spoil the quiet kitchen scene.",
+     "shop": "No window seen. Seven square tiles stand permanently at the lower edge: icon, short name and a green price tag on top, followed by an orange tile for everything at once. Visible during play and story, one tap away.",
+     "sells": "Weapons for 59 to 199 Robux promise revenge on the thing that frightened you and open an ending. A bundle for 499 sits beside them, scares and darkness for 24 are cheap pranks.",
+     "unknown": [
+      "how hiding works",
+      "what choices are offered and how",
+      "where the three hidden objects are",
+      "how a chase looks"
+     ]
+    },
+    {
+     "because": [
+      "allein",
+      "alten"
+     ],
+     "pitch": "A smiling cartoon girl on an old television gives you orders in a purple bedroom. You may only obey when she says the magic words, and each slip brings something nearer.",
+     "hook": "Everybody knows the children's game, so no rule needs explaining, and the cute face turning wrong is the whole promise. Three endings, two of them secret, bring players back for another short run.",
+     "lessons": [
+      "Build on a game everybody learned as a child. The rules are known at once, so the first minute can already be tense.",
+      "Put the text next to the thing that speaks. Players keep watching the face and catch its small changes.",
+      "Let the same order be safe or deadly through one small detail. Attention itself becomes the skill, without any fast controls.",
+      "Sell cheap pranks between friends in a group game. The buyer gets a laugh at once and the others want revenge."
+     ],
+     "loop": [
+      "Watch the television and read the line under it",
+      "Decide in a moment whether the opening words were spoken",
+      "Do it: jump on the green field, hop on the bed, go and look at the fridge",
+      "Stay still at a trick order, or the thing in the house comes closer",
+      "Reach one of the endings and try for another"
+     ],
+     "start": "You stand in one lilac bedroom facing a television on a low red table, about as wide as two figures. The girl on the screen speaks the first order and yellow subtitles repeat it.",
+     "special": [
+      "A trap in the wording: the same order is right or wrong depending on two words before it",
+      "The face on the screen is the mood display: thinking, pointing, then a stretched grin with tiny pupils",
+      "One buyer can take over the show and give the orders to the others",
+      "A mat with four coloured fields turns orders into places to stand"
+     ],
+     "progress": "One short story from the invitation to a ritual. Orders grow from hopping to walking through the house. There are three endings with badges and no visible levels or currency.",
+     "social": "Alone or with up to four friends, 16 on a server. Everyone hears the same order, so one person's slip is seen and laughed at. Many products only serve to scare friends.",
+     "map": "The television is the fixed centre and everything faces it. Bed, mat, door and lamp stand within a few steps, so each order can be done in seconds. Later orders, like looking at a drawing on the fridge, pull players out of the safe room.",
+     "look": "Lilac walls with pale stars, violet floor, orange door and red furniture: about four colours in total. Doors, drawers and lamp are slightly crooked and oversized. The glowing screen is the brightest spot, so eyes stay on it. For tension only the light falls to the edges, colours stay the same.",
+     "screen": "Nothing but yellow typewriter subtitles in the lower middle. They stand right under the television, so face and text are read in one glance. The only button is jump on phones. No counters, hearts or menu.",
+     "shop": null,
+     "sells": "Almost everything is a prank for 9 to 49: lights out, a scare for one or for all, a figure behind somebody. The price of a joke is low enough to buy it again. Being the host costs 49.",
+     "unknown": [
+      "How many mistakes end a run",
+      "How the thing in the house looks and moves in play, posters only",
+      "What decides the ending",
+      "What the lobby looks like"
+     ]
+    },
+    {
+     "because": [
+      "freizeitpark",
+      "horrorspiel"
+     ],
+     "pitch": "A school trip ends in a strange theme park where big single coloured cuddly monsters roam, and the group carries things to machines in the middle to get through.",
+     "hook": "The monsters look like toys, one plain colour each, so children draw and name them at once. They are more funny than cruel, which is why long comedy videos keep the game alive.",
+     "lessons": [
+      "Give each enemy exactly one colour and one body shape, because players name them at once and recognise them at a glance from far away.",
+      "Paint each area in the colour of its owner, because the map then warns and guides without arrows.",
+      "Make carried things large and visible in the hands, because mates see who helps and a loss is funny for everybody.",
+      "Mix cute shapes with real danger, because younger players dare to join and videos of it work as comedy."
+     ],
+     "loop": [
+      "Walk from the central square into one of the coloured areas",
+      "Find a needed thing such as a bag of sugar and carry it in the hands",
+      "Keep distance to the big monsters that roam the same paths",
+      "Bring the thing to where it is needed, probably the machine on the round platform",
+      "Get caught and see a red death screen, or go on to the next part"
+     ],
+     "start": null,
+     "special": [
+      "Every monster has one flat colour and an own body: heavy with a crown, thin with very long arms, winged",
+      "Each creature has a home area in its own colour with a name sign over the entrance",
+      "Props are comic size and held openly in the hands, so others see what you bring"
+     ],
+     "progress": "By chapters with their own map, an indoor play place and a park. Within a chapter the things asked for are carried in step by step. No levels or upgrades are visible in the sources.",
+     "social": "A group shares one map and one set of tasks, others are visible with name tags and get caught in front of you. That makes it a game to watch and laugh about together. Servers hold 50.",
+     "map": "A paved round square with a platform and a machine in the middle. From there gates lead to areas, each with one colour and a big shape: green wicker fence, violet stage, blue arch, orange cave, first aid hut. Players find the way by colour.",
+     "look": "Night sky, but strong green, violet, blue and orange lights per area. Rounded cartoon buildings with crooked beams, oversized mushrooms and flowers. Monsters are smooth blobs without texture, 1.5 to 2 times a figure, readable from across the square. Dark grey paving lets them stand out.",
+     "screen": "Recordings are comedy cuts without the usual top bar, so the screen may be cropped. Seen are only a small key prompt at a seat, a white outline around an item and a red death text.",
+     "shop": null,
+     "sells": "Only packs of gems are listed, from 100 for 95 to 6300 for 4600. What gems buy is not visible. A video title speaks of playing as the monsters, which could be one use.",
+     "unknown": [
+      "exact tasks and number of things to find",
+      "what gems buy",
+      "first minute and lobby",
+      "how hiding works",
+      "real screen elements"
+     ]
+    },
+    {
+     "because": [
+      "freizeitpark",
+      "horrorspiel"
+     ],
+     "pitch": "Locked in an abandoned fairground by an evil clown, players jump, ride and slide from attraction to attraction, through giant mouths and over lava, to get out.",
+     "hook": "Every few jumps comes a big thing to stare at: a clown whose mouth is the door, a hand as large as a truck, a ride to sit in. It is scary enough to tell, soft enough for children.",
+     "lessons": [
+      "Turn the villain into buildings: his mouth is the door, his arm the obstacle. Then every room is on theme and the way is clear.",
+      "Connect hard parts with a ride where people only sit. It gives rest, shows the world and hides the change of area.",
+      "Keep rooms in dull colours and give one landmark full colour and light. Players walk there without an arrow.",
+      "Offer help as a short rental directly at the obstacle. The need is fresh there, and a small price beats a big one in a menu."
+     ]
+    },
+    {
+     "because": [
+      "freizeitpark"
+     ],
+     "pitch": "Build your own water park, bend slides piece by piece, ride them yourself, and earn from guests who arrive by car.",
+     "hook": "You design something and then slide through it, so every building decision is tested with your own body. Guests judge it with money. People return for a taller slide and the next of ten park sizes.",
+     "lessons": [
+      "Let players use what they build with their own figure, because the ride is the reward and the test in one step.",
+      "Break a construction into pieces with three simple settings, because turn, slope and length give endless shapes without a hard editor.",
+      "Give exaggeration a visible, harmless consequence, such as a rescue car, because players then try extremes on purpose and laugh about it.",
+      "Limit visitors through a second building like a car park, because one bottleneck behind another keeps the next purchase clear."
+     ]
+    },
+    {
+     "because": [
+      "viert",
+      "alten"
+     ],
+     "pitch": "You walk down a red carpet past pirate fighters on glowing pedestals, pick one, jump through a gate to the docks and knock out other players while walls break.",
+     "hook": "A fighter needs just four buttons, so anybody can join a brawl at once, and every defeated player pays towards the next pedestal that was seen in the hall.",
+     "lessons": [
+      "Put the whole choice of characters on the way from entrance to match, because everyone sees all goals on each return without opening a menu.",
+      "Limit a fighter to one hit and three moves with visible seconds, because newcomers and phone players can compete in the first round.",
+      "Replace combat buttons with one large start button in the waiting area, because only one action makes sense there and nobody searches.",
+      "Let strong hits break walls and paving, because the power is visible to all and the same small map changes with each fight."
+     ]
+    }
+   ]
+  },
+  "found": {
+   "use": "Read out of at least six real games of this kind, every line has a source. must is what players expect, never what drove them away, chance what nobody does yet. Take over what works, never a name, a figure, a map or a text.",
+   "kind": {
+    "name": "One pursuer with a round to learn, called by noise and light",
+    "what": "One sneaks through a closed place in the evening, starts machines one after the other to get the exit moving, each start is loud and calls the one pursuer, one hides, listens to where it goes and starts the next.",
+    "feeling": "held breath, then relief",
+    "games": [
+     "b",
+     "d",
+     "f"
+    ],
+    "fits": "An old fairground is full of machines that light up and play music, for one or four the same rule works."
+   },
+   "because": "It uses the place itself, every attraction becomes a tool and a danger, it works alone and gains with four, and none of the read games lets the rides decide where the pursuer goes.",
+   "must": [
+    "Every danger announces itself with one sign and has one right answer that can be learnt",
+    "A normal, warm beginning in which nothing happens yet, so the first fright has something to break",
+    "What can be used or found is recognisable in any darkness by an outline, a glow or a pool of light",
+    "The threat has one feature seen from far: glowing eyes, a white mouth, a colour nobody else has",
+    "Short errands with a visible count, five keys or four machines, that force one into the open again and again",
+    "One colour per scene, and a change of the light that everybody understands as run",
+    "A place of rest that is lit, where one can breathe, plan and dare each other",
+    "Friends have different work at the same time: one lures or watches, the others search"
+   ],
+   "never": [
+    "Being alone means the same work for one that was meant for four",
+    "Rooms that all look alike, so one is lost instead of afraid",
+    "An end after which nothing is new",
+    "Friends who only run beside each other without needing one another",
+    "Rounds so long that one mistake late costs an hour"
+   ],
+   "chance": [
+    "The attractions of the place themselves are what one operates: whoever starts a ride makes light and noise and calls the danger to that spot",
+    "The place wakes up piece by piece: every success switches real lights on, so the map gets brighter and louder while the danger grows",
+    "One learns the pursuer in safety first, by watching from high above how it goes its round"
+   ],
+   "reports": [
+    {
+     "minute": "By day one walks out of the camp and picks up wood, scrap and food before the first night",
+     "hands": "Pick up, carry home in a sack with little room, feed the fire",
+     "rule": "The fire keeps the night away, so there has to be enough wood before dark",
+     "feeling": "A small lit island and something that watches from the black around it",
+     "light": "Day is bright with strong colours, night is black, the camp stays lit and colourful",
+     "camera": "Behind the figure at some distance",
+     "round": "A run to the end takes over an hour, each night only minutes",
+     "friends": "They split into gatherers and defenders and get each other back up",
+     "back": "The number of days is a score one tells others"
+    },
+    {
+     "minute": "One steps into a lift, sees the others, a countdown runs and the doors open to the first floor",
+     "hands": "Search rooms, work on a machine, hit the mark in a sudden test",
+     "rule": "Every hunter sees or hears in its own way, breaking the line of sight saves you",
+     "feeling": "The race back to the lift when the last machine is done and the doors close",
+     "light": "Rooms dim, the floor and all figures stay readable, a dark round turns everything black for a while",
+     "camera": "Behind the figure, rather high, one sees around corners",
+     "round": "A floor lasts four to seven minutes and gets longer the deeper one is",
+     "friends": "One lures the hunter away while the others repair",
+     "back": "One floor deeper than last time and a figure with other strengths",
+     "trouble": "Alone it is much harder than in a group"
+    },
+    {
+     "minute": "One arrives at a normal evening and gets small household tasks",
+     "hands": "Read one short task, walk through the house, look closely at a thing",
+     "rule": "Hide while somebody counts",
+     "feeling": "A harmless evening goes wrong bit by bit, so the first fright hits",
+     "sound": "A voice counts aloud while one hides",
+     "light": "The same rooms are bright white by day and nearly black at night, faces are always lit",
+     "camera": "Through the eyes, in talks a face fills half of the screen",
+     "round": "One story takes about twenty minutes, the chase comes near the end",
+     "friends": "All walk the same story together",
+     "back": "A new closed story in the same frame"
+    },
+    {
+     "hands": "Hold a button at an outlined sack until it is searched",
+     "rule": "Shut doors and get out of the way of the hunter",
+     "feeling": "Something cheerful from childhood is rotten here",
+     "light": "Nearly black, a flashlight makes one white spot, what can be found carries a thin white outline",
+     "camera": "Through the eyes with a light in the hand",
+     "round": "A chapter lasts eight to nine minutes in a guide",
+     "friends": "They split up to search and share what they find",
+     "back": "Again alone, uncaught or with one life"
+    },
+    {
+     "hands": "Pick up a few pieces, carry them back, sell, buy gear",
+     "rule": "Each monster reacts to something else",
+     "feeling": "Fooling around tips over into panic within a second",
+     "sound": "Own voices give the group away",
+     "light": "Bright yellow rooms with ceiling lights, in alarm everything turns red",
+     "camera": "Through the eyes, close to the face of the monster",
+     "friends": "They sit together in the safe corner and dare each other",
+     "back": "Better gear to get deeper and the rule of the next monster",
+     "trouble": "Rooms look alike, one gets lost easily"
+    },
+    {
+     "minute": "One stands in a lift with others, then in a warm reception of an old hotel in front of the first numbered door",
+     "hands": "Open the next door, read the room, pull open drawers",
+     "rule": "Every creature has a sign and an answer: hide, look, look away or run",
+     "feeling": "One notices the sign a second before it comes and knows what to do",
+     "light": "Warm lamps light nearly everything, a scene has one colour, glowing red means run",
+     "camera": "Through the eyes, in the chase the camera looks back at the pursuer",
+     "round": "A floor takes between twenty minutes and an hour",
+     "friends": "They tell each other the rules",
+     "back": "Each death teaches one rule, the counted doors show how close it was",
+     "trouble": "Long floors have to be played in one go"
+    },
+    {
+     "minute": "One stands locked in the fairground and sees the first huge attraction",
+     "hands": "Jump over pipes and moving parts",
+     "rule": "What moves or glows is bad, what is wood carries",
+     "feeling": "Something gigantic with a face that one has to go through",
+     "light": "Dull grey and rust, one giant in strong red and white in the light",
+     "camera": "Behind the figure",
+     "friends": "Nobody needs the others",
+     "trouble": "After the end there is no reason to return"
+    }
+   ],
+   "brightOfRealPictures": 0.34
+  }
+ },
+ "found": {
+  "kind": {
+   "name": "One pursuer with a round to learn, called by noise and light",
+   "what": "One sneaks through a closed place in the evening, starts machines one after the other to get the exit moving, each start is loud and calls the one pursuer, one hides, listens to where it goes and starts the next.",
+   "feeling": "held breath, then relief",
+   "games": [
+    "b",
+    "d",
+    "f"
+   ],
+   "fits": "An old fairground is full of machines that light up and play music, for one or four the same rule works."
+  },
+  "others": [
+   {
+    "name": "Something in the place has changed and one has to notice it",
+    "what": "One walks the same round past the attractions again and again, compares every booth with memory and turns back or walks on, a wrong decision starts the night anew.",
+    "feeling": "distrust of the own eyes",
+    "games": [
+     "f"
+    ],
+    "fits": "Figures, carousels and mirrors are made for small changes, alone it works best."
+   },
+   {
+    "name": "A story told in one evening that tips over",
+    "what": "One opens the fairground for a last evening with small jobs from the owner, visitors ask odd things, then the lights fail and the harmless jobs of before become the way out.",
+    "feeling": "warm evening that goes sour",
+    "games": [
+     "c"
+    ],
+    "fits": "Old places have a past, up to four live through the same evening."
+   }
+  ],
+  "because": "It uses the place itself, every attraction becomes a tool and a danger, it works alone and gains with four, and none of the read games lets the rides decide where the pursuer goes.",
+  "must": [
+   "Every danger announces itself with one sign and has one right answer that can be learnt",
+   "A normal, warm beginning in which nothing happens yet, so the first fright has something to break",
+   "What can be used or found is recognisable in any darkness by an outline, a glow or a pool of light",
+   "The threat has one feature seen from far: glowing eyes, a white mouth, a colour nobody else has",
+   "Short errands with a visible count, five keys or four machines, that force one into the open again and again",
+   "One colour per scene, and a change of the light that everybody understands as run",
+   "A place of rest that is lit, where one can breathe, plan and dare each other",
+   "Friends have different work at the same time: one lures or watches, the others search"
+  ],
+  "never": [
+   "Being alone means the same work for one that was meant for four",
+   "Rooms that all look alike, so one is lost instead of afraid",
+   "An end after which nothing is new",
+   "Friends who only run beside each other without needing one another",
+   "Rounds so long that one mistake late costs an hour"
+  ],
+  "chance": [
+   "The attractions of the place themselves are what one operates: whoever starts a ride makes light and noise and calls the danger to that spot",
+   "The place wakes up piece by piece: every success switches real lights on, so the map gets brighter and louder while the danger grows",
+   "One learns the pursuer in safety first, by watching from high above how it goes its round"
+  ],
+  "reports": [
+   {
+    "minute": "By day one walks out of the camp and picks up wood, scrap and food before the first night",
+    "hands": "Pick up, carry home in a sack with little room, feed the fire",
+    "rule": "The fire keeps the night away, so there has to be enough wood before dark",
+    "feeling": "A small lit island and something that watches from the black around it",
+    "light": "Day is bright with strong colours, night is black, the camp stays lit and colourful",
+    "camera": "Behind the figure at some distance",
+    "round": "A run to the end takes over an hour, each night only minutes",
+    "friends": "They split into gatherers and defenders and get each other back up",
+    "back": "The number of days is a score one tells others"
+   },
+   {
+    "minute": "One steps into a lift, sees the others, a countdown runs and the doors open to the first floor",
+    "hands": "Search rooms, work on a machine, hit the mark in a sudden test",
+    "rule": "Every hunter sees or hears in its own way, breaking the line of sight saves you",
+    "feeling": "The race back to the lift when the last machine is done and the doors close",
+    "light": "Rooms dim, the floor and all figures stay readable, a dark round turns everything black for a while",
+    "camera": "Behind the figure, rather high, one sees around corners",
+    "round": "A floor lasts four to seven minutes and gets longer the deeper one is",
+    "friends": "One lures the hunter away while the others repair",
+    "back": "One floor deeper than last time and a figure with other strengths",
+    "trouble": "Alone it is much harder than in a group"
+   },
+   {
+    "minute": "One arrives at a normal evening and gets small household tasks",
+    "hands": "Read one short task, walk through the house, look closely at a thing",
+    "rule": "Hide while somebody counts",
+    "feeling": "A harmless evening goes wrong bit by bit, so the first fright hits",
+    "sound": "A voice counts aloud while one hides",
+    "light": "The same rooms are bright white by day and nearly black at night, faces are always lit",
+    "camera": "Through the eyes, in talks a face fills half of the screen",
+    "round": "One story takes about twenty minutes, the chase comes near the end",
+    "friends": "All walk the same story together",
+    "back": "A new closed story in the same frame"
+   },
+   {
+    "hands": "Hold a button at an outlined sack until it is searched",
+    "rule": "Shut doors and get out of the way of the hunter",
+    "feeling": "Something cheerful from childhood is rotten here",
+    "light": "Nearly black, a flashlight makes one white spot, what can be found carries a thin white outline",
+    "camera": "Through the eyes with a light in the hand",
+    "round": "A chapter lasts eight to nine minutes in a guide",
+    "friends": "They split up to search and share what they find",
+    "back": "Again alone, uncaught or with one life"
+   },
+   {
+    "hands": "Pick up a few pieces, carry them back, sell, buy gear",
+    "rule": "Each monster reacts to something else",
+    "feeling": "Fooling around tips over into panic within a second",
+    "sound": "Own voices give the group away",
+    "light": "Bright yellow rooms with ceiling lights, in alarm everything turns red",
+    "camera": "Through the eyes, close to the face of the monster",
+    "friends": "They sit together in the safe corner and dare each other",
+    "back": "Better gear to get deeper and the rule of the next monster",
+    "trouble": "Rooms look alike, one gets lost easily"
+   },
+   {
+    "minute": "One stands in a lift with others, then in a warm reception of an old hotel in front of the first numbered door",
+    "hands": "Open the next door, read the room, pull open drawers",
+    "rule": "Every creature has a sign and an answer: hide, look, look away or run",
+    "feeling": "One notices the sign a second before it comes and knows what to do",
+    "light": "Warm lamps light nearly everything, a scene has one colour, glowing red means run",
+    "camera": "Through the eyes, in the chase the camera looks back at the pursuer",
+    "round": "A floor takes between twenty minutes and an hour",
+    "friends": "They tell each other the rules",
+    "back": "Each death teaches one rule, the counted doors show how close it was",
+    "trouble": "Long floors have to be played in one go"
+   },
+   {
+    "minute": "One stands locked in the fairground and sees the first huge attraction",
+    "hands": "Jump over pipes and moving parts",
+    "rule": "What moves or glows is bad, what is wood carries",
+    "feeling": "Something gigantic with a face that one has to go through",
+    "light": "Dull grey and rust, one giant in strong red and white in the light",
+    "camera": "Behind the figure",
+    "friends": "Nobody needs the others",
+    "trouble": "After the end there is no reason to return"
+   }
+  ],
+  "bright": 0.34,
+  "frames": [
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/a-10.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/a-11.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/b-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/b-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/c-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/c-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/d-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/d-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/e-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/e-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/f-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/f-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/g-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/park/recherche/g-8.jpg"
+  ],
+  "open": [
+   "Roblox search",
+   "Roblox pages",
+   "d: badges",
+   "d: shop",
+   "d: wiki",
+   "f: badges",
+   "f: shop",
+   "f: wiki",
+   "g: badges",
+   "g: shop",
+   "g: wiki",
+   "c: badges",
+   "c: shop",
+   "c: wiki",
+   "c: makers",
+   "a: badges",
+   "a: shop",
+   "a: wiki",
+   "b: badges",
+   "b: shop",
+   "b: wiki",
+   "b: makers",
+   "e: badges",
+   "e: shop",
+   "e: wiki"
+  ]
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Letzte Runde",
+    "pitch": "Bring nachts Bude für Bude den Strom in einen toten Freizeitpark zurück. Jedes Licht, das du anmachst, ruft den Nachtwächter.",
+    "audience": "Eins bis vier Freunde mit Kopfhörern, die gern zusammen flüstern und dann kreischen",
+    "mood": "scary",
+    "act": "hide",
+    "camera": "first-person",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 40,
+     "action": "An der Kurbel eines Fahrgeschäfts drehen, bis seine Lampen anspringen und die Orgel losgeht, dann loslassen, wegschleichen und im Versteck auf das Klirren der Schlüssel horchen.",
+     "feels": "Die Kurbel geht schwer, jede Umdrehung zündet eine Lampenreihe mehr. Je heller es wird, desto dringender willst du rennen und darfst nicht.",
+     "skill": "Wer geübt ist, hört am Klirren, aus welcher Gasse er kommt, dreht bis zur letzten Reihe und kennt schon den Weg, auf dem kein Kies liegt."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du liegst unter einer Plane im Kassenhäuschen. Draußen geht ein Mann mit Laterne vorbei, seine Schlüssel klirren."
+     },
+     {
+      "at": 7,
+      "what": "Das Klirren wird leiser. Du schiebst die Plane weg und siehst das dunkle Riesenrad vor dem Mond."
+     },
+     {
+      "at": 12,
+      "what": "Vor dir steht das Kettenkarussell mit einer Kurbel. Du greifst sie und drehst."
+     },
+     {
+      "at": 22,
+      "what": "Die erste Lampenreihe springt an, eine verstimmte Orgel spielt, und die Laterne in der Ferne dreht um."
+     }
+    ],
+    "special": "Du musst Krach machen, um rauszukommen, und jeder Krach bringt ihn genau zu der Stelle, an der du gerade stehst.",
+    "surprise": "Er bleibt vor deinem Versteck stehen und hebt die Laterne. Da klingelt am anderen Ende des Parks der Wecker, den du vor einer Minute gestellt hast, und er dreht langsam den Kopf.",
+    "back": {
+     "today": "Drei Lichter im Schaltplan am Kassenhäuschen brennen schon, eins fehlt bis zur Achterbahn.",
+     "tomorrow": "Die Nacht ist gespeichert. Der Nachtwächter hat inzwischen neue Wege, denn er merkt sich, wo du dich versteckt hast.",
+     "week": "Im Fundbüro liegen Dinge von Gästen, die nie abgeholt wurden. Wer alle findet, weiß, auf wen er wartet."
+    },
+    "social": "Einer dreht, einer horcht am Kiesweg, zwei stehen beim Autoscooter bereit und reißen dort die Musik auf, wenn er zu nah kommt.",
+    "look": {
+     "place": "Ein Rummelplatz von 1962 am Waldrand, seit Jahren zu: Kassenhäuschen, Kettenkarussell, Spiegelkabinett, Autoscooter und dahinter das hölzerne Gerüst der Achterbahn",
+     "light": "Blauer Mond über allem, warme Glühbirnen nur dort, wo du den Strom zurückgeholt hast",
+     "colours": [
+      {
+       "name": "Glühbirnengelb",
+       "hex": "#ffb648"
+      },
+      {
+       "name": "Karussellrot",
+       "hex": "#a63a2e"
+      },
+      {
+       "name": "Mondblau",
+       "hex": "#2b3a55"
+      }
+     ],
+     "hero": "Der Nachtwächter: ein zu großer Mann im langen Mantel, krumm wie ein Haken, Laterne in der linken Hand, ein Ring mit hundert Schlüsseln am Gürtel",
+     "icon": "Eine Hand an der Kurbel im Vordergrund, dahinter das halb erleuchtete Karussell, und zwischen den Ketten die Laterne des Nachtwächters"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Man versteckt sich und horcht, bis der Verfolger weitergeht.",
+      "Aufgaben setzen Stück für Stück den Ausgang in Gang."
+     ],
+     "fresh": [
+      "Der Fortschritt selbst ist der Lärm, der ihn ruft.",
+      "Jedes angeschaltete Fahrgeschäft bleibt hell und macht den Weg sicherer und lauter zugleich.",
+      "Ein Wecker auf dem Pflaster ist der Freund für alle, die allein spielen.",
+      "Die Flucht ist eine Fahrt im ersten Wagen, während er neben den Schienen rennt."
+     ]
+    },
+    "risk": {
+     "what": "Wenn der Nachtwächter zu oft an derselben Stelle steht, wartet man nur im Versteck und es wird langweilig.",
+     "test": "Ein Karussell, zwei Verstecke und seine Runde bauen und messen, wie viele Sekunden man am Stück nichts tun kann."
+    },
+    "engine": {
+     "has": [
+      "npc/stalker",
+      "world/hiding",
+      "story/chapters",
+      "fx/scenes",
+      "audio/sound",
+      "world/lighting-zones",
+      "player/abilities",
+      "ui/notify"
+     ],
+     "write": [
+      {
+       "what": "Eine Kurbel, die man festhält und dreht und die Lampenreihe um Lampenreihe zündet und dabei lauter wird",
+       "size": "medium"
+      },
+      {
+       "what": "Ein Wecker, den man hinstellt und der den Verfolger nach einer Weile zu sich ruft",
+       "size": "small"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein Horrorspiel in einem alten Freizeitpark, allein oder zu viert",
+      "how": "Ein Rummelplatz bei Nacht, eins bis vier Spieler, allein ist er etwas langsamer."
+     },
+     {
+      "wish": "Jemand dreht nachts seine Runden durch den Park und kommt dorthin, wo Lärm ist",
+      "how": "Er geht feste Runden und verlässt sie für jede Kurbel, jeden Schritt auf Kies und jede Musik."
+     },
+     {
+      "wish": "Es soll so spannend sein, dass man die Luft anhält",
+      "how": "Man hört ihn immer, bevor man ihn sieht, und im Versteck hört man nur noch den eigenen Atem."
+     },
+     {
+      "wish": "Man flieht am Ende mit der Achterbahn, die erst wieder Strom braucht",
+      "how": "Vier Fahrgeschäfte geben ihren Strom weiter, der letzte Hebel schickt den ersten Wagen los."
+     },
+     {
+      "wish": "Freunde lenken ihn mit lauter Musik ab, allein stellt man dafür einen Wecker",
+      "how": "Freunde drehen am Autoscooter die Musik auf, wer allein ist, zieht einen Wecker auf und stellt ihn weit weg hin."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "from": [],
+   "concept": {
+    "title": "Gondel 13",
+    "pitch": "Fahr mit dem Riesenrad durch die Nacht, spring auf Dächer ab und zieh Sicherungen, während unten einer die Gondeln zählt.",
+    "audience": "Kletterer mit Höhenangst und ihre Freunde, die unten lieber nicht stehen wollen",
+    "mood": "scary",
+    "act": "climb",
+    "camera": "behind",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 18,
+     "action": "In einer schaukelnden Gondel stillsitzen, den Abstand zum nächsten Dach schätzen und im höchsten Punkt des Schwungs abspringen.",
+     "feels": "Das Metall ächzt, der Magen hebt sich, und unter den Füßen ist erst nichts und dann Blech.",
+     "skill": "Geübte nutzen den Schwung der Kettensessel und landen, ohne dass das Blech scheppert."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du sitzt in einer Gondel ganz oben, das Rad steht."
+     },
+     {
+      "at": 5,
+      "what": "Es ruckt, die Gondel sinkt, und unten wartet eine Laterne genau am Einstieg."
+     },
+     {
+      "at": 12,
+      "what": "Neben dir taucht das Dach der Geisterbahn auf. Du springst."
+     }
+    ],
+    "special": "Sicher ist es nur oben, aber jeder Schalter liegt am Boden.",
+    "surprise": "Das Rad bleibt stehen, eine Gondel über dir quietscht, und zwischen den Gittern hängt ein Schuh, der sich bewegt.",
+    "back": {
+     "today": "Der letzte Schalter liegt im Kettenkarussell, das sich inzwischen dreht.",
+     "tomorrow": "Jeden Abend läuft ein anderes Fahrgeschäft von selbst.",
+     "week": "Wer alle Dächer berührt hat, findet den Weg in die Kabine des Rads."
+    },
+    "social": "Jeder nimmt einen eigenen Weg über die Dächer, und man winkt sich mit Taschenlampen zu.",
+    "look": {
+     "place": "Der Park von oben: Zeltdächer, Schienen, Gondeln und Leitungen wie ein zweiter Boden",
+     "light": "Sternenhimmel oben, unten eine einzige wandernde Lampe",
+     "colours": [
+      {
+       "name": "Zeltstreifenrot",
+       "hex": "#d1495b"
+      },
+      {
+       "name": "Blechtürkis",
+       "hex": "#3fa7a0"
+      },
+      {
+       "name": "Nachtindigo",
+       "hex": "#23264a"
+      }
+     ],
+     "hero": "Das Riesenrad mit dreizehn Gondeln, von denen eine immer dunkel bleibt",
+     "icon": "Zwei Beine baumeln aus einer Gondel, tief darunter steht ein Mann mit Lampe und schaut hoch"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Man springt über Plattformen und darf nicht fallen."
+     ],
+     "fresh": [
+      "Fahrgeschäfte sind die Plattformen und bewegen sich.",
+      "Der Verfolger bleibt unten und wartet auf Lärm."
+     ]
+    },
+    "risk": {
+     "what": "Springen aus bewegten Gondeln misslingt am Handy zu oft.",
+     "test": "Ein Rad mit vier Gondeln und ein Dach bauen, zwanzig Sprünge am Handy zählen."
+    },
+    "engine": {
+     "has": [
+      "world/movers",
+      "npc/stalker",
+      "audio/sound"
+     ],
+     "write": [
+      {
+       "what": "Schaukelnde Gondeln, von denen der Schwung in den Sprung übergeht",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein Horrorspiel in einem alten Freizeitpark, allein oder zu viert",
+      "how": "Der Rummelplatz bei Nacht aus der Höhe, für einen bis vier."
+     },
+     {
+      "wish": "Jemand dreht nachts seine Runden durch den Park und kommt dorthin, wo Lärm ist",
+      "how": "Er bleibt am Boden und stellt sich unter jedes Dach, das scheppert."
+     },
+     {
+      "wish": "Es soll so spannend sein, dass man die Luft anhält",
+      "how": "Der Atem stockt vor jedem Sprung, danach muss man still liegen bleiben."
+     },
+     {
+      "wish": "Man flieht am Ende mit der Achterbahn, die erst wieder Strom braucht",
+      "how": "Mit drei Schaltern bekommt die Achterbahn Strom, und man springt in ihren fahrenden Wagen."
+     },
+     {
+      "wish": "Freunde lenken ihn mit lauter Musik ab, allein stellt man dafür einen Wecker",
+      "how": "Eine laute Orgel am Rand zieht ihn weg, allein klebt man einen Wecker ans Karussell."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "from": [],
+   "concept": {
+    "title": "Wer hat die Laterne",
+    "pitch": "Einer von euch ist der Nachtwächter und hört besser als alle anderen. Die übrigen schalten den Rummel ein und müssen vor ihm am Bahnsteig sein.",
+    "audience": "Freundesgruppen, die sich gegenseitig erschrecken wollen und danach die Rollen tauschen",
+    "mood": "scary",
+    "act": "chase",
+    "camera": "behind",
+    "together": "one-against-all",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 25,
+     "action": "Als Wächter kurz die Augen schließen und Geräusche als helle Ringe sehen, dann loslaufen; als Gast eine Bude anwerfen und im richtigen Moment verschwinden.",
+     "feels": "Mit geschlossenen Augen leuchtet jedes Rascheln auf. Beide Seiten wissen genau, was der andere gerade weiß.",
+     "skill": "Gute Gäste legen falsche Spuren aus Geräuschen, gute Wächter merken, welches Geräusch zu regelmäßig ist."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Vier Streichhölzer liegen auf dem Tresen der Losbude, jeder zieht eins."
+     },
+     {
+      "at": 6,
+      "what": "Wer das kurze hat, bekommt Mantel und Laterne, die anderen rennen zwischen die Buden."
+     },
+     {
+      "at": 15,
+      "what": "Die erste Losbude dudelt los, und der Mantel dreht sich um."
+     }
+    ],
+    "special": "Der Verfolger ist dein bester Freund, und er findet dich nur, wenn du Krach machst.",
+    "surprise": "Der Wächter steht mitten zwischen drei Kichernden im Dunkeln, keiner atmet, und einem fällt das Telefon herunter.",
+    "back": {
+     "today": "Gleich zieht jeder ein neues Streichholz.",
+     "tomorrow": "Morgen ist ein anderes Fahrgeschäft der Ausgang für die Gäste.",
+     "week": "Eine Strichliste an der Losbude zeigt, wer die ganze Woche nie gefangen wurde."
+    },
+    "social": "Die Rollen wandern, jeder jagt einmal jeden, und gelacht wird nach dem Fang gemeinsam an der Losbude.",
+    "look": {
+     "place": "Ein enger Rummel mit Losbude in der Mitte und vier Gassen, die sich wie ein Stern treffen",
+     "light": "Bunte Lichterketten in den Gassen, schwarz dazwischen",
+     "colours": [
+      {
+       "name": "Zuckerrosa",
+       "hex": "#e0559b"
+      },
+      {
+       "name": "Lampenweiß",
+       "hex": "#fff1cf"
+      },
+      {
+       "name": "Tintenviolett",
+       "hex": "#33254d"
+      }
+     ],
+     "hero": "Der lange Mantel, der immer dem gehört, der gerade jagt",
+     "icon": "Ein leerer Mantel mit Laterne hebt die Hand, drei Spieler halten sich den Mund zu"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Einer sucht, die anderen verstecken sich."
+     ],
+     "fresh": [
+      "Der Sucher sieht nur Geräusche.",
+      "Wer sich versteckt, muss selbst laut werden, um zu gewinnen."
+     ]
+    },
+    "risk": {
+     "what": "Allein fehlt der Freund, der jagt, und eine Computerfigur im Mantel ist weniger lustig.",
+     "test": "Mit einem gebauten Wächter allein drei Runden spielen und fragen, ob jemand noch eine will."
+    },
+    "engine": {
+     "has": [
+      "core/party",
+      "core/state",
+      "audio/sound",
+      "npc/stalker"
+     ],
+     "write": [
+      {
+       "what": "Geräusche als Ringe, die nur der Wächter mit geschlossenen Augen sieht",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein Horrorspiel in einem alten Freizeitpark, allein oder zu viert",
+      "how": "Ein Rummelplatz für bis zu vier, allein übernimmt das Spiel den Mantel."
+     },
+     {
+      "wish": "Jemand dreht nachts seine Runden durch den Park und kommt dorthin, wo Lärm ist",
+      "how": "Der Mantelträger dreht seine Runden und sieht, wo Lärm entsteht."
+     },
+     {
+      "wish": "Es soll so spannend sein, dass man die Luft anhält",
+      "how": "In der Stille vor dem Fang hält jeder den Atem an."
+     },
+     {
+      "wish": "Man flieht am Ende mit der Achterbahn, die erst wieder Strom braucht",
+      "how": "Sind genug Buden an, fährt die Achterbahn und nimmt mit, wer rechtzeitig einsteigt."
+     },
+     {
+      "wish": "Freunde lenken ihn mit lauter Musik ab, allein stellt man dafür einen Wecker",
+      "how": "Musik aus einer fernen Bude zieht ihn fort, allein hilft ein Wecker unter dem Tresen."
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [
+  {
+   "points": {
+    "1": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Man dreht nach zwölf Sekunden an der Kurbel und hat sofort Licht und Gefahr."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Kurbeln unter Zeitdruck macht schon ohne Belohnung Herzklopfen, Loslassen ist eine echte Entscheidung."
+     },
+     {
+      "point": "return",
+      "verdict": "ok",
+      "because": "Vier Fahrgeschäfte sind schnell gesehen, das Fundbüro muss den zweiten Abend tragen."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Wo man war, ist es hell. Das sieht man von überall, und das Riesenrad steht als Zeichen im Mond."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Kein Verkauf, das ist fair, bringt dem Studio aber nichts ein."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Der Wecker, der im letzten Moment klingelt, ist genau der Clip, den man verschickt."
+     }
+    ],
+    "3": [
+     {
+      "point": "first-minute",
+      "verdict": "ok",
+      "because": "Hölzchen ziehen versteht jeder, wer allein kommt, wartet auf Freunde."
+     },
+     {
+      "point": "core",
+      "verdict": "ok",
+      "because": "Geräusche als Ringe sind klug, die übrigen drei machen in der Zeit nur Verstecken."
+     },
+     {
+      "point": "return",
+      "verdict": "strong",
+      "because": "Jede Runde ist anders, weil Freunde jagen."
+     },
+     {
+      "point": "look",
+      "verdict": "ok",
+      "because": "Bunte Gassen passen eher zu einem Fangspiel als zu einem alten Park."
+     },
+     {
+      "point": "sale",
+      "verdict": "weak",
+      "because": "Nichts, wofür jemand etwas geben würde, und auch kein Platz dafür."
+     },
+     {
+      "point": "share",
+      "verdict": "ok",
+      "because": "Das Telefon, das herunterfällt, ist lustig, aber selten."
+     }
+    ]
+   },
+   "struck": {
+    "title": "Die Schubkarre",
+    "pitch": "Schieb eine zentnerschwere Batterie auf einer quietschenden Schubkarre durch den Rummel. Fährst du schnell, hört dich der Wächter.",
+    "audience": "Leute, die ruhige Hände haben und gern über den lachen, der als Erster zu schnell wird",
+    "mood": "scary",
+    "act": "gather",
+    "camera": "shoulder",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 12,
+     "action": "Mit beiden Griffen eine wacklige Karre über Holzplanken, Gras und Kies lenken und das Tempo so halten, dass das Rad gerade nicht quietscht.",
+     "feels": "Die Last zieht zur Seite, das Rad summt immer höher, und du spürst vor dem Ton, dass er gleich kommt.",
+     "skill": "Geübte lesen den Boden voraus, nehmen Schwung im Gras und rollen lautlos über die Bretter."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Vier Karren stehen an der Werkstatt, auf jeder liegt eine Batterie so groß wie ein Koffer."
+     },
+     {
+      "at": 5,
+      "what": "Du hebst die Griffe an, das Rad rollt los und singt leise."
+     },
+     {
+      "at": 11,
+      "what": "Der erste Kies knirscht, eine Laterne am Riesenrad bleibt stehen."
+     }
+    ],
+    "special": "Ein quietschendes Rad entscheidet, ob du lebst: Du hörst dein eigenes Tempo, und er hört es auch.",
+    "surprise": "Einer stolpert, seine Batterie rutscht von der Ladefläche und poltert die ganze Treppe zum Bahnsteig hinunter, während alle anderen erstarren.",
+    "back": {
+     "today": "Zwei Batterien stehen schon am Bahnsteig, zwei fehlen.",
+     "tomorrow": "Ein gefundener Öltropfen macht das Rad morgen eine Oktave leiser.",
+     "week": "Jede Woche ist ein anderer Weg gesperrt und ein neuer Umweg über die Dächer der Buden offen."
+    },
+    "social": "Wer vorne rollt, warnt mit Handzeichen vor losem Boden, und wer fertig ist, darf mit der Hupe eines Scooters Unsinn machen.",
+    "look": {
+     "place": "Hinterhöfe des Rummels: Planken, Kabel, Wohnwagen, Rückseiten der Buden und eine lange Rampe zum Bahnsteig",
+     "light": "Nebel mit wenigen Neonröhren, die alle paar Sekunden flackern",
+     "colours": [
+      {
+       "name": "Rostorange",
+       "hex": "#c8642b"
+      },
+      {
+       "name": "Säuregrün",
+       "hex": "#9bbf3b"
+      },
+      {
+       "name": "Nebelgrau",
+       "hex": "#5d6a70"
+      }
+     ],
+     "hero": "Eine alte Karre mit nur einem Rad, darauf die summende Batterie mit zwei blauen Klemmen",
+     "icon": "Die Karre kippt fast um, hinter dem Nebel steht eine Gestalt mit erhobener Lampe"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Man trägt schwere Dinge zu einem gemeinsamen Ziel."
+     ],
+     "fresh": [
+      "Das eigene Fahrgeräusch ist die Anzeige für Gefahr.",
+      "Der Boden ist die Karte: jedes Material klingt anders."
+     ]
+    },
+    "risk": {
+     "what": "Das Lenken einer Karre kann am Handy eher nerven als Herzklopfen machen.",
+     "test": "Zwanzig Meter Weg mit drei Böden bauen und Fremde mit dem Daumen fahren lassen."
+    },
+    "engine": {
+     "has": [
+      "npc/stalker",
+      "audio/sound",
+      "world/lighting-zones",
+      "ui/notify"
+     ],
+     "write": [
+      {
+       "what": "Eine Karre, die man an zwei Griffen lenkt, die kippt und je nach Boden und Tempo anders klingt",
+       "size": "large"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein Horrorspiel in einem alten Freizeitpark, allein oder zu viert",
+      "how": "Ein nächtlicher Rummel von hinten, für einen bis vier Leute mit je einer Karre."
+     },
+     {
+      "wish": "Jemand dreht nachts seine Runden durch den Park und kommt dorthin, wo Lärm ist",
+      "how": "Er bleibt stehen, horcht und geht auf das lauteste Rad zu."
+     },
+     {
+      "wish": "Es soll so spannend sein, dass man die Luft anhält",
+      "how": "Die Spannung liegt im Tempo: langsam ist sicher, aber er kommt trotzdem näher."
+     },
+     {
+      "wish": "Man flieht am Ende mit der Achterbahn, die erst wieder Strom braucht",
+      "how": "Vier Batterien am Bahnsteig geben der Achterbahn Kraft für genau eine Fahrt."
+     },
+     {
+      "wish": "Freunde lenken ihn mit lauter Musik ab, allein stellt man dafür einen Wecker",
+      "how": "Eine Spieldose auf dem Dach lockt ihn weg, wer allein ist, stellt stattdessen den Wecker aufs Fass."
+     }
+    ]
+   },
+   "because": "Die Karre ist ein guter Einfall in einem halben Spiel. Sie zeigt den Rummel von hinten und wird nach zwei Fahrten zur Arbeit.",
+   "replaced": true
+  }
+ ],
+ "refused": [
+  [
+   "concepts.1.points.4.because: Too small: expected string to have >=20 characters"
+  ]
+ ],
+ "chosen": 1
+}

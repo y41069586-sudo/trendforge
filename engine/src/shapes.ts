@@ -21,6 +21,25 @@ export const materials = [
   "Slate",
   "Snow",
   "WoodPlanks",
+  // Checked against Enum.Material of the API dump.
+  "Asphalt",
+  "Cardboard",
+  "Carpet",
+  "CeramicTiles",
+  "ClayRoofTiles",
+  "CorrodedMetal",
+  "Ground",
+  "LeafyGrass",
+  "Leather",
+  "Limestone",
+  "Mud",
+  "Pavement",
+  "Pebble",
+  "Plaster",
+  "Rock",
+  "RoofShingles",
+  "Rubber",
+  "Sandstone",
 ] as const;
 export type Mount = "floor" | "wall" | "ceiling" | "surface" | "decal";
 const palette = {

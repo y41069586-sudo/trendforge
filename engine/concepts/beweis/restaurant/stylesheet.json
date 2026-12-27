@@ -1,0 +1,190 @@
+{
+ "idea": "Ein schmales Fenster voll Honiglicht im blauen Schnee, dahinter Umrisse, Dampf und ein Kupfertopf, der breiter ist als der Koch.",
+ "shapes": {
+  "kind": "heavy",
+  "how": "Dicke Balken, dicke Teller, dicker Tresen: Alles ist kurz, breit und an den Kanten rund geschlagen. Möbel sind von Hand gemacht, kein Hocker ist so hoch wie der nächste.",
+  "never": "Dünne Stahlbeine, Glasplatten und gerade Reihen gleicher Stühle"
+ },
+ "colours": [
+  {
+   "hex": "#f0a53a",
+   "name": "Suppengold",
+   "job": "Essen, das fertig ist: Brühe, gebratene Kruste und der Schein über dem Topf"
+  },
+  {
+   "hex": "#b8322a",
+   "name": "Lackrot",
+   "job": "Wo jetzt Hände fehlen: Klappe, Topfgriffe, Bestelltafel"
+  },
+  {
+   "hex": "#4f7fa6",
+   "name": "Schneeblau",
+   "job": "Draußen und kalt, Gäste kommen von dort und bringen es an den Mänteln mit"
+  }
+ ],
+ "quiet": [
+  {
+   "hex": "#7a5138",
+   "name": "dunkles Teeholz"
+  },
+  {
+   "hex": "#efe3cb",
+   "name": "Reispapier"
+  },
+  {
+   "hex": "#3a2b25",
+   "name": "Ruß über dem Herd"
+  }
+ ],
+ "materials": [
+  {
+   "what": "Tresen und Hocker",
+   "roblox": "Wood",
+   "wear": "Vor jedem Platz eine helle Mulde von Ellenbogen, an der Klappe Kerben von Schüsseln"
+  },
+  {
+   "what": "Töpfe",
+   "roblox": "CorrodedMetal",
+   "wear": "Kupfer mit Beulen, unten schwarz, am Rand blank gerührt"
+  },
+  {
+   "what": "Wände",
+   "roblox": "WoodPlanks",
+   "wear": "Unten Wasserflecken, darüber ein heller Streifen, wo früher ein Regal hing"
+  },
+  {
+   "what": "Kai draußen",
+   "roblox": "Cobblestone",
+   "wear": "Schnee nur dort, wo niemand läuft, vor der Tür nass und dunkel"
+  }
+ ],
+ "light": {
+  "from": "Papierlampen über dem Tresen, Glut unter den Töpfen, draußen eine einzelne Straßenlaterne im Schnee",
+  "always": "Das Teigbrett, die Töpfe und die Gesichter der Gäste",
+  "never": "Der Hafen hinter der Laterne, weil die Welt heute an der Tür aufhört",
+  "preset": "dusk",
+  "brightness": 1.2,
+  "fog": 0.2,
+  "tint": "#ffeeda"
+ },
+ "hero": {
+  "what": "Der verbeulte Kupfertopf mit Dampfwolke",
+  "outline": "Ein breiter Bauch auf drei kurzen Füßen, zwei Ohrengriffe, ein schiefer Deckel, den der Dampf anhebt",
+  "seen": "Von jedem Platz im Raum, so hoch wie die Schulter eines Spielers"
+ },
+ "screen": {
+  "thing": "Holzbrettchen an Haken, mit dickem Pinsel beschrieben, wie sie über dem Tresen hängen",
+  "title": "LuckiestGuy",
+  "body": "Nunito",
+  "panel": "#8a2620",
+  "ink": "#fff6e2",
+  "edge": "#3a1a12",
+  "corner": 12,
+  "outline": 3,
+  "lettering": 3,
+  "solid": 1,
+  "depth": 5,
+  "gloss": 0.05,
+  "variety": 0.55,
+  "caps": false,
+  "presence": "normal",
+  "frame": "tag",
+  "catalog": "cards",
+  "surface": "planks",
+  "material": "wood",
+  "numbers": "top",
+  "buttons": "right"
+ },
+ "motion": {
+  "kind": "springy",
+  "how": "Teig federt nach, Deckel hüpfen auf dem Dampf, Hocker wippen, wenn sich jemand setzt. Nur der große Topf bewegt sich nie."
+ },
+ "sound": {
+  "ground": "Blubbern in drei Tonhöhen, leises Radio, Wind an der Scheibe",
+  "five": [
+   {
+    "when": "Eine Falte sitzt",
+    "how": "Weicher Druck wie nasser Schnee, beim dritten Mal ein Plopp"
+   },
+   {
+    "when": "Tasche fällt in den Topf",
+    "how": "Ein tiefes Platsch und kurzes Zischen"
+   },
+   {
+    "when": "Neue Bestellung",
+    "how": "Ein Brettchen klackt an seinen Haken"
+   },
+   {
+    "when": "Der Topf kocht über",
+    "how": "Pfeifen, das höher wird, dann Fauchen auf der Glut"
+   },
+   {
+    "when": "Ein Gast ist satt",
+    "how": "Die leere Schüssel wird hart abgestellt, danach ein Seufzer"
+   }
+  ],
+  "silence": "Nach dem letzten Gast geht das Radio aus, und man hört nur noch das Feuer und den Schnee"
+ },
+ "traces": [
+  {
+   "where": "Am Teigbrett",
+   "thing": "FlouredHandprint",
+   "what": "Mehlabdrücke einer Hand an der Schrankkante",
+   "who": "Jemand hat sich beim Lachen festgehalten"
+  },
+  {
+   "where": "An der Wand",
+   "thing": "CrookedGuestPhotos",
+   "what": "Fotos mit Klebeband, eines hängt mit dem Gesicht nach unten",
+   "who": "Stammgäste, einer hat im Streit seins umgedreht"
+  },
+  {
+   "where": "Unter dem dritten Hocker",
+   "thing": "FoldedMenuWedge",
+   "what": "Eine gefaltete Karte unter einem zu kurzen Bein",
+   "who": "Der erste Besitzer wollte es am Montag reparieren"
+  },
+  {
+   "where": "An der Tür",
+   "thing": "DrippingCoatPile",
+   "what": "Drei nasse Mäntel auf zwei Haken, darunter eine Pfütze",
+   "who": "Gäste, die gerade sitzen"
+  },
+  {
+   "where": "Über dem Herd",
+   "thing": "DoughStuckOnBeam",
+   "what": "Ein eingetrockneter Klumpen Teig am Balken",
+   "who": "Das erste Mal, dass hier ein Topf übergekocht ist"
+  }
+ ],
+ "views": [
+  {
+   "at": "Draußen am Kai",
+   "goal": "Das eine leuchtende beschlagene Fenster",
+   "calm": "Unberührter Schnee",
+   "front": "Ein vereister Poller mit Tau",
+   "far": "Masten und eine Laterne im Schneetreiben"
+  },
+  {
+   "at": "Am Teigbrett",
+   "goal": "Der Kupfertopf unter seiner Dampfwolke",
+   "calm": "Das bemehlte Brett",
+   "front": "Die eigenen Hände mit Teig",
+   "far": "Umrisse von Gästen hinter der Scheibe"
+  },
+  {
+   "at": "Nach der Schicht am Tresen",
+   "goal": "Das neue Stück im Raum unter der Lampe",
+   "calm": "Die leere dunkle Tresenplatte",
+   "front": "Eine dampfende Schüssel für alle",
+   "far": "Schnee vor dem freigewischten Fensterfleck"
+  }
+ ],
+ "never": [
+  "Kunststofftische, Kassenbildschirme und Neonreklame",
+  "Gäste, die schimpfen oder kochende Leute anschreien",
+  "Grüne Pfeile über Töpfen",
+  "Tiere als Zutat zu sehen",
+  "Leere Wände über dem Tresen"
+ ]
+}

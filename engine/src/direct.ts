@@ -10,6 +10,7 @@ import { tryGame } from "./invent.ts";
 import { mend } from "./mend.ts";
 import { readingOf } from "./research.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
+import { pageOf } from "./stylesheet.ts";
 
 export type Directed = {
   design: Design;
@@ -21,7 +22,7 @@ export async function direct(
   o: Studio,
   design: Design,
   {
-    sheet,
+    sheet = o.sheet && pageOf(o.sheet),
     wanted,
     rounds,
     hands = handsIn(join(o.dir, "bench")),

@@ -22,6 +22,7 @@ import { complete } from "./complete.ts";
 import {
   compareGame,
   designGame,
+  rememberLook,
   lookAt,
   moodOf,
   wishes,
@@ -33,6 +34,7 @@ import { gatherBar } from "./bar.ts";
 import type { Concept } from "./concept.ts";
 import { graft, type Core } from "./core.ts";
 import { dress, feeling } from "./style.ts";
+import type { StyleSheet } from "./stylesheet.ts";
 import { compileWorld, readBrief } from "./world-plan.ts";
 import { composeDraft, unknownPlaces } from "./room-plan.ts";
 import { loadPlaces } from "./places.ts";
@@ -101,6 +103,14 @@ import { remember, searchSkills, reuse, reusableMechanic } from "./skills.ts";
 import { compileWith, inventGame, recallGame, type Lesson } from "./invent.ts";
 import { playerView, type PlayerView } from "./player-view.ts";
 import { direct as directAtBench, type Directed } from "./direct.ts";
+import {
+  goThrough,
+  maxRounds,
+  tellGate,
+  worst,
+  type Passed,
+} from "./gate.ts";
+import { tellNumbers } from "./takes.ts";
 import { simulate } from "./simulation.ts";
 import { loadLibrary } from "./library.ts";
 import { searchLibrary, searchDocs } from "./reference.ts";
@@ -215,6 +225,8 @@ export type Options = {
   /** Build only its core, or the rest around a core that was approved. */
   stage?: "core";
   core?: Core;
+  /** A style sheet that is written already, otherwise the stylist writes one. */
+  sheet?: StyleSheet;
   /** What reading real games of this kind found out. */
   found?: Findings;
   onStage?: (stage: string) => void;
@@ -807,6 +819,7 @@ export async function generate(
         [
           "place-designer",
           "reader",
+          "stylist",
           "inventor",
           "lead",
           "keeper",
@@ -814,6 +827,10 @@ export async function generate(
           "changer",
           "sculptor",
           "animator",
+          "resident",
+          "tinker",
+          "viewer",
+          "judge",
           "director",
         ].includes(agent)
       )
@@ -856,12 +873,15 @@ export async function generate(
   let unmended: string[] = [];
   /** Ten minutes of a stranger, repeated once after a repair. */
   let directed: Directed | undefined;
+  // How often the core went through the gate, and what held.
+  const gated: Passed[] = [];
   let played: { dull: string[] } | undefined;
   let verdict: Verdict | undefined;
   const studio: Studio | undefined = concept && {
     concept,
     stage: options.stage,
     core: options.core,
+    sheet: options.core?.sheet ?? options.sheet,
     found: options.found,
     said: [asked.prompt],
     folder: join(skills, "abilities"),
@@ -1611,6 +1631,47 @@ export async function generate(
               suggestion: "Change the blueprint so that this is in the game",
             });
         }
+        // Complete is not good. A core is done once somebody who knows nothing gets it.
+        if (studio?.stage === "core" && design && !issues.length && canSee()) {
+          const passed = await goThrough(
+            studio,
+            {
+              place: build.placeFile!,
+              spec,
+              scenario: design.blueprint.missing.find((m) =>
+                m.serves.includes("core"),
+              )?.scenarios[0],
+              ...(studio.take?.numbers
+                ? { tried: tellNumbers(studio.take.numbers) }
+                : {}),
+            },
+            gated.length + 1,
+          );
+          gated.push(passed);
+          save("gate.json", { open: passed.open, rounds: gated });
+          writeFileSync(join(dir, "gate.md"), tellGate(gated, true) + "\n");
+          if (!passed.open && gated.length < maxRounds) {
+            const next = await directAtBench(studio, design, {
+              wanted: worst(passed),
+              rounds: 3,
+            });
+            design = next.design;
+            if (design.spec !== draft) {
+              draft = design.spec;
+              looked.rounds++;
+              round++;
+              continue;
+            }
+            pending.push(...next.open.map((t) => "Director: " + t));
+          }
+          if (!passed.open)
+            pending.push(
+              ...passed.rows
+                .filter((r) => !r.holds)
+                .map((r) => `Gate shut: ${r.what}. ${r.because}`),
+              "The bar stays. Change the core idea or what the rows of gate.md name",
+            );
+        }
         for (const note of review.notes) {
           if (note.severity !== "block") continue;
           issues.push({
@@ -1723,6 +1784,7 @@ export async function generate(
             );
           }
           status = "local-pass";
+          if (studio) rememberLook(studio, spec);
           place = build.placeFile;
           break;
         }

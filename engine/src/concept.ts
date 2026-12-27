@@ -263,7 +263,13 @@ export function limits({ said, named }: Wish) {
         (fear ||
           isFear(readTone(raw)) ||
           /grusel|horror|scar[iy]|creepy|unheimlich/.test(text));
-    calm ||= /\bruhig|gemütlich|entspann|\bcosy|\bcozy|\bcalm|relax/.test(text);
+    // "In a quiet moment one repairs" speaks of a moment, not of a quiet game.
+    calm ||= /\bruhig|gemütlich|entspann|\bcosy|\bcozy|\bcalm|relax/.test(
+      text.replace(
+        /\b(?:ruhig\w*|calm|quiet|relaxed)\s+(?:moment|minute|augenblick|sekunde|phase|stelle|second|spot)\w*/g,
+        " ",
+      ),
+    );
   }
   return {
     no: [...no],
@@ -278,7 +284,7 @@ export function limits({ said, named }: Wish) {
 }
 
 /** Phrases that sound like a game and say nothing. */
-const filler =
+export const filler =
   /spannend\w*|aufregend\w*|episch\w*|einzigartig\w*|unvergesslich\w*|fesselnd\w*|atemberaubend\w*|immersiv\w*|mitreißend\w*|jede menge spaß|für jeden (?:etwas|was) dabei|endlose (?:möglichkeiten|stunden)|tauch\w* (?:ein|ab) in|nächste(?:s|n)? level|magische(?:s|n)? erlebnis|abwechslungsreich\w*|vielfältig\w*|\b(?:exciting|epic|unique|immersive|thrilling|unforgettable|engaging|breathtaking|captivating|endless (?:fun|possibilities|hours)|something for everyone|dive into|next level|action-packed)\b/giu;
 /** Who pays must not win against others. */
 const unfair = new Set(["power", "weapon", "admin", "troll"]);

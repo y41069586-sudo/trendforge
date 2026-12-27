@@ -13,6 +13,7 @@ import type { Concept } from "./concept.ts";
 import { pointsOf } from "./blueprint.ts";
 import { fileURLToPath } from "node:url";
 import { barRule, verdicts, type Bar } from "./bar.ts";
+import { stiff } from "./arranged.ts";
 import { thingAt } from "./detail.ts";
 import type { GameSpec } from "./spec.ts";
 
@@ -27,7 +28,7 @@ export type Picture = {
   /** Everything in the world at this moment, to look at it from elsewhere. */
   scene?: string;
 };
-type Shot = {
+export type Shot = {
   name: string;
   shows: string;
   moment: string;
@@ -248,6 +249,8 @@ export async function photograph(
   dir: string,
   /** Only the shots with these names. */
   only?: string[],
+  /** Moments nobody but the caller needs. */
+  more: Shot[] = [],
 ): Promise<Picture[]> {
   if (!existsSync(place)) throw Error("No game to look at: " + place);
   mkdirSync(dir, { recursive: true });
@@ -265,7 +268,9 @@ export async function photograph(
   const at = { cwd: engineRoot, maxBuffer: 1 << 24, timeout: 240000 };
   const plan = join(dir, "spec.json");
   writeFileSync(plan, JSON.stringify(spec));
-  const shots = shotsOf(spec).filter((s) => !only || only.includes(s.name));
+  const shots = [...shotsOf(spec), ...more].filter(
+    (s) => !only || only.includes(s.name),
+  );
   const pictures: Picture[] = [];
   // One run of the game serves everything that needs no launch.
   const groups = [
@@ -440,7 +445,10 @@ export function critiqueRequest(
   pictures: Picture[],
   before?: { pictures: Picture[]; findings: Critique["findings"] },
   bar?: Bar & { ours?: Bar["look"] },
+  /** Every picture measured against the style sheet of the game. */
+  page?: { numbers: unknown[]; off: string[] },
 ) {
+  const stands = stiff(spec);
   const site = spec.world?.site;
   return {
     task: before
@@ -457,6 +465,17 @@ export function critiqueRequest(
         ? [
             barRule,
             "beside: lay every picture next to the hits and say honestly which one a player would click. Wherever hits is the answer, a finding says what exactly lifts ours to their level: larger, more of it, stronger colour, more light, a clearer shape.",
+          ]
+        : []),
+      ...(page
+        ? [
+            "idea.look.sheet is the page this game was made from. Hold every picture against it: outlines, jobs of the colours, light, traces, the composed views, what never appears. About taste the sheet is right, not you.",
+            "page has the numbers: how much is black, how much each colour covers, strong colours of no line, calm surface. off is measured and true, every line of it is a finding, or say in because of another one why it is no fault of the game.",
+          ]
+        : []),
+      ...(stands.length
+        ? [
+            "stands was measured on the map: things in rows and at right angles as nobody leaves them. Say as a finding which of them really are loose. What is built in, bolted down or lined up on purpose may stay.",
           ]
         : []),
       "phone pictures: the two pale circles are the stick and the jump button Roblox puts there. Whatever a thumb has to read or press may not lie under them. top is no view of a player, it shows ways, gaps and empty corners.",
@@ -476,6 +495,8 @@ export function critiqueRequest(
     ...(bar?.hits.length
       ? { hits: bar.hits, measured: { hits: bar.look, ours: bar.ours } }
       : {}),
+    ...(page ? { page } : {}),
+    ...(stands.length ? { stands } : {}),
     pictures: pictures.map(({ name, shows, file }) => ({ name, shows, file })),
     ...(before
       ? { before: { pictures: before.pictures, findings: before.findings } }

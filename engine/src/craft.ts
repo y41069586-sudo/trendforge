@@ -402,7 +402,10 @@ function post(b: Bench, p: Block, [w, h, d]: V) {
   const wide = Math.max(w, d);
   const thin = Math.min(w, d);
   const sides = around(wide);
-  const stone = /Marble|Concrete|Granite|Slate|Cobblestone/.test(p.material);
+  const stone =
+    /Marble|Concrete|Granite|Slate|Cobblestone|Limestone|Sandstone|Rock|Pavement|Plaster/.test(
+      p.material,
+    );
   const edge = Math.min(0.14, thin * 0.12, h * 0.3);
   const e = edge / (thin / 2);
   const f = edge / h;
@@ -760,7 +763,7 @@ function box(b: Bench, p: Block, size: V, own: number, low: number) {
   const wood = /^Wood/.test(p.material);
   const metal = /Metal|DiamondPlate/.test(p.material);
   const stone =
-    /Marble|Concrete|Granite|Slate|Cobblestone|Brick|Sand|Ice|Snow/.test(
+    /Marble|Concrete|Granite|Slate|Cobblestone|Brick|Sand|Ice|Snow|Limestone|Rock|Pavement|Plaster/.test(
       p.material,
     );
   const r = clamp(

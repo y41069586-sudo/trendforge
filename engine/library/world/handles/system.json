@@ -1,0 +1,19 @@
+{
+  "id": "world/handles",
+  "title": "Everything answers",
+  "summary": "Gives the things of the world that look usable but belong to no task an answer of their own: a drawer opens, a switch turns its lamp off, a phone rings somebody, a chair can be sat on, a locked door says why. Each entry names a model of the map, what one does with it and the short line one reads, several lines come one after the other. It never helps or hinders a task, it makes the place real. Buttons, movement and hands come from world/touch. Server :Answered signal(player, model).",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "world/triggers", "world/touch", "ui/notify", "fx/feel"],
+  "config": {
+    "range": { "type": "number", "min": 4, "max": 12, "default": 6.5, "description": "Studs from which the button shows" },
+    "things": {
+      "type": "list", "maxItems": 60, "default": [], "description": "What answers",
+      "items": { "type": "object", "description": "Thing", "fields": {
+        "model": { "type": "string", "maxLength": 40, "description": "Model of world.site.models, every one of them that stands in the map" },
+        "act": { "type": "enum", "values": ["open", "switch", "ring", "sit", "read", "knock", "locked"], "default": "open", "description": "switch turns the lights of the thing off and on, sit is a real seat, locked rattles and says why it stays shut" },
+        "verb": { "type": "string", "maxLength": 24, "description": "What the button says, like Open or Pick up" },
+        "says": { "type": "list", "maxItems": 5, "default": [], "description": "What one finds, hears or reads, one after the other", "items": { "type": "string", "maxLength": 90, "description": "Line" } }
+      } }
+    }
+  }
+}

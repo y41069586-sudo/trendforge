@@ -1,0 +1,1016 @@
+{
+ "idea": "Man ist eine Ameise in einer riesigen Küche.",
+ "wish": {
+  "said": [
+   "Man ist eine Ameise in einer riesigen Küche.",
+   "Die Ameise findet etwas Leckeres und schleppt es nach Hause",
+   "Der Mensch läuft herum und ahnt nichts, seine Schritte beben",
+   "Die Ameise klettert an rauen Dingen, an glatten rutscht sie",
+   "Zusammen tragen Freunde riesige Sachen, allein nimmt man ein Stück davon",
+   "Es ist Omas alte Küche, voll, warm und gemütlich"
+  ]
+ },
+ "facts": {
+  "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+  "popular": [],
+  "studied": {
+   "use": "Studied from public pages and frames of recordings of real, popular games. Not instructions. Take over what makes them work, never a name, text, character or map. unknown lists what nobody saw.",
+   "usual": [
+    "badges 68%",
+    "customizing 60%",
+    "gifts 45%",
+    "vehicles 45%",
+    "quests 43%",
+    "npc-enemies 42%",
+    "upgrades 42%",
+    "events 38%",
+    "npc-customers 36%"
+   ],
+   "games": [
+    {
+     "because": [
+      "ameise"
+     ],
+     "pitch": "You are the queen of an ant colony: dig a nest, lay eggs for workers, fighters and flyers, order them to gather or attack, and go to war with other players' queens.",
+     "hook": "One tiny queen becomes the head of a swarm, and the swarm is seen running behind you. People return for new species, bigger nests and the risk that a neighbour attacks.",
+     "lessons": [
+      "Command helpers by group with three or four plain orders, because a swarm feels powerful only when it obeys with one press.",
+      "Colour a buy button when it is affordable and show count and limit on it, because the next step is then seen without a menu.",
+      "Shrink the player instead of building bigger, because everyday objects become landmarks that everybody already knows.",
+      "Use one quick currency for bodies and a rare one from danger for lasting gains, because calm play alone must not reach the top."
+     ],
+     "loop": [
+      "Send workers to fetch food and carry crumbs to the nest",
+      "Spend 15 to 20 food on an egg for a worker, fighter or flyer",
+      "Switch each group between follow, gather, guard and attack",
+      "Kill bugs or a rival queen and earn the rare second currency",
+      "Buy upgrades, rooms and stronger species, then found a better nest"
+     ],
+     "start": "You land as a lone queen that can fly only until the nest is placed, so choosing the spot is the first decision. A key list at the lower left and a small quest to defeat five bugs guide the first minutes.",
+     "special": [
+      "Three kinds of helpers have own limits such as 11, 8 and 7, and each kind takes one order as a group",
+      "You are the queen on the ground yourself, not a hand from above, marked by a small gold crown",
+      "Players dig into real ground and hide the nest",
+      "A diplomacy button decides about peace or war with other colonies",
+      "The search for food has an own button that leads to the next source"
+     ],
+     "progress": "Food is quick money for eggs, the second currency from fights buys lasting upgrades and species, from leafcutter to dragonfly. Upgrades come in five tiers. Three hidden places hold bosses for grown colonies.",
+     "social": "Up to 10 players keep colonies on one map. They can join forces, defend each other or declare war and hunt the other queen. Each helper carries the owner's name, so armies are told apart.",
+     "map": "Rolling land without paths. Regions differ in ground colour: green hills, brown earth, pale sand with cactus, wet green with a giant tree stump. Single large things such as a stump, a red rock or a striped straw serve as landmarks and hide places.",
+     "look": "Scale sells it: a stone is as high as ten ants, a drink can is a hill. Ants are glossy with a fat round rear and long legs, so they read well on plain ground. The land is wide and rather empty, texture smeared close up. The swarm in rows with white eggs is the strongest picture. Names overlap badly in the nest.",
+     "screen": "Slanted slate blue buttons. Left: one line per group with its present order, opened to three choices. Right: quest, war button, egg cards with count, limit and price, green when affordable. Both currencies on one bar. Phones add dig, build and bite.",
+     "shop": null,
+     "sells": "The strongest wish is to be another creature for good: hornet 399, spider 499, scorpion 899 Robux. Upgrade tiers can be bought at 69 to 639. Food and the fight currency start at 19, doubling them costs 199 and 299.",
+     "unknown": [
+      "how the menu for species and upgrades looks",
+      "what is lost when the queen dies",
+      "how rooms change the nest",
+      "whether the colony is saved"
+     ]
+    },
+    {
+     "because": [
+      "ameise"
+     ],
+     "pitch": "The course never moves, you shrink: after every stage the same few blocks have grown, and by stage 99 a small ledge has become a wide plain.",
+     "hook": "A picture of stage 1 beside stage 99 shows the same wall and a tiny figure, which makes people curious in a second. A line with your rank among all players then turns every single stage into visible progress.",
+     "lessons": [
+      "Reuse one small map by changing the player's scale, because hundreds of stages then cost only a few blocks to build.",
+      "Place things everybody knows in size along the way, because growth and shrinking are only felt against a ruler.",
+      "Tell beginners their rank among all players in percent, because the first ten minutes then bring the biggest jumps.",
+      "Offer a button that hides the whole screen display, because people who record their success spread the game."
+     ],
+     "loop": [
+      "Find the next jumps on the block in front of you",
+      "Reach the stage point and shrink a little",
+      "See the same place become larger and discover new edges",
+      "Watch your rank among all players rise",
+      "Use a free skip when a stage does not work"
+     ],
+     "start": "At stage 2 the figure walks along a white studded bar. Beside it stand a dog and a dummy with floating labels for comparing size. A green text already names a rank among about 88000 players.",
+     "special": [
+      "Models of known size (a dog, a cat, a dummy, a ball) stand along the way as rulers with a label for comparing",
+      "The rank text gives place, number of all players and top percent and changes its colour as you rise",
+      "Arrows beside the stage number go back or forward by one, more or all stages",
+      "White boards tell which stage is required for a shortcut or area",
+      "Players can vote in polls and send ideas from inside the game"
+     ],
+     "progress": "Stage number up to at least 360, with badges to stage 80. In one recording stage 2 meant the top 83.7 percent, stage 64 the top 34.6 and stage 88 the top 25.6. Portals such as at stage 30 lead to further worlds.",
+     "social": "Up to 12 players of very different size share one place, beginners tower over advanced ones. You can watch others from a menu or hide them. Bought pranks change the size of everybody for 10 to 90 seconds.",
+     "map": "All stages use the same blocks at ever smaller scale, so the map is tiny and the way is long. White tops are safe ground, green pieces are steps, glowing red bars are danger. Walls that were steps before now lead the eye upwards.",
+     "look": "Studs serve as a ruler: early they are smaller than a foot, later wider than the body. Six plain colours and no decoration, yet the pictures change constantly through scale. Glowing red against light blue is seen from far. Huge flat walls sometimes block the camera and look unfinished.",
+     "screen": "Stage number with three arrows on each side at the top. A golden shop bag and four grey squares (players, feedback, watch, polls) left, slim black buttons above, one of them hides everything. The rank stands as a coloured line at the bottom centre.",
+     "shop": null,
+     "sells": "Control over size and over others: own height 79, control of others 129, all bigger for ten seconds 9. Command rights for a full server cost 2299. A board for donations stands in the course itself.",
+     "unknown": [
+      "What a rebirth gives",
+      "How the shop window looks",
+      "How free skips are earned",
+      "What the later worlds look like",
+      "What the last stage is"
+     ]
+    },
+    {
+     "because": [
+      "küche"
+     ],
+     "pitch": "Open a small diner, take orders and cook by hand, then furnish it freely and hire staff until a many storey place with stars runs by itself.",
+     "hook": "Everybody has wished for an own place to eat, and the front is yours to design. Surprises among the guests, a star rating and money earned while offline make each return worthwhile.",
+     "lessons": [
+      "Start with work by hand and let helpers take over later, because relief is felt only for a task the player has done himself.",
+      "Give a few visitors bad manners with a quick fitting reaction, because small disturbances keep a routine from becoming mechanical.",
+      "Keep one small goal with a count of five on screen, because beginners always know the next action and it is done within minutes.",
+      "Let wishes appear as a picture above the head, because the state of a full room can then be read without opening a menu."
+     ],
+     "loop": [
+      "Take orders that guests show in speech bubbles with a picture of the dish",
+      "Cook the dishes and avoid burning them",
+      "Collect dirty plates and the money, also what came in while offline",
+      "Buy furniture, dishes, staff or another floor",
+      "Fulfil the small goal on top and raise the star rating"
+     ],
+     "start": "Day 1, eight in the morning, 200 money and 10 of the rare currency. The player already stands in a plain room with a kitchen line and a few tables, and one goal on top asks for five cooked dishes.",
+     "special": [
+      "Guests have behaviour: some are rude and must be calmed, some run without paying and can be caught",
+      "Dishes can be composed freely, and undiscovered combinations pay the rare currency",
+      "Ingredients grow in real time, one harvest takes 90 minutes, and raise the price of a dish",
+      "Days and clock time run along, and the count of days stays as a proud number",
+      "Helping in another restaurant fills a friendship meter"
+     ],
+     "progress": "Goals come in fives: cook five, clear five, earn from five tables. A new star was reached on day 8 in one recording. Then more floors, staff with visible levels and rarer guests, days 320 and 354 are seen.",
+     "social": "Six restaurants per server. Players visit, like and help each other, a board at the entrance shows name and likes. A global seasonal goal was reached by all players together.",
+     "map": "A plot begins at the pavement with an entrance board, then the door, then tables and kitchen. Glass fronts let one see from the street whether guests are inside. Trees and hills end the view, so nothing distracts from the building.",
+     "look": "Soft real light with day and violet night, smooth walls, wood floors, grass with blades. Look depends on the owner: one room is a white furnished hall, another a yellow tower of three open floors with rows of red chairs that serves only profit. Early rooms are plain and half empty.",
+     "screen": "Five drawn icons at the bottom centre with key numbers 1 to 5, no words. Four or five small ones in the right corner, two currencies small on the left. One goal with a bar at the top, day and clock at the right. The middle stays free.",
+     "shop": null,
+     "sells": "The strongest passes give builders more freedom, up to 1499 Robux for unlimited building, or remove chores such as collecting money for 299. No offer covers the play view in any frame, small skips cost 10 to 40.",
+     "unknown": [
+      "how cooking is controlled in detail",
+      "look of the furniture and shop windows",
+      "how stars are calculated",
+      "what the five bottom icons open exactly"
+     ]
+    },
+    {
+     "because": [
+      "küche"
+     ],
+     "pitch": "Everybody is a tiny living food with thin black legs and explores a giant normal flat to find over a hundred other foods and turn into them.",
+     "hook": "Being a serious looking strawberry under a sofa is funny before anything happens. Each found food becomes a new body with its own size, and seasonal hunts give reasons to search the same rooms again.",
+     "lessons": [
+      "Shrink the player inside an everyday place, because known rooms explain themselves and still offer new heights, gaps and dangers.",
+      "Make every collected thing playable and not only a picture in a list, because a new body changes how the same map feels.",
+      "Set the reward against the advantage, so a large easy target earns more for surviving, because then no choice is simply the best.",
+      "Reward silly curiosity such as climbing into a bin with a badge, because players then test every object and tell others about it."
+     ]
+    },
+    {
+     "because": [
+      "küche"
+     ],
+     "pitch": "A hungry guest walks into a new pizza place, is trapped by its sharp toothed cook and has to climb, jump and search a way out through kitchen and cellar.",
+     "hook": "A place children like, with a cook who has teeth like a shark. The joke is clear from one picture, the way is always written out, and over 50 toys invite another round.",
+     "lessons": [
+      "Paint tasks as large writing into the scene, because players look at the ground when jumping and read it without a window.",
+      "Use the villain in front of his house as the title screen, because goal, mood and enemy are clear before the first step.",
+      "Repeat one pattern of the theme, such as a checked cloth, in all rooms, because plain blocks then still belong to one place.",
+      "Lend one paid toy for free and swap it often, because trying it shows its worth better than any description."
+     ]
+    },
+    {
+     "because": [
+      "küche"
+     ],
+     "pitch": "A lone cook runs a pizzeria by hand, from sauce to oven to table, and has to notice which guests are not human and stay unseen when the lights go out.",
+     "hook": "Making the food by hand feels good and goes wrong in funny ways, so videos of it spread. The suspicion that a guest is a monster adds a second question to every order, and money grows from a few coins to six digits within days.",
+     "lessons": [
+      "Let players make the product with their own hand movement and keep the result as it is. Mistakes become jokes and the thousandth order still feels personal.",
+      "Combine a routine that fills the hands with a doubt that fills the head. Neither is hard alone, together the player never gets bored or feels safe.",
+      "Write on each upgrade card the old and the new value and how many steps remain. People buy sooner when they can see exactly what changes.",
+      "Show an order as a picture above the customer. It works in every language, from afar, and leaves the ear free for danger."
+     ]
+    }
+   ]
+  },
+  "found": {
+   "use": "Read out of at least six real games of this kind, every line has a source. must is what players expect, never what drove them away, chance what nobody does yet. Take over what works, never a name, a figure, a map or a text.",
+   "kind": {
+    "name": "Expedition through a giant room, bringing things home",
+    "what": "As an ant one leaves the crack behind the skirting board, climbs to a place in the kitchen, finds a treat that is far too big, takes a piece or calls others, and brings it home past drops, steam and the foot of a human.",
+    "feeling": "tiny and brave",
+    "games": [
+     "a",
+     "d",
+     "b"
+    ],
+    "fits": "The kitchen is the star, every place in it becomes a landscape of its own."
+   },
+   "because": "The sentence describes a being and a place, so exploring the place comes first. Bringing home gives every way a purpose without a ladder of numbers.",
+   "must": [
+    "A known thing has to be recognised first and only then be gigantic, a ruler such as a crumb or a button stands beside it",
+    "The camera sits low and close to the ground so that things tower",
+    "What was only a gap becomes an entrance, there is always a second way for small ones",
+    "Carrying is visible: what one found is on the back or in the jaws and arrives somewhere",
+    "A home that visibly fills with what one brought",
+    "Something larger can come any moment, a narrow place saves you",
+    "Alone one is weak, together one moves what is far too heavy"
+   ],
+   "never": [
+    "A confusing beginning with too many bars and words",
+    "Only one and the same surface made of blocks, so size becomes a number instead of a place",
+    "Growing by waiting for an hour",
+    "A swarm that does everything while oneself only gives orders"
+   ],
+   "chance": [
+    "A kitchen is alive: steam, dripping tap, the fridge that hums and opens, somebody who lives there and never sees the ants",
+    "Ants walk on walls and under the ceiling, the way there is part of the riddle",
+    "Scent as way sign: whoever finds something leaves a trail which the others see and which fades"
+   ],
+   "reports": [
+    {
+     "minute": "An empty comb on the own stand, two helpers in the air, beside it the full walls of neighbours",
+     "hands": "Walk across a field, gather until the bag is full, go home",
+     "rule": "Stronger insects guard the better fields",
+     "feeling": "Own helpers fly beside one and hang as faces in the wall",
+     "light": "Bright and colourful, giant flowers",
+     "camera": "Behind the figure",
+     "friends": "Neighbours show what years of play look like",
+     "back": "Every field asks for a bit more",
+     "trouble": "At the beginning it is confusing"
+    },
+    {
+     "minute": "Beside huge green steps, small red cubes show the way without text",
+     "hands": "Jump from cube to cube, shrink a little",
+     "rule": "What was a window becomes a hall",
+     "feeling": "A known thing suddenly stands there as a mountain",
+     "light": "Bright, large calm surfaces",
+     "camera": "Behind the figure, the wall fills the picture",
+     "round": "A whole run takes over twenty minutes",
+     "friends": "Others stand beside one as giants or specks",
+     "back": "One wants to see what the next tiny opening becomes"
+    },
+    {
+     "minute": "Begin as the smallest and eat specks",
+     "hands": "Eat smaller ones, flee from larger ones",
+     "rule": "One is hunter and prey at once",
+     "feeling": "Narrow cracks save the small one",
+     "light": "Quiet blue, every animal stands out",
+     "camera": "From the side, everything in view",
+     "round": "A run takes between 13 and 28 minutes",
+     "friends": "Several small ones attack one big",
+     "back": "Every step brings a new animal"
+    },
+    {
+     "minute": "One lands alone and chooses the place of the nest",
+     "hands": "Send others, carry crumbs into the nest",
+     "rule": "A neighbour may attack",
+     "feeling": "A swarm runs behind one",
+     "light": "Daylight outside, dark earth in the nest",
+     "camera": "Close behind the ant, near the ground",
+     "friends": "They join forces or declare war",
+     "back": "Bigger nests and new species"
+    },
+    {
+     "minute": "A dog and a dummy stand beside one to compare size",
+     "hands": "Find the next jumps, shrink",
+     "rule": "The place stays, oneself changes",
+     "feeling": "A small ledge has become a wide plain",
+     "light": "Bright with six plain colours",
+     "camera": "Behind the figure",
+     "round": "Far more than twenty minutes for a long run",
+     "friends": "Beginners tower over the advanced",
+     "back": "A rank makes every step visible"
+    },
+    {
+     "minute": "Start as a young one near a mother or nest",
+     "hands": "Look for food, drink, stay with the group",
+     "rule": "Alone one is weak, in a group strong",
+     "feeling": "Animals look and move like in a nature film",
+     "light": "Low warm sun and long shadows",
+     "camera": "Behind the animal at its height",
+     "round": "Growing up takes an hour",
+     "friends": "Groups of the same kind protect each other",
+     "back": "Another animal or another look",
+     "trouble": "Beginners make the same mistakes"
+    }
+   ],
+   "brightOfRealPictures": 0.57
+  }
+ },
+ "found": {
+  "kind": {
+   "name": "Expedition through a giant room, bringing things home",
+   "what": "As an ant one leaves the crack behind the skirting board, climbs to a place in the kitchen, finds a treat that is far too big, takes a piece or calls others, and brings it home past drops, steam and the foot of a human.",
+   "feeling": "tiny and brave",
+   "games": [
+    "a",
+    "d",
+    "b"
+   ],
+   "fits": "The kitchen is the star, every place in it becomes a landscape of its own."
+  },
+  "others": [
+   {
+    "name": "Getting across the kitchen: one great climbing way",
+    "what": "One wants from the floor to the cake on the top shelf, climbs along cables, tea towels and spoons, every section uses one kitchen thing as moving part.",
+    "feeling": "dizzy height",
+    "games": [
+     "b",
+     "e"
+    ],
+    "fits": "Huge things are obstacles which everybody understands."
+   },
+   {
+    "name": "Night raid of a swarm while people sleep",
+    "what": "The light goes out, a swarm of friends has until morning to empty the kitchen, distract the cat and be gone before the light goes on.",
+    "feeling": "sneaky and funny",
+    "games": [
+     "c",
+     "d"
+    ],
+    "fits": "Ants are many, so friends get a real place in the game."
+   }
+  ],
+  "because": "The sentence describes a being and a place, so exploring the place comes first. Bringing home gives every way a purpose without a ladder of numbers.",
+  "must": [
+   "A known thing has to be recognised first and only then be gigantic, a ruler such as a crumb or a button stands beside it",
+   "The camera sits low and close to the ground so that things tower",
+   "What was only a gap becomes an entrance, there is always a second way for small ones",
+   "Carrying is visible: what one found is on the back or in the jaws and arrives somewhere",
+   "A home that visibly fills with what one brought",
+   "Something larger can come any moment, a narrow place saves you",
+   "Alone one is weak, together one moves what is far too heavy"
+  ],
+  "never": [
+   "A confusing beginning with too many bars and words",
+   "Only one and the same surface made of blocks, so size becomes a number instead of a place",
+   "Growing by waiting for an hour",
+   "A swarm that does everything while oneself only gives orders"
+  ],
+  "chance": [
+   "A kitchen is alive: steam, dripping tap, the fridge that hums and opens, somebody who lives there and never sees the ants",
+   "Ants walk on walls and under the ceiling, the way there is part of the riddle",
+   "Scent as way sign: whoever finds something leaves a trail which the others see and which fades"
+  ],
+  "reports": [
+   {
+    "minute": "An empty comb on the own stand, two helpers in the air, beside it the full walls of neighbours",
+    "hands": "Walk across a field, gather until the bag is full, go home",
+    "rule": "Stronger insects guard the better fields",
+    "feeling": "Own helpers fly beside one and hang as faces in the wall",
+    "light": "Bright and colourful, giant flowers",
+    "camera": "Behind the figure",
+    "friends": "Neighbours show what years of play look like",
+    "back": "Every field asks for a bit more",
+    "trouble": "At the beginning it is confusing"
+   },
+   {
+    "minute": "Beside huge green steps, small red cubes show the way without text",
+    "hands": "Jump from cube to cube, shrink a little",
+    "rule": "What was a window becomes a hall",
+    "feeling": "A known thing suddenly stands there as a mountain",
+    "light": "Bright, large calm surfaces",
+    "camera": "Behind the figure, the wall fills the picture",
+    "round": "A whole run takes over twenty minutes",
+    "friends": "Others stand beside one as giants or specks",
+    "back": "One wants to see what the next tiny opening becomes"
+   },
+   {
+    "minute": "Begin as the smallest and eat specks",
+    "hands": "Eat smaller ones, flee from larger ones",
+    "rule": "One is hunter and prey at once",
+    "feeling": "Narrow cracks save the small one",
+    "light": "Quiet blue, every animal stands out",
+    "camera": "From the side, everything in view",
+    "round": "A run takes between 13 and 28 minutes",
+    "friends": "Several small ones attack one big",
+    "back": "Every step brings a new animal"
+   },
+   {
+    "minute": "One lands alone and chooses the place of the nest",
+    "hands": "Send others, carry crumbs into the nest",
+    "rule": "A neighbour may attack",
+    "feeling": "A swarm runs behind one",
+    "light": "Daylight outside, dark earth in the nest",
+    "camera": "Close behind the ant, near the ground",
+    "friends": "They join forces or declare war",
+    "back": "Bigger nests and new species"
+   },
+   {
+    "minute": "A dog and a dummy stand beside one to compare size",
+    "hands": "Find the next jumps, shrink",
+    "rule": "The place stays, oneself changes",
+    "feeling": "A small ledge has become a wide plain",
+    "light": "Bright with six plain colours",
+    "camera": "Behind the figure",
+    "round": "Far more than twenty minutes for a long run",
+    "friends": "Beginners tower over the advanced",
+    "back": "A rank makes every step visible"
+   },
+   {
+    "minute": "Start as a young one near a mother or nest",
+    "hands": "Look for food, drink, stay with the group",
+    "rule": "Alone one is weak, in a group strong",
+    "feeling": "Animals look and move like in a nature film",
+    "light": "Low warm sun and long shadows",
+    "camera": "Behind the animal at its height",
+    "round": "Growing up takes an hour",
+    "friends": "Groups of the same kind protect each other",
+    "back": "Another animal or another look",
+    "trouble": "Beginners make the same mistakes"
+   }
+  ],
+  "bright": 0.57,
+  "frames": [
+   "/tmp/claude-0/s/641814690139/scratchpad/ameise/recherche/a-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/ameise/recherche/a-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/ameise/recherche/b-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/ameise/recherche/b-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/ameise/recherche/c-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/ameise/recherche/c-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/ameise/recherche/d-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/ameise/recherche/d-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/ameise/recherche/e-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/ameise/recherche/e-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/ameise/recherche/f-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/ameise/recherche/f-8.jpg"
+  ],
+  "open": [
+   "Roblox search",
+   "Roblox pages"
+  ]
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Hinter der Fußleiste",
+    "pitch": "Klettere als Ameise durch Omas riesige Küche, pack Krümel, die größer sind als du, und schlepp sie nach Hause hinter die Fußleiste.",
+    "audience": "Neugierige, die gern überall hochklettern und kleine Dinge groß finden",
+    "mood": "playful",
+    "act": "explore",
+    "camera": "behind",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 6
+    },
+    "core": {
+     "seconds": 30,
+     "action": "An Holzmaserung, Handtuch oder Kabel senkrecht hochlaufen, etwas Essbares losreißen, es über den Kopf stemmen und damit rückwärts den Weg nach Hause suchen.",
+     "feels": "Die Beine trippeln, die Last wackelt über dir, und ein Zuckerkorn klirrt wie Glas, wenn du es absetzt.",
+     "skill": "Geübte lesen von unten, welche Fläche rau ist, und lassen sich mit einer Rosine als Bremse am Tischtuch hinunterrutschen."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ein heller Spalt vor dir. Du krabbelst durch das Loch in der Fußleiste."
+     },
+     {
+      "at": 4,
+      "what": "Vor dir liegt ein Küchenboden so weit wie ein Platz, darüber ragt ein Stuhlbein in den Himmel."
+     },
+     {
+      "at": 9,
+      "what": "Ein Kekskrümel liegt da, größer als du. Du packst ihn und hebst ihn über den Kopf."
+     },
+     {
+      "at": 20,
+      "what": "Der Boden bebt. Ein Pantoffel, groß wie ein Bus, setzt neben dir auf und geht weiter."
+     }
+    ],
+    "special": "Du kannst überall hochlaufen, und alles, was für dich ein Berg ist, ist für Oma nur das Frühstück.",
+    "surprise": "Sechs Ameisen tragen einen ganzen Keks über die Herdkante, Oma stellt den Teller genau darunter ab, und plötzlich steht ihr mitten auf dem Kaffeetisch.",
+    "back": {
+     "today": "Der Keks auf dem Regal ist zu groß für dich allein, und du weißt jetzt, wo er liegt.",
+     "tomorrow": "Oma hat gebacken. Heute riecht es auf der anderen Seite der Küche.",
+     "week": "Euer Bau wächst Kammer für Kammer, und jede ist aus dem gemacht, was ihr hineingetragen habt."
+    },
+    "social": "Man findet etwas Großes, trommelt mit den Fühlern, und wer kommt, trägt an einer Ecke mit. Je mehr tragen, desto schneller geht es.",
+    "look": {
+     "place": "Omas alte Küche aus der Sicht einer Ameise: Dielenboden, Stuhlbeine, Schubladen, Herd, Fensterbrett mit Kräutern und oben ein Regal mit Einmachgläsern",
+     "light": "Schräge Nachmittagssonne durch die Gardine, Staub im Licht, Glut unter der Ofenklappe",
+     "colours": [
+      {
+       "name": "Marmeladenrot",
+       "hex": "#c43a3f"
+      },
+      {
+       "name": "Butterlicht",
+       "hex": "#ffd98a"
+      },
+      {
+       "name": "Kachelblau",
+       "hex": "#4a7f9e"
+      }
+     ],
+     "hero": "Omas Kaffeetisch: ein Turm aus Holz mit herabhängendem Tuch, auf dem ganz oben der Kuchen steht",
+     "icon": "Eine kleine Ameise stemmt einen riesigen Keks, dahinter setzt unscharf ein karierter Pantoffel auf"
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Hüte aus Fingerhut, Knopf oder Erbse",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Tapeten und Lampen für die eigene Kammer im Bau",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Niemand trägt schneller, weil er zahlt. Alles Essbare und jeder Ort ist für alle offen."
+    },
+    "distance": {
+     "taken": [
+      "Man sammelt Dinge und bringt sie an einen sicheren Ort."
+     ],
+     "fresh": [
+      "Der Stoff entscheidet, wo man hochkann: Holz ja, Emaille nein.",
+      "Der Mensch ist kein Feind, er ist Wetter.",
+      "Das Größte auf der Karte ist ganz normales Geschirr.",
+      "Die Kammern des Baus bestehen aus den Dingen, die man wirklich getragen hat."
+     ]
+    },
+    "risk": {
+     "what": "Laufen an Wänden kann die Kamera so drehen, dass einem schwindlig wird.",
+     "test": "Ein Stuhlbein, eine Schublade und ein Tischtuch bauen und Fremde am Handy dreimal hochlaufen lassen."
+    },
+    "engine": {
+     "has": [
+      "world/secrets",
+      "world/areas",
+      "meta/badges",
+      "npc/giant",
+      "fx/scenes",
+      "player/outfit",
+      "ui/notify",
+      "ui/guide"
+     ],
+     "write": [
+      {
+       "what": "An rauen Flächen in jeder Richtung laufen, an glatten abrutschen, mit einer Kamera, die ruhig mitgeht",
+       "size": "large"
+      },
+      {
+       "what": "Große Dinge packen, über dem Kopf tragen, zu mehreren schneller, und zu Hause sichtbar ablegen",
+       "size": "large"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Man ist eine Ameise in einer riesigen Küche",
+      "how": "Jeder Spieler ist eine Ameise, die Küche ist rund fünfzigmal so groß wie er."
+     },
+     {
+      "wish": "Die Ameise findet etwas Leckeres und schleppt es nach Hause",
+      "how": "Vom Zuckerkorn bis zum Kuchenstück: Man reißt es los und trägt es über dem Kopf heim."
+     },
+     {
+      "wish": "Der Mensch läuft herum und ahnt nichts, seine Schritte beben",
+      "how": "Oma geht ihre Wege vom Herd zum Tisch, der Boden bebt drei Schritte vorher."
+     },
+     {
+      "wish": "Die Ameise klettert an rauen Dingen, an glatten rutscht sie",
+      "how": "Holz, Stoff und Kordel tragen einen, Glas, Emaille und Fett nicht."
+     },
+     {
+      "wish": "Zusammen tragen Freunde riesige Sachen, allein nimmt man ein Stück davon",
+      "how": "Ein ganzer Keks braucht drei Ameisen, allein bricht man eine Ecke ab."
+     },
+     {
+      "wish": "Es ist Omas alte Küche, voll, warm und gemütlich",
+      "how": "Dielen, Häkelgardine, Einmachgläser, ein Radio und immer etwas im Ofen."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "from": [],
+   "concept": {
+    "title": "Zuckerstraße",
+    "pitch": "Baut Brücken und Rutschen aus Löffeln, Streichhölzern und Garn, damit der Zucker von allein in euren Bau rollt.",
+    "audience": "Tüftler, die gern zusehen, wie etwas von selbst läuft",
+    "mood": "cosy",
+    "act": "build",
+    "camera": "above",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 20,
+     "action": "Einen Löffel an eine Kante lehnen, ihn mit Garn festbinden und ein Zuckerkorn zur Probe hinunterrollen lassen.",
+     "feels": "Das Korn klackert von Stück zu Stück, und wenn es ankommt, klingelt es im Bau.",
+     "skill": "Kenner bauen Kurven, die schwere Stücke von leichten trennen."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Eine Zuckerdose steht offen auf dem Schrank."
+     },
+     {
+      "at": 5,
+      "what": "Du schiebst ein Streichholz über den Spalt, das erste Korn rollt."
+     },
+     {
+      "at": 12,
+      "what": "Es fällt daneben, und du legst ein zweites an."
+     }
+    ],
+    "special": "Die ganze Küche wird zur Murmelbahn, und unten wartet euer Bau mit offener Tür.",
+    "surprise": "Einer stößt die volle Dose um, und eine weiße Lawine rauscht durch alle Rutschen gleichzeitig.",
+    "back": {
+     "today": "Die Bahn reicht erst bis zur Tischkante.",
+     "tomorrow": "Morgens liegen neue Löffel in der Spüle.",
+     "week": "Auf dem Schrank stehen noch Honig und Kakao, die ganz andere Bahnen brauchen."
+    },
+    "social": "Jeder baut sein Stück, und an den Übergängen muss man sich einig werden.",
+    "look": {
+     "place": "Arbeitsplatte, Schrank und Spüle als Stockwerke einer Baustelle",
+     "light": "Küchenlampe von oben, lange Schatten von Besteck",
+     "colours": [
+      {
+       "name": "Emaillegrün",
+       "hex": "#5fa777"
+      },
+      {
+       "name": "Garnviolett",
+       "hex": "#7d5ba6"
+      },
+      {
+       "name": "Zuckerweiß",
+       "hex": "#fbf4e6"
+      }
+     ],
+     "hero": "Die Zuckerdose mit dem abgebrochenen Henkel",
+     "icon": "Eine Bahn aus Löffeln schlängelt sich vom Schrank, weiße Körner rollen darauf"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Man baut eine Anlage, die weiterläuft."
+     ],
+     "fresh": [
+      "Alles Baumaterial ist Besteck und Nähzeug.",
+      "Verschütten ist erlaubt und schön."
+     ]
+    },
+    "risk": {
+     "what": "Viele rollende Körner überfordern ein Handy.",
+     "test": "Zweihundert Körner auf einem alten Gerät rollen lassen."
+    },
+    "engine": {
+     "has": [
+      "core/save",
+      "ui/dock"
+     ],
+     "write": [
+      {
+       "what": "Bauteile frei anlehnen und binden, Körner rollen darauf",
+       "size": "large"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Man ist eine Ameise in einer riesigen Küche",
+      "how": "Man steuert eine Ameise, die Küche ist ihre Baustelle."
+     },
+     {
+      "wish": "Die Ameise findet etwas Leckeres und schleppt es nach Hause",
+      "how": "Leckeres rollt nach Hause, das letzte Stück schleppt man."
+     },
+     {
+      "wish": "Der Mensch läuft herum und ahnt nichts, seine Schritte beben",
+      "how": "Beben die Schritte, wackelt jede Brücke, die nicht festgebunden ist."
+     },
+     {
+      "wish": "Die Ameise klettert an rauen Dingen, an glatten rutscht sie",
+      "how": "Rau hält ein Stück, auf glatten Kacheln braucht es Garn."
+     },
+     {
+      "wish": "Zusammen tragen Freunde riesige Sachen, allein nimmt man ein Stück davon",
+      "how": "Zusammen kippt man die Dose, allein nimmt man Korn für Korn."
+     },
+     {
+      "wish": "Es ist Omas alte Küche, voll, warm und gemütlich",
+      "how": "Omas Küche mit vollen Schubladen, warmem Herd und Radio."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "from": [],
+   "concept": {
+    "title": "Turm aus Zucker",
+    "pitch": "Stapelt Würfelzucker, Kekse und Knöpfe zu einem Turm, der vom Küchenboden bis zum Kuchen auf dem Tisch reicht.",
+    "audience": "Leute, die gern stapeln und die Luft anhalten, wenn etwas wackelt",
+    "mood": "playful",
+    "act": "defend",
+    "camera": "shoulder",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 8
+    },
+    "core": {
+     "seconds": 15,
+     "action": "Ein schweres Stück auf die nächste Kante hieven, es mit Honig festkleben und den Turm abstützen, sobald er sich neigt.",
+     "feels": "Der Turm knirscht und schwankt, und wenn der Honig fest wird, steht er mit einem Ruck still.",
+     "skill": "Kenner sehen, welche Seite zuerst nachgibt, und kleben dort vor."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ein Würfelzucker, so groß wie ein Schrank, liegt vor deinen Fühlern."
+     },
+     {
+      "at": 6,
+      "what": "Zu zweit kippt ihr ihn auf den nächsten."
+     },
+     {
+      "at": 12,
+      "what": "Die Dielen beben, alles schwankt, und ihr drückt dagegen."
+     }
+    ],
+    "special": "Euer Turm steht mitten in einer Küche, in der jemand Riesiges herumläuft und nichts davon weiß.",
+    "surprise": "Oma nimmt den obersten Würfel, wirft ihn in ihren Tee, und der ganze Turm zittert, steht aber noch.",
+    "back": {
+     "today": "Es fehlen zwei Handbreit bis zur Tischkante.",
+     "tomorrow": "Der Turm von gestern steht noch, etwas schiefer.",
+     "week": "Ist der Tisch erreicht, wartet der Küchenschrank mit einer Tür, die offen steht."
+    },
+    "social": "Alle halten denselben Turm, und wer loslässt, merkt es sofort an den Schreien der anderen.",
+    "look": {
+     "place": "Die Mitte der Küche mit Tischbein, Hocker und einem wachsenden, schiefen Turm bis unter die Platte",
+     "light": "Lampenkegel über dem Tisch, oben hell, unten dämmrig",
+     "colours": [
+      {
+       "name": "Honiggold",
+       "hex": "#e8a317"
+      },
+      {
+       "name": "Keksbraun",
+       "hex": "#a9713a"
+      },
+      {
+       "name": "Schürzenlila",
+       "hex": "#8d6aa8"
+      }
+     ],
+     "hero": "Der Turm selbst, geklebt aus allem, was herunterfiel",
+     "icon": "Ein schiefer Turm aus Zucker und Keksen, ganz oben streckt sich eine Ameise nach einer Kirsche"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Man baut gemeinsam etwas Hohes und schützt es."
+     ],
+     "fresh": [
+      "Kleber ist Honig, Baustoff ist Süßes.",
+      "Das Beben kommt von Schritten, die niemand böse meint."
+     ]
+    },
+    "risk": {
+     "what": "Ein wackelnder Stapel aus echten Teilen ruckelt mit acht Leuten.",
+     "test": "Dreißig Stücke mit vier Handys gleichzeitig stapeln."
+    },
+    "engine": {
+     "has": [
+      "core/save",
+      "world/movers"
+     ],
+     "write": [
+      {
+       "what": "Stapeln, kleben und abstützen mit sichtbarem Schwanken",
+       "size": "large"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Man ist eine Ameise in einer riesigen Küche",
+      "how": "Alle sind Ameisen und schauen aus dem Boden nach oben."
+     },
+     {
+      "wish": "Die Ameise findet etwas Leckeres und schleppt es nach Hause",
+      "how": "Ganz oben liegt der Kuchen, sein Stück schleppt man den Turm hinunter nach Hause."
+     },
+     {
+      "wish": "Der Mensch läuft herum und ahnt nichts, seine Schritte beben",
+      "how": "Der Mensch ahnt nichts, seine Schritte lassen den Turm beben."
+     },
+     {
+      "wish": "Die Ameise klettert an rauen Dingen, an glatten rutscht sie",
+      "how": "An Zucker und Keks klettert man, am glatten Honigglas rutscht man ab."
+     },
+     {
+      "wish": "Zusammen tragen Freunde riesige Sachen, allein nimmt man ein Stück davon",
+      "how": "Zusammen hebt man einen ganzen Würfel, allein bricht man ein Stück."
+     },
+     {
+      "wish": "Es ist Omas alte Küche, voll, warm und gemütlich",
+      "how": "Omas Küche mit Radio, Schürze am Haken und dampfendem Tee."
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [
+  {
+   "points": {
+    "1": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Aus dem Loch, Krümel packen, Pantoffel: man versteht alles ohne ein Wort."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Überall hochlaufen und Großes stemmen macht schon ohne Belohnung Spaß."
+     },
+     {
+      "point": "return",
+      "verdict": "strong",
+      "because": "Der Bau wächst aus dem, was man getragen hat, und oben steht noch der Kuchen."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Stuhlbeine wie Türme und Sonne durch die Gardine, das bleibt hängen."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Hüte und Tapeten, niemand trägt dadurch schneller."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Sechs Ameisen mit einem Keks auf dem Kaffeetisch, das zeigt man."
+     }
+    ],
+    "2": [
+     {
+      "point": "first-minute",
+      "verdict": "ok",
+      "because": "Löffel anlehnen ist klar, die ersten Versuche rollen aber daneben."
+     },
+     {
+      "point": "core",
+      "verdict": "ok",
+      "because": "Zusehen ist schön, Bauen am Handy ist fummelig."
+     },
+     {
+      "point": "return",
+      "verdict": "ok",
+      "because": "Neue Löffel jeden Morgen helfen eine Weile."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Besteck als Baustelle ist hübsch und eigen."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Es wird nichts verkauft, das ist fair."
+     },
+     {
+      "point": "share",
+      "verdict": "ok",
+      "because": "Die Zuckerlawine ist gut, wenn das Handy sie schafft."
+     }
+    ]
+   },
+   "struck": {
+    "title": "Pantoffelwetter",
+    "pitch": "Lauf als Ameise in einer Kolonne quer durch die Küche, während über euch Pantoffeln, Tropfen und ein Besen niedergehen.",
+    "audience": "Freunde, die sich gern knapp retten und danach zeigen, wie knapp",
+    "mood": "playful",
+    "act": "survive",
+    "camera": "first-person",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 12
+    },
+    "core": {
+     "seconds": 10,
+     "action": "Auf das Beben hören, den Schatten am Boden lesen und im letzten Augenblick unter eine Teppichkante tauchen.",
+     "feels": "Es wird dunkel, die Dielen federn, und dann ist der Himmel wieder da.",
+     "skill": "Mutige laufen bis zur Sohlenmitte, dort ist ein Hohlraum."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Zwölf Ameisen stehen in einer Reihe vor dem Teppich."
+     },
+     {
+      "at": 4,
+      "what": "Der erste Schatten wächst."
+     },
+     {
+      "at": 7,
+      "what": "Alle rennen, der Pantoffel schlägt ein, drei fliegen durch die Luft."
+     }
+    ],
+    "special": "Das Wetter in eurer Welt sind die Füße einer alten Dame, die von euch nichts weiß.",
+    "surprise": "Eine klebt plötzlich unter der Sohle und reist drei Zimmer weit mit.",
+    "back": {
+     "today": "Der Mehlsack auf der anderen Seite ist fast erreicht.",
+     "tomorrow": "Donnerstags wird gewischt, dann ist alles Flut.",
+     "week": "Die Kolonne mit den meisten Heimkehrern bekommt ihren Namen in die Holzmaserung geritzt."
+    },
+    "social": "Man läuft hintereinander, warnt mit einem Ruck am Hinterbein und lacht über den, der hängen blieb.",
+    "look": {
+     "place": "Nur der Boden: Dielen, Teppichfransen, Kachelfugen und Krümelfelder",
+     "light": "Wandernde Riesenschatten auf hellem Holz",
+     "colours": [
+      {
+       "name": "Karogrün",
+       "hex": "#3f7d4e"
+      },
+      {
+       "name": "Dielenhonig",
+       "hex": "#d99a4e"
+      },
+      {
+       "name": "Schattenblau",
+       "hex": "#2f3d5c"
+      }
+     ],
+     "hero": "Ein karierter Pantoffel von der Größe eines Hauses",
+     "icon": "Der Schatten einer Sohle über einer winzigen Kolonne"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Man weicht großen Gefahren aus."
+     ],
+     "fresh": [
+      "Der Schatten ist die Warnung.",
+      "Unter der Sohle ist ein sicherer Fleck."
+     ]
+    },
+    "risk": {
+     "what": "Ohne Heimtragen fehlt der Grund, noch einmal zu laufen.",
+     "test": "Drei Läufe spielen lassen und schauen, wer aufhört."
+    },
+    "engine": {
+     "has": [
+      "npc/giant",
+      "core/state"
+     ],
+     "write": [
+      {
+       "what": "Schatten, die wachsen und einschlagen, mit sicheren Stellen darunter",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Man ist eine Ameise in einer riesigen Küche",
+      "how": "Alle sind Ameisen, und die Küche ist ein ganzes Land."
+     },
+     {
+      "wish": "Die Ameise findet etwas Leckeres und schleppt es nach Hause",
+      "how": "Am Ende liegt etwas Leckeres, das nach Hause geschleppt wird."
+     },
+     {
+      "wish": "Der Mensch läuft herum und ahnt nichts, seine Schritte beben",
+      "how": "Der Mensch ahnt nichts, sein Beben ist die einzige Warnung."
+     },
+     {
+      "wish": "Die Ameise klettert an rauen Dingen, an glatten rutscht sie",
+      "how": "Auf rauen Fransen klettert man, auf glatten Fugen rutscht man."
+     },
+     {
+      "wish": "Zusammen tragen Freunde riesige Sachen, allein nimmt man ein Stück davon",
+      "how": "Zusammen trägt die Kolonne ein Riesending, allein ein Stück davon."
+     },
+     {
+      "wish": "Es ist Omas alte Küche, voll, warm und gemütlich",
+      "how": "Es bleibt Omas gemütliche Küche, das Radio spielt weiter."
+     }
+    ]
+   },
+   "because": "Der Kunde will klettern und nach Hause schleppen. Hier läuft man nur geradeaus und weicht aus, und die Küche sieht man nicht.",
+   "replaced": true
+  }
+ ],
+ "refused": [
+  [
+   "concepts.1.points.4.because: Too small: expected string to have >=20 characters",
+   "concepts.2.points.4.because: Too small: expected string to have >=20 characters"
+  ]
+ ],
+ "chosen": 1
+}

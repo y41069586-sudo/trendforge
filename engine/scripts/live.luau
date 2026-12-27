@@ -15,6 +15,8 @@
 	  seat:<spot>: what somebody sees who sits there and steers
 	  at:<spot>@<degrees>: what somebody sees who walked up to that spot, the thing
 	  it is about lies in this direction, 0 is where the spot itself looks
+	  film:<n>@<tenths>: the same scenario walked on foot, so many tenths of a second
+	  after its first step, what ten seconds of play look like
 	  act:<n>@<tenths>: plays scenario n of the game up to its last action and
 	  shows what the first player sees so many tenths of a second later
 	Colours of the sky are in `air`. Roblox computes light, labels and avatars
@@ -526,17 +528,57 @@ for name in wanted do
 	end
 end
 -- What players do in games without a launch, taken from their own scenarios.
-local acts: { [number]: { number } } = {}
+local acts: { { n: number, film: boolean, times: { number } } } = {}
 for name in wanted do
-	local nth, tenths = name:match("^act:(%d+)@(%d+)$")
-	if nth then
-		local n = tonumber(nth) :: number
-		acts[n] = acts[n] or {}
-		table.insert(acts[n], tonumber(tenths) :: number)
+	local kind, nth, tenths = name:match("^(%a+):(%d+)@(%d+)$")
+	if kind == "act" or kind == "film" then
+		local n, one = tonumber(nth) :: number, nil :: any
+		for _, a in acts do
+			one = if a.n == n and a.film == (kind == "film") then a else one
+		end
+		if not one then
+			one = { n = n, film = kind == "film", times = {} }
+			table.insert(acts, one)
+		end
+		table.insert(one.times, tonumber(tenths) :: number)
 	end
 end
 local folder = path:match("^(.*)/[^/]*$") or "."
-for n, times in acts do
+for _, plan in acts do
+	local n, times = plan.n, plan.times
+	table.sort(times)
+	local taken, first = 1, nil :: number?
+	-- While a film runs, time passes in small steps and pictures are taken between.
+	local function pass(seconds: number)
+		if not plan.film or not first then
+			world.run(seconds)
+			return
+		end
+		local ends = world.now + seconds
+		while world.now < ends - 1e-6 do
+			while times[taken] and world.now - (first :: number) >= times[taken] / 10 - 1e-3 do
+				save_(`film:{n}@{times[taken]}`, world.workspace.CurrentCamera.CameraType ~= r.Enum.CameraType.Scriptable)
+				taken += 1
+			end
+			world.run(math.min(0.1, ends - world.now))
+		end
+	end
+	local function walk(p: any, goal: any)
+		local from = p.Character.PrimaryPart.Position
+		local gap = (goal - from) * r.Vector3.new(1, 0, 1)
+		if gap.Magnitude < 1 or gap.Magnitude > 400 then
+			world.move(p, goal)
+			return
+		end
+		-- Only the last stretch of a long way, nobody films a walk of a minute.
+		local far = math.min(gap.Magnitude, 40)
+		for i = 1, math.ceil(far / 1.6) do
+			local left = math.max(0, far - i * 1.6)
+			local at = goal - gap.Unit * left
+			world.move(p, r.CFrame.lookAt(at, at + gap.Unit))
+			pass(0.1)
+		end
+	end
 	local scenario = serde.decode("json", fs.readFile(folder .. "/scenarios.json"))[n]
 	local joined: { [string]: any } = {}
 	local spec = serde.decode("json", fs.readFile(process.env.SPEC or folder .. "/../spec.json"))
@@ -563,14 +605,14 @@ for n, times in acts do
 		end
 		local act, p = step["do"], step.who and joined[step.who]
 		if act == "join" then
-			local taken = 0
+			local people = 0
 			for _ in joined do
-				taken += 1
+				people += 1
 			end
-			joined[step.who] = others[taken + 1] or world.join(spawn.CFrame)
+			joined[step.who] = others[people + 1] or world.join(spawn.CFrame)
 			world.run(0.3)
 		elseif act == "wait" then
-			world.run(step.seconds or 1)
+			pass(step.seconds or 1)
 		elseif act == "send" then
 			world.tell(p, step.at, step.data)
 		elseif act == "give" and step.attribute == "Coins" then
@@ -580,8 +622,14 @@ for n, times in acts do
 			-- Somebody stands on a thing, but inside of a place that is only marked.
 			local marked = not goal.CanCollide and (goal.Transparency or 0) >= 1
 			local spot = marked and goal.Name:match("^Spot_") ~= nil
-			world.move(p, goal.Position + r.Vector3.new(0, if spot then 0 else goal.Size.Y / 2 * (if marked then -1 else 1) + 3, 0))
-			world.run(if i == last then 0.1 else 0.4)
+			local stand = goal.Position + r.Vector3.new(0, if spot then 0 else goal.Size.Y / 2 * (if marked then -1 else 1) + 3, 0)
+			if plan.film and p == me then
+				first = first or world.now
+				walk(p, stand)
+			else
+				world.move(p, stand)
+			end
+			pass(if i == last then 0.1 else 0.4)
 			if act == "use" then
 				world.use(p, goal)
 			elseif act == "touch" then
@@ -589,7 +637,12 @@ for n, times in acts do
 			end
 		end
 	end
-	table.sort(times)
+	if plan.film then
+		first = first or world.now
+		pass(math.max(0, times[#times] / 10 - (world.now - (first :: number)) + 0.2))
+		world.run(6)
+		continue
+	end
 	local from = world.now
 	for _, t in times do
 		world.run(math.max(0, t / 10 - (world.now - from)))

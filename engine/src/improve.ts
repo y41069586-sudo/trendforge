@@ -18,6 +18,7 @@ import {
 import { applyEdits, broken, show } from "./edits.ts";
 import { type Entry, type Hands, handsIn, workbench } from "./bench.ts";
 import type { Concept } from "./concept.ts";
+import { maxRounds, type Passed, worst } from "./gate.ts";
 import {
   type Critique,
   critiqueRequest,
@@ -177,6 +178,39 @@ export async function benchGame(
     };
   });
   return { game, diary, done, findings: [] };
+}
+
+/**
+ * Sends a finished core through the gate. As long as it stays shut the director
+ * works on the three worst rows, every change a version of its own.
+ */
+export async function gateGame(
+  folder: string,
+  start: Game,
+  tools: Parameters<typeof benchGame>[2] & {
+    pass: (spec: GameSpec, round: number) => Promise<Passed>;
+  },
+  save: (game: Game, all: Passed[]) => void = () => {},
+  before: Passed[] = [],
+): Promise<{ game: Game; all: Passed[] }> {
+  let game = start;
+  const all = [...before];
+  for (;;) {
+    const passed = await tools.pass(specOf(folder, game), all.length + 1);
+    all.push(passed);
+    save(game, all);
+    if (passed.open || all.length >= maxRounds) return { game, all };
+    const next = await benchGame(folder, game, {
+      ...tools,
+      dir: join(tools.dir, String(all.length)),
+      wanted: worst(passed),
+      rounds: tools.rounds ?? 3,
+    });
+    // Without a change the next look would say the same.
+    if (next.game.current === game.current) return { game, all };
+    game = next.game;
+    save(game, all);
+  }
 }
 
 export async function improveGame(

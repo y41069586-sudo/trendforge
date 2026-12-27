@@ -19,6 +19,7 @@ import { broken, spell, valueAt, type At } from "./edits.ts";
 import { Numbers } from "./pace.ts";
 import { areaCenter } from "./site.ts";
 import { GameSpec, parseSpec } from "./spec.ts";
+import { StyleSheet } from "./stylesheet.ts";
 
 /** What a core has to show. The rest of the concept waits for the build-out. */
 export const coreHeart = ["core", "special", "skill"];
@@ -94,6 +95,8 @@ export function reviewPlace(spec: GameSpec): string[] {
 export type Core = {
   blueprint: Blueprint;
   spec: GameSpec;
+  /** The page it was made from, the rest of the game keeps to it. */
+  sheet?: StyleSheet;
   /** The map in the short words it was drawn with. */
   world?: unknown;
   /** Addresses of everything that stays. */
@@ -247,6 +250,11 @@ export function approveCore(game: Game, spec: GameSpec, b?: Blueprint): Game {
     true,
   );
 }
+/** The style sheet a game was made from, older ones have none. */
+export function sheetOf(folder: string): { sheet?: StyleSheet } {
+  const { data } = StyleSheet.safeParse(read(folder, "stylesheet.json"));
+  return data ? { sheet: data } : {};
+}
 /** The approved core of a folder, as the build-out takes it. */
 export function coreOf(folder: string): Core {
   const game = openGame(folder);
@@ -259,6 +267,7 @@ export function coreOf(folder: string): Core {
   return {
     blueprint: read(folder, "blueprint.json") as Blueprint,
     spec,
+    ...sheetOf(folder),
     // What was changed on the way stands only in the finished plan.
     world: read(folder, "drawn.json") ?? spec.world,
     at: kept.at,

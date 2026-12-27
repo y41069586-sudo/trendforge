@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { answering, usables } from "./inside.ts";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -237,6 +238,7 @@ test("a game that lost what is special about it is not finished", async () => {
     ask: async () => answer,
     local: async <T>(_: string, fn: () => T) => fn(),
     save: (file: string) => void saved.push(file),
+    others: [],
   });
   const design = {
     blueprint: sofa.blueprint,
@@ -244,13 +246,26 @@ test("a game that lost what is special about it is not finished", async () => {
     lessons: [],
     spec: sofa.spec,
   };
-  const bad = await compareGame(studio(lost), design, sofa.spec);
+  // The houses along the way answer who knocks, otherwise that is an issue too.
+  const lived = answering(sofa.spec, {
+    things: usables(sofa.spec)
+      .filter((u) => !u.use)
+      .map((u) => ({
+        model: u.model,
+        act: "knock" as const,
+        verb: "Knock",
+        says: [`Nobody opens at ${u.model}`],
+      })),
+  });
+  const silent = await compareGame(studio(lost), design, sofa.spec);
+  assert.match(silent.issues.join(), /BlueHouse .* does not say why/);
+  const bad = await compareGame(studio(lost), design, lived);
   assert.match(bad.issues.join(), /special got lost: Nobody can sit/);
-  const good = await compareGame(studio(sofa.comparison), design, sofa.spec);
+  const good = await compareGame(studio(sofa.comparison), design, lived);
   assert.deepEqual(good.issues, []);
   // What is only close to the concept stays visible.
   assert.ok(good.open.some((o) => o.startsWith("Concept week changed")));
-  assert.deepEqual(saved, ["comparison.json", "comparison.json"]);
+  assert.deepEqual([...new Set(saved)], ["comparison.json"]);
 });
 
 test("a verdict names every point and only things that exist", () => {

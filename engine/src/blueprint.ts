@@ -1,3 +1,12 @@
+import { stiff } from "./arranged.ts";
+import { dead, enliven, hollow, type Answers } from "./inside.ts";
+import {
+  chooseTake,
+  provenOf,
+  type Numbers as TakeNumbers,
+  type Take,
+} from "./takes.ts";
+import { join } from "node:path";
 import { readingOf, type Findings } from "./research.ts";
 import { barRule, measureLook, verdictsFor, type Bar } from "./bar.ts";
 import { craftFor } from "./techniques.ts";
@@ -50,6 +59,17 @@ import { unpackKit } from "./unpack.ts";
 import { areaCenter, lineProblems } from "./site.ts";
 import { GameSpec, parseSpec, Scenario, Tuned } from "./spec.ts";
 import { feeling } from "./style.ts";
+import { faceOf, faces, keepFace, ofIdea, twins, type Faces } from "./alike.ts";
+import {
+  configs,
+  measureSheet,
+  offSheet,
+  pageOf,
+  reviewWorn,
+  worn,
+  writeSheet,
+  type StyleSheet,
+} from "./stylesheet.ts";
 import { compileWorld, grammar, readBrief } from "./world-plan.ts";
 import {
   buildingRules,
@@ -478,10 +498,24 @@ const plain = (hex: string) => hex.replace("#", "").toLowerCase();
 /** Words the style rules can read: they know moods and places, not this game. */
 const tells = (c: Concept) =>
   `${c.mood} ${c.title}. ${c.look.place} ${c.look.light}`;
-export const moodOf = (c: Concept) => {
+export const moodOf = (c: Concept, sheet?: StyleSheet) => {
   const accents = c.look.colours.map((x) => plain(x.hex));
-  return feeling(tells(c), { accents });
+  return worn(feeling(tells(c), { accents }), sheet);
 };
+/** The concept as everybody who draws reads it: with the page they all share. */
+const dressed = ({ concept, sheet }: Pick<Studio, "concept" | "sheet">) =>
+  sheet
+    ? {
+        ...concept,
+        look: { ...concept.look, sheet: pageOf(sheet) } as Concept["look"],
+      }
+    : concept;
+const sheetHow = [
+  "look.sheet is the page everybody works from. Every outline follows shapes, every surface one of materials with its wear, the three colours only do their job and quiet tones carry the rest.",
+  "Every entry of look.sheet.traces is a model with exactly that name, placed by set where it says.",
+  "Compose the looks of look.sheet.views: goal in the clear, calm around it, something at the rim in front, something far behind. The first one is what a player sees on joining.",
+  "Things stand the way people use them: a chair pushed back, a pile half gone, turned to whoever works there. Loose things never stand in even rows or all at right angles.",
+];
 /** Blocks of the material Plastic carry studs, somebody has to draw them. */
 const studded = (w?: World) =>
   w?.site?.ground.material === "Plastic" ||
@@ -495,8 +529,9 @@ export function compose(
   use: Ability[],
   prompt: string,
   world?: unknown,
+  sheet?: StyleSheet,
 ): GameSpec {
-  const mood = moodOf(c);
+  const mood = moodOf(c, sheet);
   const none = { only: [] as (keyof Extras)[] };
   const planned =
     b.ground.from === "planner"
@@ -507,7 +542,8 @@ export function compose(
   );
   for (const s of b.systems)
     systems.set(s.id, { ...systems.get(s.id), ...s.config });
-  systems.set("ui/style", { ...mood.style, ...b.style });
+  // With a page for everybody nobody changes the windows on their own.
+  systems.set("ui/style", { ...mood.style, ...(sheet ? {} : b.style) });
   if (
     studded((planned?.world ?? world) as World | undefined) &&
     !systems.has("world/studs")
@@ -580,7 +616,11 @@ export function compose(
       value: Math.max(1, spec.scenarios.length),
     },
   ];
-  return parseSpec(complete(spec, tells(c), mood, wishes(c, b)));
+  const whole = complete(spec, tells(c), mood, wishes(c, b));
+  if (sheet)
+    for (const s of whole.systems)
+      s.config = { ...s.config, ...configs(sheet)[s.id] };
+  return parseSpec(whole);
 }
 /** What the engine may add by itself in a game made from a concept. */
 export const wishes = (c: Concept, b: Blueprint) => ({
@@ -706,7 +746,7 @@ export function blueprintRequest(
   o: {
     last?: Last;
     lost?: { blueprint: Blueprint; findings: string[] };
-  } & Pick<Studio, "stage" | "core" | "found"> = {},
+  } & Pick<Studio, "stage" | "core" | "found" | "sheet"> = {},
 ) {
   const first = (s: string) => s.split(/(?<=\.) /)[0];
   return {
@@ -726,6 +766,11 @@ export function blueprintRequest(
     rules: [
       ...rules,
       ...(o.stage === "core" ? coreRules : o.core ? growRules : []),
+      ...(o.sheet
+        ? [
+            "sheet is decided. ground.draw names its hero, its views and its traces with the exact names of the things, style stays empty.",
+          ]
+        : []),
       // The core is one small place without chapters, its story comes with the rest.
       ...(o.stage !== "core" && wantsStory(said) ? storyRules : []),
     ],
@@ -745,7 +790,8 @@ export function blueprintRequest(
       })),
       more: "search_library with an exact id returns the config and methods of a system.",
     },
-    look: moodOf(concept).style,
+    look: moodOf(concept, o.sheet).style,
+    ...(o.sheet ? { sheet: pageOf(o.sheet) } : {}),
     ...(o.lost ? { built: o.lost } : {}),
     ...(o.last ?? {}),
     schema: z.toJSONSchema(Blueprint, { io: "input" }),
@@ -782,6 +828,7 @@ function levelRequest(
     ...craftFor("map", said),
     ...hitsOf(bar),
     how: [
+      ...("sheet" in c.look ? sheetHow : []),
       "Position in studs is grid x or z times site.step, the grid goes from -240 to 240. Areas keep 8 studs between their edges and stay off the routes.",
       "In an area x and z start at its middle, the front (entrance) is -z. set places models by at [x, z], y, turn, scale. The way in from the front to the middle stays free.",
       "Model lines: form|x,y,z|w,h,d|rrggbb|Material, optional |tiltx,tilty,tiltz. Forms: box, round (upright cylinder), roundX, roundZ, ball, egg, slope0 to slope3. Ground is y 0.",
@@ -839,6 +886,7 @@ function thingsRequest(
   bar?: Bar,
   said: string[] = [],
 ) {
+  const sheet = "sheet" in c.look ? sheetHow.length : 0;
   const { how, kit } = levelRequest(c, b, []);
   return {
     task: `Draw the things of ${wanted.place}. The plan of the map stands already and says how often and how large each one is used. One look has to say what each thing is, and together they are one place of its own.`,
@@ -850,7 +898,8 @@ function thingsRequest(
     ...craftFor("things", said),
     ...hitsOf(bar),
     how: [
-      ...how.slice(2, 11),
+      ...how.slice(0, sheet),
+      ...how.slice(sheet + 2, sheet + 11),
       how.at(-1),
       "At most 90 lines for one thing. The largest thing of a place deserves most of them, small ones need 5 to 20.",
       "Creatures have a face with two eyes at the front (-z), feet on the ground and one thing nobody else has.",
@@ -922,17 +971,24 @@ export type Studio = {
   said: string[];
   /** What reading real games of this exact kind found out. */
   found?: Findings;
+  /** The one page everybody works from. */
+  sheet?: StyleSheet;
+  /** How the games made so far look. Left out, all of them are read. */
+  others?: Faces;
   /** Pictures of the best games of this kind, seen before anything is drawn. */
   bar?: Bar;
   /** Only the core for now. */
   stage?: "core";
   /** The approved core the rest is built around. */
   core?: Core;
+  /** The version of the core action that was tried and won, and its numbers. */
+  take?: { take: Take; numbers?: TakeNumbers; because: string };
   folder: string;
   dir: string;
   build: string;
   ask: (
     role:
+      | "stylist"
       | "lead"
       | "level-builder"
       | "reader"
@@ -943,6 +999,10 @@ export type Studio = {
       | "changer"
       | "sculptor"
       | "animator"
+      | "resident"
+      | "tinker"
+      | "viewer"
+      | "judge"
       | "director",
     data: unknown,
   ) => Promise<unknown>;
@@ -964,6 +1024,8 @@ export type Design = {
   use: string[];
   /** Figures and scenes designed for this game. */
   cast?: Cast;
+  /** What things without a task answer. */
+  answers?: Answers;
   /** Small changes after somebody looked at it, applied last. */
   polish?: Edit[][];
   /** Things that were still rough after the last fitting. */
@@ -992,7 +1054,7 @@ async function drawThings(o: Studio, b: Blueprint, plan: unknown) {
         o.ask(
           "level-builder",
           thingsRequest(
-            o.concept,
+            dressed(o),
             b,
             wanted,
             Object.keys(site.models ?? {}),
@@ -1018,7 +1080,7 @@ async function drawMap(
   for (let i = 0; i < maxDrafts; i++) {
     const answer = (await o.ask(
       "level-builder",
-      levelRequest(o.concept, b, ways, last, o.bar, o.said),
+      levelRequest(dressed(o), b, ways, last, o.bar, o.said),
     )) as { world?: unknown; change?: unknown };
     // Asked again with its own short words. Unpacked kits are thousands of lines.
     let drawn = answer.world;
@@ -1057,11 +1119,24 @@ async function drawMap(
 }
 /** Everything of this blueprint, with the approved core put back in. */
 export function make(
-  o: Pick<Studio, "concept" | "core">,
-  ...rest: Parameters<typeof compose> extends [unknown, ...infer R] ? R : never
+  o: Pick<Studio, "concept" | "core" | "sheet">,
+  b: Blueprint,
+  use: Ability[],
+  prompt: string,
+  world?: unknown,
 ) {
-  const spec = compose(o.concept, ...rest);
+  const spec = compose(o.concept, b, use, prompt, world, o.sheet);
   return o.core ? graft(spec, o.core) : spec;
+}
+/** Numbers of every picture that shows the world, next to what the sheet says. */
+async function againstSheet(sheet: StyleSheet, pictures: Picture[]) {
+  const numbers = await Promise.all(
+    pictures
+      // From above and in front of a window one sees other things.
+      .filter((p) => !/^(?:top|shop|menu|window)/.test(p.name))
+      .map((p) => measureSheet(sheet, p.file, p.name)),
+  );
+  return { numbers, off: offSheet(sheet, numbers) };
 }
 /**
  * Shows the finished game to a critic. What must change goes to the level
@@ -1078,10 +1153,18 @@ export async function lookAt(
   const bar = compared
     ? { ...o.bar!, ours: await measureLook(pictures.map((p) => p.file)) }
     : undefined;
+  const page = o.sheet && (await againstSheet(o.sheet, pictures));
   const { critique } = await until(
     (last) =>
       o.ask("critic", {
-        ...critiqueRequest(ideaOf(o.concept), spec, pictures, before, bar),
+        ...critiqueRequest(
+          ideaOf(dressed(o)),
+          spec,
+          pictures,
+          before,
+          bar,
+          page,
+        ),
         ...craftFor("critic", o.said),
         ...(last ?? {}),
       }),
@@ -1131,7 +1214,13 @@ export async function redraw(
       ),
     },
   );
-  return { ...design, ...map, spec: dress(whole(map.world), design.cast) };
+  const alive = await enliven(
+    dress(whole(map.world), design.cast),
+    ideaOf(dressed(o)),
+    (data) => o.ask("resident", data),
+    design.answers,
+  );
+  return { ...design, ...map, ...alive };
 }
 /**
  * What can be played before the missing abilities are written: the game without
@@ -1146,15 +1235,40 @@ export async function designGame(
 ): Promise<Design> {
   const { concept, said, folder } = o;
   const prompt = said.join("\n");
+  // Decided before anything is drawn, and kept for every later try.
+  if (!o.sheet) {
+    o.sheet = await writeSheet({
+      concept,
+      said,
+      ...(o.found ? { found: readingOf(o.found) } : {}),
+      others: elsewhere(o),
+      ask: (data) => o.ask("stylist", data),
+    });
+  }
+  o.save("stylesheet.json", o.sheet);
+  // Three versions of what one does again and again, before anything is planned.
+  if (o.stage === "core" && !o.take && !before) {
+    const { tried, chosen, because } = await chooseTake({
+      concept,
+      said,
+      dir: join(o.dir, "takes"),
+      ask: o.ask,
+    });
+    const numbers = tried.find((t) => t.take === chosen)?.numbers;
+    if (chosen)
+      o.take = { take: chosen, because, ...(numbers ? { numbers } : {}) };
+    o.save("takes.json", { because, chosen: chosen?.name, tried });
+  }
   let known = loadAbilities(folder);
   const { blueprint, weeks } = await until(
     (last) =>
-      o.ask(
-        "lead",
-        blueprintRequest(concept, said, known, {
+      o.ask("lead", {
+        ...(o.take ? { proven: provenOf(o.take.take) } : {}),
+        ...blueprintRequest(concept, said, known, {
           last,
           stage: o.stage,
           core: o.core,
+          sheet: o.sheet,
           ...(before && !last
             ? {
                 lost: {
@@ -1164,7 +1278,7 @@ export async function designGame(
               }
             : {}),
         }),
-      ),
+      }),
     (answer) => reviewBlueprint(answer, concept, known, o),
   );
   const b = blueprint!;
@@ -1190,6 +1304,13 @@ export async function designGame(
         ...trial.findings,
         ...(trial.spec ? reviewGame(concept, b, trial.spec, known, false) : []),
         ...(trial.spec && o.stage === "core" ? reviewPlace(trial.spec) : []),
+        ...(trial.spec && b.ground.from === "own"
+          ? [
+              ...reviewWorn(o.sheet!, trial.spec),
+              ...stiff(trial.spec),
+              ...hollow(trial.spec),
+            ]
+          : []),
       ];
     });
   const same =
@@ -1247,7 +1368,7 @@ export async function designGame(
         serves: m.serves.map((p) => pointsOf(concept)[p]),
         tune: m.tune,
         scenarios: m.scenarios,
-        look: concept.look,
+        look: dressed(o).look,
         note: "Offer every key of tune with a value that works in any game, the values here are those of this game. Name scenarios exactly like these, they prove the concept. The first game runs with the values here, the second with yours.",
       };
     },
@@ -1271,7 +1392,7 @@ export async function designGame(
     make(o, b, use, prompt, world),
   );
   // Last, when it is known who lives here and which moments there are.
-  const idea = { said, idea: pointsOf(concept), look: concept.look };
+  const idea = { said, idea: pointsOf(concept), look: dressed(o).look };
   const room: Room = { idea, dir: o.dir, ask: o.ask, until };
   if (o.eyes && !o.photos) {
     const { photos, missing } = await gatherPhotos(room, thingsOf(spec));
@@ -1313,10 +1434,25 @@ export async function designGame(
     weeks,
     cast,
     ...(rough.length ? { rough } : {}),
-    spec: dress(spec, cast),
+    ...(await enliven(
+      dress(spec, cast),
+      idea,
+      (data) => o.ask("resident", data),
+      before?.design.answers,
+    )),
   };
 }
 
+/** What the looks of all earlier builds are kept in, next to the abilities. */
+const looksOf = (abilities: string) => join(abilities, "..", "looks.json");
+/** All games but the earlier tries at this very sentence. */
+const elsewhere = (o: Studio) =>
+  (o.others ?? faces(looksOf(o.folder))).filter(
+    (f) => f.of !== ofIdea(o.said.join("\n")),
+  );
+/** A finished game is one the next one must not look like. */
+export const rememberLook = (o: Studio, spec: GameSpec) =>
+  keepFace(looksOf(o.folder), o.build, ofIdea(o.said.join("\n")), faceOf(spec));
 /** Holds the finished game against the concept. Issues stop the build. */
 export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
   const { concept } = o;
@@ -1326,7 +1462,14 @@ export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
     ...(o.stage === "core" ? reviewPlace(spec) : []),
     ...(o.core ? lostFrom(o.core, spec) : []),
     ...roughThings(spec),
+    ...dead(spec),
+    ...(o.sheet && b.ground.from === "own" ? reviewWorn(o.sheet, spec) : []),
   ];
+  const [twin] = twins(faceOf(spec), elsewhere(o));
+  if (twin)
+    issues.push(
+      `Looks like another of our games: ${twin.what.join(", ")}. Every game has a face of its own`,
+    );
   for (const l of design.lessons.filter((l) => !l.kept)) {
     const m = b.missing.find((x) => x.id === l.id);
     const hurt = m?.serves.filter((p) => heart.includes(p)) ?? [];

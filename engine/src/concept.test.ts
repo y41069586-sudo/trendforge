@@ -386,3 +386,14 @@ test("without a model the command says so and invents nothing", () => {
   );
   assert.throws(() => load(folder), /keine Konzepte/);
 });
+
+test("a quiet moment inside a storm is no wish for a quiet game", () => {
+  const calm = (said: string) => limits({ said: [said] }).calm;
+  assert.equal(
+    calm("Allein geht man in ruhigen Momenten nach hinten und repariert"),
+    false,
+  );
+  assert.equal(calm("Repair the engine in calm moments of the storm"), false);
+  assert.equal(calm("Ein ruhiges Spiel im Garten"), true);
+  assert.equal(calm("Ein ruhiges Spiel mit ruhigen Momenten"), true);
+});

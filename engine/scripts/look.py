@@ -219,7 +219,7 @@ def surface(name):
         l.new(glow.outputs[0], out.inputs[0])
         return m
     body = n.new("ShaderNodeBsdfPrincipled")
-    body.inputs["Roughness"].default_value = 0.12 if name in ("Glass", "Ice") else 0.34 if name in ("Metal", "DiamondPlate", "Marble") else 0.5 if "Plastic" in name else 0.62 if name.startswith("Wood") else 0.92
+    body.inputs["Roughness"].default_value = 0.12 if name in ("Glass", "Ice") else 0.2 if name == "CeramicTiles" else 0.42 if name == "Leather" else 0.34 if name in ("Metal", "DiamondPlate", "Marble") else 0.5 if "Plastic" in name else 0.62 if name.startswith("Wood") else 0.92
     if name in ("Metal", "DiamondPlate"):
         body.inputs["Metallic"].default_value = 0.35
     l.new(body.outputs[0], out.inputs[0])
@@ -311,18 +311,41 @@ def surface(name):
         times(math_("ADD", 0.97, math_("MULTIPLY", weave, 0.05)))
         times(around(noise(0.9, 0.9, 4), 0.35))
         rough(weave, 0.004)
+    elif name == "Carpet":
+        pile = noise(30, 30, 2)
+        times(around(pile, 0.5))
+        rough(pile, 0.03)
+    elif name == "Leather":
+        grain = noise(14, 14, 5, 0.6)
+        times(around(grain, 0.18))
+        times(around(noise(0.7, 0.7, 3), 0.4))
+        rough(grain, 0.015)
+    elif name in ("Cardboard", "Rubber"):
+        times(around(noise(6, 0.8, 2), 0.14))
+        times(around(noise(0.5, 0.5, 3), 0.22))
+    elif name == "CorrodedMetal":
+        # Rust eats in from spots, what is left keeps its paint.
+        eaten = noise(1.1, 1.1, 6, 0.7)
+        times(around(math_("GREATER_THAN", eaten, 0.55), -0.6))
+        times(around(noise(9, 9, 4), 0.35))
+        rough(eaten, 0.03)
+    elif name == "CeramicTiles":
+        joint = math_("MULTIPLY", math_("GREATER_THAN", math_("FRACT", math_("DIVIDE", split.outputs[0], 1.5)), 0.05), math_("GREATER_THAN", math_("FRACT", math_("DIVIDE", split.outputs[1], 1.5)), 0.05))
+        times(math_("ADD", 0.55, math_("MULTIPLY", joint, 0.45)))
+        times(around(noise(0.5, 0.5, 2), 0.16))
+        rough(joint, 0.03)
     elif name in ("Metal", "DiamondPlate"):
         times(around(noise(9, 0.6, 2), 0.12))
         times(around(noise(0.6, 0.6, 5), 0.5))
     elif name == "Marble":
         vein = math_("ABSOLUTE", math_("SUBTRACT", noise(0.45, 0.45, 5, 1.6), 0.5))
         times(math_("ADD", 0.72, math_("MINIMUM", math_("MULTIPLY", vein, 5), 0.3)))
-    elif name in ("Concrete", "Slate", "Granite", "Cobblestone", "Plaster", "Sand", "Grass", "Snow"):
+    elif name in ("Concrete", "Slate", "Granite", "Cobblestone", "Plaster", "Sand", "Grass", "Snow", "Asphalt", "Ground", "LeafyGrass", "Limestone", "Mud", "Pavement", "Pebble", "Rock", "Sandstone"):
         grit = noise(5, 5, 4)
-        times(around(grit, 0.45 if name in ("Granite", "Grass") else 0.25))
+        times(around(grit, 0.45 if name in ("Granite", "Grass", "LeafyGrass", "Pebble", "Ground") else 0.25))
         times(around(noise(0.25, 0.25, 4), 0.4))
         rough(grit, 0.04)
-    elif name in ("Brick", "ClayRoofTiles"):
+    elif name in ("Brick", "ClayRoofTiles", "RoofShingles"):
         t = n.new("ShaderNodeTexBrick")
         t.inputs["Scale"].default_value = 1
         for key, v in (("Brick Width", 1.6), ("Row Height", 0.6), ("Mortar Size", 0.04), ("Bias", 0)):

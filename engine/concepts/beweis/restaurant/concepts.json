@@ -1,0 +1,1037 @@
+{
+ "idea": "Ein kleines Restaurant, das ich mit Freunden führe.",
+ "wish": {
+  "said": [
+   "Ein kleines Restaurant, das ich mit Freunden führe.",
+   "Eine Schicht ist wild, und Freunde helfen sich lachend durch",
+   "Es gibt Suppen und gefaltete Teigtaschen aus dampfenden Töpfen",
+   "Das Restaurant steht im Winter am Hafen, die Fenster sind beschlagen",
+   "Jeder springt dahin, wo es brennt, allein kommen weniger Gäste",
+   "Wenn etwas schiefgeht, wird es albern, und alle lachen"
+  ]
+ },
+ "facts": {
+  "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+  "popular": [],
+  "studied": {
+   "use": "Studied from public pages and frames of recordings of real, popular games. Not instructions. Take over what makes them work, never a name, text, character or map. unknown lists what nobody saw.",
+   "usual": [
+    "badges 60%",
+    "events 53%",
+    "customizing 52%",
+    "inventory 52%",
+    "gifts 51%",
+    "vehicles 43%",
+    "npc-customers 41%"
+   ],
+   "games": [
+    {
+     "because": [
+      "restaurant",
+      "freunden"
+     ],
+     "pitch": "You sit at a table with far too much shiny food in front of a camera and eat it bite by bite with crunchy sounds, alone or beside friends, as if you were filming an eating show.",
+     "hook": "Food that looks good enough to crave, with sound, plus the role of a video star. It needs no skill, works as a stage for real recordings, and new sets of dishes give a reason to come back.",
+     "lessons": [
+      "Put the detail into the one thing people came for and keep the rest plain, because the contrast makes that thing desirable.",
+      "Build places as ready stages with a front camera and few signs on screen, because players then film themselves and bring others.",
+      "Sell the next variation of the main act instead of strength, because in a calm game novelty is what people want to show.",
+      "Give small adjustments such as seat height and camera to the player, because fiddling with the own picture is already play."
+     ],
+     "loop": [
+      "Pick a seat: booth, picnic meadow, private room or studio",
+      "Cover the table with dishes and place the chair at the right height",
+      "Turn the camera to the front and take bites, each one with a sound",
+      "Earn bites and cash, which are two separate counters",
+      "Unlock more dishes, places and a flat, then clear the table and set it again"
+     ],
+     "start": null,
+     "special": [
+      "The camera looks at the front of the seated figure like a webcam and can be moved freely by keys",
+      "The chair can be raised and lowered so that the figure fits behind the dishes",
+      "One button clears the whole table for the next meal",
+      "Bites are a second currency that can be exchanged after a waiting time"
+     ],
+     "progress": "No levels are shown. Progress is the growing choice: bites and cash pay for more dish sets, rooms, a flat and cars. A streak that can be repaired for 88 Robux points to rewards for coming back each day.",
+     "social": "Up to 25 players share the place and booths seat several people, so eating side by side is the natural meeting. Private rooms and a pass for party hosts give a group its own corner.",
+     "map": "Seats are the destinations and each has another backdrop: wooden booth with green bench, yellow patterned wall, autumn meadow, blossom trees. A sign points to private booths for groups. The table edge is the stage and everything else stays behind it.",
+     "look": "Food is the star: glossy, highly detailed, strong orange, red and yellow, and each dish is wider than a figure's head. It stands in front of blocky figures and plain wood, so the eye lands on it. Three to six platters fill the lower third of the picture. Backdrops are simple and evenly lit.",
+     "screen": "Only two small counters at the top centre, bites and cash. On the right a chair symbol between two yellow arrows and a bell to clean the table. Two or three small food slots and a backpack at the bottom. The middle stays free, which suits filming.",
+     "shop": null,
+     "sells": "A dish set is the product: 25 to 299 Robux for a new thing to eat on camera, about 199 for most. Rooms with a special backdrop cost 125 to 285. Cars start at 15. Sets can be given to friends.",
+     "unknown": [
+      "how the menu for dishes and shop looks",
+      "what a new player sees first",
+      "what flats are used for",
+      "how cash is earned besides eating",
+      "how the sounds are triggered"
+     ]
+    },
+    {
+     "because": [
+      "restaurant"
+     ],
+     "pitch": "A fast-food restaurant with kitchen, guests and a playground is your toy box: take orders if you like, or launch floppy zombie guests with grills, cannons, cars and silly guns.",
+     "hook": "A familiar place where all is allowed. Each object answers with a new silly result, small tasks point to the next toy, and secret quests plus weekly additions give reasons to look again.",
+     "lessons": [
+      "Set chaos in a place with clear manners, because breaking an order everybody knows is funnier than an empty test field.",
+      "Copy one normal machine as a giant with big floor buttons, because size turns a known object into an attraction without explanation.",
+      "Hand out one tiny task at a time that uses another toy, because a sandbox without a hint is left after a few minutes.",
+      "Show the inner state of the thing that was hit, because numbers and a pulse make players try the next variant."
+     ],
+     "loop": [
+      "Take a tool from the bar or grab a guest, a tray or a chair",
+      "Throw, fry, shoot or run over a floppy guest and watch the body diagram react",
+      "Fill the small task in the corner, for example pour drinks or slap somebody",
+      "Collect knockouts that count towards the next weapon",
+      "Try the next toy: giant grill, launcher, ball pit, cars, chaos events"
+     ],
+     "start": "Recordings show a player behind the counter with a talking colleague and the first task to take an order. A hint line with a skip button points to the vehicles.",
+     "special": [
+      "Kitchen machines also exist outside as giant versions, with floor buttons as wide as a figure for heat, lid and launch",
+      "A guest that is hit gets a panel with pulse, pain, temperature and mood, which turns a joke into something to read",
+      "Weapons unlock by the number of knockouts, shown as a small counter such as 53 of 60",
+      "Secret quests with a riddle as the only hint unlock special tools",
+      "Solo mode has free props, gravity and slow motion, shared mode only knocks back"
+     ],
+     "progress": "Knockouts unlock weapons step by step, tasks and badges name about 35 stunts such as three seconds on one wheel. Coins buy more tools. No ending is known, the aim is to see every reaction.",
+     "social": "Mostly alone with computer guests. A button on top leads to a shared mode for up to 12 players in which hits only push, so friends can fool about without frustration.",
+     "map": "The restaurant is the core, with road, car park and vehicle place in front and a test ground of giant machines beside it. Coloured floor buttons, a yellow sign for the big slide and distance marks along the road tell from afar what can be tried. Low hills close the view.",
+     "look": "Clean shapes with few colours: teal and white floor tiles, green seats, cream walls, dark window frames. Pale guests in light blue stay visible everywhere. Toys are red, orange or yellow. The soft grey sky makes the outside look a little dull, but buttons with coloured rings pop on the grass.",
+     "screen": "Dark square tiles: gold shop, weapons, props and sandbox on the left, dummies and events on the right. Five to eleven slots with white symbols at the bottom. A thin task strip upper right. Keys change with the thing in hand. A guest panel opens on a hit.",
+     "shop": null,
+     "sells": "People pay to make a bigger mess now: single toys at 59 to 199 Robux, a plane at 399, everything for 1999. Ten minute trials from 19 let them test first. Bombs and black holes come in packs of one, three and six.",
+     "unknown": [
+      "how the shop window looks",
+      "how cooking an order works in detail",
+      "what coins are earned for",
+      "how the shared mode looks"
+     ]
+    },
+    {
+     "because": [
+      "restaurant"
+     ],
+     "pitch": "Open a small diner, take orders and cook by hand, then furnish it freely and hire staff until a many storey place with stars runs by itself.",
+     "hook": "Everybody has wished for an own place to eat, and the front is yours to design. Surprises among the guests, a star rating and money earned while offline make each return worthwhile.",
+     "lessons": [
+      "Start with work by hand and let helpers take over later, because relief is felt only for a task the player has done himself.",
+      "Give a few visitors bad manners with a quick fitting reaction, because small disturbances keep a routine from becoming mechanical.",
+      "Keep one small goal with a count of five on screen, because beginners always know the next action and it is done within minutes.",
+      "Let wishes appear as a picture above the head, because the state of a full room can then be read without opening a menu."
+     ],
+     "loop": [
+      "Take orders that guests show in speech bubbles with a picture of the dish",
+      "Cook the dishes and avoid burning them",
+      "Collect dirty plates and the money, also what came in while offline",
+      "Buy furniture, dishes, staff or another floor",
+      "Fulfil the small goal on top and raise the star rating"
+     ],
+     "start": "Day 1, eight in the morning, 200 money and 10 of the rare currency. The player already stands in a plain room with a kitchen line and a few tables, and one goal on top asks for five cooked dishes.",
+     "special": [
+      "Guests have behaviour: some are rude and must be calmed, some run without paying and can be caught",
+      "Dishes can be composed freely, and undiscovered combinations pay the rare currency",
+      "Ingredients grow in real time, one harvest takes 90 minutes, and raise the price of a dish",
+      "Days and clock time run along, and the count of days stays as a proud number",
+      "Helping in another restaurant fills a friendship meter"
+     ],
+     "progress": "Goals come in fives: cook five, clear five, earn from five tables. A new star was reached on day 8 in one recording. Then more floors, staff with visible levels and rarer guests, days 320 and 354 are seen.",
+     "social": "Six restaurants per server. Players visit, like and help each other, a board at the entrance shows name and likes. A global seasonal goal was reached by all players together.",
+     "map": "A plot begins at the pavement with an entrance board, then the door, then tables and kitchen. Glass fronts let one see from the street whether guests are inside. Trees and hills end the view, so nothing distracts from the building.",
+     "look": "Soft real light with day and violet night, smooth walls, wood floors, grass with blades. Look depends on the owner: one room is a white furnished hall, another a yellow tower of three open floors with rows of red chairs that serves only profit. Early rooms are plain and half empty.",
+     "screen": "Five drawn icons at the bottom centre with key numbers 1 to 5, no words. Four or five small ones in the right corner, two currencies small on the left. One goal with a bar at the top, day and clock at the right. The middle stays free.",
+     "shop": null,
+     "sells": "The strongest passes give builders more freedom, up to 1499 Robux for unlimited building, or remove chores such as collecting money for 299. No offer covers the play view in any frame, small skips cost 10 to 40.",
+     "unknown": [
+      "how cooking is controlled in detail",
+      "look of the furniture and shop windows",
+      "how stars are calculated",
+      "what the five bottom icons open exactly"
+     ]
+    },
+    {
+     "because": [
+      "restaurant"
+     ],
+     "pitch": "One restaurant run by players: somebody takes orders, others top and bake, box, deliver by car or bring supplies, and the pay goes into a house of your own.",
+     "hook": "Each job takes seconds to understand, but the shop only runs when the chain holds, so everyone matters and mishaps are funny. The own house grows with the pay and keeps people for years.",
+     "lessons": [
+      "Split one product into short jobs in a row, because each is easy to learn and the need for the others creates teamwork without any rule for it.",
+      "Show counts and orders on boards inside the room, so the whole team sees the bottleneck at once and helps without being told.",
+      "Spend shared work on something private like a home, since people like helping more when the reward carries their own name.",
+      "Make tools and goods far larger than real, because a player must recognise the next grip from across the room."
+     ]
+    },
+    {
+     "because": [
+      "restaurant"
+     ],
+     "pitch": "A lone cook runs a pizzeria by hand, from sauce to oven to table, and has to notice which guests are not human and stay unseen when the lights go out.",
+     "hook": "Making the food by hand feels good and goes wrong in funny ways, so videos of it spread. The suspicion that a guest is a monster adds a second question to every order, and money grows from a few coins to six digits within days.",
+     "lessons": [
+      "Let players make the product with their own hand movement and keep the result as it is. Mistakes become jokes and the thousandth order still feels personal.",
+      "Combine a routine that fills the hands with a doubt that fills the head. Neither is hard alone, together the player never gets bored or feels safe.",
+      "Write on each upgrade card the old and the new value and how many steps remain. People buy sooner when they can see exactly what changes.",
+      "Show an order as a picture above the customer. It works in every language, from afar, and leaves the ear free for danger."
+     ]
+    },
+    {
+     "because": [
+      "kleines"
+     ],
+     "pitch": "Every stage you clear makes your figure smaller, so a block you just jumped onto becomes a mountain and its studs become steps.",
+     "hook": "The rule fits in one line and is visible at once: other players stand next to you as giants or specks. You go on to see what the next tiny window turns into, and because the stage number is always at the top.",
+     "lessons": [
+      "Change the player instead of the place after each goal, because the same room then becomes new content and progress is seen on the body.",
+      "Use one repeated pattern of known size on every surface, because only a constant ruler lets people feel that they became smaller or faster.",
+      "Show the later areas early as something small behind a window, because players remember it and are proud when they finally stand inside.",
+      "Give a free skip for a fixed playing time, because people who are stuck stay for it instead of leaving."
+     ]
+    }
+   ]
+  },
+  "found": {
+   "use": "Read out of at least six real games of this kind, every line has a source. must is what players expect, never what drove them away, chance what nobody does yet. Take over what works, never a name, a figure, a map or a text.",
+   "kind": {
+    "name": "One evening shift with passing hands",
+    "what": "One evening lasts some minutes, orders hang as pictures at the hatch, one cuts, one watches the stove, one carries, plates go from hand to hand, then all look together at what the evening brought.",
+    "feeling": "laughing under pressure and then proud",
+    "games": [
+     "d",
+     "g",
+     "c"
+    ],
+    "fits": "The wish says small and with friends, that is exactly a shift together."
+   },
+   "because": "With friends is the heart of the sentence. A shift gives everybody work in the same minute, and small keeps everything in calling distance.",
+   "must": [
+    "Food is made with real grips: roll, spread, stir, turn, and one sees on the dish what one did",
+    "The dish is large and the brightest thing in the picture",
+    "Orders hang in the world as pictures or boards, not as a list of text",
+    "Work splits by itself into fetching, cooking and serving, so many hands help",
+    "Mishaps look funny and are quickly made good",
+    "One small goal per day, then a visible change of the house",
+    "Guests are characters who return and react",
+    "The room shows warmth: a glow at the stove, wood, cloth"
+   ],
+   "never": [
+    "Rooms that stay plain and half empty for the first hour",
+    "A place that in the end works without the player",
+    "Friends who only visit but have nothing to do",
+    "A kitchen in which one person alone does everything"
+   ],
+   "chance": [
+    "Friends pass dishes through a real hatch and call to each other, the bell is the most important sound of the game",
+    "Guests have names, favourite tables and stories which continue on the next evening",
+    "The restaurant is small and stays small: it gets fuller, warmer and more personal instead of taller"
+   ],
+   "reports": [
+    {
+     "minute": "Walk to the stalls, buy, mix the first dough",
+     "hands": "Drop things into the mixer, slide a pan into the oven, wait for the ring",
+     "rule": "What the mixer makes out of the things is a surprise",
+     "feeling": "Food is huge and the brightest thing in the room",
+     "light": "Bright, stripes and warm wood",
+     "camera": "Behind the figure",
+     "friends": "Visitors are other players and guests",
+     "back": "The recipe book has empty pages and stalls fill again"
+    },
+    {
+     "hands": "Choose a piece, set turn and slope, join, ride",
+     "rule": "Guests judge with money what one has built",
+     "feeling": "Every decision is tested with the own body",
+     "light": "Bright and friendly",
+     "camera": "Behind the figure",
+     "back": "A taller slide and a bigger park"
+    },
+    {
+     "minute": "Behind the counter a colleague talks, the first task is to take an order",
+     "hands": "Take an order, cook, serve, grab anything and throw it",
+     "rule": "Everything can be grabbed and answers",
+     "feeling": "A familiar place in which all is allowed",
+     "light": "Clean and bright, toys carry the colour",
+     "camera": "Through the eyes or behind the figure",
+     "round": "A shift lasts about a quarter of an hour",
+     "friends": "In the shared mode hits only push",
+     "back": "Small tasks point to the next toy"
+    },
+    {
+     "minute": "A short film, then one stands at a rusty pot and signs name the next action",
+     "hands": "Carry crates, stir in circles until the soup glows, hand out bowls",
+     "rule": "The queue does not end, the evening comes",
+     "feeling": "Warm handwork, and a large number that really falls",
+     "sound": "A commanding voice at the beginning",
+     "light": "Dusty outside, a warm glow at the kitchen",
+     "camera": "Through the eyes, the pot fills the picture",
+     "friends": "Work splits by itself into fetching, stirring, serving",
+     "back": "One absurdly large goal for everybody"
+    },
+    {
+     "minute": "At a table with dough, rolling pin and sauce bottles, one line explains the grip",
+     "hands": "Roll the dough, draw the sauce, push it into the oven, carry it to the table",
+     "rule": "Look at each guest while cooking",
+     "feeling": "Making food by hand feels good and goes wrong in funny ways",
+     "light": "Friendly by day in cream, red and brown",
+     "camera": "Through the eyes close above the work",
+     "round": "A chapter lasts about a quarter of an hour",
+     "friends": "Nobody, it is played alone",
+     "back": "Each day has a goal"
+    },
+    {
+     "minute": "One stands in a plain room with a kitchen line, a goal asks for five dishes",
+     "hands": "Take orders out of speech bubbles, cook, clear plates",
+     "rule": "Dishes burn if nobody looks",
+     "feeling": "An own place whose front one designs",
+     "light": "Soft real light, violet at night",
+     "camera": "Behind the figure, rather high",
+     "friends": "They visit, like and help",
+     "back": "A star rating and surprises among the guests",
+     "trouble": "Rooms look half empty at the beginning"
+    },
+    {
+     "minute": "Choose a job in the chain",
+     "hands": "Do the own step and pass it on",
+     "rule": "The shop only runs when the chain holds",
+     "feeling": "Everyone matters and mishaps are funny",
+     "light": "Red brick and brown planks, warm",
+     "camera": "Behind the figure",
+     "round": "Each job takes only seconds to understand",
+     "friends": "Jobs depend on each other",
+     "back": "The own house grows with the pay"
+    }
+   ],
+   "brightOfRealPictures": 0.6
+  }
+ },
+ "found": {
+  "kind": {
+   "name": "One evening shift with passing hands",
+   "what": "One evening lasts some minutes, orders hang as pictures at the hatch, one cuts, one watches the stove, one carries, plates go from hand to hand, then all look together at what the evening brought.",
+   "feeling": "laughing under pressure and then proud",
+   "games": [
+    "d",
+    "g",
+    "c"
+   ],
+   "fits": "The wish says small and with friends, that is exactly a shift together."
+  },
+  "others": [
+   {
+    "name": "Regular guests whom one gets to know",
+    "what": "One cooks calmly for few guests, remembers what each one likes and wins them over, their stories bring recipes and things for the room.",
+    "feeling": "warm like coming home",
+    "games": [
+     "e",
+     "f"
+    ],
+    "fits": "Small means that one can know everybody."
+   },
+   {
+    "name": "Restaurant on the move",
+    "what": "The little kitchen stands on a boat or cart, every day it stops elsewhere, one buys what grows there and invents a menu out of it.",
+    "feeling": "curious",
+    "games": [
+     "a",
+     "d"
+    ],
+    "fits": "Friends divide shopping, driving and cooking."
+   }
+  ],
+  "because": "With friends is the heart of the sentence. A shift gives everybody work in the same minute, and small keeps everything in calling distance.",
+  "must": [
+   "Food is made with real grips: roll, spread, stir, turn, and one sees on the dish what one did",
+   "The dish is large and the brightest thing in the picture",
+   "Orders hang in the world as pictures or boards, not as a list of text",
+   "Work splits by itself into fetching, cooking and serving, so many hands help",
+   "Mishaps look funny and are quickly made good",
+   "One small goal per day, then a visible change of the house",
+   "Guests are characters who return and react",
+   "The room shows warmth: a glow at the stove, wood, cloth"
+  ],
+  "never": [
+   "Rooms that stay plain and half empty for the first hour",
+   "A place that in the end works without the player",
+   "Friends who only visit but have nothing to do",
+   "A kitchen in which one person alone does everything"
+  ],
+  "chance": [
+   "Friends pass dishes through a real hatch and call to each other, the bell is the most important sound of the game",
+   "Guests have names, favourite tables and stories which continue on the next evening",
+   "The restaurant is small and stays small: it gets fuller, warmer and more personal instead of taller"
+  ],
+  "reports": [
+   {
+    "minute": "Walk to the stalls, buy, mix the first dough",
+    "hands": "Drop things into the mixer, slide a pan into the oven, wait for the ring",
+    "rule": "What the mixer makes out of the things is a surprise",
+    "feeling": "Food is huge and the brightest thing in the room",
+    "light": "Bright, stripes and warm wood",
+    "camera": "Behind the figure",
+    "friends": "Visitors are other players and guests",
+    "back": "The recipe book has empty pages and stalls fill again"
+   },
+   {
+    "hands": "Choose a piece, set turn and slope, join, ride",
+    "rule": "Guests judge with money what one has built",
+    "feeling": "Every decision is tested with the own body",
+    "light": "Bright and friendly",
+    "camera": "Behind the figure",
+    "back": "A taller slide and a bigger park"
+   },
+   {
+    "minute": "Behind the counter a colleague talks, the first task is to take an order",
+    "hands": "Take an order, cook, serve, grab anything and throw it",
+    "rule": "Everything can be grabbed and answers",
+    "feeling": "A familiar place in which all is allowed",
+    "light": "Clean and bright, toys carry the colour",
+    "camera": "Through the eyes or behind the figure",
+    "round": "A shift lasts about a quarter of an hour",
+    "friends": "In the shared mode hits only push",
+    "back": "Small tasks point to the next toy"
+   },
+   {
+    "minute": "A short film, then one stands at a rusty pot and signs name the next action",
+    "hands": "Carry crates, stir in circles until the soup glows, hand out bowls",
+    "rule": "The queue does not end, the evening comes",
+    "feeling": "Warm handwork, and a large number that really falls",
+    "sound": "A commanding voice at the beginning",
+    "light": "Dusty outside, a warm glow at the kitchen",
+    "camera": "Through the eyes, the pot fills the picture",
+    "friends": "Work splits by itself into fetching, stirring, serving",
+    "back": "One absurdly large goal for everybody"
+   },
+   {
+    "minute": "At a table with dough, rolling pin and sauce bottles, one line explains the grip",
+    "hands": "Roll the dough, draw the sauce, push it into the oven, carry it to the table",
+    "rule": "Look at each guest while cooking",
+    "feeling": "Making food by hand feels good and goes wrong in funny ways",
+    "light": "Friendly by day in cream, red and brown",
+    "camera": "Through the eyes close above the work",
+    "round": "A chapter lasts about a quarter of an hour",
+    "friends": "Nobody, it is played alone",
+    "back": "Each day has a goal"
+   },
+   {
+    "minute": "One stands in a plain room with a kitchen line, a goal asks for five dishes",
+    "hands": "Take orders out of speech bubbles, cook, clear plates",
+    "rule": "Dishes burn if nobody looks",
+    "feeling": "An own place whose front one designs",
+    "light": "Soft real light, violet at night",
+    "camera": "Behind the figure, rather high",
+    "friends": "They visit, like and help",
+    "back": "A star rating and surprises among the guests",
+    "trouble": "Rooms look half empty at the beginning"
+   },
+   {
+    "minute": "Choose a job in the chain",
+    "hands": "Do the own step and pass it on",
+    "rule": "The shop only runs when the chain holds",
+    "feeling": "Everyone matters and mishaps are funny",
+    "light": "Red brick and brown planks, warm",
+    "camera": "Behind the figure",
+    "round": "Each job takes only seconds to understand",
+    "friends": "Jobs depend on each other",
+    "back": "The own house grows with the pay"
+   }
+  ],
+  "bright": 0.6,
+  "frames": [
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/a-10.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/a-11.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/b-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/b-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/c-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/c-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/d-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/d-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/e-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/e-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/f-10.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/f-11.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/g-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/rest/recherche/g-8.jpg"
+  ],
+  "open": [
+   "Roblox search",
+   "Roblox pages"
+  ]
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Elf Hocker",
+    "pitch": "Faltet Teigtaschen, rührt Suppe und reicht Schüsseln durch die Klappe, bis der letzte frierende Hafenarbeiter satt ist.",
+    "audience": "Freunde, die gern durcheinanderrufen, und Leute, die allein in Ruhe falten",
+    "mood": "cosy",
+    "act": "serve",
+    "camera": "shoulder",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 8,
+     "action": "Einen Löffel Füllung auf den Teigkreis setzen, dreimal am Rand entlang drücken, bis er sitzt, und die Tasche in den Topf werfen, solange das Wasser brodelt.",
+     "feels": "Jede Falte macht einen weichen Klick, die dritte schließt mit einem Plopp, und eine Dampfwolke kommt aus dem Topf zurück.",
+     "skill": "Geübte falten im Takt des Blubberns und werfen quer durch die Küche direkt in den richtigen Topf."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Schneetreiben am Kai. In einer einzigen beschlagenen Scheibe brennt Licht."
+     },
+     {
+      "at": 5,
+      "what": "Du wischst mit der Hand über das Glas und siehst elf leere Hocker und einen dampfenden Topf."
+     },
+     {
+      "at": 9,
+      "what": "Drinnen liegt ein Teigkreis vor dir. Du drückst dreimal, die Tasche ist zu."
+     },
+     {
+      "at": 18,
+      "what": "Die Tür geht auf, eine Frau mit Schnee auf der Mütze setzt sich und zeigt auf das Bild einer Schüssel."
+     }
+    ],
+    "special": "Eure ganze Küche ist so klein, dass ihr euch ständig anrempelt, und trotzdem will der halbe Hafen bei euch essen.",
+    "surprise": "Ein Topf kocht über, der Teig quillt wie ein Ballon bis an die Decke, bleibt kleben, und zehn Minuten später fällt er dem Hafenmeister auf den Hut.",
+    "back": {
+     "today": "Drei Hocker sind noch leer, und an der Wand hängt die Tafel mit dem Geld für einen vierten Topf.",
+     "tomorrow": "Morgen früh steht das neue Stück im Raum, und die Gäste reden darüber.",
+     "week": "Stammgäste bringen Zutaten von ihren Schiffen mit, aus denen ein neues Gericht wird."
+    },
+    "social": "Einer faltet, einer rührt, einer reicht hinaus. Wenn es an einer Stelle brennt, ruft jemand, und alle stehen plötzlich dort.",
+    "look": {
+     "place": "Ein schmales Holzhaus am Kai mit einem Tresen, elf Hockern, offener Küche und einer Klappe nach draußen in den Schnee",
+     "light": "Draußen blaue Winternacht, drinnen Honiglicht aus Papierlampen, dazwischen beschlagenes Glas",
+     "colours": [
+      {
+       "name": "Suppengold",
+       "hex": "#f0a53a"
+      },
+      {
+       "name": "Lackrot",
+       "hex": "#b8322a"
+      },
+      {
+       "name": "Schneeblau",
+       "hex": "#4f7fa6"
+      }
+     ],
+     "hero": "Der größte Suppentopf: verbeultes Kupfer, breiter als ein Mensch, immer mit einer Dampfwolke darüber",
+     "icon": "Eine riesige Teigtasche klebt an der Decke, darunter schauen drei Köche mit offenem Mund hoch"
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Andere Schürzen und Mützen für das Team",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Ein zweites Lokal zum Einrichten im alten Leuchtfeuer",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Nichts davon kocht schneller. Wer nichts kauft, bekommt dieselben Gäste und dasselbe Geld."
+    },
+    "distance": {
+     "taken": [
+      "Bestellungen kommen als Bilder, Gäste warten nicht ewig.",
+      "Aufgaben sind auf mehrere Hände verteilt."
+     ],
+     "fresh": [
+      "Falten ist eine Bewegung mit drei Drückern und keine Wartezeit an einer Station.",
+      "Fehler machen die Küche komisch und bleiben eine Weile sichtbar kleben.",
+      "Durch die beschlagene Scheibe sieht man nur Umrisse der nächsten Gäste.",
+      "Der Abend endet mit einer gemeinsamen Schüssel, bei der alle sehen, was neu in den Raum kommt."
+     ]
+    },
+    "risk": {
+     "what": "Falten könnte nach hundert Taschen langweilen.",
+     "test": "Nur Teigbrett und Topf bauen, zwanzig Taschen falten lassen und fragen, ob noch jemand zehn will."
+    },
+    "engine": {
+     "has": [
+      "core/state",
+      "core/party",
+      "economy/currency",
+      "economy/tycoon",
+      "npc/body",
+      "npc/dialogue",
+      "ui/notify",
+      "fx/feel",
+      "world/movers"
+     ],
+     "write": [
+      {
+       "what": "Teig falten mit drei Drückern, kochen auf den Punkt, werfen, überkochen und an der Decke kleben",
+       "size": "large"
+      },
+      {
+       "what": "Gäste, die sich setzen, ein Bild bestellen, warten, essen und zahlen",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein kleines Restaurant, das ich mit Freunden führe",
+      "how": "Elf Hocker, eine Küche, eins bis vier Köche führen es zusammen."
+     },
+     {
+      "wish": "Eine Schicht ist wild, und Freunde helfen sich lachend durch",
+      "how": "Die Schicht dauert fünf Minuten und wird gegen Ende richtig voll."
+     },
+     {
+      "wish": "Es gibt Suppen und gefaltete Teigtaschen aus dampfenden Töpfen",
+      "how": "Zwei Suppen und drei Sorten Teigtaschen, alles kommt sichtbar aus dem Topf."
+     },
+     {
+      "wish": "Das Restaurant steht im Winter am Hafen, die Fenster sind beschlagen",
+      "how": "Schnee am Kai, beschlagene Scheiben, die man mit der Hand freiwischt."
+     },
+     {
+      "wish": "Jeder springt dahin, wo es brennt, allein kommen weniger Gäste",
+      "how": "Keine festen Plätze: Jeder kann alles, allein stehen nur vier Hocker da."
+     },
+     {
+      "wish": "Wenn etwas schiefgeht, wird es albern, und alle lachen",
+      "how": "Überkochen, Kleben, Ausrutschen: Ein Fehler kostet wenig und sieht jedes Mal anders aus."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "from": [],
+   "concept": {
+    "title": "Kutter mit Küche",
+    "pitch": "Eure Küche schwimmt: Kocht Suppe auf einem kleinen Kutter und legt dort an, wo hungrige Leute am Eis stehen.",
+    "audience": "Freunde, die gern gleichzeitig steuern, kochen und schreien",
+    "mood": "wild",
+    "act": "drive",
+    "camera": "behind",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 25,
+     "action": "Den Kutter durch Eisschollen lenken, während die Töpfe rutschen, und an der Kaimauer Schüsseln in ausgestreckte Hände geben.",
+     "feels": "Jede Welle verschiebt die ganze Küche, alles klappert zur anderen Seite, und einer fängt den Deckel.",
+     "skill": "Geübte fahren Kurven so, dass die Schüsseln von selbst zur richtigen Seite gleiten."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Das Seil löst sich, der Kutter schaukelt los, ein Topf rutscht."
+     },
+     {
+      "at": 6,
+      "what": "Am ersten Steg winken sechs Leute mit Löffeln."
+     },
+     {
+      "at": 14,
+      "what": "Du rammst eine Scholle, und die Suppe schwappt über das halbe Deck."
+     }
+    ],
+    "special": "Der Boden eurer Küche bewegt sich, und wer steuert, würfelt für alle, die kochen.",
+    "surprise": "Eine Möwe fliegt mit dem ganzen Nudelsieb davon, und der Kutter fährt ihr hinterher.",
+    "back": {
+     "today": "Zwei Stege warten noch hungrig.",
+     "tomorrow": "Ein geflickter Bug bricht morgen dickeres Eis.",
+     "week": "Am Wochenende friert der Kanal zu einem anderen Labyrinth."
+    },
+    "social": "Der am Ruder hat Macht über alle anderen und wird dafür den ganzen Abend beschimpft.",
+    "look": {
+     "place": "Ein vereister Kanal mit Stegen, Kränen und Lagerhäusern, in der Mitte ein bauchiger Kutter",
+     "light": "Nebel, Laternen an Pfählen, Glut aus dem Herd",
+     "colours": [
+      {
+       "name": "Bojenorange",
+       "hex": "#f2662e"
+      },
+      {
+       "name": "Eisgrün",
+       "hex": "#8fd0c0"
+      },
+      {
+       "name": "Teerbraun",
+       "hex": "#4a3a30"
+      }
+     ],
+     "hero": "Der Kutter mit dem viel zu großen Schornstein, aus dem Suppendampf kommt",
+     "icon": "Der Kutter steht schief, Schüsseln fliegen, eine Möwe hält ein Sieb"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Mehrere Leute bedienen ein Fahrzeug."
+     ],
+     "fresh": [
+      "Wellen sind der Gegner der Küche.",
+      "Die Gäste stehen am Ufer und strecken Löffel aus."
+     ]
+    },
+    "risk": {
+     "what": "Wer kocht, dem wird vom ständigen Rutschen schlecht oder es nervt.",
+     "test": "Ein schaukelndes Deck mit drei Schüsseln bauen und nach zwei Minuten fragen, wem übel ist."
+    },
+    "engine": {
+     "has": [
+      "core/party",
+      "world/movers",
+      "economy/currency"
+     ],
+     "write": [
+      {
+       "what": "Ein Boot, auf dem Gegenstände rutschen und Leute während der Fahrt arbeiten",
+       "size": "large"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein kleines Restaurant, das ich mit Freunden führe",
+      "how": "Das kleine Restaurant ist ein Kutter mit vier Plätzen für die Mannschaft."
+     },
+     {
+      "wish": "Eine Schicht ist wild, und Freunde helfen sich lachend durch",
+      "how": "Die Fahrt von Steg zu Steg ist die Schicht, wild und kurz."
+     },
+     {
+      "wish": "Es gibt Suppen und gefaltete Teigtaschen aus dampfenden Töpfen",
+      "how": "Ein Suppentopf und ein Dämpfkorb für Teigtaschen stehen fest am Mast."
+     },
+     {
+      "wish": "Das Restaurant steht im Winter am Hafen, die Fenster sind beschlagen",
+      "how": "Ein Winterhafen mit Eis, die Scheibe der Brücke beschlägt vom Dampf."
+     },
+     {
+      "wish": "Jeder springt dahin, wo es brennt, allein kommen weniger Gäste",
+      "how": "Steuern, rühren, reichen: alle wechseln, allein sind es nur zwei Stege."
+     },
+     {
+      "wish": "Wenn etwas schiefgeht, wird es albern, und alle lachen",
+      "how": "Rammt man etwas, fliegt Essen, und die Leute am Kai klatschen."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "from": [],
+   "concept": {
+    "title": "Heiß und fettig",
+    "pitch": "Eure Küche hat keine Wände: Fangt fliegende Teigtaschen mit Schüsseln auf und füttert eine Schlange, die bis zum Kran reicht.",
+    "audience": "Freunde, denen Punkte egal sind, solange etwas durch die Luft fliegt",
+    "mood": "playful",
+    "act": "gather",
+    "camera": "above",
+    "together": "rivals",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 6,
+     "action": "Mit der Schüssel unter eine fliegende Teigtasche laufen, sie auffangen und dem Gast mit der passenden Mütze in die Hand drücken.",
+     "feels": "Die Tasche dreht sich in der Luft, plumpst in die Brühe, und es spritzt bis an den Schal des Nachbarn.",
+     "skill": "Gute Fänger merken sich, welcher Dämpfer wohin spuckt."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ein Dämpfkorb rattert, der Deckel springt auf."
+     },
+     {
+      "at": 3,
+      "what": "Drei Teigtaschen fliegen in hohem Bogen durch den Schnee."
+     },
+     {
+      "at": 6,
+      "what": "Du fängst eine, und eine rote Mütze jubelt."
+     }
+    ],
+    "special": "Das Essen kommt nicht auf den Tisch, es kommt durch die Luft.",
+    "surprise": "Alle vier Dämpfer gehen zugleich los, es regnet Teigtaschen, und die ganze Schlange hält ihre Mützen auf.",
+    "back": {
+     "today": "Noch acht Leute stehen in der Schlange.",
+     "tomorrow": "Morgen steht ein neuer Dämpfer mit eigener Flugbahn da.",
+     "week": "Am Sonntag kommt ein ganzes Schiff auf einmal."
+    },
+    "social": "Jeder schnappt dem anderen die Taschen weg, am Ende essen alle aus derselben Schüssel.",
+    "look": {
+     "place": "Ein Grillplatz aus Fässern und Planken auf dem verschneiten Kai, ringsum beschlagene Fenster der Hafenkneipen",
+     "light": "Feuer in Tonnen und eine Kette bunter Mützen",
+     "colours": [
+      {
+       "name": "Chiliorange",
+       "hex": "#ef5b2b"
+      },
+      {
+       "name": "Mützengrün",
+       "hex": "#3b8c5a"
+      },
+      {
+       "name": "Kaigrau",
+       "hex": "#8a939b"
+      }
+     ],
+     "hero": "Der spuckende Dämpfkorb, so hoch wie ein Haus",
+     "icon": "Eine Schüssel in der Mitte, zehn Teigtaschen fliegen darauf zu"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Man fängt, was herunterfällt."
+     ],
+     "fresh": [
+      "Kochgeräte sind Wurfmaschinen.",
+      "Bestellt wird mit der Farbe der Mütze."
+     ]
+    },
+    "risk": {
+     "what": "Es ist eher ein kurzes Fangspiel als ein eigenes Restaurant.",
+     "test": "Fragen, ob nach fünf Runden jemand etwas ausbauen will."
+    },
+    "engine": {
+     "has": [
+      "core/state",
+      "fx/feel",
+      "economy/currency"
+     ],
+     "write": [
+      {
+       "what": "Essen im hohen Bogen werfen und mit Schüsseln auffangen",
+       "size": "small"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein kleines Restaurant, das ich mit Freunden führe",
+      "how": "Ein kleiner Stand am Kai, den Freunde zusammen betreiben."
+     },
+     {
+      "wish": "Eine Schicht ist wild, und Freunde helfen sich lachend durch",
+      "how": "Die Schicht ist von der ersten Tasche an wild."
+     },
+     {
+      "wish": "Es gibt Suppen und gefaltete Teigtaschen aus dampfenden Töpfen",
+      "how": "Suppe in der Schüssel, Teigtaschen aus dem Dampf."
+     },
+     {
+      "wish": "Das Restaurant steht im Winter am Hafen, die Fenster sind beschlagen",
+      "how": "Winter am Hafen, die Kneipenfenster ringsum sind beschlagen."
+     },
+     {
+      "wish": "Jeder springt dahin, wo es brennt, allein kommen weniger Gäste",
+      "how": "Jeder läuft, wohin etwas fliegt, allein spuckt nur ein Dämpfer."
+     },
+     {
+      "wish": "Wenn etwas schiefgeht, wird es albern, und alle lachen",
+      "how": "Daneben gefangen klebt der Teig auf einer Mütze, und alle lachen."
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [
+  {
+   "points": {
+    "1": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Scheibe freiwischen, falten, erster Gast: alles in zwanzig Sekunden ohne Text."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Dreimal drücken und werfen fühlt sich gut an und wird mit Übung schneller."
+     },
+     {
+      "point": "return",
+      "verdict": "strong",
+      "because": "Jeden Abend kommt ein Stück dazu, das man am nächsten Tag sieht."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Honiglicht im Schnee ist von weitem ein klares Zeichen."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Schürzen und ein zweites Lokal, nichts davon kocht schneller."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Teig an der Decke, der dem Hafenmeister auf den Hut fällt, schickt man weiter."
+     }
+    ],
+    "2": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Leinen los und schon rutscht der Topf, das versteht jeder."
+     },
+     {
+      "point": "core",
+      "verdict": "ok",
+      "because": "Rutschendes Deck ist lustig für Zuschauer, für den Koch aber oft nur Pech."
+     },
+     {
+      "point": "return",
+      "verdict": "weak",
+      "because": "Vor allem dieselbe Fahrt mit dickerem Eis."
+     },
+     {
+      "point": "look",
+      "verdict": "ok",
+      "because": "Kanal im Nebel ist schön, die Küche geht darin unter."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Es wird nichts verkauft, das ist fair."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Die Möwe mit dem Sieb ist ein Clip."
+     }
+    ]
+   },
+   "struck": {
+    "title": "Omas letzter Abend",
+    "pitch": "Am letzten Abend vor dem Abriss kocht ihr für alle, die hier je gegessen haben, und jede Schüssel bringt eine Erinnerung zurück.",
+    "audience": "Leute, die gern leise Geschichten spielen und dabei etwas mit den Händen tun",
+    "mood": "mysterious",
+    "act": "decorate",
+    "camera": "fixed",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 40,
+     "action": "Ein altes Foto lesen, den Tisch genauso decken wie auf dem Bild und die passende Schüssel hinstellen.",
+     "feels": "Wenn der letzte Löffel stimmt, flackert die Lampe, und der Raum sieht für einen Moment aus wie früher.",
+     "skill": "Aufmerksame erkennen am Schatten auf dem Foto, wo die Vase stand."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ein Zettel an der Tür: Morgen kommt der Bagger."
+     },
+     {
+      "at": 8,
+      "what": "Auf dem Tresen liegt ein Foto von 1974 mit einem leeren Stuhl."
+     },
+     {
+      "at": 20,
+      "what": "Du rückst den Stuhl zurecht, und jemand räuspert sich hinter dir."
+     }
+    ],
+    "special": "Ihr kocht nicht für neue Gäste, sondern für die, die schon einmal hier saßen.",
+    "surprise": "Alle Stühle sind plötzlich besetzt, der ganze Raum ist jung, und das Lied im Radio spielt zum ersten Mal.",
+    "back": {
+     "today": "Ein Foto hat noch keinen passenden Tisch.",
+     "tomorrow": "Wer den Schlüssel zur Kammer findet, sieht morgen einen anderen Schluss.",
+     "week": "Neun Abende ergeben zusammen die Geschichte einer Straße."
+    },
+    "social": "Jeder deckt seinen eigenen Tisch und schaut bei den anderen, wer dort sitzt.",
+    "look": {
+     "place": "Eine leer geräumte Gaststube mit hellen Rechtecken an der Wand, wo Bilder hingen",
+     "light": "Eine einzelne Stehlampe, später Abendsonne aus einem anderen Jahr",
+     "colours": [
+      {
+       "name": "Altrosa",
+       "hex": "#c98a86"
+      },
+      {
+       "name": "Senfgelb",
+       "hex": "#c9a227"
+      },
+      {
+       "name": "Staubgrün",
+       "hex": "#7b8b6f"
+      }
+     ],
+     "hero": "Ein Klapptisch, den jeder Gast mit eingeritztem Namen hinterlassen hat",
+     "icon": "Halb leerer, halb voller Raum, geteilt durch die Kante eines Fotos"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Man findet heraus, was früher geschah."
+     ],
+     "fresh": [
+      "Decken ist das Rätsel.",
+      "Die Belohnung ist ein Raum, der jünger wird."
+     ]
+    },
+    "risk": {
+     "what": "Das hat kaum Schicht und wenig zu lachen.",
+     "test": "Einen Tisch bauen und zählen, wie oft gelacht wird."
+    },
+    "engine": {
+     "has": [
+      "story/chapters",
+      "fx/scenes",
+      "camera/modes"
+     ],
+     "write": [
+      {
+       "what": "Gegenstände auf einem Tisch frei hinstellen und mit einem Foto vergleichen",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein kleines Restaurant, das ich mit Freunden führe",
+      "how": "Eine kleine Gaststube, die Freunde ein letztes Mal öffnen."
+     },
+     {
+      "wish": "Eine Schicht ist wild, und Freunde helfen sich lachend durch",
+      "how": "Die Schicht ist eher still, wild wird nur das Ende."
+     },
+     {
+      "wish": "Es gibt Suppen und gefaltete Teigtaschen aus dampfenden Töpfen",
+      "how": "Suppe und Teigtaschen nach dem Rezept auf der Rückseite der Fotos."
+     },
+     {
+      "wish": "Das Restaurant steht im Winter am Hafen, die Fenster sind beschlagen",
+      "how": "Winter am Hafen, an die beschlagene Scheibe schreibt jemand von außen."
+     },
+     {
+      "wish": "Jeder springt dahin, wo es brennt, allein kommen weniger Gäste",
+      "how": "Jeder nimmt sich den Tisch, der ihn ruft, allein sind es drei."
+     },
+     {
+      "wish": "Wenn etwas schiefgeht, wird es albern, und alle lachen",
+      "how": "Ein falsch gedeckter Tisch bringt den falschen Gast, und der bleibt sitzen."
+     }
+    ]
+   },
+   "because": "Es ist ein anderes Spiel als bestellt: keine wilde Schicht, kaum Lachen, und die Freunde stehen nebeneinander statt zusammen.",
+   "replaced": true
+  }
+ ],
+ "refused": [
+  [
+   "concepts.1.points.4.because: Too small: expected string to have >=20 characters",
+   "concepts.2.points.4.because: Too small: expected string to have >=20 characters"
+  ]
+ ],
+ "chosen": 1
+}

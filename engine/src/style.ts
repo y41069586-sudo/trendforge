@@ -256,7 +256,7 @@ export const contrast = (a: string, b: string) => {
   return (x + 0.05) / (y + 0.05);
 };
 /** Keeps the hue and moves the lightness until the pair is readable. */
-function readable(color: string, on: string, least: number) {
+export function readable(color: string, on: string, least: number) {
   const [h, s, l] = hsl(color);
   const up = luminance(on) < 0.18;
   for (let i = 0; i <= 20; i++) {
