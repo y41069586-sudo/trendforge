@@ -396,6 +396,8 @@ Vorher `DESIGN.md` lesen und die passende Next.js-Doku in `node_modules/next/dis
 
 ---
 
+**Gelernt am Horrorspiel, jetzt in jedem Bau (27.12.):** Die acht häufigsten Möbel gehen durch die Anprobe und werden modelliert (`furnitureOf` in `src/fitting.ts`), mit Handwerksregeln (`figureHow`) und Dreiecks-Grenze je nach Anzahl, ohne das Teile-Limit eines Hauses zu sprengen. Wer jagt, passt durch jede Tür (`src/story.ts`). Der Startort braucht Titel, Wahrzeichen und Weg (`verdicts.json`). Noch nicht mit einem echten Modell-Lauf ausprobiert.
+
 ## 6 Was ein gutes Spiel ausmacht
 
 Diese Liste benutzen Konzept-Designer, Kritiker und Menschen beim Testen.

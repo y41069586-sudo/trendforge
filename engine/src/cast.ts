@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { verdictsFor } from "./bar.ts";
-import { detailHow, lacks, starsOf } from "./detail.ts";
+import { countOf, detailHow, lacks, starsOf } from "./detail.ts";
 import { craftFor } from "./techniques.ts";
 import {
   figureExample,
@@ -149,6 +149,8 @@ export type Living = {
   now?: Line[];
   /** Somebody looked at it from close: what has to change on it. */
   again?: string[];
+  /** Stands around often: so many triangles at most. */
+  most?: number;
 };
 /** Things in the hands, before the eyes or around players that are not worked out yet. */
 export function roughOf(spec: GameSpec): Living[] {
@@ -294,9 +296,19 @@ export function dress(spec: GameSpec, cast?: Cast): GameSpec {
   const site = out.world?.site;
   if (site) {
     const limbs = new Map<string, string>();
+    const many = countOf(spec);
+    const stars = new Set(starsOf(spec).map((s) => s.name));
     for (const [name, recipe] of Object.entries(cast.figures)) {
       const made = partsWithLimbs(recipe);
-      site.models = { ...site.models, [name]: made.lines };
+      const old = site.models?.[name];
+      // The parts are only seen where meshes are switched off, but each one counts
+      // for a house. What stands around often keeps its few.
+      const few =
+        recipe.stiff &&
+        old &&
+        old.length < made.lines.length &&
+        (many.get(name) ?? 0) > (stars.has(name) ? 3 : 1);
+      if (!few) site.models = { ...site.models, [name]: made.lines };
       site.figures = { ...site.figures, [name]: recipe };
       limbs.set(name, made.limbs);
     }
@@ -399,6 +411,11 @@ export function reviewFigures(
       if (figures[star.name] && asked.some((a) => a.name === star.name))
         findings.push(...lacks(now, star).map((l) => `${star.name}: ${l}`));
   }
+  for (const { name, most } of asked)
+    if (most && figures[name] && (figures[name].tris ?? Infinity) > most)
+      findings.push(
+        `${name} stands around often, set tris to ${most} at most and leave round pieces fewer sides`,
+      );
   const { names } = parsed.data;
   for (const name of Object.keys(names))
     if (!asked.some((a) => a.name === name && a.stock))
@@ -426,19 +443,22 @@ export const figuresRequest = (
   customer: o.said,
   idea: o.idea,
   ...(o.look ? { look: o.look } : {}),
-  figures: asked.map(({ name, used, size, now, stock, lacks, again }) => ({
-    name,
-    used,
-    size,
-    ...(now ? { now } : {}),
-    ...(again
-      ? { must: again }
-      : lacks
-        ? { must: "Is a prototype now: " + lacks.join("; ") }
-        : stock
-          ? { must: "Is a placeholder now" }
-          : { may: "Leave it out if it is good as it is" }),
-  })),
+  figures: asked.map(
+    ({ name, used, size, now, stock, lacks, again, most }) => ({
+      name,
+      used,
+      size,
+      ...(most ? { tris: most } : {}),
+      ...(now ? { now } : {}),
+      ...(again
+        ? { must: again }
+        : lacks
+          ? { must: "Is a prototype now: " + lacks.join("; ") }
+          : stock
+            ? { must: "Is a placeholder now" }
+            : { may: "Leave it out if it is good as it is" }),
+    }),
+  ),
   alreadyDesigned: Object.keys(done),
   ...(asked.some((a) => a.lacks || a.again) ? { detail: detailHow } : {}),
   rules: [

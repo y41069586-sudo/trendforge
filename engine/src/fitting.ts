@@ -23,7 +23,7 @@ import {
   reviewFigures,
   type Living,
 } from "./cast.ts";
-import { starsOf } from "./detail.ts";
+import { countOf, starsOf } from "./detail.ts";
 import { Recipe, sculptAll, unpack } from "./figures.ts";
 import { type Line, partsOf, sizeOfModel } from "./models.ts";
 import { type Model, plainModel } from "./plain-model.ts";
@@ -35,7 +35,7 @@ const run = promisify(execFile);
 /** How often one thing is worked over before it is reported as rough. */
 export const maxFittings = 3;
 /** More things in one game than anybody looks at closely. */
-export const maxThings = 20;
+export const maxThings = 28;
 /** So many in one question, every one with its picture and photos. */
 const table = 4;
 /** Recipes are long, so fewer are worked over at once. */
@@ -49,6 +49,8 @@ export type Thing = {
   alive?: boolean;
   /** A part of a place somebody works at, seen from there among the others. */
   among?: { model: string; at: number[]; turn: number; scale: number }[];
+  /** It stands around often, so it may have so many triangles. */
+  most?: number;
   /** Without a seat it is a part of the outside, this is how large all of it is. */
   whole?: { low: number[]; high: number[] };
 };
@@ -258,6 +260,34 @@ function outsideOf(spec: GameSpec): Thing[] {
       whole: { low, high },
     }));
 }
+/** So many pieces of furniture and scenery get the hands of the sculptor. */
+export const maxFurniture = 8;
+/**
+ * What fills the rooms decides whether a place looks bought or made of boxes:
+ * the most seen pieces, by how often they stand there and how large they are.
+ * What glows, lies flat, is thin or is a piece of the house itself stays parts.
+ */
+export function furnitureOf(spec: GameSpec): Thing[] {
+  const site = spec.world?.site;
+  const models = (site?.models ?? {}) as Record<string, Line[]>;
+  return [...countOf(spec)]
+    .flatMap(([name, many]) => {
+      const lines = models[name];
+      if (!lines || lines.length < 5 || lines.some((l) => l.includes("|Neon")))
+        return [];
+      const { wide, high, deep } = sizeOfModel(lines);
+      const [thin, , long] = [wide, high, deep].sort((a, b) => a - b);
+      if (high < 1.5 || thin < 0.8 || long < 2.5 || long > 13) return [];
+      return [{ name, many, seen: many * Math.sqrt(wide * high) }];
+    })
+    .sort((a, b) => b.seen - a.seen)
+    .slice(0, maxFurniture)
+    .map(({ name, many }) => ({
+      name,
+      used: `stands in the game ${many} times, players walk close past it`,
+      most: many > 12 ? 2500 : many > 5 ? 4500 : 7000,
+    }));
+}
 /** What players sit in, hold, meet and walk up to, the closest first. */
 export function thingsOf(spec: GameSpec): Thing[] {
   const rank = { inside: 0, hands: 1, used: 3 };
@@ -277,15 +307,19 @@ export function thingsOf(spec: GameSpec): Thing[] {
       .filter((t) => !seat.some((s) => s.name === t.name))
       .map((t) => ({ ...t, order: 0 })),
   ];
-  return [
+  const close = [
     ...deck,
     ...[...stars, ...living].filter(
       (s) => !deck.some((d) => d.name === s.name),
     ),
   ]
     .sort((a, b) => a.order - b.order)
-    .slice(0, maxThings)
+    .slice(0, maxThings - maxFurniture)
     .map(({ order: _, ...t }) => t);
+  return [
+    ...close,
+    ...furnitureOf(spec).filter((f) => !close.some((t) => t.name === f.name)),
+  ];
 }
 
 const Names = z.strictObject({
@@ -746,6 +780,7 @@ export async function fitThings(
           size: placeOf(lines),
           now: lines.slice(0, 60),
           stock: false,
+          ...(t.most ? { most: t.most } : {}),
           again: wrong.get(t.name)!.change.map((c) => `${c.seen} Do: ${c.do}`),
         };
       });

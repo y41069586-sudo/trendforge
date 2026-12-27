@@ -101,6 +101,18 @@ export function thingAt(spec: GameSpec, area: string, spot: string) {
   return best;
 }
 
+/** How often every model stands somewhere, wardrobes to hide in included. */
+export function countOf(spec: GameSpec): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const { area } of spec.world?.rooms ?? [])
+    for (const { model } of [
+      ...((area?.set ?? []) as { model: string }[]),
+      ...(area?.building?.hides ?? []),
+    ])
+      out.set(model, (out.get(model) ?? 0) + 1);
+  return out;
+}
+
 /** The things of a game players come close to, whatever kind of game it is. */
 export function starsOf(spec: GameSpec): Star[] {
   const models = modelsOf(spec);

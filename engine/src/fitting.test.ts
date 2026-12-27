@@ -5,9 +5,11 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import type { Cast } from "./cast.ts";
+import { type Cast, dress, reviewFigures } from "./cast.ts";
 import {
   fitThings,
+  furnitureOf,
+  maxFurniture,
   gatherPhotos,
   maxFittings,
   maxThings,
@@ -294,4 +296,45 @@ test("a wish of the customer that got lost keeps a game a draft", () => {
   );
   assert.deepEqual(unmet([point("week", "lost")]), []);
   assert.deepEqual(unmet(), []);
+});
+
+const horror = JSON.parse(
+  readFileSync(
+    fileURLToPath(
+      new URL(
+        "../concepts/schneider/spiele/dont-get-measured/spec.json",
+        import.meta.url,
+      ),
+    ),
+    "utf8",
+  ),
+) as GameSpec;
+test("what fills the rooms is worked out as well, lamps and floors are not", () => {
+  const some = furnitureOf(horror);
+  const names = some.map((t) => t.name);
+  assert.ok(names.includes("Wardrobe") && some.length <= maxFurniture);
+  for (const no of ["YardLamp", "Rug", "Puddle", "Barrier"])
+    assert.ok(!names.includes(no), no);
+  const all = thingsOf(horror).map((t) => t.name);
+  assert.ok(names.every((n) => all.includes(n)));
+  assert.equal(new Set(all).size, all.length);
+});
+test("sculpted furniture leaves a house its parts and stays light", () => {
+  const site = horror.world!.site!;
+  const recipe = (site.figures as Record<string, Recipe>).Wardrobe;
+  const now = dress(horror, { figures: { Wardrobe: recipe }, scenes: [] });
+  assert.deepEqual(now.world!.site!.models!.Wardrobe, site.models!.Wardrobe);
+  assert.ok(now.world!.site!.figures!.Wardrobe);
+  const asked = [
+    { name: "Wardrobe", used: "", stock: false, most: 2500 },
+  ] as unknown as Parameters<typeof reviewFigures>[1];
+  const { findings } = reviewFigures(
+    { figures: { Wardrobe: recipe }, names: {}, because: "It is a wardrobe." },
+    asked,
+    horror,
+  );
+  assert.ok(
+    findings.some((f) => f.includes("2500")),
+    findings.join(),
+  );
 });

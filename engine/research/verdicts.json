@@ -144,6 +144,18 @@
       "said": "Inside the house it is too narrow, and the monster sticks through the ceiling and glitches.",
       "rule": "Rooms people are chased through are wide enough to run around the furniture, corridors at least 12 wide. Whoever hunts fits under every ceiling and through every door with air above the head.",
       "for": ["concept", "things", "critic"]
+    },
+    {
+      "id": "furniture-is-joined",
+      "said": "Make the objects better, everything looks like AI.",
+      "rule": "What stands around most often is worked out as carefully as the star: frames with raised panels, turned legs, cushions with buttons, knobs and hinges of metal, single boards. A room full of smooth boxes in one colour is not ready, no matter how many there are.",
+      "for": ["map", "things", "critic"]
+    },
+    {
+      "id": "first-place-has-a-landmark",
+      "said": "Make the start and the lobby better and stronger.",
+      "rule": "The first view shows the name of the game large above the scene, unhidden, and in the middle one huge thing that stands for the idea, 12 to 20 high. A row on both sides leads to where the game begins, lamps mark the way. The middle is never empty ground.",
+      "for": ["concept", "map", "critic"]
     }
   ]
 }
