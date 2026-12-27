@@ -1,11 +1,12 @@
 /**
  * Times, type and small parts of "How to Make Roblox Games With Claude (FREE SKILL)" (16:9, 60 fps).
- * Look: near-black, off-white, lime; Nunito Black; solid blocks with a hard lower edge; one idea per frame.
- * One thing always turns into the next one. Red is only used for bugs.
+ * Look: a sunny walk. Sky, butter, apricot and mint; Instrument Sans; big 3D toys (mascot/dog.py); real looking windows.
+ * The dog's blue leash is the one line of the film: it underlines, connects and points. Lime belongs to Risebrick, red to the bug.
  * Every word takes its time from words.json; the 3D film (mascot/dog.py) reads the same file.
  */
 import type React from "react";
 import { Img, staticFile } from "remotion";
+import BOX from "./objects.json";
 import RAW from "./words.json";
 
 export const WORDS = RAW as { w: string; s: number; e: number }[];
@@ -21,9 +22,9 @@ export const say = (phrase: string, k = 0, nth = 1) => WORDS[index(phrase, nth) 
 export const end = (phrase: string, nth = 1) => WORDS[index(phrase, nth) + phrase.split(/\s+/).length - 1].e;
 export const LAST = WORDS[WORDS.length - 1].e;
 
-export const INK = "#101316", OFF = "#f4f3ee", LIME = "#a6ff4d", EDGE = "#6fc41f", RED = "#ff3b3b", GREY = "#b9beb8", FONT = '"Nunito", sans-serif';
+export const INK = "#171f45", SOFT = "#66709c", BLUE = "#2f5bff", LIME = "#a6ff4d", RED = "#ff3b3b", NIGHT = "#0f1530", FONT = '"Instrument Sans", sans-serif', SHADE = "0 46px 80px -34px rgba(23,31,69,0.42), 0 8px 22px rgba(23,31,69,0.08)";
 /** calm background of every step */
-export const BG = { rise: INK, one: OFF, two: "#dcefc6", three: "#16241c", four: "#dbe4e8", five: "#c9f28f", end: "#16241c" };
+export const BG = { one: "#ffe7a6", two: "#c3e4ff", three: "#ffd5b8", four: "#cdeed0", five: "#fff3dc", sky: "linear-gradient(#8fcbff 0%, #cfe9ff 46%, #eff8ff 72%)", dusk: "linear-gradient(#6fb4ff 0%, #bfe0ff 40%, #ffe6cf 78%)" };
 export const B = 150, S = 56;
 
 export const clamp = (x: number) => Math.min(1, Math.max(0, x));
@@ -45,162 +46,217 @@ export function track(t: number, keys: [number, number[]][], d = 0.62) {
   return v;
 }
 
+
 /* ------------------------------------------------------------ type */
-/** Words land one by one when they are spoken. "/" = new line, *word* = lime (or accent). p = spoken words if they differ. */
-export function Say({ t, show, p, nth = 1, size = B, color = INK, accent, x = 960, y, align = "center", out = 1e9, a, gap = 0.07, lead = 0.08, lh = 1.0, z, k0 = 1 }: { t: number; show: string; p?: string; nth?: number; size?: number; color?: string; accent?: string; x?: number; y: number; align?: "center" | "left"; out?: number; a?: number; gap?: number; lead?: number; lh?: number; z?: number; k0?: number }) {
-  const rows = show.split(" / ").map((r) => r.split(" ")), i0 = a === undefined ? index(p ?? show.replace(/[*/]/g, " "), nth) : 0;
-  const first = a ?? WORDS[i0].s;
+/** Words rise out of a line when they are spoken. "/" = new line, *word* = the leash underlines it. p = spoken words if they differ. */
+export function Say({ t, show, p, nth = 1, size = B, color = INK, line = BLUE, x = 960, y, align = "center", out = 1e9, a, gap = 0.07, lead = 0.1, lh = 1.04, z, weight = 680 }: { t: number; show: string; p?: string; nth?: number; size?: number; color?: string; line?: string; x?: number; y: number; align?: "center" | "left"; out?: number; a?: number; gap?: number; lead?: number; lh?: number; z?: number; weight?: number }) {
+  const rows = show.split(" / ").map((r) => r.split(" ")), i0 = a === undefined ? index(p ?? show.replace(/[*/]/g, " "), nth) : 0, first = a ?? WORDS[i0].s;
   if (t < first - 0.3 || t > out + 0.5) return null;
   let n = 0;
   return (
-    <div style={{ position: "absolute", left: align === "center" ? x - 1200 : x, width: align === "center" ? 2400 : undefined, top: y, zIndex: z, fontFamily: FONT, fontWeight: 900, fontSize: size, lineHeight: `${size * lh}px`, letterSpacing: "-0.035em", whiteSpace: "nowrap", color, transform: `scale(${k0})` }}>
+    <div style={{ position: "absolute", left: align === "center" ? x - 1200 : x, width: align === "center" ? 2400 : undefined, top: y, zIndex: z, fontFamily: FONT, fontWeight: weight, fontSize: size, lineHeight: `${size * lh}px`, letterSpacing: "-0.05em", whiteSpace: "nowrap", color }}>
       {rows.map((r, j) => (
-        <div key={j} style={{ display: "flex", justifyContent: align === "center" ? "center" : "flex-start", gap: size * 0.25 }}>
+        <div key={j} style={{ display: "flex", justifyContent: align === "center" ? "center" : "flex-start", gap: size * 0.235 }}>
           {r.map((raw) => {
-            const i = n++, hot = raw.includes("*"), w = raw.replace(/\*/g, ""), at = (a === undefined ? WORDS[i0 + i].s : a + i * gap) - lead, k = spring(t, at, 15, 11), o = clamp((t - out + 0.08 - i * 0.008) / 0.15);
-            return <span key={i} style={{ display: "inline-block", color: hot ? accent ?? LIME : undefined, opacity: clamp((t - at) / 0.1) * (1 - o * o), transform: `translateY(${((1 - k) * 0.42 - o * o * 0.5) * size}px) scale(${lerp(0.72, 1, k)})`, transformOrigin: "50% 100%" }}>{w}</span>;
+            const i = n++, hot = raw.includes("*"), w = raw.replace(/\*/g, ""), at = (a === undefined ? WORDS[i0 + i].s : a + i * gap) - lead, k = settle(t, at, 0.75), o = clamp((t - out + 0.06 - i * 0.012) / 0.26), u = settle(t, at + 0.22, 0.7);
+            return (
+              <span key={i} style={{ position: "relative", display: "block" }}>
+                <span style={{ overflow: "hidden", display: "block", padding: `${size * 0.05}px ${size * 0.1}px ${size * 0.2}px`, margin: `${-size * 0.05}px ${-size * 0.1}px ${-size * 0.2}px` }}><span style={{ display: "block", transform: `translateY(${((1 - k) * 130 - o * o * 130).toFixed(2)}%)` }}>{w}</span></span>
+                {hot && u > 0.01 && <svg viewBox="0 0 200 26" preserveAspectRatio="none" style={{ position: "absolute", left: "-2%", width: "104%", top: size * 0.93, height: size * 0.17, overflow: "visible", opacity: 1 - o, clipPath: `inset(-60% ${lerp(104, -6, u)}% -60% -6%)` }}><path d="M3 15C40 4 66 5 98 13S160 21 197 8" fill="none" stroke={line} strokeWidth={size * 0.085} vectorEffect="non-scaling-stroke" strokeLinecap="round" /></svg>}
+              </span>
+            );
           })}
         </div>
       ))}
     </div>
   );
 }
-export const Txt = ({ children, x, y, size = S, color = INK, w, align = "left", o = 1, style }: { children: React.ReactNode; x: number; y: number; size?: number; color?: string; w?: number; align?: "left" | "center" | "right"; o?: number; style?: React.CSSProperties }) => (
-  <div style={{ position: "absolute", left: x, top: y, width: w, textAlign: align, fontFamily: FONT, fontSize: size, fontWeight: 900, letterSpacing: "-0.03em", lineHeight: 1.05, color, opacity: o, whiteSpace: "nowrap", ...style }}>{children}</div>
+export const Txt = ({ children, x, y, size = S, color = INK, w, align = "left", o = 1, weight = 650, style }: { children: React.ReactNode; x: number; y: number; size?: number; color?: string; w?: number; align?: "left" | "center" | "right"; o?: number; weight?: number; style?: React.CSSProperties }) => (
+  <div style={{ position: "absolute", left: x, top: y, width: w, textAlign: align, fontFamily: FONT, fontSize: size, fontWeight: weight, letterSpacing: "-0.04em", lineHeight: 1.08, color, opacity: o, whiteSpace: "nowrap", ...style }}>{children}</div>
 );
 /** text that is being typed between two times */
 export const typed = (s: string, t: number, a: number, b: number) => s.slice(0, Math.round(clamp((t - a) / (b - a)) * s.length));
-export const Caret = ({ t, size, c = INK, on = true }: { t: number; size: number; c?: string; on?: boolean }) => <span style={{ display: "inline-block", width: size * 0.07, height: size * 0.9, borderRadius: 9, background: c, verticalAlign: `-${size * 0.12}px`, marginLeft: size * 0.06, opacity: on && Math.cos(t * 7) > -0.3 ? 1 : 0 }} />;
+export const Caret = ({ t, size, c = BLUE, on = true }: { t: number; size: number; c?: string; on?: boolean }) => <span style={{ display: "inline-block", width: Math.max(4, size * 0.055), height: size * 0.92, borderRadius: 9, background: c, verticalAlign: `-${size * 0.14}px`, marginLeft: size * 0.05, opacity: on && Math.cos(t * 7) > -0.3 ? 1 : 0 }} />;
 
-/* ------------------------------------------------------------ blocks */
-/** solid block with a hard lower edge; x, y = centre. studs = how far the studs are out (0..1) */
-export function Block({ x, y, w, h, r = 34, c = OFF, e, edge = 16, k = 1, rot = 0, studs = 0, nst = 3, children, style, z, press = 0 }: { x: number; y: number; w: number; h: number; r?: number; c?: string; e?: string; edge?: number; k?: number; rot?: number; studs?: number; nst?: number; children?: React.ReactNode; style?: React.CSSProperties; z?: number; press?: number }) {
-  if (k <= 0.001) return null;
-  const ed = e ?? (c === LIME ? EDGE : c === INK || c === "#22282e" ? "#000000" : "#c9c8bd"), dn = press * edge * 0.8;
+/* ------------------------------------------------------------ surfaces */
+/** paper card with a soft shadow; x, y = centre */
+export const Card = ({ x, y, w, h, r = 44, c = "#fff", k = 1, rot = 0, children, style, z, o = 1 }: { x: number; y: number; w: number; h: number; r?: number; c?: string; k?: number; rot?: number; children?: React.ReactNode; style?: React.CSSProperties; z?: number; o?: number }) => k <= 0.001 || o <= 0.001 ? null : (
+  <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, borderRadius: r, background: c, boxShadow: SHADE, overflow: "hidden", transform: `rotate(${rot}deg) scale(${k})`, opacity: o, zIndex: z, fontFamily: FONT, color: INK, ...style }}>{children}</div>
+);
+export const Mid = ({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) => <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT, fontWeight: 680, letterSpacing: "-0.045em", whiteSpace: "nowrap", color: INK, ...style }}>{children}</div>;
+/** light circle behind an object, so nothing floats in emptiness */
+export const Halo = ({ x, y, r, c = "rgba(255,255,255,0.6)", k = 1 }: { x: number; y: number; r: number; c?: string; k?: number }) => k <= 0.001 ? null : <div style={{ position: "absolute", left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: "50%", background: c, transform: `scale(${k})` }} />;
+/** the leash: a blue rope along a path, drawn from 0 to k (and from j) */
+export const Leash = ({ d, k = 1, j = 0, w = 20, c = BLUE, z, style }: { d: string; k?: number; j?: number; w?: number; c?: string; z?: number; style?: React.CSSProperties }) => k - j <= 0.002 ? null : (
+  <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: "absolute", left: 0, top: 0, overflow: "visible", zIndex: z, ...style }}>
+    <path d={d} transform="translate(0 16)" pathLength={1} fill="none" stroke={INK} opacity={0.13} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${k - j} 3`} strokeDashoffset={-j} />
+    <path d={d} pathLength={1} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${k - j} 3`} strokeDashoffset={-j} />
+    <path d={d} transform={`translate(0 ${-w * 0.2})`} pathLength={1} fill="none" stroke="#fff" opacity={0.28} strokeWidth={w * 0.2} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${k - j} 3`} strokeDashoffset={-j} />
+  </svg>
+);
+/** the text field of a chat: what gets typed, with a send button */
+export function Composer({ t, x, y, w, h = 170, s, size, k = 1, press = 0, o = 1, z, hint, c = BLUE }: { t: number; x: number; y: number; w: number; h?: number; s: string; size: number; k?: number; press?: number; o?: number; z?: number; hint?: string; c?: string }) {
+  const b = h * 0.62;
   return (
-    <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, transform: `rotate(${rot}deg) scale(${k})`, zIndex: z, ...style }}>
-      {studs > 0 && Array.from({ length: nst }, (_, i) => { const sw = Math.min(150, (w / nst) * 0.52), sh = 34; return <div key={i} style={{ position: "absolute", left: (w * (i + 0.5)) / nst - sw / 2, top: -sh * studs + dn, width: sw, height: sh + 30, borderRadius: 13, background: c, boxShadow: `inset 0 -${sh * 0.0}px 0 ${ed}`, filter: "brightness(0.94)" }} />; })}
-      <div style={{ position: "absolute", left: 0, right: 0, top: r, bottom: -edge, borderRadius: r, background: ed }} />
-      <div style={{ position: "absolute", inset: 0, top: dn, bottom: -dn, borderRadius: r, background: c, overflow: "hidden" }}>{children}</div>
+    <Card x={x} y={y} w={w} h={h} r={h * 0.34} k={k} o={o} z={z}>
+      <div style={{ position: "absolute", left: h * 0.36, top: 0, bottom: 0, display: "flex", alignItems: "center", fontSize: size, fontWeight: 620, letterSpacing: "-0.04em", whiteSpace: "nowrap" }}><span>{s}{!s && hint ? <><Caret t={t} size={size} /><span style={{ color: "#b3b9d3" }}>{hint}</span></> : <Caret t={t} size={size} />}</span></div>
+      <div style={{ position: "absolute", right: h * 0.19, top: h * 0.19, width: b, height: b, borderRadius: b * 0.32, background: c, opacity: s ? 1 : 0.35, display: "grid", placeItems: "center", transform: `scale(${1 - 0.16 * press})` }}><svg width={b * 0.56} height={b * 0.56} viewBox="0 0 24 24" fill="none" stroke={c === LIME ? INK : "#fff"} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V5M5 11.500 12 4.500l7 7" /></svg></div>
+    </Card>
+  );
+}
+/** window with a title bar */
+export const Win = ({ x, y, w, h, title, k = 1, children, dark, bar = 84, icon, z, style }: { x: number; y: number; w: number; h: number; title?: React.ReactNode; k?: number; children?: React.ReactNode; dark?: boolean; bar?: number; icon?: React.ReactNode; z?: number; style?: React.CSSProperties }) => (
+  <Card x={x} y={y} w={w} h={h} r={38} k={k} z={z} c={dark ? "#262a38" : "#fbfaf6"} style={style}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: bar, display: "flex", alignItems: "center", gap: bar * 0.2, padding: `0 ${bar * 0.4}px`, background: dark ? "#1c1f2b" : "#f3f0e7", color: dark ? "#eef0fa" : INK, fontSize: bar * 0.47, fontWeight: 650, letterSpacing: "-0.035em", whiteSpace: "nowrap", zIndex: 3 }}>
+      {!icon && ["#ff8f7d", "#ffd05c", "#7ed68a"].map((c) => <div key={c} style={{ width: bar * 0.24, height: bar * 0.24, borderRadius: 99, background: c }} />)}{icon}<span style={{ marginLeft: icon ? 0 : bar * 0.12 }}>{title}</span>
+    </div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: bar, bottom: 0, overflow: "hidden" }}>{children}</div>
+  </Card>
+);
+export const Bubble = ({ x, y, w, h = 170, c = "#fff", k = 1, tail, children, rot = 0, z, o = 1, size = 80, color = INK }: { x: number; y: number; w: number; h?: number; c?: string; k?: number; tail: "l" | "r"; children: React.ReactNode; rot?: number; z?: number; o?: number; size?: number; color?: string }) => k <= 0.001 || o <= 0.001 ? null : (
+  <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, transform: `rotate(${rot}deg) scale(${k})`, transformOrigin: tail === "l" ? "8% 110%" : "92% 110%", zIndex: z, opacity: o, borderRadius: h * 0.4, background: c, boxShadow: SHADE }}>
+    <svg width={64} height={56} viewBox="0 0 64 56" style={{ position: "absolute", bottom: -34, [tail === "l" ? "left" : "right"]: h * 0.36, transform: tail === "r" ? "scaleX(-1)" : undefined }}><path d="M6 0H64C50 10 34 40 8 52 2 54-1 50 2 45 10 32 10 14 6 0Z" fill={c} /></svg>
+    <Mid style={{ color, fontSize: size }}>{children}</Mid>
+  </div>
+);
+
+/* ------------------------------------------------------------ objects */
+type Boxes = Record<string, number[]>;
+/** 3D object; x = its middle, y = the ground it stands on, h = its real height on screen. Lands with a small squash. */
+export function Toy({ t = 0, n, x, y, h, a, b = 1e9, k = 1, rot = 0, sq = 0, z, shadow = 0.22, flip, still, style }: { t?: number; n: string; x: number; y: number; h: number; a?: number; b?: number; k?: number; rot?: number; sq?: number; z?: number; shadow?: number; flip?: boolean; still?: boolean; style?: React.CSSProperties }) {
+  const p = a === undefined ? 1 : spring(t, a, 11, 8), q = 1 - glide(t, b, b + 0.3), kk = k * p * q;
+  if (kk <= 0.002) return null;
+  const [l, tp, r, bo] = (BOX as Boxes)[n], s = h / (bo - tp), wd = (r - l) * s, cx = (l + r) / 2, life = still ? 0 : Math.sin(t * 1.7 + x * 0.01), sy = 1 - sq - (a !== undefined ? 0.16 * bump(t, a + 0.16, 0.34) : 0);
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: 0, height: 0, zIndex: z }}>
+      {shadow > 0 && <div style={{ position: "absolute", left: -wd * 0.5, width: wd, top: -wd * 0.085, height: wd * 0.17, borderRadius: "50%", background: "radial-gradient(closest-side, rgba(23,31,69,0.6), rgba(23,31,69,0))", opacity: shadow * 1.8, transform: `scale(${kk})` }} />}
+      <Img src={staticFile(`props/dog/${n}.webp`)} style={{ position: "absolute", left: -cx * s, top: -bo * s, width: s, height: s, maxWidth: "none", transformOrigin: `${cx * 100}% ${bo * 100}%`, transform: `rotate(${rot + life * 0.6}deg) scale(${kk * (1 + (1 - sy) * 0.5) * (flip ? -1 : 1)}, ${kk * sy})`, ...style }} />
     </div>
   );
 }
-export const Mid = ({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) => <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT, fontWeight: 900, letterSpacing: "-0.03em", whiteSpace: "nowrap", color: INK, ...style }}>{children}</div>;
-
-/* ------------------------------------------------------------ objects */
-/** part of the square picture an object fills: height, lower edge */
-export const FIT: Record<string, [number, number]> = { chair: [0.85, 0.94], car: [0.45, 0.74], bus: [0.44, 0.72], house: [0.665, 0.86] };
-export const Obj = ({ n, x, y, s, k = 1, rot = 0, z, sq = 0, style }: { n: string; x: number; y: number; s: number; k?: number; rot?: number; z?: number; sq?: number; style?: React.CSSProperties }) => k <= 0.001 ? null : (
-  <Img src={staticFile(`props/dog/${n}.webp`)} style={{ position: "absolute", left: x - s / 2, top: y - s / 2, width: s, height: s, zIndex: z, transform: `rotate(${rot}deg) scale(${k * (1 + sq * 0.5)}, ${k * (1 - sq)})`, transformOrigin: "50% 92%", ...style }} />
-);
 /** the walking dog, a loop of 48 pictures; y = ground under his feet, h = his height */
-export const Pup = ({ t, x, y, h, k = 1, go = 1, flip, z, sq = 0, style }: { t: number; x: number; y: number; h: number; k?: number; go?: number; flip?: boolean; z?: number; sq?: number; style?: React.CSSProperties }) => {
+export const Pup = ({ t, x, y, h, k = 1, go = 1, flip, z, sq = 0, shadow = 0.22, style }: { t: number; x: number; y: number; h: number; k?: number; go?: number; flip?: boolean; z?: number; sq?: number; shadow?: number; style?: React.CSSProperties }) => {
   if (k <= 0.001) return null;
   const s = h / 0.64, i = ((Math.floor(t * 60 * go) % 48) + 48) % 48;
-  return <Img src={staticFile(`props/dog/dog_${String(i).padStart(2, "0")}.webp`)} style={{ position: "absolute", left: x - s * 0.53, top: y - s * 0.812, width: s, height: s, zIndex: z, transformOrigin: "53% 81.2%", transform: `scale(${k * (flip ? -1 : 1) * (1 + sq * 0.5)}, ${k * (1 - sq)})`, ...style }} />;
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, zIndex: z }}>
+      {shadow > 0 && <div style={{ position: "absolute", left: x - s * 0.37 * k, width: s * 0.74 * k, top: y - s * 0.05 * k, height: s * 0.1 * k, borderRadius: "50%", background: "radial-gradient(closest-side, rgba(23,31,69,0.6), rgba(23,31,69,0))", opacity: shadow * 1.8 }} />}
+      <Img src={staticFile(`props/dog/dog_${String(i).padStart(2, "0")}.webp`)} style={{ position: "absolute", left: x - s * 0.53, top: y - s * 0.812, width: s, height: s, maxWidth: "none", transformOrigin: "53% 81.2%", transform: `scale(${k * (flip ? -1 : 1) * (1 + sq * 0.5)}, ${k * (1 - sq)})`, ...style }} />
+    </div>
+  );
 };
 /** picture of the 3D film for film time t (transparent). EVERY = 2 while only every second picture is rendered */
 export const EVERY: number = 2;
-export const Plate = ({ t, a, b, style }: { t: number; a: number; b: number; style?: React.CSSProperties }) => {
-  const f = Math.floor(Math.min(b, Math.max(a, t)) * 60 + 0.01);
-  return <Img src={staticFile(`props/dog3d/d_${String(f - (f % EVERY)).padStart(5, "0")}.webp`)} style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, ...style }} />;
-};
-export const Example = ({ t, a, b, dark, x = 48, y = 966 }: { t: number; a: number; b: number; dark?: boolean; x?: number; y?: number }) => {
+export const shot = (t: number) => { const f = Math.floor(t * 60 + 0.01); return staticFile(`props/dog3d/d_${String(f - (f % EVERY)).padStart(5, "0")}.webp`); };
+export const Plate = ({ t, a, b, style }: { t: number; a: number; b: number; style?: React.CSSProperties }) => <Img src={shot(Math.min(b, Math.max(a, t)))} style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, maxWidth: "none", ...style }} />;
+/** sky with slow clouds */
+export const Sky = ({ t, c = BG.sky, v = 14, o = 0.9, dy = 0, n = 5 }: { t: number; c?: string; v?: number; o?: number; dy?: number; n?: number }) => (
+  <div style={{ position: "absolute", inset: 0, background: c, overflow: "hidden" }}>{Array.from({ length: n }, (_, i) => <Img key={i} src={staticFile("props/dog/cloud.webp")} style={{ position: "absolute", width: 420 + ((i * 137) % 260), left: ((((i * 523 - t * v * (1 + (i % 3) * 0.35)) % 2600) + 2600) % 2600) - 560, top: ((((-110 + ((i * 211) % 420) + dy * (0.8 + (i % 3) * 0.3)) + 500) % 1700) + 1700) % 1700 - 500, opacity: o }} />)}</div>
+);
+export const Example = ({ t, a, b, x = 48, y = 978, text = "Animated example" }: { t: number; a: number; b: number; x?: number; y?: number; text?: string }) => {
   const k = Math.min(settle(t, a, 0.4), 1 - glide(t, b - 0.2, b));
-  return k <= 0 ? null : <div style={{ position: "absolute", left: x, top: y, zIndex: 40, opacity: k, padding: "12px 26px 14px", borderRadius: 22, background: dark ? OFF : INK, color: dark ? INK : OFF, fontFamily: FONT, fontWeight: 900, fontSize: 40, letterSpacing: "-0.02em" }}>Animated example</div>;
+  return k <= 0 ? null : <div style={{ position: "absolute", left: x, top: y, zIndex: 40, opacity: k, padding: "11px 24px 14px", borderRadius: 18, background: "rgba(255,255,255,0.92)", color: INK, fontFamily: FONT, fontWeight: 650, fontSize: 38, letterSpacing: "-0.03em", lineHeight: 1.1, whiteSpace: "nowrap" }}>{text}</div>;
 };
-export const Ring = ({ x, y, r, k, c = INK, bg = "rgba(16,19,22,0.14)", w = 18, children, s = 1 }: { x: number; y: number; r: number; k: number; c?: string; bg?: string; w?: number; children?: React.ReactNode; s?: number }) => {
+export const Ring = ({ x, y, r, k, c = BLUE, bg = "rgba(23,31,69,0.12)", w = 18, children, s = 1 }: { x: number; y: number; r: number; k: number; c?: string; bg?: string; w?: number; children?: React.ReactNode; s?: number }) => {
   const q = 2 * Math.PI * (r - w / 2);
   return s <= 0.001 ? null : (
     <div style={{ position: "absolute", left: x - r, top: y - r, width: r * 2, height: r * 2, transform: `scale(${s})` }}>
       <svg width={r * 2} height={r * 2} style={{ transform: "rotate(-90deg)", position: "absolute" }}><circle cx={r} cy={r} r={r - w / 2} fill="none" stroke={bg} strokeWidth={w} /><circle cx={r} cy={r} r={r - w / 2} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeDasharray={q} strokeDashoffset={q * (1 - clamp(k))} opacity={k > 0.004 ? 1 : 0} /></svg>
-      <Mid style={{ color: c }}>{children}</Mid>
+      <Mid>{children}</Mid>
     </div>
   );
 };
-export const Tick = ({ size, k = 1, c = LIME, m = INK }: { size: number; k?: number; c?: string; m?: string }) => (
-  <svg width={size} height={size} viewBox="0 0 48 48" style={{ flexShrink: 0, display: "block", transform: `scale(${Math.max(0, k)})` }}><circle cx={24} cy={24} r={24} fill={c} /><path d="M13.500 25 21 32.500 35 17" fill="none" stroke={m} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={34} strokeDashoffset={34 * (1 - clamp(k * 1.3 - 0.3))} /></svg>
+export const Tick = ({ size, k = 1, c = "#25a85a", m = "#fff" }: { size: number; k?: number; c?: string; m?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" style={{ flexShrink: 0, display: "block", transform: `scale(${Math.max(0, k)})` }}><circle cx={24} cy={24} r={24} fill={c} /><path d="M13.500 25 21 32.500 35 17" fill="none" stroke={m} strokeWidth={5.4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={34} strokeDashoffset={34 * (1 - clamp(k * 1.3 - 0.3))} /></svg>
 );
-export const Pointer = ({ x, y, s = 110, k = 1, press = 0, z = 60 }: { x: number; y: number; s?: number; k?: number; press?: number; z?: number }) => k <= 0 ? null : (
-  <svg width={s} height={s} viewBox="0 0 24 24" style={{ position: "absolute", left: x, top: y, zIndex: z, opacity: clamp(k * 2), transform: `scale(${1 - 0.16 * press})`, transformOrigin: "20% 10%" }}><path d="M4 2.500v16.600l4.400-3.900 2.900 6.300 3.200-1.500-2.900-6.200h6z" fill={INK} stroke={OFF} strokeWidth={1.7} strokeLinejoin="round" /></svg>
+export const Pointer = ({ x, y, s = 96, k = 1, press = 0, z = 60 }: { x: number; y: number; s?: number; k?: number; press?: number; z?: number }) => k <= 0 ? null : (
+  <svg width={s} height={s} viewBox="0 0 24 24" style={{ position: "absolute", left: x, top: y, zIndex: z, opacity: clamp(k * 2), transform: `scale(${1 - 0.16 * press})`, transformOrigin: "20% 10%", overflow: "visible", filter: "drop-shadow(0 3px 3px rgba(23,31,69,0.35))" }}><path d="M4 2.500v16.600l4.400-3.900 2.900 6.300 3.200-1.500-2.900-6.200h6z" fill={INK} stroke="#fff" strokeWidth={1.5} strokeLinejoin="round" /></svg>
 );
+export const Toggle = ({ on, s = 1 }: { on: number; s?: number }) => <div style={{ width: 92 * s, height: 54 * s, borderRadius: 27 * s, background: mixc("#8b91ab", BLUE, on), position: "relative", flexShrink: 0 }}><div style={{ position: "absolute", top: 6 * s, left: (6 + 38 * on) * s, width: 42 * s, height: 42 * s, borderRadius: 21 * s, background: "#fff" }} /></div>;
 /** Risebrick mark, same drawing as components/ui/Logo.tsx */
-export const Mark = ({ w, id = "m", dark }: { w: number; id?: string; dark?: boolean }) => (
+export const Mark = ({ w, id = "m" }: { w: number; id?: string }) => (
   <svg viewBox="4 14 92 76" width={w} height={(w * 76) / 92} style={{ flexShrink: 0, display: "block" }}>
-    <defs><linearGradient id={`rb${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={dark ? "#2b3238" : "#B8FF6A"} /><stop offset="1" stopColor={dark ? INK : "#8FE438"} /></linearGradient></defs>
+    <defs><linearGradient id={`rb${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B8FF6A" /><stop offset="1" stopColor="#8FE438" /></linearGradient></defs>
     {[[16, 50, 10], [42, 36, 24], [68, 18, 42]].map(([x, y, h]) => <rect key={x} x={x} y={y} width="16" height={h + 4} rx="3.500" fill={`url(#rb${id})`} />)}
-    <rect x="8" y="64" width="84" height="26" rx="7" fill={dark ? "#000" : "#3F8A12"} /><rect x="8" y="58" width="84" height="26" rx="7" fill={`url(#rb${id})`} />
+    <rect x="8" y="64" width="84" height="26" rx="7" fill="#3F8A12" /><rect x="8" y="58" width="84" height="26" rx="7" fill={`url(#rb${id})`} />
   </svg>
 );
+export const Word = ({ size, color = "#fff" }: { size: number; color?: string }) => <span style={{ fontFamily: "Montserrat", fontWeight: 900, fontSize: size, letterSpacing: "-0.055em", color, lineHeight: 1 }}>risebrick</span>;
 /** own icon for Roblox Studio: a block with studs, no official logo */
-export const StudioIcon = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 48 48" style={{ display: "block", flexShrink: 0 }}><rect width={48} height={48} rx={12} fill={INK} /><rect x={12} y={12} width={8} height={7} rx={2} fill={LIME} /><rect x={28} y={12} width={8} height={7} rx={2} fill={LIME} /><rect x={9} y={16} width={30} height={20} rx={5} fill={LIME} /></svg>;
-/** the skill as a thing: a page with a folded corner */
-export function SkillFile({ x, y, h, k = 1, rot = 0, zip = 0, z, fold = 1, name = true }: { x: number; y: number; h: number; k?: number; rot?: number; zip?: number; z?: number; fold?: number; name?: boolean }) {
-  const w = h * 0.78, f = h * 0.22 * fold, r = h * 0.08;
+export const StudioIcon = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 48 48" style={{ display: "block", flexShrink: 0 }}><rect width={48} height={48} rx={12} fill={BLUE} /><rect x={12} y={12} width={8} height={7} rx={2} fill="#fff" /><rect x={28} y={12} width={8} height={7} rx={2} fill="#fff" /><rect x={9} y={16} width={30} height={20} rx={5} fill="#fff" /></svg>;
+/** the skill as a thing: a page with a folded corner. tie = the leash is wrapped around it */
+export function SkillFile({ x, y, h, k = 1, rot = 0, tie = 0, z }: { x: number; y: number; h: number; k?: number; rot?: number; tie?: number; z?: number }) {
+  const w = h * 0.79, f = h * 0.23, r = h * 0.1;
   return k <= 0.001 ? null : (
-    <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, zIndex: z, transform: `rotate(${rot}deg) scale(${k})` }}>
-      <svg width={w} height={h * 1.04} style={{ position: "absolute", overflow: "visible" }}>
-        <path d={`M${r} ${h * 0.035}H${w - f}L${w} ${f + h * 0.035}V${h * 1.035 - r}Q${w} ${h * 1.035} ${w - r} ${h * 1.035}H${r}Q0 ${h * 1.035} 0 ${h * 1.035 - r}V${r}Q0 ${h * 0.035} ${r} ${h * 0.035}Z`} fill={EDGE} />
-        <path d={`M${r} 0H${w - f}L${w} ${f}V${h - r}Q${w} ${h} ${w - r} ${h}H${r}Q0 ${h} 0 ${h - r}V${r}Q0 0 ${r} 0Z`} fill={LIME} />
-        <path d={`M${w - f} 0V${f * 0.7}Q${w - f} ${f} ${w - f * 0.7} ${f}H${w}Z`} fill={EDGE} />
-      </svg>
-      <div style={{ position: "absolute", left: 0, right: 0, top: h * 0.24, display: "flex", justifyContent: "center" }}><Mark w={h * 0.42} id={`f${Math.round(h)}`} dark /></div>
-      {name && <div style={{ position: "absolute", left: 0, right: 0, top: h * 0.7, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: h * 0.145, letterSpacing: "-0.03em", color: INK }}>skill.zip</div>}
-      {zip > 0 && <div style={{ position: "absolute", left: w * 0.07, top: h * 0.05, width: w * 0.12, height: h * 0.94 * zip, background: `repeating-linear-gradient(${INK} 0 ${h * 0.03}px, transparent ${h * 0.03}px ${h * 0.06}px)`, opacity: 0.85 }} />}
+    <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, zIndex: z, transform: `rotate(${rot}deg) scale(${k})`, fontFamily: FONT, color: INK, filter: "drop-shadow(0 30px 34px rgba(23,31,69,0.24))" }}>
+      <svg width={w} height={h} style={{ position: "absolute", overflow: "visible" }}><path d={`M${r} 0H${w - f}L${w} ${f}V${h - r}Q${w} ${h} ${w - r} ${h}H${r}Q0 ${h} 0 ${h - r}V${r}Q0 0 ${r} 0Z`} fill="#fff" /><path d={`M${w - f} 0V${f * 0.7}Q${w - f} ${f} ${w - f * 0.7} ${f}H${w}Z`} fill="#d9dff3" /></svg>
+      <div style={{ position: "absolute", left: 0, right: 0, top: h * 0.2, display: "flex", justifyContent: "center" }}><Mark w={h * 0.44} id={`f${Math.round(h)}`} /></div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: h * 0.665, textAlign: "center", fontWeight: 700, fontSize: h * 0.098, letterSpacing: "-0.045em" }}>roblox-game.zip</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: h * 0.79, textAlign: "center", fontWeight: 560, fontSize: h * 0.066, letterSpacing: "-0.03em", color: SOFT }}>Free skill for Claude</div>
+      {tie > 0 && <svg width={w} height={h} viewBox="0 0 79 100" style={{ position: "absolute", overflow: "visible" }}><path d="M-3 60C18 66 60 66 82 57" pathLength={1} fill="none" stroke={BLUE} strokeWidth={5} strokeLinecap="round" strokeDasharray="1 2" strokeDashoffset={1 - clamp(tie * 1.6)} /><path d="M40 63C26 44 14 58 39 63 66 52 58 42 40 63" pathLength={1} fill="none" stroke={BLUE} strokeWidth={4.6} strokeLinecap="round" strokeDasharray="1 2" strokeDashoffset={1 - clamp(tie * 1.8 - 0.8)} /></svg>}
     </div>
   );
 }
-/** face of a friend / player, own drawing */
-export const Friend = ({ x, y, s, k = 1, happy = 1, lx = 0, c = "#e8c9a4", hair = "#4a4f57" }: { x: number; y: number; s: number; k?: number; happy?: number; lx?: number; c?: string; hair?: string }) => k <= 0.001 ? null : (
-  <svg width={s} height={s} viewBox="0 0 100 100" style={{ position: "absolute", left: x - s / 2, top: y - s / 2, transform: `scale(${k})`, overflow: "visible" }}>
-    <rect x={12} y={16} width={76} height={78} rx={20} fill="rgba(0,0,0,0.22)" /><rect x={12} y={10} width={76} height={78} rx={20} fill={c} /><path d="M8 40V26Q8 4 32 4H70Q92 4 92 26V40Q80 26 62 28 38 30 30 26 22 38 8 40Z" fill={hair} />
-    <rect x={30 + lx * 5} y={44} width={10} height={17} rx={5} fill={INK} /><rect x={60 + lx * 5} y={44} width={10} height={17} rx={5} fill={INK} />
-    <path d={`M34 ${70 + (1 - happy) * 5}Q50 ${70 + happy * 14 - (1 - happy) * 4} 66 ${70 + (1 - happy) * 5}`} fill="none" stroke={INK} strokeWidth={6} strokeLinecap="round" />
-  </svg>
-);
 
 /* ------------------------------------------------------------ stage */
-/** a section of the film: its background opens out of a block at `from` (centre x, y, width, height) */
-export function Scene({ t, a, b, c, from = [960, 540, 300, 300], d = 0.6, children, z }: { t: number; a: number; b: number; c: string; from?: number[]; d?: number; children: React.ReactNode; z?: number }) {
+/** camera over a still picture or a window: [x, y, zoom] of the point in the middle */
+export const Cam = ({ c, children }: { c: number[]; children: React.ReactNode }) => <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transformOrigin: "0 0", transform: `translate(${960 - c[0] * c[2]}px, ${540 - c[1] * c[2]}px) scale(${c[2]})` }}>{children}</div>;
+export const Real = ({ n, x, y, w, h, r = 0, o = 1, k = 1, style }: { n: string; x: number; y: number; w: number; h: number; r?: number; o?: number; k?: number; style?: React.CSSProperties }) => o <= 0.002 || k <= 0.002 ? null : <Img src={staticFile(`props/dog/real/${n}`)} style={{ position: "absolute", left: x, top: y, width: w, height: h, maxWidth: "none", borderRadius: r, opacity: o, transform: `scale(${k})`, ...style }} />;
+/** a section of the film: its background opens out of a card at `from` (centre x, y, width, height) */
+export function Scene({ t, a, b, c, from = [960, 540, 300, 300], d = 0.65, children, z }: { t: number; a: number; b: number; c: string; from?: number[]; d?: number; children: React.ReactNode; z?: number }) {
   if (t < a || t >= b) return null;
-  const k = a <= 0 ? 1 : glide(t, a, a + d), [x, y, w, h] = from, g = spring(t, a - 0.02) * 0 + 1;
+  const k = a <= 0 ? 1 : glide(t, a, a + d), [x, y, w, h] = from;
   const l = lerp(x - w / 2, 0, k), r = lerp(1920 - x - w / 2, 0, k), tp = lerp(y - h / 2, 0, k), bo = lerp(1080 - y - h / 2, 0, k);
-  return <div style={{ position: "absolute", inset: 0, background: c, overflow: "hidden", zIndex: z, isolation: "isolate", opacity: g, clipPath: k < 1 ? `inset(${tp}px ${r}px ${bo}px ${l}px round ${lerp(48, 0, k)}px)` : undefined, fontFamily: FONT }}>{children}</div>;
+  return <div style={{ position: "absolute", inset: 0, background: c, overflow: "hidden", zIndex: z, isolation: "isolate", clipPath: k < 1 ? `inset(${tp}px ${r}px ${bo}px ${l}px round ${lerp(70, 0, k * k)}px)` : undefined, fontFamily: FONT }}>{children}</div>;
 }
-/** step badge, top left: stays while the step runs */
-export const Badge = ({ t, a, n, name, dark, hold = 0.75 }: { t: number; a: number; n: number; name: string; dark?: boolean; hold?: number }) => {
-  const k = settle(t, a, 0.6), q = settle(t, a + hold, 0.6), big = 420, small = 92, s = lerp(big, small, q);
+/** page inside a section: slides in from the right, leaves to the left (or up) */
+export function Page({ t, a, b, children, dir = "x", c }: { t: number; a: number; b: number; children: React.ReactNode; dir?: "x" | "y"; c?: string }) {
+  if (t < a - 0.35 || t > b + 0.35) return null;
+  const k = glide(t, a - 0.33, a + 0.3), o = glide(t, b - 0.3, b + 0.33), q = (1 - k) * 100 - o * 100;
+  return <div style={{ position: "absolute", inset: 0, transform: `translate${dir.toUpperCase()}(${q}%)`, background: c }}>{children}</div>;
+}
+/** step number as the tag of the dog: big in the beginning, then small in the corner */
+export const Badge = ({ t, a, n, name, hold = 0.75 }: { t: number; a: number; n: number; name: string; hold?: number }) => {
+  const k = spring(t, a, 9, 6), q = glide(t, a + hold - 0.1, a + hold + 0.5), s = lerp(470, 104, q), x = lerp(600, 104, q), y = lerp(560, 106, q), sw = 9 * Math.exp(-2.2 * Math.max(0, t - a)) * Math.sin((t - a) * 9);
   return (
-    <>
-      <div style={{ position: "absolute", left: lerp(960 - big / 2, 48, q), top: lerp(540 - big / 2, 44, q), width: s, height: s, borderRadius: s * 0.24, background: dark ? LIME : INK, color: dark ? INK : LIME, boxShadow: `0 ${s * 0.05}px 0 ${dark ? EDGE : "#000"}`, display: "grid", placeItems: "center", fontWeight: 900, fontSize: s * 0.74, lineHeight: 1, transform: `scale(${lerp(0.5, 1, k)}) rotate(${(1 - k) * -14}deg)`, zIndex: 30 }}>{n}</div>
-      {q < 0.6 && <div style={{ position: "absolute", left: 0, right: 0, top: 800, textAlign: "center", fontWeight: 900, fontSize: B * 0.9, lineHeight: 1, letterSpacing: "-0.035em", color: dark ? OFF : INK, opacity: clamp(k * 2) * clamp(1 - q * 3), transform: `translateY(${(1 - k) * 120}px)`, zIndex: 30 }}>{name}</div>}
-    </>
+    <div style={{ position: "absolute", inset: 0, zIndex: 30 }}>
+      <Leash d="M600 -40C600 60 598 180 600 330" k={settle(t, a - 0.1, 0.5)} style={{ opacity: 1 - clamp(q * 4) }} w={24} />
+      <div style={{ position: "absolute", left: x - s / 2, top: y - s / 2, width: s, height: s, transformOrigin: "50% 0", transform: `rotate(${sw}deg) scale(${lerp(0.4, 1, k)})`, opacity: clamp(k * 4) }}>
+        <div style={{ position: "absolute", left: "50%", top: -s * 0.09, width: s * 0.2, height: s * 0.2, marginLeft: -s * 0.1, borderRadius: "50%", border: `${s * 0.04}px solid ${BLUE}`, boxSizing: "border-box" }} />
+        <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: "#fff", boxShadow: `0 ${s * 0.08}px ${s * 0.16}px -${s * 0.05}px rgba(23,31,69,0.35)` }} />
+        <Mid style={{ fontSize: s * 0.66, paddingBottom: s * 0.03, boxSizing: "border-box" }}>{n}</Mid>
+      </div>
+      {q < 0.6 && <Txt x={920} y={450} size={210} weight={700} style={{ overflow: "hidden", padding: "0 20px 40px 0", letterSpacing: "-0.055em" }}><div style={{ transform: `translateY(${(1 - settle(t, a + 0.06, 0.6)) * 130 - 130 * clamp(q * 2)}%)` }}>{name}</div></Txt>}
+    </div>
   );
 };
 const SIZES = ["", "chair", "car", "bus", "house"] as const;
 /** the small dog in the corner: he grows after every step, the next size is a secret */
-export const Corner = ({ t, step, dark, o = 1 }: { t: number; step: number; dark?: boolean; o?: number }) => {
-  const h = [96, 128, 160, 192, 222][step];
+export const Corner = ({ t, step, o = 1 }: { t: number; step: number; o?: number }) => {
+  const h = [100, 128, 156, 184, 212][step], x = 1920 - 44 - h * 0.72, y = 1034, lx = 1920 - 44 - h * 1.62;
   return o <= 0 ? null : (
-    <div style={{ position: "absolute", inset: 0, opacity: o, zIndex: 25 }}>
-      <Pup t={t} x={1920 - 40 - h * 0.72} y={1036} h={h} />
-      <div style={{ position: "absolute", right: 40 + h * 1.5, top: 1036 - 74, padding: "4px 22px 6px", borderRadius: 20, background: dark ? "#2b3a31" : "#ffffff", color: dark ? OFF : INK, fontWeight: 900, fontSize: S }}>???</div>
+    <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - o) * 320}px)`, zIndex: 25 }}>
+      <Leash d={`M${lx} ${y - 34}C${lx + h * 0.3} ${y + 6} ${x - h * 0.1} ${y - h * 0.2} ${x + h * 0.2} ${y - h * 0.55}`} w={9} />
+      <Pup t={t} x={x} y={y} h={h} />
+      <div style={{ position: "absolute", right: 1920 - lx - 16, top: y - 72, padding: "5px 22px 9px", borderRadius: 24, background: "#fff", boxShadow: "0 12px 22px -10px rgba(23,31,69,0.4)", color: INK, fontWeight: 700, fontSize: 44, lineHeight: 1.1, letterSpacing: "-0.02em" }}>???</div>
     </div>
   );
 };
-/** "And he's a chair now." – the dog leaves the corner, grows to the size of the thing, the ??? block waits */
-export function Reveal({ t, a, step, c, dark }: { t: number; a: number; step: 1 | 2 | 3 | 4; c: string; dark?: boolean }) {
-  if (t < a) return null;
-  const n = SIZES[step], k = settle(t, a, 0.5), h0 = [96, 128, 160, 192][step - 1], H = [0, 430, 440, 490, 580][step], col = dark ? OFF : INK, g = spring(t, a + 0.28, 11, 8), h = lerp(h0, H, 0.45 * k + 0.55 * g);
-  const OH = [0, 430, 370, 400, 560][step], os = OH / FIT[n][0], gx = [0, 560, 470, 430, 450][step], ox = [0, 1090, 1140, 1130, 1130][step], gy = 850;
+/** "And he's a chair now." - he walks up to the thing he is as big as; the leash shows that both are equally high */
+export function Reveal({ t, a, step, b }: { t: number; a: number; step: 1 | 2 | 3 | 4; b?: number }) {
+  if (t < a - 0.25 || (b !== undefined && t > b)) return null;
+  const n = SIZES[step], k = glide(t, a - 0.25, a + 0.35), g = spring(t, a + 0.24, 9, 7), H = [0, 470, 470, 500, 560][step], h0 = [100, 128, 156, 184][step - 1], h = lerp(h0 * 1.7, H, g), gy = 900, dx = [0, 640, 560, 520, 540][step], ox = [0, 1230, 1290, 1300, 1290][step], [l, tp, r, bo] = (BOX as Boxes)[n], oh = [0, 480, 330, 380, 600][step], ow = ((r - l) / (bo - tp)) * oh, ty = gy - H * 0.985;
   return (
-    <div style={{ position: "absolute", inset: 0, zIndex: 45 }}>
-      <div style={{ position: "absolute", inset: 0, background: c, opacity: clamp(k * 3) }} />
-      <div style={{ position: "absolute", left: 960 - 960 * k, width: 1920 * k, top: gy - 6, height: 12, background: col, opacity: 0.14 }} />
-      <Obj n={n} x={ox} y={gy - os * (FIT[n][1] - 0.5)} s={os} k={spring(t, a + 0.14, 12, 9)} />
-      <Pup t={t} x={lerp(1920 - 40 - h0 * 0.72, gx - H * 0.12, k)} y={lerp(1036, gy, k)} h={h} sq={-0.14 * bump(t, a + 0.3, 0.3)} />
-      <Say t={t} show={`${n[0].toUpperCase()}${n.slice(1)} size.`} a={a + 0.28} y={92} color={col} />
-      <Block x={1716} y={gy - 118} w={250} h={236} c={LIME} k={spring(t, a + 0.42)} studs={spring(t, a + 0.6)} nst={2}><Mid style={{ fontSize: 100 }}>???</Mid></Block>
+    <div style={{ position: "absolute", inset: 0, zIndex: 45, clipPath: `circle(${k * 2250}px at 1760px 1000px)`, background: "#c3e4ff" }}>
+      <Sky t={t} v={26} n={4} />
+      <div style={{ position: "absolute", left: -100, right: -100, top: 770, height: 500, background: "#a6e07f", borderRadius: "50% 50% 0 0 / 8% 8% 0 0" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 838, height: 128, background: "#8b94ba" }} /><div style={{ position: "absolute", left: 0, right: 0, top: 822, height: 18, background: "#ffeccb" }} /><div style={{ position: "absolute", left: 0, right: 0, top: 964, height: 18, background: "#ffeccb" }} />
+      {Array.from({ length: 9 }, (_, i) => <div key={i} style={{ position: "absolute", left: ((i * 250 - t * 260) % 2250 + 2250) % 2250 - 200, top: 922, width: 120, height: 12, borderRadius: 6, background: "#fff6e3" }} />)}
+      {[0, 1, 2, 3].map((i) => <Toy key={i} t={t} n="tree" x={(((i * 640 - t * 120) % 2560) + 2560) % 2560 - 300} y={806} h={[230, 290, 210, 260][i]} shadow={0} still />)}
+      <Toy t={t} n={n} x={ox} y={gy + 8} h={oh} a={a + 0.08} />
+      <Pup t={t} x={dx} y={gy} h={h} sq={-0.12 * bump(t, a + 0.3, 0.32)} />
+      {step !== 4 && <Leash d={`M${dx + H * 0.2} ${ty}C${lerp(dx, ox, 0.5)} ${ty - 26} ${lerp(dx, ox, 0.6)} ${ty + 20} ${ox + ow * 0.4} ${ty}`} k={settle(t, a + 0.62, 0.6)} w={14} />}
+      <Say t={t} show={`${n[0].toUpperCase()}${n.slice(1)} size.`} a={a + 0.2} gap={0.12} y={84} size={190} />
     </div>
   );
 }

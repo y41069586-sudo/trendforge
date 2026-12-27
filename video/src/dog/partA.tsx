@@ -1,47 +1,37 @@
 /** Hook, Risebrick shot, step 1 and step 2 */
-import { B, BG, Badge, Block, Caret, Corner, EDGE, Example, GREY, INK, LIME, Mark, Mid, OFF, Obj, Plate, Pointer, Pup, Reveal, Ring, S, Say, Scene, SkillFile, Tick, Txt, bump, clamp, end, glide, inout, lerp, mixc, say, settle, spring, track, typed } from "./kit";
+import { Img, staticFile } from "remotion";
+import { B, BG, BLUE, Badge, Bubble, Card, Caret, Composer, Corner, Example, Halo, INK, LIME, Leash, Mark, Mid, NIGHT, Page, Plate, Pointer, Pup, Reveal, Ring, S, SHADE, SOFT, Say, Scene, SkillFile, Sky, Tick, Toggle, Toy, Txt, Win, Word, bump, clamp, end, glide, lerp, say, settle, shot, spring, track, typed } from "./kit";
 
 type P = { t: number };
 export const T1 = say("right now that takes"), T_FREE = say("so today ill"), S1 = say("step one"), S2 = say("step two"), S3 = say("step three");
 export const R_CHAIR = say("and hes a chair now") - 0.05, R_CAR = say("and hes a car") - 0.05;
-/** where the ??? block of a reveal stands: the next background opens out of it */
-export const OPEN = [1716, 732, 250, 236];
+/** the next step opens out of the ??? tag */
+export const OPEN = [1760, 1000, 200, 80];
 
 /* ------------------------------------------------------------ hook */
 export function Hook({ t }: P) {
   const whole = say("thats a whole roblox game"), can = say("and claude can build it"), code = say("without you writing"), watch = say("watch the dog"), grow = say("he grows with every step");
   if (t > T1 + 0.6) return null;
-  const l1 = "You walk a dog.", l2 = "And every walk makes him bigger.";
-  const a2 = say("and every walk"), n1 = typed(l1, t, 0.02, say("walk a dog", 2) + 0.18), n2 = typed(l2, t, a2, end("makes him bigger"));
-  const mark = settle(t, whole - 0.05, 0.9), pill = glide(t, can - 0.5, can - 0.02), drop = glide(t, can - 0.02, can + 0.28), sh = glide(t, T1 - 0.35, T1 + 0.25);
-  const HS = 104, low = settle(t, watch - 0.05, 0.5);
-  // at the end the whole picture shrinks into the third of the five cards
-  const w = lerp(1920, 320, sh), h = lerp(1080, 470, sh);
+  const l1 = "You walk a dog.", l2 = "And every walk makes him bigger.", a2 = say("and every walk"), n1 = typed(l1, t, 0.02, say("walk a dog", 2) + 0.18), n2 = typed(l2, t, a2, end("makes him bigger"));
+  // the typed sentence folds into the text field of a chat, gets sent, and the street grows
+  const f = glide(t, whole + 0.1, whole + 0.75), sent = can + 0.02, up = glide(t, sent + 0.1, sent + 0.5), sh = glide(t, T1 - 0.35, T1 + 0.25), H = 122, w = lerp(1920, 330, sh), h = lerp(1080, 470, sh);
   return (
     <div style={{ position: "absolute", inset: 0, zIndex: 5 }}>
-      <div style={{ position: "absolute", left: 960 - w / 2, top: 540 + 60 * sh - h / 2, width: w, height: h, borderRadius: 40 * sh, overflow: "hidden", background: "#e9f0e2", opacity: 1 - glide(t, T1 + 0.25, T1 + 0.4) }}>
-        <div style={{ position: "absolute", left: (w - 1920) / 2, top: (h - 1080) / 2, width: 1920, height: 1080, transform: `scale(${lerp(1, 0.42, sh)})` }}>
-          <Plate t={t} a={0} b={T1 + 0.45} style={{ transform: `translateY(${-118 * low}px)` }} />
-          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 190 * low, background: "#33383e" }} />
-          {t < can && (
-            <div style={{ position: "absolute", left: 0, right: 0, top: lerp(58, 250, drop), textAlign: "center", fontWeight: 900, fontSize: HS, lineHeight: `${HS * 1.18}px`, letterSpacing: "-0.035em", color: INK, whiteSpace: "nowrap", transform: `scale(${lerp(1, 0.5, pill)})`, transformOrigin: "50% 40%" }}>
-              {[n1, n2].map((s, i) => (
-                <div key={i} style={{ height: HS * 1.22 }}>
-                  <span style={{ position: "relative", padding: "0 26px" }}>
-                    <span style={{ position: "absolute", left: 0, right: 0, top: "8%", bottom: "-2%", borderRadius: 26, background: LIME, transform: `scaleX(${clamp(mark * 2 - i)})`, transformOrigin: "0 50%" }} />
-                    <span style={{ position: "relative" }}>{s}{((i === 0 && t < a2 - 0.05) || (i === 1 && t >= a2 - 0.05 && t < whole)) && <Caret t={t} size={HS} />}</span>
-                  </span>
-                </div>
-              ))}
+      <div style={{ position: "absolute", left: 960 - w / 2, top: 540 + 40 * sh - h / 2, width: w, height: h, borderRadius: 44 * sh, overflow: "hidden", opacity: 1 - glide(t, T1 + 0.25, T1 + 0.4) }}>
+        <div style={{ position: "absolute", left: (w - 1920) / 2, top: (h - 1080) / 2, width: 1920, height: 1080, transform: `scale(${lerp(1, 0.44, sh)})` }}>
+          <Sky t={t} n={6} v={22} /><Plate t={t} a={0} b={T1 + 0.45} />
+          {t < sent + 0.6 && <>
+            <div style={{ position: "absolute", left: 0, right: 0, top: 50, textAlign: "center", fontWeight: 700, fontSize: H, lineHeight: `${H * 1.1}px`, letterSpacing: "-0.055em", color: INK, whiteSpace: "nowrap", opacity: 1 - clamp(f * 2.6), transform: `scale(${lerp(1, 0.6, f)})`, transformOrigin: "50% 60%" }}>
+              {[n1, n2].map((s, i) => <div key={i} style={{ height: H * 1.1 }}>{s}{((i === 0 && t < a2 - 0.05) || (i === 1 && t >= a2 - 0.05)) && <Caret t={t} size={H} />}</div>)}
             </div>
-          )}
-          {t >= can - 0.02 && t < can + 0.3 && <div style={{ position: "absolute", left: 960 - 330, top: lerp(116, 690, drop * drop), width: 660, height: 128, borderRadius: 40, background: LIME, transform: `scale(${1 - 0.75 * drop})` }} />}
-          <Say t={t} show="Claude builds it." a={can + 0.12} gap={0.24} y={66} size={B} out={code - 0.12} />
-          <Say t={t} show="No code." a={code + 0.02} gap={0.62} y={66} size={B} out={watch - 0.2} />
-          {t > code && t < watch && <div style={{ position: "absolute", left: 1010, top: 152, width: 330 * settle(t, say("without you writing any code", 4) + 0.12, 0.35), height: 18, borderRadius: 9, background: INK, transform: "translateX(-32px)", opacity: 0 }} />}
-          <Say t={t} show="Watch the dog." y={916} size={HS} color={OFF} out={grow - 0.12} />
-          <Say t={t} show="He grows with every step." y={916} size={HS} color={OFF} />
-          <Example t={t} a={0.02} b={T1 - 0.1} x={48} y={low > 0.5 ? 40 : 966} />
+            {f > 0.02 && <div style={{ transform: `translateY(${-420 * up}px)`, opacity: 1 - up }}><Composer t={t} x={960} y={170} w={lerp(1500, 1720, f)} h={170} s={`${l1} ${l2}`} size={66} o={clamp(f * 2 - 0.5)} k={lerp(0.9, 1, f)} press={bump(t, sent - 0.08, 0.26)} /></div>}
+            <Pointer x={lerp(1760, 1650, glide(t, can - 0.8, sent - 0.08))} y={lerp(620, 178, glide(t, can - 0.8, sent - 0.08)) - 420 * up} k={t > can - 0.8 ? 1 - up : 0} press={bump(t, sent - 0.08, 0.26)} />
+          </>}
+          <Say t={t} show="Claude builds it." a={can + 0.52} gap={0.17} y={52} size={180} out={code - 0.12} />
+          <Say t={t} show="*No* code." a={code + 0.02} gap={0.62} y={52} size={180} out={watch - 0.2} />
+          <Say t={t} show="Watch the dog." x={70} align="left" y={900} size={138} color="#fff" out={grow - 0.12} />
+          <Say t={t} show="He grows with every step." x={70} align="left" y={900} size={138} color="#fff" />
+          <Example t={t} a={0.02} b={T1 - 0.1} y={t > watch - 0.2 ? 44 : 978} />
         </div>
       </div>
     </div>
@@ -49,209 +39,185 @@ export function Hook({ t }: P) {
 }
 
 /* ------------------------------------------------------------ risebrick */
-const CARDS = ["Skill", "Idea", "Connect", "Build", "Publish"];
-function CardArt({ i, t }: { i: number; t: number }) {
-  if (i === 0) return <SkillFile x={150} y={160} h={190} name={false} />;
-  if (i === 1) return <Pup t={t} x={146} y={250} h={176} />;
-  if (i === 2) return <svg width={300} height={270} viewBox="0 0 300 270" style={{ position: "absolute" }}><path d="M20 150H102" stroke={INK} strokeWidth={18} strokeLinecap="round" /><path d="M196 150H280" stroke={INK} strokeWidth={18} strokeLinecap="round" /><rect x={84} y={104} width={52} height={92} rx={16} fill={INK} /><rect x={164} y={104} width={52} height={92} rx={16} fill={EDGE} /><path d="M134 130H168M134 170H168" stroke={INK} strokeWidth={13} strokeLinecap="round" /></svg>;
-  if (i === 3) return <Obj n="land" x={150} y={150} s={310} />;
-  return <svg width={300} height={270} viewBox="0 0 300 270" style={{ position: "absolute" }}><rect x={78} y={78} width={144} height={152} rx={40} fill={EDGE} /><rect x={78} y={66} width={144} height={152} rx={40} fill={LIME} /><path d="M128 104v76l64-38z" fill={INK} stroke={INK} strokeWidth={12} strokeLinejoin="round" /></svg>;
-}
-/** the prompt box as a brick: rises, gets studs, a light runs over it once */
-export function RiseBox({ t, x, y, k = 1, soon, sweep, w = 1240, h = 470, ask = "Walk a dog. He gets bigger.", from = 1e9, studs = 1, rx = 0, ry = 0 }: { t: number; x: number; y: number; k?: number; soon: number; sweep: number; w?: number; h?: number; ask?: string; from?: number; studs?: number; rx?: number; ry?: number }) {
-  const s = spring(t, soon, 11, 6);
+const CARDS = [["Skill", "#ffe7a6"], ["Idea", "#c3e4ff"], ["Connect", "#ffd5b8"], ["Build", "#cdeed0"], ["Publish", "#fff3dc"]] as const;
+const Art = ({ i, t }: { i: number; t: number }) => i === 0 ? <SkillFile x={165} y={222} h={236} /> : i === 1 ? <Toy t={t} n="gift" x={165} y={330} h={196} /> : i === 2 ? <Toy t={t} n="hand" x={165} y={334} h={222} rot={8 * Math.sin(t * 6)} /> : i === 3 ? <Toy t={t} n="land" x={165} y={330} h={196} shadow={0.1} /> : <Toy t={t} n="friendyay" x={165} y={334} h={232} />;
+/** the prompt box of Risebrick; the dog walks on it and grows while his sentence is typed */
+export function RiseBox({ t, x, y, k = 1, soon, from = 1e9, w = 1420 }: { t: number; x: number; y: number; k?: number; soon: number; from?: number; w?: number }) {
+  const ask = "Walk a dog. He gets bigger.", s = spring(t, soon, 8, 5), h = 430, sw = 7 * Math.exp(-1.6 * Math.max(0, t - soon)) * Math.sin(7.5 * (t - soon)), g = [0.45, 0.62, 0.79].reduce((q, d) => q + spring(t, from + d, 12, 9) / 3, 0), dh = lerp(150, 330, g);
   return (
-    <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, transform: `perspective(2200px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${k})`, transformStyle: "preserve-3d" }}>
-      {Array.from({ length: 5 }, (_, i) => { const g = spring(t, studs + i * 0.045, 14, 9); return <div key={i} style={{ position: "absolute", left: (w * (i + 0.5)) / 5 - 72, top: -44 * g, width: 144, height: 80, borderRadius: 20, background: "#8fe038" }}><div style={{ height: 26, borderRadius: 16, background: "#c4ff86" }} /></div>; })}
-      <div style={{ position: "absolute", inset: 0, top: 40, bottom: -34, borderRadius: 60, background: EDGE }} />
-      <div style={{ position: "absolute", inset: 0, borderRadius: 60, background: LIME, overflow: "hidden" }}>
-        <div style={{ position: "absolute", top: -80, bottom: -80, width: 190, left: lerp(-420, w + 260, glide(t, sweep, sweep + 0.9)), background: "rgba(255,255,255,0.55)", transform: "rotate(18deg)" }} />
-        <Mid style={{ gap: 34, fontSize: B, letterSpacing: "0.01em", bottom: 178 }}><Mark w={168} id="big" dark />RISEBRICK</Mid>
-        <div style={{ position: "absolute", left: 44, right: 44, bottom: 44, height: 150, borderRadius: 42, background: "#ffffff", display: "flex", alignItems: "center", paddingLeft: 44, fontWeight: 900, fontSize: 68, letterSpacing: "-0.03em", color: INK, whiteSpace: "nowrap" }}><span>{typed(ask, t, from, from + 0.95)}<Caret t={t} size={68} /></span>
-          <div style={{ position: "absolute", right: 22, top: 22, width: 106, height: 106, borderRadius: 32, background: INK, display: "grid", placeItems: "center" }}><svg width={58} height={58} viewBox="0 0 24 24" fill="none" stroke={LIME} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V5M5 11.500 12 4.500l7 7" /></svg></div></div>
-      </div>
-      {s > 0.001 && (
-        <div style={{ position: "absolute", left: w / 2 - 230, top: h + 2, width: 460, height: 200, transformOrigin: "50% 0", transform: `rotate(${(1 - clamp(s)) * -40 + 5 * Math.exp(-2.4 * Math.max(0, t - soon)) * Math.sin(9 * (t - soon))}deg)`, opacity: clamp(s * 3) }}>
-          <div style={{ position: "absolute", left: 90, top: 10, width: 12, height: 66, borderRadius: 6, background: OFF }} /><div style={{ position: "absolute", right: 90, top: 10, width: 12, height: 66, borderRadius: 6, background: OFF }} />
-          <div style={{ position: "absolute", left: 0, right: 0, top: 62, height: 104, borderRadius: 30, background: OFF, boxShadow: "0 12px 0 #c9c8bd", display: "grid", placeItems: "center", fontWeight: 900, fontSize: S * 1.12, letterSpacing: "-0.03em", color: INK }}>Coming soon</div>
+    <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, transform: `scale(${k})` }}>
+      <Pup t={t} x={lerp(280, 330, g) + 14 * Math.sin(t)} y={14} h={dh} shadow={0} k={spring(t, from - 0.1, 11, 8)} />
+      <Leash d={`M${lerp(292, 380, g)} ${14 - dh * 0.62}C${w * 0.42} ${-20 - dh * 0.1} ${w * 0.5} ${-150} ${w * 0.66} ${-10}`} k={settle(t, from + 0.1, 0.7)} w={13} c={LIME} />
+      {s > 0.002 && (
+        <div style={{ position: "absolute", left: w / 2 - 250, top: h - 24, width: 500, height: 210, transformOrigin: "50% 0", transform: `translateY(${-150 * (1 - clamp(s))}px) rotate(${sw}deg)` }}>
+          {[96, 392].map((l) => <div key={l} style={{ position: "absolute", left: l, top: 0, width: 12, height: 92, borderRadius: 6, background: LIME }} />)}
+          <div style={{ position: "absolute", left: 0, right: 0, top: 80, height: 124, borderRadius: 40, background: "#fff" }}><Mid style={{ fontSize: 74 }}>Coming soon</Mid></div>
         </div>
       )}
+      <div style={{ position: "absolute", inset: 0, borderRadius: 70, background: "#1d2650", boxShadow: "0 60px 110px -40px rgba(0,0,0,0.7), inset 0 2px 0 rgba(255,255,255,0.14)", overflow: "hidden" }}>
+        <div style={{ position: "absolute", left: 64, top: 48, display: "flex", alignItems: "center", gap: 28 }}><Mark w={128} id="big" /><Word size={104} /></div>
+        <div style={{ position: "absolute", left: 40, right: 40, bottom: 40, height: 172, borderRadius: 52, background: "#fff", display: "flex", alignItems: "center", paddingLeft: 52, fontWeight: 640, fontSize: 84, letterSpacing: "-0.045em", color: INK, whiteSpace: "nowrap" }}><span>{typed(ask, t, from, from + 0.95)}<Caret t={t} size={82} /></span>
+          <div style={{ position: "absolute", right: 28, top: 28, width: 116, height: 116, borderRadius: 38, background: LIME, display: "grid", placeItems: "center", transform: `scale(${1 - 0.14 * bump(t, from + 1.05, 0.3)})` }}><svg width={62} height={62} viewBox="0 0 24 24" fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V5M5 11.500 12 4.500l7 7" /></svg></div></div>
+      </div>
     </div>
   );
 }
 export function Rise({ t }: P) {
   const five = say("that takes five steps", 2), tool = say("were building a tool"), name = say("called risebrick", 1), one = say("turns them into one", 3), soon = say("its not out yet") + 0.12, free = say("the free way");
-  const hit = name + 0.02, out = S1 - 0.28, cx = (i: number) => 960 + (i - 2) * 356;
-  const shake = t > hit ? Math.exp(-9 * (t - hit)) * Math.sin((t - hit) * 70) * 16 : 0, ring = clamp((t - hit) / 0.7);
-  const flip = glide(t, free - 0.12, free + 0.5);
+  if (t < T1 - 0.4 || t > S1 + 0.4) return null;
+  const pull = glide(t, name - 0.62, name + 0.02), hit = spring(t, name - 0.04, 9, 7), lv = glide(t, T_FREE + 0.35, free + 0.15), fk = spring(t, free - 0.02, 10, 8);
   return (
-    <Scene t={t} a={T1 - 0.45} b={S1 + 0.5} c={BG.rise}>
-      <div style={{ position: "absolute", inset: 0, transform: `translateY(${shake}px)` }}>
-        {t < hit + 0.02 && CARDS.map((n, i) => {
-          const a = i === 2 ? T1 + 0.12 : T1 + 0.2 + [0.12, 0, 0, 0.06, 0.2][i], k = i === 2 ? 1 : settle(t, a, 0.6), wob = Math.sin(t * 2.2 + i * 1.1);
-          const back = glide(t, tool + 0.1, name - 0.22), slam = Math.pow(clamp((t - (name - 0.22)) / 0.24), 3);
-          const x = lerp(lerp([-300, -200, 960, 2100, 2240][i], cx(i), k) + (i - 2) * 46 * back, 960, slam), y = 600 + wob * 9 * (1 - slam) + (1 - k) * [-260, 420, 0, -380, 300][i];
-          const nb = clamp((t - five - i * 0.09) / 0.1);
-          return (
-            <Block key={n} x={x} y={y} w={320} h={470} r={48} c={OFF} edge={26} rot={(1 - k) * [-40, 30, 0, -28, 36][i] + (i - 2) * 3 * back * (1 - slam)} k={(1 - 0.12 * slam) * (1 + 0.05 * bump(t, five + i * 0.09, 0.26))} z={i === 2 ? 6 : 5 - Math.abs(i - 2)}>
-              <div style={{ position: "absolute", left: 10, top: 40 }}><CardArt i={i} t={t} /></div><div style={{ position: "absolute", left: 0, right: 0, bottom: 34, textAlign: "center", fontWeight: 900, fontSize: S, letterSpacing: "-0.03em", color: INK }}>{n}</div>
-              <div style={{ position: "absolute", left: 18, top: 18, width: 64, height: 64, borderRadius: 20, background: INK, color: LIME, display: "grid", placeItems: "center", fontWeight: 900, fontSize: 44, transform: `scale(${spring(t, five + i * 0.09, 15, 10) * nb})` }}>{i + 1}</div>
-            </Block>
-          );
-        })}
-        <Say t={t} show="Five steps." p="takes five steps" y={104} color={OFF} out={tool + 0.25} />
-        {ring > 0 && ring < 1 && <div style={{ position: "absolute", left: 960 - 620 - 420 * settle(t, hit, 0.7), top: 560 - 235 - 330 * settle(t, hit, 0.7), width: 1240 + 840 * settle(t, hit, 0.7), height: 470 + 660 * settle(t, hit, 0.7), borderRadius: 60 + 200 * ring, border: `${26 * (1 - ring)}px solid ${LIME}`, boxSizing: "border-box" }} />}
-        {t >= hit && flip < 0.5 && (
-          <div style={{ position: "absolute", inset: 0, transform: `perspective(2400px) rotateY(${flip * 180}deg) scale(${lerp(1, 0.7, flip)})` }}>
-            <RiseBox t={t} x={960} y={lerp(560, 500, settle(t, soon - 0.1, 0.6))} k={1 + 0.16 * Math.exp(-7 * (t - hit)) * Math.cos((t - hit) * 16)} soon={soon} sweep={one - 0.1} studs={hit + 0.06} from={one - 0.75} rx={7 * Math.sin((t - hit) * 0.9 + 0.5)} ry={-9 + 5.2 * (t - hit)} />
-          </div>
-        )}
-        <Say t={t} show="5 steps, *1* prompt" a={one - 0.35} gap={0.13} y={96} size={96} color={OFF} out={soon - 0.05} />
-        {flip >= 0.5 && t < out + 0.5 && <SkillFile x={960} y={lerp(470, 560, glide(t, free + 0.2, S1 - 0.1))} h={lerp(380, 460, flip)} rot={Math.sin(t * 2) * 2} z={6} k={Math.max(0.02, (flip - 0.5) * 2) ** 0.5} />}
-        <Say t={t} show="The free way." p="the free way" y={90} color={OFF} />
-      </div>
-    </Scene>
+    <div style={{ position: "absolute", inset: 0, background: NIGHT, zIndex: 4, overflow: "hidden" }}>
+      <Halo x={960} y={560} r={620} c="#17204a" k={0.86 + 0.14 * settle(t, T1, 1.4) + 0.05 * bump(t, name, 0.5)} />
+      <Say t={t} show="Five steps." a={five} gap={0.3} y={92} size={170} color="#fff" out={tool + 0.25} />
+      {t < name + 0.1 && CARDS.map(([n, c], i) => {
+        const k = i === 2 ? spring(t, T1 + 0.2, 11, 9) : spring(t, five + i * 0.09 - 0.05, 11, 8), dx = (i - 2) * 362, wind = 1 + 0.1 * bump(t, name - 1.0, 0.5);
+        return (
+          <Card key={n} x={960 + dx * wind * (1 - pull)} y={lerp(620 + 700 * (i === 2 ? 0 : 1 - Math.min(1, k)), 540, pull) + 8 * Math.sin(t * 2 + i)} w={330} h={470} c={c} k={clamp(k) * lerp(1, 0.5, pull)} rot={(i - 2) * 2.2 * (1 + 3 * pull)} z={5 - Math.abs(i - 2)}>
+            <Art i={i} t={t} /><Txt x={0} y={376} w={330} align="center" size={62}>{n}</Txt>
+          </Card>);
+      })}
+      {t > name - 0.05 && <div style={{ position: "absolute", inset: 0, transform: `translateY(${-1150 * lv}px)` }}><RiseBox t={t} x={960} y={600} k={lerp(0.55, 1, hit)} soon={soon} from={one - 0.75} /></div>}
+      {t > free - 0.3 && <><Say t={t} show="The *free* way." p="the free way" y={110} size={180} color="#fff" line={LIME} out={S1 - 0.28} /><SkillFile x={960} y={650} h={600} k={clamp(fk) * (1 - glide(t, S1 - 0.35, S1 - 0.05))} rot={-4 + 3 * Math.sin(t * 2)} /></>}
+    </div>
   );
 }
 
 /* ------------------------------------------------------------ step 1 */
 export function StepOne({ t }: P) {
   const a0 = S1 - 0.2, get = say("get the free skill"), teach = say("it teaches claude"), piece = say("piece by piece"), link = say("its the first link"), mail = say("your email gets you"), file = say("gets you the file", 3), spot = say("and a spot on"), unzip = say("dont unzip it"), inn = say("in claude open"), cus = say("customize"), ski = say("then skills", 1), up = say("and upload it", 1), done = say("done");
-  // the file travels through the whole step
-  const f = track(t, [[0, [960, 560, 460, 0]], [get - 0.1, [960, 600, 620, -4]], [teach - 0.05, [420, 560, 520, -5]], [link - 0.1, [1560, 1500, 300, 12]], [file - 0.1, [1520, 680, 350, 6]], [unzip - 0.25, [960, 610, 620, 0]], [inn - 0.05, [1610, 560, 420, 7]], [up - 0.05, [1040, 610, 250, 0]]], 0.7);
-  const menu = settle(t, inn - 0.05, 0.6), sel = track(t, [[0, [0]], [ski - 0.05, [1]], [up - 0.05, [2]]], 0.45)[0], drop = glide(t, up + 0.2, up + 0.55), url = track(t, [[link - 0.12, [0]], [link, [1]], [unzip - 0.2, [0]]], 0.6)[0], shk = t > unzip ? Math.sin((t - unzip) * 46) * 9 * Math.exp(-5 * (t - unzip)) : 0;
+  // the real sign-up page, seen closer and closer
+  const z = glide(t, mail - 0.45, mail + 0.35), sc = lerp(1.18, 1.95, z), fx = lerp(720, 428, z), fy = lerp(372, 508, z), em = "you@example.com", chk = file - 0.38, clk = file + 0.05, out = spring(t, clk + 0.1, 9, 7);
+  const drop = up + 0.5, on = settle(t, drop + 0.1, 0.5), g = glide(t, up - 0.35, drop), nav = (y: number, n: string, hit: boolean) => <div style={{ position: "absolute", left: 28, top: y, width: 384, height: 88, borderRadius: 26, background: hit ? "#e7ecff" : "transparent", display: "flex", alignItems: "center", paddingLeft: 30, boxSizing: "border-box", fontSize: 50, fontWeight: hit ? 700 : 560, letterSpacing: "-0.04em", color: hit ? BLUE : INK }}>{n}</div>;
   return (
-    <Scene t={t} a={a0} b={S2 + 0.5} c={BG.one} from={[960, 560, 360, 460]}>
-      <Badge t={t} a={S1 - 0.02} n={1} name="Skill" />
-      <Say t={t} show="Get the free skill." y={110} out={teach - 0.1} />
-      <Say t={t} show="Piece by piece." y={110} x={1190} out={link - 0.15} size={B * 0.86} />
-      {/* piece by piece: a little world is put together */}
-      {t > teach && t < link + 0.4 && (() => { const o = 1 - glide(t, link - 0.2, link + 0.15), q = [teach + 0.25, teach + 0.85, teach + 1.4, piece + 0.36]; return (
-        <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - o) * 700}px)` }}>
-          <Block x={1190} y={820} w={1040} h={110} c="#b9e485" e="#6f665a" edge={34} k={spring(t, q[0])} />
-          {([["tree", 830, 660, 330, 1], ["house", 1090, 610, 430, 2], ["tree", 1580, 672, 300, 2.5]] as const).map(([n, x, y, s, i], j) => <Obj key={j} n={n} x={x} y={y - (1 - spring(t, q[Math.floor(i)] + (i % 1) * 0.3, 14, 10)) * 260} s={s} k={clamp((t - q[Math.floor(i)] - (i % 1) * 0.3) * 12)} />)}
-          <Pup t={t} x={1370} y={786 - (1 - spring(t, q[3], 14, 10)) * 260} h={190} k={clamp((t - q[3]) * 12)} />
-        </div>); })()}
-      {/* the page, 5 seconds */}
-      {url > 0.002 && (() => { const l = "risebrick.com/skill", em = typed("you@email.com", t, mail - 0.15, mail + 0.55), sent = file - 0.02; return (
-        <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - url) * 1000}px)` }}>
-          <Block x={960} y={300} w={1500} h={230} r={70} c={INK} edge={20}><Mid style={{ color: OFF, fontSize: B }}><span>{typed(l, t, link - 0.05, link + 0.75)}<span style={{ color: LIME }}>{t < link + 0.85 ? "|" : ""}</span></span></Mid></Block>
-          <Say t={t} show="First link in the description." p="first link in the description" y={92} size={S} out={unzip - 0.4} />
-          <Block x={820} y={600} w={880} h={150} r={44} c="#ffffff" edge={14} k={spring(t, link + 0.95)}><Mid style={{ fontSize: S * 1.1, justifyContent: "flex-start", paddingLeft: 48, color: em ? INK : GREY }}><span>{em || "Your email"}{t > mail - 0.2 && t < sent && <Caret t={t} size={S} />}</span></Mid></Block>
-          <Block x={820} y={800} w={880} h={150} r={44} c={LIME} k={spring(t, link + 1.08)} press={bump(t, sent - 0.12, 0.3)}><Mid style={{ fontSize: S * 1.1, gap: 24 }}>{t > spot ? <><Tick size={76} k={spring(t, spot)} c={INK} m={LIME} />On the waitlist</> : "Get the free file"}</Mid></Block>
-          <Pointer x={lerp(1330, 1090, glide(t, mail + 0.2, sent - 0.1))} y={lerp(960, 800, glide(t, mail + 0.2, sent - 0.1))} k={clamp((t - mail) * 5) * (1 - glide(t, spot, spot + 0.3))} press={bump(t, sent - 0.12, 0.3)} />
-          <Block x={820} y={946} w={420} h={92} r={30} c="#e2e1d8" edge={0} k={spring(t, link + 1.3)}><Mid style={{ fontSize: S }}>Free, 18+</Mid></Block>
-        </div>); })()}
-      <Say t={t} show="Don’t unzip it." p="dont unzip it" y={110} out={inn - 0.12} />
-      {/* clean menu, one entry at a time */}
-      {menu > 0 && t < done + 0.4 && (
-        <div style={{ position: "absolute", inset: 0, transform: `translateX(${(1 - menu) * -1500}px) scale(${1 - 0.5 * glide(t, done - 0.14, done + 0.18)})`, opacity: 1 - glide(t, done - 0.1, done + 0.16) }}>
-          <Say t={t} show="In Claude" a={inn - 0.02} gap={0.1} y={110} out={done - 0.1} />
-          <Block x={680} y={620} w={1080} h={560} r={56} c="#ffffff" edge={22}>
-            <div style={{ position: "absolute", left: 40, top: 40 + sel * 164, width: 1000, height: 150, borderRadius: 40, background: LIME, opacity: clamp((t - cus + 0.1) * 6) }} />
-            {["Customize", "Skills", "Upload"].map((n, i) => { const on = clamp(1 - Math.abs(sel - i)) * clamp((t - cus + 0.1) * 6); return <div key={n} style={{ position: "absolute", left: 88, top: 72 + i * 164, fontWeight: 900, fontSize: 84, lineHeight: 1, letterSpacing: "-0.03em", color: INK, opacity: lerp(0.28, 1, on), transform: `scale(${lerp(0.86, 1, on)})`, transformOrigin: "0 50%" }}>{n}</div>; })}
-          </Block>
-          <Pointer x={820} y={420 + sel * 164} k={clamp((t - cus + 0.4) * 5)} press={bump(t, cus, 0.25) + bump(t, ski + 0.1, 0.25) + bump(t, up + 0.15, 0.25)} />
-        </div>
-      )}
-      {t > a0 && t < done + 0.2 && <div style={{ position: "absolute", inset: 0, zIndex: 12 }}><SkillFile x={f[0] + shk} y={f[1] + Math.sin(t * 2.4) * 7} h={f[2]} rot={f[3]} k={1 - drop * 0.97} zip={glide(t, unzip - 0.1, unzip + 0.25) * (1 - glide(t, inn - 0.1, inn + 0.2))} /></div>}
-      {t > done - 0.1 && <div style={{ position: "absolute", left: 960 - 260, top: 540 - 260, zIndex: 20 }}><Tick size={520} k={spring(t, done - 0.06, 11, 8)} /></div>}
-      <Corner t={t} step={0} o={clamp((t - get) * 4)} />
-      <Reveal t={t} a={R_CHAIR} step={1} c={BG.one} />
+    <Scene t={t} a={S1 - 0.42} b={S2 + 0.4} c={BG.one} from={[960, 650, 300, 480]} z={6}>
+      <Page t={t} a={a0 + 0.9} b={teach - 0.1}>
+        <Say t={t} show="Get the / *free* skill." a={get} gap={0.16} x={150} align="left" y={330} size={210} />
+        <Halo x={1360} y={560} r={420} k={spring(t, get - 0.3, 9, 7)} /><SkillFile x={1360} y={560} h={640} rot={5 + 2 * Math.sin(t * 1.8)} k={lerp(0.7, 1, spring(t, get - 0.25, 9, 7))} />
+      </Page>
+      <Page t={t} a={teach - 0.1} b={link - 0.3}>
+        {/* the map of step 4, built piece by piece */}
+        <Card x={1200} y={575} w={1200} h={780} r={56} c="#bfe2ff"><Sky t={t} n={3} />
+          <Img src={shot(track(t, [[0, [say("round one") + 0.7]]])[0] + 0.0 + (t < piece - 0.35 ? 1.45 * clamp((t - teach) / 1.4) * 1.9 : lerp(2.75, 26.2, clamp((t - piece + 0.35) / 1.5) ** 1.5)))} style={{ position: "absolute", width: 1480, left: -140, top: 20, maxWidth: "none" }} /></Card>
+        <Leash d="M330 690C420 860 520 820 640 660" k={settle(t, teach + 0.2, 0.7)} /><SkillFile x={300} y={560} h={440} rot={-5} />
+        <Say t={t} show="Piece by piece." y={36} size={130} x={1200} /><Example t={t} a={teach} b={link - 0.2} x={640} y={868} />
+      </Page>
+      <Page t={t} a={link - 0.3} b={unzip - 0.15}>
+        <Win x={1030} y={548} w={1620} h={980} bar={132} k={1} title={<span style={{ display: "flex", alignItems: "center", background: "#fff", borderRadius: 40, padding: "6px 44px 14px", fontSize: 84, fontWeight: 700, letterSpacing: "-0.05em", marginLeft: 12 }}>{typed("risebrick.com/skill", t, link, link + 0.75)}{t < link + 1 && <Caret t={t} size={74} />}</span>}>
+          <div style={{ position: "absolute", width: 1440, height: 810, transformOrigin: "0 0", transform: `translate(${810 - fx * sc}px, ${424 - fy * sc}px) scale(${sc})` }}>
+            <Img src={staticFile(`props/dog/page${t > chk ? 1 : 0}.jpg`)} style={{ width: 1440, height: 810, display: "block", maxWidth: "none" }} />
+            {t > mail - 0.15 && <div style={{ position: "absolute", left: 152, top: 514, width: 398, height: 52, borderRadius: 14, background: "#fff", display: "flex", alignItems: "center", paddingLeft: 18, boxSizing: "border-box", fontSize: 21, color: INK }}>{typed(em, t, mail - 0.15, mail + 0.45)}<Caret t={t} size={21} on={t < chk} /></div>}
+          </div>
+        </Win>
+        <Pointer x={track(t, [[0, [1720]], [mail - 0.1, [1030]], [chk - 0.3, [460]], [clk - 0.3, [1340]]], 0.32)[0]} y={track(t, [[0, [1010]], [mail - 0.1, [650]], [chk - 0.3, [800]], [clk - 0.3, [660]]], 0.32)[0]} k={clamp((t - mail + 0.4) * 4)} press={bump(t, chk - 0.06, 0.24) + bump(t, clk - 0.06, 0.24)} />
+        <SkillFile x={1500} y={lerp(720, 520, clamp(out))} h={520} k={out} rot={lerp(-24, 6, clamp(out))} />
+        <Card x={400} y={960} w={360} h={112} r={40} c={INK} k={spring(t, link + 0.9, 11, 8)}><Mid style={{ color: "#fff", fontSize: 64 }}>Free, 18+</Mid></Card>
+        <Card x={1060} y={960} w={840} h={128} r={48} k={spring(t, spot + 0.12, 11, 8)}><Mid style={{ fontSize: 66, gap: 24 }}><Tick size={68} k={spring(t, spot + 0.3)} />You’re on the waitlist</Mid></Card>
+      </Page>
+      <Page t={t} a={unzip - 0.15} b={inn - 0.2}>
+        <Say t={t} show="*Don’t* / unzip it." a={unzip} gap={0.22} x={150} align="left" y={330} size={210} />
+        <Halo x={1360} y={560} r={420} /><SkillFile x={1360} y={560} h={640} rot={4 + 7 * bump(t, unzip + 0.28, 0.16) - 5 * bump(t, unzip + 0.44, 0.16)} tie={settle(t, unzip + 0.05, 0.7)} />
+      </Page>
+      <Page t={t} a={inn - 0.2} b={99}>
+        <Win x={1030} y={540} w={1600} h={900} title="Claude" bar={92}>
+          <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 440, background: "#f6f3ea", borderRight: "2px solid #ebe6d8" }}>{nav(34, "New chat", false)}{nav(132, "Projects", false)}{nav(230, "Customize", t > cus + 0.08)}</div>
+          <div style={{ position: "absolute", left: 500, right: 60, top: 44, bottom: 50, opacity: clamp((t - cus - 0.08) * 6) }}>
+            <div style={{ fontSize: 88, fontWeight: 700, letterSpacing: "-0.05em", lineHeight: 1.1 }}>Customize</div>
+            <div style={{ display: "flex", gap: 20, marginTop: 28, fontSize: 48, fontWeight: 650, letterSpacing: "-0.04em" }}><div style={{ padding: "12px 38px 18px", borderRadius: 26, background: t > ski + 0.1 ? BLUE : "#ece8dc", color: t > ski + 0.1 ? "#fff" : INK }}>Skills</div><div style={{ padding: "12px 38px 18px", borderRadius: 26, background: "#ece8dc", color: "#8d8877" }}>Connectors</div></div>
+            <div style={{ position: "absolute", left: 0, right: 0, top: 268, bottom: 0, borderRadius: 40, border: on > 0.02 ? "4px solid #ebe6d8" : `6px dashed ${t > up - 0.2 ? BLUE : "#cfc9b6"}`, boxSizing: "border-box", opacity: settle(t, ski + 0.1, 0.4) }}>
+              {on < 0.02 ? <Mid style={{ fontSize: 62, color: "#a19b89" }}>Upload a skill</Mid> : <div style={{ position: "absolute", left: 40, right: 40, top: 110, height: 200, borderRadius: 40, background: "#fff", boxShadow: SHADE, display: "flex", alignItems: "center", gap: 36, padding: "0 48px", transform: `scale(${lerp(0.92, 1, on)})` }}><Mark w={120} id="row" /><div style={{ flex: 1 }}><div style={{ fontSize: 66, fontWeight: 700, letterSpacing: "-0.045em", lineHeight: 1.1 }}>roblox-game</div><div style={{ fontSize: 40, fontWeight: 560, letterSpacing: "-0.03em", color: SOFT }}>by Risebrick</div></div><Toggle on={settle(t, done, 0.35)} s={1.7} /></div>}
+            </div>
+          </div>
+        </Win>
+        {t > ski - 0.1 && t < drop + 0.2 && <SkillFile x={lerp(2100, 1250, g)} y={lerp(1000, 760, g)} h={460} rot={lerp(16, 0, g)} k={(1 - 0.6 * glide(t, drop - 0.1, drop + 0.2)) * (1 - glide(t, drop + 0.1, drop + 0.2))} />}
+        <Pointer x={track(t, [[0, [1100]], [cus - 0.25, [480]], [ski - 0.2, [830]], [up - 0.6, [1780]], [up - 0.2, [1290]]], 0.36)[0]} y={track(t, [[0, [1010]], [cus - 0.25, [476]], [ski - 0.2, [404]], [up - 0.6, [1010]], [up - 0.2, [800]]], 0.36)[0]} k={clamp((t - inn) * 4) * (1 - glide(t, done - 0.1, done + 0.1))} press={bump(t, cus + 0.02, 0.24) + bump(t, ski + 0.04, 0.24)} />
+        {t > done - 0.1 && <div style={{ position: "absolute", left: 1520, top: 210 }}><Tick size={200} k={spring(t, done, 11, 8)} /></div>}
+      </Page>
+      <Badge t={t} a={a0} n={1} name="Skill" hold={0.95} />
+      <Corner t={t} step={0} o={Math.min(settle(t, get, 0.6), 1 - glide(t, link - 0.4, link - 0.1) + glide(t, unzip - 0.1, unzip + 0.2), 1 - glide(t, inn - 0.3, inn))} />
+      <Reveal t={t} a={R_CHAIR} step={1} />
     </Scene>
   );
 }
 
 /* ------------------------------------------------------------ step 2 */
-const Cloud = ({ x, y, s }: { x: number; y: number; s: number }) => <svg width={s} height={s * 0.5} viewBox="0 0 200 100" style={{ position: "absolute", left: x - s / 2, top: y }}><rect x={10} y={46} width={180} height={50} rx={25} fill="#fff" /><rect x={42} y={16} width={82} height={74} rx={34} fill="#fff" /><rect x={96} y={30} width={62} height={60} rx={28} fill="#fff" /></svg>;
-const Can = ({ x, y, rot }: { x: number; y: number; rot: number }) => <svg width={420} height={320} viewBox="0 0 210 160" style={{ position: "absolute", left: x, top: y, transform: `rotate(${rot}deg)`, transformOrigin: "60% 60%", overflow: "visible" }}><path d="M84 92 28 50" stroke={INK} strokeWidth={17} strokeLinecap="round" /><rect x={8} y={26} width={26} height={44} rx={8} fill={INK} transform="rotate(-52 20 48)" /><path d="M168 66Q208 60 200 96T160 128" fill="none" stroke={INK} strokeWidth={13} strokeLinecap="round" /><rect x={78} y={60} width={96} height={88} rx={20} fill="#000" /><rect x={78} y={52} width={96} height={88} rx={20} fill="#2a3036" /><rect x={90} y={40} width={62} height={22} rx={9} fill={LIME} /></svg>;
+const Drops = ({ t, x, y, a, b }: { t: number; x: number; y: number; a: number; b: number }) => <>{Array.from({ length: 9 }, (_, i) => { const u = (t * 1.9 + i / 9) % 1; return t < a || t > b ? null : <div key={i} style={{ position: "absolute", left: x - u * 70 + (i % 3) * 22 - 20, top: y + 210 * u * u, width: 15, height: 26, borderRadius: "50% 50% 50% 50% / 65% 65% 35% 35%", background: "#4aa5f5", opacity: 1 - clamp(u * 5 - 4) }} />; })}</>;
 export function StepTwo({ t }: P) {
-  const quick = say("quick test"), which = say("which game would"), adv = say("adventure world"), or = say("or walk a dog"), walk = say("or walk a dog", 1), click = say("id click the dog"), know = say("you know exactly"), weird = say("and something weird"), rec = say("thats the recipe"), sm = say("one small thing plus"), plus = say("plus one surprise"), sur = say("plus one surprise", 2), lets = say("lets try it"), w1 = say("you water a plant"), b1 = say("boring"), w2 = say("you water a plant", 0, 2), lift = say("and it lifts your"), g1 = say("thats a game"), c1 = say("you clean a window"), b2 = say("boring", 0, 2), c2 = say("you clean a window", 0, 2), ocean = say("theres an ocean"), g2 = say("also a game"), now = say("now type"), mk = say("make me a roblox"), helps = say("the skill makes claude"), idea = say("with the idea first"), bef = say("before it builds"), pick = say("pick the one");
-  const q0 = say("bigger than a bus", 3) + 0.42;
-  const fall = clamp((t - click - 0.05) / 0.75), cl = track(t, [[0, [500, 565, 800, 610, 0]], [click - 0.05, [500, 565, 800, 610, 1]]], 0.3), cr = track(t, [[0, [1420, 565, 800, 610]], [click + 0.15, [900, 600, 1440, 690]]], 0.7);
-  const cardsOn = t > which - 0.3 && t < rec + 0.3, exp = settle(t, weird + 0.12, 0.8);
-  const rise = glide(t, lift, lift + 1.25), plant = t > lets && t < c1 - 0.05, win = t > c1 - 0.35 && t < now, wipe = glide(t, c1 + 0.35, b2 - 0.05), zoom = glide(t, ocean - 0.35, ocean + 0.45);
-  const brick = t > rec - 0.25 && t < w1 - 0.1, cb = clamp((t - (sur - 0.12)) / 0.16), cbk = cb * cb;
+  const quick = say("quick test"), which = say("which game would"), adv = say("adventure world"), or = say("or walk a dog"), walk = say("or walk a dog", 1), click = say("id click the dog"), know = say("you know exactly"), weird = say("and something weird"), rec = say("thats the recipe"), sm = say("one small thing plus"), plus = say("plus one surprise"), sur = say("plus one surprise", 2), lets = say("lets try it"), w1 = say("you water a plant"), b1 = say("boring"), w2 = say("you water a plant", 0, 2), lift = say("and it lifts your"), g1 = say("thats a game"), c1 = say("you clean a window"), b2 = say("boring", 0, 2), c2 = say("you clean a window", 0, 2), ocean = say("theres an ocean"), g2 = say("also a game"), now = say("now type"), mk = say("make me a roblox"), helps = say("the skill makes claude"), idea = say("with the idea first"), pick = say("pick the one"), q0 = say("bigger than a bus", 3) + 0.42;
+  const full = glide(t, know - 0.35, know + 0.25), fall = glide(t, click - 0.05, click + 0.55), big = spring(t, weird + 0.3, 7, 5), ch = pick + 0.35;
+  const cw = lerp(800, 1920, full), chh = lerp(660, 1080, full), cx = lerp(1420, 960, full), cy = lerp(650, 540, full), rise = glide(t, lift, lift + 1.7), wipe = (a: number) => glide(t, a + 0.35, a + 1.0), clean = Math.min(1, wipe(c1)), wide = glide(t, ocean - 0.35, ocean + 0.45), wh = clamp((t - ocean - 0.1) / 1.9);
+  const street = (w: number, h: number, s: number) => <><Sky t={t} n={3} /><div style={{ position: "absolute", left: -60, right: -60, top: h * 0.64, bottom: 0, background: "#a6e07f", borderRadius: "50% 50% 0 0 / 10% 10% 0 0" }} />{[0, 1, 2].map((i) => <Toy key={i} t={t} n={i === 1 ? "house" : "tree"} x={((i * w * 0.5 - t * 60) % (w * 1.5) + w * 1.5) % (w * 1.5) - w * 0.2} y={h * 0.69} h={(i === 1 ? 240 : 200) * s} shadow={0} still />)}<div style={{ position: "absolute", left: 0, right: 0, top: h * 0.74, height: h * 0.2, background: "#8b94ba", borderTop: `${14 * s}px solid #ffeccb`, borderBottom: `${14 * s}px solid #ffeccb`, boxSizing: "border-box" }} /></>;
   return (
     <Scene t={t} a={S2 - 0.42} b={S3 + 0.5} c={BG.two} from={OPEN}>
-      <Badge t={t} a={S2 - 0.02} n={2} name="Idea" hold={quick - S2 - 0.35} />
-      <Say t={t} show="Quick test." y={440} out={which - 0.25} />
-      <Say t={t} show="Which game would you click?" y={118} size={96} out={know - 0.2} />
-      {cardsOn && (
-        <div style={{ position: "absolute", inset: 0, opacity: 1 - glide(t, rec - 0.15, rec + 0.1) }}>
-          <Block x={cl[0]} y={cl[1] + 1300 * fall * fall} w={cl[2]} h={cl[3]} r={60} c={mixc("#ffffff", "#c4c9c4", cl[4])} e={mixc("#c9c8bd", "#9da39d", cl[4])} edge={24} k={spring(t, which + 0.3) * (1 + 0.06 * bump(t, adv - 0.1, 0.3))} rot={-13 * fall}>
-            <svg width={800} height={400} viewBox="0 0 800 400" style={{ position: "absolute" }}><circle cx={400} cy={200} r={128} fill={mixc("#a8d4ea", "#a9afa9", cl[4])} /><path d="M296 170Q350 110 420 142T470 214Q420 262 372 236T296 170Z" fill={mixc("#8fce5a", "#969c96", cl[4])} /><ellipse cx={400} cy={200} rx={190} ry={46} fill="none" stroke={mixc("#dcdad0", "#b4bab4", cl[4])} strokeWidth={16} transform="rotate(-14 400 200)" /></svg>
-            {t < adv + 0.1 && <Mid style={{ fontSize: 300, opacity: 1 - clamp((t - adv + 0.12) * 8), background: "#ffffff", zIndex: 3 }}>?</Mid>}
-            <div style={{ position: "absolute", left: 0, right: 0, bottom: 44, textAlign: "center", fontWeight: 900, fontSize: 82, lineHeight: 1.02, letterSpacing: "-0.035em", color: mixc(INK, "#7c827c", cl[4]) }}>Adventure<br />World Simulator</div>
-          </Block>
-          <Block x={cr[0]} y={cr[1]} w={cr[2]} h={cr[3]} r={60} c="#ffffff" edge={24} k={spring(t, which + 0.45) * (1 + 0.06 * bump(t, or + 0.2, 0.3) + 0.04 * bump(t, click, 0.3))}>
-            {t < or + 0.35 && <Mid style={{ fontSize: 300, opacity: 1 - clamp((t - or - 0.15) * 8), background: "#ffffff", zIndex: 3 }}>?</Mid>}
-            {t < click + 0.2 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 40, textAlign: "center", fontWeight: 900, fontSize: 74, whiteSpace: "nowrap", lineHeight: 1.05, letterSpacing: "-0.035em", color: INK, opacity: 1 - glide(t, click, click + 0.2) }}>Walk a dog until he’s<br />bigger than a bus</div>}
-            <Obj n="bus" x={cr[2] * 0.5 + 190} y={lerp(218, 420, settle(t, click + 0.15, 0.7))} s={lerp(330, 470, settle(t, click + 0.15, 0.7))} k={1 - 0.0 * exp} />
-            <Pup t={t} x={cr[2] * 0.5 - 150 - 40 * exp} y={lerp(330, 592, settle(t, click + 0.15, 0.7))} h={lerp(lerp(120, 300, glide(t, walk + 0.3, q0)), 190, settle(t, click + 0.2, 0.6)) + 330 * exp} sq={-0.1 * bump(t, weird + 0.3, 0.4)} />
-          </Block>
-          <Ring x={960} y={565} r={118} k={1 - (t - q0) / (click - q0 - 0.08)} s={spring(t, or - 0.02) * (1 - glide(t, click - 0.05, click + 0.15))} bg="#ffffff" w={20}><div style={{ position: "absolute", inset: 18, borderRadius: "50%", background: LIME, display: "grid", placeItems: "center", fontSize: 84 }}>or</div></Ring>
-          <Say t={t} show="You know what to do." a={know} gap={0.17} y={118} size={96} out={weird - 0.12} />
-          <Say t={t} show="Something weird happens." p="something weird happens" y={118} size={96} out={rec - 0.15} />
+      {/* the test */}
+      <Page t={t} a={quick - 0.25} b={which - 0.1}><Say t={t} show="Quick test." y={420} size={250} /></Page>
+      <Page t={t} a={which - 0.1} b={rec - 0.12} dir="y">
+        <Say t={t} show="Which game would *you* click?" x={1010} y={86} size={118} out={know - 0.4} />
+        <Card x={500 - 200 * fall} y={650 + 900 * fall * fall} w={800} h={660} c="#fff" k={spring(t, adv - 0.1, 10, 8)} rot={-24 * fall}><Halo x={400} y={250} r={196} c="#e6ecf8" /><Toy t={t} n="globe" x={400} y={410} h={320} shadow={0} /><Txt x={0} w={800} y={462} align="center" size={76} style={{ lineHeight: 1.04 }}>Adventure<br />World Simulator</Txt></Card>
+        {t > or - 0.1 && <Card x={cx} y={cy} w={cw} h={chh} r={lerp(44, 0, full)} k={spring(t, or + 0.1, 10, 8)} c="#bfe2ff">
+          <div style={{ position: "absolute", inset: 0, transform: `translateY(${lerp(-70, 0, full)}px)` }}>{street(cw, chh, lerp(0.8, 1.35, full))}
+            <Toy t={t} n="bus" x={lerp(560, 1430, full)} y={lerp(588, 948, full)} h={lerp(190, 320, full)} still />
+            <Pup t={t} x={lerp(230, lerp(620, 780, big), full)} y={lerp(596, 960, full)} h={lerp(lerp(110, 260, spring(t, walk + 1.1, 9, 7)), lerp(330, 740, big), full)} sq={-0.1 * bump(t, weird + 0.35, 0.4)} /></div>
+          {full < 1 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 196, background: "#fff", opacity: 1 - full }}><Txt x={0} w={800} y={16} align="center" size={68} style={{ lineHeight: 1.06 }}>Walk a dog until he’s<br />bigger than a bus</Txt></div>}
+        </Card>}
+        {t > or - 0.1 && t < click + 0.3 && <><Halo x={960} y={650} r={92} c="#fff" k={spring(t, or - 0.05) * (1 - glide(t, click - 0.05, click + 0.15))} /><Ring x={960} y={650} r={92} w={16} k={1 - clamp((t - q0) / (click - q0 - 0.12))} s={spring(t, or - 0.05) * (1 - glide(t, click - 0.05, click + 0.15))}><span style={{ fontSize: 76 }}>or</span></Ring></>}
+        <Pointer x={track(t, [[0, [980]], [q0 + 0.1, [640]], [click - 0.35, [1500]]], 0.55)[0]} y={track(t, [[0, [1100]], [q0 + 0.1, [760]], [click - 0.35, [700]]], 0.55)[0]} k={t > q0 ? 1 - full : 0} press={bump(t, click - 0.05, 0.28)} />
+        <Say t={t} show="You know what to do." a={know + 0.05} gap={0.24} y={70} size={160} out={weird - 0.1} />
+        <Say t={t} show="Something *weird* happens." a={weird + 0.1} gap={0.24} x={1010} y={36} size={128} z={9} />
+      </Page>
+      {/* the recipe */}
+      <Page t={t} a={rec - 0.12} b={w1 - 0.25}>
+        <Say t={t} show="That’s the recipe." p="thats the recipe" y={56} size={160} out={lets - 0.1} /><Say t={t} show="Let’s try it." p="lets try it" y={56} size={160} />
+        <Halo x={500} y={630} r={290} k={spring(t, sm - 0.25, 9, 7)} /><Halo x={1420} y={630} r={290} k={spring(t, plus - 0.05, 9, 7)} />
+        <Toy t={t} n="plant" x={500} y={800} h={360} a={sm - 0.1} /><Toy t={t} n="gift" x={1420} y={810} h={290} a={plus + 0.05} />
+        {t > plus && <Toy t={t} n="lid" x={1420 + 60 * settle(t, sur, 0.5)} y={606 - 105 * spring(t, sur, 8, 6)} h={214 * spring(t, plus + 0.05, 11, 8)} rot={16 * settle(t, sur, 0.5)} shadow={0} still z={3} />}
+        {t > sur && [["house", -130, 260], ["coin", 0, 200], ["tree", 130, 240]].map(([n, dx, h], i) => { const k = spring(t, sur + 0.02 + i * 0.05, 8, 6); return <Toy key={n} t={t} n={n as string} x={1420 + (dx as number) * k} y={690 - 90 * k} h={(h as number) * 0.72} k={k} shadow={0} z={2} />; })}
+        <Leash d="M880 630H1040M960 550V710" k={1} w={34} style={{ transformOrigin: "960px 630px", transform: `scale(${spring(t, plus - 0.05)})` }} />
+        <Txt x={100} w={800} y={940} align="center" size={84} o={settle(t, sm, 0.3)}>One small thing</Txt><Txt x={1020} w={800} y={940} align="center" size={84} o={settle(t, sur - 0.1, 0.3)}>One surprise</Txt>
+      </Page>
+      {/* the plant */}
+      <Page t={t} a={w1 - 0.25} b={c1 - 0.2}>
+        <div style={{ position: "absolute", inset: 0, opacity: clamp(rise * 4) }}><Sky t={t} n={7} dy={1700 * rise + 60 * Math.max(0, t - lift - 1.6)} /></div>
+        <Halo x={820} y={640} r={360} k={1 - clamp(rise * 3)} />
+        <div style={{ position: "absolute", inset: 0, transform: `translateY(${lerp(0, 980, rise)}px)` }}>
+          <Toy t={t} n="plant" x={820} y={900} h={520} a={w1 - 0.3} sq={0.1 * bump(t, lift - 0.1, 0.3)} />
+          {rise > 0 && <svg width={1920} height={1080} style={{ position: "absolute", overflow: "visible" }}><path d={`M832 610C${800 + 26 * Math.sin(t * 2)} 300 ${880 - 20 * Math.sin(t * 2)} 0 ${lerp(832, 960, rise)} ${lerp(560, -220, rise)}`} fill="none" stroke="#4fb45c" strokeWidth={lerp(24, 54, rise)} strokeLinecap="round" />{[0, 1, 2, 3].map((i) => { const k = clamp(rise * 5 - i), y = 380 - i * 170; return <ellipse key={i} cx={840 + (i % 2 ? 90 : -80) * k + i * 14} cy={y} rx={92 * k} ry={34 * k} fill={i % 2 ? "#6cc763" : "#4fb45c"} transform={`rotate(${i % 2 ? -24 : 24} ${840 + (i % 2 ? 90 : -80) * k + i * 14} ${y})`} />; })}</svg>}
         </div>
-      )}
-      {brick && (() => { const o = glide(t, lets + 0.35, w1 - 0.12), hit = t > sur ? Math.exp(-8 * (t - sur)) * Math.sin((t - sur) * 40) * 14 : 0; return (
-        <div style={{ position: "absolute", inset: 0, transform: `translateY(${hit}px) scale(${1 - 0.6 * o})`, opacity: 1 - o }}>
-          <Say t={t} show="That’s the recipe." p="thats the recipe" y={120} out={sm - 0.1} />
-          <Block x={960} y={740} w={1180} h={230} r={50} c={OFF} edge={30} k={spring(t, sm - 0.1)} studs={1} nst={4} rot={(1 - cb) * -2}><Mid style={{ fontSize: B * 0.93 }}>SMALL THING</Mid></Block>
-          <Block x={960} y={lerp(250, 484, cbk)} w={1180} h={230} r={50} c={LIME} edge={30} k={spring(t, plus - 0.1)} studs={1} nst={4} rot={(1 - cbk) * 7}><Mid style={{ fontSize: B * 0.93 }}>+ SURPRISE</Mid></Block>
-          {t > sur && t < sur + 0.5 && [-1, 1].map((g) => <div key={g} style={{ position: "absolute", left: 960 + g * (610 + 220 * settle(t, sur, 0.5)) - 40, top: 604, width: 80 * (1 - clamp((t - sur) / 0.5)), height: 16, borderRadius: 8, background: INK }} />)}
-        </div>); })()}
-      {plant && (() => { const up = rise * 2600, boring = t > b1 - 0.05 && t < w2 - 0.1, y0 = 900 + up * 0.93, hy = 520, st = Math.max(60, up); return (
-        <div style={{ position: "absolute", inset: 0, transform: `scale(${spring(t, w1 - 0.2, 12, 9)})` }}>
-          <div style={{ position: "absolute", inset: 0, background: "#a8dcf5", opacity: rise }} />
-          {[[300, 200, 420], [1620, 500, 520], [420, 900, 480], [1500, 1300, 400], [260, 1700, 520], [1660, 2050, 460]].map(([x, y, s], i) => <Cloud key={i} x={x} y={y - 2250 + up * 0.93 + Math.sin(t + i) * 10} s={s * clamp(rise * 6)} />)}
-          <svg width={1920} height={1080} style={{ position: "absolute", overflow: "visible" }}><path d={`M960 ${y0 - 250}Q${960 + 60 * Math.sin(t * 3) * rise + 40} ${y0 - 250 - st / 2} 960 ${Math.max(y0 - 250 - st, hy + 190)}`} fill="none" stroke="#5fae2c" strokeWidth={lerp(20, 58, rise)} strokeLinecap="round" />
-            {Array.from({ length: rise > 0.02 ? 9 : 1 }, (_, i) => { const y = y0 - 285 - i * 280; return y < hy + 180 && rise > 0.02 ? null : <g key={i}>{[-1, 1].map((g) => <ellipse key={g} cx={960 + g * lerp(46, 110, rise)} cy={y - 20 - (g > 0 ? 30 : 0)} rx={lerp(44, 104, rise)} ry={lerp(20, 42, rise)} fill={LIME} transform={`rotate(${g * -24} ${960 + g * 60} ${y - 20})`} />)}</g>; })}
-          </svg>
-          {y0 < 1500 && <Obj n="pot" x={960} y={y0 - 90} s={470} />}
-          <Obj n="house" x={960} y={hy - (rise > 0.99 ? 14 * Math.sin((t - lift) * 5) : 0)} s={560} k={spring(t, lift + 0.05)} rot={5 * Math.sin(t * 3.4)} />
-          {rise < 0.5 && <><div style={{ opacity: 1 - rise * 3 }}><Can x={1090} y={240} rot={-22 * (inout(t, w1 + 0.15, b1 - 0.2) + inout(t, w2 + 0.05, lift))} /></div>
-            {[0, 1, 2, 3, 4, 5].map((i) => { const on = inout(t, w1 + 0.4, b1 - 0.2) + inout(t, w2 + 0.2, lift - 0.05), u = (t * 1.9 + i / 6) % 1; return <div key={i} style={{ position: "absolute", left: 1066 - u * 40 + (i % 3) * 18, top: 470 + u * 190, width: 16, height: 30, borderRadius: 10, background: "#5bb6e6", opacity: clamp(on) * (1 - u * 0.4) }} />; })}</>}
-          <Say t={t} show="You water a plant."  y={104} out={boring || t > b1 - 0.2 ? b1 - 0.12 : 1e9} />
-          <Say t={t} show="Boring." y={104} color="#7f907a" out={w2 - 0.15} />
-          <Say t={t} show="That’s a game." p="thats a game" y={104} />
-          {t > g1 - 0.05 && <div style={{ position: "absolute", left: 1470, top: 96 }}><Tick size={150} k={spring(t, g1 + 0.1)} /></div>}
-        </div>); })()}
-      {win && (() => { const k = settle(t, c1 - 0.3, 0.6), ww = lerp(860, 1920, zoom), hh = lerp(620, 1080, zoom), x = 960 - ww / 2, y = lerp(330, 0, zoom), sx = lerp(-140, 960, wipe); return (
-        <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - k) * 1100}px)` }}>
-          <div style={{ position: "absolute", inset: 0, background: BG.two }} />
-          <Block x={960} y={y + hh / 2} w={ww + 70 * (1 - zoom)} h={hh + 70 * (1 - zoom)} r={40 * (1 - zoom)} c="#ffffff" edge={26 * (1 - zoom)} />
-          <div style={{ position: "absolute", left: x, top: y, width: ww, height: hh, borderRadius: 24 * (1 - zoom), overflow: "hidden", background: "#cfeaf6" }}>
-            {/* behind the clean glass: first a wall, then the ocean */}
-            <div style={{ position: "absolute", inset: 0, background: "#e9e6da" }} />
-            <svg width={ww} height={hh} viewBox={`${960 - ww / 2} ${540 - hh / 2} ${ww} ${hh}`} style={{ position: "absolute", opacity: glide(t, ocean - 0.45, ocean - 0.2) }}><rect width={1920} height={1080} fill="#a8dcf5" /><circle cx={330} cy={330} r={96} fill="#fff4c4" />
-              {[0, 1, 2].map((i) => <path key={i} d={`M-400 1200V${520 + i * 150}${Array.from({ length: 14 }, (_, j) => `q90 ${j % 2 ? 46 : -46} 180 0`).join("")}V1200Z`} fill={["#5bb6e6", "#2f94cf", "#1c75ad"][i]} transform={`translate(${Math.sin(t * 1.4 + i * 2) * 90 - 90} ${Math.sin(t * 2 + i) * 10})`} />)}
-              <g transform={`translate(${lerp(500, 1280, clamp((t - ocean) / 2.6))} ${760 - 420 * Math.sin(Math.PI * clamp((t - ocean - 0.05) / 1.9))}) rotate(${lerp(-46, 52, clamp((t - ocean - 0.05) / 1.9))})`}><path d="M-190 6Q-150-86 10-82T188 10Q150 74 0 74T-190 6Z" fill="#33383e" /><path d="M-160 22Q-20 88 150 34 110 74 0 74T-160 22Z" fill={OFF} /><path d="M-176 4-262-58Q-206-66-184-30-170-74-128-86-140-30-150-10Z" fill="#33383e" /><circle cx={110} cy={-6} r={11} fill={OFF} /><path d="M20 60Q10 124-50 120-46 78-20 56Z" fill="#23272c" /></g>
-              <path d={`M-400 1200V900${Array.from({ length: 14 }, (_, j) => `q90 ${j % 2 ? 46 : -46} 180 0`).join("")}V1200Z`} fill="#14608f" transform={`translate(${Math.sin(t * 1.4 + 5) * 90 - 90} ${Math.sin(t * 2 + 3) * 10})`} /></svg>
-            {zoom < 0.98 && <><div style={{ position: "absolute", left: sx, right: 0, top: 0, bottom: 0, background: "#b7ab8f", opacity: 0.92, overflow: "hidden" }}>{[[80, 90], [320, 320], [560, 140], [700, 440], [180, 480]].map(([a, b], i) => <div key={i} style={{ position: "absolute", left: a - sx, top: b, width: 170, height: 90, borderRadius: 60, background: "#8f836a" }} />)}</div>
-              <div style={{ position: "absolute", left: ww / 2 - 13, top: 0, bottom: 0, width: 26, background: "#fff", opacity: 1 - zoom }} /></>}
+        {t > lift - 0.05 && <Toy t={t} n="house" x={lerp(832, 960, rise)} y={lerp(420, 850, rise) + 10 * Math.sin(t * 2.2)} h={lerp(150, 500, rise)} a={lift - 0.05} rot={3.5 * Math.sin(t * 1.7)} shadow={0} />}
+        {t < lift + 0.3 && <div style={{ opacity: 1 - clamp(rise * 5) }}><Toy t={t} n="can" x={1270} y={lerp(560, 590, settle(t, b1, 0.4))} h={300} flip a={w1 - 0.1} rot={-24 * Math.max(settle(t, w1 + 0.2, 0.4) * (1 - settle(t, b1 - 0.05, 0.3)), settle(t, w2, 0.35))} shadow={0} still /><Drops t={t} x={1000} y={470} a={w1 + 0.4} b={b1 + 0.1} /><Drops t={t} x={1000} y={470} a={w2 + 0.2} b={lift + 0.3} /></div>}
+        <Say t={t} show="You water a plant." a={w1} gap={0.24} y={76} size={150} out={b1 - 0.1} /><Say t={t} show="Boring." a={b1} y={76} size={170} color={SOFT} out={w2 - 0.1} />
+        <Say t={t} show="That’s a *game.*" a={g1} gap={0.22} y={76} size={180} />
+      </Page>
+      {/* the window */}
+      <Page t={t} a={c1 - 0.2} b={now - 0.2}>
+        <div style={{ position: "absolute", left: lerp(560, -60, wide), top: lerp(300, -60, wide), width: lerp(800, 2040, wide), height: lerp(660, 1200, wide), borderRadius: 40, overflow: "hidden", background: "#f3f7ff" }}>
+          <div style={{ position: "absolute", inset: 0, opacity: glide(t, c2 + 0.3, ocean), background: "linear-gradient(#8fcbff, #dff1ff 60%)" }}>
+            {[0, 1, 2, 3].map((i) => <svg key={i} viewBox="0 0 2400 700" preserveAspectRatio="none" style={{ position: "absolute", left: -200 - 60 * Math.sin(t * 0.9 + i), top: `${54 + i * 11}%`, width: 2500, height: 760, zIndex: i * 2 }}><path d={`M0 60${Array.from({ length: 12 }, (_, j) => `Q${j * 200 + 50} ${j % 2 ? 100 : 14} ${j * 200 + 100} 56T${j * 200 + 200} 60`).join("")}V700H0Z`} fill={["#5bb2ee", "#3f97e0", "#2a7bcb", "#1f63b0"][i]} /></svg>)}
+            {t > ocean - 0.1 && <div style={{ position: "absolute", left: lerp(360, 1500, wh), top: 760 - 620 * Math.sin(Math.PI * wh), transform: `rotate(${lerp(-42, 48, wh)}deg)`, zIndex: 3 }}><Toy t={t} n="whale" x={0} y={170} h={340} shadow={0} still /></div>}
           </div>
-          {wipe > 0 && wipe < 1 && <div style={{ position: "absolute", left: x + sx - 40, top: 306, width: 44, height: 670, borderRadius: 18, background: INK }}><div style={{ position: "absolute", left: 30, top: 300, width: 230, height: 44, borderRadius: 22, background: LIME }} /></div>}
-          <Say t={t} show="You clean a window."  y={104} out={b2 - 0.12} />
-          <Say t={t} show="Boring." nth={2} y={104} color="#7f907a" out={c2 - 0.1} />
-          <Say t={t} show="Also a game." y={104} />
-          {t > g2 - 0.05 && <div style={{ position: "absolute", left: 1420, top: 96 }}><Tick size={150} k={spring(t, g2 + 0.1)} /></div>}
-        </div>); })()}
-      {t > now - 0.35 && (() => { const s = "Make me a Roblox game.", b = track(t, [[0, [540, 1500, 260]], [helps - 0.1, [170, 1180, 170]]], 0.7), k = spring(t, now - 0.3, 12, 9), out = [["Walk a dog", "dog"], ["Water a plant", "pot"], ["Clean a window", "win"]] as const, ch = pick + 0.35; return (
-        <div style={{ position: "absolute", inset: 0, background: BG.two, opacity: clamp((t - now + 0.35) * 5) }}>
-          <Say t={t} show="Now type:" y={150} out={helps - 0.2} />
-          <Block x={960} y={b[0] + 60} w={b[1]} h={b[2]} r={64} c="#ffffff" edge={22} k={k}><Mid style={{ fontSize: lerp(118, 84, clamp((540 - b[0]) / 370)), justifyContent: "flex-start", paddingLeft: 64 }}><span>{typed(s, t, mk - 0.05, end("me a roblox game") + 0.05)}{t < helps && <Caret t={t} size={110} />}</span></Mid><div style={{ position: "absolute", right: 34, top: "50%", width: 110, height: 110, marginTop: -55, borderRadius: 34, background: LIME, display: "grid", placeItems: "center", transform: `scale(${1 - 0.18 * bump(t, helps - 0.22, 0.24)})` }}><svg width={62} height={62} viewBox="0 0 24 24" fill="none" stroke={INK} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V5M5 11.500 12 4.500l7 7" /></svg></div></Block>
-          {out.map(([n, o], i) => { const c = settle(t, ch, 0.5), me = i === 0, kk = spring(t, idea - 0.2 + i * 0.17); return (
-            <Block key={n} x={lerp([400, 960, 1520][i], me ? 960 : [400, 1200, 1700][i], me ? c : 0)} y={680 + (me ? 0 : 900 * glide(t, ch, ch + 0.5)) - 20 * bump(t, bef + i * 0.12, 0.35)} w={500 + (me ? 180 * c : 0)} h={560 + (me ? 40 * c : 0)} r={54} c={me && c > 0.05 ? LIME : "#ffffff"} edge={22} k={kk}>
-              {o === "dog" ? <Pup t={t} x={250 + 90 * c} y={390 + 20 * c} h={270 + 40 * c} /> : o === "pot" ? <><svg width={500} height={420} style={{ position: "absolute" }}><path d="M250 190V96" stroke="#5fae2c" strokeWidth={14} strokeLinecap="round" /><ellipse cx={212} cy={92} rx={42} ry={19} fill={EDGE} transform="rotate(24 212 92)" /><ellipse cx={288} cy={78} rx={42} ry={19} fill={EDGE} transform="rotate(-24 288 78)" /></svg><Obj n="pot" x={250} y={262} s={330} /></> : <svg width={500} height={420} viewBox="0 0 500 420" style={{ position: "absolute" }}><rect x={110} y={80} width={280} height={290} rx={26} fill="#dcdad0" /><rect x={134} y={104} width={232} height={242} rx={12} fill="#5bb6e6" /><path d="M134 250q29-24 58 0t58 0 58 0 58 0V346H134Z" fill="#1c75ad" /><rect x={242} y={104} width={16} height={242} fill="#dcdad0" /></svg>}
-              <div style={{ position: "absolute", left: 0, right: 0, bottom: 40, textAlign: "center", fontWeight: 900, fontSize: S * 1.05, letterSpacing: "-0.03em", color: INK }}>{n}</div>
-            </Block>); })}
-          <Say t={t} show="First: a good idea." a={helps + 0.35} gap={0.17} y={560} out={idea - 0.3} />
-          <Pointer x={lerp(1300, 480, glide(t, pick - 0.3, ch - 0.02))} y={lerp(1000, 640, glide(t, pick - 0.3, ch - 0.02))} k={clamp((t - pick + 0.3) * 5) * (1 - glide(t, ch + 0.15, ch + 0.4))} press={bump(t, ch - 0.1, 0.25)} />
-        </div>); })()}
-      <Corner t={t} step={1} o={t > quick - 0.5 ? 1 - 0.0 * t : clamp((t - S2) * 3)} />
-      <Reveal t={t} a={R_CAR} step={2} c={BG.two} />
+          <div style={{ position: "absolute", inset: 0, clipPath: `inset(0 0 0 ${clean * 100}%)`, background: "#c9b48e" }}>{Array.from({ length: 16 }, (_, i) => <div key={i} style={{ position: "absolute", left: (i * 197) % 780 - 20, top: (i * 131) % 640 - 10, width: 90 + (i * 53) % 130, height: 60 + (i * 31) % 70, borderRadius: "50%", background: i % 2 ? "#b39c72" : "#a98f63", opacity: 0.8 }} />)}</div>
+        </div>
+        <div style={{ position: "absolute", left: lerp(530, -300, wide), top: lerp(270, -300, wide), width: lerp(860, 2520, wide), height: lerp(720, 1680, wide), borderRadius: 60, border: "34px solid #fff", boxSizing: "border-box", boxShadow: SHADE }} /><div style={{ position: "absolute", left: 946, top: 290, width: 28, height: 690, background: "#fff", opacity: 1 - clamp(wide * 3) }} />
+        {([c1, c2] as const).map((a, i) => t > a - 0.1 && t < a + 1.5 && <Toy key={i} t={t} n="hand" x={lerp(520, 1440, wipe(a))} y={760 + 70 * Math.sin((t - a) * 17) + 500 * glide(t, a + 1.0, a + 1.4) + 500 * (1 - settle(t, a, 0.35))} h={360} rot={14 * Math.sin((t - a) * 9)} shadow={0} still z={8} style={{ opacity: 1 - clamp(wide * 4) }} />)}
+        <Say t={t} show="You clean a window." a={c1} gap={0.24} y={76} size={150} out={b2 - 0.1} /><Say t={t} show="Boring." a={b2} y={76} size={170} color={SOFT} out={c2 - 0.1} />
+        <Say t={t} show="*Also* a game." a={g2} gap={0.2} y={76} size={180} z={9} />
+      </Page>
+      {/* the prompt */}
+      <Page t={t} a={now - 0.2} b={99}>
+        {(() => { const sent = helps - 0.12, ty = typed("Make me a Roblox game", t, mk - 0.05, say("make me a roblox", 4) + 0.3), ps = settle(t, sent + 0.1, 0.55); return (
+          <Win x={960} y={590} w={1640} h={860} title="Claude" bar={84}>
+            <div style={{ position: "absolute", right: 50, top: lerp(560, 36, ps), opacity: ps, padding: "20px 42px 28px", borderRadius: "48px 48px 14px 48px", background: "#e7ecff", fontSize: 66, fontWeight: 620, letterSpacing: "-0.045em" }}>Make me a Roblox game</div>
+            {[["dog", "Walk a dog"], ["plant", "Water a plant"], ["hand", "Clean a window"]].map(([n, l], i) => { const me = i === 0, sel = settle(t, ch, 0.5), k = spring(t, idea - 0.25 + i * 0.17, 10, 8); return (
+              <Card key={n} x={me ? lerp(300, 820, sel) : 300 + i * 520 + 1200 * sel * sel} y={376} w={480} h={400} c={me ? "#c3e4ff" : i === 1 ? "#ffe7a6" : "#ffd5b8"} k={k * (me ? 1 + 0.1 * sel : 1)} style={{ outline: me ? `${14 * sel}px solid ${BLUE}` : undefined, outlineOffset: -2 }}>
+                {me ? <Pup t={t} x={236} y={274} h={216} /> : <Toy t={t} n={n} x={240} y={278} h={222} rot={n === "hand" ? 10 * Math.sin(t * 6) : 0} />}<Txt x={0} w={480} y={302} align="center" size={62}>{l}</Txt></Card>); })}
+            <Composer t={t} x={820} y={680} w={1540} h={150} s={t < sent ? ty : ""} size={80} hint="" press={bump(t, sent - 0.08, 0.24)} />
+          </Win>); })()}
+        <Say t={t} show="Now type this." a={now} gap={0.16} y={22} size={110} out={helps - 0.1} /><Say t={t} show="First: a *good* idea." a={helps + 0.35} gap={0.17} y={22} size={110} out={pick - 0.1} /><Say t={t} show="Pick your favorite." a={pick} gap={0.2} y={22} size={110} />
+        <Pointer x={lerp(1500, 560, glide(t, pick - 0.3, ch - 0.02))} y={lerp(1000, 700, glide(t, pick - 0.3, ch - 0.02))} k={clamp((t - pick + 0.3) * 5) * (1 - glide(t, ch + 0.2, ch + 0.5))} press={bump(t, ch - 0.1, 0.25)} />
+      </Page>
+      <Badge t={t} a={S2 - 0.02} n={2} name="Idea" hold={quick - S2 - 0.35} />
+      <Corner t={t} step={1} o={Math.min(settle(t, quick, 0.5), 1 - glide(t, which - 0.2, which) + glide(t, w1, w1 + 0.3), 1 - glide(t, now - 0.3, now), t > lift && t < c1 ? 1 - glide(t, lift, lift + 0.3) : 1, t > c1 ? 1 - glide(t, c1 - 0.1, c1 + 0.2) : 1)} />
+      <Reveal t={t} a={R_CAR} step={2} />
     </Scene>
   );
 }
