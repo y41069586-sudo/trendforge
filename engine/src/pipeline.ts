@@ -1,4 +1,4 @@
-import { mend } from "./mend.ts";
+import { mend, unmet } from "./mend.ts";
 import { forecast, rates } from "./forecast.ts";
 import { learn, recall, guidance } from "./memory.ts";
 import { factsOf, prepare, type Looking, type Prepared } from "./prepare.ts";
@@ -1880,6 +1880,7 @@ export async function generate(
   const flaws = [
     ...looked.open.filter((f) => f.weight === "must").map((f) => f.seen),
     ...(design?.rough ?? []),
+    ...unmet(verdict?.points),
   ];
   const look = !concept
     ? undefined

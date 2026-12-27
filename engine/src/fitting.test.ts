@@ -16,7 +16,7 @@ import {
 import type { Recipe } from "./figures.ts";
 import { picturesOf, type Turn } from "./llm.ts";
 import { sizeOfModel } from "./models.ts";
-import { polished } from "./mend.ts";
+import { polished, unmet } from "./mend.ts";
 import { type Photo, perThing, photosOf } from "./photos.ts";
 import type { GameSpec } from "./spec.ts";
 
@@ -280,4 +280,18 @@ test("a leaning part counts with the room it takes, not with its length", () => 
   assert.deepEqual(flat.middle, [0, 5, 0]);
   const side = sizeOfModel(["box|0,0,0|4,1,2|ffffff|Metal|0,90,0"]);
   assert.deepEqual([side.wide, side.high, side.deep], [2, 1, 4]);
+});
+
+test("a wish of the customer that got lost keeps a game a draft", () => {
+  const point = (point: string, kept: string) => ({
+    point,
+    kept,
+    because: "No lobby, people start beside the plane",
+  });
+  assert.deepEqual(
+    unmet([point("wish13", "lost"), point("wish14", "changed")]),
+    ["Asked for, but missing: No lobby, people start beside the plane"],
+  );
+  assert.deepEqual(unmet([point("week", "lost")]), []);
+  assert.deepEqual(unmet(), []);
 });

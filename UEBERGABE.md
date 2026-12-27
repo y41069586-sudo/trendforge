@@ -1,34 +1,39 @@
-# Übergabe an die nächste Sitzung (26.12.2026)
+# Übergabe an die nächste Sitzung (27.12.2026)
 
 Für den Wechsel auf ein anderes Claude-Konto. `CLAUDE.md` (Regeln) und `PLAN.md` (Etappen) gelten weiter, hier steht nur, was dort fehlt. Diese Datei löschen, sobald sie nicht mehr stimmt.
 
 ## Wo der Stand liegt
-- **Alles liegt auf `claude/loving-volta-3ku7o9`.** Der Standard-Branch `claude/pensive-thompson-xc1jj1` ist rund 30 Commits älter und hat nichts, was hier fehlt. Eine neue Sitzung startet oft auf dem alten Stand, deshalb zuerst:
+- Branch `claude/loving-volta-3ku7o9`. Auf GitHub lag dort zuletzt der Stand vom 26.12. (rund 18 Commits zurück), weil der Owner das Hochladen noch nicht erlaubt hatte. Der ganze neue Stand steckt in der Datei `risebrick-stand.bundle`, die der Owner bekommen hat. Einspielen:
   ```bash
-  git fetch origin claude/loving-volta-3ku7o9 && git merge --ff-only FETCH_HEAD
+  git fetch origin claude/loving-volta-3ku7o9 && git checkout -B claude/loving-volta-3ku7o9 FETCH_HEAD
+  git fetch <Pfad>/risebrick-stand.bundle claude/loving-volta-3ku7o9 && git merge --ff-only FETCH_HEAD
   ```
-- Zusammenführen in den Standard-Branch hat der Owner noch nicht erlaubt. Kein Pull Request ohne Auftrag.
-- Prüfstand: `check:all` lief einmal ganz, 13 von 14 grün, 1 Engine-Test rot. Der Test wurde an das neue Verhalten angepasst (`src/words.test.ts`: eine Holzkiste wird jetzt gearbeitet), danach lief der Engine-Teil ganz durch: 9 von 9, 436 von 436 Tests. Der Website-Teil war im ersten Lauf grün und wurde seitdem nicht geändert.
+  Steht `engine/src/fitting.ts` schon auf GitHub, wurde inzwischen hochgeladen und das Bundle ist nicht nötig.
+- Der Standard-Branch `claude/pensive-thompson-xc1jj1` ist alt. Zusammenführen und Pull Request nur mit Ja des Owners.
+- **Offene Frage an ihn:** Darf der Stand in diesen Branch auf GitHub, wo ihn jeder öffentlich sehen kann?
 
 ## Letzter Auftrag des Owners
-> „Fix das das Blöcke Wände Boden Gegenstände einfach alles wenn man geht alles Schrank Regal alles sieht zu ki und blockig aus man checkt das ist vibecoded“
+> „Ich habe dir jetzt 1000 Prompts gegeben, damit du alles verbesserst. Aber das sollte natürlich nicht so sein. Wenn jetzt einer zum Beispiel die Risebrick benutzen will, will er ja nur einen Prompt eingeben oder nur ein paar, damit das richtig gut rauskommt. Aber bei uns ist halt Flop. Was wir machen, das fixen.“
 
-Gebaut für jedes Spiel (`src/craft.ts`, `src/building.ts`, `library/world/studs`) und an „Don't Get Measured“ gezeigt. Geliefert: `engine/bilder/dont-get-measured/spielen.mp4`, `vorher-nachher.jpg` und die Spieldatei. **Sein Urteil steht aus**, die letzte Frage an ihn war: „Sieht das für dich jetzt nach einem richtigen Spiel aus, oder stört dich noch etwas Bestimmtes?“
+Ursachen und was gebaut wurde (Einzelheiten in `engine/README.md`, „One sentence“, „Trying on“, „Mending“, „Draft or done“):
+1. Ein bloßer Satz landete auf dem alten, einfachen Bauweg. Jetzt: Satz → echte Spiele ansehen → 3 Konzepte → stärkstes → Bauplan (`src/sentence.ts`).
+2. Niemand sah wichtige Dinge aus der Nähe an. Jetzt Anprobe mit blindem ersten Blick und bis zu drei Runden, auch Fahrzeuge im Ganzen von außen (`src/fitting.ts`).
+3. Jede Kritik ging an den Kartenbauer. Jetzt an die Rolle, die es kann (`src/mend.ts`).
+4. Spiele galten trotz offener Fehler als fertig. Jetzt „Entwurf“ mit Gründen, auch wenn ein Wunsch aus dem Satz fehlt (`unmet`).
 
-Bekannt und ihm gesagt:
-- In Roblox ungesehen. Aussehen der Materialien auf den Meshes, Ladezeit und Handy-Leistung unbekannt. Die Datei hat rund 23 MB. `CreateDataModelContentAsync` steht im API-Dump, das Verhalten in Roblox ist ungeprüft.
-- Im Video haben einige Schneiderpuppen noch die alte kugelige Form, in der Spieldatei nicht.
-- Ältere fertige Spiele bekommen den neuen Look erst beim Neubau.
-- Stimme und Klänge hat noch niemand angehört.
+**Probelauf:** Flugzeug-Satz ganz durch, Claude in allen Rollen, ein Teil der Antworten aus einem früheren Bau. Geprüft: Anprobe, Kritik, gezieltes Nachbessern, Bilder, alle Spielprüfungen. Vorher und nachher in `engine/bilder/anprobe/`. Das Ergebnis selbst ist nur der Kern (Flug mit Pannen), Auto, Check-in, Lobby und Stufen fehlen darin, deshalb heißt es jetzt Entwurf. Der zweite Anlauf mit freier Konzeptwahl wurde nicht zu Ende geführt.
+
+## Nächster Schritt
+1. Den Owner um **einen neuen Satz** bitten, der nichts mit dem Flugzeug zu tun hat, und ihn mit `npm run desk` ganz durchbauen. Das ist der echte Test. Jeden Fehler in der Engine beheben, nicht im Spiel.
+2. Größte Lücke: Aus einem Satz entsteht zuerst nur der Kern. Der Ausbau (Story, Lobby, Stufen) muss ohne weitere Prompts folgen, solange `unmet` noch etwas meldet.
+3. Kleinere Funde: Die Flugprüfung ist wackelig (1 von 4 Läufen stürzte ab, obwohl alles repariert war, Zufall im Spiel ohne festen Startwert). Der Fotodienst von Wikimedia ist oft überlastet, dann fehlen Fotos.
 
 ## Was beim Owner offen ist
-1. Urteil zum Horrorspiel und zum neuen Look, zum Film `engine/bilder/etappe-6/`, zum Look der „Fahne“ und zum Ei-Spiel.
+1. Urteil zum Cockpit und Flugzeug in „Keep It Flying!“ (`engine/bilder/keep-it-flying/`), zum Horrorspiel und zum neuen Look, zur „Fahne“ und zum Ei-Spiel.
 2. Fünf Ideen aus Etappe 1: mindestens 4 von 5 „würde ich spielen“?
 3. Fünf Blind-Paare in `engine/bilder/etappe-4/blind/`. `loesung.json` erst nach seiner Antwort verraten.
-4. Darf ein Spiel privat zu Roblox hochgeladen werden (Weg ohne PC: PLAN, Etappe 5)? Das ist der wichtigste nächste Schritt, weil noch kein Spiel in Roblox gesehen wurde. Nur mit ausdrücklichem Ja.
+4. Darf ein Spiel privat zu Roblox hochgeladen werden (PLAN, Etappe 5)? Noch kein Spiel wurde in Roblox gesehen.
 5. Zusammenführen in den Standard-Branch. Repo auf privat stellen, es ist öffentlich.
-
-Danach, erst nach Rückfrage: Etappe 8 weiter (Timer und Runden, Verstecken mit Runden, Fangen, Zufallsrollen, Anpassen).
 
 ## Was beim Kontowechsel nicht mitkommt
 - **Cloud-Umgebung „trendforge“:** im neuen Konto neu anlegen. Einrichtung: dieselben Schritte wie `scripts/setup-tools.sh`, Variable `RISEBRICK_TYPES=/opt/roblox/globalTypes.d.luau`. Netzwerk: Paketquellen und MCP-Server erlaubt, dazu bei Bedarf `devforum.roblox.com`, `thumbnails.roblox.com`, `tr.rbxcdn.com`, `i.ytimg.com`, `www.youtube.com`, `suggestqueries.google.com`, `risebrick.com`, `trendforge-preview.netlify.app`. Ohne sie laufen Bauen und Prüfen trotzdem.
@@ -40,7 +45,7 @@ Danach, erst nach Rückfrage: Etappe 8 weiter (Timer und Runden, Verstecken mit 
 Blender und Schriften für Bilder, Figuren und Filme (rund 1 GB, gehört nicht ins Repo). `bpy` 5.3.1 lief mit Python 3.13:
 ```bash
 pip install --target /tmp/bpyenv bpy==5.3.1
-export PYTHONPATH=/tmp/bpyenv RISEBRICK_EYES=1 FONTS=/tmp/fonts RISEBRICK_TYPES=/opt/roblox/globalTypes.d.luau
+export PYTHONPATH=/tmp/bpyenv FONTS=/tmp/fonts RISEBRICK_TYPES=/opt/roblox/globalTypes.d.luau
 # FONTS: FredokaOne.woff2, LuckiestGuy.woff2, SpecialElite.woff2 aus den npm-Paketen
 # @fontsource/fredoka-one, @fontsource/luckiest-guy, @fontsource/special-elite
 ```

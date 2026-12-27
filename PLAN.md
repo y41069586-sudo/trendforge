@@ -251,6 +251,15 @@ Jede Etappe endet mit: Typprüfung, Tests, Beispielbauten, Website-Build falls b
 
 **Fertig, wenn** ein Spiel neben drei echten beliebten Spielen derselben Art nicht mehr sofort als „aus Blöcken gebaut“ auffällt.
 
+**Ein Satz muss reichen (27.12., Auftrag des Owners: „will er ja nur einen Prompt eingeben … das fixen“):**
+- [x] Ein bloßer Satz geht jetzt denselben Weg wie ein ausgewähltes Konzept (`src/sentence.ts`), vorher landete er beim einfachen alten Planer.
+- [x] Anprobe: Wichtige Teile und Fahrzeuge werden vor dem Einbau einzeln groß angesehen und bis zu dreimal nachgebessert (`src/fitting.ts`).
+- [x] Kritik geht an die richtige Rolle (`src/mend.ts`), der Kritiker sieht auch Nahaufnahmen und muss jede Regel des Owners beantworten.
+- [x] Ein Spiel mit offenen Fehlern heißt „Entwurf“, nicht „fertig“.
+- [ ] Probe mit einem neuen Satz des Owners, der nicht das Flugzeug ist. Bisher lief nur der Flugzeug-Satz, mit Claude in allen Rollen und zum Teil mit früheren Antworten.
+- [ ] Der bloße Satz baut bisher nur den Kern gut. Story, Lobby und Stufen müssen ohne Nachfragen folgen.
+- [ ] Fotos: Der Server ist oft überlastet, dann baut die Engine ohne sie und sagt es.
+
 ### Etappe 7 – Ein Spiel richtig gut machen
 **Warum:** Ein richtig gutes Spiel beweist mehr als viele mittelmäßige.
 
