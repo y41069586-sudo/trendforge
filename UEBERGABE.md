@@ -23,6 +23,8 @@ Ursachen und was gebaut wurde (Einzelheiten in `engine/README.md`, „One senten
 
 **Probelauf:** Flugzeug-Satz ganz durch, Claude in allen Rollen, ein Teil der Antworten aus einem früheren Bau. Geprüft: Anprobe, Kritik, gezieltes Nachbessern, Bilder, alle Spielprüfungen. Vorher und nachher in `engine/bilder/anprobe/`. Das Ergebnis selbst ist nur der Kern (Flug mit Pannen), Auto, Check-in, Lobby und Stufen fehlen darin, deshalb heißt es jetzt Entwurf. Der zweite Anlauf mit freier Konzeptwahl wurde nicht zu Ende geführt.
 
+**Prüfstand 27.12.:** `check:all` 14 von 14 grün, 480 von 480 Engine-Tests. Danach kam nur noch die Entwurf-Regel für fehlende Wünsche dazu, dafür liefen die betroffenen Tests einzeln, nicht noch einmal alles.
+
 ## Nächster Schritt
 1. Den Owner um **einen neuen Satz** bitten, der nichts mit dem Flugzeug zu tun hat, und ihn mit `npm run desk` ganz durchbauen. Das ist der echte Test. Jeden Fehler in der Engine beheben, nicht im Spiel.
 2. Größte Lücke: Aus einem Satz entsteht zuerst nur der Kern. Der Ausbau (Story, Lobby, Stufen) muss ohne weitere Prompts folgen, solange `unmet` noch etwas meldet.
