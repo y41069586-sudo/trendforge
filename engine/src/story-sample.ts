@@ -38,14 +38,21 @@ export function sample(change: (config: any, area: any) => void = () => {}) {
       },
     ],
     doors: [
-      { id: "One", between: ["Entry", "Long"], at: 0 },
+      { id: "One", high: 12, between: ["Entry", "Long"], at: 0 },
       {
         id: "Two",
+        high: 12,
         between: ["Long", "Store"],
         at: 8,
         locked: "It needs the code.",
       },
-      { id: "Three", between: ["Long", "Store"], at: -10, kind: "arch" },
+      {
+        id: "Three",
+        high: 12,
+        between: ["Long", "Store"],
+        at: -10,
+        kind: "arch",
+      },
     ],
     hides: [
       { id: "A", model: "Chest", at: [-36, 15], turn: 90 },

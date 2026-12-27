@@ -161,6 +161,35 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
     ).map((s) => s.name),
   );
   const beast = has.has("npc/stalker");
+  // Whoever hunts fits through every door and under every ceiling, or its head
+  // stands in the lintel (owner, 27.12.).
+  const hunter = config<{
+    kind: { name: string; model: string; scale: number };
+  }>(spec, "npc/stalker")?.kind;
+  const tall =
+    (hunter?.scale ?? 1) *
+    Math.max(
+      0,
+      ...(world?.site?.models?.[hunter?.model ?? ""] ?? []).map((line) => {
+        const [, at = "", size = ""] = line.split("|");
+        return Number(at.split(",")[1]) + Number(size.split(",")[1]) / 2 || 0;
+      }),
+    );
+  for (const r of world?.rooms ?? []) {
+    const b = r.area?.building;
+    if (!b || !tall) continue;
+    const need = Math.ceil(tall + 1);
+    const doors = b.doors.filter((d) => d.high < need);
+    if (doors.length)
+      author.push(
+        `${r.id}: ${hunter?.name} is ${tall.toFixed(1)} tall and its head stands in the frame of ${doors.map((d) => d.id).join(", ")}; make these doors at least ${need} high, or the creature smaller`,
+      );
+    const low = b.rooms.filter((q) => (q.high ?? b.high) < tall + 3);
+    if (low.length)
+      author.push(
+        `${r.id}: the ceiling of ${low.map((q) => q.id).join(", ")} is too low for ${hunter?.name}, at least ${Math.ceil(tall + 3)}`,
+      );
+  }
   // Areas that are one place, such as the halls of an airport: people walk on.
   const one = new Set(
     (world?.rooms ?? []).filter((r) => r.area?.adjoins).map((r) => r.id),

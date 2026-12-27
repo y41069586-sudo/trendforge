@@ -138,6 +138,12 @@
       "said": "With interactive buttons that look really good, and better flying.",
       "rule": "Every button players see near their seat can be pressed, shows its state by its lamp and does something, or says why not. Moving a heavy thing feels heavy: it starts late, swings through and settles.",
       "for": ["concept", "things", "critic"]
+    },
+    {
+      "id": "room-for-the-hunter",
+      "said": "Inside the house it is too narrow, and the monster sticks through the ceiling and glitches.",
+      "rule": "Rooms people are chased through are wide enough to run around the furniture, corridors at least 12 wide. Whoever hunts fits under every ceiling and through every door with air above the head.",
+      "for": ["concept", "things", "critic"]
     }
   ]
 }

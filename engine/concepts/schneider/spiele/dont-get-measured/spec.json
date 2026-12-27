@@ -13246,8 +13246,8 @@
         "kind": "yard",
         "area": {
           "role": "building",
-          "width": 132,
-          "depth": 100,
+          "width": 160,
+          "depth": 120,
           "height": 0,
           "color": "1c2020",
           "material": "Slate",
@@ -13257,12 +13257,12 @@
           "scale": 1,
           "count": 5,
           "building": {
-            "high": 18,
+            "high": 22,
             "trim": "33241b",
             "rooms": [
               {
                 "id": "Vestibule",
-                "box": [-12, -44, 12, -28],
+                "box": [-14, -52, 14, -34],
                 "floor": "5a5348",
                 "material": "Marble",
                 "wall": "3b4a45",
@@ -13277,14 +13277,14 @@
               {
                 "id": "GreatHall",
                 "sign": "Great Hall",
-                "box": [-28, -28, 28, 20],
+                "box": [-34, -34, 34, 24],
                 "floor": "6b6255",
                 "material": "Marble",
                 "wall": "45564f",
                 "paper": "Fabric",
                 "panel": "1f2a28",
                 "ceiling": "2b2a27",
-                "high": 28,
+                "high": 31,
                 "lamps": "chandelier",
                 "glow": "ffd9a0",
                 "light": 1.4,
@@ -13293,7 +13293,7 @@
               {
                 "id": "Perfume",
                 "sign": "Perfume",
-                "box": [-60, -28, -28, -2],
+                "box": [-72, -34, -34, -2],
                 "floor": "4d3a2e",
                 "material": "WoodPlanks",
                 "wall": "51403f",
@@ -13308,7 +13308,7 @@
               {
                 "id": "Shoes",
                 "sign": "Shoes",
-                "box": [-60, -2, -28, 20],
+                "box": [-72, -2, -34, 24],
                 "floor": "4a3426",
                 "material": "WoodPlanks",
                 "wall": "4a4636",
@@ -13323,7 +13323,7 @@
               {
                 "id": "Fabric",
                 "sign": "Fabrics",
-                "box": [28, -28, 60, -2],
+                "box": [34, -34, 72, -2],
                 "floor": "4a3426",
                 "material": "WoodPlanks",
                 "wall": "3c4a50",
@@ -13338,7 +13338,7 @@
               {
                 "id": "TeaRoom",
                 "sign": "Tea Room",
-                "box": [28, -2, 60, 20],
+                "box": [34, -2, 72, 24],
                 "floor": "57504a",
                 "material": "Marble",
                 "wall": "53473a",
@@ -13353,7 +13353,7 @@
               {
                 "id": "CorridorL",
                 "sign": "Staff only",
-                "box": [-60, 20, -6, 30],
+                "box": [-72, 24, -8, 36],
                 "floor": "3a3d3b",
                 "material": "Concrete",
                 "wall": "4a524c",
@@ -13368,7 +13368,7 @@
               {
                 "id": "Lift",
                 "sign": "Lift",
-                "box": [-6, 20, 6, 30],
+                "box": [-8, 24, 8, 36],
                 "floor": "3a2a20",
                 "material": "WoodPlanks",
                 "wall": "5a4632",
@@ -13383,7 +13383,7 @@
               {
                 "id": "CorridorR",
                 "sign": "Staff only",
-                "box": [6, 20, 60, 30],
+                "box": [8, 24, 72, 36],
                 "floor": "3a3d3b",
                 "material": "Concrete",
                 "wall": "4a524c",
@@ -13398,7 +13398,7 @@
               {
                 "id": "FuseRoom",
                 "sign": "Boiler & fuses",
-                "box": [-60, 30, -30, 44],
+                "box": [-72, 36, -36, 52],
                 "floor": "343735",
                 "material": "Concrete",
                 "wall": "4b4a46",
@@ -13412,7 +13412,7 @@
               {
                 "id": "StaffRoom",
                 "sign": "Staff Room",
-                "box": [-30, 30, 0, 44],
+                "box": [-36, 36, 0, 52],
                 "floor": "4a4d49",
                 "material": "Marble",
                 "wall": "58604f",
@@ -13427,7 +13427,7 @@
               {
                 "id": "Storage",
                 "sign": "Storage",
-                "box": [0, 30, 30, 44],
+                "box": [0, 36, 36, 52],
                 "floor": "343735",
                 "material": "Concrete",
                 "wall": "4b4a46",
@@ -13441,7 +13441,7 @@
               {
                 "id": "Dock",
                 "sign": "Deliveries",
-                "box": [30, 30, 60, 44],
+                "box": [36, 36, 72, 52],
                 "floor": "343735",
                 "material": "Concrete",
                 "wall": "4b4a46",
@@ -13457,72 +13457,72 @@
               {
                 "id": "FrontDoor",
                 "between": ["Vestibule", "GreatHall"],
-                "at": 0,
+                "at": 0.0,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "double",
                 "color": "5a3a26"
               },
               {
                 "id": "PerfHall",
                 "between": ["Perfume", "GreatHall"],
-                "at": -16,
+                "at": -19.3,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "ShoeHall",
                 "between": ["Shoes", "GreatHall"],
-                "at": 11,
+                "at": 13.6,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "PerfShoe",
                 "between": ["Perfume", "Shoes"],
-                "at": -52,
-                "wide": 6,
-                "high": 14,
+                "at": -63.0,
+                "wide": 8,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "FabHall",
                 "between": ["Fabric", "GreatHall"],
-                "at": -16,
+                "at": -19.3,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "TeaHall",
                 "between": ["TeaRoom", "GreatHall"],
-                "at": 11,
+                "at": 13.6,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "FabTea",
                 "between": ["Fabric", "TeaRoom"],
-                "at": 50,
-                "wide": 6,
-                "high": 14,
+                "at": 60.5,
+                "wide": 8,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "LiftDoor",
                 "between": ["GreatHall", "Lift"],
-                "at": 0,
+                "at": 0.0,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "lift",
                 "color": "8a6f3a",
                 "locked": "The lift wants its key."
@@ -13530,99 +13530,99 @@
               {
                 "id": "ShoeCorr",
                 "between": ["Shoes", "CorridorL"],
-                "at": -42,
-                "wide": 6,
-                "high": 14,
+                "at": -50.5,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "4a3022"
               },
               {
                 "id": "TeaDoor",
                 "between": ["TeaRoom", "CorridorR"],
-                "at": 41,
-                "wide": 6,
-                "high": 14,
+                "at": 49.2,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "4a3022"
               },
               {
                 "id": "HallCorrL",
                 "between": ["GreatHall", "CorridorL"],
-                "at": -23,
-                "wide": 6,
-                "high": 14,
+                "at": -27.8,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "4a3022"
               },
               {
                 "id": "HallCorrR",
                 "between": ["GreatHall", "CorridorR"],
-                "at": 22,
-                "wide": 6,
-                "high": 14,
+                "at": 26.6,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "4a3022"
               },
               {
                 "id": "FuseDoor",
                 "between": ["CorridorL", "FuseRoom"],
-                "at": -48,
-                "wide": 6,
-                "high": 14,
+                "at": -57.8,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "3d4a48"
               },
               {
                 "id": "StaffDoor",
                 "between": ["CorridorL", "StaffRoom"],
-                "at": -23,
-                "wide": 6,
-                "high": 14,
+                "at": -28.2,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "3d4a48"
               },
               {
                 "id": "StoreDoor",
                 "between": ["CorridorR", "Storage"],
-                "at": 14,
-                "wide": 6,
-                "high": 14,
+                "at": 16.7,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "3d4a48"
               },
               {
                 "id": "DockDoor",
                 "between": ["CorridorR", "Dock"],
-                "at": 45,
+                "at": 54.0,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "double",
                 "color": "3d4a48"
               },
               {
                 "id": "StoreDock",
                 "between": ["Storage", "Dock"],
-                "at": 36,
-                "wide": 6,
-                "high": 14,
+                "at": 42.7,
+                "wide": 8,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "StaffStore",
                 "between": ["StaffRoom", "Storage"],
-                "at": 37,
-                "wide": 6,
-                "high": 14,
+                "at": 44.0,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "3d4a48"
               },
               {
                 "id": "FuseStaff",
                 "between": ["FuseRoom", "StaffRoom"],
-                "at": 37,
-                "wide": 6,
-                "high": 14,
+                "at": 44.0,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "3d4a48"
               }
@@ -13631,7 +13631,7 @@
               {
                 "room": "Perfume",
                 "side": 0,
-                "at": -44.5,
+                "at": -53.6,
                 "wide": 18,
                 "y": 2,
                 "high": 10,
@@ -13640,7 +13640,7 @@
               {
                 "room": "Fabric",
                 "side": 0,
-                "at": 42.5,
+                "at": 51.1,
                 "wide": 16,
                 "y": 2,
                 "high": 10,
@@ -13649,7 +13649,7 @@
               {
                 "room": "GreatHall",
                 "side": 0,
-                "at": -20,
+                "at": -25.0,
                 "wide": 10,
                 "y": 14,
                 "high": 9,
@@ -13658,7 +13658,7 @@
               {
                 "room": "GreatHall",
                 "side": 0,
-                "at": 20,
+                "at": 25.0,
                 "wide": 10,
                 "y": 14,
                 "high": 9,
@@ -13667,7 +13667,7 @@
               {
                 "room": "TeaRoom",
                 "side": 1,
-                "at": 5,
+                "at": 5.9,
                 "wide": 8,
                 "y": 3,
                 "high": 8,
@@ -13676,7 +13676,7 @@
               {
                 "room": "Shoes",
                 "side": 3,
-                "at": 17,
+                "at": 21,
                 "wide": 4,
                 "y": 4,
                 "high": 7,
@@ -13687,181 +13687,181 @@
               {
                 "id": "HallL",
                 "model": "Wardrobe",
-                "at": [-25.7, 3],
+                "at": [-31.7, 3.75],
                 "turn": 90,
                 "eyes": 4.8
               },
               {
                 "id": "HallR",
                 "model": "Wardrobe",
-                "at": [25.7, -7.4],
+                "at": [31.7, -9.25],
                 "turn": -90,
                 "eyes": 4.8
               },
               {
                 "id": "HallFront1",
                 "model": "Wardrobe",
-                "at": [-24, -25.7],
+                "at": [-30.0, -31.7],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "HallFront2",
                 "model": "Wardrobe",
-                "at": [24, -25.7],
+                "at": [30.0, -31.7],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Perf1",
                 "model": "Wardrobe",
-                "at": [-31.6, -25.6],
+                "at": [-37.6, -31.6],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Perf2",
                 "model": "Wardrobe",
-                "at": [-45, -4.4],
+                "at": [-54.25, -4.4],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Shoe1",
                 "model": "Wardrobe",
-                "at": [-56.8, 17.6],
+                "at": [-68.8, 21.6],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Shoe2",
                 "model": "Cubicle",
-                "at": [-32.4, 1.6],
+                "at": [-38.5, 1.6],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Fab1",
                 "model": "Wardrobe",
-                "at": [31.4, -25.6],
+                "at": [37.4, -31.6],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Fab2",
                 "model": "Wardrobe",
-                "at": [57.2, -4.4],
+                "at": [69.2, -4.4],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Tea1",
                 "model": "Wardrobe",
-                "at": [35.6, 17.6],
+                "at": [42.5, 21.6],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Tea2",
                 "model": "Cubicle",
-                "at": [57, 1.6],
+                "at": [69, 1.6],
                 "turn": -90,
                 "eyes": 4.8
               },
               {
                 "id": "FuseLocker",
                 "model": "Locker",
-                "at": [-41, 32.2],
+                "at": [-48.91, 38.2],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Staff1",
                 "model": "Locker",
-                "at": [-27.2, 42],
+                "at": [-33.2, 50],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Staff2",
                 "model": "Locker",
-                "at": [-6.4, 42],
+                "at": [-7.05, 50],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Store1",
                 "model": "CrateBig",
-                "at": [21, 32.8],
+                "at": [25.64, 38.8],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Dock1",
                 "model": "CrateBig",
-                "at": [57, 32.8],
+                "at": [69, 38.8],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "CorrR1",
                 "model": "CrateBig",
-                "at": [52, 22.8],
+                "at": [63.13, 26.8],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "CorrL1",
                 "model": "Locker",
-                "at": [-15, 22],
+                "at": [-18.09, 26],
                 "turn": 180,
                 "eyes": 4.8
               }
             ],
             "spots": {
-              "GStart": [0, -37, 0, 180],
-              "HallIn": [0, -21],
-              "Book": [0, -5.1, 3.7],
-              "Fuse1": [-46.2, -20, 3.4],
-              "Fuse2": [50, 16.2, 5.15],
-              "Fuse3": [-12.2, 37.2, 3],
-              "Box": [-44, 43.1, 5.6],
-              "TallOne": [12.5, 5, 1.02],
-              "HallBack": [4.6, 16.6],
-              "HallMid": [-9, 1.5],
-              "HallFront": [0, -23.6],
-              "PerfMid": [-35, -16],
-              "ShoeMid": [-37.6, 8],
-              "FarLeft": [-50, 25],
-              "Key": [-33.2, 16.2, 3.55],
-              "FarRight": [45, 35],
-              "LiftSwitch": [5.6, 18.9, 3],
-              "LiftIn": [0, 25],
-              "CorrLeft": [-48, 24.4, 0, 0],
-              "Note1": [25.2, 0.6, 3.2],
-              "Note2": [40.4, -15.4, 3.55],
-              "Note3": [54.4, 8.2, 2.9],
-              "Note4": [-38.4, 41.6, 3.25]
+              "GStart": [0.0, -44.25, 0, 180],
+              "HallIn": [0.0, -26.25],
+              "Book": [0.0, -5.6, 3.7],
+              "Fuse1": [-55.45, -24.67, 3.4],
+              "Fuse2": [61.0, 20.2, 5.15],
+              "Fuse3": [-14.65, 44.33, 3],
+              "Box": [-52.73, 51.1, 5.6],
+              "TallOne": [15.62, 6.25, 1.02],
+              "HallBack": [5.75, 20.6],
+              "HallMid": [-11.25, 1.88],
+              "HallFront": [0.0, -29.5],
+              "PerfMid": [-41.75, -19.33],
+              "ShoeMid": [-45.0, 9.71],
+              "FarLeft": [-60.7, 30.0],
+              "Key": [-39.95, 20.2, 3.55],
+              "FarRight": [54.0, 41.33],
+              "LiftSwitch": [7.0, 22.9, 3],
+              "LiftIn": [0.0, 30.0],
+              "CorrLeft": [-58.26, 28.8, 0, 0],
+              "Note1": [31.2, 1.0, 3.2],
+              "Note2": [49.15, -18.4, 3.55],
+              "Note3": [66.05, 9.91, 2.9],
+              "Note4": [-45.05, 49.6, 3.25]
             }
           },
           "set": [
             {
               "model": "Rug",
-              "at": [0, -2],
+              "at": [0.0, -2.5],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "InfoCounter",
-              "at": [0, -2],
+              "at": [0.0, -2.5],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Pillar",
-              "at": [-19.5, -9],
+              "at": [-24.38, -11.25],
               "y": 0,
               "turn": -90,
               "scale": 1,
@@ -13869,7 +13869,7 @@
             },
             {
               "model": "Pillar",
-              "at": [-19.5, 1],
+              "at": [-24.38, 1.25],
               "y": 0,
               "turn": -90,
               "scale": 1,
@@ -13877,7 +13877,7 @@
             },
             {
               "model": "Pillar",
-              "at": [18, -9],
+              "at": [22.5, -11.25],
               "y": 0,
               "turn": 90,
               "scale": 1,
@@ -13885,7 +13885,7 @@
             },
             {
               "model": "Pillar",
-              "at": [18, 1],
+              "at": [22.5, 1.25],
               "y": 0,
               "turn": 90,
               "scale": 1,
@@ -13893,7 +13893,7 @@
             },
             {
               "model": "GrandStair",
-              "at": [-13, 13.4],
+              "at": [-16.25, 16.75],
               "y": 0,
               "turn": 0,
               "scale": 1,
@@ -13901,182 +13901,182 @@
             },
             {
               "model": "Podium",
-              "at": [-12, -19.4],
+              "at": [-15.0, -24.25],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Podium",
-              "at": [12, -19.4],
+              "at": [15.0, -24.25],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Podium",
-              "at": [12.5, 10.5],
+              "at": [15.62, 13.12],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [-12, -24],
+              "at": [-15.0, -30.0],
               "y": 0.95,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [-8, -21.7],
+              "at": [-10.0, -27.12],
               "y": 0.95,
               "turn": 60,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [-8.2, -16.8],
+              "at": [-10.25, -21.0],
               "y": 0.95,
               "turn": 125,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [-12, -14.8],
+              "at": [-15.0, -18.5],
               "y": 0.95,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-16.3, -17.8],
+              "at": [-20.38, -22.25],
               "y": 0.95,
               "turn": 250,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [-12, -19.4],
+              "at": [-15.0, -24.25],
               "y": 1.75,
               "turn": 30,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [12, -24],
+              "at": [15.0, -30.0],
               "y": 0.95,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [16, -21.7],
+              "at": [20.0, -27.12],
               "y": 0.95,
               "turn": 60,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [16, -17.1],
+              "at": [20.0, -21.38],
               "y": 0.95,
               "turn": 120,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [12, -14.8],
+              "at": [15.0, -18.5],
               "y": 0.95,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [7.8, -17.5],
+              "at": [9.75, -21.88],
               "y": 0.95,
               "turn": 245,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [12, -19.4],
+              "at": [15.0, -24.25],
               "y": 1.75,
               "turn": -20,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [8.4, 7.3],
+              "at": [10.5, 9.12],
               "y": 0.95,
               "turn": -52,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [16.6, 7.3],
+              "at": [20.75, 9.12],
               "y": 0.95,
               "turn": 52,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [17.4, 12.3],
+              "at": [21.75, 15.37],
               "y": 0.95,
               "turn": 110,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [13.8, 15.5],
+              "at": [17.25, 19.38],
               "y": 0.95,
               "turn": 165,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [9.5, 14.8],
+              "at": [11.88, 18.5],
               "y": 0.95,
               "turn": 215,
               "scale": 1
             },
             {
               "model": "Palm",
-              "at": [-6.8, -26],
+              "at": [-8.5, -32],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Palm",
-              "at": [6.8, -26],
+              "at": [8.5, -32],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "GloveTable",
-              "at": [25.9, 1.6],
+              "at": [31.9, 2.0],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "HatStand",
-              "at": [-25.4, -9.6],
+              "at": [-31.4, -12.0],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Bench",
-              "at": [-26.4, -3.6],
+              "at": [-32.4, -4.5],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "SaleSign",
-              "at": [7.4, -10.4],
+              "at": [9.25, -13.0],
               "y": 0,
               "turn": 20,
               "scale": 1,
@@ -14084,49 +14084,49 @@
             },
             {
               "model": "WallClock",
-              "at": [0, 19.3],
+              "at": [0.0, 23.3],
               "y": 19.5,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Speaker",
-              "at": [-19.4, 19.3],
+              "at": [-24.25, 23.3],
               "y": 17,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Speaker",
-              "at": [17.5, 19.3],
+              "at": [21.88, 23.3],
               "y": 17,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Runner",
-              "at": [0, 14.6],
+              "at": [0.0, 18.25],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [25.4, 17],
+              "at": [31.4, 21],
               "y": 0,
               "turn": -35,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [-25.6, 17.2],
+              "at": [-31.6, 21.2],
               "y": 0,
               "turn": 60,
               "scale": 1
             },
             {
               "model": "PosterShears",
-              "at": [-27.4, 5],
+              "at": [-33.4, 6.25],
               "y": 8,
               "turn": 90,
               "scale": 1,
@@ -14134,7 +14134,7 @@
             },
             {
               "model": "PosterTape",
-              "at": [27.4, 17],
+              "at": [33.4, 21],
               "y": 8,
               "turn": -90,
               "scale": 1,
@@ -14142,7 +14142,7 @@
             },
             {
               "model": "PosterSuit",
-              "at": [-27.5, -23],
+              "at": [-33.5, -28.75],
               "y": 8,
               "turn": 90,
               "scale": 1,
@@ -14150,7 +14150,7 @@
             },
             {
               "model": "PosterDress",
-              "at": [27.5, -22.8],
+              "at": [33.5, -28.5],
               "y": 8,
               "turn": -90,
               "scale": 1,
@@ -14158,63 +14158,63 @@
             },
             {
               "model": "Speaker",
-              "at": [-9, -27.4],
+              "at": [-10.7, -33.4],
               "y": 18,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "Radiator",
-              "at": [-14.5, -26.9],
+              "at": [-18.12, -32.9],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "Radiator",
-              "at": [14.5, -26.9],
+              "at": [18.12, -32.9],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "StreetDoor",
-              "at": [0, -43.2],
+              "at": [0.0, -51.2],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "Palm",
-              "at": [-9.6, -41],
+              "at": [-11.6, -49],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Palm",
-              "at": [9.6, -41],
+              "at": [11.6, -49],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Bench",
-              "at": [-10.2, -34.6],
+              "at": [-12.2, -41.25],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "HatStand",
-              "at": [9.8, -31],
+              "at": [11.8, -37],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "PosterShears",
-              "at": [11.5, -36],
+              "at": [13.5, -43.0],
               "y": 7,
               "turn": -90,
               "scale": 1,
@@ -14222,7 +14222,7 @@
             },
             {
               "model": "PosterTape",
-              "at": [-11.5, -39.6],
+              "at": [-13.5, -47.6],
               "y": 7,
               "turn": 90,
               "scale": 1,
@@ -14230,70 +14230,70 @@
             },
             {
               "model": "Runner",
-              "at": [0, -36],
+              "at": [0.0, -43.0],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "PerfumeCounter",
-              "at": [-45, -20],
+              "at": [-54.25, -24.67],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "PerfumeCounter",
-              "at": [-45, -12],
+              "at": [-54.25, -14.0],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "BottleShelf",
-              "at": [-58.4, -21.5],
+              "at": [-70.4, -26.67],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "BottleShelf",
-              "at": [-58.4, -11.5],
+              "at": [-70.4, -13.33],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "Vanity",
-              "at": [-38, -4.2],
+              "at": [-45.5, -4.2],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [-49.6, -25.4],
+              "at": [-60.0, -31.4],
               "y": 0,
               "turn": 10,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [-39.4, -25.4],
+              "at": [-47.25, -31.4],
               "y": 0,
               "turn": -12,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [-32.2, -5.4],
+              "at": [-38.25, -5.4],
               "y": 0,
               "turn": -60,
               "scale": 1
             },
             {
               "model": "PosterSuit",
-              "at": [-29, -24],
+              "at": [-35, -30.0],
               "y": 7,
               "turn": -90,
               "scale": 1,
@@ -14301,7 +14301,7 @@
             },
             {
               "model": "SaleSign",
-              "at": [-34, -13],
+              "at": [-40.5, -15.33],
               "y": 0,
               "turn": -30,
               "scale": 1,
@@ -14309,63 +14309,63 @@
             },
             {
               "model": "Speaker",
-              "at": [-44, -2.7],
+              "at": [-53.0, -2.7],
               "y": 12,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "ShoeShelf",
-              "at": [-58.4, 3],
+              "at": [-70.4, 3.29],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "ShoeShelf",
-              "at": [-58.4, 11.6],
+              "at": [-70.4, 14.34],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "TillDesk",
-              "at": [-35, 16.6],
+              "at": [-41.75, 20.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "ShoeBench",
-              "at": [-45, 3.4],
+              "at": [-54.25, 3.8],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "ShoeBench",
-              "at": [-45, 11],
+              "at": [-54.25, 13.57],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "ShoeShelf",
-              "at": [-39, -0.6],
+              "at": [-46.75, -0.6],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [-30.6, 17],
+              "at": [-36.6, 21],
               "y": 0,
               "turn": -30,
               "scale": 1
             },
             {
               "model": "PosterDress",
-              "at": [-29, 3.8],
+              "at": [-35, 4.31],
               "y": 7,
               "turn": -90,
               "scale": 1,
@@ -14373,84 +14373,84 @@
             },
             {
               "model": "HatStand",
-              "at": [-51, 17],
+              "at": [-61.75, 21],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Rug",
-              "at": [-45, 7.4],
+              "at": [-54.25, 8.94],
               "y": 0,
               "turn": 0,
               "scale": 0.8
             },
             {
               "model": "Radiator",
-              "at": [-31.2, -1],
+              "at": [-37.2, -1],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "BoltShelf",
-              "at": [58, -21],
+              "at": [70, -26.0],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "BoltShelf",
-              "at": [58, -10.5],
+              "at": [70, -12.0],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "CuttingTable",
-              "at": [43, -15],
+              "at": [51.75, -18.0],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "BoltsStanding",
-              "at": [30.6, -8],
+              "at": [36.6, -8.67],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "BoltsStanding",
-              "at": [53, -25],
+              "at": [64.25, -31],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [38.6, -25.4],
+              "at": [46.25, -31.4],
               "y": 0,
               "turn": 12,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [46.8, -25.4],
+              "at": [56.5, -31.4],
               "y": 0,
               "turn": -10,
               "scale": 1
             },
             {
               "model": "BoltsStanding",
-              "at": [42, -5],
+              "at": [50.5, -5],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "PosterShears",
-              "at": [29, -22.6],
+              "at": [35, -28.13],
               "y": 7,
               "turn": 90,
               "scale": 1,
@@ -14458,14 +14458,14 @@
             },
             {
               "model": "Speaker",
-              "at": [42, -2.7],
+              "at": [50.5, -2.7],
               "y": 12,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "CakeCounter",
-              "at": [52, 16.6],
+              "at": [63.0, 20.6],
               "y": 0,
               "turn": 0,
               "scale": 1,
@@ -14473,49 +14473,49 @@
             },
             {
               "model": "TeaTable",
-              "at": [37, 4],
+              "at": [44.25, 4.57],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "TeaTable",
-              "at": [46, 6],
+              "at": [55.5, 7.14],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "TeaTable",
-              "at": [54.6, 8],
+              "at": [66.25, 9.71],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannSit",
-              "at": [33.6, 4],
+              "at": [40.0, 4.57],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "MannSit",
-              "at": [42.5, 6],
+              "at": [51.12, 7.14],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [57.6, 16.8],
+              "at": [69.6, 20.8],
               "y": 0,
               "turn": -20,
               "scale": 1
             },
             {
               "model": "PosterTape",
-              "at": [29, 2.4],
+              "at": [35.0, 2.8],
               "y": 7,
               "turn": 90,
               "scale": 1,
@@ -14523,14 +14523,14 @@
             },
             {
               "model": "Palm",
-              "at": [30.6, 17.6],
+              "at": [36.6, 21.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "PosterSuit",
-              "at": [59.4, 11],
+              "at": [71.4, 13.57],
               "y": 7,
               "turn": -90,
               "scale": 1,
@@ -14538,35 +14538,35 @@
             },
             {
               "model": "Rug",
-              "at": [46, 6],
+              "at": [55.5, 7.14],
               "y": 0,
               "turn": 0,
               "scale": 1.1
             },
             {
               "model": "LockerRow",
-              "at": [-32, 28.6],
+              "at": [-38.78, 34.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Radiator",
-              "at": [-36, 20.9],
+              "at": [-43.65, 24.9],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "Trolley",
-              "at": [-56.6, 24],
+              "at": [-68.6, 28.0],
               "y": 0,
               "turn": 10,
               "scale": 1
             },
             {
               "model": "PosterDress",
-              "at": [-26, 20.6],
+              "at": [-32.0, 24.6],
               "y": 7,
               "turn": 180,
               "scale": 1,
@@ -14574,42 +14574,42 @@
             },
             {
               "model": "MannBare",
-              "at": [-57.8, 28],
+              "at": [-69.8, 34],
               "y": 0,
               "turn": 120,
               "scale": 1
             },
             {
               "model": "Crates",
-              "at": [27, 27],
+              "at": [32.7, 33],
               "y": 0,
               "turn": 10,
               "scale": 1
             },
             {
               "model": "Radiator",
-              "at": [32, 20.9],
+              "at": [38.78, 24.9],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "Trolley",
-              "at": [56.4, 25],
+              "at": [68.4, 30.0],
               "y": 0,
               "turn": -14,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [9.4, 28],
+              "at": [11.4, 34],
               "y": 0,
               "turn": -160,
               "scale": 1
             },
             {
               "model": "PosterShears",
-              "at": [22, 29.4],
+              "at": [26.61, 35.4],
               "y": 7,
               "turn": 0,
               "scale": 1,
@@ -14617,14 +14617,14 @@
             },
             {
               "model": "Bench",
-              "at": [-9.4, 28.4],
+              "at": [-11.4, 34.4],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Boiler",
-              "at": [-55.4, 38.6],
+              "at": [-67.24, 46.13],
               "y": 0,
               "turn": 0,
               "scale": 1,
@@ -14632,42 +14632,42 @@
             },
             {
               "model": "Workbench",
-              "at": [-36.4, 42.2],
+              "at": [-43.05, 50.2],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Crates",
-              "at": [-33, 33],
+              "at": [-39, 39],
               "y": 0,
               "turn": 0,
               "scale": 0.6
             },
             {
               "model": "LockerRow",
-              "at": [-19, 42.7],
+              "at": [-23.09, 50.7],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "StaffTable",
-              "at": [-13, 37.4],
+              "at": [-15.45, 44.53],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Radiator",
-              "at": [-21, 30.9],
+              "at": [-25.64, 36.9],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "PosterTape",
-              "at": [-8, 30.6],
+              "at": [-10.0, 36.6],
               "y": 7,
               "turn": 180,
               "scale": 1,
@@ -14675,63 +14675,63 @@
             },
             {
               "model": "BoxShelf",
-              "at": [7, 42.6],
+              "at": [7.82, 50.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "BoxShelf",
-              "at": [17, 42.6],
+              "at": [20.55, 50.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Crates",
-              "at": [25, 41],
+              "at": [30.73, 49],
               "y": 0,
               "turn": 0,
               "scale": 0.8
             },
             {
               "model": "MannBare",
-              "at": [5, 33],
+              "at": [5.27, 39],
               "y": 0,
               "turn": 120,
               "scale": 1
             },
             {
               "model": "Shutter",
-              "at": [46, 43.2],
+              "at": [55.27, 51.2],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Crates",
-              "at": [35.4, 40.2],
+              "at": [41.78, 48.2],
               "y": 0,
               "turn": -10,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [56.4, 41],
+              "at": [68.4, 49],
               "y": 0,
               "turn": -40,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [53.4, 41.6],
+              "at": [64.69, 49.6],
               "y": 0,
               "turn": -15,
               "scale": 1
             },
             {
               "model": "RailBare",
-              "at": [55.2, 37],
+              "at": [66.98, 44.0],
               "y": 0,
               "turn": 0,
               "scale": 1
@@ -14748,8 +14748,8 @@
         "kind": "yard",
         "area": {
           "role": "building",
-          "width": 132,
-          "depth": 100,
+          "width": 160,
+          "depth": 120,
           "height": 0,
           "color": "1c2020",
           "material": "Slate",
@@ -14759,13 +14759,13 @@
           "scale": 1,
           "count": 5,
           "building": {
-            "high": 18,
+            "high": 22,
             "trim": "33241b",
             "rooms": [
               {
                 "id": "LiftUp",
                 "sign": "Lift",
-                "box": [-6, -44, 6, -34],
+                "box": [-8, -52, 8, -40],
                 "floor": "3a2a20",
                 "material": "WoodPlanks",
                 "wall": "5a4632",
@@ -14780,7 +14780,7 @@
               {
                 "id": "Gallery",
                 "sign": "Gallery",
-                "box": [-12, -34, 12, 30],
+                "box": [-14, -40, 14, 36],
                 "floor": "4a3426",
                 "material": "WoodPlanks",
                 "wall": "45564f",
@@ -14795,7 +14795,7 @@
               {
                 "id": "Menswear",
                 "sign": "Menswear",
-                "box": [-60, -34, -12, -2],
+                "box": [-72, -40, -14, -2],
                 "floor": "43302a",
                 "material": "WoodPlanks",
                 "wall": "3a4440",
@@ -14810,7 +14810,7 @@
               {
                 "id": "Fitting",
                 "sign": "Fitting Rooms",
-                "box": [-60, -2, -12, 20],
+                "box": [-72, -2, -14, 24],
                 "floor": "4c2a2c",
                 "material": "Fabric",
                 "wall": "5a3a3a",
@@ -14825,7 +14825,7 @@
               {
                 "id": "Works",
                 "sign": "Mannequins",
-                "box": [-60, 20, -12, 44],
+                "box": [-72, 24, -14, 52],
                 "floor": "3a3d3b",
                 "material": "Concrete",
                 "wall": "54564e",
@@ -14840,7 +14840,7 @@
               {
                 "id": "Toys",
                 "sign": "Toys",
-                "box": [12, -34, 60, -2],
+                "box": [14, -40, 72, -2],
                 "floor": "5a4632",
                 "material": "WoodPlanks",
                 "wall": "46565c",
@@ -14855,7 +14855,7 @@
               {
                 "id": "Portrait",
                 "sign": "Portraits",
-                "box": [12, -2, 60, 20],
+                "box": [14, -2, 72, 24],
                 "floor": "3a2f2a",
                 "material": "WoodPlanks",
                 "wall": "3a3f4a",
@@ -14870,7 +14870,7 @@
               {
                 "id": "Returns",
                 "sign": "Returns",
-                "box": [12, 20, 60, 44],
+                "box": [14, 24, 72, 52],
                 "floor": "3a3d3b",
                 "material": "Concrete",
                 "wall": "4b4a46",
@@ -14883,7 +14883,7 @@
               },
               {
                 "id": "RedStair",
-                "box": [-12, 30, 0, 44],
+                "box": [-14, 36, 0, 52],
                 "floor": "3a2a20",
                 "material": "WoodPlanks",
                 "wall": "4a2024",
@@ -14897,7 +14897,7 @@
               },
               {
                 "id": "GreenStair",
-                "box": [0, 30, 12, 44],
+                "box": [0, 36, 14, 52],
                 "floor": "3a2a20",
                 "material": "WoodPlanks",
                 "wall": "2d4a3c",
@@ -14914,9 +14914,9 @@
               {
                 "id": "LiftUpper",
                 "between": ["LiftUp", "Gallery"],
-                "at": 0,
+                "at": 0.0,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "lift",
                 "color": "8a6f3a",
                 "locked": "It opens by itself."
@@ -14924,99 +14924,99 @@
               {
                 "id": "MenGal",
                 "between": ["Menswear", "Gallery"],
-                "at": -18,
+                "at": -21.0,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "MenFit",
                 "between": ["Menswear", "Fitting"],
-                "at": -35,
+                "at": -41.8,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "FitGal",
                 "between": ["Fitting", "Gallery"],
-                "at": 8,
-                "wide": 6,
-                "high": 14,
+                "at": 9.7,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "4a3022"
               },
               {
                 "id": "FitWork",
                 "between": ["Fitting", "Works"],
-                "at": -30,
-                "wide": 6,
-                "high": 14,
+                "at": -35.5,
+                "wide": 8,
+                "high": 17,
                 "kind": "curtain",
                 "color": "6b1f26"
               },
               {
                 "id": "WorkGal",
                 "between": ["Works", "Gallery"],
-                "at": 25,
-                "wide": 6,
-                "high": 14,
+                "at": 29.2,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "3d4a48"
               },
               {
                 "id": "ToyGal",
                 "between": ["Toys", "Gallery"],
-                "at": -18,
+                "at": -21.0,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "ToyPor",
                 "between": ["Toys", "Portrait"],
-                "at": 38,
+                "at": 45.5,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "PorGal",
                 "between": ["Portrait", "Gallery"],
-                "at": 8,
-                "wide": 6,
-                "high": 14,
+                "at": 9.7,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "4a3022"
               },
               {
                 "id": "PorRet",
                 "between": ["Portrait", "Returns"],
-                "at": 44,
-                "wide": 6,
-                "high": 14,
+                "at": 53.0,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "3d4a48"
               },
               {
                 "id": "RetGal",
                 "between": ["Returns", "Gallery"],
-                "at": 25,
-                "wide": 6,
-                "high": 14,
+                "at": 29.2,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "3d4a48"
               },
               {
                 "id": "RedDoor",
                 "between": ["Gallery", "RedStair"],
-                "at": -6,
-                "wide": 6,
-                "high": 14,
+                "at": -7.0,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "b3202c",
                 "locked": "Locked. Something breathes behind it."
@@ -15024,9 +15024,9 @@
               {
                 "id": "GreenDoor",
                 "between": ["Gallery", "GreenStair"],
-                "at": 6,
-                "wide": 6,
-                "high": 14,
+                "at": 7.0,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "2f6b52",
                 "locked": "Locked. Not yet."
@@ -15036,7 +15036,7 @@
               {
                 "room": "Menswear",
                 "side": 3,
-                "at": -28,
+                "at": -33.5,
                 "wide": 6,
                 "y": 4,
                 "high": 8,
@@ -15045,7 +15045,7 @@
               {
                 "room": "Menswear",
                 "side": 0,
-                "at": -40,
+                "at": -48.0,
                 "wide": 9,
                 "y": 4,
                 "high": 8,
@@ -15054,7 +15054,7 @@
               {
                 "room": "Toys",
                 "side": 0,
-                "at": 49.6,
+                "at": 60.0,
                 "wide": 9,
                 "y": 4,
                 "high": 8,
@@ -15063,7 +15063,7 @@
               {
                 "room": "Works",
                 "side": 3,
-                "at": 26,
+                "at": 30.5,
                 "wide": 6,
                 "y": 5,
                 "high": 7,
@@ -15072,7 +15072,7 @@
               {
                 "room": "Returns",
                 "side": 1,
-                "at": 30,
+                "at": 35.5,
                 "wide": 8,
                 "y": 5,
                 "high": 7,
@@ -15081,7 +15081,7 @@
               {
                 "room": "Fitting",
                 "side": 3,
-                "at": 4.6,
+                "at": 5.3,
                 "wide": 5,
                 "y": 5,
                 "high": 7,
@@ -15092,284 +15092,284 @@
               {
                 "id": "GalB",
                 "model": "Locker",
-                "at": [0, 28],
+                "at": [0.0, 34],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Men1",
                 "model": "Wardrobe",
-                "at": [-57.6, -6],
+                "at": [-69.6, -6.0],
                 "turn": 90,
                 "eyes": 4.8
               },
               {
                 "id": "Men2",
                 "model": "Wardrobe",
-                "at": [-34.6, -31.6],
+                "at": [-41.25, -37.6],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Men3",
                 "model": "Wardrobe",
-                "at": [-14.8, -9],
+                "at": [-16.8, -9.75],
                 "turn": -90,
                 "eyes": 4.8
               },
               {
                 "id": "Fit1",
                 "model": "Cubicle",
-                "at": [-17.6, 17.2],
+                "at": [-20.0, 21.2],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Fit2",
                 "model": "Cubicle",
-                "at": [-28.6, 0.6],
+                "at": [-33.75, 0.6],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Work1",
                 "model": "Locker",
-                "at": [-18, 42],
+                "at": [-20.5, 50],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Work2",
                 "model": "CrateBig",
-                "at": [-47, 22.6],
+                "at": [-56.75, 26.6],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Toy1",
                 "model": "ToyChest",
-                "at": [49.6, -31.4],
+                "at": [60.0, -37.4],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Toy2",
                 "model": "ToyChest",
-                "at": [14.6, -7.6],
+                "at": [16.6, -8.0],
                 "turn": 90,
                 "eyes": 4.8
               },
               {
                 "id": "Toy3",
                 "model": "ToyChest",
-                "at": [24, -4.4],
+                "at": [28.0, -4.4],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Por1",
                 "model": "Wardrobe",
-                "at": [16, 17.6],
+                "at": [18.0, 21.6],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Por2",
                 "model": "Wardrobe",
-                "at": [50, 0.4],
+                "at": [60.5, 0.4],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Ret1",
                 "model": "CrateBig",
-                "at": [57.2, 24],
+                "at": [69.2, 28.0],
                 "turn": -90,
                 "eyes": 4.8
               },
               {
                 "id": "Ret2",
                 "model": "CrateBig",
-                "at": [52, 41.4],
+                "at": [63.0, 49.4],
                 "turn": 0,
                 "eyes": 4.8
               }
             ],
             "spots": {
-              "UStart": [0, -39, 0, 180],
-              "FitIn": [-35, 6],
-              "Cub1": [-54.6, 12.6, 2],
-              "Cub2": [-47, 12.6, 2],
-              "Cub3": [-39.4, 12.6, 2],
-              "ThreadA": [-30.4, -19.5],
-              "ThreadB": [47.6, -19.4],
-              "ThreadC": [34.6, 9.4],
-              "ThreadD": [-42.4, 33],
-              "Workshop": [-24, 31],
-              "GalMid": [0, 3],
-              "GalFar": [0, 23],
-              "GalNear": [0, -27],
-              "DoorRed": [-6, 28.6, 2],
-              "DoorGreen": [6, 28.6, 2],
-              "StairIn": [6, 33],
-              "ToyMid": [30, -14],
-              "Note5": [41, -17, 2.55],
-              "Note6": [23.2, 17.5, 2.9],
-              "Note7": [-36.6, 41.6, 3.25],
-              "Note8": [-51.6, -10, 4]
+              "UStart": [0.0, -46.0, 0, 180],
+              "FitIn": [-41.75, 7.14],
+              "Cub1": [-66.25, 15.63, 2],
+              "Cub2": [-56.75, 15.63, 2],
+              "Cub3": [-47.25, 15.63, 2],
+              "ThreadA": [-36.0, -22.88],
+              "ThreadB": [57.5, -22.75],
+              "ThreadC": [41.25, 11.51],
+              "ThreadD": [-51.0, 39.25],
+              "Workshop": [-28.0, 36.75],
+              "GalMid": [0.0, 4.07],
+              "GalFar": [0.0, 28.36],
+              "GalNear": [0.0, -32.36],
+              "DoorRed": [-7.5, 34.6, 2],
+              "DoorGreen": [7.5, 34.6, 2],
+              "StairIn": [7.0, 39],
+              "ToyMid": [35.5, -16.0],
+              "Note5": [48.5, -20.25, 2.55],
+              "Note6": [27.45, 21.5, 2.9],
+              "Note7": [-43.2, 49.6, 3.25],
+              "Note8": [-62.1, -11.38, 4]
             }
           },
           "set": [
             {
               "model": "MannSuit",
-              "at": [-9.9, -29],
+              "at": [-11.9, -34.79],
               "y": 0,
               "turn": 78,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [9.9, -29],
+              "at": [11.9, -34.79],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [-9.9, -11],
+              "at": [-11.9, -12.93],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [9.9, -11],
+              "at": [11.9, -12.93],
               "y": 0,
               "turn": -76,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [-9.9, -6],
+              "at": [-11.9, -6.86],
               "y": 0,
               "turn": 102,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [9.9, -6],
+              "at": [11.9, -6.86],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [-9.9, -1],
+              "at": [-11.9, -0.79],
               "y": 0,
               "turn": 78,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [9.9, -1],
+              "at": [11.9, -0.79],
               "y": 0,
               "turn": -76,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [-9.9, 14],
+              "at": [-11.9, 17.43],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [9.9, 14],
+              "at": [11.9, 17.43],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-9.9, 19],
+              "at": [-11.9, 23.5],
               "y": 0,
               "turn": 102,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [9.9, 19],
+              "at": [11.9, 23.5],
               "y": 0,
               "turn": -76,
               "scale": 1
             },
             {
               "model": "Runner",
-              "at": [0, -24],
+              "at": [0.0, -28.71],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Runner",
-              "at": [0, -8],
+              "at": [0.0, -9.29],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Runner",
-              "at": [0, 8],
+              "at": [0.0, 10.14],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Runner",
-              "at": [0, 21],
+              "at": [0.0, 25.93],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Palm",
-              "at": [-10, -24],
+              "at": [-12, -28.71],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Palm",
-              "at": [10, -24],
+              "at": [12, -28.71],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Bench",
-              "at": [10.4, 3.2],
+              "at": [12.4, 4.31],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "Bench",
-              "at": [-10.4, 3.2],
+              "at": [-12.4, 4.31],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "Speaker",
-              "at": [0, 29.4],
+              "at": [0.0, 35.4],
               "y": 15.6,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "PosterSuit",
-              "at": [-11.4, 19.799999999999997],
+              "at": [-13.4, 24.3],
               "y": 9,
               "turn": 90,
               "scale": 1,
@@ -15377,7 +15377,7 @@
             },
             {
               "model": "PosterDress",
-              "at": [11.4, -9],
+              "at": [13.4, -10.93],
               "y": 9,
               "turn": -90,
               "scale": 1,
@@ -15385,7 +15385,7 @@
             },
             {
               "model": "PosterShears",
-              "at": [-11.4, -3.6],
+              "at": [-13.4, -4.46],
               "y": 9,
               "turn": 90,
               "scale": 1,
@@ -15393,7 +15393,7 @@
             },
             {
               "model": "SaleSign",
-              "at": [5.4, -31],
+              "at": [6.75, -37],
               "y": 0,
               "turn": 0,
               "scale": 1,
@@ -15401,7 +15401,7 @@
             },
             {
               "model": "SuitRack",
-              "at": [-50, -27.5],
+              "at": [-60.5, -32.88],
               "y": 0,
               "turn": 0,
               "scale": 1,
@@ -15409,7 +15409,7 @@
             },
             {
               "model": "SuitRack",
-              "at": [-50, -19.5],
+              "at": [-60.5, -22.88],
               "y": 0,
               "turn": 0,
               "scale": 1,
@@ -15417,7 +15417,7 @@
             },
             {
               "model": "SuitRack",
-              "at": [-50, -11.5],
+              "at": [-60.5, -12.88],
               "y": 0,
               "turn": 0,
               "scale": 1,
@@ -15425,7 +15425,7 @@
             },
             {
               "model": "SuitRack",
-              "at": [-37, -27.5],
+              "at": [-44.25, -32.88],
               "y": 0,
               "turn": 0,
               "scale": 1,
@@ -15433,7 +15433,7 @@
             },
             {
               "model": "SuitRack",
-              "at": [-37, -19.5],
+              "at": [-44.25, -22.88],
               "y": 0,
               "turn": 0,
               "scale": 1,
@@ -15441,7 +15441,7 @@
             },
             {
               "model": "SuitRack",
-              "at": [-37, -11.5],
+              "at": [-44.25, -12.88],
               "y": 0,
               "turn": 0,
               "scale": 1,
@@ -15449,63 +15449,63 @@
             },
             {
               "model": "TallMirror",
-              "at": [-24, -31.6],
+              "at": [-28.0, -37.6],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "TieTable",
-              "at": [-26, -11],
+              "at": [-30.5, -12.25],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "TillDesk",
-              "at": [-24, -4],
+              "at": [-28.0, -4],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [-56.8, -30.6],
+              "at": [-68.8, -36.6],
               "y": 0,
               "turn": 140,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [-15, -30.6],
+              "at": [-17, -36.6],
               "y": 0,
               "turn": -140,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [-29, -30.6],
+              "at": [-34.25, -36.6],
               "y": 0,
               "turn": 170,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [-44, -4],
+              "at": [-53.0, -4],
               "y": 0,
               "turn": 20,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [-15, -4.6],
+              "at": [-17, -4.6],
               "y": 0,
               "turn": -40,
               "scale": 1
             },
             {
               "model": "PosterTape",
-              "at": [-59.4, -19],
+              "at": [-71.4, -22.25],
               "y": 7,
               "turn": 90,
               "scale": 1,
@@ -15513,77 +15513,77 @@
             },
             {
               "model": "HatStand",
-              "at": [-46.6, -31.6],
+              "at": [-56.25, -37.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Cubicle",
-              "at": [-54.6, 17.2],
+              "at": [-66.25, 21.2],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Cubicle",
-              "at": [-47, 17.2],
+              "at": [-56.75, 21.2],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Cubicle",
-              "at": [-39.4, 17.2],
+              "at": [-47.25, 21.2],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "TallMirror",
-              "at": [-22.4, 0.2],
+              "at": [-26.0, 0.2],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "Bench",
-              "at": [-46.4, -0.4],
+              "at": [-56.0, -0.4],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "Rug",
-              "at": [-40, 8],
+              "at": [-48.0, 9.71],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [-57.6, -0.2],
+              "at": [-69.6, -0.2],
               "y": 0,
               "turn": 140,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-34, 17.4],
+              "at": [-40.5, 21.4],
               "y": 0,
               "turn": 20,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [-14.4, 1],
+              "at": [-16.4, 1],
               "y": 0,
               "turn": -140,
               "scale": 1
             },
             {
               "model": "PosterSuit",
-              "at": [-59.4, 12.6],
+              "at": [-71.4, 15.63],
               "y": 7,
               "turn": 90,
               "scale": 1,
@@ -15591,203 +15591,203 @@
             },
             {
               "model": "RailBare",
-              "at": [-24.6, 17.9],
+              "at": [-28.75, 21.9],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "PartsShelf",
-              "at": [-54.8, 42.6],
+              "at": [-66.5, 50.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "PartsShelf",
-              "at": [-45, 42.6],
+              "at": [-54.25, 50.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Workbench",
-              "at": [-34.4, 42.2],
+              "at": [-41.0, 50.2],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-21.6, 39.6],
+              "at": [-25.0, 47.5],
               "y": 0,
               "turn": -30,
               "scale": 1
             },
             {
               "model": "HangingArms",
-              "at": [-48, 29],
+              "at": [-58.0, 34.25],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "HangingArms",
-              "at": [-34, 36.6],
+              "at": [-40.5, 43.75],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "SewingTable",
-              "at": [-53, 22.6],
+              "at": [-64.25, 26.6],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-57, 29],
+              "at": [-69, 34.25],
               "y": 0,
               "turn": 110,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-57, 33],
+              "at": [-69, 39.25],
               "y": 0,
               "turn": 80,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-57.2, 37],
+              "at": [-69.2, 44.25],
               "y": 0,
               "turn": 60,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-25, 41.8],
+              "at": [-29.25, 49.8],
               "y": 0,
               "turn": 10,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-14.6, 34],
+              "at": [-16.6, 40.5],
               "y": 0,
               "turn": -80,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-14.6, 30.4],
+              "at": [-16.6, 36.0],
               "y": 0,
               "turn": -110,
               "scale": 1
             },
             {
               "model": "Crates",
-              "at": [-41, 23],
+              "at": [-49.25, 27],
               "y": 0,
               "turn": 8,
               "scale": 0.8
             },
             {
               "model": "ToyShelf",
-              "at": [58.2, -27.6],
+              "at": [70.2, -33.0],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "ToyShelf",
-              "at": [58.2, -17],
+              "at": [70.2, -19.75],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "ToyShelf",
-              "at": [58.2, -6.6],
+              "at": [70.2, -6.75],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "TrainTable",
-              "at": [38, -19],
+              "at": [45.5, -22.25],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "DollHouse",
-              "at": [26.4, -30.4],
+              "at": [31.0, -36.4],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "RockingHorse",
-              "at": [34.5, -28],
+              "at": [41.12, -33.5],
               "y": 0,
               "turn": 60,
               "scale": 1
             },
             {
               "model": "JackBox",
-              "at": [32.4, -5.6],
+              "at": [38.5, -5.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "BearPile",
-              "at": [46, -6.8],
+              "at": [55.5, -7.0],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "BlockTower",
-              "at": [19, -25.4],
+              "at": [21.75, -30.25],
               "y": 0,
               "turn": 20,
               "scale": 1
             },
             {
               "model": "BearPile",
-              "at": [52, -24],
+              "at": [63.0, -28.5],
               "y": 0,
               "turn": -60,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [42.2, -31.4],
+              "at": [50.75, -37.4],
               "y": 0,
               "turn": 175,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [16, -31.6],
+              "at": [18.0, -37.6],
               "y": 0,
               "turn": 150,
               "scale": 1
             },
             {
               "model": "Rug",
-              "at": [38, -19],
+              "at": [45.5, -22.25],
               "y": 0,
               "turn": 0,
               "scale": 1.5
             },
             {
               "model": "PosterDress",
-              "at": [36, -33.4],
+              "at": [43.0, -39.4],
               "y": 7,
               "turn": 180,
               "scale": 1,
@@ -15795,63 +15795,63 @@
             },
             {
               "model": "RockingHorse",
-              "at": [50.6, -14],
+              "at": [61.25, -16.0],
               "y": 0,
               "turn": -60,
               "scale": 1
             },
             {
               "model": "Backdrop",
-              "at": [58.4, 9],
+              "at": [70.4, 11.0],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "Camera",
-              "at": [42.6, 9],
+              "at": [51.25, 11.0],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "PhotoWall",
-              "at": [22.6, -1.4],
+              "at": [26.0, -1.4],
               "y": 7.6,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "Vanity",
-              "at": [25, 17.8],
+              "at": [29.25, 21.8],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [52.6, 12.8],
+              "at": [63.75, 15.89],
               "y": 0,
               "turn": -80,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [52.6, 5.4],
+              "at": [63.75, 6.37],
               "y": 0,
               "turn": -100,
               "scale": 1
             },
             {
               "model": "Bench",
-              "at": [21.6, 0.2],
+              "at": [25.0, 0.2],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "YardLamp",
-              "at": [49.6, 18],
+              "at": [60.0, 22],
               "y": 0,
               "turn": -130,
               "scale": 0.62,
@@ -15860,63 +15860,63 @@
             },
             {
               "model": "PhotoWall",
-              "at": [35.6, 19.4],
+              "at": [42.2, 23.4],
               "y": 7.6,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "RailBare",
-              "at": [34.4, 17.8],
+              "at": [41.0, 21.8],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Speaker",
-              "at": [12.7, 13],
+              "at": [14.7, 16.43],
               "y": 12,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "BoxShelf",
-              "at": [25, 42.6],
+              "at": [29.25, 50.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "BoxShelf",
-              "at": [34.4, 42.6],
+              "at": [41.0, 50.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "BoxShelf",
-              "at": [43.8, 42.6],
+              "at": [52.75, 50.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Crates",
-              "at": [56, 39.6],
+              "at": [68.0, 47.5],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "RailBare",
-              "at": [25, 31],
+              "at": [29.25, 36.75],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "SuitRack",
-              "at": [36, 33],
+              "at": [43.0, 39.25],
               "y": 0,
               "turn": 0,
               "scale": 1,
@@ -15924,49 +15924,49 @@
             },
             {
               "model": "Trolley",
-              "at": [50.4, 34],
+              "at": [61.0, 40.5],
               "y": 0,
               "turn": 20,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [15.4, 40.6],
+              "at": [17.4, 48.6],
               "y": 0,
               "turn": 20,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [19, 41],
+              "at": [21.75, 49],
               "y": 0,
               "turn": -10,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [29.4, 22.2],
+              "at": [34.75, 26.2],
               "y": 0,
               "turn": 170,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [33, 22],
+              "at": [39.25, 26],
               "y": 0,
               "turn": 190,
               "scale": 1
             },
             {
               "model": "StairUp",
-              "at": [6, 39.2],
+              "at": [7.0, 46.93],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "StairUp",
-              "at": [-6, 39.2],
+              "at": [-7.0, 46.93],
               "y": 0,
               "turn": 0,
               "scale": 1
@@ -15983,8 +15983,8 @@
         "kind": "yard",
         "area": {
           "role": "building",
-          "width": 140,
-          "depth": 100,
+          "width": 168,
+          "depth": 120,
           "height": 0,
           "color": "1c2020",
           "material": "Slate",
@@ -15994,13 +15994,13 @@
           "scale": 1,
           "count": 5,
           "building": {
-            "high": 17,
+            "high": 22,
             "trim": "33241b",
             "rooms": [
               {
                 "id": "StairTop",
                 "sign": "Stairs",
-                "box": [-8, -44, 8, -34],
+                "box": [-10, -52, 10, -40],
                 "floor": "3a2a20",
                 "material": "WoodPlanks",
                 "wall": "2d4a3c",
@@ -16015,14 +16015,14 @@
               {
                 "id": "Atelier",
                 "sign": "Atelier",
-                "box": [-32, -34, 32, 20],
+                "box": [-38, -40, 38, 24],
                 "floor": "5a4632",
                 "material": "WoodPlanks",
                 "wall": "4a4238",
                 "paper": "Fabric",
                 "panel": "2b241c",
                 "ceiling": "1d2430",
-                "high": 26,
+                "high": 29,
                 "lamps": "chandelier",
                 "glow": "ffd9a0",
                 "light": 2,
@@ -16031,7 +16031,7 @@
               {
                 "id": "Archive",
                 "sign": "Patterns",
-                "box": [-64, -34, -32, -8],
+                "box": [-76, -40, -38, -10],
                 "floor": "4a3426",
                 "material": "WoodPlanks",
                 "wall": "4c4636",
@@ -16046,7 +16046,7 @@
               {
                 "id": "Dye",
                 "sign": "Dye Room",
-                "box": [-64, -8, -32, 20],
+                "box": [-76, -10, -38, 24],
                 "floor": "4a4d49",
                 "material": "Marble",
                 "wall": "54443f",
@@ -16061,7 +16061,7 @@
               {
                 "id": "AdaRoom",
                 "sign": "Ada",
-                "box": [32, -34, 64, -10],
+                "box": [38, -40, 76, -12],
                 "floor": "6b5236",
                 "material": "WoodPlanks",
                 "wall": "8a7a4c",
@@ -16076,7 +16076,7 @@
               {
                 "id": "Cloth",
                 "sign": "Cloth",
-                "box": [32, -10, 64, 20],
+                "box": [38, -12, 76, 24],
                 "floor": "3f3228",
                 "material": "WoodPlanks",
                 "wall": "3b4a45",
@@ -16091,7 +16091,7 @@
               {
                 "id": "BackWay",
                 "sign": "Back way",
-                "box": [-64, 20, 64, 30],
+                "box": [-76, 24, 76, 36],
                 "floor": "3a3530",
                 "material": "WoodPlanks",
                 "wall": "4a4238",
@@ -16105,7 +16105,7 @@
               {
                 "id": "Loft",
                 "sign": "Night watchman",
-                "box": [-40, 30, 0, 44],
+                "box": [-48, 36, 0, 52],
                 "floor": "3f3228",
                 "material": "WoodPlanks",
                 "wall": "4a4238",
@@ -16119,7 +16119,7 @@
               {
                 "id": "Spare",
                 "sign": "Spare parts",
-                "box": [0, 30, 40, 44],
+                "box": [0, 36, 48, 52],
                 "floor": "3f3228",
                 "material": "WoodPlanks",
                 "wall": "4a4238",
@@ -16135,45 +16135,45 @@
               {
                 "id": "StairDoor",
                 "between": ["StairTop", "Atelier"],
-                "at": 0,
+                "at": 0.0,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "double",
                 "color": "4a3022"
               },
               {
                 "id": "ArchiveDoor",
                 "between": ["Atelier", "Archive"],
-                "at": -20,
-                "wide": 6,
-                "high": 14,
+                "at": -23.8,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "4a3022"
               },
               {
                 "id": "ArcDye",
                 "between": ["Archive", "Dye"],
-                "at": -48,
-                "wide": 6,
-                "high": 14,
+                "at": -57.0,
+                "wide": 8,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "DyeDoor",
                 "between": ["Atelier", "Dye"],
-                "at": 7,
-                "wide": 6,
-                "high": 14,
+                "at": 8.3,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "4a3022"
               },
               {
                 "id": "AdaDoor",
                 "between": ["Atelier", "AdaRoom"],
-                "at": -22,
-                "wide": 6,
-                "high": 14,
+                "at": -26.0,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "d9b13b",
                 "locked": "Locked with three measurements."
@@ -16181,9 +16181,9 @@
               {
                 "id": "ClothDoor",
                 "between": ["AdaRoom", "Cloth"],
-                "at": 48,
-                "wide": 6,
-                "high": 14,
+                "at": 57.0,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "d9b13b",
                 "locked": "Barred from the other side."
@@ -16191,9 +16191,9 @@
               {
                 "id": "BackDoor",
                 "between": ["Dye", "BackWay"],
-                "at": -48,
-                "wide": 6,
-                "high": 14,
+                "at": -57.0,
+                "wide": 8,
+                "high": 17,
                 "kind": "door",
                 "color": "4a3022",
                 "locked": "Nailed shut. For now."
@@ -16201,36 +16201,36 @@
               {
                 "id": "ClothBack",
                 "between": ["Cloth", "BackWay"],
-                "at": 48,
+                "at": 57.0,
                 "wide": 8,
-                "high": 14,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "LoftDoor",
                 "between": ["BackWay", "Loft"],
-                "at": -20,
-                "wide": 6,
-                "high": 14,
+                "at": -24.0,
+                "wide": 8,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "SpareDoor",
                 "between": ["BackWay", "Spare"],
-                "at": 22,
-                "wide": 6,
-                "high": 14,
+                "at": 26.5,
+                "wide": 8,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               },
               {
                 "id": "LoftSpare",
                 "between": ["Loft", "Spare"],
-                "at": 35,
-                "wide": 6,
-                "high": 14,
+                "at": 41.3,
+                "wide": 8,
+                "high": 17,
                 "kind": "arch",
                 "color": "4a3022"
               }
@@ -16239,7 +16239,7 @@
               {
                 "room": "Atelier",
                 "side": 0,
-                "at": -20,
+                "at": -24.3,
                 "wide": 14,
                 "y": 9,
                 "high": 12,
@@ -16248,7 +16248,7 @@
               {
                 "room": "Atelier",
                 "side": 0,
-                "at": 20,
+                "at": 24.3,
                 "wide": 14,
                 "y": 9,
                 "high": 12,
@@ -16257,7 +16257,7 @@
               {
                 "room": "AdaRoom",
                 "side": 1,
-                "at": -27,
+                "at": -32.2,
                 "wide": 6,
                 "y": 5,
                 "high": 7,
@@ -16266,7 +16266,7 @@
               {
                 "room": "Archive",
                 "side": 0,
-                "at": -46,
+                "at": -54.5,
                 "wide": 5,
                 "y": 9,
                 "high": 5,
@@ -16275,7 +16275,7 @@
               {
                 "room": "Cloth",
                 "side": 1,
-                "at": 15,
+                "at": 18.7,
                 "wide": 5,
                 "y": 5,
                 "high": 6,
@@ -16284,7 +16284,7 @@
               {
                 "room": "Loft",
                 "side": 2,
-                "at": -34,
+                "at": -41.5,
                 "wide": 6,
                 "y": 6,
                 "high": 6,
@@ -16293,7 +16293,7 @@
               {
                 "room": "BackWay",
                 "side": 1,
-                "at": 25,
+                "at": 30.0,
                 "wide": 5,
                 "y": 5,
                 "high": 6,
@@ -16304,445 +16304,445 @@
               {
                 "id": "At1",
                 "model": "Wardrobe",
-                "at": [-29.7, -9.4],
+                "at": [-35.7, -10.92],
                 "turn": 90,
                 "eyes": 4.8
               },
               {
                 "id": "At2",
                 "model": "Wardrobe",
-                "at": [-29.7, 14.4],
+                "at": [-35.7, 18.05],
                 "turn": 90,
                 "eyes": 4.8
               },
               {
                 "id": "At3",
                 "model": "Wardrobe",
-                "at": [29.7, 13.6],
+                "at": [35.7, 17.08],
                 "turn": -90,
                 "eyes": 4.8
               },
               {
                 "id": "At4",
                 "model": "Wardrobe",
-                "at": [29.7, -6],
+                "at": [35.7, -6.78],
                 "turn": -90,
                 "eyes": 4.8
               },
               {
                 "id": "Ar1",
                 "model": "Wardrobe",
-                "at": [-34.6, -27],
+                "at": [-40.6, -32.33],
                 "turn": -90,
                 "eyes": 4.8
               },
               {
                 "id": "Ar2",
                 "model": "Wardrobe",
-                "at": [-59, -10.4],
+                "at": [-70.75, -12.4],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Dy1",
                 "model": "Locker",
-                "at": [-34.6, 17.8],
+                "at": [-40.6, 21.8],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Dy2",
                 "model": "Locker",
-                "at": [-43, -5.8],
+                "at": [-50.75, -7.8],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Ad1",
                 "model": "ToyChest",
-                "at": [61.4, -23],
+                "at": [73.4, -27.25],
                 "turn": -90,
                 "eyes": 4.8
               },
               {
                 "id": "Cl1",
                 "model": "CrateBig",
-                "at": [40.6, -7.4],
+                "at": [47.75, -9.4],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Bk1",
                 "model": "CrateBig",
-                "at": [-34, 22.8],
+                "at": [-40.8, 26.8],
                 "turn": 180,
                 "eyes": 4.8
               },
               {
                 "id": "Lo1",
                 "model": "Wardrobe",
-                "at": [-31, 41.6],
+                "at": [-37.75, 49.6],
                 "turn": 0,
                 "eyes": 4.8
               },
               {
                 "id": "Sp1",
                 "model": "CrateBig",
-                "at": [4, 41.2],
+                "at": [4.0, 49.2],
                 "turn": 0,
                 "eyes": 4.8
               }
             ],
             "spots": {
-              "AStart": [0, -40, 0, 180],
-              "TableA": [0, -14.4],
-              "CardA": [-46.4, -16, 3.1],
-              "CardB": [-39.6, -29.4, 3.1],
-              "CardC": [-37.2, -4.8, 3.1],
-              "Pad": [31.2, -16.6, 4.6, -90],
-              "FarBack": [24, 12],
-              "FarLeft3": [-20, 9],
-              "AtelierFront": [0, -30],
-              "AdaRoomIn": [39, -22],
-              "AdaStand": [48, -27.4, 0, 180],
-              "AdaBack": [48, -15.6],
-              "AdaThread": [49.4, -24.6, 2],
-              "MasterA": [21, 8.4, 0, -20],
-              "MasterB": [22, -14.6, 0, -90],
-              "MasterC": [-21, 0.6, 0, 50],
-              "DyeBack": [-46, 14],
-              "Note9": [4.4, -8.6, 3.5],
-              "Note10": [-48.4, -16.4, 3.1],
-              "Note11": [36.6, -31.8, 2.45],
-              "Note12": [-36.2, 37.4, 2.2]
+              "AStart": [0.0, -48.0, 0, 180],
+              "TableA": [0.0, -17.01],
+              "CardA": [-55.15, -18.89, 3.1],
+              "CardB": [-46.6, -35.31, 3.1],
+              "CardC": [-43.6, -6.8, 3.1],
+              "Pad": [37.2, -19.69, 4.6, -90],
+              "FarBack": [29.14, 15.13],
+              "FarLeft3": [-24.29, 11.48],
+              "AtelierFront": [0.0, -36.0],
+              "AdaRoomIn": [45.75, -26.0],
+              "AdaStand": [57.0, -32.75, 0, 180],
+              "AdaBack": [57.0, -18.0],
+              "AdaThread": [58.4, -28.85, 2],
+              "MasterA": [25.5, 10.75, 0, -20],
+              "MasterB": [26.71, -17.25, 0, -90],
+              "MasterC": [-25.5, 1.25, 0, 50],
+              "DyeBack": [-54.5, 17.4],
+              "Note9": [5.34, -9.95, 3.5],
+              "Note10": [-57.15, -19.29, 3.1],
+              "Note11": [43.25, -37.8, 2.45],
+              "Note12": [-44.2, 45.27, 2.2]
             }
           },
           "set": [
             {
               "model": "PatternTable",
-              "at": [0, -8],
+              "at": [0.0, -9.22],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Rug",
-              "at": [0, -8],
+              "at": [0.0, -9.22],
               "y": 0,
               "turn": 0,
               "scale": 1.7
             },
             {
               "model": "SewingTable",
-              "at": [-23, -27],
+              "at": [-27.93, -32.35],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "SewingTable",
-              "at": [-15, -27],
+              "at": [-18.21, -32.35],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "SewingTable",
-              "at": [15, -27],
+              "at": [18.21, -32.35],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "SewingTable",
-              "at": [23, -27],
+              "at": [27.93, -32.35],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "SpoolWall",
-              "at": [-9, 18.8],
+              "at": [-10.93, 22.8],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "SpoolWall",
-              "at": [9, 18.8],
+              "at": [10.93, 22.8],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "PaperRow",
-              "at": [0, 2],
+              "at": [0.0, 2.96],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "PaperRow",
-              "at": [0, -22],
+              "at": [0.0, -26.26],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-28, -28],
+              "at": [-34.0, -33.57],
               "y": 0,
               "turn": 120,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-12, -4],
+              "at": [-14.57, -4.35],
               "y": 0,
               "turn": 70,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [12, -1],
+              "at": [14.57, -0.7],
               "y": 0,
               "turn": -60,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [28.6, -27.6],
+              "at": [34.6, -33.08],
               "y": 0,
               "turn": -130,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [-26, 16],
+              "at": [-31.57, 20.0],
               "y": 0,
               "turn": 40,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [-22, 17],
+              "at": [-26.71, 21],
               "y": 0,
               "turn": 10,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [22, 17],
+              "at": [26.71, 21],
               "y": 0,
               "turn": -10,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [26, 16],
+              "at": [31.57, 20.0],
               "y": 0,
               "turn": -40,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [10.6, -31],
+              "at": [12.87, -37],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-10.6, -31],
+              "at": [-12.87, -37],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "BoltsStanding",
-              "at": [-29.4, -3],
+              "at": [-35.4, -3.13],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "BoltsStanding",
-              "at": [29.4, 4],
+              "at": [35.4, 5.39],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Speaker",
-              "at": [0, 19.4],
+              "at": [0.0, 23.4],
               "y": 16,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "CuttingTable",
-              "at": [0, 9.6],
+              "at": [0.0, 12.21],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Pedestal",
-              "at": [12, 13.6],
+              "at": [14.57, 17.08],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Trolley",
-              "at": [-13, 10],
+              "at": [-15.79, 12.7],
               "y": 0,
               "turn": 20,
               "scale": 1
             },
             {
               "model": "DrawerWall",
-              "at": [-62.2, -26],
+              "at": [-74.2, -31.11],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "DrawerWall",
-              "at": [-62.2, -13.799999999999999],
+              "at": [-74.2, -16.2],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "CardDesk",
-              "at": [-47, -16],
+              "at": [-55.75, -18.89],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "CardDesk",
-              "at": [-40, -29.6],
+              "at": [-47.0, -35.51],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "PaperRow",
-              "at": [-48, -22],
+              "at": [-57.0, -26.22],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "DrawerWall",
-              "at": [-54.6, -32.2],
+              "at": [-65.25, -38.2],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "BoxShelf",
-              "at": [-37.4, -9.8],
+              "at": [-43.75, -11.8],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-34, -13.6],
+              "at": [-40, -15.96],
               "y": 0,
               "turn": -70,
               "scale": 1
             },
             {
               "model": "Rug",
-              "at": [-47, -20],
+              "at": [-55.75, -23.78],
               "y": 0,
               "turn": 0,
               "scale": 0.9
             },
             {
               "model": "DyeVat",
-              "at": [-59.4, -2.4],
+              "at": [-71.25, -3.92],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "DyeVat",
-              "at": [-59.4, 4.6],
+              "at": [-71.25, 5.18],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "DyeVat",
-              "at": [-59.4, 11.6],
+              "at": [-71.25, 14.28],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "ClothLine",
-              "at": [-52.4, 4],
+              "at": [-62.5, 4.4],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "CardDesk",
-              "at": [-37.6, -5],
+              "at": [-44.0, -7],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-34.6, 1],
+              "at": [-40.6, 0.5],
               "y": 0,
               "turn": -60,
               "scale": 1
             },
             {
               "model": "BoxShelf",
-              "at": [-41, 18.4],
+              "at": [-48.25, 22.4],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [-34.4, 12],
+              "at": [-40.4, 14.8],
               "y": 0,
               "turn": -70,
               "scale": 1
             },
             {
               "model": "Crates",
-              "at": [-56, 17.4],
+              "at": [-67.0, 21.4],
               "y": 0,
               "turn": 0,
               "scale": 0.6
             },
             {
               "model": "SmallBed",
-              "at": [60.6, -28.4],
+              "at": [72.6, -34.0],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Rug",
-              "at": [48, -23],
+              "at": [57.0, -27.25],
               "y": 0,
               "turn": 0,
               "scale": 1.1
             },
             {
               "model": "MicDesk",
-              "at": [38.6, -31.6],
+              "at": [45.25, -37.6],
               "y": 0,
               "turn": 180,
               "scale": 1,
@@ -16750,49 +16750,49 @@
             },
             {
               "model": "HeightPost",
-              "at": [63.6, -20],
+              "at": [75.6, -23.5],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "DollHouse",
-              "at": [58.4, -13.4],
+              "at": [70.0, -15.4],
               "y": 0,
               "turn": -40,
               "scale": 0.8
             },
             {
               "model": "Vanity",
-              "at": [54.4, -32],
+              "at": [65.0, -38],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "PhotoWall",
-              "at": [45.6, -33.4],
+              "at": [54.0, -39.4],
               "y": 8,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "BearPile",
-              "at": [61.4, -17],
+              "at": [73.4, -19.75],
               "y": 0,
               "turn": -80,
               "scale": 0.6
             },
             {
               "model": "RockingHorse",
-              "at": [36.6, -14],
+              "at": [42.75, -16.0],
               "y": 0,
               "turn": 60,
               "scale": 0.7
             },
             {
               "model": "PosterShears",
-              "at": [32.6, -28.6],
+              "at": [38.6, -34.25],
               "y": 7,
               "turn": 90,
               "scale": 1,
@@ -16800,7 +16800,7 @@
             },
             {
               "model": "PosterTape",
-              "at": [-56, 20.6],
+              "at": [-67.0, 24.6],
               "y": 7,
               "turn": 180,
               "scale": 1,
@@ -16808,7 +16808,7 @@
             },
             {
               "model": "PosterSuit",
-              "at": [-34, 20.6],
+              "at": [-40.8, 24.6],
               "y": 7,
               "turn": 180,
               "scale": 1,
@@ -16816,7 +16816,7 @@
             },
             {
               "model": "PosterDress",
-              "at": [-6, 20.6],
+              "at": [-7.93, 24.6],
               "y": 7,
               "turn": 180,
               "scale": 1,
@@ -16824,7 +16824,7 @@
             },
             {
               "model": "PosterShears",
-              "at": [10, 20.6],
+              "at": [11.93, 24.6],
               "y": 7,
               "turn": 180,
               "scale": 1,
@@ -16832,14 +16832,14 @@
             },
             {
               "model": "Radiator",
-              "at": [30, 20.9],
+              "at": [36.0, 24.9],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "PosterTape",
-              "at": [38, 20.6],
+              "at": [45.6, 24.6],
               "y": 7,
               "turn": 180,
               "scale": 1,
@@ -16847,147 +16847,147 @@
             },
             {
               "model": "BoltShelf",
-              "at": [61.8, -4],
+              "at": [73.8, -5.45],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "BoltShelf",
-              "at": [61.8, 6],
+              "at": [73.8, 7.27],
               "y": 0,
               "turn": -90,
               "scale": 1
             },
             {
               "model": "BoltsStanding",
-              "at": [34.4, -7],
+              "at": [40.4, -9],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "BoltsStanding",
-              "at": [34.6, 16.6],
+              "at": [40.6, 20.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "RailBare",
-              "at": [38, 3],
+              "at": [44.5, 3.45],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [56, 17.4],
+              "at": [67.0, 21.4],
               "y": 0,
               "turn": -30,
               "scale": 1
             },
             {
               "model": "Crates",
-              "at": [58, 14.6],
+              "at": [69.5, 18.22],
               "y": 0,
               "turn": 20,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [41, 17.4],
+              "at": [48.25, 21.4],
               "y": 0,
               "turn": 10,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [-60, 28],
+              "at": [-72.0, 34],
               "y": 0,
               "turn": -27,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [-45, 28],
+              "at": [-54.0, 34],
               "y": 0,
               "turn": 18,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [54, 28],
+              "at": [64.8, 34],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [-14, 28],
+              "at": [-16.8, 34],
               "y": 0,
               "turn": -18,
               "scale": 1
             },
             {
               "model": "MannSuit",
-              "at": [-6, 28],
+              "at": [-7.2, 34],
               "y": 0,
               "turn": 27,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [10, 28],
+              "at": [12.0, 34],
               "y": 0,
               "turn": 9,
               "scale": 1
             },
             {
               "model": "MannCoat",
-              "at": [26, 28],
+              "at": [31.2, 34],
               "y": 0,
               "turn": -9,
               "scale": 1
             },
             {
               "model": "MannDress",
-              "at": [34, 28],
+              "at": [40.8, 34],
               "y": 0,
               "turn": -27,
               "scale": 1
             },
             {
               "model": "Radiator",
-              "at": [-22, 20.9],
+              "at": [-26.4, 24.9],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "Radiator",
-              "at": [18, 20.9],
+              "at": [21.6, 24.9],
               "y": 0,
               "turn": 180,
               "scale": 1
             },
             {
               "model": "Crates",
-              "at": [-52.6, 27.4],
+              "at": [-63.12, 33.4],
               "y": 0,
               "turn": 0,
               "scale": 0.6
             },
             {
               "model": "BoltsStanding",
-              "at": [60, 27],
+              "at": [72.0, 33],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "PosterSuit",
-              "at": [2, 20.6],
+              "at": [2.4, 24.6],
               "y": 7,
               "turn": 180,
               "scale": 1,
@@ -16995,119 +16995,119 @@
             },
             {
               "model": "Bench",
-              "at": [42, 28.4],
+              "at": [50.4, 34.4],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Trolley",
-              "at": [-1, 28],
+              "at": [-1.2, 34],
               "y": 0,
               "turn": 88,
               "scale": 1
             },
             {
               "model": "SmallBed",
-              "at": [-36, 39.6],
+              "at": [-44.0, 47.47],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "BoxShelf",
-              "at": [-24, 42.6],
+              "at": [-29.0, 50.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "BoxShelf",
-              "at": [-14, 42.6],
+              "at": [-16.5, 50.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Crates",
-              "at": [-3.6, 40],
+              "at": [-3.6, 48.0],
               "y": 0,
               "turn": 10,
               "scale": 1
             },
             {
               "model": "RailBare",
-              "at": [-24, 33],
+              "at": [-29.0, 39],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Workbench",
-              "at": [12, 42.2],
+              "at": [14.0, 50.2],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "PartsShelf",
-              "at": [22, 42.6],
+              "at": [26.5, 50.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "HangingArms",
-              "at": [18, 36],
+              "at": [21.5, 42.67],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [36.6, 41],
+              "at": [44.6, 49],
               "y": 0,
               "turn": -30,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [33, 41.4],
+              "at": [40.25, 49.4],
               "y": 0,
               "turn": 10,
               "scale": 1
             },
             {
               "model": "MannBare",
-              "at": [31, 34.4],
+              "at": [37.75, 40.53],
               "y": 0,
               "turn": 40,
               "scale": 1
             },
             {
               "model": "Bench",
-              "at": [-5.6, -39],
+              "at": [-7.6, -46.0],
               "y": 0,
               "turn": 90,
               "scale": 1
             },
             {
               "model": "HatStand",
-              "at": [5.6, -41.6],
+              "at": [7.6, -49.6],
               "y": 0,
               "turn": 0,
               "scale": 1
             },
             {
               "model": "Runner",
-              "at": [0, -39],
+              "at": [0.0, -46.0],
               "y": 0,
               "turn": 0,
               "scale": 0.55
             },
             {
               "model": "PosterDress",
-              "at": [7.4, -38],
+              "at": [9.4, -44.0],
               "y": 7,
               "turn": -90,
               "scale": 1,
