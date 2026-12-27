@@ -190,9 +190,17 @@ local function build()
 	style:Button(step, true)
 	step.Activated:Connect(check)
 	ui.check = step
-	ui.keys = words(gui, "Keys", UDim2.fromOffset(560, 20), UDim2.new(0.5, 0, 1, -44), 14, "soft")
-	ui.keys.AnchorPoint = Vector2.new(0.5, 1)
-	ui.keys.Text = "WASD steer   E Q throttle   G wheels   F flaps   B brake"
+	-- The keys stand in the corner, never on top of an instrument or a voice.
+	ui.keys = gauges:Board(gui, "Keys", 172, 138, "main")
+	ui.keys.frame.AnchorPoint = Vector2.new(1, 0)
+	ui.keys.frame.Position = UDim2.new(1, -12, 0, 12)
+	for i, row in { { "WASD", "Steer" }, { "E  Q", "Throttle" }, { "G", "Wheels" }, { "F", "Flaps" }, { "B", "Brake" } } do
+		local y = 9 + (i - 1) * 24
+		local cap = gauges:Words(ui.keys, "Key" .. i, 12, y, 58, 24, 15, "title")
+		local what = gauges:Words(ui.keys, "What" .. i, 74, y, 90, 24, 15)
+		cap.Text, what.Text = row[1], row[2]
+		cap.TextXAlignment, what.TextXAlignment = Enum.TextXAlignment.Left, Enum.TextXAlignment.Left
+	end
 	ui.side, ui.levers = side, {}
 	local typed = not UserInputService.TouchEnabled
 	for i, l in {
@@ -284,6 +292,7 @@ local function build()
 		local board = ui.dash
 		board.Scale(if S.glass then 1 elseif low then 0.62 else k)
 		side.Scale(if low then 0.84 else k)
+		ui.keys.Scale(if low then 0.8 else k)
 		ui.way.Scale(if low then 0.72 else math.max(0.85, k))
 		chart.Scale(if low then 0.62 else k)
 		board.frame.Position = if S.glass then UDim2.new() else UDim2.new(0.5, 0, 1, -10 - ui.way.frame.Size.Y.Offset)
@@ -507,7 +516,7 @@ local function numbers()
 	ui.dash.frame.Visible = flying and (#S.screens == 0 or view == "outside") or S.glass ~= nil
 	ui.side.frame.Visible = flying and (#moves == 0 or UserInputService.TouchEnabled)
 	-- Until it flies the keys stand there, afterwards the hands know them.
-	ui.keys.Visible = flying and #moves > 0 and not UserInputService.TouchEnabled and s.phase ~= "parked" and (#S.screens == 0 or s.phase ~= "flying")
+	ui.keys.frame.Visible = flying and #moves > 0 and not UserInputService.TouchEnabled and s.phase ~= "parked" and (#S.screens == 0 or s.phase ~= "flying")
 	local under = s.phase ~= "parked" and not report
 	-- The map in the cockpit shows the way already.
 	ui.way.frame.Visible = under and not (flying and view == "inside" and #S.screens > 0)
@@ -899,7 +908,8 @@ function S:Hide(on: boolean)
 	local character = player.Character
 	for _, part in if character then character:GetDescendants() else {} do
 		if part:IsA("BasePart") or part:IsA("Decal") then
-			part.LocalTransparencyModifier = if on then 1 else 0
+			-- What lies under a mesh in the hand stays hidden.
+			part.LocalTransparencyModifier = if on or part:GetAttribute("Covered") then 1 else 0
 		end
 	end
 end

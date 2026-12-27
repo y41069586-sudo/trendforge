@@ -120,7 +120,8 @@ local function aside(spots: { Vector3 }, reach: number, eye: Vector3?)
 	end
 	for piece in unseen do
 		if not now[piece] then
-			piece.LocalTransparencyModifier = 0
+			-- What lies under a mesh in the hand stays hidden.
+			piece.LocalTransparencyModifier = if piece:GetAttribute("Covered") then 1 else 0
 		end
 	end
 	unseen = now

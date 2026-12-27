@@ -364,7 +364,7 @@ for _, scene in if stage then stage.cfg.scenes else {} do
 	end
 	-- The scene has to hide them itself, not whatever ran before it.
 	for part in hidden do
-		part.LocalTransparencyModifier = 0
+		part.LocalTransparencyModifier = if part:GetAttribute("Covered") then 1 else 0
 	end
 	stage:Play(scene.name, { name = about.name or "Somebody", text = "7", odds = "1 in 100", model = about.model, scale = about.scale, at = spot + r.Vector3.new(0, -3, -20) })
 	world.run(math.min(0.4, scene.seconds / 2))
@@ -396,6 +396,10 @@ for _, scene in if stage then stage.cfg.scenes else {} do
 	end
 	world.run(2)
 	for _, part in p.Character:GetDescendants() do
+		if part:IsA("BasePart") and part:GetAttribute("Covered") and part.LocalTransparencyModifier ~= 1 then
+			complain(`{part.Name} shows under its mesh after the scene {scene.name}`)
+			break
+		end
 		if part:IsA("BasePart") and (part.LocalTransparencyModifier or 0) ~= 0 and not hidden[part] then
 			complain(`The player stays invisible after the scene {scene.name}`)
 			break

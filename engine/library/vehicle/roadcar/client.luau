@@ -103,7 +103,8 @@ local function hide(on: boolean)
 	local character = player.Character
 	for _, part in if character then character:GetDescendants() else {} do
 		if part:IsA("BasePart") or part:IsA("Decal") then
-			part.LocalTransparencyModifier = if on then 1 else 0
+			-- What lies under a mesh in the hand stays hidden.
+			part.LocalTransparencyModifier = if on or part:GetAttribute("Covered") then 1 else 0
 		end
 	end
 end
