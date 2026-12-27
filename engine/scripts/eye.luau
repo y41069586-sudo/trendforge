@@ -108,12 +108,36 @@ function M.covered(view: View, r: any, within: number): (number, string?)
 	local limit = (view.root - eye).Magnitude + within
 	local tall = math.tan(math.rad(35))
 	local wide = tall * 16 / 9
+	-- A cabin, a tent, a cage: what closes around the player and stands higher than
+	-- the head is the room one starts in, like the walls of a house.
+	local hulls: { [string]: { any } } = {}
+	local function whose(b: any): string?
+		local set = b.name:match("^Set%d+")
+		return if set then b.room .. " " .. set else nil
+	end
+	for _, b in view.boxes do
+		local key = whose(b)
+		if key then
+			local h = hulls[key] or { math.huge, -math.huge, math.huge, -math.huge, -math.huge }
+			local x = math.abs(b.at.RightVector.X) * b.half.X + math.abs(b.at.UpVector.X) * b.half.Y + math.abs(b.at.LookVector.X) * b.half.Z
+			local y = math.abs(b.at.RightVector.Y) * b.half.X + math.abs(b.at.UpVector.Y) * b.half.Y + math.abs(b.at.LookVector.Y) * b.half.Z
+			local z = math.abs(b.at.RightVector.Z) * b.half.X + math.abs(b.at.UpVector.Z) * b.half.Y + math.abs(b.at.LookVector.Z) * b.half.Z
+			local p = b.at.Position
+			hulls[key] = { math.min(h[1], p.X - x), math.max(h[2], p.X + x), math.min(h[3], p.Z - z), math.max(h[4], p.Z + z), math.max(h[5], p.Y + y) }
+		end
+	end
+	local function around(b: any): boolean
+		local h = hulls[whose(b) or ""]
+		local at = view.root
+		return h ~= nil and h[1] < at.X - 3 and h[2] > at.X + 3 and h[3] < at.Z - 3 and h[4] > at.Z + 3 and h[5] > at.Y + 2.5
+	end
 	local near = {}
 	for _, b in view.boxes do
 		-- What ends at the feet of the player is ground.
 		local top = b.at.Position.Y + math.abs(b.at.RightVector.Y) * b.half.X + math.abs(b.at.UpVector.Y) * b.half.Y + math.abs(b.at.LookVector.Y) * b.half.Z
 		-- Walls and ceiling of a closed room belong around the player.
 		local shell = b.name == "Ceiling" or b.name == "Wall" or b.name:match("^North") or b.name:match("^South") or b.name:match("^East") or b.name:match("^West")
+		shell = shell or around(b)
 		if not shell and b.clear < 0.6 and top > view.root.Y - 1.5 and (b.at.Position - eye).Magnitude - b.reach < limit then
 			table.insert(near, b)
 		end

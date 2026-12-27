@@ -1,0 +1,254 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { until } from "./blueprint.ts";
+import {
+  reviewBuilders,
+  reviewCards,
+  reviewFrame,
+  unbuilt,
+  writeSteps,
+  type Card,
+  type Frame,
+} from "./steps.ts";
+
+const frame: Frame = {
+  story: true,
+  question: "Who still winds the clock in the empty lighthouse every night?",
+  answer:
+    "The keeper never left: she winds the clock from inside the lamp, because the ship of her brother has not come home.",
+  again:
+    "Whoever put the lamp out first saw the ship sink, and wants to bring it home next time.",
+};
+const good: Card[] = [
+  {
+    name: "Landing",
+    task: "Pull the boat ashore, the clock up there is ticking.",
+    link: "start",
+    reason:
+      "The clock in the empty lighthouse ticks, and nobody has lived here for years.",
+    verb: "pull",
+    thing: "boat",
+    hands:
+      "Both hands grip the wet rope at the bow and pull it over the shingle",
+    place: "Beach",
+    where:
+      "Forty studs of shingle under a cliff, a boathouse without a door, nets that nobody mends",
+    way: "The only lit window hangs right above the stairs cut into the cliff",
+    light: "Grey dawn over the water, a warm square high up",
+    body: "The figure leans back, the feet slip, the boat follows in jerks",
+    camera: "Over the shoulder, the first second belongs to the window above",
+    sound: {
+      before: "Surf and, far up, a slow ticking",
+      during: "Shingle grinding under the keel",
+      after: "The ticking stops for one beat",
+    },
+    answer: "The boat lies dry and the window above goes dark for a moment",
+    fails: "If one lets go the wave takes the boat back three studs",
+    second: "Pushes at the stern, then it takes half the time",
+    alone: "One person pulls longer, the wave is weaker then",
+    fresh: "It is the beginning: wind, cold and nobody there",
+    without: "Nobody would know that something up there reacts to them",
+  },
+  {
+    name: "Door",
+    task: "Someone stopped the clock. Lift the bar off the door.",
+    link: "therefore",
+    from: "Landing",
+    reason: "The window went dark when the boat came, so somebody is inside",
+    verb: "lift",
+    thing: "iron bar",
+    hands: "Fingers under the rusty bar, one shove upwards out of its hooks",
+    place: "Tower",
+    where:
+      "A round room of twenty studs, oilskins on hooks, one plate still wet",
+    way: "Wet footprints lead from the sill to the stairs",
+    light: "A single candle on the first landing, burnt down by half",
+    body: "The knees push, the bar tips over the shoulder and drops hard",
+    camera: "First person from the threshold on, it stays with the player",
+    sound: {
+      before: "Steps overhead that stop with one's own",
+      during: "Iron scraping out of its hook",
+      after: "The bar rings on stone, the whole tower answers",
+    },
+    answer: "The door swings in and the candle goes out in the draught",
+    fails: "Drop it and gulls scream, upstairs somebody bolts the hatch",
+    second: "Holds the door against the wind so the candle survives",
+    alone: "A stone under the door does what a friend would",
+    fresh:
+      "From open sky into a narrow stairwell, the first thing somebody left",
+    without: "The clock would stay a sound without a person behind it",
+  },
+  {
+    name: "Lamp",
+    task: "Wind the clock: her brother's ship needs the light.",
+    link: "but",
+    from: "Door",
+    reason:
+      "The keeper is not hiding from the visitor, she cannot leave the lamp while the ship is out",
+    verb: "turn",
+    thing: "crank",
+    hands:
+      "One hand on the worn crank, a full turn with every wave of the light",
+    place: "LampRoom",
+    where:
+      "Glass all around, the lens taller than two people, letters on the floor",
+    way: "The beam sweeps through the hatch and across the steps",
+    light: "Blinding for a second, then black sea until it returns",
+    body: "The shoulder works, the crank fights back when the wind hits the glass",
+    camera: "Scene of four seconds as the ship appears, then back in the hands",
+    sound: {
+      before: "The clock runs down, slower and slower",
+      during: "A ratchet, tooth by tooth",
+      after: "A ship's horn from the dark",
+    },
+    answer: "The ship turns into the beam and passes the rocks, she lets go",
+    fails: "The light stands still and the hull hits, next night begins",
+    second: "Reads the letters aloud and calls out the rocks",
+    alone: "The rocks glint when the beam passes, that is enough",
+    fresh: "For the first time one gives light instead of following it",
+    without: "Nobody would learn who winds the clock and why",
+  },
+];
+const copy = () => structuredClone(good);
+const say = (steps: Card[]) =>
+  reviewCards({ steps }, frame).findings.join("\n");
+
+test("a plan that hangs together passes", () => {
+  assert.deepEqual(reviewFrame(frame).findings, []);
+  assert.equal(say(copy()), "");
+});
+
+test("a bad plan comes back and every refusal names its reason", () => {
+  const cases: [(s: Card[]) => void, RegExp][] = [
+    [
+      (s) => (s[1].body = "Passende Animation beim Öffnen der Tür"),
+      /Door: body is empty: "Passende Animation"/,
+    ],
+    [
+      (s) => (s[1].sound.during = "atmospheric sound"),
+      /sound\.during is empty/,
+    ],
+    [(s) => (s[2].light = s[1].light), /Lamp: light says the same as in Door/],
+    [(s) => (s[1].from = undefined), /Door: it only comes "and then"/],
+    [(s) => (s[2].from = "Landing"), /Door: nothing follows from it/],
+    [(s) => (s[1].task = "Find 3 fuses in the dark"), /asks for 3 of a kind/],
+    [
+      (s) => (s[1].task = "Finde drei alte Sicherungen"),
+      /asks for 3 of a kind/,
+    ],
+    [(s) => (s[1].verb = "pull"), /the hands do the same as in Landing/],
+    [
+      (s) => (s[1].answer = "A text says that the door is open now"),
+      /only says or writes it/,
+    ],
+    [
+      (s) => (s[1].way = "A message tells the player to climb the stairs"),
+      /a text is no guidance/,
+    ],
+    [
+      (s) => (
+        (s[2].task = "Go home."),
+        (s[2].reason = "It is late and everybody is tired"),
+        (s[2].answer = "The screen fades to black slowly"),
+        (s[2].without = "The game would have no last scene")
+      ),
+      /last step does not answer the question/,
+    ],
+  ];
+  for (const [spoil, why] of cases) {
+    const steps = copy();
+    spoil(steps);
+    assert.match(say(steps), why);
+  }
+  const each = copy();
+  each[1].task = "Find 3 fuses in the dark";
+  each[1].each = [
+    "The burnt one in the kitchen, it smells and shows what happened",
+    "The spare in the coat of the keeper, she still wears it",
+    "The one inside the radio, taking it silences the only voice",
+  ];
+  assert.equal(
+    say(each),
+    "",
+    "three things with a reason of their own are fine",
+  );
+  assert.match(
+    reviewFrame({
+      ...frame,
+      again: "There is a daily login gift waiting",
+    }).findings.join(),
+    /daily gift/,
+  );
+});
+
+test("somebody who reads only the tasks has to understand the game", async () => {
+  const heard: unknown[] = [];
+  let round = 0;
+  const ask = async (role: string, data: any) => {
+    if (role === "listener") {
+      heard.push(data);
+      return {
+        sentences: [
+          "Somebody lands at a tower.",
+          "They open the door.",
+          "They wind a clock.",
+        ],
+        question: "Who is up there?",
+        answer: "Somebody who waits for a ship",
+        lost: [],
+      };
+    }
+    if (role === "judge")
+      return round++
+        ? { same: true, differs: [] }
+        : {
+            same: false,
+            differs: ["Nobody learns that the ship matters, task Lamp"],
+          };
+    if (!data.frame) return frame;
+    if (data.findings)
+      assert.match(data.findings.join(), /understood another game.*Lamp/);
+    return { steps: good };
+  };
+  const made = await writeSteps({
+    concept: {} as never,
+    said: ["A lighthouse"],
+    ask: ask as never,
+    until,
+  });
+  assert.equal(heard.length, 2);
+  // Nothing but the tasks: no reason, no place, no question.
+  assert.deepEqual(Object.keys(heard[0] as object).sort(), [
+    "schema",
+    "task",
+    "tasks",
+  ]);
+  assert.ok(!JSON.stringify((heard[0] as any).tasks).includes("keeper"));
+  assert.equal(made.steps.length, 3);
+});
+
+test("a card nobody builds keeps the game from being finished", () => {
+  const b = {
+    systems: [{ id: "story/chapters", config: {}, serves: [] }],
+    use: [],
+    missing: [],
+    ground: { from: "own", draw: "Beach, Tower and LampRoom", serves: [] },
+    steps: [
+      { step: "Landing", by: ["story/chapters"] },
+      { step: "Door", by: ["world/doors"] },
+    ],
+  } as any;
+  const planned = reviewBuilders(b, good).join("\n");
+  assert.match(planned, /nobody builds Lamp/);
+  assert.match(planned, /Door: this blueprint has no world\/doors/);
+  const spec = {
+    systems: [{ id: "story/chapters" }],
+    custom: [],
+    world: { rooms: [{ id: "Beach" }] },
+  } as any;
+  const gone = unbuilt(spec, b, good).join("\n");
+  assert.match(gone, /Lamp is not built/);
+  assert.match(gone, /Door depends on world\/doors/);
+  assert.match(gone, /Door happens in Tower/);
+  assert.doesNotMatch(gone, /Landing/);
+});

@@ -34,4 +34,16 @@ return function(t: any)
 		t.expect(M.dread(200, "hunt", 0) >= 0.4).toBe(true)
 		t.expect(M.dread(5, "away", 1)).toBe(0)
 	end)
+	t.test("keys ring with every step and never twice alike", function()
+		local n = 0
+		local function chance()
+			n = (n * 0.37 + 0.29) % 1
+			return n
+		end
+		local a, b = M.rings("keys", chance), M.rings("keys", chance)
+		t.expect(#a).toBe(4)
+		t.expect(a[1].tone == b[1].tone and a[2].tone == b[2].tone and a[3].tone == b[3].tone).toBe(false)
+		t.expect(a[4].after < 0.4).toBe(true)
+		t.expect(#M.rings("nothing", chance)).toBe(0)
+	end)
 end

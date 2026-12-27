@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import sharp from "sharp";
 import type { Concept } from "./concept.ts";
 import {
   filmOf,
@@ -188,20 +189,49 @@ test("the three worst go on, understanding before looks", () => {
   assert.match(three[2], /Light the steps/);
 });
 
-test("nobody can tell which picture is ours", () => {
+test("nobody can tell which picture is ours", async () => {
   const dir = mkdtempSync(join(tmpdir(), "gate-"));
-  const files = ["ours", "a", "b", "c"].map((n) => {
-    writeFileSync(join(dir, n + ".png"), n);
-    return join(dir, n + ".png");
-  });
-  const row = lineup(
+  const files = await Promise.all(
+    ["ours", "a", "b", "c"].map(async (n, i) => {
+      const file = join(dir, n + ".png");
+      const scene = sharp({
+        create: {
+          width: i ? 480 : 1600,
+          height: i ? 270 : 900,
+          channels: 3,
+          background: `hsl(${i * 80}, 70%, 50%)`,
+        },
+      }).png();
+      // Pictures of others come with black bars above and below.
+      await (
+        i
+          ? sharp(await scene.toBuffer()).extend({
+              top: 45,
+              bottom: 45,
+              background: "#000",
+            })
+          : scene
+      ).toFile(file);
+      return file;
+    }),
+  );
+  const row = await lineup(
     files[0],
     { hits: files.slice(1).map((file) => ({ file })) } as never,
     join(dir, "beside"),
     1,
   );
   assert.equal(row.filter((p) => p.own).length, 1);
-  assert.ok(row.every((p) => !p.file.includes("ours")));
+  for (const { file } of row) {
+    assert.ok(!file.includes("ours"));
+    const { width, height } = await sharp(file).metadata();
+    assert.deepEqual([width, height], [480, 270]);
+    const { data } = await sharp(file)
+      .extract({ left: 200, top: 2, width: 1, height: 1 })
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    assert.ok(Math.max(...data) > 60, "a black bar is left");
+  }
 });
 
 test("nothing new between the 11th and the 20th time is not good enough", () => {

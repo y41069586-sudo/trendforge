@@ -1,0 +1,165 @@
+{
+ "open": false,
+ "rounds": [
+  {
+   "round": 1,
+   "open": false,
+   "rows": [
+    {
+     "n": 1,
+     "what": "A fresh viewer understands after ten seconds what one does and why",
+     "holds": false,
+     "because": "\"Somebody walks over an airfield to some steps, gets into an open plane made of boards and quilts, sits down in front and lets it roll down a runway.\" \"I cannot tell. Probably just to take off. Nobody says where to or what happens if it goes wrong.\"",
+     "change": [
+      "Start on board and in the air: the plane is already flying itself when one joins, the first hole tears open within five seconds beside the player.",
+      "Show the runway one has to reach and how far it still is from the first second, and let the first damage visibly pull the plane down."
+     ]
+    },
+    {
+     "n": 2,
+     "what": "The action still changes the twentieth time",
+     "holds": false,
+     "because": "\"Take the wheel\" 56 times, nothing new between the 11th and 20th time",
+     "change": [
+      "Let the core action change with practice: tighter, faster, a new danger or a new answer of the world after some successes"
+     ]
+    },
+    {
+     "n": 3,
+     "what": "Next to real games ours is not the weakest picture",
+     "holds": true,
+     "because": "Place 4 of 6: Rich colours and warm wood, but a beam crosses the view and half of the picture is empty desert and sky",
+     "change": []
+    },
+    {
+     "n": 4,
+     "what": "Everything that looks usable works",
+     "holds": false,
+     "because": "Hangar in Airfield is a house one cannot enter, and it does not say why; Cooler in Airfield looks as if something is inside and cannot be opened; Biplane in Airfield looks as if one could board it, but has no door, no seat and no instruments",
+     "change": [
+      "Give it a use or make it clearly scenery: Hangar in Airfield is a house one cannot enter, and it does not say why",
+      "Give it a use or make it clearly scenery: Cooler in Airfield looks as if something is inside and cannot be opened",
+      "Give it a use or make it clearly scenery: Biplane in Airfield looks as if one could board it, but has no door, no seat and no instruments"
+     ]
+    },
+    {
+     "n": 5,
+     "what": "Nothing looks like blocks, not even from close",
+     "holds": false,
+     "because": "Awning (vehicle/deck: The sun roof) looks like a prototype: it has 2 colours and materials, 3 or more tell its parts apart; Stovepipe (vehicle/deck: The stove pipe) looks like a prototype: it has 5 details, at least 9 belong to it; TipLeft (vehicle/deck: The left wing tip) looks like a prototype: it has 7 details, at least 9 belong to it; TipRight (vehicle/deck: The right wing tip) looks like a prototype: it has 7 details, at least 9 belong to it",
+     "change": [
+      "Work it out: Awning (vehicle/deck: The sun roof) looks like a prototype: it has 2 colours and materials, 3 or more tell its parts apart",
+      "Work it out: Stovepipe (vehicle/deck: The stove pipe) looks like a prototype: it has 5 details, at least 9 belong to it",
+      "Work it out: TipLeft (vehicle/deck: The left wing tip) looks like a prototype: it has 7 details, at least 9 belong to it",
+      "Work it out: TipRight (vehicle/deck: The right wing tip) looks like a prototype: it has 7 details, at least 9 belong to it",
+      "Work it out: TapeRoll (core/troubles: tape) looks like a prototype: it has 5 details, at least 9 belong to it",
+      "Work it out: BigWrench (core/troubles: big wrench) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: FoamBottle (core/troubles: foam bottle) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: EngineFire (core/troubles: Engine on fire!) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: LooseDoor (core/troubles: The door is coming off!) looks like a prototype: it has 7 details, at least 9 belong to it",
+      "Work it out: DeadEngine (core/troubles: Engine out!) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: Rattle (core/troubles: The kitchen rattles) looks like a prototype: it has 5 details, at least 9 belong to it"
+     ]
+    },
+    {
+     "n": 6,
+     "what": "Way and goal can be seen, also on a phone",
+     "holds": false,
+     "because": "On the phone it only says Get on board. The plane is half hidden behind the wooden tower at the left edge and nothing points there.",
+     "change": [
+      "Whoever joins stands in the plane with the broken spot in sight, a light beam over the place that is meant."
+     ]
+    },
+    {
+     "n": 7,
+     "what": "The promised feeling arrives without being named",
+     "holds": false,
+     "because": "Felt: curious, calm",
+     "change": [
+      "Tilt, wind and noise from the first moment, things slide over the floor, the first repair makes one part of the noise stop."
+     ]
+    }
+   ],
+   "version": 1
+  },
+  {
+   "round": 2,
+   "open": false,
+   "rows": [
+    {
+     "n": 1,
+     "what": "A fresh viewer understands after ten seconds what one does and why",
+     "holds": true,
+     "because": "\"Somebody runs about in an open flying wreck, grabs a roll of tape from the wall and presses it on a hole in the side.\" \"The plane falls apart in a storm and has to hold for 80 more seconds, a line below shows how far it is to the green field.\"",
+     "change": []
+    },
+    {
+     "n": 2,
+     "what": "The action still changes the twentieth time",
+     "holds": false,
+     "because": "\"Take the wheel\" 46 times, nothing new between the 11th and 20th time",
+     "change": [
+      "Let the core action change with practice: tighter, faster, a new danger or a new answer of the world after some successes"
+     ]
+    },
+    {
+     "n": 3,
+     "what": "Next to real games ours is not the weakest picture",
+     "holds": true,
+     "because": "Place 3 of 6: The most colours and the oddest plane of all, but a striped roof hides the people and the hole",
+     "change": []
+    },
+    {
+     "n": 4,
+     "what": "Everything that looks usable works",
+     "holds": false,
+     "because": "Hangar in Airfield is a house one cannot enter, and it does not say why; Cooler in Airfield looks as if something is inside and cannot be opened; Biplane in Airfield looks as if one could board it, but has no door, no seat and no instruments; GardenChair in Betty looks like a seat and nobody can sit on it",
+     "change": [
+      "Give it a use or make it clearly scenery: Hangar in Airfield is a house one cannot enter, and it does not say why",
+      "Give it a use or make it clearly scenery: Cooler in Airfield looks as if something is inside and cannot be opened",
+      "Give it a use or make it clearly scenery: Biplane in Airfield looks as if one could board it, but has no door, no seat and no instruments",
+      "Give it a use or make it clearly scenery: GardenChair in Betty looks like a seat and nobody can sit on it"
+     ]
+    },
+    {
+     "n": 5,
+     "what": "Nothing looks like blocks, not even from close",
+     "holds": false,
+     "because": "Awning (vehicle/deck: The sun roof) looks like a prototype: it has 2 colours and materials, 3 or more tell its parts apart; Stovepipe (vehicle/deck: The stove pipe) looks like a prototype: it has 5 details, at least 9 belong to it; TipLeft (vehicle/deck: The left wing tip) looks like a prototype: it has 7 details, at least 9 belong to it; TipRight (vehicle/deck: The right wing tip) looks like a prototype: it has 7 details, at least 9 belong to it",
+     "change": [
+      "Work it out: The striped roof is one folded plate that covers a third of the picture (film-5)",
+      "Work it out: The hole is a plain black disc (at-Cabin)",
+      "Work it out: Awning (vehicle/deck: The sun roof) looks like a prototype: it has 2 colours and materials, 3 or more tell its parts apart",
+      "Work it out: Stovepipe (vehicle/deck: The stove pipe) looks like a prototype: it has 5 details, at least 9 belong to it",
+      "Work it out: TipLeft (vehicle/deck: The left wing tip) looks like a prototype: it has 7 details, at least 9 belong to it",
+      "Work it out: TipRight (vehicle/deck: The right wing tip) looks like a prototype: it has 7 details, at least 9 belong to it",
+      "Work it out: TapeRoll (core/troubles: tape) looks like a prototype: it has 5 details, at least 9 belong to it",
+      "Work it out: BigWrench (core/troubles: big wrench) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: FoamBottle (core/troubles: foam bottle) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: EngineFire (core/troubles: Engine on fire!) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: LooseDoor (core/troubles: The door is coming off!) looks like a prototype: it has 7 details, at least 9 belong to it",
+      "Work it out: DeadEngine (core/troubles: Engine out!) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: Rattle (core/troubles: The kitchen rattles) looks like a prototype: it has 5 details, at least 9 belong to it"
+     ]
+    },
+    {
+     "n": 6,
+     "what": "Way and goal can be seen, also on a phone",
+     "holds": true,
+     "because": "The card says grab the tape first, the button stands at the tape and the sign over the hole, the line below shows the green field as the goal.",
+     "change": []
+    },
+    {
+     "n": 7,
+     "what": "The promised feeling arrives without being named",
+     "holds": false,
+     "because": "Felt: tense, amused, a little lost in the film",
+     "change": [
+      "Let the plane tip visibly while one works, let loose things slide with it, and start a second trouble before the first is mended. Keep the camera inside, not behind the roof."
+     ]
+    }
+   ],
+   "version": 4
+  }
+ ]
+}

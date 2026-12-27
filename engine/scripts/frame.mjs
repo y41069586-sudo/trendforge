@@ -104,11 +104,25 @@ const eye = c.slice(0, 3),
   ahead = [-c[5], -c[8], -c[11]];
 const air = m.air.color;
 const night = m.air.clock < 6.2 || m.air.clock > 18.8;
+// Clouds that close the sky hide its blue.
+const lid = m.air.lid;
+const mixed = (a, b, k) =>
+  [0, 2, 4]
+    .map((i) =>
+      Math.round(
+        parseInt(a.slice(i, i + 2), 16) * (1 - k) +
+          parseInt(b.slice(i, i + 2), 16) * k,
+      )
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("");
+const blue = night ? air : "3fa9ff";
 const job = {
   size: [width, Math.round((width * H) / W)],
   samples: Number(process.env.SAMPLES ?? 14),
   bounces: Number(process.env.BOUNCES ?? 4),
-  sky: night ? air : "3fa9ff",
+  sky: lid ? mixed(blue, lid.color, lid.much) : blue,
   horizon: air,
   density: m.air.density,
   lean: m.air.lean,

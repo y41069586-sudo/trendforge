@@ -32,6 +32,7 @@ export const coreRules = [
   "Everything that makes this one action feel good belongs in: the body moves, one hears it, the camera answers, a number or a word says how well it went. Describe all four in feedback.",
   "No shop, no goods, no daily gifts, no events, no codes, no menu, no opening flight, no second activity.",
   `At most ${size.areas} areas, together at most ${size.wide} studs across. Draw them as well as the finished game deserves, they stay.`,
+  'One scenario is called "First seconds": the first person in it joins and plays the action the game is about within ten seconds, no walking there first. Strangers see exactly these ten seconds and have to say what one does and why.',
   "Serve core, special and skill, and the look of the concept. Every other point may wait, the engine notes it as open.",
   "Write the mechanic so that it can grow later: what the full game adds comes as new values, not as another version of it.",
 ];

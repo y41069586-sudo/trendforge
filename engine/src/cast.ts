@@ -12,6 +12,7 @@ import {
 } from "./figures.ts";
 import { loadLibrary, resolveConfig } from "./library.ts";
 import { sizeOfModel, type Line } from "./models.ts";
+import type { Card } from "./steps.ts";
 import type { GameSpec } from "./spec.ts";
 import { storyScenes } from "./story.ts";
 
@@ -425,7 +426,26 @@ export function reviewFigures(
     findings.push("Two figures have the same name");
   return { findings, figures, names };
 }
-type Idea = { said: string[]; idea: unknown; look?: unknown };
+type Idea = {
+  said: string[];
+  idea: unknown;
+  look?: unknown;
+  steps?: Card[];
+};
+/** What bodies and cameras do in every step, for whoever moves them. */
+const movesIn = (o: Idea) =>
+  o.steps
+    ? {
+        steps: o.steps.map((s) => ({
+          step: s.name,
+          hands: s.hands,
+          body: s.body,
+          camera: s.camera,
+          sound: s.sound,
+          answer: s.answer,
+        })),
+      }
+    : {};
 type Last = { answer: unknown; findings: string[] };
 export const figuresRequest = (
   o: Idea,
@@ -442,6 +462,7 @@ export const figuresRequest = (
         : "Design who lives in this game. Every figure is invented for this one idea: whoever sees it knows which game it is from. There is no stock and nothing is taken from another game.",
   customer: o.said,
   idea: o.idea,
+  ...movesIn(o),
   ...(o.look ? { look: o.look } : {}),
   figures: asked.map(
     ({ name, used, size, now, stock, lacks, again, most }) => ({
@@ -646,6 +667,7 @@ export const scenesRequest = (o: Idea, spec: GameSpec, last?: Last) => {
       : "Write the big moments of this game as scenes. Only moments that carry this idea, each one invented for it: how it goes could not be in another game. Two or three strong ones beat ten. Return an empty list if the game is better without, for example quiet ones.",
     customer: o.said,
     idea: o.idea,
+    ...movesIn(o),
     ...(o.look ? { look: o.look } : {}),
     moments: momentsOf(spec),
     models: Object.fromEntries(

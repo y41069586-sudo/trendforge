@@ -60,6 +60,14 @@ local function step(node: Instance, now: number, dt: number)
 	if going and far < 75 and math.floor(body.phase / math.pi) ~= before then
 		S.feel:Press(body.at, { kind = "soft", body = "thud", note = -20, volume = if state == "hunt" then 1 else 0.6 })
 	end
+	if going and far < S.cfg.heard and math.floor(body.phase / math.pi) ~= before then
+		local at_ = body.at + Vector3.new(0, body.tall * 0.45, 0)
+		for _, ring in S.rules.rings(S.cfg.carries, math.random) do
+			task.delay(ring.after, function()
+				S.feel:Tone(ring.tone, ring.loud * S.cfg.loud * (if state == "hunt" then 1.4 else 1), at_)
+			end)
+		end
+	end
 	if far < 200 and not player:GetAttribute("Watching") then
 		S.dread:Near(body.at, S.rules.dread(far, if mine or state == "roam" or state == "search" then state else "roam", (player:GetAttribute("Noticed") :: number?) or 0), mine)
 	end

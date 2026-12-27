@@ -87,7 +87,8 @@ return function(world: any, emulator: any)
 		return counted[name]
 	end
 	-- What the client added to the world is only there for one player.
-	local function read(): ({ any }, { any }, { any })
+	-- `eye` is where the picture is taken from.
+	local function read(eye: any?): ({ any }, { any }, { any })
 		local parts, bodies, tags, lights = {}, {}, {}, {}
 		-- A button in the look of Roblox, for games that do not draw their own.
 		local plain = if client then client.offer() else nil
@@ -153,7 +154,9 @@ return function(world: any, emulator: any)
 				owner = owner.Parent
 			end
 			if body then
-				if item.Name == "HumanoidRootPart" then
+				-- Whoever looks out of their own head does not see it, Roblox hides it then.
+				local head = item.Position + emulator.roblox.Vector3.new(0, 1.5, 0)
+				if item.Name == "HumanoidRootPart" and (not eye or (head - eye).Magnitude > 2.2) then
 					table.insert(bodies, pose(item.CFrame))
 				end
 				-- What they hold belongs to the game, the avatar comes from Roblox.
@@ -211,7 +214,7 @@ return function(world: any, emulator: any)
 	local function write(file: string, shot: Shot): number
 		client = shot.client
 		local wide, tall, bare, frame, fov, ahead = shot.wide, shot.tall, shot.bare, shot.frame, shot.fov, shot.ahead
-		local parts, bodies, tags, lights = read()
+		local parts, bodies, tags, lights = read(shot.frame.Position)
 		local drawings = {}
 		for _, p in parts do
 			if p.drawn and not drawings[tostring(p.drawn)] then
@@ -254,6 +257,7 @@ return function(world: any, emulator: any)
 		local air = light:FindFirstChildOfClass("Atmosphere")
 		local grade = light:FindFirstChildOfClass("ColorCorrectionEffect")
 		local sky = light:FindFirstChildOfClass("Sky")
+		local lid = world.workspace.Terrain:FindFirstChildOfClass("Clouds")
 		local lean = if sky then sky.SkyboxOrientation else nil
 		local studs = client.system("world/studs")
 		-- Which figure a mesh belongs to: near and far it is another one (src/phone.ts).
@@ -276,7 +280,7 @@ return function(world: any, emulator: any)
 			view = { wide, tall },
 			ahead = { ahead.X, ahead.Z },
 			camera = { at = pose(frame), fov = fov },
-			air = { density = if air then air.Density else nil, lean = if lean then { lean.X, lean.Y, lean.Z } else nil, color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime, saturation = grade and grade.Saturation or 0, inside = (light.Ambient.R + light.Ambient.G + light.Ambient.B) / 3, exposure = light.ExposureCompensation, contrast = grade and grade.Contrast or 0,
+			air = { lid = if lid then { color = lid.Color:ToHex(), much = lid.Cover * lid.Density } else nil, density = if air then air.Density else nil, lean = if lean then { lean.X, lean.Y, lean.Z } else nil, color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime, saturation = grade and grade.Saturation or 0, inside = (light.Ambient.R + light.Ambient.G + light.Ambient.B) / 3, exposure = light.ExposureCompensation, contrast = grade and grade.Contrast or 0,
 				-- How far shadows are open, measured against the colour of the air.
 				open = if air then (light.OutdoorAmbient.R + light.OutdoorAmbient.G + light.OutdoorAmbient.B) / math.max(0.05, air.Color.R + air.Color.G + air.Color.B) else nil },
 			screen = screen,

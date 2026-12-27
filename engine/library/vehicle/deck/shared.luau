@@ -379,6 +379,19 @@ function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }
 	s.x += s.vx * math.cos(math.rad(s.heading)) * dt
 	return event
 end
+-- Begins on the way instead of on the ground: engines warm, wheels in, the autopilot
+-- holds it level until somebody takes over.
+function M.aloft(s: State, share: number, distance: number, c: Config)
+	local height, speed = math.min(320, c.ceiling * 0.55), math.max(c.cruise * 0.85, c.stall * 1.5)
+	s.x, s.y, s.top, s.vx = distance * math.clamp(share, 0, 90) / 100, height, height, speed
+	s.ground, s.flown, s.brake, s.phase = false, true, false, "flying"
+	s.gear, s.gearWanted, s.throttle = 0, 0, 0.6
+	s.pitch = M.level(speed, 0, 0, c)
+	for _, e in s.engines do
+		e.on, e.rpm = true, 0.12 + 0.88 * s.throttle
+	end
+	s.auto.on, s.auto.thrust, s.auto.route, s.auto.height, s.auto.speed = true, true, true, height, speed
+end
 -- Whoever flies past the last strip gets it once more, further on.
 function M.again(strips: { Strip }, x: number, far: number): boolean
 	local last = strips[#strips]

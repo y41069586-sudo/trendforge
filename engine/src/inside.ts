@@ -5,6 +5,8 @@
  * its own (world/handles), and what cannot get one is named.
  */
 import { z } from "zod";
+import { thingAt } from "./detail.ts";
+import type { Edit } from "./edits.ts";
 import type { GameSpec } from "./spec.ts";
 
 type Kind =
@@ -114,9 +116,12 @@ export function usables(spec: GameSpec): Usable[] {
       if (!kind || (p.y ?? 0) > reach.high) continue;
       const size = reachOf(site.models?.[p.model] ?? []) * (p.scale ?? 1);
       const answer = answers.find((a) => a.model === p.model);
-      const spot = spots.find(
-        ([, at]) =>
-          Math.hypot(at[0] - p.at[0], at[1] - p.at[1]) < size + reach.spot,
+      const large = ["vehicle", "house", "door"].includes(kind);
+      const spot = spots.find(([name, at]) =>
+        large
+          ? Math.hypot(at[0] - p.at[0], at[1] - p.at[1]) < size + reach.spot
+          : // The chair beside the stove is not what one uses at the stove.
+            thingAt(spec, r.id, name)?.name === p.model,
       );
       const use = answer
         ? "answers: " + answer.act
@@ -340,4 +345,24 @@ export async function enliven<T extends GameSpec>(
   }
   // Then the check names what stays silent, nothing is made up here.
   return { spec: now, answers: kept };
+}
+
+/** The same as small changes, for a game that is changed version by version. */
+export function handlesEdits(spec: GameSpec, answers: Answers): Edit[] {
+  const next = answering(spec, answers);
+  if (next === spec) return [];
+  return next.systems.flatMap((s): Edit[] => {
+    const old = spec.systems.find((o) => o.id === s.id);
+    const what = s.id === "world/handles" ? "Everything answers" : s.id;
+    if (!old) return [{ at: ["systems"], what, add: s }];
+    return s.id === "world/handles"
+      ? [
+          {
+            at: ["systems", s.id, "config", "things"],
+            what,
+            set: s.config?.things,
+          },
+        ]
+      : [];
+  });
 }

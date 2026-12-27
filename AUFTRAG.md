@@ -12,7 +12,7 @@ Lies zuerst `UEBERGABE.md`, dann `CLAUDE.md`, dann in `PLAN.md` nur Kapitel 6 un
 - [x] **D** Recherche und Fragen (27.12., zehn Sätze in `engine/concepts/fragen/`, Website-Weg lokal im Browser geprüft, ohne bezahltes Modell)
 - [ ] **E** Design
 - [ ] **F** Der Kern und sein Tor
-- [ ] **G** Jeder Schritt ist ausgearbeitet
+- [x] **G** Jeder Schritt ist ausgearbeitet
 - [ ] **H** Alles hat ein Innenleben
 - [ ] **I** Licht und Ton
 - [ ] **J** Laden, Lobby und die ersten zwei Minuten

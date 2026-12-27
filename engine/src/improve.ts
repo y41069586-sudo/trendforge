@@ -15,7 +15,7 @@ import {
   specOf,
   type Tools,
 } from "./changes.ts";
-import { applyEdits, broken, show } from "./edits.ts";
+import { applyEdits, broken, type Edit, show } from "./edits.ts";
 import { type Entry, type Hands, handsIn, workbench } from "./bench.ts";
 import type { Concept } from "./concept.ts";
 import { maxRounds, type Passed, worst } from "./gate.ts";
@@ -29,6 +29,8 @@ import {
   reviewCritique,
   taught,
 } from "./eyes.ts";
+
+import { enliven, handlesEdits } from "./inside.ts";
 import type { GameSpec } from "./spec.ts";
 import { dullWish, longest, reviewVisits, type Visit } from "./stranger.ts";
 import { craftFor } from "./techniques.ts";
@@ -125,27 +127,45 @@ export async function benchGame(
   },
 ): Promise<{ game: Game; diary: Entry[]; done: boolean; findings: string[] }> {
   const before = specOf(folder, start);
-  const { spec, edits, diary, done } = await workbench(
-    {
-      ask: (data) => tools.ask("director", data),
-      hands: tools.hands ?? handsIn(tools.dir),
-      dir: tools.dir,
-      said: start.said,
-      idea: ideaIn(folder, before),
-      ...(tools.sheet ? { sheet: tools.sheet } : {}),
-      ...(tools.wanted?.length ? { wanted: tools.wanted } : {}),
-      ...(tools.rounds ? { rounds: tools.rounds } : {}),
-    },
-    before,
-  );
-  if (!edits.length) return { game: start, diary, done, findings: [] };
-  const hurt = start.kept.filter((k) => broken(k, before, spec).length);
-  const { findings, gates, scenarios } = await tools.build(spec, "bench");
-  const all = [
-    ...hurt.map((k) => "This was praised and may not change: " + k.what),
-    ...findings,
-  ];
-  if (all.length) return { game: start, diary, done, findings: all };
+  let spec = before;
+  let wanted = tools.wanted;
+  let done = false;
+  let all: string[] = [];
+  let checks: { gates: number; scenarios: number } | undefined;
+  const edits: Edit[][] = [];
+  const diary: Entry[] = [];
+  // What the checks refuse goes back to the bench once, with the reason.
+  for (let go = 0; go < 2; go++) {
+    const bench = await workbench(
+      {
+        ask: (data) => tools.ask("director", data),
+        hands: tools.hands ?? handsIn(tools.dir),
+        dir: go ? join(tools.dir, "again") : tools.dir,
+        said: start.said,
+        idea: ideaIn(folder, before),
+        ...(tools.sheet ? { sheet: tools.sheet } : {}),
+        ...(wanted?.length ? { wanted } : {}),
+        ...(tools.rounds ? { rounds: tools.rounds } : {}),
+      },
+      spec,
+    );
+    diary.push(...bench.diary);
+    done = bench.done;
+    if (!bench.edits.length) break;
+    edits.push(...bench.edits);
+    spec = bench.spec;
+    const hurt = start.kept.filter((k) => broken(k, before, spec).length);
+    const { findings, gates, scenarios } = await tools.build(spec, "bench");
+    checks = { gates: gates.length, scenarios };
+    all = [
+      ...hurt.map((k) => "This was praised and may not change: " + k.what),
+      ...findings,
+    ];
+    if (!all.length) break;
+    wanted = all.map((f) => "The checks refuse your version: " + f);
+  }
+  if (!edits.length || all.length)
+    return { game: start, diary, done, findings: all };
   const de = start.language === "de";
   let game = start;
   const changed = diary.filter((d) => d.changed.length);
@@ -171,7 +191,7 @@ export async function benchGame(
           edits: list,
           shown: show(from, next, list, de),
           // Only the last one went through all checks.
-          ...(last ? { checks: { gates: gates.length, scenarios } } : {}),
+          ...(last && checks ? { checks } : {}),
           digest: digestOf(next),
         },
       ],
@@ -180,6 +200,44 @@ export async function benchGame(
   return { game, diary, done, findings: [] };
 }
 
+/** Everything that looks usable and does nothing gets an answer, as a version of its own. */
+export async function liveGame(
+  folder: string,
+  start: Game,
+  tools: Tools,
+): Promise<Game> {
+  const before = specOf(folder, start);
+  const { answers } = await enliven(before, ideaIn(folder, before), (data) =>
+    tools.ask("resident", data),
+  );
+  const list = handlesEdits(before, answers);
+  if (!list.length) return start;
+  const next = applyEdits(before, list).spec;
+  const { findings, gates, scenarios } = await tools.build(next, "live");
+  if (findings.length) return start;
+  const de = start.language === "de";
+  const n = start.versions.length + 1;
+  return {
+    ...start,
+    current: n,
+    versions: [
+      ...start.versions,
+      {
+        n,
+        from: start.current,
+        wish: de ? "Alles antwortet" : "Everything answers",
+        title: answers.things
+          .map((t) => t.model)
+          .join(", ")
+          .slice(0, 70),
+        edits: list,
+        shown: show(before, next, list, de),
+        checks: { gates: gates.length, scenarios },
+        digest: digestOf(next),
+      },
+    ],
+  };
+}
 /**
  * Sends a finished core through the gate. As long as it stays shut the director
  * works on the three worst rows, every change a version of its own.
@@ -192,14 +250,29 @@ export async function gateGame(
   },
   save: (game: Game, all: Passed[]) => void = () => {},
   before: Passed[] = [],
-): Promise<{ game: Game; all: Passed[] }> {
+): Promise<{ game: Game; all: Passed[]; findings: string[] }> {
   let game = start;
   const all = [...before];
   for (;;) {
-    const passed = await tools.pass(specOf(folder, game), all.length + 1);
-    all.push(passed);
+    // Stopped in between: the same version need not be looked at again.
+    const last = all.at(-1);
+    const passed =
+      last?.version === game.current
+        ? last
+        : {
+            ...(await tools.pass(specOf(folder, game), all.length + 1)),
+            version: game.current,
+          };
+    if (passed !== last) all.push(passed);
     save(game, all);
-    if (passed.open || all.length >= maxRounds) return { game, all };
+    if (passed.open || all.length >= maxRounds)
+      return { game, all, findings: [] };
+    // Dead things need no director, only somebody who knows this world.
+    const lively = await liveGame(folder, game, tools);
+    if (lively.current !== game.current) {
+      game = lively;
+      save(game, all);
+    }
     const next = await benchGame(folder, game, {
       ...tools,
       dir: join(tools.dir, String(all.length)),
@@ -207,7 +280,8 @@ export async function gateGame(
       rounds: tools.rounds ?? 3,
     });
     // Without a change the next look would say the same.
-    if (next.game.current === game.current) return { game, all };
+    if (next.findings.length || next.game.current === passed.version)
+      return { game, all, findings: next.findings };
     game = next.game;
     save(game, all);
   }

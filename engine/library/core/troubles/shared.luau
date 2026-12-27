@@ -78,6 +78,13 @@ function M.choose(s: State, kinds: { Kind }, way: number, dice: () -> number): (
 end
 export type Plan = { at: number, kind: string, spot: string, flight: number }
 -- Moments that are due. Each happens once.
+function M.behind(s: State, script: { Plan }, way: number)
+	for i, m in script do
+		if m.at < way - 1 then
+			s.done[i] = true
+		end
+	end
+end
 function M.due(s: State, script: { Plan }, way: number, flight: number): { Plan }
 	local out = {}
 	for i, m in script do

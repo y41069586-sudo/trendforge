@@ -57,4 +57,21 @@ end
 function M.slipped(since: number, far: number): boolean
 	return since < 0.9 and far < 26
 end
+-- What a ring of keys, a chain or bells give at one step: half tones, how loud and
+-- after how many seconds. Never twice the same.
+function M.rings(kind: string, chance: () -> number): { { tone: number, loud: number, after: number } }
+	local kinds: { [string]: { low: number, wide: number, many: number, long: number } } = {
+		keys = { low = 26, wide = 11, many = 4, long = 0.16 },
+		chain = { low = 4, wide = 7, many = 3, long = 0.2 },
+		bells = { low = 19, wide = 5, many = 2, long = 0.1 },
+	}
+	local k = kinds[kind]
+	local out = {}
+	if k then
+		for i = 1, k.many do
+			table.insert(out, { tone = k.low + math.floor(chance() * k.wide), loud = 0.55 + 0.45 * chance(), after = (i - 1 + chance() * 0.6) / k.many * k.long })
+		end
+	end
+	return out
+end
 return M

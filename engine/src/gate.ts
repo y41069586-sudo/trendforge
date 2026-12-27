@@ -6,8 +6,9 @@
  * says what does not hold. Knows no genre and no single game.
  */
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import sharp from "sharp";
 import { z } from "zod";
 import type { Bar } from "./bar.ts";
 import type { Concept } from "./concept.ts";
@@ -23,12 +24,15 @@ import type { Visit } from "./stranger.ts";
 export const maxRounds = 6;
 const line = (min: number, max: number) => z.string().trim().min(min).max(max);
 
-/** One picture a second of the scenario that shows the core action. */
+/** What a new player goes through first. Its first person is the one one sees. */
+const first = /^first seconds/i;
+/** One picture a second of the first seconds, otherwise of the core action. */
 export function filmOf(spec: GameSpec, scenario?: string): Shot[] {
   const list = spec.scenarios ?? [];
+  const opening = list.findIndex((s) => first.test(s.name));
   const n = Math.max(
     0,
-    list.findIndex((s) => s.name === scenario),
+    opening < 0 ? list.findIndex((s) => s.name === scenario) : opening,
   );
   if (!list.length) return [];
   return Array.from({ length: 10 }, (_, i) => ({
@@ -145,7 +149,12 @@ export const Order = z.strictObject({
   ),
 });
 /** Ours among the real ones, under names that give nothing away. */
-export function lineup(ours: string, bar: Bar, dir: string, round: number) {
+export async function lineup(
+  ours: string,
+  bar: Bar,
+  dir: string,
+  round: number,
+) {
   mkdirSync(dir, { recursive: true });
   const all = [ours, ...bar.hits.slice(0, 5).map((h) => h.file)].map(
     (file) => ({
@@ -156,12 +165,19 @@ export function lineup(ours: string, bar: Bar, dir: string, round: number) {
     }),
   );
   all.sort((a, b) => a.key.localeCompare(b.key));
-  return all.map(({ file }, i) => {
-    const name = "picture-" + "abcdef"[i];
-    const copy = join(dir, `${round}-${name}.png`);
-    copyFileSync(file, copy);
-    return { name, file: copy, own: file === ours };
-  });
+  return Promise.all(
+    all.map(async ({ file }, i) => {
+      const name = "picture-" + "abcdef"[i];
+      const copy = join(dir, `${round}-${name}.png`);
+      // Black bars, size and sharpness would give away which one is ours.
+      const cut = await sharp(file)
+        .trim({ background: "#000000", threshold: 18 })
+        .toBuffer()
+        .catch(() => file);
+      await sharp(cut).resize(480, 270, { fit: "cover" }).png().toFile(copy);
+      return { name, file: copy, own: file === ours };
+    }),
+  );
 }
 export const orderRequest = (pictures: { name: string; file: string }[]) => ({
   task: "These are pictures of different games. Order them from the one you would click first to the one you would scroll past. Judge light, shapes, how full and how cared for it looks, and whether one sees what it is about.",
@@ -179,7 +195,13 @@ export type Row = {
   /** What has to change, for the next round. */
   change: string[];
 };
-export type Passed = { round: number; open: boolean; rows: Row[] };
+export type Passed = {
+  round: number;
+  open: boolean;
+  rows: Row[];
+  /** Which version of the game went through. */
+  version?: number;
+};
 export const conditions = [
   "A fresh viewer understands after ten seconds what one does and why",
   "The action still changes the twentieth time",
@@ -426,7 +448,7 @@ export async function goThrough(
     );
     const own = seen.find((p) => p.name === "film-4") ?? seen[0];
     if (o.bar && o.bar.hits.length >= 2) {
-      const row = lineup(own.file, o.bar, join(dir, "beside"), round);
+      const row = await lineup(own.file, o.bar, join(dir, "beside"), round);
       const names = row.map((p) => p.name).sort();
       const { order, lift } = await valid(
         Order.refine(

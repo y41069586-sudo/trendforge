@@ -1418,6 +1418,9 @@ function S:Start()
 	S.ready = true
 	if plan then
 		aboard(true)
+	else
+		-- Whoever is on board before this screen stands may have missed the plan.
+		S.net:Request("deck-late", {})
 	end
 	RunService:BindToRenderStep("RisebrickDeck", Enum.RenderPriority.Camera.Value + 2, function(dt: number)
 		if not S.away then

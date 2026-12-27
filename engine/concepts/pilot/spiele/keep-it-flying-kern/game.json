@@ -1,0 +1,477 @@
+{
+ "title": "Keep It Flying!",
+ "said": [
+  "Ein komplettes Flugzeug-Spiel: Du bist Pilot. Du stehst zu Hause auf (Animation), gehst zum Auto und fährst zum Flughafen, über dir fliegen Flugzeuge. Du gehst rein, checkst ein und musst viele interaktive Sachen machen, dann gehst du ins Flugzeug mit gutem Design. Echte Flugphysik mit Knöpfen, Throttle, Gear und allem, was man braucht. Leute füttern, Notlandung, tanken, landen. Mit Story, Lobby und den Stufen Easy, Medium und Hard."
+ ],
+ "language": "de",
+ "current": 5,
+ "versions": [
+  {
+   "n": 1,
+   "title": "Keep It Flying!",
+   "base": "spec.json",
+   "numbers": {
+    "unit": "repairs",
+    "repeat": 12,
+    "minutes": 20,
+    "slow": {
+     "progress": 1,
+     "coins": 0
+    },
+    "fast": {
+     "progress": 3,
+     "coins": 0
+    },
+    "why": "Something new breaks every nine seconds at level two. Alone somebody mends one in about twelve seconds, a crew of four with split tools about three.",
+    "goals": [
+     {
+      "what": "The fixed emergencies of a flight",
+      "by": "repeats",
+      "values": [
+       6,
+       45,
+       60,
+       74
+      ],
+      "again": false,
+      "gives": "A first hole, then a dead engine, a bending wing and stuck wheels, always at the same place on the way",
+      "in": "core/troubles.script"
+     },
+     {
+      "what": "New kinds of trouble on the way",
+      "by": "progress",
+      "values": [
+       14,
+       20,
+       25,
+       35
+      ],
+      "again": false,
+      "gives": "Fire, a leak, a bending wing and dead engines join in",
+      "in": "core/troubles.kinds"
+     }
+    ]
+   },
+   "digest": "5dde5227c2399a32"
+  },
+  {
+   "n": 2,
+   "from": 1,
+   "wish": "Die Regie hat hingeschaut",
+   "title": "Mitten im Flug anfangen, Keine Ruhe am Anfang, Was sicher passiert, Da",
+   "say": "The first flight begins in the middle of the storm with everybody on board. The first hole tears open next to where one stands, the tape hangs opposite. The airfield comes back after the first landing.",
+   "edits": [
+    {
+     "at": [
+      "systems",
+      "vehicle/deck",
+      "config",
+      "aloft"
+     ],
+     "what": "Mitten im Flug anfangen",
+     "set": 48
+    },
+    {
+     "at": [
+      "systems",
+      "core/troubles",
+      "config",
+      "quiet"
+     ],
+     "what": "Keine Ruhe am Anfang",
+     "set": 2
+    },
+    {
+     "at": [
+      "systems",
+      "core/troubles",
+      "config",
+      "script"
+     ],
+     "what": "Was sicher passiert",
+     "set": [
+      {
+       "at": 48.4,
+       "kind": "hole",
+       "spot": "Hole3"
+      },
+      {
+       "at": 56,
+       "kind": "wing",
+       "spot": "WingLeft"
+      },
+      {
+       "at": 66,
+       "kind": "engine",
+       "spot": "MotorRight"
+      },
+      {
+       "at": 80,
+       "kind": "gear",
+       "spot": "GearBox"
+      }
+     ]
+    },
+    {
+     "at": [
+      "systems",
+      "vehicle/deck",
+      "config",
+      "rough"
+     ],
+     "what": "Das Gewitter von Anfang an",
+     "set": [
+      {
+       "from": 49,
+       "to": 71,
+       "strength": 26
+      }
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Betty",
+      "area",
+      "spots",
+      "RackTape"
+     ],
+     "what": "Klebeband beim Einstieg",
+     "set": [
+      6,
+      6.4,
+      3.4,
+      90
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Betty",
+      "area",
+      "spots",
+      "RackFoam"
+     ],
+     "what": "Löscher vorn",
+     "set": [
+      6,
+      -10,
+      3.4,
+      90
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "what": "Mitten im Flug anfangen",
+     "from": "–",
+     "to": "48"
+    },
+    {
+     "what": "Keine Ruhe am Anfang",
+     "from": "6",
+     "to": "2"
+    },
+    {
+     "what": "Was sicher passiert",
+     "from": "[{\"at\":6,\"kind\":\"hole\",\"spot\":\"Hole1\"},{\"at\":45,\"kind\":\"engine\",\"spot\":\"MotorRi…",
+     "to": "[{\"at\":48.4,\"kind\":\"hole\",\"spot\":\"Hole3\"},{\"at\":56,\"kind\":\"wing\",\"spot\":\"WingLe…"
+    },
+    {
+     "what": "Das Gewitter von Anfang an",
+     "from": "[{\"from\":51,\"to\":71,\"strength\":26}]",
+     "to": "[{\"from\":49,\"to\":71,\"strength\":26}]"
+    },
+    {
+     "what": "Klebeband beim Einstieg",
+     "from": "-10",
+     "to": "6.4"
+    },
+    {
+     "what": "Löscher vorn",
+     "from": "6.4",
+     "to": "-10"
+    }
+   ],
+   "digest": "cf492c1d19988ce7"
+  },
+  {
+   "n": 3,
+   "from": 2,
+   "wish": "Die Regie hat hingeschaut",
+   "title": "Schon in der Luft, Schon in der Luft, Schon in der Luft, Schon in der ",
+   "say": "The first flight begins in the middle of the storm with everybody on board. The first hole tears open next to where one stands, the tape hangs opposite. The airfield comes back after the first landing.",
+   "edits": [
+    {
+     "at": [
+      "scenarios",
+      "One flies, one stands on the wing, one tapes the hole",
+      "steps",
+      12
+     ],
+     "what": "Schon in der Luft",
+     "remove": true
+    },
+    {
+     "at": [
+      "scenarios",
+      "One flies, one stands on the wing, one tapes the hole",
+      "steps",
+      11
+     ],
+     "what": "Schon in der Luft",
+     "remove": true
+    },
+    {
+     "at": [
+      "scenarios",
+      "One flies, one stands on the wing, one tapes the hole",
+      "steps",
+      10
+     ],
+     "what": "Schon in der Luft",
+     "remove": true
+    },
+    {
+     "at": [
+      "scenarios",
+      "One flies, one stands on the wing, one tapes the hole",
+      "steps",
+      9
+     ],
+     "what": "Schon in der Luft",
+     "remove": true
+    },
+    {
+     "at": [
+      "scenarios",
+      "One flies, one stands on the wing, one tapes the hole",
+      "steps",
+      5
+     ],
+     "what": "Schon in der Luft",
+     "remove": true
+    },
+    {
+     "at": [
+      "scenarios",
+      "One flies, one stands on the wing, one tapes the hole",
+      "steps",
+      4
+     ],
+     "what": "Schon in der Luft",
+     "remove": true
+    },
+    {
+     "at": [
+      "scenarios",
+      "One flies, one stands on the wing, one tapes the hole",
+      "steps",
+      3
+     ],
+     "what": "Schon in der Luft",
+     "remove": true
+    }
+   ],
+   "shown": [
+    {
+     "what": "Schon in der Luft",
+     "from": "da",
+     "to": "weg"
+    },
+    {
+     "what": "Schon in der Luft",
+     "from": "da",
+     "to": "weg"
+    },
+    {
+     "what": "Schon in der Luft",
+     "from": "da",
+     "to": "weg"
+    },
+    {
+     "what": "Schon in der Luft",
+     "from": "da",
+     "to": "weg"
+    },
+    {
+     "what": "Schon in der Luft",
+     "from": "da",
+     "to": "weg"
+    },
+    {
+     "what": "Schon in der Luft",
+     "from": "da",
+     "to": "weg"
+    },
+    {
+     "what": "Schon in der Luft",
+     "from": "da",
+     "to": "weg"
+    }
+   ],
+   "digest": "54dee2a6d92a6915"
+  },
+  {
+   "n": 4,
+   "from": 3,
+   "wish": "Die Regie hat hingeschaut",
+   "title": "Die ersten Sekunden",
+   "say": "The first flight begins in the middle of the storm with everybody on board. The first hole tears open next to where one stands, the tape hangs opposite. The airfield comes back after the first landing.",
+   "edits": [
+    {
+     "at": [
+      "scenarios"
+     ],
+     "what": "Die ersten Sekunden",
+     "add": {
+      "name": "First seconds",
+      "steps": [
+       {
+        "do": "join",
+        "who": "Ann"
+       },
+       {
+        "do": "join",
+        "who": "Ben"
+       },
+       {
+        "do": "join",
+        "who": "Cem"
+       },
+       {
+        "do": "wait",
+        "seconds": 1.4
+       },
+       {
+        "do": "expect",
+        "who": "Ann",
+        "attribute": "Aboard",
+        "value": true
+       },
+       {
+        "do": "expect",
+        "attribute": "Flight",
+        "value": "flying"
+       },
+       {
+        "do": "use",
+        "who": "Ann",
+        "at": "Betty/Spot_RackTape"
+       },
+       {
+        "do": "expect",
+        "who": "Ann",
+        "attribute": "Tool",
+        "value": "tape"
+       },
+       {
+        "do": "use",
+        "who": "Ann",
+        "at": "Workspace/Troubles/Trouble_hole"
+       },
+       {
+        "do": "wait",
+        "seconds": 0.6
+       },
+       {
+        "do": "expect",
+        "who": "Ann",
+        "attribute": "Fixes",
+        "op": "min",
+        "value": 1
+       },
+       {
+        "do": "wait",
+        "seconds": 5
+       }
+      ]
+     }
+    }
+   ],
+   "shown": [
+    {
+     "what": "Die ersten Sekunden",
+     "from": "–",
+     "to": "neu"
+    }
+   ],
+   "checks": {
+    "gates": 14,
+    "scenarios": 2
+   },
+   "digest": "c2f2d19adf4b44f1"
+  },
+  {
+   "n": 5,
+   "from": 4,
+   "wish": "Alles antwortet",
+   "title": "Hangar, Cooler, Biplane, GardenChair",
+   "edits": [
+    {
+     "at": [
+      "systems"
+     ],
+     "what": "Everything answers",
+     "add": {
+      "id": "world/handles",
+      "config": {
+       "things": [
+        {
+         "model": "Hangar",
+         "act": "locked",
+         "verb": "Pull the gate",
+         "says": [
+          "Chained up. A note says: Back when Betty is paid off.",
+          "The date on the note is from nineteen years ago."
+         ]
+        },
+        {
+         "model": "Cooler",
+         "act": "open",
+         "verb": "Open the lid",
+         "says": [
+          "Three lemonades and a roll of silver tape.",
+          "Somebody wrote on the tape: not for the sandwiches!"
+         ]
+        },
+        {
+         "model": "Biplane",
+         "act": "knock",
+         "verb": "Knock on the wing",
+         "says": [
+          "Dusty. The name under the seat is Alberta.",
+          "That was Betty's little sister. She gave her both wing tips."
+         ]
+        },
+        {
+         "model": "GardenChair",
+         "act": "sit",
+         "verb": "Sit down",
+         "says": [
+          "Seat 2A, says a bit of tape. There is no 1A."
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "shown": [
+    {
+     "what": "Everything answers",
+     "from": "–",
+     "to": "neu"
+    }
+   ],
+   "checks": {
+    "gates": 14,
+    "scenarios": 2
+   },
+   "digest": "0043a24230d20f51"
+  }
+ ],
+ "kept": []
+}

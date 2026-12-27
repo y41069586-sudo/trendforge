@@ -138,6 +138,12 @@ local function begin()
 	table.insert(S.strips, S.goal)
 	S.fly = S.rules.new(S.cfg.engines)
 	S.over, S.checked, S.halt = false, 0, nil
+	-- Only the very first flight begins up there, after that one knows the way.
+	S.waits = S.flight == 0 and S.cfg.aloft > 0 and not S.flew
+	if S.waits then
+		S.rules.aloft(S.fly, S.cfg.aloft, S.cfg.distance, S.cfg)
+		S.checked = #S.cfg.checks
+	end
 	S.flags = {}
 	for i, row in S.cfg.buttons do
 		S.flags[i] = if row.check > 0 and row.check <= #S.cfg.checks then false elseif row.does == "system" then true else row.on
@@ -674,6 +680,13 @@ function S:Init(cfg: any, ctx: any)
 	begin()
 	S.net:Bind("deck", { what = { kind = "string", max = 12 }, value = { kind = "number", min = 0, max = 12 } }, drive)
 	S.net:Bind("deck-press", { index = { kind = "number", min = 1, max = 64 }, way = { kind = "number", min = -1, max = 1 } }, button)
+	S.net:Bind("deck-late", {}, function(p: Player)
+		if crew[p] then
+			S.net:Send(p, "deck-plan", plan())
+			S.net:Send(p, "deck-state", state())
+		end
+		return true
+	end)
 	S.net:Bind("stick", { x = { kind = "number", min = -1, max = 1 }, y = { kind = "number", min = -1, max = 1 } }, function(p, d)
 		if S:Pilot() ~= p then
 			return false
@@ -780,6 +793,28 @@ function S:Start()
 	end
 	ready()
 	S.Reset:Connect(ready)
+	if S.cfg.aloft > 0 then
+		-- Whoever joins while it flies stands on board at once.
+		local function drop(p: Player)
+			task.defer(function()
+				if not S.story and S.fly.phase == "flying" and not S.over and not crew[p] then
+					put(p, S.cabin.CFrame * aside(table.find(Players:GetPlayers(), p) or 1))
+				end
+			end)
+		end
+		local function meet(p: Player)
+			p.CharacterAdded:Connect(function()
+				drop(p)
+			end)
+			if p.Character then
+				drop(p)
+			end
+		end
+		Players.PlayerAdded:Connect(meet)
+		for _, p in Players:GetPlayers() do
+			meet(p)
+		end
+	end
 	local passed, sent, led = 0, 0, 0
 	local told = false
 	while true do
@@ -792,6 +827,15 @@ function S:Start()
 		end
 		if S.over then
 			continue
+		end
+		if S.waits then
+			-- Without anybody on board it hangs in the air and waits.
+			if #S:Crew() == 0 then
+				continue
+			end
+			S.waits, S.flew = false, true
+			S.net:Send("all", "deck-up", {})
+			S.Lifted:Fire(S:Crew())
 		end
 		local f = S.fly
 		local pilot = S:Pilot() ~= nil

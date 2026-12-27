@@ -441,7 +441,7 @@ export async function generate(
   const dir = join(options.base ?? join(root, "out"), id);
   mkdirSync(dir, { recursive: true });
   const save = (file: string, obj: unknown) =>
-    writeFileSync(join(dir, file), JSON.stringify(obj, null, 2));
+    writeFileSync(join(dir, file), typeof obj === "string" ? obj : JSON.stringify(obj, null, 2));
   const calls: Event[] = [];
   let round = 0,
     inputTokens = 0,
@@ -828,6 +828,7 @@ export async function generate(
           "sculptor",
           "animator",
           "resident",
+          "listener",
           "tinker",
           "viewer",
           "judge",

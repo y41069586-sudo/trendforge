@@ -70,6 +70,15 @@ import {
   writeSheet,
   type StyleSheet,
 } from "./stylesheet.ts";
+import {
+  reviewBuilders,
+  stepPoints,
+  tellSteps,
+  unbuilt,
+  writeSteps,
+  type Card,
+  type Steps,
+} from "./steps.ts";
 import { compileWorld, grammar, readBrief } from "./world-plan.ts";
 import {
   buildingRules,
@@ -259,6 +268,20 @@ export const Blueprint = z.strictObject({
     .default([])
     .describe("What no system and no ability brings. Another agent writes it"),
   numbers: Numbers,
+  steps: z
+    .array(
+      z.strictObject({
+        step: line(2, 40).describe("Name of the card"),
+        by: z
+          .array(z.string().max(40))
+          .min(1)
+          .max(8)
+          .describe("Ids from systems, use and missing that make it happen"),
+      }),
+    )
+    .max(24)
+    .default([])
+    .describe("Who builds which card of steps, every card once"),
   scenarios: z
     .array(Scenario)
     .max(4)
@@ -345,7 +368,7 @@ export function reviewBlueprint(
   answer: unknown,
   concept: Concept,
   abilities: Ability[],
-  o: Pick<Studio, "stage" | "core"> = {},
+  o: Pick<Studio, "stage" | "core" | "steps"> = {},
 ): { findings: string[]; blueprint?: Blueprint; weeks?: Record<string, Week> } {
   const parsed = Blueprint.safeParse(answer);
   if (!parsed.success)
@@ -389,6 +412,7 @@ export function reviewBlueprint(
         });
   }
   if (o.core) findings.push(...reviewGrown(b, o.core));
+  if (o.steps) findings.push(...reviewBuilders(b, o.steps.steps));
   const later = new Set(b.open.map((o) => o.point));
   const lost = points.filter((p) => !built.has(p) && !later.has(p));
   if (lost.length)
@@ -696,6 +720,7 @@ export function reviewVerdict(
   c: Concept,
   b: Blueprint,
   spec: GameSpec,
+  steps: Card[] = [],
 ) {
   const parsed = Verdict.safeParse(answer);
   if (!parsed.success)
@@ -705,7 +730,7 @@ export function reviewVerdict(
         .map((i) => i.path.join(".") + ": " + i.message),
     };
   const findings: string[] = [];
-  const points = Object.keys(pointsOf(c));
+  const points = Object.keys({ ...pointsOf(c), ...stepPoints(steps) });
   const said = parsed.data.points.map((p) => p.point);
   if (said.join() !== [...new Set(said)].join())
     findings.push("points: one point is judged twice");
@@ -746,7 +771,7 @@ export function blueprintRequest(
   o: {
     last?: Last;
     lost?: { blueprint: Blueprint; findings: string[] };
-  } & Pick<Studio, "stage" | "core" | "found" | "sheet"> = {},
+  } & Pick<Studio, "stage" | "core" | "found" | "sheet" | "steps"> = {},
 ) {
   const first = (s: string) => s.split(/(?<=\.) /)[0];
   return {
@@ -766,6 +791,11 @@ export function blueprintRequest(
     rules: [
       ...rules,
       ...(o.stage === "core" ? coreRules : o.core ? growRules : []),
+      ...(o.steps
+        ? [
+            "steps is the decided way through the game. Every card gets built: say in steps which systems and abilities make it happen, draw its place under exactly its id, and give it the action, answer, failure and second player it names. A card nobody builds makes the game unfinished.",
+          ]
+        : []),
       ...(o.sheet
         ? [
             "sheet is decided. ground.draw names its hero, its views and its traces with the exact names of the things, style stays empty.",
@@ -775,6 +805,7 @@ export function blueprintRequest(
       ...(o.stage !== "core" && wantsStory(said) ? storyRules : []),
     ],
     ...craftFor("lead", said),
+    ...(o.steps ? { steps: o.steps } : {}),
     ...(o.found ? { found: readingOf(o.found) } : {}),
     ...(o.core ? { core: { blueprint: o.core.blueprint } } : {}),
     ready: {
@@ -809,6 +840,7 @@ function levelRequest(
   last?: { world: unknown; findings: string[] },
   bar?: Bar,
   said: string[] = [],
+  steps: Card[] = [],
 ) {
   return {
     task: last
@@ -824,6 +856,19 @@ function levelRequest(
         }
       : {}),
     ...(storyMap(b.systems) ? { story: storyMap(b.systems) } : {}),
+    ...(steps.length
+      ? {
+          steps: steps.map((s) => ({
+            place: s.place,
+            thing: s.thing,
+            hands: s.hands,
+            where: s.where,
+            way: s.way,
+            light: s.light,
+            answer: s.answer,
+          })),
+        }
+      : {}),
     learned: verdictsFor("map"),
     ...craftFor("map", said),
     ...hitsOf(bar),
@@ -917,11 +962,12 @@ export function compareRequest(
   b: Blueprint,
   spec: GameSpec,
   last?: Last,
+  steps: Card[] = [],
 ) {
   const site = spec.world?.site;
   return {
     task: "You did not build this. Read the concept point by point next to the finished game and say what of it a player would really meet. Believe only what is in game, not what the blueprint intended. A sentence in a description is not a feature.",
-    points: pointsOf(c),
+    points: { ...pointsOf(c), ...stepPoints(steps) },
     game: {
       ...(site ? gameFacts(spec) : { title: spec.meta.title }),
       rooms: spec.world?.rooms.map((r) => ({
@@ -981,6 +1027,8 @@ export type Studio = {
   stage?: "core";
   /** The approved core the rest is built around. */
   core?: Core;
+  /** The way through the game, one card for every step. */
+  steps?: Steps;
   /** The version of the core action that was tried and won, and its numbers. */
   take?: { take: Take; numbers?: TakeNumbers; because: string };
   folder: string;
@@ -1000,6 +1048,7 @@ export type Studio = {
       | "sculptor"
       | "animator"
       | "resident"
+      | "listener"
       | "tinker"
       | "viewer"
       | "judge"
@@ -1080,7 +1129,7 @@ async function drawMap(
   for (let i = 0; i < maxDrafts; i++) {
     const answer = (await o.ask(
       "level-builder",
-      levelRequest(dressed(o), b, ways, last, o.bar, o.said),
+      levelRequest(dressed(o), b, ways, last, o.bar, o.said, o.steps?.steps),
     )) as { world?: unknown; change?: unknown };
     // Asked again with its own short words. Unpacked kits are thousands of lines.
     let drawn = answer.world;
@@ -1259,6 +1308,20 @@ export async function designGame(
       o.take = { take: chosen, because, ...(numbers ? { numbers } : {}) };
     o.save("takes.json", { because, chosen: chosen?.name, tried });
   }
+  // The whole way through the game. A core is one single action, it needs none.
+  if (o.stage !== "core" && !o.steps) {
+    const { retold, ...steps } = await writeSteps({
+      concept,
+      said,
+      ...(o.core ? { core: { blueprint: o.core.blueprint } } : {}),
+      sheet: pageOf(o.sheet),
+      ask: o.ask,
+      until,
+    });
+    o.steps = steps;
+    o.save("steps.json", { ...steps, retold });
+    o.save("steps.md", tellSteps(steps, retold));
+  }
   let known = loadAbilities(folder);
   const { blueprint, weeks } = await until(
     (last) =>
@@ -1269,6 +1332,7 @@ export async function designGame(
           stage: o.stage,
           core: o.core,
           sheet: o.sheet,
+          steps: o.steps,
           ...(before && !last
             ? {
                 lost: {
@@ -1392,7 +1456,12 @@ export async function designGame(
     make(o, b, use, prompt, world),
   );
   // Last, when it is known who lives here and which moments there are.
-  const idea = { said, idea: pointsOf(concept), look: dressed(o).look };
+  const idea = {
+    said,
+    idea: pointsOf(concept),
+    look: dressed(o).look,
+    ...(o.steps ? { steps: o.steps.steps } : {}),
+  };
   const room: Room = { idea, dir: o.dir, ask: o.ask, until };
   if (o.eyes && !o.photos) {
     const { photos, missing } = await gatherPhotos(room, thingsOf(spec));
@@ -1463,6 +1532,7 @@ export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
     ...(o.core ? lostFrom(o.core, spec) : []),
     ...roughThings(spec),
     ...dead(spec),
+    ...unbuilt(spec, b, o.steps?.steps ?? []),
     ...(o.sheet && b.ground.from === "own" ? reviewWorn(o.sheet, spec) : []),
   ];
   const [twin] = twins(faceOf(spec), elsewhere(o));
@@ -1481,16 +1551,26 @@ export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
   // What is measurably missing needs no opinion.
   if (issues.length) return { issues, open: [] as string[] };
   const { verdict } = await until(
-    (last) => o.ask("keeper", compareRequest(concept, b, spec, last)),
-    (answer) => reviewVerdict(answer, concept, b, spec),
+    (last) =>
+      o.ask("keeper", compareRequest(concept, b, spec, last, o.steps?.steps)),
+    (answer) => reviewVerdict(answer, concept, b, spec, o.steps?.steps),
   );
   o.save("comparison.json", verdict);
-  const points = pointsOf(concept);
+  const steps = stepPoints(o.steps?.steps ?? []);
+  const points: Record<string, string> = { ...pointsOf(concept), ...steps };
   return {
     verdict,
+    // A step that is only half there is a hole in the way through the game.
     issues: verdict!.points
-      .filter((p) => heart.includes(p.point) && p.kept === "lost")
-      .map((p) => `${p.point} got lost: ${p.because} (${points[p.point]})`),
+      .filter(
+        (p) =>
+          (heart.includes(p.point) && p.kept === "lost") ||
+          (steps[p.point] && p.kept !== "kept"),
+      )
+      .map(
+        (p) =>
+          `${p.point} ${p.kept === "lost" ? "got lost" : "is only half there"}: ${p.because} (${points[p.point]})`,
+      ),
     open: verdict!.points
       .filter((p) => p.kept !== "kept")
       .map((p) => `Concept ${p.point} ${p.kept}: ${p.because}`),

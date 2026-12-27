@@ -32,11 +32,16 @@ local path, target = process.args[1], process.args[2]
 assert(path and target, "Pass a place and an output file")
 local count = tonumber(process.args[3]) or 3
 local world = emulator.open(path)
+-- The first seconds of a new player: nobody waits before them.
+local quick = process.args[4] ~= nil
+for _, name in (process.args[4] or ""):split(",") do
+	quick = quick and name:match("^film:") ~= nil
+end
 world.boot()
 local spawn = world.workspace:FindFirstChild("SpawnLocation")
 for i = 1, count do
 	world.join(spawn.CFrame + emulator.roblox.Vector3.new(i * 5, 3, 0))
-	world.run(0.5)
+	world.run(if quick then 0.05 else 0.5)
 end
 local pens, save = world.system("economy/collection"), world.system("core/save")
 if pens then
@@ -54,7 +59,7 @@ if pens then
 		pens:Redraw(p)
 	end
 end
-world.run(2)
+world.run(if quick then 0.1 else 2)
 
 local reader = require("./reader")(world, emulator)
 local read = reader.read
@@ -79,10 +84,10 @@ if skin then
 		return nil
 	end
 end
-world.run(1)
+world.run(if quick then 0.1 else 1)
 client.click("PLAY")
 client.settle()
-world.run(3)
+world.run(if quick then 0.1 else 3)
 -- A picture shows the game after everything has got its surface.
 for _ = 1, 240 do
 	if not skin or skin.failed or skin:Waiting() == 0 then
@@ -411,7 +416,19 @@ for name in wanted do
 		root.CFrame = r.CFrame.new(from - r.CFrame.lookAt(from, to).LookVector * 5)
 		world.run(1.2)
 		local function show()
+			-- Whoever stands right there would fill the whole picture.
+			local moved = {}
+			for _, p in world.game:GetService("Players"):GetPlayers() do
+				local body = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+				if body and (body.Position - from).Magnitude < 4.5 then
+					moved[body] = body.CFrame
+					body.CFrame -= r.Vector3.new(0, 400, 0)
+				end
+			end
 			save_(name, true, r.CFrame.lookAt(from, to), true)
+			for body, at in moved do
+				body.CFrame = at
+			end
 		end
 		if name:match("^phone:") then
 			onPhone(show)
@@ -579,9 +596,11 @@ for _, plan in acts do
 			pass(0.1)
 		end
 	end
-	local scenario = serde.decode("json", fs.readFile(folder .. "/scenarios.json"))[n]
 	local joined: { [string]: any } = {}
 	local spec = serde.decode("json", fs.readFile(process.env.SPEC or folder .. "/../spec.json"))
+	-- A place from the bench lies alone, its plan knows the scenarios as well.
+	local list = folder .. "/scenarios.json"
+	local scenario = (if fs.isFile(list) then serde.decode("json", fs.readFile(list)) else spec.scenarios)[n]
 	local find = require("./where")(world, spec.world.rooms, joined)
 	local last = 0
 	for i, step in scenario.steps do

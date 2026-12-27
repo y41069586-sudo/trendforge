@@ -104,7 +104,11 @@ local crew = crews(world, r)
 local speed = 16
 local friends: { any } = {}
 local stuck = "nothing to do"
-while world.now - begin < 180 and not second do
+-- The first reward gets three minutes, the next one a minute more.
+local function last(): number
+	return if first then math.min(180, first + 60) else 180
+end
+while world.now - begin < last() and not second do
 	-- Some games only work with others. Then three friends join and come along.
 	if not first and #friends == 0 and world.now - begin > 60 then
 		for i = 1, 3 do
@@ -156,7 +160,7 @@ while world.now - begin < 180 and not second do
 	end
 	if not goal then
 		uses += 1
-		while not second and world.now - begin < 180 do
+		while not second and world.now - begin < last() do
 			local h = p.Character:FindFirstChildOfClass("Humanoid")
 			world.fly(p, h.SeatPart, p:GetAttribute("GoalAt"), 8)
 		end

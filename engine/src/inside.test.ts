@@ -10,10 +10,12 @@ import {
   answering,
   dead,
   enliven,
+  handlesEdits,
   kindOf,
   reviewAnswers,
   usables,
 } from "./inside.ts";
+import { applyEdits } from "./edits.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
 
 const horror = () =>

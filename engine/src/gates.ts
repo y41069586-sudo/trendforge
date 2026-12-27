@@ -313,6 +313,9 @@ export function startGate(result: BuildResult): GateResult {
     "scripts/check-start.luau",
     result.placeFile,
     "RISEBRICK_START ",
+    [],
+    // Who flies from the first second needs land under them all the time.
+    60_000,
   );
   // Its name is no measure, evidence holds numbers only.
   const firstViewBy = gate.evidence?.firstViewBy ?? "";

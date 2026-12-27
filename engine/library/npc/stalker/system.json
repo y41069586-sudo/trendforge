@@ -1,7 +1,7 @@
 {
   "id": "npc/stalker",
   "title": "A creature that looks for players",
-  "summary": "One hunter that walks through the buildings of world/building (outside in a straight line), sees with eyes in front, hears running, doors and noise, warns, hunts, loses sight, searches and stops in front of hiding places. Whoever hides while it watches is dragged out. It hums its tune from where it is, the tune stops when it has seen somebody. Server :Put(position, mood still, roam or hunt, look?), :Away(), :Pass(positions, done) walks by once, :Chase(keep) knows where they are until they hide, :Noise(position, studs), :Prey(players) limits whom it looks for, :Spare(player, seconds), :Where(), :State(). Signals Spotted(player), Lost(player), Caught(player, name, strikes, position), Heard(position), Dragged(player), Gave(position). Being caught only counts the player attribute Strikes, what happens then is up to story/chapters or own code. It is away until somebody puts it somewhere.",
+  "summary": "One hunter that walks through the buildings of world/building (outside in a straight line), sees with eyes in front, hears running, doors and noise, warns, hunts, loses sight, searches and stops in front of hiding places. Whoever hides while it watches is dragged out. It hums its tune from where it is, the tune stops when it has seen somebody. round gives it a fixed way past named spots, noise calls it away from there, carries lets keys, a chain or bells sound with every step. Server :Put(position, mood still, roam or hunt, look?), :Away(), :Pass(positions, done) walks by once, :Chase(keep) knows where they are until they hide, :Noise(position, studs), :Prey(players) limits whom it looks for, :Spare(player, seconds), :Where(), :State(). Signals Spotted(player), Lost(player), Caught(player, name, strikes, position), Heard(position), Dragged(player), Gave(position). Being caught only counts the player attribute Strikes, what happens then is up to story/chapters or own code. It is away until somebody puts it somewhere.",
   "genres": ["any"],
   "dependsOn": [
     "core/signal",
@@ -115,6 +115,19 @@
       "max": 2,
       "default": 0.42,
       "description": "Seconds per beat of the tune"
+    },
+    "carries": {
+      "type": "enum",
+      "values": ["nothing", "keys", "chain", "bells"],
+      "default": "nothing",
+      "description": "What sounds with every step it takes, also while it hunts, so one hears from where and how fast it comes"
+    },
+    "round": {
+      "type": "list",
+      "maxItems": 24,
+      "default": [],
+      "description": "Spots it passes one after the other and again from the start. Without any it wanders where players are",
+      "items": { "type": "string", "maxLength": 24, "description": "Spot" }
     },
     "heard": {
       "type": "number",

@@ -239,7 +239,11 @@ async function main([target, words]: string[]) {
       );
       writeFileSync(join(folder, "gate.md"), tellGate(all, true) + "\n");
     };
-    const { game: after, all } = await gateGame(
+    const {
+      game: after,
+      all,
+      findings,
+    } = await gateGame(
       folder,
       game,
       {
@@ -279,6 +283,8 @@ async function main([target, words]: string[]) {
         ?.rounds ?? []) as Passed[],
     );
     note(tellGate(all, true));
+    if (findings.length)
+      note("Nicht übernommen, weil es kaputtging:\n" + findings.join("\n"));
     return note(`END version ${after.current}`);
   }
   if (v.look || v.cover) {

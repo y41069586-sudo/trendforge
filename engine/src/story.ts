@@ -564,6 +564,7 @@ export const storyRules = [
 /** What somebody who draws the map of a story has to know. */
 export const buildingRules = [
   "Inside is drawn as an area with role building and the field building: rooms as rectangles in even studs that share walls, doors between them, windows only outside, lamps with a word that switches them, places to hide and named spots. The engine draws walls, frames, ceilings, doors and lamps, you furnish with set. turn is 0 and the front is -z.",
+  "A yard, a square or an alley between houses is a room of the same building with air true: no ceiling, no walls, and whoever hunts or hides finds the way there. You draw what stands around it, fences and house fronts, with set. Rooms with air that touch lie open to each other.",
   "Give a building a plan somebody would really build: a hall that connects, rooms with a purpose of their own, a loop so nobody runs into a dead end, one large room as its heart, one long view down a corridor. Rooms are 14 to 60 studs, corridors at least 8 wide, ceilings high enough for whoever walks there.",
   "Furnish whole areas: a counter with till, bell, paper and stool, shelves along walls, racks in rows with aisles of 6 studs. Things stand at walls or in groups with a reason. Aisles, doors and spots stay free, the engine says what is blocked.",
   "Every spot of story.places has to exist by exactly that name in the area it names: [x, z], [x, z, studs above the floor] on a table or wall, or with degrees as fourth number, 0 looks to -z.",

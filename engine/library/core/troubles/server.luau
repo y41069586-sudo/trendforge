@@ -175,6 +175,8 @@ function S:Begin()
 	S:Stop()
 	S.run = S.rules.new(S.cfg.quiet)
 	S.runs = true
+	-- What lies behind a flight that begins on the way has happened already.
+	S.rules.behind(S.run, S.cfg.script, if S.deck then S.deck:Progress() else 0)
 	publish()
 end
 function S:Stop()

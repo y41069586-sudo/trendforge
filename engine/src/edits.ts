@@ -139,19 +139,29 @@ export function differences(a: unknown, b: unknown, at: At = []): At[] {
 }
 
 /** Checks do not bend because of a wish. What they expect may be corrected, step by step. */
-function forbidden(at: At, e: Edit): string | undefined {
+function forbidden(at: At, e: Edit, root: unknown): string | undefined {
   const [first, , third] = at;
   if (["version", "tests"].includes(String(first)) || at[1] === "source")
     return "is not a part of the game a wish can change";
   if (first === "scenarios") {
     if (at.length === 1 && e.add !== undefined) return undefined;
+    // The way to what is expected may get shorter when the game begins elsewhere.
+    const step = valueAt(root, at) as { do?: string } | undefined;
+    if (
+      e.remove &&
+      at.length === 4 &&
+      at[2] === "steps" &&
+      step?.do &&
+      step.do !== "expect"
+    )
+      return undefined;
     const field = String(at.at(-1));
     if (
       at.length !== 5 ||
       !["value", "seconds", "at"].includes(field) ||
       e.set === undefined
     )
-      return "is a check. Only value, seconds and at of a step may follow the wish, and new scenarios may join";
+      return "is a check. Only value, seconds and at of a step may follow the wish, a step that expects nothing may go, and new scenarios may join";
   }
   if (first === "custom") {
     if (at.length === 2 && e.remove) return "is code other parts rely on";
@@ -243,7 +253,7 @@ export function applyEdits(before: GameSpec, edits: Edit[]): Changed {
     const at = normal(next, e.at);
     const say = (why: string) =>
       problems.push(`edits.${i} ${spell(at)}: ${why}`);
-    const no = forbidden(at, e);
+    const no = forbidden(at, e, next);
     if (no) return say(no);
     // Modules of one mechanic share their values, so they change together.
     const [first, name, third, ...rest] = at;

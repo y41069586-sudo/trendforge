@@ -274,7 +274,9 @@ export async function photograph(
   const pictures: Picture[] = [];
   // One run of the game serves everything that needs no launch.
   const groups = [
-    shots.filter((s) => !s.zone),
+    shots.filter((s) => !s.zone && !s.moment.startsWith("film:")),
+    // A film shows the first seconds after joining, nothing may happen before it.
+    shots.filter((s) => s.moment.startsWith("film:")),
     ...shots.filter((s) => s.zone).map((s) => [s]),
   ].filter((g) => g.length);
   const drawn: (() => Promise<void>)[] = [];

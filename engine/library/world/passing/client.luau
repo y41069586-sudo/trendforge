@@ -192,7 +192,8 @@ function S:Puff(kind: number): any
 	end
 	return puffs[kind]
 end
-local function cloud(piece: Piece, thing: any)
+local function cloud(piece: Piece, thing: any, dark: boolean)
+	local tone = if dark then Color3.fromRGB(104, 100, 128) else Color3.new(1, 1, 1)
 	local at = CFrame.new(thing.side, thing.y, -thing.x) * CFrame.Angles(0, math.rad(thing.turn), 0)
 	local master = S:Puff(thing.pick)
 	if master then
@@ -200,12 +201,15 @@ local function cloud(piece: Piece, thing: any)
 		part.Name = "Cloud"
 		part.Size = master.Size * 78 * thing.scale
 		part.CastShadow = false
+		if dark then
+			part.Color = tone
+		end
 		join(piece, part, at)
 		return
 	end
 	local model = container("Cloud")
 	for i, spot in { { 0, 0, 0, 92, 26, 54 }, { -34, -5, 8, 58, 18, 42 }, { 38, -4, -6, 66, 20, 44 }, { 8, 12, 4, 46, 22, 34 } } do
-		round(model, "Cloud", Vector3.new(spot[4], spot[5], spot[6]) * thing.scale, CFrame.new(spot[1] * thing.scale, spot[2] * thing.scale, spot[3] * thing.scale), Color3.new(1, 1, 1), if i == 1 then 0.12 else 0.2)
+		round(model, "Cloud", Vector3.new(spot[4], spot[5], spot[6]) * thing.scale, CFrame.new(spot[1] * thing.scale, spot[2] * thing.scale, spot[3] * thing.scale), tone, if i == 1 then 0.12 else 0.2)
 	end
 	model:PivotTo((piece.model.PrimaryPart :: BasePart).CFrame * piece.at:Inverse() * at)
 	model.Parent = piece.model
@@ -303,7 +307,7 @@ local function make(index: number): Piece
 		end
 		for _, thing in S.rules.clouds(index, leg, low) do
 			if thing.x > 1400 then
-				cloud(piece, thing)
+				cloud(piece, thing, leg.storm == true)
 				if gone() then
 					return
 				end
@@ -367,18 +371,37 @@ local function weather(tall: number, dt: number)
 	now_.cover += (to.cover - now_.cover) * k
 	local layer = S.cfg.layer
 	local inside = S.rules.inside(tall, layer, now_.cover)
-	local above = math.clamp((tall - layer - 40) / 260, 0, 1) * (if layer > 0 then 1 else 0)
 	local storm = S.cfg.legs[now].storm
-	local clean = now_.color:Lerp(Color3.fromRGB(150, 199, 240), above * 0.75)
+	-- A thunderstorm towers far above the clouds, nobody flies out of it by climbing.
+	S.gloom += ((if storm then 1 else 0) - S.gloom) * k
+	local above = math.clamp((tall - layer - 40) / 260, 0, 1) * (if layer > 0 then 1 else 0) * (1 - S.gloom)
+	local clean = now_.color:Lerp(Color3.fromRGB(150, 199, 240), above * 0.75):Lerp(Color3.new(0, 0, 0), S.gloom * 0.22)
 	local mist = if storm and tall < layer then Color3.fromRGB(150, 156, 170) else Color3.fromRGB(236, 241, 247)
 	local color = clean:Lerp(mist, inside)
 	local a = air()
 	a.Color = color
 	a.Decay = color:Lerp(Color3.fromRGB(62, 96, 150), 0.35 * (1 - inside))
-	a.Density = now_.haze * (1 - 0.35 * above) + (0.93 - now_.haze) * inside
+	local thick = math.max(now_.haze, 0.5 * S.gloom)
+	a.Density = thick * (1 - 0.35 * above) + (0.93 - thick) * inside
 	a.Haze = 1.2 * (1 - above * 0.6) + 6 * inside
 	Lighting.OutdoorAmbient = color:Lerp(Color3.new(1, 1, 1), 0.4)
 	S.inside = inside
+	-- Under a thunderstorm the whole sky closes, not only the horizon.
+	local lid: Clouds? = S.lid
+	if S.gloom > 0.02 and not lid then
+		local new = Instance.new("Clouds")
+		new.Parent = workspace.Terrain
+		S.lid, lid = new, new
+	end
+	if lid then
+		lid.Cover = 0.4 + 0.58 * S.gloom
+		lid.Density = 0.9 * S.gloom
+		lid.Color = clean:Lerp(Color3.new(0, 0, 0), 0.45)
+		if S.gloom <= 0.02 then
+			lid:Destroy()
+			S.lid = nil
+		end
+	end
 end
 function S:Leg(): any
 	return S.cfg.legs[now]
@@ -440,7 +463,7 @@ function S:Open(o: any)
 		S.lent = true
 	end
 	S.turned = S.sky.SkyboxOrientation
-	S.air = nil
+	S.air, S.gloom = nil, 0
 	local model = container("Start")
 	local rooms: { { number } } = {}
 	for _, child in map:GetChildren() do
@@ -512,6 +535,10 @@ function S:Close()
 		child.Parent = parent
 	end
 	table.clear(hidden)
+	if S.lid then
+		S.lid:Destroy()
+		S.lid = nil
+	end
 	local b = S.before
 	TweenService:Create(air(), TweenInfo.new(0.4), b.air):Play()
 	Lighting.ClockTime, Lighting.OutdoorAmbient, Lighting.ExposureCompensation = b.clock, b.ambient, b.exposure
@@ -589,13 +616,13 @@ function S:Draw(p: any, dt: number)
 		w.part.CFrame = middle * CFrame.new(w.at)
 		w.part.Transparency = if quick > 60 and p.y > 30 then 0.72 - 0.35 * S.inside + math.abs(w.at.Z) / 450 else 1
 	end
-	if S.cfg.legs[now].storm and p.y > 5 then
+	if S.gloom > 0.02 and p.y > 5 then
 		flash -= dt
-		if flash < -4 - 5 * (math.sin(p.x) + 1) then
+		if S.cfg.legs[now].storm and flash < -4 - 5 * (math.sin(p.x) + 1) then
 			flash = 0.22
 			S.Struck:Fire()
 		end
-		Lighting.ExposureCompensation = S.before.exposure + (if flash > 0 then 1.4 * flash / 0.22 else 0)
+		Lighting.ExposureCompensation = S.before.exposure - 0.35 * S.gloom + (if flash > 0 then 1.4 * flash / 0.22 else 0)
 	end
 end
 function S:Init(cfg: any, ctx: any)
@@ -604,6 +631,7 @@ function S:Init(cfg: any, ctx: any)
 	S.models = ctx.systems["world/models"]
 	S.baked = ctx.systems["core/baked"]
 	S.Struck = ctx.shared["core/signal"].new()
+	S.gloom = 0
 	folder = Instance.new("Folder")
 	folder.Name = "Passing"
 	folder.Parent = workspace

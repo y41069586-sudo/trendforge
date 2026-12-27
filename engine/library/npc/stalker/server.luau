@@ -16,6 +16,8 @@ local sure: { [Player]: number } = {}
 local grace: { [Player]: number } = {}
 local hunted: { [Player]: boolean }? = nil
 local places = 0
+-- Where on its round it is.
+local stop = 0
 local stubborn = false
 -- When it saw somebody slip into a hiding place, 0 if it did not.
 local into: number? = nil
@@ -217,6 +219,16 @@ local function look(dt: number): Player?
 end
 local function wander()
 	-- It goes where somebody is, never straight at them.
+	local fixed = S.cfg.round
+	if #fixed > 0 then
+		stop = stop % #fixed + 1
+		local spot = S.house:Spot(fixed[stop])
+		if spot then
+			head(S.house:Free(spot.Position))
+		end
+		till = os.clock() + 0.4 + S.dice:NextNumber()
+		return
+	end
 	local near: { Vector3 } = {}
 	for _, p in Players:GetPlayers() do
 		local root = body(p)

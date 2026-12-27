@@ -153,6 +153,15 @@ test("an address finds rows by name and an edit fits exactly or not at all", () 
   no({ set: "return {}" }, /whole program/);
   no({ at: ["tests", 0, "value"], set: 1 }, /not a part of the game/);
   no({ at: ["scenarios", 0], remove: true }, /is a check/);
+  // The way may get shorter, what is expected at the end stays.
+  const steps = first.scenarios![0].steps;
+  const expects = steps.findIndex((s) => s.do === "expect");
+  const walks = steps.findLastIndex((s) => !["expect", "join"].includes(s.do));
+  no({ at: ["scenarios", 0, "steps", expects], remove: true }, /is a check/);
+  const shorter = applyEdits(first, [
+    { at: ["scenarios", 0, "steps", walks], what: "Test", remove: true },
+  ]).spec;
+  assert.equal(shorter.scenarios![0].steps.length, steps.length - 1);
   no(
     { at: ["scenarios", 0, "steps", 11, "op"], set: "min" },
     /Only value, seconds and at/,

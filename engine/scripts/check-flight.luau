@@ -151,10 +151,12 @@ local function flight(people: number, mend: boolean): any
 	end
 	assert(deck:Pilot() == pilot, "Nobody can take the wheel")
 	if people > 1 then
+		-- In a flight that began in the air the engines run already, then nobody else stops them.
+		local was = deck.fly.engines[1].on
 		world.tell(all[2], "deck", { what = "engine", value = 1 })
 		world.tell(all[2], "stick", { x = 1, y = 1 })
 		world.run(0.2)
-		assert(not deck.fly.engines[1].on, "Somebody without the wheel starts an engine")
+		assert(deck.fly.engines[1].on == was, "Somebody without the wheel switches an engine")
 		if #deck.cfg.buttons > 0 then
 			local before = serde.encode("json", deck.flags)
 			for i in deck.cfg.buttons do

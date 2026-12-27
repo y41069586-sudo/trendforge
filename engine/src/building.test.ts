@@ -221,3 +221,38 @@ test("houses of a city make room for what stands in their row", () => {
     ],
   );
 });
+
+test("places under the sky are one on the plan and have no walls", () => {
+  const room = (id: string, box: number[], air = true) => ({
+    id,
+    box,
+    floor: "6d7268",
+    material: "Pebble",
+    wall: "4b4a45",
+    ...(air ? { air } : {}),
+  });
+  const b = Building.parse({
+    high: 12,
+    trim: "4b4a45",
+    rooms: [
+      room("Square", [-20, -20, 20, 0]),
+      room("Path", [0, 0, 20, 30]),
+      room("Shed", [-20, 0, 0, 20], false),
+    ],
+    doors: [{ id: "In", between: ["Square", "Shed"], at: -10 }],
+  });
+  assert.deepEqual(buildingProblems("Park", b, [40, 60], {}, []), []);
+  const plan = planOf(b, {}, []);
+  // From the square to the path without a door, into the shed only through one.
+  assert.ok(reached(plan, -10, -10, () => false).has(10, 20));
+  assert.ok(!reached(plan, -10, -10, () => false).has(-10, 10));
+  assert.ok(reached(plan, -10, -10, () => true).has(-10, 10));
+  const names: string[] = [];
+  drawBuilding(b, (name) => (names.push(name), {}), 0);
+  assert.ok(
+    !names.some((n) => /^(R_(Square|Path)_(Top|W)|Lamp_(Square|Path))/.test(n)),
+  );
+  assert.ok(
+    names.some((n) => n.startsWith("R_Shed_W")) && names.includes("R_Shed_Top"),
+  );
+});

@@ -372,4 +372,16 @@ return function(t: any)
 		t.expect(M.told("heading", 38, 1, c)).toBe(38)
 		t.expect(M.told("speed", 0, -1, c) > c.stall).toBe(true)
 	end)
+	t.test("a flight that begins in the air stays there by itself", function()
+		local list, s = strips(), M.new(2)
+		M.aloft(s, 20, 9000, c)
+		t.expect(s.x).toBe(1800)
+		local from = s.y
+		for _ = 1, 400 do
+			t.expect(M.step(s, 0.05, { x = 0, y = 0, pilot = false, assist = 0 }, M.air(1, s.vx), list, c)).toBe(nil)
+		end
+		t.expect(s.phase).toBe("flying")
+		t.expect(math.abs(s.y - from) < 30 and math.abs(s.roll) < 8 and not s.stall).toBe(true)
+		t.expect(M.release(s)).toBe(nil)
+	end)
 end

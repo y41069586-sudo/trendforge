@@ -80,6 +80,12 @@ export const Building = z.strictObject({
         /** Lower part, up to the rail. Without it the wall is one piece. */
         panel: hex.optional(),
         ceiling: hex.default("3a3632"),
+        /**
+         * Under the sky: a yard, a square, a path between houses. No ceiling, no
+         * lamps, and no wall towards another place under the sky or the outside.
+         * Whoever hunts or hides finds the way there like in a house.
+         */
+        air: z.boolean().optional(),
         high: z.int().min(9).max(36).optional(),
         lamps: z.enum(lampKinds).default("bulbs"),
         /** Colour of the light, and how bright it is. */
@@ -256,10 +262,21 @@ export function planOf(
   const w = (Math.max(...b.rooms.map((r) => r.box[2])) - x) / square;
   const h = (Math.max(...b.rooms.map((r) => r.box[3])) - z) / square;
   const rooms = Array.from({ length: h }, () => Array<string>(w).fill("#"));
+  // Places under the sky lie open to each other, on the plan they are one.
+  const names = b.rooms.map((_, i) => i);
+  for (let again = true; again; ) {
+    again = false;
+    for (const [i, r] of b.rooms.entries())
+      for (const [k, o] of b.rooms.entries())
+        if (r.air && o.air && names[k] < names[i] && shared(r, o)) {
+          names[i] = names[k];
+          again = true;
+        }
+  }
   b.rooms.forEach((r, i) => {
     for (let c = (r.box[0] - x) / square; c < (r.box[2] - x) / square; c++)
       for (let q = (r.box[1] - z) / square; q < (r.box[3] - z) / square; q++)
-        rooms[q][c] = letters[i];
+        rooms[q][c] = letters[names[i]];
   });
   const floor: string[][] = rooms.map((row) =>
     row.map((v) => (v === "#" ? "#" : ".")),
@@ -828,13 +845,14 @@ export function drawBuilding(
       laid === "boards" || laid === "parquet" ? "Wood" : r.material,
     );
     if (laid !== "none") floor.$attributes = { Relief: laid };
-    put(
-      n + "_Top",
-      [mx, top + high + 0.4, mz],
-      [w, 0.8, d],
-      r.ceiling,
-      "Concrete",
-    );
+    if (!r.air)
+      put(
+        n + "_Top",
+        [mx, top + high + 0.4, mz],
+        [w, 0.8, d],
+        r.ceiling,
+        "Concrete",
+      );
     // The markers other parts of the engine look for.
     put(
       n + "_Zone",
@@ -846,6 +864,8 @@ export function drawBuilding(
         ghost: true,
       },
     );
+    // What stands around a place under the sky is drawn by hand.
+    if (r.air) return;
     [
       { side: 0, along: "x", line: z0, from: x0, to: x1, into: 1 },
       { side: 1, along: "z", line: x1, from: z0, to: z1, into: -1 },
