@@ -972,7 +972,7 @@ if __name__ == "__main__":
     print("SHOTS", [(n, round(a, 2), round(b, 2)) for n, a, b, _ in SHOTS], len(ALL), "frames", flush=True)
     for f in todo:
         t, t0 = f / 60, time.time()
-        fn = next(fn for _, a, b, fn in SHOTS if a - 1e-6 <= t <= b + 0.02)
+        fn = next(fn for _, a, b, fn in SHOTS if a - 0.01 <= t <= b + 0.02)  # the first picture of a shot is rounded, it can lie just before a
         p = os.path.join(OUT, f"d_{f:05d}.webp")
         if not os.path.exists(p):
             sun_from(*((0.42, -0.95, 1.05) if fn in (shot_hook, shot_bug) else (0.3, -0.95, 1.1) if fn is shot_end else (-0.45, -0.85, 1.15)))
