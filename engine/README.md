@@ -876,6 +876,14 @@ Nothing here knows a genre. The blueprint of a game may carry a story (`src/stor
 
 `concepts/schneider/spiele/dont-get-measured/` is a complete game made this way.
 
+## Buttons sit on things
+
+`world/touch` puts every button on what it belongs to. A named place (`Spot_*`) stands where the middle of a person is, the thing itself lies three studs lower: `S.touch:Rest(model, at)` puts it down on its table, shelf or wall, `:Hold(prompt, model)` and `:Seat(prompt, part)` find handle, switch or book and place the button there. `world/triggers` does this for every prompt, so custom code gets it for free when it uses `zones:Prompt`. The button is small, in the style of the game, with a key or a finger and one verb, and fills up while it is held. What is looked at gets a little lighter, what is used moves (handle, lever, page, into the hand), and the arm reaches for it.
+
+`lune run scripts/check-touch.luau game.rbxlx [list]` measures it while the game runs: nothing the game lays down is more than 0.1 studs away from what carries it, no button is more than 1 stud away from its thing, and from as far away as it answers it stays in the middle of the picture. It is a gate of every build, and `check-story` measures the same again at every step of a whole run. "Hangs in the room" means that nothing is drawn there. `storyProblems` says so before anything is built. Pictures: `scripts/live.luau … touch:<spot>` and `phone:touch:<spot>`.
+
+The way is shown by the world: `ui/guide` lays footprints of light around walls, lights the goal and lets it ring softly. The card of a task (`ui/hud`) stays large for `card` seconds and then keeps only its title.
+
 ## Flying together
 
 People walk about on a vehicle that flies, one steers, the others keep it whole. The same parts serve a plane, an airship or a spaceship.

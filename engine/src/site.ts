@@ -3050,6 +3050,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
         h.turn,
       );
       model(builder(m, frame), name, partsOf(models[h.model]), [0, 0, 0]);
+      (m[name + "_P0"] as Node).$attributes = { What: h.model };
       if (tools.skins && smoothed(site, h.model))
         mark(m, name, frame, h.model, 1);
     }
@@ -3267,7 +3268,10 @@ function placeSet(
     );
     if (tools.skins && smoothed(site, s.model))
       mark(m, name, turned({ ...base, at: spot }, s.turn), s.model, s.scale);
-    if (s.sign) (m[name + "_P0"] as Node).Sign = tools.sign(s.sign);
+    const first = m[name + "_P0"] as Node;
+    // Whoever looks for the wardrobe while playing finds it by its name.
+    first.$attributes = { ...(first.$attributes as Node), What: s.model };
+    if (s.sign) first.Sign = tools.sign(s.sign);
     if (!s.shine) return;
     const pale = (part: Node) =>
       (((part.$properties as Node).Color as number[]) ?? []).reduce(

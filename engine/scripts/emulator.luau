@@ -772,6 +772,10 @@ local function open(path: string)
 			end
 			return world.below(from, -way.Y)
 		end,
+		-- Parts whose box comes this close, of the map and of what the game made.
+		GetPartBoundsInRadius = function(_, at, radius)
+			return world.near(at, radius)
+		end,
 	}
 	local function import(real: any, parent: any)
 		local node = make(real)
@@ -1099,7 +1103,8 @@ local function open(path: string)
 				end
 			end
 		end
-		local skip = if params then params.FilterDescendantsInstances or {} else {}
+		local only = params ~= nil and params.FilterType == roblox.Enum.RaycastFilterType.Include
+		local skip = if params and not only then params.FilterDescendantsInstances or {} else {}
 		local function skipped(part: any): boolean
 			for _, root in skip do
 				if part == root or part:IsDescendantOf(root) then
@@ -1128,21 +1133,76 @@ local function open(path: string)
 				try(row.part)
 			end
 		end
-		for _, p in players:GetPlayers() do
+		for _, p in if only then {} else players:GetPlayers() do
 			for _, part in if p.Character then p.Character:GetChildren() else {} do
 				if part:IsA("BasePart") then
 					try(part)
 				end
 			end
 		end
-		return if hit then { Instance = hit, Distance = best * long, Position = from + way * best } else nil
+		if not hit then
+			return nil
+		end
+		-- The side of the box it came through.
+		local through = from + way * best
+		local p, half = hit.CFrame:PointToObjectSpace(through), hit.Size / 2
+		local least, normal = math.huge, roblox.Vector3.yAxis
+		for _, axis in { "X", "Y", "Z" } do
+			local gap = math.abs(math.abs(p[axis]) - half[axis])
+			if gap < least then
+				local sign = if p[axis] < 0 then -1 else 1
+				least = gap
+				normal = hit.CFrame:VectorToWorldSpace(
+					roblox.Vector3.new(if axis == "X" then sign else 0, if axis == "Y" then sign else 0, if axis == "Z" then sign else 0)
+				)
+			end
+		end
+		return { Instance = hit, Distance = best * long, Position = through, Normal = normal }
+	end
+	local nearby: { [string]: { any } }? = nil
+	function world.near(at: any, radius: number): { any }
+		local cell = 16
+		if not nearby then
+			local made = {}
+			local map = services.Workspace:FindFirstChild("Map")
+			for _, part in if map then map:GetDescendants() else {} do
+				if part:IsA("BasePart") and part.CanQuery then
+					local c, far = part.Position, part.Size.Magnitude / 2
+					for i = (c.X - far) // cell, (c.X + far) // cell do
+						for k = (c.Z - far) // cell, (c.Z + far) // cell do
+							local key = i .. "," .. k
+							made[key] = made[key] or {}
+							table.insert(made[key], part)
+						end
+					end
+				end
+			end
+			nearby = made
+		end
+		local out, had = {}, {}
+		for i = (at.X - radius) // cell, (at.X + radius) // cell do
+			for k = (at.Z - radius) // cell, (at.Z + radius) // cell do
+				for _, part in (nearby :: any)[i .. "," .. k] or {} do
+					if had[part] then
+						continue
+					end
+					had[part] = true
+					local p, h = part.CFrame:PointToObjectSpace(at), part.Size / 2
+					local x, y, z = math.max(0, math.abs(p.X) - h.X), math.max(0, math.abs(p.Y) - h.Y), math.max(0, math.abs(p.Z) - h.Z)
+					if x * x + y * y + z * z <= radius * radius then
+						table.insert(out, part)
+					end
+				end
+			end
+		end
+		return out
 	end
 	function world.below(from: any, reach: number): any
 		if not cells then
 			local made = {}
 			local map = services.Workspace:FindFirstChild("Map")
 			for _, part in if map then map:GetDescendants() else {} do
-				if part:IsA("BasePart") and part.CanCollide and part.Anchored then
+				if part:IsA("BasePart") and part.CanQuery and part.Anchored then
 					local size, pose = part.Size, part.CFrame
 					local x, z = pose.X, pose.Z
 					local wide = math.abs(pose.RightVector.X) * size.X + math.abs(pose.UpVector.X) * size.Y + math.abs(pose.LookVector.X) * size.Z
@@ -1202,7 +1262,7 @@ local function open(path: string)
 			end
 		end
 		return if hit
-			then { Instance = hit, Distance = best, Position = from - roblox.Vector3.new(0, best, 0) }
+			then { Instance = hit, Distance = best, Position = from - roblox.Vector3.new(0, best, 0), Normal = roblox.Vector3.yAxis }
 			else nil
 	end
 	function world.sit(p: any, seat: any?)

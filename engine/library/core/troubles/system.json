@@ -3,7 +3,7 @@
   "title": "Things that go wrong",
   "summary": "A small crew against a lot at once: things break at named spots, get worse while nobody comes and stop once somebody has brought the right tool and held on long enough. For a falling plane, a sinking ship, a kitchen, a space station, a power plant. Each kind says where it can happen, which tool it needs (tools hang at spots of their own, one hand holds one tool), how long somebody holds, what it does to vehicle/deck, how fast it grows, whether it spreads, tears a part off, stops by itself, or has to be held down by the weight of somebody who stays (way stand). How many come at once follows `level` and the number of people, `script` sets fixed ones at a point of the way. Runs while vehicle/deck is on its way, without it from the first :Begin() until :Stop(). Server :Begin(), :Stop(), :Cause(kind, spot?), :Open() list, :Holding(player) tool. Signals Began(trouble), Fixed(player, trouble, seconds), Grew(trouble), Lost(trouble), Picked(player, tool), Refused(player, reason). Attributes Troubles and Mended on ReplicatedStorage.Trendforge, Fixes and Tool on players. The client draws every trouble at its place, louder the worse it is.",
   "genres": ["any"],
-  "dependsOn": ["core/signal", "core/net", "world/triggers", "world/models", "ui/style"],
+  "dependsOn": ["core/signal", "core/net", "world/triggers", "world/touch", "world/models", "ui/style"],
   "config": {
     "level": { "type": "integer", "min": 1, "max": 6, "default": 2, "description": "Most troubles at once with two people. One less alone, one more with four" },
     "every": { "type": "number", "min": 2, "max": 60, "default": 9, "description": "Seconds between two of them, faster towards the end" },

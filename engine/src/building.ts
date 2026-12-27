@@ -1286,6 +1286,9 @@ function door(b: Building, d: Door, put: Put, top: number, join?: Joiner) {
     High: h,
     Locked: d.locked ?? "",
   };
+  // Handles are for hands: a high door has them no higher than a low one. They
+  // stay parts of their own, so they can go down before the door opens.
+  const grip = Math.min(h * 0.44, 3.5);
   /** A leaf of a door the way it is joined: stiles, rails, panels or panes. */
   const leaf = (i: number, wide: number): Block[] => {
     const tall = h - 0.3;
@@ -1333,11 +1336,11 @@ function door(b: Building, d: Door, put: Put, top: number, join?: Joiner) {
         wood(0, from + (to - from) * q, lw - stile * 2, 0.16, 0.26, dark);
     } else out.push(own(0, 0, 0, [lw, tall, 0.44], d.color, "Wood"));
     const at = side * (wide / 2 - 0.5);
-    for (const v of [-1, 1]) {
+    for (const v of [-1, 1])
       out.push(
         own(
           at,
-          h * 0.44 - h / 2,
+          grip - h / 2,
           v * 0.24,
           [0.34, 1.1, 0.06],
           "8a6d33",
@@ -1345,31 +1348,6 @@ function door(b: Building, d: Door, put: Put, top: number, join?: Joiner) {
           { plain: true },
         ),
       );
-      if (d.kind === "double")
-        out.push(
-          own(
-            at,
-            h * 0.44 - h / 2,
-            v * 0.48,
-            [0.16, 1.9, 0.16],
-            "b08d45",
-            "Metal",
-            { form: "round" },
-          ),
-        );
-      else
-        out.push(
-          own(
-            at,
-            h * 0.44 - h / 2,
-            v * 0.5,
-            [0.42, 0.42, 0.42],
-            "b08d45",
-            "Metal",
-            { form: "ball" },
-          ),
-        );
-    }
     return out;
   };
   if (d.kind === "door" || d.kind === "double") {
@@ -1410,19 +1388,27 @@ function door(b: Building, d: Door, put: Put, top: number, join?: Joiner) {
             l,
           );
         const side = leaves === 1 ? 1 : i ? -1 : 1;
-        crafted(
-          box(
-            `${l}_Knob${v < 0 ? "A" : "B"}`,
-            u + side * (wide / 2 - 0.55),
-            h * 0.44,
-            v * 0.5,
-            [0.45, d.kind === "double" ? 1.8 : 0.45, 0.45],
-            "b08d45",
-            "Metal",
-            { solid: false, form: "ball" },
-          ),
-          key,
-          l,
+        const at = u + side * (wide / 2 - 0.55);
+        const pull = d.kind === "double";
+        box(
+          `${l}_Neck${v < 0 ? "A" : "B"}`,
+          at,
+          grip,
+          v * 0.4,
+          [0.24, 0.24, 0.34],
+          "b08d45",
+          "Metal",
+          { solid: false },
+        );
+        box(
+          `${l}_Handle${v < 0 ? "A" : "B"}`,
+          pull ? at : at - side * 0.4,
+          grip,
+          v * 0.58,
+          pull ? [0.2, 1.9, 0.2] : [1.05, 0.2, 0.2],
+          "b08d45",
+          "Metal",
+          { solid: false },
         );
       }
     }
@@ -1539,10 +1525,15 @@ export function markPlaces(
     const [fx, fz] = beside(h, deep + 1.6);
     const [ex, ez] = beside(h, deep + 0.1);
     const ghost: Look = { ghost: true };
-    put("Hide_" + h.id, [fx, top + 3, fz], [1, 1, 1], "ffffff", "Concrete", {
-      ...ghost,
-      tilt: [0, -h.turn, 0],
-    });
+    const front = put(
+      "Hide_" + h.id,
+      [fx, top + 3, fz],
+      [1, 1, 1],
+      "ffffff",
+      "Concrete",
+      { ...ghost, tilt: [0, -h.turn, 0] },
+    );
+    front.$attributes = { For: `HideBox_${h.id}_` };
     put(
       "HideIn_" + h.id,
       [h.at[0], top + 3, h.at[1]],
@@ -1563,8 +1554,10 @@ export function markPlaces(
   spotMarks(b.spots, put, top);
 }
 export function spotMarks(spots: Building["spots"], put: Put, top: number) {
-  for (const [name, at] of Object.entries(spots))
-    put(
+  for (const [name, at] of Object.entries(spots)) {
+    // The middle of somebody who stands there. A thing that lies at the place
+    // lies three studs lower, world/touch and story/chapters know that.
+    const mark = put(
       "Spot_" + name,
       [at[0], top + 3 + (at[2] ?? 0), at[1]],
       [1, 1, 1],
@@ -1575,4 +1568,6 @@ export function spotMarks(spots: Building["spots"], put: Put, top: number) {
         tilt: [0, -(at[3] ?? 0), 0],
       },
     );
+    if ((at[2] ?? 0) > 0) mark.$attributes = { Above: at[2] };
+  }
 }

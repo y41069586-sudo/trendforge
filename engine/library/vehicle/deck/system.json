@@ -7,6 +7,7 @@
     "core/signal",
     "core/net",
     "world/triggers",
+    "world/touch",
     "world/models",
     "ui/style",
     "ui/paint",

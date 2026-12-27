@@ -19,4 +19,31 @@ function M.shown(track: Track, distance: number, now: number, cfg: any): boolean
 	end
 	return (cfg.first and track.count == 1) or now - track.since >= cfg.delay
 end
+-- Points along a way, `gap` apart and at most `most`, each with its direction.
+function M.spread(points: { any }, gap: number, most: number): { { number } }
+	local out: { { number } } = {}
+	-- Not under the own feet.
+	local rest = gap * 1.2
+	for i = 2, #points do
+		local a, b = points[i - 1], points[i]
+		local x, y, z = b.X - a.X, b.Y - a.Y, b.Z - a.Z
+		local long = math.sqrt(x * x + z * z)
+		local at = rest
+		while long > 0.01 and at <= long do
+			if #out >= most then
+				return out
+			end
+			local t = at / long
+			table.insert(out, { a.X + x * t, a.Y + y * t, a.Z + z * t, x / long, z / long })
+			at += gap
+		end
+		rest = at - long
+	end
+	return out
+end
+-- One after the other lights up and fades again.
+function M.fade(i: number, now: number): number
+	local t = (now * 1.4 - i * 0.12) % 1.6
+	return if t < 0.9 then 0.05 + 0.65 * t / 0.9 else 1
+end
 return M

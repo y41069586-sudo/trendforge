@@ -8,6 +8,7 @@
     "core/net",
     "core/save",
     "world/triggers",
+    "world/touch",
     "world/building",
     "world/models",
     "ui/style",

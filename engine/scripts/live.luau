@@ -9,7 +9,7 @@
 	later a player joined the fewer. Moments, separated by commas, also run the
 	client of the first player and write <geometry>-<moment>.json with the camera,
 	the people and everything on the screen (1280 x 720):
-	  play  meter  flight  outline  reveal  after  window:<id>  area:<id>@<turn>
+	  play  later  meter  flight  outline  reveal  after  window:<id>  area:<id>@<turn>
 	  top: the whole map from above  phone:play  phone:window:<id>: a small phone
 	  scene:<name>@<tenths>: a scene somebody wrote for this game.
 	  seat:<spot>: what somebody sees who sits there and steers
@@ -122,6 +122,11 @@ for _, name in process.args[4]:split(",") do
 end
 if wanted.play then
 	save_("play", true)
+end
+if wanted.later then
+	-- When a new task was read and its card has got small.
+	world.run(7)
+	save_("later", true)
 end
 if wanted.top then
 	-- The whole map at a slant from above, without roofs one could not look through.
@@ -389,11 +394,21 @@ for name in wanted do
 end
 -- Close to what players sit in and touch: from the eyes, never from above.
 for name in wanted do
-	local how, spot, side = name:match("^(%l+):([%w_]+)@?(%-?%d*)$")
-	local mark = if how == "seat" or how == "at" then map:FindFirstChild("Spot_" .. spot, true) else nil
+	local how, spot, side = name:gsub("^phone:", ""):match("^(%l+):([%w_]+)@?(%-?%d*)$")
+	local mark = if how == "seat" or how == "at" or how == "touch" then map:FindFirstChild("Spot_" .. spot, true) else nil
 	if mark then
 		local root = me.Character.HumanoidRootPart
 		local before = root.CFrame
+		local story = if how == "touch" then world.system("story/chapters") else nil
+		for _, chapter in if story then story.cfg.chapters else {} do
+			for i, step in chapter.steps do
+				if table.find(step.spots or {}, spot) then
+					-- As the group finds this step.
+					story.Step = i
+					story:Prepare({ step = step, chapter = chapter, done = {}, open = {}, finished = false, code = {}, fresh = false })
+				end
+			end
+		end
 		-- Spots hang three studs above the ground, turned like their area.
 		root.CFrame = mark.CFrame
 		world.run(1.5)
@@ -427,7 +442,45 @@ for name in wanted do
 				end
 			end
 		end
-		save_(name, false, frame, true, true)
+		if how == "touch" then
+			-- Buttons belong to what is looked at, so the camera has to be there.
+			local prompt = client.offer()
+			if prompt then
+				local goal = prompt.Parent.CFrame:PointToWorldSpace(prompt:GetAttribute("At") or r.Vector3.zero)
+				-- Somebody turns to what they want, so the picture does as well.
+				local flat, best = eye, -math.huge
+				for i = 0, 15 do
+					local out = mark.CFrame.Rotation * r.CFrame.Angles(0, i * math.pi / 8, 0) * r.Vector3.new(0, 0, 1)
+					out = (out * r.Vector3.new(1, 0, 1)).Unit
+					local from = goal + out * 0.4 + r.Vector3.new(0, 0.3, 0)
+					local hit = world.ray(from, out * 5, nil)
+					local free = if hit then (hit.Position - from).Magnitude else 5
+					-- Free to stand there, and from the side the place looks to.
+					local score = free - math.min(i, 16 - i) * 0.05
+					if score > best then
+						flat, best = goal + out * math.min(4, free), score
+					end
+				end
+				frame = r.CFrame.lookAt(r.Vector3.new(flat.X, eye.Y, flat.Z), goal:Lerp(r.Vector3.new(goal.X, eye.Y, goal.Z), 0.3))
+			end
+			local function show()
+				local camera = world.workspace.CurrentCamera
+				camera.CameraType = r.Enum.CameraType.Scriptable
+				camera.CFrame = frame
+				world.run(0.6)
+				save_(name, false, frame, false, true)
+				camera.CameraType = r.Enum.CameraType.Custom
+			end
+			if name:match("^phone:") then
+				client.touch = "Touch"
+				onPhone(show)
+				client.touch = "Keyboard"
+			else
+				show()
+			end
+		else
+			save_(name, false, frame, true, true)
+		end
 		root.CFrame = before
 		world.run(0.5)
 	end

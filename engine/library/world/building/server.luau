@@ -79,10 +79,32 @@ function S:Somewhere(at: Vector3, near: number, far: number): Vector3?
 end
 
 -- Doors ----------------------------------------------------------------------
-local function move(d: Door, open: boolean, seconds: number)
+-- The button stays at the handle, also when the door stands open.
+local function grip(d: Door)
+	local sum, n = Vector3.zero, 0
 	for _, leaf in d.leaves do
+		if leaf.part.Name:find("_L1_Handle", 1, true) or not d.open and leaf.part.Name:find("_Handle", 1, true) then
+			sum += (if d.open then leaf.open else leaf.shut).Position
+			n += 1
+		end
+	end
+	if n > 0 and d.prompt then
+		d.prompt:SetAttribute("At", d.mark.CFrame:PointToObjectSpace(sum / n))
+	end
+end
+local function move(d: Door, open: boolean, seconds: number)
+	-- By hand the handle goes down first, whoever slams a door does not care.
+	local gentle = d.kind == "door" and seconds > 0.4
+	for _, leaf in d.leaves do
+		if gentle and leaf.part.Name:find("_Handle", 1, true) then
+			local now = if open then leaf.shut else leaf.open
+			local side = now:VectorToWorldSpace(leaf.shut:VectorToObjectSpace(if d.mark:GetAttribute("Along") == "x" then Vector3.xAxis else Vector3.zAxis))
+			local hub = now.Position + side * 0.4
+			local down = CFrame.new(hub) * CFrame.fromAxisAngle(side:Cross(Vector3.yAxis), math.rad(38)) * CFrame.new(-hub) * now
+			TweenService:Create(leaf.part, TweenInfo.new(0.12), { CFrame = down }):Play()
+		end
 		leaf.part.CanCollide = not open
-		TweenService:Create(leaf.part, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		TweenService:Create(leaf.part, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, if gentle then 0.13 else 0), {
 			CFrame = if open then leaf.open else leaf.shut,
 		}):Play()
 	end
@@ -95,7 +117,14 @@ local function set(d: Door, open: boolean, seconds: number)
 	d.plan.by[d.id].open = open or d.locked == ""
 	if d.prompt then
 		d.prompt.ActionText = if open then "Close" else "Open"
-		d.prompt.Enabled = d.kind == "door" or d.kind == "double"
+		d.prompt.Enabled = false
+		-- Nobody grabs a handle that is on its way.
+		task.delay(seconds + 0.15, function()
+			if d.prompt and d.open == open then
+				grip(d)
+				d.prompt.Enabled = d.kind == "door" or d.kind == "double"
+			end
+		end)
 	end
 	move(d, open, seconds)
 	S.net:Send("all", "door", { at = d.mark.Position, open = open, kind = d.kind, quick = seconds < 0.3 })
@@ -200,7 +229,10 @@ local function register(h: House, mark: BasePart)
 	end, 8, 0)
 	prompt.RequiresLineOfSight = false
 	prompt.ObjectText = "Door"
+	-- The handle moves by itself, the leaf must not shake as well.
+	prompt:SetAttribute("Still", true)
 	d.prompt = prompt
+	grip(d)
 end
 
 -- Lamps ----------------------------------------------------------------------

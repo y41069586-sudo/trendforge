@@ -10,6 +10,7 @@ function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rooms = ctx.world and ctx.world.rooms or {}
 	S.style = ctx.systems["ui/style"]
+	S.touch = ctx.systems["world/touch"]
 	S.icons = ctx.systems["ui/icon"]
 	S.rules = ctx.shared["ui/dock"]
 	S.windows = windows
@@ -457,6 +458,7 @@ function S:Start()
 					end
 				end
 			end)
+			S.touch:Plate(prompt, plate)
 			prompt.Parent = plate
 		end
 	end

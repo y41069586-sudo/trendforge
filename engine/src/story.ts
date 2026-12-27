@@ -1,5 +1,7 @@
 import { planOf, reached, type Plan } from "./building.ts";
 import { loadLibrary, resolveConfig } from "./library.ts";
+import { partsOf } from "./models.ts";
+import { hull } from "./shapes.ts";
 import type { GameSpec } from "./spec.ts";
 
 /**
@@ -109,6 +111,49 @@ export function storyScenes(spec: GameSpec): Record<string, string> {
   add(story.win.scene, "the end, stage at " + story.win.stage);
   add(story.win.secret, "for whoever found everything");
   return out;
+}
+
+/**
+ * How far a place with a height is from the nearest thing drawn in its area. A
+ * coin on a table that was moved away would hang in the air (owner, 27.12.).
+ */
+export function apart(
+  models: Record<string, readonly string[]>,
+  set: readonly {
+    model: string;
+    at: readonly number[];
+    y?: number;
+    turn?: number;
+    scale?: number;
+  }[],
+  [x, z, h]: readonly number[],
+): number {
+  let best = Infinity;
+  for (const s of set) {
+    const k = s.scale ?? 1;
+    // Into the space of the piece: its front looks to -z, 90 turns it to +x.
+    const t = ((s.turn ?? 0) * Math.PI) / 180;
+    const [dx, dz] = [x - s.at[0], z - s.at[1]];
+    if (Math.hypot(dx, dz) > 40) continue;
+    const here = [
+      (dx * Math.cos(t) + dz * Math.sin(t)) / k,
+      (h - (s.y ?? 0)) / k,
+      (-dx * Math.sin(t) + dz * Math.cos(t)) / k,
+    ];
+    for (const p of partsOf(models[s.model] ?? [])) {
+      const half = hull(p).map((v) => v / 2);
+      best = Math.min(
+        best,
+        k *
+          Math.hypot(
+            ...p.offset.map((v, i) =>
+              Math.max(0, Math.abs(here[i] - v) - half[i]),
+            ),
+          ),
+      );
+    }
+  }
+  return best;
 }
 
 /** Everything that is wrong, or only what no map can put right. */
@@ -279,6 +324,19 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
       }
       if (s.kind === "wait" && !has.has(s.system))
         author.push(`${at}: there is no system ${s.system || "to wait for"}`);
+      for (const spot of ["use", "gather", "code"].includes(s.kind)
+        ? s.spots
+        : []) {
+        const to = spots.get(spot);
+        const a = world?.rooms.find((r) => r.id === to?.area)?.area;
+        // On walls things are hung, only what lies free needs a table.
+        if (!to || !a || !(to.at[2] > 0) || a.building) continue;
+        const far = apart(models, a.set ?? [], to.at);
+        if (far > 1.3)
+          out.push(
+            `${at}: at ${spot} nothing is drawn, ${("thing" in s && String(s.thing)) || s.model || "the thing"} would hang in the air. The next piece is ${far === Infinity ? "nowhere near" : far.toFixed(1) + " studs away"}: put the place on its table, belt or desk`,
+          );
+      }
       if (s.goes) place(s.goes, at);
       if (s.stage) place(s.stage, at);
       if (s.closeStage) place(s.closeStage, at);

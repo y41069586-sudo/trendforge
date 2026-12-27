@@ -122,6 +122,8 @@ local S = read("server")
 S:Init(config.systems["world/triggers"], {
 	shared = { ["world/triggers"] = read("shared"), ["core/signal"] = signals },
 	world = config.world,
+	-- Where a button sits is measured in the running game (check-touch), here only what it does.
+	systems = { ["world/touch"] = { Seat = function() end, Moved = function() end } },
 })
 local function player(pos, health)
 	return {

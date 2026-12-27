@@ -660,6 +660,7 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["vehicle/deck"]
 	S.net = ctx.systems["core/net"]
 	S.zones = ctx.systems["world/triggers"]
+	S.touch = ctx.systems["world/touch"]
 	S.world = ctx.world
 	S.story = ctx.systems["story/chapters"] ~= nil
 	S.rest = 12
@@ -767,9 +768,13 @@ function S:Start()
 		for i, prompt in S.prompts do
 			prompt.Enabled = i == 1
 		end
-		for _, row in S.cfg.checks do
+		for i, row in S.cfg.checks do
 			if row.shut then
 				show(row.part, false)
+				if S.prompts[i] then
+					-- It stands open and is not to be seen, so the button goes to its frame.
+					S.touch:Seat(S.prompts[i], S.at[row.spot])
+				end
 			end
 		end
 	end

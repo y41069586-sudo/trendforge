@@ -232,6 +232,16 @@ export function clientGate(result: BuildResult): GateResult {
   );
 }
 
+/** Looks while the game runs whether things lie on something and buttons on things. */
+export function touchGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "touch",
+    "scripts/check-touch.luau",
+    result.placeFile,
+    "RISEBRICK_TOUCH ",
+  );
+}
+
 /** Tries every reward, purchase, code, event and trade of a complete game. */
 export function extrasGate(result: BuildResult): GateResult {
   return runEvidenceGate(
@@ -412,6 +422,7 @@ export function runGates(result: BuildResult): GateResult[] {
   if (results.every((g) => g.ok)) results.push(bootGate(result));
   if (results.every((g) => g.ok)) results.push(clientGate(result));
   if (results.every((g) => g.ok)) results.push(startGate(result));
+  if (results.every((g) => g.ok)) results.push(touchGate(result));
   if (results.every((g) => g.ok) && result.site) results.push(siteGate(result));
   if (
     results.every((g) => g.ok) &&

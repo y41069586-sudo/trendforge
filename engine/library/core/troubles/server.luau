@@ -281,6 +281,7 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["core/troubles"]
 	S.net = ctx.systems["core/net"]
 	S.zones = ctx.systems["world/triggers"]
+	S.touch = ctx.systems["world/touch"]
 	S.models = ctx.systems["world/models"]
 	S.deck = ctx.systems["vehicle/deck"]
 	S.run = S.rules.new(cfg.quiet)
@@ -313,12 +314,14 @@ function S:Start()
 		local at = spots[tool.spot]
 		local model = S.models:Make(tool.model, { scale = 1.25 })
 		model.Name = "Rack_" .. tool.id
-		model:PivotTo(at.CFrame)
+		-- On the counter below, or on the wall at the height of a hand.
+		S.touch:Rest(model, at.CFrame)
 		model.Parent = S.folder
-		S.zones:Prompt(at, "Take the " .. tool.name, function(p: Player)
+		local take = S.zones:Prompt(at, "Take the " .. tool.name, function(p: Player)
 			S:Give(p, tool.id)
 			S.Picked:Fire(p, tool.id)
 		end, 8, 0)
+		S.touch:Hold(take, model, at.Position)
 	end
 	local deck = S.deck
 	if deck then

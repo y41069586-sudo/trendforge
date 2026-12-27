@@ -156,6 +156,48 @@
       "said": "Make the start and the lobby better and stronger.",
       "rule": "The first view shows the name of the game large above the scene, unhidden, and in the middle one huge thing that stands for the idea, 12 to 20 high. A row on both sides leads to where the game begins, lamps mark the way. The middle is never empty ground.",
       "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "on-the-thing",
+      "said": "Buttons and things float far too high.",
+      "rule": "Say where a thing lies, not where a person stands: on which table, wall or shelf, and draw that table, wall or shelf. A button sits on the handle, switch or book itself. Nothing somebody can use is missing in the picture.",
+      "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "world-shows-the-way",
+      "said": "The task card, a line and a floating marker pull the eyes away from the thing.",
+      "rule": "The world shows the way: a lit door, a sign, an open passage, a trail, a sound. No arrow and no marker in the air. A task is read once and then gets out of the picture.",
+      "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "dark-is-a-mood",
+      "said": "It is too dark, and then one has to search in the dark.",
+      "rule": "Darkness is a mood, never the difficulty. The way, the next door and the thing one needs are always visible, without a torch and on a phone. Every place has one light that shows where to go.",
+      "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "sound-carries-it",
+      "said": "There is almost no sound.",
+      "rule": "Plan what is heard at every place: a ground noise, steps, doors, the main thing, danger far and near, success and silence. A sound comes from where it is made.",
+      "for": ["concept"]
+    },
+    {
+      "id": "tasks-have-a-reason",
+      "said": "The story is a list of errands.",
+      "rule": "Every task follows from the one before by therefore or but, never by and then. The beginning asks a question and the end answers it. A task that can be left out is left out. Never three equal things to find without a reason.",
+      "for": ["concept", "critic"]
+    },
+    {
+      "id": "inside-as-well",
+      "said": "One cannot get into the plane, there is nothing inside.",
+      "rule": "What looks usable works, and what one can enter has an inside: door, seat, view from the seat, instruments that answer. Otherwise it clearly is scenery.",
+      "for": ["concept", "map", "things", "critic"]
+    },
+    {
+      "id": "own-first-screen",
+      "said": "The loading screen is the same in every game.",
+      "rule": "Loading screen and lobby grow out of the idea of this game in their layout, not only in their colours.",
+      "for": ["concept", "critic"]
     }
   ]
 }

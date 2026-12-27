@@ -159,6 +159,16 @@ export function sample(change: (config: any, area: any) => void = () => {}) {
     color: "2a2622",
     material: "Concrete",
     building,
+    // What is used is there to be seen, otherwise a button hangs in the room.
+    set: [
+      ...[
+        [20, 0],
+        [32, 12],
+        [30, -8],
+      ].map((at) => ({ model: "Wheel", at })),
+      { model: "Drawer", at: [-20, -14] },
+      { model: "Drawer", at: [-12, 14] },
+    ],
   };
   change(story, area);
   return parseSpec({
@@ -202,6 +212,10 @@ export function sample(change: (config: any, area: any) => void = () => {}) {
             material: "Slate",
             border: "none",
             turn: 0,
+            set: [
+              { model: "Booth", at: [18, 8] },
+              { model: "Booth", at: [18, -8] },
+            ],
             spots: { Coach: [-18, 8], Phone: [18, 8], Again: [18, -8] },
           },
         },
@@ -215,6 +229,9 @@ export function sample(change: (config: any, area: any) => void = () => {}) {
         density: 0,
         models: {
           Chest: box(4, 8, 3, "5a3f2a"),
+          Wheel: box(1.6, 3.6, 1.6, "7a3a2a"),
+          Drawer: box(2.6, 1, 2, "6a4a32"),
+          Booth: box(2, 4, 2, "8a3a32"),
           Key: box(1, 0.6, 0.6, "c0a040"),
           Sheet: box(1.4, 0.2, 1, "e0d8c0"),
           Keeper: [

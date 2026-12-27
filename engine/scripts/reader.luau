@@ -89,8 +89,21 @@ return function(world: any, emulator: any)
 	-- What the client added to the world is only there for one player.
 	local function read(): ({ any }, { any }, { any })
 		local parts, bodies, tags, lights = {}, {}, {}, {}
+		-- A button in the look of Roblox, for games that do not draw their own.
+		local plain = if client then client.offer() else nil
+		if plain and plain.Style == emulator.roblox.Enum.ProximityPromptStyle.Default then
+			local at = plain.Parent.Position
+			table.insert(tags, { at = { round(at.X), round(at.Y), round(at.Z) }, lines = { { text = `E  {plain.ActionText}`, color = "ffffff", size = 24 } }, w = 0, h = 0, pixels = { 260, 60 }, far = 0, top = true })
+		end
 		printed = {}
-		for _, item in world.workspace:GetDescendants() do
+		local all = world.workspace:GetDescendants()
+		local mine = if client then world.local_player:FindFirstChild("PlayerGui") else nil
+		for _, gui in if mine then mine:GetChildren() else {} do
+			if gui:IsA("BillboardGui") then
+				table.insert(all, gui)
+			end
+		end
+		for _, item in all do
 			if item:IsA("BillboardGui") and item.Enabled then
 				local on = item.Adornee or item.Parent
 				local lines = {}
@@ -101,12 +114,13 @@ return function(world: any, emulator: any)
 				end
 				-- A sign with painted pictures is drawn the way it is built.
 				local boxes = if client and item.Size.X.Scale == 0 then client.rects(item.Size.X.Offset, item.Size.Y.Offset, true, item) else {}
-				local painted = false
+				-- A button on a thing is one as well, its key and its fill are no text.
+				local painted = item.Name == "Touch" and #boxes > 0
 				for _, b in boxes do
 					painted = painted or b.sheet ~= nil
 				end
-				if on and on:IsA("BasePart") and (#lines > 0 or painted) then
-					local at = on.Position + item.StudsOffset + item.StudsOffsetWorldSpace
+				if on and (on:IsA("BasePart") or on:IsA("Attachment")) and (#lines > 0 or painted) then
+					local at = (if on:IsA("Attachment") then (on.Parent.CFrame * emulator.roblox.CFrame.new(on.Position)).Position else on.Position) + item.StudsOffset + item.StudsOffsetWorldSpace
 					table.insert(tags, { boxes = if painted then boxes else nil, at = { round(at.X), round(at.Y), round(at.Z) }, lines = lines, w = item.Size.X.Scale, h = item.Size.Y.Scale, pixels = { item.Size.X.Offset, item.Size.Y.Offset }, far = item.MaxDistance, top = item.AlwaysOnTop or nil })
 				end
 				continue

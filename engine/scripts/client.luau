@@ -87,6 +87,59 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		SetPosition = function() end,
 		SetImage = function() end,
 	}
+	-- Prompts as Roblox shows them: the nearest one within reach, one at a time.
+	local calls: { [string]: any } = {}
+	for _, name in { "PromptShown", "PromptHidden", "PromptButtonHoldBegan", "PromptButtonHoldEnded", "PromptTriggered", "PromptTriggerEnded" } do
+		calls[name] = i.signal()
+	end
+	own.ProximityPromptService = view("ProximityPromptService", table.clone(calls))
+	local function tell(name: string, ...)
+		calls[name].fire(...)
+	end
+	local offered: any, by = nil, ""
+	client.touch = "Keyboard"
+	function client.offer()
+		local root = player.Character and player.Character.PrimaryPart
+		local best, least = nil, math.huge
+		for _, prompt in if root then world.prompts else {} do
+			local part = prompt.Parent
+			if part and prompt.Enabled and part:IsA("BasePart") and prompt:IsDescendantOf(world.workspace) then
+				local d = (part.Position - root.Position).Magnitude
+				if d <= prompt.MaxActivationDistance and d < least then
+					best, least = prompt, d
+				end
+			end
+		end
+		if best ~= offered or by ~= client.touch then
+			by = client.touch
+			if offered then
+				tell("PromptHidden", offered)
+			end
+			offered = best
+			if best then
+				tell("PromptShown", best, r.Enum.ProximityPromptInputType[client.touch])
+			end
+		end
+		return offered
+	end
+	local use = world.use
+	function world.use(who: any, part: any): boolean
+		local prompt = part:FindFirstChildOfClass("ProximityPrompt")
+		if who ~= player or not prompt then
+			return use(who, part)
+		end
+		tell("PromptButtonHoldBegan", prompt, who)
+		local begin = prompt.PromptButtonHoldEnded:Connect(function()
+			tell("PromptButtonHoldEnded", prompt, who)
+		end)
+		local done = prompt.Triggered:Connect(function()
+			tell("PromptTriggered", prompt, who)
+		end)
+		local ok = use(who, part)
+		begin:Disconnect()
+		done:Disconnect()
+		return ok
+	end
 	-- Meshes made at run time: only what the documentation promises, with its limits.
 	client.meshes, client.pictures = {}, {}
 	own.AssetService = {
@@ -258,6 +311,11 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		if world.local_player ~= player then
 			return
 		end
+		client.beat = (client.beat or 0) + dt
+		if client.beat >= 0.2 then
+			client.beat = 0
+			client.offer()
+		end
 		local list = {}
 		for _, step in steps do
 			table.insert(list, step)
@@ -367,6 +425,10 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 			local size, at, anchor = node.Size, node.Position, node.AnchorPoint
 			local nw = size.X.Scale * w + size.X.Offset
 			local nh = size.Y.Scale * h + size.Y.Offset
+			-- Letters make their own room, about as wide as most fonts are.
+			if node:IsA("TextLabel") and node.AutomaticSize == r.Enum.AutomaticSize.X then
+				nw = math.max(nw, (utf8.len(node.Text) or 0) * node.TextSize * 0.56)
+			end
 			local cap = node:FindFirstChildOfClass("UISizeConstraint")
 			if cap then
 				nw = math.clamp(nw, cap.MinSize.X, cap.MaxSize.X)

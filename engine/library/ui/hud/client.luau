@@ -143,23 +143,19 @@ function S:Start()
 	local widest = Instance.new("UISizeConstraint")
 	widest.MaxSize = Vector2.new(460, 90)
 	widest.Parent = goal
-	local mark = Instance.new("Frame")
-	mark.Name = "Mark"
-	mark.Size = UDim2.new(0, 4, 1, -16)
-	mark.Position = UDim2.fromOffset(9, 8)
-	mark.BackgroundColor3 = accent
-	mark.BorderSizePixel = 0
-	mark.Parent = goal
-	local from = 22
+	local from = 14
+	local badge: ImageLabel? = nil
 	if style:Painted() then
 		-- A sign one recognises at once instead of a line.
-		mark.Visible = false
 		from = 58
-		local badge = style:Badge(goal, "flag", accent)
-		badge.AnchorPoint = Vector2.new(0, 0.5)
-		badge.Position = UDim2.new(0, 10, 0.5, 0)
-		badge.Size = UDim2.fromOffset(40, 40)
+		local new = style:Badge(goal, "flag", accent)
+		new.AnchorPoint = Vector2.new(0, 0.5)
+		new.Position = UDim2.new(0, 10, 0.5, 0)
+		new.Size = UDim2.fromOffset(40, 40)
+		badge = new
 	end
+	-- A task is read once. Then the card gets small and leaves the view to the game.
+	local told = { text = "", at = 0 }
 	local title = words(goal, UDim2.new(1, -12 - from, 0.56, -6), UDim2.fromOffset(from, 6), 18)
 	title.Name = "Title"
 	local hint = words(goal, UDim2.new(1, -12 - from, 0.44, -4), UDim2.new(0, from, 0.56, 0), 13)
@@ -295,25 +291,41 @@ function S:Start()
 		local urgent = type(focus) == "string" and focus ~= ""
 		local text = if urgent then focus :: string else tostring(source:GetAttribute("Objective") or "")
 		local more = tostring((if urgent then player:GetAttribute("FocusHint") else source:GetAttribute("Hint")) or "")
-		if text ~= title.Text and text ~= "" then
-			style:Pop(goal, 1.06)
+		-- Counters and clocks in a task are no new task.
+		local plain = (text .. more):gsub("%d+", "#")
+		if plain ~= told.text then
+			told = { text = plain, at = os.clock() }
+			if text ~= "" then
+				style:Pop(goal, 1.06)
+			end
 		end
+		local small = not urgent and os.clock() - told.at > S.cfg.card
 		title.Text = text
 		hint.Text = more
-		hint.Visible = more ~= ""
+		hint.Visible = more ~= "" and not small
 		-- Long goals get a taller card instead of tiny letters.
 		local long = #text > 34 or #more > 38
 		goal.Size = UDim2.new(0.44, 0, 0, if #more > 90 then 90 elseif long then 74 else 58)
 		local share = if #more > 90 then 0.38 elseif #more > 38 then 0.46 else 0.56
 		title.Size = if more ~= "" then UDim2.new(1, -12 - from, share, -6) else UDim2.new(1, -12 - from, 1, -12)
+		title.Position = UDim2.fromOffset(from, 6)
 		hint.Size = UDim2.new(1, -12 - from, 1 - share, -4)
 		hint.Position = UDim2.new(0, from, share, 0)
 		goal.Visible = text ~= "" and style:Quiet("Goal", text .. more)
+		if badge then
+			badge.Visible = not small
+		end
+		if small then
+			-- Wide letters need a second line, narrow ones stay on one.
+			local letters = utf8.len(text) or #text
+			goal.Size = UDim2.fromOffset(math.clamp(letters * 8.4 + 24, 90, 300), if letters > 22 then 12 + 15 * math.max(2, math.ceil(letters * 8.4 / 276)) else 28)
+			title.Position, title.Size = UDim2.fromOffset(10, 4), UDim2.new(1, -20, 1, -8)
+		end
 		-- Whoever looks through a windscreen needs the middle of the view.
 		local aside = player:GetAttribute("EyesAhead") == true
 		goal.AnchorPoint = Vector2.new(if aside then 0 else 0.5, 0)
 		goal.Position = if aside then UDim2.fromOffset(12, 8) else UDim2.new(0.5, 0, 0, 8)
-		goal.Size = if aside then UDim2.new(0.3, 0, 0, goal.Size.Y.Offset) else goal.Size
+		goal.Size = if aside and not small then UDim2.new(0.3, 0, 0, goal.Size.Y.Offset) else goal.Size
 		task.wait(S.cfg.refresh)
 	end
 end

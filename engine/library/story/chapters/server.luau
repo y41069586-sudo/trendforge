@@ -35,6 +35,10 @@ end
 local function spot(name: string): CFrame
 	return assert(S.house:Spot(name), "No spot " .. name)
 end
+-- Where a thing lies: named places are marked where people stand, three studs up.
+local function place(name: string): CFrame
+	return spot(name) - Vector3.new(0, 3, 0)
+end
 local function near(p: Player, at: Vector3, reach: number): boolean
 	local root = rootOf(p)
 	if not root then
@@ -58,7 +62,7 @@ local function put(list: { Player }, name: string)
 				task.wait(0.2)
 			end
 			local side = (i - 1) - (#list - 1) / 2
-			character:PivotTo(at * CFrame.new(side * 2.6, 3.2, 0))
+			character:PivotTo(at * CFrame.new(side * 2.6, 0.2, 0))
 		end
 	end
 end
@@ -105,13 +109,14 @@ local function clean()
 	end
 	table.clear(things)
 end
-local function thing(model: string, at: CFrame, glow: boolean): Model?
+-- Lies on its table, hangs on its wall: whatever is below or behind the place.
+local function thing(model: string, name: string, glow: boolean): Model?
 	if model == "" then
 		return nil
 	end
 	local m = S.models:Make(model, {})
 	m.Name = "Story_" .. model
-	m:PivotTo(at)
+	S.touch:Rest(m, place(name))
 	for _, part in m:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.CanCollide = false
@@ -130,13 +135,17 @@ local function thing(model: string, at: CFrame, glow: boolean): Model?
 	table.insert(things, m)
 	return m
 end
--- Something to use at a place. The prompt sits on its own part, so any thing works.
-local function prompt(name: string, label: string, hold_: number, fn: (Player) -> ()): (BasePart, ProximityPrompt)
+-- Something to use at a place: the model that lies there, or the piece of the map
+-- next to it that fits the name.
+local function prompt(name: string, label: string, hold_: number, fn: (Player) -> (), model: Model?, about: string?): (BasePart, ProximityPrompt)
 	local part = Instance.new("Part")
 	part.Name = "Use_" .. name
 	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
 	part.Transparency, part.Size = 1, Vector3.one
-	part.CFrame = spot(name) + Vector3.new(0, 1.5, 0)
+	local mark = S.house:Part(name)
+	local high = mark and mark:GetAttribute("Above")
+	part.CFrame = spot(name)
+	part:SetAttribute("Above", high)
 	part.Parent = folder
 	table.insert(things, part)
 	local one = S.zones:Prompt(part, label, function(p: Player)
@@ -145,6 +154,11 @@ local function prompt(name: string, label: string, hold_: number, fn: (Player) -
 		end
 	end, S.cfg.reach, hold_)
 	one.RequiresLineOfSight = false
+	if model then
+		S.touch:Hold(one, model, part.Position)
+	else
+		S.touch:Seat(one, part, `{about or ""} {name}`)
+	end
 	return part, one
 end
 local function say(lines: { string })
@@ -261,25 +275,30 @@ local function finish(w: Work, p: Player, i: number)
 	end
 end
 local kinds: { [string]: (Work) -> () } = {}
+-- A lock with keys on the wall: case, window, twelve keys, screws and its cable.
+local keypad = { "block|0,0,0|1.5,2.3,0.24|3b3f42|Metal", "block|0,0,-0.13|1.32,2.12,0.06|24272a|Metal", "block|0,0.72,-0.17|1.04,0.42,0.04|7fae6a|Neon", "roundZ|0.5,1.02,-0.16|0.12,0.12,0.06|c9ccd0|Metal", "roundZ|-0.5,1.02,-0.16|0.12,0.12,0.06|c9ccd0|Metal", "round|0,2.6,0.02|0.18,2.9,0.18|2b2d30|Metal" }
+for i = 0, 11 do
+	table.insert(keypad, `block|{(i % 3 - 1) * 0.36},{0.26 - i // 3 * 0.34},-0.2|0.27,0.25,0.1|{if i == 9 then "a8483c" elseif i == 11 then "5c8f52" else "d8d4c8"}|SmoothPlastic`)
+end
 function kinds.use(w: Work)
 	for i, name in w.step.spots do
 		if w.done[i] then
-			thing(w.step.placed, spot(name), false)
+			thing(w.step.placed, name, false)
 			continue
 		end
-		local model = thing(w.step.model, spot(name), true)
+		local model = thing(w.step.model, name, true)
 		local part, one = prompt(name, w.step.label, w.step.hold, function(p)
 			finish(w, p, i)
 			w.open[i] = nil
 			if model then
 				model:Destroy()
 			end
-			thing(w.step.placed, spot(name), false)
+			thing(w.step.placed, name, false)
 			local own = folder:FindFirstChild("Use_" .. name)
 			if own then
 				own:Destroy()
 			end
-		end)
+		end, model, w.step.thing)
 		w.open[i] = part
 		one.ObjectText = w.step.thing
 	end
@@ -292,7 +311,7 @@ function kinds.code(w: Work)
 		end)
 	end
 	for i, name in w.step.spots do
-		thing(w.step.model, spot(name), not w.done[i])
+		local model = thing(w.step.model, name, not w.done[i])
 		w.open[i] = prompt(name, w.step.label, 0, function(p)
 			finish(w, p, i)
 			w.open[i] = nil
@@ -300,11 +319,20 @@ function kinds.code(w: Work)
 				-- What one finds, all may read.
 				S.net:Send(other, "story-note", { title = w.step.thing, text = w.step.notes[i]:gsub("#", tostring(w.code[i])), mine = other == p, keep = true })
 			end
-		end)
+		end, model, w.step.thing)
 	end
-	local pad = prompt(w.step.at, "Enter the code", 0, function(p)
+	local pad, lock = prompt(w.step.at, "Enter the code", 0, function(p)
 		S.net:Send(p, "story-code", { digits = #w.code, text = w.step.order })
-	end)
+	end, nil, "keypad lock")
+	if not S.touch.rules.like(tostring(lock:GetAttribute("What")), "keypad lock panel dial safe") then
+		-- Nobody drew one, and a code is typed into something.
+		local own = S.models.rules.build(keypad, {})
+		own.Name = "Story_Keypad"
+		S.touch:Rest(own, place(w.step.at), true)
+		own.Parent = folder
+		table.insert(things, own)
+		S.touch:Hold(lock, own, pad.Position)
+	end
 	w.open[0] = pad
 end
 function kinds.choose(w: Work)
@@ -414,6 +442,7 @@ local function passes(w: Work)
 	w.finished = over
 end
 function S:Prepare(w: Work)
+	S:Dress(w.chapter)
 	if kinds[w.step.kind] then
 		kinds[w.step.kind](w)
 	end
@@ -455,13 +484,16 @@ local function dress(chapter: any, done: boolean)
 		if there and not row.shown then
 			row.shown = S.models:Make(row.model, {})
 			row.shown.Name = "Prop_" .. row.model
-			row.shown:PivotTo(spot(row.spot))
+			S.touch:Rest(row.shown, place(row.spot))
 			row.shown.Parent = folder
 		elseif row.shown and not there then
 			row.shown:Destroy()
 			row.shown = nil
 		end
 	end
+end
+function S:Dress(chapter: any)
+	dress(chapter, false)
 end
 local function strip()
 	for _, chapter in S.cfg.chapters do
@@ -478,7 +510,7 @@ local function play(w: Work): string
 	work = w
 	-- A crash while somebody still talked is not forgotten.
 	lost = lost and #ears > 0
-	dress(w.chapter, false)
+	S:Dress(w.chapter)
 	S.Began:Fire(S.Chapter, S.Step, step)
 	if step.kind == "wait" then
 		listen(w)
@@ -593,22 +625,22 @@ local function play(w: Work): string
 end
 
 -- Things to read, spread over a chapter --------------------------------------
-local function finds(chapter: any, index: number)
+function S:Lay(chapter: any, index: number)
 	for i, row in chapter.finds do
 		local key = index .. "." .. i
 		local model = S.models:Make(row.model, {})
-		model:PivotTo(spot(row.spot))
+		S.touch:Rest(model, place(row.spot))
 		model.Name = "Find_" .. key
 		model.Parent = folder
 		local part = Instance.new("Part")
 		part.Name = "Read_" .. row.spot
 		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
 		part.Transparency, part.Size = 1, Vector3.one
-		part.CFrame = spot(row.spot) + Vector3.new(0, 1.2, 0)
+		part.CFrame = spot(row.spot)
 		part.Parent = folder
 		table.insert(S.shelf, part)
 		table.insert(S.shelf, model)
-		S.zones:Prompt(part, "Read", function(p: Player)
+		local read = S.zones:Prompt(part, "Read", function(p: Player)
 			if not inGroup(p) then
 				return
 			end
@@ -622,7 +654,9 @@ local function finds(chapter: any, index: number)
 				return true
 			end)
 			S.Found:Fire(p, key, S.rules.progress(S.found), S.total)
-		end, S.cfg.reach, 0).RequiresLineOfSight = false
+		end, S.cfg.reach, 0)
+		read.RequiresLineOfSight = false
+		S.touch:Hold(read, model, part.Position)
 	end
 end
 local function remember(index: number, more: ((any) -> ())?)
@@ -652,7 +686,7 @@ local function prepare(chapter: any, index: number)
 	for _, row in chapter.scares do
 		row.done = nil
 	end
-	finds(chapter, index)
+	S:Lay(chapter, index)
 	if S.stalker then
 		S.stalker:Away()
 	end
@@ -810,6 +844,7 @@ function S:Init(cfg: any, ctx: any)
 	S.net = ctx.systems["core/net"]
 	S.save = ctx.systems["core/save"]
 	S.zones = ctx.systems["world/triggers"]
+	S.touch = ctx.systems["world/touch"]
 	S.house = ctx.systems["world/building"]
 	S.models = ctx.systems["world/models"]
 	S.loading = ctx.systems["ui/loading"]

@@ -241,13 +241,14 @@ local function lead(way: { Vector3 })
 					part.Name = "Thread"
 					part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
 					part.CastShadow = false
-					part.Material = Enum.Material.Neon
+					part.Material = Enum.Material.Fabric
 					part.Color = S.loading.line
 					part.Parent = folder
 					thread[n] = part
 				end
-				part.Size = Vector3.new(0.12, 0.07, gap.Magnitude)
-				part.CFrame = CFrame.lookAt(before + gap / 2, to)
+				-- Scraps with gaps between them, no line that glows.
+				part.Size = Vector3.new(0.16, 0.05, math.min(0.9, gap.Magnitude))
+				part.CFrame = CFrame.lookAt(before + gap / 2, to) * CFrame.Angles(0, math.sin(n * 2.4) * 0.6, 0)
 			end
 			before = to
 		end

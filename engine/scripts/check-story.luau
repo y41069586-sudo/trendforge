@@ -25,6 +25,8 @@ local cfg = config.systems["story/chapters"]
 local start = world.workspace:FindFirstChild("SpawnLocation").CFrame + V.new(0, 3, 0)
 local p = world.join(start)
 local q = if solo then nil else world.join(start)
+-- The map as the server knows it. The surfaces a client adds span whole rooms.
+local touch = require("./touching")(world, r)
 local client = clients.attach(world, p)
 world.run(1)
 client.click("PLAY")
@@ -140,6 +142,15 @@ if beast then
 		note(`{who.Name} was seen`)
 	end)
 end
+-- What the story lays down lies on something, and every button sits on its thing.
+story.Began:Connect(function(_, n, step)
+	-- Doors that open with a step have stopped by then.
+	world.internal.task.delay(1.2, function()
+		if step.kind ~= "code" then
+			touch.all(`in chapter {story.Chapter}, step {n}`)
+		end
+	end)
+end)
 local won = false
 story.Won:Connect(function()
 	won = true
@@ -781,6 +792,7 @@ if beast then
 	end
 end
 assert(#world.errors == 0, "The story runs into an error: " .. tostring(world.errors[1]))
+assert(#touch.findings == 0, "Not where it belongs: " .. table.concat(touch.findings, "; "))
 evidence.storyFinds = seen.finds
 if talk then
 	local file = require("@lune/fs")
