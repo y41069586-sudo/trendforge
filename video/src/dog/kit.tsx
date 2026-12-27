@@ -217,16 +217,16 @@ export function Page({ t, a, b, children, dir = "x", c }: { t: number; a: number
 }
 /** step number as the tag of the dog: big in the beginning, then small in the corner */
 export const Badge = ({ t, a, n, name, hold = 0.75 }: { t: number; a: number; n: number; name: string; hold?: number }) => {
-  const k = spring(t, a, 9, 6), q = glide(t, a + hold - 0.1, a + hold + 0.5), s = lerp(470, 104, q), x = lerp(600, 104, q), y = lerp(560, 106, q), sw = 9 * Math.exp(-2.2 * Math.max(0, t - a)) * Math.sin((t - a) * 9);
+  const k = spring(t, a, 9, 6), q = glide(t, a + hold - 0.1, a + hold + 0.5), s = lerp(470, 104, q), x = lerp(690, 104, q), y = lerp(560, 106, q), sw = 9 * Math.exp(-2.2 * Math.max(0, t - a)) * Math.sin((t - a) * 9);
   return (
     <div style={{ position: "absolute", inset: 0, zIndex: 30 }}>
-      <Leash d="M600 -40C600 60 598 180 600 330" k={settle(t, a - 0.1, 0.5)} style={{ opacity: 1 - clamp(q * 4) }} w={24} />
+      <Leash d="M690 -40C690 60 688 180 690 330" k={settle(t, a - 0.1, 0.5)} style={{ opacity: 1 - clamp(q * 4) }} w={24} />
       <div style={{ position: "absolute", left: x - s / 2, top: y - s / 2, width: s, height: s, transformOrigin: "50% 0", transform: `rotate(${sw}deg) scale(${lerp(0.4, 1, k)})`, opacity: clamp(k * 4) }}>
         <div style={{ position: "absolute", left: "50%", top: -s * 0.09, width: s * 0.2, height: s * 0.2, marginLeft: -s * 0.1, borderRadius: "50%", border: `${s * 0.04}px solid ${BLUE}`, boxSizing: "border-box" }} />
         <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: "#fff", boxShadow: `0 ${s * 0.08}px ${s * 0.16}px -${s * 0.05}px rgba(23,31,69,0.35)` }} />
         <Mid style={{ fontSize: s * 0.66, paddingBottom: s * 0.03, boxSizing: "border-box" }}>{n}</Mid>
       </div>
-      {q < 0.6 && <Txt x={920} y={450} size={210} weight={700} style={{ overflow: "hidden", padding: "0 20px 40px 0", letterSpacing: "-0.055em" }}><div style={{ transform: `translateY(${(1 - settle(t, a + 0.06, 0.6)) * 130 - 130 * clamp(q * 2)}%)` }}>{name}</div></Txt>}
+      {q < 0.6 && <Txt x={1000} y={450} size={210} weight={700} style={{ overflow: "hidden", padding: "0 20px 40px 0", letterSpacing: "-0.055em" }}><div style={{ transform: `translateY(${(1 - settle(t, a + 0.06, 0.6)) * 130 - 130 * clamp(q * 2)}%)` }}>{name}</div></Txt>}
     </div>
   );
 };
@@ -245,7 +245,7 @@ export const Corner = ({ t, step, o = 1 }: { t: number; step: number; o?: number
 /** "And he's a chair now." - he walks up to the thing he is as big as; the leash shows that both are equally high */
 export function Reveal({ t, a, step, b }: { t: number; a: number; step: 1 | 2 | 3 | 4; b?: number }) {
   if (t < a - 0.25 || (b !== undefined && t > b)) return null;
-  const n = SIZES[step], k = glide(t, a - 0.25, a + 0.35), g = spring(t, a + 0.24, 9, 7), H = [0, 470, 470, 500, 560][step], h0 = [100, 128, 156, 184][step - 1], h = lerp(h0 * 1.7, H, g), gy = 900, dx = [0, 640, 560, 520, 540][step], ox = [0, 1230, 1290, 1300, 1290][step], [l, tp, r, bo] = (BOX as Boxes)[n], oh = [0, 480, 330, 380, 600][step], ow = ((r - l) / (bo - tp)) * oh, ty = gy - H * 0.985;
+  const n = SIZES[step], k = glide(t, a - 0.25, a + 0.35), g = spring(t, a + 0.24, 9, 7), H = [0, 470, 450, 430, 560][step], h0 = [100, 128, 156, 184][step - 1], h = lerp(h0 * 1.7, H, g), gy = 900, dx = [0, 640, 500, 400, 540][step], ox = [0, 1230, 1330, 1330, 1290][step], [l, tp, r, bo] = (BOX as Boxes)[n], oh = [0, 480, 440, 425, 600][step], ow = ((r - l) / (bo - tp)) * oh, ty = gy - H * 0.985;
   return (
     <div style={{ position: "absolute", inset: 0, zIndex: 45, clipPath: `circle(${k * 2250}px at 1760px 1000px)`, background: "#c3e4ff" }}>
       <Sky t={t} v={26} n={4} />

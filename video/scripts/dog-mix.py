@@ -96,7 +96,7 @@ for i, a in enumerate(R4):
 for n in ("one", "two", "three", "four", "five"): E(P(f"step {n}") - 0.2, whoosh(0.5), 0.2); E(P(f"step {n}"), thud(98, 0.25), 0.3)
 # step 1
 E(P("get the free skill") - 0.05, pop(330), 0.15); a = P("it teaches claude") + 0.25
-for x, f in ((a, 260), (a + 0.6, 330), (a + 1.15, 390), (a + 1.3, 440), (P("piece by piece") + 0.36, 520)): E(x + 0.1, thud(f / 3, 0.2), 0.28); E(x + 0.1, pop(f), 0.1)
+for x, f in ((a, 260), (P("piece by piece") - 0.2, 390), (P("piece by piece") + 0.36, 520)): E(x + 0.1, thud(f / 3, 0.2), 0.28); E(x + 0.1, pop(f), 0.1)
 E(P("its the first link"), whoosh(), 0.18); typing(P("its the first link"), P("its the first link") + 0.75); typing(P("your email gets you") - 0.15, P("your email gets you") + 0.55); a = P("gets you the file", 3); E(a - 0.1, "click", 0.3); E(a + 0.05, whoosh(), 0.16); E(P("and a spot on"), ding(79), 0.1)
 a = P("dont unzip it"); E(a, slide(300, 700, 0.22), 0.06); E(a + 0.28, thud(110, 0.18), 0.3)
 E(P("in claude open"), whoosh(), 0.14); E(P("customize"), "click", 0.3); E(P("then skills", 1) + 0.1, "click", 0.3); E(P("and upload it", 1) + 0.15, "click", 0.3); E(P("and upload it", 1) + 0.5, thud(130, 0.2), 0.3); E(P("done"), ding(84), 0.14)
@@ -117,23 +117,21 @@ for p, i in (("click assistant", 1), ("the three dots", 1), ("then manage mcp", 
 E(P("turn it on") + 0.35, ding(79), 0.1); E(P("pick claude and") + 0.45, ding(83), 0.1)
 JUMP = P("dont skip the restart", 3) - 0.02; E(JUMP, "impact", 0.32); E(JUMP, thud(66, 0.5), 0.75)
 for i, d in enumerate((0.8, 1.15, 1.5, 1.85)): E(P("now it can build") + d + 0.3, thud(150 - 12 * i, 0.18), 0.3)
-a = P("and if it wont connect") + 0.4; E(a, slide(420, 150, 0.35), 0.09); E(a, "click", 0.2); E(P("claude gives you the scripts"), pop(420), 0.14); a = P("and you paste them"); E(a + 0.1, whoosh(0.6), 0.2); E(a + 0.7, thud(120, 0.2), 0.35); E(a + 0.75, ding(84), 0.1)
+typing(P("and if it wont connect"), P("and if it wont connect") + 1.0); a = P("claude gives you the scripts") + 0.62; E(a, "click", 0.34); E(a + 0.1, whoosh(0.8), 0.14); a = P("and you paste them") + 0.42; E(a, "click", 0.34); E(a + 0.06, ding(84), 0.1)
 # step 4
 typing(P("build me the whole game"), P("build me the whole game", 4) + 0.3); a = P("now youve got a hundred")
 for i in range(25): E(a + 0.15 + i * 0.05, pop(240 + 14 * i, 1.3, 0.06), 0.09, rng.uniform(-0.5, 0.5))
 a = P("and five are broken", 3)
 for i in range(3): E(a - 0.1 + i * 0.39, slide(230, 215, 0.14), 0.1)
 a = P("which five"); E(a - 0.05, "impact", 0.26)
-for i in range(22): E(a + 0.1 + rng.uniform(0, 0.95), thud(rng.uniform(90, 190), 0.14), 0.2, rng.uniform(-0.7, 0.7))
 E(P("so we go in three") - 0.1, whoosh(0.9), 0.22)
 for i in range(3): E(P("so we go in three") + 0.2 + i * 0.16, thud(110 + 18 * i, 0.22), 0.36)
 for x in (P("round one"), P("round two the dog"), P("round three a reason")): E(x - 0.2, whoosh(0.5), 0.16); E(x + 0.2, thud(90, 0.3), 0.34)
-for x in (P("press play"), P("press play again")): E(x + 0.24, "click", 0.36)
+for x in (P("press play"), P("press play again")): E(x + 0.1, "click", 0.36)
 E(P("good"), ding(84), 0.11); E(P("he grows you get"), slide(200, 480, 0.4), 0.09); E(P("you get a coin") + 0.35, "coin", 0.2); a = P("is that fun for")
 for i in range(4): E(a + i * 0.5, "tick", 0.12)
-for i in range(16): E(P("more stuff wont") + 0.045 * i + 0.28, thud(rng.uniform(110, 180), 0.12), 0.14, rng.uniform(-0.4, 0.4))
-E(P("more stuff wont", 2) + 0.15, whoosh(0.5), 0.24)
-for i in range(3): E(P("new dogs") + 0.1 + i * 0.16, bark(0.13 - 0.015 * i), 0.07, (-1) ** i * 0.4)
+E(P("new dogs") + 0.1, bark(0.13), 0.07)
+for i, x in enumerate(("new dogs", "longer walks", "a bigger city")): E(P(x) - 0.05, pop(380 + 60 * i), 0.14)
 for i in range(5): E(P("a bigger city") + i * 0.12, thud(120 - 8 * i, 0.22), 0.26)
 # the bug: no music
 a = P("hes sinking into") - 0.05; q = P("can you spot it", 3) + 0.4; E(P("can you spot it") - 1.0, slide(300, 95, a - P("can you spot it") + 1.0), 0.07)
@@ -142,18 +140,18 @@ E(a, rd("public/sfx/shutter.wav"), 0.4); E(a + 0.12, whoosh(0.7), 0.16); a = P("
 E(P("say two things") - 0.1, whoosh(), 0.16)
 for i in range(2): E(P("say two things") + 0.2 + i * 0.22, thud(120 + 20 * i, 0.2), 0.32)
 typing(P("the dog sinks into"), P("the dog sinks into", 5) + 0.25); typing(P("he should stand on"), P("he should stand on", 6) + 0.25); E(P("thats it"), whoosh(), 0.2); a = P("claude fixes it"); E(a + 0.1, slide(140, 460, 0.7), 0.1); E(a + 0.85, thud(80, 0.35), 0.45); E(a + 0.9, ding(84), 0.12)
-E(P("this works for almost") - 0.1, whoosh(), 0.14); [E(P("this works for almost") + 0.2 + i * 0.28, pop(360 + 50 * i), 0.14) for i in range(3)]; a = P("make it twice as"); E(a + 0.1, slide(280, 560, 0.35), 0.1); E(a + 0.45, "coin", 0.24); E(P("i dont know where") - 0.2, whoosh(), 0.15); E(P("add an arrow") + 0.1, thud(120, 0.2), 0.35); E(P("add an arrow") + 0.25, ding(81), 0.1)
+E(P("this works for almost") - 0.1, whoosh(), 0.14); a = P("make it twice as"); E(a + 0.1, slide(280, 560, 0.35), 0.1); E(a + 0.45, "coin", 0.24); E(P("i dont know where") - 0.2, whoosh(), 0.15); E(P("add an arrow") + 0.1, thud(120, 0.2), 0.35); E(P("add an arrow") + 0.25, ding(81), 0.1)
 E(P("talk like a player") + 0.35, pop(420), 0.15); E(P("talk like a player") + 0.75, pop(300), 0.13); E(P("not like a programmer") + 0.05, slide(330, 90, 0.4), 0.09)
 for i in range(5): E(P("this back and forth") - 0.35 + i * 0.27, pop(330 if i % 2 else 440), 0.14, 0.4 if i % 2 else -0.4)
 a = P("exactly what we want") + 0.22; E(a - 0.35, whoosh(0.4), 0.2); E(a, "impact", 0.3); E(a, thud(58, 0.5), 0.6); typing(a + 0.35, a + 1.25); E(a + 0.5, thud(120, 0.2), 0.28)
 # step 5
-for i in range(4): E(P("make it feel good") + i * 0.714, thud(150, 0.12), 0.16)
+for i in range(4): E(P("make it feel good") + i * 0.873, thud(150, 0.12), 0.16)
 E(P("tell claude") + 0.15, pop(360), 0.13); typing(P("when i get a"), P("and play a sound", 1) + 0.8); a = P("make it pop and"); E(a, "coin", 0.3); E(a, pop(500, 2, 0.15), 0.24)
-for i in range(5): E(P("same game but") + 0.1 + 0.42 * i, ding(76 + [0, 2, 4, 7, 12][i], 0.6), 0.13); E(P("same game but") + 0.1 + 0.42 * i, pop(400 + 60 * i), 0.13)
+for i in range(2): E(P("same game but") + 0.45 + 1.15 * i, "coin", 0.22); E(P("same game but") + 0.45 + 1.15 * i, pop(420 + 60 * i), 0.13)
 E(P("then make the start") - 0.2, whoosh(), 0.16); a = P("in the first ten", 2); E(a - 0.1, whoosh(0.8), 0.24); E(a + 0.5, slide(170, 470, 0.4), 0.11); E(a + 0.85, thud(70, 0.4), 0.45)
 E(P("now test it on") - 0.15, whoosh(0.6), 0.2); E(P("because a lot of"), pop(360), 0.13); E(P("then click file") - 0.1, whoosh(0.5), 0.15)
-for x in (P("then click file", 2) - 0.05, P("and publish to roblox", 1), P("make it public") + 0.3): E(x, "click", 0.36); E(x + 0.06, ding(81), 0.07)
-a = P("one friend", 1); E(a - 0.45, whoosh(0.75), 0.28); E(a + 0.3, pop(420), 0.16); E(P("dont explain anything") + 0.6, slide(420, 250, 0.3), 0.07); a = P("just watch where"); b = P("where he gets stuck", 3)
+for x in (P("then click file", 2) + 0.05, P("and publish to roblox", 1) + 0.42, P("make it public") + 0.27, P("one friend", 1) - 0.12): E(x, "click", 0.36); E(x + 0.06, ding(81), 0.07)
+a = P("one friend", 1); E(a, pop(420), 0.14); a = P("just watch where"); b = P("where he gets stuck", 3)
 for i in range(int((b - a) / 0.2)): E(a + i * 0.2, pop(300 + 40 * (i % 2), 1.2, 0.05), 0.09)
 E(b, thud(90, 0.3), 0.5); E(b + 0.15, pop(480), 0.14); a = P("your next prompt", 2); E(P("thats your next prompt"), whoosh(), 0.18); typing(a - 0.05, a + 0.55)
 # the end
@@ -163,7 +161,7 @@ E(P("five steps today"), pop(360), 0.12); E(P("one with risebrick"), ding(81), 0
 vo = rd("public/voiceover/dog.wav"); v = np.zeros(N, np.float32); v[: len(vo)] = vo
 hop = 480; rms = np.sqrt(np.convolve(np.mean(v[: N // hop * hop].reshape(-1, hop) ** 2, 1), np.ones(25) / 25, "same")); duck = np.interp(np.arange(N), np.arange(len(rms)) * hop, 1 - 0.5 * np.clip(rms / 0.05, 0, 1))
 MUS = float(sys.argv[2]) if len(sys.argv) > 2 else 0.5
-mix = v[:, None] * 1.0 + mus * (MUS * duck)[:, None] + fx * 0.62
+mix = v[:, None] * 1.0 + mus * (MUS * duck)[:, None] + fx * 0.52
 mix = mix[: int(round(DUR * R))]
 np.save(sys.argv[1] + ".parts.npy", np.array([np.sqrt(np.mean(v[v != 0] ** 2)), np.sqrt(np.mean((mus * (MUS * duck)[:, None])[: int(140 * R)] ** 2))]))
 g = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0; mix = mix * g; lim = 0.89; mix = np.where(np.abs(mix) > 0.7, np.sign(mix) * (0.7 + (lim - 0.7) * np.tanh((np.abs(mix) - 0.7) / (lim - 0.7))), mix)

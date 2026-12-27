@@ -29,8 +29,7 @@ export function Hook({ t }: P) {
           </>}
           <Say t={t} show="Claude builds it." a={can + 0.52} gap={0.17} y={52} size={180} out={code - 0.12} />
           <Say t={t} show="*No* code." a={code + 0.02} gap={0.62} y={52} size={180} out={watch - 0.2} />
-          <Say t={t} show="Watch the dog." x={70} align="left" y={900} size={138} color="#fff" out={grow - 0.12} />
-          <Say t={t} show="He grows with every step." x={70} align="left" y={900} size={138} color="#fff" />
+          {[[watch, grow - 0.12, 780, "Watch the dog."], [grow, 1e9, 1290, "He grows with every step."]].map((q, i) => { const [a, b, w, s] = q as [number, number, number, string], k = Math.min(spring(t, a - 0.06, 12, 10), 1 - glide(t, b, b + 0.2)); return <Card key={i} x={960} y={968} w={w} h={156} r={54} k={k}><Mid style={{ fontSize: 100 }}>{s}</Mid></Card>; })}
           <Example t={t} a={0.02} b={T1 - 0.1} y={t > watch - 0.2 ? 44 : 978} />
         </div>
       </div>
@@ -65,7 +64,7 @@ export function RiseBox({ t, x, y, k = 1, soon, from = 1e9, w = 1420 }: { t: num
 export function Rise({ t }: P) {
   const five = say("that takes five steps", 2), tool = say("were building a tool"), name = say("called risebrick", 1), one = say("turns them into one", 3), soon = say("its not out yet") + 0.12, free = say("the free way");
   if (t < T1 - 0.4 || t > S1 + 0.4) return null;
-  const pull = glide(t, name - 0.62, name + 0.02), hit = spring(t, name - 0.04, 9, 7), lv = glide(t, T_FREE + 0.35, free + 0.15), fk = spring(t, free - 0.02, 10, 8);
+  const pull = glide(t, name - 0.62, name + 0.02), hit = spring(t, name - 0.04, 9, 7), lv = glide(t, T_FREE + 0.35, free + 0.15), fk = spring(t, free - 0.3, 10, 8);
   return (
     <div style={{ position: "absolute", inset: 0, background: NIGHT, zIndex: 4, overflow: "hidden" }}>
       <Halo x={960} y={560} r={620} c="#17204a" k={0.86 + 0.14 * settle(t, T1, 1.4) + 0.05 * bump(t, name, 0.5)} />
@@ -121,6 +120,7 @@ export function StepOne({ t }: P) {
       <Page t={t} a={inn - 0.2} b={99}>
         <Win x={1030} y={540} w={1600} h={900} title="Claude" bar={92}>
           <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 440, background: "#f6f3ea", borderRight: "2px solid #ebe6d8" }}>{nav(34, "New chat", false)}{nav(132, "Projects", false)}{nav(230, "Customize", t > cus + 0.08)}</div>
+          {t < cus + 0.3 && <div style={{ position: "absolute", left: 440, right: 0, top: 0, bottom: 0, opacity: 1 - clamp((t - cus - 0.08) * 6) }}><Mid style={{ fontSize: 88, paddingBottom: 220, boxSizing: "border-box" }}>What should we build?</Mid><div style={{ position: "absolute", left: 70, right: 70, top: 420, height: 150, borderRadius: 48, background: "#fff", boxShadow: SHADE, display: "flex", alignItems: "center", paddingLeft: 48, fontSize: 56, fontWeight: 560, letterSpacing: "-0.04em", color: "#a7adc6" }}>Write a message</div></div>}
           <div style={{ position: "absolute", left: 500, right: 60, top: 44, bottom: 50, opacity: clamp((t - cus - 0.08) * 6) }}>
             <div style={{ fontSize: 88, fontWeight: 700, letterSpacing: "-0.05em", lineHeight: 1.1 }}>Customize</div>
             <div style={{ display: "flex", gap: 20, marginTop: 28, fontSize: 48, fontWeight: 650, letterSpacing: "-0.04em" }}><div style={{ padding: "12px 38px 18px", borderRadius: 26, background: t > ski + 0.1 ? BLUE : "#ece8dc", color: t > ski + 0.1 ? "#fff" : INK }}>Skills</div><div style={{ padding: "12px 38px 18px", borderRadius: 26, background: "#ece8dc", color: "#8d8877" }}>Connectors</div></div>
@@ -143,7 +143,7 @@ export function StepOne({ t }: P) {
 /* ------------------------------------------------------------ step 2 */
 const Drops = ({ t, x, y, a, b }: { t: number; x: number; y: number; a: number; b: number }) => <>{Array.from({ length: 9 }, (_, i) => { const u = (t * 1.9 + i / 9) % 1; return t < a || t > b ? null : <div key={i} style={{ position: "absolute", left: x - u * 70 + (i % 3) * 22 - 20, top: y + 210 * u * u, width: 15, height: 26, borderRadius: "50% 50% 50% 50% / 65% 65% 35% 35%", background: "#4aa5f5", opacity: 1 - clamp(u * 5 - 4) }} />; })}</>;
 export function StepTwo({ t }: P) {
-  const quick = say("quick test"), which = say("which game would"), adv = say("adventure world"), or = say("or walk a dog"), walk = say("or walk a dog", 1), click = say("id click the dog"), know = say("you know exactly"), weird = say("and something weird"), rec = say("thats the recipe"), sm = say("one small thing plus"), plus = say("plus one surprise"), sur = say("plus one surprise", 2), lets = say("lets try it"), w1 = say("you water a plant"), b1 = say("boring"), w2 = say("you water a plant", 0, 2), lift = say("and it lifts your"), g1 = say("thats a game"), c1 = say("you clean a window"), b2 = say("boring", 0, 2), c2 = say("you clean a window", 0, 2), ocean = say("theres an ocean"), g2 = say("also a game"), now = say("now type"), mk = say("make me a roblox"), helps = say("the skill makes claude"), idea = say("with the idea first"), pick = say("pick the one"), q0 = say("bigger than a bus", 3) + 0.42;
+  const quick = say("quick test"), which = say("which game would"), or = say("or walk a dog"), walk = say("or walk a dog", 1), click = say("id click the dog"), know = say("you know exactly"), weird = say("and something weird"), rec = say("thats the recipe"), sm = say("one small thing plus"), plus = say("plus one surprise"), sur = say("plus one surprise", 2), lets = say("lets try it"), w1 = say("you water a plant"), b1 = say("boring"), w2 = say("you water a plant", 0, 2), lift = say("and it lifts your"), g1 = say("thats a game"), c1 = say("you clean a window"), b2 = say("boring", 0, 2), c2 = say("you clean a window", 0, 2), ocean = say("theres an ocean"), g2 = say("also a game"), now = say("now type"), mk = say("make me a roblox"), helps = say("the skill makes claude"), idea = say("with the idea first"), pick = say("pick the one"), q0 = say("bigger than a bus", 3) + 0.42;
   const full = glide(t, know - 0.35, know + 0.25), fall = glide(t, click - 0.05, click + 0.55), big = spring(t, weird + 0.3, 7, 5), ch = pick + 0.35;
   const cw = lerp(800, 1920, full), chh = lerp(660, 1080, full), cx = lerp(1420, 960, full), cy = lerp(650, 540, full), rise = glide(t, lift, lift + 1.7), wipe = (a: number) => glide(t, a + 0.35, a + 1.0), clean = Math.min(1, wipe(c1)), wide = glide(t, ocean - 0.35, ocean + 0.45), wh = clamp((t - ocean - 0.1) / 1.9);
   const street = (w: number, h: number, s: number) => <><Sky t={t} n={3} /><div style={{ position: "absolute", left: -60, right: -60, top: h * 0.64, bottom: 0, background: "#a6e07f", borderRadius: "50% 50% 0 0 / 10% 10% 0 0" }} />{[0, 1, 2].map((i) => <Toy key={i} t={t} n={i === 1 ? "house" : "tree"} x={((i * w * 0.5 - t * 60) % (w * 1.5) + w * 1.5) % (w * 1.5) - w * 0.2} y={h * 0.69} h={(i === 1 ? 240 : 200) * s} shadow={0} still />)}<div style={{ position: "absolute", left: 0, right: 0, top: h * 0.74, height: h * 0.2, background: "#8b94ba", borderTop: `${14 * s}px solid #ffeccb`, borderBottom: `${14 * s}px solid #ffeccb`, boxSizing: "border-box" }} /></>;
@@ -153,9 +153,10 @@ export function StepTwo({ t }: P) {
       <Page t={t} a={quick - 0.25} b={which - 0.1}><Say t={t} show="Quick test." y={420} size={250} /></Page>
       <Page t={t} a={which - 0.1} b={rec - 0.12} dir="y">
         <Say t={t} show="Which game would *you* click?" x={1010} y={86} size={118} out={know - 0.4} />
-        <Card x={500 - 200 * fall} y={650 + 900 * fall * fall} w={800} h={660} c="#fff" k={spring(t, adv - 0.1, 10, 8)} rot={-24 * fall}><Halo x={400} y={250} r={196} c="#e6ecf8" /><Toy t={t} n="globe" x={400} y={410} h={320} shadow={0} /><Txt x={0} w={800} y={462} align="center" size={76} style={{ lineHeight: 1.04 }}>Adventure<br />World Simulator</Txt></Card>
+        <Card x={500 - 200 * fall} y={650 + 900 * fall * fall} w={800} h={660} c="#fff" k={t > click + 0.8 ? 0 : spring(t, which + 0.35, 10, 8)} rot={-24 * fall}><Halo x={400} y={250} r={196} c="#e6ecf8" /><Toy t={t} n="globe" x={400} y={410} h={320} shadow={0} /><Txt x={0} w={800} y={462} align="center" size={76} style={{ lineHeight: 1.04 }}>Adventure<br />World Simulator</Txt></Card>
+        {t < or + 0.5 && <Card x={1420} y={650} w={800} h={660} k={spring(t, which + 0.5, 10, 8)}><Mid style={{ fontSize: 330, color: "#d3dbf0" }}>?</Mid></Card>}
         {t > or - 0.1 && <Card x={cx} y={cy} w={cw} h={chh} r={lerp(44, 0, full)} k={spring(t, or + 0.1, 10, 8)} c="#bfe2ff">
-          <div style={{ position: "absolute", inset: 0, transform: `translateY(${lerp(-70, 0, full)}px)` }}>{street(cw, chh, lerp(0.8, 1.35, full))}
+          <div style={{ position: "absolute", inset: 0, transform: `translateY(${lerp(-128, 0, full)}px)` }}>{street(cw, chh, lerp(0.8, 1.35, full))}
             <Toy t={t} n="bus" x={lerp(560, 1430, full)} y={lerp(588, 948, full)} h={lerp(190, 320, full)} still />
             <Pup t={t} x={lerp(230, lerp(620, 780, big), full)} y={lerp(596, 960, full)} h={lerp(lerp(110, 260, spring(t, walk + 1.1, 9, 7)), lerp(330, 740, big), full)} sq={-0.1 * bump(t, weird + 0.35, 0.4)} /></div>
           {full < 1 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 196, background: "#fff", opacity: 1 - full }}><Txt x={0} w={800} y={16} align="center" size={68} style={{ lineHeight: 1.06 }}>Walk a dog until he’s<br />bigger than a bus</Txt></div>}
@@ -168,9 +169,9 @@ export function StepTwo({ t }: P) {
       {/* the recipe */}
       <Page t={t} a={rec - 0.12} b={w1 - 0.25}>
         <Say t={t} show="That’s the recipe." p="thats the recipe" y={56} size={160} out={lets - 0.1} /><Say t={t} show="Let’s try it." p="lets try it" y={56} size={160} />
-        <Halo x={500} y={630} r={290} k={spring(t, sm - 0.25, 9, 7)} /><Halo x={1420} y={630} r={290} k={spring(t, plus - 0.05, 9, 7)} />
+        <Halo x={500} y={630} r={290} k={spring(t, rec + 0.1, 9, 7)} /><Halo x={1420} y={630} r={290} k={spring(t, rec + 0.25, 9, 7)} />
         <Toy t={t} n="plant" x={500} y={800} h={360} a={sm - 0.1} /><Toy t={t} n="gift" x={1420} y={810} h={290} a={plus + 0.05} />
-        {t > plus && <Toy t={t} n="lid" x={1420 + 60 * settle(t, sur, 0.5)} y={606 - 105 * spring(t, sur, 8, 6)} h={214 * spring(t, plus + 0.05, 11, 8)} rot={16 * settle(t, sur, 0.5)} shadow={0} still z={3} />}
+        {t > plus && <Toy t={t} n="lid" x={1420 + 60 * settle(t, sur, 0.5)} y={810 - 204 * spring(t, plus + 0.05, 11, 8) - 105 * spring(t, sur, 8, 6)} h={214 * spring(t, plus + 0.05, 11, 8)} rot={16 * settle(t, sur, 0.5)} shadow={0} still z={3} />}
         {t > sur && [["house", -130, 260], ["coin", 0, 200], ["tree", 130, 240]].map(([n, dx, h], i) => { const k = spring(t, sur + 0.02 + i * 0.05, 8, 6); return <Toy key={n} t={t} n={n as string} x={1420 + (dx as number) * k} y={690 - 90 * k} h={(h as number) * 0.72} k={k} shadow={0} z={2} />; })}
         <Leash d="M880 630H1040M960 550V710" k={1} w={34} style={{ transformOrigin: "960px 630px", transform: `scale(${spring(t, plus - 0.05)})` }} />
         <Txt x={100} w={800} y={940} align="center" size={84} o={settle(t, sm, 0.3)}>One small thing</Txt><Txt x={1020} w={800} y={940} align="center" size={84} o={settle(t, sur - 0.1, 0.3)}>One surprise</Txt>
@@ -206,6 +207,7 @@ export function StepTwo({ t }: P) {
       <Page t={t} a={now - 0.2} b={99}>
         {(() => { const sent = helps - 0.12, ty = typed("Make me a Roblox game", t, mk - 0.05, say("make me a roblox", 4) + 0.3), ps = settle(t, sent + 0.1, 0.55); return (
           <Win x={960} y={590} w={1640} h={860} title="Claude" bar={84}>
+            <Mid style={{ fontSize: 100, paddingBottom: 130, boxSizing: "border-box", opacity: 1 - clamp((t - sent) * 6) }}>What should we build?</Mid>
             <div style={{ position: "absolute", right: 50, top: lerp(560, 36, ps), opacity: ps, padding: "20px 42px 28px", borderRadius: "48px 48px 14px 48px", background: "#e7ecff", fontSize: 66, fontWeight: 620, letterSpacing: "-0.045em" }}>Make me a Roblox game</div>
             {[["dog", "Walk a dog"], ["plant", "Water a plant"], ["hand", "Clean a window"]].map(([n, l], i) => { const me = i === 0, sel = settle(t, ch, 0.5), k = spring(t, idea - 0.25 + i * 0.17, 10, 8); return (
               <Card key={n} x={me ? lerp(300, 820, sel) : 300 + i * 520 + 1200 * sel * sel} y={376} w={480} h={400} c={me ? "#c3e4ff" : i === 1 ? "#ffe7a6" : "#ffd5b8"} k={k * (me ? 1 + 0.1 * sel : 1)} style={{ outline: me ? `${14 * sel}px solid ${BLUE}` : undefined, outlineOffset: -2 }}>
