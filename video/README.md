@@ -197,7 +197,7 @@ Kein Umschnitt der alten Videos: Bonbonfarben, Instrument Sans plus ein kursives
 
 ## YouTube-Video „How to Make Roblox Games With Claude (FREE SKILL)“ (`Dog`, 1920×1080, 60 fps, 3:57)
 
-Ruhige Flächen in Fast-Schwarz, Creme und Limette, Nunito 900, ein Gedanke pro Bild. Der Hund wächst nach jedem Schritt, die nächste Größe bleibt „???“.
+Ruhige, sonnige Flächen, Instrument Sans, ein Gedanke pro Bild. Der Hund wächst nach jedem Schritt, die nächste Größe bleibt „???“.
 
 - `scripts/dog-voice.py` setzt die Pausen und schreibt `src/dog/words.json` (Wortzeiten). `say("gesprochene wörter", k)` in Schnitt, 3D und Ton benutzt dieselben Zeiten.
 - `src/dog/kit.tsx` (Bausteine: `Say`, `Block`, `Pup`, `Plate`, `Reveal`, `Scene`), Szenen in `partA.tsx` (Hook, Risebrick, Schritt 1 und 2) und `partB.tsx` (Schritt 3 bis Ende).
@@ -205,4 +205,6 @@ Ruhige Flächen in Fast-Schwarz, Creme und Limette, Nunito 900, ein Gedanke pro 
 - Einzelne Objekte und Hundeschleife: `SPRITES=1 python mascot/dog.py <ordner>` → `public/props/dog/`.
 - Testbilder: `node scripts/dog-stills.mjs <ordner> <public> 0.4 12,30.5`. Schnelle Übersicht über alles: `node scripts/dog-render.mjs <ordner> <public> 0-23 15 0.25`, danach mit ffmpeg `tile` zusammenlegen. Fertig rendern: ohne die letzten beiden Zahlen.
 - Ton: `python3 scripts/dog-mix.py ton.wav 0.24 1.1`. Musik und die meisten Geräusche entstehen dort im Code, also ohne fremde Lizenz. Die Musik hält beim Fehler und bei „And the dog?“ an.
+- Look: sonniger Spaziergang (Himmelblau, Butter, Apricot, Minze, Creme), blaue Leine als roter Faden, Limette nur bei Risebrick und Hoodie, Rot nur beim Fehler. Die erste Fassung (Schwarz, Creme, Limette, Blöcke) fand der Owner „ki und vibe coded“, eine durchgehend animierte Fassung „wie ein Film“. Deshalb zeigen die Schritte echte Bildschirme, die stehen bleiben, mit Mauszeiger und Zoom (`Cam`, `Real` in `kit.tsx`).
+- Echte Bildschirme in `public/props/dog/real/` und `page0.jpg`/`page1.jpg` (nicht eingecheckt). `page*` sind Aufnahmen von risebrick.com/en/skill. `real/` stammt aus Roblox/creator-docs (Lizenz CC BY 4.0), teils zugeschnitten und bearbeitet. Im Film steht „Screen: Roblox docs“, die Quelle samt Lizenz gehört in die Videobeschreibung.
 - Stimme: `public/voiceover/dog.wav` (ElevenLabs, nicht eingecheckt).
