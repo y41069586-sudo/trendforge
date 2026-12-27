@@ -7,7 +7,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { until } from "./blueprint.ts";
 import { measureLook, type Bar } from "./bar.ts";
-import { answerWish, type Game, goTo, specOf, type Tools } from "./changes.ts";
+import {
+  answerWish,
+  digestOf,
+  type Game,
+  goTo,
+  specOf,
+  type Tools,
+} from "./changes.ts";
+import { applyEdits, broken, show } from "./edits.ts";
+import { type Entry, type Hands, handsIn, workbench } from "./bench.ts";
 import type { Concept } from "./concept.ts";
 import {
   type Critique,
@@ -97,6 +106,77 @@ export async function playGame(
     }
     game = next;
   }
+}
+
+/**
+ * The director works on a finished game at the bench. Every change becomes a
+ * version of its own, so each of them can be taken back later.
+ */
+export async function benchGame(
+  folder: string,
+  start: Game,
+  tools: Tools & {
+    dir: string;
+    hands?: Omit<Hands, "mend">;
+    rounds?: number;
+    wanted?: string[];
+    sheet?: unknown;
+  },
+): Promise<{ game: Game; diary: Entry[]; done: boolean; findings: string[] }> {
+  const before = specOf(folder, start);
+  const { spec, edits, diary, done } = await workbench(
+    {
+      ask: (data) => tools.ask("director", data),
+      hands: tools.hands ?? handsIn(tools.dir),
+      dir: tools.dir,
+      said: start.said,
+      idea: ideaIn(folder, before),
+      ...(tools.sheet ? { sheet: tools.sheet } : {}),
+      ...(tools.wanted?.length ? { wanted: tools.wanted } : {}),
+      ...(tools.rounds ? { rounds: tools.rounds } : {}),
+    },
+    before,
+  );
+  if (!edits.length) return { game: start, diary, done, findings: [] };
+  const hurt = start.kept.filter((k) => broken(k, before, spec).length);
+  const { findings, gates, scenarios } = await tools.build(spec, "bench");
+  const all = [
+    ...hurt.map((k) => "This was praised and may not change: " + k.what),
+    ...findings,
+  ];
+  if (all.length) return { game: start, diary, done, findings: all };
+  const de = start.language === "de";
+  let game = start;
+  const changed = diary.filter((d) => d.changed.length);
+  edits.forEach((list, i) => {
+    const n = game.versions.length + 1;
+    const from = specOf(folder, game);
+    const next = applyEdits(from, list).spec;
+    const last = i === edits.length - 1;
+    game = {
+      ...game,
+      current: n,
+      versions: [
+        ...game.versions,
+        {
+          n,
+          from: game.current,
+          wish: de ? "Die Regie hat hingeschaut" : "The director took a look",
+          title: list
+            .map((e) => e.what)
+            .join(", ")
+            .slice(0, 70),
+          say: (changed[i] ?? changed.at(-1))?.because.slice(0, 600),
+          edits: list,
+          shown: show(from, next, list, de),
+          // Only the last one went through all checks.
+          ...(last ? { checks: { gates: gates.length, scenarios } } : {}),
+          digest: digestOf(next),
+        },
+      ],
+    };
+  });
+  return { game, diary, done, findings: [] };
 }
 
 export async function improveGame(

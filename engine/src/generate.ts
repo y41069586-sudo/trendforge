@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import type { Answers } from "./interview.ts";
-import { askBack } from "./terminal.ts";
+import { askBack, replyHere } from "./terminal.ts";
 import { fixture } from "./fixture.ts";
 import { example, estimate } from "./pipeline.ts";
 import { buildSentence } from "./sentence.ts";
@@ -55,7 +55,8 @@ const looks = !v.offline && !reference && !v.loop && !v.route;
 let answers: Answers | undefined = v.answers
   ? (JSON.parse(readFileSync(v.answers, "utf8")) as Answers)
   : undefined;
-if (v.ask && looks && !v.estimate) {
+// A model finds its own questions while it reads, see src/talk.ts.
+if (v.ask && looks && !v.estimate && !v.paid) {
   answers = await askBack(request.prompt, answers);
 }
 if (v.estimate) {
@@ -81,6 +82,8 @@ if (v.estimate) {
     concept: chosen?.concept,
     visual: v.visual,
     ...(looks ? { look: { answers } } : {}),
+    ...(v.ask && v.paid ? { reply: replyHere } : {}),
+    note: (text) => console.error(text),
     model: v.paid ? anthropic() : reference ? fixture(reference) : undefined,
   });
   console.log(

@@ -13,6 +13,17 @@ import type { Model } from "./llm.ts";
 import { meter } from "./meter.ts";
 import { generate, Request } from "./pipeline.ts";
 import { prepare, type Looking } from "./prepare.ts";
+import { languageOf } from "./interview.ts";
+import { readingOf, research, type AskResearch } from "./research.ts";
+import type { Fetch } from "./study.ts";
+import {
+  askingFor,
+  groundFor,
+  outlineFor,
+  said,
+  storeTalk,
+  type Talk,
+} from "./talk.ts";
 import { conceptFacts, round, store, type Session } from "./session.ts";
 
 type Options = Parameters<typeof generate>[1] & object;
@@ -30,35 +41,91 @@ export function strongest(s: Session): number {
   return scored.sort((a, b) => b.score - a.score || a.n - b.n)[0].n;
 }
 
+/** Shows a talk and brings back what the customer answered. */
+export type Reply = (talk: Talk) => Promise<Talk>;
+/**
+ * Steps one and two: read real games of this kind, ask what only this idea
+ * raises, tell the customer what it becomes. Nobody has to answer. When the
+ * outside does not answer, what earlier readings taught still helps.
+ */
+export async function understand(
+  idea: string,
+  ask: AskResearch,
+  dir: string,
+  o: {
+    get?: Fetch;
+    reply?: Reply;
+    /** Asks, but does not wait for the answers. */
+    asks?: boolean;
+    note?: (text: string) => void;
+  } = {},
+): Promise<Talk> {
+  const language = languageOf(idea);
+  let talk: Talk = { idea, language, answers: {} };
+  try {
+    talk.findings = await research([idea], ask, join(dir, "recherche"), o);
+  } catch (error) {
+    // Money and time are over for everything, not only for this.
+    if (/budget|token|time|limit/i.test((error as Error).message)) throw error;
+    o.note?.(
+      "Recherche nicht vollständig: " + (error as Error).message.slice(0, 200),
+    );
+  }
+  const ground = groundFor(talk);
+  if (ground && (o.reply || o.asks)) {
+    talk.asking = await askingFor(idea, ground, ask);
+    storeTalk(dir, talk);
+    if (!o.reply) return talk;
+    talk = await o.reply(talk);
+    talk.outline = await outlineFor(talk, ground, ask);
+    storeTalk(dir, talk);
+    talk = await o.reply(talk);
+  }
+  storeTalk(dir, talk);
+  return talk;
+}
 /** An idea in one sentence becomes a chosen concept. */
 export async function conceive(
   idea: string,
   ask: Parameters<typeof round>[1],
   look: Looking & { dir?: string },
+  talk?: Talk,
+  /** Without it the customer picks one of the three. */
+  choose = true,
 ): Promise<Session> {
   const prepared = await prepare(idea, look);
+  const { findings } = talk ?? {};
+  const facts = conceptFacts(prepared);
   const session = await round(
     {
       idea,
       ...(look.answers ? { answers: look.answers } : {}),
       wish: {
-        said: [prepared.asked || idea],
+        // Answers to a talk are sentences of the customer like the first one.
+        said: [prepared.asked || idea, ...(talk ? said(talk).slice(1) : [])],
         ...(prepared.reference ? { named: prepared.reference.title } : {}),
       },
-      facts: conceptFacts(prepared),
+      facts: findings ? { ...facts, found: readingOf(findings) } : facts,
+      ...(findings ? { found: findings } : {}),
       concepts: [],
       critiques: [],
       refused: [],
     },
     ask,
   );
-  return { ...session, chosen: strongest(session) };
+  return choose ? { ...session, chosen: strongest(session) } : session;
 }
 
 /** Builds a game from a sentence. Without a model it is what `generate` does. */
 export async function buildSentence(
   input: z.input<typeof Request>,
-  options: Options & { model?: Model } = {},
+  options: Options & {
+    model?: Model;
+    /** Asks the customer. Without it nobody is asked. */
+    reply?: Reply;
+    talk?: Talk;
+    note?: (text: string) => void;
+  } = {},
 ) {
   const asked = Request.parse(input);
   const { model } = options;
@@ -101,16 +168,28 @@ export async function buildSentence(
     outputTokens: cost.outputTokens + talk.cost.output,
   });
   let session: Session;
+  const ask = (agent: string, data: unknown) => talk.ask(agent, data);
   try {
+    const heard =
+      options.talk ??
+      // Whoever may not look outside reads nothing.
+      (options.look
+        ? await understand(asked.prompt, ask, dir, {
+            get: options.look.get,
+            reply: options.reply,
+            note: options.note,
+          })
+        : undefined);
     session = await conceive(
       asked.prompt,
-      (agent, data) => talk.ask(agent, data),
+      ask,
       {
         ...(options.look ?? {
           get: () => Promise.reject(Error("switched off")),
         }),
         dir: join(skills, "studies"),
       },
+      heard,
     );
   } finally {
     options.onCost?.(
@@ -142,6 +221,7 @@ export async function buildSentence(
     {
       ...options,
       look: undefined,
+      found: session.found,
       specialists: true,
       concept,
       ...(options.onCost

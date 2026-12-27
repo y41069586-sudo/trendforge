@@ -25,7 +25,7 @@ local function show(first: BasePart, name: string, on: boolean)
 	local home = first.Parent
 	for _, part in if home then home:GetChildren() else {} do
 		if part:IsA("BasePart") and (part.Name == name or part.Name:sub(1, #name + 1) == name .. "_") and part.Transparency < 1 then
-			part.LocalTransparencyModifier = if on then 0 else 1
+			part.LocalTransparencyModifier = if on and not part:GetAttribute("Covered") then 0 else 1
 			part.CanCollide = part.CanCollide and on
 		end
 	end

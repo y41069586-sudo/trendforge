@@ -8,6 +8,7 @@
  *   npm run change -- <folder> --grow <build>      adds the build made on top of the approved core
  *   npm run change -- <folder> --list --desk       says the ten typical wishes of its wishes.json and judges the answers
  *   npm run change -- <folder> --look --desk       takes pictures, lets a critic judge them and mends what hurts (RISEBRICK_EYES=1)
+ *   npm run change -- <folder> --bench --desk      the director works on it in small steps with pictures and measures
  *   npm run change -- <folder> --play --desk       a stranger plays ten minutes of it, what bores them is changed
  *   npm run change -- <folder> --cover --desk      icon and thumbnail out of the running game (RISEBRICK_EYES=1)
  *   npm run change -- <folder> --place             builds the current version as .rbxlx
@@ -32,9 +33,10 @@ import type { Blueprint } from "../src/blueprint.ts";
 import { approveCore, growGame, read } from "../src/core.ts";
 import { slugify } from "../src/build.ts";
 import { openEyes, photograph } from "../src/eyes.ts";
+import { playerView } from "../src/player-view.ts";
 import { gatherBar } from "../src/bar.ts";
 import { makeCover } from "../src/cover.ts";
-import { ideaIn, improveGame, playGame } from "../src/improve.ts";
+import { benchGame, ideaIn, improveGame, playGame } from "../src/improve.ts";
 import { tryGame } from "../src/invent.ts";
 import { anthropic } from "../src/llm.ts";
 import { meter } from "../src/meter.ts";
@@ -56,6 +58,8 @@ const { values: v, positionals } = parseArgs({
     place: { type: "boolean" },
     list: { type: "boolean" },
     look: { type: "boolean" },
+    bench: { type: "boolean" },
+    rounds: { type: "string" },
     cover: { type: "boolean" },
     play: { type: "boolean" },
   },
@@ -98,7 +102,7 @@ async function main([target, words]: string[]) {
     if (findings.length) throw Error(findings.join("\n"));
     return console.log(dir);
   }
-  if (!words && !v.list && !v.look && !v.cover && !v.play)
+  if (!words && !v.list && !v.look && !v.bench && !v.cover && !v.play)
     return console.log(describeGame(game));
 
   mkdirSync(out, { recursive: true });
@@ -163,6 +167,26 @@ async function main([target, words]: string[]) {
         quiet.map((s) => `${Math.round(s)} s`).join(", dann "),
     );
     if (open.length) note("Noch offen:\n" + open.join("\n"));
+    return note(`END version ${after.current}`);
+  }
+  if (v.bench) {
+    if (!(await openEyes()))
+      throw Error("Zum Anschauen braucht es bpy und Playwright.");
+    const dir = dirOf("bench");
+    const {
+      game: after,
+      diary,
+      findings,
+    } = await benchGame(folder, game, {
+      ...tools,
+      dir,
+      ...(v.rounds ? { rounds: Number(v.rounds) } : {}),
+      ...(words ? { wanted: [words] } : {}),
+    });
+    saveGame(folder, after);
+    note(`${diary.length} Runden, Bautagebuch: ${join(dir, "diary.md")}`);
+    if (findings.length)
+      note("Nicht übernommen, weil es kaputtging:\n" + findings.join("\n"));
     return note(`END version ${after.current}`);
   }
   if (v.look || v.cover) {
@@ -263,6 +287,10 @@ async function main([target, words]: string[]) {
         ))
           note(`${name}: ${p.file}`);
       }
+    }
+    if (spec?.world && places.has(JSON.stringify(spec)) && (await openEyes())) {
+      const view = await playerView(places.get(JSON.stringify(spec))!, spec);
+      note(view.says.de + (view.picture ? "\nBild: " + view.picture : ""));
     }
     note(`END version ${after.current}`);
   } catch (error) {

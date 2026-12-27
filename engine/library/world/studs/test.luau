@@ -77,5 +77,9 @@ return function(t: any)
 			end
 		end
 		t.expect(M.drawn("keys")).toBe(false)
+		-- Without pictures floors look for a material of Roblox, wallpapers stay.
+		t.expect(M.plain("keys")).toBe("CeramicTiles")
+		t.expect(M.plain("cobbles")).toBe("Cobblestone")
+		t.expect(M.plain("damask")).toBe(nil)
 	end)
 end

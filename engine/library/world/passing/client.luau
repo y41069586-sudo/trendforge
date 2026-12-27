@@ -99,7 +99,7 @@ local function rest()
 end
 -- Turns points into a mesh and says where its middle lies. Nil where the
 -- experience does not allow meshes at run time.
-local function mould(sheet: any): (any, Vector3)
+local function shaped(sheet: any): (any, Vector3)
 	if S.plain or #sheet.faces == 0 then
 		return nil, Vector3.zero
 	end
@@ -109,7 +109,7 @@ local function mould(sheet: any): (any, Vector3)
 		lo, hi = lo:Min(v), hi:Max(v)
 	end
 	local center: Vector3 = (lo + hi) / 2
-	local ok, made = pcall(function()
+	local ok, answer = pcall(function()
 		local shape = assert(AssetService:CreateEditableMesh(), "No memory for a mesh")
 		local points, normals, colors = {}, {}, {}
 		for i = 1, #sheet.at, 3 do
@@ -131,26 +131,45 @@ local function mould(sheet: any): (any, Vector3)
 		end
 		-- A fixed copy does not count against the small budget of the device.
 		local content = (Content :: any).fromObject(shape)
-		local solid, answer = pcall(function()
+		local solid, fixed = pcall(function()
 			return (AssetService :: any):CreateDataModelContentAsync(content)
 		end)
-		local part = AssetService:CreateMeshPartAsync(if solid and answer then answer else content, { CollisionFidelity = Enum.CollisionFidelity.Box })
-		if solid and answer then
+		local part = AssetService:CreateMeshPartAsync(if solid and fixed then fixed else content, { CollisionFidelity = Enum.CollisionFidelity.Box })
+		if solid and fixed then
 			shape:Destroy()
 		end
-		part.Anchored = true
-		-- Smooth, or land and clouds would show the grain of plastic.
-		part.Material = Enum.Material.SmoothPlastic
-		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
-		part.CastShadow = false
+		part.Color = Color3.new(1, 1, 1)
 		return part
 	end)
 	if not ok then
 		S.plain = true
-		S.reason = tostring(made)
+		S.reason = tostring(answer)
 		return nil, center
 	end
-	return made :: MeshPart, center
+	return answer :: MeshPart, center
+end
+-- Clouds are always the same ones and can be uploaded. Land follows the way of the
+-- journey, no two are alike: without a key it is made on the device.
+local function mould(key: string?, draw: () -> any): (any, Vector3)
+	local function maker(): (any, any)
+		local fresh, center = shaped(draw())
+		return fresh, if fresh then { center.X, center.Y, center.Z } else nil
+	end
+	local part, at
+	if key then
+		part, at = S.baked:Mesh("passing/" .. key, maker)
+	else
+		part, at = maker()
+	end
+	if not part then
+		return nil, Vector3.zero
+	end
+	part.Anchored = true
+	-- Smooth, or land and clouds would show the grain of plastic.
+	part.Material = Enum.Material.SmoothPlastic
+	part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+	part.CastShadow = false
+	return part, Vector3.new(at[1], at[2], at[3])
 end
 local function round(model: Model, name: string, size: Vector3, at: CFrame, color: Color3, clear: number)
 	local part = block(model, name, size, at, color, Enum.Material.SmoothPlastic)
@@ -164,14 +183,18 @@ local function join(piece: Piece, part: BasePart, at: CFrame)
 	part.CFrame = (piece.model.PrimaryPart :: BasePart).CFrame * piece.at:Inverse() * at
 	part.Parent = piece.model
 end
-local function cloud(piece: Piece, thing: any)
-	local at = CFrame.new(thing.side, thing.y, -thing.x) * CFrame.Angles(0, math.rad(thing.turn), 0)
-	local kind = thing.pick
+function S:Puff(kind: number): any
 	if puffs[kind] == nil then
 		puffs[kind] = false
-		puffs[kind] = mould(S.rules.puff(kind)) or false
+		puffs[kind] = mould("puff/" .. kind, function()
+			return S.rules.puff(kind)
+		end) or false
 	end
-	local master = puffs[kind]
+	return puffs[kind]
+end
+local function cloud(piece: Piece, thing: any)
+	local at = CFrame.new(thing.side, thing.y, -thing.x) * CFrame.Angles(0, math.rad(thing.turn), 0)
+	local master = S:Puff(thing.pick)
 	if master then
 		local part = master:Clone()
 		part.Name = "Cloud"
@@ -251,7 +274,9 @@ local function make(index: number): Piece
 		-- No side of a part may be longer than 2048 studs.
 		for _, side in { { -1000, 1000 }, { -3000, -1000 }, { 1000, 3000 } } do
 			o.from, o.to = side[1], side[2]
-			local part, center = mould(S.rules.land(o))
+			local part, center = mould(nil, function()
+				return S.rules.land(o)
+			end)
 			if gone() then
 				return
 			elseif not part then
@@ -266,7 +291,9 @@ local function make(index: number): Piece
 		local low = if S.cfg.layer > 0 then S.cfg.layer else 0
 		for _, side in if low > 0 then layers else {} do
 			o.from, o.to = side[1], side[2]
-			local part, center = mould(S.rules.layer(o))
+			local part, center = mould(nil, function()
+				return S.rules.layer(o)
+			end)
 			if gone() then
 				return
 			elseif part then
@@ -575,6 +602,7 @@ function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["world/passing"]
 	S.models = ctx.systems["world/models"]
+	S.baked = ctx.systems["core/baked"]
 	S.Struck = ctx.shared["core/signal"].new()
 	folder = Instance.new("Folder")
 	folder.Name = "Passing"

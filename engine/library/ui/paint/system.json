@@ -3,6 +3,6 @@
   "title": "Painted interface",
   "summary": "Paints pictures for the interface while the game starts, pixel by pixel and without an upload: plates of metal, paper, wood, toy plastic, glass or cloth, keys, round dials, needles, an artificial horizon, levers, lamps, badges with signs, stars and a plan of a vehicle from above. ui/style and ui/gauges use it, a custom interface rarely needs it directly. Client :Get(key, painter) returns content for ImageLabel.ImageContent or nil where pictures are not allowed, :Live(width, height) a picture that is painted again and again. Shared painters are in .rules.",
   "genres": ["any"],
-  "dependsOn": [],
+  "dependsOn": ["core/baked"],
   "config": {}
 }

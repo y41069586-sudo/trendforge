@@ -63,6 +63,9 @@ export function sizeOf(turn: Turn) {
   // A thing worked out in every part is a long recipe, and it comes twice.
   if (agent === "sculptor") return { context: 240000, output: 24000 };
   // Every picture and every rule gets an answer.
+  // Six games with their sources, and as many reports.
+  if (agent === "researcher") return { context: 400000, output: 24000 };
+  if (agent === "director") return { context: 320000, output: 16000 };
   if (agent === "critic") return { context: 160000, output: 12000 };
   if (agent === "changer") return { context: 240000, output: 16000 };
   // A blueprint and a map with its own models are longer than one role's fields.
@@ -75,14 +78,15 @@ export function sizeOf(turn: Turn) {
 const pictureTokens = 1200;
 type Shown = { name: string; file: string };
 /**
- * Pictures the engine took or gathered itself. The critic sees the game, the
+ * Pictures the engine took or gathered itself. The critic and the director see the game, the
  * level builder only what good games of the kind look like, the sculptor photos
  * of the real thing and what they made so far. Nobody else may name files.
  */
 export function picturesOf(turn: Turn): Shown[] {
   const first = turn.messages[0]?.content;
   if (typeof first !== "string") return [];
-  const critic = /^\{"agent":"(critic|artist|sculptor)"/.test(first);
+  const critic =
+    /^\{"agent":"(critic|artist|sculptor|director|researcher)"/.test(first);
   if (!critic && !first.startsWith('{"agent":"level-builder"')) return [];
   const { data } = JSON.parse(first) as {
     data: {

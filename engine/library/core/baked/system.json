@@ -1,0 +1,8 @@
+{
+  "id": "core/baked",
+  "title": "Uploaded meshes and pictures",
+  "summary": "Hands out meshes and pictures that were uploaded with the game, so every player sees them without the experience setting Allow Mesh / Image APIs and without waiting for the device to calculate them. The build writes the list Baked of ReplicatedStorage.Trendforge once the owner allowed the upload. What is not in the list is made on the device by its own system. Client :Mesh(key, maker) and :Image(key, maker), used by the systems that draw, a custom system rarely needs it.",
+  "genres": ["any"],
+  "dependsOn": [],
+  "config": {}
+}

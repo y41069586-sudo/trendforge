@@ -6,7 +6,7 @@
     "any"
   ],
   "dependsOn": [
-    "core/signal",
+    "core/baked", "core/signal",
     "world/models"
   ],
   "config": {

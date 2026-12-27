@@ -390,6 +390,24 @@ The planner knows ten activities. Whatever an idea needs beyond them is learned 
 
 `abilities/` is the reviewed shelf that comes with the repository. `src/abilities.test.ts` plays everything on it in games it was not written for, so a change in the library cannot break it unnoticed. The first entry, `pen-raids` (steal creatures, run home, get caught, shield button, protection for newcomers), was written for "Mach ein Spiel wie Steal an Egg nach" by a Claude helper that answered the questions of the engine through files, with one repair. Nobody edited its code by hand. During the review only its search words were extended. No API model has run this yet, and nobody has played it in Studio. The server trusts the position of a thief, so a teleport cheat could win a raid. A player alone on a server has nobody to rob.
 
+## The bench: one director, small steps
+
+`src/bench.ts` gives the model hands and eyes while a game is being made. In every round the director (one role for the whole game, `src/direct.ts`) says what it saw and why it changes something, then takes up to eight steps: change exact values, look from a place on a PC or a phone, measure a distance or a size, play a step, compare a look with an earlier round, take a round back, or return a thing, the map, the screen or the play to whoever made it. The engine answers with fresh pictures of every look so far, with brightness and distances, with things that now stand inside each other plus a free place, and with refusals that name the next best address. `done` is only accepted after looking at the current state. Everything lands in `diary.md`.
+
+After the last round the game goes through every gate. If something broke, all changes of the bench are gone and the director gets the reasons for one more try, otherwise the game from before is handed over and the report says so. In a paid or desk build this happens before the critic looks, only with `RISEBRICK_EYES=1`. For a finished game: `npm run change -- <folder> --bench --desk [--rounds 5]`, every change becomes a version. An example with pictures is in `bilder/auftrag-c/`.
+
+## What really arrives in Roblox
+
+Published games may not make meshes and pictures on the device unless their owner turns on "Allow Mesh / Image APIs". Three things follow.
+
+**Uploaded assets are the goal.** `npm run upload -- <built project>` packs every mesh and picture into `.glb` and `.png` files (`src/meshes.ts`) and sends nothing. With `--send`, `ROBLOX_ASSET_KEY` and `ROBLOX_ASSET_CREATOR` it uploads what is missing, reads the ids of the meshes back, writes `src/shared/Baked.json` and builds the game again. The ledger in `out/assets/` knows every mesh by its content, so nothing is uploaded twice. `core/baked` hands the uploaded mesh to the systems first and lets the device make only the rest. Uploads cannot be taken back completely: only after the owner said yes. Never run against real Roblox so far, colours and direction after the import are unproven.
+
+**The simple version is decent too.** `src/simple.ts` finds pieces that only the sculpted form of a thing shows (the guest book on a counter) and adds them to its parts, as many as the map has room for. Floors take the closest material of Roblox. `RISEBRICK_BARE=1 lune run scripts/live.luau ...` shows a game without the switch.
+
+**Phones.** `src/phone.ts` holds our limits for one look: 400,000 triangles, 4,000 parts, 40 lights. Roblox names no numbers, so they are a choice until somebody measured a phone. `src/far.ts` gives every large model a light twin with the same box, `world/figures` swaps them by distance. `world/lamps` lets only the nearest 24 lamps shine, the builder adds it when a map has more.
+
+`src/player-view.ts` runs every finished game twice, without and with the switch, and writes `player-view.md`, `.json` and `.jpg`: what a player sees without any special setting, the heaviest look and what is too much for a phone. `build-game`, `desk` and `change` all do it. Triangles of Roblox's own balls and cylinders are estimates, and walls are not taken off, so the real number is lower indoors.
+
 ## Smooth figures
 
 `world/skin` lays one closed surface over models made of round parts. The player's device calculates it from the same text lines (a distance field, smooth union, surface nets) in slices of a few milliseconds and shares one mesh between all copies of a kind and finish. Eyes, wings, crowns, glowing parts and everything built from blocks stay as they are. No upload is needed, but the owner of the game has to switch on "Allow Mesh / Image APIs" in the experience settings. Without it the parts simply stay visible, and the `client` gate plays both cases in the emulated client. How it looks and performs in Roblox is unmeasured.

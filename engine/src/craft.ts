@@ -870,7 +870,7 @@ export function craftable(lines: readonly string[]) {
 }
 
 /** Distance from a point to a block, inside of it negative. */
-function gauge(p: Block) {
+export function gauge(p: Block) {
   const r = p.tilt ? spin(p.tilt) : undefined;
   const [hx, hy, hz] = p.size.map((v) => v / 2);
   const [cx, cy, cz] = p.at;

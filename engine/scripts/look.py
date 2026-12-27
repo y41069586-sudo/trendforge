@@ -284,7 +284,7 @@ def surface(name):
         size.inputs["Scale"].default_value = 1 / wide
         l.new(uv.outputs[0], size.inputs[0])
         l.new(size.outputs[0], tile.inputs[0])
-    if name == "Plastic":
+    if name == "Plastic" and not geometry.get("smooth"):
         # The same stud the game draws in library/world/studs, two studs wide.
         u = math_("SUBTRACT", math_("FRACT", math_("DIVIDE", split.outputs[0], 2)), 0.5)
         v = math_("SUBTRACT", math_("FRACT", math_("DIVIDE", split.outputs[1], 2)), 0.5)

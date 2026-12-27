@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { productionRules } from "./workshop.ts";
 import { cargoRule } from "./formula.ts";
 import { addFigures, type Figures } from "./figures.ts";
+import { fitted } from "./simple.ts";
 import type { Crafted } from "./craft.ts";
 import { storyProblems } from "./story.ts";
 import { workspaceFor, assetsFor } from "./world.ts";
@@ -70,10 +71,11 @@ export function slugify(title: string): string {
 
 /** Writes the Rojo project for a spec. Pure file output, no external tools. */
 export function writeProject(
-  spec: GameSpec,
+  planned: GameSpec,
   projectDir: string,
   library = loadLibrary(),
 ): BuildResult {
+  let spec = planned;
   const order = resolveOrder(
     spec.systems.map((s) => s.id),
     library,
@@ -143,6 +145,33 @@ export function writeProject(
   if (configs["world/triggers"]?.stations &&
       (!spec.world?.rooms.some(r => r.activity) || !order.includes("ui/hud") || order.includes("story/objectives"))) {
     throw Error("Stations require activity buildings and ui/hud without story/objectives");
+  }
+
+  // What the joiner makes of walls and doors while the world is drawn.
+  let joined: Record<string, Crafted> = {};
+  // What a sculpted thing shows, its simple form shows as well.
+  const full = spec.world
+    ? fitted(spec, (s) => {
+        joined = {};
+        return workspaceFor(s.world!, s.assets, configs["ui/style"]?.title as string, "world/skin" in configs, joined);
+      })
+    : undefined;
+  if (full) spec = full.spec;
+  const workspace = full?.made;
+  // Floors and wallpapers name their pattern, one system draws it. Without it the
+  // rooms would be bare in the game, whatever a preview shows. And a map with many
+  // lamps gets the system that keeps phones from drawing all of them.
+  const land = JSON.stringify(workspace ?? {});
+  const lights = land.match(/"\$className":"(Point|Spot|Surface)Light"/g)?.length ?? 0;
+  for (const [id, wanted, own] of [
+    ["world/studs", land.includes('"Relief":'), { blocks: false }],
+    ["world/lamps", lights > 24, {}],
+  ] as const) {
+    if (!wanted || configs[id] || !library.has(id)) continue;
+    for (const dep of resolveOrder([id], library)) {
+      if (!order.includes(dep)) order.push(dep);
+      configs[dep] ??= resolveConfig((library.get(dep) as LibrarySystem).config, dep === id ? own : {}, dep);
+    }
   }
 
   if (
@@ -234,11 +263,6 @@ export function writeProject(
     join(src, "shared", "Config.json"),
     JSON.stringify(config, null, 2),
   );
-  // What the joiner makes of walls and doors while the world is drawn.
-  const joined: Record<string, Crafted> = {};
-  const workspace = spec.world
-    ? workspaceFor(spec.world, spec.assets, configs["ui/style"]?.title as string, "world/skin" in configs, joined)
-    : undefined;
   // Figures designed for this game, and everything else that stands in it. Without
   // Blender the figures stay parts, the joiner needs nothing.
   const figures = configs["world/figures"] ? addFigures(spec, projectDir, joined) : undefined;

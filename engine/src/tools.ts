@@ -1,4 +1,10 @@
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { lookupApi, searchLibrary, searchDocs } from "./reference.ts";
@@ -79,7 +85,9 @@ export const tools = Object.entries(definitions).map(
 export function workspace(dir: string, skills: string) {
   const files = new Map<string, string>();
   const root = join(dir, "work");
-  mkdirSync(root, { mode: 0o700 });
+  // An interrupted run may have left the folder, but never somebody's work.
+  if (!existsSync(root) || readdirSync(root).length)
+    mkdirSync(root, { mode: 0o700 });
   let revision = 0;
   function read(name: string) {
     const value = files.get(name);

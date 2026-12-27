@@ -310,9 +310,17 @@ end
 for name, how in drawings do
 	M.reliefs[name] = { wide = how.wide, cells = 8, size = how.size }
 end
--- Everything of a room keeps its own material where pictures are not allowed.
+-- Where pictures are not allowed a floor gets the material that comes closest,
+-- wallpapers and fronts of houses keep their own.
 function M.drawn(name: string): boolean
 	return drawings[name] ~= nil or facades[name] ~= nil
+end
+local plain = {
+	tiles = "CeramicTiles", checker = "Marble",
+	boards = "WoodPlanks", parquet = "WoodPlanks", cobbles = "Cobblestone", carpet = "Carpet", cement = "Concrete",
+}
+function M.plain(name: string): string?
+	return (plain :: any)[name] or if M.drawn(name) then nil else "CeramicTiles"
 end
 -- Letters of five by seven dots, row by row from above.
 local font: { [string]: { number } } = {

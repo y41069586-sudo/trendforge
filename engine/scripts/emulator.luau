@@ -36,6 +36,21 @@ local bases: { [string]: { string } } = {
 	SurfaceGui = { "LayerCollector" },
 	LocalScript = { "Script" },
 }
+-- Every other class asks the reflection data of Roblox, a PointLight is a Light.
+local known: { [string]: { string } } = {}
+local function basesOf(class: string): { string }
+	local list = known[class]
+	if not list then
+		list = table.clone(bases[class] or {})
+		local row = roblox.getReflectionDatabase():GetClass(class)
+		while row and row.Superclass do
+			table.insert(list, row.Superclass)
+			row = roblox.getReflectionDatabase():GetClass(row.Superclass)
+		end
+		known[class] = list
+	end
+	return list
+end
 local events = {}
 for name in
 	string.gmatch(
@@ -259,6 +274,10 @@ local function open(path: string)
 			d.signals[k] = d.signals[k] or signal()
 			return d.signals[k]
 		elseif k == "Position" and d.cframe then
+			-- Terrain is a BasePart too, it lies at the origin and stores no frame.
+			if d.class == "Terrain" then
+				return roblox.Vector3.zero
+			end
 			return self.CFrame.Position
 		end
 		if d.real then
@@ -337,7 +356,7 @@ local function open(path: string)
 
 	function methods.IsA(self: any, name: string): boolean
 		local class = data[self].class
-		return class == name or name == "Instance" or table.find(bases[class] or {}, name) ~= nil
+		return class == name or name == "Instance" or table.find(basesOf(class), name) ~= nil
 	end
 	function methods.GetChildren(self: any)
 		return table.clone(data[self].children)

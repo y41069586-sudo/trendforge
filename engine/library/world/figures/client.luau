@@ -13,17 +13,20 @@ export type Rig = {
 	parts: { MeshPart }, frames: { CFrame }, masters: { Master }, old: { BasePart },
 	scale: number, tall: number, act: string, own: string, since: number, step: number, fast: number,
 	last: Vector3, seed: number, from: any, pose: any, turned: number,
-	press: number, still: boolean, driven: boolean, hidden: number, nextTry: number, met: number, count: number,
+	light: boolean, coat: string?, press: number, still: boolean, driven: boolean, hidden: number, nextTry: number, met: number, count: number,
 }
 local figures: { [string]: any } = {}
 local masters: { [string]: { Master } | false } = {}
 local rigs: { [Instance]: Rig } = {}
 local store: Instance?
+-- Every figure that stands somewhere, also those that never move.
+local all: { Rig } = {}
 
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["world/figures"]
 	S.rigs = rigs
+	S.baked = ctx.systems["core/baked"]
 	store = ReplicatedStorage:WaitForChild("Trendforge"):FindFirstChild("Figures")
 end
 function S:Has(name: string): boolean
@@ -45,6 +48,10 @@ local function load(name: string): any
 	if not figures[name] then
 		local module = assert(store and store:FindFirstChild(name), "No figure " .. name) :: ModuleScript
 		local head = require(module) :: any
+		if S.baked:Whole(name, #head.meshes) then
+			figures[name] = S.rules.read(nil, head)
+			return figures[name]
+		end
 		local text = {}
 		for i = 1, head.parts do
 			text[i] = ((store :: Instance):WaitForChild(name .. "_" .. i) :: StringValue).Value
@@ -62,10 +69,26 @@ function S:Left(name: string): { [number]: boolean }
 	end
 	return out
 end
+-- Longest side of a figure, from its list alone.
+local spans: { [string]: number } = {}
+function S:Span(name: string): number
+	if not spans[name] then
+		local module = store and store:FindFirstChild(name)
+		local long = 0
+		for _, mesh in if module then (require(module :: ModuleScript) :: any).meshes else {} do
+			for i = 1, 3 do
+				long = math.max(long, mesh.high[i] - mesh.low[i])
+			end
+		end
+		spans[name] = long
+	end
+	return spans[name]
+end
 S.Load = function(_, name: string)
 	return load(name)
 end
-local function shaped(mesh: any, coat: string?, low: number, high: number): (MeshPart, CFrame, Vector3)
+local function shaped(mesh: any, coat: string?, low: number, high: number): MeshPart
+	assert(#mesh.at > 0, "The uploaded mesh did not load")
 	local lo: any, hi: any = Vector3.new(1e9, 1e9, 1e9), Vector3.new(-1e9, -1e9, -1e9)
 	for i = 1, #mesh.at, 3 do
 		local v = Vector3.new(mesh.at[i], mesh.at[i + 1], mesh.at[i + 2])
@@ -111,7 +134,7 @@ local function shaped(mesh: any, coat: string?, low: number, high: number): (Mes
 	if solid then
 		shape:Destroy()
 	end
-	return part, CFrame.new(center), hi - lo
+	return part
 end
 local function mastersOf(name: string, coat: string?): { Master }?
 	local key = name .. "/" .. (coat or "")
@@ -126,21 +149,23 @@ local function mastersOf(name: string, coat: string?): { Master }?
 			local low, high = 1e9, -1e9
 			for _, mesh in figure.meshes do
 				mesh.lift = figure.bones[mesh.bone].at[2]
-				for i = 2, #mesh.at, 3 do
-					local y = mesh.lift + mesh.at[i] :: number
-					low, high = math.min(low, y), math.max(high, y)
-				end
+				low, high = math.min(low, mesh.lift + mesh.low[2]), math.max(high, mesh.lift + mesh.high[2])
 			end
 			figure.tall = math.max(0.5, high :: number)
 			figure.wide = 0
 			for _, mesh in figure.meshes do
-				for i = 1, #mesh.at do
-					figure.wide = math.max(figure.wide, math.abs(mesh.at[i]))
+				for i = 1, 3 do
+					figure.wide = math.max(figure.wide, math.abs(mesh.low[i]), math.abs(mesh.high[i]))
 				end
 			end
 			local list: { Master } = {}
-			for _, mesh in figure.meshes do
-				local part, center, size = shaped(mesh, coat, low :: number, high :: number)
+			for i, mesh in figure.meshes do
+				local part = S.baked:Mesh(`figure/{name}/{i}`, function()
+					return shaped(mesh, coat, low :: number, high :: number)
+				end)
+				local a, b = Vector3.new(mesh.low[1], mesh.low[2], mesh.low[3]), Vector3.new(mesh.high[1], mesh.high[2], mesh.high[3])
+				local center, size = CFrame.new((a + b) / 2), b - a
+				part.Color = Color3.new(S.rules.tint(if #mesh.at == 0 then coat else nil))
 				part.Name = "Figure"
 				part.Material = (Enum.Material :: any)[S.rules.finish(coat, mesh.material)]
 				part.Transparency = if part.Material == Enum.Material.Glass then math.max(0.2, mesh.clear) else mesh.clear
@@ -289,24 +314,50 @@ local function live(rig: Rig, now: number, dt: number, me: Vector3?)
 	end
 end
 
+-- Whoever is far away gets the light version of a mesh, it has the same box.
+local function small(name: string, scale: number, at: Vector3, already: boolean): boolean
+	if not S:Has(name .. "_far") then
+		return false
+	end
+	local camera = workspace.CurrentCamera
+	local far = if camera then (at - camera.CFrame.Position).Magnitude else 0
+	-- A little slack, or it would swap back and forth on the border.
+	return S:Span(name) * scale / math.max(1, far) < S.cfg.light * (if already then 1.2 else 1)
+end
+local function swap(rig: Rig)
+	local wants = small(rig.name, rig.scale, rig.root.Position, rig.light)
+	if wants == rig.light then
+		return
+	end
+	rig.light = wants
+	local list = mastersOf(rig.name .. (if wants then "_far" else ""), rig.coat)
+	for i, part in if list then rig.parts else {} do
+		local size = part.Size
+		part:ApplyMesh((list :: { Master })[i].part)
+		part.Size = size
+	end
+end
 -- Shows a figure in place of the parts of a model.
 -- options: coat, scale, root, old (parts to hide), still (never moves)
 function S:Dress(model: Instance, name: string, options: any): Rig?
 	local o = options or {}
 	since = os.clock()
-	local list = mastersOf(name, o.coat)
 	local root = o.root or (model :: any).PrimaryPart
+	-- What is far away right now does not load its large mesh at all.
+	local light = root ~= nil and not o.loose and small(name, o.scale or 1, root.Position, false)
+	local own = name .. (if light then "_far" else "")
+	local list = mastersOf(own, o.coat)
 	if not list or not root or not model.Parent and not o.loose or rigs[o.key or model] then
 		return nil
 	end
-	local figure = figures[name]
+	local figure = figures[own]
 	local seed = (math.abs(root.Position.X * 1.7 + root.Position.Z * 0.9) + #name) % 20
 	local rig: Rig = {
 		model = model, root = root, name = name, figure = figure, way = S.rules.way(figure.bones),
 		parts = {}, frames = {}, masters = list, old = o.old or {}, scale = o.scale or 1, tall = figure.tall,
 		act = "idle", own = "", since = os.clock(), step = seed, fast = 0, last = root.Position, seed = seed,
 		from = nil, pose = nil, turned = 0, press = 0, still = o.still == true, driven = o.driven == true,
-		hidden = 0, nextTry = os.clock() + 2 + seed / 4, met = 0, count = 0,
+		light = light, coat = o.coat, hidden = 0, nextTry = os.clock() + 2 + seed / 4, met = 0, count = 0,
 	}
 	rig.act = if rig.way == "walk" or rig.way == "hop" then "idle" else rig.way
 	rig.pose = S.rules.stiff(figure.bones)
@@ -331,6 +382,9 @@ function S:Dress(model: Instance, name: string, options: any): Rig?
 		if words then
 			words.ZOffset = 0.2
 		end
+	end
+	if not o.loose then
+		table.insert(all, rig)
 	end
 	if not rig.still then
 		rigs[o.key or model] = rig
@@ -369,6 +423,26 @@ function S:Start()
 	if not store then
 		return
 	end
+	task.spawn(function()
+		while true do
+			for i = #all, 1, -1 do
+				local rig = all[i]
+				if not rig.model.Parent or not rig.root.Parent then
+					table.remove(all, i)
+					continue
+				end
+				since = os.clock()
+				local ok, why = pcall(swap, rig)
+				if not ok then
+					S.reason = tostring(why)
+				end
+				if i % 40 == 0 then
+					task.wait()
+				end
+			end
+			task.wait(0.4)
+		end
+	end)
 	local tick = 0
 	RunService.PreRender:Connect(function(dt)
 		tick += 1

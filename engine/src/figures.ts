@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { line, pattern, type Line } from "./models.ts";
 import { spin } from "./shapes.ts";
+import { withLight } from "./far.ts";
 import { blocksOf, craft, craftable, type Crafted } from "./craft.ts";
 import type { GameSpec } from "./spec.ts";
 
@@ -1521,7 +1522,10 @@ export function addFigures(
       if (!figures[name] && craftable(lines))
         things[name] = craft(blocksOf(lines));
   return {
-    ...writeFigures({ ...things, ...joined, ...figures }, projectDir),
+    ...writeFigures(
+      withLight({ ...things, ...joined, ...figures }),
+      projectDir,
+    ),
     drawn,
     ...(missing ? { missing } : {}),
   };
@@ -1546,8 +1550,10 @@ export function writeFigures(
         join(dir, `${name}_${i + 1}.txt`),
         data.slice(i * chunk, (i + 1) * chunk),
       );
-    out.made++;
-    out.triangles += head.meshes.reduce((sum, m) => sum + m.faces, 0);
+    if (!name.endsWith("_far")) {
+      out.made++;
+      out.triangles += head.meshes.reduce((sum, m) => sum + m.faces, 0);
+    }
     out.kilobytes += Math.round(data.length / 1024);
   }
   return out;

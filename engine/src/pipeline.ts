@@ -51,6 +51,7 @@ import { direction, specialty } from "./direction.ts";
 import { reviewExperience } from "./experience-review.ts";
 import { adopt, measureWorld, readScene } from "./measure.ts";
 import { pictures } from "./world-pictures.ts";
+import type { Findings } from "./research.ts";
 import { canSee, afterLook, photograph, shotsOf, type Looked } from "./eyes.ts";
 import { afterPlay, cure, playTen, reviewVisits } from "./stranger.ts";
 import { reviewWorld, type Finding as WorldFinding } from "./world-review.ts";
@@ -66,7 +67,7 @@ import {
   renameSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
@@ -98,6 +99,8 @@ import {
 } from "./gates.ts";
 import { remember, searchSkills, reuse, reusableMechanic } from "./skills.ts";
 import { compileWith, inventGame, recallGame, type Lesson } from "./invent.ts";
+import { playerView, type PlayerView } from "./player-view.ts";
+import { direct as directAtBench, type Directed } from "./direct.ts";
 import { simulate } from "./simulation.ts";
 import { loadLibrary } from "./library.ts";
 import { searchLibrary, searchDocs } from "./reference.ts";
@@ -212,6 +215,8 @@ export type Options = {
   /** Build only its core, or the rest around a core that was approved. */
   stage?: "core";
   core?: Core;
+  /** What reading real games of this kind found out. */
+  found?: Findings;
   onStage?: (stage: string) => void;
 };
 type BuildRequest = z.output<typeof Request>;
@@ -809,6 +814,7 @@ export async function generate(
           "changer",
           "sculptor",
           "animator",
+          "director",
         ].includes(agent)
       )
         return answer;
@@ -849,12 +855,14 @@ export async function generate(
   /** What a look asked for and nobody could do. */
   let unmended: string[] = [];
   /** Ten minutes of a stranger, repeated once after a repair. */
+  let directed: Directed | undefined;
   let played: { dull: string[] } | undefined;
   let verdict: Verdict | undefined;
   const studio: Studio | undefined = concept && {
     concept,
     stage: options.stage,
     core: options.core,
+    found: options.found,
     said: [asked.prompt],
     folder: join(skills, "abilities"),
     dir,
@@ -1018,7 +1026,7 @@ export async function generate(
           gatherBar(
             [asked.prompt, studio.concept.pitch].join(". "),
             join(dir, "bar"),
-            options.look,
+            { ...options.look, frames: options.found?.frames },
           ),
         ).catch((error: unknown) => {
           const why = error instanceof Error ? error.message : "no reason";
@@ -1524,6 +1532,18 @@ export async function generate(
           pending.push(
             "Nobody has looked at pictures of it (RISEBRICK_EYES is off)",
           );
+        // First the director works on it with hands and eyes, then a critic judges.
+        if (studio && design && !issues.length && canSee() && !directed) {
+          directed = await directAtBench(studio, design);
+          pending.push(...directed.open.map((t) => "Director: " + t));
+          design = directed.design;
+          if (design.spec !== draft) {
+            draft = design.spec;
+            looked.rounds++;
+            round++;
+            continue;
+          }
+        }
         if (studio && design && !issues.length && canSee() && !looked.done) {
           const seen = await local("pictures", () =>
             photograph(
@@ -1875,6 +1895,21 @@ export async function generate(
     training: false,
   };
   save("memory.json", memoryReport);
+  // What a player sees who has no special setting belongs into every report.
+  let view: PlayerView | undefined;
+  if (status === "local-pass" && place && canSee())
+    try {
+      const made = JSON.parse(
+        readFileSync(join(dir, "spec.json"), "utf8"),
+      ) as GameSpec;
+      if (made.world) view = await playerView(dirname(place), made, dir);
+      pending.push(...(view?.tooMuch ?? []).map((t) => "Phone: " + t));
+    } catch (error) {
+      pending.push(
+        "Nobody knows what a player without special settings sees: " +
+          (error instanceof Error ? error.message : "no reason").slice(0, 200),
+      );
+    }
   // Checks say that it runs. Whether it is good enough to show somebody is
   // only known after a look, and only if nothing important was left open.
   const flaws = [
@@ -1921,6 +1956,7 @@ export async function generate(
           { build: id },
         )
       : undefined,
+    ...(view ? { player: view } : {}),
     studio: "ungesehen",
     server: "pending",
     publishable: false,

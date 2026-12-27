@@ -661,7 +661,7 @@ export function critiqueRequest(
 }
 
 export type Ask = (
-  agent: "concept-designer" | "concept-critic",
+  agent: "concept-designer" | "concept-critic" | "researcher",
   data: unknown,
 ) => Promise<unknown>;
 export const maxAnswers = 4;

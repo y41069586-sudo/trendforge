@@ -1,3 +1,4 @@
+import { readingOf, type Findings } from "./research.ts";
 import { barRule, measureLook, verdictsFor, type Bar } from "./bar.ts";
 import { craftFor } from "./techniques.ts";
 import { z } from "zod";
@@ -705,7 +706,7 @@ export function blueprintRequest(
   o: {
     last?: Last;
     lost?: { blueprint: Blueprint; findings: string[] };
-  } & Pick<Studio, "stage" | "core"> = {},
+  } & Pick<Studio, "stage" | "core" | "found"> = {},
 ) {
   const first = (s: string) => s.split(/(?<=\.) /)[0];
   return {
@@ -729,6 +730,7 @@ export function blueprintRequest(
       ...(o.stage !== "core" && wantsStory(said) ? storyRules : []),
     ],
     ...craftFor("lead", said),
+    ...(o.found ? { found: readingOf(o.found) } : {}),
     ...(o.core ? { core: { blueprint: o.core.blueprint } } : {}),
     ready: {
       planner: grammar,
@@ -918,6 +920,8 @@ export type Studio = {
   concept: Concept;
   /** What the customer said, in their words. */
   said: string[];
+  /** What reading real games of this exact kind found out. */
+  found?: Findings;
   /** Pictures of the best games of this kind, seen before anything is drawn. */
   bar?: Bar;
   /** Only the core for now. */
@@ -938,7 +942,8 @@ export type Studio = {
       | "artist"
       | "changer"
       | "sculptor"
-      | "animator",
+      | "animator"
+      | "director",
     data: unknown,
   ) => Promise<unknown>;
   local: <T>(stage: string, fn: () => T) => Promise<T>;

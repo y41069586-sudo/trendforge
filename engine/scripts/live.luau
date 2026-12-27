@@ -69,7 +69,8 @@ local r = emulator.roblox
 local me = world.game:GetService("Players"):GetPlayers()[1]
 -- Sculpted figures are drawn as they are. Everything else keeps its parts, the
 -- calculated skins over them would only cost time here.
-client = require("./client").attach(world, me)
+-- Without the experience setting for meshes and pictures: RISEBRICK_BARE=1
+client = require("./client").attach(world, me, process.env.RISEBRICK_BARE == "1")
 local skin = client.system("world/skin")
 if skin then
 	skin.rules.melt = function()
@@ -392,6 +393,33 @@ for name in wanted do
 		save_(name, true)
 	end
 end
+-- From any place to any other, for whoever designs (src/bench.ts).
+for name in wanted do
+	local text = name:match("eye:([%-%d%._]+)$")
+	local n = {}
+	for word in (text or ""):gmatch("[^_]+") do
+		table.insert(n, tonumber(word) or 0)
+	end
+	if #n == 6 then
+		local from, to = r.Vector3.new(n[1], n[2], n[3]), r.Vector3.new(n[4], n[5], n[6])
+		-- Houses far away are not drawn for a player, so somebody has to be there.
+		local root = me.Character.HumanoidRootPart
+		local before = root.CFrame
+		-- A step behind the camera, or one would only see the inside of a head.
+		root.CFrame = r.CFrame.new(from - r.CFrame.lookAt(from, to).LookVector * 5)
+		world.run(1.2)
+		local function show()
+			save_(name, true, r.CFrame.lookAt(from, to), true)
+		end
+		if name:match("^phone:") then
+			onPhone(show)
+		else
+			show()
+		end
+		root.CFrame = before
+		world.run(0.3)
+	end
+end
 -- Close to what players sit in and touch: from the eyes, never from above.
 for name in wanted do
 	local how, spot, side = name:gsub("^phone:", ""):match("^(%l+):([%w_]+)@?(%-?%d*)$")
@@ -449,19 +477,31 @@ for name in wanted do
 				local goal = prompt.Parent.CFrame:PointToWorldSpace(prompt:GetAttribute("At") or r.Vector3.zero)
 				-- Somebody turns to what they want, so the picture does as well.
 				local flat, best = eye, -math.huge
+				-- What lies low is seen from a few steps away, not from straight above.
+				local away = math.clamp((eye.Y - goal.Y) * 1.7, 4, 9)
 				for i = 0, 15 do
 					local out = mark.CFrame.Rotation * r.CFrame.Angles(0, i * math.pi / 8, 0) * r.Vector3.new(0, 0, 1)
 					out = (out * r.Vector3.new(1, 0, 1)).Unit
 					local from = goal + out * 0.4 + r.Vector3.new(0, 0.3, 0)
-					local hit = world.ray(from, out * 5, nil)
-					local free = if hit then (hit.Position - from).Magnitude else 5
+					local hit = world.ray(from, out * (away + 1), nil)
+					local free = if hit then (hit.Position - from).Magnitude else away + 1
 					-- Free to stand there, and from the side the place looks to.
 					local score = free - math.min(i, 16 - i) * 0.05
 					if score > best then
-						flat, best = goal + out * math.min(4, free), score
+						flat, best = goal + out * math.min(away, free), score
 					end
 				end
-				frame = r.CFrame.lookAt(r.Vector3.new(flat.X, eye.Y, flat.Z), goal:Lerp(r.Vector3.new(goal.X, eye.Y, goal.Z), 0.3))
+				local function apart(a: any, b: any): number
+					return ((a - b) * r.Vector3.new(1, 0, 1)).Magnitude
+				end
+				-- No room around it: somebody stands on the mark and looks there, or
+				-- keeps the view into the open when it lies at their feet.
+				if apart(flat, goal) < 2 then
+					flat = eye
+				end
+				if apart(flat, goal) >= 1.5 then
+					frame = r.CFrame.lookAt(r.Vector3.new(flat.X, eye.Y, flat.Z), goal:Lerp(r.Vector3.new(goal.X, eye.Y, goal.Z), 0.3))
+				end
 			end
 			local function show()
 				local camera = world.workspace.CurrentCamera

@@ -460,6 +460,8 @@ end
 -- Figures somebody sculpted for this game are seen, or their simple parts are.
 local store = world.game:GetService("ReplicatedStorage"):FindFirstChild("Trendforge")
 local shelf = store and store:FindFirstChild("Figures")
+-- Uploaded meshes and pictures show without any permission.
+local uploaded = store ~= nil and store:FindFirstChild("Baked") ~= nil
 local sculpted = 0
 for _, model in world.workspace:GetDescendants() do
 	if model:IsA("Model") and model:FindFirstChildOfClass("MeshPart") and model:FindFirstChild("Figure") then
@@ -467,11 +469,15 @@ for _, model in world.workspace:GetDescendants() do
 	end
 end
 if client.no_meshes and shelf then
-	assert(sculpted == 0, "Figures without permission")
+	if uploaded then
+		assert(sculpted > 0 and client.uploaded > 0, "Uploaded figures do not show")
+	else
+		assert(sculpted == 0, "Figures without permission")
+	end
 elseif shelf and world.system("npc/foes") then
 	assert(sculpted > 0, "Figures were made and never shown")
 end
-if client.no_meshes then
+if client.no_meshes and not uploaded then
 	assert(figures == 0 and (bare > 0 or shelf ~= nil), "Models need their parts where meshes are not allowed")
 elseif #client.meshes > 0 then
 	assert(figures + made > 0 or sculpted > 0, "Meshes were made and never shown")
@@ -506,7 +512,7 @@ for _, node in world.workspace:GetDescendants() do
 		studs += 1
 	end
 end
-if client.no_meshes then
+if client.no_meshes and not uploaded then
 	assert(studs == 0, "Studs without permission")
 elseif plastic > 200 and world.game:GetService("ReplicatedStorage"):FindFirstChild("studs", true) then
 	assert(studs > 0, "Blocks of plastic show no studs")

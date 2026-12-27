@@ -15,6 +15,7 @@ function S:Init(cfg: any, ctx: any)
 	S.models = ctx.shared["world/models"] :: any
 	S.book = ctx.world and ctx.world.site and ctx.world.site.models or {}
 	S.figures = ctx.systems["world/figures"]
+	S.baked = ctx.systems["core/baked"]
 end
 local spans: { [string]: number } = {}
 local function line(thing: Instance)
@@ -46,7 +47,7 @@ local function rest()
 		S.since = os.clock()
 	end
 end
-local function mesh(skin: any): (MeshPart, Vector3, Vector3)
+local function mesh(skin: any): (MeshPart, Vector3)
 	local first = Vector3.new(skin.at[1], skin.at[2], skin.at[3])
 	local lo: any, hi: any = first, first
 	for i = 1, #skin.at, 3 do
@@ -79,43 +80,50 @@ local function mesh(skin: any): (MeshPart, Vector3, Vector3)
 	local part = AssetService:CreateMeshPartAsync((Content :: any).fromObject(shape), {
 		CollisionFidelity = Enum.CollisionFidelity.Box,
 	})
-	return part, center, hi - lo
+	part.Color = Color3.new(1, 1, 1)
+	return part, center
 end
 local function cover(name: string, coat: string?): Cover?
 	local key = name .. "/" .. (coat or "")
 	if covers[key] == nil then
 		covers[key] = false
-		local pieces: { any } = {}
-		local material = "SmoothPlastic"
-		local lines = S.book[name] or {}
-		for _, text in lines do
-			pieces[#pieces + 1] = S.models.parse(text)
-		end
-		local soft = S.rules.soft(pieces)
-		for i, piece in pieces do
-			if soft[i] and coat then
-				local color, other = S.models.coat(piece, coat, i, #pieces)
-				piece.color = if type(color) == "number" then Color3.fromHSV(color, 0.6, 1):ToHex() else color
-				material = other
-			elseif soft[i] and piece.material ~= "SmoothPlastic" then
-				material = piece.material
+		local part, more = S.baked:Mesh("skin/" .. key, function(): (MeshPart?, any)
+			local pieces: { any } = {}
+			local material = "SmoothPlastic"
+			local lines = S.book[name] or {}
+			for _, text in lines do
+				pieces[#pieces + 1] = S.models.parse(text)
 			end
-		end
-		local skin = S.rules.melt(pieces, S.cfg.detail, rest, soft)
-		if skin then
-			local part, center, size = mesh(skin)
+			local soft = S.rules.soft(pieces)
+			for i, piece in pieces do
+				if soft[i] and coat then
+					local color, other = S.models.coat(piece, coat, i, #pieces)
+					piece.color = if type(color) == "number" then Color3.fromHSV(color, 0.6, 1):ToHex() else color
+					material = other
+				elseif soft[i] and piece.material ~= "SmoothPlastic" then
+					material = piece.material
+				end
+			end
+			local skin = S.rules.melt(pieces, S.cfg.detail, rest, soft)
+			if not skin then
+				return nil, nil
+			end
+			local made, center = mesh(skin)
+			return made, { center = { center.X, center.Y, center.Z }, left = skin.left, material = material }
+		end)
+		if part then
 			part.Name = "Skin"
-			part.Material = (Enum.Material :: any)[material]
+			part.Material = (Enum.Material :: any)[more.material]
 			part.CanCollide = false
 			part.CanTouch = false
 			part.CanQuery = false
 			part.Massless = true
 			part.Anchored = true
 			local left = {}
-			for _, i in skin.left do
+			for _, i in more.left do
 				left[i] = true
 			end
-			covers[key] = { mesh = part, center = center, size = size, left = left }
+			covers[key] = { mesh = part, center = Vector3.new(more.center[1], more.center[2], more.center[3]), size = part.Size, left = left }
 		end
 	end
 	return covers[key] or nil

@@ -255,6 +255,7 @@ local function take(prompt: ProximityPrompt, who: Player)
 	for _, part in copy:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
+			part.LocalTransparencyModifier = if part:GetAttribute("Covered") then 1 else 0
 		end
 	end
 	copy.Parent = workspace.CurrentCamera
@@ -275,7 +276,8 @@ local function take(prompt: ProximityPrompt, who: Player)
 	-- Refused after all, such as a full bag: it lies there as before.
 	task.wait(0.5)
 	for _, part in partsOf(prompt) do
-		part.LocalTransparencyModifier = 0
+		-- What lies under a mesh stays under it.
+		part.LocalTransparencyModifier = if part:GetAttribute("Covered") then 1 else 0
 	end
 end
 -- A lever goes down, a book moves towards the reader, a button gives way.

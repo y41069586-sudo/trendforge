@@ -8,6 +8,7 @@ local since = 0
 
 function S:Init(_cfg: any, ctx: any)
 	S.rules = ctx.shared["ui/paint"]
+	S.baked = ctx.systems["core/baked"]
 end
 -- Lets the device breathe while a picture is painted.
 function S.rest()
@@ -40,7 +41,9 @@ function S:Get(key: string, painter: () -> any): any
 		made[key] = "busy"
 		since = os.clock()
 		local ok, answer = pcall(function()
-			return solid(painter())
+			return S.baked:Image("paint/" .. key, function()
+				return solid(painter())
+			end)
 		end)
 		if not ok then
 			S.off = true

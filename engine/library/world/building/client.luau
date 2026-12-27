@@ -29,6 +29,7 @@ function S:Show(at: Vector3)
 				end
 			end
 			for _, light in h.lights do
+				light:SetAttribute("Away", if near then nil else true)
 				light.Brightness = if near then light:GetAttribute("Own") or light.Brightness else 0
 			end
 		end

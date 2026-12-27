@@ -13,6 +13,7 @@ import {
 import { lessonsFor, studied } from "./brain.ts";
 import { languageOf, readIdea, type Answers } from "./interview.ts";
 import { factsOf, type Prepared } from "./prepare.ts";
+import type { Findings } from "./research.ts";
 
 /**
  * The talk about concepts, kept in one file. Numbers only grow, so "2" means the
@@ -23,6 +24,8 @@ export type Session = {
   answers?: Answers;
   wish: Wish;
   facts?: unknown;
+  /** What reading real games of this exact kind found out. */
+  found?: Findings;
   concepts: {
     n: number;
     from: number[];

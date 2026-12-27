@@ -8,7 +8,7 @@ local PI, TAU = math.pi, math.pi * 2
 
 export type Bone = { name: string, parent: number, at: { number }, side: number, role: string, back: boolean, posed: boolean? }
 export type Mesh = {
-	bone: number, material: string, clear: number, thin: boolean,
+	bone: number, material: string, clear: number, thin: boolean, low: { number }, high: { number },
 	at: { number }, normal: { number }, color: { number }, faces: { number },
 }
 export type Figure = { bones: { Bone }, meshes: { Mesh }, moves: { any }, stiff: boolean }
@@ -70,7 +70,8 @@ function M.role(name: string): (string, boolean)
 	return roles[pair] or "part", base:sub(-1) == "B" and roles[pair] ~= nil
 end
 -- Layout of the numbers: see pack() in scripts/sculpt.py.
-function M.read(data: buffer, head: any, rest: (() -> ())?): Figure
+-- Without data only bones and boxes are read, enough for meshes that are uploaded.
+function M.read(data: buffer?, head: any, rest: (() -> ())?): Figure
 	local bones: { Bone } = {}
 	for _, b in head.bones do
 		local role, back = M.role(b[1])
@@ -85,30 +86,30 @@ function M.read(data: buffer, head: any, rest: (() -> ())?): Figure
 	for _, m in head.meshes do
 		local n, count = m.points, m.faces
 		local mesh: Mesh = {
-			bone = m.bone, material = m.material, clear = m.clear or 0, thin = m.thin == true,
+			bone = m.bone, material = m.material, clear = m.clear or 0, thin = m.thin == true, low = m.low, high = m.high,
 			at = table.create(n * 3) :: { number }, normal = table.create(n * 3) :: { number },
 			color = table.create(n * 3) :: { number }, faces = table.create(count * 3) :: { number },
 		}
-		for i = 1, n do
+		for i = 1, if data then n else 0 do
 			for axis = 1, 3 do
 				local low, high = m.low[axis], m.high[axis]
-				table.insert(mesh.at, low + (high - low) * buffer.readu16(data, p) / 65535)
+				table.insert(mesh.at, low + (high - low) * buffer.readu16(data :: buffer, p) / 65535)
 				p += 2
 			end
 			for _ = 1, 3 do
-				table.insert(mesh.normal, buffer.readi8(data, p) / 127)
+				table.insert(mesh.normal, buffer.readi8(data :: buffer, p) / 127)
 				p += 1
 			end
 			for _ = 1, 3 do
-				table.insert(mesh.color, buffer.readu8(data, p) / 255)
+				table.insert(mesh.color, buffer.readu8(data :: buffer, p) / 255)
 				p += 1
 			end
 			if rest and i % 800 == 0 then
 				rest()
 			end
 		end
-		for _ = 1, count * 3 do
-			table.insert(mesh.faces, buffer.readu16(data, p) + 1)
+		for _ = 1, if data then count * 3 else 0 do
+			table.insert(mesh.faces, buffer.readu16(data :: buffer, p) + 1)
 			p += 2
 		end
 		table.insert(meshes, mesh)
@@ -137,6 +138,14 @@ function M.coat(coat: string?, r: number, g: number, b: number, tall: number): (
 	local x = 1 - abs(h % 2 - 1)
 	local c = if h < 1 then { 1, x, 0 } elseif h < 2 then { x, 1, 0 } elseif h < 3 then { 0, 1, x } elseif h < 4 then { 0, x, 1 } elseif h < 5 then { x, 0, 1 } else { 1, 0, x }
 	return 0.35 * light + c[1] * 0.65, 0.35 * light + c[2] * 0.65, 0.35 * light + c[3] * 0.65
+end
+-- An uploaded mesh keeps its own colours, a finish lies over them as one tone.
+local tints: { [string]: { number } } = {
+	Golden = { 1, 0.77, 0.24 }, Crystal = { 0.59, 0.88, 1 }, Midnight = { 0.38, 0.29, 0.75 }, Prismatic = { 1, 0.51, 0.86 },
+}
+function M.tint(coat: string?): (number, number, number)
+	local t = coat and tints[coat] or { 1, 1, 1 }
+	return t[1], t[2], t[3]
 end
 function M.finish(coat: string?, material: string): string
 	if material ~= "SmoothPlastic" and material ~= "Plastic" then

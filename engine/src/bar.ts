@@ -9,6 +9,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { z } from "zod";
 import { named, recall, studied, type Studied } from "./brain.ts";
+import { momentsOf } from "./sources.ts";
 import { lookAt, online, type Fetch, type Study } from "./study.ts";
 
 export type Hit = { name: string; shows: string; file: string };
@@ -36,12 +37,46 @@ function alike(twin: Studied, games: Studied[]) {
     .slice(0, 6);
 }
 
+/** Pictures out of running games, side by side or alone. */
+async function framed(pictures: Uint8Array[], dir: string): Promise<Bar> {
+  mkdirSync(dir, { recursive: true });
+  const hits: Hit[] = [];
+  const seen: Uint8Array[] = [];
+  for (const picture of pictures.slice(0, most)) {
+    const jpg = await sharp(picture, { limitInputPixels: 2e7 })
+      .jpeg({ quality: 85 })
+      .toBuffer()
+      .catch(() => undefined);
+    if (!jpg) continue;
+    const name = "hit-" + (hits.length + 1);
+    const file = join(dir, name + ".jpg");
+    writeFileSync(file, jpg);
+    seen.push(jpg);
+    hits.push({
+      name,
+      shows: "Moments out of a recording of a much played game of this kind",
+      file,
+    });
+  }
+  const look = await lookAt(seen);
+  return {
+    hits,
+    ...(look ? { look: { bright: look.bright, colour: look.colour } } : {}),
+  };
+}
+
 /** Pictures of the games closest to an idea, without their names. */
 export async function gatherBar(
   idea: string,
   dir: string,
-  o: { get?: Fetch; games?: Studied[] } = {},
+  o: { get?: Fetch; games?: Studied[]; frames?: string[] } = {},
 ): Promise<Bar> {
+  // Somebody read games of this kind already, their moments are the best bar.
+  if (o.frames?.length)
+    return framed(
+      o.frames.map((f) => readFileSync(f)),
+      dir,
+    );
   const get = o.get ?? online;
   const games = o.games ?? studied();
   const twin = named(idea, games);
@@ -53,6 +88,12 @@ export async function gatherBar(
       .sort((a, b) => b.playing - a.playing),
   ].slice(0, 4);
   if (!near.length) return { hits: [] };
+  const moments = await Promise.all(
+    near.map((g) => momentsOf(g.title, get).catch(() => [])),
+  );
+  const running = [0, 1, 2].flatMap((i) => moments.flatMap((m) => m[i] ?? []));
+  if (running.length >= 3) return framed(running, dir);
+  // Posters are adverts, better than nothing when no recording answers.
   const ids = near.map((g) => g.record.universe);
   const page = Thumbnails.parse(
     JSON.parse(
@@ -110,7 +151,7 @@ export async function measureLook(files: string[]): Promise<Bar["look"]> {
   return look && { bright: look.bright, colour: look.colour };
 }
 export const barRule =
-  "hits are posters of the most played games of this kind. They are the bar for how much there is to see, how large the special things are, how strong colours and light are and how loud a rare moment is. Take over that quality, never a figure, a name, a text, a logo or a place from them. Posters exaggerate, the game itself has to come close.";
+  "hits show the most played games of this kind, moments out of recordings, or posters where shows says so. They are the bar for how much there is to see, how large the special things are, how strong colours and light are and how loud a rare moment is. Take over that quality, never a figure, a name, a text, a logo or a place from them. Posters exaggerate, the game itself has to come close.";
 
 const parts = ["concept", "map", "things", "critic"] as const;
 type Part = (typeof parts)[number];

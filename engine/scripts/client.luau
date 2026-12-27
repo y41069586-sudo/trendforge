@@ -142,6 +142,7 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 	end
 	-- Meshes made at run time: only what the documentation promises, with its limits.
 	client.meshes, client.pictures = {}, {}
+	client.uploaded = 0
 	own.AssetService = {
 		CreateEditableMesh = function()
 			local shape: any = { points = {}, normals = {}, colors = {}, faces = {} }
@@ -218,6 +219,15 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		end,
 		CreateMeshPartAsync = function(_, content)
 			i.task.wait(0.05)
+			if type(content) ~= "table" then
+				-- An uploaded one comes from Roblox and needs no permission.
+				assert(tostring(content.Uri):match("^rbxassetid://[1-9]%d*$"), "No such mesh")
+				client.uploaded += 1
+				local part = i.make(nil, "MeshPart")
+				part.Size, part.Material = r.Vector3.one, i.env.Enum.Material.Plastic
+				part:SetAttribute("Uploaded", tostring(content.Uri):match("%d+$"))
+				return part
+			end
 			assert(not client.no_meshes, "Not allowed in this experience")
 			assert(content.mesh and #content.mesh.faces > 0, "The mesh is empty")
 			table.insert(client.meshes, content.mesh)
@@ -256,6 +266,15 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 					sound.Ended.fire()
 				end
 			end)
+		end,
+	}
+	i.special.MeshPart = {
+		-- Takes over the shape, the size stays (documentation of MeshPart).
+		ApplyMesh = function(part, from)
+			assert(from:IsA("MeshPart"), "Only from another MeshPart")
+			part:SetAttribute("Drawn", from:GetAttribute("Drawn"))
+			part:SetAttribute("Uploaded", from:GetAttribute("Uploaded"))
+			client.swaps = (client.swaps or 0) + 1
 		end,
 	}
 	i.special.ParticleEmitter = {
@@ -297,6 +316,7 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 				end
 				return { mesh = mesh, content = true }
 			end,
+			fromUri = r.Content.fromUri,
 		},
 		require = function(script: any)
 			assert(i.data[script] and i.data[script].class == "ModuleScript", "Attempted to call require with invalid argument(s)")

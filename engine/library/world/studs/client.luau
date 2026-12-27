@@ -8,6 +8,7 @@ local count = 0
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["world/studs"]
+	S.baked = ctx.systems["core/baked"]
 	S.tiles = {}
 end
 local function picture(size: number, pixels: buffer): any
@@ -26,10 +27,12 @@ local function carve(part: BasePart)
 		return
 	end
 	reliefs[part] = true
-	if tile == "none" and S.rules.drawn(name) then
-		return
-	elseif tile == "none" then
-		part.Material = Enum.Material.CeramicTiles
+	if tile == "none" then
+		-- The nearest thing Roblox draws itself. What has none keeps its material.
+		local plain = S.rules.plain(name)
+		if plain then
+			part.Material = (Enum.Material :: any)[plain]
+		end
 		return
 	end
 	part.Destroying:Once(function()
@@ -56,13 +59,16 @@ local function draw(name: any)
 	S.tiles[name] = false
 	task.spawn(function()
 		local since = os.clock()
-		local pixels = S.rules.relief(name, function()
-			if os.clock() - since > 0.004 then
-				task.wait()
-				since = os.clock()
-			end
+		local ok, made = pcall(function()
+			return S.baked:Image("relief/" .. name, function()
+				return picture(S.rules.reliefs[name].size, S.rules.relief(name, function()
+					if os.clock() - since > 0.004 then
+						task.wait()
+						since = os.clock()
+					end
+				end))
+			end)
 		end)
-		local ok, made = pcall(picture, S.rules.reliefs[name].size, pixels)
 		if not ok then
 			-- Not allowed here: small ceramic tiles come closest.
 			S.reason = tostring(made)
@@ -180,7 +186,12 @@ function S:Count(): number
 end
 function S:Start()
 	local ok, why = pcall(function()
-		S.tile = picture(64, S.rules.tile(64, S.cfg.strength))
+		if not S.cfg.blocks then
+			return
+		end
+		S.tile = S.baked:Image(`studs/{S.cfg.strength}`, function()
+			return picture(64, S.rules.tile(64, S.cfg.strength))
+		end)
 	end)
 	if not ok then
 		-- Not allowed in this experience or on this device: the blocks stay plain.
@@ -196,7 +207,7 @@ function S:Start()
 	for _, node in workspace:GetDescendants() do
 		meet(node)
 	end
-	if not ok then
+	if not S.tile then
 		return
 	end
 	while true do

@@ -1,0 +1,259 @@
+{
+ "note": "What reading at least six real games of one exact kind taught. Every line was backed by a source when it was written, in our own words and without a name. src/research.ts adds to it and improves it, never delete a line without a reason.",
+ "kinds": [
+  {
+   "id": "expedition-through-a-giant-room-bringing-things-",
+   "name": "Expedition through a giant room, bringing things home",
+   "what": "As an ant one leaves the crack behind the skirting board, climbs to a place in the kitchen, finds a treat that is far too big, takes a piece or calls others, and brings it home past drops, steam and the foot of a human.",
+   "feeling": "tiny and brave",
+   "words": {
+    "de": [
+     "ameise",
+     "klein",
+     "riesig",
+     "küche",
+     "insekt",
+     "krümel",
+     "schrumpfen"
+    ],
+    "en": [
+     "ant",
+     "tiny",
+     "giant",
+     "kitchen",
+     "insect",
+     "crumb",
+     "shrunk"
+    ]
+   },
+   "must": [
+    "A known thing has to be recognised first and only then be gigantic, a ruler such as a crumb or a button stands beside it",
+    "The camera sits low and close to the ground so that things tower",
+    "What was only a gap becomes an entrance, there is always a second way for small ones",
+    "Carrying is visible: what one found is on the back or in the jaws and arrives somewhere",
+    "A home that visibly fills with what one brought",
+    "Something larger can come any moment, a narrow place saves you",
+    "Alone one is weak, together one moves what is far too heavy"
+   ],
+   "never": [
+    "A confusing beginning with too many bars and words",
+    "Only one and the same surface made of blocks, so size becomes a number instead of a place",
+    "Growing by waiting for an hour",
+    "A swarm that does everything while oneself only gives orders"
+   ],
+   "chance": [
+    "A kitchen is alive: steam, dripping tap, the fridge that hums and opens, somebody who lives there and never sees the ants",
+    "Ants walk on walls and under the ceiling, the way there is part of the riddle",
+    "Scent as way sign: whoever finds something leaves a trail which the others see and which fades"
+   ],
+   "reports": [
+    {
+     "minute": "An empty comb on the own stand, two helpers in the air, beside it the full walls of neighbours",
+     "hands": "Walk across a field, gather until the bag is full, go home",
+     "rule": "Stronger insects guard the better fields",
+     "feeling": "Own helpers fly beside one and hang as faces in the wall",
+     "light": "Bright and colourful, giant flowers",
+     "camera": "Behind the figure",
+     "friends": "Neighbours show what years of play look like",
+     "back": "Every field asks for a bit more",
+     "trouble": "At the beginning it is confusing"
+    },
+    {
+     "minute": "Beside huge green steps, small red cubes show the way without text",
+     "hands": "Jump from cube to cube, shrink a little",
+     "rule": "What was a window becomes a hall",
+     "feeling": "A known thing suddenly stands there as a mountain",
+     "light": "Bright, large calm surfaces",
+     "camera": "Behind the figure, the wall fills the picture",
+     "round": "A whole run takes over twenty minutes",
+     "friends": "Others stand beside one as giants or specks",
+     "back": "One wants to see what the next tiny opening becomes"
+    },
+    {
+     "minute": "Begin as the smallest and eat specks",
+     "hands": "Eat smaller ones, flee from larger ones",
+     "rule": "One is hunter and prey at once",
+     "feeling": "Narrow cracks save the small one",
+     "light": "Quiet blue, every animal stands out",
+     "camera": "From the side, everything in view",
+     "round": "A run takes between 13 and 28 minutes",
+     "friends": "Several small ones attack one big",
+     "back": "Every step brings a new animal"
+    },
+    {
+     "minute": "One lands alone and chooses the place of the nest",
+     "hands": "Send others, carry crumbs into the nest",
+     "rule": "A neighbour may attack",
+     "feeling": "A swarm runs behind one",
+     "light": "Daylight outside, dark earth in the nest",
+     "camera": "Close behind the ant, near the ground",
+     "friends": "They join forces or declare war",
+     "back": "Bigger nests and new species"
+    },
+    {
+     "minute": "A dog and a dummy stand beside one to compare size",
+     "hands": "Find the next jumps, shrink",
+     "rule": "The place stays, oneself changes",
+     "feeling": "A small ledge has become a wide plain",
+     "light": "Bright with six plain colours",
+     "camera": "Behind the figure",
+     "round": "Far more than twenty minutes for a long run",
+     "friends": "Beginners tower over the advanced",
+     "back": "A rank makes every step visible"
+    },
+    {
+     "minute": "Start as a young one near a mother or nest",
+     "hands": "Look for food, drink, stay with the group",
+     "rule": "Alone one is weak, in a group strong",
+     "feeling": "Animals look and move like in a nature film",
+     "light": "Low warm sun and long shadows",
+     "camera": "Behind the animal at its height",
+     "round": "Growing up takes an hour",
+     "friends": "Groups of the same kind protect each other",
+     "back": "Another animal or another look",
+     "trouble": "Beginners make the same mistakes"
+    }
+   ],
+   "bright": 0.57,
+   "games": 6,
+   "sources": 48,
+   "times": 1,
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "one-pursuer-with-a-round-to-learn-called-by-nois",
+   "name": "One pursuer with a round to learn, called by noise and light",
+   "what": "One sneaks through a closed place in the evening, starts machines one after the other to get the exit moving, each start is loud and calls the one pursuer, one hides, listens to where it goes and starts the next.",
+   "feeling": "held breath, then relief",
+   "words": {
+    "de": [
+     "horror",
+     "verfolger",
+     "freizeitpark",
+     "jahrmarkt",
+     "monster",
+     "verstecken",
+     "grusel",
+     "flucht"
+    ],
+    "en": [
+     "horror",
+     "pursuer",
+     "carnival",
+     "fairground",
+     "monster",
+     "hiding",
+     "scary",
+     "escape"
+    ]
+   },
+   "must": [
+    "Every danger announces itself with one sign and has one right answer that can be learnt",
+    "A normal, warm beginning in which nothing happens yet, so the first fright has something to break",
+    "What can be used or found is recognisable in any darkness by an outline, a glow or a pool of light",
+    "The threat has one feature seen from far: glowing eyes, a white mouth, a colour nobody else has",
+    "Short errands with a visible count, five keys or four machines, that force one into the open again and again",
+    "One colour per scene, and a change of the light that everybody understands as run",
+    "A place of rest that is lit, where one can breathe, plan and dare each other",
+    "Friends have different work at the same time: one lures or watches, the others search"
+   ],
+   "never": [
+    "Being alone means the same work for one that was meant for four",
+    "Rooms that all look alike, so one is lost instead of afraid",
+    "An end after which nothing is new",
+    "Friends who only run beside each other without needing one another",
+    "Rounds so long that one mistake late costs an hour"
+   ],
+   "chance": [
+    "The attractions of the place themselves are what one operates: whoever starts a ride makes light and noise and calls the danger to that spot",
+    "The place wakes up piece by piece: every success switches real lights on, so the map gets brighter and louder while the danger grows",
+    "One learns the pursuer in safety first, by watching from high above how it goes its round"
+   ],
+   "reports": [
+    {
+     "minute": "By day one walks out of the camp and picks up wood, scrap and food before the first night",
+     "hands": "Pick up, carry home in a sack with little room, feed the fire",
+     "rule": "The fire keeps the night away, so there has to be enough wood before dark",
+     "feeling": "A small lit island and something that watches from the black around it",
+     "light": "Day is bright with strong colours, night is black, the camp stays lit and colourful",
+     "camera": "Behind the figure at some distance",
+     "round": "A run to the end takes over an hour, each night only minutes",
+     "friends": "They split into gatherers and defenders and get each other back up",
+     "back": "The number of days is a score one tells others"
+    },
+    {
+     "minute": "One steps into a lift, sees the others, a countdown runs and the doors open to the first floor",
+     "hands": "Search rooms, work on a machine, hit the mark in a sudden test",
+     "rule": "Every hunter sees or hears in its own way, breaking the line of sight saves you",
+     "feeling": "The race back to the lift when the last machine is done and the doors close",
+     "light": "Rooms dim, the floor and all figures stay readable, a dark round turns everything black for a while",
+     "camera": "Behind the figure, rather high, one sees around corners",
+     "round": "A floor lasts four to seven minutes and gets longer the deeper one is",
+     "friends": "One lures the hunter away while the others repair",
+     "back": "One floor deeper than last time and a figure with other strengths",
+     "trouble": "Alone it is much harder than in a group"
+    },
+    {
+     "minute": "One arrives at a normal evening and gets small household tasks",
+     "hands": "Read one short task, walk through the house, look closely at a thing",
+     "rule": "Hide while somebody counts",
+     "feeling": "A harmless evening goes wrong bit by bit, so the first fright hits",
+     "sound": "A voice counts aloud while one hides",
+     "light": "The same rooms are bright white by day and nearly black at night, faces are always lit",
+     "camera": "Through the eyes, in talks a face fills half of the screen",
+     "round": "One story takes about twenty minutes, the chase comes near the end",
+     "friends": "All walk the same story together",
+     "back": "A new closed story in the same frame"
+    },
+    {
+     "hands": "Hold a button at an outlined sack until it is searched",
+     "rule": "Shut doors and get out of the way of the hunter",
+     "feeling": "Something cheerful from childhood is rotten here",
+     "light": "Nearly black, a flashlight makes one white spot, what can be found carries a thin white outline",
+     "camera": "Through the eyes with a light in the hand",
+     "round": "A chapter lasts eight to nine minutes in a guide",
+     "friends": "They split up to search and share what they find",
+     "back": "Again alone, uncaught or with one life"
+    },
+    {
+     "hands": "Pick up a few pieces, carry them back, sell, buy gear",
+     "rule": "Each monster reacts to something else",
+     "feeling": "Fooling around tips over into panic within a second",
+     "sound": "Own voices give the group away",
+     "light": "Bright yellow rooms with ceiling lights, in alarm everything turns red",
+     "camera": "Through the eyes, close to the face of the monster",
+     "friends": "They sit together in the safe corner and dare each other",
+     "back": "Better gear to get deeper and the rule of the next monster",
+     "trouble": "Rooms look alike, one gets lost easily"
+    },
+    {
+     "minute": "One stands in a lift with others, then in a warm reception of an old hotel in front of the first numbered door",
+     "hands": "Open the next door, read the room, pull open drawers",
+     "rule": "Every creature has a sign and an answer: hide, look, look away or run",
+     "feeling": "One notices the sign a second before it comes and knows what to do",
+     "light": "Warm lamps light nearly everything, a scene has one colour, glowing red means run",
+     "camera": "Through the eyes, in the chase the camera looks back at the pursuer",
+     "round": "A floor takes between twenty minutes and an hour",
+     "friends": "They tell each other the rules",
+     "back": "Each death teaches one rule, the counted doors show how close it was",
+     "trouble": "Long floors have to be played in one go"
+    },
+    {
+     "minute": "One stands locked in the fairground and sees the first huge attraction",
+     "hands": "Jump over pipes and moving parts",
+     "rule": "What moves or glows is bad, what is wood carries",
+     "feeling": "Something gigantic with a face that one has to go through",
+     "light": "Dull grey and rust, one giant in strong red and white in the light",
+     "camera": "Behind the figure",
+     "friends": "Nobody needs the others",
+     "trouble": "After the end there is no reason to return"
+    }
+   ],
+   "bright": 0.34,
+   "games": 7,
+   "sources": 59,
+   "times": 1,
+   "checked": "2026-12-27"
+  }
+ ]
+}

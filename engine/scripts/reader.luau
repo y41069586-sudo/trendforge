@@ -189,7 +189,8 @@ return function(world: any, emulator: any)
 				shape = shape(item),
 				drawn = item:GetAttribute("Drawn"),
 				lamp = lamp(item),
-				relief = item:GetAttribute("Relief"),
+				-- Only what the running game lays on it, never what was planned.
+				relief = if client and not item:FindFirstChild("Relief") then nil else item:GetAttribute("Relief"),
 			})
 		end
 		return parts, bodies, tags, lights
@@ -254,7 +255,18 @@ return function(world: any, emulator: any)
 		local grade = light:FindFirstChildOfClass("ColorCorrectionEffect")
 		local sky = light:FindFirstChildOfClass("Sky")
 		local lean = if sky then sky.SkyboxOrientation else nil
+		local studs = client.system("world/studs")
+		-- Which figure a mesh belongs to: near and far it is another one (src/phone.ts).
+		local baked, figures = client.system("core/baked"), {}
+		for key, one in if baked then baked.made else {} do
+			if one.mesh and key:find("^figure/") then
+				figures[tostring(one.mesh:GetAttribute("Drawn"))] = key:sub(8)
+			end
+		end
 		fs.writeFile(file, serde.encode("json", {
+			-- Blocks of plastic without studs where the game draws none.
+			sculpted = figures,
+			smooth = if studs and studs.tile then nil else true,
 			parts = parts,
 			drawings = if next(drawings) then drawings else nil,
 			people = if shot.first or #bodies == 0 then nil else bodies,

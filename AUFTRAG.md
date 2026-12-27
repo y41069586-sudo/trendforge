@@ -7,8 +7,8 @@ Lies zuerst `UEBERGABE.md`, dann `CLAUDE.md`, dann in `PLAN.md` nur Kapitel 6 un
 ## Stand (Haken setzt Claude, neueste Sitzung 27.12.2026)
 
 - [x] **A** Alles sitzt am Gegenstand (27.12., Bilder `engine/bilder/auftrag-a/`, in Roblox ungesehen)
-- [ ] **B** Modelle, die in Roblox wirklich ankommen
-- [ ] **C** KI und Engine als Team
+- [x] **B** Modelle, die in Roblox wirklich ankommen (27.12., Bilder `engine/bilder/auftrag-b/`, Upload ist vorbereitet und wartet auf die Freigabe, in Roblox ungesehen)
+- [x] **C** KI und Engine als Team (27.12., Bautagebuch `engine/bilder/auftrag-c/bautagebuch.md`)
 - [ ] **D** Recherche und Fragen
 - [ ] **E** Design
 - [ ] **F** Der Kern und sein Tor
