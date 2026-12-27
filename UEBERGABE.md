@@ -71,5 +71,7 @@ Video vom Spielen: `check-story.luau <Spiel> solo film <Ordner> <von-bis,…>` s
 
 ## Nachtrag 27.12.: Horrorspiel „Don't Get Measured“
 Kritik des Owners: „drinnen im Haus ist zu eng und der Monster ist über die Decke er buggt manchmal auch alles 100x mal besser krasser mehr Roblox wie andere Horror Games“.
-- Erledigt: Räume rund 20 % größer, Decken 21 bis 31 statt 17 bis 28, Türen 17 hoch (das Monster ist 14,65). Neue Regel in `src/story.ts`: Wer jagt, passt durch jede Tür und unter jede Decke. Allein und zu zweit lokal durchgespielt, **ungesehen**.
+- Erledigt: Räume rund 20 % größer, Decken 22 bis 31 statt 17 bis 28, Türen 17 hoch (das Monster ist 14,65). Neue Regel in `src/story.ts`: Wer jagt, passt durch jede Tür und unter jede Decke. Allein und zu zweit lokal durchgespielt, **ungesehen**.
 - Offen: „krasser, mehr Roblox wie andere Horror-Games“ (Monster gruseliger, Verfolgung, Licht, Schreckmomente). Das „Buggen“ ist sonst nicht nachgestellt, den Owner nach Stelle oder Aufnahme fragen.
+- „Gegenstände verbessern, alles sieht KI aus“: sieben Möbel (Schrank, Sofa, Heizung, Nähmaschine, Hutständer, Schaukelpferd, Spind) neu als weiche Modelle in `site.figures`, Bild `engine/bilder/dont-get-measured/moebel.jpg`. Das ist der Weg für die übrigen (Theken, Regale, Kisten, Säulen, Palme). Die einfachen Teile in `site.models` nicht vergrößern: ein Haus darf 4200 Teile haben. Monster schneller (18,5) und hartnäckiger.
+- Als Nächstes in der Engine: Möbel, die oft vorkommen, gleich so modellieren lassen (heute sagt `figureHow` in `src/figures.ts`, Möbel bleiben Teile).
