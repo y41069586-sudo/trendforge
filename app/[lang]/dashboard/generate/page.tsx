@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TrendBuilder, type MechanicSource } from "@/components/dashboard/TrendBuilder";
 import { getTrends } from "@/lib/backend/account";
-import { connected } from "@/lib/backend/server";
+import { connected, engineAsks } from "@/lib/backend/server";
 import { displayName, genreLabel as genreLabelByLanguage } from "@/lib/roblox/format";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,5 +38,5 @@ async function Generate() {
         rank_now: r.rank_now,
       };
   }
-  return <TrendBuilder mechanics={mechanics} sources={sources} live={connected} />;
+  return <TrendBuilder mechanics={mechanics} sources={sources} live={connected} asks={engineAsks} />;
 }

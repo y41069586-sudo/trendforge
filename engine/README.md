@@ -279,6 +279,22 @@ npm run engine -- "..." --offline                                # no look at re
 
 `RISEBRICK_LOOK=off` turns the look off for the worker.
 
+### With a model: reading games and asking what only this idea raises
+
+`src/research.ts` lets the model pick at least six games (three of the biggest, two rising, one that fans love), reads their pages, guides and real frames of recordings, and writes one play report per game: first 60 seconds, what the hands do every ten seconds, sound, brightness, camera, length of a round, complaints. Out of these come what all good games of this kind have, what bad ones do wrong, what nobody does yet, and three exact kinds of play with one chosen. Every claim quotes its source or says "not proven", the engine looks each quote up in the text it fetched. Only search words go out, never the sentence. Checked readings go to `research/kinds.json` without titles and are used and improved by the next reading of the same kind. A run that was interrupted continues from `recherche/sources.json`.
+
+`src/talk.ts` turns this into at most five questions, each with two to four answers, an own answer and "you decide". It refuses questions that would fit any idea, that the sentence already answers, or whose answers change nothing. The customer reads in one sentence what an answer changes, then five sentences about the game and "more or less of this". Whoever changes an answer there gets new sentences. `reviewConcept` refuses a concept that ignores an answer.
+
+```sh
+npm run concepts -- ask <folder> "<sentence>" --desk
+npm run concepts -- answer <folder> "1b 2=eigene Worte" --desk
+npm run concepts -- start <folder> --desk
+```
+
+The website goes the same way: `job.ts` sends one round after the other, `remote.ts` passes it on (`ask_customer`), the page answers with `answer_build`, and after 15 minutes without an answer the engine decides. This needs `ENGINE_ASKS=1` on the website, set when the engine machine has a model. Without a model the fixed questions of `src/interview.ts` stay.
+
+`concepts/fragen/` holds ten sentences with readings and questions. They were answered through `desk` during development. Limits: recordings are seen as single frames, nobody played the games and nobody listened to them. Badges, shop prices and wikis were blocked by the network at the time.
+
 ## Three concepts before a build
 
 An idea becomes three different games on paper before anything is built. The customer chooses, mixes or asks for more.

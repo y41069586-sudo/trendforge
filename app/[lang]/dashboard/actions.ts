@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { Answers } from "@/engine/src/interview";
 import { mechanics, trendingRisers, trendRisers } from "@/lib/data/trends";
 import { getAccount } from "@/lib/backend/account";
 import { lookAround, lookAtGame, type Looked } from "@/lib/backend/look";
@@ -59,6 +60,12 @@ export async function requestBuild(input: { key: string; text: string; title: st
   } catch (e) {
     return fail((e as Error).message);
   }
+}
+
+/** What the customer answered while the build waits. False when that round is over. */
+export async function answerBuild(id: string, round: number, answer: { answers?: Answers; turned?: Record<string, "more" | "less"> }): Promise<boolean> {
+  if (!connected || !UUID.test(id) || !Number.isSafeInteger(round)) return false;
+  return rpc<boolean>(await userClient(), "answer_build", { p_id: id, p_round: round, p_answer: answer });
 }
 
 export async function cancelBuild(id: string) {

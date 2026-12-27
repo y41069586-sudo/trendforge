@@ -6,6 +6,7 @@
  * can fill them 1:1. View models at the bottom are what the UI consumes;
  * they are composed from the table rows and are produced server-side later.
  */
+import type { Round } from "@/engine/src/talk";
 
 // ---------------------------------------------------------------------------
 // Shared primitives
@@ -144,6 +145,8 @@ export interface Build {
   finished_at: Timestamp | null;
   has_file: boolean;
   published: boolean;
+  /** One round of questions, only while the engine waits for the answers. */
+  talk?: Round | null;
 }
 
 /** `user_games` */

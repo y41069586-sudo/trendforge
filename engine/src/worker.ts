@@ -38,6 +38,7 @@ export type Job = {
 };
 export const milestones: Record<string, number> = {
   reference: 2,
+  "concept-designer": 3,
   designer: 5,
   architect: 12,
   "level-builder": 25,

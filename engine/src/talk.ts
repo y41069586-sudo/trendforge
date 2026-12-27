@@ -234,6 +234,79 @@ export const shown = (a: Asking): Question[] =>
     options: options.map(({ id, label, say }) => ({ id, label, say })),
   }));
 
+/** One round of a talk as the website gets it: no source, no reading, no name. */
+export type Round = {
+  round: number;
+  questions: (Question & { changed: Record<string, string> })[];
+  answers: Answers;
+  /** There from the second round on: what the game becomes. */
+  sentences?: string[];
+  dials?: {
+    id: string;
+    label: string;
+    more: string;
+    less: string;
+  }[];
+  /** After that nobody waits any longer and the engine decides. */
+  minutes: number;
+};
+export const roundOf = (t: Talk, round: number, minutes: number): Round => ({
+  round,
+  minutes,
+  questions: shown(t.asking!).map((q, i) => ({
+    ...q,
+    changed: Object.fromEntries(
+      t.asking!.questions[i].options.map((o) => [o.id, o.changed]),
+    ),
+  })),
+  answers: t.answers,
+  ...(t.outline
+    ? {
+        sentences: t.outline.sentences,
+        dials: t.outline.dials.map((d) => ({
+          id: d.id,
+          label: d.label,
+          more: d.more.changed,
+          less: d.less.changed,
+        })),
+      }
+    : {}),
+});
+const Heard = z.object({
+  answers: z
+    .record(
+      z.string(),
+      z.object({
+        picks: z.array(z.string()).max(1).optional(),
+        own: z.string().max(400).optional(),
+      }),
+    )
+    .optional(),
+  turned: z.record(z.string(), z.enum(["more", "less"])).optional(),
+});
+/** Takes what came back from a page. What was never asked is left out. */
+export function heard(t: Talk, input: unknown): Talk {
+  const parsed = Heard.safeParse(input);
+  if (!parsed.success) return t;
+  const next = structuredClone(t);
+  const { answers = {}, turned = {} } = parsed.data;
+  for (const q of t.asking?.questions ?? []) {
+    const a = answers[q.id];
+    if (!a) continue;
+    const own = clean(a.own ?? "");
+    const picks = (a.picks ?? []).filter((id) =>
+      q.options.some((o) => o.id === id),
+    );
+    if (own) next.answers[q.id] = { own };
+    else if (picks.length) next.answers[q.id] = { picks };
+    else delete next.answers[q.id];
+  }
+  const dials = (t.outline?.dials ?? []).filter((d) => turned[d.id]);
+  if (dials.length)
+    next.turned = Object.fromEntries(dials.map((d) => [d.id, turned[d.id]]));
+  return next;
+}
+
 const clean = (own: string) =>
   own
     .replace(/["“”„«»<>\n\r]+/g, " ")
@@ -296,7 +369,7 @@ export function reviewOutline(answer: unknown, t: Talk) {
     )
       findings.push(`${d.id}: more and less say the same`);
     for (const way of ["more", "less"] as const)
-      if (terms(d[way].say).want.length < 2)
+      if (d[way].say.split(/\s+/).length < 4)
         findings.push(`${d.id}.${way}: say what there is more or less of`);
   }
   if (new Set(o.dials.map((d) => d.id)).size < o.dials.length)

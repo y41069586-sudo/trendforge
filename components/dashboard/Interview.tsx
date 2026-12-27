@@ -28,11 +28,21 @@ const COLORS: Record<string, string> = {
 };
 const PILE: P3[] = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]];
 
+/** Other words for the end of the questions. */
+interface Ends {
+  /** Empty when there is nothing to skip. */
+  skip: string;
+  title: string;
+  button: string;
+}
+
 /** One question at a time, then a summary. Every answer changes the game. */
-export function Interview({ on, idea, busy, refused, onBuild }: { on: Interviewing; idea: string; busy: boolean; refused: string | null; onBuild: () => void }) {
+export function Interview({ on, idea, busy, refused, onBuild, ends }: { on: Interviewing; idea: string; busy: boolean; refused: string | null; onBuild: () => void; ends?: Ends }) {
   const de = useLanguage() === "de";
   const head = useRef<HTMLHeadingElement>(null);
   const key = on.current?.id ?? "done";
+  const last = on.trail[on.at - 1];
+  const changed = last && on.effect?.(last);
   // Keyboard and screen reader follow to the next question.
   useEffect(() => head.current?.focus({ preventScroll: true }), [key]);
 
@@ -44,20 +54,26 @@ export function Interview({ on, idea, busy, refused, onBuild }: { on: Interviewi
             <span key={i} className={cn("h-2.5 max-w-9 flex-1 rounded-[3px] transition-colors duration-300", i < on.at || on.done ? "bg-accent shadow-[0_2px_0_#3f8a12]" : i === on.at ? "bg-white/45" : "bg-white/10")} />
           ))}
         </div>
-        {!on.done && (
+        {!on.done && ends?.skip !== "" && (
           <button type="button" onClick={onBuild} disabled={busy} className="shrink-0 text-[13.5px] font-semibold text-muted hover:text-fg">
-            {de ? "Direkt bauen" : "Build right away"}
+            {ends?.skip ?? (de ? "Direkt bauen" : "Build right away")}
           </button>
         )}
       </div>
 
       <div className="px-5 pt-5 pb-6 sm:px-6">
         <p className="line-clamp-2 text-[14px] leading-relaxed text-muted">{idea}</p>
+        {on.current && changed && (
+          <p className="mt-2 text-[14px] leading-relaxed font-semibold text-fg-2">
+            {de ? "Damit ändert sich: " : "That changes: "}
+            {changed}
+          </p>
+        )}
         <div key={key} className="ask-in mt-4">
           <h2 ref={head} tabIndex={-1} className="text-display text-[1.45rem] leading-tight font-black text-fg outline-none sm:text-[1.6rem]">
-            {on.current ? on.current.ask : de ? "Alles klar, das bauen wir" : "Got it, this is what we build"}
+            {on.current ? on.current.ask : (ends?.title ?? (de ? "Alles klar, das bauen wir" : "Got it, this is what we build"))}
           </h2>
-          {on.current ? <Ask key={key} on={on} q={on.current} /> : <Summary on={on} busy={busy} onBuild={onBuild} />}
+          {on.current ? <Ask key={key} on={on} q={on.current} /> : <Summary on={on} busy={busy} onBuild={onBuild} button={ends?.button ?? (de ? "Spiel bauen" : "Build game")} />}
         </div>
       </div>
       {refused && (
@@ -141,9 +157,11 @@ function Ask({ on, q }: { on: Interviewing; q: Question }) {
       </label>
       <input id={"own-" + q.id} value={own} maxLength={200} onChange={(e) => setOwn(e.target.value)} placeholder={q.own} autoComplete="off" className="input-game mt-2 h-12 w-full px-4 text-[16px] text-fg placeholder:text-subtle" />
       <div className="mt-5 flex items-center gap-3">
-        <Button type="button" variant="secondary" onClick={on.back}>
-          {de ? "Zurück" : "Back"}
-        </Button>
+        {on.canBack !== false && (
+          <Button type="button" variant="secondary" onClick={on.back}>
+            {de ? "Zurück" : "Back"}
+          </Button>
+        )}
         <Button type="button" variant="ghost" onClick={() => on.answer(q, [])}>
           {de ? "Entscheide du" : "You decide"}
         </Button>
@@ -155,7 +173,7 @@ function Ask({ on, q }: { on: Interviewing; q: Question }) {
   );
 }
 
-function Summary({ on, busy, onBuild }: { on: Interviewing; busy: boolean; onBuild: () => void }) {
+function Summary({ on, busy, onBuild, button }: { on: Interviewing; busy: boolean; onBuild: () => void; button: string }) {
   const de = useLanguage() === "de";
   return (
     <>
@@ -169,6 +187,7 @@ function Summary({ on, busy, onBuild }: { on: Interviewing; busy: boolean; onBui
               <button type="button" onClick={() => on.edit(q.id)} className="group grid w-full gap-0.5 py-2.5 text-left sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-4">
                 <span className="text-[14px] text-muted">{q.ask}</span>
                 <span className={cn("text-[15px] font-semibold group-hover:text-accent", said ? "text-fg" : "text-subtle")}>{said || (de ? "Risebrick entscheidet" : "Risebrick decides")}</span>
+                {said && on.effect?.(q) && <span className="text-[13.5px] leading-relaxed text-muted sm:col-start-2">{on.effect(q)}</span>}
               </button>
             </li>
           );
@@ -179,7 +198,7 @@ function Summary({ on, busy, onBuild }: { on: Interviewing; busy: boolean; onBui
           {de ? "Zurück" : "Back"}
         </Button>
         <Button type="button" size="lg" disabled={busy} onClick={onBuild} className="ml-auto">
-          {de ? "Spiel bauen" : "Build game"}
+          {button}
         </Button>
       </div>
     </>

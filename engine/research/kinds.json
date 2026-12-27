@@ -2,6 +2,196 @@
  "note": "What reading at least six real games of one exact kind taught. Every line was backed by a source when it was written, in our own words and without a name. src/research.ts adds to it and improves it, never delete a line without a reason.",
  "kinds": [
   {
+   "id": "being-a-dragon-oneself-and-flying-the-runway",
+   "name": "Being a dragon oneself and flying the runway",
+   "what": "As a dragon one gathers stuff in a few minutes, clothes horns, wings and tail, melts gold with the own fire, and shows it in a flight with loops before three old dragons.",
+   "feeling": "vain and splendid",
+   "words": {
+    "de": [
+     "mode",
+     "drachen",
+     "wettbewerb",
+     "laufsteg",
+     "verkleiden"
+    ],
+    "en": [
+     "fashion",
+     "dragon",
+     "contest",
+     "runway",
+     "dress"
+    ]
+   },
+   "must": [
+    "A theme in one word and a short time",
+    "The walk belongs to one alone, all look",
+    "The body itself is changed: colours, wings, horns, tail",
+    "The judgement is a small scene, not a number",
+    "One moves like a beast, not like a doll"
+   ],
+   "never": [
+    "The same doll in every round",
+    "Judges whose taste one cannot understand",
+    "Dressing only by scrolling through long lists"
+   ],
+   "chance": [
+    "The runway is flown: loops, smoke and landing belong to the outfit",
+    "Fire is a tool: one melts gold, singes hems, glazes scales",
+    "Fabric comes from nature: clouds, lava, feathers, which one fetches oneself"
+   ],
+   "reports": [
+    {
+     "minute": "A theme is announced and a clock starts",
+     "hands": "Run between racks, put on, recolour",
+     "rule": "The others hand out stars",
+     "feeling": "A real audience judges ones own answer",
+     "round": "Six minutes, then the walk",
+     "back": "A new theme every round"
+    },
+    {
+     "minute": "Walk into a closet to join",
+     "hands": "Read the theme and dress",
+     "rule": "Three judges with different tastes",
+     "feeling": "One wants to hear a verdict",
+     "light": "Stage light on the runway",
+     "back": "Three judges never agree"
+    },
+    {
+     "hands": "Search, combine, choose the walk",
+     "rule": "Vote for the theme together",
+     "feeling": "Places are revealed one after the other",
+     "light": "Dark with a spotlight",
+     "friends": "Walk as a pair",
+     "back": "Another theme"
+    },
+    {
+     "minute": "Choose one egg out of several",
+     "hands": "Feed, ride, gather",
+     "rule": "Every minute of care pays off",
+     "feeling": "The companion stays",
+     "light": "Own plot in daylight",
+     "back": "Mixed colours"
+    },
+    {
+     "minute": "One hatches as a weak beast",
+     "hands": "Look for food and water",
+     "rule": "Prey today, giant later",
+     "feeling": "One is the beast oneself",
+     "back": "Start again as something else"
+    },
+    {
+     "minute": "Tiny wings, trampolines",
+     "hands": "Climb while the strength lasts",
+     "rule": "Would the strength have lasted",
+     "feeling": "The growth sits on the own back",
+     "camera": "Behind the wings",
+     "back": "Stranger creatures higher up"
+    }
+   ],
+   "bright": 0.57,
+   "games": 6,
+   "sources": 44,
+   "times": 1,
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "building-by-day-standing-on-the-own-wall-by-nigh",
+   "name": "Building by day, standing on the own wall by night",
+   "what": "By day one sets stones, gates and towers by hand, at dusk the horn sounds, one stands on the wall oneself, pours, throws, repairs, and in the morning sees where they broke through.",
+   "feeling": "proud and tense",
+   "words": {
+    "de": [
+     "burg",
+     "bauen",
+     "monster",
+     "verteidigen",
+     "mauer",
+     "turm"
+    ],
+    "en": [
+     "castle",
+     "build",
+     "monsters",
+     "defend",
+     "wall",
+     "tower"
+    ]
+   },
+   "must": [
+    "Quiet building time and loud attack alternate, and one sees the change in the sky",
+    "After the attack one sees where they got in and knows what to build",
+    "One thing in the middle has to be protected",
+    "One recognises an enemy from far and knows what it can do",
+    "Walls consist of parts one places oneself",
+    "Friends have work while it attacks: repair, throw, help up"
+   ],
+   "never": [
+    "Building by placing figures which do everything alone",
+    "Waves which only get longer",
+    "Loss of everything built because of one bad night"
+   ],
+   "chance": [
+    "The monsters want something and react to the castle: they climb where it is low, dig where it is soft",
+    "One can walk inside: kitchen, hall and stairs of the castle help in the fight",
+    "Damage stays as scars and becomes history of the castle"
+   ],
+   "reports": [
+    {
+     "minute": "By day one walks out and gathers",
+     "hands": "Gather, carry home, build",
+     "rule": "At night something comes",
+     "feeling": "A fire in the dark with something watching",
+     "light": "Dark round about, the camp lit",
+     "back": "Another plan each time"
+    },
+    {
+     "hands": "Place units beside the path, upgrade",
+     "rule": "A circle shows how far they reach",
+     "feeling": "Does my line still hold",
+     "camera": "From above on the map",
+     "round": "30 to 45 waves",
+     "back": "One sees who broke through"
+    },
+    {
+     "minute": "Stand at the source of metal and pick it up",
+     "hands": "Wrap the one important thing in blocks",
+     "rule": "If the one thing falls there is no return",
+     "feeling": "Every match has a turning point",
+     "light": "Bright over clouds",
+     "friends": "A team guards one thing"
+    },
+    {
+     "minute": "A picture of the enemy with one sentence",
+     "hands": "Search, bring home, place walls before the time is over",
+     "rule": "How far out before dark",
+     "light": "Camp lit in the night",
+     "friends": "They get back up those who fell",
+     "back": "The base becomes visibly better"
+    },
+    {
+     "minute": "Three tasks say it all",
+     "hands": "Put up gates and walls",
+     "rule": "Every wall answers the last robbery",
+     "feeling": "What is precious is seen from far",
+     "light": "Bright yard",
+     "back": "The base is never finished"
+    },
+    {
+     "hands": "Place blocks in the quiet time",
+     "rule": "See where they get in",
+     "feeling": "Does my house really keep them out",
+     "light": "Open field",
+     "friends": "They build together",
+     "back": "The house is saved"
+    }
+   ],
+   "bright": 0.6,
+   "games": 6,
+   "sources": 50,
+   "times": 1,
+   "checked": "2026-12-27"
+  },
+  {
    "id": "expedition-through-a-giant-room-bringing-things-",
    "name": "Expedition through a giant room, bringing things home",
    "what": "As an ant one leaves the crack behind the skirting board, climbs to a place in the kitchen, finds a treat that is far too big, takes a piece or calls others, and brings it home past drops, steam and the foot of a human.",
@@ -117,6 +307,451 @@
    "bright": 0.57,
    "games": 6,
    "sources": 48,
+   "times": 1,
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "night-round-in-which-something-has-changed",
+   "name": "Night round in which something has changed",
+   "what": "One is the caretaker, walks the same corridor again and again, compares classrooms with how they were by day, reports or repairs what is wrong and starts anew after a mistake.",
+   "feeling": "distrust of the own eyes",
+   "words": {
+    "de": [
+     "schule",
+     "nacht",
+     "stimmt",
+     "gruselig",
+     "hausmeister",
+     "unterschied",
+     "flur"
+    ],
+    "en": [
+     "school",
+     "night",
+     "anomaly",
+     "scary",
+     "caretaker",
+     "difference",
+     "corridor"
+    ]
+   },
+   "must": [
+    "An everyday place with a dull routine comes first, only that makes a small oddity frightening",
+    "One decides, and the decision has a loud consequence",
+    "Look closely, compare, talk about it: seeing is the real tool",
+    "Odd things are never the same twice, so another night is worth it",
+    "Light says what hour it is and where one is safe",
+    "Friends need each other to be sure"
+   ],
+   "never": [
+    "Oddities so tiny that one only guesses",
+    "Only one player may do something while the others watch",
+    "A monster that turns up without any reason"
+   ],
+   "chance": [
+    "Rules on the blackboard change overnight and one of them is a lie",
+    "One sees the same corridor by day full of noise and children and at night empty",
+    "What one reports wrongly really changes the school for the next round"
+   ],
+   "reports": [
+    {
+     "hands": "Read one short task, look closely at a thing",
+     "rule": "Hide until the count is over",
+     "feeling": "A harmless evening slowly goes wrong",
+     "sound": "A voice counts while one hides",
+     "light": "Bright rooms turn nearly black",
+     "camera": "Through the eyes",
+     "friends": "All go through the same story",
+     "back": "Another closed story in the same frame"
+    },
+    {
+     "hands": "Search outlined sacks with a held button",
+     "rule": "Shut doors and get out of its way",
+     "feeling": "A cheerful old thing is rotten here",
+     "light": "A small spot in black",
+     "friends": "They split up to search",
+     "back": "Again uncaught or alone"
+    },
+    {
+     "minute": "A lobby in orange light, then everybody holds a tool at once",
+     "hands": "Look at everybody, talk about it, decide",
+     "rule": "A wrong decision brings something after you",
+     "feeling": "Everybody is sure to have seen it first",
+     "friends": "They argue in the same narrow place",
+     "back": "The next run hides something unknown"
+    },
+    {
+     "minute": "One line explains the job, odd rules hang at the counter",
+     "hands": "Look, compare with the list, act",
+     "rule": "A list of odd rules says what is right",
+     "feeling": "A dull job gives rhythm, a new face breaks it",
+     "light": "Dark outside, bright inside",
+     "back": "Many more odd guests and endings"
+    },
+    {
+     "minute": "Behind a counter, a note announces somebody",
+     "hands": "Zoom, move sliders, try filters",
+     "rule": "Yes or no, a red or a green button",
+     "feeling": "Everybody wants to prove a good eye",
+     "light": "Bright plain room",
+     "back": "Curiosity about the next one"
+    },
+    {
+     "hands": "Carry a needed thing in the hands to a machine",
+     "rule": "Keep distance on shared paths",
+     "feeling": "More funny than cruel",
+     "light": "Strong lights by area at night",
+     "camera": "Behind the figure",
+     "friends": "One map, one set of tasks"
+    }
+   ],
+   "bright": 0.34,
+   "games": 6,
+   "sources": 55,
+   "times": 1,
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "one-evening-shift-with-passing-hands",
+   "name": "One evening shift with passing hands",
+   "what": "One evening lasts some minutes, orders hang as pictures at the hatch, one cuts, one watches the stove, one carries, plates go from hand to hand, then all look together at what the evening brought.",
+   "feeling": "laughing under pressure and then proud",
+   "words": {
+    "de": [
+     "restaurant",
+     "kochen",
+     "küche",
+     "gäste",
+     "freunde",
+     "schicht",
+     "kellner"
+    ],
+    "en": [
+     "restaurant",
+     "cooking",
+     "kitchen",
+     "guests",
+     "friends",
+     "shift",
+     "waiter"
+    ]
+   },
+   "must": [
+    "Food is made with real grips: roll, spread, stir, turn, and one sees on the dish what one did",
+    "The dish is large and the brightest thing in the picture",
+    "Orders hang in the world as pictures or boards, not as a list of text",
+    "Work splits by itself into fetching, cooking and serving, so many hands help",
+    "Mishaps look funny and are quickly made good",
+    "One small goal per day, then a visible change of the house",
+    "Guests are characters who return and react",
+    "The room shows warmth: a glow at the stove, wood, cloth"
+   ],
+   "never": [
+    "Rooms that stay plain and half empty for the first hour",
+    "A place that in the end works without the player",
+    "Friends who only visit but have nothing to do",
+    "A kitchen in which one person alone does everything"
+   ],
+   "chance": [
+    "Friends pass dishes through a real hatch and call to each other, the bell is the most important sound of the game",
+    "Guests have names, favourite tables and stories which continue on the next evening",
+    "The restaurant is small and stays small: it gets fuller, warmer and more personal instead of taller"
+   ],
+   "reports": [
+    {
+     "minute": "Walk to the stalls, buy, mix the first dough",
+     "hands": "Drop things into the mixer, slide a pan into the oven, wait for the ring",
+     "rule": "What the mixer makes out of the things is a surprise",
+     "feeling": "Food is huge and the brightest thing in the room",
+     "light": "Bright, stripes and warm wood",
+     "camera": "Behind the figure",
+     "friends": "Visitors are other players and guests",
+     "back": "The recipe book has empty pages and stalls fill again"
+    },
+    {
+     "hands": "Choose a piece, set turn and slope, join, ride",
+     "rule": "Guests judge with money what one has built",
+     "feeling": "Every decision is tested with the own body",
+     "light": "Bright and friendly",
+     "camera": "Behind the figure",
+     "back": "A taller slide and a bigger park"
+    },
+    {
+     "minute": "Behind the counter a colleague talks, the first task is to take an order",
+     "hands": "Take an order, cook, serve, grab anything and throw it",
+     "rule": "Everything can be grabbed and answers",
+     "feeling": "A familiar place in which all is allowed",
+     "light": "Clean and bright, toys carry the colour",
+     "camera": "Through the eyes or behind the figure",
+     "round": "A shift lasts about a quarter of an hour",
+     "friends": "In the shared mode hits only push",
+     "back": "Small tasks point to the next toy"
+    },
+    {
+     "minute": "A short film, then one stands at a rusty pot and signs name the next action",
+     "hands": "Carry crates, stir in circles until the soup glows, hand out bowls",
+     "rule": "The queue does not end, the evening comes",
+     "feeling": "Warm handwork, and a large number that really falls",
+     "sound": "A commanding voice at the beginning",
+     "light": "Dusty outside, a warm glow at the kitchen",
+     "camera": "Through the eyes, the pot fills the picture",
+     "friends": "Work splits by itself into fetching, stirring, serving",
+     "back": "One absurdly large goal for everybody"
+    },
+    {
+     "minute": "At a table with dough, rolling pin and sauce bottles, one line explains the grip",
+     "hands": "Roll the dough, draw the sauce, push it into the oven, carry it to the table",
+     "rule": "Look at each guest while cooking",
+     "feeling": "Making food by hand feels good and goes wrong in funny ways",
+     "light": "Friendly by day in cream, red and brown",
+     "camera": "Through the eyes close above the work",
+     "round": "A chapter lasts about a quarter of an hour",
+     "friends": "Nobody, it is played alone",
+     "back": "Each day has a goal"
+    },
+    {
+     "minute": "One stands in a plain room with a kitchen line, a goal asks for five dishes",
+     "hands": "Take orders out of speech bubbles, cook, clear plates",
+     "rule": "Dishes burn if nobody looks",
+     "feeling": "An own place whose front one designs",
+     "light": "Soft real light, violet at night",
+     "camera": "Behind the figure, rather high",
+     "friends": "They visit, like and help",
+     "back": "A star rating and surprises among the guests",
+     "trouble": "Rooms look half empty at the beginning"
+    },
+    {
+     "minute": "Choose a job in the chain",
+     "hands": "Do the own step and pass it on",
+     "rule": "The shop only runs when the chain holds",
+     "feeling": "Everyone matters and mishaps are funny",
+     "light": "Red brick and brown planks, warm",
+     "camera": "Behind the figure",
+     "round": "Each job takes only seconds to understand",
+     "friends": "Jobs depend on each other",
+     "back": "The own house grows with the pay"
+    }
+   ],
+   "bright": 0.6,
+   "games": 7,
+   "sources": 62,
+   "times": 1,
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "one-flight-through-one-storm-all-by-hand",
+   "name": "One flight through one storm, all by hand",
+   "what": "One climbs aboard, wakes the plane up switch by switch, takes off into a darkening sky and brings it through the parts of a thunderstorm: read clouds, hold the wheel against gusts, replace fuses, land in the rain.",
+   "feeling": "small in front of the storm, proud after landing",
+   "words": {
+    "de": [
+     "pilot",
+     "cockpit",
+     "flugzeug",
+     "gewitter",
+     "fliegen",
+     "sturm",
+     "landung"
+    ],
+    "en": [
+     "pilot",
+     "cockpit",
+     "plane",
+     "thunderstorm",
+     "flying",
+     "storm",
+     "landing"
+    ]
+   },
+   "must": [
+    "The plane is a real place: a door, seats and a cockpit one can walk into, not only a shape seen from behind",
+    "One takes off oneself after one or two minutes, a check on the ground comes before with real gestures",
+    "A few round instruments and warning lamps say what is wrong, words only support them",
+    "Speed is felt through things that pass close by: clouds, lamps, bridges, spray",
+    "Landing is the big moment, it is short, can fail and is judged",
+    "Damage is visible on the plane and is felt when steering",
+    "Friends have a job aboard or a seat with something to do"
+   ],
+   "never": [
+    "Long minutes over empty sea in which nothing asks for the pilot",
+    "Tiny writing and a dozen keys at the edge of the screen",
+    "A tutorial one can walk away from",
+    "Controls that nobody explains on a phone",
+    "The same few cabins and passengers repeated until everybody has seen them"
+   ],
+   "chance": [
+    "One storm as one great journey with its own parts: the grey edge, hail, lightning beside the wing, the calm eye, the wall on the other side",
+    "The weather is an opponent whose signs one reads through the cockpit window before the instruments know it",
+    "Switches in the cockpit are pressed by hand, because lightning throws out fuses one after the other"
+   ],
+   "reports": [
+    {
+     "hands": "Climb, aim at a tower or the sea, hit it, watch the wreck from a free camera",
+     "rule": "What breaks off is missing in the air afterwards",
+     "feeling": "A huge plane tears into parts and everybody sees the cloud",
+     "light": "Bright day, only fire and smoke are strong colours",
+     "camera": "Behind the plane, in the replay free",
+     "round": "A flight takes a few minutes, then a large button starts the next",
+     "friends": "They ride along or fly against each other",
+     "back": "No two crashes look alike and the next plane is waiting"
+    },
+    {
+     "minute": "Choose a plane, roll to the runway, take off",
+     "hands": "Steer, throttle, a stunt such as going below a bridge",
+     "rule": "Every type flies differently",
+     "feeling": "One is the pilot of a plane with doors and a real cockpit",
+     "light": "Bright, haze lets the distance fade",
+     "camera": "From the cockpit or behind the plane",
+     "friends": "They play airport together, one in the tower",
+     "back": "Hidden places and badges for stunts",
+     "trouble": "Controls on a phone need an explanation of their own"
+    },
+    {
+     "minute": "The own jet stands in snow before a hangar with one play button",
+     "hands": "Follow a mark, bring the target into the circle, dodge",
+     "rule": "Read the instruments, a warning says from where danger comes",
+     "feeling": "Clouds rush past and give a feeling of speed",
+     "light": "Few cold colours so warnings stand out",
+     "camera": "From the cockpit with instruments at the edge, or behind the jet",
+     "friends": "Found a squadron and fly missions side by side",
+     "back": "The next plane, and one for seven days in a row",
+     "trouble": "Small writing is hard to read"
+    },
+    {
+     "minute": "Arrive at the airport, check in, get the boarding pass into the hand",
+     "hands": "Roll the suitcase, find the seat, order food",
+     "rule": "A line on top names the flight and the time to departure",
+     "feeling": "The parts of a trip one knows are played with real gestures",
+     "light": "Bright cabin in one colour",
+     "camera": "Behind the figure, close",
+     "friends": "They sit and travel together",
+     "back": "Stamps of every city in a passport",
+     "trouble": "Players wander off before the tutorial is over"
+    },
+    {
+     "minute": "A training flight with the captain teaches the job",
+     "hands": "Look at a seated passenger, compare, decide",
+     "rule": "A mistake is loud and has consequences",
+     "feeling": "The clock and the whole picture turn red at the end",
+     "light": "Dark cabin, only what has to be checked glows",
+     "camera": "Through the eyes",
+     "round": "A cabin two minutes, a win about ten",
+     "friends": "They look at different rows and warn each other",
+     "back": "The next flight is different, there are four endings",
+     "trouble": "The same few models are used everywhere"
+    },
+    {
+     "minute": "Take a job at an airport and let the plane appear at the gate",
+     "hands": "Adjust flaps and speed, hold the course",
+     "rule": "Landing safely is what pays",
+     "feeling": "A plane as large as a house that one may fly oneself",
+     "light": "Bright, over the sea nearly only blue",
+     "camera": "Behind the plane, sometimes at the cockpit",
+     "round": "A flight with landing takes a few minutes",
+     "friends": "They board one another's planes as passengers",
+     "back": "A long ladder of planes",
+     "trouble": "Over open sea there is nothing to do or to see"
+    }
+   ],
+   "bright": 0.48,
+   "games": 6,
+   "sources": 50,
+   "times": 1,
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "one-lake-one-gets-to-know",
+   "name": "One lake one gets to know",
+   "what": "One sits at a single lake, reads the water, casts gently, writes every find into a notebook and sees the shore change with hour and season.",
+   "feeling": "quiet and content",
+   "words": {
+    "de": [
+     "angeln",
+     "ruhe",
+     "see",
+     "fisch",
+     "entspannt",
+     "wasser"
+    ],
+    "en": [
+     "fishing",
+     "calm",
+     "lake",
+     "fish",
+     "relaxing",
+     "water"
+    ]
+   },
+   "must": [
+    "Hold and let go like at a real rod, the pull is felt",
+    "The catch is shown, held and put somewhere it stays",
+    "A lovely spot which one chooses oneself",
+    "Nothing hurries: whoever only looks at the water loses nothing",
+    "What one does leaves a visible trace"
+   ],
+   "never": [
+    "Clicking as fast as one can",
+    "Flashing luck numbers and banners across the water",
+    "Selling everything for ever longer numbers"
+   ],
+   "chance": [
+    "Water, wind and birds are the main thing, and one learns to read them: rings, shadows, reeds that move",
+    "A lake that knows the hours: mist, noon, thunder far off, stars, each has its own fish",
+    "A bench where one simply sits, and something small happens to whoever is still"
+   ],
+   "reports": [
+    {
+     "minute": "One throws into any water nearby",
+     "hands": "Cast, hold and let go to keep the fish on the line",
+     "rule": "Weather and luck last only a while",
+     "feeling": "A calm act with a real test of skill",
+     "light": "Wide water in clear daylight",
+     "back": "Empty pages in the catch book"
+    },
+    {
+     "hands": "Cast with a click, click fast",
+     "rule": "Any cast can be the rare one",
+     "feeling": "The big catch is lifted overhead",
+     "light": "Beach in strong colours",
+     "back": "The best goes into the own aquarium",
+     "trouble": "Fast clicking is the whole work"
+    },
+    {
+     "minute": "One line says what to do, the tools are in the hand already",
+     "hands": "Scoop, then rub and spray",
+     "rule": "Each rub leaves a clean trace at once",
+     "feeling": "Everybody understands before and after",
+     "camera": "Close to the work",
+     "back": "The last dirty patch, then a grander one"
+    },
+    {
+     "hands": "Cast, twitch the lure, reel in",
+     "rule": "A bucket sets how long one stays",
+     "feeling": "The fish is longer than the figure and carried in both arms",
+     "light": "River in mild light",
+     "friends": "All gather when a giant appears",
+     "back": "Tanks and breeding"
+    },
+    {
+     "minute": "One big button",
+     "hands": "Time the throw, watch what rises",
+     "feeling": "A slow reveal",
+     "light": "Bright canyon",
+     "friends": "Visitors see what one pulled out",
+     "back": "Farther water"
+    },
+    {
+     "minute": "Choose a car and drive to a region",
+     "hands": "Pick a spot, put up the tent, fish or paddle",
+     "rule": "No enemies and no defeat",
+     "feeling": "One spends the evening somewhere lovely",
+     "friends": "A place for a holiday story of their own",
+     "back": "New furniture and a nicer tent"
+    }
+   ],
+   "bright": 0.57,
+   "games": 6,
+   "sources": 49,
    "times": 1,
    "checked": "2026-12-27"
   },
@@ -252,6 +887,200 @@
    "bright": 0.34,
    "games": 7,
    "sources": 59,
+   "times": 1,
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "pushing-and-sitting-in-a-race-through-the-superm",
+   "name": "Pushing and sitting in a race through the supermarket",
+   "what": "One runs and pushes to gain speed, jumps on, leans into curves, grabs things from shelves as load or missile and rattles across the till.",
+   "feeling": "laughing and out of breath",
+   "words": {
+    "de": [
+     "wettrennen",
+     "einkaufswagen",
+     "rennen",
+     "supermarkt",
+     "schieben"
+    ],
+    "en": [
+     "race",
+     "trolley",
+     "cart",
+     "supermarket",
+     "pushing"
+    ]
+   },
+   "must": [
+    "The vehicle is absurd and has a will of its own: a wheel that squeaks and pulls to one side",
+    "Falling is funny and over after a second",
+    "Start within half a minute, the way ahead is visible",
+    "A race takes two or three minutes",
+    "One sits or hangs in it with others",
+    "Whatever one hits flies through the air"
+   ],
+   "never": [
+    "Real sports cars and prices with six digits",
+    "Empty road without anything to hit",
+    "Upgrades which win the race instead of the driver"
+   ],
+   "chance": [
+    "One pushes, one sits: two roles in one trolley which change on the way",
+    "What lies in the trolley changes how it drives: melons make heavy, balloons light",
+    "The supermarket itself is the track: conveyor belts, cold room, escalator, car park"
+   ],
+   "reports": [
+    {
+     "minute": "A list names what is missing",
+     "hands": "Carry parts by hand and fit them",
+     "rule": "How far does it hold",
+     "feeling": "A worn thing full of screaming friends",
+     "friends": "All build and ride one vehicle",
+     "back": "Special places at certain distances"
+    },
+    {
+     "hands": "Pass closely, lift a wheel",
+     "rule": "Each trick raises a multiplier",
+     "feeling": "Riding well and falling both give something to watch",
+     "camera": "Close behind",
+     "back": "Faster ones",
+     "trouble": "After a fall one gets on with one key"
+    },
+    {
+     "minute": "The goal stands lit in front of one",
+     "hands": "Drive, pass checkpoints",
+     "rule": "Every mile counts",
+     "feeling": "The own car is shown",
+     "camera": "Behind the car",
+     "back": "Rare ones for a short time"
+    },
+    {
+     "minute": "One already sits in a wooden kart",
+     "hands": "Roll, drive, run out",
+     "rule": "It ends when it is empty",
+     "feeling": "From clumsy to burning racer",
+     "camera": "Behind the kart",
+     "back": "The own record is the rival"
+    },
+    {
+     "minute": "Big coloured numbers count down in the arch",
+     "hands": "Ramps, gaps, turning bars",
+     "rule": "The first through the last arch",
+     "feeling": "It looks absurd and is understood at once",
+     "round": "Two to three minutes",
+     "back": "Another order each time"
+    },
+    {
+     "minute": "A wagon stands a few steps away",
+     "hands": "Sit in, press the button on the rim",
+     "rule": "Every passenger can press",
+     "feeling": "The comedy comes from who else sits in it",
+     "friends": "Strangers in one wagon",
+     "back": "Another silly goal"
+    }
+   ],
+   "bright": 0.63,
+   "games": 6,
+   "sources": 54,
+   "times": 1,
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "put-the-last-evening-of-a-village-together",
+   "name": "Put the last evening of a village together",
+   "what": "One goes from house to house, puts found things back into place, sees for a moment what happened there, and pins the hours to a board until the last evening is complete.",
+   "feeling": "sad and uneasy curiosity",
+   "words": {
+    "de": [
+     "dorf",
+     "verlassen",
+     "passiert",
+     "grusel",
+     "spuren",
+     "geschichte",
+     "rätsel"
+    ],
+    "en": [
+     "village",
+     "abandoned",
+     "happened",
+     "horror",
+     "clues",
+     "story",
+     "mystery"
+    ]
+   },
+   "must": [
+    "Clues lie in things people used every day, a set table, a letter, a toy",
+    "A journal or card holds what one knows and what is still open",
+    "One sound announces the danger before anybody sees it",
+    "Little is shown, the head does the rest",
+    "A question at the end of every part",
+    "Everybody finds something else and has to tell it"
+   ],
+   "never": [
+    "A story that is only told in long texts",
+    "An end which leaves nothing open for a second time",
+    "A single hunter in every place, so nobody dares to look closely"
+   ],
+   "chance": [
+    "One sees the village as it once was for a moment, when a thing is put back in its place",
+    "The conclusion is ones own: one names who did it, and the end follows from that",
+    "The bell of the church strikes and each time one house has light again"
+   ],
+   "reports": [
+    {
+     "hands": "Read one short task, look closely at a thing",
+     "rule": "Hide until the count is over",
+     "feeling": "A harmless evening slowly goes wrong",
+     "sound": "A voice counts while one hides",
+     "light": "Bright rooms turn nearly black",
+     "camera": "Through the eyes",
+     "friends": "All go through the same story",
+     "back": "Another closed story in the same frame"
+    },
+    {
+     "hands": "Search rooms, carry only one thing at a time",
+     "rule": "Run, crouch or place a trap when it comes near",
+     "feeling": "Funny and scary at once",
+     "round": "Ten minutes per chapter",
+     "friends": "They call out where something lies",
+     "back": "Every map ends with a question"
+    },
+    {
+     "hands": "Read a plain task, walk through the dark to do it",
+     "rule": "A curfew, and silence is an answer too",
+     "feeling": "It hides nearly everything and the mind does the rest",
+     "light": "Nearly all of the picture is black",
+     "back": "Codes and hidden papers to solve together"
+    },
+    {
+     "minute": "The parents say they will be late, leave, and a card names the first job",
+     "hands": "Read the card, do it, look out of the window",
+     "rule": "Hide until he loses track",
+     "feeling": "He simply stands outside the window",
+     "friends": "Up to four go through it",
+     "back": "Four endings and hidden objects"
+    },
+    {
+     "minute": "A path of lanterns to a house with all windows lit",
+     "hands": "Family chores, then clues in dark rooms",
+     "rule": "Hide when the bells come",
+     "feeling": "The cosiest evening turns against the family",
+     "sound": "Bells announce it",
+     "trouble": "Nobody plays it a second time alone"
+    },
+    {
+     "hands": "Set up devices, ask questions, note reactions",
+     "rule": "Clues exclude possibilities until one is left",
+     "feeling": "A detective puzzle in which the suspect strikes back",
+     "friends": "One watches, one asks, one holds the light",
+     "back": "The answer is open every time"
+    }
+   ],
+   "bright": 0.33,
+   "games": 6,
+   "sources": 50,
    "times": 1,
    "checked": "2026-12-27"
   }

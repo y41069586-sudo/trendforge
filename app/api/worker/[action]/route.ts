@@ -37,7 +37,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     }
     if (action === "report") {
       const go = await rpc<boolean>(db, "report_generation", { p_id: id, p_worker: worker, p_stage: String(body.stage ?? ""), p_progress: Math.round(num(body.progress)) });
-      return json({ go });
+      const answer = go && body.waiting === true ? await rpc<unknown>(db, "talk_answer", { p_id: id, p_worker: worker }) : null;
+      return json(answer ? { go, answer } : { go });
+    }
+    if (action === "ask") {
+      const talk = body.talk as { round?: unknown } | undefined;
+      if (!talk || typeof talk !== "object" || !Number.isSafeInteger(talk.round)) return json({ error: "Invalid request" }, 400);
+      return json({ go: await rpc<boolean>(db, "ask_customer", { p_id: id, p_worker: worker, p_talk: talk }) });
     }
     // A cancelled or failed build still reports what it cost, so only a file needs the claim.
     const wantsFile = action === "upload" || (action === "finish" && body.ok === true);

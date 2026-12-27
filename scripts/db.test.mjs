@@ -157,6 +157,36 @@ test("game slots follow the plan, a refresh runs once", () => {
   assert.ok(!db.as(anna, "select my_account();").includes("token"));
 });
 
+test("the engine asks, only the owner answers, once per round", () => {
+  subscribe(ben, "solo");
+  db.sql("update generations set status = 'done' where status in ('queued', 'running');");
+  const id = build(ben, "key-talk1");
+  assert.equal(db.as(ben, `select answer_build('${id}', 1, '{}');`), "f", "nothing was asked yet");
+  assert.equal(claim("t").id, id);
+  const ask = (w, round) => db.server(`select ask_customer('${id}', '${w}', '{"round":${round},"questions":[]}');`);
+  assert.equal(ask("thief", 1), "f");
+  assert.equal(ask("t", 1), "t");
+  const shown = (who) => JSON.parse(db.as(who, `select my_builds('${id}');`))[0]?.talk;
+  assert.equal(shown(ben).round, 1);
+  assert.equal(shown(anna), undefined);
+  const say = (who, round, what = '{"answers":{"a":{"own":"Eis"}}}') => db.as(who, `select answer_build('${id}', ${round}, '${what}');`);
+  assert.equal(say(anna, 1), "f");
+  assert.equal(say(ben, 2), "f");
+  assert.throws(() => say(ben, 1, '"text"'), /answer_invalid/);
+  assert.throws(() => say(ben, 1, JSON.stringify({ a: Array.from({ length: 9000 }, (_, i) => i) })), /answer_invalid/);
+  assert.equal(say(ben, 1), "t");
+  assert.equal(say(ben, 1), "f", "the first answer counts");
+  assert.equal(shown(ben), null);
+  const back = (w) => db.server(`select talk_answer('${id}', '${w}');`);
+  assert.equal(back("thief"), "");
+  assert.equal(JSON.parse(back("t")).answers.a.own, "Eis");
+  assert.equal(ask("t", 2), "t");
+  assert.equal(back("t"), "", "a new round starts empty");
+  for (const f of [`ask_customer('${id}', 't', '{}')`, `talk_answer('${id}', 't')`]) assert.throws(() => db.as(ben, `select ${f};`), /permission denied/);
+  assert.equal(finish(id, "t"), "t");
+  assert.equal(say(ben, 2), "f", "the build is over");
+});
+
 test("deleting an account removes everything", () => {
   db.sql(`delete from auth.users where id = '${anna}';`);
   assert.equal(db.sql(`select (select count(*) from generations where user_id = '${anna}') + (select count(*) from user_games where user_id = '${anna}') + (select count(*) from subscriptions where user_id = '${anna}');`), "0");

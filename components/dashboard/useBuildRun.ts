@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { requestBuild } from "@/app/[lang]/dashboard/actions";
 import { useLanguage } from "@/lib/use-language";
 import type { BuildRun } from "./BuildPanel";
+import { useBuild } from "./useBuild";
 
 /** Starts the demo or, when a database is connected, a real build. */
 export function useBuildRun(live: boolean) {
@@ -11,6 +12,7 @@ export function useBuildRun(live: boolean) {
   const [run, setRun] = useState<BuildRun | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const follow = useBuild(run?.build);
   // Sent again after a lost connection, so one click never becomes two builds.
   const pending = useRef<{ key: string; text: string } | null>(null);
 
@@ -39,5 +41,5 @@ export function useBuildRun(live: boolean) {
       setBusy(false);
     }
   }
-  return { run, busy, error, start, reset: () => setRun(null) };
+  return { run, follow, busy, error, start, reset: () => setRun(null) };
 }

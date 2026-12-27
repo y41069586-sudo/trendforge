@@ -21,6 +21,8 @@ export type RemoteOptions = {
   tokens?: number;
   hours?: number;
   heartbeat?: number;
+  /** How often it looks for an answer while a customer is asked, in ms. */
+  listen?: number;
   job?: string;
 };
 type Cost = {
@@ -30,6 +32,8 @@ type Cost = {
   outputTokens?: number;
 };
 type Message = {
+  /** One round of questions for the customer. */
+  talk?: { round: number };
   stage?: string;
   status?: string;
   build?: string;
@@ -88,7 +92,8 @@ export function remote(options: RemoteOptions) {
       cost: Cost = {},
       gone = false,
       late = false,
-      stage = "starting";
+      stage = "starting",
+      asked: number | undefined;
     try {
       const env = { ...process.env };
       delete env.RISEBRICK_WORKER_TOKEN;
@@ -101,11 +106,20 @@ export function remote(options: RemoteOptions) {
       child = running;
       const beat = async () => {
         try {
-          const { go } = await call<{ go: boolean }>("report", {
-            id: job.id,
-            stage,
-            progress: milestones[stage] ?? 0,
-          });
+          const to = asked;
+          const { go, answer } = await call<{ go: boolean; answer?: unknown }>(
+            "report",
+            {
+              id: job.id,
+              stage,
+              progress: milestones[stage] ?? 0,
+              ...(to ? { waiting: true } : {}),
+            },
+          );
+          if (to && to === asked && answer) {
+            asked = undefined;
+            running.send({ answer, to });
+          }
           if (!go) {
             gone = true;
             running.kill();
@@ -115,6 +129,11 @@ export function remote(options: RemoteOptions) {
         }
       };
       const pulse = setInterval(beat, options.heartbeat ?? 20000);
+      // Somebody sits in front of the page and has just answered.
+      const ear = setInterval(
+        () => void (asked && beat()),
+        options.listen ?? 3000,
+      );
       const limit = setTimeout(
         () => {
           late = true;
@@ -124,7 +143,16 @@ export function remote(options: RemoteOptions) {
       );
       running.on("message", (m: Message) => {
         if (m.cost) cost = m.cost;
+        if (m.talk) {
+          const { talk } = m;
+          retry(() => call("ask", { id: job.id, talk })).then(
+            () => (asked = talk.round),
+            // Without the page nobody can answer, so the engine decides now.
+            () => running.connected && running.send({ to: talk.round }),
+          );
+        }
         if (m.stage) {
+          asked = undefined;
           stage = m.stage;
           void beat();
         }
@@ -143,6 +171,7 @@ export function remote(options: RemoteOptions) {
       });
       await closed;
       clearInterval(pulse);
+      clearInterval(ear);
       clearTimeout(limit);
       child = undefined;
       // Cancelled by the customer, or this machine is going down. In the second

@@ -10,6 +10,8 @@ const secret = process.env.SUPABASE_SECRET_KEY ?? "";
 
 /** Without a project the dashboard stays the labelled demo and nothing is stored. */
 export const connected = Boolean(url && publishable && secret);
+/** The engine machine has a model: it reads real games and asks its own questions while it builds. */
+export const engineAsks = connected && process.env.ENGINE_ASKS === "1";
 
 /** Sessions are only ever read on the server, so scripts in the page cannot see them. */
 export const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/" };

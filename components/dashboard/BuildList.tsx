@@ -8,6 +8,7 @@ import { useLanguage } from "@/lib/use-language";
 import type { Build } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
 import { buildError } from "./buildError";
+import { TalkPanel } from "./TalkPanel";
 
 /** Builds that are not live yet: running, finished or refused. */
 export function BuildList({ builds, publish }: { builds: Build[]; publish: boolean }) {
@@ -25,6 +26,12 @@ export function BuildList({ builds, publish }: { builds: Build[]; publish: boole
   return (
     <section className="mb-10">
       <h2 className="text-display mb-4 text-[1.35rem] font-black text-fg">{de ? "Noch nicht veröffentlicht" : "Not published yet"}</h2>
+      {/* Questions for whoever closed the page while the build was asking */}
+      {rows.map((b) => b.talk && (
+        <div key={b.id} className="mb-6 max-w-[720px]">
+          <TalkPanel build={b} idea={b.prompt.split("\n")[0]} />
+        </div>
+      ))}
       <ul className="card-game divide-y divide-white/[0.06] overflow-hidden rounded-[18px]">
         {rows.map((b) => {
           const running = b.status === "queued" || b.status === "running";
@@ -37,6 +44,8 @@ export function BuildList({ builds, publish }: { builds: Build[]; publish: boole
                     ? buildError(b, de)
                     : b.status === "queued"
                       ? (de ? "Wartet auf einen freien Platz" : "Waiting for a free slot")
+                      : b.talk
+                        ? (de ? "Wartet auf deine Antwort" : "Waiting for your answer")
                       : running
                         ? (de ? `Wird gebaut, ${b.progress} %` : `Building, ${b.progress}%`)
                         : (de ? `Automatisch geprüft am ${formatDate[locale](b.finished_at!)}. Spiel es in Roblox Studio, bevor du es veröffentlichst.` : `Checked automatically on ${formatDate[locale](b.finished_at!)}. Play it in Roblox Studio before you publish.`)}

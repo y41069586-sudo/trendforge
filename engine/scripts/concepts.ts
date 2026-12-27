@@ -108,6 +108,8 @@ async function main() {
       if (!next.outline || String(about) !== String(before)) {
         if (!ask) throw Error(needsModel);
         const { outline: _, ...open } = next;
+        // What the customer answered stays, even if the next step fails.
+        storeTalk(folder, open);
         next = {
           ...open,
           outline: await outlineFor(open, groundFor(next)!, ask),

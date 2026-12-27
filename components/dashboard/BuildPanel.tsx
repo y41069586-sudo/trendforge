@@ -9,10 +9,10 @@ import { BlockScene, type BlockSceneTheme } from "@/components/pipeline/BlockSce
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { IconCheck } from "@/components/ui/icons";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
-import type { Build } from "@/lib/types";
 import { cn, formatTimer } from "@/lib/utils";
 import { cancelBuild } from "@/app/[lang]/dashboard/actions";
 import { buildError } from "./buildError";
+import type { Following } from "./useBuild";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 /** Demo run length (accelerated) and the example build time it counts up to. */
@@ -30,36 +30,6 @@ export interface BuildRun {
   build?: string;
 }
 
-/** Follows a real build until it ends. */
-function useBuild(id: string | undefined) {
-  const [build, setBuild] = useState<Build | null>(null);
-  const [now, setNow] = useState(0);
-  const over = build !== null && build.status !== "queued" && build.status !== "running";
-  useEffect(() => {
-    if (!id || over) return;
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const ask = async () => {
-      try {
-        const res = await fetch(`/api/builds/${id}`, { cache: "no-store" });
-        if (res.ok && !stopped) setBuild(await res.json());
-      } catch {
-        // Offline for a moment. The build does not depend on this page.
-      }
-      if (!stopped) timer = setTimeout(ask, document.hidden ? 15000 : 2500);
-    };
-    void ask();
-    const clock = setInterval(() => setNow(Date.now()), 1000);
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-      clearInterval(clock);
-    };
-  }, [id, over]);
-  const end = build?.finished_at ? Date.parse(build.finished_at) : now;
-  return { build, seconds: build ? Math.max(0, Math.round((end - Date.parse(build.created_at)) / 1000)) : 0 };
-}
-
 type Preview = { src: string | null; scene: BlockSceneTheme };
 
 /**
@@ -72,6 +42,7 @@ type Preview = { src: string | null; scene: BlockSceneTheme };
  */
 export function BuildPanel({
   run,
+  follow: { build, seconds },
   steps: demoSteps,
   summary,
   preview,
@@ -79,6 +50,7 @@ export function BuildPanel({
   onReset,
 }: {
   run: BuildRun | null;
+  follow: Following;
   steps: string[];
   summary: Array<[string, string | null]>;
   preview: Preview;
@@ -88,7 +60,6 @@ export function BuildPanel({
   const locale = useLanguage();
   const de = locale === "de";
   const reduced = usePrefersReducedMotion();
-  const { build, seconds } = useBuild(run?.build);
   const live = Boolean(run?.build);
   // Only what the engine really does. Icons and a look by a person are not part of it yet.
   const steps = live
@@ -235,14 +206,14 @@ export function BuildPanel({
                 <span className="relative h-5 min-w-0 flex-1 overflow-hidden">
                   <AnimatePresence initial={false}>
                     <m.span
-                      key={active}
+                      key={build?.talk ? "ask" : active}
                       initial={{ y: 18, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
                       exit={{ y: -18, opacity: 0 }}
                       transition={{ duration: 0.35, ease: EASE }}
                       className="absolute inset-0 truncate text-[14px] font-semibold text-fg"
                     >
-                      {live && (!build || build.status === "queued") ? (de ? "Wartet auf einen freien Platz" : "Waiting for a free slot") : steps[active]}
+                      {live && (!build || build.status === "queued") ? (de ? "Wartet auf einen freien Platz" : "Waiting for a free slot") : build?.talk ? (de ? "Wartet auf deine Antwort" : "Waiting for your answer") : steps[active]}
                     </m.span>
                   </AnimatePresence>
                 </span>

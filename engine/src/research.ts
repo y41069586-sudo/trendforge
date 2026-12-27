@@ -633,7 +633,8 @@ export async function research(
   const bright = look && Math.round(look.bright * 100) / 100;
   save("research.json", result);
   keepKinds(
-    learn(shelf, result, {
+    // Somebody else may have learnt something while this reading went on.
+    learn(knownKinds(o.shelf), result, {
       bright,
       sources: looked.reduce((n, g) => n + g.sources.length, 0),
       now: o.now,

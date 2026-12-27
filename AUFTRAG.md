@@ -9,7 +9,7 @@ Lies zuerst `UEBERGABE.md`, dann `CLAUDE.md`, dann in `PLAN.md` nur Kapitel 6 un
 - [x] **A** Alles sitzt am Gegenstand (27.12., Bilder `engine/bilder/auftrag-a/`, in Roblox ungesehen)
 - [x] **B** Modelle, die in Roblox wirklich ankommen (27.12., Bilder `engine/bilder/auftrag-b/`, Upload ist vorbereitet und wartet auf die Freigabe, in Roblox ungesehen)
 - [x] **C** KI und Engine als Team (27.12., Bautagebuch `engine/bilder/auftrag-c/bautagebuch.md`)
-- [ ] **D** Recherche und Fragen
+- [x] **D** Recherche und Fragen (27.12., zehn Sätze in `engine/concepts/fragen/`, Website-Weg lokal im Browser geprüft, ohne bezahltes Modell)
 - [ ] **E** Design
 - [ ] **F** Der Kern und sein Tor
 - [ ] **G** Jeder Schritt ist ausgearbeitet

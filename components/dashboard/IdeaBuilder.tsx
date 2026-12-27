@@ -5,6 +5,7 @@ import { useLanguage } from "@/lib/use-language";
 import { useRef, useState } from "react";
 import { BlockPile, type P3 } from "@/components/blocks/iso";
 import { useBuildRun } from "@/components/dashboard/useBuildRun";
+import { TalkPanel } from "@/components/dashboard/TalkPanel";
 import { BuildPanel } from "@/components/dashboard/BuildPanel";
 import { gameArt } from "@/components/dashboard/verdict";
 import { Interview } from "@/components/dashboard/Interview";
@@ -35,7 +36,7 @@ const GENRESByLanguage = localized((de): Array<{ name: string; color: string; cu
   { name: "Simulator", color: "#3df2c9", cubes: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1]] },
 ]));
 
-export function IdeaBuilder({ live = false, initial = "" }: { live?: boolean; initial?: string }) {
+export function IdeaBuilder({ live = false, asks = false, initial = "" }: { live?: boolean; asks?: boolean; initial?: string }) {
   const locale = useLanguage();
   const de = locale === "de";
   const STEPS = STEPSByLanguage[locale];
@@ -43,7 +44,7 @@ export function IdeaBuilder({ live = false, initial = "" }: { live?: boolean; in
   const GENRES = GENRESByLanguage[locale];
   const [idea, setIdea] = useState(initial);
   const [genre, setGenre] = useState((de ? "Automatisch" : "Automatic"));
-  const { run, start: begin, reset, busy, error: refused } = useBuildRun(live);
+  const { run, follow, start: begin, reset, busy, error: refused } = useBuildRun(live);
   const panel = useRef<HTMLDivElement>(null);
   const ask = useInterview();
   const ok = idea.trim().length >= 8;
@@ -69,13 +70,17 @@ export function IdeaBuilder({ live = false, initial = "" }: { live?: boolean; in
 
   return (
     <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] xl:items-start">
-      {ask.active ? (
+      {asks && run?.build ? (
+        <TalkPanel key={run.id} build={follow.build} idea={idea.trim()} />
+      ) : ask.active ? (
         <Interview on={ask} idea={idea.trim()} busy={busy} refused={refused} onBuild={start} />
       ) : (
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (ok) ask.start(own);
+          if (!ok) return;
+          if (asks) void start();
+          else ask.start(own);
         }}
         className="flex min-w-0 flex-col gap-8"
       >
@@ -141,6 +146,7 @@ export function IdeaBuilder({ live = false, initial = "" }: { live?: boolean; in
         <BuildPanel
           key={run?.id ?? "idle"}
           run={run}
+          follow={follow}
           steps={STEPS}
           preview={art}
           idleHint={ok ? ask.active ? (de ? "Beantworte die Fragen oder bau direkt." : "Answer the questions or build right away.") : (de ? "Drück auf Weiter." : "Press Next.") : (de ? "Schreib deine Idee." : "Describe your idea.")}

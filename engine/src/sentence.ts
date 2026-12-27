@@ -77,9 +77,22 @@ export async function understand(
     storeTalk(dir, talk);
     if (!o.reply) return talk;
     talk = await o.reply(talk);
-    talk.outline = await outlineFor(talk, ground, ask);
-    storeTalk(dir, talk);
-    talk = await o.reply(talk);
+    // Who reads the five sentences may see that an answer was meant otherwise.
+    for (let again = 0; ; again++) {
+      delete talk.turned;
+      delete talk.outline;
+      storeTalk(dir, talk);
+      const answered = JSON.stringify(said(talk));
+      talk.outline = await outlineFor(talk, ground, ask);
+      storeTalk(dir, talk);
+      talk = await o.reply(talk);
+      if (JSON.stringify(said({ ...talk, turned: {} })) === answered) break;
+      if (again === 2) {
+        // The sentences no longer fit, the answers do.
+        delete talk.outline;
+        break;
+      }
+    }
   }
   storeTalk(dir, talk);
   return talk;

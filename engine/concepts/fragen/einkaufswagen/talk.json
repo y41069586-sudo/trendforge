@@ -1,0 +1,240 @@
+{
+ "idea": "Wettrennen mit Einkaufswagen.",
+ "language": "de",
+ "answers": {},
+ "findings": {
+  "kind": {
+   "name": "Pushing and sitting in a race through the supermarket",
+   "what": "One runs and pushes to gain speed, jumps on, leans into curves, grabs things from shelves as load or missile and rattles across the till.",
+   "feeling": "laughing and out of breath",
+   "games": [
+    "e",
+    "f",
+    "b"
+   ],
+   "fits": "A trolley has no engine, so running and jumping on is the drive."
+  },
+  "others": [
+   {
+    "name": "Downhill in a shopping trolley",
+    "what": "From the car park on the hill it only goes down, one steers by leaning and braking with the shoes, through market, stairs and gardens.",
+    "feeling": "fear and joy of speed",
+    "games": [
+     "b",
+     "d"
+    ],
+    "fits": "Gravity replaces the engine."
+   },
+   {
+    "name": "Shopping against the clock",
+    "what": "Each team gets a crazy list, pushes through the aisles, steals from others and has to be over the line with everything.",
+    "feeling": "greedy hectic",
+    "games": [
+     "a",
+     "c"
+    ],
+    "fits": "The trolley is used for what it was made for."
+   }
+  ],
+  "because": "It takes the trolley seriously as a trolley, works in pairs and brings the setting along.",
+  "must": [
+   "The vehicle is absurd and has a will of its own: a wheel that squeaks and pulls to one side",
+   "Falling is funny and over after a second",
+   "Start within half a minute, the way ahead is visible",
+   "A race takes two or three minutes",
+   "One sits or hangs in it with others",
+   "Whatever one hits flies through the air"
+  ],
+  "never": [
+   "Real sports cars and prices with six digits",
+   "Empty road without anything to hit",
+   "Upgrades which win the race instead of the driver"
+  ],
+  "chance": [
+   "One pushes, one sits: two roles in one trolley which change on the way",
+   "What lies in the trolley changes how it drives: melons make heavy, balloons light",
+   "The supermarket itself is the track: conveyor belts, cold room, escalator, car park"
+  ],
+  "reports": [
+   {
+    "minute": "A list names what is missing",
+    "hands": "Carry parts by hand and fit them",
+    "rule": "How far does it hold",
+    "feeling": "A worn thing full of screaming friends",
+    "friends": "All build and ride one vehicle",
+    "back": "Special places at certain distances"
+   },
+   {
+    "hands": "Pass closely, lift a wheel",
+    "rule": "Each trick raises a multiplier",
+    "feeling": "Riding well and falling both give something to watch",
+    "camera": "Close behind",
+    "back": "Faster ones",
+    "trouble": "After a fall one gets on with one key"
+   },
+   {
+    "minute": "The goal stands lit in front of one",
+    "hands": "Drive, pass checkpoints",
+    "rule": "Every mile counts",
+    "feeling": "The own car is shown",
+    "camera": "Behind the car",
+    "back": "Rare ones for a short time"
+   },
+   {
+    "minute": "One already sits in a wooden kart",
+    "hands": "Roll, drive, run out",
+    "rule": "It ends when it is empty",
+    "feeling": "From clumsy to burning racer",
+    "camera": "Behind the kart",
+    "back": "The own record is the rival"
+   },
+   {
+    "minute": "Big coloured numbers count down in the arch",
+    "hands": "Ramps, gaps, turning bars",
+    "rule": "The first through the last arch",
+    "feeling": "It looks absurd and is understood at once",
+    "round": "Two to three minutes",
+    "back": "Another order each time"
+   },
+   {
+    "minute": "A wagon stands a few steps away",
+    "hands": "Sit in, press the button on the rim",
+    "rule": "Every passenger can press",
+    "feeling": "The comedy comes from who else sits in it",
+    "friends": "Strangers in one wagon",
+    "back": "Another silly goal"
+   }
+  ],
+  "bright": 0.63,
+  "open": [
+   "Roblox search",
+   "Roblox pages",
+   "b: badges",
+   "b: shop",
+   "b: wiki",
+   "e: badges",
+   "e: shop",
+   "e: wiki",
+   "e: makers",
+   "d: badges",
+   "d: shop",
+   "d: wiki",
+   "c: badges",
+   "c: shop",
+   "c: wiki",
+   "f: badges",
+   "f: shop",
+   "f: wiki",
+   "f: makers",
+   "a: badges",
+   "a: shop",
+   "a: wiki"
+  ]
+ },
+ "asking": {
+  "questions": [
+   {
+    "id": "antrieb",
+    "ask": "Wie kommt der Einkaufswagen in Fahrt?",
+    "why": "Er hat keinen Motor, das ist der ganze Witz",
+    "from": {
+     "list": "kind",
+     "n": 1
+    },
+    "own": "Mit einem Feuerlöscher",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Schieben, rennen und aufspringen",
+      "say": "Man schiebt den Wagen, rennt und springt auf",
+      "changed": "Du entscheidest vor jeder Kurve, ob du schiebst oder mitfährst"
+     },
+     {
+      "id": "o2",
+      "label": "Es geht nur bergab",
+      "say": "Es geht nur bergab, man lenkt mit dem Gewicht",
+      "changed": "Du bremst mit den Schuhen und lehnst dich in die Kurven"
+     }
+    ]
+   },
+   {
+    "id": "strecke",
+    "ask": "Wo fahrt ihr?",
+    "why": "Die Strecke ist das, was fliegt, wenn ihr dagegenfahrt",
+    "from": {
+     "list": "chance",
+     "n": 3
+    },
+    "own": "Durch meine Schule",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Quer durch einen riesigen Supermarkt",
+      "say": "Das Rennen führt quer durch einen riesigen Supermarkt",
+      "changed": "Durch Regale, Kühlraum und über das Kassenband"
+     },
+     {
+      "id": "o2",
+      "label": "Vom Parkplatz durch die ganze Stadt",
+      "say": "Das Rennen führt vom Parkplatz durch die ganze Stadt",
+      "changed": "Über Treppen, durch den Markt und über Dächer"
+     }
+    ]
+   },
+   {
+    "id": "laden",
+    "ask": "Was liegt in deinem Wagen?",
+    "why": "Die Ladung verändert, wie er fährt",
+    "from": {
+     "list": "chance",
+     "n": 2
+    },
+    "own": "Meine kleine Schwester",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Sachen, die ich werfen kann",
+      "say": "Im Wagen liegen Dinge, die man auf andere wirft",
+      "changed": "Melonen, Mehl und Eier, jedes tut etwas anderes"
+     },
+     {
+      "id": "o2",
+      "label": "Ein Freund, der lenkt oder wirft",
+      "say": "Ein Freund sitzt im Wagen und lenkt oder wirft, allein sitzt dort ein Hund",
+      "changed": "Ihr tauscht unterwegs die Plätze"
+     },
+     {
+      "id": "o3",
+      "label": "Ein voller Einkauf, der drinbleiben muss",
+      "say": "Im Wagen liegt ein Einkauf, der bis ins Ziel drinbleiben muss",
+      "changed": "Wer sauber fährt, gewinnt gegen den, der rast"
+     }
+    ]
+   },
+   {
+    "id": "sieg",
+    "ask": "Wann hast du gewonnen?",
+    "why": "Danach richtet sich, ob du rast oder trickst",
+    "from": {
+     "list": "must",
+     "n": 4
+    },
+    "own": "Wenn alle gelacht haben",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Erster im Ziel, fertig",
+      "say": "Wer zuerst im Ziel ist, gewinnt",
+      "changed": "Kurze Rennen, dann stimmt ihr über das nächste ab"
+     },
+     {
+      "id": "o2",
+      "label": "Die meisten Punkte für verrückte Sachen",
+      "say": "Es gewinnt, wer unterwegs die verrücktesten Sachen schafft",
+      "changed": "Sprünge, Beinahe-Unfälle und Treffer zählen"
+     }
+    ]
+   }
+  ]
+ }
+}

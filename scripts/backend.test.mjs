@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHmac, randomBytes } from "node:crypto";
-import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,6 +11,7 @@ import test, { after, before } from "node:test";
 import { startServices } from "./fake-services.mjs";
 import { startSupabase } from "./fake-supabase.mjs";
 import { remote } from "../engine/src/remote.ts";
+import { heard, loadTalk, roundOf, said } from "../engine/src/talk.ts";
 
 // Orders are built without looking at real games, so no test depends on the network.
 process.env.RISEBRICK_LOOK = "off";
@@ -94,7 +95,7 @@ const event = (id, user, status, type = "updated", created = Date.now()) => ({
 const engine = (script, name = "w-remote") => {
   const job = join(work, `job-${name}.mjs`);
   writeFileSync(job, `import {writeFileSync} from "node:fs";process.once("message",async ({request,base})=>{const say=m=>process.send(m);const wait=ms=>new Promise(r=>setTimeout(r,ms));${script};process.disconnect()})`);
-  return remote({ site, token, name, directory: join(work, "jobs"), job, heartbeat: 200 });
+  return remote({ site, token, name, directory: join(work, "jobs"), job, heartbeat: 200, listen: 200 });
 };
 
 async function join_(email) {
@@ -419,6 +420,70 @@ test("pausing frees the slot, disconnecting forgets Roblox", async () => {
   assert.equal(web.to("apis.roblox.com", "/oauth/v1/token/revoke").length, 1);
   assert.equal(sb.db.sql("select count(*) from roblox_connections;"), "0");
   assert.match(await (await fetch(`${site}/api/email/stop?t=${anna}.wrong`, { method: "POST" })).text(), /not valid/);
+});
+
+// A recorded reading of real games. The engine half (asking, writing the sentences) needs a model.
+test("with a model the engine asks during the build and builds on the answers", async () => {
+  app.kill("SIGKILL");
+  await new Promise((r) => app.once("exit", r));
+  start({ ...app.env, ENGINE_ASKS: "1" });
+  await up();
+  sb.db.sql("update plan_limits set monthly_builds = 20;");
+  const talk = loadTalk(join(root, "engine/concepts/fragen/restaurant"));
+  const [one, two, three] = talk.asking.questions;
+  const rounds = [roundOf({ ...talk, answers: {}, outline: undefined }, 1, 15), roundOf(talk, 2, 15), roundOf(talk, 3, 15)];
+  const heardFile = join(work, "heard.json");
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto(`${site}/de/dashboard/idea`);
+  await page.locator("#idea").fill(talk.idea);
+  await page.locator("form button[type=submit]").click();
+  await page.getByRole("heading", { name: "Risebrick sieht sich echte Spiele an" }).waitFor();
+  const done = engine(`const back=[];for(const talk of ${JSON.stringify(rounds)}){const got=new Promise(r=>process.once("message",r));say({talk});back.push(await got)}writeFileSync(${JSON.stringify(heardFile)},JSON.stringify(back));say({stage:"concept-designer"});await wait(1500);say({status:"failed"})`, "w-asks").step();
+
+  // Round one: the questions this sentence raised, one at a time.
+  const head = page.locator("section h2").first();
+  await page.getByRole("heading", { name: one.ask }).waitFor();
+  await page.getByText("Wartet auf deine Antwort").waitFor();
+  await shot("talk-question", 390);
+  await shot("talk-question-wide");
+  await page.getByRole("button", { name: one.options[1].label }).click();
+  await page.getByRole("heading", { name: two.ask }).waitFor();
+  await page.getByText("Damit ändert sich: " + one.options[1].changed).waitFor();
+  await shot("talk-changed", 390);
+  await page.getByRole("button", { name: "Entscheide du" }).click();
+  await page.getByRole("heading", { name: three.ask }).waitFor();
+  await page.getByLabel("Oder in deinen Worten").fill("Eine Katze schläft am Herd");
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await page.waitForFunction((old) => document.querySelector("section h2")?.textContent !== old, three.ask);
+  await page.getByRole("button", { name: "Rest entscheidest du" }).click();
+
+  // Round two: five sentences. Something was meant differently, so it is described again.
+  await page.getByRole("heading", { name: "Das wird dein Spiel" }).waitFor();
+  for (const s of talk.outline.sentences) await page.getByText(s).waitFor();
+  await page.getByRole("button", { name: "Antworten ändern" }).click();
+  await head.filter({ hasText: "Was soll anders sein?" }).waitFor();
+  await page.getByRole("button", { name: "Neu beschreiben" }).click();
+
+  // Round three, found again under the own games: a little more of one thing.
+  await page.goto(`${site}/de/dashboard/games`);
+  await page.getByRole("heading", { name: "Das wird dein Spiel" }).waitFor();
+  const dial = talk.outline.dials[0];
+  await page.getByRole("group", { name: dial.label }).getByRole("button", { name: "Mehr" }).click();
+  await page.getByText(dial.more.changed).waitFor();
+  await shot("talk-outline", 390);
+  await shot("talk-outline-wide");
+  await page.getByRole("button", { name: "Passt, so bauen" }).click();
+  await page.getByRole("heading", { name: "Das wird dein Spiel" }).waitFor({ state: "detached" });
+  await done;
+
+  const back = JSON.parse(readFileSync(heardFile, "utf8"));
+  assert.deepEqual(back.map((b) => b.to), [1, 2, 3]);
+  // The rounds are recorded, so each answer is read against the round it belongs to.
+  const first = said(heard({ ...talk, answers: {}, turned: {} }, back[0].answer));
+  assert.ok(first.includes("Eine Katze schläft am Herd"));
+  assert.ok(first.includes(one.options[1].say));
+  assert.ok(said(heard(talk, back[2].answer)).some((s) => s.includes(dial.more.say)));
+  assert.deepEqual(back[2].answer.turned, { [dial.id]: "more" });
 });
 
 test("the cost page is for admins, sessions renew and end", async () => {

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { BuildSteps } from "@/components/dashboard/BuildSteps";
 import { IdeaBuilder } from "@/components/dashboard/IdeaBuilder";
 import { getBuilds, getGames } from "@/lib/backend/account";
-import { connected } from "@/lib/backend/server";
+import { connected, engineAsks } from "@/lib/backend/server";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,13 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
 /** "Build update" brings the old idea and Monday's suggestions along, ready to be changed. */
 async function Builder({ search }: { search: PageProps<"/[lang]/dashboard/idea">["searchParams"] }) {
   const { update } = await search;
-  if (!connected || typeof update !== "string") return <IdeaBuilder live={connected} />;
+  if (!connected || typeof update !== "string") return <IdeaBuilder live={connected} asks={engineAsks} />;
   const locale = await getLanguage();
   const [games, builds] = await Promise.all([getGames(locale), getBuilds(locale)]);
   const item = games.find((g) => g.game.id === update);
   const old = builds.find((b) => b.id === item?.game.generation_id)?.prompt;
   const wishes = item?.recommendation?.suggested_changes ?? [];
-  return <IdeaBuilder live initial={[old, ...wishes.map((w) => `${w}.`)].filter(Boolean).join("\n").slice(0, 2000)} />;
+  return <IdeaBuilder live asks={engineAsks} initial={[old, ...wishes.map((w) => `${w}.`)].filter(Boolean).join("\n").slice(0, 2000)} />;
 }
 
 export default async function IdeaPage({ searchParams }: PageProps<"/[lang]/dashboard/idea">) {

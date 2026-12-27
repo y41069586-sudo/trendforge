@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { useBuildRun } from "@/components/dashboard/useBuildRun";
+import { TalkPanel } from "@/components/dashboard/TalkPanel";
 import { BuildPanel } from "@/components/dashboard/BuildPanel";
 import { BuildSteps } from "@/components/dashboard/BuildSteps";
 import { PageHeader } from "@/components/dashboard/PageHeader";
@@ -72,7 +73,7 @@ const WORLD_NAMESByLanguage = localized((de): Array<[RegExp, string]> => ([
   [/dschungel|jungle/i, (de ? "Dschungel" : "Jungle")],
 ]));
 
-export function TrendBuilder({ mechanics, sources, live = false }: { mechanics: Mechanic[]; sources: Record<string, MechanicSource>; live?: boolean }) {
+export function TrendBuilder({ mechanics, sources, live = false, asks = false }: { mechanics: Mechanic[]; sources: Record<string, MechanicSource>; live?: boolean; asks?: boolean }) {
   const locale = useLanguage();
   const de = locale === "de";
   const STEPS = STEPSByLanguage[locale];
@@ -88,7 +89,7 @@ export function TrendBuilder({ mechanics, sources, live = false }: { mechanics: 
   const [twist, setTwist] = useState("");
   const [proposal, setProposal] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const { run, start: begin, reset, busy, error: refused } = useBuildRun(live);
+  const { run, follow, start: begin, reset, busy, error: refused } = useBuildRun(live);
   const panel = useRef<HTMLDivElement>(null);
   const ask = useInterview();
 
@@ -107,6 +108,7 @@ export function TrendBuilder({ mechanics, sources, live = false }: { mechanics: 
     e.preventDefault();
     if (twistText.length < 4) return setError((de ? "Schreib kurz deinen Dreh oder hol dir einen Vorschlag." : "Describe your twist or try a suggestion."));
     setError(null);
+    if (asks) return void start();
     ask.start(twistText, { universe: mechanic!.universe_id, loop: mechanic!.core_loop });
   }
   async function start() {
@@ -133,7 +135,9 @@ export function TrendBuilder({ mechanics, sources, live = false }: { mechanics: 
       />
 
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] xl:items-start">
-        {ask.active ? (
+        {asks && run?.build ? (
+          <TalkPanel key={run.id} build={follow.build} idea={twistText} />
+        ) : ask.active ? (
           <Interview on={ask} idea={twistText} busy={busy} refused={refused} onBuild={start} />
         ) : (
         <form onSubmit={questions} className="flex min-w-0 flex-col gap-7" noValidate>
@@ -238,6 +242,7 @@ export function TrendBuilder({ mechanics, sources, live = false }: { mechanics: 
           <BuildPanel
             key={run?.id ?? "idle"}
             run={run}
+            follow={follow}
             steps={STEPS}
             preview={gameArt(ask.active ? ask.text : twistText)}
             idleHint={twistText ? ask.active ? (de ? "Beantworte die Fragen oder bau direkt." : "Answer the questions or build right away.") : (de ? "Drück auf Weiter." : "Press Next.") : (de ? "Schreib deinen Dreh." : "Describe your twist.")}
