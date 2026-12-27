@@ -118,7 +118,7 @@ export function Rise({ t }: P) {
 export function StepOne({ t }: P) {
   const a0 = S1 - 0.2, get = say("get the free skill"), teach = say("it teaches claude"), piece = say("piece by piece"), link = say("its the first link"), mail = say("your email gets you"), file = say("gets you the file", 3), spot = say("and a spot on"), unzip = say("dont unzip it"), inn = say("in claude open"), cus = say("customize"), ski = say("then skills", 1), up = say("and upload it", 1), done = say("done");
   // the file travels through the whole step
-  const f = track(t, [[0, [960, 560, 460, 0]], [get - 0.1, [960, 600, 620, -4]], [teach - 0.05, [420, 560, 520, -5]], [link - 0.1, [1560, 1500, 300, 12]], [file - 0.1, [1500, 610, 360, 6]], [unzip - 0.25, [960, 610, 620, 0]], [inn - 0.05, [1610, 560, 420, 7]], [up - 0.05, [1040, 610, 250, 0]]], 0.7);
+  const f = track(t, [[0, [960, 560, 460, 0]], [get - 0.1, [960, 600, 620, -4]], [teach - 0.05, [420, 560, 520, -5]], [link - 0.1, [1560, 1500, 300, 12]], [file - 0.1, [1520, 680, 350, 6]], [unzip - 0.25, [960, 610, 620, 0]], [inn - 0.05, [1610, 560, 420, 7]], [up - 0.05, [1040, 610, 250, 0]]], 0.7);
   const menu = settle(t, inn - 0.05, 0.6), sel = track(t, [[0, [0]], [ski - 0.05, [1]], [up - 0.05, [2]]], 0.45)[0], drop = glide(t, up + 0.2, up + 0.55), url = track(t, [[link - 0.12, [0]], [link, [1]], [unzip - 0.2, [0]]], 0.6)[0], shk = t > unzip ? Math.sin((t - unzip) * 46) * 9 * Math.exp(-5 * (t - unzip)) : 0;
   return (
     <Scene t={t} a={a0} b={S2 + 0.5} c={BG.one} from={[960, 560, 360, 460]}>
@@ -126,7 +126,7 @@ export function StepOne({ t }: P) {
       <Say t={t} show="Get the free skill." y={110} out={teach - 0.1} />
       <Say t={t} show="Piece by piece." y={110} x={1190} out={link - 0.15} size={B * 0.86} />
       {/* piece by piece: a little world is put together */}
-      {t > teach && t < link + 0.4 && (() => { const o = 1 - glide(t, link - 0.2, link + 0.15), q = [teach + 0.25, piece, piece + 0.36, piece + 0.6]; return (
+      {t > teach && t < link + 0.4 && (() => { const o = 1 - glide(t, link - 0.2, link + 0.15), q = [teach + 0.25, teach + 0.85, teach + 1.4, piece + 0.36]; return (
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - o) * 700}px)` }}>
           <Block x={1190} y={820} w={1040} h={110} c="#b9e485" e="#6f665a" edge={34} k={spring(t, q[0])} />
           {([["tree", 830, 660, 330, 1], ["house", 1090, 610, 430, 2], ["tree", 1580, 672, 300, 2.5]] as const).map(([n, x, y, s, i], j) => <Obj key={j} n={n} x={x} y={y - (1 - spring(t, q[Math.floor(i)] + (i % 1) * 0.3, 14, 10)) * 260} s={s} k={clamp((t - q[Math.floor(i)] - (i % 1) * 0.3) * 12)} />)}
@@ -174,16 +174,18 @@ export function StepTwo({ t }: P) {
   const brick = t > rec - 0.25 && t < w1 - 0.1, cb = clamp((t - (sur - 0.12)) / 0.16), cbk = cb * cb;
   return (
     <Scene t={t} a={S2 - 0.42} b={S3 + 0.5} c={BG.two} from={OPEN}>
-      <Badge t={t} a={S2 - 0.02} n={2} name="Idea" />
+      <Badge t={t} a={S2 - 0.02} n={2} name="Idea" hold={quick - S2 - 0.35} />
       <Say t={t} show="Quick test." y={440} out={which - 0.25} />
       <Say t={t} show="Which game would you click?" y={118} size={96} out={know - 0.2} />
       {cardsOn && (
         <div style={{ position: "absolute", inset: 0, opacity: 1 - glide(t, rec - 0.15, rec + 0.1) }}>
-          <Block x={cl[0]} y={cl[1] + 1300 * fall * fall} w={cl[2]} h={cl[3]} r={60} c={mixc("#ffffff", "#c4c9c4", cl[4])} e={mixc("#c9c8bd", "#9da39d", cl[4])} edge={24} k={spring(t, adv - 0.18)} rot={-13 * fall}>
+          <Block x={cl[0]} y={cl[1] + 1300 * fall * fall} w={cl[2]} h={cl[3]} r={60} c={mixc("#ffffff", "#c4c9c4", cl[4])} e={mixc("#c9c8bd", "#9da39d", cl[4])} edge={24} k={spring(t, which + 0.3) * (1 + 0.06 * bump(t, adv - 0.1, 0.3))} rot={-13 * fall}>
             <svg width={800} height={400} viewBox="0 0 800 400" style={{ position: "absolute" }}><circle cx={400} cy={200} r={128} fill={mixc("#a8d4ea", "#a9afa9", cl[4])} /><path d="M296 170Q350 110 420 142T470 214Q420 262 372 236T296 170Z" fill={mixc("#8fce5a", "#969c96", cl[4])} /><ellipse cx={400} cy={200} rx={190} ry={46} fill="none" stroke={mixc("#dcdad0", "#b4bab4", cl[4])} strokeWidth={16} transform="rotate(-14 400 200)" /></svg>
+            {t < adv + 0.1 && <Mid style={{ fontSize: 300, opacity: 1 - clamp((t - adv + 0.12) * 8), background: "#ffffff", zIndex: 3 }}>?</Mid>}
             <div style={{ position: "absolute", left: 0, right: 0, bottom: 44, textAlign: "center", fontWeight: 900, fontSize: 82, lineHeight: 1.02, letterSpacing: "-0.035em", color: mixc(INK, "#7c827c", cl[4]) }}>Adventure<br />World Simulator</div>
           </Block>
-          <Block x={cr[0]} y={cr[1]} w={cr[2]} h={cr[3]} r={60} c="#ffffff" edge={24} k={spring(t, or + 0.12) * (1 + 0.04 * bump(t, click, 0.3))}>
+          <Block x={cr[0]} y={cr[1]} w={cr[2]} h={cr[3]} r={60} c="#ffffff" edge={24} k={spring(t, which + 0.45) * (1 + 0.06 * bump(t, or + 0.2, 0.3) + 0.04 * bump(t, click, 0.3))}>
+            {t < or + 0.35 && <Mid style={{ fontSize: 300, opacity: 1 - clamp((t - or - 0.15) * 8), background: "#ffffff", zIndex: 3 }}>?</Mid>}
             {t < click + 0.2 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 40, textAlign: "center", fontWeight: 900, fontSize: 74, whiteSpace: "nowrap", lineHeight: 1.05, letterSpacing: "-0.035em", color: INK, opacity: 1 - glide(t, click, click + 0.2) }}>Walk a dog until he’s<br />bigger than a bus</div>}
             <Obj n="bus" x={cr[2] * 0.5 + 190} y={lerp(218, 420, settle(t, click + 0.15, 0.7))} s={lerp(330, 470, settle(t, click + 0.15, 0.7))} k={1 - 0.0 * exp} />
             <Pup t={t} x={cr[2] * 0.5 - 150 - 40 * exp} y={lerp(330, 592, settle(t, click + 0.15, 0.7))} h={lerp(lerp(120, 300, glide(t, walk + 0.3, q0)), 190, settle(t, click + 0.2, 0.6)) + 400 * exp} sq={-0.1 * bump(t, weird + 0.3, 0.4)} />
@@ -223,7 +225,7 @@ export function StepTwo({ t }: P) {
           <div style={{ position: "absolute", left: x, top: y, width: ww, height: hh, borderRadius: 24 * (1 - zoom), overflow: "hidden", background: "#cfeaf6" }}>
             {/* behind the clean glass: first a wall, then the ocean */}
             <div style={{ position: "absolute", inset: 0, background: "#e9e6da" }} />
-            <svg width={ww} height={hh} viewBox={`${960 - ww / 2} ${540 - hh / 2} ${ww} ${hh}`} style={{ position: "absolute", opacity: glide(t, ocean - 0.45, ocean - 0.2) }}><rect width={1920} height={1080} fill="#a8dcf5" /><circle cx={1500} cy={260} r={96} fill="#fff4c4" />
+            <svg width={ww} height={hh} viewBox={`${960 - ww / 2} ${540 - hh / 2} ${ww} ${hh}`} style={{ position: "absolute", opacity: glide(t, ocean - 0.45, ocean - 0.2) }}><rect width={1920} height={1080} fill="#a8dcf5" /><circle cx={330} cy={330} r={96} fill="#fff4c4" />
               {[0, 1, 2].map((i) => <path key={i} d={`M-400 1200V${520 + i * 150}${Array.from({ length: 14 }, (_, j) => `q90 ${j % 2 ? 46 : -46} 180 0`).join("")}V1200Z`} fill={["#5bb6e6", "#2f94cf", "#1c75ad"][i]} transform={`translate(${Math.sin(t * 1.4 + i * 2) * 90 - 90} ${Math.sin(t * 2 + i) * 10})`} />)}
               <g transform={`translate(${lerp(500, 1280, clamp((t - ocean) / 2.6))} ${760 - 420 * Math.sin(Math.PI * clamp((t - ocean - 0.05) / 1.9))}) rotate(${lerp(-46, 52, clamp((t - ocean - 0.05) / 1.9))})`}><path d="M-190 6Q-150-86 10-82T188 10Q150 74 0 74T-190 6Z" fill="#33383e" /><path d="M-160 22Q-20 88 150 34 110 74 0 74T-160 22Z" fill={OFF} /><path d="M-176 4-262-58Q-206-66-184-30-170-74-128-86-140-30-150-10Z" fill="#33383e" /><circle cx={110} cy={-6} r={11} fill={OFF} /><path d="M20 60Q10 124-50 120-46 78-20 56Z" fill="#23272c" /></g>
               <path d={`M-400 1200V900${Array.from({ length: 14 }, (_, j) => `q90 ${j % 2 ? 46 : -46} 180 0`).join("")}V1200Z`} fill="#14608f" transform={`translate(${Math.sin(t * 1.4 + 5) * 90 - 90} ${Math.sin(t * 2 + 3) * 10})`} /></svg>
@@ -234,7 +236,7 @@ export function StepTwo({ t }: P) {
           <Say t={t} show="You clean a window."  y={104} out={b2 - 0.12} />
           <Say t={t} show="Boring." nth={2} y={104} color="#7f907a" out={c2 - 0.1} />
           <Say t={t} show="Also a game." y={104} />
-          {t > g2 - 0.05 && <div style={{ position: "absolute", left: 1440, top: 96 }}><Tick size={150} k={spring(t, g2 + 0.1)} /></div>}
+          {t > g2 - 0.05 && <div style={{ position: "absolute", left: 1420, top: 96 }}><Tick size={150} k={spring(t, g2 + 0.1)} /></div>}
         </div>); })()}
       {t > now - 0.35 && (() => { const s = "Make me a Roblox game.", b = track(t, [[0, [540, 1500, 260]], [helps - 0.1, [170, 1180, 170]]], 0.7), k = spring(t, now - 0.3, 12, 9), out = [["Walk a dog", "dog"], ["Water a plant", "pot"], ["Clean a window", "win"]] as const, ch = pick + 0.35; return (
         <div style={{ position: "absolute", inset: 0, background: BG.two, opacity: clamp((t - now + 0.35) * 5) }}>

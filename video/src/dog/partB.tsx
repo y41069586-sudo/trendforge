@@ -42,13 +42,13 @@ export function StepThree({ t }: P) {
             {(() => { const k = settle(t, on + 0.22, 0.35); return <Block x={960 + 4 * GAP} y={560} w={560} h={280} r={140} c={mixc("#4a5a50", LIME, k)} e={mixc("#2b3a31", EDGE, k)} edge={26}><div style={{ position: "absolute", left: lerp(28, 308, k), top: 28, width: 224, height: 224, borderRadius: 112, background: OFF }} /></Block>; })()}
             {item(5, <>Claude<Tick size={150} k={spring(t, pk + 0.42)} /></>, 960)}
           </div>
-          <Say t={t} show="On your computer" p="on your computer" y={236} size={S} color={OFF} out={cl - 0.1} />
-          <Say t={t} show="Turn it on" p="turn it on" y={236} size={S} color={OFF} out={pk - 0.15} /><Say t={t} show="Pick Claude" p="pick claude" y={236} size={S} color={OFF} out={rs - 0.2} />
+          <Say t={t} show="On your computer" p="on your computer" y={196} size={92} color={OFF} out={cl - 0.1} />
+          <Say t={t} show="Turn it on" p="turn it on" y={196} size={92} color={OFF} out={pk - 0.15} /><Say t={t} show="Pick Claude" p="pick claude" y={196} size={92} color={OFF} out={rs - 0.2} />
           <Pointer x={1010} y={630} k={clamp((t - cl) * 5)} press={[as, dots, man, on, pk].reduce((q, a) => q + bump(t, a + 0.18, 0.24), 0)} />
         </div>
       )}
       {t > rs - 0.35 && t < can + 0.4 && <div style={{ position: "absolute", inset: 0, opacity: clamp((t - rs + 0.3) * 6), transform: `translateY(${glide(t, can - 0.05, can + 0.35) * 1100}px)` }}><Plate t={t} a={rs - 1.05} b={can + 0.45} /></div>}
-      <Say t={t} show="Don’t skip the restart." p="dont skip the restart" y={150} color={OFF} size={B * 0.86} out={can - 0.1} />
+      <Say t={t} show="Don’t skip the restart." p="dont skip the restart" x={1290} y={84} color={OFF} size={104} out={can - 0.1} />
       {br && (() => { const k = settle(t, can - 0.12, 0.7), w = 1180, sc = 1 - 0.16 * cut, N = 6; return (
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - k) * 1000}px)` }}>
           <Say t={t} show="Claude builds. You watch." a={can + 0.1} gap={0.42} y={112} size={B * 0.8} x={1000} color={OFF} out={iff - 0.15} />
@@ -79,12 +79,12 @@ export function StepThree({ t }: P) {
 const BRK = [17, 34, 52, 68, 85];
 export function StepFour({ t }: P) {
   const trap = say("and heres the trap"), me = say("build me the whole game"), now = say("now youve got a hundred"), hun = say("a hundred things"), five = say("and five are broken"), brk = say("and five are broken", 3), which = say("which five"), ex = say("exactly so we go"), so = say("so we go in three"), three = say("in three rounds", 1), r1 = say("round one"), om = say("only the map"), pl = say("press play"), can = say("can you walk around"), good = say("good"), r2 = say("round two the dog"), td = say("round two the dog", 2), coin = say("you get a coin"), pl2 = say("press play again"), hon = say("and be honest"), fun = say("is that fun for"), nn = say("if not fix that"), more = say("more stuff wont"), sv = say("more stuff wont", 2), r3 = say("round three a reason"), rea = say("round three a reason", 3), nd = say("new dogs"), lw = say("longer walks"), bc = say("a bigger city");
-  const map = t > r1 - 0.35, col = clamp((t - which + 0.05) / 1.1), back = glide(t, so - 0.15, three + 0.15);
+  const map = t > r1 - 0.35, col = clamp((t - which + 0.05) / 1.1), back = glide(t, so - 0.4, so + 0.3);
   const hole = Math.min(glide(t, hon - 0.2, hon + 0.4), 1 - glide(t, r3 - 0.45, r3 + 0.1)), oneMin = clamp((t - fun + 0.1) / (nn - fun + 0.05)), pile = t > more - 0.1 ? 1 : 0, sweep = glide(t, sv + 0.1, sv + 0.55);
   const play = (a: number) => <Block x={1660} y={160} w={300} h={136} r={46} c={LIME} k={spring(t, a - 0.12) * (1 - glide(t, a + 1.0, a + 1.25))} press={bump(t, a + 0.22, 0.3)} z={20}><Mid style={{ gap: 22, fontSize: 76 }}><svg width={54} height={60} viewBox="0 0 54 60"><path d="M8 8v44l38-22z" fill={INK} stroke={INK} strokeWidth={12} strokeLinejoin="round" /></svg>Play</Mid></Block>;
   return (
     <Scene t={t} a={S4 - 0.42} b={BUG + 0.02} c={BG.four} from={OPEN}>
-      <Badge t={t} a={S4 - 0.02} n={4} name="Build" />
+      <Badge t={t} a={S4 - 0.02} n={4} name="Build" hold={trap - S4 - 0.2} />
       {!map && (
         <>
           <Say t={t} show="Here’s the trap." p="heres the trap" y={130} out={me - 0.12} />
@@ -103,12 +103,12 @@ export function StepFour({ t }: P) {
             const base = [OFF, "#ffffff", LIME, "#2f363c", "#cfd6d4"][(i * 7 + r) % 5];
             return <Block key={i} x={x} y={lerp(y - 600, y, clamp(k))} w={W} h={H} r={14} edge={9} c={blink > 0 ? mixc(base, RED, blink) : base} e={blink > 0.5 ? "#a51d1d" : undefined} rot={(1 - back) * (h2 - 0.5) * 420 * T * (y1 >= land ? 1 : 1)} k={clamp(k) * (1 - glide(back, 0.75, 1))} z={bad ? 3 : 1} />;
           })}
-          {[["Map", 1], ["Dog", 2], ["Reason", 3]].map(([n, q], i) => <Block key={n} x={[420, 960, 1500][i]} y={620} w={460} h={430} r={56} c={i === 0 ? LIME : "#ffffff"} edge={26} k={spring(t, three + 0.12 + i * 0.13)} z={8} studs={1}><div style={{ position: "absolute", left: 0, right: 0, top: 52, textAlign: "center", fontWeight: 900, fontSize: 210, lineHeight: 1, color: INK }}>{q}</div><div style={{ position: "absolute", left: 0, right: 0, bottom: 46, textAlign: "center", fontWeight: 900, fontSize: 84, letterSpacing: "-0.03em", color: INK }}>{n}</div></Block>)}
+          {[["Map", 1], ["Dog", 2], ["Reason", 3]].map(([n, q], i) => <Block key={n} x={[420, 960, 1500][i]} y={620} w={460} h={430} r={56} c={i === 0 ? LIME : "#ffffff"} edge={26} k={spring(t, so + 0.12 + i * 0.16)} z={8} studs={1}><div style={{ position: "absolute", left: 0, right: 0, top: 52, textAlign: "center", fontWeight: 900, fontSize: 210, lineHeight: 1, color: INK }}>{q}</div><div style={{ position: "absolute", left: 0, right: 0, bottom: 46, textAlign: "center", fontWeight: 900, fontSize: 84, letterSpacing: "-0.03em", color: INK }}>{n}</div></Block>)}
         </>
       )}
       {map && (
         <>
-          <div style={{ position: "absolute", inset: 0, clipPath: `circle(${lerp(1200, 330, hole)}px at ${lerp(960, 960, hole)}px ${lerp(540, 620, hole)}px)`, background: mixc("#dbe4e8", "#ffffff", hole) }}><Plate t={t} a={r1 - 0.32} b={BUG - 0.06} style={{ transform: hole > 0 ? `translate(${lerp(-170, -10, clamp((t - 134) / 6)) * hole}px, ${-50 * hole}px)` : undefined, opacity: clamp((t - r1 + 0.35) * 6) }} /></div>
+<Plate t={t} a={r1 - 0.32} b={BUG - 0.06} style={{ opacity: clamp((t - r1 + 0.35) * 6) }} />
           <Say t={t} show="Round 1: the map" p="round one only the" y={64} x={960} size={B * 0.8} out={pl - 0.15} />
           <Say t={t} show="Can you walk around?" y={64} size={B * 0.8} out={r2 - 0.2} />
           {play(pl)}
@@ -118,13 +118,21 @@ export function StepFour({ t }: P) {
           <Say t={t} show="He grows." p="he grows" nth={2} y={64} size={B * 0.8} out={coin - 0.1} />
           <Say t={t} show="You get a coin." y={64} size={B * 0.8} out={pl2 - 0.1} />
           {play(pl2)}
-          {hole > 0 && <>
-            <Ring x={960} y={620} r={360} k={oneMin} c={INK} bg="rgba(16,19,22,0.12)" w={28} s={spring(t, hon + 0.1) * (1 - glide(t, r3 - 0.45, r3 - 0.1))} />
+          {hole > 0 && <div style={{ position: "absolute", inset: 0, background: BG.four, clipPath: `circle(${hole * 1250}px at 960px 640px)` }}>
+            {/* one minute of the same small game, seen through a stopwatch */}
+            <div style={{ position: "absolute", left: 960 - 345, top: 625 - 345, width: 690, height: 690, borderRadius: 345, overflow: "hidden", background: "#ffffff" }}>
+              {[0, 1, 2, 3].map((i) => <Obj key={i} n={i === 1 ? "house" : "tree"} x={1000 - ((t * 190 + i * 330) % 1320)} y={[262, 270, 250, 275][i]} s={[330, 380, 290, 350][i]} />)}
+              <div style={{ position: "absolute", left: 0, right: 0, top: 396, bottom: 0, background: "#cdeb9e" }} /><div style={{ position: "absolute", left: 0, right: 0, top: 440, height: 170, background: "#3a3f45" }} />
+              {Array.from({ length: 6 }, (_, i) => <div key={i} style={{ position: "absolute", left: 760 - ((t * 330 + i * 170) % 1020), top: 562, width: 92, height: 14, borderRadius: 7, background: OFF }} />)}
+              {(() => { const u = ((t - hon) * 330) % 520, x = 760 - u; return x > 400 ? <Obj n="coin" x={x} y={420} s={130} /> : <div style={{ position: "absolute", left: 300, width: 220, textAlign: "center", top: 230 - (400 - x) * 0.7, fontWeight: 900, fontSize: 84, color: INK, opacity: clamp((x - 270) / 60) }}>+1</div>; })()}
+              <Pup t={t} x={330} y={540} h={250} />
+            </div>
+            <Ring x={960} y={625} r={372} k={oneMin} c={INK} bg="rgba(16,19,22,0.14)" w={28} />
             <Say t={t} show="Fun for one minute?" a={fun + 0.05} gap={0.27} y={64} size={B * 0.8} out={nn - 0.1} />
             <Say t={t} show="Fix that first." p="fix that first" y={64} size={B * 0.8} out={more - 0.1} />
-            <Say t={t} show="More stuff won’t save it." p="more stuff wont save it" y={64} size={B * 0.8} x={1000} out={r3 - 0.25} />
+            <Say t={t} show="More stuff won’t save it." p="more stuff wont save it" y={64} size={B * 0.8} x={1000} out={r3 - 0.25} z={20} />
             {pile > 0 && Array.from({ length: 16 }, (_, i) => { const a = more + 0.045 * i, q = clamp((t - a) / 0.3); return <Block key={i} x={lerp(640 + ((i * 37) % 16) * 42, 2300 + i * 40, sweep)} y={lerp(-80, 860 - Math.floor(i / 5) * 86, q * q)} w={150} h={84} r={20} edge={12} c={["#ffffff", LIME, "#2f363c"][i % 3]} rot={((i * 53) % 24) - 12 + 200 * sweep} k={q > 0 ? 1 : 0} />; })}
-          </>}
+          </div>}
           <Say t={t} show="Round 3: come back" p="round three a reason" y={64} size={B * 0.8} out={nd - 0.12} />
           <Say t={t} show="New dogs." y={64} size={B * 0.8} out={lw - 0.1} />
           <Say t={t} show="Longer walks." y={64} size={B * 0.8} out={bc - 0.1} />
@@ -155,7 +163,7 @@ export function Bug({ t }: P) {
       {game && (
         <div style={{ position: "absolute", inset: 0, transform: t > fixes - 0.3 ? `translateY(${(1 - settle(t, fixes - 0.3, 0.6)) * 1100 - 1200 * out}px)` : `translateX(${-1950 * glide(t, two - 0.2, two + 0.25)}px)`, background: BG.four }}>
           <div style={{ position: "absolute", inset: 0, filter: frozen ? "saturate(0.35) brightness(1.02)" : undefined }}><Plate t={t} a={t > fixes - 0.3 ? fixes - 0.25 : BUG - 0.03} b={t > fixes - 0.3 ? works + 0.35 : touch + 3.2} /></div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 222, background: BG.four, borderBottom: "16px solid #b9c5ca", boxSizing: "border-box", transform: `translateY(${-230 * (1 - settle(t, t > fixes - 0.3 ? fixes : spot - 0.25, 0.5))}px)` }} />
+          <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 222, background: BG.four, borderBottom: "16px solid #b9c5ca", boxSizing: "border-box", transform: `translateY(${-230 * (1 - settle(t, t > fixes - 0.3 ? fixes + 1.35 : spot - 0.25, 0.4))}px)` }} />
           <Say t={t} show="Can you spot it?" y={24} out={sink - 0.1} />
           <Ring x={1690} y={103} r={80} k={1 - clamp((t - end("can you spot it")) / (sink - end("can you spot it") - 0.1))} s={spring(t, spot + 0.1) * (1 - glide(t, sink - 0.05, sink + 0.1))} w={22} />
           {frozen && <svg width={1920} height={1080} style={{ position: "absolute" }}><ellipse cx={CX} cy={CY} rx={430} ry={235} fill="none" stroke={RED} strokeWidth={24} strokeLinecap="round" strokeDasharray={2140} strokeDashoffset={2140 * (1 - circ)} transform={`rotate(-96 ${CX} ${CY}) rotate(92 ${CX} ${CY})`} /></svg>}
@@ -163,7 +171,7 @@ export function Bug({ t }: P) {
           <Say t={t} show="Don’t touch the code." p="dont touch the code" y={36} size={B * 0.8} out={just - 0.1} />
           {t > just && t < two + 0.3 && <Bubble x={1330} y={400} w={620} h={210} c="#ffffff" tail="l" k={spring(t, fixit - 0.25)}><span style={{ fontSize: B, position: "relative" }}>fix it<span style={{ position: "absolute", left: -30, top: "54%", height: 20, borderRadius: 10, background: INK, width: `${settle(t, fixit + 0.4, 0.35) * 118}%` }} /></span></Bubble>}
           <Say t={t} show="Don’t just write:" a={just + 0.02} gap={0.16} y={36} size={B * 0.8} out={two - 0.2} />
-          <Say t={t} show="Fixed. Play again." a={fixes + 0.35} gap={0.36} y={36} size={B * 0.8} out={works - 0.1} />
+          <Say t={t} show="Fixed. Play again." a={fixes + 1.4} gap={0.09} y={36} size={B * 0.8} out={works - 0.1} />
           <Example t={t} a={BUG} b={t > fixes - 0.3 ? works + 0.1 : two} />
           {flash > 0 && t > fr && <div style={{ position: "absolute", inset: 0, background: "#fff", opacity: flash * 0.85 }} />}
         </div>
@@ -179,9 +187,10 @@ export function Bug({ t }: P) {
             </Block>); })}
         </div>
       )}
-      {t > works - 0.25 && t < talk + 0.3 && (() => { const k = settle(t, works - 0.2, 0.6), o = glide(t, talk - 0.2, talk + 0.2), second = glide(t, idk - 0.3, idk + 0.2), cs = lerp(150, 620, spring(t, big + 0.1, 10, 7)), nod = Math.sin(t * 4.2); return (
+      {t > works - 0.25 && t < talk + 0.3 && (() => { const k = settle(t, works - 0.2, 0.6), o = glide(t, talk - 0.42, talk - 0.06), second = glide(t, idk - 0.3, idk + 0.2), cs = lerp(150, 620, spring(t, big + 0.1, 10, 7)), nod = Math.sin(t * 4.2); return (
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - k) * 1080 - 1080 * o}px)` }}>
           <Say t={t} show="Works for almost anything." p="works for almost anything" y={110} size={B * 0.8} out={coin - 0.1} />
+          {(["Too slow.", "Too dark.", "Too hard."] as const).map((n, i) => <Bubble key={n} x={[480, 960, 1440][i]} y={560 + [0, 90, -20][i]} w={430} h={170} c={i === 1 ? LIME : "#ffffff"} tail={i === 1 ? "r" : "l"} k={spring(t, works + 0.15 + i * 0.28) * (1 - glide(t, coin - 0.3, coin - 0.02))}><span style={{ fontSize: 76 }}>{n}</span></Bubble>)}
           <div style={{ position: "absolute", inset: 0, transform: `translateX(${-1920 * second}px)` }}>
             <Say t={t} show="“The coin is too small." p="the coin is too small" y={100} size={104} /><Say t={t} show="Make it twice as big.”" p="make it twice as big" y={222} size={104} />
             <Obj n="coin" x={960} y={690 + 10 * nod} s={cs} k={spring(t, coin - 0.1)} style={{ transform: `scale(${spring(t, coin - 0.1) * Math.max(0.2, Math.abs(Math.cos(clamp((t - big) / 0.8) * Math.PI)))}, ${spring(t, coin - 0.1)})`, transformOrigin: "50% 50%" }} />
@@ -192,11 +201,11 @@ export function Bug({ t }: P) {
             <svg width={760} height={300} viewBox="0 0 760 300" style={{ position: "absolute", left: 800 + 24 * Math.sin(t * 8), top: 540, transform: `scale(${spring(t, arrow + 0.08)})`, transformOrigin: "0 50%" }}><path d="M40 178H520V268L720 158 520 48V138H40Z" fill={EDGE} stroke={EDGE} strokeWidth={36} strokeLinejoin="round" transform="translate(0 14)" /><path d="M40 168H520V258L720 148 520 38V128H40Z" fill={LIME} stroke={LIME} strokeWidth={36} strokeLinejoin="round" transform="translate(0 -4)" /></svg>
           </div>
         </div>); })()}
-      {t > talk - 0.2 && t < yes + 0.4 && (() => { const k = settle(t, talk - 0.2, 0.6), o = glide(t, yes - 0.1, yes + 0.3), g = glide(t, prog, prog + 0.35); return (
+      {t > talk - 0.2 && t < yes + 0.4 && (() => { const k = settle(t, talk - 0.1, 0.55), o = glide(t, yes - 0.1, yes + 0.3), g = glide(t, prog, prog + 0.35); return (
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - k) * 1080}px) scale(${1 - 0.3 * o})`, opacity: 1 - o }}>
           <Say t={t} show="Talk like a player." p="talk like a player" y={110} />
           <Friend x={470} y={680} s={380} happy={1} /><Bubble x={1050} y={480} w={840} h={210} c={LIME} tail="l" k={spring(t, talk + 0.35)}><span style={{ fontSize: 104 }}>“Too small.”</span></Bubble>
-          <Bubble x={1240} y={790 + 700 * g * g} w={840} h={190} c={INK} tail="r" k={spring(t, talk + 0.75)} rot={18 * g}><span style={{ fontSize: 92, fontFamily: '"Geist Mono"', letterSpacing: "-0.05em", color: GREY }}>if size {"<"} 2 …</span></Bubble>
+          <Bubble x={1090} y={770 + 700 * g * g} w={800} h={190} c={INK} tail="r" k={spring(t, talk + 0.75)} rot={18 * g}><span style={{ fontSize: 92, fontFamily: '"Geist Mono"', letterSpacing: "-0.05em", color: GREY }}>if size {"<"} 2 …</span></Bubble>
         </div>); })()}
       {t > yes - 0.15 && t < R_HOUSE + 0.4 && (() => { const pack = glide(t, want - 0.15, want + 0.32), box = want + 0.22; return (
         <div style={{ position: "absolute", inset: 0 }}>
@@ -221,8 +230,8 @@ export function StepFive({ t }: P) {
       {!c && <><Say t={t} show="Make it feel good." p="make it feel good" y={250} /><Say t={t} show="Then ship it." p="then ship it" y={420} /><Obj n="coin" x={960} y={810 - 130 * Math.abs(Math.sin((t - feel) * 4.4))} s={300} k={spring(t, feel)} sq={0.16 * Math.max(0, 1 - Math.abs(Math.sin((t - feel) * 4.4)) * 5)} /></>}
       {t > tell - 0.3 && t < st + 0.3 && (() => { const o = glide(t, st - 0.2, st + 0.15), s = "Make the coin pop. Play a sound.", sm = settle(t, same - 0.15, 0.6), dull = t < same - 0.1; return (
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${-1080 * o}px)` }}>
-          <Say t={t} show="Tell Claude:" y={112} out={when} />
-          <Block x={1010} y={215} w={1600} h={190} r={60} c="#ffffff" edge={22} k={spring(t, when - 0.2) * (1 - sm)}><Mid style={{ fontSize: 94 }}><span>{typed(s, t, when, sound + 0.9)}<Caret t={t} size={92} /></span></Mid></Block>
+          <Say t={t} show="Tell Claude:" y={112} out={when - 0.3} />
+          <Block x={1010} y={lerp(560, 215, settle(t, when - 0.28, 0.5))} w={1600} h={190} r={60} c="#ffffff" edge={22} k={spring(t, tell + 0.12) * (1 - sm)}><Mid style={{ fontSize: 94 }}><span>{typed(s, t, when, sound + 0.9)}<Caret t={t} size={92} /></span></Mid></Block>
           <Say t={t} show="Same game. Feels nice." a={same + 0.02} gap={0.42} y={110} size={B * 0.88} />
           {/* before: a grey coin that just disappears. after: it jumps, rings and leaves a number */}
           {[0, 1].map((i) => { const x = i ? 1180 : 500, a = i ? pop : when + 0.35, k = spring(t, when - 0.1 + i * 0.1) * (1 - sm); if (k < 0.01) return null; const q = t - pop - 0.05, live = i && q > 0; return (
@@ -237,7 +246,7 @@ export function StepFive({ t }: P) {
             {q > 0 && q < 0.8 && <div style={{ position: "absolute", left: x - 140, width: 280, textAlign: "center", top: 420 - 170 * settle(t, a, 0.7), fontWeight: 900, fontSize: 104, color: INK, opacity: 1 - clamp((q - 0.45) / 0.35) }}>+1</div>}</div>; })}
           {dull ? null : <div style={{ position: "absolute", left: 130, width: 1260 * sm, top: 860, height: 14, borderRadius: 7, background: INK, opacity: 0.14 }} />}
         </div>); })()}
-      {t > st - 0.3 && t < ph + 0.3 && (() => { const k = settle(t, st - 0.2, 0.6), o = glide(t, ph - 0.2, ph + 0.15), X = (s: number) => 210 + (s / 120) * 1500, pos = track(t, [[0, [120]], [ten - 0.1, [10]]], 0.9)[0], g = spring(t, ten + 0.5, 10, 7), sl = clamp((t - not) * 4); return (
+      {t > st - 0.3 && t < ph + 0.3 && (() => { const k = settle(t, st - 0.2, 0.6), o = glide(t, ph - 0.2, ph + 0.15), X = (s: number) => 210 + (s / 120) * 1500, pos = lerp(120 * clamp((t - st + 0.1) / (ten - 0.35 - st)), 10, settle(t, ten - 0.12, 0.8)), g = spring(t, ten + 0.5, 12, 9), sl = clamp((t - not) * 4); return (
         <div style={{ position: "absolute", inset: 0, transform: `translateX(${(1 - k) * 1920 - 1920 * o}px)` }}>
           <Say t={t} show="Make the start fast." y={112} out={ten - 0.12} />
           <Say t={t} show="First 10 seconds." a={ten} gap={0.26} y={112} />
@@ -245,11 +254,11 @@ export function StepFive({ t }: P) {
           <Txt x={150} y={920} size={S * 1.15}>0:00</Txt><Txt x={1610} y={920} size={S * 1.15} o={1}>2:00</Txt>
           {t > ten && <Txt x={X(10) + 40} y={920} size={S * 1.15} o={clamp((t - ten - 0.3) * 4)}>0:10</Txt>}
           <div style={{ position: "absolute", left: X(pos) - 40, top: 832, width: 80, height: 80, borderRadius: 40, background: LIME, border: `14px solid ${INK}`, boxSizing: "border-box" }} />
-          <Pup t={t} x={Math.max(X(pos), lerp(X(pos), 560, g))} y={826} h={lerp(130, 560, g)} sq={-0.12 * bump(t, ten + 0.6, 0.35)} />
+          <Pup t={t} x={Math.max(X(pos), lerp(X(pos), 560, g))} y={826} h={lerp(130, 460, g)} sq={-0.12 * bump(t, ten + 0.6, 0.35)} />
           {t > ten + 0.5 && <div style={{ opacity: 0.35 + 0.65 * (1 - sl) }}><Pup t={0} go={0} x={X(118)} y={826} h={130} k={clamp((t - ten - 0.5) * 3)} style={{ filter: "grayscale(1)" }} /></div>}
         </div>); })()}
-      {t > ph - 0.3 && t < ex + 0.3 && (() => { const k = settle(t, ph - 0.2, 0.7), a4 = say("round two the dog"), loop = a4 + 1.6 + ((t - ph) % 6.2), card = glide(t, cl - 0.15, cl + 0.5), pw = lerp(1120, 620, card), phh = lerp(560, 360, card), py = lerp(590, 640, card), px = lerp(880, 480, card), fly = clamp((t - fr + 0.45) / 0.75), fe = fly * fly * (3 - 2 * fly), x = lerp(px, 1500, fe), y = lerp(py, 640, fe) - 330 * Math.sin(Math.PI * fe), r = 70 * (1 - 0.3 * card), sc = lerp(1, 0.62, fe), menu = settle(t, cl - 0.02, 0.5) * (1 - glide(t, sd - 0.1, sd + 0.25)); return (
-        <div style={{ position: "absolute", inset: 0 }}>
+      {t > ph - 0.3 && t < ex + 0.3 && (() => { const k = settle(t, ph - 0.2, 0.7), a4 = say("round two the dog"), loop = a4 + 1.6 + ((t - ph) % 6.2), card = glide(t, cl - 0.15, cl + 0.5), pw = lerp(1120, 620, card), phh = lerp(560, 360, card), py = lerp(590, 640, card), px = lerp(880, 480, card), fly = clamp((t - fr + 0.45) / 0.75), fe = fly * fly * (3 - 2 * fly), x = lerp(px, 1010, fe), y = lerp(py, 660, fe) - 150 * Math.sin(Math.PI * fe), r = 70 * (1 - 0.3 * card), sc = lerp(1, 0.62, fe), menu = settle(t, cl - 0.02, 0.5) * (1 - glide(t, sd - 0.1, sd + 0.25)); return (
+        <div style={{ position: "absolute", inset: 0, transform: `translateX(${-1920 * settle(t, ex - 0.22, 0.6)}px)` }}>
           <Say t={t} show="Test it on your phone." p="test it on your phone" y={104} size={B * 0.9} x={1000} out={cl - 0.12} />
           <Say t={t} show="Then publish." a={cl + 0.05} gap={0.3} y={104} out={mk - 0.1} />
           <Say t={t} show="Make it public." y={104} out={sd - 0.1} />
@@ -288,10 +297,10 @@ export function Ending({ t }: P) {
   const sh = glide(t, five - 0.5, five + 0.5), px = lerp(0, -470, sh), sc = lerp(1, 0.94, sh);
   const up = glide(t, hold - 0.2, hold + 0.6);
   return (
-    <Scene t={t} a={DOGQ - 0.42} b={999} c={BG.end} from={[960, 640, 1560, 290]}>
+    <Scene t={t} a={DOGQ - 0.42} b={999} c={BG.end} from={[960, 600, 1560, 290]}>
       <Block x={960} y={920} w={940} h={180} r={56} c={LIME} edge={22} z={5} k={spring(t, DOGQ - 0.1) * (1 - glide(t, yeah - 1.5, yeah - 1.15))}><Mid style={{ fontSize: B * 0.92 }}>And the dog?</Mid></Block>
       <div style={{ position: "absolute", inset: 0, transform: `translate(${px}px, ${40 * sh}px) scale(${sc})` }}><Plate t={t} a={DOGQ - 0.55} b={LAST + 10.4} /></div>
-      <Say t={t} show="He’s fine." p="hes fine" x={56} align="left" y={56} size={B * 0.84} color={OFF} out={five - 0.15} z={5} />
+      <Say t={t} show="He’s fine." p="hes fine" x={56} align="left" y={52} size={112} color={OFF} out={five - 0.15} z={5} />
       <Say t={t} show="5 steps today." a={five} gap={0.26} x={1010} align="left" y={230} size={110} color={OFF} out={free - 0.15} />
       <Say t={t} show="*1* with Risebrick." a={one} gap={0.18} x={1010} align="left" y={370} size={110} color={OFF} out={free - 0.15} />
       {t > one + 0.2 && t < free + 0.4 && <Block x={1240} y={600} w={460} h={112} r={34} c={OFF} edge={14} k={spring(t, one + 0.45) * (1 - glide(t, free - 0.15, free + 0.1))}><Mid style={{ fontSize: S * 1.12 }}>Coming soon</Mid></Block>}

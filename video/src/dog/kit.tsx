@@ -57,7 +57,7 @@ export function Say({ t, show, p, nth = 1, size = B, color = INK, accent, x = 96
       {rows.map((r, j) => (
         <div key={j} style={{ display: "flex", justifyContent: align === "center" ? "center" : "flex-start", gap: size * 0.25 }}>
           {r.map((raw) => {
-            const i = n++, hot = raw.includes("*"), w = raw.replace(/\*/g, ""), at = (a === undefined ? WORDS[i0 + i].s : a + i * gap) - lead, k = spring(t, at, 15, 11), o = clamp((t - out - i * 0.02) / 0.22);
+            const i = n++, hot = raw.includes("*"), w = raw.replace(/\*/g, ""), at = (a === undefined ? WORDS[i0 + i].s : a + i * gap) - lead, k = spring(t, at, 15, 11), o = clamp((t - out + 0.08 - i * 0.008) / 0.15);
             return <span key={i} style={{ display: "inline-block", color: hot ? accent ?? LIME : undefined, opacity: clamp((t - at) / 0.1) * (1 - o * o), transform: `translateY(${((1 - k) * 0.42 - o * o * 0.5) * size}px) scale(${lerp(0.72, 1, k)})`, transformOrigin: "50% 100%" }}>{w}</span>;
           })}
         </div>
@@ -165,11 +165,11 @@ export function Scene({ t, a, b, c, from = [960, 540, 300, 300], d = 0.6, childr
   if (t < a || t >= b) return null;
   const k = a <= 0 ? 1 : glide(t, a, a + d), [x, y, w, h] = from, g = spring(t, a - 0.02) * 0 + 1;
   const l = lerp(x - w / 2, 0, k), r = lerp(1920 - x - w / 2, 0, k), tp = lerp(y - h / 2, 0, k), bo = lerp(1080 - y - h / 2, 0, k);
-  return <div style={{ position: "absolute", inset: 0, background: c, overflow: "hidden", zIndex: z, opacity: g, clipPath: k < 1 ? `inset(${tp}px ${r}px ${bo}px ${l}px round ${lerp(48, 0, k)}px)` : undefined, fontFamily: FONT }}>{children}</div>;
+  return <div style={{ position: "absolute", inset: 0, background: c, overflow: "hidden", zIndex: z, isolation: "isolate", opacity: g, clipPath: k < 1 ? `inset(${tp}px ${r}px ${bo}px ${l}px round ${lerp(48, 0, k)}px)` : undefined, fontFamily: FONT }}>{children}</div>;
 }
 /** step badge, top left: stays while the step runs */
-export const Badge = ({ t, a, n, name, dark }: { t: number; a: number; n: number; name: string; dark?: boolean }) => {
-  const k = settle(t, a, 0.6), q = settle(t, a + 0.75, 0.6), big = 420, small = 92, s = lerp(big, small, q);
+export const Badge = ({ t, a, n, name, dark, hold = 0.75 }: { t: number; a: number; n: number; name: string; dark?: boolean; hold?: number }) => {
+  const k = settle(t, a, 0.6), q = settle(t, a + hold, 0.6), big = 420, small = 92, s = lerp(big, small, q);
   return (
     <>
       <div style={{ position: "absolute", left: lerp(960 - big / 2, 48, q), top: lerp(540 - big / 2, 44, q), width: s, height: s, borderRadius: s * 0.24, background: dark ? LIME : INK, color: dark ? INK : LIME, boxShadow: `0 ${s * 0.05}px 0 ${dark ? EDGE : "#000"}`, display: "grid", placeItems: "center", fontWeight: 900, fontSize: s * 0.74, lineHeight: 1, transform: `scale(${lerp(0.5, 1, k)}) rotate(${(1 - k) * -14}deg)`, zIndex: 30 }}>{n}</div>
