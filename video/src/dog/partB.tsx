@@ -102,9 +102,9 @@ export function StepFour({ t }: P) {
         <Win x={660} y={620} w={w} h={840} title="Your game" bar={80}><Sky t={t} n={3} /><Plate t={t} a={r1 - 0.35} b={BUG - 0.05} style={{ width: 1352, height: 760, left: -76, top: 0 }} /></Win>
         <Example t={t} a={r1} b={999} x={84} y={960} />
         <Head t={t} show="Round 1: only the map." a={r1} gap={0.3} out={r2 - 0.12} /><Head t={t} show="Round 2: the dog." a={r2} gap={0.26} out={r3 - 0.12} /><Head t={t} show="Round 3: a reason to come back." a={r3} gap={0.22} />
-        <Page t={t} a={r1 + 0.1} b={r2 - 0.1}><Ask t={t} a={om - 0.1} lines={["Only the map.", "One street.", "One park."]} h={284} y={356} />{play(pl, can + 0.9)}
+        <Page t={t} a={r1 + 0.1} b={r2 - 0.1} back><Ask t={t} a={om - 0.1} lines={["Only the map.", "One street.", "One park."]} h={284} y={356} />{play(pl, can + 0.9)}
           <Card x={1580} y={610} w={560} h={170} k={spring(t, can - 0.1)}><Mid style={{ fontSize: 62, gap: 20 }}><Tick size={76} k={spring(t, good - 0.05)} />Can you walk?</Mid></Card></Page>
-        <Page t={t} a={r2 - 0.1} b={r3 - 0.1}><Ask t={t} a={td - 0.1} lines={["I walk.", "He grows.", "I get a coin."]} h={284} y={356} />{play(pl2, hon + 0.1)}
+        <Page t={t} a={r2 - 0.1} b={r3 - 0.1} back><Ask t={t} a={td - 0.1} lines={["I walk.", "He grows.", "I get a coin."]} h={284} y={356} />{play(pl2, hon + 0.1)}
           {t > hon && <Card x={1580} y={710} w={560} h={360} k={spring(t, hon + 0.1) } c="#fff"><Ring x={280} y={122} r={90} w={18} k={clamp((t - fun) / (nn - fun - 0.1))}><span style={{ fontSize: 66 }}>1:00</span></Ring><Txt x={0} w={560} y={244} align="center" size={64}>{t < nn - 0.05 ? "Still fun?" : t < more - 0.05 ? "No? Fix that first." : "Don’t add more."}</Txt></Card>}</Page>
         <Page t={t} a={r3 - 0.1} b={999}><Ask t={t} a={rea - 0.3} lines={["Give players", "a reason to", "come back."]} h={284} y={356} />
           {([["New dogs", nd], ["Longer walks", lw], ["A bigger city", bc]] as const).map(([n, a], i) => <Card key={n} x={1580} y={590 + i * 150} w={560} h={130} r={36} k={spring(t, a - 0.1, 12, 10)}><div style={{ position: "absolute", left: 34, top: 0, bottom: 0, display: "flex", alignItems: "center", gap: 26, fontSize: 64, fontWeight: 660, letterSpacing: "-0.045em", whiteSpace: "nowrap" }}><Tick size={62} k={spring(t, a + 0.15)} />{n}</div></Card>)}</Page>

@@ -210,9 +210,9 @@ export function Scene({ t, a, b, c, from = [960, 540, 300, 300], d = 0.65, child
   return <div style={{ position: "absolute", inset: 0, background: c, overflow: "hidden", zIndex: z, isolation: "isolate", clipPath: k < 1 ? `inset(${tp}px ${r}px ${bo}px ${l}px round ${lerp(70, 0, k * k)}px)` : undefined, fontFamily: FONT }}>{children}</div>;
 }
 /** page inside a section: slides in from the right, leaves to the left (or up) */
-export function Page({ t, a, b, children, dir = "x", c }: { t: number; a: number; b: number; children: React.ReactNode; dir?: "x" | "y"; c?: string }) {
+export function Page({ t, a, b, children, dir = "x", c, back }: { t: number; a: number; b: number; children: React.ReactNode; dir?: "x" | "y"; c?: string; back?: boolean }) {
   if (t < a - 0.35 || t > b + 0.35) return null;
-  const k = glide(t, a - 0.33, a + 0.3), o = glide(t, b - 0.3, b + 0.33), q = (1 - k) * 100 - o * 100;
+  const k = glide(t, a - 0.33, a + 0.3), o = glide(t, b - 0.3, b + 0.33), q = (1 - k) * 100 + (back ? o : -o) * 100;
   return <div style={{ position: "absolute", inset: 0, transform: `translate${dir.toUpperCase()}(${q}%)`, background: c }}>{children}</div>;
 }
 /** step number as the tag of the dog: big in the beginning, then small in the corner */
