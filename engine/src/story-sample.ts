@@ -10,6 +10,31 @@ const step = (kind: string, text: string, more: object = {}) => ({
   text,
   ...more,
 });
+const clock = `--!strict
+local S = {} :: any
+function S:Init(_cfg: any, ctx: any)
+	S.Done = ctx.shared["core/signal"].new()
+	S.house = ctx.systems["world/building"]
+	S.zones = ctx.systems["world/triggers"]
+end
+function S:Start()
+	local part = Instance.new("Part")
+	part.Name = "ClockKey"
+	part.Size = Vector3.new(1, 1, 1)
+	part.Anchored, part.CanCollide = true, false
+	part.CFrame = S.house:Spot("N3")
+	part.Parent = workspace
+	local turns = 0
+	S.zones:Prompt(part, "Wind", function()
+		turns += 1
+		part:SetAttribute("Turns", turns)
+		if turns % 3 == 0 then
+			S.Done:Fire("N3")
+		end
+	end, 9, 0.4)
+end
+return S
+`;
 export function sample(change: (config: any, area: any) => void = () => {}) {
   const building = {
     high: 14,
@@ -124,6 +149,13 @@ export function sample(change: (config: any, area: any) => void = () => {}) {
             seconds: 6,
             creature: "still",
             creatureAt: ["Far"],
+          }),
+          // A mechanic of this game's own says when it is done.
+          step("wait", "Wind the clock", {
+            spots: ["N3"],
+            system: "custom/Clock",
+            signal: "Done",
+            only: "N3",
           }),
           step("reach", "Get out", {
             spots: ["Out"],
@@ -276,11 +308,36 @@ export function sample(change: (config: any, area: any) => void = () => {}) {
       },
       { id: "story/chapters", config: story },
     ],
-    custom: [],
+    custom: [
+      {
+        name: "Clock",
+        purpose: "A clock that is wound by hand",
+        side: "server",
+
+        source: clock,
+      },
+    ],
     assets: [],
     story: [],
     monetization: { gamePasses: [], products: [] },
-    scenarios: [],
+    scenarios: [
+      {
+        name: "The clock is wound",
+        covers: "Clock",
+        steps: [
+          { do: "join", who: "A" },
+          { do: "go", who: "A", at: "Workspace/ClockKey" },
+          { do: "use", who: "A", at: "Workspace/ClockKey" },
+          {
+            do: "expect",
+            at: "Workspace/ClockKey",
+            attribute: "Turns",
+            op: "min",
+            value: 1,
+          },
+        ],
+      },
+    ],
     tests: [],
   } as unknown as GameSpec);
 }

@@ -53,3 +53,7 @@ Wunsch: „Die Regie hat hingeschaut“
 From two steps away one looks at single slats, cast iron with scrolls, one slat broken off and an old paper on it. It tells how long nobody sat there.
 
 - The bench: slats, cast iron, one slat broken: 10 Teile, 4 hoch, 6 × 2.9 breit → 44 Teile, 4 hoch, 6.2 × 3.2 breit
+
+## Bleibt so, weil es dir gefällt
+
+- Der Kern (seit Version 7)

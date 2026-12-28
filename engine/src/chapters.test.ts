@@ -15,6 +15,12 @@ test("a story that fits its map has no findings", () => {
 test("what cannot be played is found before anybody builds it", () => {
   const says = (pattern: RegExp, change: Parameters<typeof sample>[0]) =>
     assert.match(storyProblems(sample(change)).join("\n"), pattern);
+  says(/custom\/Clock has no signal Rang/, (s) => {
+    s.chapters[0].steps[7].signal = "Rang";
+  });
+  says(/there is no system custom\/Mill/, (s) => {
+    s.chapters[0].steps[7].system = "custom/Mill";
+  });
   says(/no spot Nowhere/, (s) => (s.chapters[0].steps[7].spots = ["Nowhere"]));
   says(/unknown door Four/, (s) => (s.chapters[0].steps[3].opens = ["Four"]));
   says(/needs a speaker/, (s) => (s.chapters[0].steps[0].say = ["Hello"]));
@@ -95,6 +101,8 @@ test("a story is played from the lobby to the end, alone and in two", () => {
     );
     const told = gates.find((g) => g.gate === "story")!.evidence!;
     assert.equal(told.storyChapters, 1);
+    // The story waited for the clock and somebody wound it.
+    assert.ok(Number(told.storyLabour) >= 3);
     assert.ok(Number(told.storyFreed) >= 1 && Number(told.storyLost) >= 1);
     assert.ok(storyGate(build, true).ok);
   } finally {

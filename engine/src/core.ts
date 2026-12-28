@@ -39,7 +39,8 @@ export const coreRules = [
 ];
 export const growRules = [
   "The customer played the core and approved it. Build the rest of the game around it. The engine puts every part of core back exactly as it is, so do not plan to change it.",
-  "Take over every system, ability and area of the core with its values. Add systems, areas, abilities, extras, goals and what is sold. Values the core did not set may be set now.",
+  "Take over every system, ability and area of the core with its values. Add systems, areas, abilities, extras, goals and what is sold. Values the core did not set may be set now. A list of the core may get longer at its end, such as one more machine or one more place on a round, what it has already stays.",
+  "With story/chapters the story says what to do next and the mechanic of the core is told lead 0 by the engine. A step of kind wait listens to it: system custom/<name of its server module>, signal, and only for one thing of it.",
 ];
 
 /** Everything the blueprint of a core gets wrong. */
@@ -161,12 +162,30 @@ export function corePlaces(
     return true;
   });
 }
+/**
+ * What an approved value may become in the whole game. A list grows, a third
+ * machine joins the two, but nobody touches the ones that were played. And once
+ * a story tells people what to do, the mechanic no longer does.
+ */
+function grown(at: At, value: unknown, now: unknown, spec: GameSpec): unknown {
+  if (at.length !== 4 || at[2] !== "config") return value;
+  if (
+    at[0] === "custom" &&
+    at[3] === "lead" &&
+    spec.systems.some((s) => s.id === "story/chapters")
+  )
+    return 0;
+  return Array.isArray(value) && Array.isArray(now) && now.length > value.length
+    ? [...(value as unknown[]), ...(now as unknown[]).slice(value.length)]
+    : value;
+}
 /** Puts the approved parts into a game built on top of them. */
 export function graft(spec: GameSpec, core: Core): GameSpec {
   const next = structuredClone(spec) as unknown as Record<string, unknown>;
   for (const at of core.at) {
-    const value = valueAt(core.spec, at);
-    if (value === undefined) continue;
+    const before = valueAt(core.spec, at);
+    if (before === undefined) continue;
+    const value = grown(at, before, valueAt(spec, at), spec);
     let here = next as Record<string, unknown> | unknown[];
     let there: unknown = core.spec;
     for (const [i, step] of at.entries()) {
@@ -226,9 +245,13 @@ export function reviewGrown(b: Blueprint, core: Core): string[] {
   ];
 }
 export const lostFrom = (core: Core, spec: GameSpec) =>
-  broken({ what: "core", at: core.at }, core.spec, spec).map(
-    (at) => "The approved core changed at " + spell(at),
-  );
+  broken({ what: "core", at: core.at }, core.spec, spec)
+    .filter((at) => {
+      const now = valueAt(spec, at);
+      const may = grown(at, valueAt(core.spec, at), now, spec);
+      return JSON.stringify(may) !== JSON.stringify(now);
+    })
+    .map((at) => "The approved core changed at " + spell(at));
 
 export const read = (folder: string, file: string): unknown =>
   existsSync(join(folder, file))

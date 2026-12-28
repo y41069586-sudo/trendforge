@@ -164,7 +164,12 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
   const author: string[] = [];
   const out: string[] = [];
   const world = spec.world;
-  const has = new Set(spec.systems.map((s) => s.id));
+  const has = new Set([
+    ...spec.systems.map((s) => s.id),
+    ...spec.custom
+      .filter((m) => m.side === "server")
+      .map((m) => "custom/" + m.name),
+  ]);
   if (!story.chapters.length) return ["story: it has no chapters"];
   const models = world?.site?.models ?? {};
   // Every named place with its area.
@@ -324,6 +329,16 @@ export function storyProblems(spec: GameSpec, written = false): string[] {
       }
       if (s.kind === "wait" && !has.has(s.system))
         author.push(`${at}: there is no system ${s.system || "to wait for"}`);
+      // A module of this game only calls what it has itself.
+      const own = spec.custom.find(
+        (m) => m.side === "server" && "custom/" + m.name === s.system,
+      );
+      if (
+        s.kind === "wait" &&
+        own &&
+        !new RegExp(`\\bS\\.${s.signal}\\s*=|S\\[name\\]\\s*=`).test(own.source)
+      )
+        author.push(`${at}: ${s.system} has no signal ${s.signal}`);
       for (const spot of ["use", "gather", "code"].includes(s.kind)
         ? s.spots
         : []) {

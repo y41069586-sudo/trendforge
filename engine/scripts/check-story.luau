@@ -336,6 +336,42 @@ end
 local function near(who: any, to: any, reach: number): boolean
 	return ((at(who) - to) * flat).Magnitude <= reach
 end
+-- A step that waits for a mechanic of this game: somebody goes to its place and
+-- uses what can be used there, again and again, and lets go when the hunter comes.
+local function labour(who: any, step: any)
+	assert(step.spots[1], `Nobody knows where "{step.text}" is done, name its spot`)
+	local goal = house:Spot(step.spots[1]).Position
+	if not near(who, goal, 14) then
+		go(who, goal)
+		return
+	end
+	local best, least = nil, 22
+	for _, one in world.workspace:GetDescendants() do
+		if one:IsA("ProximityPrompt") and one.Enabled and one.ActionText ~= "Hide / Exit" and one.Parent:IsA("BasePart") then
+			local far = (one.Parent.Position - goal).Magnitude
+			if far < least then
+				best, least = one.Parent, far
+			end
+		end
+	end
+	if not best then
+		return
+	elseif not near(who, best.Position, 5) then
+		go(who, best.Position)
+		return
+	end
+	evidence.storyLabour = (evidence.storyLabour or 0) + 1
+	world.use(who, best, function(seconds: number)
+		local till = world.now + seconds
+		while world.now < till do
+			world.run(0.2)
+			if hunted(who) then
+				return false
+			end
+		end
+		return true
+	end)
+end
 -- Looking for a way is the dear part of this check: whoever runs for a hiding
 -- place keeps it for half a second, and a paper behind a door is asked for once a
 -- second.
@@ -539,6 +575,9 @@ local function act(who: any, index: number)
 		else
 			crew.help(who, 0.1)
 		end
+		return
+	elseif step.kind == "wait" and step.system:sub(1, 7) == "custom/" then
+		labour(who, step)
 		return
 	elseif step.kind == "reach" then
 		go(who, house:Spot(step.spots[1]).Position, escaping)

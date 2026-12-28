@@ -160,6 +160,265 @@
     }
    ],
    "version": 4
+  },
+  {
+   "round": 3,
+   "open": false,
+   "rows": [
+    {
+     "n": 1,
+     "what": "A fresh viewer understands after ten seconds what one does and why",
+     "holds": true,
+     "because": "\"Somebody tapes a hole in the side of an open patched-up plane while the plane tips over, then runs past a bathtub that is the pilot seat to fetch a red extinguisher because an engine burns.\" \"Nobody is flying and the plane falls apart in the air. It has to stay up about 80 more seconds until the green field at the end of the line.\"",
+     "change": []
+    },
+    {
+     "n": 2,
+     "what": "The action still changes the twentieth time",
+     "holds": false,
+     "because": "Nobody played it for five minutes",
+     "change": [
+      "Let the core action change with practice: tighter, faster, a new danger or a new answer of the world after some successes"
+     ]
+    },
+    {
+     "n": 3,
+     "what": "Next to real games ours is not the weakest picture",
+     "holds": true,
+     "because": "Place 2 of 6: The strangest idea: a patched open plane that tips, fire on the wing and a hole to tape. The upper half is empty sky and the roof beams tangle",
+     "change": []
+    },
+    {
+     "n": 4,
+     "what": "Everything that looks usable works",
+     "holds": true,
+     "because": "All of it answers",
+     "change": []
+    },
+    {
+     "n": 5,
+     "what": "Nothing looks like blocks, not even from close",
+     "holds": false,
+     "because": "Awning (vehicle/deck: The sun roof) looks like a prototype: it has 2 colours and materials, 3 or more tell its parts apart; Stovepipe (vehicle/deck: The stove pipe) looks like a prototype: it has 5 details, at least 9 belong to it; TipLeft (vehicle/deck: The left wing tip) looks like a prototype: it has 7 details, at least 9 belong to it; TipRight (vehicle/deck: The right wing tip) looks like a prototype: it has 7 details, at least 9 belong to it",
+     "change": [
+      "Work it out: A plain yellow box, a player seen from close behind (film-5)",
+      "Work it out: The green armchair is a few round boxes (at-Cabin)",
+      "Work it out: Awning (vehicle/deck: The sun roof) looks like a prototype: it has 2 colours and materials, 3 or more tell its parts apart",
+      "Work it out: Stovepipe (vehicle/deck: The stove pipe) looks like a prototype: it has 5 details, at least 9 belong to it",
+      "Work it out: TipLeft (vehicle/deck: The left wing tip) looks like a prototype: it has 7 details, at least 9 belong to it",
+      "Work it out: TipRight (vehicle/deck: The right wing tip) looks like a prototype: it has 7 details, at least 9 belong to it",
+      "Work it out: TapeRoll (core/troubles: tape) looks like a prototype: it has 5 details, at least 9 belong to it",
+      "Work it out: BigWrench (core/troubles: big wrench) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: FoamBottle (core/troubles: foam bottle) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: EngineFire (core/troubles: Engine on fire!) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: LooseDoor (core/troubles: The door is coming off!) looks like a prototype: it has 7 details, at least 9 belong to it",
+      "Work it out: DeadEngine (core/troubles: Engine out!) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: Rattle (core/troubles: The kitchen rattles) looks like a prototype: it has 5 details, at least 9 belong to it"
+     ]
+    },
+    {
+     "n": 6,
+     "what": "Way and goal can be seen, also on a phone",
+     "holds": true,
+     "because": "The card says grab the tape first, the button stands at the hole, the line below shows the green field and 80 seconds.",
+     "change": []
+    },
+    {
+     "n": 7,
+     "what": "The promised feeling arrives without being named",
+     "holds": true,
+     "because": "Felt: hectic, too much breaks at once, laughing about bathtub and tape, dizzy when it tips over",
+     "change": []
+    }
+   ],
+   "version": 5
+  },
+  {
+   "round": 4,
+   "open": false,
+   "rows": [
+    {
+     "n": 1,
+     "what": "A fresh viewer understands after ten seconds what one does and why",
+     "holds": true,
+     "because": "\"Somebody fetches tape and runs along the roof frame of an open patched-up plane to close a hole in its side, then climbs into the nose and takes over the flying.\" \"Nobody is flying and the plane falls apart in the air. It has to hold about 80 more seconds until the green field at the end of the line.\"",
+     "change": []
+    },
+    {
+     "n": 2,
+     "what": "The action still changes the twentieth time",
+     "holds": true,
+     "because": "\"Get on board\" 1 times, new in the second half of five minutes: FrontDoor is gone, The front door is gone!, No airport left, Betty. The motorway is empty, take that.",
+     "change": []
+    },
+    {
+     "n": 3,
+     "what": "Next to real games ours is not the weakest picture",
+     "holds": true,
+     "because": "Place 5 of 6: A patched open plane from above its roof: the idea is strange, but half of the picture is empty violet sky and one looks at somebody's back",
+     "change": []
+    },
+    {
+     "n": 4,
+     "what": "Everything that looks usable works",
+     "holds": true,
+     "because": "All of it answers",
+     "change": []
+    },
+    {
+     "n": 5,
+     "what": "Nothing looks like blocks, not even from close",
+     "holds": false,
+     "because": "TapeRoll (core/troubles: tape) looks like a prototype: it has 5 details, at least 9 belong to it; BigWrench (core/troubles: big wrench) looks like a prototype: it has 8 details, at least 9 belong to it; FoamBottle (core/troubles: foam bottle) looks like a prototype: it has 8 details, at least 9 belong to it; EngineFire (core/troubles: Engine on fire!) looks like a prototype: it has 8 details, at least 9 belong to it",
+     "change": [
+      "Work it out: A plain wooden beam across the whole picture (at-DoorGap)",
+      "Work it out: A yellow box at the lower right edge (film-5)",
+      "Work it out: The white box below the rounded thing in the middle (at-Hole4)",
+      "Work it out: TapeRoll (core/troubles: tape) looks like a prototype: it has 5 details, at least 9 belong to it",
+      "Work it out: BigWrench (core/troubles: big wrench) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: FoamBottle (core/troubles: foam bottle) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: EngineFire (core/troubles: Engine on fire!) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: LooseDoor (core/troubles: The door is coming off!) looks like a prototype: it has 7 details, at least 9 belong to it",
+      "Work it out: DeadEngine (core/troubles: Engine out!) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: Rattle (core/troubles: The kitchen rattles) looks like a prototype: it has 5 details, at least 9 belong to it"
+     ]
+    },
+    {
+     "n": 6,
+     "what": "Way and goal can be seen, also on a phone",
+     "holds": true,
+     "because": "The card says grab the tape first, the button stands at the hole, the line below shows the green field and 79 seconds.",
+     "change": []
+    },
+    {
+     "n": 7,
+     "what": "The promised feeling arrives without being named",
+     "holds": true,
+     "because": "Felt: hectic, too much at once, laughing about the patched plane, relief once somebody steers",
+     "change": []
+    }
+   ],
+   "version": 6
+  },
+  {
+   "round": 5,
+   "open": false,
+   "rows": [
+    {
+     "n": 1,
+     "what": "A fresh viewer understands after ten seconds what one does and why",
+     "holds": true,
+     "because": "\"Somebody fetches tape and closes a hole in the side of an open patched-up plane, then climbs out onto the wing because it bends up, while the front door tears off beside them.\" \"The plane falls apart in the air and has to hold about 80 more seconds until the green field at the end of the line.\"",
+     "change": []
+    },
+    {
+     "n": 2,
+     "what": "The action still changes the twentieth time",
+     "holds": true,
+     "because": "\"Get on board\" 1 times, new in the second half of five minutes: FrontDoor is gone, The front door is gone!, No airport left, Betty. The motorway is empty, take that.",
+     "change": []
+    },
+    {
+     "n": 3,
+     "what": "Next to real games ours is not the weakest picture",
+     "holds": true,
+     "because": "Place 5 of 6: A patched open plane from above its roof with a door tearing off: the idea is strange, but half of the picture is empty violet sky",
+     "change": []
+    },
+    {
+     "n": 4,
+     "what": "Everything that looks usable works",
+     "holds": true,
+     "because": "All of it answers",
+     "change": []
+    },
+    {
+     "n": 5,
+     "what": "Nothing looks like blocks, not even from close",
+     "holds": false,
+     "because": "LooseDoor (core/troubles: The door is coming off!) looks like a prototype: it has 7 details, at least 9 belong to it; DeadEngine (core/troubles: Engine out!) looks like a prototype: it has 8 details, at least 9 belong to it; Rattle (core/troubles: The kitchen rattles) looks like a prototype: it has 5 details, at least 9 belong to it; The loose door is a flat red board from close (film-6)",
+     "change": [
+      "Work it out: The loose door is a flat red board from close (film-6)",
+      "Work it out: The white thing over the hole looks like a lump (at-Hole4)",
+      "Work it out: LooseDoor (core/troubles: The door is coming off!) looks like a prototype: it has 7 details, at least 9 belong to it",
+      "Work it out: DeadEngine (core/troubles: Engine out!) looks like a prototype: it has 8 details, at least 9 belong to it",
+      "Work it out: Rattle (core/troubles: The kitchen rattles) looks like a prototype: it has 5 details, at least 9 belong to it"
+     ]
+    },
+    {
+     "n": 6,
+     "what": "Way and goal can be seen, also on a phone",
+     "holds": true,
+     "because": "The card says grab the tape first, the button stands at the hole, the line below shows the green field and 83 seconds.",
+     "change": []
+    },
+    {
+     "n": 7,
+     "what": "The promised feeling arrives without being named",
+     "holds": true,
+     "because": "Felt: hectic, too much breaks at once, laughing when the door flies off, dizzy out on the wing",
+     "change": []
+    }
+   ],
+   "version": 7
+  },
+  {
+   "round": 6,
+   "open": false,
+   "rows": [
+    {
+     "n": 1,
+     "what": "A fresh viewer understands after ten seconds what one does and why",
+     "holds": true,
+     "because": "\"Somebody takes tape and closes a hole in the side of an open patched-up plane above dark storm clouds, then stands out on the wing because it bends up.\" \"The plane is falling apart in a storm and has to hold about 80 more seconds until the green field at the end of the line.\"",
+     "change": []
+    },
+    {
+     "n": 2,
+     "what": "The action still changes the twentieth time",
+     "holds": true,
+     "because": "\"Get on board\" 1 times, new in the second half of five minutes: FrontDoor is gone, The front door is gone!, No airport left, Betty. The motorway is empty, take that.",
+     "change": []
+    },
+    {
+     "n": 3,
+     "what": "Next to real games ours is not the weakest picture",
+     "holds": true,
+     "because": "Place 4 of 6: A patched open plane above a sea of storm clouds, somebody tapes a hole outside: one gets the idea, though the hands and the hole itself are small",
+     "change": []
+    },
+    {
+     "n": 4,
+     "what": "Everything that looks usable works",
+     "holds": true,
+     "because": "All of it answers",
+     "change": []
+    },
+    {
+     "n": 5,
+     "what": "Nothing looks like blocks, not even from close",
+     "holds": false,
+     "because": "The white thing at the rail, a pile of pale boxes (at-Hole4)",
+     "change": [
+      "Work it out: The white thing at the rail, a pile of pale boxes (at-Hole4)"
+     ]
+    },
+    {
+     "n": 6,
+     "what": "Way and goal can be seen, also on a phone",
+     "holds": true,
+     "because": "The card says grab the tape first, the button stands at the hole, the line below shows the green field and 78 seconds.",
+     "change": []
+    },
+    {
+     "n": 7,
+     "what": "The promised feeling arrives without being named",
+     "holds": true,
+     "because": "Felt: hectic, too much breaks at once, laughing at a front door that flies off, uneasy above the dark clouds",
+     "change": []
+    }
+   ],
+   "version": 9
   }
  ]
 }

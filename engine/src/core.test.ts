@@ -90,6 +90,31 @@ test("the whole game keeps the approved core, changes of the customer included",
   assert.equal(valueAt(grown, museum), "Museum");
 });
 
+test("a core may grow at its end, and a story takes over the lead", () => {
+  const value = (s: GameSpec, key: string) =>
+    valueAt(s, ["custom", "CourseRules", "config", key]);
+  const list = Object.entries(
+    tuned.custom.find((m) => m.name === "CourseRules")!.config!,
+  ).find(([, v]) => Array.isArray(v) && v.length)!;
+  const [key, had] = list as [string, unknown[]];
+  const more = structuredClone(grown);
+  const set = (k: string, v: unknown) => {
+    for (const m of more.custom) if (m.config) m.config[k] = v as never;
+  };
+  set(key, [...had, had[0]]);
+  assert.deepEqual(lostFrom(core, more), []);
+  assert.deepEqual(value(graft(more, core), key), [...had, had[0]]);
+  // Another one in front pushes nothing of the core away.
+  set(key, ["x", ...had.slice(1), had[0]]);
+  assert.ok(lostFrom(core, more).length);
+  assert.deepEqual(value(graft(more, core), key), [...had, had[0]]);
+  set("lead", 0);
+  assert.ok(lostFrom(core, more).some((l) => /lead/.test(l)));
+  assert.equal(value(graft(more, core), "lead"), 1);
+  more.systems.push({ id: "story/chapters", config: {} } as never);
+  assert.equal(value(graft(more, core), "lead"), 0);
+});
+
 test("a build-out that changes the core gets the core back", () => {
   const other = structuredClone(grown);
   const m = other.custom.find((c) => c.name === "CourseRules")!;

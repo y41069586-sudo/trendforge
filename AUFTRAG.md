@@ -11,7 +11,7 @@ Lies zuerst `UEBERGABE.md`, dann `CLAUDE.md`, dann in `PLAN.md` nur Kapitel 6 un
 - [x] **C** KI und Engine als Team (27.12., Bautagebuch `engine/bilder/auftrag-c/bautagebuch.md`)
 - [x] **D** Recherche und Fragen (27.12., zehn Sätze in `engine/concepts/fragen/`, Website-Weg lokal im Browser geprüft, ohne bezahltes Modell)
 - [ ] **E** Design
-- [ ] **F** Der Kern und sein Tor
+- [x] **F** Der Kern und sein Tor (28.12., Bericht `engine/bilder/tor/bericht.md`: Horror-Kern 7 von 7, Pilot-Kern nach sechs Runden 6 von 7, in Roblox ungesehen)
 - [x] **G** Jeder Schritt ist ausgearbeitet
 - [ ] **H** Alles hat ein Innenleben
 - [ ] **I** Licht und Ton
