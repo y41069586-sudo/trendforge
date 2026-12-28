@@ -2035,7 +2035,7 @@ export async function generate(
   const flaws = [
     ...looked.open.filter((f) => f.weight === "must").map((f) => f.seen),
     ...(design?.rough ?? []),
-    ...unmet(verdict?.points),
+    ...unmet(verdict?.points, options.stage === "core"),
     ...(gated.at(-1)?.rows ?? [])
       .filter((r) => !r.holds)
       .map((r) => `${r.what}: ${r.because}`),

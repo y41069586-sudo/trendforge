@@ -315,6 +315,8 @@ test("a wish of the customer that got lost keeps a game a draft", () => {
     ["Asked for, but missing: No lobby, people start beside the plane"],
   );
   assert.deepEqual(unmet([point("week", "lost")]), []);
+  // A core that passed its gate is no draft because the shop comes later.
+  assert.deepEqual(unmet([point("wish13", "lost")], true), []);
   assert.deepEqual(unmet(), []);
 });
 

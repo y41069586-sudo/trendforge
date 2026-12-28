@@ -98,10 +98,14 @@ export async function mend(
   return { design: now, open };
 }
 
-/** What the customer asked for and does not get. Without it no game is finished. */
+/**
+ * What the customer asked for and does not get. Without it no game is finished.
+ * A core promises only its moment, everything else is built around it later.
+ */
 export const unmet = (
   points: { point: string; kept: string; because: string }[] = [],
+  core = false,
 ) =>
-  points
+  (core ? [] : points)
     .filter((p) => p.point.startsWith("wish") && p.kept === "lost")
     .map((p) => `Asked for, but missing: ${p.because}`);
