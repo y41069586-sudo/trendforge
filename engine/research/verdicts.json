@@ -318,6 +318,13 @@
       "rule": "Whoever lives in the game notices players: the head follows whoever comes near, and somebody who is spoken to shows it.",
       "for": ["things", "critic"],
       "check": "whoever waits looks at you, as far as a neck turns"
+    },
+    {
+      "id": "one-is-who-the-idea-says",
+      "said": "Man ist eine Ameise, but one walked around as a Roblox figure.",
+      "rule": "If the idea says who one is, a creature or a thing, every player has that body: it walks, climbs and carries like it, and nobody sees an avatar.",
+      "for": ["concept", "things", "critic"],
+      "check": "an idea that makes a creature of its players shows no avatars"
     }
   ]
 }

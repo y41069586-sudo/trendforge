@@ -96,6 +96,7 @@ import {
   storyRules,
 } from "./story.ts";
 import { readIdea } from "./interview.ts";
+import { creatureOf } from "./who.ts";
 import { World } from "./world.ts";
 import { roleSchema } from "./agents.ts";
 import {
@@ -450,6 +451,16 @@ export function reviewBlueprint(
 
   const library = loadLibrary();
   const ids = b.systems.map((s) => s.id);
+  // Who one is comes before everything else, a Roblox figure is no ant.
+  const creature = creatureOf([
+    ...concept.wishes.map((w) => `${w.wish}. ${w.how}`),
+    concept.pitch,
+    concept.core.action,
+  ]);
+  if (creature && !ids.includes("player/creature"))
+    findings.push(
+      `systems: one is a creature here ("${creature}") and would walk around as a Roblox figure. player/creature shows the body, with a model the level builder draws`,
+    );
   if (new Set(ids).size !== ids.length)
     findings.push("systems: one of them is listed twice");
   const unknown = ids.filter((id) => !library.has(id));
@@ -802,6 +813,7 @@ const rules = [
   "Build special and core first and most carefully. special needs a scenario that shows it in the running game.",
   "The engine does not add anything you did not name.",
   "Take what the library has with its real config. What is missing is written as an ability by a colleague who does not know the concept as well as you: describe it exactly, without names or places of this game, so it fits other games too. What only this game has goes into tune.",
+  "If the idea says who one IS (an ant, a shark, a toaster), player/creature is in systems with that model, its limbs named as far as they are known. Everybody sees and plays the creature, never a Roblox figure in its place.",
   "Areas get short ids without spaces. If tune names areas, use exactly the ids of ground.draw.",
   "Numbers are a design of their own: how long a round takes, what it brings, how far the next goal is. The engine plays seven days with them. Every number has to stand somewhere in the game.",
   "Say honestly in open what this version does not do yet.",

@@ -1,0 +1,32 @@
+{
+  "id": "player/creature",
+  "title": "Players are a creature",
+  "summary": "Everybody is a creature or a thing instead of a person: an ant, a shark, a cat, a toaster. The avatar stays what walks and touches, but nobody sees it, the drawn body stands in its place and leans, climbs and turns along. Take it whenever the idea says who one IS. A kind has model, scale and limbs like npc/body (\"LegL 4-6 x,y,z;LegR 7-9 x,y,z;ArmL ...\"), names may repeat, so an ant has LegL and LegR twice and ArmL and ArmR in front. Limbs: Leg and Arm walk in turns, Arm goes up while the attribute Holding of a player is true, Wing and Fin beat, Feeler, Head and Tail move by themselves. The model faces -z and stands on y 0, an avatar is 5 high and 4 wide. Server :Be(player, name or \"off\"), :Now(player), signal Changed(player, name). Attribute Creature on players.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "world/models", "npc/body"],
+  "config": {
+    "start": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "",
+      "description": "Name of the kind everybody starts as, empty: the first, none: people stay people until the game changes them"
+    },
+    "kinds": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "What one can be",
+      "items": {
+        "type": "object",
+        "description": "One creature",
+        "fields": {
+          "name": { "type": "string", "maxLength": 30, "default": "", "description": "Name to become it by" },
+          "model": { "type": "string", "maxLength": 40, "default": "", "description": "Model of world.site.models" },
+          "limbs": { "type": "string", "maxLength": 600, "default": "", "description": "Parts that belong together and the point they turn around, parts of no limb stay with the body" },
+          "scale": { "type": "number", "min": 0.3, "max": 4, "default": 1, "description": "Size, the body that collides stays that of an avatar" },
+          "stride": { "type": "number", "min": 0.5, "max": 20, "default": 3, "description": "Studs of one full step of its legs, short for small quick feet" }
+        }
+      }
+    }
+  }
+}

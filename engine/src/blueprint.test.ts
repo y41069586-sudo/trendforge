@@ -178,6 +178,31 @@ test("a blueprint has to say what each part is there for", () => {
   );
 });
 
+test("an idea that makes a creature of its players shows no avatars", () => {
+  const ant = structuredClone(sofa.concept);
+  ant.wishes[0].wish = "Man ist eine Ameise in einer riesigen Küche";
+  assert.match(
+    refused(() => {}, ant),
+    /one is a creature here \("ameise"\)/,
+  );
+  assert.doesNotMatch(
+    refused(() => {}),
+    /creature here/,
+  );
+  assert.doesNotMatch(
+    refused(
+      (b) =>
+        b.systems.push({
+          id: "player/creature",
+          config: { kinds: [{ name: "ant", model: "Ant", limbs: "" }] },
+          serves: ["special"],
+        }),
+      ant,
+    ),
+    /creature here/,
+  );
+});
+
 test("numbers have to stand in the game and shops in the concept", () => {
   assert.match(
     refused((b) => (b.numbers.goals[2].in = "team-throw.nights")),

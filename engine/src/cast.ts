@@ -219,7 +219,8 @@ export function livingOf(spec: GameSpec, planned: boolean): Living[] {
             .join(", "),
           // Whoever walks, hunts or talks is somebody, however stiff the draft is.
           (typeof o.limbs === "string" && !!o.limbs) ||
-            where.startsWith("npc/"),
+            where.startsWith("npc/") ||
+            where.startsWith("player/creature"),
         );
       Object.values(o).forEach((x) => search(x, where));
     }

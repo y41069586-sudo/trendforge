@@ -173,7 +173,9 @@ return function(world: any, emulator: any)
 			if body then
 				-- Whoever looks out of their own head does not see it, Roblox hides it then.
 				local head = item.Position + emulator.roblox.Vector3.new(0, 1.5, 0)
-				if item.Name == "HumanoidRootPart" and (not eye or (head - eye).Magnitude > 2.2) then
+				local who = world.game:GetService("Players"):GetPlayerFromCharacter(item.Parent)
+				-- Whoever is a creature is drawn by the game, not as an avatar.
+				if item.Name == "HumanoidRootPart" and not (who and who:GetAttribute("Creature")) and (not eye or (head - eye).Magnitude > 2.2) then
 					table.insert(bodies, pose(item.CFrame))
 				end
 				-- What they hold belongs to the game, the avatar comes from Roblox.
