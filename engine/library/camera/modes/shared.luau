@@ -18,16 +18,40 @@ end
 M.again = 5
 -- And so long after the last press the view goes back by itself.
 M.rest = 6
--- Over the right shoulder down to the hands. The head stays just outside of the
--- picture and what lies behind the table is still in it. head and spot are x, y, z.
-function M.work(head: Three, spot: Three): (Three, Three)
+local function flat(head: Three, spot: Three): (number, number)
 	local x, z = spot[1] - head[1], spot[3] - head[3]
-	local flat = math.sqrt(x * x + z * z)
-	if flat < 0.05 then
-		x, z, flat = 0, -1, 1
+	local long = math.sqrt(x * x + z * z)
+	if long < 0.05 then
+		return 0, -1
 	end
-	x, z = x / flat, z / flat
-	return { head[1] - x * 0.3 - z * 2.3, head[2] + 1.9, head[3] - z * 0.3 + x * 2.3 },
+	return x / long, z / long
+end
+-- Over the right shoulder (side 1) or the left one (-1) down to the hands. The
+-- head stays just outside of the picture and what lies behind the table is
+-- still in it. head and spot are x, y, z.
+function M.work(head: Three, spot: Three, side: number): (Three, Three)
+	local x, z = flat(head, spot)
+	local out = 2.3 * side
+	return { head[1] - x * 0.3 - z * out, head[2] + 1.9, head[3] - z * 0.3 + x * out },
 		{ spot[1] + x * 1.4, spot[2] + 0.5, spot[3] + z * 1.4 }
+end
+-- What the work is meant for lies further away: a pot one throws into, a guest
+-- one hands it to. Then one sees whoever does it from behind, and the goal.
+function M.aims(spot: Three, goal: Three?): boolean
+	if not goal then
+		return false
+	end
+	local x, z = goal[1] - spot[1], goal[3] - spot[3]
+	local far = math.sqrt(x * x + z * z)
+	return far > 4 and far < 60
+end
+function M.aim(head: Three, spot: Three, goal: Three, side: number): (Three, Three)
+	local x, z = flat(head, goal)
+	local out = 2.2 * side
+	-- The place they work at stays in the picture too, it carries the button.
+	local behind = -((spot[1] - head[1]) * x + (spot[3] - head[3]) * z)
+	local back = math.max(5, behind + 5)
+	return { head[1] - x * back - z * out, head[2] + 2.4, head[3] - z * back + x * out },
+		{ goal[1] - x * 1.5, goal[2] - 0.6, goal[3] - z * 1.5 }
 end
 return M

@@ -11,6 +11,10 @@ local spot: BasePart? = nil
 local last = -100
 local near = 0
 local from: CFrame? = nil
+-- What the work is meant for while the game sends somebody there.
+local aimed: Vector3? = nil
+local till = 0
+local shown: { wish: string, at: BasePart?, side: number } = { wish = "", at = nil, side = 1 }
 local first: { at: Instance?, when: number } = { at = nil, when = -100 }
 
 function S:Init(cfg: any, ctx: any)
@@ -89,6 +93,28 @@ local function pressed(prompt: ProximityPrompt)
 	end
 	first = { at = part, when = now }
 end
+local function three(v: Vector3): { number }
+	return { v.X, v.Y, v.Z }
+end
+-- The view from one shoulder, and how much of the way to it is free.
+local function seen(head: Vector3, place: Vector3, side: number): (CFrame, number)
+	local e, l
+	if aimed then
+		e, l = S.rules.aim(three(head), three(place), three(aimed), side)
+	else
+		e, l = S.rules.work(three(head), three(place), side)
+	end
+	local eye = Vector3.new(e[1], e[2], e[3])
+	local rule = RaycastParams.new()
+	rule.FilterDescendantsInstances = { player.Character :: Model }
+	rule.FilterType = Enum.RaycastFilterType.Exclude
+	local wall = workspace:Raycast(head, eye - head, rule)
+	local free = 1
+	if wall then
+		free = math.max(0.2, (wall.Position - head).Magnitude / (eye - head).Magnitude - 0.15)
+	end
+	return CFrame.lookAt(head + (eye - head) * free, Vector3.new(l[1], l[2], l[3])), free
+end
 local function step(dt: number)
 	local camera = workspace.CurrentCamera
 	local root, human = body()
@@ -121,28 +147,41 @@ local function step(dt: number)
 	if not begin then
 		return
 	end
-	if not at or not root then
+	if not at or not root or not human then
 		-- Roblox takes over where the player stands, without a jump of its own.
-		from, near = nil, 0
+		from, near, aimed, shown = nil, 0, nil, { wish = "", at = nil, side = 1 }
 		if camera.CameraType == Enum.CameraType.Scriptable then
 			camera.CameraType = Enum.CameraType.Custom
 		end
 		return
 	end
 	near = if GuiService.ReducedMotionEnabled then 1 else math.min(1, near + dt / 0.45)
-	local head, goal = root.Position + Vector3.new(0, 1.5, 0), at.Position
-	local e, l = S.rules.work({ head.X, head.Y, head.Z }, { goal.X, goal.Y, goal.Z })
-	local eye = Vector3.new(e[1], e[2], e[3])
-	-- A wall or a shelf behind the back comes first.
-	local rule = RaycastParams.new()
-	rule.FilterDescendantsInstances = { player.Character :: Model }
-	rule.FilterType = Enum.RaycastFilterType.Exclude
-	local wall = workspace:Raycast(head, eye - head, rule)
-	if wall then
-		eye = head + (eye - head) * math.max(0.2, (wall.Position - head).Magnitude / (eye - head).Magnitude - 0.15)
+	local head = root.Position + Vector3.new(0, 1.5, 0)
+	-- Where the game sends them now, and a moment longer: a throw wants to be seen.
+	local sent = player:GetAttribute("FocusAt") or player:GetAttribute("GoalAt")
+	local goal = if typeof(sent) == "Vector3" then sent else nil
+	if S.rules.aims(three(at.Position), goal and three(goal)) then
+		aimed, till = goal, os.clock() + 1.6
+	elseif os.clock() > till then
+		aimed = nil
 	end
+	local wish = if aimed then "aim" else "work"
+	if wish ~= shown.wish or shown.at ~= at then
+		-- From the shoulder that is free, decided once so that nothing flickers.
+		local _, right = seen(head, at.Position, 1)
+		local _, left = seen(head, at.Position, -1)
+		shown = { wish = wish, at = at, side = if right > 0.85 or right >= left then 1 else -1 }
+		-- Whoever works looks at it, whoever throws looks where it goes.
+		local to = ((aimed or at.Position) - root.Position) * Vector3.new(1, 0, 1)
+		if to.Magnitude > 0.5 and not root.Anchored and not human.Sit then
+			root.CFrame = CFrame.lookAt(root.Position, root.Position + to)
+		end
+		begin, near = camera.CFrame, 0
+		from = begin
+	end
+	local pose = seen(head, at.Position, shown.side)
 	local ease = near * near * (3 - 2 * near)
-	camera.CFrame = begin:Lerp(CFrame.lookAt(eye, Vector3.new(l[1], l[2], l[3])), ease)
+	camera.CFrame = begin:Lerp(pose, ease)
 end
 function S:Start()
 	if S.start ~= "default" then

@@ -779,6 +779,8 @@ for _, plan in acts do
 			last = i
 		end
 	end
+	-- What the player used last, and what its button said then.
+	local worked: any, word: string? = nil, nil
 	local others = world.game:GetService("Players"):GetPlayers()
 	-- All screens share this one world. What one of them puts away when a plane
 	-- leaves is still needed by whoever boards after them.
@@ -822,6 +824,10 @@ for _, plan in acts do
 			world.move(p, if look.Magnitude > 0.5 then r.CFrame.lookAt(stand, stand + look) else stand)
 			pass(if i == last then 0.1 else 0.4)
 			if act == "use" then
+				local button = goal:FindFirstChildOfClass("ProximityPrompt")
+				if p == me then
+					worked, word = goal, button and button.ActionText
+				end
 				if step.seconds then
 					world.hold(p, goal, step.seconds, if plan.film then pass else nil)
 				else
@@ -849,7 +855,16 @@ for _, plan in acts do
 				local here = me.Character.PrimaryPart.Position
 				local gap = (goal - here) * r.Vector3.new(1, 0, 1)
 				local thing: any, near = nil, 7
-				for _, prompt in world.prompts do
+				-- What they work at offers the next step: nobody walks away from that.
+				local hand = worked and worked:FindFirstChildOfClass("ProximityPrompt")
+				local more = hand
+					and hand.Enabled
+					and hand.ActionText ~= word
+					and (worked.Position - here).Magnitude <= hand.MaxActivationDistance
+				if more then
+					thing, near, gap = worked, 0, r.Vector3.zero
+				end
+				for _, prompt in if more then {} else world.prompts do
 					local part = prompt.Parent
 					if part and prompt.Enabled and part:IsA("BasePart") and (part.Position - goal).Magnitude < near then
 						thing, near = part, (part.Position - goal).Magnitude
@@ -861,6 +876,8 @@ for _, plan in acts do
 					pass(0.1)
 				elseif thing and world.now > idle then
 					-- Between two tries people look what happened.
+					local button = thing:FindFirstChildOfClass("ProximityPrompt")
+					worked, word = thing, button and button.ActionText
 					world.use(me, thing, pass)
 					idle = world.now + 1.2
 				else
