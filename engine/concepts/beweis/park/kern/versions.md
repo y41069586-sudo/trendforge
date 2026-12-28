@@ -46,7 +46,7 @@ He learns now, and he says it in the words of the park: first he remembers the c
 
 - What the night watchman learns: – → [{"after":3,"what":"remember","text":"He knows that crate now. Hide somewhere e…
 
-## 7. The bench: slats, cast iron, one slat broken (aktuell)
+## 7. The bench: slats, cast iron, one slat broken
 
 Wunsch: „Die Regie hat hingeschaut“
 
@@ -54,6 +54,18 @@ From two steps away one looks at single slats, cast iron with scrolls, one slat 
 
 - The bench: slats, cast iron, one slat broken: 10 Teile, 4 hoch, 6 × 2.9 breit → 44 Teile, 4 hoch, 6.2 × 3.2 breit
 
+## 8. Die Fahrgeschäfte gehören zur Geschichte (aktuell)
+
+Wunsch: „Wenn es eine Geschichte gibt, sollen die Fahrgeschäfte an bleiben und ihr sagen, wann sie laufen“
+
+Ohne Geschichte ist alles wie vorher. Mit einer Geschichte bleiben die Fahrgeschäfte an, sobald alle Lampen brennen, und sie sagen der Geschichte, dass es weitergeht.
+
+- Die Fahrgeschäfte sagen, wann sie laufen: im Programm geändert
+- Jedes meldet sich, sobald alle Lampen brennen: im Programm geändert
+- In einer Geschichte bleibt an, was an ist: im Programm geändert
+- In einer Geschichte steht man wieder dort, wo man erwischt wurde: im Programm geändert
+- Wer später weiterspielt, findet die Lichter vor, die schon brannten: im Programm geändert
+
 ## Bleibt so, weil es dir gefällt
 
-- Der Kern (seit Version 7)
+- Der Kern (seit Version 8)
