@@ -516,10 +516,14 @@ for name in wanted do
 				local hit = world.ray(mark.Position, way * 12, nil)
 				return if hit then (hit.Position - mark.Position).Magnitude else 12
 			end
+			-- Nobody stands in the air beside a plane or a roof.
+			local function floor(way: any, back: number): boolean
+				return world.ray(mark.Position + way * math.clamp(back - 1, 2, 5), r.Vector3.new(0, -9, 0), nil) ~= nil
+			end
 			for i = 0, 15 do
 				local way = mark.CFrame.Rotation * r.CFrame.Angles(0, i * math.pi / 8, 0) * r.Vector3.new(0, 0, 1)
 				local back = free(way)
-				local score = math.min(back, 7) - free(-way)
+				local score = math.min(back, 7) - free(-way) - (if floor(way, back) then 0 else 30)
 				if back > 2 and score > best then
 					best = score
 					frame = r.CFrame.lookAt(eye + way * math.clamp(back - 1, 2, 5) + r.Vector3.new(0, 0.4, 0), mark.Position + r.Vector3.new(0, 0.2, 0) - way * 4)

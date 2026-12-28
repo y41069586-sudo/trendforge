@@ -104,7 +104,7 @@ export const viewerRequest = (pictures: Picture[]) => ({
 const Verdict = z.strictObject({
   holds: z.boolean(),
   because: line(12, 300),
-  change: line(12, 400).describe(
+  change: line(3, 400).describe(
     "What exactly would make it hold, or: nothing",
   ),
 });
