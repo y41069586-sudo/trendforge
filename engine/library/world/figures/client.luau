@@ -396,8 +396,16 @@ function S:Dress(model: Instance, name: string, options: any): Rig?
 	end
 	local parts: { BasePart }, frames: { CFrame } = {}, {}
 	place(rig, parts, frames)
+	-- A ceiling that lets the sun in stays one.
+	local airy = #rig.old > 0
+	for _, part in rig.old do
+		airy = airy and not part.CastShadow
+	end
 	for i, part in parts do
 		part.CFrame = frames[i]
+		if airy then
+			part.CastShadow = false
+		end
 		part.Parent = model
 	end
 	for _, part in rig.old do

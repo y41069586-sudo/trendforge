@@ -19,7 +19,7 @@ local function veil(thing: Instance, on: boolean)
 end
 -- What the game hangs on somebody, a tool or a load, stays visible.
 local function own(thing: Instance): boolean
-	return thing:GetAttribute("Load") == true or thing:FindFirstAncestorWhichIsA("Tool") ~= nil
+	return thing:GetAttribute("Load") == true or thing:FindFirstAncestorOfClass("Tool") ~= nil
 end
 local function dress(character: Model, on: boolean)
 	for _, thing in character:GetDescendants() do

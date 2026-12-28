@@ -462,6 +462,148 @@ function kinds.engines(root: Instance, w: number, h: number, o: any)
 	end
 end
 
+-- Round instruments with a needle for whatever is older than its screens. One
+-- shows one thing: `of` says which.
+local bone, soot, brass = Color3.fromHex("f3e7c8"), Color3.fromHex("15130f"), Color3.fromHex("8a6a36")
+function kinds.dial(root: Instance, w: number, h: number, o: any)
+	local r = math.min(w, h) / 2 - 4
+	local cx, cy = w / 2, h / 2
+	local of: string = o.of or "speed"
+	local face = pane(root, cx - r, cy - r, r * 2, r * 2, soot)
+	round(face, r)
+	local rim = rod(root, r * 2, r * 2, soot, 2)
+	rim.BackgroundTransparency = 1
+	at(rim, cx, cy)
+	round(rim, r)
+	ring(rim, brass, math.max(3, r * 0.05))
+	local size = math.max(9, r * 0.17)
+	local function out(node: GuiObject, degrees: number, far: number)
+		local a = math.rad(degrees)
+		at(node, r + math.sin(a) * far, r - math.cos(a) * far)
+	end
+	local function digit(degrees: number, far: number, says: string): TextLabel
+		local l = text(face, 0, 0, r * 0.6, size * 1.2, size, bone, says, middle, narrow)
+		l.AnchorPoint = Vector2.new(0.5, 0.5)
+		out(l, degrees, far)
+		return l
+	end
+	local function hand(long: number, thick: number, z: number): (number) -> ()
+		local f = rod(face, thick, long * 1.25, bone, z)
+		round(f, thick / 2)
+		return function(degrees: number)
+			out(f, degrees, long * 0.375)
+			f.Rotation = degrees
+		end
+	end
+	local function hub()
+		local f = rod(face, r * 0.2, r * 0.2, brass, 9)
+		round(f, r * 0.1)
+		at(f, r, r)
+	end
+	if of == "level" then
+		-- A painted ball behind glass: sky above, earth below, the plane never moves.
+		local k = r / 28
+		face.BackgroundColor3 = Color3.fromHex("5f8ea6")
+		local earth = rod(face, r * 6, r * 6, Color3.fromHex("5d4128"), 1)
+		local edge = rod(face, r * 6, 3, bone, 2)
+		local rungs = ladder(face, r, r, k, 10, r * 0.7, bone, size * 0.8)
+		for s = -1, 1, 2 do
+			box(face, r + (if s < 0 then -r * 0.62 else r * 0.2), r - 2, r * 0.42, 5, Color3.fromHex("f2b632"), 7)
+		end
+		hub()
+		return function(s: any)
+			local x, y, turn = S.rules.horizon(s.pitch or 0, s.roll or 0, k)
+			local t = math.rad(turn)
+			at(edge, r + x, r + y)
+			edge.Rotation = turn
+			at(earth, r + x - math.sin(t) * r * 3, r + y + math.cos(t) * r * 3)
+			earth.Rotation = turn
+			rungs(s.pitch or 0, s.roll or 0)
+		end
+	elseif of == "compass" then
+		-- The card turns, the mark on top stays.
+		local ticks, names = {}, {}
+		for i = 0, 35 do
+			ticks[i] = rod(face, 2, if i % 3 == 0 then r * 0.14 else r * 0.08, bone, 3)
+			if i % 3 == 0 then
+				names[i] = digit(0, 0, S.rules.rose(i * 10))
+			end
+		end
+		local mark = rod(face, r * 0.07, r * 0.3, Color3.fromHex("f2b632"), 6)
+		out(mark, 0, r * 0.82)
+		for x = -1, 1 do
+			local f = rod(face, if x == 0 then r * 0.07 else r * 0.3, if x == 0 then r * 0.62 else r * 0.07, bone, 5)
+			at(f, r + x * r * 0.15, r)
+		end
+		return function(s: any)
+			local heading: number = s.heading or 0
+			for i, tick in ticks do
+				local a = i * 10 - heading
+				out(tick, a, r * 0.86)
+				tick.Rotation = a
+				if names[i] then
+					out(names[i], a, r * 0.64)
+					names[i].Rotation = a
+				end
+			end
+		end
+	end
+	local scale = S.rules.dials[of] or S.rules.dials.speed
+	for i = 0, scale.parts * 2 do
+		local a = S.rules.needle(scale, scale.low + (scale.high - scale.low) * i / (scale.parts * 2))
+		local whole = i % 2 == 0
+		local tick = rod(face, if whole then 3 else 2, if whole then r * 0.15 else r * 0.09, bone, 3)
+		out(tick, a, r * 0.86)
+		tick.Rotation = a
+		if whole then
+			local value = scale.low + (scale.high - scale.low) * i / (scale.parts * 2)
+			digit(a, r * 0.64, tostring(math.round(value / scale.print)))
+		end
+	end
+	-- Painted warning along the rim: too slow, too hot, too empty.
+	local from, to = scale.red[1], scale.red[2]
+	if of == "speed" and o.stall then
+		from, to = 0, o.stall
+	end
+	for i = 0, 7 do
+		if to > from then
+			local a = S.rules.needle(scale, from + (to - from) * i / 7)
+			local f = rod(face, math.max(3, r * 0.1), r * 0.05, Color3.fromHex("c33a2b"), 2)
+			out(f, a, r * 0.95)
+			f.Rotation = a
+		end
+	end
+	local word = text(face, 0, r * 1.3, r * 2, size, size * 0.86, bone, if o.title and o.title ~= "" then o.title else scale.name, middle, narrow)
+	word.TextTransparency = 0.15
+	local lamp = rod(face, r * 0.14, r * 0.14, soot, 4)
+	round(lamp, r * 0.07)
+	at(lamp, r, r * 1.62)
+	local hands = {}
+	local n = if of == "power" then math.max(1, o.engines or 1) else 1
+	for i = 1, n do
+		hands[i] = hand(r * (0.72 - (i - 1) * 0.16), math.max(3, r * (0.05 + (i - 1) * 0.03)), 6 + i)
+	end
+	local small = if of == "height" then hand(r * 0.42, r * 0.1, 6) else nil
+	hub()
+	local at_: { number } = {}
+	return function(s: any)
+		for i, set in hands do
+			local value: number = if of == "power" then (s.power and s.power[i] or 0) else (s[scale.key] or 0)
+			local wanted = S.rules.needle(scale, if small then value % scale.high else value)
+			-- Needles have weight, they never jump. A clock hand takes the short way over twelve.
+			local now = at_[i] or wanted
+			local way = if small then (wanted - now + 180) % 360 - 180 else wanted - now
+			at_[i] = now + way * 0.35
+			set(at_[i])
+		end
+		if small then
+			small((s.height or 0) / scale.high / 10 * 360)
+		end
+		local bad = if of == "speed" then s.stall elseif of == "fuel" then (s.fuel or 0) < 20 elseif of == "climb" then (s.climb or 0) < -24 and (s.height or 0) < 160 elseif of == "power" then table.find(s.on or {}, 2) ~= nil else false
+		lamp.BackgroundColor3 = if bad and os.clock() % 0.6 < 0.4 then ink.red else Color3.fromHex("3a2320")
+	end
+end
+
 function kinds.numbers(root: Instance, w: number, h: number, _o: any)
 	local each = w / 4
 	local cells = {}
@@ -890,7 +1032,7 @@ function kinds.list(root: Instance, w: number, h: number, o: any)
 	end
 end
 
-S.printed = { ceiling = true, radio = true, computer = true, mode = true, side = true, fuses = true, plate = true }
+S.printed = { dial = true, ceiling = true, radio = true, computer = true, mode = true, side = true, fuses = true, plate = true }
 function S:Make(part: BasePart, kind: string, options: any?): any
 	local o = options or {}
 	local draw = assert(kinds[kind], "vehicle/screens has no screen called " .. kind)
@@ -906,7 +1048,7 @@ function S:Make(part: BasePart, kind: string, options: any?): any
 	gui.Brightness = if kind == "glass" then 1.6 else 1.15
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	local root = box(gui, 0, 0, w, h, if kind == "glass" then nil else ink.back, 0)
+	local root = box(gui, 0, 0, w, h, if kind == "glass" or kind == "dial" then nil else ink.back, 0)
 	root.ClipsDescendants = true
 	local set = draw(root, w, h, setmetatable({ wide = part.Size.X }, { __index = o }))
 	gui.Parent = o.parent or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")

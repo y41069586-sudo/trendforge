@@ -39,4 +39,13 @@ return function(t: any)
 		t.expect(M.clock(75)).toBe("01:15")
 		t.expect(M.clock(0 / 0)).toBe("--:--")
 	end)
+	t.test("needles stay on their dial", function()
+		t.expect(M.needle(M.dials.speed, 0)).toBe(-140)
+		t.expect(M.needle(M.dials.speed, 9999)).toBe(140)
+		t.expect(M.needle(M.dials.climb, 0)).toBe(-90)
+		t.expect(M.needle(M.dials.height, 250)).toBe(90)
+		for _, scale in M.dials do
+			t.expect((scale.high - scale.low) / scale.parts / scale.print % 1).toBe(0)
+		end
+	end)
 end

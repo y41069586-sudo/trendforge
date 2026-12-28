@@ -688,7 +688,7 @@ local function bind(on: boolean)
 	if on and not S.told and (state.phase ~= "parked" or S.cfg.checks[(state.checked or 0) + 1] == nil) and not UserInputService.TouchEnabled and S.notify then
 		-- Once is enough, whoever flies alone sits down often.
 		S.told = true
-		S.notify:Show(if S.cfg.view == "inside" then (if #S.cfg.buttons > 0 then "Touch the buttons. Right mouse button looks around" else "Right mouse button looks around") else "WASD steers, E and Q throttle, G wheels, F flaps, B brake, V view", "info")
+		S.notify:Show(if S.cfg.view == "inside" then (if #S.cfg.buttons > 0 then "Touch the buttons. Right mouse button looks around" else "Right mouse button looks around") else "WASD steers, E and Q throttle, G wheels, F flaps, B brake, V view", if S.cfg.view == "inside" then "above" else "info")
 	end
 end
 
@@ -978,10 +978,10 @@ local function mount(deck: Instance, floor: BasePart)
 		pane.Anchored, pane.CanCollide, pane.CanQuery, pane.CanTouch, pane.CastShadow = true, false, false, false, false
 		pane.Size = Vector3.new(row.wide, row.tall, 0.04)
 		pane.Color = Color3.fromRGB(12, 14, 16)
-		pane.Transparency = if row.show == "glass" then 1 else 0
+		pane.Transparency = if row.show == "glass" or row.show == "dial" then 1 else 0
 		pane.CFrame = origin * CFrame.new(row.at[1], row.at[2], row.at[3]) * CFrame.Angles(0, math.pi - math.rad(row.turn), 0) * CFrame.Angles(math.rad(row.tilt), 0, 0)
 		pane.Parent = deck
-		local options: any = { density = row.density, title = row.title, bare = row.bare, stall = S.cfg.stall, engines = S.cfg.engines }
+		local options: any = { density = row.density, title = row.title, of = row.of, bare = row.bare, stall = S.cfg.stall, engines = S.cfg.engines }
 		if row.show == "glass" then
 			-- Its lines lie on the real horizon, seen from the seat.
 			local eye = pane.CFrame:PointToObjectSpace(S.eye.Position)

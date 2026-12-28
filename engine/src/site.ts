@@ -768,11 +768,18 @@ export function lineProblems(name: string, lines: unknown): string[] {
       .map((i) => `${name} line ${Number(i.path[0] ?? -1) + 1}: ${i.message}`),
   ];
 }
+/** Whether people come in at the edge of areas. In houses, up high and in a single place that says where one begins they do not. */
+const hasRoads = (site: Site, rooms: Room[]) =>
+  site.routes.length > 0 ||
+  !rooms.some(
+    (r) =>
+      r.area?.building ||
+      r.area?.stands === "drawn" ||
+      (rooms.length === 1 && r.area?.spots?.Arrive),
+  );
 /** Models that are missing or stand where players need room. */
 function setProblems(site: Site, rooms: Room[]) {
-  const roads =
-    site.routes.length > 0 ||
-    !rooms.some((r) => r.area?.building || r.area?.stands === "drawn");
+  const roads = hasRoads(site, rooms);
   const out: string[] = [];
   const models = site.models ?? {};
   const known = (name: string, where: string) => {
@@ -1098,6 +1105,8 @@ type Look = {
   solid?: boolean;
   ghost?: boolean;
   clear?: number;
+  /** Throws no shadow. */
+  airy?: boolean;
 };
 type Put = (
   name: string,
@@ -1164,9 +1173,10 @@ function builder(model: Node, frame: Frame, prefix = ""): Put {
               Transparency: 1,
               CastShadow: false,
             }
-          : look.solid === false
-            ? { CanCollide: false }
-            : {}),
+          : {
+              ...(look.solid === false ? { CanCollide: false } : {}),
+              ...(look.airy ? { CastShadow: false } : {}),
+            }),
         ...(clear ? { Transparency: clear } : {}),
       },
       ...meshOf(look.form),
@@ -3332,6 +3342,22 @@ function placeSet(
     );
     return !roofed && lit++ < 12 ? 24 : undefined;
   };
+  /** Wide and flat far above everything is the ceiling of a room drawn by hand. The sun still comes in. */
+  const ceiling = (s: NonNullable<typeof a.set>[number]) => {
+    if (s.y < 30) return false;
+    const all = partsOf(site.models![s.model]);
+    const span = (k: number) =>
+      (Math.max(...all.map((p) => p.offset[k] + p.size[k] / 2)) -
+        Math.min(...all.map((p) => p.offset[k] - p.size[k] / 2))) *
+      s.scale;
+    return span(0) >= 32 && span(2) >= 32 && span(1) <= 14;
+  };
+  /** High things are only looked at, except where a named place lies beside them. */
+  const reached = (s: NonNullable<typeof a.set>[number]) =>
+    Object.values(a.spots ?? {}).some(
+      ([x, z, y = 0]) =>
+        Math.abs(y - s.y) < 12 && Math.hypot(x - s.at[0], z - s.at[1]) < 70,
+    );
   (a.set ?? []).forEach((s, i) => {
     const base = flat(center, a.turn);
     const at = [s.at[0], top + s.y, s.at[1]];
@@ -3348,9 +3374,13 @@ function placeSet(
       [0, 0, 0],
       s.scale,
       s.scale,
-      (s.y > 12 && a.role !== "deck") || hidden.test(s.model)
-        ? { solid: false }
-        : {},
+      {
+        ...((s.y > 12 && a.role !== "deck" && !reached(s)) ||
+        hidden.test(s.model)
+          ? { solid: false }
+          : {}),
+        ...(ceiling(s) ? { airy: true } : {}),
+      },
     );
     if (tools.skins && smoothed(site, s.model))
       mark(m, name, turned({ ...base, at: spot }, s.turn), s.model, s.scale);

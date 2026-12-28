@@ -208,3 +208,15 @@ test("rocks that lean on each other have no holes", () => {
   assert.ok(all < each, `${all} of ${each}`);
   assert.ok(all > each * 0.8, `${all} of ${each}`);
 });
+
+test("a joiner frames a chest, not the leg of a giant table", () => {
+  const chest = meshes("box|0,2,0|4,4,3|8a5a34|Wood").reduce(
+    (sum, m) => sum + triangles(m),
+    0,
+  );
+  const giant = meshes("box|0,20,0|9,40,9|8a5a34|Wood").reduce(
+    (sum, m) => sum + triangles(m),
+    0,
+  );
+  assert.ok(chest > giant * 1.5, `${chest} and ${giant}`);
+});

@@ -787,7 +787,12 @@ function box(b: Bench, p: Block, size: V, own: number, low: number) {
         : 0,
     chip: stone && long > 1 ? 0.6 : 0,
     panel:
-      p.plain || leg || !(wood || metal) || thin < 0.09
+      // A joiner frames doors and chests, no beam of a house and nothing giant.
+      p.plain ||
+      leg ||
+      !(wood || metal) ||
+      thin < 0.09 ||
+      (wood && (long > 24 || thin > 5.5))
         ? undefined
         : (n, fw, fh) => {
             if (Math.abs(n[1]) > 0.5) return;

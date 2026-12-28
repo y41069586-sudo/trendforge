@@ -5,9 +5,9 @@ local bindings: { [string]: any } = {}
 local states: { [Player]: any } = {}
 local remote: RemoteEvent
 
-function Bus:Bind(topic: string, schema: any, handle: (Player, any) -> boolean)
+function Bus:Bind(topic: string, schema: any, handle: (Player, any) -> boolean, watching: boolean?)
 	assert(#topic <= 64 and not bindings[topic], "Invalid or duplicate topic")
-	bindings[topic] = { schema = schema, handle = handle }
+	bindings[topic] = { schema = schema, handle = handle, watching = watching }
 end
 
 function Bus:Send(target: Player | "all", topic: string, data: any)
@@ -38,7 +38,7 @@ function Bus:Init(cfg: any, ctx: any)
 		local accepted = false
 		if
 			binding
-			and rules.allowed(p:GetAttribute("PartyState"), topic)
+			and rules.allowed(p:GetAttribute("PartyState"), topic, binding.watching)
 			and select("#", ...) == 0
 			and rules.valid(binding.schema, data)
 		then

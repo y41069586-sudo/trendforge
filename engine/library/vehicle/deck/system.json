@@ -419,6 +419,7 @@
             "values": [
               "flight",
               "map",
+              "dial",
               "engines",
               "list",
               "numbers",
@@ -432,7 +433,13 @@
               "plate"
             ],
             "default": "flight",
-            "description": "What it shows"
+            "description": "What it shows. dial: one round instrument with a needle, a row of them belongs into everything older than screens"
+          },
+          "of": {
+            "type": "enum",
+            "values": ["speed", "height", "climb", "level", "compass", "power", "fuel"],
+            "default": "speed",
+            "description": "What the needle of a dial shows"
           },
           "at": {
             "type": "vector3",

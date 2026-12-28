@@ -256,6 +256,19 @@ function cockpit(spec: GameSpec): string[] {
     out.push(
       "A green glass with marks before the eyes turns the seat into a fighter jet, this vehicle is none: leave the screen glass away",
     );
+  // Flat screens came late. What is older has round glasses with needles.
+  const kind = JSON.stringify([spec.meta.pitch, spec.meta.theme]);
+  if (
+    list(c.screens).some((s) =>
+      /^(flight|map|engines|mode|computer|side)$/.test(String(s.show)),
+    ) &&
+    /\b(old|vintage|antique|19[0-6]\ds?|steam|airship|zeppelin|biplane|triplane|propeller)\b/i.test(
+      kind,
+    )
+  )
+    out.push(
+      "Flat screens sit in an old vehicle: give it a row of round instruments with needles instead (screens with show dial, each with another `of`: speed, level, height, compass, climb, power, fuel)",
+    );
   // Everybody on board lives in here, plain boxes look like a draft.
   const figures = figuresOf(spec);
   const boxes = [
@@ -282,7 +295,7 @@ export const detailHow = [
   "These things carry the game, players stand before them, hold them or sit in them. Look at how the real one is built before you draw: which parts it is assembled from, in which order, what is round, what is folded, what is screwed on, what one touches.",
   "Three layers, all of them: the large form with a clear outline, then the parts it is made of (doors, lids, frames, handles, feet, hinges), then what makes it real (joints between panels, screws, dials with marks and needles, seams, labels, vents, wear at the edges).",
   "What people sit in is one hull with areas for panes, doors, paint and trim, inside in a light colour so that it is not dark, plus everything around the seats: dashboard with cowl, dials, knobs, vents, radio, gear lever, pedals, mirror, seats with side bolsters and headrests, door panels with handles. The eyes named at the thing look at all of it from half a metre away.",
-  "A room people travel in (cabin, cockpit, compartment) is one soft shell in a light colour: walls bend into the ceiling, windows have deep rounded rims, light runs along the edges, seats are padded with wings at the head, lockers are rounded. Know which kind it is: an airliner has two seats, a broad hood, screens side by side, a pedestal between and a panel above, never the narrow tub and the green glass of a fighter jet. Whatever looks like a switch can be pressed.",
+  "A room people travel in (cabin, cockpit, compartment) is one soft shell in a light colour: walls bend into the ceiling, windows have deep rounded rims, light runs along the edges, seats are padded with wings at the head, lockers are rounded. Know which kind it is: an airliner has two seats, a broad hood, screens side by side, a pedestal between and a panel above, never the narrow tub and the green glass of a fighter jet. Whatever is older than screens has a row of round dials with needles, never a flat display. Whatever looks like a switch can be pressed.",
   "What turns round is round: rims as form ring, bodies as lathe or can with 28 sides or more, edges of blocks with round. A ring of boxes is no wheel. A can, block or lathe stands upright along y, a ring stands up too and its hole looks along z (size: outer width, thickness of the tube), tilt [90,0,0] lays it flat.",
   "Nothing floats, nothing sticks through a wall or a pane. stiff true. Keep the place where it is used, its size and its front (-z).",
 ];

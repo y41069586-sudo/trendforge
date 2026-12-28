@@ -158,11 +158,11 @@ export const Building = z.strictObject({
       key,
       z.union([
         z.tuple([small, small]),
-        z.tuple([small, small, z.number().min(-160).max(30)]),
+        z.tuple([small, small, z.number().min(-160).max(200)]),
         z.tuple([
           small,
           small,
-          z.number().min(-160).max(30),
+          z.number().min(-160).max(200),
           z.number().min(-360).max(360),
         ]),
       ]),

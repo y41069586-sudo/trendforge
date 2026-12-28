@@ -78,6 +78,20 @@ test("a cockpit needs buttons that work, soft shapes and no glass of a fighter",
   assert.doesNotMatch(roughThings(spec).join(), /green glass/);
 });
 
+test("an old plane has needles, no flat screens", () => {
+  const spec = structuredClone(pilot);
+  const deck = spec.systems.find((s) => s.id === "vehicle/deck")!.config!;
+  assert.doesNotMatch(roughThings(spec).join(), /round instruments/);
+  spec.meta.theme = "An old yellow propeller plane in a storm";
+  assert.match(roughThings(spec).join(), /round instruments with needles/);
+  deck.screens = (deck.screens as { show: string }[]).map((s) =>
+    /flight|map|engines|mode|computer|side/.test(s.show)
+      ? { ...s, show: "dial", of: "speed" }
+      : s,
+  );
+  assert.doesNotMatch(roughThings(spec).join(), /round instruments/);
+});
+
 test("drafts are handed to the sculptor and only worked out things come back", async () => {
   const spec = draft("CoffeeCup", "CarWheel");
   const asked = roughOf(spec);

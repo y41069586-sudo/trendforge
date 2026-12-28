@@ -332,6 +332,13 @@
       "rule": "Rocks, boulders and rubble are drawn as leaning blocks of Slate, Rock or Granite at least a fifth as thick as they are long: the engine turns those into weathered boulders. Hewn stone stands straight.",
       "for": ["things", "critic"],
       "check": "rock that lies about is a boulder, hewn stone stays a block"
+    },
+    {
+      "id": "old-machines-have-needles",
+      "said": "An old propeller plane from the storm of long ago, and before the pilot glow four flat screens of an airliner.",
+      "rule": "Everything one uses belongs to its time: old planes, ships and machines have round dials with needles, levers and enamel signs, only new ones have flat screens.",
+      "for": ["concept", "things", "critic"],
+      "check": "an old plane has needles, no flat screens"
     }
   ]
 }

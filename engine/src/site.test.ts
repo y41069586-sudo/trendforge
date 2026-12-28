@@ -44,6 +44,48 @@ describe("open worlds", { concurrency: true }, () => {
     assert.deepEqual(reliefs("Grass"), []);
     assert.ok(!reliefs("Slate", "none").includes('"Relief":"cobbles"'));
   });
+  test("one huge room: its walls block no road, its ceiling lets the sun in, high shelves carry", () => {
+    const { world: w, assets } = structuredClone(
+      compileWorld("Two teams capture rings in a lava arena"),
+    );
+    w.rooms = w.rooms.slice(0, 1);
+    w.site!.routes = [];
+    const area = w.rooms[0].area!;
+    area.role = "start";
+    area.opens = undefined;
+    const slab = (size: number[]) => [`box|0,0,0|${size}|ffffff|Wood`];
+    Object.assign(w.site!.models!, {
+      Wall: slab([area.width, 30, 2]),
+      Ceiling: slab([60, 3, 60]),
+      Shelf: slab([20, 2, 20]),
+    });
+    const deep = area.depth;
+    const put = (model: string, x: number, z: number, y: number) => ({
+      model,
+      at: [x, z] as [number, number],
+      y,
+      turn: 0,
+      scale: 1,
+    });
+    area.set = [
+      put("Wall", 0, 1 - deep / 2, 0),
+      put("Ceiling", 0, 0, 90),
+      put("Shelf", 0, 0, 50),
+      put("Shelf", 0, 0, 20),
+    ] as typeof area.set;
+    area.spots = { Top: [0, 4, 53] };
+    const road = /blocks the way in/;
+    assert.match(siteProblems(w).join(), road);
+    area.spots.Arrive = [0, 8];
+    assert.doesNotMatch(siteProblems(w).join(), road);
+    const text = JSON.stringify(workspaceFor(w, assets));
+    const own = (name: string) =>
+      text.split(`"${name}_P0":`)[1].split('"$attributes"')[0];
+    assert.match(own("Set1"), /"CastShadow":false/);
+    assert.doesNotMatch(own("Set0"), /"CastShadow":false/);
+    assert.doesNotMatch(own("Set2"), /"CanCollide":false/);
+    assert.match(own("Set3"), /"CanCollide":false/);
+  });
   test("teams, survival and moving courses are read, foreign games stay open", () => {
     const arena = readBrief("Two teams capture rings in a lava arena");
     assert.deepEqual(

@@ -36,7 +36,7 @@ function S:Init(cfg: any, ctx: any)
 	save.Ready:Connect(publish)
 	ctx.systems["core/net"]:Bind("buy", { index = { kind = "integer", min = 1, max = 40 } }, function(p, data)
 		return S:Sell(p, data.index)
-	end)
+	end, true)
 end
 -- The stall on the map, when there is one: goods lie on their cushions and can
 -- be taken right there.
