@@ -115,7 +115,11 @@ local function play(s: any, without: string?): (boolean, string)
 					elseif act == "use" then
 						world.move(p, goal.Position + Vector3.new(2, 1, 0))
 						world.run(0.2)
-						assert(world.use(p, goal), step.at .. " has no usable prompt")
+						if step.seconds then
+							assert(world.hold(p, goal, step.seconds), `{step.at} has no button one holds longer than {step.seconds} seconds`)
+						else
+							assert(world.use(p, goal), step.at .. " has no usable prompt")
+						end
 					elseif act == "touch" then
 						world.move(p, goal.Position)
 						world.touch(goal, p)

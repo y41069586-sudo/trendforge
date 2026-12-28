@@ -283,10 +283,15 @@ local function wander()
 	-- It goes where somebody is, never straight at them.
 	local fixed = S.cfg.round
 	if #fixed > 0 then
-		stop = stop % #fixed + 1
-		local spot = S.house:Spot(fixed[stop])
-		if spot then
-			head(S.house:Free(spot.Position))
+		-- Only what lies in the place it is in, the next chapter has a round of its own.
+		local here = S.house:At(at)
+		for _ = 1, #fixed do
+			stop = stop % #fixed + 1
+			local spot = S.house:Spot(fixed[stop])
+			if spot and S.house:At(spot.Position) == here then
+				head(S.house:Free(spot.Position))
+				break
+			end
 		end
 		till = os.clock() + 0.4 + S.dice:NextNumber()
 		return

@@ -505,6 +505,10 @@ export function reviewBlueprint(
 
   // A story is told once. It has to begin fast, but it has no seventh day.
   const told = ids.includes("story/chapters");
+  if (told && !ids.includes("core/departures") && concept.players.max > 1)
+    findings.push(
+      "systems: a story for several players needs core/departures. Without a place where they meet, whoever comes ten seconds later stands outside and watches",
+    );
   if (told)
     findings.push(
       ...storyProblems(
@@ -1357,10 +1361,24 @@ const heard = (o: Studio, spec: GameSpec, before?: SoundList) =>
   );
 /**
  * What can be played before the missing abilities are written: the game without
- * its own scenarios, they are played once everything is there.
+ * its own scenarios, they are played once everything is there. Where the story
+ * waits for something unwritten it is enough for now to get to the spot.
  */
-export const unfinished = (b: Blueprint): Blueprint =>
-  b.missing.length ? { ...b, scenarios: [] } : b;
+export function unfinished(b: Blueprint): Blueprint {
+  if (!b.missing.length) return b;
+  const later = new Set(b.missing.map((m) => "custom/" + moduleName(m.id)));
+  const systems = structuredClone(b.systems);
+  const story = systems.find((s) => s.id === "story/chapters")?.config as
+    | { chapters?: { steps?: Record<string, unknown>[] }[] }
+    | undefined;
+  for (const chapter of story?.chapters ?? [])
+    chapter.steps = chapter.steps?.map((s) => {
+      if (s.kind !== "wait" || !later.has(String(s.system))) return s;
+      const { system: _, signal: __, only: ___, ...rest } = s;
+      return { range: 8, ...rest, kind: "reach" };
+    });
+  return { ...b, systems, scenarios: [] };
+}
 /** Concept, blueprint, map and code, in this order. `lost` starts a second try. */
 export async function designGame(
   o: Studio,

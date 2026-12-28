@@ -197,6 +197,11 @@ local function tick(who: any, dt: number)
 	if who == p and p:GetAttribute("Watching") then
 		return
 	end
+	-- The next chapter lies somewhere else, the way of the last one ends there.
+	if w.seen and ((at(who) - w.seen) * flat).Magnitude > 24 then
+		walkers[who] = nil
+		return
+	end
 	local far = (if w.fast then 21 else 15) * dt
 	while far > 0 and w.path[1] do
 		local here = at(who)
@@ -212,6 +217,7 @@ local function tick(who: any, dt: number)
 			far = 0
 		end
 	end
+	w.seen = at(who)
 end
 if film then
 	local reader = require("./reader")(world, emulator)
@@ -541,7 +547,7 @@ local function act(who: any, index: number)
 	local there = beast and beast:Where()
 	local quiet = not beast or beast:State() == "away" or beast:State() == "still"
 	if not quiet and there then
-		quiet = beast:State() == "roam" and (at(who) - there).Magnitude > 55
+		quiet = beast:State() == "roam" and (at(who) - there).Magnitude > math.min(55, beast.cfg.sight + 6)
 	end
 	if quiet and step.kind ~= "survive" and step.kind ~= "talk" and p.Parent then
 		for _, part in world.workspace.Story:GetChildren() do

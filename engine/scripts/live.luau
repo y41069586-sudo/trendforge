@@ -693,7 +693,11 @@ for _, plan in acts do
 			end
 			pass(if i == last then 0.1 else 0.4)
 			if act == "use" then
-				world.use(p, goal, if plan.film then pass else nil)
+				if step.seconds then
+					world.hold(p, goal, step.seconds, if plan.film then pass else nil)
+				else
+					world.use(p, goal, if plan.film then pass else nil)
+				end
 			elseif act == "touch" then
 				world.touch(goal, p)
 			end

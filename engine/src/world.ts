@@ -502,7 +502,11 @@ export function workspaceFor(
     const out = (ox ? area.width : area.depth) / 2 - 8;
     const [x, y, z] = areaCenter(w.site, home);
     // A floor plan says where one begins: the spot Start, looking the way it turns.
-    const start = area.role === "building" && area.building?.spots.Start;
+    // The start area may name its own place: the spot Arrive.
+    const start =
+      area.role === "building"
+        ? area.building?.spots.Start
+        : area.spots?.Arrive;
     if (start) {
       const [ax, , az] = headingOf(area.turn);
       const [sx, sz, high = 0, turn = 0] = start;

@@ -309,9 +309,15 @@ export function install(
     let world = World.parse(spec.world);
     const site = world.site;
     if (!site) throw Error(`${a.id} needs an open world`);
-    const clash = Object.keys(a.models).find((k) => site.models?.[k]);
-    if (clash) throw Error(`Model name ${clash} is taken`);
-    let models = { ...site.models, ...a.models };
+    // A map around an approved core already has them, sometimes worked over.
+    const names = Object.keys(a.models);
+    const there = names.filter((k) => site.models?.[k]);
+    const clash = there.find(
+      (k) => JSON.stringify(site.models?.[k]) !== JSON.stringify(a.models[k]),
+    );
+    if (clash && !(names.length > 2 && there.length === names.length))
+      throw Error(`Model name ${clash} is taken`);
+    let models = { ...a.models, ...site.models };
     // A map that was drawn for this ability already has its places.
     a.areas = a.areas.filter(
       (area) =>

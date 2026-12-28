@@ -1075,6 +1075,18 @@ local function open(path: string)
 		world.run(0.05)
 		return true
 	end
+	-- Somebody who lets go before the button is through.
+	function world.hold(p: any, part: any, seconds: number, pass: ((number) -> any)?): boolean
+		local prompt = part:FindFirstChildOfClass("ProximityPrompt")
+		if not prompt or not prompt.Enabled or seconds >= prompt.HoldDuration then
+			return false
+		end
+		prompt.PromptButtonHoldBegan.fire(p);
+		(pass or world.run)(seconds)
+		prompt.PromptButtonHoldEnded.fire(p)
+		world.run(0.05)
+		return true
+	end
 	-- Games with a ready check only start once enough players confirmed at spawn.
 	function world.enter(roster: { any })
 		local spot = services.Workspace:FindFirstChild("SpawnLocation")

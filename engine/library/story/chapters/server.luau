@@ -678,7 +678,8 @@ function S:Lay(chapter: any, index: number)
 		part.Name = "Read_" .. row.spot
 		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
 		part.Transparency, part.Size = 1, Vector3.one
-		part.CFrame = spot(row.spot)
+		-- The button lies on the thing, wherever that came to rest.
+		part.CFrame = model:GetPivot()
 		part.Parent = folder
 		table.insert(S.shelf, part)
 		table.insert(S.shelf, model)
