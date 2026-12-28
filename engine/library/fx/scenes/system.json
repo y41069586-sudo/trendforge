@@ -205,7 +205,7 @@
                   "type": "string",
                   "maxLength": 12,
                   "default": "",
-                  "description": "For act: walk, run, fly, swim, hop, sneak, idle, guard, dance, sleep, sit, open, attack, slam, cast, hurt, cheer, roar, jump, appear, die, wave, eat, shake, spin, look. For move, turn, grow and see how it goes: empty is soft, fall speeds up and lands hard, spring shoots past, even, cut jumps there at once"
+                  "description": "For act: walk, run, fly, swim, hop, sneak, idle, guard, dance, sleep, sit, open, attack, slam, cast, hurt, cheer, roar, jump, appear, die, wave, eat, shake, spin, look. For move, turn, grow and see how it goes: empty is soft, fall speeds up and lands hard, spring shoots past, even, cut jumps there at once, ride (only move): its nose follows the way uphill and downhill, for cars on rails, carts, planes"
                 },
                 "to": {
                   "type": "vector3",

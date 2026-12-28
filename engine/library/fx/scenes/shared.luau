@@ -17,7 +17,7 @@ export type Scene = { name: string, seconds: number, cast: { Cast }, cues: { Cue
 export type Bit = { form: string, at: V, turn: V, size: V, color: string, clear: number, glow: boolean }
 export type Actor = {
 	who: string, model: string, at: V, turn: number, scale: number, shown: boolean,
-	act: string, since: number, roll: number, press: number, going: number,
+	act: string, since: number, roll: number, tilt: number, press: number, going: number,
 }
 export type Frame = {
 	actors: { Actor }, bits: { Bit },
@@ -266,7 +266,7 @@ local function eased(c: Cue, t: number): number
 		return q * q
 	elseif c.act == "spring" then
 		return if q >= 1 then 1 else 1 - exp(-6.5 * q) * cos(11 * q)
-	elseif c.act == "even" then
+	elseif c.act == "even" or c.act == "ride" then
 		return q
 	end
 	return smooth(q)
@@ -299,7 +299,7 @@ function M.at(scene: Scene, t: number, strength: number, words: { [string]: stri
 	for _, c in scene.cast do
 		local a: Actor = {
 			who = c.who, model = c.model, at = { c.at[1], c.at[2], c.at[3] }, turn = c.turn, scale = c.scale, shown = not c.hidden,
-			act = "idle", since = 0, roll = 0, press = 0, going = 0,
+			act = "idle", since = 0, roll = 0, tilt = 0, press = 0, going = 0,
 		}
 		actors[c.who] = a
 		table.insert(list, a)
@@ -368,6 +368,13 @@ function M.at(scene: Scene, t: number, strength: number, words: { [string]: stri
 				}
 				local dx, dz = c.to[1] - from[1], c.to[3] - from[3]
 				a.going = if q > 0 and q < 1 and c.long > 0 then math.sqrt(dx * dx + dz * dz) / c.long else 0
+				if c.act == "ride" and q > 0 and dx * dx + dz * dz > 0 then
+					-- What runs on rails or climbs a hill keeps its nose on its way.
+					local k = if c.long > 0 then clamp(own / min(0.4, c.long), 0, 1) else 1
+					local head, up = deg(math.atan2(-dx, -dz)), deg(math.atan2(c.to[2] - from[2], math.sqrt(dx * dx + dz * dz)))
+					a.turn += ((head - a.turn + 180) % 360 - 180) * k
+					a.tilt += (up - a.tilt) * k
+				end
 				-- Coming down hard presses it flat for a moment.
 				if c.act == "fall" and own > c.long then
 					a.press += exp(-(own - c.long) * 8) * 0.34 * cos((own - c.long) * 26)

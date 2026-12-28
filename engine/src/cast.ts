@@ -51,7 +51,7 @@ const acts =
   "idle walk run fly swim hop sneak sleep sit dance guard open attack slam cast hurt cheer roar jump appear die wave eat shake spin look".split(
     " ",
   );
-const ways = ["", "fall", "spring", "even", "cut"];
+const ways = ["", "fall", "spring", "even", "ride", "cut"];
 const heard =
   "coins reward gate finish lap slam alert fail deny open collect step hit swing smash hurt tick".split(
     " ",
@@ -389,7 +389,11 @@ export function reviewFigures(
       findings.push(
         `Figure ${name} has its middle at ${made.middle.join(", ")}, it belongs at ${old.middle.join(", ")}`,
       );
-    if (now < before * 0.55 || now > before * 1.8)
+    // A photo or a plate is hardly high at all, there a finger's breadth is nothing.
+    if (
+      Math.abs(now - before) > 0.25 &&
+      (now < before * 0.55 || now > before * 1.8)
+    )
       findings.push(
         `Figure ${name} is ${now} studs high, the game counts on about ${before}`,
       );

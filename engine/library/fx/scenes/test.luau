@@ -23,6 +23,17 @@ return function(t: any)
 		t.expect(done.at[2]).toBeCloseTo(0, 0.001)
 		t.expect(done.going).toBe(0)
 	end)
+	t.test("what rides keeps its nose on its way, uphill and downhill", function()
+		local s = scene({
+			cue({ at = 0, long = 1, what = "move", who = "it", act = "ride", to = { -10, 10, 0 } }),
+			cue({ at = 1, long = 1, what = "move", who = "it", act = "ride", to = { -20, 0, 0 } }),
+		})
+		local up = M.at(s, 0.9, 3).actors[1]
+		t.expect(up.turn).toBeCloseTo(90, 0.01)
+		t.expect(up.tilt).toBeCloseTo(45, 0.01)
+		t.expect(up.at[2]).toBeCloseTo(9, 0.01)
+		t.expect(M.at(s, 1.9, 3).actors[1].tilt).toBeCloseTo(-45, 0.01)
+	end)
 	t.test("cues count in the order of time, however they are written", function()
 		local s = scene({ cue({ at = 2, long = 0, what = "hide", who = "it" }), cue({ at = 1, long = 0, what = "show", who = "it" }) })
 		t.expect(M.at(s, 1.5, 3).actors[1].shown).toBe(true)

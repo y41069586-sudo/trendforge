@@ -3,6 +3,7 @@
 -- from a pool of blocks and gives everything back as it was.
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
@@ -126,6 +127,29 @@ local function aside(spots: { Vector3 }, reach: number, eye: Vector3?)
 	end
 	unseen = now
 end
+-- A thing that plays a role does not stand beside itself either.
+local function doubles(at: Vector3, roles: { [string]: boolean }): { BasePart }
+	local near: { [string]: Model } = {}
+	for _, model in CollectionService:GetTagged("Skin") do
+		local name = model:GetAttribute("Skin")
+		if type(name) == "string" and roles[name] and model:IsA("Model") and model:IsDescendantOf(workspace) then
+			local far = (model:GetPivot().Position - at).Magnitude
+			if far < 40 and (not near[name] or far < (near[name]:GetPivot().Position - at).Magnitude) then
+				near[name] = model
+			end
+		end
+	end
+	local out = {}
+	for _, model in near do
+		for _, twin in model:GetDescendants() do
+			if twin:IsA("BasePart") and twin.LocalTransparencyModifier == 0 then
+				twin.LocalTransparencyModifier = 1
+				table.insert(out, twin)
+			end
+		end
+	end
+	return out
+end
 local function controls(on: boolean)
 	pcall(function()
 		local module = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule") :: ModuleScript) :: any
@@ -190,13 +214,17 @@ local function run(scene: any, o: any)
 	end
 	ui.gui.Enabled = true
 	ui.skip.Visible = sees and scene.seconds > 2.2
-	if S.body and next(cast) then
+	local twins: { BasePart } = {}
+	if next(cast) then
 		-- Whoever plays a role does not stand beside itself.
 		local roles: { [string]: boolean } = {}
 		for _, c in ready.cast do
 			roles[if c.model ~= "" then c.model else tostring(o.model or "")] = true
 		end
-		S.body:Mute(stage.Position, 16 * math.max(1, large), roles)
+		twins = doubles(stage.Position, roles)
+		if S.body then
+			S.body:Mute(stage.Position, 16 * math.max(1, large), roles)
+		end
 	end
 	local walls = RaycastParams.new()
 	walls.FilterType = Enum.RaycastFilterType.Exclude
@@ -224,7 +252,7 @@ local function run(scene: any, o: any)
 			if not actor then
 				continue
 			end
-			local at = stage * CFrame.new(a.at[1], a.at[2], a.at[3]) * CFrame.Angles(0, math.rad(a.turn), math.rad(a.roll))
+			local at = stage * CFrame.new(a.at[1], a.at[2], a.at[3]) * CFrame.Angles(0, math.rad(a.turn), 0) * CFrame.Angles(math.rad(a.tilt), 0, math.rad(a.roll))
 			if a.shown then
 				table.insert(spots, at.Position)
 			end
@@ -299,6 +327,9 @@ local function run(scene: any, o: any)
 	for _, actor in cast do
 		S.figures:Drop(actor.model)
 		actor.model:Destroy()
+	end
+	for _, twin in twins do
+		twin.LocalTransparencyModifier = if twin:GetAttribute("Covered") then 1 else 0
 	end
 	S:Clear()
 	if sees then

@@ -387,6 +387,14 @@ export function anglesOf(size: { low: number[]; high: number[] }, t: Thing) {
       fov: 34,
     };
   };
+  const [wide, tall, deep] = size.low.map((v, i) => size.high[i] - v);
+  // What lies flat, a photo or an open book, is looked at from above.
+  if (!t.eyes && !t.whole && !t.alive && tall < Math.min(wide, deep) * 0.35)
+    return [
+      from([-0.35, 1.15, -1], span * 1.6),
+      from([0.6, 0.6, 1], span * 1.75),
+      from([-0.15, 1.6, -1], span * 1.05),
+    ];
   const whole = from([-0.6, 0.38, -1], span * 1.75);
   const back = from([0.75, 0.3, 1], span * 1.75);
   if (t.eyes) {

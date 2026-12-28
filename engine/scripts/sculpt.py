@@ -145,7 +145,7 @@ class Shape:
             g = np.linalg.norm(w / (s * s), axis=1)
             return k * (k - 1) / np.maximum(g, 1e-6), np.clip(y / 2 + 0.5, 0, 1)
         if self.kind == "box":
-            r = self.d.get("round", 0.15)
+            r = min(self.d.get("round", 0.15), min(s))
             e = np.abs(q) - (s - r)
             return np.linalg.norm(np.maximum(e, 0), axis=1) + np.minimum(e.max(1), 0) - r, np.clip(q[:, 1] / s[1] / 2 + 0.5, 0, 1)
         if self.kind == "can":
@@ -495,6 +495,14 @@ def light(verts, normals, body, piece):
     return np.stack([k - dark * 0.1, k - dark * 0.22, k + dark * 0.02], axis=1).astype(F)
 
 
+def broken(piece, usual):
+    """How far an edge is broken. Paper, lines and labels are thinner than the usual
+    edge, more than their own half would turn them inside out."""
+    s = piece["size"]
+    top = max(0.1, min(1, 1 - abs(piece.get("taper", 0))))
+    return min(piece.get("round", usual), min(s[0] * top, s[1], s[2] * top) * 0.3)
+
+
 def eased(piece):
     """Blocks, crystals, turned forms: hard ones with broken edges."""
     kind = piece["kind"]
@@ -505,7 +513,7 @@ def eased(piece):
         for v in bm.verts:
             top = 1 - piece.get("taper", 0) * (v.co.y + 0.5)
             v.co.x, v.co.y, v.co.z = v.co.x * s[0] * top, v.co.y * s[1], v.co.z * s[2] * top
-        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=piece.get("round", 0.12), segments=piece.get("steps", 2), affect="EDGES", profile=0.5)
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=broken(piece, 0.12), segments=piece.get("steps", 2), affect="EDGES", profile=0.5)
     elif kind == "wedge":
         # A ramp that rises towards +z, with broken edges.
         w, h, d = (v / 2 for v in piece["size"])
@@ -513,7 +521,7 @@ def eased(piece):
         for f in ((0, 1, 2, 3), (3, 2, 5, 4), (0, 4, 5, 1), (0, 3, 4), (1, 5, 2)):
             bm.faces.new([a[i] for i in f])
         bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
-        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=piece.get("round", 0.08), segments=1, affect="EDGES", profile=0.5)
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=broken(piece, 0.08), segments=1, affect="EDGES", profile=0.5)
     elif kind == "can":
         w, h, d = piece["size"]
         r = min(piece.get("round", 0.1), h * 0.45, w * 0.45)
