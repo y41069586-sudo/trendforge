@@ -10,9 +10,11 @@ return function(t: any)
 		local book = M.read({
 			mesh = { good = { id = "7", size = { 1, 2, 3 } }, bad = { id = "x", size = { 1, 2, 3 } }, flat = { id = "8", size = { 1 } } },
 			image = { good = "9", bad = "" },
+			sound = { good = "11", bad = "0" },
 		})
 		t.expect(book.mesh.good and not book.mesh.bad and not book.mesh.flat).toBe(true)
 		t.expect(book.image.good == "9" and book.image.bad == nil).toBe(true)
+		t.expect(book.sound.good == "11" and book.sound.bad == nil).toBe(true)
 		t.expect(next(M.read(nil).mesh) == nil).toBe(true)
 	end)
 	t.test("a figure counts only when it is whole", function()

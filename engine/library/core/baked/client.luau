@@ -43,6 +43,10 @@ function S:Image(key: string, maker: () -> any): any
 	S.made[key] = if fresh then { image = fresh } else nil
 	return fresh
 end
+-- The address of an uploaded sound. Nothing on the device can make one.
+function S:Sound(key: string): string?
+	return S.rules.uri(S.book.sound[key])
+end
 -- Is every mesh of this figure uploaded? Then nothing has to be unpacked.
 function S:Whole(name: string, count: number): boolean
 	return S.rules.all(S.book, name, count)

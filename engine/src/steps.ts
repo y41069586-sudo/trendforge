@@ -99,6 +99,14 @@ const many =
 const seeks =
   /\b(?:find|collect|gather|get|bring|search|pick|fetch|activate|repair|fix|light|turn on|switch|finde\w*|such\w*|sammel\w*|sammle|hol\w*|bring\w*|besorg\w*|aktivier\w*|reparier\w*|schalte\w*|zünde\w*)\b/i;
 
+/** Darkness is a mood, never what makes a task hard. */
+const blind =
+  /\b(?:in the dark(?:ness)?|without (?:any )?light|in total darkness|im dunkeln|im finstern|in der dunkelheit|in der finsternis|ohne licht)\b/i;
+const looking =
+  /\b(?:find|search|look for|seek|locate|collect|gather|finde\w*|such\w*|sammel\w*|sammle)\b/i;
+const somewhere =
+  /\b(?:in|inside|at|on|under|behind|beside|near|above|below|between|by|from|im|am|ans|ins|auf|unter|hinter|neben|bei|beim|über|zwischen|aus|vom)\s+(?!\p{L}*\s*(?:dark|time|order|dunkeln|dunkelheit))\p{L}{3,}/iu;
+
 const words = (s: string) =>
   new Set(
     (s.toLowerCase().match(/[\p{L}\d]+/gu) ?? []).filter((w) => w.length > 3),
@@ -211,6 +219,21 @@ export function reviewCards(
           `the task asks for ${n} of a kind. Say in each what is different about every one and why there are ${n}, or ask for a single one`,
         );
     }
+    // One looks for something only where one knows where, and sees it at once.
+    if (blind.test(s.task))
+      say(
+        "the task makes darkness the difficulty. Dark is a mood: say what one looks at, not that one cannot see it",
+      );
+    if (looking.test(s.task)) {
+      if (!somewhere.test(s.task.replace(blind, "")))
+        say(
+          `the task sends somebody searching and does not say where. Name the room or the place in it ("${s.task}")`,
+        );
+      if (!shares(`${s.thing} ${s.each?.join(" ") ?? ""}`, s.light))
+        say(
+          `light: from the entrance one does not notice the ${s.thing} one looks for. Say what shows it`,
+        );
+    }
     for (const [k, e] of (s.each ?? []).entries())
       if (s.each!.slice(0, k).some((o) => alike(o, e) >= 0.8))
         say(`each: "${e}" is the same thing again`);
@@ -320,6 +343,7 @@ const how = [
   'Steps hang together with "therefore" or "but", never with "and then".',
   "If a task can be deleted and nothing is missing, delete it.",
   "Never three equal things without a reason, never the same action twice in a row without a twist, never a text that stands in for a scene.",
+  "Dark is a mood, never the difficulty. Whoever looks for something is told the room and notices the thing from its entrance.",
   "Every field is about this step in this place. What would fit another step or another game comes back.",
   "A place, thing or sound that is named here gets built. Name nothing the game does not need.",
 ];

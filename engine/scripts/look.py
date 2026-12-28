@@ -691,7 +691,11 @@ l.new(ramp.outputs[0], pale.inputs[6])
 l.new(grey.outputs[0], pale.inputs[7])
 l.new(seen.outputs["Is Diffuse Ray"], picked.inputs[0])
 l.new(ramp.outputs[0], picked.inputs[6])
-l.new(pale.outputs[2], picked.inputs[7])
+if job.get("fill"):
+    strength = max(0.01, job.get("ambient", 0.85))
+    picked.inputs[7].default_value = (*[v / strength for v in linear(hexed(job["fill"]))[:3]], 1)
+else:
+    l.new(pale.outputs[2], picked.inputs[7])
 l.new(picked.outputs[2], back.inputs[0])
 scene.world = sky
 scene.render.engine = "CYCLES"

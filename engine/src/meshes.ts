@@ -38,6 +38,7 @@ export const Ledger = z.strictObject({
   creator: z.string().regex(/^(user|group):[1-9]\d*$/),
   meshes: z.record(z.string().regex(/^[a-f0-9]{24}$/), assetId),
   images: z.record(z.string().regex(/^[a-f0-9]{24}$/), assetId),
+  sounds: z.record(z.string().regex(/^[a-f0-9]{24}$/), assetId).optional(),
 });
 export type Ledger = z.infer<typeof Ledger>;
 export const readLedger = (file: string): Ledger | undefined =>
@@ -292,6 +293,8 @@ export type Stock = {
   /** What a system wants to know about its mesh besides its shape. */
   more: Record<string, unknown>;
   figures: Record<string, number>;
+  /** The version of every sound the owner took. */
+  sounds?: { name: string; key: string; data: Buffer }[];
 };
 export function stockOf(
   figures: Record<string, Packed>,
@@ -423,6 +426,11 @@ export function bookOf(stock: Stock, ledger: Ledger) {
     const id = ledger.images[p.key];
     if (id) image[p.name] = id;
   }
+  const sound: Record<string, string> = {};
+  for (const s of stock.sounds ?? []) {
+    const id = ledger.sounds?.[s.key];
+    if (id) sound[s.name] = id;
+  }
   const whole = Object.entries(stock.figures)
     .filter(
       ([name, count]) =>
@@ -432,7 +440,7 @@ export function bookOf(stock: Stock, ledger: Ledger) {
         ),
     )
     .map(([name]) => name);
-  return { book: { mesh, image }, whole };
+  return { book: { mesh, image, sound }, whole };
 }
 /**
  * Puts the uploaded meshes into a built project. The drawings of figures that are
@@ -540,7 +548,7 @@ export async function upload(
     renameSync(file + ".new", file);
   };
   const create = async (
-    assetType: "Model" | "Image",
+    assetType: "Model" | "Image" | "Audio",
     displayName: string,
     data: Buffer,
     type: string,
@@ -605,6 +613,20 @@ export async function upload(
     );
     keep();
   }
+  for (const sound of stock.sounds ?? []) {
+    if (ledger.sounds?.[sound.key]) continue;
+    ledger.sounds = {
+      ...ledger.sounds,
+      [sound.key]: await create(
+        "Audio",
+        `${name} ${sound.name}`,
+        sound.data,
+        "audio/wav",
+        "sound.wav",
+      ),
+    };
+    keep();
+  }
   return ledger;
 }
 /** Writes the files somebody could also drag into Studio by hand. */
@@ -616,5 +638,8 @@ export function pack(stock: Stock, dir: string, known?: Ledger): Load {
   );
   for (const p of load.pictures)
     writeFileSync(join(dir, p.name.replace(/[^\w.-]+/g, "-") + ".png"), p.data);
+  for (const s of stock.sounds ?? [])
+    if (!known?.sounds?.[s.key])
+      writeFileSync(join(dir, `${s.name}.wav`), s.data);
   return load;
 }

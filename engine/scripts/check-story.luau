@@ -566,6 +566,21 @@ local function act(who: any, index: number)
 	if not goal or not part then
 		return
 	end
+	-- Once nobody does anything: the next thing has to make itself noticed.
+	local help = story.cfg.help
+	local calm = not beast or beast:State() == "away"
+	if evidence.storyHelps == nil and help > 0 and calm and not visit and not film then
+		evidence.storyHelps = 0
+		world.run(help + 1)
+		for _, one in w.open do
+			local light = one:FindFirstChild("Help")
+			if light and light.Brightness > 0.5 then
+				evidence.storyHelps = 1
+			end
+		end
+		assert(evidence.storyHelps == 1 or w.finished or story:Now() ~= w or not (not beast or beast:State() == "away"), `Whoever is stuck in "{step.text}" gets no help after {help} seconds`)
+		return
+	end
 	if near(who, goal, 5) then
 		if step.kind == "choose" and part ~= w.open[step.right] then
 			seen.wrong += 1

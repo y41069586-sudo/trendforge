@@ -48,7 +48,9 @@ local function pulse(now: number, step: number)
 	local dread, where, behind = amount, at, chased
 	amount = 0
 	level += (dread - level) * math.min(1, step * 5)
-	if dread > 0.12 and now >= nextBeat then
+	local own = S.systems["audio/scape"]
+	local voiced = own and own:Danger(where, dread, behind)
+	if dread > 0.12 and now >= nextBeat and not voiced then
 		nextBeat = now + 1.15 - 0.7 * dread
 		S.feel:Note(-26, 0.35 + 0.55 * dread)
 		task.delay(0.16, function()
@@ -74,6 +76,7 @@ local function pulse(now: number, step: number)
 end
 function S:Init(_: any, ctx: any)
 	S.feel = ctx.systems["fx/feel"]
+	S.systems = ctx.systems
 end
 function S:Start()
 	build()

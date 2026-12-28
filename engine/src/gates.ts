@@ -284,6 +284,16 @@ export function storyGate(result: BuildResult, solo = false): GateResult {
   );
 }
 
+/** Hears a game as if its sounds were uploaded: places, floors, doors, danger. */
+export function scapeGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "scape",
+    "scripts/check-scape.luau",
+    result.placeFile,
+    "RISEBRICK_SCAPE ",
+  );
+}
+
 /** Runs from whatever comes along the courses, once too slowly on purpose. */
 export function giantGate(result: BuildResult): GateResult {
   return runEvidenceGate(
@@ -444,6 +454,8 @@ export function runGates(result: BuildResult): GateResult[] {
     results.push(huntGate(result));
   if (results.every((g) => g.ok) && result.order.includes("vehicle/deck"))
     results.push(flightGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("audio/scape"))
+    results.push(scapeGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/giant"))
     results.push(giantGate(result));
   if (results.every((g) => g.ok) && result.order.includes("story/chapters"))

@@ -179,11 +179,15 @@ function S:Cue(name: string, at: Vector3?, text: string?, part: Instance?)
 		lastCollect = now
 		lift = S.rules.climb(streak)
 	end
-	for _, n in look.notes do
-		play(S.rules.tone, S.rules.speed(n[1] + lift), n[3] * S.cfg.effects, n[2])
-	end
-	if look.extra then
-		play(S.rules[look.extra], look.speed or 1, 0.5 * S.cfg.effects)
+	-- A sound made for this game takes the place of the notes.
+	local own = S.systems["audio/scape"]
+	if not (own and own:Answer(name, at)) then
+		for _, n in look.notes do
+			play(S.rules.tone, S.rules.speed(n[1] + lift), n[3] * S.cfg.effects, n[2])
+		end
+		if look.extra then
+			play(S.rules[look.extra], look.speed or 1, 0.5 * S.cfg.effects)
+		end
 	end
 	-- Without a colour of its own a moment takes the one of the game.
 	local color = if look.color == "" then S.style.colors.accent else Color3.fromHex(look.color)
@@ -345,6 +349,7 @@ end
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["fx/feel"]
+	S.systems = ctx.systems
 	S.style = ctx.systems["ui/style"]
 	S.mood = cfg.mood
 	S.voice = S.rules.voices[cfg.voice]
@@ -400,7 +405,9 @@ function S:Start()
 		heat = S.rules.cool(heat, now - last, floor)
 		last = now
 		local beat = 60 / S.rules.moods[S.mood].bpm
-		if S.cfg.music > 0 and player:GetAttribute("Quiet") ~= true then
+		-- A place with a sound of its own needs no notes behind it.
+		local own = S.systems["audio/scape"]
+		if S.cfg.music > 0 and not (own and own:Grounded()) and player:GetAttribute("Quiet") ~= true then
 			for _, n in S.rules.bar(S.mood, bar, heat) do
 				play(S.rules.tone, S.rules.speed(n.semitone), n.gain * S.cfg.music, n.beat * beat)
 			end

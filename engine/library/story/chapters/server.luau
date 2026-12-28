@@ -103,11 +103,44 @@ local function hold(p: Player, root: BasePart)
 		lost = true
 	end
 end
+local uses: { { prompt: ProximityPrompt, part: BasePart } } = {}
 local function clean()
 	for _, thing in things do
 		thing:Destroy()
 	end
 	table.clear(things)
+	table.clear(uses)
+end
+-- Nobody searches in vain: whoever gets nowhere for a while sees the next thing
+-- light up a little more each time and hears it from where it is.
+local function showWay(times: number)
+	local nearest: BasePart? = nil
+	local best = math.huge
+	for _, use in uses do
+		if use.prompt.Parent and use.prompt.Enabled and use.part.Parent then
+			for _, p in free() do
+				local root = rootOf(p)
+				local far = if root then (root.Position - use.part.Position).Magnitude else math.huge
+				if far < best then
+					best, nearest = far, use.part
+				end
+			end
+		end
+	end
+	if not nearest then
+		return
+	end
+	local light = nearest:FindFirstChild("Help") :: PointLight?
+	if not light then
+		local new = Instance.new("PointLight")
+		new.Name = "Help"
+		new.Color = Color3.fromHex(S.cfg.glint)
+		new.Parent = nearest
+		light = new
+	end
+	(light :: PointLight).Range = math.min(34, 14 + times * 4);
+	(light :: PointLight).Brightness = math.min(2.4, 0.9 + times * 0.3)
+	S.feel:Cue("all", "step", { at = nearest.Position })
 end
 -- Lies on its table, hangs on its wall: whatever is below or behind the place.
 local function thing(model: string, name: string, glow: boolean): Model?
@@ -154,6 +187,7 @@ local function prompt(name: string, label: string, hold_: number, fn: (Player) -
 		end
 	end, S.cfg.reach, hold_)
 	one.RequiresLineOfSight = false
+	table.insert(uses, { prompt = one, part = part })
 	if model then
 		S.touch:Hold(one, model, part.Position)
 	else
@@ -533,6 +567,7 @@ local function play(w: Work): string
 		task.spawn(passes, w)
 	end
 	local begin = os.clock()
+	local stuck, known, times = begin, 0, 0
 	local talk: number = if step.kind == "talk" then long(step.say) else 0
 	local result = "done"
 	while true do
@@ -560,6 +595,13 @@ local function play(w: Work): string
 		end
 		if w.finished then
 			break
+		end
+		local done = S.rules.progress(w.done)
+		if done ~= known then
+			known, stuck, times = done, os.clock(), 0
+		elseif S.cfg.help > 0 and os.clock() - stuck >= S.cfg.help + times * 6 then
+			times += 1
+			showWay(times)
 		end
 		-- Without words of its own the other system tells what to do.
 		if step.kind ~= "wait" or step.text ~= "" then
@@ -841,6 +883,7 @@ function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.title = ctx.meta.title
 	S.rules = ctx.shared["story/chapters"]
+	S.feel = ctx.systems["fx/feel"]
 	S.net = ctx.systems["core/net"]
 	S.save = ctx.systems["core/save"]
 	S.zones = ctx.systems["world/triggers"]

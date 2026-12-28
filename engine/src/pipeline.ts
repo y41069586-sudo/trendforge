@@ -827,6 +827,7 @@ export async function generate(
           "changer",
           "sculptor",
           "animator",
+          "sounder",
           "resident",
           "listener",
           "tinker",

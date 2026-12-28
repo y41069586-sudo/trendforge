@@ -23,6 +23,7 @@ import {
 } from "./invent.ts";
 import { loadLibrary, resolveConfig, resolveOrder } from "./library.ts";
 import { castGame, castOf, dress, type Cast } from "./cast.ts";
+import { layOut, mute, soundGame, type SoundList } from "./sounds.ts";
 import type { Edit } from "./edits.ts";
 import {
   fitThings,
@@ -1047,6 +1048,7 @@ export type Studio = {
       | "changer"
       | "sculptor"
       | "animator"
+      | "sounder"
       | "resident"
       | "listener"
       | "tinker"
@@ -1075,6 +1077,10 @@ export type Design = {
   cast?: Cast;
   /** What things without a task answer. */
   answers?: Answers;
+  /** What one hears in this world. */
+  sounds?: SoundList;
+  /** Why it has no sounds of its own. */
+  mute?: string[];
   /** Small changes after somebody looked at it, applied last. */
   polish?: Edit[][];
   /** Things that were still rough after the last fitting. */
@@ -1269,8 +1275,22 @@ export async function redraw(
     (data) => o.ask("resident", data),
     design.answers,
   );
-  return { ...design, ...map, ...alive };
+  return {
+    ...design,
+    ...map,
+    ...alive,
+    ...(await heard(o, alive.spec, design.sounds)),
+  };
 }
+/** Gives the finished world its sounds, those it had stay if they still fit. */
+const heard = (o: Studio, spec: GameSpec, before?: SoundList) =>
+  soundGame(
+    spec,
+    ideaOf(dressed(o)),
+    o.sheet?.sound,
+    (data) => o.ask("sounder", data),
+    before,
+  );
 /**
  * What can be played before the missing abilities are written: the game without
  * its own scenarios, they are played once everything is there.
@@ -1494,6 +1514,20 @@ export async function designGame(
     o.save("fitting.json", { rounds: fitted.rounds, open: rough });
   }
   o.save("cast.json", cast);
+  const alive = await enliven(
+    dress(spec, cast),
+    idea,
+    (data) => o.ask("resident", data),
+    before?.design.answers,
+  );
+  const sounded = await heard(o, alive.spec, before?.design.sounds);
+  if (sounded.sounds) {
+    o.save("sounds.json", sounded.sounds);
+    // Nobody here can hear, so every version lies ready for somebody who can.
+    await o.local("sounds", () =>
+      layOut(sounded.sounds!, join(o.dir, "klaenge"), concept.title),
+    );
+  }
   return {
     blueprint: b,
     world,
@@ -1503,12 +1537,8 @@ export async function designGame(
     weeks,
     cast,
     ...(rough.length ? { rough } : {}),
-    ...(await enliven(
-      dress(spec, cast),
-      idea,
-      (data) => o.ask("resident", data),
-      before?.design.answers,
-    )),
+    ...alive,
+    ...sounded,
   };
 }
 
@@ -1532,6 +1562,7 @@ export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
     ...(o.core ? lostFrom(o.core, spec) : []),
     ...roughThings(spec),
     ...dead(spec),
+    ...(design.mute ?? mute(spec)),
     ...unbuilt(spec, b, o.steps?.steps ?? []),
     ...(o.sheet && b.ground.from === "own" ? reviewWorn(o.sheet, spec) : []),
   ];

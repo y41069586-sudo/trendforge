@@ -136,6 +136,14 @@ test("a bad plan comes back and every refusal names its reason", () => {
       (s) => (s[1].task = "Finde drei alte Sicherungen"),
       /asks for 3 of a kind/,
     ],
+    [
+      (s) => (s[1].task = "Find 3 fuses in the dark"),
+      /darkness the difficulty[\s\S]*does not say where[\s\S]*does not notice the iron bar/,
+    ],
+    [
+      (s) => (s[1].task = "Suche die Eisenstange im Dunkeln"),
+      /darkness the difficulty[\s\S]*does not say where/,
+    ],
     [(s) => (s[1].verb = "pull"), /the hands do the same as in Landing/],
     [
       (s) => (s[1].answer = "A text says that the door is open now"),
@@ -161,7 +169,9 @@ test("a bad plan comes back and every refusal names its reason", () => {
     assert.match(say(steps), why);
   }
   const each = copy();
-  each[1].task = "Find 3 fuses in the dark";
+  // With a room, and with something that shows them from the entrance.
+  each[1].task = "Find the 3 fuses in the keeper's kitchen";
+  each[1].light = "The radio glows green, beside it smoke rises from a fuse";
   each[1].each = [
     "The burnt one in the kitchen, it smells and shows what happened",
     "The spare in the coat of the keeper, she still wears it",

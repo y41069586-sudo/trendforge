@@ -130,6 +130,9 @@ const job = {
     m.ambient ??
     (night ? 0.75 * Math.min(2, (m.air.open ?? 0.73) / 0.73) : 0.85),
   inside: m.air.inside,
+  // The game throws one light from everywhere (OutdoorAmbient), at night it is what
+  // one sees the backs of things by.
+  fill: night ? m.air.fill : undefined,
   sun: [-0.4, 0.8, 0.5],
   sunny: night ? 2 : 3.4,
   extra,

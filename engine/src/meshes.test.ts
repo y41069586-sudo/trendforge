@@ -149,6 +149,21 @@ test("uploads once, remembers every file and never sends the key elsewhere", asy
     await upload(stock, { ...base, send: send() });
     assert.equal(seen.length, before);
     assert.equal(loadOf(stock, ledger).there, keys.length + 1);
+    // A sound goes up once and comes into the game under its name.
+    const heard = {
+      ...stock,
+      sounds: [{ name: "Creak", key: "a".repeat(24), data: Buffer.from("x") }],
+    };
+    const more = await upload(heard, { ...base, send: send() });
+    assert.equal(seen.at(-2), "POST https://apis.roblox.com/assets/v1/assets");
+    assert.equal(
+      bookOf(heard, more).book.sound.Creak,
+      more.sounds!["a".repeat(24)],
+    );
+    assert.deepEqual(bookOf(heard, ledger).book.sound, {});
+    const after = seen.length;
+    await upload(heard, { ...base, send: send() });
+    assert.equal(seen.length, after);
     await assert.rejects(
       upload(stock, { ...base, creator: "user:8", send: send() }),
       /another account/,

@@ -90,7 +90,7 @@ local PRESETS: { [string]: Preset } = {
 		clockTime = 0,
 		brightness = 0.6,
 		ambient = Color3.fromRGB(25, 30, 45),
-		outdoorAmbient = Color3.fromRGB(45, 55, 80),
+		outdoorAmbient = Color3.fromRGB(78, 92, 130),
 		density = 0.4,
 		haze = 0.8,
 		glare = 0,
@@ -106,7 +106,7 @@ local PRESETS: { [string]: Preset } = {
 		-- Dark enough for a flashlight, never so dark that a phone shows nothing.
 		brightness = 0.5,
 		ambient = Color3.fromRGB(18, 20, 27),
-		outdoorAmbient = Color3.fromRGB(52, 59, 78),
+		outdoorAmbient = Color3.fromRGB(88, 100, 130),
 		density = 0.62,
 		haze = 2.4,
 		glare = 0,
@@ -115,7 +115,7 @@ local PRESETS: { [string]: Preset } = {
 		-- More contrast would swallow everything dark, and most of it is dark here.
 		saturation = -0.28,
 		contrast = 0.06,
-		exposure = -0.2,
+		exposure = 0,
 		bloom = 0.35,
 	},
 	space = {
