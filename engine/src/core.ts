@@ -12,6 +12,7 @@ import {
   historyOf,
   openGame,
   remember,
+  saveGame,
   specOf,
   type Game,
 } from "./changes.ts";
@@ -255,6 +256,24 @@ export function approveCore(game: Game, spec: GameSpec, b?: Blueprint): Game {
 export function sheetOf(folder: string): { sheet?: StyleSheet } {
   const { data } = StyleSheet.safeParse(read(folder, "stylesheet.json"));
   return data ? { sheet: data } : {};
+}
+/**
+ * Whoever ordered a whole game with one sentence is not asked in between: the
+ * gate stands in for them. A shut one approves nothing.
+ */
+export function passCore(folder: string): Core {
+  const gate = read(folder, "gate.json") as { open?: boolean } | undefined;
+  if (!gate?.open) throw Error("This core did not pass the gate");
+  const game = openGame(folder);
+  saveGame(
+    folder,
+    approveCore(
+      game,
+      specOf(folder, game),
+      read(folder, "blueprint.json") as Blueprint | undefined,
+    ),
+  );
+  return coreOf(folder);
 }
 /** The approved core of a folder, as the build-out takes it. */
 export function coreOf(folder: string): Core {

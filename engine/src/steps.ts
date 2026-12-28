@@ -461,6 +461,63 @@ export async function writeSteps(o: {
   }
 }
 
+/** What a card may not lose when the way gets shorter. */
+export function reviewShorter(
+  answer: unknown,
+  frame: Frame,
+  before: Card[],
+  lost: string[],
+): { findings: string[]; steps?: Card[] } {
+  const { findings, steps } = reviewCards(answer, frame);
+  if (!steps) return { findings };
+  const gone = new Set(lost.map((n) => n.trim().toLowerCase()));
+  const more = [
+    ...(steps.length >= before.length
+      ? [
+          `steps: there are ${steps.length}, before there were ${before.length}. The way has to get shorter`,
+        ]
+      : []),
+    ...steps
+      .filter((s) => gone.has(s.name.trim().toLowerCase()))
+      .map((s) => `${s.name}: this one was not built, leave it out`),
+    ...steps
+      .filter((s) => !before.some((b) => same(b.name, s.name)))
+      .map((s) => `${s.name}: this is a new card, nothing new comes in now`),
+  ];
+  return more.length
+    ? { findings: [...findings, ...more] }
+    : { findings, steps };
+}
+/**
+ * When there is no time left for every step the game gets smaller, never half
+ * done: the cards nobody managed to build leave, and those around them are
+ * joined again, so that question, answer and every reason still hold.
+ */
+export async function shorten(o: {
+  concept: Concept;
+  steps: Steps;
+  lost: string[];
+  ask: Ask;
+  until: Until;
+}): Promise<Steps> {
+  const { frame, steps: before } = o.steps;
+  const { steps } = await o.until<{ steps?: Card[] }>(
+    (last) =>
+      o.ask("lead", {
+        task: "There is no time left to build the cards in lost. The game gets smaller and every step that stays is whole. Return all remaining cards: take lost out, join the ones around them again with a reason that is true without them, and let the end still answer the question. Keep everything else word for word.",
+        concept: o.concept,
+        frame,
+        steps: before,
+        lost: o.lost,
+        rules: frame.story ? how : [...how, ...roundHow],
+        ...(last ?? {}),
+        schema: z.toJSONSchema(Cards, { io: "input" }),
+      }),
+    (answer) => reviewShorter(answer, frame, before, o.lost),
+  );
+  return { frame, steps: steps! };
+}
+
 /** Every step needs somebody who builds it. */
 export function reviewBuilders(b: Blueprint, steps: Card[]): string[] {
   const findings: string[] = [];

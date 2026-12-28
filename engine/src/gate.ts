@@ -22,6 +22,8 @@ import type { GameSpec } from "./spec.ts";
 import type { Visit } from "./stranger.ts";
 
 export const maxRounds = 6;
+/** The finished game around a core passed the gate before, two looks are enough. */
+export const grownRounds = 2;
 const line = (min: number, max: number) => z.string().trim().min(min).max(max);
 
 /** What a new player goes through first. Its first person is the one one sees. */
@@ -104,9 +106,7 @@ export const viewerRequest = (pictures: Picture[]) => ({
 const Verdict = z.strictObject({
   holds: z.boolean(),
   because: line(12, 300),
-  change: line(3, 400).describe(
-    "What exactly would make it hold, or: nothing",
-  ),
+  change: line(3, 400).describe("What exactly would make it hold, or: nothing"),
 });
 export const Judged = z.strictObject({
   doing: Verdict.describe("The viewer named what one does"),

@@ -1604,6 +1604,8 @@ export const rememberLook = (o: Studio, spec: GameSpec) =>
 export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
   const { concept } = o;
   const b = design.blueprint;
+  const cards = o.steps?.steps ?? [];
+  const holes = unbuilt(spec, b, cards);
   const issues = [
     ...reviewGame(concept, b, spec, loadAbilities(o.folder)),
     ...(o.stage === "core" ? reviewPlace(spec) : []),
@@ -1612,7 +1614,7 @@ export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
     ...dead(spec),
     ...(design.mute ?? mute(spec)),
     ...(o.stage === "core" ? [] : (design.usual ?? usual(spec))),
-    ...unbuilt(spec, b, o.steps?.steps ?? []),
+    ...holes,
     ...(o.sheet && b.ground.from === "own" ? reviewWorn(o.sheet, spec) : []),
   ];
   const [twin] = twins(faceOf(spec), elsewhere(o));
@@ -1629,17 +1631,35 @@ export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
       );
   }
   // What is measurably missing needs no opinion.
-  if (issues.length) return { issues, open: [] as string[] };
+  if (issues.length)
+    return {
+      issues,
+      open: [] as string[],
+      // Only when nothing else is wrong a shorter way helps.
+      holes: issues.every((i) => holes.includes(i))
+        ? cards
+            .map((s) => s.name)
+            .filter((n) => holes.some((h) => h.startsWith(n + " ")))
+        : [],
+    };
   const { verdict } = await until(
     (last) =>
       o.ask("keeper", compareRequest(concept, b, spec, last, o.steps?.steps)),
     (answer) => reviewVerdict(answer, concept, b, spec, o.steps?.steps),
   );
   o.save("comparison.json", verdict);
-  const steps = stepPoints(o.steps?.steps ?? []);
+  const steps = stepPoints(cards);
   const points: Record<string, string> = { ...pointsOf(concept), ...steps };
+  const half = verdict!.points.filter(
+    (p) => steps[p.point] && p.kept !== "kept",
+  );
   return {
     verdict,
+    holes: verdict!.points.some(
+      (p) => heart.includes(p.point) && p.kept === "lost",
+    )
+      ? []
+      : half.map((p) => p.point.replace(/^step /, "")),
     // A step that is only half there is a hole in the way through the game.
     issues: verdict!.points
       .filter(

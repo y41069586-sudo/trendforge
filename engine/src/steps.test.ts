@@ -5,6 +5,8 @@ import {
   reviewBuilders,
   reviewCards,
   reviewFrame,
+  reviewShorter,
+  shorten,
   unbuilt,
   writeSteps,
   type Card,
@@ -261,4 +263,40 @@ test("a card nobody builds keeps the game from being finished", () => {
   assert.match(gone, /Door depends on world\/doors/);
   assert.match(gone, /Door happens in Tower/);
   assert.doesNotMatch(gone, /Landing/);
+});
+
+test("out of time the game gets smaller, never half done", async () => {
+  // A step in the middle nobody managed to build.
+  const cellar: Card = {
+    ...structuredClone(good[1]),
+    name: "Cellar",
+    task: "The bar was wet. Follow the drops down to the pump.",
+    from: "Door",
+    verb: "follow",
+    thing: "drops of water",
+  };
+  const before = [good[0], good[1], cellar, good[2]];
+  const says = (steps: Card[]) =>
+    reviewShorter({ steps }, frame, before, ["Cellar"]).findings.join("\n");
+  assert.match(says(before), /Cellar: this one was not built, leave it out/);
+  assert.match(
+    says([good[0], good[1], { ...good[2], name: "Attic" }]),
+    /Attic: this is a new card/,
+  );
+  let asked = 0;
+  const made = await shorten({
+    concept: {} as never,
+    steps: { frame, steps: before },
+    lost: ["Cellar"],
+    ask: (async (_: string, data: { findings?: string[] }) => {
+      asked++;
+      return { steps: data.findings ? good : before };
+    }) as never,
+    until,
+  });
+  assert.equal(asked, 2);
+  assert.deepEqual(
+    made.steps.map((s) => s.name),
+    ["Landing", "Door", "Lamp"],
+  );
 });

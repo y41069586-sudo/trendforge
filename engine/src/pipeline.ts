@@ -19,8 +19,10 @@ import { synthesize } from "./ownership.ts";
 import { intent, compareIntent, type Intent } from "./intent.ts";
 import { compileRoute } from "./route.ts";
 import { complete } from "./complete.ts";
+import { shorten, tellSteps } from "./steps.ts";
 import {
   compareGame,
+  until,
   designGame,
   rememberLook,
   lookAt,
@@ -105,6 +107,7 @@ import { playerView, type PlayerView } from "./player-view.ts";
 import { direct as directAtBench, type Directed } from "./direct.ts";
 import {
   goThrough,
+  grownRounds,
   maxRounds,
   tellGate,
   worst,
@@ -876,6 +879,9 @@ export async function generate(
   let unmended: string[] = [];
   /** Ten minutes of a stranger, repeated once after a repair. */
   let directed: Directed | undefined;
+  // Steps the game does not have yet, if nothing else is wrong with it.
+  let holes: string[] = [];
+  let shorter = false;
   // How often the core went through the gate, and what held.
   const gated: Passed[] = [];
   let played: { dull: string[] } | undefined;
@@ -1627,6 +1633,7 @@ export async function generate(
         if (studio && design && !issues.length) {
           const result = await compareGame(studio, design, spec);
           verdict = result.verdict;
+          holes = result.holes;
           pending.push(...result.open);
           for (const text of result.issues)
             issues.push({
@@ -1635,7 +1642,15 @@ export async function generate(
             });
         }
         // Complete is not good. A core is done once somebody who knows nothing gets it.
-        if (studio?.stage === "core" && design && !issues.length && canSee()) {
+        // What was built around an approved core stands before the same gate, for
+        // fewer rounds: new places must not make the first ten seconds worse.
+        if (
+          (studio?.stage === "core" || studio?.core) &&
+          design &&
+          !issues.length &&
+          canSee()
+        ) {
+          const most = studio.stage === "core" ? maxRounds : grownRounds;
           const passed = await goThrough(
             studio,
             {
@@ -1653,7 +1668,7 @@ export async function generate(
           gated.push(passed);
           save("gate.json", { open: passed.open, rounds: gated });
           writeFileSync(join(dir, "gate.md"), tellGate(gated, true) + "\n");
-          if (!passed.open && gated.length < maxRounds) {
+          if (!passed.open && gated.length < most) {
             const next = await directAtBench(studio, design, {
               wanted: worst(passed),
               rounds: 3,
@@ -1800,6 +1815,32 @@ export async function generate(
         );
       }
       history.push(issues);
+      // Out of tries: rather a smaller game with whole steps than one with holes.
+      if (
+        model &&
+        studio?.steps &&
+        design &&
+        holes.length &&
+        // Three whole steps are the least a game has.
+        studio.steps.steps.length - holes.length >= 3 &&
+        !shorter &&
+        issues.every((i) => i.rule === "concept") &&
+        round - looked.rounds >= req.repairs
+      ) {
+        shorter = true;
+        const before = studio.steps;
+        studio.steps = await shorten({
+          concept: studio.concept,
+          steps: before,
+          lost: holes,
+          ask: studio.ask,
+          until,
+        });
+        save("steps.json", studio.steps);
+        writeFileSync(join(dir, "steps.md"), tellSteps(studio.steps));
+        options.onStage?.("shorter: " + holes.join(", "));
+        looked.rounds++;
+      }
       if (
         !model ||
         round - looked.rounds >= req.repairs ||
@@ -1981,6 +2022,9 @@ export async function generate(
     ...looked.open.filter((f) => f.weight === "must").map((f) => f.seen),
     ...(design?.rough ?? []),
     ...unmet(verdict?.points),
+    ...(gated.at(-1)?.rows ?? [])
+      .filter((r) => !r.holds)
+      .map((r) => `${r.what}: ${r.because}`),
   ];
   const look = !concept
     ? undefined
@@ -1997,6 +2041,9 @@ export async function generate(
     /** Whether a customer may get it as finished. Otherwise it is a draft. */
     ready: status === "local-pass" && (!look || look === "good"),
     ...(look ? { look, flaws } : {}),
+    ...(gated.length
+      ? { gate: { open: gated.at(-1)!.open, rounds: gated.length } }
+      : {}),
     mode,
     place,
     coverage,

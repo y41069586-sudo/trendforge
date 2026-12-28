@@ -8,7 +8,9 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { z } from "zod";
-import { openEyes } from "./eyes.ts";
+import type { Concept } from "./concept.ts";
+import { passCore } from "./core.ts";
+import { canSee, openEyes } from "./eyes.ts";
 import type { Model } from "./llm.ts";
 import { meter } from "./meter.ts";
 import { generate, Request } from "./pipeline.ts";
@@ -30,7 +32,9 @@ type Options = Parameters<typeof generate>[1] & object;
 type Costs = Parameters<NonNullable<Options["onCost"]>>[0];
 const worth = { strong: 2, ok: 0, weak: -2 };
 /** The number of the concept the critic thinks most of. */
-export function strongest(s: Session): number {
+export const strongest = (s: Session): number => ranked(s)[0];
+/** All concepts, the one the critic thinks most of first. */
+export function ranked(s: Session): number[] {
   const last = s.critiques.at(-1);
   const recent = s.concepts.slice(-3);
   const scored = recent.map(({ n }) => ({
@@ -38,7 +42,7 @@ export function strongest(s: Session): number {
     // Nobody judged a replacement, it was made to be better than a weak one.
     score: last?.points[n]?.reduce((sum, p) => sum + worth[p.verdict], 0) ?? 0,
   }));
-  return scored.sort((a, b) => b.score - a.score || a.n - b.n)[0].n;
+  return scored.sort((a, b) => b.score - a.score || a.n - b.n).map((x) => x.n);
 }
 
 /** Shows a talk and brings back what the customer answered. */
@@ -215,35 +219,132 @@ export async function buildSentence(
     );
   }
   store(dir, session);
-  const { concept } = session.concepts.find((c) => c.n === session.chosen)!;
+  const conceptOf = (n: number) =>
+    session.concepts.find((c) => c.n === n)!.concept;
   const spent = talk.cost;
-  const made = await generate(
+  const build = (
+    concept: Concept,
+    extra: Pick<Options, "stage" | "core">,
+    used: Used,
+  ) =>
+    generate(
+      {
+        ...asked,
+        prompt: session.wish.said.join("\n").slice(0, 4000),
+        budgetUsd: Math.max(
+          0,
+          asked.budgetUsd - spent.usd - spent.unconfirmedUsd - used.usd,
+        ),
+        maxTokens: Math.max(
+          0,
+          asked.maxTokens - spent.input - spent.output - used.tokens,
+        ),
+        maxHours: Math.max(
+          0.01,
+          asked.maxHours - (Date.now() - start) / 3_600_000,
+        ),
+      },
+      {
+        ...options,
+        look: undefined,
+        found: session.found,
+        specialists: true,
+        concept,
+        ...extra,
+        ...(options.onCost
+          ? { onCost: (cost: Costs) => options.onCost!(whole(used.on(cost))) }
+          : {}),
+      },
+    );
+  const made = await grow(
+    // Another idea only gets its chance when the first one does not carry.
+    [session.chosen!, ...ranked(session).filter((n) => n !== session.chosen)]
+      .slice(0, 2)
+      .map(conceptOf),
+    build,
     {
-      ...asked,
-      prompt: session.wish.said.join("\n").slice(0, 4000),
-      budgetUsd: Math.max(
-        0,
-        asked.budgetUsd - spent.usd - spent.unconfirmedUsd,
-      ),
-      maxTokens: Math.max(0, asked.maxTokens - spent.input - spent.output),
-      maxHours: Math.max(
-        0.01,
-        asked.maxHours - (Date.now() - start) / 3_600_000,
-      ),
-    },
-    {
-      ...options,
-      look: undefined,
-      found: session.found,
-      specialists: true,
-      concept,
-      ...(options.onCost
-        ? { onCost: (cost: Costs) => options.onCost!(whole(cost)) }
-        : {}),
+      // Somebody who builds a core or around one said so themselves.
+      whole: canSee() && !options.stage && !options.core,
+      note: (text) => options.onStage?.(text),
     },
   );
   return {
     ...made,
     report: { ...made.report, cost: whole(made.report.cost) },
+  };
+}
+
+/** What earlier parts of the same order took already. */
+type Spent = Pick<
+  Costs,
+  "usd" | "unconfirmedUsd" | "inputTokens" | "outputTokens"
+>;
+type Used = { usd: number; tokens: number; on: <T extends Spent>(c: T) => T };
+export const usedBy = (costs: Spent[]): Used => {
+  const sum = (k: keyof Spent) => costs.reduce((n, c) => n + c[k], 0);
+  return {
+    usd: sum("usd") + sum("unconfirmedUsd"),
+    tokens: sum("inputTokens") + sum("outputTokens"),
+    on: (cost) => ({
+      ...cost,
+      usd: cost.usd + sum("usd"),
+      unconfirmedUsd: cost.unconfirmedUsd + sum("unconfirmedUsd"),
+      inputTokens: cost.inputTokens + sum("inputTokens"),
+      outputTokens: cost.outputTokens + sum("outputTokens"),
+    }),
+  };
+};
+type Made = Awaited<ReturnType<typeof generate>>;
+/**
+ * First the core, until it passes the gate. Only then the rest is built around
+ * it. When six rounds are not enough the core idea changes once. If the second
+ * one does not carry either, its core comes back as a draft and says why: a big
+ * game around something that is no fun helps nobody.
+ */
+export async function grow(
+  concepts: Concept[],
+  build: (
+    concept: Concept,
+    extra: Pick<Options, "stage" | "core">,
+    used: Used,
+  ) => Promise<Made>,
+  o: {
+    whole: boolean;
+    note?: (text: string) => void;
+    coreFrom?: typeof passCore;
+  },
+): Promise<Made> {
+  if (!o.whole) return build(concepts[0], {}, usedBy([]));
+  const costs: Spent[] = [];
+  const add = (made: Made): Made => ({
+    ...made,
+    report: { ...made.report, cost: usedBy(costs).on(made.report.cost) },
+  });
+  let last: Made | undefined;
+  for (const [i, concept] of concepts.entries()) {
+    if (i) o.note?.("another core idea: " + concept.title);
+    const core = await build(concept, { stage: "core" }, usedBy(costs));
+    last = add(core);
+    costs.push(core.report.cost);
+    if (core.report.status !== "local-pass" || !core.report.gate?.open)
+      continue;
+    o.note?.("the core passed the gate, now the rest around it");
+    const made = await build(
+      concept,
+      { core: (o.coreFrom ?? passCore)(core.dir) },
+      usedBy(costs),
+    );
+    return add(made);
+  }
+  return {
+    ...last!,
+    report: {
+      ...last!.report,
+      ready: false,
+      pending: [
+        "Only the core was built: no idea passed the gate, see gate.md",
+        ...last!.report.pending,
+      ],
+    },
   };
 }
