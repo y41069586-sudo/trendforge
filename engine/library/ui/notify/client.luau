@@ -14,7 +14,8 @@ end
 local spots: { [string]: { y: number, wide: number, high: number, size: number } } = {
 	chapter = { y = 0.4, wide = 0.7, high = 0.16, size = 44 },
 	subtitle = { y = 0.76, wide = 0.6, high = 0.11, size = 20 },
-	info = { y = 0.27, wide = 0.42, high = 0.1, size = 18 },
+	-- Narrow enough to stay beside the plate of a run on a phone.
+	info = { y = 0.27, wide = 0.36, high = 0.1, size = 18 },
 }
 local S = {} :: any
 local function label(gui: ScreenGui, style: string, text: string): Frame

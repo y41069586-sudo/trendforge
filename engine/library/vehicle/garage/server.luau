@@ -191,6 +191,9 @@ function S:Build(kind: string, at: CFrame, color: Color3): Model
 				local root = p.Character and p.Character.PrimaryPart
 				if prompt.Enabled and root and (root.Position - handle.Position).Magnitude < 12 then
 					S.touch:Moved(p, prompt)
+					if S.feel then
+						S.feel:Cue(p, "open", { at = handle.Position })
+					end
 					board(p, model, door.side)
 				end
 			end)
@@ -251,6 +254,7 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["vehicle/garage"]
 	S.world = ctx.world
 	S.touch = ctx.systems["world/touch"]
+	S.feel = ctx.systems["fx/feel"]
 	ctx.systems["core/net"]:Bind("garage-out", {}, function(p: Player)
 		S:Out(p)
 		return true

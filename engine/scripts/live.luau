@@ -499,6 +499,39 @@ for name in wanted do
 		world.run(1.5)
 		local eye = mark.Position + r.Vector3.new(0, 1.15, 0)
 		local frame = r.CFrame.lookAt(eye, eye + mark.CFrame.Rotation * r.Vector3.new(0, -0.2, -1))
+		-- Things a module built while playing stop no ray of the map, a picture they do.
+		local around = {}
+		for _, part in world.workspace:GetDescendants() do
+			if part:IsA("BasePart") and part.Size and part.Position and (part.Transparency or 0) < 0.8 and not part:IsDescendantOf(me.Character) then
+				if (part.Position - mark.Position).Magnitude < 14 + part.Size.Magnitude / 2 and part.Size.Magnitude < 60 then
+					table.insert(around, part)
+				end
+			end
+		end
+		local function stops(from: any, line: any): any
+			local hit = world.ray(from, line, nil)
+			local near = if hit then (hit.Position - from).Magnitude / line.Magnitude else 1
+			for _, part in around do
+				local o, d = part.CFrame:PointToObjectSpace(from), part.CFrame:VectorToObjectSpace(line)
+				local first, last = 0, 1
+				for _, axis in { "X", "Y", "Z" } do
+					local half = part.Size[axis] / 2
+					if math.abs(d[axis]) < 1e-6 then
+						if math.abs(o[axis]) > half then
+							first = 2
+						end
+					else
+						local a, b = (-half - o[axis]) / d[axis], (half - o[axis]) / d[axis]
+						first, last = math.max(first, math.min(a, b)), math.min(last, math.max(a, b))
+					end
+				end
+				-- What holds the mark itself is the thing one looks at.
+				if first > 0 and first <= last then
+					near = math.min(near, first)
+				end
+			end
+			return if near < 1 then { Position = from + line * near } else nil
+		end
 		-- What hangs high is seen from the ground, not by somebody who floats there.
 		local function stood(way: any, back: number): any
 			local from = eye + way * math.clamp(back - 1, 2, 5) + r.Vector3.new(0, 0.4, 0)
@@ -516,14 +549,14 @@ for name in wanted do
 			frame = if camera.CameraType == r.Enum.CameraType.Scriptable then camera.CFrame else frame
 		elseif tonumber(side) then
 			local way = mark.CFrame.Rotation * r.CFrame.Angles(0, -math.rad(tonumber(side) :: number), 0) * r.Vector3.new(0, 0, 1)
-			local hit = world.ray(mark.Position, way * 8, nil)
+			local hit = stops(mark.Position, way * 8)
 			local back = if hit then (hit.Position - mark.Position).Magnitude else 8
 			frame = stood(way, back)
 		else
 			-- Free behind the eyes and something close before them: there one stands.
 			local best = -math.huge
 			local function free(way: any): number
-				local hit = world.ray(mark.Position, way * 12, nil)
+				local hit = stops(mark.Position, way * 12)
 				return if hit then (hit.Position - mark.Position).Magnitude else 12
 			end
 			-- Nobody stands in the air beside a plane or a roof.
@@ -537,6 +570,20 @@ for name in wanted do
 				if back > 2 and score > best then
 					best = score
 					frame = stood(way, back)
+				end
+			end
+			-- The mark lies inside of the thing itself: look at it from outside, two
+			-- steps away, from the front first.
+			for i = 0, if best == -math.huge then 15 else -1 do
+				local way = mark.CFrame.Rotation * r.CFrame.Angles(0, i * math.pi / 8, 0) * r.Vector3.new(0, 0, 1)
+				local hit = stops(mark.Position + way * 11, way * -11)
+				local skin = if hit then (hit.Position - mark.Position):Dot(way) else 11
+				local score = -math.min(i, 16 - i) * 0.1 - skin
+				if skin < 7 and floor(way, skin + 4) and score > best then
+					best = score
+					frame = stood(way, 2)
+					local from = eye + way * (skin + 3.4)
+					frame = r.CFrame.lookAt(r.Vector3.new(from.X, frame.Position.Y, from.Z), mark.Position)
 				end
 			end
 		end
@@ -553,7 +600,7 @@ for name in wanted do
 					local out = mark.CFrame.Rotation * r.CFrame.Angles(0, i * math.pi / 8, 0) * r.Vector3.new(0, 0, 1)
 					out = (out * r.Vector3.new(1, 0, 1)).Unit
 					local from = goal + out * 0.4 + r.Vector3.new(0, 0.3, 0)
-					local hit = world.ray(from, out * (away + 1), nil)
+					local hit = stops(from, out * (away + 1))
 					local free = if hit then (hit.Position - from).Magnitude else away + 1
 					-- Free to stand there, and from the side the place looks to.
 					local score = free - math.min(i, 16 - i) * 0.05
