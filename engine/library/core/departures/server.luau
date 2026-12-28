@@ -110,20 +110,24 @@ local function depart(place: Place)
 	place.pad = S.rules.new(S.cfg.most)
 	publish(place)
 end
--- Whoever is new sees where it begins: the goal of the screen leads there until
--- they stand on it or the game has a goal of its own.
+-- Whoever is new sees where it begins: the goal of the screen leads there and
+-- keeps them there until it leaves, or the game has a goal of its own.
 local function lead()
-	local first = places[1]
-	local text = `{S.cfg.emptyText}: {first.name}`
 	for _, p in Players:GetPlayers() do
-		local now = p:GetAttribute("Objective")
-		local free = not p:GetAttribute("Boarding") and not table.find(playing, p)
-		if free and (now == nil or now == "") then
-			p:SetAttribute("Objective", text)
-			p:SetAttribute("GoalAt", first.at)
-		elseif not free and now == text then
-			p:SetAttribute("Objective", nil)
-			p:SetAttribute("GoalAt", nil)
+		local now, given = p:GetAttribute("Objective"), p:GetAttribute("Led")
+		-- Only what was written here is ever taken away again.
+		if now == nil or now == "" or now == given then
+			local on = places[(p:GetAttribute("Boarding") :: number?) or 0]
+			local place = on or places[1]
+			local text: string? = if on then S.cfg.waitText else `{S.cfg.emptyText}: {place.name}`
+			if table.find(playing, p) then
+				text = nil
+			end
+			if now ~= text and (text or given) then
+				p:SetAttribute("Led", text)
+				p:SetAttribute("Objective", text)
+				p:SetAttribute("GoalAt", if text then place.at else nil)
+			end
 		end
 	end
 end

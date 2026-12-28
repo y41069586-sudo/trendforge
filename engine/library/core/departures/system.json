@@ -98,6 +98,12 @@
       "default": "Step in",
       "description": "Board above an empty place"
     },
+    "waitText": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Stay here, it leaves in a moment",
+      "description": "Goal of whoever stands on a place and waits"
+    },
     "busyText": {
       "type": "string",
       "maxLength": 40,

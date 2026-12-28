@@ -53,7 +53,8 @@ end
 -- It is called to the place and searches until it gives up.
 local function visit(h: any): number
 	local before = dragged
-	beast:Put(house:Free(h.front + (second.front - first.front).Unit * -14), "roam")
+	-- From the other place: the way from there is known to be free.
+	beast:Put(second.front, "roam")
 	beast:Noise(h.front, 500)
 	for _ = 1, 60 do
 		world.run(0.5)

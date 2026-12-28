@@ -752,7 +752,9 @@ if lobby then
 	assert(not story:Running(), "The story does not end")
 	for _, who in group() do
 		assert((at(who) - start.Position).Magnitude < 40, "Nobody brought them home to the lobby")
-		assert(who:GetAttribute("InStory") == nil and who:GetAttribute("Objective") == nil, "Something of the story is left over")
+		-- The lobby may lead to the start again, everything else belongs to the story.
+		local left = who:GetAttribute("Objective")
+		assert(who:GetAttribute("InStory") == nil and left == who:GetAttribute("Led"), "Something of the story is left over")
 	end
 end
 -- Then they lose on purpose, wherever the creature first walks freely.

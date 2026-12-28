@@ -166,10 +166,12 @@ end
 -- The same moments on a phone: phone:play or phone:window:<id>
 local function onPhone(run: () -> ())
 	wide, tall = 667, 375
+	client.touch = "Touch"
 	client.rects(wide, tall)
 	world.run(0.6)
 	run()
 	wide, tall = 1280, 720
+	client.touch = "Keyboard"
 	client.rects(wide, tall)
 	world.run(0.6)
 end
@@ -446,9 +448,6 @@ for name in wanted do
 	local what, done = name:gsub("^phone:", ""):match("^(%l+):?(%d*)$")
 	if what == "front" or what == "load" then
 		local menu, loading = client.system("ui/menu"), client.system("ui/loading")
-		if name:match("^phone:") then
-			client.touch = "Touch"
-		end
 		local function show(shot: () -> ())
 			if name:match("^phone:") then
 				onPhone(shot)
@@ -475,7 +474,6 @@ for name in wanted do
 				world.run(1)
 			end)
 		end
-		client.touch = "Keyboard"
 	end
 end
 -- Close to what players sit in and touch: from the eyes, never from above.
@@ -570,9 +568,7 @@ for name in wanted do
 				camera.CameraType = r.Enum.CameraType.Custom
 			end
 			if name:match("^phone:") then
-				client.touch = "Touch"
 				onPhone(show)
-				client.touch = "Keyboard"
 			else
 				show()
 			end

@@ -34,7 +34,8 @@ end
 -- Company: whoever leads asks for it, then steps out again.
 step(true)
 assert(p:GetAttribute("Boarding") == 1, "nobody got in")
-assert(p:GetAttribute("GoalAt") == nil, "the goal still points at the place one stands on")
+assert(p:GetAttribute("Objective") == cfg.waitText, "whoever stands there is not told to stay")
+assert((p:GetAttribute("GoalAt") - place.Position).Magnitude < 1, "the goal leads away from the place one waits at")
 assert(client.click("Invite friends"), "no button to invite anybody")
 world.run(8)
 assert(gone == 0, "it left although somebody was asked to come along")
@@ -46,5 +47,6 @@ local since = world.now
 step(true)
 world.run(7)
 assert(gone > 0, "whoever is alone still waits")
+assert(p:GetAttribute("Objective") ~= cfg.waitText, "whoever left is still told to wait")
 assert(#world.errors == 0, tostring(world.errors[1]))
 print("RISEBRICK_LOBBY " .. serde.encode("json", { alone = math.round((gone - since) * 10) / 10, seconds = cfg.seconds }))
