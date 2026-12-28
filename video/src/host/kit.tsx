@@ -76,16 +76,16 @@ export function Say({ t, show, p, nth = 1, size = 124, x = 960, y, align = "cent
   const rows = show.split(" / ").map((r) => r.split(" ")), i0 = a === undefined ? index(p ?? show.replace(/[*/]/g, " "), nth) : 0, first = a ?? WORDS[i0].s;
   if (t < first - lead || t > out + 0.4) return null;
   let n = 0, hot = false;
-  const o = glide(t, out, out + 0.34);
+  const o = glide(t, out, out + 0.34), AIR = 0.17 * size, all = (j: number) => { const c = rows.slice(0, j).flat().join(" ").split("*").length % 2 === 0; return j > 0 && (c || rows[j][0].startsWith("*")); }; // air above a line that is all serif italic
   return (
-    <div style={{ position: "absolute", left: align === "center" ? x - 1300 : x, width: align === "center" ? 2600 : undefined, top: y, fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: `${size * lh}px`, letterSpacing: "-0.048em", whiteSpace: "nowrap", color: color ?? (on === "white" ? INK : "#fff"), ...(o > 0 ? { opacity: 1 - o, filter: `blur(${(14 * o).toFixed(1)}px)`, transform: `translateX(${(-46 * o).toFixed(1)}px)` } : {}) }}>
+    <div style={{ position: "absolute", left: align === "center" ? x - 1300 : x, width: align === "center" ? 2600 : undefined, top: y - (rows.filter((_, j) => all(j)).length * AIR) / 2, fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: `${size * lh}px`, letterSpacing: "-0.048em", whiteSpace: "nowrap", color: color ?? (on === "white" ? INK : "#fff"), ...(o > 0 ? { opacity: 1 - o, filter: `blur(${(14 * o).toFixed(1)}px)`, transform: `translateX(${(-46 * o).toFixed(1)}px)` } : {}) }}>
       {rows.map((r, j) => (
-        <div key={j} style={{ display: "flex", justifyContent: align === "center" ? "center" : "flex-start", alignItems: "baseline", height: size * lh }}>
+        <div key={j} style={{ display: "flex", justifyContent: align === "center" ? "center" : "flex-start", alignItems: "baseline", height: size * lh, marginTop: all(j) ? AIR : 0 }}>
           {r.map((raw, q) => {
             const i = n++; if (raw.startsWith("*")) hot = true;
             const me = hot; if (raw.endsWith("*")) hot = false;
             const at_ = (a === undefined ? WORDS[i0 + i].s : a + i * gap) - lead, k = settle(t, at_, 0.62), f = clamp((t - at_) / 0.3);
-            return <span key={i} style={{ display: "block", whiteSpace: "pre", opacity: f, transform: `translateY(${((1 - k) * size * 0.2).toFixed(2)}px)`, filter: k < 0.985 ? `blur(${((1 - k) * 11).toFixed(1)}px)` : undefined, ...(me ? { fontFamily: SERIF, fontStyle: "italic", fontWeight: 480, fontVariationSettings: '"opsz" 44', fontSize: size * 1.09, letterSpacing: "-0.03em", color: accent ?? (on === "white" ? BLUE : SKY) } : {}) }}>{raw.replace(/\*/g, "")}{q < r.length - 1 ? " " : ""}</span>;
+            return <span key={i} style={{ display: "block", whiteSpace: "pre", opacity: f, marginLeft: q > 0 && (raw.startsWith("*") || (!me && r[q - 1].endsWith("*"))) ? size * 0.075 : 0, transform: `translateY(${((1 - k) * size * 0.2).toFixed(2)}px)`, filter: k < 0.985 ? `blur(${((1 - k) * 11).toFixed(1)}px)` : undefined, ...(me ? { fontFamily: SERIF, fontStyle: "italic", fontWeight: 480, fontVariationSettings: '"opsz" 44', fontSize: size * 1.09, letterSpacing: "-0.014em", wordSpacing: "0.05em", color: accent ?? (on === "white" ? BLUE : SKY) } : {}) }}>{raw.replace(/\*/g, "")}{q < r.length - 1 ? " " : ""}</span>;
           })}
         </div>
       ))}

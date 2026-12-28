@@ -1,0 +1,66 @@
+# Renders the finished "Host" film (without sound) from the 3D pictures of a "Host render" run and joins it.
+# video/src/host/film-job.json: {"run": "<id of the Host render run>"}
+name: Host film
+on:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - video/src/host/film-job.json
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: host-film-${{ github.sha }}
+jobs:
+  part:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - id: job
+        run: echo "run=$(node -p "require('./video/src/host/film-job.json').run")" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ steps.job.outputs.run }}
+          github-token: ${{ github.token }}
+          pattern: host-*
+          merge-multiple: true
+          path: video/public/props/host
+      - run: |
+          npm ci --no-audit --no-fund
+          pip install -q numpy pillow || pip install -q --break-system-packages numpy pillow
+          python3 scripts/host-assets.py public/props/host
+          node scripts/host-render.mjs out/film public ${{ matrix.part }} 20
+        working-directory: video
+      - uses: actions/upload-artifact@v6
+        with:
+          name: film-${{ matrix.part }}
+          path: video/out/film
+          retention-days: 3
+          compression-level: 0
+  join:
+    needs: part
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: film-*
+          merge-multiple: true
+          path: film
+      - run: |
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          cd film; ls -la; for f in p*.mp4; do echo "file '$f'"; done > list.txt
+          mkdir ../done; ffmpeg -v error -f concat -safe 0 -i list.txt -c:v libx264 -preset slow -crf 18 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart ../done/host-silent.mp4; ls -la ../done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: host-film
+          path: done
+          retention-days: 3
+          compression-level: 0

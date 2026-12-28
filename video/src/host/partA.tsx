@@ -25,7 +25,7 @@ export function Hook({ t }: P) {
       <div style={{ position: "absolute", left: 96, bottom: 96, opacity: 1 - glide(t, go - 0.1, go + 0.3), fontFamily: SANS, color: "#fff", textShadow: "0 6px 40px rgba(0,0,0,0.35)" }}>
         <div style={{ fontSize: 210, fontWeight: 800, letterSpacing: "-0.06em", lineHeight: 1, fontVariantNumeric: "tabular-nums", transformOrigin: "0 80%", transform: `scale(${1 + 0.05 * (1 - clamp((t - CITY) / 0.5)) * (t > CITY ? 1 : 0)})` }}>{m < 10 ? m.toFixed(1) : Math.round(m)}<span style={{ fontSize: 110, marginLeft: 22, letterSpacing: "-0.04em" }}>m tall</span></div>
       </div>
-      <Say t={t} on="dark" show="You can make / a game / *like this*" p="you can make a game like this" x={110} align="left" y={334} size={122} out={tell - 0.1} />
+      <Say t={t} on="dark" show="You can make / a game / *like this*" p="you can make a game like this" x={110} align="left" y={318} size={118} lh={1.13} out={tell - 0.1} />
       {t > tell - 0.2 && t < zero + 0.3 && <div style={{ position: "absolute", left: 110, top: 372 + 60 * (1 - settle(t, tell - 0.1, 0.7)), width: 720, opacity: settle(t, tell - 0.1, 0.4) * (1 - glide(t, zero - 0.12, zero + 0.18)), fontFamily: SANS }}>
         <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", color: "rgba(255,255,255,0.66)", marginBottom: 26 }}>You tell Claude</div>
         <div style={{ background: "#fff", color: INK, borderRadius: 36, padding: "38px 42px", fontSize: 50, fontWeight: 550, lineHeight: 1.24, letterSpacing: "-0.03em", minHeight: 200, boxSizing: "border-box", boxShadow: "0 40px 90px rgba(0,0,0,0.5)" }}>{typed("I walk my dog, and he gets bigger every time.", t, tell + 0.1, zero - 0.35)}<Caret t={t} size={50} /></div>
