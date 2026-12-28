@@ -1,0 +1,35 @@
+Okay, that cat is supposed to be asleep, and I just stole its fish. Claude Opus 5.6 built this whole Roblox game for me. It took three messages and less than eight minutes, and I didn't write a single line of code.
+
+You sneak past a giant sleeping cat, you grab the fish, and you run home before it wakes up. And every time you make it, the next fish gets bigger.
+
+What helped Claude do this is a free file, and you can have it too. It's at risebrick dot com slash skill, that's the first link in the description. You type in your email, and you get the file.
+
+And just so nobody feels tricked: the map, the cat and the rules are really what Claude made. I only gave it nicer light, and I put my own character in there.
+
+By the way, I'm also building a tool called Risebrick, which is supposed to do all of this in one place. It's not out yet, but with the free file, you're on the waitlist too.
+
+So, what is that file? It's called a skill. It's basically a set of instructions that Claude reads before it starts. Mine tells it to build a Roblox game one small piece at a time, and to play the game before it says it's done. In Claude, you go to Customize, then to Skills, and you upload it. That's all.
+
+Then Claude needs a way into Roblox Studio. In Studio, you open the Assistant, you click on the three dots, then on Manage MCP Servers, and you turn on Claude. From now on, it can build in your project while you watch.
+
+And this is the first message, word for word. Make me a Roblox game in the open Roblox Studio. You sneak past a giant sleeping cat, steal a fish, and run back home before it wakes up. Decide everything yourself, I don't want to answer questions. And that's really all it got.
+
+First, it built the map. A garden with a fence, a little house where you're safe, and this path that goes right past the cat. The cat even breathes. Its belly slowly goes up and down while it's sleeping.
+
+Then came the rules. When you run, you make noise, and the noise fills up this bar. When the bar is full, the cat wakes up. There are also dry leaves on the path, and they crunch even when you sneak. And once you have the fish, you've got about six seconds to get back over the blue line.
+
+But this is my favorite part, because I never asked for it. Every fish you bring home makes the next one bigger. You start with a sardine, and in the end, you're carrying a monster that's as big as the cat's head. You also earn coins, and with those you can buy soft socks, so you can sneak faster. I mean, who comes up with that?
+
+It wasn't perfect, though. Claude took a picture of its own game, and the house was standing right in front of the cat. So it moved the house. Then it played a round and noticed that the way home was way too easy, so it gave you less time.
+
+And the best mistake came at the very end. There's a beam of light that shows new players the way to the fish. Claude followed it, like a new player would, and the beam led it straight through the leaves. Crunch, crunch, crunch. So now it goes around them.
+
+It only found that because of my last message. Keep going until everything is built. Then play it once yourself, and fix what is wrong. If you only take one thing from this video, take that message.
+
+I also wanted to know if the file even makes a difference, so I sent the same three messages again, without it. And honestly, that game was good too. You're a mouse in a dark living room, and sometimes the cat opens one eye and looks for you. But there was nothing to buy, and nothing got saved. When you left, everything was gone. With the file, you keep your coins, so you have a reason to come back.
+
+Now, what I can't promise you. I ran this in my own test version of Studio, not in the real one, and Claude can't hear the sounds or play with your friends. So before you publish it, play it yourself, and then play it with one friend. When you're both happy, you click on File, and then on Publish to Roblox.
+
+And if you want to make your own, take my first message and just change two things: who's sleeping, and what you're stealing. Maybe it's a dragon, and you take its gold. Or it's your teacher, and you get your phone back.
+
+The file is the first link in the description. And tell me in the comments, what should I steal next? Because I think I'm done with fish. [whispers] Wait. It's right behind me, isn't it?
