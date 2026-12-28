@@ -183,9 +183,19 @@ return function(world: any, r: any): any
 		end
 	end
 	-- Everything that answers right now.
-	function self.all(name: string)
+	-- With `eyes` only what somebody could see counts. Games draw what moves for
+	-- those who are near, far away it may still stand where it was.
+	function self.all(name: string, eyes: { any }?)
+		local function watched(part: any): boolean
+			for _, eye in eyes or {} do
+				if (part.Position - eye).Magnitude < 150 then
+					return true
+				end
+			end
+			return eyes == nil
+		end
 		for _, prompt in world.prompts do
-			if prompt.Parent and prompt:IsDescendantOf(world.workspace) and prompt.Enabled then
+			if prompt.Parent and prompt:IsDescendantOf(world.workspace) and prompt.Enabled and (not prompt.Parent:IsA("BasePart") or watched(prompt.Parent)) then
 				self.button(prompt, prompt.Parent.Name)
 			end
 		end

@@ -147,7 +147,15 @@ story.Began:Connect(function(_, n, step)
 	-- Doors that open with a step have stopped by then.
 	world.internal.task.delay(1.2, function()
 		if step.kind ~= "code" then
-			touch.all(`in chapter {story.Chapter}, step {n}`)
+			-- Everything once, then what the players come across.
+			local eyes = {}
+			for _, who in { p, q } do
+				local root = who.Character and who.Character.PrimaryPart
+				if root then
+					table.insert(eyes, root.Position)
+				end
+			end
+			touch.all(`in chapter {story.Chapter}, step {n}`, if touch.buttons > 0 then eyes else nil)
 		end
 	end)
 end)
@@ -548,6 +556,12 @@ local function act(who: any, index: number)
 	local quiet = not beast or beast:State() == "away" or beast:State() == "still"
 	if not quiet and there then
 		quiet = beast:State() == "roam" and (at(who) - there).Magnitude > math.min(55, beast.cfg.sight + 6)
+	end
+	-- The way out is open. Whoever left something unread sneaks back once more,
+	-- for as long as nobody chases them.
+	if step.kind == "reach" and step.creature ~= "hunt" and not hunted(who) then
+		w.back = w.back or world.now
+		quiet = quiet or world.now - w.back < 60
 	end
 	if quiet and step.kind ~= "survive" and step.kind ~= "talk" and p.Parent then
 		for _, part in world.workspace.Story:GetChildren() do

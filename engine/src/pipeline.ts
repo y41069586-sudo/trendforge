@@ -1906,7 +1906,16 @@ export async function generate(
           draft = next;
           continue;
         }
-        const missed = issues.filter((i) => i.rule === "concept");
+        // A whole designed game is too long to be sent back in one piece. Its map
+        // goes back the way it was written, in short words, with what is wrong.
+        const mapped =
+          !!design &&
+          owner(issues[0]) === "level-builder" &&
+          JSON.stringify(draft).length > 60000;
+        const missed = issues.filter(
+          (i) =>
+            i.rule === "concept" || (mapped && owner(i) === "level-builder"),
+        );
         if (studio && design && missed.length) {
           design = await designGame(studio, {
             design,
