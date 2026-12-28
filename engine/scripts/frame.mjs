@@ -308,11 +308,15 @@ const tags = m.tags
       H / 2 -
       (((d.reduce((s, v, i) => s + v * up[i], 0) / deep) * tall) / 2) * H;
     const scale = (tall * H) / 2 / deep;
+    const w = t.w * scale + t.pixels[0];
+    const h = t.h * scale + t.pixels[1];
+    // Pushed aside by its own size, as Roblox does it.
+    const [sx, sy] = t.shift ?? [0, 0];
     return {
-      x,
-      y,
-      w: t.w * scale + t.pixels[0],
-      h: t.h * scale + t.pixels[1],
+      x: x + sx * w,
+      y: y - sy * h,
+      w,
+      h,
       deep,
       lines: t.lines,
       boxes: t.boxes,

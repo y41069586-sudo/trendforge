@@ -136,7 +136,7 @@ return function(world: any, emulator: any)
 				end
 				if on and (on:IsA("BasePart") or on:IsA("Attachment")) and (#lines > 0 or painted) then
 					local at = (if on:IsA("Attachment") then pointOf(on) else on.Position) + item.StudsOffset + item.StudsOffsetWorldSpace
-					table.insert(tags, { boxes = if painted then boxes else nil, at = { round(at.X), round(at.Y), round(at.Z) }, lines = lines, w = item.Size.X.Scale, h = item.Size.Y.Scale, pixels = { item.Size.X.Offset, item.Size.Y.Offset }, far = item.MaxDistance, top = item.AlwaysOnTop or nil })
+					table.insert(tags, { boxes = if painted then boxes else nil, at = { round(at.X), round(at.Y), round(at.Z) }, lines = lines, w = item.Size.X.Scale, h = item.Size.Y.Scale, pixels = { item.Size.X.Offset, item.Size.Y.Offset }, shift = if item.SizeOffset then { item.SizeOffset.X, item.SizeOffset.Y } else nil, far = item.MaxDistance, top = item.AlwaysOnTop or nil })
 				end
 				continue
 			end

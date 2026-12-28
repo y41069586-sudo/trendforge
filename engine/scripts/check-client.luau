@@ -192,6 +192,26 @@ if feel then
 		end
 	end
 	settled("cues")
+	-- Two sentences at once: both stand there, one below the other, long enough to read.
+	world.run(3)
+	local here = p.Character.PrimaryPart.Position
+	local words = { "You let the lantern fall into the well", "Something down there picked it up" }
+	for _, text in words do
+		server:Cue(p, "step", { text = text, at = here })
+	end
+	world.run(1.2)
+	local rows: { [string]: number } = {}
+	for _, item in p.PlayerGui:GetDescendants() do
+		if item:IsA("TextLabel") and table.find(words, item.Text) and item.TextTransparency < 0.3 then
+			rows[item.Text] = item.Parent.SizeOffset.Y
+		end
+	end
+	if not rows[words[1]] or not rows[words[2]] then
+		complain("A sentence is gone before anybody read it")
+	elseif math.abs(rows[words[1]] - rows[words[2]]) < 1 then
+		complain("Two sentences lie on each other")
+	end
+	world.run(3)
 	if answered < used then
 		complain(`{used - answered} of {used} things give no feedback when used. Create prompts with world/triggers`)
 	end

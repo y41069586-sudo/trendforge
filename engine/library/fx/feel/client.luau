@@ -69,7 +69,23 @@ local function burst(at: Vector3, color: Color3, count: number)
 	TweenService:Create(light, TweenInfo.new(0.5), { Brightness = 0 }):Play()
 	Debris:AddItem(holder, 1.4)
 end
+-- Words that still hang in the air: the next ones go below them, and a sentence
+-- stays as long as it takes to read it.
+local hanging: { { at: Vector3, line: number, till: number } } = {}
 local function float(at: Vector3, text: string, color: Color3)
+	local now = os.clock()
+	local long = math.clamp(0.9 + (#text - 8) * 0.045, 0.9, 2.8)
+	local line = 0
+	for i = #hanging, 1, -1 do
+		local other = hanging[i]
+		if other.till < now then
+			table.remove(hanging, i)
+		elseif (other.at - at).Magnitude < 12 then
+			line = math.max(line, other.line + 1)
+		end
+	end
+	line %= 4
+	table.insert(hanging, { at = at, line = line, till = now + long })
 	local holder = Instance.new("Attachment")
 	holder.WorldPosition = at + Vector3.new(0, 3, 0)
 	holder.Parent = workspace.Terrain
@@ -79,6 +95,7 @@ local function float(at: Vector3, text: string, color: Color3)
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
 	gui.Adornee = holder
+	gui.SizeOffset = Vector2.new(0, -line)
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
@@ -88,11 +105,15 @@ local function float(at: Vector3, text: string, color: Color3)
 	label.TextColor3 = color
 	label.Parent = gui
 	gui.Parent = player:WaitForChild("PlayerGui")
-	local info = TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	TweenService:Create(gui, info, { StudsOffset = Vector3.new(0, 4, 0) }):Play()
-	TweenService:Create(label, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-	Debris:AddItem(gui, 1)
-	Debris:AddItem(holder, 1)
+	-- Short words fly up, a sentence hardly moves while somebody reads it.
+	local rise = if #text > 12 then 1 else 4
+	TweenService:Create(gui, TweenInfo.new(long, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = Vector3.new(0, rise, 0) }):Play()
+	local still = if #text > 12 then long - 0.5 else 0
+	task.delay(still, function()
+		TweenService:Create(label, TweenInfo.new(long - still, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	end)
+	Debris:AddItem(gui, long + 0.1)
+	Debris:AddItem(holder, long + 0.1)
 end
 -- The thing that was used lights up for a moment.
 local function glow(part: Instance, color: Color3)
