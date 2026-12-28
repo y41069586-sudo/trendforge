@@ -13,7 +13,7 @@ Lies zuerst `UEBERGABE.md`, dann `CLAUDE.md`, dann in `PLAN.md` nur Kapitel 6 un
 - [ ] **E** Design
 - [x] **F** Der Kern und sein Tor (28.12., Bericht `engine/bilder/tor/bericht.md`: Horror-Kern 7 von 7, Pilot-Kern nach sechs Runden 6 von 7, in Roblox ungesehen)
 - [x] **G** Jeder Schritt ist ausgearbeitet
-- [ ] **H** Alles hat ein Innenleben
+- [x] **H** Alles hat ein Innenleben (28.12., Bild `engine/bilder/auftrag-h/`: Auto und Flugzeug vorher und nachher, in Roblox ungesehen)
 - [ ] **I** Licht und Ton
 - [ ] **J** Laden, Lobby und die ersten zwei Minuten
 - [ ] **K** Ausbau ohne neuen Prompt
