@@ -60,7 +60,11 @@ export function desk(folder: string, note: (line: string) => void): Model {
       const { system, messages, tools } = JSON.parse(text) as Turn;
       const first = String(messages[0].content);
       const agent = (JSON.parse(first) as { agent: string }).agent;
-      const id = createHash("sha256").update(first).digest("hex").slice(0, 6);
+      // A build that goes on has a new folder, its questions are the same ones.
+      const id = createHash("sha256")
+        .update(first.replace(/-[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/g, ""))
+        .digest("hex")
+        .slice(0, 6);
       const talk = `${agent.replace(/[^\w-]/g, "_")}-${id}`;
       const n = (messages.length + 1) / 2;
       const last = messages.at(-1)!.content;
@@ -137,7 +141,14 @@ async function main(args: string[]) {
     if (!extra) throw Error("Which game should be built?");
     if ((v.core || v.on) && !number)
       throw Error("A core belongs to a chosen concept");
-    if (existsSync(log)) throw Error("This folder was used before");
+    // An interrupted build goes on: what was answered is not asked again.
+    if (
+      existsSync(log) &&
+      /^END (?!failed)/.test(
+        readFileSync(log, "utf8").trim().split("\n").at(-1)!,
+      )
+    )
+      throw Error("This folder was used before");
     const chosen = number ? chosenOf(resolve(extra), number) : undefined;
     mkdirSync(box, { recursive: true });
     const note = (line: string) => {

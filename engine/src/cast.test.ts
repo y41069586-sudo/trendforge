@@ -70,6 +70,21 @@ test("creatures of the planner are placeholders, a game without living things ha
   assert.deepEqual(figuresOf(game).recipes, {});
   assert.deepEqual(figuresOf(castle).recipes, {});
 });
+test("a hunter drawn out of stiff blocks is still somebody who gets a figure", () => {
+  const spec = structuredClone(game);
+  const site = spec.world!.site!;
+  site.models!.Warden = [
+    "box|0,3,0|2,4,1|23272c|Fabric",
+    "ball|0,6,0|1.4,1.4,1.4|b9ac94|SmoothPlastic",
+  ];
+  spec.systems.push({
+    id: "npc/stalker",
+    config: {
+      kind: { name: "The Warden", model: "Warden", limbs: "", scale: 1 },
+    },
+  });
+  assert.ok(livingOf(spec, false).some((l) => l.name === "Warden"));
+});
 test("a placeholder that stays is refused, so is a figure nobody asked for", () => {
   const { Foe1, ...rest } = figures.figures;
   const some = reviewFigures(

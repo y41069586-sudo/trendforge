@@ -105,7 +105,8 @@ local function play(s: any, without: string?): (boolean, string)
 					world.run(0.1)
 				elseif act == "hurt" then
 					local h = p.Character:FindFirstChildOfClass("Humanoid")
-					h.Health = math.max(0, h.Health - (step.value or 10))
+					-- Whoever has nothing left dies, Roblox tells the game so.
+					h:TakeDamage(step.value or 10)
 				else
 					local goal = part(step.at)
 					if act == "go" then

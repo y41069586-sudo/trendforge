@@ -486,8 +486,9 @@ export function buildingProblems(
   if (all.size < 4)
     say(`nobody can stand at the first spot ${start.slice(0, 2).join(", ")}`);
   for (const [name, at] of Object.entries(b.spots))
-    // Something on a table or a wall is reached from beside it.
-    if (!all.has(at[0], at[1], (at[2] ?? 0) > 1 ? 2 : 1))
+    // Something on a table or a wall is reached from beside it, over the heads
+    // turns or hangs what nobody has to reach.
+    if ((at[2] ?? 0) < 9 && !all.has(at[0], at[1], (at[2] ?? 0) > 1 ? 2 : 1))
       say(
         `spot ${name} at ${at[0]}, ${at[1]} cannot be reached: it stands in furniture, or no door leads there`,
       );

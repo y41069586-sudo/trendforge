@@ -215,7 +215,9 @@ export function livingOf(spec: GameSpec, planned: boolean): Living[] {
           ]
             .filter(Boolean)
             .join(", "),
-          typeof o.limbs === "string" && !!o.limbs,
+          // Whoever walks, hunts or talks is somebody, however stiff the draft is.
+          (typeof o.limbs === "string" && !!o.limbs) ||
+            where.startsWith("npc/"),
         );
       Object.values(o).forEach((x) => search(x, where));
     }

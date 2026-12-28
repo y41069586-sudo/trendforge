@@ -87,6 +87,11 @@ export const StyleSheet = z.strictObject({
     brightness: z.number().min(0.4).max(1.8),
     fog: share,
     tint: hex.describe("Tint of the whole scene, white for none"),
+    air: hex
+      .optional()
+      .describe(
+        "Colour of sky, haze and shadows, the one a night or a morning of this game has and no other. Leave it out for a plain blue day",
+      ),
   }),
   hero: z.strictObject({
     what: line(5, 120),
@@ -330,6 +335,7 @@ export function configs(
       brightness: s.light.brightness,
       fog: s.light.fog,
       tint: s.light.tint,
+      ...(s.light.air ? { air: s.light.air } : {}),
     },
     "fx/feel": {
       voice: {

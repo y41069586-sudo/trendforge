@@ -1,7 +1,7 @@
 {
   "id": "world/atmosphere",
   "title": "Atmosphäre und Licht",
-  "summary": "Sets time of day, light, fog, color mood and sky of the whole world from a preset. Useful in every game, preset=horror is dark, foggy and pale, preset=vivid has the deep clean colours of most big bright games. Others can change the mood while playing with ctx.systems[\"world/atmosphere\"]:Apply(presetName), for example in a cutscene or a new chapter.",
+  "summary": "Sets time of day, light, fog, color mood and sky of the whole world from a preset. Useful in every game, preset=horror is dark, foggy and pale, preset=vivid has the deep clean colours of most big bright games. air gives sky, haze and shadows a colour of their own, so one night is blue and another one violet or green. Others can change the mood while playing with ctx.systems[\"world/atmosphere\"]:Apply(presetName), for example in a cutscene or a new chapter.",
   "genres": ["any"],
   "config": {
     "preset": {
@@ -28,6 +28,11 @@
       "type": "color",
       "default": "#ffffff",
       "description": "Farbstich der ganzen Szene (weiß = keiner)"
+    },
+    "air": {
+      "type": "color",
+      "default": "#000000",
+      "description": "Farbe von Himmel, Dunst und Schatten (schwarz = wie im Preset). Zwei Nächte sehen damit nie gleich aus"
     }
   }
 }

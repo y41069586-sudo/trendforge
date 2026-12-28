@@ -185,17 +185,25 @@ function System:Apply(presetName: string)
 		Lighting.Ambient = preset.ambient:Lerp(Color3.new(1, 1, 1), (brightness - 1) * 0.12)
 		Lighting.OutdoorAmbient = preset.outdoorAmbient:Lerp(Color3.new(1, 1, 1), (brightness - 1) * 0.12)
 	end
+	-- The own colour of this game: as bright as the preset, in another tone.
+	local air = Color3.fromHex(config.air or "#000000")
+	local own = math.max(air.R, air.G, air.B) > 0.02
+	if own then
+		Lighting.Ambient = Color3.new(System.rules.tone(Lighting.Ambient, air, 0.6))
+		Lighting.OutdoorAmbient = Color3.new(System.rules.tone(Lighting.OutdoorAmbient, air, 0.75))
+	end
 	Lighting.ExposureCompensation = preset.exposure
 	Lighting.GlobalShadows = true
 
 	local atmosphere = ensure("Atmosphere", "TrendforgeAtmosphere") :: Atmosphere
 	atmosphere.Density, atmosphere.Haze = System.rules.fog(preset.density, preset.haze, fog)
 	atmosphere.Glare = preset.glare
-	atmosphere.Color = preset.atmosphereColor
-	atmosphere.Decay = preset.decay
+	atmosphere.Color = if own then Color3.new(System.rules.tone(preset.atmosphereColor, air, 1.25)) else preset.atmosphereColor
+	atmosphere.Decay = if own then Color3.new(System.rules.tone(preset.decay, air, 1)) else preset.decay
 
 	local grading = ensure("ColorCorrectionEffect", "TrendforgeGrading") :: ColorCorrectionEffect
-	grading.Saturation = preset.saturation
+	-- A chosen colour is not washed out again.
+	grading.Saturation = if own then math.max(preset.saturation, -0.08) else preset.saturation
 	grading.Contrast = preset.contrast
 	grading.TintColor = tint
 

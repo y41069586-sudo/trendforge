@@ -1426,8 +1426,9 @@ function landscape(
     put("Sea", [b.x, -4.4, b.z], [2040, 1, 2040], site.water, "SmoothPlastic", {
       solid: false,
     });
-  } else if (site.surround === "cliffs")
-    cliffs(site, b, put, roll, land, tools);
+  } else if (site.surround === "forest" && !site.scatter.length)
+    woods(b, color, put, roll);
+  else if (site.surround === "cliffs") cliffs(site, b, put, roll, land, tools);
   else if (site.surround === "walls") walls(site, b, put, roll);
   else if (site.surround !== "open" && material === "Plastic")
     terraces(b, color, put, roll);
@@ -2207,6 +2208,59 @@ function pond(
     );
   stood.push([x, z, r + 2], [x + side, z + side * 0.35, r * 0.68 + 2]);
 }
+/** Rows of dark firs around a place nobody planted anything in. */
+function woods(b: Rect, color: string, put: Put, roll: () => number) {
+  const n = Math.min(90, Math.ceil((2 * (b.w + b.d)) / 15));
+  for (let i = 0; i < n * 2; i++) {
+    const row = i % 2;
+    const [x, z] = perimeter(b, (i + roll() * 0.8) / (n * 2));
+    const out = unit([x - b.x, 0, z - b.z]);
+    const far = (row ? 30 : 6) + roll() * 16;
+    const high = (row ? 58 : 40) + roll() * 30;
+    const at = [x + out[0] * far, z + out[2] * far];
+    // The second row stands in the haze.
+    const tone = rgb(color).map(
+      (v, k) => v * (row ? 0.75 : 0.5) + [0.02, 0.03, 0.04][k] * (row ? 2 : 1),
+    );
+    const lean = (roll() - 0.5) * 5;
+    const more = { solid: false, tilt: [lean, roll() * 360, lean] };
+    put(
+      "Trunk" + i,
+      [at[0], high * 0.4, at[1]],
+      [1.6, high * 0.8, 1.6],
+      tone.map((v) => v * 0.7),
+      "Wood",
+      { ...more, form: "round" },
+    );
+    // Two skirts, wide below and pointed above. The front row has depth.
+    for (const [k, low, tall, wide] of [
+      [0, 0.16, 0.5, 0.21],
+      [1, 0.4, 0.62, 0.14],
+    ])
+      for (const cross of row ? [0] : [0, 90]) {
+        const turn = i * 47 + k * 40 + cross;
+        const a = (turn * Math.PI) / 180;
+        const half = high * wide * (0.85 + roll() * 0.3);
+        for (const side of [-1, 1])
+          put(
+            `Fir${i}_${k}${cross ? "x" : ""}${side < 0 ? "a" : "b"}`,
+            [
+              at[0] + (Math.sin(a) * half * side) / 2,
+              high * (low + tall / 2),
+              at[1] + (Math.cos(a) * half * side) / 2,
+            ],
+            [0.5, high * tall, half],
+            tone.map((v) => v * (0.88 + roll() * 0.24)),
+            "Grass",
+            {
+              form: side < 0 ? "slope0" : "slope2",
+              solid: false,
+              tilt: [0, turn, 0],
+            },
+          );
+      }
+  }
+}
 function perimeter(b: Rect, t: number): [number, number] {
   let s = t * 2 * (b.w + b.d);
   if (s < b.w) return [b.x - b.w / 2 + s, b.z - b.d / 2];
@@ -2966,9 +3020,12 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       [a.width + 3, 1.2, a.depth + 3],
       site.ground.material === "Plastic"
         ? darker(a.color ?? site.ground.color, 0.12)
-        : (a.material ?? stuff) === "Grass"
-          ? "e9dfc4"
-          : "ece8dc",
+        : // On dark earth a pale edge would be the brightest thing of the night.
+          Math.max(...rgb(site.ground.color)) < 0.32
+          ? darker(a.color ?? site.ground.color, 0.3)
+          : (a.material ?? stuff) === "Grass"
+            ? "e9dfc4"
+            : "ece8dc",
       site.ground.material === "Plastic" ? "Plastic" : "Concrete",
       a.round ? { form: "round" } : {},
     );
