@@ -28,7 +28,7 @@ type Scene = {
   strength: number;
   seconds: number;
   every: number;
-  cast: { who: string; model: string }[];
+  cast: { who: string; model: string; at: number[] }[];
   cues: {
     at: number;
     long: number;
@@ -36,6 +36,8 @@ type Scene = {
     who: string;
     act: string;
     size: number;
+    to: number[];
+    turn: number;
     text: string;
     color: string;
   }[];
@@ -525,6 +527,43 @@ export const figuresRequest = (
   },
 });
 
+/** Half as wide as somebody in a coat. */
+const girth = 0.8;
+/**
+ * Who hides from the camera what it goes close to. A bunch of keys on a belt is
+ * not seen from the other side of the belly.
+ */
+export function hiddenBy(
+  s: Pick<Scene, "cast" | "cues">,
+  see: Scene["cues"][number],
+) {
+  const [x, , z] = see.to;
+  const turn = (see.turn * Math.PI) / 180;
+  const way = [-Math.sin(turn), Math.cos(turn)];
+  const eye = [x - way[0] * see.size, z - way[1] * see.size];
+  if (see.size > 7) return undefined;
+  const now = see.at + see.long;
+  for (const who of s.cast) {
+    // Where they stand by then.
+    const spot = s.cues
+      .filter((c) => c.what === "move" && c.who === who.who && c.at <= now)
+      .reduce((at, c) => (c.at + c.long <= now ? c.to : at), who.at);
+    const [dx, dz] = [spot[0] - eye[0], spot[2] - eye[1]];
+    const along = dx * way[0] + dz * way[1];
+    const beside = Math.abs(dx * way[1] - dz * way[0]);
+    const near = Math.hypot(spot[0] - x, spot[2] - z);
+    if (
+      along > 0 &&
+      along < see.size - 0.8 &&
+      beside < girth &&
+      near > girth &&
+      near < 3
+    )
+      return who.who;
+  }
+  return undefined;
+}
+
 const Scenes = z.strictObject({
   scenes: z.array(z.record(z.string(), z.unknown())).max(24),
   because: z.string().min(10).max(800),
@@ -649,6 +688,11 @@ export function reviewScenes(answer: unknown, spec: GameSpec) {
       if (c.what === "words" && !c.text) findings.push(`${at} says nothing`);
       if (c.what === "see" && c.size < 3)
         findings.push(`${at}: the camera stands inside of what it shows`);
+      const before = c.what === "see" && !c.who && hiddenBy(s, c);
+      if (before)
+        findings.push(
+          `${at}: ${before} stands between the camera and what it looks at. Come from the other side, turn is ${c.turn}`,
+        );
     });
     // Through a slit one sees nothing for long. It opens a little or it ends.
     const lids = s.cues

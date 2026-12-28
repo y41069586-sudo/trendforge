@@ -75,9 +75,18 @@ test("eyes go where players go: into the seat and up to what a step asks for", (
   ) as GameSpec;
   const shots = shotsOf(plane);
   assert.match(shots.find((s) => s.name === "seat")!.moment, /^seat:\w+/);
-  const close = shots.filter((s) => s.name.startsWith("at-"));
-  assert.ok(close.length >= 4 && close.length <= 6, `${close.length} close`);
-  for (const s of close) assert.match(s.moment, /^at:\w+@-?\d+$/);
+  // Up to a thing with its button on it, or without one where nothing is pressed.
+  const close = shots.filter((s) => /^(?:at|touch)-/.test(s.name));
+  assert.ok(close.length >= 4, `${close.length} close`);
+  for (const s of close.filter((s) => s.name.startsWith("at-")))
+    assert.match(s.moment, /^at:\w+@-?\d+$/);
+  // Nothing is looked at twice, and never from behind when its front is known.
+  const spots = close.map((s) => s.name.replace(/^\w+-/, ""));
+  assert.equal(new Set(spots).size, spots.length, spots.join());
+  assert.ok(
+    close.filter((s) => /@-?\d+$/.test(s.moment)).length >= 4,
+    close.map((s) => s.moment).join(),
+  );
   assert.equal(new Set(shots.map((s) => s.name)).size, shots.length);
 });
 

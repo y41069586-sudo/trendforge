@@ -155,29 +155,40 @@ function arrivalShots(spec: GameSpec): Shot[] {
 /** Buttons at things as they appear in the game, on the screen and on a phone. */
 function buttonShots(spec: GameSpec): Shot[] {
   const chapters = (spec.systems.find((s) => s.id === "story/chapters")?.config
-    ?.chapters ?? []) as { steps?: { text?: string; spots?: string[] }[] }[];
-  const told = chapters
-    .flatMap((c) => c.steps ?? [])
-    .flatMap((s) =>
-      (s.spots ?? []).slice(0, 1).map((spot) => ({ spot, text: s.text ?? "" })),
-    );
+    ?.chapters ?? []) as {
+    area?: string;
+    steps?: { kind?: string; text?: string; spots?: string[] }[];
+  }[];
+  // Where one only has to arrive there is no button.
+  const told = chapters.flatMap((c) =>
+    (c.steps ?? [])
+      .filter((s) => s.kind !== "reach")
+      .flatMap((s) =>
+        (s.spots ?? [])
+          .slice(0, 1)
+          .map((spot) => ({ spot, text: s.text ?? "", room: c.area ?? "" })),
+      ),
+  );
   const free = (spec.world?.rooms ?? []).flatMap((r) =>
     Object.keys(r.area?.spots ?? {})
       .filter((spot) => thingAt(spec, r.id, spot))
-      .map((spot) => ({ spot, text: "" })),
+      .map((spot) => ({ spot, text: "", room: r.id })),
   );
   const seen = new Set<string>();
   return [...told, ...free]
     .filter(({ spot }) => !seen.has(spot) && seen.add(spot))
     .slice(0, maxButtons)
-    .flatMap(({ spot, text }) => {
+    .flatMap(({ spot, text, room }) => {
+      // From the side the thing shows its front to.
+      const thing = thingAt(spec, room, spot);
+      const at = thing && !thing.flat ? `${spot}@${thing.side}` : spot;
       const shows = `The button at ${spot}${text ? `: "${text}"` : ""}`;
       return [
-        { name: "touch-" + spot, shows, moment: "touch:" + spot },
+        { name: "touch-" + spot, shows, moment: "touch:" + at },
         {
           name: "phone-touch-" + spot,
           shows: shows + ", on a small phone",
-          moment: "phone:touch:" + spot,
+          moment: "phone:touch:" + at,
         },
       ];
     });
@@ -257,8 +268,11 @@ export function shotsOf(spec: GameSpec): Shot[] {
       moment: `area:${r.id}@${r.area!.turn}`,
     });
   }
-  out.push(...closeShots(spec));
-  out.push(...arrivalShots(spec), ...buttonShots(spec), ...darkShots(spec));
+  const buttons = buttonShots(spec);
+  // The picture with the button shows the same thing and what one does there.
+  const shown = new Set(buttons.map((b) => b.name.replace("touch-", "at-")));
+  out.push(...closeShots(spec).filter((s) => !shown.has(s.name)));
+  out.push(...arrivalShots(spec), ...buttons, ...darkShots(spec));
   for (const [scene, share] of turns(spec))
     out.push({
       name: `scene-${scene.name}-${share}`,

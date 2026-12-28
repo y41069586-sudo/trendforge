@@ -547,7 +547,7 @@ for name in wanted do
 			world.run(1.5)
 			local camera = world.workspace.CurrentCamera
 			frame = if camera.CameraType == r.Enum.CameraType.Scriptable then camera.CFrame else frame
-		elseif tonumber(side) then
+		elseif tonumber(side) and how ~= "touch" then
 			local way = mark.CFrame.Rotation * r.CFrame.Angles(0, -math.rad(tonumber(side) :: number), 0) * r.Vector3.new(0, 0, 1)
 			local hit = stops(mark.Position, way * 8)
 			local back = if hit then (hit.Position - mark.Position).Magnitude else 8
@@ -597,13 +597,14 @@ for name in wanted do
 				-- What lies low is seen from a few steps away, not from straight above.
 				local away = math.clamp((eye.Y - goal.Y) * 1.7, 4, 9)
 				for i = 0, 15 do
-					local out = mark.CFrame.Rotation * r.CFrame.Angles(0, i * math.pi / 8, 0) * r.Vector3.new(0, 0, 1)
+					local face = i * math.pi / 8 - math.rad(tonumber(side) or 0)
+					local out = mark.CFrame.Rotation * r.CFrame.Angles(0, face, 0) * r.Vector3.new(0, 0, 1)
 					out = (out * r.Vector3.new(1, 0, 1)).Unit
 					local from = goal + out * 0.4 + r.Vector3.new(0, 0.3, 0)
 					local hit = stops(from, out * (away + 1))
 					local free = if hit then (hit.Position - from).Magnitude else away + 1
-					-- Free to stand there, and from the side the place looks to.
-					local score = free - math.min(i, 16 - i) * 0.05
+					-- Free to stand there, and from the front as long as it can be done.
+					local score = math.min(free, away) - math.min(i, 16 - i) * 0.35
 					if score > best then
 						flat, best = goal + out * math.min(away, free), score
 					end
@@ -812,17 +813,13 @@ for _, plan in acts do
 			local marked = not goal.CanCollide and (goal.Transparency or 0) >= 1
 			local spot = marked and goal.Name:match("^Spot_") ~= nil
 			local stand = goal.Position + r.Vector3.new(0, if spot then 0 else goal.Size.Y / 2 * (if marked then -1 else 1) + 3, 0)
+			stand = before(p, goal, stand)
+			local look = (goal.Position - stand) * r.Vector3.new(1, 0, 1)
 			if plan.film and p == me then
 				first = first or world.now
-				stand = before(p, goal, stand)
 				walk(p, stand)
-				local look = (goal.Position - stand) * r.Vector3.new(1, 0, 1)
-				if look.Magnitude > 0.5 then
-					world.move(p, r.CFrame.lookAt(stand, stand + look))
-				end
-			else
-				world.move(p, stand)
 			end
+			world.move(p, if look.Magnitude > 0.5 then r.CFrame.lookAt(stand, stand + look) else stand)
 			pass(if i == last then 0.1 else 0.4)
 			if act == "use" then
 				if step.seconds then

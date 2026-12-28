@@ -11,6 +11,7 @@ import {
   livingOf,
   momentsOf,
   reviewFigures,
+  hiddenBy,
   reviewScenes,
   type Cast,
 } from "./cast.ts";
@@ -194,6 +195,42 @@ test("scenes of this game are fine, wrong ones are explained", () => {
     [],
   );
 });
+test("nobody stands between the camera and what it goes close to", () => {
+  const cue = (c: object) =>
+    ({
+      at: 0,
+      long: 0,
+      what: "see",
+      who: "",
+      act: "",
+      text: "",
+      color: "",
+      ...c,
+    }) as any;
+  const cast = [{ who: "him", model: "Him", at: [3, 0, 25] }];
+  const walk = cue({
+    what: "move",
+    who: "him",
+    at: 0.2,
+    long: 4,
+    to: [0, 0, 0.4],
+  });
+  // The keys hang at the left hip, the camera stands at the right one.
+  const keys = cue({
+    at: 6.9,
+    long: 1.6,
+    to: [1.5, 5, 0.5],
+    size: 3.2,
+    turn: -58,
+  });
+  assert.equal(hiddenBy({ cast, cues: [walk, keys] }, keys), "him");
+  const good = { ...keys, turn: 25 };
+  assert.equal(hiddenBy({ cast, cues: [walk, good] }, good), undefined);
+  // A face is part of whoever shows it.
+  const face = { ...keys, to: [0, 7.3, 0.2], size: 4.8, turn: -14 };
+  assert.equal(hiddenBy({ cast, cues: [walk, face] }, face), undefined);
+});
+
 test("a customer can change a figure and a scene of the finished game", () => {
   const spec = parseSpec(washed());
   const at = ["world", "site", "figures", "FoeBoss", "bones", "Cape"];
