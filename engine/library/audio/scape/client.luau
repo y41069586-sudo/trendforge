@@ -86,16 +86,16 @@ function S:Danger(where: Vector3, dread: number, hunted: boolean): boolean
 		return false
 	end
 	local far, near = S.rules.danger(dread, hunted)
-	for name, loud in { far = far, near = near } do
+	for name, loud in { far = far, near = near } :: { [string]: number } do
 		local key = S.cfg[name]
-		local one = danger[name]
+		local one: { part: BasePart, sound: Sound }? = danger[name]
 		if not one and loud > 0.02 and S:Has(key) then
 			local part = Instance.new("Part")
 			part.Name = "Danger_" .. name
 			part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
 			part.Transparency, part.Size = 1, Vector3.one
 			part.Parent = workspace
-			one = { part = part, sound = new(key, part, 0, 200) }
+			one = { part = part :: BasePart, sound = new(key, part, 0, 200) }
 			one.sound.Looped = true
 			one.sound:Play()
 			danger[name] = one

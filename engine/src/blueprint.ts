@@ -6,6 +6,7 @@ import {
   type Numbers as TakeNumbers,
   type Take,
 } from "./takes.ts";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readingOf, type Findings } from "./research.ts";
 import { barRule, measureLook, verdictsFor, type Bar } from "./bar.ts";
@@ -65,6 +66,9 @@ import {
   configs,
   measureSheet,
   offSheet,
+  standsOut,
+  unnoticed,
+  type Use,
   pageOf,
   reviewWorn,
   worn,
@@ -1191,7 +1195,22 @@ async function againstSheet(sheet: StyleSheet, pictures: Picture[]) {
       .filter((p) => !/^(?:top|shop|menu|window)/.test(p.name))
       .map((p) => measureSheet(sheet, p.file, p.name)),
   );
-  return { numbers, off: offSheet(sheet, numbers) };
+  // In every dark corner one still sees what one could use.
+  const hidden = await Promise.all(
+    pictures.map(async (p) => {
+      if (!p.scene || !existsSync(p.scene)) return [];
+      const { uses } = JSON.parse(readFileSync(p.scene, "utf8")) as {
+        uses?: Use[];
+      };
+      return uses?.length
+        ? unnoticed(p.name, await standsOut(p.file, uses))
+        : [];
+    }),
+  );
+  return {
+    numbers,
+    off: [...offSheet(sheet, numbers), ...hidden.flat().slice(0, 8)],
+  };
 }
 /**
  * Shows the finished game to a critic. What must change goes to the level

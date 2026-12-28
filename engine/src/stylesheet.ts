@@ -464,6 +464,64 @@ const two = (v: number) => Math.round(v * 100) / 100;
  * go darker, it lasts two seconds and nobody has to find anything in it.
  */
 const tooBlack = (name: string) => (name.startsWith("scene-") ? 0.8 : 0.55);
+/** Something one could use in a picture: middle, radius in heights, how far. */
+export type Use = {
+  name: string;
+  x: number;
+  y: number;
+  r: number;
+  far: number;
+};
+/**
+ * How well a thing stands out from what is around it: mean difference of colour
+ * against its rim, and how bright its bright places are. Both in Lab, 0 to 100.
+ */
+export async function standsOut(file: string, uses: Use[]) {
+  const [W, H] = [480, 270];
+  const px = await sharp(readFileSync(file), { limitInputPixels: 2e7 })
+    .resize(W, H, { fit: "fill" })
+    .removeAlpha()
+    .toColourspace("srgb")
+    .raw()
+    .toBuffer();
+  return uses.map((u) => {
+    const r = Math.max(3, u.r * H);
+    const [cx, cy] = [u.x * W, u.y * H];
+    const inner: Lab[] = [];
+    const rim: Lab[] = [];
+    for (let y = Math.floor(cy - r * 2.6); y <= cy + r * 2.6; y++)
+      for (let x = Math.floor(cx - r * 2.6); x <= cx + r * 2.6; x++) {
+        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        const d = Math.hypot(x - cx, y - cy);
+        const i = (y * W + x) * 3;
+        if (d <= r) inner.push(labOf(px[i], px[i + 1], px[i + 2]));
+        else if (d > r * 1.5) rim.push(labOf(px[i], px[i + 1], px[i + 2]));
+      }
+    const mid = ([0, 1, 2] as const).map(
+      (k) => rim.reduce((n, l) => n + l[k], 0) / Math.max(1, rim.length),
+    ) as unknown as Lab;
+    const light = inner.map((l) => l[0]).sort((a, b) => b - a);
+    return {
+      ...u,
+      apart: inner.reduce((n, l) => n + apart(l, mid), 0) / inner.length,
+      light: light[Math.floor(light.length / 10)],
+    };
+  });
+}
+/**
+ * What nobody notices. The limits come from one picture of a night, darkened step
+ * by step: at 8 and 20 one just still sees every thing at once, below one searches.
+ */
+export const unnoticed = (
+  name: string,
+  seen: Awaited<ReturnType<typeof standsOut>>,
+): string[] =>
+  seen
+    .filter((u) => u.far <= 60 && (u.apart < 8 || u.light < 20))
+    .map(
+      (u) =>
+        `${name}: one does not notice "${u.name}" ${Math.round(u.far)} studs away, ${u.light < 20 ? `its brightest places have ${Math.round(u.light)} of 100` : `it differs from its surroundings by ${u.apart.toFixed(0)}, 8 is the least`}. Give it a light, a paler side or a colour of its own, darkness is never what makes a game hard`,
+    );
 /** Holds one picture against the sheet, in numbers. */
 export async function measureSheet(
   s: StyleSheet,

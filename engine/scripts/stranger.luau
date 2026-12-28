@@ -20,6 +20,7 @@ local emulator = require("./emulator")
 local duels = require("./duel")
 local flights = require("./flee")
 local clients = require("./client")
+local crews = require("./crew")
 local world = emulator.open(process.args[1])
 local r = emulator.roblox
 local longest = (tonumber(process.args[2]) or 10) * 60
@@ -296,6 +297,27 @@ local function target(): (any, any)
 	return at, nil
 end
 
+-- Somebody who walks on board flies and mends like a person would: at the wheel as
+-- long as it needs them, then to what broke.
+local crew = crews(world, r)
+local troubles = world.system("core/troubles")
+if crew and troubles then
+	troubles.Began:Connect(function(t)
+		tell("event", t.kind.name)
+	end)
+	troubles.Fixed:Connect(function(who, t)
+		if who == p then
+			did(t.kind["do"])
+			tell("deed", t.kind["do"])
+		end
+	end)
+	crew.deck.Lost:Connect(function(name)
+		tell("event", name .. " is gone")
+	end)
+	crew.deck.Touched:Connect(function(t)
+		tell("event", "touched down: " .. tostring(t.grade))
+	end)
+end
 -- Not everybody steps aside in time.
 local duel = duels(world, p, r, 0.6, function(special)
 	client.press(if special then "Special" else "Strike")
@@ -390,6 +412,18 @@ while world.now - begin < longest do
 		else
 			world.run(1)
 		end
+		continue
+	end
+	if crew and crew.deck:Aboard(p) then
+		crew.pilot(p, 0.25, #friends == 0, true)
+		for _, friend in friends do
+			if crew.deck:Aboard(friend) then
+				crew.help(friend, 0.25)
+			else
+				world.move(friend, p.Character.PrimaryPart.CFrame)
+			end
+		end
+		world.run(0.25)
 		continue
 	end
 	local goal, prompt = target()

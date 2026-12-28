@@ -227,6 +227,12 @@ return function(world: any, emulator: any)
 	local function write(file: string, shot: Shot): number
 		client = shot.client
 		local wide, tall, bare, frame, fov, ahead = shot.wide, shot.tall, shot.bare, shot.frame, shot.fov, shot.ahead
+		-- The game makes glass of a roof between a player and their own camera.
+		local models = client.system("world/models")
+		local own_ = world.local_player and world.local_player.Character
+		if models and own_ and own_.PrimaryPart and not shot.first then
+			models:Clear(own_.PrimaryPart.Position + emulator.roblox.Vector3.new(0, 1.5, 0), shot.frame.Position, own_)
+		end
 		local parts, bodies, tags, lights = read(shot.frame.Position)
 		local drawings = {}
 		for _, p in parts do
@@ -265,6 +271,30 @@ return function(world: any, emulator: any)
 				table.insert(panels, { boxes = boxes, w = gui.CanvasSize.X, h = gui.CanvasSize.Y, at = pose(on.CFrame), size = { on.Size.X, on.Size.Y, on.Size.Z }, bright = gui.Brightness, taken = gui.LightInfluence })
 			end
 		end
+		-- What one could use from here and really sees: where in the picture, how large.
+		local uses = {}
+		local focal = tall / 2 / math.tan(math.rad(fov) / 2)
+		for _, one in if bare then {} else world.workspace:GetDescendants() do
+			if not one:IsA("ProximityPrompt") or one.Enabled == false then
+				continue
+			end
+			local holder = one.Parent
+			local at = if holder:IsA("Attachment") then pointOf(holder) elseif holder:IsA("BasePart") then holder.Position else holder:GetPivot().Position
+			local flat = frame:PointToObjectSpace(at)
+			local far = -flat.Z
+			if far < 3 or far > 90 then
+				continue
+			end
+			local x, y, r = wide / 2 + flat.X / far * focal, tall / 2 - flat.Y / far * focal, 2.2 / far * focal
+			if x < r or y < r or x > wide - r or y > tall - r then
+				continue
+			end
+			local way = at - frame.Position
+			local hit = world.workspace:Raycast(frame.Position, way)
+			if not hit or (hit.Position - at).Magnitude < 4 or hit.Distance > way.Magnitude - 4 then
+				table.insert(uses, { name = one.ActionText .. " " .. holder.Name, x = round(x / wide), y = round(y / tall), r = round(r / tall), far = round(far) })
+			end
+		end
 		local light = world.game:GetService("Lighting")
 		local blur = light:FindFirstChildOfClass("BlurEffect")
 		local air = light:FindFirstChildOfClass("Atmosphere")
@@ -300,6 +330,7 @@ return function(world: any, emulator: any)
 				open = if air then (light.OutdoorAmbient.R + light.OutdoorAmbient.G + light.OutdoorAmbient.B) / math.max(0.05, air.Color.R + air.Color.G + air.Color.B) else nil },
 			screen = screen,
 			panels = panels,
+			uses = uses,
 			blur = blur and blur.Size or 0,
 		}))
 		return #parts

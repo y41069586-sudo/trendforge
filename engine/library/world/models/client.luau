@@ -1,4 +1,6 @@
 --!strict
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local S = {} :: any
 function S:Init(_cfg: any, ctx: any)
 	S.rules = ctx.shared["world/models"]
@@ -10,6 +12,65 @@ function S:Make(name: string, options: any): Model
 	local model = S.rules.build(assert(S.book[name], "Unknown model " .. name), options)
 	S.skin:Mark(model, name, options)
 	return model
+end
+-- What hangs over somebody's head and hides them from their own camera turns to
+-- glass for them. Walls push the camera closer, roofs one can fly through do not.
+local GLASS = 0.72
+local faded: { [BasePart]: boolean } = {}
+function S:Clear(head: Vector3, eye: Vector3, own: Instance)
+	local over: { [BasePart]: boolean } = {}
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local skip: { Instance } = { own }
+	for _ = 1, 6 do
+		params.FilterDescendantsInstances = skip
+		local hit = workspace:Raycast(head, eye - head, params)
+		if not hit then
+			break
+		end
+		local part = hit.Instance :: BasePart
+		table.insert(skip, part)
+		if hit.Position.Y < head.Y + 2 or part.CanCollide then
+			continue
+		end
+		over[part] = true
+		-- A roof is not one board of it. A whole carousel stays as it is.
+		local model = part:FindFirstAncestorOfClass("Model")
+		local all = if model then model:GetDescendants() else {}
+		for _, one in if #all <= 90 then all else {} do
+			if one:IsA("BasePart") and not one.CanCollide and one.Position.Y > head.Y then
+				over[one] = true
+			end
+		end
+	end
+	for part in faded do
+		if not over[part] then
+			if part.LocalTransparencyModifier == GLASS then
+				part.LocalTransparencyModifier = 0
+			end
+			faded[part] = nil
+		end
+	end
+	for part in over do
+		if not faded[part] and part.LocalTransparencyModifier == 0 then
+			part.LocalTransparencyModifier = GLASS
+			faded[part] = true
+		end
+	end
+end
+function S:Start()
+	local last = 0
+	RunService.Heartbeat:Connect(function()
+		if os.clock() - last < 0.1 then
+			return
+		end
+		last = os.clock()
+		local camera, own = workspace.CurrentCamera, Players.LocalPlayer.Character
+		local root = own and own:FindFirstChild("HumanoidRootPart")
+		if camera and own and root and root:IsA("BasePart") then
+			S:Clear(root.Position + Vector3.new(0, 1.5, 0), camera.CFrame.Position, own)
+		end
+	end)
 end
 -- Pictures show the same figure as the game, as soon as it is made.
 function S:Pose(model: Model, name: string)

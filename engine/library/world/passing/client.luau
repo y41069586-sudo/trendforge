@@ -14,7 +14,7 @@ local open: any = nil
 local now = 0
 local flash = 0
 local folder: Folder
-local puffs: { any } = {}
+local puffs: { [string]: any } = {}
 local far: any = nil
 local since = 0
 
@@ -183,27 +183,25 @@ local function join(piece: Piece, part: BasePart, at: CFrame)
 	part.CFrame = (piece.model.PrimaryPart :: BasePart).CFrame * piece.at:Inverse() * at
 	part.Parent = piece.model
 end
-function S:Puff(kind: number): any
-	if puffs[kind] == nil then
-		puffs[kind] = false
-		puffs[kind] = mould("puff/" .. kind, function()
-			return S.rules.puff(kind)
+function S:Puff(kind: number, storm: boolean?): any
+	local key = (if storm then "storm/" else "puff/") .. kind
+	if puffs[key] == nil then
+		puffs[key] = false
+		puffs[key] = mould(key, function()
+			return S.rules.puff(kind, storm)
 		end) or false
 	end
-	return puffs[kind]
+	return puffs[key]
 end
 local function cloud(piece: Piece, thing: any, dark: boolean)
-	local tone = if dark then Color3.fromRGB(104, 100, 128) else Color3.new(1, 1, 1)
+	local tone = if dark then Color3.fromRGB(92, 98, 118) else Color3.new(1, 1, 1)
 	local at = CFrame.new(thing.side, thing.y, -thing.x) * CFrame.Angles(0, math.rad(thing.turn), 0)
-	local master = S:Puff(thing.pick)
+	local master = S:Puff(thing.pick, dark)
 	if master then
 		local part = master:Clone()
 		part.Name = "Cloud"
 		part.Size = master.Size * 78 * thing.scale
 		part.CastShadow = false
-		if dark then
-			part.Color = tone
-		end
 		join(piece, part, at)
 		return
 	end

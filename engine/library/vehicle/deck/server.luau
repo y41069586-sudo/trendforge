@@ -452,6 +452,9 @@ local function guide()
 	local check = next_()
 	local pilot = S:Pilot()
 	local title, hint = S.rules.advice(S.fly, S.strips, S.cfg)
+	-- A knock that tips it for a moment takes nobody away from their work.
+	S.tipped = if math.abs(S.fly.roll) < 30 then nil else S.tipped or os.clock()
+	local steady = S.tipped == nil or os.clock() - S.tipped < 4
 	for _, p in Players:GetPlayers() do
 		-- A story leads to the plane itself, and whoever waits in the lobby is not meant.
 		if p:GetAttribute("Told") or S.story and not p:GetAttribute("InStory") then
@@ -474,7 +477,7 @@ local function guide()
 			p:SetAttribute("Objective", "Get on board")
 			p:SetAttribute("Hint", if S:Under() then "They are already in the air, drop in" else "Use the steps into " .. S.cfg.name)
 			p:SetAttribute("GoalAt", if S.board then S.board.Position else S.cabin.Position)
-		elseif not pilot and #S:Crew() == 1 and S:Busy(p) and S:Under() and S.rules.calm(S.fly, S.strips, S.goal.at) then
+		elseif not pilot and #S:Crew() == 1 and S:Busy(p) and S:Under() and S.rules.calm(S.fly, S.strips, S.goal.at, steady) then
 			-- Alone on board: what is broken comes first, the wheel after that.
 			continue
 		elseif not pilot and S.fly.auto.on and not S:Busy(p) then

@@ -256,6 +256,11 @@ return function(t: any)
 		s.x, s.y, s.roll = 2000, 200, 0
 		t.expect(M.calm(s, list, 20000)).toBe(true)
 		t.expect(M.calm(s, list, 4000)).toBe(false)
+		-- A knock for a moment takes nobody from their work, lying on the side does.
+		local tipped = table.clone(s)
+		tipped.roll = 40
+		t.expect(M.calm(tipped, list, 20000)).toBe(false)
+		t.expect(M.calm(tipped, list, 20000, true)).toBe(true)
 		table.insert(list, { name = "Dust Field", kind = "field", at = 4500, length = 1500, width = 120, stop = true })
 		t.expect(M.calm(s, list, 20000)).toBe(true)
 		s.fuel = 30

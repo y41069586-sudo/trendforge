@@ -149,11 +149,11 @@ function M.pump(s: State, strips: { Strip }): Strip?
 	return nil
 end
 -- Whether the only person on board may leave the wheel for a while: high enough,
--- level, and nothing to land on yet.
-function M.calm(s: State, strips: { Strip }, goal: number): boolean
+-- level or tipped only for a moment (`steady`), and nothing to land on yet.
+function M.calm(s: State, strips: { Strip }, goal: number, steady: boolean?): boolean
 	local pump = M.pump(s, strips)
 	local near = if pump then math.min(goal, pump.at) else goal
-	return s.y > 80 and near - s.x > 3200 and not s.stall and math.abs(s.roll) < 30
+	return s.y > 80 and near - s.x > 3200 and not s.stall and (steady == true or math.abs(s.roll) < 30)
 end
 -- Turns lift into numbers: what a wing carries at an angle.
 function M.lift(alpha: number, flaps: number): (number, boolean)

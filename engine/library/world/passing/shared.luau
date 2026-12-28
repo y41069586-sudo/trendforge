@@ -400,6 +400,12 @@ function M.heads(x: number, side: number): number
 	end
 	return top + rough(x / 70, side / 70, 2) * 12
 end
+-- How clouds look in fair weather and how in a storm: folds, heads, below. They
+-- carry it in their points, a colour laid over them would leave the heads white.
+local tones = {
+	fair = { { 0.72, 0.79, 0.89 }, { 1, 1, 1 }, { 0.74, 0.78, 0.86 } },
+	storm = { { 0.15, 0.17, 0.24 }, { 0.42, 0.45, 0.55 }, { 0.17, 0.19, 0.26 } },
+}
 -- One piece of the layer, seen from above and from below. Height 0 is its middle.
 function M.layer(o: { legs: { Leg }, distance: number, index: number, from: number, to: number, rest: (() -> ())? }): Sheet
 	local start = o.index * M.long
@@ -411,6 +417,12 @@ function M.layer(o: { legs: { Leg }, distance: number, index: number, from: numb
 		local ca, cb = o.legs[a].cover or 0, o.legs[b].cover or 0
 		return ca + (cb - ca) * t
 	end
+	-- Heavier the nearer the storm is.
+	local function tone(x: number, part: number): any
+		local a, b, t = M.meet(o.legs, x, o.distance)
+		local wet = (if o.legs[a].storm then 1 - t else 0) + (if o.legs[b].storm then t else 0)
+		return mix(tones.fair[part], tones.storm[part], wet)
+	end
 	local function top(x: number, side: number, c: number): number
 		return M.heads(x, side) * smooth(0, 0.3, thick(x, side, c)) - 10
 	end
@@ -418,6 +430,7 @@ function M.layer(o: { legs: { Leg }, distance: number, index: number, from: numb
 	for r = 1, rows do
 		local x = start + (r - 1) * deep
 		local c = cover(x)
+		local fold, head = tone(x, 1), tone(x, 2)
 		for _, side in cols do
 			local h = top(x, side, c)
 			local dx = (top(x + 8, side, c) - top(x - 8, side, c)) / 16
@@ -427,7 +440,7 @@ function M.layer(o: { legs: { Leg }, distance: number, index: number, from: numb
 			three(out.at, side, h, start - x)
 			three(out.normal, -dz / long, 1 / long, dx / long)
 			-- Deep folds are blue, heads are white.
-			local color = mix({ 0.72, 0.79, 0.89 }, { 1, 1, 1 }, smooth(-8, 62, h))
+			local color = mix(fold, head, smooth(-8, 62, h))
 			three(out.color, color[1], color[2], color[3])
 		end
 		if o.rest then
@@ -441,7 +454,8 @@ function M.layer(o: { legs: { Leg }, distance: number, index: number, from: numb
 		local hang = -14 - 14 * smooth(0, 0.4, rough((start - z) / 240, x / 240, 2) + 0.2)
 		three(out.at, x, if here[i] then hang else -10, z)
 		three(out.normal, 0, -1, 0)
-		three(out.color, 0.74, 0.78, 0.86)
+		local under = tone(start - z, 3)
+		three(out.color, under[1], under[2], under[3])
 	end
 	local function keep(r: number, c: number): boolean
 		local a = (r - 1) * #cols + c
@@ -452,7 +466,8 @@ function M.layer(o: { legs: { Leg }, distance: number, index: number, from: numb
 	return out
 end
 -- A single cloud: round heads piled up on a flat bottom. About two studs wide.
-function M.puff(seed: number): Sheet
+function M.puff(seed: number, storm: boolean?): Sheet
+	local look = if storm then tones.storm else tones.fair
 	local roll = M.dice(seed * 211 + 9)
 	local heads: { { number } } = { { 0, 0.1, 0, 0.62 } }
 	-- Many small heads on a wide body, piled up in the middle.
@@ -517,7 +532,7 @@ function M.puff(seed: number): Sheet
 			x, y, z, long = 0, if out.at[i * 3 - 1] > 0 then 1 else -1, 0, 1
 		end
 		three(out.normal, x / long, y / long, z / long)
-		local color = mix({ 0.7, 0.76, 0.86 }, { 1, 1, 1 }, smooth(-0.25, 0.4, out.at[i * 3 - 1] + y / long * 0.12))
+		local color = mix(look[1], look[2], smooth(-0.25, 0.4, out.at[i * 3 - 1] + y / long * 0.12))
 		three(out.color, color[1], color[2], color[3])
 	end
 	return out

@@ -20,6 +20,8 @@ import {
   configs,
   measureSheet,
   offSheet,
+  standsOut,
+  unnoticed,
   reviewSheet,
   reviewWorn,
   writeSheet,
@@ -252,4 +254,52 @@ test("a trace on the page has to stand in the world", () => {
   const s = structuredClone(sheets.park);
   s.traces.forEach((t, i) => (t.thing = kinds[i % 4]));
   assert.deepEqual(reviewWorn(s, spec), []);
+});
+
+test("a thing one could use is noticed at night, or named", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "rb-dark-"));
+  try {
+    const file = join(dir, "n.png");
+    const box = (left: number, color: string) => ({
+      input: {
+        create: {
+          width: 60,
+          height: 60,
+          channels: 3 as const,
+          background: color,
+        },
+      },
+      left,
+      top: 240,
+    });
+    await sharp({
+      create: { width: 960, height: 540, channels: 3, background: "#20242c" },
+    })
+      .composite([
+        box(150, "#8a6a30"),
+        box(450, "#242830"),
+        box(750, "#050608"),
+      ])
+      .png()
+      .toFile(file);
+    const at = (name: string, x: number, far = 30) => ({
+      name,
+      x,
+      y: 0.5,
+      r: 0.05,
+      far,
+    });
+    const seen = await standsOut(file, [
+      at("Lit", 180 / 960),
+      at("Grey", 480 / 960),
+      at("Black", 780 / 960),
+      at("FarAway", 780 / 960, 80),
+    ]);
+    const out = unnoticed("act", seen);
+    assert.equal(out.length, 2);
+    assert.match(out[0], /Grey.*30 studs/);
+    assert.match(out[1], /Black.*of 100/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

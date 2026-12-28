@@ -57,14 +57,15 @@ function M.where(list: { any }): Vector3?
 			return one.Position
 		end
 	end
-	for _, one in list do
-		if typeof(one) == "Instance" then
+	for _, any in list do
+		if typeof(any) == "Instance" then
+			local one: Instance = any
 			if one:IsA("BasePart") then
 				return one.Position
 			elseif one:IsA("Model") then
 				return one:GetPivot().Position
 			elseif one:IsA("Player") then
-				local character = (one :: Player).Character
+				local character = one.Character
 				return character and character:GetPivot().Position
 			end
 		end

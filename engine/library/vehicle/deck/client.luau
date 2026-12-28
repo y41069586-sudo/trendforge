@@ -1084,6 +1084,8 @@ function S:Hide(on: boolean)
 end
 local function aboard(on: boolean)
 	ui.gui.Enabled = on
+	-- Between low walls one sees own hands and what they work on, not the roof from outside.
+	player.CameraMaxZoomDistance = if on then S.cfg.close else S.far
 	if on then
 		S.away = false
 		if not S.cfg.stay or state and (state.phase ~= "parked" or state.x > 30) then
@@ -1136,6 +1138,7 @@ function S:Init(cfg: any, ctx: any)
 	S.radio = ctx.systems["audio/voice"]
 	S.feel = ctx.systems["fx/feel"]
 	S.panes = ctx.systems["vehicle/screens"]
+	S.far = player.CameraMaxZoomDistance
 	S.keyset = ctx.systems["vehicle/controls"]
 	S.world = ctx.world
 	S.screens, S.lamps, S.places, S.storms, S.gone = {}, {}, {}, {}, {}

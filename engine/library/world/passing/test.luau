@@ -153,6 +153,20 @@ return function(t: any)
 		t.expect(high > 0.5 and low > -0.45).toBe(true)
 		t.expect(#a.faces / 3 > 800).toBe(true)
 	end)
+	t.test("clouds of a storm are dark from every side", function()
+		local function brightest(sheet: any): number
+			local most = 0
+			for _, c in sheet.color do
+				most = math.max(most, c)
+			end
+			return most
+		end
+		local function of(storm: boolean): any
+			return M.layer({ legs = { leg(0, { cover = 1, storm = storm }) }, distance = 20000, index = 4, from = -1000, to = 1000 })
+		end
+		t.expect(brightest(of(false)) > 0.95 and brightest(of(true)) < 0.6).toBe(true)
+		t.expect(brightest(M.puff(3)) > 0.95 and brightest(M.puff(3, true)) < 0.6).toBe(true)
+	end)
 	t.test("the land falls away faster the higher one is", function()
 		t.expect(M.tall(40)).toBe(40)
 		t.expect(M.tall(60)).toBe(60)

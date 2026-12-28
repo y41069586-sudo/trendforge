@@ -76,7 +76,8 @@ function M.follow(world: any, player: any, r: any, zoom: number, ahead: any?): V
 		people[p.Name] = true
 	end
 	local root = player.Character.PrimaryPart.Position
-	local far = math.max(1, zoom / 21)
+	-- A game may keep the camera close, like in a cabin.
+	local far = math.min(math.max(1, zoom / 21), math.max(0.4, (tonumber(player.CameraMaxZoomDistance) or 128) / 21))
 	local turn = r.CFrame.lookAt(r.Vector3.zero, ahead or M.facing(player, r))
 	local eye = root + turn * (r.Vector3.new(4, 9, 19) * far)
 	local head = root + r.Vector3.new(0, 1.5, 0)

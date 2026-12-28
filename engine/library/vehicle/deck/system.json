@@ -123,6 +123,13 @@
       "default": 0.8,
       "description": "How much it levels itself while somebody is at the wheel"
     },
+    "close": {
+      "type": "number",
+      "min": 6,
+      "max": 60,
+      "default": 11,
+      "description": "Studs between whoever walks on board and their camera. Small cabins need little, a ship with an open deck more"
+    },
     "alone": {
       "type": "number",
       "min": 0,
