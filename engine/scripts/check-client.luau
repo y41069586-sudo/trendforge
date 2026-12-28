@@ -427,7 +427,8 @@ for _, scene in if stage then stage.cfg.scenes else {} do
 		lens = lens or c.what == "eyes" or c.what == "see"
 	end
 	for _ = 1, 13 do
-		if not lens or camera.CameraType == r.Enum.CameraType.Scriptable then
+		-- A camera somebody else held before says nothing about the curtain.
+		if not lens or kind ~= camera.CameraType and camera.CameraType == r.Enum.CameraType.Scriptable then
 			break
 		end
 		world.run(0.1)

@@ -14,6 +14,7 @@ export type Rig = {
 	scale: number, tall: number, act: string, own: string, since: number, step: number, fast: number,
 	last: Vector3, seed: number, from: any, pose: any, turned: number,
 	light: boolean, coat: string?, press: number, still: boolean, driven: boolean, hidden: number, nextTry: number, met: number, count: number,
+	yaw: number, pitch: number, nod: number,
 }
 local figures: { [string]: any } = {}
 local masters: { [string]: { Master } | false } = {}
@@ -248,6 +249,19 @@ function S:Act(thing: any, act: string?)
 		rig.from, rig.turned = rig.pose, now
 	end
 end
+-- Whoever is spoken to or handed something shows that it noticed.
+function S:Nod(at: Vector3)
+	local best: Rig?, near = nil, 6
+	for _, rig in rigs do
+		local far = (rig.root.Position - at).Magnitude - rig.tall * rig.scale * 0.5
+		if far < near and not rig.driven and not rig.figure.stiff and S.rules.minds[rig.act] then
+			best, near = rig, far
+		end
+	end
+	if best then
+		best.nod = os.clock()
+	end
+end
 function S:Rig(model: Instance): Rig?
 	return rigs[model]
 end
@@ -312,6 +326,18 @@ local function live(rig: Rig, now: number, dt: number, me: Vector3?)
 	if share >= 1 then
 		rig.from = nil
 	end
+	-- It has seen you: the head follows, and it nods when you talk to it.
+	if not rig.driven then
+		local yaw, pitch = 0, 0
+		if me then
+			local to = rig.root.CFrame:PointToObjectSpace(me)
+			yaw, pitch = S.rules.regard(rig.act, to.X, to.Y + 1.5 - tall * 0.85, to.Z, 14 + tall)
+		end
+		local ease = math.min(1, dt * 5)
+		rig.yaw += (yaw - rig.yaw) * ease
+		rig.pitch += (pitch - rig.pitch) * ease
+		S.rules.heed(rig.pose, rig.figure.bones, rig.yaw, rig.pitch, now - rig.nod)
+	end
 end
 
 -- Whoever is far away gets the light version of a mesh, it has the same box.
@@ -358,6 +384,7 @@ function S:Dress(model: Instance, name: string, options: any): Rig?
 		act = "idle", own = "", since = os.clock(), step = seed, fast = 0, last = root.Position, seed = seed,
 		from = nil, pose = nil, turned = 0, press = 0, still = o.still == true, driven = o.driven == true,
 		light = light, coat = o.coat, hidden = 0, nextTry = os.clock() + 2 + seed / 4, met = 0, count = 0,
+		yaw = 0, pitch = 0, nod = -10,
 	}
 	rig.act = if rig.way == "walk" or rig.way == "hop" then "idle" else rig.way
 	rig.pose = S.rules.stiff(figure.bones)
@@ -441,6 +468,14 @@ function S:Start()
 				end
 			end
 			task.wait(0.4)
+		end
+	end)
+	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt)
+		local spot = prompt.Parent
+		if spot and spot:IsA("BasePart") then
+			S:Nod(spot.Position)
+		elseif spot and spot:IsA("Attachment") then
+			S:Nod(spot.WorldPosition)
 		end
 	end)
 	local tick = 0

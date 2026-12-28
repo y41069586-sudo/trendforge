@@ -180,6 +180,40 @@ local function arch(k: number): number
 	return sin(clamp(k, 0, 1) * PI)
 end
 
+-- Who stands, sits or waits looks at whoever comes near, as far as a neck turns.
+-- x, y and z lead from the head to the other one, seen by the figure (front -z).
+-- Without anybody in sight the head goes back to where it was.
+function M.regard(act: string, x: number, y: number, z: number, reach: number): (number, number)
+	local flat = math.sqrt(x * x + z * z)
+	if not M.minds[act] or flat > reach or flat < 0.2 then
+		return 0, 0
+	end
+	local yaw = math.deg(math.atan2(-x, -z))
+	-- Nobody has eyes in the back.
+	if math.abs(yaw) > 115 then
+		return 0, 0
+	end
+	return clamp(yaw, -62, 62), clamp(math.deg(math.atan2(y, flat)), -28, 28)
+end
+M.minds = { idle = true, sit = true, guard = true }
+M.nod = 0.7
+-- since: seconds since it was spoken to or met somebody, it nods then.
+function M.heed(out: Pose, bones: { Bone }, yaw: number, pitch: number, since: number)
+	if since >= 0 and since < M.nod then
+		pitch -= 17 * arch(since / M.nod)
+	end
+	if yaw == 0 and pitch == 0 then
+		return
+	end
+	for _, b in bones do
+		local f = out.bones[b.name]
+		if b.role == "head" and f then
+			local own = 1 - math.min(1, math.abs(yaw) / 20)
+			f[4], f[5] = f[4] * own + pitch, f[5] * own + yaw
+			return
+		end
+	end
+end
 -- Seconds of what happens once. Everything else goes on until something new comes.
 M.once = {
 	attack = 0.6, slam = 1.1, cast = 1.1, hurt = 0.4, cheer = 1.6, roar = 1.7, jump = 0.8,

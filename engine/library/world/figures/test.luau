@@ -125,4 +125,27 @@ return function(t: any)
 		t.expect(M.finish("Golden", "SmoothPlastic")).toBe("Metal")
 		t.expect(M.finish("Golden", "Neon")).toBe("Neon")
 	end)
+	t.test("whoever waits looks at you, as far as a neck turns", function()
+		local yaw, pitch = M.regard("idle", -5, 0, -5, 15)
+		t.expect(yaw).toBeCloseTo(45, 0.001)
+		t.expect(pitch).toBe(0)
+		-- The same turn brings the front of the head to that side.
+		t.expect(-math.sin(math.rad(yaw)) < 0).toBe(true)
+		t.expect((M.regard("idle", 9, 0, 1, 15))).toBe(-62)
+		-- Behind it, too far away or busy: nothing.
+		t.expect((M.regard("idle", 1, 0, 9, 15))).toBe(0)
+		t.expect((M.regard("idle", 0, 5, -20, 15))).toBe(0)
+		t.expect((M.regard("die", -5, 0, -5, 15))).toBe(0)
+	end)
+	t.test("the head turns, and it nods when spoken to", function()
+		local head = { { name = "Head", parent = 0, at = { 0, 4, 0 }, side = 0, role = "head", back = false } }
+		local function turned(since: number, yaw: number)
+			local p = M.pose(head, {}, { act = "idle", t = 1, since = 1, step = 0, fast = 0 })
+			M.heed(p, head, yaw, 0, since)
+			return p.bones.Head
+		end
+		t.expect(turned(9, 50)[5]).toBeCloseTo(50, 0.001)
+		t.expect(turned(0.35, 50)[4] < -15).toBe(true)
+		t.expect(turned(9, 50)[4]).toBeCloseTo(0, 0.001)
+	end)
 end
