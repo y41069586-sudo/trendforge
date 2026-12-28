@@ -54,7 +54,12 @@ local function measure(client: any, when: string)
 			end
 			if words then
 				texts += 1
-				local size = if b.scaled then math.min(b.maxText, math.max(b.minText, b.h * 0.42)) else b.textSize
+				-- Scaled words take what fits: the best of one line, two lines and so on.
+				local fits = b.h * 0.42
+				for lines = 1, 6 do
+					fits = math.max(fits, math.min(b.h / (lines * 1.2), b.w * lines / math.max(1, utf8.len(b.text) or 1) / (wide[b.bold] or 0.5) * 0.95))
+				end
+				local size = if b.scaled then math.min(b.maxText, math.max(b.minText, fits)) else b.textSize
 				if size < 12 then
 					complain(`{b.name} has text below 12 pixels on a {s.name}`)
 				end
@@ -416,6 +421,17 @@ for _, scene in if stage then stage.cfg.scenes else {} do
 		part.LocalTransparencyModifier = if part:GetAttribute("Covered") then 1 else 0
 	end
 	stage:Play(scene.name, { name = about.name or "Somebody", text = "7", odds = "1 in 100", model = about.model, scale = about.scale, at = spot + r.Vector3.new(0, -3, -20) })
+	-- Sculpted figures need a moment to dress before the curtain rises.
+	local lens = false
+	for _, c in scene.cues do
+		lens = lens or c.what == "eyes" or c.what == "see"
+	end
+	for _ = 1, 13 do
+		if not lens or camera.CameraType == r.Enum.CameraType.Scriptable then
+			break
+		end
+		world.run(0.1)
+	end
 	world.run(math.min(0.4, scene.seconds / 2))
 	measure(client, "during the scene " .. scene.name)
 	-- Through their own eyes nobody sees themselves standing in the room.

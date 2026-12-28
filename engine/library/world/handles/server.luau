@@ -92,7 +92,19 @@ function S:Start()
 				local turn = thing.first.CFrame.Rotation
 				mark.CFrame = CFrame.new(middle.X, lo.Y + math.min(1.9, (hi.Y - lo.Y) * 0.5), middle.Z) * turn
 			else
-				mark.CFrame = CFrame.new(middle.X, S.rules.mark(lo.Y, hi.Y), middle.Z)
+				-- Between two posts there is only air: the grip sits on what stands nearest.
+				local at = Vector3.new(middle.X, S.rules.mark(lo.Y, hi.Y), middle.Z)
+				local best, least = at, math.huge
+				for _, part in thing.parts do
+					local own, half = part.CFrame:PointToObjectSpace(at), part.Size / 2
+					local on = part.CFrame * Vector3.new(math.clamp(own.X, -half.X, half.X), math.clamp(own.Y, -half.Y, half.Y), math.clamp(own.Z, -half.Z, half.Z))
+					-- Bulbs and flags high above are no handle.
+					local far = (on - at).Magnitude + math.max(0, on.Y - at.Y) * 2
+					if far < least then
+						best, least = on, far
+					end
+				end
+				mark.CFrame = CFrame.new(if least > 2.5 then best else at)
 			end
 			mark:SetAttribute("For", thing.piece)
 			mark.Parent = folder

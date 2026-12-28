@@ -12,6 +12,7 @@ import {
   designGame,
   compose,
   likeness,
+  moduleName,
   pointsOf,
   reviewBlueprint,
   reviewGame,
@@ -76,6 +77,56 @@ test("a map is tried without scenarios that need an unwritten ability", () => {
   assert.equal(unfinished({ ...b, missing: [] }).scenarios.length, 1);
   // The finished game is still built with all of them.
   assert.equal(b.scenarios.length, 1);
+});
+test("a story waits for unwritten work by walking there", () => {
+  const b = structuredClone(sofa.blueprint);
+  const custom = `custom/${moduleName(b.missing[0].id)}`;
+  const step = { text: "Do it", spots: ["There"], signal: "Done", only: "x" };
+  b.systems.push({
+    id: "story/chapters",
+    config: {
+      chapters: [
+        {
+          steps: [
+            { ...step, kind: "wait", system: custom },
+            { ...step, kind: "wait", system: "custom/Ready" },
+          ],
+        },
+      ],
+    },
+  } as never);
+  const told = (x: Blueprint) =>
+    (
+      x.systems.find((s) => s.id === "story/chapters")!.config as {
+        chapters: { steps: Record<string, unknown>[] }[];
+      }
+    ).chapters[0].steps;
+  const [first, second] = told(unfinished(b));
+  assert.deepEqual(first, {
+    text: "Do it",
+    spots: ["There"],
+    range: 8,
+    kind: "reach",
+  });
+  // What is written already is played for real, and the plan itself stays.
+  assert.equal(second.system, "custom/Ready");
+  assert.equal(told(b)[0].kind, "wait");
+});
+test("a story for several players has a place where they meet", () => {
+  const tell = (b: Blueprint, more: string[] = []) => {
+    for (const id of ["story/chapters", ...more])
+      b.systems.push({ id, config: {}, serves: ["special"] } as never);
+  };
+  assert.ok(sofa.concept.players.max > 1);
+  const why = /a story for several players needs core\/departures/;
+  assert.match(
+    refused((b) => tell(b)),
+    why,
+  );
+  assert.doesNotMatch(
+    refused((b) => tell(b, ["core/departures"])),
+    why,
+  );
 });
 test("a blueprint has to say what each part is there for", () => {
   assert.match(

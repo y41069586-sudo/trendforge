@@ -45,11 +45,29 @@ const withThing = (name: string) => {
 test("the last word of a name says what a thing is", () => {
   assert.equal(kindOf("OldPhone2"), "call");
   assert.equal(kindOf("DoorLamp"), undefined);
+  assert.equal(kindOf("ParkBench"), "seat");
+  assert.equal(kindOf("WorkBench"), "store");
   assert.equal(kindOf("FarHouse"), undefined);
   assert.equal(kindOf("BrokenCar"), undefined);
   assert.equal(kindOf("SedanRed"), "vehicle");
   assert.equal(kindOf("FuseBox"), undefined);
   assert.equal(kindOf("WallSwitch"), "switch");
+});
+
+test("an arch is a way through, a gate with wings has to answer", () => {
+  const posts = [
+    "box|-6,6,0|2,12,2|5d452d|Wood",
+    "box|6,6,0|2,12,2|5d452d|Wood",
+  ];
+  const beam = "box|0,13,0|14,2,1|a63a2e|Wood";
+  const wing = "box|-2.5,5,0|5,10,.4|5d452d|Wood";
+  const doors = (lines: string[]) => {
+    const s = withThing("YardGate");
+    s.world!.site!.models!.YardGate = lines;
+    return usables(s).filter((u) => u.model === "YardGate").length;
+  };
+  assert.equal(doors([...posts, beam]), 0);
+  assert.equal(doors([...posts, beam, wing]), 1);
 });
 
 test("dead switch, empty house and a plane without a cockpit are named one by one", () => {

@@ -63,7 +63,15 @@ const loose =
 export function kindOf(name: string): Kind | undefined {
   const w = wordsOf(name);
   if (scenery.test(w[0] ?? "")) return;
-  const main = w.filter((x) => !loose.test(x)).at(-1) ?? "";
+  const named = w.filter((x) => !loose.test(x));
+  const main = named.at(-1) ?? "";
+  // Nobody sits down on a workbench, it has a drawer and tools on it.
+  if (
+    main === "bench" &&
+    /^(?:work|tool|lab|test|saw|planing)$/.test(named.at(-2) ?? "")
+  )
+    return "store";
+  if (main === "workbench") return "store";
   return kinds.find(([, r]) => r.test(main))?.[0];
 }
 
@@ -114,6 +122,8 @@ export function usables(spec: GameSpec): Usable[] {
     for (const p of (r.area.set ?? []) as Placed[]) {
       const kind = kindOf(p.model);
       if (!kind || (p.y ?? 0) > reach.high) continue;
+      // An arch without wings is a way through, there is nothing to open.
+      if (kind === "door" && openWay(site.models?.[p.model] ?? [])) continue;
       const size = reachOf(site.models?.[p.model] ?? []) * (p.scale ?? 1);
       const answer = answers.find((a) => a.model === p.model);
       const large = ["vehicle", "house", "door"].includes(kind);
@@ -140,6 +150,28 @@ export function usables(spec: GameSpec): Usable[] {
     }
   }
   return [...out.values()];
+}
+/** Whether one walks upright through the middle of it. */
+export function openWay(lines: string[]): boolean {
+  let wide = 0;
+  for (const l of lines) {
+    const [, at, size, , , turn] = l.split("|");
+    const p = at?.split(",").map(Number) ?? [];
+    const s = size?.split(",").map(Number) ?? [];
+    if (p.length < 3 || s.length < 3) continue;
+    // A turned board reaches further to the side, never less than this.
+    const yaw = ((Number(turn?.split(",")[1]) || 0) * Math.PI) / 180;
+    const half =
+      (Math.abs(Math.cos(yaw)) * s[0] + Math.abs(Math.sin(yaw)) * s[2]) / 2;
+    wide = Math.max(wide, Math.abs(p[0]) + half);
+    if (
+      Math.abs(p[0]) - half < 1.5 &&
+      p[1] - s[1] / 2 < 6 &&
+      p[1] + s[1] / 2 > 0.8
+    )
+      return false;
+  }
+  return wide > 3;
 }
 /** From the middle of a model to its nearer side. */
 function reachOf(lines: string[]): number {
