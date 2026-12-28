@@ -5,11 +5,11 @@ import { D3, DOCS } from "./partA";
 
 type P = { t: number };
 /** Roblox Studio as in the Roblox documentation: toolbar and place are real pictures */
-const Studio = ({ place = "base.jpg", children }: { place?: string; children?: React.ReactNode }) => <Card x={960} y={540} w={1760} h={1000} r={22} c="#191a1f"><Real n="real/toolbar.png" x={0} y={0} w={1760} h={124.7} /><div style={{ position: "absolute", left: 0, right: 0, top: 125, bottom: 0, overflow: "hidden" }}><Real n={`real/${place}`} x={0} y={-60} w={1760} h={990} />{children}</div></Card>;
-const Docs = ({ t, a, b }: P & { a: number; b: number }) => <Txt x={0} w={1880} y={1030} align="right" size={24} color="#cfe4ff" o={0.75 * Math.min(settle(t, a, 0.5), 1 - glide(t, b, b + 0.3))}>{DOCS}</Txt>;
+export const Studio = ({ place = "base.jpg", children }: { place?: string; children?: React.ReactNode }) => <Card x={960} y={540} w={1760} h={1000} r={22} c="#191a1f"><Real n="real/toolbar.png" x={0} y={0} w={1760} h={124.7} /><div style={{ position: "absolute", left: 0, right: 0, top: 125, bottom: 0, overflow: "hidden" }}><Real n={`real/${place}`} x={0} y={-60} w={1760} h={990} />{children}</div></Card>;
+export const Docs = ({ t, a, b }: P & { a: number; b: number }) => <Txt x={0} w={1880} y={1030} align="right" size={24} color="#cfe4ff" o={0.75 * Math.min(settle(t, a, 0.5), 1 - glide(t, b, b + 0.3))}>{DOCS}</Txt>;
 const Icon = ({ n }: { n: string }) => <Tile n={n} x={960} y={370} s={330} />;
 /** tile that rises */
-const Pop = ({ t, a, ...r }: P & { a: number } & React.ComponentProps<typeof Tile>) => { const k = settle(t, a, 0.75); return t < a ? null : <div style={{ position: "absolute", inset: 0, transform: `translateY(${((1 - k) * 70).toFixed(1)}px)`, opacity: clamp(k * 1.6) }}><Tile {...r} /></div>; };
+export const Pop = ({ t, a, ...r }: P & { a: number } & React.ComponentProps<typeof Tile>) => { const k = settle(t, a, 0.75); return t < a ? null : <div style={{ position: "absolute", inset: 0, transform: `translateY(${((1 - k) * 70).toFixed(1)}px)`, opacity: clamp(k * 1.6) }}><Tile {...r} /></div>; };
 
 /* ------------------------------------------------------------ step 3 */
 export function StepThree({ t }: P) {

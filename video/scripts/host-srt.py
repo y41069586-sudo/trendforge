@@ -1,6 +1,7 @@
 """Subtitles of the film Host from the spoken word times: python3 scripts/host-srt.py <out.srt>"""
-import json, sys
-W = json.load(open("src/host/words.json")); out, cur = [], []
+import json, os, sys
+SRC = f"src/{os.environ.get('FILM', 'host')}"  # FILM=cat for the cat film
+W = json.load(open(f"{SRC}/words.json")); out, cur = [], []
 def ts(t): m = round(t * 1000); return f"{m // 3600000:02}:{m // 60000 % 60:02}:{m // 1000 % 60:02},{m % 1000:03}"
 def flush():
     if cur: out.append((cur[0]["s"], cur[-1]["e"], " ".join(w["w"] for w in cur))); cur.clear()

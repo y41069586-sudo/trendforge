@@ -8,17 +8,22 @@ import type React from "react";
 import { continueRender, delayRender, Img, staticFile } from "remotion";
 import RAW from "./words.json";
 
-export const WORDS = RAW as { w: string; s: number; e: number }[];
+type Spoken = { w: string; s: number; e: number }[];
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-const N = WORDS.map((w) => norm(w.w));
-const index = (phrase: string, nth: number) => {
-  const p = phrase.split(/\s+/).map(norm).filter(Boolean);
-  for (let i = 0; i <= N.length - p.length; i++) if (p.every((x, j) => N[i + j] === x) && --nth === 0) return i;
-  throw new Error(`not spoken: ${phrase}`);
-};
-/** film time of the k-th word of a spoken phrase, same rule as say() in mascot/host.py */
-export const say = (phrase: string, k = 0, nth = 1) => WORDS[index(phrase, nth) + k].s;
-export const LAST = WORDS[WORDS.length - 1].e;
+/** the spoken words of a film: the time of a phrase, and type that appears with the voice */
+export function voiceOf(raw: unknown) {
+  const WORDS = raw as Spoken, N = WORDS.map((w) => norm(w.w));
+  const index = (phrase: string, nth: number) => {
+    const p = phrase.split(/\s+/).map(norm).filter(Boolean);
+    for (let i = 0; i <= N.length - p.length; i++) if (p.every((x, j) => N[i + j] === x) && --nth === 0) return i;
+    throw new Error(`not spoken: ${phrase}`);
+  };
+  /** film time of the k-th word of a spoken phrase, same rule as say() in mascot/host.py */
+  const say = (phrase: string, k = 0, nth = 1) => WORDS[index(phrase, nth) + k].s;
+  const Say = (q: SayProps) => SayWords({ ...q, WORDS, index });
+  return { WORDS, index, say, Say, LAST: WORDS[WORDS.length - 1].e };
+}
+export const { WORDS, say, Say, LAST } = voiceOf(RAW);
 
 export const INK = "#17181c", SOFT = "#7b7f8c", BLUE = "#0a6fe0", SKY = "#83c3ff", RED = "#e5342b", CREAM = "#faf9f7", SANS = '"InterV", sans-serif', SERIF = '"NewsreaderV", serif';
 export const LIFT = "0 50px 90px -30px rgba(10,20,50,0.40), 0 14px 34px rgba(10,20,50,0.13)";
@@ -72,7 +77,8 @@ export const dive = (t: number, a: number, b: number, p: number[], S: number) =>
 
 /* ------------------------------------------------------------ type */
 /** Words come into focus when they are spoken. "/" = new line, *word* = serif italic. y = top of the first line; p = spoken words if they differ; a + gap = own times */
-export function Say({ t, show, p, nth = 1, size = 124, x = 960, y, align = "center", out = 1e9, a, gap = 0.09, on = "white", lh = 1.06, weight = 780, color, accent, lead = 0.12 }: { t: number; show: string; p?: string; nth?: number; size?: number; x?: number; y: number; align?: "center" | "left"; out?: number; a?: number; gap?: number; on?: Stage; lh?: number; weight?: number; color?: string; accent?: string; lead?: number }) {
+type SayProps = { t: number; show: string; p?: string; nth?: number; size?: number; x?: number; y: number; align?: "center" | "left"; out?: number; a?: number; gap?: number; on?: Stage; lh?: number; weight?: number; color?: string; accent?: string; lead?: number };
+function SayWords({ t, show, p, nth = 1, size = 124, x = 960, y, align = "center", out = 1e9, a, gap = 0.09, on = "white", lh = 1.06, weight = 780, color, accent, lead = 0.12 , WORDS, index }: SayProps & { WORDS: Spoken; index: (p: string, nth: number) => number }) {
   const rows = show.split(" / ").map((r) => r.split(" ")), i0 = a === undefined ? index(p ?? show.replace(/[*/]/g, " "), nth) : 0, first = a ?? WORDS[i0].s;
   if (t < first - lead || t > out + 0.05) return null;
   let n = 0, hot = false;
@@ -104,11 +110,17 @@ export const Pill = ({ t, a, b = 1e9, x, y, children, size = 34, c = "#fff", col
 
 /* ------------------------------------------------------------ footage */
 /** first and last picture (30 a second) of every shot of mascot/host.py, see SHOTS there */
-const RANGE: Record<string, [number, number]> = { hookA: [0, 121], hookB: [122, 170], hookC: [171, 650], clay: [510, 650], room1: [469, 600], room2: [3268, 3584], build: [5540, 5841], grows: [5836, 6122], pals: [6396, 6444], bug: [6580, 6994], fixed: [7141, 7258], coin: [7568, 7830], friend: [8297, 8547], room3: [9024, 9264] };
-const pic = (n: string, t: number) => Math.min(RANGE[n][1], Math.max(RANGE[n][0], Math.floor(t * 30 + 0.001)));
-export const Foot = ({ n, t, s = 1, x = 50, y = 50 }: { n: string; t: number; s?: number; x?: number; y?: number }) => <Img src={staticFile(`props/host/${n}_${String(pic(n, t)).padStart(5, "0")}.webp`)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: `${x}% ${y}%`, transform: s !== 1 ? `scale(${s})` : undefined, transformOrigin: `${x}% ${y}%` }} />;
-/** the colours of the footage as a soft glow behind it */
-export const Glow = ({ n, t, o = 0.5 }: { n: string; t: number; o?: number }) => { const f = pic(n, t); return <Img src={staticFile(`props/host/glow/${n}_${String(f - ((f - RANGE[n][0]) % 6)).padStart(5, "0")}.webp`)} style={{ position: "absolute", left: -200, top: -120, width: 2320, height: 1320, maxWidth: "none", opacity: o * 0.62, filter: "saturate(1.5) brightness(0.75)" }} />; };
+type Range = Record<string, [number, number]>;
+/** the pictures of a film: dir = folder in public/props, R = first and last picture of every shot */
+export function footageOf(dir: string, R: Range) {
+  const pic = (n: string, t: number) => Math.min(R[n][1], Math.max(R[n][0], Math.floor(t * 30 + 0.001)));
+  const Foot = ({ n, t, s = 1, x = 50, y = 50, style }: { n: string; t: number; s?: number; x?: number; y?: number; style?: React.CSSProperties }) => <Img src={staticFile(`props/${dir}/${n}_${String(pic(n, t)).padStart(5, "0")}.webp`)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: `${x}% ${y}%`, transform: s !== 1 ? `scale(${s})` : undefined, transformOrigin: `${x}% ${y}%`, ...style }} />;
+  /** the colours of the footage as a soft glow behind it */
+  const Glow = ({ n, t, o = 0.5 }: { n: string; t: number; o?: number }) => { const f = pic(n, t); return <Img src={staticFile(`props/${dir}/glow/${n}_${String(f - ((f - R[n][0]) % 6)).padStart(5, "0")}.webp`)} style={{ position: "absolute", left: -200, top: -120, width: 2320, height: 1320, maxWidth: "none", opacity: o * 0.62, filter: "saturate(1.5) brightness(0.75)" }} />; };
+  return { Foot, Glow };
+}
+/** see SHOTS in mascot/host.py */
+export const { Foot, Glow } = footageOf("host", { hookA: [0, 121], hookB: [122, 170], hookC: [171, 650], clay: [510, 650], room1: [469, 600], room2: [3268, 3584], build: [5540, 5841], grows: [5836, 6122], pals: [6396, 6444], bug: [6580, 6994], fixed: [7141, 7258], coin: [7568, 7830], friend: [8297, 8547], room3: [9024, 9264] });
 /** rounded picture; x, y = middle */
 export const Card = ({ x, y, w, h, r = 36, k = 1, o = 1, c = "#fff", children, z, style, shadow = LIFT }: { x: number; y: number; w: number; h: number; r?: number; k?: number; o?: number; c?: string; children?: React.ReactNode; z?: number; style?: React.CSSProperties; shadow?: string }) => o <= 0.002 || k <= 0.002 ? null : (
   <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, borderRadius: r, background: c, boxShadow: shadow, overflow: "hidden", transform: k !== 1 ? `scale(${k})` : undefined, opacity: o, zIndex: z, fontFamily: SANS, color: INK, ...style }}>{children}</div>

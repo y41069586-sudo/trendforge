@@ -1,4 +1,5 @@
 import { Host, HOST_DURATION } from "./host/Host";
+import { Cat, CAT_DURATION } from "./cat/Cat";
 import { CakeThumb } from "./cake/Thumb";
 import { DOG_DURATION, Dog } from "./dog/Dog";
 import { CAKE_DURATION, Cake } from "./cake/Cake";
@@ -126,6 +127,7 @@ export function RemotionRoot() {
       <Composition id="KeyboardEmpire" component={Keys} durationInFrames={KEYS_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true }} />
       <Composition id="CakeThumb" component={CakeThumb} durationInFrames={3} fps={30} width={1920} height={1080} />
       <Composition id="CakeStreet" component={Cake} durationInFrames={CAKE_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true }} />
+      <Composition id="Cat" component={Cat} durationInFrames={CAT_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true, blur: 5 }} />
       <Composition id="Host" component={Host} durationInFrames={HOST_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true, blur: 5 }} />
       <Composition id="Dog" component={Dog} durationInFrames={DOG_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true }} />
       <Composition id="VolcanoThumb" component={VolcanoThumb} durationInFrames={4} fps={60} width={1920} height={1080} />
