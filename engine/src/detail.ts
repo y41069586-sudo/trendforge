@@ -79,7 +79,9 @@ export function thingAt(spec: GameSpec, area: string, spot: string) {
   const here = room && at(room);
   if (!here) return;
   const models = modelsOf(spec);
-  let best: { name: string; far: number; side: number } | undefined;
+  let best:
+    | { name: string; far: number; side: number; flat: boolean }
+    | undefined;
   for (const p of (room.area?.set ?? []) as Placed[]) {
     const lines = models[p.model];
     if (!lines) continue;
@@ -89,9 +91,15 @@ export function thingAt(spec: GameSpec, area: string, spot: string) {
     const far =
       Math.hypot(p.at[0] - here[0], p.at[1] - here[1]) -
       Math.min(wide, deep) / 2;
-    if (far < 3.5 && (!best || far < best.far))
+    // Boards and rails on the ground only count where nothing stands on them.
+    const flat = high < 1;
+    if (
+      far < 3.5 &&
+      (!best || (flat === best.flat ? far < best.far : best.flat))
+    )
       best = {
         name: p.model,
+        flat,
         far,
         // Degrees to the right of where the spot itself looks.
         side: Math.round(

@@ -5,7 +5,13 @@
  */
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
@@ -82,8 +88,8 @@ export function closeShots(spec: GameSpec): Shot[] {
       ? [
           {
             name: "at-" + spot,
-            shows: `Players walk up to ${thing.name} here: "${text}"`,
-            moment: `at:${spot}@${thing.side}`,
+            shows: `Players walk up to ${thing.flat ? spot : thing.name} here: "${text}"`,
+            moment: atThing(spot, thing),
           },
         ]
       : [];
@@ -98,7 +104,7 @@ export function closeShots(spec: GameSpec): Shot[] {
         close.push({
           name: "at-" + spot,
           shows: `Players walk up to ${thing.name} here and use it`,
-          moment: `at:${spot}@${thing.side}`,
+          moment: atThing(spot, thing),
         });
       }
   // Spread over the whole game when there are more than fit.
@@ -108,6 +114,10 @@ export function closeShots(spec: GameSpec): Shot[] {
   return out;
 }
 export const maxClose = 6;
+
+/** From the side the thing lies on. What lies on the ground says nothing about it. */
+const atThing = (spot: string, thing: { side: number; flat: boolean }) =>
+  thing.flat ? `at:${spot}` : `at:${spot}@${thing.side}`;
 
 /** Before anybody plays: the loading screen, the first picture, the lobby. */
 function arrivalShots(spec: GameSpec): Shot[] {
@@ -371,27 +381,45 @@ export async function photograph(
   const pictures: Picture[] = [];
   // One run of the game serves everything that needs no launch.
   const groups = [
-    shots.filter((s) => !s.zone && !s.moment.startsWith("film:")),
+    shots.filter((s) => !s.zone && !/^(film|hands):/.test(s.moment)),
     // A film shows the first seconds after joining, nothing may happen before it.
     shots.filter((s) => s.moment.startsWith("film:")),
+    // A story played from the lobby on, from the first thing somebody touches.
+    shots.filter((s) => s.moment.startsWith("hands:")),
     ...shots.filter((s) => s.zone).map((s) => [s]),
   ].filter((g) => g.length);
   const drawn: (() => Promise<void>)[] = [];
   let broken = "";
   const queue = groups.map((group, i) => async () => {
     const base = join(dir, `run${i}.json`);
+    const played = group[0].moment.startsWith("hands:");
+    const reel = join(dir, `run${i}`);
+    if (played) {
+      rmSync(reel, { recursive: true, force: true });
+      mkdirSync(reel);
+    }
     await run(
       "lune",
-      [
-        "run",
-        "scripts/live.luau",
-        place,
-        base,
-        "3",
-        group.map((s) => s.moment).join(","),
-        String(group[0].zone ?? 1),
-        "2.6",
-      ],
+      played
+        ? [
+            "run",
+            "scripts/check-story.luau",
+            place,
+            "solo",
+            "film",
+            reel,
+            "hands",
+          ]
+        : [
+            "run",
+            "scripts/live.luau",
+            place,
+            base,
+            "3",
+            group.map((s) => s.moment).join(","),
+            String(group[0].zone ?? 1),
+            "2.6",
+          ],
       {
         ...at,
         env: {
@@ -406,10 +434,9 @@ export async function photograph(
     });
     for (const s of group)
       drawn.push(async () => {
-        const seen = join(
-          dir,
-          `run${i}-${s.moment.replaceAll(/[:@]/g, "-")}.json`,
-        );
+        const seen = played
+          ? join(reel, s.name + ".json")
+          : join(dir, `run${i}-${s.moment.replaceAll(/[:@]/g, "-")}.json`);
         // A game may lack the window or area, then there is nothing to show.
         if (!existsSync(seen)) return;
         const file = join(dir, s.name + ".png");

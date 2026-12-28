@@ -386,6 +386,22 @@ export function reviewBlueprint(
     };
   const b = parsed.data;
   const findings: string[] = [];
+  // What the engine learned in an earlier try is there by now, it is used.
+  for (const m of b.missing) {
+    const known = abilities.find((a) => a.id === m.id);
+    if (!known) continue;
+    if (!b.use.some((u) => u.id === m.id))
+      b.use.push({
+        id: m.id,
+        serves: m.serves,
+        tune: Object.fromEntries(
+          Object.entries(m.tune)
+            .filter(([key]) => known.tune[key])
+            .map(([key, t]) => [key, t.value]),
+        ),
+      });
+  }
+  b.missing = b.missing.filter((m) => !abilities.some((a) => a.id === m.id));
   const points = Object.keys(pointsOf(concept));
   const claims: [string, string[]][] = [
     ...b.decisions.map((d, i) => [`decisions.${i}`, d.serves] as const),
@@ -477,9 +493,6 @@ export function reviewBlueprint(
         findings.push(`use ${u.id}: tune has no ${strange.join(", ")}`);
     }
   }
-  for (const m of b.missing)
-    if (abilities.some((a) => a.id === m.id))
-      findings.push(`missing: ${m.id} exists already, list it in use`);
 
   const played = new Set([
     ...b.scenarios.map((s) => s.name),
@@ -1181,7 +1194,7 @@ async function drawMap(
     const findings = parsed.success
       ? [
           ...(await stands(world)),
-          ...plainThings(parsed.data),
+          ...plainThings(parsed.data, o.core?.spec.world),
           ...looseWords(parsed.data),
         ]
       : parsed.error.issues

@@ -70,6 +70,18 @@ test("blueprints of both games serve every point of their concept", () => {
   }
 });
 
+test("what an earlier try learned is used, nobody has to say so again", () => {
+  const { findings, blueprint } = reviewBlueprint(
+    structuredClone(sofa.blueprint),
+    sofa.concept,
+    abilities,
+  );
+  assert.deepEqual(findings, []);
+  assert.deepEqual(blueprint!.missing, []);
+  const used = blueprint!.use.find((u) => u.id === "team-throw")!;
+  assert.deepEqual(used.serves, sofa.blueprint.missing[0].serves);
+});
+
 test("a map is tried without scenarios that need an unwritten ability", () => {
   const b = structuredClone(sofa.blueprint);
   b.scenarios = structuredClone(sofa.spec.scenarios ?? []).slice(0, 1);

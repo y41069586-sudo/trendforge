@@ -8,6 +8,8 @@
 -- for the first time and when, like scripts/stranger.luau does for other games.
 -- "film <folder> <from-to,from-to>" writes ten pictures for every second between,
 -- as p sees them: over the shoulder, out of a hiding place or in a scene.
+-- "film <folder> hands" writes film-1 to film-10, one picture a second from the
+-- moment on at which p does something with their hands for the first time.
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
@@ -72,8 +74,8 @@ local function tell(kind: string, what: string)
 end
 do
 	local use = world.use
-	world.use = function(who: any, part: any): boolean
-		local ok = use(who, part)
+	world.use = function(who: any, part: any, ...): boolean
+		local ok = use(who, part, ...)
 		if ok then
 			answer()
 			local prompt = part:FindFirstChildOfClass("ProximityPrompt")
@@ -238,6 +240,16 @@ if film then
 		end
 	end
 	local folder, parts = process.args[film + 1], {}
+	local hands, begun, taken = process.args[film + 2] == "hands", math.huge, 0
+	if hands then
+		local use = world.use
+		world.use = function(who: any, part: any, ...): boolean
+			if who == p and story:Now() and begun == math.huge then
+				begun = world.now
+			end
+			return use(who, part, ...)
+		end
+	end
 	for from, to in process.args[film + 2]:gmatch("([%d%.]+)%-([%d%.]+)") do
 		table.insert(parts, { tonumber(from) :: number, tonumber(to) :: number })
 	end
@@ -282,13 +294,17 @@ if film then
 		for _, part in parts do
 			wanted = wanted or world.now >= part[1] and world.now < part[2]
 		end
+		if hands and taken < 10 and world.now >= begun + taken then
+			wanted = true
+			taken += 1
+		end
 		if not wanted then
 			return
 		end
 		if not own and camera.CameraType ~= r.Enum.CameraType.Scriptable then
 			frame = eyes.follow(world, p, r, p:GetAttribute("StartZoom") or 0, ahead).frame
 		end
-		reader.write(string.format("%s/%05d.json", folder, math.round(world.now * 10)), {
+		reader.write(if hands then `{folder}/film-{taken}.json` else string.format("%s/%05d.json", folder, math.round(world.now * 10)), {
 			client = client,
 			film = true,
 			wide = 1280,
@@ -340,7 +356,8 @@ if film then
 				ahead = if ahead.Magnitude < 0.05 then goal.Unit else ahead.Unit
 			end
 			shoot()
-			if world.now > last + 1 then
+			local over = if hands then taken == 10 else world.now > last + 1
+			if over then
 				print("RISEBRICK_FILM")
 				process.exit(0)
 			end

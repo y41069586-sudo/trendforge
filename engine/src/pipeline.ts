@@ -1656,9 +1656,11 @@ export async function generate(
             {
               place: build.placeFile!,
               spec,
-              scenario: design.blueprint.missing.find((m) =>
-                m.serves.includes("core"),
-              )?.scenarios[0],
+              scenario:
+                design.blueprint.missing.find((m) => m.serves.includes("core"))
+                  ?.scenarios[0] ??
+                design.blueprint.proof.find((p) => p.point === "core")
+                  ?.scenario,
               ...(studio.take?.numbers
                 ? { tried: tellNumbers(studio.take.numbers) }
                 : {}),

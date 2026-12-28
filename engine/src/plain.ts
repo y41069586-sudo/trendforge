@@ -192,8 +192,16 @@ export function blockedWays(
   }
   return out;
 }
-/** What to change on the map of a concept, one line per model or building. */
-export function plainThings(w: World): string[] {
+/**
+ * What to change on the map of a concept, one line per model or building. An
+ * approved core stays as it is: what was already so there is no finding, also
+ * when the engine learned a new rule in the meantime.
+ */
+export function plainThings(w: World, approved?: World): string[] {
+  const known = approved?.site ? plainThings(approved) : [];
+  return findPlain(w).filter((line) => !known.includes(line));
+}
+function findPlain(w: World): string[] {
   const out: string[] = [];
   const models = w.site?.models ?? {};
   const told = new Set<string>();

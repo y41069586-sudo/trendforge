@@ -498,6 +498,15 @@ for name in wanted do
 		world.run(1.5)
 		local eye = mark.Position + r.Vector3.new(0, 1.15, 0)
 		local frame = r.CFrame.lookAt(eye, eye + mark.CFrame.Rotation * r.Vector3.new(0, -0.2, -1))
+		-- What hangs high is seen from the ground, not by somebody who floats there.
+		local function stood(way: any, back: number): any
+			local from = eye + way * math.clamp(back - 1, 2, 5) + r.Vector3.new(0, 0.4, 0)
+			local ground = world.ray(from, r.Vector3.new(0, -40, 0), nil)
+			if ground then
+				from = r.Vector3.new(from.X, math.min(from.Y, ground.Position.Y + 4.6), from.Z)
+			end
+			return r.CFrame.lookAt(from, mark.Position + r.Vector3.new(0, 0.2, 0) - way * 4)
+		end
 		if how == "seat" then
 			-- Screens and levers only live once somebody sits there.
 			pcall(world.use, me, mark)
@@ -508,7 +517,7 @@ for name in wanted do
 			local way = mark.CFrame.Rotation * r.CFrame.Angles(0, -math.rad(tonumber(side) :: number), 0) * r.Vector3.new(0, 0, 1)
 			local hit = world.ray(mark.Position, way * 8, nil)
 			local back = if hit then (hit.Position - mark.Position).Magnitude else 8
-			frame = r.CFrame.lookAt(eye + way * math.clamp(back - 1, 2, 5) + r.Vector3.new(0, 0.4, 0), mark.Position + r.Vector3.new(0, 0.2, 0) - way * 4)
+			frame = stood(way, back)
 		else
 			-- Free behind the eyes and something close before them: there one stands.
 			local best = -math.huge
@@ -526,7 +535,7 @@ for name in wanted do
 				local score = math.min(back, 7) - free(-way) - (if floor(way, back) then 0 else 30)
 				if back > 2 and score > best then
 					best = score
-					frame = r.CFrame.lookAt(eye + way * math.clamp(back - 1, 2, 5) + r.Vector3.new(0, 0.4, 0), mark.Position + r.Vector3.new(0, 0.2, 0) - way * 4)
+					frame = stood(way, back)
 				end
 			end
 		end

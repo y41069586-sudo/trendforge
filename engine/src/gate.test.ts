@@ -86,6 +86,15 @@ test("the film shows ten seconds of the scenario that proves the core", () => {
   assert.equal(film[9].moment, "film:1@99");
 });
 
+test("a story is filmed as it is played, not as a scenario starts it", () => {
+  const story = {
+    ...spec,
+    systems: [...spec.systems, { id: "story/chapters", config: {} }],
+  } as typeof spec;
+  const film = filmOf(story, spec.scenarios![0].name);
+  assert.deepEqual([film.length, film[0].moment], [10, "hands:1"]);
+});
+
 test("whoever looks first gets no hint, whoever judges sees no picture", () => {
   const asked = viewerRequest([
     { name: "film-1", shows: "The crew mends the wing", file: "a.png" },

@@ -153,3 +153,20 @@ test("nothing stands in the middle of a boardwalk, a gate at its end may", () =>
     1,
   );
 });
+
+test("an approved core is not measured again with rules learned later", () => {
+  const bare = { House: wall() };
+  const core = world([at("House", 0, 0)], bare);
+  assert.notDeepEqual(plainThings(core), []);
+  assert.deepEqual(plainThings(core, core), []);
+  // What comes around it is new and has to hold.
+  const grown = world([at("House", 0, 0), at("Barn", 60, 0)], {
+    ...bare,
+    Barn: wall(),
+  });
+  const found = plainThings(grown, core);
+  assert.ok(
+    found.length > 0 && found.every((l) => l.includes("Barn")),
+    found.join(),
+  );
+});

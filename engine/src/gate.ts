@@ -28,8 +28,18 @@ const line = (min: number, max: number) => z.string().trim().min(min).max(max);
 
 /** What a new player goes through first. Its first person is the one one sees. */
 const first = /^first seconds/i;
-/** One picture a second of the first seconds, otherwise of the core action. */
+/**
+ * One picture a second of the first seconds, otherwise of the core action. A
+ * story is filmed as it is really played, from the first thing one touches: a
+ * scenario puts its player into the world and the lobby still talks to them.
+ */
 export function filmOf(spec: GameSpec, scenario?: string): Shot[] {
+  if (spec.systems.some((s) => s.id === "story/chapters"))
+    return Array.from({ length: 10 }, (_, i) => ({
+      name: `film-${i + 1}`,
+      shows: `Second ${i + 1} of play`,
+      moment: `hands:${i + 1}`,
+    }));
   const list = spec.scenarios ?? [];
   const opening = list.findIndex((s) => first.test(s.name));
   const n = Math.max(
@@ -271,6 +281,8 @@ export function judge(
     dead: string[];
     /** Numbers of the version that was tried before the build. */
     tried?: string;
+    /** The map of the approved core around which it was built. */
+    approved?: GameSpec["world"];
   },
 ): Passed {
   const { viewer, judged, place } = looks;
@@ -286,7 +298,7 @@ export function judge(
     again.because += `. As a toy before the build: ${counted.tried}`;
   const rough = [
     ...roughThings(spec),
-    ...(spec.world?.site ? plainThings(spec.world) : []),
+    ...(spec.world?.site ? plainThings(spec.world, counted.approved) : []),
   ];
   const lost = viewer
     ? viewer.blocks.map((b) => `${b.thing} (${b.picture})`)
@@ -422,7 +434,10 @@ export function tellGate(all: Passed[], german: boolean): string {
 
 /** One time through the gate: takes the pictures, asks three people, counts. */
 export async function goThrough(
-  o: Pick<Studio, "concept" | "ask" | "local" | "save" | "dir" | "bar">,
+  o: Pick<
+    Studio,
+    "concept" | "ask" | "local" | "save" | "dir" | "bar" | "core"
+  >,
   game: { place: string; spec: GameSpec; scenario?: string; tried?: string },
   round: number,
 ): Promise<Passed> {
@@ -489,6 +504,7 @@ export async function goThrough(
     visits,
     ...(broken ? { broken } : {}),
     dead: dead(game.spec),
+    ...(o.core ? { approved: o.core.spec.world } : {}),
     ...(game.tried ? { tried: game.tried } : {}),
   });
   o.save(`gate-${round}.json`, { ...passed, looks });
