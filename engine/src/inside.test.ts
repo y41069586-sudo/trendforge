@@ -54,6 +54,15 @@ test("the last word of a name says what a thing is", () => {
   assert.equal(kindOf("WallSwitch"), "switch");
 });
 
+test("what stands above the eyes on a shelf is decoration", () => {
+  const radio = (y: number) => {
+    const s = withThing("OldRadio");
+    (s.world!.rooms[0].area!.set!.at(-1) as { y?: number }).y = y;
+    return usables(s).filter((u) => u.model === "OldRadio").length;
+  };
+  assert.deepEqual([radio(3), radio(5.6)], [1, 0]);
+});
+
 test("an arch is a way through, a gate with wings has to answer", () => {
   const posts = [
     "box|-6,6,0|2,12,2|5d452d|Wood",

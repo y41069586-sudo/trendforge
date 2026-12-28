@@ -129,6 +129,69 @@ export function bareSides(lines: readonly Line[], k = 1) {
     return { side, square: most };
   });
 }
+/** What one walks on by its name. Whatever stands in the middle of it is in the way. */
+const ways = /(?:walk|path|bridge|pier|jetty|gangway|ramp)s?(?:[A-Z]|\d+)?$/i;
+type Laid = {
+  model: string;
+  at: readonly number[];
+  turn: number;
+  scale: number;
+  y: number;
+};
+/** Things that stand in the middle of a boardwalk, a path or a bridge. */
+export function blockedWays(
+  set: readonly Laid[],
+  models: Record<string, readonly Line[]>,
+): string[] {
+  const out: string[] = [];
+  const turned = (x: number, z: number, deg: number) => {
+    const t = (deg * Math.PI) / 180;
+    return [
+      x * Math.cos(t) - z * Math.sin(t),
+      x * Math.sin(t) + z * Math.cos(t),
+    ];
+  };
+  for (const w of set) {
+    const flat = ways.test(w.model)
+      ? boxes(models[w.model], w.scale).filter((b) => b.to[1] < 2.5)
+      : [];
+    if (!flat.length) continue;
+    const lo = [0, 2].map((i) => Math.min(...flat.map((b) => b.from[i])));
+    const hi = [0, 2].map((i) => Math.max(...flat.map((b) => b.to[i])));
+    const long = hi[0] - lo[0] > hi[1] - lo[1] ? 0 : 1;
+    // Only what has a direction is a way, and at its ends a door may stand.
+    // What is as wide as a hall is a floor.
+    if (hi[1 - long] - lo[1 - long] > 20) continue;
+    if (hi[long] - lo[long] < 1.4 * (hi[1 - long] - lo[1 - long])) continue;
+    for (const o of set) {
+      if (o === w || ways.test(o.model) || o.y > w.y + 3) continue;
+      const hit = boxes(models[o.model], o.scale).some((b) => {
+        // Between knee and head, so rugs, wires and roofs do not count.
+        if (b.to[1] + o.y < w.y + 2 || b.from[1] + o.y > w.y + 5) return false;
+        const [x, z] = turned(
+          (b.from[0] + b.to[0]) / 2,
+          (b.from[2] + b.to[2]) / 2,
+          o.turn,
+        );
+        const at = turned(
+          o.at[0] + x - w.at[0],
+          o.at[1] + z - w.at[1],
+          -w.turn,
+        );
+        return [0, 1].every((i) => {
+          const middle = (lo[i] + hi[i]) / 2;
+          const half = (hi[i] - lo[i]) / 2;
+          return Math.abs(at[i] - middle) < half * (i === long ? 0.9 : 0.45);
+        });
+      });
+      if (hit)
+        out.push(
+          `${o.model} at ${o.at.join(", ")} stands in the middle of ${w.model}. Nobody builds a way around a post: put it beside`,
+        );
+    }
+  }
+  return out;
+}
 /** What to change on the map of a concept, one line per model or building. */
 export function plainThings(w: World): string[] {
   const out: string[] = [];
@@ -150,6 +213,7 @@ export function plainThings(w: World): string[] {
   ];
   for (const r of grounds) {
     const set = r.set.filter((s) => models[s.model]);
+    out.push(...blockedWays(set, models).map((line) => `${r.id}: ${line}`));
     const spots = set.map((s) => {
       const all = boxes(models[s.model], s.scale);
       const t = (s.turn * Math.PI) / 180;

@@ -1,4 +1,4 @@
-import { mend, unmet } from "./mend.ts";
+import { mend, polished, unmet } from "./mend.ts";
 import { forecast, rates } from "./forecast.ts";
 import { learn, recall, guidance } from "./memory.ts";
 import { factsOf, prepare, type Looking, type Prepared } from "./prepare.ts";
@@ -1913,10 +1913,17 @@ export async function generate(
           (i) => i.rule === "concept" || (large && owner(i) !== "architect"),
         );
         if (studio && design && missed.length) {
+          const kept = design.polish ?? [];
           design = await designGame(studio, {
             design,
             findings: missed.map((i) => i.text),
           });
+          // The hand of the director is not lost because something was mended later.
+          if (kept.length) {
+            const { spec, lost } = polished(design.spec, kept);
+            design = { ...design, spec, polish: kept };
+            unmended = lost.map((l) => "it no longer fits: " + l);
+          }
           draft = design.spec;
           learned.used = design.use;
           learned.lessons = [...learned.lessons, ...design.lessons];

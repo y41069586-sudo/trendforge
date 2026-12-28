@@ -150,7 +150,7 @@ function M.covered(view: View, r: any, within: number): (number, string?)
 		-- What ends at the feet of the player is ground.
 		local top = b.at.Position.Y + math.abs(b.at.RightVector.Y) * b.half.X + math.abs(b.at.UpVector.Y) * b.half.Y + math.abs(b.at.LookVector.Y) * b.half.Z
 		-- Walls and ceiling of a closed room belong around the player.
-		local shell = b.name == "Ceiling" or b.name == "Wall" or b.name:match("^North") or b.name:match("^South") or b.name:match("^East") or b.name:match("^West")
+		local shell = b.name == "Ceiling" or b.name:match("^R_.+_Top$") or b.name == "Wall" or b.name:match("^North") or b.name:match("^South") or b.name:match("^East") or b.name:match("^West")
 		shell = shell or around(b) or above(b)
 		if not shell and b.clear < 0.6 and top > view.root.Y - 1.5 and (b.at.Position - eye).Magnitude - b.reach < limit then
 			table.insert(near, b)

@@ -18,6 +18,7 @@ import {
 import type { Recipe } from "./figures.ts";
 import { picturesOf, type Turn } from "./llm.ts";
 import { sizeOfModel } from "./models.ts";
+import { lasting, valueAt } from "./edits.ts";
 import { polished, unmet } from "./mend.ts";
 import { type Photo, perThing, photosOf } from "./photos.ts";
 import type { GameSpec } from "./spec.ts";
@@ -274,6 +275,25 @@ test("small changes come back on top of a map that was drawn anew", () => {
   const feel = out.systems.find((s) => s.id === "fx/feel")!;
   assert.equal(feel.config!.music, 0.12);
   assert.equal(lost.length, 1);
+});
+
+test("a change means its thing, also when the list was written anew", () => {
+  const tree = (x: number) => ({ model: "LoneTree", at: [x, 20] });
+  const map = (set: unknown[]) => ({ rooms: [{ id: "Yard", area: { set } }] });
+  const at = (i: number) => ["rooms", "Yard", "area", "set", i];
+  const bench = { model: "Bench", at: [0, 0] };
+  const [first, second] = lasting(map([tree(74), bench, tree(30)]), [
+    [{ at: at(0), what: "The tree in the way", remove: true }],
+    [{ at: [...at(1), "at"], what: "The other tree", set: [32, 22] }],
+  ] as any);
+  assert.equal(first[0].at.at(-1), "LoneTree at 74, 20");
+  // Numbered after the first was gone, it is the tree at 30.
+  assert.equal(second[0].at.at(-2), "LoneTree at 30, 20");
+  const anew = map([bench, tree(30), bench, tree(75)]);
+  assert.deepEqual(valueAt(anew, first[0].at), tree(75));
+  assert.deepEqual(valueAt(anew, second[0].at), [30, 20]);
+  // Another tree far away is not the one that was meant.
+  assert.equal(valueAt(map([tree(30)]), first[0].at), undefined);
 });
 
 test("a leaning part counts with the room it takes, not with its length", () => {

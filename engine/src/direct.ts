@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { handsIn, workbench, type Entry, type Hands } from "./bench.ts";
 import { pointsOf, type Design, type Studio } from "./blueprint.ts";
 import { tryGame } from "./invent.ts";
+import { lasting } from "./edits.ts";
 import { mend } from "./mend.ts";
 import { readingOf } from "./research.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
@@ -68,7 +69,10 @@ export async function direct(
             now = {
               ...now,
               spec,
-              polish: [...(now.polish ?? []), ...edits.slice(kept)],
+              polish: [
+                ...(now.polish ?? []),
+                ...lasting(now.spec, edits.slice(kept)),
+              ],
             };
             kept = edits.length;
             const next = await mended(o, now, findings);
@@ -83,7 +87,10 @@ export async function direct(
     now = {
       ...now,
       spec: bench.spec,
-      polish: [...(now.polish ?? []), ...bench.edits.slice(kept)],
+      polish: [
+        ...(now.polish ?? []),
+        ...lasting(now.spec, bench.edits.slice(kept)),
+      ],
     };
     o.save("diary.json", diary);
     const { findings } = await check(now.spec);

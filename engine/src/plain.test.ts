@@ -125,3 +125,31 @@ test("a kit in the answer becomes lines, a broken one is left for the check", ()
   assert.equal((w.site.models.Own as string[]).length, 1);
   assert.equal(Kit.options.length, 11);
 });
+
+test("nothing stands in the middle of a boardwalk, a gate at its end may", () => {
+  const models = {
+    BoardWalk: [
+      line("box", [0, 0.2, 0], [10, 0.4, 24], "77614a", "WoodPlanks"),
+    ],
+    Post: [line("box", [0, 4, 0], [1, 8, 1], "3b352d", "Wood")],
+    Gate: [-6, 6].map((x) =>
+      line("box", [x, 6, 0], [1, 12, 1], "3b352d", "Wood"),
+    ),
+  };
+  const ways = (...set: ReturnType<typeof at>[]) =>
+    plainThings(world(set, models)).filter((l) => /middle of/.test(l));
+  assert.match(
+    ways(at("BoardWalk", 40, 0), at("Post", 41, 5))[0],
+    /Post at 41, 5 stands in the middle of BoardWalk/,
+  );
+  // Beside it, and a gate one walks through.
+  assert.deepEqual(
+    ways(at("BoardWalk", 40, 0), at("Post", 46, 5), at("Gate", 40, -9)),
+    [],
+  );
+  // Turned by a quarter the way runs along the other axis.
+  assert.equal(
+    ways({ ...at("BoardWalk", 40, 0), turn: 90 }, at("Post", 48, 0)).length,
+    1,
+  );
+});

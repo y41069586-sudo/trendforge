@@ -90,7 +90,8 @@ export type Usable = {
   /** What the game does with it, empty if nothing. */
   use: string;
 };
-const reach = { spot: 4.5, high: 9 };
+/** Whatever stands higher than eyes is decoration, nobody gets a hand on it. */
+const reach = { spot: 4.5, high: 5.5 };
 const answersOf = (spec: GameSpec) =>
   (spec.systems.find((s) => s.id === "world/handles")?.config?.things ??
     []) as { model: string; act: string }[];

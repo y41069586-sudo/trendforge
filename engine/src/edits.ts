@@ -61,13 +61,41 @@ const titleOf = (row: unknown) =>
   isNode(row) && !Array.isArray(row)
     ? titles.map((t) => row[t]).find((v) => typeof v === "string")
     : undefined;
+/** A thing on a map has no name of its own, but it is of a model and stands somewhere. */
+const placeOf = (row: unknown) => {
+  const { model, at } = (isNode(row) ? row : {}) as {
+    model?: unknown;
+    at?: unknown;
+  };
+  return typeof model === "string" &&
+    Array.isArray(at) &&
+    at.length >= 2 &&
+    at.every((v) => typeof v === "number")
+    ? { model, x: at[0] as number, z: at.at(-1) as number }
+    : undefined;
+};
+/** Studs a thing may have been moved and still be the same one. */
+const nudged = 6;
+function standing(rows: unknown[], step: string): number | undefined {
+  const [, model, x, z] = step.match(/^(.+) at (-?[\d.]+), (-?[\d.]+)$/) ?? [];
+  if (!model) return undefined;
+  const near = rows
+    .flatMap((row, i) => {
+      const p = placeOf(row);
+      return p?.model === model
+        ? [{ i, far: Math.hypot(p.x - Number(x), p.z - Number(z)) }]
+        : [];
+    })
+    .sort((a, b) => a.far - b.far)[0];
+  return near && near.far <= nudged ? near.i : undefined;
+}
 function slot(node: Node, step: string | number): string | number | undefined {
   if (!Array.isArray(node))
     return Object.hasOwn(node, step) ? String(step) : undefined;
   if (typeof step === "string") {
     const hits = node.flatMap((row, i) => (titleOf(row) === step ? [i] : []));
     if (hits.length) return hits.length === 1 ? hits[0] : undefined;
-    if (!/^\d+$/.test(step)) return undefined;
+    if (!/^\d+$/.test(step)) return standing(node, step);
   }
   return Number(step) < node.length ? Number(step) : undefined;
 }
@@ -98,6 +126,32 @@ export function normal(root: unknown, at: At): At {
       ? title
       : key;
   });
+}
+/**
+ * Edits that are kept for later say which thing they mean, not its number in the
+ * list: a map that was drawn anew has other numbers, and the wrong tree would go.
+ */
+export function lasting(before: unknown, groups: Edit[][]): Edit[][] {
+  const root = structuredClone(before);
+  const named = (e: Edit): Edit => {
+    let here: unknown = root;
+    const at = e.at.map((step) => {
+      if (!isNode(here)) return step;
+      const key = slot(here, step);
+      const list = Array.isArray(here);
+      here = key === undefined ? undefined : child(here, key);
+      const p = list && !titleOf(here) ? placeOf(here) : undefined;
+      return p ? `${p.model} at ${p.x}, ${p.z}` : step;
+    });
+    try {
+      change(root, e.at, e);
+    } catch {
+      // It was applied once already. What this copy cannot follow keeps its address.
+      return e;
+    }
+    return { ...e, at };
+  };
+  return groups.map((edits) => edits.map(named));
 }
 export const spell = (at: At) => at.join(" › ");
 const within = (outer: At, inner: At) =>

@@ -10,7 +10,7 @@ import { dress } from "./cast.ts";
 import { answerWish, openGame, type Tools } from "./changes.ts";
 import { pointsOf } from "./blueprint.ts";
 import type { Edit } from "./edits.ts";
-import { applyEdits } from "./edits.ts";
+import { applyEdits, lasting } from "./edits.ts";
 import type { Critique } from "./eyes.ts";
 import { fitThings, type Room } from "./fitting.ts";
 import { wishOf } from "./improve.ts";
@@ -71,6 +71,7 @@ export async function mend(
   }
   const rest = of("screen", "play");
   if (rest.length) {
+    const before = now.spec;
     const folder = join(o.dir, "polish", String(Date.now()));
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, "spec.json"), JSON.stringify(now.spec));
@@ -87,7 +88,7 @@ export async function mend(
         now = {
           ...now,
           spec: answer.spec,
-          polish: [...(now.polish ?? []), edits!],
+          polish: [...(now.polish ?? []), ...lasting(before, [edits!])],
         };
       } else open.push(answer.say);
     } catch (error) {

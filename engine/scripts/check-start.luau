@@ -65,7 +65,11 @@ local function reading(): string?
 	return nil
 end
 local shown: number? = nil
-local tired: { [any]: number } = {}
+-- A button that says something new asks for something new.
+local tired: { [any]: { [string]: number } } = {}
+local function pressed(prompt: any): number
+	return (tired[prompt] or {})[prompt.ActionText] or 0
+end
 -- Where a newcomer would go now, and what they can use there.
 local function target(): (any, any, boolean?)
 	local here = p.Character.PrimaryPart.Position
@@ -79,7 +83,7 @@ local function target(): (any, any, boolean?)
 	local best, reach = nil :: any, math.huge
 	for _, prompt in world.prompts do
 		local part = prompt.Parent
-		if part and prompt.Enabled and part:IsA("BasePart") and (tired[prompt] or 0) < 2 then
+		if part and prompt.Enabled and part:IsA("BasePart") and pressed(prompt) < 2 then
 			local distance = (part.Position - (at or here)).Magnitude
 			if distance < reach and (not at or distance < 18) then
 				best, reach = prompt, distance
@@ -181,7 +185,8 @@ while world.now - begin < last() and not second do
 	end
 	if prompt and (prompt.Parent.Position - p.Character.PrimaryPart.Position).Magnitude < 7 then
 		uses += 1
-		tired[prompt] = (tired[prompt] or 0) + 1
+		tired[prompt] = tired[prompt] or {}
+		tired[prompt][prompt.ActionText] = pressed(prompt) + 1
 		world.run(0.4)
 		world.use(p, prompt.Parent)
 	end
