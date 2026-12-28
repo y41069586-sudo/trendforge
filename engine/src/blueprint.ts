@@ -744,6 +744,10 @@ export type Verdict = z.infer<typeof Verdict>;
 function names(spec: GameSpec) {
   return new Set([
     ...(spec.world?.rooms.map((r) => r.id) ?? []),
+    // The rooms of a house are places too.
+    ...(spec.world?.rooms.flatMap(
+      (r) => r.area?.building?.rooms.map((q) => q.id) ?? [],
+    ) ?? []),
     ...(spec.world?.site?.routes.map((r) => r.id) ?? []),
     ...Object.keys(spec.world?.site?.models ?? {}),
     ...(spec.world?.site?.zones?.map((z) => z.name) ?? []),
@@ -751,7 +755,7 @@ function names(spec: GameSpec) {
       (p) => p.name,
     ),
     ...spec.systems.map((s) => s.id),
-    ...spec.custom.map((m) => m.name),
+    ...spec.custom.flatMap((m) => [m.name, "custom/" + m.name]),
     ...(spec.scenarios ?? []).map((s) => s.name),
   ]);
 }
