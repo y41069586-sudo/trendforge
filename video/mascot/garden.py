@@ -351,7 +351,7 @@ def hook3(t):
     cams(15, 5.4, 63 - 0.35 * (t - T_THREE), 11.5, 7.4, 20, 27, 5.6, 8.0, t)
 
 
-G_SNEAK, G_GRAB, G_RUN, G_GROW, G_FREE = say("you sneak past a") - 0.1, say("you grab the fish") - 0.05, say("and you run home before") - 0.02, say("and every time you make it") - 0.05, say("what helped claude") - 0.1
+G_SNEAK, G_GRAB, G_RUN, G_GROW, G_FREE = say("you sneak past a") - 0.1, say("you grab the fish") - 0.05, say("and you run home before") - 0.02, say("and every time you make it") - 0.05, say("and just so nobody") - 0.35
 
 
 def sneaking(t, a, z0, x=18.0, v=2.9):
@@ -413,13 +413,14 @@ def bigger(t):
     cams(11, lerp(5.2, 4.6, e), lerp(58, 65, e), lerp(12.5, 12, e), lerp(6.0, 8.3, e), 30, 31, 5.0, lerp(6.4, 8.6, e), t)
 
 
-TK1A, TK1B, TK1C, TK1D = say("and just so nobody") - 0.35, say("the map the cat and") + 0.1, say("and i put my own character") - 0.35, say("by the way im also") - 0.05
+T_YOU = say("so lets make you") - 0.1
+TK1A, TK1B, TK1C, TK1D = say("and just so nobody") - 0.35, say("the map the cat and") + 0.1, say("and i put my own character") - 0.35, say("you need three things") - 0.1
 
 
 def me1(t):
     show(GARD)
     kitty(t)
-    p = glide(t, TK1C + 0.35, TK1C + 0.8) * (1 - glide(t, TK1D - 0.5, TK1D))
+    p = glide(t, TK1C + 0.35, TK1C + 0.8) * (1 - glide(t, T_YOU - 0.5, T_YOU))
     talk(t, 19.8, 40, -6, arms={"L": mix(OPEN_, dict(flex=52, abd=34, tw=66, el=126, wr=0, pr=120, fi=0.05, fm=0.9, fr=0.95, fp=1, sp=0, th=0.6), p), "R": mix(OPEN_, dict(flex=52, abd=34, tw=66, el=126, wr=0, pr=120, fi=0.05, fm=0.9, fr=0.95, fp=1, sp=0, th=0.6), p)} if p > 0.01 else None)
     cams(15.5, 5.6, 55 - 0.12 * (t - TK1A), 15.6, 5.3, 36, 38, 4.0, 5.2, t, 0.6)
 
@@ -484,7 +485,7 @@ def noise(t):
     clear("fenceR")
     s = cl((t - say("when you run you") + 0.25) * 2.5)
     u = max(0, t - say("when you run you") + 0.15)
-    z = 24 - 6.6 * u
+    z = 37 - 27 * u / (R_FULL - say("when you run you") + 0.15)
     kitty(t, 0, 0.012 * cl(u / 3) * (u > 1.2))
     look(0.0, "open", blink(t), -0.5, 0.1)
     boy(21.5, z, 180, 1.1 * s, t * 2.4, None, head=(0, 0, 10))
@@ -539,7 +540,7 @@ def line(t):
     cams(lerp(25, 14, glide(a, 0.0, 1.0)), lerp(6.8, 3.6, a), z + lerp(19, 17, a) + 1.5 * d, lerp(14, 14.5, a), lerp(5.5, 6.6, a), z - 6, lerp(28, 25, a), 4.5, None, t)
 
 
-V_ROW, V_MON, V_COIN, V_WHO, V_PERF = say("every fish you bring") - 0.15, say("and in the end youre") + 0.15, say("you also earn coins") - 0.12, say("i mean who comes") - 0.12, say("it wasnt perfect though") - 0.12
+V_ROW, V_MON, V_COIN, V_WHO, V_PERF = say("every fish you bring") - 0.15, say("and in the end youre") + 0.15, say("you also earn coins") - 0.12, say("i mean who comes") - 0.12, say("step 5 something will") - 0.1
 SIZES = (1.0, 1.35, 1.8, 2.5)
 ROWX = (24.5, 15.0, 3.0, -13.0)
 
@@ -608,7 +609,7 @@ def me2(t):
     cams(15.5, 5.6, 54, 15.6, 5.8, 36, 38, 4.0, 4.8, t, 0.6)
 
 
-T_MOVE, T_THEN = say("so it moved the house") - 0.1, say("then it played a round") - 0.12
+T_MOVE, T_THEN = say("so claude moved the house") - 0.1, say("and theres a beam of light") - 0.15
 
 
 def moved(t):
@@ -626,7 +627,7 @@ def moved(t):
     cams(17, 11, 90, 4, 8.0, 20, 31, 9, None, t)
 
 
-M_BEAM, M_FOLLOW, M_C, M_NOW, M_END = say("theres a beam of light") - 0.15, say("claude followed it like"), say("crunch crunch crunch"), say("so now it goes around") - 0.1, say("it only found that") - 0.12
+M_BEAM, M_FOLLOW, M_C, M_NOW, M_END = T_THEN, say("claude followed it like"), say("crunch crunch crunch"), say("so now it goes around") - 0.1, say("it only found that") - 0.12
 CR = [say("crunch crunch crunch", i) + 0.02 for i in range(3)]
 HITZ = (12.0, -6.0, -22.0)
 
