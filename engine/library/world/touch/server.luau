@@ -236,6 +236,24 @@ function S:Seat(prompt: ProximityPrompt, part: BasePart, about: string?)
 			return
 		end
 	end
+	-- What a module laid down together with its mark is what the mark means, not a
+	-- fence of the map that happens to stand close by.
+	local laid = part.Parent
+	if not planned and type(own) ~= "string" and laid and laid:IsA("Folder") and laid ~= workspace:FindFirstChild("Map") and laid.Name ~= "Story" then
+		local parts = {}
+		for _, model in laid:GetChildren() do
+			for _, one in if model:IsA("Model") then model:GetDescendants() else {} do
+				if one:IsA("BasePart") and seen(one) and (one.Position - mark).Magnitude < 8 then
+					table.insert(parts, one)
+				end
+			end
+		end
+		local nearest, point, far = onto(parts, mark)
+		if nearest and far < 1 then
+			tie(prompt, nearest, nil, point)
+			return
+		end
+	end
 	-- A height was planned, but nothing is drawn near it and nothing is called so.
 	if not best or (planned and least > 3.5) then
 		return

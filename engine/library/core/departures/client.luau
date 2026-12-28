@@ -63,6 +63,17 @@ local function board(part: BasePart)
 	local row = { part = part, gui = gui, name = label("Name", "title", 0, 0.5), state = label("State", "body", 0.52, 0.4) }
 	gui.Parent = part
 	table.insert(boards, row)
+	-- Gates that stand side by side get narrower boards, one never covers another.
+	for _, one in boards do
+		local wide = 11
+		for _, other in boards do
+			if other ~= one then
+				local d = other.part.Position - one.part.Position
+				wide = math.min(wide, math.max(4.5, Vector3.new(d.X, 0, d.Z).Magnitude * 0.92))
+			end
+		end
+		one.gui.Size = UDim2.fromScale(wide, 3.4)
+	end
 end
 local function build()
 	local gui = Instance.new("ScreenGui")

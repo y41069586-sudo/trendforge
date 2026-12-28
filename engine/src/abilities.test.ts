@@ -381,6 +381,7 @@ test(
     const none = mkdtempSync(join(tmpdir(), "risebrick-shelf-"));
     const played = new Set<string>();
     for (const [prompt, reference] of [
+      ["Collect fish on a pirate island, turn the crank and push the cart"],
       ["Mach ein Spiel wie Steal an Egg in einer Neonstadt", "Steal An Egg"],
       [
         "Wirf die Angel so weit wie möglich aus, sammle Fische im Schnee und klaut sie euch gegenseitig",

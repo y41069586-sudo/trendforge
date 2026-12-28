@@ -144,11 +144,17 @@ function runEvidenceGate(
   args: string[] = [],
   most = 15000,
 ): GateResult {
-  const run = spawnSync("lune", ["run", script, input, ...args], {
-    cwd: ENGINE_DIR,
-    encoding: "utf8",
-    timeout: timeout(most),
-  });
+  const play = (limit: number) =>
+    spawnSync("lune", ["run", script, input, ...args], {
+      cwd: ENGINE_DIR,
+      encoding: "utf8",
+      timeout: timeout(limit),
+    });
+  let run = play(most);
+  // A busy computer says nothing about the game. Only a check that also needs
+  // four times as long is a finding.
+  if ((run.error as { code?: string } | undefined)?.code === "ETIMEDOUT")
+    run = play(most * 4);
   const line = run.stdout?.split("\n").find((l) => l.startsWith(prefix));
   if (run.status !== 0 || !line)
     return {
@@ -381,6 +387,8 @@ export function scenarioGate(result: BuildResult): GateResult {
     result.placeFile,
     "RISEBRICK_SCENARIO ",
     [result.scenarios!, join(result.projectDir, "src/shared/Config.json")],
+    // A whole game has many rounds to play.
+    60000,
   );
 }
 

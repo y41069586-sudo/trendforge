@@ -680,6 +680,10 @@ function S:Lay(chapter: any, index: number)
 		part.Transparency, part.Size = 1, Vector3.one
 		-- The button lies on the thing, wherever that came to rest.
 		part.CFrame = model:GetPivot()
+		-- Its spot knows how high the ground is, the thing itself does not.
+		local mark = S.house:Part(row.spot)
+		local high = mark and tonumber(mark:GetAttribute("Above")) or 0
+		part:SetAttribute("Above", part.Position.Y - spot(row.spot).Position.Y + high)
 		part.Parent = folder
 		table.insert(S.shelf, part)
 		table.insert(S.shelf, model)
