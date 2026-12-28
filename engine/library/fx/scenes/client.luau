@@ -16,6 +16,7 @@ local folder: Folder
 local lamp: PointLight
 local grade: ColorCorrectionEffect
 local blur: BlurEffect
+local lidded = { k = 0, at = -10 }
 local ui: any = {}
 local last: { [string]: number } = {}
 local forms = { block = Enum.PartType.Block, ball = Enum.PartType.Ball, can = Enum.PartType.Cylinder }
@@ -151,6 +152,8 @@ local function doubles(at: Vector3, roles: { [string]: boolean }): { BasePart }
 	return out
 end
 local function controls(on: boolean)
+	-- No button of the world lies over a scene.
+	game:GetService("ProximityPromptService").Enabled = on
 	pcall(function()
 		local module = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule") :: ModuleScript) :: any
 		if on then
@@ -348,7 +351,11 @@ function S:Lids(k: number)
 		lid.Size = UDim2.fromScale(1, high)
 		lid.Position = UDim2.fromScale(0, if i == 1 then 0 else 1 - high)
 	end
-	blur.Size = 26 * k
+	-- Eyes get used to it: only just after they moved everything is soft.
+	if math.abs(k - lidded.k) > 0.002 then
+		lidded.k, lidded.at = k, os.clock()
+	end
+	blur.Size = 26 * k * math.clamp(1.6 - (os.clock() - lidded.at), 0, 1)
 end
 function S:Clear()
 	S:Lids(0)

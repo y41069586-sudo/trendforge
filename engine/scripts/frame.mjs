@@ -117,7 +117,12 @@ const mixed = (a, b, k) =>
         .padStart(2, "0"),
     )
     .join("");
-const blue = night ? air : "3fa9ff";
+// While the sun stands low its colour lies over the whole sky.
+const low = Math.min(
+  1,
+  Math.max(0, 1 - Math.min(m.air.clock - 6.2, 18.8 - m.air.clock) / 1.6),
+);
+const blue = night ? air : mixed("3fa9ff", air, low * 0.7);
 const job = {
   size: [width, Math.round((width * H) / W)],
   samples: Number(process.env.SAMPLES ?? 14),
@@ -664,18 +669,19 @@ if (m.blur > 0.5)
   );
 const back = readFileSync(out + ".world.png", "base64");
 // Roblox puts its own stick and jump button on every phone, a game may put them away.
-const thumbs = phone && m.stick !== false
-  ? [
-      [22, H - 142, 120],
-      [44, H - 120, 76],
-      [W - 95, H - 90, 70],
-    ]
-      .map(
-        ([x, y, d]) =>
-          `<div style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;border-radius:50%;background:#ffffff30;box-shadow:inset 0 0 0 2px #ffffff70"></div>`,
-      )
-      .join("")
-  : "";
+const thumbs =
+  phone && m.stick !== false
+    ? [
+        [22, H - 142, 120],
+        [44, H - 120, 76],
+        [W - 95, H - 90, 70],
+      ]
+        .map(
+          ([x, y, d]) =>
+            `<div style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;border-radius:50%;background:#ffffff30;box-shadow:inset 0 0 0 2px #ffffff70"></div>`,
+        )
+        .join("")
+    : "";
 // Only the browser knows how wide the letters of a title really are.
 const fit = `() => {
   for (const g of document.querySelectorAll("svg .fit")) {

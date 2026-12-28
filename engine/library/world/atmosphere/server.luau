@@ -188,9 +188,15 @@ function System:Apply(presetName: string)
 	-- The own colour of this game: as bright as the preset, in another tone.
 	local air = Color3.fromHex(config.air or "#000000")
 	local own = math.max(air.R, air.G, air.B) > 0.02
+	-- It is the colour of the time this game plays in. A morning after a blue night
+	-- keeps its own, only a breath of the night stays in it.
+	local much = if presetName == config.preset then 1 else 0.15
+	local function toned(base: Color3, amount: number): Color3
+		return base:Lerp(Color3.new(System.rules.tone(base, air, amount)), much)
+	end
 	if own then
-		Lighting.Ambient = Color3.new(System.rules.tone(Lighting.Ambient, air, 0.6))
-		Lighting.OutdoorAmbient = Color3.new(System.rules.tone(Lighting.OutdoorAmbient, air, 0.75))
+		Lighting.Ambient = toned(Lighting.Ambient, 0.6)
+		Lighting.OutdoorAmbient = toned(Lighting.OutdoorAmbient, 0.75)
 	end
 	Lighting.ExposureCompensation = preset.exposure
 	Lighting.GlobalShadows = true
@@ -198,8 +204,8 @@ function System:Apply(presetName: string)
 	local atmosphere = ensure("Atmosphere", "TrendforgeAtmosphere") :: Atmosphere
 	atmosphere.Density, atmosphere.Haze = System.rules.fog(preset.density, preset.haze, fog)
 	atmosphere.Glare = preset.glare
-	atmosphere.Color = if own then Color3.new(System.rules.tone(preset.atmosphereColor, air, 1.25)) else preset.atmosphereColor
-	atmosphere.Decay = if own then Color3.new(System.rules.tone(preset.decay, air, 1)) else preset.decay
+	atmosphere.Color = if own then toned(preset.atmosphereColor, 1.25) else preset.atmosphereColor
+	atmosphere.Decay = if own then toned(preset.decay, 1) else preset.decay
 
 	local grading = ensure("ColorCorrectionEffect", "TrendforgeGrading") :: ColorCorrectionEffect
 	-- A chosen colour is not washed out again.

@@ -650,6 +650,17 @@ export function reviewScenes(answer: unknown, spec: GameSpec) {
       if (c.what === "see" && c.size < 3)
         findings.push(`${at}: the camera stands inside of what it shows`);
     });
+    // Through a slit one sees nothing for long. It opens a little or it ends.
+    const lids = s.cues
+      .filter((c) => c.what === "lids")
+      .sort((a, b) => a.at - b.at);
+    lids.forEach((c, i) => {
+      const held = (lids[i + 1]?.at ?? s.seconds) - (c.at + c.long);
+      if (c.size > 0.65 && held > 2.5)
+        findings.push(
+          `${where}: the eyes stay almost shut for ${held.toFixed(1)} seconds, players only see a slit. At most 0.6 while something is to be seen`,
+        );
+    });
   }
   return { findings: findings.slice(0, 16), scenes };
 }
