@@ -15,6 +15,10 @@ function S:Invite()
 		return
 	end
 	asked = os.clock()
+	if player:GetAttribute("Boarding") then
+		-- Whoever asks for company does not leave before anybody can answer.
+		S.net:Ask("depart-wait", {}, function() end)
+	end
 	task.spawn(function()
 		local ok, can = pcall(function()
 			return SocialService:CanSendGameInviteAsync(player)

@@ -110,11 +110,45 @@ local function depart(place: Place)
 	place.pad = S.rules.new(S.cfg.most)
 	publish(place)
 end
+-- Whoever is new sees where it begins: the goal of the screen leads there until
+-- they stand on it or the game has a goal of its own.
+local function lead()
+	local first = places[1]
+	local text = `{S.cfg.emptyText}: {first.name}`
+	for _, p in Players:GetPlayers() do
+		local now = p:GetAttribute("Objective")
+		local free = not p:GetAttribute("Boarding") and not table.find(playing, p)
+		if free and (now == nil or now == "") then
+			p:SetAttribute("Objective", text)
+			p:SetAttribute("GoalAt", first.at)
+		elseif not free and now == text then
+			p:SetAttribute("Objective", nil)
+			p:SetAttribute("GoalAt", nil)
+		end
+	end
+end
+-- The way to the start is the brightest thing of the lobby.
+local function shine(part: BasePart)
+	local holder = Instance.new("Attachment")
+	holder.Name = "Glow"
+	holder.Position = Vector3.new(0, math.min(S.cfg.boardHeight - 1, 8), 0)
+	holder.Parent = part
+	local light = Instance.new("PointLight")
+	light.Name = "DepartureLight"
+	light.Color = Color3.fromHex(S.cfg.glow)
+	light.Brightness = 2.2
+	light.Range = math.clamp(S.cfg.reach * 2.4, 16, 40)
+	light.Shadows = false
+	light.Parent = holder
+end
 local function watch()
 	while true do
 		task.wait(0.25)
 		local now = os.clock()
 		local busy = #playing > 0
+		if S.cfg.lead then
+			lead()
+		end
 		for _, place in places do
 			local pad = place.pad
 			for i = #pad.members, 1, -1 do
@@ -133,7 +167,9 @@ local function watch()
 						S.Joined:Fire(p, place.name)
 					end
 				end
-				S.rules.clock(pad, now, S.cfg.seconds, S.cfg.soon)
+				-- Nobody waits for people who are not there.
+				local alone = S.rules.alone(pad, #Players:GetPlayers())
+				S.rules.clock(pad, now, S.cfg.seconds, if alone then math.min(S.cfg.soon, 3) else S.cfg.soon, alone)
 			end
 			publish(place)
 			if S.rules.due(pad, now) then
@@ -185,7 +221,15 @@ function S:Init(cfg: any, ctx: any)
 	end
 	S.net:Bind("depart-size", { size = { kind = "integer", min = 1, max = 12 } }, function(p, data)
 		local place = of(p)
-		return place ~= nil and S.rules.resize(place.pad, p, data.size, cfg.most)
+		if not place or not S.rules.resize(place.pad, p, data.size, cfg.most) then
+			return false
+		end
+		return S.rules.wait(place.pad, p, data.size > 1, os.clock(), cfg.seconds)
+	end)
+	-- An invitation takes a while to be answered.
+	S.net:Bind("depart-wait", {}, function(p)
+		local place = of(p)
+		return place ~= nil and #playing == 0 and S.rules.wait(place.pad, p, true, os.clock(), cfg.seconds)
 	end)
 	S.net:Bind("depart-now", {}, function(p)
 		local place = of(p)
@@ -217,6 +261,7 @@ function S:Start()
 		part:SetAttribute("Departure", row.name)
 		part:SetAttribute("Index", i)
 		publish(place)
+		shine(part)
 	end
 	if S.cfg.invite ~= "" then
 		local part = map:FindFirstChild("Spot_" .. S.cfg.invite, true)

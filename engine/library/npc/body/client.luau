@@ -7,7 +7,7 @@ local Players = game:GetService("Players")
 local S = {} :: any
 type Piece = { part: BasePart, offset: CFrame, limb: number, color: Color3 }
 export type Body = {
-	model: Model, pieces: { Piece }, limbs: { any }, tall: number, legs: boolean, scale: number, big: boolean,
+	model: Model, pieces: { Piece }, limbs: { any }, tall: number, legs: boolean, scale: number, big: boolean, role: string,
 	at: Vector3, face: number, phase: number, since: number, state: string, flash: number,
 	lit: boolean, shown: boolean, veiled: boolean, rig: any, acting: string, glow: Highlight?,
 }
@@ -52,7 +52,7 @@ function S:Make(kind: any, at: Vector3, big: boolean): Body
 	end
 	model.Parent = ground
 	local v: Body = {
-		model = model, pieces = pieces, limbs = limbs, tall = tall, legs = legs, scale = kind.scale or 1, big = big,
+		model = model, pieces = pieces, limbs = limbs, tall = tall, legs = legs, scale = kind.scale or 1, big = big, role = kind.model,
 		at = at, face = 0, phase = at.X, since = os.clock(), state = "rest", flash = 0,
 		lit = false, shown = true, veiled = false, rig = nil, acting = "", glow = nil,
 	}
@@ -209,12 +209,14 @@ function S:Shatter(v: Body)
 	end
 end
 local muted: Vector3?, wide = nil, 0
--- Bodies at this place are away while somebody plays their role.
-function S:Mute(at: Vector3?, radius: number)
-	muted, wide = at, radius
+local played: { [string]: boolean } = {}
+-- Bodies at this place are away while somebody plays their role, and so is
+-- whoever plays it themselves, wherever they stand: there is only one of them.
+function S:Mute(at: Vector3?, radius: number, roles: { [string]: boolean }?)
+	muted, wide, played = at, radius, roles or {}
 end
 function S:Hide(v: Body, hidden: boolean)
-	hidden = hidden or muted ~= nil and v.big and (v.at - muted :: Vector3).Magnitude < wide
+	hidden = hidden or muted ~= nil and v.big and (played[v.role] == true or (v.at - muted :: Vector3).Magnitude < wide)
 	if v.shown == not hidden then
 		return
 	end

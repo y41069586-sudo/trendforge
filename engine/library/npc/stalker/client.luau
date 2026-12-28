@@ -54,6 +54,7 @@ local function step(node: Instance, now: number, dt: number)
 	end
 	S.body:Turn(body, face, dt)
 	S.body:Draw(body, now)
+	S.body:Hide(body, false)
 	local me = player.Character and player.Character.PrimaryPart
 	local far = if me then (me.Position - body.at).Magnitude else math.huge
 	local mine = prey == player.UserId

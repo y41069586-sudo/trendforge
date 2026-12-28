@@ -465,7 +465,10 @@ export function storyMap(systems: { id: string; config: unknown }[]) {
     if (name) places[name] = [places[name], use].filter(Boolean).join("; ");
   };
   for (const p of lobby?.places ?? [])
-    add(p.spot, "start area: a group gathers here, 4 studs around it are free");
+    add(
+      p.spot,
+      "start area: a group gathers here, 4 studs around it are free. Within 40 studs stands something of this game one can use while waiting, and nothing hides the place from where one arrives",
+    );
   if (lobby) add(lobby.invite, "start area: friends are invited here");
   add(story.fresh, "start area: begin again from the first chapter");
   const chapters = story.chapters.map((c, i) => {

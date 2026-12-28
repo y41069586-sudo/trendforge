@@ -132,13 +132,26 @@ function M.covered(view: View, r: any, within: number): (number, string?)
 		local at = view.root
 		return h ~= nil and h[1] < at.X - 3 and h[2] > at.X + 3 and h[3] < at.Z - 3 and h[4] > at.Z + 3 and h[5] > at.Y + 2.5
 	end
+	-- A roof over the camera is the room as well. One looks out under it, only what
+	-- hangs lower than the eyes stands in the way.
+	local function above(b: any): boolean
+		local h = hulls[whose(b) or ""]
+		if not h then
+			return false
+		end
+		if h[1] > eye.X or h[2] < eye.X or h[3] > eye.Z or h[4] < eye.Z then
+			return false
+		end
+		local low = b.at.Position.Y - math.abs(b.at.RightVector.Y) * b.half.X - math.abs(b.at.UpVector.Y) * b.half.Y - math.abs(b.at.LookVector.Y) * b.half.Z
+		return low > eye.Y
+	end
 	local near = {}
 	for _, b in view.boxes do
 		-- What ends at the feet of the player is ground.
 		local top = b.at.Position.Y + math.abs(b.at.RightVector.Y) * b.half.X + math.abs(b.at.UpVector.Y) * b.half.Y + math.abs(b.at.LookVector.Y) * b.half.Z
 		-- Walls and ceiling of a closed room belong around the player.
 		local shell = b.name == "Ceiling" or b.name == "Wall" or b.name:match("^North") or b.name:match("^South") or b.name:match("^East") or b.name:match("^West")
-		shell = shell or around(b)
+		shell = shell or around(b) or above(b)
 		if not shell and b.clear < 0.6 and top > view.root.Y - 1.5 and (b.at.Position - eye).Magnitude - b.reach < limit then
 			table.insert(near, b)
 		end

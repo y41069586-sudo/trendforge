@@ -192,7 +192,11 @@ local function run(scene: any, o: any)
 	ui.skip.Visible = sees and scene.seconds > 2.2
 	if S.body and next(cast) then
 		-- Whoever plays a role does not stand beside itself.
-		S.body:Mute(stage.Position, 16 * math.max(1, large))
+		local roles: { [string]: boolean } = {}
+		for _, c in ready.cast do
+			roles[if c.model ~= "" then c.model else tostring(o.model or "")] = true
+		end
+		S.body:Mute(stage.Position, 16 * math.max(1, large), roles)
 	end
 	local walls = RaycastParams.new()
 	walls.FilterType = Enum.RaycastFilterType.Exclude

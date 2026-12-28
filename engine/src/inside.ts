@@ -213,12 +213,53 @@ function blindSeats(spec: GameSpec): string[] {
   return out;
 }
 /** Everything that promises something and keeps nothing, each one by itself. */
+/** Steps from a waiting place at which one still sees when it goes. */
+const nearby = 45;
+/** Waiting places without anything to do. Whoever waits there looks at their phone. */
+export function idle(spec: GameSpec): string[] {
+  const lobby = spec.systems.find((s) => s.id === "core/departures")?.config as
+    | { places?: { spot: string; name: string }[]; invite?: string }
+    | undefined;
+  if (!lobby?.places?.length || !spec.world?.site) return [];
+  const works = new Set(
+    usables(spec)
+      .filter((u) => u.use)
+      .map((u) => u.model),
+  );
+  // Only the way out of the lobby is no pastime.
+  const task = new Set([...lobby.places.map((p) => p.spot), lobby.invite]);
+  const { places } = lobby;
+  const free = spec.world.rooms.some((r) => {
+    const spots = (r.area?.spots ?? {}) as Record<string, number[]>;
+    return places.some(({ spot }) => {
+      const at = spots[spot];
+      if (!at) return false;
+      const close = (x: number, z: number) =>
+        Math.hypot(x - at[0], z - at[1]) < nearby;
+      return ((r.area!.set ?? []) as Placed[]).some(
+        (p) =>
+          works.has(p.model) &&
+          close(p.at[0], p.at[1]) &&
+          ![...task].some((name) => {
+            const own = name && spots[name];
+            return own && Math.hypot(p.at[0] - own[0], p.at[1] - own[1]) < 4;
+          }),
+      );
+    });
+  });
+  return free
+    ? []
+    : [
+        `Nobody has anything to do while they wait at ${places.map((p) => p.name).join(", ")}: put a thing of this game that can be used within ${nearby} studs`,
+      ];
+}
 export const dead = (spec: GameSpec): string[] => [
   ...usables(spec)
     .filter((u) => !u.use)
     .map((u) => `${u.model} in ${u.area} ${says[u.kind]}`),
   ...hollow(spec),
   ...blindSeats(spec),
+  ...idle(spec),
 ];
 
 // Answers for what belongs to no task ----------------------------------------

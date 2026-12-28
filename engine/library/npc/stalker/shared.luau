@@ -57,6 +57,20 @@ end
 function M.slipped(since: number, far: number): boolean
 	return since < 0.9 and far < 26
 end
+export type Lesson = { after: number, what: string, text: string }
+-- What it has learned after coming in vain so often, and what is new since `before`.
+function M.learned(lessons: { Lesson }, before: number, now: number): ({ [string]: boolean }, { Lesson })
+	local knows: { [string]: boolean }, new = {}, {}
+	for _, l in lessons do
+		if l.after <= now then
+			knows[l.what] = true
+			if l.after > before then
+				table.insert(new, l)
+			end
+		end
+	end
+	return knows, new
+end
 -- What a ring of keys, a chain or bells give at one step: half tones, how loud and
 -- after how many seconds. Never twice the same.
 function M.rings(kind: string, chance: () -> number): { { tone: number, loud: number, after: number } }

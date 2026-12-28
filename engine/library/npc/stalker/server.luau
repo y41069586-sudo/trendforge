@@ -22,6 +22,12 @@ local stubborn = false
 -- When it saw somebody slip into a hiding place, 0 if it did not.
 local into: number? = nil
 local passing: (() -> ())? = nil
+-- What it learned from coming in vain, and in which place it nearly found whom.
+local vain = 0
+local knows: { [string]: boolean } = {}
+local close: { [Player]: any } = {}
+local memory: { [Player]: any } = {}
+local opening = 0
 local flat = Vector3.new(1, 0, 1)
 
 local function body(p: Player): (BasePart?, Humanoid?)
@@ -44,6 +50,58 @@ local function publish()
 	node:SetAttribute("Face", face)
 	node:SetAttribute("State", state)
 	node:SetAttribute("Prey", if prey then prey.UserId else nil)
+end
+-- The hiding place somebody sits in.
+local function seat(p: Player): any
+	local root = body(p)
+	if not root or not hidden(p) then
+		return nil
+	end
+	local best, least = nil :: any, 4
+	for _, h in S.house:Hides() do
+		local far = (h.inside - root.Position).Magnitude
+		if far < least then
+			best, least = h, far
+		end
+	end
+	return best
+end
+-- It came for nothing. The next time it is a little wiser.
+local function wiser()
+	for _, p in Players:GetPlayers() do
+		local h = seat(p)
+		if h and (h.front - at).Magnitude < 60 then
+			close[p] = h
+		end
+	end
+	local before = vain
+	vain += 1
+	local all, new = S.rules.learned(S.cfg.learn, before, vain)
+	knows = all
+	for _, l in new do
+		S.Learned:Fire(l.what)
+		if S.feel then
+			S.feel:Cue("all", "alert", { at = at, text = (l.text:gsub("{name}", S.cfg.kind.name)) })
+		end
+	end
+end
+-- Whoever sits where it nearly found them the last time. With only one place far
+-- and wide nobody has a choice, then it does not count.
+local function known(): (Player?, any)
+	if not knows.remember then
+		return nil, nil
+	end
+	for p, old in memory do
+		local h = if counts(p) then seat(p) else nil
+		if h and h == old and (h.front - last).Magnitude < 60 then
+			for _, other in S.house:Hides() do
+				if other ~= h and (other.front - h.front).Magnitude < 90 then
+					return p, h
+				end
+			end
+		end
+	end
+	return nil, nil
 end
 local function become(new: string, seconds: number?)
 	if state ~= new then
@@ -167,6 +225,10 @@ function S:Noise(where: Vector3, loud: number)
 	end
 	if S.rules.hears((where - at).Magnitude, loud * S.cfg.hearing) and head(where) then
 		last = where
+		for p, h in close do
+			memory[p] = h
+		end
+		table.clear(close)
 		state, begun, till = "listen", os.clock(), os.clock() + 14
 		publish()
 		S.Heard:Fire(where)
@@ -364,19 +426,40 @@ local function think(dt: number)
 		return
 	end
 	if state == "listen" then
-		walk(S.cfg.walk * 1.7 * dt)
+		walk(S.cfg.walk * (if knows.quick then 2 else 1.7) * dt)
 		if #path == 0 or now >= till then
 			places = 0
+			opening = 0
 			become("search", 6)
+			wiser()
 		end
 	elseif state == "search" then
-		walk(S.cfg.walk * 1.35 * dt)
+		walk(S.cfg.walk * 1.35 * (if knows.quick then 1.2 else 1) * dt)
+		local who, h = known()
+		if who then
+			-- It goes straight there, stops, and opens. Climbing out in time still helps.
+			local gap = ((h.front - at) * flat).Magnitude
+			if gap < 5 then
+				face = ((h.inside - h.front) * flat).Unit
+				opening += dt
+				local root = body(who)
+				if opening > 1.6 and root then
+					opening, memory[who] = 0, nil
+					S.Dragged:Fire(who)
+					caught(who, root)
+				end
+				return
+			elseif #path == 0 and not head(S.house:Free(h.front)) then
+				memory[who] = nil
+			end
+			return
+		end
 		if #path == 0 and begun > 0 then
 			begun = 0
 			places += 1
 		end
 		if #path == 0 and now >= till - 4 then
-			if places <= 2 then
+			if places <= (if knows.patient then 4 else 2) then
 				local near = S.house:Somewhere(last, 4, 22)
 				if near then
 					head(near)
@@ -389,7 +472,7 @@ local function think(dt: number)
 			end
 		end
 	elseif state == "roam" then
-		walk(S.cfg.walk * dt)
+		walk(S.cfg.walk * (if knows.quick then 1.2 else 1) * dt)
 		local r = route
 		if #path == 0 then
 			if r then
@@ -414,9 +497,10 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["npc/stalker"]
 	S.house = ctx.systems["world/building"]
 	S.hiding = ctx.systems["world/hiding"]
+	S.feel = ctx.systems["fx/feel"]
 	S.dice = Random.new()
 	local signal = ctx.shared["core/signal"]
-	S.Spotted, S.Lost, S.Caught, S.Heard, S.Dragged, S.Gave = signal.new(), signal.new(), signal.new(), signal.new(), signal.new(), signal.new()
+	S.Spotted, S.Lost, S.Caught, S.Heard, S.Dragged, S.Gave, S.Learned = signal.new(), signal.new(), signal.new(), signal.new(), signal.new(), signal.new(), signal.new()
 	node = Instance.new("Folder")
 	node.Name = "Stalker"
 	node.Parent = workspace
@@ -425,7 +509,7 @@ function S:Init(cfg: any, ctx: any)
 		S:Noise(where, 20)
 	end)
 	Players.PlayerRemoving:Connect(function(p)
-		sure[p], grace[p] = nil, nil
+		sure[p], grace[p], close[p], memory[p] = nil, nil, nil, nil
 		if prey == p then
 			prey = nil
 		end

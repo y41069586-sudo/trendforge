@@ -1,7 +1,7 @@
 {
   "id": "core/departures",
   "title": "Lobby with departures",
-  "summary": "A lobby in which groups form and leave together: players step onto a place (a van, a lift, a boat, a portal), the first one leads, sets the number of seats, invites friends with the invite window of Roblox and starts at once or waits for the clock. Published games send each group into a server of its own (reserved server, untested without Roblox), in Studio or when that fails the group plays on the same map and the next one waits. Server signals Joined(player, place), Leaving(players, place) and Left(players, place): from Left on the game takes over the group, :Home(players) brings everybody back to the lobby, :Playing() lists who is away. places name spots of an area (area.spots). Uses ui/loading for the way if it is there, story/chapters begins on Left by itself.",
+  "summary": "A lobby in which groups form and leave together: players step onto a place (a van, a lift, a boat, a portal), the first one leads, sets the number of seats, invites friends with the invite window of Roblox and starts at once or waits for the clock. Whoever is alone on the server leaves after 3 seconds unless they choose more seats or invite somebody. Published games send each group into a server of its own (reserved server, untested without Roblox), in Studio or when that fails the group plays on the same map and the next one waits. Server signals Joined(player, place), Leaving(players, place) and Left(players, place): from Left on the game takes over the group, :Home(players) brings everybody back to the lobby, :Playing() lists who is away. places name spots of an area (area.spots). Uses ui/loading for the way if it is there, story/chapters begins on Left by itself.",
   "genres": ["any"],
   "dependsOn": ["core/signal", "core/net", "world/triggers", "ui/style"],
   "config": {
@@ -110,6 +110,17 @@
       "max": 30,
       "default": 9,
       "description": "Studs of the board above the spot"
+    },
+    "glow": {
+      "type": "string",
+      "maxLength": 6,
+      "default": "ffd9a0",
+      "description": "Colour of the light over the places, six hex digits. The start is the brightest thing of the lobby"
+    },
+    "lead": {
+      "type": "boolean",
+      "default": true,
+      "description": "Leads newcomers to the first place as long as the game has no other goal for them"
     },
     "view": {
       "type": "boolean",
