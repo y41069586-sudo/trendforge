@@ -35,6 +35,8 @@ import { compileWorld, grammar, readBrief } from "./world-plan.ts";
  */
 export const maxInventions = 3;
 export const maxTries = 5;
+/** The one action a whole game is made of is worth more tries than one more idea in it. */
+export const coreTries = 9;
 
 export const Reading = z.strictObject({
   /** Sentences in the words of the planner, null if no activity comes close. */
@@ -539,6 +541,7 @@ export async function learnAbilities(
     /** What this game asks of the ability beyond the general rules. */
     more?: (missing: Missing) => unknown;
     review?: (ability: Ability, missing: Missing) => string[];
+    tries?: number;
   },
 ) {
   let { use, known } = o;
@@ -556,7 +559,7 @@ export async function learnAbilities(
     const game = o.compose(use);
     let before: Ability | undefined;
     let again: { ability: unknown; findings: string[] } | undefined;
-    while (lesson.attempts < maxTries && !lesson.kept) {
+    while (lesson.attempts < (o.tries ?? maxTries) && !lesson.kept) {
       lesson.attempts++;
       const answer = await o.ask(
         "inventor",

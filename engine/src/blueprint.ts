@@ -16,6 +16,7 @@ import { type Ability, install, loadAbilities } from "./abilities.ts";
 import { complete, type Extras } from "./complete.ts";
 import { goodGame, type Concept } from "./concept.ts";
 import {
+  coreTries,
   gameFacts,
   learnAbilities,
   Reading,
@@ -1523,6 +1524,7 @@ export async function designGame(
     local: o.local,
     save: o.save,
     missing: b.missing,
+    ...(o.stage === "core" ? { tries: coreTries } : {}),
     use: chosen,
     known,
     title: concept.title,
@@ -1553,6 +1555,8 @@ export async function designGame(
   });
   if (drawn) o.save("drawn.json", drawn);
   o.save("design.json", { use: use.map((a) => a.id), lessons });
+  // Everything after this would furnish a game in which one can do nothing.
+  if (o.stage === "core") coreLearned(b, lessons);
   known = loadAbilities(folder);
   const spec = await o.local("composition", () =>
     make(o, b, use, prompt, world),
@@ -1627,6 +1631,16 @@ export async function designGame(
   };
 }
 
+/** Throws when the action the core is made of could not be written. */
+export function coreLearned(b: Pick<Blueprint, "missing">, lessons: Lesson[]) {
+  for (const l of lessons) {
+    const serves = b.missing.find((m) => m.id === l.id)?.serves ?? [];
+    if (!l.kept && serves.includes("core"))
+      throw Error(
+        `The core action "${l.title}" does not run after ${l.attempts} tries: ${l.findings.at(-1)?.[0]?.split("\n")[0] ?? "no usable answer"}`,
+      );
+  }
+}
 /** What the looks of all earlier builds are kept in, next to the abilities. */
 const looksOf = (abilities: string) => join(abilities, "..", "looks.json");
 /** All games but the earlier tries at this very sentence. */

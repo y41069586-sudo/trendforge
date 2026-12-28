@@ -70,6 +70,17 @@ local tired: { [any]: { [string]: number } } = {}
 local function pressed(prompt: any): number
 	return (tired[prompt] or {})[prompt.ActionText] or 0
 end
+-- What the game has counted for this player so far.
+local function counts(): string
+	local out = {}
+	for name, value in p:GetAttributes() do
+		if typeof(value) == "number" then
+			table.insert(out, `{name}={value}`)
+		end
+	end
+	table.sort(out)
+	return table.concat(out, ";")
+end
 -- Where a newcomer would go now, and what they can use there.
 local function target(): (any, any, boolean?)
 	local here = p.Character.PrimaryPart.Position
@@ -185,10 +196,12 @@ while world.now - begin < last() and not second do
 	end
 	if prompt and (prompt.Parent.Position - p.Character.PrimaryPart.Position).Magnitude < 7 then
 		uses += 1
-		tired[prompt] = tired[prompt] or {}
-		tired[prompt][prompt.ActionText] = pressed(prompt) + 1
+		local label, was = prompt.ActionText, counts()
 		world.run(0.4)
 		world.use(p, prompt.Parent)
+		tired[prompt] = tired[prompt] or {}
+		-- Three folds, ten strikes: as long as something counts on, one goes on.
+		tired[prompt][label] = (tired[prompt][label] or 0) + (if counts() == was then 1 else 0.2)
 	end
 end
 assert(#world.errors == 0, tostring(world.errors[1]))

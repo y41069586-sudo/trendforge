@@ -71,8 +71,10 @@ export function detailsOf(spec: GameSpec, name: string): Detail[] {
 /** What the map placed where a step of the story happens. */
 export function thingAt(spec: GameSpec, area: string, spot: string) {
   const rooms = spec.world?.rooms ?? [];
+  // A house keeps its own spots.
   const at = (r: (typeof rooms)[number]) =>
-    (r.area?.spots as Record<string, number[]> | undefined)?.[spot];
+    ((r.area?.building?.spots ?? {}) as Record<string, number[]>)[spot] ??
+    ((r.area?.spots ?? {}) as Record<string, number[]>)[spot];
   const room = rooms.find((r) => r.id === area && at(r)) ?? rooms.find(at);
   const here = room && at(room);
   if (!here) return;

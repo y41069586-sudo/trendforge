@@ -11,6 +11,7 @@ import {
   compareGame,
   designGame,
   compose,
+  coreLearned,
   likeness,
   moduleName,
   pointsOf,
@@ -19,6 +20,7 @@ import {
   reviewVerdict,
   unfinished,
 } from "./blueprint.ts";
+import { thingAt } from "./detail.ts";
 import { otherGames } from "./invent.ts";
 import { planRooms } from "./room-plan.ts";
 import { chosenOf } from "./session.ts";
@@ -398,4 +400,38 @@ test("a concept is chosen by its number", () => {
   assert.throws(() => chosenOf(folder, "9"), /Konzept 9 gibt es nicht/);
   const empty = mkdtempSync(join(tmpdir(), "concepts-"));
   assert.throws(() => chosenOf(empty, "1"));
+});
+
+test("no core is furnished when its action was never learned", () => {
+  const b = { missing: [{ id: "beat", serves: ["core"] }] } as any;
+  const lesson = (kept: boolean, id = "beat") =>
+    ({
+      id,
+      title: "Fold",
+      kept,
+      attempts: 9,
+      findings: [["Boom\nline 3"]],
+    }) as any;
+  assert.throws(() => coreLearned(b, [lesson(false)]), /Fold.*9 tries: Boom$/);
+  coreLearned(b, [lesson(true)]);
+  // Something beside the action may stay open, the report names it.
+  coreLearned(b, [lesson(false, "bell")]);
+});
+
+test("a spot inside a house belongs to its thing", () => {
+  const spec = {
+    world: {
+      site: { models: { Bench: ["box|0,1.5,0|6,3,3|8a6a4a|Wood"] } },
+      rooms: [
+        {
+          id: "House",
+          area: {
+            set: [{ model: "Bench", at: [0, 0] }],
+            building: { spots: { Work: [0, 3, 0, 0] } },
+          },
+        },
+      ],
+    },
+  } as any;
+  assert.equal(thingAt(spec, "House", "Work")?.name, "Bench");
 });
