@@ -83,7 +83,7 @@ function visit(
             String(seed),
             String(friends),
           ],
-      { cwd: ENGINE_DIR, timeout: 240_000, killSignal: "SIGKILL" },
+      { cwd: ENGINE_DIR, timeout: 600_000, killSignal: "SIGKILL" },
     );
     let out = "",
       err = "";

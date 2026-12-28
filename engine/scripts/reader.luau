@@ -17,7 +17,11 @@ return function(world: any, emulator: any)
 		if own and position then
 			return (a.Parent.CFrame * emulator.roblox.CFrame.new(position)).Position
 		end
-		return a.WorldPosition
+		-- Nobody moved it yet, then it sits in the middle of its part.
+		own, position = pcall(function()
+			return a.WorldPosition
+		end)
+		return if own and position then position else a.Parent.Position
 	end
 	local printed: { any } = {}
 	local client: any = nil
@@ -331,6 +335,7 @@ return function(world: any, emulator: any)
 			screen = screen,
 			panels = panels,
 			uses = uses,
+			stick = if client then client.service.TouchControlsEnabled else nil,
 			blur = blur and blur.Size or 0,
 		}))
 		return #parts

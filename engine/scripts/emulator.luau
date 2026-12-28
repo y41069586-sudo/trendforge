@@ -753,6 +753,9 @@ local function open(path: string)
 		PlaceId = 0,
 		JobId = "local",
 		BindToClose = function() end,
+		IsLoaded = function()
+			return true
+		end,
 		GetService = function(_, name)
 			if not services[name] then
 				service(name)
@@ -1053,15 +1056,17 @@ local function open(path: string)
 		p.Character:PivotTo(if typeof(at) == "CFrame" then at else roblox.CFrame.new(at))
 	end
 	-- Uses a prompt as a player would: only when it is on and close enough.
-	function world.use(p: any, part: any): boolean
+	-- `pass` lets the time of a long hold go by in steps. When it returns false the
+	-- hand lets go before the end.
+	function world.use(p: any, part: any, pass: ((number) -> any)?): boolean
 		local prompt = part:FindFirstChildOfClass("ProximityPrompt")
 		local root = p.Character.PrimaryPart
 		if not prompt or not prompt.Enabled or (root.Position - part.Position).Magnitude > prompt.MaxActivationDistance then
 			return false
 		end
 		prompt.PromptButtonHoldBegan.fire(p)
-		world.run(prompt.HoldDuration)
-		if not prompt.Enabled or (root.Position - part.Position).Magnitude > prompt.MaxActivationDistance then
+		local kept = (pass or world.run)(prompt.HoldDuration)
+		if kept == false or not prompt.Enabled or (root.Position - part.Position).Magnitude > prompt.MaxActivationDistance then
 			prompt.PromptButtonHoldEnded.fire(p)
 			return false
 		end

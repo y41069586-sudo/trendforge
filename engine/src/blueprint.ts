@@ -24,6 +24,7 @@ import {
 } from "./invent.ts";
 import { loadLibrary, resolveConfig, resolveOrder } from "./library.ts";
 import { castGame, castOf, dress, type Cast } from "./cast.ts";
+import { usual, welcome, type Arrival } from "./arrival.ts";
 import { layOut, mute, soundGame, type SoundList } from "./sounds.ts";
 import type { Edit } from "./edits.ts";
 import {
@@ -1053,6 +1054,7 @@ export type Studio = {
       | "sculptor"
       | "animator"
       | "sounder"
+      | "welcomer"
       | "resident"
       | "listener"
       | "tinker"
@@ -1085,6 +1087,10 @@ export type Design = {
   sounds?: SoundList;
   /** Why it has no sounds of its own. */
   mute?: string[];
+  /** What one sees while it loads and the first picture with the button. */
+  arrival?: Arrival;
+  /** Why it begins like every other game. */
+  usual?: string[];
   /** Small changes after somebody looked at it, applied last. */
   polish?: Edit[][];
   /** Things that were still rough after the last fitting. */
@@ -1294,13 +1300,33 @@ export async function redraw(
     (data) => o.ask("resident", data),
     design.answers,
   );
+  const sounded = await heard(o, alive.spec, design.sounds);
   return {
     ...design,
     ...map,
     ...alive,
-    ...(await heard(o, alive.spec, design.sounds)),
+    ...sounded,
+    ...(await greeted(o, sounded.spec, design.arrival)),
   };
 }
+/** Draws how somebody arrives. A core is one single action, it has no door yet. */
+const greeted = async (
+  o: Studio,
+  spec: GameSpec,
+  before?: Arrival,
+): Promise<{ spec: GameSpec; arrival?: Arrival; usual?: string[] }> =>
+  o.stage === "core"
+    ? { spec }
+    : welcome(
+        spec,
+        {
+          ...(ideaOf(dressed(o)) as object),
+          ...(o.sheet ? { sheet: pageOf(o.sheet) } : {}),
+        },
+        (data) => o.ask("welcomer", data),
+        elsewhere(o).map((f) => ({ name: f.name, ...f.face.begin })),
+        before,
+      );
 /** Gives the finished world its sounds, those it had stay if they still fit. */
 const heard = (o: Studio, spec: GameSpec, before?: SoundList) =>
   soundGame(
@@ -1547,6 +1573,8 @@ export async function designGame(
       layOut(sounded.sounds!, join(o.dir, "klaenge"), concept.title),
     );
   }
+  const welcomed = await greeted(o, sounded.spec, before?.design.arrival);
+  if (welcomed.arrival) o.save("arrival.json", welcomed.arrival);
   return {
     blueprint: b,
     world,
@@ -1558,6 +1586,7 @@ export async function designGame(
     ...(rough.length ? { rough } : {}),
     ...alive,
     ...sounded,
+    ...welcomed,
   };
 }
 
@@ -1582,6 +1611,7 @@ export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
     ...roughThings(spec),
     ...dead(spec),
     ...(design.mute ?? mute(spec)),
+    ...(o.stage === "core" ? [] : (design.usual ?? usual(spec))),
     ...unbuilt(spec, b, o.steps?.steps ?? []),
     ...(o.sheet && b.ground.from === "own" ? reviewWorn(o.sheet, spec) : []),
   ];

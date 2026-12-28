@@ -659,8 +659,8 @@ if (m.blur > 0.5)
       .toBuffer(),
   );
 const back = readFileSync(out + ".world.png", "base64");
-// Roblox puts its own stick and jump button on every phone.
-const thumbs = phone
+// Roblox puts its own stick and jump button on every phone, a game may put them away.
+const thumbs = phone && m.stick !== false
   ? [
       [22, H - 142, 120],
       [44, H - 120, 76],

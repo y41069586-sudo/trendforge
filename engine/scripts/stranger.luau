@@ -327,6 +327,21 @@ local flight = flights(world, p, r, 0.7, function()
 	client.press("Sprint")
 end)
 local walked, waited, bought = 0, 0, 0
+local daring = 0
+do
+	-- A hit or being caught makes careful again.
+	local health = p.Character:FindFirstChildOfClass("Humanoid")
+	local before = health.Health
+	health.HealthChanged:Connect(function(now: number)
+		if now < before then
+			daring *= 0.4
+		end
+		before = now
+	end)
+	p:GetAttributeChangedSignal("Strikes"):Connect(function()
+		daring *= 0.4
+	end)
+end
 local wallet: { number } = {}
 local goals: { { at: number, what: string } } = {}
 local same, since, stuck = "", 0, { seconds = 0, goal = "", at = 0 }
@@ -426,6 +441,37 @@ while world.now - begin < longest do
 		world.run(0.25)
 		continue
 	end
+	-- In a hiding place one listens until the danger is gone, then climbs out.
+	if p:GetAttribute("Hidden") then
+		local focus = p:GetAttribute("Focus")
+		local danger = p:GetAttribute("Danger")
+		waited += 0.5
+		world.run(0.5)
+		if (focus == nil or focus == "") and danger ~= true then
+			world.run(between(0.8, 2))
+			local here, best, least = p.Character.PrimaryPart.Position, nil :: any, 12
+			for _, other in world.prompts do
+				local part = other.Parent
+				if part and other.Enabled and other.ActionText == "Hide / Exit" and (part.Position - here).Magnitude < least then
+					best, least = other, (part.Position - here).Magnitude
+				end
+			end
+			if best then
+				world.use(p, best.Parent)
+				did("climb out")
+				daring = math.min(daring + 0.7, 5)
+			end
+			for _, friend in friends do
+				for _, other in world.prompts do
+					local part = other.Parent
+					if friend:GetAttribute("Hidden") and part and other.ActionText == "Hide / Exit" and (part.Position - friend.Character.PrimaryPart.Position).Magnitude < 12 then
+						world.use(friend, part)
+					end
+				end
+			end
+		end
+		continue
+	end
 	local goal, prompt = target()
 	if not goal then
 		waited += 1
@@ -468,7 +514,25 @@ while world.now - begin < longest do
 	end
 	if prompt and prompt.Parent and ready(prompt) and (prompt.Parent.Position - p.Character.PrimaryPart.Position).Magnitude < 7 then
 		local before = coins()
-		if world.use(p, prompt.Parent) then
+		-- Whoever holds a button and is warned lets go, after the moment one needs.
+		-- Every time it went well they dare a little more, after a fright less.
+		local calm_, warned, held = p:GetAttribute("Focus"), nil :: number?, 0
+		local function hold(seconds: number): boolean
+			local ends = world.now + seconds
+			while world.now < ends - 1e-6 do
+				world.run(math.min(0.1, ends - world.now))
+				held += 0.1
+				local focus = p:GetAttribute("Focus")
+				if focus and focus ~= "" and focus ~= calm_ then
+					warned = warned or world.now + between(0.3, 0.8) + daring
+					if world.now >= warned then
+						return false
+					end
+				end
+			end
+			return true
+		end
+		if world.use(p, prompt.Parent, hold) or warned and held >= 0.5 then
 			local name = prompt.ActionText
 			used[prompt] = (used[prompt] or 0) + 1
 			did(name)
@@ -476,7 +540,7 @@ while world.now - begin < longest do
 			local busy: { [any]: boolean } = { [prompt] = true }
 			for _, friend in friends do
 				for _, other in world.prompts do
-					if not busy[other] and other.Enabled and other.Parent and other.ActionText == name and (other.Parent.Position - prompt.Parent.Position).Magnitude < 12 then
+					if not busy[other] and other.Enabled and other.Parent and other.ActionText == name and (other.Parent.Position - prompt.Parent.Position).Magnitude < (if name == "Hide / Exit" then 90 else 12) then
 						busy[other] = true
 						world.move(friend, other.Parent.Position)
 						world.use(friend, other.Parent)

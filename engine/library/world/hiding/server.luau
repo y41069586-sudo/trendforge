@@ -4,14 +4,17 @@ local state: { [any]: any } = {}
 function S:Hidden(p: Player): boolean
 	return state[p] ~= nil
 end
-function S:Expose(p: Player)
+-- `stay`: something else carried them off already, so nobody is put back.
+function S:Expose(p: Player, stay: boolean?)
 	local spot = S.rules.leave(state, p)
 	if not spot then
 		return
 	end
 	local root = spot.root
 	if root and root.Parent then
-		root.CFrame = spot.before
+		if not stay then
+			root.CFrame = spot.before
+		end
 		root.Anchored = false
 	end
 	spot.root = nil
@@ -24,7 +27,9 @@ function S:Register(entrance: BasePart, inside: BasePart, camera: BasePart)
 	assert((inside.Position - entrance.Position).Magnitude < S.range, "exit too far")
 	local spot: any = { at = entrance.Position }
 	local prompt = S.zones:Prompt(entrance, "Hide / Exit", function(p: Player)
-		if state[p] == spot then
+		-- Two hiding places next to each other show the same words. Whoever is in one
+		-- wants out, whichever of them they press.
+		if state[p] then
 			S:Expose(p)
 			return
 		end
@@ -37,6 +42,7 @@ function S:Register(entrance: BasePart, inside: BasePart, camera: BasePart)
 		spot.before = root.CFrame
 		root.Anchored = true
 		root.CFrame = inside.CFrame
+		spot.inside = inside.Position
 		spot.connection = p.CharacterRemoving:Connect(function()
 			S:Expose(p)
 		end)
@@ -45,6 +51,17 @@ function S:Register(entrance: BasePart, inside: BasePart, camera: BasePart)
 		S.net:Send(p, "hiding", camera.CFrame)
 	end, S.range, 0)
 	prompt.RequiresLineOfSight = false
+end
+function S:Start()
+	while true do
+		task.wait(0.25)
+		-- A rule that puts players somewhere else must not leave them frozen there.
+		for who, spot in table.clone(state) do
+			if typeof(who) == "Instance" and spot.root and (spot.root.Position - spot.inside).Magnitude > 6 then
+				S:Expose(who, true)
+			end
+		end
+	end
 end
 function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["world/hiding"]

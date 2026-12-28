@@ -16,6 +16,7 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { arrivalOf } from "./arrival.ts";
 import { GameSpec } from "./spec.ts";
 
 const hexed = z.string().regex(/^#?[0-9a-f]{6}$/i);
@@ -58,6 +59,10 @@ export const Face = z.strictObject({
   colours: Shares,
   forms: Shares,
   light: z.string(),
+  /** How the loading and the first picture are built, empty for the usual ones. */
+  begin: z
+    .strictObject({ loading: z.array(z.string()), front: z.array(z.string()) })
+    .default({ loading: [], front: [] }),
 });
 export type Face = z.infer<typeof Face>;
 
@@ -128,11 +133,12 @@ export function faceOf(spec: GameSpec): Face {
       surface: text("surface", "none"),
       catalog: text("catalog", "cards"),
       corner: Number(style.corner ?? 8),
-      place: `${config("ui/hud").stats ?? "top"} ${config("ui/dock").side ?? "right"} ${config("ui/loading").scene ?? "card"}`,
+      place: `${config("ui/hud").stats ?? "top"} ${config("ui/dock").side ?? "right"} ${arrivalOf(spec).loading.length ? "own" : "card"}`,
     },
     colours: evened(colours),
     forms: evened(forms),
     light: `${config("world/atmosphere").preset ?? "none"}`,
+    begin: arrivalOf(spec),
   });
 }
 

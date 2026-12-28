@@ -67,7 +67,7 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 			steps[name] = nil
 		end,
 	})
-	own.GuiService = view("GuiService", { ReducedMotionEnabled = false, SelectedObject = false })
+	own.GuiService = view("GuiService", { ReducedMotionEnabled = false, SelectedObject = false, TouchControlsEnabled = true })
 	own.UserInputService = view("UserInputService", {
 		TouchEnabled = false,
 		KeyboardEnabled = true,
@@ -92,7 +92,9 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 	for _, name in { "PromptShown", "PromptHidden", "PromptButtonHoldBegan", "PromptButtonHoldEnded", "PromptTriggered", "PromptTriggerEnded" } do
 		calls[name] = i.signal()
 	end
+	calls.Enabled = true
 	own.ProximityPromptService = view("ProximityPromptService", table.clone(calls))
+	client.service = own.GuiService
 	local function tell(name: string, ...)
 		calls[name].fire(...)
 	end
@@ -101,7 +103,7 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 	function client.offer()
 		local root = player.Character and player.Character.PrimaryPart
 		local best, least = nil, math.huge
-		for _, prompt in if root then world.prompts else {} do
+		for _, prompt in if root and own.ProximityPromptService.Enabled then world.prompts else {} do
 			local part = prompt.Parent
 			if part and prompt.Enabled and part:IsA("BasePart") and prompt:IsDescendantOf(world.workspace) then
 				local d = (part.Position - root.Position).Magnitude
@@ -123,10 +125,10 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		return offered
 	end
 	local use = world.use
-	function world.use(who: any, part: any): boolean
+	function world.use(who: any, part: any, pass: any): boolean
 		local prompt = part:FindFirstChildOfClass("ProximityPrompt")
 		if who ~= player or not prompt then
-			return use(who, part)
+			return use(who, part, pass)
 		end
 		tell("PromptButtonHoldBegan", prompt, who)
 		local begin = prompt.PromptButtonHoldEnded:Connect(function()
@@ -135,7 +137,7 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		local done = prompt.Triggered:Connect(function()
 			tell("PromptTriggered", prompt, who)
 		end)
-		local ok = use(who, part)
+		local ok = use(who, part, pass)
 		begin:Disconnect()
 		done:Disconnect()
 		return ok
@@ -656,7 +658,7 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 	client.rects = rects
 	function client.click(text: string): boolean
 		for _, node in gui:GetDescendants() do
-			if node:IsA("GuiButton") and node.Text == text and node.Visible then
+			if node:IsA("GuiButton") and (node.Text == text or text == "PLAY" and node.Name == text) and node.Visible then
 				node.Activated.fire()
 				world.run(0.6)
 				return true

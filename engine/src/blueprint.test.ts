@@ -259,6 +259,24 @@ test("a game that lost what is special about it is not finished", async () => {
   });
   const silent = await compareGame(studio(lost), design, sofa.spec);
   assert.match(silent.issues.join(), /BlueHouse .* does not say why/);
+  // Nor is it finished with the notes and the first pictures of every other game.
+  const bare = await compareGame(studio(sofa.comparison), design, lived);
+  assert.match(bare.issues.join(), /no sounds of its own/);
+  assert.match(bare.issues.join(), /loading screen .* picture of its own/);
+  const own = lived.systems.map((s) =>
+    /^ui\/(?:loading|menu)$/.test(s.id)
+      ? { ...s, config: { ...s.config, scene: [{ kind: "plate", id: "own" }] } }
+      : s,
+  );
+  lived.systems = [
+    ...own,
+    { ...own[0], id: "audio/scape", config: {} },
+    {
+      ...own[0],
+      id: "ui/loading",
+      config: { scene: [{ kind: "plate", id: "own" }] },
+    },
+  ];
   const bad = await compareGame(studio(lost), design, lived);
   assert.match(bad.issues.join(), /special got lost: Nobody can sit/);
   const good = await compareGame(studio(sofa.comparison), design, lived);

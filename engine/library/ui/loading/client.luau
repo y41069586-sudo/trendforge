@@ -28,6 +28,11 @@ local function label(name: string, role: string, size: number, at: UDim2, anchor
 	l.Parent = ui.cover
 	return l
 end
+-- What stands for the braces of a picture.
+function S:Words_(card: any?): { [string]: string }
+	local c = card or {}
+	return { title = c.title or S.name, text = if c.text and c.text ~= "" then c.text else S.about, tip = S.rules.pick(S.cfg.tips, math.max(1, count)) or "" }
+end
 local function build()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Loading"
@@ -45,6 +50,12 @@ local function build()
 	cover.GroupTransparency = 1
 	cover.Parent = gui
 	ui = { gui = gui, cover = cover }
+	if #S.cfg.scene > 0 then
+		cover.BackgroundColor3 = S.back
+		ui.pic = S.stage:Draw(cover, S.cfg.scene, S.cfg.moves, S:Words_(nil))
+		gui.Parent = player:WaitForChild("PlayerGui")
+		return
+	end
 	-- Light falls from above and dies before the edges.
 	local glow = Instance.new("Frame")
 	glow.Name = "Glow"
@@ -109,6 +120,15 @@ end
 function S:Show(card: any?)
 	local c = card or {}
 	count += 1
+	if ui.pic then
+		ui.pic.Say(S:Words_(c))
+		since, long, done = os.clock(), c.seconds or S.cfg.seconds, nil
+		shown = true
+		ui.gui.Enabled = true
+		GuiService.TouchControlsEnabled = false
+		player:SetAttribute("Covered", true)
+		return
+	end
 	for _, node in ui.view:GetChildren() do
 		node:Destroy()
 	end
@@ -147,9 +167,12 @@ end
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.title = ctx.meta.title
+	S.name = if cfg.name ~= "" then cfg.name else S.title
+	S.about = if cfg.about ~= "" then cfg.about else ctx.meta.pitch or ""
 	S.rules = ctx.shared["ui/loading"]
 	S.style = ctx.systems["ui/style"]
 	S.models = ctx.systems["world/models"]
+	S.stage = ctx.systems["ui/stage"]
 	S.back, S.glow, S.line = Color3.fromHex(cfg.back), Color3.fromHex(cfg.glow), Color3.fromHex(cfg.line)
 	build()
 	ctx.systems["core/net"].Message:Connect(function(topic, data)
@@ -165,6 +188,23 @@ function S:Init(cfg: any, ctx: any)
 	end)
 end
 function S:Start()
+	-- A picture of its own also stands there while the game itself comes in.
+	if ui.pic and S.cfg.first > 0 and not shown then
+		S:Show({ seconds = S.cfg.first })
+		ui.cover.GroupTransparency = 0
+		local mine = since
+		task.spawn(function()
+			local from = os.clock()
+			while not game:IsLoaded() and os.clock() - from < 20 do
+				task.wait(0.1)
+			end
+			task.wait(math.max(0, S.cfg.first - (os.clock() - from)))
+			-- Somebody else may cover the screen by now.
+			if since == mine then
+				S:Hide()
+			end
+		end)
+	end
 	RunService.RenderStepped:Connect(function(dt)
 		if not ui.gui.Enabled then
 			return
@@ -176,7 +216,18 @@ function S:Start()
 		seen = if goal > seen then math.min(goal, seen + step) else math.max(goal, seen - step)
 		ui.cover.GroupTransparency = seen
 		local t = now - since
-		ui.line.Size = UDim2.new(S.rules.share(t, long, if done then now - done else nil), 0, 0, 3)
+		local share = S.rules.share(t, long, if done then now - done else nil)
+		if ui.pic then
+			ui.pic.Set(share, t)
+			if not shown and seen >= 1 then
+				ui.gui.Enabled = false
+				-- The first picture behind it keeps the stick away until somebody starts.
+				GuiService.TouchControlsEnabled = player:GetAttribute("RisebrickTitle") ~= true
+				player:SetAttribute("Covered", nil)
+			end
+			return
+		end
+		ui.line.Size = UDim2.new(share, 0, 0, 3)
 		ui.text.MaxVisibleGraphemes = S.rules.typed(ui.text.Text, t - 0.3, 34)
 		if S.cfg.shadow then
 			-- It leans a little further into the picture the longer one looks.

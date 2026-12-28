@@ -112,6 +112,74 @@ function S:Home()
 		end
 	end)
 end
+-- Counters and buttons of the game wait until somebody is in it.
+local put: { [ScreenGui]: boolean } = {}
+local waiting: RBXScriptConnection? = nil
+function S:Alone(own: ScreenGui?)
+	-- Neither the stick of the phone nor a button in the world lies over the picture.
+	selection.TouchControlsEnabled = own == nil
+	game:GetService("ProximityPromptService").Enabled = own == nil
+	if own then
+		local home = player:WaitForChild("PlayerGui")
+		local function hide(node: Instance)
+			if node:IsA("ScreenGui") and node ~= own and not node:GetAttribute("InScenes") and node.Enabled then
+				put[node] = true
+				node.Enabled = false
+			end
+		end
+		for _, node in home:GetChildren() do
+			hide(node)
+		end
+		waiting = home.ChildAdded:Connect(hide)
+	else
+		if waiting then
+			waiting:Disconnect()
+			waiting = nil
+		end
+		for node in put do
+			node.Enabled = true
+		end
+		table.clear(put)
+	end
+end
+-- The first picture of a game that has one of its own.
+function S:Front(gui: ScreenGui)
+	local group = Instance.new("CanvasGroup")
+	group.Name = "Front"
+	group.Size = UDim2.fromScale(1, 1)
+	group.BackgroundTransparency = 1
+	group.Parent = gui
+	local pic = S.stage:Draw(group, S.scene, S.moves, {
+		title = if S.name ~= "" then S.name else S.title,
+		text = if S.about ~= "" then S.about else S.pitch,
+		tip = "",
+	})
+	local play = pic.play :: TextButton
+	selection.SelectedObject = play
+	local begin, left = os.clock(), nil :: number?
+	local tie: RBXScriptConnection? = nil
+	tie = game:GetService("RunService").RenderStepped:Connect(function()
+		local t = os.clock() - begin
+		-- It builds up in under two seconds and then goes on moving.
+		pic.Set(math.min(1, t / 1.6), t)
+		if left then
+			group.GroupTransparency = math.clamp((os.clock() - left) / 0.45, 0, 1)
+			if group.GroupTransparency >= 1 and tie then
+				tie:Disconnect()
+				gui:Destroy()
+			end
+		end
+	end)
+	play.Activated:Connect(function()
+		if not left then
+			left = os.clock()
+			selection.SelectedObject = nil
+			S:Alone(nil)
+			player:SetAttribute("RisebrickTitle", false)
+			S.Started:Fire()
+		end
+	end)
+end
 -- Full-screen title card shown on join. Play fires Started and clears the
 -- local attribute RisebrickTitle, which camera/sequence waits for before a
 -- join cutscene, so the intro never runs behind the title card.
@@ -122,6 +190,11 @@ function S:Title()
 	gui.IgnoreGuiInset = true
 	gui.ScreenInsets = Enum.ScreenInsets.None
 	player:SetAttribute("RisebrickTitle", true)
+	if #S.scene > 0 then
+		S:Alone(gui)
+		S:Front(gui)
+		return
+	end
 	local shade = Instance.new("Frame")
 	shade.Size = UDim2.fromScale(1, 1)
 	shade.BackgroundColor3 = style.colors.panel:Lerp(Color3.new(), 0.45)
@@ -204,6 +277,8 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["ui/menu"]
 	S.style = ctx.systems["ui/style"]
 	S.size = cfg.pageSize
+	S.name, S.about = cfg.name or "", cfg.about or ""
+	S.scene, S.moves, S.stage = cfg.scene or {}, cfg.moves or {}, ctx.systems["ui/stage"]
 end
 function S:Start()
 	local dialogue = S.systems["npc/dialogue"]

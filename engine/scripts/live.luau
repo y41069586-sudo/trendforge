@@ -26,6 +26,7 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
+local crews = require("./crew")
 local eyes = require("./eye")
 
 local path, target = process.args[1], process.args[2]
@@ -439,6 +440,44 @@ for name in wanted do
 		world.run(0.3)
 	end
 end
+-- front: the first picture with its button. load:<percent>: the picture that stands
+-- while the game loads. Both also as phone:front and phone:load:<percent>.
+for name in wanted do
+	local what, done = name:gsub("^phone:", ""):match("^(%l+):?(%d*)$")
+	if what == "front" or what == "load" then
+		local menu, loading = client.system("ui/menu"), client.system("ui/loading")
+		if name:match("^phone:") then
+			client.touch = "Touch"
+		end
+		local function show(shot: () -> ())
+			if name:match("^phone:") then
+				onPhone(shot)
+			else
+				shot()
+			end
+		end
+		if what == "front" and menu then
+			show(function()
+				menu:Title()
+				world.run(2.4)
+				save_(name, true)
+				client.click("PLAY")
+				world.run(0.8)
+			end)
+		elseif what == "load" and loading then
+			show(function()
+				-- Its own clock slows down towards the end, so it is asked for the share.
+				local long = 10
+				loading:Show({ seconds = long })
+				world.run(-math.log(1 - math.clamp((tonumber(done) or 50) / 100, 0.01, 0.89)) * long / 2.4)
+				save_(name, true)
+				loading:Hide()
+				world.run(1)
+			end)
+		end
+		client.touch = "Keyboard"
+	end
+end
 -- Close to what players sit in and touch: from the eyes, never from above.
 for name in wanted do
 	local how, spot, side = name:gsub("^phone:", ""):match("^(%l+):([%w_]+)@?(%-?%d*)$")
@@ -650,7 +689,7 @@ for _, plan in acts do
 			end
 			pass(if i == last then 0.1 else 0.4)
 			if act == "use" then
-				world.use(p, goal)
+				world.use(p, goal, if plan.film then pass else nil)
 			elseif act == "touch" then
 				world.touch(goal, p)
 			end
@@ -658,6 +697,40 @@ for _, plan in acts do
 	end
 	if plan.film then
 		first = first or world.now
+		-- Afterwards they go on with whatever the game asks for, like anybody would.
+		local crew = crews(world, r)
+		local ends = (first :: number) + times[#times] / 10
+		local idle = 0
+		while world.now < ends do
+			local goal = me:GetAttribute("FocusAt") or me:GetAttribute("GoalAt")
+			if crew and crew.deck:Aboard(me) then
+				crew.help(me, 0.1)
+				pass(0.1)
+			elseif not goal then
+				pass(0.1)
+			else
+				local here = me.Character.PrimaryPart.Position
+				local gap = (goal - here) * r.Vector3.new(1, 0, 1)
+				local thing: any, near = nil, 7
+				for _, prompt in world.prompts do
+					local part = prompt.Parent
+					if part and prompt.Enabled and part:IsA("BasePart") and (part.Position - goal).Magnitude < near then
+						thing, near = part, (part.Position - goal).Magnitude
+					end
+				end
+				if gap.Magnitude > 4 then
+					local at = here + gap.Unit * 1.6
+					world.move(me, r.CFrame.lookAt(at, at + gap.Unit))
+					pass(0.1)
+				elseif thing and world.now > idle then
+					-- Between two tries people look what happened.
+					world.use(me, thing, pass)
+					idle = world.now + 1.2
+				else
+					pass(0.1)
+				end
+			end
+		end
 		pass(math.max(0, times[#times] / 10 - (world.now - (first :: number)) + 0.2))
 		world.run(6)
 		continue

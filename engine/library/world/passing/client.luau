@@ -46,6 +46,20 @@ local tones: { [string]: { string } } = {
 	field = { "b7a45a", "Grass" },
 	river = { "3f8fa8", "Glass" },
 }
+-- A light at the edge of a runway: plate, foot, glass and the ring that guards it.
+local function lantern(model: Model, at: CFrame)
+	local up = CFrame.Angles(0, 0, math.pi / 2)
+	local function turned(name: string, y: number, high: number, wide: number, color: string)
+		local part = block(model, name, Vector3.new(high, wide, wide), at * CFrame.new(0, y, 0) * up, Color3.fromHex(color), Enum.Material.Metal)
+		part.Shape = Enum.PartType.Cylinder
+	end
+	turned("LampPlate", 0.08, 0.16, 1.7, "3a3d42")
+	turned("LampFoot", 0.42, 0.55, 0.8, "e2a52e")
+	local glass = block(model, "Lamp", Vector3.new(0.95, 0.95, 0.95), at * CFrame.new(0, 0.98, 0), Color3.fromHex("ffe9a8"), Enum.Material.Neon)
+	glass.Shape = Enum.PartType.Ball
+	turned("LampRing", 0.78, 0.14, 1.12, "3a3d42")
+	turned("LampCap", 1.46, 0.12, 0.62, "e2a52e")
+end
 -- Colours, lines and lamps of a place to come down on. `a` and `b` along the way.
 local function strip(model: Model, s: any, a: number, b: number)
 	local tone = tones[s.kind] or tones.runway
@@ -65,8 +79,7 @@ local function strip(model: Model, s: any, a: number, b: number)
 	if s.kind == "runway" then
 		for x = math.ceil(a / 90) * 90, b - 1, 90 do
 			for _, side in { -1, 1 } do
-				local lamp = block(model, "Lamp", Vector3.new(1.6, 1.4, 1.6), CFrame.new(side * (half + 3), 0.7, -x), Color3.fromHex("ffe9a8"), Enum.Material.Neon)
-				lamp.CastShadow = false
+				lantern(model, CFrame.new(side * (half + 3), 0.2, -x))
 			end
 		end
 		-- Stripes that show where it begins.

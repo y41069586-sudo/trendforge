@@ -93,6 +93,7 @@ export const viewerRequest = (pictures: Picture[]) => ({
     "Only what the pictures show. Say plainly when you do not understand something, that is what you are here for.",
     "Do not be kind. Whoever made it needs the truth.",
     "Words on the screen count as far as they can be read.",
+    "The small people in one plain colour per limb stand in for the avatars of the players. They are not part of the game and no blocks.",
   ],
   // What a picture is meant to show would already be an answer.
   pictures: pictures.map((p) => ({ name: p.name, file: p.file })),
@@ -264,6 +265,8 @@ export function judge(
   counted: {
     round: number;
     visits: Visit[];
+    /** Why the test players could not play, which says nothing about the game. */
+    broken?: string;
     /** Usable looking things that do nothing. */
     dead: string[];
     /** Numbers of the version that was tried before the build. */
@@ -272,7 +275,12 @@ export function judge(
 ): Passed {
   const { viewer, judged, place } = looks;
   const unseen = "Nobody could look at pictures";
-  const again = twentieth(counted.visits);
+  const again = counted.broken
+    ? {
+        holds: false,
+        because: `The test player broke down, that is the fault of the engine and not of the game: ${counted.broken}`,
+      }
+    : twentieth(counted.visits);
   // The toy only proves the rule. Whether the game kept it, the game has to show.
   if (counted.tried)
     again.because += `. As a toy before the build: ${counted.tried}`;
@@ -422,6 +430,7 @@ export async function goThrough(
   const film = filmOf(game.spec, game.scenario);
   const near = closeShots(game.spec);
   const wanted = [...film, ...near.slice(0, 4)];
+  let broken: string | undefined;
   const [seen, visits] = await Promise.all([
     o.local("gate-pictures", () =>
       photograph(
@@ -434,8 +443,12 @@ export async function goThrough(
     ),
     o
       .local("gate-play", () => playTen(game.place, game.spec, 5))
-      // A tester that gets lost says so itself, a broken one says nothing.
-      .catch(() => []),
+      // A tester that gets lost says so itself, a broken one may not look like
+      // a boring game.
+      .catch((e: unknown) => {
+        broken = (e instanceof Error ? e.message : String(e)).slice(0, 160);
+        return [];
+      }),
   ]);
   const looks: Looks = {};
   if (seen.length) {
@@ -474,6 +487,7 @@ export async function goThrough(
   const passed = judge(game.spec, looks, {
     round,
     visits,
+    ...(broken ? { broken } : {}),
     dead: dead(game.spec),
     ...(game.tried ? { tried: game.tried } : {}),
   });

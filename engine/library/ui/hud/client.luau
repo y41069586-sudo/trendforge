@@ -155,7 +155,10 @@ function S:Start()
 		badge = new
 	end
 	-- A task is read once. Then the card gets small and leaves the view to the game.
-	local told = { text = "", at = 0 }
+	local told = { text = "", at = 0, count = 0 }
+	-- What somebody starts with is no news, but the first goal is: it says what
+	-- the game is about. It stays until it was read, also in a game that shows little.
+	style:Quiet("Goal", "")
 	local title = words(goal, UDim2.new(1, -12 - from, 0.56, -6), UDim2.fromOffset(from, 6), 18)
 	title.Name = "Title"
 	local hint = words(goal, UDim2.new(1, -12 - from, 0.44, -4), UDim2.new(0, from, 0.56, 0), 13)
@@ -294,11 +297,16 @@ function S:Start()
 		-- Counters and clocks in a task are no new task.
 		local plain = (text .. more):gsub("%d+", "#")
 		if plain ~= told.text then
-			told = { text = plain, at = os.clock() }
+			told = { text = plain, at = os.clock(), count = told.count + (if text ~= "" then 1 else 0) }
 			if text ~= "" then
 				style:Pop(goal, 1.06)
 			end
 		end
+		local away = player:GetAttribute("RisebrickTitle") == true or player:GetAttribute("Covered") == true
+		if away then
+			told.at = os.clock()
+		end
+		local first = told.count <= 1 and os.clock() - told.at < 25
 		local small = not urgent and os.clock() - told.at > S.cfg.card
 		title.Text = text
 		hint.Text = more
@@ -311,7 +319,7 @@ function S:Start()
 		title.Position = UDim2.fromOffset(from, 6)
 		hint.Size = UDim2.new(1, -12 - from, 1 - share, -4)
 		hint.Position = UDim2.new(0, from, share, 0)
-		goal.Visible = text ~= "" and style:Quiet("Goal", text .. more)
+		goal.Visible = text ~= "" and not away and style:Quiet("Goal", text .. more, first)
 		if badge then
 			badge.Visible = not small
 		end
