@@ -70,7 +70,7 @@ jobs:
       - run: |
           command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
           cd film; ls -la; for f in p*.mp4; do echo "file '$f'"; done > list.txt
-          mkdir ../done; ffmpeg -v error -f concat -safe 0 -i list.txt -c:v libx264 -preset slow -crf 18 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart ../done/host-silent.mp4; ls -la ../done
+          mkdir ../done; ffmpeg -v error -f concat -safe 0 -i list.txt -c:v libx264 -preset medium -crf 18 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart ../done/host-silent.mp4; ls -la ../done
       - uses: actions/upload-artifact@v6
         with:
           name: host-film

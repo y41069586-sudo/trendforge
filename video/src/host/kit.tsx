@@ -74,9 +74,9 @@ export const dive = (t: number, a: number, b: number, p: number[], S: number) =>
 /** Words come into focus when they are spoken. "/" = new line, *word* = serif italic. y = top of the first line; p = spoken words if they differ; a + gap = own times */
 export function Say({ t, show, p, nth = 1, size = 124, x = 960, y, align = "center", out = 1e9, a, gap = 0.09, on = "white", lh = 1.06, weight = 780, color, accent, lead = 0.12 }: { t: number; show: string; p?: string; nth?: number; size?: number; x?: number; y: number; align?: "center" | "left"; out?: number; a?: number; gap?: number; on?: Stage; lh?: number; weight?: number; color?: string; accent?: string; lead?: number }) {
   const rows = show.split(" / ").map((r) => r.split(" ")), i0 = a === undefined ? index(p ?? show.replace(/[*/]/g, " "), nth) : 0, first = a ?? WORDS[i0].s;
-  if (t < first - lead || t > out + 0.4) return null;
+  if (t < first - lead || t > out + 0.05) return null;
   let n = 0, hot = false;
-  const o = glide(t, out, out + 0.34), AIR = 0.17 * size, all = (j: number) => { const c = rows.slice(0, j).flat().join(" ").split("*").length % 2 === 0; return j > 0 && (c || rows[j][0].startsWith("*")); }; // air above a line that is all serif italic
+  const o = glide(t, out - 0.24, out + 0.04), AIR = 0.17 * size, all = (j: number) => { const c = rows.slice(0, j).flat().join(" ").split("*").length % 2 === 0; return j > 0 && (c || rows[j][0].startsWith("*")); }; // air above a line that is all serif italic
   return (
     <div style={{ position: "absolute", left: align === "center" ? x - 1300 : x, width: align === "center" ? 2600 : undefined, top: y - (rows.filter((_, j) => all(j)).length * AIR) / 2, fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: `${size * lh}px`, letterSpacing: "-0.048em", whiteSpace: "nowrap", color: color ?? (on === "white" ? INK : "#fff"), ...(o > 0 ? { opacity: 1 - o, filter: `blur(${(14 * o).toFixed(1)}px)`, transform: `translateX(${(-46 * o).toFixed(1)}px)` } : {}) }}>
       {rows.map((r, j) => (

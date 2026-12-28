@@ -6,7 +6,7 @@ type P = { t: number };
 export const DOCS = "Screens: Roblox documentation";
 
 /* ------------------------------------------------------------ the first eight seconds: the game itself, and how big he is */
-const BIG = say("he gets a little"), CUT = 4.05, CITY = 5.67, SHOW = say("and honestly you can");
+const BIG = say("every time you walk him") + 0.2, CUT = 4.05, CITY = 5.67, SHOW = say("and honestly you can");
 const metres = (t: number) => { let v = 0.4; for (const [a, to] of [[BIG, 0.6], [BIG + 0.3, 0.8], [BIG + 0.6, 1.1], [CUT, 3], [CUT + 0.12, 4], [CUT + 0.42, 5], [CUT + 0.72, 6.2], [CUT + 1.02, 7.5]]) v = t < a ? v : lerp(v, to, settle(t, a, 0.22)); return t < CITY ? v : lerp(9, 82, settle(t, CITY, 1.7)); };
 export function Hook({ t }: P) {
   const go = SHOW + 0.02, tell = say("you just tell claude"), zero = say("and it writes all"), hey = say("hey");
@@ -26,7 +26,7 @@ export function Hook({ t }: P) {
         <div style={{ fontSize: 210, fontWeight: 800, letterSpacing: "-0.06em", lineHeight: 1, fontVariantNumeric: "tabular-nums", transformOrigin: "0 80%", transform: `scale(${1 + 0.05 * (1 - clamp((t - CITY) / 0.5)) * (t > CITY ? 1 : 0)})` }}>{m < 10 ? m.toFixed(1) : Math.round(m)}<span style={{ fontSize: 110, marginLeft: 22, letterSpacing: "-0.04em" }}>m tall</span></div>
       </div>
       <Say t={t} on="dark" show="You can make / a game / *like this*" p="you can make a game like this" x={110} align="left" y={318} size={118} lh={1.13} out={tell - 0.1} />
-      {t > tell - 0.2 && t < zero + 0.3 && <div style={{ position: "absolute", left: 110, top: 372 + 60 * (1 - settle(t, tell - 0.1, 0.7)), width: 720, opacity: settle(t, tell - 0.1, 0.4) * (1 - glide(t, zero - 0.12, zero + 0.18)), fontFamily: SANS }}>
+      {t > tell - 0.2 && t < zero + 0.3 && <div style={{ position: "absolute", left: 110, top: 372 + 60 * (1 - settle(t, tell - 0.1, 0.7)), width: 720, opacity: settle(t, tell - 0.1, 0.4) * (1 - glide(t, zero - 0.2, zero + 0.1)), fontFamily: SANS }}>
         <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", color: "rgba(255,255,255,0.66)", marginBottom: 26 }}>You tell Claude</div>
         <div style={{ background: "#fff", color: INK, borderRadius: 36, padding: "38px 42px", fontSize: 50, fontWeight: 550, lineHeight: 1.24, letterSpacing: "-0.03em", minHeight: 200, boxSizing: "border-box", boxShadow: "0 40px 90px rgba(0,0,0,0.5)" }}>{typed("I walk my dog, and he gets bigger every time.", t, tell + 0.1, zero - 0.35)}<Caret t={t} size={50} /></div>
       </div>}
