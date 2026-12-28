@@ -267,3 +267,35 @@ test("places under the sky are one on the plan and have no walls", () => {
     names.some((n) => n.startsWith("R_Shed_W")) && names.includes("R_Shed_Top"),
   );
 });
+
+test("a house has an outside wherever one stands under the sky before it", () => {
+  const b = Building.parse({
+    trim: "332211",
+    rooms: [
+      room("Hall", [-20, -20, 20, 20]),
+      room("Yard", [-20, -40, 20, -20], { air: true, wall: "b5523c" }),
+    ],
+    doors: [{ id: "Front", between: ["Hall", "Yard"], at: 10 }],
+    windows: [{ room: "Hall", side: 0, at: -8, wide: 8 }],
+    spots: { Start: [0, 0] },
+  });
+  const skin: { at: number[]; size: number[] }[] = [];
+  drawBuilding(
+    b,
+    (name, at, size, color) => {
+      if (/_O0_Yard/.test(name) && color === "b5523c") skin.push({ at, size });
+      return {};
+    },
+    0,
+  );
+  const hit = (x: number, y: number) =>
+    skin.some(
+      ({ at, size }) =>
+        Math.abs(x - at[0]) < size[0] / 2 && Math.abs(y - at[1]) < size[1] / 2,
+    );
+  // In front of the wall inside, so nobody looks at its bare back.
+  assert.ok(skin.length && skin.every(({ at }) => at[2] < -20));
+  assert.ok(hit(0, 5) && hit(-19, 3) && hit(-8, 1) && hit(10, 11));
+  // Window and door stay open.
+  assert.ok(!hit(-8, 5) && !hit(10, 4));
+});

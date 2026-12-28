@@ -3303,6 +3303,17 @@ function placeSet(
   center: Vec,
   top: number,
 ) {
+  let lit = 0;
+  /** A lantern under the sky shines, also when nobody thought of saying so. */
+  const shines = (s: NonNullable<typeof a.set>[number]) => {
+    if (s.shine || !/lantern|lamp|torch/i.test(s.model)) return s.shine;
+    const [x, z] = s.at;
+    const roofed = a.building?.rooms.some(
+      ({ air, box }) =>
+        !air && x > box[0] && x < box[2] && z > box[1] && z < box[3],
+    );
+    return !roofed && lit++ < 12 ? 24 : undefined;
+  };
   (a.set ?? []).forEach((s, i) => {
     const base = flat(center, a.turn);
     const at = [s.at[0], top + s.y, s.at[1]];
@@ -3329,24 +3340,25 @@ function placeSet(
     // Whoever looks for the wardrobe while playing finds it by its name.
     first.$attributes = { ...(first.$attributes as Node), What: s.model };
     if (s.sign) first.Sign = tools.sign(s.sign);
-    if (!s.shine) return;
+    const shine = shines(s);
+    if (!shine) return;
     const pale = (part: Node) =>
       (((part.$properties as Node).Color as number[]) ?? []).reduce(
         (sum, v) => sum + v,
         0,
       );
-    const [lit] = Object.keys(m)
+    const [bulb] = Object.keys(m)
       .filter((k) => k.startsWith(name + "_P"))
       .map((k) => m[k] as Node)
       .filter((part) => (part.$properties as Node).Material === "Neon")
       .sort((p, q) => pale(q) - pale(p));
-    if (lit)
-      lit.Shine = {
+    if (bulb)
+      bulb.Shine = {
         $className: "PointLight",
         $properties: {
-          Range: s.shine,
+          Range: shine,
           Brightness: 1.2,
-          Color: (lit.$properties as Node).Color,
+          Color: (bulb.$properties as Node).Color,
           Shadows: false,
         },
       };

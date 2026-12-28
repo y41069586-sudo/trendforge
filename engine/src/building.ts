@@ -1146,6 +1146,23 @@ export function drawBuilding(
       });
       if (join)
         trimmed(bench, r, b.trim, high, wallAt, [s.from, s.to], holes, rail);
+      for (const o of b.rooms) {
+        const edge = o.air ? shared(r, o) : undefined;
+        if (!edge || edge.along !== s.along || edge.line !== s.line) continue;
+        outside(
+          b,
+          o,
+          s,
+          edge,
+          holes,
+          high,
+          (kind, at, size, color, material) =>
+            put(`${n}_O${s.side}_${o.id}${kind}`, at, size, color, material, {
+              solid: false,
+            }),
+          top,
+        );
+      }
     });
     if (join) {
       if (joineryOf(r).joinery === "classic" && high >= 14) {
@@ -1168,6 +1185,72 @@ export function drawBuilding(
     lamps(r, high, put, top);
   });
   for (const d of b.doors) door(b, d, put, top, join);
+}
+/**
+ * A house seen from a place under the sky: boards in the colour of that place, a
+ * plinth, posts at the corners, an eave and frames around windows and doors.
+ * Without it one looks at the bare back of the wall inside.
+ */
+function outside(
+  b: Building,
+  o: Room,
+  s: { along: string; line: number; from: number; to: number; into: number },
+  edge: { from: number; to: number },
+  holes: { a: number; b: number; low: number; high: number }[],
+  high: number,
+  put: (
+    name: string,
+    at: number[],
+    size: number[],
+    color: string,
+    material: string,
+  ) => unknown,
+  top: number,
+) {
+  let i = 0;
+  const board = (
+    a: number,
+    e: number,
+    y0: number,
+    y1: number,
+    thick: number,
+    color = o.wall,
+    material: string = o.paper,
+  ) => {
+    if (e - a < 0.05 || y1 - y0 < 0.05) return;
+    const off = s.line - (s.into * thick) / 2;
+    const [m, y] = [(a + e) / 2, top + (y0 + y1) / 2];
+    put(
+      String(i++),
+      s.along === "x" ? [m, y, off] : [off, y, m],
+      s.along === "x" ? [e - a, y1 - y0, thick] : [thick, y1 - y0, e - a],
+      color,
+      material,
+    );
+  };
+  const wall = (a: number, e: number, y0: number, y1: number) => {
+    board(a, e, y0, y1, 0.3);
+    if (!y0) board(a, e, 0, Math.min(1.1, y1), 0.55, "6b6660", "Concrete");
+  };
+  let from = edge.from;
+  for (const k of holes) {
+    const [a, e] = [Math.max(k.a, edge.from), Math.min(k.b, edge.to)];
+    if (e <= a) continue;
+    wall(from, a, 0, high);
+    if (k.low) wall(a, e, 0, k.low);
+    board(a, e, k.high, high, 0.3);
+    // Two uprights, a lintel and a sill where it is no door.
+    for (const at of [a - 0.2, e + 0.2])
+      board(at - 0.25, at + 0.25, k.low, k.high, 0.5, b.trim, "Wood");
+    board(a - 0.6, e + 0.6, k.high, k.high + 0.5, 0.62, b.trim, "Wood");
+    if (k.low)
+      board(a - 0.6, e + 0.6, k.low - 0.35, k.low, 0.8, b.trim, "Wood");
+    from = e;
+  }
+  wall(from, edge.to, 0, high);
+  for (const at of [edge.from + 0.4, edge.to - 0.4])
+    board(at - 0.4, at + 0.4, 0, high, 0.7, b.trim, "Wood");
+  board(edge.from, edge.to, high - 0.3, high + 0.9, 0.95, b.trim, "Wood");
 }
 function lamps(r: Room, high: number, put: Put, top: number) {
   if (r.lamps === "none") return;
