@@ -1,0 +1,60 @@
+{
+  "open": true,
+  "rounds": [
+    {
+      "round": 1,
+      "open": true,
+      "rows": [
+        {
+          "n": 1,
+          "what": "A fresh viewer understands after ten seconds what one does and why",
+          "holds": true,
+          "because": "\"I stand at a kitchen bench, put filling on a round of dough, press the folds together one after the other and throw the closed bag into the big pot.\" \"Guests sit at the counter behind the pots and wait for something to eat, so the pot has to be fed with bags that are closed well.\"",
+          "change": []
+        },
+        {
+          "n": 2,
+          "what": "The action still changes the twentieth time",
+          "holds": true,
+          "because": "\"Fold 1/3\" 21 times, new between the 11th and 20th time: On the rim, Boiling: Right pot, On the floor. As a toy before the build: a beginner reaches 0.14 of a master, practice 0.34, twenty tries ran in 16 ways, first answer after 0.5 s",
+          "change": []
+        },
+        {
+          "n": 3,
+          "what": "Next to real games ours is not the weakest picture",
+          "holds": true,
+          "because": "Place 3 of 6: A warm old kitchen with firewood, a glowing pot and guests at the counter, the dough lies ready to be folded. The two plain blocks at the left edge spoil it a little",
+          "change": []
+        },
+        {
+          "n": 4,
+          "what": "Everything that looks usable works",
+          "holds": true,
+          "because": "All of it answers",
+          "change": []
+        },
+        {
+          "n": 5,
+          "what": "Nothing looks like blocks, not even from close",
+          "holds": true,
+          "because": "Nothing stood out",
+          "change": []
+        },
+        {
+          "n": 6,
+          "what": "Way and goal can be seen, also on a phone",
+          "holds": true,
+          "because": "The large button Fill stands on the dough right in front and the sign says to fold when the pot bubbles, which stands behind it.",
+          "change": []
+        },
+        {
+          "n": 7,
+          "what": "The promised feeling arrives without being named",
+          "holds": true,
+          "because": "Felt: cosy, busy hands, wanting to fold better than crooked",
+          "change": []
+        }
+      ]
+    }
+  ]
+}

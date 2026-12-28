@@ -1,0 +1,60 @@
+{
+ "open": true,
+ "rounds": [
+  {
+   "round": 1,
+   "open": true,
+   "rows": [
+    {
+     "n": 1,
+     "what": "A fresh viewer understands after ten seconds what one does and why",
+     "holds": true,
+     "because": "\"I turn the crank of an old carousel with both hands until its lamps come on, let go, and hide in a crate when a tall man with a lantern comes.\" \"The dead rides are to be woken again, but every turn is heard by the watchman, and he must not find me.\"",
+     "change": []
+    },
+    {
+     "n": 2,
+     "what": "The action still changes the twentieth time",
+     "holds": true,
+     "because": "\"Hide / Exit\" 6 times, new in the second half of five minutes: The dodgem hall, Play Mara's record. Hers is the voice he listens for, something to read 2, One more round, dear guests. Only one.",
+     "change": []
+    },
+    {
+     "n": 3,
+     "what": "Next to real games ours is not the weakest picture",
+     "holds": true,
+     "because": "Place 2 of 6: One lit crank box under a dead carousel, big wheel and coaster behind it: one sees the place, the light and what to do. The floor in front is rather empty",
+     "change": []
+    },
+    {
+     "n": 4,
+     "what": "Everything that looks usable works",
+     "holds": true,
+     "because": "All of it answers",
+     "change": []
+    },
+    {
+     "n": 5,
+     "what": "Nothing looks like blocks, not even from close",
+     "holds": true,
+     "because": "Nothing stood out",
+     "change": []
+    },
+    {
+     "n": 6,
+     "what": "Way and goal can be seen, also on a phone",
+     "holds": true,
+     "because": "The sign says Step in: LANE 1 and the lit gate with the three carpets stands right ahead in the middle.",
+     "change": []
+    },
+    {
+     "n": 7,
+     "what": "The promised feeling arrives without being named",
+     "holds": true,
+     "because": "Felt: dread, holding my breath in the crate, curious what else wakes up",
+     "change": []
+    }
+   ]
+  }
+ ]
+}

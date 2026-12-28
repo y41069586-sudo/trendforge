@@ -1,0 +1,90 @@
+{
+ "slow": {
+  "first": 80,
+  "drought": 80,
+  "days": [
+   {
+    "day": 1,
+    "moments": 16,
+    "fresh": [
+     "Turns until the next row",
+     "Rows of a machine"
+    ]
+   },
+   {
+    "day": 2,
+    "moments": 15,
+    "fresh": []
+   },
+   {
+    "day": 3,
+    "moments": 15,
+    "fresh": []
+   },
+   {
+    "day": 4,
+    "moments": 14,
+    "fresh": []
+   },
+   {
+    "day": 5,
+    "moments": 15,
+    "fresh": []
+   },
+   {
+    "day": 6,
+    "moments": 15,
+    "fresh": []
+   },
+   {
+    "day": 7,
+    "moments": 14,
+    "fresh": []
+   }
+  ]
+ },
+ "fast": {
+  "first": 80,
+  "drought": 80,
+  "days": [
+   {
+    "day": 1,
+    "moments": 16,
+    "fresh": [
+     "Turns until the next row",
+     "Rows of a machine"
+    ]
+   },
+   {
+    "day": 2,
+    "moments": 15,
+    "fresh": []
+   },
+   {
+    "day": 3,
+    "moments": 15,
+    "fresh": []
+   },
+   {
+    "day": 4,
+    "moments": 14,
+    "fresh": []
+   },
+   {
+    "day": 5,
+    "moments": 15,
+    "fresh": []
+   },
+   {
+    "day": 6,
+    "moments": 15,
+    "fresh": []
+   },
+   {
+    "day": 7,
+    "moments": 14,
+    "fresh": []
+   }
+  ]
+ }
+}

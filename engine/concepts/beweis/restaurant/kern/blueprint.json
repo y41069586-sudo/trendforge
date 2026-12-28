@@ -1,0 +1,390 @@
+{
+  "theme": "A tiny winter harbour kitchen where friends fold and throw dumplings",
+  "genres": [
+    "cooking",
+    "party"
+  ],
+  "loop": "Put the filling on the dough, press three folds with the bubbling of the pot, hold, swing and throw the bag into the pot that boils, see a guest get the bowl, and take the next dough a little faster.",
+  "progression": [
+    "First bag: the pot sets a slow beat, a cook learns three folds and one throw",
+    "Every neat bag makes the fire hotter and the beat quicker, up to a third faster",
+    "The pot that boils changes, so the throw gets another length",
+    "With friends more stools fill up and everybody stands in everybody's way"
+  ],
+  "sessionMinutes": 15,
+  "feedback": {
+    "body": "The upper body presses down into the dough with every fold, swings back while holding and follows through with the throw. A bump makes both cooks wobble.",
+    "sound": "The pot blubs like a deep drum, every fold clicks a little higher, the third one closes with a plop, the bag splashes and hisses.",
+    "camera": "Over the shoulder, close to the bench. It nods with every fold, leans back while the arm swings and follows the bag a little.",
+    "numbers": "Neat, Crooked or Closed stands over the dough for a moment, over the pot how many bags the bowl still needs, on the board how many guests are full."
+  },
+  "decisions": [
+    {
+      "what": "The pot is the clock",
+      "choice": "The filling starts the beat, then three folds sit on the next three bubbles. A fold in time is neat, beside it filling runs out.",
+      "because": "Hands that listen instead of waiting for a bar are what the concept calls folding.",
+      "serves": [
+        "core",
+        "skill"
+      ]
+    },
+    {
+      "what": "Hold, swing, let go",
+      "choice": "After the third fold the button is held, the bag swings back, the time of holding is the length of the throw. A dotted arc shows it to beginners for the first five bags.",
+      "because": "One hand movement leads into the next and the whole kitchen becomes the way.",
+      "serves": [
+        "core",
+        "skill"
+      ]
+    },
+    {
+      "what": "Only one pot boils",
+      "choice": "A boiling pot lifts its lid, steams and drums. After three bags in it the fire goes to another one. A bag in a lukewarm pot counts half.",
+      "because": "So every few bags the throw has another length and somebody calls out which one it is.",
+      "serves": [
+        "skill",
+        "core"
+      ]
+    },
+    {
+      "what": "Too small a kitchen",
+      "choice": "Two benches 9 studs apart and nothing but one aisle. Whoever runs into a cook who swings makes the bag fly at once, higher than meant.",
+      "because": "That is what is special: they bump into each other all the time and still feed half the harbour.",
+      "serves": [
+        "special"
+      ]
+    },
+    {
+      "what": "Mistakes stay and are funny",
+      "choice": "Too long sticks to the ceiling beam and drops on somebody's head twelve seconds later, too short lies on the floor and whoever steps on it slips.",
+      "because": "A mistake costs one bag and brings a laugh, never a scolding.",
+      "serves": [
+        "special",
+        "mood"
+      ]
+    },
+    {
+      "what": "Guests one can see",
+      "choice": "Guests come in from the snow with snow on their hats, sit down, lean forward while they wait and put the empty bowl down hard. Three bags are one bowl.",
+      "because": "The throw has a reason as long as a hungry face looks over the rim of the pot.",
+      "serves": [
+        "special",
+        "core"
+      ]
+    },
+    {
+      "what": "Alone it stays calm",
+      "choice": "Alone four stools fill, every further cook brings two or three more.",
+      "because": "The customer wants to run it with friends and still be able to play alone.",
+      "serves": [
+        "skill",
+        "special"
+      ]
+    },
+    {
+      "what": "Warm inside, blue outside",
+      "choice": "Honey light from paper lamps and embers inside, one lantern in the blue snow outside, steamed up panes between.",
+      "because": "The contrast makes the room feel like home at one look.",
+      "serves": [
+        "light",
+        "place"
+      ]
+    }
+  ],
+  "ground": {
+    "from": "own",
+    "draw": "One area House, role building, 72 wide and 64 deep, front is -z. Rooms: Quay (the front strip, 72 x 20, rooms air, open sky, cobbles under snow, trodden dark and wet only from the lantern to the door), Parlour (44 x 16 behind the front wall, eleven stools in a row along one long heavy counter), Kitchen (44 x 20 behind the counter, open to the parlour above it, low ceiling with two sooty beams). The house stands in the middle, narrow side yards left and right are filled with fish crates, a rowing boat under snow, a stack of firewood and a coal bin. The cook stands at the back wall and looks to the front: first the dough bench, then the pots, then the counter with the faces of the guests, then the steamed up window and the blue snow. Two dough benches of thick wood with flour, DoughBench, spots BenchA and BenchB, 9 studs apart, only 8 studs behind the row of pots. Three pots on a long brick stove between benches and counter: in the middle the hero, KettleGreat, dented copper, as wide as a cook is tall, on three short feet with two ears and a lid the steam lifts, left and right KettleSmall. Spots PotA, PotB, PotC in the middle of their openings, distances to the benches differ from 7 to 14 studs. Counter, eleven HandStool of uneven height, spots Seat1 to Seat11, spot Door inside of the front door. Paper lamps over the counter, glow under the pots, shelves with bowls, hanging ladles, a hatch to the quay in the side wall, order board with hooks, coat hooks. Traces: FlouredHandprint at the cupboard edge, CrookedGuestPhotos on the wall over the counter, FoldedMenuWedge under the third stool, DrippingCoatPile at the door, DoughStuckOnBeam over the stove. Outside: a frozen bollard with rope, one street lantern in falling snow, masts of three moored fishing boats behind the edge of the quay, black water with ice floes, a dark warehouse on the far side with one lit window. Spawn is inside at BenchA, spot Start, looking to the great pot.",
+    "serves": [
+      "place",
+      "hero",
+      "special",
+      "light"
+    ]
+  },
+  "systems": [
+    {
+      "id": "world/building",
+      "config": {},
+      "serves": [
+        "place"
+      ]
+    },
+    {
+      "id": "camera/modes",
+      "config": {},
+      "serves": [
+        "camera"
+      ]
+    },
+    {
+      "id": "fx/feel",
+      "config": {
+        "voice": "soft",
+        "mood": "calm",
+        "camera": 0.6,
+        "music": 0,
+        "effects": 0.9
+      },
+      "serves": [
+        "core",
+        "mood"
+      ]
+    },
+    {
+      "id": "ui/hud",
+      "config": {
+        "accent": "#f0a53a"
+      },
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "ui/notify",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "player/motion",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "night",
+        "brightness": 1.7,
+        "fog": 0.25,
+        "tint": "#ffeeda",
+        "air": "#48688f"
+      },
+      "serves": [
+        "light",
+        "mood"
+      ]
+    }
+  ],
+  "style": {},
+  "extras": [],
+  "monetization": {
+    "gamePasses": [],
+    "products": []
+  },
+  "use": [
+    {
+      "id": "beat-and-throw",
+      "serves": [
+        "core",
+        "skill",
+        "special"
+      ],
+      "tune": {
+        "benches": [
+          "BenchA",
+          "BenchB"
+        ],
+        "vessels": [
+          "PotA;Left pot;LidSmall",
+          "PotB;Great pot;LidGreat",
+          "PotC;Right pot;LidSmall"
+        ],
+        "beat": [
+          0.9,
+          0.6,
+          0.03
+        ],
+        "neat": [
+          0.14,
+          0.34
+        ],
+        "presses": 3,
+        "swing": [
+          16,
+          1.5,
+          1.4
+        ],
+        "portion": [
+          3,
+          3
+        ],
+        "seats": [
+          "Seat1",
+          "Seat2",
+          "Seat3",
+          "Seat4",
+          "Seat5",
+          "Seat6",
+          "Seat7",
+          "Seat8",
+          "Seat9",
+          "Seat10",
+          "Seat11"
+        ],
+        "guests": [
+          "GuestSailor",
+          "GuestWoman",
+          "GuestOldMan"
+        ],
+        "room": [
+          4,
+          2
+        ],
+        "door": "Door",
+        "close": 11,
+        "things": [
+          "DoughDisc",
+          "DoughBag",
+          "SoupBowl"
+        ],
+        "say": [
+          "Fill",
+          "Fold",
+          "Throw",
+          "Fold with the bubbling pot, then throw",
+          "Neat",
+          "Crooked",
+          "Closed",
+          "Right in",
+          "On the rim",
+          "Stuck to the ceiling",
+          "On the floor",
+          "%s is full",
+          "Bump!",
+          "Boiling: %s",
+          "%d guests are full"
+        ]
+      }
+    }
+  ],
+  "missing": [],
+  "numbers": {
+    "unit": "bags",
+    "repeat": 8,
+    "minutes": 15,
+    "slow": {
+      "progress": 1,
+      "coins": 0
+    },
+    "fast": {
+      "progress": 3,
+      "coins": 0
+    },
+    "why": "A new cook closes and throws one bag in eight seconds. Two practised cooks need five seconds each and hit nearly always, that is three.",
+    "goals": [
+      {
+        "what": "Pieces for a bowl",
+        "by": "repeats",
+        "values": [
+          3
+        ],
+        "again": true,
+        "gives": "A bowl slides over the counter and a guest leans back",
+        "in": "beat-and-throw.portion"
+      },
+      {
+        "what": "Another pot boils",
+        "by": "progress",
+        "values": [
+          3
+        ],
+        "again": true,
+        "gives": "The fire jumps to another pot and the throw gets a new length",
+        "in": "beat-and-throw.portion"
+      }
+    ]
+  },
+  "steps": [],
+  "scenarios": [],
+  "proof": [
+    {
+      "point": "core",
+      "scenario": "First seconds"
+    },
+    {
+      "point": "special",
+      "scenario": "Two cooks bump and the bag flies"
+    },
+    {
+      "point": "skill",
+      "scenario": "A hurried hand is crooked"
+    }
+  ],
+  "open": [
+    {
+      "point": "start",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "surprise",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "today",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "tomorrow",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "week",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "social",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "sale",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "fresh1",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "fresh2",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "fresh3",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "fresh4",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish1",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish2",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish3",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish4",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish5",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish6",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "colours",
+      "why": "Comes with the build-out after the core is approved."
+    }
+  ]
+}
