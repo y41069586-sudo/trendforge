@@ -12,7 +12,20 @@ permissions:
 concurrency:
   group: host-film-${{ github.sha }}
 jobs:
+  # starts right away and waits until the 3D pictures are finished
+  wait:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v6
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN=$(node -p "require('./video/src/host/film-job.json').run")
+          while [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .status)" != completed ]; do sleep 30; done
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .conclusion)" = success
   part:
+    needs: wait
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
