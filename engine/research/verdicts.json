@@ -296,6 +296,27 @@
       "said": "When two run into each other nothing happens.",
       "rule": "Whoever plays with friends gets in their way in a funny and visible manner. A mishap leaves a trace everybody can laugh about and takes no more than seconds.",
       "for": ["concept"]
+    },
+    {
+      "id": "the-work-is-seen",
+      "said": "The own back hides the dough one folds, half of the picture is ceiling.",
+      "rule": "What the hands do lies free in the picture while they do it, large and in the middle, with what it is for behind it. The own body never stands before it.",
+      "for": ["critic", "things"],
+      "check": "the work lies free beside the own body"
+    },
+    {
+      "id": "houses-have-an-outside",
+      "said": "The restaurant is a black box from outside.",
+      "rule": "A house one can walk around has a face of its own to every side: walls in a colour of the place, a plinth, corners, frames around windows and doors, light in the windows.",
+      "for": ["map", "critic"],
+      "check": "a house has an outside wherever one stands under the sky before it"
+    },
+    {
+      "id": "people-notice-you",
+      "said": "The figures look past you.",
+      "rule": "Whoever lives in the game notices players: the head follows whoever comes near, and somebody who is spoken to shows it.",
+      "for": ["things", "critic"],
+      "check": "whoever waits looks at you, as far as a neck turns"
     }
   ]
 }

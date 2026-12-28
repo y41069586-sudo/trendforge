@@ -577,12 +577,12 @@ for name in wanted do
 			for i = 0, if best == -math.huge then 15 else -1 do
 				local way = mark.CFrame.Rotation * r.CFrame.Angles(0, i * math.pi / 8, 0) * r.Vector3.new(0, 0, 1)
 				local hit = stops(mark.Position + way * 11, way * -11)
-				local skin = if hit then (hit.Position - mark.Position):Dot(way) else 11
-				local score = -math.min(i, 16 - i) * 0.1 - skin
-				if skin < 7 and floor(way, skin + 4) and score > best then
+				local rim = if hit then (hit.Position - mark.Position):Dot(way) else 11
+				local score = -math.min(i, 16 - i) * 0.1 - rim
+				if rim < 7 and floor(way, rim + 4) and score > best then
 					best = score
 					frame = stood(way, 2)
-					local from = eye + way * (skin + 3.4)
+					local from = eye + way * (rim + 3.4)
 					frame = r.CFrame.lookAt(r.Vector3.new(from.X, frame.Position.Y, from.Z), mark.Position)
 				end
 			end
@@ -736,6 +736,36 @@ for _, plan in acts do
 			pass(0.1)
 		end
 	end
+	-- Nobody works inside of a table: they stand before it, on the side they come from.
+	local function before(p: any, goal: any, stand: any): any
+		local prompt = goal:FindFirstChildOfClass("ProximityPrompt")
+		local from = p.Character.PrimaryPart.Position
+		-- From below their own body, that would be the first thing in the way.
+		local floor = world.ray(from - r.Vector3.new(0, 1.6, 0), r.Vector3.new(0, -8, 0), nil)
+		local way = (from - goal.Position) * r.Vector3.new(1, 0, 1)
+		if not prompt or not floor or way.Magnitude < 1 then
+			return stand
+		end
+		if from.Y < goal.Position.Y + 1 and (from - goal.Position).Magnitude < math.min(prompt.MaxActivationDistance, 6) then
+			return from
+		end
+		local level, reach = floor.Position.Y, math.min(prompt.MaxActivationDistance - 0.5, 6)
+		for turn = 0, 6 do
+			local side = r.CFrame.Angles(0, (if turn % 2 == 0 then 1 else -1) * math.ceil(turn / 2) * math.pi / 5, 0) * way.Unit
+			for far = 0, reach, 0.5 do
+				local at = r.Vector3.new(goal.Position.X, level + 3, goal.Position.Z) + side * far
+				local free = (at - goal.Position).Magnitude <= reach + 0.5
+				for _, edge in { side * -0.9, side * 0.9, r.Vector3.zero } do
+					local under = world.ray(at + edge + r.Vector3.new(0, 2, 0), r.Vector3.new(0, -7, 0), nil)
+					free = free and under ~= nil and math.abs(under.Position.Y - level) < 0.7
+				end
+				if free then
+					return at
+				end
+			end
+		end
+		return stand
+	end
 	local joined: { [string]: any } = {}
 	local spec = serde.decode("json", fs.readFile(process.env.SPEC or folder .. "/../spec.json"))
 	-- A place from the bench lies alone, its plan knows the scenarios as well.
@@ -784,7 +814,12 @@ for _, plan in acts do
 			local stand = goal.Position + r.Vector3.new(0, if spot then 0 else goal.Size.Y / 2 * (if marked then -1 else 1) + 3, 0)
 			if plan.film and p == me then
 				first = first or world.now
+				stand = before(p, goal, stand)
 				walk(p, stand)
+				local look = (goal.Position - stand) * r.Vector3.new(1, 0, 1)
+				if look.Magnitude > 0.5 then
+					world.move(p, r.CFrame.lookAt(stand, stand + look))
+				end
 			else
 				world.move(p, stand)
 			end

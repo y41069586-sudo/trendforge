@@ -614,6 +614,16 @@ export function compose(
   under("fx/feel", mood.feel);
   under("ui/guide", mood.guide);
   under("ui/hud", { accent: mood.style.accent });
+  // The view the concept speaks of, and the look at the hands of whoever works at
+  // something this game brings along.
+  const view = { shoulder: "shoulder", "first-person": "first" }[
+    c.camera as string
+  ];
+  if ((view || use.length) && !systems.has("story/chapters"))
+    systems.set("camera/modes", {
+      ...(view ? { start: view } : {}),
+      ...systems.get("camera/modes"),
+    });
   const spec = {
     version: 3 as const,
     meta: {

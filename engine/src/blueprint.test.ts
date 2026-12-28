@@ -376,6 +376,8 @@ test("a composed game holds what was decided and nothing else", () => {
     for (const name of models) delete world.site!.models![name];
     const spec = compose(g.concept, g.blueprint, [ability], g.prompt, world);
     const ids = spec.systems.map((s) => s.id);
+    // Whoever works at something of this game sees their own hands.
+    assert.ok(ids.includes("camera/modes"), g.concept.title);
     assert.ok(!ids.some((id) => id.startsWith("economy/")), ids.join());
     assert.equal(spec.world!.site!.surround, g.spec.world!.site!.surround);
     // The values of this game reach its modules.

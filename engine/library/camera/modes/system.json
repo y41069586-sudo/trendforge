@@ -1,7 +1,7 @@
 {
   "id": "camera/modes",
   "title": "View modes",
-  "summary": "Client :Set(mode,poseOrSeat) supports first, shoulder, overhead, fixed (CFrame), vehicle (seat), default. Call :Set('default') to release. Pauses scripted motion during camera/sequence playback.",
+  "summary": "Client :Set(mode,poseOrSeat) supports first, shoulder, overhead, fixed (CFrame), vehicle (seat), default. Call :Set('default') to release. Pauses scripted motion during camera/sequence playback. start is the view the game begins with. Whoever presses again and again at something as high as a table sees their own hands: the camera looks over the shoulder down to it and goes back with the first step. Client :Work(part) does that at once, :Work(nil) ends it.",
   "genres": [
     "any"
   ],
@@ -13,6 +13,22 @@
       "max": 70,
       "default": 20,
       "description": "Chase or top-down distance"
+    },
+    "start": {
+      "type": "enum",
+      "values": [
+        "default",
+        "first",
+        "shoulder",
+        "overhead"
+      ],
+      "default": "default",
+      "description": "View from the first moment on"
+    },
+    "hands": {
+      "type": "boolean",
+      "default": true,
+      "description": "The camera looks at the hands of whoever works at a table"
     }
   }
 }

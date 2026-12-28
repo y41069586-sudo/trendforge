@@ -132,10 +132,17 @@ test("every criticism is a rule for somebody and names no studied game", () => {
 
 test("a rule that names its check has one", () => {
   const here = new URL(".", import.meta.url);
-  const all = readdirSync(here)
-    .filter((f) => f.endsWith(".test.ts"))
-    .map((f) => readFileSync(new URL(f, here), "utf8"))
-    .join("\n");
+  // Tests of the engine and those of the building blocks, which run with Lune.
+  const library = new URL("../library/", here);
+  const files = [
+    ...readdirSync(here)
+      .filter((f) => f.endsWith(".test.ts"))
+      .map((f) => new URL(f, here)),
+    ...(readdirSync(library, { recursive: true }) as string[])
+      .filter((f) => f.endsWith("test.luau"))
+      .map((f) => new URL(f, library)),
+  ];
+  const all = files.map((f) => readFileSync(f, "utf8")).join("\n");
   const checked = verdicts.filter((v) => v.check);
   assert.ok(checked.length >= 12);
   for (const v of checked)
