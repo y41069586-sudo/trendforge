@@ -944,6 +944,21 @@ What fails goes to the director as the three worst rows, at most six rounds. The
 
 The way is shown by the world: `ui/guide` lays footprints of light around walls, lights the goal and lets it ring softly. The card of a task (`ui/hud`) stays large for `card` seconds and then keeps only its title.
 
+## From an approved core to a whole game, without another prompt
+
+`npm run desk -- start <folder> <concept> <n> --on <core>` grows a core that passed its gate. The core stays as it is (places, code, values, scenarios) and sets the bar. After each stage a small gate runs, and what is still missing goes back to whoever builds. A step that does not fit the budget is left out whole, never built by half. A game with open points is called a draft.
+
+Approving protects the look of a core from the build-out, not from a customer or a fault: the director may still repair what a picture proves wrong.
+
+## Seeing one's hands, being seen
+
+- **View** (`camera/modes`): `start` is the view the concept speaks of (`compose` sets it, stories set their own). Whoever presses again at something as high as a table is working there: the camera goes over the shoulder down to the hands and returns with the first step. Films of the tester (`film:<n>@<tenths>`) let people stand before a table instead of inside it.
+- **Vehicles** (`vehicle/garage`, also in builds of the simple planner): walk to the door, it opens, sit down, see dials that move, feel weight, change the view, get out. Moments `drive:door|seat|behind`.
+- **People** (`world/figures`): living figures nobody drives turn head and eyes to whoever comes near and nod when they are spoken to. `check-client` fails a game whose people look past a player.
+- **Houses** (`src/building.ts`): a wall with a room of the kind `air` before it gets an outside, with boards, plinth, corner posts, eave and frames. Lanterns under the sky shine by themselves.
+
+**All of this unseen in Roblox.** The camera is a script on top of Roblox' own, how it feels with a thumb on the stick nobody knows.
+
 ## Flying together
 
 People walk about on a vehicle that flies, one steers, the others keep it whole. The same parts serve a plane, an airship or a spaceship.
