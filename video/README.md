@@ -204,6 +204,11 @@ Kein Umschnitt der alten Videos: Bonbonfarben, Instrument Sans plus ein kursives
 - Ton: `python3 scripts/host-mix.py stimme48k.wav ton.wav` (Stimme und leise Geräusche, keine Musik). Untertitel: `python3 scripts/host-srt.py out.srt`.
 - Testbilder: `node scripts/host-stills.mjs <ordner> <public> 0.5 12,30.5`. Bildschirme aus der Roblox-Doku in `public/props/dog/` (Quellen dort).
 
+### Katzen-Film (`Cat`)
+- Gleiche Bausteine wie `Host` (`src/host/kit.tsx`), eigene Zeiten und Bilder in `src/cat/kit.tsx`, Szenen in `src/cat/scenes.tsx`. Alle Skripte kennen den Film: `FILM=cat` (voice, mouth, srt), `COMP=Cat` (stills, render), Ton mit `scripts/cat-mix.py`.
+- 3D: `mascot/garden.py` baut die Karte aus `src/cat/place.json` und `none.json` nach. `LIST=1` schreibt `src/cat/shots.json` (Bildnummern pro Einstellung), das muss nach jeder Zeitänderung laufen.
+- Render: `mascot/garden-job.json` ändern und pushen (`step` 3, `pct` 25, `smp` 3 = schnelle Vorschau in etwa 8 Minuten), danach die Lauf-Nummer in `src/cat/film-job.json` eintragen und pushen. Ergebnis: Artefakt `cat-film` ohne Ton.
+
 ## YouTube-Video „How to Make Roblox Games With Claude (FREE SKILL)“ (`Dog`, 1920×1080, 60 fps, 3:57)
 
 Ruhige, sonnige Flächen, Instrument Sans, ein Gedanke pro Bild. Der Hund wächst nach jedem Schritt, die nächste Größe bleibt „???“.

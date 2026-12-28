@@ -172,11 +172,12 @@ export function Connect({ t }: P) {
 export const T_MAP = say("first it built the map") - 0.25;
 const Letter = ({ t, a, children, h = 760 }: P & { a: number; h?: number; children: React.ReactNode }) => <Rise t={t} a={a} x={960} y={560} w={1500} h={h} r={56} dy={500}><div style={{ position: "absolute", left: 90, right: 80, top: 0, bottom: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 34, fontSize: 68, lineHeight: 1.24, fontWeight: 600, letterSpacing: "-0.042em" }}>{children}</div></Rise>;
 export function Message({ t }: P) {
-  const i0 = iOf("make me a roblox game in"), i1 = iOf("you sneak past a giant sleeping cat steal"), i2 = iOf("decide everything yourself"), i3 = iOf("and thats really all"), all = WORDS[i3].s;
+  const i0 = iOf("make me a roblox game in"), i1 = iOf("you sneak past a giant sleeping cat steal"), i2 = iOf("decide everything yourself"), i3 = iOf("and thats really all"), all = WORDS[i3].s, card = say("word for word", 2) + 0.1;
   return (<>
     <Beat t={t} a={T_MSG} b={all - 0.2}>
-      <Txt x={210} y={92} size={46} weight={600} color={SKY} o={settle(t, T_MSG + 0.25, 0.5)}>My first message, word for word</Txt>
-      <Letter t={t} a={T_MSG + 0.1}><div><Spoken t={t} from={i0} n={i1 - i0} /></div><div><Spoken t={t} from={i1} n={i2 - i1} mark={[[4, 6], [7, 9]]} /></div><div><Spoken t={t} from={i2} n={i3 - i2} /></div></Letter>
+      <Say t={t} on="blue" show="My *first message*" a={say("this is the first message", 1)} gap={0.26} y={420} size={180} out={card - 0.1} />
+      <Txt x={210} y={92} size={46} weight={600} color={SKY} o={settle(t, card + 0.15, 0.5)}>My first message, word for word</Txt>
+      <Letter t={t} a={card}><div><Spoken t={t} from={i0} n={i1 - i0} /></div><div><Spoken t={t} from={i1} n={i2 - i1} mark={[[4, 6], [7, 9]]} /></div><div><Spoken t={t} from={i2} n={i3 - i2} /></div></Letter>
     </Beat>
     <Beat t={t} a={all - 0.15} b={T_MAP}><Say t={t} show="That’s *all it got*" a={say("thats really all it")} gap={0.24} y={430} size={180} /></Beat>
   </>);
@@ -242,7 +243,7 @@ export function Mistakes({ t }: P) {
     <Full t={t} n="moved" a={mv} b={then}><Pill t={t} a={say("moved the house then") + 0.75} x={960} y={985} size={48}><Tick s={52} k={settle(t, say("moved the house then") + 0.95, 0.5)} />Much better</Pill></Full>
     <Beat t={t} a={then} b={best - 0.1}>
       <Rise t={t} a={then} x={1290} y={540} w={1060} h={740} r={40} dy={200}><Foot n="flee" t={lerp(18.2, 20.25, clamp((t - then) / 5.5))} x={60} /></Rise>
-      <Say t={t} on="blue" show="Time to / *get home*" a={say("noticed that the way", 3)} gap={0.2} x={110} align="left" y={210} size={104} />
+      <Say t={t} on="blue" show="Time to / *get home*" a={then + 0.35} gap={0.2} x={110} align="left" y={210} size={104} />
       <Up t={t} a={easy - 0.5}><div style={{ position: "absolute", left: 104, top: 480, fontFamily: SANS, fontWeight: 800, fontSize: 330, lineHeight: 1, letterSpacing: "-0.06em", color: "#fff", transform: `scale(${sec === 6 ? lerp(0.7, 1, z) : 1})`, transformOrigin: "0 80%" }}>{sec}<span style={{ fontSize: 110, letterSpacing: "-0.04em", marginLeft: 20 }}>sec</span></div></Up>
       <Pill t={t} a={easy} b={less - 0.05} x={390} y={900} size={42}>Way too easy</Pill><Pill t={t} a={less + 0.6} x={390} y={900} size={42}><Tick s={46} k={settle(t, less + 0.8, 0.5)} />Now you have to run</Pill>
     </Beat>
@@ -259,8 +260,9 @@ export function LastMessage({ t }: P) {
   const i0 = iOf("keep going until everything"), i1 = iOf("then play it once yourself and"), i2 = iOf("if you only take one"), one = WORDS[i2].s, take = say("take that message"), k = settle(t, take, 0.6);
   return (
     <Beat t={t} a={T_LASTMSG} b={T_CMP}>
-      <Txt x={210} y={150} size={46} weight={600} color={SKY} o={settle(t, say("because of my last") - 0.1, 0.5)}>My last message</Txt>
-      <Letter t={t} a={T_LASTMSG + 0.5} h={620}><div style={{ fontSize: 78 }}><Spoken t={t} from={i0} n={i1 - i0} /></div><div style={{ fontSize: 78 }}><Spoken t={t} from={i1} n={i2 - i1} mark={[[1, 4], [6, 9]]} /></div></Letter>
+      <Say t={t} on="blue" show="Because of my / *last message*" p="because of my last message" y={320} size={170} out={WORDS[i0].s - 0.5} />
+      <Txt x={210} y={150} size={46} weight={600} color={SKY} o={settle(t, WORDS[i0].s - 0.2, 0.5)}>My last message</Txt>
+      <Letter t={t} a={WORDS[i0].s - 0.45} h={620}><div style={{ fontSize: 78 }}><Spoken t={t} from={i0} n={i1 - i0} /></div><div style={{ fontSize: 78 }}><Spoken t={t} from={i1} n={i2 - i1} mark={[[1, 4], [6, 9]]} /></div></Letter>
       {t > one && <div style={{ position: "absolute", left: 210, top: 250, width: 1500, height: 620, borderRadius: 56, boxShadow: `0 0 0 ${10 * k}px ${SKY}`, opacity: k }} />}
       <Pill t={t} a={take} x={960} y={960} size={50}>Copy this one</Pill>
     </Beat>
@@ -301,9 +303,9 @@ export function Limits({ t }: P) {
   const bef = say("so before you publish it") - 0.1, fr = say("play it with one friend"), hap = say("when youre both happy") - 0.2, fil = say("click on file and", 1), pub = say("then on publish to", 1);
   const cs = track(t, [[0, [960, 540, 0.94]], [fil - 0.45, [640, 350, 1.55], 0.9]]), S = (x: number, y: number) => at(cs, x, y);
   return (<>
-    <Full t={t} n="me3" a={T_PROM} b={bef + 0.3} tag={false}>{([["My own test version of Studio", say("my own test version")], ["Not in the real Roblox Studio", say("not in the real one")], ["Claude can’t hear the sounds", say("claude cant hear the")]] as const).map(([s, a], i) => <Up key={s} t={t} a={a - 0.1} dy={30}><div style={{ position: "absolute", left: 90, top: 90 + i * 118, height: 96, borderRadius: 48, background: "#fff", color: INK, display: "flex", alignItems: "center", gap: 20, padding: "0 44px 0 30px", fontFamily: SANS, fontSize: 45, fontWeight: 660, letterSpacing: "-0.035em", boxShadow: "0 18px 40px -8px rgba(20,40,20,0.4)" }}><span style={{ width: 22, height: 22, borderRadius: 22, background: BLUE }} />{s}</div></Up>)}</Full>
+    <Full t={t} n="me3" a={T_PROM} b={bef + 0.3} tag={false}>{([["My own test version of Studio", say("my own test version")], ["Not in the real Roblox Studio", say("not in the real one")], ["Claude can’t hear the sounds", say("claude cant hear the")]] as const).map(([s, a], i) => <Up key={s} t={t} a={a - 0.1} dy={30}><div style={{ position: "absolute", left: 90, top: 640 + i * 118, height: 96, borderRadius: 48, background: "#fff", color: INK, display: "flex", alignItems: "center", gap: 20, padding: "0 44px 0 30px", fontFamily: SANS, fontSize: 45, fontWeight: 660, letterSpacing: "-0.035em", boxShadow: "0 18px 40px -8px rgba(20,40,20,0.4)" }}><span style={{ width: 22, height: 22, borderRadius: 22, background: BLUE }} />{s}</div></Up>)}</Full>
     <Beat t={t} a={bef} b={hap}>
-      <Say t={t} show="First *play it*" a={say("play it yourself and then play")} gap={0.2} y={180} size={150} out={fr - 0.1} /><Say t={t} show="Then *with a friend*" a={fr} gap={0.2} y={180} size={150} />
+      <Say t={t} show="Before you *publish*" p="before you publish" y={420} size={170} out={say("play it yourself and then play") - 0.2} /><Say t={t} show="First *play it*" a={say("play it yourself and then play")} gap={0.2} y={180} size={150} out={fr - 0.1} /><Say t={t} show="Then *with a friend*" a={fr} gap={0.2} y={180} size={150} />
       <Pop t={t} a={say("play it yourself and then play") - 0.1} n="play" look="blue" x={lerp(960, 640, glide(t, fr - 0.35, fr + 0.3))} y={650} s={300} label="You" /><Pop t={t} a={fr} n="play" x={1280} y={650} s={300} label="One friend" />
     </Beat>
     <Beat t={t} a={hap} b={T_OWN}>
@@ -318,11 +320,11 @@ export function Limits({ t }: P) {
 export const T_END = say("the file is the first link") - 0.2;
 const Slot = ({ t, w, list, on }: P & { w: number; list: [string, number][]; on: number }) => { let i = 0; while (i + 1 < list.length && t >= list[i + 1][1]) i++; const k = i ? settle(t, list[i][1], 0.55) : 1, h = settle(t, on, 0.5); return <span style={{ position: "relative", display: "inline-block", width: w, height: 130, verticalAlign: "bottom", margin: "0 10px" }}><span style={{ position: "absolute", inset: "4px 0 2px", borderRadius: 30, background: "#e3f0ff", opacity: h, transform: `scale(${lerp(0.92, 1, h)})` }} /><span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontFamily: SERIF, fontStyle: "italic", fontWeight: 500, fontSize: 112, letterSpacing: "-0.014em", color: h > 0.3 ? BLUE : INK, opacity: clamp(k * 1.6), transform: `translateY(${(1 - k) * 34}px)`, whiteSpace: "nowrap" }}>{list[i][0]}</span></span>; };
 export function Yours({ t }: P) {
-  const two = say("change two things"), who = say("whos sleeping and what", 0), what = say("and what youre stealing", 1), dr = say("a dragon and you"), gold = say("its gold or", 1), te = say("your teacher and you", 1), ph = say("your phone back", 1);
+  const two = say("change two things"), dr = say("a dragon and you"), gold = say("its gold or", 1), te = say("your teacher and you", 1), ph = say("your phone back", 1);
   return (
     <Beat t={t} a={T_OWN} b={T_END}>
       <Say t={t} show="Make *your own*" p="make your own" y={150} size={130} out={two - 0.3} /><Say t={t} show="Change *two things*" p="change two things" y={150} size={130} />
-      <Rise t={t} a={say("take my first message") - 0.1} x={960} y={640} w={1560} h={560} r={56} dy={300}><div style={{ position: "absolute", left: 96, top: 88, fontSize: 92, lineHeight: "130px", fontWeight: 700, letterSpacing: "-0.048em", whiteSpace: "nowrap" }}><div>You sneak past</div><div>a sleeping<Slot t={t} w={420} on={who} list={[["cat", 0], ["dragon", dr], ["teacher", te]]} />and</div><div>steal<Slot t={t} w={560} on={what} list={[["a fish", 0], ["its gold", gold], ["your phone", ph]]} /></div></div></Rise>
+      <Rise t={t} a={say("take my first message") - 0.1} x={960} y={640} w={1560} h={560} r={56} dy={300}><div style={{ position: "absolute", left: 96, top: 88, fontSize: 92, lineHeight: "130px", fontWeight: 700, letterSpacing: "-0.048em", whiteSpace: "nowrap" }}><div>You sneak past</div><div>a sleeping<Slot t={t} w={420} on={two} list={[["cat", 0], ["dragon", dr], ["teacher", te]]} />and</div><div>steal<Slot t={t} w={560} on={two + 0.4} list={[["a fish", 0], ["its gold", gold], ["your phone", ph]]} /></div></div></Rise>
     </Beat>
   );
 }
@@ -333,7 +335,7 @@ export function Ending({ t }: P) {
   return (<>
     <Beat t={t} a={T_END} b={tell}><Up t={t} a={T_END + 0.05} dy={120}><File x={500} y={540} h={560} rot={-4} /></Up><Say t={t} on="blue" show="The free file" a={T_END + 0.2} gap={0.16} x={860} align="left" y={350} size={130} /><Say t={t} on="blue" show="*first link below*" a={link} gap={0.22} x={860} align="left" y={500} size={130} /></Beat>
     <Beat t={t} a={tell} b={room - 0.05}>
-      <Say t={t} show="What should I / *steal next?*" p="what should i steal next" y={230} size={150} />
+      <Say t={t} show="Tell me / *in the comments*" p="tell me in the comments" y={230} size={150} out={what - 0.2} /><Say t={t} show="What should I / *steal next?*" p="what should i steal next" y={230} size={150} />
       <Rise t={t} a={tell + 0.2} x={960} y={740} w={1240} h={170} r={85} dy={160}><div style={{ position: "absolute", left: 36, top: 35, width: 100, height: 100, borderRadius: 100, background: "linear-gradient(#5aa9ff, #0a6fe0)" }} /><div style={{ position: "absolute", left: 176, top: 0, bottom: 0, display: "flex", alignItems: "center", fontSize: 50, fontWeight: 520, letterSpacing: "-0.03em", color: t > what + 0.6 ? INK : "#a3a8b6" }}><span>{t > what + 0.6 ? typed("A whole pizza from a bear", t, what + 0.6, room - 0.3) : "Add a comment"}{t > what + 0.5 && <Caret t={t} size={50} c={BLUE} />}</span></div></Rise>
     </Beat>
     {t < hold + 1.2 && <Full t={t} n="last" a={room} b={1e9} tag={false} />}
