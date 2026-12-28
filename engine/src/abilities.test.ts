@@ -167,6 +167,21 @@ test("an answer is only built when it can be judged", () => {
     bad((a) => (a.modules[0].source += "game:GetService('HttpService')")),
     /may not use/,
   );
+  // Slips one used to pay a whole build for.
+  assert.match(
+    bad((a) => {
+      a.modules[0].source += `
+S.feel:Cue("all", if a then "coins" else "start", {})`;
+    }),
+    /no cue start\. The cues are tick/,
+  );
+  assert.match(
+    bad((a) => {
+      a.modules[0].source += `
+local Lighting = game:GetService("Lighting")`;
+    }),
+    /fetch Lighting inside/,
+  );
   // What it needs has to be there, nothing is half installed.
   const climb = compileWorld(grammar.climb);
   assert.throws(

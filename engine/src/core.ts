@@ -6,6 +6,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Kept } from "./abilities.ts";
 import type { Blueprint } from "./blueprint.ts";
 import {
   digestOf,
@@ -102,6 +103,8 @@ export type Core = {
   sheet?: StyleSheet;
   /** The map in the short words it was drawn with. */
   world?: unknown;
+  /** Its own mechanic, another machine has never seen it. */
+  learned?: Kept;
   /** Addresses of everything that stays. */
   at: At[];
 };
@@ -167,9 +170,12 @@ type Area = NonNullable<
 >;
 /** Pieces of the fence that may make room for a way out. */
 const gap = 8;
+/** Studs around every spot of the core that nothing new stands on. */
+const free = 3.5;
 /**
  * A place that was played stays as it is, but not walled in: at its edge a few
  * pieces give way to a gate, and further on it gets the spots a way out needs.
+ * A game in one single room grows inside of it, clear of where people stood.
  */
 function opened(was: Area, now: Area): Area {
   const rooms = was.building?.rooms.map((r) => r.box) ?? [];
@@ -184,6 +190,11 @@ function opened(was: Area, now: Area): Area {
     : [-w, -d, w, d];
   const edge = ({ at: [x, z] }: { at: number[] }) =>
     Math.min(x - box[0], z - box[1], box[2] - x, box[3] - z) < 5;
+  const taken = Object.values({ ...was.spots, ...was.building?.spots });
+  const clear = ({ at: [x, z], y }: { at: number[]; y?: number }) =>
+    // Without spots nobody knows where people stood. High up nobody stands.
+    taken.length > 0 &&
+    ((y ?? 0) > 8 || taken.every(([a, b]) => Math.hypot(x - a, z - b) >= free));
   const key = (p: unknown) => JSON.stringify(p);
   const [had, has] = [was.set ?? [], now.set ?? []].map(
     (list) => new Set(list.map(key)),
@@ -192,7 +203,7 @@ function opened(was: Area, now: Area): Area {
   const open = gone.length <= gap && gone.every(edge);
   const set = [
     ...(was.set ?? []).filter((p) => !open || has.has(key(p))),
-    ...(now.set ?? []).filter((p) => !had.has(key(p)) && edge(p)),
+    ...(now.set ?? []).filter((p) => !had.has(key(p)) && (edge(p) || clear(p))),
   ];
   return {
     ...was,
@@ -271,7 +282,7 @@ export const aroundCore = (core: Core) => {
   const rooms = core.at.flatMap((a) =>
     a[0] === "world" && a[1] === "rooms" ? [String(a[2])] : [],
   );
-  return `This is the approved core. Add everything else of ground.draw with change. ${rooms.join(", ")} and their models stay as they are, new areas stand around them. Only their edge may open: remove up to ${gap} pieces of fence there, put a gate or an arch in, and add spots.`;
+  return `This is the approved core. Add everything else of ground.draw with change. ${rooms.join(", ")} and their models stay as they are, new areas stand around them. Only their edge may open: remove up to ${gap} pieces of fence there, put a gate or an arch in, and add spots. New pieces may join set of an approved place, ${free} studs away from each of its spots. Send set then as the old list plus the new pieces, and spots likewise.`;
 };
 /** What the blueprint of the whole game must not leave out. */
 export function reviewGrown(b: Blueprint, core: Core): string[] {
@@ -361,6 +372,7 @@ export function coreOf(folder: string): Core {
     ...sheetOf(folder),
     // What was changed on the way stands only in the finished plan.
     world: read(folder, "drawn.json") ?? spec.world,
+    learned: read(folder, "abilities.json") as Kept | undefined,
     at: kept.at,
   };
 }

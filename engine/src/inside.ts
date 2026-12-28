@@ -122,7 +122,10 @@ export function usables(spec: GameSpec): Usable[] {
     }).filter(([name]) => named(name) || named("Spot_" + name));
     for (const p of (r.area.set ?? []) as Placed[]) {
       const kind = kindOf(p.model);
-      if (!kind || (p.y ?? 0) > reach.high) continue;
+      if (!kind) continue;
+      // The seat of a chair for giants hangs above everybody as well.
+      const low = lowOf(site.models?.[p.model] ?? []) * (p.scale ?? 1);
+      if ((p.y ?? 0) + low > reach.high) continue;
       // An arch without wings is a way through, there is nothing to open.
       if (kind === "door" && openWay(site.models?.[p.model] ?? [])) continue;
       const size = reachOf(site.models?.[p.model] ?? []) * (p.scale ?? 1);
@@ -173,6 +176,17 @@ export function openWay(lines: string[]): boolean {
       return false;
   }
   return wide > 3;
+}
+/** The height at which a model begins. */
+function lowOf(lines: string[]): number {
+  let low = Infinity;
+  for (const l of lines) {
+    const [, at, size] = l.split("|");
+    const y = Number(at?.split(",")[1]);
+    const h = Number(size?.split(",")[1]);
+    if (y - h / 2 < low) low = y - h / 2;
+  }
+  return Number.isFinite(low) ? Math.max(0, low) : 0;
 }
 /** From the middle of a model to its nearer side. */
 function reachOf(lines: string[]): number {

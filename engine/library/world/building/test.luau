@@ -46,4 +46,21 @@ return function(t: any)
 		t.expect(p.floor[r][c]).toBe(".")
 		t.expect(p.rooms[r][c]).toBe("b")
 	end)
+	t.test("nobody walks below a wheel unless they have to", function()
+		local rows = "aaaaaaa/aaaaaaa/aaaaaaa/aaaaaaa/aaaaaaa"
+		local function plan(floor: string): any
+			return M.read("7,5,0,0|" .. rows .. "|" .. floor .. "|")
+		end
+		local around = plan("......./..ouo../..ouo../..ouo../.......")
+		local way = M.way(around, 7, 1, 7, 9) :: any
+		for _, v in way do
+			t.expect(around.under[(math.floor(v.z / 2) + 1) * 1000 + math.floor(v.x / 2) + 1]).toBeNil()
+		end
+		t.expect(#way > 1).toBe(true)
+		-- Walled up on both sides the way below is the only one, and somebody who
+		-- stands there is reached.
+		local only = plan("......./ooouooo/ooouooo/ooouooo/.......")
+		t.expect(M.way(only, 7, 1, 7, 9) ~= nil).toBe(true)
+		t.expect(M.way(around, 1, 5, 7, 5) ~= nil).toBe(true)
+	end)
 end

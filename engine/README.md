@@ -950,6 +950,16 @@ The way is shown by the world: `ui/guide` lays footprints of light around walls,
 
 Approving protects the look of a core from the build-out, not from a customer or a fault: the director may still repair what a picture proves wrong.
 
+What a core learned travels with it: `abilities.json` beside the core holds the mechanics it brought into the library, `bringAbilities` puts them back before the whole game is planned. A game in one single room grows inside that room, clear of the places people already stood at. `node scripts/keep.ts <build> <folder> [film.mp4]` stores everything that tells how a game came about: reports on real games, questions and answers, style sheet, diary, step cards, pictures, film and what the test player met.
+
+## What is found without looking
+
+- **Before the eyes** (`src/nearby.ts`): from the pictures of a scene it computes how much of the middle is covered from close by, and who hangs in the air instead of standing on the floor.
+- **Words** (`src/words.ts`): players never read studs, spawn or NPC.
+- **Hiding** (`world/hiding`): whoever hides looks around, sees the hunter pass and holds their breath with a button. Breathing near a hunter is heard, the second time one is dragged out. Lungs empty in seconds, and a line says when the danger has gone.
+- **Ways** (`world/building`): the squares between the feet of one large thing are marked `u`. Whoever walks by themselves goes around, only if there is no other way through them.
+- **New mechanics** (`src/invent.ts`): unknown sound cues and services outside of the allowed place are refused before anything runs, and such slips cost only half an attempt.
+
 ## Seeing one's hands, being seen
 
 - **View** (`camera/modes`): `start` is the view the concept speaks of (`compose` sets it, stories set their own). Whoever presses again at something as high as a table is working there: the camera goes over the shoulder down to the hands and returns with the first step. Films of the tester (`film:<n>@<tenths>`) let people stand before a table instead of inside it.

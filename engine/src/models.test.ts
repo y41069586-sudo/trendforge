@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bodies, creature } from "./creatures.ts";
 import { partsOf, pattern, scaled } from "./models.ts";
+import { plainModel } from "./plain-model.ts";
 import { projectiles, scenery } from "./scenery.ts";
 import { Scene } from "./scene.ts";
 import { hull, spin } from "./shapes.ts";
@@ -96,4 +97,20 @@ test("glass says how clear it is and a tilt may have one decimal", () => {
   assert.equal(paneClear("Metal", "box", [2, 0.1, 2]), undefined);
   assert.ok(pattern.test("box|0,1,0|2,2,0.1|a9dcf2|Glass70|12.5,0,-3.4"));
   assert.ok(!pattern.test("box|0,1,0|2,2,0.1|a9dcf2|Glass7"));
+});
+
+test("a wide and flat ball is a cap, and no triangle is without a surface", () => {
+  const snow = "ball|0,4.95,0|6.6,0.5,3.2|dfe8f0|Snow";
+  assert.equal(partsOf([snow])[0].form, "egg");
+  assert.equal(partsOf(["ball|0,1,0|1,1,1|dfe8f0|Snow"])[0].form, "ball");
+  const [mesh] = plainModel([snow]).meshes;
+  const at = (i: number) => mesh.at.slice(i * 3, i * 3 + 3);
+  const same = (a: number, b: number) =>
+    Math.hypot(...at(a).map((v, i) => v - at(b)[i])) < 1e-6;
+  for (let i = 0; i < mesh.faces.length; i += 3) {
+    const [a, b, c] = mesh.faces.slice(i, i + 3);
+    assert.ok(!same(a, b) && !same(b, c) && !same(a, c));
+  }
+  for (let i = 0; i < mesh.normal.length; i += 3)
+    assert.ok(Math.hypot(...mesh.normal.slice(i, i + 3)) > 0.99);
 });

@@ -1,5 +1,5 @@
 import type { Packed } from "./figures.ts";
-import { forms, spin, type Form } from "./shapes.ts";
+import { forms, meantForm, spin, type Form } from "./shapes.ts";
 
 /**
  * The joiner. Models and buildings are written as plain blocks, that is easy to
@@ -718,6 +718,13 @@ function boards(b: Bench, p: Block, size: V) {
   }
   b.base = own;
 }
+/** A thick block that leans is broken or stacked wood, no piece of furniture. */
+const chunk = (p: Block, thin: number) =>
+  thin > 1.1 &&
+  [p.tilt?.[0] ?? 0, p.tilt?.[2] ?? 0].some((v) => {
+    const off = Math.abs(v) % 90;
+    return Math.min(off, 90 - off) > 5;
+  });
 function box(b: Bench, p: Block, size: V, own: number, low: number) {
   const [w, h, d] = size;
   const thin = Math.min(w, h, d);
@@ -790,6 +797,7 @@ function box(b: Bench, p: Block, size: V, own: number, low: number) {
       // A joiner frames doors and chests, no beam of a house and nothing giant.
       p.plain ||
       leg ||
+      (wood && chunk(p, thin)) ||
       !(wood || metal) ||
       thin < 0.09 ||
       (wood && (long > 24 || thin > 5.5))
@@ -940,7 +948,8 @@ export const stays = (p: { material: string; size: number[] }) =>
 const known = new Set<string>(["box", ...forms]);
 export function blocksOf(lines: readonly string[]): Block[] {
   return lines.map((text) => {
-    const [form, at, size, color, material, tilt] = text.split("|");
+    const [written, at, size, color, material, tilt] = text.split("|");
+    const form = meantForm(written, size.split(",").map(Number));
     if (!known.has(form)) throw Error("Unknown form " + form);
     return {
       ...(form === "box" ? {} : { form: form as Form }),

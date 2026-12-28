@@ -41,7 +41,7 @@ return function(t: any)
 		t.expect(M.pay(0, cfg) == 20 and M.pay(460, cfg) == 60).toBe(true)
 	end)
 	t.test("the hint follows the flight", function()
-		t.expect(M.hint("taxi", 12.7, 900, 45):find("12") ~= nil and M.hint("climb", 80, 900, 45):find("900") ~= nil).toBe(true)
+		t.expect(M.hint("taxi", 12.7, 900, 45):find("12") ~= nil and M.hint("climb", 80, 900, 45):find("252 m") ~= nil).toBe(true)
 		t.expect(M.hint("descent", 60, 100, 45):find("touch down") ~= nil).toBe(true)
 	end)
 end

@@ -18,6 +18,7 @@ import {
 import { writeProject } from "./build.ts";
 import { runGates } from "./gates.ts";
 import { loadLibrary } from "./library.ts";
+import { cues, cuesOf } from "./sounds.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
 import { runtimeApi } from "./tools.ts";
 import { workspaceFor } from "./world.ts";
@@ -35,6 +36,8 @@ import { compileWorld, grammar, readBrief } from "./world-plan.ts";
  */
 export const maxInventions = 3;
 export const maxTries = 5;
+/** Found by reading the code, before anything of it was played. */
+const slip = /^(selene|luau-lsp|custom):|there is no cue|fetch \w+ inside/;
 /** The one action a whole game is made of is worth more tries than one more idea in it. */
 export const coreTries = 9;
 
@@ -377,6 +380,23 @@ export function reviewAbility(
       )
     )
       findings.push(`${m.name} uses something a generated game may not use`);
+  // Seen at once instead of one build later, each of them has cost an attempt.
+  for (const m of ability.modules) {
+    const strange = cuesOf(m.source).filter(
+      (c) => !(cues as readonly string[]).includes(c),
+    );
+    if (strange.length)
+      findings.push(
+        `${m.name}: there is no cue ${[...new Set(strange)].join(", ")}. The cues are ${cues.join(", ")}`,
+      );
+    for (const [, name] of m.source.matchAll(
+      /^local [^\n]*game:GetService\("(\w+)"\)/gm,
+    ))
+      if (!["Players", "TweenService"].includes(name) && m.side !== "shared")
+        findings.push(
+          `${m.name}: fetch ${name} inside the function that needs it. At the top only Players and TweenService are there when it is checked alone`,
+        );
+  }
   return { findings, ability };
 }
 /** Finished games with what no sentence of the planner brings: a plane to walk around in, a story. */
@@ -605,7 +625,9 @@ export async function learnAbilities(
     const game = o.compose(use);
     let before: Ability | undefined;
     let again: { ability: unknown; findings: string[] } | undefined;
-    while (lesson.attempts < (o.tries ?? maxTries) && !lesson.kept) {
+    // A slip of the pen is no failed idea, only half of a real try.
+    let spent = 0;
+    while (spent < (o.tries ?? maxTries) && !lesson.kept) {
       lesson.attempts++;
       const answer = await o.ask(
         "inventor",
@@ -685,6 +707,7 @@ export async function learnAbilities(
       }
       if (findings.length) {
         lesson.findings.push(findings);
+        spent += findings.every((f) => slip.test(f)) ? 0.5 : 1;
         again = { ability: answer, findings: findings.slice(0, 12) };
       }
       o.save("lessons.json", lessons);

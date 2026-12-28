@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { castGame, figuresRequest, reviewFigures, roughOf } from "./cast.ts";
-import { lacks, roughThings, starsOf } from "./detail.ts";
+import { lacks, roughThings, starsOf, vaulted } from "./detail.ts";
 import type { GameSpec } from "./spec.ts";
 
 const pilot: GameSpec = JSON.parse(
@@ -76,6 +76,15 @@ test("a cockpit needs buttons that work, soft shapes and no glass of a fighter",
   assert.match(found, /plain blocks: .*SeatRow/);
   spec.meta.pitch = "Fly a fighter through the canyon";
   assert.doesNotMatch(roughThings(spec).join(), /green glass/);
+});
+
+test("a hull bent out of leaning plates is round, a box of plates is not", () => {
+  const plate = (roll: number, thick = 0.3) =>
+    `box|0,4,0|2.2,${thick},8|c9c2ae|Metal|0,0,${roll}`;
+  const around = Array.from({ length: 24 }, (_, i) => plate(i * 15));
+  assert.ok(vaulted(around));
+  assert.ok(!vaulted(around.map((_, i) => plate((i % 4) * 90))));
+  assert.ok(!vaulted(around.map((_, i) => plate(i * 15, 2))));
 });
 
 test("an old plane has needles, no flat screens", () => {

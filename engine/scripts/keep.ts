@@ -21,8 +21,12 @@ const [build, concepts, film] = process.argv.slice(2).map((p) => resolve(p));
 if (!build || !concepts || !existsSync(join(build, "spec.json")))
   throw Error("node scripts/keep.ts <finished build> <concepts> [film.mp4]");
 const out = join(concepts, "spiel");
+// What a critic wrote about the game before stays.
+const verdict = join(out, "kritiker.md");
+const said = existsSync(verdict) ? readFileSync(verdict) : undefined;
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "bilder"), { recursive: true });
+if (said) writeFileSync(verdict, said);
 
 type Any = Record<string, any>;
 const read = (folder: string, file: string): Any | undefined =>

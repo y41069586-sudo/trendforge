@@ -156,6 +156,11 @@ async function main(args: string[]) {
       throw Error("This folder was used before");
     const chosen = number ? chosenOf(resolve(extra), number) : undefined;
     mkdirSync(box, { recursive: true });
+    // What this build learned before it stopped is learned again from the same
+    // answers. Known from the start it would change the first questions.
+    const learned = join(base, "skills", "abilities");
+    if (existsSync(log) && existsSync(learned))
+      renameSync(learned, `${learned}-${Date.now()}`);
     const note = (line: string) => {
       appendFileSync(log, line + "\n");
       console.log(line);

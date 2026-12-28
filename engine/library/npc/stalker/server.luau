@@ -326,8 +326,35 @@ local function sniff(): boolean
 	end
 	return false
 end
+-- Whoever sits in a cupboard and breathes while it stands before it is heard.
+local function listenIn(dt: number)
+	if not S.hiding then
+		return
+	end
+	for _, p in Players:GetPlayers() do
+		local h = if hidden(p) and counts(p) then seat(p) else nil
+		if h then
+			-- What only stands there as a statue does not listen.
+			local far = if state == "away" or state == "still" then math.huge else ((h.front - at) * flat).Magnitude
+			local said = S.hiding:Listen(p, far, dt, S.cfg.kind.name)
+			local root = body(p)
+			if said == "heard" then
+				local to = (h.inside - at) * flat
+				if to.Magnitude > 0.1 then
+					face = to.Unit
+				end
+				S:Noise(h.front, 60)
+			elseif said == "found" and root and state ~= "warn" and state ~= "recover" then
+				S.Dragged:Fire(p)
+				caught(p, root)
+				return
+			end
+		end
+	end
+end
 local function think(dt: number)
 	local now = os.clock()
+	listenIn(dt)
 	if state == "away" then
 		return
 	elseif state == "still" then
@@ -393,7 +420,8 @@ local function think(dt: number)
 				S.Lost:Fire(p)
 				stubborn = false
 				places = 0
-				become("search", 12)
+				-- As long as one breath, then it looks once more and goes.
+				become("search", 9.5)
 				sniff()
 				return
 			end
@@ -464,7 +492,7 @@ local function think(dt: number)
 			places += 1
 		end
 		if #path == 0 and now >= till - 4 then
-			if places <= (if knows.patient then 4 else 2) then
+			if places <= (if knows.patient then 3 else 1) then
 				local near = S.house:Somewhere(last, 4, 22)
 				if near then
 					head(near)

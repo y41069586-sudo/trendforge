@@ -206,7 +206,7 @@ export const GameSpec = z.object({
     .default({ gamePasses: [], products: [] }),
   custom: z.array(CustomModule).default([]),
   /** Played against the running server before a build passes. */
-  scenarios: z.array(Scenario).max(12).optional(),
+  scenarios: z.array(Scenario).max(40).optional(),
 });
 
 export type GameSpec = z.infer<typeof GameSpec>;

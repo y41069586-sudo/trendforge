@@ -6,7 +6,7 @@
 local M = {}
 
 type Box = { at: any, half: any, room: string, name: string, clear: number, solid: boolean, reach: number }
-export type View = { frame: any, root: any, far: number, boxes: { Box } }
+export type View = { frame: any, root: any, far: number, boxes: { Box }, inside: boolean? }
 
 local function boxes(world: any, middle: any, reach: number, people: { [string]: boolean }): { Box }
 	local map, out = world.workspace:FindFirstChild("Map"), {}
@@ -69,7 +69,8 @@ function M.facing(player: any, r: any): any
 	return if flat.Magnitude < 0.01 then r.Vector3.new(0, 0, -1) else flat.Unit
 end
 --- Behind the player and a little above. `zoom` is the distance the game sets,
---- `ahead` where they looked when they joined.
+--- `ahead` where they looked when they joined. `inside`: as close as that, players
+--- do not see themselves anymore.
 function M.follow(world: any, player: any, r: any, zoom: number, ahead: any?): View
 	local people = {}
 	for _, p in world.game:GetService("Players"):GetPlayers() do
@@ -97,7 +98,7 @@ function M.follow(world: any, player: any, r: any, zoom: number, ahead: any?): V
 	if free < long then
 		eye = head + way.Unit * math.max(0.5, free - 0.5)
 	end
-	return { frame = r.CFrame.lookAt(eye, root + turn * r.Vector3.new(0, 3, -14)), root = root, far = far, boxes = all }
+	return { frame = r.CFrame.lookAt(eye, root + turn * r.Vector3.new(0, 3, -14)), root = root, far = far, boxes = all, inside = (eye - head).Magnitude < 1.6 }
 end
 
 --[[

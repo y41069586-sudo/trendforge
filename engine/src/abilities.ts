@@ -155,6 +155,26 @@ export function keepAbility(folder: string, ability: Ability, proof: Proof) {
   );
 }
 
+const Kept = z.array(
+  z.object({ ability: Ability, proof: z.custom<Proof>((v) => !!v) }),
+);
+export type Kept = z.infer<typeof Kept>;
+/** What a game learned itself, so it can be taken to another machine. */
+export function learnedOf(folder: string, ids: string[]): Kept {
+  return ids.flatMap((id) => {
+    const file = join(folder, id + ".json");
+    return existsSync(file)
+      ? [JSON.parse(readFileSync(file, "utf8")) as Kept[number]]
+      : [];
+  });
+}
+/** Whoever builds on a game knows what it learned, here or elsewhere. */
+export function bringAbilities(folder: string, brought: unknown) {
+  const there = new Set(loadAbilities(folder).map((a) => a.id));
+  for (const { ability, proof } of Kept.parse(brought ?? []))
+    if (!there.has(ability.id)) keepAbility(folder, ability, proof);
+}
+
 const plain = (s: string) =>
   " " +
   s

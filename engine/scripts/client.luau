@@ -80,6 +80,9 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		BindAction = function(_, name, fn, _touch, ...)
 			client.bindings[name] = { fn = fn, keys = { ... } }
 		end,
+		BindActionAtPriority = function(_, name, fn, _touch, _priority, ...)
+			client.bindings[name] = { fn = fn, keys = { ... } }
+		end,
 		UnbindAction = function(_, name)
 			client.bindings[name] = nil
 		end,

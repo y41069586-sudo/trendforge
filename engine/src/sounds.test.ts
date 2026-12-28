@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  cuesOf,
   type Heardable,
   heardIn,
   layOut,
@@ -161,7 +162,10 @@ const list = () => ({
           strike("earth", 0.4, { long: 10, times: 10, gap: 1, hard: 0.9 }),
           air(10, 500, 900, { loud: 0.1 }),
         ),
-        take("Bunch of keys", strike("metal", 0.05, { long: 10, times: 14, gap: 0.7 })),
+        take(
+          "Bunch of keys",
+          strike("metal", 0.05, { long: 10, times: 14, gap: 0.7 }),
+        ),
       ],
     ),
     sound(
@@ -319,6 +323,15 @@ test("the game gets the list, the owner a page, the upload one version of each",
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+test("cues that code chooses on the spot are heard too", () => {
+  assert.deepEqual(
+    cuesOf(
+      `S.feel:Cue("all", "reward", { text = "ready" })
+S.feel:Cue(p, if kind == "in" then "collect" else "step", { at = v.at })`,
+    ),
+    ["reward", "collect", "step"],
+  );
 });
 test("a game without sounds of its own is a draft and says why", async () => {
   const spec = {

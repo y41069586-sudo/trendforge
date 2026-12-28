@@ -501,6 +501,13 @@ function M.grow(f: Frame, k: number): Frame
 	end
 	return f
 end
+-- A wall between the camera and what it looks at pulls the camera in front of
+-- that wall. A thing lying right on the wall leaves no room in front of it: there
+-- the camera stays where the scene put it, a view of nothing from nowhere is none.
+-- `free` is the way from what it looks at to the wall. Comes back how much of it counts.
+function M.nearer(free: number): number?
+	return if free < 1.1 then nil else 0.92
+end
 -- The scene of this event, the most exact one first.
 function M.choose(scenes: { any }, on: string, name: string): any
 	local open: any = nil

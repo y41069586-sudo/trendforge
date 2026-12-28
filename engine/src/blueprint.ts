@@ -12,7 +12,13 @@ import { readingOf, type Findings } from "./research.ts";
 import { barRule, measureLook, verdictsFor, type Bar } from "./bar.ts";
 import { craftFor } from "./techniques.ts";
 import { z } from "zod";
-import { type Ability, install, loadAbilities } from "./abilities.ts";
+import {
+  type Ability,
+  bringAbilities,
+  install,
+  learnedOf,
+  loadAbilities,
+} from "./abilities.ts";
 import { complete, type Extras } from "./complete.ts";
 import { goodGame, type Concept } from "./concept.ts";
 import {
@@ -58,7 +64,8 @@ import {
 } from "./eyes.ts";
 import { roughThings } from "./detail.ts";
 import { plainThings } from "./plain.ts";
-import { looseWords } from "./words.ts";
+import { faceless, hanging, tooClose } from "./nearby.ts";
+import { looseWords, makerWords } from "./words.ts";
 import { unpackKit } from "./unpack.ts";
 import { areaCenter, lineProblems } from "./site.ts";
 import { GameSpec, parseSpec, Scenario, Tuned } from "./spec.ts";
@@ -1289,9 +1296,19 @@ async function againstSheet(sheet: StyleSheet, pictures: Picture[]) {
         : [];
     }),
   );
+  // A written scene may go close to a face, whoever plays needs a free view.
+  const close = pictures
+    .filter((p) => !/scene|^(?:top|shop|menu|window)/.test(p.name))
+    .flatMap((p) => tooClose(p.name, p.scene))
+    .concat(pictures.flatMap((p) => hanging(p.name, p.scene)))
+    .concat(faceless(pictures));
   return {
     numbers,
-    off: [...offSheet(sheet, numbers), ...hidden.flat().slice(0, 8)],
+    off: [
+      ...offSheet(sheet, numbers),
+      ...close.slice(0, 6),
+      ...hidden.flat().slice(0, 8),
+    ],
   };
 }
 /**
@@ -1477,6 +1494,7 @@ export async function designGame(
     o.save("steps.json", { ...steps, retold });
     o.save("steps.md", tellSteps(steps, retold));
   }
+  if (o.core?.learned) bringAbilities(folder, o.core.learned);
   let known = loadAbilities(folder);
   const { blueprint, weeks } = await until(
     (last) =>
@@ -1607,6 +1625,13 @@ export async function designGame(
   });
   if (drawn) o.save("drawn.json", drawn);
   o.save("design.json", { use: use.map((a) => a.id), lessons });
+  o.save(
+    "abilities.json",
+    learnedOf(
+      folder,
+      use.map((a) => a.id),
+    ),
+  );
   // Everything after this would furnish a game in which one can do nothing.
   if (o.stage === "core") coreLearned(b, lessons);
   known = loadAbilities(folder);
@@ -1715,6 +1740,7 @@ export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
     ...(o.core ? lostFrom(o.core, spec) : []),
     ...roughThings(spec),
     ...dead(spec),
+    ...makerWords(spec),
     ...(design.mute ?? mute(spec)),
     ...(o.stage === "core" ? [] : (design.usual ?? usual(spec))),
     ...holes,

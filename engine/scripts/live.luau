@@ -101,11 +101,23 @@ local zoom = me:GetAttribute("StartZoom") or 0
 local ahead = eyes.facing(me, r)
 -- Screen of the picture, a phone is held sideways.
 local wide, tall = 1280, 720
+-- What this player works at, somebody who sees through their own eyes looks there.
+local busy: any = nil
 local function save_(name: string, free: boolean?, from: any?, bare: boolean?, first: boolean?)
 	local camera = world.workspace.CurrentCamera
 	local frame, fov = camera.CFrame, camera.FieldOfView
-	if free then
-		frame, fov = eyes.follow(world, me, r, zoom, ahead).frame, 70
+	if free and me.CameraMode == r.Enum.CameraMode.LockFirstPerson then
+		local root = me.Character.PrimaryPart
+		local eye = root.Position + r.Vector3.new(0, 1.5, 0)
+		local goal = if busy and busy.Parent then busy.Position else nil
+		if not goal or (goal - eye).Magnitude > 12 or (goal - eye).Magnitude < 0.3 then
+			goal = eye + root.CFrame.LookVector * 10 - r.Vector3.new(0, 0.9, 0)
+		end
+		frame, fov, first = r.CFrame.lookAt(eye, goal), 70, first or from == nil
+	elseif free then
+		local view = eyes.follow(world, me, r, zoom, ahead)
+		frame, fov = view.frame, 70
+		first = first or (from == nil and view.inside)
 	end
 	local file = target:gsub("%.json$", "") .. "-" .. name:gsub("[:@]", "-") .. ".json"
 	print(name, reader.write(file, { client = client, wide = wide, tall = tall, frame = from or frame, fov = fov, ahead = ahead, bare = bare, first = first }))
@@ -589,9 +601,21 @@ for name in wanted do
 		end
 		if how == "touch" then
 			-- Buttons belong to what is looked at, so the camera has to be there.
+			local asleep = false
 			local prompt = client.offer()
-			if prompt then
-				local goal = prompt.Parent.CFrame:PointToWorldSpace(prompt:GetAttribute("At") or r.Vector3.zero)
+			local goal = if prompt then prompt.Parent.CFrame:PointToWorldSpace(prompt:GetAttribute("At") or r.Vector3.zero) else nil
+			if goal then
+				-- A button that sleeps right now has nothing to show: a picture of the one
+				-- next to it under its name would only mislead whoever looks at it.
+				local own = (goal - mark.Position).Magnitude
+				for _, other in map:GetDescendants() do
+					if own > 2.5 and other ~= mark and other:IsA("BasePart") and other.Name:match("^Spot_") and (goal - other.Position).Magnitude < own - 0.5 then
+						asleep = true
+						break
+					end
+				end
+			end
+			if goal then
 				-- Somebody turns to what they want, so the picture does as well.
 				local flat, best = eye, -math.huge
 				-- What lies low is seen from a few steps away, not from straight above.
@@ -618,7 +642,11 @@ for name in wanted do
 					flat = eye
 				end
 				if apart(flat, goal) >= 1.5 then
-					frame = r.CFrame.lookAt(r.Vector3.new(flat.X, eye.Y, flat.Z), goal:Lerp(r.Vector3.new(goal.X, eye.Y, goal.Z), 0.3))
+					-- What hangs under a roof is seen from the floor below it, not from
+					-- above the roof.
+					local ground = world.ray(r.Vector3.new(flat.X, goal.Y, flat.Z), r.Vector3.new(0, -20, 0), nil)
+					local high = if ground then math.min(eye.Y, math.max(ground.Position.Y + 4.6, goal.Y - 3)) else eye.Y
+					frame = r.CFrame.lookAt(r.Vector3.new(flat.X, high, flat.Z), goal:Lerp(r.Vector3.new(goal.X, high, goal.Z), 0.3))
 				end
 			end
 			local function show()
@@ -629,7 +657,9 @@ for name in wanted do
 				save_(name, false, frame, false, true)
 				camera.CameraType = r.Enum.CameraType.Custom
 			end
-			if name:match("^phone:") then
+			if asleep then
+				print(name .. " sleeps, no picture")
+			elseif name:match("^phone:") then
 				onPhone(show)
 			else
 				show()
@@ -827,6 +857,7 @@ for _, plan in acts do
 				local button = goal:FindFirstChildOfClass("ProximityPrompt")
 				if p == me then
 					worked, word = goal, button and button.ActionText
+					busy = goal
 				end
 				if step.seconds then
 					world.hold(p, goal, step.seconds, if plan.film then pass else nil)

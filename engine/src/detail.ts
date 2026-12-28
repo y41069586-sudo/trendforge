@@ -213,6 +213,22 @@ export function lacks(spec: GameSpec, star: Star): string[] {
   }
   return out;
 }
+/**
+ * A hull bent out of many thin plates that lean a little further each, all the
+ * way around: round like the real one, no box. Upright plates stay plain.
+ */
+export function vaulted(lines: readonly string[] = []): boolean {
+  const leans = new Set<number>();
+  for (const line of lines) {
+    const [form, , size, , , tilt] = line.split("|");
+    if (form !== "box" || !tilt) continue;
+    if (Math.min(...size.split(",").map(Number)) > 0.6) continue;
+    const roll = Number(tilt.split(",")[2]);
+    leans.add(Math.round((((roll % 360) + 360) % 360) / 15));
+  }
+  return leans.size >= 10;
+}
+
 /** A cockpit made of many models around the seat of whoever steers. */
 function cockpit(spec: GameSpec): string[] {
   const c = spec.systems.find((s) => s.id === "vehicle/deck")?.config as
@@ -273,7 +289,7 @@ function cockpit(spec: GameSpec): string[] {
   const figures = figuresOf(spec);
   const boxes = [
     ...new Set(((area.set ?? []) as Placed[]).map((p) => p.model)),
-  ].filter((m) => !figures[m]);
+  ].filter((m) => !figures[m] && !vaulted(spec.world?.site?.models?.[m]));
   if (boxes.length > 3)
     out.push(
       `Inside the vehicle still stand plain blocks: ${boxes.slice(0, 8).join(", ")}. Seats, walls, ceiling, doors and kitchen are soft and rounded, sculpt them`,

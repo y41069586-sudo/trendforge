@@ -94,6 +94,14 @@ function S:Start()
 			else
 				-- Between two posts there is only air: the grip sits on what stands nearest.
 				local at = Vector3.new(middle.X, S.rules.mark(lo.Y, hi.Y), middle.Z)
+				-- The middle of something as large as a house is inside of it: there the
+				-- grip sits on the side people come from.
+				local large = math.min(hi.X - lo.X, hi.Z - lo.Z) > 8
+				if large then
+					local spawn = workspace:FindFirstChild("SpawnLocation")
+					local from = if spawn and spawn:IsA("BasePart") then spawn.Position else Vector3.zero
+					at = Vector3.new(from.X, at.Y, from.Z)
+				end
 				local best, least = at, math.huge
 				for _, part in thing.parts do
 					local own, half = part.CFrame:PointToObjectSpace(at), part.Size / 2
@@ -104,7 +112,7 @@ function S:Start()
 						best, least = on, far
 					end
 				end
-				mark.CFrame = CFrame.new(if least > 2.5 then best else at)
+				mark.CFrame = CFrame.new(if large or least > 2.5 then best else at)
 			end
 			mark:SetAttribute("For", thing.piece)
 			mark.Parent = folder

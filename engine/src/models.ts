@@ -1,5 +1,5 @@
 import { rgb } from "./places.ts";
-import { forms, type Form, type Tilt } from "./shapes.ts";
+import { forms, meantForm, type Form, type Tilt } from "./shapes.ts";
 
 /**
  * Small models as text, one line per part: `form|x,y,z|w,h,d|rrggbb|Material`,
@@ -39,7 +39,8 @@ export function stuffOf(text: string): [string, number] {
 }
 export function partsOf(lines: readonly Line[]) {
   return lines.map((text, i) => {
-    const [form, at, size, color, stuff, tilt] = text.split("|");
+    const [written, at, size, color, stuff, tilt] = text.split("|");
+    const form = meantForm(written, size.split(",").map(Number));
     const [material, clear] = stuffOf(stuff);
     return {
       name: "P" + i,

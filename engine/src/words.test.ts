@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { headingOf, facingOf } from "./site.ts";
 import { sample } from "./story-sample.ts";
-import { looseWords } from "./words.ts";
+import { looseWords, makerWords } from "./words.ts";
 import { workspaceFor, World } from "./world.ts";
 
 const board = (at: number[]) => ({ text: "Open all night", at, size: [6, 1] });
@@ -59,4 +59,30 @@ test("a sculpted figure is shown even when its simple parts are only blocks", ()
   };
   const site = { ...glow.site!, figures: { [model]: figure } };
   assert.equal(marked(World.parse({ ...glow, site })), true);
+});
+
+test("players never read words of the workshop", () => {
+  const spec = (text: string, source = "") =>
+    ({
+      systems: [{ id: "ui/notify", config: { say: [text] } }],
+      custom: [{ name: "Own", side: "client", source }],
+    }) as unknown as Parameters<typeof makerWords>[0];
+  assert.match(
+    makerWords(spec("He hears you from %d studs"))[0],
+    /word of the workshop/,
+  );
+  assert.equal(
+    makerWords(spec("", "label.Text = `{far} studs to go`")).length,
+    1,
+  );
+  // A keyboard has studs, and what a check says nobody reads.
+  assert.deepEqual(
+    makerWords(
+      spec(
+        "Stick the studs into the wall",
+        'assert(ok, "too far, 12 studs away")\n-- 4 studs above',
+      ),
+    ),
+    [],
+  );
 });

@@ -60,7 +60,7 @@ function M.hint(phase: string, speed: number, left: number, takeoff: number): st
 	elseif phase == "rotation" then
 		return "Fast enough. Hold Climb"
 	elseif left > 260 then
-		return `{math.floor(left)} studs to go`
+		return `{math.floor(left * 0.28)} m to go`
 	end
 	return "Let go of Go, sink slowly and touch down on the strip"
 end

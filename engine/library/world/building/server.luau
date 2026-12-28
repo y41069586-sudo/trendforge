@@ -67,7 +67,7 @@ function S:Somewhere(at: Vector3, near: number, far: number): Vector3?
 	end
 	for _ = 1, 24 do
 		local c, r = S.dice:NextInteger(1, h.plan.w), S.dice:NextInteger(1, h.plan.h)
-		if h.plan.floor[r][c] == "." then
+		if h.plan.floor[r][c] == "." and not h.plan.under[r * 1000 + c] then
 			local x, z = S.rules.middle(h.plan, c, r)
 			local d = math.sqrt((x - at.X) ^ 2 + (z - at.Z) ^ 2)
 			if d >= near and d <= far and S.rules.way(h.plan, at.X, at.Z, x, z) then

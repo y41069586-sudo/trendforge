@@ -20,6 +20,7 @@ function S:Expose(p: Player, stay: boolean?)
 	spot.root = nil
 	spot.connection:Disconnect()
 	p:SetAttribute("Hidden", nil)
+	p:SetAttribute("Breath", nil)
 	S.Changed:Fire(p, false, spot.at)
 	S.net:Send(p, "hiding", false)
 end
@@ -43,6 +44,7 @@ function S:Register(entrance: BasePart, inside: BasePart, camera: BasePart)
 		root.Anchored = true
 		root.CFrame = inside.CFrame
 		spot.inside = inside.Position
+		spot.lungs, spot.holding = S.rules.lungs(), false
 		spot.connection = p.CharacterRemoving:Connect(function()
 			S:Expose(p)
 		end)
@@ -51,6 +53,26 @@ function S:Register(entrance: BasePart, inside: BasePart, camera: BasePart)
 		S.net:Send(p, "hiding", camera.CFrame)
 	end, S.range, 0)
 	prompt.RequiresLineOfSight = false
+end
+-- Whoever hunts says how far it is, ten times a second or more. The answer is
+-- "heard" once and "found" the second time.
+function S:Listen(p: Player, far: number, dt: number, who: string): string?
+	local spot = state[p]
+	if not spot or not spot.lungs then
+		return nil
+	end
+	local l = spot.lungs
+	local before = spot.near
+	spot.near = far < S.rules.warned or (before == true and far < S.rules.clear)
+	local out = S.rules.breathe(l, dt, spot.holding, far)
+	p:SetAttribute("Breath", if spot.near or l.air < 1 then math.ceil(l.air * 20) / 20 else nil)
+	if before ~= spot.near then
+		S.net:Send(p, "hiding-near", { near = spot.near, who = who, first = before == nil })
+	end
+	if out then
+		S.net:Send(p, "hiding-breath", out)
+	end
+	return out
 end
 function S:Start()
 	while true do
@@ -69,6 +91,13 @@ function S:Init(cfg: any, ctx: any)
 	S.Changed = ctx.shared["core/signal"].new()
 	S.net = ctx.systems["core/net"]
 	S.zones = ctx.systems["world/triggers"]
+	S.net:Bind("hold-breath", { on = { kind = "boolean" } }, function(p: Player, data: any)
+		local spot = state[p]
+		if spot then
+			spot.holding = data.on
+		end
+		return spot ~= nil
+	end)
 	game:GetService("Players").PlayerRemoving:Connect(function(p)
 		S:Expose(p)
 	end)

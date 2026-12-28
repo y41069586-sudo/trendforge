@@ -71,13 +71,26 @@ local function me(): (BasePart?, Vector3)
 	local root = character and character.PrimaryPart
 	return root, if root then root.Position - Vector3.new(0, 3, 0) else Vector3.zero
 end
+-- Named places are marked where the middle of a person is, three studs up. A
+-- stage starts at the floor below, otherwise everybody on it hangs in the air.
+local function settled(at: CFrame): CFrame
+	local map = workspace:FindFirstChild("Map")
+	if not map then
+		return at
+	end
+	local rule = RaycastParams.new()
+	rule.FilterType = Enum.RaycastFilterType.Include
+	rule.FilterDescendantsInstances = { map }
+	local hit = workspace:Raycast(at.Position + Vector3.new(0, 0.4, 0), Vector3.new(0, -4.4, 0), rule)
+	return if hit then at + Vector3.new(0, hit.Position.Y - at.Y, 0) else at
+end
 -- Where the stage stands, its front towards the player.
 local function ground(scene: any, o: any): CFrame
 	local root, feet = me()
 	local look = if root then root.CFrame.LookVector * Vector3.new(1, 0, 1) else Vector3.new(0, 0, -1)
 	look = if look.Magnitude > 0.05 then look.Unit else Vector3.new(0, 0, -1)
 	if o.stage then
-		return o.stage
+		return settled(o.stage)
 	elseif scene.place == "there" and o.at then
 		local to = (feet - o.at) * Vector3.new(1, 0, 1)
 		return CFrame.lookAlong(o.at, if to.Magnitude > 1 then to.Unit else look)
@@ -304,9 +317,10 @@ local function run(scene: any, o: any)
 		if sees and f.eye and f.look then
 			local eye, look = stage * Vector3.new(f.eye[1], f.eye[2], f.eye[3]), stage * Vector3.new(f.look[1], f.look[2], f.look[3])
 			local hit = not f.own and workspace:Raycast(look, eye - look, walls)
-			if hit then
+			local closer = hit and S.rules.nearer((hit.Position - look).Magnitude)
+			if hit and closer then
 				-- No wall stands in the picture.
-				eye = look + (hit.Position - look) * 0.92
+				eye = look + (hit.Position - look) * closer
 			end
 			local goal = CFrame.lookAt(eye, look) * CFrame.Angles(0, 0, math.rad(-f.lean))
 			local share = if calm then 1 else f.share

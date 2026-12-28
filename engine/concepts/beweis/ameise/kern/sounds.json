@@ -1,0 +1,1244 @@
+{
+  "sounds": [
+    {
+      "name": "GiantKitchen",
+      "binds": [
+        {
+          "on": "ground",
+          "area": "Kitchen"
+        },
+        {
+          "on": "ground",
+          "area": ""
+        }
+      ],
+      "loud": 0.4,
+      "main": true,
+      "hears": "A wall clock as tall as a tower ticks slowly, a tap drips far away, a radio murmurs as if through wool.",
+      "takes": [
+        {
+          "idea": "Clock deep and slow, a drop, warm air",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 20,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 1,
+                "hard": 0.45,
+                "times": 13,
+                "gap": 1.5,
+                "uneven": 0.02
+              },
+              {
+                "make": "strike",
+                "at": 0.75,
+                "long": 19,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.7,
+                "hard": 0.5,
+                "times": 12,
+                "gap": 1.5,
+                "uneven": 0.02
+              },
+              {
+                "make": "strike",
+                "at": 3,
+                "long": 16,
+                "loud": 0.25,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "water",
+                "size": 0.3,
+                "hard": 0.5,
+                "times": 4,
+                "gap": 4.3,
+                "uneven": 0.4
+              },
+              {
+                "make": "air",
+                "at": 0,
+                "long": 20,
+                "loud": 0.25,
+                "rise": 0.01,
+                "fall": 0.05,
+                "low": 400,
+                "high": 1500,
+                "gust": 0.4,
+                "pace": 7
+              }
+            ],
+            "room": {
+              "size": 0.95,
+              "wet": 0.4
+            }
+          }
+        },
+        {
+          "idea": "Clock further away, a kettle hums, the dresser creaks",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 20,
+                "loud": 0.45,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.9,
+                "hard": 0.4,
+                "times": 13,
+                "gap": 1.5,
+                "uneven": 0.02
+              },
+              {
+                "make": "tone",
+                "at": 0,
+                "long": 20,
+                "loud": 0.12,
+                "rise": 0.01,
+                "fall": 0.05,
+                "notes": [
+                  {
+                    "hz": 410,
+                    "loud": 0.5
+                  },
+                  {
+                    "hz": 822,
+                    "loud": 0.35
+                  },
+                  {
+                    "hz": 1240,
+                    "loud": 0.2
+                  }
+                ],
+                "wobble": 0.4,
+                "beat": 3,
+                "rough": 0.8
+              },
+              {
+                "make": "rub",
+                "at": 6,
+                "long": 1.4,
+                "loud": 0.25,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.9,
+                "from": 40,
+                "to": 30,
+                "uneven": 0.8
+              },
+              {
+                "make": "air",
+                "at": 0,
+                "long": 20,
+                "loud": 0.3,
+                "rise": 0.01,
+                "fall": 0.05,
+                "low": 350,
+                "high": 1700,
+                "gust": 0.5,
+                "pace": 6
+              }
+            ],
+            "room": {
+              "size": 0.95,
+              "wet": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "SixFeetOnWood",
+      "binds": [
+        {
+          "on": "steps",
+          "materials": []
+        }
+      ],
+      "loud": 0.25,
+      "main": true,
+      "hears": "Six tiny claws trip over old wood, quick and dry.",
+      "takes": [
+        {
+          "idea": "Small dry claws",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.12,
+                "loud": 0.8,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.06,
+                "hard": 0.8,
+                "times": 3,
+                "gap": 0.035,
+                "uneven": 0.3
+              }
+            ],
+            "room": {
+              "size": 0.1,
+              "wet": 0.05
+            }
+          }
+        },
+        {
+          "idea": "Softer pads, deeper, two and two, a claw scrapes after",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.16,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "cloth",
+                "size": 0.2,
+                "hard": 0.4,
+                "times": 2,
+                "gap": 0.08,
+                "uneven": 0.2
+              },
+              {
+                "make": "rub",
+                "at": 0.06,
+                "long": 0.14,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.18,
+                "from": 420,
+                "to": 240,
+                "uneven": 0.6
+              }
+            ],
+            "room": {
+              "size": 0.1,
+              "wet": 0.05
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "OneThreadUp",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "step"
+        }
+      ],
+      "loud": 0.3,
+      "main": false,
+      "hears": "A thread snaps tight under the claws, one has reached the next rough place.",
+      "takes": [
+        {
+          "idea": "A thread twangs, dry",
+          "recipe": {
+            "layers": [
+              {
+                "make": "rub",
+                "at": 0,
+                "long": 0.12,
+                "loud": 0.8,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "cloth",
+                "size": 0.12,
+                "from": 520,
+                "to": 760,
+                "uneven": 0.4
+              },
+              {
+                "make": "strike",
+                "at": 0.1,
+                "long": 0.08,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.07,
+                "hard": 0.7,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              }
+            ],
+            "room": {
+              "size": 0.2,
+              "wet": 0.1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "LoadLeans",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "tick"
+        }
+      ],
+      "loud": 0.35,
+      "main": false,
+      "hears": "The load on the head creaks a little: it is about to lean over.",
+      "takes": [
+        {
+          "idea": "Small creak of the load",
+          "recipe": {
+            "layers": [
+              {
+                "make": "rub",
+                "at": 0,
+                "long": 0.18,
+                "loud": 0.8,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.15,
+                "from": 260,
+                "to": 340,
+                "uneven": 0.6
+              },
+              {
+                "make": "grains",
+                "at": 0.05,
+                "long": 0.15,
+                "loud": 0.3,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "gravel",
+                "size": 0.05,
+                "each": 60,
+                "uneven": 0.9
+              }
+            ],
+            "room": {
+              "size": 0.2,
+              "wet": 0.1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "TornLoose",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "swing"
+        }
+      ],
+      "loud": 0.6,
+      "main": true,
+      "hears": "Something larger than oneself cracks off and lands on the head with a small groan.",
+      "takes": [
+        {
+          "idea": "Dry crack, crumbs, a creak under the weight",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.08,
+                "loud": 1,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.25,
+                "hard": 0.9,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0.05,
+                "long": 0.4,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.3,
+                "body": "gravel",
+                "size": 0.1,
+                "each": 60,
+                "uneven": 0.9
+              },
+              {
+                "make": "rub",
+                "at": 0.3,
+                "long": 0.35,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.2,
+                "from": 180,
+                "to": 120,
+                "uneven": 0.6
+              }
+            ],
+            "room": {
+              "size": 0.5,
+              "wet": 0.2
+            }
+          }
+        },
+        {
+          "idea": "Sticky pull, then a pop",
+          "recipe": {
+            "layers": [
+              {
+                "make": "rub",
+                "at": 0,
+                "long": 0.3,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "skin",
+                "size": 0.2,
+                "from": 140,
+                "to": 320,
+                "uneven": 0.7
+              },
+              {
+                "make": "strike",
+                "at": 0.3,
+                "long": 0.1,
+                "loud": 0.9,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "skin",
+                "size": 0.25,
+                "hard": 0.5,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0.32,
+                "long": 0.35,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.3,
+                "body": "wood",
+                "size": 0.08,
+                "each": 45,
+                "uneven": 0.9
+              }
+            ],
+            "room": {
+              "size": 0.5,
+              "wet": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "SugarHome",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "coins"
+        }
+      ],
+      "loud": 0.6,
+      "main": true,
+      "hears": "A lump of sugar rolls into the nest, knocks against the others and rings like thick glass.",
+      "takes": [
+        {
+          "idea": "Glassy lump rolls and knocks three times",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.5,
+                "loud": 0.9,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "glass",
+                "size": 0.45,
+                "hard": 0.6,
+                "times": 3,
+                "gap": 0.17,
+                "uneven": 0.3
+              },
+              {
+                "make": "grains",
+                "at": 0.1,
+                "long": 0.6,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.4,
+                "body": "glass",
+                "size": 0.15,
+                "each": 24,
+                "uneven": 0.9
+              }
+            ],
+            "room": {
+              "size": 0.3,
+              "wet": 0.25
+            }
+          }
+        },
+        {
+          "idea": "Deeper, a lump on earth, then one clear ring",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.2,
+                "loud": 0.8,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "stone",
+                "size": 0.5,
+                "hard": 0.3,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "strike",
+                "at": 0.28,
+                "long": 0.6,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "glass",
+                "size": 0.3,
+                "hard": 0.8,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0.05,
+                "long": 0.5,
+                "loud": 0.35,
+                "rise": 0.01,
+                "fall": 0.4,
+                "body": "earth",
+                "size": 0.1,
+                "each": 90,
+                "uneven": 0.9
+              }
+            ],
+            "room": {
+              "size": 0.3,
+              "wet": 0.25
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CrumbHome",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "collect"
+        }
+      ],
+      "loud": 0.55,
+      "main": false,
+      "hears": "A biscuit crumb tumbles into the nest and settles in the moss.",
+      "takes": [
+        {
+          "idea": "Dull tumble and rustle",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.4,
+                "loud": 0.8,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.35,
+                "hard": 0.25,
+                "times": 3,
+                "gap": 0.12,
+                "uneven": 0.35
+              },
+              {
+                "make": "grains",
+                "at": 0.1,
+                "long": 0.5,
+                "loud": 0.5,
+                "rise": 0.01,
+                "fall": 0.4,
+                "body": "cloth",
+                "size": 0.12,
+                "each": 50,
+                "uneven": 0.9
+              }
+            ],
+            "room": {
+              "size": 0.3,
+              "wet": 0.2
+            }
+          }
+        },
+        {
+          "idea": "Drier, more crumbs fall off",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.15,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.25,
+                "hard": 0.5,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0.06,
+                "long": 0.8,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.6,
+                "body": "gravel",
+                "size": 0.08,
+                "each": 42,
+                "uneven": 0.95
+              }
+            ],
+            "room": {
+              "size": 0.3,
+              "wet": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ShellBreaks",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "smash"
+        }
+      ],
+      "loud": 0.65,
+      "main": false,
+      "hears": "The load slips, hits the boards far below and a corner breaks off.",
+      "takes": [
+        {
+          "idea": "Thud and splinters of sugar",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.25,
+                "loud": 1,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.7,
+                "hard": 0.4,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0.03,
+                "long": 0.7,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.5,
+                "body": "glass",
+                "size": 0.12,
+                "each": 55,
+                "uneven": 0.95
+              }
+            ],
+            "room": {
+              "size": 0.8,
+              "wet": 0.35
+            }
+          }
+        },
+        {
+          "idea": "Two bounces, then crumbs",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.5,
+                "loud": 0.9,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "stone",
+                "size": 0.4,
+                "hard": 0.5,
+                "times": 3,
+                "gap": 0.19,
+                "uneven": 0.3
+              },
+              {
+                "make": "grains",
+                "at": 0.2,
+                "long": 0.7,
+                "loud": 0.5,
+                "rise": 0.01,
+                "fall": 0.5,
+                "body": "gravel",
+                "size": 0.1,
+                "each": 45,
+                "uneven": 0.95
+              }
+            ],
+            "room": {
+              "size": 0.8,
+              "wet": 0.35
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "SlipperComes",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "slam"
+        }
+      ],
+      "loud": 0.95,
+      "main": true,
+      "hears": "Grandma's slipper comes down: a deep blow through the floor, every plate in the dresser answers.",
+      "takes": [
+        {
+          "idea": "Soft giant blow, plates, crumbs hop",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.6,
+                "loud": 1,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "cloth",
+                "size": 1,
+                "hard": 0.45,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "strike",
+                "at": 0.01,
+                "long": 0.5,
+                "loud": 0.8,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 1,
+                "hard": 0.3,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0.12,
+                "long": 1.1,
+                "loud": 0.45,
+                "rise": 0.01,
+                "fall": 0.8,
+                "body": "glass",
+                "size": 0.35,
+                "each": 14,
+                "uneven": 0.9
+              },
+              {
+                "make": "grains",
+                "at": 0.05,
+                "long": 0.4,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "gravel",
+                "size": 0.08,
+                "each": 60,
+                "uneven": 0.9
+              }
+            ],
+            "room": {
+              "size": 0.95,
+              "wet": 0.4
+            }
+          }
+        },
+        {
+          "idea": "Heel first, then the sole slaps",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.3,
+                "loud": 0.9,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 1,
+                "hard": 0.5,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "strike",
+                "at": 0.22,
+                "long": 0.4,
+                "loud": 0.9,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "skin",
+                "size": 1,
+                "hard": 0.5,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "air",
+                "at": 0.1,
+                "long": 0.9,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.6,
+                "low": 300,
+                "high": 1600,
+                "gust": 0.5,
+                "pace": 1
+              },
+              {
+                "make": "grains",
+                "at": 0.3,
+                "long": 0.9,
+                "loud": 0.35,
+                "rise": 0.01,
+                "fall": 0.6,
+                "body": "glass",
+                "size": 0.3,
+                "each": 12,
+                "uneven": 0.9
+              }
+            ],
+            "room": {
+              "size": 0.95,
+              "wet": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CrumbsTremble",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "gate"
+        }
+      ],
+      "loud": 0.45,
+      "main": true,
+      "hears": "Before the step comes the crumbs on the boards begin to hop.",
+      "takes": [
+        {
+          "idea": "Hopping crumbs that get denser",
+          "recipe": {
+            "layers": [
+              {
+                "make": "grains",
+                "at": 0,
+                "long": 1.2,
+                "loud": 0.8,
+                "rise": 0.6,
+                "fall": 0.2,
+                "body": "gravel",
+                "size": 0.07,
+                "each": 34,
+                "uneven": 0.95
+              },
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 1.2,
+                "loud": 0.35,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.9,
+                "hard": 0.2,
+                "times": 3,
+                "gap": 0.4,
+                "uneven": 0.1
+              }
+            ],
+            "room": {
+              "size": 0.8,
+              "wet": 0.3
+            }
+          }
+        },
+        {
+          "idea": "Cups in the dresser begin to sing against each other",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 1.2,
+                "loud": 0.7,
+                "rise": 0.5,
+                "fall": 0.05,
+                "body": "glass",
+                "size": 0.3,
+                "hard": 0.4,
+                "times": 14,
+                "gap": 0.08,
+                "uneven": 0.4
+              },
+              {
+                "make": "tone",
+                "at": 0,
+                "long": 1.2,
+                "loud": 0.25,
+                "rise": 0.6,
+                "fall": 0.2,
+                "notes": [
+                  {
+                    "hz": 520,
+                    "to": 560,
+                    "loud": 0.5
+                  },
+                  {
+                    "hz": 1050,
+                    "to": 1120,
+                    "loud": 0.3
+                  }
+                ],
+                "wobble": 0.4,
+                "beat": 9,
+                "rough": 0.6
+              }
+            ],
+            "room": {
+              "size": 0.8,
+              "wet": 0.35
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "SmoothIsSmooth",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "deny"
+        }
+      ],
+      "loud": 0.5,
+      "main": false,
+      "hears": "Feet slide on enamel like a wet finger on glass.",
+      "takes": [
+        {
+          "idea": "Short squeak that falls",
+          "recipe": {
+            "layers": [
+              {
+                "make": "rub",
+                "at": 0,
+                "long": 0.35,
+                "loud": 0.8,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "glass",
+                "size": 0.12,
+                "from": 900,
+                "to": 520,
+                "uneven": 0.5
+              },
+              {
+                "make": "strike",
+                "at": 0.3,
+                "long": 0.05,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "skin",
+                "size": 0.08,
+                "hard": 0.5,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              }
+            ],
+            "room": {
+              "size": 0.4,
+              "wet": 0.2
+            }
+          }
+        },
+        {
+          "idea": "Three small squeaks",
+          "recipe": {
+            "layers": [
+              {
+                "make": "rub",
+                "at": 0,
+                "long": 0.1,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "glass",
+                "size": 0.1,
+                "from": 820,
+                "to": 900,
+                "uneven": 0.4
+              },
+              {
+                "make": "rub",
+                "at": 0.14,
+                "long": 0.1,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "glass",
+                "size": 0.1,
+                "from": 780,
+                "to": 900,
+                "uneven": 0.4
+              },
+              {
+                "make": "rub",
+                "at": 0.28,
+                "long": 0.16,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "glass",
+                "size": 0.1,
+                "from": 760,
+                "to": 480,
+                "uneven": 0.4
+              }
+            ],
+            "room": {
+              "size": 0.4,
+              "wet": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "LampOfTheNest",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "reward"
+        }
+      ],
+      "loud": 0.6,
+      "main": false,
+      "hears": "A small light goes on at home: a match, warm air, and somebody drums with the feelers for joy.",
+      "takes": [
+        {
+          "idea": "Match, soft glow, quick drumming",
+          "recipe": {
+            "layers": [
+              {
+                "make": "rub",
+                "at": 0,
+                "long": 0.2,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.1,
+                "from": 500,
+                "to": 900,
+                "uneven": 0.6
+              },
+              {
+                "make": "air",
+                "at": 0.15,
+                "long": 0.6,
+                "loud": 0.5,
+                "rise": 0.05,
+                "fall": 0.4,
+                "low": 500,
+                "high": 2600,
+                "gust": 0.4,
+                "pace": 1
+              },
+              {
+                "make": "strike",
+                "at": 0.5,
+                "long": 0.5,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.12,
+                "hard": 0.6,
+                "times": 9,
+                "gap": 0.05,
+                "uneven": 0.2
+              }
+            ],
+            "room": {
+              "size": 0.3,
+              "wet": 0.2
+            }
+          }
+        },
+        {
+          "idea": "Drumming first, then a hum of warmth",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.5,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.15,
+                "hard": 0.6,
+                "times": 8,
+                "gap": 0.06,
+                "uneven": 0.2
+              },
+              {
+                "make": "tone",
+                "at": 0.35,
+                "long": 0.8,
+                "loud": 0.3,
+                "rise": 0.15,
+                "fall": 0.4,
+                "notes": [
+                  {
+                    "hz": 392,
+                    "loud": 0.6
+                  },
+                  {
+                    "hz": 590,
+                    "loud": 0.4
+                  },
+                  {
+                    "hz": 788,
+                    "loud": 0.25
+                  }
+                ],
+                "wobble": 0.3,
+                "beat": 5,
+                "rough": 0.5
+              }
+            ],
+            "room": {
+              "size": 0.3,
+              "wet": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "NestMurmur",
+      "binds": [
+        {
+          "on": "thing",
+          "spot": "Home",
+          "reach": 26
+        }
+      ],
+      "loud": 0.2,
+      "main": false,
+      "hears": "Behind the hole in the skirting board it rustles, there is earth and somebody at home.",
+      "takes": [
+        {
+          "idea": "Earth trickles, small feet",
+          "recipe": {
+            "layers": [
+              {
+                "make": "grains",
+                "at": 0,
+                "long": 14,
+                "loud": 0.5,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "earth",
+                "size": 0.06,
+                "each": 18,
+                "uneven": 0.95
+              },
+              {
+                "make": "strike",
+                "at": 1,
+                "long": 12,
+                "loud": 0.35,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.07,
+                "hard": 0.6,
+                "times": 16,
+                "gap": 0.7,
+                "uneven": 0.7
+              }
+            ],
+            "room": {
+              "size": 0.25,
+              "wet": 0.3
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "silence": {
+    "seconds": 1.6,
+    "because": "When the slipper stops right above, even the clock misses one stroke, and one hears only the own feet."
+  }
+}

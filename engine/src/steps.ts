@@ -557,7 +557,13 @@ export function unbuilt(spec: GameSpec, b: Blueprint, steps: Card[]): string[] {
     ...b.use.map((u) => u.id),
     ...b.missing.map((m) => m.id),
   ]);
-  const rooms = new Set(spec.world?.rooms.map((r) => r.id));
+  // A step may name a whole place or one room of a building in it.
+  const rooms = new Set(
+    spec.world?.rooms.flatMap((r) => [
+      r.id,
+      ...(r.area?.building?.rooms.map((x) => x.id) ?? []),
+    ]),
+  );
   return steps.flatMap((s) => {
     const by = b.steps.find((x) => same(x.step, s.name))?.by ?? [];
     if (!by.length) return [`${s.name} is not built: "${s.task}"`];

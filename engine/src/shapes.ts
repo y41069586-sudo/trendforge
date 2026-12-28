@@ -78,6 +78,15 @@ export const forms = [
   "slope3",
 ] as const;
 export type Form = (typeof forms)[number];
+/**
+ * Whoever writes a ball that is 6 wide and half a stud high means a flat cap. A
+ * sphere would only be as large as its smallest side, a crumb in its place.
+ */
+export function meantForm(form: string, size: readonly number[]): string {
+  return form === "ball" && Math.max(...size) > Math.min(...size) * 1.1
+    ? "egg"
+    : form;
+}
 export function turnForm(form: Form, turn: number): Form {
   if (form.startsWith("slope"))
     return ("slope" + ((Number(form[5]) + turn) % 4)) as Form;

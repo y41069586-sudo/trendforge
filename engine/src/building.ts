@@ -240,6 +240,8 @@ export type Plan = {
   rooms: string[];
   /** . free, o something low, # something nobody sees through. */
   floor: string[];
+  /** Free squares between the feet of one thing, such as a wheel or a stand. */
+  under: [number, number][];
   doors: {
     id: string;
     along: "x" | "z";
@@ -306,6 +308,55 @@ export function planOf(
           else if (floor[q][c] === ".") floor[q][c] = "o";
         }
     }
+  // Something turns or hangs between the feet of a wheel, a stand or a crane.
+  // A gate is not deep, one walks through it.
+  const under = new Map<string, [number, number]>();
+  for (const p of set) {
+    const feet = footprint(models, p);
+    const at = (c: number, q: number) => {
+      const [px, pz] = [x + (c + 0.5) * square, z + (q + 0.5) * square];
+      return feet.some(
+        (t) =>
+          px > t.x0 - 0.7 &&
+          px < t.x1 + 0.7 &&
+          pz > t.z0 - 0.7 &&
+          pz < t.z1 + 0.7,
+      );
+    };
+    const span = (a: number, b: number, from: number, most: number) =>
+      [
+        Math.max(0, Math.floor((a - from) / square)),
+        Math.min(most - 1, Math.floor((b - from) / square)),
+      ] as const;
+    if (feet.length < 2) continue;
+    const [c0, c1] = span(
+      Math.min(...feet.map((t) => t.x0)),
+      Math.max(...feet.map((t) => t.x1)),
+      x,
+      w,
+    );
+    const [q0, q1] = span(
+      Math.min(...feet.map((t) => t.z0)),
+      Math.max(...feet.map((t) => t.z1)),
+      z,
+      h,
+    );
+    const seek = (rows: [number, number][][]) => {
+      // Every line that has feet at both ends, and at least three of them deep.
+      const found = rows.map((line) => {
+        const on = line.map(([c, q]) => at(c, q));
+        const [a, b] = [on.indexOf(true), on.lastIndexOf(true)];
+        return line.filter((_, i) => i > a && i < b && !on[i]);
+      });
+      if (found.filter((l) => l.length).length < 3) return;
+      for (const [c, q] of found.flat())
+        if (floor[q][c] === ".") under.set(`${c},${q}`, [c, q]);
+    };
+    const range = (a: number, b: number) =>
+      Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+    seek(range(q0, q1).map((q) => range(c0, c1).map((c) => [c, q])));
+    seek(range(c0, c1).map((c) => range(q0, q1).map((q) => [c, q])));
+  }
   return {
     w,
     h,
@@ -313,6 +364,7 @@ export function planOf(
     z,
     rooms: rooms.map((r) => r.join("")),
     floor: floor.map((r) => r.join("")),
+    under: [...under.values()],
     doors: b.doors.flatMap((d) => {
       const s = doorSpan(b, d);
       if (!s) return [];
@@ -335,7 +387,15 @@ export const planText = (p: Plan) =>
   [
     [p.w, p.h, p.x, p.z].join(","),
     p.rooms.join("/"),
-    p.floor.join("/"),
+    p.floor
+      .map((row, q) =>
+        [...row]
+          .map((v, c) =>
+            p.under.some(([a, b]) => a === c && b === q) ? "u" : v,
+          )
+          .join(""),
+      )
+      .join("/"),
     p.doors
       .map((d) =>
         [d.id, d.along, d.line, d.from, d.to, d.open ? 1 : 0].join(","),

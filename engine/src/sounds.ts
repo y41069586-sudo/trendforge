@@ -37,6 +37,13 @@ export const cues = [
   "alert",
   "fail",
 ] as const;
+/** The cues code asks for, also those it chooses on the spot: if hit then "collect" else "step". */
+export const cuesOf = (source: string): string[] =>
+  [...source.matchAll(/:Cue\([^,()]+,([^,{\n]*)/g)].flatMap((call) =>
+    [...call[1].replace(/[=~]=\s*"[^"]*"/g, "").matchAll(/"(\w+)"/g)].map(
+      (name) => name[1],
+    ),
+  );
 const good = ["collect", "coins", "reward", "open", "gate", "lap", "finish"];
 const bad = ["fall", "deny", "hurt", "fail"];
 const Bind = z.discriminatedUnion("on", [
@@ -155,9 +162,9 @@ export function heardIn(spec: GameSpec) {
       ],
     }));
   const used = new Set(
-    spec.custom.flatMap((m) =>
-      [...m.source.matchAll(/:Cue\([^,()]+,\s*"([a-z]+)"/g)].map((x) => x[1]),
-    ),
+    spec.custom
+      .flatMap((m) => cuesOf(m.source))
+      .filter((c) => (cues as readonly string[]).includes(c)),
   );
   return {
     areas: rooms.map((r) => r.id),

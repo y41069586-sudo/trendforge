@@ -7,7 +7,7 @@ M.square = 2
 export type Door = { id: string, along: string, line: number, from: number, to: number, open: boolean }
 export type Plan = {
 	w: number, h: number, x: number, z: number, rooms: { { string } }, floor: { { string } },
-	doors: { Door }, pass: { [number]: Door }, by: { [string]: Door },
+	under: { [number]: boolean }, doors: { Door }, pass: { [number]: Door }, by: { [string]: Door },
 }
 local function rows(text: string): { { string } }
 	local out = {}
@@ -30,8 +30,18 @@ function M.read(text: string): Plan
 	local plan: Plan = {
 		w = tonumber(head[1]) :: number, h = tonumber(head[2]) :: number,
 		x = tonumber(head[3]) :: number, z = tonumber(head[4]) :: number,
-		rooms = rows(parts[2]), floor = rows(parts[3]), doors = {}, pass = {}, by = {},
+		rooms = rows(parts[2]), floor = rows(parts[3]), under = {}, doors = {}, pass = {}, by = {},
 	}
+	-- Between the feet of a wheel or a stand is room, but nobody goes there unless
+	-- they have to: something turns or hangs in it.
+	for r, row in plan.floor do
+		for c, v in row do
+			if v == "u" then
+				row[c] = "."
+				plan.under[r * 1000 + c] = true
+			end
+		end
+	end
 	for row in (parts[4] or ""):gmatch("[^/]+") do
 		local v = row:split(",")
 		local door: Door = {
@@ -94,7 +104,7 @@ function M.free(p: Plan, x: number, z: number): (number, number)
 	return bc, br
 end
 -- Follows a straight line square by square. test says whether a square stops it.
-local function trace(p: Plan, x: number, z: number, tx: number, tz: number, stops: (string) -> boolean): boolean
+local function trace(p: Plan, x: number, z: number, tx: number, tz: number, stops: (string, number) -> boolean): boolean
 	local dx, dz = tx - x, tz - z
 	local steps = math.max(1, math.ceil(math.max(math.abs(dx), math.abs(dz)) / (M.square * 0.24)))
 	local c, r = M.cell(p, x, z)
@@ -112,7 +122,7 @@ local function trace(p: Plan, x: number, z: number, tx: number, tz: number, stop
 				return false
 			end
 			c, r = nc, nr
-			if stops(p.floor[r][c]) then
+			if stops(p.floor[r][c], r * 1000 + c) then
 				return false
 			end
 		end
@@ -132,8 +142,12 @@ function M.clear(p: Plan, x: number, z: number, tx: number, tz: number): boolean
 		return true
 	end
 	local sx, sz = -dz / far * 0.8, dx / far * 0.8
-	local function stops(v: string): boolean
-		return v ~= "."
+	local c, r = M.cell(p, x, z)
+	local ec, er = M.cell(p, tx, tz)
+	-- Whoever stands in there or wants somebody in there goes in.
+	local inside = p.under[r * 1000 + c] or p.under[er * 1000 + ec]
+	local function stops(v: string, k: number): boolean
+		return v ~= "." or (not inside and p.under[k] == true)
 	end
 	return trace(p, x + sx, z + sz, tx + sx, tz + sz, stops) and trace(p, x - sx, z - sz, tx - sx, tz - sz, stops)
 end
@@ -147,21 +161,32 @@ function M.way(p: Plan, x: number, z: number, tx: number, tz: number, limit: num
 	local function key(a: number, b: number): number
 		return b * 1000 + a
 	end
-	local from: { [number]: number } = { [key(c, r)] = 0 }
-	local queue, head = { key(c, r) }, 1
 	local goal = key(ec, er)
-	while queue[head] and from[goal] == nil and head < (limit or 1e9) do
-		local at = queue[head]
-		head += 1
-		local ac, ar = at % 1000, at // 1000
-		for _, d in around do
-			local nc, nr = ac + d[1], ar + d[2]
-			local k = key(nc, nr)
-			if nc >= 1 and nr >= 1 and nc <= p.w and nr <= p.h and from[k] == nil and p.floor[nr][nc] == "." and M.joined(p, ac, ar, nc, nr) then
-				from[k] = at
-				queue[#queue + 1] = k
+	local function search(through: boolean): { [number]: number }
+		local from: { [number]: number } = { [key(c, r)] = 0 }
+		local queue, head = { key(c, r) }, 1
+		while queue[head] and from[goal] == nil and head < (limit or 1e9) do
+			local at = queue[head]
+			head += 1
+			local ac, ar = at % 1000, at // 1000
+			for _, d in around do
+				local nc, nr = ac + d[1], ar + d[2]
+				local k = key(nc, nr)
+				if
+					nc >= 1 and nr >= 1 and nc <= p.w and nr <= p.h and from[k] == nil and p.floor[nr][nc] == "."
+					and (through or not p.under[k]) and M.joined(p, ac, ar, nc, nr)
+				then
+					from[k] = at
+					queue[#queue + 1] = k
+				end
 			end
 		end
+		return from
+	end
+	-- Around a wheel first, below it only if there is no other way.
+	local from = search(false)
+	if from[goal] == nil and next(p.under) then
+		from = search(true)
 	end
 	if from[goal] == nil then
 		return nil

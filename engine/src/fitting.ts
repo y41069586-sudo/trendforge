@@ -7,7 +7,16 @@
  * end is named, it is never passed over in silence.
  */
 import { execFile } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -469,24 +478,55 @@ export async function portraits(
   writeFileSync(join(dir, "models.json"), JSON.stringify(models));
   const [w, h] = [600, 400];
   const file = (i: number, k: number) => join(dir, `${i + 1}-${k + 1}.png`);
-  const draw = async (name: string, scene: object) => {
+  // The same thing in the same light was drawn before, also in an earlier build.
+  const kept = join(tmpdir(), "risebrick-portraits");
+  mkdirSync(kept, { recursive: true });
+  const painter = readFileSync(join(engineRoot, "scripts/show.py"), "utf8");
+  const draw = async (
+    name: string,
+    scene: {
+      things: { model: string; at?: number[] }[];
+      shots: (Shot & { out: string })[];
+      [more: string]: unknown;
+    },
+  ) => {
     const file = join(dir, name + ".json");
-    writeFileSync(
-      file,
-      JSON.stringify({
-        size: [w, h],
-        samples: 20,
-        sky: "a9c3dc",
-        horizon: "e6edf3",
-        ambient: 1.15,
-        ...scene,
-      }),
+    const whole = {
+      size: [w, h],
+      samples: 20,
+      sky: "a9c3dc",
+      horizon: "e6edf3",
+      ambient: 1.15,
+      ...scene,
+    };
+    writeFileSync(file, JSON.stringify(whole));
+    const key = createHash("sha256")
+      .update(painter)
+      .update(
+        JSON.stringify([
+          { ...whole, shots: scene.shots.map((s) => ({ ...s, out: "" })) },
+          scene.things.map((t) => models[t.model]),
+        ]),
+      )
+      .digest("hex");
+    const copies = scene.shots.map(
+      (s, k) => [s.out, join(kept, `${key}-${k}.png`)] as const,
     );
+    if (copies.every(([, own]) => existsSync(own))) {
+      for (const [out, own] of copies) copyFileSync(own, out);
+      return;
+    }
     await run(
       process.env.RISEBRICK_PYTHON ?? "python3",
       ["scripts/show.py", join(dir, "models.json"), file],
       { cwd: engineRoot, maxBuffer: 1 << 24, timeout: 240_000 },
     );
+    for (const [out, own] of copies)
+      if (existsSync(out)) {
+        // Two builds at once never read half a picture.
+        copyFileSync(out, `${own}.${process.pid}`);
+        renameSync(`${own}.${process.pid}`, own);
+      }
   };
   const queue = jobs.map(({ t, i, low, shots }) => async () => {
     const out = (s: Shot, k: number) => ({ ...s, out: file(i, k) });
@@ -634,8 +674,9 @@ async function firstSight(o: Room, pictures: Photo[]) {
       const taken = parsed.success ? parsed.data.taken : [];
       return {
         taken,
-        findings:
-          taken.length === pictures.length
+        findings: !parsed.success
+          ? parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`)
+          : taken.length === pictures.length
             ? []
             : [`taken: ${pictures.length} pictures need as many answers`],
       };

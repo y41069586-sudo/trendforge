@@ -43,6 +43,7 @@ local feet = require("./feet")(world, r)
 local crew = require("./crew")(world, r)
 local road = world.system("vehicle/roadcar")
 local film = table.find(process.args, "film")
+local breathe = require("./breath")(world, hiding, client, p)
 
 local seen = { lines = 0, scenes = 0, scares = 0, struck = 0, lost = 0, freed = 0, wrong = 0, finds = 0, hunted = 0, hid = 0 }
 local diary: { string } = {}
@@ -727,6 +728,7 @@ local function play(limit: number, done: () -> boolean, what: string)
 		end
 		for _, who in group() do
 			tick(who, 0.1)
+			breathe(who)
 			-- Whoever sits in a cupboard while it walks past has enough going on.
 			local there = beast and beast:Where()
 			if visit and there and hiding:Hidden(who) and (at(who) - there).Magnitude < 24 then

@@ -133,12 +133,13 @@ export function plainModel(lines: readonly Line[]): Model {
     }
     for (const face of shape) {
       const points = face.map(place);
-      const [a, b, c] = points;
-      const u = b.map((v, i) => v - a[i]);
-      const w = c.map((v, i) => v - a[i]);
-      const n = [0, 1, 2].map(
-        (i) =>
-          u[(i + 1) % 3] * w[(i + 2) % 3] - u[(i + 2) % 3] * w[(i + 1) % 3],
+      // Over all corners: at the pole of a ball two of them are the same point.
+      const n = [0, 1, 2].map((i) =>
+        points.reduce((sum, v, k) => {
+          const next = points[(k + 1) % points.length];
+          const [p, q] = [(i + 1) % 3, (i + 2) % 3];
+          return sum + (v[p] - next[p]) * (v[q] + next[q]);
+        }, 0),
       );
       const long = Math.hypot(...n) || 1;
       const first = mesh.at.length / 3;
@@ -147,8 +148,12 @@ export function plainModel(lines: readonly Line[]): Model {
         mesh.normal.push(...n.map((x) => x / long));
         mesh.color.push(...p.color.map((x) => Math.round(x * 255)));
       }
+      // A triangle without a surface draws a dark spot around the pole.
+      const flat = (i: number, k: number) =>
+        Math.hypot(...points[i].map((v, j) => v - points[k][j])) < 1e-6;
       for (let i = 2; i < points.length; i++)
-        mesh.faces.push(first, first + i - 1, first + i);
+        if (!flat(0, i - 1) && !flat(i - 1, i) && !flat(0, i))
+          mesh.faces.push(first, first + i - 1, first + i);
     }
   }
   return { bones: { Body: { at: [0, 0, 0] } }, meshes: [...meshes.values()] };

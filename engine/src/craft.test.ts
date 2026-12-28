@@ -220,3 +220,12 @@ test("a joiner frames a chest, not the leg of a giant table", () => {
   );
   assert.ok(chest > giant * 1.5, `${chest} and ${giant}`);
 });
+test("broken wood that leans gets no frame, a door that leans keeps it", () => {
+  const count = (line: string) =>
+    meshes(line).reduce((sum, m) => sum + triangles(m), 0);
+  const block = count("box|0,2,0|3.1,3,3.2|d8b98c|Wood");
+  const splinter = count("box|0,2,0|3.1,3,3.2|d8b98c|Wood|0,0,38");
+  assert.ok(block > splinter * 1.5, `${block} and ${splinter}`);
+  const door = "box|0,4,0|4,8,0.4|8a5a34|Wood";
+  assert.ok(count(door + "|14,0,0") > count(door) * 0.9);
+});

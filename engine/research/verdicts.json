@@ -339,6 +339,69 @@
       "rule": "Everything one uses belongs to its time: old planes, ships and machines have round dials with needles, levers and enamel signs, only new ones have flat screens.",
       "for": ["concept", "things", "critic"],
       "check": "an old plane has needles, no flat screens"
+    },
+    {
+      "id": "nothing-before-the-eyes",
+      "said": "Two huge striped tubes lie over the crank, one does not see what the hands do.",
+      "rule": "Hands, lamps and handles held in first person stay at the lower edge or the side of the picture. Never more than a fifth of its middle is covered from close, whatever one turns, pulls or carries.",
+      "for": ["things", "critic"],
+      "check": "arms across the picture are found, arms at its lower edge are not"
+    },
+    {
+      "id": "no-words-of-the-workshop",
+      "said": "He hears you from 1 studs. That is a word for developers.",
+      "rule": "Players read steps, metres or a picture, never studs, spawn, NPC or HP. A number that says how loud one is becomes a bar or a word: quiet, loud, he heard that.",
+      "for": ["concept", "critic"],
+      "check": "players never read words of the workshop"
+    },
+    {
+      "id": "everybody-stands-on-the-floor",
+      "said": "The watchman floats in every scene.",
+      "rule": "Whoever plays in a scene stands on the floor of the place it plays in, only what flies hangs in the air.",
+      "for": ["critic"],
+      "check": "whoever plays in a scene stands on the floor"
+    },
+    {
+      "id": "hiding-is-something-to-do",
+      "said": "A third of the film is a dark slit. One waits and does not know when one may come out.",
+      "rule": "Whoever hides sees who looks for them, does something for it, such as holding their breath, and is told when the danger has gone. No hiding lasts longer than a quarter of a minute.",
+      "for": ["concept", "critic"],
+      "check": "whoever holds their breath is not heard, whoever breathes is found"
+    },
+    {
+      "id": "hunters-walk-around-things",
+      "said": "The watchman walked straight through the feet of the big wheel.",
+      "rule": "Whoever walks by themselves goes around wheels, frames and rides. The room between the feet of one thing is no way, a gate or an arch is one.",
+      "for": ["things", "critic"],
+      "check": "between the feet of a wheel nobody takes a short cut, a gate stays open"
+    },
+    {
+      "id": "caps-are-rounded",
+      "said": "Snow on posts and lids of snow looked like crumbs of stone.",
+      "rule": "A wide and flat ball is drawn as a rounded cap or cushion: snow, dough, pillows and moss lie softly on what is below them.",
+      "for": ["things", "critic"],
+      "check": "a wide and flat ball is a cap, and no triangle is without a surface"
+    },
+    {
+      "id": "leaning-wood-is-broken-wood",
+      "said": "The torn mouse hole looked like two cupboard doors with panels.",
+      "rule": "Splintered, leaning boards are single raw boards of different length. Frames and panels belong to doors and furniture alone.",
+      "for": ["things", "critic"],
+      "check": "broken wood that leans gets no frame, a door that leans keeps it"
+    },
+    {
+      "id": "camera-has-room",
+      "said": "In one scene the picture was empty for a moment, the camera stood inside of the thing it looked at.",
+      "rule": "The camera of a scene always stands well away from what it shows, a thing right on a wall is shown from the side the room is on.",
+      "for": ["critic"],
+      "check": "a wall pulls the camera closer but never into what it looks at"
+    },
+    {
+      "id": "scene-shows-a-face",
+      "said": "The first scene shows an arm and a body without a head, the camera misses what matters.",
+      "rule": "Where somebody plays in a scene, at least one shot shows their face, large enough to read it. What the scene is about stands in the middle third, not at the edge.",
+      "for": ["things", "critic"],
+      "check": "a scene in which nobody's face is ever seen is found"
     }
   ]
 }

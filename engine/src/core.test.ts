@@ -147,6 +147,31 @@ test("the edge of a core opens for the way on, its middle stays", () => {
   if (lost) assert.ok(has(graft(more, core), lost));
 });
 
+test("a game in one room grows inside of it, clear of where people stood", () => {
+  const at = core.at.find((a) => a[3] === "area")!;
+  const [mine, more] = [structuredClone(core), structuredClone(grown)];
+  type Place = {
+    set: { model: string; at: number[]; turn?: number }[];
+    spots?: Record<string, number[]>;
+  };
+  const [was, now] = [mine.spec, more].map((s) => valueAt(s, at) as Place);
+  was.spots = { Bench: [0, 0], Pot: [0, 12] };
+  now.spots = { ...was.spots, Stove: [10, 0] };
+  const stove = { ...was.set[0], at: [10, 4] };
+  now.set = [...was.set, stove];
+  const there = (s: GameSpec) =>
+    (valueAt(s, at) as Place).set.some((p) => p.at.join() === "10,4");
+  assert.deepEqual(lostFrom(mine, more), []);
+  assert.ok(there(graft(more, mine)));
+  // Nothing new stands where somebody works.
+  now.set.push({ ...stove, at: [1, 2] });
+  assert.equal(lostFrom(mine, more).length, 1);
+  assert.deepEqual(
+    (valueAt(graft(more, mine), at) as Place).set.length,
+    was.set.length + 1,
+  );
+});
+
 test("a build-out that changes the core gets the core back", () => {
   const other = structuredClone(grown);
   const m = other.custom.find((c) => c.name === "CourseRules")!;

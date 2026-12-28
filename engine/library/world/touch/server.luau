@@ -189,11 +189,12 @@ function S:Seat(prompt: ProximityPrompt, part: BasePart, about: string?)
 	local label = `{prompt.ActionText} {prompt.ObjectText} {about or part.Name}`
 	local best: BasePart?, least = nil, math.huge
 	-- Some marks say themselves which piece they belong to.
-	local own = part:GetAttribute("For")
+	local own = part:GetAttribute("For") :: string?
 	for _, one in workspace:GetPartBoundsInRadius(from, 7, params) do
 		local size = one.Size
-		-- A piece of a wall is nothing to use either.
-		if not seen(one) or S.rules.slab(size.X, size.Y, size.Z) or one.Name:match("^R_") or one.Name:match("_Post%u$") then
+		-- A piece of a wall is nothing to use either, unless a huge thing is meant.
+		local meant = type(own) == "string" and S.rules.piece(one.Name) == own
+		if not seen(one) or S.rules.slab(size.X, size.Y, size.Z) and not meant or one.Name:match("^R_") or one.Name:match("_Post%u$") then
 			continue
 		end
 		local piece = S.rules.piece(one.Name)

@@ -116,6 +116,12 @@ return function(t: any)
 		t.expect(M.choose(list, "C", "").name).toBe("C")
 		t.expect(M.choose(list, "level", "")).toBeNil()
 	end)
+	t.test("a wall pulls the camera closer but never into what it looks at", function()
+		t.expect(M.nearer(5)).toBe(0.92)
+		-- What it looks at lies on the wall or right behind it: nowhere to stand in front.
+		t.expect(M.nearer(0)).toBeNil()
+		t.expect(M.nearer(0.4)).toBeNil()
+	end)
 	t.test("a scene through somebody's own eyes", function()
 		local function own(more: any): any
 			local c = { at = 0, long = 0, what = "eyes", who = "", act = "", to = { 0, 2, 0 }, size = 0, turn = 0, high = 0, count = 0, color = "ffffff", text = "" }

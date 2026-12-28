@@ -8,6 +8,7 @@ import {
   drawBuilding,
   joineryOf,
   planOf,
+  planText,
   reached,
   shared,
 } from "./building.ts";
@@ -298,4 +299,20 @@ test("a house has an outside wherever one stands under the sky before it", () =>
   assert.ok(hit(0, 5) && hit(-19, 3) && hit(-8, 1) && hit(10, 11));
   // Window and door stay open.
   assert.ok(!hit(-8, 5) && !hit(10, 4));
+});
+test("between the feet of a wheel nobody takes a short cut, a gate stays open", () => {
+  const b = house();
+  const feet = (deep: number) => [
+    `box|-3.2,3,0|0.8,6,${deep}|a63a2e|Metal`,
+    `box|3.2,3,0|0.8,6,${deep}|a63a2e|Metal`,
+    "roundX|0,11.6,0|8,0.7,0.7|5a5f62|Metal",
+  ];
+  const under = (deep: number) =>
+    planOf(b, { Big: feet(deep) }, [{ model: "Big", at: [-10, 0], y: 0 }]);
+  assert.deepEqual(under(1).under, []);
+  const wheel = under(12);
+  assert.ok(wheel.under.length >= 6, String(wheel.under.length));
+  // The player may go there, so the plan itself calls the squares free.
+  for (const [c, q] of wheel.under) assert.equal(wheel.floor[q][c], ".");
+  assert.match(planText(wheel).split("|")[2], /[o#]u+[o#]/);
 });

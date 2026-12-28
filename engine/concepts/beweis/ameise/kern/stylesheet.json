@@ -1,0 +1,195 @@
+{
+  "idea": "Ein Stuhlbein ragt wie ein Turm in den Himmel aus Küchenlicht, davor stemmt etwas Winziges einen Keks, und Staub schwebt in schrägen Sonnenstreifen.",
+  "shapes": {
+    "kind": "layered",
+    "how": "Man sieht den Dingen an, dass sie von ganz nah gezeigt werden: Holz hat Rillen, durch die man laufen kann, Stoff ist ein Gitter aus dicken Fäden, Kanten sind rund getragen. Große Flächen sind riesig, Einzelteile darin deutlich.",
+    "never": "Möbel in normaler Größe oder glatte Flächen ohne Maserung, Faden oder Kratzer"
+  },
+  "colours": [
+    {
+      "hex": "#c43a3f",
+      "name": "Marmeladenrot",
+      "job": "Essbar und tragbar: Beeren, Marmelade, Zuckerguss, danach sucht man"
+    },
+    {
+      "hex": "#ffd98a",
+      "name": "Butterlicht",
+      "job": "Hier ist es warm und sicher, so leuchtet der Spalt nach Hause"
+    },
+    {
+      "hex": "#4a7f9e",
+      "name": "Kachelblau",
+      "job": "Glatt, hier rutscht man ab: Kacheln, Emaille, Glasrand"
+    }
+  ],
+  "quiet": [
+    {
+      "hex": "#b07a4a",
+      "name": "geölte Dielen"
+    },
+    {
+      "hex": "#e9dcc3",
+      "name": "alte Tapete"
+    },
+    {
+      "hex": "#6f5a48",
+      "name": "Schatten unter Möbeln"
+    }
+  ],
+  "materials": [
+    {
+      "what": "Dielen und Stuhlbeine",
+      "roblox": "Wood",
+      "wear": "Tiefe Kratzer von Stuhlrücken, in den Fugen Krümel aus Jahren"
+    },
+    {
+      "what": "Tischtuch und Handtuch",
+      "roblox": "Fabric",
+      "wear": "Grobe Fäden, ein gezogener hängt als Seil herunter"
+    },
+    {
+      "what": "Kacheln am Herd",
+      "roblox": "CeramicTiles",
+      "wear": "Haarrisse, Fettspritzer, eine Ecke abgeplatzt und rau"
+    },
+    {
+      "what": "Topf und Kanne",
+      "roblox": "SmoothPlastic",
+      "wear": "Blanke Emaille mit einem schwarzen Stoßfleck, nur an ihm findet man Halt"
+    },
+    {
+      "what": "Tapete",
+      "roblox": "Cardboard",
+      "wear": "Hinter dem Herd gewellt, ein Rand löst sich wie eine Rampe"
+    }
+  ],
+  "light": {
+    "from": "Nachmittagssonne von rechts durch eine Häkelgardine, Glut aus der Ofenklappe",
+    "always": "Der Weg nach Hause und jede rote Leckerei",
+    "never": "Der Spalt unter dem Schrank ganz hinten, dorthin kommt man später",
+    "preset": "dawn",
+    "brightness": 1.3,
+    "fog": 0.15,
+    "tint": "#fff3dc"
+  },
+  "hero": {
+    "what": "Omas Kaffeetisch mit Kuchen",
+    "outline": "Eine gewaltige Platte auf vier gedrechselten Säulen, ein Tuch hängt an einer Ecke bis fast auf den Boden, oben die Kuppel der Kuchenglocke",
+    "seen": "Vom Loch in der Fußleiste aus, vierzig Spieler hoch"
+  },
+  "screen": {
+    "thing": "Aufkleber von Einmachgläsern, mit Füller beschriftet und etwas schief geklebt",
+    "title": "PatrickHand",
+    "body": "Nunito",
+    "panel": "#fdf3da",
+    "ink": "#3b2417",
+    "edge": "#c43a3f",
+    "corner": 20,
+    "outline": 4,
+    "lettering": 0,
+    "solid": 1,
+    "depth": 0,
+    "gloss": 0,
+    "variety": 0.8,
+    "caps": false,
+    "presence": "normal",
+    "frame": "plain",
+    "catalog": "shelf",
+    "surface": "grid",
+    "material": "cloth",
+    "numbers": "bottom",
+    "buttons": "left"
+  },
+  "motion": {
+    "kind": "precise",
+    "how": "Kleine Füße trippeln schnell und genau. Alles Große bewegt sich dagegen langsam wie Wetter: Eine Gardine braucht vier Sekunden für einen Schwung."
+  },
+  "sound": {
+    "ground": "Eine riesige tiefe Wanduhr, Radio wie durch Watte, Wasser, das irgendwo tropft",
+    "five": [
+      {
+        "when": "Man hebt etwas auf",
+        "how": "Trockenes Knacken vom Losreißen, dann ein kleines Ächzen"
+      },
+      {
+        "when": "Oma geht",
+        "how": "Dumpfer Schlag durch den Boden, drei Schritte vorher ein Zittern der Krümel"
+      },
+      {
+        "when": "Man rutscht ab",
+        "how": "Quietschen wie ein nasser Finger auf Glas"
+      },
+      {
+        "when": "Etwas kommt zu Hause an",
+        "how": "Es kullert, stößt an die anderen Dinge und klingt nach seinem Stoff"
+      },
+      {
+        "when": "Jemand trommelt um Hilfe",
+        "how": "Schnelles Klopfen mit einer Richtung, aus der man es hört"
+      }
+    ],
+    "silence": "Wenn der Pantoffel genau über einem stehen bleibt, setzt sogar die Uhr einen Schlag aus"
+  },
+  "traces": [
+    {
+      "where": "Unter dem Tisch",
+      "thing": "CookieCrumbTrail",
+      "what": "Eine Spur aus Krümeln, die an einem Stuhlbein endet",
+      "who": "Der Enkel hat gestern heimlich genascht"
+    },
+    {
+      "where": "Am Herd",
+      "thing": "SpiltSugarDune",
+      "what": "Ein umgekippter Löffel Zucker wie eine Düne, mit einem Fingerabdruck",
+      "who": "Oma hat beim Backen kurz zum Fenster geschaut"
+    },
+    {
+      "where": "Am Stuhl",
+      "thing": "DroppedKnittingWool",
+      "what": "Ein Wollknäuel, der Faden führt hoch bis in den Sessel",
+      "who": "Angefangene Socken, die zweite fehlt noch"
+    },
+    {
+      "where": "Hinter der Fußleiste",
+      "thing": "ForgottenThimble",
+      "what": "Ein Fingerhut, der im Bau als Wanne dient",
+      "who": "Vor Jahren heruntergerollt, die Ameisen haben ihn behalten"
+    },
+    {
+      "where": "An der Tischkante",
+      "thing": "JamSpoonOverhang",
+      "what": "Ein Marmeladenlöffel ragt über die Kante, ein Tropfen hängt",
+      "who": "Das Frühstück wurde vom Telefon unterbrochen"
+    }
+  ],
+  "views": [
+    {
+      "at": "Im Loch der Fußleiste",
+      "goal": "Der Kaffeetisch mit der Kuchenglocke ganz oben",
+      "calm": "Die weite helle Dielenfläche",
+      "front": "Der ausgefranste Rand des Lochs",
+      "far": "Fenster mit Gardine und Kräutern"
+    },
+    {
+      "at": "Auf halber Höhe am Tischtuch",
+      "goal": "Der Löffel mit dem hängenden Tropfen",
+      "calm": "Die helle Stofffläche",
+      "front": "Dicke Fäden, an denen man sich hält",
+      "far": "Der Herd mit glühender Klappe"
+    },
+    {
+      "at": "Zu Hause im Bau",
+      "goal": "Die Kammer mit allem, was man getragen hat",
+      "calm": "Glatte Erdwand",
+      "front": "Ein Fingerhut als Wanne",
+      "far": "Der helle Spalt hinaus in die Küche"
+    }
+  ],
+  "never": [
+    "Spinnen, Käfer oder andere Gegner, die angreifen",
+    "Insektengift, Fallen und zerquetschte Ameisen",
+    "Ein böses Gesicht der Oma",
+    "Münzen, die in der Luft schweben",
+    "Dinge, die für eine Ameise die falsche Größe haben"
+  ]
+}

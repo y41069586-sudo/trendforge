@@ -26,8 +26,11 @@ function M.parse(line: string): Piece
 	local side = { size[1], size[2], size[3] }
 	table.sort(side)
 	local pane = f[5] == "Glass" and (f[1] == "box" or f[1]:sub(1, 5) == "slope") and side[1] <= 0.2 and side[2] >= 0.6
+	-- A sphere is only as large as its smallest side. Whoever writes a wide and flat
+	-- ball means a cap or a cushion, that is an egg.
+	local form = if f[1] == "ball" and side[3] > side[1] * 1.1 then "egg" else f[1]
 	return {
-		form = f[1],
+		form = form,
 		at = three(f[2]),
 		size = size,
 		color = f[4],

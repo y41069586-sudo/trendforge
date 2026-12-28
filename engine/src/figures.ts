@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { line, pattern, type Line } from "./models.ts";
-import { spin } from "./shapes.ts";
+import { meantForm, spin } from "./shapes.ts";
 import { withLight } from "./far.ts";
 import { blocksOf, craft, craftable, type Crafted } from "./craft.ts";
 import type { GameSpec } from "./spec.ts";
@@ -606,7 +606,7 @@ const partOf = (text: Line, i: number): Part => {
   const [form, at, size, color, material, tilt] = text.split("|");
   const three = (v: string) => v.split(",").map(Number) as V;
   return {
-    form,
+    form: meantForm(form, three(size)),
     at: three(at),
     size: three(size),
     color,

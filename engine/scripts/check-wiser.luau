@@ -28,6 +28,7 @@ if not first then
 	print("RISEBRICK_WISER " .. serde.encode("json", { places = 0 }))
 	return
 end
+local breathe = require("./breath")(world, hiding)
 local dragged, learned = 0, 0
 beast.Dragged:Connect(function()
 	dragged += 1
@@ -56,8 +57,12 @@ local function visit(h: any): number
 	-- From the other place: the way from there is known to be free.
 	beast:Put(second.front, "roam")
 	beast:Noise(h.front, 500)
-	for _ = 1, 60 do
-		world.run(0.5)
+	for k = 1, 300 do
+		world.run(0.1)
+		breathe(p)
+		if k % 5 > 0 then
+			continue
+		end
 		if dragged > before or beast:State() == "roam" then
 			break
 		end
