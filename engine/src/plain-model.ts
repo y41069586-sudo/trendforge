@@ -1,5 +1,6 @@
 import { partsOf, type Line } from "./models.ts";
-import type { unpack } from "./figures.ts";
+import { blocksOf, craft, craftable } from "./craft.ts";
+import { unpack } from "./figures.ts";
 
 export type Model = ReturnType<typeof unpack>;
 type V = [number, number, number];
@@ -151,4 +152,12 @@ export function plainModel(lines: readonly Line[]): Model {
     }
   }
   return { bones: { Body: { at: [0, 0, 0] } }, meshes: [...meshes.values()] };
+}
+/** The way it stands in the game: worked by the joiner, only the rest stays plain. */
+export function asPlayed(lines: readonly Line[]): Model {
+  if (!craftable(lines)) return plainModel(lines);
+  const { left = [], ...made } = craft(blocksOf(lines));
+  const { bones, meshes } = unpack(made);
+  const rest = plainModel(left.map((i) => lines[i - 1]));
+  return { bones, meshes: [...meshes, ...rest.meshes] };
 }

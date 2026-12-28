@@ -815,6 +815,91 @@ function box(b: Bench, p: Block, size: V, own: number, low: number) {
           },
   });
 }
+/** Stone as it lies about outside: no hewn block stands at an angle like that. */
+const found = (p: Block, [w, h, d]: V) => {
+  const [thin, , long] = [w, h, d].sort((a, b) => a - b);
+  const leans = (v = 0) => Math.abs(Math.sin((v * Math.PI) / 90)) > 0.12;
+  return (
+    /^(Rock|Slate|Granite|Basalt|Limestone|Sandstone|Cobblestone)$/.test(
+      p.material,
+    ) &&
+    !p.plain &&
+    long > 0.9 &&
+    thin > long * 0.22 &&
+    (leans(p.tilt?.[0]) || leans(p.tilt?.[2]))
+  );
+};
+/**
+ * A boulder: rounded by weather, split along a few planes. Every split face is
+ * flat with a worn ridge, no two have the same outline.
+ */
+function boulder(b: Bench, [w, h, d]: V, own: number) {
+  const seed = own * 977;
+  const long = Math.max(w, h, d);
+  const n = long < 2 ? 5 : long < 6 ? 8 : 11;
+  const splits = Array.from({ length: 11 }, (_, i) => {
+    // Spread evenly over the ball, then pushed about.
+    const y = 1 - (2 * (i + 0.5)) / 11;
+    const a = i * 2.39996 + chance(seed, i, 1) * 0.9;
+    const r = Math.sqrt(1 - y * y);
+    const way = unit([
+      Math.cos(a) * r + (chance(seed, i, 2) - 0.5) * 0.5,
+      y + (chance(seed, i, 3) - 0.5) * 0.4,
+      Math.sin(a) * r + (chance(seed, i, 4) - 0.5) * 0.5,
+    ]);
+    return { way, far: 0.74 + 0.24 * chance(seed, i, 5) };
+  });
+  const bump = (p: V, f: number, k: number) =>
+    Math.sin(p[0] * f + seed + k) *
+    Math.sin(p[1] * f * 1.13 + seed * 0.7 + k) *
+    Math.sin(p[2] * f * 0.91 + seed * 1.3 + k);
+  const spot = (way: V) => {
+    const u = unit(way);
+    const round =
+      (Math.abs(u[0]) ** 3.4 + Math.abs(u[1]) ** 3.4 + Math.abs(u[2]) ** 3.4) **
+      (-1 / 3.4);
+    let [far, next, normal] = [round, 9, u];
+    for (const s of splits) {
+      const along = dot(u, s.way);
+      if (along < 0.05) continue;
+      const at = s.far / along;
+      if (at < far) [next, far, normal] = [far, at, s.way];
+      else next = Math.min(next, at);
+    }
+    far *= 1 + bump(u, 7, 1) * 0.035 + bump(u, 15, 2) * 0.018;
+    // Ridges are worn pale, the flat of a split keeps its grain.
+    const ridge = clamp(1 - (next - far) / 0.05, 0, 1);
+    return {
+      at: [(u[0] * far * w) / 2, (u[1] * far * h) / 2, (u[2] * far * d) / 2],
+      normal: unit([
+        normal[0] / w + (u[0] * 0.22) / w + bump(u, 11, 3) * 0.12 * (1 / w),
+        normal[1] / h + (u[1] * 0.22) / h + bump(u, 13, 4) * 0.12 * (1 / h),
+        normal[2] / d + (u[2] * 0.22) / d + bump(u, 12, 5) * 0.12 * (1 / d),
+      ]),
+      k: 0.93 + ridge * 0.13 + bump(u, 9, 6) * 0.14 + bump(u, 23, 7) * 0.08,
+    } as { at: V; normal: V; k: number };
+  };
+  for (let side = 0; side < 6; side++) {
+    const axis = side >> 1;
+    const sign = side % 2 ? 1 : -1;
+    const ids = Array.from({ length: (n + 1) ** 2 }, (_, i) => {
+      const [u, v] = [i % (n + 1), Math.floor(i / (n + 1))].map((q) =>
+        Math.tan(((q / n) * 2 - 1) * (Math.PI / 4)),
+      );
+      const way: V = [0, 0, 0];
+      way[axis] = sign;
+      way[(axis + 1) % 3] = u;
+      way[(axis + 2) % 3] = v;
+      const p = spot(way);
+      return b.point(p.at, p.normal, p.k);
+    });
+    for (let v = 0; v < n; v++)
+      for (let u = 0; u < n; u++) {
+        const i = v * (n + 1) + u;
+        b.face(ids[i], ids[i + 1], ids[i + n + 2], ids[i + n + 1]);
+      }
+  }
+}
 /** Turns a lying or sloped form into an upright one: its size and its tilt. */
 function upright(p: Block): { form: string; size: V; tilt?: number[][] } {
   const [w, h, d] = p.size as V;
@@ -878,6 +963,9 @@ export function gauge(p: Block) {
   const [hx, hy, hz] = p.size.map((v) => v / 2);
   const [cx, cy, cz] = p.at;
   const reach = Math.hypot(hx, hy, hz);
+  // A boulder does not fill its block, inside is only what is inside of it for sure.
+  const stone =
+    (p.form ?? "box") === "box" && found(p, [hx * 2, hy * 2, hz * 2]);
   return (x: number, y: number, z: number) => {
     let [a, b, c] = [x - cx, y - cy, z - cz];
     const far = Math.hypot(a, b, c) - reach;
@@ -888,6 +976,8 @@ export function gauge(p: Block) {
         r[1] * a + r[4] * b + r[7] * c,
         r[2] * a + r[5] * b + r[8] * c,
       ];
+    if (stone)
+      return (Math.hypot(a / hx, b / hy, c / hz) - 0.68) * Math.min(hx, hy, hz);
     const [qx, qy, qz] = [Math.abs(a) - hx, Math.abs(b) - hy, Math.abs(c) - hz];
     return (
       Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) +
@@ -1107,7 +1197,8 @@ export function make(b: Bench, p: Block) {
   else if (form === "ramp") {
     const [verts, sides] = ramp(...size);
     solid(b, verts, sides, clamp(Math.min(...size) * 0.1, 0.01, 0.08));
-  } else box(b, p, size, own, p.at[1] - p.size[1] / 2);
+  } else if (found(p, size)) boulder(b, size, own);
+  else box(b, p, size, own, p.at[1] - p.size[1] / 2);
 }
 /** A model from its lines, as a mesh for each material. */
 export function craft(blocks: Block[]): Crafted {

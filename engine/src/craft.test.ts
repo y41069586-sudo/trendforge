@@ -177,3 +177,34 @@ test("the same lines give the same mesh, within what a device can take", () => {
   const sum = made(...cupboard).meshes.reduce((n, m) => n + m.faces, 0);
   assert.ok(sum < 4000, String(sum));
 });
+
+test("rock that lies about is a boulder, hewn stone stays a block", () => {
+  const normals = (line: string) => {
+    const n = meshes(line)[0].normal;
+    const seen = new Set<string>();
+    for (let i = 0; i < n.length; i += 3)
+      seen.add(
+        n
+          .slice(i, i + 3)
+          .map((v) => v.toFixed(1))
+          .join(),
+      );
+    return seen.size;
+  };
+  assert.ok(normals("box|0,2,0|5,4,4|586260|Slate|18,40,-14") > 120);
+  assert.ok(normals("box|0,2,0|5,4,4|586260|Slate|0,40,0") < 60);
+  // A slate on a roof is no boulder either.
+  assert.ok(normals("box|0,2,0|5,0.3,4|586260|Slate|30,0,0") < 60);
+});
+
+test("rocks that lean on each other have no holes", () => {
+  // Hidden faces are cut where the stone is, not where its block would be.
+  const heap = [
+    "box|-1.5,2,0|5,4,4|586260|Slate|18,40,-14",
+    "box|1.5,2,0.5|5,4,4|4a5452|Slate|-12,10,20",
+  ];
+  const all = meshes(...heap).reduce((sum, m) => sum + triangles(m), 0);
+  const each = heap.reduce((sum, l) => sum + triangles(meshes(l)[0]), 0);
+  assert.ok(all < each, `${all} of ${each}`);
+  assert.ok(all > each * 0.8, `${all} of ${each}`);
+});

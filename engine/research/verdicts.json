@@ -325,6 +325,13 @@
       "rule": "If the idea says who one is, a creature or a thing, every player has that body: it walks, climbs and carries like it, and nobody sees an avatar.",
       "for": ["concept", "things", "critic"],
       "check": "an idea that makes a creature of its players shows no avatars"
+    },
+    {
+      "id": "rocks-are-no-crates",
+      "said": "A heap of tilted grey blocks, the flat faces look like toy blocks.",
+      "rule": "Rocks, boulders and rubble are drawn as leaning blocks of Slate, Rock or Granite at least a fifth as thick as they are long: the engine turns those into weathered boulders. Hewn stone stands straight.",
+      "for": ["things", "critic"],
+      "check": "rock that lies about is a boulder, hewn stone stays a block"
     }
   ]
 }

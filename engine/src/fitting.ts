@@ -26,7 +26,7 @@ import {
 import { countOf, starsOf } from "./detail.ts";
 import { Recipe, sculptAll, unpack } from "./figures.ts";
 import { type Line, partsOf, sizeOfModel } from "./models.ts";
-import { type Model, plainModel } from "./plain-model.ts";
+import { asPlayed, type Model } from "./plain-model.ts";
 import { type Photo, photosOf } from "./photos.ts";
 import type { GameSpec } from "./spec.ts";
 
@@ -447,7 +447,7 @@ export async function portraits(
   const models: Record<string, Model> = {};
   for (const n of names) {
     if (figures[n]) models[n] = unpack(figures[n]);
-    else if (lines[n] && !recipes[n]) models[n] = plainModel(lines[n]);
+    else if (lines[n] && !recipes[n]) models[n] = asPlayed(lines[n]);
   }
   const jobs = things.flatMap((t, i) => {
     const model = models[t.name];

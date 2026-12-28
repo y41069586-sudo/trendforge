@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { asPlayed, plainModel } from "./plain-model.ts";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -359,4 +360,18 @@ test("sculpted furniture leaves a house its parts and stays light", () => {
     findings.some((f) => f.includes("2500")),
     findings.join(),
   );
+});
+
+test("things are judged the way they stand in the game, not as raw blocks", () => {
+  const lines = [
+    "box|0,2,0|3,4,2|7d5a3c|Wood",
+    "box|0,4.2,0|1,.4,1|ffcc66|Neon",
+  ];
+  const faces = (m: { meshes: { material: string; faces: number[] }[] }) =>
+    m.meshes.find((x) => x.material === "Wood")!.faces.length / 3;
+  assert.equal(faces(plainModel(lines)), 12);
+  const seen = asPlayed(lines);
+  assert.ok(faces(seen) > 40);
+  // Light stays the plain part it is in the game.
+  assert.ok(seen.meshes.some((m) => m.material === "Neon"));
 });
