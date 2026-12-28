@@ -96,7 +96,7 @@ import {
   storyRules,
 } from "./story.ts";
 import { readIdea } from "./interview.ts";
-import { creatureOf } from "./who.ts";
+import { creatureOf, isLittle } from "./who.ts";
 import { World } from "./world.ts";
 import { roleSchema } from "./agents.ts";
 import {
@@ -1220,7 +1220,20 @@ async function drawMap(
     const findings = parsed.success
       ? [
           ...(await stands(world)),
-          ...plainThings(parsed.data, o.core?.spec.world),
+          ...plainThings(
+            parsed.data,
+            o.core?.spec.world,
+            isLittle({
+              meta: {
+                pitch: [
+                  o.concept.pitch,
+                  ...o.concept.wishes.map((w) => w.wish),
+                ].join(". "),
+                theme: b.theme,
+              },
+              systems: b.systems,
+            }),
+          ),
           ...looseWords(parsed.data),
         ]
       : parsed.error.issues

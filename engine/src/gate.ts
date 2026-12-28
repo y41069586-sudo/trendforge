@@ -18,6 +18,7 @@ import { dead } from "./inside.ts";
 import { playTen } from "./stranger.ts";
 import type { Studio } from "./blueprint.ts";
 import { plainThings } from "./plain.ts";
+import { isLittle } from "./who.ts";
 import type { GameSpec } from "./spec.ts";
 import type { Visit } from "./stranger.ts";
 
@@ -303,7 +304,9 @@ export function judge(
     again.because += `. As a toy before the build: ${counted.tried}`;
   const rough = [
     ...roughThings(spec),
-    ...(spec.world?.site ? plainThings(spec.world, counted.approved) : []),
+    ...(spec.world?.site
+      ? plainThings(spec.world, counted.approved, isLittle(spec))
+      : []),
   ];
   const lost = viewer
     ? viewer.blocks.map((b) => `${b.thing} (${b.picture})`)

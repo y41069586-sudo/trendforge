@@ -7,6 +7,7 @@ import { limits, reviewNumbers, type Numbers } from "./pace.ts";
 import { areaCenter } from "./site.ts";
 import type { GameSpec } from "./spec.ts";
 import { plainThings } from "./plain.ts";
+import { isLittle } from "./who.ts";
 
 export type Measure = { name: string; value: string; about: string };
 const numbersIn = (v: unknown): number[] =>
@@ -147,7 +148,7 @@ export function measures(spec: GameSpec, n?: Numbers): Measure[] {
     );
     add(
       "bare",
-      plainThings(World.parse(world)).length,
+      plainThings(World.parse(world), undefined, isLittle(spec)).length,
       "Things that look bare",
     );
   }

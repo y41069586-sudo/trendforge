@@ -10,6 +10,8 @@ import type { World } from "./world.ts";
 export const limits = {
   /** Side of the largest empty square a wall may show, about two figures. */
   bare: 9,
+  /** The same for players as small as an ant, and its share of the whole side. */
+  giant: { bare: 14, share: 0.4 },
   /** From this size on a thing is a building. */
   building: { wide: 11, tall: 9 },
   /** Things that have to stand within `near` studs of a building. */
@@ -24,6 +26,16 @@ type Box = {
   tone?: string;
   /** Where a line along `depth` through (u, v) first meets a tilted part. */
   tilted?: { middle: number[]; half: number[]; turn: number[] };
+};
+/** How large a side is altogether, as the edge of a square. */
+const wholeOf = (all: Box[], side: (typeof sides)[number]) => {
+  const across = side === "front" || side === "back" ? 0 : 2;
+  const [w, h] = [across, 1].map(
+    (i) =>
+      Math.max(...all.map((b) => b.to[i])) -
+      Math.min(...all.map((b) => b.from[i])),
+  );
+  return Math.sqrt(w * h);
 };
 const boxes = (lines: readonly Line[], k: number): Box[] =>
   partsOf(lines).map((p) => {
@@ -197,11 +209,41 @@ export function blockedWays(
  * approved core stays as it is: what was already so there is no finding, also
  * when the engine learned a new rule in the meantime.
  */
-export function plainThings(w: World, approved?: World): string[] {
-  const known = approved?.site ? plainThings(approved) : [];
-  return findPlain(w).filter((line) => !known.includes(line));
+export function plainThings(
+  w: World,
+  approved?: World,
+  little = false,
+): string[] {
+  const known = approved?.site ? plainThings(approved, undefined, little) : [];
+  return findPlain(w, little).filter((line) => !known.includes(line));
 }
-function findPlain(w: World): string[] {
+/**
+ * Sides of a thing that touch the outer wall of a map with one single room.
+ * Nobody ever gets behind them.
+ */
+function hiddenSides(
+  area: { width: number; depth: number },
+  box: number[],
+  turn: number,
+) {
+  const t = (turn * Math.PI) / 180;
+  const ways = {
+    front: [Math.sin(t), -Math.cos(t)],
+    right: [Math.cos(t), Math.sin(t)],
+    back: [-Math.sin(t), Math.cos(t)],
+    left: [-Math.cos(t), -Math.sin(t)],
+  };
+  return sides.filter((side) => {
+    const [x, z] = ways[side];
+    return (
+      (x > 0.8 && box[1] > area.width / 2 - 5) ||
+      (x < -0.8 && box[0] < 5 - area.width / 2) ||
+      (z > 0.8 && box[3] > area.depth / 2 - 5) ||
+      (z < -0.8 && box[2] < 5 - area.depth / 2)
+    );
+  });
+}
+function findPlain(w: World, little: boolean): string[] {
   const out: string[] = [];
   const models = w.site?.models ?? {};
   const told = new Set<string>();
@@ -212,16 +254,20 @@ function findPlain(w: World): string[] {
       id: "Area " + r.id,
       set: r.area?.set ?? [],
       far: false,
+      only: w.rooms.length === 1 && r.area?.spots?.Arrive ? r.area : undefined,
     })),
     ...(w.site?.zones ?? []).map((z) => ({
       id: "Zone " + z.name,
       set: (z.place?.set ?? []).filter((s) => s.y < 6),
       far: true,
+      only: undefined,
     })),
   ];
   for (const r of grounds) {
     const set = r.set.filter((s) => models[s.model]);
     out.push(...blockedWays(set, models).map((line) => `${r.id}: ${line}`));
+    // Whoever stands more than once is seen from the sides any of them shows.
+    const shown = new Map<string, Set<string>>();
     const spots = set.map((s) => {
       const all = boxes(models[s.model], s.scale);
       const t = (s.turn * Math.PI) / 180;
@@ -239,16 +285,22 @@ function findPlain(w: World): string[] {
         ]),
       );
       const [xs, zs] = [0, 1].map((i) => corners.map((c) => c[i]));
+      const box = [
+        Math.min(...xs),
+        Math.max(...xs),
+        Math.min(...zs),
+        Math.max(...zs),
+      ];
+      const hidden = r.only ? hiddenSides(r.only, box, s.turn) : [];
+      const seen = shown.get(s.model) ?? new Set();
+      for (const side of sides) if (!hidden.includes(side)) seen.add(side);
+      shown.set(s.model, seen);
       return {
-        box: [
-          Math.min(...xs),
-          Math.max(...xs),
-          Math.min(...zs),
-          Math.max(...zs),
-        ],
+        box,
         wide: Math.min(hi[0] - lo[0], hi[1] - lo[1]),
         tall: Math.max(...all.map((b) => b.to[1])),
         footed: footed(all),
+        all,
       };
     });
     for (const [i, s] of set.entries()) {
@@ -258,7 +310,16 @@ function findPlain(w: World): string[] {
         wide >= limits.building.wide && tall >= limits.building.tall;
       if (!told.has(s.model)) {
         const bare = bareSides(models[s.model], s.scale).filter(
-          (b) => b.square >= limits.bare && (!r.far || b.side === "front"),
+          (b) =>
+            shown.get(s.model)!.has(b.side) &&
+            b.square >=
+              (little
+                ? Math.max(
+                    limits.giant.bare,
+                    limits.giant.share * wholeOf(spots[i].all, b.side),
+                  )
+                : limits.bare) &&
+            (!r.far || b.side === "front"),
         );
         if (bare.length) {
           told.add(s.model);

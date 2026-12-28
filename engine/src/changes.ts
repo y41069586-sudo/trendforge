@@ -33,6 +33,7 @@ import { sizeOfModel } from "./models.ts";
 import { Goal, Numbers, reviewNumbers } from "./pace.ts";
 import { roughThings } from "./detail.ts";
 import { plainThings } from "./plain.ts";
+import { isLittle } from "./who.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
 import { craftFor } from "./techniques.ts";
 import { World } from "./world.ts";
@@ -551,9 +552,15 @@ export async function tryStep(
       );
   }
   if (spec.world && before.world) {
-    const known = plainThings(World.parse(before.world));
+    const known = plainThings(
+      World.parse(before.world),
+      undefined,
+      isLittle(spec),
+    );
     findings.push(
-      ...plainThings(World.parse(spec.world)).filter((p) => !known.includes(p)),
+      ...plainThings(World.parse(spec.world), undefined, isLittle(spec)).filter(
+        (p) => !known.includes(p),
+      ),
     );
     const drafts = roughThings(before);
     findings.push(...roughThings(spec).filter((p) => !drafts.includes(p)));

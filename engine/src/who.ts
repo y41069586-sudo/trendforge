@@ -18,3 +18,21 @@ export function creatureOf(texts: readonly string[]): string | undefined {
   }
   return undefined;
 }
+
+const little =
+  /(?<![\p{L}-])(?:ameisen?|ants?|bienen?|bees?|käfer|beetles?|spinnen?|spiders?|schnecken?|snails?|raupen?|caterpillars?|fliegen?|fly|flies|mücken?|mosquito(?:e?s)?|mäuse|maus|mouse|mice|hamsters?|winzig\p{L}*|tiny|geschrumpft\p{L}*|schrumpf\p{L}*|shrunk(?:en)?|daumengroß\p{L}*|thumb-sized)(?![\p{L}-])/iu;
+/**
+ * Whether players are so small that ordinary things tower over them. A chair is
+ * then as high as a house and still a chair: nobody puts windows into its legs.
+ */
+export const isLittle = (spec: {
+  meta: { pitch: string; theme: string };
+  systems: readonly { id: string }[];
+}) => {
+  const said = `${spec.meta.pitch} ${spec.meta.theme}`;
+  return (
+    little.test(said) &&
+    (spec.systems.some((s) => s.id === "player/creature") ||
+      /winzig|tiny|schrumpf|shrunk|daumengroß|thumb-sized/i.test(said))
+  );
+};

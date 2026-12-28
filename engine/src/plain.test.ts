@@ -6,6 +6,7 @@ import { line, partsOf, pattern } from "./models.ts";
 import { bareSides, limits, plainThings } from "./plain.ts";
 import { unpackKit } from "./unpack.ts";
 import { parseSpec } from "./spec.ts";
+import { isLittle } from "./who.ts";
 
 const colours = { wall: "ffc64d", roof: "d8433b" };
 const wall = (...more: string[]) => [
@@ -169,4 +170,39 @@ test("an approved core is not measured again with rules learned later", () => {
     found.length > 0 && found.every((l) => l.includes("Barn")),
     found.join(),
   );
+});
+
+test("for an ant a chair leg is no bare wall, a cupboard as plain as a wall still is", () => {
+  const giant = world([at("Leg", 0, 0), at("Cupboard", 90, 0)], {
+    Leg: [line("box", [0, 40, 0], [12, 80, 12], "8a5a34")],
+    Cupboard: [line("box", [0, 40, 0], [60, 80, 30], "8a5a34")],
+  });
+  const named = (little: boolean) =>
+    plainThings(giant, undefined, little)
+      .filter((l) => /with nothing on it/.test(l))
+      .map((l) => l.split(":")[0]);
+  assert.deepEqual(named(false), ["Model Leg", "Model Cupboard"]);
+  assert.deepEqual(named(true), ["Model Cupboard"]);
+  const ant = { meta: { pitch: "Du bist eine Ameise", theme: "Kitchen" } };
+  assert.ok(isLittle({ ...ant, systems: [{ id: "player/creature" }] }));
+  // Ants that only live there make nobody small.
+  assert.ok(!isLittle({ ...ant, systems: [] }));
+});
+
+test("nobody sees the back of what stands at the outer wall of the only room", () => {
+  const shelf = [line("box", [0, 12, 0], [14, 24, 13], "8a5a34")];
+  const room = (spots: object) =>
+    ({
+      rooms: [
+        {
+          id: "A",
+          area: { set: [at("Shelf", 0, 53)], width: 120, depth: 120, spots },
+        },
+      ],
+      site: { models: { Shelf: shelf } },
+    }) as unknown as Parameters<typeof plainThings>[0];
+  assert.match(plainThings(room({})).join(), /back shows/);
+  const closed = plainThings(room({ Arrive: [0, 0] })).join();
+  assert.match(closed, /front shows/);
+  assert.doesNotMatch(closed, /back shows/);
 });
