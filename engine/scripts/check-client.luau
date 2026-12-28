@@ -534,6 +534,31 @@ for _, model in world.workspace:GetDescendants() do
 		sculpted += 1
 	end
 end
+-- Whoever stands or sits there with a head of their own looks at who comes near.
+local people = client.system("world/figures")
+local noticed, blind = 0, nil :: string?
+local own = p.Character and p.Character.PrimaryPart
+for _, rig in if people and own then people.rigs else {} do
+	local head = false
+	for _, bone in rig.figure.bones do
+		head = head or bone.role == "head"
+	end
+	if noticed > 2 or not head or rig.driven or rig.figure.stiff or not people.rules.minds[rig.act] or not rig.model.Parent then
+		continue
+	end
+	local back = own.CFrame
+	-- To the front and to the side, only a turned head sees somebody there.
+	own.CFrame = rig.root.CFrame * r.CFrame.new(-6, 0, -6)
+	for _ = 1, 12 do
+		world.run(0.1)
+	end
+	if people.rules.minds[rig.act] and (own.Position - rig.root.Position).Magnitude < 10 then
+		noticed += 1
+		blind = blind or if math.abs(rig.yaw) < 15 then rig.name else nil
+	end
+	own.CFrame = back
+end
+assert(not blind, `{blind} looks past somebody who stands right in front`)
 if client.no_meshes and shelf then
 	if uploaded then
 		assert(sculpted > 0 and client.uploaded > 0, "Uploaded figures do not show")
@@ -630,6 +655,7 @@ print(
 			clientSkins = figures,
 			clientScenes = played,
 			clientFigures = sculpted,
+			clientNoticed = noticed,
 			clientStuds = studs,
 		})
 )

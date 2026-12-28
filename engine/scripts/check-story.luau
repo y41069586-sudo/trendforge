@@ -552,6 +552,7 @@ local function act(who: any, index: number)
 		end
 		if calm or world.now - (idle[who] or 0) > 40 and w.step.kind ~= "hide" then
 			leaveHiding(who)
+			table.clear(asked)
 		end
 		return
 	end
@@ -582,8 +583,11 @@ local function act(who: any, index: number)
 	end
 	if quiet and step.kind ~= "survive" and step.kind ~= "talk" and p.Parent then
 		for _, part in world.workspace.Story:GetChildren() do
-			if part.Name:sub(1, 5) == "Read_" and not read[part] and reachable(part) then
+			local open = part.Name:sub(1, 5) == "Read_" and not read[part]
+			-- Out of a hiding place no way leads anywhere yet, the friend waits for that too.
+			if open and (reachable(part) or who ~= p and hiding and hiding:Hidden(p)) then
 				if who ~= p then
+					walkers[who] = nil
 					return
 				end
 				if near(who, part.Position, 5) then
