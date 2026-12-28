@@ -13,6 +13,7 @@
 	  top: the whole map from above  phone:play  phone:window:<id>: a small phone
 	  scene:<name>@<tenths>: a scene somebody wrote for this game.
 	  seat:<spot>: what somebody sees who sits there and steers
+	  drive:door  drive:seat  drive:behind: a small vehicle of the garage
 	  at:<spot>@<degrees>: what somebody sees who walked up to that spot, the thing
 	  it is about lies in this direction, 0 is where the spot itself looks
 	  film:<n>@<tenths>: the same scenario walked on foot, so many tenths of a second
@@ -594,6 +595,46 @@ for name in wanted do
 		end
 		root.CFrame = before
 		world.run(0.5)
+	end
+end
+-- A small vehicle of the garage: before its door, from its seat, from behind.
+local garage = client.system("vehicle/garage")
+if garage then
+	local ride = nil
+	for _, one in world.workspace:GetDescendants() do
+		if one:IsA("Seat") and one:GetAttribute("Garage") and not one.Occupant then
+			ride = one
+			break
+		end
+	end
+	if ride and (wanted["drive:door"] or wanted["drive:seat"] or wanted["drive:behind"] or wanted["phone:drive:seat"]) then
+		local handle: any = nil
+		for _, one in ride.Parent:GetDescendants() do
+			handle = if one:IsA("ProximityPrompt") then one.Parent else handle
+		end
+		local at = ride.CFrame
+		world.move(me, r.CFrame.lookAt((at * r.CFrame.new(6, 1.5, 2)).Position, at.Position))
+		world.run(1.5)
+		if wanted["drive:door"] then
+			save_("drive:door", false, r.CFrame.lookAt((at * r.CFrame.new(11, 4.5, -9)).Position, (at * r.CFrame.new(0, 0.6, 0)).Position))
+		end
+		assert(world.use(me, handle), "Nobody can get in")
+		world.run(1.5)
+		assert(me.Character:FindFirstChildOfClass("Humanoid").SeatPart == ride, "The door does not lead to the seat")
+		for _, way in { "seat", "behind" } do
+			garage:View(way)
+			world.run(0.8)
+			for _, phone in { "", "phone:" } do
+				local name = phone .. "drive:" .. way
+				if wanted[name] and phone ~= "" then
+					onPhone(function()
+						save_(name, false, nil, false, way == "seat")
+					end)
+				elseif wanted[name] then
+					save_(name, false, nil, false, way == "seat")
+				end
+			end
+		end
 	end
 end
 -- What players do in games without a launch, taken from their own scenarios.

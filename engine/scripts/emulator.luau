@@ -325,6 +325,10 @@ local function open(path: string)
 		end
 		local before = d.props[k]
 		d.props[k] = value
+		-- A weld with offsets holds its second part where they say.
+		if d.class == "Weld" and (k == "C0" or k == "Part1") and d.props.Part0 and d.props.Part1 and d.props.C0 then
+			d.props.Part1.CFrame = d.props.Part0.CFrame * d.props.C0
+		end
 		if before ~= value and k == "Health" and d.signals.HealthChanged then
 			d.signals.HealthChanged.fire(value)
 		end

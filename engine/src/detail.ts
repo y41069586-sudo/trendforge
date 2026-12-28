@@ -168,10 +168,10 @@ export function starsOf(spec: GameSpec): Star[] {
       for (const c of list((s.config as Row).chapters))
         for (const step of list(c.steps))
           for (const spot of list(step.spots) as unknown as string[]) {
-            const name = thingAt(spec, String(c.area ?? ""), spot)?.name;
-            if (name)
+            const thing = thingAt(spec, String(c.area ?? ""), spot);
+            if (thing && !thing.flat)
               add({
-                name,
+                name: thing.name,
                 close: "used",
                 used: `players stand at it: ${String(step.text ?? "")}`,
               });

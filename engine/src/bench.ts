@@ -395,7 +395,10 @@ export async function workbench(o: Desk, start: GameSpec) {
   let done = false;
   const eye = (l: Look, all: Things): Moment => {
     const [from, to] = [find(l.from, all), find(l.at, all)];
-    const spot = [...from.at, ...to.at].map(round1).join("_");
+    // A place hangs at the height of a hand. Whoever stands there looks from above it.
+    const [x, y, z] = from.at;
+    const eyes = Array.isArray(l.from) || from.box ? from.at : [x, y + 2, z];
+    const spot = [...eyes, ...to.at].map(round1).join("_");
     return {
       name: l.name,
       shows: `${from.label} looking at ${to.label}${l.phone ? ", on a phone" : ""}`,

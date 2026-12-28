@@ -230,7 +230,8 @@ function blindSeats(spec: GameSpec): string[] {
   const has = (id: string) => spec.systems.some((s) => s.id === id);
   const out: string[] = [];
   if (!has("vehicle/aircraft") && !has("vehicle/car")) return out;
-  // The small vehicles of the garage bring their own panel.
+  // The small vehicles of the garage bring door, seat, dials and both views, its
+  // own test measures that whoever steers sees out and reads the dials.
   const panel =
     has("vehicle/garage") ||
     has("vehicle/controls") ||
