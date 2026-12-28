@@ -294,6 +294,26 @@ export function scapeGate(result: BuildResult): GateResult {
   );
 }
 
+/** Comes into the lobby alone: is led to the start, need not wait, may ask for company. */
+export function lobbyGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "lobby",
+    "scripts/check-lobby.luau",
+    result.placeFile,
+    "RISEBRICK_LOBBY ",
+  );
+}
+
+/** Hides twice in the same place and once in another: the hunter learns, fairly. */
+export function wiserGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "wiser",
+    "scripts/check-wiser.luau",
+    result.placeFile,
+    "RISEBRICK_WISER ",
+  );
+}
+
 /** Runs from whatever comes along the courses, once too slowly on purpose. */
 export function giantGate(result: BuildResult): GateResult {
   return runEvidenceGate(
@@ -458,6 +478,15 @@ export function runGates(result: BuildResult): GateResult[] {
     results.push(scapeGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/giant"))
     results.push(giantGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("core/departures"))
+    results.push(lobbyGate(result));
+  if (
+    results.every((g) => g.ok) &&
+    ["npc/stalker", "world/hiding", "world/building"].every((id) =>
+      result.order.includes(id),
+    )
+  )
+    results.push(wiserGate(result));
   if (results.every((g) => g.ok) && result.order.includes("story/chapters"))
     results.push(storyGate(result));
   if (results.every((g) => g.ok) && result.order.includes("core/rules"))

@@ -914,13 +914,27 @@ Nothing here knows a genre. The blueprint of a game may carry a story (`src/stor
 
 - **Buildings** (`src/building.ts`, `world/building`): an area with the role `building` is a floor plan with rooms, doors, lamps, places to hide and named spots. The plan is refused if a room cannot be reached, a door has no room for somebody to walk through or things block the way.
 - **Story** (`story/chapters`): chapters with steps (reach, use, gather, code, hide, survive, choose, talk, watch), spoken lines, scenes, doors, lamps, surprises, papers to read, being caught, being freed by a friend, starting again from the last step and an end. `storyProblems` checks the script before anything is built: every spot, door, lamp, model, speaker and scene exists, nobody is sent through a door that is still shut, and a hiding place is always in reach.
-- **Hunter** (`npc/stalker`): sees with eyes in front, hears running and doors, warns, hunts, loses sight, searches. What it looks like comes from the sculptor of this game.
+- **Hunter** (`npc/stalker`): sees with eyes in front, hears running and doors, warns, hunts, loses sight, searches. What it looks like comes from the sculptor of this game. It learns from coming in vain (`learn`): it opens the place in which it nearly found somebody the last time, searches longer, walks faster, and everybody reads that it does. Gate `wiser` hides twice in the same place and once in another. While somebody plays its role in a scene the hunter itself is away, there is only one of it.
 - **Voice** (`audio/voice`): the free speech of Roblox with a filter per speaker, always with subtitles. Nobody has heard it yet.
-- **Lobby** (`core/departures`, `ui/loading`): players step into something, invite friends and leave together. While they wait the camera looks in from the open side, so that one sees who comes along. Published games send each group into a server of its own. **Teleports and invites cannot be tried without Roblox.**
+- **Lobby** (`core/departures`, `ui/loading`): players step into something, invite friends and leave together. While they wait the camera looks in from the open side, so that one sees who comes along. The first place is the goal of whoever is new and the brightest spot, whoever is alone on the server leaves after 3 seconds unless they ask for company (gate `lobby`), and a lobby without anything to do while waiting is an issue (`idle` in `src/inside.ts`). Published games send each group into a server of its own. **Teleports and invites cannot be tried without Roblox.**
 
 `lune run scripts/check-story.luau game.rbxlx [solo] [talk] [visit <minutes>]` plays the whole story to the end with two friends or alone, gets caught once on purpose and demands that every step can be done. `film <folder> <from-to,…>` makes the same run write ten pictures a second as the player sees them (first person with flashlight, out of a hiding place, in a scene), `frame.mjs` draws them. Show this to people, not only the scenes. `scripts/check-client.luau` walks into every building and plays every scene. The critic sees every floor from inside and the scenes of whoever the game is about at two moments each (`shotsOf` in `src/eyes.ts`).
 
 `concepts/schneider/spiele/dont-get-measured/` is a complete game made this way.
+
+## Loading screen, first picture, lobby
+
+Every game loads and begins with a thing of its own world. The `welcomer` (`src/arrival.ts`) draws both pictures out of plates, texts and models of the game and says what moves: a round book that is written line by line, a wet windscreen, a tape measure. `ui/stage` is the drawing language (kinds plate, text, model, play, moves such as `wipe`, `letters`, `flap`), `ui/loading` and `ui/menu` show it, and nobody sees the buttons of the game or the stick of a phone before the start.
+
+`reviewArrival` refuses letters below 13 points on a phone, weak contrast, words outside the screen, a loading picture that does not follow the progress, a button too small for a thumb, a first picture that hides the world. `sameShape` refuses a picture that is built like the one of another game, new colours are not enough. A whole game without both is a draft.
+
+The critic always gets loading screen, first picture, lobby, buttons at things and dark rooms, on a PC and on a phone (`shotsOf` in `src/eyes.ts`, moments `load:50`, `front`, `touch:<spot>`, each also with `phone:`). Fonts look different in the preview.
+
+## The gate for a core
+
+`npm run change -- <folder> --gate --desk` with `RISEBRICK_EYES=1` sends a core through seven conditions (`src/gate.ts`) before anybody builds more around it: a fresh viewer understands a film of ten seconds, the action still changes the twentieth time, our picture is not the weakest next to real games, everything usable works, nothing looks like blocks, way and goal are visible, and the promised feeling is named unprompted. The viewer gets pictures only, no title and no idea. The test player plays five minutes: they read, let go when they are warned, listen in a hiding place and dare more after every success. If the tester itself breaks, the report says so.
+
+What fails goes to the director as the three worst rows, at most six rounds. The bar is never lowered: after that the core idea changes or `gate.md` says why. In desk mode the same Claude answers as viewer, judge and director, so "fresh" is only as fresh as that.
 
 ## Buttons sit on things
 

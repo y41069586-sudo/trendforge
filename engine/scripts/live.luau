@@ -576,6 +576,10 @@ for name in wanted do
 			else
 				show()
 			end
+		elseif name:match("^phone:") then
+			onPhone(function()
+				save_(name, false, frame, true, true)
+			end)
 		else
 			save_(name, false, frame, true, true)
 		end

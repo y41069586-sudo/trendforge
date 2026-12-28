@@ -109,6 +109,102 @@ export function closeShots(spec: GameSpec): Shot[] {
 }
 export const maxClose = 6;
 
+/** Before anybody plays: the loading screen, the first picture, the lobby. */
+function arrivalShots(spec: GameSpec): Shot[] {
+  const has = (id: string) => spec.systems.find((s) => s.id === id);
+  const out: Shot[] = [];
+  const both = (name: string, shows: string, moment: string) =>
+    out.push(
+      { name, shows, moment },
+      {
+        name: "phone-" + name,
+        shows: shows + ", on a small phone",
+        moment: "phone:" + moment,
+      },
+    );
+  if (has("ui/loading"))
+    both("load", "What stands on the screen while the game loads", "load:50");
+  if (has("ui/menu"))
+    both(
+      "front",
+      "The first picture with its button, before anybody plays",
+      "front",
+    );
+  const lobby = has("core/departures")?.config as
+    | { places?: { spot: string; name: string }[] }
+    | undefined;
+  const [first] = lobby?.places ?? [];
+  if (first)
+    out.push({
+      name: "lobby",
+      shows: `The place ${first.name} in the lobby, where one starts`,
+      moment: `at:${first.spot}`,
+    });
+  return out;
+}
+/** Buttons at things as they appear in the game, on the screen and on a phone. */
+function buttonShots(spec: GameSpec): Shot[] {
+  const chapters = (spec.systems.find((s) => s.id === "story/chapters")?.config
+    ?.chapters ?? []) as { steps?: { text?: string; spots?: string[] }[] }[];
+  const told = chapters
+    .flatMap((c) => c.steps ?? [])
+    .flatMap((s) =>
+      (s.spots ?? []).slice(0, 1).map((spot) => ({ spot, text: s.text ?? "" })),
+    );
+  const free = (spec.world?.rooms ?? []).flatMap((r) =>
+    Object.keys(r.area?.spots ?? {})
+      .filter((spot) => thingAt(spec, r.id, spot))
+      .map((spot) => ({ spot, text: "" })),
+  );
+  const seen = new Set<string>();
+  return [...told, ...free]
+    .filter(({ spot }) => !seen.has(spot) && seen.add(spot))
+    .slice(0, maxButtons)
+    .flatMap(({ spot, text }) => {
+      const shows = `The button at ${spot}${text ? `: "${text}"` : ""}`;
+      return [
+        { name: "touch-" + spot, shows, moment: "touch:" + spot },
+        {
+          name: "phone-touch-" + spot,
+          shows: shows + ", on a small phone",
+          moment: "phone:touch:" + spot,
+        },
+      ];
+    });
+}
+export const maxButtons = 10;
+/** Rooms with little light. Dark is a mood, whether one still finds the way shows here. */
+function darkShots(spec: GameSpec): Shot[] {
+  return (spec.world?.rooms ?? [])
+    .flatMap((r) => {
+      const b = r.area?.building;
+      if (!b) return [];
+      return b.rooms
+        .filter((q) => (q.light ?? 1) <= dim || q.lamps === "none")
+        .flatMap((q) => {
+          const [x0, z0, x1, z1] = q.box;
+          const inside = Object.entries(b.spots ?? {}).find(
+            ([, [x, z]]) => x > x0 && x < x1 && z > z0 && z < z1,
+          );
+          return inside ? [{ room: q.id, spot: inside[0] }] : [];
+        });
+    })
+    .slice(0, 6)
+    .flatMap(({ room, spot }) => [
+      {
+        name: "dark-" + room,
+        shows: `${room} has little light, seen from where one stands in it`,
+        moment: "at:" + spot,
+      },
+      {
+        name: "phone-dark-" + room,
+        shows: `${room} on a small phone`,
+        moment: "phone:at:" + spot,
+      },
+    ]);
+}
+const dim = 0.7;
+
 /** What somebody has to have seen of a game before it is handed over. */
 export function shotsOf(spec: GameSpec): Shot[] {
   const out: Shot[] = [
@@ -152,6 +248,7 @@ export function shotsOf(spec: GameSpec): Shot[] {
     });
   }
   out.push(...closeShots(spec));
+  out.push(...arrivalShots(spec), ...buttonShots(spec), ...darkShots(spec));
   for (const [scene, share] of turns(spec))
     out.push({
       name: `scene-${scene.name}-${share}`,
