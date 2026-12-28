@@ -115,6 +115,38 @@ test("a core may grow at its end, and a story takes over the lead", () => {
   assert.equal(value(graft(more, core), "lead"), 0);
 });
 
+test("the edge of a core opens for the way on, its middle stays", () => {
+  const more = structuredClone(grown);
+  const at = core.at.find(
+    (a) =>
+      a[3] === "area" &&
+      ((valueAt(core.spec, a) as { set?: unknown[] }).set?.length ?? 0) > 2,
+  )!;
+  const area = valueAt(more, at) as {
+    width: number;
+    set: { model: string; at: number[] }[];
+  };
+  const model = area.set[0].model;
+  const gate = { ...area.set[0], model, at: [area.width / 2 - 1, 0] };
+  area.set.push(gate);
+  assert.deepEqual(lostFrom(core, more), []);
+  const has = (s: GameSpec, p: object) =>
+    (valueAt(s, at) as typeof area).set.some(
+      (o) => JSON.stringify(o) === JSON.stringify(p),
+    );
+  assert.ok(has(graft(more, core), gate));
+  // Something new in the middle does not stay, something lost there comes back.
+  const middle = { ...gate, at: [1, 1] };
+  area.set.push(middle);
+  const inner = area.set.findIndex(
+    (p) => Math.abs(p.at[0]) < 12 && Math.abs(p.at[1]) < 12 && p !== middle,
+  );
+  const [lost] = inner < 0 ? [] : area.set.splice(inner, 1);
+  assert.ok(lostFrom(core, more).length);
+  assert.ok(!has(graft(more, core), middle));
+  if (lost) assert.ok(has(graft(more, core), lost));
+});
+
 test("a build-out that changes the core gets the core back", () => {
   const other = structuredClone(grown);
   const m = other.custom.find((c) => c.name === "CourseRules")!;

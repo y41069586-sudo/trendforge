@@ -162,12 +162,60 @@ export function corePlaces(
     return true;
   });
 }
+type Area = NonNullable<
+  NonNullable<GameSpec["world"]>["rooms"][number]["area"]
+>;
+/** Pieces of the fence that may make room for a way out. */
+const gap = 8;
+/**
+ * A place that was played stays as it is, but not walled in: at its edge a few
+ * pieces give way to a gate, and further on it gets the spots a way out needs.
+ */
+function opened(was: Area, now: Area): Area {
+  const rooms = was.building?.rooms.map((r) => r.box) ?? [];
+  const [w, d] = [was.width / 2, was.depth / 2];
+  const box = rooms.length
+    ? [
+        Math.min(...rooms.map((b) => Math.min(b[0], b[2]))),
+        Math.min(...rooms.map((b) => Math.min(b[1], b[3]))),
+        Math.max(...rooms.map((b) => Math.max(b[0], b[2]))),
+        Math.max(...rooms.map((b) => Math.max(b[1], b[3]))),
+      ]
+    : [-w, -d, w, d];
+  const edge = ({ at: [x, z] }: { at: number[] }) =>
+    Math.min(x - box[0], z - box[1], box[2] - x, box[3] - z) < 5;
+  const key = (p: unknown) => JSON.stringify(p);
+  const [had, has] = [was.set ?? [], now.set ?? []].map(
+    (list) => new Set(list.map(key)),
+  );
+  const gone = (was.set ?? []).filter((p) => !has.has(key(p)));
+  const open = gone.length <= gap && gone.every(edge);
+  const set = [
+    ...(was.set ?? []).filter((p) => !open || has.has(key(p))),
+    ...(now.set ?? []).filter((p) => !had.has(key(p)) && edge(p)),
+  ];
+  return {
+    ...was,
+    ...(was.set ? { set } : {}),
+    ...(was.spots ? { spots: { ...now.spots, ...was.spots } } : {}),
+    ...(was.building
+      ? {
+          building: {
+            ...was.building,
+            spots: { ...now.building?.spots, ...was.building.spots },
+          },
+        }
+      : {}),
+  };
+}
 /**
  * What an approved value may become in the whole game. A list grows, a third
  * machine joins the two, but nobody touches the ones that were played. And once
  * a story tells people what to do, the mechanic no longer does.
  */
 function grown(at: At, value: unknown, now: unknown, spec: GameSpec): unknown {
+  if (at[0] === "world" && at[1] === "rooms" && at[3] === "area" && now)
+    return opened(value as Area, now as Area);
   if (at.length !== 4 || at[2] !== "config") return value;
   if (
     at[0] === "custom" &&
@@ -223,7 +271,7 @@ export const aroundCore = (core: Core) => {
   const rooms = core.at.flatMap((a) =>
     a[0] === "world" && a[1] === "rooms" ? [String(a[2])] : [],
   );
-  return `This is the approved core. Add everything else of ground.draw with change. ${rooms.join(", ")} and their models stay exactly as they are, new areas stand around them.`;
+  return `This is the approved core. Add everything else of ground.draw with change. ${rooms.join(", ")} and their models stay as they are, new areas stand around them. Only their edge may open: remove up to ${gap} pieces of fence there, put a gate or an arch in, and add spots.`;
 };
 /** What the blueprint of the whole game must not leave out. */
 export function reviewGrown(b: Blueprint, core: Core): string[] {
