@@ -29,7 +29,7 @@ def typing(a, b):
     t = a
     while t < b: E(t, f"key-{rng.integers(1, 5)}", 0.05 * rng.uniform(0.7, 1.1)); t += rng.uniform(0.06, 0.1)
 click = lambda *ts: [E(t - 0.02, "click", 0.17) for t in ts]
-b = P("he gets a little")
+b = P("every time you walk him") + 0.2
 for i in range(3): E(b + i * 0.3, pop(260 + 70 * i, 0.16), 0.07)
 E(4.05, air(0.5), 0.07)
 for i in range(4): E(4.2 + i * 0.3, thud(70 - 5 * i), 0.16)
