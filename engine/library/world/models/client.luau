@@ -17,6 +17,27 @@ end
 -- glass for them. Walls push the camera closer, roofs one can fly through do not.
 local GLASS = 0.72
 local faded: { [BasePart]: boolean } = {}
+-- Things that appear while one plays, like a door that tears off. No ray meets
+-- them, so whoever makes one names it here.
+local loose: { [Model]: boolean } = {}
+function S:Loose(model: Model)
+	loose[model] = true
+end
+-- Whether the line from a to b passes through a part.
+local function through(part: BasePart, a: Vector3, b: Vector3): boolean
+	local p, q = part.CFrame:PointToObjectSpace(a), part.CFrame:PointToObjectSpace(b)
+	local way, half = q - p, part.Size / 2
+	local from: number, till: number = 0, 1
+	local function slab(start: number, go: number, wide: number): boolean
+		if math.abs(go) < 1e-6 then
+			return math.abs(start) <= wide
+		end
+		local one, two = (-wide - start) / go, (wide - start) / go
+		from, till = math.max(from, math.min(one, two)), math.min(till, math.max(one, two))
+		return from <= till
+	end
+	return slab(p.X, way.X, half.X) and slab(p.Y, way.Y, half.Y) and slab(p.Z, way.Z, half.Z)
+end
 function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 	local over: { [BasePart]: boolean } = {}
 	local params = RaycastParams.new()
@@ -40,6 +61,23 @@ function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 		for _, one in if #all <= 90 then all else {} do
 			if one:IsA("BasePart") and not one.CanCollide and one.Position.Y > head.Y then
 				over[one] = true
+			end
+		end
+	end
+	for model in loose do
+		if not model.Parent then
+			loose[model] = nil
+			continue
+		end
+		local all = model:GetDescendants()
+		for _, one in all do
+			if one:IsA("BasePart") and one.Name ~= "Root" and through(one, head, eye) then
+				for _, other in all do
+					if other:IsA("BasePart") and other.Name ~= "Root" then
+						over[other] = true
+					end
+				end
+				break
 			end
 		end
 	end

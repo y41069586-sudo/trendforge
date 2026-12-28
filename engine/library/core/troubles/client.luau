@@ -97,6 +97,7 @@ local function begin(row: any)
 		m.Name = "Wreck"
 		m:PivotTo(place.CFrame)
 		m.Parent = folder
+		S.models:Loose(m)
 		model = m
 	end
 	shown[row.id] = { spot = row.spot, model = model, holder = holder, tag = gui, label = label, seal = seal, look = "", kind = kind, bad = row.bad, drawn = 1, held = row.held, at = place.CFrame, from = os.clock(), spray = spray, light = light, knock = 0 }

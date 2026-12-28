@@ -221,6 +221,35 @@ if process.args[2] and not process.args[3] then
 	local phone = process.args[2] == "phone"
 	print("RISEBRICK_SCREEN " .. serde.encode("json", client.rects(if phone then 667 else 1280, if phone then 375 else 720, true)))
 end
+-- A thing that tears loose right before the camera turns to glass and comes back.
+local shapes = client.system("world/models")
+local board = shapes and next(shapes.book)
+if shapes and board then
+	local head = p.Character.PrimaryPart.Position + r.Vector3.new(0, 1.5, 0)
+	local eye = head + r.Vector3.new(0, 4, 12)
+	local thing = shapes:Make(board, { plain = true })
+	thing:PivotTo(r.CFrame.new(head:Lerp(eye, 0.5)))
+	thing.Parent = world.workspace
+	shapes:Loose(thing)
+	local function clear(): number
+		local n = 0
+		for _, part in thing:GetDescendants() do
+			n += if part:IsA("BasePart") and part.LocalTransparencyModifier > 0.5 then 1 else 0
+		end
+		return n
+	end
+	-- From the middle of any of its parts it stands in the way.
+	local one = thing:FindFirstChild("P1", true)
+	shapes:Clear(head, head + (one.Position - head) * 2, p.Character)
+	if clear() == 0 then
+		complain(`A loose {board} hides players from their own camera`)
+	end
+	shapes:Clear(head, head + (head - one.Position), p.Character)
+	if clear() > 0 then
+		complain(`A loose {board} stays glass`)
+	end
+	thing:Destroy()
+end
 -- Every button moves and speaks when it is pressed, and is large enough for a
 -- thumb. Frightening games keep their windows without colour.
 local style = client.system("ui/style")

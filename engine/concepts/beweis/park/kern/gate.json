@@ -1,0 +1,237 @@
+{
+ "open": true,
+ "rounds": [
+  {
+   "round": 1,
+   "open": false,
+   "rows": [
+    {
+     "n": 1,
+     "what": "A fresh viewer understands after ten seconds what one does and why",
+     "holds": true,
+     "because": "\"Somebody holds a button at a lit box in front of a dark carousel and turns something, a crank it seems. While they hold it the bulbs of the carousel come on row by row, and a tall figure with a lantern walks up to them.\" \"To get the lights of the carousel burning, all 14 rows of them, without being caught by the man with the lantern, who puts them out again.\"",
+     "change": []
+    },
+    {
+     "n": 2,
+     "what": "The action still changes the twentieth time",
+     "holds": false,
+     "because": "\"Turn\" 31 times, nothing new between the 11th and 20th time",
+     "change": [
+      "Let the core action change with practice: tighter, faster, a new danger or a new answer of the world after some successes"
+     ]
+    },
+    {
+     "n": 3,
+     "what": "Next to real games ours is not the weakest picture",
+     "holds": true,
+     "because": "Place 2 of 6: One sees at once what happens: he heard it and comes with the lantern while somebody works at the crank. But it is dark and grey on the ground",
+     "change": []
+    },
+    {
+     "n": 4,
+     "what": "Everything that looks usable works",
+     "holds": true,
+     "because": "All of it answers",
+     "change": []
+    },
+    {
+     "n": 5,
+     "what": "Nothing looks like blocks, not even from close",
+     "holds": false,
+     "because": "The two crates left and right are plain wooden boxes (film-1)",
+     "change": [
+      "Work it out: The two crates left and right are plain wooden boxes (film-1)"
+     ]
+    },
+    {
+     "n": 6,
+     "what": "Way and goal can be seen, also on a phone",
+     "holds": true,
+     "because": "The card at the top says turn the crank and let go before he comes, the button Turn stands at the lit crank straight ahead.",
+     "change": []
+    },
+    {
+     "n": 7,
+     "what": "The promised feeling arrives without being named",
+     "holds": true,
+     "because": "Felt: uneasy, he hears me, torn: hold on or let go, a fright at the big face",
+     "change": []
+    }
+   ],
+   "version": 1
+  },
+  {
+   "round": 2,
+   "open": false,
+   "rows": [
+    {
+     "n": 1,
+     "what": "A fresh viewer understands after ten seconds what one does and why",
+     "holds": true,
+     "because": "\"Somebody runs to a lit box in front of a dark carousel and turns its crank. The bulbs of the carousel come on, and a tall thin man with a lantern hears it, comes and catches them, his face fills the picture.\" \"To light all 11 rows of the rides without him getting there first: he puts the lights out again when he catches somebody.\"",
+     "change": []
+    },
+    {
+     "n": 2,
+     "what": "The action still changes the twentieth time",
+     "holds": false,
+     "because": "\"Hide / Exit\" 31 times, only Chain carousel is alive again new between the 11th and 20th time",
+     "change": [
+      "Let the core action change with practice: tighter, faster, a new danger or a new answer of the world after some successes"
+     ]
+    },
+    {
+     "n": 3,
+     "what": "Next to real games ours is not the weakest picture",
+     "holds": true,
+     "because": "Place 2 of 6: A moment: somebody works at the ride, he heard it and comes with his lantern. The ground is still grey and wide",
+     "change": []
+    },
+    {
+     "n": 4,
+     "what": "Everything that looks usable works",
+     "holds": true,
+     "because": "All of it answers",
+     "change": []
+    },
+    {
+     "n": 5,
+     "what": "Nothing looks like blocks, not even from close",
+     "holds": true,
+     "because": "Nothing stood out",
+     "change": []
+    },
+    {
+     "n": 6,
+     "what": "Way and goal can be seen, also on a phone",
+     "holds": true,
+     "because": "The card says turn the crank and let go before he comes, the button Turn stands at the only lit thing straight ahead, on the phone as well.",
+     "change": []
+    },
+    {
+     "n": 7,
+     "what": "The promised feeling arrives without being named",
+     "holds": true,
+     "because": "Felt: uneasy, he hears me, torn: one more turn or let go, a fright at the big face",
+     "change": []
+    }
+   ],
+   "version": 5
+  },
+  {
+   "round": 3,
+   "open": false,
+   "rows": [
+    {
+     "n": 1,
+     "what": "A fresh viewer understands after ten seconds what one does and why",
+     "holds": true,
+     "because": "\"Somebody kneels at a lit box in front of a dark carousel and holds a button to turn something, a crank it seems. The bulbs of the carousel come on in rows while they hold it, and a tall man with a lantern walks up.\" \"To get the rows of lights burning, eleven of them, without being caught by the man with the lantern.\"",
+     "change": []
+    },
+    {
+     "n": 2,
+     "what": "The action still changes the twentieth time",
+     "holds": true,
+     "because": "\"Hide / Exit\" 33 times, new between the 11th and 20th time: He takes his time now. Stay down longer, He walks faster now. Turn shorter",
+     "change": []
+    },
+    {
+     "n": 3,
+     "what": "Next to real games ours is not the weakest picture",
+     "holds": true,
+     "because": "Place 2 of 6: A moment: somebody works at the ride, he heard it and comes with his lantern. The ground is still wide and grey",
+     "change": []
+    },
+    {
+     "n": 4,
+     "what": "Everything that looks usable works",
+     "holds": true,
+     "because": "All of it answers",
+     "change": []
+    },
+    {
+     "n": 5,
+     "what": "Nothing looks like blocks, not even from close",
+     "holds": false,
+     "because": "The end wall of the bench in front is a few plain planks (film-10)",
+     "change": [
+      "Work it out: The end wall of the bench in front is a few plain planks (film-10)"
+     ]
+    },
+    {
+     "n": 6,
+     "what": "Way and goal can be seen, also on a phone",
+     "holds": true,
+     "because": "The card says turn the crank and let go before he comes, the button stands at the lit box straight ahead. The key E is a computer key on a phone.",
+     "change": []
+    },
+    {
+     "n": 7,
+     "what": "The promised feeling arrives without being named",
+     "holds": true,
+     "because": "Felt: uneasy, he hears me, torn: hold on or let go, a fright at the big face",
+     "change": []
+    }
+   ],
+   "version": 6
+  },
+  {
+   "round": 4,
+   "open": true,
+   "rows": [
+    {
+     "n": 1,
+     "what": "A fresh viewer understands after ten seconds what one does and why",
+     "holds": true,
+     "because": "\"Somebody kneels at a lit box in front of a dark carousel and holds a button to turn a crank. The bulbs of the carousel come on in rows while they hold it, and a tall man with a lantern walks up and catches them.\" \"To get the eleven rows of lights burning without being caught by the man with the lantern, who puts them out again.\"",
+     "change": []
+    },
+    {
+     "n": 2,
+     "what": "The action still changes the twentieth time",
+     "holds": true,
+     "because": "\"Hide / Exit\" 33 times, new between the 11th and 20th time: He takes his time now. Stay down longer, He walks faster now. Turn shorter",
+     "change": []
+    },
+    {
+     "n": 3,
+     "what": "Next to real games ours is not the weakest picture",
+     "holds": true,
+     "because": "Place 2 of 6: A moment: somebody works at the ride, he heard it and comes with his lantern. The ground is still wide and grey",
+     "change": []
+    },
+    {
+     "n": 4,
+     "what": "Everything that looks usable works",
+     "holds": true,
+     "because": "All of it answers",
+     "change": []
+    },
+    {
+     "n": 5,
+     "what": "Nothing looks like blocks, not even from close",
+     "holds": true,
+     "because": "Nothing stood out",
+     "change": []
+    },
+    {
+     "n": 6,
+     "what": "Way and goal can be seen, also on a phone",
+     "holds": true,
+     "because": "The card says turn the crank and let go before he comes, the button Turn stands at the lit box straight ahead.",
+     "change": []
+    },
+    {
+     "n": 7,
+     "what": "The promised feeling arrives without being named",
+     "holds": true,
+     "because": "Felt: uneasy, he hears me, torn: hold on or let go, a fright at the big face",
+     "change": []
+    }
+   ],
+   "version": 7
+  }
+ ]
+}

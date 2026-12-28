@@ -1,0 +1,191 @@
+{
+  "idea": "Schwarzblaue Nacht, darin genau ein Fahrgeschäft voller gelber Glühbirnen, daneben ein krummer Mann mit Laterne, der zu groß für den Zaun ist.",
+  "shapes": {
+    "kind": "crooked",
+    "how": "Pfosten, Dachkanten und Schilder stehen ein bis vier Grad schief und biegen sich unter altem Gewicht. Holz ist dünn und lang, Dächer laufen spitz wie Zeltstangen zu, nichts Senkrechtes ist ganz gerade.",
+    "never": "Gerade glatte Kästen mit bündigen Kanten und gleichen Abständen"
+  },
+  "colours": [
+    {
+      "hex": "#ffb648",
+      "name": "Glühbirnengelb",
+      "job": "Strom ist da. Nur was du selbst angeworfen hast, leuchtet so, und dort kommt er hin"
+    },
+    {
+      "hex": "#a63a2e",
+      "name": "Karussellrot",
+      "job": "Hier kann man anfassen: Kurbeln, Hebel, Wecker und der Griff jedes Verstecks"
+    },
+    {
+      "hex": "#2b3a55",
+      "name": "Mondblau",
+      "job": "Offenes Gelände, über das man gesehen wird, solange der Mond darauf scheint"
+    }
+  ],
+  "quiet": [
+    {
+      "hex": "#4b4a45",
+      "name": "nasses Holz"
+    },
+    {
+      "hex": "#6d7268",
+      "name": "Kies im Mondlicht"
+    },
+    {
+      "hex": "#1c1f22",
+      "name": "Wald hinter dem Zaun"
+    }
+  ],
+  "materials": [
+    {
+      "what": "Bretter der Buden",
+      "roblox": "WoodPlanks",
+      "wear": "Unten vom Regen dunkel, an den Tresen von tausend Ellenbogen hell gerieben"
+    },
+    {
+      "what": "Farbe auf Blech",
+      "roblox": "Metal",
+      "wear": "An den Kanten bis zum Rost abgeplatzt, unter den Griffen blank"
+    },
+    {
+      "what": "Zeltplane",
+      "roblox": "Fabric",
+      "wear": "Von der Sonne gestreift ausgeblichen, an den Ösen eingerissen"
+    },
+    {
+      "what": "Wege",
+      "roblox": "Pebble",
+      "wear": "Eine glatte Spur, wo der Wächter jede Nacht geht, daneben hoher Kies"
+    }
+  ],
+  "light": {
+    "from": "Ein hoher Mond links hinter dem Riesenrad, sonst nur Lampen, die Spieler anmachen, und die Laterne",
+    "always": "Die nächste Kurbel, der Weg dorthin und die Umrisse der Verstecke",
+    "never": "Der Wald hinter dem Zaun, weil dort das Spiel endet",
+    "preset": "horror",
+    "brightness": 1.15,
+    "fog": 0.35,
+    "tint": "#dfe6f5",
+    "air": "#2b3a55"
+  },
+  "hero": {
+    "what": "Der Nachtwächter mit Laterne und Schlüsselring",
+    "outline": "Ein umgedrehter Haken: hohe Beine, gebeugter Rücken, Hut wie ein Deckel, ein Arm mit Laterne bis zum Knie",
+    "seen": "Zwischen zwei Buden hindurch, eineinhalb Mal so hoch wie ein Spieler"
+  },
+  "screen": {
+    "thing": "Eine abgerissene Fahrkarte aus Pappe mit Lochung, schief ins Bild gelegt",
+    "title": "Fondamento",
+    "body": "SpecialElite",
+    "panel": "#e2cfa4",
+    "ink": "#2a1a12",
+    "edge": "#7a2b22",
+    "corner": 3,
+    "outline": 1,
+    "lettering": 0,
+    "solid": 0.94,
+    "depth": 1,
+    "gloss": 0,
+    "variety": 0.3,
+    "caps": false,
+    "presence": "quiet",
+    "frame": "sheet",
+    "catalog": "book",
+    "surface": "stripes",
+    "material": "paper",
+    "numbers": "bottom",
+    "buttons": "left"
+  },
+  "motion": {
+    "kind": "heavy",
+    "how": "Räder und Kurbeln laufen widerwillig an, rucken über einen toten Punkt und drehen lange nach. Türen bleiben auf halbem Weg hängen."
+  },
+  "sound": {
+    "ground": "Wind in Drahtseilen, eine lose Plane, weit weg ein Käuzchen",
+    "five": [
+      {
+        "when": "Man dreht die Kurbel",
+        "how": "Knarren im Takt der Umdrehung, darunter eine Orgel, die langsam auf Tonhöhe kommt"
+      },
+      {
+        "when": "Der Wächter ist nah",
+        "how": "Schlüssel klirren, immer im Tempo seiner Schritte"
+      },
+      {
+        "when": "Schritte auf Kies",
+        "how": "Hartes Knirschen, lauter beim Rennen"
+      },
+      {
+        "when": "Im Versteck",
+        "how": "Nur der eigene Atem und ein Herzschlag"
+      },
+      {
+        "when": "Der Wecker geht los",
+        "how": "Blechernes Doppelklingeln, das über den ganzen Platz schallt"
+      }
+    ],
+    "silence": "Wenn er vor dem Versteck stehen bleibt, verstummt sogar der Wind"
+  },
+  "traces": [
+    {
+      "where": "Im Kassenhäuschen",
+      "thing": "ColdTeaCup",
+      "what": "Eine halbvolle Tasse mit Teebeutel neben einer frischen Zeitung",
+      "who": "Der Wächter sitzt hier zwischen zwei Runden"
+    },
+    {
+      "where": "Am Kettenkarussell",
+      "thing": "LostChildShoe",
+      "what": "Ein einzelner kleiner Schuh, ordentlich auf die Stufe gestellt",
+      "who": "Jemand hat ihn vor Jahren gefunden und wartet auf den Besitzer"
+    },
+    {
+      "where": "An der Werkstatt",
+      "thing": "OpenToolRoll",
+      "what": "Eine Werkzeugtasche, ein Schlüssel fehlt in seiner Schlaufe",
+      "who": "Er repariert nachts, was nie wieder fahren soll"
+    },
+    {
+      "where": "Hinter der Losbude",
+      "thing": "PeeledPosterWall",
+      "what": "Fünf Schichten Plakate, die oberste halb abgezogen",
+      "who": "Regen und Besucher der letzten Saison"
+    },
+    {
+      "where": "Am Zaun",
+      "thing": "CutFenceWire",
+      "what": "Ein aufgebogenes Loch im Draht, von innen wieder zugeflochten",
+      "who": "Andere waren vor dir hier, und er hat es geflickt"
+    }
+  ],
+  "views": [
+    {
+      "at": "Unter der Plane im Kassenhäuschen",
+      "goal": "Das dunkle Riesenrad vor dem Mond",
+      "calm": "Der leere Kiesplatz",
+      "front": "Fensterkante mit Teetasse",
+      "far": "Das Holzgerüst der Achterbahn"
+    },
+    {
+      "at": "An der ersten Kurbel",
+      "goal": "Die Lampenreihen, die nacheinander angehen",
+      "calm": "Der dunkle Himmel über dem Dach",
+      "front": "Die rote Kurbel in den Händen",
+      "far": "Eine einzelne Laterne, die sich umdreht"
+    },
+    {
+      "at": "Auf dem Bahnsteig am Ende",
+      "goal": "Der erste Wagen mit offenem Bügel",
+      "calm": "Die lange gerade Rampe",
+      "front": "Der große Hebel",
+      "far": "Alle Fahrgeschäfte leuchten, der Wächter rennt darunter"
+    }
+  ],
+  "never": [
+    "Clowns und lachende Gesichter an Fahrgeschäften",
+    "Blut, Knochen oder Folterwerkzeug",
+    "Rotes Notlicht als Zeichen für Gefahr",
+    "Eine Taschenlampe, ohne die man nichts sieht",
+    "Zufällig verteilte Fässer und Kisten"
+  ]
+}
