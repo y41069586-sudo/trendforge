@@ -188,21 +188,6 @@ test("scenes of this game are fine, wrong ones are explained", () => {
     }),
     /comes often/,
   );
-  // A hiding place through half shut eyes: ten seconds of black with a stripe.
-  const lids = (at: number, size: number) => ({
-    at,
-    long: 0.5,
-    what: "lids",
-    size,
-  });
-  assert.match(
-    wrong((s) => s[2].cues.push(lids(0, 0.5), lids(1.5, 0.62), lids(2.6, 0))),
-    /through a slit/,
-  );
-  assert.doesNotMatch(
-    wrong((s) => s[2].cues.push(lids(0, 0.5), lids(0.8, 0.16))),
-    /through a slit/,
-  );
   // None is a good answer as well.
   assert.deepEqual(
     reviewScenes({ scenes: [], because: "A quiet game needs none." }, spec)
@@ -244,6 +229,30 @@ test("nobody stands between the camera and what it goes close to", () => {
   // A face is part of whoever shows it.
   const face = { ...keys, to: [0, 7.3, 0.2], size: 4.8, turn: -14 };
   assert.equal(hiddenBy({ cast, cues: [walk, face] }, face), undefined);
+});
+
+test("a scene watched through half shut eyes for longer than two seconds is refused", () => {
+  const spec = washed();
+  const wrong = (change: (all: any) => void) => {
+    const copy = structuredClone(scenes);
+    change(copy.scenes);
+    return reviewScenes(copy, spec).findings.join("\n");
+  };
+  // A hiding place through half shut eyes: ten seconds of black with a stripe.
+  const lids = (at: number, size: number) => ({
+    at,
+    long: 0.5,
+    what: "lids",
+    size,
+  });
+  assert.match(
+    wrong((s) => s[2].cues.push(lids(0, 0.5), lids(1.5, 0.62), lids(2.6, 0))),
+    /through a slit/,
+  );
+  assert.doesNotMatch(
+    wrong((s) => s[2].cues.push(lids(0, 0.5), lids(0.8, 0.16))),
+    /through a slit/,
+  );
 });
 
 test("a customer can change a figure and a scene of the finished game", () => {
