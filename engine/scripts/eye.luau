@@ -103,8 +103,10 @@ end
 --[[
 	How much of the picture (0 to 1) shows something other than ground closer to
 	the camera than `within` studs behind the player, and what covers most of it.
+	`craft` is the room of a plane or ship one is aboard: its frames, panels and lamps
+	belong around the picture and only count where they close the middle of it.
 ]]
-function M.covered(view: View, r: any, within: number): (number, string?)
+function M.covered(view: View, r: any, within: number, craft: string?): (number, string?)
 	local eye = view.frame.Position
 	local limit = (view.root - eye).Magnitude + within
 	local tall = math.tan(math.rad(35))
@@ -162,8 +164,9 @@ function M.covered(view: View, r: any, within: number): (number, string?)
 		for y = 1, rows do
 			local way = view.frame:VectorToWorldSpace(r.Vector3.new(((x - 0.5) / columns * 2 - 1) * wide, ((y - 0.5) / rows * 2 - 1) * tall, -1)).Unit
 			local best, who = limit, nil :: string?
+			local middle = math.abs(x - 0.5 - columns / 2) < columns / 4 and math.abs(y - 0.5 - rows / 2) < rows / 4
 			for _, b in near do
-				local hit = enter(b, eye, way)
+				local hit = if middle or b.room ~= craft then enter(b, eye, way) else nil
 				if hit and hit < best then
 					best, who = hit, b.room .. " " .. (b.name:match("^Set%d+") or b.name)
 				end

@@ -4,7 +4,9 @@
 -- height of the wheels above the ground.
 local M = {}
 
-export type Effect = { lift: number?, drag: number?, roll: number?, pitch: number?, leak: number? }
+-- `grip` is the share of what the wheel does that is lost, `dark` the share of the
+-- lamps on board that are out.
+export type Effect = { lift: number?, drag: number?, roll: number?, pitch: number?, leak: number?, grip: number?, dark: number? }
 export type Strip = { name: string, kind: string, at: number, length: number, width: number, stop: boolean? }
 export type Engine = { on: boolean, broken: boolean, rpm: number }
 export type State = {
@@ -71,15 +73,18 @@ function M.ahead(strips: { Strip }, x: number): Strip?
 end
 -- Everything that is wrong or pulls, added up.
 function M.sum(list: { [any]: Effect }): Effect
-	local out = { lift = 0, drag = 0, roll = 0, pitch = 0, leak = 0 }
+	local out = { lift = 0, drag = 0, roll = 0, pitch = 0, leak = 0, grip = 0, dark = 0 }
 	for _, e in list do
 		out.lift += e.lift or 0
 		out.drag += e.drag or 0
 		out.roll += e.roll or 0
 		out.pitch += e.pitch or 0
 		out.leak += e.leak or 0
+		out.grip += e.grip or 0
+		out.dark += e.dark or 0
 	end
-	return { lift = math.clamp(out.lift, 0, 0.75), drag = out.drag, roll = out.roll, pitch = out.pitch, leak = out.leak } :: Effect
+	out.lift, out.grip, out.dark = math.clamp(out.lift, 0, 0.75), math.clamp(out.grip, 0, 0.8), math.clamp(out.dark, 0, 1)
+	return out :: Effect
 end
 -- Weight away from the middle pulls that side down. `spots` are places on board,
 -- `half` the distance from the middle to the wing tip.
@@ -284,7 +289,7 @@ function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }
 	else
 		-- Something this heavy does not jump: the stick asks for a speed of turning,
 		-- the body follows and swings out.
-		local turn = (x * 40 + pull) * bite
+		local turn = (x * 40 * (1 - (e.grip or 0)) + pull) * bite
 		if math.abs(x) < 0.1 then
 			turn -= s.roll * (0.12 + 0.75 * input.assist)
 		end
@@ -408,6 +413,11 @@ local function wheels(s: State, where: string): (string, string)
 	end
 	return "Wheels down", where:sub(1, 1):upper() .. where:sub(2) .. " is ahead"
 end
+-- How long until a place comes, short enough for one line on a small phone.
+function M.when(name: string, far: number, speed: number): string
+	local short = name:gsub("^[Tt]he ", "")
+	return `{short:sub(1, 1):upper()}{short:sub(2)} in {math.ceil(far / math.max(60, speed) / 10) * 10} s`
+end
 -- What the pilot should do now, in a few words.
 function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
 	local goal = strips[#strips]
@@ -437,7 +447,7 @@ function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
 	if pump then
 		local far = pump.at - s.x
 		if far > 3200 then
-			return "Fuel is low", pump.name .. " in " .. math.ceil(far / math.max(60, s.vx) / 10) * 10 .. " seconds"
+			return "Fuel is low", M.when(pump.name, far, s.vx)
 		elseif s.y > math.max(0, far + pump.length * 0.4) * 0.3 + 40 then
 			return "Down to " .. pump.name, "Less throttle, nose down a little"
 		elseif s.gearWanted < 1 and pump.kind ~= "river" then
@@ -455,7 +465,7 @@ function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
 		elseif s.y < 160 then
 			return "Climb", "Up through the clouds into clear air"
 		end
-		return "On course", goal.name .. " in " .. math.ceil(left / math.max(60, s.vx) / 10) * 10 .. " seconds"
+		return "On course", M.when(goal.name, left, s.vx)
 	end
 	local best = M.ahead(strips, s.x)
 	if best == goal then

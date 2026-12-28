@@ -283,7 +283,8 @@
       "id": "scene-shows-its-moment",
       "said": "Buttons lie over the scene and lids cover half of it.",
       "rule": "In a scene nothing lies over the picture, one looks through a slit for a second at most, and nobody stands beside themselves.",
-      "for": ["critic"]
+      "for": ["critic"],
+      "check": "a scene watched through half shut eyes for longer than two seconds is refused"
     },
     {
       "id": "edge-is-a-place",

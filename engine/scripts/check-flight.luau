@@ -277,7 +277,9 @@ local function good(name: string, x: any)
 end
 good("Three people", team)
 good("One person alone", lone)
-if team and idle then
+-- Without anything that breaks there is nothing to mend, what else hurts the plane
+-- belongs to an ability and is played by its own scenarios.
+if team and idle and (team.broke > 0 or idle.broke > 0) then
 	local a, b = team.report, idle.report
 	assert(not b or b.crashed or b.whole < a.whole or b.stars < a.stars, "Mending changes nothing, a crew that does nothing arrives just as well")
 end

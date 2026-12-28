@@ -1107,6 +1107,23 @@ type Put = (
   material?: string,
   look?: Look,
 ) => Node;
+/**
+ * Glass with no transparency is a painted board in Roblox. A thin flat pane is a
+ * window: one looks through it. A bottle, a puddle or a block of ice is none.
+ */
+export function paneClear(
+  material: string | undefined,
+  form: string | undefined,
+  size: number[],
+): number | undefined {
+  const [thin, short] = [...size].sort((a, b) => a - b);
+  return material === "Glass" &&
+    (!form || form === "box" || form.startsWith("slope")) &&
+    thin <= 0.2 &&
+    short >= 0.6
+    ? 0.72
+    : undefined;
+}
 /** Adds parts to a model, given in the axes of a frame. */
 function builder(model: Node, frame: Frame, prefix = ""): Put {
   return (name, pos, size, color, material = "SmoothPlastic", look = {}) => {
@@ -1129,6 +1146,7 @@ function builder(model: Node, frame: Frame, prefix = ""): Put {
       ),
     );
     if (prefix + name in model) throw Error("Duplicate part " + prefix + name);
+    const clear = look.clear || paneClear(material, look.form, size);
     const part: Node = {
       $className: "Part",
       $properties: {
@@ -1149,7 +1167,7 @@ function builder(model: Node, frame: Frame, prefix = ""): Put {
           : look.solid === false
             ? { CanCollide: false }
             : {}),
-        ...(look.clear ? { Transparency: look.clear } : {}),
+        ...(clear ? { Transparency: clear } : {}),
       },
       ...meshOf(look.form),
     };

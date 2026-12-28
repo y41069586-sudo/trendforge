@@ -389,4 +389,21 @@ return function(t: any)
 		t.expect(math.abs(s.y - from) < 30 and math.abs(s.roll) < 8 and not s.stall).toBe(true)
 		t.expect(M.release(s)).toBe(nil)
 	end)
+	t.test("says how long until a place comes in one short line", function()
+		t.expect(M.when("the lighthouse rock", 28500, 150)).toBe("Lighthouse rock in 190 s")
+		t.expect(M.when("Gull Island", 100, 10)).toBe("Gull Island in 10 s")
+	end)
+	t.test("a heavy wheel turns it less, lost lamps add up", function()
+		local e = M.sum({ a = { grip = 0.3, dark = 0.4 }, b = { grip = 0.3, dark = 0.9 } })
+		t.expect(math.abs(e.grip - 0.6) < 0.001 and e.dark == 1).toBe(true)
+		local function rolled(grip: number): number
+			local list, s = strips(), M.new(2)
+			M.aloft(s, 20, 9000, c)
+			for _ = 1, 20 do
+				M.step(s, 0.05, { x = 1, y = 0, pilot = true, assist = 0 }, { grip = grip } :: any, list, c)
+			end
+			return s.roll
+		end
+		t.expect(rolled(0.6) < rolled(0) * 0.6).toBe(true)
+	end)
 end

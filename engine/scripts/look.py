@@ -501,7 +501,9 @@ for p in sculpted:
         continue
     material = p.get("material", "SmoothPlastic")
     slim = bool(p.get("lit"))
-    key = (str(p["drawn"]), material, clear, slim)
+    # The colour of the part lies over the colours of its corners.
+    over = tuple(round(v, 2) for v in p.get("color") or (1, 1, 1))
+    key = (str(p["drawn"]), material, clear, slim, over)
     if key not in moulds:
         d = drawings[key[0]]
         at = np.array(d["at"], dtype=np.float32).reshape(-1, 3)
@@ -509,6 +511,7 @@ for p in sculpted:
         mould.from_pydata(at.tolist(), [], np.array(d["faces"], dtype=np.int32).reshape(-1, 3).tolist())
         tone = np.array(d["color"], dtype=np.float32).reshape(-1, 3)
         tone = np.where(tone <= 0.04045, tone / 12.92, ((tone + 0.055) / 1.055) ** 2.4).astype(np.float32)
+        tone = tone * np.array(linear(over), dtype=np.float32)
         layer = mould.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
         layer.data.foreach_set("color", np.hstack([tone, np.ones((len(at), 1), dtype=np.float32)]).ravel())
         # Materials lie on a mesh by its own sides, in studs.

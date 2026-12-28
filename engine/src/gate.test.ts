@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import test from "node:test";
 import sharp from "sharp";
 import type { Concept } from "./concept.ts";
@@ -231,6 +231,22 @@ test("nobody can tell which picture is ours", async () => {
     1,
   );
   assert.equal(row.filter((p) => p.own).length, 1);
+  // A build that goes on in another folder mixes them the same way.
+  const elsewhere = files.map((file, i) => {
+    const copy = join(dir, `other-${files.length - i}-${basename(file)}`);
+    copyFileSync(file, copy);
+    return copy;
+  });
+  const again = await lineup(
+    elsewhere[0],
+    { hits: elsewhere.slice(1).map((file) => ({ file })) } as never,
+    join(dir, "beside-again"),
+    1,
+  );
+  assert.deepEqual(
+    again.map((p) => [p.print, p.own]),
+    row.map((p) => [p.print, p.own]),
+  );
   for (const { file } of row) {
     assert.ok(!file.includes("ours"));
     const { width, height } = await sharp(file).metadata();

@@ -188,6 +188,21 @@ test("scenes of this game are fine, wrong ones are explained", () => {
     }),
     /comes often/,
   );
+  // A hiding place through half shut eyes: ten seconds of black with a stripe.
+  const lids = (at: number, size: number) => ({
+    at,
+    long: 0.5,
+    what: "lids",
+    size,
+  });
+  assert.match(
+    wrong((s) => s[2].cues.push(lids(0, 0.5), lids(1.5, 0.62), lids(2.6, 0))),
+    /through a slit/,
+  );
+  assert.doesNotMatch(
+    wrong((s) => s[2].cues.push(lids(0, 0.5), lids(0.8, 0.16))),
+    /through a slit/,
+  );
   // None is a good answer as well.
   assert.deepEqual(
     reviewScenes({ scenes: [], because: "A quiet game needs none." }, spec)

@@ -172,6 +172,8 @@ local function state(): any
 		spoilers = r(f.spoilers), wings = f.spoilersWanted, reverse = f.reverse,
 		auto = { on = f.auto.on, thrust = f.auto.thrust, route = f.auto.route, heading = f.auto.heading, height = f.auto.height, speed = f.auto.speed },
 		flags = S.flags,
+		-- What tears at the wheel, and how many lamps are out.
+		pull = r(S.pull or 0), dark = r(S.dark or 0),
 		checked = S.checked, halt = S.halt ~= nil and not S.halt.full,
 		flight = S.flight + 1, pilot = (S:Pilot() :: any) and (S:Pilot() :: Player).UserId or 0,
 	}
@@ -857,9 +859,11 @@ function S:Start()
 				end
 			end
 		end
+		local total = S.rules.sum(effects)
+		S.pull, S.dark = total.roll, total.dark
 		local event = S.rules.step(f, tick, {
 			x = stick.x, y = stick.y, pilot = pilot, assist = if pilot then S.cfg.assist elseif lone then S.cfg.alone else 0,
-		}, S.rules.sum(effects), S.strips, S.cfg)
+		}, total, S.strips, S.cfg)
 		if event == "lifted" then
 			told = false
 			S.net:Send("all", "deck-up", {})

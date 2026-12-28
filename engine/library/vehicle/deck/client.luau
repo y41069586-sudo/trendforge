@@ -822,8 +822,10 @@ local function screens()
 	shown = now
 	local s = state
 	local awake = #S.cfg.checks == 0 or (s.checked or 0) > 0 or s.phase ~= "parked"
-	for _, lamp in S.lamps do
-		local on = lamp.by == "" or lit[lamp.by]
+	-- Without fuses one lamp after the other dies, those in front first.
+	local out = math.round((s.dark or 0) * #S.lamps)
+	for i, lamp in S.lamps do
+		local on = i > out and (lamp.by == "" or lit[lamp.by])
 		lamp.light.Brightness = if not on then 0 elseif awake then lamp.bright else lamp.bright * 0.25
 	end
 	local notes, tasks = {}, {}
@@ -1046,7 +1048,8 @@ local function animate(dt: number)
 	local k = 1 - math.exp(-dt * 9)
 	local move = if S.controls and flies() and not report then S.controls:GetMoveVector() else Vector3.zero
 	for _, m in moves do
-		local to = if m.by == "turn" then move.X
+		-- Bad air tears at the wheel, whoever holds it sees that before they feel it.
+		local to = if m.by == "turn" then math.clamp(move.X * 0.8 + math.clamp((s.pull or 0) / 34, -0.55, 0.55), -1, 1)
 			elseif m.by == "pull" then -move.Z
 			elseif m.by == "throttle" then (hand or s.throttle)
 			elseif m.by == "gear" then 1 - s.wheels

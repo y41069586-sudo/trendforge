@@ -311,10 +311,13 @@ function S:Start()
 		title.Text = text
 		hint.Text = more
 		hint.Visible = more ~= "" and not small
-		-- Long goals get a taller card instead of tiny letters.
-		local long = #text > 34 or #more > 38
-		goal.Size = UDim2.new(0.44, 0, 0, if #more > 90 then 90 elseif long then 74 else 58)
-		local share = if #more > 90 then 0.38 elseif #more > 38 then 0.46 else 0.56
+		-- Whoever looks through a windscreen needs the middle of the view.
+		local aside = player:GetAttribute("EyesAhead") == true
+		-- Long goals get a taller card instead of tiny letters, a narrow one sooner.
+		local fit = if aside then 0.52 else 1
+		local long = #text > 34 * fit or #more > 38 * fit
+		goal.Size = UDim2.new(0.44, 0, 0, if #more > 90 * fit then 90 elseif long then 74 else 58)
+		local share = if #more > 90 * fit then 0.38 elseif #more > 38 * fit then 0.46 else 0.56
 		title.Size = if more ~= "" then UDim2.new(1, -12 - from, share, -6) else UDim2.new(1, -12 - from, 1, -12)
 		title.Position = UDim2.fromOffset(from, 6)
 		hint.Size = UDim2.new(1, -12 - from, 1 - share, -4)
@@ -329,8 +332,6 @@ function S:Start()
 			goal.Size = UDim2.fromOffset(math.clamp(letters * 8.4 + 24, 90, 300), if letters > 22 then 12 + 15 * math.max(2, math.ceil(letters * 8.4 / 276)) else 28)
 			title.Position, title.Size = UDim2.fromOffset(10, 4), UDim2.new(1, -20, 1, -8)
 		end
-		-- Whoever looks through a windscreen needs the middle of the view.
-		local aside = player:GetAttribute("EyesAhead") == true
 		goal.AnchorPoint = Vector2.new(if aside then 0 else 0.5, 0)
 		goal.Position = if aside then UDim2.fromOffset(12, 8) else UDim2.new(0.5, 0, 0, 8)
 		goal.Size = if aside and not small then UDim2.new(0.3, 0, 0, goal.Size.Y.Offset) else goal.Size

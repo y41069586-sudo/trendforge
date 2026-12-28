@@ -235,6 +235,14 @@ test("things in rows and at right angles are named, used rooms are not", () => {
     room((i) => ({ at: [(i * 7) % 40, (i * 13) % 37], turn: (i % 4) * 90 })),
   );
   assert.match(boxy.join(), /12 of 12 loose things stand exactly/);
+  // What is screwed to the walls of a vehicle has to be straight.
+  const aboard = room((i) => ({
+    at: [(i * 7) % 40, (i * 13) % 37],
+    turn: (i % 4) * 90,
+    y: 2,
+  }));
+  Object.assign(aboard.world!.rooms[0].area!, { role: "deck" });
+  assert.deepEqual(stiff(aboard), []);
   const rows = stiff(
     room((i) => ({ at: [i * 6, (i % 4) * 9], turn: i % 4 === 0 ? 0 : 23 }), 24),
   );

@@ -64,6 +64,8 @@ export function stiff(spec: GameSpec): string[] {
       // Lamps stand in line along a way, that is what they are for.
       if (!size || models[s.model].some((l) => l.split("|")[4] === "Neon"))
         continue;
+      // On board everything above the floor is screwed on: wheel, levers, boards.
+      if (r.area?.role === "deck" && (s.y ?? 0) > 0.3) continue;
       const scale = s.scale ?? 1;
       const [w, h, d] = size.map((v) => v * scale);
       // What a hand or two people move. Round things have no angle.

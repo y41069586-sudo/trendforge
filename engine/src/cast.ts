@@ -694,15 +694,19 @@ export function reviewScenes(answer: unknown, spec: GameSpec) {
           `${at}: ${before} stands between the camera and what it looks at. Come from the other side, turn is ${c.turn}`,
         );
     });
-    // Through a slit one sees nothing for long. It opens a little or it ends.
+    // Through a slit one sees nothing for long. It opens or it ends.
     const lids = s.cues
       .filter((c) => c.what === "lids")
       .sort((a, b) => a.at - b.at);
+    let slit = 0;
     lids.forEach((c, i) => {
-      const held = (lids[i + 1]?.at ?? s.seconds) - (c.at + c.long);
-      if (c.size > 0.65 && held > 2.5)
+      const next = lids[i + 1];
+      const until = next ? next.at + next.long : s.seconds;
+      // Fully shut is a picture of its own: black, and only sounds.
+      slit = c.size > 0.3 && c.size < 0.97 ? slit + until - c.at : 0;
+      if (slit > 2 && (!next || next.size <= 0.3 || next.size >= 0.97))
         findings.push(
-          `${where}: the eyes stay almost shut for ${held.toFixed(1)} seconds, players only see a slit. At most 0.6 while something is to be seen`,
+          `${where}: one looks through a slit for ${slit.toFixed(1)} seconds and sees nothing of it. Half shut for a second at most, then size 0.2 or less`,
         );
     });
   }

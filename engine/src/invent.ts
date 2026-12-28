@@ -229,11 +229,11 @@ export function gameFacts(spec: GameSpec) {
 export const how = [
   "The server module is called like the id of the ability, long-grips is LongGrips, so the rest of the game finds it.",
   "A module returns a table with Init(self, cfg, ctx) and optionally Start(self). Start may loop with task.wait. Modules run as system custom/Name on their side after all library systems.",
-  "ctx.systems[id] are the running systems of the same side, ctx.shared[id] their pure functions on both sides. ctx.world.rooms lists areas with id and area.role. Parts are workspace.Map[AreaId][PartName]. Find areas by role, never by a fixed id, so the code works on every map.",
+  "ctx.systems[id] are the running systems of the same side, ctx.shared[id] their pure functions on both sides. ctx.world.rooms lists areas with id and area.role. Parts are workspace.Map[AreaId][PartName]. Find areas by role, never by a fixed id, so the code works on every map. A part Spot_Name marks the middle of somebody who stands there: a thing that lies at the place lies three studs lower.",
   "At the top of a module only Players and TweenService may be fetched. Every other service, Players.LocalPlayer and Random.new() are set in Init. Sound ids are not allowed in code of your own, fx/feel plays them: :Cue for events, :Press for keys, plates and tiles under the feet, :Note for a tone.",
   "Read a library system with read_library before you call it. Use its methods instead of writing the same again: core/save for everything that lasts, economy/currency for coins, world/triggers :Prompt for actions, core/net for messages, fx/feel :Cue for sound and effects, world/models :Make for anything you show, player/motion for body movement.",
   "The server decides everything. A client module only shows things and sends wishes through core/net, which the server checks. Never trust distance, price or owner from a client.",
-  "Say what happens on screen: publish state as player attributes. While something of yours is urgent, set Focus (short goal), FocusHint and FocusAt (Vector3 the guide leads to) on the player and set them to nil afterwards. They win over Objective, Hint and GoalAt, which belong to the main loop of the game. Focus is one order in at most 30 letters that somebody understands who has never seen the game: when to do what, such as \"Fold when the pot bubbles\". The guide draws a line and a marker to FocusAt at once and follows it four times a second, so it may move with a player. Give every success, refusal and danger its own feedback with a short reason.",
+  'Say what happens on screen: publish state as player attributes. While something of yours is urgent, set Focus (short goal), FocusHint and FocusAt (Vector3 the guide leads to) on the player and set them to nil afterwards. They win over Objective, Hint and GoalAt, which belong to the main loop of the game. Focus is one order in at most 30 letters that somebody understands who has never seen the game: when to do what, such as "Fold when the pot bubbles". The guide draws a line and a marker to FocusAt at once and follows it four times a second, so it may move with a player. Give every success, refusal and danger its own feedback with a short reason.',
   'What can be finished, won or lost tells the rest of the game: S.Done = ctx.shared["core/signal"].new() in Init, S.Done:Fire(id) with the spot or name it belongs to. A story waits for such a signal. If ctx.systems["story/chapters"] exists, the story leads: set no Objective and no GoalAt, start nothing over by yourself and leave what was finished as it is.',
   'If your ability has a moment worth a scene (something opens, transforms, starts, arrives), call ctx.systems["fx/scenes"]:Play(player, "Name", { at = position, name = shown name }) on the server if that system exists. The scene is written later for each game, without one nothing happens. Name the moment, not the game.',
   "Give it a pull: a risk, a visible reward, something others can see, a reason to come back. State the numbers as constants at the top.",
@@ -379,8 +379,53 @@ export function reviewAbility(
       findings.push(`${m.name} uses something a generated game may not use`);
   return { findings, ability };
 }
+/** Finished games with what no sentence of the planner brings: a plane to walk around in, a story. */
+const stages = [
+  "pilot/spiele/keep-it-flying-kern",
+  "schneider/spiele/dont-get-measured",
+].map((name) => new URL(`../concepts/${name}/spec.json`, import.meta.url));
+/** How a game begins is part of the need: in the air or on the ground. */
+const begins: Record<string, string[]> = { "vehicle/deck": ["aloft"] };
+export type Other = { text: string; first: Ability[]; stage?: GameSpec };
+/** One of them, without what was written for it alone, begun like the game that asks. */
+function* stagesFor(ability: Ability, asking: GameSpec): Generator<Other> {
+  for (const file of stages) {
+    if (!existsSync(file)) continue;
+    const stage = JSON.parse(readFileSync(file, "utf8")) as GameSpec;
+    const has = new Map(stage.systems.map((s) => [s.id, s]));
+    if (
+      stage.meta.title === asking.meta.title ||
+      !ability.needs.every((id) => has.has(id))
+    )
+      continue;
+    for (const id of ability.needs)
+      for (const key of begins[id] ?? []) {
+        const value = asking.systems.find((s) => s.id === id)?.config[key];
+        if (value !== undefined) has.get(id)!.config[key] = value;
+      }
+    yield {
+      text: stage.meta.title,
+      first: [],
+      stage: { ...stage, custom: [], scenarios: [] },
+    };
+  }
+}
+/** Plays an ability in another game. */
+export const tryOther = (other: Other, ability: Ability, dir: string) =>
+  other.stage
+    ? tryGame(() => {
+        const spec = parseSpec(structuredClone(other.stage));
+        install(spec, structuredClone(ability));
+        return parseSpec(spec);
+      }, dir)
+    : tryAbilities(other.text, [...other.first, ability], dir);
 /** Games of other kinds and places that already bring what an ability needs. */
-export function* otherGames(ability: Ability, known: Ability[], brief: string) {
+export function* otherGames(
+  ability: Ability,
+  known: Ability[],
+  brief: string,
+  asking?: GameSpec,
+): Generator<Other> {
   // A game on its own map has no sentence of the planner, nothing is used then.
   const used = brief.trim() && readBrief(brief).activities.join();
   for (const [i, place] of [
@@ -406,7 +451,7 @@ export function* otherGames(ability: Ability, known: Ability[], brief: string) {
       if (i === 0 && used === base.activities.join()) continue;
       const systems = new Set(compileWorld(text).systems.map((s) => s.id));
       if (ability.needs.every((id) => systems.has(id)))
-        yield { text, first: [] as Ability[] };
+        yield { text, first: [] };
       else {
         // An ability may build on another one that brings what it needs.
         const first = known.filter(
@@ -419,6 +464,7 @@ export function* otherGames(ability: Ability, known: Ability[], brief: string) {
           yield { text, first };
       }
     }
+  if (asking) yield* stagesFor(ability, asking);
 }
 
 /** Abilities in an order in which each finds what it needs, without the ones that do not. */
@@ -599,7 +645,7 @@ export async function learnAbilities(
           // One map proves one map. Another game decides if it is an ability.
           const other = await o.local(
             "ability-other",
-            () => otherGames(ability, known, o.brief).next().value,
+            () => otherGames(ability, known, o.brief, first.spec).next().value,
           );
           if (!other)
             findings.push(
@@ -607,11 +653,7 @@ export async function learnAbilities(
             );
           else {
             const second = await o.local("ability-second-game", () =>
-              tryAbilities(
-                other.text,
-                [...other.first, ability],
-                folder + "-other",
-              ),
+              tryOther(other, ability, folder + "-other"),
             );
             findings.push(
               ...second.findings.map(

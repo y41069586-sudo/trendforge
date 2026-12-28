@@ -5,7 +5,7 @@ import { partsOf, pattern, scaled } from "./models.ts";
 import { projectiles, scenery } from "./scenery.ts";
 import { Scene } from "./scene.ts";
 import { hull, spin } from "./shapes.ts";
-import { dice } from "./site.ts";
+import { dice, paneClear } from "./site.ts";
 
 const colors = { main: "6fc8ff", second: "3d7be0", glow: "8ff6ff" };
 test("every generated model is valid text and balls stay round", () => {
@@ -90,6 +90,10 @@ test("glass says how clear it is and a tilt may have one decimal", () => {
   assert.equal(pane.clear, 0.7);
   assert.deepEqual(pane.tilt, [12.5, 0, -3.4]);
   assert.equal(plain.clear, undefined);
+  // A cockpit whose windscreen was a painted board: nobody saw the storm outside.
+  assert.equal(paneClear("Glass", "box", [2.3, 0.1, 2.3]), 0.72);
+  assert.equal(paneClear("Glass", "round", [1, 0.1, 1]), undefined);
+  assert.equal(paneClear("Metal", "box", [2, 0.1, 2]), undefined);
   assert.ok(pattern.test("box|0,1,0|2,2,0.1|a9dcf2|Glass70|12.5,0,-3.4"));
   assert.ok(!pattern.test("box|0,1,0|2,2,0.1|a9dcf2|Glass7"));
 });

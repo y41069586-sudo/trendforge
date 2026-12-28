@@ -6,7 +6,7 @@
  * says what does not hold. Knows no genre and no single game.
  */
 import { createHash } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { z } from "zod";
@@ -170,14 +170,17 @@ export async function lineup(
   const all = [ours, ...bar.hits.slice(0, 5).map((h) => h.file)].map(
     (file) => ({
       file,
+      // By what is on it: the same pictures stand in the same order when a build
+      // goes on in another folder, so an answer never lands on the wrong one.
       key: createHash("sha256")
-        .update(round + file)
+        .update(String(round))
+        .update(readFileSync(file))
         .digest("hex"),
     }),
   );
   all.sort((a, b) => a.key.localeCompare(b.key));
   return Promise.all(
-    all.map(async ({ file }, i) => {
+    all.map(async ({ file, key }, i) => {
       const name = "picture-" + "abcdef"[i];
       const copy = join(dir, `${round}-${name}.png`);
       // Black bars, size and sharpness would give away which one is ours.
@@ -186,13 +189,15 @@ export async function lineup(
         .toBuffer()
         .catch(() => file);
       await sharp(cut).resize(480, 270, { fit: "cover" }).png().toFile(copy);
-      return { name, file: copy, own: file === ours };
+      return { name, file: copy, print: key.slice(0, 8), own: file === ours };
     }),
   );
 }
-export const orderRequest = (pictures: { name: string; file: string }[]) => ({
+export const orderRequest = (
+  pictures: { name: string; file: string; print: string }[],
+) => ({
   task: "These are pictures of different games. Order them from the one you would click first to the one you would scroll past. Judge light, shapes, how full and how cared for it looks, and whether one sees what it is about.",
-  pictures: pictures.map(({ name, file }) => ({ name, file })),
+  pictures: pictures.map(({ name, file, print }) => ({ name, file, print })),
   schema: z.toJSONSchema(Order),
 });
 

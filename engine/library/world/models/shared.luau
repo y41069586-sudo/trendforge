@@ -21,14 +21,19 @@ end
 function M.parse(line: string): Piece
 	local f = line:split("|")
 	assert(#f == 5 or #f == 6, "Bad model line " .. line)
+	local size = three(f[3])
+	-- A thin flat pane of glass is a window, one looks through it.
+	local side = { size[1], size[2], size[3] }
+	table.sort(side)
+	local pane = f[5] == "Glass" and (f[1] == "box" or f[1]:sub(1, 5) == "slope") and side[1] <= 0.2 and side[2] >= 0.6
 	return {
 		form = f[1],
 		at = three(f[2]),
-		size = three(f[3]),
+		size = size,
 		color = f[4],
 		-- Glass70 is glass, 0.7 clear.
 		material = (f[5]:gsub("%d", "")),
-		clear = (tonumber(f[5]:match("%d%d$") or "0") :: number) / 100,
+		clear = if pane then 0.72 else (tonumber(f[5]:match("%d%d$") or "0") :: number) / 100,
 		tilt = if f[6] then three(f[6]) else nil,
 	}
 end

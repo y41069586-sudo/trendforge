@@ -27,7 +27,8 @@ world.run(1)
 client.click("PLAY")
 client.settle()
 -- What stands right in front of the camera on the first look.
-local covered, by = eyes.covered(eyes.follow(world, p, r, p:GetAttribute("StartZoom") or 0), r, 10)
+local deck = client.system("vehicle/deck")
+local covered, by = eyes.covered(eyes.follow(world, p, r, p:GetAttribute("StartZoom") or 0), r, 10, deck and deck.cfg and deck.cfg.deck)
 local function look(result: any)
 	result.firstViewCovered, result.firstViewBy = math.round(covered * 100), by
 	done(result)
