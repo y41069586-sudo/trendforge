@@ -195,6 +195,15 @@ Kein Umschnitt der alten Videos: Bonbonfarben, Instrument Sans plus ein kursives
 - Ton: `node scripts/cake-sound.mjs > events.json`, dann `python3 scripts/cake-mix.py events.json ton.wav` (Stimme `public/voiceover/cake.wav`, keine Musik).
 - Thumbnails: `CakeThumb`, Bild 0 bis 2.
 
+## YouTube-Video „How to Make Roblox Games With Claude (FREE SKILL)“, neue Fassung (`Host`, 1920×1080, 60 fps, 5:14)
+
+- Zeitbasis ist die Stimme: `scripts/host-voice.py` setzt die Pausen und schreibt `src/host/words.json`. `say("gesprochene wörter")` holt überall die Filmzeit (Schnitt, 3D, Ton).
+- `src/host/kit.tsx` (Bausteine), `partA.tsx` (Anfang bis Schritt 2), `partB.tsx` (Schritt 3 bis Ende), `Host.tsx` (Flächen, Bewegungsunschärfe: `blur` Teilbilder pro Bild).
+- 3D: `mascot/host.py`, Mund aus `scripts/host-mouth.py`. `mascot/host-job.json` ändern und pushen startet `.github/workflows/host-render.yml` (40 Rechner, Bilder als Artefakte, 3 Tage).
+- Film: die Lauf-Nummer in `src/host/film-job.json` eintragen und pushen startet `.github/workflows/host-film.yml`. Ergebnis ist das Artefakt `host-film` ohne Ton.
+- Ton: `python3 scripts/host-mix.py stimme48k.wav ton.wav` (Stimme und leise Geräusche, keine Musik). Untertitel: `python3 scripts/host-srt.py out.srt`.
+- Testbilder: `node scripts/host-stills.mjs <ordner> <public> 0.5 12,30.5`. Bildschirme aus der Roblox-Doku in `public/props/dog/` (Quellen dort).
+
 ## YouTube-Video „How to Make Roblox Games With Claude (FREE SKILL)“ (`Dog`, 1920×1080, 60 fps, 3:57)
 
 Ruhige, sonnige Flächen, Instrument Sans, ein Gedanke pro Bild. Der Hund wächst nach jedem Schritt, die nächste Größe bleibt „???“.
