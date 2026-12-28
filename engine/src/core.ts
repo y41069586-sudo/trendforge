@@ -40,7 +40,7 @@ export const coreRules = [
 export const growRules = [
   "The customer played the core and approved it. Build the rest of the game around it. The engine puts every part of core back exactly as it is, so do not plan to change it.",
   "Take over every system, ability and area of the core with its values. Add systems, areas, abilities, extras, goals and what is sold. Values the core did not set may be set now. A list of the core may get longer at its end, such as one more machine or one more place on a round, what it has already stays.",
-  "With story/chapters the story says what to do next and the mechanic of the core is told lead 0 by the engine. A step of kind wait listens to it: system custom/<name of its server module>, signal, and only for one thing of it.",
+  "With story/chapters the story says what to do next and the mechanic of the core is told lead 0 by the engine. A step of kind wait listens to it: system custom/<name of its server module>, signal, and only for one thing of it. A missing ability names its server module like its id (long-grips is LongGrips) and says Done with the spot.",
 ];
 
 /** Everything the blueprint of a core gets wrong. */

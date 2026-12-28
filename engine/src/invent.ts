@@ -225,6 +225,7 @@ export function gameFacts(spec: GameSpec) {
   };
 }
 export const how = [
+  "The server module is called like the id of the ability, long-grips is LongGrips, so the rest of the game finds it.",
   "A module returns a table with Init(self, cfg, ctx) and optionally Start(self). Start may loop with task.wait. Modules run as system custom/Name on their side after all library systems.",
   "ctx.systems[id] are the running systems of the same side, ctx.shared[id] their pure functions on both sides. ctx.world.rooms lists areas with id and area.role. Parts are workspace.Map[AreaId][PartName]. Find areas by role, never by a fixed id, so the code works on every map.",
   "At the top of a module only Players and TweenService may be fetched. Every other service, Players.LocalPlayer and Random.new() are set in Init. Sound ids are not allowed in code of your own, fx/feel plays them: :Cue for events, :Press for keys, plates and tiles under the feet, :Note for a tone.",

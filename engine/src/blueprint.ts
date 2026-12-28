@@ -507,7 +507,13 @@ export function reviewBlueprint(
   const told = ids.includes("story/chapters");
   if (told)
     findings.push(
-      ...storyProblems({ systems: b.systems } as unknown as GameSpec, true),
+      ...storyProblems(
+        {
+          systems: b.systems,
+          custom: modulesOf(b, abilities, o.core),
+        } as unknown as GameSpec,
+        true,
+      ),
     );
   const numbers = reviewNumbers(
     b.numbers,
@@ -1182,6 +1188,19 @@ async function drawMap(
   }
   throw Error("No playable map: " + last!.findings.slice(0, 3).join("; "));
 }
+/** What is written for one game is called like its ability: long-grips is LongGrips. */
+export const moduleName = (id: string) =>
+  id.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase());
+/** The code a story can wait for before anything is written. */
+const modulesOf = (b: Blueprint, abilities: Ability[], core?: Core) => [
+  ...(core?.spec.custom ?? []),
+  ...b.use.flatMap((u) => abilities.find((a) => a.id === u.id)?.modules ?? []),
+  ...b.missing.map(({ id }) => ({
+    name: moduleName(id),
+    side: "server",
+    source: "S.Done = 1",
+  })),
+];
 /** Everything of this blueprint, with the approved core put back in. */
 export function make(
   o: Pick<Studio, "concept" | "core" | "sheet">,
