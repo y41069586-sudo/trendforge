@@ -458,6 +458,12 @@ export type Measured = {
   calm: number;
 };
 const two = (v: number) => Math.round(v * 100) / 100;
+/**
+ * Darkness is a mood, not a wall. Measured on night pictures people could still
+ * play in (up to 0.46 black) and on ones nobody could (from 0.6). A scene may
+ * go darker, it lasts two seconds and nobody has to find anything in it.
+ */
+const tooBlack = (name: string) => (name.startsWith("scene-") ? 0.8 : 0.55);
 /** Holds one picture against the sheet, in numbers. */
 export async function measureSheet(
   s: StyleSheet,
@@ -496,7 +502,23 @@ export async function measureSheet(
     // Dark and pale colours have a job as well, they only count when exact.
     const exact = jobs.findIndex((c) => apart(l, c.lab) < 9);
     if (exact >= 0) seen[exact]++;
-    if (exact >= 0 || strong(l) < 28 || l[0] < 18) continue;
+    if (exact >= 0) continue;
+    // At night the same paint is darker and weaker, in the same measure.
+    const shade = jobs.findIndex((c) => {
+      const lit = l[0] / c.lab[0];
+      return (
+        l[0] >= 6 &&
+        strong(l) >= 8 &&
+        lit < 1 &&
+        strong(l) > strong(c.lab) * lit * 0.55 &&
+        kin(l, c.lab)
+      );
+    });
+    if (shade >= 0) {
+      seen[shade]++;
+      continue;
+    }
+    if (strong(l) < 28 || l[0] < 18) continue;
     const mine = jobs.findIndex((c) => kin(l, c.lab) && apart(l, c.lab) < 45);
     if (mine >= 0) seen[mine]++;
     else if (!known.some((k) => kin(l, k))) {
@@ -541,6 +563,10 @@ export function offSheet(s: StyleSheet, all: Measured[]): string[] {
     if (all.every((m) => m.colours[c.name] < 0.005))
       out.push(`${c.name} (${c.hex}) is in no picture, its job is: ${c.job}`);
   for (const m of all) {
+    if (m.black > tooBlack(m.picture))
+      out.push(
+        `${m.picture}: ${Math.round(m.black * 100)} % is black, nobody can play in it. Give the place a lamp, let light fall on the edges of things or stand the player where it is brighter`,
+      );
     const strange = m.foreign.filter((f) => f.share >= 0.12);
     if (strange.length)
       out.push(

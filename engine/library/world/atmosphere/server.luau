@@ -105,8 +105,8 @@ local PRESETS: { [string]: Preset } = {
 		clockTime = 0.5,
 		-- Dark enough for a flashlight, never so dark that a phone shows nothing.
 		brightness = 0.5,
-		ambient = Color3.fromRGB(16, 17, 22),
-		outdoorAmbient = Color3.fromRGB(36, 41, 54),
+		ambient = Color3.fromRGB(18, 20, 27),
+		outdoorAmbient = Color3.fromRGB(52, 59, 78),
 		density = 0.62,
 		haze = 2.4,
 		glare = 0,

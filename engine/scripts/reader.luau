@@ -9,6 +9,16 @@ local serde = require("@lune/serde")
 
 export type Shot = { client: any, wide: number, tall: number, frame: any, fov: number, ahead: any, bare: boolean?, strides: { number }?, first: boolean?, film: boolean? }
 return function(world: any, emulator: any)
+	-- Where an attachment is: some set it in the part, some in the world.
+	local function pointOf(a)
+		local own, position = pcall(function()
+			return a.Position
+		end)
+		if own and position then
+			return (a.Parent.CFrame * emulator.roblox.CFrame.new(position)).Position
+		end
+		return a.WorldPosition
+	end
 	local printed: { any } = {}
 	local client: any = nil
 	local function round(n: number): number
@@ -121,7 +131,7 @@ return function(world: any, emulator: any)
 					painted = painted or b.sheet ~= nil
 				end
 				if on and (on:IsA("BasePart") or on:IsA("Attachment")) and (#lines > 0 or painted) then
-					local at = (if on:IsA("Attachment") then (on.Parent.CFrame * emulator.roblox.CFrame.new(on.Position)).Position else on.Position) + item.StudsOffset + item.StudsOffsetWorldSpace
+					local at = (if on:IsA("Attachment") then pointOf(on) else on.Position) + item.StudsOffset + item.StudsOffsetWorldSpace
 					table.insert(tags, { boxes = if painted then boxes else nil, at = { round(at.X), round(at.Y), round(at.Z) }, lines = lines, w = item.Size.X.Scale, h = item.Size.Y.Scale, pixels = { item.Size.X.Offset, item.Size.Y.Offset }, far = item.MaxDistance, top = item.AlwaysOnTop or nil })
 				end
 				continue
@@ -132,6 +142,9 @@ return function(world: any, emulator: any)
 				local light = if item:IsA("BasePart") then lamp(item) else nil
 				if light and light.bright > 0 then
 					table.insert(lights, { cframe = pose(item.CFrame), lamp = light })
+				elseif item:IsA("Attachment") and item.Parent:IsA("BasePart") and lamp(item) then
+					local at = pointOf(item)
+					table.insert(lights, { cframe = pose(emulator.roblox.CFrame.new(at)), lamp = lamp(item) })
 				end
 				continue
 			end

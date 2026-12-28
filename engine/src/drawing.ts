@@ -43,8 +43,20 @@ export function applyChange(drawn: unknown, answer: unknown): unknown {
   const change = Change.parse(answer);
   const w = structuredClone(drawn) as Drawn;
   Object.assign(w, change.world);
-  w.site = { ...w.site, ...change.site };
-  if (change.models) w.site.models = { ...w.site.models, ...change.models };
+  // Models and figures are books: a page that is not named never gets lost, no
+  // matter where in the answer the new ones stand.
+  const book = (key: "models" | "figures") => {
+    const old = (w.site as Record<string, object | undefined>)[key];
+    const own = change.site?.[key] as object | undefined;
+    const top = key === "models" ? change.models : undefined;
+    return old || own || top ? { [key]: { ...old, ...own, ...top } } : {};
+  };
+  w.site = {
+    ...w.site,
+    ...change.site,
+    ...book("models"),
+    ...book("figures"),
+  };
   const rooms = (w.rooms ?? []).filter(
     (r) => !change.remove?.includes(String(r.id)),
   );

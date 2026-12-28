@@ -187,6 +187,17 @@ test("pictures are measured: black, foreign colours, no calm surface", async () 
       ).join(""),
     );
     assert.match(offSheet(sheets.park, [busy]).join(), /hardly any calm/);
+    // Two thirds black is no mood, a third is one.
+    const night = (share: number) =>
+      `<rect width="960" height="540" fill="#ffb648"/><rect width="960" height="${540 * share}" fill="#050505"/>`;
+    assert.match(
+      offSheet(sheets.park, [await paint("dark", night(0.66))]).join(),
+      /dark: \d\d % is black/,
+    );
+    assert.doesNotMatch(
+      offSheet(sheets.park, [await paint("dusk", night(0.33))]).join(),
+      /is black/,
+    );
   } finally {
     rmSync(dir, { recursive: true });
   }

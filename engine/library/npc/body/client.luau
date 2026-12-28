@@ -24,15 +24,31 @@ function S:Make(kind: any, at: Vector3, big: boolean): Body
 	local home = (model.PrimaryPart :: BasePart).CFrame:Inverse()
 	local pieces: { Piece } = {}
 	local tall, legs = 3, false
+	local glowing: { { index: number, size: number } } = {}
 	for i, limb in limbs do
 		legs = legs or limb.name:match("^Leg") ~= nil
 		for n = limb.from, limb.to do
 			local part = model:FindFirstChild("P" .. n)
 			if part and part:IsA("BasePart") then
 				table.insert(pieces, { part = part, offset = home * part.CFrame, limb = i, color = part.Color })
+				if part.Material == Enum.Material.Neon then
+					table.insert(glowing, { index = #pieces, size = math.max(part.Size.X, part.Size.Y, part.Size.Z) })
+				end
 				tall = math.max(tall, part.Position.Y + part.Size.Y / 2)
 			end
 		end
+	end
+	-- What glows on it lights the ground around it and goes along with it.
+	local lamp = S.rules.lamp(glowing)
+	if lamp then
+		local piece = pieces[lamp.index]
+		local holder = Instance.new("Attachment")
+		holder.Name = "Lamp"
+		holder.Position = piece.offset.Position
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness = piece.color, lamp.range, 1.7
+		light.Parent = holder
+		holder.Parent = model.PrimaryPart
 	end
 	model.Parent = ground
 	local v: Body = {
@@ -60,10 +76,11 @@ local acts = { warn = "guard", recover = "attack", hurt = "hurt", rest = "", wal
 local function act(v: Body, base: CFrame, now: number)
 	(v.model.PrimaryPart :: BasePart).CFrame = base
 	if v.acting ~= v.state then
-		-- Big ones do not just strike, they come down with everything.
+		-- Giants do not just strike, they come down with everything. Whoever has the
+		-- size of a person stays on the ground and grabs.
 		local before = v.acting
 		v.acting = v.state
-		if v.state == "recover" and v.big then
+		if v.state == "recover" and v.big and v.tall * v.scale > 13 then
 			S.figures:Act(v.rig, "slam")
 		elseif not (v.state == "rest" and before == "recover") then
 			S.figures:Act(v.rig, acts[v.state] or "")

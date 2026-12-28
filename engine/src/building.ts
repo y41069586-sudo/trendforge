@@ -819,6 +819,137 @@ const lampRows = (r: Room) => {
   );
 };
 
+/** Loose ground, on which feet and wheels leave something behind. */
+const loose = [
+  "Ground",
+  "Grass",
+  "LeafyGrass",
+  "Mud",
+  "Pebble",
+  "Sand",
+  "Snow",
+];
+/**
+ * A yard is never one even colour: wheels have run over it, water stood there,
+ * weeds come through at the edge. Flat and without collision, the same each time.
+ */
+export function worn(r: Room, top: number, put: Put) {
+  if (!r.air || !loose.includes(r.material)) return;
+  const [x0, z0, x1, z1] = r.box;
+  const [w, d] = [x1 - x0, z1 - z0];
+  let seed = [...r.id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const roll = () =>
+    (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff;
+  const flat = { solid: false };
+  const y = top + 0.1;
+  const n = "Worn_" + r.id;
+  let layer = 0;
+  // Every layer lies a hair higher, so none of them flickers.
+  const lift = () => y + 0.004 * (++layer % 14);
+  // Stains out of several rounds, no circle can be read in them.
+  const stains = Math.max(2, Math.min(9, Math.round((w * d) / 620)));
+  for (let i = 0; i < stains; i++) {
+    const size = 3 + roll() * 5;
+    const [cx, cz] = [
+      x0 + size + 2 + roll() * Math.max(1, w - 2 * size - 4),
+      z0 + size + 2 + roll() * Math.max(1, d - 2 * size - 4),
+    ];
+    const color = tint(r.floor, i % 3 ? 0.88 : 1.07);
+    const along = roll() * Math.PI;
+    for (let k = 0; k < 4; k++) {
+      const wide = size * (1.3 - k * 0.22) * (0.8 + roll() * 0.4);
+      const off = (k - 1.4) * size * 0.45;
+      put(
+        `${n}_Stain${i}_${k}`,
+        [
+          cx + Math.cos(along) * off + (roll() - 0.5) * 2,
+          lift(),
+          cz + Math.sin(along) * off + (roll() - 0.5) * 2,
+        ],
+        [wide, 0.04, wide],
+        color,
+        i % 3 ? "Ground" : r.material,
+        { ...flat, form: "round" },
+      );
+    }
+  }
+  // Two wheels went the long way, a little to one side and back.
+  const long = Math.max(w, d);
+  if (long > 30 && Math.min(w, d) > 14) {
+    const steps = Math.ceil(long / 5);
+    const mid = (roll() - 0.5) * Math.min(w, d) * 0.4;
+    const bend = 2 + roll() * 3;
+    const at = (t: number, side: number) => {
+      const across = mid + Math.sin(t * 4 + (seed % 3)) * bend + side;
+      const go = -long / 2 + 1 + t * (long - 2);
+      return w > d
+        ? [(x0 + x1) / 2 + go, (z0 + z1) / 2 + across]
+        : [(x0 + x1) / 2 + across, (z0 + z1) / 2 + go];
+    };
+    for (let i = 0; i < steps; i++)
+      for (const side of [-2.3, 2.3]) {
+        const [a, b] = [at(i / steps, side), at((i + 1) / steps, side)];
+        put(
+          `${n}_Rut${i}${side < 0 ? "a" : "b"}`,
+          [(a[0] + b[0]) / 2, lift(), (a[1] + b[1]) / 2],
+          [0.95, 0.04, Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.35],
+          tint(r.floor, 0.84),
+          "Ground",
+          {
+            ...flat,
+            tilt: [
+              0,
+              (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI,
+              0,
+            ],
+          },
+        );
+      }
+  }
+  // Weeds and stones, most of them where nobody walks.
+  const green = r.material !== "Sand" && r.material !== "Snow";
+  const many = Math.min(26, Math.round((w * d) / 240));
+  for (let i = 0; i < many; i++) {
+    const edge = roll() < 0.7;
+    const [u, v] = [roll(), edge ? roll() * 0.12 : roll()];
+    const side = Math.floor(roll() * 4);
+    const [fx, fz] = [
+      [u, v],
+      [1 - v, u],
+      [u, 1 - v],
+      [v, u],
+    ][side];
+    const [px, pz] = [x0 + 0.8 + fx * (w - 1.6), z0 + 0.8 + fz * (d - 1.6)];
+    if (green && i % 4)
+      for (let k = 0; k < 6; k++) {
+        const high = 0.5 + roll() * 1.0;
+        put(
+          `${n}_Weed${i}_${k}`,
+          [
+            px + (roll() - 0.5) * 0.5,
+            y + high * 0.42,
+            pz + (roll() - 0.5) * 0.5,
+          ],
+          [0.05, high, 0.11],
+          tint(["4d5a34", "5d6338", "3f4b2e"][k % 3], 0.8 + roll() * 0.4),
+          "Fabric",
+          { ...flat, tilt: [(roll() - 0.5) * 50, roll() * 360, 0] },
+        );
+      }
+    else {
+      const s = 0.3 + roll() * 0.7;
+      put(
+        `${n}_Stone${i}`,
+        [px, y + s * 0.15, pz],
+        [s * 1.4, s * 0.7, s],
+        tint(r.floor, 0.85 + roll() * 0.4),
+        "Slate",
+        { ...flat, tilt: [roll() * 20, roll() * 360, roll() * 20] },
+      );
+    }
+  }
+}
+
 /** Draws a building. `top` is the height of the ground it stands on. */
 export function drawBuilding(
   b: Building,
@@ -866,7 +997,7 @@ export function drawBuilding(
       },
     );
     // What stands around a place under the sky is drawn by hand.
-    if (r.air) return;
+    if (r.air) return worn(r, top, put);
     [
       { side: 0, along: "x", line: z0, from: x0, to: x1, into: 1 },
       { side: 1, along: "z", line: x1, from: z0, to: z1, into: -1 },

@@ -27,6 +27,12 @@ test("a large map comes back for correction with the models in question only", (
   }) as typeof drawn;
   assert.equal(after.site.models.Lamp.length, 1);
   assert.equal(after.site.models.LampPost.length, 4000);
+  // Two new heaps under site must not empty the whole book of models.
+  const more = applyChange(drawn, {
+    site: { models: { LeafHeap: [line] } },
+  }) as typeof drawn;
+  assert.equal(more.site.models.LampPost.length, 4000);
+  assert.ok("LeafHeap" in more.site.models);
 });
 test("a small map is shown as it is", () => {
   const drawn = map(3);

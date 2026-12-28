@@ -248,7 +248,18 @@ test("places under the sky are one on the plan and have no walls", () => {
   assert.ok(!reached(plan, -10, -10, () => false).has(-10, 10));
   assert.ok(reached(plan, -10, -10, () => true).has(-10, 10));
   const names: string[] = [];
-  drawBuilding(b, (name) => (names.push(name), {}), 0);
+  const looks: unknown[] = [];
+  const pen: Parameters<typeof drawBuilding>[1] = (name, _p, _s, _c, _m, k) => {
+    names.push(name);
+    if (name.startsWith("Worn_")) looks.push(k?.solid);
+    return {};
+  };
+  drawBuilding(b, pen, 0);
+  // The ground outside is walked and driven on, nobody stumbles over it.
+  assert.ok(names.some((n) => n.startsWith("Worn_Square_Stain")));
+  assert.ok(names.some((n) => n.startsWith("Worn_Square_Rut")));
+  assert.ok(!names.some((n) => n.startsWith("Worn_Shed")));
+  assert.ok(looks.length > 10 && looks.every((v) => v === false));
   assert.ok(
     !names.some((n) => /^(R_(Square|Path)_(Top|W)|Lamp_(Square|Path))/.test(n)),
   );

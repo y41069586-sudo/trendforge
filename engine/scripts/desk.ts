@@ -62,7 +62,12 @@ export function desk(folder: string, note: (line: string) => void): Model {
       const agent = (JSON.parse(first) as { agent: string }).agent;
       // A build that goes on has a new folder, its questions are the same ones.
       const id = createHash("sha256")
-        .update(first.replace(/-[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/g, ""))
+        .update(
+          first.replace(
+            /-[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}|(?<=fitting\/)\d{13}/g,
+            "",
+          ),
+        )
         .digest("hex")
         .slice(0, 6);
       const talk = `${agent.replace(/[^\w-]/g, "_")}-${id}`;

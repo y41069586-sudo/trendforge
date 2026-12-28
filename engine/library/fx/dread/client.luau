@@ -66,7 +66,9 @@ local function pulse(now: number, step: number)
 	local beat = 0.85 + 0.15 * math.sin(now * (4 + 8 * level))
 	local from: { [string]: number } = { Left = -side, Right = side, Top = ahead * 0.7, Bottom = -ahead }
 	for name, share in from do
-		local strong = if behind or level > 0.35 then level * beat * (0.18 + 0.62 * math.max(0, share)) else 0
+		-- Only whoever is hunted sees red. A danger that walks by stays a hint.
+		local full = if behind then 1 else 0.4
+		local strong = if behind or level > 0.35 then level * beat * full * (0.18 + 0.62 * math.max(0, share)) else 0
 		edges[name].BackgroundTransparency = 1 - math.clamp(strong, 0, 0.8)
 	end
 end
