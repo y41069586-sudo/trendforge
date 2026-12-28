@@ -500,7 +500,7 @@ def awake(t):
     look(0.5 * k, "open", 0, -0.9 * k, 0.8 * k, 0.4 * k, (1.0, 1.0, -8), 0.2)
     boy(18.5, 7, 180 + 28 * k, 0, 0, {"L": TIPA, "R": TIPA}, head=(-14 * k, 0, 20), bend=(0.1, 0.2))
     e = glide(t, a - 0.2, a + 0.9)
-    cams(24, lerp(5.5, 3.2, e), 30, lerp(8.5, 9, e), lerp(7.5, 9.4, e), 6, lerp(36, 32, e), 5.6, None, t)
+    cams(24, lerp(5.5, 3.2, e), 30, lerp(8.5, 9, e), lerp(7.5, 11.0, e), 6, lerp(36, 28, e), 5.6, None, t)
 
 
 T_CRUNCH = say("and they crunch even", 2) - 0.02
@@ -566,12 +566,12 @@ def monster(t):
     show(GARD)
     clear("fenceF")
     kitty(t)
-    z = 6 + 2.0 * (t - V_MON)
+    z = 11 + 1.5 * (t - V_MON)
     sw = math.sin(t * 5.6)
     look(0.45, "open", blink(t), -0.2, 0.7, 0.2, (1.0, 1.0, -8), 0.6)
     boy(23.5, z, 0, 0.55, t * 0.9, {"L": dict(CARRY, abd=22), "R": dict(CARRY, abd=22)}, head=(-10, 0, 0), torso=(-2, 3 * sw, 0), bend=(0.24, 0.45))
-    fish(23.5, 5.7 + 1.95 * 3.8 + 0.2 * abs(sw), z, 0.04 * sw, 3.8)
-    cams(16.5, 5.0, 53 - 0.5 * (t - V_MON), 15.5, 9.4, 6, 29, 5.6, None, t)
+    fish(23.5, 5.7 + 1.95 * 3.8 + 0.2 * abs(sw), z, 0.38 + 0.04 * sw, 3.8)
+    cams(8.5, 5.0, 55 - 0.5 * (t - V_MON), 15.0, 9.8, 6, 26, 5.6, None, t)
 
 
 def socks(t):
@@ -682,9 +682,9 @@ def dark(t):
     mv = 1 - glide(t, st, st + 0.12)
     z = 27 - 2.6 * (min(t, st) - N0)
     look(0.0, "open", 0, 0.2, 0.2)
-    boy(18.5, z, 180, 0.6 * mv, min(t, st) * 0.95, {"L": TIPA, "R": TIPA}, y=0.0, head=(4, 0, 6), torso=(12, 0, 0), bend=(0.2, 0.35))
+    boy(19.6, z, 180, 0.6 * mv, min(t, st) * 0.95, {"L": TIPA, "R": TIPA}, y=0.0, head=(4, 0, 6), torso=(12, 0, 0), bend=(0.2, 0.35))
     e = glide(t, N0, N_EYE + 0.2)
-    cams(lerp(25, 21.5, e), lerp(9, 5.0, e), lerp(52, 38, e), lerp(5, 5.5, e), lerp(9, 8.4, e), -24, lerp(27, 33, e), 5.6, None, t)
+    cams(lerp(25, 22.6, e), lerp(9, 5.0, e), lerp(52, 38, e), lerp(5, 5.0, e), lerp(9, 8.4, e), -24, lerp(27, 33, e), 5.6, None, t)
 
 
 K0, K1 = say("now what i cant promise") - 0.2, say("so before you publish it") - 0.1

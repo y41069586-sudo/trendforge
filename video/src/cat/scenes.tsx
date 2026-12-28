@@ -1,6 +1,6 @@
 import type React from "react";
 import { Img, staticFile } from "remotion";
-import { Ai, at, Beat, BLUE, bump, Cam, Card, Caret, clamp, Composer, File, glide, In, INK, lerp, Mark, Mouse, Pill, Real, RED, Rise, SANS, SERIF, settle, SKY, SOFT, Tick, Tile, Toggle, track, Txt, typed, Win, Word, Example } from "../host/kit";
+import { at, Beat, BLUE, bump, Cam, Card, Caret, clamp, Composer, File, glide, In, INK, lerp, Mark, Mouse, Pill, Real, RED, Rise, SANS, SERIF, settle, SKY, SOFT, Tick, Tile, Toggle, track, Txt, typed, Win, Word, Example } from "../host/kit";
 import { Sheet } from "../host/partA";
 import { Docs, Pop, Studio } from "../host/partB";
 import { Foot, LAST, say, Say, WORDS } from "./kit";
@@ -109,9 +109,9 @@ export function Skill({ t }: P) {
   return (<>
     <Beat t={t} a={T_WHAT} b={called - 0.15}><Say t={t} show="So what is / *that file?*" p="so what is that file" y={370} size={170} /></Beat>
     <Beat t={t} a={called - 0.1} b={go - 0.1}><Cam c={cs}>
-      <Up t={t} a={called - 0.05} dy={140}><File x={lerp(960, 420, mv)} y={lerp(370, 500, mv)} h={lerp(430, 520, mv)} /></Up>
+      <Up t={t} a={called - 0.05} dy={140}><File x={lerp(960, 420, mv)} y={lerp(370, 500, mv)} h={lerp(430, 520, mv)} o={1 - glide(t, one - 0.6, one)} /></Up>
       <Say t={t} show="It’s called *a skill*" p="its called a skill" y={700} size={140} out={basic - 0.2} />
-      <Say t={t} show="Instructions *for Claude*" a={say("set of instructions that", 2)} gap={0.2} x={420} y={830} size={60} />
+      <Say t={t} show="Instructions *for Claude*" a={say("set of instructions that", 2)} gap={0.2} x={420} y={830} size={60} out={one - 0.5} />
       <Rise t={t} a={basic + 0.25} x={1300} y={540} w={960} h={820} dy={420} r={30}><Sheet t={t} hi={[9999, one]} />{(() => { const k = glide(t, play, play + 0.6); return <div style={{ position: "absolute", left: 60, top: 510, width: 700, height: 52, borderRadius: 10, background: "#bfe0ff", mixBlendMode: "multiply", transform: `scaleX(${k})`, transformOrigin: "0 50%" }} />; })()}</Rise>
     </Cam>
       <Pill t={t} a={mine + 0.1} b={one - 0.3} x={1300} y={1010} size={40}>This is what mine says</Pill>
@@ -170,7 +170,7 @@ export function Connect({ t }: P) {
 
 /* ------------------------------------------------------------ the first message, word for word */
 export const T_MAP = say("first it built the map") - 0.25;
-const Letter = ({ t, a, b, children, h = 760 }: P & { a: number; b?: number; h?: number; children: React.ReactNode }) => <Rise t={t} a={a} x={960} y={560} w={1500} h={h} r={56} dy={500}><div style={{ position: "absolute", left: 90, right: 80, top: 0, bottom: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 34, fontSize: 68, lineHeight: 1.24, fontWeight: 600, letterSpacing: "-0.042em" }}>{children}</div>{b ? null : null}</Rise>;
+const Letter = ({ t, a, children, h = 760 }: P & { a: number; h?: number; children: React.ReactNode }) => <Rise t={t} a={a} x={960} y={560} w={1500} h={h} r={56} dy={500}><div style={{ position: "absolute", left: 90, right: 80, top: 0, bottom: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 34, fontSize: 68, lineHeight: 1.24, fontWeight: 600, letterSpacing: "-0.042em" }}>{children}</div></Rise>;
 export function Message({ t }: P) {
   const i0 = iOf("make me a roblox game in"), i1 = iOf("you sneak past a giant sleeping cat steal"), i2 = iOf("decide everything yourself"), i3 = iOf("and thats really all"), all = WORDS[i3].s;
   return (<>
@@ -187,7 +187,7 @@ export const T_RULES = say("then came the rules") - 0.12;
 export function Map({ t }: P) {
   const br = say("the cat even breathes") - 0.12, L = [["A garden with a fence", say("a garden with a")], ["A house where you’re safe", say("a little house where")], ["One path, right past the cat", say("and this path that", 1)]] as const;
   return (<>
-    <Full t={t} n="build" a={T_MAP} b={br}>{L.map(([s, a], i) => <Pill key={s} t={t} a={a} b={L[i + 1]?.[1] ?? 1e9} x={960} y={970} size={48}>{s}</Pill>)}</Full>
+    <Full t={t} n="build" a={T_MAP} b={br}>{L.map(([s, a], i) => <Pill key={s} t={t} a={a} b={(L[i + 1]?.[1] ?? 1e9) - 0.3} x={960} y={970} size={48}>{s}</Pill>)}</Full>
     <Full t={t} n="breathe" a={br} b={T_RULES}><Pill t={t} a={say("even breathes") - 0.05} x={960} y={970} size={48}>It breathes while it sleeps</Pill></Full>
   </>);
 }
@@ -195,9 +195,9 @@ export function Map({ t }: P) {
 /* ------------------------------------------------------------ the rules */
 export const T_FAV = say("but this is my favorite") - 0.15;
 export function Rules({ t }: P) {
-  const run = say("when you run you") - 0.1, bar = say("fills up this bar", 2), full = say("when the bar is full") - 0.12, wake = say("the cat wakes up", 2) - 0.1, leaf = say("there are also dry leaves") - 0.15, cr = say("and they crunch even", 2), line = say("and once you have the") - 0.12, six = say("about six seconds"), blue = say("over the blue line", 2) + 0.35;
+  const run = say("when you run you") - 0.1, bar = say("fills up this bar", 2), full = say("when the bar is full") - 0.12, wake = say("the cat wakes up", 2) - 0.1, leaf = say("there are also dry leaves") - 0.15, cr = say("and they crunch even", 2), line = say("and once you have the") - 0.12, blue = say("over the blue line", 2) + 0.35;
   const lv = Math.min(0.86, 0.09 + 0.77 * glide(t, run, bar + 0.8)) + 0.14 * glide(t, full, wake - 0.05), w8 = clamp((lv - 0.55) / 0.4), hit = t > wake;
-  const Bar = <div style={{ position: "absolute", left: 460, top: 72, width: 1000, opacity: settle(t, run, 0.5), transform: `translateX(${hit && t < wake + 0.5 ? 7 * Math.sin(t * 70) * (1 - (t - wake) / 0.5) : 0}px) translateY(${(1 - settle(t, run, 0.6)) * -90}px)`, fontFamily: SANS }}>
+  const Bar = <div style={{ position: "absolute", left: 460, top: 900, width: 1000, opacity: settle(t, run, 0.5), transform: `translateX(${hit && t < wake + 0.5 ? 7 * Math.sin(t * 70) * (1 - (t - wake) / 0.5) : 0}px) translateY(${(1 - settle(t, run, 0.6)) * 90}px)`, fontFamily: SANS }}>
     <div style={{ height: 112, borderRadius: 56, background: "#fff", boxShadow: "0 24px 60px -14px rgba(20,40,20,0.45)", position: "relative" }}><span style={{ position: "absolute", left: 48, top: 32, fontSize: 42, fontWeight: 720, letterSpacing: "-0.04em", color: INK }}>{hit ? "Awake!" : "Noise"}</span>
       <div style={{ position: "absolute", left: 230, right: 40, top: 38, height: 36, borderRadius: 36, background: "#e6e9f0", overflow: "hidden" }}><div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${lv * 100}%`, borderRadius: 36, background: BLUE }} /><div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${lv * 100}%`, borderRadius: 36, background: "#ff9d1c", opacity: w8 }} /></div></div>
   </div>;
@@ -206,8 +206,7 @@ export function Rules({ t }: P) {
     <Full t={t} n="awake" a={full} b={leaf}>{Bar}</Full>
     <Full t={t} n="leaf" a={leaf} b={line}><Pill t={t} a={say("dry leaves on") - 0.05} b={cr - 0.15} x={1280} y={960} size={48}>Dry leaves</Pill>{t > cr - 0.02 && <Crunch t={t} a={cr - 0.02} x={1330} y={620} />}</Full>
     <Full t={t} n="line" a={line} b={T_FAV + 0.3}>
-      <div style={{ position: "absolute", left: 460, top: 72, width: 1000, height: 112, borderRadius: 56, background: "#fff", boxShadow: "0 24px 60px -14px rgba(20,40,20,0.45)", opacity: settle(t, line + 0.2, 0.5) * (1 - glide(t, blue + 0.5, blue + 0.8)), transform: `translateY(${(1 - settle(t, line + 0.2, 0.6)) * -90}px)`, fontFamily: SANS }}><span style={{ position: "absolute", left: 48, top: 32, fontSize: 42, fontWeight: 720, letterSpacing: "-0.04em", color: INK }}>{t > blue ? "Safe" : "6 seconds"}</span><div style={{ position: "absolute", left: 300, right: 40, top: 38, height: 36, borderRadius: 36, background: "#e6e9f0", overflow: "hidden" }}><div style={{ position: "absolute", inset: 0, transformOrigin: "0 50%", transform: `scaleX(${1 - 0.93 * clamp((t - line - 0.35) / (blue - line - 0.35))})`, background: BLUE, borderRadius: 36 }} /></div></div>
-      <Pill t={t} a={say("over the blue line", 1) - 0.1} x={960} y={985} size={48}>Behind the blue line you’re safe</Pill>{six < 0 ? null : null}
+      <div style={{ position: "absolute", left: 460, top: 900, width: 1000, height: 112, borderRadius: 56, background: "#fff", boxShadow: "0 24px 60px -14px rgba(20,40,20,0.45)", opacity: settle(t, line + 0.2, 0.5) * (1 - glide(t, blue + 0.5, blue + 0.8)), transform: `translateY(${(1 - settle(t, line + 0.2, 0.6)) * 90}px)`, fontFamily: SANS }}><span style={{ position: "absolute", left: 48, top: 32, fontSize: 42, fontWeight: 720, letterSpacing: "-0.04em", color: INK }}>{t > blue ? "Safe" : "6 seconds"}</span><div style={{ position: "absolute", left: 300, right: 40, top: 38, height: 36, borderRadius: 36, background: "#e6e9f0", overflow: "hidden" }}><div style={{ position: "absolute", inset: 0, transformOrigin: "0 50%", transform: `scaleX(${1 - 0.93 * clamp((t - line - 0.35) / (blue - line - 0.35))})`, background: BLUE, borderRadius: 36 }} /></div></div>
     </Full>
   </>);
 }
@@ -221,7 +220,7 @@ export function Favourite({ t }: P) {
   return (<>
     <Beat t={t} a={T_FAV} b={row}><Say t={t} show="My *favorite part*" p="my favorite part" y={410} size={170} out={nev - 0.1} /><Say t={t} show="I never *asked for it*" p="i never asked for it" y={410} size={170} /></Beat>
     <Full t={t} n="row" a={row} b={mon}><Pill t={t} a={say("makes the next one bigger") - 0.05} b={say("start with a sardine") - 0.2} x={960} y={985} size={48}>Each fish is bigger than the last</Pill><Pill t={t} a={say("start with a sardine")} x={960} y={985} size={48}>It starts with a sardine</Pill></Full>
-    <Full t={t} n="monster" a={mon} b={coin}><Pill t={t} a={say("a monster thats as", 1) - 0.1} x={620} y={985} size={48}>The Monster Fish</Pill></Full>
+    <Full t={t} n="monster" a={mon} b={coin}><Pill t={t} a={say("a monster thats as", 1) - 0.1} x={960} y={985} size={48}>The Monster Fish</Pill></Full>
     <Full t={t} n="socks" a={coin} b={who}><Pill t={t} a={say("earn coins and with", 1) - 0.1} b={sock - 0.15} x={1400} y={140} size={48}><CoinIcon s={50} />Coins</Pill><Pill t={t} a={sock - 0.05} x={1400} y={140} size={48}>Soft socks: you sneak faster</Pill></Full>
     {t >= who && <Beat t={t} a={who} b={T_PERF}><Full t={t} n="me2" a={who} b={T_PERF + 1} tag={false} /></Beat>}
   </>);
@@ -230,7 +229,7 @@ export function Favourite({ t }: P) {
 /* ------------------------------------------------------------ what went wrong */
 export const T_LASTMSG = say("it only found that") - 0.12;
 export function Mistakes({ t }: P) {
-  const pic = say("claude took a picture") - 0.15, front = say("and the house was standing"), mv = say("so it moved the house") - 0.1, then = say("then it played a round") - 0.12, easy = say("was way too easy", 1), less = say("so it gave you less"), best = say("and the best mistake") - 0.12, beam = say("theres a beam of light") - 0.15, cr = say("crunch crunch crunch"), now = say("so now it goes around") - 0.1;
+  const pic = say("claude took a picture") - 0.15, mv = say("so it moved the house") - 0.1, then = say("then it played a round") - 0.12, easy = say("was way too easy", 1), less = say("so it gave you less"), best = say("and the best mistake") - 0.12, beam = say("theres a beam of light") - 0.15, cr = say("crunch crunch crunch"), now = say("so now it goes around") - 0.1;
   const k = settle(t, pic + 0.35, 0.9), flash = bump(t, pic + 0.3, 0.3), sec = t < less + 0.45 ? 8 : 6, z = settle(t, less + 0.45, 0.5);
   const crs = [0, 1, 2].map((i) => say("crunch crunch crunch", i));
   return (<>
@@ -238,7 +237,7 @@ export function Mistakes({ t }: P) {
     <Beat t={t} a={pic} b={mv} cut>
       <div style={{ position: "absolute", left: 960 - 660, top: 540 - 420, width: 1320, height: 830, background: "#fff", borderRadius: 22, boxShadow: "0 60px 110px -20px rgba(0,16,60,0.55)", opacity: clamp(k * 2), transform: `rotate(${lerp(-9, -2, k)}deg) scale(${lerp(0.72, 1, k)})` }}><div style={{ position: "absolute", left: 28, right: 28, top: 28, height: 711, overflow: "hidden", borderRadius: 8 }}><Foot n="photo" t={t} /></div><Txt x={40} y={758} size={36} weight={600}>What Claude saw</Txt></div>
       {flash > 0 && <div style={{ position: "absolute", inset: 0, background: "#fff", opacity: flash * 0.7 }} />}
-      <Pill t={t} a={say("right in front of the cat") - 0.1} x={960} y={985} size={46} c={RED} color="#fff">The house hides the cat</Pill>{front < 0 ? null : null}
+      <Pill t={t} a={say("right in front of the cat") - 0.1} x={960} y={985} size={46} c={RED} color="#fff">The house hides the cat</Pill>
     </Beat>
     <Full t={t} n="moved" a={mv} b={then}><Pill t={t} a={say("moved the house then") + 0.75} x={960} y={985} size={48}><Tick s={52} k={settle(t, say("moved the house then") + 0.95, 0.5)} />Much better</Pill></Full>
     <Beat t={t} a={then} b={best - 0.1}>
@@ -302,7 +301,7 @@ export function Limits({ t }: P) {
   const bef = say("so before you publish it") - 0.1, fr = say("play it with one friend"), hap = say("when youre both happy") - 0.2, fil = say("click on file and", 1), pub = say("then on publish to", 1);
   const cs = track(t, [[0, [960, 540, 0.94]], [fil - 0.45, [640, 350, 1.55], 0.9]]), S = (x: number, y: number) => at(cs, x, y);
   return (<>
-    <Full t={t} n="me3" a={T_PROM} b={bef + 0.3} tag={false}>{([["Tested in my own version of Studio", say("my own test version")], ["Not in the real Roblox Studio", say("not in the real one")], ["Claude can’t hear the sounds", say("claude cant hear the")]] as const).map(([s, a], i) => <Up key={s} t={t} a={a - 0.1} dy={30}><div style={{ position: "absolute", left: 90, top: 90 + i * 118, height: 96, borderRadius: 48, background: "#fff", color: INK, display: "flex", alignItems: "center", gap: 20, padding: "0 44px 0 30px", fontFamily: SANS, fontSize: 45, fontWeight: 660, letterSpacing: "-0.035em", boxShadow: "0 18px 40px -8px rgba(20,40,20,0.4)" }}><span style={{ width: 22, height: 22, borderRadius: 22, background: BLUE }} />{s}</div></Up>)}</Full>
+    <Full t={t} n="me3" a={T_PROM} b={bef + 0.3} tag={false}>{([["My own test version of Studio", say("my own test version")], ["Not in the real Roblox Studio", say("not in the real one")], ["Claude can’t hear the sounds", say("claude cant hear the")]] as const).map(([s, a], i) => <Up key={s} t={t} a={a - 0.1} dy={30}><div style={{ position: "absolute", left: 90, top: 90 + i * 118, height: 96, borderRadius: 48, background: "#fff", color: INK, display: "flex", alignItems: "center", gap: 20, padding: "0 44px 0 30px", fontFamily: SANS, fontSize: 45, fontWeight: 660, letterSpacing: "-0.035em", boxShadow: "0 18px 40px -8px rgba(20,40,20,0.4)" }}><span style={{ width: 22, height: 22, borderRadius: 22, background: BLUE }} />{s}</div></Up>)}</Full>
     <Beat t={t} a={bef} b={hap}>
       <Say t={t} show="First *play it*" a={say("play it yourself and then play")} gap={0.2} y={180} size={150} out={fr - 0.1} /><Say t={t} show="Then *with a friend*" a={fr} gap={0.2} y={180} size={150} />
       <Pop t={t} a={say("play it yourself and then play") - 0.1} n="play" look="blue" x={lerp(960, 640, glide(t, fr - 0.35, fr + 0.3))} y={650} s={300} label="You" /><Pop t={t} a={fr} n="play" x={1280} y={650} s={300} label="One friend" />
@@ -344,4 +343,3 @@ export function Ending({ t }: P) {
     </div>}
   </>);
 }
-export { Ai };

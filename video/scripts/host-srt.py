@@ -2,6 +2,9 @@
 import json, os, sys
 SRC = f"src/{os.environ.get('FILM', 'host')}"  # FILM=cat for the cat film
 W = json.load(open(f"{SRC}/words.json")); out, cur = [], []
+for i in range(len(W) - 5, -1, -1):  # "risebrick dot com slash skill" is written as the link
+    if [w["w"].lower().strip(",.") for w in W[i:i + 5]] == ["risebrick", "dot", "com", "slash", "skill"]:
+        W[i:i + 5] = [{"w": "risebrick.com/skill" + W[i + 4]["w"][5:], "s": W[i]["s"], "e": W[i + 4]["e"]}]
 def ts(t): m = round(t * 1000); return f"{m // 3600000:02}:{m // 60000 % 60:02}:{m // 1000 % 60:02},{m % 1000:03}"
 def flush():
     if cur: out.append((cur[0]["s"], cur[-1]["e"], " ".join(w["w"] for w in cur))); cur.clear()

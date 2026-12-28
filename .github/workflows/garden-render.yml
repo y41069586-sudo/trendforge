@@ -24,9 +24,11 @@ jobs:
         with:
           python-version: "3.13"
       - run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 libgomp1
-          pip install -q --extra-index-url https://download.blender.org/pypi/ bpy==5.3.1 numpy pillow
+          # a package server sometimes hangs: stop after 100 s and try again
+          again() { for i in 1 2 3 4 5; do timeout -k 5 100 "$@" && return 0; echo "again $i"; sleep 3; done; return 1; }
+          again sudo apt-get update -q
+          again sudo apt-get install -y -q libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 libgomp1
+          again pip install -q --extra-index-url https://download.blender.org/pypi/ bpy==5.3.1 numpy pillow
       - run: |
           set -o pipefail
           job() { python -c "import json;print(json.load(open('video/mascot/garden-job.json')).get('$1', ''))"; }
