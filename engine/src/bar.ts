@@ -165,6 +165,8 @@ const Verdicts = z.strictObject({
         said: z.string().min(10),
         rule: z.string().min(20).max(400),
         for: z.array(z.enum(parts)).min(1),
+        /** Title of the test that is red where this happens again, if it can be measured. */
+        check: z.string().min(10).optional(),
       }),
     )
     .min(1),

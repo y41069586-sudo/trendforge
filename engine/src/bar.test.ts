@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -122,6 +128,18 @@ test("every criticism is a rule for somebody and names no studied game", () => {
   ])
     assert.deepEqual(request.learned, verdictsFor("concept"));
   assert.ok(verdictsFor("concept").length >= 2);
+});
+
+test("a rule that names its check has one", () => {
+  const here = new URL(".", import.meta.url);
+  const all = readdirSync(here)
+    .filter((f) => f.endsWith(".test.ts"))
+    .map((f) => readFileSync(new URL(f, here), "utf8"))
+    .join("\n");
+  const checked = verdicts.filter((v) => v.check);
+  assert.ok(checked.length >= 12);
+  for (const v of checked)
+    assert.ok(all.includes(`"${v.check}"`), `${v.id}: ${v.check}`);
 });
 
 const spanOf = (lines: string[]) => {

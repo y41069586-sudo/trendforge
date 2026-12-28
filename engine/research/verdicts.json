@@ -113,7 +113,8 @@
       "id": "seat-of-who-steers",
       "said": "First person in the cockpit, not from outside. Make it completely detailed.",
       "rule": "Who steers something sits inside it and sees out. That seat is the showpiece of the game: real instruments that show true values, switches one can press, every one with an answer. From outside a vehicle has the lines of a real one, seen from the front as well.",
-      "for": ["concept", "things", "critic"]
+      "for": ["concept", "things", "critic"],
+      "check": "a cockpit without its screens and levers is noticed"
     },
     {
       "id": "the-way-is-played",
@@ -125,7 +126,8 @@
       "id": "important-things-worked-out",
       "said": "Everything important has to be completely detailed, nothing may look like a prototype. Like the cockpit of the plane, the car as well.",
       "rule": "Whatever players sit in, hold, press, carry or walk up to is worked out completely before anybody sees it: the large form, the parts it is made of, then joints, screws, dials, seams and labels. A vehicle is as detailed inside as outside. Three boxes in the colours of a thing are a draft and never stay in the game.",
-      "for": ["concept", "map", "things", "critic"]
+      "for": ["concept", "map", "things", "critic"],
+      "check": "a car with nothing before the seat is noticed however good it looks outside"
     },
     {
       "id": "inside-of-its-own-kind",
@@ -137,13 +139,15 @@
       "id": "buttons-work-and-weight",
       "said": "With interactive buttons that look really good, and better flying.",
       "rule": "Every button players see near their seat can be pressed, shows its state by its lamp and does something, or says why not. Moving a heavy thing feels heavy: it starts late, swings through and settles.",
-      "for": ["concept", "things", "critic"]
+      "for": ["concept", "things", "critic"],
+      "check": "a cockpit needs buttons that work, soft shapes and no glass of a fighter"
     },
     {
       "id": "room-for-the-hunter",
       "said": "Inside the house it is too narrow, and the monster sticks through the ceiling and glitches.",
       "rule": "Rooms people are chased through are wide enough to run around the furniture, corridors at least 12 wide. Whoever hunts fits under every ceiling and through every door with air above the head.",
-      "for": ["concept", "things", "critic"]
+      "for": ["concept", "things", "critic"],
+      "check": "a maze always leaves whoever is hunted another way"
     },
     {
       "id": "furniture-is-joined",
@@ -161,7 +165,8 @@
       "id": "on-the-thing",
       "said": "Buttons and things float far too high.",
       "rule": "Say where a thing lies, not where a person stands: on which table, wall or shelf, and draw that table, wall or shelf. A button sits on the handle, switch or book itself. Nothing somebody can use is missing in the picture.",
-      "for": ["concept", "map", "critic"]
+      "for": ["concept", "map", "critic"],
+      "check": "things lie on something and buttons sit on their thing"
     },
     {
       "id": "world-shows-the-way",
@@ -173,31 +178,124 @@
       "id": "dark-is-a-mood",
       "said": "It is too dark, and then one has to search in the dark.",
       "rule": "Darkness is a mood, never the difficulty. The way, the next door and the thing one needs are always visible, without a torch and on a phone. Every place has one light that shows where to go.",
-      "for": ["concept", "map", "critic"]
+      "for": ["concept", "map", "critic"],
+      "check": "a thing one could use is noticed at night, or named"
     },
     {
       "id": "sound-carries-it",
       "said": "There is almost no sound.",
       "rule": "Plan what is heard at every place: a ground noise, steps, doors, the main thing, danger far and near, success and silence. A sound comes from where it is made.",
-      "for": ["concept"]
+      "for": ["concept"],
+      "check": "a game without sounds of its own is a draft and says why"
     },
     {
       "id": "tasks-have-a-reason",
       "said": "The story is a list of errands.",
       "rule": "Every task follows from the one before by therefore or but, never by and then. The beginning asks a question and the end answers it. A task that can be left out is left out. Never three equal things to find without a reason.",
-      "for": ["concept", "critic"]
+      "for": ["concept", "critic"],
+      "check": "a bad plan comes back and every refusal names its reason"
     },
     {
       "id": "inside-as-well",
       "said": "One cannot get into the plane, there is nothing inside.",
       "rule": "What looks usable works, and what one can enter has an inside: door, seat, view from the seat, instruments that answer. Otherwise it clearly is scenery.",
-      "for": ["concept", "map", "things", "critic"]
+      "for": ["concept", "map", "things", "critic"],
+      "check": "dead switch, empty house and a plane without a cockpit are named one by one"
     },
     {
       "id": "own-first-screen",
       "said": "The loading screen is the same in every game.",
       "rule": "Loading screen and lobby grow out of the idea of this game in their layout, not only in their colours.",
+      "for": ["concept", "critic"],
+      "check": "no game begins like another one, also not in other colours"
+    },
+    {
+      "id": "named-place",
+      "said": "Find 3 fuses in the dark.",
+      "rule": "Nobody searches without knowing where: the goal names the room or the landmark, and after 20 seconds without progress the game helps by itself with a sound, a light or a word.",
       "for": ["concept", "critic"]
+    },
+    {
+      "id": "ways-are-free",
+      "said": "A tree grows out of the middle of the boards one walks on.",
+      "rule": "A way that was built is free: posts, trees and boards stand beside it, never in its middle.",
+      "for": ["map"],
+      "check": "nothing stands in the middle of a boardwalk, a gate at its end may"
+    },
+    {
+      "id": "the-act-comes-first",
+      "said": "One walks for a minute before the game begins.",
+      "rule": "Within ten seconds the hands do what this game is about. One starts beside its main thing and looks at it, the way there is not the beginning.",
+      "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "nobody-waits-idle",
+      "said": "In the lobby one stands around and looks at the phone.",
+      "rule": "While friends are on their way there is something of this game to do beside the start. Whoever is alone starts at once.",
+      "for": ["concept", "map"],
+      "check": "a lobby in which nobody can do anything while waiting is an issue"
+    },
+    {
+      "id": "shows-its-way-in",
+      "said": "Nobody finds the door of the plane.",
+      "rule": "What one boards, enters or climbs turns its entrance towards whoever comes, open, lit or with steps.",
+      "for": ["map", "things"]
+    },
+    {
+      "id": "night-has-a-colour",
+      "said": "Every dark game is the same dark blue.",
+      "rule": "Night, storm, dusk and morning of this game have their own colour of sky and lamps. A storm closes the sky, a morning after a dark night looks like a morning.",
+      "for": ["concept", "map"],
+      "check": "four sentences give four pages, and none looks like another"
+    },
+    {
+      "id": "hunter-carries-light",
+      "said": "One is caught by something one never saw.",
+      "rule": "Whoever hunts is seen or heard before they catch: a lamp, keys, a voice. After being caught one stands where one can see and breathe first.",
+      "for": ["concept", "map"]
+    },
+    {
+      "id": "hunter-learns",
+      "said": "The twentieth time he comes is like the first.",
+      "rule": "Danger changes during a night: it remembers hiding places, takes other ways and reacts to what the players did.",
+      "for": ["concept"],
+      "check": "nobody waits alone, and the hunter remembers a hiding place"
+    },
+    {
+      "id": "own-hands",
+      "said": "On board one looks at the vehicle from outside.",
+      "rule": "In what one drives or works at, the camera is close enough to see the own hands and what they do.",
+      "for": ["concept", "critic"]
+    },
+    {
+      "id": "lamps-are-lamps",
+      "said": "Light comes out of glowing cubes.",
+      "rule": "A lamp has a shade, a glass or a bulb and something it hangs from. Glowing blocks are no lamps.",
+      "for": ["map", "things"]
+    },
+    {
+      "id": "promise-is-seen",
+      "said": "The words say the park burns, the picture shows a dark park.",
+      "rule": "What a text or a scene claims is seen in the same moment, large and in the middle.",
+      "for": ["critic"]
+    },
+    {
+      "id": "scene-shows-its-moment",
+      "said": "Buttons lie over the scene and lids cover half of it.",
+      "rule": "In a scene nothing lies over the picture, one looks through a slit for a second at most, and nobody stands beside themselves.",
+      "for": ["critic"]
+    },
+    {
+      "id": "edge-is-a-place",
+      "said": "At the edge of the map there are balls and nothing.",
+      "rule": "The edge of the world is a place too: houses in fog, woods, water, a slope. Nothing ends in a bare plain.",
+      "for": ["map"]
+    },
+    {
+      "id": "mishaps-are-fun",
+      "said": "When two run into each other nothing happens.",
+      "rule": "Whoever plays with friends gets in their way in a funny and visible manner. A mishap leaves a trace everybody can laugh about and takes no more than seconds.",
+      "for": ["concept"]
     }
   ]
 }
