@@ -1,14 +1,16 @@
 """Cinematic 3D shots of the "Host" film (video "How to Make Roblox Games With Claude (FREE SKILL)", second version).
 One town in low evening sun, one room at night. Full pictures with sky, haze and glow, 30 a second.
 python host.py <out dir> <shard> <shards>      FRAMES=4.0,12.5 python host.py <out dir>  (single pictures in film seconds)
-ONLY=hookA,room1  shots by name   PCT=50 SMP=24 size and samples   CLAY=1 the same pictures without materials
+ONLY=hookA,room1  shots by name   RANGE=17,22  film seconds   PCT=50 SMP=24 size and samples   CLAY=1 the same pictures without materials
 Times come from src/host/words.json. Hero, dog, leash and small helpers come from dog.py."""
 import json, math, os, random, sys
+import numpy as np
 
 H_ = os.path.dirname(os.path.abspath(__file__))
 _s = open(os.path.join(H_, "dog.py")).read()
-_s = _s[:_s.index("# ------------------------------------------------------------------ set 1:")].replace("../src/dog/words.json", "../src/host/words.json").replace('("#2f5bff", 0.4)', '("#2f5d3a", 0.5)')  # collar and leash in deep green, nothing blue in this film
+_s = _s[:_s.index("# ------------------------------------------------------------------ set 1:")].replace("../src/dog/words.json", "../src/host/words.json").replace("#2f5bff", "#1668d8")
 exec(compile(_s, "dog.py", "exec"))
+cur = ""
 CLAY = bool(os.environ.get("CLAY"))
 
 
@@ -107,10 +109,63 @@ TURF = rough("turf", "#4c7a33", "#6d9c43", 2.2, 0.95, 0.9, 0.05)
 BLADE = [rough("blade0", "#5d8f38", "#7bb04a", 3.0, 0.8, 0.0), rough("blade1", "#7a9c3e", "#9cbf55", 3.0, 0.8, 0.0)]
 LEAFS = [rough("leaf0", "#4d8038", "#6fa347", 5.0, 0.85, 0.9, 0.08), rough("leaf1", "#73994a", "#93b455", 5.0, 0.85, 0.9, 0.08), rough("leaf2", "#b8672f", "#d98a3d", 5.0, 0.85, 0.9, 0.08)]
 BARK, PLANK, DOORW = wood("bark", "#5a3d29", "#7a563a", 2, 1, 0.9), wood("plank", "#8a5e3a", "#a97a4d", 0), wood("doorw", "#3c4f4b", "#4d625d", 2)
-IRON, SLATE = rough("iron", "#1d1f24", "#2a2d33", 5.0, 0.45, 0.1), rough("slate", "#4a4846", "#5d5a57", 3.0, 0.7, 0.4)
-PANEW = rough("panew", "#2a2b2c", "#37383a", 0.6, 0.12, 0.0)
+IRON, SLATE = rough("iron", "#1d1f24", "#2a2d33", 5.0, 0.45, 0.1), rough("slate", "#474a55", "#5a5e6b", 3.0, 0.7, 0.4)
+PANEW = rough("panew", "#26303f", "#313d50", 0.6, 0.12, 0.0)
 LIT = glow("lit", "#ffc06a", 3.2)
-AWN = [rough("aw0", "#8e2f2a", "#9d3b33", 4.0), rough("aw1", "#2e5c56", "#38695f", 4.0), rough("aw2", "#c48a2c", "#d19a3c", 4.0), rough("aw3", "#6b5a45", "#7a6850", 4.0)]
+AWN = [rough("aw0", "#8e2f2a", "#9d3b33", 4.0), rough("aw1", "#2e5c56", "#38695f", 4.0), rough("aw2", "#c48a2c", "#d19a3c", 4.0), rough("aw3", "#324a72", "#3d5782", 4.0)]
+
+
+# ------------------------------------------------------------------ many small parts become one mesh, so big scenes start quickly
+def bake(root, name="baked"):
+    """joins everything under root into one mesh in root space, removes the parts and returns the mesh"""
+    bpy.context.view_layer.update()
+    inv, todo, V_, N_, LV, LS, LT, MI, mats, off, loff = root.matrix_world.inverted(), [root], [], [], [], [], [], [], [], 0, 0
+    dead = []
+    cache = {}
+    while todo:
+        o = todo.pop()
+        todo += list(o.children)
+        if o is not root:
+            dead.append(o)
+        if o.type != "MESH":
+            continue
+        me = o.data
+        if me not in cache:
+            a = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", a)
+            b = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get("vector", b)
+            c = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", c)
+            d = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get("loop_start", d)
+            e = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get("loop_total", e)
+            cache[me] = (a.reshape(-1, 3), b.reshape(-1, 3), c, d, e)
+        a, b, c, d, e = cache[me]
+        M = np.array(inv @ o.matrix_world, np.float32)
+        V_.append(a @ M[:3, :3].T + M[:3, 3])
+        q = b @ np.linalg.inv(M[:3, :3])
+        N_.append(q / np.maximum(1e-9, np.linalg.norm(q, axis=1, keepdims=True)))
+        m = me.materials[0]
+        if m not in mats:
+            mats.append(m)
+        LV.append(c + off); LS.append(d + loff); LT.append(e); MI.append(np.full(len(d), mats.index(m), np.int32))
+        off += len(a); loff += len(c)
+    me = bpy.data.meshes.new(name)
+    v, n_, lv, ls, lt, mi = (np.concatenate(x) for x in (V_, N_, LV, LS, LT, MI))
+    me.vertices.add(len(v)); me.loops.add(len(lv)); me.polygons.add(len(ls))
+    me.vertices.foreach_set("co", v.ravel()); me.loops.foreach_set("vertex_index", lv)
+    me.polygons.foreach_set("loop_start", ls)
+    for m in mats:
+        me.materials.append(m)
+    me.polygons.foreach_set("material_index", mi)
+    me.update(calc_edges=True)
+    me.normals_split_custom_set(n_)
+    bpy.data.batch_remove(dead)
+    return me
+
+
+def place(me, loc, parent, k=1.0, yaw=0.0):
+    o = bpy.data.objects.new("i", me)
+    sc.collection.objects.link(o)
+    o.parent, o.location, o.scale, o.rotation_euler = parent, loc, (k,) * 3, (0, 0, yaw)
+    return o
 
 
 # ------------------------------------------------------------------ the town
@@ -166,7 +221,7 @@ def building(p, x, y, w, h, wall, seed=0, d=5.0, shop=False, face=-1):
     return g
 
 
-def leafy(p, x, y, k=1.0, c=0, z=0.0):
+def leafy_(p, x, y, k=1.0, c=0, z=0.0):
     """tree made of many small blocks, so light falls through the edge"""
     g = empty((x, y, z), p)
     g["s"] = k
@@ -179,6 +234,19 @@ def leafy(p, x, y, k=1.0, c=0, z=0.0):
         o.rotation_euler = (q.random(), q.random(), q.random() * 3)
     g.scale = (k,) * 3
     return g
+
+
+_trees = {}
+
+
+def leafy(p, x, y, k=1.0, c=0, z=0.0):
+    """one of six baked trees"""
+    v = (c % 3, int(abs(x * 3 + y)) % 2)
+    if v not in _trees:
+        g = empty()
+        leafy_(g, 1.7 * v[1], 0.0, 1.0, v[0]).location = (0, 0, 0)
+        _trees[v] = bake(g, "tree")
+    return place(_trees[v], (x, y, z), p, k, x * 1.7)
 
 
 def lantern(p, x, y, side=1):
@@ -232,12 +300,19 @@ for j in range(12):  # behind, in the haze
     building(TOWN, -38 + j * 9.5, 22 + 5 * (j % 2), 8.2, 13 + 8 * _q.random(), (BR + PL)[(j * 5) % 8], 40 + j, 6)
 for j in range(9):
     leafy(TOWN, -30 + j * 11.5, 4.9, 0.92, j % 3)
-bench_ = bench(TOWN, 3.4, 4.6)
+bench(TOWN, 3.4, 4.6)
+box((130, 40, 0.2), (20, -25.6, 0.03), PAVE, TOWN, 0.01, 1)
+TOWNM = place(bake(TOWN, "town"), (0, 0, 0), TOWN)
 
 # ------------------------------------------------------------------ the whole city, seen from above the roofs
 CITY = empty()
-box((420, 420, 0.4), (0, 0, -0.2), ASPH, CITY, 0.01, 1)
+box((9000, 9000, 0.4), (0, 0, -0.2), ASPH, CITY, 0.01, 1)
 _q = random.Random(21)
+BL = []
+for i in range(14):
+    g = empty()
+    building(g, 0, 0, 5.6 + 2.0 * _q.random(), (6.6, 8.7, 8.7, 10.8, 12.9, 15.0, 17.1)[i % 7], (BR + PL)[(i * 3) % 8], 60 + i, 6.5, i % 2 == 0)
+    BL.append(bake(g, "house"))
 CITYFEET = []
 BIG = 13.5
 for iy in range(-9, 13):
@@ -251,12 +326,13 @@ for iy in range(-9, 13):
                 leafy(CITY, x_ + _q.uniform(-3, 3), y_ + _q.uniform(-3, 3), 1.0 + 0.5 * _q.random(), j % 3)
             continue
         far = max(0.0, y_ - 40) / 60
-        building(CITY, x_, y_ - 3.4, 5.4 + 2.2 * _q.random(), 6.5 + (7 + 16 * far) * _q.random() ** 1.5, (BR + PL)[int(_q.random() * 8)], ix * 31 + iy, 6.5, _q.random() < 0.4)
+        lv = min(6, int(_q.random() ** 1.6 * (4.2 + 4 * far)))
+        place(BL[lv + 7 * (_q.random() < 0.5)], (x_, y_ - 3.4, 0), CITY)
 
 
 # ------------------------------------------------------------------ his room, late in the evening
 ROOM = empty()
-FLOOR, WALLP, RUG = wood("floor", "#7a5236", "#94683f", 0, 0.8, 0.35), rough("wallp", "#434a40", "#4d554a", 0.8, 0.9, 0.12), rough("rug", "#c7b492", "#d8c7a8", 9.0, 0.95, 0.8)
+FLOOR, WALLP, RUG = wood("floor", "#7a5236", "#94683f", 0, 0.8, 0.35), rough("wallp", "#39455e", "#414e69", 0.8, 0.9, 0.12), rough("rug", "#c7b492", "#d8c7a8", 9.0, 0.95, 0.8)
 DESK, SHEET = wood("desk", "#a87444", "#c08a55", 0, 1.0, 0.4), rough("sheet", "#d9d2c4", "#e7e1d5", 3.0, 0.9, 0.2)
 box((16, 12, 0.2), (0, 0, -0.1), FLOOR, ROOM, 0.01, 1)
 for i in range(20):
@@ -265,15 +341,15 @@ box((16, 0.2, 7), (0, 4.4, 3.5), WALLP, ROOM, 0.01, 1)
 box((0.2, 12, 7), (-6.6, 0, 3.5), WALLP, ROOM, 0.01, 1)
 box((0.2, 12, 7), (7.4, 0, 3.5), WALLP, ROOM, 0.01, 1)
 box((16, 0.1, 0.28), (0, 4.28, 0.14), PAINT, ROOM, 0.02, 2)
-SCR = glow("scr", "#e9f2e4", 1.4)
+SCR = glow("scr", "#8fb8ff", 1.4)
 WIN = empty((-3.55, 4.28, 3.35), ROOM)
 box((2.7, 0.16, 2.9), (0, 0, 0), PAINT, WIN, 0.03, 2)
-box((2.4, 0.18, 2.6), (0, 0, 0), glow("dusk", "#d9824a", 0.9), WIN, 0.01, 1)
+box((2.4, 0.18, 2.6), (0, 0, 0), glow("dusk", "#3f5f9e", 0.75), WIN, 0.01, 1)
 box((0.08, 0.24, 2.6), (0, 0, 0), PAINT, WIN, 0.01, 1)
 box((2.4, 0.24, 0.08), (0, 0, 0.25), PAINT, WIN, 0.01, 1)
 box((3.0, 0.5, 0.12), (0, -0.16, -1.5), PAINT, WIN, 0.03, 2)
 for k_, (w_, h_) in enumerate(((0.4, 0.9), (0.5, 1.3), (0.36, 0.7), (0.55, 1.05), (0.4, 1.5))):  # the town outside
-    box((w_, 0.02, h_), (-0.98 + 0.48 * k_, -0.1, -1.3 + h_ / 2), rough("out", "#2b211c", "#352a23", 1.0), WIN, 0.01, 1)
+    box((w_, 0.02, h_), (-0.98 + 0.48 * k_, -0.1, -1.3 + h_ / 2), rough("out", "#1c2740", "#222f4b", 1.0), WIN, 0.01, 1)
     box((0.07, 0.03, 0.1), (-0.98 + 0.48 * k_, -0.105, -1.3 + h_ * 0.6), LIT, WIN, 0.01, 1)
 # shelf
 SHELF = empty((3.9, 4.1, 0), ROOM)
@@ -311,13 +387,65 @@ cyl(2.7, 0.04, (0.4, 0.6, 0.02), RUG, ROOM, seg=64)
 # desk in front of him, with laptop seen from behind
 DK = empty((0, 0, 0), ROOM)
 box((6.4, 1.5, 0.13), (0, -2.55, 1.5), DESK, DK, 0.03, 2)
-box((1.5, 0.05, 1.0), (-1.75, -2.6, 2.06), rough("alu", "#aab0b8", "#b8bec6", 3.0, 0.35, 0.02), DK, 0.05, 3).rotation_euler = (-0.18, 0, 0.3)
-box((1.5, 0.95, 0.05), (-1.62, -2.2, 1.6), rough("alu2", "#aab0b8", "#b8bec6", 3.0, 0.35, 0.02), DK, 0.02, 2).rotation_euler = (0, 0, 0.3)
-cyl(0.16, 0.36, (2.2, -2.65, 1.75), AWN[0], DK, seg=24, bevel=0.03)
-MIC = empty((1.35, -2.3, 1.56), DK)
+box((1.5, 0.05, 1.0), (-2.75, -2.55, 2.06), rough("alu", "#aab0b8", "#b8bec6", 3.0, 0.35, 0.02), DK, 0.05, 3).rotation_euler = (-0.18, 0, 0.3)
+box((1.5, 0.95, 0.05), (-2.62, -2.15, 1.6), rough("alu2", "#aab0b8", "#b8bec6", 3.0, 0.35, 0.02), DK, 0.02, 2).rotation_euler = (0, 0, 0.3)
+cyl(0.16, 0.36, (2.55, -2.95, 1.75), AWN[2], DK, seg=24, bevel=0.03)
+MIC = empty((-0.92, -3.0, 1.56), DK)
 cyl(0.24, 0.06, (0, 0, 0.03), IRON, MIC, seg=24)
 cyl(0.03, 0.7, (0, 0, 0.35), IRON, MIC, seg=10)
-cyl(0.13, 0.44, (-0.03, 0.06, 0.85), IRON, MIC, (-0.5, 0, 0), bevel=0.06, seg=24)
+cyl(0.13, 0.44, (0.05, 0.06, 0.85), IRON, MIC, (-0.5, 0.35, 0), bevel=0.06, seg=24)
+
+
+ROOMM = place(bake(ROOM, "room"), (0, 0, 0), ROOM)
+
+
+# ------------------------------------------------------------------ the first street of his own game, in pieces that can arrive one after another
+OWN = empty()
+O_GROUND = empty((0, 0, 0), OWN)
+box((60, 40, 0.5), (0, 4, -0.36), TURF, O_GROUND, 0.02, 1)
+box((6000, 6000, 0.2), (0, 0, -0.62), TURF, O_GROUND, 0.01, 1)
+O_ROAD = empty((-24, 0, 0), OWN)
+_g = empty()
+roadway(_g, 0, 48, 0, 5.2)
+place(bake(_g, "road"), (0, 0, 0), O_ROAD)
+
+
+def piece(make, x, y, k=1.0):
+    g = empty()
+    make(g)
+    h = empty((x, y, 0), OWN)
+    h["s"] = k
+    place(bake(g, "piece"), (0, 0, 0), h)
+    return h
+
+
+O_HOUSE = [piece(lambda g, i=i: building(g, 0, 0, (5.6, 6.4, 5.2, 6.0, 5.8)[i], (6.4, 8.6, 6.4, 8.6, 6.4)[i], (BR[0], PL[2], BR[1], BR[4], PL[1])[i], 80 + i, 5, i != 1), (-15.2, -9.1, 8.2, 13.9, 19.9)[i], 5.4) for i in range(5)]
+
+
+def _park(g):
+    box((9.6, 7.4, 0.16), (0, 0, 0.0), TURF, g, 0.03, 1)
+    box((1.3, 7.4, 0.06), (0, 0, 0.09), PAVE, g, 0.01, 1)
+    cyl(1.5, 0.35, (2.8, 0.6, 0.2), STONE, g, bevel=0.06, seg=40)
+    cyl(1.25, 0.36, (2.8, 0.6, 0.23), PANEW, g, bevel=0.01, seg=40)
+    for i in range(12):
+        box((0.12, 0.08, 0.8), (-4.6 + i * 0.32, -3.5, 0.45), PAINT, g, 0.02, 1)
+        box((0.12, 0.08, 0.8), (1.0 + i * 0.32, -3.5, 0.45), PAINT, g, 0.02, 1)
+    for x_ in (-2.85, 2.75):
+        box((3.8, 0.06, 0.1), (x_, -3.46, 0.6), PAINT, g, 0.02, 1)
+    grass(g, -4.7, -0.8, -3.2, 3.4, 420, 5, 0.06)
+    grass(g, 0.8, 4.7, -3.2, 3.4, 420, 6, 0.06)
+    bench(g, -2.6, -1.4)
+
+
+O_PARK = piece(_park, -0.5, 7.9)
+O_TREES = [empty((x_, y_, 0), OWN) for x_, y_ in ((-4.2, 9.4), (-3.2, 6.6), (2.9, 10.3), (0.9, 11.2), (-11.9, 3.7), (11.2, 3.7), (17.2, 3.7))]
+for i, h in enumerate(O_TREES):
+    h["s"] = (1.2, 0.95, 1.25, 1.1, 0.8, 0.8, 0.8)[i]
+    leafy(h, 0, 0, 1.0, (0, 2, 1, 0, 1, 0, 2)[i])
+O_LAMP = [piece(lambda g: lantern(g, 0, 0), x_, 3.35) for x_ in (-18.0, -5.9, 4.9, 17.0)]
+OCOIN = empty((0, 0, 0), OWN)
+coin3(OCOIN)
+O_ALL = O_HOUSE + [O_PARK] + O_TREES + O_LAMP
 
 
 # ------------------------------------------------------------------ the shots
@@ -335,7 +463,8 @@ def cam_look(px, py, pz, x, y, z, lens, fs, fd=None):
 
 
 HAND = lambda t, k=1.0: (k * 0.05 * math.sin(t * 1.1) + k * 0.02 * math.sin(t * 2.7 + 1), k * 0.04 * math.sin(t * 0.9 + 2), k * 0.035 * math.sin(t * 1.3 + 4))  # a hand-held camera, barely
-T_BIG, T_CITY = say("he gets a little bigger") - 0.1, say("until hes bigger than") + 0.05
+T_BIG, T_CITY = say("every time you walk him") + 0.2, say("until hes bigger than") - 0.1
+T_CUT = say("he gets a little bigger") - 0.12
 WALK, HERO_CAD = 1.45, 1.55
 
 
@@ -361,8 +490,8 @@ def hookA(t):
 
 def hookB(t):
     show(TOWN)
-    x = 14 + 2.1 * (t - T_BIG)
-    a = T_BIG + 1.45
+    x = 14 + 2.1 * (t - T_CUT)
+    a = T_CUT + 0.12
     s = steps_(t, a, 4, 1.5, 3.1, 0.3)
     look(0.55, "open", 0, 0.8, -0.8, -0.4, (1.0, 1.0, -8))
     hero(x, -0.3, 0, R(75), 1.0, t * 2.0, {"R": dict(flex=88, abd=10, tw=0, el=10, wr=0, pr=80, **GRIP), "L": dict(flex=50, abd=30, el=60, pr=40, fi=0.1, fm=0.1, fr=0.1, fp=0.1, sp=1, th=-0.3)}, head=(-14, 0, -8), torso=(-6, 0, 0))
@@ -371,7 +500,7 @@ def hookB(t):
     bpy.context.view_layer.update()
     leash(grip("R"), world(DOG["ring"], RING), 0.25, 0.03, beside=DOG)
     j = HAND(t, 1.6)
-    cam_look(x + 9.5 + j[0], -8.4 + j[1], 0.65 + j[2], x + 4.0, 0, 2.95, 26, 5.6)
+    cam_look(x + 12.5 + j[0], -12.5 + j[1], 0.7 + j[2], x + 5.0, 0, 3.9, 24, 5.6)
 
 
 def hookC(t):
@@ -393,11 +522,10 @@ def host(t, gest=None, eyes="open", lk=(0, 0), smile=1.0, brow=None, head=(0, 0,
     tl = dict(flex=26 + 5 * st, abd=14 + 2 * math.sin(t * 1.1), tw=20, el=72 - 13 * st + 4 * math.sin(t * 1.7), wr=10 * st, pr=40, fi=0.14, fm=0.2, fr=0.26, fp=0.32, sp=0.4, th=0.2)
     tr = dict(tl, flex=22 + 6 * m[3], abd=16 + 2 * math.sin(t * 1.3 + 2), el=66 - 15 * m[3] + 4 * math.sin(t * 1.4 + 1), wr=12 * m[3])
     a = arms or {}
-    hero(HX, -0.55, 0.0, yaw, 0, 0, {"L": a.get("L", tl), "R": a.get("R", tr)}, head=(head[0] + 4 * st + 1.6 * math.sin(t * 0.9), head[1] + 2.4 * math.sin(t * 0.7 + 1), head[2] + 3 * math.sin(t * 0.55)),
+    hero(HX, -0.75, 0.62, yaw, 0, 0, {"L": a.get("L", tl), "R": a.get("R", tr)}, head=(head[0] + 4 * st + 1.6 * math.sin(t * 0.9), head[1] + 2.4 * math.sin(t * 0.7 + 1), head[2] + 3 * math.sin(t * 0.55)),
          torso=(torso[0] + 1.6 * st + 1.0 * math.sin(t * 1.75), torso[1] + 1.4 * math.sin(t * 0.6), torso[2] + 2.5 * math.sin(t * 0.43)), s=1.3)
 
 
-import numpy as np
 _v = os.path.join(H_, "../src/host/mouth.json")
 MO = json.load(open(_v)) if os.path.exists(_v) else None
 
@@ -434,7 +562,7 @@ def room1(t):
     host(t, arms={"R": mix(dict(flex=22, abd=16, tw=20, el=66, wr=0, pr=40, fi=0.14, fm=0.2, fr=0.26, fp=0.32, sp=0.4, th=0.2), dict(UPW, eabd=18 * math.sin(t * 13)), w)} if w > 0.01 else None, eyes="open", head=(-3 * w, 5 * w, 0))
     roomdog(0.36, 1.75, -2.6, -1.25, t, (0, 0, 0), 1.565)
     j = HAND(t, 0.5)
-    cam_look(-0.75 + j[0] + 0.1 * (t - a), -8.6 + 0.12 * (t - a) + j[1], 2.62 + j[2], 0.35, 0, 2.42, 42, 3.2, 8.1)
+    cam_look(-0.7 + j[0] + 0.08 * (t - a), -8.3 + 0.1 * (t - a) + j[1], 2.95 + j[2], 0.55, 0, 2.72, 46, 2.8, 7.6)
 
 
 T_WAIT = say("wait was he always")
@@ -447,7 +575,7 @@ def room2(t):
     host(t, lk=(0.95 * k, -0.35 * k), head=(-8 * k, 0, 30 * k), torso=(0, -4 * k, 14 * k), brow=(1.0, 1.0, -8) if k > 0.5 else None, smile=lerp(1.0, 0.1, k))
     roomdog(1.75, 2.75, 1.7, -1.95, t, (0, 12, -6 + 6 * k))
     j = HAND(t, 0.5)
-    cam_look(-0.6 + j[0], -8.9 + 0.05 * (t - 109) + j[1], 2.6 + j[2], 0.75, 0, 2.62, 40, 4.0, 8.4)
+    cam_look(-0.7 + j[0], -8.3 + 0.03 * (t - 109) + j[1], 2.95 + j[2], 0.75, 0, 2.85, 45, 4.0, 7.8)
 
 
 def room3(t):
@@ -458,15 +586,189 @@ def room3(t):
     k = glide(t, a, a + 0.6) * (1 - glide(t, a + 2.0, a + 2.5))
     w = glide(t, b - 0.1, b + 0.4) * (1 - glide(t, b + 2.4, b + 3.0))
     host(t, lk=(0.6 * k, -0.9 * k), head=(-12 * k, 0, 18 * k), arms={"R": mix(dict(flex=22, abd=16, tw=20, el=66, wr=0, pr=40, fi=0.14, fm=0.2, fr=0.26, fp=0.32, sp=0.4, th=0.2), dict(UPW, eabd=18 * math.sin(t * 13)), w)} if w > 0.01 else None, brow=(1.0, 1.0, -8) if k > 0.5 else None)
-    roomdog(2.62, 1.55, 2.35, -1.72, t, (0, 16, 4 * k))
+    roomdog(2.35, 1.75, 2.2, -1.72, t, (0, 17, 4 * k))
     j = HAND(t, 0.5)
-    cam_look(-0.5 + j[0], -9.3 - 0.06 * (t - 301) + j[1], 2.75 + j[2], 0.6, 0, 2.9, 38, 4.5, 8.8)
+    cam_look(-0.7 + j[0], -8.4 - 0.04 * (t - 301) + j[1], 2.75 + j[2], 0.75, 0, 3.6, 34, 4.5, 8.0)
 
 
-ALLSETS = [TOWN, CITY, ROOM]
+HOOD = [m for m in bpy.data.materials if m.name in ("hood", "hood_dk", "hair")]
+HOODC = {"hood": ("#8fe01c", "#e8643a"), "hood_dk": ("#2f7d1e", "#8f3418"), "hair": ("#93491f", "#2a2320")}
+
+
+def dress(friend):
+    """the friend is the same figure in other clothes"""
+    for m in HOOD:
+        m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*srgb(HOODC[m.name][friend]), 1)
+
+
+def own(all_=True):
+    show(OWN)
+    vis(OCOIN, False)
+    O_GROUND.scale = O_ROAD.scale = (1, 1, 1)
+    if all_:
+        for g in O_ALL:
+            g.scale, g.location.z = (g["s"],) * 3, 0
+            vis(g, True)
+
+
+B_MAP, B_PARK, B_PLAY, B_DOG, B_GROW, B_COIN = say("only ask for the map") + 0.1, say("a little park") - 0.1, say("i press play and walk"), say("then i ask for the dog"), say("when i walk he grows", 3), say("i get a coin for", 3)
+
+
+def drop(g, t, a, d=0.55, h=2.2):
+    k = grow(t, a, d)
+    g.scale = (max(1e-4, k * g["s"]),) * 3
+    g.location.z = h * (1 - cl((t - a) / (d * 0.8))) ** 2
+    vis(g, t > a)
+
+
+def build(t):
+    own(False)
+    vis(DOG["g"], False), vis(LEASH, False)
+    a = B_MAP
+    O_ROAD.scale = (max(1e-4, glide(t, a, a + 0.9)), 1, 1)
+    vis(O_ROAD, t > a)
+    for i, g in enumerate(O_HOUSE):
+        drop(g, t, a + 0.75 + 0.16 * i)
+    for i, g in enumerate(O_LAMP):
+        drop(g, t, a + 1.5 + 0.1 * i, 0.45, 1.2)
+    drop(O_PARK, t, B_PARK, 0.55, 1.6)
+    for i, g in enumerate(O_TREES):
+        drop(g, t, B_PARK + 0.35 + 0.1 * i, 0.5, 1.6)
+    b = B_PLAY + 0.35
+    vis(hero_g, t > b)
+    x = -10 + 1.9 * max(0, t - b - 0.4)
+    look(0.0, "open", 0, 0.4, 0.0)
+    k = grow(t, b, 0.4)
+    hero(x, -0.6, 0, R(72), 0.9 * cl((t - b - 0.4) * 4), t * 1.75, None, head=(2, 0, -10 - 14 * math.sin(t * 0.9)), s=max(1e-3, k))
+    e = glide(t, B_PLAY - 0.4, B_PLAY + 1.3)
+    cam_look(lerp(-9 + 0.25 * (t - a), -7 + 0.55 * (x + 10), e), lerp(-25, -9.6, e), lerp(8.6, 2.5, e), lerp(1.6, x + 1.0, e), lerp(4.0, 1.0, e), lerp(2.2, 1.75, e), lerp(29, 34, e), lerp(16, 4.0, e))
+
+
+def grows(t):
+    own()
+    x = -13 + 1.35 * (t - B_DOG)
+    s = 0.36 * grow(t, B_DOG + 0.35, 0.45) + steps_(t, B_GROW - 0.05, 3, 0, 0.62, 0.26)
+    k = cl((t - B_DOG - 0.3) * 9)
+    dx = walkers(t, x, max(0.02, s), 1.0, sum(math.sin(math.pi * cl((t - B_GROW + 0.05 - i * 0.26) / 0.22)) for i in range(3)), (0.6, 0.35))
+    vis(DOG["g"], k > 0), vis(LEASH, s > 0.2)
+    c = B_COIN
+    kc = grow(t, c - 0.12, 0.35) * (1 - glide(t, c + 1.5, c + 1.75))
+    vis(OCOIN, kc > 0.01)
+    OCOIN.scale = (max(1e-4, 1.35 * kc),) * 3
+    OCOIN.location, OCOIN.rotation_euler = (dx + 0.1, -0.2, 2.35 + 0.9 * s + 0.75 * glide(t, c - 0.12, c + 0.4)), (0, 0, t * 5.5)
+    j = HAND(t)
+    cam_look(x + 2.2 + j[0], -9.6 + j[1], 1.7 + j[2], x + 1.9, 0, 2.05, 33, 3.4)
+
+
+def pals(t):
+    """new dogs"""
+    own()
+    vis(hero_g, False), vis(LEASH, False)
+    a = say("like new dogs or", 1) - 0.25
+    dog(DOG, -4.2, -0.6, 0, -0.7, 0.95, 0, 0, t, 1.0, (0, -4, -20))
+    for i, d in enumerate(PALS):
+        k = grow(t, a + 0.13 * i, 0.4)
+        vis(d["g"], k > 0.01)
+        dog(d, (-7.4, -1.2, 1.7)[i], (0.6, 0.5, -0.5)[i], 0.6 * (1 - cl((t - a - 0.13 * i) / 0.3)) ** 2, -0.8 - 0.25 * i, k * (0.75, 1.15, 0.7)[i], 0, 0, t + i * 1.3, 1.2, (3 * math.sin(t + i), -4, -14))
+    j = HAND(t)
+    cam_look(-3.0 + j[0] + 0.12 * (t - a), -11.8 + j[1], 1.7 + j[2], -2.5, 0, 1.65, 33, 4)
+
+
+G_BUG, G_STUCK, G_FIX = say("and at some point something") - 0.1, say("suddenly stuck in the road"), say("fixes it and i play")
+
+
+def bug(t):
+    own()
+    size = 0.95
+    x0 = 5.2
+    st = G_STUCK - 0.35
+    u = min(t, st)
+    mv = 1 - glide(t, st - 0.35, st + 0.15)
+    x = x0 + 1.4 * (u - st)
+    dn = 1.5 * size * glide(t, st - 0.1, st + 0.9)
+    k = glide(t, st + 0.3, st + 0.8)
+    look(0.0, "open", 0, 0.7, 0.7 * k, 0, (1.0, 1.0, -8) if k > 0.5 else None, 1.0 - 0.9 * k)
+    hero(x, -0.15, 0, R(66 - 14 * k), 0.8 * mv, u * 1.55, {"R": HOLD}, head=(3 + 15 * k, 0, 6))
+    dog(DOG, x + 2.9, 0, -dn, -0.25, size, u * 1.4 / (STRIDE * size) * 0.8, mv, t, 0.8, (5 * k * math.sin(t * 1.9), -4 - 14 * k, -14 + 5 * math.sin(t * 1.2)), 0, None, 0.6 * k)
+    bpy.context.view_layer.update()
+    leash(grip("R"), world(DOG["ring"], RING), 0.2, 0.03, beside=DOG)
+    e = glide(t, st - 0.2, st + 1.6)
+    j = HAND(t)
+    cam_look(x + 1.6 + j[0], lerp(-9.2, -7.0, e) + j[1], lerp(1.7, 1.45, e) + j[2], x + 1.75, 0, lerp(1.6, 1.15, e), 33, 3.6)
+
+
+def fixed(t):
+    own()
+    size, a, x0 = 0.95, G_FIX - 0.05, 5.2
+    up = 1 - (1 - cl((t - a) / 0.4)) ** 2
+    z = -1.5 * size * (1 - up) + 1.0 * math.sin(math.pi * cl((t - a) / 0.62)) * (t > a)
+    go = glide(t, a + 0.95, a + 1.4)
+    x = x0 + 1.45 * max(0, t - a - 1.1) * go
+    ch = grow(t, a + 0.1, 0.3) * (1 - glide(t, a + 0.85, a + 1.2))
+    look(0.7 * cl((t - a) * 4) * (1 - 0.8 * go), "happy" if t > a else "open", 0, 0.7, 0.4, 0.4)
+    hero(x, -0.15, 0, R(66), 0.8 * go, t * 1.55, {"R": HOLD, "L": mix(REST, dict(flex=-5, abd=150, tw=0, el=12, wr=0, pr=90, **GRIP), ch)}, head=(3 - 6 * ch, 0, 4), bob=0.14 * abs(math.sin((t - a) * 8)) * ch)
+    dog(DOG, x + 2.9, 0, z, -0.2, size, t * 1.4 / (STRIDE * size) * 0.8, go, t, 1.4, (0, -4, -16), 0.2 * math.sin(math.pi * cl((t - a - 0.62) / 0.24)))
+    bpy.context.view_layer.update()
+    leash(grip("R"), world(DOG["ring"], RING), 0.2, 0.03, beside=DOG)
+    j = HAND(t)
+    cam_look(x + 1.6 + j[0], -7.0 - 0.9 * go + j[1], 1.45 + j[2], x + 1.75, 0, 1.3, 33, 3.6)
+
+
+C_POP = say("and a pop when you", 2)
+
+
+def coinpop(t):
+    """a coin seen close: it pops when the dog takes it, again and again"""
+    own()
+    vis(hero_g, False), vis(LEASH, False)
+    P = 1.55
+    u = (t - C_POP + 0.05) % P if t > C_POP - 0.05 else -1
+    x = -9 + 1.25 * t % 1000
+    x = 1.0
+    hop_ = math.sin(math.pi * cl((u + 0.0) / 0.4)) if u >= 0 else 0
+    dog(DOG, x - 1.6, 0, 0.55 * hop_, -0.35, 1.0, t * 0.7, 0.7, t, 1.4, (0, -10 - 10 * hop_, -12))
+    vis(OCOIN, True)
+    k = 1 + 0.45 * math.sin(math.pi * cl(u / 0.16)) if 0 <= u < 0.16 else (0.0 if 0.16 <= u < 0.75 else grow(u, 0.75, 0.35) if u >= 0 else 1)
+    OCOIN.scale = (max(1e-4, 1.5 * k),) * 3
+    OCOIN.location, OCOIN.rotation_euler = (x + 0.55, -0.35, 2.75 + 0.06 * math.sin(t * 3)), (0, 0, 0.45 * math.sin(t * 2.4))
+    j = HAND(t)
+    cam_look(x + 0.6 + j[0], -6.2 + j[1], 1.9 + j[2], x - 0.55, 0, 1.95, 38, 2.2)
+
+
+F_PLAY, F_STUCK = say("and when they play it"), say("wherever they get stuck")
+
+
+def friend(t):
+    """a friend plays: walks off, stops in front of the wall and does not know where to go"""
+    own()
+    vis(DOG["g"], False), vis(LEASH, False)
+    st = F_STUCK - 0.9
+    a = F_PLAY - 0.5
+    u = min(t, st)
+    mv = 1 - glide(t, st - 0.1, st + 0.25)
+    x, y = -11.5 + 2.1 * (u - a), -1.0 + 0.62 * (u - a)
+    k = glide(t, st + 0.2, st + 0.6)
+    look(0.0, "open", 0, 0.5 * math.sin(t * 2.2) * k, 0, 0, (1.0, 1.0, -8) if k > 0.5 else None, 1 - 0.8 * k)
+    sh = grow(t, st + 1.1, 0.4) * (1 - glide(t, st + 2.6, st + 3.0))
+    hero(x, y, 0, R(lerp(100, 18, glide(t, st + 0.3, st + 0.8))), 0.95 * mv, t * 1.85, {"R": mix(REST, SHRUG, sh), "L": mix(REST, SHRUG, sh)} if sh > 0.01 else None, head=(0, 0, 32 * k * math.sin((t - st) * 2.0)))
+    j = HAND(t)
+    cam_look(x * 0.8 - 1.6 + j[0], y * 0.6 - 7.4 + j[1], 2.0 + j[2], x + 0.3, y, 1.65, 34, 3.2)
+
+
+ALLSETS = [TOWN, CITY, ROOM, OWN]
+_kids, _state = {}, {}
+
+
+def vis(o, on):
+    if _state.get(o) != bool(on):
+        _state[o] = bool(on)
+        for c in _kids.setdefault(o, [o, *o.children_recursive]):
+            c.hide_render = not on
+
 
 
 def show(*sets):
+    dress(cur == "friend")
     for s in ALLSETS:
         vis(s, s in sets)
     vis(hero_g, True), vis(DOG["g"], True), vis(LEASH, True)
@@ -478,21 +780,23 @@ def show(*sets):
     amb.inputs[1].default_value = 0.05 if night else 0.0
     sc.view_settings.exposure = 0.0 if night else EXPO
     for f in FOG:
-        f.default_value = 0.0 if night else (0.0045 if CITY in sets else 0.011)
+        f.default_value = 0.0 if night else (0.0016 if CITY in sets else 0.004 if OWN in sets else 0.0065)
 
 
-SHOTS = [("hookA", 0.0, T_BIG + 1.4, hookA), ("hookB", T_BIG + 1.4, T_CITY, hookB), ("hookC", T_CITY, say("but the steps are real"), hookC), ("room1", say("hey") - 0.4, say("so what you just saw") + 3.0, room1),
-         ("room2", say("im going with the dog") - 0.4, say("in step three we") + 0.2, room2), ("room3", say("okay i think i") - 0.5, END + 3.2, room3)]
+SHOTS = [("hookA", 0.0, T_CUT, hookA), ("hookB", T_CUT, T_CITY, hookB), ("hookC", T_CITY, say("but the steps are real"), hookC), ("room1", say("hey") - 0.4, say("so what you just saw") + 3.0, room1),
+         ("room2", say("im going with the dog") - 0.4, say("in step three we") + 0.2, room2), ("build", B_MAP - 0.6, B_DOG + 0.1, build), ("grows", B_DOG - 0.1, say("be honest with yourself here") + 1.6, grows), ("pals", say("like new dogs or", 1) - 0.4, say("or a bigger city") + 0.4, pals), ("bug", G_BUG + 3.0, say("so i write the dog") + 0.6, bug),
+         ("fixed", G_FIX - 0.8, say("and honestly thats most") + 0.4, fixed), ("coin", say("ask claude to add a") - 0.3, say("and make sure that something") + 0.3, coinpop), ("friend", F_PLAY - 0.5, say("so thats it") + 0.2, friend), ("room3", say("okay i think i") - 0.5, END + 3.2, room3)]
+SMALL = (build, grows, pals, bug, fixed, coinpop, friend)  # only ever seen in a window: 1440 wide
 # ------------------------------------------------------------------ camera, light, render
 cam_d = bpy.data.cameras.new("cam")
 cam = bpy.data.objects.new("cam", cam_d)
 sc.collection.objects.link(cam)
 sc.camera = cam
-cam_d.dof.use_dof, cam_d.sensor_fit, cam_d.clip_end = True, "HORIZONTAL", 1200
+cam_d.dof.use_dof, cam_d.sensor_fit, cam_d.clip_end = True, "HORIZONTAL", 9000
 SKYP, EXPO = 0.32, 0.15
-SUNV = Vector((0.80, 0.52, 0.30))  # low, behind them: long shadows toward the camera and a bright edge
+SUNV = Vector((-0.86, -0.36, 0.30))  # low from the left, along the street: long shadows, one warm side
 sun_d = bpy.data.lights.new("sun", "SUN")
-sun_d.energy, sun_d.angle, sun_d.color = 6.5, R(1.2), (1.0, 0.70, 0.42)
+sun_d.energy, sun_d.angle, sun_d.color = 7.5, R(1.2), (1.0, 0.66, 0.36)
 sun = bpy.data.objects.new("sun", sun_d)
 sc.collection.objects.link(sun)
 sun.rotation_euler = (-SUNV).to_track_quat("-Z", "Y").to_euler()
@@ -510,7 +814,7 @@ def lamp_(loc, tgt, size, e, col):
 
 LK = lamp_((-3.6, -5.2, 4.6), (0, 0, 2.2), 2.2, 330, (1.0, 0.86, 0.70))
 LF = lamp_((6.4, 1.2, 3.4), (0.5, 0, 2.0), 1.4, 260, (1.0, 0.66, 0.36))
-LR = lamp_((-5.6, 3.4, 4.2), (0.2, -0.5, 2.6), 1.6, 260, (0.82, 1.0, 0.80))
+LR = lamp_((-5.6, 3.4, 4.2), (0.2, -0.5, 2.6), 1.6, 300, (0.45, 0.62, 1.0))
 w = bpy.data.worlds.new("w")
 sc.world = w
 w.use_nodes = True
@@ -519,10 +823,10 @@ bgn = n.nodes["Background"]
 sky = n.nodes.new("ShaderNodeTexSky")
 sky.sky_type = "MULTIPLE_SCATTERING" if "MULTIPLE_SCATTERING" in {e.identifier for e in sky.bl_rna.properties["sky_type"].enum_items} else sky.sky_type
 sky.sun_disc = False
-sky.sun_elevation, sky.sun_rotation = R(9), math.atan2(SUNV.x, SUNV.y)
+sky.sun_elevation, sky.sun_rotation = R(5), math.atan2(SUNV.x, SUNV.y)
 n.links.new(sky.outputs[0], bgn.inputs[0])
 amb = n.nodes.new("ShaderNodeBackground")
-amb.inputs[0].default_value = (0.6, 0.62, 0.6, 1)
+amb.inputs[0].default_value = (0.35, 0.45, 0.8, 1)
 ad = n.nodes.new("ShaderNodeAddShader")
 n.links.new(bgn.outputs[0], ad.inputs[0]); n.links.new(amb.outputs[0], ad.inputs[1]); n.links.new(ad.outputs[0], n.nodes["World Output"].inputs[0])
 # haze: far things fade into warm air, only for what the camera sees directly
@@ -594,13 +898,18 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None
     todo = [(n_, f, fn) for n_, a, b, fn in SHOTS if not only or n_ in only for f in range(math.ceil(a * 30 - 1e-6), math.floor(b * 30) + 1)]
+    if os.environ.get("RANGE"):
+        lo, hi = map(float, os.environ["RANGE"].split(","))
+        todo = [q for q in todo if lo <= q[1] / 30 <= hi]
     if os.environ.get("FRAMES"):
         want = [round(float(x) * 30) for x in os.environ["FRAMES"].split(",")]
         todo = [q for q in todo if q[1] in want]
     print("SHOTS", [(n_, round(a, 2), round(b, 2)) for n_, a, b, _ in SHOTS], len(todo), "frames", flush=True)
     for n_, f, fn in todo[SHARD::SHARDS]:
-        t0, p = time.time(), os.path.join(OUT, f"{n_}_{f:05d}.webp")
+        t0, p = time.time(), os.path.join(OUT, f"{'clay' if CLAY else n_}_{f:05d}.webp")
         if not os.path.exists(p):
+            cur = n_
+            r.resolution_percentage = round(PCT * (0.75 if fn in SMALL or CLAY else 1))
             fn(f / 30)
             shoot(p)
         print("FRAME", n_, f, round(time.time() - t0, 1), flush=True)
