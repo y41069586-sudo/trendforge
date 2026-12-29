@@ -446,6 +446,8 @@ export async function writeSheet(o: {
 
 // Pictures against the sheet ----------------------------------------------
 export type Measured = {
+  /** How much of the picture is covered by shades of one single tone. */
+  tone?: number;
   picture: string;
   /** Share of pixels nobody can make out. */
   black: number;
@@ -599,9 +601,33 @@ export async function measureSheet(
           if (apart(labs[v * W + u], labs[v * W + u + 1]) > 9) edges++;
       if (edges <= 3) calm++;
     }
+  // Fifty degrees of the colour wheel are one tone: red clay, wood and warm lamp light.
+  const wheel = new Array<number>(36).fill(0);
+  let vivid = 0;
+  for (let i = 0; i + 2 < px.length; i += 3) {
+    const [r, g, b] = [px[i], px[i + 1], px[i + 2]];
+    const [top, low] = [Math.max(r, g, b), Math.min(r, g, b)];
+    const wide = top - low;
+    if (top < 31 || wide / top < 0.18) continue;
+    vivid++;
+    const turn =
+      top === r
+        ? (g - b) / wide + 6
+        : top === g
+          ? (b - r) / wide + 2
+          : (r - g) / wide + 4;
+    wheel[Math.floor((turn % 6) * 6) % 36] += wide;
+  }
+  const paint = wheel.reduce((a, b) => a + b, 0);
+  const tone = Math.max(
+    ...wheel.map((_, i) =>
+      [0, 1, 2, 3, 4].reduce((a, k) => a + wheel[(i + k) % 36], 0),
+    ),
+  );
   const n = labs.length;
   return {
     picture: name,
+    tone: two(paint ? (tone / paint) * (vivid / n) : 0),
     black: two(black / n),
     bright: two(bright / n),
     colours: Object.fromEntries(jobs.map((c, i) => [c.name, two(seen[i] / n)])),
@@ -629,6 +655,11 @@ export function offSheet(s: StyleSheet, all: Measured[]): string[] {
     if (strange.length)
       out.push(
         `${m.picture}: ${strange.map((f) => `${f.hex} covers ${Math.round(f.share * 100)} %`).join(", ")} and stands in no line of the sheet. Take a quiet tone or one of the three colours`,
+      );
+    // Pictures of hits of the same kind stay below seven tenths.
+    if ((m.tone ?? 0) > 0.82 && !/load|scene/.test(m.picture))
+      out.push(
+        `${m.picture}: ${Math.round(m.tone! * 100)} % of it are shades of one tone, floor, walls, furniture and light alike, so nothing stands out. Paint one large surface, like the lower half of the walls, tiles or the floor, in the cold or pale colour of the sheet and let one light be white`,
       );
     if (m.calm < 0.12)
       out.push(

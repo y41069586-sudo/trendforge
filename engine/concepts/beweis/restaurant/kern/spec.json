@@ -1408,16 +1408,16 @@
                   22,
                   38
                 ],
-                "floor": "b98a58",
-                "material": "WoodPlanks",
-                "wall": "a98d66",
-                "paper": "WoodPlanks",
-                "laid": "boards",
+                "floor": "76858c",
+                "material": "CeramicTiles",
+                "wall": "e6dcc6",
+                "paper": "SmoothPlastic",
+                "laid": "tiles",
                 "joinery": "rough",
-                "panel": "5d3c2a",
+                "panel": "3f6f86",
                 "ceiling": "8a6a4c",
                 "lamps": "bulbs",
-                "glow": "ffcf8a",
+                "glow": "ffe6bf",
                 "light": 1.9,
                 "power": "Main"
               }

@@ -480,6 +480,13 @@
       "for": ["concept", "critic"]
     },
     {
+      "id": "one-tone",
+      "said": "Everything is brown: wall, floor, counter, pots, dough, light. Nothing stands out and one tires of it after a minute.",
+      "rule": "A place has at least two families of colour. When the things are warm, one large surface behind them is cold or pale: tiles, a painted lower wall, the floor, daylight from outside. No picture consists of shades of one tone.",
+      "for": ["concept", "things", "critic"],
+      "check": "pictures are measured: black, foreign colours, no calm surface"
+    },
+    {
       "id": "choice-shows-what",
       "said": "At the door hang three hooks and all of them say Turn. Nobody knows what one gets.",
       "rule": "A choice shows each thing as a picture or as the thing itself, names it, and says in one line what is different afterwards. The button names the thing and not the movement.",

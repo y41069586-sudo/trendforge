@@ -189,6 +189,20 @@ test("pictures are measured: black, foreign colours, no calm surface", async () 
       ).join(""),
     );
     assert.match(offSheet(sheets.park, [busy]).join(), /hardly any calm/);
+    // Wood, clay and warm light all over: everything is brown. One blue wall helps.
+    const brown =
+      all("#7a4a28") +
+      '<rect width="500" height="300" fill="#b8763c"/><rect y="400" width="960" height="140" fill="#50301c"/>';
+    assert.match(
+      offSheet(sheets.park, [await paint("start", brown)]).join(),
+      /start: \d+ % of it are shades of one tone/,
+    );
+    const wall =
+      brown + '<rect x="480" width="480" height="300" fill="#4f7fa6"/>';
+    assert.doesNotMatch(
+      offSheet(sheets.park, [await paint("start", wall)]).join(),
+      /one tone/,
+    );
     // Two thirds black is no mood, a third is one.
     const night = (share: number) =>
       `<rect width="960" height="540" fill="#ffb648"/><rect width="960" height="${540 * share}" fill="#050505"/>`;
