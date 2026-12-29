@@ -710,6 +710,59 @@ export const wishes = (c: Concept, b: Blueprint) => ({
   line: c.pitch.length <= 90 ? c.pitch : undefined,
 });
 
+/**
+ * A second thing to do that no line and no mark ever mentions is not in the game
+ * for most players. They do the first one until they leave.
+ */
+export function callsProblems(spec: GameSpec) {
+  const calls =
+    (spec.systems.find((s) => s.id === "ui/guide")?.config.calls as
+      | { spot: string }[]
+      | undefined) ?? [];
+  const spots = new Map<string, { area: string; at: readonly number[] }>();
+  for (const { id, area } of spec.world?.rooms ?? [])
+    for (const [name, at] of Object.entries({
+      ...area?.spots,
+      ...area?.building?.spots,
+    }))
+      spots.set(name, { area: id, at: at as readonly number[] });
+  const out = calls
+    .filter((c) => !spots.has(c.spot))
+    .map((c) => `ui/guide calls: the map has no spot ${c.spot}`);
+  const start = spots.get("Arrive") ?? spots.get("Start");
+  // A story tells the next task itself.
+  if (!start || tellsWay(spec)) return out;
+  const near = (name: string) => {
+    const s = spots.get(name)!;
+    return (
+      s.area === start.area &&
+      Math.hypot(s.at[0] - start.at[0], s.at[1] - start.at[1]) < inSight
+    );
+  };
+  for (const m of spec.custom.filter((m) => m.side === "server")) {
+    const own = [...spots.keys()].filter((name) =>
+      new RegExp(`["; ]${name}["; ]`).test(JSON.stringify(m.config ?? {})),
+    );
+    if (
+      own.length &&
+      // Whatever sets a lasting goal leads by itself.
+      !/"(?:GoalAt|FocusAt)"/.test(m.source) &&
+      own.filter(near).length * 2 < own.length &&
+      !calls.some((c) => own.includes(c.spot))
+    )
+      out.push(
+        `ui/guide calls: ${m.name} is done at ${own.slice(0, 4).join(", ")}, far from where everybody arrives, and nothing tells a player so. Name its spot, a line and the second after which it calls`,
+      );
+  }
+  return out;
+}
+/** Studs in which somebody who has just arrived sees a thing by themselves. */
+const inSight = 60;
+const tellsWay = (spec: GameSpec) =>
+  spec.systems.some((s) =>
+    ["story/chapters", "story/objectives"].includes(s.id),
+  );
+
 /** What can be seen without a model: colours, distances and the promised scenarios. */
 export function reviewGame(
   c: Concept,
@@ -719,6 +772,7 @@ export function reviewGame(
   written = true,
 ) {
   const findings = spec.world ? standing(b, abilities, spec.world) : [];
+  findings.push(...callsProblems(spec));
   const { places: _, ...world } = spec.world ?? {};
   const used = JSON.stringify([
     world,
@@ -823,6 +877,7 @@ const rules = [
   "If the idea says who one IS (an ant, a shark, a toaster), player/creature is in systems with that model, its limbs named as far as they are known. Everybody sees and plays the creature, never a Roblox figure in its place.",
   "Areas get short ids without spaces. If tune names areas, use exactly the ids of ground.draw.",
   "Numbers are a design of their own: how long a round takes, what it brings, how far the next goal is. The engine plays seven days with them. Every number has to stand somewhere in the game.",
+  "More than one thing to do: ui/guide stands in systems with calls. Every thing that does not lie on the first way gets its spot, a line in the words of this world and the second of play after which it calls whoever has not found it. The first new thing comes within the second minute, then one at least every two minutes.",
   "Say honestly in open what this version does not do yet.",
   "Texts players read are in the language of the concept.",
 ];

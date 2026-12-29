@@ -1,13 +1,28 @@
 {
   "id": "ui/guide",
   "title": "Way to the goal",
-  "summary": "The world shows the way to the current goal: footprints of light on the ground that go around walls, a light at the goal that breathes and a soft tone from there. No line in the air and no marker. Shown for the first goal, later only when a player is stuck for a while. Reads the Vector3 attribute GoalAt of the player or of ReplicatedStorage.Trendforge. world/areas, story/objectives, core/rules and world/triggers stations set it. Routes have their own markers.",
+  "summary": "The world shows the way to the current goal: footprints of light on the ground that go around walls, a light at the goal that breathes and a soft tone from there. No line in the air and no marker. Shown for the first goal, later only when a player is stuck for a while. Reads the Vector3 attribute GoalAt of the player or of ReplicatedStorage.Trendforge. world/areas, story/objectives, core/rules and world/triggers stations set it. Routes have their own markers. calls: what lies away from the first way and nobody has found calls by itself after a while, with a line and the way to it, once nothing else is going on.",
   "genres": ["any"],
   "dependsOn": [],
   "config": {
     "delay": { "type": "number", "min": 5, "max": 180, "default": 20, "description": "Seconds without progress before help appears" },
     "first": { "type": "boolean", "default": true, "description": "Show the way to the very first goal at once. False for games about searching" },
     "color": { "type": "color", "default": "#a6ff4d", "description": "Color of trail and light. Take a colour of this world" },
-    "gap": { "type": "number", "min": 2, "max": 8, "default": 3.4, "description": "Studs between two footprints" }
+    "gap": { "type": "number", "min": 2, "max": 8, "default": 3.4, "description": "Studs between two footprints" },
+    "calls": {
+      "type": "list",
+      "maxItems": 8,
+      "default": [],
+      "description": "Every further thing to do that is not on the first way, in the order in which it is worth it",
+      "items": {
+        "type": "object",
+        "description": "One thing that calls",
+        "fields": {
+          "spot": { "type": "string", "maxLength": 40, "description": "Spot of the map where it can be done" },
+          "says": { "type": "string", "maxLength": 44, "description": "What one could do there, in the words of this world" },
+          "after": { "type": "number", "min": 20, "max": 900, "description": "Seconds of play after which it calls if one has not found it. The first after 60 to 90, then one every minute and a half" }
+        }
+      }
+    }
   }
 }

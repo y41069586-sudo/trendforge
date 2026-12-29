@@ -1,3 +1,4 @@
+import { roughNames } from "./detail.ts";
 import { mend, polished, unmet } from "./mend.ts";
 import { forecast, rates } from "./forecast.ts";
 import { learn, recall, guidance } from "./memory.ts";
@@ -877,6 +878,7 @@ export async function generate(
   let looked: Looked<Design> = { rounds: 0, done: false, open: [] };
   /** What a look asked for and nobody could do. */
   let unmended: string[] = [];
+  let sculpted = false;
   /** Ten minutes of a stranger, repeated once after a repair. */
   let directed: Directed | undefined;
   // Steps the game does not have yet, if nothing else is wrong with it.
@@ -1612,6 +1614,35 @@ export async function generate(
             } else design = next.design;
             if (design!.spec !== draft) {
               draft = design!.spec;
+              looked.rounds++;
+              round++;
+              continue;
+            }
+          }
+        }
+        // Whoever wrote the plan cannot sculpt. What still looks like a first try
+        // goes to the one who can, once, before the whole is compared.
+        if (studio && design && !issues.length && canSee() && !sculpted) {
+          sculpted = true;
+          const rough = roughNames(spec, design.fine);
+          if (rough.length) {
+            const mended = await mend(
+              studio,
+              design,
+              rough.map(({ name, why }) => ({
+                picture: "the thing alone",
+                seen: "It still looks like a first try",
+                why,
+                change: "Look at it alone and work it out",
+                weight: "must" as const,
+                part: "thing" as const,
+                thing: name,
+              })),
+            );
+            design = mended.design;
+            unmended.push(...mended.open);
+            if (JSON.stringify(design.spec) !== JSON.stringify(draft)) {
+              draft = design.spec;
               looked.rounds++;
               round++;
               continue;

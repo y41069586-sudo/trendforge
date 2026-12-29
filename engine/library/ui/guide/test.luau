@@ -32,4 +32,16 @@ return function(t: any)
 		t.expect(M.fade(1, 0.12 / 1.4) < 0.3).toBe(true)
 		t.expect(M.fade(1, 1.2) == 1).toBe(true)
 	end)
+	t.test("what nobody has found calls, one at a time and never twice in a row", function()
+		local calls = { { spot = "B", after = 200 }, { spot = "A", after = 100 } }
+		t.expect(M.due(calls, {}, 90, 999)).toBe(nil)
+		t.expect(M.due(calls, {}, 120, 999)).toBe(2)
+		-- Both are due: the one whose time came first.
+		t.expect(M.due(calls, {}, 300, 999)).toBe(2)
+		t.expect(M.due(calls, { [2] = true }, 300, 999)).toBe(1)
+		t.expect(M.due(calls, { [2] = true }, 120, 999)).toBe(nil)
+		-- Somebody who just had one is left alone for a while.
+		t.expect(M.due(calls, {}, 300, 10)).toBe(nil)
+		t.expect(M.due({}, {}, 300, 999)).toBe(nil)
+	end)
 end

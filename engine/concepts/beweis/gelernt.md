@@ -31,3 +31,8 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - „Morgen ist alles noch da“ wird wirklich geprüft: Der Test-Server speichert, und wer wiederkommt, ist derselbe Spieler.
 - Was etwas Dringendes sagt („Now“), steht über dem allgemeinen Ziel, auf dem Schild wie beim Wegweiser.
 - Räume über Dingen, glasierte Tassen und Riesen aus einem Körper kommen richtig an.
+
+**Ameise und Pilot (dritter Durchgang)**
+- Was es neben der ersten Aufgabe noch gibt, ruft nach einer Weile von selbst, mit einem Satz und dem Weg dorthin. Der Test-Spieler erlebte vorher ab Minute 6 nichts Neues mehr, jetzt den Keks-Ritt und die Tortenglocke.
+- An Bord eines Fahrzeugs werden auch die kleinen Dinge einzeln angeschaut, und was am Ende noch roh ist, geht an den, der es modellieren kann.
+- Eine Antwort zu Bildern gilt nur für genau diese Bilder. Ändert sich das Bild, wird neu geurteilt.

@@ -167,7 +167,7 @@ export const afterPlay = (last: boolean, dull: string[]) => ({
   pending: last ? dull.map((d) => "Ten minutes of play: " + d) : [],
 });
 /** What a designer should do about it. */
-export const cure = `In the first ten minutes something new has to come at least every ${patience.quiet / 60} minutes: another place, another thing to do, a purchase that changes what one sees or can do. A higher number, more of the same or a shorter wait is nothing new.`;
+export const cure = `In the first ten minutes something new has to come at least every ${patience.quiet / 60} minutes: another place, another thing to do, a purchase that changes what one sees or can do. A higher number, more of the same or a shorter wait is nothing new. If the game has more to do than what was done, players do not know of it: give it a line in calls of ui/guide, with its spot of the map and the second after which it calls.`;
 export const dullWish = (findings: string[]) =>
   [
     "Somebody who had never seen the game played it for ten minutes. Fix this and leave everything else as it is:",

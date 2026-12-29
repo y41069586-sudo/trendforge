@@ -41,6 +41,22 @@ function M.spread(points: { any }, gap: number, most: number): { { number } }
 	end
 	return out
 end
+-- How close somebody stands to a thing they have found.
+M.close = 18
+-- The next thing that calls: nobody knows it yet, its time has come, and the call
+-- before is a while ago.
+function M.due(calls: { any }, known: { [number]: boolean }, played: number, rest: number): number?
+	if rest < 25 then
+		return nil
+	end
+	local best: number? = nil
+	for i, call in calls do
+		if not known[i] and played >= call.after and (not best or call.after < calls[best].after) then
+			best = i
+		end
+	end
+	return best
+end
 -- One after the other lights up and fades again.
 function M.fade(i: number, now: number): number
 	local t = (now * 1.4 - i * 0.12) % 1.6

@@ -58,6 +58,7 @@ export async function mend(
     now = {
       ...now,
       cast: fitted.cast,
+      fine: [...new Set([...(now.fine ?? []), ...fitted.fine])],
       spec: dress(now.spec, fitted.cast),
     };
   }

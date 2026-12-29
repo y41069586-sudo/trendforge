@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { install, loadAbilities } from "./abilities.ts";
 import {
   Blueprint,
+  callsProblems,
   compareGame,
   designGame,
   compose,
@@ -473,4 +474,40 @@ test("a spot inside a house belongs to its thing", () => {
     },
   } as any;
   assert.equal(thingAt(spec, "House", "Work")?.name, "Bench");
+});
+
+test("a further thing to do far from the start has to call by itself", () => {
+  const spec = parseSpec(
+    JSON.parse(
+      readFileSync(
+        join(engineRoot, "concepts/beweis/ameise/kern/spec.json"),
+        "utf8",
+      ),
+    ),
+  );
+  // The core leads by itself, it sets a goal that lasts.
+  assert.deepEqual(callsProblems(spec), []);
+  const [far, area] = spec
+    .world!.rooms.flatMap((r) =>
+      Object.entries(r.area?.spots ?? {}).map(([n, at]) => [n, r, at] as const),
+    )
+    .filter(([, r]) => r.area?.spots?.Arrive)
+    .sort((a, b) => a[2][1] - b[2][1])[0];
+  assert.ok(area.area!.spots!.Arrive[1] - area.area!.spots![far][1] > 60);
+  spec.custom.push({
+    name: "SecondThing",
+    side: "server",
+    purpose: "Something else to do at the other end",
+    source: "return {}",
+    config: { places: [far] },
+  });
+  assert.match(callsProblems(spec).join(), /SecondThing is done at/);
+  const guide = spec.systems.find((s) => s.id === "ui/guide")!;
+  guide.config = {
+    ...guide.config,
+    calls: [{ spot: far, says: "Something moves over there", after: 90 }],
+  };
+  assert.deepEqual(callsProblems(spec), []);
+  (guide.config.calls as { spot: string }[])[0].spot = "Nowhere";
+  assert.match(callsProblems(spec).join(), /no spot Nowhere/);
 });

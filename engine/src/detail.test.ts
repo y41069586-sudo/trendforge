@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { castGame, figuresRequest, reviewFigures, roughOf } from "./cast.ts";
-import { lacks, roughThings, starsOf, vaulted } from "./detail.ts";
+import { lacks, roughNames, roughThings, starsOf, vaulted } from "./detail.ts";
+import { thingsOf } from "./fitting.ts";
 import type { GameSpec } from "./spec.ts";
 
 const pilot: GameSpec = JSON.parse(
@@ -85,6 +86,18 @@ test("parts somebody saw from close and found ready are no plain blocks", () => 
   // Praise for something else does not help them.
   assert.match(roughThings(spec, ["Fan"]).join(), /plain blocks/);
   assert.doesNotMatch(roughThings(spec, names).join(), /plain blocks/);
+});
+
+test("what is rough goes by its name to whoever can sculpt it", () => {
+  assert.deepEqual(roughNames(pilot), []);
+  const names = ["SeatRow", "CabinLining", "Galley", "PilotSeat"];
+  const spec = draft(...names);
+  const found = roughNames(spec).map((r) => r.name);
+  for (const name of names) assert.ok(found.includes(name), name);
+  // And all of it is tried on before anybody compares the whole game.
+  const tried = thingsOf(spec).map((t) => t.name);
+  for (const name of names) assert.ok(tried.includes(name), name);
+  assert.deepEqual(roughNames(spec, found), []);
 });
 
 test("a hull bent out of leaning plates is round, a box of plates is not", () => {

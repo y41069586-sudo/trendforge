@@ -229,6 +229,21 @@ export function vaulted(lines: readonly string[] = []): boolean {
   return leans.size >= 10;
 }
 
+/** What stands on board of a vehicle one sits in and is still made of blocks. */
+export function plainInside(spec: GameSpec): string[] {
+  const c = spec.systems.find((s) => s.id === "vehicle/deck")?.config;
+  if (c?.view !== "inside") return [];
+  const area = spec.world?.rooms.find((r) => r.id === c.deck)?.area;
+  const figures = figuresOf(spec);
+  return [
+    ...new Set(((area?.set ?? []) as Placed[]).map((p) => p.model)),
+  ].filter((m) => {
+    const lines = spec.world?.site?.models?.[m] as Line[] | undefined;
+    // Prints and stains on the floor are no furniture.
+    return !figures[m] && !vaulted(lines) && !(lines && lying(lines));
+  });
+}
+const lying = (lines: Line[]) => sizeOfModel(lines).high < 0.35;
 /** A cockpit made of many models around the seat of whoever steers. */
 function cockpit(spec: GameSpec, fine: readonly string[]): string[] {
   const c = spec.systems.find((s) => s.id === "vehicle/deck")?.config as
@@ -286,21 +301,35 @@ function cockpit(spec: GameSpec, fine: readonly string[]): string[] {
       "Flat screens sit in an old vehicle: give it a row of round instruments with needles instead (screens with show dial, each with another `of`: speed, level, height, compass, climb, power, fuel)",
     );
   // Everybody on board lives in here, plain boxes look like a draft.
-  const figures = figuresOf(spec);
-  const boxes = [
-    ...new Set(((area.set ?? []) as Placed[]).map((p) => p.model)),
-  ].filter(
-    (m) =>
-      !figures[m] &&
-      !fine.includes(m) &&
-      !vaulted(spec.world?.site?.models?.[m]),
-  );
+  const boxes = plainInside(spec).filter((m) => !fine.includes(m));
   if (boxes.length > 3)
     out.push(
       `Inside the vehicle still stand plain blocks: ${boxes.slice(0, 8).join(", ")}. Seats, walls, ceiling, doors and kitchen are soft and rounded, sculpt them`,
     );
   return out;
 }
+/** The same by name, for whoever can sculpt it. */
+export const roughNames = (
+  spec: GameSpec,
+  fine: readonly string[] = [],
+): { name: string; why: string }[] => {
+  const stars = starsOf(spec).flatMap((s) => {
+    const missing = lacks(spec, s);
+    return missing.length ? [{ name: s.name, why: missing.join("; ") }] : [];
+  });
+  const boxes = plainInside(spec).filter(
+    (m) => !fine.includes(m) && !stars.some((s) => s.name === m),
+  );
+  return [
+    ...stars,
+    ...(boxes.length > 3
+      ? boxes.map((name) => ({
+          name,
+          why: "it stands on board where everybody lives, and nobody has looked at it alone yet",
+        }))
+      : []),
+  ];
+};
 /**
  * Things players come close to that still look like a first try. How many forms
  * something has is only a guess: whoever saw a part alone and found it ready is right.

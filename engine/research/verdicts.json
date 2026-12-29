@@ -416,6 +416,20 @@
       "rule": "Crockery is smooth and glazed, SmoothPlastic with a thin rim of another colour. CeramicTiles belongs on floors and walls alone.",
       "for": ["things", "map"],
       "check": "a cup is glazed, tiles stay on floors and walls"
+    },
+    {
+      "id": "more-to-do-calls",
+      "said": "After six minutes a stranger still did the first thing, although a huge cookie, a glass bell and six rooms were there. Nothing ever said so.",
+      "rule": "Every further thing to do that lies away from the first way calls by itself after a while, with one line in the words of this world and the way to it.",
+      "for": ["concept", "critic"],
+      "check": "a further thing to do far from the start has to call by itself"
+    },
+    {
+      "id": "finding-goes-to-whoever-can",
+      "said": "Small things on board were never looked at alone, and what was found at the end went to somebody who cannot sculpt.",
+      "rule": "On board of a vehicle one lives in, the small things between the large ones are worked out as well: benches, nets, chests, lamps, levers.",
+      "for": ["things", "critic"],
+      "check": "what is rough goes by its name to whoever can sculpt it"
     }
   ]
 }

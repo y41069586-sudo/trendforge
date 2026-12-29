@@ -32,7 +32,7 @@ import {
   reviewFigures,
   type Living,
 } from "./cast.ts";
-import { countOf, starsOf } from "./detail.ts";
+import { countOf, plainInside, starsOf } from "./detail.ts";
 import { Recipe, sculptAll, unpack } from "./figures.ts";
 import { type Line, partsOf, sizeOfModel } from "./models.ts";
 import { asPlayed, type Model } from "./plain-model.ts";
@@ -325,9 +325,20 @@ export function thingsOf(spec: GameSpec): Thing[] {
     .sort((a, b) => a.order - b.order)
     .slice(0, maxThings - maxFurniture)
     .map(({ order: _, ...t }) => t);
+  // On board everything is close, also the small things between the large ones.
+  const aboard = plainInside(spec)
+    .filter((name) => !close.some((t) => t.name === name))
+    .slice(0, 12)
+    .map((name) => ({
+      name,
+      used: "stands on board, everybody lives with it",
+    }));
   return [
     ...close,
-    ...furnitureOf(spec).filter((f) => !close.some((t) => t.name === f.name)),
+    ...aboard,
+    ...furnitureOf(spec).filter(
+      (f) => ![...close, ...aboard].some((t) => t.name === f.name),
+    ),
   ];
 }
 
