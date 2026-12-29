@@ -17,6 +17,16 @@ function S:Choose(eye: Vector3)
 		lamps[i].on = on
 	end
 end
+-- Everything as it is once somebody stands here: a cut to another place, a picture.
+function S:Settle(eye: Vector3)
+	if #lamps <= S.cfg.most then
+		return
+	end
+	S:Choose(eye)
+	for _, lamp in lamps do
+		lamp.light.Brightness = if lamp.on and not lamp.light:GetAttribute("Away") then lamp.own else 0
+	end
+end
 function S:Start()
 	local map = workspace:WaitForChild("Map")
 	for _, node in map:GetDescendants() do

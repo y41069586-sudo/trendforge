@@ -181,6 +181,18 @@ function S:Show(places: { Vector3 }, seconds: number)
 	rule.FilterDescendantsInstances = out
 	rule.FilterType = Enum.RaycastFilterType.Exclude
 	local reach = math.clamp(span * 1.7 + 8, 11, 24)
+	-- Who is there turns the face to somewhere, that is the side to stand on.
+	local face = Vector3.zero
+	for _, p in Players:GetPlayers() do
+		local trunk = p.Character and p.Character.PrimaryPart
+		for _, at in if trunk then places else {} do
+			if ((trunk :: BasePart).Position - at).Magnitude < 5 then
+				face += (trunk :: BasePart).CFrame.LookVector
+				break
+			end
+		end
+	end
+	face = if face.Magnitude > 0.2 then face.Unit else face
 	local function vector(v: { number }): Vector3
 		return Vector3.new(v[1], v[2], v[3])
 	end
@@ -190,6 +202,10 @@ function S:Show(places: { Vector3 }, seconds: number)
 	end, function(w: { number }, long: number): (number, number)
 		local eye = middle + vector(w) * long
 		local share, covered = 0, 0
+		-- A ray that begins inside of something does not notice it.
+		if #workspace:GetPartBoundsInRadius(eye, 0.7) > 0 then
+			return 0, 1
+		end
 		for _, at in places do
 			local line = at - eye
 			local hit = workspace:Raycast(eye, line, rule)
@@ -202,7 +218,7 @@ function S:Show(places: { Vector3 }, seconds: number)
 				covered += if workspace:Raycast(eye, ray * 5, rule) then 1 / 15 else 0
 			end
 		end
-		return share, covered
+		return share + vector(w):Dot(face) * 0.25, covered
 	end)
 	local side = Vector3.new(-way[3], 0, way[1])
 	local eye = middle + vector(way) * far

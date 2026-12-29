@@ -57,3 +57,9 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Unter einer niedrigen Decke bleibt die Kamera nah. Vorher standen Balken, Haube und Lampen zwischen Spieler und Topf.
 - Eine Warnung steht groß auf dunklem Grund am Ding und oben auf dem Schild. Vorher war sie klein, dunkelrot auf Braun, während das Schild noch die alte Aufgabe zeigte.
 - Der Test-Spieler merkt jetzt selbst, wenn die Zahl neben dem Ziel trotz Arbeit stehen bleibt und wenn eine gesetzte Kamera nur einen Topf anstarrt.
+
+## Lampen und Schlussbilder (29.12.)
+
+- Vorschaubilder ferner Orte zeigen jetzt die Lampen, die dort hängen. Vorher waren sie schwarz, und die Regie hat an einer Dunkelheit gebessert, die kein Spieler sieht.
+- Große Momente zeigen Menschen: Die Engine sucht selbst die freie Sicht, kein Spiel rät mehr, wo die Kamera steht.
+- Wer im falschen Moment drückt, liest „zu früh“ oder „zu spät“, und was er geschafft hat, fliegt sichtbar zu dem, der es bekommt.

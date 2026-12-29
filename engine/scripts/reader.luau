@@ -244,6 +244,12 @@ return function(world: any, emulator: any)
 		if models and own_ and own_.PrimaryPart and not shot.first then
 			models:Clear(own_.PrimaryPart.Position + emulator.roblox.Vector3.new(0, 1.5, 0), shot.frame.Position, own_)
 		end
+		-- The nearest lamps shine, seen from where the picture is taken and not from
+		-- where the player last stood. Without this far places came out pitch dark.
+		local shining = client.system("world/lamps")
+		if shining then
+			shining:Settle(shot.frame.Position)
+		end
 		local parts, bodies, tags, lights = read(shot.frame.Position)
 		local drawings = {}
 		for _, p in parts do
