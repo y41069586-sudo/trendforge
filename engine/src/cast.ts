@@ -11,7 +11,7 @@ import {
   recipeProblems,
 } from "./figures.ts";
 import { loadLibrary, resolveConfig } from "./library.ts";
-import { sizeOfModel, type Line } from "./models.ts";
+import { partsOf, sizeOfModel, type Line } from "./models.ts";
 import type { Card } from "./steps.ts";
 import type { GameSpec } from "./spec.ts";
 import { storyScenes } from "./story.ts";
@@ -183,6 +183,47 @@ export function placeOf(lines: readonly Line[]) {
   const { wide, high, deep, middle } = sizeOfModel(lines);
   return `${wide} wide, ${high} high, ${deep} deep in studs, its middle at ${middle.join(", ")}`;
 }
+/**
+ * Somebody drawn out of balls and tubes for the code of one game: a head with
+ * two eyes at its front, a pair of arms beside the body, a pair of legs below.
+ */
+export function isPerson(lines: readonly Line[]) {
+  const parts = partsOf(lines);
+  const { high } = sizeOfModel(lines);
+  if (high < 2 || high > 9 || parts.length < 10) return false;
+  const low = Math.min(...parts.map((p) => p.offset[1] - p.size[1] / 2));
+  const soft = parts.filter((p) => /^(ball|egg|round)$/.test(p.form ?? ""));
+  const pair = (from: number, to: number) =>
+    soft.some(
+      (a) =>
+        a.offset[0] > 0.1 &&
+        a.offset[1] >= low + high * from &&
+        a.offset[1] <= low + high * to &&
+        a.size[1] > high * 0.12 &&
+        soft.some(
+          (b) =>
+            Math.abs(a.offset[0] + b.offset[0]) < 0.15 &&
+            Math.abs(a.offset[1] - b.offset[1]) < 0.6 &&
+            Math.abs(a.size[1] - b.size[1]) < 0.1,
+        ),
+    );
+  const face = soft.some(
+    (head) =>
+      head.form !== "round" &&
+      head.offset[1] > low + high * 0.6 &&
+      head.size[1] >= 0.5 &&
+      head.size[1] <= 2 &&
+      soft.filter(
+        (eye) =>
+          Math.max(...eye.size) <= head.size[1] * 0.4 &&
+          Math.abs(eye.offset[1] - head.offset[1]) < head.size[1] / 2 &&
+          eye.offset[2] < head.offset[2] - head.size[2] / 4 &&
+          Math.abs(eye.offset[0] - head.offset[0]) > 0.05 &&
+          Math.abs(eye.offset[0] - head.offset[0]) < head.size[0] / 2,
+      ).length >= 2,
+  );
+  return face && pair(0, 0.45) && pair(0.45, 0.8);
+}
 /** Everybody who lives, is found or carried here, and who still looks like stock. */
 export function livingOf(spec: GameSpec, planned: boolean): Living[] {
   const site = spec.world?.site;
@@ -226,6 +267,13 @@ export function livingOf(spec: GameSpec, planned: boolean): Living[] {
     }
   };
   for (const s of spec.systems) if (s.id !== id) search(s.config, s.id);
+  // Code of one game names its people in ways nobody can search for. They are
+  // known by their shape, the draft shows how they stand or sit.
+  for (const [name, lines] of Object.entries(models))
+    if (!out.has(name) && !planned && isPerson(lines)) {
+      add(name, "somebody in this game, a person seen from close", true);
+      if (out.has(name)) out.get(name)!.now = lines.slice(0, 60);
+    }
   return [...out.values()];
 }
 

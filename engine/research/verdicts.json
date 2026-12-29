@@ -519,6 +519,13 @@
       "rule": "Work that danger interrupts gets done by one person alone in a few tries. What a try has gained always outweighs what a break takes back.",
       "for": ["concept", "critic"],
       "check": "work that never gets done for somebody alone is found"
+    },
+    {
+      "id": "extras-are-people-too",
+      "said": "The eight people waiting on the rock and the guests of the restaurant had ball joints for shoulders like wooden dolls.",
+      "rule": "Everybody one sees is sculpted as one body with a face and clothes, also those who only wait, sit or walk past. Nobody is put together from balls and tubes because they are not the star.",
+      "for": ["things", "critic"],
+      "check": "people drawn out of balls and tubes for the code of a game are sculpted"
     }
   ]
 }

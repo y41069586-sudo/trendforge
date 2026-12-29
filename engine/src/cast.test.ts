@@ -8,6 +8,7 @@ import {
   castGame,
   castOf,
   dress,
+  isPerson,
   livingOf,
   momentsOf,
   reviewFigures,
@@ -86,6 +87,33 @@ test("a hunter drawn out of stiff blocks is still somebody who gets a figure", (
   });
   assert.ok(livingOf(spec, false).some((l) => l.name === "Warden"));
 });
+test("people drawn out of balls and tubes for the code of a game are sculpted", () => {
+  const side = (x: number) => [
+    `ball|${x * 0.2},5.05,-0.5|0.12,0.14,0.08|2b2622|SmoothPlastic`,
+    `round|${x},3.2,0|0.42,1.3,0.42|27405a|Fabric|0,0,${x * 7}`,
+    `round|${x * 0.38},1.25,0|0.58,2,0.6|2c333a|Fabric`,
+    `egg|${x * 0.38},0.16,-0.16|0.52,0.36,1|2b2622|SmoothPlastic`,
+  ];
+  const waiting = [
+    "egg|0,3.3,0|1.7,2.3,1.05|27405a|Fabric",
+    "egg|0,5,0|0.95,1.15,1|d9a688|SmoothPlastic",
+    ...side(-1),
+    ...side(1),
+  ] as never[];
+  assert.ok(isPerson(waiting));
+  // A lamp with two small bulbs on two legs has no face and no arms.
+  assert.ok(!isPerson(waiting.slice(0, 2)));
+  assert.ok(
+    !isPerson(waiting.filter((l) => !(l as string).startsWith("ball"))),
+  );
+  const spec = structuredClone(game);
+  spec.world!.site!.models!.WaitingJona = waiting;
+  const found = livingOf(spec, false).find((l) => l.name === "WaitingJona");
+  assert.match(found!.used, /person/);
+  assert.equal(found!.now!.length, waiting.length);
+  assert.ok(!livingOf(game, true).some((l) => /person/.test(l.used)));
+});
+
 test("a placeholder that stays is refused, so is a figure nobody asked for", () => {
   const { Foe1, ...rest } = figures.figures;
   const some = reviewFigures(
