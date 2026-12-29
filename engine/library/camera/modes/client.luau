@@ -155,10 +155,81 @@ local function closer()
 		kept, open = nil, nil
 	end
 end
+-- A moment the game shows: who is in it, from where, and when it began.
+local moment: { eye: Vector3, to: Vector3, at: Vector3, begin: number, long: number }? = nil
+-- Shows the people or things at these places for some seconds: a table everybody
+-- sits at, a guest who eats, a wall that stands. The camera finds a free view
+-- itself, so give the heads and never the thing in their middle.
+function S:Show(places: { Vector3 }, seconds: number)
+	if #places == 0 or (S.seq and S.seq:IsPlaying()) then
+		return
+	end
+	local middle, span = Vector3.zero, 0
+	for _, at in places do
+		middle += at / #places
+	end
+	for _, at in places do
+		span = math.max(span, (at - middle).Magnitude)
+	end
+	local rule = RaycastParams.new()
+	local out: { Instance } = {}
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(out, p.Character)
+		end
+	end
+	rule.FilterDescendantsInstances = out
+	rule.FilterType = Enum.RaycastFilterType.Exclude
+	local reach = math.clamp(span * 1.7 + 8, 11, 24)
+	local function vector(v: { number }): Vector3
+		return Vector3.new(v[1], v[2], v[3])
+	end
+	local way, far = S.rules.vantage(reach, function(w: { number }): number
+		local hit = workspace:Raycast(middle, vector(w) * (reach + 1), rule)
+		return if hit then (hit.Position - middle).Magnitude else reach + 1
+	end, function(w: { number }, long: number): (number, number)
+		local eye = middle + vector(w) * long
+		local share, covered = 0, 0
+		for _, at in places do
+			local line = at - eye
+			local hit = workspace:Raycast(eye, line, rule)
+			share += if not hit or (hit.Position - eye).Magnitude > line.Magnitude - 1.6 then 1 / #places else 0
+		end
+		local pose = CFrame.lookAt(eye, middle)
+		for x = -2, 2 do
+			for y = -1, 1 do
+				local ray = (pose.LookVector + pose.RightVector * x * 0.42 + pose.UpVector * y * 0.42).Unit
+				covered += if workspace:Raycast(eye, ray * 5, rule) then 1 / 15 else 0
+			end
+		end
+		return share, covered
+	end)
+	local side = Vector3.new(-way[3], 0, way[1])
+	local eye = middle + vector(way) * far
+	moment = { eye = eye, to = middle + (vector(way) * 0.86 + side * 0.1) * far, at = middle, begin = os.clock(), long = seconds }
+end
+function S:Showing(): boolean
+	return moment ~= nil
+end
 local function step(dt: number)
 	local camera = workspace.CurrentCamera
 	local root, human = body()
 	if not camera then
+		return
+	end
+	local m = moment
+	if m then
+		local t = (os.clock() - m.begin) / m.long
+		if t >= 1 or (S.seq and S.seq:IsPlaying()) then
+			moment = nil
+			if t >= 1 then
+				camera.CameraType = Enum.CameraType.Custom
+			end
+		else
+			local ease = if GuiService.ReducedMotionEnabled then 0 else t * t * (3 - 2 * t)
+			camera.CameraType = Enum.CameraType.Scriptable
+			camera.CFrame = CFrame.lookAt(m.eye:Lerp(m.to, ease), m.at)
+		end
 		return
 	end
 	if S.indoors and os.clock() - measured > 0.4 then

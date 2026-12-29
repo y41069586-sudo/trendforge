@@ -62,4 +62,27 @@ function M.under(room: number?): number?
 	end
 	return math.clamp(room * 1.1 + 1.5, 8, 15)
 end
+-- Where a camera has to stand so that people are in the picture and nothing hangs
+-- right before it. `free` says how far one gets from their middle in a direction,
+-- `sees` which share of them is seen from there (0 to 1) and how much of the picture
+-- something near covers (0 to 1).
+function M.vantage(reach: number, free: (Three) -> number, sees: (Three, number) -> (number, number)): (Three, number)
+	local best, far, most = { 0, 0.4, 1 }, math.min(reach, 8), -math.huge
+	for _, lift in { 0.3, 0.55 } do
+		for i = 0, 15 do
+			local a = i / 16 * math.pi * 2
+			local flat_ = math.cos(lift)
+			local way = { math.sin(a) * flat_, math.sin(lift), math.cos(a) * flat_ }
+			local long = math.min(reach, free(way) - 0.8)
+			if long >= 4 then
+				local seen, near = sees(way, long)
+				local worth = seen * 2 + long / reach - near * 2 - (if lift > 0.4 then 0.1 else 0)
+				if worth > most then
+					best, far, most = way, long, worth
+				end
+			end
+		end
+	end
+	return best, far
+end
 return M

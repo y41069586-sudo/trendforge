@@ -536,6 +536,9 @@ local function open(path: string, keeps: boolean?)
 		local main = self.PrimaryPart or self:FindFirstChildWhichIsA("BasePart")
 		return if main then main.CFrame else roblox.CFrame.new()
 	end
+	function methods.GetScale(self: any): number
+		return data[self].scaled or 1
+	end
 	function methods.ScaleTo(self: any, to: number)
 		assert(to > 0, "A scale is above zero")
 		local own = data[self]

@@ -469,7 +469,7 @@
     {
       "id": "shot-shows-people",
       "said": "As a reward one stares at an orange surface for eight seconds. The camera stood right above the soup.",
-      "rule": "A camera the game places shows people and what they do, with nothing closer than six studs in between. The great moment ends with what was achieved, not with a thing.",
+      "rule": "A camera the game places shows people and what they do, with nothing closer than six studs in between. The great moment ends with what was achieved, not with a thing. camera/modes:Show(heads, seconds) finds a free view on them by itself, nobody guesses a camera.",
       "for": ["concept", "things", "critic"],
       "check": "work that moves no number, and a camera that stares at a pot"
     },

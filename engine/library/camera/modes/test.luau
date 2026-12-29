@@ -44,4 +44,20 @@ return function(t: any)
 		t.expect(M.under(3)).toBe(8)
 		t.expect(M.under(9) > 11 and M.under(9) < 12).toBe(true)
 	end)
+	t.test("a moment is shown from where one sees people and nothing hangs before it", function()
+		-- A room open to the south only, with a lamp close before the eyes in the south west.
+		local function free(w: { number }): number
+			return if w[3] > 0.3 then 30 else 5.5
+		end
+		local function sees(w: { number }, long: number): (number, number)
+			return if long > 8 then 1 else 0.3, if w[1] < -0.2 then 0.6 else 0
+		end
+		local way, far = M.vantage(16, free, sees)
+		t.expect(way[3] > 0.3 and way[1] >= -0.2 and far == 16).toBe(true)
+		-- Nowhere is room: it still answers with a place.
+		local _, near = M.vantage(16, function()
+			return 2
+		end, sees)
+		t.expect(near).toBe(8)
+	end)
 end
