@@ -63,3 +63,6 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Vorschaubilder ferner Orte zeigen jetzt die Lampen, die dort hängen. Vorher waren sie schwarz, und die Regie hat an einer Dunkelheit gebessert, die kein Spieler sieht.
 - Große Momente zeigen Menschen: Die Engine sucht selbst die freie Sicht, kein Spiel rät mehr, wo die Kamera steht.
 - Wer im falschen Moment drückt, liest „zu früh“ oder „zu spät“, und was er geschafft hat, fliegt sichtbar zu dem, der es bekommt.
+- Vor großen Momenten achtet die Kamera auch auf Hüte, Köpfe und Lampen, die das Spiel selbst hineingestellt hat. Vorher stand sie drei Sekunden vor einer Schürze.
+- Ein Bild, das fast nur aus einem Farbton besteht, fällt auf. „Alles braun“ gab es im Restaurant und bei der Ameise.
+- Eine Zahl neben dem Ziel zählt alles, was gelingt, nicht nur die erste Art davon.
