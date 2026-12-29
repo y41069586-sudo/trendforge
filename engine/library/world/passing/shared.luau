@@ -235,7 +235,7 @@ end
 -- the side of the door, close enough to walk over. `reach` is half of its size.
 export type Stand = { name: string, kind: string, at: number, length: number, width: number, middle: number, side: number, reach: number, model: any }
 function M.stand(s: any, reach: number): Stand
-	local middle = s.at + s.length * 0.5
+	local middle = s.berth or s.at + s.length * 0.5
 	local side = (if s.hand and s.hand > 0 then 1 else -1) * (math.min(s.width / 2, 70) + reach)
 	return { name = s.area, kind = "place", at = middle - reach, length = reach * 2, width = (math.abs(side) + reach) * 2, middle = middle, side = side, reach = reach, model = nil }
 end

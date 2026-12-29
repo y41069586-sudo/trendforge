@@ -125,6 +125,10 @@ local function shake(n: number)
 	end
 end
 
+-- Where it comes to a stand beside a place of the map: with room to roll before it.
+local function berth(area: string, at: number, length: number): number?
+	return if area ~= "" then at + length * 0.35 else nil
+end
 -- Where it comes down next: to whoever waits on the way, then to the end of it.
 local function onward()
 	S.goal = S.last
@@ -140,13 +144,13 @@ local function begin()
 	local goal = S.cfg.goals[S.flight % n + 1]
 	S.goalInfo = goal
 	-- Nobody knows yet that the flight ends elsewhere, the tower tells it.
-	S.last = { name = if goal.bound ~= "" then goal.bound else goal.name, kind = goal.kind, at = S.cfg.distance, length = goal.length, width = goal.width, area = goal.area, hand = S.hand }
+	S.last = { name = if goal.bound ~= "" then goal.bound else goal.name, kind = goal.kind, at = S.cfg.distance, length = goal.length, width = goal.width, area = goal.area, hand = S.hand, berth = berth(goal.area, S.cfg.distance, goal.length) }
 	S.strips = { { name = "the airfield", kind = "runway", at = -200, length = 1500, width = 70 } }
 	for _, s in S.cfg.strips do
 		if s.flight > 0 and s.flight ~= S.flight % n + 1 then
 			continue
 		end
-		table.insert(S.strips, { name = s.name, kind = s.kind, at = S.cfg.distance * s.from / 100, length = s.length, width = s.width, stop = s.stop or s.visit, visit = s.visit, done = false, say = s.say, area = s.area, hand = S.hand })
+		table.insert(S.strips, { name = s.name, kind = s.kind, at = S.cfg.distance * s.from / 100, length = s.length, width = s.width, stop = s.stop or s.visit, visit = s.visit, done = false, say = s.say, area = s.area, hand = S.hand, berth = berth(s.area, S.cfg.distance * s.from / 100, s.length) })
 	end
 	table.insert(S.strips, S.last)
 	onward()
@@ -941,6 +945,7 @@ function S:Start()
 				shake(1)
 			end
 			S.net:Send("all", "deck-touch", touch)
+			S.net:Send("all", "deck-plan", plan())
 			S.Touched:Fire(touch)
 		elseif event == "stopped" then
 			local strip = S.rules.over(S.strips, f.x, f.side)

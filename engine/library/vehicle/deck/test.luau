@@ -268,6 +268,20 @@ return function(t: any)
 		s.fuel, s.y = 90, 50
 		t.expect(M.calm(s, list, 20000)).toBe(false)
 	end)
+	t.test("beside a place of the map it rolls to its berth and stands straight", function()
+		for _, at in { 9150, 9700 } do
+			local s, list = lifted()
+			local rock: any = { name = "the rock", kind = "field", at = 9000, length = 2600, width = 140, visit = true, done = false, berth = 9910 }
+			table.insert(list, 1, rock)
+			s.x, s.y, s.vx, s.vy, s.side, s.heading = at, 0.4, 88, -3, 20, 1
+			s.gear, s.gearWanted, s.throttle, s.roll, s.turn, s.pitch, s.top = 1, 1, 0, 0, 0, 2, 200
+			run(s, list, 40, { x = 0, y = 0, pilot = true, assist = 0 })
+			t.expect(s.phase).toBe("stopped")
+			t.expect(math.abs(s.x - rock.berth) < 6).toBe(true)
+			t.expect(rock.berth >= 9910).toBe(true)
+			t.expect(math.abs(s.side) < 8 and math.abs(s.heading) < 2).toBe(true)
+		end
+	end)
 	t.test("where somebody waits it comes down with a full tank too, once", function()
 		local s, list = lifted()
 		s.x, s.y, s.fuel, s.gearWanted = 2000, 200, 90, 0

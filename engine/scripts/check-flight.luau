@@ -193,6 +193,11 @@ local function flight(people: number, mend: boolean): any
 		end
 		world.tell(pilot, "stick", { x = 0, y = 0 })
 		world.run(1)
+		if f.auto.on then
+			-- Somebody alone had it hold the plane while mending.
+			press(row.auto)
+			assert(not f.auto.on, "The autopilot does not switch off")
+		end
 		press(row.auto)
 		assert(f.auto.on, "The autopilot does not switch on")
 		if row.thrust and not f.auto.thrust then

@@ -7,7 +7,7 @@ local M = {}
 -- `grip` is the share of what the wheel does that is lost, `dark` the share of the
 -- lamps on board that are out.
 export type Effect = { lift: number?, drag: number?, roll: number?, pitch: number?, leak: number?, grip: number?, dark: number? }
-export type Strip = { name: string, kind: string, at: number, length: number, width: number, stop: boolean?, visit: boolean?, done: boolean?, say: string?, area: string?, hand: number? }
+export type Strip = { name: string, kind: string, at: number, length: number, width: number, stop: boolean?, visit: boolean?, done: boolean?, say: string?, area: string?, hand: number?, berth: number? }
 export type Engine = { on: boolean, broken: boolean, rpm: number }
 export type State = {
 	x: number, y: number, side: number, vx: number, vy: number,
@@ -230,6 +230,14 @@ local function land(s: State, strips: { Strip }, c: Config): Touch
 		bounces = if before then before.bounces + 1 else 0,
 	}
 end
+-- Where it comes to a stand beside a real place. Whoever touches down too far on
+-- gets the place further on, nobody rolls past the people who wait.
+local STOPS = 11
+function M.berth(s: State, strip: Strip)
+	if strip.berth then
+		strip.berth = math.max(strip.berth, s.x + s.vx * s.vx / (2 * STOPS) + 8)
+	end
+end
 -- One step. Returns "lifted", "hopped", "touched", "stopped"
 -- or "crashed" when that happens.
 function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }, c: Config): string?
@@ -339,6 +347,22 @@ function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }
 		else
 			s.vx = math.max(0, s.vx + (push - resist - hold * weight) * dt)
 		end
+		local berth = strip and strip.berth
+		if s.flown and strip and berth and not strip.done then
+			-- It rolls to its place, slows down on the last studs and stands straight.
+			local left = berth - s.x
+			local most = math.sqrt(math.max(0, 2 * STOPS * (left - 0.5)))
+			if left < 1 then
+				s.vx = 0
+			elseif s.vx > most then
+				s.vx = most
+			else
+				s.vx = math.max(s.vx, math.min(most, 42, s.vx + 30 * dt))
+			end
+			local near = math.clamp(1 - left / 500, 0, 1)
+			s.heading -= s.heading * math.min(1, dt * 1.5 * near)
+			s.side -= math.clamp(s.side, -16, 16) * math.min(1, dt * near)
+		end
 		s.side += s.vx * math.sin(math.rad(s.heading)) * dt
 		if ay > 0 and s.pitch > 1 then
 			s.ground, s.vy, s.phase = false, 0, "flying"
@@ -384,6 +408,10 @@ function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }
 			else
 				-- The flaps on top of the wing come up by themselves and press it down.
 				s.ground, s.vy, s.phase, s.spoilersWanted = true, 0, "landed", 1
+				local strip = M.over(strips, s.x, s.side)
+				if strip then
+					M.berth(s, strip)
+				end
 			end
 		end
 	end
@@ -413,6 +441,7 @@ function M.again(strips: { Strip }, x: number, far: number): boolean
 		end
 	end
 	if last and x > last.at + last.length then
+		last.berth = if last.berth then last.berth - last.at + x + far else nil
 		last.at = x + far
 		return true
 	end
