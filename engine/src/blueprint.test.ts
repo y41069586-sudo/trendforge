@@ -503,6 +503,11 @@ test("a further thing to do far from the start has to call by itself", () => {
     config: { places: [far] },
   });
   assert.match(callsProblems(spec).join(), /SecondThing is done at/);
+  // It says itself what is to be done right now and where.
+  const second = spec.custom.at(-1)!;
+  second.source = 'return { tell = function(p) p:SetAttribute("NowAt") end }';
+  assert.deepEqual(callsProblems(spec), []);
+  second.source = "return {}";
   const guide = spec.systems.find((s) => s.id === "ui/guide")!;
   guide.config = {
     ...guide.config,

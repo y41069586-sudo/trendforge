@@ -745,8 +745,8 @@ export function callsProblems(spec: GameSpec) {
     );
     if (
       own.length &&
-      // Whatever sets a lasting goal leads by itself.
-      !/"(?:GoalAt|FocusAt)"/.test(m.source) &&
+      // Whatever sets a goal, or says what to do right now and where, leads by itself.
+      !/"(?:GoalAt|FocusAt|NowAt)"/.test(m.source) &&
       own.filter(near).length * 2 < own.length &&
       !calls.some((c) => own.includes(c.spot))
     )
