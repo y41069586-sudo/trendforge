@@ -183,6 +183,16 @@ test("values several modules share change together", () => {
   assert.equal(touched.length, 3);
   for (const m of spec.custom)
     assert.deepEqual((m.config!.roofs as string[])[0], "ffc83d");
+  // Said once for each of them it is the same change, not one that changes nothing.
+  const each = applyEdits(
+    first,
+    ["CastleView", ...touched.map((at) => String(at[1]))].map((name) => ({
+      at: ["custom", name, "config", "roofs", 0],
+      what: "Dach",
+      set: "ffc83d",
+    })),
+  );
+  assert.deepEqual(each.spec, spec);
 });
 
 test("before and after are told without a line of code", () => {

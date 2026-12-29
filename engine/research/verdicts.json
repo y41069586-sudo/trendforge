@@ -504,14 +504,14 @@
       "said": "Fold when the pot bubbles was the first step, but the sign already shouted It is rising! Stir it over a button that said Fill.",
       "rule": "In the first moments the sign keeps one single instruction, the first step a player tries themself. Alarms and events wait until that was tried. Real danger never waits.",
       "for": ["concept", "critic"],
-      "check": "the sign holds alarms back until the first try"
+      "check": "an alarm waits for the first try, danger does not"
     },
     {
       "id": "own-body-in-the-way",
       "said": "In the small chambers of the nest the ant's own legs and belly covered half of the picture.",
       "rule": "Where a wall pushes the view close to the own body, the body fades and makes room for what lies before it. Small rooms are looked at from where a player really stands.",
-      "for": ["critic", "director"],
-      "check": "a body close to the view fades by distance and reach"
+      "for": ["critic", "map"],
+      "check": "a body pushed close to the view makes room"
     }
   ]
 }

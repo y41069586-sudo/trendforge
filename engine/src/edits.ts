@@ -322,11 +322,13 @@ export function applyEdits(before: GameSpec, edits: Edit[]): Changed {
       : [at];
     try {
       const old = structuredClone(valueAt(next, at));
+      // Said once for each module that shares the value: the first one did it.
+      const done = touched.some((t) => same(t, at));
       for (const p of places) {
         change(next, p, e);
         touched.push(p);
       }
-      if (e.add === undefined && same(old, valueAt(next, at)))
+      if (e.add === undefined && !done && same(old, valueAt(next, at)))
         say("this is what already stands there");
     } catch (error) {
       say((error as Error).message);
