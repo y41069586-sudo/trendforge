@@ -27,6 +27,7 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
+local give = require("./give")
 local crews = require("./crew")
 local eyes = require("./eye")
 
@@ -437,59 +438,69 @@ for name in wanted do
 	end
 end
 -- From any place to any other, for whoever designs (src/bench.ts).
-for name in wanted do
-	local text = name:match("eye:([%-%d%._]+)$")
-	local n = {}
-	for word in (text or ""):gmatch("[^_]+") do
-		table.insert(n, tonumber(word) or 0)
-	end
-	if #n >= 6 then
-		local from, to = r.Vector3.new(n[1], n[2], n[3]), r.Vector3.new(n[4], n[5], n[6])
-		if n[7] == 1 then
-			-- Somebody stands at a place. If it lies on a thing or hangs in the air,
-			-- they stand on the ground beside it.
-			local grounds = {}
-			for turn = 0, 7 do
-				local beside = from + r.CFrame.Angles(0, turn * math.pi / 4, 0) * r.Vector3.new(0, -3, 5)
-				local ground = world.below(beside, 60)
-				table.insert(grounds, if ground then ground.Position.Y else math.huge)
-			end
-			table.sort(grounds)
-			local level = grounds[4]
-			if level < math.huge and from.Y - level > 7.5 then
-				from = r.Vector3.new(from.X, level + 5.3, from.Z)
-			end
-			from = eyes.free(world, r, from, to)
+-- After a scenario they look at what it left behind.
+local function glances()
+	for name in wanted do
+		local text = name:match("eye:([%-%d%._]+)$")
+		local n = {}
+		for word in (text or ""):gmatch("[^_]+") do
+			table.insert(n, tonumber(word) or 0)
 		end
-		-- Houses far away are not drawn for a player, so somebody has to be there.
-		local root = me.Character.HumanoidRootPart
-		local before = root.CFrame
-		-- A step behind the camera, or one would only see the inside of a head.
-		root.CFrame = r.CFrame.new(from - r.CFrame.lookAt(from, to).LookVector * 5)
-		world.run(1.2)
-		local function show()
-			-- Whoever stands right there would fill the whole picture.
-			local moved = {}
-			for _, p in world.game:GetService("Players"):GetPlayers() do
-				local body = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-				if body and (body.Position - from).Magnitude < 4.5 then
-					moved[body] = body.CFrame
-					body.CFrame -= r.Vector3.new(0, 400, 0)
+		if #n >= 6 then
+			local from, to = r.Vector3.new(n[1], n[2], n[3]), r.Vector3.new(n[4], n[5], n[6])
+			if n[7] == 1 then
+				-- Somebody stands at a place. If it lies on a thing or hangs in the air,
+				-- they stand on the ground beside it.
+				local grounds = {}
+				for turn = 0, 7 do
+					local beside = from + r.CFrame.Angles(0, turn * math.pi / 4, 0) * r.Vector3.new(0, -3, 5)
+					local ground = world.below(beside, 60)
+					table.insert(grounds, if ground then ground.Position.Y else math.huge)
+				end
+				table.sort(grounds)
+				local level = grounds[4]
+				if level < math.huge and from.Y - level > 7.5 then
+					from = r.Vector3.new(from.X, level + 5.3, from.Z)
+				end
+				from = eyes.free(world, r, from, to)
+			end
+			-- Houses far away are not drawn for a player, so somebody has to be there.
+			local root = me.Character.HumanoidRootPart
+			local before = root.CFrame
+			-- A step behind the camera, or one would only see the inside of a head.
+			root.CFrame = r.CFrame.new(from - r.CFrame.lookAt(from, to).LookVector * 5)
+			world.run(1.2)
+			local function show()
+				-- Whoever stands right there would fill the whole picture.
+				local moved = {}
+				for _, p in world.game:GetService("Players"):GetPlayers() do
+					local body = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+					if body and (body.Position - from).Magnitude < 4.5 then
+						moved[body] = body.CFrame
+						body.CFrame -= r.Vector3.new(0, 400, 0)
+					end
+				end
+				save_(name, true, r.CFrame.lookAt(from, to), true)
+				for body, at in moved do
+					body.CFrame = at
 				end
 			end
-			save_(name, true, r.CFrame.lookAt(from, to), true)
-			for body, at in moved do
-				body.CFrame = at
+			if name:match("^phone:") then
+				onPhone(show)
+			else
+				show()
 			end
+			root.CFrame = before
+			world.run(0.3)
 		end
-		if name:match("^phone:") then
-			onPhone(show)
-		else
-			show()
-		end
-		root.CFrame = before
-		world.run(0.3)
 	end
+end
+local played = false
+for name in wanted do
+	played = played or name:match("^act:") ~= nil or name:match("^film:") ~= nil
+end
+if not played then
+	glances()
 end
 -- front: the first picture with its button. load:<percent>: the picture that stands
 -- while the game loads. Both also as phone:front and phone:load:<percent>.
@@ -874,8 +885,8 @@ for _, plan in acts do
 			pass(step.seconds or 1)
 		elseif act == "send" then
 			world.tell(p, step.at, step.data)
-		elseif act == "give" and step.attribute == "Coins" then
-			world.system("economy/currency"):Earn(p, "Coins", step.value)
+		elseif act == "give" then
+			give(world, p, step.attribute, step.value)
 		elseif act == "go" or act == "use" or act == "touch" then
 			local goal = known[step.at] or find(step.at)
 			-- Somebody stands on a thing, but inside of a place that is only marked.
@@ -964,6 +975,9 @@ for _, plan in acts do
 		save_(`act:{n}@{t}`, world.workspace.CurrentCamera.CameraType ~= r.Enum.CameraType.Scriptable)
 	end
 	world.run(6)
+end
+if played then
+	glances()
 end
 -- scene:<name>@<tenths>: a scene of the game on its own stage, with its own camera.
 local shows = {}

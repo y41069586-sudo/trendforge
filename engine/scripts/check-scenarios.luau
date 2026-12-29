@@ -6,6 +6,7 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
+local give = require("./give")
 local r = emulator.roblox
 local Vector3 = r.Vector3
 local rooms = (serde.decode("json", fs.readFile(process.args[3])).world or { rooms = {} } :: any).rooms
@@ -85,31 +86,7 @@ local function play(s: any, without: string?): (boolean, string)
 					world.leave(p)
 					people[step.who] = nil
 				elseif act == "give" then
-					-- What a player normally earns first, so a scenario starts where it matters.
-					local what = step.attribute
-					if what == "Find" then
-						local pens = world.system("economy/collection")
-						assert(pens.cfg.kinds[step.value], "There is no kind " .. tostring(step.value))
-						pens:Carry(p, { kind = step.value })
-					elseif what == "Owned" then
-						assert(world.system("economy/collection"):Add(p, { kind = step.value }), "The pen took nothing")
-					elseif what == "Power" then
-						assert(world.system("player/training"):Add(p, step.value), "Power was not given")
-					else
-						local money = world.system("economy/currency")
-						local before = p:GetAttribute(what)
-						if money then
-							money:Grant(p, what, step.value, function()
-								return true
-							end)
-							assert((money:Balance(p, what) or 0) >= step.value, what .. " was not given")
-						end
-						-- Only coins show themselves. Everything else a game counts in an attribute.
-						if p:GetAttribute(what) == before then
-							assert(before == nil or type(before) == "number", what .. " is no count")
-							p:SetAttribute(what, (before or 0) + step.value)
-						end
-					end
+					give(world, p, step.attribute, step.value)
 					world.run(0.1)
 				elseif act == "send" then
 					world.tell(p, step.at, step.data)

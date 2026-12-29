@@ -590,8 +590,8 @@ for _, thing in world.game:GetService("CollectionService"):GetTagged("Skin") do
 	end
 	-- Whoever steers it puts it back at once, so nothing else runs in between.
 	local home, on = lead.CFrame, {}
-	for _, part in place:GetChildren() do
-		if part:IsA("MeshPart") and (part.Name == name .. "_Skinned" or part.Name == "Figure" and (part.Position - thing.Position).Magnitude < 12) then
+	for _, f in client.system("world/skin").followers do
+		for _, part in if f.thing == thing then f.parts else {} do
 			on[part] = home:PointToObjectSpace(part.Position)
 		end
 	end

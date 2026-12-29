@@ -13,6 +13,7 @@ local queue: { { thing: Instance, reach: number } } = {}
 -- go wherever the parts below them go, and out of sight together with them.
 type Follower = { lead: BasePart, thing: BasePart, off: CFrame, last: CFrame, clear: boolean, parts: { BasePart }, move: (CFrame) -> () }
 local followers: { Follower } = {}
+S.followers = followers
 local function follow(lead: BasePart, thing: BasePart, parts: { BasePart }, move: (CFrame) -> ())
 	table.insert(followers, { lead = lead, thing = thing, off = lead.CFrame:ToObjectSpace(thing.CFrame), last = lead.CFrame, clear = false, parts = parts, move = move })
 end
