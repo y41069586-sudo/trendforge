@@ -35,4 +35,5 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 **Ameise und Pilot (dritter Durchgang)**
 - Was es neben der ersten Aufgabe noch gibt, ruft nach einer Weile von selbst, mit einem Satz und dem Weg dorthin. Der Test-Spieler erlebte vorher ab Minute 6 nichts Neues mehr, jetzt den Keks-Ritt und die Tortenglocke.
 - An Bord eines Fahrzeugs werden auch die kleinen Dinge einzeln angeschaut, und was am Ende noch roh ist, geht an den, der es modellieren kann.
+- Ein Ruf wird wiederholt, bis man das Ding wirklich benutzt hat, und führt er ins Leere, meldet das der Test-Spieler. Ein Freund, der nur danebensteht, hält keine Hilfe mehr auf.
 - Eine Antwort zu Bildern gilt nur für genau diese Bilder. Ändert sich das Bild, wird neu geurteilt.

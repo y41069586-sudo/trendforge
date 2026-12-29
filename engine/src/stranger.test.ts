@@ -158,3 +158,11 @@ test(
     }
   },
 );
+
+test("a call that leads to nothing is found", () => {
+  const v = {
+    ...steady,
+    empty: [{ at: 330, what: "Something shines under the bell" }],
+  };
+  assert.match(reviewVisits([v, v]).join(), /At 5:30 "Something shines/);
+});

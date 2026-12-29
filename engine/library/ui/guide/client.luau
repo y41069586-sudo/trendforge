@@ -100,8 +100,9 @@ function S:Start()
 		if beat % 3 ~= 0 then
 			continue
 		end
-		local during = player:GetAttribute("Now") ~= nil
-		local urgent = player:GetAttribute(if during then "NowAt" else "FocusAt")
+		local call = player:GetAttribute("CallAt")
+		local during = call ~= nil or player:GetAttribute("Now") ~= nil
+		local urgent = call or player:GetAttribute(if during then "NowAt" else "FocusAt")
 		local at = urgent or (if during then nil else player:GetAttribute("GoalAt") or root:GetAttribute("GoalAt"))
 		local character = player.Character
 		local body = character and character:FindFirstChild("HumanoidRootPart")

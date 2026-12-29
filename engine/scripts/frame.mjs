@@ -52,53 +52,67 @@ const looks = [
   { shirt: "9b5cff", hair: "2b2f3a", skin: "8a5a3c" },
   { shirt: "ff8fc4", hair: "6a3a20" },
 ];
+// Heads are round in Roblox and hair is no lid: seen from behind, as one sees
+// oneself, a box fills the picture and says nothing.
+const rounded = [
+  ["box|0,4.65,0|1.3,1.3,1.3|", "round|0,4.65,0|1.28,1.3,1.28|"],
+  ["box|0,5.25,0.08|1.5,0.5,1.5|", "egg|0,5.05,0.08|1.56,1.16,1.56|"],
+  ["box|0,4.8,0.62|1.5,1,0.4|", "egg|0,4.72,0.34|1.48,1.34,1.1|"],
+  ["box|0,5.6,0|2.3,0.25,2.3|", "round|0,5.5,0|2.2,0.18,2.2|"],
+  ["box|0,6.1,0|1.5,1,1.5|", "round|0,5.8,0|1.42,0.74,1.42|"],
+];
+const softer = (lines) =>
+  lines.map((l) => {
+    const one = rounded.find(([from]) => l.startsWith(from));
+    return one ? l.replace(...one) : l;
+  });
 const people = m.figures ?? (m.people ?? []).map((at) => ({ at }));
 const extra = people.flatMap(({ at, big = 1, waves = false }, i) =>
-  partsOf(drawKit({ kind: "figure", waves, ...looks[i % looks.length] })).map(
-    (p) => {
-      // Whoever walks swings a leg and the arm of the other side.
-      const side = Math.sign(p.offset[0]);
-      const limb = p.offset[1] < 2 ? 2 : Math.abs(p.offset[0]) > 1.2 ? 4 : 0;
-      const lean = limb
-        ? (m.strides?.[i] ?? 0) * side * (limb === 2 ? 1 : -1)
-        : 0;
-      const [cos, sin] = [Math.cos(lean), Math.sin(lean)];
-      const body = at.slice(3);
-      const r = [0, 1, 2].flatMap((k) => [
-        body[k * 3],
-        body[k * 3 + 1] * cos + body[k * 3 + 2] * sin,
-        body[k * 3 + 2] * cos - body[k * 3 + 1] * sin,
-      ]);
-      const [x, y, z] = p.offset;
-      const swung = [
-        x,
-        limb + (y - limb) * cos - z * sin,
-        (y - limb) * sin + z * cos,
-      ];
-      const spot = mul(
-        body,
-        swung.map((v) => v * big),
-      ).map((v, k) => v + at[k] - (k === 1 ? 3 * big : 0));
-      const {
-        shape,
-        size,
-        rotation: q,
-      } = pose(
-        p.form,
-        p.size.map((v) => v * big),
-        p.tilt,
-      );
-      const own = [0, 1, 2].map((k) => mul(r, q.slice(k * 3, k * 3 + 3)));
-      return {
-        name: "Person",
-        size,
-        cframe: [...spot, ...[0, 1, 2].flatMap((k) => own.map((o) => o[k]))],
-        color: p.color,
-        material: p.material ?? "SmoothPlastic",
-        shape: p.form === "egg" ? "Egg" : shape,
-      };
-    },
-  ),
+  partsOf(
+    softer(drawKit({ kind: "figure", waves, ...looks[i % looks.length] })),
+  ).map((p) => {
+    // Whoever walks swings a leg and the arm of the other side.
+    const side = Math.sign(p.offset[0]);
+    const limb = p.offset[1] < 2 ? 2 : Math.abs(p.offset[0]) > 1.2 ? 4 : 0;
+    const lean = limb
+      ? (m.strides?.[i] ?? 0) * side * (limb === 2 ? 1 : -1)
+      : 0;
+    const [cos, sin] = [Math.cos(lean), Math.sin(lean)];
+    const body = at.slice(3);
+    const r = [0, 1, 2].flatMap((k) => [
+      body[k * 3],
+      body[k * 3 + 1] * cos + body[k * 3 + 2] * sin,
+      body[k * 3 + 2] * cos - body[k * 3 + 1] * sin,
+    ]);
+    const [x, y, z] = p.offset;
+    const swung = [
+      x,
+      limb + (y - limb) * cos - z * sin,
+      (y - limb) * sin + z * cos,
+    ];
+    const spot = mul(
+      body,
+      swung.map((v) => v * big),
+    ).map((v, k) => v + at[k] - (k === 1 ? 3 * big : 0));
+    const {
+      shape,
+      size,
+      rotation: q,
+    } = pose(
+      p.form,
+      p.size.map((v) => v * big),
+      p.tilt,
+    );
+    const own = [0, 1, 2].map((k) => mul(r, q.slice(k * 3, k * 3 + 3)));
+    return {
+      name: "Person",
+      size,
+      cframe: [...spot, ...[0, 1, 2].flatMap((k) => own.map((o) => o[k]))],
+      color: p.color,
+      material: p.material ?? "SmoothPlastic",
+      shape: p.form === "egg" ? "Egg" : shape,
+    };
+  }),
 );
 const eye = c.slice(0, 3),
   ahead = [-c[5], -c[8], -c[11]];

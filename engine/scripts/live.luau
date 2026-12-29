@@ -892,7 +892,7 @@ for _, plan in acts do
 		local ends = (first :: number) + times[#times] / 10
 		local idle = 0
 		while world.now < ends do
-			local goal = me:GetAttribute("NowAt") or me:GetAttribute("FocusAt") or me:GetAttribute("GoalAt")
+			local goal = me:GetAttribute("CallAt") or me:GetAttribute("NowAt") or me:GetAttribute("FocusAt") or me:GetAttribute("GoalAt")
 			if crew and crew.deck:Aboard(me) then
 				crew.help(me, 0.1)
 				pass(0.1)

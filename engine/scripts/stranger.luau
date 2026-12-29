@@ -256,7 +256,7 @@ local function target(): (any, any)
 		end
 		aside = nil
 	end
-	local at = p:GetAttribute("NowAt") or p:GetAttribute("FocusAt") or p:GetAttribute("GoalAt") or root:GetAttribute("GoalAt")
+	local at = p:GetAttribute("CallAt") or p:GetAttribute("NowAt") or p:GetAttribute("FocusAt") or p:GetAttribute("GoalAt") or root:GetAttribute("GoalAt")
 	if not at then
 		local spot, thing = search(here)
 		if spot then
@@ -345,6 +345,22 @@ end
 local wallet: { number } = {}
 local goals: { { at: number, what: string } } = {}
 local same, since, stuck = "", 0, { seconds = 0, goal = "", at = 0 }
+-- A line called them somewhere: what they met there.
+local empty: { { at: number, what: string } } = {}
+local called = { at = nil :: any, what = "", since = nil :: number?, had = 0 }
+local function answered()
+	local at = p:GetAttribute("CallAt")
+	if called.at and called.since and at ~= called.at and clock() - called.since >= 8 then
+		table.insert(empty, { at = called.since, what = called.what })
+	end
+	if at ~= called.at then
+		called = { at = at, what = tostring(p:GetAttribute("Call")), since = nil, had = 0 }
+	end
+	-- Something done or read there for the first time is an answer.
+	if at and (at - p.Character.PrimaryPart.Position).Magnitude < 18 and (not called.since or called.had ~= #log + #news) then
+		called.since, called.had = clock(), #log + #news
+	end
+end
 local tick_ = 0
 while world.now - begin < longest do
 	tick_ += 1
@@ -354,6 +370,7 @@ while world.now - begin < longest do
 			table.insert(wallet, coins())
 		end
 	end
+	answered()
 	-- The longest time in which the goal stays and nothing answers.
 	if goalText ~= same then
 		same, since = goalText, clock()
@@ -580,4 +597,5 @@ print("RISEBRICK_STRANGER " .. serde.encode("json", {
 	deeds = log,
 	cues = cues,
 	goals = goals,
+	empty = empty,
 }))

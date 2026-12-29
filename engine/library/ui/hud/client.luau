@@ -291,14 +291,16 @@ function S:Start()
 		local source: Instance = if type(own) == "string" and own ~= "" then player else root
 		-- Something urgent takes the card for a while without fighting over it. A
 		-- moment such as a ride wins over what the main action keeps saying.
-		local moment = player:GetAttribute("Now")
+		-- A call of ui/guide comes only while nothing new is being said.
+		local call = player:GetAttribute("Call")
+		local moment = call or player:GetAttribute("Now")
 		local during = type(moment) == "string" and moment ~= ""
 		local focus = if during then moment else player:GetAttribute("Focus")
 		local urgent = type(focus) == "string" and focus ~= ""
 		local text = if urgent then focus :: string else tostring(source:GetAttribute("Objective") or "")
 		local more = tostring((
 				if during
-					then player:GetAttribute("NowHint")
+					then (if call then nil else player:GetAttribute("NowHint"))
 					elseif urgent then player:GetAttribute("FocusHint")
 					else source:GetAttribute("Hint")
 			) or "")

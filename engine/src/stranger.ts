@@ -17,6 +17,11 @@ export const Visit = z.object({
   deeds: z.array(At).or(z.record(z.string(), z.never()).transform(() => [])),
   goals: z.array(At).or(z.record(z.string(), z.never()).transform(() => [])),
   stuck: z.object({ seconds: z.number(), goal: z.string(), at: z.number() }),
+  /** Where a call led them and nothing was to be done. */
+  empty: z
+    .array(At)
+    .or(z.record(z.string(), z.never()).transform(() => []))
+    .optional(),
   purchases: z.number(),
   walking: z.number(),
   waiting: z.number(),
@@ -154,6 +159,11 @@ export function reviewVisits(visits: Visit[]): string[] {
     found.push({
       lost: seconds,
       text: `From ${clock(at)} on nothing answers for ${Math.round(seconds)} s while the goal says "${goal}".`,
+    });
+  for (const { at, what } of v.empty ?? [])
+    found.push({
+      lost: patience.quiet / 2,
+      text: `At ${clock(at)} "${what}" calls them, they walk there and stand before it, but nothing can be done and nothing says why. The thing has to say what it waits for, and to wait less while somebody stands there.`,
     });
   return found
     .sort((a, b) => b.lost - a.lost)

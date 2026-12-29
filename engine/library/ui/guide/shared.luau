@@ -43,6 +43,10 @@ function M.spread(points: { any }, gap: number, most: number): { { number } }
 end
 -- How close somebody stands to a thing they have found.
 M.close = 18
+-- How near to its spot the prompt of a thing hangs.
+M.hand = 14
+-- How often a line began until it is no news any more.
+M.old = 4
 -- The next thing that calls: nobody knows it yet, its time has come, and the call
 -- before is a while ago.
 function M.due(calls: { any }, known: { [number]: boolean }, played: number, rest: number): number?

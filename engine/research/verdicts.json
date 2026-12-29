@@ -430,6 +430,13 @@
       "rule": "On board of a vehicle one lives in, the small things between the large ones are worked out as well: benches, nets, chests, lamps, levers.",
       "for": ["things", "critic"],
       "check": "what is rough goes by its name to whoever can sculpt it"
+    },
+    {
+      "id": "waiting-is-answered",
+      "said": "The game called me to the glass bell. I stood before it for a quarter of a minute, nothing could be done and nothing told me why.",
+      "rule": "Whatever opens only now and then says what one waits for as soon as somebody stands before it, and opens sooner for them.",
+      "for": ["concept", "critic"],
+      "check": "a call that leads to nothing is found"
     }
   ]
 }
