@@ -457,7 +457,7 @@
       "said": "The ground is one even grey and the sky one flat blue, like a room with painted walls.",
       "rule": "The sky has clouds of its own weather, and grass or earth carry tufts, pebbles and worn places. clouds of world/atmosphere fits the mood: few on a clear day, nearly closed before a storm or in horror.",
       "for": ["concept", "map", "critic"],
-      "check": "natural ground always carries a drawing and every open sky has clouds"
+      "check": "large squares outside are paved, lawns and earth are never a bare sheet"
     },
     {
       "id": "number-moves",

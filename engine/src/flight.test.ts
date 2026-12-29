@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { describe } from "node:test";
 import { writeProject } from "./build.ts";
-import { flightGate, rojoGate } from "./gates.ts";
+import { clientGate, flightGate, rojoGate } from "./gates.ts";
 import { siteProblems } from "./site.ts";
 import { parseSpec, Scenario, type GameSpec } from "./spec.ts";
 import { workspaceFor } from "./world.ts";
@@ -21,17 +27,25 @@ const core = (from = "pilot/spiele/keep-it-flying-kern"): GameSpec =>
   );
 const deckOf = (spec: GameSpec) =>
   spec.world!.rooms.find((r) => r.area?.role === "deck")!;
-const flown = (spec: GameSpec) => {
+/** Builds the game, may change a file of it, and lets one check run. */
+const checked = (
+  spec: GameSpec,
+  gate = flightGate,
+  spoil?: (project: string) => void,
+) => {
   const dir = mkdtempSync(join(tmpdir(), "risebrick-flight-"));
   try {
     const result = writeProject(spec, join(dir, "project"));
+    spoil?.(join(dir, "project"));
     const place = rojoGate(result);
     assert.ok(place.ok, place.findings.join("\n"));
-    return flightGate(result);
+    return gate(result);
   } finally {
     rmSync(dir, { recursive: true });
   }
 };
+
+const flown = (spec: GameSpec) => checked(spec);
 
 describe("flying together", { concurrency: true }, () => {
   test("the floor of a vehicle only marks where it is, the drawn one carries", () => {
@@ -97,5 +111,21 @@ describe("flying together", { concurrency: true }, () => {
     const lining = shut.world!.site!.models!.LiningDoor as string[];
     lining.push("box|-4.9,2.8,6|0.3,5.4,3.6|f2b632|Metal");
     assert.match(flown(shut).findings.join("\n"), /The door leads nowhere/);
+  });
+
+  test("what moves in play takes its surface along", () => {
+    const good = checked(core("beweis/pilot/kern"), clientGate);
+    assert.ok(good.ok, good.findings.join("\n"));
+    // The same plane, but nothing drawn follows the part below it.
+    const left = checked(core("beweis/pilot/kern"), clientGate, (project) => {
+      const file = readdirSync(project, { recursive: true, encoding: "utf8" })
+        .filter((f) => /skin/.test(f) && f.endsWith(".luau"))
+        .map((f) => join(project, f))
+        .find((f) => readFileSync(f, "utf8").includes("function S:Trail()"))!;
+      const source = readFileSync(file, "utf8");
+      const still = "function S:Trail()\n\tif true then return end";
+      writeFileSync(file, source.replace("function S:Trail()", still));
+    });
+    assert.match(left.findings.join("\n"), /its surface stays where it was/);
   });
 });
