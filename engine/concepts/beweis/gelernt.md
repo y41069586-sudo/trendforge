@@ -66,3 +66,6 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Vor großen Momenten achtet die Kamera auch auf Hüte, Köpfe und Lampen, die das Spiel selbst hineingestellt hat. Vorher stand sie drei Sekunden vor einer Schürze.
 - Ein Bild, das fast nur aus einem Farbton besteht, fällt auf. „Alles braun“ gab es im Restaurant und bei der Ameise.
 - Eine Zahl neben dem Ziel zählt alles, was gelingt, nicht nur die erste Art davon.
+- Ein verspätetes Bild wird noch einmal gezeichnet und ist nie ein Fehler des Spiels. Vorher ging die Ameise deswegen zurück an den Architekten.
+- Wird eine Textliste bei einer Reparatur länger, meldet die Prüfung das. Vorher blieb der Sturm im Restaurant stumm.
+- Am Anfang steht nur eine Anweisung auf dem Schild, Alarme warten auf den ersten Versuch. In engen Räumen macht der eigene Körper Platz.
