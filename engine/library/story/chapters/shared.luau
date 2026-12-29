@@ -76,4 +76,8 @@ function M.meant(only: string, brought: { any }): boolean
 	end
 	return false
 end
+-- Whoever walks on puts the paper away, it must not cover what comes next.
+function M.walked(studs: number?): boolean
+	return studs ~= nil and studs > 9
+end
 return M

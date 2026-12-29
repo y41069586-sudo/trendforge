@@ -16,6 +16,7 @@ import {
   patience,
   playTen,
   reviewVisits,
+  treadsOf,
   type Visit,
 } from "./stranger.ts";
 
@@ -158,6 +159,22 @@ test(
     }
   },
 );
+
+test("work that never gets done for somebody alone is found", () => {
+  const push = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ at: 170 + i * 8, what: "Push" }));
+  const goals = [
+    { at: 10, what: "Take the key" },
+    { at: 166, what: "Push the car to the lift" },
+  ];
+  const alone = { ...visit([5]), minutes: 6, goals };
+  assert.deepEqual(treadsOf({ ...alone, deeds: push(4) }), []);
+  const treads = treadsOf({ ...alone, deeds: push(23) });
+  assert.equal(treads.length, 1);
+  const found = reviewVisits([{ ...alone, treads }, alone]).join("\n");
+  assert.match(found, /alone does 23 x "Push" for "Push the car/);
+  assert.match(found, /outweigh what a break takes back/);
+});
 
 test("a call that leads to nothing is found", () => {
   const v = {

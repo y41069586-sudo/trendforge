@@ -429,6 +429,13 @@ while world.now - begin < longest do
 		end
 	end
 	answered()
+	-- A paper is read and put away before anybody walks on.
+	local paper = client.gui:FindFirstChild("Note")
+	local shut = paper and paper:FindFirstChild("Shut", true)
+	if shut then
+		world.run(between(2, 3.5))
+		shut.Activated.fire()
+	end
 	-- The longest time in which the goal stays and nothing answers.
 	if goalText ~= same then
 		same, since = goalText, clock()

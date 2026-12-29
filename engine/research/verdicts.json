@@ -512,6 +512,13 @@
       "rule": "Where a wall pushes the view close to the own body, the body fades and makes room for what lies before it. Small rooms are looked at from where a player really stands.",
       "for": ["critic", "map"],
       "check": "a body pushed close to the view makes room"
+    },
+    {
+      "id": "alone-gets-done",
+      "said": "Alone in the park somebody pushed the car 23 times, let go each time the watchman came, and it rolled back as far as it had come.",
+      "rule": "Work that danger interrupts gets done by one person alone in a few tries. What a try has gained always outweighs what a break takes back.",
+      "for": ["concept", "critic"],
+      "check": "work that never gets done for somebody alone is found"
     }
   ]
 }

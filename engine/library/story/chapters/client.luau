@@ -7,11 +7,16 @@ local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 local S = {} :: any
 local open: ScreenGui? = nil
+local readAt: Vector3? = nil
 local notes: { any } = {}
 local thread: { Part } = {}
 local folder: Folder
 local tally: any = {}
 
+local function here(): Vector3?
+	local body = player.Character and player.Character.PrimaryPart
+	return body and body.Position
+end
 local function screen(name: string, order: number): ScreenGui
 	local gui = Instance.new("ScreenGui")
 	gui.Name = name
@@ -49,7 +54,7 @@ end
 function S:Close()
 	if open then
 		open:Destroy()
-		open = nil
+		open, readAt = nil, nil
 	end
 end
 -- A sheet of paper. In first person the mouse is caught, a modal button frees it.
@@ -85,7 +90,8 @@ function S:Read(title: string, words: string)
 	local shut = button(page, "Shut", S.style:Words("Put away"), UDim2.new(0.5, -80, 1, -58), UDim2.fromOffset(160, 44), true, function()
 		S:Close()
 	end)
-	shut.Modal = true;
+	shut.Modal = true
+	readAt = here();
 	(open :: ScreenGui).Parent = player:WaitForChild("PlayerGui")
 	S.feel:Cue("tick")
 end
@@ -287,6 +293,7 @@ function S:Init(cfg: any, ctx: any)
 	S.loading = ctx.systems["ui/loading"]
 	S.menu = ctx.systems["ui/menu"]
 	S.notify = ctx.systems["ui/notify"]
+	S.rules = ctx.shared["story/chapters"]
 	folder = Instance.new("Folder")
 	folder.Name = "StoryThread"
 	folder.Parent = workspace
@@ -354,6 +361,10 @@ function S:Start()
 	RunService.Heartbeat:Connect(function()
 		if tally.gui.Enabled and os.clock() > tally.till then
 			tally.gui.Enabled = false
+		end
+		local now = here()
+		if S.rules.walked(if readAt and now then (now - readAt).Magnitude else nil) then
+			S:Close()
 		end
 	end)
 end

@@ -38,6 +38,8 @@ export const Visit = z.object({
     )
     .or(z.record(z.string(), z.never()).transform(() => []))
     .optional(),
+  /** Work of a story that somebody alone who gets disturbed does over and over. */
+  treads: z.array(At.extend({ to: z.number(), task: z.string() })).optional(),
   purchases: z.number(),
   walking: z.number(),
   waiting: z.number(),
@@ -58,6 +60,8 @@ export const patience = {
   stuck: 45,
   /** Seconds of work after which the number beside the goal has to have moved. */
   counter: 150,
+  /** Times and seconds of the same work for one task of a story. */
+  tread: { times: 10, seconds: 90 },
   findings: 3,
 };
 const clock = (s: number) =>
@@ -125,16 +129,37 @@ function visit(
   });
 }
 /** Two strangers, so that one unlucky throw is not taken for a rule. */
-export const playTen = (
+export async function playTen(
   place: string,
   spec: GameSpec,
   minutes = patience.minutes,
-) =>
-  Promise.all(
-    [1, 2].map((seed) =>
-      visit(place, friendsIn(spec), seed, minutes, tells(spec)),
-    ),
-  );
+) {
+  const story = tells(spec);
+  const [first, second, alone] = await Promise.all([
+    visit(place, friendsIn(spec), 1, minutes, story),
+    visit(place, friendsIn(spec), 2, minutes, story),
+    // The two above know the way through a story. Somebody alone who lets go when
+    // danger comes shows whether the work can be done at all.
+    ...(story ? [visit(place, 0, 1, minutes, false)] : []),
+  ]);
+  if (alone) first.treads = treadsOf(alone);
+  return [first, second];
+}
+/** Tasks at which the same work is done again and again and does not get done. */
+export function treadsOf(v: Visit) {
+  const { times, seconds } = patience.tread;
+  return v.goals.flatMap((goal, i) => {
+    const to = v.goals[i + 1]?.at ?? v.minutes * 60;
+    const count = new Map<string, number>();
+    for (const d of v.deeds)
+      if (d.at >= goal.at && d.at < to)
+        count.set(d.what, (count.get(d.what) ?? 0) + 1);
+    const [what, n] = [...count].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
+    return n >= times && to - goal.at >= seconds
+      ? [{ at: goal.at, to, what: `${n} x "${what}"`, task: goal.what }]
+      : [];
+  });
+}
 
 export type Gap = { from: number; to: number };
 export function gaps(v: Visit): Gap[] {
@@ -189,6 +214,11 @@ export function reviewVisits(visits: Visit[]): string[] {
     found.push({
       lost: v.counter.seconds,
       text: `The line beside the goal says "${v.counter.what}" and does not move for ${Math.round(v.counter.seconds)} s from ${clock(v.counter.at)} on, though they did ${v.counter.deeds} things meanwhile. Everything that serves this goal has to count, the first time within a minute, and one has to see where it goes.`,
+    });
+  for (const { at, to, what, task } of visits.flatMap((x) => x.treads ?? []))
+    found.push({
+      lost: to - at,
+      text: `From ${clock(at)} to ${clock(to)} somebody alone does ${what} for "${task}" and does not get done, because they let go whenever danger comes. What a try has gained has to outweigh what a break takes back.`,
     });
   // One wrong shot is wrong for everybody, so both of them are asked.
   const shots = new Map<string, (typeof found)[number]>();
