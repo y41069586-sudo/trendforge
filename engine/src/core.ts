@@ -4,6 +4,7 @@
  * is built around it and the engine puts every approved part back in place, so
  * nobody has to hope that it survived.
  */
+import { isDeepStrictEqual } from "node:util";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Kept } from "./abilities.ts";
@@ -210,6 +211,8 @@ function opened(was: Area, now: Area): Area {
     ...was,
     // Where people began may become a place on the way, the whole game begins elsewhere.
     ...(was.role === "start" ? { role: now.role } : {}),
+    // Ground of the whole game may touch its edge.
+    ...(now.adjoins ? { adjoins: true } : {}),
     ...(was.set ? { set } : {}),
     ...(was.spots ? { spots: { ...now.spots, ...was.spots } } : {}),
     ...(was.building
@@ -363,12 +366,15 @@ export function reviewGrown(b: Blueprint, core: Core): string[] {
       : []),
   ];
 }
+/** The order of fields and fields without a value say nothing. */
+const plain = (v: unknown): unknown =>
+  v === undefined ? v : (JSON.parse(JSON.stringify(v)) as unknown);
 export const lostFrom = (core: Core, spec: GameSpec) =>
   broken({ what: "core", at: core.at }, core.spec, spec)
     .filter((at) => {
       const now = valueAt(spec, at);
       const may = grown(at, valueAt(core.spec, at), now, spec, core.spec);
-      return JSON.stringify(may) !== JSON.stringify(now);
+      return !isDeepStrictEqual(plain(may), plain(now));
     })
     .map((at) => "The approved core changed at " + spell(at));
 

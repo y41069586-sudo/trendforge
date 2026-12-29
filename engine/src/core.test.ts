@@ -265,6 +265,8 @@ test("a core that begins in the air may begin on the ground in the whole game, i
   Object.assign(deck.config, { aloft: 0, distance: 44000, stay: true });
   const rock = more.world!.rooms.find((r) => r.id === "Rock")!;
   rock.area!.role = "landmark";
+  const plane = more.world!.rooms.find((r) => r.id === "Plane")!;
+  plane.area!.adjoins = true;
   const next = graft(more, core);
   assert.deepEqual(lostFrom(core, next), []);
   const now = next.systems.find((s) => s.id === "vehicle/deck")!.config;
@@ -273,6 +275,10 @@ test("a core that begins in the air may begin on the ground in the whole game, i
   assert.equal(
     next.world!.rooms.find((r) => r.id === "Rock")!.area!.role,
     "landmark",
+  );
+  assert.equal(
+    next.world!.rooms.find((r) => r.id === "Plane")!.area!.adjoins,
+    true,
   );
   assert.deepEqual(next.scenarios![0].from, {
     "vehicle/deck": { aloft: 6, distance: 26000 },
