@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import sharp from "sharp";
 import { z } from "zod";
+import { paint } from "./paint.ts";
 import { craftFor } from "./techniques.ts";
 import { verdictsFor } from "./bar.ts";
 import { slugify, writeProject } from "./build.ts";
@@ -857,12 +858,7 @@ export function handsIn(dir: string): Omit<Hands, "mend"> {
         );
         if (!existsSync(scene)) return;
         const file = join(base, m.name + ".png");
-        await run("node", ["scripts/frame.mjs", scene, file, "900"], {
-          cwd: root,
-          maxBuffer: 1 << 26,
-          timeout: 240_000,
-          env: { ...process.env, SAMPLES: "8" },
-        });
+        await paint(scene, file, 900, 8);
         out.push({
           name: m.name,
           shows: m.shows,

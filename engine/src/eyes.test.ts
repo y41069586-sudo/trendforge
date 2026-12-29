@@ -15,6 +15,7 @@ import {
   shotsOf,
   taught,
 } from "./eyes.ts";
+import { paint } from "./paint.ts";
 import { runsOf } from "./moments.ts";
 import { type Turn, picturesOf, showPictures } from "./llm.ts";
 import { plainThings } from "./plain.ts";
@@ -365,5 +366,17 @@ test("every scenario is shown in a game nobody has played yet", () => {
       ["film:1@5"],
       ["hands:1"],
     ],
+  );
+});
+
+test("a late camera is asked again and never held against the game", async () => {
+  let tries = 0;
+  const late = async () => {
+    if (++tries === 1) throw Error("Command failed: node scripts/frame.mjs");
+  };
+  await paint("a.json", "a.png", 900, 8, late);
+  assert.equal(tries, 2);
+  await assert.rejects(
+    paint("a.json", "a.png", 900, 8, () => Promise.reject(Error("no"))),
   );
 });

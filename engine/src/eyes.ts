@@ -15,6 +15,7 @@ import {
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
+import { paint } from "./paint.ts";
 import type { Concept } from "./concept.ts";
 import { pointsOf } from "./blueprint.ts";
 import { fileURLToPath } from "node:url";
@@ -451,10 +452,7 @@ export async function photograph(
         // A game may lack the window or area, then there is nothing to show.
         if (!existsSync(seen)) return;
         const file = join(dir, s.name + ".png");
-        await run("node", ["scripts/frame.mjs", seen, file, "900"], {
-          ...at,
-          env: { ...process.env, SAMPLES: "8" },
-        });
+        await paint(seen, file, 900, 8);
         pictures.push({ name: s.name, shows: s.shows, file, scene: seen });
       });
   });

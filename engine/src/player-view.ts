@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import sharp from "sharp";
+import { paint } from "./paint.ts";
 import { canSee, shotsOf } from "./eyes.ts";
 import {
   countsIn,
@@ -151,16 +152,7 @@ export async function playerView(
     const jobs = pair.flatMap((m, row) =>
       modes.map((mode, column) => async () => {
         const png = seen(mode, m).replace(/json$/, "png");
-        await run(
-          "node",
-          ["scripts/frame.mjs", seen(mode, m), png, String(wide)],
-          {
-            cwd: engineRoot,
-            maxBuffer: 1 << 24,
-            timeout: 240_000,
-            env: { ...process.env, SAMPLES: "6" },
-          },
-        );
+        await paint(seen(mode, m), png, wide, 6);
         return {
           input: await sharp(png)
             .resize(wide, high, { fit: "cover" })

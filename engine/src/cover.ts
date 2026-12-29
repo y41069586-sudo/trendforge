@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import sharp from "sharp";
 import { z } from "zod";
+import { paint } from "./paint.ts";
 import { verdictsFor, type Bar } from "./bar.ts";
 import { until } from "./blueprint.ts";
 import type { Idea, Picture } from "./eyes.ts";
@@ -416,12 +417,7 @@ async function draw(
   const file = join(dir, kind + ".json");
   writeFileSync(file, JSON.stringify(seen));
   const raw = join(dir, kind + "-raw.png");
-  await run("node", ["scripts/frame.mjs", file, raw, String(render)], {
-    cwd: engineRoot,
-    maxBuffer: 1 << 24,
-    timeout: 240000,
-    env: { ...process.env, SAMPLES: "16" },
-  });
+  await paint(file, raw, render, 16);
   const done = join(dir, kind + ".png");
   await sharp(raw)
     .resize(out[0], out[1], { kernel: "lanczos3" })
