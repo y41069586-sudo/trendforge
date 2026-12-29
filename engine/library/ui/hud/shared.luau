@@ -40,6 +40,13 @@ function M.title(name: any): string
 	local text = tostring(name or "charge")
 	return string.upper(string.sub(text, 1, 1)) .. string.sub(text, 2)
 end
+-- Whoever has just come in does one thing first. An alarm waits until that hand
+-- was tried once, or for a while: "Stir it!" over a button that says "Fill" is
+-- the first thing nobody understands. Danger never waits.
+M.settle = 25
+function M.settling(played: number, used: boolean, danger: boolean): boolean
+	return not used and not danger and played < M.settle
+end
 -- "Blue 12 : 8 Red", or nothing without two teams.
 function M.score(one: any, two: any, a: any, b: any): string?
 	if type(a) ~= "number" or type(b) ~= "number" then

@@ -1,6 +1,7 @@
 --!strict
 local player = game:GetService("Players").LocalPlayer
 local TweenService = game:GetService("TweenService")
+local Prompts = game:GetService("ProximityPromptService")
 local S = {} :: any
 local tones: { [string]: Color3 } = {
 	HP = Color3.fromRGB(255, 92, 82),
@@ -156,6 +157,13 @@ function S:Start()
 	end
 	-- A task is read once. Then the card gets small and leaves the view to the game.
 	local told = { text = "", at = 0, count = 0 }
+	-- What the first moments of this player know: seconds since the title, a first try.
+	local played, used = 0, false
+	for _, name in { "PromptTriggered", "PromptButtonHoldBegan" } do
+		(Prompts :: any)[name]:Connect(function(_, who: Player?)
+			used = used or who == nil or who == player
+		end)
+	end
 	-- What somebody starts with is no news, but the first goal is: it says what
 	-- the game is about. It stays until it was read, also in a game that shows little.
 	style:Quiet("Goal", "")
@@ -293,9 +301,24 @@ function S:Start()
 		-- moment such as a ride wins over what the main action keeps saying.
 		-- A call of ui/guide comes only while nothing new is being said.
 		local call = player:GetAttribute("Call")
-		local moment = call or player:GetAttribute("Now")
+		local settling = S.rules.settling(
+			played,
+			used or player:GetAttribute("RunStart") ~= nil,
+			player:GetAttribute("Danger") == true
+		)
+		-- Only over something else to do. A goal of one's own is the first thing to
+		-- try and holds both back, what the main action says holds back a moment.
+		-- ui/guide lays its way by the same mark.
+		local mine = type(own) == "string" and own ~= ""
+		local other = player:GetAttribute("Focus") or source:GetAttribute("Objective")
+		settling = settling and (mine or (type(other) == "string" and other ~= ""))
+		player:SetAttribute("Settling", if not settling then nil elseif mine then "all" else "now")
+		if settling then
+			call = nil
+		end
+		local moment = call or (if settling then nil else player:GetAttribute("Now"))
 		local during = type(moment) == "string" and moment ~= ""
-		local focus = if during then moment else player:GetAttribute("Focus")
+		local focus = if during then moment elseif settling and mine then nil else player:GetAttribute("Focus")
 		local urgent = type(focus) == "string" and focus ~= ""
 		local text = if urgent then focus :: string else tostring(source:GetAttribute("Objective") or "")
 		local more = tostring((
@@ -315,6 +338,8 @@ function S:Start()
 		local away = player:GetAttribute("RisebrickTitle") == true or player:GetAttribute("Covered") == true
 		if away then
 			told.at = os.clock()
+		else
+			played += S.cfg.refresh
 		end
 		local first = told.count <= 1 and os.clock() - told.at < 25
 		local small = not urgent and os.clock() - told.at > S.cfg.card

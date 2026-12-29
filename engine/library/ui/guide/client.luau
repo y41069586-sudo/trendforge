@@ -100,9 +100,11 @@ function S:Start()
 		if beat % 3 ~= 0 then
 			continue
 		end
-		local call = player:GetAttribute("CallAt")
-		local during = call ~= nil or player:GetAttribute("Now") ~= nil
-		local urgent = call or player:GetAttribute(if during then "NowAt" else "FocusAt")
+		-- What ui/hud holds back in the first moments has no way either.
+		local held = player:GetAttribute("Settling")
+		local call = if held then nil else player:GetAttribute("CallAt")
+		local during = call ~= nil or (player:GetAttribute("Now") ~= nil and held == nil)
+		local urgent = call or (if held == "all" then nil else player:GetAttribute(if during then "NowAt" else "FocusAt"))
 		local at = urgent or (if during then nil else player:GetAttribute("GoalAt") or root:GetAttribute("GoalAt"))
 		local character = player.Character
 		local body = character and character:FindFirstChild("HumanoidRootPart")
