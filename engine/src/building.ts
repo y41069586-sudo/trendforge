@@ -51,6 +51,8 @@ export const floors = [
   "cobbles",
   "carpet",
   "cement",
+  "meadow",
+  "earth",
 ] as const;
 export const papers = ["none", "damask", "stripes", "cement"] as const;
 /** Panels, mouldings and beams, plain strips, or the walls of a workshop. */

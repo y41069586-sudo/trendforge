@@ -118,8 +118,6 @@ const eye = c.slice(0, 3),
   ahead = [-c[5], -c[8], -c[11]];
 const air = m.air.color;
 const night = m.air.clock < 6.2 || m.air.clock > 18.8;
-// Clouds that close the sky hide its blue.
-const lid = m.air.lid;
 const mixed = (a, b, k) =>
   [0, 2, 4]
     .map((i) =>
@@ -136,12 +134,15 @@ const low = Math.min(
   1,
   Math.max(0, 1 - Math.min(m.air.clock - 6.2, 18.8 - m.air.clock) / 1.6),
 );
-const blue = night ? air : mixed("3fa9ff", air, low * 0.7);
+const blue = mixed("3fa9ff", air, low * 0.7);
 const job = {
   size: [width, Math.round((width * H) / W)],
   samples: Number(process.env.SAMPLES ?? 14),
   bounces: Number(process.env.BOUNCES ?? 4),
-  sky: lid ? mixed(blue, lid.color, lid.much) : blue,
+  // A night is darker the higher one looks, the haze at the edge keeps its colour.
+  sky: night ? mixed(air, "05070d", 0.62) : blue,
+  clouds: m.air.lid,
+  stars: night,
   horizon: air,
   density: m.air.density,
   lean: m.air.lean,

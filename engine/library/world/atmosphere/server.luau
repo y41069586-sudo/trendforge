@@ -21,6 +21,11 @@ type Preset = {
 	exposure: number,
 	-- Light that spills over the edge of glowing things.
 	bloom: number,
+	-- How much of the sky clouds take, how thick they are, and their colour.
+	-- A sky of one flat colour looks like a wall.
+	cover: number,
+	thick: number,
+	cloud: Color3,
 }
 
 local PRESETS: { [string]: Preset } = {
@@ -38,6 +43,9 @@ local PRESETS: { [string]: Preset } = {
 		contrast = 0.05,
 		exposure = 0,
 		bloom = 0.3,
+		cover = 0.5,
+		thick = 0.45,
+		cloud = Color3.fromRGB(255, 255, 255),
 	},
 	-- Like a toy box: clear air, deep colours, a blue sky.
 	vivid = {
@@ -54,6 +62,9 @@ local PRESETS: { [string]: Preset } = {
 		contrast = 0.12,
 		exposure = 0,
 		bloom = 0.6,
+		cover = 0.52,
+		thick = 0.5,
+		cloud = Color3.fromRGB(255, 255, 255),
 	},
 	-- The first light after a long night.
 	dawn = {
@@ -70,6 +81,9 @@ local PRESETS: { [string]: Preset } = {
 		contrast = 0.05,
 		exposure = 0,
 		bloom = 0.4,
+		cover = 0.58,
+		thick = 0.45,
+		cloud = Color3.fromRGB(255, 226, 208),
 	},
 	dusk = {
 		clockTime = 17.8,
@@ -85,6 +99,9 @@ local PRESETS: { [string]: Preset } = {
 		contrast = 0.08,
 		exposure = 0,
 		bloom = 0.45,
+		cover = 0.6,
+		thick = 0.5,
+		cloud = Color3.fromRGB(255, 196, 170),
 	},
 	night = {
 		clockTime = 0,
@@ -100,6 +117,9 @@ local PRESETS: { [string]: Preset } = {
 		contrast = 0.1,
 		exposure = -0.2,
 		bloom = 0.7,
+		cover = 0.55,
+		thick = 0.4,
+		cloud = Color3.fromRGB(104, 116, 148),
 	},
 	horror = {
 		clockTime = 0.5,
@@ -117,6 +137,9 @@ local PRESETS: { [string]: Preset } = {
 		contrast = 0.06,
 		exposure = 0,
 		bloom = 0.35,
+		cover = 0.72,
+		thick = 0.6,
+		cloud = Color3.fromRGB(58, 62, 74),
 	},
 	space = {
 		clockTime = 0,
@@ -132,6 +155,9 @@ local PRESETS: { [string]: Preset } = {
 		contrast = 0.12,
 		exposure = 0,
 		bloom = 0.9,
+		cover = 0,
+		thick = 0,
+		cloud = Color3.fromRGB(255, 255, 255),
 	},
 	underwater = {
 		clockTime = 12,
@@ -147,6 +173,9 @@ local PRESETS: { [string]: Preset } = {
 		contrast = 0.05,
 		exposure = -0.1,
 		bloom = 0.5,
+		cover = 0,
+		thick = 0,
+		cloud = Color3.fromRGB(255, 255, 255),
 	},
 }
 
@@ -218,6 +247,18 @@ function System:Apply(presetName: string)
 	bloom.Size = 24
 	-- Above 1 only glowing things spill, white walls stay calm.
 	bloom.Threshold = 1.4
+
+	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds")
+	if not clouds then
+		clouds = Instance.new("Clouds")
+		clouds.Name = "TrendforgeClouds"
+		clouds.Parent = workspace.Terrain
+	end
+	local sky = clouds :: Clouds
+	sky.Cover = math.clamp(preset.cover * (config.clouds or 0.5) * 2, 0, 1)
+	sky.Density = preset.thick
+	sky.Color = if own then preset.cloud:Lerp(toned(preset.cloud, 1), 0.6) else preset.cloud
+	sky.Enabled = sky.Cover > 0.02
 end
 
 -- Back to the light this game begins with.

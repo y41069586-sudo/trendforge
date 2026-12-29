@@ -77,6 +77,10 @@ local function noise(x: number, y: number, ex: number, ey: number): number
 	local c, d = hash(i % ex, (j + 1) % ey), hash((i + 1) % ex, (j + 1) % ey)
 	return a + (b - a) * u + (c - a + (a - b - c + d) * u) * v
 end
+local function clean(a: number, b: number, v: number): number
+	local t = math.clamp((v - a) / (b - a), 0, 1)
+	return t * t * (3 - 2 * t)
+end
 -- Every drawing answers for a place in studs: below zero darker, above lighter.
 type Drawing = { wide: number, size: number, at: (x: number, y: number) -> number }
 local function wood(x: number, y: number, own: number): number
@@ -190,15 +194,54 @@ local drawings: { [string]: Drawing } = {
 		local spot = noise(x * 0.25, y * 0.25, 6, 6)
 		return joint(math.min(u, 12 - u, v, 12 - v), 0.05) * 0.8 + (spot - 0.5) * 0.3 + (noise(x * 4, y * 4, 96, 96) - 0.5) * 0.14 + (if crack < 0.004 and spot > 0.45 then -0.3 else 0)
 	end },
+	meadow = { wide = 32, size = 640, at = function(x, y)
+		-- Short tufts, denser here and thinner there, and small flowers. Mostly
+		-- shade: light laid over green turns it grey.
+		local bend = noise(x, y, 32, 32) * 1.6
+		local blade = noise(x * 9 + bend, y * 4 + bend, 288, 128)
+		local thin = noise(x * 6 - bend, y * 7, 192, 224)
+		local clump = noise(x * 1.5 + 5, y * 1.5, 48, 48)
+		local worn = noise(x * 0.25, y * 0.25 + 3, 8, 8)
+		local out = (clump - 0.55) * 0.2 + (worn - 0.6) * 0.2
+		out += clean(0.55, 0.85, blade) * 0.11 - clean(0.55, 0.9, 1 - blade) * 0.2 - clean(0.6, 0.9, thin) * 0.13
+		local i, j = math.floor(x), math.floor(y)
+		if hash(i + 0.5, j + 9) > 0.93 and worn > 0.42 then
+			local u, v = x - i - 0.3 - 0.4 * hash(i, j), y - j - 0.3 - 0.4 * hash(j, i)
+			local r = math.sqrt(u * u + v * v)
+			if r < 0.13 * (1 + 0.3 * math.cos(math.atan2(v, u) * 5)) then
+				out = if r < 0.045 then 0.12 else 0.62
+			end
+		end
+		return out
+	end },
+	earth = { wide = 32, size = 640, at = function(x, y)
+		-- Trodden ground: damp places, pebbles with a lit side, fine cracks, straw.
+		local damp = noise(x * 0.125, y * 0.125, 4, 4)
+		local soft = noise(x * 0.5, y * 0.5 + 7, 16, 16)
+		local out = (damp - 0.5) * 0.42 + (soft - 0.5) * 0.2 + (noise(x * 5, y * 5, 160, 160) - 0.5) * 0.2
+		local crack = math.abs(noise(x * 0.5 + soft * 1.2, y * 0.5 + 3, 1e6, 1e6) - 0.5)
+		if crack < 0.007 and damp < 0.5 then
+			out -= 0.24
+		end
+		local i, j = math.floor(x / 0.8), math.floor(y / 0.8)
+		local own = hash(i, j * 1.7 + 2)
+		if own > 0.55 then
+			local big = 0.05 + (own - 0.55) * 0.42
+			local u, v = x - (i + 0.35 + 0.3 * hash(i, j)) * 0.8, y - (j + 0.35 + 0.3 * hash(j, i)) * 0.8
+			local r = math.sqrt(u * u + v * v * (1 + own))
+			if r < big then
+				out = (own - 0.7) * 0.5 + (if u + v < -big * 0.2 then 0.24 else -0.05)
+			elseif r < big + 0.06 and u + v > 0 then
+				out -= 0.3
+			end
+		end
+		return out
+	end },
 }
 -- Fronts of houses: four windows beside and four floors above each other, twelve
 -- studs each, none like the next one. They bring colours of their own, the wall
 -- between them keeps the colour of the block.
 type Front = { wide: number, size: number, at: (x: number, y: number) -> (number, number, number, number) }
-local function clean(a: number, b: number, v: number): number
-	local t = math.clamp((v - a) / (b - a), 0, 1)
-	return t * t * (3 - 2 * t)
-end
 -- What one sees in a window by day: the sky on top, dark rooms below, blinds,
 -- curtains and here and there a lamp.
 local function pane(u: number, v: number, own: number): (number, number, number)

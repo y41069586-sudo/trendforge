@@ -1468,6 +1468,9 @@ function landscape(
     return;
   }
   put("Ground", [b.x, -1, b.z], [b.w, 2, b.d], color, material);
+  const lying = pavedWith(site, {}, material);
+  if (lying === "meadow" || lying === "earth")
+    (land.Ground as Node).$attributes = { Relief: lying };
   if (site.surround === "sea") {
     put("Beach", [b.x, -2.1, b.z], [b.w + 26, 2, b.d + 26], "e6d2a0", "Sand");
     put(
@@ -3025,23 +3028,27 @@ const padTones: Record<(typeof roles)[number], [string, string]> = {
   landmark: ["a39c8e", "Cobblestone"],
   scenery: ["7fae68", "Grass"],
 };
-/** Large plain squares look unfinished. Studs and nature bring their own surface. */
+/** Large plain squares look unfinished. Studs bring their own surface. */
 const pavedWith = (
   site: Site,
   a: { round?: boolean; building?: object },
   material: string,
-): (typeof floors)[number] =>
-  site.ground.material === "Plastic" || a.round || a.building
-    ? "none"
-    : material === "Slate" || material === "Cobblestone"
-      ? "cobbles"
-      : material === "Concrete"
-        ? "cement"
-        : material === "Marble"
-          ? "tiles"
-          : material === "WoodPlanks"
-            ? "boards"
-            : "none";
+): (typeof floors)[number] => {
+  if (site.ground.material === "Plastic" || a.round) return "none";
+  if (material === "Grass" || material === "LeafyGrass") return "meadow";
+  if (material === "Ground" || material === "Mud") return "earth";
+  // The rooms of a building bring floors of their own.
+  if (a.building) return "none";
+  return material === "Slate" || material === "Cobblestone"
+    ? "cobbles"
+    : material === "Concrete"
+      ? "cement"
+      : material === "Marble"
+        ? "tiles"
+        : material === "WoodPlanks"
+          ? "boards"
+          : "none";
+};
 function area(w: World, r: Room, m: Node, tools: SiteTools) {
   const site = w.site!,
     a = r.area!;
@@ -3059,8 +3066,10 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
     // On a deck the drawn floor carries people, this only says where it is.
     a.role === "deck" ? { ghost: true } : a.round ? { form: "round" } : {},
   );
-  const laid =
-    a.laid ?? pavedWith(site, a, a.material ?? paving?.material ?? stuff);
+  const own = pavedWith(site, a, a.material ?? paving?.material ?? stuff);
+  // Nobody wants a bare sheet of green or brown, whatever a plan says.
+  const wild = own === "meadow" || own === "earth";
+  const laid = a.laid && !(wild && a.laid === "none") ? a.laid : own;
   if (laid !== "none" && a.role !== "deck")
     (m.Floor as Node).$attributes = { Relief: laid };
   if (a.role === "deck") {

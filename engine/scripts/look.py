@@ -683,6 +683,72 @@ low = linear(hexed(job.get("horizon", "c9ecff")))
 ramp.color_ramp.elements[0].color = (*low, 1)
 ramp.color_ramp.elements[1].color = (*top, 1)
 ramp.color_ramp.elements[1].position = 0.45
+# Stars, the moon and clouds as the game draws them, on what one sees of the sky.
+painted = ramp.outputs[0]
+
+
+def math_(way_, a, b=None, clamp=False):
+    node = n.new("ShaderNodeMath")
+    node.operation, node.use_clamp = way_, clamp
+    for slot, v in enumerate((a, b)):
+        if v is None:
+            continue
+        if isinstance(v, (int, float)):
+            node.inputs[slot].default_value = v
+        else:
+            l.new(v, node.inputs[slot])
+    return node.outputs[0]
+
+
+def laid(amount, color):
+    """Another colour over the sky, by an amount from 0 to 1."""
+    global painted
+    node = n.new("ShaderNodeMix")
+    node.data_type = "RGBA"
+    l.new(amount, node.inputs[0])
+    l.new(painted, node.inputs[6])
+    if isinstance(color, tuple):
+        node.inputs[7].default_value = color
+    else:
+        l.new(color, node.inputs[7])
+    painted = node.outputs[2]
+
+
+high = math_("MULTIPLY", math_("SUBTRACT", split.outputs[2], 0.04), 5, True)
+if job.get("stars"):
+    cells = n.new("ShaderNodeTexVoronoi")
+    cells.inputs["Scale"].default_value = 90
+    l.new(coord.outputs["Generated"], cells.inputs["Vector"])
+    dots = math_("MULTIPLY", math_("SUBTRACT", 0.075, cells.outputs["Distance"]), 22, True)
+    laid(math_("MULTIPLY", math_("MULTIPLY", dots, high), 0.8), (0.5, 0.55, 0.7, 1))
+    toward = (UP @ Vector(job.get("sun", [0.5, 0.8, -0.45]))).normalized()
+    facing = n.new("ShaderNodeVectorMath")
+    facing.operation = "DOT_PRODUCT"
+    facing.inputs[1].default_value = toward
+    l.new(coord.outputs["Generated"], facing.inputs[0])
+    laid(math_("MULTIPLY", math_("POWER", math_("MAXIMUM", facing.outputs["Value"], 0), 160), 0.3), (0.3, 0.35, 0.48, 1))
+    laid(math_("MULTIPLY", math_("SUBTRACT", facing.outputs["Value"], 0.9984), 3000, True), (0.75, 0.78, 0.82, 1))
+lid = job.get("clouds")
+if lid and lid["cover"] > 0.02 and lid["much"] > 0.02:
+    # A layer far above: the place where the look meets it, so clouds shrink to the edge.
+    over = math_("MAXIMUM", math_("ADD", split.outputs[2], 0.09), 0.02)
+    meets = n.new("ShaderNodeCombineXYZ")
+    l.new(math_("DIVIDE", split.outputs[0], over), meets.inputs[0])
+    l.new(math_("DIVIDE", split.outputs[1], over), meets.inputs[1])
+    folds = n.new("ShaderNodeTexNoise")
+    folds.inputs["Scale"].default_value, folds.inputs["Detail"].default_value, folds.inputs["Roughness"].default_value = 0.85, 7, 0.56
+    l.new(meets.outputs[0], folds.inputs["Vector"])
+    # The noise lies around 0.5, half a cover shows about half of it.
+    much = math_("MULTIPLY", math_("SUBTRACT", folds.outputs[0], 0.72 - 0.45 * lid["cover"]), 6, True)
+    edge = math_("MULTIPLY", math_("MULTIPLY", much, high), lid["much"], True)
+    # Thick places are darker below, thin rims catch the light.
+    dark = linear(hexed(lid["color"]))
+    shade_ = n.new("ShaderNodeMix")
+    shade_.data_type = "RGBA"
+    l.new(much, shade_.inputs[0])
+    shade_.inputs[6].default_value = (*dark[:3], 1)
+    shade_.inputs[7].default_value = (*[v * 0.62 for v in dark[:3]], 1)
+    laid(edge, shade_.outputs[2])
 # What the sky throws into shadows is nearly grey in the game (OutdoorAmbient), only
 # whoever looks up sees it blue.
 seen, pale, picked = n.new("ShaderNodeLightPath"), n.new("ShaderNodeMix"), n.new("ShaderNodeMix")
@@ -693,7 +759,7 @@ pale.inputs[0].default_value = 0.65
 l.new(ramp.outputs[0], pale.inputs[6])
 l.new(grey.outputs[0], pale.inputs[7])
 l.new(seen.outputs["Is Diffuse Ray"], picked.inputs[0])
-l.new(ramp.outputs[0], picked.inputs[6])
+l.new(painted, picked.inputs[6])
 if job.get("fill"):
     strength = max(0.01, job.get("ambient", 0.85))
     picked.inputs[7].default_value = (*[v / strength for v in linear(hexed(job["fill"]))[:3]], 1)

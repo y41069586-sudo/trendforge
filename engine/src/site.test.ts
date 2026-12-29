@@ -23,7 +23,7 @@ function project<T>(spec: GameSpec, run: (dir: string) => T): T {
 const world = (prompt: string) => compileWorld(prompt).world;
 
 describe("open worlds", { concurrency: true }, () => {
-  test("large squares outside are paved, studs and lawns stay as they are", () => {
+  test("large squares outside are paved, lawns and earth are never a bare sheet", () => {
     const reliefs = (stuff: string, laid?: string): string[] => {
       const { world: w, assets } = structuredClone(
         compileWorld("Two teams capture rings in a lava arena"),
@@ -41,7 +41,9 @@ describe("open worlds", { concurrency: true }, () => {
     };
     assert.ok(reliefs("Slate").includes('"Relief":"cobbles"'));
     assert.ok(reliefs("Marble").includes('"Relief":"tiles"'));
-    assert.deepEqual(reliefs("Grass"), []);
+    assert.ok(reliefs("Grass").every((r) => r === '"Relief":"meadow"'));
+    assert.ok(reliefs("Grass").length > 2);
+    assert.ok(reliefs("Ground", "none").includes('"Relief":"earth"'));
     assert.ok(!reliefs("Slate", "none").includes('"Relief":"cobbles"'));
   });
   test("one huge room: its walls block no road, its ceiling lets the sun in, high shelves carry", () => {

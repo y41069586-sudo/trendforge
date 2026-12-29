@@ -400,16 +400,24 @@ local function weather(tall: number, dt: number)
 	-- Under a thunderstorm the whole sky closes, not only the horizon.
 	local lid: Clouds? = S.lid
 	if S.gloom > 0.02 and not lid then
-		local new = Instance.new("Clouds")
+		local there = workspace.Terrain:FindFirstChildOfClass("Clouds")
+		local new = there or Instance.new("Clouds")
+		-- The clouds of the day come back after the storm.
+		S.calm = if there then { cover = there.Cover, density = there.Density, color = there.Color } else nil
 		new.Parent = workspace.Terrain
 		S.lid, lid = new, new
 	end
 	if lid then
 		lid.Cover = 0.4 + 0.58 * S.gloom
-		lid.Density = 0.9 * S.gloom
+		lid.Density = math.max(0.9 * S.gloom, if S.calm then S.calm.density else 0)
 		lid.Color = clean:Lerp(Color3.new(0, 0, 0), 0.45)
 		if S.gloom <= 0.02 then
-			lid:Destroy()
+			local calm = S.calm
+			if calm then
+				lid.Cover, lid.Density, lid.Color = calm.cover, calm.density, calm.color
+			else
+				lid:Destroy()
+			end
 			S.lid = nil
 		end
 	end
