@@ -218,7 +218,7 @@ export function reviewVisits(visits: Visit[]): string[] {
   for (const { at, to, what, task } of visits.flatMap((x) => x.treads ?? []))
     found.push({
       lost: to - at,
-      text: `From ${clock(at)} to ${clock(to)} somebody alone does ${what} for "${task}" and does not get done, because they let go whenever danger comes. What a try has gained has to outweigh what a break takes back.`,
+      text: `From ${clock(at)} to ${clock(to)} somebody alone does ${what} for "${task}" and does not get done. Look at what a try gains and at what a break takes back: the first has to outweigh the second.`,
     });
   // One wrong shot is wrong for everybody, so both of them are asked.
   const shots = new Map<string, (typeof found)[number]>();

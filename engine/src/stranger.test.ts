@@ -173,7 +173,7 @@ test("work that never gets done for somebody alone is found", () => {
   assert.equal(treads.length, 1);
   const found = reviewVisits([{ ...alone, treads }, alone]).join("\n");
   assert.match(found, /alone does 23 x "Push" for "Push the car/);
-  assert.match(found, /outweigh what a break takes back/);
+  assert.match(found, /what a break takes back/);
 });
 
 test("a call that leads to nothing is found", () => {

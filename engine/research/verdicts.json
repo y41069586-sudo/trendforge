@@ -515,7 +515,7 @@
     },
     {
       "id": "alone-gets-done",
-      "said": "Alone in the park somebody pushed the car 23 times, let go each time the watchman came, and it rolled back as far as it had come.",
+      "said": "Alone in the park somebody pushed the car 23 times. Each time they took a breath it rolled all the way back to where it had started.",
       "rule": "Work that danger interrupts gets done by one person alone in a few tries. What a try has gained always outweighs what a break takes back.",
       "for": ["concept", "critic"],
       "check": "work that never gets done for somebody alone is found"
