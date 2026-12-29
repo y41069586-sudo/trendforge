@@ -300,6 +300,14 @@ return function(t: any)
 		rock.done = true
 		t.expect(M.pump(s, list)).toBe(nil)
 	end)
+	t.test("whoever never pulls up does not roll on forever", function()
+		local s = M.new(2)
+		local list: any = { { name = "home", kind = "runway", at = -200, length = 1500, width = 70 }, { name = "the end", kind = "runway", at = 20000, length = 1500, width = 70 } }
+		s.engines[1].on, s.engines[2].on, s.throttle, s.brake = true, true, 1, false
+		run(s, list, 60)
+		t.expect(s.phase).toBe("crashed")
+		t.expect(s.x > 1300 and s.x < 2400).toBe(true)
+	end)
 	t.test("it is heavy: the wing swings in and swings out", function()
 		local s, list = lifted()
 		run(s, list, 12)

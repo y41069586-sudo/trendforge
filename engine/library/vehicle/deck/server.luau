@@ -422,10 +422,12 @@ function S:Ask(title: string?, hint: string?, at: Vector3?)
 		S.halt.ask = if title then { title = title, hint = hint or "", at = at } else nil
 	end
 end
---- At a visit: everything is done there, the engines may run.
-function S:Ready()
+--- At a visit: everything is done there, the engines may run. early: they may run
+--- although something is left to do there, the pilot decides, the goal stays.
+function S:Ready(early: boolean?)
 	if S.halt then
-		S.halt.full = true
+		S.halt.may = true
+		S.halt.full = S.halt.full or not early
 	end
 end
 --- The place it stands at on the way, nil while it flies.
@@ -573,7 +575,7 @@ local wants: { [string]: (any, number) -> boolean } = {
 	engine = function(f: any, value: number): boolean
 		local e = f.engines[value]
 		-- First the checklist, first the fuel.
-		if not e or e.broken or S.checked < #S.cfg.checks or S.halt and not S.halt.full then
+		if not e or e.broken or S.checked < #S.cfg.checks or S.halt and not S.halt.full and not S.halt.may then
 			return false
 		end
 		e.on = not e.on

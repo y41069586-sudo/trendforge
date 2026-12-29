@@ -106,15 +106,20 @@ local function fixed(p: Player, id: number)
 	end
 	S:Mend(p, id)
 end
-function S:Mend(p: Player, id: number)
+-- Without a player somebody of the story did it, `name` says who.
+function S:Mend(p: Player?, id: number, name: string?)
 	local t = S.rules.fix(S.run, id)
 	if not t then
 		return
 	end
 	clear(id)
-	p:SetAttribute("Fixes", ((p:GetAttribute("Fixes") :: number?) or 0) + 1)
-	S.net:Send("all", "trouble-fixed", { id = id, kind = t.kind.id, spot = t.spot, by = p.DisplayName, user = p.UserId })
-	S.Fixed:Fire(p, t, t.age)
+	if p then
+		p:SetAttribute("Fixes", ((p:GetAttribute("Fixes") :: number?) or 0) + 1)
+	end
+	S.net:Send("all", "trouble-fixed", { id = id, kind = t.kind.id, spot = t.spot, by = if p then p.DisplayName else name or "Somebody", user = if p then p.UserId else 0 })
+	if p then
+		S.Fixed:Fire(p, t, t.age)
+	end
 	publish()
 end
 function S:Cause(id: string, where: string?): any

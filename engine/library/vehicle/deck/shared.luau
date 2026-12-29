@@ -233,6 +233,17 @@ end
 -- Where it comes to a stand beside a real place. Whoever touches down too far on
 -- gets the place further on, nobody rolls past the people who wait.
 local STOPS = 11
+-- Studs behind the end of a strip on which one can still get up.
+local WILD = 900
+local function beyond(strips: { Strip }, x: number): boolean
+	local last = -math.huge
+	for _, strip in strips do
+		if strip.at <= x then
+			last = math.max(last, strip.at + strip.length)
+		end
+	end
+	return x > last + WILD
+end
 function M.berth(s: State, strip: Strip)
 	if strip.berth then
 		strip.berth = math.max(strip.berth, s.x + s.vx * s.vx / (2 * STOPS) + 8)
@@ -378,6 +389,11 @@ function M.step(s: State, dt: number, input: Input, e: Effect, strips: { Strip }
 			if s.flown and s.vx < 0.6 then
 				s.phase = "stopped"
 				event = "stopped"
+			elseif not s.flown and s.vx > 20 and beyond(strips, s.x) then
+				-- Never pulled up: behind the end of the strip nobody rolls on forever.
+				local touch = land(s, strips, c)
+				touch.grade = "crash"
+				s.touch, s.phase, s.vx, event = touch, "crashed", 0, "crashed"
 			end
 		end
 	else

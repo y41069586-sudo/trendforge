@@ -220,7 +220,12 @@ local function flight(people: number, mend: boolean): any
 		end
 	end
 	local began = world.now
-	while not report and world.now - began < 420 do
+	-- What happens at a place on the way takes its time on the ground.
+	local longest = 420
+	for _, strip in deck.cfg.strips do
+		longest += if strip.visit then 120 else 0
+	end
+	while not report and world.now - began < longest do
 		for i, p in all do
 			if i == 1 then
 				crew.pilot(p, dt, people == 1, mend)
