@@ -261,3 +261,27 @@ test("what does not belong goes back to whoever made it", async () => {
   assert.equal((sent[0] as { thing: string }).thing, model);
   assert.match(r.text, /Zurückgegeben:\*\* /);
 });
+
+test("what belongs to an approved core is refused with its reason before anything is built", async () => {
+  const r = await work(
+    [
+      turn({
+        steps: [
+          look,
+          { do: "edit", edits: [{ at, what: "Boden", set: "101010" }] },
+        ],
+      }),
+      turn({ done: true }),
+    ],
+    {
+      held: (next) =>
+        next.world?.rooms[0].area?.color === "101010"
+          ? ["The approved core changed at Airfield"]
+          : [],
+    },
+  );
+  const { refused } = r.asked[1] as { refused: string[] };
+  assert.match(refused[0], /approved core changed at Airfield/);
+  assert.deepEqual(r.spec, spec);
+  assert.equal(r.edits.length, 0);
+});

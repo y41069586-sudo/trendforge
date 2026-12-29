@@ -86,6 +86,34 @@ describe("open worlds", { concurrency: true }, () => {
     assert.doesNotMatch(own("Set2"), /"CanCollide":false/);
     assert.match(own("Set3"), /"CanCollide":false/);
   });
+  test("a second world behind a tunnel needs no road, one enters at its first spot", () => {
+    const { world: w, assets } = structuredClone(
+      compileWorld("Two teams capture rings in a lava arena"),
+    );
+    w.rooms = w.rooms.slice(0, 2);
+    w.links = [];
+    w.site!.routes = [];
+    w.site!.surround = "void";
+    const [one, two] = w.rooms.map((r) => r.area!);
+    one.role = "start";
+    two.role = "landmark";
+    w.spawn = w.rooms[0].id;
+    for (const a of [one, two]) {
+      Object.assign(a, { height: 0, turn: 0, opens: undefined, set: [] });
+      delete a.adjoins;
+    }
+    const lost = /cannot be reached/;
+    Object.assign(w.rooms[0], { x: 0, z: 0 });
+    Object.assign(w.rooms[1], { x: 0, z: 60 });
+    assert.match(siteProblems(w).join(), lost);
+    one.spots = { Arrive: [0, 0, 0, 0] };
+    two.spots = { TunnelOut: [-20, 4, 0, 90] };
+    assert.doesNotMatch(siteProblems(w).join(), lost);
+    const map = JSON.stringify(workspaceFor(w, assets));
+    // The way out of the tunnel is where a story sends people.
+    const way = map.slice(map.lastIndexOf('"Waypoint":'));
+    assert.match(way.slice(0, 200), /"CFrame":\[-20,3\.3,484,/);
+  });
   test("teams, survival and moving courses are read, foreign games stay open", () => {
     const arena = readBrief("Two teams capture rings in a lava arena");
     assert.deepEqual(

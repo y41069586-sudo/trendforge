@@ -423,8 +423,24 @@ for name in wanted do
 	for word in (text or ""):gmatch("[^_]+") do
 		table.insert(n, tonumber(word) or 0)
 	end
-	if #n == 6 then
+	if #n >= 6 then
 		local from, to = r.Vector3.new(n[1], n[2], n[3]), r.Vector3.new(n[4], n[5], n[6])
+		if n[7] == 1 then
+			-- Somebody stands at a place. If it lies on a thing or hangs in the air,
+			-- they stand on the ground beside it.
+			local grounds = {}
+			for turn = 0, 7 do
+				local beside = from + r.CFrame.Angles(0, turn * math.pi / 4, 0) * r.Vector3.new(0, -3, 5)
+				local ground = world.below(beside, 60)
+				table.insert(grounds, if ground then ground.Position.Y else math.huge)
+			end
+			table.sort(grounds)
+			local level = grounds[4]
+			if level < math.huge and from.Y - level > 7.5 then
+				from = r.Vector3.new(from.X, level + 5.3, from.Z)
+			end
+			from = eyes.free(world, r, from, to)
+		end
 		-- Houses far away are not drawn for a player, so somebody has to be there.
 		local root = me.Character.HumanoidRootPart
 		local before = root.CFrame
@@ -876,7 +892,7 @@ for _, plan in acts do
 		local ends = (first :: number) + times[#times] / 10
 		local idle = 0
 		while world.now < ends do
-			local goal = me:GetAttribute("FocusAt") or me:GetAttribute("GoalAt")
+			local goal = me:GetAttribute("NowAt") or me:GetAttribute("FocusAt") or me:GetAttribute("GoalAt")
 			if crew and crew.deck:Aboard(me) then
 				crew.help(me, 0.1)
 				pass(0.1)

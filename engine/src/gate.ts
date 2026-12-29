@@ -289,6 +289,8 @@ export function judge(
     tried?: string;
     /** The map of the approved core around which it was built. */
     approved?: GameSpec["world"];
+    /** Things somebody saw from close and found ready. */
+    fine?: string[];
   },
 ): Passed {
   const { viewer, judged, place } = looks;
@@ -303,7 +305,7 @@ export function judge(
   if (counted.tried)
     again.because += `. As a toy before the build: ${counted.tried}`;
   const rough = [
-    ...roughThings(spec),
+    ...roughThings(spec, counted.fine),
     ...(spec.world?.site
       ? plainThings(spec.world, counted.approved, isLittle(spec))
       : []),
@@ -446,7 +448,13 @@ export async function goThrough(
     Studio,
     "concept" | "ask" | "local" | "save" | "dir" | "bar" | "core"
   >,
-  game: { place: string; spec: GameSpec; scenario?: string; tried?: string },
+  game: {
+    place: string;
+    spec: GameSpec;
+    scenario?: string;
+    tried?: string;
+    fine?: string[];
+  },
   round: number,
 ): Promise<Passed> {
   const dir = join(o.dir, "gate", String(round));
@@ -514,6 +522,7 @@ export async function goThrough(
     dead: dead(game.spec),
     ...(o.core ? { approved: o.core.spec.world } : {}),
     ...(game.tried ? { tried: game.tried } : {}),
+    ...(game.fine ? { fine: game.fine } : {}),
   });
   o.save(`gate-${round}.json`, { ...passed, looks });
   return passed;

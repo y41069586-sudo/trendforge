@@ -218,13 +218,16 @@ return function(world: any, emulator: any)
 		return parts, bodies, tags, lights
 	end
 	-- Bytes of a painted picture as it looks right now, once per state.
+	local stored: { [string]: boolean } = {}
 	local function store(file: string, rect: any)
 		local sheet = rect.sheet
 		local own = sheet and client.pictures[sheet.id]
 		if own then
 			assert(not own.gone, "A label shows a picture that was thrown away")
-			local name = `{(file:gsub("[^/]+$", ""))}sheet-{sheet.id}-{own.turn}.raw`
-			if not fs.isFile(name) then
+			local name = `{(file:gsub("[^/]+$", ""))}sheet-{sheet.id}-{own.turn}-{own.size.X}.raw`
+			-- One lying there from another game or an earlier build is not ours.
+			if not stored[name] then
+				stored[name] = true
 				fs.writeFile(name, buffer.tostring(own.bytes))
 			end
 			sheet.file, sheet.w, sheet.h = name, own.size.X, own.size.Y

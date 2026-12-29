@@ -15,6 +15,11 @@ end
 function M.most(level: number, people: number): number
 	return math.max(1, level + (if people <= 1 then -1 elseif people >= 4 then 1 else 0))
 end
+-- Whether somebody may stand on something until the end. One who steers and one who
+-- runs have to stay free, or whatever breaks next stays broken.
+function M.spares(people: number, standing: number): boolean
+	return people - standing >= 2
+end
 -- How bad one is, 0.25 right away and 1 at its worst.
 function M.bad(t: Trouble): number
 	if t.held then

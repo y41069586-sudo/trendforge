@@ -27,7 +27,7 @@
         "do": { "type": "string", "maxLength": 28, "description": "What the prompt says" },
         "spots": { "type": "list", "minItems": 1, "maxItems": 12, "description": "Where it can happen", "items": { "type": "string", "description": "Spot" } },
         "tool": { "type": "string", "maxLength": 20, "default": "", "description": "Id of the tool, empty for bare hands" },
-        "way": { "type": "enum", "values": ["fix", "stand"], "default": "fix", "description": "fix: hold the prompt. stand: somebody has to stay on the spot, away from it it comes back. Three or more hold it until the end, one or two for `hold` seconds" },
+        "way": { "type": "enum", "values": ["fix", "stand"], "default": "fix", "description": "fix: hold the prompt. stand: somebody has to stay on the spot, away from it it comes back. It stays until the end while one who steers and one who runs are still free, otherwise it locks after `hold` seconds" },
         "hold": { "type": "number", "min": 0.2, "max": 15, "default": 2, "description": "Seconds to hold" },
         "grows": { "type": "number", "min": 1, "max": 120, "default": 20, "description": "Seconds until it is at its worst" },
         "from": { "type": "number", "min": 0, "max": 100, "default": 0, "description": "Percent of the way from which it comes" },

@@ -15,7 +15,7 @@ local function play(s: any, without: string?): (boolean, string)
 	-- Luck decides in many games how long a scene is. With the same luck every
 	-- time a scenario says the same today and tomorrow, with and without its part.
 	math.randomseed(7)
-	local world = emulator.open(process.args[1])
+	local world = emulator.open(process.args[1], true)
 	if without then
 		world.disable(without)
 	end
@@ -24,6 +24,7 @@ local function play(s: any, without: string?): (boolean, string)
 	local spawn = world.workspace:FindFirstChild("SpawnLocation").Position + Vector3.new(0, 3, 0)
 	local people: { [string]: any } = {}
 	local memory: { [string]: any } = {}
+	local known: { [string]: number } = {}
 	local part = require("./where")(world, rooms, people)
 	local function value(step: any): any
 		local name = step.attribute
@@ -51,7 +52,8 @@ local function play(s: any, without: string?): (boolean, string)
 			local p = step.who and people[step.who]
 			local act = step["do"]
 			if act == "join" then
-				people[step.who] = world.join(r.CFrame.new(spawn))
+				people[step.who] = world.join(r.CFrame.new(spawn), known[step.who])
+				known[step.who] = people[step.who].UserId
 			elseif act == "wait" then
 				world.run(step.seconds or 1)
 			elseif act == "expect" then
@@ -94,10 +96,18 @@ local function play(s: any, without: string?): (boolean, string)
 						assert(world.system("player/training"):Add(p, step.value), "Power was not given")
 					else
 						local money = world.system("economy/currency")
-						money:Grant(p, what, step.value, function()
-							return true
-						end)
-						assert((money:Balance(p, what) or 0) >= step.value, what .. " was not given")
+						local before = p:GetAttribute(what)
+						if money then
+							money:Grant(p, what, step.value, function()
+								return true
+							end)
+							assert((money:Balance(p, what) or 0) >= step.value, what .. " was not given")
+						end
+						-- Only coins show themselves. Everything else a game counts in an attribute.
+						if p:GetAttribute(what) == before then
+							assert(before == nil or type(before) == "number", what .. " is no count")
+							p:SetAttribute(what, (before or 0) + step.value)
+						end
 					end
 					world.run(0.1)
 				elseif act == "send" then

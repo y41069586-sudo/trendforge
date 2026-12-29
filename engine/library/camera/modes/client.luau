@@ -158,7 +158,7 @@ local function step(dt: number)
 	near = if GuiService.ReducedMotionEnabled then 1 else math.min(1, near + dt / 0.45)
 	local head = root.Position + Vector3.new(0, 1.5, 0)
 	-- Where the game sends them now, and a moment longer: a throw wants to be seen.
-	local sent = player:GetAttribute("FocusAt") or player:GetAttribute("GoalAt")
+	local sent = player:GetAttribute("NowAt") or player:GetAttribute("FocusAt") or player:GetAttribute("GoalAt")
 	local goal = if typeof(sent) == "Vector3" then sent else nil
 	if S.rules.aims(three(at.Position), goal and three(goal)) then
 		aimed, till = goal, os.clock() + 1.6

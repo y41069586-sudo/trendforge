@@ -114,3 +114,16 @@ test("a wide and flat ball is a cap, and no triangle is without a surface", () =
   for (let i = 0; i < mesh.normal.length; i += 3)
     assert.ok(Math.hypot(...mesh.normal.slice(i, i + 3)) > 0.99);
 });
+
+test("a cup is glazed, tiles stay on floors and walls", () => {
+  const [cup, stave, wall, ledge] = partsOf([
+    "round|0,1,0|4,2,4|f7f3ea|CeramicTiles",
+    "box|2,4,0|1,8,3|f7f3ea|CeramicTiles|0,24,-9",
+    "box|0,5,0|20,10,1|f7f3ea|CeramicTiles",
+    "box|0,5,0|20,1,3|f7f3ea|CeramicTiles|0,90,0",
+  ]);
+  assert.equal(cup.material, "SmoothPlastic");
+  assert.equal(stave.material, "SmoothPlastic");
+  assert.equal(wall.material, "CeramicTiles");
+  assert.equal(ledge.material, "CeramicTiles");
+});

@@ -1152,6 +1152,8 @@ export type Design = {
   polish?: Edit[][];
   /** Things that were still rough after the last fitting. */
   rough?: string[];
+  /** Things somebody saw from close and found ready. */
+  fine?: string[];
   lessons: Lesson[];
   weeks?: Record<string, Week>;
   spec: GameSpec;
@@ -1665,6 +1667,7 @@ export async function designGame(
     ...(o.photos ? { photos: (names) => photosFor(room, names) } : {}),
   });
   let rough: string[] = [];
+  let fine: string[] = [];
   // Before anything of it goes into the game it has to pass alone.
   if (o.eyes) {
     const fitted = await fitThings(
@@ -1674,7 +1677,14 @@ export async function designGame(
     );
     cast = fitted.cast;
     rough = fitted.open;
-    o.save("fitting.json", { rounds: fitted.rounds, open: rough });
+    // What stands in an approved core was seen and played already.
+    fine = [
+      ...new Set([
+        ...fitted.fine,
+        ...Object.keys(o.core?.spec.world?.site?.models ?? {}),
+      ]),
+    ];
+    o.save("fitting.json", { rounds: fitted.rounds, open: rough, fine });
   }
   o.save("cast.json", cast);
   const alive = await enliven(
@@ -1702,6 +1712,7 @@ export async function designGame(
     weeks,
     cast,
     ...(rough.length ? { rough } : {}),
+    ...(fine.length ? { fine } : {}),
     ...alive,
     ...sounded,
     ...welcomed,
@@ -1738,7 +1749,7 @@ export async function compareGame(o: Studio, design: Design, spec: GameSpec) {
     ...reviewGame(concept, b, spec, loadAbilities(o.folder)),
     ...(o.stage === "core" ? reviewPlace(spec) : []),
     ...(o.core ? lostFrom(o.core, spec) : []),
-    ...roughThings(spec),
+    ...roughThings(spec, design.fine),
     ...dead(spec),
     ...makerWords(spec),
     ...(design.mute ?? mute(spec)),

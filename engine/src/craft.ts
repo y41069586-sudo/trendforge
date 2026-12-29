@@ -1,5 +1,5 @@
 import type { Packed } from "./figures.ts";
-import { forms, meantForm, spin, type Form } from "./shapes.ts";
+import { forms, meantForm, meantStuff, spin, type Form } from "./shapes.ts";
 
 /**
  * The joiner. Models and buildings are written as plain blocks, that is easy to
@@ -956,7 +956,12 @@ export function blocksOf(lines: readonly string[]): Block[] {
       at: at.split(",").map(Number),
       size: size.split(",").map(Number),
       color,
-      material,
+      material: meantStuff(
+        form,
+        material,
+        size.split(",").map(Number),
+        tilt?.split(",").map(Number),
+      ),
       ...(tilt ? { tilt: tilt.split(",").map(Number) } : {}),
     };
   });

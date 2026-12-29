@@ -21,3 +21,13 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Man kann ein Tier sein, mit eigenem Körper und Gang, und ein Raum darf riesig sein.
 - Riesige Dinge bekommen ihren Griff dort, wo man ankommt, und schiefes Holz sieht nicht mehr wie eine Schranktür aus.
 - Durch die Decke eines Raums fällt kein falscher Schatten mehr, Sonne kommt durch die Fenster.
+
+**Restaurant und Pilot (zweiter Durchgang)**
+- Wer etwas mit seinem Gewicht festhält, ist nicht bis zum Ende gebunden: Einer steuert, einer läuft, erst dann darf jemand stehen bleiben. Vorher blieb bei drei Leuten jeder zweite Schaden liegen.
+- Bilder für Regie und Kritiker stehen nie mehr in einem Hocker, Topf oder über der Decke, und jede Szene wird in einem frischen Spiel gezeigt.
+- Am freigegebenen Kern ändert niemand mehr aus Versehen etwas: Die Engine sagt sofort warum, statt es später still zurückzunehmen.
+
+**Ameise (ganzes Spiel)**
+- „Morgen ist alles noch da“ wird wirklich geprüft: Der Test-Server speichert, und wer wiederkommt, ist derselbe Spieler.
+- Was etwas Dringendes sagt („Now“), steht über dem allgemeinen Ziel, auf dem Schild wie beim Wegweiser.
+- Räume über Dingen, glasierte Tassen und Riesen aus einem Körper kommen richtig an.

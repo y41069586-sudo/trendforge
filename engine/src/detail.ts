@@ -230,7 +230,7 @@ export function vaulted(lines: readonly string[] = []): boolean {
 }
 
 /** A cockpit made of many models around the seat of whoever steers. */
-function cockpit(spec: GameSpec): string[] {
+function cockpit(spec: GameSpec, fine: readonly string[]): string[] {
   const c = spec.systems.find((s) => s.id === "vehicle/deck")?.config as
     | Row
     | undefined;
@@ -289,22 +289,33 @@ function cockpit(spec: GameSpec): string[] {
   const figures = figuresOf(spec);
   const boxes = [
     ...new Set(((area.set ?? []) as Placed[]).map((p) => p.model)),
-  ].filter((m) => !figures[m] && !vaulted(spec.world?.site?.models?.[m]));
+  ].filter(
+    (m) =>
+      !figures[m] &&
+      !fine.includes(m) &&
+      !vaulted(spec.world?.site?.models?.[m]),
+  );
   if (boxes.length > 3)
     out.push(
       `Inside the vehicle still stand plain blocks: ${boxes.slice(0, 8).join(", ")}. Seats, walls, ceiling, doors and kitchen are soft and rounded, sculpt them`,
     );
   return out;
 }
-/** Things players come close to that still look like a first try. */
-export const roughThings = (spec: GameSpec): string[] => [
+/**
+ * Things players come close to that still look like a first try. How many forms
+ * something has is only a guess: whoever saw a part alone and found it ready is right.
+ */
+export const roughThings = (
+  spec: GameSpec,
+  fine: readonly string[] = [],
+): string[] => [
   ...starsOf(spec).flatMap((s) => {
     const missing = lacks(spec, s);
     return missing.length
       ? [`${s.name} (${s.used}) looks like a prototype: ${missing.join("; ")}`]
       : [];
   }),
-  ...cockpit(spec),
+  ...cockpit(spec, fine),
 ];
 /** Said to whoever sculpts such a thing. */
 export const detailHow = [

@@ -6,6 +6,7 @@
 import { join } from "node:path";
 import { handsIn, workbench, type Entry, type Hands } from "./bench.ts";
 import { pointsOf, type Design, type Studio } from "./blueprint.ts";
+import { lostFrom } from "./core.ts";
 import { tryGame } from "./invent.ts";
 import { lasting } from "./edits.ts";
 import { mend } from "./mend.ts";
@@ -65,6 +66,22 @@ export async function direct(
         ...(rounds ? { rounds: go ? Math.min(3, rounds) : rounds } : {}),
         hands: {
           ...hands,
+          // The engine would put the core back without a word later.
+          ...(o.core
+            ? {
+                held: (next: GameSpec, now: GameSpec) => {
+                  // What already changed before is not the fault of this step.
+                  const old = new Set(lostFrom(o.core!, now));
+                  return lostFrom(o.core!, next)
+                    .filter((l) => !old.has(l))
+                    .map(
+                      (l) =>
+                        l +
+                        ". It was approved by the customer and stays as it is, change something around it",
+                    );
+                },
+              }
+            : {}),
           mend: async (spec, findings, edits) => {
             now = {
               ...now,

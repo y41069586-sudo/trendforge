@@ -15,6 +15,7 @@ import {
   shotsOf,
   taught,
 } from "./eyes.ts";
+import { runsOf } from "./moments.ts";
 import { type Turn, picturesOf, showPictures } from "./llm.ts";
 import { plainThings } from "./plain.ts";
 import { chosenOf } from "./session.ts";
@@ -342,4 +343,27 @@ test("bare walls in a place are found from the side the camera sees", () => {
     at: [0, 40],
   });
   assert.match(plainThings(world).join("\n"), /Block: front shows/);
+});
+test("every scenario is shown in a game nobody has played yet", () => {
+  const m = (moment: string) => ({ moment });
+  assert.deepEqual(
+    runsOf(
+      [
+        "play",
+        "act:12@4",
+        "act:9@4",
+        "eye:1_2_3_4_5_6",
+        "act:12@18",
+        "film:1@5",
+        "hands:1",
+      ].map(m),
+    ).map((g) => g.map((x) => x.moment)),
+    [
+      ["play", "eye:1_2_3_4_5_6"],
+      ["act:12@4", "act:12@18"],
+      ["act:9@4"],
+      ["film:1@5"],
+      ["hands:1"],
+    ],
+  );
 });

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { drawKit, Kit } from "./kit.ts";
 import { line, partsOf, pattern } from "./models.ts";
-import { bareSides, limits, plainThings } from "./plain.ts";
+import { bareSides, limits, plainThings, throughCeilings } from "./plain.ts";
 import { unpackKit } from "./unpack.ts";
 import { parseSpec } from "./spec.ts";
 import { isLittle } from "./who.ts";
@@ -205,4 +205,66 @@ test("nobody sees the back of what stands at the outer wall of the only room", (
   const closed = plainThings(room({ Arrive: [0, 0] })).join();
   assert.match(closed, /front shows/);
   assert.doesNotMatch(closed, /back shows/);
+});
+
+test("two worlds with nothing between them have no outside, two yards next to each other do", () => {
+  const place = (id: string, z: number, spots: object) => ({
+    id,
+    x: 0,
+    z,
+    area: {
+      width: 60,
+      depth: 60,
+      turn: 0,
+      spots,
+      set: [{ ...at("Wall", 0, -25), turn: 180 }],
+    },
+  });
+  const two = (z: number) =>
+    ({
+      rooms: [
+        place("Kitchen", 0, { Arrive: [0, 0, 0, 0] }),
+        place("Burrow", z, { TunnelOut: [0, 0, 0, 0] }),
+      ],
+      site: {
+        step: 8,
+        routes: [],
+        models: {
+          Wall: [
+            line("box", [0, 6, 0], [40, 12, 2], "6a4d37"),
+            ...Array.from({ length: 10 }, (_, i) =>
+              line("egg", [i * 4 - 18, 6, -1], [4, 9, 1.4], "755640"),
+            ),
+          ],
+        },
+      },
+    }) as unknown as Parameters<typeof plainThings>[0];
+  assert.deepEqual(plainThings(two(40)), []);
+  assert.match(plainThings(two(9)).join("\n"), /Wall: .*back shows/);
+});
+
+test("a ceiling does not cut through what stands below it", () => {
+  const models = {
+    LowCeiling: [line("box", [0, 1, 0], [50, 2, 50], "ffffff")],
+    Table: [line("box", [0, 11, 0], [40, 2, 40], "8a5a34")],
+    CakeBell: [line("round", [0, 10, 0], [16, 20, 16], "ffffff")],
+    StovePipe: [line("round", [0, 20, 0], [2, 40, 2], "333333")],
+  };
+  const stands = (model: string, y: number, x = 0) => ({
+    model,
+    at: [x, 0],
+    y,
+    turn: 0,
+    scale: 1,
+  });
+  const set = (high: number) => [
+    stands("LowCeiling", high),
+    stands("Table", 0),
+    stands("CakeBell", 12),
+    stands("StovePipe", 0),
+  ];
+  const cut = throughCeilings(set(22), models);
+  assert.equal(cut.length, 1);
+  assert.match(cut[0], /CakeBell goes 10 studs through LowCeiling/);
+  assert.deepEqual(throughCeilings(set(36), models), []);
 });

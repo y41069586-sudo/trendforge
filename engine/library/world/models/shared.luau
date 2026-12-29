@@ -29,15 +29,23 @@ function M.parse(line: string): Piece
 	-- A sphere is only as large as its smallest side. Whoever writes a wide and flat
 	-- ball means a cap or a cushion, that is an egg.
 	local form = if f[1] == "ball" and side[3] > side[1] * 1.1 then "egg" else f[1]
+	local tilt = if f[6] then three(f[6]) else nil
+	-- Tiles are laid on floors and walls, a cup or a plate is glazed. Narrow boards
+	-- that lean are the staves such a cup is bent from.
+	local stave = tilt ~= nil and (tilt[1] ~= 0 or tilt[3] ~= 0) and side[2] <= 4
+	local material = f[5]:gsub("%d", "")
+	if material == "CeramicTiles" and (stave or form == "ball" or form == "egg" or form:sub(1, 5) == "round") then
+		material = "SmoothPlastic"
+	end
 	return {
 		form = form,
 		at = three(f[2]),
 		size = size,
 		color = f[4],
 		-- Glass70 is glass, 0.7 clear.
-		material = (f[5]:gsub("%d", "")),
+		material = material,
 		clear = if pane then 0.72 else (tonumber(f[5]:match("%d%d$") or "0") :: number) / 100,
-		tilt = if f[6] then three(f[6]) else nil,
+		tilt = tilt,
 	}
 end
 -- A finish covers a whole model, so a lucky find stands out from afar.

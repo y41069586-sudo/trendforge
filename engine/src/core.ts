@@ -373,9 +373,20 @@ export function coreOf(folder: string): Core {
     // What was changed on the way stands only in the finished plan.
     world: read(folder, "drawn.json") ?? spec.world,
     learned: read(folder, "abilities.json") as Kept | undefined,
-    at: kept.at,
+    at: outermost(kept.at),
   };
 }
+/**
+ * What was changed inside an approved place is approved with the place. On its
+ * own it would put the old list back over the one that grew.
+ */
+export const outermost = (all: At[]): At[] =>
+  all.filter(
+    (at) =>
+      !all.some(
+        (o) => o.length < at.length && o.every((step, i) => step === at[i]),
+      ),
+  );
 /** The finished game becomes the next version of its core, so one can always go back. */
 export function growGame(folder: string, game: Game, build: string): Game {
   const spec = parseSpec(read(build, "spec.json"));

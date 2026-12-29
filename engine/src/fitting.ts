@@ -699,7 +699,7 @@ export async function fitThings(
   cast: Cast,
   /** Things to begin with because somebody saw something wrong in the game. */
   seen: Record<string, string[]> = {},
-): Promise<{ cast: Cast; open: string[]; rounds: number }> {
+): Promise<{ cast: Cast; open: string[]; fine: string[]; rounds: number }> {
   const shoot = o.shoot ?? portraits;
   let now: Cast = cast;
   const plain = (spec.world?.site?.models ?? {}) as Record<string, Line[]>;
@@ -721,6 +721,8 @@ export async function fitThings(
     { recipe: Recipe | undefined; picture: Photo; said: Judged }
   >();
   const open: string[] = [];
+  /** Seen alone and from close, and good enough to be paid for. */
+  const fine: string[] = [];
   const wrong = new Map<string, Judged>();
   let rounds = 0;
   for (; left.length; rounds++) {
@@ -797,13 +799,17 @@ export async function fitThings(
             ...now,
             figures: b.recipe ? { ...others, [t.name]: b.recipe } : others,
           };
-          if (!b.said.ready)
+          if (b.said.ready) fine.push(t.name);
+          else
             open.push(
               `${t.name}: ${b.said.change.map((c) => c.seen).join(" ")}`,
             );
           continue;
         }
-        if (said.ready) continue;
+        if (said.ready) {
+          fine.push(t.name);
+          continue;
+        }
         if (rounds >= maxFittings) {
           open.push(`${t.name}: ${said.change.map((c) => c.seen).join(" ")}`);
           continue;
@@ -858,5 +864,5 @@ export async function fitThings(
     }
     left = next;
   }
-  return { cast: now, open, rounds };
+  return { cast: now, open, fine, rounds };
 }

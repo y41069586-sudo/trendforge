@@ -775,8 +775,31 @@ const hasRoads = (site: Site, rooms: Room[]) =>
     (r) =>
       r.area?.building ||
       r.area?.stands === "drawn" ||
-      (rooms.length === 1 && r.area?.spots?.Arrive),
+      (r.area?.spots?.Arrive && worldsApart(site, rooms)),
   );
+/**
+ * One place, or several with nothing but void between them: a door, a tunnel
+ * or a scene takes players from one to the next and nobody ever walks around.
+ */
+export function worldsApart(
+  site: Pick<Site, "step" | "routes">,
+  rooms: readonly Room[],
+): boolean {
+  if (rooms.length === 1) return true;
+  if (site.routes.length || rooms.some((r) => !r.area?.spots || r.area.adjoins))
+    return false;
+  const half = rooms.map((r) => sidesOf(r.area!).map((v) => v / 2));
+  return rooms.every((a, i) =>
+    rooms.every(
+      (b, j) =>
+        j <= i ||
+        Math.max(
+          Math.abs(a.x - b.x) * site.step - half[i][0] - half[j][0],
+          Math.abs(a.z - b.z) * site.step - half[i][1] - half[j][1],
+        ) >= 40,
+    ),
+  );
+}
 /** Models that are missing or stand where players need room. */
 function setProblems(site: Site, rooms: Room[]) {
   const roads = hasRoads(site, rooms);
@@ -1016,9 +1039,13 @@ export function siteProblems(w: World): string[] {
       });
     });
   const ground = (r: Room) => r.area!.height <= 2 && site.surround !== "void";
-  // Whoever brings people on board of a vehicle does it with a system.
+  // Whoever brings people on board of a vehicle does it with a system. So does
+  // a tunnel or a door between two worlds with nothing between them.
   const seen = new Set([
     start.id,
+    ...(areas.length > 1 && worldsApart(site, areas)
+      ? areas.map((r) => r.id)
+      : []),
     ...(ground(start) ? [""] : []),
     ...areas
       .filter((r) => r.area!.role === "deck" || r.area!.stands === "drawn")
@@ -3066,8 +3093,13 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   // The front half stays free of tall features, so people arrive in the open.
   const front = -(deep / 2 - 8);
   // In a building the middle of the front may be a wall, the first spot is free.
+  // The same goes for a world of its own that one enters through a tunnel.
+  const tunnel =
+    w.rooms.length > 1 && !a.spots?.Arrive && worldsApart(site, w.rooms);
   const [first] = Object.values(
-    a.building?.spots ?? (a.role === "deck" ? a.spots : undefined) ?? {},
+    a.building?.spots ??
+      (a.role === "deck" || tunnel ? a.spots : undefined) ??
+      {},
   );
   put(
     "Waypoint",

@@ -1,5 +1,6 @@
 import { partsOf, type Line } from "./models.ts";
 import { hull, spin } from "./shapes.ts";
+import { worldsApart } from "./site.ts";
 import type { World } from "./world.ts";
 
 /**
@@ -17,6 +18,8 @@ export const limits = {
   /** Things that have to stand within `near` studs of a building. */
   company: 2,
   near: 9,
+  /** A flat part this wide and thin over somebody's head is a ceiling. */
+  ceiling: { wide: 16, thick: 4, from: 8 },
 };
 const sides = ["front", "right", "back", "left"] as const;
 type Box = {
@@ -217,6 +220,69 @@ export function plainThings(
   const known = approved?.site ? plainThings(approved, undefined, little) : [];
   return findPlain(w, little).filter((line) => !known.includes(line));
 }
+/** What holds a building up or leads from one floor to the next goes through. */
+const passes =
+  /chimney|pipe|flue|duct|beam|column|pillar|post|pole|rope|cable|cord|chain|ladder|stair|shaft|lift|elevator|tree|trunk|mast|tower|wall|window|curtain|door|ceiling|roof|house/i;
+const first = (name: string) => name.match(/^[A-Z]?[a-z0-9]+/)?.[0] ?? name;
+/** Things taller than the room they stand in: the ceiling cuts through them. */
+export function throughCeilings(
+  set: {
+    model: string;
+    at: number[];
+    y: number;
+    turn: number;
+    scale: number;
+  }[],
+  models: Record<string, readonly Line[]>,
+): string[] {
+  const placed = set.map((s) => {
+    const t = (s.turn * Math.PI) / 180;
+    const [c, n] = [Math.cos(t), Math.sin(t)];
+    return boxes(models[s.model], s.scale).map((b) => {
+      const [x, z] = [0, 2].map((i) => (b.from[i] + b.to[i]) / 2);
+      const [w, d] = [0, 2].map((i) => (b.to[i] - b.from[i]) / 2);
+      return {
+        at: [s.at[0] + x * c - z * n, s.at[1] + x * n + z * c],
+        half: [
+          Math.abs(w * c) + Math.abs(d * n),
+          Math.abs(w * n) + Math.abs(d * c),
+        ],
+        low: s.y + b.from[1],
+        high: s.y + b.to[1],
+      };
+    });
+  });
+  // Only what hangs overhead: a table or a stove is no ceiling.
+  const slabs = placed.flatMap((all, i) =>
+    (Math.min(...all.map((b) => b.low)) < limits.ceiling.from ? [] : all)
+      .filter(
+        (b) =>
+          Math.min(...b.half) >= limits.ceiling.wide / 2 &&
+          b.high - b.low <= limits.ceiling.thick &&
+          b.low >= limits.ceiling.from,
+      )
+      .map((b) => ({ ...b, i })),
+  );
+  const told = new Map<string, string>();
+  for (const [i, s] of set.entries())
+    for (const b of passes.test(s.model) ? [] : placed[i])
+      for (const c of slabs)
+        if (
+          c.i !== i &&
+          // The leg of a chair goes through the seat of the same chair.
+          first(set[c.i].model) !== first(s.model) &&
+          b.low < c.low - 1 &&
+          b.high > c.high + 1 &&
+          [0, 1].every((k) => Math.abs(b.at[k] - c.at[k]) < c.half[k])
+        ) {
+          const over = Math.ceil(b.high - c.low);
+          told.set(
+            s.model,
+            `${s.model} goes ${over} studs through ${set[c.i].model}. Raise it, or make the thing lower or move it`,
+          );
+        }
+  return [...told.values()];
+}
 /**
  * Sides of a thing that touch the outer wall of a map with one single room.
  * Nobody ever gets behind them.
@@ -247,6 +313,10 @@ function findPlain(w: World, little: boolean): string[] {
   const out: string[] = [];
   const models = w.site?.models ?? {};
   const told = new Set<string>();
+  // Nobody gets behind the outer walls of a place no road leads to.
+  const apart =
+    w.rooms.some((r) => r.area?.spots?.Arrive) &&
+    (w.rooms.length === 1 || (!!w.site && worldsApart(w.site, w.rooms)));
   // Places on the way of a launch are seen from their open side only, and
   // from further away.
   const grounds = [
@@ -254,7 +324,7 @@ function findPlain(w: World, little: boolean): string[] {
       id: "Area " + r.id,
       set: r.area?.set ?? [],
       far: false,
-      only: w.rooms.length === 1 && r.area?.spots?.Arrive ? r.area : undefined,
+      only: apart ? r.area : undefined,
     })),
     ...(w.site?.zones ?? []).map((z) => ({
       id: "Zone " + z.name,
@@ -266,6 +336,7 @@ function findPlain(w: World, little: boolean): string[] {
   for (const r of grounds) {
     const set = r.set.filter((s) => models[s.model]);
     out.push(...blockedWays(set, models).map((line) => `${r.id}: ${line}`));
+    out.push(...throughCeilings(set, models).map((line) => `${r.id}: ${line}`));
     // Whoever stands more than once is seen from the sides any of them shows.
     const shown = new Map<string, Set<string>>();
     const spots = set.map((s) => {

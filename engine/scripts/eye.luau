@@ -204,4 +204,33 @@ function M.lift(world: any, r: any, eye: any, goal: any): (any, number)
 	end
 	return best, least
 end
+--- Where somebody can look from who was sent to `eye`. A place often lies on a
+--- stool, in a pot or at a lamp: nobody looks out of the inside of a thing, they
+--- step aside until they see something.
+function M.free(world: any, r: any, eye: any, goal: any): any
+	local all = boxes(world, eye, 60, {})
+	local function hidden(from: any): number
+		return (M.covered({ frame = r.CFrame.lookAt(from, goal), root = from - r.Vector3.new(0, 3, 0), far = 1, boxes = all }, r, 1))
+	end
+	local best, least = eye, hidden(eye)
+	if least < 0.4 then
+		return eye
+	end
+	local back = (eye - goal) * r.Vector3.new(1, 0, 1)
+	back = if back.Magnitude > 0.1 then back.Unit else r.Vector3.new(0, 0, 1)
+	for far = 2, 10, 2 do
+		for turn = 0, 7 do
+			local side = (if turn % 2 == 0 then 1 else -1) * math.ceil(turn / 2)
+			local from = eye + r.CFrame.Angles(0, side * math.pi / 4, 0) * back * far
+			local much = hidden(from)
+			if much < least - 0.05 then
+				best, least = from, much
+			end
+			if much < 0.2 then
+				return from
+			end
+		end
+	end
+	return best
+end
 return M

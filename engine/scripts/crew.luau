@@ -12,7 +12,8 @@ return function(world: any, r: any)
 	local holds: { [any]: { prompt: any, left: number } } = {}
 	local sent: { [string]: number } = {}
 	local stick = ""
-	local pressed = 0
+	local pressed, pulled = 0, 0
+	local felt: { fly: any, vy: number, at: number } = { fly = nil, vy = 0, at = 0 }
 	local function lever(p: any, what: string, value: number)
 		if sent[what] ~= value then
 			sent[what] = value
@@ -68,7 +69,15 @@ return function(world: any, r: any)
 			elseif f.vx < c.stall * 1.45 then
 				climb = math.min(climb, 6)
 			end
-			y = math.clamp((climb - f.vy) * 0.14, -1, 1)
+			-- Whoever feels the nose come up lets go before it is too much.
+			local lift = if f == felt.fly then (f.vy - felt.vy) / math.max(0.05, world.now - felt.at) else 0
+			felt = { fly = f, vy = f.vy, at = world.now }
+			y = math.clamp((climb - f.vy - lift * 0.35) * 0.14, -1, 1)
+			-- What jammed is pulled again until it moves.
+			if near and goal.kind ~= "river" and f.gear < 0.05 and world.now - pulled > 2 then
+				sent["gear"] = nil
+				pulled = world.now
+			end
 			lever(p, "gear", if near and goal.kind ~= "river" then 1 else 0)
 			lever(p, "flaps", if near then 1 else 0)
 			local quick = if near then c.stall * 1.32 else c.cruise * (if climb > 6 then 1.2 else 0.92)

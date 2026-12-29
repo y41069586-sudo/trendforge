@@ -355,15 +355,23 @@ function S:Start()
 		end
 		local run = S.run
 		local way = if deck then deck:Progress() else run.time
+		local standing: { { row: any, who: Player } } = {}
 		for _, row in rows do
 			if row.trouble.kind.way == "stand" then
 				local who = stands(row.part)
 				row.trouble.held = who ~= nil
-				-- A big crew can spare one until the end, a small one cannot.
 				row.stood += if who then step else 0
-				if who and row.stood >= row.trouble.kind.hold and #people() <= 2 then
-					S:Mend(who, row.trouble.id)
+				if who then
+					table.insert(standing, { row = row, who = who })
 				end
+			end
+		end
+		local count = #standing
+		for _, s in standing do
+			-- A big crew can spare one until the end, a small one cannot.
+			if s.row.stood >= s.row.trouble.kind.hold and not S.rules.spares(#people(), count) then
+				S:Mend(s.who, s.row.trouble.id)
+				count -= 1
 			end
 		end
 		for _, change in S.rules.step(run, step) do

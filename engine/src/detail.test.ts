@@ -78,6 +78,15 @@ test("a cockpit needs buttons that work, soft shapes and no glass of a fighter",
   assert.doesNotMatch(roughThings(spec).join(), /green glass/);
 });
 
+test("parts somebody saw from close and found ready are no plain blocks", () => {
+  const names = ["SeatRow", "CabinLining", "Galley", "PilotSeat"];
+  const spec = draft(...names);
+  assert.match(roughThings(spec).join(), /plain blocks/);
+  // Praise for something else does not help them.
+  assert.match(roughThings(spec, ["Fan"]).join(), /plain blocks/);
+  assert.doesNotMatch(roughThings(spec, names).join(), /plain blocks/);
+});
+
 test("a hull bent out of leaning plates is round, a box of plates is not", () => {
   const plate = (roll: number, thick = 0.3) =>
     `box|0,4,0|2.2,${thick},8|c9c2ae|Metal|0,0,${roll}`;

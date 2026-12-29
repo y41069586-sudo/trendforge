@@ -84,7 +84,9 @@ local defaults: { [string]: { [string]: any } } = {
 local optional =
 	{ Parent = true, PrimaryPart = true, Occupant = true, SeatPart = true, Adornee = true, Character = true, Team = true }
 
-local function open(path: string)
+-- With keeps the stores of a published game are there, in memory: what somebody saved
+-- waits for them when they come back. Without it a game runs like a file that was never published.
+local function open(path: string, keeps: boolean?)
 	local place = roblox.deserializePlace(fs.readFile(path))
 	local world: any = { errors = {}, warnings = {}, sent = {}, prompts = {}, now = 0 }
 
@@ -637,6 +639,50 @@ local function open(path: string)
 			return nil
 		end,
 	})
+	local stores: { [string]: any } = {}
+	local function storeOf(name: string): any
+		local kept: { [string]: any } = {}
+		local store = stores[name]
+			or {
+				GetAsync = function(_, key)
+					return kept[key]
+				end,
+				SetAsync = function(_, key, value)
+					kept[key] = value
+				end,
+				UpdateAsync = function(_, key, fn)
+					local value = fn(kept[key])
+					if value ~= nil then
+						kept[key] = value
+					end
+					return value
+				end,
+				GetSortedAsync = function(_, up, count)
+					local list = {}
+					for key, value in kept do
+						table.insert(list, { key = key, value = value })
+					end
+					table.sort(list, function(a, b)
+						return if up then a.value < b.value else a.value > b.value
+					end)
+					return {
+						GetCurrentPage = function()
+							return table.move(list, 1, math.min(#list, count), 1, {})
+						end,
+					}
+				end,
+			}
+		stores[name] = store
+		return store
+	end
+	service("DataStoreService", {
+		GetDataStore = function(_, name)
+			return storeOf(name)
+		end,
+		GetOrderedDataStore = function(_, name)
+			return storeOf("sorted " .. name)
+		end,
+	})
 	service("RunService", {
 		IsStudio = function()
 			return true
@@ -753,7 +799,7 @@ local function open(path: string)
 	})
 	local game: any = make(nil, "DataModel")
 	special.DataModel = {
-		GameId = 0,
+		GameId = if keeps then 1 else 0,
 		PlaceId = 0,
 		JobId = "local",
 		BindToClose = function() end,
@@ -1018,12 +1064,14 @@ local function open(path: string)
 		return node and env.require(node)
 	end
 	local count = 0
-	function world.join(at: any): any
-		count += 1
+	-- Whoever was here before and comes back has the same number and finds what was saved.
+	function world.join(at: any, back: number?): any
+		count += if back then 0 else 1
+		local id = back or count
 		local p = make(nil, "Player")
-		data[p].props.Name = "Tester" .. count
-		data[p].props.UserId = count
-		data[p].props.DisplayName = "Player" .. count
+		data[p].props.Name = "Tester" .. id
+		data[p].props.UserId = id
+		data[p].props.DisplayName = "Player" .. id
 		local character = env.Instance.new("Model")
 		character.Name = p.Name
 		for name, shape in { HumanoidRootPart = { 0, 0, 2, 2 }, Head = { 0, 1.5, 2, 1 }, RightHand = { 1.5, -0.8, 1, 0.3 } } do

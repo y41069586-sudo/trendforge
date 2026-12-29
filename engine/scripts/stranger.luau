@@ -256,7 +256,7 @@ local function target(): (any, any)
 		end
 		aside = nil
 	end
-	local at = p:GetAttribute("FocusAt") or p:GetAttribute("GoalAt") or root:GetAttribute("GoalAt")
+	local at = p:GetAttribute("NowAt") or p:GetAttribute("FocusAt") or p:GetAttribute("GoalAt") or root:GetAttribute("GoalAt")
 	if not at then
 		local spot, thing = search(here)
 		if spot then
@@ -443,7 +443,7 @@ while world.now - begin < longest do
 	end
 	-- In a hiding place one listens until the danger is gone, then climbs out.
 	if p:GetAttribute("Hidden") then
-		local focus = p:GetAttribute("Focus")
+		local focus = p:GetAttribute("Now") or p:GetAttribute("Focus")
 		local danger = p:GetAttribute("Danger")
 		waited += 0.5
 		world.run(0.5)
@@ -516,13 +516,13 @@ while world.now - begin < longest do
 		local before = coins()
 		-- Whoever holds a button and is warned lets go, after the moment one needs.
 		-- Every time it went well they dare a little more, after a fright less.
-		local calm_, warned, held = p:GetAttribute("Focus"), nil :: number?, 0
+		local calm_, warned, held = p:GetAttribute("Now") or p:GetAttribute("Focus"), nil :: number?, 0
 		local function hold(seconds: number): boolean
 			local ends = world.now + seconds
 			while world.now < ends - 1e-6 do
 				world.run(math.min(0.1, ends - world.now))
 				held += 0.1
-				local focus = p:GetAttribute("Focus")
+				local focus = p:GetAttribute("Now") or p:GetAttribute("Focus")
 				if focus and focus ~= "" and focus ~= calm_ then
 					warned = warned or world.now + between(0.3, 0.8) + daring
 					if world.now >= warned then

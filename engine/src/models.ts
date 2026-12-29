@@ -1,5 +1,11 @@
 import { rgb } from "./places.ts";
-import { forms, meantForm, type Form, type Tilt } from "./shapes.ts";
+import {
+  forms,
+  meantForm,
+  meantStuff,
+  type Form,
+  type Tilt,
+} from "./shapes.ts";
 
 /**
  * Small models as text, one line per part: `form|x,y,z|w,h,d|rrggbb|Material`,
@@ -47,7 +53,12 @@ export function partsOf(lines: readonly Line[]) {
       offset: at.split(",").map(Number),
       size: size.split(",").map(Number),
       color: rgb(color),
-      material,
+      material: meantStuff(
+        form,
+        material,
+        size.split(",").map(Number),
+        tilt?.split(",").map(Number),
+      ),
       form: forms.find((f) => f === form),
       ...(clear ? { clear } : {}),
       ...(tilt ? { tilt: tilt.split(",").map(Number) } : {}),

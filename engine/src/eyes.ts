@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { barRule, verdicts, type Bar } from "./bar.ts";
 import { stiff } from "./arranged.ts";
 import { thingAt } from "./detail.ts";
+import { runsOf } from "./moments.ts";
 import type { GameSpec } from "./spec.ts";
 
 const engineRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -395,11 +396,7 @@ export async function photograph(
   const pictures: Picture[] = [];
   // One run of the game serves everything that needs no launch.
   const groups = [
-    shots.filter((s) => !s.zone && !/^(film|hands):/.test(s.moment)),
-    // A film shows the first seconds after joining, nothing may happen before it.
-    shots.filter((s) => s.moment.startsWith("film:")),
-    // A story played from the lobby on, from the first thing somebody touches.
-    shots.filter((s) => s.moment.startsWith("hands:")),
+    ...runsOf(shots.filter((s) => !s.zone)),
     ...shots.filter((s) => s.zone).map((s) => [s]),
   ].filter((g) => g.length);
   const drawn: (() => Promise<void>)[] = [];

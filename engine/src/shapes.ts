@@ -87,6 +87,24 @@ export function meantForm(form: string, size: readonly number[]): string {
     ? "egg"
     : form;
 }
+/**
+ * Tiles are laid on floors and walls. A cup, a plate or a vase is glazed: the
+ * tile pattern would draw joints across it. Narrow boards that lean are the
+ * staves such a cup is bent from.
+ */
+export function meantStuff(
+  form: string,
+  material: string,
+  size: readonly number[],
+  tilt?: readonly number[],
+): string {
+  if (material !== "CeramicTiles") return material;
+  const stave =
+    !!tilt &&
+    !!(tilt[0] || tilt[2]) &&
+    [...size].sort((x, y) => x - y)[1] <= 4;
+  return /^(round|ball|egg)/.test(form) || stave ? "SmoothPlastic" : material;
+}
 export function turnForm(form: Form, turn: number): Form {
   if (form.startsWith("slope"))
     return ("slope" + ((Number(form[5]) + turn) % 4)) as Form;

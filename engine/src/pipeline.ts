@@ -1664,6 +1664,7 @@ export async function generate(
               ...(studio.take?.numbers
                 ? { tried: tellNumbers(studio.take.numbers) }
                 : {}),
+              ...(design.fine ? { fine: design.fine } : {}),
             },
             gated.length + 1,
           );

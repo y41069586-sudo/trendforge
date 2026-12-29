@@ -18,6 +18,7 @@ import {
   approveCore,
   coreOf,
   graft,
+  outermost,
   growGame,
   lostFrom,
   reviewCore,
@@ -170,6 +171,18 @@ test("a game in one room grows inside of it, clear of where people stood", () =>
     (valueAt(graft(more, mine), at) as Place).set.length,
     was.set.length + 1,
   );
+});
+
+test("a place that was changed before it was approved still grows", () => {
+  const at = core.at.find((a) => a[3] === "area")!;
+  const mine = structuredClone(core);
+  mine.at = outermost([...mine.at, [...at, "set"], [...at, "set", 0, "y"]]);
+  assert.deepEqual(mine.at, core.at);
+  const more = structuredClone(grown);
+  const area = valueAt(more, at) as { width: number; set: { at: number[] }[] };
+  area.set.push({ ...area.set[0], at: [area.width / 2 - 1, 0] });
+  const back = valueAt(graft(more, mine), at) as typeof area;
+  assert.equal(back.set.length, area.set.length);
 });
 
 test("a build-out that changes the core gets the core back", () => {

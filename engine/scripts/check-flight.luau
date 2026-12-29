@@ -82,6 +82,8 @@ local function camera(world: any, viewer: any)
 end
 
 local function flight(people: number, mend: boolean): any
+	-- What breaks and when is luck. The same luck every time, or a good game fails now and then.
+	math.randomseed(tonumber(process.args[6]) or 7)
 	local world = emulator.open(process.args[1])
 	world.boot()
 	local spawn = world.workspace:FindFirstChild("SpawnLocation").CFrame + r.Vector3.new(0, 3, 0)

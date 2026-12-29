@@ -402,6 +402,20 @@
       "rule": "Where somebody plays in a scene, at least one shot shows their face, large enough to read it. What the scene is about stands in the middle third, not at the edge.",
       "for": ["things", "critic"],
       "check": "a scene in which nobody's face is ever seen is found"
+    },
+    {
+      "id": "room-above-things",
+      "said": "The glass bell over the cake went through the ceiling of the kitchen, a chair stood through a shelf.",
+      "rule": "Before a ceiling or a shelf is hung, the tallest thing below it is measured. Above it there is always air, in a huge world a lot of it.",
+      "for": ["map", "critic"],
+      "check": "a ceiling does not cut through what stands below it"
+    },
+    {
+      "id": "cups-are-glazed",
+      "said": "The coffee cup and the plates looked as if a bathroom had been tiled around them.",
+      "rule": "Crockery is smooth and glazed, SmoothPlastic with a thin rim of another colour. CeramicTiles belongs on floors and walls alone.",
+      "for": ["things", "map"],
+      "check": "a cup is glazed, tiles stay on floors and walls"
     }
   ]
 }

@@ -4,7 +4,7 @@
   "Ein kleines Restaurant, das ich mit Freunden führe.\nEine Schicht ist wild, und Freunde helfen sich lachend durch\nEs gibt Suppen und gefaltete Teigtaschen aus dampfenden Töpfen\nDas Restaurant steht im Winter am Hafen, die Fenster sind beschlagen\nJeder springt dahin, wo es brennt, allein kommen weniger Gäste\nWenn etwas schiefgeht, wird es albern, und alle lachen"
  ],
  "language": "de",
- "current": 1,
+ "current": 2,
  "versions": [
   {
    "n": 1,
@@ -47,6 +47,77 @@
     ]
    },
    "digest": "bdcb5b4687e24f71"
+  },
+  {
+   "n": 2,
+   "from": 1,
+   "wish": "Der große Kupfertopf hat runde Klumpen und Flecken, die aufgeklebt aussehen. Er soll aus einem Stück sein.",
+   "title": "Ein glatter Kupfertopf",
+   "say": "Der große Topf ist jetzt ein einziger runder Bauch mit Nieten unter dem Rand, ohne Klumpen und Flecken.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "KettleGreat"
+     ],
+     "what": "Der große Topf aus einem Stück",
+     "set": [
+      "round|1.59,0.45,0.92|0.6,0.9,0.6|3a2b25|Metal",
+      "round|-1.59,0.45,0.92|0.6,0.9,0.6|3a2b25|Metal",
+      "round|-0,0.45,-1.84|0.6,0.9,0.6|3a2b25|Metal",
+      "round|0,4.02,0|5.72,0.3,5.72|c98550|Metal",
+      "round|0,4.1,0|4.86,0.2,4.86|f0a53a|Glass",
+      "roundX|-3.02,3.32,0|0.5,0.5,0.5|b8322a|Metal",
+      "box|-3.35,3.32,-0.5|0.8,0.28,0.28|b8322a|Metal",
+      "box|-3.35,3.32,0.5|0.8,0.28,0.28|b8322a|Metal",
+      "roundZ|-3.71,3.32,0|0.34,0.34,1.3|b8322a|Metal",
+      "roundX|3.02,3.32,0|0.5,0.5,0.5|b8322a|Metal",
+      "box|3.35,3.32,-0.5|0.8,0.28,0.28|b8322a|Metal",
+      "box|3.35,3.32,0.5|0.8,0.28,0.28|b8322a|Metal",
+      "roundZ|3.71,3.32,0|0.34,0.34,1.3|b8322a|Metal",
+      "ball|1.46,4.2,0|0.35,0.16,0.35|f8cf86|SmoothPlastic",
+      "ball|0.73,4.2,1.26|0.35,0.16,0.35|f8cf86|SmoothPlastic",
+      "ball|-0.74,4.2,1.26|0.35,0.16,0.35|f8cf86|SmoothPlastic",
+      "ball|-1.46,4.2,-0.01|0.35,0.16,0.35|f8cf86|SmoothPlastic",
+      "ball|-0.71,4.2,-1.27|0.35,0.16,0.35|f8cf86|SmoothPlastic",
+      "ball|0.75,4.2,-1.25|0.35,0.16,0.35|f8cf86|SmoothPlastic",
+      "ball|0,2.05,0|5.44,2.5,5.44|8a5232|Metal",
+      "round|0,2.95,0|5.44,1.85,5.44|b06a3c|Metal",
+      "round|0,1.0,0|2.6,0.3,2.6|3a2b25|Metal",
+      "ball|2.72,3.5,0.00|0.2,0.2,0.2|dda06a|Metal",
+      "ball|2.51,3.5,1.04|0.2,0.2,0.2|dda06a|Metal",
+      "ball|1.92,3.5,1.92|0.2,0.2,0.2|dda06a|Metal",
+      "ball|1.04,3.5,2.51|0.2,0.2,0.2|dda06a|Metal",
+      "ball|0.00,3.5,2.72|0.2,0.2,0.2|dda06a|Metal",
+      "ball|-1.04,3.5,2.51|0.2,0.2,0.2|dda06a|Metal",
+      "ball|-1.92,3.5,1.92|0.2,0.2,0.2|dda06a|Metal",
+      "ball|-2.51,3.5,1.04|0.2,0.2,0.2|dda06a|Metal",
+      "ball|-2.72,3.5,0.00|0.2,0.2,0.2|dda06a|Metal",
+      "ball|-2.51,3.5,-1.04|0.2,0.2,0.2|dda06a|Metal",
+      "ball|-1.92,3.5,-1.92|0.2,0.2,0.2|dda06a|Metal",
+      "ball|-1.04,3.5,-2.51|0.2,0.2,0.2|dda06a|Metal",
+      "ball|-0.00,3.5,-2.72|0.2,0.2,0.2|dda06a|Metal",
+      "ball|1.04,3.5,-2.51|0.2,0.2,0.2|dda06a|Metal",
+      "ball|1.92,3.5,-1.92|0.2,0.2,0.2|dda06a|Metal",
+      "ball|2.51,3.5,-1.04|0.2,0.2,0.2|dda06a|Metal"
+     ]
+    }
+   ],
+   "picture": "Der große Kupfertopf auf dem Herd",
+   "shown": [
+    {
+     "what": "Der große Topf aus einem Stück",
+     "from": "36 Teile, 4.3 hoch, 7.8 × 5.8 breit",
+     "to": "38 Teile, 4.3 hoch, 7.8 × 5.7 breit"
+    }
+   ],
+   "checks": {
+    "gates": 14,
+    "scenarios": 5
+   },
+   "digest": "3dbd632b09b6bbe4"
   }
  ],
  "kept": [
@@ -774,7 +845,7 @@
     ]
    ],
    "n": 1,
-   "since": 1,
+   "since": 2,
    "core": true
   }
  ]

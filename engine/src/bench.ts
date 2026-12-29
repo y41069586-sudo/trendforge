@@ -25,6 +25,7 @@ import { outline, look as readParts } from "./changes.ts";
 import { applyEdits, At, Edit, spell, valueAt } from "./edits.ts";
 import type { Critique } from "./eyes.ts";
 import { rojoGate } from "./gates.ts";
+import { runsOf } from "./moments.ts";
 import type { GameSpec } from "./spec.ts";
 
 const words = (min: number, max: number) => z.string().trim().min(min).max(max);
@@ -130,6 +131,8 @@ type Finding = Critique["findings"][number];
 export type Moment = { name: string; shows: string; moment: string };
 /** What the engine does for the director. Tests bring their own. */
 export type Hands = {
+  /** What of a change will not last, for example in an approved core. */
+  held?: (next: GameSpec, now: GameSpec) => string[];
   build: (
     spec: GameSpec,
     round: number,
@@ -397,8 +400,15 @@ export async function workbench(o: Desk, start: GameSpec) {
     const [from, to] = [find(l.from, all), find(l.at, all)];
     // A place hangs at the height of a hand. Whoever stands there looks from above it.
     const [x, y, z] = from.at;
-    const eyes = Array.isArray(l.from) || from.box ? from.at : [x, y + 2, z];
-    const spot = [...eyes, ...to.at].map(round1).join("_");
+    const exact = Array.isArray(l.from) || !!from.box;
+    // The last number says that somebody stands there and may step aside.
+    const spot = [
+      ...(exact ? from.at : [x, y + 2, z]),
+      ...to.at,
+      ...(exact ? [] : [1]),
+    ]
+      .map(round1)
+      .join("_");
     return {
       name: l.name,
       shows: `${from.label} looking at ${to.label}${l.phone ? ", on a phone" : ""}`,
@@ -518,6 +528,11 @@ export async function workbench(o: Desk, start: GameSpec) {
               (error as Error).message +
                 (ways.length ? ". Instead: " + ways.join("; ") : ""),
             );
+            continue;
+          }
+          const held = hands.held?.(next, spec) ?? [];
+          if (held.length) {
+            no(held.slice(0, 4).join("; "));
             continue;
           }
           const problems = await adopt(next);
@@ -700,6 +715,13 @@ export async function beside(left: string, right: string, file: string) {
     .png()
     .toFile(file);
 }
+async function threeAtOnce(jobs: (() => Promise<void>)[]) {
+  await Promise.all(
+    Array.from({ length: 3 }, async () => {
+      for (let job = jobs.shift(); job; job = jobs.shift()) await job();
+    }),
+  );
+}
 /** Mean light of a picture, and how much of it is nearly black or white. */
 export async function brightness(file: string) {
   const { data } = await sharp(file)
@@ -807,23 +829,26 @@ export function handsIn(dir: string): Omit<Hands, "mend"> {
       writeFileSync(plan, JSON.stringify(spec));
       const base = join(dir, `round-${round}`);
       mkdirSync(base, { recursive: true });
-      await run(
-        "lune",
-        [
-          "run",
-          "scripts/live.luau",
-          place,
-          join(base, "run.json"),
-          "2",
-          moments.map((m) => m.moment).join(","),
-        ],
-        {
-          cwd: root,
-          maxBuffer: 1 << 26,
-          timeout: 240_000,
-          env: { ...process.env, SPEC: plan },
-        },
-      );
+      const runs = runsOf(moments).map((group) => async () => {
+        await run(
+          "lune",
+          [
+            "run",
+            "scripts/live.luau",
+            place,
+            join(base, "run.json"),
+            "2",
+            group.map((m) => m.moment).join(","),
+          ],
+          {
+            cwd: root,
+            maxBuffer: 1 << 26,
+            timeout: 240_000,
+            env: { ...process.env, SPEC: plan },
+          },
+        );
+      });
+      await threeAtOnce(runs);
       const out: Seen[] = [];
       const jobs = moments.map((m) => async () => {
         const scene = join(
@@ -845,11 +870,7 @@ export function handsIn(dir: string): Omit<Hands, "mend"> {
           ...(await brightness(file)),
         });
       });
-      await Promise.all(
-        Array.from({ length: 3 }, async () => {
-          for (let job = jobs.shift(); job; job = jobs.shift()) await job();
-        }),
-      );
+      await threeAtOnce(jobs);
       const order = moments.map((m) => m.name);
       return out.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
     },
