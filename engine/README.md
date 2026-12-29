@@ -967,6 +967,8 @@ What a core learned travels with it: `abilities.json` beside the core holds the 
 - **People** (`world/figures`): living figures nobody drives turn head and eyes to whoever comes near and nod when they are spoken to. `check-client` fails a game whose people look past a player.
 - **Houses** (`src/building.ts`): a wall with a room of the kind `air` before it gets an outside, with boards, plinth, corner posts, eave and frames. Lanterns under the sky shine by themselves.
 
+- **What to do now** (`ui/hud`, `world/guide`): a system in need sets `Call` on the player, what lies in their hands sets `Now`, the story sets `Focus`, the game its `Objective`. The first of them that is there is shown and pointed at. A call comes back until somebody used the thing it names. The test player reports a call that leads to nothing, and a thing with a verb that answers nothing (`empty`).
+
 **All of this unseen in Roblox.** The camera is a script on top of Roblox' own, how it feels with a thumb on the stick nobody knows.
 
 ## Flying together
@@ -976,6 +978,7 @@ People walk about on a vehicle that flies, one steers, the others keep it whole.
 - **Deck** (`vehicle/deck`): an area with the role `deck` is the inside of a vehicle, drawn by hand, with named spots. The vehicle stands still and the world moves past, so nobody falls through a moving floor. One pilot has throttle, engines, flaps, wheels, brake and a horizon. Lift, stall, drag, fuel and weight are computed on the server, somebody out on a wing pulls that side down. Parts tear off, a report says what is still attached. `goals` are places to land, `rough` stretches of bad air.
 - **Troubles** (`core/troubles`): what breaks, where, how it is mended (hold, stand on it, fetch a tool), how bad it gets and what it does to the vehicle. Everybody gets a trouble of their own. Without `vehicle/deck` it works by the clock, in a kitchen or a submarine.
 - **Passing** (`world/passing`): the land below in stretches with own colours, sky and things, built ahead and taken away behind. A strip in open water lies on an island with bays and a beach, `afloat` names models that only stand on open water.
+- **A stop on the way**: a goal can be a visit. The vehicle lands, something happens at its door, then the flight goes on. The leaf of a door is a model of its own that swings open (`Moves`), and behind it has to be a real opening. `check-flight` fails a door with a wall behind it, `check-client` anything that turns or slides while its drawn surface stays where it was.
 
 A scenario can press what is on the screen with `send` (`at` is the topic, `data` what is said).
 
@@ -984,6 +987,17 @@ A scenario can press what is on the screen with `send` (`at` is the topic, `data
 - **Seat and instruments** (`vehicle/screens`): with `view: inside` the pilot looks out of the nose. Displays, levers, knobs and lights named in the config of the deck show and move what the computed flight does. A strip with `stop` is a landing for fuel: out of the door, hose from the truck, back on board. `checks` are the list before the start. A goal with `bound` keeps the name everybody believes in until the tower speaks, so an emergency landing is not given away.
 - **Keys, switches and knobs** (`vehicle/controls`): real parts one can click or tap, with a lamp, a dip, a sound and a line of help: `key`, `guard` (lift the cover first), `toggle`, `master`, `knob` (left half less, right half more, or the wheel of the mouse). `buttons` of `vehicle/deck` puts them in a cockpit and says what they do: systems, lamps, seat belt signs, wipers, engines, fire handles, autopilot with speed, heading and height, reverse thrust, calls to cabin and tower. The server decides, only the pilot can press, a refusal says why. A button with `check` is a line of the list before the start, it blinks and the eyes turn to it. `plate` in `vehicle/screens` prints the field behind them, `bare` leaves the painted keys away.
 - **How it flies**: roll and nose have weight, engines spool up slowly, the ground carries the wings, gusts come from `:air`, spoilers open after the touchdown, reverse thrust brakes. The autopilot holds height, speed and route until somebody takes the stick, and gives the plane back before a landing. `flares` are the lights outside and the signs in the cabin.
+
+## Sky, ground and threads
+
+- **Sky** (`world/atmosphere`): every preset brings clouds of its weather (Roblox `Clouds`), `clouds` from 0 to 1 thins or closes them, 0.5 is the preset. `world/passing` darkens them in a storm and gives them back. Previews draw clouds, stars and moon with the same numbers.
+- **Ground** (`world/studs`, `floors` in `src/building.ts`): besides boards, tiles and cobbles there are `meadow` and `earth`. Grass and earth always carry them, a plan cannot order a bare sheet. Studded worlds keep their studs.
+- **Threads, cables, ropes** (`strand` in `world/models`): one soft bend between points. A chain of straight pieces shows a cut end at every bend, `check-client` fails it.
+- **Clouds and heaps** as things are one soft figure, never a pile of balls.
+
+## Pictures of a scenario
+
+`scripts/give.luau` hands out what a scenario says the player already has. `check-scenarios` and `live.luau` share it, so a preview shows a full board or a photo on the wall and not the empty state. A look written after an act (`act:<n>@<tenths>,at:<spot>`) is taken after it.
 
 ## A journey from one place to the next
 

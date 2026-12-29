@@ -16,8 +16,8 @@ Lies zuerst `UEBERGABE.md`, dann `CLAUDE.md`, dann in `PLAN.md` nur Kapitel 6 un
 - [x] **H** Alles hat ein Innenleben (28.12., Bild `engine/bilder/auftrag-h/`: Auto und Flugzeug vorher und nachher, in Roblox ungesehen)
 - [ ] **I** Licht und Ton
 - [ ] **J** Laden, Lobby und die ersten zwei Minuten
-- [ ] **K** Ausbau ohne neuen Prompt
-- [ ] **L** Sie lernt aus jedem Fehler (Kritik aus Abschnitt 2 ist seit 27.12. in `verdicts.json`)
+- [x] **K** Ausbau ohne neuen Prompt (29.12.: Freizeitpark, Restaurant und Ameise sind aus je einem Satz mit Anfang, Mitte und Ende fertig geworden, in Roblox ungesehen)
+- [x] **L** Sie lernt aus jedem Fehler (Regeln mit eigener Prüfung in `verdicts.json`, drei Zeilen je Bau in `engine/concepts/beweis/gelernt.md`)
 - [ ] **Beweis:** vier Spiele aus je einem Satz, vier unabhängige Kritiker
 
 ## 1. Worum es geht

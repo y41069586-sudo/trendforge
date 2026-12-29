@@ -47,3 +47,8 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Eine Flugreise kann unterwegs landen, dort geschieht etwas an der Tür, dann geht es weiter. Dafür gibt es eigene Prüfungen, und Bilder können direkt dort beginnen.
 - Die Tür eines Flugzeugs schwingt am Halt wirklich auf. Vorher zog man Leute durch eine geschlossene Tür, hinter der eine Wand stand. Beides fällt jetzt durch.
 - Was sich bewegt, nimmt seine gezeichnete Oberfläche mit: Steuerhörner, Räder, Klappen, abgerissene Teile. Vorher blieb sie in allen Flugspielen stehen.
+
+**Himmel und Boden (Kritik am Park, gilt für jedes Spiel)**
+- Jede Stimmung bringt ihre eigenen Wolken mit, die Vorschau zeichnet Wolken, Sterne und Mond. Vorher war der Himmel eine blaue Fläche.
+- Wiese und Erde tragen Büschel, Steinchen und feuchte Stellen. Ein kahles grünes oder braunes Feld kann kein Plan mehr bestellen.
+- Die Arme an den Kurbeln kommen von unten ins Bild und liegen nicht mehr über dem, was die Hände tun.
