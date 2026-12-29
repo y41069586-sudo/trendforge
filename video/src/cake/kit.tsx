@@ -10,24 +10,36 @@ import RAW from "./words.json";
 
 export { AssistantIcon, ClaudeIcon, Cursor, PlayTri, StudioIcon, Toggle, Up } from "../volcano/kit";
 export const VO = 0.3;
-export const WORDS = RAW as { w: string; s: number; e: number }[];
+export type Heard = { w: string; s: number; e: number };
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-const N = WORDS.map((w) => norm(w.w));
-const index = (phrase: string, nth: number) => {
-  const p = phrase.split(/\s+/).map(norm).filter(Boolean);
-  for (let i = 0; i <= N.length - p.length; i++) if (p.every((x, j) => N[i + j] === x) && --nth === 0) return i;
-  throw new Error(`not spoken: ${phrase}`);
-};
-/** film time of the k-th word of a spoken phrase, same rule as say() in mascot/cake.py */
-export const say = (phrase: string, k = 0, nth = 1) => WORDS[index(phrase, nth) + k].s + VO;
-export const LAST = WORDS[WORDS.length - 1].e + VO;
+type SayProps = { t: number; show: string; p?: string; nth?: number; size?: number; color?: string; accent?: string; x?: number; y: number; align?: "center" | "left"; out?: number; weight?: number; lead?: number; a?: number };
+/** everything that follows a voice: WORDS with film times, say() and the kinetic line. lag = seconds the sound starts after the film */
+export function voice(raw: Heard[], lag = 0) {
+  const WORDS = raw.map((w) => ({ w: w.w, s: w.s + lag, e: w.e + lag })), N = WORDS.map((w) => norm(w.w));
+  const index = (phrase: string, nth: number) => {
+    const p = phrase.split(/\s+/).map(norm).filter(Boolean);
+    for (let i = 0; i <= N.length - p.length; i++) if (p.every((x, j) => N[i + j] === x) && --nth === 0) return i;
+    throw new Error(`not spoken: ${phrase}`);
+  };
+  /** film time of the k-th word of a spoken phrase, same rule as say() in mascot/cake.py */
+  const say = (phrase: string, k = 0, nth = 1) => WORDS[index(phrase, nth) + k].s;
+  /** Kinetic line: words rise when they are spoken. "/" = new line, *word* = serif accent. p = spoken words if they differ from the shown ones. */
+  const Say = ({ show, p, nth = 1, a, ...r }: SayProps) => {
+    const flat = show.split(" / ").flatMap((x) => x.split(" ")), i0 = a === undefined ? index(p ?? show.replace(/[*/]/g, " "), nth) : 0;
+    if (a === undefined && p === undefined && flat.some((w, i) => norm(w) !== N[i0 + i])) throw new Error(`does not match the voice: ${show}`);
+    return <Line show={show} at={flat.map((_, i) => (a === undefined ? WORDS[i0 + i].s : a + i * 0.06))} {...r} />;
+  };
+  return { WORDS, say, Say, LAST: WORDS[WORDS.length - 1].e };
+}
 
 export const INK = "#1c1420", LIME = "#a6ff4d", GREEN = "#1f9d4d", DEEP = "#0d5a2c", HOT = "#f0437a", NIGHT = "#0d0e14", SANS = '"Instrument Sans", sans-serif', SERIF = '"Instrument Serif", serif';
 export const C = { pink: "#ffd3df", cream: "#fff1da", mint: "#cdf3df", sky: "#d5e8ff", lemon: "#ffe99a", lilac: "#e4dcff" };
 export const clamp = (x: number) => Math.min(1, Math.max(0, x));
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 export const glide = (t: number, a: number, b: number) => { const u = clamp((t - a) / (b - a)); return u * u * u * (u * (u * 6 - 15) + 10); };
-const EXPO = Easing.bezier(0.19, 1, 0.22, 1), IN = Easing.bezier(0.6, 0, 0.9, 0.4);
+const EXPO = Easing.bezier(0.19, 1, 0.22, 1);
+/** short start, quick leave */
+export const IN = Easing.bezier(0.6, 0, 0.9, 0.4);
 export const settle = (t: number, a: number, d = 0.9) => EXPO(clamp((t - a) / d));
 /** soft spring 0 -> 1 with a small overshoot */
 export const spring = (t: number, a: number, f = 9.5, z = 6.4) => (t <= a ? 0 : 1 - Math.exp(-z * (t - a)) * (Math.cos(f * (t - a)) + (z / f) * Math.sin(f * (t - a))));
@@ -71,15 +83,13 @@ export const Bg = ({ c, children }: { c: string; children?: React.ReactNode }) =
 export const Halo = ({ x, y, r, c = "rgba(255,255,255,0.55)", k = 1 }: { x: number; y: number; r: number; c?: string; k?: number }) => <div style={{ position: "absolute", left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: "50%", background: c, transform: `scale(${k})` }} />;
 
 /* ------------------------------------------------------------ type */
-/** Kinetic line: words rise when they are spoken. "/" = new line, *word* = serif accent. p = spoken words if they differ from the shown ones. */
-export function Say({ t, show, p, nth = 1, size = 110, color = INK, accent = GREEN, x = 960, y, align = "center", out = 1e9, weight = 650, lead = 0.1, a }: { t: number; show: string; p?: string; nth?: number; size?: number; color?: string; accent?: string; x?: number; y: number; align?: "center" | "left"; out?: number; weight?: number; lead?: number; a?: number }) {
-  const rows = show.split(" / ").map((r) => r.split(" ")), flat = rows.flat(), i0 = a === undefined ? index(p ?? show.replace(/[*/]/g, " "), nth) : 0;
-  if (a === undefined && p === undefined && flat.some((w, i) => norm(w) !== N[i0 + i])) throw new Error(`does not match the voice: ${show}`);
+function Line({ t, show, at, size = 110, color = INK, accent = GREEN, x = 960, y, align = "center", out = 1e9, weight = 650, lead = 0.1 }: Omit<SayProps, "p" | "nth" | "a"> & { at: number[] }) {
+  const rows = show.split(" / ").map((r) => r.split(" "));
   let n = 0;
   const line = (r: string[], j: number) => (
     <div key={j} style={{ display: "flex", justifyContent: align === "center" ? "center" : "flex-start", gap: size * 0.24 }}>
       {r.map((raw) => {
-        const i = n++, ital = raw.includes("*"), w = raw.replace(/\*/g, ""), at = (a === undefined ? WORDS[i0 + i].s + VO : a + i * 0.06) - lead, k = settle(t, at), o = IN(clamp((t - out - i * 0.018) / 0.34));
+        const i = n++, ital = raw.includes("*"), w = raw.replace(/\*/g, ""), k = settle(t, at[i] - lead), o = IN(clamp((t - out - i * 0.018) / 0.34));
         return (
           <span key={i} style={{ overflow: "hidden", display: "block", padding: `${size * 0.04}px ${size * 0.09}px ${size * 0.16}px`, margin: `${-size * 0.04}px ${-size * 0.09}px ${-size * 0.16}px` }}>
             <span style={{ display: "block", ...(ital ? { fontFamily: SERIF, fontStyle: "italic", fontWeight: 400, fontSize: size * 1.16, lineHeight: `${size * 1.06}px`, letterSpacing: "-0.02em", color: accent } : { fontWeight: weight }), transform: `translateY(${((1 - k) * 128 - o * 128).toFixed(2)}%)` }}>{w}</span>
@@ -90,6 +100,7 @@ export function Say({ t, show, p, nth = 1, size = 110, color = INK, accent = GRE
   );
   return <div style={{ position: "absolute", left: align === "center" ? x - 960 : x, width: align === "center" ? 1920 : undefined, top: y, fontFamily: SANS, fontSize: size, lineHeight: `${size * 1.06}px`, letterSpacing: "-0.045em", whiteSpace: "nowrap", color }}>{rows.map(line)}</div>;
 }
+export const { WORDS, say, Say, LAST } = voice(RAW, VO);
 export const Txt = ({ children, x, y, size, color = INK, weight = 600, w, align = "left", o = 1, style }: { children: React.ReactNode; x: number; y: number; size: number; color?: string; weight?: number; w?: number; align?: "left" | "center" | "right"; o?: number; style?: React.CSSProperties }) => (
   <div style={{ position: "absolute", left: x, top: y, width: w, textAlign: align, fontFamily: SANS, fontSize: size, fontWeight: weight, letterSpacing: "-0.03em", lineHeight: 1.18, color, opacity: o, whiteSpace: w ? undefined : "nowrap", ...style }}>{children}</div>
 );
@@ -147,13 +158,13 @@ export const Mark = ({ w }: { w: number }) => (
     <rect x="8" y="64" width="84" height="26" rx="7" fill="#3F8A12" /><rect x="8" y="58" width="84" height="26" rx="7" fill="url(#rbm)" /><rect x="11" y="60" width="78" height="2.200" rx="1.100" fill="#fff" opacity=".45" />
   </svg>
 );
-/** the skill as a thing: a file card with the cake on it */
-export function SkillFile({ s = 1, open = 0 }: { s?: number; open?: number }) {
+/** the skill as a thing: a file card with a thing of the film on it */
+export function SkillFile({ s = 1, open = 0, pic = "toys/cake", w = 190 }: { s?: number; open?: number; pic?: string; w?: number }) {
   return (
     <div style={{ width: 340 * s, height: 430 * s, position: "relative", fontFamily: SANS }}>
       <div style={{ position: "absolute", inset: 0, borderRadius: 40 * s, background: "#fff", clipPath: `polygon(0 0, ${240 * s}px 0, 100% ${100 * s}px, 100% 100%, 0 100%)`, boxShadow: "none" }} />
       <div style={{ position: "absolute", right: 0, top: 0, width: 101 * s, height: 101 * s, background: "#e8dfe4", clipPath: "polygon(0 0, 100% 100%, 0 100%)", borderRadius: `0 0 0 ${26 * s}px` }} />
-      <div style={{ position: "absolute", left: 40 * s, top: 52 * s, transform: `translateY(${-open * 90 * s}px) scale(${1 + 0.2 * open})` }}><Img src={staticFile("props/toys/cake.webp")} style={{ width: 190 * s, height: 190 * s }} /></div>
+      <div style={{ position: "absolute", left: 40 * s, top: 52 * s, transform: `translateY(${-open * 90 * s}px) scale(${1 + 0.2 * open})` }}><Img src={staticFile(`props/${pic}.webp`)} style={{ width: w * s, display: "block" }} /></div>
       <div style={{ position: "absolute", left: 38 * s, right: 20 * s, bottom: 40 * s }}>
         <div style={{ fontSize: 42 * s, fontWeight: 700, letterSpacing: "-0.04em", color: INK, lineHeight: 1.1 }}>roblox-game</div>
         <div style={{ display: "flex", alignItems: "center", gap: 9 * s, fontSize: 27 * s, fontWeight: 600, color: "#75696f", marginTop: 8 * s, letterSpacing: "-0.025em" }}><Mark w={34 * s} />by Risebrick</div>

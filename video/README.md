@@ -204,11 +204,12 @@ Kein Umschnitt der alten Videos: Bonbonfarben, Instrument Sans plus ein kursives
 - Ton: `python3 scripts/host-mix.py stimme48k.wav ton.wav` (Stimme und leise Geräusche, keine Musik). Untertitel: `python3 scripts/host-srt.py out.srt`.
 - Testbilder: `node scripts/host-stills.mjs <ordner> <public> 0.5 12,30.5`. Bildschirme aus der Roblox-Doku in `public/props/dog/` (Quellen dort).
 
-### Katzen-Film (`Cat`)
-- Gleiche Bausteine wie `Host` (`src/host/kit.tsx`), eigene Zeiten und Bilder in `src/cat/kit.tsx`, Szenen in `src/cat/scenes.tsx`. Alle Skripte kennen den Film: `FILM=cat` (voice, mouth, srt), `COMP=Cat` (stills, render), Ton mit `scripts/cat-mix.py`.
-- Bühnen: `SEGS` in `src/cat/scenes.tsx` (Zeit, Farbe, Übergang), das Gleiten macht `Film` in `Cat.tsx`. Freigestellte Dinge: `mascot/garden-toys.py` → `public/props/cattoys/` (im Repo, sonst fehlen sie beim Render).
-- 3D: `mascot/garden.py` baut die Karte aus `src/cat/place.json` und `none.json` nach. `LIST=1` schreibt `src/cat/shots.json` (Bildnummern pro Einstellung), das muss nach jeder Zeitänderung laufen.
-- Render: `mascot/garden-job.json` ändern und pushen (`step` 3, `pct` 25, `smp` 3 = schnelle Vorschau in etwa 8 Minuten), danach die Lauf-Nummer in `src/cat/film-job.json` eintragen und pushen. Ergebnis: Artefakt `cat-film` ohne Ton.
+### Katzen-Film (`Cat`, 5:30)
+- Look, Schrift und Schnitt kommen vom Kuchen-Film (`src/cake/kit.tsx`: Bühnen, Text Wort für Wort, Übergänge). Eigene Teile in `src/cat/kit.tsx`, Szenen in `partOne.tsx` (Anfang bis Inhalt der Datei), `partTwo.tsx` (Schritt 2 bis Lieblingsstelle), `partThree.tsx` (Schritt 5 bis Ende). Alle Skripte kennen den Film: `FILM=cat` (srt), `COMP=Cat` (stills, render).
+- Anfang mit drei echten Spielen (Aufrufe vom 15.12.2026): eigene Aufnahme, `scripts/cat-open.py` setzt sie 19,8 s vor die alte Stimme und schreibt `src/cat/words.json`. `shots.json` zählt weiter ab dem alten Anfang (`OFF` in `kit.tsx`), deshalb `LIST=1` in `mascot/garden.py` nicht neu laufen lassen.
+- Ton: `python3 scripts/cat-mix.py stimme48k.wav ton.wav`, die Schnitte holt es sich über `scripts/cat-cuts.mjs` aus den Szenen.
+- 3D: `mascot/garden.py` baut die Karte aus `src/cat/place.json` und `none.json` nach, freigestellte Dinge `mascot/garden-toys.py` → `public/props/cattoys/` (im Repo, sonst fehlen sie beim Render).
+- Render: Nummer des 3D-Laufs steht in `src/cat/film-job.json`, `take` erhöhen und pushen. Ergebnis: Artefakt `cat-film` ohne Ton, etwa 15 Minuten. Neue 3D-Bilder nur über `mascot/garden-job.json`.
 
 ## YouTube-Video „How to Make Roblox Games With Claude (FREE SKILL)“ (`Dog`, 1920×1080, 60 fps, 3:57)
 
