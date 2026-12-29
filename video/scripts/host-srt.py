@@ -14,7 +14,7 @@ def flush():
 for i, w in enumerate(W):
     if cur and (w["s"] - cur[-1]["e"] > 0.7 or len(" ".join(x["w"] for x in cur)) + len(w["w"]) > 60): flush()
     cur.append(w)
-    if w["w"][-1:] in ".?!" or w["w"][-2:-1] in ".?!" and len(" ".join(x["w"] for x in cur)) > 18: flush()
+    if w["w"][-1:] in ".?!" or len(w["w"]) > 1 and w["w"][-2] in ".?!" and len(" ".join(x["w"] for x in cur)) > 18: flush()
 flush()
 with open(sys.argv[1], "w") as f:
     for i, (a, b, s) in enumerate(out):
