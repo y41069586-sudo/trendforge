@@ -36,6 +36,12 @@ step(true)
 assert(p:GetAttribute("Boarding") == 1, "nobody got in")
 assert(p:GetAttribute("Objective") == cfg.waitText, "whoever stands there is not told to stay")
 assert((p:GetAttribute("GoalAt") - place.Position).Magnitude < 1, "the goal leads away from the place one waits at")
+-- One paper at a time: the card of the group hides the line with the goal.
+for _, g in p:FindFirstChildOfClass("PlayerGui"):GetDescendants() do
+	if g.Name == "Goal" and g.ClassName == "Frame" then
+		assert(not g.Visible, "the goal lies under the card of the group")
+	end
+end
 assert(client.click("Invite friends"), "no button to invite anybody")
 world.run(8)
 assert(gone == 0, "it left although somebody was asked to come along")
