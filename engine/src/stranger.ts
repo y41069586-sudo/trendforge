@@ -106,7 +106,9 @@ function visit(
             String(seed),
             String(friends),
           ],
-      { cwd: ENGINE_DIR, timeout: 600_000, killSignal: "SIGKILL" },
+      // Half an hour: a slow machine is no fault of the game. With ten minutes a
+      // flight that was fine went back to be repaired whenever others were built.
+      { cwd: ENGINE_DIR, timeout: 1_800_000, killSignal: "SIGKILL" },
     );
     let out = "",
       err = "";
