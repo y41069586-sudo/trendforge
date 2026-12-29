@@ -1115,6 +1115,26 @@ export function compareRequest(
   };
 }
 
+/**
+ * A list that a repair only made longer never arrives: the game keeps its own
+ * shorter one. The storm in the restaurant came without a word because of that.
+ */
+export const lengthened = (
+  wanted: Record<string, { value: Tuned }>,
+  tune: Record<string, { value: Tuned }>,
+) =>
+  Object.entries(wanted).flatMap(([k, { value: ours }]) => {
+    const theirs = tune[k]?.value;
+    return Array.isArray(ours) &&
+      Array.isArray(theirs) &&
+      theirs.length > ours.length &&
+      ours.every((x, i) => x === theirs[i])
+      ? [
+          `tune.${k} has ${theirs.length} values, but this game sets its own ${ours.length} and the rest stays empty. Put the new ones under a key of their own.`,
+        ]
+      : [];
+  });
+
 export const maxDrafts = 4;
 export async function until<T>(
   ask: (last?: Last) => Promise<unknown>,
@@ -1674,6 +1694,7 @@ export async function designGame(
         ...Object.keys(m.tune)
           .filter((k) => !ability.tune[k])
           .map((k) => `tune has no ${k}: ${m.tune[k].says}`),
+        ...lengthened(m.tune, ability.tune),
         ...m.scenarios
           .filter((s) => !names.includes(s))
           .map((s) => `The scenario "${s}" is missing`),

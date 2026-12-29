@@ -13,6 +13,7 @@ import {
   designGame,
   compose,
   coreLearned,
+  lengthened,
   likeness,
   moduleName,
   pointsOf,
@@ -510,4 +511,20 @@ test("a further thing to do far from the start has to call by itself", () => {
   assert.deepEqual(callsProblems(spec), []);
   (guide.config.calls as { spot: string }[])[0].spot = "Nowhere";
   assert.match(callsProblems(spec).join(), /no spot Nowhere/);
+});
+
+test("a list made longer in a repair is named, a list of its own is not", () => {
+  const game = { say: { value: ["One", "Two"] }, need: { value: 3 } };
+  assert.match(
+    lengthened(game, { ...game, say: { value: ["One", "Two", "Storm"] } })[0],
+    /tune\.say has 3 values.*own 2/,
+  );
+  assert.deepEqual(
+    lengthened(game, { ...game, say: { value: ["Uno", "Due", "Tre"] } }),
+    [],
+  );
+  assert.deepEqual(
+    lengthened(game, { ...game, gale: { value: ["Storm"] } } as typeof game),
+    [],
+  );
 });
