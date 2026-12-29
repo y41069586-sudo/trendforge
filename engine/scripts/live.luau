@@ -43,7 +43,9 @@ end
 local only: number? = nil
 for _, name in (process.args[4] or ""):split(",") do
 	local n = tonumber((name:match("^act:(%d+)@") or name:match("^film:(%d+)@")) :: any)
-	only = if n and (not only or only == n) then n else -1
+	if not name:match("^eye:") then
+		only = if n and (not only or only == n) then n else -1
+	end
 end
 if only and only > 0 then
 	local near = path:match("^(.*)/[^/]*$") or "."
@@ -125,6 +127,11 @@ local function save_(name: string, free: boolean?, from: any?, bare: boolean?, f
 		local goal = if busy and busy.Parent then busy.Position else nil
 		if not goal or (goal - eye).Magnitude > 12 or (goal - eye).Magnitude < 0.3 then
 			goal = eye + root.CFrame.LookVector * 10 - r.Vector3.new(0, 0.9, 0)
+		end
+		-- Nobody stares at their own feet: whatever lies right below is seen at a slant.
+		local flat = (goal - eye) * r.Vector3.new(1, 0, 1)
+		if eye.Y - goal.Y > flat.Magnitude * 1.1 then
+			goal = eye + (if flat.Magnitude > 0.3 then flat.Unit else root.CFrame.LookVector) * 10 - r.Vector3.new(0, 7, 0)
 		end
 		frame, fov, first = r.CFrame.lookAt(eye, goal), 70, first or from == nil
 	elseif free then
@@ -812,7 +819,8 @@ for _, plan in acts do
 		local level, reach = floor.Position.Y, math.min(prompt.MaxActivationDistance - 0.5, 6)
 		for turn = 0, 6 do
 			local side = r.CFrame.Angles(0, (if turn % 2 == 0 then 1 else -1) * math.ceil(turn / 2) * math.pi / 5, 0) * way.Unit
-			for far = 0, reach, 0.5 do
+			-- An arm away from it, not on top.
+			for far = 2, reach, 0.5 do
 				local at = r.Vector3.new(goal.Position.X, level + 3, goal.Position.Z) + side * far
 				local free = (at - goal.Position).Magnitude <= reach + 0.5
 				for _, edge in { side * -0.9, side * 0.9, r.Vector3.zero } do

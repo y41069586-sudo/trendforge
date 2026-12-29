@@ -311,6 +311,9 @@ function S:Start()
 		for _, name in k.spots do
 			spot(name)
 		end
+		for _, name in if S.deck and S.deck.Moves then k.bends or {} else {} do
+			S.deck:Moves(name)
+		end
 		assert(k.tool == "" or toolOf(k.tool), "core/troubles: nobody can bring " .. k.tool)
 	end
 	S.folder = Instance.new("Folder")

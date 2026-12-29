@@ -158,4 +158,29 @@ function M.build(lines: { string }, options: Options?): Model
 	end
 	return model
 end
+-- A thread, rope, cable, hose or vine along a way: one line without cut ends, also
+-- where it bends. The parts stand still and nobody bumps into them.
+function M.strand(points: { Vector3 }, thick: number, color: Color3, material: Enum.Material): Model
+	local model = Instance.new("Model")
+	model.Name = "Strand"
+	local function part(shape: Enum.PartType, size: Vector3, at: CFrame)
+		local p = Instance.new("Part")
+		p.Shape, p.Size, p.CFrame = shape, size, at
+		p.Color, p.Material = color, material
+		p.Anchored = true
+		p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		p.Parent = model
+	end
+	for i, point in points do
+		part(Enum.PartType.Ball, Vector3.new(thick, thick, thick), CFrame.new(point))
+		local before = points[i - 1]
+		local way = if before then point - before else Vector3.new(0, 0, 0)
+		if before and way.Magnitude > 0.01 then
+			local up = if math.abs(way.Unit.Y) > 0.95 then Vector3.new(1, 0, 0) else Vector3.new(0, 1, 0)
+			part(Enum.PartType.Cylinder, Vector3.new(way.Magnitude, thick, thick), CFrame.lookAt((before + point) / 2, point, up) * CFrame.Angles(0, math.pi / 2, 0))
+		end
+	end
+	return model
+end
 return M

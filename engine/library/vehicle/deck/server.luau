@@ -94,6 +94,13 @@ function S:Whole(): number
 	end
 	return if #S.cfg.loose == 0 then 1 else left / #S.cfg.loose
 end
+--- This model of the deck moves, turns or vanishes in play: its surface goes with it.
+function S:Moves(name: string)
+	S.also[name] = true
+	for _, piece in S.pieces[name] or {} do
+		piece.part:SetAttribute("Moves", true)
+	end
+end
 local function show(name: string, on: boolean)
 	for _, part in S.pieces[name] or {} do
 		part.part.Transparency = if on then part.clear else 1
@@ -328,6 +335,105 @@ local function hose(from: Vector3, to: Vector3, ground: number)
 		piece.CFrame = CFrame.lookAt((at + last) / 2, at) * CFrame.Angles(0, math.pi / 2, 0)
 		piece.Parent = yard
 		last = at
+	end
+end
+-- The leaf of the door is found by itself: the largest thin upright part beside the
+-- spot of the door. What sits on it, handle, window and hinges, swings along. The frame
+-- and a ladder stay. Without such a part the door is an open hatch.
+local function hinge()
+	local floor: BasePart = S.floor
+	local door = floor.CFrame:PointToObjectSpace(S.door.Position)
+	local function look(part: BasePart): (Vector3, Vector3)
+		local at, half = floor.CFrame:ToObjectSpace(part.CFrame), part.Size / 2
+		local r, u, l = at.RightVector * half.X, at.UpVector * half.Y, at.LookVector * half.Z
+		return at.Position, Vector3.new(math.abs(r.X) + math.abs(u.X) + math.abs(l.X), math.abs(r.Y) + math.abs(u.Y) + math.abs(l.Y), math.abs(r.Z) + math.abs(u.Z) + math.abs(l.Z)) * 2
+	end
+	local taken = {}
+	for _, row in S.cfg.checks do
+		taken[row.part] = row.shut or nil
+	end
+	for _, row in S.cfg.loose do
+		taken[row.model] = true
+	end
+	local best, middle, size, most = nil :: any, Vector3.zero, Vector3.zero, 0
+	for name, list in S.pieces do
+		if taken[name] then
+			continue
+		end
+		for _, piece in list do
+			local at, long = look(piece.part)
+			if piece.clear < 1 and long.X < 0.9 and long.Y >= 4.5 and long.Z >= 2 and long.Z <= 6.5 and at.X * S.hand > 0 and math.abs(at.X - door.X) < 5 and math.abs(at.Z - door.Z) < 1.5 and long.Y * long.Z > most then
+				best, middle, size, most = list, at, long, long.Y * long.Z
+			end
+		end
+	end
+	if not best then
+		return
+	end
+	local leaf = { open = 0, parts = {}, hinge = CFrame.new(middle.X + S.hand * size.X / 2, middle.Y, middle.Z - size.Z / 2) }
+	for _, piece in best do
+		local off = look(piece.part) - middle
+		if math.abs(off.X) < 1.2 and math.abs(off.Y) < size.Y / 2 - 0.2 and math.abs(off.Z) < size.Z / 2 - 0.05 then
+			table.insert(leaf.parts, { part = piece.part, solid = piece.part.CanCollide, at = leaf.hinge:ToObjectSpace(floor.CFrame:ToObjectSpace(piece.part.CFrame)) })
+		end
+	end
+	-- What stands in the opening behind it. A leaf on a shut wall is only a picture of a
+	-- door, S.wall says which part of the map has to give way.
+	local wall, most_ = {}, 0
+	for name, list in S.pieces do
+		for _, piece in list do
+			local part, own = piece.part, false
+			for _, row in leaf.parts do
+				own = own or row.part == part
+			end
+			if own or piece.clear >= 1 or math.abs(look(part).X - middle.X) > 3 then
+				continue
+			end
+			local hit = 0
+			for i = -3, 3 do
+				for k = -3, 3 do
+					for out = -1.4, 1.4, 0.1 do
+						local at = floor.CFrame * Vector3.new(middle.X + out, middle.Y + i / 3 * (size.Y / 2 - 0.5), middle.Z + k / 3 * (size.Z / 2 - 0.5))
+						local inside, half = part.CFrame:PointToObjectSpace(at), part.Size / 2 + Vector3.one * 0.05
+						if math.abs(inside.X) <= half.X and math.abs(inside.Y) <= half.Y and math.abs(inside.Z) <= half.Z then
+							hit += 1
+							break
+						end
+					end
+				end
+			end
+			if hit > 0 then
+				wall[name] = (wall[name] or 0) + hit / 49
+			end
+		end
+	end
+	for name, share in wall do
+		if share > most_ and share > 0.12 then
+			S.wall, most_ = name, share
+		end
+	end
+	for _, row in leaf.parts do
+		row.part:SetAttribute("Moves", true)
+	end
+	S.leaf = leaf
+end
+-- It stands open as long as the plane waits somewhere on the way, and swings shut
+-- before it rolls.
+local function swing(dt: number)
+	local leaf = S.leaf
+	if not leaf then
+		return
+	end
+	local want = if S.halt and S.fly.phase == "parked" and S.fly.throttle < 0.05 then 1 else 0
+	if leaf.open == want then
+		return
+	end
+	leaf.open = if want > leaf.open then math.min(1, leaf.open + dt / 0.9) else math.max(0, leaf.open - dt / 0.6)
+	local soft = leaf.open * leaf.open * (3 - 2 * leaf.open)
+	local base = S.floor.CFrame * leaf.hinge * CFrame.Angles(0, math.rad(105) * S.hand * soft, 0)
+	for _, row in leaf.parts do
+		row.part.CFrame = base * row.at
+		row.part.CanCollide = row.solid and leaf.open == 0
 	end
 end
 -- A stop on the way: ground to stand on, a pump, a hose to carry over.
@@ -750,6 +856,7 @@ function S:Init(cfg: any, ctx: any)
 	S.rest = 12
 	S.flight = 0
 	S.jammed, S.pieces, S.prompts, S.at = {}, {}, {}, {}
+	S.also = {}
 	S.models = ctx.systems["world/models"]
 	local signal = ctx.shared["core/signal"]
 	for _, name in { "Lifted", "Touched", "Stopped", "Reset", "Fell", "Lost", "Moved", "Checked", "Halted", "Filled", "Pressed" } do
@@ -812,6 +919,31 @@ function S:Start()
 	for _, l in S.cfg.loose do
 		assert(S.pieces[l.model], "vehicle/deck cannot find the loose part " .. l.model)
 	end
+	-- What turns, slides, tears off or comes and goes takes its surface along.
+	local moving = { S.cfg.spin, S.cfg.wheels }
+	for _, list in { S.cfg.moves, S.cfg.loose, S.cfg.checks } :: { any } do
+		for _, row in list do
+			table.insert(moving, row.part or row.model or "")
+		end
+	end
+	for _, name in moving do
+		S:Moves(name)
+	end
+	for name in S.also do
+		S:Moves(name)
+	end
+	for _, row in S.cfg.aside do
+		local place = map:WaitForChild(row.area)
+		for _, room in S.world.rooms do
+			for i, placed in if room.id == row.area then room.area.set or {} else {} do
+				for _, part in if placed.model == row.part then place:GetChildren() else {} do
+					if part.Name:match("^Set" .. (i - 1) .. "_P") then
+						part:SetAttribute("Moves", true)
+					end
+				end
+			end
+		end
+	end
 	local seat = Instance.new("Seat")
 	seat.Name = "PilotSeat"
 	seat.Size = Vector3.new(2, 0.6, 2)
@@ -852,6 +984,7 @@ function S:Start()
 		end
 	end
 	if S.door then
+		hinge()
 		S.out = S.zones:Prompt(S.door, "Climb out", function(p: Player)
 			if S.foot and S.yard then
 				put(p, S.foot.CFrame * aside(#S:Crew()))
@@ -908,6 +1041,7 @@ function S:Start()
 			count(os.clock())
 			guide()
 		end
+		swing(tick)
 		if S.over then
 			continue
 		end

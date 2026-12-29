@@ -437,6 +437,20 @@
       "rule": "Whatever opens only now and then says what one waits for as soon as somebody stands before it, and opens sooner for them.",
       "for": ["concept", "critic"],
       "check": "a call that leads to nothing is found"
+    },
+    {
+      "id": "doors-open",
+      "said": "People are pulled aboard through a door that stays shut. Behind its leaf is a wall with a window in it.",
+      "rule": "Where somebody climbs in or out there is a real opening in the wall, inside and outside, and the leaf in front of it is one thing of its own that swings open when it is time.",
+      "for": ["map", "things", "critic"],
+      "check": "the leaf swings open on the way and nothing closes the opening behind it"
+    },
+    {
+      "id": "surface-goes-along",
+      "said": "Horns, wheels and fins moved, but what one sees of them stood still.",
+      "rule": "What turns, slides, folds or tears off is a model of its own, so that all of it goes along.",
+      "for": ["map", "things"],
+      "check": "what moves in play takes its surface along"
     }
   ]
 }

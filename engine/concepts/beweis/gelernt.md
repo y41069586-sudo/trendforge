@@ -42,3 +42,8 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Jedes Spiel lässt sich jetzt beim Spielen filmen, nicht nur Spiele mit Geschichte: Der Test-Spieler läuft dafür um Tische und Wände herum, seine Freunde hinter ihm her.
 - Worte aus der Welt hängen nicht mehr hinter dem Titelbild, und Rufe zählen erst ab den ersten Schritten.
 - Eine unvollständige Antwort am Tor („nichts zu ändern“, leer gelassen) kostet keine ganze Reparaturrunde mehr.
+
+**Pilot (ganzes Spiel, Halt am Felsen)**
+- Eine Flugreise kann unterwegs landen, dort geschieht etwas an der Tür, dann geht es weiter. Dafür gibt es eigene Prüfungen, und Bilder können direkt dort beginnen.
+- Die Tür eines Flugzeugs schwingt am Halt wirklich auf. Vorher zog man Leute durch eine geschlossene Tür, hinter der eine Wand stand. Beides fällt jetzt durch.
+- Was sich bewegt, nimmt seine gezeichnete Oberfläche mit: Steuerhörner, Räder, Klappen, abgerissene Teile. Vorher blieb sie in allen Flugspielen stehen.

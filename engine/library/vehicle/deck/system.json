@@ -677,7 +677,7 @@
       "type": "string",
       "maxLength": 40,
       "default": "",
-      "description": "Spot on board where people climb out at a stop"
+      "description": "Spot on board where people climb out at a stop. The upright part beside it is the door leaf: it swings open by itself while the plane stands on the way, so draw it as one part of its own, with nothing behind it but the opening"
     },
     "pump": {
       "type": "string",

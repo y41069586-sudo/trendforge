@@ -219,12 +219,16 @@ local function flight(people: number, mend: boolean): any
 			press(row.thrust)
 		end
 	end
+	for _, strip in deck.cfg.strips do
+		assert(not deck.wall or not (strip.visit or strip.stop), `The door leads nowhere: {deck.wall} closes the opening behind its leaf. Leave the wall out there, inside and outside, and put a window somewhere else`)
+	end
 	local began = world.now
 	-- What happens at a place on the way takes its time on the ground.
 	local longest = 420
 	for _, strip in deck.cfg.strips do
 		longest += if strip.visit then 120 else 0
 	end
+	local stood = 0
 	while not report and world.now - began < longest do
 		for i, p in all do
 			if i == 1 then
@@ -238,6 +242,10 @@ local function flight(people: number, mend: boolean): any
 		end
 		out.high = math.max(out.high, deck.fly.y)
 		out.worst = math.max(out.worst, math.abs(deck.fly.roll))
+		stood = if deck.halt and deck.fly.throttle < 0.05 then stood + dt else 0
+		-- Nobody climbs through a door that is shut.
+		assert(not deck.leaf or stood < 3 or deck.leaf.open == 1, "The plane stands on the way and its door stays shut")
+		assert(not deck.leaf or deck.fly.phase ~= "flying" or deck.leaf.open == 0, "The plane flies with an open door")
 		world.run(dt)
 		assert(#world.errors == 0, tostring(world.errors[1]))
 	end

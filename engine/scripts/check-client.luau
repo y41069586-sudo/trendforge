@@ -523,6 +523,88 @@ for _, model in world.workspace:GetDescendants() do
 		made += 1
 	end
 end
+-- Threads, ropes and hoses drawn by code: where two straight pieces meet at a bend
+-- somebody sees their cut ends, unless a ball rounds the joint.
+do
+	local ends: { [string]: { any } }, rounds = {}, {}
+	local function key(at: any, dx: number, dy: number, dz: number): string
+		return `{at.X // 2 + dx},{at.Y // 2 + dy},{at.Z // 2 + dz}`
+	end
+	for _, part in world.workspace:GetDescendants() do
+		if not part:IsA("Part") or part.Transparency >= 1 or part.Name:match("^P%d+$") or part.Name:match("^Set%d+_") or part:IsDescendantOf(world.workspace.Map) then
+			continue
+		end
+		local shape = tostring(part.Shape)
+		if shape:match("Ball$") then
+			local k = key(part.Position, 0, 0, 0)
+			rounds[k] = rounds[k] or {}
+			table.insert(rounds[k], part)
+		elseif shape:match("Cylinder$") and part.Size.Y >= 0.3 and part.Size.X >= part.Size.Y then
+			for _, side in { -1, 1 } do
+				local tip = part.CFrame * r.Vector3.new(side * part.Size.X / 2, 0, 0)
+				local k = key(tip, 0, 0, 0)
+				ends[k] = ends[k] or {}
+				table.insert(ends[k], { part = part, tip = tip, way = part.CFrame.RightVector * side })
+			end
+		end
+	end
+	local function near(at: any, list: any, see: (any) -> boolean): boolean
+		for dx = -1, 1 do
+			for dy = -1, 1 do
+				for dz = -1, 1 do
+					for _, one in list[key(at, dx, dy, dz)] or {} do
+						if see(one) then
+							return true
+						end
+					end
+				end
+			end
+		end
+		return false
+	end
+	local bends: { [string]: number } = {}
+	for _, list in ends do
+		for _, one in list do
+			local thick = one.part.Size.Y
+			local bent = near(one.tip, ends, function(two: any): boolean
+				return two.part ~= one.part and two.part.Name == one.part.Name and math.abs(two.part.Size.Y - thick) < 0.02 and (two.tip - one.tip).Magnitude < thick * 1.1 and one.way:Dot(two.way) > -0.98 and one.way:Dot(two.way) < 0.3
+			end)
+			if bent and not near(one.tip, rounds, function(ball: any): boolean
+				return ball.Size.Y > thick * 0.9 and (ball.Position - one.tip).Magnitude < thick * 0.6
+			end) then
+				bends[one.part.Name] = (bends[one.part.Name] or 0) + 0.5
+			end
+		end
+	end
+	for name, n in bends do
+		assert(n < 6, `{name} is chained from straight pieces and shows its cut ends at {math.floor(n)} bends. Draw it with ctx.shared["world/models"].strand`)
+	end
+end
+-- What moves in play takes its surface along, or shows its bare parts.
+for _, thing in world.game:GetService("CollectionService"):GetTagged("Skin") do
+	local name = thing.Name:match("^(.*)_Skin$")
+	local place = thing.Parent
+	local lead = name and place and place:FindFirstChild(name .. "_P0")
+	if not lead or not lead:GetAttribute("Moves") or not lead:GetAttribute("Covered") then
+		continue
+	end
+	-- Whoever steers it puts it back at once, so nothing else runs in between.
+	local home, on = lead.CFrame, {}
+	for _, part in place:GetChildren() do
+		if part:IsA("MeshPart") and (part.Name == name .. "_Skinned" or part.Name == "Figure" and (part.Position - thing.Position).Magnitude < 12) then
+			on[part] = home:PointToObjectSpace(part.Position)
+		end
+	end
+	lead.CFrame = home * r.CFrame.Angles(0.4, 0.3, 0) + r.Vector3.new(0, 3, 0)
+	client.system("world/skin"):Trail()
+	local along = 0
+	for part, before in on do
+		along += if (lead.CFrame:PointToObjectSpace(part.Position) - before).Magnitude < 0.05 then 1 else 0
+	end
+	assert(along > 0, `{thing:GetFullName()} moves, but its surface stays where it was`)
+	lead.CFrame = home
+	world.run(0.1)
+end
 -- Figures somebody sculpted for this game are seen, or their simple parts are.
 local store = world.game:GetService("ReplicatedStorage"):FindFirstChild("Trendforge")
 local shelf = store and store:FindFirstChild("Figures")

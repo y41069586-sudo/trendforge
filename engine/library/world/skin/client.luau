@@ -4,10 +4,39 @@
 -- run time the parts simply stay visible.
 local AssetService = game:GetService("AssetService")
 local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
 local S = {} :: any
 type Cover = { mesh: MeshPart, center: Vector3, size: Vector3, left: { [number]: boolean } }
 local covers: { [string]: Cover | false } = {}
 local queue: { { thing: Instance, reach: number } } = {}
+-- Surfaces over things that move: levers, wheels, flaps, a fin that tears off. They
+-- go wherever the parts below them go, and out of sight together with them.
+type Follower = { lead: BasePart, thing: BasePart, off: CFrame, last: CFrame, clear: boolean, parts: { BasePart }, move: (CFrame) -> () }
+local followers: { Follower } = {}
+local function follow(lead: BasePart, thing: BasePart, parts: { BasePart }, move: (CFrame) -> ())
+	table.insert(followers, { lead = lead, thing = thing, off = lead.CFrame:ToObjectSpace(thing.CFrame), last = lead.CFrame, clear = false, parts = parts, move = move })
+end
+function S:Trail()
+	for i = #followers, 1, -1 do
+		local f = followers[i]
+		if not f.lead.Parent or not f.thing.Parent then
+			table.remove(followers, i)
+			continue
+		end
+		if f.lead.CFrame ~= f.last then
+			f.last = f.lead.CFrame
+			f.thing.CFrame = f.last * f.off
+			f.move(f.thing.CFrame)
+		end
+		local clear = f.lead.Transparency >= 1
+		if clear ~= f.clear then
+			f.clear = clear
+			for _, part in f.parts do
+				part.LocalTransparencyModifier = if clear then 1 else 0
+			end
+		end
+	end
+end
 
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
@@ -163,6 +192,23 @@ local function dress(thing: Instance)
 		return
 	end
 	local coat = thing:GetAttribute("SkinCoat")
+	-- A thing of the map moves as a whole, or only its parts say how it looks: a door
+	-- swings out of a frame that stays.
+	local lead: BasePart? = nil
+	if own ~= "" then
+		local moving, all = 0, 0
+		for i in lines do
+			local part = piece(i)
+			if part then
+				all += 1
+				moving += if part:GetAttribute("Moves") then 1 else 0
+			end
+		end
+		if moving > 0 and moving < all then
+			return
+		end
+		lead = if moving > 0 then piece(1) else nil
+	end
 	local finish = if type(coat) == "string" then coat else nil
 	if S.figures and S.figures:Has(name) then
 		-- Somebody sculpted it, that beats every calculated skin.
@@ -172,7 +218,12 @@ local function dress(thing: Instance)
 			old[#old + 1] = if left[i] then nil else piece(i)
 		end
 		local size = thing:GetAttribute("SkinScale")
-		S.figures:Dress(model, name, { key = thing, root = root, old = old, coat = finish, scale = if type(size) == "number" then size else 1, fixed = own ~= "" })
+		local rig = S.figures:Dress(model, name, { key = thing, root = root, old = old, coat = finish, scale = if type(size) == "number" then size else 1, fixed = own ~= "" })
+		if rig and lead then
+			follow(lead, root, rig.parts, function()
+				S.figures:Draw(rig, rig.pose)
+			end)
+		end
 		return
 	end
 	local look = cover(name :: string, finish)
@@ -194,6 +245,11 @@ local function dress(thing: Instance)
 		part.Anchored = false
 	end
 	part.Parent = model
+	if lead then
+		follow(lead, root, { part }, function(at)
+			part.CFrame = at * CFrame.new(look.center * k)
+		end)
+	end
 	for i in lines do
 		local old = piece(i)
 		if old and not look.left[i] then
@@ -212,6 +268,9 @@ function S:Start()
 		line(model)
 	end
 	CollectionService:GetInstanceAddedSignal("Skin"):Connect(line)
+	RunService.PreRender:Connect(function()
+		S:Trail()
+	end)
 	while true do
 		-- What fills most of the picture is made first.
 		local camera = workspace.CurrentCamera

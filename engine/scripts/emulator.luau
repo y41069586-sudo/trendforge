@@ -326,7 +326,30 @@ local function open(path: string, keeps: boolean?)
 			end
 		end
 		local before = d.props[k]
+		-- An anchored part takes along whatever is welded to it and not anchored itself.
+		local crew = if k == "CFrame" and d.welds and self.Anchored then d.welds else nil
+		local from = if crew then self.CFrame else nil
 		d.props[k] = value
+		if crew and from ~= value then
+			local delta = value * from:Inverse()
+			local met, list = { [self] = true }, { self }
+			while #list > 0 do
+				for _, weld in data[table.remove(list) :: any].welds or {} do
+					local w = data[weld]
+					for _, other in if w.gone or w.props.Enabled == false then {} else { w.props.Part0, w.props.Part1 } do
+						if other and not met[other] and not data[other].gone and not other.Anchored then
+							met[other] = true
+							table.insert(list, other)
+							data[other].props.CFrame = delta * other.CFrame
+						end
+					end
+				end
+			end
+		end
+		if d.class == "WeldConstraint" and (k == "Part0" or k == "Part1") and value then
+			data[value].welds = data[value].welds or {}
+			table.insert(data[value].welds, self)
+		end
 		-- A weld with offsets holds its second part where they say.
 		if d.class == "Weld" and (k == "C0" or k == "Part1") and d.props.Part0 and d.props.Part1 and d.props.C0 then
 			d.props.Part1.CFrame = d.props.Part0.CFrame * d.props.C0
@@ -529,10 +552,14 @@ local function open(path: string, keeps: boolean?)
 	end
 	function methods.PivotTo(self: any, goal: any)
 		local from = self:GetPivot():Inverse()
+		local list = {}
 		for _, part in if data[self].cframe then { self } else self:GetDescendants() do
 			if part:IsA("BasePart") then
-				part.CFrame = goal * from * part.CFrame
+				table.insert(list, { part = part, to = goal * from * part.CFrame })
 			end
+		end
+		for _, row in list do
+			row.part.CFrame = row.to
 		end
 	end
 	function methods.SetNetworkOwner(self: any, owner: any)
@@ -726,6 +753,22 @@ local function open(path: string, keeps: boolean?)
 			function tween.Play()
 				turn += 1
 				local mine = turn
+				-- Whatever travels is on its way in between, pictures and people see it there.
+				local home = goal.CFrame and data[item].cframe and (info.Time or 1) > 0.3 and item.CFrame
+				if home then
+					task.spawn(function()
+						local from, long = world.now + (info.Delay or 0), info.Time or 1
+						while true do
+							task.wait(0.1)
+							local share = (world.now - from) / long
+							if mine ~= turn or data[item].gone or share >= 1 then
+								return
+							elseif share > 0 then
+								item.CFrame = home:Lerp(goal.CFrame, share)
+							end
+						end
+					end)
+				end
 				task.delay((info.Time or 1) + (info.Delay or 0), function()
 					if mine ~= turn or data[item].gone then
 						return
