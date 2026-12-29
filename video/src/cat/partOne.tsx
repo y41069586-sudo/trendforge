@@ -31,8 +31,8 @@ function Opening({ t }: P) {
           </div>
         );
       })}
-      <Say t={t} show="None of these ideas / is *complicated.*" y={110} size={138} color="#fff" accent={LIME} out={H.one - 0.35} />
-      <Say t={t} show="And this one" y={96} size={138} color="#fff" out={H.built - 0.15} />
+      <Say t={t} show="None of these ideas / is *complicated.*" y={110} size={138} color="#fff" accent={LIME} out={H.one - 0.42} />
+      <Say t={t} show="And this one" y={96} size={138} color="#fff" out={H.built - 0.42} />
       <Say t={t} show="was built by *an* *AI.*" y={96} size={138} color="#fff" accent={LIME} />
       {up > 0 && <div style={{ position: "absolute", left: 960 - w / 2, top: lerp(lerp(1180, 330, up), 0, big), width: w, height: h, borderRadius: lerp(54, 0, big), overflow: "hidden", boxShadow: "0 60px 120px rgba(0,20,8,0.6)" }}><Sleep t={t} /></div>}
     </Bg>
@@ -64,7 +64,7 @@ function Whose({ t }: P) {
   const w = glide(t, W.light - 0.15, W.light + 0.95), lit = (n: string) => <Img src={staticFile(`props/cat/lit_${n}.webp`)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />;
   return (
     <Bg c={C.lemon}>
-      <Say t={t} show="Claude *made* this" a={W.map - 0.1} y={74} size={128} accent={HOT} out={W.light - 0.15} />
+      <Say t={t} show="Claude *made* this" a={W.map - 0.1} y={74} size={128} accent={HOT} out={W.light - 0.42} />
       <Say t={t} show="I added *nicer* *light*" a={W.light} y={74} size={128} accent={HOT} />
       <Card x={240} y={250} w={1440} h={760} r={56}>{lit("01110")}<div style={{ position: "absolute", inset: 0, clipPath: `inset(0 0 0 ${(1 - w) * 100}%)`, filter: "saturate(1.32) contrast(1.1) brightness(1.07)" }}>{lit("01140")}</div>{w > 0.003 && w < 0.997 && <div style={{ position: "absolute", left: `${(1 - w) * 100}%`, top: 0, bottom: 0, width: 12, marginLeft: -6, background: "#fff" }} />}</Card>
       {([["The map", W.map], ["The cat", W.cat], ["The rules", W.rules]] as const).map(([l, a], i) => <Tag key={l} t={t} a={a} b={W.light - 0.1} x={500 + i * 460} y={920} size={62}><Tick size={66} k={settle(t, a + 0.2, 0.5)} />{l}</Tag>)}
@@ -180,8 +180,8 @@ function Inside({ t }: P) {
   const it = (s: string) => <span style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 400, fontSize: "1.16em", letterSpacing: "-0.02em", color: HOT }}>{s}</span>;
   return (
     <Bg c={C.mint}>
-      <Say t={t} show="Just *a* *file*" a={I.file - 0.3} y={90} size={150} accent={GREEN} out={I.read - 0.25} />
-      <Say t={t} show="Claude reads it *first*" a={I.read} y={90} size={150} accent={GREEN} out={I.mine - 0.2} />
+      <Say t={t} show="Just *a* *file*" a={I.file - 0.3} y={90} size={150} accent={GREEN} out={I.read - 0.42} />
+      <Say t={t} show="Claude reads it *first*" a={I.read} y={90} size={150} accent={GREEN} out={I.mine - 0.42} />
       <Say t={t} show="Mine tells it *how*" a={I.mine} y={70} size={130} accent={GREEN} />
       <Halo x={lerp(960, 400, g)} y={620} r={lerp(360, 300, g)} />
       <div style={{ position: "absolute", left: 1300, top: 520, transform: `translateX(${g * 900}px) scale(${spring(t, I.read)}) rotate(${(1 - r) * 60}deg)` }}><ClaudeIcon size={250} spin={t * 20} /></div>

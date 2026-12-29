@@ -26,10 +26,10 @@ const Fixed = ({ t }: P) => (
       <Tag t={t} a={V.now + 0.8} x={960} y={940} size={62}><Tick size={66} k={settle(t, V.now + 1.05, 0.5)} />Now it goes around the leaves</Tag></Full>
   </>
 );
-const L = { bec: say("because of my last message"), i0: iOf("keep going until everything"), i1: iOf("then play it once yourself and"), i2: iOf("if you only take one"), take: say("take that message"), dont: say("dont open the code") - 0.25 }, KEEP = WORDS[L.i0].s;
+const L = { i0: iOf("keep going until everything"), i1: iOf("then play it once yourself and"), i2: iOf("if you only take one"), take: say("take that message"), dont: say("dont open the code") - 0.25 }, KEEP = WORDS[L.i0].s;
 const LastMessage = ({ t }: P) => (
   <Bg c={DEEP}>
-    <Say t={t} show="It only *found* that" p="it only found that" y={420} size={190} color="#fff" accent={LIME} out={L.bec - 0.12} /><Say t={t} show="because of my / *last* *message*" p="because of my last message" y={320} size={190} color="#fff" accent={LIME} out={KEEP - 0.6} />
+    <Say t={t} show="It only *found* that / because of my / *last* *message*" p="it only found that because of my last message" y={230} size={180} color="#fff" accent={LIME} out={KEEP - 0.6} />
     <Toy t={t} n="boywave" x={230} y={790} w={290} a={KEEP - 0.35} shadow={0} />
     <Letter t={t} a={KEEP - 0.35} size={88} h={680}><div><Spoken t={t} from={L.i0} n={L.i1 - L.i0} /></div><div><Spoken t={t} from={L.i1} n={L.i2 - L.i1} mark={[[1, 4], [6, 9]]} /></div></Letter>
     <Tag t={t} a={L.take} x={1115} y={962} size={76} bg={LIME}>Copy this one</Tag>
@@ -43,7 +43,7 @@ function Code({ t }: P) {
   const f = Math.max(0, t - Y.just + 0.35);
   return (
     <Bg c={C.lemon}>
-      <Say t={t} show="Don't open *the* *code*" p="dont open the code" y={100} size={170} accent={HOT} out={Y.just - 0.3} /><Say t={t} show="Just say what you *see*" p="just say what you see" y={100} size={170} accent={HOT} />
+      <Say t={t} show="Don't open *the* *code*" p="dont open the code" y={100} size={170} accent={HOT} out={Y.just - 0.42} /><Say t={t} show="Just say what you *see*" p="just say what you see" y={100} size={170} accent={HOT} />
       <Halo x={960} y={690} r={350} k={spring(t, Y.just - 0.1)} />
       <div style={{ position: "absolute", left: 510, top: 400, width: 900, height: 540, borderRadius: 50, background: NIGHT, overflow: "hidden", boxShadow: "0 50px 90px -30px rgba(60,40,0,0.5)", transform: `translateY(${(1 - settle(t, L.dont, 1)) * 700 + 1500 * f * f}px) rotate(${22 * f * f}deg)` }}><Lines /></div>
       <Toy t={t} n="cat" x={1330} y={810} w={720} a={Y.just + 0.1} /><Toy t={t} n="boywave" x={730} y={740} w={390} a={Y.just - 0.05} />
@@ -110,9 +110,9 @@ function Before({ t }: P) {
   const z = glide(t, U.fr - 0.35, U.fr + 0.3);
   return (
     <Bg c={C.lilac}>
-      <Say t={t} show="Before you / *publish* it" p="before you publish it" y={320} size={200} accent={HOT} out={U.me - 0.25} /><Say t={t} show="First, play it *yourself*" a={U.me - 0.05} y={90} size={160} accent={HOT} out={U.fr - 0.12} /><Say t={t} show="Then with *one* *friend*" a={U.fr} y={90} size={160} accent={HOT} />
-      <Halo x={960} y={690} r={360} k={spring(t, U.me - 0.1)} />
-      <Toy t={t} n="boywave" x={lerp(960, 690, z)} y={680} w={440} a={U.me - 0.1} /><Toy t={t} n="friend" x={1240} y={680} w={440} a={U.fr - 0.05} />
+      <Say t={t} show="Before you / *publish* it" p="before you publish it" y={320} size={200} accent={HOT} out={U.me - 0.38} /><Say t={t} show="First, play it *yourself*" a={U.me + 0.06} y={90} size={160} accent={HOT} out={U.fr - 0.42} /><Say t={t} show="Then with *one* *friend*" a={U.fr} y={90} size={160} accent={HOT} />
+      <Halo x={960} y={690} r={360} k={spring(t, U.me + 0.02)} />
+      <Toy t={t} n="boywave" x={lerp(960, 690, z)} y={680} w={440} a={U.me + 0.02} /><Toy t={t} n="friend" x={1240} y={680} w={440} a={U.fr - 0.05} />
     </Bg>
   );
 }
@@ -136,7 +136,7 @@ const O = { your: say("if you want your own", 2), take: say("take my first messa
 const Slot = ({ t, w, list, on, c }: P & { w: number; list: [string, number][]; on: number; c: string }) => { let i = 0; while (i + 1 < list.length && t >= list[i + 1][1]) i++; const k = i ? spring(t, list[i][1]) : 1, h = 1 + 0.1 * bump(t, on, 0.4); return <span style={{ position: "relative", display: "inline-block", width: w, height: 150, verticalAlign: "bottom", margin: "0 14px" }}><span style={{ position: "absolute", inset: "2px 0 0", borderRadius: 44, background: c, transform: `scale(${h})` }} /><span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontFamily: SERIF, fontStyle: "italic", fontWeight: 400, fontSize: 142, letterSpacing: "-0.02em", color: INK, transform: `scale(${lerp(0.5, 1, k)})`, whiteSpace: "nowrap", paddingBottom: 14 }}>{list[i][0]}</span></span>; };
 const Yours = ({ t }: P) => (
   <Bg c={C.pink}>
-    <Say t={t} show="Want your *own?*" a={O.your} y={90} size={170} accent={HOT} out={O.two - 0.3} /><Say t={t} show="Change *two* *things*" p="change two things" y={90} size={170} accent={HOT} />
+    <Say t={t} show="Want your *own?*" a={O.your} y={90} size={170} accent={HOT} out={O.two - 0.42} /><Say t={t} show="Change *two* *things*" p="change two things" y={90} size={170} accent={HOT} />
     <Card x={170} y={340} w={1580} h={620} r={80} style={{ transform: `translateY(${(1 - settle(t, O.take - 0.15, 1)) * 760}px)` }}><div style={{ position: "absolute", left: 90, top: 70, fontFamily: SANS, color: INK, fontSize: 112, lineHeight: "160px", fontWeight: 680, letterSpacing: "-0.055em", whiteSpace: "nowrap" }}><div>You sneak past</div><div>a sleeping<Slot t={t} w={450} c={C.lemon} on={O.who} list={[["cat", 0], ["dragon", O.dr], ["teacher", O.te]]} /></div><div>and steal<Slot t={t} w={680} c={C.mint} on={O.steal} list={[["a fish", 0], ["its gold", O.gold], ["your phone", O.ph]]} /></div></div></Card>
   </Bg>
 );
@@ -191,7 +191,7 @@ function Tell({ t }: P) {
   const n = typed("Steal the ", t, Z.what + 0.35, Z.what + 0.8), ideas = ["moon", "cookies", "crown"], j = Math.min(2, Math.floor(Math.max(0, t - Z.what - 0.85) / 0.55));
   return (
     <Bg c={C.lemon}>
-      <Say t={t} show="Tell me in / *the* *comments*" p="tell me in the comments" y={210} size={180} accent={HOT} out={Z.what - 0.12} /><Say t={t} show="What should I / *steal* next?" p="what should i steal next" y={210} size={180} accent={HOT} />
+      <Say t={t} show="Tell me in / *the* *comments*" p="tell me in the comments" y={210} size={180} accent={HOT} out={Z.what - 0.42} /><Say t={t} show="What should I / *steal* next?" p="what should i steal next" y={210} size={180} accent={HOT} />
       <Card x={320} y={690} w={1280} h={190} r={95} style={{ transform: `translateY(${(1 - settle(t, Z.tell + 0.25, 1)) * 500}px)`, display: "flex", alignItems: "center", gap: 36, padding: "0 60px 0 34px", boxSizing: "border-box", fontFamily: SANS, color: INK, fontSize: 70, fontWeight: 620, letterSpacing: "-0.05em", whiteSpace: "nowrap" }}><div style={{ width: 126, height: 126, borderRadius: 63, background: C.sky, overflow: "hidden", position: "relative", flexShrink: 0 }}><Toy t={t} n="friend" x={63} y={92} w={150} still shadow={0} /></div><span style={{ color: n ? INK : "#a498a0", whiteSpace: "pre" }}>{n || "Add a comment"}{t > Z.what + 0.85 && <b style={{ color: HOT }}>{ideas[j]}</b>}</span></Card>
     </Bg>
   );

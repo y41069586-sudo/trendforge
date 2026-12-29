@@ -109,8 +109,8 @@ function Rules({ t }: P) {
 const F = { nev: say("because i never asked"), row: say("every fish you bring") - 0.15, mon: say("and in the end youre") + 0.15, coin: say("you also earn coins") - 0.12, sock: say("you can buy soft socks", 2), who: say("i mean who comes") - 0.12, five: say("step 5 something will") - 0.1 };
 const Favourite = ({ t }: P) => (
   <Bg c={C.sky}>
-    <Say t={t} show="My *favorite* part" p="my favorite part" y={100} size={180} accent={HOT} out={F.nev - 0.1} /><Say t={t} show="I never *asked* for it" p="i never asked for it" y={100} size={180} accent={HOT} />
     <Halo x={1420} y={650} r={420} k={spring(t, R.fav + 0.45)} />
+    <Say t={t} show="My *favorite* part" p="my favorite part" y={100} size={180} accent={HOT} out={F.nev - 0.12} /><Say t={t} show="I never *asked* for it" p="i never asked for it" y={100} size={180} accent={HOT} />
     {[0, 1, 2].map((i) => <Toy key={i} t={t} n="fish" a={R.fav + 0.05 + i * 0.2} x={[260, 720, 1410][i]} y={[800, 750, 660][i]} w={[220, 430, 780][i]} />)}
   </Bg>
 );
