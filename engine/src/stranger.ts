@@ -22,6 +22,22 @@ export const Visit = z.object({
     .array(At)
     .or(z.record(z.string(), z.never()).transform(() => []))
     .optional(),
+  /** The longest time in which the number beside the goal did not move while they worked. */
+  counter: z
+    .object({
+      seconds: z.number(),
+      what: z.string(),
+      at: z.number(),
+      deeds: z.number(),
+    })
+    .optional(),
+  /** Shots placed by the game that show one near thing and nothing else. */
+  blind: z
+    .array(
+      At.extend({ seconds: z.number(), share: z.number(), after: z.string() }),
+    )
+    .or(z.record(z.string(), z.never()).transform(() => []))
+    .optional(),
   purchases: z.number(),
   walking: z.number(),
   waiting: z.number(),
@@ -40,6 +56,8 @@ export const patience = {
   quiet: 120,
   /** Seconds in which the goal stays the same and nothing answers. */
   stuck: 45,
+  /** Seconds of work after which the number beside the goal has to have moved. */
+  counter: 150,
   findings: 3,
 };
 const clock = (s: number) =>
@@ -165,6 +183,22 @@ export function reviewVisits(visits: Visit[]): string[] {
       lost: patience.quiet / 2,
       text: `At ${clock(at)} "${what}" calls them, they walk there and stand before it, but nothing can be done and nothing says why. The thing has to say what it waits for, and to wait less while somebody stands there.`,
     });
+  if (v.counter && v.counter.seconds > patience.counter)
+    found.push({
+      lost: v.counter.seconds,
+      text: `The line beside the goal says "${v.counter.what}" and does not move for ${Math.round(v.counter.seconds)} s from ${clock(v.counter.at)} on, though they did ${v.counter.deeds} things meanwhile. Everything that serves this goal has to count, the first time within a minute, and one has to see where it goes.`,
+    });
+  // One wrong shot is wrong for everybody, so both of them are asked.
+  const shots = new Map<string, (typeof found)[number]>();
+  for (const { at, what, seconds, share, after } of visits.flatMap(
+    (x) => x.blind ?? [],
+  ))
+    if (seconds >= 1.5 && !shots.has(after))
+      shots.set(after, {
+        lost: patience.quiet + seconds,
+        text: `At ${clock(at)}${after ? ` after "${after}"` : ""} the game places the camera so that ${Math.round(share * 100)} % of the picture is one near thing (${what}), ${Math.round(seconds)} s long. Place it where one sees the people and what they do, with nothing closer than 6 studs in between, and test the way there with a ray.`,
+      });
+  found.push(...shots.values());
   return found
     .sort((a, b) => b.lost - a.lost)
     .slice(0, patience.findings)

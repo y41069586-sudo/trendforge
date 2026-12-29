@@ -458,6 +458,39 @@
       "rule": "The sky has clouds of its own weather, and grass or earth carry tufts, pebbles and worn places. clouds of world/atmosphere fits the mood: few on a clear day, nearly closed before a storm or in horror.",
       "for": ["concept", "map", "critic"],
       "check": "natural ground always carries a drawing and every open sky has clouds"
+    },
+    {
+      "id": "number-moves",
+      "said": "The line beside the goal said 0 guests are full for ten minutes, though everybody cooked. Nobody saw that anything came of it.",
+      "rule": "The number beside the goal moves within the first minute and with everything that serves the goal, not only with one way to do it. Success is seen at the thing itself too: the guest eats, the lamp lights up, the wall grows.",
+      "for": ["concept", "critic"],
+      "check": "work that moves no number, and a camera that stares at a pot"
+    },
+    {
+      "id": "shot-shows-people",
+      "said": "As a reward one stares at an orange surface for eight seconds. The camera stood right above the soup.",
+      "rule": "A camera the game places shows people and what they do, with nothing closer than six studs in between. The great moment ends with what was achieved, not with a thing.",
+      "for": ["concept", "things", "critic"],
+      "check": "work that moves no number, and a camera that stares at a pot"
+    },
+    {
+      "id": "judged-press",
+      "said": "The crank said Crooked and nobody knew whether one was too early or too late. The big pot that gives the beat was not in the picture.",
+      "rule": "Where a press in time is judged, the answer says too early or too late, and what gives the beat stands in the same picture as what is pressed. The first three presses are generous.",
+      "for": ["concept", "critic"]
+    },
+    {
+      "id": "choice-shows-what",
+      "said": "At the door hang three hooks and all of them say Turn. Nobody knows what one gets.",
+      "rule": "A choice shows each thing as a picture or as the thing itself, names it, and says in one line what is different afterwards. The button names the thing and not the movement.",
+      "for": ["concept", "things", "critic"]
+    },
+    {
+      "id": "bright-warning",
+      "said": "It is rising! stood small and dark red before brown wood, while the sign above still said Fold.",
+      "rule": "What burns stands large and bright at the thing and on the sign, in the place of the task, until it was read. Two things that burn at once are named one after the other.",
+      "for": ["concept", "critic"],
+      "check": "words over the world are bright and a warning stays until it is read"
     }
   ]
 }

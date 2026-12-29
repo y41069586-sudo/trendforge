@@ -36,7 +36,9 @@ test("config is checked against the manifest and defaults are filled", () => {
   const { config } = loadLibrary().get("world/atmosphere") as LibrarySystem;
   assert.deepEqual(resolveConfig(config, { preset: "horror" }, "x"), {
     preset: "horror",
+    air: "#000000",
     brightness: 1,
+    clouds: 0.5,
     fog: 0.5,
     tint: "#ffffff",
   });

@@ -22,6 +22,7 @@ local duels = require("./duel")
 local flights = require("./flee")
 local clients = require("./client")
 local crews = require("./crew")
+local eyes = require("./eye")
 local world = emulator.open(process.args[1])
 local r = emulator.roblox
 local longest = (tonumber(process.args[2]) or 10) * 60
@@ -372,9 +373,55 @@ local function answered()
 		called.since, called.had = clock(), #log + #news
 	end
 end
+-- The number beside the goal: how long it stands still while they work for it.
+local counter = { seconds = 0, what = "", at = 0, deeds = 0 }
+local count_ = { text = "", at = 0, deeds = 0 }
+local function counting()
+	local raw = tostring(p:GetAttribute("Hint") or "")
+	if not (raw:match("^%d+ %a") or raw:match("%d+%s*/%s*%d+") or raw:match("%d+ of %d+")) then
+		return
+	end
+	if raw ~= count_.text then
+		count_ = { text = raw, at = clock(), deeds = #log }
+	end
+	local still, deeds = clock() - count_.at, #log - count_.deeds
+	if deeds >= 6 and still > counter.seconds then
+		counter = { seconds = still, what = raw, at = count_.at, deeds = deeds }
+	end
+end
+-- A camera the game placed: one thing right before it, and nothing else to see.
+local blind: { { at: number, seconds: number, what: string, share: number, after: string } } = {}
+local shot_ = { since = nil :: number?, looked = -10, what = "", share = 0 }
+local modes = client.system("camera/modes")
+local function looking()
+	local camera = world.workspace.CurrentCamera
+	local placed = camera and camera.CameraType == r.Enum.CameraType.Scriptable and not (modes and modes:Working()) and not (crew and crew.deck:Aboard(p))
+	if placed and world.now - shot_.looked < 1 then
+		return
+	end
+	local share, what = 0, nil :: string?
+	if placed then
+		shot_.looked = world.now
+		share, what = eyes.before(world, r, camera.CFrame)
+	end
+	if share > 0.55 and what then
+		if not shot_.since then
+			shot_.since, shot_.what, shot_.share = clock(), what, share
+			local deed = log[#log]
+			table.insert(blind, { at = clock(), seconds = 1, what = what, share = share, after = if deed then deed.what else "" })
+		else
+			blind[#blind].seconds = clock() - (shot_.since :: number) + 1
+			blind[#blind].share = math.max(blind[#blind].share, share)
+		end
+	else
+		shot_.since = nil
+	end
+end
 local tick_ = 0
 while world.now - begin < longest do
 	tick_ += 1
+	counting()
+	looking()
 	if tick_ % 4 == 0 then
 		reading()
 		if #wallet <= (world.now - begin) // 60 then
@@ -613,4 +660,6 @@ print("RISEBRICK_STRANGER " .. serde.encode("json", {
 	cues = cues,
 	goals = goals,
 	empty = empty,
+	counter = counter,
+	blind = blind,
 }))

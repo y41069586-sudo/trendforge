@@ -186,6 +186,12 @@ function M.covered(view: View, r: any, within: number, craft: string?): (number,
 	end
 	return count / (columns * rows), most
 end
+--- How much of what a camera shows is one near thing, for a camera the game placed
+--- itself. A table one looks down at is fine, a pot that fills the picture is not.
+function M.before(world: any, r: any, frame: any): (number, string?)
+	local eye = frame.Position
+	return M.covered({ frame = frame, root = eye - r.Vector3.new(0, 5, 0), far = 1, boxes = boxes(world, eye, 30, {}) }, r, 4)
+end
 --- A camera at `eye` that looks at `goal`, lifted a little if that shows more, and
 --- how much of its picture something right in front hides.
 function M.lift(world: any, r: any, eye: any, goal: any): (any, number)

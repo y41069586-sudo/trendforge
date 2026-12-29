@@ -21,6 +21,7 @@ function S:Init(cfg: any, ctx: any)
 	S.distance = cfg.distance
 	S.start = cfg.start
 	S.hands = cfg.hands
+	S.indoors = cfg.indoors
 	S.rules = ctx.shared["camera/modes"]
 	S.seq = ctx.systems["camera/sequence"]
 end
@@ -115,11 +116,54 @@ local function seen(head: Vector3, place: Vector3, side: number): (CFrame, numbe
 	end
 	return CFrame.lookAt(head + (eye - head) * free, Vector3.new(l[1], l[2], l[3])), free
 end
+-- How far the camera may go back, and what the game had set before.
+local open: number? = nil
+local kept: number? = nil
+local measured = 0
+local function ceiling(root: BasePart): number?
+	local rule = RaycastParams.new()
+	rule.FilterDescendantsInstances = { player.Character :: Model }
+	rule.FilterType = Enum.RaycastFilterType.Exclude
+	local head, top = root.Position + Vector3.new(0, 1.5, 0), nil :: number?
+	-- One beam or lamp is no ceiling, the highest of three counts.
+	for _, side in { Vector3.zero, Vector3.new(3.5, 0, 2), Vector3.new(-3, 0, -3.5) } do
+		local hit = workspace:Raycast(head + side, Vector3.new(0, 40, 0), rule)
+		if not hit then
+			return nil
+		end
+		top = math.max(top or 0, hit.Position.Y - head.Y)
+	end
+	return top
+end
+local function closer()
+	local now = player.CameraMaxZoomDistance
+	if kept and now ~= kept then
+		-- Somebody else decides, like the cabin of a plane.
+		kept, open = nil, nil
+		return
+	end
+	local root = body()
+	local far = if root and not root.Anchored then S.rules.under(ceiling(root)) else kept
+	if far and (kept or now > far) then
+		open = open or now
+		if not kept or math.abs(kept - far) > 1 then
+			kept = far
+			player.CameraMaxZoomDistance = far
+		end
+	elseif kept and open then
+		player.CameraMaxZoomDistance = open
+		kept, open = nil, nil
+	end
+end
 local function step(dt: number)
 	local camera = workspace.CurrentCamera
 	local root, human = body()
 	if not camera then
 		return
+	end
+	if S.indoors and os.clock() - measured > 0.4 then
+		measured = os.clock()
+		closer()
 	end
 	local at = spot
 	if at then

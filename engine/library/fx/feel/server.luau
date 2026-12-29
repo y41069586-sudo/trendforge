@@ -10,6 +10,21 @@ local function place(p: Player): Vector3?
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	return if root and root:IsA("BasePart") then root.Position else nil
 end
+-- What burns stands on the sign too, in the place of the task, until it was read.
+-- A call that the game itself has put there stays.
+local function warnOnSign(p: Player, text: string, at: Vector3?)
+	if p:GetAttribute("Call") ~= nil then
+		return
+	end
+	p:SetAttribute("Call", text)
+	p:SetAttribute("CallAt", at)
+	task.delay(S.rules.reads(text), function()
+		if p.Parent and p:GetAttribute("Call") == text then
+			p:SetAttribute("Call", nil)
+			p:SetAttribute("CallAt", nil)
+		end
+	end)
+end
 function S:Cue(target: Player | "all", name: string, more: { at: Vector3?, text: string?, part: BasePart? }?)
 	assert(S.rules.cues[name], "Unknown cue " .. name)
 	local gate = allowed[target] or S.rules.limit(12)
@@ -23,6 +38,15 @@ function S:Cue(target: Player | "all", name: string, more: { at: Vector3?, text:
 	end
 	spoke[target] = os.clock()
 	S.net:Send(target, "cue", { name = name, at = at, text = more and more.text, part = more and more.part })
+	if S.rules.cues[name].warns and more and more.text then
+		if target == "all" then
+			for _, p in Players:GetPlayers() do
+				warnOnSign(p, more.text, more.at)
+			end
+		else
+			warnOnSign(target :: Player, more.text, more.at)
+		end
+	end
 end
 
 function S:Init(_cfg: any, ctx: any)

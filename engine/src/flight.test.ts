@@ -10,14 +10,11 @@ import { parseSpec, Scenario, type GameSpec } from "./spec.ts";
 import { workspaceFor } from "./world.ts";
 
 // The core of a game in which people walk about on a flying plane.
-const core = (): GameSpec =>
+const core = (from = "pilot/spiele/keep-it-flying-kern"): GameSpec =>
   parseSpec(
     JSON.parse(
       readFileSync(
-        new URL(
-          "../concepts/pilot/spiele/keep-it-flying-kern/spec.json",
-          import.meta.url,
-        ),
+        new URL(`../concepts/${from}/spec.json`, import.meta.url),
         "utf8",
       ),
     ),
@@ -82,5 +79,23 @@ describe("flying together", { concurrency: true }, () => {
     (deck.config as Record<string, unknown>).stall = 140;
     (deck.config as Record<string, unknown>).power = 6;
     assert.equal(flown(heavy).ok, false);
+  });
+
+  test("the leaf swings open on the way and nothing closes the opening behind it", () => {
+    // A plane that waits on a rock for the people it fetches.
+    const rescue = () => {
+      const spec = core("beweis/pilot/kern");
+      const deck = spec.systems.find((s) => s.id === "vehicle/deck")!;
+      const row = { name: "the rock", kind: "field", from: 50, stop: true };
+      Object.assign(deck.config!, { strips: [row], door: "Door" });
+      Object.assign(deckOf(spec).area!.spots!, { Door: [-3.6, 6, 0, 270] });
+      return spec;
+    };
+    const good = flown(rescue());
+    assert.ok(good.ok, good.findings.join("\n"));
+    const shut = rescue();
+    const lining = shut.world!.site!.models!.LiningDoor as string[];
+    lining.push("box|-4.9,2.8,6|0.3,5.4,3.6|f2b632|Metal");
+    assert.match(flown(shut).findings.join("\n"), /The door leads nowhere/);
   });
 });

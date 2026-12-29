@@ -166,3 +166,31 @@ test("a call that leads to nothing is found", () => {
   };
   assert.match(reviewVisits([v, v]).join(), /At 5:30 "Something shines/);
 });
+
+test("work that moves no number, and a camera that stares at a pot", () => {
+  const still = visit([0, 60, 150, 240, 330, 420, 500, 590], {
+    counter: { seconds: 597, what: "0 guests are full", at: 0, deeds: 118 },
+  });
+  assert.match(
+    reviewVisits([still, still])[0],
+    /"0 guests are full" and does not move for 597 s/,
+  );
+  // One of them sat down once, that is enough: the shot is the same for everybody.
+  const stares = visit([0, 60, 150, 240, 330, 420, 500, 590], {
+    blind: [
+      {
+        at: 155.9,
+        seconds: 6.2,
+        what: "House Set1",
+        share: 0.79,
+        after: "Sit",
+      },
+    ],
+  });
+  const found = reviewVisits([steady, stares]);
+  assert.equal(found.length, 1);
+  assert.match(found[0], /At 2:35 after "Sit" .* 79 % of the picture/);
+  const glance = structuredClone(stares);
+  (glance.blind as { seconds: number }[])[0].seconds = 1;
+  assert.deepEqual(reviewVisits([steady, glance]), []);
+});

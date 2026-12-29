@@ -72,9 +72,9 @@ end
 -- Words that still hang in the air: the next ones go below them, and a sentence
 -- stays as long as it takes to read it.
 local hanging: { { at: Vector3, line: number, till: number } } = {}
-local function float(at: Vector3, text: string, color: Color3)
+local function float(at: Vector3, text: string, color: Color3, warns: boolean)
 	local now = os.clock()
-	local long = math.clamp(0.9 + (#text - 8) * 0.045, 0.9, 2.8)
+	local long = math.clamp(0.9 + (#text - 8) * 0.045, if warns then 2.4 else 0.9, 2.8)
 	local line = 0
 	for i = #hanging, 1, -1 do
 		local other = hanging[i]
@@ -102,7 +102,27 @@ local function float(at: Vector3, text: string, color: Color3)
 	S.style:Loose(label, "title")
 	label.TextSize = if #text > 6 then 20 else 30
 	label.Text = text
-	label.TextColor3 = color
+	-- Bright on every ground: a dark red on brown wood is read by nobody.
+	label.TextColor3 = Color3.new(S.rules.bright(color.R, color.G, color.B))
+	if warns then
+		-- A warning stands on a plate of its own and jumps out once.
+		label.AnchorPoint = Vector2.new(0.5, 0.5)
+		label.Position = UDim2.fromScale(0.5, 0.5)
+		label.Size = UDim2.fromOffset(math.clamp(#text * 13 + 30, 90, 420), 38)
+		label.TextSize = 25
+		label.TextWrapped = false
+		label.BackgroundTransparency = 0.12
+		label.BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.62)
+		label.TextColor3 = Color3.fromRGB(255, 246, 228)
+		gui.Size = UDim2.fromOffset(420, 44)
+		local round = Instance.new("UICorner")
+		round.CornerRadius = UDim.new(0, 8)
+		round.Parent = label
+		local scale = Instance.new("UIScale")
+		scale.Scale = 0.6
+		scale.Parent = label
+		TweenService:Create(scale, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	end
 	label.Parent = gui
 	gui.Parent = player:WaitForChild("PlayerGui")
 	-- Short words fly up, a sentence hardly moves while somebody reads it.
@@ -110,7 +130,7 @@ local function float(at: Vector3, text: string, color: Color3)
 	TweenService:Create(gui, TweenInfo.new(long, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = Vector3.new(0, rise, 0) }):Play()
 	local still = if #text > 12 then long - 0.5 else 0
 	task.delay(still, function()
-		TweenService:Create(label, TweenInfo.new(long - still, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		TweenService:Create(label, TweenInfo.new(long - still, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { TextTransparency = 1, TextStrokeTransparency = 1, BackgroundTransparency = 1 }):Play()
 	end)
 	Debris:AddItem(gui, long + 0.1)
 	Debris:AddItem(holder, long + 0.1)
@@ -217,7 +237,7 @@ function S:Cue(name: string, at: Vector3?, text: string?, part: Instance?)
 	end
 	-- Nobody plays yet while the title stands, words in the world would hang behind it.
 	if at and text and player:GetAttribute("RisebrickTitle") ~= true then
-		float(at, text, color)
+		float(at, text, color, look.warns == true)
 	end
 	if part then
 		glow(part, color)

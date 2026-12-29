@@ -139,7 +139,12 @@ const boxOf = (p: Piece): Box => {
 function rested(p: Piece, moves: Arrival["front"]["moves"]): Piece {
   const out = { ...p };
   for (const m of moves) {
-    if (m.who !== p.id || m.again > 0) continue;
+    if (m.who !== p.id) continue;
+    if (m.again > 0) {
+      // What breathes for ever is judged at its strongest.
+      if (m.what === "clear") out.clear = Math.min(m.from, m.to);
+      continue;
+    }
     if (m.what === "x" || m.what === "y") out[m.what] += m.to;
     else if (["w", "h", "turn", "clear"].includes(m.what))
       out[m.what as "w"] = m.to;
@@ -164,6 +169,12 @@ export function letters(text: string, w: number, h: number): number {
 const least = 13 / 375;
 const holds = (a: Box, x: number, y: number) =>
   x > a.l && x < a.r && y > a.t && y < a.b;
+
+/** Pale letters on yellow differ in colour, but nobody reads them. */
+const faint = (ground: string, ink: string): boolean => {
+  const [a, b] = [labHex(ground), labHex(ink)];
+  return apart(a, b) < 38 || Math.abs(a[0] - b[0]) < 18;
+};
 
 type Words = { title: string; text: string; tips: string[] };
 function reviewPicture(
@@ -248,16 +259,51 @@ function reviewPicture(
           say(`${p.id} reaches over the edge of the circle ${q.id}`);
       }
     if (p.kind === "play") return;
-    const under = still
-      .slice(0, i)
-      .filter(
-        (q) => q.kind === "plate" && q.clear < 0.5 && holds(boxOf(q), x, y),
-      )
-      .at(-1);
-    const tone = under?.kind === "plate" ? [under.color, under.color2] : [back];
-    for (const c of tone)
-      if (c && apart(labHex(c), labHex(p.color)) < 38)
-        say(`${p.id}: words of ${p.color} on ${c} cannot be read`);
+    // What lies below the words, from their first letter to their last.
+    const long =
+      size * 0.56 * text.length >= p.w * wide
+        ? p.w
+        : (size * 0.56 * text.length) / wide;
+    const first =
+      p.side === "Left"
+        ? box.l
+        : p.side === "Right"
+          ? box.r - long
+          : x - long / 2;
+    const below = (at: number) =>
+      still
+        .slice(0, i)
+        .filter((q) => {
+          if (q.kind !== "plate" || q.clear >= 0.5) return false;
+          const o = boxOf(q);
+          if (!holds(o, at, y)) return false;
+          if (at === x) return true;
+          // Lines of a pattern are thinner than a letter.
+          if (Math.min(q.w * wide, q.h) < 0.06 || q.count > 1) return false;
+          if (q.round < 0.45 || q.w * wide > q.h * 1.3) return true;
+          const [u, v] = [at - (o.l + o.r) / 2, y - (o.t + o.b) / 2];
+          return Math.hypot((u * 2) / q.w, (v * 2) / q.h) < 0.95;
+        })
+        .at(-1);
+    const under = below(x);
+    const seen = new Set<string>();
+    for (const at of [
+      x,
+      ...[0.12, 0.3, 0.7, 0.88].map((k) => first + long * k),
+    ]) {
+      const q = below(at);
+      const tone =
+        q?.kind === "plate"
+          ? [q.color, at === x ? q.color2 : undefined]
+          : [back];
+      for (const c of tone)
+        if (c && !seen.has(c) && faint(c, p.color)) {
+          seen.add(c);
+          say(
+            `${p.id}: words of ${p.color} on ${c}${q && at !== x ? ` (${q.id}, below a part of them)` : ""} cannot be read`,
+          );
+        }
+    }
     // Nothing is known about the world behind it, so it needs a plate or big letters.
     if (!under && !back && size < 0.05)
       say(
@@ -391,7 +437,7 @@ const how = [
   "What happens in the loading picture IS the loading: the pane gets clear, the board fills, the pot boils over. No bar at the bottom, unless the thing itself has one, like a thermometer.",
   "front is the first picture over the living world: name, one sentence, button. The world stays visible. The button is the brightest and clearest thing, its words are what one does in this game and at most three.",
   "One strong picture beats many small things. Few large shapes, one place for the eye, calm around it. Nothing lies in the middle only because it is the middle.",
-  "Coordinates: 0 0 is top left, x and w are shares of the width, y and h of the height, of a stage 16 to 9. ax and ay say which point of the piece lies on x y. Pieces may reach over the edge.",
+  "Coordinates: 0 0 is top left, x and w are shares of the width, y and h of the height, of a stage 16 to 9. ax and ay say which point of the piece lies on x y. from and to of x and y are added to where the piece lies, those of w, h, turn and clear are the value itself: a glow of clear 0.7 breathes from 0.6 to 0.8, never from 0.1 to 0. Pieces may reach over the edge.",
   "A move goes from `from` to `to` while the loading goes from `at` to `till`. For x and y the value is added to the place. again: seconds for once there and back, for what sways or blinks. In front everything builds up within 1.6 seconds, at and till are shares of those.",
   "count, cols, dx and dy lay a piece many times: drops, bulbs, tiles, rows. each lets their moves begin one after the other.",
   "{title} is the name of the game or of the chapter, {text} one sentence, {tip} a tip, {share} the percent. Everything else you write stands there as it is, in English.",

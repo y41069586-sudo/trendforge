@@ -114,6 +114,21 @@ test("what nobody can read or press comes back", () => {
     color: "#303030",
   });
   says(pale, /cannot be read/);
+  // A pale spot below the first letters only, the middle stands on dark ground.
+  const spot = good();
+  const at = spot.loading.scene.length - 1;
+  const line = words("what", "{text}", 0.5, {
+    w: 0.9,
+    side: "Left",
+    color: "#fff2d8",
+  });
+  spot.loading.scene[at] = line;
+  spot.loading.scene.splice(
+    at,
+    0,
+    plate("glow", { x: 0.1, y: 0.5, w: 0.2, h: 0.9, color: "#ffd070" }),
+  );
+  says(spot, /glow, below a part of them/);
   const tiny = good();
   (tiny.front.scene[3] as { w: number }).w = 0.05;
   says(tiny, /too small for a thumb/);

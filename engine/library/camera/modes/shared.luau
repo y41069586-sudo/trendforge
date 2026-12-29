@@ -54,4 +54,12 @@ function M.aim(head: Three, spot: Three, goal: Three, side: number): (Three, Thr
 	return { head[1] - x * back - z * out, head[2] + 2.4, head[3] - z * back + x * out },
 		{ goal[1] - x * 1.5, goal[2] - 0.6, goal[3] - z * 1.5 }
 end
+-- Under a low ceiling the camera stays close, or beams, lamps and hoods hang
+-- before it. `room` is the free height over the head, nil under the open sky.
+function M.under(room: number?): number?
+	if not room or room >= 16 then
+		return nil
+	end
+	return math.clamp(room * 1.1 + 1.5, 8, 15)
+end
 return M

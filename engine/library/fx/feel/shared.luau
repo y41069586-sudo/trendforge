@@ -22,6 +22,7 @@ export type Look = {
 	heat: number,
 	flash: string?,
 	extra: string?,
+	warns: boolean?,
 	speed: number?,
 }
 local function look(
@@ -80,9 +81,21 @@ M.cues = {
 	hit = look({ { -5, 0, 0.35 } }, 0, "ffffff", 0.06, 0, 0.06, { extra = "thud", speed = 1.5 }),
 	smash = look({ { -12, 0, 0.6 }, { -5, 0.04, 0.4 } }, 0, "ffd23f", 0.22, 2, 0.12, { extra = "thud", speed = 0.9 }),
 	slam = look({ { -24, 0, 0.8 } }, 24, "ffb36b", 0.6, -2, 0.3, { extra = "boom", speed = 1.2 }),
-	alert = look({ { 1, 0, 0.8 }, { 7, 0.09, 0.9 }, { 1, 0.18, 0.8 } }, 0, "ff5a4d", 0.3, -4, 0.7),
+	alert = look({ { 1, 0, 0.8 }, { 7, 0.09, 0.9 }, { 1, 0.18, 0.8 } }, 0, "ff5a4d", 0.3, -4, 0.7, { warns = true }),
 	fail = look({ { 3, 0, 0.8 }, { 0, 0.16, 0.8 }, { -4, 0.32, 0.8 }, { -9, 0.5, 0.9 } }, 0, "9aa3ad", 0.2, 0, 0),
 } :: { [string]: Look }
+
+-- Words over the world are bright on every ground: a dark colour keeps its tone
+-- and is lifted until light words with a dark rim are read before wood or night.
+function M.bright(r: number, g: number, b: number): (number, number, number)
+	local light = 0.3 * r + 0.59 * g + 0.11 * b
+	local up = if light >= 0.62 then 0 else (0.62 - light) / (1 - light)
+	return r + (1 - r) * up, g + (1 - g) * up, b + (1 - b) * up
+end
+-- How long a warning stands on the sign: as long as two slow readers need.
+function M.reads(text: string): number
+	return math.clamp(1.6 + #text * 0.09, 2.5, 6)
+end
 
 -- What the interface says, per voice. Each sound is free to use in any game: id,
 -- speed, loudness. Creators are Roblox itself and its partner library Pro Sound

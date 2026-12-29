@@ -121,16 +121,18 @@ return function(world: any, emulator: any)
 		for _, item in all do
 			if item:IsA("BillboardGui") and item.Enabled then
 				local on = item.Adornee or item.Parent
-				local lines = {}
+				local lines, plate = {}, false
 				for _, l in item:GetDescendants() do
 					if l:IsA("TextLabel") and l.Visible and l.Text ~= "" then
+						plate = plate or l.BackgroundTransparency < 0.9
 						table.insert(lines, { text = l.Text, color = l.TextColor3:ToHex(), size = if l.TextScaled then nil else l.TextSize })
 					end
 				end
 				-- A sign with painted pictures is drawn the way it is built.
 				local boxes = if client and item.Size.X.Scale == 0 then client.rects(item.Size.X.Offset, item.Size.Y.Offset, true, item) else {}
 				-- A button on a thing is one as well, its key and its fill are no text.
-				local painted = item.Name == "Touch" and #boxes > 0
+				-- So is a word that stands on a plate of its own.
+				local painted = (item.Name == "Touch" or plate) and #boxes > 0
 				for _, b in boxes do
 					painted = painted or b.sheet ~= nil
 				end

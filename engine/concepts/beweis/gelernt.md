@@ -52,3 +52,8 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Jede Stimmung bringt ihre eigenen Wolken mit, die Vorschau zeichnet Wolken, Sterne und Mond. Vorher war der Himmel eine blaue Fläche.
 - Wiese und Erde tragen Büschel, Steinchen und feuchte Stellen. Ein kahles grünes oder braunes Feld kann kein Plan mehr bestellen.
 - Die Arme an den Kurbeln kommen von unten ins Bild und liegen nicht mehr über dem, was die Hände tun.
+
+**Restaurant (Urteil des unabhängigen Kritikers, gilt für jedes Spiel)**
+- Unter einer niedrigen Decke bleibt die Kamera nah. Vorher standen Balken, Haube und Lampen zwischen Spieler und Topf.
+- Eine Warnung steht groß auf dunklem Grund am Ding und oben auf dem Schild. Vorher war sie klein, dunkelrot auf Braun, während das Schild noch die alte Aufgabe zeigte.
+- Der Test-Spieler merkt jetzt selbst, wenn die Zahl neben dem Ziel trotz Arbeit stehen bleibt und wenn eine gesetzte Kamera nur einen Topf anstarrt.

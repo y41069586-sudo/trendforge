@@ -1127,6 +1127,8 @@ local function open(path: string, keeps: boolean?)
 		data[p].props.Name = "Tester" .. id
 		data[p].props.UserId = id
 		data[p].props.DisplayName = "Player" .. id
+		data[p].props.CameraMaxZoomDistance = 128
+		data[p].props.CameraMinZoomDistance = 0.5
 		local character = env.Instance.new("Model")
 		character.Name = p.Name
 		for name, shape in { HumanoidRootPart = { 0, 0, 2, 2 }, Head = { 0, 1.5, 2, 1 }, RightHand = { 1.5, -0.8, 1, 0.3 } } do
