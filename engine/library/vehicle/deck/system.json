@@ -144,6 +144,12 @@
       "default": 0,
       "description": "Percent of the way at which the first flight begins, already in the air with the autopilot on and everybody in the cabin. 0: it begins on the ground. For games about what happens up there, so that the first seconds are the game itself"
     },
+    "visit": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Name of a strip with visit or stop where the first flight begins, standing there with everybody in the cabin and all checks done. For scenarios and pictures of that place, a game itself begins at home"
+    },
     "distance": {
       "type": "integer",
       "min": 2000,

@@ -157,8 +157,17 @@ local function begin()
 	S.fly = S.rules.new(S.cfg.engines)
 	S.over, S.checked, S.halt = false, 0, nil
 	-- Only the very first flight begins up there, after that one knows the way.
-	S.waits = S.flight == 0 and S.cfg.aloft > 0 and not S.flew
-	if S.waits then
+	S.waits = S.flight == 0 and (S.cfg.aloft > 0 or S.cfg.visit ~= "") and not S.flew
+	S.stood = nil
+	if S.waits and S.cfg.visit ~= "" then
+		for _, strip in S.strips do
+			if strip.name == S.cfg.visit and strip.stop then
+				S.stood = strip
+			end
+		end
+		assert(S.stood, "vehicle/deck knows no place on the way called " .. S.cfg.visit)
+		S.fly.x, S.checked = S.stood.berth or S.stood.at + S.stood.length / 2, #S.cfg.checks
+	elseif S.waits then
 		S.rules.aloft(S.fly, S.cfg.aloft, S.cfg.distance, S.cfg)
 		S.checked = #S.cfg.checks
 	end
@@ -865,11 +874,11 @@ function S:Start()
 	end
 	ready()
 	S.Reset:Connect(ready)
-	if S.cfg.aloft > 0 then
+	if S.cfg.aloft > 0 or S.cfg.visit ~= "" then
 		-- Whoever joins while it flies stands on board at once.
 		local function drop(p: Player)
 			task.defer(function()
-				if not S.story and S.fly.phase == "flying" and not S.over and not crew[p] then
+				if not S.story and (S.fly.phase == "flying" or S.stood or S.halt) and not S.over and not crew[p] then
 					put(p, S.cabin.CFrame * aside(table.find(Players:GetPlayers(), p) or 1))
 				end
 			end)
@@ -906,6 +915,12 @@ function S:Start()
 				continue
 			end
 			S.waits, S.flew = false, true
+			if S.stood then
+				local strip = S.stood
+				S.stood = nil
+				halt(strip)
+				continue
+			end
 			S.net:Send("all", "deck-up", {})
 			S.Lifted:Fire(S:Crew())
 		end

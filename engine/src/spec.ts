@@ -117,7 +117,7 @@ export const Scenario = z
       .record(z.string(), z.record(z.string(), z.unknown()))
       .optional()
       .describe(
-        "Written by the engine: values of systems this scenario begins with, when the whole game begins elsewhere than its core",
+        "Values of systems of the game this scenario begins with instead of its own, by system id and field. Only for a scenario whose moment lies late in a long way, such as a vehicle that stands at a place it only reaches after minutes. The engine writes it too when a whole game begins elsewhere than its core.",
       ),
   })
   .superRefine(({ steps }, ctx) => {

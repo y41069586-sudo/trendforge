@@ -313,7 +313,9 @@ export type Trial = {
 export function tryGame(make: () => GameSpec, dir: string): Trial {
   try {
     const spec = make();
-    const gates = runGates(writeProject(spec, dir));
+    const project = writeProject(spec, dir);
+    writeFileSync(join(dir, "spec.json"), JSON.stringify(spec));
+    const gates = runGates(project);
     return {
       spec,
       findings: gates
