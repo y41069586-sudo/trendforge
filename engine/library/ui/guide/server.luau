@@ -4,7 +4,7 @@
 local Players = game:GetService("Players")
 local S = {} :: any
 type Call = { spot: string, says: string, after: number }
-type Guest = { played: number, rest: number, known: { [number]: boolean }, near: { [number]: number }, call: number?, left: number, there: number, line: string, heard: { [string]: number } }
+type Guest = { played: number, rest: number, known: { [number]: boolean }, near: { [number]: number }, call: number?, left: number, there: number, line: string, first: Vector3?, heard: { [string]: number } }
 local BEAT = 0.5
 local places: { [number]: BasePart } = {}
 local guests: { [Player]: Guest } = {}
@@ -26,7 +26,7 @@ local function quiet(p: Player, guest: Guest)
 	end
 end
 local function guestOf(p: Player): Guest
-	local guest: Guest = guests[p] or { played = 0, rest = 999, known = {}, near = {}, call = nil :: number?, left = 0, there = 0, line = "", heard = {} }
+	local guest: Guest = guests[p] or { played = 0, rest = 999, known = {}, near = {}, call = nil :: number?, left = 0, there = 0, line = "", first = nil :: Vector3?, heard = {} }
 	guests[p] = guest
 	return guest
 end
@@ -72,7 +72,12 @@ local function look(p: Player)
 	local guest = guestOf(p)
 	local character = p.Character
 	local body = character and character:FindFirstChild("HumanoidRootPart")
-	if not (body and body:IsA("BasePart")) or p:GetAttribute("RisebrickTitle") == true then
+	if not (body and body:IsA("BasePart")) then
+		return
+	end
+	-- The title card is known to the player's device alone: time counts from the first steps.
+	guest.first = guest.first or body.Position
+	if guest.played == 0 and (body.Position - guest.first :: Vector3).Magnitude < 3 then
 		return
 	end
 	guest.played += BEAT

@@ -215,7 +215,8 @@ function S:Cue(name: string, at: Vector3?, text: string?, part: Instance?)
 	if at and look.burst > 0 then
 		burst(at, color, look.burst)
 	end
-	if at and text then
+	-- Nobody plays yet while the title stands, words in the world would hang behind it.
+	if at and text and player:GetAttribute("RisebrickTitle") ~= true then
 		float(at, text, color)
 	end
 	if part then

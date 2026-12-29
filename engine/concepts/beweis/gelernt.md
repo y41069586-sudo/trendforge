@@ -37,3 +37,8 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - An Bord eines Fahrzeugs werden auch die kleinen Dinge einzeln angeschaut, und was am Ende noch roh ist, geht an den, der es modellieren kann.
 - Ein Ruf wird wiederholt, bis man das Ding wirklich benutzt hat, und führt er ins Leere, meldet das der Test-Spieler. Ein Freund, der nur danebensteht, hält keine Hilfe mehr auf.
 - Eine Antwort zu Bildern gilt nur für genau diese Bilder. Ändert sich das Bild, wird neu geurteilt.
+
+**Restaurant (ganzes Spiel)**
+- Jedes Spiel lässt sich jetzt beim Spielen filmen, nicht nur Spiele mit Geschichte: Der Test-Spieler läuft dafür um Tische und Wände herum, seine Freunde hinter ihm her.
+- Worte aus der Welt hängen nicht mehr hinter dem Titelbild, und Rufe zählen erst ab den ersten Schritten.
+- Eine unvollständige Antwort am Tor („nichts zu ändern“, leer gelassen) kostet keine ganze Reparaturrunde mehr.

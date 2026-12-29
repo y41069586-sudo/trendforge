@@ -117,7 +117,7 @@ export const viewerRequest = (pictures: Picture[]) => ({
 const Verdict = z.strictObject({
   holds: z.boolean(),
   because: line(12, 300),
-  change: line(3, 400).describe("What exactly would make it hold, or: nothing"),
+  change: line(0, 400).describe("What exactly would make it hold, or: nothing"),
 });
 export const Judged = z.strictObject({
   doing: Verdict.describe("The viewer named what one does"),
@@ -319,7 +319,7 @@ export function judge(
       ? {
           holds: both.every((v) => v.holds),
           because: `"${viewer!.doing}" "${viewer!.why}"`,
-          change: both.filter((v) => !v.holds).map((v) => v.change),
+          change: both.filter((v) => !v.holds).map((v) => v.change || v.because),
         }
       : { because: unseen, change: [] },
     {

@@ -8,6 +8,7 @@
 	same next to them. What needs timing is practised: a pause that worked is tried again.
 
 	  lune run scripts/stranger.luau <game.rbxlx> [minutes] [follow|wander] [seed] [friends]
+	  … [friends] film <folder> <from-to,from-to>
 
 	It writes down when something happens for the FIRST time, because that is what
 	keeps a stranger playing: a new goal, a new place, a purchase, a new message.
@@ -45,6 +46,16 @@ for i = 1, tonumber(process.args[5]) or 0 do
 end
 local root = world.game:GetService("ReplicatedStorage").Trendforge
 local begin = world.now
+-- "film <folder> <from-to,…>" at the end also takes pictures of it, then everybody
+-- walks around walls and tables instead of straight on.
+local shown = table.find(process.args, "film")
+local film = if shown
+	then require("./film")(world, emulator, client, p, {
+		folder = process.args[shown + 1],
+		parts = process.args[shown + 2],
+		glide = true,
+	})
+	else nil
 local function clock(): number
 	return math.round((world.now - begin) * 10) / 10
 end
@@ -513,7 +524,11 @@ while world.now - begin < longest do
 		goal = flight.around(goal)
 	end
 	local way = goal - here
-	if way.Magnitude > 3 then
+	local onto = if film and way.Magnitude > 3 then film.toward(here, goal, body.WalkSpeed * 0.25) else nil
+	if onto then
+		world.move(p, onto)
+		walked += 0.25
+	elseif not film and way.Magnitude > 3 then
 		-- Paths bend, walking takes a fifth longer than the straight line.
 		local step = math.min(way.Magnitude - 1, body.WalkSpeed * 0.25 / 1.2)
 		world.move(p, here + way.Unit * step)
