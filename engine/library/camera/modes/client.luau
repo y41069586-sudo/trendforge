@@ -196,6 +196,19 @@ function S:Show(places: { Vector3 }, seconds: number)
 	local function vector(v: { number }): Vector3
 		return Vector3.new(v[1], v[2], v[3])
 	end
+	-- Guests, lamps and things the game brought itself are no obstacles for a ray,
+	-- a hat right before the lens still fills the picture.
+	local loose: { BasePart } = {}
+	local map = workspace:FindFirstChild("Map")
+	for _, item in workspace:GetChildren() do
+		if item ~= map and not table.find(out, item) then
+			for _, part in item:GetDescendants() do
+				if part:IsA("BasePart") and part.Transparency < 0.6 and part.Size.Magnitude > 1 and (part.Position - middle).Magnitude < reach + part.Size.Magnitude then
+					table.insert(loose, part)
+				end
+			end
+		end
+	end
 	local way, far = S.rules.vantage(reach, function(w: { number }): number
 		local hit = workspace:Raycast(middle, vector(w) * (reach + 1), rule)
 		return if hit then (hit.Position - middle).Magnitude else reach + 1
@@ -205,6 +218,18 @@ function S:Show(places: { Vector3 }, seconds: number)
 		-- A ray that begins inside of something does not notice it.
 		if #workspace:GetPartBoundsInRadius(eye, 0.7) > 0 then
 			return 0, 1
+		end
+		for _, part in loose do
+			for _, step_ in { 1.6, 3.6, 5.6 } do
+				if step_ > long - 3 then
+					break
+				end
+				local at = part.CFrame:PointToObjectSpace(eye:Lerp(middle, step_ / long))
+				local half = part.Size / 2
+				local gap = Vector3.new(math.max(0, math.abs(at.X) - half.X), math.max(0, math.abs(at.Y) - half.Y), math.max(0, math.abs(at.Z) - half.Z))
+				-- The further away, the wider the picture is there.
+				covered = math.max(covered, 1 - gap.Magnitude / (0.6 + 0.6 * step_))
+			end
 		end
 		for _, at in places do
 			local line = at - eye
