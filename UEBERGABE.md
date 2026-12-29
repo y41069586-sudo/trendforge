@@ -3,27 +3,32 @@
 `CLAUDE.md` (Regeln) und `PLAN.md` (Etappen) gelten weiter, hier steht nur, was dort fehlt. Diese Datei löschen, sobald sie nicht mehr stimmt.
 
 ## Der laufende Auftrag
-**Zuerst `AUFTRAG.md` lesen.** Der Owner hat ihn am 28.12. gegeben: „KI und Engine bauen als Team richtige Spiele“, Pakete A bis L und danach der Beweis mit vier Spielen aus je einem Satz. „Eine Etappe pro Sitzung, dann fragen“ gilt dafür nicht. Oben in der Datei stehen die Haken. Offen sind:
-- **E:** gebaut und getestet, es fehlt das Bild mit drei Spielen nebeneinander, die aussehen wie von drei Studios.
-- **I:** Klangliste und Prüfungen stehen. Offen ist, ob echte Aufnahmen (gemeinfrei) dazukommen. Alle Klänge sind ungehört.
-- **J:** gebaut, es fehlt das Bild mit fünf Ladebildschirmen und Lobbys.
-- **Beweis:** Freizeitpark, Pilot, Restaurant, Ameise. Kerne liegen in `engine/concepts/beweis/<spiel>/kern/`, fertige Spiele mit Film und Test-Spieler daneben, sobald sie bestanden haben. Zu jedem Spiel gehört **ein** unabhängiger Kritiker als eigener Agent (nur dafür erlaubt), er sieht nur Satz, Bilder und Film.
+**Zuerst `AUFTRAG.md` lesen.** Der Owner hat ihn am 28.12. gegeben: „KI und Engine bauen als Team richtige Spiele“, Pakete A bis L, danach der Beweis mit vier Spielen aus je einem Satz. „Eine Etappe pro Sitzung, dann fragen“ gilt dafür nicht. **Repariere die Engine, nie das einzelne Spiel.** Fertig sind A, B, C, D, F, G, H, K, L. Offen:
+- **E:** es fehlt das Bild mit drei Spielen nebeneinander (`engine/bilder/auftrag-e/`).
+- **I:** es fehlt die Entscheidung, ob echte gemeinfreie Aufnahmen dazukommen (`commons.wikimedia.org` ist im Netzwerk gesperrt). Alle Klänge sind ungehört.
+- **J:** es fehlt das Bild mit fünf Ladebildschirmen und Lobbys.
+- **Beweis:** vier Spiele, Stand 29.12., alle halbfertig. Weiterführen mit `engine/concepts/beweis/werkzeug/LIESMICH.md`:
+
+| Spiel | Bau | Wo es steht | Als Nächstes |
+|---|---|---|---|
+| Freizeitpark | b1 | letzte Bildkritik offen (`critic-b28934`: vorher oder nachher besser) | Antwort, Vergleich mit dem Kern, Ende |
+| Restaurant | r2 | alle Fähigkeiten neu, dazu ein Fisch, der ab dem zweiten Abend durch die Küche springt. 16 von 16 Szenarien bestanden, Bild und langer Test-Spieler damit noch nicht gelaufen | Bau neu starten, die Antworten sind schon eingetragen |
+| Pilot | p2 | scheiterte nur an der alten 10-Minuten-Grenze des Test-Spielers (jetzt 30) | Bau neu starten |
+| Ameise | a5 | fertiger Entwurf, Startbild fast nur ein Farbton | mit der neuen Engine neu bauen |
+
+Danach je Spiel: Film vom Spielen, **ein** unabhängiger Kritiker als eigener Agent (nur dafür erlaubt, er sieht nur Satz, Bilder, Film), schwere Fehler in der Engine beheben, neu bauen, mit `scripts/keep.ts` ablegen. Zum Schluss `npm run check:all`, seit dem 28.12. nicht mehr ganz gelaufen.
 
 Was die Engine nach jedem Bau gelernt hat, steht in `engine/concepts/beweis/gelernt.md`, jede Kritik als Regel mit Prüfung in `engine/research/verdicts.json`.
 
 ## Wo der Stand liegt
-- Branch `claude/loving-volta-3ku7o9`. Die Commits seit dem 26.12. liegen **nur lokal**, weil der Owner das Hochladen in das öffentliche Repo nicht erlaubt hat. Ohne sein Ja bekommt er ein Bundle (`git bundle create`). Einspielen:
-  ```bash
-  git fetch origin claude/loving-volta-3ku7o9 && git checkout -B claude/loving-volta-3ku7o9 FETCH_HEAD
-  git fetch <Pfad>/risebrick-stand.bundle claude/loving-volta-3ku7o9 && git merge --ff-only FETCH_HEAD
-  ```
+- Branch `claude/loving-volta-3ku7o9`, am 29.12. auf GitHub hochgeladen (der Owner hat es erlaubt). Ein Bundle ist nicht mehr nötig.
 - Der Standard-Branch `claude/pensive-thompson-xc1jj1` ist alt. Zusammenführen und Pull Request nur mit Ja des Owners.
 
 ## So wird ein Spiel aus einem Satz gebaut
 Im Ordner `engine/`: `node scripts/desk.ts start <Ordner> "<Satz>"` baut erst den Kern, mit `--on <kern>` das ganze Spiel darum. Fragen liegen in `<Ordner>/questions/<rolle>-<id>/<n>.request.json`, die Antwort kommt als `{"final": …}` in `<n>.answer.json`. `events.log` nennt die letzte Frage, am Ende steht `END`. Mit `RISEBRICK_EYES=1` sieht jede Rolle Bilder. Danach Film vom Spielen (`scripts/stranger.luau … film`), Kritiker, `node scripts/keep.ts <Bau> concepts/beweis/<spiel> <film.mp4>`.
 
 ## Was beim Owner offen ist
-1. Darf der Stand auf GitHub in diesen Branch? Das Repo ist öffentlich, besser vorher auf privat stellen.
+1. Das Repo ist öffentlich: auf privat stellen? Künftige Commits in diesen Branch hochladen ist seit 29.12. erlaubt.
 2. Darf ein Spiel **privat** zu Roblox hochgeladen werden (Konto und Schlüssel mit Rechten für Assets nötig, auch für Figuren als echte Meshes und für Klänge)? Noch kein Spiel wurde in Roblox gesehen.
 3. Klänge anhören, zu jedem wichtigen liegen zwei bis drei Fassungen im Ordner `klaenge` des Baus.
 4. Urteile: „Keep It Flying!“, Horrorspiel und neuer Look, „Fahne“, Ei-Spiel, fünf Ideen aus Etappe 1 (mindestens 4 von 5 „würde ich spielen“?), fünf Blind-Paare in `engine/bilder/etappe-4/blind/`. `loesung.json` erst nach seiner Antwort verraten.
