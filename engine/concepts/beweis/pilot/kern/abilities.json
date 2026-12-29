@@ -1,0 +1,498 @@
+[
+  {
+    "ability": {
+      "id": "storm-walls",
+      "title": "Walls of cloud with one lighter gap",
+      "say": "Fly through dark walls of cloud one after the other, each with one lighter gap that lightning shows. Beside it lightning strikes, fuses jump out of their panel and are pushed back in.",
+      "words": [
+        "walls of cloud",
+        "through the storm",
+        "fly through the storm",
+        "fly through a thunderstorm",
+        "gap in the clouds",
+        "thunderstorm",
+        "durch ein gewitter",
+        "durch das gewitter",
+        "wolkenwand",
+        "wolkenwände",
+        "durch den sturm fliegen",
+        "lücke in den wolken"
+      ],
+      "answers": [],
+      "needs": [
+        "vehicle/deck",
+        "world/passing"
+      ],
+      "systems": [
+        {
+          "id": "world/triggers",
+          "config": {}
+        },
+        {
+          "id": "world/models",
+          "config": {}
+        },
+        {
+          "id": "fx/feel",
+          "config": {}
+        },
+        {
+          "id": "player/motion",
+          "config": {}
+        },
+        {
+          "id": "core/net",
+          "config": {}
+        },
+        {
+          "id": "core/signal",
+          "config": {}
+        }
+      ],
+      "models": {
+        "StormFuse": [
+          "roundZ|0,0,-0.08|0.5,0.5,0.36|c9772e|Metal",
+          "roundZ|0,0,-0.27|0.6,0.6,0.12|e09a4a|SmoothPlastic",
+          "roundZ|0,0,-0.34|0.34,0.34,0.05|f0ead8|SmoothPlastic",
+          "box|0,0,-0.375|0.07,0.22,0.03|2a2a2c|SmoothPlastic",
+          "roundZ|0,0,0.2|0.22,0.22,0.42|b8bcc0|Metal",
+          "roundZ|0,0,0.02|0.56,0.56,0.05|7d3f1a|Metal"
+        ],
+        "StormMark": [
+          "roundZ|0,0,0|0.5,0.5,0.03|e9e0c8|SmoothPlastic",
+          "roundZ|0,0,-0.01|0.42,0.42,0.03|3f5560|SmoothPlastic",
+          "ball|-0.08,0.05,-0.03|0.18,0.13,0.03|8fa3a8|SmoothPlastic",
+          "ball|0.06,0.06,-0.03|0.2,0.15,0.03|aebdc0|SmoothPlastic",
+          "box|0.03,-0.05,-0.04|0.05,0.14,0.02|f2b632|SmoothPlastic|0,0,-24",
+          "box|-0.01,-0.13,-0.04|0.04,0.11,0.02|f2b632|SmoothPlastic|0,0,-10"
+        ]
+      },
+      "areas": [],
+      "tune": {
+        "storm": {
+          "value": 4711,
+          "says": "Number of this storm: the same number has the same gaps and gusts"
+        },
+        "spacing": {
+          "value": [
+            900,
+            620
+          ],
+          "says": "Studs between two walls at first and at the closest"
+        },
+        "nearer": {
+          "value": 8,
+          "says": "Clean walls in a row until the walls stand closest and the gust pulls hardest"
+        },
+        "gap": {
+          "value": [
+            95,
+            30,
+            66
+          ],
+          "says": "Studs a gap lies beside the way at most, studs from its middle that are clean, and that only rattle"
+        },
+        "gust": {
+          "value": [
+            15,
+            0.45
+          ],
+          "says": "Degrees per second the gust rolls right before a wall, and the share of walls with a hole in the air"
+        },
+        "ahead": {
+          "value": 3.6,
+          "says": "Seconds before a wall in which the gap shows"
+        },
+        "fuses": {
+          "value": [
+            "Fuse1",
+            "Fuse2",
+            "Fuse3",
+            "Fuse4",
+            "Fuse5"
+          ],
+          "says": "Spots in the plane where fuses sit"
+        },
+        "knob": {
+          "value": "StormFuse",
+          "says": "Model of a fuse, its front looks at whoever presses it"
+        },
+        "press": {
+          "value": [
+            0.5,
+            0.45
+          ],
+          "says": "Seconds a fuse is held, and how much of the hold on the wheel is lost for each one that is out"
+        },
+        "marks": {
+          "value": [
+            5,
+            15,
+            40,
+            90
+          ],
+          "says": "Clean walls after which a mark is stuck on"
+        },
+        "say": {
+          "value": [
+            "Clean",
+            "Rattled",
+            "Struck",
+            "Push in",
+            "Fly to the bright gap",
+            "Fuse out, push it in",
+            "%d in a row",
+            "%d clean walls"
+          ],
+          "says": "Words for clean, rattled, struck, the button, the order, the order while a fuse is out, the row, and a mark"
+        },
+        "sticker": {
+          "value": "StormMark",
+          "says": "Model that is stuck over the fuses at every mark"
+        }
+      },
+      "modules": [
+        {
+          "name": "StormRules",
+          "side": "shared",
+          "purpose": "Walls, gaps, gusts and what a passage was, from one number",
+          "source": "--!strict\n-- Walls of cloud across the way of a plane. Pure numbers: studs, seconds, degrees.\n-- Everything about a wall comes from the number of the storm and its place in the\n-- row, so the same storm is the same one tomorrow.\nlocal M = {}\nexport type Wall = { i: number, at: number, gap: number, gust: number, hole: number, bolts: number }\n\n-- 0 to 1, always the same for the same three numbers.\nfunction M.dice(storm: number, i: number, salt: number): number\n\tlocal v = math.sin(storm * 12.9898 + i * 78.233 + salt * 37.719) * 43758.5453\n\treturn v - math.floor(v)\nend\n-- Where the lighter gap lies beside the way. The first one lies ahead, so whoever\n-- flies for the first time sees what a gap is before it asks for a curve.\nfunction M.gap(storm: number, i: number, most: number): number\n\tif i <= 1 then\n\t\treturn 0\n\tend\n\t-- A curve to one side is mostly followed by one to the other.\n\tlocal side = if (i + math.floor(M.dice(storm, 0, 1) * 2)) % 2 == 0 then 1 else -1\n\tif M.dice(storm, i, 2) < 0.25 then\n\t\tside = -side\n\tend\n\treturn math.round(side * most * (0.45 + 0.55 * M.dice(storm, i, 3)))\nend\nfunction M.wall(storm: number, i: number, at: number, most: number, gust: { number }): Wall\n\tlocal roll = M.dice(storm, i, 4)\n\treturn {\n\t\ti = i,\n\t\tat = at,\n\t\tgap = M.gap(storm, i, most),\n\t\tgust = if i <= 1 then 0 else (if roll < 0.5 then -1 else 1) * gust[1] * (0.6 + 0.4 * M.dice(storm, i, 5)),\n\t\t-- Seconds before the wall at which the air is gone for a moment, 0: never.\n\t\thole = if i > 2 and M.dice(storm, i, 6) < gust[2] then 0.9 + 1.4 * M.dice(storm, i, 7) else 0,\n\t\tbolts = 1 + math.floor(M.dice(storm, i, 8) * 2.4),\n\t}\nend\n-- Studs to the next wall after `run` clean ones in a row.\nfunction M.space(wide: number, tight: number, nearer: number, run: number): number\n\treturn wide + (tight - wide) * math.clamp(run / math.max(1, nearer), 0, 1)\nend\n-- What a passage was: through the gap, along its edge, into the cloud.\nfunction M.judge(off: number, clean: number, edge: number): string\n\tlocal far = math.abs(off)\n\treturn if far <= clean then \"clean\" elseif far <= edge then \"rattled\" else \"struck\"\nend\n-- How hard the gust pulls when the wall is `left` seconds away, and dies behind it.\nfunction M.pull(gust: number, left: number, long: number): number\n\tif left < 0 then\n\t\treturn gust * math.clamp(1 + left / 0.5, 0, 1) * 0.4\n\tend\n\tlocal k = math.clamp(1 - left / long, 0, 1)\n\treturn gust * k * k * (3 - 2 * k)\nend\n-- How many marks a number of clean walls is worth.\nfunction M.marks(steps: { number }, total: number): number\n\tlocal n = 0\n\tfor _, step in steps do\n\t\tn += if total >= step then 1 else 0\n\tend\n\treturn n\nend\nreturn M\n",
+          "checks": [
+            {
+              "kind": "call",
+              "method": "judge",
+              "args": [
+                10,
+                30,
+                66
+              ],
+              "expected": "clean"
+            },
+            {
+              "kind": "call",
+              "method": "judge",
+              "args": [
+                -50,
+                30,
+                66
+              ],
+              "expected": "rattled"
+            },
+            {
+              "kind": "call",
+              "method": "judge",
+              "args": [
+                90,
+                30,
+                66
+              ],
+              "expected": "struck"
+            },
+            {
+              "kind": "call",
+              "method": "space",
+              "args": [
+                900,
+                620,
+                8,
+                0
+              ],
+              "expected": 900
+            },
+            {
+              "kind": "call",
+              "method": "space",
+              "args": [
+                900,
+                620,
+                8,
+                20
+              ],
+              "expected": 620
+            },
+            {
+              "kind": "call",
+              "method": "gap",
+              "args": [
+                4711,
+                1,
+                95
+              ],
+              "expected": 0
+            },
+            {
+              "kind": "call",
+              "method": "gap",
+              "args": [
+                4711,
+                2,
+                95
+              ],
+              "expected": -93
+            },
+            {
+              "kind": "call",
+              "method": "pull",
+              "args": [
+                12,
+                3,
+                3
+              ],
+              "expected": 0
+            },
+            {
+              "kind": "call",
+              "method": "pull",
+              "args": [
+                12,
+                0,
+                3
+              ],
+              "expected": 12
+            }
+          ]
+        },
+        {
+          "name": "StormWalls",
+          "side": "server",
+          "purpose": "Knows the walls, lets gusts pull, judges the passage and throws out fuses",
+          "source": "--!strict\n-- A storm of walls across the way of a plane. The server knows every wall from the\n-- number of the storm, lets the gusts pull, judges by where the plane really is and\n-- throws out fuses that anybody on board can push back.\nlocal Players = game:GetService(\"Players\")\nlocal S = {} :: any\nlocal TICK = 0.1\n-- Studs from the first moment at the wheel to the first wall.\nlocal FIRST = 900\n-- No walls so close to the end of a flight, somebody has to land there.\nlocal LANDING = 4600\nlocal REACH = 9\ntype Fuse = { i: number, spot: CFrame, model: Model, mark: BasePart, prompt: ProximityPrompt, out: boolean, by: Player? }\nlocal fuses: { Fuse } = {}\nlocal walls: { any } = {}\nlocal folder: Folder\nlocal last, run, total, struck, fixed, marks = 0, 0, 0, 0, 0, 0\nlocal begun = false\nlocal hole: number? = nil\n\nlocal function text(i: number, ...: any): string\n\tlocal line = tostring(S.say[i] or \"\")\n\treturn if select(\"#\", ...) == 0 then line else string.format(line, ...)\nend\nlocal function outside(): number\n\tlocal n = 0\n\tfor _, f in fuses do\n\t\tn += if f.out then 1 else 0\n\tend\n\treturn n\nend\nlocal function count(p: Player, name: string)\n\tp:SetAttribute(name, (tonumber(p:GetAttribute(name)) or 0) + 1)\nend\n-- Fuses ----------------------------------------------------------------------\n-- What is out costs hold on the wheel and light, a hand at the panel costs hold too.\nlocal function weigh()\n\tlocal n = outside()\n\tlocal busy = false\n\tfor _, f in fuses do\n\t\tbusy = busy or f.by ~= nil and f.by == S.deck:Pilot()\n\tend\n\tlocal lost = S.press[2]\n\tS.deck:Push(\"fuses\", if n == 0 then nil else { grip = math.min(0.7, n * lost / 2 + (if busy then lost else 0)), dark = n / 3 })\n\tS.root:SetAttribute(\"FusesOut\", n)\nend\nlocal function place(f: Fuse)\n\t-- A fuse that is out sticks out of its hole and hangs a little.\n\tf.model:PivotTo(if f.out then f.spot * CFrame.new(0, -0.1, -0.5) * CFrame.Angles(math.rad(-14), 0, math.rad(9)) else f.spot)\n\tf.mark:SetAttribute(\"Out\", f.out)\n\tf.prompt.Enabled = f.out\n\tf.by = nil\nend\nlocal function throwOut(wall: any): number\n\tlocal n = 0\n\tlocal first = math.floor(S.rules.dice(S.storm, wall.i, 9) * #fuses)\n\tfor k = 0, #fuses - 1 do\n\t\tlocal f = fuses[(first + k * 2) % #fuses + 1]\n\t\tif n < wall.bolts and not f.out then\n\t\t\tf.out = true\n\t\t\tn += 1\n\t\t\tplace(f)\n\t\tend\n\tend\n\tweigh()\n\treturn n\nend\nlocal function pushIn(f: Fuse, p: Player)\n\tif not f.out then\n\t\treturn\n\tend\n\tf.out = false\n\tplace(f)\n\tfixed += 1\n\tS.root:SetAttribute(\"FusesIn\", fixed)\n\tcount(p, \"Fuses\")\n\tweigh()\n\tS.feel:Cue(\"all\", \"hit\", { at = f.spot.Position })\n\tS.net:Send(\"all\", \"storm-fuse\", { i = f.i, left = outside() })\n\tif outside() == 0 then\n\t\tS.feel:Cue(\"all\", \"coins\", { at = f.spot.Position })\n\tend\nend\n-- Walls ----------------------------------------------------------------------\nlocal function tell()\n\tlocal list: { any } = {}\n\tfor _, w in walls do\n\t\tlist[#list + 1] = { i = w.i, at = w.at, gap = w.gap, seen = w.seen == true }\n\tend\n\tS.net:Send(\"all\", \"storm-walls\", { walls = list })\nend\nlocal function add(at: number)\n\tlast += 1\n\tif at < S.deck.goal.at - LANDING then\n\t\twalls[#walls + 1] = S.rules.wall(S.storm, last, at, S.gap[1], S.gust)\n\tend\nend\nlocal function again()\n\t-- A new flight, or a new crew: the same storm from its first wall.\n\tlast, run, begun, hole = 0, 0, false, nil\n\ttable.clear(walls)\n\tfor _, f in fuses do\n\t\tif f.out then\n\t\t\tf.out = false\n\t\t\tplace(f)\n\t\tend\n\tend\n\tweigh()\n\tS.deck:Push(\"storm\", nil)\n\tS.deck:Push(\"hole\", nil)\n\tS.root:SetAttribute(\"CleanRow\", 0)\n\tS.root:SetAttribute(\"WallNow\", 0)\n\tS.root:SetAttribute(\"GapAt\", nil)\n\ttell()\nend\nlocal function mark(i: number)\n\tlocal f = fuses[(i - 1) % #fuses + 1]\n\tif not f then\n\t\treturn\n\tend\n\tlocal model = S.models:Make(S.sticker, {}) :: Model\n\tmodel.Name = \"Mark\" .. i\n\tmodel:PivotTo(f.spot * CFrame.new(((i - 1) // #fuses) * 0.3, 0.72, -0.06))\n\tmodel.Parent = folder\n\tS.root:SetAttribute(\"Marks\", i)\n\tS.feel:Cue(\"all\", \"reward\", { at = f.spot.Position, text = text(8, S.marks[i]) })\n\tS.Done:Fire(\"Mark\" .. i)\nend\nlocal function pass(w: any, side: number)\n\tlocal kind = S.rules.judge(side - w.gap, S.gap[2], S.gap[3])\n\tlocal pilot = S.deck:Pilot()\n\tlocal at = S.deck.wheel.CFrame * CFrame.new(1.2, 2.6, -7)\n\tif kind == \"clean\" then\n\t\trun += 1\n\t\ttotal += 1\n\t\tif pilot then\n\t\t\tcount(pilot, \"CleanWalls\")\n\t\tend\n\t\tS.root:SetAttribute(\"CleanWalls\", total)\n\t\tS.feel:Cue(\"all\", \"collect\", { at = at.Position, text = if run > 1 then text(7, run) else text(1) })\n\t\twhile marks < S.rules.marks(S.marks, total) do\n\t\t\tmarks += 1\n\t\t\tmark(marks)\n\t\tend\n\telseif kind == \"rattled\" then\n\t\tS.feel:Cue(\"all\", \"smash\", { at = at.Position, text = text(2) })\n\t\tS.deck:Kick((if side > w.gap then 1 else -1) * 3)\n\telse\n\t\trun = 0\n\t\tstruck += 1\n\t\tS.root:SetAttribute(\"Struck\", struck)\n\t\tlocal n = throwOut(w)\n\t\tS.feel:Cue(\"all\", \"slam\", { at = at.Position, text = text(3) })\n\t\tS.deck:Kick((if side > w.gap then 1 else -1) * 7)\n\t\tif pilot then\n\t\t\tS.motion:Play(pilot, \"press\")\n\t\tend\n\t\tS.root:SetAttribute(\"LastOut\", n)\n\tend\n\tS.root:SetAttribute(\"CleanRow\", run)\n\tS.net:Send(\"all\", \"storm-pass\", { i = w.i, kind = kind })\nend\nlocal function orders()\n\tif S.story then\n\t\treturn\n\tend\n\tlocal n = outside()\n\tlocal pilot = S.deck:Pilot()\n\tlocal calm = walls[1] == nil or walls[1].at - S.deck.fly.x > S.deck.fly.vx * 1.4\n\tfor _, p in Players:GetPlayers() do\n\t\tlocal focus: string?, hint: string?, at: Vector3? = nil, nil, nil\n\t\tif S.deck:Aboard(p) and S.deck:Flying() then\n\t\t\tif n > 0 and (p ~= pilot or calm) then\n\t\t\t\tfocus = text(6)\n\t\t\t\tfor _, f in fuses do\n\t\t\t\t\tif f.out then\n\t\t\t\t\t\tat = if p == pilot then nil else f.spot.Position\n\t\t\t\t\t\tbreak\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\telseif p == pilot and #walls > 0 then\n\t\t\t\tfocus = text(5)\n\t\t\tend\n\t\tend\n\t\tif p:GetAttribute(\"Focus\") ~= focus then\n\t\t\tp:SetAttribute(\"Focus\", focus)\n\t\t\tp:SetAttribute(\"FocusHint\", hint)\n\t\tend\n\t\tp:SetAttribute(\"FocusAt\", at)\n\tend\nend\nlocal function beat()\n\tlocal deck = S.deck\n\tif not deck:Flying() or #deck:Crew() == 0 then\n\t\tif begun then\n\t\t\tagain()\n\t\tend\n\t\treturn\n\tend\n\tlocal f = deck.fly\n\tif not begun then\n\t\t-- The storm waits until somebody has the wheel.\n\t\tif deck:Pilot() then\n\t\t\tbegun = true\n\t\t\tadd(f.x + FIRST)\n\t\t\tadd(f.x + FIRST + S.rules.space(S.spacing[1], S.spacing[2], S.nearer, 0))\n\t\t\ttell()\n\t\tend\n\t\treturn\n\tend\n\tlocal w = walls[1]\n\tif not w then\n\t\tdeck:Push(\"storm\", nil)\n\t\treturn\n\tend\n\tlocal left = (w.at - f.x) / math.max(40, f.vx)\n\tif not w.seen and left < S.ahead then\n\t\tw.seen = true\n\t\tS.root:SetAttribute(\"WallNow\", w.i)\n\t\tS.root:SetAttribute(\"GapAt\", w.gap)\n\t\tS.net:Send(\"all\", \"storm-seen\", { i = w.i })\n\tend\n\tdeck:Push(\"storm\", { roll = S.rules.pull(w.gust, left, 3) })\n\tif w.hole > 0 and left < w.hole then\n\t\tw.hole = 0\n\t\thole = os.clock() + 0.5\n\t\tdeck:Push(\"hole\", { lift = 0.5 })\n\t\tS.feel:Cue(\"all\", \"fall\", { at = deck.wheel.Position })\n\t\tS.net:Send(\"all\", \"storm-hole\", {})\n\tend\n\tif hole and os.clock() > hole then\n\t\thole = nil\n\t\tdeck:Push(\"hole\", nil)\n\tend\n\tif left <= 0 then\n\t\ttable.remove(walls, 1)\n\t\tpass(w, f.side)\n\t\t-- Clean flying brings the wall after the next closer, a strike gives air.\n\t\tlocal far = walls[#walls]\n\t\tif far then\n\t\t\tadd(far.at + S.rules.space(S.spacing[1], S.spacing[2], S.nearer, run))\n\t\tend\n\t\ttell()\n\tend\nend\n-- Building it ----------------------------------------------------------------\nlocal function holes()\n\tlocal map = workspace:WaitForChild(\"Map\")\n\tlocal names = S.fuses\n\tfor i, name in names do\n\t\tlocal spot = map:FindFirstChild(\"Spot_\" .. name, true)\n\t\t-- A plane without a panel gets its fuses over the window, in reach of the seat.\n\t\tlocal at = if spot and spot:IsA(\"BasePart\")\n\t\t\t-- A spot marks somebody who stands there, the thing at it lies three studs lower.\n\t\t\tthen spot.CFrame - Vector3.new(0, 3, 0)\n\t\t\telse S.deck.wheel.CFrame * CFrame.new((i - (#names + 1) / 2) * 1.2 + 1.2, 4, -3.4) * CFrame.Angles(0, math.pi, 0)\n\t\tlocal model = S.models:Make(S.knob, {}) :: Model\n\t\tmodel.Name = \"FuseModel\" .. i\n\t\tmodel.Parent = folder\n\t\tlocal part = Instance.new(\"Part\")\n\t\tpart.Name = \"Fuse\" .. i\n\t\tpart.Size = Vector3.new(0.9, 0.9, 0.9)\n\t\tpart.Transparency = 1\n\t\tpart.Anchored = true\n\t\tpart.CanCollide, part.CanTouch, part.CanQuery = false, false, false\n\t\tpart.CFrame = at\n\t\tpart.Parent = folder\n\t\tlocal f: Fuse = { i = i, spot = at, model = model, mark = part, prompt = nil :: any, out = false }\n\t\tf.prompt = S.zones:Prompt(part, text(4), function(p: Player)\n\t\t\tpushIn(f, p)\n\t\tend, REACH, S.press[1])\n\t\tf.prompt.RequiresLineOfSight = false\n\t\tf.prompt.PromptButtonHoldBegan:Connect(function(p: Player)\n\t\t\tf.by = p\n\t\t\tweigh()\n\t\t\tS.net:Send(\"all\", \"storm-hand\", { i = i, on = true })\n\t\tend)\n\t\tf.prompt.PromptButtonHoldEnded:Connect(function(_p: Player)\n\t\t\tf.by = nil\n\t\t\tweigh()\n\t\t\tS.net:Send(\"all\", \"storm-hand\", { i = i, on = false })\n\t\tend)\n\t\ttable.insert(fuses, f)\n\t\tplace(f)\n\tend\nend\nfunction S:Init(cfg: any, ctx: any)\n\tS.rules = ctx.shared[\"custom/StormRules\"]\n\tS.deck = ctx.systems[\"vehicle/deck\"]\n\tS.feel = ctx.systems[\"fx/feel\"]\n\tS.zones = ctx.systems[\"world/triggers\"]\n\tS.models = ctx.systems[\"world/models\"]\n\tS.motion = ctx.systems[\"player/motion\"]\n\tS.net = ctx.systems[\"core/net\"]\n\tS.story = ctx.systems[\"story/chapters\"]\n\tS.root = game:GetService(\"ReplicatedStorage\"):WaitForChild(\"Trendforge\")\n\tS.Done = ctx.shared[\"core/signal\"].new()\n\tS.storm, S.spacing, S.nearer, S.gap, S.gust, S.ahead = cfg.storm, cfg.spacing, cfg.nearer, cfg.gap, cfg.gust, cfg.ahead\n\tS.fuses, S.knob, S.press, S.marks, S.sticker, S.say = cfg.fuses, cfg.knob, cfg.press, cfg.marks, cfg.sticker, cfg.say\n\tfolder = Instance.new(\"Folder\")\n\tfolder.Name = \"StormWalls\"\n\tfolder.Parent = workspace\n\tfor _, name in { \"CleanWalls\", \"CleanRow\", \"Struck\", \"FusesOut\", \"FusesIn\", \"WallNow\", \"Marks\" } do\n\t\tS.root:SetAttribute(name, 0)\n\tend\n\tS.net:Bind(\"storm-late\", {}, function(_p: Player)\n\t\ttell()\n\t\treturn true\n\tend)\nend\nfunction S:Start()\n\twhile not S.deck.wheel or not S.deck.fly do\n\t\ttask.wait(TICK)\n\tend\n\tholes()\n\tagain()\n\tlocal slow = 0\n\twhile true do\n\t\ttask.wait(TICK)\n\t\tbeat()\n\t\tslow += TICK\n\t\tif slow >= 0.3 then\n\t\t\tslow = 0\n\t\t\torders()\n\t\tend\n\tend\nend\nreturn S\n"
+        },
+        {
+          "name": "StormView",
+          "side": "client",
+          "purpose": "Shows walls of cloud, the bright gap, lightning, rain and red lamps",
+          "source": "--!strict\n-- The walls one sees: soft dark cloud right across the way with one lighter hole,\n-- sheet lightning that shows the hole, dark and rain inside, a bolt for a miss.\nlocal S = {} :: any\ntype Wall = { i: number, at: number, gap: number, model: Model, plug: { BasePart }, glow: { BasePart }, open: number }\ntype Bolt = { parts: { BasePart }, left: number }\nlocal walls: { [number]: Wall } = {}\nlocal passed: { [number]: boolean } = {}\nlocal folder: Folder\nlocal tint: ColorCorrectionEffect\nlocal drops: { { part: BasePart, x: number, y: number, quick: number } } = {}\nlocal bolts: { Bolt } = {}\nlocal flash, dark, rain, clear = 0, 0, 0, 0\nlocal lampsRed: { [BasePart]: BasePart } = {}\n\nlocal function puff(kind: number, size: Vector3, tone: Color3, clearness: number, fair: boolean?): BasePart\n\tlocal master = if S.passing then S.passing:Puff(kind % 5 + 1, not fair) else nil\n\tlocal part: BasePart\n\tif master then\n\t\tpart = master:Clone()\n\t\tpart.Size = size\n\telse\n\t\tlocal ball = Instance.new(\"Part\")\n\t\tball.Shape = Enum.PartType.Ball\n\t\tlocal mesh = Instance.new(\"SpecialMesh\")\n\t\tmesh.MeshType = Enum.MeshType.Sphere\n\t\tmesh.Parent = ball\n\t\tball.Material = Enum.Material.SmoothPlastic\n\t\tball.Size = size\n\t\tpart = ball\n\tend\n\tpart.Name = \"Puff\"\n\tpart.Color = tone\n\tpart.Transparency = clearness\n\tpart.Anchored = true\n\tpart.CanCollide, part.CanTouch, part.CanQuery = false, false, false\n\tpart.CastShadow = false\n\treturn part\nend\n-- Storm heaps are dark by themselves, plain balls get the whole tone from here.\nfunction S:Tone(shade: number): Color3\n\tlocal full = if S.passing and S.passing:Puff(1, true) then 1.5 else 0.55\n\tlocal k = math.clamp(shade * full, 0.06, 1)\n\treturn Color3.new(0.86 * k, 0.97 * k, k)\nend\nlocal function build(data: any): Wall\n\tlocal model = Instance.new(\"Model\")\n\tmodel.Name = \"Wall\" .. data.i\n\tlocal dice = function(salt: number): number\n\t\treturn S.rules.dice(S.storm, data.i, salt)\n\tend\n\tlocal root = Instance.new(\"Part\")\n\troot.Name = \"Middle\"\n\troot.Size = Vector3.one\n\troot.Transparency = 1\n\troot.Anchored = true\n\troot.CanCollide, root.CanTouch, root.CanQuery = false, false, false\n\troot.Parent = model\n\tmodel.PrimaryPart = root\n\tlocal wall: Wall = { i = data.i, at = data.at, gap = data.gap, model = model, plug = {}, glow = {}, open = if data.seen then 1 else 0 }\n\tlocal wide = S.gap[2] * 1.5\n\t-- Heaps in rows, dark below, a paler crown on top, none of them near the hole.\n\tlocal n = 20\n\tfor row = -3, 1 do\n\t\tfor col = -5, 5 do\n\t\t\tn += 1\n\t\t\tlocal x = data.gap + col * 80 + (if row % 2 == 0 then 40 else 0) + (dice(n) - 0.5) * 30\n\t\t\tlocal y = row * 40 + (dice(n + 100) - 0.5) * 22 + (if row == 1 then 26 * dice(col + 940) else 0)\n\t\t\tlocal size = Vector3.new(118 + 46 * dice(n + 200), 64 + 26 * dice(n + 300), 58)\n\t\t\tlocal near = math.abs(x - data.gap) < wide + size.X * 0.42 and math.abs(y - 4) < 34 + size.Y * 0.36\n\t\t\tif near then\n\t\t\t\t-- What lies over the hole is pushed aside so the hole keeps round edges.\n\t\t\t\tlocal side = if x >= data.gap then 1 else -1\n\t\t\t\tx = data.gap + side * (wide + size.X * 0.46)\n\t\t\tend\n\t\t\tlocal shade = 0.2 + 0.32 * dice(n + 400) + (if row == 1 then 0.8 elseif row == 0 then 0.28 else 0)\n\t\t\tlocal part = puff(n, size, S:Tone(shade), 0)\n\t\t\tpart.CFrame = CFrame.new(x, y, (dice(n + 500) - 0.5) * 60) * CFrame.Angles(0, (dice(n + 600) - 0.5) * 0.9, 0)\n\t\t\tpart.Parent = model\n\t\tend\n\tend\n\t-- Thin rags that close the hole until lightning shows it.\n\tfor k = 1, 5 do\n\t\tlocal part = puff(k, Vector3.new(74, 44, 26), S:Tone(0.42), 0)\n\t\tpart.CFrame = CFrame.new(data.gap + (k - 3) * 17, (dice(k + 700) - 0.5) * 34 + 4, -8 + (dice(k + 800) - 0.5) * 16)\n\t\tpart.Parent = model\n\t\ttable.insert(wall.plug, part)\n\tend\n\t-- Light behind it, as if the sky were open there.\n\tfor k = 1, 4 do\n\t\tlocal part = puff(k + 2, Vector3.new(96 - k * 9, 66 - k * 7, 20), Color3.fromRGB(226, 240, 214), 0.05, true)\n\t\tpart.Material = Enum.Material.Neon\n\t\tpart.CFrame = CFrame.new(data.gap + (dice(k + 900) - 0.5) * 20, 6 + (k - 2) * 10, -34 - k * 5)\n\t\tpart.Parent = model\n\t\ttable.insert(wall.glow, part)\n\tend\n\tmodel.Parent = folder\n\treturn wall\nend\nlocal function bolt(from: Vector3, to: Vector3, wide: number, seconds: number)\n\tlocal parts: { BasePart } = {}\n\tlocal at = from\n\tlocal steps = 7\n\tfor i = 1, steps do\n\t\tlocal aim = from:Lerp(to, i / steps)\n\t\tlocal out = (to - from).Magnitude * 0.07\n\t\tif i < steps then\n\t\t\taim += Vector3.new((S.random:NextNumber() - 0.5) * 2 * out, (S.random:NextNumber() - 0.5) * out, (S.random:NextNumber() - 0.5) * out)\n\t\tend\n\t\tlocal part = Instance.new(\"Part\")\n\t\tpart.Name = \"Bolt\"\n\t\tpart.Shape = Enum.PartType.Cylinder\n\t\tpart.Material = Enum.Material.Neon\n\t\tpart.Color = Color3.fromRGB(236, 244, 255)\n\t\tpart.Anchored = true\n\t\tpart.CanCollide, part.CanTouch, part.CanQuery = false, false, false\n\t\tpart.CastShadow = false\n\t\tpart.Size = Vector3.new((aim - at).Magnitude, wide * (1.2 - i / steps * 0.7), wide * (1.2 - i / steps * 0.7))\n\t\tpart.CFrame = CFrame.lookAt((at + aim) / 2, aim) * CFrame.Angles(0, math.pi / 2, 0)\n\t\tpart.Parent = folder\n\t\ttable.insert(parts, part)\n\t\tat = aim\n\tend\n\ttable.insert(bolts, { parts = parts, left = seconds })\nend\nlocal function remove(i: number)\n\tlocal wall = walls[i]\n\tif wall then\n\t\twall.model:Destroy()\n\t\twalls[i] = nil\n\tend\nend\nlocal function take(data: any)\n\tlocal keep: { [number]: boolean } = {}\n\tfor _, w in data.walls do\n\t\tkeep[w.i] = true\n\t\tif walls[w.i] and walls[w.i].at ~= w.at then\n\t\t\tremove(w.i)\n\t\tend\n\t\tif not walls[w.i] then\n\t\t\twalls[w.i] = build(w)\n\t\t\tpassed[w.i] = nil\n\t\tend\n\tend\n\tfor i in walls do\n\t\t-- The one just flown through is still around everybody.\n\t\tif not keep[i] and not passed[i] then\n\t\t\tremove(i)\n\t\tend\n\tend\nend\nlocal function hear(topic: string, data: any)\n\tif topic == \"storm-walls\" then\n\t\ttake(data)\n\telseif topic == \"storm-seen\" then\n\t\tlocal wall = walls[data.i]\n\t\tif wall then\n\t\t\twall.open = 0.01\n\t\t\tflash = 0.55\n\t\t\tlocal world = wall.model:GetPivot()\n\t\t\tlocal side = if wall.gap > 0 then -1 else 1\n\t\t\tbolt((world * CFrame.new(wall.gap + side * 120, 120, 24)).Position, (world * CFrame.new(wall.gap + side * 56, -50, 34)).Position, 2.6, 0.4)\n\t\tend\n\telseif topic == \"storm-pass\" then\n\t\tpassed[data.i] = true\n\t\tif data.kind == \"struck\" then\n\t\t\tflash, dark, rain = 1, 1, 1.6\n\t\t\tlocal camera = workspace.CurrentCamera\n\t\t\tif camera and S:Aboard() then\n\t\t\t\tlocal eye = camera.CFrame\n\t\t\t\tbolt((eye * CFrame.new(-9, 13, -26)).Position, (eye * CFrame.new(5, -1, -17)).Position, 0.34, 0.3)\n\t\t\tend\n\t\telseif data.kind == \"rattled\" then\n\t\t\tflash, dark, rain = 0.35, 0.45, 1\n\t\telse\n\t\t\tclear = 1\n\t\tend\n\telseif topic == \"storm-hole\" then\n\t\train = math.max(rain, 0.4)\n\tend\nend\nfunction S:Aboard(): boolean\n\treturn (S.passing and S.passing.world) ~= nil\nend\n-- Rain that runs over the glass in front of the eyes.\nlocal function wet(eye: CFrame, dt: number)\n\tlocal much = math.clamp(rain, 0, 1)\n\tfor _, d in drops do\n\t\td.y -= dt * d.quick\n\t\tif d.y < -2.6 then\n\t\t\td.y = 2.6\n\t\t\td.x = (S.random:NextNumber() - 0.5) * 9\n\t\tend\n\t\td.part.Transparency = 1 - 0.5 * much\n\t\td.part.CFrame = eye * CFrame.new(d.x, d.y, -5.4) * CFrame.Angles(0, 0, 0.12)\n\tend\nend\nlocal function red(dt: number)\n\tS.clock += dt\n\tlocal holder = workspace:FindFirstChild(\"StormWalls\")\n\tif not holder then\n\t\treturn\n\tend\n\tfor _, part in holder:GetChildren() do\n\t\tif part:IsA(\"BasePart\") and part:GetAttribute(\"Out\") ~= nil then\n\t\t\tlocal lamp = lampsRed[part]\n\t\t\tif not lamp then\n\t\t\t\tlamp = Instance.new(\"Part\")\n\t\t\t\tlamp.Name = \"FuseLamp\"\n\t\t\t\tlamp.Shape = Enum.PartType.Ball\n\t\t\t\tlamp.Size = Vector3.one * 0.17\n\t\t\t\tlamp.Anchored = true\n\t\t\t\tlamp.CanCollide, lamp.CanTouch, lamp.CanQuery = false, false, false\n\t\t\t\tlamp.Material = Enum.Material.Neon\n\t\t\t\tlamp.CFrame = part.CFrame * CFrame.new(0, 0.5, -0.06)\n\t\t\t\tlocal shine = Instance.new(\"PointLight\")\n\t\t\t\tshine.Color = Color3.fromRGB(255, 82, 60)\n\t\t\t\tshine.Range = 5\n\t\t\t\tshine.Parent = lamp\n\t\t\t\tlamp.Parent = folder\n\t\t\t\tlampsRed[part] = lamp\n\t\t\tend\n\t\t\tlocal out = part:GetAttribute(\"Out\") == true\n\t\t\tlocal on = out and math.floor(S.clock * 5) % 2 == 0\n\t\t\tlamp.Color = if on then Color3.fromRGB(255, 82, 60) elseif out then Color3.fromRGB(120, 34, 28) else Color3.fromRGB(70, 96, 74)\n\t\t\tlocal shine = lamp:FindFirstChildOfClass(\"PointLight\")\n\t\t\tif shine then\n\t\t\t\tshine.Brightness = if on then 1.6 else 0\n\t\t\tend\n\t\tend\n\tend\nend\nlocal function burn(dt: number)\n\tfor i = #bolts, 1, -1 do\n\t\tlocal b = bolts[i]\n\t\tb.left -= dt\n\t\tfor _, part in b.parts do\n\t\t\t-- It flickers once on its way out.\n\t\t\tpart.Transparency = if b.left < 0.12 and b.left > 0.06 then 0.8 else 0\n\t\t\tif b.left <= 0 then\n\t\t\t\tpart:Destroy()\n\t\t\tend\n\t\tend\n\t\tif b.left <= 0 then\n\t\t\ttable.remove(bolts, i)\n\t\tend\n\tend\nend\n-- The air is clear enough to see the next wall as a wall and not as a grey sheet.\nlocal function clean()\n\tlocal air = game:GetService(\"Lighting\"):FindFirstChildOfClass(\"Atmosphere\")\n\tif air and air.Density > 0.3 and next(walls) then\n\t\tair.Density = 0.3\n\tend\nend\nlocal function draw(dt: number)\n\tred(dt)\n\tburn(dt)\n\tlocal world: CFrame? = if S.passing then S.passing.world else nil\n\tlocal camera = workspace.CurrentCamera\n\tif not world or not camera then\n\t\tfor i in walls do\n\t\t\tremove(i)\n\t\tend\n\t\ttint.Enabled = false\n\t\tfor _, d in drops do\n\t\t\td.part.Transparency = 1\n\t\tend\n\t\treturn\n\tend\n\tclean()\n\tlocal own = world:PointToObjectSpace(camera.CFrame.Position)\n\tlocal inside = 0\n\tfor i, wall in walls do\n\t\tlocal ahead = wall.at + own.Z\n\t\tif ahead < -260 then\n\t\t\tremove(i)\n\t\t\tpassed[i] = nil\n\t\t\tcontinue\n\t\tend\n\t\t-- The wall is as high as the plane flies: nobody climbs over a storm.\n\t\twall.model:PivotTo(world * CFrame.new(0, own.Y, -wall.at))\n\t\tif wall.open > 0 and wall.open < 1 then\n\t\t\twall.open = math.min(1, wall.open + dt / 0.7)\n\t\tend\n\t\t-- Three flickers, then the hole stays.\n\t\tlocal k = wall.open\n\t\tlocal seen = if k <= 0 then 0 elseif k >= 1 then 1 else math.clamp(k * 1.3 - (if math.floor(k * 7) % 2 == 1 then 0.45 else 0), 0, 1)\n\t\tfor _, part in wall.plug do\n\t\t\tpart.Transparency = seen\n\t\tend\n\t\tfor _, part in wall.glow do\n\t\t\tpart.Transparency = 0.9 - 0.85 * seen\n\t\tend\n\t\tif math.abs(ahead) < 46 then\n\t\t\tlocal off = math.abs(own.X - wall.gap)\n\t\t\tlocal deep = 1 - math.abs(ahead) / 46\n\t\t\tinside = math.max(inside, deep * math.clamp((off - S.gap[2]) / 30, 0, 1))\n\t\tend\n\tend\n\tif inside > 0.1 then\n\t\train = math.max(rain, inside)\n\tend\n\tflash = math.max(0, flash - dt * 3)\n\tdark = math.max(0, dark - dt * 0.7)\n\train = math.max(0, rain - dt * 0.8)\n\tclear = math.max(0, clear - dt * 1.4)\n\ttint.Enabled = true\n\ttint.Brightness = flash * 0.32 - math.max(dark * 0.5, inside) * 0.2 + clear * 0.05\n\ttint.Saturation = -0.35 * math.max(dark, inside) + clear * 0.18\n\ttint.Contrast = flash * 0.2\n\twet(camera.CFrame, dt)\nend\nfunction S:Init(cfg: any, ctx: any)\n\tS.rules = ctx.shared[\"custom/StormRules\"]\n\tS.passing = ctx.systems[\"world/passing\"]\n\tS.net = ctx.systems[\"core/net\"]\n\tS.storm, S.gap = cfg.storm, cfg.gap\n\tS.random = Random.new()\n\tS.clock = 0\n\tfolder = Instance.new(\"Folder\")\n\tfolder.Name = \"StormView\"\n\tfolder.Parent = workspace\n\ttint = Instance.new(\"ColorCorrectionEffect\")\n\ttint.Name = \"Storm\"\n\ttint.Enabled = false\n\ttint.Parent = game:GetService(\"Lighting\")\n\tfor _ = 1, 16 do\n\t\tlocal part = Instance.new(\"Part\")\n\t\tpart.Name = \"Drop\"\n\t\tpart.Size = Vector3.new(0.018, 0.34 + S.random:NextNumber() * 0.4, 0.018)\n\t\tpart.Material = Enum.Material.Glass\n\t\tpart.Color = Color3.fromRGB(196, 214, 222)\n\t\tpart.Transparency = 1\n\t\tpart.Anchored = true\n\t\tpart.CanCollide, part.CanTouch, part.CanQuery = false, false, false\n\t\tpart.CastShadow = false\n\t\tpart.Parent = folder\n\t\ttable.insert(drops, { part = part, x = (S.random:NextNumber() - 0.5) * 9, y = (S.random:NextNumber() - 0.5) * 5, quick = 5 + S.random:NextNumber() * 5 })\n\tend\n\tS.net.Message:Connect(hear)\nend\nfunction S:Start()\n\tlocal run = game:GetService(\"RunService\")\n\tS.net:Request(\"storm-late\", {})\n\trun:BindToRenderStep(\"StormWalls\", Enum.RenderPriority.Camera.Value + 3, draw)\nend\nreturn S\n"
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "A plane in the gap is clean",
+          "covers": "StormWalls",
+          "steps": [
+            {
+              "do": "join",
+              "who": "Ann"
+            },
+            {
+              "do": "wait",
+              "seconds": 1
+            },
+            {
+              "do": "use",
+              "who": "Ann",
+              "at": "deck@1/Spot_Wheel"
+            },
+            {
+              "do": "wait",
+              "seconds": 9
+            },
+            {
+              "do": "expect",
+              "attribute": "CleanWalls",
+              "op": "is",
+              "value": 1
+            },
+            {
+              "do": "expect",
+              "who": "Ann",
+              "attribute": "CleanWalls",
+              "op": "is",
+              "value": 1
+            },
+            {
+              "do": "expect",
+              "attribute": "Struck",
+              "op": "is",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "name": "Beside the gap lightning takes fuses",
+          "covers": "StormWalls",
+          "steps": [
+            {
+              "do": "join",
+              "who": "Ann"
+            },
+            {
+              "do": "wait",
+              "seconds": 1
+            },
+            {
+              "do": "use",
+              "who": "Ann",
+              "at": "deck@1/Spot_Wheel"
+            },
+            {
+              "do": "wait",
+              "seconds": 16.5
+            },
+            {
+              "do": "expect",
+              "attribute": "Struck",
+              "op": "is",
+              "value": 1
+            },
+            {
+              "do": "expect",
+              "attribute": "FusesOut",
+              "op": "min",
+              "value": 1
+            },
+            {
+              "do": "expect",
+              "attribute": "CleanRow",
+              "op": "is",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "name": "A fuse goes back in",
+          "covers": "StormWalls",
+          "steps": [
+            {
+              "do": "join",
+              "who": "Ann"
+            },
+            {
+              "do": "wait",
+              "seconds": 1
+            },
+            {
+              "do": "use",
+              "who": "Ann",
+              "at": "deck@1/Spot_Wheel"
+            },
+            {
+              "do": "wait",
+              "seconds": 16.5
+            },
+            {
+              "do": "expect",
+              "attribute": "FusesOut",
+              "op": "is",
+              "value": 2
+            },
+            {
+              "do": "use",
+              "who": "Ann",
+              "at": "Workspace/StormWalls/Fuse4",
+              "seconds": 0.2
+            },
+            {
+              "do": "expect",
+              "attribute": "FusesOut",
+              "op": "is",
+              "value": 2
+            },
+            {
+              "do": "use",
+              "who": "Ann",
+              "at": "Workspace/StormWalls/Fuse4"
+            },
+            {
+              "do": "expect",
+              "attribute": "FusesOut",
+              "op": "is",
+              "value": 1
+            },
+            {
+              "do": "expect",
+              "who": "Ann",
+              "attribute": "Fuses",
+              "op": "is",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "name": "The same storm comes again",
+          "covers": "StormWalls",
+          "steps": [
+            {
+              "do": "join",
+              "who": "Ann"
+            },
+            {
+              "do": "wait",
+              "seconds": 1
+            },
+            {
+              "do": "use",
+              "who": "Ann",
+              "at": "deck@1/Spot_Wheel"
+            },
+            {
+              "do": "wait",
+              "seconds": 13.6
+            },
+            {
+              "do": "expect",
+              "attribute": "GapAt",
+              "op": "is",
+              "value": -93
+            },
+            {
+              "do": "expect",
+              "attribute": "WallNow",
+              "op": "is",
+              "value": 2
+            }
+          ]
+        }
+      ]
+    },
+    "proof": {
+      "build": "ich-will-pilot-sein-selbst-ins-cockpit-ste-d2532e08-7705-4570-a46d-eda30f5a08e7",
+      "asked": "Belongs to a plane of vehicle/deck. Across its way stand dark walls of cloud, one after the other, each with one lighter gap somewhere left or right of the way. The server knows them all from one number for the storm, so the next flight meets the same. Before a wall sheet lightning lights the cloud from inside and shows the gap, a gust rolls the plane to one side the closer the wall is, sometimes the air falls away for a moment. Whoever flies through the gap is clean, beside its edge everything rattles, in the dark cloud lightning strikes: one to three fuses jump out of their panel, lamps die, the plane answers the wheel worse until somebody holds each fuse for a moment and pushes it back. Anybody on board can do that, the pilot from the seat as well, but the plane pulls more while the pilot presses. Clean walls bring the next one closer, a strike moves it further away. All decided on the server from the real position of the plane. On the screens of the players the walls are large soft clouds that come closer with the land, one flies through them, inside it is dark and rain beats on the glass, behind them it is calm. Every result is one short word, and the number of clean walls in a row counts up. After enough clean walls a mark is stuck to its place.",
+      "attempts": 1,
+      "date": "2026-12-29T00:59:47.742Z",
+      "games": [
+        {
+          "prompt": "Auge des Sturms",
+          "gates": [
+            "selene",
+            "luau-lsp",
+            "rojo",
+            "place",
+            "entry",
+            "custom",
+            "rules",
+            "boot",
+            "client",
+            "start",
+            "touch",
+            "site",
+            "flight",
+            "scenario"
+          ],
+          "scenarios": 4
+        },
+        {
+          "prompt": "Keep It Flying!",
+          "gates": [
+            "selene",
+            "luau-lsp",
+            "rojo",
+            "place",
+            "entry",
+            "custom",
+            "rules",
+            "boot",
+            "client",
+            "start",
+            "touch",
+            "site",
+            "flight",
+            "scenario"
+          ],
+          "scenarios": 4
+        }
+      ],
+      "status": "Passed every local check in two games. Not seen in Roblox Studio."
+    }
+  }
+]

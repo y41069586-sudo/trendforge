@@ -1,0 +1,1320 @@
+{
+  "sounds": [
+    {
+      "name": "EnginesInRain",
+      "binds": [
+        {
+          "on": "ground",
+          "area": "Plane"
+        }
+      ],
+      "loud": 0.5,
+      "main": true,
+      "hears": "Two old radial engines beat a little out of step on both sides, rain drums on the sheet metal above.",
+      "takes": [
+        {
+          "idea": "Two engines slightly apart, dense rain on metal",
+          "recipe": {
+            "layers": [
+              {
+                "make": "grains",
+                "at": 0,
+                "long": 18,
+                "loud": 0.8,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.75,
+                "each": 21,
+                "uneven": 0.12
+              },
+              {
+                "make": "grains",
+                "at": 0,
+                "long": 18,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.7,
+                "each": 19.4,
+                "uneven": 0.14
+              },
+              {
+                "make": "tone",
+                "at": 0,
+                "long": 18,
+                "loud": 0.3,
+                "rise": 0.01,
+                "fall": 0.05,
+                "notes": [
+                  {
+                    "hz": 94,
+                    "loud": 0.8
+                  },
+                  {
+                    "hz": 188,
+                    "loud": 0.6
+                  },
+                  {
+                    "hz": 376,
+                    "loud": 0.35
+                  },
+                  {
+                    "hz": 565,
+                    "loud": 0.2
+                  }
+                ],
+                "wobble": 0.12,
+                "beat": 2.1,
+                "rough": 0.75
+              },
+              {
+                "make": "grains",
+                "at": 0,
+                "long": 18,
+                "loud": 0.45,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.12,
+                "each": 70,
+                "uneven": 0.95
+              },
+              {
+                "make": "air",
+                "at": 0,
+                "long": 18,
+                "loud": 0.3,
+                "rise": 0.01,
+                "fall": 0.05,
+                "low": 350,
+                "high": 2600,
+                "gust": 0.5,
+                "pace": 4
+              }
+            ],
+            "room": {
+              "size": 0.35,
+              "wet": 0.2
+            }
+          }
+        },
+        {
+          "idea": "The engines further away, the wind louder, a net taps",
+          "recipe": {
+            "layers": [
+              {
+                "make": "grains",
+                "at": 0,
+                "long": 18,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.8,
+                "each": 20,
+                "uneven": 0.12
+              },
+              {
+                "make": "tone",
+                "at": 0,
+                "long": 18,
+                "loud": 0.25,
+                "rise": 0.01,
+                "fall": 0.05,
+                "notes": [
+                  {
+                    "hz": 98,
+                    "loud": 0.8
+                  },
+                  {
+                    "hz": 196,
+                    "loud": 0.6
+                  },
+                  {
+                    "hz": 392,
+                    "loud": 0.35
+                  }
+                ],
+                "wobble": 0.15,
+                "beat": 1.6,
+                "rough": 0.8
+              },
+              {
+                "make": "air",
+                "at": 0,
+                "long": 18,
+                "loud": 0.55,
+                "rise": 0.01,
+                "fall": 0.05,
+                "low": 400,
+                "high": 3400,
+                "gust": 0.7,
+                "pace": 3
+              },
+              {
+                "make": "strike",
+                "at": 2,
+                "long": 18,
+                "loud": 0.12,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "cloth",
+                "size": 0.3,
+                "hard": 0.4,
+                "times": 9,
+                "gap": 1.8,
+                "uneven": 0.7
+              },
+              {
+                "make": "grains",
+                "at": 0,
+                "long": 18,
+                "loud": 0.3,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.1,
+                "each": 40,
+                "uneven": 0.95
+              }
+            ],
+            "room": {
+              "size": 0.35,
+              "wet": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockInStorm",
+      "binds": [
+        {
+          "on": "ground",
+          "area": "Rock"
+        },
+        {
+          "on": "ground",
+          "area": ""
+        }
+      ],
+      "loud": 0.45,
+      "main": false,
+      "hears": "Open sea breaks on a rock, wind sings in a rope, far away a bell buoy.",
+      "takes": [
+        {
+          "idea": "Waves with foam, wind, a buoy now and then",
+          "recipe": {
+            "layers": [
+              {
+                "make": "air",
+                "at": 0,
+                "long": 18,
+                "loud": 0.8,
+                "rise": 0.01,
+                "fall": 0.05,
+                "low": 300,
+                "high": 2600,
+                "gust": 0.9,
+                "pace": 6
+              },
+              {
+                "make": "grains",
+                "at": 0,
+                "long": 18,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "water",
+                "size": 0.7,
+                "each": 5,
+                "uneven": 0.9
+              },
+              {
+                "make": "strike",
+                "at": 3,
+                "long": 18,
+                "loud": 0.12,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.7,
+                "hard": 0.4,
+                "times": 4,
+                "gap": 4.4,
+                "uneven": 0.5
+              }
+            ],
+            "room": {
+              "size": 0.7,
+              "wet": 0.2
+            }
+          }
+        },
+        {
+          "idea": "Harder wind that whistles in the rope posts",
+          "recipe": {
+            "layers": [
+              {
+                "make": "air",
+                "at": 0,
+                "long": 18,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "low": 350,
+                "high": 1900,
+                "gust": 0.9,
+                "pace": 3
+              },
+              {
+                "make": "tone",
+                "at": 0,
+                "long": 18,
+                "loud": 0.1,
+                "rise": 0.01,
+                "fall": 0.05,
+                "notes": [
+                  {
+                    "hz": 620,
+                    "to": 700,
+                    "loud": 0.6
+                  },
+                  {
+                    "hz": 1240,
+                    "to": 1400,
+                    "loud": 0.3
+                  }
+                ],
+                "wobble": 0.7,
+                "beat": 0.3,
+                "rough": 0.7
+              },
+              {
+                "make": "grains",
+                "at": 0,
+                "long": 18,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "water",
+                "size": 0.8,
+                "each": 3,
+                "uneven": 0.9
+              }
+            ],
+            "room": {
+              "size": 0.7,
+              "wet": 0.15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CabinStep",
+      "binds": [
+        {
+          "on": "steps",
+          "materials": [
+            "Metal",
+            "DiamondPlate"
+          ]
+        }
+      ],
+      "loud": 0.35,
+      "main": false,
+      "hears": "Wet boots on a thin metal floor with nothing below it.",
+      "takes": [
+        {
+          "idea": "Dull sheet metal and a wet sole",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.14,
+                "loud": 0.8,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.8,
+                "hard": 0.25,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0.02,
+                "long": 0.1,
+                "loud": 0.3,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "water",
+                "size": 0.06,
+                "each": 90,
+                "uneven": 0.9
+              }
+            ],
+            "room": {
+              "size": 0.35,
+              "wet": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockStep",
+      "binds": [
+        {
+          "on": "steps",
+          "materials": []
+        }
+      ],
+      "loud": 0.35,
+      "main": false,
+      "hears": "Boots on wet stone, a little water splashes away.",
+      "takes": [
+        {
+          "idea": "Sole on stone, small splash",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.08,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "stone",
+                "size": 0.35,
+                "hard": 0.4,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0.02,
+                "long": 0.14,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "water",
+                "size": 0.08,
+                "each": 110,
+                "uneven": 0.9
+              }
+            ],
+            "room": {
+              "size": 0.2,
+              "wet": 0.1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "GustOnHull",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "hit"
+        }
+      ],
+      "loud": 0.7,
+      "main": true,
+      "hears": "A gust hits the side like a wet mattress, after it every drawer and hook rattles.",
+      "takes": [
+        {
+          "idea": "Deep blow, then drawers rattle out",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.4,
+                "loud": 1,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "cloth",
+                "size": 1,
+                "hard": 0.5,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "strike",
+                "at": 0.01,
+                "long": 0.5,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.95,
+                "hard": 0.3,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0.12,
+                "long": 0.9,
+                "loud": 0.5,
+                "rise": 0.01,
+                "fall": 0.6,
+                "body": "metal",
+                "size": 0.25,
+                "each": 24,
+                "uneven": 0.8
+              },
+              {
+                "make": "air",
+                "at": 0,
+                "long": 1.2,
+                "loud": 0.5,
+                "rise": 0.01,
+                "fall": 0.8,
+                "low": 350,
+                "high": 2400,
+                "gust": 0.5,
+                "pace": 1
+              }
+            ],
+            "room": {
+              "size": 0.4,
+              "wet": 0.25
+            }
+          }
+        },
+        {
+          "idea": "The wind squeezes through the door seal and whistles, then the hull creaks and one hook knocks",
+          "recipe": {
+            "layers": [
+              {
+                "make": "tone",
+                "at": 0,
+                "long": 1.1,
+                "loud": 0.5,
+                "rise": 0.3,
+                "fall": 0.3,
+                "notes": [
+                  {
+                    "hz": 620,
+                    "to": 1250,
+                    "loud": 0.6
+                  },
+                  {
+                    "hz": 1240,
+                    "to": 2500,
+                    "loud": 0.35
+                  }
+                ],
+                "wobble": 0.5,
+                "beat": 7,
+                "rough": 0.8
+              },
+              {
+                "make": "air",
+                "at": 0,
+                "long": 1.3,
+                "loud": 0.7,
+                "rise": 0.3,
+                "fall": 0.5,
+                "low": 1100,
+                "high": 6500,
+                "gust": 0.6,
+                "pace": 1
+              },
+              {
+                "make": "rub",
+                "at": 0.7,
+                "long": 0.7,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.6,
+                "from": 34,
+                "to": 70,
+                "uneven": 0.6
+              },
+              {
+                "make": "strike",
+                "at": 1.25,
+                "long": 0.2,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.15,
+                "hard": 0.8,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              }
+            ],
+            "room": {
+              "size": 0.4,
+              "wet": 0.25
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningStrike",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "smash"
+        }
+      ],
+      "loud": 0.95,
+      "main": true,
+      "hears": "A dry crack without any echo, right on the skin of the plane. Then the lamps die with a hum that sinks.",
+      "takes": [
+        {
+          "idea": "Crack, sparks, sinking hum",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.12,
+                "loud": 1,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "stone",
+                "size": 0.5,
+                "hard": 1,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0,
+                "long": 0.25,
+                "loud": 0.9,
+                "rise": 0.01,
+                "fall": 0.2,
+                "body": "glass",
+                "size": 0.12,
+                "each": 190,
+                "uneven": 0.9
+              },
+              {
+                "make": "tone",
+                "at": 0.15,
+                "long": 0.9,
+                "loud": 0.45,
+                "rise": 0.01,
+                "fall": 0.4,
+                "notes": [
+                  {
+                    "hz": 480,
+                    "to": 120,
+                    "loud": 0.7
+                  },
+                  {
+                    "hz": 960,
+                    "to": 240,
+                    "loud": 0.4
+                  },
+                  {
+                    "hz": 1440,
+                    "to": 360,
+                    "loud": 0.2
+                  }
+                ],
+                "wobble": 0.1,
+                "beat": 24,
+                "rough": 0.8
+              }
+            ],
+            "room": {
+              "size": 0,
+              "wet": 0
+            }
+          }
+        },
+        {
+          "idea": "Two cracks close together, metal sings after them",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.08,
+                "loud": 1,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.4,
+                "hard": 1,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "strike",
+                "at": 0.09,
+                "long": 0.1,
+                "loud": 1,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "stone",
+                "size": 0.45,
+                "hard": 1,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0.09,
+                "long": 0.3,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.25,
+                "body": "gravel",
+                "size": 0.1,
+                "each": 210,
+                "uneven": 0.9
+              },
+              {
+                "make": "tone",
+                "at": 0.25,
+                "long": 0.7,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.4,
+                "notes": [
+                  {
+                    "hz": 420,
+                    "to": 140,
+                    "loud": 0.7
+                  },
+                  {
+                    "hz": 840,
+                    "to": 280,
+                    "loud": 0.4
+                  }
+                ],
+                "wobble": 0.1,
+                "beat": 30,
+                "rough": 0.8
+              }
+            ],
+            "room": {
+              "size": 0,
+              "wet": 0
+            }
+          }
+        },
+        {
+          "idea": "One hard blow and long rain of sparks",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.2,
+                "loud": 1,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.7,
+                "hard": 1,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0.03,
+                "long": 1,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.8,
+                "body": "metal",
+                "size": 0.05,
+                "each": 85,
+                "uneven": 0.95
+              },
+              {
+                "make": "tone",
+                "at": 0.2,
+                "long": 0.8,
+                "loud": 0.35,
+                "rise": 0.01,
+                "fall": 0.4,
+                "notes": [
+                  {
+                    "hz": 520,
+                    "to": 110,
+                    "loud": 0.6
+                  }
+                ],
+                "wobble": 0.1,
+                "beat": 18,
+                "rough": 0.9
+              }
+            ],
+            "room": {
+              "size": 0,
+              "wet": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "WallOfCloud",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "slam"
+        }
+      ],
+      "loud": 0.6,
+      "main": false,
+      "hears": "The plane dives into the dark cloud: the rain becomes a roar and everything outside is gone.",
+      "takes": [
+        {
+          "idea": "Rain swells to a roar and falls back",
+          "recipe": {
+            "layers": [
+              {
+                "make": "air",
+                "at": 0,
+                "long": 2,
+                "loud": 0.8,
+                "rise": 0.5,
+                "fall": 1,
+                "low": 500,
+                "high": 5000,
+                "gust": 0.4,
+                "pace": 1
+              },
+              {
+                "make": "grains",
+                "at": 0.1,
+                "long": 1.8,
+                "loud": 0.7,
+                "rise": 0.4,
+                "fall": 0.8,
+                "body": "metal",
+                "size": 0.12,
+                "each": 150,
+                "uneven": 0.9
+              },
+              {
+                "make": "strike",
+                "at": 0.15,
+                "long": 0.4,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "cloth",
+                "size": 1,
+                "hard": 0.4,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              }
+            ],
+            "room": {
+              "size": 0.35,
+              "wet": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CleanThrough",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "coins"
+        }
+      ],
+      "loud": 0.5,
+      "main": true,
+      "hears": "Behind the wall it is suddenly quiet. The pilot breathes out and the engines run round.",
+      "takes": [
+        {
+          "idea": "Rain stops, a breath, a loose hook ticks",
+          "recipe": {
+            "layers": [
+              {
+                "make": "air",
+                "at": 0,
+                "long": 0.7,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.6,
+                "low": 2600,
+                "high": 900,
+                "gust": 0.2,
+                "pace": 1
+              },
+              {
+                "make": "air",
+                "at": 0.45,
+                "long": 0.9,
+                "loud": 0.35,
+                "rise": 0.2,
+                "fall": 0.5,
+                "low": 500,
+                "high": 2000,
+                "gust": 0.2,
+                "pace": 2
+              },
+              {
+                "make": "strike",
+                "at": 0.7,
+                "long": 0.5,
+                "loud": 0.25,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.1,
+                "hard": 0.6,
+                "times": 3,
+                "gap": 0.17,
+                "uneven": 0.2
+              }
+            ],
+            "room": {
+              "size": 0.35,
+              "wet": 0.2
+            }
+          }
+        },
+        {
+          "idea": "A thumb taps the glass of a dial twice, a breath",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0.1,
+                "long": 0.3,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "glass",
+                "size": 0.2,
+                "hard": 0.6,
+                "times": 2,
+                "gap": 0.14,
+                "uneven": 0.2
+              },
+              {
+                "make": "air",
+                "at": 0.35,
+                "long": 0.9,
+                "loud": 0.4,
+                "rise": 0.2,
+                "fall": 0.5,
+                "low": 500,
+                "high": 2200,
+                "gust": 0.2,
+                "pace": 2
+              }
+            ],
+            "room": {
+              "size": 0.35,
+              "wet": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "FuseLocksIn",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "collect"
+        }
+      ],
+      "loud": 0.7,
+      "main": true,
+      "hears": "A fat clack: the spring gives way, the button bites, and the hum of the lamps comes up again.",
+      "takes": [
+        {
+          "idea": "Spring, clack, hum rises",
+          "recipe": {
+            "layers": [
+              {
+                "make": "rub",
+                "at": 0,
+                "long": 0.1,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.1,
+                "from": 240,
+                "to": 500,
+                "uneven": 0.3
+              },
+              {
+                "make": "strike",
+                "at": 0.1,
+                "long": 0.12,
+                "loud": 1,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.3,
+                "hard": 0.7,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "strike",
+                "at": 0.12,
+                "long": 0.1,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.25,
+                "hard": 0.6,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "tone",
+                "at": 0.16,
+                "long": 0.6,
+                "loud": 0.3,
+                "rise": 0.1,
+                "fall": 0.3,
+                "notes": [
+                  {
+                    "hz": 180,
+                    "to": 420,
+                    "loud": 0.7
+                  },
+                  {
+                    "hz": 360,
+                    "to": 840,
+                    "loud": 0.5
+                  }
+                ],
+                "wobble": 0.08,
+                "beat": 20,
+                "rough": 0.6
+              }
+            ],
+            "room": {
+              "size": 0.25,
+              "wet": 0.15
+            }
+          }
+        },
+        {
+          "idea": "Two steps: click, then a deeper clack",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.05,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.1,
+                "hard": 0.9,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "strike",
+                "at": 0.09,
+                "long": 0.14,
+                "loud": 1,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.45,
+                "hard": 0.6,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "tone",
+                "at": 0.16,
+                "long": 0.5,
+                "loud": 0.28,
+                "rise": 0.08,
+                "fall": 0.25,
+                "notes": [
+                  {
+                    "hz": 210,
+                    "to": 440,
+                    "loud": 0.7
+                  },
+                  {
+                    "hz": 630,
+                    "to": 1300,
+                    "loud": 0.3
+                  }
+                ],
+                "wobble": 0.08,
+                "beat": 22,
+                "rough": 0.6
+              }
+            ],
+            "room": {
+              "size": 0.25,
+              "wet": 0.15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "FuseJumps",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "fall"
+        }
+      ],
+      "loud": 0.55,
+      "main": false,
+      "hears": "A button springs out of the panel and hangs on its spring, trembling.",
+      "takes": [
+        {
+          "idea": "Snap and a small trembling spring",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 0,
+                "long": 0.05,
+                "loud": 0.9,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.12,
+                "hard": 1,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "strike",
+                "at": 0.05,
+                "long": 0.5,
+                "loud": 0.5,
+                "rise": 0.01,
+                "fall": 0.4,
+                "body": "metal",
+                "size": 0.08,
+                "hard": 0.6,
+                "times": 9,
+                "gap": 0.045,
+                "uneven": 0.15
+              }
+            ],
+            "room": {
+              "size": 0.25,
+              "wet": 0.15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "MarkOnDash",
+      "binds": [
+        {
+          "on": "cue",
+          "cue": "reward"
+        }
+      ],
+      "loud": 0.55,
+      "main": false,
+      "hears": "A sticker is pressed onto the dash with the thumb, somebody behind stamps with the boots.",
+      "takes": [
+        {
+          "idea": "Paper pressed on, two boots on metal",
+          "recipe": {
+            "layers": [
+              {
+                "make": "rub",
+                "at": 0,
+                "long": 0.25,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "paper",
+                "size": 0.2,
+                "from": 120,
+                "to": 200,
+                "uneven": 0.4
+              },
+              {
+                "make": "strike",
+                "at": 0.22,
+                "long": 0.1,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "wood",
+                "size": 0.3,
+                "hard": 0.4,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "strike",
+                "at": 0.45,
+                "long": 0.5,
+                "loud": 0.6,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "metal",
+                "size": 0.8,
+                "hard": 0.4,
+                "times": 2,
+                "gap": 0.2,
+                "uneven": 0.1
+              }
+            ],
+            "room": {
+              "size": 0.35,
+              "wet": 0.2
+            }
+          }
+        },
+        {
+          "idea": "Paper pressed on, a palm slaps the dash",
+          "recipe": {
+            "layers": [
+              {
+                "make": "rub",
+                "at": 0,
+                "long": 0.25,
+                "loud": 0.7,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "paper",
+                "size": 0.2,
+                "from": 120,
+                "to": 200,
+                "uneven": 0.4
+              },
+              {
+                "make": "strike",
+                "at": 0.35,
+                "long": 0.15,
+                "loud": 0.9,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "skin",
+                "size": 0.3,
+                "hard": 0.7,
+                "times": 1,
+                "gap": 0.3,
+                "uneven": 0.15
+              },
+              {
+                "make": "grains",
+                "at": 0.38,
+                "long": 0.3,
+                "loud": 0.25,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "glass",
+                "size": 0.2,
+                "each": 30,
+                "uneven": 0.7
+              }
+            ],
+            "room": {
+              "size": 0.35,
+              "wet": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "DuckOnString",
+      "binds": [
+        {
+          "on": "thing",
+          "spot": "Wheel",
+          "reach": 14
+        }
+      ],
+      "loud": 0.18,
+      "main": false,
+      "hears": "The knitted duck knocks softly against the middle frame, the wiper scrapes over wet glass.",
+      "takes": [
+        {
+          "idea": "Soft knocks and a wiper",
+          "recipe": {
+            "layers": [
+              {
+                "make": "strike",
+                "at": 1,
+                "long": 16,
+                "loud": 0.4,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "cloth",
+                "size": 0.2,
+                "hard": 0.3,
+                "times": 11,
+                "gap": 1.4,
+                "uneven": 0.6
+              },
+              {
+                "make": "rub",
+                "at": 0,
+                "long": 16,
+                "loud": 0.35,
+                "rise": 0.01,
+                "fall": 0.05,
+                "body": "glass",
+                "size": 0.4,
+                "from": 18,
+                "to": 26,
+                "uneven": 0.7
+              }
+            ],
+            "room": {
+              "size": 0.25,
+              "wet": 0.1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "silence": {
+    "seconds": 1.4,
+    "because": "Behind a clean wall the rain stops at once, for a breath one only hears the engines run round."
+  }
+}

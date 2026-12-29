@@ -1,0 +1,60 @@
+{
+  "open": true,
+  "rounds": [
+    {
+      "round": 1,
+      "open": true,
+      "rows": [
+        {
+          "n": 1,
+          "what": "A fresh viewer understands after ten seconds what one does and why",
+          "holds": true,
+          "because": "\"They sit down at the wheel of a small yellow plane and steer it with a horn towards a bright hole in a wall of dark clouds\" \"To get through the storm without being struck, to a rock with a lighthouse that the bar at the bottom counts down to\"",
+          "change": []
+        },
+        {
+          "n": 2,
+          "what": "The action still changes the twentieth time",
+          "holds": true,
+          "because": "\"\" 0 times, new in the second half of five minutes: Rock to plane, we have put out lamps for you., WASD, Steer, Throttle. As a toy before the build: a beginner reaches 0.64 of a master, practice 1, twenty tries ran in 16 ways, first answer after 0.53 s",
+          "change": []
+        },
+        {
+          "n": 3,
+          "what": "Next to real games ours is not the weakest picture",
+          "holds": true,
+          "because": "Place 2 of 6: A cockpit full of real dials, knobs and levers before a dark wall of clouds, but dark and brown at the edges",
+          "change": []
+        },
+        {
+          "n": 4,
+          "what": "Everything that looks usable works",
+          "holds": true,
+          "because": "All of it answers",
+          "change": []
+        },
+        {
+          "n": 5,
+          "what": "Nothing looks like blocks, not even from close",
+          "holds": true,
+          "because": "Nothing stood out",
+          "change": []
+        },
+        {
+          "n": 6,
+          "what": "Way and goal can be seen, also on a phone",
+          "holds": true,
+          "because": "First the open door shows the cockpit, then the hole in the clouds is the brightest thing and the line says fly to the bright gap",
+          "change": []
+        },
+        {
+          "n": 7,
+          "what": "The promised feeling arrives without being named",
+          "holds": true,
+          "because": "Felt: tense, curious",
+          "change": []
+        }
+      ]
+    }
+  ]
+}

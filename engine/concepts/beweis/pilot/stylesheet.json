@@ -1,190 +1,190 @@
 {
- "idea": "Zwei Hände am abgegriffenen Horn, eine nasse gewölbte Scheibe, davor eine grüngraue Wolkenwand so hoch wie ein Gebirge und ein gelber Flügel am Bildrand.",
- "shapes": {
-  "kind": "round",
-  "how": "Alles am Flugzeug ist bauchig und genietet: dicke Radien, gewölbte Bleche, Bullaugen mit breitem Ring. Knöpfe sind größer als nötig, damit man sie mit Handschuhen trifft.",
-  "never": "Spitze Jet-Nasen, flache Bildschirme und dünne Kanten"
- },
- "colours": [
-  {
-   "hex": "#f2b632",
-   "name": "Rettungsgelb",
-   "job": "Das eigene Flugzeug und alles, woran man sich festhält oder einsteigt"
+  "idea": "Zwei Hände am abgegriffenen Horn, eine nasse gewölbte Scheibe, davor eine grüngraue Wolkenwand so hoch wie ein Gebirge und ein gelber Flügel am Bildrand.",
+  "shapes": {
+    "kind": "round",
+    "how": "Alles am Flugzeug ist bauchig und genietet: dicke Radien, gewölbte Bleche, Bullaugen mit breitem Ring. Knöpfe sind größer als nötig, damit man sie mit Handschuhen trifft.",
+    "never": "Spitze Jet-Nasen, flache Bildschirme und dünne Kanten"
   },
-  {
-   "hex": "#d2402f",
-   "name": "Signalrot",
-   "job": "Etwas ist herausgesprungen, brennt oder leckt, hier muss sofort eine Hand hin"
-  },
-  {
-   "hex": "#33504e",
-   "name": "Sturmgrün",
-   "job": "Gefährliche Luft: Je satter die Wolke so aussieht, desto härter schlägt sie zu"
-  }
- ],
- "quiet": [
-  {
-   "hex": "#c9c2ae",
-   "name": "alter Kabinenlack"
-  },
-  {
-   "hex": "#8b9aa0",
-   "name": "Regenhimmel"
-  },
-  {
-   "hex": "#5a4a3c",
-   "name": "Leder und Holz"
-  }
- ],
- "materials": [
-  {
-   "what": "Rumpfblech",
-   "roblox": "Metal",
-   "wear": "Um die Tür und hinter den Motoren blank und ölig, Flicken mit eigenen Nieten"
-  },
-  {
-   "what": "Sitze und Horn",
-   "roblox": "Leather",
-   "wear": "An den Daumen glatt und dunkel, eine Naht mit gelbem Garn nachgenäht"
-  },
-  {
-   "what": "Boden der Kabine",
-   "roblox": "DiamondPlate",
-   "wear": "In der Mitte blank gelaufen, an den Seiten noch grau lackiert"
-  },
-  {
-   "what": "Holz im Turm",
-   "roblox": "WoodPlanks",
-   "wear": "Vom Salz grau, die Stufen in der Mitte ausgetreten"
-  }
- ],
- "light": {
-  "from": "Ein heller Streifen am Horizont unter der Wolkendecke, kleine warme Lampen über den Instrumenten, Blitze",
-  "always": "Die Instrumente, die Schalterreihe und der Streifen, auf den man zufliegt",
-  "never": "Das Innere der dicksten Wolke, damit man lieber außen herumfliegt",
-  "preset": "dusk",
-  "brightness": 1.05,
-  "fog": 0.45,
-  "tint": "#e9f0ea"
- },
- "hero": {
-  "what": "Die gelbe Propellermaschine",
-  "outline": "Ein dicker Fisch mit kurzer runder Nase, hohem Flügel, zwei Motorgondeln und einem Leitwerk wie eine Haifischflosse",
-  "seen": "Vom nassen Feld aus, sechs Spieler lang, die Tür steht offen"
- },
- "screen": {
-  "thing": "Ein Klemmbrett mit Wachstuch, Checkliste und Bleistiftstrichen",
-  "title": "Oswald",
-  "body": "TitilliumWeb",
-  "panel": "#24302f",
-  "ink": "#f6efd9",
-  "edge": "#c9c2ae",
-  "corner": 8,
-  "outline": 2,
-  "lettering": 1,
-  "solid": 0.86,
-  "depth": 2,
-  "gloss": 0.15,
-  "variety": 0.1,
-  "caps": true,
-  "presence": "quiet",
-  "frame": "bar",
-  "catalog": "board",
-  "surface": "none",
-  "material": "metal",
-  "numbers": "top",
-  "buttons": "right"
- },
- "motion": {
-  "kind": "heavy",
-  "how": "Die Maschine antwortet eine halbe Sekunde später, schwingt über und kommt zurück. Zeiger zittern, Schalter kippen mit einem harten Ende."
- },
- "sound": {
-  "ground": "Zwei Sternmotoren, leicht gegeneinander verstimmt, und Regen auf Blech",
-  "five": [
-   {
-    "when": "Eine Böe trifft",
-    "how": "Tiefer Schlag gegen den Rumpf, danach klappern alle Schubladen"
-   },
-   {
-    "when": "Ein Blitz schlägt ein",
-    "how": "Trockener Knall ohne Nachhall, dann sterben die Lampen mit einem Summen"
-   },
-   {
-    "when": "Sicherung zurückdrücken",
-    "how": "Sattes Klack, das Summen kommt wieder hoch"
-   },
-   {
-    "when": "Der Propeller springt an",
-    "how": "Husten, zwei Fehlzündungen, dann ein rundes Brummen"
-   },
-   {
-    "when": "Die Räder setzen auf",
-    "how": "Quietschen, Spritzwasser und acht Leute, die ausatmen"
-   }
+  "colours": [
+    {
+      "hex": "#f2b632",
+      "name": "Rettungsgelb",
+      "job": "Das eigene Flugzeug und alles, woran man sich festhält oder einsteigt"
+    },
+    {
+      "hex": "#d2402f",
+      "name": "Signalrot",
+      "job": "Etwas ist herausgesprungen, brennt oder leckt, hier muss sofort eine Hand hin"
+    },
+    {
+      "hex": "#33504e",
+      "name": "Sturmgrün",
+      "job": "Gefährliche Luft: Je satter die Wolke so aussieht, desto härter schlägt sie zu"
+    }
   ],
-  "silence": "Im Auge des Sturms hört der Regen auf, und man hört zum ersten Mal die Uhr am Brett ticken"
- },
- "traces": [
-  {
-   "where": "Am Rückspiegel des Cockpits",
-   "thing": "KnittedDuckCharm",
-   "what": "Eine kleine gestrickte Quaste, die bei jeder Böe ausschlägt",
-   "who": "Die Vorgängerin hat sie zur ersten Landung bekommen"
+  "quiet": [
+    {
+      "hex": "#c9c2ae",
+      "name": "alter Kabinenlack"
+    },
+    {
+      "hex": "#8b9aa0",
+      "name": "Regenhimmel"
+    },
+    {
+      "hex": "#5a4a3c",
+      "name": "Leder und Holz"
+    }
+  ],
+  "materials": [
+    {
+      "what": "Rumpfblech",
+      "roblox": "Metal",
+      "wear": "Um die Tür und hinter den Motoren blank und ölig, Flicken mit eigenen Nieten"
+    },
+    {
+      "what": "Sitze und Horn",
+      "roblox": "Leather",
+      "wear": "An den Daumen glatt und dunkel, eine Naht mit gelbem Garn nachgenäht"
+    },
+    {
+      "what": "Boden der Kabine",
+      "roblox": "DiamondPlate",
+      "wear": "In der Mitte blank gelaufen, an den Seiten noch grau lackiert"
+    },
+    {
+      "what": "Holz im Turm",
+      "roblox": "WoodPlanks",
+      "wear": "Vom Salz grau, die Stufen in der Mitte ausgetreten"
+    }
+  ],
+  "light": {
+    "from": "Ein heller Streifen am Horizont unter der Wolkendecke, kleine warme Lampen über den Instrumenten, Blitze",
+    "always": "Die Instrumente, die Schalterreihe und der Streifen, auf den man zufliegt",
+    "never": "Das Innere der dicksten Wolke, damit man lieber außen herumfliegt",
+    "preset": "dusk",
+    "brightness": 1.05,
+    "fog": 0.45,
+    "tint": "#e9f0ea"
   },
-  {
-   "where": "Neben dem Sitz",
-   "thing": "ScribbledSeaChart",
-   "what": "Eine Seekarte mit Kaffeering und drei durchgestrichenen Kursen",
-   "who": "Gestern hat jemand versucht durchzukommen und ist umgekehrt"
+  "hero": {
+    "what": "Die gelbe Propellermaschine",
+    "outline": "Ein dicker Fisch mit kurzer runder Nase, hohem Flügel, zwei Motorgondeln und einem Leitwerk wie eine Haifischflosse",
+    "seen": "Vom nassen Feld aus, sechs Spieler lang, die Tür steht offen"
   },
-  {
-   "where": "In der Kabine",
-   "thing": "WetRescueBlankets",
-   "what": "Ein Stapel Decken, die oberste schon aufgeschlagen",
-   "who": "Der Bodenwart hat sie vor zwei Minuten hingelegt"
+  "screen": {
+    "thing": "Ein Klemmbrett mit Wachstuch, Checkliste und Bleistiftstrichen",
+    "title": "Oswald",
+    "body": "TitilliumWeb",
+    "panel": "#24302f",
+    "ink": "#f6efd9",
+    "edge": "#c9c2ae",
+    "corner": 8,
+    "outline": 2,
+    "lettering": 1,
+    "solid": 0.86,
+    "depth": 2,
+    "gloss": 0.15,
+    "variety": 0.1,
+    "caps": true,
+    "presence": "quiet",
+    "frame": "bar",
+    "catalog": "board",
+    "surface": "none",
+    "material": "metal",
+    "numbers": "top",
+    "buttons": "right"
   },
-  {
-   "where": "Im Hangar",
-   "thing": "EngineOnTrestles",
-   "what": "Ein Motor ohne Haube, drei Schrauben in einer Untertasse",
-   "who": "Der Mechaniker wurde vom Funkspruch unterbrochen"
+  "motion": {
+    "kind": "heavy",
+    "how": "Die Maschine antwortet eine halbe Sekunde später, schwingt über und kommt zurück. Zeiger zittern, Schalter kippen mit einem harten Ende."
   },
-  {
-   "where": "Auf der Leiter",
-   "thing": "MuddyBootPrints",
-   "what": "Matschige Abdrücke auf jeder zweiten Stufe",
-   "who": "Jemand hat die Stufen beim Beladen übersprungen"
-  }
- ],
- "views": [
-  {
-   "at": "Auf dem Feld vor der Tür",
-   "goal": "Die gelbe Maschine mit offener Tür und Licht darin",
-   "calm": "Der nasse glatte Platz mit ihrem Spiegelbild",
-   "front": "Ein flatternder Windsack",
-   "far": "Die Gewitterwand über dem Meer"
+  "sound": {
+    "ground": "Zwei Sternmotoren, leicht gegeneinander verstimmt, und Regen auf Blech",
+    "five": [
+      {
+        "when": "Eine Böe trifft",
+        "how": "Tiefer Schlag gegen den Rumpf, danach klappern alle Schubladen"
+      },
+      {
+        "when": "Ein Blitz schlägt ein",
+        "how": "Trockener Knall ohne Nachhall, dann sterben die Lampen mit einem Summen"
+      },
+      {
+        "when": "Sicherung zurückdrücken",
+        "how": "Sattes Klack, das Summen kommt wieder hoch"
+      },
+      {
+        "when": "Der Propeller springt an",
+        "how": "Husten, zwei Fehlzündungen, dann ein rundes Brummen"
+      },
+      {
+        "when": "Die Räder setzen auf",
+        "how": "Quietschen, Spritzwasser und acht Leute, die ausatmen"
+      }
+    ],
+    "silence": "Im Auge des Sturms hört der Regen auf, und man hört zum ersten Mal die Uhr am Brett ticken"
   },
-  {
-   "at": "Auf dem linken Sitz",
-   "goal": "Der helle Streifen unter den Wolken",
-   "calm": "Das dunkle Brett unter der Scheibe",
-   "front": "Beide Hände am Horn",
-   "far": "Wetterleuchten im Inneren der Wand"
-  },
-  {
-   "at": "Im Auge des Sturms",
-   "goal": "Der blinkende Leuchtturm auf dem Felsen",
-   "calm": "Glattes goldenes Wasser",
-   "front": "Tropfen auf der Scheibe",
-   "far": "Ein Ring aus Wolken rundherum"
-  }
- ],
- "never": [
-  "Zielkreuze, Raketen und Kampfanzeigen",
-  "Schwebende Ringe zum Durchfliegen",
-  "Knöpfe ohne Wirkung",
-  "Ein weißes Verkehrsflugzeug mit Bildschirmen",
-  "Leute, die reglos im Meer treiben"
- ]
+  "traces": [
+    {
+      "where": "Am Rückspiegel des Cockpits",
+      "thing": "KnittedDuckCharm",
+      "what": "Eine kleine gestrickte Quaste, die bei jeder Böe ausschlägt",
+      "who": "Die Vorgängerin hat sie zur ersten Landung bekommen"
+    },
+    {
+      "where": "Neben dem Sitz",
+      "thing": "ScribbledSeaChart",
+      "what": "Eine Seekarte mit Kaffeering und drei durchgestrichenen Kursen",
+      "who": "Gestern hat jemand versucht durchzukommen und ist umgekehrt"
+    },
+    {
+      "where": "In der Kabine",
+      "thing": "WetRescueBlankets",
+      "what": "Ein Stapel Decken, die oberste schon aufgeschlagen",
+      "who": "Der Bodenwart hat sie vor zwei Minuten hingelegt"
+    },
+    {
+      "where": "Im Hangar",
+      "thing": "EngineOnTrestles",
+      "what": "Ein Motor ohne Haube, drei Schrauben in einer Untertasse",
+      "who": "Der Mechaniker wurde vom Funkspruch unterbrochen"
+    },
+    {
+      "where": "Auf der Leiter",
+      "thing": "MuddyBootPrints",
+      "what": "Matschige Abdrücke auf jeder zweiten Stufe",
+      "who": "Jemand hat die Stufen beim Beladen übersprungen"
+    }
+  ],
+  "views": [
+    {
+      "at": "Auf dem Feld vor der Tür",
+      "goal": "Die gelbe Maschine mit offener Tür und Licht darin",
+      "calm": "Der nasse glatte Platz mit ihrem Spiegelbild",
+      "front": "Ein flatternder Windsack",
+      "far": "Die Gewitterwand über dem Meer"
+    },
+    {
+      "at": "Auf dem linken Sitz",
+      "goal": "Der helle Streifen unter den Wolken",
+      "calm": "Das dunkle Brett unter der Scheibe",
+      "front": "Beide Hände am Horn",
+      "far": "Wetterleuchten im Inneren der Wand"
+    },
+    {
+      "at": "Im Auge des Sturms",
+      "goal": "Der blinkende Leuchtturm auf dem Felsen",
+      "calm": "Glattes goldenes Wasser",
+      "front": "Tropfen auf der Scheibe",
+      "far": "Ein Ring aus Wolken rundherum"
+    }
+  ],
+  "never": [
+    "Zielkreuze, Raketen und Kampfanzeigen",
+    "Schwebende Ringe zum Durchfliegen",
+    "Knöpfe ohne Wirkung",
+    "Ein weißes Verkehrsflugzeug mit Bildschirmen",
+    "Leute, die reglos im Meer treiben"
+  ]
 }
