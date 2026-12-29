@@ -365,6 +365,10 @@ export async function openEyes(): Promise<boolean> {
   return canSee();
 }
 
+/** A drawing that ran out of memory works on its own a moment later. */
+export const twice = <T>(job: () => Promise<T>): Promise<T> =>
+  job().catch(() => job());
+
 /** Runs the exported game and takes the pictures, three at the same time. */
 export async function photograph(
   place: string,
@@ -452,7 +456,13 @@ export async function photograph(
         // A game may lack the window or area, then there is nothing to show.
         if (!existsSync(seen)) return;
         const file = join(dir, s.name + ".png");
-        await paint(seen, file, 900, 8);
+        try {
+          await twice(() => paint(seen, file, 900, 8));
+        } catch (error) {
+          // One picture that fails must not leave the whole game unseen.
+          broken = (error as Error).message.trim().split("\n")[0];
+          return;
+        }
         pictures.push({ name: s.name, shows: s.shows, file, scene: seen });
       });
   });

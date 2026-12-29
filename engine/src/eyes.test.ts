@@ -14,6 +14,7 @@ import {
   reviewCritique,
   shotsOf,
   taught,
+  twice,
 } from "./eyes.ts";
 import { paint } from "./paint.ts";
 import { runsOf } from "./moments.ts";
@@ -42,6 +43,16 @@ const held = () =>
     picture: "start",
     seen: "It can be seen in the middle of the picture",
   }));
+
+test("a drawing that dies once is drawn again, only a second time it is lost", async () => {
+  let n = 0;
+  const drawn = await twice(async () => {
+    if (++n === 1) throw Error("out of memory");
+    return "picture";
+  });
+  assert.deepEqual([drawn, n], ["picture", 2]);
+  await assert.rejects(twice(async () => Promise.reject(Error("broken"))));
+});
 
 test("the critic answers every rule by itself and a broken one becomes a must", () => {
   const pictures = [{ name: "start", shows: "The start", file: "a.png" }];
