@@ -15,7 +15,7 @@ jobs:
   # starts right away and waits until the 3D pictures are finished
   wait:
     runs-on: ubuntu-24.04
-    timeout-minutes: 170
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v6
       - env:

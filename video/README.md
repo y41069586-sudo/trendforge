@@ -206,6 +206,7 @@ Kein Umschnitt der alten Videos: Bonbonfarben, Instrument Sans plus ein kursives
 
 ### Katzen-Film (`Cat`)
 - Gleiche Bausteine wie `Host` (`src/host/kit.tsx`), eigene Zeiten und Bilder in `src/cat/kit.tsx`, Szenen in `src/cat/scenes.tsx`. Alle Skripte kennen den Film: `FILM=cat` (voice, mouth, srt), `COMP=Cat` (stills, render), Ton mit `scripts/cat-mix.py`.
+- Bühnen: `SEGS` in `src/cat/scenes.tsx` (Zeit, Farbe, Übergang), das Gleiten macht `Film` in `Cat.tsx`. Freigestellte Dinge: `mascot/garden-toys.py` → `public/props/cattoys/` (im Repo, sonst fehlen sie beim Render).
 - 3D: `mascot/garden.py` baut die Karte aus `src/cat/place.json` und `none.json` nach. `LIST=1` schreibt `src/cat/shots.json` (Bildnummern pro Einstellung), das muss nach jeder Zeitänderung laufen.
 - Render: `mascot/garden-job.json` ändern und pushen (`step` 3, `pct` 25, `smp` 3 = schnelle Vorschau in etwa 8 Minuten), danach die Lauf-Nummer in `src/cat/film-job.json` eintragen und pushen. Ergebnis: Artefakt `cat-film` ohne Ton.
 

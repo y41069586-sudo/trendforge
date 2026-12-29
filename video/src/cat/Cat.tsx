@@ -1,25 +1,26 @@
 import type React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { Bg, glide, loadHostFonts, type Stage } from "../host/kit";
-import { say } from "./kit";
-import { Compare, Connect, DURATION, Ending, Favourite, Free, Honest, Hook, LastMessage, Limits, Map, Message, Mistakes, Rules, Skill, T_CMP, T_END, T_FAV, T_FILE, T_LASTMSG, T_MSG, T_OWN, T_PERF, T_STU, T_TOOL, T_WHAT, Tool, Yours } from "./scenes";
+import { clamp, lerp, loadHostFonts } from "../host/kit";
+import { Ground } from "./kit";
+import { DURATION, Scenes, SEGS } from "./scenes";
 
 loadHostFonts();
 export const CAT_DURATION = Math.round(DURATION * 60);
-/** which stage is behind everything, and from when; the 3D pictures cover it */
-const STAGES: [number, Stage][] = [
-  [0, "blue"], [T_FILE, "blue"], [T_TOOL, "blue"], [T_WHAT, "white"], [say("in claude you go") - 0.3, "blue"], [T_STU, "white"], [say("in studio you open the") - 0.25, "blue"], [T_MSG, "blue"], [say("and thats really all") - 0.2, "white"],
-  [T_FAV, "white"], [T_PERF, "white"], [say("claude took a picture") - 0.2, "blue"], [say("and the best mistake") - 0.17, "white"], [T_LASTMSG, "blue"], [T_CMP, "white"], [say("with the file you") - 0.25, "blue"],
-  [say("so before you publish it") - 0.15, "white"], [say("when youre both happy") - 0.25, "blue"], [T_OWN, "white"], [T_END, "blue"], [say("and tell me in the comments") - 0.2, "white"],
-];
+const ease = (x: number) => { const u = clamp(x); return u < 0.5 ? 8 * u ** 4 : 1 - 8 * (1 - u) ** 4; }, D = 0.62;
+/** the stage of the moment; a new one slides over the old one, which stands still for that half second */
 const Film = ({ t }: { t: number }) => {
-  let i = 0; while (i + 1 < STAGES.length && t >= STAGES[i + 1][0]) i++;
-  const k = i ? glide(t, STAGES[i][0], STAGES[i][0] + 0.36) : 1;
+  let i = 0; while (i + 1 < SEGS.length && t >= SEGS[i + 1].a) i++;
+  const q = SEGS[i], k = i ? ease((t - q.a) / D) : 1, s: React.CSSProperties = { position: "absolute", inset: 0, overflow: "hidden" }, u: React.CSSProperties = { position: "absolute", inset: 0 };
+  if (k < 1) {
+    if (q.tr === "up") { s.transform = `translateY(${(1 - k) * 100}%)`; s.borderRadius = `${90 * (1 - k)}px ${90 * (1 - k)}px 0 0`; u.transform = `translateY(${-k * 20}%)`; }
+    if (q.tr === "left") { s.transform = `translateX(${(1 - k) * 100}%)`; s.borderRadius = `${90 * (1 - k)}px 0 0 ${90 * (1 - k)}px`; u.transform = `translateX(${-k * 20}%)`; }
+    if (q.tr === "zoom") { s.transform = `scale(${lerp(0.25, 1, k)})`; s.borderRadius = 160 * (1 - k); s.opacity = clamp(k * 12); u.transform = `scale(${1 + 0.08 * k})`; }
+    if (q.tr === "iris") s.clipPath = `circle(${(k * 1160).toFixed(1)}px at 960px 540px)`;
+  }
   return (
     <AbsoluteFill style={{ overflow: "hidden", background: "#0a56a4" }}>
-      {k < 1 && <Bg s={STAGES[i - 1][1]} />}<div style={{ position: "absolute", inset: 0, opacity: k }}><Bg s={STAGES[i][1]} /></div>
-      <Free t={t} /><Tool t={t} /><Skill t={t} /><Connect t={t} /><Message t={t} /><Map t={t} /><Rules t={t} /><Favourite t={t} /><Mistakes t={t} /><LastMessage t={t} /><Compare t={t} /><Limits t={t} /><Yours t={t} /><Ending t={t} />
-      <Honest t={t} /><Hook t={t} />
+      {k < 1 && <div style={u}><Ground s={SEGS[i - 1].s} /><Scenes t={q.a - 0.003} /></div>}
+      <div style={s}><Ground s={q.s} /><Scenes t={t} /></div>
     </AbsoluteFill>
   );
 };
