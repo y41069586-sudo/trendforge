@@ -1,41 +1,33 @@
-# Übergabe an die nächste Sitzung (27.12.2026)
+# Übergabe an die nächste Sitzung (29.12.2026)
 
-Für den Wechsel auf ein anderes Claude-Konto. `CLAUDE.md` (Regeln) und `PLAN.md` (Etappen) gelten weiter, hier steht nur, was dort fehlt. Diese Datei löschen, sobald sie nicht mehr stimmt.
+`CLAUDE.md` (Regeln) und `PLAN.md` (Etappen) gelten weiter, hier steht nur, was dort fehlt. Diese Datei löschen, sobald sie nicht mehr stimmt.
+
+## Der laufende Auftrag
+**Zuerst `AUFTRAG.md` lesen.** Der Owner hat ihn am 28.12. gegeben: „KI und Engine bauen als Team richtige Spiele“, Pakete A bis L und danach der Beweis mit vier Spielen aus je einem Satz. „Eine Etappe pro Sitzung, dann fragen“ gilt dafür nicht. Oben in der Datei stehen die Haken. Offen sind:
+- **E:** gebaut und getestet, es fehlt das Bild mit drei Spielen nebeneinander, die aussehen wie von drei Studios.
+- **I:** Klangliste und Prüfungen stehen. Offen ist, ob echte Aufnahmen (gemeinfrei) dazukommen. Alle Klänge sind ungehört.
+- **J:** gebaut, es fehlt das Bild mit fünf Ladebildschirmen und Lobbys.
+- **Beweis:** Freizeitpark, Pilot, Restaurant, Ameise. Kerne liegen in `engine/concepts/beweis/<spiel>/kern/`, fertige Spiele mit Film und Test-Spieler daneben, sobald sie bestanden haben. Zu jedem Spiel gehört **ein** unabhängiger Kritiker als eigener Agent (nur dafür erlaubt), er sieht nur Satz, Bilder und Film.
+
+Was die Engine nach jedem Bau gelernt hat, steht in `engine/concepts/beweis/gelernt.md`, jede Kritik als Regel mit Prüfung in `engine/research/verdicts.json`.
 
 ## Wo der Stand liegt
-- Branch `claude/loving-volta-3ku7o9`. Auf GitHub lag dort zuletzt der Stand vom 26.12. (rund 18 Commits zurück), weil der Owner das Hochladen noch nicht erlaubt hatte. Der ganze neue Stand steckt in der Datei `risebrick-stand.bundle`, die der Owner bekommen hat. Einspielen:
+- Branch `claude/loving-volta-3ku7o9`. Die Commits seit dem 26.12. liegen **nur lokal**, weil der Owner das Hochladen in das öffentliche Repo nicht erlaubt hat. Ohne sein Ja bekommt er ein Bundle (`git bundle create`). Einspielen:
   ```bash
   git fetch origin claude/loving-volta-3ku7o9 && git checkout -B claude/loving-volta-3ku7o9 FETCH_HEAD
   git fetch <Pfad>/risebrick-stand.bundle claude/loving-volta-3ku7o9 && git merge --ff-only FETCH_HEAD
   ```
-  Steht `engine/src/fitting.ts` schon auf GitHub, wurde inzwischen hochgeladen und das Bundle ist nicht nötig.
 - Der Standard-Branch `claude/pensive-thompson-xc1jj1` ist alt. Zusammenführen und Pull Request nur mit Ja des Owners.
-- **Offene Frage an ihn:** Darf der Stand in diesen Branch auf GitHub, wo ihn jeder öffentlich sehen kann?
 
-## Letzter Auftrag des Owners
-> „Ich habe dir jetzt 1000 Prompts gegeben, damit du alles verbesserst. Aber das sollte natürlich nicht so sein. Wenn jetzt einer zum Beispiel die Risebrick benutzen will, will er ja nur einen Prompt eingeben oder nur ein paar, damit das richtig gut rauskommt. Aber bei uns ist halt Flop. Was wir machen, das fixen.“
-
-Ursachen und was gebaut wurde (Einzelheiten in `engine/README.md`, „One sentence“, „Trying on“, „Mending“, „Draft or done“):
-1. Ein bloßer Satz landete auf dem alten, einfachen Bauweg. Jetzt: Satz → echte Spiele ansehen → 3 Konzepte → stärkstes → Bauplan (`src/sentence.ts`).
-2. Niemand sah wichtige Dinge aus der Nähe an. Jetzt Anprobe mit blindem ersten Blick und bis zu drei Runden, auch Fahrzeuge im Ganzen von außen (`src/fitting.ts`).
-3. Jede Kritik ging an den Kartenbauer. Jetzt an die Rolle, die es kann (`src/mend.ts`).
-4. Spiele galten trotz offener Fehler als fertig. Jetzt „Entwurf“ mit Gründen, auch wenn ein Wunsch aus dem Satz fehlt (`unmet`).
-
-**Probelauf:** Flugzeug-Satz ganz durch, Claude in allen Rollen, ein Teil der Antworten aus einem früheren Bau. Geprüft: Anprobe, Kritik, gezieltes Nachbessern, Bilder, alle Spielprüfungen. Vorher und nachher in `engine/bilder/anprobe/`. Das Ergebnis selbst ist nur der Kern (Flug mit Pannen), Auto, Check-in, Lobby und Stufen fehlen darin, deshalb heißt es jetzt Entwurf. Der zweite Anlauf mit freier Konzeptwahl wurde nicht zu Ende geführt.
-
-**Prüfstand 27.12.:** `check:all` 14 von 14 grün, 480 von 480 Engine-Tests. Danach kam nur noch die Entwurf-Regel für fehlende Wünsche dazu, dafür liefen die betroffenen Tests einzeln, nicht noch einmal alles.
-
-## Nächster Schritt
-1. Den Owner um **einen neuen Satz** bitten, der nichts mit dem Flugzeug zu tun hat, und ihn mit `npm run desk` ganz durchbauen. Das ist der echte Test. Jeden Fehler in der Engine beheben, nicht im Spiel.
-2. Größte Lücke: Aus einem Satz entsteht zuerst nur der Kern. Der Ausbau (Story, Lobby, Stufen) muss ohne weitere Prompts folgen, solange `unmet` noch etwas meldet.
-3. Kleinere Funde: Die Flugprüfung ist wackelig (1 von 4 Läufen stürzte ab, obwohl alles repariert war, Zufall im Spiel ohne festen Startwert). Der Fotodienst von Wikimedia ist oft überlastet, dann fehlen Fotos.
+## So wird ein Spiel aus einem Satz gebaut
+Im Ordner `engine/`: `node scripts/desk.ts start <Ordner> "<Satz>"` baut erst den Kern, mit `--on <kern>` das ganze Spiel darum. Fragen liegen in `<Ordner>/questions/<rolle>-<id>/<n>.request.json`, die Antwort kommt als `{"final": …}` in `<n>.answer.json`. `events.log` nennt die letzte Frage, am Ende steht `END`. Mit `RISEBRICK_EYES=1` sieht jede Rolle Bilder. Danach Film vom Spielen (`scripts/stranger.luau … film`), Kritiker, `node scripts/keep.ts <Bau> concepts/beweis/<spiel> <film.mp4>`.
 
 ## Was beim Owner offen ist
-1. Urteil zum Cockpit und Flugzeug in „Keep It Flying!“ (`engine/bilder/keep-it-flying/`), zum Horrorspiel und zum neuen Look, zur „Fahne“ und zum Ei-Spiel.
-2. Fünf Ideen aus Etappe 1: mindestens 4 von 5 „würde ich spielen“?
-3. Fünf Blind-Paare in `engine/bilder/etappe-4/blind/`. `loesung.json` erst nach seiner Antwort verraten.
-4. Darf ein Spiel privat zu Roblox hochgeladen werden (PLAN, Etappe 5)? Noch kein Spiel wurde in Roblox gesehen.
-5. Zusammenführen in den Standard-Branch. Repo auf privat stellen, es ist öffentlich.
+1. Darf der Stand auf GitHub in diesen Branch? Das Repo ist öffentlich, besser vorher auf privat stellen.
+2. Darf ein Spiel **privat** zu Roblox hochgeladen werden (Konto und Schlüssel mit Rechten für Assets nötig, auch für Figuren als echte Meshes und für Klänge)? Noch kein Spiel wurde in Roblox gesehen.
+3. Klänge anhören, zu jedem wichtigen liegen zwei bis drei Fassungen im Ordner `klaenge` des Baus.
+4. Urteile: „Keep It Flying!“, Horrorspiel und neuer Look, „Fahne“, Ei-Spiel, fünf Ideen aus Etappe 1 (mindestens 4 von 5 „würde ich spielen“?), fünf Blind-Paare in `engine/bilder/etappe-4/blind/`. `loesung.json` erst nach seiner Antwort verraten.
+5. Zusammenführen in den Standard-Branch.
 
 ## Was beim Kontowechsel nicht mitkommt
 - **Cloud-Umgebung „trendforge“:** im neuen Konto neu anlegen. Einrichtung: dieselben Schritte wie `scripts/setup-tools.sh`, Variable `RISEBRICK_TYPES=/opt/roblox/globalTypes.d.luau`. Netzwerk: Paketquellen und MCP-Server erlaubt, dazu bei Bedarf `devforum.roblox.com`, `thumbnails.roblox.com`, `tr.rbxcdn.com`, `i.ytimg.com`, `www.youtube.com`, `suggestqueries.google.com`, `risebrick.com`, `trendforge-preview.netlify.app`. Ohne sie laufen Bauen und Prüfen trotzdem.
