@@ -7,7 +7,7 @@ local S = {} :: any
 type Piece = { part: BasePart, offset: CFrame, limb: number }
 type Body = {
 	kind: any, model: Model, pieces: { Piece }, limbs: { any }, beats: { number }, rig: any,
-	last: Vector3?, step: number, fast: number, up: number, seen: boolean,
+	last: Vector3?, step: number, fast: number, up: number, clear: number, reach: number,
 }
 local bodies: { [Player]: Body } = {}
 local ground: Folder
@@ -28,17 +28,19 @@ local function build(kind: any): Body
 		end
 	end
 	local pieces: { Piece } = {}
+	local reach = 0
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") and part ~= model.PrimaryPart then
 			part.Anchored = true
 			part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+			reach = math.max(reach, (part.Position - (model.PrimaryPart :: BasePart).Position).Magnitude)
 			table.insert(pieces, { part = part, offset = home * part.CFrame, limb = whose[part.Name] or 0 })
 		end
 	end
 	model.Parent = ground
 	local v: Body = {
 		kind = kind, model = model, pieces = pieces, limbs = limbs, beats = S.rules.beats(names), rig = nil,
-		last = nil, step = 0, fast = 0, up = 0, seen = true,
+		last = nil, step = 0, fast = 0, up = 0, clear = 0, reach = reach,
 	}
 	if S.figures and S.figures:Has(kind.model) then
 		-- The sculpted body takes over as soon as it is loaded.
@@ -55,17 +57,18 @@ local function build(kind: any): Body
 	end
 	return v
 end
-local function show(v: Body, seen: boolean)
-	if v.seen == seen then
+-- How far one looks through it, 0 is solid and 1 not there at all.
+local function show(v: Body, clear: number)
+	if v.clear == clear then
 		return
 	end
-	v.seen = seen
+	v.clear = clear
 	if v.rig then
-		S.figures:Hide(v.rig, if seen then 0 else 1)
+		S.figures:Hide(v.rig, clear)
 		return
 	end
 	for _, piece in v.pieces do
-		piece.part.LocalTransparencyModifier = if seen then 0 else 1
+		piece.part.LocalTransparencyModifier = clear
 	end
 end
 local function draw(p: Player, v: Body, dt: number, now: number)
@@ -73,7 +76,7 @@ local function draw(p: Player, v: Body, dt: number, now: number)
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local human = character and character:FindFirstChildOfClass("Humanoid")
 	if not root or not root:IsA("BasePart") or not human then
-		show(v, false)
+		show(v, 1)
 		return
 	end
 	local at = root.Position
@@ -90,8 +93,10 @@ local function draw(p: Player, v: Body, dt: number, now: number)
 	local holds = p:GetAttribute("Holding") == true
 	v.up += ((if holds then 1 else 0) - v.up) * math.min(1, dt * 8)
 	local camera = workspace.CurrentCamera
-	-- Whoever looks out of its own eyes does not see it.
-	show(v, not (p == Players.LocalPlayer and camera and (camera.CFrame.Position - at).Magnitude < 2.6 * scale))
+	-- Whoever looks out of its own eyes does not see it, and where a wall pushes the
+	-- view close to the own body it makes room for what lies before it.
+	local mine = p == Players.LocalPlayer and camera ~= nil
+	show(v, if mine then S.rules.clear((camera.CFrame.Position - at).Magnitude, v.reach) else 0)
 	local bob = math.abs(math.sin(v.step * math.pi * 2)) * 0.1 * v.fast * scale
 	local base = root.CFrame * CFrame.new(0, bob - S.rules.ground(human.HipHeight, root.Size.Y), 0)
 	if v.rig then

@@ -51,6 +51,12 @@ function M.turn(name: string, beat: number, step: number, fast: number, up: numb
 	end
 	return 0, 0, 0
 end
+-- How far one looks through one's own body. far is the way from the view to it,
+-- reach how far its longest leg stands out. Steps, so not every frame changes it.
+function M.clear(far: number, reach: number): number
+	local near, open = math.max(1.6, reach * 1.1), math.max(3.2, reach * 2)
+	return math.round(math.clamp((open - far) / (open - near), 0, 1) * 10) / 10
+end
 -- Studs from the middle of the body of an avatar down to the ground it stands on.
 function M.ground(hip: number, body: number): number
 	return hip + body / 2
