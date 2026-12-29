@@ -862,7 +862,7 @@ local function screens()
 	else
 		local coming = false
 		for _, place in S.places do
-			local wanted = place.last or place.stop and s.fuel < 60
+			local wanted = place.last or place.visit or place.stop and s.fuel < 60
 			-- Above the runway itself it still is a landing, until somebody goes around.
 			local ahead = place.at > at.x or s.phase == "flying" and s.y < 60 and s.vy < 3 and place.at + place.length > at.x
 			coming = coming or wanted and ahead and place.at - at.x < 4500
@@ -1163,7 +1163,7 @@ function S:Init(cfg: any, ctx: any)
 				table.insert(S.storms, { from = patch.from / 100 * d.distance, to = patch.to / 100 * d.distance })
 			end
 			for i, strip in d.strips do
-				table.insert(S.places, { name = strip.name or "Runway", at = strip.at, length = strip.length, stop = strip.stop, last = i == #d.strips })
+				table.insert(S.places, { name = strip.name or "Runway", at = strip.at, length = strip.length, stop = strip.stop, visit = strip.visit and not strip.done, last = i == #d.strips })
 			end
 			if S.ready and not (same and S.aboard) then
 				aboard(true)

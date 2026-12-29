@@ -58,7 +58,7 @@ function S:Aboard(p: Player): boolean
 	return crew[p] ~= nil
 end
 function S:Progress(): number
-	return math.clamp(S.fly.x / S.goal.at * 100, 0, 100)
+	return math.clamp(S.fly.x / S.last.at * 100, 0, 100)
 end
 function S:Push(key: string, effect: any?)
 	effects[key] = effect
@@ -125,17 +125,31 @@ local function shake(n: number)
 	end
 end
 
+-- Where it comes down next: to whoever waits on the way, then to the end of it.
+local function onward()
+	S.goal = S.last
+	for _, strip in S.strips do
+		if strip.visit and not strip.done then
+			S.goal = strip
+			return
+		end
+	end
+end
 local function begin()
 	local n = #S.cfg.goals
 	local goal = S.cfg.goals[S.flight % n + 1]
 	S.goalInfo = goal
 	-- Nobody knows yet that the flight ends elsewhere, the tower tells it.
-	S.goal = { name = if goal.bound ~= "" then goal.bound else goal.name, kind = goal.kind, at = S.cfg.distance, length = goal.length, width = goal.width }
+	S.last = { name = if goal.bound ~= "" then goal.bound else goal.name, kind = goal.kind, at = S.cfg.distance, length = goal.length, width = goal.width, area = goal.area, hand = S.hand }
 	S.strips = { { name = "the airfield", kind = "runway", at = -200, length = 1500, width = 70 } }
 	for _, s in S.cfg.strips do
-		table.insert(S.strips, { name = s.name, kind = s.kind, at = S.cfg.distance * s.from / 100, length = s.length, width = s.width, stop = s.stop })
+		if s.flight > 0 and s.flight ~= S.flight % n + 1 then
+			continue
+		end
+		table.insert(S.strips, { name = s.name, kind = s.kind, at = S.cfg.distance * s.from / 100, length = s.length, width = s.width, stop = s.stop or s.visit, visit = s.visit, done = false, say = s.say, area = s.area, hand = S.hand })
 	end
-	table.insert(S.strips, S.goal)
+	table.insert(S.strips, S.last)
+	onward()
 	S.fly = S.rules.new(S.cfg.engines)
 	S.over, S.checked, S.halt = false, 0, nil
 	-- Only the very first flight begins up there, after that one knows the way.
@@ -235,7 +249,7 @@ local function finish(crashed: boolean)
 	local strip = S.rules.over(S.strips, f.x, f.side)
 	local touch = if f.touch then table.clone(f.touch) else nil
 	-- Where it came down counts, not how far it rolled.
-	local reached = touch ~= nil and touch.name == S.goal.name
+	local reached = touch ~= nil and touch.name == S.last.name
 	if touch then
 		touch.grade = S.rules.grade(f.hardest, S.cfg)
 	end
@@ -337,6 +351,10 @@ local function yard(on: boolean)
 	S.zones:Prompt(S.foot, "Climb in", function(p: Player)
 		put(p, S.cabin.CFrame * aside(#S:Crew()))
 	end, 10, 0)
+	if S.halt and S.halt.visit then
+		folder.Parent = workspace
+		return
+	end
 	local at = S.cfg.pumpAt
 	S.pump = part("Pump", Vector3.new(3, 3, 3), base * CFrame.new(at[1], 3, at[3]) * CFrame.new(-math.sign(at[1]) * 5.5, 0, 0), false)
 	if S.cfg.pump ~= "" then
@@ -370,15 +388,42 @@ local function halt(strip: any)
 	for _, e in f.engines do
 		e.on = false
 	end
-	S.halt = { name = strip.name, full = f.fuel > 90 }
+	S.halt = { name = strip.name, full = not strip.visit and f.fuel > 90, visit = strip.visit, since = os.clock() }
+	if strip.visit then
+		strip.done = true
+		onward()
+		S.net:Send("all", "deck-plan", plan())
+	end
 	if not S.halt.full then
 		yard(true)
 	end
-	S.net:Send("all", "deck-tower", { text = "Down at " .. strip.name .. ". Fill her up!" })
+	if not strip.visit then
+		S.net:Send("all", "deck-tower", { text = "Down at " .. strip.name .. ". Fill her up!" })
+	end
 	S.Halted:Fire(strip.name)
+end
+--- At a visit: what whoever is on board has to do there, before the engines may run
+--- again. Nil takes it back. Without anybody who asks it goes on after a while.
+function S:Ask(title: string?, hint: string?, at: Vector3?)
+	if S.halt and S.halt.visit then
+		S.halt.ask = if title then { title = title, hint = hint or "", at = at } else nil
+	end
+end
+--- At a visit: everything is done there, the engines may run.
+function S:Ready()
+	if S.halt then
+		S.halt.full = true
+	end
+end
+--- The place it stands at on the way, nil while it flies.
+function S:Halt(): string?
+	return S.halt and S.halt.name
 end
 local function pumping(dt: number)
 	local h = S.halt
+	if h and h.visit and not h.full and not h.ask and os.clock() - h.since > 6 then
+		h.full = true
+	end
 	if h and h.filling and not h.full then
 		S:Fuel(dt * 11)
 		if S.fly.fuel >= 100 then
@@ -392,13 +437,20 @@ local function pumping(dt: number)
 	end
 	if S.halt and S.fly.phase ~= "parked" then
 		S.halt = nil
+		-- Nobody is left behind on the ground when it rolls.
+		for i, p in S:Crew() do
+			local root = rootOf(p)
+			if root and S.floor.CFrame:PointToObjectSpace(root.Position).Y <= 0 then
+				put(p, S.cabin.CFrame * aside(i))
+			end
+		end
 		yard(false)
 	end
 end
 -- At a stop the tank comes before everything that rattles on board.
 function S:Refuels(p: Player): boolean
 	local root = rootOf(p)
-	return S.halt ~= nil and (not S.halt.full or root ~= nil and S.floor.CFrame:PointToObjectSpace(root.Position).Y <= 0)
+	return S.halt ~= nil and (not S.halt.full and not S.halt.visit or root ~= nil and S.floor.CFrame:PointToObjectSpace(root.Position).Y <= 0)
 end
 -- Around the plane at a stop: where the next step is for this person.
 local function outside(p: Player, pilot: Player?): boolean
@@ -417,7 +469,13 @@ local function outside(p: Player, pilot: Player?): boolean
 		if on then
 			return false
 		end
-		say("Back on board", "The tank is full", S.foot.Position)
+		say("Back on board", if h.visit then "" else "The tank is full", S.foot.Position)
+	elseif h.visit then
+		if h.ask then
+			say(h.ask.title, h.ask.hint, h.ask.at)
+		else
+			say("Down at " .. h.name, "", nil)
+		end
 	elseif h.filling then
 		say("Filling up", `{math.floor(S.fly.fuel)} of 100`, nil)
 	elseif on then
@@ -717,6 +775,11 @@ function S:Start()
 	S.floor = deck:WaitForChild("Floor")
 	S.home, S.board, S.cabin, S.wheel = spot(S.cfg.home), if S.cfg.board ~= "" then spot(S.cfg.board) else nil, spot(S.cfg.cabin), spot(S.cfg.wheel)
 	S.door, S.tank = if S.cfg.door ~= "" then spot(S.cfg.door) else nil, if S.cfg.tank ~= "" then spot(S.cfg.tank) else nil
+	-- Places on the way lie on the side of the door.
+	S.hand = if S.door and S.floor.CFrame:PointToObjectSpace(S.door.Position).X > 0 then 1 else -1
+	for _, strip in S.strips do
+		strip.hand = S.hand
+	end
 	S.high = 2
 	for _, room in S.world.rooms do
 		if room.id == S.cfg.deck then
@@ -897,12 +960,13 @@ function S:Start()
 		end
 		if not told and S:Under() and S.goal.at - f.x < 3600 then
 			told = true
-			if S.goal.name ~= S.goalInfo.name then
+			if S.goal == S.last and S.goal.name ~= S.goalInfo.name then
 				S.goal.name = S.goalInfo.name
 				S.net:Send("all", "deck-plan", plan())
 			end
-			if S.goalInfo.say ~= "" then
-				S.net:Send("all", "deck-tower", { text = S.goalInfo.say })
+			local words = if S.goal == S.last then S.goalInfo.say else S.goal.say
+			if words ~= "" then
+				S.net:Send("all", "deck-tower", { text = words })
 			end
 		end
 		if passed - sent >= 0.1 then

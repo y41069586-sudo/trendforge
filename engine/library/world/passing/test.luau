@@ -173,4 +173,16 @@ return function(t: any)
 		t.expect(M.tall(400) > 500).toBe(true)
 		t.expect(M.tall(200) < M.tall(210)).toBe(true)
 	end)
+	t.test("a place on the way lies beside its strip on the side of the door, on level ground", function()
+		local strip: any = { name = "Rock", kind = "field", at = 9000, length = 2000, width = 200, area = "Rock", hand = -1 }
+		local one = M.stand(strip, 45)
+		t.expect(one.middle).toBe(10000)
+		t.expect(one.side).toBe(-115)
+		-- Nothing of it reaches onto the lane.
+		t.expect(math.abs(one.side) - 45 >= 70).toBe(true)
+		local all = M.around({ strip }, nil, { Rock = one })
+		t.expect(#all).toBe(2)
+		local legs = { leg(0, { ground = "2f5552", material = "Water", relief = "islands" }) }
+		t.expect(math.abs(M.high(legs, all, 20000, 10000, -150)) < 1).toBe(true)
+	end)
 end

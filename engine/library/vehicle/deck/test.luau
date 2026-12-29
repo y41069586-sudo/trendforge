@@ -268,6 +268,24 @@ return function(t: any)
 		s.fuel, s.y = 90, 50
 		t.expect(M.calm(s, list, 20000)).toBe(false)
 	end)
+	t.test("where somebody waits it comes down with a full tank too, once", function()
+		local s, list = lifted()
+		s.x, s.y, s.fuel, s.gearWanted = 2000, 200, 90, 0
+		local rock: any = { name = "the rock", kind = "field", at = 9000, length = 2000, width = 200, stop = true, visit = true, done = false }
+		table.insert(list, 1, rock)
+		t.expect((M.pump(s, list) :: any).name).toBe("the rock")
+		t.expect((M.advice(s, list, c))).toBe("On course")
+		s.x, s.y = 7600, 100
+		t.expect((M.advice(s, list, c))).toBe("Wheels down")
+		t.expect(M.calm(s, list, 20000)).toBe(false)
+		-- Flown past it lies ahead once more, not the end of the way.
+		local last = list[#list].at
+		t.expect(M.again(list, 11200, 3600)).toBe(true)
+		t.expect(rock.at).toBe(14800)
+		t.expect(list[#list].at).toBe(last)
+		rock.done = true
+		t.expect(M.pump(s, list)).toBe(nil)
+	end)
 	t.test("it is heavy: the wing swings in and swings out", function()
 		local s, list = lifted()
 		run(s, list, 12)

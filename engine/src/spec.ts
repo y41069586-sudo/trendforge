@@ -113,6 +113,12 @@ export const Scenario = z
     /** Server module this scenario proves. It must fail without that module. */
     covers: Identifier.optional(),
     steps: z.array(Step).min(2).max(40),
+    from: z
+      .record(z.string(), z.record(z.string(), z.unknown()))
+      .optional()
+      .describe(
+        "Written by the engine: values of systems this scenario begins with, when the whole game begins elsewhere than its core",
+      ),
   })
   .superRefine(({ steps }, ctx) => {
     const joined = new Set<string>();

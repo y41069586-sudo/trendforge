@@ -18,7 +18,7 @@ export const Frame = z.strictObject({
       "Whether this game tells a story. Never force one on a game that has none",
     ),
   question: line(15, 200).describe(
-    "What the first minute makes everybody ask. Without a story: the goal one wants to reach and does not know yet how",
+    "In the language of the concept, like the cards after it: what the first minute makes everybody ask. Without a story: the goal one wants to reach and does not know yet how",
   ),
   answer: line(15, 260).describe("What exactly this question is answered with"),
   again: line(15, 260).describe(

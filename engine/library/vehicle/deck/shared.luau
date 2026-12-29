@@ -7,7 +7,7 @@ local M = {}
 -- `grip` is the share of what the wheel does that is lost, `dark` the share of the
 -- lamps on board that are out.
 export type Effect = { lift: number?, drag: number?, roll: number?, pitch: number?, leak: number?, grip: number?, dark: number? }
-export type Strip = { name: string, kind: string, at: number, length: number, width: number, stop: boolean? }
+export type Strip = { name: string, kind: string, at: number, length: number, width: number, stop: boolean?, visit: boolean?, done: boolean?, say: string?, area: string?, hand: number? }
 export type Engine = { on: boolean, broken: boolean, rpm: number }
 export type State = {
 	x: number, y: number, side: number, vx: number, vy: number,
@@ -143,6 +143,12 @@ end
 -- The next place with fuel if the tank wants it. Close above the ground a pilot may
 -- use nearly all of it, higher up half of it is too late to begin.
 function M.pump(s: State, strips: { Strip }): Strip?
+	-- Where somebody waits it comes down anyway, whatever the tank says.
+	for _, strip in strips do
+		if strip.visit and not strip.done then
+			return strip
+		end
+	end
 	if s.fuel >= 60 then
 		return nil
 	end
@@ -400,6 +406,12 @@ end
 -- Whoever flies past the last strip gets it once more, further on.
 function M.again(strips: { Strip }, x: number, far: number): boolean
 	local last = strips[#strips]
+	for _, strip in strips do
+		if strip.visit and not strip.done then
+			last = strip
+			break
+		end
+	end
 	if last and x > last.at + last.length then
 		last.at = x + far
 		return true
@@ -446,7 +458,12 @@ function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
 	local pump = M.pump(s, strips)
 	if pump then
 		local far = pump.at - s.x
-		if far > 3200 then
+		if pump.visit and far > 3200 then
+			if s.gearWanted > 0 and s.y > 40 then
+				return "Wheels up", "They slow you down"
+			end
+			return "On course", M.when(pump.name, far, s.vx)
+		elseif far > 3200 then
 			return "Fuel is low", M.when(pump.name, far, s.vx)
 		elseif s.y > math.max(0, far + pump.length * 0.4) * 0.3 + 40 then
 			return "Down to " .. pump.name, "Less throttle, nose down a little"

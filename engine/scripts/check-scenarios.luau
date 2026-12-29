@@ -19,6 +19,7 @@ local function play(s: any, without: string?): (boolean, string)
 	if without then
 		world.disable(without)
 	end
+	world.begin(s.from)
 	world.boot()
 	local root = world.game:GetService("ReplicatedStorage"):FindFirstChild("Trendforge")
 	local spawn = world.workspace:FindFirstChild("SpawnLocation").Position + Vector3.new(0, 3, 0)

@@ -445,10 +445,38 @@ local function leaveTown()
 		S.town = nil
 	end
 end
+-- An area of the map that lies beside a place to come down on. It comes past with it.
+-- True if it stands there only and not at the start.
+local function stand(child: Instance, strips: { any }): boolean
+	for _, s in strips do
+		if s.area ~= child.Name or s.area == "" then
+			continue
+		end
+		local floor = child:FindFirstChild("Floor")
+		if not floor or not floor:IsA("BasePart") then
+			return false
+		end
+		local model = container("Stand")
+		child:Clone().Parent = model
+		;(model.PrimaryPart :: BasePart).CFrame = CFrame.new(floor.Position + Vector3.new(0, floor.Size.Y / 2, 0))
+		S.stands[child.Name] = S.rules.stand(s, math.max(floor.Size.X, floor.Size.Z) / 2)
+		S.stands[child.Name].model = model
+		-- Where a flight ends it often began as well, a place on the way lies only there.
+		return s.visit == true
+	end
+	return false
+end
 function S:Open(o: any)
 	if open then
 		open.strips, open.distance = o.strips, o.distance
-		open.land = S.rules.around(o.strips, S.place)
+		for _, s in o.strips do
+			local old = S.stands[s.area]
+			if old then
+				S.stands[s.area] = S.rules.stand(s, old.reach)
+				S.stands[s.area].model = old.model
+			end
+		end
+		open.land = S.rules.around(o.strips, S.place, S.stands)
 		-- A strip may have moved, so the land ahead is drawn anew.
 		for index, piece in pieces do
 			piece.model:Destroy()
@@ -457,7 +485,7 @@ function S:Open(o: any)
 		return
 	end
 	open = o
-	S.place, open.land = nil, o.strips
+	S.place, S.stands, open.land = nil, {}, o.strips
 	local a = air()
 	S.before = { clock = Lighting.ClockTime, ambient = Lighting.OutdoorAmbient, exposure = Lighting.ExposureCompensation, air = { Color = a.Color, Decay = a.Decay, Density = a.Density, Haze = a.Haze } }
 	local map = workspace:WaitForChild("Map")
@@ -489,7 +517,7 @@ function S:Open(o: any)
 		end
 		if child.Name == "City" then
 			town(child, o.at)
-		elseif not child:IsA("BasePart") and child:FindFirstChild("Floor") then
+		elseif not stand(child, o.strips) and not child:IsA("BasePart") and child:FindFirstChild("Floor") then
 			local copy = child:Clone()
 			copy.Parent = model
 			local floor = child:FindFirstChild("Floor")
@@ -504,7 +532,7 @@ function S:Open(o: any)
 	end
 	-- No hill may come up through the floors of the place it starts from.
 	S.place = S.rules.place(rooms)
-	open.land = S.rules.around(o.strips, S.place)
+	open.land = S.rules.around(o.strips, S.place, S.stands)
 	;(model.PrimaryPart :: BasePart).CFrame = o.at
 	model.Parent = folder
 	home = { model = model, at = CFrame.identity }
@@ -527,6 +555,10 @@ function S:Close()
 		pieces[index] = nil
 	end
 	leaveTown()
+	for _, one in S.stands do
+		one.model:Destroy()
+	end
+	S.stands = {}
 	if home then
 		home.model:Destroy()
 		home = nil
@@ -596,6 +628,13 @@ function S:Draw(p: any, dt: number)
 			home.model:PivotTo(world)
 		end
 	end
+	for _, one in S.stands do
+		local close = math.abs(one.middle - p.x) < 2600
+		one.model.Parent = if close then folder else nil
+		if close then
+			one.model:PivotTo(world * CFrame.new(one.side, 0, -one.middle))
+		end
+	end
 	local city = S.town
 	if city then
 		if p.x > 7000 then
@@ -642,7 +681,7 @@ function S:Init(cfg: any, ctx: any)
 	S.models = ctx.systems["world/models"]
 	S.baked = ctx.systems["core/baked"]
 	S.Struck = ctx.shared["core/signal"].new()
-	S.gloom = 0
+	S.gloom, S.stands = 0, {}
 	folder = Instance.new("Folder")
 	folder.Name = "Passing"
 	folder.Parent = workspace

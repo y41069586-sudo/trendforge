@@ -1048,6 +1048,18 @@ local function open(path: string, keeps: boolean?)
 		assert(node, "There is no server module " .. id)
 		loaded[node] = {}
 	end
+	-- Other values for systems, before anything runs. A scenario of an approved core
+	-- begins as the core began, also in a whole game that begins elsewhere.
+	function world.begin(from: { [string]: { [string]: any } }?)
+		local list = env.require(services.ReplicatedStorage:FindFirstChild("Trendforge"):FindFirstChild("Config"))
+		for id, values in from or {} do
+			for key, value in values do
+				if list.systems[id] then
+					list.systems[id][key] = value
+				end
+			end
+		end
+	end
 	function world.boot()
 		for _, script in services.ServerScriptService:GetDescendants() do
 			if data[script].class == "Script" then

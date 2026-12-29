@@ -254,3 +254,48 @@ test("the grown game passes every check", () => {
   assert.deepEqual(findings, []);
   assert.equal(scenarios, 6);
 });
+
+test("a core that begins in the air may begin on the ground in the whole game, its scenarios begin as before", () => {
+  const pilot = fileURLToPath(
+    new URL("../concepts/beweis/pilot/kern", import.meta.url),
+  );
+  const core = coreOf(pilot);
+  const more = structuredClone(core.spec);
+  const deck = more.systems.find((s) => s.id === "vehicle/deck")!;
+  Object.assign(deck.config, { aloft: 0, distance: 44000, stay: true });
+  const rock = more.world!.rooms.find((r) => r.id === "Rock")!;
+  rock.area!.role = "landmark";
+  const next = graft(more, core);
+  assert.deepEqual(lostFrom(core, next), []);
+  const now = next.systems.find((s) => s.id === "vehicle/deck")!.config;
+  assert.equal(now.aloft, 0);
+  assert.equal(now.distance, 44000);
+  assert.equal(
+    next.world!.rooms.find((r) => r.id === "Rock")!.area!.role,
+    "landmark",
+  );
+  assert.deepEqual(next.scenarios![0].from, {
+    "vehicle/deck": { aloft: 6, distance: 26000 },
+  });
+  // A switch of the core may get its line of the checklist, nothing else of it changes.
+  const button = (s: GameSpec) =>
+    (
+      s.systems.find((x) => x.id === "vehicle/deck")!.config.buttons as {
+        name: string;
+        check?: number;
+      }[]
+    )[0];
+  button(more).check = 1;
+  assert.equal(button(graft(more, core)).check, 1);
+  button(more).name = "OTHER";
+  assert.equal(button(graft(more, core)).name, "BATTERY");
+  assert.equal(button(graft(more, core)).check, undefined);
+  // How it flies stays what was approved.
+  deck.config.stall = 20;
+  assert.ok(lostFrom(core, more).some((l) => /stall/.test(l)));
+  assert.equal(
+    graft(more, core).systems.find((s) => s.id === "vehicle/deck")!.config
+      .stall,
+    62,
+  );
+});

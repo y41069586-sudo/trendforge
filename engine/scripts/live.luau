@@ -39,6 +39,19 @@ local quick = process.args[4] ~= nil
 for _, name in (process.args[4] or ""):split(",") do
 	quick = quick and name:match("^film:") ~= nil
 end
+-- Pictures of one scenario begin the way that scenario does.
+local only: number? = nil
+for _, name in (process.args[4] or ""):split(",") do
+	local n = tonumber((name:match("^act:(%d+)@") or name:match("^film:(%d+)@")) :: any)
+	only = if n and (not only or only == n) then n else -1
+end
+if only and only > 0 then
+	local near = path:match("^(.*)/[^/]*$") or "."
+	local list = near .. "/scenarios.json"
+	local file = process.env.SPEC or near .. "/../spec.json"
+	local all = if fs.isFile(list) then serde.decode("json", fs.readFile(list)) elseif fs.isFile(file) then serde.decode("json", fs.readFile(file)).scenarios else {}
+	world.begin(all[only] and all[only].from)
+end
 world.boot()
 local spawn = world.workspace:FindFirstChild("SpawnLocation")
 for i = 1, count do

@@ -40,7 +40,8 @@ export const coreRules = [
 ];
 export const growRules = [
   "The customer played the core and approved it. Build the rest of the game around it. The engine puts every part of core back exactly as it is, so do not plan to change it.",
-  "Take over every system, ability and area of the core with its values. Add systems, areas, abilities, extras, goals and what is sold. Values the core did not set may be set now. A list of the core may get longer at its end, such as one more machine or one more place on a round, what it has already stays.",
+  "Take over every system, ability and area of the core with its values. Add systems, areas, abilities, extras, goals and what is sold. Values the core did not set may be set now. A list of the core may get longer at its end, such as one more machine or one more place on a round, what it has already stays, only a field its rows left out may be set.",
+  "What a core begins with in the middle of things is yours to set: the whole game begins on the ground in front of it. For vehicle/deck that is aloft, home, board, distance and goals, for world/passing the legs. An area of the core that had the role start may become a place on the way.",
   "With story/chapters the story says what to do next and the mechanic of the core is told lead 0 by the engine. A step of kind wait listens to it: system custom/<name of its server module>, signal, and only for one thing of it. A missing ability names its server module like its id (long-grips is LongGrips) and says Done with the spot.",
 ];
 
@@ -207,6 +208,8 @@ function opened(was: Area, now: Area): Area {
   ];
   return {
     ...was,
+    // Where people began may become a place on the way, the whole game begins elsewhere.
+    ...(was.role === "start" ? { role: now.role } : {}),
     ...(was.set ? { set } : {}),
     ...(was.spots ? { spots: { ...now.spots, ...was.spots } } : {}),
     ...(was.building
@@ -220,23 +223,80 @@ function opened(was: Area, now: Area): Area {
   };
 }
 /**
+ * How long a flight is, where it starts and ends and what lies below belongs to the
+ * way around a core, not to how it feels: a core begins in the middle of things, the
+ * whole game on the ground in front of it.
+ */
+const frame: Record<string, string[]> = {
+  "vehicle/deck": ["aloft", "home", "board", "distance", "goals"],
+  "world/passing": ["legs"],
+};
+/** What the core began with and the whole game does not, for the scenarios of the core. */
+function began(core: GameSpec, now: GameSpec) {
+  const from: Record<string, Record<string, unknown>> = {};
+  for (const [id, keys] of Object.entries(frame))
+    for (const key of keys) {
+      const at = ["systems", id, "config", key];
+      const [was, is] = [valueAt(core, at), valueAt(now, at)];
+      if (
+        was !== undefined &&
+        is !== undefined &&
+        JSON.stringify(was) !== JSON.stringify(is)
+      )
+        (from[id] ??= {})[key] = was;
+    }
+  return Object.keys(from).length ? from : undefined;
+}
+/**
  * What an approved value may become in the whole game. A list grows, a third
  * machine joins the two, but nobody touches the ones that were played. And once
  * a story tells people what to do, the mechanic no longer does.
  */
-function grown(at: At, value: unknown, now: unknown, spec: GameSpec): unknown {
+function grown(
+  at: At,
+  value: unknown,
+  now: unknown,
+  spec: GameSpec,
+  core: GameSpec,
+): unknown {
+  if (at[0] === "scenarios" && at.length === 2) {
+    const from = began(core, spec);
+    return from ? { ...(value as object), from } : value;
+  }
   if (at[0] === "world" && at[1] === "rooms" && at[3] === "area" && now)
     return opened(value as Area, now as Area);
   if (at.length !== 4 || at[2] !== "config") return value;
+  if (
+    at[0] === "systems" &&
+    now !== undefined &&
+    frame[String(at[1])]?.includes(String(at[3]))
+  )
+    return now;
   if (
     at[0] === "custom" &&
     at[3] === "lead" &&
     spec.systems.some((s) => s.id === "story/chapters")
   )
     return 0;
-  return Array.isArray(value) && Array.isArray(now) && now.length > value.length
-    ? [...(value as unknown[]), ...(now as unknown[]).slice(value.length)]
-    : value;
+  if (!Array.isArray(value) || !Array.isArray(now)) return value;
+  // A row that was played keeps every value it had. A field the core left out may be
+  // set now, such as the line of the checklist a switch belongs to.
+  const row = (was: unknown, is: unknown) =>
+    was &&
+    is &&
+    typeof was === "object" &&
+    typeof is === "object" &&
+    Object.entries(was).every(
+      ([k, v]) =>
+        JSON.stringify(v) ===
+        JSON.stringify((is as Record<string, unknown>)[k]),
+    )
+      ? is
+      : was;
+  return [
+    ...(value as unknown[]).map((was, i) => row(was, (now as unknown[])[i])),
+    ...(now as unknown[]).slice(value.length),
+  ];
 }
 /** Puts the approved parts into a game built on top of them. */
 export function graft(spec: GameSpec, core: Core): GameSpec {
@@ -244,7 +304,7 @@ export function graft(spec: GameSpec, core: Core): GameSpec {
   for (const at of core.at) {
     const before = valueAt(core.spec, at);
     if (before === undefined) continue;
-    const value = grown(at, before, valueAt(spec, at), spec);
+    const value = grown(at, before, valueAt(spec, at), spec, core.spec);
     let here = next as Record<string, unknown> | unknown[];
     let there: unknown = core.spec;
     for (const [i, step] of at.entries()) {
@@ -307,7 +367,7 @@ export const lostFrom = (core: Core, spec: GameSpec) =>
   broken({ what: "core", at: core.at }, core.spec, spec)
     .filter((at) => {
       const now = valueAt(spec, at);
-      const may = grown(at, valueAt(core.spec, at), now, spec);
+      const may = grown(at, valueAt(core.spec, at), now, spec, core.spec);
       return JSON.stringify(may) !== JSON.stringify(now);
     })
     .map((at) => "The approved core changed at " + spell(at));
