@@ -467,6 +467,33 @@ local function heeds(word: any): boolean
 	end
 	return heed.stops and now < heed.at + 6 and stop
 end
+-- A seat that rolls by itself names the message that steers it. They aim for what the
+-- game shows (SteerTo) and catch what sways (Lean) the earlier the more careful they are.
+local wheels: { [any]: { x: number, at: number, eye: number } } = {}
+local function steers(who: any): boolean
+	local seat = who.Character:FindFirstChildOfClass("Humanoid").SeatPart
+	local topic = seat and seat:GetAttribute("Rolls")
+	if type(topic) ~= "string" then
+		return false
+	end
+	local hand = wheels[who] or { x = 0, at = 0, eye = between(-0.15, 0.15) }
+	wheels[who] = hand
+	if world.now >= hand.at then
+		-- Nobody sees and moves at once.
+		hand.at = world.now + (if careful then between(0.2, 0.35) else between(0.25, 0.6))
+		hand.eye = math.clamp(hand.eye + between(-0.1, 0.1), -0.25, 0.25)
+		local lean = tonumber(who:GetAttribute("Lean")) or 0
+		local much = if hasty then 2 elseif careful then 0.5 else 0.7
+		hand.x = if math.abs(lean) > much then lean * 1.6 else (tonumber(who:GetAttribute("SteerTo")) or 0) + hand.eye
+		hand.x = math.clamp(hand.x, -1, 1)
+		if who == p then
+			seat.SteerFloat = hand.x
+		else
+			world.tell(who, topic, { x = hand.x })
+		end
+	end
+	return true
+end
 local wallet: { number } = {}
 local goals: { { at: number, what: string } } = {}
 local same, since, stuck = "", 0, { seconds = 0, goal = "", at = 0 }
@@ -702,6 +729,13 @@ while world.now - begin < longest do
 		else
 			world.run(1)
 		end
+		continue
+	end
+	if steers(p) then
+		for _, friend in friends do
+			steers(friend)
+		end
+		world.run(0.25)
 		continue
 	end
 	-- Whoever sat down looks around for a moment and gets up again.

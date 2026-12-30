@@ -91,16 +91,20 @@ export const toastSparks: Sparks = {
   best: [
     {
       n: 1,
+      keeps:
+        "Der Toast ist die Figur selbst, seine Butter ist Kleber und Leben",
       because:
         "Freunde streiten, ob man für einen Sprung Butter opfert oder sich dreht",
     },
     {
       n: 2,
+      keeps: "Die Küche erwacht, sobald jemand Hunger auf den Toast hat",
       because:
         "Der Freund als Hand greift nach dem falschen Brötchen und alle halten die Luft an",
     },
     {
       n: 5,
+      keeps: "Aus jedem verlorenen Toast wird eine Stufe",
       because:
         "Man erzählt, dass man selbst die Leiter war, über die alle entkommen sind",
     },

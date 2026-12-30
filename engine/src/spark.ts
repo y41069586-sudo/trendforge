@@ -98,6 +98,9 @@ const Sparks = z.strictObject({
     .array(
       z.strictObject({
         n: z.int().min(1).describe("Place in sparks, from 1"),
+        keeps: line(15, 200).describe(
+          "Which word of the customer this is made of, in their word, and where one meets it in the spark",
+        ),
         because: line(30, 260).describe(
           "What people do with each other or tell afterwards that no other game gives them",
         ),
@@ -224,10 +227,12 @@ export function reviewSparks(
     const asked = terms(wish.said.join(". ").replace(thinking, ", ")).want;
     if (asked.length)
       best.forEach((b, i) => {
-        const has = wordsOf(whole(chosen[i]));
+        // Chalk, a register and a bell are a school without saying the word, so it
+        // is said here. Whether it is true is up to the critic who reads both.
+        const has = wordsOf(b.keeps);
         if (!has.some((w) => asked.some((a) => related(a, w))))
           findings.push(
-            `best.${i}: nothing the customer named is left in spark ${b.n}`,
+            `best.${i}.keeps: names nothing the customer asked for in spark ${b.n}`,
           );
       });
   }

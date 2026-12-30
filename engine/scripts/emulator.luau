@@ -876,6 +876,7 @@ local function open(path: string, keeps: boolean?)
 			end
 		end,
 	}
+	special.VehicleSeat = special.Seat
 	special.Workspace = {
 		BulkMoveTo = function(_, list, frames)
 			assert(#list == #frames, "BulkMoveTo needs as many frames as parts")

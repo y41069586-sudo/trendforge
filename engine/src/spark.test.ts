@@ -99,9 +99,24 @@ test("what everybody says first, twins and other wishes are sent back", () => {
         hands: "Mit der Nase zielen und im richtigen Moment niesen",
         picture: "Ein Astronaut saust rückwärts an der Sonne vorbei",
       });
+      a.best[0].keeps = "Der Astronaut niest und saust durch den Weltraum";
     }),
-    /nothing the customer named/,
+    /names nothing the customer asked for/,
   );
+});
+
+test("a school may be chalk and a register without the word school", () => {
+  const answer = structuredClone(toastSparks);
+  Object.assign(answer.sparks[answer.best[0].n - 1], {
+    law: "Solange die Kreide kratzt, darfst du dich bewegen, bei Stille nicht",
+    hands: "Zum nächsten Pult schleichen und erstarren",
+    picture: "Dreißig leere Stühle und ein viel zu langer Arm an der Tafel",
+  });
+  answer.best.forEach((b) => {
+    b.keeps = "Die Schule: Kreide, Pulte und die Lehrerin an der Tafel";
+  });
+  const school = { said: ["Ein Horrorspiel in einer Schule"] };
+  assert.deepEqual(reviewSparks(answer, school).findings, []);
 });
 
 test("a law has to be felt in the concept", () => {
