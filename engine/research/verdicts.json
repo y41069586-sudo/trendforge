@@ -547,6 +547,20 @@
       "rule": "A game has one name, in the language players read, on the sign, the start screen and every loading screen.",
       "for": ["concept", "critic"],
       "check": "two pictures of its own go into the game and keep what was set"
+    },
+    {
+      "id": "next-thing-in-sight",
+      "said": "I carry things home again and again and nothing says what for: no counter, no reward, no next goal.",
+      "rule": "From the first minute on a bar says what comes next and how far it is, and it only ever grows. It names a thing one can want, never only a number.",
+      "for": ["concept", "map", "critic"],
+      "check": "work without a next thing in sight is found"
+    },
+    {
+      "id": "hands-before-beams",
+      "said": "The camera stood inside a lamp and my back hid what I was working on.",
+      "rule": "Whoever works sees their hands and the thing. No lamp, beam or back stands between the camera and what matters, also in a moment everybody shares.",
+      "for": ["map", "critic"],
+      "check": "a wide view that ends in a beam gives way to the hands"
     }
   ]
 }

@@ -15,3 +15,4 @@ for x in "b1 park" "p2 pilot" "r2 restaurant" "a5 ameise"; do set -- $x; mkdir -
 - **Zustand:** `python3 $S/ev.py 60 b1 p2 r2`. **Frage lesen:** `fd.py`, Bilder `dir.py <bau> <frage> 480`, groß `pk.py <bau> 760 <bild> …`. **Antworten:** `a.py <bau> <antwort.json>`, Kritik an allen Bildern `wc.py`.
 - **Film:** `film/srun.sh`, `film/ren.sh`, dann `critf.py` für den Kritiker, danach `node scripts/keep.ts <bau> concepts/beweis/<spiel> <film.mp4>`.
 - **Restaurant ausprobieren ohne ganzen Bau:** `node $S/kf/mk.mjs $B/restaurant/stand/mit-fisch.json $S/rt`, dann `check-scenarios.luau` und `str.sh`.
+- **Film über GitHub (schneller, kostenlos, solange das Repo öffentlich ist):** `engine/film-job.json` ausfüllen und pushen, dann zeichnen zwanzig Rechner zugleich. Stand mit `gh.sh`, holen mit `ghget.sh <lauf> <name> <ordner>`, Übersicht mit `gfs.py <name>`, Zeitleiste eines Laufs mit `tl.py`, Fehlersuche mit `dbg.sh`.

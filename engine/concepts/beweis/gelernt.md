@@ -77,3 +77,6 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Es spricht immer nur eine Warnung, und niemand redet in den Titel hinein.
 - Ein Spiel heißt überall gleich. Auf dem Schild stand Englisch, beim Laden Deutsch.
 - Filme zeichnen zwanzig kostenlose GitHub-Rechner zugleich, statt Stunden auf einem (`.github/workflows/engine-film.yml`, Start über `film-job.json`).
+- Der Balken links oben nennt, was man als Nächstes bekommt und wie weit es ist. Vorher trug man Sachen, ohne zu wissen, wofür.
+- Lampen, Rücken und getragene Dinge stehen der Kamera nicht mehr im Weg, auch nicht im gemeinsamen Moment am Tisch.
+- Wer allein ist und Hilfe ruft, schafft es ohne den perfekten Takt. Der Test-Spieler hing vorher mehr als eine Minute fest.
