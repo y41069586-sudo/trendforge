@@ -561,6 +561,13 @@
       "rule": "Whoever works sees their hands and the thing. No lamp, beam or back stands between the camera and what matters, also in a moment everybody shares.",
       "for": ["map", "critic"],
       "check": "a wide view that ends in a beam gives way to the hands"
+    },
+    {
+      "id": "the-verb-is-the-game",
+      "said": "I wanted to run a restaurant. I only cook in it: nothing to buy, no menu, no prices.",
+      "rule": "What the verb of the wish says is what players do. Who runs a place decides about it: what is offered, what it costs, what is bought next.",
+      "for": ["concept", "critic"],
+      "check": "who wants to run a place decides something in it"
     }
   ]
 }

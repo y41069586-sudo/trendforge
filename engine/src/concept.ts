@@ -202,6 +202,10 @@ const count: Record<string, number> = {
 };
 const forShop =
   /^(?:shops?|laden|läden|stores?|k[aä]uf\w*|verkauf\w*|robux|monetari\w*|bezahl\w*|purchases?|payments?)$/;
+const running =
+  /(?<![\p{L}])(?:führ(?:e|en|st|t)|leiten?|leitet|betreib\p{L}*|verwalt\p{L}*|(?:run|manage|own)(?:s|ning)? (?:a|an|my|our|the|your))(?![\p{L}])/iu;
+const deciding =
+  /entscheid|wähl|aussuch|bestimm|preis|einkauf|kauf|speisekarte|menü|einstell|anheuer|decide|choose|pick|price|\bbuy|menu|hire/iu;
 const forFear = /^(?:horror|grusel\w*|scary|creepy|jumpscares?|angst)$/;
 const forFight =
   /^(?:kampf|kämpf\w*|kämpfe|gewalt|waffen?|fight\w*|combat|weapons?|violence)$/;
@@ -404,6 +408,15 @@ export function reviewConcept(
       findings.push(
         `wishes.${i}.wish: "${c.wishes[i].wish}" is not what the customer wrote. Quote exactly`,
       );
+  // Whoever runs a place decides something. Without it only the work is left of
+  // the wish, and "they run it together" repeats the sentence.
+  if (running.test(said)) {
+    const at = c.wishes.findIndex((w) => running.test(w.wish));
+    if (at >= 0 && !deciding.test(c.wishes[at].how))
+      findings.push(
+        `wishes.${at}.how: the customer wants to run something. Say what players decide themselves, like what is on the menu, what it costs, what is bought or who is hired`,
+      );
+  }
   const quoted = quotes.join(" ").split(" ");
   const lost = [...l.want, ...l.no].filter((w) =>
     w.split("-").some((part) => !quoted.includes(part)),
@@ -594,6 +607,7 @@ const rules = [
   "Write every text in the language of the customer. Short, concrete sentences, nothing a poster would say.",
   "Name things, numbers and movements. 'Exciting adventures' is an error, 'the egg cracks if you land hard' is right.",
   "Quote each wish of the customer exactly and say what becomes of it. A wish also holds if you would do it differently, what they rule out is not in the game.",
+  "What the verb of the wish says is what players do. Who runs a restaurant decides about it, who only cooks in it does not run it.",
   "Mechanics, structure and pace of a named game may come close. Names, figures, texts and map are new, and no text mentions a real game.",
   "Nobody pays to win. Random paid items need open odds, avoid them.",
   "Be honest about what has to be written. An idea may need new code, but the core must be testable in a small place first.",

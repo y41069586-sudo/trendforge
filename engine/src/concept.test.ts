@@ -180,6 +180,30 @@ test("no wish is dropped silently and none is invented", () => {
   assert.match(said(climb, english), /language of the customer \(English\)/);
 });
 
+test("who wants to run a place decides something in it", () => {
+  const run = (wish: string, how: string) =>
+    said(
+      but(plus(climb, wish), (c) => {
+        c.wishes[c.wishes.length - 1].how = how;
+      }),
+      { said: [...toast.wish.said, wish] },
+    );
+  const wish = "Ein kleines Restaurant, das ich mit Freunden führe";
+  assert.match(
+    run(wish, "Eins bis vier Köche führen es zusammen."),
+    /what players decide themselves/,
+  );
+  assert.doesNotMatch(
+    run(wish, "Jeden Abend wählt ihr drei Gerichte und ihren Preis."),
+    /what players decide themselves/,
+  );
+  // Running away is no running of a place.
+  assert.doesNotMatch(
+    run("Man rennt weg", "Der Toaster kommt näher."),
+    /what players decide themselves/,
+  );
+});
+
 test("the number of players is what the customer said", () => {
   const players = (wish: string, min: number, max: number) =>
     said(
