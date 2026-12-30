@@ -110,6 +110,8 @@ const extra = people.flatMap(({ at, big = 1, waves = false }, i) =>
       cframe: [...spot, ...[0, 1, 2].flatMap((k) => own.map((o) => o[k]))],
       color: p.color,
       material: p.material ?? "SmoothPlastic",
+      // Whoever stands before the lens turns to glass.
+      ...(m.veils?.[i] && { clear: m.veils[i] }),
       shape: p.form === "egg" ? "Egg" : shape,
     };
   }),

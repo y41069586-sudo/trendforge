@@ -13,7 +13,7 @@ type Lead = { part: BasePart, back: CFrame, now: CFrame }
 export type Rig = {
 	model: Instance, root: BasePart, name: string, figure: any, way: string,
 	parts: { MeshPart }, frames: { CFrame }, masters: { Master }, old: { BasePart },
-	scale: number, tall: number, act: string, own: string, since: number, step: number, fast: number,
+	scale: number, born: number, tall: number, act: string, own: string, since: number, step: number, fast: number,
 	last: Vector3, seed: number, from: any, pose: any, turned: number,
 	light: boolean, coat: string?, press: number, still: boolean, driven: boolean, hidden: number, nextTry: number, met: number, count: number,
 	yaw: number, pitch: number, nod: number,
@@ -212,6 +212,11 @@ local function frame(rig: Rig, pose: any): CFrame
 end
 -- Games sit somebody down or let them walk by turning the parts of the draft. The
 -- figure turns its own joints by the same angles, so a thigh bends at the hip.
+-- Games shrink and grow what they made with ScaleTo. The mesh may come in while
+-- the thing is tiny, so its size always counts from the model as it is now.
+local function grown(model: Instance): number
+	return if model:IsA("Model") then model:GetScale() else 1
+end
 local function led(rig: Rig): CFrame?
 	local lead = rig.lead
 	if not lead then
@@ -267,6 +272,7 @@ local function led(rig: Rig): CFrame?
 end
 local function place(rig: Rig, parts: { BasePart }, frames: { CFrame })
 	local pose = rig.pose
+	rig.scale = rig.born * grown(rig.model)
 	local base = led(rig)
 	if base then
 		for i, master in rig.masters do
@@ -463,7 +469,7 @@ function S:Dress(model: Instance, name: string, options: any): Rig?
 	since = os.clock()
 	local root = o.root or (model :: any).PrimaryPart
 	-- What is far away right now does not load its large mesh at all.
-	local light = root ~= nil and not o.loose and small(name, o.scale or 1, root.Position, false)
+	local light = root ~= nil and not o.loose and small(name, (o.scale or 1) * grown(model), root.Position, false)
 	local own = name .. (if light then "_far" else "")
 	local list = mastersOf(own, o.coat)
 	if not list or not root or not model.Parent and not o.loose or rigs[o.key or model] then
@@ -473,7 +479,7 @@ function S:Dress(model: Instance, name: string, options: any): Rig?
 	local seed = (math.abs(root.Position.X * 1.7 + root.Position.Z * 0.9) + #name) % 20
 	local rig: Rig = {
 		model = model, root = root, name = name, figure = figure, way = S.rules.way(figure.bones),
-		parts = {}, frames = {}, masters = list, old = o.old or {}, scale = o.scale or 1, tall = figure.tall,
+		parts = {}, frames = {}, masters = list, old = o.old or {}, scale = (o.scale or 1) * grown(model), born = o.scale or 1, tall = figure.tall,
 		act = "idle", own = "", since = os.clock(), step = seed, fast = 0, last = root.Position, seed = seed,
 		from = nil, pose = nil, turned = 0, press = 0, still = o.still == true, driven = o.driven == true,
 		light = light, coat = o.coat, hidden = 0, nextTry = os.clock() + 2 + seed / 4, met = 0, count = 0,

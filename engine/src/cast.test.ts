@@ -101,6 +101,16 @@ test("people drawn out of balls and tubes for the code of a game are sculpted", 
     ...side(1),
   ] as never[];
   assert.ok(isPerson(waiting));
+  // A tall man in a tall hat is still somebody, a heap of things is not.
+  const larger = (waiting as string[]).map((l) => {
+    const [form, at, size, ...rest] = l.split("|");
+    const by = (t: string) => t.split(",").map((v) => Number(v) * 1.45);
+    return [form, by(at).join(), by(size).join(), ...rest].join("|");
+  });
+  const hat = "round|0,8.9,0|1.7,2,1.7|1c222c|Fabric";
+  assert.ok(isPerson([...larger, hat] as never[]));
+  const heap = "round|0,1,0|9,1,9|1c222c|Fabric";
+  assert.ok(!isPerson([...larger, hat, heap] as never[]));
   // A lamp with two small bulbs on two legs has no face and no arms.
   assert.ok(!isPerson(waiting.slice(0, 2)));
   assert.ok(

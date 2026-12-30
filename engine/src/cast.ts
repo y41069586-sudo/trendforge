@@ -189,8 +189,10 @@ export function placeOf(lines: readonly Line[]) {
  */
 export function isPerson(lines: readonly Line[]) {
   const parts = partsOf(lines);
-  const { high } = sizeOfModel(lines);
-  if (high < 2 || high > 9 || parts.length < 10) return false;
+  const { high, wide } = sizeOfModel(lines);
+  if (high < 2 || high > 12 || parts.length < 10) return false;
+  // Nearly as wide as high is a pile of teddy bears, not somebody.
+  if (wide > high * 0.85) return false;
   const low = Math.min(...parts.map((p) => p.offset[1] - p.size[1] / 2));
   const soft = parts.filter((p) => /^(ball|egg|round)$/.test(p.form ?? ""));
   const pair = (from: number, to: number) =>

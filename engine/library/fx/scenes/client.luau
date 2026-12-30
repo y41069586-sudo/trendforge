@@ -277,7 +277,7 @@ local function run(scene: any, o: any)
 				if model.PrimaryPart then
 					(model.PrimaryPart :: BasePart).CFrame = if a.shown then at else away
 				end
-				actor.rig.scale = a.scale
+				actor.rig.born = a.scale
 				S.figures:Draw(actor.rig, S.figures:Posed(actor.rig, a, t))
 				S.figures:Hide(actor.rig, if a.shown then 0 else 1)
 			else

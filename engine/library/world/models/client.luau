@@ -106,6 +106,23 @@ function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 			end
 		end
 	end
+	-- The back of a friend right before the lens fills it the same way.
+	for _, p in Players:GetPlayers() do
+		local body = p.Character
+		local root = body and body.PrimaryPart
+		if not body or not root or body == own then
+			continue
+		end
+		local off = root.Position - eye
+		local before = off:Dot(-way.Unit)
+		if before > 0 and before < math.min(long - 2.5, 6) and (off + way.Unit * before).Magnitude < 3 then
+			for _, one in body:GetDescendants() do
+				if one:IsA("BasePart") then
+					over[one] = true
+				end
+			end
+		end
+	end
 	-- Lamps and garlands right beside the lens fill half of the picture although
 	-- nothing stands behind them.
 	local ahead = workspace.CurrentCamera and workspace.CurrentCamera.CFrame.LookVector or -way.Unit

@@ -102,8 +102,11 @@ return function(world: any, emulator: any)
 	end
 	-- What the client added to the world is only there for one player.
 	-- `eye` is where the picture is taken from.
+	-- How much of everybody the game hides from this camera.
+	local veils = {}
 	local function read(eye: any?): ({ any }, { any }, { any })
 		local parts, bodies, tags, lights = {}, {}, {}, {}
+		table.clear(veils)
 		-- A button in the look of Roblox, for games that do not draw their own.
 		local plain = if client then client.offer() else nil
 		if plain and plain.Style == emulator.roblox.Enum.ProximityPromptStyle.Default then
@@ -179,6 +182,7 @@ return function(world: any, emulator: any)
 				-- Whoever is a creature is drawn by the game, not as an avatar.
 				if item.Name == "HumanoidRootPart" and not (who and who:GetAttribute("Creature")) and (not eye or (head - eye).Magnitude > 2.2) then
 					table.insert(bodies, pose(item.CFrame))
+					table.insert(veils, round(item.LocalTransparencyModifier or 0))
 				end
 				-- What they hold belongs to the game, the avatar comes from Roblox.
 				if item.Parent.Name ~= "Weapon" then
@@ -334,6 +338,7 @@ return function(world: any, emulator: any)
 			parts = parts,
 			drawings = if next(drawings) then drawings else nil,
 			people = if shot.first or #bodies == 0 then nil else bodies,
+			veils = if #veils == 0 then nil else table.clone(veils),
 			strides = if shot.first then nil else shot.strides,
 			tags = if bare then {} else tags,
 			lights = lights,

@@ -89,3 +89,6 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Menschen sind Roblox-Charaktere: eckiger Körper, Arme und Beine mit Gelenk, gezeichnetes Gesicht. Vorher waren sie rund wie Puppen. Rund bleiben nur Statuen, Puppen und Monster.
 - Die eigenen Hände greifen dahin, wo man arbeitet: Teig falten, Kurbel halten, Schalter drücken. Vorher bewegte sich nur das Ding.
 - Bei der Arbeit sieht man aus den eigenen Augen statt über die Schulter, und die Maschine davor bleibt ganz zu sehen.
+- Auch Leute mit hohem Hut erkennt die Engine jetzt als Menschen. Der Hafenmeister im Restaurant war vorher aus runden Formen gebaut.
+- Was ein Spiel klein und wieder groß macht, behält seine Größe. Vorher wurde eine Bank an der Tür 87 Studs groß und verschluckte den Raum.
+- Der Rücken eines Mitspielers vor der Kamera wird durchsichtig.

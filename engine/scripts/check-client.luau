@@ -656,6 +656,31 @@ for _, rig in if people and own then people.rigs else {} do
 	own.CFrame = back
 end
 assert(not blind, `{blind} looks past somebody who stands right in front`)
+-- A game may shrink a thing before its mesh comes in. Grown again it has its own size.
+local kit = client.system("world/models")
+for _, rig in if people and kit and own then people.rigs else {} do
+	if not kit.book[rig.name] or not people:Has(rig.name) then
+		continue
+	end
+	local tiny = kit:Make(rig.name, {})
+	tiny:ScaleTo(0.02)
+	tiny:PivotTo(own.CFrame * r.CFrame.new(0, 0, -8))
+	tiny.Parent = world.workspace
+	for _ = 1, 20 do
+		world.run(0.1)
+	end
+	tiny:ScaleTo(1)
+	world.run(0.1)
+	local widest = 0
+	for _, part in tiny:GetDescendants() do
+		if part:IsA("MeshPart") then
+			widest = math.max(widest, part.Size.X, part.Size.Y, part.Size.Z)
+		end
+	end
+	tiny:Destroy()
+	assert(widest < people:Span(rig.name) * 1.5 + 1, `{rig.name} is {math.floor(widest)} studs large after it was small`)
+	break
+end
 if client.no_meshes and shelf then
 	if uploaded then
 		assert(sculpted > 0 and client.uploaded > 0, "Uploaded figures do not show")
