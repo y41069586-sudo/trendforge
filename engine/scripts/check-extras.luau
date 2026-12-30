@@ -193,6 +193,46 @@ if perks and shop then
 	end
 end
 
+-- Rolling: what is drawn is kept, worn and pays, nobody draws faster than allowed
+-- and the lucky roll comes when the window says so.
+local draws = config.systems["economy/rolls"]
+if draws then
+	local system = world.system("economy/rolls")
+	local function roll(): boolean
+		world.skip(draws.rest)
+		if draws.price > 0 then
+			rich(q, draws.price)
+		end
+		return ask(q, "roll", {})
+	end
+	assert(not ask(q, "wear", { key = "nobody has this" }), "Something can be worn that nobody found")
+	assert(roll(), "The first roll is refused")
+	assert(not ask(q, "roll", {}), "One can roll without a rest")
+	local first = save:Get(q).rolls
+	assert(first.count == 1 and first.wears, "The first find is not put on")
+	local rarest = system.list[1]
+	if not first.found[rarest.key] then
+		assert(not ask(q, "wear", { key = rarest.key }), "Something can be worn that was not found")
+	end
+	for _ = 2, 12 do
+		assert(roll(), "A roll is refused after the rest")
+	end
+	local after = save:Get(q).rolls
+	assert(after.count == 12, "Rolls are counted wrong")
+	local all, best = 0, nil
+	for key, n in after.found do
+		all += n
+		local kind = system.rules.find(system.list, key)
+		best = if not best or kind.odds > best.odds then kind else best
+	end
+	assert(all == 12, "A find is missing in the book")
+	assert(after.wears == best.key, "The rarest find is not worn")
+	assert(money:Factor(q, "Coins") >= math.min(best.coins, 10) - 0.01, "What is worn does not pay")
+	-- Back to plain earnings, what follows counts to the coin.
+	money:Boost(q, "rolls", 1)
+	evidence.rolls = after.count
+end
+
 -- Day, night and weather: every phase is announced, does what it says and ends.
 local day = config.systems["world/cycle"]
 if day then
@@ -261,7 +301,9 @@ if events then
 		if event.effect == "coins" then
 			assert(money:Factor(q, "Coins") >= math.min(event.factor, 10) - 0.01, "The event does not raise income")
 		elseif event.effect == "luck" then
-			assert(world.system("economy/collection").luck == event.factor, "The event brings no luck")
+			for _, id in { "economy/collection", "economy/rolls" } do
+				assert(not config.systems[id] or world.system(id).luck == event.factor, "The event brings no luck to " .. id)
+			end
 		else
 			assert(world.system("player/training").boost == event.factor, "The event brings no power")
 		end

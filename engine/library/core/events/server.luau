@@ -5,8 +5,12 @@ local function apply(event: any, on: boolean)
 	local systems = S.systems
 	if event.effect == "coins" and systems["economy/currency"] then
 		systems["economy/currency"]:Boost("all", "event", factor)
-	elseif event.effect == "luck" and systems["economy/collection"] then
-		systems["economy/collection"]:Luck(factor)
+	elseif event.effect == "luck" and (systems["economy/collection"] or systems["economy/rolls"]) then
+		for _, id in { "economy/collection", "economy/rolls" } do
+			if systems[id] then
+				systems[id]:Luck(factor)
+			end
+		end
 	elseif event.effect == "power" and systems["player/training"] then
 		systems["player/training"]:Boost(factor)
 	end

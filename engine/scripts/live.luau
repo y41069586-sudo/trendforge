@@ -83,6 +83,17 @@ local reader = require("./reader")(world, emulator)
 local read = reader.read
 local client: any = nil
 local map = world.workspace:FindFirstChild("Map")
+-- Whoever is here has rolled a few times, the first one the most.
+local rolls = world.system("economy/rolls")
+if rolls and (process.args[4] or ""):find("window:", 1, true) then
+	for i, p in world.game:GetService("Players"):GetPlayers() do
+		for _ = 1, 30 // i do
+			world.skip(rolls.cfg.rest)
+			rolls:Roll(p)
+		end
+	end
+	world.run(0.2)
+end
 if not process.args[4] then
 	local parts = read()
 	fs.writeFile(target, serde.encode("json", { parts = parts }))

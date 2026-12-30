@@ -123,6 +123,46 @@ function planCycle(prompt: string, mood: Feeling, fights: boolean) {
   };
 }
 
+const drawing =
+  /(?<![\p{L}])(auras?|auren|rng|roll(?:s|ing)? for|w[uü]rfel(?:t|n) (?:um|für)|gacha|gl[uü]cks?r[aä]d|lucky wheel)(?![\p{L}])/iu;
+/** What is drawn where an idea speaks of auras or rolls: eleven, each rarer. */
+function planRolls(prompt: string) {
+  const text = prompt.normalize("NFKC").toLowerCase();
+  const said = text.match(drawing)?.[0];
+  if (
+    !said ||
+    new RegExp(
+      `(?:ohne|kein(?:e|en|em|er)?|no|without)(?: |-)+(?:[\\p{L}-]+,? +){0,4}${said}`,
+      "u",
+    ).test(text)
+  )
+    return undefined;
+  const list = [
+    ["Spark", 2, "ffe27a", "sparks", 1],
+    ["Breeze", 4, "b8f0e0", "sparks", 1.05],
+    ["Tide", 10, "4fc3ff", "ring", 1.1],
+    ["Moss", 25, "6fd06a", "sparks", 1.2],
+    ["Ember", 75, "ff7a3c", "flames", 1.35],
+    ["Frost", 250, "9fe4ff", "ring", 1.5],
+    ["Thunder", 1000, "ffe14a", "stars", 1.75],
+    ["Shadow", 4000, "5a4a7a", "smoke", 2],
+    ["Magma", 20000, "ff3b2e", "flames", 2.5],
+    ["Aurora", 100000, "7affc8", "stars", 3],
+    ["Eclipse", 1000000, "c07aff", "flames", 4],
+  ] as const;
+  return {
+    name: "Aura",
+    kinds: list.map(([name, odds, color, look, coins]) => ({
+      key: name.toLowerCase(),
+      name,
+      odds,
+      color,
+      look,
+      coins,
+    })),
+  };
+}
+
 /** What the idea itself says about each part: wanted, ruled out or nothing. */
 export function readWishes(prompt: string) {
   const text = prompt.normalize("NFKC").toLowerCase();
@@ -706,6 +746,8 @@ export function complete<
   if (!told && !spec.story?.length && !has("story/chapters") && earns) {
     const cycle = planCycle(prompt, mood, has("npc/foes"));
     if (cycle) add("world/cycle", cycle);
+    const rolls = planRolls(prompt);
+    if (rolls) add("economy/rolls", rolls);
   }
   const money =
     extras.shop ||

@@ -500,6 +500,7 @@ const systemOf: Partial<Record<(typeof parts)[number], string>> = {
   daily: "economy/rewards",
   events: "core/events",
   "day-night": "world/cycle",
+  "random-rolls": "economy/rolls",
   weather: "world/cycle",
   leaderboard: "meta/leaderboard",
   badges: "meta/badges",
