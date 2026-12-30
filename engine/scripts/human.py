@@ -466,6 +466,18 @@ def person(piece, tools):
 
     arm_bones = [("ArmL", arm_of(1)), ("ArmR", arm_of(-1))]
     leg_bones = [("LegL", lambda p: np.maximum(p[:, 1] - 2.56, -p[:, 0] + lean * 0.4)), ("LegR", lambda p: np.maximum(p[:, 1] - 2.56, p[:, 0] - lean * 0.4))]
+    # Whoever walks or sits down in the game bends the knees, statues need none.
+    KNEE = 1.5
+    bends = not sit and not piece.get("still")
+    if bends:
+        leg_bones = [("ShinL", lambda p: np.maximum(p[:, 1] - KNEE, -p[:, 0] + lean * 0.4)), ("ShinR", lambda p: np.maximum(p[:, 1] - KNEE, p[:, 0] - lean * 0.4)), *leg_bones]
+
+    def knee_caps(tone_, grow_):
+        """A round knee below the cloth, or a bent leg would be open in front."""
+        for s in (1, -1) if bends else ():
+            mid = knees[s] * V(1, 0, 1) + V(0, KNEE, 0)
+            T.piece(Field(lambda p, mid=mid: np.linalg.norm(p - mid, axis=1) - 0.175 - grow_, mid - 0.32, mid + 0.32), tone_, 90, 0.045, bone="LegL" if s > 0 else "LegR", lit={"plain": True})
+
     if sit:
         leg_bones = [("LegL", lambda p: np.maximum(p[:, 2] + 0.35, -p[:, 0])), ("LegR", lambda p: np.maximum(p[:, 2] + 0.35, p[:, 0]))]
     box = lambda *parts: (np.min([q.low for q in parts], axis=0) - 0.14, np.max([q.high for q in parts], axis=0) + 0.14)
@@ -823,6 +835,8 @@ def person(piece, tools):
         over = jacket or (top if top and not tucked else None)
         rise = 3.24 if not over else (over.get("hem", 2.56 if jacket else 2.72) if not sit else 2.62) + 0.1
         T.piece(Field(far, *box(legs[1], legs[-1])), denim, 1700, 0.036, [bottom, lambda p: p[:, 1] - rise if not sit else np.minimum(p[:, 1] - rise, p[:, 2] + 0.26)], hem=0.04, bones=leg_bones)
+        if low["wear"] != "shorts":
+            knee_caps(c * 0.92, 0.02)
         # Below the bones that turn stays something, so no gap opens.
         T.piece(Field(lambda p: np.maximum(torso(p) - 0.02, p[:, 1] - 3.0), torso.low, torso.high), c * 0.9, 120, 0.06)
         if not (jacket or skirt):
@@ -835,13 +849,14 @@ def person(piece, tools):
         tights = rgb(piece["tights"]) if piece.get("tights") else skin * V(1, 0.98, 0.96)
         for s, bone in ((1, "LegL"), (-1, "LegR")):
             cutoff = (lambda p: p[:, 1] - 2.3) if not sit else (lambda p: p[:, 2] + 0.7)
-            T.piece(Field(legs[s], legs[s].low - 0.02, legs[s].high + 0.02), tights, 420, 0.032, [cutoff], material="SmoothPlastic", bone=bone)
+            T.piece(Field(legs[s], legs[s].low - 0.02, legs[s].high + 0.02), tights, 420, 0.032, [cutoff], material="SmoothPlastic", bone=bone, bones=[("Shin" + bone[-1], lambda p: p[:, 1] - KNEE)] if bends else None)
+        knee_caps(tights, -0.012)
 
     # --------------------------------------------------------------------- shoes
     it = wear.get("boots") or wear.get("sneakers") or wear.get("heels") or wear.get("shoes") or {"wear": "shoes", "color": "22262d"}
     c, kind = rgb(it["color"]), it["wear"]
     sole = rgb(it.get("trim", {"sneakers": "f3f1ec", "boots": "2a211b"}.get(kind, "17181b")))
-    for s, bone in ((1, "LegL"), (-1, "LegR")):
+    for s, bone in ((1, "ShinL"), (-1, "ShinR")) if bends else ((1, "LegL"), (-1, "LegR")):
         ft = feet[s]
         g, heel = 0.0, 0.05 if kind != "heels" else 0.15
         at = lambda x, y, z: [ft[0] + s * x, ft[1] - 0.26 + y, ft[2] + z]
@@ -912,6 +927,7 @@ def person(piece, tools):
         "ArmR": (joints[-1][0] + move) * grow,
         "LegL": (V(0.25 * k, 2.78, 0.02) + move) * grow,
         "LegR": (V(-0.25 * k, 2.78, 0.02) + move) * grow,
+        **({"Shin" + n: ((knees[s] * V(1, 0, 1) + V(0, KNEE, 0)) + move) * grow for s, n in ((1, "L"), (-1, "R"))} if bends else {}),
     }
     return out, {b: np.round(v, 3).tolist() for b, v in spots.items()}
 

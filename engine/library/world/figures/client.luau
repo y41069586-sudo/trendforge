@@ -8,6 +8,8 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local S = {} :: any
 type Master = { bone: number, part: MeshPart, center: CFrame, size: Vector3 }
+-- A part of the draft and the way back from where it was drawn.
+type Lead = { part: BasePart, back: CFrame, now: CFrame }
 export type Rig = {
 	model: Instance, root: BasePart, name: string, figure: any, way: string,
 	parts: { MeshPart }, frames: { CFrame }, masters: { Master }, old: { BasePart },
@@ -15,6 +17,7 @@ export type Rig = {
 	last: Vector3, seed: number, from: any, pose: any, turned: number,
 	light: boolean, coat: string?, press: number, still: boolean, driven: boolean, hidden: number, nextTry: number, met: number, count: number,
 	yaw: number, pitch: number, nod: number,
+	lead: { [number]: Lead }?, trunk: number, led: boolean,
 }
 local figures: { [string]: any } = {}
 local masters: { [string]: { Master } | false } = {}
@@ -207,9 +210,73 @@ local function frame(rig: Rig, pose: any): CFrame
 	end
 	return CFrame.new(r[1] * k, r[2] * k, r[3] * k) * CFrame.fromOrientation(math.rad(r[4]), math.rad(r[5]), math.rad(r[6]))
 end
+-- Games sit somebody down or let them walk by turning the parts of the draft. The
+-- figure turns its own joints by the same angles, so a thigh bends at the hip.
+local function led(rig: Rig): CFrame?
+	local lead = rig.lead
+	if not lead then
+		return nil
+	end
+	for _, l in lead do
+		l.now = l.part.CFrame * l.back
+	end
+	local trunk = lead[rig.trunk]
+	local base = trunk.now:Inverse()
+	if not rig.led then
+		for _, l in lead do
+			local _, angle = (base * l.now):ToAxisAngle()
+			rig.led = rig.led or math.abs(angle) > 0.06
+		end
+		if not rig.led then
+			return nil
+		end
+	end
+	local out, drop = rig.frames, 0
+	for i, bone in rig.figure.bones do
+		local home = CFrame.new(bone.at[1], bone.at[2], bone.at[3])
+		if bone.parent > 0 then
+			local over = rig.figure.bones[bone.parent].at
+			home = out[bone.parent] * CFrame.new(bone.at[1] - over[1], bone.at[2] - over[2], bone.at[3] - over[3])
+		end
+		local l = lead[i]
+		if l and i ~= rig.trunk then
+			local over = lead[bone.parent] or trunk
+			local turned = (over.now:Inverse() * l.now).Rotation
+			home *= turned
+			local _, own = turned:ToAxisAngle()
+			if bone.role == "head" and math.abs(own) < 0.1 then
+				-- Nobody turns it, so it looks at who comes near like every other head.
+				home *= CFrame.fromOrientation(math.rad(rig.pitch), math.rad(rig.yaw), 0)
+			end
+			if bone.role == "leg" then
+				-- Whoever sits down sits as deep as the draft did, its hip may be lower.
+				local turn = base * l.now
+				local axis, angle = turn:ToAxisAngle()
+				if math.abs(angle) > 0.5 then
+					local t = turn.Position
+					local flat = t - axis * t:Dot(axis)
+					local pivot = flat / 2 + axis:Cross(flat) / (2 * math.tan(angle / 2))
+					local share = math.clamp((1 - math.cos(angle)) * 1.15, 0, 1)
+					drop = math.max(drop, (bone.at[2] * rig.scale - pivot.Y) * share)
+				end
+			end
+		end
+		out[i] = home
+	end
+	return trunk.now * CFrame.new(0, -drop, 0)
+end
 local function place(rig: Rig, parts: { BasePart }, frames: { CFrame })
 	local pose = rig.pose
-	local base = rig.root.CFrame * frame(rig, pose)
+	local base = led(rig)
+	if base then
+		for i, master in rig.masters do
+			local at = rig.frames[master.bone] * master.center
+			table.insert(parts, rig.parts[i])
+			table.insert(frames, base * CFrame.new(at.Position * rig.scale) * at.Rotation)
+		end
+		return
+	end
+	base = rig.root.CFrame * frame(rig, pose)
 	local k = rig.scale * pose.root[7]
 	local wide, tall = k * pose.wide, k * pose.tall
 	-- New sizes cost more than new places, so only what can be seen counts.
@@ -273,9 +340,26 @@ function S:Hide(rig: Rig, amount: number)
 		end
 	end
 end
+-- How far the head turns to somebody who stands there.
+local function regard(rig: Rig, dt: number, me: Vector3?)
+	local tall = rig.tall * rig.scale
+	local front = if rig.led and rig.lead then rig.lead[rig.trunk].now else rig.root.CFrame
+	local yaw, pitch = 0, 0
+	if me then
+		local to = front:PointToObjectSpace(me)
+		yaw, pitch = S.rules.regard(rig.act, to.X, to.Y + 1.5 - tall * 0.85, to.Z, 14 + tall)
+	end
+	local ease = math.min(1, dt * 5)
+	rig.yaw += (yaw - rig.yaw) * ease
+	rig.pitch += (pitch - rig.pitch) * ease
+end
 -- What a figure does right now and how it is held.
 local habits = { "look", "look", "shake", "jump", "cheer", "spin" }
 local function live(rig: Rig, now: number, dt: number, me: Vector3?)
+	if rig.led then
+		regard(rig, dt, me)
+		return
+	end
 	if rig.figure.stiff and rig.own == "" and not S.rules.once[rig.act] then
 		if #rig.figure.moves > 0 then
 			rig.pose = S.rules.stiff(rig.figure.bones)
@@ -328,14 +412,7 @@ local function live(rig: Rig, now: number, dt: number, me: Vector3?)
 	end
 	-- It has seen you: the head follows, and it nods when you talk to it.
 	if not rig.driven then
-		local yaw, pitch = 0, 0
-		if me then
-			local to = rig.root.CFrame:PointToObjectSpace(me)
-			yaw, pitch = S.rules.regard(rig.act, to.X, to.Y + 1.5 - tall * 0.85, to.Z, 14 + tall)
-		end
-		local ease = math.min(1, dt * 5)
-		rig.yaw += (yaw - rig.yaw) * ease
-		rig.pitch += (pitch - rig.pitch) * ease
+		regard(rig, dt, me)
 		S.rules.heed(rig.pose, rig.figure.bones, rig.yaw, rig.pitch, now - rig.nod)
 	end
 end
@@ -364,7 +441,8 @@ local function swap(rig: Rig)
 	end
 end
 -- Shows a figure in place of the parts of a model.
--- options: coat, scale, root, old (parts to hide), still (never moves)
+-- options: coat, scale, root, old (parts to hide), still (never moves), rest (where
+-- each old part was drawn, so the figure follows a game that moves them one by one)
 function S:Dress(model: Instance, name: string, options: any): Rig?
 	local o = options or {}
 	since = os.clock()
@@ -385,11 +463,31 @@ function S:Dress(model: Instance, name: string, options: any): Rig?
 		from = nil, pose = nil, turned = 0, press = 0, still = o.still == true, driven = o.driven == true,
 		light = light, coat = o.coat, hidden = 0, nextTry = os.clock() + 2 + seed / 4, met = 0, count = 0,
 		yaw = 0, pitch = 0, nod = -10,
+		lead = nil, trunk = 0, led = false,
 	}
-	rig.act = if rig.way == "walk" or rig.way == "hop" then "idle" else rig.way
+	rig.act = if rig.way == "walk" or rig.way == "hop" or rig.way == "rest" then "idle" else rig.way
 	rig.pose = S.rules.stiff(figure.bones)
 	if figure.stiff and #figure.moves == 0 and o.fixed then
 		rig.still = true
+	end
+	if o.rest and not rig.driven and not rig.still and rig.way == "walk" then
+		local spots, from = {}, {}
+		for _, part in rig.old do
+			local home: CFrame? = o.rest[part]
+			if home then
+				table.insert(spots, { home.X, home.Y, home.Z })
+				table.insert(from, part)
+			end
+		end
+		for i, bone in figure.bones do
+			rig.trunk = if bone.role == "body" then i else rig.trunk
+		end
+		local lead: { [number]: Lead } = {}
+		for bone, i in S.rules.leaders(figure.bones, figure.meshes, spots) do
+			local home = o.rest[from[i]]
+			lead[bone] = { part = from[i], back = (CFrame.new(home.Position * rig.scale) * home.Rotation):Inverse(), now = CFrame.identity }
+		end
+		rig.lead = if lead[rig.trunk] then lead else nil
 	end
 	for i, master in list do
 		rig.parts[i] = master.part:Clone()

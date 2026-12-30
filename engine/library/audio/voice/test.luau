@@ -21,6 +21,13 @@ return function(t: any)
 		M.push(queue, "c", true)
 		t.expect(queue).toEqual({ "c" })
 	end)
+	t.test("a call that repeats while it waits is heard once", function()
+		local queue = {}
+		for _, text in { "Anybody there?", "Anybody there?", "Hold on!" } do
+			M.push(queue, { who = "radio", text = text }, false)
+		end
+		t.expect(#queue).toBe(2)
+	end)
 	t.test("murmuring follows the words and stays the same", function()
 		local one, two = M.murmur("Hold still, please.", 0), M.murmur("Hold still, please.", 0)
 		t.expect(one).toEqual(two)

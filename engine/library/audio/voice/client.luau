@@ -176,7 +176,15 @@ local function work()
 	busy = true
 	task.spawn(function()
 		while #queue > 0 do
-			speak(table.remove(queue, 1))
+			-- Nobody listens yet while the start screen stands there, and the words
+			-- would lie across its title.
+			while Players.LocalPlayer:GetAttribute("RisebrickTitle") == true do
+				task.wait(0.2)
+			end
+			local line = table.remove(queue, 1)
+			if line then
+				speak(line)
+			end
 		end
 		ui.gui.Enabled = false
 		S.Speaking = nil

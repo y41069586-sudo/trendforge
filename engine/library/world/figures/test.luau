@@ -113,6 +113,39 @@ return function(t: any)
 		-- Whoever walks swings them all the same.
 		t.expect(arm(held, "walk")).toEqual(arm(free, "walk"))
 	end)
+	t.test("knees bend backwards and only when somebody goes or sits", function()
+		local person = bones({ "Body", "LegL", "LegR", "ShinL", "ShinR" })
+		t.expect(at("idle", 0, { bones = person }).bones.ShinL[4]).toBe(0)
+		t.expect(at("sit", 0, { bones = person }).bones.ShinL[4] < -60).toBe(true)
+		local most, least = -99, 99
+		for i = 0, 20 do
+			local f = at("walk", 0, { bones = person, step = i * 0.32, fast = 0.5 }).bones.ShinL[4]
+			most, least = math.max(most, f), math.min(least, f)
+		end
+		t.expect(most < 0).toBe(true)
+		t.expect(least < -30).toBe(true)
+	end)
+	t.test("whoever was sculpted sitting stays seated in a plane that flies", function()
+		local seated = bones({ "Body", "Head", "LegL", "LegR" })
+		for _, b in seated do
+			b.posed = true
+		end
+		t.expect(M.way(seated)).toBe("rest")
+		t.expect((M.guess("rest", 90, 5))).toBe("idle")
+	end)
+	t.test("each bone follows the part of the draft that lies in its middle", function()
+		local list = { { "Body", 0, 0, 2.9, 0 }, { "Head", 1, 0, 4.7, 0 }, { "LegL", 0, 0.25, 2.8, 0 }, { "ShinL", 3, 0.25, 1.5, 0 } }
+		local own = M.read(buffer.create(1), { bones = list, meshes = {} } :: any).bones
+		local meshes = {
+			{ bone = 1, low = { -0.6, -0.4, -0.4 }, high = { 0.6, 1.7, 0.4 } },
+			{ bone = 2, low = { -0.4, 0, -0.4 }, high = { 0.4, 1, 0.4 } },
+			{ bone = 3, low = { -0.2, -1.3, -0.2 }, high = { 0.2, 0, 0.2 } },
+			{ bone = 4, low = { -0.2, -1.5, -0.4 }, high = { 0.2, 0, 0.2 } },
+		}
+		-- A draft with a head twice as large, its hat reaches 8 studs.
+		local spots = { { 0.5, 2.25, 0 }, { 0.5, 1.1, 0 }, { 0, 4.4, 0 }, { 0, 7, 0 }, { 0, 8, 0 }, { 0.5, 0.28, -0.2 } }
+		t.expect(M.leaders(own, meshes, spots)).toEqual({ 3, 4, 1, 2 })
+	end)
 	t.test("own habits come on top", function()
 		local p = at("idle", 0, { moves = { { bone = "Tail", kind = "spin", axis = 3, speed = 90 } }, t = 1 })
 		t.expect(p.bones.Tail[6]).toBeCloseTo(90, 0.001)

@@ -106,6 +106,15 @@ function M.span(lines: { string }): number
 	return wide
 end
 export type Options = { scale: number?, coat: string?, loose: boolean? }
+-- Where a line of a model stands inside of it.
+function M.rest(line: string): CFrame
+	local piece = M.parse(line)
+	local _, _, yaw, roll = M.pose(piece)
+	local tilt = piece.tilt or { 0, 0, 0 }
+	return CFrame.new(piece.at[1], piece.at[2], piece.at[3])
+		* CFrame.fromEulerAnglesYXZ(math.rad(tilt[1]), math.rad(tilt[2]), math.rad(tilt[3]))
+		* CFrame.Angles(0, math.rad(yaw), math.rad(roll))
+end
 function M.build(lines: { string }, options: Options?): Model
 	local o: Options = options or {}
 	local k = o.scale or 1

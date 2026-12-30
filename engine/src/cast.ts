@@ -453,6 +453,11 @@ export function reviewFigures(
       !recipe.pieces.some((p) => p.kind === "eye" || p.kind === "person")
     )
       findings.push(`Figure ${name} has no eyes and is not stiff`);
+    // Statues that never blink are what people take for unfinished.
+    if (recipe.stiff && recipe.pieces.some((p) => p.kind === "person"))
+      findings.push(
+        `Figure ${name} is a person and stiff: leave stiff out, then they breathe, look at who comes near and sit or walk when the game moves them`,
+      );
   }
   for (const a of asked)
     if ((a.stock || a.lacks || a.again) && !(a.name in parsed.data.figures))

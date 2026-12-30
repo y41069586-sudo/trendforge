@@ -25,6 +25,12 @@ function M.push(queue: { any }, line: any, now: boolean)
 	if now then
 		table.clear(queue)
 	end
+	-- A call that repeats while nobody could hear it yet is heard once.
+	for _, l in queue do
+		if type(l) == "table" and l.who == line.who and l.text == line.text then
+			return
+		end
+	end
 	if #queue < 12 then
 		table.insert(queue, line)
 	end

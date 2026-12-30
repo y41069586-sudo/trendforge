@@ -218,8 +218,15 @@ local function dress(thing: Instance)
 		for i in lines do
 			old[#old + 1] = if left[i] then nil else piece(i)
 		end
+		local drawn = {}
+		for i, l in if own == "" then lines else {} do
+			local part = piece(i)
+			if part and not left[i] then
+				drawn[part] = S.models.rest(l)
+			end
+		end
 		local size = thing:GetAttribute("SkinScale")
-		local rig = S.figures:Dress(model, name, { key = thing, root = root, old = old, coat = finish, scale = if type(size) == "number" then size else 1, fixed = own ~= "" })
+		local rig = S.figures:Dress(model, name, { key = thing, root = root, old = old, coat = finish, scale = if type(size) == "number" then size else 1, fixed = own ~= "", rest = drawn })
 		if rig and lead then
 			follow(lead, root, rig.parts, function()
 				S.figures:Draw(rig, rig.pose)

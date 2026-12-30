@@ -47,7 +47,7 @@ local roles = {
 	Body = "body", Head = "head", Jaw = "jaw",
 	Arm = "arm", Claw = "arm", Hand = "arm",
 	Wing = "wing", Up = "wing", Tip = "tip", Low = "tip",
-	Leg = "leg", Legs = "leg", Foot = "leg",
+	Leg = "leg", Legs = "leg", Foot = "leg", Shin = "shin",
 	Tail = "tail", Fluke = "fluke", Fin = "fin",
 	Horn = "top", Ear = "top", Crest = "top", Hair = "top", Eye = "top",
 	Prop = "spin", Wheel = "spin", Halo = "spin", Rotor = "spin",
@@ -226,10 +226,51 @@ function M.way(bones: { Bone }): string
 	local has: { [string]: boolean } = {}
 	for _, b in bones do
 		has[b.role] = true
+		has.posed = has.posed or b.posed == true
+	end
+	-- Whoever was sculpted sitting has no knees to turn and stays seated, also in a
+	-- plane that flies.
+	if has.posed and has.leg and not has.shin then
+		return "rest"
 	end
 	return if has.leg then "walk" elseif has.wing then "fly" elseif has.fin or has.fluke or has.tail then "swim" else "hop"
 end
 
+-- Which part of the draft speaks for a bone when a game moves the draft limb by
+-- limb: the one nearest to the middle of what the bone carries. Drafts have large
+-- heads and short legs, so heights count as shares of the whole.
+function M.leaders(bones: { Bone }, meshes: { any }, spots: { { number } }): { [number]: number }
+	local tall, top = 0.1, 0.1
+	local boxes: { [number]: { number } } = {}
+	for _, m in meshes do
+		local at = bones[m.bone].at
+		local b = boxes[m.bone] or { 1e9, 1e9, 1e9, -1e9, -1e9, -1e9 }
+		for i = 1, 3 do
+			b[i], b[i + 3] = min(b[i], at[i] + m.low[i]), max(b[i + 3], at[i] + m.high[i])
+		end
+		boxes[m.bone] = b
+		tall = max(tall, b[5])
+	end
+	for _, s in spots do
+		top = max(top, s[2])
+	end
+	local out: { [number]: number } = {}
+	for bone, b in boxes do
+		local best = 1e9
+		for i, s in spots do
+			local far = 0
+			for axis = 1, 3 do
+				local at = if axis == 2 then s[2] * tall / top else s[axis]
+				local half = max(0.05, (b[axis + 3] - b[axis]) / 2)
+				far += ((at - (b[axis] + b[axis + 3]) / 2) / half) ^ 2
+			end
+			if far < best then
+				best, out[bone] = far, i
+			end
+		end
+	end
+	return out
+end
 -- A thing holds still, whatever happens around it.
 function M.stiff(bones: { Bone }): Pose
 	local out: Pose = { root = { 0, 0, 0, 0, 0, 0, 1 }, wide = 1, tall = 1, bones = {} }
@@ -434,6 +475,18 @@ function M.pose(bones: { Bone }, moves: { any }, m: Moment): Pose
 			elseif act == "attack" or act == "guard" then
 				f[4] = side * 16
 			end
+		elseif b.role == "shin" then
+			-- A knee only bends backwards, most while the foot swings to the front.
+			if going then
+				local own = step + (if side > 0 then 0 else PI)
+				f[4] = -max(0, cos(own)) * (if act == "run" then 74 else 40) - (if act == "run" then 14 else 4)
+			elseif act == "jump" or act == "slam" or act == "cheer" or act == "hop" then
+				f[4] = -48 * clamp(root[2], 0, 1)
+			elseif act == "sit" then
+				f[4] = -80
+			elseif act == "dance" then
+				f[4] = -30 * max(0, sin(t * 7.4 + side * PI / 2))
+			end
 		elseif b.role == "arm" then
 			local go = if going then -sin(step + (if side > 0 then 0 else PI)) * (if act == "run" then 58 else 30) else 0
 			-- Arms that were sculpted in a pose hold or lean on something.
@@ -539,7 +592,7 @@ function M.guess(way: string, speed: number, tall: number): (string, number)
 	elseif way == "hop" then
 		return if quick < 0.12 then "idle" else "hop", clamp(quick / 4, 0, 1)
 	end
-	return way, clamp(quick / 4, 0, 1)
+	return if way == "rest" then "idle" else way, clamp(quick / 4, 0, 1)
 end
 -- The pose somebody of a scene has at one moment, only from what the scene says.
 function M.posed(figure: Figure, way: string, tall: number, a: any, t: number): Pose

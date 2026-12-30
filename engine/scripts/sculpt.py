@@ -1051,7 +1051,7 @@ def born(recipe):
         return recipe, []
     want = recipe.get("tris", 12000)
     # Around 13,500 when nobody saves, a good guess spares the second try.
-    who = {**who, "share": min(1, (want / 13500) ** 1.2)}
+    who = {**who, "still": recipe.get("stiff", False), "share": min(1, (want / 13500) ** 1.2)}
     for _ in range(2):
         made, spots = person(who, (nets, thin, split_along, welded, light))
         got = sum(len(m[3]) for *_, m in made)
@@ -1059,7 +1059,7 @@ def born(recipe):
             break
         # Seams cost triangles nobody asked for, so the second try is told to save.
         who = {**who, "share": who.get("share", 1) * (want / got) ** 1.25}
-    bones = {k: {"at": at, **({"parent": "Body"} if k in ("Head", "ArmL", "ArmR") else {})} for k, at in spots.items()}
+    bones = {k: {"at": at, **({"parent": "Body"} if k in ("Head", "ArmL", "ArmR") else {"parent": "Leg" + k[-1]} if k[:4] == "Shin" else {})} for k, at in spots.items()}
     pieces = [p for p in recipe["pieces"] if p["kind"] != "person"]
     return {**recipe, "bones": {**bones, **recipe["bones"]}, "pieces": pieces, "tris": 1e9}, made
 
