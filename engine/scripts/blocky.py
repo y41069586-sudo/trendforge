@@ -134,7 +134,7 @@ def person(piece, tools):
 
     def box(at, half, color, R=None, r=0.07, bone="Body", top_=(0, 0), print_=None):
         b = Box(at, half, R, r, top_)
-        solid(*b.mesh(1 if min(half) < 0.12 else 2), color, bone)
+        solid(*b.mesh(1 if min(half) < 0.12 or T.share < 0.5 else 2), color, bone)
         if print_:
             # Stripes lie on it as bands.
             high, tone = print_

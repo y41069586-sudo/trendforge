@@ -201,6 +201,34 @@ test("a person needs no bones, but clothes, and only one body", () => {
   assert.match(limbs, /LegR/);
 });
 
+test("people are Roblox characters, the round body is only for statues", (t) => {
+  const { figures, missing } = sculptAll({
+    Player: Recipe.parse(somebody()),
+    Statue: Recipe.parse(somebody({ real: true })),
+    Crowd: Recipe.parse({ ...somebody(), tris: 3000 }),
+  });
+  if (missing) return t.skip(missing);
+  // How much of the trunk looks straight ahead, aside or up, as on a block.
+  const square = (name: string) => {
+    const f = figures[name];
+    const width = (bone: string) => {
+      const mine = f.meshes.filter((m) => f.bones[m.bone - 1][0] === bone);
+      return (
+        Math.max(...mine.map((m) => m.high[0])) -
+        Math.min(...mine.map((m) => m.low[0]))
+      );
+    };
+    return { trunk: width("Body"), head: width("Head"), arm: width("ArmL") };
+  };
+  const player = square("Player");
+  assert.ok(player.trunk > 1.6 && player.trunk < 1.9, `${player.trunk}`);
+  assert.ok(player.head > 1.15, `${player.head}`);
+  assert.ok(player.arm > 0.65, `${player.arm}`);
+  assert.ok(square("Statue").head < 1.1);
+  const crowd = figures.Crowd.meshes.reduce((sum, m) => sum + m.faces, 0);
+  assert.ok(crowd < 4300, `somebody far away costs ${crowd}`);
+});
+
 test("a person stands on the ground and stays in its budget", (t) => {
   const { figures, missing } = sculptAll({
     Stands: Recipe.parse(somebody()),
@@ -218,7 +246,8 @@ test("a person stands on the ground and stays in its budget", (t) => {
     assert.ok(Math.abs(low) < 0.08, `${name} starts at ${low}`);
     assert.ok(top > high[0] && top < high[1], `${name} ends at ${top}`);
     const faces = f.meshes.reduce((sum, m) => sum + m.faces, 0);
-    assert.ok(faces > 5000 && faces < 10500, `${name} has ${faces} triangles`);
+    // A square body needs fewer than the round one did.
+    assert.ok(faces > 4000 && faces < 10500, `${name} has ${faces} triangles`);
     const names = f.bones.map((b) => b[0]);
     for (const b of ["Body", "Head", "ArmL", "ArmR", "LegL", "LegR"])
       assert.ok(names.includes(b), `${name} has no ${b}`);

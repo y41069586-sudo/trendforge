@@ -16,6 +16,7 @@ M.ways = {
 	turn = { palm = "at", curl = 0.8 },
 	pull = { palm = "side", curl = 0.95 },
 	take = { palm = "side", curl = 0.75 },
+	fold = { palm = "over", curl = 0.35, both = true },
 	lift = { palm = "inward", curl = 0.35, both = true },
 	cut = { palm = "side", curl = 1 },
 	stir = { palm = "side", curl = 0.95 },
@@ -23,13 +24,14 @@ M.ways = {
 } :: { [string]: Way }
 local verbs = {
 	turn = "turn switch flip shut wind crank dial screw set tune adjust",
-	pull = "pull open drag raise lower haul yank tug unlock close latch",
+	pull = "pull open drag raise lower haul yank tug unlock latch",
 	take = "take grab pick collect steal catch keep eat drink get grow plant place put drop give hand serve throw feed read",
 	lift = "lift carry hoist move heave load unload stack",
 	push = "push shove press_against break barricade knock hide",
 	cut = "cut saw slice chop carve scrape hammer hit free smash",
 	knead = "knead roll stretch squeeze pump massage wash scrub clean wipe shape mould press_dough",
-	pat = "pat pet slap beat flatten tap drum fold spread sprinkle",
+	pat = "pat pet slap beat flatten tap drum spread sprinkle",
+	fold = "fold wrap close pack tie bend seal pinch",
 	stir = "stir mix whisk paint sweep polish brush",
 	hold = "hold climb hang steer ride sit",
 }
@@ -71,6 +73,10 @@ local function hold(way: string, work: number, out: Stroke)
 	elseif way == "knead" then
 		out.deep = 0.12 + math.sin(work * 7) * 0.12 * slow
 		out.side = math.cos(work * 7) * 0.1 * slow
+	elseif way == "fold" then
+		-- Under the edge first, then over with it.
+		out.side = -0.12 * slow
+		out.up = 0.06 * slow
 	elseif way == "stir" then
 		out.side = math.sin(work * 7) * 0.28 * slow
 		out.back = (1 - math.cos(work * 7)) * 0.2 * slow
@@ -116,6 +122,9 @@ function M.stroke(way: string, t: number, hit: number?, from: number, pace: numb
 		out.deep, out.side = 0.3 * k, 0.25 * k
 	elseif way == "push" then
 		out.deep = 0.26 + 0.3 * k
+	elseif way == "fold" then
+		out.side, out.up, out.twist = -0.42 * k, 0.24 * math.sin(k * math.pi), 38 * k
+		out.deep = 0.12 * k
 	elseif way == "stir" then
 		out.side, out.back = 0.3 * k, 0.2 * k
 	else

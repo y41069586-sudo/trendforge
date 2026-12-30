@@ -148,10 +148,12 @@ const poses = [
   "drive",
 ] as const;
 const unit = n.min(0).max(1);
-/** Somebody real: said in words and colours, the kit in scripts/human.py does the
- * body, the face, the hands and the seams of the clothes. */
+/** Somebody: said in words and colours. scripts/blocky.py makes a Roblox character of
+ * it, like the players themselves. `real` asks scripts/human.py for the round body of a
+ * statue, a doll or a monster in the shape of a person. */
 const Person = z.strictObject({
   kind: z.literal("person"),
+  real: z.boolean().optional(),
   /** Decides the small things nobody named: another number is somebody else. */
   seed: z.int().min(1).max(9999),
   skin: hex,
@@ -389,7 +391,7 @@ export const figureHow = [
   "Bones name what turns and where: Body first, then Head, Jaw, LegL, ArmL, WingL, TipL, Tail, Fluke, FinL, HornL, EarL, Prop or Halo with parent. A bone or a mirrored piece ending in L gets its twin in R by itself, +x is L. Legs hang on nothing or on Body. The engine walks, runs, flies, swims, hops, attacks, cheers and sleeps with these names, so use them.",
   "One soft piece per bone: its shapes flow into each other by melt (0.1 to 0.6), colours run from below to above when color is a list of three (darker, main, lighter). paints lie on the skin: patch for bellies and cheeks, bands with teeth for stripes, dots. A mouth is a shape with cut.",
   "Eyes decide if it is loved: kind eye, large (a fifth of the head or more), at the front (-z), a little below the middle of the head, mirrored. look bead for small animals, burn for evil ones.",
-  'People are never put together from forms. A real person is one piece { "kind": "person", "seed": 7, "skin": …, "curvy": 0 to 1, "wide": …, "pose": …, "hair": { "cut": …, "color": … }, "iris": …, "wear": [ { "wear": "jacket", "color": …, "under": … }, { "wear": "trousers", … }, { "wear": "shoes", … } ] } without bone and without bones: body, face, hands with fingers and the seams of the clothes come from the kit. Say who it is: age, build, hair, clothes and colours that fit the job and this world, a pose that does something. No two alike, seed is another number for each. Further pieces on Head, Body, ArmL or LegL add what only this one has (a mask, a badge, a tool), the ground is y 0, an adult 5.6 high. Never stiff. Whoever the game lets sit down or walk stands in the pose stand and wears a jacket, a long coat would hang through the chair.',
+  'People are Roblox characters like the players: square shoulders, straight arms and legs, the round tin of a head with a drawn face, thick locks of hair, clothes in layers. They are never put together from forms. Somebody is one piece { "kind": "person", "seed": 7, "skin": …, "curvy": 0 to 1, "wide": …, "pose": …, "hair": { "cut": …, "color": … }, "iris": …, "wear": [ { "wear": "jacket", "color": …, "under": … }, { "wear": "trousers", … }, { "wear": "shoes", … } ] } without bone and without bones: body, face, hands and clothes come from the kit, all people of a game from the same. real true gives the round lifelike body, only for statues, dolls and monsters in the shape of a person. Say who it is: age, build, hair, clothes and colours that fit the job and this world, a pose that does something. No two alike, seed is another number for each. Further pieces on Head, Body, ArmL or LegL add what only this one has (a mask, a badge, a tool), the ground is y 0, an adult 5.6 high. Never stiff. Whoever the game lets sit down or walk stands in the pose stand and wears a jacket, a long coat would hang through the chair.',
   "Dolls, mannequins, statues and beings with only the shape of a person are sculpted, never blocks with a ball on top: head 1/6 to 1/7 of the height, 1/3 only for toys, a brow, sockets cut out with a wide melt, a nose, slim arms that bend, hands with fingers. Hair as a dark bed with 20 to 30 tubes over it, thick 0.15 to 0.03, melt 0.02, each in another tone. Such a piece may use cells 110 and 3000 to 4000 tris.",
   "The body of a plane, ship, train, car, rocket or submarine is one piece of kind hull: rings from the front to the back [z, y, half width, up, down] with many rings where it curves (a nose ends in a ring of width 0, the three before it 0.5, 2 and 5 studs behind it), areas for windows (clear 0.4 to 0.9, edge as frame, deep as thickness), doors (open), paint and stripes, drawn as seen from side, front or back, repeated with count and every. inside [colour, thickness] if somebody is in it. A wing, fin or blade is a hull too: rings along its length, a sixth number moves the middle sideways for the sweep, tilt [0,90,0] lays its length to +x (its front is then +x of the drawing), mirror makes the other one. Look at how real ones are built: windows are small against the body, noses round and lower than the middle.",
   "Furniture is joined like the real one, never boxes side by side. A door or panel: two stiles and two or three rails as blocks (round 0.06), a field set back between them, a raised panel with round 0.09 on it, slats tilted by 36 degrees where one looks through. Under it a plinth and turned feet, on top a cornice of two or three blocks that reach out further each time. Legs, columns, knobs, feet, vases and bells are lathes with 6 to 11 rings that swell and narrow. Knobs, hinges, plates and corners are Metal in another colour.",
@@ -1036,9 +1038,9 @@ export function recipeOf(lines: readonly Line[], limbs?: string): Recipe {
 function roughPerson(p: Person): { bone: string; line: Line }[] {
   const k = (p.tall ?? 5.6) / 5.6;
   const sit = p.pose === "sit" || p.pose === "drive";
-  const dy = sit ? -0.88 : 0;
-  const wide = p.wide ?? 1;
-  const worn = (...all: string[]) => p.wear.find((w) => all.includes(w.wear));
+  const dy = sit ? -0.76 : 0;
+  const w = 0.84 * (0.6 + 0.4 * (p.wide ?? 1));
+  const worn = (...all: string[]) => p.wear.find((o) => all.includes(o.wear));
   const top =
     worn("jacket", "coat", "uniform") ??
     worn("hoodie", "sweater", "tee", "shirt", "blouse", "dress");
@@ -1058,66 +1060,76 @@ function roughPerson(p: Person): { bone: string; line: Line }[] {
         "SmoothPlastic",
       ),
     });
-  add("Body", "egg", [0, 3.7 + dy, 0], [1.2 * wide, 2, 0.8], above);
-  add("Body", "egg", [0, 2.95 + dy, 0], [1.05 * wide, 0.9, 0.75], below);
-  add("Head", "egg", [0, 5.25 + dy, -0.05], [0.78, 1.05, 0.88], p.skin);
-  if (p.hair && p.hair.cut !== "bald")
+  // The same character in plain blocks: what a player sees without meshes.
+  add("Body", "box", [0, 3.2 + dy, 0], [w * 2, 2, 0.9], above);
+  add("Body", "box", [0, 2.3 + dy, 0], [w * 2 + 0.03, 0.24, 0.93], below);
+  add("Head", "round", [0, 4.88 + dy, 0], [1.2, 1.24, 1.2], p.skin);
+  for (const s of [1, -1]) {
     add(
       "Head",
-      "egg",
-      [0, 5.42 + dy, 0.1],
-      [0.9, 0.85, 0.86],
-      p.hat?.color ?? p.hair.color,
+      "box",
+      [s * 0.18, 4.96 + dy, -0.58],
+      [0.12, 0.21, 0.06],
+      "17161a",
     );
+  }
+  add("Head", "box", [0, 4.64 + dy, -0.59], [0.24, 0.04, 0.04], "4a2420");
+  const hair = p.hair && p.hair.cut !== "bald" ? p.hair : undefined;
+  if (hair) {
+    add("Head", "round", [0, 5.38 + dy, 0.03], [1.3, 0.38, 1.3], hair.color);
+    const long = ["long", "waves", "bob", "curly"].includes(hair.cut);
+    add(
+      "Head",
+      "box",
+      [0, (long ? 4.7 : 5) + dy, 0.5],
+      [1.16, long ? 1.4 : 0.8, 0.34],
+      hair.color,
+    );
+  }
+  if (p.hat) {
+    add("Head", "round", [0, 5.56 + dy, 0.02], [1.4, 0.42, 1.4], p.hat.color);
+    if (p.hat.kind !== "beanie")
+      add("Head", "box", [0, 5.36 + dy, -0.76], [0.8, 0.07, 0.5], p.hat.color);
+  }
+  if (p.beard && p.hair)
+    add("Head", "box", [0, 4.5 + dy, -0.42], [0.9, 0.34, 0.44], p.hair.color);
+  const bare = top?.wear === "tee" || !top;
   for (const s of [1, -1]) {
     const side = s > 0 ? "L" : "R";
+    const x = s * (w + 0.37);
+    add("Arm" + side, "box", [x, 3.72 + dy, 0], [0.7, 0.9, 0.72], above);
     add(
       "Arm" + side,
-      "egg",
-      [s * 0.72 * wide, 3.65 + dy, 0],
-      [0.34, 1.7, 0.36],
-      above,
+      "box",
+      [x, 2.86 + dy, -0.02],
+      [0.67, 0.84, 0.7],
+      bare ? p.skin : above,
     );
+    add("Arm" + side, "box", [x, 2.28 + dy, -0.04], [0.56, 0.36, 0.5], p.skin);
+    const leg = s * (w / 2 + 0.005);
     if (sit) {
-      add("Leg" + side, "box", [s * 0.27, 1.8, -0.5], [0.44, 0.42, 1.4], below);
-      add(
-        "Leg" + side,
-        "round",
-        [s * 0.3, 0.9, -1.1],
-        [0.34, 1.6, 0.34],
-        below,
-      );
-      add(
-        "Leg" + side,
-        "box",
-        [s * 0.3, 0.12, -1.25],
-        [0.28, 0.22, 0.75],
-        shoe,
-      );
+      add("Leg" + side, "box", [leg, 1.8, -0.45], [w - 0.03, 0.74, 1.6], below);
+      add("Leg" + side, "box", [leg, 0.9, -1.2], [w - 0.05, 1.5, 0.7], below);
+      add("Leg" + side, "box", [leg, 0.14, -1.35], [w, 0.28, 0.96], shoe);
     } else {
-      add("Leg" + side, "round", [s * 0.27, 1.4, 0], [0.42, 2.6, 0.44], below);
-      add(
-        "Leg" + side,
-        "box",
-        [s * 0.29, 0.12, -0.12],
-        [0.28, 0.22, 0.75],
-        shoe,
-      );
+      add("Leg" + side, "box", [leg, 1.25, 0], [w - 0.03, 1.95, 0.84], below);
+      add("Leg" + side, "box", [leg, 0.14, -0.12], [w, 0.28, 1], shoe);
     }
   }
   return out;
 }
-/** Where a person turns, the same places scripts/human.py uses. */
+/** Where a person turns, the same places scripts/blocky.py uses. */
 const jointsOfPerson = (p: Person): Recipe["bones"] => {
   const k = (p.tall ?? 5.6) / 5.6;
-  const dy = p.pose === "sit" || p.pose === "drive" ? -0.88 : 0;
+  const dy = p.pose === "sit" || p.pose === "drive" ? -0.76 : 0;
+  const w = 0.84 * (0.6 + 0.4 * (p.wide ?? 1));
   const at = (x: number, y: number, z: number): V =>
     [x * k, (y + dy) * k, z * k].map(r2) as V;
   return {
-    Body: { at: at(0, 2.9, 0) },
-    Head: { at: at(0, 4.72, 0.02), parent: "Body" },
-    ArmL: { at: at(0.57, 4.32, 0.03), parent: "Body" },
-    LegL: { at: at(0.25, 2.78, 0.02) },
+    Body: { at: at(0, 2.5, 0) },
+    Head: { at: at(0, 4.2, 0), parent: "Body" },
+    ArmL: { at: at(w + 0.375, 3.86, 0), parent: "Body" },
+    LegL: { at: at(w / 2, 2.3, 0) },
   };
 };
 
@@ -1416,7 +1428,9 @@ export function unpack(p: Packed) {
   return { bones, meshes };
 }
 const script = fileURLToPath(new URL("../scripts/sculpt.py", import.meta.url));
-const human = fileURLToPath(new URL("../scripts/human.py", import.meta.url));
+const human = ["human.py", "blocky.py"].map((name) =>
+  fileURLToPath(new URL(`../scripts/${name}`, import.meta.url)),
+);
 const shelf = () =>
   process.env.RISEBRICK_FIGURES ??
   fileURLToPath(new URL("../out/figures/", import.meta.url));
@@ -1424,7 +1438,7 @@ let tool: string | undefined;
 let kit: string | undefined;
 const keyOf = (recipe: Recipe) => {
   tool ??= readFileSync(script, "utf8");
-  kit ??= readFileSync(human, "utf8");
+  kit ??= human.map((file) => readFileSync(file, "utf8")).join("");
   return createHash("sha256")
     .update(tool)
     .update(recipe.pieces.some((p) => p.kind === "person") ? kit : "")

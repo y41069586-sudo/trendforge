@@ -39,7 +39,10 @@ end
 -- and no back of a friend.
 function M.eyes(head: Three, spot: Three): (Three, Three)
 	local x, z = flat(head, spot)
-	return { head[1] + x * 0.45, head[2] + 0.75, head[3] + z * 0.45 }, { spot[1] + x * 0.5, spot[2] + 0.15, spot[3] + z * 0.5 }
+	-- Whoever leans over a table leans back a little, or it would be a look from the ceiling.
+	local far = math.sqrt((spot[1] - head[1]) ^ 2 + (spot[3] - head[3]) ^ 2)
+	local ahead = math.clamp(far - 1.9, -1.1, 0.45)
+	return { head[1] + x * ahead, head[2] + 0.75, head[3] + z * ahead }, { spot[1] + x * 0.5, spot[2] + 0.15, spot[3] + z * 0.5 }
 end
 -- What the work is meant for lies further away: a pot one throws into, a guest
 -- one hands it to. Then one sees whoever does it from behind, and the goal.

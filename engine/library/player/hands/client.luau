@@ -71,8 +71,8 @@ local function build()
 		local fingers = {}
 		for i = 1, 3 do
 			fingers[i] = {
-				part("Finger", Vector3.new(0.18, 0.19, 0.26), hand),
-				part("Finger", Vector3.new(0.17, 0.17, 0.22), hand),
+				part("Finger", Vector3.new(0.17, 0.18, 0.3), hand),
+				part("Finger", Vector3.new(0.165, 0.165, 0.26), hand),
 			}
 		end
 		table.insert(arms, {
@@ -110,10 +110,14 @@ end
 local function touch(eye: CFrame, act: Act, arm: Arm): CFrame
 	local w = S.rules.ways[act.way] or S.rules.ways.press
 	local at, n = act.at, act.normal
+	if at.Y < eye.Position.Y - 0.6 and n.Y > -0.5 then
+		-- What lies on a table is touched from above.
+		n = (n * 0.15 + Vector3.yAxis).Unit
+	end
 	local ahead = (at - eye.Position).Unit
 	local right = eye.RightVector
 	if w.both then
-		at += right * arm.side * (if w.palm == "inward" then 0.75 else 0.42)
+		at += right * arm.side * (if w.palm == "inward" then 0.75 elseif w.palm == "over" then 0.62 else 0.42)
 	end
 	if w.palm == "finger" then
 		return CFrame.lookAlong(at - ahead * 0.78, ahead, -(-eye.UpVector * 0.4 - right * arm.side * 0.5).Unit)
@@ -122,6 +126,11 @@ local function touch(eye: CFrame, act: Act, arm: Arm): CFrame
 		local along = ahead - n * ahead:Dot(n)
 		along = if along.Magnitude > 0.25 then along.Unit else (eye.UpVector - n * eye.UpVector:Dot(n)).Unit
 		return CFrame.lookAlong(at + n * 0.16 - along * 0.2, (along - right * arm.side * 0.18).Unit, n)
+	elseif w.palm == "over" then
+		-- From both sides under an edge, thumbs above.
+		local along = ahead - n * ahead:Dot(n)
+		along = if along.Magnitude > 0.25 then along.Unit else (eye.UpVector - n * eye.UpVector:Dot(n)).Unit
+		return CFrame.lookAlong(at + n * 0.2 - along * 0.25, (along - right * arm.side * 0.75 - n * 0.1).Unit, (n + right * arm.side * 0.55).Unit)
 	elseif w.palm == "inward" then
 		return CFrame.lookAlong(at - ahead * 0.25, (ahead - right * arm.side * 0.15).Unit, right * arm.side)
 	end
@@ -136,8 +145,8 @@ local function place(arm: Arm, eye: CFrame, wrist: CFrame, curl: number, spread:
 		local a = if points then (if (i - 2) == -arm.side then 0.08 else 1.25) else curl * 1.15
 		local base = palm * CFrame.new(x, 0.02, -0.22) * CFrame.Angles(0, -(i - 2) * spread * 0.35, 0)
 		local one = base * CFrame.Angles(-a, 0, 0)
-		finger[1].CFrame = one * CFrame.new(0, 0, -0.12)
-		finger[2].CFrame = one * CFrame.new(0, 0, -0.22) * CFrame.Angles(-a * 1.1, 0, 0) * CFrame.new(0, 0, -0.1)
+		finger[1].CFrame = one * CFrame.new(0, 0, -0.13)
+		finger[2].CFrame = one * CFrame.new(0, 0, -0.26) * CFrame.Angles(-a * 1.1, 0, 0) * CFrame.new(0, 0, -0.1)
 	end
 	-- The thumb lies on the inner side and closes against the fingers.
 	local s = -arm.side
@@ -200,7 +209,7 @@ local function step(dt: number)
 			local deep = if act.way == "knead" and not act.hit and arm.side < 0 then 0.24 - k.deep else k.deep
 			local on = touch(eye, act, arm)
 			local ahead = (act.at - eye.Position).Unit
-			local into = if w and w.palm == "at" then -act.normal else ahead
+			local into = if w and (w.palm == "at" or w.palm == "over") then -act.normal else ahead
 			on = on.Rotation + on.Position + into * deep - ahead * k.back + eye.UpVector * k.up + eye.RightVector * k.side * (if w and w.both then arm.side else 1)
 			on *= CFrame.Angles(0, 0, math.rad(k.twist) * -arm.side)
 			goal, near, curl, spread = on, k.near, k.curl, k.spread
