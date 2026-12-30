@@ -12,6 +12,7 @@
  *    and says where there is nothing. What closes such a hole becomes part of
  *    the concept as `ours`, so every later step builds and checks it.
  */
+import { experienceWith, recordOf } from "./record.ts";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import {
@@ -72,6 +73,7 @@ export const cardIndex = () =>
     why: c.why,
     when: c.when,
     not: c.not_when,
+    ...(recordOf(c.id) ? { record: recordOf(c.id) } : {}),
   }));
 export type Need = { card: string; how: string };
 /** The whole cards of what was picked, each with what it means in this game. */
@@ -80,8 +82,15 @@ export const cardsFor = (needs: Need[]) =>
     const card = design.cards.find((c) => c.id === need.card);
     if (!card) return [];
     const { shows: _, sure, ...rest } = card;
+    const experience = experienceWith(card.id);
     return [
-      { ...rest, here: need.how, ...(sure === "hypothesis" ? { sure } : {}) },
+      {
+        ...rest,
+        here: need.how,
+        ...(sure === "hypothesis" ? { sure } : {}),
+        // How it went here counts for more than how it should go.
+        ...(experience.length ? { experience } : {}),
+      },
     ];
   });
 

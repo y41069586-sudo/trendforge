@@ -219,6 +219,24 @@ test("every condition falls by itself and names its reason", () => {
   );
 });
 
+test("a promise to deal anew counts only when a second visit shows it", () => {
+  const news = Array.from({ length: 14 }, (_, i) => ({
+    at: i * 20,
+    what: `room ${"abcdefghijklmn"[i]}`,
+    kind: "text",
+  }));
+  const once = { ...visit(often, []), news };
+  const row = (more: object) =>
+    judge(spec, fine, { ...counted, visits: [once, once], ...more }).rows[8];
+  const dealt = ["which rooms come", "who waits in them"];
+  assert.equal(row({ dealt }).holds, false);
+  assert.match(row({ dealt }).change.join(), /which rooms come/);
+  // A game that promises no such thing may show the same things again.
+  assert.equal(row({}).holds, true);
+  // And a broken test player says nothing about the game.
+  assert.equal(row({ dealt, broken: "lost" }).holds, true);
+});
+
 test("the three worst go on, understanding before looks", () => {
   const p = judge(
     spec,

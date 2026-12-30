@@ -406,6 +406,8 @@ export type Desk = {
   sheet?: unknown;
   /** What has to be better, when somebody else looked before. */
   wanted?: string[];
+  /** What somebody met who only stood there, and what a second visit brought. */
+  life?: string;
   /** What it was like to play it, before anybody touched it. */
   played?: Played;
   /** What the blueprint bet on, every test is laid beside it. */
@@ -520,6 +522,7 @@ export async function workbench(o: Desk, start: GameSpec) {
           ? {
               game: outline(spec),
               ...(felt ? { played: reportOf(felt) } : {}),
+              ...(o.life ? { life: o.life } : {}),
               found: lessonsFor(felt?.weak.map((w) => w.what) ?? []),
             }
           : {}),

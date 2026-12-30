@@ -284,6 +284,7 @@ export async function gateGame(
       ...tools,
       dir: join(tools.dir, String(all.length)),
       wanted: worst(passed),
+      ...(passed.life ? { life: passed.life } : {}),
       rounds: tools.rounds ?? 3,
     });
     // Without a change the next look would say the same.

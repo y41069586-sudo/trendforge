@@ -61,6 +61,7 @@ import type { Findings } from "./research.ts";
 import { canSee, afterLook, photograph, shotsOf, type Looked } from "./eyes.ts";
 import { held } from "./bets.ts";
 import { judged, playFun, reportOf } from "./fun.ts";
+import { rowsFrom } from "./record.ts";
 import { afterPlay, cure, playTen, reviewVisits } from "./stranger.ts";
 import { reviewWorld, type Finding as WorldFinding } from "./world-review.ts";
 import { repairWorld, type Attempt } from "./world-repair.ts";
@@ -1713,13 +1714,9 @@ export async function generate(
         }
         // Complete is not good. A core is done once somebody who knows nothing gets it.
         // What was built around an approved core stands before the same gate, for
-        // fewer rounds: new places must not make the first ten seconds worse.
-        if (
-          (studio?.stage === "core" || studio?.core) &&
-          design &&
-          !issues.length &&
-          canSee()
-        ) {
+        // fewer rounds: new places must not make the first ten seconds worse. So does
+        // a game that was built in one go, it used to be handed over unseen.
+        if (studio && design && !issues.length && canSee()) {
           const most = studio.stage === "core" ? maxRounds : grownRounds;
           const passed = await goThrough(
             studio,
@@ -1743,9 +1740,20 @@ export async function generate(
           gated.push(passed);
           save("gate.json", { open: passed.open, rounds: gated });
           writeFileSync(join(dir, "gate.md"), tellGate(gated, true) + "\n");
+          // How the ideas it was built from went. A person takes it over.
+          save(
+            "record.json",
+            rowsFrom(
+              gated,
+              studio.needs ?? studio.sense?.needs ?? [],
+              studio.concept.pitch,
+              new Date().toISOString().slice(0, 10),
+            ),
+          );
           if (!passed.open && gated.length < most) {
             const next = await directAtBench(studio, design, {
               wanted: worst(passed),
+              ...(passed.life ? { life: passed.life } : {}),
               rounds: 3,
             });
             design = next.design;

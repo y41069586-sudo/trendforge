@@ -13,6 +13,7 @@ import { z } from "zod";
 import type { Bar } from "./bar.ts";
 import { type Bet, held } from "./bets.ts";
 import type { Concept } from "./concept.ts";
+import { type Life, lifeOf, secondVisit, tellLife } from "./alive.ts";
 import { roughThings } from "./detail.ts";
 import { foreignIn } from "./essence.ts";
 import { closeShots, photograph, type Picture, type Shot } from "./eyes.ts";
@@ -225,6 +226,8 @@ export type Passed = {
   round: number;
   open: boolean;
   rows: Row[];
+  /** What somebody met who only stood there. Told to the director, never a no. */
+  life?: string;
   /** Which version of the game went through. */
   version?: number;
 };
@@ -306,6 +309,10 @@ export function judge(
     fine?: string[];
     /** Only the core stands yet. */
     early?: boolean;
+    /** What the concept says is another one each time. */
+    dealt?: string[];
+    /** What the place is like for somebody who does nothing. */
+    life?: Life;
   },
 ): Passed {
   const { viewer, judged, place } = looks;
@@ -329,6 +336,12 @@ export function judge(
     ? viewer.blocks.map((b) => `${b.thing} (${b.picture})`)
     : [];
   const foreign = foreignIn(spec, counted.early);
+  // A dice in the code proves nothing when nobody notices that it was thrown.
+  const second = counted.broken ? undefined : secondVisit(counted.visits);
+  if (second?.film && counted.dealt?.length)
+    foreign.push(
+      `The concept promises that these are dealt anew: ${counted.dealt.join("; ")}. Two visits of five minutes met the same things in the same order (${second.fresh.length ? "only new: " + second.fresh.join(", ") : "nothing new at all"}). Deal it where the player sees it, early enough that they meet it`,
+    );
   const both = judged && [judged.doing, judged.why];
   const rows: Omit<Row, "n" | "what">[] = [
     both
@@ -422,6 +435,7 @@ export function judge(
     round: counted.round,
     open: full.every((r) => r.holds === true),
     rows: full,
+    ...(counted.life ? { life: tellLife(counted.life, second) } : {}),
   };
 }
 /** The three worst things, understanding before looks. */
@@ -544,6 +558,9 @@ export async function goThrough(
         ),
       )
       .catch(() => undefined);
+  const life = await o
+    .local("gate-life", () => lifeOf(game.place))
+    .catch(() => undefined);
   const looks: Looks = {};
   if (seen.length) {
     const viewer = await valid(Viewer, (last) =>
@@ -582,6 +599,8 @@ export async function goThrough(
     round,
     visits,
     ...(played ? { played } : {}),
+    ...(life ? { life } : {}),
+    ...(o.concept.round ? { dealt: o.concept.round.dealt } : {}),
     ...(broken ? { broken } : {}),
     dead: dead(game.spec),
     ...(o.core ? { approved: o.core.spec.world } : {}),
