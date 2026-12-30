@@ -1,32 +1,27 @@
-# Übergabe an die nächste Sitzung (29.12.2026)
+# Übergabe an die nächste Sitzung (30.12.2026)
 
 `CLAUDE.md` (Regeln) und `PLAN.md` (Etappen) gelten weiter, hier steht nur, was dort fehlt. Diese Datei löschen, sobald sie nicht mehr stimmt.
 
 ## Neuer Wunsch des Owners (30.12.)
-Ein neues Spiel „komplett krass“: drei Ideen zur Auswahl, dann mit der Engine bauen. Zahlen aus den Charts vom 30.12. Vorgeschlagen:
-1. **Don't Wake The House**: Umzugsfirma räumt nachts zu viert ein Haus leer, jedes Möbel hielt etwas wach oder fest.
-2. **Too Close!**: Sturmjäger im Panzerwagen, je näher am Tornado, desto mehr Geld.
-3. **Don't Move, Toy!**: Einer ist das Riesenkind mit riesigen Händen, die anderen Spielzeuge, die erstarren müssen.
+Ein neues Spiel „komplett krass“: drei Ideen zur Auswahl, dann mit der Engine bauen. Zahlen aus den Charts vom 30.12. **Er hat noch nicht gewählt, vorher keines bauen.**
+1. **Don't Wake The House** (empfohlen): Umzugsfirma räumt nachts zu viert ein Haus leer, jedes Möbel hielt etwas ruhig oder fest. Das teuerste Stück ist das gefährlichste: noch eine Fuhre oder weg? Schweres Sofa braucht zwei und rutscht die Treppe hinunter, schlecht Geladenes fällt vom Wagen. Geht auch allein.
+2. **Too Close!**: Sturmjäger im Panzerwagen, je näher am Tornado, desto mehr Geld. Wagen wackelt → Räder heben ab → er fliegt, Anker retten.
+3. **Don't Move, Toy!**: Einer ist das Riesenkind mit riesigen eigenen Händen, die anderen sind Spielzeuge, die erstarren müssen, wenn es hinsieht.
 
-Vor dem Bau in der Engine nötig: Figuren und Hände als Roblox-Charaktere (heute macht `scripts/human.py` runde Menschen).
+Dafür in der Engine schon fertig: Menschen als Roblox-Charaktere (`scripts/blocky.py`), eigene Hände, die in jedem Spiel wirklich zugreifen (`library/player/hands`), Pflichtfelder „Spaß“ und „Einen Schritt voraus“ (`src/steps.ts`).
 
 ## Der laufende Auftrag
-**Zuerst `AUFTRAG.md` lesen.** Der Owner hat ihn am 28.12. gegeben: „KI und Engine bauen als Team richtige Spiele“, Pakete A bis L, danach der Beweis mit vier Spielen aus je einem Satz. „Eine Etappe pro Sitzung, dann fragen“ gilt dafür nicht. **Repariere die Engine, nie das einzelne Spiel.** Fertig sind A, B, C, D, F, G, H, K, L. Offen:
-- **E:** es fehlt das Bild mit drei Spielen nebeneinander (`engine/bilder/auftrag-e/`).
-- **I:** es fehlt die Entscheidung, ob echte gemeinfreie Aufnahmen dazukommen (`commons.wikimedia.org` ist im Netzwerk gesperrt). Alle Klänge sind ungehört.
-- **J:** es fehlt das Bild mit fünf Ladebildschirmen und Lobbys.
-- **Beweis:** vier Spiele, Stand 29.12., alle halbfertig. Weiterführen mit `engine/concepts/beweis/werkzeug/LIESMICH.md`:
+**Zuerst `AUFTRAG.md` lesen.** Fertig sind die Pakete A bis L. Offen ist nur der **Beweis**: Die vier Spiele aus je einem Satz stehen in `engine/concepts/beweis/`, jedes mit Film und einem unabhängigen Kritiker. **Alle vier Kritiker sagten „noch nicht“.** Kleine Mängel kommen auf die Liste, neu gebaut wird nur, wenn ein Spiel kaputt oder unverständlich ist. **Repariere die Engine, nie das einzelne Spiel.**
 
-| Spiel | Bau | Wo es steht | Als Nächstes |
-|---|---|---|---|
-| Freizeitpark | b1 | letzte Bildkritik offen (`critic-b28934`: vorher oder nachher besser) | Antwort, Vergleich mit dem Kern, Ende |
-| Restaurant | r2 | alle Fähigkeiten neu, dazu ein Fisch, der ab dem zweiten Abend durch die Küche springt. 16 von 16 Szenarien bestanden, Bild und langer Test-Spieler damit noch nicht gelaufen | Bau neu starten, die Antworten sind schon eingetragen |
-| Pilot | p2 | scheiterte nur an der alten 10-Minuten-Grenze des Test-Spielers (jetzt 30) | Bau neu starten |
-| Ameise | a5 | fertiger Entwurf, Startbild fast nur ein Farbton | mit der neuen Engine neu bauen |
+Bekannte Mängel:
+- **Pilot:** steigendes Wasser nicht zu sehen, Wolken wie glänzende Felsen, Schalternamen von Knöpfen verdeckt. Der Strömungsabriss steckt in `vehicle/deck`, kein Film zeigt ihn.
+- **Ameise:** „She is coming“ ohne sichtbare Gefahr, Ankunft der Beere nicht zu sehen, 586.000 Dreiecke in einem Blick (Grenze 400.000). Film noch vor Händen und Figuren.
+- **Restaurant:** Takt schwer zu verstehen, fast nur Falten, das „Führen“ aus dem Satz fehlt.
+- **Freizeitpark:** wenig gruselig, der Schlüssel am Gürtel ist nie zu sehen, Schriften gemischt.
 
-Danach je Spiel: Film vom Spielen, **ein** unabhängiger Kritiker als eigener Agent (nur dafür erlaubt, er sieht nur Satz, Bilder, Film), schwere Fehler in der Engine beheben, neu bauen, mit `scripts/keep.ts` ablegen. Zum Schluss `npm run check:all`, seit dem 28.12. nicht mehr ganz gelaufen.
+Filme zeichnen 20 GitHub-Rechner: `engine/film-job.json` ändern und pushen, Ergebnis liegt drei Tage als `film-<name>` am Lauf. Danach `node scripts/keep.ts <Bauordner> concepts/beweis/<spiel> [film.mp4]`. Gratis nur, solange das Repo öffentlich ist.
 
-Was die Engine nach jedem Bau gelernt hat, steht in `engine/concepts/beweis/gelernt.md`, jede Kritik als Regel mit Prüfung in `engine/research/verdicts.json`.
+`npm run check:all` ohne `RISEBRICK_EYES=1` in der Umgebung und ohne schwere Arbeit daneben starten, sonst laufen echte Testbauten in ihre Zeitgrenze.
 
 ## Wo der Stand liegt
 - Branch `claude/loving-volta-3ku7o9`, am 29.12. auf GitHub hochgeladen (der Owner hat es erlaubt). Ein Bundle ist nicht mehr nötig.

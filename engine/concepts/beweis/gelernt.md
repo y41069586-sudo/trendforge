@@ -83,3 +83,9 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Wer etwas tun soll, sieht jetzt an derselben Stelle Pfeil, Taste und Worte. Vorher hielt ein Zettel neben dem Sitz die Taste den ganzen Flug über besetzt.
 - Aufträge, die noch offen sind, kommen auch in ruhigen Spielen wieder. Vorher verschwanden sie nach fünf Sekunden für immer.
 - Ein Gewitter regnet und schließt den Himmel, ein Felsen im Meer ist nasser Stein. Vorher war beides grün und blau.
+
+## Menschen und Hände (30.12.)
+
+- Menschen sind Roblox-Charaktere: eckiger Körper, Arme und Beine mit Gelenk, gezeichnetes Gesicht. Vorher waren sie rund wie Puppen. Rund bleiben nur Statuen, Puppen und Monster.
+- Die eigenen Hände greifen dahin, wo man arbeitet: Teig falten, Kurbel halten, Schalter drücken. Vorher bewegte sich nur das Ding.
+- Bei der Arbeit sieht man aus den eigenen Augen statt über die Schulter, und die Maschine davor bleibt ganz zu sehen.
