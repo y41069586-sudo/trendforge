@@ -68,6 +68,19 @@ function M.nearest(half: { number }, p: { number }): ({ number }, number)
 	end
 	return out, math.sqrt(sum)
 end
+-- Which side of a box a point lies before.
+function M.face(half: { number }, p: { number }): { number }
+	local best, most = 2, -math.huge
+	for i = 1, 3 do
+		local out = math.abs(p[i]) - half[i]
+		if out > most then
+			best, most = i, out
+		end
+	end
+	local n = { 0, 0, 0 }
+	n[best] = if p[best] < 0 then -1 else 1
+	return n
+end
 -- Floors, walls and ceilings carry things, nobody uses them.
 function M.slab(x: number, y: number, z: number): boolean
 	local long = { x, y, z }

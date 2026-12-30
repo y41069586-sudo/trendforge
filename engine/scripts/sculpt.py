@@ -1044,11 +1044,14 @@ def mirrored(piece):
 
 def born(recipe):
     """A person becomes ready meshes and eyes, everything else stays a piece."""
-    from human import person
+    import blocky
+    import human
 
     who = next((p for p in recipe["pieces"] if p["kind"] == "person"), None)
     if not who:
         return recipe, []
+    # Dolls, statues and monsters may look real, people are Roblox characters.
+    person = (human if who.get("real") else blocky).person
     want = recipe.get("tris", 12000)
     # Around 13,500 when nobody saves, a good guess spares the second try.
     who = {**who, "still": recipe.get("stiff", False), "share": min(1, (want / 13500) ** 1.2)}

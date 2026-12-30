@@ -27,6 +27,7 @@ function S:Init(cfg: any, ctx: any)
 	S.indoors = cfg.indoors
 	S.rules = ctx.shared["camera/modes"]
 	S.seq = ctx.systems["camera/sequence"]
+	S.own = ctx.systems["player/hands"] ~= nil
 end
 function S:Set(mode: string, arg: any)
 	assert(S.rules.valid(mode, arg), "missing view target")
@@ -112,7 +113,7 @@ local function seen(head: Vector3, place: Vector3, side: number): (CFrame, numbe
 	if aimed then
 		e, l = S.rules.aim(three(head), three(place), three(aimed), side)
 	else
-		e, l = S.rules.work(three(head), three(place), side)
+		e, l = S.rules[if S.own then "eyes" else "work"](three(head), three(place), side)
 	end
 	local eye = Vector3.new(e[1], e[2], e[3])
 	local rule = RaycastParams.new()
@@ -124,6 +125,26 @@ local function seen(head: Vector3, place: Vector3, side: number): (CFrame, numbe
 		free = math.max(0.2, (wall.Position - head).Magnitude / (eye - head).Magnitude - 0.15)
 	end
 	return CFrame.lookAt(head + (eye - head) * free, Vector3.new(l[1], l[2], l[3])), free
+end
+-- Whoever looks out of their own head does not see it from inside.
+local gone: { BasePart }? = nil
+local function vanish(on: boolean)
+	if on and not gone then
+		local list = {}
+		local character = player.Character
+		for _, one in if character then character:GetDescendants() else {} do
+			if one:IsA("BasePart") then
+				table.insert(list, one)
+			end
+		end
+		gone = list
+	end
+	for _, one in gone or {} do
+		one.LocalTransparencyModifier = if on then 1 else 0
+	end
+	if not on then
+		gone = nil
+	end
 end
 -- How far the camera may go back, and what the game had set before.
 local open: number? = nil
@@ -329,6 +350,7 @@ local function step(dt: number)
 	end
 	if not at or not root or not human then
 		-- Roblox takes over where the player stands, without a jump of its own.
+		vanish(false)
 		from, near, aimed, shown, tight = nil, 0, nil, { wish = "", at = nil, side = 1 }, nil
 		if camera.CameraType == Enum.CameraType.Scriptable then
 			camera.CameraType = Enum.CameraType.Custom
@@ -369,6 +391,12 @@ local function step(dt: number)
 	local pose = seen(head, at.Position, shown.side)
 	local ease = near * near * (3 - 2 * near)
 	camera.CFrame = begin:Lerp(pose, ease)
+	if S.own then
+		local inside = (camera.CFrame.Position - head).Magnitude < 1.8
+		if inside or gone then
+			vanish(inside)
+		end
+	end
 end
 function S:Start()
 	if S.start ~= "default" then

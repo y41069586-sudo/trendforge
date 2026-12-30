@@ -35,6 +35,12 @@ function M.work(head: Three, spot: Three, side: number): (Three, Three)
 	return { head[1] - x * 0.3 - z * out, head[2] + 1.9, head[3] - z * 0.3 + x * out },
 		{ spot[1] + x * 1.4, spot[2] + 0.5, spot[3] + z * 1.4 }
 end
+-- From the own eyes, a little ahead of them, so that the own hands are in the picture
+-- and no back of a friend.
+function M.eyes(head: Three, spot: Three): (Three, Three)
+	local x, z = flat(head, spot)
+	return { head[1] + x * 0.45, head[2] + 0.75, head[3] + z * 0.45 }, { spot[1] + x * 0.5, spot[2] + 0.15, spot[3] + z * 0.5 }
+end
 -- What the work is meant for lies further away: a pot one throws into, a guest
 -- one hands it to. Then one sees whoever does it from behind, and the goal.
 function M.aims(spot: Three, goal: Three?): boolean

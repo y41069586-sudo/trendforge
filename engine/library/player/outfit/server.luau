@@ -50,6 +50,7 @@ local function dress(character: Model, outfit: any)
 				local own = part:Clone()
 				own:ClearAllChildren()
 				own.Name = "Cloth"
+				own:SetAttribute("Of", name)
 				if own:IsA("MeshPart") then
 					own.TextureID = ""
 				end

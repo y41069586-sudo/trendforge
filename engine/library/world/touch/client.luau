@@ -38,6 +38,27 @@ local function place(prompt: ProximityPrompt): Vector3
 	return if typeof(at) == "Vector3" then part.CFrame * at else part.Position
 end
 
+-- Where a hand touches it, seen from the eyes, and which way that side looks.
+local function surface(prompt: ProximityPrompt): (Vector3, Vector3?)
+	local at = place(prompt)
+	local eye = (workspace.CurrentCamera :: Camera).CFrame.Position
+	local best, normal, least = at, nil :: Vector3?, 2.5
+	for _, part in partsOf(prompt) do
+		local half = part.Size / 2
+		-- A little towards the eyes, so that it is the near side of a thing.
+		local from = part.CFrame:PointToObjectSpace(at + (eye - at).Unit * 0.6)
+		local p = S.rules.nearest({ half.X, half.Y, half.Z }, { from.X, from.Y, from.Z })
+		local on = part.CFrame * Vector3.new(p[1], p[2], p[3])
+		local d = (on - at).Magnitude
+		if d < least then
+			best, least = on, d
+			local n = S.rules.face({ half.X, half.Y, half.Z }, { from.X, from.Y, from.Z })
+			normal = part.CFrame:VectorToWorldSpace(Vector3.new(n[1], n[2], n[3]))
+		end
+	end
+	return best, normal
+end
+
 -- Looked at --------------------------------------------------------------------
 local function brighten(prompt: ProximityPrompt): { () -> () }
 	local undo = {}
@@ -341,6 +362,10 @@ local function reach(who: Player, at: Vector3)
 	local character = who.Character
 	local human = character and character:FindFirstChildOfClass("Humanoid")
 	local hand, arm = character and character:FindFirstChild("RightHand"), character and character:FindFirstChild("RightUpperArm")
+	-- Seen from the own eyes the own hands do it.
+	if who == player and S.hands and S.hands:Shown() then
+		return
+	end
 	if not S.cfg.hand or not character or not human or not hand or not arm or human:FindFirstChild("Reach") then
 		return
 	end
@@ -379,6 +404,10 @@ local function used(prompt: ProximityPrompt, who: Player)
 	end
 	local at = place(prompt)
 	local way = S.rules.motion(prompt.ActionText)
+	if who == player and S.hands and S.cfg.hand then
+		local on, normal = surface(prompt)
+		S.hands:Hit(S.hands:Way(tostring(prompt:GetAttribute("Way") or prompt.ActionText)), on, normal)
+	end
 	task.spawn(reach, who, at)
 	if way == "take" then
 		task.spawn(take, prompt, who)
@@ -391,6 +420,7 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["world/touch"]
 	S.style = ctx.systems["ui/style"]
 	S.net = ctx.systems["core/net"]
+	S.hands = ctx.systems["player/hands"]
 end
 -- For buttons the screen side of a game makes itself: above the middle of a plate.
 function S:Plate(prompt: ProximityPrompt, plate: BasePart)
@@ -460,9 +490,16 @@ function S:Start()
 	Prompts.PromptHidden:Connect(hide)
 	Prompts.PromptButtonHoldBegan:Connect(function(prompt: ProximityPrompt)
 		fill(prompt, true)
+		if S.hands and S.cfg.hand and prompt.HoldDuration > 0.1 and prompt.Parent then
+			local on, normal = surface(prompt)
+			S.hands:Begin(S.hands:Way(tostring(prompt:GetAttribute("Way") or prompt.ActionText)), on, normal)
+		end
 	end)
 	Prompts.PromptButtonHoldEnded:Connect(function(prompt: ProximityPrompt)
 		fill(prompt, false)
+		if S.hands then
+			S.hands:Let()
+		end
 	end)
 	Prompts.PromptTriggered:Connect(function(prompt: ProximityPrompt, who: Player)
 		if who == player or who == nil then
