@@ -4,10 +4,10 @@
   "said": [
    "Eine Umzugsfirma räumt nachts zu viert ein Spukhaus aus: Jedes Möbel hält etwas in Schach, und je teurer es ist, desto Schlimmeres wird wach, wenn man es wegträgt",
    "Jedes Möbel weckt ein eigenes Wesen, und jedes hat eine einfache Regel: eins muss man ansehen, bei einem muss man stillstehen, bei einem leise sein",
-   "Man sieht aus den eigenen Augen und hat das Möbel groß in beiden Händen. Leichte Möbel trägt man allein, das Klavier und das Sofa zu zweit an beiden Enden. Anstoßen macht Krach und kostet Geld, auf der Treppe kann Schweres wegrutschen",
+   "Man sieht aus den eigenen Augen und hat das Möbel groß in beiden Händen. Jeder trägt für sich allein, auch Schweres wie die Standuhr, das geht nur langsamer. Anstoßen macht Krach und kostet Geld",
    "Man wacht am Laster wieder auf, das Möbel liegt noch da, wo man es verloren hat, und ist weniger wert",
-   "Zu viert ist es am besten, allein geht es auch: Schweres zieht man rückwärts am Gurt und schaut dabei ins Haus zurück",
-   "Ist die Summe geschafft, darf man losfahren, oder man holt noch das teuerste Stück und riskiert die ganze Ladung"
+   "Zu viert ist es am besten, allein geht es auch, denn jeder trägt für sich allein",
+   "Um sechs Uhr geht die Sonne auf, was dann im Laster steht, zählt"
   ]
  },
  "facts": {
@@ -398,7 +398,7 @@
     },
     "core": {
      "seconds": 45,
-     "action": "Beide Hände packen ein Möbel, heben es an, kippen es durch die Tür, tragen es die Treppe hinunter und schieben es in den Laster, bis es gegen die Wand rumst",
+     "action": "Beide Hände packen ein Möbel, heben es an, kippen es durch die Tür, tragen es am offenen Haus vorbei hinaus und schieben es in den Laster, bis es gegen die Wand rumst, bevor die Sonne aufgeht",
      "feels": "Schweres kommt langsam in Schwung und schwingt nach. Man spürt, wie knapp es durch die Tür passt, und wenn es ohne Kratzer im Laster steht, rumst es satt und die Summe springt hoch",
      "skill": "Geübte kippen im richtigen Moment, gehen rückwärts, damit sie den Spiegelmann ansehen, und stellen das Möbel ab, bevor die Uhr schlägt"
     },
@@ -409,7 +409,7 @@
      },
      {
       "at": 3,
-      "what": "Beide Hände packen den Hocker, zwei Schritte, er rumst in den Laster, die Summe springt auf 40 von 900"
+      "what": "Beide Hände packen den Hocker, zwei Schritte, er rumst in den Laster, die Summe springt auf 40 von 700"
      },
      {
       "at": 10,
@@ -429,13 +429,13 @@
      }
     ],
     "special": "Je teurer das Möbel, desto schlimmer das, was es festgehalten hat, und ihr entscheidet selbst, was ihr weckt",
-    "surprise": "Zwei tragen das Klavier die Treppe hinunter, einer geht rückwärts und starrt den Spiegelmann an, da schlägt die Uhr: Alle müssen stillstehen, und das Klavier rutscht langsam weg",
+    "surprise": "Einer schleppt allein die Standuhr durch die Diele und starrt über die Schulter den Spiegelmann an, da schlägt die Stunde: Alle müssen stillstehen, und hinter ihm knirscht das Glas weiter",
     "back": {
-     "today": "Das teuerste Stück, das große Bett im Schlafzimmer oben, hat man gesehen und noch nicht gewagt",
+     "today": "Das teuerste Stück hat man gesehen und vor Sonnenaufgang nicht mehr geschafft",
      "tomorrow": "Eine andere Nacht: Die Möbel stehen in anderen Zimmern, und in einem davon wohnt etwas Neues",
      "week": "Vom Lieferwagen zum großen Laster mit Gurten und Decken, und an der Wand der Firma hängen die Schlüssel leerer Häuser"
     },
-    "social": "Einer schaut, einer trägt, einer lauscht. Wer sich umdreht, ist schuld, und alle hören am Funk, wie es passiert ist",
+    "social": "Einer schaut, die anderen tragen, einer ruft die Uhrzeit. Wer sich umdreht, ist schuld, und alle hören, wie es passiert ist",
     "look": {
      "place": "Ein hohes altes Holzhaus auf einem Hügel mit Diele, Küche, Musikzimmer, geschwungener Treppe und Schlafzimmern, davor der Laster mit warmem Licht",
      "light": "Mondblau draußen, wenige warme Lampen drinnen, der Laster leuchtet immer gelb",
@@ -466,7 +466,7 @@
       "Die Beute selbst ist das Schloss: Genau dieses Möbel weckt genau dieses Wesen",
       "Drei kurze Regeln, die einzeln leicht sind und sich zusammen widersprechen",
       "Stellt man ein Möbel an seinen Platz zurück, schläft sein Wesen wieder ein",
-      "Schlecht verstaute Möbel fallen auf der Heimfahrt vom Laster"
+      "Die Sonne kommt durch die Fenster, und jeder überlegt, ob noch ein Weg geht"
      ]
     },
     "risk": {
@@ -494,7 +494,7 @@
      ],
      "write": [
       {
-       "what": "Möbel anfassen, tragen, kippen, anstoßen, rutschen, zu zweit an beiden Enden und allein am Gurt ziehen",
+       "what": "Möbel anfassen, tragen, kippen, anstoßen, jeder für sich allein und Schweres langsam",
        "size": "large"
       },
       {
@@ -502,7 +502,7 @@
        "size": "large"
       },
       {
-       "what": "Laster beladen, Summe, Losfahren oder noch eine Fuhre, Heimfahrt mit rutschender Ladung",
+       "what": "Laster beladen, Summe, eine Uhr bis zum Sonnenaufgang, der durch die Fenster zu sehen ist",
        "size": "medium"
       }
      ]
@@ -525,24 +525,24 @@
       "how": "Das Möbel ist groß vor einem, die Hände greifen an echte Kanten und der Blick daran vorbei wird eng"
      },
      {
-      "wish": "das Klavier und das Sofa zu zweit an beiden Enden",
-      "how": "Klavier und Sofa hebt man nur zu zweit an, einer geht vor, einer rückwärts, beide sehen den anderen"
+      "wish": "Jeder trägt für sich allein, auch Schweres wie die Standuhr, das geht nur langsamer",
+      "how": "Jeder hebt jedes Möbel allein, eine Standuhr macht einen halb so schnell wie ein Hocker"
      },
      {
-      "wish": "Anstoßen macht Krach und kostet Geld, auf der Treppe kann Schweres wegrutschen",
-      "how": "Jeder Stoß kratzt, der Preis fällt sichtbar und es kracht. Auf der Treppe rutscht Schweres weg, wenn man zu schnell ist"
+      "wish": "Anstoßen macht Krach und kostet Geld",
+      "how": "Jeder Stoß kratzt, der Preis fällt sichtbar und es kracht"
      },
      {
       "wish": "Man wacht am Laster wieder auf, das Möbel liegt noch da, wo man es verloren hat, und ist weniger wert",
       "how": "Man erwacht auf der Ladekante, das Möbel liegt am Ort des Schreckens und kostet ein Viertel weniger"
      },
      {
-      "wish": "allein geht es auch: Schweres zieht man rückwärts am Gurt und schaut dabei ins Haus zurück",
-      "how": "Allein hängt man den Gurt ein und zieht rückwärts, langsam, aber mit dem Blick ins Haus"
+      "wish": "allein geht es auch, denn jeder trägt für sich allein",
+      "how": "Allein schafft man weniger Fuhren bis zum Morgen, sonst fehlt nichts"
      },
      {
-      "wish": "Ist die Summe geschafft, darf man losfahren, oder man holt noch das teuerste Stück und riskiert die ganze Ladung",
-      "how": "Ab der Summe leuchtet das Lenkrad: losfahren und kassieren, oder das große Bett holen und alles riskieren"
+      "wish": "Um sechs Uhr geht die Sonne auf, was dann im Laster steht, zählt",
+      "how": "Die Uhr läuft ab dem ersten Möbel, kurz vor sechs wird es hinter den Fenstern hell, dann zählt der Laster"
      },
      {
       "wish": "Man sieht aus den eigenen Augen",
@@ -557,12 +557,12 @@
       "how": "Geweckt wird erst, wenn das Möbel seinen Platz verlässt, nicht beim Ansehen oder Anfassen"
      },
      {
-      "wish": "Leichte Möbel trägt man allein",
-      "how": "Hocker, Lampen, Bilder, Spiegel und Stühle trägt einer allein und bleibt dabei schnell"
+      "wish": "hält etwas in Schach",
+      "how": "Steht das Möbel wieder an seinem Platz, ist sein Wesen fort"
      },
      {
       "wish": "Zu viert ist es am besten",
-      "how": "Vier Rollen ergeben sich von selbst: schauen, lauschen und zu zweit schwer tragen"
+      "how": "Vier tragen viermal so viel, und einer kann schauen, während die anderen schleppen"
      }
     ]
    }

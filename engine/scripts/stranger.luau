@@ -180,7 +180,9 @@ local function near(at: any, reach: number, fresh: boolean): any
 	local best, least = nil :: any, math.huge
 	for _, prompt in world.prompts do
 		local part = prompt.Parent
-		if part and prompt.Enabled and part:IsA("BasePart") and (tired[prompt] or 0) < world.now then
+		-- What stands at the side is tried once, nobody knocks on the same wall for minutes.
+		local known = prompt:GetAttribute("Aside") == true and (used[prompt] or 0) > 0
+		if part and prompt.Enabled and not known and part:IsA("BasePart") and (tired[prompt] or 0) < world.now then
 			local far = (part.Position - at).Magnitude + (if fresh then (used[prompt] or 0) * 60 else 0)
 			if far < reach and far < least and seen(part) then
 				best, least = prompt, far
@@ -288,11 +290,14 @@ local function target(): (any, any)
 		return if prompt then prompt.Parent.Position else nil, prompt
 	end
 	led = true
-	-- Something lies there in plain sight. Nobody walks past that.
+	-- Something lies there in plain sight. Nobody walks past that, unless the game
+	-- calls out to them right now.
+	local alarm = p:GetAttribute("Now") or p:GetAttribute("Focus") or ""
 	for _, prompt in world.prompts do
 		local part = prompt.Parent
 		if
-			part
+			alarm == ""
+			and part
 			and prompt.Enabled
 			and secret(part)
 			and (tired[prompt] or 0) < world.now
@@ -353,6 +358,34 @@ do
 	p:GetAttributeChangedSignal("Strikes"):Connect(function()
 		daring *= 0.4
 	end)
+end
+-- A word that lights up and stands on a button as well is that button: people hold it
+-- for a moment while they walk on. A word that tells them to stop stops most of them.
+local heed = { word = "", at = 0, ends = nil :: number?, button = nil :: any, stops = false }
+local function heeds(word: any): boolean
+	local now = world.now
+	word = if type(word) == "string" then word else ""
+	if word ~= heed.word then
+		heed.word, heed.at = word, now + between(0.3, 0.9)
+		heed.stops = math.random() < 0.8
+	end
+	if heed.button and now >= (heed.ends or 0) then
+		heed.button.InputEnded.fire({ UserInputType = r.Enum.UserInputType.MouseButton1 })
+		heed.button, heed.at = nil, now + between(0.8, 2.2)
+	end
+	if word == "" or heed.button or now < heed.at then
+		return false
+	end
+	for _, node in client.gui:GetDescendants() do
+		if node:IsA("GuiButton") and node.Visible and node.Text ~= "" and node.Text:sub(-#word) == word then
+			node.InputBegan.fire({ UserInputType = r.Enum.UserInputType.MouseButton1 })
+			heed.button, heed.ends = node, now + between(1.2, 2.6)
+			did(word)
+			return false
+		end
+	end
+	local low = word:lower()
+	return heed.stops and now < heed.at + 6 and (low:find("still", 1, true) or low:find("stop", 1, true) or low:find("freeze", 1, true) or low:find("don't move", 1, true)) ~= nil
 end
 local wallet: { number } = {}
 local goals: { { at: number, what: string } } = {}
@@ -519,6 +552,18 @@ while world.now - begin < longest do
 		end
 		continue
 	end
+	-- Whoever sat down looks around for a moment and gets up again.
+	if body.SeatPart and body.SeatPart:GetAttribute("For") then
+		waited += 3
+		world.run(between(2, 4))
+		world.sit(p, nil)
+		continue
+	end
+	if heeds(p:GetAttribute("Now") or p:GetAttribute("Focus")) then
+		waited += 0.25
+		world.run(0.25)
+		continue
+	end
 	if crew and crew.deck:Aboard(p) then
 		crew.pilot(p, 0.25, #friends == 0, true)
 		for _, friend in friends do
@@ -593,7 +638,10 @@ while world.now - begin < longest do
 	elseif not film and way.Magnitude > 3 then
 		-- Paths bend, walking takes a fifth longer than the straight line.
 		local step = math.min(way.Magnitude - 1, body.WalkSpeed * 0.25 / 1.2)
-		world.move(p, here + way.Unit * step)
+		-- They look where they go, what is behind them stays behind them.
+		local ahead = here + way.Unit * step
+		local along = r.Vector3.new(way.X, 0, way.Z)
+		world.move(p, if along.Magnitude > 0.1 then r.CFrame.lookAt(ahead, ahead + along) else ahead)
 		walked += 0.25
 	else
 		waited += 0.25

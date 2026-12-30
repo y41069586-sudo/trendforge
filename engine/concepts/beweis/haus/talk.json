@@ -8,7 +8,7 @@
    ]
   },
   "carry": {
-   "own": "Man sieht aus den eigenen Augen und hat das Möbel groß in beiden Händen. Leichte Möbel trägt man allein, das Klavier und das Sofa zu zweit an beiden Enden. Anstoßen macht Krach und kostet Geld, auf der Treppe kann Schweres wegrutschen"
+   "own": "Man sieht aus den eigenen Augen und hat das Möbel groß in beiden Händen. Jeder trägt für sich allein, auch Schweres wie die Standuhr, das geht nur langsamer. Anstoßen macht Krach und kostet Geld"
   },
   "caught": {
    "picks": [
@@ -16,13 +16,11 @@
    ]
   },
   "alone": {
-   "picks": [
-    "drag"
-   ]
+   "own": "Ja, zu viert ist es am besten, allein geht es auch, denn jeder trägt für sich allein"
   },
   "leave": {
    "picks": [
-    "own-choice"
+    "sunrise"
    ]
   }
  },

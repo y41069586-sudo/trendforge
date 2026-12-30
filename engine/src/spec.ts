@@ -94,7 +94,18 @@ export const CustomModule = z.object({
 
 /** One action or expectation of a played scenario. */
 const Step = z.strictObject({
-  do: z.enum(["join", "leave", "go", "use", "touch", "hurt", "wait", "give", "send", "expect"]),
+  do: z.enum([
+    "join",
+    "leave",
+    "go",
+    "use",
+    "touch",
+    "hurt",
+    "wait",
+    "give",
+    "send",
+    "expect",
+  ]),
   /** Player name. For expect without `at`: whose value. */
   who: Identifier.max(20).optional(),
   /** Room, or part as Room/Part. Parts made at runtime as Workspace/Name. */
@@ -117,7 +128,7 @@ export const Scenario = z
       .record(z.string(), z.record(z.string(), z.unknown()))
       .optional()
       .describe(
-        "Values of systems of the game this scenario begins with instead of its own, by system id and field. Only for a scenario whose moment lies late in a long way, such as a vehicle that stands at a place it only reaches after minutes. The engine writes it too when a whole game begins elsewhere than its core.",
+        "Values of systems of the game this scenario begins with instead of its own, by system id (own modules as custom/Module) and field. Only for a scenario whose moment lies late in a long way, such as a vehicle that stands at a place it only reaches after minutes. The engine writes it too when a whole game begins elsewhere than its core.",
       ),
   })
   .superRefine(({ steps }, ctx) => {
@@ -126,7 +137,8 @@ export const Scenario = z
       const say = (message: string) =>
         ctx.addIssue({ code: "custom", path: ["steps", i], message });
       if (s.do !== "wait" && s.do !== "expect" && !s.who) say("needs who");
-      if (["go", "use", "touch", "send"].includes(s.do) && !s.at) say("needs at");
+      if (["go", "use", "touch", "send"].includes(s.do) && !s.at)
+        say("needs at");
       if (s.do === "send" && !s.data) say("needs data");
       if (["expect", "give"].includes(s.do) && !s.attribute)
         say("needs attribute");
