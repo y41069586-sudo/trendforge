@@ -499,6 +499,8 @@ const systemOf: Partial<Record<(typeof parts)[number], string>> = {
   codes: "economy/rewards",
   daily: "economy/rewards",
   events: "core/events",
+  "day-night": "world/cycle",
+  weather: "world/cycle",
   leaderboard: "meta/leaderboard",
   badges: "meta/badges",
   levels: "player/levels",

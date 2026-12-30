@@ -193,6 +193,48 @@ if perks and shop then
 	end
 end
 
+-- Day, night and weather: every phase is announced, does what it says and ends.
+local day = config.systems["world/cycle"]
+if day then
+	local system = world.system("world/cycle")
+	local light = world.game:GetService("Lighting")
+	local soon = 0
+	system.Soon:Connect(function()
+		soon += 1
+	end)
+	local seen: { [string]: number } = {}
+	for _ = 1, #day.phases do
+		local phase = system:Now()
+		assert(shared:GetAttribute("Phase") == phase.name, "The phase has no name: " .. phase.name)
+		world.run(day.pass + 1)
+		if money then
+			assert(money:Factor(q, "Coins") >= math.min(phase.coins, 10) - 0.01, "The phase does not raise income: " .. phase.name)
+		end
+		seen[phase.look] = light.ClockTime
+		assert(system:Left() > 0 and system:Left() <= phase.seconds, "The phase has no end: " .. phase.name)
+		local had = soon
+		local wait = 0
+		while system:Now() == phase do
+			world.run(5)
+			wait += 5
+			assert(wait <= phase.seconds + 10, "The phase does not end: " .. phase.name)
+		end
+		assert(soon > had, "Nobody is told what comes after " .. phase.name)
+		assert(math.abs((shared:GetAttribute("PhaseEnds") - world.workspace:GetServerTimeNow()) - system:Left()) < 6, "The sign shows a wrong time")
+		evidence.phases = (evidence.phases or 0) + 1
+	end
+	local different = {}
+	for _, hour in seen do
+		different[math.floor(hour * 10)] = true
+	end
+	assert(next(different) ~= nil and next(different, next(different)) ~= nil, "The sky looks the same all day")
+	-- The checks below count to the coin and begin at the first phase.
+	while system:Now() ~= day.phases[1] do
+		system:Skip()
+		world.run(1)
+	end
+end
+
 local events = config.systems["core/events"]
 if events then
 	local system = world.system("core/events")

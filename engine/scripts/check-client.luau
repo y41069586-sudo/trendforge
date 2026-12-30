@@ -728,7 +728,10 @@ end
 if client.no_meshes and not uploaded then
 	assert(studs == 0, "Studs without permission")
 elseif plastic > 200 and world.game:GetService("ReplicatedStorage"):FindFirstChild("studs", true) then
-	assert(studs > 0, "Blocks of plastic show no studs")
+	-- A game whose floors alone are drawn (src/build.ts) leaves its blocks plain.
+	local drawn = client.system("world/studs").cfg.blocks
+	assert(not drawn or studs > 0, "Blocks of plastic show no studs")
+	assert(drawn or studs == 0, "Studs in a game that wants its blocks plain")
 end
 -- What stands at a plane turns away once its door is shut, and comes back.
 local plane = world.system("vehicle/deck")

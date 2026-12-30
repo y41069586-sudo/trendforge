@@ -66,6 +66,63 @@ const words = {
     "secrets|geheimnisse|hidden (?:things|items|places|treasures?)|easter eggs?|versteckte[ns]? (?:dinge|sachen|schätze|orte|gegenstände)",
 } satisfies Record<keyof Extras, string>;
 
+const sky =
+  /(?<![\p{L}])(?:day[- ](?:and|&|\/|night)|day.?night|tag(?: und |-| & ?|\/)nacht|tageszeit(?:en)?|times? of day|night (?:falls|comes)|nachts?\b|at night|every night|jede nacht|weather|wetter|storm(?:s|y)?|sturm|st[uü]rm(?:e|isch)|gewitter|thunder ?storms?|rain(?:s|y)?|regen|snow ?storms?|schneest[uü]rm(?:e)?|blizzards?)(?![\p{L}])/iu;
+/**
+ * Time and weather that change the game, where the idea speaks of them: one sky
+ * for the usual, one that pays more and is harder.
+ */
+function planCycle(prompt: string, mood: Feeling, fights: boolean) {
+  const text = prompt.normalize("NFKC").toLowerCase();
+  const said = text.match(sky)?.[0];
+  if (
+    !said ||
+    new RegExp(
+      `(?:ohne|kein(?:e|en|em|er)?|no|without)(?: |-)+(?:[\\p{L}-]+,? +){0,4}${said}`,
+      "u",
+    ).test(text)
+  )
+    return undefined;
+  const fear = isFear(mood.tone);
+  const snow = /snow|schnee|blizzard|winter|arktis|arctic/.test(text);
+  const wet = /weather|wetter|storm|sturm|st[uü]rm|gewitter|rain|regen/.test(
+    text,
+  );
+  const night = /day|tag|night|nacht/.test(text) || !wet;
+  const harder = fights ? "and enemies get faster" : "and it gets darker";
+  const phase = (
+    name: string,
+    look: string,
+    seconds: number,
+    more: Record<string, unknown> = {},
+  ) => ({ name, look, seconds, weather: "none", coins: 1, danger: 1, ...more });
+  return {
+    phases: [
+      phase("Day", fear ? "dusk" : mood.tone.play > 0.3 ? "vivid" : "day", 210),
+      ...(wet
+        ? [
+            phase(snow ? "Snowstorm" : "Storm", "dusk", 75, {
+              weather: snow ? "snow" : "storm",
+              coins: 1.5,
+              danger: 1.15,
+              says: "A storm is coming. Everything pays 1.5x while it lasts.",
+            }),
+          ]
+        : []),
+      ...(night
+        ? [
+            phase("Night", fear ? "horror" : "night", 105, {
+              coins: 2,
+              danger: 1.35,
+              says: `Night is coming. Everything pays double ${harder}.`,
+            }),
+            phase("Morning", "dawn", 45, { says: "The sun comes up." }),
+          ]
+        : []),
+    ],
+  };
+}
+
 /** What the idea itself says about each part: wanted, ruled out or nothing. */
 export function readWishes(prompt: string) {
   const text = prompt.normalize("NFKC").toLowerCase();
@@ -645,6 +702,11 @@ export function complete<
       }
     }
   };
+  // The light of a told story belongs to its chapters.
+  if (!told && !spec.story?.length && !has("story/chapters") && earns) {
+    const cycle = planCycle(prompt, mood, has("npc/foes"));
+    if (cycle) add("world/cycle", cycle);
+  }
   const money =
     extras.shop ||
     extras.goals ||

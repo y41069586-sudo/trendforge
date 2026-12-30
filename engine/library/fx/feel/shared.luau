@@ -80,6 +80,8 @@ M.cues = {
 	swing = look({ { -12, 0, 0.12 } }, 0, "ffffff", 0, 0, 0.02),
 	hit = look({ { -5, 0, 0.35 } }, 0, "ffffff", 0.06, 0, 0.06, { extra = "thud", speed = 1.5 }),
 	smash = look({ { -12, 0, 0.6 }, { -5, 0.04, 0.4 } }, 0, "ffd23f", 0.22, 2, 0.12, { extra = "thud", speed = 0.9 }),
+	-- Thunder far away: no light in the eyes, no shaking, only the roll.
+	thunder = look({}, 0, "ffffff", 0, 0, 0.03, { extra = "boom", speed = 0.42 }),
 	slam = look({ { -24, 0, 0.8 } }, 24, "ffb36b", 0.6, -2, 0.3, { extra = "boom", speed = 1.2 }),
 	alert = look({ { 1, 0, 0.8 }, { 7, 0.09, 0.9 }, { 1, 0.18, 0.8 } }, 0, "ff5a4d", 0.3, -4, 0.7, { warns = true }),
 	fail = look({ { 3, 0, 0.8 }, { 0, 0.16, 0.8 }, { -4, 0.32, 0.8 }, { -9, 0.5, 0.9 } }, 0, "9aa3ad", 0.2, 0, 0),

@@ -492,6 +492,7 @@ export function runGates(result: BuildResult): GateResult[] {
       "economy/rewards",
       "player/perks",
       "core/events",
+      "world/cycle",
       "economy/trade",
       "world/secrets",
     ].some((id) => result.order.includes(id))

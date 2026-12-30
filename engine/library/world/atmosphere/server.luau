@@ -194,25 +194,21 @@ local function ensure<T>(className: string, name: string): T
 	return (created :: any) :: T
 end
 
---- Applies a preset; other systems call this for chapter or cutscene moods.
-function System:Apply(presetName: string)
+-- Everything a preset sets, worked out with the choices of this game.
+type Look = { [string]: any }
+local function lookOf(presetName: string): Look?
 	local preset = PRESETS[presetName]
 	if not preset then
 		warn(`[world/atmosphere] unbekanntes Preset {presetName}`)
-		return
+		return nil
 	end
 	local brightness = config.brightness or 1
-	local fog = config.fog or 0.5
-	local tint = Color3.fromHex(config.tint or "#ffffff")
-
-	Lighting.ClockTime = preset.clockTime
-	Lighting.Brightness = preset.brightness * brightness
-	Lighting.Ambient = Color3.new():Lerp(preset.ambient, math.min(brightness, 1))
-	Lighting.OutdoorAmbient = Color3.new():Lerp(preset.outdoorAmbient, math.min(brightness, 1))
+	local ambient = Color3.new():Lerp(preset.ambient, math.min(brightness, 1))
+	local outdoor = Color3.new():Lerp(preset.outdoorAmbient, math.min(brightness, 1))
 	if brightness > 1 then
 		-- Brighter than the preset: the shadows open too, not only the moon.
-		Lighting.Ambient = preset.ambient:Lerp(Color3.new(1, 1, 1), (brightness - 1) * 0.12)
-		Lighting.OutdoorAmbient = preset.outdoorAmbient:Lerp(Color3.new(1, 1, 1), (brightness - 1) * 0.12)
+		ambient = preset.ambient:Lerp(Color3.new(1, 1, 1), (brightness - 1) * 0.12)
+		outdoor = preset.outdoorAmbient:Lerp(Color3.new(1, 1, 1), (brightness - 1) * 0.12)
 	end
 	-- The own colour of this game: as bright as the preset, in another tone.
 	local air = Color3.fromHex(config.air or "#000000")
@@ -224,26 +220,51 @@ function System:Apply(presetName: string)
 		return base:Lerp(Color3.new(System.rules.tone(base, air, amount)), much)
 	end
 	if own then
-		Lighting.Ambient = toned(Lighting.Ambient, 0.6)
-		Lighting.OutdoorAmbient = toned(Lighting.OutdoorAmbient, 0.75)
+		ambient = toned(ambient, 0.6)
+		outdoor = toned(outdoor, 0.75)
 	end
-	Lighting.ExposureCompensation = preset.exposure
+	local density, haze = System.rules.fog(preset.density, preset.haze, config.fog or 0.5)
+	return {
+		clock = preset.clockTime,
+		brightness = preset.brightness * brightness,
+		ambient = ambient,
+		outdoor = outdoor,
+		exposure = preset.exposure,
+		density = density,
+		haze = haze,
+		glare = preset.glare,
+		air = if own then toned(preset.atmosphereColor, 1.25) else preset.atmosphereColor,
+		decay = if own then toned(preset.decay, 1) else preset.decay,
+		-- A chosen colour is not washed out again.
+		saturation = if own then math.max(preset.saturation, -0.08) else preset.saturation,
+		contrast = preset.contrast,
+		bloom = preset.bloom,
+		cover = math.clamp(preset.cover * (config.clouds or 0.5) * 2, 0, 1),
+		thick = preset.thick,
+		cloud = if own then preset.cloud:Lerp(toned(preset.cloud, 1), 0.6) else preset.cloud,
+	}
+end
+local function put(v: Look)
+	Lighting.ClockTime = v.clock
+	Lighting.Brightness = v.brightness
+	Lighting.Ambient = v.ambient
+	Lighting.OutdoorAmbient = v.outdoor
+	Lighting.ExposureCompensation = v.exposure
 	Lighting.GlobalShadows = true
 
 	local atmosphere = ensure("Atmosphere", "TrendforgeAtmosphere") :: Atmosphere
-	atmosphere.Density, atmosphere.Haze = System.rules.fog(preset.density, preset.haze, fog)
-	atmosphere.Glare = preset.glare
-	atmosphere.Color = if own then toned(preset.atmosphereColor, 1.25) else preset.atmosphereColor
-	atmosphere.Decay = if own then toned(preset.decay, 1) else preset.decay
+	atmosphere.Density, atmosphere.Haze = v.density, v.haze
+	atmosphere.Glare = v.glare
+	atmosphere.Color = v.air
+	atmosphere.Decay = v.decay
 
 	local grading = ensure("ColorCorrectionEffect", "TrendforgeGrading") :: ColorCorrectionEffect
-	-- A chosen colour is not washed out again.
-	grading.Saturation = if own then math.max(preset.saturation, -0.08) else preset.saturation
-	grading.Contrast = preset.contrast
-	grading.TintColor = tint
+	grading.Saturation = v.saturation
+	grading.Contrast = v.contrast
+	grading.TintColor = Color3.fromHex(config.tint or "#ffffff")
 
 	local bloom = ensure("BloomEffect", "TrendforgeBloom") :: BloomEffect
-	bloom.Intensity = preset.bloom
+	bloom.Intensity = v.bloom
 	bloom.Size = 24
 	-- Above 1 only glowing things spill, white walls stay calm.
 	bloom.Threshold = 1.4
@@ -255,10 +276,39 @@ function System:Apply(presetName: string)
 		clouds.Parent = workspace.Terrain
 	end
 	local sky = clouds :: Clouds
-	sky.Cover = math.clamp(preset.cover * (config.clouds or 0.5) * 2, 0, 1)
-	sky.Density = preset.thick
-	sky.Color = if own then preset.cloud:Lerp(toned(preset.cloud, 1), 0.6) else preset.cloud
+	sky.Cover = v.cover
+	sky.Density = v.thick
+	sky.Color = v.cloud
 	sky.Enabled = sky.Cover > 0.02
+end
+
+--- Applies a preset; other systems call this for chapter or cutscene moods.
+function System:Apply(presetName: string)
+	local look = lookOf(presetName)
+	if look then
+		put(look)
+	end
+end
+
+-- A sky between two presets, share 0 to 1. The sun only ever goes forwards.
+function System:Blend(from: string, to: string, share: number)
+	local a, b = lookOf(from), lookOf(to)
+	if not a or not b then
+		return
+	end
+	local s = math.clamp(share, 0, 1)
+	local mixed: Look = {}
+	for key, v in a do
+		local w = b[key]
+		if key == "clock" then
+			mixed[key] = System.rules.hour(v, w, s)
+		elseif type(v) == "number" then
+			mixed[key] = v + (w - v) * s
+		else
+			mixed[key] = v:Lerp(w, s)
+		end
+	end
+	put(mixed)
 end
 
 -- Back to the light this game begins with.

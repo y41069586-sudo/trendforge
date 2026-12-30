@@ -163,6 +163,10 @@ local function announce(f: Foe, seconds: number)
 		shapes = f.shapes,
 	})
 end
+-- They all get faster and stronger, or calmer again: at night, in a storm.
+function S:Rage(factor: number)
+	S.rage = math.clamp(factor, 0.5, 2)
+end
 -- Nobody touches a player for a while, for example during a scene.
 function S:Spare(p: Player, seconds: number)
 	local me = fighter(p)
@@ -208,7 +212,7 @@ local function strike(f: Foe)
 				and fieldAt(root.Position) == f.field
 				and S.rules.inside(shape, root.Position.X, root.Position.Z, 0.7)
 			then
-				S:Hurt(p, f.kind.power, f.kind.name)
+				S:Hurt(p, f.kind.power * (S.rage or 1), f.kind.name)
 			end
 		end
 	end
@@ -398,7 +402,7 @@ local function think(f: Foe, dt: number)
 		-- They come from different sides instead of standing in one spot.
 		local a = f.index * 2.4
 		local ring = if kind.boss then 0 else 3
-		f.x, f.z = S.rules.step(f.field, f.x, f.z, px + math.sin(a) * ring, pz + math.cos(a) * ring, kind.size, kind.speed * dt)
+		f.x, f.z = S.rules.step(f.field, f.x, f.z, px + math.sin(a) * ring, pz + math.cos(a) * ring, kind.size, kind.speed * (S.rage or 1) * dt)
 		-- And keep apart from each other.
 		for _, o in foes do
 			if o ~= f and o.field == f.field and o.state ~= "down" then
