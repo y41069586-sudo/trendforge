@@ -45,4 +45,10 @@ return function(t: any)
 		t.expect(M.span({ "box|0,1,0|4,2,2|ff0000|Plastic", "box|3,1,0|2,2,2|ff0000|Plastic" })).toBe(8)
 		t.expect(M.span({})).toBe(0)
 	end)
+	t.test("a model asked for its color answers with the color one sees", function()
+		local dough = { "ball|0,1,0|0.4,0.4,0.4|14181f|SmoothPlastic", "round|0,0,0|3,0.4,3|f2e2c2|SmoothPlastic", "box|0,2,0|8,8,0.1|a9dcf2|Glass" }
+		t.expect(M.tone(dough)).toBe("f2e2c2")
+		t.expect(M.tone(dough, "Golden")).toBe("ffe794")
+		t.expect(M.tone({})).toBe(nil)
+	end)
 end

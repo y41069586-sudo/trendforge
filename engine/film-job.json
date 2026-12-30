@@ -1,18 +1,18 @@
 {
  "films": [
   {
-   "name": "pilot",
-   "spec": "engine/concepts/beweis/pilot/spiel/spec.json",
-   "minutes": 8.5,
+   "name": "ameise",
+   "spec": "engine/concepts/beweis/ameise/spiel/spec.json",
+   "minutes": 6.4,
    "seed": 1,
-   "spans": "0-24,30-46,57-65,83-87,150-156,192-234,302-308,385-389,440-470"
+   "spans": "0-20,60-73,182-192,225-232,331-371"
   },
   {
-   "name": "park",
-   "spec": "engine/concepts/beweis/park/spiel/spec.json",
-   "minutes": 4.8,
-   "seed": 3,
-   "spans": "5-10,24-45,66-90,165-200,208-214,228-243"
+   "name": "restaurant",
+   "spec": "engine/concepts/beweis/restaurant/spiel/spec.json",
+   "minutes": 5,
+   "seed": 1,
+   "spans": "0-34,58-68,80-88,128-152,224-258"
   }
  ]
 }

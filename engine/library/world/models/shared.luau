@@ -115,6 +115,19 @@ function M.rest(line: string): CFrame
 		* CFrame.fromEulerAnglesYXZ(math.rad(tilt[1]), math.rad(tilt[2]), math.rad(tilt[3]))
 		* CFrame.Angles(0, math.rad(yaw), math.rad(roll))
 end
+-- The color a model is seen in: that of its biggest piece. The hidden middle wears it as
+-- well, so whoever asks a model for its color never gets the grey of a bare part.
+function M.tone(lines: { string }, coat: string?): (string | number)?
+	local best, most = nil :: (string | number)?, 0
+	for i, line in lines do
+		local p = M.parse(line)
+		local bulk = p.size[1] * p.size[2] * p.size[3]
+		if p.clear < 0.5 and bulk > most then
+			best, most = M.coat(p, coat, i, #lines), bulk
+		end
+	end
+	return best
+end
 function M.build(lines: { string }, options: Options?): Model
 	local o: Options = options or {}
 	local k = o.scale or 1
@@ -123,6 +136,10 @@ function M.build(lines: { string }, options: Options?): Model
 	root.Name = "Root"
 	root.Size = Vector3.new(1, 1, 1)
 	root.Transparency = 1
+	local tone = M.tone(lines, o.coat)
+	if tone then
+		root.Color = if type(tone) == "number" then Color3.fromHSV(tone, 0.6, 1) else Color3.fromHex(tone)
+	end
 	root.Anchored = true
 	root.CanCollide = false
 	root.CanQuery = false
