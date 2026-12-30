@@ -544,9 +544,9 @@ do
 		return `{at.X // 2 + dx},{at.Y // 2 + dy},{at.Z // 2 + dz}`
 	end
 	-- A game built around a ready world has no map of its own.
-	local map = world.workspace:FindFirstChild("Map")
+	local whole = world.workspace:FindFirstChild("Map")
 	for _, part in world.workspace:GetDescendants() do
-		if not part:IsA("Part") or part.Transparency >= 1 or part.Name:match("^P%d+$") or part.Name:match("^Set%d+_") or (map and part:IsDescendantOf(map)) then
+		if not part:IsA("Part") or part.Transparency >= 1 or part.Name:match("^P%d+$") or part.Name:match("^Set%d+_") or (whole and part:IsDescendantOf(whole)) then
 			continue
 		end
 		local shape = tostring(part.Shape)

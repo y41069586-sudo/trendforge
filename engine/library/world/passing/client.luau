@@ -589,7 +589,7 @@ end
 -- A bolt far ahead: a bright core in a wide glow, with one arm.
 local function bolt(at: CFrame, seed: number)
 	local function roll(i: number): number
-		return S.rules.dice(seed * 13 + i * 7)
+		return S.rules.dice(seed * 13 + i * 7)()
 	end
 	local function line(from: Vector3, to: Vector3, wide: number, salt: number)
 		local last = from
