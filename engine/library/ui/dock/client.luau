@@ -198,6 +198,7 @@ local function cross(frame: Frame, w: any): TextButton
 		w:Close()
 	end, tone)
 	close.Name = "Close"
+	close.Modal = true
 	close:SetAttribute("Act", "back")
 	close.ZIndex = 6
 	close.AnchorPoint = Vector2.new(1, 0)

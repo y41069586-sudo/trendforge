@@ -1716,6 +1716,7 @@ export async function generate(
                 : {}),
               ...(design.fine ? { fine: design.fine } : {}),
               bets: design.blueprint?.bets,
+              early: studio.stage === "core",
             },
             gated.length + 1,
           );

@@ -52,6 +52,8 @@ function S:Draw(parent: GuiObject, scene: { any }, moves: { any }, has: { [strin
 				node.TextSize = 28
 				node.Text = row.say
 				node.Selectable = true
+				-- Seen through one's own eyes the mouse is held in the middle, nobody could click.
+				node.Modal = true
 				S.style:Button(node, true)
 				play = node
 			else

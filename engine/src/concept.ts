@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { loadAbilities } from "./abilities.ts";
 import { verdictsFor } from "./bar.ts";
+import { reviewRound, Round as Again } from "./essence.ts";
 import { craftFor } from "./techniques.ts";
 import {
   bare,
@@ -88,6 +89,9 @@ export const Concept = z.strictObject({
   law: Law.optional().describe(
     "The one rule that makes this game one of a kind. Needed where sparks are given",
   ),
+  round: Again.optional().describe(
+    "What comes back again and again. Needed where sparks are given",
+  ),
   special: line(30, 220).describe("The one sentence told to a friend"),
   surprise: line(30, 260).describe("The moment somebody would film"),
   back: z
@@ -162,6 +166,8 @@ export const goodGame = {
   "first-minute":
     "Title and icon alone say what you do, what you get and what you show off. A strange premise that needs explaining fails here. Understood without text, something funny to do within seconds. The first reward comes fast, the next goal is visible.",
   core: "Fun even without rewards. Every input gets movement, sound and effect at once. Practice pays off.",
+  again:
+    "It is a game and no film: a round comes back within minutes, chance, people and choices make it another one, losing is quick and funny and starts the next try. People see their own figure among others.",
   return:
     "Always a near, a middle and a far goal. Something of your own to show. Other players make it better, not just fuller.",
   look: "A clear landmark from the start. Calm ground, colour on what matters, very large things at the edge. One mood throughout. Nothing stands around by chance.",
@@ -343,6 +349,16 @@ const all = (c: Concept) =>
     ...c.wishes.map((w) => w.how),
     ...(c.law
       ? [c.law.rule, c.law.without, ...c.law.follows.map((f) => f.how)]
+      : []),
+    ...(c.round
+      ? [
+          c.round.goes,
+          ...c.round.dealt,
+          c.round.lost,
+          c.round.keeps,
+          c.round.shown,
+          c.round.others,
+        ]
       : []),
   ].join(". ");
 const heart = (c: Concept) =>
@@ -535,7 +551,10 @@ export function reviewConcepts(
   if (concepts.length < size) return { findings };
   if (sparks) {
     concepts.forEach((c, i) => {
-      for (const f of reviewLaw(c.law, sparks, shown(c)))
+      for (const f of [
+        ...reviewRound(c.round, c, wish.said),
+        ...reviewLaw(c.law, sparks, shown(c)),
+      ])
         findings.push(`Concept ${i + 1}: ${f}`);
     });
     if (new Set(concepts.map((c) => c.law?.spark)).size < size)

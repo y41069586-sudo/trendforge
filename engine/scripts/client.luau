@@ -25,7 +25,8 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 	camera.Name = "Camera"
 	camera.CFrame = player.Character.PrimaryPart.CFrame * r.CFrame.new(0, 4, 12)
 	camera.FieldOfView = 70
-	i.data[camera].props.ViewportSize = r.Vector2.new(1280, 720)
+	-- Studio knows the size of the window only after the first picture.
+	i.data[camera].props.ViewportSize = r.Vector2.new(1, 1)
 	camera.Parent = world.workspace
 	i.special.Workspace.CurrentCamera = camera
 
@@ -397,6 +398,10 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 			i.task.spawn(i.execute, script, env)
 		end
 	end
+	i.data[camera].props.ViewportSize = r.Vector2.new(1280, 720)
+	if i.data[camera].watch["p:ViewportSize"] then
+		i.data[camera].watch["p:ViewportSize"].fire()
+	end
 	world.run(0.2)
 
 	function client.system(id: string): any
@@ -677,9 +682,32 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		return out
 	end
 	client.rects = rects
+	-- Seen through one's own eyes Roblox holds the mouse in the middle of the screen.
+	-- It lets go while a button with Modal is to be seen.
+	function client.held(): boolean
+		if player.CameraMode ~= r.Enum.CameraMode.LockFirstPerson then
+			return false
+		end
+		for _, node in gui:GetDescendants() do
+			if node:IsA("GuiButton") and node.Modal then
+				local up: any, seen = node, true
+				while up and up ~= gui do
+					if up:IsA("GuiObject") and not up.Visible or up:IsA("ScreenGui") and not up.Enabled then
+						seen = false
+					end
+					up = up.Parent
+				end
+				if seen then
+					return false
+				end
+			end
+		end
+		return true
+	end
 	function client.click(text: string): boolean
 		for _, node in gui:GetDescendants() do
 			if node:IsA("GuiButton") and (node.Text == text or text == "PLAY" and node.Name == text) and node.Visible then
+				assert(not client.held(), `Nobody can click {text}: the mouse is held in the middle of the screen`)
 				node.Activated.fire()
 				world.run(0.6)
 				return true

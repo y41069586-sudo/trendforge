@@ -346,7 +346,9 @@ return function(world: any, emulator: any)
 			ahead = { ahead.X, ahead.Z },
 			camera = { at = pose(frame), fov = fov },
 			air = { lid = if lid and lid.Enabled ~= false then { color = lid.Color:ToHex(), cover = lid.Cover, much = math.min(1, lid.Density * 1.6) } else nil, density = if air then air.Density else nil, lean = if lean then { lean.X, lean.Y, lean.Z } else nil, color = if air then air.Color:ToHex() else "79c8ff", clock = light.ClockTime, saturation = grade and grade.Saturation or 0, inside = (light.Ambient.R + light.Ambient.G + light.Ambient.B) / 3, exposure = light.ExposureCompensation, contrast = grade and grade.Contrast or 0,
+				bright = light.Brightness,
 				-- What reaches every side under the sky, also away from sun and moon.
+				room = light.Ambient:ToHex(),
 				fill = light.OutdoorAmbient:ToHex(),
 				-- How far shadows are open, measured against the colour of the air.
 				open = if air then (light.OutdoorAmbient.R + light.OutdoorAmbient.G + light.OutdoorAmbient.B) / math.max(0.05, air.Color.R + air.Color.G + air.Color.B) else nil },

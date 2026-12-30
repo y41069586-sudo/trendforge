@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
+import { essenceFor } from "./essence.ts";
 import { lessonsFor } from "./lessons.ts";
 import { marketFor } from "./market.ts";
 import { type About, playFor } from "./playbook.ts";
@@ -75,6 +76,8 @@ export function craftFor(part: Part, said: string[], about?: About) {
   // What was measured in own games helps where rules of play are made.
   const found = part === "concept" || part === "lead" ? lessonsFor([]) : [];
   return {
+    // What a Roblox game is stands before everything that makes one better.
+    ...essenceFor(part),
     craftRule,
     ...(found.length ? { found } : {}),
     craft: techniques

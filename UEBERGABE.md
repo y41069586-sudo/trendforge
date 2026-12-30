@@ -2,6 +2,14 @@
 
 `CLAUDE.md` (Regeln) und `PLAN.md` (Etappen) gelten weiter, hier steht nur, was dort fehlt. Diese Datei löschen, sobald sie nicht mehr stimmt.
 
+## Zuerst lesen: 1 von 10 (30.12., spät)
+Der Owner hat „Auge des Sturms“ (`concepts/beweis/pilot`) als Erstes unserer Spiele in Studio geöffnet: Fenster ging nicht weg, ins Flugzeug kam man nicht, gleich zu Beginn eine Wolke im Bild, alles tot. „Das ist wie ein Spiel auf Steam“, „Research komplett deep, erneuere dein komplettes Brain“, „Doors machst du erst, wenn du alles verstanden hast“. **Alle Spiele sind geparkt.**
+
+- **Befund:** Der Fehler lag in unseren eigenen Regeln. 61 von 95 Einträgen in `verdicts.json` handelten von Modellen und Einzelheiten, 6 von anderen Spielern. Einzelkritik war zu breit gemacht worden.
+- **Neu:** `research/essence.json` und `src/essence.ts`: 15 Gesetze, 10 Spielformen, 6 typische Fehler. Sie stehen bei jeder Rolle ganz oben. Jedes Konzept braucht jetzt `round` (was kommt wieder, was ist jedes Mal anders, wie verliert man, was sehen andere). Das Tor hat eine neunte Bedingung („Spiel zum Wiederholen und kein Film“, `foreignIn`). Sie findet nur grobe Fälle: „Auge des Sturms“ kommt durch, obwohl es 1 von 10 war.
+- **Fehler aus Studio behoben:** Knöpfe gehen auch in Ego-Sicht (`Modal`), der Titel sperrt die Figur, helleres Licht, die Prüfung drückt jetzt mit gefangener Maus. In Studio nicht nachgeprüft.
+- **Fehlt in der Bibliothek:** ein Lauf aus gemischten, vorbereiteten Räumen, eine Leiste für Dinge in der Hand, Ziehen und Ablegen auf markierten Feldern, Schrift über Dingen (Name, Wert). Genre-neutral bauen, nach seinem Ja.
+
 ## Leitender Wunsch des Owners (30.12., abends)
 „Ich will nicht immer Spiele bauen, sondern die Engine und die KI und die Zusammenarbeit von denen komplett 100x verbessern: wie sie Roblox-Spiele bauen, wie die herausfinden, wie sie es bauen sollen, und wie es den User Spaß macht.“ **Also an der Engine arbeiten, Spiele nur als Beweis.**
 

@@ -94,7 +94,7 @@
     {
       "id": "nothing-looks-like-blocks",
       "said": "Blocks, walls, floors, objects, wardrobes, shelves, simply everything one walks past looks too much like AI and too blocky.",
-      "rule": "Nobody ever sees a bare box. Walls have skirting, panels or a print, floors are laid in boards or tiles, doors have frames and panels, furniture has edges, legs and handles, goods are recognisable one by one, signs carry real words. Equal things next to each other differ. Look at every room from the height of a player before showing it.",
+      "rule": "Inside rooms nobody sees a bare box: walls have skirting, panels or a print, floors are laid in boards or tiles, furniture has edges, legs and handles, goods are recognisable one by one, signs carry real words. Outside and in bright games large plain blocks with studs in strong colours are the look and stay so. Look at every place from the height of a player before showing it.",
       "for": ["concept", "map", "things", "critic"]
     },
     {
@@ -112,7 +112,7 @@
     {
       "id": "seat-of-who-steers",
       "said": "First person in the cockpit, not from outside. Make it completely detailed.",
-      "rule": "Who steers something sits inside it and sees out. That seat is the showpiece of the game: real instruments that show true values, switches one can press, every one with an answer. From outside a vehicle has the lines of a real one, seen from the front as well.",
+      "rule": "Where the wish is about sitting inside, the seat is real: instruments that show true values, switches one can press, every one with an answer. One can always change to the view from outside, and a game that is about flying, racing or crashing starts there. From outside a vehicle has the lines of a real one, seen from the front as well.",
       "for": ["concept", "things", "critic"],
       "check": "a cockpit without its screens and levers is noticed"
     },
@@ -125,7 +125,7 @@
     {
       "id": "important-things-worked-out",
       "said": "Everything important has to be completely detailed, nothing may look like a prototype. Like the cockpit of the plane, the car as well.",
-      "rule": "Whatever players sit in, hold, press, carry or walk up to is worked out completely before anybody sees it: the large form, the parts it is made of, then joints, screws, dials, seams and labels. A vehicle is as detailed inside as outside. Three boxes in the colours of a thing are a draft and never stay in the game.",
+      "rule": "What players sit in, hold, carry, win or fear is worked out before anybody sees it: the large form, the parts it is made of, then what one notices from where a player stands. Three boxes in the colours of a thing are a draft and never stay in the game. Everything else stays plain on purpose and is made in one go.",
       "for": ["concept", "map", "things", "critic"],
       "check": "a car with nothing before the seat is noticed however good it looks outside"
     },
@@ -152,7 +152,7 @@
     {
       "id": "furniture-is-joined",
       "said": "Make the objects better, everything looks like AI.",
-      "rule": "What stands around most often is worked out as carefully as the star: frames with raised panels, turned legs, cushions with buttons, knobs and hinges of metal, single boards. A room full of smooth boxes in one colour is not ready, no matter how many there are.",
+      "rule": "In a game that plays in rooms, furniture that stands around most often is worked out like the star: frames with raised panels, turned legs, cushions with buttons, knobs and hinges of metal, single boards. A room full of smooth boxes in one colour is not ready, no matter how many there are.",
       "for": ["map", "things", "critic"]
     },
     {
@@ -171,7 +171,7 @@
     {
       "id": "world-shows-the-way",
       "said": "The task card, a line and a floating marker pull the eyes away from the thing.",
-      "rule": "The world shows the way: a lit door, a sign, an open passage, a trail, a sound. No arrow and no marker in the air. A task is read once and then gets out of the picture.",
+      "rule": "The world shows the way: a lit door, a sign, an open passage, a trail, a sound. In a frightening or calm game there is no arrow and no marker in the air. In a fast and bright one a large arrow or a line on the ground is fine as long as it never covers the thing. A task is read once and then gets out of the picture.",
       "for": ["concept", "map", "critic"]
     },
     {
@@ -264,7 +264,7 @@
     {
       "id": "own-hands",
       "said": "On board one looks at the vehicle from outside.",
-      "rule": "In what one drives or works at, the camera is close enough to see the own hands and what they do.",
+      "rule": "In first person and at a bench one works at, the camera is close enough to see the own hands and what they do. In third person the whole own figure does it, with the thing in its hand.",
       "for": ["concept", "critic"]
     },
     {
@@ -322,7 +322,7 @@
     {
       "id": "one-is-who-the-idea-says",
       "said": "Man ist eine Ameise, but one walked around as a Roblox figure.",
-      "rule": "If the idea says who one is, a creature or a thing, every player has that body: it walks, climbs and carries like it, and nobody sees an avatar.",
+      "rule": "If the idea says who one is, a creature or a thing, every player has that body: it walks, climbs and carries like it, and still each one is told apart: the own colours, hat or trail and the name above it.",
       "for": ["concept", "things", "critic"],
       "check": "an idea that makes a creature of its players shows no avatars"
     },
@@ -629,6 +629,25 @@
       "rule": "The game follows one rule one can say in a breath, and what frightens, what one wins, what one hears and where the light is all come from it. The first idea everybody has is not taken. How far it goes from what people know is up to the wish: close where they ask for a game like another one, odd and personal where it is for them and their friends.",
       "for": ["concept", "things", "map", "critic"],
       "check": "a law has to be felt in the concept"
+    },
+    {
+      "id": "a-game-not-a-film",
+      "said": "One out of ten. It is like a prototype test. There is a plane, one sees clouds and it is as if the player is not playing a real game. It is no fun at all. It is like a game from Steam, not Roblox.",
+      "rule": "Whoever stops anywhere can say what they did five times, what was different each time, what they lost, and what they want to try next. Work that is done once and then over is a way to the game, not the game.",
+      "for": ["concept", "map", "critic"],
+      "check": "a concept without a round that comes back is refused"
+    },
+    {
+      "id": "alive-at-first-sight",
+      "said": "It simply looks so dead. Everything looks rotten. The clouds are right there at the start.",
+      "rule": "The first picture outside of horror is bright and full of life: blue sky, clean strong colours, others doing the thing already, something large that moves. No storm, fog, cloud, puddle or wreck stands where one starts. What the storm is about waits where it is met.",
+      "for": ["map", "things", "critic"]
+    },
+    {
+      "id": "way-in-is-never-shut",
+      "said": "The sign does not go away and one cannot get into the plane.",
+      "rule": "Every window can be left with the mouse, a finger and a key, also in first person, and what stands behind it cannot be walked through blindly.",
+      "for": ["critic"]
     }
   ]
 }

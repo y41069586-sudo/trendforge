@@ -15,6 +15,7 @@ import {
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
+import { essenceFor } from "./essence.ts";
 import { paint } from "./paint.ts";
 import type { Concept } from "./concept.ts";
 import { pointsOf } from "./blueprint.ts";
@@ -660,6 +661,7 @@ export function critiqueRequest(
       "The pictures are previews. Light, avatars and fonts look different in Roblox, do not judge those.",
     ],
     idea,
+    ...essenceFor("critic"),
     learned: Object.fromEntries(
       verdicts
         .filter((v) => v.for.includes("critic"))

@@ -273,6 +273,8 @@ export function writeProject(
       $className: "DataModel",
       ReplicatedStorage: { Trendforge: { $path: "src/shared" } },
       ServerScriptService: { Trendforge: { $path: "src/server" } },
+      // Shadows and lamps as every new place of Studio has them, a script cannot set it.
+      Lighting: { $properties: { Technology: "Future" } },
       StarterPlayer: {
         StarterPlayerScripts: { Trendforge: { $path: "src/client" } },
       },

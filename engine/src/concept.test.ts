@@ -66,6 +66,22 @@ const law = (spark: number, rule: string, c: Concept) =>
       ],
       without: "Ein Lauf durch eine Küche, den es schon oft gibt.",
     };
+    x.round = {
+      shape: "tower",
+      minutes: 4,
+      goes: "Die Küche wird neu gestapelt, alle klettern los, wer oben ist, dreht die Uhr schneller.",
+      dealt: [
+        "Welche Regale und Geräte übereinander stehen",
+        "Wo die Butter ausläuft und wie lange sie rutscht",
+      ],
+      number: "Regale hoch",
+      lost: "Ein Rutscher kostet drei Regale, man sieht vorher die glänzende Stelle.",
+      again: 3,
+      keeps: "Krümel für neue Brotsorten, die alle sehen.",
+      shown: "Die Brotsorte und die höchste Regalnummer über dem Kopf.",
+      others:
+        "Ein anderer Toast ist ein Trittbrett oder schubst einen herunter.",
+    };
   });
 const laws = toastSparks.sparks.map((s) => s.law);
 const lawClimb = law(1, laws[0], climb);
@@ -77,7 +93,15 @@ const critique: Critique = {
   concepts: [1, 2, 3].map((n) => ({
     n,
     points: (
-      ["first-minute", "core", "return", "look", "sale", "share"] as const
+      [
+        "first-minute",
+        "core",
+        "again",
+        "return",
+        "look",
+        "sale",
+        "share",
+      ] as const
     ).map((point) => ({
       point,
       verdict: n === 3 ? ("weak" as const) : ("ok" as const),
@@ -406,6 +430,39 @@ test("a concept without the rule it grew from is sent back", () => {
       but(lawStruck, (c) => void (c.law!.spark = 2)),
     ),
     /another spark/,
+  );
+});
+
+test("a concept without a round that comes back is refused", () => {
+  const sparks = toastSparks.best.map((b) => toastSparks.sparks[b.n - 1]);
+  const see = (...concepts: Concept[]) =>
+    reviewConcepts({ concepts }, toast.wish, 3, [], sparks).findings.join();
+  // And it is a game one starts again, not a film with walking in between.
+  const round = (change: (r: NonNullable<Concept["round"]>) => void) =>
+    see(
+      but(lawClimb, (c) => change(c.round!)),
+      lawHand,
+      lawStruck,
+    );
+  assert.match(
+    see(
+      but(lawClimb, (c) => void delete c.round),
+      lawHand,
+      lawStruck,
+    ),
+    /Concept 1: round: say what comes back/,
+  );
+  assert.match(
+    round((r) => void (r.shape = "story")),
+    /nobody asked for a story/,
+  );
+  assert.match(
+    round((r) => void r.dealt.pop()),
+    /two things at least are dealt/,
+  );
+  assert.match(
+    round((r) => void (r.again = 45)),
+    /45 seconds until one may try/,
   );
 });
 

@@ -119,3 +119,9 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Der kleine Kern lief durch alle Prüfungen und war trotzdem nicht das, was der Name verspricht: Nach 40 Sekunden lag ein Möbel auf dem Laster, und ab 1:42 kam acht Minuten lang nichts Neues. Gefunden haben es Bilder vom Spielen und der Test-Spieler, nicht die Regeln.
 - Jetzt fliegt mehr, der Turm trägt mehr, die Straße ist steiler, und ab der zweiten Fahrt hat jede zweite ihren eigenen Tag (Lampengeschäft, dicke Brocken, Sonnenuntergang, Sperrmüll, Musikschule). Die längste Pause ohne Neues ist 1:54.
 - In der Engine: Eine Spielregel, die sie selbst erfunden hat, wird während des Spielens fotografiert, auch in der zweiten Runde, und jedes Bild trägt eine Frage („Sieht man jetzt, was der Titel verspricht?“). Anzeigen dürfen sich auf dem Handy nicht mehr überdecken, die Rundenanzeige lag dort seit Langem über dem Ziel.
+
+## 1 von 10 in Studio (30.12.)
+
+- Zum ersten Mal hat der Owner eines unserer Spiele in Studio geöffnet. Ein Fenster ging nicht zu, ins Flugzeug kam man nicht, und nichts fühlte sich nach Roblox an. Alle unsere Prüfungen waren grün.
+- Der Grund waren unsere eigenen Regeln: viel über Schrauben, Lampen und Szenen, fast nichts über Runden, Zufall und andere Spieler. Von den 100 meistgespielten Spielen in unserer Sammlung ist bei 77 jedes Mal etwas anders. Bei 6 von unseren 13 Fassungen ist beim zweiten Mal alles gleich.
+- Jetzt steht über allem, was ein Roblox-Spiel ist. Eine Idee ohne Runde, die beim nächsten Mal anders ist, kommt zurück. Ob dadurch bessere Spiele entstehen, ist noch nicht bewiesen.

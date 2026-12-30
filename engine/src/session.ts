@@ -212,6 +212,7 @@ const names = {
     points: {
       "first-minute": "Erste Minute",
       core: "Kernhandlung",
+      again: "Immer neu",
       return: "Wiederkommen",
       look: "Aussehen",
       sale: "Verkauf",
@@ -236,6 +237,12 @@ export function describe(s: Session): string {
       `**${c.pitch}**`,
       "",
       ...(c.law ? [`Das eine Gesetz: ${c.law.rule}`, ""] : []),
+      ...(c.round
+        ? [
+            `Eine Runde: ${c.round.goes} Jedes Mal anders: ${c.round.dealt.join("; ")}. Verloren: ${c.round.lost} Es bleibt: ${c.round.keeps} Angeben mit: ${c.round.number}.`,
+            "",
+          ]
+        : []),
       ...(from.length ? [`Entstanden aus ${from.join(" und ")}.`, ""] : []),
       ...(asked ? [`Wunsch: ${asked}`, ""] : []),
       `${people} Spieler, ${together[c.together]}, ${camera[c.camera]}. ${c.audience}`,

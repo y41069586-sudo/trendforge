@@ -65,6 +65,7 @@ function S:Show(title: string, labels: { string }, choose: (number) -> (), page:
 		button.Text = text
 		style:Button(button, main)
 		capped(button, 17)
+		button.Modal = true
 		button.Activated:Connect(function()
 			S:Close()
 			fn()
@@ -115,7 +116,17 @@ end
 -- Counters and buttons of the game wait until somebody is in it.
 local put: { [ScreenGui]: boolean } = {}
 local waiting: RBXScriptConnection? = nil
+local walk: { any }? = nil
 function S:Alone(own: ScreenGui?)
+	-- Nobody walks off blindly behind the picture.
+	if own and not walk then
+		walk = { player.DevComputerMovementMode, player.DevTouchMovementMode }
+		player.DevComputerMovementMode = Enum.DevComputerMovementMode.Scriptable
+		player.DevTouchMovementMode = Enum.DevTouchMovementMode.Scriptable
+	elseif not own and walk then
+		player.DevComputerMovementMode, player.DevTouchMovementMode = walk[1], walk[2]
+		walk = nil
+	end
 	-- Neither the stick of the phone nor a button in the world lies over the picture.
 	selection.TouchControlsEnabled = own == nil
 	game:GetService("ProximityPromptService").Enabled = own == nil
@@ -190,8 +201,8 @@ function S:Title()
 	gui.IgnoreGuiInset = true
 	gui.ScreenInsets = Enum.ScreenInsets.None
 	player:SetAttribute("RisebrickTitle", true)
+	S:Alone(gui)
 	if #S.scene > 0 then
-		S:Alone(gui)
 		S:Front(gui)
 		return
 	end
@@ -244,6 +255,7 @@ function S:Title()
 	play.Text = "PLAY"
 	play.TextSize = 28
 	play.LayoutOrder = 3
+	play.Modal = true
 	play.Selectable = true
 	-- A bare title card has a bare button, all others invite with the main colour.
 	style:Button(play, style.cfg.solid >= 0.5)
@@ -258,6 +270,7 @@ function S:Title()
 		end
 		done = true
 		selection.SelectedObject = nil
+		S:Alone(nil)
 		local info = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		TweenService:Create(shade, info, { BackgroundTransparency = 1 }):Play()
 		style:Fade(column, false, 0.45)

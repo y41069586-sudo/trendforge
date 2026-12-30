@@ -39,6 +39,7 @@ local function build()
 	get.Name = "GetOut"
 	get.Text = "Get out"
 	get.TextSize = 17
+	get.Modal = true
 	get.Size = UDim2.fromOffset(112, 44)
 	get.AnchorPoint = Vector2.new(0, 1)
 	get.Position = UDim2.new(0, 176, 1, -20)

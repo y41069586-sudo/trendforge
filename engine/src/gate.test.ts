@@ -28,7 +28,12 @@ const folder = new URL(
   "../concepts/pilot/spiele/keep-it-flying-kern/",
   import.meta.url,
 ).pathname;
-const spec = parseSpec(JSON.parse(readFileSync(folder + "spec.json", "utf8")));
+const core = parseSpec(JSON.parse(readFileSync(folder + "spec.json", "utf8")));
+/** The core with something that stays, the way a whole game has it. */
+const spec = {
+  ...core,
+  systems: [...core.systems, { id: "player/levels", config: {} }],
+} as typeof core;
 const concept = JSON.parse(
   readFileSync(folder + "concept.json", "utf8"),
 ) as Concept;
@@ -130,7 +135,7 @@ test("whoever looks first gets no hint, whoever judges sees no picture", () => {
   assert.ok(!judged.includes(".png"));
 });
 
-test("only all eight open the gate, an unknown is no yes", () => {
+test("only all nine open the gate, an unknown is no yes", () => {
   const p = judge(spec, fine, counted);
   // This core still has rough things of its own, the rest holds.
   assert.deepEqual(
@@ -138,7 +143,14 @@ test("only all eight open the gate, an unknown is no yes", () => {
     [5],
   );
   assert.equal(p.open, false);
-  const clean = { ...spec, world: undefined, systems: [], custom: [] };
+  const clean = {
+    ...spec,
+    world: undefined,
+    systems: spec.systems.filter((v) =>
+      ["core/troubles", "player/levels"].includes(v.id),
+    ),
+    custom: [],
+  };
   assert.equal(judge(clean as typeof spec, fine, counted).open, true);
   const blind = judge(clean as typeof spec, {}, counted);
   assert.equal(blind.open, false);
@@ -196,6 +208,14 @@ test("every condition falls by itself and names its reason", () => {
     {},
     7,
     /Let it shake/,
+  );
+  // A whole game has something that is still there on the next visit, a core not yet.
+  const film = judge(core, fine, counted).rows[8];
+  assert.equal(film.holds, false);
+  assert.match(film.because, /next visit/);
+  assert.equal(
+    judge(core, fine, { ...counted, early: true }).rows[8].holds,
+    true,
   );
 });
 

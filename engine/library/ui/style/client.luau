@@ -415,6 +415,8 @@ function S:Button(button: any, main: boolean?, tone: Color3?)
 		end
 	end)
 	button:GetPropertyChangedSignal("Text"):Connect(say)
+	-- A screen tells its size only after the first picture, the words grow with it.
+	button:GetPropertyChangedSignal("TextSize"):Connect(say)
 	-- Another colour later on, when something is out of reach or done.
 	button:GetAttributeChangedSignal("Tone"):Connect(function()
 		color = button:GetAttribute("Tone") or color

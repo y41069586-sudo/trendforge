@@ -147,6 +147,14 @@ export function pointsOf(c: Concept): Record<string, string> {
           law: `${c.law.rule} ${c.law.follows.map((f) => `${f.what}: ${f.how}`).join(" ")}`,
         }
       : {}),
+    ...(c.round
+      ? {
+          round: `${c.round.goes} Another time: ${c.round.dealt.join("; ")}. Lost: ${c.round.lost} After ${c.round.again} s again. Stays: ${c.round.keeps}`,
+          number: c.round.number,
+          shown: c.round.shown,
+          others: c.round.others,
+        }
+      : {}),
     surprise: c.surprise,
     today: c.back.today,
     tomorrow: c.back.tomorrow,
@@ -170,7 +178,7 @@ export function pointsOf(c: Concept): Record<string, string> {
   };
 }
 /** Without these it is another game. */
-export const heart = ["core", "special", "law"];
+export const heart = ["core", "special", "law", "round"];
 
 const extras = [
   "opening",

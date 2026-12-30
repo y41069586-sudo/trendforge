@@ -144,6 +144,7 @@ local function build()
 	go.Position, go.Size = UDim2.fromOffset(192, 126), UDim2.fromOffset(164, 48)
 	go.Text = S.style:Words(S.cfg.goText)
 	go.TextSize = 18
+	go.Modal = true
 	S.style:Button(go, true)
 	go.Parent = card
 	go.Activated:Connect(function()

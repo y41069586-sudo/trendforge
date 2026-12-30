@@ -2,7 +2,7 @@
  * The gate between the core and the rest of the game. Completeness is checked
  * elsewhere, here somebody who knows nothing about the game sees ten seconds of
  * it, others look at it next to real games, and the engine counts. The gate stays
- * shut until all eight hold. After six rounds the bar is not lowered, the report
+ * shut until all nine hold. After six rounds the bar is not lowered, the report
  * says what does not hold. Knows no genre and no single game.
  */
 import { createHash } from "node:crypto";
@@ -14,6 +14,7 @@ import type { Bar } from "./bar.ts";
 import { type Bet, held } from "./bets.ts";
 import type { Concept } from "./concept.ts";
 import { roughThings } from "./detail.ts";
+import { foreignIn } from "./essence.ts";
 import { closeShots, photograph, type Picture, type Shot } from "./eyes.ts";
 import { dead } from "./inside.ts";
 import {
@@ -210,7 +211,7 @@ export const orderRequest = (
   schema: z.toJSONSchema(Order),
 });
 
-// The eight conditions ------------------------------------------------------
+// The nine conditions -------------------------------------------------------
 export type Row = {
   n: number;
   what: string;
@@ -236,6 +237,7 @@ export const conditions = [
   "Way and goal can be seen, also on a phone",
   "The promised feeling arrives without being named",
   "Playing it is fair, good play pays and there is something to choose",
+  "It is a game one starts again and not a film: dealt anew, growing, with the own figure in it",
 ] as const;
 
 /** Whether the second ten times are still worth it, from five minutes of play. */
@@ -283,7 +285,7 @@ export type Looks = {
   /** Place of our picture, 1 is the best, of how many. */
   place?: { at: number; of: number; because: string; lift: string };
 };
-/** Puts what was seen and what was counted into eight answers. */
+/** Puts what was seen and what was counted into nine answers. */
 export function judge(
   spec: GameSpec,
   looks: Looks,
@@ -302,6 +304,8 @@ export function judge(
     approved?: GameSpec["world"];
     /** Things somebody saw from close and found ready. */
     fine?: string[];
+    /** Only the core stands yet. */
+    early?: boolean;
   },
 ): Passed {
   const { viewer, judged, place } = looks;
@@ -324,6 +328,7 @@ export function judge(
   const lost = viewer
     ? viewer.blocks.map((b) => `${b.thing} (${b.picture})`)
     : [];
+  const foreign = foreignIn(spec, counted.early);
   const both = judged && [judged.doing, judged.why];
   const rows: Omit<Row, "n" | "what">[] = [
     both
@@ -403,6 +408,12 @@ export function judge(
               : counted.played.weak.map((w) => w.text),
         }
       : { because: "Nobody of different temper played it", change: [] },
+    {
+      holds: !foreign.length,
+      because:
+        foreign.join("; ") || "Dealt anew, something stays, one sees oneself",
+      change: foreign,
+    },
   ];
   const full = rows.map(
     (r, i): Row => ({ n: i + 1, what: conditions[i], ...r }),
@@ -414,7 +425,7 @@ export function judge(
   };
 }
 /** The three worst things, understanding before looks. */
-const weight = [1, 8, 7, 6, 2, 5, 4, 3];
+const weight = [1, 9, 8, 7, 6, 2, 5, 4, 3];
 export const worst = (p: Passed): string[] =>
   weight
     .flatMap((n) => {
@@ -451,6 +462,7 @@ export function tellGate(all: Passed[], german: boolean): string {
         "Weg und Ziel sind zu sehen, auch am Handy",
         "Das versprochene Gefühl kommt an",
         "Es ist fair, gutes Spielen lohnt sich, und man hat eine Wahl",
+        "Ein Spiel zum Wiederholen und kein Film: jedes Mal anders, es wächst, man sieht sich selbst",
       ]
     : conditions;
   const head = german
@@ -486,6 +498,8 @@ export async function goThrough(
     scenario?: string;
     tried?: string;
     fine?: string[];
+    /** Only the core stands yet. */
+    early?: boolean;
     /** What the blueprint bet on before anything was built. */
     bets?: readonly Bet[];
   },
@@ -573,6 +587,7 @@ export async function goThrough(
     ...(o.core ? { approved: o.core.spec.world } : {}),
     ...(game.tried ? { tried: game.tried } : {}),
     ...(game.fine ? { fine: game.fine } : {}),
+    ...(game.early ? { early: true } : {}),
   });
   o.save(`gate-${round}.json`, { ...passed, looks });
   return passed;

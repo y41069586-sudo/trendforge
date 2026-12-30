@@ -33,7 +33,7 @@ local PRESETS: { [string]: Preset } = {
 		clockTime = 14,
 		brightness = 3,
 		ambient = Color3.fromRGB(70, 70, 80),
-		outdoorAmbient = Color3.fromRGB(128, 128, 140),
+		outdoorAmbient = Color3.fromRGB(150, 152, 162),
 		density = 0.3,
 		haze = 0.5,
 		glare = 0.2,
@@ -52,7 +52,7 @@ local PRESETS: { [string]: Preset } = {
 		clockTime = 14.2,
 		brightness = 3,
 		ambient = Color3.fromRGB(88, 86, 96),
-		outdoorAmbient = Color3.fromRGB(138, 138, 150),
+		outdoorAmbient = Color3.fromRGB(160, 162, 172),
 		density = 0.16,
 		haze = 0.1,
 		glare = 0.1,
@@ -68,10 +68,10 @@ local PRESETS: { [string]: Preset } = {
 	},
 	-- The first light after a long night.
 	dawn = {
-		clockTime = 6.6,
-		brightness = 2.2,
-		ambient = Color3.fromRGB(86, 74, 78),
-		outdoorAmbient = Color3.fromRGB(150, 128, 122),
+		clockTime = 7.3,
+		brightness = 2.8,
+		ambient = Color3.fromRGB(104, 92, 96),
+		outdoorAmbient = Color3.fromRGB(186, 168, 164),
 		density = 0.34,
 		haze = 1.4,
 		glare = 0.5,
@@ -86,10 +86,11 @@ local PRESETS: { [string]: Preset } = {
 		cloud = Color3.fromRGB(255, 226, 208),
 	},
 	dusk = {
-		clockTime = 17.8,
-		brightness = 2,
-		ambient = Color3.fromRGB(80, 60, 70),
-		outdoorAmbient = Color3.fromRGB(150, 110, 100),
+		-- At a quarter to six the sun of Roblox no longer reaches the ground.
+		clockTime = 16.9,
+		brightness = 2.8,
+		ambient = Color3.fromRGB(104, 86, 94),
+		outdoorAmbient = Color3.fromRGB(188, 160, 156),
 		density = 0.38,
 		haze = 1.6,
 		glare = 0.6,
@@ -107,15 +108,15 @@ local PRESETS: { [string]: Preset } = {
 		clockTime = 0,
 		brightness = 0.6,
 		ambient = Color3.fromRGB(25, 30, 45),
-		outdoorAmbient = Color3.fromRGB(78, 92, 130),
+		outdoorAmbient = Color3.fromRGB(112, 128, 172),
 		density = 0.4,
 		haze = 0.8,
 		glare = 0,
 		atmosphereColor = Color3.fromRGB(60, 75, 110),
 		decay = Color3.fromRGB(20, 25, 40),
 		saturation = -0.1,
-		contrast = 0.1,
-		exposure = -0.2,
+		contrast = 0.04,
+		exposure = 0,
 		bloom = 0.7,
 		cover = 0.55,
 		thick = 0.4,
@@ -126,7 +127,7 @@ local PRESETS: { [string]: Preset } = {
 		-- Dark enough for a flashlight, never so dark that a phone shows nothing.
 		brightness = 0.5,
 		ambient = Color3.fromRGB(18, 20, 27),
-		outdoorAmbient = Color3.fromRGB(88, 100, 130),
+		outdoorAmbient = Color3.fromRGB(104, 116, 146),
 		density = 0.62,
 		haze = 2.4,
 		glare = 0,
@@ -251,6 +252,9 @@ local function put(v: Look)
 	Lighting.OutdoorAmbient = v.outdoor
 	Lighting.ExposureCompensation = v.exposure
 	Lighting.GlobalShadows = true
+	-- Metal and water show the sky, shadows get some of its light.
+	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = 0.5, 1
+	Lighting.GeographicLatitude = 20
 
 	local atmosphere = ensure("Atmosphere", "TrendforgeAtmosphere") :: Atmosphere
 	atmosphere.Density, atmosphere.Haze = v.density, v.haze

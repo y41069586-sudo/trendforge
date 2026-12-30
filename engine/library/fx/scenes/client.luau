@@ -513,6 +513,7 @@ function S:Init(cfg: any, ctx: any)
 	skip.Size = UDim2.fromOffset(110, 40)
 	skip.TextSize = 18
 	skip.Text = "Skip"
+	skip.Modal = true
 	S.style:Button(skip, false)
 	skip.Activated:Connect(function()
 		skipped = true

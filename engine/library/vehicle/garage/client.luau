@@ -242,6 +242,7 @@ function S:Start()
 		b.Name = name
 		b.Text = text
 		b.TextSize = 16
+		b.Modal = true
 		b.Size = UDim2.fromOffset(wide, 44)
 		b.AnchorPoint = Vector2.new(0, 0.5)
 		b.Position = UDim2.new(0, 14, 0.42, y)

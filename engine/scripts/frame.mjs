@@ -139,6 +139,23 @@ const low = Math.min(
 // Under a lid of cloud nothing of the blue comes through.
 const shut = (m.air.lid?.cover ?? 0) * (m.air.lid?.much ?? 0);
 const blue = mixed("3fa9ff", air, Math.max(low * 0.7, shut > 0.8 ? 0.9 : 0));
+// Light as Studio showed it (30.12.): what no sun reaches gets about half of
+// OutdoorAmbient, and a sun that stands low hardly reaches the ground at all.
+const root = (v) => Math.max(0, v) ** (1 / 2.2);
+const part = (hex, k) =>
+  [0, 2, 4]
+    .map((i) =>
+      Math.round(Math.min(1, (parseInt(hex.slice(i, i + 2), 16) / 255) * root(k)) * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("");
+const mean = (hex) =>
+  [0, 2, 4].reduce((s, i) => s + (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2, 0) / 3;
+const hour = ((m.air.clock - 12) * Math.PI) / 12;
+const high = Math.abs(Math.cos(hour)) * Math.cos((20 * Math.PI) / 180);
+const flat = Math.sqrt(1 - high * high) / Math.hypot(0.4, 0.5);
+const reach = Math.min(1, Math.max(0, (high - 0.02) / 0.14));
 const job = {
   size: [width, Math.round((width * H) / W)],
   samples: Number(process.env.SAMPLES ?? 14),
@@ -154,11 +171,11 @@ const job = {
     m.ambient ??
     (night ? 0.75 * Math.min(2, (m.air.open ?? 0.73) / 0.73) : 0.85),
   inside: m.air.inside,
-  // The game throws one light from everywhere (OutdoorAmbient), at night it is what
-  // one sees the backs of things by.
-  fill: night ? m.air.fill : undefined,
-  sun: [-0.4, 0.8, 0.5],
-  sunny: night ? 2 : 3.4,
+  // Rooms get the light the game sets for them, not a share of the sky.
+  indoors: m.air.inside ? mean(m.air.room) / Math.max(0.001, mean(m.air.fill)) / m.air.inside : 0,
+  fill: part(m.air.fill, 0.55),
+  sun: [-0.4 * flat, high, 0.5 * flat],
+  sunny: (3.4 * (m.air.bright ?? 3) * reach) / 3,
   extra,
   lamps: 28,
   shots: [
