@@ -145,8 +145,9 @@ if feel then
 		end
 		if name == "alert" then
 			warned_()
-		elseif name == "hurt" or name == "fall" then
-			setback(text or name)
+		elseif (name == "hurt" or name == "fall") and text and text ~= "" then
+			-- Without words it is only the sound of something large that moves.
+			setback(text)
 		elseif name == "reward" or name == "coins" or name == "collect" or name == "finish" then
 			landed()
 		end
@@ -155,6 +156,14 @@ if feel then
 			luck += 1
 		elseif name == "fail" or name == "deny" or name == "fall" then
 			luck -= 1
+		end
+	end)
+end
+local rescue = world.system("world/checkpoints")
+if rescue then
+	rescue.Rescued:Connect(function(who)
+		if who == p then
+			setback("fell down", true)
 		end
 	end)
 end

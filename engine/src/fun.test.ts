@@ -139,6 +139,12 @@ test("two versions are laid side by side in one sentence", () => {
   const bad = judged({ careful: same, follow: same, hasty: same });
   assert.match(verdictOf(bad, judged(good)), /^It plays better, gone: /);
   assert.match(verdictOf(judged(good), bad), /^It plays worse, new: /);
+  // Nothing new to complain about, but the careful ones are left alone now.
+  const calmer = judged({ ...good, careful: [visit(4, [hurt(30), hurt(90)])] });
+  assert.match(
+    verdictOf(calmer, judged(good)),
+    /careful players are hit 0 times instead of 0\.5/,
+  );
   assert.equal(reportOf(bad).weak.length, 2);
 });
 

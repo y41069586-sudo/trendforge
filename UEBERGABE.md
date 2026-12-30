@@ -2,13 +2,12 @@
 
 `CLAUDE.md` (Regeln) und `PLAN.md` (Etappen) gelten weiter, hier steht nur, was dort fehlt. Diese Datei löschen, sobald sie nicht mehr stimmt.
 
-## Neuer Wunsch des Owners (30.12.)
-Ein neues Spiel „komplett krass“: drei Ideen zur Auswahl, dann mit der Engine bauen. Zahlen aus den Charts vom 30.12. **Er hat noch nicht gewählt, vorher keines bauen.**
-1. **Don't Wake The House** (empfohlen): Umzugsfirma räumt nachts zu viert ein Haus leer, jedes Möbel hielt etwas ruhig oder fest. Das teuerste Stück ist das gefährlichste: noch eine Fuhre oder weg? Schweres Sofa braucht zwei und rutscht die Treppe hinunter, schlecht Geladenes fällt vom Wagen. Geht auch allein.
-2. **Too Close!**: Sturmjäger im Panzerwagen, je näher am Tornado, desto mehr Geld. Wagen wackelt → Räder heben ab → er fliegt, Anker retten.
-3. **Don't Move, Toy!**: Einer ist das Riesenkind mit riesigen eigenen Händen, die anderen sind Spielzeuge, die erstarren müssen, wenn es hinsieht.
+## Leitender Wunsch des Owners (30.12., abends)
+„Ich will nicht immer Spiele bauen, sondern die Engine und die KI und die Zusammenarbeit von denen komplett 100x verbessern: wie sie Roblox-Spiele bauen, wie die herausfinden, wie sie es bauen sollen, und wie es den User Spaß macht.“ **Also an der Engine arbeiten, Spiele nur als Beweis.**
 
-Dafür in der Engine schon fertig: Menschen als Roblox-Charaktere (`scripts/blocky.py`), eigene Hände, die in jedem Spiel wirklich zugreifen (`library/player/hands`), Pflichtfelder „Spaß“ und „Einen Schritt voraus“ (`src/steps.ts`).
+Fertig: das **Spiel-Labor** (`src/fun.ts`, `engine/README.md` unter „Playing it“) und das **Gedächtnis** (`src/lessons.ts`, `npm run learn`). Ein Spiel von Hand messen: Spec mit `writeProject` + `rojoGate` bauen, dann `playFun(<game.rbxlx>, spec, { minutes: 3 })`, dauert 1,5 bis 4 Minuten.
+
+**Geparkt: Don't Wake The House.** Der Owner hat es gewählt (jedes Möbel ein Wesen, alles allein tragbar, am Laster aufwachen, Ende bei Sonnenaufgang). Der Kern liegt in `engine/concepts/beweis/haus/kern/spec.json`. Ausbau, Film und Kritiker erst, wenn er es will. Rückfragen immer **ihm** stellen, nie selbst beantworten.
 
 ## Der laufende Auftrag
 **Zuerst `AUFTRAG.md` lesen.** Fertig sind die Pakete A bis L. Offen ist nur der **Beweis**: Die vier Spiele aus je einem Satz stehen in `engine/concepts/beweis/`, jedes mit Film und einem unabhängigen Kritiker. **Alle vier Kritiker sagten „noch nicht“.** Kleine Mängel kommen auf die Liste, neu gebaut wird nur, wenn ein Spiel kaputt oder unverständlich ist. **Repariere die Engine, nie das einzelne Spiel.**

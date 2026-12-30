@@ -1,0 +1,35 @@
+{
+  "note": "Found out by letting three tempers play a built game before and after. Taken over by hand after a review, never by itself out of a game of a customer. Measured in the rebuilt server, not with people.",
+  "lessons": [
+    {
+      "when": "Two dangers at once ask for opposite things, one to act and one to stand still",
+      "did": "While one of them is being answered the other may come nearer and be heard, but it cannot strike until some seconds later",
+      "why": "One order at a time can be followed. The fear of the second danger stays, and being hit always has a reason one understands",
+      "before": {
+        "numbers": "got ahead a minute: careful 0.62, in between 0.58, careless 0.69; hit a minute: 0.33, 0.33, 0.67; shortest warning 1.8 s; first gain after 4 s; 2 things to do at once; 6.08 gains, 5.42 refusals and mistakes, 6.92 different answers a minute",
+        "weak": ["toothless"],
+        "badness": 4
+      },
+      "after": {
+        "numbers": "got ahead a minute: careful 0.58, in between 0.58, careless 0.69; hit a minute: 0, 0, 0.67; shortest warning 1.8 s; first gain after 4 s; 2 things to do at once; 5.67 gains, 5.17 refusals and mistakes, 6.42 different answers a minute",
+        "weak": ["toothless"],
+        "badness": 4
+      }
+    },
+    {
+      "when": "Being caught puts somebody back to a safe place, and that place is close to the goal, so being caught saves the way",
+      "did": "What they were bringing goes back to where it came from. What is already safe stays safe",
+      "why": "Careless play cost nothing and was even faster. Now the whole way is at stake, so looking after oneself pays without any extra reward",
+      "before": {
+        "numbers": "got ahead a minute: careful 0.58, in between 0.58, careless 0.69; hit a minute: 0, 0, 0.67; shortest warning 1.8 s; first gain after 4 s; 2 things to do at once; 5.67 gains, 5.17 refusals and mistakes, 6.42 different answers a minute",
+        "weak": ["toothless"],
+        "badness": 4
+      },
+      "after": {
+        "numbers": "got ahead a minute: careful 0.58, in between 0.58, careless 0.24; hit a minute: 0, 0, 3; shortest warning 1.8 s; first gain after 4 s; 2 things to do at once; 5.67 gains, 5.17 refusals and mistakes, 6.42 different answers a minute",
+        "weak": [],
+        "badness": 0
+      }
+    }
+  ]
+}

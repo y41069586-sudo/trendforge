@@ -40,6 +40,10 @@ test("only what measurably helped becomes a lesson", () => {
     lessonOf(said, played("same"), played("same")) as string,
     /no lesson yet/,
   );
+  const hit = played("same");
+  hit.felt.hits.careful = 0.5;
+  assert.equal(typeof lessonOf(said, hit, played("same")), "object");
+  assert.equal(typeof lessonOf(said, played("same"), hit), "string");
 });
 test("lessons about the same weakness come first and each is kept once", () => {
   const file = join(mkdtempSync(join(tmpdir(), "lessons-")), "lessons.json");
@@ -62,7 +66,7 @@ test("lessons about the same weakness come first and each is kept once", () => {
 });
 test("what is in the library is general and measured", () => {
   for (const l of readLessons()) {
-    assert.ok(l.after.badness < l.before.badness, l.when);
+    assert.ok(l.after.badness <= l.before.badness, l.when);
     assert.doesNotMatch(l.when + l.did, /["„“]/, l.when);
   }
 });

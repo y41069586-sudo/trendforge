@@ -311,6 +311,23 @@ export const rowOf = ({ felt, weak }: Played) => ({
   numbers: tellFelt(felt),
   weak: weak.map((w) => w.text),
 });
+/** What clearly changed, also where no weakness came or went. */
+const moved = (a: Felt, b: Felt) =>
+  (["careful", "follow", "hasty"] as const).flatMap((t) => {
+    const who = { careful: "careful", follow: "ordinary", hasty: "careless" }[
+      t
+    ];
+    const far = Math.abs(b.far[t] - a.far[t]) > 0.15 * Math.max(a.far[t], 0.01);
+    const hit = Math.abs(b.hits[t] - a.hits[t]) >= 0.3;
+    return [
+      ...(far
+        ? [`${who} players get ${b.far[t]} ahead instead of ${a.far[t]}`]
+        : []),
+      ...(hit
+        ? [`${who} players are hit ${b.hits[t]} times instead of ${a.hits[t]}`]
+        : []),
+    ];
+  });
 /** Which of two versions has less that cannot be fun, in one sentence. */
 export function verdictOf(old: Played, now: Played): string {
   const [a, b] = [badness(old.weak), badness(now.weak)];
@@ -328,5 +345,6 @@ export function verdictOf(old: Played, now: Played): string {
         : "No better, no worse",
     ...(gone.length ? [`gone: ${gone.join("; ")}`] : []),
     ...(fresh.length ? [`new: ${fresh.join("; ")}`] : []),
+    ...moved(old.felt, now.felt),
   ].join(", ");
 }

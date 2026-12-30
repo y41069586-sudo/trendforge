@@ -92,3 +92,10 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Auch Leute mit hohem Hut erkennt die Engine jetzt als Menschen. Der Hafenmeister im Restaurant war vorher aus runden Formen gebaut.
 - Was ein Spiel klein und wieder groß macht, behält seine Größe. Vorher wurde eine Bank an der Tür 87 Studs groß und verschluckte den Raum.
 - Der Rücken eines Mitspielers vor der Kamera wird durchsichtig.
+
+## Spiel-Labor (30.12.)
+
+- Die KI erfährt jetzt, wie sich ihr Spiel spielt. Vorher sah sie nur Bilder und die Meldung „langweilig“ oder „steckt fest“.
+- Beispiel „Don't Wake The House“: Alle Prüfungen waren grün, aber wer nicht aufpasste, kam schneller voran als wer aufpasste. Erwischt werden war eine Abkürzung zum Laster. Jetzt steht das Möbel dann wieder im Haus, und wer stillhält, bekommt mehr Geld.
+- Zwei Gefahren verlangen nicht mehr im selben Moment das Gegenteil. Die zweite darf näher kommen, aber erst danach zugreifen.
+- Bei den älteren Spielen findet die Messung ohne Hinweis zum Teil dasselbe wie die Kritiker: Bei der Ameise kommt die angedrohte Gefahr nie. Im Park bringt Verstecken nichts, wer immer hört, kommt in drei Minuten keinen Schritt weiter.
