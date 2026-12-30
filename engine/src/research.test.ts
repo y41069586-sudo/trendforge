@@ -254,6 +254,11 @@ test("the next reading knows the kind, uses and improves it", () =>
     await research([wish], two.ask, join(dir, "two"), { get, shelf });
     assert.equal(two.asks[0].known[0].id, first.id);
     assert.equal(two.asks.at(-1)!.known[0].must.length, first.must.length);
+    // The game that was invented back then is no knowledge about real games.
+    assert.ok(!JSON.stringify(two.asks[0]).includes(first.what));
+    assert.equal(two.asks.at(-1)!.known[0].what, undefined);
+    assert.equal(two.asks.at(-1)!.known[0].made.what, first.what);
+    assert.match(two.asks.at(-1)!.improve, /it is taken/);
     const [better, ...more] = knownKinds(shelf);
     assert.deepEqual(more, []);
     assert.equal(better.times, 2);

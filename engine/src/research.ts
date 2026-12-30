@@ -155,6 +155,27 @@ export function recallKinds(idea: string, kinds = knownKinds(), most = 4) {
     .map((k) => k.kind);
 }
 
+/**
+ * What was observed in real games stays true. The game that was invented out of it
+ * is only one answer to it, and a build that reads it as knowledge makes the same
+ * game again, with the same mistakes.
+ */
+export const readBefore = ({
+  id,
+  must,
+  never,
+  games,
+  checked,
+  ...k
+}: Known) => ({
+  id,
+  must,
+  never,
+  games,
+  checked,
+  made: { name: k.name, what: k.what, ideas: k.chance },
+});
+
 const Scout = z.strictObject({
   words: z
     .array(line(3, 60))
@@ -530,7 +551,7 @@ export async function research(
           task: "Before a game is invented, real games of this kind are read. Say what to search for on Roblox.",
           customer: said,
           ...(near.length
-            ? { known: near.map(({ id, name, what }) => ({ id, name, what })) }
+            ? { known: near.map(({ id, must }) => ({ id, must })) }
             : {}),
           rules: [
             "Search words are two or three plain English words for a kind of play.",
@@ -635,9 +656,10 @@ export async function research(
         ...(pictures.length ? { pictures } : {}),
         ...(near.length
           ? {
-              known: near.map(({ reports: _, words: __, ...k }) => k),
+              known: near.map(readBefore),
               improve:
-                "known is what earlier readings found out. If your kind is one of them, name it in improves, correct what is wrong and add what is missing.",
+                "known is what earlier readings found out about real games. If your kind is one of them, name it in improves, correct what is wrong and add what is missing. " +
+                "made is what this studio invented out of it back then, for one customer. It is no knowledge and it is taken: this customer gets a game of their own.",
             }
           : {}),
         ...(missing.length ? { notReachable: missing } : {}),

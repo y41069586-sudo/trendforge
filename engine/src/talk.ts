@@ -123,7 +123,7 @@ export const groundFrom = (known: Known[]): Ground | undefined =>
           what,
           feeling,
           games: [],
-          fits: "",
+          fits: "Invented once for somebody else, so it is taken. Ask for other ways to play it",
         })),
       }
     : undefined;
