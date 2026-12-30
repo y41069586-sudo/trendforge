@@ -58,6 +58,7 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 	end
 	local move, run = world.move, world.run
 	local look, ahead, step = V.new(0, 0, -1), V.new(0, 0, -1), 0
+	local drift = V.zero
 	local walked, was = 0, at(p)
 
 	-- Where everybody still goes, and the steps of p for whoever follows them.
@@ -217,10 +218,14 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 			end
 			run(part)
 			seconds -= part
-			walked = ((at(p) - was) * flat).Magnitude
+			local gone = (at(p) - was) * flat
+			walked = gone.Magnitude
+			-- Whoever pushes or is carried looks where it goes, not at what they grabbed.
+			drift = if ways[p] or walked > 4 or walked < 0.02 then drift * 0.9 else drift + gone
 			was = at(p)
 			step += if walked < 4 then walked * 0.55 else 0
-			local there = o.drawn and o.drawn()
+			local there = if drift.Magnitude > 1.2 then drift.Unit else o.drawn and o.drawn()
+			drift = if drift.Magnitude > 1.5 then drift.Unit * 1.5 else drift
 			local goal = there or look
 			if goal.Magnitude > 0.1 then
 				ahead = ahead:Lerp(goal.Unit, if there then 0.35 else 0.16)

@@ -1,0 +1,127 @@
+{
+ "title": "Auge des Sturms",
+ "pitch": "Steig in eine alte Propellermaschine und flieg mitten durch ein Gewitter, weil auf der anderen Seite acht Leute auf einem Felsen warten.",
+ "audience": "Leute, die einmal selbst fliegen wollen und bei Donner näher ans Fenster rücken",
+ "mood": "tense",
+ "act": "fly",
+ "camera": "first-person",
+ "together": "helping",
+ "players": {
+  "min": 1,
+  "max": 4
+ },
+ "core": {
+  "seconds": 15,
+  "action": "Das Steuerhorn gegen die Böen halten, die nächste dunkle Wand lesen und nach jedem Blitz über den Kopf greifen und die herausgesprungene Sicherung zurückdrücken.",
+  "feels": "Das Horn zerrt an den Händen, die Scheibe läuft voll, und wenn der Knopf einrastet, gehen die Lampen mit einem Klack wieder an.",
+  "skill": "Geübte sehen am Wetterleuchten, wo es gleich einschlägt, und fliegen eine Kurve statt hindurch."
+ },
+ "start": [
+  {
+   "at": 0,
+   "what": "Regen auf einem kleinen Inselflugplatz. Das Funkgerät im Turm knistert: Acht Leute sitzen auf dem Leuchtturmfelsen fest."
+  },
+  {
+   "at": 6,
+   "what": "Du rennst über das nasse Feld zur offenen Tür der gelben Maschine und steigst die Leiter hoch."
+  },
+  {
+   "at": 14,
+   "what": "Du sitzt links, vor dir hängen vier große Schalter und ein Zettel mit fünf Zeilen."
+  },
+  {
+   "at": 24,
+   "what": "Zeile eins: Batterie an. Die Zeiger zucken hoch, der linke Propeller dreht sich schwer an."
+  }
+ ],
+ "special": "Ihr fliegt durch ein echtes Gewitter hin und mit den Geretteten durch dasselbe Gewitter zurück, nur kennt ihr es jetzt.",
+ "surprise": "Mitten im Sturm reißt die Wolke auf, für zehn Sekunden ist es still und golden, unter euch blinkt der Leuchtturm, und dann schließt sich die Wand wieder.",
+ "back": {
+  "today": "Der Rückflug mit acht Menschen an Bord steht noch aus.",
+  "tomorrow": "Morgen zieht das Gewitter anders, das Wetterbild am Turm zeigt schon wie.",
+  "week": "An der Wand im Hangar hängen Fotos aller Geholten, und dahinter stehen noch zwei Orte ohne Bild."
+ },
+ "social": "Einer fliegt, einer liest die Wolken, hinten sprühen Funken, und wer löscht, hört durch die offene Tür, wie vorne geflucht wird.",
+ "look": {
+  "place": "Ein Inselflugplatz mit Holzturm, dahinter offenes Meer, eine Gewitterwand bis in den Himmel und ein Felsen mit Leuchtturm",
+  "light": "Graugrünes Sturmlicht, warme Lämpchen im Cockpit, Blitze, die für einen Moment alles zeigen",
+  "colours": [
+   {
+    "name": "Rettungsgelb",
+    "hex": "#f2b632"
+   },
+   {
+    "name": "Signalrot",
+    "hex": "#d2402f"
+   },
+   {
+    "name": "Sturmgrün",
+    "hex": "#33504e"
+   }
+  ],
+  "hero": "Eine bauchige gelbe Propellermaschine mit zwei Motoren, geflicktem Blech und einer runden Nase",
+  "icon": "Blick über zwei Hände am Steuerhorn, vor der Scheibe spaltet ein Blitz die Wolken"
+ },
+ "sale": null,
+ "distance": {
+  "taken": [
+   "Man geht zu Fuß durch das Flugzeug, während es fliegt.",
+   "Schalter im Cockpit haben echte Wirkung."
+  ],
+  "fresh": [
+   "Ein einziges Gewitter ist die ganze Welt, mit Teilen, die man wiedererkennt.",
+   "Blitze nehmen einem Anzeigen weg, und man holt sie mit der Hand zurück.",
+   "Auf dem Rückweg hört man die Geretteten hinter sich.",
+   "Das Horn zieht wirklich in die Richtung der Böe."
+  ]
+ },
+ "risk": {
+  "what": "Fliegen gegen Böen kann sich am Handy wie Kampf gegen die Steuerung anfühlen.",
+  "test": "Nur Cockpit, Wolkenwand und drei Böen bauen und am Handy drei Minuten geradeaus halten lassen."
+ },
+ "engine": {
+  "has": [
+   "vehicle/deck",
+   "vehicle/controls",
+   "vehicle/screens",
+   "core/troubles",
+   "camera/modes",
+   "world/atmosphere",
+   "fx/scenes",
+   "story/chapters",
+   "ui/notify"
+  ],
+  "write": [
+   {
+    "what": "Ein Gewitter mit Böen, Regenzonen, Wetterleuchten und Einschlägen, das im Raum steht und das man umfliegen kann",
+    "size": "large"
+   }
+  ]
+ },
+ "wishes": [
+  {
+   "wish": "Ich will Pilot sein, selbst ins Cockpit steigen und durch ein Gewitter fliegen",
+   "how": "Man geht über das Feld, steigt die Leiter hoch, setzt sich und fliegt selbst."
+  },
+  {
+   "wish": "Hinter dem Gewitter warten Leute, die der Pilot abholen muss",
+   "how": "Acht Leute stehen auf dem Felsen und winken mit Lampen, sie steigen wirklich ein."
+  },
+  {
+   "wish": "Ein paar große Schalter, aber beim Start eine kurze Liste",
+   "how": "Vier große Schalter und ein Zettel mit fünf Zeilen, danach geht es los."
+  },
+  {
+   "wish": "Blitze werfen Sicherungen raus, die man von Hand zurückdrückt",
+   "how": "Über dem Kopf sitzt eine Reihe roter Knöpfe, die beim Einschlag herausspringen."
+  },
+  {
+   "wish": "Freunde reparieren hinten in der Kabine, allein geht man in ruhigen Momenten selbst",
+   "how": "Hinten gibt es Löcher, Funken und Wasser, allein hält die Maschine im Auge des Sturms ruhig Kurs."
+  },
+  {
+   "wish": "Man sieht alles mit den eigenen Augen aus dem Cockpit",
+   "how": "Die Kamera sitzt in den Augen des Piloten, vom Einsteigen bis zur Landung."
+  }
+ ]
+}

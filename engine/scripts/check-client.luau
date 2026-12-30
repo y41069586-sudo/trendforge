@@ -113,6 +113,14 @@ local client = clients.attach(world, p, process.args[2] == "no-meshes")
 world.run(1)
 settled("client start")
 measure(client, "on the title screen")
+-- Whoever reads the title for a while is not talked over.
+world.run(6)
+client.settle()
+measure(client, "on the title screen after a while")
+local subtitles = p.PlayerGui:FindFirstChild("Voice")
+if subtitles and subtitles.Enabled and p:GetAttribute("RisebrickTitle") == true then
+	complain("Somebody speaks across the title screen")
+end
 world.enter({ p })
 world.run(1)
 settled("ready")

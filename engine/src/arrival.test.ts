@@ -99,6 +99,7 @@ test("two pictures of its own go into the game and keep what was set", () => {
   const loading = out.systems.find((s) => s.id === "ui/loading")!.config;
   assert.equal(loading.seconds, 5);
   assert.equal(loading.name, "Boiler Room");
+  assert.equal(out.meta.title, "Boiler Room");
   assert.equal(usual(out).length, 0);
   assert.equal(usual(spec).length, 2);
   assert.ok(arrivalOf(out).front.length > 3);

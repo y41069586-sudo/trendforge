@@ -1,0 +1,1576 @@
+{
+ "theme": "An old yellow rescue plane inside a single thunderstorm over the sea",
+ "genres": [
+  "flying",
+  "co-op"
+ ],
+ "loop": "Read today's storm on the board, bring the old plane through its walls, push fuses back and stuff the hull, set down on the rock, pull eight people in by hand and bring them home through the same storm, which one of them now calls out.",
+ "progression": [
+  "The way there is flown by the flicker of the clouds",
+  "Behind the calm eye eight people have to come on board by hand",
+  "The same walls come again on the way back, now called out from memory",
+  "A picture fills the first of three frames",
+  "The next flight has another storm, the board shows its gaps before",
+  "Marks for clean walls are stuck to the fuse panel, the next one has to be earned longer"
+ ],
+ "sessionMinutes": 15,
+ "feedback": {
+  "body": "The horn turns away under the hands in the direction of the gust, the nose swings over half a second late and comes back.",
+  "sound": "Wind swells before the wall, a dull blow against the hull, a dry crack without echo when lightning hits, a fat clack when a fuse locks in.",
+  "camera": "Sits in the eyes of the pilot. It leans with the plane, is thrown sideways by a blow and looks up when a hand reaches for a fuse.",
+  "numbers": "Clean, Rattled or Struck stands before the window for a moment, on the dash the number of clean walls in a row."
+ },
+ "decisions": [
+  {
+   "what": "The storm is a row of walls",
+   "choice": "Dark cloud walls stand across the way, taller than the plane can climb. Each has one lighter gap somewhere left or right of the way.",
+   "because": "A pilot reads weather. A wall with a gap is something one sees, decides on and flies.",
+   "serves": [
+    "core",
+    "skill"
+   ]
+  },
+  {
+   "what": "Flicker shows the gap",
+   "choice": "Three seconds before a wall sheet lightning lights up the cloud from inside and only the gap stays bright. Close by it is too late to see it.",
+   "because": "So whoever watches the clouds instead of the instruments flies a curve and never has to jerk.",
+   "serves": [
+    "skill",
+    "core"
+   ]
+  },
+  {
+   "what": "The horn pulls",
+   "choice": "The gust before each wall rolls the plane to one side and the horn turns by itself with it. Holding against it is part of the way to the gap.",
+   "because": "The concept says that the horn tears at the hands, so it has to move without the player.",
+   "serves": [
+    "core",
+    "special",
+    "fresh4"
+   ]
+  },
+  {
+   "what": "Lightning costs something one holds",
+   "choice": "Next to the gap the bolt hits. One to three of five fuses over the windshield jump out, the lamps die and the horn gets heavy until each one is pushed back for half a second.",
+   "because": "A mistake is no crash. It is work for the hand in the next calm piece of air.",
+   "serves": [
+    "core",
+    "wish4",
+    "fresh2"
+   ]
+  },
+  {
+   "what": "A hand up is a hand less",
+   "choice": "While a fuse is pressed the horn answers only half. In the calm behind a wall that is fine, before the next one it is dangerous.",
+   "because": "That makes the choice of the moment the second skill.",
+   "serves": [
+    "core",
+    "skill"
+   ]
+  },
+  {
+   "what": "The same storm again",
+   "choice": "Gaps and gusts come from the storm of the day and not from chance, so the next flight meets the same walls in the same order.",
+   "because": "This is what is special: one knows it by then.",
+   "serves": [
+    "special"
+   ]
+  },
+  {
+   "what": "Straight into it",
+   "choice": "The game starts in the air, two steps behind the empty seat, with the first flicker outside. Sitting down is the only thing to learn.",
+   "because": "Ten seconds after the start one does what the game is about.",
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "what": "Four people in a small plane",
+   "choice": "The co-pilot seat, two fuses there and a window for calling out the gap. Anybody on board may push a fuse back.",
+   "because": "Somebody who reads clouds and presses fuses makes the pilot better, alone everything can be reached from the left seat.",
+   "serves": [
+    "special",
+    "core"
+   ]
+  },
+  {
+   "what": "Grey green outside, small warm lamps inside",
+   "choice": "Everything outside is storm green and wet, the lamps over the dials are amber, the plane itself is yellow. Red is only what has jumped out.",
+   "because": "At one look it is clear what is safe, what is dangerous and what wants a hand.",
+   "serves": [
+    "light",
+    "colours"
+   ]
+  },
+  {
+   "what": "It begins on the ground",
+   "choice": "Rain on a small island field. The loudspeaker at the tower says that eight people sit on the rock. Warm light falls out of the open door of the yellow plane into a long puddle that points at the ladder.",
+   "because": "The first look shows who waits and where one goes, without a window or a text wall.",
+   "serves": [
+    "start",
+    "place",
+    "wish1",
+    "light"
+   ]
+  },
+  {
+   "what": "Four switches and a slip of paper",
+   "choice": "Battery, pumps, left engine, right engine over the head, then the throttle. The slip hangs beside the seat with these five lines. The switch that is due glows.",
+   "because": "Waking the old machine by hand makes it one's own, more than five lines would be a lesson.",
+   "serves": [
+    "wish3",
+    "start",
+    "camera",
+    "wish6"
+   ]
+  },
+  {
+   "what": "Friends work in the back",
+   "choice": "Tears let in rain and pull the plane to that side until a blanket is in them, a torn cable sprays until somebody holds the red bottle on it. Alone they come one at a time, and the plane can hold its course in calm air.",
+   "because": "The second player gets work that the first one feels in the horn.",
+   "serves": [
+    "social",
+    "wish5"
+   ]
+  },
+  {
+   "what": "The eye of the storm",
+   "choice": "In the middle of the way the walls stop, the sky turns gold, and the rock with its lighthouse is the only bright thing in a hole in the sea. One lands beside two rows of lamps.",
+   "because": "After the noise silence is the strongest thing the game has.",
+   "serves": [
+    "surprise",
+    "place"
+   ]
+  },
+  {
+   "what": "Eight hands",
+   "choice": "Eight people with names run to the door and are pulled up one by one, each says one line and takes a place with a lamp. Rolling early leaves somebody waving.",
+   "because": "They have to be people and not a number, so the way back matters.",
+   "serves": [
+    "wish2",
+    "today",
+    "fresh3"
+   ]
+  },
+  {
+   "what": "The way back is known",
+   "choice": "The same walls stand there again. Jona calls the next gap long before the cloud lights up, Tor mends behind the pilot.",
+   "because": "That is the special thing of the concept: the same storm, but now one knows it.",
+   "serves": [
+    "special",
+    "fresh1"
+   ]
+  },
+  {
+   "what": "A picture at the end",
+   "choice": "All eight stand before the hangar wall in the light of their lamps, somebody presses the camera, the picture fills the first of three frames. Two empty frames wait for the next storms.",
+   "because": "It answers the question of the beginning and shows what one comes back for.",
+   "serves": [
+    "week",
+    "social"
+   ]
+  },
+  {
+   "what": "The board shows tomorrow",
+   "choice": "After every flight the storm moves on. The board at the tower shows its gaps from above before one flies.",
+   "because": "Whoever looks before flying is better, and there is a reason to come again.",
+   "serves": [
+    "tomorrow",
+    "skill"
+   ]
+  }
+ ],
+ "ground": {
+  "from": "own",
+  "draw": "Plane and Rock stay as they are, Rock becomes role landmark. New area Field, role start, 190 wide and 200 deep, height 0, stands on the left of Plane (edge to edge, the plane on its right), color of wet short grass 5d6b4c, sea around it, storm wall on the horizon. It is a small island airfield in the rain: a gravel strip 40 wide with worn white edge stones runs beside the plane from front to back; ArrivalSpot near the back left edge, 60 studs from the plane, looking over the field at the open door. Warm light: DoorGlow, a long puddle WarmPuddle that leads from the start to the ladder. On the left RadioTower, a wooden tower 34 high with outside stairs, a glazed cabin with a lit lamp and a large loudspeaker horn below it. At its foot, facing the start, WeatherBoard, an empty dark board 14 wide and 8 high in a frame with a small roof and two lamps, spot BoardLook 6 studs before it looking at it. On the right side of the start, behind the plane, OpenHangar 60 wide, 40 deep, 24 high, curved tin roof on wooden trusses, front open to the field, warm lamps inside, back wall of boards with three large empty wooden frames (FrameWood, 10 by 7) side by side, spots Frame1, Frame2, Frame3 at the middle of each on the wall looking into the hangar, lamps over them. In front of the wall BoxCamera on a tripod, spot CameraSpot behind it, spot PhotoPlace in the middle between camera and wall, spots Group1 to Group8 in a half circle around PhotoPlace. Workbench with an engine in pieces, oil drums, ladder, coats on hooks, a stove with a kettle, traces of people. Spot FieldHome in the hangar mouth looking in, that is where one stands after the flight. Windsock, fuel cart, life boat upside down on trestles, wooden fence with rope at the cliff edge, tufts of grass, rain puddles, lamps along the strip. Plane gets new pieces on the ground at y -6: DoorLadder below the door on the left side at z 6, spots Board and DoorFoot at its foot (x -8, y -6) looking at the plane, spot Door inside in the door opening looking out to the left, ChecklistSlip beside the left seat with the five lines BATTERY, PUMPS, LEFT, RIGHT, THROTTLE. In the cabin on the walls and floor free of the benches: spots Tear1, Tear2, Tear3 on the hull walls looking into the cabin, Sparks1 and Sparks2 at the ceiling edge in the back, Blankets at the stack, Bottle with a holder BottleHook, spots Seat1 to Seat8 on the benches. Models without a place: RolledBlanket, FireBottle, HullTear, StuffedTear, TornCable, BoardWall, BoardLamp, PaperPlane, and LampJona, LampMarit, LampPelle, LampOda, LampBent, LampLund, LampTor, LampYlva, eight grown different people in storm clothes with their own hat, hair, build and one thing of their own, each with a hand lamp. Rock gets spots Wait1 to Wait8 around the lighthouse and hut, looking at the lane on its open side, two rows of StormLamp along that side.",
+  "serves": [
+   "place",
+   "hero",
+   "light",
+   "special"
+  ]
+ },
+ "systems": [
+  {
+   "id": "vehicle/deck",
+   "config": {
+    "deck": "Plane",
+    "cabin": "Cabin",
+    "wheel": "Wheel",
+    "home": "FieldHome",
+    "board": "Board",
+    "name": "the plane",
+    "engines": 2,
+    "span": 36,
+    "weight": 8,
+    "stall": 62,
+    "cruise": 150,
+    "power": 13,
+    "ceiling": 520,
+    "burn": 0.05,
+    "strength": 2.2,
+    "assist": 0.9,
+    "alone": 0.9,
+    "close": 8,
+    "aloft": 0,
+    "distance": 44000,
+    "view": "inside",
+    "spin": "Propeller",
+    "gaze": 4,
+    "nod": -5,
+    "lens": 82,
+    "goals": [
+     {
+      "name": "the island",
+      "kind": "field",
+      "length": 2600,
+      "width": 140,
+      "area": "Field",
+      "say": "Island to plane, the hangar light is on. Bring them in."
+     }
+    ],
+    "screens": [
+     {
+      "show": "dial",
+      "of": "speed",
+      "at": [
+       -2.75,
+       2.6,
+       -20.58
+      ],
+      "wide": 1.5,
+      "tall": 1.5,
+      "tilt": 0,
+      "turn": 0,
+      "density": 170
+     },
+     {
+      "show": "dial",
+      "of": "level",
+      "at": [
+       -1.05,
+       2.6,
+       -20.58
+      ],
+      "wide": 1.5,
+      "tall": 1.5,
+      "tilt": 0,
+      "turn": 0,
+      "density": 170
+     },
+     {
+      "show": "dial",
+      "of": "height",
+      "at": [
+       0.95,
+       2.6,
+       -20.58
+      ],
+      "wide": 1.5,
+      "tall": 1.5,
+      "tilt": 0,
+      "turn": 0,
+      "density": 170
+     },
+     {
+      "show": "dial",
+      "of": "compass",
+      "at": [
+       2.75,
+       2.6,
+       -20.58
+      ],
+      "wide": 1.5,
+      "tall": 1.5,
+      "tilt": 0,
+      "turn": 0,
+      "density": 170
+     }
+    ],
+    "lights": [
+     {
+      "at": [
+       -1.9,
+       4.4,
+       -19.4
+      ],
+      "color": "ffb84d",
+      "bright": 1.53,
+      "range": 7,
+      "by": "panel"
+     },
+     {
+      "at": [
+       1.9,
+       4.4,
+       -19.4
+      ],
+      "color": "ffb84d",
+      "bright": 1.53,
+      "range": 7,
+      "by": "panel"
+     },
+     {
+      "at": [
+       0,
+       6.8,
+       -9
+      ],
+      "color": "ffd9a0",
+      "bright": 1.7,
+      "range": 14,
+      "by": "cabin"
+     },
+     {
+      "at": [
+       0,
+       6.8,
+       8
+      ],
+      "color": "ffd9a0",
+      "bright": 1.7,
+      "range": 16,
+      "by": "cabin"
+     },
+     {
+      "at": [
+       0,
+       5.2,
+       -17.5
+      ],
+      "color": "ffd9a0",
+      "bright": 0.8,
+      "range": 9,
+      "by": "panel"
+     }
+    ],
+    "flares": [
+     {
+      "at": [
+       -35.9,
+       9.5,
+       -1.6
+      ],
+      "color": "ff3b30",
+      "by": "nav",
+      "way": "steady",
+      "size": [
+       0.6,
+       0.6,
+       0.6
+      ],
+      "round": true
+     },
+     {
+      "at": [
+       35.9,
+       9.5,
+       -1.6
+      ],
+      "color": "35e06a",
+      "by": "nav",
+      "way": "steady",
+      "size": [
+       0.6,
+       0.6,
+       0.6
+      ],
+      "round": true
+     },
+     {
+      "at": [
+       0,
+       8.7,
+       4
+      ],
+      "color": "ff3b30",
+      "by": "beacon",
+      "way": "blink",
+      "size": [
+       0.8,
+       0.7,
+       0.8
+      ],
+      "round": true
+     },
+     {
+      "at": [
+       -2.5,
+       0.5,
+       -26.6
+      ],
+      "color": "fff0c4",
+      "by": "land",
+      "way": "beam",
+      "size": [
+       1,
+       1,
+       0.3
+      ],
+      "round": true
+     },
+     {
+      "at": [
+       2.5,
+       0.5,
+       -26.6
+      ],
+      "color": "fff0c4",
+      "by": "land",
+      "way": "beam",
+      "size": [
+       1,
+       1,
+       0.3
+      ],
+      "round": true
+     }
+    ],
+    "buttons": [
+     {
+      "does": "system",
+      "kind": "toggle",
+      "name": "BATTERY",
+      "tip": "Battery",
+      "at": [
+       -2.4,
+       7.42,
+       -17.6
+      ],
+      "tilt": -82,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34,
+      "check": 1
+     },
+     {
+      "does": "system",
+      "kind": "toggle",
+      "name": "PUMPS",
+      "tip": "Fuel pumps",
+      "at": [
+       -1.8,
+       7.42,
+       -17.6
+      ],
+      "tilt": -82,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34,
+      "check": 2
+     },
+     {
+      "does": "lamp",
+      "kind": "toggle",
+      "name": "CABIN",
+      "tip": "Light in the cabin",
+      "at": [
+       -1.2,
+       7.42,
+       -17.6
+      ],
+      "tilt": -82,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34,
+      "id": "cabin",
+      "on": true
+     },
+     {
+      "does": "lamp",
+      "kind": "toggle",
+      "name": "PANEL",
+      "tip": "Lamps over the dials",
+      "at": [
+       -0.6,
+       7.42,
+       -17.6
+      ],
+      "tilt": -82,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34,
+      "id": "panel",
+      "on": true
+     },
+     {
+      "does": "lamp",
+      "kind": "toggle",
+      "name": "NAV",
+      "tip": "Lights at the wing tips",
+      "at": [
+       0,
+       7.42,
+       -17.6
+      ],
+      "tilt": -82,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34,
+      "id": "nav",
+      "on": true
+     },
+     {
+      "does": "lamp",
+      "kind": "toggle",
+      "name": "BEACON",
+      "tip": "Red beacon",
+      "at": [
+       0.6,
+       7.42,
+       -17.6
+      ],
+      "tilt": -82,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34,
+      "id": "beacon",
+      "on": true
+     },
+     {
+      "does": "lamp",
+      "kind": "toggle",
+      "name": "LAND",
+      "tip": "Landing lights",
+      "at": [
+       1.2,
+       7.42,
+       -17.6
+      ],
+      "tilt": -82,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34,
+      "id": "land",
+      "on": true
+     },
+     {
+      "does": "fire",
+      "kind": "guard",
+      "name": "LEFT",
+      "tip": "Cut off the left engine",
+      "at": [
+       1.8,
+       7.42,
+       -17.6
+      ],
+      "tilt": -82,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34,
+      "color": "b3261c",
+      "index": 1
+     },
+     {
+      "does": "fire",
+      "kind": "guard",
+      "name": "RIGHT",
+      "tip": "Cut off the right engine",
+      "at": [
+       2.4,
+       7.42,
+       -17.6
+      ],
+      "tilt": -82,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34,
+      "color": "b3261c",
+      "index": 2
+     },
+     {
+      "does": "auto",
+      "kind": "key",
+      "name": "HOLD",
+      "tip": "Hold it straight",
+      "at": [
+       -3.6,
+       1.8,
+       -20.56
+      ],
+      "tilt": 0,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34
+     },
+     {
+      "does": "thrust",
+      "kind": "key",
+      "name": "SPEED",
+      "tip": "Hold the speed",
+      "at": [
+       -2.75,
+       1.8,
+       -20.56
+      ],
+      "tilt": 0,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34
+     },
+     {
+      "does": "quiet",
+      "kind": "key",
+      "name": "QUIET",
+      "tip": "Silence the warning",
+      "at": [
+       -1.9,
+       1.8,
+       -20.56
+      ],
+      "tilt": 0,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34
+     },
+     {
+      "does": "tower",
+      "kind": "key",
+      "name": "RADIO",
+      "tip": "Ask the rock",
+      "at": [
+       -1.05,
+       1.8,
+       -20.56
+      ],
+      "tilt": 0,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34
+     },
+     {
+      "does": "call",
+      "kind": "key",
+      "name": "CABIN",
+      "tip": "Ask the crew",
+      "at": [
+       0.95,
+       1.8,
+       -20.56
+      ],
+      "tilt": 0,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34
+     },
+     {
+      "does": "test",
+      "kind": "key",
+      "name": "TEST",
+      "tip": "Light every lamp",
+      "at": [
+       1.8,
+       1.8,
+       -20.56
+      ],
+      "tilt": 0,
+      "turn": 0,
+      "wide": 0.46,
+      "tall": 0.34
+     },
+     {
+      "does": "engine",
+      "kind": "toggle",
+      "name": "LEFT",
+      "tip": "Start the left engine",
+      "at": [
+       -2.7,
+       7.42,
+       -16.5
+      ],
+      "tilt": -82,
+      "turn": 0,
+      "wide": 0.62,
+      "tall": 0.46,
+      "index": 1
+     },
+     {
+      "does": "engine",
+      "kind": "toggle",
+      "name": "RIGHT",
+      "tip": "Start the right engine",
+      "at": [
+       -1.75,
+       7.42,
+       -16.5
+      ],
+      "tilt": -82,
+      "turn": 0,
+      "wide": 0.62,
+      "tall": 0.46,
+      "index": 2
+     }
+    ],
+    "moves": [
+     {
+      "part": "HornL",
+      "by": "turn",
+      "way": "spin",
+      "most": 60
+     },
+     {
+      "part": "HornL",
+      "by": "pull",
+      "way": "slide",
+      "most": 4
+     },
+     {
+      "part": "HornR",
+      "by": "turn",
+      "way": "spin",
+      "most": 60
+     },
+     {
+      "part": "HornR",
+      "by": "pull",
+      "way": "slide",
+      "most": 4
+     },
+     {
+      "part": "ThrottleLever",
+      "by": "throttle",
+      "way": "tilt",
+      "most": 40
+     }
+    ],
+    "wheels": "RescueWheels",
+    "stay": true,
+    "door": "Door",
+    "checks": [
+     {
+      "name": "Battery",
+      "do": "BATTERY, above you"
+     },
+     {
+      "name": "Pumps",
+      "do": "PUMPS, above you"
+     }
+    ],
+    "strips": [
+     {
+      "name": "the lighthouse rock",
+      "kind": "field",
+      "from": 47,
+      "length": 2600,
+      "width": 140,
+      "stop": false,
+      "visit": true,
+      "area": "Rock",
+      "say": "Rock to plane! We see you. Come down along the lamps."
+     }
+    ]
+   },
+   "serves": [
+    "core",
+    "start",
+    "wish1",
+    "wish6"
+   ]
+  },
+  {
+   "id": "world/passing",
+   "config": {
+    "legs": [
+     {
+      "from": 0,
+      "ground": "#2f5552",
+      "material": "Water",
+      "sky": "#6f8682",
+      "haze": 0.42,
+      "clock": 17.2,
+      "models": [
+       "SeaStack",
+       "FishingTrawler",
+       "StormBuoy"
+      ],
+      "afloat": [
+       "FishingTrawler",
+       "StormBuoy"
+      ],
+      "each": 5,
+      "clouds": 5,
+      "storm": true,
+      "relief": "islands",
+      "cover": 0.9
+     },
+     {
+      "from": 36,
+      "ground": "#3f7374",
+      "material": "Water",
+      "sky": "#f0c46e",
+      "haze": 0.22,
+      "clock": 17.7,
+      "models": [
+       "SeaStack",
+       "FishingTrawler",
+       "StormBuoy"
+      ],
+      "afloat": [
+       "FishingTrawler",
+       "StormBuoy"
+      ],
+      "each": 5,
+      "clouds": 2,
+      "storm": false,
+      "relief": "islands",
+      "cover": 0.1
+     },
+     {
+      "from": 56,
+      "ground": "#2f5552",
+      "material": "Water",
+      "sky": "#6f8682",
+      "haze": 0.42,
+      "clock": 18,
+      "models": [
+       "SeaStack",
+       "FishingTrawler",
+       "StormBuoy"
+      ],
+      "afloat": [
+       "FishingTrawler",
+       "StormBuoy"
+      ],
+      "each": 5,
+      "clouds": 5,
+      "storm": true,
+      "relief": "islands",
+      "cover": 0.9
+     },
+     {
+      "from": 90,
+      "ground": "#3a6468",
+      "material": "Water",
+      "sky": "#e08a5c",
+      "haze": 0.26,
+      "clock": 18.3,
+      "models": [
+       "SeaStack",
+       "FishingTrawler",
+       "StormBuoy"
+      ],
+      "afloat": [
+       "FishingTrawler",
+       "StormBuoy"
+      ],
+      "each": 5,
+      "clouds": 3,
+      "storm": false,
+      "relief": "islands",
+      "cover": 0.2
+     }
+    ],
+    "thin": 5,
+    "layer": 900
+   },
+   "serves": [
+    "place",
+    "light",
+    "special"
+   ]
+  },
+  {
+   "id": "world/atmosphere",
+   "config": {
+    "preset": "dusk",
+    "brightness": 1.45,
+    "fog": 0.3,
+    "tint": "#e9f0ea"
+   },
+   "serves": [
+    "light",
+    "mood"
+   ]
+  },
+  {
+   "id": "world/triggers",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "world/models",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "player/motion",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "fx/feel",
+   "config": {
+    "mood": "calm",
+    "camera": 0.8,
+    "music": 0,
+    "effects": 1
+   },
+   "serves": [
+    "core",
+    "mood"
+   ]
+  },
+  {
+   "id": "ui/hud",
+   "config": {
+    "accent": "#f2b632"
+   },
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "ui/notify",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "ui/guide",
+   "config": {
+    "calls": [
+     {
+      "spot": "BoardLook",
+      "says": "The weather board shows today's storm",
+      "after": 75
+     },
+     {
+      "spot": "CameraSpot",
+      "says": "Three frames wait in the hangar",
+      "after": 170
+     }
+    ]
+   },
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "core/troubles",
+   "config": {
+    "level": 2,
+    "every": 22,
+    "quiet": 26,
+    "height": 60,
+    "tools": [
+     {
+      "id": "blanket",
+      "name": "Blanket",
+      "spot": "Blankets",
+      "model": "RolledBlanket"
+     },
+     {
+      "id": "bottle",
+      "name": "Fire bottle",
+      "spot": "Bottle",
+      "model": "FireBottle"
+     }
+    ],
+    "kinds": [
+     {
+      "id": "tear",
+      "name": "A tear in the hull!",
+      "do": "Push the blanket in",
+      "spots": [
+       "Tear1",
+       "Tear2",
+       "Tear3"
+      ],
+      "tool": "blanket",
+      "way": "fix",
+      "hold": 1.6,
+      "grows": 26,
+      "from": 2,
+      "often": 2,
+      "roll": 9,
+      "kick": 3,
+      "model": "HullTear",
+      "after": "StuffedTear",
+      "sound": "hiss",
+      "lift": 0.14,
+      "drag": 0.35
+     },
+     {
+      "id": "sparks",
+      "name": "Sparks in the back!",
+      "do": "Hold the bottle on it",
+      "spots": [
+       "Sparks1",
+       "Sparks2"
+      ],
+      "tool": "bottle",
+      "way": "fix",
+      "hold": 1.4,
+      "grows": 24,
+      "from": 6,
+      "often": 1,
+      "drag": 0.4,
+      "model": "TornCable",
+      "sound": "crackle",
+      "lift": 0.06
+     }
+    ],
+    "script": [
+     {
+      "at": 13,
+      "kind": "tear",
+      "spot": "Tear1",
+      "flight": 1
+     },
+     {
+      "at": 24,
+      "kind": "sparks",
+      "spot": "Sparks1",
+      "flight": 1
+     }
+    ]
+   },
+   "serves": [
+    "social",
+    "wish5"
+   ]
+  },
+  {
+   "id": "audio/voice",
+   "config": {
+    "speakers": [
+     {
+      "key": "radio",
+      "name": "Rock radio",
+      "voice": 1,
+      "sound": "phone",
+      "color": "#f2b632"
+     },
+     {
+      "key": "jona",
+      "name": "Jona",
+      "voice": 3,
+      "pitch": -3,
+      "color": "#f2b632"
+     },
+     {
+      "key": "marit",
+      "name": "Marit",
+      "voice": 8,
+      "color": "#d2806f"
+     },
+     {
+      "key": "pelle",
+      "name": "Pelle",
+      "voice": 4,
+      "pitch": 5,
+      "color": "#9ec7c0"
+     },
+     {
+      "key": "oda",
+      "name": "Oda",
+      "voice": 2,
+      "color": "#e0c08a"
+     },
+     {
+      "key": "bent",
+      "name": "Bent",
+      "voice": 7,
+      "color": "#8fb7c9"
+     },
+     {
+      "key": "lund",
+      "name": "Dr Lund",
+      "voice": 6,
+      "color": "#e8d9b0"
+     },
+     {
+      "key": "tor",
+      "name": "Tor",
+      "voice": 5,
+      "pitch": -5,
+      "color": "#b9a58c"
+     },
+     {
+      "key": "ylva",
+      "name": "Ylva",
+      "voice": 4,
+      "pitch": 1,
+      "color": "#c79ad0"
+     }
+    ]
+   },
+   "serves": [
+    "start",
+    "fresh3"
+   ]
+  },
+  {
+   "id": "core/save",
+   "config": {},
+   "serves": [
+    "week"
+   ]
+  },
+  {
+   "id": "world/handles",
+   "config": {},
+   "serves": [
+    "place"
+   ]
+  }
+ ],
+ "style": {},
+ "extras": [],
+ "monetization": {
+  "gamePasses": [],
+  "products": []
+ },
+ "use": [
+  {
+   "id": "storm-walls",
+   "tune": {},
+   "serves": [
+    "core",
+    "skill",
+    "special",
+    "fresh2"
+   ]
+  }
+ ],
+ "missing": [
+  {
+   "id": "fetched-people",
+   "title": "People who are fetched and pulled aboard by hand",
+   "play": "Belongs to vehicle/deck with a visit on the way. People wait at that place with lamps. Once the plane stands they run to the open door one after the other, stop below it and reach a hand up. Whoever is on board stands in the door and holds the button on that hand: the person comes up with a jerk, says a first line, walks to a free place and sits down, and their lamp hangs over them from then on. Two at the door pull two people at once. When all are in, the engines may run. If the plane rolls earlier, who is still outside stands there waving and is missed at the end. On the way back those on board lean with the turns and cry out when something hits, one with a tool belt goes to the trouble that has been open longest and mends it slowly, and one who knows the way remembers which side was good at every number on the way there and calls it for the next one long before it shows. When the flight ends at home they stand in a half circle at their places on the ground. Before the first flight a loudspeaker says who waits, again and more urgent after a while. All decided on the server.",
+   "why": "Nobody in the library gets on board on the way, npc systems hunt or fight, and nothing remembers the way there for the way back.",
+   "serves": [
+    "special",
+    "today",
+    "fresh3",
+    "wish2",
+    "surprise",
+    "start"
+   ],
+   "tune": {
+    "people": {
+     "value": [
+      "Jona;LampJona;jona;I wrote the whole storm down. I know the gaps.",
+      "Dr Lund;LampLund;lund;Children first! And show me your hands later.",
+      "Pelle;LampPelle;pelle;Is that the horn? Can I hold it once?",
+      "Oda;LampOda;oda;Take the soup first. It is still hot.",
+      "Bent;LampBent;bent;Careful, I drip. The other fin is gone.",
+      "Tor;LampTor;tor;She tears in the back. Give me a blanket.",
+      "Ylva;LampYlva;ylva;Only the violin. Nothing else mattered.",
+      "Marit;LampMarit;marit;Eight. That is all of us. Go!"
+     ],
+     "says": "Name;model;voice;first line, in the order in which they come to the door"
+    },
+    "waits": {
+     "value": "Wait",
+     "says": "Beginning of the names of the spots where they wait, a number follows"
+    },
+    "reach": {
+     "value": "DoorFoot",
+     "says": "Spot on the ground below the open door"
+    },
+    "door": {
+     "value": "Door",
+     "says": "Spot in the door where one pulls, looking out"
+    },
+    "seats": {
+     "value": "Seat",
+     "says": "Beginning of the names of the spots on board where they sit, a number follows"
+    },
+    "home": {
+     "value": "Group",
+     "says": "Beginning of the names of the spots where they stand after the flight, a number follows"
+    },
+    "pull": {
+     "value": [
+      1.1,
+      2.2
+     ],
+     "says": "Seconds one holds on for one person, and seconds between two people at the door"
+    },
+    "caller": {
+     "value": [
+      "Jona",
+      "WallNow",
+      "GapAt"
+     ],
+     "says": "Who remembers the way, the attribute of the game that counts what comes, and the attribute that says on which side its good place lies (below 0 left)"
+    },
+    "calls": {
+     "value": [
+      "Next one: left!",
+      "Next one: right!",
+      "Straight through the middle!"
+     ],
+     "says": "What the caller says for left, right and nearly straight"
+    },
+    "mender": {
+     "value": [
+      "Tor",
+      7
+     ],
+     "says": "Who mends the oldest trouble alone on the way back, and in how many seconds"
+    },
+    "cries": {
+     "value": [
+      "Hold on!",
+      "My lamp!",
+      "That one hit!",
+      "Not again!"
+     ],
+     "says": "What somebody cries when lightning takes something, one of them each time"
+    },
+    "radio": {
+     "value": [
+      "radio;Eight of us on the lighthouse rock. The boat is gone and the water climbs.",
+      "radio;The water is at the third step now. Is anybody there?"
+     ],
+     "says": "Voice;line of the loudspeaker at the start and once more after a while"
+    },
+    "words": {
+     "value": [
+      "Pull",
+      "Pull them up",
+      "%d of %d on board",
+      "Everybody is in. Back home!",
+      "%s is still out there",
+      "Fly them home"
+     ],
+     "says": "Words on the button, for the goal, for the count, when all are in, when somebody is left, and for the way back"
+    }
+   },
+   "scenarios": [
+    "Whoever waits comes up by hand",
+    "All in and the engines may run",
+    "Rolling early leaves somebody behind",
+    "The way there is called on the way back",
+    "At home they stand together"
+   ]
+  },
+  {
+   "id": "photo-wall",
+   "title": "A camera on a tripod that fills frames",
+   "play": "An old box camera stands on a tripod before a wall with large empty frames. After a flight that brought people home, whoever presses its button starts a count of three. The people of the flight already stand in a half circle, whoever plays runs into the free place in the middle. Then a white flash, and the picture comes up slowly in the first empty frame: small copies of everybody who came home and of the players who stood there, before the evening sky of that flight, with its number and how many came. Whoever was left behind is a gap with only a lamp in it. The pictures are saved for the player and hang there tomorrow. Once every frame is full, a better picture replaces the poorest. Without anybody fetched the button only clicks and says that nobody is here to be photographed yet.",
+   "why": "No system takes a picture of what really happened and keeps it on a wall.",
+   "serves": [
+    "week",
+    "today",
+    "social"
+   ],
+   "tune": {
+    "camera": {
+     "value": "CameraSpot",
+     "says": "Spot behind the camera"
+    },
+    "place": {
+     "value": "PhotoPlace",
+     "says": "Spot in the middle of the half circle where players stand"
+    },
+    "frames": {
+     "value": [
+      "Frame1",
+      "Frame2",
+      "Frame3"
+     ],
+     "says": "Spots of the frames, looking out of the wall"
+    },
+    "size": {
+     "value": [
+      9,
+      6
+     ],
+     "says": "Studs a picture is wide and high"
+    },
+    "count": {
+     "value": 3,
+     "says": "Seconds until the flash"
+    },
+    "labels": {
+     "value": [
+      "First storm",
+      "Second storm",
+      "Third storm"
+     ],
+     "says": "What stands below each frame, also while it is empty"
+    },
+    "group": {
+     "value": "fetched-people",
+     "says": "Ability that brought them home and knows their models"
+    },
+    "words": {
+     "value": [
+      "Take the picture",
+      "Get into the picture!",
+      "%d of %d came home",
+      "Nobody is here to be photographed yet"
+     ],
+     "says": "The button, the call to run, the line below a picture, and the answer when nobody came"
+    },
+    "after": {
+     "value": [
+      26,
+      52,
+      78
+     ],
+     "says": "Walls flown through in all, there and back, before the first, second and third frame take a picture: a picture needs a storm behind it. After the last one every further flight may replace the poorest picture"
+    },
+    "walls": {
+     "value": "WallNow",
+     "says": "Attribute of the game that counts what one flies through"
+    }
+   },
+   "scenarios": [
+    "The picture waits until one stands in it",
+    "Everybody who came home is in the picture",
+    "Who is missing leaves a gap",
+    "The picture hangs there tomorrow"
+   ]
+  },
+  {
+   "id": "storm-board",
+   "title": "A board that shows the next storm",
+   "play": "A large board shows the storm of the next flight from above: a string from left to right is the way there, small wooden walls hang across it in their order, each with a lamp where its gap lies, left or right of the string, and a paper plane at the beginning. While the flight runs the paper plane on the board moves on, so friends on the ground can follow. After a finished flight the storm moves: another number is taken from the row, the walls on the board turn over one after the other and show the new gaps, and the plane of the game flies through exactly that one. Whoever looks at the board before the flight knows the first gaps. The number of the storm is saved, so tomorrow begins with the next one.",
+   "why": "The storm of the core has one number and nobody changes or shows it.",
+   "serves": [
+    "tomorrow",
+    "skill",
+    "fresh1"
+   ],
+   "tune": {
+    "board": {
+     "value": "BoardLook",
+     "says": "Spot in front of the board, looking at it"
+    },
+    "size": {
+     "value": [
+      12,
+      6
+     ],
+     "says": "Studs the board is wide and high"
+    },
+    "storm": {
+     "value": [
+      "StormWalls",
+      "StormRules",
+      "storm"
+     ],
+     "says": "Server module that flies the storm, shared module that knows its walls, and the field that holds its number"
+    },
+    "storms": {
+     "value": [
+      4711,
+      1288,
+      3306,
+      902,
+      5177,
+      2640,
+      7305
+     ],
+     "says": "Numbers of the storms, one after the other, then again from the first"
+    },
+    "shown": {
+     "value": 12,
+     "says": "Walls that fit on the board"
+    },
+    "models": {
+     "value": [
+      "BoardWall",
+      "BoardLamp",
+      "PaperPlane"
+     ],
+     "says": "Models of a small wall, of a lamp and of the paper plane"
+    },
+    "words": {
+     "value": [
+      "Look at the storm",
+      "This is the one you fly through",
+      "The storm has moved"
+     ],
+     "says": "The button, what it says then, and the news after a flight"
+    },
+    "days": {
+     "value": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "says": "Days since the first visit from which the next storm hangs there, even if nobody flew in between"
+    }
+   },
+   "scenarios": [
+    "The board shows the storm one flies",
+    "After a flight another storm hangs there",
+    "The storm of tomorrow is remembered"
+   ]
+  }
+ ],
+ "numbers": {
+  "unit": "clean walls",
+  "repeat": 15,
+  "minutes": 15,
+  "slow": {
+   "progress": 1,
+   "coins": 0
+  },
+  "fast": {
+   "progress": 3,
+   "coins": 0
+  },
+  "why": "A round is a wall with its calm and the next one, three walls in fifteen seconds. A new pilot is clean at every third one, somebody practised with a friend who reads the clouds at nearly all three.",
+  "goals": [
+   {
+    "what": "Marks on the dash",
+    "by": "progress",
+    "values": [
+     5,
+     15,
+     40,
+     90
+    ],
+    "again": true,
+    "gives": "A mark is stuck beside the dials, everybody on board sees it",
+    "in": "storm-walls.marks"
+   },
+   {
+    "what": "Walls come closer",
+    "by": "repeats",
+    "values": [
+     8
+    ],
+    "again": false,
+    "gives": "The next wall stands closer and the gust pulls harder",
+    "in": "storm-walls.nearer"
+   },
+   {
+    "what": "The next frame takes a picture",
+    "by": "repeats",
+    "values": [
+     26,
+     52,
+     78
+    ],
+    "again": true,
+    "gives": "Everybody who came home hangs on the wall in the hangar",
+    "in": "photo-wall.after"
+   },
+   {
+    "what": "Another storm hangs on the board",
+    "by": "days",
+    "values": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "again": true,
+    "gives": "New gaps to learn, shown on the board before the flight",
+    "in": "storm-board.days"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "step": "Der Funkruf",
+   "by": [
+    "fetched-people",
+    "audio/voice",
+    "vehicle/deck"
+   ]
+  },
+  {
+   "step": "Vier Schalter",
+   "by": [
+    "vehicle/deck"
+   ]
+  },
+  {
+   "step": "Durch die Wand",
+   "by": [
+    "storm-walls",
+    "vehicle/deck"
+   ]
+  },
+  {
+   "step": "Hinten zieht es",
+   "by": [
+    "core/troubles"
+   ]
+  },
+  {
+   "step": "Im Auge",
+   "by": [
+    "vehicle/deck",
+    "world/passing"
+   ]
+  },
+  {
+   "step": "Acht Hände",
+   "by": [
+    "fetched-people"
+   ]
+  },
+  {
+   "step": "Mit acht an Bord",
+   "by": [
+    "fetched-people",
+    "storm-walls"
+   ]
+  },
+  {
+   "step": "Ein Foto",
+   "by": [
+    "photo-wall",
+    "storm-board"
+   ]
+  }
+ ],
+ "scenarios": [],
+ "proof": [
+  {
+   "point": "core",
+   "scenario": "Beside the gap lightning takes fuses"
+  },
+  {
+   "point": "skill",
+   "scenario": "A plane in the gap is clean"
+  },
+  {
+   "point": "special",
+   "scenario": "The way there is called on the way back"
+  },
+  {
+   "point": "wish2",
+   "scenario": "Whoever waits comes up by hand"
+  },
+  {
+   "point": "tomorrow",
+   "scenario": "After a flight another storm hangs there"
+  },
+  {
+   "point": "week",
+   "scenario": "The picture hangs there tomorrow"
+  },
+  {
+   "point": "today",
+   "scenario": "Rolling early leaves somebody behind"
+  }
+ ],
+ "open": [
+  {
+   "point": "week",
+   "why": "The two empty frames wait for the next two storms, not for two other places. Other places would need people and ground of their own."
+  }
+ ]
+}

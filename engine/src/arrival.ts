@@ -490,6 +490,10 @@ export function welcomed<T extends Pick<GameSpec, "systems">>(
   ];
   return {
     ...spec,
+    // One name everywhere, also on the way from the lobby into a round.
+    ...("meta" in spec
+      ? { meta: { ...(spec.meta as object), title: a.title } }
+      : {}),
     systems: [
       ...spec.systems.map((s) => mine.find((m) => m.id === s.id) ?? s),
       ...mine.filter((m) => !spec.systems.some((s) => s.id === m.id)),

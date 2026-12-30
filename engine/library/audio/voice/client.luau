@@ -121,6 +121,11 @@ local function show(speaker: any, text: string)
 	ui.plate.Size = UDim2.fromOffset(wide, tall + 14 + if ui.name.Visible then 20 else 0)
 	ui.gui.Enabled = true
 end
+-- Nobody listens yet while the start screen stands there, and the words would
+-- lie across its title.
+local function titled(): boolean
+	return Players.LocalPlayer:GetAttribute("RisebrickTitle") == true
+end
 local function speak(line: any)
 	serial += 1
 	local mine = serial
@@ -163,6 +168,12 @@ local function speak(line: any)
 	S.Spoken += 1
 	local till = os.clock() + seconds
 	while os.clock() < till and mine == serial do
+		if titled() then
+			-- The start screen came up in the middle of it, it is said again after it.
+			ui.gui.Enabled = false
+			table.insert(queue, 1, line)
+			break
+		end
 		task.wait()
 	end
 	if entry.voice and entry.state == "ready" then
@@ -176,9 +187,7 @@ local function work()
 	busy = true
 	task.spawn(function()
 		while #queue > 0 do
-			-- Nobody listens yet while the start screen stands there, and the words
-			-- would lie across its title.
-			while Players.LocalPlayer:GetAttribute("RisebrickTitle") == true do
+			while titled() do
 				task.wait(0.2)
 			end
 			local line = table.remove(queue, 1)
