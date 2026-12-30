@@ -16,7 +16,14 @@ import { z } from "zod";
 import { line, pattern, type Line } from "./models.ts";
 import { meantForm, spin } from "./shapes.ts";
 import { withLight } from "./far.ts";
-import { blocksOf, craft, craftable, type Crafted } from "./craft.ts";
+import {
+  blocksOf,
+  craft,
+  craftable,
+  craftLimbs,
+  craftRolling,
+  type Crafted,
+} from "./craft.ts";
 import type { GameSpec } from "./spec.ts";
 
 /**
@@ -388,7 +395,7 @@ type V = [number, number, number];
 /** What a model has to know to sculpt. */
 export const figureHow = [
   'Whatever lives, is carried, hatches, fights or is the star of the game is sculpted: instead of lines the model is { "figure": { "bones": …, "pieces": … } }. Houses, blocks, tiles, ground, lamps and what is seen from afar stay lines. Furniture starts as lines too; whoever is asked for a piece of it sculpts it.',
-  "Bones name what turns and where: Body first, then Head, Jaw, LegL, ArmL, WingL, TipL, Tail, Fluke, FinL, HornL, EarL, Prop or Halo with parent. A bone or a mirrored piece ending in L gets its twin in R by itself, +x is L. Legs hang on nothing or on Body. The engine walks, runs, flies, swims, hops, attacks, cheers and sleeps with these names, so use them.",
+  "Bones name what turns and where: Body first, then Head, Jaw, LegL, ArmL, WingL, TipL, Tail, Fluke, FinL, HornL, EarL, Prop or Halo with parent, WheelFL and WheelBL (at their axles, they turn by the way it goes). Four legs are LegFL and LegBL, six LegFL, LegML and LegBL, their joint at the hip: the engine swings them from there so that no foot slides. A bone or a mirrored piece ending in L gets its twin in R by itself, +x is L. Legs hang on nothing or on Body. The engine walks, runs, flies, swims, hops, attacks, cheers and sleeps with these names, so use them.",
   "One soft piece per bone: its shapes flow into each other by melt (0.1 to 0.6), colours run from below to above when color is a list of three (darker, main, lighter). paints lie on the skin: patch for bellies and cheeks, bands with teeth for stripes, dots. A mouth is a shape with cut.",
   "Eyes decide if it is loved: kind eye, large (a fifth of the head or more), at the front (-z), a little below the middle of the head, mirrored. look bead for small animals, burn for evil ones.",
   'People are Roblox characters like the players: square shoulders, straight arms and legs, the round tin of a head with a drawn face, thick locks of hair, clothes in layers. They are never put together from forms. Somebody is one piece { "kind": "person", "seed": 7, "skin": …, "curvy": 0 to 1, "wide": …, "pose": …, "hair": { "cut": …, "color": … }, "iris": …, "wear": [ { "wear": "jacket", "color": …, "under": … }, { "wear": "trousers", … }, { "wear": "shoes", … } ] } without bone and without bones: body, face, hands and clothes come from the kit, all people of a game from the same. real true gives the round lifelike body, only for statues, dolls and monsters in the shape of a person. Say who it is: age, build, hair, clothes and colours that fit the job and this world, a pose that does something. No two alike, seed is another number for each. Further pieces on Head, Body, ArmL or LegL add what only this one has (a mask, a badge, a tool), the ground is y 0, an adult 5.6 high. Never stiff. Whoever the game lets sit down or walk stands in the pose stand and wears a jacket, a long coat would hang through the chair.',
@@ -1530,10 +1537,40 @@ export type Figures = {
 };
 const chunk = 180_000;
 /** Puts the figures of a game into its project, next to its other data. */
+/** Which models a system moves limb by limb, wherever in its settings that stands. */
+export function limbsIn(settings: unknown, out: Record<string, string> = {}) {
+  if (Array.isArray(settings)) for (const x of settings) limbsIn(x, out);
+  else if (settings && typeof settings === "object") {
+    const o = settings as Record<string, unknown>;
+    if (typeof o.model === "string" && typeof o.limbs === "string" && o.limbs)
+      out[o.model] = o.limbs;
+    for (const x of Object.values(o)) limbsIn(x, out);
+  }
+  return out;
+}
+/** Which models drive or are moved about: what those systems name in their settings. */
+export function drivenIn(settings: Record<string, unknown>) {
+  const out = new Set<string>();
+  const find = (v: unknown): void => {
+    if (typeof v === "string") out.add(v);
+    else if (v && typeof v === "object") Object.values(v).forEach(find);
+  };
+  for (const [id, own] of Object.entries(settings))
+    if (
+      /^(?:vehicle|custom|npc|player)\/|^world\/(?:traffic|movers|passing)$/.test(
+        id,
+      )
+    )
+      find(own);
+  return out;
+}
 export function addFigures(
   spec: GameSpec,
   projectDir: string,
   joined: Record<string, Crafted> = {},
+  settings: Record<string, unknown> = Object.fromEntries(
+    spec.systems.map((s) => [s.id, s.config]),
+  ),
 ): Figures {
   const { recipes, drawn } = figuresOf(spec);
   const { figures, missing } =
@@ -1542,10 +1579,14 @@ export function addFigures(
       : sculptAll(recipes);
   // Everything nobody sculpted is made by the joiner from its own lines.
   const things: Record<string, Crafted> = {};
+  const moved = limbsIn(settings);
+  const driven = drivenIn(settings);
   if (process.env.RISEBRICK_FIGURES !== "off")
     for (const [name, lines] of Object.entries(spec.world?.site?.models ?? {}))
       if (!figures[name] && craftable(lines))
-        things[name] = craft(blocksOf(lines));
+        things[name] = moved[name]
+          ? craftLimbs(blocksOf(lines), jointsOf(moved[name]))
+          : (driven.has(name) ? craftRolling : craft)(blocksOf(lines));
   return {
     ...writeFigures(
       withLight({ ...things, ...joined, ...figures }),

@@ -14,7 +14,7 @@ export type Rig = {
 	model: Instance, root: BasePart, name: string, figure: any, way: string,
 	parts: { MeshPart }, frames: { CFrame }, masters: { Master }, old: { BasePart },
 	scale: number, born: number, tall: number, act: string, own: string, since: number, step: number, fast: number,
-	last: Vector3, seed: number, from: any, pose: any, turned: number,
+	last: Vector3, gone: number, wheels: { any }, faced: number, seed: number, from: any, pose: any, turned: number,
 	light: boolean, coat: string?, press: number, still: boolean, driven: boolean, hidden: number, nextTry: number, met: number, count: number,
 	yaw: number, pitch: number, nod: number,
 	lead: { [number]: Lead }?, trunk: number, led: boolean,
@@ -191,6 +191,58 @@ local function mastersOf(name: string, coat: string?): { Master }?
 	return masters[key] or nil
 end
 
+-- Made limb by limb: whoever moves the limbs takes these meshes in place of the parts.
+function S:Jointed(name: string): boolean
+	local module = store and store:FindFirstChild(name)
+	for i, bone in if module then (require(module :: ModuleScript) :: any).bones else {} do
+		if i > 1 and tostring(bone[1]):match("^P%d+$") then
+			return true
+		end
+	end
+	return false
+end
+-- `pieces` are { part, offset, limb, ... } with parts P1, P2 and so on, `limbs` have
+-- from and name. Gives the pieces to move from now on and where each old one went.
+function S:Swap(model: Instance, name: string, scale: number, pieces: { any }, limbs: { any }): ({ any }, { [number]: { number } })
+	since = os.clock()
+	local list = mastersOf(name) :: { Master }
+	local bones, left = figures[name].bones, S:Left(name)
+	local of: { [number]: { Master } } = {}
+	for _, master in list do
+		local tag = tonumber(bones[master.bone].name:match("^P(%d+)$")) or 0
+		of[tag] = of[tag] or {}
+		table.insert(of[tag], master)
+	end
+	local out: { any }, went: { [number]: { number } } = {}, {}
+	local done: { [number]: { number } } = {}
+	for i, piece in pieces do
+		local n = tonumber(piece.part.Name:match("^P(%d+)$")) or 0
+		local limb = limbs[piece.limb]
+		local tag = if not limb then 0 elseif limb.name:match("^Leg") or limb.name:match("^Arm") then n else limb.from
+		if left[n] or not of[tag] then
+			table.insert(out, piece)
+			went[i] = { #out }
+			continue
+		end
+		if not done[tag] then
+			local made: { number } = {}
+			for _, master in of[tag] do
+				local part = master.part:Clone()
+				part.Size = master.size * scale
+				part.CFrame = (model :: any).PrimaryPart.CFrame * CFrame.new(master.center.Position * scale)
+				part.Parent = model
+				local new = table.clone(piece)
+				new.part, new.offset, new.color = part, CFrame.new(master.center.Position * scale), part.Color
+				table.insert(out, new)
+				table.insert(made, #out)
+			end
+			done[tag] = made
+		end
+		went[i] = done[tag]
+		piece.part:Destroy()
+	end
+	return out, went
+end
 -- Where every bone is, inside the figure and at its own size.
 local function frame(rig: Rig, pose: any): CFrame
 	local r = pose.root
@@ -381,14 +433,21 @@ local function live(rig: Rig, now: number, dt: number, me: Vector3?)
 		regard(rig, dt, me)
 		return
 	end
+	local at = rig.root.Position
+	if #rig.wheels > 0 and (at - rig.last).Magnitude < 12 * math.max(1, rig.scale) then
+		rig.gone += (at - rig.last):Dot(rig.root.CFrame.LookVector) / math.max(0.05, rig.scale)
+	end
 	if rig.figure.stiff and rig.own == "" and not S.rules.once[rig.act] then
-		if #rig.figure.moves > 0 then
+		rig.last = at
+		if #rig.figure.moves > 0 or #rig.wheels > 0 then
 			rig.pose = S.rules.stiff(rig.figure.bones)
 			S.rules.habits(rig.pose, rig.figure.moves, now)
+			for _, bone in rig.wheels do
+				rig.pose.bones[bone.name][4] += S.rules.roll(rig.gone, bone.at[2])
+			end
 		end
 		return
 	end
-	local at = rig.root.Position
 	local moved = ((at - rig.last) * Vector3.new(1, 0, 1)).Magnitude
 	rig.last = at
 	-- Somebody put it elsewhere, that was no walk.
@@ -396,10 +455,18 @@ local function live(rig: Rig, now: number, dt: number, me: Vector3?)
 		moved = 0
 	end
 	local tall = rig.tall * rig.scale
+	-- Who turns on the spot sets the feet round.
+	local look = rig.root.CFrame.LookVector
+	local face = math.atan2(-look.X, -look.Z)
+	local turned = math.abs((face - rig.faced + math.pi) % (2 * math.pi) - math.pi)
+	rig.faced = face
+	if rig.way == "walk" and turned < 1 then
+		moved = math.max(moved, turned * tall * 0.22)
+	end
 	local speed = if dt > 0 then moved / dt else 0
 	local way, fast = S.rules.guess(rig.way, speed, tall)
 	rig.fast += (fast - rig.fast) * math.min(1, dt * 6)
-	rig.step += if rig.way == "hop" then (if speed > 0.1 * tall then dt * 7 else 0) else moved * 3.6 / math.max(1, tall)
+	rig.step += if rig.way == "hop" then (if speed > 0.1 * tall then dt * 7 else 0) else moved / math.max(0.05, rig.scale) * S.rules.rate(rig.figure.bones, rig.act, rig.fast, rig.tall)
 	local long = S.rules.once[rig.act]
 	if long then
 		if now - rig.since >= long and rig.act ~= "die" then
@@ -424,7 +491,7 @@ local function live(rig: Rig, now: number, dt: number, me: Vector3?)
 		end
 	end
 	local pose = S.rules.pose(rig.figure.bones, rig.figure.moves, {
-		act = rig.act, t = now + rig.seed, since = now - rig.since, step = rig.step, fast = rig.fast,
+		act = rig.act, t = now + rig.seed, since = now - rig.since, step = rig.step, fast = rig.fast, gone = rig.gone,
 	})
 	local share = (now - rig.turned) / (if S.rules.once[rig.act] then 0.09 else 0.2)
 	rig.pose = S.rules.mix(rig.from, pose, share)
@@ -480,7 +547,7 @@ function S:Dress(model: Instance, name: string, options: any): Rig?
 	local rig: Rig = {
 		model = model, root = root, name = name, figure = figure, way = S.rules.way(figure.bones),
 		parts = {}, frames = {}, masters = list, old = o.old or {}, scale = (o.scale or 1) * grown(model), born = o.scale or 1, tall = figure.tall,
-		act = "idle", own = "", since = os.clock(), step = seed, fast = 0, last = root.Position, seed = seed,
+		act = "idle", own = "", since = os.clock(), step = seed, fast = 0, last = root.Position, gone = 0, wheels = {}, faced = 0, seed = seed,
 		from = nil, pose = nil, turned = 0, press = 0, still = o.still == true, driven = o.driven == true,
 		light = light, coat = o.coat, hidden = 0, nextTry = os.clock() + 2 + seed / 4, met = 0, count = 0,
 		yaw = 0, pitch = 0, nod = -10,
@@ -488,7 +555,12 @@ function S:Dress(model: Instance, name: string, options: any): Rig?
 	}
 	rig.act = if rig.way == "walk" or rig.way == "hop" or rig.way == "rest" then "idle" else rig.way
 	rig.pose = S.rules.stiff(figure.bones)
-	if figure.stiff and #figure.moves == 0 and o.fixed then
+	for _, bone in figure.bones do
+		if bone.role == "wheel" then
+			table.insert(rig.wheels, bone)
+		end
+	end
+	if figure.stiff and #figure.moves == 0 and #rig.wheels == 0 and o.fixed then
 		rig.still = true
 	end
 	if o.rest and not rig.driven and not rig.still and rig.way == "walk" then

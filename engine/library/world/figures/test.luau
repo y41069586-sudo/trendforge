@@ -64,6 +64,47 @@ return function(t: any)
 		local run = at("run", 0, { step = math.pi / 2 })
 		t.expect(math.abs(run.bones.LegL[4]) > math.abs(p.bones.LegL[4])).toBe(true)
 	end)
+	t.test("a foot that stands stays where it is", function()
+		for _, one in { { "walk", 0.2 }, { "walk", 0.9 }, { "run", 0.8 } } do
+			local act, fast = one[1], one[2]
+			local person = bones({ "Body", "LegL", "LegR", "ShinL", "ShinR" })
+			for _, b in person do
+				b.at[2] = if b.role == "leg" then 2.3 else 1
+			end
+			local rate = M.rate(person, act, fast, 5)
+			local _, duty = M.gait(act, fast)
+			local low, high = math.huge, -math.huge
+			for i = 1, 9 do
+				local step = math.pi * 2 * duty * i / 10
+				local p = M.pose(person, {}, { act = act, t = 0, since = 0, step = step, fast = fast })
+				-- Where the sole of the left leg is on the ground.
+				local sole = step / rate + 2.3 * math.sin(math.rad(p.bones.LegL[4]))
+				low, high = math.min(low, sole), math.max(high, sole)
+			end
+			t.expect(high - low < 0.25).toBe(true)
+		end
+	end)
+	t.test("a wheel turns by the way it went and not by the clock", function()
+		local cart = bones({ "Body", "WheelL" })
+		cart[2].at[2] = 1
+		local function turned(gone: number, time: number): number
+			return M.pose(cart, {}, { act = "idle", t = time, since = 0, step = 0, fast = 0, gone = gone }).bones.WheelL[4]
+		end
+		t.expect(turned(3, 1)).toBeCloseTo(turned(3, 9), 1e-6)
+		t.expect(turned(math.pi, 0)).toBeCloseTo(180, 1e-4)
+		t.expect(turned(0.5, 0) > 300).toBe(true)
+	end)
+	t.test("three of six legs always stand", function()
+		local head = { bones = {}, meshes = {} }
+		for i, name in { "Body", "LegFL", "LegFR", "LegML", "LegMR", "LegBL", "LegBR" } do
+			head.bones[i] = { name, 0, if name:sub(-1) == "R" then 1 else -1, 1, 0 }
+		end
+		local figure = M.read(nil, head)
+		local p = M.pose(figure.bones, {}, { act = "walk", t = 0, since = 0, step = 1, fast = 0.4 }).bones
+		t.expect(p.LegFL[4]).toBeCloseTo(p.LegBL[4], 0.001)
+		t.expect(p.LegFL[4]).toBeCloseTo(p.LegMR[4], 0.001)
+		t.expect(p.LegFL[4] * p.LegML[4] < 0).toBe(true)
+	end)
 	t.test("four legs trot in diagonal pairs", function()
 		local four = bones({ "Body", "LegFL", "LegFR", "LegBL", "LegBR" })
 		local p = at("walk", 0, { bones = four, step = 1 })

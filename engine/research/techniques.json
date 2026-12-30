@@ -302,6 +302,15 @@
       "sources": [
         "https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf"
       ]
+    },
+    {
+      "id": "feet-hold-the-ground",
+      "topic": "feel",
+      "for": ["lead", "things", "critic"],
+      "rule": "A foot that touches the ground stays on its spot until it lifts. Whoever goes faster takes longer steps and stands shorter, the number of steps rises only up to a limit. Six legs mostly go three and three, who creeps moves one after the other.",
+      "why": "Many tiny quick steps look like trampling and sliding feet like skating. Measured on desert ants: strides grow fourfold while the step rate levels off.",
+      "evidence": "study",
+      "sources": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC4439428"]
     }
   ],
   "videos": [

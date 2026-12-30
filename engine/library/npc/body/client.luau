@@ -10,6 +10,7 @@ export type Body = {
 	model: Model, pieces: { Piece }, limbs: { any }, tall: number, legs: boolean, scale: number, big: boolean, role: string,
 	at: Vector3, face: number, phase: number, since: number, state: string, flash: number,
 	lit: boolean, shown: boolean, veiled: boolean, rig: any, acting: string, glow: Highlight?,
+	gait: any, seed: number, drawn: number, ground: number, near: boolean, meshed: boolean,
 }
 local books: { [string]: { any } } = {}
 local ground: Folder
@@ -24,17 +25,26 @@ function S:Make(kind: any, at: Vector3, big: boolean): Body
 	local home = (model.PrimaryPart :: BasePart).CFrame:Inverse()
 	local pieces: { Piece } = {}
 	local tall, legs = 3, false
+	local list: { any } = {}
 	local glowing: { { index: number, size: number } } = {}
 	for i, limb in limbs do
 		legs = legs or limb.name:match("^Leg") ~= nil
+		local drawn = {}
 		for n = limb.from, limb.to do
 			local part = model:FindFirstChild("P" .. n)
 			if part and part:IsA("BasePart") then
 				table.insert(pieces, { part = part, offset = home * part.CFrame, limb = i, color = part.Color })
+				table.insert(drawn, { index = #pieces, offset = home * part.CFrame, size = part.Size })
 				if part.Material == Enum.Material.Neon then
 					table.insert(glowing, { index = #pieces, size = math.max(part.Size.X, part.Size.Y, part.Size.Z) })
 				end
 				tall = math.max(tall, part.Position.Y + part.Size.Y / 2)
+			end
+		end
+		if limb.name:match("^Leg") and #drawn > 0 then
+			local leg = S.steps.leg(limb.name, Vector3.new(limb.x, limb.y, limb.z) * (kind.scale or 1), drawn)
+			if S.steps.stands(leg) then
+				table.insert(list, leg)
 			end
 		end
 	end
@@ -55,8 +65,24 @@ function S:Make(kind: any, at: Vector3, big: boolean): Body
 		model = model, pieces = pieces, limbs = limbs, tall = tall, legs = legs, scale = kind.scale or 1, big = big, role = kind.model,
 		at = at, face = 0, phase = at.X, since = os.clock(), state = "rest", flash = 0,
 		lit = false, shown = true, veiled = false, rig = nil, acting = "", glow = nil,
+		gait = if #list > 1 then S.steps.new(list) else nil, seed = at.X, drawn = 0, ground = at.Y, near = false, meshed = false,
 	}
-	if S.figures and S.figures:Has(kind.model) then
+	local jointed = S.figures and S.figures:Jointed(kind.model)
+	if jointed then
+		-- The same parts, worked out: every one of them still moves on its own.
+		task.spawn(function()
+			local ok, out, went = pcall(S.figures.Swap, S.figures, model, kind.model, v.scale, pieces, limbs)
+			if ok then
+				if v.gait then
+					S.steps.moved(v.gait.legs, went)
+				end
+				v.pieces, v.meshed = out, true
+				for _, piece in out do
+					piece.part.LocalTransparencyModifier = if not v.shown then 1 elseif v.veiled then 0.75 else 0
+				end
+			end
+		end)
+	elseif S.figures and S.figures:Has(kind.model) then
 		-- The sculpted figure takes over as soon as it is loaded.
 		task.spawn(function()
 			local old = {}
@@ -72,20 +98,8 @@ function S:Make(kind: any, at: Vector3, big: boolean): Body
 	end
 	return v
 end
-local acts = { warn = "guard", recover = "attack", hurt = "hurt", rest = "", walk = "" }
-local function act(v: Body, base: CFrame, now: number)
-	(v.model.PrimaryPart :: BasePart).CFrame = base
-	if v.acting ~= v.state then
-		-- Giants do not just strike, they come down with everything. Whoever has the
-		-- size of a person stays on the ground and grabs.
-		local before = v.acting
-		v.acting = v.state
-		if v.state == "recover" and v.big and v.tall * v.scale > 13 then
-			S.figures:Act(v.rig, "slam")
-		elseif not (v.state == "rest" and before == "recover") then
-			S.figures:Act(v.rig, acts[v.state] or "")
-		end
-	end
+-- A mesh has its colours in itself, light has to lie over it.
+local function flash(v: Body, now: number)
 	local lit = now < v.flash
 	if lit ~= v.lit then
 		v.lit = lit
@@ -100,6 +114,22 @@ local function act(v: Body, base: CFrame, now: number)
 		(glow :: Highlight).Enabled = lit
 	end
 end
+local acts = { warn = "guard", recover = "attack", hurt = "hurt", rest = "", walk = "" }
+local function act(v: Body, base: CFrame, now: number)
+	(v.model.PrimaryPart :: BasePart).CFrame = base
+	if v.acting ~= v.state then
+		-- Giants do not just strike, they come down with everything. Whoever has the
+		-- size of a person stays on the ground and grabs.
+		local before = v.acting
+		v.acting = v.state
+		if v.state == "recover" and v.big and v.tall * v.scale > 13 then
+			S.figures:Act(v.rig, "slam")
+		elseif not (v.state == "rest" and before == "recover") then
+			S.figures:Act(v.rig, acts[v.state] or "")
+		end
+	end
+	flash(v, now)
+end
 -- Turns of each limb in degrees and the pose of the whole body.
 local function pose(v: Body, now: number): (CFrame, (string) -> CFrame)
 	local t = now - v.since
@@ -108,7 +138,10 @@ local function pose(v: Body, now: number): (CFrame, (string) -> CFrame)
 	local moving = v.state == "walk"
 	local lift, lean, squash = 0, 0, 0
 	local arms, spread = 0, 0
-	if moving then
+	if moving and v.near then
+		-- The gait holds the body over its feet.
+		lean = -3
+	elseif moving then
 		lift = if v.legs then math.abs(swing) * 0.18 else math.abs(math.sin(v.phase * 0.6)) * 1.1
 		lean = -6
 	elseif v.state == "warn" then
@@ -131,7 +164,7 @@ local function pose(v: Body, now: number): (CFrame, (string) -> CFrame)
 		spread = 50 * k
 		lift = 0.7 * math.sin(math.min(1, t / 0.3) * math.pi)
 	else
-		lift = math.sin(now * 2 + v.phase) * 0.06
+		lift = math.sin(now * 2 + v.seed) * 0.06
 	end
 	local scale = v.scale
 	local base = CFrame.new(v.at + Vector3.new(0, (lift + squash) * scale, 0)) * CFrame.Angles(0, v.face, 0) * CFrame.Angles(math.rad(lean), 0, 0)
@@ -142,14 +175,14 @@ local function pose(v: Body, now: number): (CFrame, (string) -> CFrame)
 			local go = if moving then swing * side * 42 else 0
 			return CFrame.Angles(math.rad(go), 0, 0)
 		elseif group == "Arm" then
-			local go = if moving then -swing * side * 34 else math.sin(now * 2 + v.phase) * 4
+			local go = if moving then -swing * side * 34 else math.sin(now * 2 + v.seed) * 4
 			return CFrame.Angles(math.rad(arms + go), 0, math.rad(spread * side))
 		elseif group == "Wing" then
-			return CFrame.Angles(0, math.rad(side * (18 + math.sin(now * (if moving then 13 else 7) + v.phase) * 32)), 0)
+			return CFrame.Angles(0, math.rad(side * (18 + math.sin(now * (if moving then 13 else 7) + v.seed) * 32)), 0)
 		elseif name == "Head" then
-			return CFrame.Angles(math.rad(-lean * 0.6), math.rad(if moving then 0 else math.sin(now * 0.8 + v.phase) * 16), 0)
+			return CFrame.Angles(math.rad(-lean * 0.6), math.rad(if moving then 0 else math.sin(now * 0.8 + v.seed) * 16), 0)
 		elseif name == "Tail" then
-			return CFrame.Angles(0, math.rad(math.sin(now * 4 + v.phase) * (if boss then 16 else 24)), 0)
+			return CFrame.Angles(0, math.rad(math.sin(now * 4 + v.seed) * (if boss then 16 else 24)), 0)
 		end
 		return CFrame.identity
 	end
@@ -159,7 +192,25 @@ function S:Draw(v: Body, now: number)
 		act(v, CFrame.new(v.at) * CFrame.Angles(0, v.face, 0), now)
 		return
 	end
+	local camera = workspace.CurrentCamera
+	local dt = now - v.drawn
+	v.drawn = now
+	-- Far away nobody sees a foot slide.
+	v.near = v.gait ~= nil and v.shown and camera ~= nil and (camera.CFrame.Position - v.at).Magnitude < 90 + v.tall * v.scale * 3
+	local held: CFrame? = nil
+	if v.near then
+		local rise = if dt > 0 then (v.at.Y - v.ground) / dt else 0
+		v.ground = v.at.Y
+		local floor = CFrame.new(v.at) * CFrame.Angles(0, v.face, 0)
+		held = S.steps.step(v.gait, floor, dt, { weight = if v.big then 0.9 else 0.35, air = v.state == "recover" and math.abs(rise) > 3 })
+		if v.gait.landed > 0 and v.state == "walk" then
+			v.phase += math.pi
+		end
+	end
 	local base, turn = pose(v, now)
+	if held then
+		base = CFrame.new(v.at) * CFrame.Angles(0, v.face, 0) * held * (CFrame.new(v.at) * CFrame.Angles(0, v.face, 0)):ToObjectSpace(base)
+	end
 	local scale = v.scale
 	local places: { CFrame } = {}
 	for i, limb in v.limbs do
@@ -171,9 +222,19 @@ function S:Draw(v: Body, now: number)
 		parts[i] = piece.part
 		frames[i] = places[piece.limb] * piece.offset
 	end
+	for i, leg in if held then v.gait.legs else {} do
+		local bones = S.steps.bones(leg, base, S.steps.bend(leg, base, v.gait.feet[i].at))
+		for _, piece in leg.pieces do
+			frames[piece.index] = bones[piece.segment] * v.pieces[piece.index].offset
+		end
+	end
 	table.insert(parts, v.model.PrimaryPart :: BasePart)
 	table.insert(frames, base)
 	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	if v.meshed then
+		flash(v, now)
+		return
+	end
 	local lit = now < v.flash
 	if lit ~= v.lit then
 		v.lit = lit
@@ -260,7 +321,10 @@ function S:Move(v: Body, at: Vector3, step: number, quick: number): Vector3
 	local before = v.at
 	v.at = v.at:Lerp(at, 1 - math.exp(-step * quick))
 	local moved = (v.at - before) * Vector3.new(1, 0, 1)
-	v.phase += moved.Magnitude * 1.5 / v.scale
+	-- With a gait every foot that lands counts, so one hears the steps one sees.
+	if not v.near or v.rig then
+		v.phase += moved.Magnitude * 1.5 / v.scale
+	end
 	return moved
 end
 function S:Turn(v: Body, look: Vector3, step: number)
@@ -272,6 +336,7 @@ function S:Turn(v: Body, look: Vector3, step: number)
 end
 function S:Init(_: any, ctx: any)
 	S.rules = ctx.shared["npc/body"]
+	S.steps = ctx.shared["world/gait"]
 	S.models = ctx.systems["world/models"]
 	S.figures = ctx.systems["world/figures"]
 	ground = Instance.new("Folder")

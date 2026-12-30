@@ -1,3 +1,4 @@
+import type { Motion } from "./motion.ts";
 import { z } from "zod";
 import { verdictsFor } from "./bar.ts";
 import { countOf, detailHow, lacks, starsOf } from "./detail.ts";
@@ -495,10 +496,12 @@ type Idea = {
   idea: unknown;
   look?: unknown;
   steps?: Card[];
+  motion?: readonly Motion[];
 };
 /** What bodies and cameras do in every step, for whoever moves them. */
-const movesIn = (o: Idea) =>
-  o.steps
+const movesIn = (o: Idea) => ({
+  ...(o.motion ? { motion: o.motion } : {}),
+  ...(o.steps
     ? {
         steps: o.steps.map((s) => ({
           step: s.name,
@@ -509,7 +512,8 @@ const movesIn = (o: Idea) =>
           answer: s.answer,
         })),
       }
-    : {};
+    : {}),
+});
 type Last = { answer: unknown; findings: string[] };
 export const figuresRequest = (
   o: Idea,

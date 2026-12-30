@@ -1,0 +1,9 @@
+{
+  "id": "world/gait",
+  "title": "How things walk",
+  "summary": "Steps for anything with legs, computed and never recorded: a foot stands on its spot while the body goes over it, lifts, swings and lands where the body will be. Knees come out of the drawn parts, two long parts in a row bend where they meet. Two, four, six or eight legs each find their order, slow ones step one after the other, quick ones make longer steps and no more of them. Whoever turns on the spot sets the feet round, whoever stops puts them in order, carried weight lowers the body, a jump lets the legs hang. player/creature and npc/body use it by themselves. Shared rules: .leg(name, hip, parts), .new(legs, size), .step(gait, base, dt, ways), .bend and .bones.",
+  "genres": [
+    "any"
+  ],
+  "config": {}
+}

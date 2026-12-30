@@ -265,7 +265,7 @@ export function writeProject(
   );
   // Figures designed for this game, and everything else that stands in it. Without
   // Blender the figures stay parts, the joiner needs nothing.
-  const figures = configs["world/figures"] ? addFigures(spec, projectDir, joined) : undefined;
+  const figures = configs["world/figures"] ? addFigures(spec, projectDir, joined, configs) : undefined;
 
   const project = {
     name: slugify(spec.meta.title),

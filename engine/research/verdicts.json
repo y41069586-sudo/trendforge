@@ -615,6 +615,13 @@
       "said": "In the pizza game the hands should really move while you press.",
       "rule": "While a key is pressed one sees the own Roblox hands do that very thing: reach, touch, press into it, take the weight, let go. The thing gives way under them in the same moment. Fast presses, late ones and misses look different. player/hands does it, nobody models hands of their own.",
       "for": ["things", "critic"]
+    },
+    {
+      "id": "moves-like-the-real-one",
+      "said": "The walk of the ant should not just trample. Think one step ahead there too, for every thing.",
+      "rule": "Before a thing that moves is drawn one says how the real one does it: what stands still, what swings, how it sets off, gets round, stops, carries and fails. Legs have knees and feet that stand, wheels turn by the way they go, nothing has its full speed at once and nothing glides.",
+      "for": ["concept", "things", "map", "critic"],
+      "check": "no foot slides, no leg is one stiff piece, turning on the spot moves the feet too"
     }
   ]
 }

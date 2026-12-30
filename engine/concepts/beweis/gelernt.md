@@ -99,3 +99,11 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Beispiel „Don't Wake The House“: Alle Prüfungen waren grün, aber wer nicht aufpasste, kam schneller voran als wer aufpasste. Erwischt werden war eine Abkürzung zum Laster. Jetzt steht das Möbel dann wieder im Haus, und wer stillhält, bekommt mehr Geld.
 - Zwei Gefahren verlangen nicht mehr im selben Moment das Gegenteil. Die zweite darf näher kommen, aber erst danach zugreifen.
 - Bei den älteren Spielen findet die Messung ohne Hinweis zum Teil dasselbe wie die Kritiker: Bei der Ameise kommt die angedrohte Gefahr nie. Im Park bringt Verstecken nichts, wer immer hört, kommt in drei Minuten keinen Schritt weiter.
+
+## Bewegung (30.12.)
+
+- Kritik: „Die Ameise soll nicht einfach so rumtrampeln, und einen Schritt vorausdenken bei jeglichen Dingen.“
+- Ursache: Beim Bauen wurde jeder Körper mit Gliedern zu einem einzigen starren Stück. Die Beine standen im Spiel still, nur der Körper hüpfte. Dasselbe galt für Gegner aus Teilen und für Räder.
+- Jetzt hat jedes Bein ein Knie, ein stehender Fuß bleibt stehen, schneller heißt größere Schritte, und beim Drehen auf der Stelle treten die Füße mit. Räder drehen sich genau um den gefahrenen Weg.
+- Die KI beschreibt vor dem Zeichnen, wie das Echte losgeht, dreht, stoppt, trägt und scheitert. Fehlt das oder steht dort nur „bewegt sich realistisch“, kommt der Bauplan zurück.
+- Jeder Bau lässt alles mit Beinen laufen und fällt durch, wenn etwas in einem Stück rutscht.

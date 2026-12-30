@@ -300,6 +300,16 @@ export function scapeGate(result: BuildResult): GateResult {
   );
 }
 
+/** Lets everything with legs walk and looks at the feet: do they step, do they hold the ground? */
+export function walkGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "walk",
+    "scripts/check-walk.luau",
+    result.placeFile,
+    "RISEBRICK_WALK ",
+  );
+}
+
 /** Comes into the lobby alone: is led to the start, need not wait, may ask for company. */
 export function lobbyGate(result: BuildResult): GateResult {
   return runEvidenceGate(
@@ -484,6 +494,11 @@ export function runGates(result: BuildResult): GateResult[] {
     results.push(flightGate(result));
   if (results.every((g) => g.ok) && result.order.includes("audio/scape"))
     results.push(scapeGate(result));
+  if (
+    results.every((g) => g.ok) &&
+    ["player/creature", "npc/body"].some((id) => result.order.includes(id))
+  )
+    results.push(walkGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/giant"))
     results.push(giantGate(result));
   if (results.every((g) => g.ok) && result.order.includes("core/departures"))

@@ -33,8 +33,8 @@ export const Techniques = z.strictObject({
         for: z.array(z.enum(parts)).min(1),
         rule: z.string().min(40).max(300),
         why: z.string().min(20).max(240),
-        /** practitioner is the experience of developers, not a proof. */
-        evidence: z.enum(["official-documentation", "practitioner"]),
+        /** practitioner is the experience of developers, not a proof. study measured it. */
+        evidence: z.enum(["official-documentation", "practitioner", "study"]),
         sources: z.array(z.url()).min(1),
       }),
     )

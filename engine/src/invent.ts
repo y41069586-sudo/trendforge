@@ -1,3 +1,4 @@
+import { motionCode } from "./motion.ts";
 import {
   existsSync,
   mkdirSync,
@@ -240,6 +241,7 @@ export const how = [
   'What can be finished, won or lost tells the rest of the game: S.Done = ctx.shared["core/signal"].new() in Init, S.Done:Fire(id) with the spot or name it belongs to. A story waits for such a signal. If ctx.systems["story/chapters"] exists, the story leads: set no Objective and no GoalAt, start nothing over by yourself and leave what was finished as it is.',
   'If your ability has a moment worth a scene (something opens, transforms, starts, arrives), call ctx.systems["fx/scenes"]:Play(player, "Name", { at = position, name = shown name }) on the server if that system exists. The scene is written later for each game, without one nothing happens. Name the moment, not the game.',
   "Give it a pull: a risk, a visible reward, something others can see, a reason to come back. State the numbers as constants at the top.",
+  motionCode,
   "needs lists only systems the game must have been built around, such as pens or a race track. answers lists trait or planning ids only if the request names them, otherwise it stays empty. Everything that works on its own (core/save, economy/currency, world/triggers, core/net, fx/feel, ...) belongs into systems, usually with an empty config. A system the game has already is not added twice.",
   "Areas get a free spot from the engine. In an area x and z start at its middle, the front (entrance) is -z. Roles bring their parts: pen has Drop, More and Slot1 to Slot12, training has Station1 to count, launch has Launch1 to count, sell has Sell, shop has Counter, unlock has Price, finish has Finish.",
   "Model lines: form|x,y,z|w,h,d|rrggbb|Material, optional |tiltx,tilty,tiltz. Forms: box, round (upright cylinder), roundX, roundZ, ball, egg, slope0 to slope3. Ground is y 0. Build rounded, layered shapes from 8 to 40 parts, bright, with a clear outline. Never a plain box.",

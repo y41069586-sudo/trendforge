@@ -597,6 +597,11 @@ local function open(path: string, keeps: boolean?)
 		end)
 	end
 	function methods.ChangeState() end
+	function methods.GetState(self: any)
+		return if self.FloorMaterial == roblox.Enum.Material.Air
+			then roblox.Enum.HumanoidStateType.Freefall
+			else roblox.Enum.HumanoidStateType.Running
+	end
 	function methods.Play(self: any)
 		data[self].props.Playing = true
 	end

@@ -1233,6 +1233,157 @@ export function craft(blocks: Block[]): Crafted {
   return pack(b, left);
 }
 
+/**
+ * Something with limbs is made limb by limb. In one piece no leg could ever move:
+ * every bone here is a part of the draft (P7) or the first one of a limb, and
+ * whoever drives the limbs moves these meshes the way it moved the parts.
+ */
+export function craftLimbs(
+  blocks: Block[],
+  limbs: readonly { name: string; from: number; to: number }[],
+): Crafted {
+  const groups = new Map<number, number[]>();
+  blocks.forEach((_, i) => {
+    const limb = limbs.find((l) => i + 1 >= l.from && i + 1 <= l.to);
+    // Legs and arms bend at the knee, so their pieces stay apart.
+    const tag = !limb ? 0 : /^(Leg|Arm)/.test(limb.name) ? i + 1 : limb.from;
+    groups.set(tag, [...(groups.get(tag) ?? []), i]);
+  });
+  return assembled(
+    blocks,
+    [...groups].map(([tag, of]) => ({ name: tag ? `P${tag}` : "", of })),
+  );
+}
+type Group = { name: string; of: number[]; at?: number[] };
+/** Groups of blocks, each a mesh on a bone of its own. Without a name it is the body. */
+function assembled(blocks: Block[], groups: Group[], more: Block[][] = []) {
+  const whole: Crafted = {
+    bones: [["Body", 0, 0, 0, 0]],
+    meshes: [],
+    moves: [],
+    stiff: true,
+    data: "",
+  };
+  const data: Buffer[] = [];
+  const left: number[] = [];
+  groups.forEach(({ name, of, at = [0, 0, 0] }, g) => {
+    if (!of.length) return;
+    // A mesh counts from its bone, around which it turns.
+    const home = (p: Block) => ({ ...p, at: p.at.map((v, k) => v - at[k]) });
+    const made = craft(
+      [...of.map((i) => blocks[i]), ...(more[g] ?? [])].map(home),
+    );
+    left.push(
+      ...(made.left ?? [])
+        .filter((n) => n <= of.length)
+        .map((n) => of[n - 1] + 1),
+    );
+    if (!made.meshes.length) return;
+    if (name) whole.bones.push([name, 1, at[0], at[1], at[2]]);
+    whole.meshes.push(
+      ...made.meshes.map((m) => ({
+        ...m,
+        bone: name ? whole.bones.length : 1,
+      })),
+    );
+    data.push(Buffer.from(made.data, "base64"));
+  });
+  return {
+    ...whole,
+    ...(left.length ? { left } : {}),
+    data: Buffer.concat(data).toString("base64"),
+  };
+}
+/**
+ * Something that drives keeps its wheels as wheels: they turn around their axle by
+ * the way it went (role wheel in library/world/figures). A wheel stands on the ground,
+ * is round to the side and has a twin over there. Nothing found, nothing changed.
+ */
+export function craftRolling(blocks: Block[]): Crafted {
+  const near = (a: number, b: number, by: number) => Math.abs(a - b) < by;
+  const tyres = blocks.flatMap((p, i) => {
+    const [w, h, d] = p.size;
+    return p.form === "roundX" &&
+      !p.tilt?.some((v) => v) &&
+      near(h, d, h * 0.05) &&
+      w < h &&
+      near(p.at[1], h / 2, h * 0.12)
+      ? [{ i, p, r: h / 2 }]
+      : [];
+  });
+  // Rims and caps lie inside of a tyre and are round too.
+  const wheels = tyres.filter(
+    (a) =>
+      Math.abs(a.p.at[0]) > 0.2 &&
+      tyres.some(
+        (b) =>
+          near(a.p.at[0], -b.p.at[0], 0.1) && near(a.p.at[2], b.p.at[2], 0.1),
+      ),
+  );
+  // The front ones, the last ones and what is left between them.
+  const rows = [...new Set(wheels.map((x) => Math.round(x.p.at[2] * 10)))].sort(
+    (a, b) => a - b,
+  );
+  if (!rows.length || rows.length > 3) return craft(blocks);
+  const own = new Set<number>();
+  const extra: Block[][] = [[]];
+  const groups: Group[] = wheels.map(({ p, r }) => {
+    const inside = blocks.flatMap((q, i) =>
+      near(q.at[0], p.at[0], p.size[0] * 0.8) &&
+      Math.hypot(q.at[1] - p.at[1], q.at[2] - p.at[2]) < r * 0.9 &&
+      Math.max(q.size[1], q.size[2]) <= r * 2.01 &&
+      q.size[0] <= p.size[0] * 1.2
+        ? [i]
+        : [],
+    );
+    inside.forEach((i) => own.add(i));
+    const side = Math.sign(p.at[0]);
+    const row =
+      ["F", "B", ""][
+        rows.length === 1
+          ? 0
+          : [0, rows.length - 1].indexOf(rows.indexOf(Math.round(p.at[2] * 10)))
+      ] ?? "";
+    // A plain disc turns without anybody seeing it. Five spokes tell.
+    const flat = inside.every((i) => blocks[i].form === "roundX");
+    const outer = Math.max(
+      ...inside.map((i) => side * blocks[i].at[0] + blocks[i].size[0] / 2),
+    );
+    extra.push(
+      flat
+        ? [0, 1, 2, 3, 4].map((k) => {
+            const turn = (k * 72 * Math.PI) / 180;
+            const out = r * 0.45;
+            return {
+              at: [
+                side * outer,
+                p.at[1] + Math.cos(turn) * out,
+                p.at[2] + Math.sin(turn) * out,
+              ],
+              size: [r * 0.07, r * 0.42, r * 0.16],
+              color: "8d949b",
+              material: "Metal",
+              tilt: [k * 72, 0, 0],
+            } as Block;
+          })
+        : [],
+    );
+    return {
+      name: `Wheel${row}${side > 0 ? "L" : "R"}`,
+      of: inside,
+      at: [...p.at],
+    };
+  });
+  return assembled(
+    blocks,
+    [
+      { name: "", of: blocks.map((_, i) => i).filter((i) => !own.has(i)) },
+      ...groups,
+    ],
+    extra,
+  );
+}
+
 // ------------------------------------------------------------------- buildings
 /** A place on a wall: along it, above the floor, out of it into the room. */
 export type Wall = (along: number, y: number, out: number) => V;

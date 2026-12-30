@@ -50,7 +50,7 @@ local roles = {
 	Leg = "leg", Legs = "leg", Foot = "leg", Shin = "shin",
 	Tail = "tail", Fluke = "fluke", Fin = "fin",
 	Horn = "top", Ear = "top", Crest = "top", Hair = "top", Eye = "top",
-	Prop = "spin", Wheel = "spin", Halo = "spin", Rotor = "spin",
+	Prop = "spin", Wheel = "wheel", Halo = "spin", Rotor = "spin",
 	Lid = "lid", Door = "door",
 	Flag = "loose", Cape = "loose", Cloth = "loose", Crown = "loose",
 }
@@ -69,6 +69,19 @@ function M.role(name: string): (string, boolean)
 	local pair = base:gsub("[FB]$", "")
 	return roles[pair] or "part", base:sub(-1) == "B" and roles[pair] ~= nil
 end
+-- With LegML and LegMR in the middle there are six: the middle goes against the
+-- front and the back, so three always hold the body.
+local function six(bones: { Bone })
+	local mid = false
+	for _, b in bones do
+		mid = mid or b.name:match("^LegM[LR]$") ~= nil
+	end
+	for _, b in if mid then bones else {} do
+		if b.name:match("^Leg[FMB][LR]$") then
+			b.role, b.back = "leg", b.name:sub(4, 4) == "M"
+		end
+	end
+end
 -- Layout of the numbers: see pack() in scripts/sculpt.py.
 -- Without data only bones and boxes are read, enough for meshes that are uploaded.
 function M.read(data: buffer?, head: any, rest: (() -> ())?): Figure
@@ -81,6 +94,7 @@ function M.read(data: buffer?, head: any, rest: (() -> ())?): Figure
 			role = role, back = back, posed = head.posed == true or nil,
 		})
 	end
+	six(bones)
 	local meshes: { Mesh } = {}
 	local p = 0
 	for _, m in head.meshes do
@@ -294,12 +308,57 @@ local function habits(out: Pose, moves: { any }, t: number)
 end
 M.habits = habits
 
+-- Steps that hold the ground. A foot goes back as fast as the body goes forward
+-- while it stands, and only in the air it swings to the front. Gives where the leg
+-- is, 1 in front to -1 behind, and how far it is lifted.
+local function tread(own: number, duty: number): (number, number)
+	local k = (own / TAU) % 1
+	if k < duty then
+		return 1 - 2 * k / duty, 0
+	end
+	local s = (k - duty) / (1 - duty)
+	return -cos(s * PI), sin(s * PI)
+end
+M.tread = tread
+-- Degrees a leg swings to each side and the share of a round it stands. Quicker
+-- means longer steps, at a run both feet are in the air for a moment.
+function M.gait(act: string, fast: number): (number, number)
+	if act == "sneak" then
+		return 20, 0.7
+	elseif act == "run" then
+		return 40 + 12 * fast, 0.42 - 0.06 * fast
+	end
+	return 24 + 16 * fast, 0.64 - 0.12 * fast
+end
+-- Radians of the gait for each stud somebody goes, so no foot slides. Long legs
+-- step slower than short ones without being told.
+function M.rate(bones: { Bone }, act: string, fast: number, tall: number): number
+	local hip, n = 0, 0
+	for _, b in bones do
+		if b.role == "leg" then
+			hip += b.at[2]
+			n += 1
+		end
+	end
+	if n == 0 or hip <= 0 then
+		return 3.6 / max(1, tall)
+	end
+	local wide, duty = M.gait(act, fast)
+	return TAU * duty / max(0.1, 2 * hip / n * sin(math.rad(wide)))
+end
+
+-- Degrees a wheel turned after so many studs. Its axle lies as high as it is wide.
+function M.roll(gone: number, radius: number): number
+	return -math.deg(gone / max(0.1, radius)) % 360
+end
+
 export type Moment = {
 	act: string,
 	t: number, -- seconds, runs for ever
 	since: number, -- seconds since this act began
 	step: number, -- radians of the gait, grows with the way that was made
 	fast: number, -- 0 to 1
+	gone: number?, -- studs it rolled forward, less than 0 backwards
 }
 function M.pose(bones: { Bone }, moves: { any }, m: Moment): Pose
 	local act, t, step, fast = m.act, m.t, m.step, m.fast
@@ -312,7 +371,19 @@ function M.pose(bones: { Bone }, moves: { any }, m: Moment): Pose
 	local wingSpeed, wingWide = 3.2, 9
 	if going then
 		local reach = if act == "run" then 1.5 elseif act == "sneak" then 0.55 else 1
-		root[2] = abs(sin(step)) * 0.2 * reach - (if act == "sneak" then 0.25 else 0)
+		-- The body rides on the leg that stands and is lowest when both feet do.
+		local wide, duty = M.gait(act, fast)
+		local hip, fly = 0, 0
+		for _, b in bones do
+			hip = if b.role == "leg" then max(hip, b.at[2]) else hip
+		end
+		local a, up = tread(step, duty)
+		local b, over = tread(step + PI, duty)
+		if up > 0 and over > 0 then
+			fly = min(up, over)
+		end
+		local on = if up > 0 and over > 0 then 1 elseif up > 0 then abs(b) elseif over > 0 then abs(a) else max(abs(a), abs(b))
+		root[2] = fly * 0.35 - max(0.2, hip) * (1 - cos(math.rad(wide * on))) * 0.75 - (if act == "sneak" then 0.25 else 0)
 		root[5] = sin(step) * 4 * reach
 		root[6] = cos(step) * 3 * reach
 		lean = if act == "run" then -14 elseif act == "sneak" then -18 else -4
@@ -460,10 +531,10 @@ function M.pose(bones: { Bone }, moves: { any }, m: Moment): Pose
 		elseif b.role == "leg" then
 			if going then
 				-- Diagonal pairs, so four legs trot and two legs walk.
-				local own = step + (if (side > 0) ~= b.back then 0 else PI)
-				local wide = if act == "run" then 52 elseif act == "sneak" then 20 else 34
-				f[4] = sin(own) * wide
-				f[2] = max(0, cos(own)) * (if act == "run" then 0.4 else 0.22)
+				local wide, duty = M.gait(act, fast)
+				local go, lift = tread(step + (if (side > 0) ~= b.back then 0 else PI), duty)
+				f[4] = go * wide
+				f[2] = lift * (if act == "run" then 0.4 else 0.22)
 			elseif act == "jump" or act == "slam" or act == "cheer" or act == "hop" then
 				f[4] = 30 * clamp(root[2], 0, 1)
 			elseif act == "sit" then
@@ -478,8 +549,9 @@ function M.pose(bones: { Bone }, moves: { any }, m: Moment): Pose
 		elseif b.role == "shin" then
 			-- A knee only bends backwards, most while the foot swings to the front.
 			if going then
-				local own = step + (if side > 0 then 0 else PI)
-				f[4] = -max(0, cos(own)) * (if act == "run" then 74 else 40) - (if act == "run" then 14 else 4)
+				local _, duty = M.gait(act, fast)
+				local _, lift = tread(step + (if side > 0 then 0 else PI), duty)
+				f[4] = -lift * (if act == "run" then 82 else 46) - (if act == "run" then 12 else 4)
 			elseif act == "jump" or act == "slam" or act == "cheer" or act == "hop" then
 				f[4] = -48 * clamp(root[2], 0, 1)
 			elseif act == "sit" then
@@ -488,7 +560,11 @@ function M.pose(bones: { Bone }, moves: { any }, m: Moment): Pose
 				f[4] = -30 * max(0, sin(t * 7.4 + side * PI / 2))
 			end
 		elseif b.role == "arm" then
-			local go = if going then -sin(step + (if side > 0 then 0 else PI)) * (if act == "run" then 58 else 30) else 0
+			local go = 0
+			if going then
+				local wide, duty = M.gait(act, fast)
+				go = -(tread(step + (if side > 0 then 0 else PI), duty)) * (if act == "run" then wide * 1.2 else wide * 0.8)
+			end
 			-- Arms that were sculpted in a pose hold or lean on something.
 			local calm = b.posed and not going and spread == 0
 			f[4] = (if calm then arms * 0.3 else arms) + go
@@ -544,6 +620,8 @@ function M.pose(bones: { Bone }, moves: { any }, m: Moment): Pose
 			end
 		elseif b.role == "spin" then
 			f[6] = (t * (if b.name:sub(1, 4) == "Halo" then 26 else 620 + 500 * fast)) % 360
+		elseif b.role == "wheel" then
+			f[4] = M.roll(m.gone or 0, b.at[2])
 		elseif b.role == "part" and b.parent > 0 then
 			f[6] = late * 3
 		end
@@ -604,7 +682,7 @@ function M.posed(figure: Figure, way: string, tall: number, a: any, t: number): 
 	local step, fast = 0, 0
 	if a.going > 0 and (act == "idle" or act == "walk" or act == "run") then
 		act, fast = M.guess(way, a.going, tall)
-		step = t * a.going * 3.6 / max(1, tall)
+		step = t * a.going * M.rate(figure.bones, act, fast, tall)
 	elseif figure.stiff and act == "idle" then
 		local pose = M.stiff(figure.bones)
 		habits(pose, figure.moves, t)
