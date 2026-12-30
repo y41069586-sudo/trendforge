@@ -36,10 +36,14 @@ local verbs = {
 	hold = "hold climb hang steer ride sit",
 }
 -- A label begins with its verb. Unknown ones point a finger at it.
-function M.way(label: string): string
+function M.way(label: string, long: number?): string
 	local first = label:lower():match("%a+") or ""
 	for way, list in verbs :: { [string]: string } do
 		if (" " .. list .. " "):find(" " .. first .. " ", 1, true) then
+			local both = M.ways[way].both
+			if both and long and long < 1.6 then
+				return if way == "lift" or way == "hold" then "take" elseif way == "knead" then "pat" else "press"
+			end
 			return way
 		end
 	end

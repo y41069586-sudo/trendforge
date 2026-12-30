@@ -9,6 +9,7 @@ type Arm = {
 	side: number,
 	sleeve: BasePart,
 	fore: BasePart,
+	upper: BasePart,
 	cuff: BasePart,
 	palm: BasePart,
 	fingers: { { BasePart } },
@@ -79,6 +80,7 @@ local function build()
 			side = side,
 			sleeve = part("Sleeve", Vector3.new(0.78, 0.78, 1), cloth),
 			fore = part("Arm", Vector3.new(0.68, 0.68, 1.05), bare),
+			upper = part("Sleeve", Vector3.new(0.8, 0.8, 1), cloth),
 			cuff = part("Cuff", Vector3.new(0.84, 0.84, 0.16), cloth:Lerp(Color3.new(1, 1, 1), 0.18)),
 			palm = part("Palm", Vector3.new(0.6, 0.3, 0.48), hand),
 			fingers = fingers,
@@ -101,7 +103,9 @@ local function eyes(): CFrame?
 	end
 	local skull = body:FindFirstChild("Head")
 	local head = if skull and skull:IsA("BasePart") then skull.Position else root.Position + Vector3.new(0, 1.5, 0)
-	return if (camera.CFrame.Position - head).Magnitude < 2 then camera.CFrame else nil
+	-- Whoever steers looks out of their seat, the body behind it may stand elsewhere.
+	local far = if player:GetAttribute("EyesAhead") == true then 8 else 2
+	return if (camera.CFrame.Position - head).Magnitude < far then camera.CFrame else nil
 end
 local function three(v: Vector3): { number }
 	return { v.X, v.Y, v.Z }
@@ -159,6 +163,10 @@ local function place(arm: Arm, eye: CFrame, wrist: CFrame, curl: number, spread:
 	local fore = wrist.Position - elbow
 	arm.fore.Size = Vector3.new(0.62, 0.6, fore.Magnitude)
 	arm.fore.CFrame = CFrame.lookAlong((elbow + wrist.Position) / 2, fore.Unit, up)
+	-- Far away things need the whole arm, it comes from outside of the picture.
+	local above = elbow - shoulder
+	arm.upper.Size = Vector3.new(0.8, 0.8, above.Magnitude + 0.5)
+	arm.upper.CFrame = CFrame.lookAlong((elbow + shoulder) / 2, above.Unit, up)
 	-- Half of the forearm is sleeve, its edge a cuff.
 	arm.cuff.CFrame = CFrame.lookAlong(elbow + fore * 0.52, fore.Unit, up)
 	arm.sleeve.Size = Vector3.new(0.76, 0.76, math.max(0.4, fore.Magnitude * 0.5 + 0.5))
@@ -169,7 +177,7 @@ local function hide(arm: Arm, on: boolean)
 	if arm.palm.LocalTransparencyModifier == clear then
 		return
 	end
-	for _, p in { arm.sleeve, arm.fore, arm.cuff, arm.palm, arm.thumb[1] } do
+	for _, p in { arm.sleeve, arm.upper, arm.fore, arm.cuff, arm.palm, arm.thumb[1] } do
 		p.LocalTransparencyModifier = clear
 	end
 	for _, finger in arm.fingers do
@@ -307,8 +315,9 @@ function S:Grip(left: BasePart?, right: BasePart?)
 		arm.held = if arm.side < 0 then left else right
 	end
 end
-function S:Way(label: string): string
-	return S.rules.way(label)
+-- `long` is how large the thing is: nobody pushes a button with both hands.
+function S:Way(label: string, long: number?): string
+	return S.rules.way(label, long)
 end
 function S:Shown(): boolean
 	return S.Seen == true

@@ -127,6 +127,22 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		end
 		return offered
 	end
+	local grasp, release = world.grasp, world.release
+	function world.grasp(who: any, prompt: any)
+		grasp(who, prompt)
+		if who == player then
+			tell("PromptButtonHoldBegan", prompt, who)
+		end
+	end
+	function world.release(who: any, prompt: any, done: boolean)
+		if who == player then
+			if done then
+				tell("PromptTriggered", prompt, who)
+			end
+			tell("PromptButtonHoldEnded", prompt, who)
+		end
+		release(who, prompt, done)
+	end
 	local use = world.use
 	function world.use(who: any, part: any, pass: any): boolean
 		local prompt = part:FindFirstChildOfClass("ProximityPrompt")

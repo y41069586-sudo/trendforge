@@ -1187,6 +1187,16 @@ local function open(path: string, keeps: boolean?)
 		world.run(0.05)
 		return true
 	end
+	-- The two ends of a press, for whoever does something else in between.
+	function world.grasp(p: any, prompt: any)
+		prompt.PromptButtonHoldBegan.fire(p)
+	end
+	function world.release(p: any, prompt: any, done: boolean)
+		if done then
+			prompt.Triggered.fire(p)
+		end
+		prompt.PromptButtonHoldEnded.fire(p)
+	end
 	-- Somebody who lets go before the button is through.
 	function world.hold(p: any, part: any, seconds: number, pass: ((number) -> any)?): boolean
 		local prompt = part:FindFirstChildOfClass("ProximityPrompt")

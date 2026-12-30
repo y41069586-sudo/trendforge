@@ -180,7 +180,7 @@ return function(world: any, r: any)
 				if not holds[p] then
 					local prompt = best(ask)
 					if prompt then
-						prompt.PromptButtonHoldBegan.fire(p)
+						world.grasp(p, prompt)
 						holds[p] = { prompt = prompt, left = prompt.HoldDuration + 0.4 }
 					end
 				else
@@ -209,8 +209,7 @@ return function(world: any, r: any)
 				holds[p] = nil
 			elseif hold.left <= 0 then
 				holds[p] = nil
-				hold.prompt.Triggered.fire(p)
-				hold.prompt.PromptButtonHoldEnded.fire(p)
+				world.release(p, hold.prompt, true)
 			end
 			return true
 		end
@@ -226,7 +225,7 @@ return function(world: any, r: any)
 		end
 		local prompt = best(at)
 		if prompt then
-			prompt.PromptButtonHoldBegan.fire(p)
+			world.grasp(p, prompt)
 			holds[p] = { prompt = prompt, left = prompt.HoldDuration }
 		end
 		return true

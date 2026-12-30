@@ -39,12 +39,15 @@ local function place(prompt: ProximityPrompt): Vector3
 end
 
 -- Where a hand touches it, seen from the eyes, and which way that side looks.
-local function surface(prompt: ProximityPrompt): (Vector3, Vector3?)
+local function surface(prompt: ProximityPrompt): (Vector3, Vector3?, number?)
 	local at = place(prompt)
 	local eye = (workspace.CurrentCamera :: Camera).CFrame.Position
 	local best, normal, least = at, nil :: Vector3?, 2.5
+	local low, high = nil :: Vector3?, nil :: Vector3?
 	for _, part in partsOf(prompt) do
 		local half = part.Size / 2
+		low = if low then low:Min(part.Position - half) else part.Position - half
+		high = if high then high:Max(part.Position + half) else part.Position + half
 		-- A little towards the eyes, so that it is the near side of a thing.
 		local from = part.CFrame:PointToObjectSpace(at + (eye - at).Unit * 0.6)
 		local p = S.rules.nearest({ half.X, half.Y, half.Z }, { from.X, from.Y, from.Z })
@@ -56,7 +59,7 @@ local function surface(prompt: ProximityPrompt): (Vector3, Vector3?)
 			normal = part.CFrame:VectorToWorldSpace(Vector3.new(n[1], n[2], n[3]))
 		end
 	end
-	return best, normal
+	return best, normal, if low and high then (high - low).Magnitude else nil
 end
 
 -- Looked at --------------------------------------------------------------------
@@ -405,8 +408,8 @@ local function used(prompt: ProximityPrompt, who: Player)
 	local at = place(prompt)
 	local way = S.rules.motion(prompt.ActionText)
 	if who == player and S.hands and S.cfg.hand then
-		local on, normal = surface(prompt)
-		S.hands:Hit(S.hands:Way(tostring(prompt:GetAttribute("Way") or prompt.ActionText)), on, normal)
+		local on, normal, long = surface(prompt)
+		S.hands:Hit(S.hands:Way(tostring(prompt:GetAttribute("Way") or prompt.ActionText), long), on, normal)
 	end
 	task.spawn(reach, who, at)
 	if way == "take" then
@@ -491,8 +494,8 @@ function S:Start()
 	Prompts.PromptButtonHoldBegan:Connect(function(prompt: ProximityPrompt)
 		fill(prompt, true)
 		if S.hands and S.cfg.hand and prompt.HoldDuration > 0.1 and prompt.Parent then
-			local on, normal = surface(prompt)
-			S.hands:Begin(S.hands:Way(tostring(prompt:GetAttribute("Way") or prompt.ActionText)), on, normal)
+			local on, normal, long = surface(prompt)
+			S.hands:Begin(S.hands:Way(tostring(prompt:GetAttribute("Way") or prompt.ActionText), long), on, normal)
 		end
 	end)
 	Prompts.PromptButtonHoldEnded:Connect(function(prompt: ProximityPrompt)

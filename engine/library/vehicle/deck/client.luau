@@ -69,6 +69,51 @@ local function ask(what: string, value: number)
 		end
 	end)
 end
+-- What a hand has to do with a key or a lever one sees: whoever presses G on the
+-- keyboard sees their own hand go to the gear lever.
+local worked: { [string]: number } = {}
+local function work(what: string, spot: Vector3?, way: string)
+	if not S.hands or not spot or player:GetAttribute("EyesAhead") ~= true or os.clock() - (worked[what] or -9) < 0.8 then
+		return
+	end
+	worked[what] = os.clock()
+	S.hands:Hit(way, spot, nil)
+end
+local function handle(by: string): Vector3?
+	local best, near = nil :: Vector3?, math.huge
+	for _, m in moves do
+		for _, piece in if m.by == by then m.group.list else {} do
+			local d = (piece.part.Position - (S.eye :: CFrame).Position).Magnitude
+			if d < near then
+				best, near = piece.part.Position, d
+			end
+		end
+	end
+	return best
+end
+-- What has changed since the last look was done by the one at the controls.
+local seen_: { [string]: any } = {}
+local function busy(s: any)
+	for _, by in { "gear", "flaps", "brake", "spoilers", "reverse", "throttle" } do
+		local now = if by == "gear" then (s.wheels or 0) > 0.5 else s[by]
+		local old = seen_[by]
+		local other = if type(now) == "number" and type(old) == "number" then math.abs(now - old) > 0.12 else now ~= old
+		if old == nil or other then
+			seen_[by] = now
+			if old ~= nil then
+				work(by, handle(by), "pull")
+			end
+		end
+	end
+	if seen_.checked ~= s.checked then
+		for _, b in buttons do
+			if seen_.checked ~= nil and b.row.check == s.checked then
+				work("button", b.at, "press")
+			end
+		end
+		seen_.checked = s.checked
+	end
+end
 local function check()
 	local row = state and S.cfg.checks[state.checked + 1]
 	if row and row.spot == "" and state.phase == "parked" and not state.halt then
@@ -1010,6 +1055,7 @@ local function mount(deck: Instance, floor: BasePart)
 			else
 				asked[i] = os.clock()
 			end
+			work("button" .. i, at_.Position, if row.kind == "knob" then "turn" else "press")
 			S.net:Request("deck-press", { index = i, way = way })
 		end)
 		buttons[i] = { row = row, at = at_.Position, Set = made.Set }
@@ -1053,6 +1099,7 @@ local function mount(deck: Instance, floor: BasePart)
 end
 local function animate(dt: number)
 	local s = state
+	busy(s)
 	local k = 1 - math.exp(-dt * 9)
 	local move = if S.controls and flies() and not report then S.controls:GetMoveVector() else Vector3.zero
 	for _, m in moves do
@@ -1151,6 +1198,7 @@ function S:Init(cfg: any, ctx: any)
 	S.panes = ctx.systems["vehicle/screens"]
 	S.far = player.CameraMaxZoomDistance
 	S.keyset = ctx.systems["vehicle/controls"]
+	S.hands = ctx.systems["player/hands"]
 	S.world = ctx.world
 	S.screens, S.lamps, S.places, S.storms, S.gone = {}, {}, {}, {}, {}
 	S.aboard, S.mine, S.stopped, S.missing = false, false, 0, {}

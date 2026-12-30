@@ -5,6 +5,9 @@ return function(t: any)
 		for label, way in { ["Knead the dough"] = "knead", ["Turn the crank"] = "turn", ["Take pizza"] = "take", ["Cut"] = "cut", ["Load the sofa"] = "lift", ["Gear down"] = "press", [""] = "press" } do
 			t.expect(M.way(label)).toBe(way)
 		end
+		-- Nobody pushes a small fuse with both hands.
+		t.expect(M.way("Push in", 0.7)).toBe("press")
+		t.expect(M.way("Push the car", 9)).toBe("push")
 	end)
 	t.test("a hand arrives before it works, then lets go, without a jump", function()
 		for way in M.ways do

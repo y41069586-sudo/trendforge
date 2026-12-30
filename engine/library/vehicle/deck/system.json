@@ -14,7 +14,8 @@
     "ui/gauges",
     "world/passing",
     "vehicle/screens",
-    "vehicle/controls"
+    "vehicle/controls",
+    "player/hands"
   ],
   "config": {
     "deck": {
