@@ -25,6 +25,10 @@ export const least = {
 /** Seen from afar or as part of the ground, nobody walks up to it. */
 const scenery = ["world/passing", "world/traffic", "world/atmosphere"];
 
+/** Words under which a mechanic of its own names what one rides in. */
+const ridden =
+  /^(vehicle|car|truck|boat|ship|plane|cart|kart|sled|bike|train|mount)$/i;
+
 type Row = Record<string, unknown>;
 type Detail = { at: readonly number[]; tone: string };
 type Placed = { model: string; at: number[]; y: number };
@@ -163,6 +167,23 @@ export function starsOf(spec: GameSpec): Star[] {
   };
   for (const s of spec.systems)
     if (!scenery.includes(s.id)) search(s.config, s.id, "", "");
+  // Whatever a mechanic of its own names is what the game is about.
+  for (const m of spec.custom)
+    for (const [key, v] of Object.entries(m.config ?? {}))
+      for (const name of [v].flat())
+        if (typeof name === "string" && models[name]) {
+          const { wide, high, deep } = sizeOfModel(models[name]);
+          // Houses along a way are looked at with the place, not alone.
+          if (Math.max(wide, high, deep) > 24) continue;
+          const drives = ridden.test(key);
+          add({
+            name,
+            close: drives ? "inside" : "used",
+            used: drives
+              ? "players sit in it and drive all the time, seen from behind and above"
+              : `${m.name} uses it as ${key}: ${m.purpose}`,
+          });
+        }
   for (const s of spec.systems)
     if (s.id === "story/chapters")
       for (const c of list((s.config as Row).chapters))

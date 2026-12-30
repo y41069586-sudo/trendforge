@@ -34,6 +34,32 @@ test("finds what players sit in, steer, carry and stand at, in any system", () =
   assert.ok(!stars.has("PineGroup") && !stars.has("SedanBlue"));
 });
 
+test("what a mechanic of its own names is looked at, first of all what one drives", () => {
+  const own = structuredClone(pilot);
+  const wide = Object.entries(own.world!.site!.models!).find(([, lines]) =>
+    lines.some((l) => Number(l.split("|")[2]?.split(",")[0]) > 30),
+  )![0];
+  own.custom = [
+    {
+      name: "Rolling",
+      purpose: "A pile leans",
+      config: {
+        vehicle: "SedanBlue",
+        pieces: ["ParasolCoral"],
+        houses: [wide],
+      },
+    },
+  ] as unknown as GameSpec["custom"];
+  const stars = new Map(starsOf(own).map((s) => [s.name, s]));
+  assert.equal(stars.get("SedanBlue")?.close, "inside");
+  assert.match(
+    stars.get("ParasolCoral")?.used ?? "",
+    /Rolling uses it as pieces/,
+  );
+  // A house along the way belongs to the place.
+  assert.ok(!/Rolling/.test(stars.get(wide)?.used ?? ""));
+});
+
 test("a finished game passes, a car of blocks is a prototype", () => {
   assert.deepEqual(roughThings(pilot), []);
   const found = roughThings(draft("OwnCar", "CarWheel", "CoffeeCup"));
