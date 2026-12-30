@@ -231,6 +231,7 @@ function S:Start()
 				local kind = S.rules.find(S.cfg.kinds, name)
 				if kind then
 					v = build(kind)
+					v.model:SetAttribute("Of", p.Name)
 					bodies[p] = v
 				end
 			end

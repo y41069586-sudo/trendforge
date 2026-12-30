@@ -113,6 +113,17 @@ if systems["player/creature"] then
 			see(v, root.CFrame)
 		end
 		judge(creature.bodies[p])
+		-- What frees the view of the camera must not take one's own body for a wall.
+		-- From near by it fades on purpose, from where a camera stands it is there.
+		local v = creature.bodies[p]
+		for _, way in { V.new(0, 0.3, 1), V.new(1, 0.1, 0.4) } do
+			world.workspace.CurrentCamera.CFrame = C.lookAt(at + way.Unit * (v.reach * 2 + 6), at)
+			world.run(0.4)
+			for _, part in v.model:GetDescendants() do
+				local veil = if part:IsA("BasePart") then part.LocalTransparencyModifier or 0 else 0
+				assert(veil < 0.05 or veil == 1, `{kind.name}: its own body turns to glass before the camera`)
+			end
+		end
 	end
 end
 -- Whoever walks around by themselves: every body named in the settings of a system.

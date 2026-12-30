@@ -41,11 +41,26 @@ local function through(part: BasePart, a: Vector3, b: Vector3): boolean
 	end
 	return slab(p.X, way.X, half.X) and slab(p.Y, way.Y, half.Y) and slab(p.Z, way.Z, half.Z)
 end
+-- The drawn body of an avatar that is played as an animal (player/creature).
+local function body(own: Instance): Instance?
+	local all = workspace:FindFirstChild("Creatures")
+	for _, one in if all then all:GetChildren() else {} do
+		if one:GetAttribute("Of") == own.Name then
+			return one
+		end
+	end
+	return nil
+end
 function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 	local over: { [BasePart]: boolean } = {}
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
+	-- Who plays an animal wears its body, that is no thing in the way.
+	local worn = body(own)
 	local skip: { Instance } = { own }
+	if worn then
+		table.insert(skip, worn)
+	end
 	for _ = 1, 6 do
 		params.FilterDescendantsInstances = skip
 		local hit = workspace:Raycast(head, eye - head, params)
@@ -77,7 +92,7 @@ function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 		if not model.Parent or not root then
 			loose[model] = nil
 			continue
-		elseif model:IsDescendantOf(own) then
+		elseif model == worn or model:IsDescendantOf(own) then
 			continue
 		end
 		local all: { Instance }? = nil
@@ -108,17 +123,19 @@ function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 	end
 	-- The back of a friend right before the lens fills it the same way.
 	for _, p in Players:GetPlayers() do
-		local body = p.Character
-		local root = body and body.PrimaryPart
-		if not body or not root or body == own then
+		local who = p.Character
+		local root = who and who.PrimaryPart
+		if not who or not root or who == own then
 			continue
 		end
 		local off = root.Position - eye
 		local before = off:Dot(-way.Unit)
 		if before > 0 and before < math.min(long - 2.5, 6) and (off + way.Unit * before).Magnitude < 3 then
-			for _, one in body:GetDescendants() do
-				if one:IsA("BasePart") then
-					over[one] = true
+			for _, all in { who, body(who) } :: { any } do
+				for _, one in all:GetDescendants() do
+					if one:IsA("BasePart") then
+						over[one] = true
+					end
 				end
 			end
 		end
@@ -130,7 +147,7 @@ function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 		local before = (part.Position - eye):Dot(ahead) > 0
 		-- A lamp is solid too, but it hangs higher than anybody reaches and is small.
 		local hangs = part.Position.Y > head.Y + 2 and part.Size.Magnitude < 8
-		if before and (not part.CanCollide or hangs) and part.Transparency < 1 and part.Position.Y > head.Y and not part:IsDescendantOf(own) then
+		if before and (not part.CanCollide or hangs) and part.Transparency < 1 and part.Position.Y > head.Y and not part:IsDescendantOf(own) and not (worn and part:IsDescendantOf(worn)) then
 			over[part] = true
 			for _, mesh in S.figures:Dressed(part) do
 				over[mesh] = true
