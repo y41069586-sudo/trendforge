@@ -15,6 +15,7 @@ import {
   type Things,
   type Turn,
 } from "./bench.ts";
+import type { Bet } from "./bets.ts";
 import { judged, type Played } from "./fun.ts";
 import type { GameSpec } from "./spec.ts";
 import type { Visit } from "./stranger.ts";
@@ -92,7 +93,11 @@ const look = {
   at: "Hall/Desk",
   phone: false,
 } as const;
-async function work(turns: Turn[], more: Partial<Hands> = {}) {
+async function work(
+  turns: Turn[],
+  more: Partial<Hands> = {},
+  bets: Bet[] = [],
+) {
   const dir = mkdtempSync(join(tmpdir(), "bench-"));
   const asked: Record<string, unknown>[] = [];
   const shots: string[][] = [];
@@ -135,6 +140,7 @@ async function work(turns: Turn[], more: Partial<Hands> = {}) {
         dir,
         said: ["a small plane"],
         idea: "a plane",
+        bets,
         ask: async (data) => {
           asked.push(data as Record<string, unknown>);
           return turns[asked.length - 1];
@@ -380,6 +386,38 @@ test("versions play against each other and only the taken one is kept", async ()
   );
   assert.equal(r.spec.world!.rooms[0].area!.color, "00aa00");
   assert.equal(r.felt!.weak.length, 0);
+});
+test("every test is laid beside what was bet on before the building", async () => {
+  const bet: Bet = {
+    measure: "attention",
+    value: 40,
+    because: "Whoever listens keeps the load, the others start again",
+    otherwise: "Pay a third more for a load that was never dropped",
+  };
+  const r = await work(
+    [
+      turn({
+        steps: [
+          look,
+          { do: "edit", edits: [{ at, what: "Lohn", set: "00aa00" }] },
+          { do: "test" },
+        ],
+      }),
+      turn({ done: true }),
+    ],
+    {
+      feel: async (_place, s) =>
+        played(3, s.world?.rooms[0].area?.color === "00aa00" ? 1 : 2.4),
+    },
+    [bet],
+  );
+  const { played: first } = r.asked[0] as { played: { bets: string[] } };
+  assert.match(first.bets[0], /bet on attention is lost.*20 came out/);
+  assert.match(
+    (r.asked[1] as { facts: string[] }).facts.join(),
+    /gone: The bet on attention is lost/,
+  );
+  assert.equal(r.felt!.settled![0].kept, true);
 });
 test("a changed rule has to be played before anybody is content", async () => {
   const id = spec.systems[0].id;

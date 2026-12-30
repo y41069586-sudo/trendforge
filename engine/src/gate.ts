@@ -11,6 +11,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { z } from "zod";
 import type { Bar } from "./bar.ts";
+import { type Bet, held } from "./bets.ts";
 import type { Concept } from "./concept.ts";
 import { roughThings } from "./detail.ts";
 import { closeShots, photograph, type Picture, type Shot } from "./eyes.ts";
@@ -388,7 +389,14 @@ export function judge(
       ? {
           // One small thing may stay open, what kills the fun may not.
           holds: badness(counted.played.weak) < 4,
-          because: tellFelt(counted.played.felt),
+          because: [
+            tellFelt(counted.played.felt),
+            ...(counted.played.settled?.length
+              ? [
+                  `${counted.played.settled.filter((s) => s.kept).length} of ${counted.played.settled.length} bets from before the building held`,
+                ]
+              : []),
+          ].join("; "),
           change:
             badness(counted.played.weak) < 4
               ? []
@@ -478,6 +486,8 @@ export async function goThrough(
     scenario?: string;
     tried?: string;
     fine?: string[];
+    /** What the blueprint bet on before anything was built. */
+    bets?: readonly Bet[];
   },
   round: number,
 ): Promise<Passed> {
@@ -509,8 +519,14 @@ export async function goThrough(
   if (!broken)
     played = await o
       .local("gate-tempers", async () =>
-        feltBy(
-          await playFun(game.place, game.spec, { minutes: 5, follow: visits }),
+        held(
+          feltBy(
+            await playFun(game.place, game.spec, {
+              minutes: 5,
+              follow: visits,
+            }),
+          ),
+          game.bets,
         ),
       )
       .catch(() => undefined);

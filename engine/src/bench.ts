@@ -37,6 +37,7 @@ import {
 } from "./fun.ts";
 import { rojoGate } from "./gates.ts";
 import { runsOf } from "./moments.ts";
+import { type Bet, held } from "./bets.ts";
 import { type Lesson, lessonsFor, Said } from "./lessons.ts";
 import type { GameSpec } from "./spec.ts";
 
@@ -404,6 +405,8 @@ export type Desk = {
   wanted?: string[];
   /** What it was like to play it, before anybody touched it. */
   played?: Played;
+  /** What the blueprint bet on, every test is laid beside it. */
+  bets?: readonly Bet[];
   rounds?: number;
   start?: Look[];
 };
@@ -430,7 +433,12 @@ const places = (all: Things) =>
 
 /** Works on a game until the director is content or the rounds are over. */
 export async function workbench(o: Desk, start: GameSpec) {
-  const { hands, dir } = o;
+  const { dir } = o;
+  const { feel } = o.hands;
+  const hands: Hands = {
+    ...o.hands,
+    ...(feel ? { feel: async (...at) => held(await feel(...at), o.bets) } : {}),
+  };
   mkdirSync(dir, { recursive: true });
   const rounds = o.rounds ?? maxRounds;
   const diary: Entry[] = [];

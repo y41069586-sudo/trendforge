@@ -107,3 +107,9 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Jetzt hat jedes Bein ein Knie, ein stehender Fuß bleibt stehen, schneller heißt größere Schritte, und beim Drehen auf der Stelle treten die Füße mit. Räder drehen sich genau um den gefahrenen Weg.
 - Die KI beschreibt vor dem Zeichnen, wie das Echte losgeht, dreht, stoppt, trägt und scheitert. Fehlt das oder steht dort nur „bewegt sich realistisch“, kommt der Bauplan zurück.
 - Jeder Bau lässt alles mit Beinen laufen und fällt durch, wenn etwas in einem Stück rutscht.
+
+## Wetten auf den Spaß (30.12.)
+
+- Wunsch: „Wie die herausfinden, wie sie es bauen sollen und wie es den Usern Spaß macht.“
+- Vorher maß das Labor erst am fertigen Spiel, ob etwas nicht stimmt. Jetzt sagt die KI vor dem Bauen, was herauskommen soll, zum Beispiel „Wer aufpasst, kommt ein Drittel weiter, weil Erwischte ihre Ladung verlieren“.
+- Danach liegt beides nebeneinander. Verliert die KI eine Wette, wird die Spielregel geändert, nie die Wette. Wetten, die niemand verlieren kann, kommen zurück.

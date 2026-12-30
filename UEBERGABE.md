@@ -7,7 +7,7 @@
 
 Fertig: das **Spiel-Labor** (`src/fun.ts`, `engine/README.md` unter „Playing it“) und das **Gedächtnis** (`src/lessons.ts`, `npm run learn`). Ein Spiel von Hand messen: Spec mit `writeProject` + `rojoGate` bauen, dann `playFun(<game.rbxlx>, spec, { minutes: 3 })`, dauert 1,5 bis 4 Minuten.
 
-**Bewegung vorausdenken** (`src/motion.ts`, `world/gait`, `scripts/check-walk.luau`): fertig, Anlass war „die Ameise trampelt nur“. Ursache war größer: Der Bau schmolz jeden Körper aus Teilen zu einem starren Stück, Beine konnten sich im Spiel nie bewegen. Jetzt Glied für Glied (`craftLimbs`, `craftRolling` in `src/craft.ts`). **Als Nächstes:** Die KI legt schon vor dem Bauen fest, woran man den Spaß später misst (Feld im Konzept, Vergleich mit den Zahlen aus dem Labor).
+**Bewegung vorausdenken** (`src/motion.ts`, `world/gait`, `scripts/check-walk.luau`): fertig, Anlass war „die Ameise trampelt nur“. Ursache war größer: Der Bau schmolz jeden Körper aus Teilen zu einem starren Stück, Beine konnten sich im Spiel nie bewegen. Jetzt Glied für Glied (`craftLimbs`, `craftRolling` in `src/craft.ts`). **Wetten auf den Spaß** (`src/bets.ts`): Im Bauplan sagt die KI vorher, an welchen Zahlen man den Spaß sehen wird, das Labor legt das Ergebnis daneben. Noch kein neues Spiel wurde damit von Anfang an gebaut. **Als Nächstes:** genau das einmal tun, und die Versuche der Regie (`try`) schneller machen.
 
 **Geparkt: Don't Wake The House.** Der Owner hat es gewählt (jedes Möbel ein Wesen, alles allein tragbar, am Laster aufwachen, Ende bei Sonnenaufgang). Der Kern liegt in `engine/concepts/beweis/haus/kern/spec.json`. Ausbau, Film und Kritiker erst, wenn er es will. Rückfragen immer **ihm** stellen, nie selbst beantworten.
 

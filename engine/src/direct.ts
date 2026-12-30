@@ -70,6 +70,7 @@ export async function direct(
         ...(sheet ? { sheet } : {}),
         ...(ask?.length ? { wanted: ask } : {}),
         ...(played ? { played } : {}),
+        bets: design.blueprint?.bets,
         ...(rounds ? { rounds: go ? Math.min(3, rounds) : rounds } : {}),
         hands: {
           ...hands,

@@ -58,6 +58,7 @@ import { adopt, measureWorld, readScene } from "./measure.ts";
 import { pictures } from "./world-pictures.ts";
 import type { Findings } from "./research.ts";
 import { canSee, afterLook, photograph, shotsOf, type Looked } from "./eyes.ts";
+import { held } from "./bets.ts";
 import { judged, playFun, reportOf } from "./fun.ts";
 import { afterPlay, cure, playTen, reviewVisits } from "./stranger.ts";
 import { reviewWorld, type Finding as WorldFinding } from "./world-review.ts";
@@ -1573,7 +1574,10 @@ export async function generate(
           // It hears what it was like to play, not only how it looks.
           const checked = spec;
           const felt = await local("tempers", async () =>
-            judged(await playFun(build.placeFile!, checked, { minutes: 3 })),
+            held(
+              judged(await playFun(build.placeFile!, checked, { minutes: 3 })),
+              design!.blueprint?.bets,
+            ),
           ).catch((e: unknown) => {
             pending.push(
               "Nobody of different temper could play it: " +
@@ -1721,6 +1725,7 @@ export async function generate(
                 ? { tried: tellNumbers(studio.take.numbers) }
                 : {}),
               ...(design.fine ? { fine: design.fine } : {}),
+              bets: design.blueprint?.bets,
             },
             gated.length + 1,
           );

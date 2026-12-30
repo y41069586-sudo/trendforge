@@ -104,6 +104,7 @@ import {
 } from "./story.ts";
 import { readIdea } from "./interview.ts";
 import { creatureOf, isLittle } from "./who.ts";
+import { Bet, betRule, betting, reviewBets } from "./bets.ts";
 import { Motion, motionHow, reviewMotion, stilts } from "./motion.ts";
 import { World } from "./world.ts";
 import { roleSchema } from "./agents.ts";
@@ -291,6 +292,13 @@ export const Blueprint = z.strictObject({
     .default([])
     .describe("What no system and no ability brings. Another agent writes it"),
   numbers: Numbers,
+  bets: z
+    .array(Bet)
+    .max(6)
+    .default([])
+    .describe(
+      "By which numbers one will see that it is fun, said before it is built",
+    ),
   steps: z
     .array(
       z.strictObject({
@@ -884,6 +892,7 @@ const rules = [
   "Take what the library has with its real config. What is missing is written as an ability by a colleague who does not know the concept as well as you: describe it exactly, without names or places of this game, so it fits other games too. What only this game has goes into tune.",
   "If the idea says who one IS (an ant, a shark, a toaster), player/creature is in systems with that model, its limbs named as far as they are known. Everybody sees and plays the creature, never a Roblox figure in its place.",
   "motion comes before anything is drawn: watch the real thing in your mind, foot by foot, and go one step further than walking. How does it set off, get round, stop, what does a load, a slope or a wall do to it, where does it fail and how does one see that coming? What only slides along or tramples on the spot looks broken, however good its model is.",
+  betRule,
   "Areas get short ids without spaces. If tune names areas, use exactly the ids of ground.draw.",
   "Numbers are a design of their own: how long a round takes, what it brings, how far the next goal is. The engine plays seven days with them. Every number has to stand somewhere in the game.",
   "More than one thing to do: ui/guide stands in systems with calls. Every thing that does not lie on the first way gets its spot, a line in the words of this world and the second of play after which it calls whoever has not found it. The first new thing comes within the second minute, then one at least every two minutes.",
@@ -948,6 +957,8 @@ export function blueprintRequest(
       })),
       more: "search_library with an exact id returns the config and methods of a system.",
     },
+    // What can be measured afterwards.
+    betting: betting(),
     look: moodOf(concept, o.sheet).style,
     ...(o.sheet ? { sheet: pageOf(o.sheet) } : {}),
     ...(o.lost ? { built: o.lost } : {}),
@@ -983,7 +994,7 @@ function levelRequest(
         }
       : {}),
     ...(storyMap(b.systems) ? { story: storyMap(b.systems) } : {}),
-    ...(b.motion.length ? { motion: b.motion } : {}),
+    ...(b.motion?.length ? { motion: b.motion } : {}),
     ...(steps.length
       ? {
           steps: steps.map((s) => ({
@@ -1010,7 +1021,7 @@ function levelRequest(
       "Draw the thing, not a sign for it: a bottle has body, neck, stopper and label, a shoe toe, shaft, heel and sole, a chair legs, rungs and a back that leans. A row of equal boxes on a shelf is no goods. Things of one kind differ in form, size and colour, gaps belong to it.",
       "Never paint bars that pretend to be writing. What carries words gets them through sign: up to 24 letters on the front of the first line of the model, so that line is the board, clearly wider than high.",
       "A figure is 5 studs tall and 4 wide. A seat has a seat to sit on, a door is 7 high, a counter 4. What turns or flies carries cabins, benches, handles, never bare balls or plates.",
-      ...(b.motion.length ? [motionHow] : []),
+      ...(b.motion?.length ? [motionHow] : []),
       "At night light makes the place: lamps, windows and signs with a Neon part get shine, the studs they light around them. Pools of light with dark between them, brightest where players should go.",
       "No wall shows an empty square of 9 studs, also not at its side or back: windows with frames and sills, beams, shelves, posters, plants. Every building has a path to its door and within 9 studs what its people use: fence, bench, crates, lamp, garden.",
       "People, animals and small stories bring a place to life. Shops and stands carry a name through sign.",
@@ -1067,7 +1078,7 @@ function thingsRequest(
     draw: b.ground.from === "own" ? b.ground.draw : b.ground.sentence,
     look: c.look,
     ...wanted,
-    ...(b.motion.length ? { motion: b.motion } : {}),
+    ...(b.motion?.length ? { motion: b.motion } : {}),
     alsoThere: drawn,
     learned: verdictsFor("things"),
     ...craftFor("things", said),
@@ -1616,6 +1627,10 @@ export async function designGame(
             seen.blueprint.motion,
             seen.blueprint.systems.map((s) => s.id),
           ),
+          ...reviewBets(seen.blueprint.bets, {
+            mood: concept.mood,
+            systems: seen.blueprint.systems.map((s) => s.id),
+          }),
         );
       return seen;
     },
@@ -1647,7 +1662,7 @@ export async function designGame(
           ? [
               ...reviewWorn(o.sheet!, trial.spec),
               ...stiff(trial.spec),
-              ...stilts(trial.spec, b.motion),
+              ...stilts(trial.spec, b.motion ?? []),
               ...hollow(trial.spec),
             ]
           : []),
@@ -1710,7 +1725,9 @@ export async function designGame(
         tune: m.tune,
         scenarios: m.scenarios,
         look: dressed(o).look,
-        ...(b.motion.length ? { motion: b.motion } : {}),
+        ...(b.motion?.length ? { motion: b.motion } : {}),
+        // Whoever writes the rules knows what they have to bring about.
+        ...(b.bets?.length ? { bets: b.bets } : {}),
         note: "Offer every key of tune with a value that works in any game, the values here are those of this game. Name scenarios exactly like these, they prove the concept. The first game runs with the values here, the second with yours.",
       };
     },
@@ -1749,7 +1766,7 @@ export async function designGame(
     idea: pointsOf(concept),
     look: dressed(o).look,
     ...(o.steps ? { steps: o.steps.steps } : {}),
-    ...(b.motion.length ? { motion: b.motion } : {}),
+    ...(b.motion?.length ? { motion: b.motion } : {}),
   };
   const room: Room = { idea, dir: o.dir, ask: o.ask, until };
   if (o.eyes && !o.photos) {

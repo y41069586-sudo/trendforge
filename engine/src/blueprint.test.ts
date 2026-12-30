@@ -280,9 +280,21 @@ test("a refused map goes back in the short words it was written in", async () =>
       build: "test",
       ask: async (role: string, request: unknown) => {
         if (role === "lead")
-          return JSON.parse(
-            readFileSync(join(hit, "spiele/egg-up/blueprint.json"), "utf8"),
-          );
+          return {
+            ...JSON.parse(
+              readFileSync(join(hit, "spiele/egg-up/blueprint.json"), "utf8"),
+            ),
+            // Older than the bets, which every new blueprint has to make.
+            bets: [
+              { measure: "first", value: 15 },
+              { measure: "choice", value: 2 },
+              { measure: "answers", value: 8 },
+            ].map((b, i) => ({
+              ...b,
+              because: `Rule ${i + 1}: every throw lands and pays by its height`,
+              otherwise: `Let throw ${i + 1} land sooner and pay more`,
+            })),
+          };
         // What the plan only names is drawn place by place, those answers are fine.
         const { things } = request as { things?: { name: string }[] };
         if (things)

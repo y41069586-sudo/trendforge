@@ -15,6 +15,7 @@ import {
   type Visit,
   visit,
 } from "./stranger.ts";
+import type { Settled } from "./bets.ts";
 import type { Lesson, Said } from "./lessons.ts";
 import type { GameSpec } from "./spec.ts";
 
@@ -294,10 +295,17 @@ export function storyOf(v: Visit, most = 60): string[] {
     .slice(0, most + 20)
     .map(({ l }) => l);
 }
-export type Played = { party: Party; felt: Felt; weak: Weak[] };
+export type Played = {
+  party: Party;
+  felt: Felt;
+  weak: Weak[];
+  /** What was bet on before the building, and what came out (bets.ts). */
+  settled?: Settled[];
+};
 /** What a designer gets to read about it. */
-export const reportOf = ({ party, felt, weak }: Played) => ({
+export const reportOf = ({ party, felt, weak, settled }: Played) => ({
   numbers: tellFelt(felt),
+  ...(settled?.length ? { bets: settled.map((s) => s.text) } : {}),
   weak: weak.map((w) => w.text),
   careful: party.careful[0] ? storyOf(party.careful[0]) : [],
   careless: party.hasty[0] ? storyOf(party.hasty[0], 30) : [],
