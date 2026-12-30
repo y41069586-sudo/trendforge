@@ -526,6 +526,27 @@
       "rule": "Everybody one sees is sculpted as one body with a face and clothes, also those who only wait, sit or walk past. Nobody is put together from balls and tubes because they are not the star.",
       "for": ["things", "critic"],
       "check": "people drawn out of balls and tubes for the code of a game are sculpted"
+    },
+    {
+      "id": "the-hunter-is-seen",
+      "said": "The first time the watchman caught me I saw no watchman, only red and then the dark. Before that his black sleeve filled my whole view.",
+      "rule": "Whoever is caught looks the hunter in the face for a moment before anything goes dark, and a body never stands inside the eye of the player.",
+      "for": ["things", "critic"],
+      "check": "a body never fills the eye of whoever it hunts"
+    },
+    {
+      "id": "one-warning-at-a-time",
+      "said": "The task flipped between run and hide while I was hiding, and the same warning stood four times over the scene.",
+      "rule": "One sentence at a time says what to do now. A new warning takes the place of the old one, nothing contradicts the board and nothing is said twice.",
+      "for": ["map", "critic"],
+      "check": "words that stand on a board already are not said again"
+    },
+    {
+      "id": "one-name-everywhere",
+      "said": "The sign at the gate says One Last Round, the loading screen says Letzte Runde.",
+      "rule": "A game has one name, in the language players read, on the sign, the start screen and every loading screen.",
+      "for": ["concept", "critic"],
+      "check": "two pictures of its own go into the game and keep what was set"
     }
   ]
 }

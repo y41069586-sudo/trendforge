@@ -69,3 +69,11 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Ein verspätetes Bild wird noch einmal gezeichnet und ist nie ein Fehler des Spiels. Vorher ging die Ameise deswegen zurück an den Architekten.
 - Wird eine Textliste bei einer Reparatur länger, meldet die Prüfung das. Vorher blieb der Sturm im Restaurant stumm.
 - Am Anfang steht nur eine Anweisung auf dem Schild, Alarme warten auf den ersten Versuch. In engen Räumen macht der eigene Körper Platz.
+
+## Vier fertige Spiele und zwanzig Rechner (30.12.)
+
+- Modellierte Menschen haben Knie: Sie sitzen auf Hockern, laufen und schauen einen an. Vorher standen die Gäste steif im Mantel vor dem Hocker.
+- Wen der Jäger fängt, der sieht ihm ins Gesicht. Vorher wurde es nur rot, oder ein schwarzer Ärmel füllte das ganze Bild.
+- Es spricht immer nur eine Warnung, und niemand redet in den Titel hinein.
+- Ein Spiel heißt überall gleich. Auf dem Schild stand Englisch, beim Laden Deutsch.
+- Filme zeichnen zwanzig kostenlose GitHub-Rechner zugleich, statt Stunden auf einem (`.github/workflows/engine-film.yml`, Start über `film-job.json`).
