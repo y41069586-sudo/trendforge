@@ -671,14 +671,14 @@ for _, rig in if people and kit and own then people.rigs else {} do
 	end
 	tiny:ScaleTo(1)
 	world.run(0.1)
-	local widest = 0
+	local large = 0
 	for _, part in tiny:GetDescendants() do
 		if part:IsA("MeshPart") then
-			widest = math.max(widest, part.Size.X, part.Size.Y, part.Size.Z)
+			large = math.max(large, part.Size.X, part.Size.Y, part.Size.Z)
 		end
 	end
 	tiny:Destroy()
-	assert(widest < people:Span(rig.name) * 1.5 + 1, `{rig.name} is {math.floor(widest)} studs large after it was small`)
+	assert(large < people:Span(rig.name) * 1.5 + 1, `{rig.name} is {math.floor(large)} studs large after it was small`)
 	break
 end
 if client.no_meshes and shelf then
