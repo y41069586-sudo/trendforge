@@ -368,6 +368,8 @@ test("every scenario is shown in a game nobody has played yet", () => {
         "act:12@18",
         "film:1@5",
         "hands:1",
+        "played:4",
+        "played:12",
       ].map(m),
     ).map((g) => g.map((x) => x.moment)),
     [
@@ -376,8 +378,23 @@ test("every scenario is shown in a game nobody has played yet", () => {
       ["act:9@4"],
       ["film:1@5"],
       ["hands:1"],
+      ["played:4", "played:12"],
     ],
   );
+});
+test("a mechanic nobody knows is looked at while somebody plays it", () => {
+  const names = (s: GameSpec) =>
+    shotsOf(s)
+      .map((x) => x.name)
+      .filter((n) => n.startsWith("played-"));
+  const plain = structuredClone(spec);
+  plain.systems = plain.systems.filter((s) => s.id !== "player/launch");
+  plain.world = { rooms: [] } as unknown as GameSpec["world"];
+  plain.scenarios = [];
+  plain.custom = [];
+  assert.deepEqual(names(plain), []);
+  plain.custom = [{ name: "Load" } as GameSpec["custom"][number]];
+  assert.equal(names(plain).length, 5);
 });
 
 test("a late camera is asked again and never held against the game", async () => {

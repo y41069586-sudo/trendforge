@@ -228,6 +228,10 @@ function darkShots(spec: GameSpec): Shot[] {
 }
 const dim = 0.7;
 
+/** Whether the game stands on a mechanic of its own. */
+const invented = (spec: GameSpec) =>
+  !!spec.world && !!spec.custom?.length && !spec.systems.some((s) => s.id === "player/launch");
+
 /** What somebody has to have seen of a game before it is handed over. */
 export function shotsOf(spec: GameSpec): Shot[] {
   const out: Shot[] = [
@@ -310,6 +314,20 @@ export function shotsOf(spec: GameSpec): Shot[] {
         name: "act-" + tenths,
         shows: `What players do here ("${spec.scenarios![n].name}"), ${when}`,
         moment: `act:${n + 1}@${tenths}`,
+      });
+  // A thing this game invented is only seen while somebody plays it.
+  if (invented(spec) && !out.some((s) => /^(?:act-|at-|touch-)/.test(s.name)))
+    for (const [second, asks] of [
+      [4, "does one see at once what to do"],
+      [12, "has the first thing worked out"],
+      [24, "is it getting better or worse, and does one see it"],
+      [40, "what the title promises has to be here to see by now, big and in the middle"],
+      [60, "a second round has to look as complete as the first"],
+    ] as const)
+      out.push({
+        name: `played-${second}`,
+        shows: `Somebody who has never seen the game plays it, ${second} seconds after they came: ${asks}`,
+        moment: `played:${second}`,
       });
   if (spec.systems.some((s) => s.id === "player/launch") && zones.length) {
     const some = [
@@ -408,7 +426,9 @@ export async function photograph(
   let broken = "";
   const queue = groups.map((group, i) => async () => {
     const base = join(dir, `run${i}.json`);
-    const played = group[0].moment.startsWith("hands:");
+    const told = group[0].moment.startsWith("hands:");
+    const alone = group[0].moment.startsWith("played:");
+    const played = told || alone;
     const reel = join(dir, `run${i}`);
     if (played) {
       rmSync(reel, { recursive: true, force: true });
@@ -416,7 +436,20 @@ export async function photograph(
     }
     await run(
       "lune",
-      played
+      alone
+        ? [
+            "run",
+            "scripts/stranger.luau",
+            place,
+            "2",
+            "follow",
+            "1",
+            "0",
+            "film",
+            reel,
+            "moments:" + group.map((s) => s.moment.split(":")[1]).join(","),
+          ]
+        : told
         ? [
             "run",
             "scripts/check-story.luau",

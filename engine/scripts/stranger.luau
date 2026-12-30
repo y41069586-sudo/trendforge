@@ -11,7 +11,7 @@
 	what a warning says, "hasty" never listens to any, "follow" is in between.
 
 	  lune run scripts/stranger.luau <game.rbxlx> [minutes] [follow|wander|careful|hasty] [seed] [friends]
-	  … [friends] film <folder> <from-to,from-to>
+	  … [friends] film <folder> <from-to,from-to>     or moments:<second>,<second>
 
 	It writes down when something happens for the FIRST time, because that is what
 	keeps a stranger playing: a new goal, a new place, a purchase, a new message.

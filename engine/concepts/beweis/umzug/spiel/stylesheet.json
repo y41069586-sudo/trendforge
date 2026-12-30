@@ -1,0 +1,200 @@
+{
+ "idea": "Ein kleiner gelber Laster von hinten, darauf ein Turm aus Sofa, Wanne und Stehlampe, höher als die ersten Balkone, schief über einer steilen Gasse, die geradewegs ins Meer zu fallen scheint.",
+ "shapes": {
+  "kind": "crooked",
+  "how": "Häuser stehen schmal und hoch, jede Fassade kippt ein bis drei Grad zur Straße, kein Dach ist gleich hoch. Möbel sind dick gepolstert und kurzbeinig, der Laster ist kurz, rund und breit. Ecken sind gebrochen, Bretter daumendick.",
+  "never": "Glatte Hochhäuser mit geraden Fensterreihen oder dünne, scharfkantige Möbel"
+ },
+ "colours": [
+  {
+   "hex": "#ffc21a",
+   "name": "Laster-Gelb",
+   "job": "Nur die Laster der Spieler: Wo es gelb ist, sitzt jemand am Steuer"
+  },
+  {
+   "hex": "#ff6f59",
+   "name": "Haus-Koralle",
+   "job": "Von hier kommt etwas geflogen: Balkone, die gleich werfen, und der Rand ihres Schattens"
+  },
+  {
+   "hex": "#2a9fd6",
+   "name": "Meer-Blau",
+   "job": "Das Ziel: Meer, Platz am Hafen, Fahne und Tür des eigenen Hauses"
+  }
+ ],
+ "quiet": [
+  {
+   "hex": "#e9dcc0",
+   "name": "heller Putz"
+  },
+  {
+   "hex": "#c9bda6",
+   "name": "Pflasterstein"
+  },
+  {
+   "hex": "#8fa98a",
+   "name": "alte Fensterläden"
+  },
+  {
+   "hex": "#7d6a5c",
+   "name": "Holzbalken im Schatten"
+  }
+ ],
+ "materials": [
+  {
+   "what": "Fahrbahn aus großen Steinen",
+   "roblox": "Cobblestone",
+   "wear": "Zwei glatt gefahrene Spuren in der Mitte, am Rand Moos, in jeder Kurve dunkle Bremsstreifen"
+  },
+  {
+   "what": "Hauswände",
+   "roblox": "Plaster",
+   "wear": "Putz ist an den Ecken abgestoßen, wo früher schon Schränke hängen geblieben sind"
+  },
+  {
+   "what": "Balkone und Geländer",
+   "roblox": "Wood",
+   "wear": "Oben auf dem Geländer blank gescheuert von allem, was darüber geschoben wurde"
+  },
+  {
+   "what": "Sofas und Matratzen",
+   "roblox": "Fabric",
+   "wear": "Eine Delle in der Mitte, ein Knopf fehlt, Flicken in anderer Farbe"
+  },
+  {
+   "what": "Laster",
+   "roblox": "Metal",
+   "wear": "Dicker gelber Lack, an den Bordwänden Kratzer bis aufs Blech von jeder harten Landung"
+  }
+ ],
+ "light": {
+  "from": "Tiefe Sonne von links hinten über den Dächern, Meer und Pflaster werfen warmes Licht zurück",
+  "always": "Die Fahrbahn vor dem Laster und jeder Schatten, der gleich ein Möbelstück wird",
+  "never": "Die engen Seitengassen zwischen den Häusern, dort fährt niemand hinein",
+  "preset": "vivid",
+  "brightness": 1.35,
+  "fog": 0.12,
+  "tint": "#fff4e2"
+ },
+ "hero": {
+  "what": "Der gelbe Umzugslaster mit seinem Möbelturm",
+  "outline": "Unten eine kurze runde Kiste auf vier dicken Rädern, darüber ein schiefer Turm aus Lehnen, Beinen und einer Lampe, dreimal so hoch wie das Führerhaus",
+  "seen": "Von schräg hinten, er füllt ein Drittel der Bildhöhe, der Turm fast den Rest"
+ },
+ "screen": {
+  "thing": "Umzugskartons: Schilder aus Pappe, mit dickem Filzstift beschriftet und mit gelbem Klebeband befestigt",
+  "title": "LuckiestGuy",
+  "body": "FredokaOne",
+  "panel": "#d9a566",
+  "ink": "#311e11",
+  "edge": "#fff3d6",
+  "corner": 6,
+  "outline": 3,
+  "lettering": 2,
+  "solid": 1,
+  "depth": 5,
+  "gloss": 0,
+  "variety": 0.4,
+  "caps": false,
+  "presence": "normal",
+  "frame": "tag",
+  "catalog": "cards",
+  "surface": "none",
+  "material": "paper",
+  "numbers": "top",
+  "buttons": "right"
+ },
+ "motion": {
+  "kind": "springy",
+  "how": "Alles Schwere sackt erst ein und federt dann nach. Der Turm antwortet immer eine halbe Sekunde nach dem Laster. Kaputtes fliegt in großen Stücken weg und liegt schnell still."
+ },
+ "sound": {
+  "ground": "Räder rumpeln über Pflaster, Möwen, irgendwo ein Radio auf einem Fensterbrett",
+  "five": [
+   {
+    "when": "Ein Möbelstück landet auf dem Laster",
+    "how": "Dumpfer Rums, dann ächzen die Federn, Schweres klingt tiefer"
+   },
+   {
+    "when": "Der Turm neigt sich",
+    "how": "Holz knarrt immer höher, je näher er am Kippen ist"
+   },
+   {
+    "when": "Etwas fällt auf die Straße",
+    "how": "Kurze Stille, dann Bretterkrachen und eine einzelne springende Feder"
+   },
+   {
+    "when": "Jemand wirft vom Balkon",
+    "how": "Ein Pfiff mit zwei Fingern, danach ein lang gezogenes Achtung"
+   },
+   {
+    "when": "Man rollt ins Ziel",
+    "how": "Handbremse ratscht, ein Stück nach dem anderen klingelt wie eine alte Kasse"
+   }
+  ],
+  "silence": "In der halben Sekunde, in der das oberste Stück schon in der Luft ist und noch nicht aufgeschlagen, setzt das Rumpeln der Räder aus"
+ },
+ "traces": [
+  {
+   "where": "Unter dem ersten Balkon",
+   "thing": "SplitPianoStool",
+   "what": "Ein zerbrochener Klavierhocker, daneben verstreute Notenblätter",
+   "who": "Gestern ist der Umzug vom Musiklehrer schiefgegangen"
+  },
+  {
+   "where": "In der Haarnadelkurve",
+   "thing": "SofaCushionPile",
+   "what": "Ein Haufen Sofakissen an der Hauswand, alle platt gedrückt",
+   "who": "Die Nachbarn polstern die Ecke, seit der dritte Laster dagegen gerollt ist"
+  },
+  {
+   "where": "An einer Hauswand",
+   "thing": "ScrapedDoorFrame",
+   "what": "Ein Türrahmen mit gelben Lackspuren auf Lasterhöhe",
+   "who": "Jemand hat hier zu knapp gelenkt"
+  },
+  {
+   "where": "Am Start",
+   "thing": "TapeRollCrate",
+   "what": "Eine Kiste mit Klebeband, Filzstift und einem halben Brötchen",
+   "who": "Der Chef vom Umzug war gerade noch hier"
+  },
+  {
+   "where": "Am Hafenplatz",
+   "thing": "OldBathtubPlanter",
+   "what": "Eine alte Badewanne voller Blumen",
+   "who": "Sie kam ohne Füße unten an, wegwerfen wollte sie niemand"
+  }
+ ],
+ "views": [
+  {
+   "at": "Am Start hinter dem Laster",
+   "goal": "Die steile Gasse bis hinunter zum blauen Meer",
+   "calm": "Das helle leere Pflaster",
+   "front": "Die Ladefläche des eigenen Lasters mit Seilen am Rand",
+   "far": "Hafenplatz mit bunten Fahnen und Segelbooten"
+  },
+  {
+   "at": "Vor der ersten Kurve",
+   "goal": "Eine Frau, die einen Sessel über das Geländer schiebt",
+   "calm": "Die glatte cremefarbene Hauswand",
+   "front": "Der eigene Turm, der sich nach außen lehnt",
+   "far": "Dächer, die stufenweise tiefer liegen"
+  },
+  {
+   "at": "Am Hafenplatz",
+   "goal": "Das eigene Haus mit offener Vorderseite und den gelieferten Möbeln darin",
+   "calm": "Der leere Platz aus hellem Stein",
+   "front": "Der parkende Laster mit dem Rest des Turms",
+   "far": "Das Meer mit der tiefen Sonne"
+  }
+ ],
+ "never": [
+  "Fußgänger oder Tiere auf der Fahrbahn, die man überfahren könnte",
+  "Menschen, die beim Werfen selbst vom Balkon fallen",
+  "Möbel, die ohne Schatten und ohne Pfiff herunterkommen",
+  "Autorennen-Zeichen wie Karofahnen, Drehzahlmesser und Neonstreifen",
+  "Münzen, die über der Straße schweben",
+  "Pfeile, die in der Luft über Dingen hängen"
+ ]
+}

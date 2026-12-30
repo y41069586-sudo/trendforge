@@ -113,3 +113,9 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Wunsch: „Wie die herausfinden, wie sie es bauen sollen und wie es den Usern Spaß macht.“
 - Vorher maß das Labor erst am fertigen Spiel, ob etwas nicht stimmt. Jetzt sagt die KI vor dem Bauen, was herauskommen soll, zum Beispiel „Wer aufpasst, kommt ein Drittel weiter, weil Erwischte ihre Ladung verlieren“.
 - Danach liegt beides nebeneinander. Verliert die KI eine Wette, wird die Spielregel geändert, nie die Wette. Wetten, die niemand verlieren kann, kommen zurück.
+
+## Umzug den Berg runter: Catch My Couch! (30.12.)
+
+- Der kleine Kern lief durch alle Prüfungen und war trotzdem nicht das, was der Name verspricht: Nach 40 Sekunden lag ein Möbel auf dem Laster, und ab 1:42 kam acht Minuten lang nichts Neues. Gefunden haben es Bilder vom Spielen und der Test-Spieler, nicht die Regeln.
+- Jetzt fliegt mehr, der Turm trägt mehr, die Straße ist steiler, und ab der zweiten Fahrt hat jede zweite ihren eigenen Tag (Lampengeschäft, dicke Brocken, Sonnenuntergang, Sperrmüll, Musikschule). Die längste Pause ohne Neues ist 1:54.
+- In der Engine: Eine Spielregel, die sie selbst erfunden hat, wird während des Spielens fotografiert, auch in der zweiten Runde, und jedes Bild trägt eine Frage („Sieht man jetzt, was der Titel verspricht?“). Anzeigen dürfen sich auf dem Handy nicht mehr überdecken, die Rundenanzeige lag dort seit Langem über dem Ziel.

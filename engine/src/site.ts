@@ -3110,9 +3110,12 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
       (a.role === "deck" || tunnel ? a.spots : undefined) ??
       {},
   );
+  const arrival = first ? [0, front] : clearOf(site, a, front, wide);
   put(
     "Waypoint",
-    first ? [first[0], 3 + top, first[1]] : [0, 3 + top, front],
+    first
+      ? [first[0], 3 + top, first[1]]
+      : [arrival[0], 3 + top, arrival[1]],
     [1, 1, 1],
     "ffffff",
     "Concrete",
@@ -3364,6 +3367,42 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   if (a.opens) door(put, top, a.accent ?? "ffd23f");
 }
 /** Everything placed by hand, in the axes of its area. */
+/** Where somebody can stand: the middle of the front, beside it, or a named place. */
+function clearOf(
+  site: Site,
+  a: NonNullable<Room["area"]>,
+  front: number,
+  wide: number,
+): [number, number] {
+  const things = (a.set ?? []).flatMap((s) => {
+    const parts = partsOf(site.models?.[s.model] ?? []);
+    const turn = (s.turn * Math.PI) / 180;
+    return parts.map((p) => ({ s, p, turn }));
+  });
+  // As high and wide as a person with a little air around them.
+  const free = (x: number, z: number) =>
+    things.every(({ s, p, turn }) => {
+      const [dx, dz] = [(x - s.at[0]) / s.scale, (z - s.at[1]) / s.scale];
+      const at = [
+        dx * Math.cos(turn) - dz * Math.sin(turn),
+        (3.2 - s.y) / s.scale,
+        dx * Math.sin(turn) + dz * Math.cos(turn),
+      ];
+      const tilted = p.tilt?.some((t) => t % 180 !== 0);
+      const most = Math.hypot(...p.size) / 2;
+      return at.some(
+        (v, k) =>
+          Math.abs(v - p.offset[k]) >
+          (tilted ? most : p.size[k] / 2) + (k === 1 ? 2.5 : 1.8) / s.scale,
+      );
+    });
+  if (things.length)
+    for (let x = 0; x < wide / 2 - 4; x += 4)
+      for (const side of [x, -x]) if (free(side, front)) return [side, front];
+  for (const [x, z, y = 0] of Object.values(a.spots ?? {}))
+    if (things.length && Math.abs(y) < 1 && free(x, z)) return [x, z];
+  return [0, front];
+}
 function placeSet(
   site: Site,
   a: NonNullable<Room["area"]>,

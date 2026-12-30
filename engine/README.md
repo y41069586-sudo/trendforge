@@ -309,6 +309,8 @@ npm run concepts -- pick <folder> "drei neue, aber gruseliger" --desk
 
 `src/concept.ts` holds the format, the two roles and the checks, `src/session.ts` the talk in `<folder>/concepts.json` (and `concepts.md` to read). Numbers only grow, so "2" keeps its meaning.
 
+Before the designer writes, `src/spark.ts` looks for the idea itself: the thoughts everybody has first are said and put aside, then come many short ones, each a single rule the whole game follows (`research/signatures.json` holds how games of their own kind do that, without names), and three go on. How far they go follows the wish. The checks refuse what is empty, expected or there twice, whether it is brilliant they cannot tell.
+
 1. The designer gets the words of the customer, the answers of the interview, findings and lessons without titles, and the list of building blocks. It returns three concepts.
 2. The checks refuse: two concepts with the same act, camera and relation, or mostly the same words (`tooAlike`), a word of the customer that no quoted wish covers, anything the customer ruled out, a wrong number of players, a start slower than ten seconds, empty phrases, selling power, unknown building blocks, and a main play the library lacks without naming the work. Up to four answers, then it stops.
 3. The critic judges six points and strikes the weakest. Its replacement is checked against the other two and the struck one. It carries no verdict, because nobody judged it. If no replacement passes, the struck one stays.

@@ -28,13 +28,13 @@ client.click("PLAY")
 client.settle()
 -- What stands right in front of the camera on the first look.
 local deck = client.system("vehicle/deck")
-local first = eyes.follow(world, p, r, p:GetAttribute("StartZoom") or 0)
+local seen = eyes.follow(world, p, r, p:GetAttribute("StartZoom") or 0)
 local lens = world.workspace.CurrentCamera
 -- Whoever drives from the first second sees what the camera of that vehicle shows.
 if p.Character:FindFirstChildOfClass("Humanoid").SeatPart and lens.CameraType == r.Enum.CameraType.Scriptable then
-	first.frame, first.inside = lens.CFrame, nil
+	seen.frame, seen.inside = lens.CFrame, nil
 end
-local covered, by = eyes.covered(first, r, 10, deck and deck.cfg and deck.cfg.deck)
+local covered, by = eyes.covered(seen, r, 10, deck and deck.cfg and deck.cfg.deck)
 local function look(result: any)
 	result.firstViewCovered, result.firstViewBy = math.round(covered * 100), by
 	done(result)

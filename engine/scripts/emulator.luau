@@ -1068,12 +1068,14 @@ local function open(path: string, keeps: boolean?)
 			while left > 1e-6 do
 				local step = math.min(left, 1 / 30)
 				advance(step)
+				seated()
 				world.frame(step)
 				left -= step
 			end
 		else
 			advance(seconds)
 		end
+		seated()
 		local beat = data[services.RunService].signals.Heartbeat
 		if beat then
 			beat.fire(seconds)

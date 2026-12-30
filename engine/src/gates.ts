@@ -297,7 +297,7 @@ export function storyGate(result: BuildResult, solo = false): GateResult {
     result.placeFile,
     "RISEBRICK_STORY ",
     solo ? ["solo"] : [],
-    240_000,
+    900_000,
   );
 }
 
@@ -503,7 +503,13 @@ export function runGates(result: BuildResult): GateResult[] {
     results.push(foesGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/hunter"))
     results.push(huntGate(result));
-  if (results.every((g) => g.ok) && result.order.includes("vehicle/deck"))
+  // A day that begins in bed has no plane waiting at the start: there the story
+  // check gets up, drives to the airport and flies.
+  if (
+    results.every((g) => g.ok) &&
+    result.order.includes("vehicle/deck") &&
+    !result.order.includes("story/chapters")
+  )
     results.push(flightGate(result));
   if (results.every((g) => g.ok) && result.order.includes("audio/scape"))
     results.push(scapeGate(result));

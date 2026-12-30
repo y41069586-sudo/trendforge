@@ -270,7 +270,7 @@ const box = (r) => {
   let words = "";
   if (r.text && r.textClear < 1) {
     const size = r.scaled ? 0 : r.textSize;
-    words = `<b data-fit="${r.scaled ? Math.min(r.maxText, r.h) : 0}" style="font-family:'${r.bold}','DejaVu Sans',sans-serif;font-size:${size}px;color:#${r.textColor};opacity:${1 - r.textClear};text-align:${r.align.toLowerCase()};justify-content:${{ Left: "flex-start", Right: "flex-end" }[r.align] ?? "center"};${r.letters ? `-webkit-text-stroke:${r.letters * 2}px #14181f;paint-order:stroke fill;` : ""}"><span>${esc(r.text)}</span></b>`;
+    words = `<b data-fit="${r.scaled ? Math.min(r.maxText, r.h) : 0}" style="font-family:'${r.bold}','DejaVu Sans',sans-serif;font-size:${size}px;color:#${r.textColor};opacity:${1 - r.textClear};text-align:${r.align.toLowerCase()};justify-content:${{ Left: "flex-start", Right: "flex-end" }[r.align] ?? "center"};${r.letters ? `-webkit-text-stroke:${r.letters * 2}px #${r.lettered ?? "14181f"};paint-order:stroke fill;` : ""}"><span>${esc(r.text)}</span></b>`;
   }
   let canvas = "";
   if (r.picture) {
@@ -357,7 +357,7 @@ const tags = m.tags
     const lines = t.lines.reduce((n, l) => n + l.text.split("\n").length, 0);
     // Letters that do not grow with their box keep the size they have.
     const fixed = t.lines.every((l) => l.size) ? t.lines[0].size : 0;
-    return `<div style="left:${t.x - t.w / 2}px;top:${t.y - t.h / 2}px;width:${t.w}px;height:${t.h}px"><b data-fit="${fixed ? 0 : t.h}" style="font-family:'${fonts[0] ?? ""}','DejaVu Sans';font-size:${fixed || 16}px;color:#${t.lines[0].color};-webkit-text-stroke:${Math.max(2, (fixed || t.h / lines) * 0.16)}px #14181f;paint-order:stroke fill"><span>${t.lines.map((l) => esc(l.text)).join("<br>")}</span></b></div>`;
+    return `<div style="left:${t.x - t.w / 2}px;top:${t.y - t.h / 2}px;width:${t.w}px;height:${t.h}px"><b data-fit="${fixed ? 0 : t.h}" style="font-family:'${fonts[0] ?? ""}','DejaVu Sans';font-size:${fixed || 16}px;color:#${t.lines[0].color};-webkit-text-stroke:${Math.max(2, (fixed || t.h / lines) * 0.16)}px #${t.lines[0].edge ?? "14181f"};paint-order:stroke fill"><span>${t.lines.map((l) => esc(l.text)).join("<br>")}</span></b></div>`;
   })
   .join("");
 // Instruments on a part of the world are painted first and hang in it as a

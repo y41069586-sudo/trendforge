@@ -654,6 +654,8 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 					round = if corner then corner.CornerRadius.Offset + corner.CornerRadius.Scale * math.min(cw, ch) else 0,
 					letters = if c:FindFirstChild("Letters") then c.Letters.Thickness elseif (known.props.TextStrokeTransparency or 1) < 0.8 then 1 else 0,
 					stroke = if stroke and stroke.Transparency < 1 then stroke.Color:ToHex() else "",
+					-- Bright letters have dark edges, dark ones bright edges.
+					lettered = (if c:FindFirstChild("Letters") then c.Letters.Color else known.props.TextStrokeColor3 or r.Color3.new()):ToHex(),
 					strokeSize = if stroke then stroke.Thickness else 0,
 					image = c:IsA("ImageLabel") and not drawing and c.Image or "",
 				})

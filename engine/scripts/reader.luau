@@ -128,7 +128,7 @@ return function(world: any, emulator: any)
 				for _, l in item:GetDescendants() do
 					if l:IsA("TextLabel") and l.Visible and l.Text ~= "" then
 						plate = plate or l.BackgroundTransparency < 0.9
-						table.insert(lines, { text = l.Text, color = l.TextColor3:ToHex(), size = if l.TextScaled then nil else l.TextSize })
+						table.insert(lines, { text = l.Text, color = l.TextColor3:ToHex(), edge = (if l:FindFirstChild("Letters") then l.Letters.Color else l.TextStrokeColor3 or l.TextColor3):ToHex(), size = if l.TextScaled then nil else l.TextSize })
 					end
 				end
 				-- A sign with painted pictures is drawn the way it is built.

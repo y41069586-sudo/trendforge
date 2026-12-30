@@ -130,15 +130,19 @@ function S:Panel(frame: any, role: string?)
 	end
 end
 function S:Text(label: any, role: string?)
+	-- Words of a board that hangs in the air stand before walls and sky.
+	if role ~= "loose" and label.Parent and label.Parent:IsA("BillboardGui") and label.BackgroundTransparency == 1 then
+		return S:Loose(label, role)
+	end
 	label.Font = if role == "title" or role == "value" then fonts.title else fonts.body
 	label.TextColor3 = if role == "soft" then S.colors.soft else S.colors.ink
 	-- Clear plates need a shadow behind the letters.
 	if S.cfg.lettering > 0 then
 		local line = child(label, "UIStroke", "Letters")
 		line.Color = S.colors.edge
-		local edge = { line.Color.R, line.Color.G, line.Color.B }
 		local function fit()
-			local c = label.TextColor3
+			local c, own = label.TextColor3, line.Color
+			local edge = { own.R, own.G, own.B }
 			line.Thickness = if S.rules.outlined({ c.R, c.G, c.B }, edge) then S.cfg.lettering else 0
 		end
 		fit()
@@ -153,10 +157,20 @@ function S:Text(label: any, role: string?)
 end
 -- Text without a plate, straight over the world.
 function S:Loose(label: any, role: string?)
-	S:Text(label, role)
+	S:Text(label, "loose")
+	label.Font = if role == "title" or role == "value" then fonts.title else fonts.body
 	-- Outlined words over the world are bright whatever colour the windows have.
 	if S.cfg.lettering > 0 or not S.rules.light(S.colors.panel.R, S.colors.panel.G, S.colors.panel.B) then
 		label.TextColor3 = Color3.fromRGB(250, 247, 240)
+	end
+	local line = label:FindFirstChild("Letters")
+	if line then
+		-- A pale edge that suits dark words on paper leaves bright ones without any.
+		local e, c = line.Color, label.TextColor3
+		if not S.rules.outlined({ c.R, c.G, c.B }, { e.R, e.G, e.B }) then
+			line.Color = Color3.fromRGB(20, 24, 31)
+			line.Thickness = S.cfg.lettering
+		end
 	end
 	if S.cfg.lettering == 0 then
 		label.TextStrokeColor3 = Color3.fromRGB(10, 12, 16)

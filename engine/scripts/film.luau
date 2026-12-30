@@ -8,7 +8,8 @@
 export type Options = {
 	folder: string,
 	-- "from-to,from-to" in seconds of the world, or "hands": film-1 to film-10, one
-	-- picture a second from the moment on at which p first does something.
+	-- picture a second from the moment on at which p first does something, or
+	-- "moments:5,20": one picture each, so many seconds after they came.
 	parts: string,
 	-- Whether using something counts already, for "hands".
 	counts: (() -> boolean)?,
@@ -48,6 +49,12 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 			end
 			return use(who, part, ...)
 		end
+	end
+	-- What the pictures of single moments are called: the second they show.
+	local moments: { { at: number, name: string } } = {}
+	local alone, came = o.parts:match("^moments:(.+)$"), world.now
+	for name in (alone or ""):gmatch("%d+") do
+		table.insert(moments, { at = came + (tonumber(name) :: number), name = name })
 	end
 	for from, to in o.parts:gmatch("([%d%.]+)%-([%d%.]+)") do
 		table.insert(parts, { tonumber(from) :: number, tonumber(to) :: number })
@@ -191,6 +198,11 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 			wanted = true
 			taken += 1
 		end
+		local moment = moments[1]
+		if moment and world.now >= moment.at then
+			wanted = true
+			table.remove(moments, 1)
+		end
 		if not wanted then
 			return
 		end
@@ -199,7 +211,7 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 			-- The game clears what stands before their camera, so it has to know where that is.
 			camera.CFrame = frame
 		end
-		local name = if hands then `film-{taken}` else string.format("%05d", math.round(world.now * 10))
+		local name = if moment then `played-{moment.name}` elseif hands then `film-{taken}` else string.format("%05d", math.round(world.now * 10))
 		reader.write(`{o.folder}/{name}.json`, {
 			client = client,
 			film = true,
@@ -239,7 +251,7 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 				ahead = if ahead.Magnitude < 0.05 then goal.Unit else ahead.Unit
 			end
 			shoot()
-			if if hands then taken == 10 else world.now > last + 1 then
+			if if alone then #moments == 0 elseif hands then taken == 10 else world.now > last + 1 then
 				print("RISEBRICK_FILM")
 				process.exit(0)
 			end

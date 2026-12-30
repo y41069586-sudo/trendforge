@@ -188,14 +188,28 @@ function S:Start()
 		local low = S.cfg.stats == "bottom"
 		-- On a phone the stick of Roblox takes the lower left corner.
 		local small = low and camera ~= nil and camera.ViewportSize.Y < 500
-		local y: number = 8 + (if small and round.Visible then 36 else 0) + (if small and score.Visible then 36 else 0)
+		-- On a narrow screen the card of the goal reaches into both upper corners.
+		local card: number = 14 + goal.Size.Y.Offset
+		local wide: number = if camera then camera.ViewportSize.X else 1280
+		local beside: number = (wide - math.min(widest.MaxSize.X, wide * 0.44)) / 2
+		-- What stands on the right gets slimmer, and only goes below it where that is not enough.
+		local slim: number = math.min(196, math.floor(beside - 20))
+		local right: number = if slim < 130 then card else 8
+		for i, one in { round, score } do
+			one.Size = UDim2.fromOffset(if slim < 130 then 196 else slim, 30)
+			one.Position = UDim2.new(1, -12, 0, right + (i - 1) * 36)
+		end
+		local y: number = 8
+		if small and (round.Visible or score.Visible) then
+			y = right + (if score.Visible then 72 else 36)
+		end
 		for i = 1, #shown do
 			-- From below the first row is the lowest, from above it is the last.
 			local frame: GuiObject = shown[if small then #shown + 1 - i else i]
 			local box: UDim2 = frame.Size
 			-- Wide rows go below the card of the goal.
-			local card: number = 14 + goal.Size.Y.Offset
-			if small and box.X.Offset > 130 and y < card then
+			local near = not low and 20 + box.X.Offset > beside
+			if (near or small and box.X.Offset > 130) and y < card then
 				y = card
 			end
 			frame.Position = if small

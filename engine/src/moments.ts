@@ -7,7 +7,7 @@
 export function runsOf<T extends { moment: string }>(moments: T[]): T[][] {
   const runs = new Map<string, T[]>();
   for (const m of moments) {
-    const own = m.moment.match(/^(?:act|film):\d+|^hands:/)?.[0] ?? "";
+    const own = m.moment.match(/^(?:act|film):\d+|^(?:hands|played):/)?.[0] ?? "";
     runs.set(own, [...(runs.get(own) ?? []), m]);
   }
   return [...runs.values()];

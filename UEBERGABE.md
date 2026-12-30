@@ -13,6 +13,10 @@ Fertig: das **Spiel-Labor** (`src/fun.ts`, `engine/README.md` unter „Playing i
 
 **Geparkt: Don't Wake The House.** Der Owner hat es gewählt (jedes Möbel ein Wesen, alles allein tragbar, am Laster aufwachen, Ende bei Sonnenaufgang). Der Kern liegt in `engine/concepts/beweis/haus/kern/spec.json`. Ausbau, Film und Kritiker erst, wenn er es will. Rückfragen immer **ihm** stellen, nie selbst beantworten.
 
+**Einzigartig denken (30.12., nachts)**, Wunsch „Horror-Spiele und Throw an Egg sind alle so unique, die Engine soll krass, gut und anders denken, aber es kommt auf den User an“: Vor den Konzepten steht jetzt der Einfall (`src/spark.ts`): ein Gesetz, aus dem Gefahr, Gewinn, Klang und Licht folgen, der erste Gedanke wird verworfen, wie weit es geht, richtet sich nach dem Wunsch. Nur mit mir als Modell geprüft, kein bezahlter Lauf.
+
+**Catch My Couch!** (`engine/concepts/beweis/umzug/spiel/`, vom Owner gewählt): Kern fertig, alle Prüfungen grün, ungesehen, Klänge ungehört. Offen: sein Urteil, dann Ausbau. Neu gebaut wird die Datei mit `node scripts/change.ts concepts/beweis/umzug/spiel --place --out <Ordner>`.
+
 ## Der laufende Auftrag
 **Zuerst `AUFTRAG.md` lesen.** Fertig sind die Pakete A bis L. Offen ist nur der **Beweis**: Die vier Spiele aus je einem Satz stehen in `engine/concepts/beweis/`, jedes mit Film und einem unabhängigen Kritiker. **Alle vier Kritiker sagten „noch nicht“.** Kleine Mängel kommen auf die Liste, neu gebaut wird nur, wenn ein Spiel kaputt oder unverständlich ist. **Repariere die Engine, nie das einzelne Spiel.**
 

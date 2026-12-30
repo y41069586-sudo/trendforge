@@ -92,8 +92,10 @@ local function measure(client: any, when: string)
 		for n, a in solid do
 			for m = n + 1, #solid do
 				local b = solid[m]
-				local top = a.name:match("^[^.]+")
-				if top == b.name:match("^[^.]+") or math.abs(a.layer - b.layer) >= 900 then
+				-- The plates of the status lie on one screen and still beside each other.
+				local part = if a.name:match("^Status%.") and b.name:match("^Status%.") then "^[^.]+%.[^.]+" else "^[^.]+"
+				local top = a.name:match(part)
+				if top == b.name:match(part) or math.abs(a.layer - b.layer) >= 900 then
 					continue
 				end
 				local w = math.min(a.x + a.w, b.x + b.w) - math.max(a.x, b.x)
