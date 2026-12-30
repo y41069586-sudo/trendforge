@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { lessonsFor } from "./lessons.ts";
+import { marketFor } from "./market.ts";
 import { type About, playFor } from "./playbook.ts";
 import { declined } from "./principles.ts";
 
@@ -82,5 +83,28 @@ export function craftFor(part: Part, said: string[], about?: About) {
       )
       .map((t) => t.rule),
     ...(part === "things" ? {} : playFor(part, said, about)),
+    ...(part === "things" || part === "map"
+      ? {}
+      : marketFor(part, said, about)),
+  };
+}
+/**
+ * For one wish about a finished game: what makes parts of it good, without what is
+ * only decided before a game exists (market, reasons to come back, what to watch).
+ */
+export function craftForChange(said: string[]) {
+  const off: string[] = declined(said.join(". "));
+  return {
+    craftRule,
+    craft: techniques
+      .filter(
+        (t) =>
+          t.for.includes("lead") &&
+          t.topic !== "return" &&
+          t.topic !== "learn" &&
+          !off.includes(without[t.topic] ?? ""),
+      )
+      .map((t) => t.rule),
+    ...playFor("lead", said),
   };
 }

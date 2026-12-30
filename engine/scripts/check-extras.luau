@@ -301,6 +301,10 @@ if events then
 		if event.effect == "coins" then
 			assert(money:Factor(q, "Coins") >= math.min(event.factor, 10) - 0.01, "The event does not raise income")
 		elseif event.effect == "luck" then
+			assert(
+				config.systems["economy/collection"] or config.systems["economy/rolls"],
+				"The event brings luck where nothing is drawn: " .. event.name
+			)
 			for _, id in { "economy/collection", "economy/rolls" } do
 				assert(not config.systems[id] or world.system(id).luck == event.factor, "The event brings no luck to " .. id)
 			end

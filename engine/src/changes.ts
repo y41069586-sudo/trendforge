@@ -35,7 +35,7 @@ import { roughThings } from "./detail.ts";
 import { plainThings } from "./plain.ts";
 import { isLittle } from "./who.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
-import { craftFor } from "./techniques.ts";
+import { craftForChange } from "./techniques.ts";
 import { World } from "./world.ts";
 
 const line = (min: number, max: number) => z.string().trim().min(min).max(max);
@@ -485,7 +485,7 @@ export function changeRequest(game: Game, { spec, numbers }: State, r: Round_) {
       ? "Correct your answer. The findings say what is wrong with it."
       : "Answer the wish of the customer about their game.",
     rules,
-    ...craftFor("lead", game.said),
+    ...craftForChange(game.said),
     learned: verdictsFor("critic"),
     game: outline(spec),
     measures: measures(spec, numbers),

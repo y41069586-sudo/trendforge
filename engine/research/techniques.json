@@ -311,6 +311,66 @@
       "why": "Many tiny quick steps look like trampling and sliding feet like skating. Measured on desert ants: strides grow fourfold while the step rate levels off.",
       "evidence": "study",
       "sources": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC4439428"]
+    },
+    {
+      "id": "three-minutes",
+      "topic": "start",
+      "for": ["concept", "lead", "critic"],
+      "rule": "Two exits have to stay shut: the first minute and the two after it. In the first one plays the main action, by the third one has seen a second thing one can do and a reason to stay longer. Say for both minutes what is seen, done and gained.",
+      "why": "Roblox counts leaving within 60 seconds and between 61 and 180 seconds separately, and both cost a game its reach.",
+      "evidence": "official-documentation",
+      "sources": [
+        "https://create.roblox.com/docs/production/promotion/discovery",
+        "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox"
+      ]
+    },
+    {
+      "id": "days-not-hours",
+      "topic": "return",
+      "for": ["concept", "lead"],
+      "rule": "Plan the second day and the second week, not only the first hour: something that waits, something that has changed, something several days build. One good visit on many days beats one long visit.",
+      "why": "Discovery looks at 28 days and counts on how many days somebody plays, on day 1, in days 2 to 7 and 8 to 28. Longer than an hour a day does not count.",
+      "evidence": "official-documentation",
+      "sources": [
+        "https://create.roblox.com/docs/production/promotion/discovery",
+        "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox"
+      ]
+    },
+    {
+      "id": "reason-to-bring-somebody",
+      "topic": "return",
+      "for": ["concept", "lead", "critic"],
+      "rule": "Name what is better or only possible with a friend beside you, and let it happen in the first five minutes: carry, rescue, trick, show off, compare. A bonus in percent is not a reason.",
+      "why": "Days on which people play together are a signal of discovery of its own.",
+      "evidence": "official-documentation",
+      "sources": [
+        "https://create.roblox.com/docs/production/promotion/discovery",
+        "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox"
+      ]
+    },
+    {
+      "id": "keep-the-promise",
+      "topic": "start",
+      "for": ["concept", "lead", "critic"],
+      "rule": "Title, picture and first minute show the same thing. What the title says one does is done within the first minute, and what the picture shows can be reached and seen in the game.",
+      "why": "Games whose pictures and texts promise something else than what is played lose reach in discovery.",
+      "evidence": "official-documentation",
+      "sources": [
+        "https://create.roblox.com/docs/production/promotion/discovery",
+        "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox"
+      ]
+    },
+    {
+      "id": "known-base-one-turn",
+      "topic": "fun",
+      "for": ["concept"],
+      "rule": "Build on something everybody can already play and turn exactly one thing about it, so far that one can say it in half a sentence. Two or more new rules at once need explaining, no new rule is a copy.",
+      "why": "Analysts see the same in the hits of the last two years: proven loops, turned into something visible that one walks through with others.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://naavik.co/deep-dives/the-state-of-ugc-games-2026/",
+        "https://naavik.co/digest/predicting-the-next-big-hits-on-roblox/"
+      ]
     }
   ],
   "videos": [

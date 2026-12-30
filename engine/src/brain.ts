@@ -476,7 +476,9 @@ const systemOf: Partial<Record<(typeof parts)[number], string>> = {
   rounds: "core/state",
   teams: "core/contest",
   quests: "story/objectives",
-  chapters: "story/objectives",
+  chapters: "story/chapters",
+  timer: "core/state",
+  spectating: "core/party",
   abilities: "player/abilities",
   weapons: "npc/foes",
   classes: "npc/foes",
@@ -512,7 +514,7 @@ const systemOf: Partial<Record<(typeof parts)[number], string>> = {
   jumpscares: "fx/jumpscare",
   vehicles: "vehicle/garage",
   reviving: "player/health",
-  lobby: "core/party",
+  lobby: "core/departures",
 };
 /** Sentences the planner understands, for what players of a game do. */
 const sayOf: Partial<Record<(typeof doings)[number], string>> = {

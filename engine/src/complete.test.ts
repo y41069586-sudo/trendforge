@@ -91,6 +91,41 @@ test("a refusal leaves the part out and money nobody can spend too", () => {
   assert(!config(still, "camera/sequence") && config(still, "economy/shop"));
 });
 
+test("day, night, weather and rolling come where the idea speaks of them", () => {
+  type Phase = { name: string; weather: string; coins: number; danger: number };
+  const sky = (prompt: string) =>
+    config(compileWorld(prompt), "world/cycle")?.phases as unknown as
+      | Phase[]
+      | undefined;
+  const farm = sky("A cozy farm with day and night where you sell apples")!;
+  assert.deepEqual(
+    farm.map((p) => p.name),
+    ["Day", "Night", "Morning"],
+  );
+  // A harder time has to be worth staying out for.
+  for (const p of farm) if (p.danger > 1) assert(p.coins > 1, p.name);
+  assert(
+    sky("Ein Feld zum Ernten und Verkaufen mit Gewitter")!.some(
+      (p) => p.weather === "storm",
+    ),
+  );
+  assert(!sky("A cozy farm without day and night where you sell apples"));
+  assert(!sky("A cozy farm where you sell apples"));
+  const auras = "Collect shells on an island, sell them and roll for auras";
+  const kinds = config(compileWorld(auras), "economy/rolls")!
+    .kinds as unknown as { odds: number; coins: number }[];
+  for (let i = 1; i < kinds.length; i++)
+    assert(
+      kinds[i].odds > kinds[i - 1].odds && kinds[i].coins > kinds[i - 1].coins,
+    );
+  assert(
+    !config(
+      compileWorld("Collect shells on an island and sell them, no auras"),
+      "economy/rolls",
+    ),
+  );
+});
+
 test("completing twice changes nothing and own parts stay", () => {
   const prompt = "Collect apples on a cozy farm and sell them";
   const once = parseSpec(compileWorld(prompt));
