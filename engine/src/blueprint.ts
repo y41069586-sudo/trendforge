@@ -141,6 +141,12 @@ export function pointsOf(c: Concept): Record<string, string> {
     skill: c.core.skill,
     start: c.start.map((s) => `${s.at} s: ${s.what}`).join(" "),
     special: c.special,
+    // What makes it one of a kind has to be felt in the game, not read.
+    ...(c.law
+      ? {
+          law: `${c.law.rule} ${c.law.follows.map((f) => `${f.what}: ${f.how}`).join(" ")}`,
+        }
+      : {}),
     surprise: c.surprise,
     today: c.back.today,
     tomorrow: c.back.tomorrow,
@@ -164,7 +170,7 @@ export function pointsOf(c: Concept): Record<string, string> {
   };
 }
 /** Without these it is another game. */
-export const heart = ["core", "special"];
+export const heart = ["core", "special", "law"];
 
 const extras = [
   "opening",

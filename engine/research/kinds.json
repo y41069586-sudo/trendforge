@@ -1234,6 +1234,142 @@
    "sources": 50,
    "times": 1,
    "checked": "2026-12-27"
+  },
+  {
+   "id": "your-own-stack-decides-the-ride-down",
+   "name": "Your own stack decides the ride down",
+   "what": "At the top one takes furniture from the yard and sets it piece by piece on the open truck: what goes below, what on top, how high. Then one rolls down a steep winding road. In each bend the pile leans, one sees it and brakes or steers against it. What is still on there at the bottom is paid, higher and rarer pays more. Then up again with a bolder stack.",
+   "feeling": "greed against a wobbling pile, laughing at the crash",
+   "words": {
+    "de": [
+     "stapeln",
+     "Ladung sichern",
+     "Laster",
+     "Umzug",
+     "bergab",
+     "wackelt",
+     "kippt",
+     "heile ankommen"
+    ],
+    "en": [
+     "stack furniture",
+     "loose cargo",
+     "moving truck",
+     "downhill",
+     "wobble",
+     "tip over",
+     "steep road",
+     "arrive whole"
+    ]
+   },
+   "must": [
+    "What is carried stays in the picture the whole time, from behind and above, so one sees it slide before it falls",
+    "A ride is short, one to two minutes, and starts with one press, failing costs a ride and never the evening",
+    "One careful rule decides everything and can be seen at once: what is bumped, tilted or shaken gets lost",
+    "Losing control is a show of its own, so even a failure is worth watching and telling",
+    "The road can be read early: plain colours, clear lines, arrows or a call before the bend",
+    "What one carries differs in weight, shape and temper, and that changes how one drives",
+    "The next ride is better than the last: a further part of the road, a better vehicle, a rarer load"
+   ],
+   "never": [
+    "Damage that comes from traffic nobody could see in time, one feels cheated and not clumsy",
+    "Many windows and offers over the picture between two rides, one wants to go again at once",
+    "Loading that is only a key press or a menu, then nothing of the ride belongs to the player",
+    "A load that falls for no visible reason, or parts that jitter: one must see which bend and which piece it was"
+   ],
+   "chance": [
+    "How one stacks decides the ride: heavy low and tight holds, high and loose pays more and tips",
+    "The own heap can be seen working on the road, it leans before it goes and one can still catch it by steering against it",
+    "What fell off lies on the slope and can be picked up on the next ride, by oneself or by others",
+    "Friends on the loading bed who hold the pile with their hands while one drives"
+   ],
+   "reports": [
+    {
+     "minute": "One stands with a car on a wide road high above, presses the start and drives off; the first money comes from the first dents",
+     "hands": "Steer and hold the gas, look for the next thing to hit, then respend the money on a stat or a car",
+     "rule": "Damage is income: what would be a failure elsewhere pays here, so nobody is ever punished for losing control",
+     "feeling": "The moment the car leaves the road and comes apart piece by piece while the money counts up",
+     "light": "Bright day with blue sky, light grey road and white lines, one strongly coloured car in the middle",
+     "camera": "From behind and slightly above, about two car lengths away, the whole car stays visible",
+     "back": "New cars, new hills and stats for even wilder drops, dozens of small steps with prices"
+    },
+    {
+     "minute": "One takes a freight contract, stands with a van at a loading ramp and drives out on marked arrows",
+     "hands": "Steer gently, watch the arrows on the road and the small map, brake before bends and bumps",
+     "rule": "What one carries has a condition of its own: every bump costs pay, so slow and smooth beats fast",
+     "feeling": "Pride of arriving with everything whole after a long road, there is even an award for it",
+     "light": "Daylight with haze or fog, muted green and grey, the vehicle is the clearest thing in the picture",
+     "camera": "From behind and above, far enough to see the open bed with the boxes on it",
+     "round": "One contract from loading to unloading is a round, the target town ends it",
+     "back": "Awards for five to a hundred deliveries, larger vehicles, countries to visit",
+     "trouble": "A crash with traffic turns the vehicle around and costs its condition down to nothing"
+    },
+    {
+     "minute": "One stands small in a giant room, presses the one big start button and rolls down the mountain at once",
+     "hands": "Steer, hop over things in the way, fire one of three boosts, brake before the edge",
+     "rule": "The further down the more a second pays, so staying on the road matters more than speed alone",
+     "feeling": "Speed on something that was never made to drive: a piece of furniture at a hundred and fifty miles an hour",
+     "light": "Strong sun, plain bright green and blue, grey road with yellow lines, simple trees so the bends can be read",
+     "camera": "Low behind the vehicle or from its front end, the road fills the middle of the picture",
+     "round": "One ride down of a minute or so, ends at the finish or off the edge, one keeps the coins",
+     "friends": "Two share one vehicle, the others race beside them, a common race starts about every minute",
+     "back": "A better time, the next vehicle, new parts of the road further down"
+    },
+    {
+     "minute": "One gets a free box truck and drives it into the next thing, the first pay follows the first crash",
+     "hands": "Accelerate, aim at a wall or a ramp, watch, repair, again",
+     "rule": "Every load falls in its own way: logs roll, a tank explodes, a box truck loses its furniture",
+     "feeling": "Watching a heavy thing fold in the middle and pour out all it carried",
+     "light": "Low sun over red rock or a snowy night with street lights, headlights stand out",
+     "camera": "From behind, quite far, so the whole truck and what flies off are visible",
+     "back": "Ten kinds of accident to find and dozens of vehicles to buy"
+    },
+    {
+     "minute": "One builds a small vehicle out of a crate, wheels and an engine on a plot at the start line and drives off",
+     "hands": "Place parts and freight, drive, see what falls, go back and place it better",
+     "rule": "Freight has weight and temper: something heavy, something that explodes, something that floats, each asks for another vehicle",
+     "feeling": "The own clumsy construction that holds after all, and the look back whether it is still on there",
+     "light": "Clear cheerful day, light blue sky, plain green and sand, strongly coloured vehicle parts",
+     "camera": "From behind and above, close to the vehicle, driver and load in one picture",
+     "back": "A special parcel each day and the next world behind a distance"
+    },
+    {
+     "minute": "A training job teaches how to lift and carry before the first real house",
+     "hands": "Lift, turn, squeeze through a door, listen, set down, back for the next piece",
+     "rule": "Every bump makes noise and noise has a consequence, so care is worth more than haste",
+     "feeling": "A piano between two people on the stairs while something listens",
+     "round": "One house is a job, it ends when the truck leaves, full or not",
+     "friends": "They carry the big pieces together and fetch back who got caught",
+     "back": "Bigger trucks, rarer pieces and a trophy for each rare one brought home whole"
+    },
+    {
+     "minute": "Boards standing in the road show one control each, just at the obstacle that needs it",
+     "hands": "Turn, raise and walk the pane in step, stop, agree, go on",
+     "rule": "The pane breaks and one is back at the last saved point, so one looks at the gap before walking",
+     "feeling": "The held breath in a simple corner because one thing in the hands can break and both would be to blame",
+     "light": "Clear day over calm blue water, the fragile thing is the brightest object in the picture",
+     "camera": "High behind the carriers, looking down, so the angle of the load can be read",
+     "round": "One long course with saved points from the town over the sea to a tower",
+     "friends": "Exactly two hold one thing, without each other nothing moves; alone a helper steps in",
+     "back": "The next saved point and new patterns for the load"
+    },
+    {
+     "minute": "Choose stage and car, wait for three green lights, floor it",
+     "hands": "Steer after the called bend, slide, catch the car, cut the corner where it is safe",
+     "rule": "The road warns through somebody else: an arrow and a call before each bend, whoever listens stays on it",
+     "feeling": "Trust at full speed, shouting and laughing when the call came too late",
+     "light": "Sunny day, faceted trees and tall grass close to the road, red cockpit in the lower half",
+     "camera": "From the seat of the driver, own arms on the wheel, a thing hanging from the mirror shows the forces",
+     "round": "About 45 to 90 seconds with a medal at the end",
+     "friends": "One drives, one reads the road, a computer figure helps whoever is alone",
+     "back": "A better time on a known stage, more cars, record lists"
+    }
+   ],
+   "bright": 0.54,
+   "games": 8,
+   "sources": 72,
+   "times": 1,
+   "checked": "2026-12-30"
   }
  ]
 }

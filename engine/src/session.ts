@@ -15,6 +15,7 @@ import { languageOf, type Answers } from "./interview.ts";
 import { playsIn } from "./playbook.ts";
 import { factsOf, type Prepared } from "./prepare.ts";
 import type { Findings } from "./research.ts";
+import type { Sparks } from "./spark.ts";
 
 /**
  * The talk about concepts, kept in one file. Numbers only grow, so "2" means the
@@ -42,6 +43,8 @@ export type Session = {
     replaced: boolean;
   }[];
   refused: string[][];
+  /** For each round what was thought first and put aside, and every rule tried. */
+  sparks?: Sparks[];
   chosen?: number;
 };
 export const fileOf = (folder: string) => join(folder, "concepts.json");
@@ -117,6 +120,7 @@ export async function round(s: Session, ask: Ask, asked?: string) {
     ],
     critiques: [...s.critiques],
     refused: [...s.refused, ...made.refused],
+    ...(made.sparks ? { sparks: [...(s.sparks ?? []), made.sparks] } : {}),
   };
   if (made.critique && made.struck) {
     const { struck, critique } = made;
@@ -231,6 +235,7 @@ export function describe(s: Session): string {
       "",
       `**${c.pitch}**`,
       "",
+      ...(c.law ? [`Das eine Gesetz: ${c.law.rule}`, ""] : []),
       ...(from.length ? [`Entstanden aus ${from.join(" und ")}.`, ""] : []),
       ...(asked ? [`Wunsch: ${asked}`, ""] : []),
       `${people} Spieler, ${together[c.together]}, ${camera[c.camera]}. ${c.audience}`,
@@ -267,5 +272,16 @@ export function describe(s: Session): string {
         `Gestrichen und ersetzt: „${struck.title}“ (${struck.pitch}) ${because}`,
         "",
       );
+  for (const { obvious, sparks } of s.sparks ?? [])
+    lines.push(
+      "Zuerst gedacht und weggelegt, weil es jeder sagt:",
+      "",
+      ...obvious.map((o) => `- ${o}`),
+      "",
+      "Geprüfte eigene Regeln:",
+      "",
+      ...sparks.map((x) => `- ${x.law}`),
+      "",
+    );
   return lines.join("\n");
 }

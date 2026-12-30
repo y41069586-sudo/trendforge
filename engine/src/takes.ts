@@ -207,6 +207,7 @@ export async function chooseTake(o: {
       customer: o.said,
       core: o.concept.core,
       special: o.concept.special,
+      ...(o.concept.law ? { law: o.concept.law.rule } : {}),
       feeling: o.concept.mood,
       rules: how,
       ...(last ?? {}),
@@ -251,6 +252,7 @@ export async function chooseTake(o: {
       customer: o.said,
       feels: o.concept.core.feels,
       special: o.concept.special,
+      ...(o.concept.law ? { law: o.concept.law.rule } : {}),
       versions: standing.map(({ take: { code: _, ...t }, numbers }) => ({
         ...t,
         numbers,

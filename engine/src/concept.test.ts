@@ -19,6 +19,7 @@ import {
   type Critique,
   type Wish,
 } from "./concept.ts";
+import { toastSparks } from "./spark.fixture.ts";
 import { load, needsModel, pick, round, store } from "./session.ts";
 
 const engine = fileURLToPath(new URL("..", import.meta.url));
@@ -41,6 +42,37 @@ const said = (c: Concept, wish: Wish) =>
   reviewConcept(c, wish).findings.join("\n");
 const plus = (c: Concept, wish: string) =>
   but(c, (x) => void x.wishes.push({ wish, how: "Ist überall so umgesetzt." }));
+/** The same concepts, grown from the first three sparks and the next one. */
+const law = (spark: number, rule: string, c: Concept) =>
+  but(c, (x) => {
+    x.special = rule + ".";
+    x.law = {
+      spark,
+      rule,
+      follows: [
+        {
+          what: "danger",
+          how: "Wer es falsch macht, fällt zurück auf den Boden.",
+        },
+        { what: "reward", how: "Wer es richtig macht, kommt ein Regal höher." },
+        {
+          what: "sound",
+          how: "Es schmatzt beim Kleben und kratzt beim Rutschen.",
+        },
+        {
+          what: "place",
+          how: "Fliesen, Holz und Blech verhalten sich anders.",
+        },
+      ],
+      without: "Ein Lauf durch eine Küche, den es schon oft gibt.",
+    };
+  });
+const laws = toastSparks.sparks.map((s) => s.law);
+const lawClimb = law(1, laws[0], climb);
+const lawHand = law(2, laws[1], hand);
+const lawStruck = law(3, laws[4], struck);
+// What was not chosen before, in its order: the ants come first.
+const lawAnts = law(1, laws[2], ants);
 const critique: Critique = {
   concepts: [1, 2, 3].map((n) => ({
     n,
@@ -283,12 +315,22 @@ test("the critic has to choose and to mean it", () => {
   const kind = copy(critique);
   for (const p of kind.concepts[0].points) p.verdict = "strong";
   assert.match(reviewCritique(kind).findings.join(), /strong everywhere/);
+  // The customer reads the reasons beside the concepts.
+  const foreign = copy(critique);
+  foreign.because = foreign.better = "Nobody plays a riddle twice for the fun.";
+  for (const c of foreign.concepts)
+    for (const p of c.points) p.because = "One waits and does nothing for long";
+  assert.deepEqual(reviewCritique(critique, toast.wish).findings, []);
+  assert.match(reviewCritique(foreign, toast.wish).findings.join(), /language/);
 });
 
 test("the weakest of three is struck and replaced once", async () => {
-  const { ask, asked } = script({ concepts: [climb, hand, struck] }, critique, {
-    concepts: [ants],
-  });
+  const { ask, asked } = script(
+    toastSparks,
+    { concepts: [lawClimb, lawHand, lawStruck] },
+    critique,
+    { concepts: [lawAnts] },
+  );
   const s = await round(empty(), ask);
   assert.deepEqual(
     s.concepts.map((c) => [c.n, c.concept.title]),
@@ -300,40 +342,71 @@ test("the weakest of three is struck and replaced once", async () => {
   );
   assert.deepEqual(
     asked.map((a) => a.agent),
-    ["concept-designer", "concept-critic", "concept-designer"],
+    [
+      "concept-designer",
+      "concept-designer",
+      "concept-critic",
+      "concept-designer",
+    ],
   );
-  assert.equal(asked[2].data.struck.concept.title, struck.title);
+  assert.equal(asked[3].data.struck.concept.title, struck.title);
+  // First thoughts and unused rules stay readable, the new one takes an unused.
+  assert.deepEqual(s.sparks, [toastSparks]);
+  assert.deepEqual(
+    asked[3].data.sparks.map((x: { law: string }) => x.law),
+    laws.filter((_, i) => ![0, 1, 4].includes(i)),
+  );
   assert.equal(s.critiques[0].struck?.title, struck.title);
   // Nobody judged the new one, so it shows no verdict.
   assert.deepEqual(Object.keys(s.critiques[0].points), ["1", "2"]);
 });
 
 test("a refused answer goes back with its findings, and not for ever", async () => {
-  const bad = { concepts: [climb, climb, hand] };
+  const bad = { concepts: [lawClimb, lawClimb, lawHand] };
   const { ask, asked } = script(
+    toastSparks,
     bad,
-    { concepts: [climb, hand, struck] },
+    { concepts: [lawClimb, lawHand, lawStruck] },
     critique,
-    { concepts: [ants] },
+    { concepts: [lawAnts] },
   );
   const s = await round(empty(), ask);
-  assert.match(JSON.stringify(asked[1].data), /same idea/);
+  assert.match(JSON.stringify(asked[2].data), /same idea/);
   assert.equal(s.refused.length, 1);
-  const never = script(...Array(maxAnswers).fill(bad));
+  const never = script(toastSparks, ...Array(maxAnswers).fill(bad));
   await assert.rejects(round(empty(), never.ask), /No usable concepts/);
-  assert.equal(never.asked.length, maxAnswers);
+  assert.equal(never.asked.length, maxAnswers + 1);
 });
 
 test("a replacement that repeats an idea leaves the struck one in place", async () => {
-  const again = { concepts: [but(climb, (c) => void (c.title = "Klebebrot"))] };
+  const again = {
+    concepts: [but(lawClimb, (c) => void (c.title = "Klebebrot"))],
+  };
   const { ask } = script(
-    { concepts: [climb, hand, struck] },
+    toastSparks,
+    { concepts: [lawClimb, lawHand, lawStruck] },
     critique,
     ...Array(maxAnswers).fill(again),
   );
   const s = await round(empty(), ask);
   assert.equal(s.concepts[2].concept.title, struck.title);
   assert.equal(s.critiques[0].replaced, false);
+});
+
+test("a concept without the rule it grew from is sent back", () => {
+  const sparks = toastSparks.best.map((b) => toastSparks.sparks[b.n - 1]);
+  const see = (...concepts: Concept[]) =>
+    reviewConcepts({ concepts }, toast.wish, 3, [], sparks).findings.join();
+  assert.equal(see(lawClimb, lawHand, lawStruck), "");
+  assert.match(see(climb, lawHand, lawStruck), /Concept 1: law: say the one/);
+  assert.match(
+    see(
+      lawClimb,
+      lawHand,
+      but(lawStruck, (c) => void (c.law!.spark = 2)),
+    ),
+    /another spark/,
+  );
 });
 
 test("the customer's answer is understood or questioned, never guessed", () => {

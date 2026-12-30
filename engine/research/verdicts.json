@@ -622,6 +622,13 @@
       "rule": "Before a thing that moves is drawn one says how the real one does it: what stands still, what swings, how it sets off, gets round, stops, carries and fails. Legs have knees and feet that stand, wheels turn by the way they go, nothing has its full speed at once and nothing glides.",
       "for": ["concept", "things", "map", "critic"],
       "check": "in the finished game six feet step and none of them slides"
+    },
+    {
+      "id": "one-law",
+      "said": "These horror games, or the one where you throw an egg, are all so one of a kind. The engine has to think like that, brilliantly and differently, but not too strange. It depends on what the user wants.",
+      "rule": "The game follows one rule one can say in a breath, and what frightens, what one wins, what one hears and where the light is all come from it. The first idea everybody has is not taken. How far it goes from what people know is up to the wish: close where they ask for a game like another one, odd and personal where it is for them and their friends.",
+      "for": ["concept", "things", "map", "critic"],
+      "check": "a law has to be felt in the concept"
     }
   ]
 }

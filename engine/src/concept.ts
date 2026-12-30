@@ -15,6 +15,17 @@ import {
 } from "./brain.ts";
 import { languageOf, type Language } from "./interview.ts";
 import { loadLibrary } from "./library.ts";
+import {
+  Law,
+  overlap,
+  personally,
+  reachOf,
+  reviewLaw,
+  reviewSparks,
+  sparkRequest,
+  type Spark,
+  type Sparks,
+} from "./spark.ts";
 import { isFear, readTone } from "./style.ts";
 
 /**
@@ -74,6 +85,9 @@ export const Concept = z.strictObject({
     .min(3)
     .max(6)
     .describe("The first 30 seconds, second by second"),
+  law: Law.optional().describe(
+    "The one rule that makes this game one of a kind. Needed where sparks are given",
+  ),
   special: line(30, 220).describe("The one sentence told to a friend"),
   surprise: line(30, 260).describe("The moment somebody would film"),
   back: z
@@ -327,6 +341,9 @@ const all = (c: Concept) =>
     c.risk.test,
     ...c.engine.write.map((w) => w.what),
     ...c.wishes.map((w) => w.how),
+    ...(c.law
+      ? [c.law.rule, c.law.without, ...c.law.follows.map((f) => f.how)]
+      : []),
   ].join(". ");
 const heart = (c: Concept) =>
   new Set(
@@ -505,6 +522,7 @@ export function reviewConcepts(
   wish: Wish,
   size: number,
   earlier: Concept[] = [],
+  sparks?: Spark[],
 ) {
   const list = (answer as { concepts?: unknown } | null)?.concepts;
   if (!Array.isArray(list) || list.length !== size)
@@ -515,6 +533,14 @@ export function reviewConcepts(
   );
   const concepts = reviews.flatMap((r) => (r.concept ? [r.concept] : []));
   if (concepts.length < size) return { findings };
+  if (sparks) {
+    concepts.forEach((c, i) => {
+      for (const f of reviewLaw(c.law, sparks, shown(c)))
+        findings.push(`Concept ${i + 1}: ${f}`);
+    });
+    if (new Set(concepts.map((c) => c.law?.spark)).size < size)
+      findings.push("law.spark: every concept grows from another spark");
+  }
   findings.push(...sameIdea(concepts, wish, earlier));
   return { findings, concepts };
 }
@@ -558,7 +584,7 @@ export function reviewMix(
 }
 
 const score = { strong: 2, ok: 1, weak: 0 };
-export function reviewCritique(answer: unknown) {
+export function reviewCritique(answer: unknown, wish?: Wish) {
   const parsed = Critique.safeParse(answer);
   if (!parsed.success)
     return {
@@ -568,6 +594,13 @@ export function reviewCritique(answer: unknown) {
     };
   const critique = parsed.data;
   const findings: string[] = [];
+  const reasons = [
+    ...critique.concepts.flatMap((c) => c.points.map((p) => p.because)),
+    critique.because,
+    critique.better,
+  ].join("\n");
+  if (wish && languageOf(reasons) !== languageOf(wish.said[0]))
+    findings.push("The customer reads these reasons. Write in their language");
   if (new Set(critique.concepts.map((c) => c.n)).size < 3)
     findings.push("Judge each of the three concepts once");
   const sums = critique.concepts.map((c) => {
@@ -614,6 +647,9 @@ const rules = [
   "For adults who build Roblox games: their players are of all ages, so no gore, gambling or sexual content.",
 ];
 type Facts = unknown;
+/** A game for five friends is judged by five friends, not by the charts. */
+const forWhom = (wish: Wish) =>
+  reachOf(wish.said, wish.named).personal ? { personal: personally } : {};
 export function conceptRequest(
   wish: Wish,
   o: {
@@ -625,6 +661,8 @@ export function conceptRequest(
     /** Concepts the answer grows from. */
     from?: Concept[];
     replace?: { concept: Concept; because: string; better: string };
+    /** Rules of their own, found before. Each concept grows from one of them. */
+    sparks?: Spark[];
     last?: { answer: unknown; findings: string[] };
   },
 ) {
@@ -633,11 +671,19 @@ export function conceptRequest(
     : o.replace
       ? "Invent one concept that takes the place of the struck one. Do what the critic asks for, with another idea, not with a repaired one."
       : o.from
-        ? "Make one concept out of the given ones, as the customer asks. Keep what they liked, let one idea lead, drop what does not serve it. Never glue two games together."
+        ? "Make one concept out of the given ones, as the customer asks. Keep what they liked, let one idea lead, drop what does not serve it. If they follow a law, the new one follows one too, never two. Never glue two games together."
         : "Invent three concepts for this wish like the lead designer of a small, very good studio. Three different games, not one in three colours: another main action, another camera or another relation between the players, and another reason to laugh, shiver or be proud. Start from the moment a player would tell a friend about, then build the smallest loop that leads there again and again. One of the three may be bold.";
   return {
     task,
     customer: wish.said,
+    ...(o.sparks
+      ? {
+          sparks: o.sparks.map((spark, i) => ({ n: i + 1, ...spark })),
+          sparkRule:
+            "Every concept grows from another one of sparks and says so in law. Its rule comes first, then everything follows from it: what the hands do, what goes wrong, what one wins, what one hears, where the light is. Leave out whatever does not follow. If a spark breaks while you build on it, make its rule simpler, never add a second one.",
+        }
+      : {}),
+    ...forWhom(wish),
     ...(o.from ? { from: o.from } : {}),
     ...(o.replace ? { struck: o.replace } : {}),
     ...(o.beside ? { staysBeside: o.beside } : {}),
@@ -668,8 +714,9 @@ export function critiqueRequest(
   last?: { answer: unknown; findings: string[] },
 ) {
   return {
-    task: "You did not invent these. Judge each concept against every point like somebody who has watched a hundred games fail. Say what a player would do and feel, not what is written. Then strike the weakest and say what its replacement has to do better.",
+    task: "You did not invent these. Judge each concept against every point like somebody who has watched a hundred games fail. Say what a player would do and feel, not what is written. Where a concept has a law, take its rule away in your head: if the same game is still there, the rule is paint, and share is weak. If a player would need it explained, first-minute is weak. Then strike the weakest and say what its replacement has to do better. The customer reads your reasons beside the concepts, so write them in their language.",
     customer: wish.said,
+    ...forWhom(wish),
     concepts: concepts.map((c, i) => ({ n: i + 1, ...c })),
     goodGame,
     never,
@@ -700,6 +747,8 @@ async function until<T>(
   }
 }
 export type Round = {
+  /** First thoughts that were put aside and every rule that was looked at. */
+  sparks?: Sparks;
   concepts: Concept[];
   critique?: Critique;
   /** The struck idea, or why it stayed after all. */
@@ -716,13 +765,28 @@ export async function propose(o: {
 }): Promise<Round> {
   const { wish, facts, earlier = [], ask } = o;
   const refused: string[][] = [];
+  // Whoever starts with whole concepts writes the ones everybody thinks of.
+  const found = await until(
+    (last) =>
+      ask(
+        "concept-designer",
+        sparkRequest(wish, {
+          facts,
+          earlier: earlier.map(({ title, special }) => ({ title, special })),
+          last,
+        }),
+      ),
+    (a) => reviewSparks(a, wish, filler),
+    refused,
+  );
+  const sparks = found?.sparks;
   const first = await until(
     (last) =>
       ask(
         "concept-designer",
-        conceptRequest(wish, { size: 3, facts, earlier, last }),
+        conceptRequest(wish, { size: 3, facts, earlier, sparks, last }),
       ),
-    (a) => reviewConcepts(a, wish, 3, earlier),
+    (a) => reviewConcepts(a, wish, 3, earlier, sparks),
     refused,
   );
   if (!first?.concepts)
@@ -732,14 +796,23 @@ export async function propose(o: {
   const concepts = first.concepts;
   const judged = await until(
     (last) => ask("concept-critic", critiqueRequest(wish, concepts, last)),
-    reviewCritique,
+    (answer) => reviewCritique(answer, wish),
     refused,
   );
   const critique = judged?.critique;
-  if (!critique) return { concepts, refused };
+  if (!critique)
+    return {
+      ...(found?.all ? { sparks: found.all } : {}),
+      concepts,
+      refused,
+    };
   const place = critique.weakest - 1;
   const concept = concepts[place];
   const beside = concepts.filter((_, i) => i !== place);
+  // The replacement grows from a rule nobody has used yet.
+  const left = found?.all?.sparks.filter(
+    (x) => !sparks?.some((y) => overlap(x.law, y.law) >= 0.9),
+  );
   const next = await until(
     (last) =>
       ask(
@@ -754,11 +827,12 @@ export async function propose(o: {
             because: critique.because,
             better: critique.better,
           },
+          sparks: left,
           last,
         }),
       ),
     (a) => {
-      const one = reviewConcepts(a, wish, 1, [...earlier, concept]);
+      const one = reviewConcepts(a, wish, 1, [...earlier, concept], left);
       if (one.concepts && !one.findings.length)
         one.findings.push(
           ...sameIdea([one.concepts[0], ...beside], wish, []).filter((f) =>
@@ -771,6 +845,7 @@ export async function propose(o: {
   );
   const made = next?.concepts?.[0];
   return {
+    ...(found?.all ? { sparks: found.all } : {}),
     concepts: concepts.map((c, i) => (made && i === place ? made : c)),
     critique,
     struck: { place: place + 1, concept, replaced: !!made },
