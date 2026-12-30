@@ -67,7 +67,7 @@ import { plainThings } from "./plain.ts";
 import { faceless, hanging, tooClose } from "./nearby.ts";
 import { looseWords, makerWords } from "./words.ts";
 import { unpackKit } from "./unpack.ts";
-import { areaCenter, lineProblems } from "./site.ts";
+import { areaCenter, lineProblems, siteProblems } from "./site.ts";
 import { GameSpec, parseSpec, Scenario, Tuned } from "./spec.ts";
 import { feeling } from "./style.ts";
 import { faceOf, faces, keepFace, ofIdea, twins, type Faces } from "./alike.ts";
@@ -1302,27 +1302,29 @@ async function drawMap(
     const world = unpackKit(drawn);
     const parsed = World.safeParse(world);
     const findings = parsed.success
-      ? [
-          ...(await stands(world)),
-          ...plainThings(
-            parsed.data,
-            o.core?.spec.world,
-            isLittle({
-              meta: {
-                pitch: [
-                  o.concept.pitch,
-                  ...o.concept.wishes.map((w) => w.wish),
-                ].join(". "),
-                theme: b.theme,
-              },
-              systems: b.systems,
-            }),
-          ),
-          ...looseWords(parsed.data),
-        ]
+      ? await stands(world)
       : parsed.error.issues
           .slice(0, 16)
           .map((x) => x.path.join(".") + ": " + x.message);
+    // Things and words can only be looked at on a map that stands.
+    if (parsed.success && !siteProblems(parsed.data).length)
+      findings.push(
+        ...plainThings(
+          parsed.data,
+          o.core?.spec.world,
+          isLittle({
+            meta: {
+              pitch: [
+                o.concept.pitch,
+                ...o.concept.wishes.map((w) => w.wish),
+              ].join(". "),
+              theme: b.theme,
+            },
+            systems: b.systems,
+          }),
+        ),
+        ...looseWords(parsed.data),
+      );
     if (!findings.length) return { world, drawn };
     last = { world: drawn, findings: findings.slice(0, 16) };
     o.save(`map-findings-${i + 1}.json`, findings);
