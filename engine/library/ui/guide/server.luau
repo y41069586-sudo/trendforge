@@ -66,7 +66,12 @@ local function listen(it: Instance)
 	end)
 end
 local function busy(p: Player): boolean
-	return p:GetAttribute("Danger") == true or p:GetAttribute("Hidden") == true or p:GetAttribute("RunStart") ~= nil
+	local root = game:GetService("ReplicatedStorage"):FindFirstChild("Trendforge") :: Instance
+	return S.rules.busy(function(name: string)
+		return p:GetAttribute(name)
+	end, function(name: string)
+		return root:GetAttribute(name)
+	end)
 end
 local function look(p: Player)
 	local guest = guestOf(p)

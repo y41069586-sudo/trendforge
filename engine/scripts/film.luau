@@ -225,6 +225,8 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 			was = at(p)
 			step += if walked < 4 then walked * 0.55 else 0
 			local there = if drift.Magnitude > 1.2 then drift.Unit else o.drawn and o.drawn()
+			-- And they keep looking there when they let go.
+			look = if drift.Magnitude > 1.2 then drift.Unit else look
 			drift = if drift.Magnitude > 1.5 then drift.Unit * 1.5 else drift
 			local goal = there or look
 			if goal.Magnitude > 0.1 then

@@ -44,4 +44,18 @@ return function(t: any)
 		t.expect(M.due(calls, {}, 300, 10)).toBe(nil)
 		t.expect(M.due({}, {}, 300, 999)).toBe(nil)
 	end)
+	t.test("nothing on the ground calls somebody who is in the air", function()
+		local function busy(player: any, ride: any): boolean
+			return M.busy(function(name)
+				return player[name]
+			end, function(name)
+				return ride[name]
+			end)
+		end
+		t.expect(busy({ Aboard = true }, { Flight = "flying", Progress = 0 })).toBe(true)
+		t.expect(busy({ Aboard = true }, { Flight = "parked", Progress = 48 })).toBe(true)
+		t.expect(busy({ Aboard = true }, { Flight = "parked", Progress = 0 })).toBe(false)
+		t.expect(busy({}, { Flight = "flying", Progress = 30 })).toBe(false)
+		t.expect(busy({ Hidden = true }, {})).toBe(true)
+	end)
 end

@@ -248,6 +248,12 @@ local function flight(people: number, mend: boolean): any
 		assert(not deck.leaf or deck.fly.phase ~= "flying" or deck.leaf.open == 0, "The plane flies with an open door")
 		world.run(dt)
 		assert(#world.errors == 0, tostring(world.errors[1]))
+		-- Whoever waits at the door comes first. What is broken as well does not pull
+		-- the arrow back and forth.
+		local halt = deck.halt
+		if halt and halt.visit and halt.ask and not halt.full and stood > 3 and halt.ask.at and pilot:GetAttribute("GoalAt") then
+			assert((pilot:GetAttribute("GoalAt") - halt.ask.at).Magnitude < 1, `The way leads elsewhere ({pilot:GetAttribute("Objective")}) while the stop asks for "{halt.ask.title}"`)
+		end
 	end
 	out.touch = deck.fly.touch
 	out.at, out.side = deck.fly.x - deck.goal.at, deck.fly.side

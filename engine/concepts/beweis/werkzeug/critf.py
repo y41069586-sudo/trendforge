@@ -6,7 +6,7 @@ DUR=float(os.environ.get("DUR","0.1"))
 n,film,sent,*extra=sys.argv[1:]; o=S+"critic/"+n; os.makedirs(o,exist_ok=True)
 for f in glob.glob(o+"/*.jpg"): os.remove(f)
 open(o+"/satz.txt","w").write(sent+"\n")
-fs=sorted(f for f in glob.glob(film+"/[0-9]*.png") if "world" not in f)
+fs=sorted(f for f in glob.glob(film+"/[0-9]*.png")+glob.glob(film+"/[0-9]*.jpg") if "world" not in f)
 lst=o+"/list.txt"
 import re
 open(lst,"w").write("".join(f"file '{f}'\nduration {DUR}\n" for f in fs))

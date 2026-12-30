@@ -47,6 +47,12 @@ M.close = 18
 M.hand = 14
 -- How often a line began until it is no news any more.
 M.old = 4
+-- Who is in danger, hidden, on a run or on their way through the air has no time for
+-- what lies elsewhere. `sees` reads a player, `ride` the vehicle people live in.
+function M.busy(sees: (string) -> any, ride: (string) -> any): boolean
+	local under = sees("Aboard") == true and (ride("Flight") ~= "parked" or (ride("Progress") or 0) > 0)
+	return sees("Danger") == true or sees("Hidden") == true or sees("RunStart") ~= nil or sees("Flying") == true or under
+end
 -- The next thing that calls: nobody knows it yet, its time has come, and the call
 -- before is a while ago.
 function M.due(calls: { any }, known: { [number]: boolean }, played: number, rest: number): number?

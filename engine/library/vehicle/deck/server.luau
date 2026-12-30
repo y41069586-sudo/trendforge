@@ -571,6 +571,10 @@ end
 -- At a stop the tank comes before everything that rattles on board.
 function S:Refuels(p: Player): boolean
 	local root = rootOf(p)
+	if S.halt and S.halt.visit and S.halt.ask and not S.halt.full then
+		-- Somebody waits at the door, what is broken waits until they are in.
+		return true
+	end
 	return S.halt ~= nil and (not S.halt.full and not S.halt.visit or root ~= nil and S.floor.CFrame:PointToObjectSpace(root.Position).Y <= 0)
 end
 -- Around the plane at a stop: where the next step is for this person.

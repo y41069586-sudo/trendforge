@@ -168,7 +168,8 @@ return function(world: any, r: any)
 		local found, reach = nil, 9
 		for _, prompt in world.prompts do
 			local part = prompt.Parent
-			if part and prompt.Enabled and part:IsA("BasePart") then
+			-- Nobody with work to do sits down on a bench beside it.
+			if part and prompt.Enabled and part:IsA("BasePart") and (not part:IsA("Seat") or part == deck.wheel) then
 				local d = (part.Position - at).Magnitude
 				if d < reach then
 					found, reach = prompt, d
