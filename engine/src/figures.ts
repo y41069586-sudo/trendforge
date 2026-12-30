@@ -1445,6 +1445,17 @@ export function sculptAll(
   const dir = shelf();
   const place = (name: string) => join(dir, keyOf(recipes[name]) + ".json");
   const open = Object.keys(recipes).filter((k) => !existsSync(place(k)));
+  // A crowd is made in small groups: each one is kept as soon as it is done, and
+  // twenty people do not share the time that is meant for a few.
+  if (open.length > 4) {
+    for (let i = 0; i < open.length; i += 4)
+      sculptAll(
+        Object.fromEntries(open.slice(i, i + 4).map((k) => [k, recipes[k]])),
+        { python, jobs },
+      );
+    if (open.every((k) => existsSync(place(k))))
+      return sculptAll(recipes, { python, jobs });
+  }
   let missing = open.length ? absent : undefined;
   if (open.length && !missing) {
     mkdirSync(dir, { recursive: true });

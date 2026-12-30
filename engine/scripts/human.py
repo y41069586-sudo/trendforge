@@ -134,6 +134,21 @@ class Sparse(Field):
         return d
 
 
+def whole(faces):
+    """Only what hangs together with the largest part, crumbs beside it are gone."""
+    own = np.arange(int(faces.max()) + 1)
+    while True:
+        low = own[faces].min(1)
+        for k in range(3):
+            np.minimum.at(own, faces[:, k], low)
+        own = own[own]
+        if (own[faces].min(1) == own[faces].max(1)).all():
+            break
+    part = own[faces[:, 0]]
+    kinds, count = np.unique(part, return_counts=True)
+    return faces[np.isin(part, kinds[count >= max(8, 0.06 * count.max())])]
+
+
 class Tailor:
     """Turns fields into finished pieces: surface, seams, hems, colours."""
 
@@ -141,7 +156,7 @@ class Tailor:
         self.nets, self.thin, self.split, self.weld, self.light = tools
         self.out, self.share, self.whole = [], tris, None
 
-    def piece(self, field, color, tris, step=0.04, keep=(), hem=0.0, material="SmoothPlastic", bones=None, bone="Body", lit=None, print_=None):
+    def piece(self, field, color, tris, step=0.04, keep=(), hem=0.0, material="SmoothPlastic", bones=None, bone="Body", lit=None, print_=None, single=False):
         """`keep` holds functions that are negative where something stays, `bones` is a
         list of (name, function), whoever is negative first owns the face."""
         size = float((field.high - field.low).max())
@@ -162,6 +177,8 @@ class Tailor:
         _, one, back = np.unique(np.round(verts / (step * 0.12)).astype(np.int64), axis=0, return_index=True, return_inverse=True)
         faces = back.reshape(-1)[faces]
         faces = faces[(faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 0] != faces[:, 2])]
+        if single:
+            faces = whole(faces)
         used, back = np.unique(faces, return_inverse=True)
         verts, faces = verts[one][used].astype(F), back.reshape(-1, 3)
         verts, faces = self.thin(verts, faces, max(24, int(tris * (self.share if tris >= 400 else max(0.75, self.share)))))
@@ -555,6 +572,11 @@ def person(piece, tools):
             groove = 0.055 * (1 - big_) ** 2 + 0.02 * (1 - small) ** 2
             return d + groove * (0.35 if cut == "crop" else 1) * full
 
+        # Under a hat nothing stands up, and a knot sits below its rim.
+        brim = {"cap": 0.5, "officer": 0.6, "beanie": 0.42}.get((piece.get("hat") or {}).get("kind"))
+        if brim:
+            thick = min(thick, 0.09)
+
         def edge(q):
             """Negative where hair grows."""
             a = np.abs(np.arctan2(q[:, 0], -(q[:, 2] - 0.1)))
@@ -569,12 +591,12 @@ def person(piece, tools):
                     line_ = np.where(a < 0.7, 0.3 + 0.13 * teeth, line_)
             elif cut in ("short",) or hair.get("fringe"):
                 line_ = line_ - (0.08 + 0.13 * teeth) * ease(1.0, 0.7, a) - 0.02 * teeth
-            return line_ - q[:, 1]
+            return np.maximum(line_ - q[:, 1], q[:, 1] - (brim or 9))
 
         reachy = 1.18 + thick
         lo, hi = outer(V(-reachy, min(-0.8, length - 0.2), -reachy)), outer(V(reachy, 1.35 + thick, reachy + 0.2))
         shine = lambda p, n: tone * (0.78 + 0.34 * ease(-0.2, 1.0, inner(p)[:, 1]) + 0.12 * np.abs(np.sin(strands(inner(p)) * 5.5 + 1.3 * np.sin(inner(p)[:, 1] * 2.4 + seed) + seed)))[:, None]
-        T.piece(Field(lambda p: volume(inner(p)) * H, np.minimum(lo, hi) - 0.1, np.maximum(lo, hi) + 0.1), shine, 2100 if length > -0.5 else 2700, 0.021 * big, [lambda p: edge(inner(p)) * H], hem=0.05, material="SmoothPlastic", bone="Head", lit={"fold": 0.12})
+        T.piece(Field(lambda p: volume(inner(p)) * H, np.minimum(lo, hi) - 0.1, np.maximum(lo, hi) + 0.1), shine, 2100 if length > -0.5 else 2700, 0.021 * big, [lambda p: edge(inner(p)) * H], hem=0.05, material="SmoothPlastic", bone="Head", lit={"fold": 0.12}, single=True)
         if cut in ("bun", "tail"):
             if cut == "bun":
                 knot = lambda q: ball(q, (0, 1.0, 0.72), (0.36, 0.33, 0.35)) + 0.035 * (1 - np.abs(np.sin(np.arctan2(q[:, 2] - 0.72, q[:, 0]) * 3 + (q[:, 1] - 1) * 9)))
@@ -584,6 +606,10 @@ def person(piece, tools):
                 knot = lambda q: rope(q) + 0.03 * (1 - np.abs(np.sin(np.arctan2(q[:, 0], q[:, 2] - 1.2) * 4 + q[:, 1] * 2)))
                 shape = (V(-0.35, -1.6, 0.6), V(0.45, 0.8, 1.6))
             c = outer(np.array([[x[0], y[1], z[2]] for x in shape for y in shape for z in shape]))
+            if brim:
+                drop = 0.75 if cut == "bun" else 0.3
+                high, c = knot, c - np.array([0, drop * H, 0])
+                knot = lambda q: high(q + np.array([0, drop, 0], dtype=F))
             T.piece(Field(lambda p: knot(inner(p)) * H, c.min(0) - 0.03, c.max(0) + 0.03), tone, 520, 0.02, material="SmoothPlastic", bone="Head", lit={"fold": 0.1})
     if piece.get("beard"):
         d_ = piece["beard"]
@@ -639,7 +665,7 @@ def person(piece, tools):
 
     # ------------------------------------------------------------- what they wear
     hole = lambda r: (lambda p: np.minimum(r - neck(p), p[:, 1] - 4.3))
-    def end_of(s, share):
+    def end_of(s, share, skirt=None):
         """Sleeves end across the arm: at the wrist or somewhere above the elbow."""
         a, e, h, *_ = joints[s]
         if share <= 0.5:
@@ -651,7 +677,11 @@ def person(piece, tools):
             # Only along the rest of this arm, a bent one passes its own shoulder.
             rest = [at, h + (h - e) * 0.3] if share > 0.5 else [at, e, h]
             near = 0.36 - np.min([aside(p, u, v) for u, v in zip(rest, rest[1:])], axis=0)
-            return np.minimum(np.minimum(dot(p - at, way), near), np.minimum(torso(p), arms[-s](p)) + 0.02 - mine)
+            other = np.minimum(torso(p), arms[-s](p))
+            # A long coat hangs beside the hand and is no sleeve.
+            if skirt:
+                other = np.minimum(other, skirt(p))
+            return np.minimum(np.minimum(dot(p - at, way), near), other + 0.02 - mine)
         return cut
     def vee(deep, broad, at=4.62):
         """An opening in front, from the neck down to a point."""
@@ -712,6 +742,7 @@ def person(piece, tools):
         off = 0.085 if kind != "coat" else 0.11
         far = upper(off, True, 0.05)
         deep = jacket.get("open", 3.72)
+        flare = None
         hemline = {"coat": 1.75, "jacket": 2.56, "uniform": 2.56}[kind]
         if kind == "coat" and not sit:
             flare = Loft([[lean, 3.3, 0.02, 0.5 * k, 0.33 + belly, 0.32], [lean, 2.8, 0.02, 0.58 * k, 0.4 + belly * 0.6, 0.44], [lean * 0.6, 2.1, 0.02, 0.64 * k, 0.46, 0.5], [lean * 0.4, 1.6, 0.02, 0.68 * k, 0.5, 0.53]], full=2.3)
@@ -722,7 +753,7 @@ def person(piece, tools):
             hemline = 2.6
         round_ = lambda p: np.where(p[:, 2] < 0, hemline + 0.16 * np.exp(-((p[:, 0] / 0.13) ** 2)) - p[:, 1], hemline - p[:, 1])
         opened = lambda p: vee(deep, 0.27)(p)
-        T.piece(Field(far, *whole_box), c, 2700, 0.036, [hole(0.06), opened, round_, end_of(1, 0.97), end_of(-1, 0.97)], hem=0.04, bones=arm_bones)
+        T.piece(Field(far, *whole_box), c, 2700, 0.036, [hole(0.06), opened, round_, end_of(1, 0.97, flare), end_of(-1, 0.97, flare)], hem=0.04, bones=arm_bones)
         cap(c * 0.9, off)
         if not top:
             # A plain shirt below, somebody in a jacket never wears nothing.
