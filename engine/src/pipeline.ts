@@ -97,13 +97,7 @@ import {
   type Scenario,
 } from "./spec.ts";
 import { writeProject, slugify } from "./build.ts";
-import {
-  libraryTestGate,
-  libraryLintGate,
-  runGates,
-  typeGate,
-  type GateResult,
-} from "./gates.ts";
+import { libraryGates, runGates, typeGate, type GateResult } from "./gates.ts";
 import { remember, searchSkills, reuse, reusableMechanic } from "./skills.ts";
 import { compileWith, inventGame, recallGame, type Lesson } from "./invent.ts";
 import { playerView, type PlayerView } from "./player-view.ts";
@@ -1430,6 +1424,7 @@ export async function generate(
         const build = await local("build", () =>
           writeProject(spec!, join(dir, "project")),
         );
+        const library = libraryGates();
         gates = await local("place-gates", () => runGates(build));
         const seconds = spec.systems.find((s) => s.id === "core/state")?.config
           .seriesSeconds;
@@ -1457,12 +1452,7 @@ export async function generate(
           evidence: entryCheck?.evidence,
         });
         if (!process.env.RISEBRICK_TYPES) gates.push(typeGate(root, "runtime"));
-        gates.push(
-          ...(await local("library-gates", () => [
-            libraryLintGate(),
-            libraryTestGate(),
-          ])),
-        );
+        gates.push(...(await local("library-gates", () => library)));
         simulation = await local("simulation", () =>
           simulate(spec!, {
             ...gates.find((g) => g.gate === "rules")?.evidence,

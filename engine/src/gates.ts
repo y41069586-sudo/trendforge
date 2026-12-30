@@ -12,8 +12,19 @@ import { fileURLToPath } from "node:url";
  * Next: Luau type check, economy simulation, headless tests via the
  * Open Cloud Luau Execution API, playtest farm with screenshots.
  */
-import { spawnSync } from "node:child_process";
-import { copyFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import {
+  closeSync,
+  copyFileSync,
+  mkdtempSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { rojoBuild, type BuildResult } from "./build.ts";
 import { lookupApi } from "./reference.ts";
@@ -522,16 +533,22 @@ export function runGates(result: BuildResult): GateResult[] {
 }
 
 /** Lint for the hand-written library: warnings fail too, the agents copy this code. */
-export function libraryLintGate(): GateResult {
-  const run = spawnSync(
-    "selene",
-    ["--display-style", "quiet", "library", "runtime", "scripts"],
-    {
+type Ran = {
+  stdout: string;
+  stderr: string;
+  status: number | null;
+  error?: Error;
+};
+const lintArgs = ["--display-style", "quiet", "library", "runtime", "scripts"];
+export const libraryLintGate = (): GateResult =>
+  readLint(
+    spawnSync("selene", lintArgs, {
       cwd: ENGINE_DIR,
       timeout: timeout(),
       encoding: "utf8",
-    },
+    }),
   );
+function readLint(run: Ran): GateResult {
   if (run.error)
     return {
       gate: "selene (Bibliothek)",
@@ -562,11 +579,15 @@ export function libraryTestGate(
   filter?: string,
 ): GateResult & { passed: number } {
   const args = ["run", "scripts/test-luau.luau", ...(filter ? [filter] : [])];
-  const run = spawnSync("lune", args, {
-    cwd: ENGINE_DIR,
-    timeout: timeout(),
-    encoding: "utf8",
-  });
+  return readTests(
+    spawnSync("lune", args, {
+      cwd: ENGINE_DIR,
+      timeout: timeout(),
+      encoding: "utf8",
+    }),
+  );
+}
+function readTests(run: Ran): GateResult & { passed: number } {
   if (run.error) {
     return {
       gate: "luau-tests",
@@ -598,4 +619,60 @@ export function libraryTestGate(
     passed: results.passed,
     findings: failures.map((f) => `${f.system} · ${f.test}: ${f.error}`),
   };
+}
+
+/**
+ * Runs beside whatever else is checked. The other gates stop this process while
+ * they run, so the output goes into files and not into a pipe that may fill up.
+ */
+function beside(command: string, args: string[]): Promise<Ran> {
+  const dir = mkdtempSync(join(tmpdir(), "library-"));
+  const files = [join(dir, "out"), join(dir, "err")];
+  const [out, err] = files.map((f) => openSync(f, "w"));
+  return new Promise((done) => {
+    const end = (status: number | null, error?: Error) => {
+      const [stdout, stderr] = files.map((f) => readFileSync(f, "utf8"));
+      rmSync(dir, { recursive: true, force: true });
+      done({ stdout, stderr, status, ...(error ? { error } : {}) });
+    };
+    const child = spawn(command, args, {
+      cwd: ENGINE_DIR,
+      timeout: timeout(),
+      stdio: ["ignore", out, err],
+    });
+    child.once("error", (error) => end(null, error));
+    // A program that never started has said so already.
+    child.once("exit", (status) => end(status));
+    closeSync(out);
+    closeSync(err);
+  });
+}
+/** Changes as soon as one file of the library does. */
+function libraryMark(): string {
+  const mark = createHash("sha256");
+  for (const part of ["library", "runtime", "scripts"])
+    for (const f of (
+      readdirSync(join(ENGINE_DIR, part), { recursive: true }) as string[]
+    ).sort()) {
+      const { mtimeMs, size } = statSync(join(ENGINE_DIR, part, f));
+      mark.update(`${part}/${f} ${mtimeMs} ${size}\n`);
+    }
+  return mark.digest("hex");
+}
+let proved: { mark: string; results: GateResult[] } | undefined;
+/**
+ * Lint and tests of the whole library, started before the gates of a game and read
+ * after them. In one build the library stays the same from round to round, so what
+ * passed is not run again. What failed is.
+ */
+export async function libraryGates(): Promise<GateResult[]> {
+  const mark = libraryMark();
+  if (proved?.mark === mark) return proved.results;
+  const [lint, tests] = await Promise.all([
+    beside("selene", lintArgs).then(readLint),
+    beside("lune", ["run", "scripts/test-luau.luau"]).then(readTests),
+  ]);
+  const results = [lint, tests];
+  if (results.every((r) => r.ok)) proved = { mark, results };
+  return results;
 }
