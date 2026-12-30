@@ -17,7 +17,7 @@ end
 -- Pressed again at the same place within these seconds means working there.
 M.again = 5
 -- And so long after the last press the view goes back by itself.
-M.rest = 6
+M.rest = 9
 local function flat(head: Three, spot: Three): (number, number)
 	local x, z = spot[1] - head[1], spot[3] - head[3]
 	local long = math.sqrt(x * x + z * z)
@@ -56,6 +56,11 @@ function M.aim(head: Three, spot: Three, goal: Three, side: number): (Three, Thr
 end
 -- Under a low ceiling the camera stays close, or beams, lamps and hoods hang
 -- before it. `room` is the free height over the head, nil under the open sky.
+-- Over both shoulders something stands in the way to the wide view: then the hands
+-- are shown from close by. A camera pushed into the own head shows neither.
+function M.wide(right: number, left: number): boolean
+	return math.max(right, left) >= 0.7
+end
 function M.under(room: number?): number?
 	if not room or room >= 16 then
 		return nil

@@ -132,6 +132,9 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 		for _, who in world.game:GetService("Players"):GetPlayers() do
 			local body = who.Character and who.Character:FindFirstChildOfClass("Humanoid")
 			if not body or body.SeatPart or who.Character.PrimaryPart.Anchored then
+				-- Whom the game carries somewhere has forgotten where they were going.
+				ways[who] = nil
+				kept = if who == p then nil else kept
 				continue
 			end
 			local goal = ways[who] and ways[who][1]
@@ -193,6 +196,8 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 		end
 		if not own and camera.CameraType ~= r.Enum.CameraType.Scriptable then
 			frame = eyes.follow(world, p, r, p:GetAttribute("StartZoom") or 0, ahead).frame
+			-- The game clears what stands before their camera, so it has to know where that is.
+			camera.CFrame = frame
 		end
 		local name = if hands then `film-{taken}` else string.format("%05d", math.round(world.now * 10))
 		reader.write(`{o.folder}/{name}.json`, {

@@ -71,6 +71,19 @@ test("standing before a goal that never answers is found as well", () => {
   assert.match(reviewVisits([v])[0], /nothing answers for 90 s .*"Fly home"/);
 });
 
+test("work without a next thing in sight is found", () => {
+  const deeds = Array.from({ length: 12 }, (_, i) => ({
+    at: 20 + i * 30,
+    what: "Fold",
+  }));
+  const times = steady.news.map((n) => n.at);
+  const lost = visit(times, { deeds, aimed: -1 });
+  assert.match(reviewVisits([lost])[0], /"Fold" 12 times .*what for/);
+  assert.deepEqual(reviewVisits([{ ...lost, aimed: 4 }]), []);
+  // A story leads from task to task, its next thing is the next page.
+  assert.deepEqual(reviewVisits([{ ...lost, treads: [] }]), []);
+});
+
 test("a build is repaired once for it and then says what is left", () => {
   assert.deepEqual(afterPlay(false, ["dull"]).issues, ["dull"]);
   assert.deepEqual(afterPlay(false, ["dull"]).pending, []);

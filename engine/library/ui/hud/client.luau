@@ -49,6 +49,7 @@ function S:Init(cfg: any, ctx: any)
 	S.rules = ctx.shared["ui/hud"]
 	S.style = ctx.systems["ui/style"]
 	S.icons = ctx.systems["ui/icon"]
+	S.modes = ctx.systems["camera/modes"]
 end
 function S:Start()
 	local accent = Color3.fromHex(S.cfg.accent)
@@ -66,8 +67,8 @@ function S:Start()
 	-- One row per value, stacked in the upper left, away from touch controls.
 	local rows: { [string]: { frame: Frame, fill: Frame?, text: TextLabel, last: number } } = {}
 	local function row(key: string, bar: boolean)
-		local high = math.floor((if bar then 24 else 32) * size)
-		local frame = plate(gui, UDim2.fromOffset(math.floor((if bar then 158 else 112) * size), high), UDim2.fromOffset(12, 8))
+		local high = math.floor((if key == "Aim" then 28 elseif bar then 24 else 32) * size)
+		local frame = plate(gui, UDim2.fromOffset(math.floor((if key == "Aim" then 232 elseif bar then 158 else 112) * size), high), UDim2.fromOffset(12, 8))
 		local corner = UDim.new(0, math.min(style.cfg.corner, high / 2))
 		local shape = frame:FindFirstChildOfClass("UICorner")
 		if shape then
@@ -226,6 +227,9 @@ function S:Start()
 			Luck = player:GetAttribute("Luck"),
 			Level = player:GetAttribute("LevelPoints"),
 			LevelMax = player:GetAttribute("LevelMax"),
+			Aim = player:GetAttribute("Aim") or root:GetAttribute("Aim"),
+			AimHave = player:GetAttribute("AimHave") or root:GetAttribute("AimHave"),
+			AimNeed = player:GetAttribute("AimNeed") or root:GetAttribute("AimNeed"),
 		}
 		shown = {}
 		local seen = {}
@@ -241,9 +245,14 @@ function S:Start()
 			table.insert(shown, r.frame)
 			if v.share then
 				local name = if v.key == "Charge" then S.rules.title(root:GetAttribute("ChargeName")) else v.key
-				r.text.Text = if v.key == "Level"
+				r.text.Text = if v.key == "Aim"
+					then S.rules.aim(v.value, tonumber(values.AimNeed) or 1, tostring(values.Aim))
+					elseif v.key == "Level"
 					then `{player:GetAttribute("LevelName") or "Level " .. tostring(player:GetAttribute("Level") or 1)}   {S.rules.short(v.value)}/{S.rules.short(values.LevelMax or 1)}`
 					else name .. " " .. math.floor(v.value)
+				if v.key == "Aim" and v.value > r.last and r.last >= 0 then
+					style:Pop(r.frame, 1.1)
+				end
 				if r.fill and r.last ~= v.value then
 					TweenService:Create(r.fill, TweenInfo.new(0.25), { Size = UDim2.fromScale(v.share, 1) }):Play()
 				end
@@ -337,6 +346,8 @@ function S:Start()
 		end
 		-- In a hiding place only that place speaks: "run" and "hide" in turns helps nobody.
 		local tucked = player:GetAttribute("Hidden") == true or player:GetAttribute("Gripping") == true
+		-- A moment the game shows is looked at, not worked through.
+		tucked = tucked or S.modes ~= nil and S.modes:Showing()
 		local away = player:GetAttribute("RisebrickTitle") == true or player:GetAttribute("Covered") == true or tucked
 		if away then
 			told.at = os.clock()

@@ -209,4 +209,8 @@ function M.strand(points: { Vector3 }, thick: number, color: Color3, material: E
 	end
 	return model
 end
+-- The bubble of a wish: paper at first, warm red when somebody has waited too long.
+function M.wish(share: number): Color3
+	return Color3.fromRGB(250, 244, 230):Lerp(Color3.fromRGB(240, 120, 84), math.floor(math.clamp(share, 0, 1) * 8) / 8)
+end
 return M

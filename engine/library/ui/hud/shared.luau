@@ -18,6 +18,11 @@ function M.rows(values: any): { Row }
 			table.insert(out, { key = key, value = values[key], share = math.clamp(values[key] / (values[key .. "Max"] or 100), 0, 1) })
 		end
 	end
+	-- What the work is for: how far it is to the next thing one gets.
+	if type(values.Aim) == "string" and values.Aim ~= "" and type(values.AimNeed) == "number" and values.AimNeed > 0 then
+		local have = math.clamp(tonumber(values.AimHave) or 0, 0, values.AimNeed)
+		table.insert(out, { key = "Aim", value = have, share = have / values.AimNeed })
+	end
 	for _, key in { "Coins", "Rate", "Power", "Luck", "Bag", "Stars" } do
 		if values[key] ~= nil then
 			table.insert(out, { key = key, value = values[key] })
@@ -35,6 +40,9 @@ function M.short(n: number): string
 		end
 	end
 	return tostring(math.floor(n))
+end
+function M.aim(have: number, need: number, what: string): string
+	return `{M.short(have)}/{M.short(need)}   {what}`
 end
 function M.title(name: any): string
 	local text = tostring(name or "charge")

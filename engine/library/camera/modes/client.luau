@@ -15,6 +15,9 @@ local from: CFrame? = nil
 local aimed: Vector3? = nil
 local till = 0
 local shown: { wish: string, at: BasePart?, side: number } = { wish = "", at = nil, side = 1 }
+local known: { [BasePart]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+-- Places at which the wide view stands in something.
+local tight: BasePart? = nil
 local first: { at: Instance?, when: number } = { at = nil, when = -100 }
 
 function S:Init(cfg: any, ctx: any)
@@ -68,6 +71,9 @@ end
 -- Looks at the hands of whoever works at this part, nil ends it.
 function S:Work(part: BasePart?)
 	spot = part
+	if part then
+		known[part] = true
+	end
 	last = os.clock()
 end
 function S:Working(): boolean
@@ -87,9 +93,12 @@ local function pressed(prompt: ProximityPrompt)
 	local now = os.clock()
 	local feet = root.Position.Y - 3
 	-- Once is a door or a switch, again at the same table is work.
+	-- Again at the same table is work, and who comes back to a place they worked at
+	-- already is at work at once.
+	local again = first.at == part and now - first.when < S.rules.again and S.rules.desk(feet, part.Position.Y)
 	if part == spot then
 		last = now
-	elseif first.at == part and now - first.when < S.rules.again and S.rules.desk(feet, part.Position.Y) then
+	elseif known[part] or again then
 		S:Work(part)
 	end
 	first = { at = part, when = now }
@@ -234,13 +243,22 @@ function S:Show(places: { Vector3 }, seconds: number)
 		for _, at in places do
 			local line = at - eye
 			local hit = workspace:Raycast(eye, line, rule)
-			share += if not hit or (hit.Position - eye).Magnitude > line.Magnitude - 1.6 then 1 / #places else 0
+			local open_ = not hit or (hit.Position - eye).Magnitude > line.Magnitude - 1.6
+			-- A back hides the bowl on the table before it.
+			for _, one in out do
+				local trunk = (one :: Model).PrimaryPart
+				local along = if trunk then (trunk.Position - eye):Dot(line.Unit) else 0
+				if trunk and along > 0 and along < line.Magnitude - 1.2 and (eye + line.Unit * along - trunk.Position).Magnitude < 1.4 then
+					open_ = false
+				end
+			end
+			share += if open_ then 1 / #places else 0
 		end
 		local pose = CFrame.lookAt(eye, middle)
 		for x = -2, 2 do
 			for y = -1, 1 do
 				local ray = (pose.LookVector + pose.RightVector * x * 0.42 + pose.UpVector * y * 0.42).Unit
-				covered += if workspace:Raycast(eye, ray * 5, rule) then 1 / 15 else 0
+				covered += if workspace:Raycast(eye, ray * 5, rule) then 1 / 6 else 0
 			end
 		end
 		return share + vector(w):Dot(face) * 0.25, covered
@@ -277,6 +295,12 @@ local function step(dt: number)
 		measured = os.clock()
 		closer()
 	end
+	-- A thread one runs up or a hatch one slips through is no work: whoever was away
+	-- from it in between has not stayed at a table.
+	local once = first.at
+	if once and root and (root.Position - (once :: BasePart).Position).Magnitude > 9 then
+		first = { at = nil, when = -100 }
+	end
 	local at = spot
 	if at then
 		if
@@ -305,7 +329,7 @@ local function step(dt: number)
 	end
 	if not at or not root or not human then
 		-- Roblox takes over where the player stands, without a jump of its own.
-		from, near, aimed, shown = nil, 0, nil, { wish = "", at = nil, side = 1 }
+		from, near, aimed, shown, tight = nil, 0, nil, { wish = "", at = nil, side = 1 }, nil
 		if camera.CameraType == Enum.CameraType.Scriptable then
 			camera.CameraType = Enum.CameraType.Custom
 		end
@@ -321,11 +345,18 @@ local function step(dt: number)
 	elseif os.clock() > till then
 		aimed = nil
 	end
+	if tight == at then
+		aimed = nil
+	end
 	local wish = if aimed then "aim" else "work"
 	if wish ~= shown.wish or shown.at ~= at then
 		-- From the shoulder that is free, decided once so that nothing flickers.
 		local _, right = seen(head, at.Position, 1)
 		local _, left = seen(head, at.Position, -1)
+		if aimed and not S.rules.wide(right, left) then
+			tight, aimed = at, nil
+			return
+		end
 		shown = { wish = wish, at = at, side = if right > 0.85 or right >= left then 1 else -1 }
 		-- Whoever works looks at it, whoever throws looks where it goes.
 		local to = ((aimed or at.Position) - root.Position) * Vector3.new(1, 0, 1)

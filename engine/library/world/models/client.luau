@@ -15,13 +15,16 @@ function S:Make(name: string, options: any): Model
 end
 -- What hangs over somebody's head and hides them from their own camera turns to
 -- glass for them. Walls push the camera closer, roofs one can fly through do not.
-local GLASS = 0.72
+-- Exact in 32 bits, the engine stores no more than that.
+local GLASS = 0.71875
 local faded: { [BasePart]: boolean } = {}
 -- Things that appear while one plays, like a door that tears off. No ray meets
 -- them, so whoever makes one names it here.
-local loose: { [Model]: boolean } = {}
+-- Everything built from a model at run time names itself: guests, bowls, the shoe of
+-- somebody huge. Kept with its reach around the middle, measured when it is asked first.
+local loose: { [Model]: number } = {}
 function S:Loose(model: Model)
-	loose[model] = true
+	loose[model] = 0
 end
 -- Whether the line from a to b passes through a part.
 local function through(part: BasePart, a: Vector3, b: Vector3): boolean
@@ -64,20 +67,63 @@ function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 			end
 		end
 	end
-	for model in loose do
-		if not model.Parent then
+	-- What somebody holds before themselves or stands at belongs into the picture.
+	local way = eye - head
+	local long = way.Magnitude
+	local near = head + way.Unit * math.min(2.5, long * 0.4)
+	for model, wide in loose do
+		local root = model.PrimaryPart
+		if not model.Parent or not root then
 			loose[model] = nil
 			continue
+		elseif model:IsDescendantOf(own) then
+			continue
 		end
-		local all = model:GetDescendants()
-		for _, one in all do
-			if one:IsA("BasePart") and one.Name ~= "Root" and through(one, head, eye) then
-				for _, other in all do
+		local all: { Instance }? = nil
+		if wide == 0 then
+			all = model:GetDescendants()
+			for _, one in all :: { Instance } do
+				if one:IsA("BasePart") then
+					wide = math.max(wide, (one.Position - root.Position).Magnitude + one.Size.Magnitude / 2)
+				end
+			end
+			loose[model] = wide
+		end
+		local along = math.clamp((root.Position - near):Dot(way.Unit), 0, long)
+		if (near + way.Unit * along - root.Position).Magnitude > wide then
+			continue
+		end
+		all = all or model:GetDescendants()
+		for _, one in all :: { Instance } do
+			if one:IsA("BasePart") and one.Name ~= "Root" and through(one, near, eye) then
+				for _, other in all :: { Instance } do
 					if other:IsA("BasePart") and other.Name ~= "Root" then
 						over[other] = true
 					end
 				end
 				break
+			end
+		end
+	end
+	-- Lamps and garlands right beside the lens fill half of the picture although
+	-- nothing stands behind them.
+	local ahead = workspace.CurrentCamera and workspace.CurrentCamera.CFrame.LookVector or -way.Unit
+	for _, part in workspace:GetPartBoundsInRadius(eye, 5.5) do
+		local before = (part.Position - eye):Dot(ahead) > 0
+		-- A lamp is solid too, but it hangs higher than anybody reaches and is small.
+		local hangs = part.Position.Y > head.Y + 2 and part.Size.Magnitude < 8
+		if before and (not part.CanCollide or hangs) and part.Transparency < 1 and part.Position.Y > head.Y and not part:IsDescendantOf(own) then
+			over[part] = true
+			for _, mesh in S.figures:Dressed(part) do
+				over[mesh] = true
+			end
+			local set = part.Name:match("^(.-Set%d+)_")
+			local name = tostring(set) .. "_"
+			local all = if set and part.Parent then part.Parent:GetChildren() else {}
+			for _, one in if #all < 3000 then all else {} do
+				if one:IsA("BasePart") and one.Name:sub(1, #name) == name then
+					over[one] = true
+				end
 			end
 		end
 	end
@@ -98,6 +144,15 @@ function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 end
 function S:Start()
 	local last = 0
+	local function meet(it: Instance)
+		if it.Name == "Root" and it:IsA("BasePart") and it.Parent and it.Parent:IsA("Model") then
+			S:Loose(it.Parent)
+		end
+	end
+	for _, it in workspace:GetDescendants() do
+		meet(it)
+	end
+	workspace.DescendantAdded:Connect(meet)
 	RunService.Heartbeat:Connect(function()
 		if os.clock() - last < 0.1 then
 			return
@@ -160,5 +215,54 @@ function S:Picture(parent: Instance, model: string, size: UDim2, at: UDim2, flat
 	thing.Parent = view
 	view.Parent = parent
 	S:Pose(thing, model)
+end
+-- What somebody wants, as a small picture in a bubble over their head. The thing
+-- itself up there looks like something that forgot to fall. The bubble gets
+-- warmer the closer `share` comes to 1, that is how long they still wait.
+export type Wish = { gui: BillboardGui, plate: Frame, Share: (Wish, number) -> (), Destroy: (Wish) -> () }
+function S:Wish(on: BasePart, model: string, high: number?): Wish
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Wish"
+	gui.Size = UDim2.fromOffset(46, 50)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, high or 6, 0)
+	gui.MaxDistance = 45
+	gui.LightInfluence = 0
+	gui.Adornee = on
+	local tip = Instance.new("Frame")
+	tip.Name = "Tip"
+	tip.Size = UDim2.fromOffset(12, 12)
+	tip.AnchorPoint = Vector2.new(0.5, 0.5)
+	tip.Position = UDim2.new(0.5, 0, 0, 42)
+	tip.Rotation = 45
+	tip.BorderSizePixel = 0
+	tip.BackgroundColor3 = S.rules.wish(0)
+	tip.Parent = gui
+	local plate = Instance.new("Frame")
+	plate.Name = "Plate"
+	plate.Size = UDim2.fromOffset(46, 42)
+	plate.BorderSizePixel = 0
+	plate.BackgroundColor3 = S.rules.wish(0)
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 12)
+	round.Parent = plate
+	plate.Parent = gui
+	S:Picture(plate, model, UDim2.new(1, -4, 1, -4), UDim2.fromOffset(2, 2))
+	local view = plate:FindFirstChildOfClass("ViewportFrame")
+	if view and view.CurrentCamera then
+		-- So small that the thing has to fill it.
+		view.CurrentCamera.FieldOfView = 23
+	end
+	gui.Parent = on
+	local wish = { gui = gui, plate = plate } :: any
+	function wish.Share(_: Wish, share: number)
+		local tone = S.rules.wish(share)
+		if plate.BackgroundColor3 ~= tone then
+			plate.BackgroundColor3, tip.BackgroundColor3 = tone, tone
+		end
+	end
+	function wish.Destroy(_: Wish)
+		gui:Destroy()
+	end
+	return wish
 end
 return S

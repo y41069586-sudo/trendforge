@@ -31,6 +31,8 @@ export const Visit = z.object({
       deeds: z.number(),
     })
     .optional(),
+  /** Second at which something said how far it is to the next thing, -1 never. */
+  aimed: z.number().optional(),
   /** Shots placed by the game that show one near thing and nothing else. */
   blind: z
     .array(
@@ -59,7 +61,7 @@ export const patience = {
   /** Seconds in which the goal stays the same and nothing answers. */
   stuck: 45,
   /** Seconds of work after which the number beside the goal has to have moved. */
-  counter: 150,
+  counter: 120,
   /** Times and seconds of the same work for one task of a story. */
   tread: { times: 10, seconds: 90 },
   findings: 3,
@@ -220,6 +222,12 @@ export function reviewVisits(visits: Visit[]): string[] {
       lost: to - at,
       text: `From ${clock(at)} to ${clock(to)} somebody alone does ${what} for "${task}" and does not get done. Look at what a try gains and at what a break takes back: the first has to outweigh the second.`,
     });
+  if (v.aimed === -1 && !v.treads)
+    for (const [what, n] of repeated(v))
+      found.push({
+        lost: patience.quiet,
+        text: `They do "${what}" ${n} times and nothing says what for: no next thing with how far it is. Set Aim, AimHave and AimNeed (the next room, piece or guest and how many it takes) from the first minute on.`,
+      });
   // One wrong shot is wrong for everybody, so both of them are asked.
   const shots = new Map<string, (typeof found)[number]>();
   for (const { at, what, seconds, share, after } of visits.flatMap(
@@ -236,6 +244,15 @@ export function reviewVisits(visits: Visit[]): string[] {
     .slice(0, patience.findings)
     .map((f) => f.text);
 }
+/** The work somebody did most, if they did it often enough to ask what for. */
+const repeated = (v: Visit) => {
+  const count = new Map<string, number>();
+  for (const d of v.deeds) count.set(d.what, (count.get(d.what) ?? 0) + 1);
+  return [...count]
+    .filter(([, n]) => n >= patience.tread.times)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 1);
+};
 /** The first time it is repaired, after that it is said openly instead. */
 export const afterPlay = (last: boolean, dull: string[]) => ({
   dull,

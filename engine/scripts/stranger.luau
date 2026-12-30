@@ -378,6 +378,11 @@ local counter = { seconds = 0, what = "", at = 0, deeds = 0 }
 local count_ = { text = "", at = 0, deeds = 0 }
 local function counting()
 	local raw = tostring(p:GetAttribute("Hint") or "")
+	-- The bar of the next thing counts for the whole game, whatever a line says.
+	local need = p:GetAttribute("AimNeed") or root:GetAttribute("AimNeed")
+	if need then
+		raw = `{p:GetAttribute("AimHave") or root:GetAttribute("AimHave")}/{need} {p:GetAttribute("Aim") or root:GetAttribute("Aim")}`
+	end
 	if not (raw:match("^%d+ %a") or raw:match("%d+%s*/%s*%d+") or raw:match("%d+ of %d+")) then
 		return
 	end
@@ -418,6 +423,7 @@ local function looking()
 	end
 end
 local tick_ = 0
+local aimed: number? = nil
 while world.now - begin < longest do
 	tick_ += 1
 	counting()
@@ -436,6 +442,8 @@ while world.now - begin < longest do
 		world.run(between(2, 3.5))
 		shut.Activated.fire()
 	end
+	-- The first moment in which something says how far it is to the next thing.
+	aimed = aimed or if p:GetAttribute("AimNeed") or root:GetAttribute("AimNeed") or p:GetAttribute("LevelMax") or shop or duel or tostring(p:GetAttribute("Hint") or ""):match("%d+%s*/%s*%d+") or tostring(p:GetAttribute("Hint") or ""):match("%d+ of %d+") then clock() else nil
 	-- The longest time in which the goal stays and nothing answers.
 	if goalText ~= same then
 		same, since = goalText, clock()
@@ -668,5 +676,6 @@ print("RISEBRICK_STRANGER " .. serde.encode("json", {
 	goals = goals,
 	empty = empty,
 	counter = counter,
+	aimed = aimed or -1,
 	blind = blind,
 }))

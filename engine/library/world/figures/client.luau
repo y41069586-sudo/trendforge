@@ -332,6 +332,21 @@ end
 function S:Rig(model: Instance): Rig?
 	return rigs[model]
 end
+-- A game fades things for its own reasons and gives them back with zero. What lies
+-- under a mesh stays under it.
+local dressed: { [BasePart]: Rig } = setmetatable({}, { __mode = "k" }) :: any
+-- The meshes that stand for a part nobody sees any more.
+function S:Dressed(part: BasePart): { BasePart }
+	local rig = dressed[part]
+	return if rig then rig.parts :: any else {}
+end
+function S.keep(part: BasePart)
+	part:GetPropertyChangedSignal("LocalTransparencyModifier"):Connect(function()
+		if part.LocalTransparencyModifier ~= 1 then
+			part.LocalTransparencyModifier = 1
+		end
+	end)
+end
 function S:Hide(rig: Rig, amount: number)
 	if rig.hidden ~= amount then
 		rig.hidden = amount
@@ -508,8 +523,10 @@ function S:Dress(model: Instance, name: string, options: any): Rig?
 	end
 	for _, part in rig.old do
 		part.LocalTransparencyModifier = 1
+		dressed[part] = rig
 		part:SetAttribute("Covered", true)
 		part.CastShadow = false
+		S.keep(part)
 		-- Words on it stand in front of the mesh, not inside of it.
 		local words = part:FindFirstChildWhichIsA("SurfaceGui")
 		if words then

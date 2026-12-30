@@ -264,6 +264,7 @@ local function dress(thing: Instance)
 			old.LocalTransparencyModifier = 1
 			old:SetAttribute("Covered", true)
 			old.CastShadow = false
+			(S.figures :: any).keep(old)
 		end
 	end
 end

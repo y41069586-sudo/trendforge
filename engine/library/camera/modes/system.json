@@ -1,10 +1,8 @@
 {
   "id": "camera/modes",
   "title": "View modes",
-  "summary": "Client :Set(mode,poseOrSeat) supports first, shoulder, overhead, fixed (CFrame), vehicle (seat), default. Call :Set('default') to release. Pauses scripted motion during camera/sequence playback. start is the view the game begins with. Whoever presses again and again at something as high as a table sees their own hands: the camera looks over the shoulder down to it and goes back with the first step. Under a low ceiling the camera stays closer to the player, so that beams and lamps do not hang before it. Client :Work(part) does that at once, :Work(nil) ends it. Client :Show(places, seconds) shows a moment, people at a table or what was achieved: give the positions of the heads, it finds a free view on them by itself and gives the camera back. Use it instead of setting a camera of your own.",
-  "genres": [
-    "any"
-  ],
+  "summary": "Client :Set(mode,poseOrSeat) supports first, shoulder, overhead, fixed (CFrame), vehicle (seat), default. Call :Set('default') to release. Pauses scripted motion during camera/sequence playback. start is the view the game begins with. Whoever presses again and again at something as high as a table sees their own hands: the camera looks over the shoulder down to it and goes back with the first step. Under a low ceiling the camera stays closer to the player, so that beams and lamps do not hang before it. Client :Work(part) does that at once, :Work(nil) ends it. Client :Show(places, seconds) shows a moment, people at a table or what was achieved: give the positions of the heads and of what matters on the table, it finds a free view on them by itself and gives the camera back. Use it instead of setting a camera of your own.",
+  "genres": ["any"],
   "dependsOn": [],
   "config": {
     "distance": {
@@ -16,12 +14,7 @@
     },
     "start": {
       "type": "enum",
-      "values": [
-        "default",
-        "first",
-        "shoulder",
-        "overhead"
-      ],
+      "values": ["default", "first", "shoulder", "overhead"],
       "default": "default",
       "description": "View from the first moment on"
     },

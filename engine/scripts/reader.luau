@@ -134,7 +134,7 @@ return function(world: any, emulator: any)
 				-- So is a word that stands on a plate of its own.
 				local painted = (item.Name == "Touch" or plate) and #boxes > 0
 				for _, b in boxes do
-					painted = painted or b.sheet ~= nil
+					painted = painted or b.sheet ~= nil or b.picture ~= nil
 				end
 				if on and (on:IsA("BasePart") or on:IsA("Attachment")) and (#lines > 0 or painted) then
 					local at = (if on:IsA("Attachment") then pointOf(on) else on.Position) + item.StudsOffset + item.StudsOffsetWorldSpace
