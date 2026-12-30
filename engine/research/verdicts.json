@@ -613,7 +613,7 @@
     {
       "id": "hands-do-it",
       "said": "In the pizza game the hands should really move while you press.",
-      "rule": "While a key is pressed one sees the own Roblox hands do that very thing: reach, touch, press into it, take the weight, let go. The thing gives way under them in the same moment. Fast presses, late ones and misses look different.",
+      "rule": "While a key is pressed one sees the own Roblox hands do that very thing: reach, touch, press into it, take the weight, let go. The thing gives way under them in the same moment. Fast presses, late ones and misses look different. player/hands does it, nobody models hands of their own.",
       "for": ["things", "critic"]
     }
   ]

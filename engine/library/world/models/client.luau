@@ -71,7 +71,8 @@ function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 	local way = eye - head
 	local long = way.Magnitude
 	local near = head + way.Unit * math.min(2.5, long * 0.4)
-	for model, wide in loose do
+	-- Whoever looks out of their own head wants to see what they stand at.
+	for model, wide in if long < 2 then {} else loose do
 		local root = model.PrimaryPart
 		if not model.Parent or not root then
 			loose[model] = nil

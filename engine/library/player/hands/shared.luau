@@ -42,7 +42,7 @@ function M.way(label: string, long: number?): string
 		if (" " .. list .. " "):find(" " .. first .. " ", 1, true) then
 			local both = M.ways[way].both
 			if both and long and long < 1.6 then
-				return if way == "lift" or way == "hold" then "take" elseif way == "knead" then "pat" else "press"
+				return if way == "lift" or way == "hold" then "take" elseif way == "push" then "press" else way
 			end
 			return way
 		end

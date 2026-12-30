@@ -81,8 +81,8 @@ local function build()
 			sleeve = part("Sleeve", Vector3.new(0.78, 0.78, 1), cloth),
 			fore = part("Arm", Vector3.new(0.68, 0.68, 1.05), bare),
 			upper = part("Sleeve", Vector3.new(0.8, 0.8, 1), cloth),
-			cuff = part("Cuff", Vector3.new(0.84, 0.84, 0.16), cloth:Lerp(Color3.new(1, 1, 1), 0.18)),
-			palm = part("Palm", Vector3.new(0.6, 0.3, 0.48), hand),
+			cuff = part("Cuff", Vector3.new(0.66, 0.64, 0.14), cloth:Lerp(Color3.new(1, 1, 1), 0.18)),
+			palm = part("Palm", Vector3.new(0.58, 0.28, 0.48), hand),
 			fingers = fingers,
 			thumb = { part("Thumb", Vector3.new(0.19, 0.2, 0.32), hand) },
 			near = 0,
@@ -155,21 +155,21 @@ local function place(arm: Arm, eye: CFrame, wrist: CFrame, curl: number, spread:
 	-- The thumb lies on the inner side and closes against the fingers.
 	local s = -arm.side
 	arm.thumb[1].CFrame = palm * CFrame.new(s * 0.3, -0.03, -0.02) * CFrame.Angles(-curl * 0.5, -s * (0.75 + spread * 0.4 - curl * 0.7), 0) * CFrame.new(s * 0.04, -curl * 0.1, -0.14)
-	local shoulder = eye * Vector3.new(arm.side * 1.25, -1.5, 0.55)
+	local shoulder = eye * Vector3.new(arm.side * 1.35, -2.1, 0.35)
 	local out = eye:VectorToWorldSpace(Vector3.new(arm.side * 0.8, -1, 0.1))
 	local e = S.rules.elbow(three(shoulder), three(wrist.Position), 1.12, three(out))
 	local elbow = Vector3.new(e[1], e[2], e[3])
 	local up = wrist.UpVector
 	local fore = wrist.Position - elbow
-	arm.fore.Size = Vector3.new(0.62, 0.6, fore.Magnitude)
+	arm.fore.Size = Vector3.new(0.5, 0.48, fore.Magnitude)
 	arm.fore.CFrame = CFrame.lookAlong((elbow + wrist.Position) / 2, fore.Unit, up)
 	-- Far away things need the whole arm, it comes from outside of the picture.
 	local above = elbow - shoulder
-	arm.upper.Size = Vector3.new(0.8, 0.8, above.Magnitude + 0.5)
+	arm.upper.Size = Vector3.new(0.6, 0.58, above.Magnitude + 0.4)
 	arm.upper.CFrame = CFrame.lookAlong((elbow + shoulder) / 2, above.Unit, up)
 	-- Half of the forearm is sleeve, its edge a cuff.
 	arm.cuff.CFrame = CFrame.lookAlong(elbow + fore * 0.52, fore.Unit, up)
-	arm.sleeve.Size = Vector3.new(0.76, 0.76, math.max(0.4, fore.Magnitude * 0.5 + 0.5))
+	arm.sleeve.Size = Vector3.new(0.6, 0.58, math.max(0.4, fore.Magnitude * 0.5 + 0.5))
 	arm.sleeve.CFrame = CFrame.lookAlong(elbow + fore.Unit * (fore.Magnitude * 0.25 - 0.25), fore.Unit, up)
 end
 local function hide(arm: Arm, on: boolean)
@@ -209,6 +209,10 @@ local function step(dt: number)
 		end
 		local rest = eye * CFrame.new(arm.side * 0.95, -1.75, -0.9) * CFrame.Angles(0.5, arm.side * 0.25, 0)
 		local goal, near, curl, spread, points = rest, 0, 0.3, 0, false
+		-- Who holds on to the crank already does not reach for its button too.
+		if act and arm.held and (arm.held.Position - act.at).Magnitude < 3 then
+			arm.act, act = nil, nil
+		end
 		if act then
 			local t = os.clock() - act.begin
 			local k = if act.slip then S.rules.slip(t) else S.rules.stroke(act.way, t, act.hit, act.from, act.pace)
@@ -229,7 +233,7 @@ local function step(dt: number)
 			local bar = arm.held :: BasePart
 			if bar.Parent then
 				local ahead = (bar.Position - eye.Position).Unit
-				goal = CFrame.lookAlong(bar.Position - ahead * 0.42, (ahead - eye.UpVector * 0.1).Unit, (eye.UpVector + eye.RightVector * arm.side * 0.35).Unit)
+				goal = CFrame.lookAlong(bar.Position - ahead * 0.42, (ahead - eye.UpVector * 0.1).Unit, (eye.UpVector + eye.RightVector * arm.side * 0.15).Unit)
 				near, curl = math.min(1, arm.near + dt * 5), 1
 			else
 				arm.held = nil

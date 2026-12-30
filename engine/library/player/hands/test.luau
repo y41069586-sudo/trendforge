@@ -8,6 +8,7 @@ return function(t: any)
 		-- Nobody pushes a small fuse with both hands.
 		t.expect(M.way("Push in", 0.7)).toBe("press")
 		t.expect(M.way("Push the car", 9)).toBe("push")
+		t.expect(M.way("Fold 2", 1)).toBe("fold")
 	end)
 	t.test("a hand arrives before it works, then lets go, without a jump", function()
 		for way in M.ways do
