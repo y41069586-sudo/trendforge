@@ -543,8 +543,10 @@ do
 	local function key(at: any, dx: number, dy: number, dz: number): string
 		return `{at.X // 2 + dx},{at.Y // 2 + dy},{at.Z // 2 + dz}`
 	end
+	-- A game built around a ready world has no map of its own.
+	local map = world.workspace:FindFirstChild("Map")
 	for _, part in world.workspace:GetDescendants() do
-		if not part:IsA("Part") or part.Transparency >= 1 or part.Name:match("^P%d+$") or part.Name:match("^Set%d+_") or part:IsDescendantOf(world.workspace.Map) then
+		if not part:IsA("Part") or part.Transparency >= 1 or part.Name:match("^P%d+$") or part.Name:match("^Set%d+_") or (map and part:IsDescendantOf(map)) then
 			continue
 		end
 		local shape = tostring(part.Shape)

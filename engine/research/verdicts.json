@@ -88,7 +88,7 @@
     {
       "id": "people-are-sculpted",
       "said": "The doll and so on looks too vibe coded. And her hair.",
-      "rule": "Everything shaped like a person is sculpted like a real one: right proportions, a modelled face, clothes in layers with folds, hands with fingers, hair in locks with a parting. Blocks with a ball for a head, flat stickers for eyes and hair like a helmet look thrown together, even on dolls and mannequins in the background.",
+      "rule": "Everything shaped like a person but no player, such as a doll, a mannequin or a monster, is sculpted as one body with a modelled face, clothes in layers and hair in locks. A block with a ball for a head and flat stickers for eyes looks thrown together, even in the background.",
       "for": ["things", "critic"]
     },
     {
@@ -100,7 +100,7 @@
     {
       "id": "people-from-one-kit",
       "said": "The figures are built angular and round, so strangely. Build them really well with Blender.",
-      "rule": "A person is never assembled from balls, boxes and tubes. One body with real proportions, clothes that lie on it with cut hems, eyes behind lids, hands with fingers: use the kind person and spend the thought on who it is. Everybody in one place has another build, hair, outfit and pose.",
+      "rule": "Nobody is assembled from balls, boxes and tubes: use the kind person and spend the thought on who it is. Everybody in one place has another build, hair, outfit and pose.",
       "for": ["things", "critic"]
     },
     {
@@ -523,7 +523,7 @@
     {
       "id": "extras-are-people-too",
       "said": "The eight people waiting on the rock and the guests of the restaurant had ball joints for shoulders like wooden dolls.",
-      "rule": "Everybody one sees is sculpted as one body with a face and clothes, also those who only wait, sit or walk past. Nobody is put together from balls and tubes because they are not the star.",
+      "rule": "Everybody one sees is one worked out body with a face and clothes, also those who only wait, sit or walk past. Nobody is put together from balls and tubes because they are not the star.",
       "for": ["things", "critic"],
       "check": "people drawn out of balls and tubes for the code of a game are sculpted"
     },
@@ -589,6 +589,32 @@
       "rule": "A place looks like what people call it: a rock in the sea is bare wet stone with waves on both sides, a storm closes the sky and rains on every window.",
       "for": ["map", "critic"],
       "check": "a reef is bare rock with the sea close on both sides"
+    },
+    {
+      "id": "people-are-roblox-characters",
+      "said": "If there are characters, then all of them are Roblox characters. Not these round people everywhere.",
+      "rule": "People in a game are Roblox characters like the players themselves: square shoulders and arms, the well known head, a drawn face, clothes and hair of their own. Never half realistic round people beside them. One game has one kind of people. Only monsters and creatures may look different.",
+      "for": ["concept", "things", "critic"]
+    },
+    {
+      "id": "one-step-ahead",
+      "said": "Always think one step ahead in every game: who climbs too steeply with too little speed stalls, falls and crashes. But never at random when one goes up a little.",
+      "rule": "Every action is thought one step further: what do players try beyond it, what does the real world do then, how does the thing warn them, how do they catch it again? The consequence follows the laws of the thing, is a big moment to see, and never hits somebody who did nothing wrong.",
+      "for": ["concept", "map", "critic"],
+      "check": "a bad plan comes back and every refusal names its reason"
+    },
+    {
+      "id": "tasks-with-sense-and-fun",
+      "said": "You make up random tasks, turn that thing or so, it makes no sense. You do not look at how people design horror games.",
+      "rule": "Before tasks are written one looks at what players do in real games of this kind and why it is fun. Each task wants something, has a decision, a risk or a skill in it, and something gets worse meanwhile. Turning a wheel or holding a key until a bar is full is no task.",
+      "for": ["concept", "critic"],
+      "check": "tasks come from what is fun in real games, not from the air"
+    },
+    {
+      "id": "hands-do-it",
+      "said": "In the pizza game the hands should really move while you press.",
+      "rule": "While a key is pressed one sees the own Roblox hands do that very thing: reach, touch, press into it, take the weight, let go. The thing gives way under them in the same moment. Fast presses, late ones and misses look different.",
+      "for": ["things", "critic"]
     }
   ]
 }

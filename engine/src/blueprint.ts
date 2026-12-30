@@ -1564,6 +1564,7 @@ export async function designGame(
       said,
       ...(o.core ? { core: { blueprint: o.core.blueprint } } : {}),
       sheet: pageOf(o.sheet),
+      ...(o.found ? { found: readingOf(o.found) } : {}),
       ask: o.ask,
       until,
     });

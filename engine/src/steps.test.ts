@@ -45,6 +45,13 @@ const good: Card[] = [
       after: "The ticking stops for one beat",
     },
     answer: "The boat lies dry and the window above goes dark for a moment",
+    play: "Pull with the wave and it is light, pull against it and the rope burns the hands",
+    ahead: {
+      beyond: "Somebody lets the rope go to run up to the window at once",
+      sign: "The keel scrapes backwards and the rope snakes over the stones",
+      then: "The next wave lifts the boat off, it drifts and knocks against the pier",
+      back: "Whoever grabs the end of the rope within some seconds has it again",
+    },
     fails: "If one lets go the wave takes the boat back three studs",
     second: "Pushes at the stern, then it takes half the time",
     alone: "One person pulls longer, the wave is weaker then",
@@ -73,6 +80,13 @@ const good: Card[] = [
       after: "The bar rings on stone, the whole tower answers",
     },
     answer: "The door swings in and the candle goes out in the draught",
+    play: "Quick and loud, or slowly past the second hook without a sound",
+    ahead: {
+      beyond: "Somebody throws the bar down the steps to be rid of it",
+      sign: "It slides out of the hand and rolls towards the edge first",
+      then: "It clangs from step to step and splits the lowest one in two",
+      back: "A foot on it stops the rolling, put down gently it stays silent",
+    },
     fails: "Drop it and gulls scream, upstairs somebody bolts the hatch",
     second: "Holds the door against the wind so the candle survives",
     alone: "A stone under the door does what a friend would",
@@ -104,6 +118,13 @@ const good: Card[] = [
       after: "A ship's horn from the dark",
     },
     answer: "The ship turns into the beam and passes the rocks, she lets go",
+    play: "The beam goes where one turns: to the ship or to the rocks, never both",
+    ahead: {
+      beyond: "Somebody cranks as fast as they can to help the ship sooner",
+      sign: "The gears howl and the lens begins to tremble in its ring",
+      then: "The chain jumps off and the beam swings around wildly over the sea",
+      back: "Slow down when it howls, or lift the chain back onto its wheel",
+    },
     fails: "The light stands still and the hull hits, next night begins",
     second: "Reads the letters aloud and calls out the rocks",
     alone: "The rocks glint when the beam passes, that is enough",
@@ -148,6 +169,15 @@ test("a bad plan comes back and every refusal names its reason", () => {
     ],
     [(s) => (s[1].verb = "pull"), /the hands do the same as in Landing/],
     [
+      (s) => (s[1].play = "One holds the key down until the bar is full"),
+      /no play\. Say what one decides/,
+    ],
+    [(s) => (s[1].ahead.then = s[1].fails), /this is what happens anyway/],
+    [
+      (s) => (s[1].ahead.sign = s[1].ahead.then),
+      /Whoever is not warned feels cheated/,
+    ],
+    [
       (s) => (s[1].answer = "A text says that the door is open now"),
       /only says or writes it/,
     ],
@@ -190,6 +220,63 @@ test("a bad plan comes back and every refusal names its reason", () => {
       again: "There is a daily login gift waiting",
     }).findings.join(),
     /daily gift/,
+  );
+});
+
+test("tasks come from what is fun in real games, not from the air", async () => {
+  const asked: any[] = [];
+  const found = [{ does: "Carry loot past a sleeping owner" }];
+  const tasks = [
+    {
+      seen: "Carry loot past a sleeping owner",
+      works: "More loot is more money and more noise at once",
+      ours: "Pull the boat with the wave, or fast and loud against it",
+    },
+    {
+      seen: "Pick a lock while a friend keeps watch",
+      works: "Two people need each other and only one sees the danger",
+      ours: "One lifts the bar, the other shields the candle from the wind",
+    },
+    {
+      seen: "Decide who may enter the lift",
+      works: "One has seconds to judge and lives with the mistake",
+      ours: "Turn the light to the ship or to the rocks in front of it",
+    },
+  ];
+  let first = true;
+  await writeSteps({
+    concept: {} as never,
+    said: ["A lighthouse"],
+    found,
+    ask: (async (role: string, data: any) => {
+      asked.push(data);
+      if (role === "listener")
+        return {
+          sentences: [
+            "Somebody lands.",
+            "They open a door.",
+            "They turn a lamp.",
+          ],
+          question: "Who is up there?",
+          answer: "Somebody who waits for a ship",
+          lost: [],
+        };
+      if (role === "judge") return { same: true, differs: [] };
+      if (data.frame) return { steps: good };
+      if (!first) return { ...frame, tasks };
+      first = false;
+      return frame;
+    }) as never,
+    until,
+  });
+  assert.deepEqual(asked[0].found, found);
+  assert.match(asked[1].findings.join(), /at least three of their tasks/);
+  assert.match(
+    reviewFrame({
+      ...frame,
+      tasks: [{ ...tasks[0], ours: tasks[0].seen }],
+    }).findings.join(),
+    /Take over the reason, not the task/,
   );
 });
 

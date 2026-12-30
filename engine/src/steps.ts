@@ -24,6 +24,25 @@ export const Frame = z.strictObject({
   again: line(15, 260).describe(
     "Why somebody comes back afterwards, out of what they did, not out of a daily gift",
   ),
+  tasks: z
+    .array(
+      z.strictObject({
+        seen: line(15, 240).describe(
+          "A task players of the real games in found do, only what is known about them",
+        ),
+        works: line(15, 240).describe(
+          "Why it is fun or frightening: the decision, the risk, the skill or the friends in it",
+        ),
+        ours: line(15, 240).describe(
+          "What this game does with that reason, another task with another thing",
+        ),
+      }),
+    )
+    .max(6)
+    .optional()
+    .describe(
+      "How tasks work in real games of this kind. Needed as soon as found is there, at least three",
+    ),
 });
 export type Frame = z.infer<typeof Frame>;
 
@@ -68,6 +87,25 @@ export const Card = z.strictObject({
     after: line(8, 200),
   }),
   answer: some.describe("What changes in the world so that everybody sees it"),
+  play: some.describe(
+    "What one decides or gets better at here: more against safe, fast against quiet, now or later, aiming, balancing, timing with a friend. Holding a key until something is full is neither",
+  ),
+  ahead: z
+    .strictObject({
+      beyond: line(12, 240).describe(
+        "What players will try here that nobody asked them to: too high, too fast, too much, too early, letting go",
+      ),
+      sign: line(12, 240).describe(
+        "How the thing itself warns them before it is too late: it shakes, creaks, tilts, gets loud",
+      ),
+      then: line(12, 240).describe(
+        "What happens then, as it would in the real world, seen by everybody, up to the crash",
+      ),
+      back: line(12, 240).describe(
+        "How one gets out of it with the right move, and why it never happens to somebody who does nothing wrong",
+      ),
+    })
+    .describe("One step further than the task"),
   fails: some.describe("What happens after a mistake, a death or waiting"),
   second: line(8, 260).describe("What the second player does meanwhile"),
   alone: line(8, 260).describe("How it works for somebody alone"),
@@ -99,6 +137,10 @@ const many =
 const seeks =
   /\b(?:find|collect|gather|get|bring|search|pick|fetch|activate|repair|fix|light|turn on|switch|finde\w*|such\w*|sammel\w*|sammle|hol\w*|bring\w*|besorg\w*|aktivier\w*|reparier\w*|schalte\w*|zünde\w*)\b/i;
 
+/** A bar that fills while somebody holds a key is no game. */
+const idle =
+  /\b(?:hold\w*|press\w*|keep\w*|halte\w*|gedrückt|drück\w*)\b[^.]{0,60}\b(?:until|till|bis)\b[^.]{0,40}\b(?:full|filled|done|complete\w*|finished|voll|fertig|gefüllt)\b/i;
+
 /** Darkness is a mood, never what makes a task hard. */
 const blind =
   /\b(?:in the dark(?:ness)?|without (?:any )?light|in total darkness|im dunkeln|im finstern|in der dunkelheit|in der finsternis|ohne licht)\b/i;
@@ -125,6 +167,7 @@ const fields = [
   "body",
   "camera",
   "answer",
+  "play",
   "fails",
   "second",
   "alone",
@@ -134,7 +177,11 @@ const fields = [
 const same = (a: string, b: string) =>
   a.trim().toLowerCase() === b.trim().toLowerCase();
 
-export function reviewFrame(answer: unknown): {
+export function reviewFrame(
+  answer: unknown,
+  /** Real games of this kind were looked at. */
+  found = false,
+): {
   findings: string[];
   frame?: Frame;
 } {
@@ -144,6 +191,15 @@ export function reviewFrame(answer: unknown): {
   const findings: string[] = [];
   if (f.story && !f.question.includes("?"))
     findings.push("question: this is no question, end it with one");
+  if (found && (f.tasks?.length ?? 0) < 3)
+    findings.push(
+      "tasks: real games of this kind were looked at. Name at least three of their tasks, why each one works, and what this game does with that reason",
+    );
+  for (const t of f.tasks ?? [])
+    if (alike(t.seen, t.ours) >= 0.8)
+      findings.push(
+        `tasks: "${t.ours}" is the same task again. Take over the reason, not the task`,
+      );
   if (/\b(?:daily|login|streak|täglich\w*|tagesbonus)\b/i.test(f.again))
     findings.push(
       "again: a daily gift is no reason out of the game itself, name what players left open or want to do differently",
@@ -173,6 +229,9 @@ export function reviewCards(
       ...fields.map((f) => [f, s[f]] as [string, string]),
       ...Object.entries(s.sound).map(
         ([k, v]) => [`sound.${k}`, v] as [string, string],
+      ),
+      ...Object.entries(s.ahead).map(
+        ([k, v]) => [`ahead.${k}`, v] as [string, string],
       ),
     ];
     for (const [f, text] of all) {
@@ -237,6 +296,27 @@ export function reviewCards(
     for (const [k, e] of (s.each ?? []).entries())
       if (s.each!.slice(0, k).some((o) => alike(o, e) >= 0.8))
         say(`each: "${e}" is the same thing again`);
+
+    // Something to decide or to get better at, and one step further than the task.
+    if (idle.test(s.play))
+      say(
+        "play: waiting for a bar with a key held down is no play. Say what one decides, risks or gets better at",
+      );
+    if (
+      alike(s.ahead.then, s.fails) >= 0.8 ||
+      alike(s.ahead.then, s.answer) >= 0.8
+    )
+      say(
+        "ahead: this is what happens anyway. Think of what players try beyond the task and what the world really does then",
+      );
+    if (alike(s.ahead.sign, s.ahead.then) >= 0.8)
+      say(
+        "ahead: the warning and what follows are the same. Whoever is not warned feels cheated",
+      );
+    const ahead = steps
+      .slice(0, i)
+      .find((o) => alike(o.ahead.then, s.ahead.then) >= 0.8);
+    if (ahead) say(`ahead: the same happens in ${ahead.name} already`);
 
     // The same action again.
     const past = steps[i - 1];
@@ -344,6 +424,10 @@ const how = [
   "If a task can be deleted and nothing is missing, delete it.",
   "Never three equal things without a reason, never the same action twice in a row without a twist, never a text that stands in for a scene.",
   "Dark is a mood, never the difficulty. Whoever looks for something is told the room and notices the thing from its entrance.",
+  "Every task has something to decide, to risk or to get better at. Turning a thing because a list says so is no task: say what one wants with it and what gets worse meanwhile.",
+  "Think one step further than the task, every time: what will somebody try here, what does the real world do then, and would that be a moment to tell friends about? Whoever pulls a plane up too steeply and too slowly stalls and falls, but a little up never does that. Consequences follow the laws of the thing, announce themselves and can be caught again.",
+  "What the hands do is seen: own hands reach, touch, take the weight and let go in the same moment the key is pressed.",
+  "found shows what players of real games of this kind do and why they stay. Tasks follow those reasons, never a wheel to turn because no better thing came to mind.",
   "Every field is about this step in this place. What would fit another step or another game comes back.",
   "A place, thing or sound that is named here gets built. Name nothing the game does not need.",
 ];
@@ -359,6 +443,8 @@ export async function writeSteps(o: {
   core?: unknown;
   /** What the style sheet decided, if there is one. */
   sheet?: unknown;
+  /** What was read about real games of this kind. */
+  found?: unknown;
   ask: Ask;
   until: Until;
 }): Promise<Steps & { retold: Retold }> {
@@ -366,6 +452,7 @@ export async function writeSteps(o: {
     customer: o.said,
     concept: o.concept,
     ...(o.sheet ? { sheet: o.sheet } : {}),
+    ...(o.found ? { found: o.found } : {}),
     ...(o.core ? { core: o.core } : {}),
   };
   const { frame } = await o.until(
@@ -376,7 +463,7 @@ export async function writeSteps(o: {
         ...(last ?? {}),
         schema: z.toJSONSchema(Frame, { io: "input" }),
       }),
-    reviewFrame,
+    (answer) => reviewFrame(answer, Boolean(o.found)),
   );
   let retold: Retold | undefined;
   const { steps } = await o.until<{ steps?: Card[] }>(
@@ -583,7 +670,7 @@ export const stepPoints = (steps: Card[]) =>
   Object.fromEntries(
     steps.map((s) => [
       `step ${s.name}`,
-      `${s.task} Hands: ${s.hands} In ${s.place}. The world answers: ${s.answer} After a mistake: ${s.fails}`,
+      `${s.task} Hands: ${s.hands} In ${s.place}. The world answers: ${s.answer} One decides or gets better at: ${s.play} Who goes too far: ${s.ahead.beyond} It warns: ${s.ahead.sign} Then: ${s.ahead.then} Out of it: ${s.ahead.back} After a mistake: ${s.fails}`,
     ]),
   );
 
@@ -619,6 +706,11 @@ export function tellSteps(s: Steps, retold?: Retold): string {
             `davor ${c.sound.before} / dabei ${c.sound.during} / danach ${c.sound.after}`,
           ],
           ["Antwort", c.answer],
+          ["Spaß daran", c.play],
+          [
+            "Einen Schritt weiter",
+            `${c.ahead.beyond} Warnung: ${c.ahead.sign} Dann: ${c.ahead.then} Zurück: ${c.ahead.back}`,
+          ],
           ["Scheitern", c.fails],
           ["Zusammen", `${c.second} Allein: ${c.alone}`],
           ["Neu", c.fresh + (c.twist ? ` Dreh: ${c.twist}` : "")],

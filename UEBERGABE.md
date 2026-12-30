@@ -2,6 +2,14 @@
 
 `CLAUDE.md` (Regeln) und `PLAN.md` (Etappen) gelten weiter, hier steht nur, was dort fehlt. Diese Datei löschen, sobald sie nicht mehr stimmt.
 
+## Neuer Wunsch des Owners (30.12.)
+Ein neues Spiel „komplett krass“: drei Ideen zur Auswahl, dann mit der Engine bauen. Zahlen aus den Charts vom 30.12. Vorgeschlagen:
+1. **Don't Wake The House**: Umzugsfirma räumt nachts zu viert ein Haus leer, jedes Möbel hielt etwas wach oder fest.
+2. **Too Close!**: Sturmjäger im Panzerwagen, je näher am Tornado, desto mehr Geld.
+3. **Don't Move, Toy!**: Einer ist das Riesenkind mit riesigen Händen, die anderen Spielzeuge, die erstarren müssen.
+
+Vor dem Bau in der Engine nötig: Figuren und Hände als Roblox-Charaktere (heute macht `scripts/human.py` runde Menschen).
+
 ## Der laufende Auftrag
 **Zuerst `AUFTRAG.md` lesen.** Der Owner hat ihn am 28.12. gegeben: „KI und Engine bauen als Team richtige Spiele“, Pakete A bis L, danach der Beweis mit vier Spielen aus je einem Satz. „Eine Etappe pro Sitzung, dann fragen“ gilt dafür nicht. **Repariere die Engine, nie das einzelne Spiel.** Fertig sind A, B, C, D, F, G, H, K, L. Offen:
 - **E:** es fehlt das Bild mit drei Spielen nebeneinander (`engine/bilder/auftrag-e/`).
