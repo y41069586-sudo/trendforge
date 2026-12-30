@@ -47,6 +47,8 @@ const bad = {
 async function room(
   votes: { ready: boolean; better?: "now" | "before"; beside?: string }[],
   photos?: Record<string, Photo[]>,
+  /** The sculptor never gets it right. */
+  stuck = false,
 ) {
   const roles: string[] = [];
   const asked: { role: string; data: any }[] = [];
@@ -78,7 +80,7 @@ async function room(
         const recipe = structuredClone(figures[name]);
         recipe.tris = 5000 + n;
         return {
-          figures: { [name]: recipe },
+          figures: stuck ? {} : { [name]: recipe },
           because: "The panel is wide now and the glass is gone",
         };
       },
@@ -91,7 +93,7 @@ async function room(
           refused.push(...result.findings);
           last = { answer, findings: result.findings };
         }
-        throw Error(refused.join("\n"));
+        throw Error("No usable answer: " + refused.join("\n"));
       },
     },
     spec,
@@ -100,6 +102,13 @@ async function room(
   );
   return { ...done, roles, asked, refused, name };
 }
+
+test("a thing nobody can mend stays as it was and is reported, the build goes on", async () => {
+  const done = await room([{ ready: false }], undefined, true);
+  assert.deepEqual(done.cast.figures, {});
+  assert.deepEqual(done.fine, []);
+  assert.match(done.open.join(), new RegExp(`^${done.name}: No usable answer`));
+});
 
 test("what players sit in is looked at before what they only pass", () => {
   assert.ok(first.eyes, first.name);

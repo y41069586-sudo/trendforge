@@ -850,30 +850,42 @@ export async function fitThings(
           again: wrong.get(t.name)!.change.map((c) => `${c.seen} Do: ${c.do}`),
         };
       });
-      const { figures } = await o.until(
-        (last) =>
-          o.ask("sculptor", {
-            ...figuresRequest(o.idea, asked, now.figures, last),
-            ...(last
-              ? {}
-              : {
-                  answer: {
-                    figures: Object.fromEntries(
-                      some.map((t) => [t.name, all(now)[t.name]]),
-                    ),
-                  },
-                }),
-            pictures: some.map((t) => old.get(t.name)!.picture),
-            ...photosFor(
-              o,
-              some.map((t) => t.name),
-            ),
-          }),
-        (answer) => reviewFigures(answer, asked, spec),
-      );
-      now = { ...now, figures: { ...now.figures, ...figures } };
+      const mended = await o
+        .until(
+          (last) =>
+            o.ask("sculptor", {
+              ...figuresRequest(o.idea, asked, now.figures, last),
+              ...(last
+                ? {}
+                : {
+                    answer: {
+                      figures: Object.fromEntries(
+                        some.map((t) => [t.name, all(now)[t.name]]),
+                      ),
+                    },
+                  }),
+              pictures: some.map((t) => old.get(t.name)!.picture),
+              ...photosFor(
+                o,
+                some.map((t) => t.name),
+              ),
+            }),
+          (answer) => reviewFigures(answer, asked, spec),
+        )
+        // Nobody mends this one thing: it stays as it was and is said so. A whole
+        // game does not die of a table.
+        .catch((error: Error) => {
+          if (!error.message.startsWith("No usable answer")) throw error;
+          return error.message;
+        });
+      if (typeof mended === "string") {
+        for (const t of some) open.push(`${t.name}: ${mended}`);
+        left = left.filter((t) => !some.includes(t));
+        continue;
+      }
+      now = { ...now, figures: { ...now.figures, ...mended.figures } };
     }
-    left = next;
+    left = next.filter((t) => left.includes(t));
   }
   return { cast: now, open, fine, rounds };
 }
