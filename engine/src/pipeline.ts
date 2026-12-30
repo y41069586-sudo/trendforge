@@ -58,6 +58,7 @@ import { adopt, measureWorld, readScene } from "./measure.ts";
 import { pictures } from "./world-pictures.ts";
 import type { Findings } from "./research.ts";
 import { canSee, afterLook, photograph, shotsOf, type Looked } from "./eyes.ts";
+import { judged, playFun, reportOf } from "./fun.ts";
 import { afterPlay, cure, playTen, reviewVisits } from "./stranger.ts";
 import { reviewWorld, type Finding as WorldFinding } from "./world-review.ts";
 import { repairWorld, type Attempt } from "./world-repair.ts";
@@ -1569,8 +1570,28 @@ export async function generate(
           );
         // First the director works on it with hands and eyes, then a critic judges.
         if (studio && design && !issues.length && canSee() && !directed) {
-          directed = await directAtBench(studio, design);
-          pending.push(...directed.open.map((t) => "Director: " + t));
+          // It hears what it was like to play, not only how it looks.
+          const checked = spec;
+          const felt = await local("tempers", async () =>
+            judged(await playFun(build.placeFile!, checked, { minutes: 3 })),
+          ).catch((e: unknown) => {
+            pending.push(
+              "Nobody of different temper could play it: " +
+                (e instanceof Error ? e.message : String(e)).slice(0, 160),
+            );
+            return undefined;
+          });
+          if (felt)
+            save("felt-" + round + ".json", { ...reportOf(felt), ...felt });
+          directed = await directAtBench(studio, design, {
+            ...(felt
+              ? { played: felt, wanted: felt.weak.map((w) => w.text) }
+              : {}),
+          });
+          pending.push(
+            ...directed.open.map((t) => "Director: " + t),
+            ...(directed.felt?.weak ?? []).map((w) => "Play: " + w.text),
+          );
           design = directed.design;
           if (design.spec !== draft) {
             draft = design.spec;

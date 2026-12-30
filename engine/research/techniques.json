@@ -1,6 +1,6 @@
 {
-  "checked": "2026-12-24",
-  "note": "How good games are made, in our own words. The videos were found by topic and views. Their transcripts could not be read from here, so of them only title, description and what others write about them is known. Rules rest on the linked texts. practitioner means experience of developers, not proof. devforum.roblox.com, github.com and the documentation (from its open source) were opened. The other articles were only read as the summary of a search.",
+  "checked": "2026-12-30",
+  "note": "How good games are made, in our own words. The videos were found by topic and views. Their transcripts could not be read from here, so of them only title, description and what others write about them is known. Rules rest on the linked texts. practitioner means experience of developers, not proof. devforum.roblox.com, github.com and the documentation (from its open source) were opened. The other articles were only read as the summary of a search. The rules of the topic fun rest on the slides of Valve about Left 4 Dead, a talk of Sid Meier and an interview with Thomas Grip, all three opened and read on 2026-12-30.",
   "techniques": [
     {
       "id": "fun-before-text",
@@ -213,6 +213,94 @@
       "sources": [
         "https://create.roblox.com/docs/production/analytics/retention",
         "https://www.youtube.com/watch?v=HFcegpPPvpI"
+      ]
+    },
+    {
+      "id": "waves",
+      "topic": "fun",
+      "for": ["concept", "lead", "critic"],
+      "rule": "Tension comes in waves: it builds up, stays at its peak for some seconds, then about half a minute threatens nobody. The game notices how hard it was for this player just now and takes danger away when it was much.",
+      "why": "What never stops tires, what never comes bores. Peaks that come at another time in every round keep a map fresh.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf"
+      ]
+    },
+    {
+      "id": "sign-before-storm",
+      "topic": "fun",
+      "for": ["concept", "lead", "things", "critic"],
+      "rule": "Something big announces itself some seconds before: a cry far away, a crack, music, a light that goes out. The time between sign and event is the exciting part, so one can still do something in it.",
+      "why": "Knowing that it comes in a moment is stronger than the moment. A hit out of nothing is only a loss.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf"
+      ]
+    },
+    {
+      "id": "rare-and-big",
+      "topic": "fun",
+      "for": ["concept", "lead"],
+      "rule": "Prepare many possible moments and let a round show only a few of them. What is rare and large gets told to friends. Not everybody has to see everything.",
+      "why": "Few chosen moments in ever new combinations make stories, the same three every time make routine.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf"
+      ]
+    },
+    {
+      "id": "real-choice",
+      "topic": "fun",
+      "for": ["concept", "lead", "map", "critic"],
+      "rule": "Every half minute there is a choice in which each way costs something: safe and little or dangerous and much, now or later, near or worth more. If everybody takes the same one, or takes one blindly, it is none.",
+      "why": "A choice that one always answers the same way is a walk. Trade-offs that depend on the moment make somebody plan.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions"
+      ]
+    },
+    {
+      "id": "know-what-you-choose",
+      "topic": "fun",
+      "for": ["lead", "critic"],
+      "rule": "Before a choice one sees what each way brings, what it risks and how far it is. Rather one sign too many than one too few.",
+      "why": "Choosing without knowing feels like luck, and the result feels unfair.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions"
+      ]
+    },
+    {
+      "id": "two-tempers",
+      "topic": "fun",
+      "for": ["concept", "lead"],
+      "rule": "Careful and bold players both get through, on different ways, and each of the two is better at something. Whoever plays well gets clearly further than whoever ignores the game.",
+      "why": "People do not all play like the one who made it. If both ways bring the same, it does not matter how one plays.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions"
+      ]
+    },
+    {
+      "id": "feeling-first",
+      "topic": "fun",
+      "for": ["concept", "lead", "critic"],
+      "rule": "Name the feeling first and ask of every task, tool and reward whether it makes this feeling stronger. What weakens it goes, even if it would be fun in another game, like a strong weapon against fear.",
+      "why": "A mechanic of its own may work and still destroy what the game is about.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://www.gamedeveloper.com/design/four-ways-to-design-for-horror-from-i-amnesia-i-dev-frictional-games"
+      ]
+    },
+    {
+      "id": "save-each-other",
+      "topic": "fun",
+      "for": ["concept", "lead"],
+      "rule": "In a game for several, danger holds one player so that a friend nearby can free them within seconds. Helping brings more than it costs. Nobody is kept together by invisible walls or pulled back.",
+      "why": "People like to help and to be saved. A leash makes them rebel, a reason keeps them together.",
+      "evidence": "practitioner",
+      "sources": [
+        "https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf"
       ]
     }
   ],

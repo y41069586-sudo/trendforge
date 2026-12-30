@@ -15,7 +15,9 @@ import {
   type Things,
   type Turn,
 } from "./bench.ts";
+import { judged, type Played } from "./fun.ts";
 import type { GameSpec } from "./spec.ts";
+import type { Visit } from "./stranger.ts";
 
 const spec = JSON.parse(
   readFileSync(
@@ -284,4 +286,125 @@ test("what belongs to an approved core is refused with its reason before anythin
   assert.match(refused[0], /approved core changed at Airfield/);
   assert.deepEqual(r.spec, spec);
   assert.equal(r.edits.length, 0);
+});
+
+/** Played by three tempers: how far the careful and the careless one come. */
+const played = (careful: number, careless: number): Played => {
+  const go = (parts: number, hits: number): Visit => ({
+    minutes: 3,
+    news: [],
+    deeds: [],
+    goals: [{ at: 0, what: "Load it" }],
+    stuck: { seconds: 0, goal: "", at: 0 },
+    purchases: 0,
+    walking: 0,
+    waiting: 0,
+    coins: [],
+    hurts: Array.from({ length: hits }, (_, i) => ({
+      at: 40 + i * 30,
+      what: "caught",
+      lead: 5,
+      led: false,
+      after: "",
+    })),
+    beats: Array.from({ length: 20 }, (_, i) => ({
+      at: 5 + i * 8,
+      cue: "coins",
+      what: "Answer " + i,
+    })),
+    gained: { parts, coins: 0, first: 5 },
+    options: [2, 2, 3, 2, 2, 3],
+  });
+  return judged({
+    careful: [go(careful, 0)],
+    follow: [go(careful, 0)],
+    hasty: [go(careless, 1)],
+  });
+};
+test("versions play against each other and only the taken one is kept", async () => {
+  const theme = at;
+  const r = await work(
+    [
+      turn({
+        steps: [
+          look,
+          {
+            do: "try",
+            question: "Is it more exciting when caution pays more?",
+            versions: [
+              {
+                name: "pays",
+                edits: [{ at: theme, what: "Lohn", set: "00aa00" }],
+              },
+              {
+                name: "same",
+                edits: [{ at: theme, what: "Gleich", set: "0000aa" }],
+              },
+              {
+                name: "lost",
+                edits: [{ at: ["nowhere", "x"], what: "Nothing", set: 1 }],
+              },
+            ],
+          },
+        ],
+      }),
+      turn({
+        steps: [
+          { do: "edit", edits: [{ at: theme, what: "Lohn", set: "00aa00" }] },
+          { do: "test" },
+        ],
+      }),
+      turn({ done: true }),
+    ],
+    {
+      feel: async (_place, s) =>
+        played(3, s.world?.rooms[0].area?.color === "00aa00" ? 1 : 3),
+    },
+  );
+  const { tried } = r.asked[1] as {
+    tried: {
+      versions: { name: string; against?: string; broken?: string[] }[];
+    };
+  };
+  assert.deepEqual(
+    tried.versions.map((v) => v.name),
+    ["as it is now", "pays", "same", "lost"],
+  );
+  assert.match(tried.versions[1].against!, /plays better, gone: It makes no/);
+  assert.match(tried.versions[2].against!, /No better/);
+  assert.ok(tried.versions[3].broken!.length);
+  // Nothing of a try stays, the second turn took it over by hand.
+  assert.match(
+    (r.asked[2] as { facts: string[] }).facts.join(),
+    /Played before: .*It plays better/,
+  );
+  assert.equal(r.spec.world!.rooms[0].area!.color, "00aa00");
+  assert.equal(r.felt!.weak.length, 0);
+});
+test("a changed rule has to be played before anybody is content", async () => {
+  const id = spec.systems[0].id;
+  const r = await work(
+    [
+      turn({
+        steps: [
+          look,
+          {
+            do: "edit",
+            edits: [
+              { at: ["systems", id, "config", "x"], what: "Regel", set: 1 },
+            ],
+          },
+        ],
+      }),
+      turn({ done: true }),
+      turn({ steps: [{ do: "test" }] }),
+      turn({ done: true }),
+    ],
+    { feel: async () => played(3, 1) },
+  );
+  assert.match(
+    (r.asked[2] as { findings: string[] }).findings.join(),
+    /do test first/,
+  );
+  assert.equal(r.done, true);
 });

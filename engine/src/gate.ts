@@ -2,7 +2,7 @@
  * The gate between the core and the rest of the game. Completeness is checked
  * elsewhere, here somebody who knows nothing about the game sees ten seconds of
  * it, others look at it next to real games, and the engine counts. The gate stays
- * shut until all seven hold. After six rounds the bar is not lowered, the report
+ * shut until all eight hold. After six rounds the bar is not lowered, the report
  * says what does not hold. Knows no genre and no single game.
  */
 import { createHash } from "node:crypto";
@@ -15,6 +15,13 @@ import type { Concept } from "./concept.ts";
 import { roughThings } from "./detail.ts";
 import { closeShots, photograph, type Picture, type Shot } from "./eyes.ts";
 import { dead } from "./inside.ts";
+import {
+  badness,
+  judged as feltBy,
+  type Played,
+  playFun,
+  tellFelt,
+} from "./fun.ts";
 import { playTen } from "./stranger.ts";
 import type { Studio } from "./blueprint.ts";
 import { plainThings } from "./plain.ts";
@@ -202,7 +209,7 @@ export const orderRequest = (
   schema: z.toJSONSchema(Order),
 });
 
-// The seven conditions ------------------------------------------------------
+// The eight conditions ------------------------------------------------------
 export type Row = {
   n: number;
   what: string;
@@ -227,6 +234,7 @@ export const conditions = [
   "Nothing looks like blocks, not even from close",
   "Way and goal can be seen, also on a phone",
   "The promised feeling arrives without being named",
+  "Playing it is fair, good play pays and there is something to choose",
 ] as const;
 
 /** Whether the second ten times are still worth it, from five minutes of play. */
@@ -274,13 +282,15 @@ export type Looks = {
   /** Place of our picture, 1 is the best, of how many. */
   place?: { at: number; of: number; because: string; lift: string };
 };
-/** Puts what was seen and what was counted into seven answers. */
+/** Puts what was seen and what was counted into eight answers. */
 export function judge(
   spec: GameSpec,
   looks: Looks,
   counted: {
     round: number;
     visits: Visit[];
+    /** What it was like for a careful and a careless player. */
+    played?: Played;
     /** Why the test players could not play, which says nothing about the game. */
     broken?: string;
     /** Usable looking things that do nothing. */
@@ -319,7 +329,9 @@ export function judge(
       ? {
           holds: both.every((v) => v.holds),
           because: `"${viewer!.doing}" "${viewer!.why}"`,
-          change: both.filter((v) => !v.holds).map((v) => v.change || v.because),
+          change: both
+            .filter((v) => !v.holds)
+            .map((v) => v.change || v.because),
         }
       : { because: unseen, change: [] },
     {
@@ -372,6 +384,17 @@ export function judge(
           change: judged.feeling.holds ? [] : [judged.feeling.change],
         }
       : { because: unseen, change: [] },
+    counted.played
+      ? {
+          // One small thing may stay open, what kills the fun may not.
+          holds: badness(counted.played.weak) < 4,
+          because: tellFelt(counted.played.felt),
+          change:
+            badness(counted.played.weak) < 4
+              ? []
+              : counted.played.weak.map((w) => w.text),
+        }
+      : { because: "Nobody of different temper played it", change: [] },
   ];
   const full = rows.map(
     (r, i): Row => ({ n: i + 1, what: conditions[i], ...r }),
@@ -383,7 +406,7 @@ export function judge(
   };
 }
 /** The three worst things, understanding before looks. */
-const weight = [1, 7, 6, 2, 5, 4, 3];
+const weight = [1, 8, 7, 6, 2, 5, 4, 3];
 export const worst = (p: Passed): string[] =>
   weight
     .flatMap((n) => {
@@ -419,6 +442,7 @@ export function tellGate(all: Passed[], german: boolean): string {
         "Nichts sieht nach Klötzen aus",
         "Weg und Ziel sind zu sehen, auch am Handy",
         "Das versprochene Gefühl kommt an",
+        "Es ist fair, gutes Spielen lohnt sich, und man hat eine Wahl",
       ]
     : conditions;
   const head = german
@@ -462,6 +486,7 @@ export async function goThrough(
   const near = closeShots(game.spec);
   const wanted = [...film, ...near.slice(0, 4)];
   let broken: string | undefined;
+  let played: Played | undefined;
   const [seen, visits] = await Promise.all([
     o.local("gate-pictures", () =>
       photograph(
@@ -481,6 +506,14 @@ export async function goThrough(
         return [];
       }),
   ]);
+  if (!broken)
+    played = await o
+      .local("gate-tempers", async () =>
+        feltBy(
+          await playFun(game.place, game.spec, { minutes: 5, follow: visits }),
+        ),
+      )
+      .catch(() => undefined);
   const looks: Looks = {};
   if (seen.length) {
     const viewer = await valid(Viewer, (last) =>
@@ -518,6 +551,7 @@ export async function goThrough(
   const passed = judge(game.spec, looks, {
     round,
     visits,
+    ...(played ? { played } : {}),
     ...(broken ? { broken } : {}),
     dead: dead(game.spec),
     ...(o.core ? { approved: o.core.spec.world } : {}),

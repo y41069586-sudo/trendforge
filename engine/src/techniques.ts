@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
+import { lessonsFor } from "./lessons.ts";
 import { declined } from "./principles.ts";
 
 /**
@@ -19,6 +20,7 @@ const topics = [
   "interface",
   "money",
   "learn",
+  "fun",
 ] as const;
 export const Techniques = z.strictObject({
   checked: z.iso.date(),
@@ -67,8 +69,11 @@ export const craftRule =
   "craft is what experienced developers found out. The wish of the customer and the mood of the game beat it. A rule about something this game does not have does not apply, never add coins, levels or a shop because of it.";
 export function craftFor(part: Part, said: string[]) {
   const off: string[] = declined(said.join(". "));
+  // What was measured in own games helps where rules of play are made.
+  const found = part === "concept" || part === "lead" ? lessonsFor([]) : [];
   return {
     craftRule,
+    ...(found.length ? { found } : {}),
     craft: techniques
       .filter(
         (t) => t.for.includes(part) && !off.includes(without[t.topic] ?? ""),

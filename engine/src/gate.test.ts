@@ -19,6 +19,7 @@ import {
   worst,
 } from "./gate.ts";
 import { openGame } from "./changes.ts";
+import { judged, type Party } from "./fun.ts";
 import { gateGame } from "./improve.ts";
 import { parseSpec } from "./spec.ts";
 import type { Visit } from "./stranger.ts";
@@ -72,11 +73,33 @@ const visit = (deeds: number[], news: number[]): Visit => ({
   waiting: 0,
   coins: [],
 });
+const temper = (at: number[], parts: number): Visit => ({
+  ...visit([10, 40, 70], [10]),
+  hurts: at.map((t) => ({
+    at: t,
+    what: "caught",
+    lead: 4,
+    led: false,
+    after: "Mend",
+  })),
+  beats: ["coins", "gate", "alert", "open", "collect", "reward"].flatMap(
+    (cue, i) =>
+      [1, 2, 3].map((n) => ({ at: 9 * i * n + n, cue, what: `${cue} ${n}` })),
+  ),
+  gained: { parts, coins: 0, first: 9 },
+  options: [2, 3, 2, 3, 2, 2],
+});
+const party: Party = {
+  careful: [temper([], 5)],
+  follow: [temper([80], 4)],
+  hasty: [temper([50, 90, 160], 2)],
+};
 const often = Array.from({ length: 22 }, (_, i) => 5 + i * 12);
 const counted = {
   round: 1,
   visits: [visit(often, [10, 150, 200])],
   dead: [] as string[],
+  played: judged(party),
 };
 
 test("the film shows ten seconds of the scenario that proves the core", () => {
@@ -107,7 +130,7 @@ test("whoever looks first gets no hint, whoever judges sees no picture", () => {
   assert.ok(!judged.includes(".png"));
 });
 
-test("only all seven open the gate, an unknown is no yes", () => {
+test("only all eight open the gate, an unknown is no yes", () => {
   const p = judge(spec, fine, counted);
   // This core still has rough things of its own, the rest holds.
   assert.deepEqual(

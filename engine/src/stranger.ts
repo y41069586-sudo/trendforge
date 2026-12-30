@@ -10,6 +10,9 @@ import type { GameSpec } from "./spec.ts";
  * whether it is fun.
  */
 const At = z.object({ at: z.number(), what: z.string() });
+/** An empty table of Luau arrives as {}. */
+const list = <T extends z.ZodType>(row: T) =>
+  z.array(row).or(z.record(z.string(), z.never()).transform(() => []));
 export const Visit = z.object({
   minutes: z.number(),
   /** Everything that happened for the first time. */
@@ -42,6 +45,20 @@ export const Visit = z.object({
     .optional(),
   /** Work of a story that somebody alone who gets disturbed does over and over. */
   treads: z.array(At.extend({ to: z.number(), task: z.string() })).optional(),
+  /** What went wrong for them, see fun.ts. lead is -1 without any warning. */
+  hurts: list(
+    At.extend({ lead: z.number(), led: z.boolean(), after: z.string() }),
+  ).optional(),
+  /** What the game answered and asked, in order. */
+  beats: list(
+    z.object({ at: z.number(), cue: z.string(), what: z.string() }),
+  ).optional(),
+  /** How far they got: parts of whatever the game counts, coins, first gain. */
+  gained: z
+    .object({ parts: z.number(), coins: z.number(), first: z.number() })
+    .optional(),
+  /** Different things one could do, looked at every ten seconds. */
+  options: list(z.number()).optional(),
   purchases: z.number(),
   walking: z.number(),
   waiting: z.number(),
@@ -81,15 +98,17 @@ export const friendsIn = (spec: GameSpec) =>
     : 0;
 
 /** A story is played from its lobby to its last page, alone and with a friend. */
-const tells = (spec: GameSpec) =>
+export const tells = (spec: GameSpec) =>
   spec.systems.some((s) => s.id === "story/chapters");
 
-function visit(
+export type Temper = "careful" | "follow" | "hasty";
+export function visit(
   place: string,
   friends: number,
   seed: number,
   minutes: number,
   story: boolean,
+  temper: Temper = "follow",
 ) {
   return new Promise<Visit>((done, failed) => {
     const run = spawn(
@@ -108,7 +127,7 @@ function visit(
             "scripts/stranger.luau",
             place,
             String(minutes),
-            "follow",
+            temper,
             String(seed),
             String(friends),
           ],

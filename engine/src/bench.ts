@@ -25,8 +25,18 @@ import { slugify, writeProject } from "./build.ts";
 import { outline, look as readParts } from "./changes.ts";
 import { applyEdits, At, Edit, spell, valueAt } from "./edits.ts";
 import type { Critique } from "./eyes.ts";
+import {
+  judged,
+  playFun,
+  reportOf,
+  rowOf,
+  tellFelt,
+  verdictOf,
+  type Played,
+} from "./fun.ts";
 import { rojoGate } from "./gates.ts";
 import { runsOf } from "./moments.ts";
+import { type Lesson, lessonOf, lessonsFor, Said } from "./lessons.ts";
 import type { GameSpec } from "./spec.ts";
 
 const words = (min: number, max: number) => z.string().trim().min(min).max(max);
@@ -60,6 +70,31 @@ const Tool = z.discriminatedUnion("do", [
       "Name of a scenario, or a spot where something is done",
     ),
   }),
+  z
+    .strictObject({ do: z.literal("test") })
+    .describe(
+      "Lets a careful, an ordinary and a careless player play the game as it is now, some minutes each. Brings numbers and the story of their minutes",
+    ),
+  z
+    .strictObject({
+      do: z.literal("try"),
+      question: words(10, 300).describe(
+        "What you want to know, for example: is it more exciting when he comes sooner but can be sent away",
+      ),
+      versions: z
+        .array(
+          z.strictObject({
+            name: words(2, 50),
+            edits: z.array(Edit).min(1).max(12),
+          }),
+        )
+        .min(1)
+        .max(3)
+        .describe("Different ways to do it, not one way with other numbers"),
+    })
+    .describe(
+      "Builds up to three versions beside the game, lets the same players play all of them and lays the numbers side by side. Nothing is kept: take the winner over with edit in the next round",
+    ),
   z.strictObject({
     do: z.literal("compare"),
     look: words(2, 40),
@@ -95,6 +130,7 @@ export const Turn = z.strictObject({
     .boolean()
     .default(false)
     .describe("Only when you looked after the last change and nothing hurts"),
+  lesson: Said.optional(),
 });
 export type Turn = z.infer<typeof Turn>;
 
@@ -137,6 +173,8 @@ export type Hands = {
   build: (
     spec: GameSpec,
     round: number,
+    /** A version beside the game, kept under a name of its own. */
+    beside?: string,
   ) => Promise<{ findings: string[]; place: string; things: Things }>;
   shoot: (
     place: string,
@@ -144,6 +182,8 @@ export type Hands = {
     moments: Moment[],
     round: number,
   ) => Promise<Seen[]>;
+  /** Players of three tempers play it, see fun.ts. */
+  feel?: (place: string, spec: GameSpec) => Promise<Played>;
   /** Gives work back to whoever made it. */
   mend?: (
     spec: GameSpec,
@@ -342,6 +382,10 @@ const rules = [
   "Measure before you argue about sizes. Handles sit at 3 studs, tables are 3 high, doors 8, a player is 5.",
   "Every look needs one clear goal, calm around it, something near and something far away.",
   "What does not belong into this game goes back with return: a badly made thing, a map without an idea. Never replace it silently with something simpler.",
+  "Pictures do not say whether it is fun. played does: three people of different temper played it. Read their minutes like a story and ask at every line what they felt and what they could decide. Danger has to be seen coming, the right answer has to save, playing well has to bring more, and there have to be two or three things to choose from. After every change of a rule or a number do test.",
+  "Lay the minutes beside the promise in idea: what somebody who practised does better, the special thing, the moment one would film. Find the line where each of them happens. What the minutes do not hold is not in the game, however good it reads in the rules. Bring it into the first two minutes and test again.",
+  "You need not know in advance what plays better. When there are two ways, build both with try and let them be played. Numbers show what cannot be fun, for example that caring brings nothing. Whether it is exciting, funny or touching you have to argue yourself, with a moment out of the story.",
+  "found holds what helped in other games, measured the same way. Use what fits the situation, leave the rest. When a test came out better, answer with lesson in the next round, in words that help a game of any other kind.",
   "When the engine refuses, read why and take what it offers, or find a better way.",
   "Never add what the customer did not ask for and the idea does not need. No animals, figures, sales or texts of your own.",
   "The pictures are previews. Avatars and letters look different in Roblox.",
@@ -357,6 +401,8 @@ export type Desk = {
   sheet?: unknown;
   /** What has to be better, when somebody else looked before. */
   wanted?: string[];
+  /** What it was like to play it, before anybody touched it. */
+  played?: Played;
   rounds?: number;
   start?: Look[];
 };
@@ -395,7 +441,16 @@ export async function workbench(o: Desk, start: GameSpec) {
   let { place, things, findings } = await hands.build(spec, 0);
   if (findings.length)
     throw Error("The game does not build: " + findings.slice(0, 3).join("; "));
-  let last: (Result & { read?: unknown }) | undefined;
+  let last:
+    | (Result & { read?: unknown; played?: unknown; tried?: unknown })
+    | undefined;
+  // A game that comes back for changes was not played by them yet.
+  let felt = o.played ?? (await hands.feel?.(place, spec));
+  // Rules or numbers changed and nobody has played it since.
+  let unplayed = false;
+  // The last two times it was played, so a lesson has numbers of its own.
+  let gone = felt;
+  const lessons: Lesson[] = [];
   let done = false;
   const eye = (l: Look, all: Things): Moment => {
     const [from, to] = [find(l.from, all), find(l.at, all)];
@@ -449,7 +504,13 @@ export async function workbench(o: Desk, start: GameSpec) {
         ...(o.sheet ? { sheet: o.sheet } : {}),
         ...(o.wanted?.length ? { wanted: o.wanted } : {}),
         // Everything once, later only what may have moved.
-        ...(round === 1 ? { game: outline(spec) } : {}),
+        ...(round === 1
+          ? {
+              game: outline(spec),
+              ...(felt ? { played: reportOf(felt) } : {}),
+              found: lessonsFor(felt?.weak.map((w) => w.what) ?? []),
+            }
+          : {}),
         places: places(things),
         scenarios: spec.scenarios?.map((s) => s.name),
         diary: diary.map(({ round: n, saw, because, changed }) => ({
@@ -463,6 +524,8 @@ export async function workbench(o: Desk, start: GameSpec) {
               facts: last.facts,
               refused: last.refused,
               ...(last.read ? { read: last.read } : {}),
+              ...(last.played ? { played: last.played } : {}),
+              ...(last.tried ? { tried: last.tried } : {}),
               pictures: last.pictures,
             }
           : {}),
@@ -482,6 +545,11 @@ export async function workbench(o: Desk, start: GameSpec) {
             ...(parsed.data.done && !diary.some((d) => d.pictures.length)
               ? ["Nobody has looked at the game yet, take a look first"]
               : []),
+            ...(parsed.data.done && unplayed && hands.feel
+              ? [
+                  "Rules or numbers changed and nobody has played it since, do test first",
+                ]
+              : []),
           ]
         : parsed.error.issues
             .slice(0, 12)
@@ -497,6 +565,24 @@ export async function workbench(o: Desk, start: GameSpec) {
     const fresh = new Set<string>();
     const wants: Extract<Tool, { do: "compare" }>[] = [];
     let read: unknown;
+    let story: unknown;
+    let tried: unknown;
+    if (turn.lesson) {
+      // It speaks about the last test, before anything of this round happens.
+      const lesson =
+        gone && felt && gone !== felt
+          ? lessonOf(turn.lesson, gone, felt)
+          : "lesson: it needs two tests, one before the change and one after it";
+      if (typeof lesson === "string") refused.push(lesson);
+      else {
+        lessons.push(lesson);
+        writeFileSync(
+          join(dir, "lessons.json"),
+          JSON.stringify(lessons, null, 1),
+        );
+        facts.push("The lesson is written down with its numbers");
+      }
+    }
     const before = { spec, things, edits };
     const adopt = async (next: GameSpec) => {
       const trial = await hands.build(next, round);
@@ -542,6 +628,7 @@ export async function workbench(o: Desk, start: GameSpec) {
             past.push({ spec: before.spec, edits });
             edits = [...edits, step.edits];
             changed.push(...step.edits.map((e) => e.what));
+            unplayed ||= step.edits.some((e) => e.at[0] !== "world");
           }
         } else if (step.do === "undo") {
           const old = past.pop();
@@ -588,6 +675,58 @@ export async function workbench(o: Desk, start: GameSpec) {
             no(
               `there is nothing to play called ${step.what}. There are ${nearest(step.what, [...(spec.scenarios ?? []).map((s) => s.name), ...spots], 6).join(", ")}`,
             );
+        } else if (step.do === "test") {
+          if (!hands.feel) no("nobody can play it here");
+          else {
+            const now = await hands.feel(place, spec);
+            if (felt)
+              facts.push(
+                `Played before: ${tellFelt(felt.felt)}. Now: ${tellFelt(now.felt)}. ${verdictOf(felt, now)}`,
+              );
+            gone = felt;
+            felt = now;
+            unplayed = false;
+            story = reportOf(now);
+          }
+        } else if (step.do === "try") {
+          if (!hands.feel) {
+            no("nobody can play it here");
+            continue;
+          }
+          felt ??= await hands.feel(place, spec);
+          const rows: unknown[] = [
+            { name: "as it is now", ...rowOf(felt), kept: true },
+          ];
+          for (const [k, version] of step.versions.entries()) {
+            const row = (say: string[]) =>
+              rows.push({ name: version.name, broken: say.slice(0, 5) });
+            try {
+              const next = applyEdits(spec, version.edits).spec;
+              const held = hands.held?.(next, spec) ?? [];
+              if (held.length) {
+                row(held);
+                continue;
+              }
+              const trial = await hands.build(next, round, `try-${k + 1}`);
+              if (trial.findings.length) {
+                row(trial.findings);
+                continue;
+              }
+              const now = await hands.feel(trial.place, next);
+              rows.push({
+                name: version.name,
+                ...rowOf(now),
+                against: verdictOf(felt, now),
+                story: reportOf(now).careful.slice(0, 40),
+              });
+            } catch (error) {
+              row([(error as Error).message.slice(0, 500)]);
+            }
+          }
+          tried = { question: step.question, versions: rows };
+          facts.push(
+            `Tried ${step.versions.length} versions for "${step.question}". Nothing of it is in the game yet`,
+          );
         } else if (step.do === "read") {
           ({ read } = readParts(spec, {
             kind: "look",
@@ -685,7 +824,15 @@ export async function workbench(o: Desk, start: GameSpec) {
         file,
       });
     }
-    last = { round, facts, refused, pictures, ...(read ? { read } : {}) };
+    last = {
+      round,
+      facts,
+      refused,
+      pictures,
+      ...(read ? { read } : {}),
+      ...(story ? { played: story } : {}),
+      ...(tried ? { tried } : {}),
+    };
     diary.push({
       round,
       saw: turn.saw,
@@ -700,7 +847,7 @@ export async function workbench(o: Desk, start: GameSpec) {
     writeFileSync(join(dir, "diary.md"), tellDiary(diary));
     done = turn.done;
   }
-  return { spec, edits, diary, done };
+  return { spec, edits, diary, done, felt, lessons };
 }
 export async function beside(left: string, right: string, file: string) {
   const { width: w = 900, height: h = 506 } = await sharp(left).metadata();
@@ -776,8 +923,8 @@ const run = promisify(execFile);
 /** The real hands: builds the game, runs it and takes the pictures. */
 export function handsIn(dir: string): Omit<Hands, "mend"> {
   return {
-    async build(spec, round) {
-      const folder = join(dir, "game");
+    async build(spec, round, beside) {
+      const folder = join(dir, beside ?? "game");
       const place = join(folder, "game.rbxlx");
       let result;
       try {
@@ -792,8 +939,13 @@ export function handsIn(dir: string): Omit<Hands, "mend"> {
       const gate = rojoGate(result);
       if (!gate.ok)
         return { findings: gate.findings.slice(0, 6), place, things: {} };
-      const kept = join(dir, `round-${round}.rbxlx`);
+      const kept = join(
+        dir,
+        `round-${round}${beside ? "-" + beside : ""}.rbxlx`,
+      );
       copyFileSync(place, kept);
+      // Beside the game it is only played, nobody walks through its things.
+      if (beside) return { findings: [], place: kept, things: {} };
       const { stdout } = await run(
         "lune",
         ["run", "scripts/things.luau", kept],
@@ -824,6 +976,9 @@ export function handsIn(dir: string): Omit<Hands, "mend"> {
         };
       }
       return { findings: [], place: kept, things };
+    },
+    async feel(place, spec) {
+      return judged(await playFun(place, spec, { minutes: 3 }));
     },
     async shoot(place, spec, moments, round) {
       const plan = join(dir, "spec.json");

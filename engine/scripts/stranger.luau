@@ -7,7 +7,10 @@
 	and then and looks at places they have not seen. Friends come along and do the
 	same next to them. What needs timing is practised: a pause that worked is tried again.
 
-	  lune run scripts/stranger.luau <game.rbxlx> [minutes] [follow|wander] [seed] [friends]
+	Three tempers show whether it matters how one plays: "careful" reacts fast and does
+	what a warning says, "hasty" never listens to any, "follow" is in between.
+
+	  lune run scripts/stranger.luau <game.rbxlx> [minutes] [follow|wander|careful|hasty] [seed] [friends]
 	  … [friends] film <folder> <from-to,from-to>
 
 	It writes down when something happens for the FIRST time, because that is what
@@ -27,6 +30,7 @@ local world = emulator.open(process.args[1])
 local r = emulator.roblox
 local longest = (tonumber(process.args[2]) or 10) * 60
 local wander = process.args[3] == "wander"
+local careful, hasty = process.args[3] == "careful", process.args[3] == "hasty"
 -- The same seed plays the same game again.
 math.randomseed(tonumber(process.args[4]) or 1)
 local function between(low: number, high: number): number
@@ -75,6 +79,52 @@ local function tell(kind: string, what: string)
 	end
 end
 
+-- What went wrong for them, and whether they had a chance: how long before it
+-- something warned them, and whether the game itself had sent them there.
+local hurts: { { at: number, what: string, lead: number, led: boolean, after: string } } = {}
+local beats: { { at: number, cue: string, what: string } } = {}
+-- Warnings in quick succession are one, after a pause the next danger begins.
+local warning = { at = -1, last = -1 }
+local function warned_()
+	local now = clock()
+	if warning.at < 0 or now - warning.last > 3 then
+		warning.at = now
+	end
+	warning.last = now
+end
+local sent = { to = nil :: any, at = -1 }
+local log: { { at: number, what: string } } = {}
+-- Falls and bumps also belong to good moments: what pays right after was a landing.
+local sure = false
+local function setback(what: string, real: boolean?)
+	local now = clock()
+	local before = hurts[#hurts]
+	if before and now - before.at < 3 then
+		sure = sure or real == true
+		-- One hit answers in several ways, the one with words says most.
+		if #what > #before.what then
+			before.what = what:sub(1, 100)
+		end
+		return
+	end
+	local body = p.Character and p.Character.PrimaryPart
+	local deed = log[#log]
+	table.insert(hurts, {
+		at = now,
+		what = what:sub(1, 100),
+		lead = if warning.at >= 0 and now - warning.at < 40 then math.round((now - warning.at) * 10) / 10 else -1,
+		led = sent.to ~= nil and now - sent.at < 1.5 and body ~= nil and (sent.to - body.Position).Magnitude < 12,
+		after = if deed then deed.what else "",
+	})
+	sure = real == true
+	warning = { at = -1, last = -1 }
+end
+local function landed()
+	local before = hurts[#hurts]
+	if before and not sure and clock() - before.at < 2.5 then
+		table.remove(hurts)
+	end
+end
 local cues: { [string]: number } = {}
 local last, luck, heard, denied = 0, 0, 0, 0
 local feel = client.system("fx/feel")
@@ -90,6 +140,16 @@ if feel then
 			heard = world.now
 		end
 		cues[name] = (cues[name] or 0) + 1
+		if name ~= "tick" and name ~= "step" and #beats < 400 then
+			table.insert(beats, { at = clock(), cue = name, what = plain(text or ""):sub(1, 80) })
+		end
+		if name == "alert" then
+			warned_()
+		elseif name == "hurt" or name == "fall" then
+			setback(text or name)
+		elseif name == "reward" or name == "coins" or name == "collect" or name == "finish" then
+			landed()
+		end
 		if answers[name] then
 			last = clock()
 			luck += 1
@@ -144,7 +204,6 @@ local function reading()
 end
 
 local used: { [any]: number } = {}
-local log: { { at: number, what: string } } = {}
 local function did(what: string)
 	table.insert(log, { at = clock(), what = what })
 end
@@ -290,6 +349,9 @@ local function target(): (any, any)
 		return if prompt then prompt.Parent.Position else nil, prompt
 	end
 	led = true
+	if at == p:GetAttribute("CallAt") or at == p:GetAttribute("NowAt") or at == p:GetAttribute("FocusAt") then
+		sent = { to = at, at = clock() }
+	end
 	-- Something lies there in plain sight. Nobody walks past that, unless the game
 	-- calls out to them right now.
 	local alarm = p:GetAttribute("Now") or p:GetAttribute("Focus") or ""
@@ -336,11 +398,11 @@ if crew and troubles then
 	end)
 end
 -- Not everybody steps aside in time.
-local duel = duels(world, p, r, 0.6, function(special)
+local duel = duels(world, p, r, if careful then 0.9 elseif hasty then 0.15 else 0.6, function(special)
 	client.press(if special then "Special" else "Strike")
 	client.press(if special then "Special" else "Strike", true)
 end)
-local flight = flights(world, p, r, 0.7, function()
+local flight = flights(world, p, r, if careful then 0.95 elseif hasty then 0.2 else 0.7, function()
 	client.press("Sprint")
 end)
 local walked, waited, bought = 0, 0, 0
@@ -352,11 +414,15 @@ do
 	health.HealthChanged:Connect(function(now: number)
 		if now < before then
 			daring *= 0.4
+			setback("hit", true)
 		end
 		before = now
 	end)
 	p:GetAttributeChangedSignal("Strikes"):Connect(function()
 		daring *= 0.4
+		if (tonumber(p:GetAttribute("Strikes")) or 0) > 0 then
+			setback("caught", true)
+		end
 	end)
 end
 -- A word that lights up and stands on a button as well is that button: people hold it
@@ -366,14 +432,20 @@ local function heeds(word: any): boolean
 	local now = world.now
 	word = if type(word) == "string" then word else ""
 	if word ~= heed.word then
-		heed.word, heed.at = word, now + between(0.3, 0.9)
-		heed.stops = math.random() < 0.8
+		heed.word, heed.at = word, now + (if careful then between(0.2, 0.5) else between(0.3, 0.9))
+		heed.stops = careful or math.random() < 0.8
 	end
-	if heed.button and now >= (heed.ends or 0) then
+	local low = word:lower()
+	local stop = false
+	for _, order in { "still", "stop", "freeze", "don't move", "stehen", "nicht bewegen" } do
+		stop = stop or low:find(order, 1, true) ~= nil
+	end
+	-- Whoever is told to stop lets go of everything else.
+	if heed.button and (stop and now >= heed.at or not stop and now >= (heed.ends or 0)) then
 		heed.button.InputEnded.fire({ UserInputType = r.Enum.UserInputType.MouseButton1 })
-		heed.button, heed.at = nil, now + between(0.8, 2.2)
+		heed.button, heed.at = nil, if stop then now else now + between(0.8, 2.2)
 	end
-	if word == "" or heed.button or now < heed.at then
+	if hasty or word == "" or heed.button or now < heed.at then
 		return false
 	end
 	for _, node in client.gui:GetDescendants() do
@@ -384,8 +456,7 @@ local function heeds(word: any): boolean
 			return false
 		end
 	end
-	local low = word:lower()
-	return heed.stops and now < heed.at + 6 and (low:find("still", 1, true) or low:find("stop", 1, true) or low:find("freeze", 1, true) or low:find("don't move", 1, true)) ~= nil
+	return heed.stops and now < heed.at + 6 and stop
 end
 local wallet: { number } = {}
 local goals: { { at: number, what: string } } = {}
@@ -427,6 +498,73 @@ local function counting()
 		counter = { seconds = still, what = raw, at = count_.at, deeds = deeds }
 	end
 end
+-- How far they got, in parts of whatever the game counts, and coins earned.
+local gained = { parts = 0, coins = 0, first = -1 }
+local count = { need = 0, have = 0, coins = -1 }
+local options: { number } = {}
+local function progress()
+	local now = coins()
+	if count.coins >= 0 and now > count.coins then
+		gained.coins += now - count.coins
+		gained.first = if gained.first < 0 then clock() else gained.first
+	end
+	count.coins = now
+	local have = tonumber(p:GetAttribute("AimHave") or root:GetAttribute("AimHave"))
+	local need = tonumber(p:GetAttribute("AimNeed") or root:GetAttribute("AimNeed"))
+	if not (have and need) then
+		local a, b = tostring(p:GetAttribute("Hint") or ""):match("(%d+)%s*/%s*(%d+)")
+		have, need = tonumber(a), tonumber(b)
+	end
+	if have and need and need > 0 then
+		if need == count.need and have ~= count.have then
+			-- Back at the start is a new round and no loss.
+			if have > count.have or have > count.have * 0.3 then
+				gained.parts += (have - count.have) / need
+			end
+			gained.first = if gained.first < 0 and have > count.have then clock() else gained.first
+		elseif need ~= count.need and have > 0 and count.need > 0 then
+			gained.parts += have / need
+		end
+		count.need, count.have = need, have
+	end
+end
+-- Different things one could do right now without looking for them.
+local function choices(): number
+	local here, known_, n = p.Character.PrimaryPart.Position, {}, 0
+	for _, prompt in world.prompts do
+		local part = prompt.Parent
+		if part and prompt.Enabled and part:IsA("BasePart") and prompt:GetAttribute("Aside") ~= true and (part.Position - here).Magnitude < 90 and seen(part) then
+			-- Two seats at one table are one thing to do, two chests at two walls are two.
+			local name, new = prompt.ActionText .. prompt.ObjectText, true
+			for _, other in known_ do
+				if other.name == name and (other.at - part.Position).Magnitude < 12 then
+					new = false
+				end
+			end
+			if new then
+				table.insert(known_, { name = name, at = part.Position })
+				n += 1
+			end
+		end
+	end
+	return n
+end
+local asked = ""
+local function watching()
+	local word = p:GetAttribute("Now") or p:GetAttribute("Focus") or ""
+	if word ~= asked then
+		asked = word
+		if word ~= "" and #beats < 400 then
+			table.insert(beats, { at = clock(), cue = "asks", what = plain(word):sub(1, 80) })
+		end
+		if word ~= "" then
+			warned_()
+		end
+	end
+	if word == "" and warning.at >= 0 and clock() - warning.last > 12 then
+		warning = { at = -1, last = -1 }
+	end
+end
 -- A camera the game placed: one thing right before it, and nothing else to see.
 local blind: { { at: number, seconds: number, what: string, share: number, after: string } } = {}
 local shot_ = { since = nil :: number?, looked = -10, what = "", share = 0 }
@@ -461,6 +599,11 @@ while world.now - begin < longest do
 	tick_ += 1
 	counting()
 	looking()
+	watching()
+	progress()
+	if tick_ % 40 == 0 and not (crew and crew.deck:Aboard(p)) then
+		table.insert(options, choices())
+	end
 	if tick_ % 4 == 0 then
 		reading()
 		if #wallet <= (world.now - begin) // 60 then
@@ -665,8 +808,8 @@ while world.now - begin < longest do
 				world.run(math.min(0.1, ends - world.now))
 				held += 0.1
 				local focus = p:GetAttribute("Now") or p:GetAttribute("Focus")
-				if focus and focus ~= "" and focus ~= calm_ then
-					warned = warned or world.now + between(0.3, 0.8) + daring
+				if focus and focus ~= "" and focus ~= calm_ and not hasty then
+					warned = warned or world.now + between(0.3, 0.8) + (if careful then 0 else daring)
 					if world.now >= warned then
 						return false
 					end
@@ -726,4 +869,8 @@ print("RISEBRICK_STRANGER " .. serde.encode("json", {
 	counter = counter,
 	aimed = aimed or -1,
 	blind = blind,
+	hurts = hurts,
+	beats = beats,
+	gained = gained,
+	options = options,
 }))

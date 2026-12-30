@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { handsIn, workbench, type Entry, type Hands } from "./bench.ts";
 import { pointsOf, type Design, type Studio } from "./blueprint.ts";
 import { lostFrom } from "./core.ts";
+import type { Played } from "./fun.ts";
 import { tryGame } from "./invent.ts";
 import { lasting } from "./edits.ts";
 import { mend } from "./mend.ts";
@@ -19,6 +20,8 @@ export type Directed = {
   diary: Entry[];
   /** What nobody could solve at the bench. */
   open: string[];
+  /** What it is like to play it now. */
+  felt?: Played;
 };
 export async function direct(
   o: Studio,
@@ -26,6 +29,7 @@ export async function direct(
   {
     sheet = o.sheet && pageOf(o.sheet),
     wanted,
+    played,
     rounds,
     hands = handsIn(join(o.dir, "bench")),
     check = (spec) =>
@@ -37,6 +41,8 @@ export async function direct(
     sheet?: unknown;
     /** What has to be better, for example why the gate stayed shut. */
     wanted?: string[];
+    /** What it was like to play it before the first step. */
+    played?: Played;
     rounds?: number;
     hands?: Omit<Hands, "mend">;
     check?: (spec: GameSpec) => Promise<{ findings: string[] }>;
@@ -63,6 +69,7 @@ export async function direct(
         },
         ...(sheet ? { sheet } : {}),
         ...(ask?.length ? { wanted: ask } : {}),
+        ...(played ? { played } : {}),
         ...(rounds ? { rounds: go ? Math.min(3, rounds) : rounds } : {}),
         hands: {
           ...hands,
@@ -115,6 +122,7 @@ export async function direct(
       return {
         design: now,
         diary,
+        ...(bench.felt ? { felt: bench.felt } : {}),
         open: bench.done
           ? open
           : [...open, "The director was not content when the rounds were over"],

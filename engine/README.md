@@ -936,7 +936,22 @@ The critic always gets loading screen, first picture, lobby, buttons at things a
 
 ## The gate for a core
 
-`npm run change -- <folder> --gate --desk` with `RISEBRICK_EYES=1` sends a core through seven conditions (`src/gate.ts`) before anybody builds more around it: a fresh viewer understands a film of ten seconds, the action still changes the twentieth time, our picture is not the weakest next to real games, everything usable works, nothing looks like blocks, way and goal are visible, and the promised feeling is named unprompted. The viewer gets pictures only, no title and no idea. The test player plays five minutes: they read, let go when they are warned, listen in a hiding place and dare more after every success. If the tester itself breaks, the report says so.
+`npm run change -- <folder> --gate --desk` with `RISEBRICK_EYES=1` sends a core through eight conditions (`src/gate.ts`) before anybody builds more around it: a fresh viewer understands a film of ten seconds, the action still changes the twentieth time, our picture is not the weakest next to real games, everything usable works, nothing looks like blocks, way and goal are visible, and the promised feeling is named unprompted. The viewer gets pictures only, no title and no idea. The test player plays five minutes: they read, let go when they are warned, listen in a hiding place and dare more after every success. If the tester itself breaks, the report says so.
+
+#### Playing it: what cannot be fun
+
+Pictures and checks never said whether a game is fair or whether it matters how one plays. `src/fun.ts` lets three tempers play the built place, each with two seeds: careful (does what every warning says), in between, careless (never listens). `scripts/stranger.luau <game.rbxlx> <minutes> <temper> <seed>` plays one of them. From the differences come findings:
+
+| Finding | What was seen |
+|---|---|
+| `led`, `sudden` | the marker of a warning stands where it hits, or less than 1.5 s to react |
+| `deaf`, `harsh` | listening does not save, or one is hit too often in spite of it |
+| `toothless`, `same` | careless play gets as far or further |
+| `empty`, `single`, `late`, `nagging`, `mute` | threats that never come, nothing to choose, no gain for 45 s, too many refusals, hardly any answers |
+
+Falls that pay right after are landings, a bump now and then is no danger, a calm game is never asked to have one. The numbers show what **cannot** be fun. Whether it is exciting or funny stays a judgement, and nobody real has played.
+
+At the bench (`src/bench.ts`) the model gets the numbers and the minutes as a story, lays them beside the promise of the concept and has two tools: `test` plays the game again after a change, `try` builds up to three versions beside it, lets the same players play all of them and changes nothing. After a changed rule `done` is refused until somebody played it. A `lesson` in general words is only written down (`lessons.json` in the build folder) if the test came out better. `npm run learn -- <folder>` shows them, `--keep` takes them into `research/lessons.json`, from where concept, lead and director of every later game get them. Never do that with a private game of a customer.
 
 What fails goes to the director as the three worst rows, at most six rounds. The bar is never lowered: after that the core idea changes or `gate.md` says why. In desk mode the same Claude answers as viewer, judge and director, so "fresh" is only as fresh as that.
 

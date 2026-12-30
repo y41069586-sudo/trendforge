@@ -10,7 +10,7 @@
  *   npm run change -- <folder> --list --desk       says the ten typical wishes of its wishes.json and judges the answers
  *   npm run change -- <folder> --look --desk       takes pictures, lets a critic judge them and mends what hurts (RISEBRICK_EYES=1)
  *   npm run change -- <folder> --bench --desk      the director works on it in small steps with pictures and measures
- *   npm run change -- <folder> --gate --desk       a core has to pass seven conditions, the director works on what fails (RISEBRICK_EYES=1)
+ *   npm run change -- <folder> --gate --desk       a core has to pass eight conditions, the director works on what fails (RISEBRICK_EYES=1)
  *   npm run change -- <folder> --play --desk       a stranger plays ten minutes of it, what bores them is changed
  *   npm run change -- <folder> --cover --desk      icon and thumbnail out of the running game (RISEBRICK_EYES=1)
  *   npm run change -- <folder> --place             builds the current version as .rbxlx
