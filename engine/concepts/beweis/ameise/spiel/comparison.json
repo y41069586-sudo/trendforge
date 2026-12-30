@@ -1,0 +1,309 @@
+{
+ "points": [
+  {
+   "point": "core",
+   "kept": "kept",
+   "where": [
+    "RoughWalls",
+    "WallView",
+    "player/creature"
+   ],
+   "because": "Rough threads are run up on six legs, a crumb is torn loose, lifted over the head where it swings, and brought home backwards."
+  },
+  {
+   "point": "skill",
+   "kept": "changed",
+   "where": [
+    "RoughWalls"
+   ],
+   "because": "One learns to run down backwards and to cling in time, a slide with a raisin as a brake is not there."
+  },
+  {
+   "point": "start",
+   "kept": "kept",
+   "where": [
+    "Kitchen",
+    "TunnelMouth",
+    "RoughWalls"
+   ],
+   "because": "One stands on the boards under chair legs, runs up the first thread within seconds and holds a crumb larger than oneself, slippers shake the ground."
+  },
+  {
+   "point": "special",
+   "kept": "kept",
+   "where": [
+    "RoughWalls",
+    "TableColumn",
+    "CakeUnderBell"
+   ],
+   "because": "Towel, chair, tablecloth and apron can be climbed, what is a mountain is only the breakfast table of Grandma."
+  },
+  {
+   "point": "surprise",
+   "kept": "kept",
+   "where": [
+    "TugTogether",
+    "TugView",
+    "LiftedCover"
+   ],
+   "because": "Ants of the nest and players pull the whole cookie over the edge of the stove, it falls onto the plate of Grandma and everybody rides to the coffee table."
+  },
+  {
+   "point": "today",
+   "kept": "kept",
+   "where": [
+    "TugTogether",
+    "ui/guide"
+   ],
+   "because": "The whole cookie lies on the stove from the beginning, it only rocks for one alone and a call names its place."
+  },
+  {
+   "point": "tomorrow",
+   "kept": "changed",
+   "where": [
+    "LiftedCover"
+   ],
+   "because": "Another treat lies under the bell every day, the kitchen itself stays the same."
+  },
+  {
+   "point": "week",
+   "kept": "kept",
+   "where": [
+    "GrownRooms",
+    "RoomView"
+   ],
+   "because": "Rooms open one after the other with the sum of crumbs, are furnished with found things and are saved."
+  },
+  {
+   "point": "social",
+   "kept": "kept",
+   "where": [
+    "TugTogether",
+    "TugView"
+   ],
+   "because": "Drumming calls others, whoever comes pulls along and every hand in time moves it further."
+  },
+  {
+   "point": "camera",
+   "kept": "kept",
+   "where": [
+    "camera/modes",
+    "WallView"
+   ],
+   "because": "The camera follows behind the ant, also up the threads."
+  },
+  {
+   "point": "mood",
+   "kept": "kept",
+   "where": [
+    "ui/style",
+    "ForgottenThimble",
+    "audio/scape"
+   ],
+   "because": "Warm, curious and soft, nobody is hurt and small things are huge."
+  },
+  {
+   "point": "place",
+   "kept": "kept",
+   "where": [
+    "OiledBoardsA",
+    "ChairLegFront",
+    "EnamelStove",
+    "HerbPot",
+    "PreserveShelf"
+   ],
+   "because": "Boards, chair, stove, dresser, herbs on the sill and the shelf with jars stand there from the view of an ant."
+  },
+  {
+   "point": "light",
+   "kept": "kept",
+   "where": [
+    "world/atmosphere",
+    "SunnyWindow"
+   ],
+   "because": "Low warm sun comes through the window with the curtain."
+  },
+  {
+   "point": "colours",
+   "kept": "kept",
+   "where": [
+    "ui/style",
+    "world/atmosphere",
+    "CakeUnderBell"
+   ],
+   "because": "Jam red, butter light and tile blue lead panels, light and dishes."
+  },
+  {
+   "point": "hero",
+   "kept": "kept",
+   "where": [
+    "TableTop",
+    "TableClothFall",
+    "CakeUnderBell"
+   ],
+   "because": "The table with the hanging cloth and the cake on top is the tallest thing of the kitchen."
+  },
+  {
+   "point": "sale",
+   "kept": "lost",
+   "where": [],
+   "because": "Nothing is sold in this version, no hats and no wallpapers."
+  },
+  {
+   "point": "fresh1",
+   "kept": "kept",
+   "where": [
+    "RoughWalls",
+    "EnamelStove",
+    "DishTowel"
+   ],
+   "because": "Threads, wood and cloth hold, enamel does not."
+  },
+  {
+   "point": "fresh2",
+   "kept": "kept",
+   "where": [
+    "WallView",
+    "RoughWalls"
+   ],
+   "because": "The feet of Grandma come like weather: the ground shakes before, one clings, nobody is hunted."
+  },
+  {
+   "point": "fresh3",
+   "kept": "kept",
+   "where": [
+    "CoffeeCup",
+    "CookiePlate",
+    "EnamelStove"
+   ],
+   "because": "Cup, plate, bell and stove are the largest things there are."
+  },
+  {
+   "point": "fresh4",
+   "kept": "kept",
+   "where": [
+    "GrownRooms"
+   ],
+   "because": "Thimble, stamp, button, nutshell and matches make the rooms, one chooses which."
+  },
+  {
+   "point": "wish1",
+   "kept": "kept",
+   "where": [
+    "player/creature",
+    "Kitchen"
+   ],
+   "because": "Everybody is an ant with six legs in a kitchen that towers above."
+  },
+  {
+   "point": "wish2",
+   "kept": "kept",
+   "where": [
+    "RoughWalls",
+    "LiftedCover"
+   ],
+   "because": "Crumbs, raisins and almonds are torn loose and carried home over the head."
+  },
+  {
+   "point": "wish3",
+   "kept": "kept",
+   "where": [
+    "WallView",
+    "TugView"
+   ],
+   "because": "Grandma walks her ways without knowing anything, the boards shake before the slipper lands."
+  },
+  {
+   "point": "wish4",
+   "kept": "kept",
+   "where": [
+    "RoughWalls"
+   ],
+   "because": "Beside the thread one slips and smooth walls hold nobody."
+  },
+  {
+   "point": "wish5",
+   "kept": "changed",
+   "where": [
+    "TugTogether"
+   ],
+   "because": "The whole cookie wants two who pull in time, alone the ants of the nest help."
+  },
+  {
+   "point": "wish6",
+   "kept": "kept",
+   "where": [
+    "PreserveShelf",
+    "SunnyWindow",
+    "OiledBoardsA",
+    "EnamelStove"
+   ],
+   "because": "An old, full and warm kitchen with jars, curtain, boards and a stove."
+  },
+  {
+   "point": "step Der erste Faden",
+   "kept": "kept",
+   "where": [
+    "RoughWalls",
+    "DishTowel"
+   ],
+   "because": "The first order is to run up the rough thread of the towel, a crumb waits at the top, beside the thread one slips."
+  },
+  {
+   "point": "step Heim durchs Loch",
+   "kept": "kept",
+   "where": [
+    "RoughWalls",
+    "TunnelMouth",
+    "FairyChain"
+   ],
+   "because": "The crumb goes down backwards and home, a bulb of the chain lights for it, too fast and it falls and breaks."
+  },
+  {
+   "point": "step Wenn Oma kommt",
+   "kept": "kept",
+   "where": [
+    "RoughWalls",
+    "WallView"
+   ],
+   "because": "One holds on when the boards shake, whoever does not slips or loses the load."
+  },
+  {
+   "point": "step Der ganze Keks",
+   "kept": "kept",
+   "where": [
+    "TugTogether",
+    "TugView"
+   ],
+   "because": "Pull in time or drum for help, the cookie goes over the edge onto the plate below."
+  },
+  {
+   "point": "step Fahrt auf dem Teller",
+   "kept": "kept",
+   "where": [
+    "TugTogether",
+    "TugView"
+   ],
+   "because": "The plate leans, one walks to the high side, whoever slides off lands softly."
+  },
+  {
+   "point": "step Unter der Glocke",
+   "kept": "kept",
+   "where": [
+    "LiftedCover",
+    "CoverView"
+   ],
+   "because": "Grandma lifts the bell in a rhythm, the cherry is torn loose and rolled out, closed one waits for the next time."
+  },
+  {
+   "point": "step Eine neue Kammer",
+   "kept": "kept",
+   "where": [
+    "GrownRooms",
+    "RoomView"
+   ],
+   "because": "The earth is scraped away and one of two things is chosen for the new room, it can be changed later."
+  }
+ ],
+ "missed": "The kitchen does not change from day to day beyond the treat under the bell, and there is no fast slide down the tablecloth. Whoever wants to dress their ant finds nothing for that yet."
+}

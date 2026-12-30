@@ -324,9 +324,13 @@ function S:Start()
 	marks()
 	local bound = holding()
 	player:GetAttributeChangedSignal("Strikes"):Connect(struck)
-	player:GetAttributeChangedSignal("Held"):Connect(function()
-		bound.Enabled = player:GetAttribute("Held") == true
-	end)
+	-- First the face of who caught them, then the dark.
+	local function tied()
+		bound.Enabled = player:GetAttribute("Held") == true and player:GetAttribute("Gripping") ~= true and player:GetAttribute("Covered") ~= true
+	end
+	player:GetAttributeChangedSignal("Held"):Connect(tied)
+	player:GetAttributeChangedSignal("Gripping"):Connect(tied)
+	player:GetAttributeChangedSignal("Covered"):Connect(tied)
 	player:GetAttributeChangedSignal("InStory"):Connect(function()
 		table.clear(notes)
 		if open and open.Name ~= "TheEnd" then

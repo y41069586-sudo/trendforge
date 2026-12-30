@@ -1,0 +1,107 @@
+{
+ "slow": {
+  "first": 90,
+  "drought": 480,
+  "days": [
+   {
+    "day": 1,
+    "moments": 6,
+    "fresh": [
+     "A new light at home",
+     "Heavier things turn up",
+     "The bath of the thimble"
+    ]
+   },
+   {
+    "day": 2,
+    "moments": 4,
+    "fresh": []
+   },
+   {
+    "day": 3,
+    "moments": 3,
+    "fresh": [
+     "The picture room"
+    ]
+   },
+   {
+    "day": 4,
+    "moments": 1,
+    "fresh": []
+   },
+   {
+    "day": 5,
+    "moments": 2,
+    "fresh": [
+     "The lamp room"
+    ]
+   },
+   {
+    "day": 6,
+    "moments": 1,
+    "fresh": []
+   },
+   {
+    "day": 7,
+    "moments": 2,
+    "fresh": [
+     "The kitchen of the ants"
+    ]
+   }
+  ]
+ },
+ "fast": {
+  "first": 60,
+  "drought": 480,
+  "days": [
+   {
+    "day": 1,
+    "moments": 12,
+    "fresh": [
+     "Heavier things turn up",
+     "A new light at home",
+     "The bath of the thimble",
+     "The picture room"
+    ]
+   },
+   {
+    "day": 2,
+    "moments": 5,
+    "fresh": [
+     "The lamp room"
+    ]
+   },
+   {
+    "day": 3,
+    "moments": 3,
+    "fresh": [
+     "The kitchen of the ants"
+    ]
+   },
+   {
+    "day": 4,
+    "moments": 1,
+    "fresh": [
+     "The great hall"
+    ]
+   },
+   {
+    "day": 5,
+    "moments": 2,
+    "fresh": []
+   },
+   {
+    "day": 6,
+    "moments": 1,
+    "fresh": [
+     "The music room"
+    ]
+   },
+   {
+    "day": 7,
+    "moments": 2,
+    "fresh": []
+   }
+  ]
+ }
+}

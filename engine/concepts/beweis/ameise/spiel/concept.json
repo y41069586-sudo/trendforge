@@ -1,0 +1,141 @@
+{
+ "title": "Hinter der Fußleiste",
+ "pitch": "Klettere als Ameise durch Omas riesige Küche, pack Krümel, die größer sind als du, und schlepp sie nach Hause hinter die Fußleiste.",
+ "audience": "Neugierige, die gern überall hochklettern und kleine Dinge groß finden",
+ "mood": "playful",
+ "act": "explore",
+ "camera": "behind",
+ "together": "helping",
+ "players": {
+  "min": 1,
+  "max": 6
+ },
+ "core": {
+  "seconds": 30,
+  "action": "An Holzmaserung, Handtuch oder Kabel senkrecht hochlaufen, etwas Essbares losreißen, es über den Kopf stemmen und damit rückwärts den Weg nach Hause suchen.",
+  "feels": "Die Beine trippeln, die Last wackelt über dir, und ein Zuckerkorn klirrt wie Glas, wenn du es absetzt.",
+  "skill": "Geübte lesen von unten, welche Fläche rau ist, und lassen sich mit einer Rosine als Bremse am Tischtuch hinunterrutschen."
+ },
+ "start": [
+  {
+   "at": 0,
+   "what": "Ein heller Spalt vor dir. Du krabbelst durch das Loch in der Fußleiste."
+  },
+  {
+   "at": 4,
+   "what": "Vor dir liegt ein Küchenboden so weit wie ein Platz, darüber ragt ein Stuhlbein in den Himmel."
+  },
+  {
+   "at": 9,
+   "what": "Ein Kekskrümel liegt da, größer als du. Du packst ihn und hebst ihn über den Kopf."
+  },
+  {
+   "at": 20,
+   "what": "Der Boden bebt. Ein Pantoffel, groß wie ein Bus, setzt neben dir auf und geht weiter."
+  }
+ ],
+ "special": "Du kannst überall hochlaufen, und alles, was für dich ein Berg ist, ist für Oma nur das Frühstück.",
+ "surprise": "Sechs Ameisen tragen einen ganzen Keks über die Herdkante, Oma stellt den Teller genau darunter ab, und plötzlich steht ihr mitten auf dem Kaffeetisch.",
+ "back": {
+  "today": "Der Keks auf dem Regal ist zu groß für dich allein, und du weißt jetzt, wo er liegt.",
+  "tomorrow": "Oma hat gebacken. Heute riecht es auf der anderen Seite der Küche.",
+  "week": "Euer Bau wächst Kammer für Kammer, und jede ist aus dem gemacht, was ihr hineingetragen habt."
+ },
+ "social": "Man findet etwas Großes, trommelt mit den Fühlern, und wer kommt, trägt an einer Ecke mit. Je mehr tragen, desto schneller geht es.",
+ "look": {
+  "place": "Omas alte Küche aus der Sicht einer Ameise: Dielenboden, Stuhlbeine, Schubladen, Herd, Fensterbrett mit Kräutern und oben ein Regal mit Einmachgläsern",
+  "light": "Schräge Nachmittagssonne durch die Gardine, Staub im Licht, Glut unter der Ofenklappe",
+  "colours": [
+   {
+    "name": "Marmeladenrot",
+    "hex": "#c43a3f"
+   },
+   {
+    "name": "Butterlicht",
+    "hex": "#ffd98a"
+   },
+   {
+    "name": "Kachelblau",
+    "hex": "#4a7f9e"
+   }
+  ],
+  "hero": "Omas Kaffeetisch: ein Turm aus Holz mit herabhängendem Tuch, auf dem ganz oben der Kuchen steht",
+  "icon": "Eine kleine Ameise stemmt einen riesigen Keks, dahinter setzt unscharf ein karierter Pantoffel auf"
+ },
+ "sale": {
+  "items": [
+   {
+    "what": "Hüte aus Fingerhut, Knopf oder Erbse",
+    "gives": "cosmetic"
+   },
+   {
+    "what": "Tapeten und Lampen für die eigene Kammer im Bau",
+    "gives": "cosmetic"
+   }
+  ],
+  "fair": "Niemand trägt schneller, weil er zahlt. Alles Essbare und jeder Ort ist für alle offen."
+ },
+ "distance": {
+  "taken": [
+   "Man sammelt Dinge und bringt sie an einen sicheren Ort."
+  ],
+  "fresh": [
+   "Der Stoff entscheidet, wo man hochkann: Holz ja, Emaille nein.",
+   "Der Mensch ist kein Feind, er ist Wetter.",
+   "Das Größte auf der Karte ist ganz normales Geschirr.",
+   "Die Kammern des Baus bestehen aus den Dingen, die man wirklich getragen hat."
+  ]
+ },
+ "risk": {
+  "what": "Laufen an Wänden kann die Kamera so drehen, dass einem schwindlig wird.",
+  "test": "Ein Stuhlbein, eine Schublade und ein Tischtuch bauen und Fremde am Handy dreimal hochlaufen lassen."
+ },
+ "engine": {
+  "has": [
+   "world/secrets",
+   "world/areas",
+   "meta/badges",
+   "npc/giant",
+   "fx/scenes",
+   "player/outfit",
+   "ui/notify",
+   "ui/guide"
+  ],
+  "write": [
+   {
+    "what": "An rauen Flächen in jeder Richtung laufen, an glatten abrutschen, mit einer Kamera, die ruhig mitgeht",
+    "size": "large"
+   },
+   {
+    "what": "Große Dinge packen, über dem Kopf tragen, zu mehreren schneller, und zu Hause sichtbar ablegen",
+    "size": "large"
+   }
+  ]
+ },
+ "wishes": [
+  {
+   "wish": "Man ist eine Ameise in einer riesigen Küche",
+   "how": "Jeder Spieler ist eine Ameise, die Küche ist rund fünfzigmal so groß wie er."
+  },
+  {
+   "wish": "Die Ameise findet etwas Leckeres und schleppt es nach Hause",
+   "how": "Vom Zuckerkorn bis zum Kuchenstück: Man reißt es los und trägt es über dem Kopf heim."
+  },
+  {
+   "wish": "Der Mensch läuft herum und ahnt nichts, seine Schritte beben",
+   "how": "Oma geht ihre Wege vom Herd zum Tisch, der Boden bebt drei Schritte vorher."
+  },
+  {
+   "wish": "Die Ameise klettert an rauen Dingen, an glatten rutscht sie",
+   "how": "Holz, Stoff und Kordel tragen einen, Glas, Emaille und Fett nicht."
+  },
+  {
+   "wish": "Zusammen tragen Freunde riesige Sachen, allein nimmt man ein Stück davon",
+   "how": "Ein ganzer Keks braucht drei Ameisen, allein bricht man eine Ecke ab."
+  },
+  {
+   "wish": "Es ist Omas alte Küche, voll, warm und gemütlich",
+   "how": "Dielen, Häkelgardine, Einmachgläser, ein Radio und immer etwas im Ofen."
+  }
+ ]
+}

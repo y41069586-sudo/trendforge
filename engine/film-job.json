@@ -1,0 +1,18 @@
+{
+ "films": [
+  {
+   "name": "ameise",
+   "spec": "engine/concepts/beweis/ameise/spiel/spec.json",
+   "minutes": 6,
+   "seed": 1,
+   "spans": "0-26,60-73,182-192,225-234,304-336"
+  },
+  {
+   "name": "park",
+   "spec": "engine/concepts/beweis/park/spiel/spec.json",
+   "minutes": 4.8,
+   "seed": 3,
+   "spans": "5-10,24-45,66-90,165-280"
+  }
+ ]
+}

@@ -312,4 +312,17 @@ function M.limit(perSecond: number)
 		return true
 	end
 end
+-- Whether one of the boards on the screen says these words already.
+function M.same(text: string, ...: any): boolean
+	local function plain(words: string): string
+		return (words:lower():gsub("%W", ""))
+	end
+	local mine = plain(text)
+	for _, other in { ... } :: { any } do
+		if type(other) == "string" and other ~= "" and plain(other) == mine then
+			return true
+		end
+	end
+	return false
+end
 return M

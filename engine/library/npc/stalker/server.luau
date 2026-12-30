@@ -250,6 +250,7 @@ local function caught(p: Player, root: BasePart)
 	blind = os.clock() + 9
 	path = {}
 	become("recover", 2.4)
+	p:SetAttribute("Gripped", ((p:GetAttribute("Gripped") :: number?) or 0) + 1)
 	S.Caught:Fire(p, S.cfg.kind.name, n, root.Position)
 end
 local function look(dt: number): Player?

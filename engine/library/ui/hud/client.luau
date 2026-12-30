@@ -335,7 +335,9 @@ function S:Start()
 				style:Pop(goal, 1.06)
 			end
 		end
-		local away = player:GetAttribute("RisebrickTitle") == true or player:GetAttribute("Covered") == true
+		-- In a hiding place only that place speaks: "run" and "hide" in turns helps nobody.
+		local tucked = player:GetAttribute("Hidden") == true or player:GetAttribute("Gripping") == true
+		local away = player:GetAttribute("RisebrickTitle") == true or player:GetAttribute("Covered") == true or tucked
 		if away then
 			told.at = os.clock()
 		else

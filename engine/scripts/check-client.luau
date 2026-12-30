@@ -198,6 +198,11 @@ if feel then
 	end
 	settled("cues")
 	-- Two sentences at once: both stand there, one below the other, long enough to read.
+	-- In a hiding place it stays quiet on purpose, so they climb out first.
+	local cupboard = world.system("world/hiding")
+	if cupboard then
+		cupboard:Expose(p)
+	end
 	world.run(3)
 	local here = p.Character.PrimaryPart.Position
 	local words = { "You let the lantern fall into the well", "Something down there picked it up" }

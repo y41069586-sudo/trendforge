@@ -30,6 +30,9 @@ local function hold(on: boolean)
 	end
 	holding = on
 	S.net:Request("hold-breath", { on = on })
+	if on and near then
+		line = 0
+	end
 	if on then
 		own({ kind = "soft", pitch = 1.5, volume = 0.35 })
 	end
@@ -151,11 +154,11 @@ function S:Init(_cfg: any, ctx: any)
 			near = data.near == true
 			hunter = tostring(data.who)
 			if near then
-				say("Do not breathe", 3)
+				say(`{hunter} listens. Hold your breath`, 60)
 			elseif not data.first then
 				-- The best moment in there: one may come out.
 				glow = 1
-				say(`{data.who} is gone`, 4)
+				say(`{data.who} is gone. You can climb out`, 5)
 				own({ kind = "soft", pitch = 0.8, volume = 0.5 })
 			end
 		elseif topic == "hiding-breath" and home then
@@ -163,7 +166,7 @@ function S:Init(_cfg: any, ctx: any)
 				holding = false
 				own({ kind = "soft", pitch = 0.6, volume = 0.9 })
 			elseif data == "heard" then
-				say(`{hunter} heard you breathe`, 3)
+				say(`{hunter} heard you breathe. Hold it now`, 60)
 			end
 		end
 	end)
@@ -196,7 +199,15 @@ local function frame(dt: number)
 	camera.CFrame = home * CFrame.new(0, breath, 0) * CFrame.Angles(0, math.rad(look + yaw), 0) * CFrame.Angles(math.rad(pitch), 0, 0)
 	local air = player:GetAttribute("Breath") :: number?
 	ui.button.Visible = near
-	ui.rail.Visible = air ~= nil
+	-- A bar that is always full teaches nothing: it stands there while it empties
+	-- or fills again.
+	ui.rail.Visible = air ~= nil and (holding or air < 1)
+	if near and not holding then
+		-- What saves them now beats like the heart does.
+		ui.button.Size = UDim2.fromOffset(250 + 10 * math.max(0, math.sin(now * 6.6)), 56)
+	else
+		ui.button.Size = UDim2.fromOffset(250, 56)
+	end
 	if air then
 		ui.fill.Size = UDim2.fromScale(air, 1)
 		ui.fill.BackgroundColor3 = Color3.fromRGB(206, 214, 210):Lerp(Color3.fromRGB(196, 52, 40), 1 - air)

@@ -71,26 +71,44 @@ local function burst(at: Vector3, color: Color3, count: number)
 end
 -- Words that still hang in the air: the next ones go below them, and a sentence
 -- stays as long as it takes to read it.
-local hanging: { { at: Vector3, line: number, till: number } } = {}
+local hanging: { { at: Vector3, line: number, till: number, text: string, gui: Instance?, warns: boolean } } = {}
+-- Words that would only repeat or drown what the screen says already.
+local function drowned(text: string): boolean
+	return player:GetAttribute("Watching") ~= nil
+		or player:GetAttribute("Hidden") == true
+		or player:GetAttribute("Gripping") == true
+		or S.rules.same(text, player:GetAttribute("Now"), player:GetAttribute("Focus"), player:GetAttribute("Objective"))
+end
 local function float(at: Vector3, text: string, color: Color3, warns: boolean)
 	local now = os.clock()
 	local long = math.clamp(0.9 + (#text - 8) * 0.045, if warns then 2.4 else 0.9, 2.8)
 	local line = 0
+	for _, other in hanging do
+		if other.till > now and other.text == text and (other.at - at).Magnitude < 40 then
+			return
+		end
+	end
 	for i = #hanging, 1, -1 do
 		local other = hanging[i]
-		if other.till < now then
+		if other.till < now or (warns and other.warns) then
+			-- One warning at a time, the new one is the one that counts.
+			if other.gui and other.till >= now then
+				other.gui:Destroy()
+			end
 			table.remove(hanging, i)
 		elseif (other.at - at).Magnitude < 12 then
 			line = math.max(line, other.line + 1)
 		end
 	end
 	line %= 4
-	table.insert(hanging, { at = at, line = line, till = now + long })
+	local entry: any = { at = at, line = line, till = now + long, text = text, warns = warns }
+	table.insert(hanging, entry)
 	local holder = Instance.new("Attachment")
 	holder.WorldPosition = at + Vector3.new(0, 3, 0)
 	holder.Parent = workspace.Terrain
 	local gui = Instance.new("BillboardGui")
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	entry.gui = gui
 	gui.Size = UDim2.fromOffset(220, 44)
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
@@ -236,7 +254,7 @@ function S:Cue(name: string, at: Vector3?, text: string?, part: Instance?)
 		burst(at, color, look.burst)
 	end
 	-- Nobody plays yet while the title stands, words in the world would hang behind it.
-	if at and text and player:GetAttribute("RisebrickTitle") ~= true then
+	if at and text and player:GetAttribute("RisebrickTitle") ~= true and not drowned(text) then
 		float(at, text, color, look.warns == true)
 	end
 	if part then

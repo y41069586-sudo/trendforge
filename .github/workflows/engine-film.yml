@@ -1,0 +1,129 @@
+# Films of finished games, drawn by 20 machines at once. Free as long as the repository is public.
+# Starts when engine/film-job.json is pushed. The result lies in the run as "film-<name>" for three days.
+#   {"films": [{"name", "spec", "minutes", "mode", "seed", "friends", "spans": "5-10,24-45" (seconds), "every": 1, "width": 960}]}
+name: Engine film
+on:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - engine/film-job.json
+permissions:
+  contents: read
+concurrency:
+  group: engine-film-${{ github.sha }}
+env:
+  RISEBRICK_TYPES: /opt/roblox/globalTypes.d.luau
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      films: ${{ steps.films.outputs.films }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: films
+        run: echo "films=$(node -p "JSON.stringify(require('./engine/film-job.json').films)")" >> "$GITHUB_OUTPUT"
+  # Builds the game from its plan and lets the test player play it.
+  play:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        film: ${{ fromJSON(needs.plan.outputs.films) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/engine
+      - working-directory: engine
+        env:
+          FILM: ${{ toJSON(matrix.film) }}
+        run: |
+          get() { node -p "JSON.parse(process.env.FILM).$1 ?? '$2'"; }
+          name=$(get name); mkdir -p out/play/j out/frames
+          node src/cli.ts build "../$(get spec)" --out out/play/game || test -s out/play/game/game.rbxlx
+          lune run scripts/stranger.luau out/play/game/game.rbxlx "$(get minutes 6)" "$(get mode follow)" "$(get seed 1)" "$(get friends 0)" film out/play/j "$(get spans)" | tail -40
+          every=$(get every 1)
+          for f in out/play/j/[0-9]*.json; do
+            n=$(basename "$f" .json); [ $((10#$n % every)) = 0 ] || rm "$f"
+          done
+          echo "$(get width 960)" > out/play/j/width
+          ls out/play/j | wc -l
+          mv out/play/j "out/frames/$name"
+          tar -C out/frames -cf - "$name" | zstd -T0 -3 -o "out/$name.tar.zst"
+          ls -la "out/$name.tar.zst"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: play-${{ matrix.film.name }}
+          path: engine/out/*.tar.zst
+          retention-days: 1
+          compression-level: 0
+  draw:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/engine
+        with:
+          look: "true"
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: play-*
+          merge-multiple: true
+          path: engine/out
+      - working-directory: engine
+        run: |
+          mkdir -p out/frames out/done
+          for t in out/*.tar.zst; do zstd -dc "$t" | tar -C out/frames -xf -; rm "$t"; done
+          i=0; for f in out/frames/*/[0-9]*.json; do
+            [ $((i % 20)) = ${{ matrix.part }} ] && echo "$f"; i=$((i + 1))
+          done > list || true
+          wc -l list
+          export SAMPLES=6 BOUNCES=2
+          xargs -a list -P 4 -I{} sh -c '
+            n=$(basename $(dirname {})); o=out/done/$n/$(basename {} .json); mkdir -p out/done/$n
+            for try in 1 2; do
+              timeout 600 node scripts/frame.mjs {} $o.png $(cat out/frames/$n/width) >/dev/null 2>$o.log && break
+            done
+            [ -s $o.png ] && rm $o.log || { echo "missing {}"; tail -c 400 $o.log; }'
+          find out/done -name "*.png" | wc -l
+      - uses: actions/upload-artifact@v6
+        with:
+          name: drawn-${{ matrix.part }}
+          path: engine/out/done
+          retention-days: 1
+          compression-level: 0
+  join:
+    needs: [plan, draw]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        film: ${{ fromJSON(needs.plan.outputs.films) }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: drawn-*
+          merge-multiple: true
+          path: drawn
+      - run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          name=${{ matrix.film.name }}; every=${{ matrix.film.every || 1 }}
+          mkdir -p done/frames; ls drawn/$name/*.png | wc -l
+          for f in drawn/$name/*.png; do echo "file '$PWD/$f'"; echo "duration $(awk "BEGIN{print $every/10}")"; done > list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -vf fps=10 -c:v libx264 -crf 21 -pix_fmt yuv420p -movflags +faststart done/$name.mp4
+          ls drawn/$name/*.png | xargs -P 4 -I{} sh -c 'ffmpeg -v error -y -i {} -q:v 3 done/frames/$(basename {} .png).jpg'
+          ls -la done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: film-${{ matrix.film.name }}
+          path: done
+          retention-days: 3
+          compression-level: 0

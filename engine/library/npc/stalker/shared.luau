@@ -88,4 +88,16 @@ function M.rings(kind: string, chance: () -> number): { { tone: number, loud: nu
 	end
 	return out
 end
+-- Where the body is drawn for somebody whose eyes are at `ex, ez`: it reaches for
+-- them, but a coat that fills the screen shows nobody who is there.
+function M.apart(x: number, z: number, ex: number, ez: number, keep: number): (number, number)
+	local dx, dz = x - ex, z - ez
+	local far = math.sqrt(dx * dx + dz * dz)
+	if far >= keep then
+		return x, z
+	elseif far < 0.05 then
+		return ex, ez - keep
+	end
+	return ex + dx / far * keep, ez + dz / far * keep
+end
 return M
