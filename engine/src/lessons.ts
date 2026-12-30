@@ -1,6 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { z } from "zod";
-import { badness, tellFelt, type Played } from "./fun.ts";
 
 /**
  * What the studio found out by letting people play: what was wrong, what was
@@ -33,28 +32,6 @@ export const Lesson = z.strictObject({
 export type Lesson = z.infer<typeof Lesson>;
 const Book = z.strictObject({ note: z.string(), lessons: z.array(Lesson) });
 
-const side = (p: Played) => ({
-  numbers: tellFelt(p.felt),
-  weak: p.weak.map((w) => w.what),
-  badness: badness(p.weak),
-});
-/** Numbers come from the engine. What did not measurably help is no lesson. */
-export function lessonOf(
-  said: Said,
-  before: Played,
-  after: Played,
-): Lesson | string {
-  const [a, b] = [side(before), side(after)];
-  // Also if nothing is off the list yet: whoever listens is hit clearly less and
-  // comes just as far.
-  const safer =
-    b.badness === a.badness &&
-    before.felt.hits.careful - after.felt.hits.careful >= 0.3 &&
-    after.felt.far.careful >= 0.85 * before.felt.far.careful;
-  return b.badness < a.badness || safer
-    ? { ...said, before: a, after: b }
-    : "The test did not come out better than the one before, so this is no lesson yet";
-}
 const file = new URL("../research/lessons.json", import.meta.url);
 export const readLessons = (from: URL | string = file): Lesson[] =>
   existsSync(from)

@@ -249,8 +249,8 @@ local function near(at: any, reach: number, fresh: boolean): any
 	for _, prompt in world.prompts do
 		local part = prompt.Parent
 		-- What stands at the side is tried once, nobody knocks on the same wall for minutes.
-		local known = prompt:GetAttribute("Aside") == true and (used[prompt] or 0) > 0
-		if part and prompt.Enabled and not known and part:IsA("BasePart") and (tired[prompt] or 0) < world.now then
+		local finished = prompt:GetAttribute("Aside") == true and (used[prompt] or 0) > 0
+		if part and prompt.Enabled and not finished and part:IsA("BasePart") and (tired[prompt] or 0) < world.now then
 			local far = (part.Position - at).Magnitude + (if fresh then (used[prompt] or 0) * 60 else 0)
 			if far < reach and far < least and seen(part) then
 				best, least = prompt, far

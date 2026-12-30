@@ -3,11 +3,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import type { Played } from "./fun.ts";
+import { lessonOf, type Played } from "./fun.ts";
 import {
   keepLessons,
   type Lesson,
-  lessonOf,
   lessonsFor,
   readLessons,
 } from "./lessons.ts";

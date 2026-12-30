@@ -15,6 +15,7 @@ import {
   type Visit,
   visit,
 } from "./stranger.ts";
+import type { Lesson, Said } from "./lessons.ts";
 import type { GameSpec } from "./spec.ts";
 
 export type Party = Record<Temper, Visit[]>;
@@ -347,4 +348,27 @@ export function verdictOf(old: Played, now: Played): string {
     ...(fresh.length ? [`new: ${fresh.join("; ")}`] : []),
     ...moved(old.felt, now.felt),
   ].join(", ");
+}
+
+const side = (p: Played) => ({
+  numbers: tellFelt(p.felt),
+  weak: p.weak.map((w) => w.what),
+  badness: badness(p.weak),
+});
+/** Numbers come from the engine. What did not measurably help is no lesson. */
+export function lessonOf(
+  said: Said,
+  before: Played,
+  after: Played,
+): Lesson | string {
+  const [a, b] = [side(before), side(after)];
+  // Also if nothing is off the list yet: whoever listens is hit clearly less and
+  // comes just as far.
+  const safer =
+    b.badness === a.badness &&
+    before.felt.hits.careful - after.felt.hits.careful >= 0.3 &&
+    after.felt.far.careful >= 0.85 * before.felt.far.careful;
+  return b.badness < a.badness || safer
+    ? { ...said, before: a, after: b }
+    : "The test did not come out better than the one before, so this is no lesson yet";
 }

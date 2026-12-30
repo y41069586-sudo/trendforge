@@ -27,6 +27,7 @@ import { applyEdits, At, Edit, spell, valueAt } from "./edits.ts";
 import type { Critique } from "./eyes.ts";
 import {
   judged,
+  lessonOf,
   playFun,
   reportOf,
   rowOf,
@@ -36,7 +37,7 @@ import {
 } from "./fun.ts";
 import { rojoGate } from "./gates.ts";
 import { runsOf } from "./moments.ts";
-import { type Lesson, lessonOf, lessonsFor, Said } from "./lessons.ts";
+import { type Lesson, lessonsFor, Said } from "./lessons.ts";
 import type { GameSpec } from "./spec.ts";
 
 const words = (min: number, max: number) => z.string().trim().min(min).max(max);
