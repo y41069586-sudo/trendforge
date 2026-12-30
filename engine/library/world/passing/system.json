@@ -1,14 +1,9 @@
 {
   "id": "world/passing",
   "title": "Land that passes by",
-  "summary": "The world outside of a vehicle that stands still in Roblox: shaped land (mountains, mesas, dunes, islands), water, strips, a layer of clouds to climb through, storm and models pass under and around it, tilt when it banks and fall away when it climbs. For planes, trains, ships, airships and lifts whose passengers walk around on board without jitter. Client only: :Open({at = CFrame on the ground below the vehicle looking the way it goes, high = studs from there to its middle, strips = {{name, kind, at, length, width}}, distance, keep = {ids of areas that stay}}) hides the map on this device and takes the places of the map along as the start, :Draw({x, y, side, heading, pitch, roll}, dt) every frame, :Close() brings the map back, :Leg() what lies below now. Used by vehicle/deck. What lies on the way is drawn with models of world.site.models.",
-  "genres": [
-    "any"
-  ],
-  "dependsOn": [
-    "core/baked", "core/signal",
-    "world/models"
-  ],
+  "summary": "The world outside of a vehicle that stands still in Roblox: shaped land (mountains, mesas, dunes, islands), water, strips, a layer of clouds to climb through, storm with rain and lightning (storm = true on a leg, never draw them again yourself) and models pass under and around it, tilt when it banks and fall away when it climbs. For planes, trains, ships, airships and lifts whose passengers walk around on board without jitter. Client only: :Open({at = CFrame on the ground below the vehicle looking the way it goes, high = studs from there to its middle, strips = {{name, kind, at, length, width}}, distance, keep = {ids of areas that stay}}) hides the map on this device and takes the places of the map along as the start, :Draw({x, y, side, heading, pitch, roll}, dt) every frame, :Close() brings the map back, :Leg() what lies below now. Used by vehicle/deck. What lies on the way is drawn with models of world.site.models.",
+  "genres": ["any"],
+  "dependsOn": ["core/baked", "core/signal", "world/models"],
   "config": {
     "legs": {
       "type": "list",
@@ -49,14 +44,7 @@
           },
           "material": {
             "type": "enum",
-            "values": [
-              "Sand",
-              "Grass",
-              "Snow",
-              "Rock",
-              "Water",
-              "Mud"
-            ],
+            "values": ["Sand", "Grass", "Snow", "Rock", "Water", "Mud"],
             "default": "Sand",
             "description": "What it is"
           },

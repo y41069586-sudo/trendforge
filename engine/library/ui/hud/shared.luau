@@ -66,4 +66,9 @@ function M.clock(seconds: number): string
 	local s = math.max(0, math.ceil(seconds))
 	return string.format("%d:%02d", s // 60, s % 60)
 end
+-- A quiet game takes its words away after a few seconds. What is still open comes
+-- back, sooner when it is urgent. Every new number shows the card once more.
+function M.again(since: number, urgent: boolean): number
+	return math.floor(math.max(0, since) / (if urgent then 10 else 24))
+end
 return M

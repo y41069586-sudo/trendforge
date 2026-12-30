@@ -370,7 +370,7 @@ function S:Start()
 		title.Position = UDim2.fromOffset(from, 6)
 		hint.Size = UDim2.new(1, -12 - from, 1 - share, -4)
 		hint.Position = UDim2.new(0, from, share, 0)
-		goal.Visible = text ~= "" and player:GetAttribute("Boarding") == nil and not away and style:Quiet("Goal", text .. more, first)
+		goal.Visible = text ~= "" and player:GetAttribute("Boarding") == nil and not away and style:Quiet("Goal", text .. more .. S.rules.again(os.clock() - told.at, urgent), first)
 		if badge then
 			badge.Visible = not small
 		end

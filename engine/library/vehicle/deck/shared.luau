@@ -34,6 +34,7 @@ M.surfaces = {
 	runway = { roll = 0.5, belly = 13, hit = 1, rough = 0 },
 	road = { roll = 0.8, belly = 14, hit = 1.05, rough = 0 },
 	field = { roll = 5, belly = 9, hit = 1.15, rough = 0.15 },
+	reef = { roll = 5, belly = 9, hit = 1.15, rough = 0.15 },
 	river = { roll = 26, belly = 10, hit = 1, rough = 0 },
 	wild = { roll = 9, belly = 12, hit = 1.45, rough = 1 },
 } :: { [string]: { roll: number, belly: number, hit: number, rough: number } }
@@ -491,7 +492,8 @@ function M.advice(s: State, strips: { Strip }, c: Config): (string, string)
 		elseif s.throttle < 0.8 then
 			return "Full throttle", "Push the lever all the way"
 		elseif s.vx < c.stall * 0.95 then
-			return "Keep it straight", "Lift the nose when the speed turns green"
+			-- A number one can read off the dial, no colour one has to look for.
+			return "Keep it straight", `Lift the nose at {math.ceil(c.stall * 0.95)}, now {math.floor(s.vx / 5) * 5}`
 		end
 		return "Lift the nose", "Pull up gently"
 	elseif s.stall then

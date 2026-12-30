@@ -118,4 +118,21 @@ end
 function M.planned(at: number, low: number, high: number, ground: number): number
 	return math.clamp(math.clamp(at, ground + 2.6, ground + 5.6), low, math.max(low, high))
 end
+-- Roblox offers one thing per key, the nearest. What the game has just asked for
+-- (`called`) wins over all others in reach. Things at the side (a note, a chair) also
+-- wait while the hands are at the controls or something else is in reach.
+export type Offer = { aside: boolean, called: boolean, far: number, reach: number, on: boolean }
+function M.waits(one: Offer, offers: { Offer }, steering: boolean): boolean
+	if one.called then
+		return false
+	elseif one.aside and steering then
+		return true
+	end
+	for _, o in offers do
+		if o ~= one and o.on and o.far <= o.reach and (o.called or one.aside and not o.aside) then
+			return true
+		end
+	end
+	return false
+end
 return M

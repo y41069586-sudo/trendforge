@@ -181,7 +181,7 @@
           },
           "kind": {
             "type": "enum",
-            "values": ["runway", "road", "field", "river"],
+            "values": ["runway", "road", "field", "reef", "river"],
             "default": "runway",
             "description": "What it is. A river wants no wheels"
           },
@@ -236,9 +236,9 @@
           },
           "kind": {
             "type": "enum",
-            "values": ["runway", "road", "field", "river"],
+            "values": ["runway", "road", "field", "reef", "river"],
             "default": "field",
-            "description": "What it is"
+            "description": "What it is. field is a meadow on dry land, reef bare wet rock in open sea with lamps put out by hand"
           },
           "from": {
             "type": "number",
@@ -473,7 +473,15 @@
           },
           "of": {
             "type": "enum",
-            "values": ["speed", "height", "climb", "level", "compass", "power", "fuel"],
+            "values": [
+              "speed",
+              "height",
+              "climb",
+              "level",
+              "compass",
+              "power",
+              "fuel"
+            ],
             "default": "speed",
             "description": "What the needle of a dial shows"
           },

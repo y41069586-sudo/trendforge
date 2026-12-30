@@ -197,12 +197,16 @@ function M.sea(legs: { Leg }, index: number, distance: number): string?
 	end
 	return nil
 end
-local function free(strips: { Strip }, x: number): (number, number, number)
+local function free(strips: { Strip }, x: number): (number, number, number, number)
 	-- Level ground around every place to come down on, and a valley on the way.
-	local wide, slope, dry = 70, 420, 0
+	local wide, slope, dry, bare = 70, 420, 0, 0
 	for _, s in strips do
 		local far = math.max(s.at - x, x - s.at - s.length, 0)
-		local need = (s.width / 2 + 90) * (1 - smooth(300, 1500, far))
+		local need = (s.width / 2 + (if s.kind == "reef" then 24 else 90)) * (1 - smooth(300, 1500, far))
+		if s.kind == "reef" then
+			-- A back of rock in open sea: no meadow, no hills beside it.
+			bare = math.max(bare, 1 - smooth(500, 1500, far))
+		end
 		if need > wide then
 			wide = need
 		end
@@ -214,7 +218,7 @@ local function free(strips: { Strip }, x: number): (number, number, number)
 			end
 		end
 	end
-	return wide, slope, dry
+	return wide, slope, dry, bare
 end
 -- What the floors of the start cover, as level ground. A room is { x, side, reach }.
 function M.place(rooms: { { number } }): Strip?
@@ -237,7 +241,7 @@ export type Stand = { name: string, kind: string, at: number, length: number, wi
 function M.stand(s: any, reach: number): Stand
 	local middle = s.berth or s.at + s.length * 0.5
 	local side = (if s.hand and s.hand > 0 then 1 else -1) * (math.min(s.width / 2, 70) + reach)
-	return { name = s.area, kind = "place", at = middle - reach, length = reach * 2, width = (math.abs(side) + reach) * 2, middle = middle, side = side, reach = reach, model = nil }
+	return { name = s.area, kind = if s.kind == "reef" then "reef" else "place", at = middle - reach, length = reach * 2, width = (math.abs(side) + reach) * 2, middle = middle, side = side, reach = reach, model = nil }
 end
 function M.around(strips: { Strip }, place: Strip?, stands: { [string]: Stand }?): { Strip }
 	local all = table.clone(strips)
@@ -251,7 +255,12 @@ function M.around(strips: { Strip }, place: Strip?, stands: { [string]: Stand }?
 end
 -- How much of an island there is: 1 on the ground around a strip, 0 out at sea. The
 -- coast runs in bays.
-function M.shore(dry: number, wide: number, x: number, side: number): number
+function M.shore(dry: number, wide: number, x: number, side: number, bare: number?): number
+	if bare and bare > 0 then
+		-- Steep and jagged, the sea washes over its edges.
+		local edge = wide + rough(x / 90 + 5, side / 90, 3) * 34
+		return dry * (1 - smooth(edge, edge + 46, math.abs(side)))
+	end
 	local coast = wide + math.max(60, 260 + rough(x / 330 + 9, side / 330, 3) * 420)
 	return dry * (1 - smooth(coast, coast + 300, math.abs(side)))
 end
@@ -265,19 +274,22 @@ function M.high(legs: { Leg }, strips: { Strip }, distance: number, x: number, s
 	if b ~= a then
 		h += (of(b) - h) * t
 	end
-	local wide, slope, dry = free(strips, x)
+	local wide, slope, dry, bare = free(strips, x)
+	if bare > 0 then
+		h += (-9 - h) * bare
+	end
 	local k = smooth(wide, wide + slope, math.abs(side))
 	-- In the valley only a little of the shape is left, on a strip nothing.
 	local rest = if math.abs(side) < wide then 0 else 0.08
 	if h < 0 then
 		h = math.max(h, -14)
-		h += (0 - h) * M.shore(dry, wide, x, side)
+		h += (0 - h) * M.shore(dry, wide, x, side, bare)
 	end
 	local level = math.min(h, 0)
 	return level + (h - level) * math.max(k, rest * smooth(wide - 60, wide + 40, math.abs(side)))
 end
 local snow, beach = { 0.95, 0.97, 1 }, { 0.91, 0.84, 0.64 }
-local function tint(leg: Leg, x: number, side: number, h: number, steep: number, land: number): Hue
+local function tint(leg: Leg, x: number, side: number, h: number, steep: number, land: number, bare: number): Hue
 	local ground = M.hue(leg.ground)
 	local kind = leg.relief or "flat"
 	local n = rough(x / 260, side / 260, 3)
@@ -293,6 +305,10 @@ local function tint(leg: Leg, x: number, side: number, h: number, steep: number,
 			color = mix(color, { 0.62, 0.42, 0.24 }, smooth(0.25, 0.7, steep) * 0.5)
 		end
 		return color
+	elseif bare > 0.5 and h > -7 then
+		-- Wet stone, foam where the sea breaks on it.
+		local stone = mix({ 0.27, 0.28, 0.29 }, { 0.42, 0.42, 0.4 }, smooth(-0.3, 0.4, rough(x / 60, side / 60, 3)))
+		return mix({ 0.86, 0.92, 0.92 }, stone, smooth(0.45, 0.8, land + n * 0.12))
 	elseif kind == "islands" then
 		if land > 0.72 and h < 5 then
 			-- Sand all around, grass where wheels touch down.
@@ -360,9 +376,9 @@ function M.land(o: { legs: { Leg }, strips: { Strip }, distance: number, index: 
 	for r = 1, rows do
 		local x = start + (r - 1) * deep
 		local a, b, t = M.meet(o.legs, x, o.distance)
-		local wide, _, dry = free(o.strips, x)
+		local wide, _, dry, bare = free(o.strips, x)
 		for _, side in cols do
-			local shore = if dry > 0 then M.shore(dry, wide, x, side) else 0
+			local shore = if dry > 0 then M.shore(dry, wide, x, side, bare) else 0
 			local h = high(x, side)
 			local dx = (high(x + 9, side) - high(x - 9, side)) / 18
 			local dz = (high(x, side + 9) - high(x, side - 9)) / 18
@@ -370,11 +386,11 @@ function M.land(o: { legs: { Leg }, strips: { Strip }, distance: number, index: 
 			local long = math.sqrt(steep * steep + 1)
 			three(out.at, side, h, start - x)
 			three(out.normal, -dz / long, 1 / long, dx / long)
-			local color = tint(o.legs[a], x, side, h, steep, shore)
+			local color = tint(o.legs[a], x, side, h, steep, shore, bare)
 			if b ~= a then
 				-- The border runs in tongues, not along a ruler.
 				local soft = math.clamp(t + rough(x / 200, side / 200, 2) * 0.5 * t * 2, 0, 1)
-				color = mix(color, tint(o.legs[b], x, side, h, steep, shore), soft)
+				color = mix(color, tint(o.legs[b], x, side, h, steep, shore, bare), soft)
 			end
 			three(out.color, color[1], color[2], color[3])
 		end

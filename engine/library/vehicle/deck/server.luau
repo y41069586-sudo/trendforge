@@ -645,8 +645,8 @@ local function guide()
 		if p:GetAttribute("Told") or S.story and not p:GetAttribute("InStory") then
 			continue
 		elseif S.over then
-			p:SetAttribute("Objective", "Down again")
-			p:SetAttribute("Hint", "")
+			p:SetAttribute("Objective", "On the ground again")
+			p:SetAttribute("Hint", "See what came home")
 			p:SetAttribute("GoalAt", nil)
 		elseif crew[p] and outside(p, pilot) then
 			continue

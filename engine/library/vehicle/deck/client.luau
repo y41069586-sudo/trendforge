@@ -315,6 +315,10 @@ local function build()
 	local card = frame(gui, "Report", UDim2.fromOffset(400, 330), UDim2.new(1, -28, 0.5, 0), Vector2.new(1, 0.5))
 	style:Panel(card, "main")
 	card.Visible = false
+	-- Nothing to press sticks on the plane while one reads how it went.
+	card:GetPropertyChangedSignal("Visible"):Connect(function()
+		game:GetService("ProximityPromptService").Enabled = not card.Visible
+	end)
 	ui.card = card
 	ui.title = words(card, "Title", UDim2.new(1, -32, 0, 40), UDim2.fromOffset(16, 14), 30, "title")
 	ui.title.TextXAlignment = Enum.TextXAlignment.Left
@@ -336,7 +340,8 @@ local grades = { soft = "Soft as butter", firm = "A firm landing", hard = "That 
 local function show(r: any)
 	report = r
 	ui.title.Text = if r.crashed then "Down the hard way" elseif r.reached then "You made it" else "Down in one piece"
-	ui.line2.Text = `{r.place}. {grades[r.grade] or ""}.`
+	local place = tostring(r.place)
+	ui.line2.Text = `{place:sub(1, 1):upper()}{place:sub(2)}. {grades[r.grade] or ""}.`
 	local gold = Color3.fromRGB(255, 196, 64)
 	for i, star in ui.stars do
 		star:ClearAllChildren()

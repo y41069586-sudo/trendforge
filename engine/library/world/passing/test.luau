@@ -134,6 +134,19 @@ return function(t: any)
 			end
 		end
 	end)
+	t.test("a reef is bare rock with the sea close on both sides", function()
+		local legs = { leg(0, { relief = "islands", material = "Water" }) }
+		local reef = { name = "Rock", kind = "reef", at = 9000, length = 1600, width = 140 } :: any
+		local meadow = table.clone(reef)
+		meadow.kind = "field"
+		for _, x in { 9200, 9800, 10400 } do
+			t.expect(math.abs(M.high(legs, { reef }, 20000, x, 0)) < 0.01).toBe(true)
+			for _, side in { -260, 260, 500 } do
+				t.expect(M.high(legs, { reef }, 20000, x, side) < -4).toBe(true)
+			end
+		end
+		t.expect(M.high(legs, { meadow }, 20000, 9800, 150) > -1).toBe(true)
+	end)
 	t.test("the layer of clouds follows the cover and closes over a storm", function()
 		local function count(cover: number): number
 			return #M.layer({ legs = { leg(0, { cover = cover }) }, distance = 20000, index = 4, from = -1000, to = 1000 }).faces

@@ -60,4 +60,21 @@ return function(t: any)
 		t.expect(M.slab(40, 1, 40)).toBe(true)
 		t.expect(M.slab(7, 14, 0.4)).toBe(false)
 	end)
+	t.test("one key, and what the game asks for gets it", function()
+		local function offer(aside: boolean, called: boolean, far: number, on: boolean?): any
+			return { aside = aside, called = called, far = far, reach = 9, on = on ~= false }
+		end
+		local note, main = offer(true, false, 1), offer(false, false, 5)
+		t.expect(M.waits(note, { note }, false)).toBe(false)
+		t.expect(M.waits(note, { note }, true)).toBe(true)
+		t.expect(M.waits(note, { note, main }, false)).toBe(true)
+		t.expect(M.waits(main, { note, main }, true)).toBe(false)
+		t.expect(M.waits(note, { note, offer(false, false, 5, false) }, false)).toBe(false)
+		t.expect(M.waits(note, { note, offer(false, false, 12) }, false)).toBe(false)
+		-- The fuse that is out against the cup beside it.
+		local fuse = offer(false, true, 6)
+		t.expect(M.waits(main, { main, fuse }, false)).toBe(true)
+		t.expect(M.waits(fuse, { main, fuse }, false)).toBe(false)
+		t.expect(M.waits(main, { main, offer(false, true, 30) }, false)).toBe(false)
+	end)
 end

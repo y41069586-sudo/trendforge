@@ -117,9 +117,11 @@ function S:Start()
 			mark:SetAttribute("For", thing.piece)
 			mark.Parent = folder
 			local wide = math.max(hi.X - lo.X, hi.Z - lo.Z) / 2
-			S.triggers:Prompt(mark :: BasePart, entry.verb, function(p: Player)
+			local prompt = S.triggers:Prompt(mark :: BasePart, entry.verb, function(p: Player)
 				S:Answer(p, entry, thing, mark)
 			end, math.min(12, S.cfg.range + wide), 0)
+			-- Small things at the side never take the key from what the game needs now.
+			prompt:SetAttribute("Aside", true)
 		end
 	end
 end

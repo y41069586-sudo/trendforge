@@ -134,7 +134,9 @@ const low = Math.min(
   1,
   Math.max(0, 1 - Math.min(m.air.clock - 6.2, 18.8 - m.air.clock) / 1.6),
 );
-const blue = mixed("3fa9ff", air, low * 0.7);
+// Under a lid of cloud nothing of the blue comes through.
+const shut = (m.air.lid?.cover ?? 0) * (m.air.lid?.much ?? 0);
+const blue = mixed("3fa9ff", air, Math.max(low * 0.7, shut > 0.8 ? 0.9 : 0));
 const job = {
   size: [width, Math.round((width * H) / W)],
   samples: Number(process.env.SAMPLES ?? 14),

@@ -9,6 +9,9 @@ type Piece = { model: Model, at: CFrame }
 local pieces: { [number]: Piece } = {}
 local hidden: { [Instance]: Instance } = {}
 local wisps: { { part: BasePart, at: Vector3, quick: number } } = {}
+-- Rain of a storm, seen through every window but never inside of the vehicle.
+local rain: { { part: BasePart, at: Vector3, quick: number } } = {}
+local bolts: { { part: BasePart, full: number } } = {}
 local home: any = nil
 local open: any = nil
 local now = 0
@@ -45,6 +48,7 @@ local tones: { [string]: { string } } = {
 	road = { "5a5b5e", "Asphalt" },
 	field = { "b7a45a", "Grass" },
 	river = { "3f8fa8", "Glass" },
+	reef = { "4d5052", "Slate" },
 }
 -- A light at the edge of a runway: plate, foot, glass and the ring that guards it.
 local function lantern(model: Model, at: CFrame)
@@ -96,6 +100,24 @@ local function strip(model: Model, s: any, a: number, b: number)
 	elseif s.kind == "field" then
 		for i = -4, 4 do
 			put("Furrow", (a + b) / 2, i * s.width / 9.5, b - a, s.width / 26, 0.1, if i % 2 == 0 then "a5924c" else "c6b56c", Enum.Material.Grass)
+		end
+	elseif s.kind == "reef" then
+		-- Worn slabs, puddles between them and lamps somebody has put out by hand.
+		local roll = S.rules.dice(math.floor(a) * 7 + 11)
+		for x = a, b - 1, 34 do
+			for _ = 1, 3 do
+				put("Slab", x + roll() * 30, (roll() - 0.5) * s.width * 0.92, 12 + roll() * 22, 10 + roll() * 26, 0.06 + roll() * 0.06, if roll() < 0.5 then "565a5c" else "43474a", Enum.Material.Slate)
+			end
+			if roll() < 0.6 then
+				local wide = 5 + roll() * 12
+				local pool = block(model, "Puddle", Vector3.new(0.4, wide, wide * (0.6 + roll())), CFrame.new((roll() - 0.5) * s.width * 0.8, 0.02, -(x + roll() * 30)) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromHex("6f8a8c"), Enum.Material.Glass)
+				pool.Shape = Enum.PartType.Cylinder
+			end
+		end
+		for x = math.ceil(a / 110) * 110, b - 1, 110 do
+			for _, side in { -1, 1 } do
+				lantern(model, CFrame.new(side * (half - 3), 0.2, -x))
+			end
 		end
 	elseif s.kind == "river" then
 		for _, side in { -1, 1 } do
@@ -551,6 +573,42 @@ function S:Open(o: any)
 		part.Transparency = 1
 		table.insert(wisps, { part = part, at = Vector3.new(side, roll() * 46 - 14, roll() * 400 - 200), quick = 0.8 + roll() * 0.5 })
 	end
+	local stormy = false
+	for _, leg in S.cfg.legs do
+		stormy = stormy or leg.storm == true
+	end
+	for i = 1, if stormy then 110 else 0 do
+		local roll = S.rules.dice(i * 57 + 5)
+		local before = i % 3 > 0
+		local x = if before then (roll() - 0.5) * 70 else (if roll() < 0.5 then -1 else 1) * (16 + roll() * 40)
+		local part: BasePart = block(folder, "Rain", Vector3.new(0.07, 0.07, 3 + roll() * 5), CFrame.identity, Color3.fromRGB(196, 210, 224), Enum.Material.SmoothPlastic)
+		part.Transparency = 1
+		table.insert(rain, { part = part, at = Vector3.new(x, roll() * 60 - 24, if before then -34 - roll() * 90 else roll() * 150 - 110), quick = if before then 1 else 1.2 })
+	end
+end
+-- A bolt far ahead: a bright core in a wide glow, with one arm.
+local function bolt(at: CFrame, seed: number)
+	local function roll(i: number): number
+		return S.rules.dice(seed * 13 + i * 7)
+	end
+	local function line(from: Vector3, to: Vector3, wide: number, salt: number)
+		local last = from
+		for i = 1, 6 do
+			local bend = if i == 6 then 0 else (from - to).Magnitude * 0.16
+			local next_ = from:Lerp(to, i / 6) + Vector3.new((roll(salt + i) - 0.5) * bend, 0, 0)
+			for layer, share in { 1, 4 } do
+				local part: BasePart = block(folder, "Bolt", Vector3.new(wide * share, wide * share, (next_ - last).Magnitude + wide), at * CFrame.lookAt((last + next_) / 2, next_), Color3.fromRGB(226, 236, 255), Enum.Material.Neon)
+				local full = if layer == 1 then 0 else 0.78
+				part.Transparency = full
+				table.insert(bolts, { part = part, full = full })
+			end
+			last = next_
+		end
+	end
+	local side = (if roll(1) < 0.5 then -1 else 1) * (90 + roll(2) * 240)
+	local top, foot = Vector3.new(side, 260, -760), Vector3.new(side + (roll(3) - 0.5) * 160, -170, -760)
+	line(top, foot, 4, 20)
+	line(top:Lerp(foot, 0.4), top:Lerp(foot, 0.75) + Vector3.new(if side > 0 then -90 else 90, 0, 0), 2, 40)
 end
 function S:Close()
 	if not open then
@@ -575,6 +633,14 @@ function S:Close()
 		w.part:Destroy()
 	end
 	table.clear(wisps)
+	for _, w in rain do
+		w.part:Destroy()
+	end
+	table.clear(rain)
+	for _, b in bolts do
+		b.part:Destroy()
+	end
+	table.clear(bolts)
 	far:Destroy()
 	if S.lent then
 		S.sky:Destroy()
@@ -674,10 +740,33 @@ function S:Draw(p: any, dt: number)
 		w.part.CFrame = middle * CFrame.new(w.at)
 		w.part.Transparency = if quick > 60 and p.y > 30 then 0.72 - 0.35 * S.inside + math.abs(w.at.Z) / 450 else 1
 	end
+	local wet = math.clamp((S.gloom - 0.2) / 0.6, 0, 1)
+	for i, w in rain do
+		if wet <= 0 then
+			w.part.Transparency = 1
+			continue
+		end
+		-- It falls while the vehicle runs into it.
+		local before = w.quick == 1
+		local front, back = if before then -124 else -110, if before then -34 else 40
+		local z, y = w.at.Z + (40 + quick * 0.5) * dt, w.at.Y - 70 * dt
+		w.at = Vector3.new(w.at.X, if y < -24 then y + 60 else y, if z > back then z - (back - front) else z)
+		w.part.CFrame = middle * CFrame.new(w.at) * CFrame.Angles(math.atan2(70, 40 + quick * 0.5), 0, 0)
+		w.part.Transparency = 1 - (0.3 + 0.25 * (i % 3) / 2) * wet
+	end
+	for i = #bolts, 1, -1 do
+		local b = bolts[i]
+		b.part.Transparency += (1 - b.full) * dt / 0.45
+		if b.part.Transparency >= 1 then
+			b.part:Destroy()
+			table.remove(bolts, i)
+		end
+	end
 	if S.gloom > 0.02 and p.y > 5 then
 		flash -= dt
 		if S.cfg.legs[now].storm and flash < -4 - 5 * (math.sin(p.x) + 1) then
 			flash = 0.22
+			bolt(middle, math.floor(p.x))
 			S.Struck:Fire()
 		end
 		Lighting.ExposureCompensation = S.before.exposure - 0.35 * S.gloom + (if flash > 0 then 1.4 * flash / 0.22 else 0)

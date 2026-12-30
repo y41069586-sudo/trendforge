@@ -397,7 +397,61 @@ function S:Plate(prompt: ProximityPrompt, plate: BasePart)
 	prompt.Style = Enum.ProximityPromptStyle.Custom
 	prompt:SetAttribute("At", plate.CFrame:VectorToObjectSpace(Vector3.yAxis * (plate.Size.Y / 2 + 0.9)))
 end
+-- Which button Roblox may offer. It takes the nearest one, so a note beside the seat
+-- of a pilot would hold back everything else for a whole flight.
+local prompts: { [ProximityPrompt]: number } = {}
+local function known(one: Instance)
+	if one:IsA("ProximityPrompt") and not prompts[one] then
+		prompts[one] = one.MaxActivationDistance
+	end
+end
+local function yield()
+	local body = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not body or not body:IsA("BasePart") then
+		return
+	end
+	local mark = player:GetAttribute("CallAt") or player:GetAttribute("NowAt") or player:GetAttribute("FocusAt")
+	local offers, of = {}, {}
+	for prompt, full in prompts do
+		local part = prompt.Parent
+		if part and part:IsA("BasePart") then
+			-- A distance the game has changed itself is the new full one.
+			if prompt.MaxActivationDistance > 0 and prompt.MaxActivationDistance ~= full then
+				full = prompt.MaxActivationDistance
+				prompts[prompt] = full
+			end
+			local o = {
+				aside = prompt:GetAttribute("Aside") == true,
+				called = prompt.Enabled and typeof(mark) == "Vector3" and (part.Position - mark).Magnitude < 2.5,
+				far = (part.Position - body.Position).Magnitude,
+				reach = full,
+				on = prompt.Enabled,
+			}
+			table.insert(offers, o)
+			of[prompt] = o
+		elseif not prompt:IsDescendantOf(game) then
+			prompts[prompt] = nil
+		end
+	end
+	local steering = player:GetAttribute("EyesAhead") == true
+	for prompt, o in of do
+		local want = if o.far < o.reach + 6 and S.rules.waits(o, offers, steering) then 0 else o.reach
+		if prompt.MaxActivationDistance ~= want then
+			prompt.MaxActivationDistance = want
+		end
+	end
+end
 function S:Start()
+	for _, one in workspace:GetDescendants() do
+		known(one)
+	end
+	workspace.DescendantAdded:Connect(known)
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			yield()
+		end
+	end)
 	Prompts.PromptShown:Connect(function(prompt: ProximityPrompt, input: Enum.ProximityPromptInputType)
 		if prompt.Style == Enum.ProximityPromptStyle.Custom and not shown[prompt] and prompt.Parent then
 			shown[prompt] = draw(prompt, input)
