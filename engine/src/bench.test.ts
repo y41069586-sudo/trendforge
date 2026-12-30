@@ -298,7 +298,11 @@ test("what belongs to an approved core is refused with its reason before anythin
 const played = (careful: number, careless: number): Played => {
   const go = (parts: number, hits: number): Visit => ({
     minutes: 3,
-    news: [],
+    news: [5, 65, 90, 120, 150].map((at) => ({
+      at,
+      kind: "place",
+      what: "At " + at,
+    })),
     deeds: [],
     goals: [{ at: 0, what: "Load it" }],
     stuck: { seconds: 0, goal: "", at: 0 },

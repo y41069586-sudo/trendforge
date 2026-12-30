@@ -11,7 +11,8 @@ import {
   type Wish,
 } from "./concept.ts";
 import { lessonsFor, studied } from "./brain.ts";
-import { languageOf, readIdea, type Answers } from "./interview.ts";
+import { languageOf, type Answers } from "./interview.ts";
+import { playsIn } from "./playbook.ts";
 import { factsOf, type Prepared } from "./prepare.ts";
 import type { Findings } from "./research.ts";
 
@@ -83,7 +84,7 @@ export function conceptFacts(prepared: Prepared) {
   const facts = factsOf(prepared);
   if (facts.studied) return facts;
   // No game sounds like this idea, but some are played like it.
-  const act = readIdea(prepared.asked).acts[0];
+  const act = playsIn([prepared.asked])[0];
   const alike = studied()
     .filter((g) => act && g.record.acts[0] === act)
     .sort((a, b) => b.playing - a.playing)

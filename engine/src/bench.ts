@@ -19,6 +19,7 @@ import { promisify } from "node:util";
 import sharp from "sharp";
 import { z } from "zod";
 import { paint } from "./paint.ts";
+import type { About } from "./playbook.ts";
 import { craftFor } from "./techniques.ts";
 import { verdictsFor } from "./bar.ts";
 import { slugify, writeProject } from "./build.ts";
@@ -400,6 +401,8 @@ export type Desk = {
   said: string[];
   /** The idea of the game, its research and answers, in the words of the design. */
   idea: unknown;
+  /** What players do, for the pages of the playbook. */
+  does?: About;
   sheet?: unknown;
   /** What has to be better, when somebody else looked before. */
   wanted?: string[];
@@ -507,7 +510,7 @@ export async function workbench(o: Desk, start: GameSpec) {
           ? "Correct your answer. findings say what is wrong with it."
           : `Round ${round} of at most ${rounds}. Work on the game with small steps.`,
         rules,
-        ...craftFor("critic", o.said),
+        ...craftFor("critic", o.said, o.does),
         learned: verdictsFor("critic"),
         idea: o.idea,
         ...(o.sheet ? { sheet: o.sheet } : {}),

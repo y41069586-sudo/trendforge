@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { until } from "./blueprint.ts";
+import { doneIn, until } from "./blueprint.ts";
 import { measureLook, type Bar } from "./bar.ts";
 import {
   answerWish,
@@ -54,6 +54,12 @@ export function ideaIn(folder: string, spec: GameSpec): Idea {
   const { title, pitch } = spec.meta;
   return { title, pitch };
 }
+const doesIn = (folder: string) => {
+  const file = join(folder, "concept.json");
+  return existsSync(file)
+    ? doneIn(JSON.parse(readFileSync(file, "utf8")) as Concept)
+    : undefined;
+};
 /** The musts of a critic as one wish the changer can work on. */
 export const wishOf = (musts: Critique["findings"]) =>
   [
@@ -143,6 +149,7 @@ export async function benchGame(
         dir: go ? join(tools.dir, "again") : tools.dir,
         said: start.said,
         idea: ideaIn(folder, before),
+        does: doesIn(folder),
         ...(tools.sheet ? { sheet: tools.sheet } : {}),
         ...(wanted?.length ? { wanted } : {}),
         ...(tools.rounds ? { rounds: tools.rounds } : {}),
@@ -316,7 +323,7 @@ export async function improveGame(
       (failed) =>
         tools.ask("critic", {
           ...critiqueRequest(ideaIn(folder, spec), spec, pictures, before, bar),
-          ...craftFor("critic", game.said),
+          ...craftFor("critic", game.said, doesIn(folder)),
           ...(failed ?? {}),
         }),
       (answer) => reviewCritique(answer, pictures, !!before, compared, taught),

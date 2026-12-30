@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { lessonsFor } from "./lessons.ts";
+import { type About, playFor } from "./playbook.ts";
 import { declined } from "./principles.ts";
 
 /**
@@ -67,7 +68,8 @@ const without: Partial<Record<(typeof topics)[number], string>> = {
 };
 export const craftRule =
   "craft is what experienced developers found out. The wish of the customer and the mood of the game beat it. A rule about something this game does not have does not apply, never add coins, levels or a shop because of it.";
-export function craftFor(part: Part, said: string[]) {
+/** about: what a concept says players do, where there is one already. */
+export function craftFor(part: Part, said: string[], about?: About) {
   const off: string[] = declined(said.join(". "));
   // What was measured in own games helps where rules of play are made.
   const found = part === "concept" || part === "lead" ? lessonsFor([]) : [];
@@ -79,5 +81,6 @@ export function craftFor(part: Part, said: string[]) {
         (t) => t.for.includes(part) && !off.includes(without[t.topic] ?? ""),
       )
       .map((t) => t.rule),
+    ...(part === "things" ? {} : playFor(part, said, about)),
   };
 }

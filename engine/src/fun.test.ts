@@ -26,7 +26,12 @@ const hurt = (at: number, more: Partial<Hurt> = {}): Hurt => ({
 const visit = (parts: number, hurts: Hurt[], more: Partial<Visit> = {}) =>
   ({
     minutes: 4,
-    news: [],
+    // Something new every twenty seconds.
+    news: Array.from({ length: 12 }, (_, i) => ({
+      at: 3 + i * 20,
+      kind: "place",
+      what: "Place " + i,
+    })),
     deeds: [{ at: 5, what: "Take" }],
     goals: [{ at: 0, what: "Load the lorry" }],
     stuck: { seconds: 0, goal: "", at: 0 },
@@ -172,4 +177,23 @@ test("every temper plays with every seed, visits made before are taken over", as
   const some = await playFun("x", spec, { go, follow: known });
   assert.equal(calls.length, 4);
   assert.equal(some.follow, known);
+});
+
+test("a game that has shown everything after a minute is found", () => {
+  const seen = (at: number[]) =>
+    Object.fromEntries(
+      Object.entries(good).map(([t, vs]) => [
+        t,
+        vs.map((v) => ({
+          ...v,
+          news: at.map((a) => ({ at: a, kind: "place", what: "At " + a })),
+        })),
+      ]),
+    ) as Party;
+  assert.deepEqual(names(seen([1, 5, 9, 20, 40, 59, 181, 200])), ["stale"]);
+  assert.deepEqual(names(seen([5, 70, 100, 130, 170])), []);
+  // Who only looked in for two minutes says nothing about the third.
+  const short = seen([5]);
+  for (const v of Object.values(short).flat()) v.minutes = 2;
+  assert.ok(!names(short).includes("stale"));
 });

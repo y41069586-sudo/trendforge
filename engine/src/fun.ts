@@ -35,7 +35,16 @@ export const fair = {
   single: 0.7,
   /** Different answers of the world a minute. */
   answers: 3,
+  /**
+   * Things seen, done or asked for the first time between second 60 and 180.
+   * Roblox counts who leaves before 60 s and who leaves before 180 s, and shows a
+   * game to fewer people for it. Measured in our own games on 2026-12-30: the one
+   * the owner liked at once has 7, a dull round 0 to 3, a full one 13 to 31.
+   */
+  fresh: 4,
 };
+/** The second window in which Roblox counts who leaves (create.roblox.com, discovery). */
+const window = [60, 180] as const;
 const mean = (l: number[]) =>
   l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0;
 const two = (v: number) => Math.round(v * 100) / 100;
@@ -94,6 +103,8 @@ export type Felt = {
   nags: number;
   answers: number;
   warned: number;
+  /** New things between second 60 and 180, not there if nobody stayed that long. */
+  fresh?: number;
 };
 /** One number for how far somebody came: the count of the game, else coins, else gains. */
 function reach(v: Visit, by: "parts" | "coins" | "gains"): number {
@@ -117,6 +128,7 @@ export function feel(party: Party): Felt {
   const leads = all.flatMap((v) => (v.hurts ?? []).map((h) => h.lead));
   const options = all.flatMap((v) => v.options ?? []).sort((a, b) => a - b);
   const sane = [...party.careful, ...party.follow];
+  const stayed = sane.filter((v) => v.minutes * 60 >= window[1]);
   return {
     far: per((v) => reach(v, by)),
     hits: per((v) => (v.hurts ?? []).length / v.minutes),
@@ -146,6 +158,19 @@ export function feel(party: Party): Felt {
       (n, v) => n + (v.beats ?? []).filter((b) => b.cue === "alert").length,
       0,
     ),
+    ...(stayed.length
+      ? {
+          fresh: two(
+            mean(
+              stayed.map(
+                (v) =>
+                  v.news.filter((n) => n.at >= window[0] && n.at < window[1])
+                    .length,
+              ),
+            ),
+          ),
+        }
+      : {}),
   };
 }
 
@@ -224,6 +249,12 @@ export function weakIn(party: Party): Weak[] {
       3,
       `The first gain comes after ${Math.round(f.first)} s, at most ${fair.first}`,
     );
+  if (f.fresh !== undefined && f.fresh < fair.fresh)
+    add(
+      "stale",
+      3,
+      `Between second ${window[0]} and ${window[1]} only ${f.fresh} things happen for the first time, at least ${fair.fresh}. After the first minute everything has been seen, and this is where new players leave. Open something then: a place, a tool, a visitor, a twist of the rule. Not one more message`,
+    );
   if (f.nags > fair.nagging)
     add(
       "nagging",
@@ -242,7 +273,7 @@ export const badness = (weak: Weak[]) =>
   weak.reduce((sum, w) => sum + w.weight, 0);
 /** One line of numbers, so versions can be laid beside each other. */
 export const tellFelt = (f: Felt) =>
-  `got ahead a minute: careful ${f.far.careful}, in between ${f.far.follow}, careless ${f.far.hasty}; hit a minute: ${f.hits.careful}, ${f.hits.follow}, ${f.hits.hasty}; shortest warning ${f.lead === undefined ? "none needed" : f.lead + " s"}; first gain after ${Math.round(f.first)} s; ${f.options} things to do at once; ${f.gains} gains, ${f.nags} refusals and mistakes, ${f.answers} different answers a minute`;
+  `got ahead a minute: careful ${f.far.careful}, in between ${f.far.follow}, careless ${f.far.hasty}; hit a minute: ${f.hits.careful}, ${f.hits.follow}, ${f.hits.hasty}; shortest warning ${f.lead === undefined ? "none needed" : f.lead + " s"}; first gain after ${Math.round(f.first)} s; ${f.options} things to do at once; ${f.gains} gains, ${f.nags} refusals and mistakes, ${f.answers} different answers a minute${f.fresh === undefined ? "" : `; ${f.fresh} new things in minutes two and three`}`;
 
 /** The minutes of one of them in words, what repeats is put together. */
 export function storyOf(v: Visit, most = 60): string[] {

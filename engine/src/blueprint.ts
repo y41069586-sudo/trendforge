@@ -130,6 +130,11 @@ import {
 const line = (min: number, max: number) => z.string().trim().min(min).max(max);
 
 /** Everything a concept promises, one name per promise. */
+/** What a concept says players do, for the pages of the playbook. */
+export const doneIn = (c: Concept) => ({
+  act: c.act,
+  text: [c.pitch, c.core.action, c.special, c.surprise, c.social].join(". "),
+});
 export function pointsOf(c: Concept): Record<string, string> {
   return {
     core: `${c.core.action} ${c.core.feels}`,
@@ -940,7 +945,7 @@ export function blueprintRequest(
       // The core is one small place without chapters, its story comes with the rest.
       ...(o.stage !== "core" && wantsStory(said) ? storyRules : []),
     ],
-    ...craftFor("lead", said),
+    ...craftFor("lead", said, doneIn(concept)),
     ...(o.steps ? { steps: o.steps } : {}),
     ...(o.found ? { found: readingOf(o.found) } : {}),
     ...(o.core ? { core: { blueprint: o.core.blueprint } } : {}),
@@ -1009,7 +1014,7 @@ function levelRequest(
         }
       : {}),
     learned: verdictsFor("map"),
-    ...craftFor("map", said),
+    ...craftFor("map", said, doneIn(c)),
     ...hitsOf(bar),
     how: [
       ...("sheet" in c.look ? sheetHow : []),
@@ -1440,7 +1445,7 @@ export async function lookAt(
           bar,
           page,
         ),
-        ...craftFor("critic", o.said),
+        ...craftFor("critic", o.said, doneIn(o.concept)),
         ...(last ?? {}),
       }),
     (answer) =>

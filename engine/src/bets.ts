@@ -82,6 +82,15 @@ export const measures = {
     most: 3,
     same: ["late"],
   },
+  fresh: {
+    says: "How many things are seen, done or asked for the first time between second 60 and 180, where new players decide to stay",
+    unit: "things",
+    better: "more",
+    from: (f) => f.fresh,
+    floor: fair.fresh,
+    most: 40,
+    same: ["stale"],
+  },
   gains: {
     says: "How often a minute somebody gains, opens or finishes something",
     unit: "times a minute",

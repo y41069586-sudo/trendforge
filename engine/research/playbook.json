@@ -1,0 +1,1497 @@
+{
+  "checked": "2026-12-30",
+  "note": "How one does each thing well, in our own words, for whatever game it stands in. by names where a rule comes from: studied means it was seen in several of the 500 games of games.json, own is our own judgement and unproven, everything else is one of the sources. opened was read, summary was only read as the summary of a search. All of it is experience of people who make or study games, not proof. fails, tries and joy are our own judgement and unproven.",
+  "sources": {
+    "studied": {
+      "url": "research/games.json",
+      "read": "opened"
+    },
+    "alien": {
+      "url": "https://www.gamedeveloper.com/design/revisiting-the-ai-of-alien-isolation",
+      "read": "opened"
+    },
+    "telegraph": {
+      "url": "https://www.gamedeveloper.com/design/enemy-attacks-and-telegraphing",
+      "read": "opened"
+    },
+    "overcooked": {
+      "url": "https://superjumpmagazine.com/overcooked-how-design-creates-teamwork",
+      "read": "opened"
+    },
+    "idle": {
+      "url": "https://www.gamedeveloper.com/design/the-math-of-idle-games-part-iii",
+      "read": "opened"
+    },
+    "idle-one": {
+      "url": "https://www.gamedeveloper.com/design/the-math-of-idle-games-part-i",
+      "read": "summary"
+    },
+    "hunger": {
+      "url": "https://www.pcgamer.com/how-survival-games-get-hunger-and-thirst-wrong-and-how-to-fix-it",
+      "read": "opened"
+    },
+    "defense": {
+      "url": "https://www.gamedeveloper.com/design/optimizing-tower-defense-for-focus-and-thinking---defender-s-quest",
+      "read": "opened"
+    },
+    "rush": {
+      "url": "https://www.gamedeveloper.com/design/kingdom-rush---the-wonderful-campaign-level-design",
+      "read": "opened"
+    },
+    "obby": {
+      "url": "https://devforum.roblox.com/t/what-makes-an-obby-level-good/1672609",
+      "read": "opened"
+    },
+    "track": {
+      "url": "https://www.gamedeveloper.com/design/a-rational-approach-to-racing-game-track-design",
+      "read": "opened"
+    },
+    "racing": {
+      "url": "https://gamedesignskills.com/game-design/racing/",
+      "read": "summary"
+    },
+    "deduce": {
+      "url": "https://www.gamedeveloper.com/design/from-mafia-to-among-us-can-social-deduction-evolve-as-online-multiplayer-",
+      "read": "opened"
+    },
+    "clues": {
+      "url": "https://www.gamedeveloper.com/design/puzzles-should-have-clues",
+      "read": "opened"
+    },
+    "fishing": {
+      "url": "https://gamedeveloper.com/disciplines/taxonomy-of-fishing-mini-games",
+      "read": "summary"
+    },
+    "bait": {
+      "url": "https://bugnet.io/blog/how-to-design-a-fishing-minigame-people-enjoy",
+      "read": "summary"
+    },
+    "teardown": {
+      "url": "https://blog.voxagon.se/2020/11/05/teardown-design-notes.html",
+      "read": "summary"
+    },
+    "landmarks": {
+      "url": "https://gamedeveloper.com/design/a-taxonomy-of-weenies-the-landmarks-that-define-i-ghost-of-tsushima-i-",
+      "read": "summary"
+    },
+    "clusters": {
+      "url": "https://www.gamedeveloper.com/design/open-world-level-design-the-full-vision-part-2-5-",
+      "read": "summary"
+    },
+    "roblox": {
+      "url": "https://create.roblox.com/docs/production/game-design/design-for-roblox",
+      "read": "opened"
+    },
+    "social": {
+      "url": "https://www.gamedeveloper.com/design/roblox-devs-say-socialization-is-what-makes-the-creator-led-sandbox-tick",
+      "read": "summary"
+    },
+    "dress": {
+      "url": "https://www.pcgamer.com/games/sim/i-played-robloxs-hottest-game-thats-sweeping-social-media-and-got-my-ass-handed-to-me-by-a-bunch-of-12-year-olds",
+      "read": "summary"
+    },
+    "steal": {
+      "url": "https://www.pcgamer.com/games/sim/one-of-robloxs-biggest-experiences-right-now-is-a-bizarre-italian-brainrot-character-stealing-simulator-and-lord-help-me-i-now-understand-why-its-so-popular",
+      "read": "summary"
+    }
+  },
+  "plays": [
+    {
+      "id": "launch",
+      "joy": "The held breath between letting go and seeing how far it went and what it hit",
+      "words": "throw|toss|hurl|yeet|kick|launch|shoot (?:it|a|an|the|your)|catapult|cannon|werf|wirf|wurf|schmei|schleuder|katapult|kanone|abschie",
+      "rules": [
+        {
+          "rule": "The aiming is one press at the right moment on something that moves, understood without a word. The result is a flight one can watch, never only a number.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Draw the present limit into the world and show the prize just behind it. The gap is the next goal.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Mix one thing the player controls with one lucky bonus: who aims well feels in control, who is unlucky still hopes at the next try.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Tie rarity to distance or height, so a lucky find feels earned and a longer reach is worth wanting.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "While aiming, only aim and fire are on the screen. After landing everything hides for the reveal: first the outline and the odds, then the thing.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "Every throw looks and sounds the same whether it was weak or perfect, and the walk back takes longer than the flight.",
+      "tries": [
+        "throw backwards or straight up",
+        "throw at other players and at scenery",
+        "press again while it still flies"
+      ]
+    },
+    {
+      "id": "stride",
+      "joy": "Getting visibly faster by something one does anyway",
+      "words": "every step|each step|per step|jeder schritt|pro schritt|\\+ ?1 |speed simulator|walk simulator",
+      "rules": [
+        {
+          "rule": "Pay the most basic movement, so no second passes without progress and even getting lost was worth something.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Separate the big shown number from the real effect: the number explodes, the steering stays playable.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Write the needed value on a tall gate that can be seen from the gate before. A failure then says train more, not that the jump was unfair.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "The run ends by an own limit that can be raised, not by a clock.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Speed is felt by near things rushing past, a wider view and wind. On an empty plain nobody feels the double of anything.",
+          "by": [
+            "racing"
+          ],
+          "map": true
+        }
+      ],
+      "fails": "The number grows and the running feels the same, or one gets so fast that nobody can steer any more.",
+      "tries": [
+        "jump the whole way",
+        "run against a wall to train",
+        "go back to old stages to feel strong"
+      ]
+    },
+    {
+      "id": "build",
+      "joy": "Something small and own becomes something huge that everybody can see",
+      "words": "tycoon|factory|fabrik|empire|imperium|build|bau(?:e|en|t|st)?\\b|aufbau|conveyor|förderband",
+      "rules": [
+        {
+          "rule": "The first price is exactly the starting cash. The first purchase happens within seconds and cannot go wrong.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The buy button stands where the new thing will stand, and the new income is said in one short line after each purchase.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "One named goal with a bar stands beside the wallet, so one always knows why the next coin matters.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Costs grow by about 7 to 15 percent a step while income grows more slowly, so every new machine is felt and then stops being enough.",
+          "by": [
+            "idle-one"
+          ]
+        },
+        {
+          "rule": "A restart for a bonus pays when the next run needs roughly three to four times as much as the last to double it. Without that rule people reset at the same point for ever.",
+          "by": [
+            "idle"
+          ]
+        },
+        {
+          "rule": "Something tests what was built: an attack, a crowd, a storm. Failure points at the gap and says what to do next.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "Walking from button to button and waiting. After ten minutes one has done the same thing forty times and decided nothing.",
+      "tries": [
+        "buy in another order than planned",
+        "visit and judge what others built",
+        "leave it running and come back later"
+      ]
+    },
+    {
+      "id": "gather",
+      "joy": "Filling up, bringing it home and seeing the pile turn into something",
+      "words": "collect|gather|sammel|sammle|mine |mining|abbau|ernte|harvest|loot|ore |erz|dig\\b|digging|grab|verkauf|sell|carry|trag(?:en|t)?\\b|trägt|bring",
+      "rules": [
+        {
+          "rule": "The load is a real pile on the back or in the hands. A better bag is then something one sees and laughs about.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Carrying has a limit one can see filling up: one more piece or go home now is the decision that keeps the walk exciting.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The collected thing is almost as big as the player and is carried overhead, so everybody sees what it is worth.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Each new area has one new kind of thing, one new rule and its own dominant colour, not only bigger numbers.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Money and money per second stand side by side in the largest type, so every purchase proves itself at once.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The way home shortens or gets exciting as one goes deeper: a shortcut, a lift, a danger. It never only gets longer.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        }
+      ],
+      "fails": "The way back is dead time, every spot gives the same thing and the best move is always the nearest one.",
+      "tries": [
+        "overload on purpose",
+        "drop things or give them to friends",
+        "go into an area that is far too hard"
+      ]
+    },
+    {
+      "id": "climb",
+      "joy": "The jump that nearly failed, and looking down at how far one has come",
+      "words": "climb|obby|parkour|parcours|obstacle|hindernis|kletter|tower of|jump|spring",
+      "rules": [
+        {
+          "rule": "The first stages are large, easy and cannot really be failed. One new idea per stage: shown where falling costs nothing, then used where it costs something.",
+          "by": [
+            "obby"
+          ],
+          "map": true
+        },
+        {
+          "rule": "After a hard stage comes an easy one with something to look at. Difficulty rises in waves, not in a line.",
+          "by": [
+            "obby"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Standing jumps and running jumps look different from afar. Whoever falls must know which of the two it was.",
+          "by": [
+            "obby"
+          ],
+          "map": true
+        },
+        {
+          "rule": "A fall costs seconds, not minutes. The checkpoint is seen and heard from the last jump before it.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "The whole way is drawn as a gauge with the faces of the others on it, distance and rivals in one glance.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Each stage has one thing nobody else has: a colour, a landmark, a joke. A row of grey blocks is no stage.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        }
+      ],
+      "fails": "Repetition: many stages, one idea. Or one jump that is twice as hard as everything before it, and there people leave.",
+      "tries": [
+        "take shortcuts over walls and lamps",
+        "wait for others and push them",
+        "jump early from the platform's corner"
+      ]
+    },
+    {
+      "id": "drive",
+      "joy": "The feeling of a heavy thing doing what one wants at the edge of losing it",
+      "words": "drive|driving|race|racing|kart|\\bcar\\b|\\bcars\\b|truck|bus |train |motorcycle|bike|auto\\b|autos\\b|rennen|renn(?:spiel|strecke)|fahr|lkw|zug ",
+      "rules": [
+        {
+          "rule": "Speed is felt by the camera drawing back, the view widening and things near the road. The same speed on an open plain feels slow.",
+          "by": [
+            "racing"
+          ],
+          "map": true
+        },
+        {
+          "rule": "A lane is about 1.6 car widths, the shoulder half to three quarters of a car. Wider makes a corner easier, so width is how difficulty is set.",
+          "by": [
+            "track"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Corners differ and follow a rhythm: tension, relief, a view. A straight after a hard corner is a reward.",
+          "by": [
+            "track"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Braking, a drift and a jump each feel different in body, sound and camera, and each has a moment where it is the right choice.",
+          "by": [
+            "track"
+          ]
+        },
+        {
+          "rule": "Reward almost failing: a counter for narrow escapes turns plain travel into a game of nerve.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Slow ordinary traffic is opponent enough, so it is exciting at any hour with an empty server.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Help for whoever is behind is only allowed where nobody notices it.",
+          "by": [
+            "racing"
+          ]
+        }
+      ],
+      "fails": "It drives like a box on ice, every corner is taken at full speed and nothing beside the road ever moves.",
+      "tries": [
+        "drive backwards and off the road",
+        "ram others and scenery",
+        "jump off every slope",
+        "get out in the middle of the road"
+      ]
+    },
+    {
+      "id": "fly",
+      "joy": "Weight that lets go of the ground, and the world getting small",
+      "words": "flug|fly|flight|plane|airport|pilot|helicopter|hubschrauber|glider|wings|jetpack|rakete|rocket",
+      "rules": [
+        {
+          "rule": "Taking off is earned: it rolls, gets lighter, lifts. The moment the wheels leave the ground has its own sound and view.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The laws hold: too steep and too slow means less lift, first a shaking and a sound, then the nose drops, and pushing down saves it. Never a crash out of nothing.",
+          "by": [
+            "own"
+          ]
+        },
+        {
+          "rule": "Landmarks are dares: a bridge one can fly under is scenery, signpost and task in one.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "The next region lies in view from the start, and a scale shows how far up or out one is.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Things near the path show the speed: clouds, birds, ridges, other planes. In an empty sky nothing moves.",
+          "by": [
+            "racing"
+          ],
+          "map": true
+        },
+        {
+          "rule": "There is a role on the ground, so friends who cannot fly well take part.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "An empty sky with a slow plane in it and nothing to decide between start and landing.",
+      "tries": [
+        "loop, roll and fly upside down",
+        "land where one should not",
+        "jump out",
+        "fly to the end of the world"
+      ]
+    },
+    {
+      "id": "fight",
+      "joy": "Reading what the other is about to do and answering in time",
+      "words": "fight|battle|combat|pvp|sword|gun|shoot|arena|boss|kampf|kämpf|schwert|waffe|besieg|defeat|\\bwar\\b|krieg|duel",
+      "rules": [
+        {
+          "rule": "Every strong attack announces itself by pose, sound and light long enough to react, and never lies: the same sign always means the same attack.",
+          "by": [
+            "telegraph"
+          ]
+        },
+        {
+          "rule": "A shot from far away announces itself by a line, a glow or a call, because nobody reads a pose at that distance.",
+          "by": [
+            "telegraph"
+          ]
+        },
+        {
+          "rule": "A new enemy asks for another answer: stay close, get away, break the shield, look behind. More health is not a new enemy.",
+          "by": [
+            "telegraph"
+          ]
+        },
+        {
+          "rule": "A hit is felt in the same moment: a short stop, a step back, a sound, a number. A block or a perfect dodge gets the best answer of all.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Bind a whole way of fighting to one item, so a new find changes how one plays and not only a number.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Let the one who is behind charge something, so hope and a decision come late in the fight.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Menus hide while it is serious, the cue owns the screen.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "Standing in front of a big health bar and clicking until it is empty.",
+      "tries": [
+        "run away in the middle of it",
+        "gang up on one",
+        "fight from a ledge the enemy cannot reach",
+        "hit friends and scenery"
+      ]
+    },
+    {
+      "id": "survive",
+      "joy": "Making it through the night by what one did during the day",
+      "words": "surviv|überleb|shelter|zuflucht|nights?\\b|nächte|campfire|lagerfeuer|disaster|katastrophe|storm|sturm|hunger",
+      "rules": [
+        {
+          "rule": "Day and night are the clock: by day one gathers and prepares, the night asks whether it was enough. What remains of the day is a shrinking bar.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Hunger or cold asks for a little attention now and then, never for all of it. Needs fall at different speeds, and being well fed is a bonus instead of only the lack of a penalty.",
+          "by": [
+            "hunger"
+          ]
+        },
+        {
+          "rule": "The danger is time, not lack: there is enough of everything, but not in one evening.",
+          "by": [
+            "hunger"
+          ]
+        },
+        {
+          "rule": "The hardest night is announced hours before. Preparing together is as exciting as the fight.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Everybody who came later or fell has a way back in and something useful to do.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Offer an ending beside the endless mode, some want to finish and others want a number to push.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "The bar empties every minute and one runs from apple to apple. Or a perfect base is built once and nothing can happen any more.",
+      "tries": [
+        "hide in a corner all night",
+        "go out at night on purpose",
+        "close the door in front of others",
+        "hoard everything alone"
+      ]
+    },
+    {
+      "id": "story",
+      "joy": "Wanting to know what happens next, and having been there when it did",
+      "words": "story|geschichte|chapter|kapitel|cutscene|episode|mystery|rätselhaft|tale",
+      "rules": [
+        {
+          "rule": "It starts in a place everybody knows with small chores. Only when the normal is set can one wrong detail frighten or surprise.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "One short goal at a time, in the words of somebody in the story. The eyes stay on the room, where things happen.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The player does the important thing with own hands. What is only watched is short, can be skipped and shows what one could not have seen.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Every task moves the story or shows something about somebody. Fetching three things for no reason does neither.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Something from the beginning returns at the end with another meaning.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Each kind of failure and each ending has its own scene, so people come back to see the others.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "Walk to the marker, read a text, walk to the next marker. The same story would work without a player.",
+      "tries": [
+        "try to leave the place",
+        "talk to everybody twice",
+        "skip everything",
+        "do the opposite of what they are told"
+      ]
+    },
+    {
+      "id": "hide",
+      "joy": "Holding one's breath while it walks past",
+      "words": "hide|hiding|versteck|stealth|schleich|sneak|haunted|horror|grusel|seek|suchen",
+      "rules": [
+        {
+          "rule": "The hunter knows nothing it did not see or hear. A second mind knows where the players are and only sends it into the right part of the map, so it is near often enough and never cheats.",
+          "by": [
+            "alien"
+          ]
+        },
+        {
+          "rule": "Nearness is limited: when it was close for long enough it goes away for a while and one can work. Then it comes back.",
+          "by": [
+            "alien"
+          ]
+        },
+        {
+          "rule": "One hears it before one sees it: steps, breath, a door two rooms away. Its sound tells direction and mood.",
+          "by": [
+            "alien"
+          ]
+        },
+        {
+          "rule": "Every hiding place has a price: one sees less, it is loud to enter, it can be searched if it was used too often. One perfect hiding place ends the game.",
+          "by": [
+            "alien"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Tasks bring one out of hiding: they make noise, take time or lie in the open, and can be left and taken up again.",
+          "by": [
+            "alien",
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Being noticed is a stage of its own between safe and caught: it stops, turns, listens. In it one can still do something.",
+          "by": [
+            "own"
+          ]
+        },
+        {
+          "rule": "The hunter has a habit that can be watched, so a plan that works feels clever.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "It appears out of nothing and one is dead, or it never comes and after five minutes nobody is afraid.",
+      "tries": [
+        "stay in the hiding place for ever",
+        "make noise on purpose to lure it",
+        "let a friend be caught",
+        "throw things"
+      ]
+    },
+    {
+      "id": "chase",
+      "joy": "Legs that carry one just far enough",
+      "words": "chas|verfolg|jag|run away|weglauf|flieh|escape|flucht|entkomm|catch|fang|tag\\b",
+      "rules": [
+        {
+          "rule": "The hunter is faster on the straight and worse at corners, doors and heights. Learning to move is the progress, no upgrade is needed.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Doors and ways out have one strong colour, so in a hurry the eye finds them without map or arrow.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "When it starts, the screen loses everything but one word and one key.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The chase has parts: a start with a sign, a near miss, a wrong turn that still can be saved, and a place where one hears that it is over.",
+          "by": [
+            "own"
+          ],
+          "map": true
+        },
+        {
+          "rule": "What one carries hangs visibly behind one, feels heavy and can be dropped. That is a real choice while running.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Somebody who was caught plays on, as a helper, as a hunter or after few seconds.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "One runs in a circle and nothing changes, or the way is a corridor in which only the forward key matters.",
+      "tries": [
+        "run in circles around a table",
+        "close doors behind them",
+        "stand on something high",
+        "stop and look at it"
+      ]
+    },
+    {
+      "id": "steal",
+      "joy": "The way home with something that belongs to somebody else",
+      "words": "steal|stehl|klau|rob\\b|robbery|heist|raub|thief|dieb|einbruch",
+      "rules": [
+        {
+          "rule": "Taking it is easy, bringing it home is the game: the thief is slower, visible to all and can be stopped until the last step.",
+          "by": [
+            "steal",
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Protection is for a time and everybody can see how long it still holds. Doing something else while it runs out is the tension.",
+          "by": [
+            "steal"
+          ]
+        },
+        {
+          "rule": "A victim hears it at once, can act and gets something for trying. New players and those who are away are protected.",
+          "by": [
+            "steal"
+          ]
+        },
+        {
+          "rule": "The container is limited and visibly filling: one more grab or leave now.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "The reward of the thief grows with the success of the victim, so strong ones are prey for each other and beginners are left alone.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "The strong rob the weak until those leave the game, or it happens while one is away and nobody saw it.",
+      "tries": [
+        "wait at somebody's door",
+        "work in pairs, one distracts",
+        "block the way out",
+        "steal it back at once"
+      ]
+    },
+    {
+      "id": "plant",
+      "joy": "Coming back and seeing that something has grown",
+      "words": "plant|grow|garden|garten|farm|seed|samen|crop|pflanz|wachs|bauernhof",
+      "rules": [
+        {
+          "rule": "What grows changes shape in steps one can see from afar, also while one is away. The return starts with a gift and never with a chore.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The waiting place lies beside the action, so nobody stares at a clock.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "The stock of the shop changes in a fixed rhythm. Looking in becomes a habit and rare goods feel found.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The same thing serves two purposes that exclude each other: sell it, feed it or let it grow on.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Harvesting is one movement of the hand with a loud, rich answer, and many at once feel better than one.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "A spreadsheet with leaves: plant, wait, click, repeat, and nothing about the own garden is own.",
+      "tries": [
+        "harvest too early",
+        "plant everything of one kind",
+        "look into the gardens of others",
+        "leave for a day"
+      ]
+    },
+    {
+      "id": "fish",
+      "joy": "Calm, then a tug, then a fight",
+      "words": "fish|angel|angl|harpoon|net\\b|hook|köder",
+      "rules": [
+        {
+          "rule": "Three parts with three moods: calm before the bite, surprise at the bite, a short fight for it. None of them may be missing.",
+          "by": [
+            "fishing"
+          ]
+        },
+        {
+          "rule": "The bite comes at an unknown moment and tells itself by sound, float and hand. Reaction is asked once, not all the time, or it tires.",
+          "by": [
+            "fishing"
+          ]
+        },
+        {
+          "rule": "The fight asks for giving and pulling in turn, and a strong fish pulls differently from a quick one, so one guesses what it is.",
+          "by": [
+            "bait"
+          ]
+        },
+        {
+          "rule": "Place, depth, weather and bait change what can bite, and the player can find out how.",
+          "by": [
+            "bait",
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "When it comes up, everything hides, time slows and first the shadow is seen, then the fish and its rarity.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Each place has its own short list. Ten entries feel reachable, two hundred do not.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        }
+      ],
+      "fails": "Press, wait, press, a number goes up. Or a bar one has to follow so exactly that the calm is gone.",
+      "tries": [
+        "pull at once",
+        "fish in the smallest puddle",
+        "let it pull them in",
+        "show the catch to somebody"
+      ]
+    },
+    {
+      "id": "serve",
+      "joy": "Everything at once and still under control",
+      "words": "restaurant|cook|koch|kitchen|küche|serve|bedien|customer|kund|café|cafe|shop owner|laden|supermarket|hotel|waiter|kellner|bak(?:e|ery|ing)|back(?:en|t|st)\\b|bäcker|delivery|liefer",
+      "rules": [
+        {
+          "rule": "There are always a few more tasks than hands, and what cooks alone gives time for the next one. The skill is the order, not the clicking.",
+          "by": [
+            "overcooked"
+          ]
+        },
+        {
+          "rule": "Everybody knows the work from life. The recipe is shown as pictures of steps, one key does everything.",
+          "by": [
+            "overcooked"
+          ]
+        },
+        {
+          "rule": "The stations stand apart, so that passing things on is faster than doing all alone.",
+          "by": [
+            "overcooked"
+          ],
+          "map": true
+        },
+        {
+          "rule": "The easiest rating is almost certain and the best one needs a plan. Time and care decide which it is, nobody is thrown out.",
+          "by": [
+            "overcooked"
+          ]
+        },
+        {
+          "rule": "Now and then the place itself changes or something else goes wrong: a fire, no clean plates, a rush. It interrupts the routine and has a way to be prevented.",
+          "by": [
+            "overcooked"
+          ]
+        },
+        {
+          "rule": "One does a job by hand before one can hire somebody for it, and then decides who does what. Who runs the place chooses the menu, prices and people.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The state of a machine is seen at the machine, with a ring and a picture of what is inside.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        }
+      ],
+      "fails": "One task after the other from a list, and the only question is how fast one can walk.",
+      "tries": [
+        "serve the wrong thing on purpose",
+        "let it burn",
+        "throw food",
+        "do the work of a friend"
+      ]
+    },
+    {
+      "id": "decorate",
+      "joy": "A place that looks like oneself",
+      "words": "decorat|dekorier|furnish|einricht|interior|möbel stell|möbel kauf|furniture|dream house|traumhaus",
+      "rules": [
+        {
+          "rule": "Things snap where they belong, turn in clear steps and show in colour whether they fit, before they are placed. Undo always works.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "What one arranges has a consequence in the game: guests come, somebody is pleased, it pays. Taste stays free.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Doing it earns the points that enlarge it, beauty and progress pull the same way.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Others can come in, look and leave a sign. A room nobody sees is soon finished.",
+          "by": [
+            "roblox",
+            "studied"
+          ]
+        },
+        {
+          "rule": "A few good pieces from the start already make a nice corner. An empty hall with a long price list does not.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        }
+      ],
+      "fails": "A menu with four hundred chairs and an empty grey box.",
+      "tries": [
+        "stack things in odd ways",
+        "block the door",
+        "copy the room of somebody else",
+        "sell everything and start again"
+      ]
+    },
+    {
+      "id": "dress",
+      "joy": "Being looked at",
+      "words": "dress|fashion|outfit|mode\\b|kleid|style|makeup|schmink|catwalk|laufsteg|salon|frisur|hair",
+      "rules": [
+        {
+          "rule": "Everybody gets the same short brief and the same clock. Comparing different answers to one question is what makes looking at others exciting.",
+          "by": [
+            "dress",
+            "studied"
+          ]
+        },
+        {
+          "rule": "One sees it on the own figure before deciding or paying.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The stage shows one player at a time with light and camera, and the pose is part of the answer.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Places are revealed from last to first with an outline before each one. Everybody keeps something, also the last.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The vote asks one clear question, one cannot vote for oneself, and voting fairly brings a little too.",
+          "by": [
+            "dress"
+          ]
+        },
+        {
+          "rule": "The buttons change with the phase: choosing, showing, voting. Never all at once.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "The richest wardrobe wins, or friends vote for friends and nobody looks at the clothes.",
+      "tries": [
+        "ignore the theme to be funny",
+        "dress like a friend",
+        "use the time only for hair",
+        "vote everybody down"
+      ]
+    },
+    {
+      "id": "act",
+      "joy": "Being somebody else, together with others who play along",
+      "words": "roleplay|role ?play|rollenspiel|police|polizei|firefighter|feuerwehr|hospital|krankenhaus|school|schule|jobs?\\b|beruf|city life|stadtleben|family|familie",
+      "rules": [
+        {
+          "rule": "Everything for a scene is there at once and free: clothes, tools, vehicles, places. Players make up the rest.",
+          "by": [
+            "roblox",
+            "social"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Each job is really done with own hands in two or three short steps, and each needs somebody else now and then.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Two groups with opposite goals in one place make new situations without any written content.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "What one is can be seen from afar: the clothes, a tool in the hand, a line of own words above the head.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Open jobs stand in one shared list with the number of helpers, so strangers meet without a lobby.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "A case has several right endings and the gentle one counts too. Some turn out harmless or funny.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "A big town with closed doors, where one can look at everything and do nothing.",
+      "tries": [
+        "break the rules of the role",
+        "swap roles in the middle of a scene",
+        "go where only another role may go",
+        "play alone"
+      ]
+    },
+    {
+      "id": "solve",
+      "joy": "The moment it clicks",
+      "words": "puzzle|rätsel|solve|lös|escape room|riddle|logic|maze|labyrinth|code\\b|clue|hinweis",
+      "rules": [
+        {
+          "rule": "The goal is seen before the solution. One knows what should happen, only not yet how.",
+          "by": [
+            "clues"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Everything needed was visible, near or on the way, and the clues fit together. The rules never change without a word.",
+          "by": [
+            "clues"
+          ],
+          "map": true
+        },
+        {
+          "rule": "One new idea at a time: the first cannot be failed, the second uses it, the third joins it with an old one.",
+          "by": [
+            "clues"
+          ]
+        },
+        {
+          "rule": "Whoever is stuck gets help from the place itself in steps: a light, a sound, a drawn hint. Never the answer first.",
+          "by": [
+            "own"
+          ],
+          "map": true
+        },
+        {
+          "rule": "The solution does something large in the room, and what was just learned opens a second thing.",
+          "by": [
+            "own"
+          ]
+        },
+        {
+          "rule": "Several can work at once on different parts, and talking helps because each sees something else.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "Searching every pixel for the key, or trying all combinations because that is faster than thinking.",
+      "tries": [
+        "try everything with everything",
+        "ask in the chat for the code",
+        "skip it by jumping",
+        "solve it in another order"
+      ]
+    },
+    {
+      "id": "spot",
+      "joy": "Being sure that something is wrong, before anybody else",
+      "words": "anomal|spot|difference|unterschied|detective|detektiv|find the|suspicious|verdächtig|inspect|kontroll|passport",
+      "rules": [
+        {
+          "rule": "Everything is the same and one thing is not. Learning the normal costs seconds, afterwards every look is play.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "A wrong accusation costs something too. Then people look, talk and hesitate, which is the game.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The change is sometimes large and stupid, sometimes tiny. Never always the same size, never always there.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Tools each rule out a part of the answers. Players combine them in their own order.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The decision falls at the door and its result is seen later, inside. In between guilt and doubt grow.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        }
+      ],
+      "fails": "The change cannot be seen without knowing it, so one guesses.",
+      "tries": [
+        "say wrong every time",
+        "run through without looking",
+        "ask others",
+        "look at it from behind"
+      ]
+    },
+    {
+      "id": "guess",
+      "joy": "Knowing something the others do not, and hoping nobody notices",
+      "words": "guess|rate[nt]?\\b|quiz|trivia|draw|zeichn|mal(?:en|t)|impostor|traitor|verräter|among|deduc|word|wort|murder|mörder",
+      "rules": [
+        {
+          "rule": "Talking about it is the game. What happened has short names everybody can say: places, colours, deeds.",
+          "by": [
+            "deduce"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Everybody has something to do, also those without a secret, and doing it makes one visible.",
+          "by": [
+            "deduce"
+          ]
+        },
+        {
+          "rule": "Rounds are short, so losing or being thrown out costs a minute and not the evening. Who is out still has a small role.",
+          "by": [
+            "deduce"
+          ]
+        },
+        {
+          "rule": "Proof is never complete: one saw something, but not all of it.",
+          "by": [
+            "deduce"
+          ]
+        },
+        {
+          "rule": "Rare right answers count more than common ones, so thinking beats fast typing.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "One sees how far the others are, never what they do.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "The one with the secret has nothing to do but wait, and the others click tasks without looking up.",
+      "tries": [
+        "accuse at once",
+        "tell the truth to confuse",
+        "agree with friends outside the game",
+        "say nothing"
+      ]
+    },
+    {
+      "id": "sport",
+      "joy": "A trick that works because one saw it coming",
+      "words": "football|soccer|fußball|basketball|sport|goal|tor\\b|golf|bowling|tennis|volleyball|hockey|boxing|boxen|skate|ski|ball",
+      "rules": [
+        {
+          "rule": "The rules of the real game stay, three keys change their meaning with the situation and their names stand on the screen.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "The ball obeys: it never sticks, never slides through, and where it will land can be read. The strength of the strike is seen and heard.",
+          "by": [
+            "own"
+          ]
+        },
+        {
+          "rule": "The path of a shot is drawn, so beginners hit at once and the depth moves to the next position.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Different players have different moves in a sport with fixed rules, so it stays easy to read and always new.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "A great move gets a short scene that both sides see. A visible grade for each player gives weight also in a lost match.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Against nobody one still plays: bots, records, practice with a purpose.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "Everybody runs after the ball and the one with the best connection has it.",
+      "tries": [
+        "score own goals",
+        "leave the field",
+        "play alone and never pass",
+        "hit the ball into the stands"
+      ]
+    },
+    {
+      "id": "destroy",
+      "joy": "Something large gives way, and it was me",
+      "words": "destroy|zerstör|smash|break|kaputt|demolish|abriss|explo|bomb|wreck|crush|zertrümmer|chaos",
+      "rules": [
+        {
+          "rule": "It breaks where it was hit and by how hard, in pieces that fall, roll and stay lying. A thing that vanishes was not destroyed.",
+          "by": [
+            "teardown"
+          ],
+          "map": true
+        },
+        {
+          "rule": "There is a reason and a limit: few tries, few tools, one thing that must stay whole. The plan before is half of the fun.",
+          "by": [
+            "teardown"
+          ]
+        },
+        {
+          "rule": "Many small hits load one big one, and that one is watched like a show and compared with the last.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "What is left is shown and can be finished. An end in sight pulls more than a counter without end.",
+          "by": [
+            "studied"
+          ]
+        },
+        {
+          "rule": "Materials answer differently: glass, wood, stone and tin each have their sound, splinters and resistance.",
+          "by": [
+            "teardown"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Growing by it is seen on the body: what was a wall in minute one is a kerb in minute ten.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "Hitting a health bar with the shape of a house. The weakest of all common activities in the votes of players, perhaps because in most of them nothing really breaks.",
+      "tries": [
+        "break the ground they stand on",
+        "hit other players",
+        "destroy it from the inside",
+        "leave one single piece"
+      ]
+    },
+    {
+      "id": "explore",
+      "joy": "What is behind that",
+      "words": "explor|erkund|entdeck|discover|secret|geheim|treasure|schatz|open world|offene welt|island|insel|backroom|cave|höhle",
+      "rules": [
+        {
+          "rule": "From each place one sees the next one worth going to. About every 30 to 40 seconds of walking something is there that was not the same before.",
+          "by": [
+            "landmarks"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Large marks are seen from afar, middle ones from the way, small ones only by who looks. All three lie on every route.",
+          "by": [
+            "landmarks"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Finds stand in small groups with a way of their own to get in, not evenly spread over a lawn.",
+          "by": [
+            "clusters"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Who leaves the way is rewarded at the end of it, always, and by something that has to do with the place.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Closed places are seen before their keys, with the condition on the door.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "The place tells what happened there by how things lie. A sign that explains it is the last resort.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        }
+      ],
+      "fails": "A large map with a lot of grass. Size without anything to find is only a longer walk.",
+      "tries": [
+        "go to the edge at once",
+        "climb onto the highest thing",
+        "go under and behind things",
+        "take the closed door seriously"
+      ]
+    },
+    {
+      "id": "defend",
+      "joy": "A plan that holds, by a hair",
+      "words": "defen[ds]|verteidig|tower defen|wave|welle|protect|beschütz|guard|bewach|siege|belager|base\\b|festung",
+      "rules": [
+        {
+          "rule": "What comes next is said before: which kind, how many, from where, how strong. Surprise by hidden numbers is only annoying.",
+          "by": [
+            "defense"
+          ]
+        },
+        {
+          "rule": "Each tool is best at one thing and bad at another. A new enemy breaks the plan that worked so far.",
+          "by": [
+            "rush",
+            "defense"
+          ]
+        },
+        {
+          "rule": "The way passes a good spot several times, so one place is worth more than three others and people argue about it.",
+          "by": [
+            "studied",
+            "rush"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Between waves there is time to think, during them something for the hands: a call, a repair, a strike of one's own.",
+          "by": [
+            "rush"
+          ]
+        },
+        {
+          "rule": "Before the greatest attack comes a pause with a clear sign.",
+          "by": [
+            "rush"
+          ]
+        },
+        {
+          "rule": "One sees why it broke through and at which wave. The next try starts with an idea.",
+          "by": [
+            "defense"
+          ]
+        }
+      ],
+      "fails": "The same tower everywhere, and then one watches.",
+      "tries": [
+        "build all in one place",
+        "sell everything before the last wave",
+        "stand in the way themselves",
+        "call the next wave early"
+      ]
+    },
+    {
+      "id": "hangout",
+      "joy": "Being there with others, without having to do anything",
+      "words": "hang ?out|chill|vibe|talk|chat|treffen|abhängen|club|party|dance|tanz|concert|voice|café to",
+      "rules": [
+        {
+          "rule": "There are small things for two to do beside the talking: sit, play a short game, take a picture, dance together. They give strangers a reason to start.",
+          "by": [
+            "roblox",
+            "social"
+          ],
+          "map": true
+        },
+        {
+          "rule": "The avatar one spent time on is seen, well lit and large. Nothing covers it.",
+          "by": [
+            "roblox"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Seats, corners and stages come in several sizes, so two, five and twenty each find a place.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Each part of the small map has one colour or thing that friends can name in a word.",
+          "by": [
+            "studied"
+          ],
+          "map": true
+        },
+        {
+          "rule": "Now and then something happens for everybody at the same time, and it is worth calling a friend for.",
+          "by": [
+            "studied",
+            "social"
+          ]
+        },
+        {
+          "rule": "Attention goes round: light and camera give each one a short moment.",
+          "by": [
+            "studied"
+          ]
+        }
+      ],
+      "fails": "A beautiful empty room. The place was built and the reason to talk was forgotten.",
+      "tries": [
+        "push and block others",
+        "stand on tables",
+        "look for a private corner",
+        "leave after a minute if nobody is there"
+      ]
+    }
+  ]
+}

@@ -5,7 +5,7 @@
  */
 import { join } from "node:path";
 import { handsIn, workbench, type Entry, type Hands } from "./bench.ts";
-import { pointsOf, type Design, type Studio } from "./blueprint.ts";
+import { doneIn, pointsOf, type Design, type Studio } from "./blueprint.ts";
 import { lostFrom } from "./core.ts";
 import type { Played } from "./fun.ts";
 import { tryGame } from "./invent.ts";
@@ -62,6 +62,7 @@ export async function direct(
         ask: (data) => o.ask("director", data),
         dir: join(o.dir, "bench", String(go + 1)),
         said: o.said,
+        does: doneIn(o.concept),
         idea: {
           points: pointsOf(o.concept),
           look: o.concept.look,
