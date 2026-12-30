@@ -51,7 +51,7 @@ export const Essence = z.strictObject({
     )
     .length(shapes.length),
   mistakes: z.array(line(30, 260)).min(3),
-  order: line(60, 500),
+  order: line(60, 900),
 });
 export const essence = Essence.parse(
   JSON.parse(

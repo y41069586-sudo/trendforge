@@ -14,6 +14,7 @@ import { lessonsFor, studied } from "./brain.ts";
 import { languageOf, type Answers } from "./interview.ts";
 import { playsIn } from "./playbook.ts";
 import { factsOf, type Prepared } from "./prepare.ts";
+import type { Sense } from "./mind.ts";
 import type { Findings } from "./research.ts";
 import type { Sparks } from "./spark.ts";
 
@@ -28,6 +29,8 @@ export type Session = {
   facts?: unknown;
   /** What reading real games of this exact kind found out. */
   found?: Findings;
+  /** What the wish means, thought through before the first concept. */
+  sense?: Sense;
   concepts: {
     n: number;
     from: number[];
@@ -78,6 +81,7 @@ export function chosenOf(folder: string, number?: string) {
   return {
     concept: row.concept,
     prompt: s.wish.said.join("\n").slice(0, 4000),
+    ...(s.sense ? { sense: s.sense } : {}),
     ...(s.found ? { found: { ...s.found, frames: at(s.found.frames) } } : {}),
   };
 }
@@ -103,6 +107,7 @@ export async function round(s: Session, ask: Ask, asked?: string) {
     wish,
     facts: s.facts,
     earlier: s.concepts.map((c) => c.concept),
+    ...(s.sense ? { sense: s.sense } : {}),
     ask,
   });
   const first = s.concepts.length + 1;
@@ -167,6 +172,7 @@ export async function pick(
     wish,
     facts: s.facts,
     from: numbers.map((n) => s.concepts.find((c) => c.n === n)!.concept),
+    ...(s.sense ? { sense: s.sense } : {}),
     ask,
   });
   return {

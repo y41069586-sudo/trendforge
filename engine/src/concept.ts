@@ -1,3 +1,4 @@
+import { type Sense, sameShape, understoodFor } from "./mind.ts";
 import { z } from "zod";
 import { loadAbilities } from "./abilities.ts";
 import { verdictsFor } from "./bar.ts";
@@ -158,7 +159,24 @@ export const Concept = z.strictObject({
     )
     .min(1)
     .max(14),
+  ours: z
+    .array(
+      z.strictObject({
+        what: line(20, 300),
+        because: line(10, 400),
+        by: z.array(z.string()).max(5),
+      }),
+    )
+    .max(6)
+    .optional()
+    .describe("What the studio added after playing it in its mind"),
 });
+/** What a designer fills in. Additions come later and from somebody else. */
+const asked = () => {
+  const schema = z.toJSONSchema(Concept, { io: "input" });
+  delete schema.properties?.ours;
+  return schema;
+};
 export type Concept = z.infer<typeof Concept>;
 
 /** What makes a good game. Designers, critics and human testers share it. */
@@ -305,6 +323,18 @@ export function limits({ said, named }: Wish) {
     calm: calm && !fear,
     players,
   };
+}
+
+/** Words of a text the customer said no to. */
+export function touches(text: string, wish: Wish) {
+  const l = limits(wish);
+  const used = terms(text).want;
+  return [
+    ...l.no.flatMap((no) => used.filter((w) => same(no, w) >= 0.6)),
+    ...(l.noShop ? used.filter((w) => forShop.test(w)) : []),
+    ...(l.noFight ? used.filter((w) => forFight.test(w)) : []),
+    ...(l.noFear ? used.filter((w) => forFear.test(w)) : []),
+  ].filter((w, i, all) => all.indexOf(w) === i);
 }
 
 /** Phrases that sound like a game and say nothing. */
@@ -557,6 +587,7 @@ export function reviewConcepts(
       ])
         findings.push(`Concept ${i + 1}: ${f}`);
     });
+    findings.push(...sameShape(concepts.map((c) => c.round)));
     if (new Set(concepts.map((c) => c.law?.spark)).size < size)
       findings.push("law.spark: every concept grows from another spark");
   }
@@ -682,6 +713,8 @@ export function conceptRequest(
     replace?: { concept: Concept; because: string; better: string };
     /** Rules of their own, found before. Each concept grows from one of them. */
     sparks?: Spark[];
+    /** What the wish means, thought through before. */
+    sense?: Sense;
     last?: { answer: unknown; findings: string[] };
   },
 ) {
@@ -702,6 +735,12 @@ export function conceptRequest(
             "Every concept grows from another one of sparks and says so in law. Its rule comes first, then everything follows from it: what the hands do, what goes wrong, what one wins, what one hears, where the light is. Leave out whatever does not follow. If a spark breaks while you build on it, make its rule simpler, never add a second one.",
         }
       : {}),
+    ...(o.sense
+      ? {
+          ...understoodFor(o.sense),
+          mind: "The concept has to give the fantasy with full weight and never become the dull version. Follow the body into every consequence: ground, camera, others, what breaks. Take different shapes for the three where that is possible. Add what makes it better although nobody asked, as long as it grows out of the wish: in wishes stands what the customer said, everything else is your work and you answer for it.",
+        }
+      : {}),
     ...forWhom(wish),
     ...(o.from ? { from: o.from } : {}),
     ...(o.replace ? { struck: o.replace } : {}),
@@ -718,28 +757,37 @@ export function conceptRequest(
     ...(o.facts ? { facts: o.facts } : {}),
     goodGame,
     never,
-    learned: verdictsFor("concept"),
+    learned: verdictsFor("concept", wish.said.join(" ")),
     ...craftFor("concept", wish.said),
     rules,
     buildingBlocks: buildingBlocks(),
     ...(o.last ?? {}),
     answer: `{"concepts": [exactly ${o.size}]}`,
-    schema: z.toJSONSchema(Concept, { io: "input" }),
+    schema: asked(),
   };
 }
 export function critiqueRequest(
   wish: Wish,
   concepts: Concept[],
   last?: { answer: unknown; findings: string[] },
+  sense?: Sense,
 ) {
   return {
     task: "You did not invent these. Judge each concept against every point like somebody who has watched a hundred games fail. Say what a player would do and feel, not what is written. Where a concept has a law, take its rule away in your head: if the same game is still there, the rule is paint, and share is weak. If a player would need it explained, first-minute is weak. Then strike the weakest and say what its replacement has to do better. The customer reads your reasons beside the concepts, so write them in their language.",
     customer: wish.said,
+    ...(sense
+      ? {
+          fantasy: sense.fantasy,
+          body: sense.body,
+          dull: sense.dull,
+          ask: "Does one really get the fantasy, or a usual game with its name on it? Would the third visit differ from the first, and because of what? Is every part there because it makes this game better, or because games have it? again is weak if the same things happen in the same order each time.",
+        }
+      : {}),
     ...forWhom(wish),
     concepts: concepts.map((c, i) => ({ n: i + 1, ...c })),
     goodGame,
     never,
-    learned: verdictsFor("concept"),
+    learned: verdictsFor("concept", JSON.stringify([wish.said, concepts])),
     ...craftFor("concept", wish.said),
     ...(last ?? {}),
     schema: z.toJSONSchema(Critique, { io: "input" }),
@@ -747,7 +795,7 @@ export function critiqueRequest(
 }
 
 export type Ask = (
-  agent: "concept-designer" | "concept-critic" | "researcher",
+  agent: "concept-designer" | "concept-critic" | "researcher" | "thinker",
   data: unknown,
 ) => Promise<unknown>;
 export const maxAnswers = 4;
@@ -780,9 +828,10 @@ export async function propose(o: {
   wish: Wish;
   facts?: Facts;
   earlier?: Concept[];
+  sense?: Sense;
   ask: Ask;
 }): Promise<Round> {
-  const { wish, facts, earlier = [], ask } = o;
+  const { wish, facts, earlier = [], sense, ask } = o;
   const refused: string[][] = [];
   // Whoever starts with whole concepts writes the ones everybody thinks of.
   const found = await until(
@@ -792,6 +841,7 @@ export async function propose(o: {
         sparkRequest(wish, {
           facts,
           earlier: earlier.map(({ title, special }) => ({ title, special })),
+          ...(sense ? { sense } : {}),
           last,
         }),
       ),
@@ -803,7 +853,7 @@ export async function propose(o: {
     (last) =>
       ask(
         "concept-designer",
-        conceptRequest(wish, { size: 3, facts, earlier, sparks, last }),
+        conceptRequest(wish, { size: 3, facts, earlier, sparks, sense, last }),
       ),
     (a) => reviewConcepts(a, wish, 3, earlier, sparks),
     refused,
@@ -814,7 +864,8 @@ export async function propose(o: {
     );
   const concepts = first.concepts;
   const judged = await until(
-    (last) => ask("concept-critic", critiqueRequest(wish, concepts, last)),
+    (last) =>
+      ask("concept-critic", critiqueRequest(wish, concepts, last, sense)),
     (answer) => reviewCritique(answer, wish),
     refused,
   );
@@ -847,6 +898,7 @@ export async function propose(o: {
             better: critique.better,
           },
           sparks: left,
+          sense,
           last,
         }),
       ),
@@ -876,6 +928,7 @@ export async function rework(o: {
   wish: Wish;
   facts?: Facts;
   from: Concept[];
+  sense?: Sense;
   ask: Ask;
 }): Promise<Round> {
   const refused: string[][] = [];
@@ -887,6 +940,7 @@ export async function rework(o: {
           size: 1,
           facts: o.facts,
           from: o.from,
+          sense: o.sense,
           last,
         }),
       ),

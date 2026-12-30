@@ -155,6 +155,29 @@ export const barRule =
 
 const parts = ["concept", "map", "things", "critic"] as const;
 type Part = (typeof parts)[number];
+/**
+ * What kind of thing a game has in it. A rule about corridors is no help for an
+ * open field, and forty such rules bury the three that matter.
+ */
+const situations = {
+  fear: /horror|scar[yi]|creepy|grusel|angst|haunt|spuk|monster|verfolg|npc\/hunter|jumpscare/i,
+  night: /\bnight|nacht|dusk|dämmer|midnight|dark|dunkel|storm|sturm|gewitter/i,
+  indoors:
+    /indoor|\broom|zimmer|\bhouse|haus(?!en)|hotel|hospital|kranken|küche|kitchen|school|schule|castle|schloss|cabin|kabine|shop floor|restaurant|office|büro/i,
+  ride: /cockpit|pilot|\bfly|flieg|flug|plane|\bcar\b|\bauto(?!m)|truck|laster|\btrain|\bzug\b|\bboat|boot\b|ship|schiff|submarine|vehicle|driv(?:e|ing)|fahr/i,
+  build: /build|\bbau|castle|tycoon|\bplot|burg|stadt|city|village|dorf/i,
+  story: /story|geschichte|chapter|kapitel|ending|\bende/i,
+  scene: /fx\/scenes|camera\/sequence|cutscene|film/i,
+  timing: /rhythm|rhythmus|timing|\bbeat|takt|in time/i,
+  food: /cook|koch|food|essen|kitchen|küche|restaurant|café|cafe|tea|suppe|soup/i,
+  "first-person":
+    /first[- ]person|"first"|\begos?\b|ego[- ]?(?:sicht|perspektive)|own eyes|eigenen augen|player\/hands/i,
+} as const;
+type Situation = keyof typeof situations;
+const kinds = Object.keys(situations) as [Situation, ...Situation[]];
+/** Which of them a text about a game speaks of. */
+export const situationsOf = (text: string) =>
+  kinds.filter((k) => situations[k].test(text));
 const Verdicts = z.strictObject({
   note: z.string(),
   verdicts: z
@@ -165,6 +188,8 @@ const Verdicts = z.strictObject({
         said: z.string().min(10),
         rule: z.string().min(20).max(400),
         for: z.array(z.enum(parts)).min(1),
+        /** Only where a game has one of these in it. Without it: always. */
+        when: z.array(z.enum(kinds)).min(1).optional(),
         /** Title of the test that is red where this happens again, if it can be measured. */
         check: z.string().min(10).optional(),
       }),
@@ -177,5 +202,14 @@ export const verdicts = Verdicts.parse(
     readFileSync(new URL("../research/verdicts.json", import.meta.url), "utf8"),
   ),
 ).verdicts;
-export const verdictsFor = (part: Part) =>
-  verdicts.filter((v) => v.for.includes(part)).map((v) => v.rule);
+/** The rules for one role, with a text about the game only those that concern it. */
+export function verdictsFor(part: Part, about?: string) {
+  const has = about === undefined ? kinds : situationsOf(about);
+  return verdicts
+    .filter(
+      (v) =>
+        v.for.includes(part) &&
+        (!v.when || v.when.some((w) => has.includes(w))),
+    )
+    .map((v) => v.rule);
+}

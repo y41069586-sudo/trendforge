@@ -558,7 +558,7 @@ export const figuresRequest = (
     "Customer wishes win over everything, also style words like scary, cute or serious.",
   ],
   how: figureHow,
-  learned: verdictsFor("things"),
+  learned: verdictsFor("things", JSON.stringify([o.said, o.idea])),
   ...craftFor("things", o.said),
   example: figureExample,
   ...(last ? { answer: last.answer, findings: last.findings } : {}),

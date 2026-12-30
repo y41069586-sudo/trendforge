@@ -126,7 +126,25 @@ test("every criticism is a rule for somebody and names no studied game", () => {
     conceptRequest(wish, { size: 3 }),
     critiqueRequest(wish, []),
   ])
-    assert.deepEqual(request.learned, verdictsFor("concept"));
+    assert.deepEqual(
+      request.learned,
+      verdictsFor("concept", wish.said.join(" ")),
+    );
+  // What holds for every game always comes along, what somebody said about a
+  // dark house only where it is dark. Nothing is lost, only not in the way.
+  const always = verdicts.filter((v) => v.for.includes("concept") && !v.when);
+  const paper = conceptRequest(wish, { size: 3 }).learned;
+  assert.ok(always.length >= 2);
+  for (const v of always) assert.ok(paper.includes(v.rule), v.id);
+  const fear = verdicts.filter(
+    (v) => v.for.includes("concept") && v.when?.includes("fear"),
+  );
+  assert.ok(fear.length);
+  const dark = conceptRequest(
+    { said: ["A horror house at night"] },
+    { size: 3 },
+  ).learned;
+  for (const v of fear) assert.ok(dark.includes(v.rule), v.id);
   assert.ok(verdictsFor("concept").length >= 2);
 });
 

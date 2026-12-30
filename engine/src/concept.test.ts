@@ -67,7 +67,7 @@ const law = (spark: number, rule: string, c: Concept) =>
       without: "Ein Lauf durch eine Küche, den es schon oft gibt.",
     };
     x.round = {
-      shape: "tower",
+      shape: (["tower", "brawl", "rounds"] as const)[spark - 1],
       minutes: 4,
       goes: "Die Küche wird neu gestapelt, alle klettern los, wer oben ist, dreht die Uhr schneller.",
       dealt: [
@@ -455,6 +455,12 @@ test("a concept without a round that comes back is refused", () => {
   assert.match(
     round((r) => void (r.shape = "story")),
     /nobody asked for a story/,
+  );
+  // Three towers are one game in three colours, however different they sound.
+  const tower = (c: Concept) => but(c, (x) => void (x.round!.shape = "tower"));
+  assert.match(
+    see(tower(lawClimb), tower(lawHand), tower(lawStruck)),
+    /all of them are "tower"/,
   );
   assert.match(
     round((r) => void r.dealt.pop()),

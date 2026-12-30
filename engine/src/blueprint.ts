@@ -1,3 +1,4 @@
+import { type Need, type Sense, mindFor } from "./mind.ts";
 import { stiff } from "./arranged.ts";
 import { dead, enliven, hollow, type Answers } from "./inside.ts";
 import {
@@ -174,6 +175,12 @@ export function pointsOf(c: Concept): Record<string, string> {
     ...Object.fromEntries(c.distance.fresh.map((f, i) => [`fresh${i + 1}`, f])),
     ...Object.fromEntries(
       c.wishes.map((w, i) => [`wish${i + 1}`, `${w.wish}: ${w.how}`]),
+    ),
+    ...Object.fromEntries(
+      (c.ours ?? []).map((x, i) => [
+        `ours${i + 1}`,
+        `${x.what} (${x.because})`,
+      ]),
     ),
   };
 }
@@ -905,9 +912,10 @@ export function reviewVerdict(
 
 const rules = [
   "You lead a small, very good studio. The concept is decided and the customer loves it. Your work is that nothing of it gets lost on the way into the game.",
-  "Name the point of the concept each decision serves. If you cannot, leave the thing out: no coins, shop, goals or events only because games usually have them.",
+  "Name the point of the concept each decision serves. Points called wish are what the customer said and are fixed. All others are the work of this studio, points called ours were added after playing the concept in the mind: reach what they are for, another way there is welcome.",
+  "What makes a point stronger may be added without being asked: how people see it, how it answers, who is around, what it leads to. Say in because what the player gets from it. What is there only because games usually have it goes, whether it is a coin, a shop, an event or a crowd.",
   "Build special and core first and most carefully. special needs a scenario that shows it in the running game.",
-  "The engine does not add anything you did not name.",
+  "Nobody adds anything after you. What you do not name will not be there, also what seems obvious to you.",
   "Take what the library has with its real config. What is missing is written as an ability by a colleague who does not know the concept as well as you: describe it exactly, without names or places of this game, so it fits other games too. What only this game has goes into tune.",
   "If the idea says who one IS (an ant, a shark, a toaster), player/creature is in systems with that model, its limbs named as far as they are known. Everybody sees and plays the creature, never a Roblox figure in its place.",
   "motion comes before anything is drawn: watch the real thing in your mind, foot by foot, and go one step further than walking. How does it set off, get round, stop, what does a load, a slope or a wall do to it, where does it fail and how does one see that coming? What only slides along or tramples on the spot looks broken, however good its model is.",
@@ -926,7 +934,10 @@ export function blueprintRequest(
   o: {
     last?: Last;
     lost?: { blueprint: Blueprint; findings: string[] };
-  } & Pick<Studio, "stage" | "core" | "found" | "sheet" | "steps"> = {},
+  } & Pick<
+    Studio,
+    "stage" | "core" | "found" | "sheet" | "steps" | "sense" | "needs"
+  > = {},
 ) {
   const first = (s: string) => s.split(/(?<=\.) /)[0];
   return {
@@ -960,6 +971,7 @@ export function blueprintRequest(
       ...(o.stage !== "core" && wantsStory(said) ? storyRules : []),
     ],
     ...craftFor("lead", said, doneIn(concept)),
+    ...mindFor(o, "lead"),
     ...(o.steps ? { steps: o.steps } : {}),
     ...(o.found ? { found: readingOf(o.found) } : {}),
     ...(o.core ? { core: { blueprint: o.core.blueprint } } : {}),
@@ -998,11 +1010,12 @@ function levelRequest(
   bar?: Bar,
   said: string[] = [],
   steps: Card[] = [],
+  mind: Pick<Studio, "sense" | "needs"> = {},
 ) {
   return {
     task: last
       ? "Correct the map. Keep what works and change what the findings name. Return only that as change: models by name, rooms and zones as a whole by id and name, other fields under site and world. New models may be left out, you are asked for them."
-      : "Draw the map of this concept as world.site: rooms are plain yards with an area, routes carry the ways. It is a real place somebody designed, not areas on a lawn. One landmark is seen from the start, the ground is calm, colour lies on what matters, very large things stand at the edge, whole groups of things belong together. Models are built for this game from 15 to 80 layered parts and placed by hand with set. A map can be full and still look empty: every thing shows what it is for and somebody could use it.",
+      : "Draw the map of this concept as world.site: rooms are plain yards with an area, routes carry the ways. It is a place somebody made to be played in, not areas on a lawn: every way, height, gap and corner is there for something players do. One landmark is seen from the start, the ground is calm, colour lies on what matters, very large things stand at the edge, whole groups of things belong together. Models are built for this game from 15 to 80 layered parts and placed by hand with set. A map can be full and still look empty: every thing shows what it is for and somebody could use it.",
     draw: b.ground.from === "own" ? b.ground.draw : b.ground.sentence,
     look: c.look,
     start: c.start,
@@ -1027,8 +1040,9 @@ function levelRequest(
           })),
         }
       : {}),
-    learned: verdictsFor("map"),
+    learned: verdictsFor("map", [...said, JSON.stringify(c)].join(" ")),
     ...craftFor("map", said, doneIn(c)),
+    ...mindFor(mind, "map"),
     ...hitsOf(bar),
     how: [
       ...("sheet" in c.look ? sheetHow : []),
@@ -1099,7 +1113,7 @@ function thingsRequest(
     ...wanted,
     ...(b.motion?.length ? { motion: b.motion } : {}),
     alsoThere: drawn,
-    learned: verdictsFor("things"),
+    learned: verdictsFor("things", [...said, JSON.stringify(c)].join(" ")),
     ...craftFor("things", said),
     ...hitsOf(bar),
     how: [
@@ -1197,6 +1211,10 @@ export type Studio = {
   said: string[];
   /** What reading real games of this exact kind found out. */
   found?: Findings;
+  /** What the wish means, thought through before the concept. */
+  sense?: Sense;
+  /** What this game lives from, after somebody played it in their mind. */
+  needs?: Need[];
   /** The one page everybody works from. */
   sheet?: StyleSheet;
   /** How the games made so far look. Left out, all of them are read. */
@@ -1218,6 +1236,7 @@ export type Studio = {
     role:
       | "stylist"
       | "lead"
+      | "guest"
       | "level-builder"
       | "reader"
       | "inventor"
@@ -1321,7 +1340,7 @@ async function drawMap(
   for (let i = 0; i < maxDrafts; i++) {
     const answer = (await o.ask(
       "level-builder",
-      levelRequest(dressed(o), b, ways, last, o.bar, o.said, o.steps?.steps),
+      levelRequest(dressed(o), b, ways, last, o.bar, o.said, o.steps?.steps, o),
     )) as { world?: unknown; change?: unknown };
     // Asked again with its own short words. Unpacked kits are thousands of lines.
     let drawn = answer.world;
@@ -1609,6 +1628,7 @@ export async function designGame(
       ...(o.core ? { core: { blueprint: o.core.blueprint } } : {}),
       sheet: pageOf(o.sheet),
       ...(o.found ? { found: readingOf(o.found) } : {}),
+      ...mindFor(o, "steps"),
       ask: o.ask,
       until,
     });
@@ -1628,6 +1648,8 @@ export async function designGame(
           core: o.core,
           sheet: o.sheet,
           steps: o.steps,
+          sense: o.sense,
+          needs: o.needs,
           ...(before && !last
             ? {
                 lost: {

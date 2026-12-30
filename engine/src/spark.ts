@@ -1,3 +1,4 @@
+import type { Sense } from "./mind.ts";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { same, terms, thinking } from "./brain.ts";
@@ -244,6 +245,7 @@ export function sparkRequest(
   o: {
     facts?: unknown;
     earlier?: { title: string; special: string }[];
+    sense?: Pick<Sense, "fantasy" | "body" | "hands" | "against" | "dull">;
     last?: { answer: unknown; findings: string[] };
   } = {},
 ) {
@@ -264,6 +266,18 @@ export function sparkRequest(
       "moves show how games became one of a kind. Take the way of thinking, never the game it came from. Their number of players does not prove that this is the reason.",
     ],
     moves: moves.map(({ id, move, why }) => ({ id, move, why })),
+    ...(o.sense
+      ? {
+          understood: {
+            use: "What the wish means. A rule that takes the fantasy away or that works as well with another hero is out.",
+            fantasy: o.sense.fantasy,
+            body: o.sense.body,
+            hands: o.sense.hands,
+            against: o.sense.against,
+            dull: o.sense.dull,
+          },
+        }
+      : {}),
     ...(o.facts ? { facts: o.facts } : {}),
     ...(o.earlier?.length ? { alreadyShown: o.earlier } : {}),
     ...(o.last ?? {}),

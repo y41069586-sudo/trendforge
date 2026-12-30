@@ -511,7 +511,7 @@ export async function workbench(o: Desk, start: GameSpec) {
           : `Round ${round} of at most ${rounds}. Work on the game with small steps.`,
         rules,
         ...craftFor("critic", o.said, o.does),
-        learned: verdictsFor("critic"),
+        learned: verdictsFor("critic", [...o.said, o.idea].join(" ")),
         idea: o.idea,
         ...(o.sheet ? { sheet: o.sheet } : {}),
         ...(o.wanted?.length ? { wanted: o.wanted } : {}),

@@ -56,6 +56,7 @@ import { direction, specialty } from "./direction.ts";
 import { reviewExperience } from "./experience-review.ts";
 import { adopt, measureWorld, readScene } from "./measure.ts";
 import { pictures } from "./world-pictures.ts";
+import { type Sense, walkThrough } from "./mind.ts";
 import type { Findings } from "./research.ts";
 import { canSee, afterLook, photograph, shotsOf, type Looked } from "./eyes.ts";
 import { held } from "./bets.ts";
@@ -229,6 +230,8 @@ export type Options = {
   sheet?: StyleSheet;
   /** What reading real games of this kind found out. */
   found?: Findings;
+  /** What the wish means, thought through before the concept. */
+  sense?: Sense;
   onStage?: (stage: string) => void;
 };
 type BuildRequest = z.output<typeof Request>;
@@ -834,6 +837,7 @@ export async function generate(
           "welcomer",
           "resident",
           "listener",
+          "guest",
           "tinker",
           "viewer",
           "judge",
@@ -893,6 +897,7 @@ export async function generate(
     core: options.core,
     sheet: options.core?.sheet ?? options.sheet,
     found: options.found,
+    sense: options.sense,
     said: [asked.prompt],
     folder: join(skills, "abilities"),
     dir,
@@ -1050,6 +1055,21 @@ export async function generate(
     );
     save("estimate.json", estimateBeforeBuild);
     if (studio) {
+      // Somebody who did not invent it plays it in their mind. A core is one
+      // action, what is around it is thought of when it carries.
+      if (studio.stage !== "core" && studio.sense && !studio.concept.ours) {
+        const { concept: whole, walk } = await walkThrough({
+          concept: studio.concept,
+          said: studio.said,
+          sense: studio.sense,
+          ask: (data) => ask("guest", data),
+          until,
+        });
+        studio.concept = whole;
+        studio.needs = walk.needs;
+        save("walk.json", walk);
+        save("concept.json", whole);
+      }
       // Good games of this kind are looked at before anything is drawn.
       if (canSee())
         studio.bar = await local("bar", () =>

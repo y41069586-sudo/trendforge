@@ -486,7 +486,10 @@ export function changeRequest(game: Game, { spec, numbers }: State, r: Round_) {
       : "Answer the wish of the customer about their game.",
     rules,
     ...craftForChange(game.said),
-    learned: verdictsFor("critic"),
+    learned: verdictsFor(
+      "critic",
+      [...game.said, ...spec.systems.map((s) => s.id)].join(" "),
+    ),
     game: outline(spec),
     measures: measures(spec, numbers),
     pictures: shotsOf(spec).map((s) => `${s.name}: ${s.shows}`),

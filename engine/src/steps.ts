@@ -445,6 +445,8 @@ export async function writeSteps(o: {
   sheet?: unknown;
   /** What was read about real games of this kind. */
   found?: unknown;
+  /** What this game lives from and how such things are made. */
+  mind?: unknown;
   ask: Ask;
   until: Until;
 }): Promise<Steps & { retold: Retold }> {
@@ -453,6 +455,7 @@ export async function writeSteps(o: {
     concept: o.concept,
     ...(o.sheet ? { sheet: o.sheet } : {}),
     ...(o.found ? { found: o.found } : {}),
+    ...(o.mind ? { mind: o.mind } : {}),
     ...(o.core ? { core: o.core } : {}),
   };
   const { frame } = await o.until(

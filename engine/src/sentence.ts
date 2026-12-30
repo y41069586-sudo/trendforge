@@ -14,7 +14,7 @@ import { canSee, openEyes } from "./eyes.ts";
 import type { Model } from "./llm.ts";
 import { meter } from "./meter.ts";
 import { generate, Request } from "./pipeline.ts";
-import { prepare, type Looking } from "./prepare.ts";
+import { prepare, type Looking, type Prepared } from "./prepare.ts";
 import { languageOf } from "./interview.ts";
 import { readingOf, research, type AskResearch } from "./research.ts";
 import type { Fetch } from "./study.ts";
@@ -27,6 +27,8 @@ import {
   type Talk,
 } from "./talk.ts";
 import { conceptFacts, round, store, type Session } from "./session.ts";
+import { makeSense, playedAlike, type Sense } from "./mind.ts";
+import { lessonsFor } from "./brain.ts";
 
 type Options = Parameters<typeof generate>[1] & object;
 type Costs = Parameters<NonNullable<Options["onCost"]>>[0];
@@ -101,6 +103,24 @@ export async function understand(
   storeTalk(dir, talk);
   return talk;
 }
+/**
+ * Real games to learn from: the one that was named, then those that are played
+ * like this wish. A game that only shares a word with it teaches the wrong thing.
+ */
+export function likeThis(
+  prepared: Pick<Prepared, "relatives" | "reference">,
+  sense: Sense,
+) {
+  const named = prepared.reference ? prepared.relatives.slice(0, 1) : [];
+  const near = prepared.relatives.filter(
+    (r) => !named.includes(r) && r.game.record.acts.includes(sense.acts[0]),
+  );
+  const alike = playedAlike(sense);
+  const all = [...named, ...near.slice(0, 2), ...alike];
+  return lessonsFor(
+    all.filter((r, i) => all.findIndex((x) => x.game === r.game) === i),
+  );
+}
 /** An idea in one sentence becomes a chosen concept. */
 export async function conceive(
   idea: string,
@@ -112,21 +132,33 @@ export async function conceive(
 ): Promise<Session> {
   const prepared = await prepare(idea, look);
   const { findings } = talk ?? {};
-  const facts = conceptFacts(prepared);
+  const wish = {
+    // Answers to a talk are sentences of the customer like the first one.
+    said: [prepared.asked || idea, ...(talk ? said(talk).slice(1) : [])],
+    ...(prepared.reference ? { named: prepared.reference.title } : {}),
+  };
+  const found = findings && readingOf(findings);
+  const { sense, refused } = await makeSense(
+    wish,
+    (data) => ask("thinker", data),
+    found,
+  );
+  const facts = {
+    ...conceptFacts(prepared),
+    // Words say what a game is about, the meaning says how it is played.
+    ...(sense ? { studied: likeThis(prepared, sense) } : {}),
+  };
   const session = await round(
     {
       idea,
       ...(look.answers ? { answers: look.answers } : {}),
-      wish: {
-        // Answers to a talk are sentences of the customer like the first one.
-        said: [prepared.asked || idea, ...(talk ? said(talk).slice(1) : [])],
-        ...(prepared.reference ? { named: prepared.reference.title } : {}),
-      },
-      facts: findings ? { ...facts, found: readingOf(findings) } : facts,
+      wish,
+      facts: found ? { ...facts, found } : facts,
       ...(findings ? { found: findings } : {}),
+      ...(sense ? { sense } : {}),
       concepts: [],
       critiques: [],
-      refused: [],
+      refused,
     },
     ask,
   );
@@ -248,6 +280,7 @@ export async function buildSentence(
         ...options,
         look: undefined,
         found: session.found,
+        sense: session.sense,
         specialists: true,
         concept,
         ...extra,

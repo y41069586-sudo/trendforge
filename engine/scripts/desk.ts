@@ -179,7 +179,11 @@ async function main(args: string[]) {
           model: desk(box, note),
           specialists: true,
           ...(chosen
-            ? { concept: chosen.concept, found: chosen.found }
+            ? {
+                concept: chosen.concept,
+                found: chosen.found,
+                sense: chosen.sense,
+              }
             : { look: {} }),
           ...(v.core ? { stage: "core" as const } : {}),
           ...(v.on ? { core: coreOf(resolve(v.on)) } : {}),

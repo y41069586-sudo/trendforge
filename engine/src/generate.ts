@@ -81,6 +81,7 @@ if (v.estimate) {
     specialists: true,
     concept: chosen?.concept,
     found: chosen?.found,
+    sense: chosen?.sense,
     visual: v.visual,
     ...(looks ? { look: { answers } } : {}),
     ...(v.ask && v.paid ? { reply: replyHere } : {}),
