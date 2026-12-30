@@ -63,6 +63,11 @@ end
 function S:Push(key: string, effect: any?)
 	effects[key] = effect
 end
+-- What the game itself has to say on the card at the end of a flight (who came home,
+-- how often it was hit) and the stars it costs. Nil takes a line back.
+function S:Note(key: string, text: string?, cost: number?)
+	S.notes[key] = if text then { text = text, cost = math.max(0, cost or 0) } else nil
+end
 -- Something hits it from one side, everybody feels that at once.
 function S:Kick(degrees: number)
 	local f = S.fly
@@ -147,6 +152,7 @@ local function onward()
 	end
 end
 local function begin()
+	S.notes = {}
 	local n = #S.cfg.goals
 	local goal = S.cfg.goals[S.flight % n + 1]
 	S.goalInfo = goal
@@ -277,8 +283,18 @@ local function finish(crashed: boolean)
 	for _, l in S.cfg.loose do
 		table.insert(list, { name = l.name, model = l.model, left = not gone[l.model] })
 	end
+	local notes, cost = {}, 0
+	for _, note in S.notes do
+		table.insert(notes, note.text)
+		cost += note.cost
+	end
+	table.sort(notes)
+	S.notes = {}
+	local stars = S.rules.stars(touch, S:Whole(), reached)
 	local report = {
-		stars = if crashed then 0 else S.rules.stars(touch, S:Whole(), reached),
+		-- Whoever arrives keeps one.
+		stars = if crashed then 0 else math.max(math.min(stars, 1), stars - cost),
+		notes = notes,
 		crashed = crashed,
 		reached = reached,
 		place = if touch and touch.name ~= "" then touch.name elseif strip then strip.name else "the middle of nowhere",
@@ -850,6 +866,7 @@ function S:Jam(what: string, on: boolean)
 end
 
 function S:Init(cfg: any, ctx: any)
+	S.notes = {}
 	S.cfg = setmetatable({ gravity = 32 }, { __index = cfg })
 	S.rules = ctx.shared["vehicle/deck"]
 	S.net = ctx.systems["core/net"]

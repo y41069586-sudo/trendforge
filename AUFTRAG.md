@@ -10,12 +10,12 @@ Lies zuerst `UEBERGABE.md`, dann `CLAUDE.md`, dann in `PLAN.md` nur Kapitel 6 un
 - [x] **B** Modelle, die in Roblox wirklich ankommen (27.12., Bilder `engine/bilder/auftrag-b/`, Upload ist vorbereitet und wartet auf die Freigabe, in Roblox ungesehen)
 - [x] **C** KI und Engine als Team (27.12., Bautagebuch `engine/bilder/auftrag-c/bautagebuch.md`)
 - [x] **D** Recherche und Fragen (27.12., zehn Sätze in `engine/concepts/fragen/`, Website-Weg lokal im Browser geprüft, ohne bezahltes Modell)
-- [ ] **E** Design
+- [x] **E** Design (30.12., Bild `engine/bilder/auftrag-e/drei-spiele-nebeneinander.jpg`: Freizeitpark, Restaurant und Ameise mit je eigenem Stil, in Roblox ungesehen)
 - [x] **F** Der Kern und sein Tor (28.12., Bericht `engine/bilder/tor/bericht.md`: Horror-Kern 7 von 7, Pilot-Kern nach sechs Runden 6 von 7, in Roblox ungesehen)
 - [x] **G** Jeder Schritt ist ausgearbeitet
 - [x] **H** Alles hat ein Innenleben (28.12., Bild `engine/bilder/auftrag-h/`: Auto und Flugzeug vorher und nachher, in Roblox ungesehen)
-- [ ] **I** Licht und Ton
-- [ ] **J** Laden, Lobby und die ersten zwei Minuten
+- [x] **I** Licht und Ton (30.12.: „Find 3 fuses in the dark“ fällt durch, jedes Spiel hat eigene Klänge. **Ungehört**: Seite zum Anhören `engine/bilder/auftrag-i/anhoeren.html`, das Hochladen zu Roblox wartet auf die Freigabe)
+- [x] **J** Laden, Lobby und die ersten zwei Minuten (30.12., Bild `engine/bilder/auftrag-j/fuenf-ladebilder-und-starts.jpg`, in Roblox ungesehen)
 - [x] **K** Ausbau ohne neuen Prompt (29.12.: Freizeitpark, Restaurant und Ameise sind aus je einem Satz mit Anfang, Mitte und Ende fertig geworden, in Roblox ungesehen)
 - [x] **L** Sie lernt aus jedem Fehler (Regeln mit eigener Prüfung in `verdicts.json`, drei Zeilen je Bau in `engine/concepts/beweis/gelernt.md`)
 - [ ] **Beweis:** vier Spiele aus je einem Satz, vier unabhängige Kritiker

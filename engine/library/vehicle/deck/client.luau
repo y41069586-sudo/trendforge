@@ -370,7 +370,10 @@ local function show(r: any)
 		table.insert(list, { part = p.part, home = p.home, clear = p.clear, gone = gone[p.model] })
 	end
 	ui.home.Draw(list, table.concat(names, " "))
-	ui.lost.Text = if #names == 0 then "Every part came home." else `{r.whole}% came home. Lost on the way:\n` .. table.concat(names, "\n")
+	-- What the game itself counts comes first, the parts below it.
+	local said = table.concat(r.notes or {}, "\n")
+	local parts = if #names == 0 then "No part is missing." else `{r.whole}% of the plane is left. Lost on the way:\n` .. table.concat(names, "\n")
+	ui.lost.Text = if said == "" then parts else said .. "\n" .. parts
 	ui.card.Visible = true
 	S.style:Pop(ui.card, 1.1)
 	if S.feel then

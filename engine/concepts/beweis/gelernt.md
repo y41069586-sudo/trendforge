@@ -80,3 +80,6 @@ Drei Zeilen je Bau. Jede Zeile gilt für alle Spiele, nicht für das eine.
 - Der Balken links oben nennt, was man als Nächstes bekommt und wie weit es ist. Vorher trug man Sachen, ohne zu wissen, wofür.
 - Lampen, Rücken und getragene Dinge stehen der Kamera nicht mehr im Weg, auch nicht im gemeinsamen Moment am Tisch.
 - Wer allein ist und Hilfe ruft, schafft es ohne den perfekten Takt. Der Test-Spieler hing vorher mehr als eine Minute fest.
+- Wer etwas tun soll, sieht jetzt an derselben Stelle Pfeil, Taste und Worte. Vorher hielt ein Zettel neben dem Sitz die Taste den ganzen Flug über besetzt.
+- Aufträge, die noch offen sind, kommen auch in ruhigen Spielen wieder. Vorher verschwanden sie nach fünf Sekunden für immer.
+- Ein Gewitter regnet und schließt den Himmel, ein Felsen im Meer ist nasser Stein. Vorher war beides grün und blau.

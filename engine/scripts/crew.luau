@@ -82,7 +82,12 @@ return function(world: any, r: any)
 			lever(p, "flaps", if near then 1 else 0)
 			local quick = if near then c.stall * 1.32 else c.cruise * (if climb > 6 then 1.2 else 0.92)
 			lever(p, "throttle", math.clamp(math.round((0.55 + (quick - f.vx) * 0.04) * 10) / 10, 0, 1))
-			local aim = math.clamp(-(f.side) * 0.12 - f.heading * 1.6, -22, 22)
+			-- A game may ask for a place beside the way, such as a gap in the clouds.
+			local root = world.game:GetService("ReplicatedStorage"):FindFirstChild("Trendforge")
+			local beside = tonumber(root and root:GetAttribute("SteerTo"))
+			local aim = if beside
+				then math.clamp((beside - f.side) * 0.55 - f.heading * 1.5, -38, 38)
+				else math.clamp(-(f.side) * 0.12 - f.heading * 1.6, -22, 22)
 			x = math.clamp((aim - f.roll) / 14, -1, 1)
 		end
 		x, y = math.round(x * 5) / 5, math.round(y * 5) / 5
@@ -90,6 +95,20 @@ return function(world: any, r: any)
 			stick = `{x} {y}`
 			world.tell(p, "stick", { x = x, y = y })
 		end
+	end
+	local function best(at: any): any
+		local found, reach = nil, 9
+		for _, prompt in world.prompts do
+			local part = prompt.Parent
+			-- Nobody with work to do sits down on a bench beside it.
+			if part and prompt.Enabled and part:IsA("BasePart") and (not part:IsA("Seat") or part == deck.wheel) then
+				local d = (part.Position - at).Magnitude
+				if d < reach then
+					found, reach = prompt, d
+				end
+			end
+		end
+		return found
 	end
 	-- Whoever flies: through the checklist, into the air, down for fuel, home. Alone
 	-- they leave the wheel for whatever breaks, with air below and nothing ahead.
@@ -154,6 +173,21 @@ return function(world: any, r: any)
 			end
 			crew.help(p, dt)
 		elseif seated then
+			-- One hand flies, the other does what the screen asks for within reach.
+			local ask = p:GetAttribute("FocusAt")
+			if mend and (holds[p] or ask and f.phase == "flying" and (ask - p.Character.PrimaryPart.Position).Magnitude < 9) then
+				local before = p:GetAttribute("GoalAt")
+				if not holds[p] then
+					local prompt = best(ask)
+					if prompt then
+						prompt.PromptButtonHoldBegan.fire(p)
+						holds[p] = { prompt = prompt, left = prompt.HoldDuration + 0.4 }
+					end
+				else
+					crew.help(p, dt)
+				end
+				p:SetAttribute("GoalAt", before)
+			end
 			crew.steer(p)
 		else
 			wheel()
@@ -163,20 +197,6 @@ return function(world: any, r: any)
 	function crew.fresh()
 		table.clear(sent)
 		stick = ""
-	end
-	local function best(at: any): any
-		local found, reach = nil, 9
-		for _, prompt in world.prompts do
-			local part = prompt.Parent
-			-- Nobody with work to do sits down on a bench beside it.
-			if part and prompt.Enabled and part:IsA("BasePart") and (not part:IsA("Seat") or part == deck.wheel) then
-				local d = (part.Position - at).Magnitude
-				if d < reach then
-					found, reach = prompt, d
-				end
-			end
-		end
-		return found
 	end
 	-- One step of somebody who does what the goal on the screen says.
 	function crew.help(p: any, dt: number, speed: number?): boolean

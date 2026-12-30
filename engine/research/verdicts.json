@@ -568,6 +568,27 @@
       "rule": "What the verb of the wish says is what players do. Who runs a place decides about it: what is offered, what it costs, what is bought next.",
       "for": ["concept", "critic"],
       "check": "who wants to run a place decides something in it"
+    },
+    {
+      "id": "one-key-one-wish",
+      "said": "It keeps telling me to push the fuse in, but the button on the screen says Read.",
+      "rule": "What the game asks for now has the mark, the key and the words on the same thing. A note or a chair beside it never takes the key away.",
+      "for": ["concept", "critic"],
+      "check": "one key, and what the game asks for gets it"
+    },
+    {
+      "id": "open-tasks-come-back",
+      "said": "For half a minute nobody told me what to do.",
+      "rule": "A task that is still open comes back by itself, also in a quiet game. Words name what one can read off, never a colour or a sign that is not there.",
+      "for": ["concept", "critic"],
+      "check": "an open task comes back in a quiet game"
+    },
+    {
+      "id": "the-place-looks-like-its-name",
+      "said": "The rock in the rising water was a wide green meadow, the storm had a blue sky.",
+      "rule": "A place looks like what people call it: a rock in the sea is bare wet stone with waves on both sides, a storm closes the sky and rains on every window.",
+      "for": ["map", "critic"],
+      "check": "a reef is bare rock with the sea close on both sides"
     }
   ]
 }
