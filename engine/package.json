@@ -10,6 +10,7 @@
     "remote": "node src/remote.ts",
     "night": "node src/night.ts",
     "studio": "node src/studio.ts",
+    "playtest": "node src/playtest.ts",
     "studio-check": "node scripts/studio-check.ts",
     "desk": "node scripts/desk.ts",
     "upload": "node scripts/upload.ts",
