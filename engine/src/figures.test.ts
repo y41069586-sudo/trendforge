@@ -98,6 +98,61 @@ test("a skin over rings knows its limits and has rough parts as a stand-in", () 
   assert.ok(far > 10, "The stand-in does not turn with the piece");
 });
 
+test("what lies in a bowl keeps its colour, it is not buried in it", (t) => {
+  const round = (at: number[], wide: number, color: string, cut = false) => ({
+    form: "ball",
+    at,
+    size: [wide, wide, wide],
+    color,
+    ...(cut ? { cut, melt: 0.01 } : {}),
+  });
+  const bowl = (hollow: boolean) =>
+    Recipe.parse({
+      stiff: true,
+      bones: { Body: { at: [0, 0, 0] } },
+      pieces: [
+        {
+          bone: "Body",
+          kind: "soft",
+          shapes: [
+            round([0, 2, 0], 4, "ffffff"),
+            ...(hollow
+              ? [
+                  round([0, 2, 0], 3.6, "ffffff", true),
+                  {
+                    form: "box",
+                    at: [0, 4, 0],
+                    size: [6, 4, 6],
+                    color: "ffffff",
+                    cut: true,
+                    melt: 0.01,
+                  },
+                ]
+              : []),
+          ],
+        },
+        {
+          bone: "Body",
+          kind: "soft",
+          material: "Fabric",
+          shapes: [round([0, 1.6, 0], 1, "ffc21a")],
+        },
+      ],
+    });
+  const made = sculptAll({ Bowl: bowl(true), Stone: bowl(false) });
+  if (made.missing) return t.skip("Blender is not installed here");
+  const red = (name: string) => {
+    const ball = unpack(made.figures[name]).meshes.find(
+      (m) => m.material === "Fabric",
+    )!;
+    const all = ball.color.filter((_, i) => i % 3 === 0);
+    return all.reduce((a, b) => a + b, 0) / all.length;
+  };
+  const inside = red("Bowl");
+  const buried = red("Stone");
+  assert.ok(inside > buried * 1.3, `${inside} in the bowl, ${buried} in stone`);
+});
+
 test("doors are real holes in a skin, panes are glass of their own", (t) => {
   const pane = {
     view: "side",

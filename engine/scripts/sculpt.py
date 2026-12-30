@@ -194,6 +194,16 @@ class Shape:
         return c[i] + (c[i + 1] - c[i]) * (t - i)[:, None]
 
 
+class Several:
+    """Bodies side by side, for the shadows they throw on each other."""
+
+    def __init__(self, bodies):
+        self.bodies = bodies
+
+    def far(self, p):
+        return np.minimum.reduce([b.far(p) for b in self.bodies])
+
+
 class Body:
     """Forms that melt into each other."""
 
@@ -1081,8 +1091,12 @@ def sculpt(recipe):
         for p in pieces:
             if p["kind"] in ("soft", "shell"):
                 p["tris"] = max(70, int(p.get("tris", 1500) * k))
-    everything = [s for p in pieces if p["kind"] == "soft" and p.get("material") != "Neon" for s in p["shapes"] if not s.get("cut")]
-    whole = Body([{**s, "melt": 0.05} for s in everything]) if everything else None
+    shades = [[{**s, "melt": s.get("melt", 0.05) if s.get("cut") else 0.05} for s in p["shapes"]] for p in pieces if p["kind"] == "soft" and p.get("material") != "Neon"]
+    # What is hollowed out stays a body of its own, or whatever lies in a bowl
+    # would count as buried and turn black.
+    solid = [s for f in shades if not any(s.get("cut") for s in f) for s in f]
+    hollow = [Body(f) for f in shades if any(s.get("cut") for s in f)]
+    whole = Several(([Body(solid)] if solid else []) + hollow) if solid or hollow else None
     groups = {}
     for bone, material, clear, m in ready:
         groups.setdefault((bone, material, clear, False), []).append(m)
