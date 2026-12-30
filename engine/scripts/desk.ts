@@ -178,7 +178,9 @@ async function main(args: string[]) {
           base,
           model: desk(box, note),
           specialists: true,
-          ...(chosen ? { concept: chosen.concept } : { look: {} }),
+          ...(chosen
+            ? { concept: chosen.concept, found: chosen.found }
+            : { look: {} }),
           ...(v.core ? { stage: "core" as const } : {}),
           ...(v.on ? { core: coreOf(resolve(v.on)) } : {}),
           onStage: (stage) => note(`stage ${stage}`),

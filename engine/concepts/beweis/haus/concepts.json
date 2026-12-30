@@ -369,22 +369,12 @@
   ],
   "bright": 0.44,
   "frames": [
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/a-10.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/a-11.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/b-10.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/b-11.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/c-13.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/c-14.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/d-9.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/d-10.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/e-11.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/e-12.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/f-9.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/f-10.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/g-12.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/g-13.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/h-12.jpg",
-   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/h-13.jpg"
+   "concepts/beweis/haus/recherche/a-11.jpg",
+   "concepts/beweis/haus/recherche/h-12.jpg",
+   "concepts/beweis/haus/recherche/f-9.jpg",
+   "concepts/beweis/haus/recherche/g-12.jpg",
+   "concepts/beweis/haus/recherche/f-10.jpg",
+   "concepts/beweis/haus/recherche/a-10.jpg"
   ],
   "open": [
    "f: makers"

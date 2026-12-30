@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import {
   propose,
   readChoice,
@@ -60,6 +60,11 @@ export function chosenOf(folder: string, number?: string) {
   const s = load(folder);
   const n = number === undefined ? s.chosen : Number(number);
   const row = s.concepts.find((c) => c.n === n);
+  // A folder may have moved since the pictures were looked at.
+  const at = (frames: string[]) =>
+    frames
+      .map((f) => (existsSync(f) ? f : join(folder, "recherche", basename(f))))
+      .filter((f) => existsSync(f));
   if (!row)
     throw Error(
       n === undefined
@@ -69,6 +74,7 @@ export function chosenOf(folder: string, number?: string) {
   return {
     concept: row.concept,
     prompt: s.wish.said.join("\n").slice(0, 4000),
+    ...(s.found ? { found: { ...s.found, frames: at(s.found.frames) } } : {}),
   };
 }
 

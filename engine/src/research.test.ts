@@ -11,6 +11,7 @@ import { join } from "node:path";
 import test from "node:test";
 import {
   asked,
+  findingsOf,
   knownKinds,
   learn,
   keepKinds,
@@ -105,6 +106,7 @@ const answer = (letters: string[]): Research =>
       "The flame answers to breath and to doors",
       "Ships far out need the light and thank for it",
     ].map((says) => ({ says, games: [] })),
+    moments: letters.slice(0, 3).map((l) => l + 3),
     kinds: [
       {
         name: "Guarding one flame through a storm",
@@ -168,6 +170,7 @@ const researcher = (first?: (r: Research) => void) => {
         };
       }
       const r = answer(d.games.map((g: Looked) => g.letter));
+      r.moments = (d.pictures ?? []).slice(0, 3).map((p: any) => p.name);
       if (!read++) first?.(r);
       return r;
     },
@@ -319,6 +322,20 @@ test("a reading that proves nothing is refused", () => {
         r.reports[1][q] = { says: unproven, from: [] };
     }),
     /only \d answers have a source/,
+  );
+  // Only the pictures the reader picked are laid beside the finished game.
+  assert.equal(
+    findingsOf(answer(letters), looked, { missing: [] }).frames.length,
+    3,
+  );
+  // Nobody measures a game by the face of somebody who films themselves.
+  assert.match(
+    but((r) => void (r.moments = ["a3"])),
+    /show the kind being played/,
+  );
+  assert.match(
+    but((r) => void (r.moments = ["a3", "b3", "c1"])),
+    /c1 is no picture/,
   );
   assert.match(
     but((r) => void (r.chance[0].games = ["a"])),
