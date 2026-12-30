@@ -18,6 +18,8 @@ if (only && only !== "engine" && only !== "site") {
 }
 
 const env = { ...process.env, PATH: [join(homedir(), ".local/bin"), process.env.PATH].join(delimiter) };
+// Sonst zeichnet jeder Testbau Bilder und läuft in seine Zeitgrenze.
+delete env.RISEBRICK_EYES;
 env.RISEBRICK_TYPES ||= ["/opt/roblox", join(homedir(), "roblox")]
   .map((dir) => join(dir, "globalTypes.d.luau"))
   .find(existsSync) ?? "";
