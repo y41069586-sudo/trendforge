@@ -1,0 +1,311 @@
+{
+ "points": [
+  {
+   "point": "core",
+   "kept": "kept",
+   "where": [
+    "BeatAndThrow",
+    "DoughBench",
+    "KettleGreat"
+   ],
+   "because": "Three folds on the bubbles of the pot, then holding swings the bag back and letting go throws it into the pot that boils."
+  },
+  {
+   "point": "skill",
+   "kept": "kept",
+   "where": [
+    "BeatRules",
+    "A hurried hand is crooked"
+   ],
+   "because": "Neat and crooked folds are judged by the beat, the length of holding decides how far a bag flies."
+  },
+  {
+   "point": "start",
+   "kept": "changed",
+   "where": [
+    "First seconds",
+    "DoughBench"
+   ],
+   "because": "One starts at the dough inside, the first push is there within ten seconds. The wiping from the quay comes later and from inside."
+  },
+  {
+   "point": "special",
+   "kept": "kept",
+   "where": [
+    "Two cooks bump and the bag flies",
+    "BeatAndThrow"
+   ],
+   "because": "Two benches and one aisle, whoever runs into a swinging cook makes the bag fly at once."
+  },
+  {
+   "point": "surprise",
+   "kept": "kept",
+   "where": [
+    "A burst fogs the window and drops later",
+    "RisingPots"
+   ],
+   "because": "The dough swells to a balloon, bursts, sticks to the ceiling and drops later on whoever stands below."
+  },
+  {
+   "point": "today",
+   "kept": "changed",
+   "where": [
+    "OneMoreEvening",
+    "OrderBoard"
+   ],
+   "because": "At the end of the evening one picks a new piece, the board counts money and full guests. There is no price list for the fourth pot."
+  },
+  {
+   "point": "tomorrow",
+   "kept": "kept",
+   "where": [
+    "Pieces and portraits come back tomorrow",
+    "PictureFrame"
+   ],
+   "because": "The piece one picked stands in the room and is saved. Guests do not talk about it."
+  },
+  {
+   "point": "week",
+   "kept": "changed",
+   "where": [
+    "OneMoreEvening",
+    "CrookedGuestPhotos"
+   ],
+   "because": "Portraits of regulars hang over the door after 40 to 700 guests. New dishes out of their ingredients are missing."
+  },
+  {
+   "point": "social",
+   "kept": "kept",
+   "where": [
+    "Two press twice as fast",
+    "RisingPots"
+   ],
+   "because": "One folds, one stirs, and when a pot swells several hands on the lid press it down faster."
+  },
+  {
+   "point": "camera",
+   "kept": "kept",
+   "where": [
+    "camera/modes"
+   ],
+   "because": "Over the shoulder at the bench and in the aisle, it moves out only while everybody sits at the end."
+  },
+  {
+   "point": "mood",
+   "kept": "kept",
+   "where": [
+    "PaperLampA",
+    "world/atmosphere"
+   ],
+   "because": "Honey light, steam and guests at the counter while it is night and snow outside."
+  },
+  {
+   "point": "place",
+   "kept": "kept",
+   "where": [
+    "House",
+    "LongCounterA",
+    "HandStoolA"
+   ],
+   "because": "A narrow wooden house on the quay with a counter, eleven stools and an open kitchen."
+  },
+  {
+   "point": "light",
+   "kept": "kept",
+   "where": [
+    "PaperLampA",
+    "PaperLampB",
+    "world/atmosphere"
+   ],
+   "because": "Blue winter night outside, honey light of paper lamps inside, foggy glass between them."
+  },
+  {
+   "point": "colours",
+   "kept": "kept",
+   "where": [
+    "SoupStove",
+    "PaperLampA",
+    "SnowDriftA"
+   ],
+   "because": "Soup gold in the pots and lamps, lacquer red on pots and house, snow blue outside."
+  },
+  {
+   "point": "hero",
+   "kept": "kept",
+   "where": [
+    "KettleGreat"
+   ],
+   "because": "The dented copper pot is wider than a person and stands in the middle under its hood."
+  },
+  {
+   "point": "sale",
+   "kept": "lost",
+   "where": [],
+   "because": "Nothing is sold in this version, neither aprons nor caps."
+  },
+  {
+   "point": "fresh1",
+   "kept": "kept",
+   "where": [
+    "BeatRules",
+    "First seconds"
+   ],
+   "because": "Folding is three pushes in the beat of the pot and no waiting at a station."
+  },
+  {
+   "point": "fresh2",
+   "kept": "kept",
+   "where": [
+    "Too long sticks and falls down",
+    "DoughStuckOnBeam"
+   ],
+   "because": "Dough sticks to the beam for a while and falls on somebody later."
+  },
+  {
+   "point": "fresh3",
+   "kept": "kept",
+   "where": [
+    "A wiped pane brings guests",
+    "PotView"
+   ],
+   "because": "Panes fog up, one wipes them clear and only then more guests come in from the snow."
+  },
+  {
+   "point": "fresh4",
+   "kept": "kept",
+   "where": [
+    "Everybody sits and the bowl comes",
+    "PictureFrame"
+   ],
+   "because": "Everybody sits down to one bowl, then a picture on the wall is turned and the piece appears."
+  },
+  {
+   "point": "wish1",
+   "kept": "kept",
+   "where": [
+    "House",
+    "BeatAndThrow",
+    "OneMoreEvening"
+   ],
+   "because": "One to four cooks run eleven stools and one kitchen together, evening after evening."
+  },
+  {
+   "point": "wish2",
+   "kept": "kept",
+   "where": [
+    "The bell starts the last round",
+    "RisingPots",
+    "The storm takes the light and three lanterns bring guests in"
+   ],
+   "because": "Every evening ends in a last round in which all boils faster, a fish jumps in on some evenings and on others the storm blows out the lanterns."
+  },
+  {
+   "point": "wish3",
+   "kept": "changed",
+   "where": [
+    "SoupStove",
+    "DoughBag",
+    "SoupBowl"
+   ],
+   "because": "Two soups and one dumpling come visibly out of steaming pots, the other two kinds of dumpling are missing."
+  },
+  {
+   "point": "wish4",
+   "kept": "kept",
+   "where": [
+    "SnowDriftA",
+    "FrozenBollard",
+    "PotView"
+   ],
+   "because": "Snow on the quay, boats, and panes that fog up and are wiped with the hand."
+  },
+  {
+   "point": "wish5",
+   "kept": "changed",
+   "where": [
+    "RisingPots",
+    "BeatRules"
+   ],
+   "because": "Everybody can do everything and alone only four stools fill, but the game itself does not call for help."
+  },
+  {
+   "point": "wish6",
+   "kept": "kept",
+   "where": [
+    "Too long sticks and falls down",
+    "A burst fogs the window and drops later"
+   ],
+   "because": "Sticking, bursting and slipping cost little and look silly."
+  },
+  {
+   "point": "step Erste Tasche",
+   "kept": "kept",
+   "where": [
+    "First seconds",
+    "BeatAndThrow"
+   ],
+   "because": "The first bag is closed with three folds while the first guest comes in."
+  },
+  {
+   "point": "step Schüssel voll",
+   "kept": "kept",
+   "where": [
+    "Every bag feeds a guest"
+   ],
+   "because": "Three bags in the boiling pot are a bowl for the guest who waits longest."
+  },
+  {
+   "point": "step Suppe rühren",
+   "kept": "kept",
+   "where": [
+    "Stirring feeds two people",
+    "SoupStove"
+   ],
+   "because": "The froth climbs, one stirs it down and two plates are ready."
+  },
+  {
+   "point": "step Deckel drauf",
+   "kept": "kept",
+   "where": [
+    "A forgotten pot swells and is pressed down"
+   ],
+   "because": "A forgotten pot swells into a balloon and has to be pressed down together."
+  },
+  {
+   "point": "step Fenster wischen",
+   "kept": "kept",
+   "where": [
+    "A wiped pane brings guests"
+   ],
+   "because": "Three strokes clear the pane and the next guests come in."
+  },
+  {
+   "point": "step Letzte Runde",
+   "kept": "kept",
+   "where": [
+    "The bell starts the last round",
+    "ShipBell"
+   ],
+   "because": "After enough guests the ship bell can be rung and the last round starts."
+  },
+  {
+   "point": "step Gemeinsame Schüssel",
+   "kept": "kept",
+   "where": [
+    "Everybody sits and the bowl comes",
+    "CookCrate"
+   ],
+   "because": "Everybody takes a crate at the counter and eats while the camera moves out."
+  },
+  {
+   "point": "step Neues Stück",
+   "kept": "kept",
+   "where": [
+    "A turned picture stands in the room",
+    "PictureBench"
+   ],
+   "because": "One of three pictures is turned and its piece stands in the room from then on."
+  }
+ ],
+ "missed": "The first look through the foggy window from the snow outside, the other two kinds of dumpling, and regulars who bring something from their ships for a new dish."
+}

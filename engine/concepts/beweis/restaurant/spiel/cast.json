@@ -1,0 +1,4648 @@
+{
+ "figures": {
+  "EveningGuest": {
+   "bones": {},
+   "pieces": [
+    {
+     "kind": "person",
+     "seed": 75,
+     "skin": "7a4e34",
+     "tall": 5.84,
+     "pose": "stand",
+     "hair": {
+      "cut": "crop",
+      "color": "1c1512"
+     },
+     "beard": 0.6,
+     "iris": "33231a",
+     "smile": 0.7,
+     "wear": [
+      {
+       "wear": "jacket",
+       "color": "5b7a68",
+       "under": "e6dcc6"
+      },
+      {
+       "wear": "trousers",
+       "color": "3b4350"
+      },
+      {
+       "wear": "boots",
+       "color": "2a2522"
+      }
+     ]
+    }
+   ],
+   "tris": 7000
+  },
+  "RisingGuest": {
+   "bones": {},
+   "pieces": [
+    {
+     "kind": "person",
+     "seed": 76,
+     "skin": "edc6a2",
+     "curvy": 0.8,
+     "tall": 5.8,
+     "pose": "stand",
+     "hair": {
+      "cut": "waves",
+      "color": "7a4a24"
+     },
+     "iris": "4f7fa8",
+     "lips": "b5524c",
+     "smile": 0.6,
+     "wear": [
+      {
+       "wear": "sweater",
+       "color": "5b7a68",
+       "stripes": "e6dcc6"
+      },
+      {
+       "wear": "jeans",
+       "color": "3b4350"
+      },
+      {
+       "wear": "boots",
+       "color": "2a2522"
+      }
+     ]
+    }
+   ],
+   "tris": 7000
+  },
+  "BeatVisitor": {
+   "bones": {},
+   "pieces": [
+    {
+     "kind": "person",
+     "seed": 74,
+     "skin": "d6a684",
+     "tall": 5.84,
+     "pose": "stand",
+     "hair": {
+      "cut": "short",
+      "color": "4a3426"
+     },
+     "iris": "4a2f1c",
+     "smile": 0.6,
+     "wear": [
+      {
+       "wear": "sweater",
+       "color": "5b7a68"
+      },
+      {
+       "wear": "trousers",
+       "color": "3b4350"
+      },
+      {
+       "wear": "boots",
+       "color": "2a2522"
+      }
+     ]
+    }
+   ],
+   "tris": 7000
+  },
+  "GuestSailor": {
+   "bones": {},
+   "pieces": [
+    {
+     "kind": "person",
+     "seed": 71,
+     "skin": "d9a68a",
+     "wide": 1.08,
+     "tall": 5.88,
+     "pose": "stand",
+     "hair": {
+      "cut": "short",
+      "color": "8a8378"
+     },
+     "beard": 1.5,
+     "iris": "58708a",
+     "brows": 1.4,
+     "smile": 0.5,
+     "wear": [
+      {
+       "wear": "jacket",
+       "color": "37536b",
+       "under": "e6dcc6",
+       "open": 3.9
+      },
+      {
+       "wear": "trousers",
+       "color": "3a3f4b"
+      },
+      {
+       "wear": "boots",
+       "color": "3a2b25"
+      }
+     ],
+     "hat": {
+      "kind": "beanie",
+      "color": "8c2f28"
+     }
+    }
+   ],
+   "tris": 7000
+  },
+  "GuestWoman": {
+   "bones": {},
+   "pieces": [
+    {
+     "kind": "person",
+     "seed": 72,
+     "skin": "e6b896",
+     "curvy": 0.9,
+     "tall": 5.8,
+     "pose": "stand",
+     "hair": {
+      "cut": "bun",
+      "color": "4a2f22"
+     },
+     "iris": "4f7a4a",
+     "lips": "a8493c",
+     "smile": 0.6,
+     "wear": [
+      {
+       "wear": "jacket",
+       "color": "8a3b34",
+       "under": "e6dcc6"
+      },
+      {
+       "wear": "trousers",
+       "color": "4b4036"
+      },
+      {
+       "wear": "boots",
+       "color": "3a2b25"
+      }
+     ],
+     "scarf": "f0a53a",
+     "hat": {
+      "kind": "beanie",
+      "color": "e6dcc6"
+     }
+    }
+   ],
+   "tris": 7000
+  },
+  "GuestOldMan": {
+   "bones": {},
+   "pieces": [
+    {
+     "kind": "person",
+     "seed": 73,
+     "skin": "c99675",
+     "wide": 1.18,
+     "belly": 0.18,
+     "tall": 5.8,
+     "pose": "stand",
+     "hair": {
+      "cut": "bald",
+      "color": "d9d5cc"
+     },
+     "beard": 2.2,
+     "iris": "5a3d24",
+     "brows": 1.6,
+     "smile": 0.4,
+     "glasses": "6b4329",
+     "wear": [
+      {
+       "wear": "jacket",
+       "color": "4a5a48",
+       "under": "b8322a"
+      },
+      {
+       "wear": "trousers",
+       "color": "2f3a34"
+      },
+      {
+       "wear": "boots",
+       "color": "3a2b25"
+      }
+     ],
+     "hat": {
+      "kind": "cap",
+      "color": "5d4a36",
+      "trim": "b8322a"
+     }
+    }
+   ],
+   "tris": 7000
+  },
+  "FishCratesA": {
+   "bones": {
+    "Body": {
+     "at": [
+      0,
+      1,
+      0
+     ]
+    }
+   },
+   "pieces": [
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -0.033,
+      0.2,
+      -0.629
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0,
+      0.2,
+      0
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.033,
+      0.2,
+      0.629
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.098,
+      0.07,
+      0.058
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.098,
+      0.07,
+      -0.058
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.363,
+      0.75,
+      -0.78
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.274,
+      0.75,
+      0.918
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.274,
+      0.75,
+      -0.918
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.363,
+      0.75,
+      0.78
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -0.045,
+      0.5,
+      -0.999
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.067,
+      0.5,
+      0.998
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.458,
+      0.5,
+      0.076
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.458,
+      0.5,
+      -0.076
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -0.035,
+      1.04,
+      -1
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.079,
+      1.04,
+      0.997
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.458,
+      1.04,
+      0.076
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.458,
+      1.04,
+      -0.076
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      -1.454,
+      1.04,
+      -0.995
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      1.342,
+      1.04,
+      -1.142
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.377,
+      0.2,
+      -0.325
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.3,
+      0.2,
+      0.3
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.223,
+      0.2,
+      0.925
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      2.208,
+      0.07,
+      0.166
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.392,
+      0.07,
+      0.434
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      2.093,
+      0.75,
+      -0.705
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.886,
+      0.75,
+      0.983
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.714,
+      0.75,
+      -0.383
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.507,
+      0.75,
+      1.305
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.436,
+      0.5,
+      -0.691
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.203,
+      0.5,
+      1.296
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.851,
+      0.5,
+      0.122
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.749,
+      0.5,
+      0.478
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.394,
+      1.04,
+      -0.696
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.176,
+      1.04,
+      1.292
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.851,
+      1.04,
+      0.122
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.749,
+      1.04,
+      0.478
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      2.041,
+      1.04,
+      -0.933
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      4.82,
+      1.04,
+      -0.591
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "SmoothPlastic",
+     "kind": "soft",
+     "shapes": [
+      {
+       "form": "egg",
+       "at": [
+        2.351,
+        0.98,
+        0.237
+       ],
+       "size": [
+        0.42,
+        0.36,
+        1.35
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "8fa3ad",
+       "melt": 0.05
+      },
+      {
+       "form": "egg",
+       "at": [
+        2.412,
+        0.96,
+        -0.259
+       ],
+       "size": [
+        0.34,
+        0.3,
+        0.46
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "75878f",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        2.26,
+        1,
+        0.972
+       ],
+       "size": [
+        0.42,
+        0.12,
+        0.3
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "5f7079",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        2.97,
+        0.98,
+        0.278
+       ],
+       "size": [
+        0.42,
+        0.36,
+        1.35
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "a9bac2",
+       "melt": 0.05
+      },
+      {
+       "form": "egg",
+       "at": [
+        2.909,
+        0.96,
+        0.774
+       ],
+       "size": [
+        0.34,
+        0.3,
+        0.46
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "75878f",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.06,
+        1,
+        -0.457
+       ],
+       "size": [
+        0.42,
+        0.12,
+        0.3
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "5f7079",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.582,
+        0.98,
+        0.383
+       ],
+       "size": [
+        0.42,
+        0.36,
+        1.35
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "8fa3ad",
+       "melt": 0.05
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.643,
+        0.96,
+        -0.113
+       ],
+       "size": [
+        0.34,
+        0.3,
+        0.46
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "75878f",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.492,
+        1,
+        1.118
+       ],
+       "size": [
+        0.42,
+        0.12,
+        0.3
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "5f7079",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        4.209,
+        0.98,
+        0.365
+       ],
+       "size": [
+        0.42,
+        0.36,
+        1.35
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "a9bac2",
+       "melt": 0.05
+      },
+      {
+       "form": "egg",
+       "at": [
+        4.148,
+        0.96,
+        0.861
+       ],
+       "size": [
+        0.34,
+        0.3,
+        0.46
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "75878f",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        4.299,
+        1,
+        -0.37
+       ],
+       "size": [
+        0.42,
+        0.12,
+        0.3
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "5f7079",
+       "melt": 0.08
+      }
+     ],
+     "cells": 60,
+     "tris": 1500
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.301,
+      1.75,
+      -0.522
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.4,
+      1.75,
+      0.1
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.499,
+      1.75,
+      0.722
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -0.686,
+      1.62,
+      0.272
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.486,
+      1.62,
+      -0.072
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.037,
+      2.3,
+      -0.533
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -0.771,
+      2.3,
+      1.146
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.571,
+      2.3,
+      -0.946
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.837,
+      2.3,
+      0.733
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.242,
+      2.05,
+      -0.887
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.541,
+      2.05,
+      1.09
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.042,
+      2.05,
+      0.328
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.842,
+      2.05,
+      -0.128
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.246,
+      2.59,
+      -0.888
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.561,
+      2.59,
+      1.087
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.042,
+      2.59,
+      0.328
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.842,
+      2.59,
+      -0.128
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      -1.15,
+      2.59,
+      -0.738
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      1.615,
+      2.59,
+      -1.176
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.428,
+      1.75,
+      -0.48
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.45,
+      1.75,
+      0.15
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.472,
+      1.75,
+      0.78
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      2.351,
+      1.62,
+      0.188
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.549,
+      1.62,
+      0.112
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      2.101,
+      2.3,
+      -0.653
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      2.16,
+      2.3,
+      1.046
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.74,
+      2.3,
+      -0.746
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.799,
+      2.3,
+      0.953
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.386,
+      2.05,
+      -0.848
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.468,
+      2.05,
+      1.15
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.991,
+      2.05,
+      0.201
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.909,
+      2.05,
+      0.099
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.402,
+      2.59,
+      -0.849
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.51,
+      2.59,
+      1.149
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.991,
+      2.59,
+      0.201
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.909,
+      2.59,
+      0.099
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      2.014,
+      2.59,
+      -0.87
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      4.812,
+      2.59,
+      -0.968
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      2,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "SmoothPlastic",
+     "kind": "soft",
+     "shapes": [
+      {
+       "form": "egg",
+       "at": [
+        2.502,
+        2.53,
+        0.215
+       ],
+       "size": [
+        0.42,
+        0.36,
+        1.35
+       ],
+       "tilt": [
+        0,
+        2,
+        0
+       ],
+       "color": "8fa3ad",
+       "melt": 0.05
+      },
+      {
+       "form": "egg",
+       "at": [
+        2.484,
+        2.51,
+        -0.285
+       ],
+       "size": [
+        0.34,
+        0.3,
+        0.46
+       ],
+       "tilt": [
+        0,
+        2,
+        0
+       ],
+       "color": "75878f",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        2.528,
+        2.55,
+        0.955
+       ],
+       "size": [
+        0.42,
+        0.12,
+        0.3
+       ],
+       "tilt": [
+        0,
+        2,
+        0
+       ],
+       "color": "5f7079",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.119,
+        2.53,
+        0.121
+       ],
+       "size": [
+        0.42,
+        0.36,
+        1.35
+       ],
+       "tilt": [
+        0,
+        2,
+        0
+       ],
+       "color": "a9bac2",
+       "melt": 0.05
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.136,
+        2.51,
+        0.62
+       ],
+       "size": [
+        0.34,
+        0.3,
+        0.46
+       ],
+       "tilt": [
+        0,
+        2,
+        0
+       ],
+       "color": "75878f",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.093,
+        2.55,
+        -0.619
+       ],
+       "size": [
+        0.42,
+        0.12,
+        0.3
+       ],
+       "tilt": [
+        0,
+        2,
+        0
+       ],
+       "color": "5f7079",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.741,
+        2.53,
+        0.176
+       ],
+       "size": [
+        0.42,
+        0.36,
+        1.35
+       ],
+       "tilt": [
+        0,
+        2,
+        0
+       ],
+       "color": "8fa3ad",
+       "melt": 0.05
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.724,
+        2.51,
+        -0.324
+       ],
+       "size": [
+        0.34,
+        0.3,
+        0.46
+       ],
+       "tilt": [
+        0,
+        2,
+        0
+       ],
+       "color": "75878f",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.767,
+        2.55,
+        0.915
+       ],
+       "size": [
+        0.42,
+        0.12,
+        0.3
+       ],
+       "tilt": [
+        0,
+        2,
+        0
+       ],
+       "color": "5f7079",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        4.358,
+        2.53,
+        0.075
+       ],
+       "size": [
+        0.42,
+        0.36,
+        1.35
+       ],
+       "tilt": [
+        0,
+        2,
+        0
+       ],
+       "color": "a9bac2",
+       "melt": 0.05
+      },
+      {
+       "form": "egg",
+       "at": [
+        4.375,
+        2.51,
+        0.575
+       ],
+       "size": [
+        0.34,
+        0.3,
+        0.46
+       ],
+       "tilt": [
+        0,
+        2,
+        0
+       ],
+       "color": "75878f",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        4.332,
+        2.55,
+        -0.665
+       ],
+       "size": [
+        0.42,
+        0.12,
+        0.3
+       ],
+       "tilt": [
+        0,
+        2,
+        0
+       ],
+       "color": "5f7079",
+       "melt": 0.08
+      }
+     ],
+     "cells": 60,
+     "tris": 1500
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      2.052,
+      3.3,
+      -0.411
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.9,
+      3.3,
+      0.2
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.748,
+      3.3,
+      0.811
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.833,
+      3.17,
+      -0.066
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      2.967,
+      3.17,
+      0.466
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.825,
+      3.85,
+      -0.944
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.414,
+      3.85,
+      0.705
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.386,
+      3.85,
+      -0.305
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      2.975,
+      3.85,
+      1.344
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      2.149,
+      3.6,
+      -0.769
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.636,
+      3.6,
+      1.165
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.483,
+      3.6,
+      -0.153
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.317,
+      3.6,
+      0.553
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      2.113,
+      4.14,
+      -0.778
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.68,
+      4.14,
+      1.176
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.483,
+      4.14,
+      -0.153
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.317,
+      4.14,
+      0.553
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      0.8,
+      4.14,
+      -1.177
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      3.517,
+      4.14,
+      -0.5
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      -14,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "SmoothPlastic",
+     "kind": "soft",
+     "shapes": [
+      {
+       "form": "egg",
+       "at": [
+        1.9,
+        4.22,
+        0.2
+       ],
+       "size": [
+        2.5,
+        0.7,
+        1.6
+       ],
+       "tilt": [
+        0,
+        -14,
+        0
+       ],
+       "color": "e6eef4",
+       "melt": 0.3
+      },
+      {
+       "form": "egg",
+       "at": [
+        1.269,
+        4.35,
+        0.249
+       ],
+       "size": [
+        1.3,
+        0.6,
+        1.2
+       ],
+       "tilt": [
+        0,
+        -14,
+        0
+       ],
+       "color": "e6eef4",
+       "melt": 0.3
+      },
+      {
+       "form": "egg",
+       "at": [
+        2.47,
+        4.3,
+        0.188
+       ],
+       "size": [
+        1.2,
+        0.55,
+        1.1
+       ],
+       "tilt": [
+        0,
+        -14,
+        0
+       ],
+       "color": "e6eef4",
+       "melt": 0.3
+      }
+     ],
+     "cells": 40,
+     "tris": 500
+    }
+   ],
+   "tris": 7000,
+   "stiff": true
+  },
+  "FishCratesB": {
+   "bones": {
+    "Body": {
+     "at": [
+      0,
+      1,
+      0
+     ]
+    }
+   },
+   "pieces": [
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -0.033,
+      0.2,
+      -0.629
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0,
+      0.2,
+      0
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.033,
+      0.2,
+      0.629
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.098,
+      0.07,
+      0.058
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.098,
+      0.07,
+      -0.058
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.363,
+      0.75,
+      -0.78
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.274,
+      0.75,
+      0.918
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.274,
+      0.75,
+      -0.918
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.363,
+      0.75,
+      0.78
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -0.07,
+      0.5,
+      -0.998
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.035,
+      0.5,
+      1
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.458,
+      0.5,
+      0.076
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.458,
+      0.5,
+      -0.076
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -0.023,
+      1.04,
+      -1
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.075,
+      1.04,
+      0.997
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.458,
+      1.04,
+      0.076
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.458,
+      1.04,
+      -0.076
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      -1.454,
+      1.04,
+      -0.995
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      1.342,
+      1.04,
+      -1.142
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      3,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.377,
+      0.2,
+      -0.325
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.3,
+      0.2,
+      0.3
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.223,
+      0.2,
+      0.925
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      2.208,
+      0.07,
+      0.166
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.392,
+      0.07,
+      0.434
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      2.093,
+      0.75,
+      -0.705
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.886,
+      0.75,
+      0.983
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.714,
+      0.75,
+      -0.383
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.507,
+      0.75,
+      1.305
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.409,
+      0.5,
+      -0.694
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.206,
+      0.5,
+      1.296
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.851,
+      0.5,
+      0.122
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.749,
+      0.5,
+      0.478
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.424,
+      1.04,
+      -0.692
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      3.189,
+      1.04,
+      1.294
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.851,
+      1.04,
+      0.122
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      4.749,
+      1.04,
+      0.478
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      2.041,
+      1.04,
+      -0.933
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      4.82,
+      1.04,
+      -0.591
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      -7,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "SmoothPlastic",
+     "kind": "soft",
+     "shapes": [
+      {
+       "form": "egg",
+       "at": [
+        2.361,
+        0.98,
+        0.149
+       ],
+       "size": [
+        0.42,
+        0.36,
+        1.35
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "8fa3ad",
+       "melt": 0.05
+      },
+      {
+       "form": "egg",
+       "at": [
+        2.422,
+        0.96,
+        -0.347
+       ],
+       "size": [
+        0.34,
+        0.3,
+        0.46
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "75878f",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        2.271,
+        1,
+        0.884
+       ],
+       "size": [
+        0.42,
+        0.12,
+        0.3
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "5f7079",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        2.966,
+        0.98,
+        0.312
+       ],
+       "size": [
+        0.42,
+        0.36,
+        1.35
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "a9bac2",
+       "melt": 0.05
+      },
+      {
+       "form": "egg",
+       "at": [
+        2.905,
+        0.96,
+        0.809
+       ],
+       "size": [
+        0.34,
+        0.3,
+        0.46
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "75878f",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.056,
+        1,
+        -0.422
+       ],
+       "size": [
+        0.42,
+        0.12,
+        0.3
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "5f7079",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.585,
+        0.98,
+        0.358
+       ],
+       "size": [
+        0.42,
+        0.36,
+        1.35
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "8fa3ad",
+       "melt": 0.05
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.646,
+        0.96,
+        -0.138
+       ],
+       "size": [
+        0.34,
+        0.3,
+        0.46
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "75878f",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        3.495,
+        1,
+        1.093
+       ],
+       "size": [
+        0.42,
+        0.12,
+        0.3
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "5f7079",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        4.196,
+        0.98,
+        0.466
+       ],
+       "size": [
+        0.42,
+        0.36,
+        1.35
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "a9bac2",
+       "melt": 0.05
+      },
+      {
+       "form": "egg",
+       "at": [
+        4.135,
+        0.96,
+        0.963
+       ],
+       "size": [
+        0.34,
+        0.3,
+        0.46
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "75878f",
+       "melt": 0.08
+      },
+      {
+       "form": "egg",
+       "at": [
+        4.287,
+        1,
+        -0.268
+       ],
+       "size": [
+        0.42,
+        0.12,
+        0.3
+       ],
+       "tilt": [
+        0,
+        -7,
+        0
+       ],
+       "color": "5f7079",
+       "melt": 0.08
+      }
+     ],
+     "cells": 60,
+     "tris": 1500
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.301,
+      1.75,
+      -0.522
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.4,
+      1.75,
+      0.1
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.499,
+      1.75,
+      0.722
+     ],
+     "size": [
+      2.8,
+      0.12,
+      0.58
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -0.686,
+      1.62,
+      0.272
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.486,
+      1.62,
+      -0.072
+     ],
+     "size": [
+      0.26,
+      0.14,
+      1.9
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.037,
+      2.3,
+      -0.533
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -0.771,
+      2.3,
+      1.146
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.571,
+      2.3,
+      -0.946
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.837,
+      2.3,
+      0.733
+     ],
+     "size": [
+      0.18,
+      1.1,
+      0.18
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.267,
+      2.05,
+      -0.891
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.545,
+      2.05,
+      1.09
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.042,
+      2.05,
+      0.328
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.842,
+      2.05,
+      -0.128
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.235,
+      2.59,
+      -0.886
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "866140",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      0.537,
+      2.59,
+      1.091
+     ],
+     "size": [
+      2.94,
+      0.42,
+      0.11
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "8c6244",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      -1.042,
+      2.59,
+      0.328
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "a27c57",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Wood",
+     "kind": "block",
+     "at": [
+      1.842,
+      2.59,
+      -0.128
+     ],
+     "size": [
+      0.11,
+      0.42,
+      1.9
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "9a7350",
+     "round": 0.03,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      -1.15,
+      2.59,
+      -0.738
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "Metal",
+     "kind": "block",
+     "at": [
+      1.615,
+      2.59,
+      -1.176
+     ],
+     "size": [
+      0.22,
+      0.3,
+      0.03
+     ],
+     "tilt": [
+      0,
+      9,
+      0
+     ],
+     "color": "4a4d50",
+     "round": 0.01,
+     "steps": 1
+    },
+    {
+     "bone": "Body",
+     "material": "SmoothPlastic",
+     "kind": "soft",
+     "shapes": [
+      {
+       "form": "egg",
+       "at": [
+        0.4,
+        2.67,
+        0.1
+       ],
+       "size": [
+        2.5,
+        0.7,
+        1.6
+       ],
+       "tilt": [
+        0,
+        9,
+        0
+       ],
+       "color": "e6eef4",
+       "melt": 0.3
+      },
+      {
+       "form": "egg",
+       "at": [
+        -0.161,
+        2.8,
+        0.391
+       ],
+       "size": [
+        1.3,
+        0.6,
+        1.2
+       ],
+       "tilt": [
+        0,
+        9,
+        0
+       ],
+       "color": "e6eef4",
+       "melt": 0.3
+      },
+      {
+       "form": "egg",
+       "at": [
+        0.92,
+        2.75,
+        -0.134
+       ],
+       "size": [
+        1.2,
+        0.55,
+        1.1
+       ],
+       "tilt": [
+        0,
+        9,
+        0
+       ],
+       "color": "e6eef4",
+       "melt": 0.3
+      }
+     ],
+     "cells": 40,
+     "tris": 500
+    }
+   ],
+   "tris": 7000,
+   "stiff": true
+  }
+ },
+ "names": {},
+ "scenes": []
+}

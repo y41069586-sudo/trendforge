@@ -40,16 +40,16 @@ jobs:
           FILM: ${{ toJSON(matrix.film) }}
         run: |
           get() { node -p "JSON.parse(process.env.FILM).$1 ?? '$2'"; }
-          name=$(get name); mkdir -p out/play/j out/frames
+          # Pictures name their files by the whole path, so the folder is the same on every machine.
+          name=$(get name); j=$PWD/out/frames/$name; mkdir -p out/play "$j"
           node src/cli.ts build "../$(get spec)" --out out/play/game || test -s out/play/game/game.rbxlx
-          lune run scripts/stranger.luau out/play/game/game.rbxlx "$(get minutes 6)" "$(get mode follow)" "$(get seed 1)" "$(get friends 0)" film out/play/j "$(get spans)" | tail -40
+          lune run scripts/stranger.luau out/play/game/game.rbxlx "$(get minutes 6)" "$(get mode follow)" "$(get seed 1)" "$(get friends 0)" film "$j" "$(get spans)" | tail -40
           every=$(get every 1)
-          for f in out/play/j/[0-9]*.json; do
+          for f in "$j"/[0-9]*.json; do
             n=$(basename "$f" .json); [ $((10#$n % every)) = 0 ] || rm "$f"
           done
-          echo "$(get width 960)" > out/play/j/width
-          ls out/play/j | wc -l
-          mv out/play/j "out/frames/$name"
+          echo "$(get width 960)" > "$j/width"
+          ls "$j" | wc -l
           tar -C out/frames -cf - "$name" | zstd -T0 -3 -o "out/$name.tar.zst"
           ls -la "out/$name.tar.zst"
       - uses: actions/upload-artifact@v6
@@ -93,6 +93,7 @@ jobs:
             done
             [ -s $o.png ] && rm $o.log || { echo "missing {}"; tail -c 400 $o.log; }'
           find out/done -name "*.png" | wc -l
+          find out/done -name "*.log" | wc -l
       - uses: actions/upload-artifact@v6
         with:
           name: drawn-${{ matrix.part }}

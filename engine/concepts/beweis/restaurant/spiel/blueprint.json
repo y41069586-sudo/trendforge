@@ -1,0 +1,816 @@
+{
+ "theme": "A tiny winter harbour kitchen that feeds half the harbour in one evening",
+ "genres": [
+  "cooking",
+  "party"
+ ],
+ "loop": "Fold and throw dumplings into the pot that boils, run to the soup before it climbs over the rim, wipe the window so more people come in, ring the bell for the last round, eat together and pick what stands in the room tomorrow.",
+ "progression": [
+  "First bag, first bowl: three folds and one throw",
+  "The soup rises at both ends of the kitchen and pulls the cooks away from the bench",
+  "Foggy panes decide how many people come in from the snow",
+  "The bell starts the last round, everything boils faster until everybody is full",
+  "After each evening one new piece stands in the room and changes the next one"
+ ],
+ "sessionMinutes": 15,
+ "feedback": {
+  "body": "The upper body presses down into the dough, both shoulders circle with the ladle, whole weight leans on the lid, one arm reaches over a guest to the glass, one pull with full weight on the bell rope.",
+  "sound": "The pot is a deep drum, the lid of the soup ticks faster as it rises, the dough squeals like a balloon, wet fingers squeak on glass, three strokes of an old ship's bell.",
+  "camera": "Over the shoulder. It nods with the folds, steps back for the balloon and moves slowly out over the counter only while everybody sits down at the end.",
+  "numbers": "Over the pot how many bags the bowl still needs, on the board how many are full and in the last round how many still wait."
+ },
+ "decisions": [
+  {
+   "what": "The pot is the clock",
+   "choice": "The filling starts the beat, then three folds sit on the next three bubbles. A fold in time is neat, beside it filling runs out.",
+   "because": "Hands that listen instead of waiting for a bar are what the concept calls folding.",
+   "serves": [
+    "core",
+    "skill",
+    "fresh1"
+   ]
+  },
+  {
+   "what": "Hold, swing, let go",
+   "choice": "After the third fold the button is held, the bag swings back, the time of holding is the length of the throw. A dotted arc shows it to beginners for the first five bags.",
+   "because": "One hand movement leads into the next and the whole kitchen becomes the way.",
+   "serves": [
+    "core",
+    "skill"
+   ]
+  },
+  {
+   "what": "Only one pot boils",
+   "choice": "A boiling pot lifts its lid, steams and drums. After three bags in it the fire goes to another one. A bag in a lukewarm pot counts half.",
+   "because": "So every few bags the throw has another length and somebody calls out which one it is.",
+   "serves": [
+    "skill",
+    "core"
+   ]
+  },
+  {
+   "what": "Too small a kitchen",
+   "choice": "Two benches 9 studs apart and nothing but one aisle. Whoever runs into a cook who swings makes the bag fly at once, higher than meant.",
+   "because": "That is what is special: they bump into each other all the time and still feed half the harbour.",
+   "serves": [
+    "special"
+   ]
+  },
+  {
+   "what": "Mistakes stay and are funny",
+   "choice": "Too long sticks to the ceiling beam and drops on somebody's head twelve seconds later, too short lies on the floor and whoever steps on it slips.",
+   "because": "A mistake costs one bag and brings a laugh, never a scolding.",
+   "serves": [
+    "special",
+    "mood"
+   ]
+  },
+  {
+   "what": "Guests one can see",
+   "choice": "Guests come in from the snow with snow on their hats, sit down, lean forward while they wait and put the empty bowl down hard. Three bags are one bowl.",
+   "because": "The throw has a reason as long as a hungry face looks over the rim of the pot.",
+   "serves": [
+    "special",
+    "core"
+   ]
+  },
+  {
+   "what": "Alone it stays calm",
+   "choice": "Alone four stools fill, every further cook brings two or three more.",
+   "because": "The customer wants to run it with friends and still be able to play alone.",
+   "serves": [
+    "skill",
+    "special"
+   ]
+  },
+  {
+   "what": "Warm inside, blue outside",
+   "choice": "Honey light from paper lamps and embers inside, one lantern in the blue snow outside, steamed up panes between.",
+   "because": "The contrast makes the room feel like home at one look.",
+   "serves": [
+    "light",
+    "place"
+   ]
+  },
+  {
+   "what": "The soup does not wait",
+   "choice": "Two soup pots at the two ends of the kitchen rise by themselves. Holding the long ladle for two and a half seconds calms them and gives two plates. Alone only one is on and rises half as fast.",
+   "because": "The core keeps one at the bench, the soup pulls one away from it through the only aisle.",
+   "serves": [
+    "wish3",
+    "wish5",
+    "social"
+   ]
+  },
+  {
+   "what": "The balloon",
+   "choice": "A forgotten pot blows its dough up like a balloon up to the beam. Leaning on the lid presses it down, two people take half the time. If it bursts a flap sticks to the ceiling and drops on a hat later.",
+   "because": "The surprise of the concept, and the moment where everybody runs to the same spot.",
+   "serves": [
+    "surprise",
+    "wish6",
+    "wish5",
+    "fresh2"
+   ]
+  },
+  {
+   "what": "The window decides how full it gets",
+   "choice": "Two panes fog up, faster when a pot boils over. Three arcs of the hand clear one. Only behind a clear pane people outside see the light and come in, they stand along the wall and eat soup.",
+   "because": "So a cook leaves the kitchen for a moment and sees for whom they cook.",
+   "serves": [
+    "fresh3",
+    "wish4",
+    "light"
+   ]
+  },
+  {
+   "what": "One evening has an end",
+   "choice": "After fourteen full guests for two, nine alone and more with every cook, the lamp over the ship's bell comes on and the harbour master ducks in. The bell starts the last round of eight plates for two, five alone: pots rise faster, lamps flicker with the bell. Nobody can lose.",
+   "because": "A shift of about five minutes that gets full and wild at the end is what the customer wished for.",
+   "serves": [
+    "wish2",
+    "wish1",
+    "special"
+   ]
+  },
+  {
+   "what": "A shared bowl",
+   "choice": "The lamps go down, only the great pot glows, the cooks sit down between their guests. The lid is lifted when all sit, after twenty seconds in any case.",
+   "because": "Quiet after noise, and the question of the evening is answered in one picture.",
+   "serves": [
+    "fresh4",
+    "special"
+   ]
+  },
+  {
+   "what": "One new piece for the room",
+   "choice": "Three lit pictures hang beside the door: a fourth pot, a stove bench, fisher lamps. One gets turned round, the piece stands in the room and changes the next evening: a third soup, two more places at the wall, panes that fog half as fast.",
+   "because": "The price is the evening itself, no window and no shop needed.",
+   "serves": [
+    "today",
+    "tomorrow",
+    "fresh4"
+   ]
+  },
+  {
+   "what": "Three colours only",
+   "choice": "Soup gold is everything warm one wants to get to: soup, lamps, light on the snow. Lacquer red is what needs a hand now: lids, bell rope, frames. Snow blue is everything outside the glass.",
+   "because": "One sees from the bench where to run.",
+   "serves": [
+    "colours",
+    "light"
+   ]
+  },
+  {
+   "what": "Regulars get a photo",
+   "choice": "After 40, 120, 300 and 700 full guests over all evenings a portrait of a regular is hung over the door, it stays for good.",
+   "because": "Something far away that one still sees from the bench on the fourth day.",
+   "serves": [
+    "week",
+    "tomorrow"
+   ]
+  },
+  {
+   "what": "No waiting room",
+   "choice": "Whoever joins stands at the bench and can fold at once, also in the middle of an evening. Friends join the same kitchen.",
+   "because": "Eleven stools and four cooks are the game, a lobby in front of it would only be a queue.",
+   "serves": [
+    "wish1",
+    "social",
+    "start"
+   ]
+  },
+  {
+   "what": "Nothing for sale yet",
+   "choice": "No shop and no button in this version. Aprons, caps and the lighthouse kitchen come when the cooks like to come back.",
+   "because": "The concept says nothing sold cooks faster, and nothing should be offered before the evening was good.",
+   "serves": [
+    "sale"
+   ]
+  }
+ ],
+ "ground": {
+  "from": "own",
+  "draw": "The approved area House with its one long room Kitchen, in which stoves, counter, stools and front windows are, stays where it is. New in the Kitchen: two soup stoves, SoupStove, one at each end of the kitchen beside the aisle: spot SoupA at the left wall, SoupB at the right wall, each a black iron stove with a tall enamel pot and a long ladle standing in it, the pot open at 4.5 studs. Between the benches and the back wall a free place for a third one, spot SoupC for its pot and PlacePot under it, empty at first. Over each soup the ceiling stays free. In front of the two wide front windows free floor, spots PaneA and PaneB directly at the glass, looking out. Along the wall to the left of the door and under the guest photos four places to stand, spots Stand1 to Stand4, and two more, Stand5 and Stand6, by the place of the stove bench. ShipBell of old brass on a wooden bracket with a thick rope at the end of the counter where one passes from the kitchen to the guests, spot Bell, over it a small lantern. HarbourMaster, a real person with a high dark hat with snow on it, a long coat and a white beard, spot Master beside the bell. Places for the cooks to sit at the end: Supper1 to Supper4, four low crates turned into seats in front of the counter between the stools, with a view to the great pot. Three framed pictures on the wall beside the door at eye height, PictureFrame, each with its own small lamp, spots PictureA, PictureB, PictureC, in reach of the hand. The pieces they bring: SoupStoveGreen at SoupC, StoveBench with cushions at spot Bench, FisherLamps with green glass floats over the counter at spot Lamps. High on the wall over the door four empty nails, spots Fame1 to Fame4, where GuestPortrait hangs later. The order board stays the place where the evening is counted in chalk.",
+  "serves": [
+   "place",
+   "hero",
+   "light",
+   "tomorrow"
+  ]
+ },
+ "systems": [
+  {
+   "id": "world/building",
+   "config": {},
+   "serves": [
+    "place"
+   ]
+  },
+  {
+   "id": "camera/modes",
+   "config": {},
+   "serves": [
+    "camera"
+   ]
+  },
+  {
+   "id": "fx/feel",
+   "config": {
+    "voice": "soft",
+    "mood": "calm",
+    "camera": 0.6,
+    "music": 0,
+    "effects": 0.9
+   },
+   "serves": [
+    "core",
+    "mood"
+   ]
+  },
+  {
+   "id": "ui/hud",
+   "config": {
+    "accent": "#f0a53a"
+   },
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "ui/notify",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "player/motion",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "world/atmosphere",
+   "config": {
+    "preset": "night",
+    "brightness": 1.7,
+    "fog": 0.25,
+    "tint": "#ffeeda",
+    "air": "#48688f"
+   },
+   "serves": [
+    "light",
+    "mood"
+   ]
+  },
+  {
+   "id": "core/save",
+   "config": {},
+   "serves": [
+    "tomorrow"
+   ]
+  },
+  {
+   "id": "ui/loading",
+   "config": {},
+   "serves": [
+    "start"
+   ]
+  }
+ ],
+ "style": {},
+ "extras": [],
+ "monetization": {
+  "gamePasses": [],
+  "products": []
+ },
+ "use": [
+  {
+   "id": "beat-and-throw",
+   "tune": {
+    "benches": [
+     "BenchA",
+     "BenchB"
+    ],
+    "vessels": [
+     "PotA;Left pot;LidSmall",
+     "PotB;Great pot;LidGreat",
+     "PotC;Right pot;LidSmall"
+    ],
+    "beat": [
+     0.9,
+     0.6,
+     0.03
+    ],
+    "neat": [
+     0.14,
+     0.34
+    ],
+    "presses": 3,
+    "swing": [
+     16,
+     1.5,
+     1.4
+    ],
+    "portion": [
+     3,
+     3
+    ],
+    "seats": [
+     "Seat1",
+     "Seat2",
+     "Seat3",
+     "Seat4",
+     "Seat5",
+     "Seat6",
+     "Seat7",
+     "Seat8",
+     "Seat9",
+     "Seat10",
+     "Seat11"
+    ],
+    "guests": [
+     "GuestSailor",
+     "GuestWoman",
+     "GuestOldMan"
+    ],
+    "room": [
+     4,
+     2
+    ],
+    "door": "Door",
+    "close": 11,
+    "things": [
+     "DoughDisc",
+     "DoughBag",
+     "SoupBowl"
+    ],
+    "say": [
+     "Fill",
+     "Fold",
+     "Throw",
+     "Fold with the bubbling pot, then throw",
+     "Neat",
+     "Crooked",
+     "Closed",
+     "Right in",
+     "On the rim",
+     "Stuck to the ceiling",
+     "On the floor",
+     "%s is full",
+     "Bump!",
+     "Boiling: %s",
+     "Guests full: %d"
+    ]
+   },
+   "serves": [
+    "core",
+    "skill",
+    "special"
+   ]
+  }
+ ],
+ "missing": [
+  {
+   "id": "rising-pots",
+   "title": "Pots that rise and panes that fog",
+   "play": "Pots stand far from each other and fill by themselves: froth climbs to the rim, the lid ticks faster. Holding on at a pot stirs it down and gives a number of plates. Nobody comes: the content swells into a big balloon over the pot. Now holding on presses the lid down, several players at once are faster, letting go keeps what is done for a moment. In the end it bursts, a flap sticks to the ceiling, drops some seconds later on whoever stands below or on the floor, and all panes fog up. Panes fog up slowly by themselves, a hand wipes them clear in three strokes, and through what is clear one sees out. While at least one pane is clear, guests come in through a door and stand at places along the wall. Every ladled plate goes to the one who waits longest, they eat and leave. Alone fewer pots are on and they rise slower. A root attribute can make everything faster for a time, others can switch on one more pot, more places and slower fog. Pots, panes and guests are decided on the server.",
+   "why": "core/troubles needs tools and has no content that rises, swells or feeds anybody. The second job of the kitchen pulls people away from the bench.",
+   "serves": [
+    "wish2",
+    "wish3",
+    "wish4",
+    "wish5",
+    "wish6",
+    "surprise",
+    "fresh2",
+    "fresh3",
+    "social"
+   ],
+   "tune": {
+    "pots": {
+     "value": [
+      "SoupA;Bean soup;f0a53a",
+      "SoupB;Fish soup;b8322a",
+      "SoupC;Green pot;6f9a4a;Pot"
+     ],
+     "says": "One pot per text, parts split by ;: spot, name, colour of the content, and if it is only there after something was brought in, the name of that piece"
+    },
+    "rise": {
+     "value": [
+      34,
+      13,
+      0.5
+     ],
+     "says": "Seconds from calm to the rim, seconds as a balloon until it bursts, how fast it rises when somebody is alone"
+    },
+    "hold": {
+     "value": [
+      2.5,
+      3.2,
+      3
+     ],
+     "says": "Seconds to stir, seconds one pair of hands needs for the lid, seconds to wipe a pane"
+    },
+    "plates": {
+     "value": 2,
+     "says": "Plates that one stirring gives"
+    },
+    "panes": {
+     "value": [
+      "PaneA;16;5.4",
+      "PaneB;8;5.4"
+     ],
+     "says": "One pane per text: spot in front of it that looks at the glass, studs wide, studs high"
+    },
+    "fog": {
+     "value": [
+      70,
+      0.35,
+      0.5
+     ],
+     "says": "Seconds until a clear pane is blind, how much a burst adds, how fast it fogs with the piece that slows it"
+    },
+    "places": {
+     "value": [
+      "Stand1",
+      "Stand2",
+      "Stand3",
+      "Stand4",
+      "Stand5;Bench",
+      "Stand6;Bench"
+     ],
+     "says": "Spots where guests stand, behind ; the piece that has to be there"
+    },
+    "guests": {
+     "value": [
+      "GuestWoman",
+      "GuestOldMan",
+      "GuestSailor"
+     ],
+     "says": "Models of the guests"
+    },
+    "door": {
+     "value": "Door",
+     "says": "Spot where guests come in"
+    },
+    "slows": {
+     "value": "Lamps",
+     "says": "Name of the piece that slows the fog"
+    },
+    "things": {
+     "value": [
+      "SoupBowl",
+      "LidSmall"
+     ],
+     "says": "Models of a plate and of the lid"
+    },
+    "say": {
+     "value": [
+      "Stir",
+      "Lid down",
+      "Wipe the window",
+      "It is rising! Stir it",
+      "The dough swells! All on the lid",
+      "%s ready",
+      "Pfft",
+      "Splat",
+      "The glass is clear",
+      "On your hat",
+      "Guests full: %d"
+     ],
+     "says": "Every text: stir, press, wipe, it rises, it swells, plates ready, pressed down, burst, pane clear, fell on somebody"
+    }
+   },
+   "scenarios": [
+    "Stirring feeds two people",
+    "A forgotten pot swells and is pressed down",
+    "Two press twice as fast",
+    "A burst fogs the window and drops later",
+    "A wiped pane brings guests"
+   ]
+  },
+  {
+   "id": "one-more-evening",
+   "title": "An evening with an end and a new piece",
+   "play": "An evening of a place that serves people: whatever other parts of the game count as full guests is added up. After enough of them a lamp over a bell comes on and a special guest walks in. Pulling the bell starts the last round: lamps flicker with the strokes, other parts are told to hurry, a number of further guests has to get full. Nobody rings: it rings by itself after a while. Then the lamps go down, the places for the workers light up, everybody sits down. When all sit, or after twenty seconds, a bowl stands before everyone, the camera moves slowly out for eight seconds and then belongs to the player again, the board shows what the evening brought. Then pictures on the wall light up, one per piece that does not stand yet. Turning one round makes its piece appear in the room with dust and hammering, the piece is a root attribute that other parts read. It is saved for every player who was there, a room shows the pieces of everybody in it. The next evening starts with more guests to feed. Full guests over all evenings are saved too, at certain numbers a portrait of a regular hangs on the wall for good. Everything is decided on the server.",
+   "why": "The core has no beginning, end or growth. core/state only keeps states and economy/tycoon sells plots.",
+   "serves": [
+    "wish1",
+    "wish2",
+    "fresh4",
+    "today",
+    "tomorrow",
+    "special"
+   ],
+   "tune": {
+    "counts": {
+     "value": [
+      "Portions",
+      "Plates",
+      "Feast"
+     ],
+     "says": "Root attributes that count full guests, added up"
+    },
+    "need": {
+     "value": [
+      14,
+      8,
+      2
+     ],
+     "says": "Full guests until the bell may ring, further ones in the last round, and how many more each later evening needs"
+    },
+    "alone": {
+     "value": 0.65,
+     "says": "Part of these numbers somebody alone needs, every further player adds what is missing to 1"
+    },
+    "bell": {
+     "value": [
+      "Bell",
+      "ShipBell",
+      "25"
+     ],
+     "says": "Spot of the bell, its model, seconds until it rings by itself"
+    },
+    "guest": {
+     "value": [
+      "HarbourMaster",
+      "Door",
+      "Master"
+     ],
+     "says": "Model of the special guest, spot where they come in, spot where they stand"
+    },
+    "seats": {
+     "value": [
+      "Supper1",
+      "Supper2",
+      "Supper3",
+      "Supper4"
+     ],
+     "says": "Spots where the workers sit down in the end"
+    },
+    "glow": {
+     "value": "PotB",
+     "says": "Spot that still glows while everything else is dimmed"
+    },
+    "pictures": {
+     "value": [
+      "PictureA",
+      "PictureB",
+      "PictureC"
+     ],
+     "says": "Spots before the pictures, one for every piece"
+    },
+    "pieces": {
+     "value": [
+      "Pot;Fourth pot;PlacePot;SoupStoveGreen;Green soup feeds two more",
+      "Bench;Stove bench;Bench;StoveBench;Two more guests fit in",
+      "Lamps;Fisher lamps;Lamps;FisherLamps;The windows fog up slower"
+     ],
+     "says": "One piece per text, parts split by ;: attribute, name, spot where it appears, model"
+    },
+    "fame": {
+     "value": [
+      40,
+      120,
+      300,
+      700
+     ],
+     "says": "Full guests over all evenings of somebody until the next portrait hangs"
+    },
+    "wall": {
+     "value": [
+      "Fame1",
+      "Fame2",
+      "Fame3",
+      "Fame4"
+     ],
+     "says": "Spots for the portraits"
+    },
+    "portrait": {
+     "value": "GuestPortrait",
+     "says": "Model of a portrait"
+    },
+    "pay": {
+     "value": 4,
+     "says": "Money on the board for every full guest"
+    },
+    "bowl": {
+     "value": "SoupBowl",
+     "says": "Model that stands before everyone who sat down"
+    },
+    "say": {
+     "value": [
+      "Ring for the last round",
+      "Sit down",
+      "Take this",
+      "Ring the bell at the end of the counter",
+      "Last round! %d still hungry",
+      "All full. Sit down with them",
+      "Pick by the door what you get for tomorrow",
+      "%s",
+      "Evening %d paid %d",
+      "Evening %d",
+      "The harbour is full and warm",
+      "A regular wants a photo on the wall",
+      "A fish! Catch it!",
+      "Slippery! %d more",
+      "Fish soup for %d guests",
+      "Catch the fish",
+      "It got away",
+      "Grab"
+     ],
+     "says": "Every text: bell, sit, picture, goal bell, last round, goal sit, goal picture, piece picked, what it paid, a new evening, everything stands, a portrait hangs"
+    }
+   },
+   "scenarios": [
+    "The bell starts the last round",
+    "Everybody sits and the bowl comes",
+    "A turned picture stands in the room",
+    "Nobody rings and it goes on",
+    "Pieces and portraits come back tomorrow"
+   ]
+  }
+ ],
+ "numbers": {
+  "unit": "guests",
+  "repeat": 15,
+  "minutes": 15,
+  "slow": {
+   "progress": 1,
+   "coins": 4
+  },
+  "fast": {
+   "progress": 4,
+   "coins": 16
+  },
+  "why": "A new cook alone gets one guest full in fifteen seconds, a bowl of three bags in twenty-four and two plates of soup in between. Four practised cooks get four. An evening of about fourteen alone and thirty-seven for four is then four to five minutes, with the shared bowl three of them fit into a quarter of an hour.",
+  "goals": [
+   {
+    "what": "The bell may ring",
+    "by": "progress",
+    "values": [
+     14
+    ],
+    "again": true,
+    "gives": "The harbour master ducks in and the last round can start",
+    "in": "one-more-evening.need"
+   },
+   {
+    "what": "The last round",
+    "by": "progress",
+    "values": [
+     8
+    ],
+    "again": true,
+    "gives": "Everybody is full, the shared bowl and one new piece for the room",
+    "in": "one-more-evening.need"
+   },
+   {
+    "what": "Portraits of regulars",
+    "by": "progress",
+    "values": [
+     40,
+     120
+    ],
+    "again": false,
+    "gives": "A portrait of a regular hangs over the door for good",
+    "in": "one-more-evening.fame"
+   },
+   {
+    "what": "The harbour master sits for a portrait",
+    "by": "progress",
+    "values": [
+     300,
+     700
+    ],
+    "again": false,
+    "gives": "The two last nails over the door are filled, the biggest guest of all hangs in the middle",
+    "in": "one-more-evening.fame"
+   },
+   {
+    "what": "Bags for a bowl",
+    "by": "repeats",
+    "values": [
+     3
+    ],
+    "again": true,
+    "gives": "A bowl slides over the counter",
+    "in": "beat-and-throw.portion"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "step": "Erste Tasche",
+   "by": [
+    "beat-and-throw",
+    "player/motion"
+   ]
+  },
+  {
+   "step": "Schüssel voll",
+   "by": [
+    "beat-and-throw",
+    "fx/feel"
+   ]
+  },
+  {
+   "step": "Suppe rühren",
+   "by": [
+    "rising-pots"
+   ]
+  },
+  {
+   "step": "Deckel drauf",
+   "by": [
+    "rising-pots",
+    "fx/feel"
+   ]
+  },
+  {
+   "step": "Fenster wischen",
+   "by": [
+    "rising-pots",
+    "world/building"
+   ]
+  },
+  {
+   "step": "Letzte Runde",
+   "by": [
+    "one-more-evening",
+    "rising-pots",
+    "beat-and-throw"
+   ]
+  },
+  {
+   "step": "Gemeinsame Schüssel",
+   "by": [
+    "one-more-evening",
+    "camera/modes"
+   ]
+  },
+  {
+   "step": "Neues Stück",
+   "by": [
+    "one-more-evening",
+    "core/save"
+   ]
+  }
+ ],
+ "scenarios": [],
+ "proof": [
+  {
+   "point": "core",
+   "scenario": "First seconds"
+  },
+  {
+   "point": "special",
+   "scenario": "Two cooks bump and the bag flies"
+  },
+  {
+   "point": "surprise",
+   "scenario": "A burst fogs the window and drops later"
+  },
+  {
+   "point": "social",
+   "scenario": "Two press twice as fast"
+  },
+  {
+   "point": "fresh3",
+   "scenario": "A wiped pane brings guests"
+  },
+  {
+   "point": "fresh4",
+   "scenario": "Everybody sits and the bowl comes"
+  },
+  {
+   "point": "wish2",
+   "scenario": "The bell starts the last round"
+  },
+  {
+   "point": "tomorrow",
+   "scenario": "Pieces and portraits come back tomorrow"
+  }
+ ],
+ "open": [
+  {
+   "point": "sale",
+   "why": "Aprons, caps and the lighthouse kitchen are not built yet, this version sells nothing."
+  },
+  {
+   "point": "wish5",
+   "why": "Alone four stools fill and one soup pot is on. Who helps is not named by the game, people call it out themselves."
+  },
+  {
+   "point": "start",
+   "why": "One begins at the bench inside instead of out on the quay, because the approved core starts there and the hands are busy sooner."
+  },
+  {
+   "point": "wish3",
+   "why": "Two soups and one kind of dumpling are there, the other two kinds are missing."
+  }
+ ]
+}
