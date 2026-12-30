@@ -1,0 +1,1150 @@
+{
+ "idea": "Eine Umzugsfirma räumt nachts zu viert ein Spukhaus aus: Jedes Möbel hält etwas in Schach, und je teurer es ist, desto Schlimmeres wird wach, wenn man es wegträgt",
+ "wish": {
+  "said": [
+   "Eine Umzugsfirma räumt nachts zu viert ein Spukhaus aus: Jedes Möbel hält etwas in Schach, und je teurer es ist, desto Schlimmeres wird wach, wenn man es wegträgt",
+   "Jedes Möbel weckt ein eigenes Wesen, und jedes hat eine einfache Regel: eins muss man ansehen, bei einem muss man stillstehen, bei einem leise sein",
+   "Man sieht aus den eigenen Augen und hat das Möbel groß in beiden Händen. Leichte Möbel trägt man allein, das Klavier und das Sofa zu zweit an beiden Enden. Anstoßen macht Krach und kostet Geld, auf der Treppe kann Schweres wegrutschen",
+   "Man wacht am Laster wieder auf, das Möbel liegt noch da, wo man es verloren hat, und ist weniger wert",
+   "Zu viert ist es am besten, allein geht es auch: Schweres zieht man rückwärts am Gurt und schaut dabei ins Haus zurück",
+   "Ist die Summe geschafft, darf man losfahren, oder man holt noch das teuerste Stück und riskiert die ganze Ladung"
+  ]
+ },
+ "facts": {
+  "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+  "popular": [
+   {
+    "genre": "Survival",
+    "playing": 242844,
+    "likes": 0.91,
+    "parts": [
+     "Every player has an own base or plot",
+     "Plant, wait, harvest",
+     "Fighting with weapons or skills",
+     "Enemies and bosses",
+     "Survive rounds or nights",
+     "Paid multipliers",
+     "Rarity and luck",
+     "Trading",
+     "Free gifts for coming back",
+     "Together with friends",
+     "Levels and ranks",
+     "Hidden things to find"
+    ],
+    "pictures": {
+     "bright": 0.43,
+     "colour": 0.19
+    },
+    "sells": [
+     "Paid multipliers",
+     "Rarity and luck"
+    ]
+   },
+   {
+    "genre": "Adventure / Story",
+    "playing": 54970,
+    "likes": 0.97,
+    "parts": [
+     "Survive rounds or nights",
+     "Hide from a threat",
+     "Story in chapters",
+     "Hidden things to find"
+    ],
+    "pictures": {
+     "bright": 0.26,
+     "colour": 0.08
+    },
+    "sells": []
+   },
+   {
+    "genre": "Survival / Escape",
+    "playing": 40584,
+    "likes": 0.9,
+    "parts": [
+     "Something chases the players",
+     "Story in chapters",
+     "Rarity and luck"
+    ],
+    "pictures": {
+     "bright": 0.3,
+     "colour": 0.1
+    },
+    "sells": [
+     "Rarity and luck"
+    ]
+   }
+  ],
+  "found": {
+   "use": "Read out of at least six real games of this kind, every line has a source. must is what players expect, never what drove them away, chance what nobody does yet. Take over what works, never a name, a figure, a map or a text.",
+   "kind": {
+    "name": "Carry the lock out, meet what it held",
+    "what": "A crew parks before a house at night. Every piece of furniture shows its price and a mark of what it holds. One lifts it, the mark goes out, something in this house now wakes with its own sign and own rule. One hauls the piece through doors and down the stairs to the truck, alone or at both ends, answers the sign on the way and then decides: one more or drive.",
+    "feeling": "greed against dread, laughing with friends",
+    "games": [
+     "a",
+     "b",
+     "d",
+     "f",
+     "g"
+    ],
+    "fits": "It is the sentence of the customer word by word: the furniture holds something in check and price decides how bad it gets"
+   },
+   "because": "Only here every trip is a decision with a price on both sides, the danger is chosen by the player and has a rule that can be learned, and the crew of four has something to do with hands at every moment. The heavy piece for two from the second kind comes in as the big moment.",
+   "must": [
+    "A place that is safe and lit, the van, the lift or the hall, stands in sight of the danger, so every trip has a start and a finish",
+    "The target is one bar or number on top, and after it is met one may stay for more or leave",
+    "Richer things lie deeper or closer to the danger, the price can be read before one takes it",
+    "The danger has a sign one can see or hear before it strikes and one right answer to it",
+    "What one carries sets a limit that is felt at once: big things block the view and the doors, full bags and slots force the way back",
+    "Who fails loses the load and not the evening, mates help up again",
+    "Own hands or a held light stay in the picture, fear is felt with the body",
+    "Little colour in the dark: loot, light and danger are the only things that stand out"
+   ],
+   "never": [
+    "A danger that strikes out of nowhere without a sign, one learns nothing and leaves",
+    "Loading that is only a press of a key, with nothing between the thing and the van that could go wrong",
+    "Foreign shop buttons and prank buttons inside the dark place, they kill the mood",
+    "Everything so dark that way and goal cannot be read, above all on a phone",
+    "Waiting for others while dead, with nothing to see or do"
+   ],
+   "chance": [
+    "The loot itself is the lock: taking exactly this thing wakes exactly this danger, so the crew decides what it wants to live with",
+    "A house that becomes emptier and more alive at once, one sees by the bare rooms how far one has gone",
+    "Two carry one heavy thing round a stair corner while something follows that has to be looked at or must not hear them",
+    "Loading the truck well counts: what stands badly falls off on the drive and is gone",
+    "Putting a thing back calms what it held, so every mistake can be undone at a price"
+   ],
+   "reports": [
+    {
+     "minute": "One stands on a night yard before a half circle of white vans, steps into a glowing zone, a crew forms and the van drives to the first house",
+     "hands": "Creep a few steps, look where the resident is, pick one thing up, carry it back to the van and load it",
+     "rule": "Noise and being seen fill a ring over the resident. One learns it by watching the daily routine and by being caught once",
+     "feeling": "The moment after the target sum is met, when the van could leave and a richer thing still stands upstairs. The bet is chosen, not forced",
+     "light": "Deep blue night outside with yellow and green glowing floor zones, warm beige rooms indoors with few clearly outlined objects",
+     "camera": "Behind the figure, a few steps away, in the frames the van and the loading zone fill the middle",
+     "round": "One house after the other inside a run with rising targets, about 4,800 in an early one. Getting caught or driving off ends a house",
+     "friends": "Up to four carry in parallel and a caught mate can be helped up again, so splitting up pays and is risky",
+     "back": "Each special house has another owner with habits and one famous piece, ranks go up to 1000"
+    },
+    {
+     "minute": "One stands in a bright white lift framed in green light, a sign says floor 1 of 30 and the bar on top reads 0 of 530. Doors open on a dark floor",
+     "hands": "Walk into the dark with a torch, read price and weight on a thing, take it into one of six slots, walk back to the lift",
+     "rule": "Not everybody who comes back is your friend. One learns it when the first copy strikes in the lift",
+     "feeling": "Standing in the safe light while steps come closer out of the dark, because the one arriving could be wrong",
+     "sound": "Friends are heard through voice chat, even their voice can be the copy, so talking itself becomes doubtful",
+     "light": "Black corners, a torch cone and one strong light around the lift door that says where safety is",
+     "camera": "From behind the figure in the frames, close enough to study the faces of the others",
+     "round": "Thirty floors with a new target each, 530 at the start and about 900 on floor 14. A full recording lasts 27 minutes",
+     "friends": "They split up for loot, meet at the door and judge each other",
+     "back": "Coins stay and buy more carry slots, from six to eight, and gear",
+     "trouble": "Two paid prank buttons sit at the edge and look foreign to the place"
+    },
+    {
+     "minute": "One waits in a white bright hall during a countdown, then drops into nearly black corridors where the clock already runs",
+     "hands": "Own gloves always in view: push gates shut, dive, pick up coins, hammer one key when grabbed",
+     "rule": "A shut gate buys time. One learns it by hearing it come and pulling the gate down behind oneself",
+     "feeling": "Seeing pale hands and a small head at the end of a corridor, while the own two hands are all one has",
+     "light": "White clean hall before, then two or three lamps per corridor. Only orange suits, gold coins and pale hands carry colour",
+     "camera": "Through the own eyes, hands at the lower edge, very low and close to the ground when crawling",
+     "round": "About three minutes, clocks of 1:35, 0:38 and 1:23 are visible, the last half minute is harder",
+     "friends": "Others are company and decoy, one can pay a revive for somebody",
+     "back": "The chance to be the giant oneself rises on the screen from 0 to 21 percent"
+    },
+    {
+     "minute": "One is a small toy ape in a warm hall full of machines and other apes, then a heavy round door is cranked open to the grey halls outside",
+     "hands": "Turn the wheel of the door, grab a piece, look at the fill of the bag, go deeper or walk back",
+     "rule": "What is brought back into the safe zone is banked, who dies loses only what is carried. One learns it with the first lost haul",
+     "feeling": "One more piece with a full bag and the tall black thing somewhere between here and the door. Loss is small, so one dares",
+     "light": "Warm colourful hall against grey concrete. Bodies are loud colours, the hunter is black with a grin",
+     "camera": "From behind and low, the hunter is shown huge and close when it wins",
+     "round": "No fixed end, every trip is as long as one dares",
+     "friends": "They pet each other, show hats and can turn into the hunter of the others",
+     "back": "Hats, an index and a next step that is always visible as a bar"
+    },
+    {
+     "minute": "One wakes in a bare wooden hut with room for one guest and the furniture store is the first trip",
+     "hands": "Pick a bed or sofa up, carry it before oneself through the door and set it down where it belongs",
+     "rule": "Be behind the own door before dark. The sky says it before any text does",
+     "feeling": "Dusk with a big thing in the arms and still half the street to go, let go or make it",
+     "light": "Saturated blue day with clear shadows, dark blue night with warm lamp circles, so time is felt",
+     "camera": "Behind the figure in the street, close at doors in the frames",
+     "round": "One day and one night again and again, the clock stands on top",
+     "friends": "Neighbours live in one street, see each other's homes and all run home at the same time",
+     "back": "Comfort climbs from 13 to 691 and guests from 1 to 10, the next house is in sight"
+    },
+    {
+     "minute": "A pair stands in a street full of cars holding one long pane, boards on the road show one control each right where it is needed",
+     "hands": "Turn the pane, lift it, take three steps together, stop and look at the next gap",
+     "rule": "The pane is as long as it is, so the first one through the gap has to wait for the angle. One learns it with the first crack",
+     "feeling": "Both see the pane come close to an edge and shout. Every mistake belongs to both, so they laugh instead of blaming",
+     "light": "Bright day. The pane with white stripes is the brightest thing in every picture, so its angle is always readable",
+     "camera": "High behind both carriers so that both ends and the next gap are in view",
+     "round": "One long course with saved points, a broken pane goes back to the last one",
+     "friends": "One at each end, alone a machine partner takes the other end",
+     "back": "Patterns for the pane and the next saved point"
+    },
+    {
+     "minute": "One stands before door 1 with a number on it and opens it, the first minutes are empty rooms and drawers",
+     "hands": "Open the next door, pull drawers, listen and look for a sign",
+     "rule": "Every creature has its own sign and its own answer: hide, look at it, look away or run. Learned by dying once",
+     "feeling": "The moment a sign is noticed and one has to give the right answer at once, because hiding is right for one thing and looking at it for another",
+     "sound": "Loud when something comes, quiet and slow in the rooms between, one creature must not hear a sound",
+     "light": "Warm lamps on brown wood, one hue per scene, everything turns red when it is time to run",
+     "camera": "Through the own eyes, a held light in view, creatures come up to the face",
+     "round": "Hundred doors take about half an hour in a recording, with a chase after 7 and 18 minutes",
+     "friends": "They tell each other the rules and share the danger",
+     "back": "Forty badges for meeting and outwitting one certain creature, the number of the last door"
+    },
+    {
+     "minute": "The crew stands at a small house with a number at night, takes few tools from the van and opens the front door to the dark hall",
+     "hands": "Hold one device before oneself, walk a room, watch what it does, put it down, take the next one",
+     "rule": "Every kind of spirit gives other signs, only crossing them out in the journal gives the answer",
+     "feeling": "The device in the own hand reacts although nothing is there to see",
+     "sound": "Loud noises when it strikes, before that only devices and the radio",
+     "light": "Hard contrast, one bright area per view, green device light in a whole room while doorways stay black",
+     "camera": "Through the own eyes with the tool at the right edge",
+     "round": "One job in one house until the answer is written or all are gone",
+     "friends": "Nobody can carry all devices: one watches, one asks, one holds the light",
+     "back": "New places, better tools and a nightmare step, more than twenty kinds of spirit"
+    }
+   ],
+   "brightOfRealPictures": 0.44
+  }
+ },
+ "found": {
+  "kind": {
+   "name": "Carry the lock out, meet what it held",
+   "what": "A crew parks before a house at night. Every piece of furniture shows its price and a mark of what it holds. One lifts it, the mark goes out, something in this house now wakes with its own sign and own rule. One hauls the piece through doors and down the stairs to the truck, alone or at both ends, answers the sign on the way and then decides: one more or drive.",
+   "feeling": "greed against dread, laughing with friends",
+   "games": [
+    "a",
+    "b",
+    "d",
+    "f",
+    "g"
+   ],
+   "fits": "It is the sentence of the customer word by word: the furniture holds something in check and price decides how bad it gets"
+  },
+  "others": [
+   {
+    "name": "Two ends of one heavy thing through a tight house",
+    "what": "Two people hold one long piece and turn, lift and tip it past door frames, banisters and corners. Every bump costs value and makes noise. The house is the obstacle course, the haunting only disturbs. After the last corner the piece is lashed down in the truck and the next bigger one waits.",
+    "feeling": "funny strain and shared panic",
+    "games": [
+     "f",
+     "e",
+     "a"
+    ],
+    "fits": "The moving company is fully there, the haunting is only decoration and playing alone is hard"
+   },
+   {
+    "name": "Find out what the house holds before touching it",
+    "what": "A crew walks the furnished house with a few devices, reads signs on each piece, compares them with a list and marks what may be carried and what must stay. Only then the safe pieces are taken out. A wrong mark lets something loose and the job ends in flight.",
+    "feeling": "slow suspicion",
+    "games": [
+     "h",
+     "g"
+    ],
+    "fits": "Serves that each piece holds something, but carrying and hauling become small and it starts slowly"
+   }
+  ],
+  "because": "Only here every trip is a decision with a price on both sides, the danger is chosen by the player and has a rule that can be learned, and the crew of four has something to do with hands at every moment. The heavy piece for two from the second kind comes in as the big moment.",
+  "must": [
+   "A place that is safe and lit, the van, the lift or the hall, stands in sight of the danger, so every trip has a start and a finish",
+   "The target is one bar or number on top, and after it is met one may stay for more or leave",
+   "Richer things lie deeper or closer to the danger, the price can be read before one takes it",
+   "The danger has a sign one can see or hear before it strikes and one right answer to it",
+   "What one carries sets a limit that is felt at once: big things block the view and the doors, full bags and slots force the way back",
+   "Who fails loses the load and not the evening, mates help up again",
+   "Own hands or a held light stay in the picture, fear is felt with the body",
+   "Little colour in the dark: loot, light and danger are the only things that stand out"
+  ],
+  "never": [
+   "A danger that strikes out of nowhere without a sign, one learns nothing and leaves",
+   "Loading that is only a press of a key, with nothing between the thing and the van that could go wrong",
+   "Foreign shop buttons and prank buttons inside the dark place, they kill the mood",
+   "Everything so dark that way and goal cannot be read, above all on a phone",
+   "Waiting for others while dead, with nothing to see or do"
+  ],
+  "chance": [
+   "The loot itself is the lock: taking exactly this thing wakes exactly this danger, so the crew decides what it wants to live with",
+   "A house that becomes emptier and more alive at once, one sees by the bare rooms how far one has gone",
+   "Two carry one heavy thing round a stair corner while something follows that has to be looked at or must not hear them",
+   "Loading the truck well counts: what stands badly falls off on the drive and is gone",
+   "Putting a thing back calms what it held, so every mistake can be undone at a price"
+  ],
+  "reports": [
+   {
+    "minute": "One stands on a night yard before a half circle of white vans, steps into a glowing zone, a crew forms and the van drives to the first house",
+    "hands": "Creep a few steps, look where the resident is, pick one thing up, carry it back to the van and load it",
+    "rule": "Noise and being seen fill a ring over the resident. One learns it by watching the daily routine and by being caught once",
+    "feeling": "The moment after the target sum is met, when the van could leave and a richer thing still stands upstairs. The bet is chosen, not forced",
+    "light": "Deep blue night outside with yellow and green glowing floor zones, warm beige rooms indoors with few clearly outlined objects",
+    "camera": "Behind the figure, a few steps away, in the frames the van and the loading zone fill the middle",
+    "round": "One house after the other inside a run with rising targets, about 4,800 in an early one. Getting caught or driving off ends a house",
+    "friends": "Up to four carry in parallel and a caught mate can be helped up again, so splitting up pays and is risky",
+    "back": "Each special house has another owner with habits and one famous piece, ranks go up to 1000"
+   },
+   {
+    "minute": "One stands in a bright white lift framed in green light, a sign says floor 1 of 30 and the bar on top reads 0 of 530. Doors open on a dark floor",
+    "hands": "Walk into the dark with a torch, read price and weight on a thing, take it into one of six slots, walk back to the lift",
+    "rule": "Not everybody who comes back is your friend. One learns it when the first copy strikes in the lift",
+    "feeling": "Standing in the safe light while steps come closer out of the dark, because the one arriving could be wrong",
+    "sound": "Friends are heard through voice chat, even their voice can be the copy, so talking itself becomes doubtful",
+    "light": "Black corners, a torch cone and one strong light around the lift door that says where safety is",
+    "camera": "From behind the figure in the frames, close enough to study the faces of the others",
+    "round": "Thirty floors with a new target each, 530 at the start and about 900 on floor 14. A full recording lasts 27 minutes",
+    "friends": "They split up for loot, meet at the door and judge each other",
+    "back": "Coins stay and buy more carry slots, from six to eight, and gear",
+    "trouble": "Two paid prank buttons sit at the edge and look foreign to the place"
+   },
+   {
+    "minute": "One waits in a white bright hall during a countdown, then drops into nearly black corridors where the clock already runs",
+    "hands": "Own gloves always in view: push gates shut, dive, pick up coins, hammer one key when grabbed",
+    "rule": "A shut gate buys time. One learns it by hearing it come and pulling the gate down behind oneself",
+    "feeling": "Seeing pale hands and a small head at the end of a corridor, while the own two hands are all one has",
+    "light": "White clean hall before, then two or three lamps per corridor. Only orange suits, gold coins and pale hands carry colour",
+    "camera": "Through the own eyes, hands at the lower edge, very low and close to the ground when crawling",
+    "round": "About three minutes, clocks of 1:35, 0:38 and 1:23 are visible, the last half minute is harder",
+    "friends": "Others are company and decoy, one can pay a revive for somebody",
+    "back": "The chance to be the giant oneself rises on the screen from 0 to 21 percent"
+   },
+   {
+    "minute": "One is a small toy ape in a warm hall full of machines and other apes, then a heavy round door is cranked open to the grey halls outside",
+    "hands": "Turn the wheel of the door, grab a piece, look at the fill of the bag, go deeper or walk back",
+    "rule": "What is brought back into the safe zone is banked, who dies loses only what is carried. One learns it with the first lost haul",
+    "feeling": "One more piece with a full bag and the tall black thing somewhere between here and the door. Loss is small, so one dares",
+    "light": "Warm colourful hall against grey concrete. Bodies are loud colours, the hunter is black with a grin",
+    "camera": "From behind and low, the hunter is shown huge and close when it wins",
+    "round": "No fixed end, every trip is as long as one dares",
+    "friends": "They pet each other, show hats and can turn into the hunter of the others",
+    "back": "Hats, an index and a next step that is always visible as a bar"
+   },
+   {
+    "minute": "One wakes in a bare wooden hut with room for one guest and the furniture store is the first trip",
+    "hands": "Pick a bed or sofa up, carry it before oneself through the door and set it down where it belongs",
+    "rule": "Be behind the own door before dark. The sky says it before any text does",
+    "feeling": "Dusk with a big thing in the arms and still half the street to go, let go or make it",
+    "light": "Saturated blue day with clear shadows, dark blue night with warm lamp circles, so time is felt",
+    "camera": "Behind the figure in the street, close at doors in the frames",
+    "round": "One day and one night again and again, the clock stands on top",
+    "friends": "Neighbours live in one street, see each other's homes and all run home at the same time",
+    "back": "Comfort climbs from 13 to 691 and guests from 1 to 10, the next house is in sight"
+   },
+   {
+    "minute": "A pair stands in a street full of cars holding one long pane, boards on the road show one control each right where it is needed",
+    "hands": "Turn the pane, lift it, take three steps together, stop and look at the next gap",
+    "rule": "The pane is as long as it is, so the first one through the gap has to wait for the angle. One learns it with the first crack",
+    "feeling": "Both see the pane come close to an edge and shout. Every mistake belongs to both, so they laugh instead of blaming",
+    "light": "Bright day. The pane with white stripes is the brightest thing in every picture, so its angle is always readable",
+    "camera": "High behind both carriers so that both ends and the next gap are in view",
+    "round": "One long course with saved points, a broken pane goes back to the last one",
+    "friends": "One at each end, alone a machine partner takes the other end",
+    "back": "Patterns for the pane and the next saved point"
+   },
+   {
+    "minute": "One stands before door 1 with a number on it and opens it, the first minutes are empty rooms and drawers",
+    "hands": "Open the next door, pull drawers, listen and look for a sign",
+    "rule": "Every creature has its own sign and its own answer: hide, look at it, look away or run. Learned by dying once",
+    "feeling": "The moment a sign is noticed and one has to give the right answer at once, because hiding is right for one thing and looking at it for another",
+    "sound": "Loud when something comes, quiet and slow in the rooms between, one creature must not hear a sound",
+    "light": "Warm lamps on brown wood, one hue per scene, everything turns red when it is time to run",
+    "camera": "Through the own eyes, a held light in view, creatures come up to the face",
+    "round": "Hundred doors take about half an hour in a recording, with a chase after 7 and 18 minutes",
+    "friends": "They tell each other the rules and share the danger",
+    "back": "Forty badges for meeting and outwitting one certain creature, the number of the last door"
+   },
+   {
+    "minute": "The crew stands at a small house with a number at night, takes few tools from the van and opens the front door to the dark hall",
+    "hands": "Hold one device before oneself, walk a room, watch what it does, put it down, take the next one",
+    "rule": "Every kind of spirit gives other signs, only crossing them out in the journal gives the answer",
+    "feeling": "The device in the own hand reacts although nothing is there to see",
+    "sound": "Loud noises when it strikes, before that only devices and the radio",
+    "light": "Hard contrast, one bright area per view, green device light in a whole room while doorways stay black",
+    "camera": "Through the own eyes with the tool at the right edge",
+    "round": "One job in one house until the answer is written or all are gone",
+    "friends": "Nobody can carry all devices: one watches, one asks, one holds the light",
+    "back": "New places, better tools and a nightmare step, more than twenty kinds of spirit"
+   }
+  ],
+  "bright": 0.44,
+  "frames": [
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/a-10.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/a-11.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/b-10.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/b-11.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/c-13.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/c-14.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/d-9.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/d-10.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/e-11.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/e-12.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/f-9.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/f-10.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/g-12.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/g-13.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/h-12.jpg",
+   "/home/user/trendforge/engine/concepts/beweis/haus/recherche/h-13.jpg"
+  ],
+  "open": [
+   "f: makers"
+  ]
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Don't Wake The House",
+    "pitch": "Vier Möbelpacker räumen nachts ein altes Haus leer, und mit jedem Möbel lassen sie heraus, was es festgehalten hat.",
+    "audience": "Freunde ab 12 mit Sprachchat, die sich abends zusammen gruseln und lachen wollen, und Leute, die allein mutig sind",
+    "mood": "scary",
+    "act": "gather",
+    "camera": "first-person",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 45,
+     "action": "Beide Hände packen ein Möbel, heben es an, kippen es durch die Tür, tragen es die Treppe hinunter und schieben es in den Laster, bis es gegen die Wand rumst",
+     "feels": "Schweres kommt langsam in Schwung und schwingt nach. Man spürt, wie knapp es durch die Tür passt, und wenn es ohne Kratzer im Laster steht, rumst es satt und die Summe springt hoch",
+     "skill": "Geübte kippen im richtigen Moment, gehen rückwärts, damit sie den Spiegelmann ansehen, und stellen das Möbel ab, bevor die Uhr schlägt"
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Man steht hinter dem offenen Laster vor dem dunklen Haus, vor den Händen ein kleiner Hocker mit Preisschild 40"
+     },
+     {
+      "at": 3,
+      "what": "Beide Hände packen den Hocker, zwei Schritte, er rumst in den Laster, die Summe springt auf 40 von 900"
+     },
+     {
+      "at": 10,
+      "what": "Die Haustür steht offen, warmes Licht fällt heraus. Gleich im Flur steht der große Spiegel mit Preisschild 250"
+     },
+     {
+      "at": 18,
+      "what": "Man hebt den Spiegel an. Dahinter an der Wand bleibt der Umriss eines Mannes, dann ist der Umriss leer"
+     },
+     {
+      "at": 24,
+      "what": "Hinter einem knarrt es. Man dreht sich um, da steht er, ganz still, die Hand ausgestreckt"
+     },
+     {
+      "at": 30,
+      "what": "Solange man ihn ansieht, steht er. Einer schaut, einer trägt, oder man geht rückwärts zum Laster"
+     }
+    ],
+    "special": "Je teurer das Möbel, desto schlimmer das, was es festgehalten hat, und ihr entscheidet selbst, was ihr weckt",
+    "surprise": "Zwei tragen das Klavier die Treppe hinunter, einer geht rückwärts und starrt den Spiegelmann an, da schlägt die Uhr: Alle müssen stillstehen, und das Klavier rutscht langsam weg",
+    "back": {
+     "today": "Das teuerste Stück, das große Bett im Schlafzimmer oben, hat man gesehen und noch nicht gewagt",
+     "tomorrow": "Eine andere Nacht: Die Möbel stehen in anderen Zimmern, und in einem davon wohnt etwas Neues",
+     "week": "Vom Lieferwagen zum großen Laster mit Gurten und Decken, und an der Wand der Firma hängen die Schlüssel leerer Häuser"
+    },
+    "social": "Einer schaut, einer trägt, einer lauscht. Wer sich umdreht, ist schuld, und alle hören am Funk, wie es passiert ist",
+    "look": {
+     "place": "Ein hohes altes Holzhaus auf einem Hügel mit Diele, Küche, Musikzimmer, geschwungener Treppe und Schlafzimmern, davor der Laster mit warmem Licht",
+     "light": "Mondblau draußen, wenige warme Lampen drinnen, der Laster leuchtet immer gelb",
+     "colours": [
+      {
+       "name": "Mondblau",
+       "hex": "#27364a"
+      },
+      {
+       "name": "Lampengelb",
+       "hex": "#ffc46b"
+      },
+      {
+       "name": "Samtrot",
+       "hex": "#8a2f36"
+      }
+     ],
+     "hero": "Der offene gelb leuchtende Umzugslaster vor dem dunklen Haus",
+     "icon": "Ein Möbelpacker trägt einen großen Spiegel, hinter ihm steht mit ausgestreckter Hand der Mann, der im Spiegel war"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Zu viert Beute aus gefährlichen Räumen in ein Fahrzeug bringen, bis eine Summe erreicht ist",
+      "Eine Gefahr, die sich nur bewegt, wenn niemand hinsieht"
+     ],
+     "fresh": [
+      "Die Beute selbst ist das Schloss: Genau dieses Möbel weckt genau dieses Wesen",
+      "Drei kurze Regeln, die einzeln leicht sind und sich zusammen widersprechen",
+      "Stellt man ein Möbel an seinen Platz zurück, schläft sein Wesen wieder ein",
+      "Schlecht verstaute Möbel fallen auf der Heimfahrt vom Laster"
+     ]
+    },
+    "risk": {
+     "what": "Tragen und Kippen kann fummelig sein, vor allem am Handy, und dann ist jede Tür nur Ärger",
+     "test": "Zuerst nur Laster, Flur, Tür und Spiegel bauen und zwanzigmal tragen lassen, Anfänger müssen ohne Hilfe durch die Tür kommen"
+    },
+    "engine": {
+     "has": [
+      "world/building",
+      "player/hands",
+      "npc/body",
+      "core/departures",
+      "camera/modes",
+      "fx/dread",
+      "fx/feel",
+      "audio/scape",
+      "audio/voice",
+      "ui/hud",
+      "ui/style",
+      "world/figures",
+      "world/atmosphere",
+      "economy/currency",
+      "player/outfit",
+      "world/handles"
+     ],
+     "write": [
+      {
+       "what": "Möbel anfassen, tragen, kippen, anstoßen, rutschen, zu zweit an beiden Enden und allein am Gurt ziehen",
+       "size": "large"
+      },
+      {
+       "what": "Drei Wesen mit je einer Regel: ansehen, stillstehen, leise sein, geweckt vom Möbel und wieder beruhigt durch Zurückstellen",
+       "size": "large"
+      },
+      {
+       "what": "Laster beladen, Summe, Losfahren oder noch eine Fuhre, Heimfahrt mit rutschender Ladung",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Eine Umzugsfirma räumt nachts zu viert ein Spukhaus aus",
+      "how": "Bis zu vier fahren zusammen im Laster vor und räumen in einer Nacht so viel aus, wie sie sich trauen"
+     },
+     {
+      "wish": "Jedes Möbel weckt ein eigenes Wesen, und jedes hat eine einfache Regel: eins muss man ansehen, bei einem muss man stillstehen, bei einem leise sein",
+      "how": "Der Mann aus dem Spiegel steht nur, solange ihn jemand ansieht. Schlägt die Uhr, steht man still. Der Schläfer unter dem Klavier hört jeden Stoß"
+     },
+     {
+      "wish": "je teurer es ist, desto Schlimmeres wird wach",
+      "how": "Hocker und Lampen halten nichts fest, der Spiegel wenig, das Bett oben das Schlimmste, und der Preis steht am Möbel"
+     },
+     {
+      "wish": "hat das Möbel groß in beiden Händen",
+      "how": "Das Möbel ist groß vor einem, die Hände greifen an echte Kanten und der Blick daran vorbei wird eng"
+     },
+     {
+      "wish": "das Klavier und das Sofa zu zweit an beiden Enden",
+      "how": "Klavier und Sofa hebt man nur zu zweit an, einer geht vor, einer rückwärts, beide sehen den anderen"
+     },
+     {
+      "wish": "Anstoßen macht Krach und kostet Geld, auf der Treppe kann Schweres wegrutschen",
+      "how": "Jeder Stoß kratzt, der Preis fällt sichtbar und es kracht. Auf der Treppe rutscht Schweres weg, wenn man zu schnell ist"
+     },
+     {
+      "wish": "Man wacht am Laster wieder auf, das Möbel liegt noch da, wo man es verloren hat, und ist weniger wert",
+      "how": "Man erwacht auf der Ladekante, das Möbel liegt am Ort des Schreckens und kostet ein Viertel weniger"
+     },
+     {
+      "wish": "allein geht es auch: Schweres zieht man rückwärts am Gurt und schaut dabei ins Haus zurück",
+      "how": "Allein hängt man den Gurt ein und zieht rückwärts, langsam, aber mit dem Blick ins Haus"
+     },
+     {
+      "wish": "Ist die Summe geschafft, darf man losfahren, oder man holt noch das teuerste Stück und riskiert die ganze Ladung",
+      "how": "Ab der Summe leuchtet das Lenkrad: losfahren und kassieren, oder das große Bett holen und alles riskieren"
+     },
+     {
+      "wish": "Man sieht aus den eigenen Augen",
+      "how": "Die ganze Nacht aus den eigenen Augen, mit den eigenen Händen im Bild"
+     },
+     {
+      "wish": "Jedes Möbel hält etwas in Schach",
+      "how": "Man sieht es dem Möbel an: Der Spiegel zeigt den Mann, die Uhr hält eine Hand fest, unter dem Klavier atmet es"
+     },
+     {
+      "wish": "wenn man es wegträgt",
+      "how": "Geweckt wird erst, wenn das Möbel seinen Platz verlässt, nicht beim Ansehen oder Anfassen"
+     },
+     {
+      "wish": "Leichte Möbel trägt man allein",
+      "how": "Hocker, Lampen, Bilder, Spiegel und Stühle trägt einer allein und bleibt dabei schnell"
+     },
+     {
+      "wish": "Zu viert ist es am besten",
+      "how": "Vier Rollen ergeben sich von selbst: schauen, lauschen und zu zweit schwer tragen"
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "from": [],
+   "concept": {
+    "title": "Piano Down The Stairs",
+    "pitch": "Zwei Umzugsfirmen räumen dasselbe Spukhaus aus, und jede weckt der anderen etwas auf den Hals.",
+    "audience": "Gruppen von vier bis acht Freunden, die laut lachen und sich gegenseitig Streiche spielen wollen",
+    "mood": "scary",
+    "act": "steal",
+    "camera": "shoulder",
+    "together": "teams",
+    "players": {
+     "min": 2,
+     "max": 8
+    },
+    "core": {
+     "seconds": 30,
+     "action": "Zu zweit ein Möbel an beiden Enden packen, im Takt die Treppe hinunter und auf den eigenen Laster werfen, bevor die andere Firma es wegschnappt",
+     "feels": "Das Möbel zieht an beiden, man stolpert, fängt sich und wirft es mit Schwung hinein, dass der Laster wippt",
+     "skill": "Geübte zählen im Takt, nehmen Kurven weit und wecken Wesen genau dann, wenn die anderen auf der Treppe sind"
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Zwei Laster, blau und orange, stehen links und rechts vom Haus, eine Hupe zählt herunter"
+     },
+     {
+      "at": 4,
+      "what": "Alle rennen durch die Haustür, das Sofa steht mitten in der Diele"
+     },
+     {
+      "at": 12,
+      "what": "Zwei packen das Sofa, zwei Orange ziehen am anderen Ende"
+     },
+     {
+      "at": 25,
+      "what": "Unter dem Sofa kriecht etwas hervor und läuft dem nach, der das Sofa hält"
+     }
+    ],
+    "special": "Man kann ein Möbel auch hergeben, damit das Wesen den anderen nachläuft",
+    "surprise": "Mitten im Tauziehen lassen alle Orangen los, und Blau hat das Klavier und das, was darunter lag",
+    "back": {
+     "today": "Eine Runde dauert acht Minuten, die Verlierer wollen sofort noch eine",
+     "tomorrow": "Ein anderes Haus mit anderer Treppe steht bereit",
+     "week": "Die Firma steigt in der Straße auf und bekommt neue Lackierungen für den Laster"
+    },
+    "social": "Eine Firma muss im Takt tragen, und die andere lacht, wenn das Sofa in der Tür klemmt",
+    "look": {
+     "place": "Ein schiefes buntes Haus mit einer riesigen Treppe in der Mitte und zwei Haustüren",
+     "light": "Heller Vollmond und viele bunte Lampen",
+     "colours": [
+      {
+       "name": "Firmenblau",
+       "hex": "#2f7fe0"
+      },
+      {
+       "name": "Firmenorange",
+       "hex": "#f08a24"
+      },
+      {
+       "name": "Mondlila",
+       "hex": "#5b4a8c"
+      }
+     ],
+     "hero": "Die große Treppe mit einem Klavier, das hinunterrutscht",
+     "icon": "Vier Packer rutschen auf einem Klavier die Treppe hinunter, etwas Dunkles greift hinterher"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Zwei Gruppen holen Beute aus der Mitte in ihre eigene Basis"
+     ],
+     "fresh": [
+      "Zwei an jedem Ende: Tauziehen um ein Sofa",
+      "Wer trägt, wird verfolgt, also kann man die Gefahr weitergeben"
+     ]
+    },
+    "risk": {
+     "what": "Allein geht das Spiel nur gegen gespielte Gegner, und Tauziehen kann zappeln",
+     "test": "Ein Sofa, vier Leute, eine Treppe: Es muss nach drei Minuten noch lustig sein"
+    },
+    "engine": {
+     "has": [
+      "core/contest",
+      "core/party",
+      "world/building",
+      "npc/body",
+      "player/motion",
+      "fx/spectacle",
+      "player/outfit",
+      "ui/hud"
+     ],
+     "write": [
+      {
+       "what": "Tragen zu zweit und Tauziehen an beiden Enden",
+       "size": "large"
+      },
+      {
+       "what": "Wesen, die dem Träger folgen und weitergegeben werden",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Eine Umzugsfirma räumt nachts zu viert ein Spukhaus aus",
+      "how": "Zwei Firmen zu je vier räumen dasselbe Haus aus"
+     },
+     {
+      "wish": "Jedes Möbel weckt ein eigenes Wesen, und jedes hat eine einfache Regel: eins muss man ansehen, bei einem muss man stillstehen, bei einem leise sein",
+      "how": "Der Verfolger folgt dem Möbel, jedes Wesen hat dabei seine Regel: ansehen, stillstehen oder leise sein"
+     },
+     {
+      "wish": "je teurer es ist, desto Schlimmeres wird wach",
+      "how": "Am Klavier hängt das Schlimmste, dafür zählt es vierfach"
+     },
+     {
+      "wish": "hat das Möbel groß in beiden Händen",
+      "how": "Man sieht das Möbel vor sich an beiden Händen, die Kamera schaut über die Schulter"
+     },
+     {
+      "wish": "das Klavier und das Sofa zu zweit an beiden Enden",
+      "how": "Alles Große geht nur zu zweit"
+     },
+     {
+      "wish": "Anstoßen macht Krach und kostet Geld, auf der Treppe kann Schweres wegrutschen",
+      "how": "Stöße machen das Möbel billiger, auf der Treppe rutscht es mit den Trägern los"
+     },
+     {
+      "wish": "Man wacht am Laster wieder auf, das Möbel liegt noch da, wo man es verloren hat, und ist weniger wert",
+      "how": "Man steht nach drei Sekunden wieder am eigenen Laster, das Möbel gehört dem, der es findet"
+     },
+     {
+      "wish": "allein geht es auch: Schweres zieht man rückwärts am Gurt und schaut dabei ins Haus zurück",
+      "how": "Allein hilft ein gespielter Kollege am anderen Ende, der Gurt bleibt für Notfälle"
+     },
+     {
+      "wish": "Ist die Summe geschafft, darf man losfahren, oder man holt noch das teuerste Stück und riskiert die ganze Ladung",
+      "how": "Wer die Summe zuerst hat, darf hupen und beenden oder weiter Vorsprung holen"
+     },
+     {
+      "wish": "Man sieht aus den eigenen Augen",
+      "how": "Weil man die andere Firma sehen muss, schaut man hier über die Schulter statt aus den Augen"
+     },
+     {
+      "wish": "Jedes Möbel hält etwas in Schach",
+      "how": "Unter jedem Möbel liegt sein Wesen, man sieht es atmen, bevor man anhebt"
+     },
+     {
+      "wish": "wenn man es wegträgt",
+      "how": "Sobald es vom Platz gerissen wird, kriecht das Wesen hervor"
+     },
+     {
+      "wish": "Leichte Möbel trägt man allein",
+      "how": "Kleines trägt einer allein und rennt damit"
+     },
+     {
+      "wish": "Zu viert ist es am besten",
+      "how": "Gespielt wird am besten vier gegen vier"
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "from": [],
+   "concept": {
+    "title": "What's In The Wardrobe",
+    "pitch": "Ein Packteam horcht an jedem Möbel, klebt rote oder grüne Zettel darauf und trägt erst danach das Richtige aus dem Spukhaus.",
+    "audience": "Ruhige Rätsler und Paare, die lieber lauschen und raten als rennen",
+    "mood": "scary",
+    "act": "explore",
+    "camera": "first-person",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 40,
+     "action": "Das Horchglas an ein Möbel halten, lauschen, einen Zettel aufkleben und das Möbel mit beiden Händen hinaustragen oder stehen lassen",
+     "feels": "Das Horchglas zittert in der Hand, sobald drinnen etwas atmet, und der Zettel klatscht satt auf das Holz",
+     "skill": "Geübte erkennen nach zwei Sekunden am Klang, was drin ist, und wissen, welche zwei Möbel sich vertragen"
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Man steht im hellen Hof und hat ein Horchglas in der Hand, vor einem ein kleiner Schrank"
+     },
+     {
+      "at": 4,
+      "what": "Man hält das Glas an die Tür, etwas atmet darin"
+     },
+     {
+      "at": 10,
+      "what": "Roter Zettel drauf, der Schrank bleibt stehen, daneben tickt eine harmlose Kommode"
+     },
+     {
+      "at": 18,
+      "what": "Grüner Zettel, die Kommode kommt mit beiden Händen in den Laster, 60 von 900"
+     }
+    ],
+    "special": "Ihr hört, was in den Möbeln wohnt, bevor ihr sie anfasst, und wer sich verhört, muss rennen",
+    "surprise": "Alle sind sich einig, dass die Truhe leer ist, tragen sie hinaus, und auf dem Laster klopft es von innen",
+    "back": {
+     "today": "Drei Möbel ohne Zettel stehen noch oben",
+     "tomorrow": "Die Bewohner haben die Möbel getauscht",
+     "week": "Das eigene Horchbuch füllt sich mit Klängen und Zeichnungen"
+    },
+    "social": "Man streitet am Funk, ob das ein Atmen oder ein Ticken war, und einer muss es am Ende ausprobieren",
+    "look": {
+     "place": "Ein vollgestelltes altes Haus mit Hof, Dachboden und langen Fluren voller Möbel",
+     "light": "Eine Stehlampe je Raum und das grüne Glimmen des Horchglases",
+     "colours": [
+      {
+       "name": "Horchgrün",
+       "hex": "#7bd6a2"
+      },
+      {
+       "name": "Nussbraun",
+       "hex": "#5a3d2a"
+      },
+      {
+       "name": "Zettelrot",
+       "hex": "#c8362f"
+      }
+     ],
+     "hero": "Ein großer Schrank mit einem roten Zettel auf der Tür",
+     "icon": "Zwei Packer lauschen mit einem grünen Horchglas an einem Schrank, durch den Türspalt schaut ein Auge"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Zeichen sammeln und daraus schließen, was in einem Haus wohnt"
+     ],
+     "fresh": [
+      "Man prüft Beute mit den Ohren, bevor man sie nimmt",
+      "Zwei Möbel, die sich nicht vertragen, dürfen nicht nebeneinander auf den Laster"
+     ]
+    },
+    "risk": {
+     "what": "Das Spiel lebt vom Hören. Ohne Ton am Handy fehlt die halbe Idee",
+     "test": "Drei Klänge und drei Zitterbilder bauen und prüfen, ob man sie auch stumm unterscheidet"
+    },
+    "engine": {
+     "has": [
+      "world/building",
+      "player/hands",
+      "audio/scape",
+      "npc/body",
+      "camera/modes",
+      "ui/hud",
+      "world/atmosphere",
+      "fx/dread"
+     ],
+     "write": [
+      {
+       "what": "Horchglas mit Klang, Zittern und Zetteln",
+       "size": "medium"
+      },
+      {
+       "what": "Möbel tragen, kippen, zu zweit und am Gurt",
+       "size": "large"
+      },
+      {
+       "what": "Wesen mit den Regeln ansehen, stillstehen und leise sein",
+       "size": "large"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Eine Umzugsfirma räumt nachts zu viert ein Spukhaus aus",
+      "how": "Bis zu vier Packer räumen das Haus in einer Nacht nach ihren eigenen Zetteln aus"
+     },
+     {
+      "wish": "Jedes Möbel weckt ein eigenes Wesen, und jedes hat eine einfache Regel: eins muss man ansehen, bei einem muss man stillstehen, bei einem leise sein",
+      "how": "Jedes hat seinen Klang und seine Regel: Atmen heißt ansehen, Ticken stillstehen, Kratzen leise sein"
+     },
+     {
+      "wish": "je teurer es ist, desto Schlimmeres wird wach",
+      "how": "Teures klingt gemischt und ist am schwersten zu deuten"
+     },
+     {
+      "wish": "hat das Möbel groß in beiden Händen",
+      "how": "Man trägt es mit beiden Händen vor sich her"
+     },
+     {
+      "wish": "das Klavier und das Sofa zu zweit an beiden Enden",
+      "how": "Klavier und Sofa gehen nur zu zweit"
+     },
+     {
+      "wish": "Anstoßen macht Krach und kostet Geld, auf der Treppe kann Schweres wegrutschen",
+      "how": "Stöße verderben den Preis und wecken, was drin ist, auf der Treppe rutscht Schweres weg"
+     },
+     {
+      "wish": "Man wacht am Laster wieder auf, das Möbel liegt noch da, wo man es verloren hat, und ist weniger wert",
+      "how": "Man kommt am Laster zu sich, das Möbel liegt noch dort und ist billiger"
+     },
+     {
+      "wish": "allein geht es auch: Schweres zieht man rückwärts am Gurt und schaut dabei ins Haus zurück",
+      "how": "Allein zieht man am Gurt und hört dabei nach hinten"
+     },
+     {
+      "wish": "Ist die Summe geschafft, darf man losfahren, oder man holt noch das teuerste Stück und riskiert die ganze Ladung",
+      "how": "Ab der Summe darf man fahren oder das Möbel ohne Zettel wagen"
+     },
+     {
+      "wish": "Man sieht aus den eigenen Augen",
+      "how": "Alles aus den eigenen Augen, das Horchglas in der Hand"
+     },
+     {
+      "wish": "Jedes Möbel hält etwas in Schach",
+      "how": "Ein Horchglas in der Hand macht hörbar, was ein Möbel festhält: Atmen, Ticken oder Kratzen"
+     },
+     {
+      "wish": "wenn man es wegträgt",
+      "how": "Aufkleber drauf heißt mitnehmen, erst beim Wegtragen zeigt sich, ob man richtig gehört hat"
+     },
+     {
+      "wish": "Leichte Möbel trägt man allein",
+      "how": "Kleine Möbel trägt einer, der andere horcht weiter"
+     },
+     {
+      "wish": "Zu viert ist es am besten",
+      "how": "Zu viert teilt man sich Räume und vergleicht am Funk, was man gehört hat"
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [
+  {
+   "points": {
+    "1": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Nach drei Sekunden steht der Hocker im Laster, nach 24 Sekunden steht der Mann hinter einem. Man versteht die Regel, ohne sie zu lesen, weil er nur steht, wenn man schaut."
+     },
+     {
+      "point": "core",
+      "verdict": "ok",
+      "because": "Tragen ist für sich allein schon körperlich. Es lebt aber davon, dass Kippen in der Tür leicht von der Hand geht. Klemmt es am Handy, ist jede Fuhre nur Ärger."
+     },
+     {
+      "point": "return",
+      "verdict": "ok",
+      "because": "Das Bett oben bleibt als offene Rechnung stehen. Nach drei Nächten kennt man aber alle drei Regeln, dann müssen neue Paare von Wesen und andere Plätze kommen."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Ein leuchtender Laster vor einem dunklen Haus ist von weitem klar. Das Haus wird sichtbar leerer, das zeigt den Fortschritt besser als jede Zahl."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Kein Laden, wie es zum Grusel passt. Später könnten Lackierungen und Arbeitskleidung passen, nichts davon hilft beim Gewinnen."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Die Szene mit Klavier, Spiegelmann und Glockenschlag ist genau das, was man seinen Freunden schickt, und sie entsteht von selbst aus den Regeln."
+     }
+    ],
+    "2": [
+     {
+      "point": "first-minute",
+      "verdict": "ok",
+      "because": "Man rennt los und zieht am Sofa, das versteht jeder. Warum etwas aus dem Sofa kriecht, erklärt sich erst nach einer Weile."
+     },
+     {
+      "point": "core",
+      "verdict": "ok",
+      "because": "Tauziehen ist lustig, wenn acht Leute da sind. Allein mit gespielten Kollegen fühlt es sich an wie Üben."
+     },
+     {
+      "point": "return",
+      "verdict": "weak",
+      "because": "Nach fünf Runden hat man alles gesehen, die neue Lackierung ist kein Grund für morgen."
+     },
+     {
+      "point": "look",
+      "verdict": "ok",
+      "because": "Bunt und gut lesbar, der Grusel aus dem Auftrag geht in den vielen Lampen aber verloren."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Kein Laden, kein Schaden. Lackierungen der Firma wären ein fairer Weg."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Vier Leute auf einem rutschenden Klavier sind ein Bild, das jeder teilt."
+     }
+    ]
+   },
+   "struck": {
+    "title": "I Am The House",
+    "pitch": "Ein Spieler ist das Haus und schlägt Türen, dreht Treppen und weckt Bewohner, die anderen räumen es trotzdem leer.",
+    "audience": "Freundesgruppen, die gern einer gegen alle spielen und dabei Stimmen verstellen",
+    "mood": "scary",
+    "act": "survive",
+    "camera": "first-person",
+    "together": "one-against-all",
+    "players": {
+     "min": 2,
+     "max": 5
+    },
+    "core": {
+     "seconds": 20,
+     "action": "Die Packer tragen Möbel durch Räume, das Haus zieht Türen zu, löscht Lampen und schiebt Wände, um sie zu trennen",
+     "feels": "Als Haus spürt man jeden Schritt wie ein Kitzeln und lässt im besten Moment die Tür knallen",
+     "skill": "Das Haus lernt, die Gruppe zu trennen, die Packer lernen, seine Pausen zu nutzen"
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Das Haus sieht seinen Grundriss von innen, jeder Packer ist ein warmer Punkt"
+     },
+     {
+      "at": 5,
+      "what": "Vier Packer betreten die Diele, der erste hebt eine Lampe an"
+     },
+     {
+      "at": 12,
+      "what": "Das Haus lässt die Tür hinter ihnen zufallen, alle schreien"
+     },
+     {
+      "at": 25,
+      "what": "Mit jedem verlorenen Möbel wacht im Haus ein neuer Trick auf"
+     }
+    ],
+    "special": "Jedes Möbel, das ihr mir nehmt, macht mich leerer und wütender",
+    "surprise": "Das Haus lässt den letzten Packer mit dem Klavier fast hinaus und dreht dann die Treppe um",
+    "back": {
+     "today": "Jeder will einmal das Haus sein",
+     "tomorrow": "Ein anderer Grundriss mit neuen Tricks",
+     "week": "Das eigene Haus einrichten und Tricks darin verstecken"
+    },
+    "social": "Einer kennt alle Geheimnisse und schweigt, die anderen beraten am Funk, was er als Nächstes tut",
+    "look": {
+     "place": "Ein enges hohes Haus, dessen Flure sich verschieben",
+     "light": "Fast dunkel, die Augen des Hauses sind seine Lampen",
+     "colours": [
+      {
+       "name": "Holzbraun",
+       "hex": "#4a3325"
+      },
+      {
+       "name": "Glutorange",
+       "hex": "#ff7a2e"
+      },
+      {
+       "name": "Nachtgrün",
+       "hex": "#22463c"
+      }
+     ],
+     "hero": "Die Haustür, die wie ein Mund aussieht",
+     "icon": "Ein Haus mit zwei hellen Fenstern als Augen beißt in ein Sofa, das zwei Packer herausziehen"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Einer gegen alle in Runden"
+     ],
+     "fresh": [
+      "Der Gegner ist der Ort selbst und kein Wesen",
+      "Jedes verlorene Möbel gibt dem Haus einen Trick"
+     ]
+    },
+    "risk": {
+     "what": "Allein geht es kaum, und das Haus zu sein kann langweilig werden, wenn die Packer trödeln",
+     "test": "Einen Flur mit drei Türen bauen und zwei Leute fünf Minuten gegeneinander spielen lassen"
+    },
+    "engine": {
+     "has": [
+      "world/building",
+      "core/state",
+      "world/lamps",
+      "npc/body",
+      "player/hands",
+      "ui/hud"
+     ],
+     "write": [
+      {
+       "what": "Ansicht und Tricks des Hauses",
+       "size": "large"
+      },
+      {
+       "what": "Räume und Treppen, die sich verschieben",
+       "size": "large"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Eine Umzugsfirma räumt nachts zu viert ein Spukhaus aus",
+      "how": "Bis zu vier Packer gegen einen, der das Haus ist"
+     },
+     {
+      "wish": "Jedes Möbel weckt ein eigenes Wesen, und jedes hat eine einfache Regel: eins muss man ansehen, bei einem muss man stillstehen, bei einem leise sein",
+      "how": "Das Haus weckt mit jedem Möbel ein Wesen, für die Packer gelten ansehen, stillstehen und leise sein"
+     },
+     {
+      "wish": "je teurer es ist, desto Schlimmeres wird wach",
+      "how": "Teure Möbel geben dem Haus die schlimmsten Tricks"
+     },
+     {
+      "wish": "hat das Möbel groß in beiden Händen",
+      "how": "Die Packer tragen mit beiden Händen vor sich"
+     },
+     {
+      "wish": "das Klavier und das Sofa zu zweit an beiden Enden",
+      "how": "Klavier und Sofa gehen nur zu zweit"
+     },
+     {
+      "wish": "Anstoßen macht Krach und kostet Geld, auf der Treppe kann Schweres wegrutschen",
+      "how": "Stöße kitzeln das Haus, es weiß dann, wo man ist, und das Möbel verliert an Wert"
+     },
+     {
+      "wish": "Man wacht am Laster wieder auf, das Möbel liegt noch da, wo man es verloren hat, und ist weniger wert",
+      "how": "Man kommt am Laster wieder zu sich, das Möbel bleibt liegen"
+     },
+     {
+      "wish": "allein geht es auch: Schweres zieht man rückwärts am Gurt und schaut dabei ins Haus zurück",
+      "how": "Allein spielt ein gesteuertes Haus, Schweres zieht man am Gurt"
+     },
+     {
+      "wish": "Ist die Summe geschafft, darf man losfahren, oder man holt noch das teuerste Stück und riskiert die ganze Ladung",
+      "how": "Ab der Summe dürfen die Packer fliehen, das Haus will sie dann behalten"
+     },
+     {
+      "wish": "Man sieht aus den eigenen Augen",
+      "how": "Die Packer sehen aus den eigenen Augen"
+     },
+     {
+      "wish": "Jedes Möbel hält etwas in Schach",
+      "how": "Jedes Möbel hält einen Trick des Hauses fest, das Haus spürt es als Fessel"
+     },
+     {
+      "wish": "wenn man es wegträgt",
+      "how": "Mit dem Wegtragen löst sich die Fessel und das Haus bekommt den Trick"
+     },
+     {
+      "wish": "Leichte Möbel trägt man allein",
+      "how": "Leichtes trägt einer allein"
+     },
+     {
+      "wish": "Zu viert ist es am besten",
+      "how": "Am besten spielen vier Packer gegen ein Haus"
+     }
+    ]
+   },
+   "because": "Allein, der häufigste erste Besuch, bleibt nichts davon übrig, und wer das Haus spielt, hat nichts in den Händen. Der Kunde wollte Möbelpacker sein und tragen, hier spielt einer von fünf etwas ganz anderes.",
+   "replaced": true
+  }
+ ],
+ "refused": [
+  [
+   "Concept 1: wishes: nothing says what happens to these words of the customer: hält, schach, wegträgt, leichte, trägt, besten",
+   "Concept 2: wishes: nothing says what happens to these words of the customer: hält, schach, wegträgt, leichte, trägt, besten",
+   "Concept 2: mood: the customer asked for something scary",
+   "Concept 3: wishes: nothing says what happens to these words of the customer: hält, schach, wegträgt, leichte, trägt, besten",
+   "Concept 3: mood: the customer asked for something scary"
+  ]
+ ],
+ "chosen": 1
+}

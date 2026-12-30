@@ -278,7 +278,7 @@ const Heard = z.object({
       z.string(),
       z.object({
         picks: z.array(z.string()).max(1).optional(),
-        own: z.string().max(400).optional(),
+        own: z.string().max(600).optional(),
       }),
     )
     .optional(),
@@ -312,7 +312,8 @@ const clean = (own: string) =>
     .replace(/["“”„«»<>\n\r]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 200);
+    // Own words are the best part of an answer, they are not cut in the middle.
+    .slice(0, 600);
 /** Everything the customer said, each answer as one sentence. */
 export function said(t: Talk): string[] {
   const out = [t.idea.trim()];

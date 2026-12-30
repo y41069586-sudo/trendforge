@@ -1224,7 +1224,8 @@ const clean = (own: string) =>
     .replace(/["“”„'«»<>\n\r]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 200);
+    // Own words are the best part of an answer, they are not cut in the middle.
+    .slice(0, 600);
 /** The idea with every answer as a sentence. This is what gets built. */
 export function withAnswers(
   prompt: string,

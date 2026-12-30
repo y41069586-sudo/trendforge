@@ -155,7 +155,7 @@ function Ask({ on, q }: { on: Interviewing; q: Question }) {
       <label htmlFor={"own-" + q.id} className="mt-5 block text-[14px] font-semibold text-fg-2">
         {de ? "Oder in deinen Worten" : "Or in your own words"}
       </label>
-      <input id={"own-" + q.id} value={own} maxLength={200} onChange={(e) => setOwn(e.target.value)} placeholder={q.own} autoComplete="off" className="input-game mt-2 h-12 w-full px-4 text-[16px] text-fg placeholder:text-subtle" />
+      <input id={"own-" + q.id} value={own} maxLength={600} onChange={(e) => setOwn(e.target.value)} placeholder={q.own} autoComplete="off" className="input-game mt-2 h-12 w-full px-4 text-[16px] text-fg placeholder:text-subtle" />
       <div className="mt-5 flex items-center gap-3">
         {on.canBack !== false && (
           <Button type="button" variant="secondary" onClick={on.back}>
