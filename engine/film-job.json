@@ -1,19 +1,14 @@
 {
  "films": [
   {
-   "name": "restaurant",
-   "spec": "engine/concepts/beweis/restaurant/spiel/spec.json",
-   "minutes": 4.5,
+   "name": "couch",
+   "spec": "engine/concepts/beweis/umzug/spiel/spec.json",
+   "minutes": 2,
+   "mode": "follow",
    "seed": 1,
    "friends": 2,
-   "spans": "0-35,60-80,132-176,250-262"
-  },
-  {
-   "name": "ameise",
-   "spec": "engine/concepts/beweis/ameise/spiel/spec.json",
-   "minutes": 5.4,
-   "seed": 1,
-   "spans": "0-19,58-72,184-192,205-211,244-262,294-320"
+   "spans": "0-54,84-104",
+   "width": 1280
   }
  ]
 }
