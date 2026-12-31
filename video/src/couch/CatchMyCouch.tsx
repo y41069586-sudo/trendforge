@@ -284,7 +284,7 @@ function Hill({ t }: T) {
   const ok = pop(t, last + 0.18, 260);
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 776, overflow: "hidden", opacity: 1 - out, zIndex: 2, WebkitMaskImage: "linear-gradient(to bottom, #000 0, #000 88%, transparent 100%)" }}>
-      <div style={{ position: "absolute", inset: 0, transform: `rotate(${deg.toFixed(2)}deg)`, transformOrigin: "540px 700px" }}>
+      <div style={{ position: "absolute", inset: 0, transform: `rotate(${deg.toFixed(2)}deg) scale(0.92)`, transformOrigin: "540px 700px" }}>
         <div style={{ position: "absolute", left: -500, top: 706, width: 2100, height: 700, background: "#e2cfa4", borderTop: `14px solid ${INK}`, transform: `translateX(${((1 - Math.min(1, come)) * -1720).toFixed(1)}px)`, overflow: "hidden" }}>
           <div style={{ position: "absolute", left: 0, top: 24, width: 6000, height: 12, transform: `translateX(${(-(run % 180)).toFixed(1)}px)`, backgroundImage: "linear-gradient(to right, #fff 0 90px, transparent 90px 180px)", backgroundSize: "180px 12px" }} />
         </div>
@@ -293,10 +293,10 @@ function Hill({ t }: T) {
         <div style={{ position: "absolute", inset: 0, transform: `rotate(${wob.toFixed(2)}deg) translateY(${bump.toFixed(1)}px)`, transformOrigin: "450px 610px" }}>
           <Thing n="couch" size={300} x={lerp(470, 445, drop)} y={lerp(430, 545, drop)} s={couch} tilt={(1 - drop) * 5 * Math.sin(t * 4)} shade={drop < 1} />
           <Thing n="chair" turn={0} size={176} x={lerp(760, 462, drop)} y={lerp(430, 424, drop)} s={chair} tilt={(1 - drop) * 6 * Math.sin(t * 4 + 1) + drop * 6} shade={drop < 1} />
-          {pf > 0 && <Thing n="piano" turn={18 + (1 - pf) * 24} size={232} x={448} y={lerp(-200, 306, pf * pf)} tilt={(1 - pf) * 60 - 7} shade={false} />}
+          {pf > 0 && <Thing n="piano" turn={18 + (1 - pf) * 24} size={232} x={448} y={lerp(-200, 324, pf * pf)} tilt={(1 - pf) * 60 - 7} shade={false} />}
         </div>
       </div>
-      {ok > 0.01 && <div style={{ position: "absolute", left: 830, top: 330, transform: `scale(${ok.toFixed(4)})` }}><Check size={130} /></div>}
+      {ok > 0.01 && <div style={{ position: "absolute", left: 850, top: 372, transform: `scale(${ok.toFixed(4)})` }}><Check size={130} /></div>}
     </div>
   );
 }
@@ -425,7 +425,7 @@ function Outro({ t }: T) {
       <div style={{ position: "absolute", left: 90, right: 90, top: 930, height: 148, borderRadius: 42, background: INK, boxShadow: "inset 0 -12px 0 #000, 0 30px 60px rgba(15,20,40,0.32)", display: "flex", alignItems: "center", justifyContent: "center", paddingBottom: 12, boxSizing: "border-box", transform: `scale(${(lerp(0.6, 1, bar) * beat * (1 - 0.05 * kick(t, go, 0.06))).toFixed(4)})`, opacity: Math.min(1, bar * 2), ...type(112, "#fff"), letterSpacing: "-0.055em", zIndex: 5 }}>
         {SITE.slice(0, Math.min(9, n))}<span style={{ color: LIME }}>{SITE.slice(9, n)}</span>{t < go && caret(t * 1.4) ? <span style={{ color: LIME }}>|</span> : null}
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1122, textAlign: "center", whiteSpace: "nowrap" }}>{["to", "use", "it", "first"].map((w, i) => <Word key={w} t={t} w={w} a={at(w, w === "to" ? 2 : 1 + Number(w === "it"))} size={i === 3 ? 104 : 96} />)}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1122, textAlign: "center", whiteSpace: "nowrap" }}>{["to", "use", "it", "first"].map((w, i) => <Word key={w} t={t} w={w} a={at(w, w === "to" ? 3 : 1 + Number(w === "it"))} size={i === 3 ? 104 : 96} />)}</div>
       {c > 0 && <Thing n="couch" turn={18 + (1 - c) * 26} size={400} x={214} y={lerp(-300, 1610, c * c)} tilt={(1 - c) * -80 + wob(join + 0.1) - 4} />}
       {p > 0 && <Thing n="piano" turn={18 + (1 - p) * 26} size={360} x={890} y={lerp(-300, 1610, p * p)} tilt={(1 - p) * 80 + wob(at("waitlist") + 0.2) + 5} />}
       <Burst t={t} at={go} x={540} y={1000} n={30} z={4} />
