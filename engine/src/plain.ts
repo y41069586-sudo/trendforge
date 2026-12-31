@@ -1,3 +1,4 @@
+import { linesOf, type Recipe } from "./figures.ts";
 import { partsOf, type Line } from "./models.ts";
 import { hull, spin } from "./shapes.ts";
 import { worldsApart } from "./site.ts";
@@ -61,6 +62,54 @@ const boxes = (lines: readonly Line[], k: number): Box[] =>
         : {}),
     };
   });
+/** Materials that show joints, boards or waves by themselves. */
+const lively =
+  /Planks|Brick|Shingles|Corroded|Corrugated|Cobble|Diamond|Slate|Tiles/;
+/**
+ * A smooth model has lines too, but only for collisions: a tower that tapers is
+ * one wide can there and hides its windows. So its real pieces are measured.
+ * Where one piece ends and another begins is an edge people see.
+ */
+function sculpted(recipe: Recipe, k: number, open: boolean): Box[] {
+  return recipe.pieces.flatMap((p, i) => {
+    // One looks into a shell from its open ends, not at them.
+    if (open && p.kind === "hull" && p.inside) return [];
+    // A tapering body is as wide as it is at each height.
+    const parts =
+      p.kind === "lathe" && !p.tilt
+        ? p.profile.slice(1).flatMap((b, j) => {
+            const a = p.profile[j];
+            const steps = Math.ceil(Math.abs(b[1] - a[1]) / 3);
+            const on = (t: number) =>
+              [0, 1].map((i) => a[i] + (b[i] - a[i]) * t);
+            return Math.abs(b[1] - a[1]) < 0.02
+              ? []
+              : Array.from({ length: steps }, (_, n) => ({
+                  ...p,
+                  profile: [on(n / steps), on((n + 1) / steps)].sort(
+                    (x, y) => x[1] - y[1],
+                  ) as [number, number][],
+                }));
+          })
+        : [p];
+    return parts.flatMap((one) => {
+      const lines = linesOf({ ...recipe, pieces: [one] } as Recipe);
+      const mid =
+        one.kind === "lathe" && lines.length === 1 && !one.tilt
+          ? (one.profile[0][0] + one.profile[1][0]) * k
+          : undefined;
+      return boxes(lines, k).map((b) => {
+        if (mid !== undefined)
+          for (const at of [0, 2]) {
+            const c = (b.from[at] + b.to[at]) / 2;
+            [b.from[at], b.to[at]] = [c - mid / 2, c + mid / 2];
+          }
+        const lives = "material" in p && lively.test(p.material ?? "");
+        return { ...b, tone: b.tone && !lives ? `${i} ${b.tone}` : undefined };
+      });
+    });
+  });
+}
 /** Outermost depth of a box along an axis at a point, undefined if it is missed. */
 function face(
   b: Box,
@@ -106,9 +155,10 @@ const footed = (all: Box[]) => {
   );
 };
 /** The largest square of one part that each side of a model shows, in studs. */
-export function bareSides(lines: readonly Line[], k = 1) {
-  const all = boxes(lines, k);
+export function bareSides(lines: readonly Line[], k = 1, figure?: Recipe) {
   return sides.map((side, i) => {
+    const all = figure ? sculpted(figure, k, i % 2 === 0) : boxes(lines, k);
+    if (!all.length) return { side, square: 0 };
     // Seen along z for front and back, along x for the two others.
     const [across, depth] = i % 2 ? [2, 0] : [0, 2];
     const near = i === 0 || i === 3 ? -1 : 1;
@@ -380,7 +430,11 @@ function findPlain(w: World, little: boolean): string[] {
       const built =
         wide >= limits.building.wide && tall >= limits.building.tall;
       if (!told.has(s.model)) {
-        const bare = bareSides(models[s.model], s.scale).filter(
+        const bare = bareSides(
+          models[s.model],
+          s.scale,
+          w.site?.figures?.[s.model],
+        ).filter(
           (b) =>
             shown.get(s.model)!.has(b.side) &&
             b.square >=

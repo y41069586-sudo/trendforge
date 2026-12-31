@@ -385,6 +385,16 @@ describe("open worlds", { concurrency: true }, () => {
     assert.equal(edge(), 1);
     goal.stands = "drawn";
     assert.equal(edge(), 0);
+    // A jetty leaves the last place for the sea, never for the next place.
+    delete goal.stands;
+    w.site!.surround = "sea";
+    assert.equal(edge(), 0);
+    const spawn = w.rooms[0].area!;
+    spawn.set = [{ model: "Bridge", at: [0, spawn.depth / 2] }] as never;
+    goal.set = [];
+    w.rooms[1].z = w.rooms[0].z + 1;
+    w.rooms[1].x = w.rooms[0].x;
+    assert.equal(edge(), 1);
   });
   test("mixed worlds pass every gate and stay in budget", () => {
     const spec = parseSpec(

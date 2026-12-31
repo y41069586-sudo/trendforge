@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { drawKit, Kit } from "./kit.ts";
 import { line, partsOf, pattern } from "./models.ts";
+import { linesOf, Recipe } from "./figures.ts";
 import { bareSides, limits, plainThings, throughCeilings } from "./plain.ts";
 import { unpackKit } from "./unpack.ts";
 import { parseSpec } from "./spec.ts";
@@ -267,4 +268,37 @@ test("a ceiling does not cut through what stands below it", () => {
   assert.equal(cut.length, 1);
   assert.match(cut[0], /CakeBell goes 10 studs through LowCeiling/);
   assert.deepEqual(throughCeilings(set(36), models), []);
+});
+
+test("a smooth model is measured by its real pieces, not by its rough body", () => {
+  const tower = (more: object[] = []) =>
+    Recipe.parse({
+      bones: { Body: { at: [0, 0, 0] } },
+      pieces: [
+        {
+          bone: "Body",
+          kind: "lathe",
+          color: "e4e0d4",
+          material: "Plaster",
+          profile: [
+            [7, 0],
+            [5, 40],
+          ],
+        },
+        ...more,
+      ],
+      stiff: true,
+    });
+  const front = (r: Recipe) => bareSides(linesOf(r), 1, r)[0].square;
+  assert.ok(front(tower()) >= limits.bare, "a white tube is bare");
+  // Set back into the slope, the rough body as wide as the foot hides them.
+  const windows = [6, 13, 20, 27, 34].map((y) => ({
+    bone: "Body",
+    kind: "block",
+    color: "26343a",
+    at: [0, y, -(7.1 - y * 0.05)],
+    size: [3, 4, 0.8],
+  }));
+  assert.ok(front(tower(windows)) < limits.bare);
+  assert.ok(bareSides(linesOf(tower(windows)))[0].square >= limits.bare);
 });

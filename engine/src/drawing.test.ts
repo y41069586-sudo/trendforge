@@ -1,3 +1,4 @@
+import { nature } from "./nature.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -85,4 +86,18 @@ test("a map outside needs no kinds, light and doors of rooms", () => {
   });
   const house = { rooms: [{ id: "A" }] };
   assert.equal(outside(house), house);
+});
+test("what grows all over the land is asked for like everything else", () => {
+  const plan = {
+    rooms: [],
+    site: { models: {}, scatter: ["CoastPine"], cover: ["DuneGrass"] },
+  };
+  const [wild] = wantedModels(plan);
+  assert.deepEqual(
+    wild.things.map((t) => t.name),
+    ["CoastPine", "DuneGrass"],
+  );
+  // The engine draws its own plants, nobody is asked for those.
+  const own = { rooms: [], site: { models: {}, scatter: [nature[0].key] } };
+  assert.deepEqual(wantedModels(own), []);
 });

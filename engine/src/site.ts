@@ -77,6 +77,8 @@ export const roles = [
   "landmark",
   "scenery",
 ] as const;
+const turnWay =
+  "Degrees clockwise seen from above: at 0 the front looks north (-z), at 90 east (+x), at 180 south, at -90 west";
 /** One model of `Site.models` on an area, in its own axes: front is -z. */
 const Placed = z.strictObject({
   model: key,
@@ -84,7 +86,7 @@ const Placed = z.strictObject({
   /** Studs above the floor. */
   y: z.number().min(-20).max(200).default(0),
   /** Degrees around the up axis. */
-  turn: z.number().min(-360).max(360).default(0),
+  turn: z.number().min(-360).max(360).default(0).describe(turnWay),
   scale: z.number().min(0.2).max(16).default(1),
   /** Text on the front of the first part of the model. */
   sign: z.string().min(1).max(24).optional(),
@@ -174,7 +176,7 @@ export const Area = z.strictObject({
           z.number().min(-112).max(112),
         ]),
         size: z.tuple([z.number().min(1).max(80), z.number().min(0.5).max(20)]),
-        turn: z.number().min(-360).max(360).default(0),
+        turn: z.number().min(-360).max(360).default(0).describe(turnWay),
         /** Without a colour only the letters are there. */
         color: hex.optional(),
         ink: hex.default("e9d9a8"),
@@ -666,12 +668,46 @@ const stationsAt = (a: NonNullable<Room["area"]>) => {
   });
 };
 type Placement = z.input<typeof Placed>;
+const edgeOf = "the edge of the area";
+/** Whether a jetty or a pier may leave its area here: sea, and no other area. */
+function overWater(site: Site, rooms: Room[], r: Room, p: Placement): boolean {
+  if (site.surround !== "sea") return false;
+  const home = rectOf(site, r);
+  const part = partsOf(site.models?.[p.model] ?? []);
+  const reach =
+    (p.scale ?? 1) *
+    Math.max(
+      ...part.map((q) => {
+        const [w, , d] = hull(q);
+        return Math.hypot(
+          Math.abs(q.offset[0]) + w / 2,
+          Math.abs(q.offset[2]) + d / 2,
+        );
+      }),
+    );
+  const quarter = (r.area!.turn * Math.PI) / 2;
+  return rooms.every((o) => {
+    if (o === r || !o.area) return true;
+    const q = rectOf(site, o);
+    // Clear on both sides an area could be turned to is clear for sure.
+    return [quarter, -quarter].every((t) => {
+      const x = home.x + p.at[0] * Math.cos(t) - p.at[1] * Math.sin(t),
+        z = home.z + p.at[0] * Math.sin(t) + p.at[1] * Math.cos(t);
+      return (
+        Math.abs(x - q.x) > q.w / 2 + reach ||
+        Math.abs(z - q.z) > q.d / 2 + reach
+      );
+    });
+  });
+}
 /** What a placed model runs into, empty if it stands well. */
 export function blocks(
   lines: readonly string[],
   a: NonNullable<Room["area"]>,
   p: Placement,
   roads = true,
+  /** False where nothing lies beside the area but water, a jetty needs that. */
+  edge = true,
 ): string {
   const [wide, deep] = sidesOf(a);
   const { scale: k = 1, y = 0, turn = 0 } = p;
@@ -689,10 +725,11 @@ export function blocks(
       hd = Math.abs(w * Math.sin(t)) + Math.abs(d * Math.cos(t));
     // A bridge or a balcony may reach out of a floor high up.
     if (
+      edge &&
       a.stands !== "drawn" &&
       (Math.abs(x) + hw > wide / 2 + 3 || Math.abs(z) + hd > deep / 2 + 3)
     )
-      return "the edge of the area";
+      return edgeOf;
     const block = keep.find(
       ([, [kx, kz, kw, kd]]) =>
         Math.abs(x - kx) < hw + kw - 0.2 && Math.abs(z - kz) < hd + kd - 0.2,
@@ -828,9 +865,12 @@ function setProblems(site: Site, rooms: Room[]) {
     out.push(...recipeProblems(name, figure));
   }
   if (site.goods) known(site.goods, "Collecting");
-  for (const k of site.cover ?? [])
+  for (const [k, what] of [
+    ...(site.cover ?? []).map((k) => [k, "Ground cover"]),
+    ...site.scatter.map((k) => [k, "Scatter"]),
+  ])
     if (!models[k] && !nature.some((n) => n.key === k))
-      out.push(`Ground cover ${k} is unknown`);
+      out.push(`${what} ${k} is unknown`);
   for (const s of site.sky ?? []) known(s.model, "The sky");
   for (const zone of site.zones ?? [])
     for (const s of zone.scenery) known(s, "Zone " + zone.name);
@@ -846,7 +886,9 @@ function setProblems(site: Site, rooms: Room[]) {
     for (const [i, p] of (r.area!.set ?? []).entries()) {
       const where = `Area ${r.id}, set entry ${i + 1} (${p.model})`;
       if (!known(p.model, where)) continue;
-      const hit = blocks(models[p.model], r.area!, p, roads);
+      let hit = blocks(models[p.model], r.area!, p, roads);
+      if (hit === edgeOf && overWater(site, rooms, r, p))
+        hit = blocks(models[p.model], r.area!, p, roads, false);
       if (hit) out.push(`${where} blocks ${hit}, move or shrink it`);
     }
   return out;
@@ -3279,6 +3321,8 @@ const padTones: Record<(typeof roles)[number], [string, string]> = {
   landmark: ["a39c8e", "Cobblestone"],
   scenery: ["7fae68", "Grass"],
 };
+/** Places people come to on foot. Everything else has a floor for its job. */
+const natures = new Set<string>(["start", "landmark", "scenery", "meeting"]);
 /** Large plain squares look unfinished. Studs bring their own surface. */
 const pavedWith = (
   site: Site,
@@ -3304,7 +3348,11 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   const site = w.site!,
     a = r.area!;
   const center = areaCenter(site, r);
-  const [tone, stuff] = padTones[a.role];
+  // On grown land a place is a piece of that land, until its plan paves it.
+  const natural = !!site.land && !a.color && !a.material && natures.has(a.role);
+  const [tone, stuff] = natural
+    ? [site.ground.color, site.ground.material]
+    : padTones[a.role];
   const paving = tools.paving(r);
   const world = builder(m, flat(center));
   const top = 0.3;
@@ -3328,7 +3376,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   } else if (a.stands === "drawn") {
     // Its house is a model of its own.
   } else if (a.height > 2 || site.surround === "void") support(site, a, world);
-  else if (site.surround !== "sea" || a.height < 1)
+  else if (!natural && (site.surround !== "sea" || a.height < 1))
     world(
       "Rim",
       [0, 0.26 - 0.6, 0],

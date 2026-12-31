@@ -47,7 +47,7 @@ local function write(land: Terrain, block: any, materials: { Enum.Material })
 end
 
 function S:Start()
-	local f = self.field
+	local f: any = self.field
 	if not f then
 		self.done = true
 		return
@@ -66,14 +66,16 @@ function S:Start()
 	land.WaterWaveSize, land.WaterWaveSpeed = waves * 0.6, 6 + waves * 18
 	local water = kept:GetAttribute("Water") :: number
 	-- What people stand on first grows first.
-	local places = {}
+	local places: { { x: number, z: number, far: number } } = {}
 	local long = piece * 4
-	for x = f.x, f.x + (f.columns - 1) * f.cell - 4, long do
-		for z = f.z, f.z + (f.rows - 1) * f.cell - 4, long do
+	local x0: number, z0: number, cell: number = f.x, f.z, f.cell
+	local columns: number, rows: number = f.columns, f.rows
+	for x = x0, x0 + (columns - 1) * cell - 4, long do
+		for z = z0, z0 + (rows - 1) * cell - 4, long do
 			table.insert(places, { x = x, z = z, far = math.abs(x + long / 2) + math.abs(z + long / 2) })
 		end
 	end
-	table.sort(places, function(a, b)
+	table.sort(places, function(a: { x: number, z: number, far: number }, b: { x: number, z: number, far: number })
 		return a.far < b.far
 	end)
 	local since = os.clock()

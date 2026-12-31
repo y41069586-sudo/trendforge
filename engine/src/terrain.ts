@@ -272,7 +272,7 @@ export function grow(
       stuff[k * columns + i] =
         slope(x, z) > 0.72 + ragged * 0.2
           ? 1
-          : h < waterLevel + 3.2 + ragged * 1.6 && (o.sea || h < -2.5)
+          : h < waterLevel + 1.7 + ragged * 0.9 && (o.sea || h < -2.5)
             ? 2
             : land.cap && h > land.cap[2] + ragged * 14
               ? 3

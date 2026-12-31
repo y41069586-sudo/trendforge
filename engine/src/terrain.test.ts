@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { writeProject } from "./build.ts";
-import { bootGate, rojoGate } from "./gates.ts";
+import { bootGate, rojoGate, typeGate } from "./gates.ts";
 import { landOf, siteProblems } from "./site.ts";
 import { parseSpec } from "./spec.ts";
 import {
@@ -102,6 +102,10 @@ test("a map with land is grown by the game and carries its plants", () => {
     assert.ok(made.order.includes("world/land"));
     const rojo = rojoGate(made);
     assert.ok(rojo.ok, rojo.findings.join("\n"));
+    if (process.env.RISEBRICK_TYPES) {
+      const typed = typeGate(made.projectDir, "src");
+      assert.ok(typed.ok, typed.findings.join("\n"));
+    }
     const boot = bootGate(made);
     assert.ok(boot.ok, boot.findings.join("\n"));
     const target = join(dir, "geometry.json");

@@ -4,6 +4,7 @@
  * the other, and a correction only says what changes.
  */
 import { z } from "zod";
+import { nature } from "./nature.ts";
 
 type Row = Record<string, unknown>;
 type Placed = { model?: string; scale?: number };
@@ -19,6 +20,7 @@ type Drawn = Row & {
     models?: Record<string, unknown>;
     zones?: Zone[];
     sky?: Placed[];
+    scatter?: string[];
     goods?: string;
     cover?: string[];
   };
@@ -187,6 +189,14 @@ export function wantedModels(
   for (const f of finds)
     if (!rest.has(String(f.model)))
       rest.set(String(f.model), `the find ${String(f.name)}`);
+  // What grows on the land by itself is seen more often than anything placed.
+  for (const [list, what] of [
+    [w.site?.scatter, "grows or lies all over the land, more than 50 times"],
+    [w.site?.cover, "low and dense along ways and borders, over 100 times"],
+  ] as const)
+    for (const name of list ?? [])
+      if (!nature.some((n) => n.key === name) && !rest.has(name))
+        rest.set(name, `${what}: a clear outline out of few pieces`);
   add("Above and everywhere", rest);
   return out;
 }
