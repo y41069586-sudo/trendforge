@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { z } from "zod";
 import { writeProject } from "./build.ts";
-import { develop } from "./developer.ts";
+import { develop, type Ending } from "./developer.ts";
 import { canSee, openEyes } from "./eyes.ts";
 import { runGates } from "./gates.ts";
 import { evidenceOf, technically } from "./acceptance.ts";
@@ -18,7 +18,7 @@ import { adjust, aPlayer, imagine, others, type Direction } from "./imagine.ts";
 import { plan } from "./journey.ts";
 import { knowhow } from "./knowhow.ts";
 import type { Model } from "./llm.ts";
-import { meter, spent, type Bill } from "./meter.ts";
+import { meter, spent, type Bank, type Bill } from "./meter.ts";
 import { Request } from "./pipeline.ts";
 import { Project, specOf } from "./project.ts";
 import { readingOf, research } from "./research.ts";
@@ -85,6 +85,8 @@ export async function deliver(
     show?: Show;
     onStage?: (stage: string, progress?: number) => void;
     onCost?: (cost: Cost) => void;
+    /** Who allows every single request and writes down what it cost. */
+    bank?: Bank;
     note?: (text: string) => void;
     /** Ends after so many turns, for trying things out. */
     turns?: number;
@@ -104,6 +106,7 @@ export async function deliver(
     maxTokens: asked.maxTokens,
     minutes: asked.maxHours * 60,
     resume: true,
+    bank: o.bank,
     onCost: (bill) => o.onCost?.(costOf(bill)),
   });
   const ask = (agent: string, data: unknown) => purse.ask(agent, data);
@@ -113,8 +116,20 @@ export async function deliver(
   else project = Project.create(dir, asked.prompt);
   const { book } = project;
   // Everything before the first file. A small wish later needs none of it.
-  const first = !book.wishes.length && !book.versions.length && !book.turns;
-  if (first) await prepare();
+  const first = !book.versions.length && !book.turns;
+  const over = (error: unknown) =>
+    !purse.left() || /budget|exhausted|usage/i.test((error as Error).message);
+  let stopped: string | undefined;
+  if (first)
+    try {
+      await prepare();
+    } catch (error) {
+      if (!over(error)) throw error;
+      // What was understood and invented until here is kept for the next order.
+      stopped = (error as Error).message;
+      project.note("stopped", stopped);
+      project.store();
+    }
   const wish = {
     said: book.customer
       ? linesOf(book.customer)
@@ -128,7 +143,7 @@ export async function deliver(
    * after a restart goes on with the next one.
    */
   async function prepare() {
-    book.customer ??= beginVision(asked.prompt);
+    book.customer ??= beginVision(book.request);
     const keep = (v: Vision) => {
       book.customer = v;
       book.request = v.words.join("\n\n");
@@ -141,8 +156,6 @@ export async function deliver(
       found: () => book.research,
       note: (text: string) => project.note("problem", text),
     };
-    const over = (error: unknown) =>
-      !purse.left() || /budget|exhausted|usage/i.test((error as Error).message);
     // Real games are read while the customer is asked, nobody waits for it.
     const reading =
       o.look && !book.research
@@ -272,33 +285,35 @@ export async function deliver(
         );
       }
   }
-  const ending = await develop({
-    model,
-    project,
-    meter: purse,
-    turns: o.turns,
-    note: (what) => o.onStage?.(what, progressOf(project)),
-    helpers: {
-      ideas: (about) => {
-        const d = project.book.direction;
-        return others(about, {
-          wish,
-          ask,
-          ...(d ? { game: `${d.idea} ${d.rule} ${d.voice}` } : {}),
-        });
-      },
-      ...(o.look
-        ? {
-            games: async (about: string) =>
-              readingOf(
-                await research([about], ask, join(dir, "recherche"), {
-                  get: o.look!.get,
-                }),
-              ),
-          }
-        : {}),
-    },
-  });
+  const ending: Ending = stopped
+    ? { state: "paused", reason: stopped, turns: 0 }
+    : await develop({
+        model,
+        project,
+        meter: purse,
+        turns: o.turns,
+        note: (what) => o.onStage?.(what, progressOf(project)),
+        helpers: {
+          ideas: (about) => {
+            const d = project.book.direction;
+            return others(about, {
+              wish,
+              ask,
+              ...(d ? { game: `${d.idea} ${d.rule} ${d.voice}` } : {}),
+            });
+          },
+          ...(o.look
+            ? {
+                games: async (about: string) =>
+                  readingOf(
+                    await research([about], ask, join(dir, "recherche"), {
+                      get: o.look!.get,
+                    }),
+                  ),
+              }
+            : {}),
+        },
+      });
 
   // The customer gets the newest version in which everything passes, checked once more.
   o.onStage?.("delivery", 97);

@@ -7,6 +7,7 @@ import { buildSentence } from "./sentence.ts";
 import { deliver, type Cost } from "./deliver.ts";
 import { anthropic, type Model } from "./llm.ts";
 import { heard, roundOf, type Talk } from "./talk.ts";
+import type { Bank } from "./meter.ts";
 import type { Show } from "./vision.ts";
 /** Says that a game is a draft and why. */
 function draftNote(
@@ -54,6 +55,34 @@ const reply = async (talk: Talk): Promise<Talk> => {
   const input = await show(roundOf(talk, 0, minutes));
   return input === undefined ? talk : heard(talk, input);
 };
+/**
+ * The books are kept by the website, and only the process above knows how to
+ * reach it. Every request to a model waits here until it is allowed.
+ */
+let asked = 0;
+const above = (what: "open" | "close", call: object) =>
+  new Promise<{ ok: boolean; reason?: string }>((done) => {
+    const mine = ++asked;
+    const end = (said: { ok: boolean; reason?: string }) => {
+      clearTimeout(late);
+      process.off("message", listen);
+      done(said);
+    };
+    const listen = (m: unknown) => {
+      const { bank, ...said } = m as { bank?: number; ok: boolean };
+      if (bank === mine) end(said);
+    };
+    const late = setTimeout(
+      () => end({ ok: false, reason: "nobody answered" }),
+      5 * 60_000,
+    );
+    process.on("message", listen);
+    process.send!({ bank: { ...call, n: mine, what } });
+  });
+const bank: Bank = {
+  open: (call) => above("open", call),
+  close: (call) => above("close", call),
+};
 /** A script instead of a model, for trying the whole way without a bill. */
 const modelFor = async (): Promise<Model> => {
   const script = process.env.RISEBRICK_SCRIPTED_MODEL;
@@ -96,6 +125,7 @@ process.once("message", async (message) => {
             model,
             base,
             packed: packed && readFileSync(packed, "utf8"),
+            bank: process.send ? bank : undefined,
           })
         : await buildSentence(request, { ...options, base, model });
     // What was chosen or left out, so the customer learns it with the game.

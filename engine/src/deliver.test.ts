@@ -12,9 +12,16 @@ import type { Acceptance } from "./acceptance.ts";
 import type { Round } from "./interview.ts";
 import { remote } from "./remote.ts";
 
-type Order = { id: string; prompt: string; change?: boolean; project?: string };
+type Order = {
+  id: string;
+  budget?: number;
+  prompt: string;
+  change?: boolean;
+  project?: string;
+};
 type Finish = {
   ok: boolean;
+  resumable?: boolean;
   usd: number;
   error?: string;
   report: {
@@ -29,6 +36,12 @@ async function website(orders: Order[]) {
   const done: Finish[] = [];
   const stages: [string, number][] = [];
   const asked: Round[] = [];
+  // The books of the website: what was allowed and what came of it.
+  const calls = new Map<
+    string,
+    { build: string; status: string; usd: number }
+  >();
+  const purse = { left: Infinity };
   const server = createServer(async (req, res) => {
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
@@ -42,6 +55,16 @@ async function website(orders: Order[]) {
     }
     const body = JSON.parse(text);
     if (url.endsWith("/claim")) return say({ job: orders.shift() ?? null });
+    if (url.endsWith("/open")) {
+      if (purse.left-- <= 0) return say({ ok: false, reason: "job_limit" });
+      calls.set(body.call, { build: body.id, status: "open", usd: 0 });
+      return say({ ok: true });
+    }
+    if (url.endsWith("/close")) {
+      const usd = (body.usage?.cost_micro ?? 0) / 1e6;
+      calls.set(body.call, { build: body.id, status: body.status, usd });
+      return say({ ok: true });
+    }
     if (url.endsWith("/report")) {
       stages.push([body.stage, body.progress]);
       const round = asked.at(-1);
@@ -75,9 +98,13 @@ async function website(orders: Order[]) {
     done,
     stages,
     asked,
+    calls,
+    purse,
     close: () => server.close(),
   };
 }
+/** What the customer agreed to, in millionths of a dollar. */
+const budget = 1_000_000;
 const skip = !process.env.RISEBRICK_TYPES && "types of Roblox missing";
 const engine = (site: string, directory: string, heartbeat = 100) =>
   remote({
@@ -109,6 +136,7 @@ test(
     const orders: Order[] = [
       {
         id: "one",
+        budget,
         prompt:
           "A creature that detects players through vibrations transmitted through connected metal surfaces",
       },
@@ -132,7 +160,7 @@ test(
     assert.ok(existsSync(book), "the project waits for the restart");
 
     // The lease ran out, the same order comes again.
-    orders.push({ id: "one", prompt: "A creature that feels steps" });
+    orders.push({ id: "one", budget, prompt: "A creature that feels steps" });
     const second = engine(web.site, directory);
     await second.step();
     const [game] = web.done;
@@ -190,6 +218,7 @@ test(
     orders.push(
       {
         id: "two",
+        budget,
         prompt: "Make the creature faster",
         change: true,
         project: web.site + "/files/one/project.json",
@@ -197,6 +226,7 @@ test(
       // The project of this one was lost.
       {
         id: "three",
+        budget,
         prompt: "Make the creature faster",
         change: true,
         project: web.site + "/files/gone/project.json",
@@ -215,5 +245,34 @@ test(
     assert.match(web.stored.get("/files/two/game.rbxlx")!, /speed[^\n]{0,8}18/);
     await second.step();
     assert.match(web.done[2].report.notes.at(-1)!, /built anew, not changed/);
+
+    // Every request was allowed first and has its bill, and both sides agree.
+    for (const [i, id] of ["one", "two"].entries()) {
+      const mine = [...web.calls.values()].filter((c) => c.build === id);
+      assert.ok(mine.length > 1);
+      assert.ok(
+        mine.filter((c) => c.status !== "settled").length <=
+          Number(id === "one"),
+        "only the one that was on its way when the machine went down is open",
+      );
+      const sum = mine.reduce((n, c) => n + c.usd, 0);
+      assert.ok(sum > 0 && Math.abs(sum - web.done[i].usd) < 1e-9);
+    }
+    // The credits are used up before there is a game. The work is kept, and the
+    // next order goes on with it.
+    web.purse.left = 3;
+    orders.push({ id: "four", budget, prompt: "A creature that feels steps" });
+    await second.step();
+    const poor = web.done[3];
+    assert.deepEqual([poor.ok, poor.resumable], [false, true]);
+    assert.ok(web.stored.has("/files/four/project.json"));
+    assert.ok(!web.stored.has("/files/four/game.rbxlx"));
+    // An order nobody has agreed to pay for never asks for a model.
+    const before = web.calls.size;
+    web.purse.left = Infinity;
+    orders.push({ id: "five", prompt: "A creature that feels steps" });
+    await second.step();
+    assert.equal(web.calls.size, before);
+    assert.equal(web.done[4].usd, 0);
   },
 );

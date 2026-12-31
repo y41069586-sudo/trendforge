@@ -25,6 +25,7 @@ import {
   type Candidate,
   type Looked,
 } from "./sources.ts";
+import { refusals } from "./llm.ts";
 import { lookAt, type Fetch } from "./study.ts";
 
 const line = (min: number, max: number) => z.string().trim().min(min).max(max);
@@ -213,7 +214,7 @@ export async function until<T>(
 ): Promise<T> {
   let last: Last | undefined;
   for (let i = 0; i < tries; i++) {
-    const answer = await ask(last);
+    const answer = await refusals.run(i, () => ask(last));
     const { findings, value } = check(answer);
     if (!findings.length) return value!;
     last = { answer, findings: findings.slice(0, 20) };

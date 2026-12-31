@@ -83,7 +83,19 @@ export function answerIn(text: string): unknown {
   }
 }
 type Execute = (tool: string, input: unknown) => unknown;
-type Send = (text: string, attempt: number) => Promise<Completion>;
+type Send = (
+  text: string,
+  attempt: number,
+  /** What this conversation was billed for the last time it was sent. */
+  known?: Known,
+) => Promise<Completion>;
+/** cached: how much of it the service still had. at: when it was sent. */
+export type Known = {
+  bytes: number;
+  tokens: number;
+  cached?: number;
+  at?: number;
+};
 export async function converse(
   agent: string,
   data: unknown,
@@ -105,6 +117,7 @@ export async function converse(
     8000 -
     Buffer.byteLength(JSON.stringify({ system, messages, tools }));
   let excused = false;
+  let known: Known | undefined;
   for (let turn = 0; turn < 12; turn++) {
     const text = model.protocol
       ? JSON.stringify({ system, messages, tools })
@@ -112,7 +125,15 @@ export async function converse(
     let response: Completion;
     for (let attempt = 0; ; attempt++) {
       try {
-        response = await send(text, attempt);
+        const at = Date.now();
+        response = await send(text, attempt, known);
+        if (model.protocol && response.cacheRead !== undefined)
+          known = {
+            bytes: Buffer.byteLength(text),
+            tokens: response.input,
+            cached: response.cacheRead,
+            at,
+          };
         break;
       } catch (e) {
         if (!(e instanceof Rejected) || attempt >= 2) throw e;

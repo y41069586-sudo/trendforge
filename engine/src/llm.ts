@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { rates, maxOutput } from "./forecast.ts";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { rates, maxOutput, type Prices } from "./forecast.ts";
 import { z } from "zod";
 
 export type Completion = {
@@ -11,12 +12,57 @@ export type Completion = {
   stop?: string;
   cacheRead?: number;
   cacheWrite?: number;
+  /** What it would have cost without the store of the service. */
+  uncachedUsd?: number;
   /** Which model it was, where roles have different ones. */
   model?: string;
 };
+/**
+ * How often the answer to the same question was refused already. Whoever checks
+ * answers says it here (until in research.ts), whoever sends them may then ask
+ * a stronger model.
+ */
+export const refusals = new AsyncLocalStorage<number>();
+/** What was used of one request, every kind counted once. */
+export type Usage = {
+  input: number;
+  write: number;
+  writeHour: number;
+  read: number;
+  output: number;
+  /** Searches the service made itself, 10 dollars for a thousand. */
+  searches?: number;
+  /** Computed inside one region only, which costs a tenth more. */
+  region?: boolean;
+};
+/**
+ * The bill in whole millionths of a dollar. A price in dollars for a million
+ * tokens is the same number in millionths for one, so nothing is divided and
+ * only the end is rounded, always up.
+ */
+export function billOf(p: Prices, u: Usage) {
+  const whole = u.input + u.write + u.writeHour + u.read;
+  const long = p.long && whole > p.long.over ? p.long : undefined;
+  const { input, output, write, read } = long ?? p;
+  const up = (n: number) =>
+    Math.ceil(n * (u.region ? 1.1 : 1) + (u.searches ?? 0) * 10_000 - 1e-6);
+  const hour = p.writeHour ? (p.writeHour / p.write) * write : write;
+  return {
+    micro: up(
+      u.input * input +
+        u.write * write +
+        u.writeHour * hour +
+        u.read * read +
+        u.output * output,
+    ),
+    uncachedMicro: up(whole * input + u.output * output),
+  };
+}
 export interface Model {
   name: string;
-  prices?: ReturnType<typeof rates>;
+  prices?: Prices;
+  /** Who takes over from the model of this role when it does not manage. */
+  strong?: (agent: string) => Model | undefined;
   protocol?: "messages";
   fixture?: boolean;
   /** known: what the same conversation was billed for when it was last sent. */
@@ -335,10 +381,14 @@ export function anthropic(): Model {
   const others = routes();
   if (!others.size) return main;
   const made = new Map(
-    [...new Set(others.values())].map((r) => [
-      r,
-      service(key, r.model, { ...r, cache: base.cache }),
-    ]),
+    [...new Set(others.values())].map((r) => {
+      if (base.hour && !r.writeHour)
+        throw Error(`RISEBRICK_MODELS: writeHour is missing for ${r.model}`);
+      return [
+        r,
+        service(key, r.model, { ...r, cache: base.cache, hour: base.hour }),
+      ];
+    }),
   );
   // One conversation belongs to one role, so it never changes its model half way.
   const who = (text: string) => {
@@ -347,6 +397,7 @@ export function anthropic(): Model {
   };
   return {
     ...main,
+    strong: (agent) => (others.has(agent) ? main : undefined),
     reserve: (text, known) => who(text).reserve(text, known),
     complete: (text, signal) => who(text).complete(text, signal),
   };
@@ -358,13 +409,25 @@ const Route = z.strictObject({
   output: z.number().positive(),
   write: z.number().positive(),
   read: z.number().positive(),
+  writeHour: z.number().positive().optional(),
+  /** Other prices for the whole request when its prompt is longer than this. */
+  long: z
+    .strictObject({
+      over: z.int().positive(),
+      input: z.number().positive(),
+      output: z.number().positive(),
+      write: z.number().positive(),
+      read: z.number().positive(),
+    })
+    .optional(),
 });
 /**
  * RISEBRICK_MODELS gives single roles another model:
  *   {"walker,listener": {"model": "…", "input": 2, "output": 10, "write": 2.5, "read": 0.1}}
  * Without it everybody has the same one. Nothing here is chosen for being cheap:
  * whoever sets it has compared the results first (src/trial.ts), and every bill
- * says which model it was.
+ * says which model it was. When the answers of such a role are refused, the main
+ * model takes over (ask in meter.ts).
  */
 export function routes(): Map<string, z.infer<typeof Route>> {
   const set = process.env.RISEBRICK_MODELS;
@@ -376,16 +439,14 @@ export function routes(): Map<string, z.infer<typeof Route>> {
     ),
   );
 }
-function service(
-  key: string,
-  name: string,
-  prices: ReturnType<typeof rates>,
-): Model {
-  const { input: base, output: out, write, read, cache } = prices;
+function service(key: string, name: string, prices: Prices): Model {
+  const { cache, hour } = prices;
   const body = (text: string) => {
     const asked = JSON.parse(text) as Turn;
     const effort = effortOf(asked);
-    const kept = { cache_control: { type: "ephemeral" } };
+    const kept = {
+      cache_control: { type: "ephemeral", ...(hour ? { ttl: "1h" } : {}) },
+    };
     const { tools, ...sent } = openSeen(showPictures(asked));
     return JSON.stringify({
       ...sent,
@@ -419,7 +480,16 @@ function service(
       const output = answerSize(turn);
       return {
         tokens: input + output,
-        usd: (input * Math.max(base, write, read) + output * out) / 1e6,
+        // The dearest way every token could be billed, also the long price.
+        usd:
+          Math.max(
+            ...[prices, ...(prices.long ? [prices.long] : [])].map(
+              (p) =>
+                input *
+                  Math.max(p.input, p.write, p.read, prices.writeHour ?? 0) +
+                output * p.output,
+            ),
+          ) / 1e6,
       };
     },
     async complete(text, signal) {
@@ -454,12 +524,29 @@ function service(
             output_tokens: tokens,
             cache_creation_input_tokens: tokens.nullish(),
             cache_read_input_tokens: tokens.nullish(),
+            cache_creation: z
+              .object({ ephemeral_1h_input_tokens: tokens.nullish() })
+              .nullish(),
+            server_tool_use: z
+              .object({ web_search_requests: tokens.nullish() })
+              .nullish(),
+            inference_geo: z.string().nullish(),
           }),
         })
         .parse(await received(res));
       const { input_tokens: input, output_tokens: output } = data.usage;
       const cacheRead = data.usage.cache_read_input_tokens ?? 0,
         cacheWrite = data.usage.cache_creation_input_tokens ?? 0;
+      const writeHour = data.usage.cache_creation?.ephemeral_1h_input_tokens;
+      const { micro, uncachedMicro } = billOf(prices, {
+        input,
+        output,
+        read: cacheRead,
+        write: cacheWrite - (writeHour ?? 0),
+        writeHour: writeHour ?? 0,
+        searches: data.usage.server_tool_use?.web_search_requests ?? 0,
+        region: data.usage.inference_geo === "us",
+      });
       return {
         model: name,
         text: data.content
@@ -471,12 +558,8 @@ function service(
         output,
         cacheRead,
         cacheWrite,
-        usd:
-          (input * base +
-            cacheRead * read +
-            cacheWrite * write +
-            output * out) /
-          1e6,
+        usd: micro / 1e6,
+        uncachedUsd: uncachedMicro / 1e6,
       };
     },
   };

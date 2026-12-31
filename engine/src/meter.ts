@@ -5,8 +5,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { converse } from "./agents.ts";
-import { Rejected, type Completion, type Model } from "./llm.ts";
+import { randomUUID } from "node:crypto";
+import { converse, type Known } from "./agents.ts";
+import { Rejected, refusals, type Completion, type Model } from "./llm.ts";
 import { workspace } from "./tools.ts";
 
 export type Bill = {
@@ -19,7 +20,44 @@ export type Bill = {
   cached: number;
   /** Who it went to. Only what is measured can be made cheaper without loss. */
   by: Record<string, Share>;
+  cache: {
+    /** Tokens written into the store, part of input. */
+    written: number;
+    /** The same work without a store. */
+    uncachedUsd: number;
+    /** Paid again because the store had forgotten it, or because it had changed. */
+    expired: { times: number; usd: number };
+    changed: { times: number; usd: number };
+    /** What keeping everything for an hour would have cost on top. */
+    hourUsd: number;
+  };
+  /** Times the main model had to take over from the model of a role. */
+  escalated: number;
 };
+/**
+ * Whoever holds the money of the customer. Asked before every single request,
+ * told afterwards what it cost. Without one only the limits below count.
+ */
+export type Bank = {
+  open: (call: {
+    call: string;
+    role: string;
+    phase: string;
+    model: string;
+    /** The most it can cost, in millionths of a dollar. */
+    max: number;
+    simulated: boolean;
+    escalated: boolean;
+  }) => Promise<{ ok: boolean; reason?: string }>;
+  close: (call: {
+    call: string;
+    status: "settled" | "rejected" | "unresolved";
+    usage?: Record<string, number | string | undefined>;
+  }) => Promise<unknown>;
+};
+/** Dollars without the crumbs of binary fractions. */
+const money = (usd: number) => Math.round(usd * 1e6) / 1e6;
+const micro = (usd: number) => Math.ceil(usd * 1e6 - 1e-6);
 export type Share = {
   usd: number;
   input: number;
@@ -38,23 +76,36 @@ const phases = {
     /^(?:reviewer|stranger|part-critic|walker|advocate|specialist|judge|critic)$/,
   learn: /^learner$/,
 };
+const phaseOf = (role: string) =>
+  Object.entries(phases).find(([, r]) => r.test(role))?.[0] ?? "other";
 /** The bill by phase and by role, the most expensive first. */
 export function spent(bill: Bill) {
   const all = Object.entries(bill.by).sort(([, a], [, b]) => b.usd - a.usd);
-  const phase = (name: string) =>
-    Object.entries(phases).find(([, r]) => r.test(name))?.[0] ?? "other";
   const sum: Record<string, { usd: number; calls: number; share: number }> = {};
   for (const [name, s] of all) {
-    const p = (sum[phase(name)] ??= { usd: 0, calls: 0, share: 0 });
+    const p = (sum[phaseOf(name)] ??= { usd: 0, calls: 0, share: 0 });
     p.usd += s.usd;
     p.calls += s.calls;
   }
   for (const p of Object.values(sum))
     p.share = bill.usd > 0 ? Math.round((100 * p.usd) / bill.usd) : 0;
-  return { phases: sum, roles: Object.fromEntries(all) };
+  const { cache } = bill;
+  return {
+    phases: sum,
+    roles: Object.fromEntries(all),
+    escalated: bill.escalated,
+    cache: {
+      /** Share of everything that was sent which came from the store. */
+      hit: bill.input ? Math.round((100 * bill.cached) / bill.input) : 0,
+      savedUsd: money(cache.uncachedUsd - bill.usd),
+      expired: cache.expired,
+      changed: cache.changed,
+      /** Whether RISEBRICK_CACHE_TTL=1h would have been cheaper for this build. */
+      hourPays: cache.expired.usd > cache.hourUsd,
+    },
+  };
 }
-/** cached: how much of it the service still had, it is not new work. */
-type Known = { bytes: number; tokens: number; cached?: number };
+type Most = { usd: number; tokens: number };
 /**
  * Asks a model outside of a build with the same limits: nothing is sent that
  * could cost more than what is left, and an unknown bill stops everything.
@@ -72,10 +123,14 @@ export function meter(
     onCost?: (cost: Bill) => void;
     /** Goes on counting where an interrupted run of the same order stopped. */
     resume?: boolean;
+    bank?: Bank;
   },
 ) {
   const end = Date.now() + o.minutes * 60_000;
   const book = join(o.dir, "cost.json");
+  const { open: lost = {}, ...before } = (
+    o.resume && existsSync(book) ? JSON.parse(readFileSync(book, "utf8")) : {}
+  ) as Partial<Bill> & { open?: Record<string, Most> };
   const cost: Bill = {
     usd: 0,
     input: 0,
@@ -84,9 +139,15 @@ export function meter(
     unconfirmedUsd: 0,
     cached: 0,
     by: {},
-    ...(o.resume && existsSync(book)
-      ? JSON.parse(readFileSync(book, "utf8"))
-      : {}),
+    cache: {
+      written: 0,
+      uncachedUsd: 0,
+      expired: { times: 0, usd: 0 },
+      changed: { times: 0, usd: 0 },
+      hourUsd: 0,
+    },
+    escalated: 0,
+    ...before,
   };
   /**
    * A long conversation is sent again with every turn. What the service still
@@ -96,57 +157,128 @@ export function meter(
   const worked = () => cost.input - cost.cached + cost.output + unsure;
   let unsure = 0;
   /** Requests that are on their way. Several may be, and all of them cost. */
-  const flying = { usd: 0, tokens: 0 };
+  const flying = new Map<string, Most>();
+  const inTheAir = (what: keyof Most) =>
+    [...flying.values()].reduce((sum, f) => sum + f[what], 0);
+  // The machine went down while these were on their way. They may have been billed.
+  for (const l of Object.values(lost)) {
+    unsure += l.tokens;
+    cost.unconfirmedUsd = money(cost.unconfirmedUsd + l.usd);
+  }
   const execute = workspace(o.dir, o.skills);
   const signal = () => AbortSignal.timeout(Math.max(1, end - Date.now()));
+  const keep = () =>
+    writeFileSync(
+      book,
+      JSON.stringify(
+        flying.size ? { ...cost, open: Object.fromEntries(flying) } : cost,
+        null,
+        2,
+      ),
+    );
   const note = (event: Record<string, unknown>) => {
     appendFileSync(join(o.dir, "calls.jsonl"), JSON.stringify(event) + "\n");
-    writeFileSync(book, JSON.stringify(cost, null, 2));
+    keep();
     o.onCost?.(cost);
   };
+  if (Object.keys(lost).length) keep();
+  /** An end of a build must never hang on somebody who does not answer. */
+  const tell = (call: Parameters<Bank["close"]>[0]) =>
+    o.bank?.close(call).catch(() => undefined);
   /** Sends one request. known: what this conversation was billed for the last time. */
   async function send(
     agent: string,
     text: string,
     attempt = 0,
     known?: Known,
+    /** Another model than the one this role usually has. */
+    instead?: Model,
   ): Promise<Completion> {
-    const most = model.reserve(text, known);
+    const by = instead ?? model;
+    const most = by.reserve(text, known);
     if (
       !(most.usd >= 0) ||
       !(most.tokens >= 0) ||
-      cost.usd + cost.unconfirmedUsd + flying.usd + most.usd > o.budgetUsd ||
-      worked() + flying.tokens + most.tokens - (known?.cached ?? 0) >
+      cost.usd + cost.unconfirmedUsd + inTheAir("usd") + most.usd >
+        o.budgetUsd ||
+      worked() + inTheAir("tokens") + most.tokens - (known?.cached ?? 0) >
         o.maxTokens
     )
       throw Error("Cost or token budget exhausted");
+    const id = randomUUID();
+    const event = { agent, model: by.name, attempt, id };
+    const landed = () => flying.delete(id);
+    // Written down before it leaves. Whoever finds it after a crash knows that
+    // this may have been billed.
+    flying.set(id, most);
+    keep();
+    if (o.bank && most.usd > 0) {
+      const said = await o.bank
+        .open({
+          call: id,
+          role: agent,
+          phase: phaseOf(agent),
+          model: by.name,
+          max: micro(most.usd),
+          simulated: Boolean(by.fixture),
+          escalated: Boolean(instead),
+        })
+        .catch(() => ({ ok: false, reason: "nobody answered" }));
+      if (!said.ok) {
+        landed();
+        note({ ...event, result: "not allowed: " + said.reason });
+        throw Error(`Budget: this request was not allowed (${said.reason})`);
+      }
+    }
     const then = Date.now();
-    const event = { agent, model: model.name, attempt };
     const lose = (result: string) => {
+      landed();
       unsure += most.tokens;
-      cost.unconfirmedUsd += most.usd;
-      note({ ...event, ms: Date.now() - then, result });
+      cost.unconfirmedUsd = money(cost.unconfirmedUsd + most.usd);
+      note({ ...event, ms: Date.now() - then, result, most: most.usd });
+      void tell({ call: id, status: "unresolved" });
       return Error("No confirmed model usage. Stopped to protect budget.");
     };
     let answer;
     try {
-      flying.usd += most.usd;
-      flying.tokens += most.tokens;
-      answer = await model.complete(text, signal());
+      answer = await by.complete(text, signal());
     } catch (error) {
-      if (error instanceof Rejected) throw error;
-      throw lose("usage unknown");
-    } finally {
-      flying.usd -= most.usd;
-      flying.tokens -= most.tokens;
+      if (!(error instanceof Rejected)) throw lose("usage unknown");
+      landed();
+      keep();
+      await tell({ call: id, status: "rejected" });
+      throw error;
     }
     const { input, output, usd } = answer;
     if (!(input >= 0 && output >= 0 && usd >= 0)) throw lose("bad usage");
-    cost.usd += usd;
+    landed();
+    const cached = answer.cacheRead ?? 0;
+    const written = answer.cacheWrite ?? 0;
+    const uncached = answer.uncachedUsd ?? usd;
+    const prices = by.prices;
+    // Only a conversation that goes on could have been read again.
+    let missed: "expired" | "changed" | undefined;
+    const again = (known?.tokens ?? 0) - cached;
+    if (prices?.cache && known?.at && again > 0.1 * known.tokens) {
+      const kept = prices.hour ? 3600_000 : 300_000;
+      missed = then - known.at > kept ? "expired" : "changed";
+      const m = cost.cache[missed];
+      m.times++;
+      m.usd = money(m.usd + (again * (prices.write - prices.read)) / 1e6);
+    }
+    cost.usd = money(cost.usd + usd);
     cost.input += input;
     cost.output += output;
-    cost.cached += answer.cacheRead ?? 0;
+    cost.cached += cached;
     cost.calls++;
+    cost.cache.written += written;
+    cost.cache.uncachedUsd = money(cost.cache.uncachedUsd + uncached);
+    // Five minutes cost a quarter more than plain input, an hour costs double.
+    if (prices?.cache && !prices.hour)
+      cost.cache.hourUsd = money(
+        cost.cache.hourUsd + (written * 0.75 * prices.input) / 1e6,
+      );
+    if (instead) cost.escalated++;
     const mine = (cost.by[agent] ??= {
       usd: 0,
       input: 0,
@@ -155,35 +287,76 @@ export function meter(
       calls: 0,
       ms: 0,
     });
-    mine.usd += usd;
+    const ms = Date.now() - then;
+    mine.usd = money(mine.usd + usd);
     mine.input += input;
     mine.output += output;
-    mine.cached += answer.cacheRead ?? 0;
+    mine.cached += cached;
     mine.calls++;
-    mine.ms += Date.now() - then;
+    mine.ms += ms;
     note({
       ...event,
       ...(answer.model ? { model: answer.model } : {}),
-      ms: Date.now() - then,
+      ms,
       input,
       output,
+      ...(cached ? { cached } : {}),
+      ...(written ? { written } : {}),
+      ...(missed ? { missed } : {}),
       usd,
       result: answer.stop ?? "received",
+    });
+    await tell({
+      call: id,
+      status: "settled",
+      usage: {
+        cost_micro: micro(usd),
+        uncached_micro: micro(uncached),
+        input: input - cached - written,
+        cache_write: written,
+        cache_read: cached,
+        output,
+        cache_miss: missed,
+        ms,
+      },
     });
     if (usd > most.usd || input + output > most.tokens)
       throw Error("Usage exceeded reservation");
     return answer;
   }
+  /** How the models of single roles do. Somebody who keeps failing is not cheap. */
+  const tried: Record<string, { asked: number; failed: number }> = {};
   async function ask(agent: string, data: unknown): Promise<unknown> {
     o.onAsk?.(agent);
-    return converse(
-      agent,
-      data,
-      model,
-      (tool, input) => execute(tool, input),
-      (text, attempt) => send(agent, text, attempt),
-      signal,
-    );
+    const talk = (instead?: Model) =>
+      converse(
+        agent,
+        data,
+        instead ?? model,
+        (tool, input) => execute(tool, input),
+        (text, attempt, known) => send(agent, text, attempt, known, instead),
+        signal,
+      );
+    const strong = model.strong?.(agent);
+    if (!strong) return talk();
+    const mine = (tried[agent] ??= { asked: 0, failed: 0 });
+    // Twice corrected and still refused, or it failed as often as not.
+    const again = refusals.getStore() ?? 0;
+    if (again === 2) mine.failed++;
+    if (again >= 2 || (mine.failed >= 2 && mine.failed * 2 >= mine.asked))
+      return talk(strong);
+    if (!again) mine.asked++;
+    try {
+      return await talk();
+    } catch (error) {
+      const { message } = error as Error;
+      // Money, time and unclear bills are no question of who is asked.
+      if (/budget|exhausted|usage/i.test(message) || error instanceof Rejected)
+        throw error;
+      if (signal().aborted || !left()) throw error;
+      mine.failed++;
+      return talk(strong);
+    }
   }
   /** Share of the money, the tokens or the time that is left, whichever is less. */
   const left = () =>

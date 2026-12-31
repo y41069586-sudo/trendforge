@@ -389,6 +389,7 @@ export async function develop(o: {
     }
     if (!meter.left()) return ended("paused", "The time or the budget is over");
     let answer: Completion;
+    const at = Date.now();
     try {
       answer = await sending(meter, text, known);
     } catch (error) {
@@ -399,6 +400,7 @@ export async function develop(o: {
       bytes: Buffer.byteLength(text),
       tokens: answer.input,
       cached: answer.cacheRead,
+      at,
     };
     if (answer.stop === "refusal") {
       // Nothing of such an answer may be sent back. Once with a fresh start.

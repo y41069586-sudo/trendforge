@@ -26,7 +26,11 @@ export type RemoteOptions = {
   /** Unique per process. The website ties a claimed build to it. */
   name: string;
   directory: string;
-  /** Spending ceiling per build in USD. Zero never calls a model. */
+  /**
+   * The most this machine lets one build cost, in USD. Zero never calls a model.
+   * The website says for every build what its customer has agreed to, and the
+   * lower of the two counts.
+   */
   usd?: number;
   tokens?: number;
   hours?: number;
@@ -42,6 +46,8 @@ type Cost = {
   outputTokens?: number;
 };
 type Message = {
+  /** One request to a model, before it leaves or after its bill is known. */
+  bank?: { n: number; what: "open" | "close" };
   /** One round of questions for the customer. */
   talk?: { round: number };
   stage?: string;
@@ -116,12 +122,15 @@ export function remote(options: RemoteOptions) {
       job: {
         id: string;
         prompt: string;
+        /** What it may cost, in millionths of a dollar. Missing: nothing. */
+        budget?: number;
         /** A wish for an earlier game, whose project lies behind this link. */
         change?: boolean;
         project?: string;
       } | null;
     }>("claim", {});
     if (!job) return false;
+    const usd = Math.min(options.usd ?? 0, (job.budget ?? 0) / 1e6);
     const base = join(directory, job.id);
     mkdirSync(base, { recursive: true, mode: 0o700 });
     const packed = join(base, "packed.json");
@@ -141,7 +150,7 @@ export function remote(options: RemoteOptions) {
     try {
       const env = { ...process.env };
       delete env.RISEBRICK_WORKER_TOKEN;
-      if (!options.usd) for (const n of keyNames) delete env[n];
+      if (!usd) for (const n of keyNames) delete env[n];
       const running = fork(
         options.job ?? fileURLToPath(new URL("./job.ts", import.meta.url)),
         [],
@@ -188,6 +197,21 @@ export function remote(options: RemoteOptions) {
       );
       running.on("message", (m: Message) => {
         if (m.cost) cost = m.cost;
+        if (m.bank) {
+          const { n, what, ...book } = m.bank;
+          // The same question twice is one permission, so asking again is safe.
+          retry(() =>
+            call<{ ok: boolean; reason?: string }>(what, {
+              id: job.id,
+              ...book,
+            }),
+          )
+            .catch(() => ({ ok: false, reason: "unreachable" }))
+            .then(
+              (said) => running.connected && running.send({ bank: n, ...said }),
+            );
+          return;
+        }
         if (m.talk) {
           const { talk } = m;
           retry(() => call("ask", { id: job.id, talk })).then(
@@ -209,7 +233,7 @@ export function remote(options: RemoteOptions) {
       running.send({
         request: {
           prompt: job.prompt,
-          budgetUsd: options.usd ?? 0,
+          budgetUsd: usd,
           maxTokens: options.tokens ?? 5_000_000,
           maxHours: options.hours ?? 4,
         },
@@ -225,6 +249,27 @@ export function remote(options: RemoteOptions) {
       // case the lease runs out and the build starts again elsewhere.
       if (stopping) return true;
       const ok = !gone && last.status === "local-pass" && Boolean(last.file);
+      const put = (to: string, file: string, type: string) =>
+        retry(async () => {
+          const res = await fetch(to, {
+            method: "PUT",
+            headers: { "Content-Type": type },
+            body: readFileSync(file),
+          });
+          if (!res.ok) throw Error("Upload answered " + res.status);
+        });
+      // Nothing to play yet, but work somebody can go on with.
+      let kept = false;
+      if (!ok && !gone && last.pack)
+        kept = await retry(() =>
+          call<{ project?: string }>("upload", { id: job.id, project: true }),
+        )
+          .then(({ project }) =>
+            project
+              ? put(project, last.pack!, "application/json").then(() => true)
+              : false,
+          )
+          .catch(() => false);
       if (ok) {
         const { url, project } = await retry(() =>
           call<{ url: string; project?: string }>("upload", {
@@ -232,15 +277,6 @@ export function remote(options: RemoteOptions) {
             ...(last.pack ? { project: true } : {}),
           }),
         );
-        const put = (to: string, file: string, type: string) =>
-          retry(async () => {
-            const res = await fetch(to, {
-              method: "PUT",
-              headers: { "Content-Type": type },
-              body: readFileSync(file),
-            });
-            if (!res.ok) throw Error("Upload answered " + res.status);
-          });
         await put(url, last.file!, "application/xml");
         // The game counts. Without its project a later wish starts anew.
         if (project && last.pack)
@@ -252,6 +288,7 @@ export function remote(options: RemoteOptions) {
         call("finish", {
           id: job.id,
           ok,
+          ...(kept ? { resumable: true } : {}),
           report: {
             checks: last.checks,
             ...(last.acceptance

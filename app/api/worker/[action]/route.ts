@@ -6,9 +6,12 @@ interface Job {
   prompt: string;
   theme: string;
   mechanic: { core_loop: string } | null;
+  budget_micro: number;
 }
 
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers: { "Cache-Control": "no-store" } });
+const whole = (v: unknown) => (Number.isSafeInteger(v) && (v as number) >= 0 ? (v as number) : 0);
+const text = (v: unknown, most: number) => (typeof v === "string" ? v.slice(0, most) : "");
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : 0);
 
 /**
@@ -43,6 +46,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
           id: job.id,
           theme: job.theme,
           prompt: job.mechanic ? mechanicPrompt(job.mechanic.core_loop, job.prompt) : job.prompt,
+          // Millionths of a dollar. Missing: this build may not cost anything.
+          ...(job.budget_micro > 0 ? { budget: job.budget_micro } : {}),
           ...(from ? { change: true, project } : {}),
         },
       });
@@ -51,6 +56,33 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
       const go = await rpc<boolean>(db, "report_generation", { p_id: id, p_worker: worker, p_stage: String(body.stage ?? ""), p_progress: Math.round(num(body.progress)) });
       const answer = go && body.waiting === true ? await rpc<unknown>(db, "talk_answer", { p_id: id, p_worker: worker }) : null;
       return json(answer ? { go, answer } : { go });
+    }
+    // Every request to a model: allowed before it leaves, closed when its bill is known.
+    if (action === "open" || action === "close") {
+      const call = text(body.call, 80);
+      if (!/^[\w-]{8,80}$/.test(call)) return json({ error: "Invalid request" }, 400);
+      if (action === "open")
+        return json(
+          await rpc(db, "open_call", {
+            p_id: id,
+            p_worker: worker,
+            p_call: call,
+            p_role: text(body.role, 60),
+            p_phase: text(body.phase, 30),
+            p_model: text(body.model, 80),
+            p_max: whole(body.max),
+            p_simulated: body.simulated === true,
+            p_escalated: body.escalated === true,
+          }),
+        );
+      const used = (body.usage ?? {}) as Record<string, unknown>;
+      const usage = {
+        // A bill without a number is no bill of zero.
+        ...(Number.isSafeInteger(used.cost_micro) ? { cost_micro: used.cost_micro } : {}),
+        ...Object.fromEntries(["uncached_micro", "input", "cache_write", "cache_read", "output", "ms"].map((k) => [k, whole(used[k])])),
+        ...(used.cache_miss ? { cache_miss: text(used.cache_miss, 40) } : {}),
+      };
+      return json({ ok: await rpc<boolean>(db, "close_call", { p_id: id, p_call: call, p_status: text(body.status, 20), p_usage: usage }) });
     }
     if (action === "ask") {
       const talk = body.talk as { round?: unknown } | undefined;
@@ -82,6 +114,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
         p_usd: num(body.usd),
         p_unconfirmed: num(body.unconfirmed),
         p_tokens: Math.round(num(body.tokens)),
+        p_resumable: body.resumable === true,
       });
       return json({ done });
     }
