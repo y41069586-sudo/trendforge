@@ -530,6 +530,168 @@ test("with a model the engine asks during the build and builds on the answers", 
   assert.equal(back[3].answer.say, "Es soll immer Abend sein");
 });
 
+const lime = Math.floor(Date.now() / 1000), monthLater = lime + 2592000;
+/** An invoice as Stripe has written them since 2025. */
+const invoice = (id, user, lines, more = {}) => ({
+  id: "evt_" + id, type: "invoice.paid", created: lime,
+  data: { object: {
+    id, customer: "cus_c", currency: "eur", metadata: {}, parent: { subscription_details: { metadata: { user_id: user } } },
+    lines: { has_more: false, data: lines.map((l, i) => ({
+      id: `${id}_l${i}`, amount: l.amount, period: { start: l.from ?? lime, end: l.to ?? monthLater }, discount_amounts: [],
+      taxes: [{ amount: Math.round(l.amount - l.amount / 1.19), tax_behavior: "inclusive" }], pricing: { price_details: { price: l.price } },
+      parent: { subscription_item_details: { proration: Boolean(l.proration) } } })) },
+    ...more,
+  } },
+});
+const plain = (id, type, object) => ({ id, type, created: lime, data: { object } });
+const subscribed = (id, user, plan, status = "active") => {
+  const e = event(id, user, status);
+  Object.assign(e.data.object, { id: "sub_c", customer: "cus_c" });
+  e.data.object.items.data[0].price.lookup_key = `risebrick_${plan}_month`;
+  return e;
+};
+const owned = (user) => JSON.parse(sb.db.as(user, "select my_credits();"));
+
+test("credits: bought, allowed by the customer, used up, gone on with, and paid back", async () => {
+  sb.db.sql("update plan_credits set active = true; update credit_policy set day_max_micro = 50000000, month_max_micro = 50000000; insert into credit_packs (id, credits, price_cents, active) values ('small', 500, 900, true);");
+  const { prices, payments, disputes } = web.state.stripe;
+  for (const [key, id, cents] of [["risebrick_starter_month", "price_s", 2900], ["risebrick_creator_month", "price_c", 4900], ["risebrick_pack_small", "price_p", 1000]]) prices.set(key, { id, unit_amount: cents, lookup_key: key });
+  const before = page;
+  const cora = await join_("cora@example.com");
+
+  // The price is what the database says, and a plan with credits is bought by the month.
+  await page.goto(`${site}/en/dashboard/billing`);
+  await page.getByText("€29").first().waitFor();
+  await page.getByText("1,000 credits a month").first().waitFor();
+  assert.equal(await page.getByRole("button", { name: "Get Solo" }).count(), 0);
+  await page.getByRole("button", { name: "Get Starter" }).click();
+  await page.getByRole("dialog").locator("input[type=checkbox]").check();
+  await page.getByRole("dialog").getByRole("button").last().click();
+  await page.waitForURL("**paid=1");
+  assert.equal(web.to("api.stripe.com", "/v1/checkout/sessions").at(-1).form["line_items[0][price]"], "price_s");
+
+  const half = lime + 1296000;
+  // The money comes before the subscription, and it comes twice.
+  const first = invoice("in_c1", cora, [{ price: "price_s", amount: 2900, from: lime - 1296000, to: half }]);
+  assert.equal((await signed(first)).status, 200);
+  assert.equal((await signed(first)).status, 200);
+  assert.equal((await signed(subscribed("evt_c1", cora, "starter"))).status, 200);
+  assert.equal(owned(cora).available, 1000);
+  assert.equal(web.to("api.stripe.com", "/v1/prices/price_s")[0].headers["stripe-version"], "2025-03-31.basil");
+  // Money for something else is none of our business, a price we cannot look up is.
+  prices.set("other", { id: "price_x", unit_amount: 500, lookup_key: "something_else" });
+  assert.equal((await signed(invoice("in_x", cora, [{ price: "price_x", amount: 500 }]))).status, 200);
+  assert.equal((await signed(invoice("in_y", cora, [{ price: "price_lost", amount: 2900 }]))).status, 500, "Stripe has to send it again");
+  assert.equal(owned(cora).available, 1000);
+
+  // Without a number nothing is started and nothing is taken.
+  await page.goto(`${site}/en/dashboard/idea`);
+  await page.getByText("we haven’t measured enough of them").waitFor();
+  await page.locator("#idea").fill("Raise a village on the back of a whale");
+  // Depending on the engine the questions come before the build or during it.
+  const go = async () => {
+    const send = page.locator("form button[type=submit]"), skip = page.getByRole("button", { name: "Build right away" });
+    if (await skip.count()) return skip.click();
+    await send.click();
+    if (!app.env.ENGINE_ASKS) await skip.click();
+  };
+  await go();
+  await page.getByText("Choose how many credits this build may use").waitFor();
+  assert.deepEqual([owned(cora).available, owned(cora).held], [1000, 0]);
+  await page.fill("#budget", "400");
+  await shot("credits-allow");
+  await shot("credits-allow-phone", 390);
+  await go();
+  await page.getByText("Waiting for a free slot").first().waitFor();
+  const again = page.getByRole("button", { name: "Build right away" });
+  if (await again.count()) assert.equal(await again.isDisabled(), true, "one click more is not one build more");
+  assert.deepEqual([owned(cora).available, owned(cora).held], [600, 400]);
+
+  // The engine asks before each request. What goes past the promise is refused by the database.
+  const { job } = await (await api("claim", {})).json();
+  assert.ok(job.budget > 3.7e6 && job.budget < 4.1e6, String(job.budget));
+  const may = async (call, max, more = {}) => (await api("open", { id: job.id, call, max, role: "developer", phase: "build", model: "test", ...more })).json();
+  assert.equal((await may("call-aaaa-1", 3_000_000)).ok, true);
+  const bill = (call, cost_micro, more = {}) => api("close", { id: job.id, call, status: "settled", usage: { cost_micro, uncached_micro: cost_micro * 2, input: 1000, cache_read: 9000, output: 500, ...more } });
+  assert.deepEqual(await (await bill("call-aaaa-1", 2_500_000)).json(), { ok: true });
+  assert.deepEqual(await (await bill("call-aaaa-1", 2_500_000)).json(), { ok: false }, "one bill, once");
+  const no = await may("call-aaaa-2", 3_000_000);
+  assert.deepEqual([no.ok, no.reason], [false, "job_limit"]);
+  assert.deepEqual(await (await api("finish", { id: job.id, ok: false, error: "credits_used", resumable: true, usd: 2.5 })).json(), { done: true });
+  await page.getByText("credits for this build are used up").first().waitFor();
+  // They got work for it that is kept, so what it really used is paid. The rest is back.
+  assert.deepEqual([owned(cora).available, owned(cora).held], [750, 0]);
+
+  await page.goto(`${site}/en/dashboard/games`);
+  await page.getByText("Used 250 of 400 credits").waitFor();
+  await shot("credits-go-on");
+  await page.getByRole("link", { name: "Go on building" }).click();
+  await page.getByText("Everything you asked for stays on the list").waitFor();
+  await page.fill("#budget", "300");
+  await page.getByRole("button", { name: "Build", exact: true }).click();
+  await page.getByText("Waiting for a free slot").first().waitFor();
+  const next = (await (await api("claim", {})).json()).job;
+  assert.equal(next.change, true);
+  assert.equal(next.prompt.split("\n")[0], job.prompt.split("\n")[0], "the same order, not a new one");
+  // This time it fails because of us, and that is free.
+  await api("open", { id: next.id, call: "call-bbbb-1", max: 1_000_000, role: "developer", phase: "build", model: "test" });
+  await api("close", { id: next.id, call: "call-bbbb-1", status: "settled", usage: { cost_micro: 900_000, output: 5 } });
+  await api("finish", { id: next.id, ok: false, error: "not_passed", usd: 0.9 });
+  assert.equal(owned(cora).available, 750);
+
+  await page.goto(`${site}/en/dashboard/games`);
+  await page.getByRole("link", { name: "Go on building" }).waitFor();
+
+  // More credits: refused while Stripe would take another price than the page shows.
+  await page.goto(`${site}/en/dashboard/billing`);
+  await page.getByText("Risebrick never buys more on its own").waitFor();
+  await shot("credits-billing");
+  await shot("credits-billing-phone", 390);
+  const sessions = () => web.to("api.stripe.com", "/v1/checkout/sessions");
+  const asked = sessions().length;
+  const buy = page.getByRole("button", { name: /500 for €9/ });
+  await buy.click();
+  await page.getByText("This pack is not available right now").waitFor();
+  assert.equal(sessions().length, asked);
+  prices.get("risebrick_pack_small").unit_amount = 900;
+  await buy.click();
+  await page.waitForURL("**paid=1");
+  assert.deepEqual([sessions().at(-1).form.mode, sessions().at(-1).form["invoice_creation[invoice_data][metadata][user_id]"]], ["payment", cora]);
+  await signed(invoice("in_p", cora, [{ price: "price_p", amount: 900 }], { parent: null, metadata: { user_id: cora } }));
+  assert.equal(owned(cora).available, 1250);
+
+  // Up a plan in the middle of the month: the old line gives money back, the new one takes it.
+  await signed(invoice("in_up", cora, [{ price: "price_s", amount: -1450, to: half, proration: true }, { price: "price_c", amount: 2450, to: half, proration: true }]));
+  await signed(subscribed("evt_c2", cora, "creator"));
+  const up = owned(cora).available;
+  // 15 days of a month with 28 to 31 of them, from the difference between 1000 and 2000.
+  assert.ok([28, 29, 30, 31].some((d) => up === 1250 + Math.floor(15000 / d)), String(up));
+
+  // Money that goes back takes the credits with it, a part takes a part, and twice is once.
+  payments.set("pi_p", ["in_p"]);
+  await signed(plain("evt_r1", "charge.refunded", { amount_refunded: 900, payment_intent: "pi_p" }));
+  await signed(plain("evt_r2", "charge.refunded", { amount_refunded: 900, payment_intent: "pi_p" }));
+  assert.equal(owned(cora).available, up - 500);
+
+  // A dispute closes building. How it ended is asked for, whatever order the messages come in.
+  payments.set("pi_1", ["in_c1"]);
+  disputes.set("dp_1", { id: "dp_1", status: "needs_response", payment_intent: "pi_1" });
+  await signed(plain("evt_d1", "charge.dispute.created", { id: "dp_1" }));
+  assert.throws(() => sb.db.as(cora, "select request_generation('key-dispute', 'Ein Spiel mit Walen', 'Wal', null, null, 100);"), /payment_disputed/);
+  disputes.get("dp_1").status = "won";
+  await signed(plain("evt_d2", "charge.dispute.closed", { id: "dp_1" }));
+  await signed(plain("evt_d1", "charge.dispute.created", { id: "dp_1" }));
+  assert.equal(owned(cora).available, up - 500);
+  await page.goto(`${site}/en/dashboard/billing`);
+  await page.getByText("Taken back because the payment was returned").first().waitFor();
+
+  // A customer without credits sees nothing of all this, and cannot spend any.
+  const other = await join_("dora@example.com");
+  assert.equal(sb.db.as(other, "select my_credits() is null;"), "t");
+  assert.equal((await page.request.get(`${site}/api/costs`)).status(), 404);
+  page = before;
+});
+
 test("the cost page is for admins, sessions renew and end", async () => {
   await page.goto(`${site}/en/dashboard/costs`);
   assert.doesNotMatch(await page.locator("body").innerText(), /Unconfirmed/);
@@ -540,6 +702,11 @@ test("the cost page is for admins, sessions renew and end", async () => {
   await up();
   await page.goto(`${site}/en/dashboard/costs`);
   await page.getByText("$0.25").first().waitFor();
+  await page.getByText("This is not an invoice from the provider").waitFor();
+  const numbers = await (await page.request.get(`${site}/api/costs?days=7`)).json();
+  // Two requests, 3.40 dollars, nothing delivered with them. No price per game is made up.
+  assert.deepEqual([numbers.total.calls, numbers.total.usd, numbers.usd_per_game, numbers.money.margin_eur], [2, 3.4, null, null]);
+  assert.ok(numbers.money.net_eur > 0);
   await shot("costs");
   // Leave the site first, an open page loads its links in the background.
   await page.goto("about:blank");

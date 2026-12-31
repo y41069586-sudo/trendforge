@@ -28,6 +28,8 @@ function Check({ strong }: { strong?: boolean }) {
 export const PILES: Record<string, { cubes: P3[]; color: string }> = {
   solo: { cubes: [[0, 0, 0]], color: "#9aa3b2" },
   founding: { cubes: [[0, 0, 0]], color: "#a6ff4d" },
+  starter: { cubes: [[0, 0, 0]], color: "#9aa3b2" },
+  creator: { cubes: [[0, 0, 0]], color: "#a6ff4d" },
   studio: {
     cubes: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0.5, 0.5, 1]],
     color: "#6ca8ff",

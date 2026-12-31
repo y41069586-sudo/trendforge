@@ -411,25 +411,35 @@ export class Project {
     const { files, book, best } = Packed.parse(JSON.parse(packed));
     mkdirSync(join(dir, "versions"), { recursive: true, mode: 0o700 });
     const kept = book as unknown as Book;
+    // The same order once more says nothing new: it goes on where it stopped.
+    const again =
+      kept.request === wish ||
+      kept.wishes.includes(wish) ||
+      kept.customer?.words.includes(wish);
     const p = new Project(dir, new Map(files), {
       ...fresh(kept.request),
       ...kept,
-      wishes: [...kept.wishes, wish].slice(-20),
-      ...(kept.customer ? { customer: wished(kept.customer, wish) } : {}),
+      wishes: again ? kept.wishes : [...kept.wishes, wish].slice(-20),
+      ...(kept.customer && !again
+        ? { customer: wished(kept.customer, wish) }
+        : {}),
       acceptance: undefined,
       learnedAt: undefined,
       seen: {},
       reviews: 0,
       state: "paused",
-      // What was let through once is not the business of a small wish.
+      // What was let through once is not the business of a small wish. A game
+      // that was never finished still owes everything it promised.
       parts: (kept.parts ?? []).map((p) =>
-        p.state === "there" ? p : { ...p, state: "accepted" as const },
+        p.state === "there" || kept.state !== "finished"
+          ? p
+          : { ...p, state: "accepted" as const },
       ),
     });
     const [v] = kept.versions;
     if (v && best) p.keep(`versions/${v.n}.json`, best);
     else p.book.versions = [];
-    p.note("wish", wish);
+    p.note("wish", again ? "Go on with the same order" : wish);
     p.store();
     return p;
   }

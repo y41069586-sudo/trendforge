@@ -424,6 +424,8 @@ export async function deliver(
     },
     state: ending.state,
     reason: ending.reason,
+    /** money: what was agreed is used up. stopped: we said stop, not they. */
+    dry: ending.state === "finished" ? undefined : purse.dry(),
     place,
     pack,
     gates,

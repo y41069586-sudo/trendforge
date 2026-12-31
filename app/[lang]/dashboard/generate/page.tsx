@@ -2,7 +2,7 @@ import { getLanguage } from "@/lib/server-language";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TrendBuilder, type MechanicSource } from "@/components/dashboard/TrendBuilder";
-import { getTrends } from "@/lib/backend/account";
+import { getCredits, getTrends } from "@/lib/backend/account";
 import { connected, engineAsks } from "@/lib/backend/server";
 import { displayName, genreLabel as genreLabelByLanguage } from "@/lib/roblox/format";
 
@@ -38,5 +38,5 @@ async function Generate() {
         rank_now: r.rank_now,
       };
   }
-  return <TrendBuilder mechanics={mechanics} sources={sources} live={connected} asks={engineAsks} />;
+  return <TrendBuilder mechanics={mechanics} sources={sources} live={connected} asks={engineAsks} credits={await getCredits(locale)} />;
 }

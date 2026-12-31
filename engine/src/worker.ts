@@ -137,8 +137,11 @@ export function worker(
       },
       Math.ceil(job.request.maxHours * 3600000),
     );
-    child.on("message", (m: Partial<Job>) => {
+    child.on("message", (m: Partial<Job> & { bank?: { n: number } }) => {
       if (job.status !== "running") return;
+      // All an order may cost is reserved here before it starts, and the build
+      // counts against it itself.
+      if (m.bank) return void child.send({ bank: m.bank.n, ok: true });
       if (m.stage) {
         job.stage = m.stage;
         job.logs.push(m.stage);

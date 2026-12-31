@@ -19,7 +19,7 @@ export type Timestamp = string;
 /** ISO date, e.g. "2026-12-07" */
 export type DateString = string;
 
-export type PlanId = "solo" | "studio" | "founding";
+export type PlanId = "solo" | "studio" | "founding" | "starter" | "creator";
 
 /** Mirrors Stripe subscription statuses we care about. */
 export type SubscriptionStatus =
@@ -152,8 +152,45 @@ export interface Build {
   finished_at: Timestamp | null;
   has_file: boolean;
   published: boolean;
+  /** Stopped before the end, and the work until there is kept. */
+  resumable?: boolean;
+  /** The earlier build this one went on with. */
+  based_on?: UUID | null;
+  /** Credits it may use, and what it used once it is settled. */
+  credits?: { allowed: number; used: number | null } | null;
   /** One round of questions, only while the engine waits for the answers. */
   talk?: Round | null;
+}
+
+/** What finished builds really cost, in credits. Missing until enough were measured. */
+export interface UsualCost {
+  builds: number;
+  typical: number;
+  high: number;
+}
+
+export interface Credits {
+  available: number;
+  held: number;
+  /** Credits of the plan for each month, and what is left of this one. */
+  monthly: number | null;
+  monthly_left: number;
+  monthly_until: Timestamp | null;
+  least: number;
+  most: number;
+  cancel_charges: boolean;
+  usual: { build: UsualCost | null; change: UsualCost | null };
+  packs: { id: string; credits: number; price_cents: number }[];
+  history: {
+    kind: "grant" | "hold" | "settled" | "refund" | "expire" | "revoke" | "restore";
+    source: "subscription" | "purchase" | "promo" | "goodwill" | null;
+    theme: string | null;
+    outcome: "delivered" | "paused" | "failed" | "cancelled" | null;
+    credits: number;
+    used: number;
+    allowed: number | null;
+    at: Timestamp;
+  }[];
 }
 
 /** What the customer sends back while the build waits. Nothing at all means: you decide. */
@@ -237,7 +274,8 @@ export interface PlanDefinition {
   /** Monthly price */
   price_eur: number;
   /** Price for a year when billed yearly (round, at least 16 % below 12 × monthly) */
-  price_yearly_eur: number;
+  /** Null: this plan is paid by the month only. */
+  price_yearly_eur: number | null;
   interval: "month" | "year";
   /** Max. concurrently active games, null = not decided yet */
   active_games: number | null;

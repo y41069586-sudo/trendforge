@@ -4,8 +4,8 @@ import { cache } from "react";
 import { getRisers, TRENDS_TAKEN_AT } from "@/lib/data/trends";
 import type { Language } from "@/lib/language";
 import { mockProfile, mockSubscription, userGames } from "@/lib/mock/games";
-import { getPlan } from "@/lib/mock/plans";
-import type { Build, PlanId, SubscriptionStatus, TrendRiser, TrendSortId, UserGameOverview } from "@/lib/types";
+import { CORE, getPlan, plans } from "@/lib/mock/plans";
+import type { Build, Credits, PlanDefinition, PlanId, SubscriptionStatus, TrendRiser, TrendSortId, UserGameOverview } from "@/lib/types";
 import { connected, rpc, userClient } from "./server";
 
 export interface Account {
@@ -66,6 +66,40 @@ export async function getBuilds(locale: Language): Promise<Build[]> {
   if (!connected) return [];
   await getAccount(locale);
   return rpc(await userClient(), "my_builds");
+}
+
+/** Null in the demo and for plans without credits: nothing is shown then. */
+export const getCredits = cache(async (locale: Language): Promise<Credits | null> => {
+  if (!connected) return null;
+  await getAccount(locale);
+  return rpc<Credits | null>(await userClient(), "my_credits");
+});
+
+const named: Record<PlanId, string> = { solo: "Solo", founding: "Founding Dev", studio: "Studio", starter: "Starter", creator: "Creator" };
+export const planName = (plan: PlanId | null) => (plan ? named[plan] : null);
+
+/** Plans with credits come from the database, so prices and amounts change without new code. None there: the list of the website. */
+export async function getPlans(locale: Language): Promise<PlanDefinition[]> {
+  const de = locale === "de";
+  const rows = connected ? await rpc<{ plan: PlanId; credits: number; price_cents: number; active_games: number | null }[]>(await userClient(), "credit_plans") : [];
+  if (!rows.length) return plans[locale];
+  return rows.map((r) => ({
+    id: r.plan,
+    name: named[r.plan],
+    price_eur: r.price_cents / 100,
+    price_yearly_eur: null,
+    interval: "month",
+    active_games: r.active_games,
+    // Every plan has the same abilities. What differs is how much gets built.
+    tagline: de ? `${r.credits.toLocaleString("de")} Credits im Monat zum Bauen und Ändern.` : `${r.credits.toLocaleString("en")} credits a month for building and changing games.`,
+    features: [
+      de ? `${r.credits.toLocaleString("de")} Credits im Monat` : `${r.credits.toLocaleString("en")} credits a month`,
+      ...(r.active_games ? [de ? `${r.active_games} aktive${r.active_games === 1 ? "s Spiel" : " Spiele"}` : `${r.active_games} active game${r.active_games === 1 ? "" : "s"}`] : []),
+      ...CORE[locale],
+    ],
+    highlighted: false,
+    badge: null,
+  }));
 }
 
 /** Scanner data for customers with a plan. Everyone else sees the dated public snapshot. */

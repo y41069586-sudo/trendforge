@@ -11,6 +11,8 @@ export async function startServices() {
     refuseUpload: false,
     charts: { "up-and-coming": [], "top-trending": [] },
     life: 900,
+    /** By lookup key, by payment, by id. */
+    stripe: { prices: new Map(), payments: new Map(), disputes: new Map() },
   };
   const tokens = () => {
     const a = "at-" + randomUUID(), r = "rt-" + randomUUID();
@@ -28,7 +30,18 @@ export async function startServices() {
     const send = (code, value) => res.writeHead(code, { "Content-Type": "application/json" }).end(JSON.stringify(value));
     calls.push({ host, path, method: req.method, query: url.search, form, raw, headers: req.headers });
     const bearer = (req.headers.authorization ?? "").replace("Bearer ", "");
-    if (host === "api.stripe.com") return send(200, path === "/v1/prices" ? { data: [{ id: "price_1" }] } : { url: state.stripeReturn });
+    if (host === "api.stripe.com") {
+      const { prices, payments, disputes } = state.stripe;
+      const ask = url.searchParams;
+      if (path === "/v1/prices") return send(200, { data: [prices.get(ask.get("lookup_keys[0]")) ?? { id: "price_1" }] });
+      if (path.startsWith("/v1/prices/")) {
+        const price = [...prices.values()].find((p) => p.id === path.split("/")[3]);
+        return price ? send(200, price) : send(404, { error: { message: "No such price" } });
+      }
+      if (path === "/v1/invoice_payments") return send(200, { data: (payments.get(ask.get("payment[payment_intent]")) ?? []).map((invoice) => ({ invoice })) });
+      if (path.startsWith("/v1/disputes/")) return send(200, disputes.get(path.split("/")[3]));
+      return send(200, { url: state.stripeReturn });
+    }
     if (host === "api.resend.com") return send(200, { id: randomUUID() });
     if (host === "apis.roblox.com" && path === "/oauth/v1/token") {
       if (form.client_id !== "client" || form.client_secret !== "client-secret") return send(401, { error: "invalid_client" });

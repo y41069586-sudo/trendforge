@@ -154,7 +154,9 @@ process.once("message", async (message) => {
       // No plan covers the idea without a model. That is not a broken build.
       reason: report.issues.some((i) => i.text.includes("model access"))
         ? "needs_model"
-        : undefined,
+        : "dry" in report && report.dry
+          ? { money: "credits_used", stopped: "paused_by_us" }[report.dry]
+          : undefined,
       cost: report.cost,
     });
   } catch {

@@ -156,6 +156,8 @@ export function meter(
    */
   const worked = () => cost.input - cost.cached + cost.output + unsure;
   let unsure = 0;
+  /** Why nothing more may be asked: what was agreed is used up, or we say stop. */
+  let dry: "money" | "stopped" | undefined;
   /** Requests that are on their way. Several may be, and all of them cost. */
   const flying = new Map<string, Most>();
   const inTheAir = (what: keyof Most) =>
@@ -197,10 +199,15 @@ export function meter(
     const by = instead ?? model;
     const most = by.reserve(text, known);
     if (
+      cost.usd + cost.unconfirmedUsd + inTheAir("usd") + most.usd >
+      o.budgetUsd
+    ) {
+      dry ??= "money";
+      throw Error("Cost or token budget exhausted");
+    }
+    if (
       !(most.usd >= 0) ||
       !(most.tokens >= 0) ||
-      cost.usd + cost.unconfirmedUsd + inTheAir("usd") + most.usd >
-        o.budgetUsd ||
       worked() + inTheAir("tokens") + most.tokens - (known?.cached ?? 0) >
         o.maxTokens
     )
@@ -226,6 +233,7 @@ export function meter(
         .catch(() => ({ ok: false, reason: "nobody answered" }));
       if (!said.ok) {
         landed();
+        dry ??= said.reason === "job_limit" ? "money" : "stopped";
         note({ ...event, result: "not allowed: " + said.reason });
         throw Error(`Budget: this request was not allowed (${said.reason})`);
       }
@@ -370,5 +378,5 @@ export function meter(
         (end - Date.now()) / (o.minutes * 60_000),
       ),
     );
-  return { ask, send, left, signal, cost };
+  return { ask, send, left, signal, cost, dry: () => dry };
 }

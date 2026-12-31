@@ -161,7 +161,7 @@ create table credit_jobs (
   budget_micro bigint not null check (budget_micro > 0),
   charged int check (charged between 0 and held),
   -- Why nothing or less was charged, in one word.
-  outcome text check (outcome in ('delivered', 'cancelled', 'failed')),
+  outcome text check (outcome in ('delivered', 'cancelled', 'failed', 'paused')),
   settled_at timestamptz
 );
 create index credit_jobs_open on credit_jobs (generation_id) where settled_at is null;
@@ -344,7 +344,9 @@ begin
   if job.generation_id is null or job.settled_at is not null then return; end if;
   perform 1 from public.profiles where id = job.user_id for update;
   select * into rule from public.credit_policy;
-  if p_outcome = 'delivered' or (p_outcome = 'cancelled' and rule.charge_cancelled) then
+  -- Paused: what they agreed to is used up and the work is kept for them. A
+  -- failure of ours is free, whatever it cost us.
+  if p_outcome in ('delivered', 'paused') or (p_outcome = 'cancelled' and rule.charge_cancelled) then
     select coalesce(sum(c.cost_micro), 0) into cost from public.provider_calls c
     where c.generation_id = p_generation and c.status = 'settled'
       and c.attempt = (select attempts from public.generation_runs where generation_id = p_generation);
@@ -607,7 +609,8 @@ begin
     rbxlx_path = p_path, report = p_report, error = left(p_error, 500), finished_at = now()
   where id = p_id and status = 'running';
   done := found;
-  perform public.settle_job(p_id, case when was = 'cancelled' then 'cancelled' when p_ok and done then 'delivered' else 'failed' end);
+  perform public.settle_job(p_id, case when was = 'cancelled' then 'cancelled' when p_ok and done then 'delivered'
+    when done and p_resumable and p_error = 'credits_used' then 'paused' else 'failed' end);
   return done;
 end $$;
 
@@ -731,11 +734,20 @@ begin
         max(j.held) as allowed
       from public.credit_ledger l join public.credit_grants g on g.id = l.grant_id
       left join public.generations b on b.id = l.generation_id left join public.credit_jobs j on j.generation_id = l.generation_id
-      where l.user_id = me
+      -- A reservation that is settled is told once, by what it came to.
+      where l.user_id = me and not (l.kind = 'hold' and j.outcome is not null)
       group by case when l.kind in ('release', 'charge') then 'settled' else l.kind end,
         coalesce(l.generation_id::text, l.id::text)
       order by 1 desc, 2 desc limit 40) x));
 end $$;
+
+-- The plans one can buy with credits in them. Empty until the owner opens them.
+create function credit_plans() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('plan', c.plan, 'credits', c.credits, 'price_cents', c.price_cents,
+    'active_games', l.active_games) order by c.price_cents), '[]')
+  from public.plan_credits c left join public.plan_limits l on l.plan = c.plan where c.active
+$$;
 
 -- A build says what it may use, what it used, and whether one can go on with it.
 create or replace function my_builds(p_id uuid default null) returns jsonb
@@ -743,7 +755,7 @@ language sql stable set search_path = '' as $$
   select coalesce(jsonb_agg(to_jsonb(b) order by b.created_at desc), '[]') from (
     select g.id, g.theme, g.prompt, g.status, g.stage, g.progress, g.error, g.report, g.created_at, g.finished_at,
       g.rbxlx_path is not null as has_file,
-      g.published, g.resumable,
+      g.published, g.resumable, g.based_on,
       (select jsonb_build_object('allowed', j.held, 'used', j.charged) from public.credit_jobs j where j.generation_id = g.id) as credits,
       -- Only while somebody waits for an answer.
       case when g.status = 'running' and g.talk_answer is null then g.talk end as talk
@@ -768,5 +780,5 @@ revoke all on function credits_active(plan_id), micro_per_credit(), give(uuid, t
   close_call(uuid, text, text, jsonb), finish_generation(uuid, text, boolean, text, jsonb, text, numeric, numeric, bigint, boolean),
   credits_paid(jsonb), credits_returned(text, bigint, boolean), give_promo(uuid, int, text), usual_cost(boolean), my_credits(),
   request_generation(text, text, text, uuid, uuid, int), counted(provider_calls), never_change(), never_below_zero(), my_builds(uuid) from authenticated;
-grant execute on function request_generation(text, text, text, uuid, uuid, int), my_credits(), my_builds(uuid) to authenticated;
+grant execute on function request_generation(text, text, text, uuid, uuid, int), my_credits(), my_builds(uuid), credit_plans() to authenticated;
 grant execute on all functions in schema public to service_role;

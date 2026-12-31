@@ -2,12 +2,11 @@ import { getLanguage } from "@/lib/server-language";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AccountNotice } from "@/components/dashboard/AccountNotice";
-import { getAccount } from "@/lib/backend/account";
+import { getAccount, planName } from "@/lib/backend/account";
 import { robloxOpen } from "@/lib/roblox/cloud";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { UserMenu } from "@/components/dashboard/UserMenu";
 import type { Language } from "@/lib/language";
-import { getPlan } from "@/lib/mock/plans";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: "Dashboard" };
@@ -45,14 +44,14 @@ export default async function DashboardLayout({ children }: LayoutProps<"/[lang]
 
 async function AccountSidebar({ locale }: { locale: Language }) {
   const a = await getAccount(locale);
-  const plan = getPlan(a.plan ?? "");
+  const plan = planName(a.plan) ?? "–";
   return (
     <Sidebar
-      planName={plan?.name ?? "–"}
+      planName={plan}
       activeGames={a.games_live}
       roblox={a.demo || !robloxOpen ? null : (a.roblox ?? "none")}
       gameLimit={a.demo ? a.games_limit : (a.games_limit ?? 0)}
-      mobileActions={<UserMenu name={a.display_name ?? "Dev"} plan={plan?.name ?? "–"} />}
+      mobileActions={<UserMenu name={a.display_name ?? "Dev"} plan={plan} />}
     />
   );
 }
@@ -69,7 +68,7 @@ async function AccountHeader({ locale }: { locale: Language }) {
           </>
         )}
       </p>
-      <UserMenu name={a.display_name ?? "Dev"} plan={getPlan(a.plan ?? "")?.name ?? "–"} />
+      <UserMenu name={a.display_name ?? "Dev"} plan={planName(a.plan) ?? "–"} />
     </>
   );
 }

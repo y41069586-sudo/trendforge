@@ -33,7 +33,7 @@ const order = (user, most, key = "key-" + String(++n).padStart(6, "0"), prompt =
 const claim = (w = "w1") => json(db.server(`select claim_generation('${w}');`));
 const open = (id, micro, { w = "w1", call = "call-" + String(++n).padStart(6, "0"), more = "" } = {}) => ({ call, ...json(db.server(`select open_call('${id}', '${w}', '${call}', 'developer', 'build', 'test', ${micro}${more});`)) });
 const close = (id, call, micro, status = "settled") => db.server(`select close_call('${id}', '${call}', '${status}', '{"cost_micro":${micro},"input":10,"output":5}');`);
-const finish = (id, ok = true, w = "w1", more = "false") => db.server(`select finish_generation('${id}', '${w}', ${ok}, ${ok ? "'x/game.rbxlx'" : "null"}, '{}', null, 0, 0, 10, ${more});`);
+const finish = (id, ok = true, w = "w1", more = "false", error = "") => db.server(`select finish_generation('${id}', '${w}', ${ok}, ${ok ? "'x/game.rbxlx'" : "null"}, '{}', nullif('${error}', ''), 0, 0, 10, ${more});`);
 const usd = (x) => Math.round(x * 1e6);
 /** Runs SQL as the server in processes of their own, all at the same moment. */
 const together = (statements) =>
@@ -154,6 +154,24 @@ test("a build that ran out of credits is kept, and an order goes on with it", ()
   assert.match(next, /^[\da-f-]{36}$/);
   assert.equal(claim().id, next);
   finish(next, false);
+});
+
+test("credits that are used up are paid when the work is kept, a stop of ours is free", () => {
+  const a = customer();
+  const build = (error, more) => {
+    const id = order(a, 200);
+    claim();
+    close(id, open(id, usd(1)).call, usd(0.8));
+    finish(id, false, "w1", more, error);
+    return db.sql(`select outcome || ' ' || charged from credit_jobs where generation_id = '${id}';`);
+  };
+  assert.equal(build("credits_used", "true"), "paused 80");
+  assert.equal(credits(a).available, 920);
+  // Nothing was kept, or we stopped it: not their bill.
+  assert.equal(build("credits_used", "false"), "failed 0");
+  assert.equal(build("paused_by_us", "true"), "failed 0");
+  assert.equal(credits(a).available, 920);
+  sound();
 });
 
 test("whoever cancels pays what was used, an unclear bill is ours", () => {

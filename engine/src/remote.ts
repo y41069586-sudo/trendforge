@@ -130,7 +130,12 @@ export function remote(options: RemoteOptions) {
       } | null;
     }>("claim", {});
     if (!job) return false;
-    const usd = Math.min(options.usd ?? 0, (job.budget ?? 0) / 1e6);
+    // The way with a blueprint does not ask before every request, so it may
+    // spend nothing on an order that somebody pays for.
+    const usd =
+      process.env.RISEBRICK_BUILDER === "blueprint"
+        ? 0
+        : Math.min(options.usd ?? 0, (job.budget ?? 0) / 1e6);
     const base = join(directory, job.id);
     mkdirSync(base, { recursive: true, mode: 0o700 });
     const packed = join(base, "packed.json");

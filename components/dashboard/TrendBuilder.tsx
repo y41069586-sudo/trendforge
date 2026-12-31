@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { useBuildRun } from "@/components/dashboard/useBuildRun";
 import { TalkPanel } from "@/components/dashboard/TalkPanel";
+import { BuildBudget } from "@/components/dashboard/BuildBudget";
 import { BuildPanel } from "@/components/dashboard/BuildPanel";
 import { BuildSteps } from "@/components/dashboard/BuildSteps";
 import { PageHeader } from "@/components/dashboard/PageHeader";
@@ -17,7 +18,7 @@ import { gameArt } from "@/components/dashboard/verdict";
 import { Button } from "@/components/ui/Button";
 import { GameIcon } from "@/components/ui/GameIcon";
 import { IconCheck, IconSparkle, IconUsers } from "@/components/ui/icons";
-import type { Mechanic } from "@/lib/types";
+import type { Credits, Mechanic } from "@/lib/types";
 import { cn, formatNumber as formatNumberByLanguage } from "@/lib/utils";
 
 /** The real Roblox game a mechanic was analyzed from. */
@@ -73,7 +74,7 @@ const WORLD_NAMESByLanguage = localized((de): Array<[RegExp, string]> => ([
   [/dschungel|jungle/i, (de ? "Dschungel" : "Jungle")],
 ]));
 
-export function TrendBuilder({ mechanics, sources, live = false, asks = false }: { mechanics: Mechanic[]; sources: Record<string, MechanicSource>; live?: boolean; asks?: boolean }) {
+export function TrendBuilder({ mechanics, sources, live = false, asks = false, credits = null }: { credits?: Credits | null; mechanics: Mechanic[]; sources: Record<string, MechanicSource>; live?: boolean; asks?: boolean }) {
   const locale = useLanguage();
   const de = locale === "de";
   const STEPS = STEPSByLanguage[locale];
@@ -89,7 +90,7 @@ export function TrendBuilder({ mechanics, sources, live = false, asks = false }:
   const [twist, setTwist] = useState("");
   const [proposal, setProposal] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const { run, follow, start: begin, reset, busy, error: refused } = useBuildRun(live);
+  const { run, follow, start: begin, reset, busy, error: refused, budget } = useBuildRun(live, credits);
   const panel = useRef<HTMLDivElement>(null);
   const ask = useInterview();
 
@@ -135,6 +136,8 @@ export function TrendBuilder({ mechanics, sources, live = false, asks = false }:
       />
 
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] xl:items-start">
+        <div className="min-w-0">
+        {budget && <BuildBudget {...budget} />}
         {asks && run?.build ? (
           <TalkPanel key={run.id} build={follow.build} idea={twistText} />
         ) : ask.active ? (
@@ -237,6 +240,7 @@ export function TrendBuilder({ mechanics, sources, live = false, asks = false }:
           </section>
         </form>
         )}
+        </div>
 
         <div ref={panel} className="scroll-mt-20 xl:sticky xl:top-6">
           <BuildPanel
@@ -251,6 +255,7 @@ export function TrendBuilder({ mechanics, sources, live = false, asks = false }:
               [(de ? "Dein Dreh" : "Your twist"), twistText || null],
             ]}
             onReset={reset}
+          real={live}
           />
         </div>
       </div>

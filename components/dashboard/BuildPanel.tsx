@@ -49,6 +49,7 @@ export function BuildPanel({
   preview,
   idleHint,
   onReset,
+  real = false,
 }: {
   run: BuildRun | null;
   follow: Following;
@@ -57,6 +58,8 @@ export function BuildPanel({
   preview: Preview;
   idleHint: string;
   onReset: () => void;
+  /** With an account nothing here is a demo, also before the first build. */
+  real?: boolean;
 }) {
   const locale = useLanguage();
   const de = locale === "de";
@@ -323,7 +326,7 @@ export function BuildPanel({
           </div>
         )}
 
-        <p className="mt-4 text-[12.5px] leading-relaxed text-subtle">{live && state !== "running" ? (de ? "Alle Spiele findest du unter Meine Spiele." : "You’ll find all of them under My games.") : live ? (de ? "Du kannst die Seite schließen, der Bau läuft weiter. Du findest ihn unter Meine Spiele." : "You can close this page. The build keeps running and shows up under My games.") : de ? "Demo: beschleunigt, es wird noch nichts gebaut oder veröffentlicht. Die Bauzeit ist ein Beispielwert." : "Accelerated demo. Nothing is built or published yet. Build time is illustrative."}</p>
+        <p className="mt-4 text-[12.5px] leading-relaxed text-subtle">{real && !run ? null : live && state !== "running" ? (de ? "Alle Spiele findest du unter Meine Spiele." : "You’ll find all of them under My games.") : live ? (de ? "Du kannst die Seite schließen, der Bau läuft weiter. Du findest ihn unter Meine Spiele." : "You can close this page. The build keeps running and shows up under My games.") : de ? "Demo: beschleunigt, es wird noch nichts gebaut oder veröffentlicht. Die Bauzeit ist ein Beispielwert." : "Accelerated demo. Nothing is built or published yet. Build time is illustrative."}</p>
       </div>
     </div>
   );

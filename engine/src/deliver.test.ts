@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Acceptance } from "./acceptance.ts";
 import type { Round } from "./interview.ts";
+import { Project } from "./project.ts";
 import { remote } from "./remote.ts";
 
 type Order = {
@@ -264,9 +265,23 @@ test(
     orders.push({ id: "four", budget, prompt: "A creature that feels steps" });
     await second.step();
     const poor = web.done[3];
-    assert.deepEqual([poor.ok, poor.resumable], [false, true]);
+    assert.deepEqual(
+      [poor.ok, poor.resumable, poor.error],
+      [false, true, "credits_used"],
+    );
     assert.ok(web.stored.has("/files/four/project.json"));
     assert.ok(!web.stored.has("/files/four/game.rbxlx"));
+    // Going on is no new wish, and nothing that was promised is dropped.
+    const half = web.stored.get("/files/four/project.json")!;
+    const on = Project.unpack(
+      join(directory, "on"),
+      half,
+      "A creature that feels steps",
+    );
+    const owed = JSON.parse(half).book;
+    assert.deepEqual(on.book.wishes, []);
+    assert.deepEqual(on.book.customer?.words, owed.customer?.words);
+    assert.deepEqual(on.book.parts, owed.parts);
     // An order nobody has agreed to pay for never asks for a model.
     const before = web.calls.size;
     web.purse.left = Infinity;

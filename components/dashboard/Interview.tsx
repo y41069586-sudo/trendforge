@@ -139,7 +139,7 @@ function Ask({ on, q }: { on: Interviewing; q: Question }) {
                 <span className="text-display block text-[15px] leading-snug font-bold">{o.label}</span>
                 {o.hits && games > 0 ? (
                   <span className={cn("mt-0.5 block text-[12.5px]", active ? "text-[#274008]" : "text-accent")}>
-                    {de ? `Haben ${o.hits} von ${games} gespielten Spielen dieser Art` : `In ${o.hits} of ${games} popular games like this`}
+                    {de ? o.hits === 1 ? "Gibt es in einem gespielten Spiel dieser Art" : `Gibt es in ${o.hits} gespielten Spielen dieser Art` : o.hits === 1 ? "In one popular game like this" : `In ${o.hits} popular games like this`}
                   </span>
                 ) : null}
               </span>
