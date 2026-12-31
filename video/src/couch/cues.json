@@ -5,14 +5,7 @@
    0.0,
    "hold",
    {
-    "hold": 0.6
-   }
-  ],
-  [
-   "Roblox",
-   "cheer",
-   {
-    "hold": 0.5
+    "hold": 3.2
    }
   ],
   [
@@ -22,194 +15,77 @@
    ],
    "oneR",
    {
-    "hold": 0.6
-   }
-  ],
-  [
-   "Save",
-   "you",
-   {
-    "hold": 0.5
-   }
-  ],
-  [
-   [
-    "one",
-    2
-   ],
-   "oneR",
-   {
-    "hold": 0.3
+    "hold": 1.0
    }
   ],
   [
    "Go",
    "aimR",
    {
-    "hold": 1.2
-   }
-  ],
-  [
-   [
-    "create",
-    2
-   ],
-   "you",
-   {
-    "hold": 0.2
+    "hold": 2.6
    }
   ],
   [
    "account",
    "thumbs2",
    {
-    "hold": 0.3
+    "hold": 1.6
    }
   ],
   [
    "two",
    "twoR",
    {
-    "hold": 0.3
+    "hold": 0.8
    }
   ],
   [
-   "Type",
-   "type",
-   {
-    "hold": 1.6
-   }
-  ],
-  [
-   "truck",
+   "furniture",
    "aimR",
    {
-    "hold": 0.7
-   }
-  ],
-  [
-   "steep",
-   "wiggle",
-   {
-    "hold": 0.5
+    "hold": 2.4
    }
   ],
   [
    "anything",
-   "wag",
+   "thumbs2",
    {
-    "hold": 0.4
+    "hold": 1.2
    }
   ],
   [
-   "three",
-   "talk",
-   {
-    "hold": 0.3
-   }
-  ],
-  [
-   "few",
+   "questions",
    "aimR",
    {
-    "hold": 0.6
+    "hold": 2.6
    }
   ],
   [
-   "build",
-   "hammer",
-   {
-    "hold": 1.4
-   }
-  ],
-  [
-   "sounds",
-   "wiggle",
-   {
-    "hold": 0.3
-   }
-  ],
-  [
-   [
-    "this",
-    2
-   ],
+   "map",
    "aimR",
    {
-    "hold": 0.5
+    "hold": 2.6
    }
   ],
   [
-   "game",
-   "cheer",
-   {
-    "hold": 0.8
-   }
-  ],
-  [
-   "couch",
-   "apart",
-   {
-    "hold": 0.4
-   }
-  ],
-  [
-   "tip",
-   "wiggle",
-   {
-    "hold": 0.5
-   }
-  ],
-  [
-   "watch",
-   "stop",
-   {
-    "hold": 0.5
-   }
-  ],
-  [
-   "piano",
-   "aimR",
-   {
-    "hold": 0.4
-   }
-  ],
-  [
-   28.6,
-   "cheer",
-   {
-    "hold": 0.8
-   }
-  ],
-  [
-   "Its",
+   "not",
    "shrug",
    {
-    "hold": 0.5
+    "hold": 0.7
    }
   ],
   [
    "join",
    "you",
    {
-    "hold": 0.5
-   }
-  ],
-  [
-   [
-    "risebrickcom",
-    2
-   ],
-   "hold",
-   {
-    "hold": 0.6
+    "hold": 1.2
    }
   ],
   [
    "first",
-   "cheer",
+   "thumbs2",
    {
-    "hold": 0.8
+    "hold": 2.0
    }
   ]
  ],
@@ -219,30 +95,11 @@
    "happy"
   ],
   [
-   "Roblox",
-   "wow"
-  ],
-  [
-   "from",
-   "sly"
-  ],
-  [
-   "Save",
-   "happy"
-  ],
-  [
    [
     "Step",
     1
    ],
    "talk"
-  ],
-  [
-   [
-    "risebrickcom",
-    1
-   ],
-   "wow"
   ],
   [
    "account",
@@ -260,14 +117,6 @@
    "happy"
   ],
   [
-   "steep",
-   "wow"
-  ],
-  [
-   "anything",
-   "sly"
-  ],
-  [
    [
     "Step",
     3
@@ -279,67 +128,15 @@
    "happy"
   ],
   [
-   "even",
-   "wow"
-  ],
-  [
-   [
-    "this",
-    2
-   ],
-   "sly"
-  ],
-  [
-   "game",
-   "wow"
-  ],
-  [
-   "couch",
-   "happy"
-  ],
-  [
-   "tip",
-   "oops"
-  ],
-  [
-   "watch",
-   "talk"
-  ],
-  [
-   "piano",
-   "wow"
-  ],
-  [
-   29.0,
-   "happy"
-  ],
-  [
    "Its",
-   "oops"
+   "talk"
   ],
   [
    "join",
    "happy"
-  ],
-  [
-   "first",
-   "wow"
   ]
  ],
- "hops": [
-  "Roblox",
-  [
-   "risebrickcom",
-   1
-  ],
-  "game",
-  "piano",
-  [
-   "risebrickcom",
-   2
-  ],
-  "first"
- ],
+ "hops": [],
  "cam": [
   [
    0.0,
