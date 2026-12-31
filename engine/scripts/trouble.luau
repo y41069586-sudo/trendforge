@@ -634,11 +634,8 @@ function cases.long()
 	local ann = join()
 	local bob = join()
 	local function weight(): any
-		local parts, links = 0, 0
-		for _, node in world.game:GetDescendants() do
-			parts += 1
-		end
-		for node, d in world.internal.data do
+		local parts, links = #world.game:GetDescendants(), 0
+		for _, d in world.internal.data do
 			if type(d) == "table" and d.signals and not d.gone then
 				for _, s in d.signals do
 					links += s.count()

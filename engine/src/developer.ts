@@ -8,6 +8,8 @@
  * It may be interrupted at any time. The conversation, the files and the notebook
  * are on disk after every turn, whoever calls `develop` again goes on.
  */
+import { review } from "./judging.ts";
+import { helps, meet } from "./learned.ts";
 import {
   appendFileSync,
   existsSync,
@@ -39,7 +41,6 @@ import {
   brief,
   limits,
   reading,
-  Review,
   shown,
   workbench,
   workTools,
@@ -171,8 +172,8 @@ export async function develop(o: {
   };
   const reviewer = async (shots: Shot[]) => {
     o.note?.("review");
-    const data = {
-      task: "Somebody else built this game for a customer. Judge it before the customer gets it. You only know what stands here and what the pictures show: say what you see, never what you assume. For each criterion say if it is met and by what one can tell. problems: what would make the customer or their players shrug, leave or complain, the worst first. blocking: with this it must not go out. ship: would you give it to a paying customer as finished? A game that runs and is dull, empty, ugly or not what was asked for is not finished.",
+    const played = book.log.filter((l) => l.kind === "players").at(-1)?.text;
+    const material = {
       request: book.request,
       ...(book.wishes.length ? { laterWishes: book.wishes } : {}),
       ...(book.journey
@@ -195,7 +196,15 @@ export async function develop(o: {
       scenarios: [...project.files]
         .filter(([p]) => p.startsWith("scenarios/"))
         .map(([, t]) => (JSON.parse(t) as { name: string }).name),
-      played: book.log.filter((l) => l.kind === "players").at(-1)?.text,
+      played,
+      ...(book.trouble?.found.length
+        ? {
+            whenThingsGoWrong: book.trouble.found.map(({ id, what }) => ({
+              what,
+              meant: book.meant?.[id],
+            })),
+          }
+        : {}),
       before: book.problems
         .filter((p) => p.review)
         .slice(-12)
@@ -203,24 +212,8 @@ export async function develop(o: {
       files: [...project.files].map(
         ([p, t]) => `${p} (${t.split("\n").length} lines)`,
       ),
-      ...(shots.length
-        ? {
-            pictures: shots.map((s) => ({
-              ...s,
-              name: `${s.name} (${s.shows})`,
-            })),
-          }
-        : {
-            pictures: [],
-            unseen: "There are no pictures. Say that nobody saw it",
-          }),
-      schema: z.toJSONSchema(Review, { io: "input" }),
     };
-    for (let i = 0; ; i++) {
-      const answer = Review.safeParse(await meter.ask("reviewer", data));
-      if (answer.success) return answer.data;
-      if (i) throw Error("The reviewer gave no usable answer");
-    }
+    return review({ material, pictures: shots, played: Boolean(played) }, ask);
   };
   /** What is theirs, with our assumptions kept apart. */
   const customer = () =>
@@ -462,7 +455,9 @@ export async function develop(o: {
             result.text += `\n[This is number ${often} of exactly this call on exactly these files. The answer will not change. Do something else.]`;
           return back(shown(result));
         } catch (error) {
-          return back((error as Error).message.slice(0, 6000), true);
+          const said = (error as Error).message;
+          const { sign } = meet(book, "tool", `${call.name}: ${said}`);
+          return back(said.slice(0, 6000) + helps(book, sign), true);
         }
       };
       if (reading.has(call.name)) batch.push(one());

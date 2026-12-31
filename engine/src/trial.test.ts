@@ -6,14 +6,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import make from "../fixtures/developer/model.ts";
+import { readLearned } from "./learned.ts";
 import { summary, trials, tryOut } from "./trial.ts";
 
 test("the tasks kept back are nowhere else in the engine", () => {
   const all = trials();
-  assert.equal(all.length, 20);
-  assert.equal(new Set(all.map((t) => t.id)).size, 20);
+  assert.equal(all.length, 24);
+  assert.equal(new Set(all.map((t) => t.id)).size, 24);
   const back = all.filter((t) => t.holdout);
-  assert.equal(back.length, 8);
+  assert.equal(back.length, 10);
   const root = fileURLToPath(new URL("..", import.meta.url));
   for (const { prompt } of back) {
     let found = "";
@@ -50,6 +51,14 @@ test(
       JSON.parse(readFileSync(join(base, "metal/trial.json"), "utf8")),
       JSON.parse(JSON.stringify(r)),
     );
+    // What went wrong on the way was asked about once, and lies there as a proposal.
+    assert.equal(r.learned, 1);
+    assert.equal(r.spent.phases.learn.calls, 1);
+    const { rows } = JSON.parse(
+      readFileSync(join(base, "metal/project/learned.json"), "utf8"),
+    );
+    assert.equal(rows[0].cause, "noticing");
+    assert.deepEqual(readLearned(), []);
     // Going on with an old folder would look better than it is.
     await assert.rejects(go(), /there already/);
 

@@ -13,6 +13,8 @@
     { "id": "vague", "tests": ["vague order"], "prompt": "something with bees" },
     { "id": "long", "tests": ["many systems"], "prompt": "Run a ferry between six islands: load cars so the ship does not tip, repair the engine in a storm, hire crew, buy a bigger ship, race the rival company on Sundays and find out why the seventh island is not on the map" },
     { "id": "known", "tests": ["reference"], "prompt": "Like the escape games where you push a rolling thing up a mountain, but the thing is alive and has moods" },
+    { "id": "moods", "tests": ["collecting", "npc", "progress"], "prompt": "Collect small weathers and keep them in jars: a shy fog, a jealous thunderstorm, a drizzle that only grows when it is sung to" },
+    { "id": "raft-school", "tests": ["survival", "coop", "building"], "prompt": "Survive with friends on the roof of a school that floats out to sea" },
     { "id": "h-shadow", "holdout": true, "tests": ["own mechanic", "light"], "prompt": "You can only stand on shadows, and the sun moves" },
     { "id": "h-museum", "holdout": true, "tests": ["npc", "multiplayer"], "prompt": "Two teams guard and rob the same museum, and the paintings remember who touched them" },
     { "id": "h-train", "holdout": true, "tests": ["variation", "progress"], "prompt": "An endless train where every wagon is another small world and going back costs something" },
@@ -20,6 +22,8 @@
     { "id": "h-ants", "holdout": true, "tests": ["scale", "economy"], "prompt": "Ein Ameisenstaat im Picknickkorb, in dem jeder Spieler eine andere Aufgabe hat" },
     { "id": "h-courier", "holdout": true, "tests": ["movement", "economy"], "prompt": "Deliver parcels across rooftops where the city rebuilds itself every night" },
     { "id": "h-lighthouse", "holdout": true, "tests": ["horror", "story"], "prompt": "Horror without blood: a lighthouse keeper receives answers to letters never sent" },
-    { "id": "h-toys", "holdout": true, "tests": ["physics", "competition"], "prompt": "Wind-up toys wrestle on a kitchen table and lose the parts they are hit on" }
+    { "id": "h-toys", "holdout": true, "tests": ["physics", "competition"], "prompt": "Wind-up toys wrestle on a kitchen table and lose the parts they are hit on" },
+    { "id": "h-kitchen", "holdout": true, "tests": ["business", "cooperation", "scale"], "prompt": "Run a restaurant for giants with cooks who are as small as a spoon" },
+    { "id": "h-table", "holdout": true, "tests": ["sandbox", "social"], "prompt": "Everybody invents machines on one endless table and lends them to strangers" }
   ]
 }

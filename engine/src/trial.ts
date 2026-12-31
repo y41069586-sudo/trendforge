@@ -18,6 +18,7 @@ import {
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { readLearned } from "./learned.ts";
 import { deliver } from "./deliver.ts";
 import type { Model } from "./llm.ts";
 import type { Project } from "./project.ts";
@@ -106,7 +107,14 @@ export async function tryOut(
       maxTokens: 20_000_000,
       maxHours: o.hours ?? 6,
     },
-    { model: o.model, base, look: o.look, onStage: (s) => o.note?.(s) },
+    {
+      model: o.model,
+      base,
+      look: o.look,
+      onStage: (s) => o.note?.(s),
+      // Learned from, a task that was kept back would measure nothing any more.
+      learn: !trial.holdout,
+    },
   );
   const { book } = project;
   const best = project.best;
@@ -119,6 +127,8 @@ export async function tryOut(
     scripted: Boolean(o.model.fixture),
     model: o.model.fixture ? "script" : o.model.name,
     engine: engineNow(),
+    /** Lessons of earlier builds it had. RISEBRICK_LEARNED=off measures without. */
+    lessons: readLearned().length,
     state: report.state,
     reason: report.reason,
     ready: report.ready,
@@ -144,6 +154,8 @@ export async function tryOut(
     built: builtOf(files),
     minutes: Math.round((Date.now() - began) / 6000) / 10,
     usd: report.cost.usd + report.cost.unconfirmedUsd,
+    spent: report.spent,
+    learned: report.learned,
     /** Nobody has played it. A person fills this in, never the engine. */
     human: null as null | { studio: boolean; rating: number; words: string },
   };

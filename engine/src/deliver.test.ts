@@ -168,10 +168,15 @@ test(
         ["bell", "confirmed"],
       ],
     );
+    // Nobody learns from the game of a customer, and they do not pay for it.
+    assert.ok(packed.book.met.length > 0);
+    assert.equal(packed.book.learnedAt, undefined);
     // The way was thought through and walked, what was overlooked has an answer.
     assert.deepEqual(Object.keys(packed.book.walked).length, 4);
     assert.equal(packed.book.overlooked[0].state, "left");
     const { customer, quality, technical } = game.report.acceptance!;
+    // What nobody could tell stays said, also when the answer was yes.
+    assert.match(quality.unseen!.join(), /ears: Nobody has listened/);
     assert.deepEqual(
       [customer.ok, quality.ok, technical.ok],
       [true, true, true],

@@ -21,6 +21,7 @@ import { z } from "zod";
 import { keepRows, Row } from "../src/record.ts";
 import { design } from "../src/mind.ts";
 import { Tried, tried } from "../src/imagine.ts";
+import { causes, keepLearned, Learned } from "../src/learned.ts";
 import { keepLessons, Lesson } from "../src/lessons.ts";
 
 const { values, positionals } = parseArgs({
@@ -103,13 +104,34 @@ for (const l of lessons)
   console.log(
     `\nWenn: ${l.when}\nDann: ${l.did}\nWarum: ${l.why}\nVorher:  ${l.before.numbers} (${l.before.weak.join(", ") || "keine Schwäche"})\nNachher: ${l.after.numbers} (${l.after.weak.join(", ") || "keine Schwäche"})`,
   );
-if (!lessons.length && !rows.length)
+const learned = named("learned.json").map((f) =>
+  z
+    .object({
+      rows: z.array(Learned),
+      helped: z
+        .record(z.string(), z.object({ told: z.int(), again: z.int() }))
+        .default({}),
+    })
+    .parse(JSON.parse(readFileSync(f, "utf8"))),
+);
+for (const l of learned.flatMap((l) => l.rows))
+  console.log(
+    `\nAus dem Bau selbst (${causes[l.cause]})\nWenn: ${l.when}\nDann: ${l.did}\nFrüher merken: ${l.early}`,
+  );
+const own = learned.some((l) => l.rows.length || Object.keys(l.helped).length);
+if (!lessons.length && !rows.length && !own)
   console.log("Dort hat niemand etwas herausgefunden.");
-else if (values.keep)
+else if (values.keep) {
+  for (const l of learned) {
+    const n = keepLearned(l.rows, l.helped);
+    console.log(
+      `\n${n.added} neue Lehren in research/learned.json, ${n.known} schon bekannt${n.dropped.length ? `, ohne Wirkung entfernt: ${n.dropped.join(", ")}` : ""}.`,
+    );
+  }
   console.log(
     `\n${keepLessons(lessons)} übernommen in research/lessons.json, ${keepRows(rows)} in research/record.json.`,
   );
-else
+} else
   console.log(
     "\nNur gezeigt. Mit --keep gelten sie für jedes spätere Spiel. Kundenspiele nur mit Erlaubnis.",
   );

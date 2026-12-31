@@ -3,6 +3,7 @@
  * engine around it reads real games, asks the customer, keeps the budget and
  * hands over the best version there is, with an honest word about what it is.
  */
+import { learn, meet, type Learned } from "./learned.ts";
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -72,6 +73,8 @@ export async function deliver(
   input: z.input<typeof Request>,
   o: {
     model: Model;
+    /** Only for our own games: a customer neither pays for it nor is learned from. */
+    learn?: boolean;
     /** The project lives here. If there is one already, the work goes on. */
     base: string;
     /** A project of an earlier order. The prompt is then a new wish for it. */
@@ -341,6 +344,48 @@ export async function deliver(
           : `Weaker than meant: ${p.what}`,
       ),
   ];
+  // What went wrong on the way may help the next game. It stays beside this one
+  // until somebody has read it and takes it over (npm run learn).
+  let learned: Learned[] = [];
+  for (const w of book.wishes) meet(book, "wish", w);
+  if (o.learn && book.met?.length && !book.learnedAt && purse.left() > 0.02)
+    try {
+      learned = await learn(
+        {
+          met: book.met,
+          versions: book.versions.length,
+          private: {
+            texts: [
+              book.request,
+              ...book.wishes,
+              ...(book.customer ? linesOf(book.customer) : []),
+              ...(book.direction ? [book.direction.idea] : []),
+            ],
+            names: [
+              ...(title ? [title] : []),
+              ...book.parts.map((p) => p.id),
+              ...[...project.files.keys()].map((f) =>
+                f
+                  .split("/")
+                  .at(-1)!
+                  .replace(/\.\w+$/, ""),
+              ),
+            ],
+          },
+        },
+        ask,
+      );
+      book.learnedAt = project.digest;
+      writeFileSync(
+        join(dir, "learned.json"),
+        JSON.stringify({ rows: learned, helped: book.helped ?? {} }, null, 2),
+        { mode: 0o600 },
+      );
+    } catch (error) {
+      // A game is not worse because nobody learned from it.
+      project.note("learned", "nothing: " + (error as Error).message);
+    }
+  project.store();
   const pack = join(dir, "pack.json");
   writeFileSync(pack, project.pack(), { mode: 0o600 });
   const report = {
@@ -385,6 +430,7 @@ export async function deliver(
     cost: costOf(purse.cost),
     /** Which phase and which role the money went to. */
     spent: spent(purse.cost),
+    learned: learned.length,
   };
   writeFileSync(join(dir, "report.json"), JSON.stringify(report, null, 2));
   return { dir, report, project };
@@ -422,6 +468,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     {
       model: anthropic(),
       base,
+      learn: true,
       look: {},
       onStage: (s, p) => console.log(`${p ?? ""} % ${s}`),
     },

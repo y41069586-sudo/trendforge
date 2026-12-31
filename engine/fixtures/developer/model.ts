@@ -36,6 +36,9 @@ const build: Step[] = [
     ],
   ],
   [
+    // The same mistake twice, so that there is something to learn from.
+    ["edit_file", { path: "game.json", old: "Never there", new: "x" }],
+    ["edit_file", { path: "game.json", old: "Not there either", new: "x" }],
     [
       "edit_file",
       { path: "game.json", old: "Untitled", new: "It Feels Steps" },
@@ -202,6 +205,38 @@ export default (): Model => ({
           met: true,
           because: "The scenario shows it",
         })),
+        fields: [
+          {
+            id: "first-minute",
+            is: "holds",
+            by: "play",
+            sees: "A new player stands before the metal and walks on it",
+          },
+          {
+            id: "moment-to-moment",
+            is: "holds",
+            by: "play",
+            sees: "Every step on metal is answered by the listener",
+          },
+          {
+            id: "threat",
+            is: "holds",
+            by: "test",
+            sees: "It comes where the last step was felt",
+          },
+          {
+            id: "ears",
+            is: "unseen",
+            by: "nothing",
+            sees: "Nobody has listened to any of it",
+          },
+          {
+            id: "taste",
+            is: "unseen",
+            by: "nothing",
+            sees: "A script cannot say whether it is of one piece",
+          },
+        ],
         problems: [],
         good: [],
         ship: true,

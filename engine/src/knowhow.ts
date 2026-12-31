@@ -3,6 +3,7 @@
  * builds gets the few things that help with what they are doing right now, a
  * handbook of three hundred rules nobody reads.
  */
+import { readLearned } from "./learned.ts";
 import { readFileSync } from "node:fs";
 import { artwork } from "./art.ts";
 import { design } from "./mind.ts";
@@ -119,6 +120,12 @@ function shelf(): Bit[] {
       id: "lesson-" + (i + 1),
       from: "measured in our own games",
       text: told({ when: l.when, did: l.did, why: l.why }),
+    })),
+    ...readLearned().map((l) => ({
+      id: l.id,
+      from: `our own builds, met in ${l.builds}`,
+      text: `${l.when} ${l.did} Sooner: ${l.early}`,
+      words: l.cause,
     })),
   ];
   bits = rows.map(({ id, from, text, words = "" }) => {

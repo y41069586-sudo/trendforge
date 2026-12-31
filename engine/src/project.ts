@@ -6,6 +6,7 @@
  *
  * The files are names in memory. A name a model chose never becomes a path.
  */
+import type { Incident } from "./learned.ts";
 import { createHash } from "node:crypto";
 import {
   appendFileSync,
@@ -302,6 +303,10 @@ export type Book = {
   worries?: string[];
   /** Pages of the documentation somebody looked at for this game. */
   read?: string[];
+  /** What went wrong on the way, and which lessons were told (src/learned.ts). */
+  met?: Incident[];
+  learnedAt?: string;
+  helped?: Record<string, { told: number; again: number }>;
   /** How the direction changed on the way, and why. */
   turnsTaken?: string[];
   parts: Part[];
@@ -412,6 +417,7 @@ export class Project {
       wishes: [...kept.wishes, wish].slice(-20),
       ...(kept.customer ? { customer: wished(kept.customer, wish) } : {}),
       acceptance: undefined,
+      learnedAt: undefined,
       seen: {},
       reviews: 0,
       state: "paused",

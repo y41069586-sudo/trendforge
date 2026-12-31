@@ -61,6 +61,8 @@ import {
   Task,
   type Project,
 } from "./project.ts";
+import { isFilm, type Review } from "./judging.ts";
+import { helps, meet } from "./learned.ts";
 import { askManual, readPage, saysAbout, usedIn } from "./manual.ts";
 import { lookupApi, searchLibrary } from "./reference.ts";
 import { CustomModule, GameSpec, modelsOf, Scenario } from "./spec.ts";
@@ -73,27 +75,6 @@ import { wiring } from "./wiring.ts";
 const run = promisify(execFile);
 export type Shot = { name: string; shows: string; file: string };
 export type Result = { text: string; pictures?: Shot[] };
-/** One problem somebody found who did not build the game. */
-export const Review = z.strictObject({
-  criteria: z.array(
-    z.strictObject({
-      id: z.string(),
-      met: z.boolean(),
-      because: z.string().min(10).max(500),
-    }),
-  ),
-  problems: z
-    .array(
-      z.strictObject({
-        what: z.string().min(10).max(600),
-        weight: z.enum(["blocking", "minor"]),
-      }),
-    )
-    .max(12),
-  good: z.array(z.string().max(300)).max(6),
-  ship: z.boolean(),
-});
-export type Review = z.infer<typeof Review>;
 export const limits = {
   shots: 8,
   /** A film is one picture and takes as long to draw as all of its moments. */
@@ -883,6 +864,8 @@ export function workbench(
       return { id, weight: f.weight, what: plain(f.what) };
     });
     const unique = named.filter((f) => !seen.has(f.id) && seen.add(f.id));
+    for (const f of unique)
+      if (f.weight === "broken") meet(book, "break", f.what);
     // A part of the cases says nothing about the rest.
     if (!which) book.trouble = { digest, found: unique };
     project.note(
@@ -1420,6 +1403,14 @@ export function workbench(
       const ok = gates.filter((g) => g.ok).map((g) => g.gate);
       const bad = gates.filter((g) => !g.ok);
       const v = book.versions.at(-1);
+      const before = new Set(
+        bad.flatMap((g) =>
+          g.findings.slice(0, 3).map((f) => {
+            const { sign } = meet(book, "check", `${g.gate}: ${f}`);
+            return helps(book, sign);
+          }),
+        ),
+      );
       return keep(
         cut(
           [
@@ -1440,6 +1431,7 @@ export function workbench(
             ...(process.env.RISEBRICK_TYPES
               ? []
               : ["types were NOT checked, they are not installed"]),
+            ...[...before].filter(Boolean),
           ].join("\n"),
           24_000,
         ),
@@ -1822,9 +1814,11 @@ return S
             proof?.by === "picture" ? (pictureOf(proof.what) ?? []) : [],
           ),
           ...[...taken.values()].slice(-6),
+          // Without a film nobody may say how anything moves.
+          ...[...taken.values()].filter(isFilm).slice(-3),
         ]
           .filter((s, i, all) => all.findIndex((x) => x.name === s.name) === i)
-          .slice(0, 12);
+          .slice(0, 15);
         // Whether the idea survived is asked before whether the rest is in order.
         const lift =
           o.look && book.direction && !book.wishes.length
@@ -1898,7 +1892,10 @@ return S
           })),
         ];
         const dull = [
-          ...seen.problems,
+          ...seen.problems.map((p) => ({
+            what: p.field ? `${p.field}: ${p.what}` : p.what,
+            weight: p.weight,
+          })),
           ...(lift?.next ?? []).map((n) => ({
             what: `${n.do} Because: ${n.because}`,
             weight: lift!.say === "go on" ? ("minor" as const) : n.weight,
@@ -1928,14 +1925,22 @@ return S
                   .map((i) => i.because),
               }
             : { ok: false, why: ["Nobody asked for the customer"] },
-          quality: part(
-            [
-              ...unmet.map((c) => c.because),
-              ...stops(dull),
-              ...(seen.ship ? [] : ["The reviewer would not give it out"]),
-            ],
-            [...seen.good, "A reviewer who did not build it would give it out"],
-          ),
+          quality: {
+            ...part(
+              [
+                ...unmet.map((c) => c.because),
+                ...stops(dull),
+                ...(seen.ship ? [] : ["The reviewer would not give it out"]),
+              ],
+              [
+                ...seen.good,
+                "A reviewer who did not build it would give it out",
+              ],
+            ),
+            unseen: seen.fields
+              .filter((f) => f.is === "unseen")
+              .map((f) => `${f.id}: ${f.sees}`),
+          },
           technical: technically(book, project.digest),
         };
         const found = [
@@ -1946,6 +1951,7 @@ return S
           })),
           ...dull,
         ];
+        for (const f of found) meet(book, "review", f.what);
         found.forEach((f, i) =>
           book.problems.push({
             id: `review-${book.reviews}-${i + 1}`,

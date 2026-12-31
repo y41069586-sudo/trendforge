@@ -303,6 +303,19 @@ export function mind(agent: string, data: Data): unknown {
     };
   }
   if (agent === "creative-director" && data.theySaidNow) return data.direction;
+  if (agent === "learner")
+    return {
+      lessons: [
+        {
+          from: [1],
+          cause: "noticing",
+          when: "The game runs without an error and still nothing tells a player what just happened to them",
+          did: "Play every bad moment yourself before the first review and give it a sound and a word",
+          early:
+            "Ask after each new danger what one sees in the second after it",
+        },
+      ],
+    };
   if (agent === "advocate")
     return {
       sees: "A hall in which something finds me by my steps",

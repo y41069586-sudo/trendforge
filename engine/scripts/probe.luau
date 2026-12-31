@@ -477,9 +477,8 @@ local rows = {}
 local spawn = world.workspace:FindFirstChild("SpawnLocation")
 local start = if spawn then spawn.Position + V.new(0, 3, 0) else V.new(0, 5, 0)
 local before = state()
-for n, step in plan.steps do
-	local act = step["do"]
-	local row: any = { n = n, step = act .. (if step.who then " " .. step.who else "") .. (if type(step.at) == "string" then " " .. step.at else "") }
+for n, wanted in plan.steps do
+	local row: any = { n = n, step = wanted["do"] .. (if wanted.who then " " .. wanted.who else "") .. (if type(wanted.at) == "string" then " " .. wanted.at else "") }
 	local warned, failed, heard = #world.warnings, #world.errors, if client then #client.sounds else 0
 	table.clear(printed)
 	local function perform(step: any)
@@ -570,7 +569,7 @@ for n, step in plan.steps do
 		end
 	end
 	local ok, err = pcall(function()
-		perform(step)
+		perform(wanted)
 		sample()
 	end)
 	row.at = round(world.now)

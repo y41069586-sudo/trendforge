@@ -36,6 +36,7 @@ const phases = {
   build: /^(?:developer|sculptor|artist|animator|sounder|stylist)$/,
   judge:
     /^(?:reviewer|stranger|part-critic|walker|advocate|specialist|judge|critic)$/,
+  learn: /^learner$/,
 };
 /** The bill by phase and by role, the most expensive first. */
 export function spent(bill: Bill) {

@@ -85,6 +85,7 @@ export function sizeOf(turn: Turn) {
   if (agent === "creative-director") return { context: 240000, output: 20000 };
   if (agent === "skeptic" || agent === "one-head")
     return { context: 120000, output: 10000 };
+  if (agent === "learner") return { context: 80000, output: 4000 };
   if (agent === "muse") return { context: 80000, output: 8000 };
   // Whoever listens to the customer, walks the plan or looks for what is missing.
   if (/^(?:listener|producer|specialist|walker|advocate)$/.test(agent!))
