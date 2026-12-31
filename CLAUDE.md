@@ -8,7 +8,7 @@ Diese Datei wird in jeder Sitzung geladen: nur Regeln, Entscheidungen des Owners
 - **Zuerst `UEBERGABE.md`, dann `AUFTRAG.md` lesen** (28.12., läuft): Pakete A bis L und vier Spiele als Beweis, Haken oben in der Datei. Stand auf `claude/loving-volta-3ku7o9`.
 - **Plan danach:** `PLAN.md`. Pro Sitzung **eine** Etappe, vor der nächsten den Owner fragen (gilt nicht für den Auftrag). Reihenfolge 1 → 2 → 3 → 4 → 7, Studio (5) sofort, sobald ein PC da ist.
 - **Richtung (Owner, 23.12.):** KI-Entwicklerstudio. Claude entwirft, der Nutzer entscheidet, die Engine baut und prüft.
-- **Den Entwickler bauen, nicht Spiele (Owner, 31.12.):** „STOP WORKING ON INDIVIDUAL GAMES“. Mit Modell entwickelt eine KI das Spiel selbst (`src/deliver.ts`), bisher nur mit Skript statt Modell geprüft. Belegstufe je Fähigkeit: `engine/README.md` „The developer“. Aus Kundenbauten wird nie gelernt.
+- **Den Entwickler bauen, nicht Spiele (Owner, 31.12.):** „STOP WORKING ON INDIVIDUAL GAMES“. Mit Modell entwickelt eine KI das Spiel selbst (`src/deliver.ts`), bisher nur mit Skript statt Modell geprüft. Belegstufe je Fähigkeit: `engine/README.md` „The developer“. Nie aus Kundenbauten lernen.
 - **Kreativität über den ganzen Bau (Owner, 31.12.):** Erfinden ist so wichtig wie Technik. Alles wird durchdacht und am Spiel gemessen (`src/imagine.ts`). Nicht mit Vorlagen, Punkten oder längeren Prompts lösen.
 - **Beispiele sind nie die ganze Liste (Owner, 31.12.):** Immer fragen, was ein Profi-Studio noch bedenkt (`src/overlooked.ts`). Annahmen nie als Kundenwunsch ausgeben.
 - **Engine vor Spielen (Owner, 30.12.):** Verbessert wird, wie Engine und KI zusammen herausfinden, was Spaß macht. Spiele sind nur Beweis und Messung. „Don't Wake The House“ liegt deshalb geparkt.
