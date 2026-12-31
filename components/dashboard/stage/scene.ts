@@ -3,6 +3,10 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
+import { createFloor } from "./floor";
+import { clamp, ease, noise } from "./motion";
+import { createPlayer } from "./player";
+import { createTile } from "./tile";
 
 /**
  * The empty plate every game starts on, live. The player looks where the
@@ -15,19 +19,20 @@ export interface Scene {
   set(mood: Mood, progress: number): void;
   /** The free place for the player, in pixels of the canvas. */
   place(room: { x: number; y: number; w: number; h: number }): void;
+  /** Building from a trend: the icon of the original (null = it has none) and how much of the own twist stands there, 0 to 1. */
+  original(icon: string | null, twist: number): void;
   /** A key was pressed. */
   tap(): void;
   dispose(): void;
 }
 
 const LIME = new THREE.Color("#a6ff4d");
-const WAVES = 6;
-const clamp = THREE.MathUtils.clamp;
-/** Same speed on every screen, whatever its refresh rate. */
-const ease = (from: number, to: number, speed: number, dt: number) => from + (to - from) * (1 - Math.exp(-speed * dt));
+const TALL = 5.75;
+/** More pixels than this look no better, they only cost pictures per second. */
+const PIXELS = 2.3e6;
 const jump = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2);
 
-export function createScene(canvas: HTMLCanvasElement, { still, ground }: { still: boolean; ground: string }): Scene {
+export function createScene(canvas: HTMLCanvasElement, { still, ground, trend, onReady }: { still: boolean; ground: string; trend: boolean; onReady: () => void }): Scene {
   const small = window.innerWidth < 640;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -50,7 +55,7 @@ export function createScene(canvas: HTMLCanvasElement, { still, ground }: { stil
   lamp.position.set(-7, 11, 12);
   lamp.target.position.set(0, 2.6, 0);
   lamp.castShadow = true;
-  lamp.shadow.mapSize.setScalar(small ? 1024 : 2048);
+  lamp.shadow.mapSize.setScalar(small ? 1024 : 1536);
   lamp.shadow.radius = 5;
   lamp.shadow.bias = -0.0004;
   lamp.shadow.normalBias = 0.03;
@@ -58,58 +63,15 @@ export function createScene(canvas: HTMLCanvasElement, { still, ground }: { stil
   lamp.shadow.camera.far = 32;
   scene.add(wall, edge, lamp, lamp.target, new THREE.HemisphereLight("#8fa0c8", "#0a0c10", 0.35));
 
-  // Everything on the ground knows the waves and fades into the page.
-  const shared = {
-    uTime: { value: 0 },
-    uWaves: { value: Array.from({ length: WAVES }, () => new THREE.Vector4(0, 0, -99, 0)) },
-    uHand: { value: new THREE.Vector3(0, 0, 0) },
-    uGround: { value: new THREE.Color(ground).convertLinearToSRGB() },
-    uLime: { value: LIME },
-  };
-  const grounded = (m: THREE.MeshStandardMaterial, studs: boolean) => {
-    m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, shared);
-      const head = `uniform float uTime; uniform vec4 uWaves[${WAVES}]; uniform vec3 uHand; varying vec3 vAt; varying float vLit;\n`;
-      s.vertexShader = head + s.vertexShader.replace(
-        "#include <begin_vertex>",
-        `#include <begin_vertex>
-        vec3 at0 = (modelMatrix * ${studs ? "instanceMatrix * " : ""}vec4(${studs ? "0.,0.,0." : "position"}, 1.)).xyz;
-        float lift = 0.; vLit = 0.;
-        for (int i = 0; i < ${WAVES}; i++) {
-          float age = uTime - uWaves[i].z;
-          float d = distance(at0.xz, uWaves[i].xy) - age * 13.;
-          float w = exp(-d * d * .8) * uWaves[i].w * exp(-age * 1.5) * step(0., age);
-          lift = max(lift, w); vLit = max(vLit, w);
-        }
-        float h = exp(-pow(distance(at0.xz, uHand.xy), 2.) * .45) * uHand.z;
-        lift += h * .35; vLit += h * .28;
-        ${studs ? "transformed.y += lift * .34;" : ""}`,
-      ).replace("#include <project_vertex>", `#include <project_vertex>\n vAt = (modelMatrix * ${studs ? "instanceMatrix * " : ""}vec4(transformed, 1.)).xyz;`);
-      s.fragmentShader = ("uniform vec3 uGround; uniform vec3 uLime; varying vec3 vAt; varying float vLit;\n" + s.fragmentShader)
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += uLime * vLit * " + (studs ? ".8" : ".12") + ";")
-        .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n gl_FragColor.rgb = mix(uGround, gl_FragColor.rgb, smoothstep(27., 9., length(vAt.xz * vec2(1., 1.15))));");
-    };
-    return m;
-  };
-  const rubber = grounded(new THREE.MeshStandardMaterial({ color: "#0d0f13", roughness: 0.36, metalness: 0.05 }), true);
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(80, 80, 1, 1).rotateX(-Math.PI / 2), grounded(new THREE.MeshStandardMaterial({ color: "#030405", roughness: 0.62, metalness: 0 }), false));
-  plate.receiveShadow = true;
-  const studShape = new THREE.LatheGeometry([[0.3, -0.4], [0.3, 0.15], [0.288, 0.182], [0.26, 0.195], [0, 0.195]].map(([x, y]) => new THREE.Vector2(x, y)), small ? 14 : 22);
-  const [nx, back, front] = small ? [12, 22, 11] : [25, 24, 14];
-  const studs = new THREE.InstancedMesh(studShape, rubber, nx * 2 * (back + front));
+  const floor = createFloor(ground, LIME, small);
+  scene.add(floor.group);
   const m4 = new THREE.Matrix4();
-  let n = 0;
-  for (let x = -nx; x < nx; x++) for (let z = -back; z < front; z++) studs.setMatrixAt(n++, m4.makeTranslation(x + 0.5, 0, z + 0.5));
-  studs.receiveShadow = true;
-  studs.frustumCulled = false;
-  scene.add(plate, studs);
 
   // The world that rises: stacked bricks in a wide bowl around him, low in front, high behind.
   const brick = mergeGeometries([
-    new RoundedBoxGeometry(1.96, 0.98, 1.96, 2, 0.05).translate(0, 0.5, 0),
-    ...[-0.5, 0.5].flatMap((x) => [-0.5, 0.5].map((z) => new THREE.LatheGeometry([[0.29, 0], [0.29, 0.16], [0.26, 0.19], [0, 0.19]].map(([a, b]) => new THREE.Vector2(a, b)), 14).translate(x, 0.99, z).toNonIndexed())),
+    new RoundedBoxGeometry(1.96, 0.98, 1.96, 1, 0.045).translate(0, 0.5, 0),
+    ...[-0.5, 0.5].flatMap((x) => [-0.5, 0.5].map((z) => new THREE.LatheGeometry([[0.29, 0], [0.29, 0.16], [0.26, 0.19], [0, 0.19]].map(([a, b]) => new THREE.Vector2(a, b)), 12).translate(x, 0.99, z).toNonIndexed())),
   ].map((g) => (g.deleteAttribute("uv"), g)));
-  const noise = (x: number, z: number) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
   const bricks: { x: number; y: number; z: number; at: number }[] = [];
   const tint: THREE.Color[] = [];
   for (let x = -16; x <= 16; x += 2)
@@ -129,12 +91,180 @@ export function createScene(canvas: HTMLCanvasElement, { still, ground }: { stil
   world.visible = false;
   scene.add(world);
 
-  // The player.
+  // The player, and in the trend view the original in his hands.
   const rig: Record<string, THREE.Object3D> = {};
-  const player = new THREE.Group();
-  let landed = -1;
+  const person = new THREE.Group();
+  const player = { now: null as ReturnType<typeof createPlayer> | null };
+  const tile = trend ? createTile(LIME, bricks.toSorted((a, b) => a.at - b.at)) : null;
+  if (tile) scene.add(tile.mesh);
+  const hands = new THREE.Matrix4();
+  const reach = new THREE.Matrix4();
+
+  // State
   let gone = false;
-  new GLTFLoader().load("/art/player.glb", ({ scene: g }) => {
+  let mood: Mood = "idle";
+  let progress = 0;
+  let shown = 0;
+  let laid = -1;
+  let time = 0;
+  let busyWave = 0;
+  let typing = -9;
+  let twist = 0;
+  let icon: string | null | undefined;
+  let pictured = false;
+  const look = { x: 0, y: 0, tx: 0, ty: 0 };
+  const view = { x: 0, y: 0, d: 0, h: 0 };
+  const hand = { x: 0, z: 0, on: 0, want: 0 };
+  let w = 1;
+  let h = 1;
+
+  /** He fills the free place the page leaves him, whatever the screen. */
+  let room = { x: 0, y: 0, w: 0, h: 0 };
+  const pose = () => {
+    const free = room.h ? room : { x: w * 0.2, y: h * 0.25, w: w * 0.6, h: h * 0.45 };
+    const world = mood === "build" || mood === "done";
+    const wide = trend ? (mood === "ask" ? 6.4 : 5.6) : 4.4;
+    const size = Math.max(90, Math.min(free.h, (free.w / wide) * TALL)) * (world ? 0.86 : 1);
+    const d = clamp((TALL * h) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * size), 13, 90);
+    // Feet on the lower edge of the place, and slightly below while the world needs the space above.
+    const middle = free.y + free.h - size / 2;
+    return { x: (free.x + free.w / 2) / w - 0.5, y: 0.5 - middle / h, d, h: 2.72 + d * (world ? 0.045 : 0.012) };
+  };
+
+  /** Everything moves on by dt seconds. `snap` goes straight to where it would end up. */
+  function step(dt: number, snap = false) {
+    time += dt;
+    const to = pose();
+    const near = (from: number, goal: number, speed: number) => (snap ? goal : ease(from, goal, speed, dt));
+    view.x = near(view.x, to.x, 3.4);
+    view.y = near(view.y, to.y, 3.4);
+    view.d = near(view.d || to.d + 5, to.d, 2.6);
+    view.h = near(view.h || to.h + 1.5, to.h, 2.6);
+    look.x = near(look.x, look.tx, 5);
+    look.y = near(look.y, look.ty, 5);
+    hand.on = near(hand.on, hand.want, 6);
+    camera.position.set(look.x * 0.9, view.h, view.d);
+    camera.lookAt(0, TALL / 2 - 0.12, 0);
+    camera.setViewOffset(w, h, -view.x * w, view.y * h, w, h);
+
+    // Bricks come up in the order of the build.
+    shown = near(shown, progress, 2.5);
+    if (progress === 1 && shown > 0.9985) shown = 1;
+    if (Math.abs(shown - laid) > 1e-5) {
+      laid = shown;
+      world.visible = shown > 0.002;
+      bricks.forEach((b, i) => {
+        const left = 1 - jump(clamp((shown - b.at) / 0.07, 0, 1));
+        // Overshoots by a little, however high it goes.
+        world.setMatrixAt(i, m4.makeTranslation(b.x, b.y - left * (left > 0 ? b.y + 1.3 : 1.4), b.z));
+      });
+      world.instanceMatrix.needsUpdate = true;
+    }
+    wall.intensity = near(wall.intensity, mood === "done" ? 6 : mood === "build" ? 4.8 : 3.6, 2);
+
+    if (player.now) {
+      player.now.step(time, dt, look, typing, tile ? 1 : 0);
+      if (tile) {
+        person.updateMatrixWorld();
+        // Between the two hands, slightly tipped to the viewer.
+        hands.multiplyMatrices(rig.torso.matrixWorld, reach.makeRotationX(-0.1).setPosition(0, 0.56, 1.22));
+        tile.step(time, dt, hands, mood, twist, shown, pictured && (snap || player.now.down(time) > 0.25), snap);
+      }
+      if (mood === "build" && time - busyWave > 1.3) {
+        busyWave = time;
+        floor.wave(0, 0, 0.55, time);
+      }
+    }
+    floor.step(time, hand);
+  }
+  const draw = () => renderer.render(scene, camera);
+  /** The one picture for people who want no movement. */
+  const settle = () => {
+    for (let i = 0; i < 80; i++) step(1 / 40, true);
+    draw();
+  };
+
+  // Sharp first, coarser only where the machine can't keep up.
+  let most = 2;
+  function resize() {
+    w = canvas.clientWidth || 1;
+    h = canvas.clientHeight || 1;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, most, Math.max(1, Math.sqrt(PIXELS / (w * h)))));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    if (!canvas.dataset.ready && canvas.dataset.ready !== "") return;
+    // A new size empties the canvas: fill it before anybody sees it.
+    if (still) settle();
+    else draw();
+  }
+  const watch = new ResizeObserver(resize);
+  resize();
+  watch.observe(canvas);
+
+  const ray = new THREE.Raycaster();
+  const spot = new THREE.Vector3();
+  const flat = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const point = new THREE.Vector2();
+  function move(e: PointerEvent) {
+    if (e.pointerType === "touch") return;
+    const left = window.innerWidth - w;
+    const x = ((e.clientX - left) / w) * 2 - 1;
+    const y = (e.clientY / h) * 2 - 1;
+    look.tx = clamp(x - view.x * 2, -1.4, 1.4);
+    look.ty = clamp(y + 0.25, -1, 1);
+    ray.setFromCamera(point.set(x, -y), camera);
+    const hit = ray.ray.intersectPlane(flat, spot);
+    hand.want = hit && Math.abs(spot.x) < 22 && spot.z > -20 ? 1 : 0;
+    if (hit) [hand.x, hand.z] = [spot.x, spot.z];
+  }
+  function press(e: PointerEvent) {
+    if (e.target instanceof Element && e.target.closest("button,a,input,textarea,select,label,summary")) return;
+    move(e);
+    if (hand.want) floor.wave(hand.x, hand.z, 1, time);
+  }
+
+  // One step coarser when pictures come late, and back again if that didn't help
+  // (then the screen itself is slow, as phones are while they save power).
+  let count = -30;
+  let sum = 0;
+  let before = 0;
+  let settled = false;
+  function judge(ms: number) {
+    if (settled || ms > 1000) return;
+    if (++count <= 0) return void (sum = 0);
+    sum += ms;
+    if (count < 40) return;
+    const mean = sum / count;
+    count = -12;
+    const ratio = renderer.getPixelRatio();
+    if (before && mean > before * 0.92) {
+      settled = true;
+      most = ratio / 0.78;
+      return resize();
+    }
+    before = 0;
+    if (mean < 18.5) return;
+    if (ratio <= 0.75) return void (settled = true);
+    before = mean;
+    most = ratio * 0.78;
+    resize();
+  }
+  let frame = 0;
+  let last = 0;
+  function loop(now: number) {
+    frame = requestAnimationFrame(loop);
+    const ms = last ? now - last : 16;
+    last = now;
+    if (document.hidden) return;
+    judge(ms);
+    step(Math.min(ms / 1000, 0.05));
+    draw();
+  }
+
+  // Everything is loaded and handed to the graphics card before the first picture, so nothing stutters in later.
+  void (async () => {
+    const { scene: g } = await new GLTFLoader().loadAsync("/art/player.glb");
     if (gone) return;
     g.traverse((o) => {
       rig[o.name] = o;
@@ -144,184 +274,69 @@ export function createScene(canvas: HTMLCanvasElement, { still, ground }: { stil
         if (skin.name === "lime") skin.emissiveIntensity = 0.55;
       }
     });
-    player.add(g);
-    scene.add(player);
-    landed = still ? time - 9 : time + 0.55;
-    if (still) draw(0);
+    person.add(g);
+    scene.add(person);
+    player.now = createPlayer(rig, person, (strength) => floor.wave(0, 0, strength, time));
+    player.now.set(mood, time);
+    world.visible = true;
+    await renderer.compileAsync(scene, camera);
+    if (gone) return;
+    draw();
+    laid = -1;
     canvas.dataset.ready = "";
-  });
-
-  // State
-  let mood: Mood = "idle";
-  let since = 0;
-  let progress = 0;
-  let shown = 0;
-  let time = 0;
-  let nextWave = 0;
-  let blink = 2.5;
-  let typing = -9;
-  let glad = -9;
-  const look = { x: 0, y: 0, tx: 0, ty: 0 };
-  const view = { x: 0, y: 0, d: 0, h: 0 };
-  const hand = { x: 0, z: 0, on: 0, want: 0 };
-  let w = 1;
-  let h = 1;
-
-  const wave = (x: number, z: number, strength: number) => shared.uWaves.value[nextWave++ % WAVES].set(x, z, time, strength);
-  /** He fills the free place the page leaves him, whatever the screen. */
-  let room = { x: 0, y: 0, w: 0, h: 0 };
-  const TALL = 5.75;
-  const pose = () => {
-    const free = room.h ? room : { x: w * 0.2, y: h * 0.25, w: w * 0.6, h: h * 0.45 };
-    const size = Math.max(90, Math.min(free.h, (free.w / 4.4) * TALL)) * (mood === "build" || mood === "done" ? 0.86 : 1);
-    const d = clamp((TALL * h) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * size), 13, 90);
-    // Feet on the lower edge of the place, and slightly below while the world needs the space above.
-    const middle = free.y + free.h - size / 2;
-    return { x: (free.x + free.w / 2) / w - 0.5, y: 0.5 - middle / h, d, h: 2.72 + d * (mood === "build" || mood === "done" ? 0.045 : 0.012) };
-  };
-
-  function draw(dt: number) {
-    time += dt;
-    shared.uTime.value = time;
-    const to = pose();
-    const quick = dt === 0 ? 1e9 : 1;
-    const speed = dt === 0 ? 1 : dt;
-    view.x = ease(view.x, to.x, 3.2 * quick, speed);
-    view.y = ease(view.y, to.y, 3.2 * quick, speed);
-    view.d = ease(view.d || to.d + 5, to.d, 2.4 * quick, speed);
-    view.h = ease(view.h || to.h + 1.5, to.h, 2.4 * quick, speed);
-    camera.position.set(look.x * 0.9, view.h, view.d);
-    camera.lookAt(0, TALL / 2 - 0.12, 0);
-    camera.setViewOffset(w, h, -view.x * w, view.y * h, w, h);
-
-    look.x = ease(look.x, look.tx, 5, dt);
-    look.y = ease(look.y, look.ty, 5, dt);
-    hand.on = ease(hand.on, hand.want, 6, dt);
-    shared.uHand.value.set(hand.x, hand.z, hand.on);
-
-    // Bricks come up in the order of the build.
-    shown = still ? progress : ease(shown, progress, 2.5, dt);
-    world.visible = shown > 0.002;
-    if (world.visible)
-      bricks.forEach((b, i) => {
-        const left = 1 - jump(clamp((shown - b.at) / 0.07, 0, 1));
-        // Overshoots by a little, however high it goes.
-        world.setMatrixAt(i, m4.makeTranslation(b.x, b.y - left * (left > 0 ? b.y + 1.3 : 1.4), b.z));
-      });
-    world.instanceMatrix.needsUpdate = world.visible;
-    wall.intensity = ease(wall.intensity, mood === "done" ? 7 : mood === "build" ? 5 : 3.6, 2, dt || 1);
-
-    if (rig.root) {
-      const fall = landed - time;
-      const down = time - landed;
-      const press = down > 0 && down < 0.5 ? Math.sin((down / 0.5) * Math.PI) * 0.09 : 0;
-      if (fall <= 0 && fall + dt > 0) wave(0, 0, 1.5);
-      // Glad: two jumps, the second one higher.
-      const g = time - glad;
-      const hop = g < 0 ? 0 : g < 0.5 ? Math.sin((g / 0.5) * Math.PI) * 0.9 : g > 0.62 && g < 1.27 ? Math.sin(((g - 0.62) / 0.65) * Math.PI) * 1.7 : 0;
-      for (const beat of [0.5, 1.27]) if (g >= beat && g - dt < beat) wave(0, 0, 1.6);
-      player.position.y = Math.max(0, fall) * 17 + hop;
-      player.scale.set(1 + press * 0.4, 1 - press, 1 + press * 0.4);
-      const breath = Math.sin(time * 1.9);
-      const busy = mood === "build" ? 1 : 0;
-      const up = g > 0 && g < 1.5 ? 1 : 0;
-      const turn = mood === "ask" ? -0.42 : -0.16;
-      player.rotation.y = ease(player.rotation.y, turn + look.x * 0.16, 4, dt || 1);
-      rig.torso.scale.y = 1 + breath * 0.006;
-      rig.torso.rotation.y = look.x * 0.1;
-      const key = Math.exp(-Math.max(0, time - typing) * 1.6);
-      const down2 = mood === "idle" || mood === "ask" ? key * 0.26 : 0;
-      rig.head.rotation.set(ease(rig.head.rotation.x, clamp(look.y * 0.28 + down2 + breath * 0.012, -0.35, 0.42), 7, dt || 1), ease(rig.head.rotation.y, look.x * 0.55 - player.rotation.y * 0.7, 7, dt || 1), Math.sin(time * 0.7) * 0.014);
-      blink -= dt;
-      if (blink < -0.13) blink = 2 + Math.random() * 3.5;
-      rig.eyes.scale.y = blink < 0 ? 0.12 : 1;
-      // While it builds he lifts the world with one hand.
-      const raise = up ? -2.95 : busy ? -1.15 - Math.sin(time * 2.3) * 0.16 : 0;
-      rig.armR.rotation.x = ease(rig.armR.rotation.x, raise, up ? 16 : 5, dt || 1);
-      rig.armL.rotation.x = ease(rig.armL.rotation.x, up ? -2.95 : 0, up ? 16 : 5, dt || 1);
-      rig.armL.rotation.z = 0.035 + breath * 0.012 + (fall > 0 ? 0.8 : 0);
-      rig.armR.rotation.z = -0.035 - breath * 0.012 - (fall > 0 ? 0.8 : 0);
-      if (busy && !still && time - since > 1.1) {
-        since = time;
-        wave(0, 0, 0.7);
-      }
+    if (still) {
+      player.now.stand(time);
+      settle();
+    } else {
+      person.position.y = 40;
+      player.now.drop(time + 0.25);
+      window.addEventListener("pointermove", move, { passive: true });
+      window.addEventListener("pointerdown", press, { passive: true });
+      step(0.001);
+      draw();
+      frame = requestAnimationFrame(loop);
     }
-    renderer.render(scene, camera);
-  }
+    onReady();
+  })().catch(() => {}); // Without the figure the page works the same.
 
-  // Sharp first, coarser only where the machine can't keep up.
-  let ratio = Math.min(window.devicePixelRatio, 2);
-  function resize() {
-    w = canvas.clientWidth || 1;
-    h = canvas.clientHeight || 1;
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    if (still) draw(0);
-  }
-  const watch = new ResizeObserver(resize);
-  watch.observe(canvas);
-  resize();
-
-  const ray = new THREE.Raycaster();
-  const spot = new THREE.Vector3();
-  const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  function move(e: PointerEvent) {
-    if (e.pointerType === "touch") return;
-    const box = canvas.getBoundingClientRect();
-    const x = ((e.clientX - box.left) / box.width) * 2 - 1;
-    const y = ((e.clientY - box.top) / box.height) * 2 - 1;
-    look.tx = clamp(x - view.x * 2, -1.4, 1.4);
-    look.ty = clamp(y + 0.25, -1, 1);
-    ray.setFromCamera(new THREE.Vector2(x, -y), camera);
-    const hit = ray.ray.intersectPlane(floor, spot);
-    hand.want = hit && Math.abs(spot.x) < 22 && spot.z > -20 ? 1 : 0;
-    if (hit) [hand.x, hand.z] = [spot.x, spot.z];
-  }
-  function press(e: PointerEvent) {
-    if (e.target instanceof Element && e.target.closest("button,a,input,textarea,select,label")) return;
-    move(e);
-    if (hand.want) wave(hand.x, hand.z, 1.1);
-  }
-  let frame = 0;
-  let last = 0;
-  let slow = 0;
-  function loop(now: number) {
-    frame = requestAnimationFrame(loop);
-    const dt = Math.min((now - last) / 1000 || 0.016, 0.05);
-    last = now;
-    if (document.hidden) return;
-    draw(dt);
-    slow = clamp(slow + (dt > 0.022 ? 1 : -1), 0, 45);
-    if (slow === 45 && ratio > 0.8) {
-      ratio = Math.max(0.8, ratio * 0.75);
-      slow = 0;
-      resize();
-    }
-  }
-  if (!still) {
-    window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("pointerdown", press, { passive: true });
-    frame = requestAnimationFrame(loop);
-  }
-
+  const pictures = new THREE.TextureLoader();
   return {
     set(next, p) {
-      if (next === "done" && mood !== "done") glad = time + 0.15;
       if (next === "idle" && mood !== "idle") shown = 0;
+      if (next === "build" && mood !== "build") busyWave = time;
+      player.now?.set(next, time);
       mood = next;
       progress = p;
-      if (still) draw(0);
+      if (still && player.now) settle();
     },
     place(next) {
       room = next;
-      if (still) draw(0);
+      if (still && player.now) settle();
+    },
+    original(next, much) {
+      twist = much;
+      if (!tile) return;
+      if (next === icon) return;
+      icon = next;
+      const show = (t: THREE.Texture | null) => {
+        if (gone || icon !== next) return void t?.dispose();
+        if (t) {
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = 4;
+          renderer.initTexture(t);
+        }
+        tile.show(t);
+        pictured = true;
+        if (still && player.now) settle();
+      };
+      if (next) pictures.load(next, show, undefined, () => show(null));
+      else show(null);
     },
     tap() {
       if (still) return;
       typing = time;
-      wave(0, 1.2, 0.5);
+      floor.tap();
+      tile?.tap(time);
     },
     dispose() {
       gone = true;

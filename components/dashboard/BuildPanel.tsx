@@ -36,14 +36,13 @@ export function BuildPanel({ run, follow: { build, seconds }, onReset, onProgres
     if (run.build) return;
     const start = performance.now();
     const total = reduced ? 600 : DEMO_MS;
-    let raf = 0;
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / total);
+    // Ten times a second is enough, the bar and the stage glide in between.
+    const timer = setInterval(() => {
+      const p = Math.min(1, (performance.now() - start) / total);
       setProgress(p);
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+      if (p >= 1) clearInterval(timer);
+    }, 100);
+    return () => clearInterval(timer);
   }, [run, reduced]);
 
   const p = live ? (build?.progress ?? 0) / 100 : progress;
@@ -74,7 +73,7 @@ export function BuildPanel({ run, follow: { build, seconds }, onReset, onProgres
           {!done && !failed && (
             <>
               <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label={de ? "Fortschritt" : "Progress"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)}>
-                <div className={cn("h-full origin-left bg-accent", live && "transition-transform duration-1000 ease-out")} style={{ transform: `scaleX(${p})` }} />
+                <div className={cn("h-full origin-left bg-accent", "transition-transform", live ? "duration-1000 ease-out" : "duration-100 ease-linear")} style={{ transform: `scaleX(${p})` }} />
               </div>
               <p className="mt-3.5 text-[14px] leading-relaxed text-muted">
                 {live

@@ -2,9 +2,10 @@
 
 import { localized } from "@/lib/language";
 import { useLanguage } from "@/lib/use-language";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useBuildRun } from "@/components/dashboard/useBuildRun";
 import { TalkPanel } from "@/components/dashboard/TalkPanel";
 import { BuildBudget } from "@/components/dashboard/BuildBudget";
@@ -14,7 +15,6 @@ import { Interview } from "@/components/dashboard/Interview";
 import { useInterview } from "@/components/dashboard/useInterview";
 import { TypingField } from "@/components/dashboard/TypingField";
 import { Button } from "@/components/ui/Button";
-import { GameIcon } from "@/components/ui/GameIcon";
 import type { Credits, Mechanic } from "@/lib/types";
 import { formatNumber as formatNumberByLanguage } from "@/lib/utils";
 
@@ -72,6 +72,9 @@ export function TrendBuilder({ mechanics, sources, live = false, asks = false, c
   const ask = useInterview();
   const [progress, setProgress] = useState(0);
 
+  // The bricks need the picture from our own address, the CDN does not lend it to a canvas.
+  const icon = useMemo(() => (src?.icon_url ? getImageProps({ src: src.icon_url, alt: "", width: 128, height: 128 }).props.src : null), [src?.icon_url]);
+
   if (!mechanic) return <p className="text-muted">{de ? "Gerade ist kein analysierter Trend verfügbar." : "No analyzed trends are available right now."}</p>;
 
   const twistText = twist.trim();
@@ -81,6 +84,14 @@ export function TrendBuilder({ mechanics, sources, live = false, asks = false, c
     setTwist(PROPOSALS[(seedOf(mechanic!.id) + proposal) % PROPOSALS.length]);
     setProposal((p) => p + 1);
     setError(null);
+  }
+
+  /** The next original into his hands. The own twist stays. */
+  function turn(by: number) {
+    const i = mechanics.indexOf(mechanic!);
+    const next = mechanics[(i + by + mechanics.length) % mechanics.length];
+    window.history.replaceState(null, "", `?mechanic=${encodeURIComponent(next.id)}`);
+    setProposal(0);
   }
 
   function questions(e: React.FormEvent) {
@@ -110,21 +121,24 @@ export function TrendBuilder({ mechanics, sources, live = false, asks = false, c
       <Stage
         mood={mood}
         progress={progress}
+        original={icon}
+        twist={Math.min(1, twistText.length / 45)}
         title={run ? run.title : ask.active ? (de ? "Noch ein paar Fragen" : "A few quick questions") : <label htmlFor="twist">{de ? "Was ist dein Dreh?" : "What’s your twist?"}</label>}
         lead={fresh && (de ? "Ein Satz reicht: wo es spielt und was anders läuft." : "One sentence is enough: where it takes place and what’s different.")}
         above={
           fresh && (
-            <div className="flex items-center gap-3 text-left text-white">
-              <GameIcon src={src?.icon_url ?? null} name={name} size={44} eager />
-              <div className="min-w-0 text-[15px] leading-snug">
+            <div className="flex items-center gap-2 text-white sm:gap-4">
+              <Turn back label={de ? "Voriger Trend" : "Previous trend"} onClick={() => turn(-1)} />
+              <div className="w-[230px] text-[15px] leading-snug sm:w-[300px]" aria-live="polite">
                 <p className="truncate font-semibold">{name}</p>
                 <p className="text-white/85 tabular-nums">
                   {src && (de ? `${formatNumber(src.playing)} spielen gerade` : `${formatNumber(src.playing)} playing now`)}
                   <Link href={de ? "/de/dashboard/trends" : "/en/dashboard/trends"} className="ml-3 rounded-[4px] font-semibold text-white underline decoration-white/50 decoration-2 underline-offset-4 hover:decoration-white">
-                    {de ? "Wechseln" : "Change"}
+                    {de ? "Alle" : "All"}
                   </Link>
                 </p>
               </div>
+              <Turn label={de ? "Nächster Trend" : "Next trend"} onClick={() => turn(1)} />
             </div>
           )
         }
@@ -188,3 +202,13 @@ export function TrendBuilder({ mechanics, sources, live = false, asks = false, c
 
 /** "Catch → sell → upgrade" reads as "Catch, sell, upgrade." */
 const asSentence = (loop: string) => loop.replace(/\s*→\s*/g, ", ").replace(/([^.!?])$/, "$1.");
+
+function Turn({ back = false, label, onClick }: { back?: boolean; label: string; onClick: () => void }) {
+  return (
+    <button type="button" aria-label={label} onClick={onClick} className="grid size-11 shrink-0 place-items-center rounded-[10px] text-fg-2 transition-[color,transform] duration-150 hover:text-accent active:scale-90">
+      <svg viewBox="0 0 24 24" className={back ? "size-7 rotate-180" : "size-7"} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" aria-hidden>
+        <path d="m9 5 7 7-7 7" />
+      </svg>
+    </button>
+  );
+}

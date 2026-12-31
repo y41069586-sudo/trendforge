@@ -3,7 +3,8 @@
     python3 scripts/art/player.py public/art/player.glb [--look picture.png]
 
 Everything is modelled here from plain blocks, no asset of Roblox is in it. The empties keep their
-names in the file, the page moves them: root, torso, head, armL, armR, legL, legR, eyes.
+names in the file, the page moves them: root, torso, head, armL, armR, legL, legR, eyes,
+and for each hand handL, fingersL, tipsL, thumbL (R the same), so he can really take hold of things.
 """
 import math
 import random
@@ -115,7 +116,17 @@ for name, side in (("L", 1), ("R", -1)):
     arm = joint("arm" + name, (side * 1.48, 0, 1.75), torso)
     block((0.94, 0.96, 1.42), (0, 0, -0.46), CLOTH, arm, 0.1)
     block((0.97, 0.99, 0.17), (0, 0, -1.2), SEAM, arm, 0.055)
-    block((0.86, 0.88, 0.48), (0, 0, -1.5), SKIN, arm, 0.1)
+    # Real hands: they hang with the palm to the body and the thumb in front, the fingers close to the inside.
+    hand = joint("hand" + name, (0, 0, -1.22), arm)
+    block((0.42, 0.84, 0.56), (0, 0, -0.2), SKIN, hand, 0.12)
+    fingers = joint("fingers" + name, (0, 0, -0.42), hand)
+    tips = joint("tips" + name, (0, 0, -0.27), fingers)
+    for i, long in enumerate((0.36, 0.41, 0.38, 0.3)):
+        y, w = -0.315 + i * 0.21, 0.2 if i < 3 else 0.185
+        block((0.25, w, 0.42), (0, y, -0.13), SKIN, fingers, 0.075)
+        block((0.235, w - 0.008, long + 0.1), (0, y, 0.05 - (long + 0.1) / 2 + 0.05), SKIN, tips, 0.085)
+    thumb = joint("thumb" + name, (-side * 0.04, -0.36, -0.12), hand)
+    block((0.26, 0.26, 0.46), (0, -0.07, -0.17), SKIN, thumb, 0.095, (-0.45, 0, 0))
 head = joint("head", (0, 0, 2.02), torso)
 tin(0.62, 1.18, (0, 0, 0.61), SKIN, head, 0.2, sides=64)
 eyes = joint("eyes", (0, 0, 0.7), head)
