@@ -6,7 +6,7 @@
  * through the fields this game lives from, says for each what they saw and by what,
  * and the engine refuses what cannot be known that way: movement from one picture,
  * sound nobody listened to, a phone nobody held. Unseen is an answer, not a fault,
- * and it is told to the customer. No points and no average.
+ * and it stays in the report. No points and no average.
  */
 import { z } from "zod";
 import { disciplines } from "./overlooked.ts";
