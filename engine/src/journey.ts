@@ -305,6 +305,23 @@ export const walkIt = (
   );
 
 /** The way in few lines, for whoever builds. */
+/**
+ * Moments nobody has shown yet. That a round is decided and begins again is what
+ * makes it a game, so that is not taken on somebody's word: a scenario has to
+ * have played up to it.
+ */
+export function openMoments(
+  { beats, round }: Pick<Journey, "beats" | "round">,
+  walked: Walked = {},
+  has: (scenario: string) => boolean = () => true,
+) {
+  const closes = [round?.won, round?.lost, round?.again];
+  return beats.filter(({ id }) => {
+    const w = walked[id];
+    if (!w) return true;
+    return w.by === "scenario" ? !has(w.what) : closes.includes(id);
+  });
+}
 export const tellJourney = (j: Journey, walked: Walked = {}) => ({
   opening: j.opening,
   story: j.story,

@@ -50,6 +50,7 @@ const examples = ["hospital", "tycoon", "flight", "horror-intro", "horror-atmosp
 const checks = [
   ["engine", "Engine-Tests", engine, "npm", "test"],
   ["site", "Backend-Durchlauf", root, "node", "--test", "scripts/backend.test.mjs"],
+  ["site", "Starter-Probe", root, "node", "--test", "scripts/starter.test.mjs"],
   ["site", "Website-Build", root, "npm", "run", "build"],
   ["engine", "Bausteine", engine, "npm", "run", "check-library"],
   ...examples.map((name) => ["engine", `Beispiel ${name}`, engine, "npm", "run", "build-game", "--", `examples/${name}.json`]),

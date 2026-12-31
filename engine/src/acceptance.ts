@@ -11,6 +11,7 @@
  * Nothing in here was ever in Roblox. `evidence` says so with every report.
  */
 import { z } from "zod";
+import { openMoments } from "./journey.ts";
 import { until } from "./research.ts";
 import type { Book } from "./project.ts";
 
@@ -133,7 +134,7 @@ export function technically(book: Book, digest: string): Dimension {
       );
   } else bad.push("Nobody tried what happens when it goes wrong");
   if (book.journey) {
-    const open = book.journey.beats.filter((b) => !book.walked?.[b.id]);
+    const open = openMoments(book.journey, book.walked);
     if (open.length)
       bad.push(`Never walked: ${open.map((b) => b.name).join(", ")}`);
     else

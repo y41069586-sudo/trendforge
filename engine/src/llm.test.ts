@@ -197,6 +197,21 @@ test("a stream that breaks off is no answer", async (t) => {
       /broke off/,
     );
 });
+test("what the service will never take is free and not sent twice", async (t) => {
+  const error = { type: "invalid_request_error", message: "tools.3 is wrong" };
+  service(t, [
+    Response.json({ type: "error", error }, { status: 400 }),
+    new Response("<html>", { status: 400 }),
+  ]);
+  const ask1 = () =>
+    anthropic().complete(JSON.stringify(ask("critic")), soon());
+  await assert.rejects(ask1(), (e: Rejected) => {
+    assert.deepEqual([e instanceof Rejected, e.again], [true, false]);
+    return /invalid_request_error, tools.3 is wrong/.test(e.message);
+  });
+  // Somebody in between said this, so nobody knows what became of the request.
+  await assert.rejects(ask1(), (e) => !(e instanceof Rejected));
+});
 test("a server that is down is asked again, a refusal is told as one", async (t) => {
   service(t, [new Response("", { status: 503 }), say([], "refusal")]);
   const model = anthropic();

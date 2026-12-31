@@ -109,8 +109,9 @@ const build: Step[] = [
       {
         walked: way.beats.map(({ id }) => ({
           id,
-          by: "play",
-          what: "One walks over the plates and it comes",
+          ...(id === "arrive"
+            ? { by: "play", what: "One walks over the plates and it comes" }
+            : { by: "scenario", what: "steps-on-metal-wake-it" }),
         })),
       },
     ],

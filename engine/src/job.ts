@@ -47,7 +47,7 @@ const show: Show = (view) =>
       const { answer, to } = m as { answer?: unknown; to?: number };
       if (to === mine) end(answer ?? undefined);
     };
-    const late = setTimeout(() => end(), minutes * 60_000);
+    const late = setTimeout(() => end(), minutes * 60_000).unref();
     process.on("message", listen);
     process.send?.({ talk: { ...view, round: mine, minutes } });
   });
@@ -75,7 +75,8 @@ const above = (what: "open" | "close", call: object) =>
     const late = setTimeout(
       () => end({ ok: false, reason: "nobody answered" }),
       5 * 60_000,
-    );
+      // A finished game must not wait for an answer that nobody needs any more.
+    ).unref();
     process.on("message", listen);
     process.send!({ bank: { ...call, n: mine, what } });
   });

@@ -30,6 +30,7 @@ export async function localSite({ port, secrets = {}, env: more = {}, prepare })
     ...more,
   };
   execFileSync("node_modules/.bin/next", ["build"], { cwd: work, env, stdio: ["ignore", "ignore", "inherit"] });
+  let stopped = false;
   const self = {
     sb, web, site, token, whsec, work, app: undefined,
     /** Starts the website, also once more with other settings. */
@@ -55,12 +56,16 @@ export async function localSite({ port, secrets = {}, env: more = {}, prepare })
       return fetch(`${site}/api/stripe/webhook`, { method: "POST", body, headers: { "stripe-signature": `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${body}`).digest("hex")}` } });
     },
     stop() {
+      if (stopped) return;
+      stopped = true;
       self.app?.kill();
       web.stop();
       sb.stop();
       rmSync(work, { recursive: true, force: true });
     },
   };
+  // Whoever breaks off must not leave a website behind that the next one talks to.
+  process.once("exit", () => self.stop());
   self.start(env);
   await self.up();
   return self;

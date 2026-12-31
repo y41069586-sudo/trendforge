@@ -44,7 +44,14 @@ import {
   type PartView,
 } from "./imagine.ts";
 import { compileWith } from "./invent.ts";
-import { Beat, holesIn, Journey, tellJourney, type Walked } from "./journey.ts";
+import {
+  Beat,
+  holesIn,
+  Journey,
+  openMoments,
+  tellJourney,
+  type Walked,
+} from "./journey.ts";
 import { knowhow, shelves } from "./knowhow.ts";
 import { loadLibrary, withoutLibrary } from "./library.ts";
 import type { Message, Seen } from "./llm.ts";
@@ -195,7 +202,7 @@ const definitions = {
     }),
   ],
   journey: [
-    "The whole way of a player, moment by moment: what one sees, understands, wants and does, what answers, where it leads, also when it goes wrong, and what happens when somebody dies, falls, leaves or comes late. Without anything: the whole of it. id: one moment. set: beats with a known id are changed, new ids are added, remove takes some out, other fields are replaced, because says why (the first time everything is needed and no reason). It is only kept if no moment is a dead end, unreachable or leads to nothing. walked: you went through this moment in the running game and it follows from the one before, by scenario, picture or play as in criteria.",
+    "The whole way of a player, moment by moment: what one sees, understands, wants and does, what answers, where it leads, also when it goes wrong, and what happens when somebody dies, falls, leaves or comes late. Without anything: the whole of it. id: one moment. set: beats with a known id are changed, new ids are added, remove takes some out, other fields are replaced, because says why (the first time everything is needed and no reason). It is only kept if no moment is a dead end, unreachable or leads to nothing. walked: you went through this moment in the running game and it follows from the one before, by scenario, picture or play as in criteria. Where the round is won, lost or begins again only a scenario counts that plays up to it.",
     only({
       id: z.string().max(40).optional(),
       set: Journey.partial()
@@ -536,7 +543,7 @@ export function offeredTools(has: (name: string) => boolean = () => true) {
       if (t.name === "journey")
         return offer(
           t.name,
-          "The whole way of a player, moment by moment, also when it goes wrong. Without anything: the whole of it. id: one moment. walked: you went through this moment in the running game and it follows from the one before, by scenario, picture or play as in criteria. change_journey changes it.",
+          "The whole way of a player, moment by moment, also when it goes wrong. Without anything: the whole of it. id: one moment. walked: you went through this moment in the running game and it follows from the one before, by scenario, picture or play as in criteria. Where the round is won, lost or begins again only a scenario counts that plays up to it. change_journey changes it.",
           way.omit({ set: true, remove: true, because: true }),
         );
       if (t.name === "judge_part")
@@ -1055,13 +1062,11 @@ export function workbench(
       throw Error("Nobody played this game yet");
   };
   const unwalked = () =>
-    (book.journey?.beats ?? []).filter((b) => {
-      const w = book.walked?.[b.id];
-      return (
-        !w ||
-        (w.by === "scenario" && !project.files.has(`scenarios/${w.what}.json`))
-      );
-    });
+    book.journey
+      ? openMoments(book.journey, book.walked, (what) =>
+          project.files.has(`scenarios/${what}.json`),
+        )
+      : [];
   const lost = (o: Overlooked) => `${o.id} (${o.why}): ${o.do} ${o.moment}`;
   /** Whatever is found gets a number and waits for an answer. */
   function finds(all: Omit<Overlooked, "id" | "state" | "digest">[]) {
@@ -1150,7 +1155,7 @@ export function workbench(
         ? []
         : unwalked().map(
             (b) =>
-              `Nobody walked ${b.id} in the running game (journey, walked): ${cut(b.name, 120)}`,
+              `Nobody walked ${b.id} in the running game (journey, walked${book.walked?.[b.id] ? ", here only by a scenario, because the round is decided or begins again" : ""}): ${cut(b.name, 120)}`,
           )),
       ...(book.overlooked ?? [])
         .filter((g) => g.state === "open")

@@ -622,7 +622,8 @@ async function sending(
     try {
       return await meter.send("developer", text, attempt, known);
     } catch (error) {
-      if (!(error instanceof Rejected) || attempt >= 6) throw error;
+      if (!(error instanceof Rejected && error.again) || attempt >= 6)
+        throw error;
       // A service that is busy for a minute must not end the work of an hour.
       await sleep(Math.max(error.delay, 1000 * 2 ** attempt), undefined, {
         signal: meter.signal(),

@@ -81,7 +81,7 @@ const phases = {
     /^(?:reviewer|stranger|part-critic|walker|advocate|specialist|judge|critic)$/,
   learn: /^learner$/,
 };
-const phaseOf = (role: string) =>
+export const phaseOf = (role: string) =>
   Object.entries(phases).find(([, r]) => r.test(role))?.[0] ?? "other";
 /** The bill by phase and by role, the most expensive first. */
 export function spent(bill: Bill) {
@@ -171,6 +171,15 @@ export function meter(
   const flying = new Map<string, Most>();
   const inTheAir = (what: keyof Most) =>
     [...flying.values()].reduce((sum, f) => sum + f[what], 0);
+  /** On their way or not yet written down everywhere. Each of them frees money. */
+  let busy = 0;
+  let landings = 0;
+  const queue: (() => void)[] = [];
+  const landed = () => {
+    landings++;
+    for (const go of queue.splice(0)) go();
+  };
+  const landing = () => new Promise<void>((done) => queue.push(done));
   // The machine went down while these were on their way. They may have been billed.
   for (const l of Object.values(lost)) {
     unsure += l.tokens;
@@ -212,32 +221,80 @@ export function meter(
       { mode: 0o600 },
     );
   };
-  /** Sends one request. known: what this conversation was billed for the last time. */
+  /**
+   * Sends one request, as soon as the money for the most it can cost is free.
+   * Several at once set aside far more than they use, so whoever does not fit
+   * beside the others waits for one of them. Only when nobody is left to wait
+   * for, the money is really gone. A shorter answer is asked for in that case
+   * and never because of the others, a cut answer would be paid for nothing.
+   */
   async function send(
     agent: string,
     text: string,
     attempt = 0,
     known?: Known,
-    /** Another model than the one this role usually has. */
     instead?: Model,
   ): Promise<Completion> {
     const by = instead ?? model;
-    const room = o.budgetUsd - cost.usd - cost.unconfirmedUsd - inTheAir("usd");
-    const most = by.reserve(text, known, room);
-    if (
-      cost.usd + cost.unconfirmedUsd + inTheAir("usd") + most.usd >
-      o.budgetUsd
-    ) {
-      dry ??= "money";
-      throw Error("Cost or token budget exhausted");
+    for (;;) {
+      const room =
+        o.budgetUsd - cost.usd - cost.unconfirmedUsd - inTheAir("usd");
+      const most = by.reserve(text, known, room);
+      const dear = most.usd > room;
+      const long =
+        worked() + inTheAir("tokens") + most.tokens - (known?.cached ?? 0) >
+        o.maxTokens;
+      if (
+        busy &&
+        (dear || long || most.output !== by.reserve(text, known).output)
+      ) {
+        await landing();
+        continue;
+      }
+      if (dear) dry ??= "money";
+      if (dear || long || !(most.usd >= 0) || !(most.tokens >= 0))
+        throw Error("Cost or token budget exhausted");
+      busy++;
+      const before = landings;
+      let got;
+      let refused = false;
+      try {
+        got = await fly(agent, text, attempt, known, by, most, instead);
+        refused = !got;
+      } finally {
+        busy--;
+        // One that never left has given nothing back.
+        if (!refused) landed();
+      }
+      if (got) return got;
+      // The website had no room for it. Has anything come back since then?
+      if (landings === before) {
+        if (!busy) {
+          dry ??= "money";
+          landed();
+          note({
+            agent,
+            model: by.name,
+            attempt,
+            result: "not allowed: job_limit",
+          });
+          throw Error("Budget: this request was not allowed (job_limit)");
+        }
+        await landing();
+      }
     }
-    if (
-      !(most.usd >= 0) ||
-      !(most.tokens >= 0) ||
-      worked() + inTheAir("tokens") + most.tokens - (known?.cached ?? 0) >
-        o.maxTokens
-    )
-      throw Error("Cost or token budget exhausted");
+  }
+  /** Nothing: the website holds too much for others at the moment. known: what this conversation was billed for the last time. */
+  async function fly(
+    agent: string,
+    text: string,
+    attempt: number,
+    known: Known | undefined,
+    by: Model,
+    most: ReturnType<Model["reserve"]>,
+    /** Another model than the one this role usually has. */
+    instead?: Model,
+  ): Promise<Completion | undefined> {
     const id = randomUUID();
     const event = { agent, model: by.name, attempt, id };
     const landed = () => flying.delete(id);
@@ -259,7 +316,8 @@ export function meter(
         .catch(() => ({ ok: false, reason: "nobody answered" }));
       if (!said.ok) {
         landed();
-        dry ??= said.reason === "job_limit" ? "money" : "stopped";
+        if (said.reason === "job_limit") return keep() as undefined;
+        dry ??= "stopped";
         note({ ...event, result: "not allowed: " + said.reason });
         throw Error(`Budget: this request was not allowed (${said.reason})`);
       }
@@ -280,6 +338,9 @@ export function meter(
       if (!(error instanceof Rejected)) throw lose("usage unknown");
       landed();
       keep();
+      // Busy is no news. What the service will never take is.
+      if (!error.again)
+        note({ ...event, ms: Date.now() - then, result: error.message });
       await tell({ call: id, status: "rejected" });
       if (error.status === 402) {
         dry ??= "money";

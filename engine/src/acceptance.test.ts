@@ -86,6 +86,13 @@ test("green checks alone are not enough for the technical answer either", () => 
       { by: "play" as const, what: "walked", digest: project.digest },
     ]),
   );
+  // That it is won or lost and begins again is not taken on anybody's word.
+  assert.match(
+    why(),
+    /Never walked: It feels a step, It has got somebody, The way back out/,
+  );
+  for (const id of ["cross", "caught", "return"])
+    book.walked[id] = { ...book.walked[id], by: "scenario" };
   assert.equal(technically(book, project.digest).ok, true);
   // Another version is another game.
   assert.equal(technically(book, "somethingelse").ok, false);

@@ -372,8 +372,13 @@ test(
               {
                 walked: way.beats.map(({ id }) => ({
                   id,
-                  by: "play",
-                  what: "One walks over the plates and it comes",
+                  // How a round ends and begins again needs a test.
+                  ...(id === "arrive"
+                    ? {
+                        by: "play",
+                        what: "One walks over the plates and it comes",
+                      }
+                    : { by: "scenario", what: "steps-on-metal-wake-it" }),
                 })),
               },
             ],

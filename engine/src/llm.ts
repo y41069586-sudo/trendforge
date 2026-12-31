@@ -340,10 +340,13 @@ export function showPictures(turn: Turn): Turn {
 export class Rejected extends Error {
   delay: number;
   readonly status: number;
-  constructor(status: number, delay: number) {
-    super("HTTP " + status);
+  /** Whether the same request may be taken a moment later. */
+  readonly again: boolean;
+  constructor(status: number, delay: number, again = true, why = "") {
+    super("HTTP " + status + (why && ": " + why));
     this.status = status;
     this.delay = delay;
+    this.again = again;
   }
 }
 
@@ -676,7 +679,7 @@ export const serviceUrl = () => {
   return set;
 };
 /** Busy for a moment is worth another try, everything else is an end. */
-export function refusedBy(res: Response): Error {
+export async function refusedBy(res: Response): Promise<Error> {
   // No money there. Nothing was billed, and trying again does not help.
   if (res.status === 402) return new Rejected(402, 0);
   if (
@@ -687,8 +690,24 @@ export function refusedBy(res: Response): Error {
     if (Number.isFinite(delay) && delay >= 0 && delay <= 60000)
       return new Rejected(res.status, delay);
   }
+  // The service itself says that it will not do this. No answer was written, so
+  // there is no bill, and the same request would be turned away again.
+  if (res.status >= 400 && res.status < 500) {
+    const said = Refusal.safeParse(await res.json().catch(() => undefined));
+    if (said.success) {
+      const { type, message } = said.data.error;
+      return new Rejected(res.status, 0, false, `${type}, ${message}`);
+    }
+  }
   return Error("Model unavailable");
 }
+const Refusal = z.object({
+  type: z.literal("error"),
+  error: z.object({
+    type: z.string().max(60),
+    message: z.string().transform((s) => s.slice(0, 300)),
+  }),
+});
 function service(key: string, name: string, prices: Prices): Model {
   /**
    * Shared material can only be found in the store once the first answer began.
@@ -719,7 +738,7 @@ function service(key: string, name: string, prices: Prices): Model {
           headers: heads(key),
           body: JSON.stringify(body),
         });
-        if (!res.ok) throw refusedBy(res);
+        if (!res.ok) throw await refusedBy(res);
       } catch (error) {
         // Nobody wrote it, so the next one does.
         if (material) first.delete(material);

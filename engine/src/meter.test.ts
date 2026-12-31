@@ -130,6 +130,45 @@ test("whoever keeps the books does not answer: nothing is sent", async () => {
   await assert.rejects(m.send("critic", "{}"), /nobody answered/);
   assert.equal(sent, 0);
 });
+test("several at once wait for the money the others only set aside", async () => {
+  let at = 0,
+    most = 0;
+  const slowly = fake(async () => {
+    most = Math.max(most, ++at);
+    await new Promise((r) => setTimeout(r, 5));
+    at--;
+    return answer();
+  });
+  // Room for two at half a dollar each, although one only uses a cent or so.
+  const m = purse(slowly, folder());
+  await Promise.all([1, 2, 3, 4, 5].map((n) => m.send("muse", `{"n":${n}}`)));
+  assert.equal(m.dry(), undefined);
+  assert.ok(most <= 2 && most > 0, String(most));
+
+  // The website counts as well, and gives back a little later.
+  const { bank, log } = books();
+  let held = 0;
+  const strict: Bank = {
+    async open(call) {
+      if (held) return { ok: false, reason: "job_limit" };
+      held++;
+      return bank.open(call);
+    },
+    async close(call) {
+      await new Promise((r) => setTimeout(r, 5));
+      held--;
+      await bank.close(call);
+    },
+  };
+  const n = purse(slowly, folder(), { bank: strict });
+  await Promise.all([1, 2, 3].map((k) => n.send("muse", `{"n":${k}}`)));
+  assert.equal(n.dry(), undefined);
+  assert.equal(log.length, 6);
+  // With nobody left to wait for, a no is a no.
+  held = 1;
+  await assert.rejects(n.send("muse", "{}"), /not allowed/);
+  assert.equal(n.dry(), "money");
+});
 test("a busy service costs nothing, an answer that got lost costs the most", async () => {
   const { bank, log } = books();
   const errors = [new Rejected(529, 0), Error("socket hang up")];

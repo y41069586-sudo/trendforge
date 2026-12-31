@@ -146,7 +146,7 @@ export async function converse(
           };
         break;
       } catch (e) {
-        if (!(e instanceof Rejected) || attempt >= 2) throw e;
+        if (!(e instanceof Rejected && e.again) || attempt >= 2) throw e;
         await sleep(Math.max(e.delay, 500 * 2 ** attempt), undefined, {
           signal: signal(),
         });

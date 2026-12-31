@@ -35,14 +35,19 @@ export function TalkPanel({ build, idea }: { build: Build | null; idea: string }
     const refused = failed ? (de ? "Keine Verbindung. Versuch es gleich noch einmal." : "No connection. Please try again in a moment.") : null;
     return talk.sentences ? <Outline key={talk.round} talk={talk} idea={idea} refused={refused} onSend={send} /> : <Questions key={talk.round} talk={talk} idea={idea} refused={refused} onSend={send} />;
   }
+  const over = build && build.status !== "queued" && build.status !== "running";
   return (
     <section className="card-game !rounded-[20px] px-5 py-6 sm:px-6" aria-live="polite">
       <p className="line-clamp-2 text-[14px] leading-relaxed text-muted">{idea}</p>
       <h2 className="text-display mt-4 text-[1.45rem] leading-tight font-black text-fg sm:text-[1.6rem]">
-        {sent ? (de ? "Danke, Risebrick denkt weiter" : "Thanks, Risebrick is thinking it through") : de ? "Risebrick liest deine Idee" : "Risebrick is reading your idea"}
+        {over ? (de ? "Alles gefragt, der Bau ist zu Ende" : "All asked, the build is over") : sent ? (de ? "Danke, Risebrick denkt weiter" : "Thanks, Risebrick is thinking it through") : de ? "Risebrick liest deine Idee" : "Risebrick is reading your idea"}
       </h2>
       <p className="mt-1.5 max-w-[52ch] text-[14.5px] leading-relaxed text-muted">
-        {sent
+        {over
+          ? de
+            ? "Was dabei herauskam, steht beim Bau. Unter Meine Spiele kannst du es später ändern lassen."
+            : "The result is shown with the build. You can have it changed later under My games."
+          : sent
           ? de
             ? "Wenn noch etwas offen ist oder du etwas bestätigen kannst, steht es hier."
             : "If anything is still open, or there is something for you to confirm, it will show up here."

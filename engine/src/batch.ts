@@ -110,7 +110,8 @@ export function waiting(o: {
       headers: heads(o.key),
       signal: AbortSignal.timeout(120_000),
     });
-    if (!res.ok) throw refusedBy(res);
+    // What was handed in may be done and billed, whatever this look says.
+    if (!res.ok) throw Error("The batch cannot be looked up: " + res.status);
     return res;
   };
   /** Looking costs nothing, so a moment without an answer is no reason to stop. */
@@ -218,7 +219,7 @@ export function waiting(o: {
         // Turned away at the door. Behind any other failure it may have been taken.
         if (res.status < 500 || res.status === 529)
           write({ state: "never arrived", ids });
-        throw refusedBy(res);
+        throw await refusedBy(res);
       }
       const { id } = Batch.parse(await res.json());
       write({ state: "sent", ids, batch: id });
