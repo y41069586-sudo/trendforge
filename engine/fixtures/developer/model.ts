@@ -173,7 +173,13 @@ export default (): Model => ({
         ...bill,
       };
     }
-    const at = messages.filter((m) => m.role === "assistant").length;
+    // Told that a step was interrupted, it does that step again.
+    const lost = (m: (typeof messages)[number]) =>
+      m.role === "user" &&
+      JSON.stringify(m.content).includes("interrupted here");
+    const at =
+      messages.filter((m) => m.role === "assistant").length -
+      messages.filter(lost).length;
     const script = first.includes('"laterWishes"') ? change : build;
     const say = script[at];
     if (!say) throw Error("The script is over");
@@ -181,7 +187,7 @@ export default (): Model => ({
     await new Promise((r) => setTimeout(r, 400));
     const content: Block[] = say.map(([name, input], i) => ({
       type: "tool_use",
-      id: `t${at}-${i}`,
+      id: `t${messages.length}-${i}`,
       name,
       input,
     }));

@@ -224,6 +224,7 @@ local function open(path: string, keeps: boolean?)
 	end
 
 	local make: (any, string?) -> any
+	local revive: (any) -> ()
 	local methods: { [string]: any } = {}
 	local special: { [string]: { [string]: any } } = {}
 	local data: { [any]: any } = setmetatable({}, { __mode = "k" }) :: any
@@ -401,6 +402,13 @@ local function open(path: string, keeps: boolean?)
 		end
 		if before ~= value and k == "Health" and d.signals.HealthChanged then
 			d.signals.HealthChanged.fire(value)
+		end
+		if k == "Health" and before ~= value and value <= 0 and not d.dead then
+			d.dead = true
+			if d.signals.Died then
+				d.signals.Died.fire()
+			end
+			revive(self.Parent)
 		end
 		if before ~= value and d.watch["p:" .. k] then
 			d.watch["p:" .. k].fire()
@@ -631,9 +639,33 @@ local function open(path: string, keeps: boolean?)
 	function methods.ApplyImpulse() end
 	function methods.TakeDamage(self: any, n: number)
 		self.Health = math.max(0, self.Health - n)
-		if self.Health == 0 then
-			self.Died.fire()
+	end
+	-- A new body, as Roblox gives it: the old one goes first.
+	function methods.LoadCharacter(self: any)
+		if not self.Parent then
+			return
 		end
+		local old = self.Character
+		if old then
+			self.CharacterRemoving.fire(old)
+			old:Destroy()
+		end
+		local spawn = world.workspace:FindFirstChildWhichIsA("SpawnLocation", true)
+		world.embody(self, if spawn then spawn.CFrame + roblox.Vector3.new(0, 3, 0) else data[self].start)
+		self.CharacterAdded.fire(self.Character)
+	end
+	methods.LoadCharacterAsync = methods.LoadCharacter
+	revive = function(character: any)
+		local players = world.players
+		local p = character and players:GetPlayerFromCharacter(character)
+		if not p or players.CharacterAutoLoads == false then
+			return
+		end
+		task.delay(players.RespawnTime or 5, function()
+			if p.Parent and p.Character == character then
+				methods.LoadCharacter(p)
+			end
+		end)
 	end
 	function methods.MoveTo(self: any, point: any)
 		local d = data[self]
@@ -1201,16 +1233,7 @@ local function open(path: string, keeps: boolean?)
 		return node and env.require(node)
 	end
 	local count = 0
-	-- Whoever was here before and comes back has the same number and finds what was saved.
-	function world.join(at: any, back: number?): any
-		count += if back then 0 else 1
-		local id = back or count
-		local p = make(nil, "Player")
-		data[p].props.Name = "Tester" .. id
-		data[p].props.UserId = id
-		data[p].props.DisplayName = "Player" .. id
-		data[p].props.CameraMaxZoomDistance = 128
-		data[p].props.CameraMinZoomDistance = 0.5
+	function world.embody(p: any, at: any)
 		local character = env.Instance.new("Model")
 		character.Name = p.Name
 		for name, shape in { HumanoidRootPart = { 0, 0, 2, 2 }, Head = { 0, 1.5, 2, 1 }, RightHand = { 1.5, -0.8, 1, 0.3 } } do
@@ -1236,16 +1259,31 @@ local function open(path: string, keeps: boolean?)
 		data[p].props.Character = character
 		character:PivotTo(at)
 		character.Parent = services.Workspace
+	end
+	-- Whoever was here before and comes back has the same number and finds what was saved.
+	function world.join(at: any, back: number?): any
+		count += if back then 0 else 1
+		local id = back or count
+		local p = make(nil, "Player")
+		data[p].props.Name = "Tester" .. id
+		data[p].props.UserId = id
+		data[p].props.DisplayName = "Player" .. id
+		data[p].props.CameraMaxZoomDistance = 128
+		data[p].props.CameraMinZoomDistance = 0.5
+		data[p].start = at
+		world.embody(p, at)
 		p.Parent = players
 		players.PlayerAdded.fire(p)
-		p.CharacterAdded.fire(character)
+		p.CharacterAdded.fire(p.Character)
 		world.run(0.3)
 		return p
 	end
 	function world.leave(p: any)
 		players.PlayerRemoving.fire(p)
 		p.Parent = nil
-		p.Character:Destroy()
+		if p.Character then
+			p.Character:Destroy()
+		end
 		world.run(0.3)
 	end
 	function world.move(p: any, at: any)
@@ -1256,6 +1294,12 @@ local function open(path: string, keeps: boolean?)
 			h.SeatPart, h.Sit = nil, false
 		end
 		p.Character:PivotTo(if typeof(at) == "CFrame" then at else roblox.CFrame.new(at))
+	end
+	-- Out of the world: Roblox takes away what falls below its lowest height.
+	function world.fall(p: any)
+		local deep = world.workspace.FallenPartsDestroyHeight
+		world.move(p, roblox.Vector3.new(0, (if type(deep) == "number" then deep else -500) - 10, 0))
+		p.Character:FindFirstChildOfClass("Humanoid").Health = 0
 	end
 	-- Uses a prompt as a player would: only when it is on and close enough.
 	-- `pass` lets the time of a long hold go by in steps. When it returns false the
