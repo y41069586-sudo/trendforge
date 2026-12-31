@@ -467,6 +467,14 @@ export async function createWorld(canvas: HTMLCanvasElement, { de, onLost }: { d
     sum = 0;
   };
 
+  /** The first map grows with the scrolling: when most of the window is in sight, it stands. */
+  const pace = () => {
+    const box = canvas.getBoundingClientRect();
+    const seen = (window.innerHeight - box.top) / Math.min(box.height, window.innerHeight);
+    const ahead = 1.1 + (seen / 0.6) * 2 - since;
+    return ahead > 0 ? Math.min(1.8, 1 + ahead) : 0.5;
+  };
+
   let frame = 0;
   let last = 0;
   const loop = (at: number) => {
@@ -477,7 +485,7 @@ export async function createWorld(canvas: HTMLCanvasElement, { de, onLost }: { d
     const dt = Math.min(ms / 1000, 0.05);
     time += dt;
     // Somebody already picked the next one: finish quickly, then change.
-    since += dt * (next >= 0 ? 2.4 : 1);
+    since += dt * (next >= 0 ? 2.4 : first ? pace() : 1);
     if (next >= 0 && since > DONE) begin(next);
     if (!turn.held) {
       turn.by += turn.speed * dt;

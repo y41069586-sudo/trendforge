@@ -62,7 +62,7 @@ Everything is a solid block with a **hard bottom edge** (box-shadow `0 Npx 0 <da
 
 ## Motion
 
-- **Scroll reveals stay (Owner):** sections fade and rise slightly on enter (`Reveal`). ≤ 0.6s, one per block.
+- **Scroll reveals stay (Owner):** sections fade and rise slightly the moment their first edge comes in, so they appear while one scrolls (`Reveal`). ≤ 0.6s, one per block.
 - Card hover: translate + border + edge, 250ms. Buttons: lift 2px on hover, sink 4px on press (60ms).
 - transform/opacity only, exponential ease-out, `usePrefersReducedMotion()` everywhere.
 
@@ -91,7 +91,7 @@ Moved here from the project log in `CLAUDE.md`. What the owner rejected is liste
 
 **Sections**
 - Step cards play small loops once in view (`InView` sets `data-inview`, CSS `.iv-*`). Step 3 shows the three verdicts with "Updaten" active.
-- Themes (Owner: "wie echte Roblox map, nicht so slop"): a real Roblox map runs live in one big window (`components/landing/world/`, plain WebGL 2, no library, no picture files): studded field, high walls, a tycoon with droppers and belt, stall, pets, other players, camera behind the own player. `map.ts` holds the parts of the three themes, `people.ts` everything that walks, `world.ts` camera and drawing, `shaders.ts` light, studs and sky. "Bauen" makes the player jump on the button, then the next theme runs over the map in whole studs while the game itself stays. Next theme after 9 s, paused on hover, focus and off screen; dragging turns the camera. The display (`.hud`) is a picture, not a control. With reduced motion or without WebGL the same maps change as stills (`public/art/theme-*.jpg`, taken from this map). **Never** tiny cubes everywhere (that is Minecraft), never AI renders here.
+- Themes (Owner: "wie echte Roblox map, nicht so slop"): a real Roblox map runs live in one big window (`components/landing/world/`, plain WebGL 2, no library, no picture files): studded field, high walls, a tycoon with droppers and belt, stall, pets, other players, camera behind the own player. `map.ts` holds the parts of the three themes, `people.ts` everything that walks, `world.ts` camera and drawing, `shaders.ts` light, studs and sky. "Bauen" makes the player jump on the button, then the next theme runs over the map in whole studs while the game itself stays. The first map builds with the scrolling: it starts just before the window comes in and stands when most of it is in sight (Owner: never start only once one is there). Next theme after 9 s, paused on hover, focus and off screen; dragging turns the camera. The display (`.hud`) is a picture, not a control. With reduced motion or without WebGL the same maps change as stills (`public/art/theme-*.jpg`, taken from this map). **Never** tiny cubes everywhere (that is Minecraft), never AI renders here.
 - Monday section (`DashboardPreview`): daily measuring → Monday, 9 o'clock → one clear verdict with one short sentence each, next to one standing phone (`PhoneLockScreen`).
 - Pricing looks like a shop with block icons, one plan is highlighted. The FAQ animates its height, the only exception to transform/opacity.
 - Waitlist: the hero has the short form (`WaitlistQuick`). `WaitlistDock` appears at the bottom while scrolling, hides over the hero form, `#warteliste` and the footer, opens the form on click and can be closed. The nav button focuses the hero field at the top of the page, elsewhere it opens the dock. "Signed up" is shared per tab (`lib/waitlist-ui.ts`).

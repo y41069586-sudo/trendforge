@@ -88,7 +88,7 @@ export function ThemeShowcase() {
       if (!seen || started || !world.current) return;
       started = true;
       setLive(true);
-      timer.current = window.setTimeout(() => world.current?.show(at.current), TYPED);
+      world.current.show(at.current);
     };
     const load = async () => {
       try {
@@ -103,23 +103,26 @@ export function ThemeShowcase() {
         setPlain(true); // No WebGL here.
       }
     };
-    // Loaded shortly before it is needed, started once it is well in sight.
+    // Loaded well before it is needed. Building starts just before the window comes in from below, so
+    // the map grows while one scrolls. The clock for the next theme waits until it is in sight.
     const near = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       near.disconnect();
       void load();
-    }, { rootMargin: "900px 0px" });
-    const sight = new IntersectionObserver(([e]) => {
+    }, { rootMargin: "1800px 0px" });
+    const comes = new IntersectionObserver(([e]) => {
       seen = e.isIntersecting;
-      setVisible(seen);
       world.current?.run(seen);
       start();
-    }, { rootMargin: "0px 0px -30% 0px" });
+    }, { rootMargin: "0px 0px 45% 0px" });
+    const sight = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: "0px 0px -30% 0px" });
     near.observe(el);
+    comes.observe(el);
     sight.observe(el);
     return () => {
       gone = true;
       near.disconnect();
+      comes.disconnect();
       sight.disconnect();
       clearTimeout(timer.current);
       world.current?.dispose();
@@ -147,7 +150,7 @@ export function ThemeShowcase() {
             <Image key={t.id} src={t.src} alt="" fill sizes="(min-width: 1400px) 1352px, (min-width: 640px) 100vw, 1000px" className={cn("object-cover transition-opacity duration-700", i !== active && "opacity-0")} />
           ))
         ) : (
-          <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full cursor-grab touch-pan-y active:cursor-grabbing" />
+          <canvas key={locale} ref={canvas} aria-hidden className="absolute inset-0 size-full cursor-grab touch-pan-y active:cursor-grabbing" />
         )}
         <Hud running={visible && !calm} />
       </div>
