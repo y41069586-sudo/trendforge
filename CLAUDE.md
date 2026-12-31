@@ -173,7 +173,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Ein Satz muss reichen (27.12.):** Fehler immer in der Engine beheben, nicht im Spiel. Neu: `src/sentence.ts`, `src/fitting.ts`, `src/mend.ts`, „Entwurf“ statt „fertig“. PLAN vor Etappe 7.
 - **Vier Spiele aus je einem Satz (28. bis 30.12.):** in `engine/concepts/beweis/`, alle Kritiker „noch nicht“, geparkt. Menschen sind Roblox-Charaktere (`scripts/blocky.py`), Hände greifen zu (`player/hands`).
 - **Spiel-Labor (30.12.):** Drei Temperamente spielen jeden Bau, `src/fun.ts` misst, was **nicht** Spaß machen kann. Erkenntnisse in `research/lessons.json` (`npm run learn`, nie aus Kundenspielen). Davor wettet die KI (`src/bets.ts`): geändert wird das Spiel, nie die Wette.
-- **Sofa-TikTok (31.12.):** `video/src/couch/`, nichts veröffentlicht, **sein Urteil fehlt**.
+- **Sofa-TikTok (31.12.):** `video/src/couch/`, nichts veröffentlicht. Erste Fassung: „alles passiert Ultra schnell“. Videos ruhig: eine Sache auf einmal, Pausen, kein Wackeln. Zweite Fassung wartet auf sein Urteil.
 
 ## Offen beim Owner
 Entscheidungen und Aufgaben stehen in `PLAN.md`, Kapitel 7 und 8. Dazu: Hero-Foto auf Handys behalten oder weglassen (drückt Lighthouse mobil auf rund 80).

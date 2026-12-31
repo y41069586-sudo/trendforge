@@ -327,7 +327,7 @@ const Done = ({ t, a, text }: T & { a: number; text: string }) => {
   return <div style={{ position: "absolute", left: 20, bottom: 20, display: "flex", alignItems: "center", gap: 14, background: "#fff", borderRadius: 18, padding: "10px 22px 12px 12px", ...type(44), boxShadow: "0 12px 30px rgba(0,0,0,0.3)", transform: `scale(${k.toFixed(4)})`, transformOrigin: "0 100%", whiteSpace: "nowrap" }}><Check size={50} />{text}</div>;
 };
 function Build({ t }: T) {
-  const logo = at("Risebrick") - 0.06;
+  const logo = BUILD + 0.1;
   const up = ez(t, at("The", 1) - 1, at("The", 1) - 0.2, INOUT);
   const m = at("map");
   const s = at("scripts");
